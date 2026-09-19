@@ -123,11 +123,22 @@ public class AthleteEventController {
      * delle volte esisteva.
      */
     @PostMapping("/events/{eventId}/delete")
-    public String remove(@PathVariable UUID eventId) {
+    public String remove(@PathVariable UUID eventId,
+            @RequestParam(required = false) String from) {
         events.remove(currentUser.get().id(), eventId);
-        // Sul riquadro delle date, non in cima alla home: "quando elimino qualcosa non deve
-        // riportarmi in cima alla schermata". Il riquadro sta in fondo a una pagina lunga.
-        return "redirect:/dashboard#evento";
+        /*
+          DOVE SI TORNA E' DOVE SI E' PREMUTO. Le gare adesso si eliminano da due posti - il riquadro
+          in fondo alla home e il recap di "Preparazione gare" - e rimandare sempre alla home vuol
+          dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga tolta.
+
+          UN VALORE NOTO E NON UN INDIRIZZO. Il parametro dice "da quale pagina", e questa funzione
+          traduce; accettare un indirizzo e rimandarci sopra sarebbe un redirect aperto - chiunque
+          potrebbe far atterrare l'atleta dove vuole con un collegamento che sembra nostro.
+
+          L'ancora e' quella dell'elenco, non la cima: "quando elimino qualcosa non deve riportarmi
+          in cima alla schermata", e tutti e due gli elenchi stanno in fondo a una pagina lunga.
+        */
+        return "programma".equals(from) ? "redirect:/programma#gare" : "redirect:/dashboard#evento";
     }
 
     /**

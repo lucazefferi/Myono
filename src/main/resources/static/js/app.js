@@ -616,6 +616,16 @@
 (function () {
   var dialog = document.getElementById('confirm-dialog');
   var question = dialog && dialog.querySelector('#confirm-question');
+  // The two answers, and the words they carry when the action does not bring its
+  // own. Read once, here, before anything has overwritten them: the dialogue is
+  // shared by the whole application, so an action that renames the buttons has to
+  // put them back or the next confirmation - a different one, somewhere else -
+  // would ask "delete my account?" and offer "No, keep it". Same family as every
+  // other shared-surface bug in this codebase: it renders, so nothing goes red.
+  var yes = dialog && dialog.querySelector('#confirm-yes');
+  var no = dialog && dialog.querySelector('#confirm-no');
+  var yesByDefault = yes && yes.textContent;
+  var noByDefault = no && no.textContent;
   // A browser without <dialog> keeps the old behaviour rather than losing the
   // question altogether: an unasked confirmation is a deletion nobody agreed to.
   var usable = dialog && question && typeof dialog.showModal === 'function';
@@ -647,6 +657,15 @@
     }
 
     question.textContent = text;
+    // "Bottoni «no, tienilo» e «si, eliminalo»": le parole dell'azione, quando le
+    // porta. Riscritte sempre, anche quando non ci sono, perche' quello che le
+    // rimette a posto e' proprio il ramo che riassegna il valore di partenza.
+    if (yes) {
+      yes.textContent = (button && button.dataset && button.dataset.confirmYes) || yesByDefault;
+    }
+    if (no) {
+      no.textContent = (button && button.dataset && button.dataset.confirmNo) || noByDefault;
+    }
     dialog.addEventListener('close', function once() {
       dialog.removeEventListener('close', once);
       if (dialog.returnValue !== 'confirm') {
@@ -1593,6 +1612,273 @@
     }
   });
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * Le modifiche alla scheda restano una bozza finche' non premi "Salva modifiche".
+ *
+ * + serie, rimuovi e il grip di riordino cambiano soltanto il DOM e i campi di plan-save. Aggiungere
+ * un esercizio fa eccezione: il terzo passo lo salva subito, insieme alla bozza gia' presente.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function builder() { return document.getElementById('plan-builder'); }
+  function saveForm() { return document.getElementById('plan-save'); }
+  function list() { return document.getElementById('plan-exercise-list'); }
+
+  function exerciseRows() {
+    var root = list();
+    return root ? Array.prototype.slice.call(
+      root.querySelectorAll(':scope > .plan-builder-exercise')) : [];
+  }
+
+  function setRows(exercise) {
+    return Array.prototype.slice.call(
+      exercise.querySelectorAll('.plan-sets > [data-plan-set]'));
+  }
+
+  function disableExecute() {
+    var root = builder();
+    var execute = root ? root.querySelector('.plan-actions .btn-primary') : null;
+    if (execute) execute.disabled = true;
+  }
+
+  function markDirty() {
+    var form = saveForm();
+    if (!form) return;
+    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
+    if (bar) bar.hidden = false;
+    disableExecute();
+  }
+
+  function setCounter(exercise) {
+    var root = list();
+    var meta = exercise.querySelector('[data-plan-set-count]');
+    if (!root || !meta) return;
+    var count = setRows(exercise).length;
+    meta.textContent = count === 0
+      ? root.dataset.setZero
+      : count + ' ' + (count === 1 ? root.dataset.setOne : root.dataset.setMany);
+    var empty = exercise.querySelector('.plan-set-empty');
+    if (empty) empty.hidden = count !== 0;
+  }
+
+  function renumber() {
+    var root = list();
+    if (!root) return;
+    var rows = exerciseRows();
+
+    rows.forEach(function (exercise, exerciseIndex) {
+      [
+        ['exercise-id', 'id'],
+        ['exercise-name', 'name'],
+        ['exercise-notes', 'notes']
+      ].forEach(function (pair) {
+        var field = exercise.querySelector('[data-plan-field="' + pair[0] + '"]');
+        if (field) field.name = 'exercises[' + exerciseIndex + '].' + pair[1];
+      });
+
+      setRows(exercise).forEach(function (setRow, setIndex) {
+        var setNumber = setRow.querySelector('.plan-set-index');
+        if (setNumber) setNumber.textContent = String(setIndex + 1);
+        [
+          ['set-id', 'id'],
+          ['set-reps', 'reps'],
+          ['set-weight', 'weightKg'],
+          ['set-rest', 'restSeconds']
+        ].forEach(function (pair) {
+          var field = setRow.querySelector('[data-plan-field="' + pair[0] + '"]');
+          if (field) {
+            field.name = 'exercises[' + exerciseIndex + '].sets[' + setIndex + '].' + pair[1];
+          }
+        });
+      });
+
+      setCounter(exercise);
+    });
+
+    var count = root.querySelector('[data-plan-exercise-count]');
+    if (count) {
+      count.textContent = rows.length + ' '
+        + (rows.length === 1 ? root.dataset.exerciseOne : root.dataset.exerciseMany);
+    }
+  }
+
+  var planDrag = null;
+
+  function exerciseAt(y, dragged) {
+    var rows = exerciseRows().filter(function (row) { return row !== dragged; });
+    for (var i = 0; i < rows.length; i++) {
+      var rect = rows[i].getBoundingClientRect();
+      if (y < rect.top + rect.height / 2) return rows[i];
+    }
+    return null;
+  }
+
+  function startExerciseDrag(event, handle) {
+    var exercise = handle.closest('.plan-builder-exercise');
+    if (!exercise) return;
+    event.preventDefault();
+    planDrag = {
+      pointerId: event.pointerId,
+      handle: handle,
+      exercise: exercise,
+      changed: false
+    };
+    if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+    exercise.classList.add('is-dragging');
+  }
+
+  function moveExerciseDrag(event) {
+    if (!planDrag || event.pointerId !== planDrag.pointerId) return;
+    event.preventDefault();
+    var dragged = planDrag.exercise;
+    var target = exerciseAt(event.clientY, dragged);
+    var parent = dragged.parentNode;
+    var before = dragged.nextElementSibling;
+    if (target) {
+      parent.insertBefore(dragged, target);
+    } else {
+      parent.appendChild(dragged);
+    }
+    if (dragged.nextElementSibling !== before) {
+      planDrag.changed = true;
+      renumber();
+    }
+  }
+
+  function finishExerciseDrag(event) {
+    if (!planDrag || (event && event.pointerId !== planDrag.pointerId)) return;
+    var state = planDrag;
+    planDrag = null;
+    state.exercise.classList.remove('is-dragging');
+    if (state.handle.releasePointerCapture && state.handle.hasPointerCapture
+        && state.handle.hasPointerCapture(state.pointerId)) {
+      state.handle.releasePointerCapture(state.pointerId);
+    }
+    if (state.changed) {
+      renumber();
+      markDirty();
+    }
+  }
+
+  /*
+   * Questi listener devono vivere NELLO STESSO modulo delle funzioni che chiamano.
+   * Erano finiti per errore nel modulo della chat, centinaia di righe prima: il browser arrivava a
+   * "moveExerciseDrag" mentre quel nome non esisteva ancora in quello scope, lanciava ReferenceError
+   * e interrompeva app.js. Tutto cio' che veniva dopo — inclusa la barra salva modifiche — non veniva
+   * mai inizializzato. Qui le funzioni sono gia' dichiarate e il binding e' sicuro.
+   */
+  document.addEventListener('pointerdown', function (event) {
+    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
+    if (handle) startExerciseDrag(event, handle);
+  }, true);
+  document.addEventListener('pointermove', moveExerciseDrag, true);
+  document.addEventListener('pointerup', finishExerciseDrag, true);
+  document.addEventListener('pointercancel', finishExerciseDrag, true);
+
+  function addDraftSet(exercise) {
+    var template = document.getElementById('plan-set-draft-template');
+    var target = exercise.querySelector('.plan-sets');
+    if (!template || !target) return;
+    target.appendChild(template.content.firstElementChild.cloneNode(true));
+    renumber();
+  }
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    var root = builder();
+    if (!root || !root.contains(form)) return;
+
+    if (form.matches('[data-plan-draft-remove-exercise]')) {
+      event.preventDefault();
+      var exercise = form.closest('.plan-builder-exercise');
+      if (exercise) {
+        exercise.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+    if (form.matches('[data-plan-draft-remove-set]')) {
+      event.preventDefault();
+      var setRow = form.closest('[data-plan-set]');
+      if (setRow) {
+        setRow.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+    if (form.matches('[data-plan-draft-add-set]')) {
+      event.preventDefault();
+      var owner = form.closest('.plan-builder-exercise');
+      if (owner) {
+        addDraftSet(owner);
+        markDirty();
+      }
+      return;
+    }
+  }, true);
+
+  document.addEventListener('click', function (event) {
+    var removeExercise = event.target.closest
+      ? event.target.closest('button[data-plan-draft-remove-exercise]') : null;
+    if (removeExercise) {
+      event.preventDefault();
+      var exercise = removeExercise.closest('.plan-builder-exercise');
+      if (exercise) {
+        exercise.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+
+    var removeSet = event.target.closest
+      ? event.target.closest('button[data-plan-draft-remove-set]') : null;
+    if (removeSet) {
+      event.preventDefault();
+      var setRow = removeSet.closest('[data-plan-set]');
+      if (setRow) {
+        setRow.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+
+    var addSet = event.target.closest
+      ? event.target.closest('button[data-plan-draft-add-set]') : null;
+    if (addSet) {
+      event.preventDefault();
+      var owner = addSet.closest('.plan-builder-exercise');
+      if (owner) {
+        addDraftSet(owner);
+        markDirty();
+      }
+    }
+  }, true);
+
+  document.addEventListener('input', function (event) {
+    var field = event.target;
+    if (field && field.form && field.form.id === 'plan-save') {
+      markDirty();
+    }
+    if (!field || field.getAttribute('data-plan-field') !== 'exercise-name') return;
+    var exercise = field.closest('.plan-builder-exercise');
+    var label = exercise ? exercise.querySelector('.plan-exercise-summary-name') : null;
+    if (label) label.textContent = field.value;
+  }, true);
+
+  document.addEventListener('change', function (event) {
+    var field = event.target;
+    if (field && field.form && field.form.id === 'plan-save') {
+      markDirty();
+    }
+  }, true);
+})();
+
+
 
 /* ---------------------------------------------------------------------------
  * Il giorno aperto, acceso nella striscia della home.
@@ -2921,4 +3207,507 @@
   document.addEventListener('DOMContentLoaded', prepara);
   document.body.addEventListener('htmx:afterSwap', prepara);
   prepara();
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * «Fissa una gara o un evento particolare»: non tutte le date hanno un programma.
+ *
+ * Gara e test aprono dodici settimane; rientro, intervento e altro si fissano e
+ * basta. Qui i campi del programma si nascondono e il bottone cambia parole - il
+ * modulo resta completo nel markup, quindi senza script si vede tutto e funziona
+ * lo stesso: a decidere e' ProgrammeController, non cosa era acceso sullo schermo.
+ *
+ * QUALI TIPI, LO DICE IL SERVER. data-plan-kinds arriva da EventKind.deservesAPlan():
+ * un elenco scritto anche qui sarebbe la meta' che resta indietro il giorno in cui
+ * la regola cambia. (Il blocco qui sopra ha ancora la sua copia di hasDiscipline():
+ * e' piu' vecchio di questa scelta, e questo e' il verso in cui va sistemato.)
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  function aggiorna(tipo) {
+    var modulo = tipo.form || tipo.closest('form');
+    if (!modulo) return;
+
+    var campi = modulo.querySelector('[data-programme-plan-fields]');
+    var bottone = modulo.querySelector('[data-programme-submit]');
+    var conProgramma = (tipo.getAttribute('data-plan-kinds') || '').split(',');
+
+    var apre = conProgramma.indexOf(tipo.value) >= 0;
+    if (campi) campi.hidden = !apre;
+    if (!bottone) return;
+
+    // Le due etichette si leggono una volta sola, al primo passaggio: dopo, quella
+    // del programma sarebbe gia' stata sovrascritta da quella della data.
+    if (!bottone.dataset.planLabel) bottone.dataset.planLabel = bottone.textContent.trim();
+    var perLaData = bottone.getAttribute('data-mark-label');
+    bottone.textContent = apre || !perLaData ? bottone.dataset.planLabel : perLaData;
+  }
+
+  function prepara() {
+    document.querySelectorAll('[data-programme-kind]').forEach(function (tipo) {
+      if (tipo.dataset.programmeKindReady) return;
+      tipo.dataset.programmeKindReady = '1';
+      tipo.addEventListener('change', function () { aggiorna(tipo); });
+      aggiorna(tipo);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', prepara);
+  document.body.addEventListener('htmx:afterSwap', prepara);
+  prepara();
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * Aggiungi esercizio: tre passi, senza nascondere la lista della scheda.
+ *
+ * Il markup e' un form normale e completo. Qui si fa solo progressive enhancement:
+ * un fieldset alla volta e Avanti/Indietro. L'ultimo submit e' invece reale: HTMX
+ * salva sul server e sostituisce il builder con la versione persistita.
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  function go(form, wanted, focus) {
+    var step = Math.max(1, Math.min(3, wanted));
+    form.dataset.step = String(step);
+
+    form.querySelectorAll('[data-plan-add-step]').forEach(function (panel) {
+      panel.hidden = parseInt(panel.getAttribute('data-plan-add-step'), 10) !== step;
+    });
+
+    form.querySelectorAll('[data-plan-add-progress-step]').forEach(function (item) {
+      var number = parseInt(item.getAttribute('data-plan-add-progress-step'), 10);
+      item.classList.toggle('is-done', number < step);
+      if (number === step) {
+        item.setAttribute('aria-current', 'step');
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+
+    if (focus) {
+      var active = form.querySelector('[data-plan-add-step="' + step + '"]');
+      var field = active && active.querySelector('input, textarea');
+      if (field) field.focus();
+    }
+  }
+
+  function validStep(form) {
+    var step = parseInt(form.dataset.step || '1', 10);
+    var active = form.querySelector('[data-plan-add-step="' + step + '"]');
+    var invalid = active && active.querySelector(':invalid');
+    if (!invalid) return true;
+    if (typeof invalid.reportValidity === 'function') invalid.reportValidity();
+    invalid.focus();
+    return false;
+  }
+
+  function prepare(form) {
+    if (!form || form.dataset.planAddReady) return;
+    form.dataset.planAddReady = '1';
+    form.classList.add('plan-add-multistep-ready');
+    go(form, 1, false);
+  }
+
+  function prepareAll() {
+    document.querySelectorAll('[data-plan-add-multistep]').forEach(prepare);
+  }
+
+  document.addEventListener('click', function (event) {
+    var next = event.target.closest
+      ? event.target.closest('[data-plan-add-next]') : null;
+    var back = event.target.closest
+      ? event.target.closest('[data-plan-add-back]') : null;
+    var button = next || back;
+    if (!button) return;
+
+    var form = button.closest('[data-plan-add-multistep]');
+    if (!form) return;
+    event.preventDefault();
+
+    var step = parseInt(form.dataset.step || '1', 10);
+    if (next) {
+      if (!validStep(form)) return;
+      go(form, step + 1, true);
+    } else {
+      go(form, step - 1, true);
+    }
+  });
+
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var form = event.detail && event.detail.elt;
+    if (!form || !form.matches || !form.matches('[data-plan-add-exercise]')) return;
+    if (!event.detail.successful) return;
+
+    // The request included the complete plan-save snapshot before adding the exercise,
+    // so the floating bar would now be lying: there is no unsaved draft left.
+    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
+    if (bar) bar.hidden = true;
+  });
+
+  document.addEventListener('DOMContentLoaded', prepareAll);
+  document.body.addEventListener('htmx:afterSwap', prepareAll);
+  prepareAll();
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * First schedule wizard.
+ *
+ * Three steps: how you want to build it, the name, then the schedule itself. The last one is an
+ * accordion of complete exercises - name, note and individual sets. The summary mirrors the typed
+ * name and current set count; nested field names are reindexed after every structural change so the
+ * final post keeps the PlanSaveForm shape used by the normal editor.
+ *
+ * Il primo passo e' una scelta fra due strade, e la seconda passa dal server: Hybrx propone una
+ * scheda e la risposta RIMPIAZZA i due passi successivi, gia' compilati. Quindi qui c'e' anche il
+ * riaggancio dopo lo swap - il modulo resta lo stesso, le righe dentro no.
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  // I tre campi di una serie, nell'ordine in cui stanno sulla riga. Un elenco e non tre righe
+  // ripetute: il giorno in cui se ne aggiunge un quarto si tocca qui e basta.
+  var SET_FIELDS = [
+    { marker: 'reps', property: 'reps' },
+    { marker: 'weight', property: 'weightKg' },
+    { marker: 'rest', property: 'restSeconds' }
+  ];
+
+  function exerciseRows(form) {
+    var list = form.querySelector('[data-plan-create-exercise-list]');
+    return list ? Array.from(list.children).filter(function (row) {
+      return row.matches('[data-plan-create-exercise-row]');
+    }) : [];
+  }
+
+  function setRows(exercise) {
+    var list = exercise.querySelector('[data-plan-create-set-list]');
+    return list ? Array.from(list.children).filter(function (row) {
+      return row.matches('[data-plan-create-set-row]');
+    }) : [];
+  }
+
+  function setCountText(form, count) {
+    if (count === 1) {
+      return form.getAttribute('data-plan-create-set-one') || '1 set';
+    }
+    var many = form.getAttribute('data-plan-create-set-many') || '__COUNT__ sets';
+    return many.replace('__COUNT__', String(count));
+  }
+
+  function updateSummary(form, exercise) {
+    var nameField = exercise.querySelector('.plan-create-exercise-name input');
+    var name = exercise.querySelector('[data-plan-create-summary-name]');
+    var sets = exercise.querySelector('[data-plan-create-summary-sets]');
+    var fallback = form.getAttribute('data-plan-create-exercise-label') || 'Exercise';
+
+    if (name) {
+      var typed = nameField ? nameField.value.trim() : '';
+      name.textContent = typed || fallback;
+    }
+    if (sets) {
+      sets.textContent = setCountText(form, setRows(exercise).length);
+    }
+  }
+
+  function wireAccordion(form, exercise) {
+    if (exercise.dataset.planCreateAccordionReady) return;
+    exercise.dataset.planCreateAccordionReady = '1';
+    exercise.addEventListener('toggle', function () {
+      if (!exercise.open) return;
+      exerciseRows(form).forEach(function (other) {
+        if (other !== exercise) other.open = false;
+      });
+    });
+  }
+
+  function reindex(form) {
+    exerciseRows(form).forEach(function (exercise, exerciseIndex) {
+      var name = exercise.querySelector('.plan-create-exercise-name input');
+      var notes = exercise.querySelector('.plan-create-exercise-notes textarea');
+      if (name) name.name = 'exercises[' + exerciseIndex + '].name';
+      if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
+
+      // Per marcatore e non per inputmode: la riga ha tre campi da quando ci sono anche le
+      // ripetizioni, e distinguerli per "decimal" contro "numeric" era gia' un indovinello - il
+      // terzo e' un <input type="text"> e non ne avrebbe avuto nessuno.
+      setRows(exercise).forEach(function (set, setIndex) {
+        var prefix = 'exercises[' + exerciseIndex + '].sets[' + setIndex + '].';
+        SET_FIELDS.forEach(function (field) {
+          var input = set.querySelector('[data-plan-create-field="' + field.marker + '"]');
+          if (input) input.name = prefix + field.property;
+        });
+      });
+
+      wireAccordion(form, exercise);
+      updateSummary(form, exercise);
+    });
+  }
+
+  function updateControls(form) {
+    var exercises = exerciseRows(form);
+    var maxExercises = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+
+    exercises.forEach(function (exercise) {
+      var removeExercise = exercise.querySelector('[data-plan-create-remove-exercise]');
+      if (removeExercise) removeExercise.hidden = exercises.length <= 1;
+
+      var sets = setRows(exercise);
+      var maxSets = parseInt(form.getAttribute('data-plan-create-max-sets') || '12', 10);
+      sets.forEach(function (set) {
+        var removeSet = set.querySelector('[data-plan-create-remove-set]');
+        if (removeSet) removeSet.hidden = sets.length <= 1;
+      });
+
+      var addSet = exercise.querySelector('[data-plan-create-add-set]');
+      if (addSet) addSet.disabled = sets.length >= maxSets;
+    });
+
+    var addExercise = form.querySelector('[data-plan-create-add-exercise]');
+    if (addExercise) addExercise.disabled = exercises.length >= maxExercises;
+    reindex(form);
+  }
+
+  function addExercise(form) {
+    var exercises = exerciseRows(form);
+    var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+    if (exercises.length >= max) return;
+
+    var template = form.querySelector('[data-plan-create-exercise-template]');
+    var list = form.querySelector('[data-plan-create-exercise-list]');
+    if (!template || !list || !template.content.firstElementChild) return;
+
+    exercises.forEach(function (exercise) { exercise.open = false; });
+    var row = template.content.firstElementChild.cloneNode(true);
+    row.open = true;
+    list.appendChild(row);
+    updateControls(form);
+
+    var input = row.querySelector('.plan-create-exercise-name input');
+    if (input) input.focus();
+  }
+
+  function removeExercise(form, button) {
+    var exercises = exerciseRows(form);
+    if (exercises.length <= 1) return;
+
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    if (!exercise) return;
+    var next = exercise.nextElementSibling || exercise.previousElementSibling;
+    exercise.remove();
+    updateControls(form);
+
+    if (next && next.matches && next.matches('[data-plan-create-exercise-row]')) {
+      next.open = true;
+    }
+  }
+
+  function addSet(form, button) {
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    if (!exercise) return;
+    var sets = setRows(exercise);
+    var max = parseInt(form.getAttribute('data-plan-create-max-sets') || '12', 10);
+    if (sets.length >= max) return;
+
+    var template = form.querySelector('[data-plan-create-set-template]');
+    var list = exercise.querySelector('[data-plan-create-set-list]');
+    if (!template || !list || !template.content.firstElementChild) return;
+
+    var row = template.content.firstElementChild.cloneNode(true);
+    list.appendChild(row);
+    updateControls(form);
+
+    var input = row.querySelector('input');
+    if (input) input.focus();
+  }
+
+  function removeSet(form, button) {
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    if (!exercise || setRows(exercise).length <= 1) return;
+
+    var set = button.closest('[data-plan-create-set-row]');
+    if (set) set.remove();
+    updateControls(form);
+  }
+
+  // Quanti passi ha questo modulo: contati dal markup, non piantati qui. Un numero scritto nello
+  // script sarebbe la meta' che resta indietro il giorno in cui se ne aggiunge o toglie uno - ed e'
+  // appena successo, perche' i passi erano due e adesso sono tre.
+  function lastStep(form) {
+    return Math.max(1, form.querySelectorAll('[data-plan-create-step]').length);
+  }
+
+  function go(form, wanted, focus) {
+    var step = Math.max(1, Math.min(lastStep(form), wanted));
+    form.dataset.step = String(step);
+
+    form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
+      panel.hidden = parseInt(panel.getAttribute('data-plan-create-step'), 10) !== step;
+    });
+
+    form.querySelectorAll('[data-plan-create-progress-step]').forEach(function (item) {
+      var number = parseInt(item.getAttribute('data-plan-create-progress-step'), 10);
+      item.classList.toggle('is-done', number < step);
+      if (number === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
+
+    if (focus) {
+      var active = form.querySelector('[data-plan-create-step="' + step + '"]');
+      var field = active && active.querySelector('input, textarea');
+      if (field) field.focus();
+    }
+  }
+
+  function validStep(form) {
+    var step = parseInt(form.dataset.step || '1', 10);
+    var active = form.querySelector('[data-plan-create-step="' + step + '"]');
+    var invalid = active && active.querySelector(':invalid');
+    if (!invalid) return true;
+
+    var exercise = invalid.closest('[data-plan-create-exercise-row]');
+    if (exercise) exercise.open = true;
+    if (typeof invalid.reportValidity === 'function') invalid.reportValidity();
+    invalid.focus();
+    return false;
+  }
+
+  /*
+    Il primo passo: la scelta fra scriverla da se' e farsela proporre.
+
+    Scelta "io": si va avanti con Avanti, e le tre domande non si vedono nemmeno - non servono a
+    niente su una scheda che scrive l'atleta, e tre caselle di testo prima del nome sono il modo di
+    far chiudere la pagina.
+
+    Scelta "Hybrx": compaiono le domande e il bottone che chiede la proposta, e Avanti sparisce.
+    Sparisce perche' andrebbe al passo del nome su un modulo vuoto, cioe' esattamente la strada che
+    l'atleta ha appena detto di non volere - due bottoni primari uno sopra l'altro che portano in due
+    posti diversi sono la scelta fatta due volte.
+  */
+  function chosenWay(form) {
+    var picked = form.querySelector('[data-plan-create-how]:checked');
+    return picked ? picked.value : 'own';
+  }
+
+  function showTheWay(form) {
+    var hybrx = form.querySelector('[data-plan-create-hybrx]');
+    var ownNav = form.querySelector('[data-plan-create-own-nav]');
+    var wantsHybrx = chosenWay(form) === 'hybrx';
+
+    if (hybrx) hybrx.hidden = !wantsHybrx;
+    if (ownNav) ownNav.hidden = wantsHybrx;
+  }
+
+  function prepare(form) {
+    if (!form || form.dataset.planCreateReady) return;
+    form.dataset.planCreateReady = '1';
+    form.classList.add('plan-create-wizard-ready');
+    updateControls(form);
+    showTheWay(form);
+    go(form, 1, false);
+  }
+
+  function prepareAll() {
+    document.querySelectorAll('[data-plan-create-wizard]').forEach(prepare);
+  }
+
+  document.addEventListener('change', function (event) {
+    var picked = event.target;
+    if (!picked.matches || !picked.matches('[data-plan-create-how]')) return;
+    var form = picked.closest('[data-plan-create-wizard]');
+    if (form) showTheWay(form);
+  });
+
+  /*
+    La proposta e' arrivata: i due passi sono stati rimpiazzati, il modulo no.
+
+    Quindi prepare() non rifa' niente - dataset.planCreateReady sta sul modulo, che e' rimasto lo
+    stesso - e le righe nuove resterebbero senza accordione, senza sommario e senza i bottoni
+    aggiorna/rimuovi nello stato giusto. updateControls li riaggancia tutti.
+
+    E si va al passo del nome, non si resta sulla scelta: la risposta e' arrivata, e lasciare
+    l'atleta davanti alla domanda a cui ha appena risposto gli fa credere che non sia successo
+    niente. Il nome arriva gia' scritto da Hybrx ed e' suo da correggere, che e' la ragione per cui
+    il passo del nome resta un passo invece di sparire.
+  */
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    var swapped = event.target;
+    if (!swapped || !swapped.closest) return;
+    var form = swapped.closest('[data-plan-create-wizard]');
+    if (!form || !swapped.querySelector('[data-plan-create-exercise-list]')) return;
+
+    updateControls(form);
+    go(form, 2, true);
+  });
+
+  document.addEventListener('input', function (event) {
+    var field = event.target;
+    if (!field.matches || !field.matches('.plan-create-exercise-name input')) return;
+    var form = field.closest('[data-plan-create-wizard]');
+    var exercise = field.closest('[data-plan-create-exercise-row]');
+    if (form && exercise) updateSummary(form, exercise);
+  });
+
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest ? event.target : null;
+    if (!target) return;
+
+    var form = target.closest('[data-plan-create-wizard]');
+    if (!form) return;
+
+    if (target.closest('[data-plan-create-add-exercise]')) {
+      event.preventDefault();
+      addExercise(form);
+      return;
+    }
+
+    var removeExerciseButton = target.closest('[data-plan-create-remove-exercise]');
+    if (removeExerciseButton) {
+      event.preventDefault();
+      removeExercise(form, removeExerciseButton);
+      return;
+    }
+
+    var addSetButton = target.closest('[data-plan-create-add-set]');
+    if (addSetButton) {
+      event.preventDefault();
+      addSet(form, addSetButton);
+      return;
+    }
+
+    var removeSetButton = target.closest('[data-plan-create-remove-set]');
+    if (removeSetButton) {
+      event.preventDefault();
+      removeSet(form, removeSetButton);
+      return;
+    }
+
+    var next = target.closest('[data-plan-create-next]');
+    var back = target.closest('[data-plan-create-back]');
+    if (!next && !back) return;
+    event.preventDefault();
+
+    var step = parseInt(form.dataset.step || '1', 10);
+    if (next) {
+      if (!validStep(form)) return;
+      go(form, step + 1, true);
+    } else {
+      go(form, step - 1, true);
+    }
+  });
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form.matches || !form.matches('[data-plan-create-wizard]')) return;
+    updateControls(form);
+    if (!validStep(form)) event.preventDefault();
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', prepareAll);
+  document.body.addEventListener('htmx:afterSwap', prepareAll);
+  prepareAll();
 })();

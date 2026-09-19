@@ -97,16 +97,17 @@ class UnbornPlanTest {
     }
 
     @Test
-    @DisplayName("su una scheda vuota non c'e' niente da eseguire, eliminare o modificare")
+    @DisplayName("su una scheda vuota non c'e' niente da eseguire, ma si puo' ancora eliminare dall'editor")
     void anEmptyScheduleHasNoCommands() {
         String markup = render(empty());
 
         assertThat(markup)
-                .as("la fila dei tre comandi non viene disegnata affatto")
+                .as("la fila delle azioni di una scheda pronta non viene disegnata")
                 .doesNotContain("plan-actions");
         assertThat(markup)
-                .as("al suo posto la riga che dice cosa fare")
-                .contains("plan-unborn");
+                .as("restano istruzioni e una via per cancellare una bozza vuota")
+                .contains("plan-unborn")
+                .contains("plan-delete-unborn");
     }
 
     @Test
@@ -142,15 +143,30 @@ class UnbornPlanTest {
     @DisplayName("la riga vergine e' gia' aperta, quella scritta no")
     void aBlankSetComesOpen() {
         String blank = render(withSet(new PlanSetView(UUID.randomUUID(), (short) 1, null, null, null)));
-        assertThat(blank)
+        assertThat(onScreen(blank))
                 .as("nessuno ci ha ancora scritto niente: e' una riga da compilare")
                 .contains("plan-set-blank");
 
         String written = render(withSet(
                 new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
-        assertThat(written)
+        assertThat(onScreen(written))
                 .as("una serie scritta si legge, e si corregge da Modifica scheda")
                 .doesNotContain("plan-set-blank");
+    }
+
+    /**
+     * La pagina senza gli stampi.
+     *
+     * <p>Il costruttore porta un {@code <template>} con dentro una serie vergine: e' lo stampo che lo
+     * script clona quando si preme il "+", e un {@code <template>} <b>non si rende</b> — il browser
+     * ne tiene il contenuto da parte, inerte. Per chi legge il sorgente sono caratteri come tutti gli
+     * altri, e un controllo che verifica un'assenza li pesca e fallisce su una riga che nessuno vede.
+     *
+     * <p>E' l'ennesima variante della trappola di casa: <b>i controlli sulle assenze vanno ristretti
+     * al testo di cui parlano.</b> Prima erano i commenti, qui e' lo stampo.
+     */
+    private static String onScreen(String html) {
+        return html.replaceAll("(?s)<template\\b.*?</template>", "");
     }
 
     @Test

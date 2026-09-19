@@ -1223,7 +1223,8 @@ input[type="file"] {
   */
 }
 .btn:hover { text-decoration: none; }
-.btn:active { transform: scale(.985); }
+/* Nessun "cedimento" alla pressione: il bottone resta fermo. */
+.btn:active { transform: none; }
 
 /* The filled button is the loudest thing on its card, so it keeps the wide wash. */
 .btn-primary {
@@ -1969,41 +1970,212 @@ input[type="file"] {
 .chat-pending-wait { margin: 0; }
 
 /* ---------- Elimina, dalla libreria ----------
-   "Comando rapido in piccolo rosso per eliminare ogni scheda, con richiesta di conferma." Rosso
-   perche' non si torna indietro, piccolo perche' sta accanto a "esegui", che e' quello che si viene
-   a fare qui novantanove volte su cento. La conferma la chiede data-confirm sul modulo. */
+   Stessa presenza visiva di "Esegui scheda": quando le azioni sono impilate devono avere la stessa
+   forma, altezza e tipografia. Resta distruttivo nel colore, con bordo e testo rossi, senza diventare
+   un bottone pieno che competerebbe con l'azione principale. La conferma la chiede data-confirm sul
+   modulo. */
 .plan-card-delete { flex: 0 0 auto; align-self: center; margin: 0; }
 .plan-card-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
   margin: 0;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  padding: 11px 18px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
   color: var(--danger);
   cursor: pointer;
 }
-.plan-card-delete-btn:hover { color: var(--danger-ink); }
+.plan-card-delete-btn:hover {
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
+}
+.plan-card-delete-btn:active { transform: scale(.985); }
+
 /*
   On a phone the row stacks.
 
   Side by side, the "run this schedule" button took whatever width it needed and left the link
   about 150px, so the exercise names - the only reason to look at this card in the morning - were
-  cut to "Split squat bul...". Measured at 390px. Below 520 the link gets the full width and the
-  button sits under it, full width too, which is also the easiest thing to hit.
+  cut to "Split squat bul...". Measured at 390px. Below 520 the link gets the full width and both
+  actions sit under it at the same width.
 */
 @media (max-width: 520px) {
-  .plan-card-row { flex-direction: column; }
-  /* Solo i figli diretti: le frecce stanno dentro .plan-card-main e restano larghe 38px accanto al
-     nome, mentre "esegui" prende la riga intera sotto. */
-  .plan-card-row > form { width: 100%; }
-  .btn-run { width: 100%; align-self: stretch; }
-  /* Tranne l'elimina: a tutta larghezza sarebbe la terza barra della riga, e la piu' rossa. Resta
-     della sua misura, in fondo a destra. */
-  .plan-card-row > form.plan-card-delete { width: auto; align-self: flex-end; }
+  .plan-card-row:not(.plan-library-card) { flex-direction: column; }
+  /* Le nuove card della libreria hanno un layout dedicato; le altre famiglie mantengono il fallback. */
+  .plan-card-row:not(.plan-library-card) > form { width: 100%; }
+  .plan-card-row:not(.plan-library-card) .btn-run { width: 100%; align-self: stretch; }
+  .plan-card-row:not(.plan-library-card) > form.plan-card-delete { width: 100%; align-self: stretch; }
+}
+
+
+/*
+  ---------- libreria schede: una card, due gesti ----------
+
+  La superficie apre la scheda, il bottone la esegue, la presa la riordina. Nessun "Modifica",
+  nessuna icona decorativa e nessun elimina nella preview: il comando distruttivo resta nell'editor.
+  Il link usa uno pseudo-elemento esteso alla card, mentre bottone e grip stanno sopra con z-index:
+  cosi' "tocca la card per modificare" e "trascina per ordinare" non si pestano i piedi.
+*/
+.plan-library-cards {
+  display: grid;
+  gap: 12px;
+  margin-top: 0;
+}
+.plan-library-cards > .plan-card-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: 12px;
+  min-height: 112px;
+  margin-top: 0;
+  padding: 14px 14px 14px 16px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm), 0 6px 16px -12px rgba(0, 0, 0, .5);
+}
+.plan-library-cards > .plan-card-row + .plan-card-row { margin-top: 0; }
+.plan-library-cards .plan-card-main {
+  display: contents;
+  min-height: 0;
+}
+.plan-library-cards .plan-card-link {
+  grid-column: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.plan-library-cards .plan-card-link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+.plan-library-cards .plan-card-link:hover {
+  border-color: transparent;
+  text-decoration: none;
+}
+.plan-library-cards > .plan-card-row:has(.plan-card-link:hover) {
+  border-color: var(--accent-line);
+}
+.plan-library-cards .plan-card-head {
+  gap: 4px;
+}
+.plan-library-cards .plan-card-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+.plan-library-cards .plan-card-count {
+  font-size: 12.5px;
+  letter-spacing: 1.1px;
+}
+.plan-library-cards .plan-card-preview {
+  display: flex;
+  min-width: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.plan-library-cards .plan-card-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plan-library-cards .plan-card-preview-name + .plan-card-preview-name::before {
+  content: " · ";
+  color: var(--mut2);
+}
+.plan-library-cards .plan-card-preview-more {
+  margin-left: 3px;
+  color: var(--mut2);
+}
+.plan-library-cards .plan-card-preview-empty {
+  color: var(--mut2);
+}
+.plan-library-cards .plan-card-run {
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  margin: 0;
+}
+.plan-library-cards .btn-run {
+  min-width: 132px;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.plan-library-cards .plan-grip {
+  position: relative;
+  z-index: 3;
+  grid-column: 3;
+  align-self: center;
+  justify-self: center;
+}
+.plan-library-cards .plan-place-field { display: none; }
+.plan-library-cards .plan-move {
+  position: relative;
+  z-index: 3;
+  grid-column: 3;
+  grid-row: 1;
+}
+.plan-library-cards > .plan-card-row.is-dragging {
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+.plan-library-cards > .plan-card-row.is-target {
+  border-color: var(--accent);
+}
+.plan-library-cards > .plan-card-row.is-target > .plan-card-main > .plan-card-link {
+  border-color: transparent;
+}
+
+@media (max-width: 390px) {
+  .plan-library-cards > .plan-card-row {
+    grid-template-columns: minmax(0, 1fr) auto 26px;
+    gap: 8px;
+    padding-inline: 13px 10px;
+  }
+  .plan-library-cards .btn-run {
+    min-width: 118px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .plan-library-cards > .plan-card-row {
+    grid-template-columns: minmax(0, 1fr) 26px;
+  }
+  .plan-library-cards .plan-card-run {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .plan-library-cards .plan-grip,
+  .plan-library-cards .plan-move {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 /* ---------- workout history ----------
@@ -2041,123 +2213,448 @@ input[type="file"] {
 }
 .plan-more { margin-top: 14px; font-size: 13px; }
 
-/* One row per set: tick, number, load, rest, remove. */
-.plan-sets { list-style: none; margin: 12px 0 0; padding: 0; }
-.plan-set {
+/* ---------- testata della scheda, come nel mockup approvato ---------- */
+.plan-overview-head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.plan-overview-title {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.plan-overview-title .page-title {
+  margin: 0;
+}
+.plan-overview-count {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-overview-kind {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .plan-overview-head { gap: 10px; }
+  .plan-overview-kind { padding-inline: 10px; font-size: 11.5px; }
+}
+
+/* ---------- intestazione della lista esercizi ---------- */
+.plan-exercise-list-head {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.plan-exercise-list-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  text-transform: uppercase;
+}
+.plan-exercise-count {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.plan-exercise-empty {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 22px 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  color: var(--mut);
+  text-align: center;
+}
+.plan-exercise-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 2px;
+  color: var(--mut2);
+}
+.plan-exercise-empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+.plan-exercise-empty strong {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+}
+.plan-exercise-empty > span:last-child {
+  max-width: 30ch;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ---------- gli esercizi della scheda, chiusi di default ----------
+   La lista resta compatta da chiusa; aperta, una riga diventa un piccolo editor leggibile con
+   controlli, campi e serie chiaramente separati. Gli input NON cambiano forma: continuano a prendere
+   border-radius: 999px dalla regola globale dei form. */
+.plan-exercise-list {
+  display: grid;
   gap: 10px;
-  padding: 9px 0;
+  padding: 18px;
+}
+.plan-builder-exercise {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.plan-builder-exercise[open] {
+  border-color: var(--accent-line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .04),
+    0 8px 24px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.plan-exercise-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 11px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.plan-exercise-summary::-webkit-details-marker { display: none; }
+.plan-exercise-summary::marker { content: ""; }
+.plan-exercise-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.plan-exercise-summary-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-exercise-summary-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.plan-exercise-summary-meta {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: .8px;
+  color: var(--mut2);
+}
+/* Lo stesso comando del box "Volume settimanale": parola in accento + freccia, con la parola
+   che cambia da Espandi a Riduci quando il details e' aperto. La riga dell'esercizio resta il
+   contenitore cliccabile; questo span e' solo la parte visiva del comando, allineata a destra. */
+.plan-builder-exercise .card-fold-close,
+.plan-builder-exercise[open] .card-fold-open { display: none; }
+.plan-builder-exercise[open] .card-fold-close { display: inline; }
+.plan-exercise-fold-control {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  text-align: right;
+  white-space: nowrap;
+}
+.plan-exercise-summary:hover .plan-exercise-fold-control { color: var(--accent); }
+.plan-exercise-fold-control .session-detail-mark { color: currentColor; }
+.plan-builder-exercise[open] > .plan-exercise-summary {
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+
+.plan-exercise-body {
+  padding: 16px 14px 18px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 20%, transparent), transparent 35%);
+}
+
+/* Quando l'esercizio e' aperto, riordino e X vivono nel corpo, non sopra il comando Riduci.
+   In questo modo il disclosure resta identico a Volume settimanale anche su un telefono stretto. */
+.plan-exercise-head-actions {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.plan-builder-exercise[open] .plan-exercise-head-actions { display: flex; }
+.plan-exercise-head-actions form { margin: 0; }
+
+.plan-exercise-drag,
+.plan-exercise-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--field);
+  box-shadow: var(--edge-lit), 0 6px 14px -8px rgba(0, 0, 0, .55);
+}
+.plan-exercise-drag {
+  border: 1px solid transparent;
+  color: var(--mut2);
+  cursor: grab;
+  touch-action: none;
+}
+.plan-exercise-drag:active { cursor: grabbing; }
+.plan-drag-dots {
+  display: grid;
+  grid-template-columns: repeat(2, 4px);
+  grid-template-rows: repeat(3, 4px);
+  gap: 4px;
+}
+.plan-drag-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.plan-exercise-remove {
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1;
+}
+.plan-builder-exercise.is-dragging {
+  opacity: .82;
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+
+/* Nome e nota: due colonne come nel mock, etichetta piccola sopra, pillola identica a prima. */
+.plan-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-edit-field,
+.plan-set-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+}
+.plan-field-label {
+  padding-left: 4px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .55px;
+  color: var(--mut2);
+}
+.plan-edit-field input,
+.plan-set-field input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Una serie e' un blocco: titolo/rimozione sopra, i tre valori sotto. */
+.plan-sets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.plan-set {
+  display: block;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 .plan-set:last-child { border-bottom: none; }
-/* Done sets stay legible rather than disappearing: the athlete still reads them
-   to know what they lifted. */
-.plan-set.is-done .plan-set-load,
-.plan-set.is-done .plan-set-index { color: var(--mut2); }
+.plan-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.plan-set-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.plan-set-index {
+  min-width: auto;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.plan-set-word {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .5px;
+  text-transform: lowercase;
+  color: var(--mut2);
+}
+.plan-set-read { display: none; }
+.plan-set-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr);
+  gap: 10px;
+  margin: 0;
+}
+.plan-set-remove { flex: 0 0 auto; margin: 0; }
+.plan-builder-exercise-draft { border-color: var(--accent-line); }
 
-/* A submit button, not a checkbox: a checkbox that submits itself needs an inline
-   handler, and script-src 'self' blocks those - a control that silently does
-   nothing is worse than one that looks like a button. Sized for a thumb. */
-.plan-tick {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
+/* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
+   Il simbolo e' CSS, quindi niente nuova icona o asset da mantenere. */
+.plan-series-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 14px 8px;
+  border: 1px solid var(--line-soft);
+  border-bottom: 0;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: color-mix(in srgb, var(--surface-2) 32%, transparent);
+  text-align: center;
+}
+.plan-series-empty[hidden] { display: none; }
+.plan-series-empty-title {
+  justify-self: start;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-series-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 2px;
+  color: var(--mut2);
+}
+.plan-series-empty-icon .ico {
+  width: 38px;
+  height: 38px;
+}
+.plan-series-empty p {
+  max-width: 290px;
+  margin: 0 0 4px;
+  color: var(--mut2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.plan-set-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  margin: 12px 0 0;
+  padding: 6px 10px 6px 6px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+}
+.plan-set-more-empty {
+  margin-top: 0;
+  padding: 10px 16px;
+  justify-content: center;
+  border-style: solid;
+  border-top-color: color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+.plan-set-more-empty .plan-set-plus {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 25px;
+}
+.plan-set-more-label {
+  font-size: 13.5px;
+  color: var(--mut2);
+}
+.plan-set-more-empty .plan-set-more-label {
+  color: inherit;
+  font-weight: 650;
+}
+.plan-set-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: none;
-  color: var(--accent-text);
-  font-size: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
 }
-.plan-tick:hover { border-color: var(--accent-line); }
-.plan-set.is-done .plan-tick {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
+.plan-set-plus:hover { filter: brightness(1.06); }
+.plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 380px) {
+  .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
+  .plan-exercise-head-actions { right: 10px; gap: 5px; }
+  .plan-exercise-drag,
+  .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
+  .plan-edit-form { grid-template-columns: 1fr; }
+  .plan-set-edit { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr); gap: 7px; }
+  .plan-field-label { font-size: 11px; }
 }
-
-.plan-set-index {
-  flex: 0 0 auto;
-  min-width: 18px;
-  font-family: var(--cond);
-  font-size: 12px;
-  color: var(--mut2);
-}
-.plan-set-read { display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0; }
-.plan-set-load { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
-.plan-set-rest { flex: 0 0 auto; font-size: 13px; color: var(--mut2); }
-.plan-set-remove { flex: 0 0 auto; margin: 0; }
-.plan-exercise-notes { margin-top: 6px; }
-
-/* ---------- "Modifica scheda" ----------
-
-   A checkbox drives the whole card between reading and editing. Every edit form is in the page
-   either way; this decides which of the two versions of a row is on screen, so the switch needs no
-   script and no request. The forms are siblings-of-siblings of the toggle, which is why the toggle
-   sits outside the first card. */
-.plan-edit-toggle {
-  position: absolute;
-  left: -9999px;
-  /* Not display:none and not hidden: a hidden input leaves the tab order, and the button that
-     drives it has to stay reachable by keyboard. */
-}
-.plan-edit-btn { margin-left: 8px; cursor: pointer; }
-/*
-  Run it, delete it, edit it.
-
-  Two on the first line and one on the second. All three were full-width buttons in a column, which
-  reads as a menu rather than as one action with two others beside it - Davide asked for the delete
-  next to "esegui" and, on second thought, at the same height rather than smaller. So the run button
-  takes the room that is left, the delete takes what its label needs, and "modifica" wraps to a line
-  of its own.
-*/
-.plan-actions {
-  margin-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-}
-/* The forms stretch with the row and the buttons fill them, so "esegui" and "elimina" come out the
-   same height even though only one of them has a border. Matching the padding by hand got within
-   two pixels, which is exactly the kind of nearly-right that reads as a mistake. */
-.plan-actions form { margin: 0; display: flex; }
-.plan-actions form .btn { flex: 1 1 auto; margin: 0; }
-.plan-actions form:first-of-type { flex: 1 1 auto; min-width: 0; }
-.plan-actions .plan-delete-form { flex: 0 0 auto; }
-.plan-actions .plan-delete-form .btn { width: auto; padding: 12px 16px; }
-.plan-actions .plan-edit-btn { flex: 1 0 100%; margin: 0; }
-.plan-actions .btn { margin: 0; }
-
-.plan-edit-form,
-.plan-set-edit,
-/* Dei due comandi si vede quello che ha senso adesso: in lettura "Modifica scheda" che apre, in
-   modifica "Fatto" che salva. Due controlli e non due etichette dentro a uno, perche' il secondo
-   deve poter spedire il modulo e un <label> non spedisce niente. */
-.plan-edit-btn.when-editing { display: none; }
-
-.plan-edit-toggle:checked ~ .card .plan-edit-form,
-.plan-edit-toggle:checked ~ .card .plan-set-edit {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 100%;
-  gap: 8px;
-  margin: 0;
-}
-.plan-edit-toggle:checked ~ .card .plan-set-read,
-.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-reading { display: none; }
-.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-editing { display: block; }
-/* While editing, the card says so. */
-.plan-edit-toggle:checked ~ .card.plan-builder-exercise { border-color: var(--accent-line); }
-
-.plan-set-edit input { margin: 0; flex: 1 1 90px; min-width: 0; }
-.plan-set-edit input[type="number"] { flex: 0 0 86px; }
-.plan-set-edit button { flex: 0 0 auto; }
-/* The keyboard focus ring has to be visible on a control parked off-screen's behalf. */
-.plan-edit-toggle:focus-visible ~ .card .plan-edit-btn { outline: 2px solid var(--accent); }
 
 /* The add row wraps on a phone instead of squeezing four controls onto one line. */
 .plan-add {
@@ -2179,6 +2676,7 @@ input[type="file"] {
    La riga resta in colonna a ogni larghezza: affiancato al titolo tornerebbe stretto sullo schermo
    grande, che e' esattamente il difetto segnalato. */
 .plan-head {
+  --plan-head-action-height: 54px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -2190,6 +2688,8 @@ input[type="file"] {
 .plan-new {
   display: flex;
   width: 100%;
+  min-height: var(--plan-head-action-height);
+  box-sizing: border-box;
   align-items: center;
   justify-content: center;
   gap: 11px;
@@ -2221,6 +2721,34 @@ input[type="file"] {
   line-height: 1;
 }
 
+/* "Importa una scheda": seconda strada per creare, subito sotto al comando principale. */
+.plan-import {
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+}
+.plan-import:not([open]) {
+  height: var(--plan-head-action-height);
+  box-sizing: border-box;
+}
+.plan-import > summary { min-height: var(--plan-head-action-height); }
+.plan-import:not([open]) > summary {
+  height: 100%;
+  min-height: 0;
+}
+.plan-import[open] { padding-bottom: 14px; }
+.plan-import[open] > summary {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-import-error { margin: 10px 0 12px; }
+.plan-import-form .btn {
+  width: 100%;
+  margin-bottom: 0;
+}
+
 /* ---------- Una scheda che non esiste ancora ----------
    Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; resta la riga che dice cosa
    fare. Eliminarla si fa dalla libreria, dove ogni scheda ha il suo comando rosso. */
@@ -2245,41 +2773,6 @@ input[type="file"] {
    Vince sulla regola che nasconde .plan-set-edit perche' e' piu' specifica, e la riga da leggere
    sparisce perche' non c'e' ancora niente da leggere. */
 .plan-set-blank .plan-set-read { display: none; }
-/* Non a tutta riga come in modalita' modifica: qui il numero della serie e la crocetta restano
-   accanto ai campi, cosi' la riga vergine e la riga scritta hanno la stessa forma. */
-.plan-set-blank .plan-set-edit {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 180px;
-  gap: 8px;
-  margin: 0;
-  min-width: 0;
-}
-.plan-set-blank .plan-set-edit input { margin: 0; flex: 1 1 70px; min-width: 0; }
-
-/* ---------- Il "+" per la serie dopo ----------
-   Era "AGGIUNGI SERIE", pieno e largo quanto "Salva scheda". Un cerchio, sotto le righe, allineato
-   a sinistra come i campi che sta per aprire. */
-.plan-set-more { margin: 14px 0 0; }
-.plan-set-plus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.plan-set-plus:hover { filter: brightness(1.06); }
-.plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .plan-inline {
   display: flex;
@@ -3034,29 +3527,41 @@ input[type="file"] {
   padding: 0 16px;
 }
 .setup-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
   max-width: 720px;
   width: 100%;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--accent-line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--accent-soft);
   color: var(--ink);
   text-decoration: none;
 }
 .setup-banner:hover { border-color: var(--accent-text); text-decoration: none; }
-.setup-banner-text { font-size: 14px; line-height: 1.4; }
+.setup-banner-text {
+  max-width: 46ch;
+  font-size: 14px;
+  line-height: 1.45;
+}
 .setup-banner-cta {
-  flex: none;
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 7px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent-text);
   white-space: nowrap;
+}
+.setup-banner-cta::after {
+  content: "›";
+  font-size: 20px;
+  font-weight: 500;
+  line-height: .8;
 }
 .center-text { text-align: center; }
 .mt-24 { margin-top: 24px; }
@@ -4591,30 +5096,17 @@ nav.top {
 }
 .rbtn:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
-/* Lo spazio si apre prima del tema, non prima dell'hamburger: cosi' i due controlli stanno
-   insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'hamburger la luna restava
+/* Lo spazio si apre prima del tema, non prima del profilo: cosi' i due controlli stanno insieme a
+   destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
    appiccicata al logo, in mezzo al niente. */
 .top .appearance { margin-left: auto; }
-/* Margine a zero, e non e' pignoleria.
 
-   L'hamburger e' un <label> - e' il trucco che apre il menu senza JavaScript - quindi si prendeva
-   la regola dei <label> dei moduli, "margin: 16px 0 8px". Un margine verticale asimmetrico dentro
-   una riga centrata sposta l'elemento di meta' della differenza: quattro pixel piu' in basso della
-   luna accanto, che e' lo scarto che si vedeva. */
-.burger { margin: 0; flex-direction: column; gap: 4px; }
-.burger span {
-  display: block;
-  width: 17px;
-  height: 1.8px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform .18s ease, opacity .18s ease;
-}
-/* Checkbox-driven, so the menu needs no JavaScript at all. */
-.menu-toggle:checked + .burger { border-color: var(--accent-line); color: var(--accent-text); }
-.menu-toggle:checked + .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.menu-toggle:checked + .burger span:nth-child(2) { opacity: 0; }
-.menu-toggle:checked + .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+/* ---------- qui c'erano le tre righe dell'hamburger ----------
+
+   Se ne sono andate con lui: il cassetto si apre dalla barra in basso, e li' le tre righe sono un
+   tracciato SVG come le altre quattro icone accanto - tre <span> colorati fra quattro tracciati si
+   leggerebbero come un segno di un'altra famiglia. La <label> che apre il cassetto e' rimasta una
+   <label>, quindi il menu continua ad aprirsi senza una riga di JavaScript. */
 
 /*
   Side drawer.
@@ -4638,9 +5130,9 @@ nav.top {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Focusing the hidden checkbox must still show on the button the user sees. */
-.menu-toggle:focus-visible + nav.top .burger,
-.menu-toggle:focus-visible ~ nav.top .burger {
+/* Focusing the hidden checkbox must still show on the button the user sees - che adesso e' la
+   voce del menu nella barra in basso. */
+.menu-toggle:focus-visible ~ .bottom-bar .bar-menu {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -4697,7 +5189,7 @@ nav.top {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.menu-close { width: 36px; height: 36px; font-size: 22px; line-height: 1; }
+.menu-close { margin: 0; }
 
 .menu-panel a, .menu-logout, .menu-panel .menu-group > summary {
   display: block;
@@ -4721,20 +5213,42 @@ nav.top {
   fossi in hover." Sono lo stesso aspetto perche' dicono la stessa cosa - "questa qui" - e darle due
   aspetti diversi sarebbe stato inventare un secondo linguaggio per un'informazione sola.
 
-  Una differenza c'e', ed e' voluta: la voce corrente porta anche un filo dell'accento sul fianco
-  sinistro. Il passaggio del dito e' una cosa che succede e finisce; dove sei e' una cosa che resta,
-  e resta anche quando il dito e' passato oltre e ha acceso un'altra riga.
+  Una differenza c'e', ed e' voluta: la voce corrente porta anche il pallino acceso sul ramo. Il
+  passaggio del dito e' una cosa che succede e finisce; dove sei e' una cosa che resta, e resta anche
+  quando il dito e' passato oltre e ha acceso un'altra riga.
+
+  IL FILO SUL FIANCO NON C'E' PIU'. Era un'ombra interna da tre pixel sul bordo sinistro, e dentro
+  una pastiglia con gli angoli tondi si leggeva come una parentesi aperta: "togli quella parentesi e
+  lascia solo il pallino colorato che ricordi che pagina c'e' aperta ora". Aveva anche una ragione
+  piu' vecchia per andarsene: quel filo era nato quando il cassetto non aveva un albero, cioe'
+  quando nessun altro segno diceva dove si era. Adesso il pallino lo dice, e lo dice meglio - sta
+  sul ramo, quindi dice anche dentro cosa.
 */
 .menu-panel a:hover, .menu-logout:hover,
 .menu-panel a:focus-visible,
 .menu-panel a[aria-current="page"] {
   background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--ink);
   text-decoration: none;
 }
-.menu-panel a[aria-current="page"] {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
+/*
+  IL COLORE DICE IL LIVELLO, IL FONDO DICE "SEI QUI", e i due non si possono scambiare.
+
+  "Attivita' programmate e' sotto Allenamenti: perche' e' rossa? Non e' coerente." Aveva ragione, ed
+  e' un difetto di grammatica e non di gusto: in questo cassetto l'accento vuol dire UN SOLO LIVELLO
+  - le voci di primo livello sono tutte accese, le sottovoci tutte spente - e la pagina corrente
+  prendeva l'accento qualunque fosse il suo livello. Una sottovoce accesa si legge come una voce di
+  primo livello, cioe' l'albero dice una cosa e il colore un'altra.
+
+  Adesso "sei qui" lo dicono il fondo, il filo sul fianco e - da quando c'e' l'albero - il pallino
+  acceso sul ramo. Il testo torna a dire solo a che altezza si e': acceso se e' di primo livello,
+  chiaro se e' una sottovoce, spento se non e' nessuna delle due. Tre segni per una domanda sola e
+  nessuno che ne risponde a due.
+*/
+.menu-panel .menu-top:hover,
+.menu-panel .menu-top:focus-visible,
+.menu-panel .menu-top[aria-current="page"] { color: var(--accent-text); }
+
 /* ---------- the drawer's eleven entries ----------
 
    One line each, and each of them a link out of the menu. This was briefly a tree of <details>
@@ -5413,6 +5927,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   color: color-mix(in srgb, var(--on-accent) 62%, transparent);
 }
 .bar-icon:hover { color: var(--on-accent); text-decoration: none; }
+/* Il cassetto si apre da una <label>, che e' il trucco che lo fa funzionare senza JavaScript - e
+   che quindi si prende la regola globale dei <label> dei moduli, "margin: 16px 0 8px". Dentro una
+   riga di cinque icone allineate al centro, un margine verticale asimmetrico spinge questa sola di
+   quattro pixel piu' in basso delle altre quattro. E' la stessa trappola che l'hamburger aveva gia'
+   pagato quando stava in testata; si e' portata dietro anche il trasloco. */
+.bar-menu { margin: 0; cursor: pointer; }
 
 /* ---------- e le icone restano PIATTE, dopo tre tentativi di darle un volume ----------
 
@@ -5496,8 +6016,34 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
    di colpo mentre lo si preme. */
 .mic-fab:active { transform: skewX(-8deg) scale(.94); }
-/* Solo il microfono si raddrizza, non il tasto che lo contiene. */
-.mic-fab > svg { transform: skewX(8deg); }
+/* ---------- e adesso anche i segni sono inclinati, non solo le superfici ----------
+
+   "Dai inclinazione alle icone della barra come la barra."
+
+   La barra e' inclinata di otto gradi e il tasto del microfono pure; le cinque icone dentro no. Il
+   microfono aveva perfino una controinclinazione apposta per restare dritto - c'era scritto "solo il
+   microfono si raddrizza, non il tasto che lo contiene" - e le quattro destinazioni non erano mai
+   state toccate. Il risultato era una superficie inclinata con sopra cinque segni dritti: l'occhio
+   legge due piani invece di uno, ed e' la stessa cosa che fa sembrare una scena un collage.
+
+   Adesso tutto quello che sta sulla barra ha la sua stessa inclinazione. La controinclinazione del
+   microfono e' sparita: il tasto e' gia' inclinato, quindi al glifo basta smettere di raddrizzarsi.
+
+   SUI GLIFI E NON SULLA BARRA. Un transform sull'elemento fisso lo consegna al compositore, che i
+   browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento - la barra balla, e
+   c'e' BottomBarAndSavedTest che lo sorveglia. Questi sono figli, non l'elemento fisso. */
+.bar-icon > svg { transform: skewX(-8deg); }
+/* E il menu non ha nessun caso speciale, dopo due tentativi che ce l'avevano dato.
+
+   Uno skew sposta la x in proporzione alla y: piega i tratti verticali e lascia piatti quelli
+   orizzontali, spostandoli. Su tre righe piatte il segno che ne esce e' il TAGLIO della pila - la
+   riga di sopra un po' piu' a destra di quella di sotto - e su dieci pixel di altezza, a otto gradi,
+   fa un pixel e quattro in tutto. Discreto, ma e' esattamente quanto pende la barra.
+
+   Provato a farlo piu' visibile disegnandolo nel tracciato, prima inclinando le righe e poi
+   sfalsandole di due pixel l'una: la seconda versione sono ventidue gradi, quasi il triplo della
+   barra, ed e' stata segnalata con due righe tracciate sopra la schermata che non erano parallele.
+   La regola che ne resta: quando il segno giusto e' discreto, la cura non e' esagerarlo. */
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
 .mic-fab, .mic-fab:hover {
@@ -6739,24 +7285,17 @@ input, select, textarea { color-scheme: inherit; }
 .history-row { position: relative; }
 .history-row .history-delete {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
+     focus outline finish before the card edge instead of painting across it. */
+  top: 8px;
+  right: 8px;
   /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
-     it did not - it came out as wide as the card, putting the × over the title. Two numbers cost
-     nothing and cannot be argued with. */
+     it once came out as wide as the card, putting the × over the title. Two numbers cost nothing and
+     cannot be argued with. */
   width: 44px;
   height: 44px;
 }
-.history-row .plan-card-link { padding-right: 48px; }
-/* Quiet in the corner and still a 44px target: the circle only appears under a finger or a cursor.
-   A bordered button in every card corner competes with the workout for attention, and the workout is
-   what the page is for. */
-.history-row .history-delete .rbtn { border-color: transparent; background: transparent; }
-.history-row .history-delete .rbtn:hover,
-.history-row .history-delete .rbtn:focus-visible {
-  border-color: var(--accent-line);
-  background: var(--surface-2);
-}
+.history-row .plan-card-link { padding-right: 60px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -8942,7 +9481,11 @@ body.is-dragging-session * {
    somewhere to plan. Faded rather than removed: nothing here is hidden from anybody, it is just not
    the part being decided. The drag script reads data-past and refuses them as drop targets, so the
    dimming and the behaviour say the same thing. */
-.agenda-day-past { opacity: .55; }
+/* Indietro, ma leggibile. Era .55 quando un giorno passato mostrava il PROGRAMMA - roba scaduta, e
+   l'opacita' diceva "non ci puoi fare niente". Adesso mostra il consuntivo, cioe' una cosa che
+   l'atleta viene qui a guardare: sotto un certo punto non si distingue piu' una spunta da una riga
+   barrata, e la meta' della richiesta si perde. */
+.agenda-day-past { opacity: .78; }
 
 /*
   Il titolo che apre il calendario e il modulo sotto: sono la stessa cosa in due pezzi, e senza una
@@ -9129,6 +9672,41 @@ body.is-dragging-session * {
   pointer-events: none;
 }
 .agenda-item-done { opacity: .6; }
+
+/*
+  ---------- un giorno passato: il consuntivo, non il programma ----------
+
+  "Mostra sempre settimana intera con attivita' completate come in homepage."
+
+  La sagoma resta quella del cerchio della seduta - stessa misura, stesso disegno - perche' e' la
+  stessa settimana vista due volte e due disegni diversi sono due settimane da imparare. Cambia cosa
+  ci si puo' fare: niente presa, niente cursore da trascinamento, niente bordo che si accende al
+  passaggio. Non e' decorazione, e' la meta' della richiesta che questa griglia aveva perso: i giorni
+  passati erano stati tolti proprio perche' mostravano un comando che rifiutava ogni pressione.
+*/
+.agenda-disc-still {
+  cursor: default;
+  touch-action: auto;
+  border-color: var(--line-soft);
+}
+.agenda-day .agenda-disc-still:hover { border-color: var(--line-soft); }
+/* Saltata, o passata senza che succedesse niente: spenta e con la riga in diagonale, la stessa che
+   la striscia della home mette sulle sue - vedi .week-sport-missed, ed e' copiata da li' apposta. */
+/* Spenta nel colore, non nell'opacita': la colonna passata e' gia' in secondo piano tutta insieme,
+   e due velature una sopra l'altra fanno sparire proprio il segno che deve dire "questa non l'hai
+   fatta". */
+.agenda-disc-missed .agenda-disc-icon { position: relative; color: var(--mut2); }
+.agenda-disc-missed .agenda-disc-icon::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mut2);
+  transform: rotate(-18deg);
+}
 /*
   ---------- salva modifiche ----------
 
@@ -9149,72 +9727,45 @@ body.is-dragging-session * {
 */
 .save-float {
   position: fixed;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(64px, .72fr) minmax(100px, 1.08fr);
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(var(--bar-h) + 44px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 6;
+  width: min(292px, calc(100vw - 32px));
+  box-sizing: border-box;
   margin: 0;
-  padding: 6px;
+  padding: 5px;
   border-radius: 999px;
-  /* Opaca: la settimana le scorre sotto. */
   background: var(--panel);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-panel);
 }
-.save-float .btn { margin-top: 0; white-space: nowrap; }
-
-/* ---------- due bottoni, e uno schermo stretto ----------
-
-   "Salva ma anche annulla modifiche."
-
-   Con l'annulla accanto al salva la pillola misura 469 pixel, cioe' piu' di un telefono: misurata,
-   non stimata. Le uscite facili erano togliere una parola - "Annulla" al posto di "Annulla
-   modifiche" - o togliere il "non salvato", e sono tutte e due perdite: il primo e' il testo che
-   l'atleta ha chiesto, il secondo e' l'unica cosa che dice che lo schermo e il salvato non
-   coincidono.
-
-   Quindi va a capo, e va a capo dove decidiamo noi. Lasciata libera, la riga si riempie avida - il
-   "non salvato" e l'annulla sulla prima riga e il salva da solo sulla seconda, storto. Con la base
-   al 100% l'avviso si prende la sua riga e i due bottoni restano insieme sotto, centrati.
-
-   La soglia e' la larghezza a cui smette di starci, non un telefono in particolare. */
-@media (max-width: 430px) {
-  .save-float {
-    flex-wrap: wrap;
-    justify-content: center;
-    /*
-      QUI IL CENTRAGGIO CAMBIA MEZZO, e non e' un dettaglio: e' la ragione per cui la prima stesura
-      si e' piegata in tre righe dentro 187 pixel.
-
-      Sopra, la barra e' fissa con left: 50% e torna indietro con il transform. Lo spazio che il
-      browser le concede, pero', e' quello che va da 50% al bordo destro: META' SCHERMO. Finche' la
-      riga non andava a capo non si vedeva - una riga sola piu' larga del suo spazio esce e basta -
-      ma appena le si concede di andare a capo quella meta' diventa la misura su cui decide DOVE
-      andare a capo. Misurato, non immaginato.
-
-      Da qui in giu' la barra si stende invece di essere centrata: due margini uguali, larghezza
-      automatica, e il contenuto centrato dentro. Lo spazio disponibile torna a essere lo schermo, e
-      le due righe cadono dove servono.
-    */
-    left: 12px;
-    right: 12px;
-    transform: none;
-  }
-  .save-float .save-float-warn { flex: 0 0 100%; justify-content: center; }
+.save-float .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0;
+  padding-inline: 9px;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: .55px;
 }
-/* Piccolo e discreto: lo stesso grigio del resto delle note, e un pallino nel colore dell'accento
-   che e' l'unica cosa colorata - quanto basta perche' la riga si veda senza gridare. */
 .save-float-warn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding-left: 8px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 7px 0 2px;
+  border-right: 1px solid var(--line);
   font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 1.2px;
+  font-size: 9.75px;
+  letter-spacing: .55px;
   text-transform: uppercase;
   color: var(--mut);
   white-space: nowrap;
@@ -9222,8 +9773,18 @@ body.is-dragging-session * {
 .save-float-dot {
   width: 6px;
   height: 6px;
+  flex: 0 0 6px;
   border-radius: 50%;
   background: var(--accent);
+}
+@media (max-width: 340px) {
+  .save-float {
+    width: min(284px, calc(100vw - 24px));
+    grid-template-columns: auto minmax(60px, .68fr) minmax(94px, 1.04fr);
+    gap: 4px;
+  }
+  .save-float .btn { padding-inline: 7px; font-size: 11.5px; }
+  .save-float-warn { padding-right: 5px; font-size: 9.25px; letter-spacing: .4px; }
 }
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
@@ -9653,7 +10214,7 @@ body.is-dragging-session * {
   maiuscoletto sembravano un "espandi" appeso a una carta vuota invece che il titolo della sezione.
 */
 .discipline-card > summary,
-.magic-fill > summary,
+.plan-import > summary,
 .magic-write > summary {
   justify-content: flex-start;
   text-align: left;
@@ -9665,15 +10226,19 @@ body.is-dragging-session * {
   color: var(--ink);
 }
 .discipline-card > summary .session-detail-mark,
-.magic-fill > summary .session-detail-mark,
+.plan-import > summary .session-detail-mark,
 .magic-write > summary .session-detail-mark {
   order: 2;
 }
 /* Le due porte non hanno il conteggio che sulle discipline spinge la freccia in fondo, quindi se
    la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due e lo
    spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del conteggio. */
-.magic-fill > summary .session-detail-mark,
+.plan-import > summary .session-detail-mark,
 .magic-write > summary .session-detail-mark { margin-left: auto; }
+.plan-import:not([open]) > summary,
+.magic-write:not([open]) > summary {
+  min-height: 54px;
+}
 .discipline-card > summary .card-fold-count {
   order: 1;
   margin-left: auto;
@@ -9968,7 +10533,13 @@ body.is-dragging-session * {
   color: var(--ink-2);
 }
 /* La sagoma dentro al cerchio: poco piu' di meta', cosi' resta il bordo di respiro attorno. */
-.week-disc .ico { width: calc(var(--week-disc) * 0.57); height: calc(var(--week-disc) * 0.57); }
+/* display:block per la stessa ragione scritta sotto, su .week-sport-icon .ico: in linea, la sagoma
+   si porta dietro lo spazio della linea di base e resta alta di un paio di pixel nel cerchio. */
+.week-disc .ico {
+  display: block;
+  width: calc(var(--week-disc) * 0.57);
+  height: calc(var(--week-disc) * 0.57);
+}
 .week-disc-icon { display: inline-flex; }
 /* Una disciplina senza icona propria (bici, nuoto, trekking) tiene il nome corto, dentro lo stesso
    cerchio: tre lettere ci stanno dove una parola intera non ci starebbe. */
@@ -10245,7 +10816,7 @@ body.is-dragging-session * {
   border: 1.5px solid transparent;
   color: var(--accent-2);
 }
-.week-event-sport .ico { width: var(--week-icon); height: var(--week-icon); }
+.week-event-sport .ico { display: block; width: var(--week-icon); height: var(--week-icon); }
 
 /* Ogni disciplina e' una voce della colonna, LARGA QUANTO IL CERCHIO SOPRA.
 
@@ -10294,19 +10865,71 @@ body.is-dragging-session * {
   justify-content: center;
   border-radius: 50%;
   /*
-    IL CONTORNO E' UN'OMBRA INTERNA, NON IL BORDO. "Ispessisci leggermente i bordi del cerchio
-    sotto": il bordo qui e' largo 1,5 pixel e non e' decorativo - esiste trasparente su tutte le voci
-    per pareggiare i riquadri interni, ed e' cio' che fa cadere le due spunte sulla stessa verticale.
-    Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioe' scioglierebbe proprio la
-    cosa che quel bordo serve a tenere. Un'ombra interna dipinge senza occupare: due pixel di anello,
-    scatola identica, spunte dove sono sempre state.
+    L'ANELLO E' DIPINTO DAL FONDO, e non e' un vezzo: e' l'unico modo di averlo dello stesso diametro
+    del pallino sopra senza toccare la scatola.
+
+    "Cerchio di sotto stesso diametro del pallino sopra." Non lo era, e per una ragione che non si
+    sa nominare guardandola: l'anello era un'ombra interna, e un'ombra interna si dipinge dentro il
+    RIQUADRO DI RIEMPIMENTO - quindi restava dentro il bordo trasparente da un pixel e mezzo e
+    veniva venticinque dove il pallino sopra e' ventotto. Tre pixel di aria tutt'intorno, riportati
+    come "stesso diametro" e non come "sposta l'anello".
+
+    E il bordo non si puo' ingrossare per rimediare: e' largo un pixel e mezzo su TUTTE le voci,
+    trasparente, ed e' cio' che pareggia i riquadri interni e fa cadere le due spunte sulla stessa
+    verticale. Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioe' scioglierebbe
+    proprio la cosa che quel bordo serve a tenere.
+
+    Un fondo invece arriva al bordo ESTERNO (da qui "border-box", che qui non e' un dettaglio ma la
+    misura chiesta), non occupa spazio, e la scatola resta identica. Un gradiente radiale che tiene
+    trasparente il centro e accende gli ultimi tre pixel: l'anello.
+
+    UN SOLO STRATO, e non bordo acceso piu' ombra interna, che pure darebbe tre pixel a filo: due
+    anelli affiancati dello stesso colore lasciano fra loro la riga di antialias, e sullo schermo si
+    legge come un cerchio doppio. Visto rendendo.
+
+    Tre pixel, come la barra che lo lega al pallino: "spessore cerchio uguale a spessore linea che li
+    collega". Un anello piu' sottile del filo che lo lega faceva sembrare due cose disegnate da due
+    mani - e le due misure sono tenute in pari da un test, perche' sono scritte in due regole diverse.
+
+    E l'anello a filo e' anche cio' che rende simmetrica la strozzatura, che e' la terza cosa chiesta:
+    il raccordo entra tre pixel sopra e tre sotto, ma finche' l'anello era rientrato di un pixel e
+    mezzo, sotto se ne vedeva un pixel e mezzo in piu' che sopra.
   */
-  box-shadow: inset 0 0 0 2px var(--accent);
+  /*
+    IL COLORE PASSA DA currentColor, e non e' un vezzo nemmeno questo.
+
+    "Quando passano in settimana scorsa deve essere grigio come il pallino." Una settimana passata
+    perde il colore - il cerchio si svuota e diventa inchiostro, e c'e' gia' una regola che lo fa per
+    il pallino, la spunta e le discipline. La catena era l'unica cosa rimasta rosa in una colonna
+    tutta grigia, e con l'anello acceso diceva "questa e' di adesso" di un giorno di otto giorni fa.
+
+    Scritto var(--accent) qui dentro, quella regola non poteva arrivarci: cambia il COLORE della
+    voce, non il suo fondo. Scritto currentColor, ci arriva senza sapere che esiste una catena - e
+    ci arrivera' anche la prossima regola che spegne una colonna, che e' il punto.
+
+    L'accento sta quindi sul color di questa voce. I figli dichiarano il loro (la sagoma prende
+    --ink, la spunta pure), quindi tingere la voce tinge l'anello e il raccordo e nient'altro.
+  */
+  color: var(--accent);
+  background: radial-gradient(circle closest-side,
+      transparent calc(100% - 3px), currentColor calc(100% - 3px)) border-box;
 }
-/* "Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio." La sagoma nasce alta
-   di un paio di pixel perche' il suo disegno ha piu' aria sotto che sopra - e dentro un cerchio, che
-   di aria ne ha uguale da tutte le parti, quella differenza si vede. */
-.week-sport > .week-sport-done .week-sport-icon { transform: translateY(1.5px); }
+
+/* La sagoma dentro l'anello: piu' piccola e un filo piu' in basso.
+
+   "Abbassa ancora l'icona, non deve sovrapporsi al cerchio."
+
+   QUINDICI, ED E' UN CONTO E NON UN GUSTO. L'anello a tre pixel lascia un vano di ventidue, e una
+   sagoma e' un QUADRATO: un quadrato da diciassette inscritto in un cerchio da ventidue ha la
+   diagonale di ventiquattro, quindi i suoi angoli escono comunque - per questo, rimpicciolita una
+   volta, continuava a toccare. Il lato massimo che ci sta e' 22 diviso radice di due, cioe' poco
+   piu' di quindici.
+
+   NIENTE SCOSTAMENTO: "le icone devono essere belle centrate nel cerchio". Il pixel di discesa era
+   un rimedio a un guaio diverso - la sagoma toccava l'anello e si era abbassata per staccarla -
+   e una volta rimpicciolita la sagoma quel pixel restava a scentrarla, cioe' a fare il danno che
+   doveva riparare. Il centraggio lo fa gia' il flex, e lo fa esatto. */
+.week-sport > .week-sport-done .week-sport-icon .ico { width: 15px; height: 15px; }
 /* La linea che lega la sagoma al pallino sopra. Parte dal bordo di sopra e sale per lo spazio che
    separa le due voci: sei pixel di gap piu' il bordo, quindi otto.
 
@@ -10317,30 +10940,93 @@ body.is-dragging-session * {
   position: absolute;
   left: 50%;
   /*
-    "Smussa un po' gli spigoli che si creano fra la linea e i bordi dei cerchi, ispessisci
-    leggermente la linea."
+    ---------- il raccordo: "zero spigolo, deve essere una curva unica" ----------
 
-    Tre pixel invece di due, e soprattutto ENTRA nei due cerchi invece di fermarsi al loro bordo. Una
-    linea che finisce dove comincia una curva fa due angoli acuti, uno per lato: sono quelli gli
-    spigoli. Entrandoci dentro di un paio di pixel il raccordo finisce sotto l'anello, che e' pieno e
-    dello stesso colore - e quello che resta fuori sono due estremita' tonde che non incontrano
-    niente.
+    Con un disegno accanto, ed e' quello che ha chiarito la richiesta: non due capi arrotondati, ma
+    la linea che si APRE entrando nel cerchio, come una clessidra. Gli angoli da togliere non sono
+    quelli della linea - sono i due angoli acuti che la linea forma CON la curva, uno per lato, e un
+    capo tondo li lascia dove sono.
 
-    I capi sono tondi perche' la linea e' anche il pezzo che si vede in mezzo, e un rettangolo di tre
-    pixel con gli angoli vivi in mezzo a due cerchi si nota.
+    Un angolo concavo si disegna con un gradiente radiale: il cerchio trasparente sta fuori, e il
+    colore riempie il resto del quadratino - quindi il confine curva verso l'interno invece che
+    verso l'esterno. Quattro quadratini, due in alto e due in basso, e in mezzo la barra. Tutto in un
+    solo pseudo-elemento: e' un fondo a piu' strati, non quattro scatole.
+
+    ---------- e i numeri, che qui non sono a occhio ----------
+
+    "Una curva unica" vuol dire una cosa precisa: il cerchietto del raccordo deve essere TANGENTE
+    alla barra da una parte e al cerchio grande dall'altra. Se e' piu' piccolo i due non si toccano e
+    resta una tacca; se e' piu' grande entra nel cerchio e taglia, e nel punto in cui esce si vede lo
+    spigolo - che e' esattamente cio' che e' stato chiesto di togliere. Tangente in tutti e due i
+    punti: la sagoma passa dalla barra al cerchio senza un vertice, e il contorno e' una linea sola.
+
+    Il raggio non si sceglie, si ricava. Vita a meta' del vuoto (tre pixel sopra e tre sotto, che e'
+    "strozzatura simmetrica"), barra larga tre, cerchi da ventotto: il centro del raccordo sta a
+    1,5+R dall'asse, e la tangenza al cerchio grande vuole che disti 14+R dal suo centro. Viene
+    R = 3,81. E' anche il piu' largo possibile: sopra quel valore la bocca del raccordo si RESTRINGE
+    invece di allargarsi, quindi 3,81 e' insieme "zero spigolo" e "piu' raccordo" - non c'e' da
+    scegliere fra le due. 3,85 e non 3,81 perche' a filo esatto, fra due curve che si sfiorano, resta
+    il capello di antialias: un centesimo di sovrapposizione lo chiude e lo spigolo che introduce e'
+    sotto il pixel.
+
+    Bocca del raccordo: 7,6 pixel dove tocca il cerchio, contro i tre della barra.
+
+    LA BARRA VA OLTRE IL RACCORDO, ed entra nei due cerchi. Serve a non lasciare un capello di
+    trasparenza lungo il punto di tangenza - dove due curve si sfiorano l'antialias non e' d'accordo
+    con nessuna delle due.
+
+    Sotto entra di tre, che e' lo spessore dell'anello: un mezzo pixel piu' in giu' e spunterebbe nel
+    vuoto del cerchio come un trattino.
+
+    Sopra entra di UNO E MEZZO, e i due numeri sono diversi perche' i due cerchi lo sono. Il pallino
+    di sopra e' pieno solo finche' la settimana e' questa: in una settimana passata si svuota e resta
+    il suo bordo, un pixel e mezzo. Con tre pixel di barra, gli altri uno e mezzo restavano dentro il
+    cerchio vuoto - un dentino appeso all'arco, visibile in un colpo d'occhio la prima volta che si
+    e' guardata una settimana scorsa. La barra si accorcia dall'alto (e' l'unico strato che si
+    accorcia: la scatola e i quattro raccordi restano dove sono, se no si scioglie la tangenza).
+
+    Lo scostamento e' -10,5 e non -9 perche' un elemento assoluto si ancora al riquadro INTERNO del
+    genitore, e il genitore ha un bordo da un pixel e mezzo.
   */
-  top: -11px;
-  width: 3px;
-  height: 13px;
-  margin-left: -1.5px;
-  border-radius: 999px;
-  background: var(--accent);
+  top: -10.5px;
+  height: 12px;
+  width: 10.7px;
+  margin-left: -5.35px;
+  background:
+    /* la barra, in mezzo, per tutta l'altezza */
+    linear-gradient(currentColor, currentColor) 50% 100% / 3px calc(100% - 1.5px) no-repeat,
+    /*
+      I due raccordi verso il cerchio di sopra, e il centro del cerchio trasparente sta nell'angolo
+      del quadratino che guarda l'ASSE DEL RACCORDO - fuori dalla barra e all'altezza della vita. La
+      prima stesura lo metteva nell'angolo opposto e il risultato non era un raccordo smussato: era
+      una freccia rivolta in giu' - il colore restava nel cuneo lontano dal centro invece di
+      circondarlo. Visto rendendo, e in un colpo d'occhio.
+    */
+    radial-gradient(circle at 0 100%, transparent 3.85px, currentColor 3.85px) 0 2.47px / 3.85px 3.53px no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 3.85px, currentColor 3.85px) 100% 2.47px / 3.85px 3.53px no-repeat,
+    /* e i due verso l'anello di sotto, specchiati */
+    radial-gradient(circle at 0 0, transparent 3.85px, currentColor 3.85px) 0 calc(100% - 2.47px) / 3.85px 3.53px no-repeat,
+    radial-gradient(circle at 100% 0, transparent 3.85px, currentColor 3.85px) 100% calc(100% - 2.47px) / 3.85px 3.53px no-repeat;
 }
+
 .week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
 .week-sport-icon .ico {
   width: var(--week-icon);
   height: var(--week-icon);
   vertical-align: 0;
+  /*
+    BLOCCO, E NON IN LINEA. "Le icone devono essere belle centrate nel cerchio": non lo erano, e la
+    ragione non stava nel disegno - i quattro disegni hanno l'inchiostro centrato nel loro riquadro,
+    misurato. Stava qui: una sagoma in linea si appoggia alla linea di base, e sotto la linea di base
+    la riga tiene lo spazio per le pance delle lettere anche dove lettere non ce ne sono. Due pixel e
+    mezzo di vuoto SOTTO la sagoma, dentro una scatola che poi viene centrata: la scatola e' centrata
+    e la sagoma no, e si vede come un'icona che scappa in alto.
+
+    Misurato, non visto: la voce andava da 163 a 191 e la sagoma da 167 a 182, cioe' quattro pixel
+    sopra e nove sotto. Da blocco non c'e' linea di base e non c'e' riga, e la sagoma torna al centro
+    del cerchio da sola - qui e in ogni altro punto in cui questa icona compare.
+  */
+  display: block;
 }
 /* Una disciplina senza icona propria tiene il nome breve, condensato come prima. */
 .week-sport-name { display: block; font-family: var(--cond); font-size: 12px; }
@@ -10420,8 +11106,8 @@ body.is-dragging-session * {
    che arriva, con un giorno - e il colore e' quello che sulla striscia marca gia' le date segnate,
    cosi' il promemoria e la colonna accesa si riconoscono come la stessa cosa. */
 .week-next-event {
+  position: relative;
   display: block;
-  text-decoration: none;
   margin-top: 14px;
   padding: 11px 13px;
   border-radius: 12px;
@@ -10431,6 +11117,66 @@ body.is-dragging-session * {
   box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 .week-next-event .next-planned-eyebrow { color: var(--accent-2); }
+
+/* ---------- il riquadro si tocca tutto, e la X sta sopra ----------
+
+   Il riquadro era un <a>, quindi il comando che toglie la data doveva stare fuori: un <button>
+   dentro a un collegamento non e' markup valido. Adesso il contenitore e' un <div>, il collegamento
+   e' dentro e si allarga a tutta la superficie con uno ::after - la stessa cosa che fa la libreria
+   delle schede. Cosi' il tocco dove capita apre ancora la correzione, e la X e' un bottone vero.
+
+   ::after e non inset su un elemento vuoto: non occupa spazio, quindi non entra nel flusso del
+   riquadro e non sposta di un pixel quello che c'e' scritto. */
+.week-next-event-open {
+  display: block;
+  text-decoration: none;
+  /* Il posto della X, riservato: senza, un nome lungo ci finisce sotto e si legge tagliato. */
+  padding-right: 30px;
+}
+.week-next-event-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.week-next-event-open:hover { text-decoration: none; }
+
+/* Il giorno a sinistra, "Modifica" a destra, sulla stessa riga: e' l'impaginazione che la riga di
+   una data segnata ha gia' nel riquadro delle date, e due righe uguali che si impaginano in due modi
+   diversi si leggono come due cose diverse. */
+.week-next-event-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  /* Il giorno cede, "Modifica" no: e' due parole contro una data piu' un conto di giorni, e quando
+     lo spazio manca e' il conto dei giorni che sta bene su una seconda riga. */
+  flex-wrap: wrap;
+}
+/* Piccola e nel colore del riquadro: nomina il gesto, non lo aggiunge - il riquadro si apriva al
+   tocco da sempre e non lo diceva da nessuna parte. */
+.week-next-event-edit {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+/* Sopra il collegamento esteso, altrimenti la X aprirebbe la correzione invece di togliere la data.
+   Tirata negli angoli perche' .orb-x porta un target da 44x44 che non si tocca: il riquadro ne e'
+   alto una sessantina, e un bersaglio piu' piccolo su un comando che cancella e' il modo di
+   prenderlo per sbaglio. */
+.week-next-event-drop {
+  position: absolute;
+  z-index: 2;
+  top: -1px;
+  right: -1px;
+}
+/* Una X piu' piccola del solito: qui non chiude una schermata, sta in un angolo di un riquadro alto
+   tre righe. Cambia il glifo, non il bersaglio. */
+.week-next-event-x { font-size: 18px; }
 
 /* ---------- le date segnate dietro la prima ----------
 
@@ -10451,6 +11197,7 @@ body.is-dragging-session * {
   align-items: center;
   gap: 7px;
   margin-top: 3px;
+  min-width: 0;
 }
 .week-next-event-what .ico {
   width: 16px;
@@ -10458,7 +11205,15 @@ body.is-dragging-session * {
   flex: 0 0 auto;
   color: var(--accent-2);
 }
-.week-next-event-title { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.week-next-event-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  /* Un nome di gara e' quello che l'atleta ha scritto, e puo' essere lungo: che vada a capo
+     invece di allargare il riquadro. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .week-next-event-when {
   display: flex;
   gap: 7px;
@@ -10466,6 +11221,12 @@ body.is-dragging-session * {
   font-size: 13.5px;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
+  /* min-width: auto e' il valore implicito di un elemento flex, e vuol dire "non scendo sotto il mio
+     contenuto": con "Modifica" accanto, "13 DIC 2026 fra 85 giorni" teneva il riquadro piu' largo
+     della colonna e la card sforava lo schermo. Stessa famiglia del minmax(0, 1fr) della griglia -
+     visto rendendo a 390, non leggendo il diff. */
+  min-width: 0;
+  flex-wrap: wrap;
 }
 .week-next-event-away { color: var(--mut); }
 
@@ -11015,6 +11776,38 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 }
 .manual-entry[open] .manual-entry-plus { transform: rotate(45deg); }
 .manual-entry-body { padding: 0 14px 14px; }
+
+/* ---------- segnare una data nuova, piegato e dentro a una scatola sua ----------
+
+   "Crea una separazione netta, e la parte di sotto mettila sotto una voce «aggiungi un obiettivo»
+   con icona di espansione."
+
+   I due moduli sono identici - giorno, tipo, disciplina, nome, nota - e uno sotto l'altro si
+   leggevano come un modulo solo lungo il doppio, senza modo di sapere a quale delle due date
+   appartenesse il secondo "come la chiami?". Chiuso, la differenza e' scritta.
+
+   E' la stessa scatola di "Importa una scheda" nella libreria: un bordo, un fondo appena piu' chiaro
+   e il triangolo a destra. Il bordo e' la separazione - l'aria fra due blocchi uguali si legge come
+   respiro, non come confine - e riusarla vuol dire che il gesto si conosce gia'. */
+.event-add {
+  margin-top: 18px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+}
+/* L'etichetta a sinistra e il triangolo a destra: .card-fold spinge tutto a destra, che e' giusto
+   per una voce in un angolo di carta e sbagliato per il titolo di una sezione. */
+.event-add > summary {
+  justify-content: space-between;
+  text-align: left;
+}
+.event-add[open] { padding-bottom: 14px; }
+.event-add[open] > summary {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.event-add .manual-entry-hint { margin-bottom: 0; }
 .manual-entry-hint { margin: 0 0 12px; font-size: 13px; color: var(--mut); }
 .manual-entry-form label,
 .manual-field-label {
@@ -11057,11 +11850,29 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   flex-direction: column;
   gap: 8px;
 }
+/*
+  ---------- la riga: due righe sempre uguali, e non "quello che ci sta" ----------
+
+  "Sistema l'impaginazione delle informazioni", con la riga di mezzo cerchiata.
+
+  Era un flex che andava a capo: il giorno stava in fondo alla prima riga finche' ci stava, e
+  scendeva quando il nome era lungo - quindi quattro gare si impaginavano in quattro modi diversi, e
+  su una di quelle il "Modifica" finiva da solo su una terza riga, incollato alla gara sotto. Niente
+  di rotto, nessun errore: solo un elenco che non si legge in colonna perche' le colonne non ci sono.
+
+  Con una griglia le posizioni sono dette, non contrattate: sopra il nome e il tipo, sotto il giorno e
+  quanto manca, e a destra di quella riga il comando. Sempre, con qualunque nome.
+
+  IL "MODIFICA" APERTO CAMBIA POSTO, e questa e' la riga che fa funzionare il resto: chiuso e' una
+  parola in fondo alla seconda riga, aperto e' un modulo intero e prende una riga tutta sua, da un
+  bordo all'altro. details[open] e' un selettore, quindi lo dice il foglio di stile e non uno script -
+  e senza, il modulo si aprirebbe schiacciato nella colonna larga quanto la parola "Modifica".
+*/
 .event-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 8px;
+  gap: 2px 8px;
   padding: 10px 12px;
   border-radius: var(--r-sm);
   background: var(--field);
@@ -11074,27 +11885,33 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   opacity: .62;
 }
 .event-row .ico {
+  grid-area: 1 / 1;
   width: 17px;
   height: 17px;
-  flex: 0 0 auto;
   color: var(--ico-tint, var(--accent));
 }
 .event-row.is-past .ico { color: var(--mut); }
 .event-title {
+  grid-area: 1 / 2;
   font-weight: 700;
   font-size: 15px;
   color: var(--ink);
 }
 .event-kind {
+  grid-area: 1 / 3;
+  justify-self: start;
   font-family: var(--cond);
   font-size: 11.5px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--mut);
 }
-/* Il giorno e quanto manca, spinti a fine riga: si leggono insieme o non si leggono. */
+/* Il giorno e quanto manca, sulla riga sotto: si leggono insieme o non si leggono, e stanno sotto il
+   nome invece che in fondo alla sua riga perche' quello era il pezzo che scendeva o restava su a
+   seconda di quanto era lungo il nome. */
 .event-when {
-  margin-left: auto;
+  grid-area: 2 / 2 / 2 / 4;
+  justify-self: start;
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -11103,14 +11920,18 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   font-variant-numeric: tabular-nums;
 }
 .event-away { color: var(--mut); }
-/* La nota va a capo da sola: è una frase, non un dato della riga. */
+/* La nota sotto tutto: è una frase, non un dato della riga. */
 .event-note {
-  flex: 1 0 100%;
+  grid-area: 3 / 2 / 3 / -1;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-2);
 }
-.event-drop { flex: 0 0 auto; }
+/* Chiuso sta a destra del giorno; aperto si prende una riga sua da un bordo all'altro - vedi il
+   commento sulla riga, e' la meta' che fa reggere tutto il resto. */
+.event-edit { grid-area: 2 / 4; justify-self: end; }
+.event-edit[open] { grid-area: 4 / 1 / 4 / -1; justify-self: stretch; margin-top: 6px; }
+.event-drop { margin-top: 6px; }
 .event-drop .link-button { font-size: 12px; }
 
 /* ---------- il programma di preparazione ----------
@@ -11342,7 +12163,7 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
-  box-shadow: var(--edge-lit), var(--lift-edge-xs);
+  box-shadow: var(--edge-lit), 0 3px 8px -6px rgba(0, 0, 0, .45);
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 700;
@@ -11473,7 +12294,7 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   background: var(--metal-face);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
-  box-shadow: var(--edge-lit), var(--lift-edge-xs);
+  box-shadow: var(--edge-lit), 0 4px 10px -7px rgba(0, 0, 0, .45);
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 600;
@@ -11632,6 +12453,71 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    spazio stanno sui figli. E' costato una volta, sul modulo dei giorni. */
 .menu-group > a,
 .menu-group > .menu-group > summary { padding-left: 18px; }
+
+/*
+  ---------- l'albero: il filo che lega una sottovoce alla voce che la apre ----------
+
+  FILO E PALLINI DELLO STESSO COLORE, e discreto. La prima stesura accendeva i pallini di un grigio
+  piu' chiaro della barra, con la logica che un cerchio da tre pixel al nove per cento di bianco si
+  vede meno di una barra da due - vero in astratto, e sbagliato qui: "i puntini stesso colore delle
+  righe, cosi' sono troppo ingombranti visivamente, distraggono e sporcano la UI". Una fila di
+  pallini piu' accesi del filo diventa un secondo elenco accanto all'elenco.
+
+  L'albero e' una cosa che si vede senza guardarla: deve dire "queste voci stanno sotto quella" a chi
+  scorre, non chiedere attenzione a chi legge. --line fa da se' i due temi - un bianco tenue sul
+  fondo scuro, un grigio chiaro su quello chiaro - che e' esattamente come e' stato chiesto.
+
+  "Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con le voci che le aprono",
+  con il disegno accanto: un filo che scende dall'intestazione e un pallino su ogni voce.
+
+  IL RIENTRO DA SOLO NON BASTA. Diciotto pixel dicono "piu' dentro" a chi sa gia' che c'e' un dentro;
+  aperti due gruppi di fila, una voce rientrata e la successiva intestazione stanno a sei pixel l'una
+  dall'altra e l'occhio le legge come una lista sola. Il filo e' la stessa informazione detta da una
+  cosa che si vede senza leggere.
+
+  UN SOLO PSEUDO-ELEMENTO, DUE GRADIENTI. Il triangolino dei gruppi occupa gia' ::after, quindi filo
+  e pallino stanno insieme nel ::before: una barra verticale al centro della colonna e un cerchio a
+  meta' altezza. E' lo stesso modo in cui e' disegnata la catena delle attivita' fatte nella striscia
+  della home - un fondo a piu' strati, non due scatole.
+
+  L'ULTIMA VOCE CHIUDE IL RAMO: la sua barra e' alta la meta' e finisce nel suo pallino, invece di
+  proseguire nel vuoto sotto. Si ottiene accorciando lo strato della barra, non l'elemento, cosi' il
+  pallino resta dov'e'.
+*/
+.menu-group[open] > a,
+.menu-group[open] > .menu-group > summary { position: relative; }
+.menu-group[open] > a::before,
+.menu-group[open] > .menu-group > summary::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
+}
+.menu-group[open] > a:last-child::before {
+  background:
+    radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
+}
+/* Il ramo dentro il ramo: stesso filo, spostato quanto il suo rientro. */
+.menu-group-inner[open] > a::before { left: 19px; }
+/* E il pallino della pagina in cui si e': acceso, e da solo. E' il terzo dei tre segni che dicono
+   "sei qui" - fondo, filo sul fianco, pallino - e l'unico che sta sull'albero, quindi e' anche
+   quello che dice DOVE si e' dentro l'albero. */
+.menu-panel .menu-group[open] > a[aria-current="page"]::before {
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
+}
+.menu-panel .menu-group[open] > a[aria-current="page"]:last-child::before {
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
+}
 /* Il gruppo dentro il gruppo: rientrato di suo, e non dell'accento - dentro un ramo gia' aperto un
    secondo colore acceso farebbe sembrare le sue due voci piu' importanti delle quattro accanto. */
 .menu-group-inner > a { padding-left: 34px; }
@@ -11641,6 +12527,847 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    bottone che scrive sessanta righe in agenda non puo' avere lo stesso peso di una freccia che
    sfoglia. La riga sotto dice che si puo' ripremere, perche' un bottone che sembra aggiungere si
    preme una volta sola. */
+/* La riga che dice da quanti piani vengono gli allenamenti di /planned, con il collegamento
+   all'elenco. Discreta: e' una spiegazione, non un allarme - il calendario fitto non e' un guasto,
+   e' solo una cosa di cui finora non si vedeva la causa. */
+.planned-plans {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--mut);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.planned-plans > a { color: var(--accent); }
+
+/* Le gare segnate, in fila: la riga e' quella della home, frammento compreso, e qui si dice solo
+   quanto stanno vicine. Una sotto l'altra con lo stesso passo del cassetto "+ altre X", cosi' un
+   elenco di quattro gare si legge come l'elenco che apre la home e non come quattro riquadri. */
+.programme-race-list .week-next-event { margin-top: 8px; }
+/* La riga e' .programme-race-ROW: .programme-race esiste gia', ed e' la riga "Gara il 6 dicembre"
+   nella testata del programma - maiuscoletto e spaziata. Ereditandola, dentro le gare del recap
+   diventava maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio.
+
+   Il comando che toglie una gara non ha piu' una regola sua: sta dentro al riquadro, come sulla
+   home, ed e' il frammento a portarselo dietro. */
+.programme-race-list { list-style: none; margin: 0; padding: 0; }
+
+/*
+  ---------- l'elenco dei piani, e il bottone che ne elimina uno ----------
+
+  "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
+
+  Una riga per piano: a sinistra cos'e' e quanto occupa, a destra il comando. Non una tessera per
+  piano - sono due o tre righe di testo ciascuno, e tre tessere impilate farebbero sembrare l'elenco
+  la cosa principale della pagina invece dell'attrezzo che si usa una volta e non si guarda piu'.
+
+  IL COMANDO VA A CAPO QUANDO NON CI STA, e su un telefono non ci sta quasi mai: "42 allenamenti in
+  calendario" piu' "Elimina il piano" sono piu' larghi di una colonna da 390. Va bene cosi' - reso e
+  guardato - perche' il filo che separa le righe sta SOPRA ognuna: il bottone resta dentro il blocco
+  del suo piano e sopra il filo del successivo, quindi si vede a chi appartiene. Quando va a capo si
+  tiene a destra, dove la mano lo cerca e dove non finisce sotto il testo che lo riguarda.
+*/
+.programme-plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.programme-plan {
+  display: flex;
+  align-items: center;
+  /* minmax(0) del flex: senza, la colonna di sinistra non scende sotto la sua parola piu' lunga e
+     spinge il bottone fuori dalla carta. Vedi la trappola di 1fr, che e' la stessa cosa. */
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+.programme-plan:first-child { border-top: 0; padding-top: 0; }
+.programme-plan-what { flex: 1 1 200px; min-width: 0; }
+.programme-plan-goal {
+  font-family: var(--cond);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* "In corso": la pastiglia dell'unico piano che l'atleta sta davvero seguendo. Nell'accento, perche'
+   e' l'unica riga dell'elenco in cui eliminare vuol dire perdere qualcosa di voluto. */
+.programme-plan-now {
+  font-size: 10.5px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.programme-plan-when,
+.programme-plan-kept { font-size: 13px; color: var(--mut); }
+/* Il conto e' la cosa che fa riconoscere il piano di troppo: si legge prima del nome della gara. */
+.programme-plan-count { font-size: 13.5px; color: var(--ink); }
+.programme-plan-delete { flex: 0 0 auto; margin-left: auto; }
+
 .programme-save { margin-top: 18px; }
 .programme-save > .btn { width: 100%; }
 .programme-save > .programme-help { margin-top: 8px; text-align: center; }
+
+
+/*
+  ---------- bottoni senza effetto domino ----------
+
+  La faccia metallica resta, ma il fianco a gradini no. I quattro shadow sfalsati di --lift-edge
+  facevano sembrare il bottone una pila di tessere una dietro l'altra. Le card possono continuare
+  ad avere spessore; un comando invece deve leggere come una sola superficie.
+
+  Sui bottoni restano il filo di luce, l'ombra morbida e l'eventuale glow dell'accento. Nessun
+  gradino e nessun movimento alla pressione.
+
+  button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
+  anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
+  copre inoltre link e label che nel markup fanno il mestiere di un bottone.
+*/
+button[class],
+button:not([class]),
+.btn,
+.mic-fab {
+  --solid: var(--surface-2);
+  --button-glow: 0 0 0 transparent;
+  background: var(--metal-face);
+  box-shadow:
+    var(--edge-lit),
+    var(--shadow-card),
+    var(--button-glow);
+}
+
+/* Pieni nel colore dell'atleta: stessa faccia metallica, senza fianco a gradini. */
+button.btn-primary,
+.btn.btn-primary,
+button.plan-new,
+button.plan-set-plus,
+button.chat-send,
+button.meal-send {
+  --solid: var(--accent);
+  --button-glow: var(--glow-accent-strong);
+}
+
+/* Il salto alla risposta resta illuminato, ma con il bagliore piccolo che aveva gia'. */
+button.chat-jump {
+  --solid: var(--accent);
+  --button-glow: var(--glow-accent-soft);
+}
+
+/* Distruttivi: non diventano lastre rosse. Il rosso resta nel bordo e nel testo, la faccia prende
+   solo una tinta della stessa famiglia, cosi' il rilievo si vede senza invitare alla pressione. */
+button.btn-danger,
+.btn.btn-danger,
+button.plan-card-delete-btn,
+button.badge-delete {
+  --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
+}
+
+/* Il microfono centrale resta una tessera scura dentro la barra, ma senza il fianco a gradini.
+
+   a.mic-fab E NON .mic-fab, e il nome dell'elemento non e' decorazione: la regola che disegna il
+   tasto sta millecinquecento righe piu' su, e due regole a classe secca con lo stesso nome sono
+   esattamente cio' che StylesheetClashTest vieta - la seconda vince in silenzio, e chi legge la
+   prima non lo sa. Il microfono e' un <a> che fa il mestiere di un bottone, quindi scriverlo qui
+   dice anche quale delle due e' la sovrascrittura voluta. */
+a.mic-fab {
+  --solid: var(--bar);
+  --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
+}
+
+/* Alla pressione il bottone resta la stessa singola superficie. */
+button[class]:active,
+button:not([class]):active,
+.btn:active {
+  box-shadow:
+    var(--edge-lit),
+    var(--shadow-card),
+    var(--button-glow);
+}
+
+
+/* ---------- tutte le X sono solo una X ----------
+   Chiudere o cancellare non deve sembrare un altro bottone: il target resta 44x44 per essere
+   comodo da toccare, ma visivamente c'e' soltanto il glifo. Nessun fondo, bordo, rilievo, glow,
+   cerchio o animazione; anche lo stato active annulla la materia metallica globale dei button. */
+button.orb-x,
+label.orb-x {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+.orb-x-mark {
+  display: block;
+  line-height: 1;
+  transform: none;
+}
+.orb-x:hover {
+  color: var(--ink);
+}
+button.orb-x:active {
+  background: transparent;
+  box-shadow: none;
+}
+.orb-x:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/*
+  ---------- aggiungi esercizio: form multi-step ----------
+
+  Il modulo resta sotto l'elenco, quindi gli esercizi gia' presenti non spariscono mentre si
+  compila il prossimo. Titolo prima, progressione sotto, poi un solo passo alla volta. Il numero
+  di serie e' un normale input numerico: piccolo da capire, grande abbastanza da toccare.
+*/
+.plan-add-card { padding: 18px; }
+
+.plan-add.plan-add-multistep {
+  display: block;
+  margin-top: 0;
+}
+
+.plan-add-multistep fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-add-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.plan-add-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.plan-add-progress {
+  --plan-add-progress: 33.333%;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 22px 0 0;
+  list-style: none;
+}
+
+.plan-add-progress::before,
+.plan-add-progress::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.plan-add-progress::before {
+  right: 0;
+  background: color-mix(in srgb, var(--line) 78%, transparent);
+}
+
+.plan-add-progress::after {
+  width: var(--plan-add-progress);
+  background: var(--accent);
+  box-shadow: var(--glow-accent);
+  transition: width .2s ease;
+}
+
+.plan-add-multistep[data-step="1"] .plan-add-progress { --plan-add-progress: 33.333%; }
+.plan-add-multistep[data-step="2"] .plan-add-progress { --plan-add-progress: 66.666%; }
+.plan-add-multistep[data-step="3"] .plan-add-progress { --plan-add-progress: 100%; }
+
+.plan-add-progress li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--mut);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.plan-add-progress li:nth-child(2) { justify-content: center; }
+.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
+
+.plan-add-progress-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--mut2);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-add-progress li[aria-current="step"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.plan-add-progress li[aria-current="step"] .plan-add-progress-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+
+.plan-add-progress li.is-done .plan-add-progress-dot {
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+
+.plan-add-step-title {
+  margin-bottom: 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.plan-add-step-hint {
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.plan-add-field {
+  display: block;
+  margin: 0;
+}
+.plan-add-field-hint {
+  display: block;
+  margin: 7px 4px 0;
+  color: var(--mut2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.plan-add-multistep .plan-add-field > input,
+.plan-add-multistep .plan-add-field > textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  min-width: 0;
+  flex: none;
+}
+
+.plan-add-multistep .plan-add-field > textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.plan-add-multistep .plan-add-sets {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: normal;
+}
+
+.plan-add-multistep .plan-add-sets-input {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 6px;
+  padding-inline: 16px;
+  flex: none;
+  font-size: 18px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.plan-add-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.plan-add-nav .btn {
+  flex: 1 1 0;
+  margin: 0;
+}
+.plan-add-multistep [data-plan-add-next]::after {
+  content: "›";
+  margin-left: 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: .8;
+}
+
+.plan-add-multistep [data-plan-add-next],
+.plan-add-multistep [data-plan-add-back] {
+  display: none;
+}
+
+.plan-add-multistep-ready [data-plan-add-next],
+.plan-add-multistep-ready [data-plan-add-back] {
+  display: inline-flex;
+}
+
+.plan-add-multistep-ready .plan-add-step[hidden] { display: none; }
+
+@media (max-width: 360px) {
+  .plan-add-progress { gap: 4px; }
+  .plan-add-progress li { gap: 5px; font-size: 11.5px; }
+  .plan-add-progress-dot {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+    font-size: 12px;
+  }
+}
+
+
+/*
+  ---------- prima creazione scheda: wizard ----------
+
+  La seconda schermata e' l'accordion del mock approvato: intestazione sempre leggibile, contenuto
+  espandibile, serie come due pillole affiancate e X identica a quella che chiude il menu laterale.
+  La progressione riusa volutamente .plan-add-progress, cioe' lo stesso componente di "Aggiungi
+  esercizio" dentro una scheda gia' esistente.
+*/
+.plan-new-link { text-decoration: none; }
+.plan-new-link:hover { text-decoration: none; }
+
+.plan-create-card { padding: 20px; }
+
+.plan-create-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+  text-decoration: none;
+}
+.plan-create-back::before {
+  content: "‹";
+  margin-right: 7px;
+  font-size: 22px;
+  line-height: .8;
+}
+.plan-create-back:hover {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.plan-create-heading {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.plan-create-heading .page-title { margin: 0; }
+.plan-create-heading .muted { margin: 0; line-height: 1.5; }
+
+.plan-create-kicker {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* Stessa barra di .plan-add-progress; cambiano soltanto numero di colonne e percentuale. */
+/* Tre tappe e non piu' due: davanti al nome c'e' la scelta fra scriverla da se' e farsela
+   proporre. La barra sotto arriva a un terzo, a due terzi e in fondo - i valori dicono "a che punto
+   sono", quindi sono tre e non due anche qui. */
+.plan-create-progress.plan-add-progress {
+  --plan-add-progress: 33%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 28px;
+}
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 33%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 66%; }
+.plan-create-wizard[data-step="3"] .plan-create-progress { --plan-add-progress: 100%; }
+/* La prima a sinistra, l'ultima a destra, quella di mezzo al centro: con tre colonne uguali una
+   tappa allineata a sinistra dentro la sua colonna non sta sotto al suo pallino. */
+.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: center; }
+.plan-create-progress.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
+
+.plan-create-step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- come la vuoi fare: due carte ----------
+
+   La grammatica e' quella delle pastiglie del programma - una <label> che avvolge il radio, la
+   faccia metallica, il bordo dell'accento quando e' scelta - e cambia una cosa sola: qui dentro ci
+   sta anche una riga di spiegazione. Serve: "Hybrx te la scrive" senza dire che poi si corregge e'
+   la promessa che fa premere indietro, e una pastiglia larga quanto due parole non ha dove dirlo.
+
+   Il margine delle <label> del modulo va azzerato, come per le pastiglie: la regola globale
+   `label { margin: 16px 0 8px }` e' scritta per le etichette dei campi, e qui dentro diventerebbe
+   aria fra una carta e l'altra che il gap ha gia' deciso. */
+.plan-create-choice {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 4px;
+}
+.plan-create-choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0;
+  padding: 13px 15px;
+  box-sizing: border-box;
+  /*
+    LA REGOLA GLOBALE DELLE ETICHETTE VA AZZERATA QUI, tutta: ogni <label> della pagina e' condensata,
+    maiuscola, 11,5px e spaziata 1,2 - e' il mestiere delle micro-etichette sopra i campi. Queste due
+    carte sono <label> perche' avvolgono un radio, ma quello che ci sta dentro e' un titolo e una
+    frase, e con quella regola addosso si leggevano "ME LA SCRIVE HYBRX / TE NE PROPONE UNA DAI TUOI
+    OBIETTIVI...": tre righe di maiuscolo spaziato al posto di una spiegazione.
+
+    Niente andava rosso, perche' si disegnava benissimo. E' la trappola gia' scritta in CLAUDE.md -
+    un elemento preso dal vocabolario dei moduli per un lavoro che non e' quello di un modulo deve
+    rimettere a posto la regola globale - e l'ha presa il render, non il diff.
+  */
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.5;
+  --solid: var(--field);
+  background: var(--metal-face);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.plan-create-choice-card:has(input:checked) {
+  border-color: var(--accent-line);
+}
+.plan-create-choice-card input {
+  margin: 0;
+  flex: 0 0 auto;
+  /* Il pallino resta, al contrario delle pastiglie: li' la pastiglia accesa E' la risposta, qui la
+     carta e' alta tre righe e il solo bordo acceso si legge come decorazione. */
+  accent-color: var(--accent);
+}
+.plan-create-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-create-choice-title {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.plan-create-choice-card:has(input:checked) .plan-create-choice-title {
+  color: var(--accent-text);
+}
+.plan-create-choice-copy {
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Le tre domande e il comando che chiede la proposta: compaiono solo scegliendo Hybrx, quindi
+   stanno staccate dalle carte quanto basta a leggersi come la conseguenza della scelta. */
+.plan-create-hybrx { margin-top: 18px; }
+.plan-create-hybrx .intake { margin-top: 0; }
+.plan-create-write { width: 100%; margin-top: 4px; }
+/* L'attesa e' lunga - e' una chiamata al modello - e l'indicatore lo accende HTMX. Centrata sotto
+   il bottone, come la lettura di una foto. */
+.plan-create-wait { justify-content: center; margin-top: 12px; }
+.plan-create-step-title {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.plan-create-step-copy {
+  margin: 0 0 18px;
+  color: var(--mut);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.plan-create-field {
+  display: block;
+  margin: 0;
+}
+.plan-create-field > input,
+.plan-create-field > textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 7px 0 0;
+}
+.plan-create-field > textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.plan-create-exercise-list {
+  display: grid;
+  gap: 12px;
+}
+.plan-create-exercise-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm);
+}
+.plan-create-exercise-card[open] {
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm), 0 0 0 1px var(--accent-line);
+}
+
+.plan-create-exercise-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 13px 16px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.plan-create-exercise-summary::-webkit-details-marker { display: none; }
+.plan-create-exercise-summary::marker { content: ""; }
+.plan-create-exercise-summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  justify-self: center;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform .16s ease;
+}
+.plan-create-exercise-card[open] > .plan-create-exercise-summary::after {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.plan-create-exercise-summary-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-create-exercise-summary-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-create-exercise-summary-meta {
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.plan-create-exercise-body {
+  display: grid;
+  gap: 16px;
+  padding: 15px 16px 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.plan-create-exercise-name,
+.plan-create-exercise-notes {
+  min-width: 0;
+}
+
+.plan-create-set-block {
+  display: grid;
+  gap: 10px;
+}
+.plan-create-section-label {
+  padding-left: 4px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-create-set-list {
+  display: grid;
+  gap: 8px;
+}
+/* ---------- la serie, adesso che i campi sono tre ----------
+
+   Le ripetizioni sono entrate nella creazione guidata quando Hybrx ha cominciato a proporre le
+   schede: la proposta e' fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da'
+   per scelta, e senza quel campo arrivava svuotata della sua meta' utile.
+
+   TRE PASTIGLIE IN FILA NON CI STANNO. Su una colonna da 390 restano ottantotto pixel a pastiglia,
+   quaranta dei quali se li prende l'etichetta dentro - misurato, non stimato. Quindi le ripetizioni
+   si prendono la prima riga e carico e recupero restano quelli di prima, affiancati sotto: e'
+   anche l'ordine in cui si leggono, "otto ripetizioni, a questo peso, con questo recupero".
+
+   IL RECUPERO SI PRENDE ANCHE LA COLONNA DELLA X. Era largo quanto il carico, e andava bene finche'
+   quel campo lo si riempiva a mano guardandolo: l'etichetta "Recupero" sta dentro alla pastiglia e
+   lascia diciotto pixel di testo, che bastano a scriverci ma non a rileggerci. Da quando Hybrx
+   propone le schede quei campi ARRIVANO scritti, e un valore che non si vede e' un valore che
+   l'atleta crede di non avere. Visto rendendo la proposta, non leggendo il foglio. */
+.plan-create-set-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  grid-template-areas:
+    "reps   reps  x"
+    "weight rest  rest";
+  align-items: center;
+  gap: 8px;
+}
+.plan-create-set-pill-reps { grid-area: reps; }
+.plan-create-set-pill-weight { grid-area: weight; }
+.plan-create-set-pill-rest { grid-area: rest; }
+.plan-create-set-row > .plan-create-remove-set { grid-area: x; }
+/* "Rip" e non "Ripetizioni": l'etichetta sta dentro al campo, e la parola intera si mangerebbe lo
+   spazio in cui si scrive "8-10". La chiave corta esiste gia' - la usa il costruttore. */
+.plan-create-set-pill-reps input { padding-right: 52px; }
+.plan-create-set-pill {
+  position: relative;
+  min-width: 0;
+}
+.plan-create-set-pill input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-right: 48px;
+  border-radius: 999px;
+}
+.plan-create-set-pill-rest input { padding-right: 78px; }
+.plan-create-set-unit {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  max-width: 68px;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+/* La stessa X del menu: .orb-x fornisce target 44x44 senza disegnare un bottone. */
+button.plan-create-remove-set.orb-x {
+  align-self: center;
+  color: var(--ink);
+}
+
+.plan-create-add-set {
+  width: 100%;
+  min-height: 44px;
+  margin: 2px 0 0;
+  padding-block: 9px;
+  font-size: 13.5px;
+}
+
+.plan-create-remove-exercise-wrap {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+/* Stessi colori/materiale del piccolo "Elimina" nell'ultima sessione, ma largo come nel mock. */
+button.plan-create-remove-exercise.badge-delete {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.plan-create-add-exercise {
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0 0;
+}
+
+.plan-create-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+.plan-create-nav .btn {
+  flex: 1 1 0;
+  margin: 0;
+}
+.plan-create-wizard [data-plan-create-next],
+.plan-create-wizard [data-plan-create-back] {
+  display: none;
+}
+.plan-create-wizard-ready [data-plan-create-next],
+.plan-create-wizard-ready [data-plan-create-back] {
+  display: inline-flex;
+}
+.plan-create-wizard-ready .plan-create-step[hidden] { display: none; }
+.plan-create-wizard [data-plan-create-next]::after {
+  content: "›";
+  margin-left: 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: .8;
+}
+
+@media (max-width: 390px) {
+  .plan-create-card { padding: 18px; }
+  .plan-create-exercise-summary {
+    min-height: 68px;
+    padding-inline: 14px;
+  }
+  .plan-create-exercise-body { padding-inline: 14px; }
+  .plan-create-set-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+  .plan-create-set-pill input { padding-inline: 14px 42px; }
+  .plan-create-set-pill-rest input { padding-right: 68px; }
+  .plan-create-set-unit { right: 13px; font-size: 12px; }
+}

@@ -7948,6 +7948,12 @@ compariva e il cerchio no.
 
 ### La rifinitura, e perché l'anello non è un bordo
 
+> **[v58] Superata.** Il giro dopo ha disfatto due delle tre cose scritte qui: l'anello non è più
+> un'ombra interna (restava tre pixel più stretto del pallino sopra) e la sagoma non scende più di un
+> pixel e mezzo (era alta per un'altra ragione, e il rimedio la scentrava). Quello che segue è come
+> stavano le cose il 15 settembre; per come stanno adesso, e per perché quella diagnosi era
+> sbagliata, vedi la voce 58.
+
 *«Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio, e smussa un po' gli
 spigoli che si creano tra la linea e i bordi dei cerchi; ispessisci leggermente la linea e i bordi
 del cerchio sotto.»*
@@ -8016,6 +8022,1102 @@ centinaia di caratteri, quell'alternanza ripetuta ricorre una volta per caratter
 esaurisce la pila. **`StackOverflowError`, non una prova rossa** — cioè un guasto che sembra un guasto
 dello strumento. Una scansione lineare scritta a mano non ha quel problema e per giunta riconosce i
 blocchi di testo (`"""`) invece di spezzarli in mezzo.
+
+---
+
+## 2026-09-17 (50) — Un solo modo di andare in produzione, e un solo posto da cui legge i segreti
+
+Due file di compose cancellati, tre variabili rimaste senza default, e `.env` che adesso lo legge
+davvero l'applicazione. Sembrano tre cose; sono una: **smettere di mantenere una seconda produzione
+che nessuno eseguiva.**
+
+C'erano due percorsi documentati. Railway, che è quello reale — costruisce il `Dockerfile`, monta il
+volume, inietta `PORT`. E un VPS con Caddy descritto da `compose.yml`, `deploy/Caddyfile` e tutta la
+sezione 3 di `DEPLOYMENT.md`: preparazione del server, DNS, `git clone` in `/opt/hybrx`. Il costo non
+era il file. Erano **due serie di istruzioni da tenere entrambe vere**, ed è una scommessa che si
+perde sempre dalla stessa parte: quella che nessuno esegue è quella che è sbagliata il giorno in cui
+qualcuno la esegue.
+
+Ha anche prodotto un finding. `M-12` dell'audit di settembre — il Postgres di sviluppo pubblicato su
+`0.0.0.0` con credenziali scritte nel repository — esisteva soltanto perché esisteva la metà
+inutilizzata che lo conteneva.
+
+### Docker non se n'è andato, e non poteva
+
+Vale la pena scriverlo perché la richiesta suonava come «togliere Docker dallo sviluppo locale», e
+non è quello che si può fare:
+
+- **Railway costruisce dal `Dockerfile`.** Docker è nel percorso di produzione comunque.
+- **Sei classi d'integrazione avviano `timescale/timescaledb-ha:pg16` via Testcontainers.** Senza
+  daemon si escludono da sole, in silenzio, e con loro se ne va l'unica verifica che le migrazioni si
+  applicano e che un atleta non legge le righe di un altro.
+- **`V1__init.sql` crea `timescaledb` e `vector`.** Un Postgres nativo, installato a mano, è un
+  database diverso da quello su cui girano test e produzione — e la parità era il motivo per cui
+  quell'immagine era stata scelta.
+
+Quindi: via `compose`, non via Docker. `compose.dev.yml` diventa un `docker run` documentato in
+`README.md`, sulla stessa immagine, **legato a `127.0.0.1`** — che è la remediation di `M-12`
+applicata nel sostituto invece che aggirata dalla cancellazione.
+
+### Le tre variabili del database non hanno più un default
+
+`spring.datasource.url` valeva `${DB_URL:jdbc:postgresql://localhost:5432/hybrx}`. Adesso vale
+`${DB_URL}`, e senza la variabile l'applicazione si ferma durante l'avvio.
+
+**Questo contraddice una regola scritta dopo un guasto**, e la contraddizione è il punto:
+`RememberMeTest.nothingIsMandatoryWithoutADefault` vieta i segnaposto senza fallback, perché
+`REMEMBER_ME_KEY` obbligatoria mise giù la produzione — Railway rilascia da `main` al push, e
+«qualcuno imposta la variabile» succede **dopo** il rilascio, non prima.
+
+Il motivo per cui il datasource è l'eccezione è che lì quella regola non offriva niente. Quel default
+non era una rete di sicurezza in produzione: su Railway `localhost:5432` nomina un database che non
+c'è, quindi un `DB_URL` mancante era già un rilascio che nasceva morto — con un errore di connessione
+invece che di configurazione, cioè il peggiore dei due da leggere. Quello che il default faceva
+davvero era **lasciar partire il profilo sbagliato contro qualunque cosa fosse in ascolto sulla 5432
+della macchina di chi sviluppa**. E la regola dice «parti, scrivi cosa manca e spegni quella
+funzione»: senza database non c'è nessuna funzione da spegnere.
+
+La prova non è stata cancellata, è stata **ristretta con le tre righe elencate una per una** — non
+con un prefisso `spring.datasource.`. Un'eccezione descritta da un pattern è quella che il prossimo
+allarga sostenendo che anche la sua variabile è essenziale. Lo sarà sempre.
+
+### Come non parte, e perché è stato corretto due volte
+
+Verificato avviandola, non dedotto. Con profilo `prod` e nessuna variabile:
+
+```
+java.lang.IllegalArgumentException: 'url' must start with "jdbc"
+```
+
+Si ferma — che è quello che si voleva — ma **non nomina mai `DB_URL`**. Il binder di Spring lascia
+letterale un segnaposto che non sa risolvere invece di fallire su di esso, così `${DB_URL}` arriva
+fino a Hikari come testo.
+
+Stessa forma per il file dei segreti: `spring.config.import` era `optional:file:.env[.properties]`, e
+dimenticare `cp .env.example .env` dava quell'identico errore illeggibile. Tolto `optional:`, lo
+stesso sbaglio dice `Config data resource 'file [.env]' via location 'file:.env[.properties]' does
+not exist` sotto un `APPLICATION FAILED TO START`. Provato spostando il file e riavviando.
+
+**`.env` adesso lo legge l'applicazione**, sotto il solo profilo `local`. Prima era una cosa di
+Docker Compose, e `DEPLOYMENT.md` diceva testualmente di esportare le chiavi nella shell. Quella
+frase è stata cancellata: era vera quando fu scritta, ed è il caso peggiore — documentazione che
+afferma il falso, non che è in ritardo.
+
+Un dettaglio che vale per chiunque ci metta mano: il file è letto **come `.properties`**, non come
+uno script di shell. Niente virgolette intorno ai valori (diventano parte del valore), niente
+backslash nei segreti (sono sequenze di escape), niente `export`.
+
+### Cosa resta fuori, di proposito
+
+- **Il messaggio di errore quando manca `DB_URL` continua a non nominarla.** Un controllo all'avvio
+  che verifichi i segnaposto irrisolti e dica quale manca sarebbe la cosa giusta; non è stato fatto
+  qui perché la modifica riguardava il deploy e non la diagnostica, e mezza correzione in due posti è
+  peggio di una rimandata. Scritto qui perché non vada perso.
+- **`app.ai.daily-user-call-cap` resta cablato a 25**, senza variabile d'ambiente, e
+  `DailyInteractionCapTest` lo pinza. `.env.example` lo elencava come se fosse impostabile: la riga è
+  stata tolta, perché una manopola che gira senza fare niente è peggio di una manopola assente.
+- **Il percorso VPS non è stato archiviato altrove.** Sta nella storia (`git show 7048b5e:compose.yml`)
+  e tanto basta: un file «di scorta» tenuto nel repository è esattamente la seconda serie di
+  istruzioni che questa voce esiste per eliminare.
+
+---
+
+## 2026-09-18 (51) — Le X diventano sfere, ma l'animazione resta dentro il loro cerchio
+
+La richiesta era di portare **tutte le X** nello stesso linguaggio delle sfere luminose di
+riferimento, con un vincolo preciso: l'animazione non deve mai collidere con il bordo della card che
+contiene il comando. Prima c'erano due famiglie: le X distruttive usavano una tessera metallica
+danger condivisa, mentre menu e check-in avevano chiusure proprie, piu' piatte.
+
+Adesso ogni X reale dell'applicazione passa da **`.orb-x`**, sempre 44×44. La chiusura resta
+neutra/argento; una cancellazione conserva la tinta danger. La forma e la materia sono quindi una
+sola, mentre il colore continua a dire se il gesto chiude soltanto oppure distrugge qualcosa.
+
+### La sfera non si muove
+
+La reference ingrandisce il bottone al passaggio. Dentro una card questo e' il movimento sbagliato:
+un cerchio nell'angolo che cresce anche di poco porta alone, outline o bordo oltre la superficie che
+lo contiene. Qui l'orbita esterna **non ha alcun transform**. Ruotano di 90° soltanto il glifo e il
+riflesso bianco che attraversa la faccia; entrambi sono figli della sfera e il contenitore ha
+`overflow: hidden`. Il movimento quindi finisce geometricamente sul bordo del cerchio, non su
+quello della card. Con `prefers-reduced-motion` anche quei due movimenti spariscono.
+
+### Il margine fa parte del componente
+
+Non basta tagliare l'animazione se il controllo nasce appoggiato al bordo. La X della cronologia era
+a 2 px dall'angolo: passa a **8 px**, e il link della card lascia 60 px a destra cosi' un titolo lungo
+non finisce sotto la sfera. Il check-in perde il margine negativo che spingeva la X verso l'esterno.
+Nel builder la X resta dentro l'inset delle azioni e, sotto 380 px, il titolo riserva qualche pixel
+in piu' per la combinazione grip + sfera.
+
+Il bagliore esterno resta volutamente piccolo e statico: serve a far leggere il vetro, non e'
+l'animazione. Focus da tastiera e target da 44 px restano intatti.
+
+---
+
+## 2026-09-18 (52) — Le X usano la stessa materia di “Salva l'esercizio”
+
+La sfera luminosa della voce 51 e' stata tolta. Il riferimento adesso e' il bottone secondario
+**“Salva l'esercizio”** del tracker: faccia metallica scura, bordo sottile e rilievo della stessa
+famiglia di superficie. Tutte le X, comprese quelle distruttive, hanno lo stesso trattamento.
+
+Restano 44×44 e circolari perche' sono comandi a icona, ma non hanno piu' riflesso aggiunto, alone,
+rotazione, animazione o variante rossa. La X e' centrata e basta. Il bordo segue `var(--line)`, la
+faccia usa `var(--metal-face)` con `--solid: var(--surface-2)`, e l'ombra e' esattamente la terna
+`--edge-lit` + `--lift-edge` + `--shadow-card` che costruisce il rilievo del bottone secondario.
+
+Gli inset gia' introdotti per tenere le X lontane dai bordi delle card restano: non sono parte
+dell'effetto luminoso, sono spazio di sicurezza per il target da 44 px e per il focus da tastiera.
+
+---
+
+## 2026-09-18 (53) — Gli esercizi si aprono come “Volume settimanale”
+
+La riga richiudibile di ogni esercizio nel builder non usa piu' la sola freccia. A destra mostra lo
+stesso comando del box **Volume settimanale**: `ESPANDI` + chevron da chiusa e `RIDUCI` + chevron
+ruotato da aperta, con la stessa tipografia condensata, spaziatura e colore accento.
+
+La riga intera resta il `summary`, quindi non nasce un secondo target cliccabile dentro il primo.
+Il gruppo visivo del comando e' `.plan-exercise-fold-control`; usa le stesse chiavi
+`plan.expand`/`plan.collapse` e lo stesso `.session-detail-mark` del disclosure condiviso.
+
+Quando l'esercizio e' aperto, grip di riordino e X sono stati spostati nel corpo dell'editor. Prima
+occupavano l'angolo destro del summary e costringevano a nascondere il chevron: su mobile non c'era
+spazio per mostrare anche `RIDUCI`. Ora il comando di apertura/chiusura resta sempre leggibile e i
+due comandi di modifica hanno una riga propria subito sotto.
+
+---
+
+## 2026-09-18 (54) — Le X non sono bottoni visivi
+
+La scelta della voce 52 e' stata ritirata: le X **non** riprendono piu' la materia di “Salva
+l'esercizio”. In tutti i punti dell'applicazione si vede soltanto il glifo `×`.
+
+Il target resta 44×44 per non ridurre l'area da toccare, ma il suo contenitore e' invisibile:
+`background: transparent`, `border: 0`, `box-shadow: none`, nessun cerchio, glow, tinta danger
+o animazione. Lo stato `:active` ribadisce fondo trasparente e assenza di ombra, perche' la regola
+globale dei bottoni metallici altrimenti riapparirebbe durante la pressione.
+
+Resta soltanto l'outline di focus da tastiera, che e' un'indicazione di accessibilita' e non una
+superficie permanente del comando.
+
+---
+
+## 2026-09-18 (55) — La scheda si salva solo quando e' diventata una bozza
+
+La pagina della singola scheda segue la stessa regola della sezione obiettivi: **nessun comando
+permanente "Modifica scheda" o "Salva scheda"**. I campi sono modificabili direttamente e la barra
+con `NON SALVATO / ANNULLA / SALVA MODIFICHE` parte `hidden`.
+
+La barra compare al primo cambiamento del modulo `plan-save` — nome, nota, ripetizioni, kg,
+recupero — e anche per le modifiche strutturali che non generano da sole un evento di form:
+aggiungere o togliere un esercizio, aggiungere o togliere una serie, riordinare. Queste operazioni
+restano nel DOM come bozza e chiamano `markDirty()`; nessuna viene spedita prima della conferma.
+
+`Annulla` ricarica la pagina e ripristina la versione del server. `Salva modifiche` spedisce una
+sola snapshot della scheda. Il tasto `Esegui scheda` viene disabilitato mentre esiste una bozza,
+per evitare di avviare una versione diversa da quella salvata.
+
+La barra condivisa era troppo larga sul telefono: da **330 px** scende a **292 px** massimi
+(`284 px` sotto 340 px), con gap e padding ridotti. Rimane una sola riga e continua a stare sopra
+la bottom bar, ma non sembra piu' una seconda barra di navigazione.
+
+---
+
+## 2026-09-18 (56) — La barra della scheda non compariva: app.js si fermava prima
+
+Il problema non era il markup della barra ne' il deploy. In `app.js` i quattro listener del drag
+degli esercizi erano stati inseriti per errore **dentro il modulo della chat**, mentre
+`moveExerciseDrag` e `finishExerciseDrag` sono dichiarate piu' avanti, in un'altra IIFE.
+
+Il browser valutava subito
+`document.addEventListener('pointermove', moveExerciseDrag, true)`: in quello scope il nome non
+esisteva, quindi lanciava un `ReferenceError` e interrompeva l'esecuzione del file. Di conseguenza
+tutto cio' che veniva dopo non partiva, compreso il controller della barra
+`NON SALVATO / ANNULLA / SALVA MODIFICHE` e la logica che trasforma aggiunte/rimozioni in bozze.
+Per questo in produzione le X e "Aggiungi esercizio" continuavano a fare POST immediati.
+
+I listener del drag ora sono nello stesso modulo e **dopo** le funzioni che usano. In piu'
+`markDirty()` scopre direttamente la barra `data-watch="plan-save"`, e gli input/change della
+scheda chiamano `markDirty()` direttamente. Quindi la visibilita' del salva non dipende piu' da un
+evento sintetico sul campo snapshot.
+
+Aggiunto un test d'ordine: il binding di `moveExerciseDrag` deve comparire nel file soltanto dopo
+la sua dichiarazione. Questo protegge proprio il tipo di errore che spezzava l'intero script.
+
+---
+
+## 2026-09-18 (57) — I bottoni non hanno piu' l'effetto domino
+
+L'effetto “domino” veniva dai livelli sfalsati di `--lift-edge`: su un bottone sembravano piu'
+tessere sovrapposte. I controlli ora restano una sola superficie.
+
+La faccia metallica rimane. Sui bottoni restano `--edge-lit`, l'ombra morbida
+`--shadow-card` e, dove previsto, il glow dell'accento. Il grip dell'esercizio e i piccoli
+controlli del programma hanno perso allo stesso modo il `--lift-edge-xs`.
+
+Anche `:active` non scala piu' il bottone e non cambia il numero di strati: durante la pressione
+la geometria resta ferma. Le card e le tessere non interattive mantengono invece il loro spessore.
+
+---
+
+## 2026-09-18 (58) — La clessidra: quattro correzioni a una forma di ventotto pixel
+
+*«Strozzatura simmetrica tra sopra e sotto.» «Le icone devono essere belle centrate nel cerchio.»
+«Cerchio di sotto stesso diametro del pallino sopra, spessore cerchio uguale a spessore linea che li
+collega.» «Più raccordo, zero spigolo, deve essere una curva unica.» «Quando passano in settimana
+scorsa deve essere grigio come il pallino.»*
+
+Cinque messaggi su una forma che occupa ventotto pixel per sessanta: il collegamento fra le due
+attività fatte nello stesso giorno, nella striscia della settimana. Vale una voce non per la forma —
+è finita bene ed è un dettaglio — ma perché **ogni richiesta era esatta e la mia diagnosi precedente
+era sbagliata in tre casi su quattro**, e i tre errori sono dello stesso tipo.
+
+### «Stesso diametro del pallino sopra»: erano tre pixel che nessuno sa nominare
+
+L'anello era dipinto con `box-shadow: inset`, scelto apposta perché non tocca la scatola. Un'ombra
+interna però si dipinge dentro il **riquadro di riempimento**: restava dentro il bordo trasparente da
+un pixel e mezzo e veniva **venticinque dove il pallino sopra è ventotto**. Guardandolo non si vede
+un'ombra rientrata: si vede un cerchio più piccolo, ed è esattamente così che è stato riportato.
+
+Il bordo non si poteva ingrossare per rimediare — è quello che pareggia i riquadri interni e fa
+cadere le due spunte sulla stessa verticale, e allargarlo avrebbe sciolto proprio la cosa che serve a
+tenere. Ma si poteva **dipingere dal fondo**: un fondo arriva al bordo *esterno* (`border-box`), non
+occupa spazio, e la scatola resta identica. Un gradiente radiale che tiene trasparente il centro e
+accende gli ultimi tre pixel.
+
+Un solo strato, e non bordo acceso più ombra interna — che pure darebbe tre pixel a filo: **due
+anelli affiancati dello stesso colore lasciano fra loro la riga di antialias**, e sullo schermo si
+legge come un cerchio doppio. Visto rendendo, dopo averlo scritto nell'altro modo.
+
+### «Strozzatura simmetrica»: non era la strozzatura, era l'anello
+
+Il raccordo entrava tre pixel e mezzo sopra e tre e mezzo sotto — simmetrico, misurato. Ma *sotto*
+c'era l'anello rientrato di un pixel e mezzo, quindi sotto se ne vedeva un pixel e mezzo in più che
+sopra. **Portato l'anello a filo, la simmetria è venuta da sé**: la stessa correzione ha risposto a
+due richieste che sembravano separate.
+
+### «Belle centrate»: non era il disegno
+
+Il primo rimedio, tre giorni fa, era stato abbassare la sagoma di un pixel e mezzo perché *«il suo
+disegno ha più aria sotto che sopra»*. Non è vero: i quattro disegni hanno l'inchiostro **centrato
+nel loro riquadro**, misurato sul tracciato. Quel pixel e mezzo era un rimedio a un guaio diverso — la
+sagoma toccava l'anello — e una volta rimpicciolita la sagoma restava lì a scentrarla, cioè a fare il
+danno che doveva riparare.
+
+La causa vera stava altrove: **una sagoma in linea si appoggia alla linea di base**, e sotto la linea
+di base la riga tiene lo spazio per le pance delle lettere anche dove lettere non ce ne sono. Due
+pixel e mezzo di vuoto *sotto* la sagoma, dentro una scatola che poi viene centrata: la scatola è
+centrata e la sagoma no. `display: block` toglie la riga e la sagoma torna al centro da sola — qui e
+in ogni altro punto in cui quelle icone compaiono.
+
+**Misurato, non visto:** la voce andava da 163 a 191 e la sagoma da 167 a 182, cioè quattro pixel
+sopra e nove sotto. A occhio era «un po' storta», e a occhio si sarebbe corretta con un altro
+`translateY` — il terzo strato di rimedio sullo stesso sintomo.
+
+### «Zero spigolo, una curva unica»: il raggio non si sceglie, si ricava
+
+La richiesta ha una risposta esatta. Il cerchietto del raccordo deve essere **tangente alla barra da
+una parte e al cerchio grande dall'altra**: più piccolo e i due non si toccano — resta una tacca; più
+grande ed entra nel cerchio tagliandolo, e nel punto in cui esce c'è lo spigolo che è stato chiesto
+di togliere. Con la vita a metà del vuoto, il centro del raccordo sta a (barra/2 + R) dall'asse e la
+tangenza vuole che disti (raggio + R) dal centro del cerchio: **R = 3,81** per cerchi da ventotto,
+barra da tre, vuoto da sei.
+
+E c'è un fatto che ha chiuso la discussione fra *«più raccordo»* e *«zero spigolo»*, che sembravano
+tirare in direzioni opposte: **sopra il valore di tangenza la bocca del raccordo si restringe invece
+di allargarsi.** Il raggio tangente è anche il più largo possibile. Non c'era da scegliere.
+
+*(3,85 e non 3,81 perché a filo esatto, fra due curve che si sfiorano, resta il capello di antialias:
+un centesimo di sovrapposizione lo chiude e lo spigolo che introduce sta sotto il pixel.)*
+
+### «Grigio come il pallino»: una regola che non poteva arrivarci
+
+Una settimana passata perde il colore — il cerchio si svuota e diventa inchiostro — e c'è **già** una
+regola che lo fa per il pallino, per la spunta e per le discipline. La catena era l'unica cosa rimasta
+rosa in una colonna tutta grigia: con l'anello acceso diceva «questa è di adesso» di un giorno di otto
+giorni fa.
+
+Quella regola cambia il **colore** della voce, non il suo fondo. Scritto `var(--accent)` dentro il
+gradiente non poteva arrivarci; scritto `currentColor` ci arriva **senza sapere che esiste una
+catena** — e ci arriverà anche la prossima regola che spegne una colonna. Le regole che spengono sono
+tre e nessuna sa di questa forma.
+
+Lo stesso passaggio ha tirato fuori un difetto che nella settimana corrente non si poteva vedere: la
+barra entrava **tre pixel** nel cerchio di sopra, e va bene finché quel cerchio è pieno. In una
+settimana passata si svuota e resta il suo bordo, un pixel e mezzo: gli altri uno e mezzo restavano
+dentro il cerchio vuoto, **un dentino appeso all'arco**. La barra adesso si accorcia dall'alto — ed è
+l'unico strato che si accorcia, perché scatola e raccordi devono restare dove sono o si scioglie la
+tangenza.
+
+### La prova: geometria, non numeri
+
+`BothDoneShowTogetherTest` fissava `height: 13px` e `box-shadow: inset 0 0 0 2px`. Era **rossa prima
+di cominciare**, su valori che il giro precedente aveva già spostato — e il modo più economico di
+rifarla verde è cancellare l'asserzione. È il difetto che questo progetto conosce (*una prova che
+pinza una costante che si muove si rompe da sola*) nella sua forma peggiore: su una forma che è
+cambiata quattro volte in tre giorni, *tutti* i numeri si muovono insieme, perché dipendono l'uno
+dall'altro.
+
+Adesso verifica le **proprietà**, e ricava i numeri dalle misure che stanno nel foglio di stile:
+
+- il raggio del raccordo è tangente (formula chiusa, tolleranza sei centesimi) — e mai *sotto* la
+  tangenza, che è il lato in cui resta la tacca;
+- la vita cade a metà del vuoto, dove il vuoto è il `gap` della colonna, che sta in **un'altra
+  regola**: chi lo cambia sposta la vita senza accorgersene;
+- l'anello è spesso quanto la barra — due misure in due regole diverse, che niente teneva in pari;
+- l'anello arriva al bordo esterno (`border-box`), che è il modo meccanico di dire «stesso diametro
+  del pallino»;
+- anello e raccordo dipingono con `currentColor`, che è il modo meccanico di dire «si spegne con la
+  colonna».
+
+Cambiare il diametro del cerchio o il vuoto fra le voci adesso **non rompe** la prova: la fa
+ricalcolare, e se il foglio di stile non ha seguito, la prova dice il numero nuovo.
+
+### Il metodo, che è l'unica cosa trasferibile
+
+Cinque richieste, e tre volte la diagnosi a occhio era sbagliata: l'ombra rientrata, la linea di base,
+la barra dentro il cerchio vuoto. Tutte e tre trovate **rendendo e misurando** — la pagina in
+Chromium headless, `getBoundingClientRect` scritto in un `<pre>` in fondo, lo scatto guardato a
+ingrandimento sei. Nessuna delle tre si vedeva nel diff, e tutte e tre erano **evidenti** nel numero.
+È la stessa regola che questo progetto ha già scritto per le icone disegnate a mano: *se il risultato
+è una cosa che si guarda, si verifica guardandola* — con il seguito che questo giro aggiunge, *e dove
+l'occhio dice «un po' storto» si misura, perché l'occhio non sa dire di quanto né perché.*
+
+---
+
+## 2026-09-18 (59) — Un piano si può eliminare, e si porta via i suoi allenamenti
+
+*«Attualmente non esiste possibilità di cancellare un piano di allenamento prolungato, e più piani di
+allenamento generano più allenamenti che si sovrappongono agli altri. Devo poter eliminare un piano
+di allenamento e conseguentemente tutti gli allenamenti programmati in quel piano devono sparire
+ovunque.»*
+
+Con accanto la schermata di novembre: un allenamento al giorno, tutti i giorni, per il mese intero.
+
+### Il difetto era una scelta giusta, applicata al caso che non era il suo
+
+Aprire un piano nuovo **abbandona** quello di prima — un blocco aperto alla volta, perché due
+preparazioni attive sono due risposte alla domanda «cosa faccio martedì». Le sedute che il primo
+aveva già scritto in agenda invece restano, e anche questo è deliberato: sta scritto nella migrazione
+V84, `ON DELETE SET NULL` e non `CASCADE`, *«chiudere un blocco di preparazione non può cancellare
+dall'agenda le sedute che l'atleta ha già davanti»*.
+
+Quella frase parla del piano che **finisce**. Non aveva previsto il piano che si **sostituisce**: due
+programmi addosso allo stesso mese, sessanta righe ciascuno, e nessuna pagina in grado di dire da
+quale dei due venisse una seduta — perché **un blocco abbandonato non compariva da nessuna parte**.
+Il calendario pieno sembrava una cosa che l'atleta si era fatto da sé.
+
+È il motivo per cui questa voce non è solo «aggiunto un bottone elimina»: metà del lavoro è stato
+rendere visibile una cosa che c'era già.
+
+### L'elenco, e dove sta
+
+`/programma` mostra i piani che occupano ancora l'agenda, con **quanti allenamenti** ciascuno ci
+tiene. Il numero è il punto: senza, l'elenco direbbe che ci sono tre piani e non quale dei tre sta
+riempiendo novembre.
+
+**Sopra i due rami della pagina**, ed è la decisione meno ovvia. `/programma` mostra il modulo a chi
+non ha un blocco aperto e il programma a chi ce l'ha; chi si ritrova il calendario pieno di piani
+sovrapposti è quasi sempre nel primo caso — i suoi piani sono tutti abbandonati. Un elenco scritto
+dentro il ramo del programma sarebbe invisibile esattamente alla persona per cui esiste.
+`DeleteAPlanAsksFirstTest` lo verifica sulla posizione, che è l'unica cosa che una prova può leggere.
+
+E **non passa dall'interruttore** del generatore. `MacroCycleService.current` risponde «nessuno» a
+generatore spento, il che è giusto per chi disegna un programma e sbagliato qui: le sedute in agenda
+restano scritte comunque, e poter fare pulizia non può dipendere da una funzione accesa.
+
+Su `/planned` — che è la pagina dove il difetto si vede — c'è una riga sola, **da due piani in su**:
+«questi allenamenti vengono da 2 piani diversi, e si sommano», con il collegamento all'elenco. Non si
+elimina da lì: due punti per la stessa azione distruttiva sono due modi di sbagliarsi.
+
+### Cosa sparisce, e cosa no
+
+Spariscono **tutte** le sedute di quel piano, passate comprese. La tentazione era riusare la query
+che già c'era — quella di `saveToCalendar`, che prende da oggi in avanti perché il passato non si
+riscrive — e sarebbe stata la riga sbagliata: una seduta di tre settimane fa mai fatta e mai saltata
+resta in cima alle attività programmate, che è la lista fatta apposta per mostrare ciò che è rimasto
+in sospeso. Eliminato il piano, sarebbe rimasta lì per sempre senza più niente a cui ricondurla.
+
+Restano quelle **già eseguite**, che perdono solo il legame col piano. Un allenamento fatto è un
+fatto: cancellare il piano che l'aveva previsto non lo disfa, e toglierlo vorrebbe dire riscrivere
+all'indietro la percentuale della settimana di una persona che ha chiesto tutt'altro. L'elenco lo
+dice prima di premere — «3 già fatti: restano nel tuo storico» — invece di spiegarlo dopo.
+
+**«Ovunque» è una conseguenza, non un elenco di posti da aggiornare.** La striscia della home, il
+calendario del mese, la settimana di `/planned`, i riquadri del coach e il prompt leggono tutti la
+stessa tabella: tolte le righe, sono spariti da tutti e cinque senza che nessuno dei cinque sappia
+che esistono i piani. È la ragione per cui si cancellano righe invece di marcarle nascoste — una
+seduta «nascosta» avrebbe voluto una condizione in più in ognuna di quelle cinque letture, e la
+quinta ce la si dimentica.
+
+Il feedback del piano se ne va con lui (`ON DELETE CASCADE`, V83): sono note scritte su un programma
+che non c'è più.
+
+### La conferma, con le parole dell'azione
+
+*«Se uno schiaccia elimina mostra alert "eliminando questo piano di allenamento eliminerai tutti gli
+allenamenti correlati, sei sicuro?" e bottoni "no, tienilo" e "sì, eliminalo".»*
+
+Il dialogo esiste già ed è **uno per tutta l'applicazione** — non si può scrivere un `onclick`, la
+CSP lo scarterebbe in silenzio, ed è già successo che tutte le conferme sparissero così. Quello che
+mancava erano le parole dei due bottoni, che erano «Annulla» e «Conferma» per chiunque.
+
+Non è un vezzo di scrittura. «Annulla / Conferma» chiede di confermare un'azione che sta scritta
+altrove — nella domanda, che su un dialogo modale esce dall'attenzione appena si guardano i bottoni.
+«No, tienilo / Sì, eliminalo» porta l'azione **dentro** la risposta: si può rispondere senza
+rileggere.
+
+Arrivano dal bottone premuto (`data-confirm-yes`, `data-confirm-no`) e **si rimettono a posto da
+sole**, perché il ramo che le assegna è lo stesso che ricade sul valore di partenza. Senza, la
+conferma successiva — un'altra, altrove — chiederebbe di cancellare l'account offrendo «No, tienilo».
+Famiglia nota: si rende, quindi niente diventa rosso.
+
+### Un difetto trovato per strada
+
+`saveToCalendar` scriveva l'intero programma in agenda **senza dire al cruscotto che qualcosa era
+cambiato**. Ogni altra scrittura dell'agenda passa da `trainingChanged`, che invalida i numeri in
+cache; questa no, perché sta in un'altra classe. Non si vedeva — i riquadri si riscrivono comunque
+quando l'impronta dei fatti si muove — ma per il tempo di una pagina l'atleta leggeva un riepilogo
+scritto su una settimana che non era più la sua. La regola sta scritta in un posto solo, in
+`PlannedSessionService`, e adesso ha un modo di essere chiamata da fuori (`agendaChanged`).
+
+### Quello che deliberatamente non si fa
+
+**Non si tocca la gara.** Un piano aperto con un nome di gara la segna sul calendario, e quella data
+resta anche eliminando il piano: è un fatto dell'atleta, non del programma — e non si sa, guardando
+la riga, se fosse già lì prima. Ha una conseguenza visibile e va detta: chi ha aperto due volte lo
+stesso piano ha **due gare identiche** sul calendario, e quelle si tolgono una per una da lì.
+
+**Non si limita il numero di piani aperti.** Uno alla volta è già imposto dallo stato, e i doppioni
+in agenda ora si vedono e si eliminano; impedire di riaprirne uno sarebbe la risposta a un problema
+diverso da quello riportato.
+
+---
+
+## 2026-09-19 (60) — «Preparazione gare»: la pagina risponde a «a che punto sono»
+
+*«Prepara una gara deve diventare "preparazione gare" e, se aperto, deve mostrare un recap delle gare
+fissate e dei piani attualmente in essere.»*
+
+Il nome al singolare descriveva un modulo: si arrivava qui per aprire un piano e non c'era altro da
+fare. Al plurale la pagina si prende in carico una domanda diversa — **a che punto sono** — e la
+risposta sono due elenchi in cima: le gare che ho segnato, e i piani che sto seguendo. Il modulo
+resta sotto: è una delle cose che si fanno qui, non più l'unica.
+
+Le gare **solo davanti**. La finestra delle date segnate guarda anche due mesi indietro perché serve
+al coach, che di una gara corsa la settimana scorsa ha molto da dire; un recap di *preparazione*
+parla di quello che c'è da preparare, e una gara passata qui sarebbe una riga su cui non si può fare
+niente.
+
+La riga è **quella della home, frammento compreso**. `eventRow` esiste già proprio per questo: una
+seconda scrittura della stessa riga diverge al primo ritocco, e quella della home è già passata per
+tre correzioni — il formato della data, il conto dei giorni, e il fatto che toccandola si apre la
+correzione invece del calendario. Che porti alla correzione è anche il modo di togliere una gara
+doppia, che è quello che succede aprendo due volte lo stesso piano con lo stesso nome.
+
+---
+
+## 2026-09-19 (61) — La suite era rossa da prima, e le nove ragioni erano tre difetti e sei prove fragili
+
+Otto prove rosse arrivate con la PR #44 (l'importatore di schede spostato in libreria), più una nona
+comparsa da sola il sabato mattina. Vale una voce perché **il rapporto era tre a sei**: solo un terzo
+segnalava un difetto vero, e gli altri sei erano prove scritte in modi che questo repository ha già
+pagato almeno dieci volte.
+
+### I tre difetti veri, che le prove hanno preso
+
+**La foto della scheda ha perso l'animazione di attesa.** L'importazione stava nel costruttore, dove
+il modulo era un `hx-post` e l'indicatore lo accendeva HTMX da solo; è passata alla libreria come
+modulo normale, e un modulo normale non ha nessun indicatore. Leggere una foto è una chiamata al
+modello: venti secondi di pagina ferma, e il bottone premuto una seconda volta. Rimessa con
+`data-waiting`, che è il meccanismo che questa applicazione usa già per il piano alimentare — l'altra
+lettura di foto lunga.
+
+**«Scheda salvata» non arrivava più.** Il salva è diventato la barra fissa condivisa, e la conferma è
+rimasta indietro: il controller continuava a scrivere `savedKey` nel modello e nel flash, e nessun
+template lo leggeva. La sparizione della barra è un segnale più debole di una frase — si nota solo se
+si stava guardando lì.
+
+**`.mic-fab` scritta due volte a classe secca.** La seconda vince in silenzio, e chi legge la prima
+non lo sa. Adesso la sovrascrittura si chiama `a.mic-fab`: il microfono è un `<a>` che fa il mestiere
+di un bottone, quindi il nome dell'elemento dice anche quale delle due è quella voluta.
+
+### Le sei prove, e sono tutte la stessa famiglia
+
+Cinque su sei verificavano **un'assenza o un numero esatto**, che è la forma in cui una prova si
+rompe da sola:
+
+- **un conteggio come uguale.** «Diciannove destinazioni nel cassetto» è fallito su una destinazione
+  *aggiunta* — il caso opposto a quello che quella prova esiste per prendere. Adesso è un pavimento:
+  se ne sparisce una si vede, se ne arriva una no.
+- **un'assenza cercata su tutto il foglio di stile.** `doesNotContain("rotate(90deg)")` per dire che
+  la X non gira: quella rotazione esiste da mesi ed è il triangolino delle fisarmoniche. Per giunta
+  non proteggeva nemmeno quello che diceva — una X con `rotate(45deg)` sarebbe passata. Ristretta
+  alle regole che nominano `orb-x`.
+- **un'assenza cercata dentro un `<template>`.** Lo stampo che lo script clona porta la classe
+  `plan-set-blank` per definizione, e un `<template>` **non si rende**: per chi legge il sorgente sono
+  caratteri come tutti gli altri. Tolto lo stampo prima di guardare.
+- **un attributo confrontato per intero.** `class="plan-exercise-remove"` non trova più un bottone
+  che adesso porta anche `delete-x orb-x` — cioè che c'è ed è pure più curato di prima.
+- **un alone contato.** «Uno solo prende il bagliore largo» è diventato tre, e i due nuovi sono
+  riempiti nel colore dell'accento esattamente come il primo. La regola vera non era «uno»: era che
+  **l'alone appartiene al pieno**, e adesso è quello che la prova verifica — ogni regola che accende
+  il bagliore deve anche riempire con l'accento.
+
+La sesta è di un'altra specie e vale il doppio:
+
+- **una prova che legge l'orologio vero accanto a una data finta.** La gara del fixture è del 12
+  settembre, la finestra del blocco sono i sette giorni che finiscono *oggi*: ha funzionato fino al 18
+  ed è diventata rossa il 19, di sabato, su un commit che non l'aveva sfiorata. È la regola di casa
+  sull'`AthleteNow` — *un solo momento di riferimento* — applicata a una prova: un dato finto e un
+  orologio vero sono due tempi nella stessa stanza, e prima o poi si allontanano.
+
+### Cosa se ne porta via
+
+Il modo di scrivere una prova su un'assenza è uno solo: **restringere il testo su cui si cerca a
+quello di cui si parla.** Il resto sono varianti — prima erano i commenti, adesso è lo stampo, il
+foglio intero, la lista di classi. E un numero esatto va bene solo dove il numero è la cosa che si
+sta proteggendo: «non meno di» dice la stessa cosa senza rompersi su una funzione in più.
+
+---
+
+## 2026-09-19 (62) — Il piano segna la sua gara, una volta sola, e la riga si impagina uguale per tutte
+
+Tre cose riportate insieme, e le prime due sono lo stesso punto del codice preso da due lati.
+
+### «Un piano per una gara non genera la stella in calendario»
+
+*«Quando creo un programma di allenamenti per una gara si deve automaticamente creare la gara fissata
+in quel giorno, perché ora un piano per una gara non genera l'icona della stella in calendario né il
+promemoria in homepage per quella gara.»*
+
+Aprire un blocco scriveva la data segnata **solo se** l'atleta compilava il campo del nome. Il
+risultato è dodici settimane verso una gara che per il resto dell'applicazione non esiste: niente
+stella nel mese, niente riga in home, niente nei riquadri del coach, niente nel prompt — perché tutti
+e quattro leggono le *date segnate*, non i blocchi.
+
+Adesso si segna sempre. **Il nome, quando manca, lo mette il tipo di gara**: "Maratona", "Hyrox". Non
+è un bel nome e non deve esserlo — è il nome che si corregge in un tocco dalla riga stessa, e vale
+infinitamente più di una data non segnata. La data e il tipo li ha scelti l'atleta, quindi la riga
+non inventa niente.
+
+### E l'altra metà: la stessa gara segnata due volte
+
+Due giorni prima, con la schermata cerchiata: due *"HYROX Milano"*, stesso 13 dicembre, una sotto
+l'altra. Vengono da aver riaperto lo stesso piano per correggerlo — ogni apertura segnava la sua
+gara.
+
+Stesso punto del codice, difetto opposto: **se si scrive sempre, si deve scrivere una volta.**
+`AthleteEventService.markOnce` riusa la riga che c'è già per quel giorno, quel tipo e quel nome —
+confrontato senza maiuscole e senza spazi ai bordi, perché "HYROX Milano" e "Hyrox Milano " battute a
+un mese di distanza sono la stessa domenica.
+
+**Deliberatamente non dentro `add`**: il modulo a mano resta com'è. Lì due righe sullo stesso giorno
+sono una scelta di chi scrive — due gare la stessa domenica esistono — e un doppione lo vede e lo
+cancella. Qui invece la riga la scrive l'applicazione, e un doppione scritto da lei l'atleta non se
+lo spiega. La regola che ne esce vale per la prossima volta: **una riga che scrive l'applicazione al
+posto dell'atleta va scritta in modo che scriverla due volte non faccia danno.**
+
+### «Elimina evento, sempre con richiesta di conferma»
+
+Il comando c'era, in fondo a un cassetto: la riga della home apre *Modifica*, e sotto tutti i campi
+del modulo c'è *Togli*. Chi si ritrova una gara doppia la vede **nel recap**, ed è lì che deve poterla
+togliere. Sta fuori dalla riga e non dentro, perché la riga è un collegamento e un `<button>` dentro
+un `<a>` non è markup valido.
+
+**Si torna dove si è premuto.** Le gare adesso si eliminano da due posti, e rimandare sempre alla home
+vuol dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga tolta. Il
+parametro dice *da quale pagina* e il controller traduce: accettare un indirizzo e rimandarci sopra
+sarebbe un redirect aperto.
+
+### «Sistema l'impaginazione delle informazioni»
+
+Con la riga di mezzo cerchiata. La riga di una data segnata era un flex che andava a capo: il giorno
+stava in fondo alla prima riga finché ci stava e scendeva quando il nome era lungo — quindi quattro
+gare si impaginavano in quattro modi diversi, e su una di quelle il «Modifica» finiva da solo su una
+terza riga, incollato alla gara sotto. Niente di rotto, nessun errore: solo un elenco che non si
+legge in colonna perché le colonne non ci sono.
+
+Adesso è una griglia, e le posizioni sono **dette**: sopra il nome e il tipo, sotto il giorno e quanto
+manca, a destra di quella riga il comando. La metà che fa reggere il resto è `details[open]`: chiuso
+il comando è una parola in fondo alla seconda riga, aperto è un modulo intero e si prende una riga
+tutta sua da un bordo all'altro. È un selettore, quindi lo dice il foglio di stile e non uno script —
+senza, il modulo si aprirebbe schiacciato in una colonna larga quanto la parola «Modifica».
+
+### Un inciampo, e una prova di ieri che ci è ricascata
+
+`.programme-race` esisteva già — è la riga *"Gara il 6 dicembre"* nella testata del programma,
+maiuscoletto e spaziata. Chiamando `programme-race` anche la voce del recap, dentro le gare diventava
+maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio; corretto in
+`programme-race-row`.
+
+E `ARaceOnTheCalendarOffersAPlanTest` cercava `redirect:/programma` **su tutto il controller** per
+dire che dopo aver segnato una data non si viene spediti sul modulo del programma: è diventata rossa
+il giorno in cui una gara *tolta* dal recap ha avuto il suo ritorno. La stessa famiglia della voce
+61, il giorno dopo averne raccolte sei — ristretta al metodo che segna.
+
+---
+
+## 2026-09-19 (63) — La settimana dell'agenda è intera, e i giorni passati raccontano invece di rifiutare
+
+*«Mostra sempre settimana intera con attività completate come in homepage.»* Con la schermata di un
+sabato: due colonne, sabato e domenica, e nient'altro.
+
+**È la terza volta che questa riga si muove**, e le tre richieste vanno lette insieme perché a prima
+vista si contraddicono:
+
+1. partiva dal lunedì;
+2. *«non mostrare mai attività programmate, eseguite, saltate o scadute in giornate antecedenti la
+   data odierna nella sezione attività programmate, sono inutili»* → parte da oggi;
+3. *«mostra sempre settimana intera con attività completate come in homepage»* → torna al lunedì.
+
+**Non si contraddicono: chiedono cose diverse sullo stesso posto.** Quello che era inutile era il
+*programma* di un giorno andato — un cerchio da toccare, trascinare e saltare che non serviva più a
+niente, cioè una riga che occupa spazio e rifiuta ogni gesto. Quello che è stato chiesto adesso è il
+*consuntivo*, che è la cosa per cui si apre questa pagina di sabato: come è andata la settimana, e
+quindi cosa vale la pena mettere nei giorni che restano.
+
+Quindi un giorno passato **c'è** e mostra le stesse sagome della striscia della home: la spunta su
+quello che è stato fatto, il segno in diagonale su quello che era previsto e non è successo. Niente
+cerchio-etichetta che apre una scheda, niente campo del giorno da salvare, niente «+»: è la
+distinzione che tiene insieme tutte e tre le richieste, e la prova la sorveglia così.
+
+### L'esito lo calcola la funzione che disegna la home
+
+Non è economia di righe: è l'unico modo perché i due disegni della stessa settimana non si
+contraddicano. La regola per cui **un allenamento registrato lo stesso giorno nella stessa disciplina
+chiude una seduta** vale a tempo di lettura, e riscriverla qui vorrebbe dire due regole che divergono
+al primo ritocco — con l'agenda che barra di rosso una corsa che la home spunta.
+
+Ne viene gratis l'altra metà della richiesta: gli allenamenti **non programmati** compaiono, perché
+quella funzione li conta già. Era stato riportato altrove con le stesse parole — *«a calendario non
+risulta l'allenamento non programmato che ho fatto ieri»*.
+
+### Due cose viste solo rendendo
+
+**«Riposo» sopra una palestra fatta.** La colonna scrive RIPOSO quando è libera, e «libera» guardava
+solo il programma e le date segnate: un lunedì di palestra non programmata aveva la sua sagoma sotto
+la parola RIPOSO. È esattamente la bugia che la domenica della gara diceva prima che le date segnate
+entrassero in quel conto — stessa forma, terzo addendo.
+
+**L'opacità dei giorni passati.** Era `.55`, e andava bene quando dicevano «non ci puoi fare niente».
+Sotto quel valore una spunta e una riga barrata non si distinguono più, cioè si perde proprio la
+metà che è stata chiesta. Portata a `.78`: indietro rispetto ai giorni su cui si può ancora agire,
+ma leggibile.
+
+### Cosa resta deliberatamente fuori
+
+Da un giorno passato **non si apre più la scheda della seduta**: non si sposta, non si salta, non si
+cancella. Sono le stesse cose che non si potevano fare prima, con la differenza che adesso non c'è
+nemmeno il comando che le rifiutava. Se un domani servisse correggere all'indietro — «questa in
+realtà l'ho fatta» — il posto è lo storico, non questa griglia.
+
+---
+
+## 2026-09-19 (64) — Il cassetto: un albero che si vede, e uno stato che non risponde a due domande
+
+Due segnalazioni sullo stesso menu, arrivate a un'ora di distanza, e la seconda spiega la prima.
+
+### «Collega chiaramente le sottovoci con le voci che le aprono»
+
+Con il disegno accanto: un filo che scende dall'intestazione del gruppo e un pallino su ogni voce.
+
+**Il rientro da solo non bastava.** Diciotto pixel dicono «più dentro» a chi sa già che c'è un
+dentro; con due gruppi aperti di fila, l'ultima voce rientrata e l'intestazione successiva stanno a
+sei pixel l'una dall'altra e l'occhio le legge come una lista sola. Il filo è la stessa informazione
+detta da una cosa che si vede senza leggere.
+
+**Un solo pseudo-elemento, due gradienti.** Il triangolino dei gruppi occupa già `::after`, quindi
+filo e pallino stanno insieme nel `::before`: una barra verticale al centro della colonna e un
+cerchio a metà altezza. È lo stesso modo in cui è disegnata la catena delle attività fatte nella
+striscia della home — un fondo a più strati, non due scatole.
+
+**L'ultima voce chiude il ramo**: la sua barra è alta la metà e finisce nel suo pallino invece di
+proseguire nel vuoto. Si ottiene accorciando lo *strato*, non l'elemento, così il pallino resta dove
+deve. E il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro: senza, i due livelli
+condividono una riga verticale e l'albero dice il contrario di quello che è.
+
+**Filo e pallini dello stesso colore**, e discreto. La prima stesura accendeva i pallini di un grigio
+più chiaro della barra — la logica era che un cerchio da tre pixel al nove per cento di bianco si
+vede meno di una barra da due, vero in astratto e sbagliato qui: *«i puntini stesso colore delle
+righe, così sono troppo ingombranti visivamente, distraggono e sporcano la UI»*. Una fila di pallini
+più accesi del filo diventa un secondo elenco accanto all'elenco. L'albero è una cosa che si vede
+senza guardarla: deve dire «queste voci stanno sotto quella» a chi scorre, non chiedere attenzione a
+chi legge. `--line` fa da sé i due temi — un bianco tenue sul fondo scuro, un grigio chiaro su quello
+chiaro — che è come è stato chiesto.
+
+### «Attività programmate è sotto Allenamenti, perché è rossa? Non è coerente»
+
+Aveva ragione, ed è un difetto di **grammatica**, non di gusto. In questo cassetto l'accento vuol
+dire un solo livello — le voci di primo livello sono tutte accese, le sottovoci tutte spente — e la
+pagina corrente prendeva l'accento *qualunque fosse il suo livello*. Una sottovoce accesa si legge
+come una voce di primo livello: l'albero diceva una cosa e il colore un'altra.
+
+La regola che ne esce vale oltre questo menu: **uno stato non può rispondere a due domande.** Dove
+sei lo dicono il fondo e il pallino acceso sul ramo, che è anche quello che dice *dove* sei dentro
+l'albero. A che altezza sei lo dice il colore del testo, e nient'altro.
+
+**E il filo sul fianco se n'è andato**, un'ora dopo: *«togli quella parentesi e lascia solo il
+pallino colorato che ricordi che pagina c'è aperta ora»*. Era un'ombra interna da tre pixel sul bordo
+sinistro, e dentro una pastiglia con gli angoli tondi si legge come una parentesi aperta. Aveva anche
+una ragione più vecchia per andarsene: quel filo era nato quando il cassetto **non aveva un albero**,
+cioè quando nessun altro segno diceva dove si era. Adesso lo dice il pallino, e lo dice meglio —
+perché sta sul ramo, quindi dice anche dentro cosa.
+
+Il conto finale è due segni per «sei qui» invece di tre, e nessuno dei due prende in prestito il
+colore che significa un'altra cosa.
+
+
+---
+
+## 2026-09-19 (63) — Una data segnata si toglie da dentro il suo riquadro
+
+*«Aggiungi una piccola X in alto a destra per eliminare l'evento fissato, dopo richiesta di conferma,
+e una voce piccola "modifica" per modificare data nome categoria ecc.»* E, sul recap delle gare:
+*«togli l'opzione elimina gara da lì, applica stessa X e modifica — il box deve essere identico.»*
+
+### Cosa c'era prima, e perché erano due cose diverse
+
+Lo stesso riquadro — «IN CALENDARIO», il nome, il giorno e i giorni che mancano — si toglieva in due
+modi a seconda della pagina. Sul recap di «Preparazione gare» con un **Elimina la gara** scritto a
+piena riga *sotto* il riquadro; sulla home e sotto la settimana, **in nessun modo**: bisognava aprire
+la correzione, scorrere tutti i campi del modulo e trovare *Togli* in fondo.
+
+Il bottone stava fuori dal riquadro per una ragione buona, ed è la ragione che il cambio ha dovuto
+sciogliere: il riquadro era un `<a>`, e un `<button>` dentro a un collegamento non è markup valido —
+il browser lo riordina come vuole e quello che succede al tocco smette di essere prevedibile.
+
+### Come sta adesso
+
+Il riquadro è un `<div>`, il collegamento è **dentro** ed è esteso a tutta la superficie con un
+`::after` assoluto — la stessa forma che ha già la libreria delle schede, dove la riga intera apre la
+scheda e i comandi sopra restano indipendenti. Quindi:
+
+- si tocca ancora dove capita e si apre la correzione, che era stato chiesto tempo fa (*«cliccando il
+  reminder dell'evento sotto la settimana deve aprirmi direttamente il form di modifica»*) e non si è
+  perso;
+- la X è un bottone vero, sta sopra il velo del collegamento (`z-index` 2 contro 1) e chiede prima,
+  con le parole dell'azione;
+- **«Modifica» adesso è scritto.** Il riquadro si apriva al tocco da sempre e non lo diceva da
+  nessuna parte: chi non prova non lo scopre. La voce non aggiunge una strada, nomina quella che c'è.
+
+**Il "box identico" non è una cosa da tenere allineata**: X e voce stanno dentro `eventRow`, quindi
+le due pagine includono lo stesso markup e non c'è niente che possa divergere. Il recap non ha più un
+comando suo — solo `from='programma'`, che resta un valore noto e non un indirizzo, così chi fa
+pulizia lì dentro ci torna invece di atterrare sulla home.
+
+Le chiavi si chiamano `event.drop.confirm*` e non più `programme.races.confirm*`: il riquadro non è
+più di una pagina sola, e un nome che dice «gare» su una X che toglie anche un intervento è il genere
+di bugia che il prossimo che legge si porta dietro. `programme.races.delete` è sparita con il bottone.
+
+### Quello che ha preso il rendering, e il diff no
+
+A occhio il riquadro stava; misurato a 390 non era detto. `.week-next-event-when` e
+`.week-next-event-what` sono elementi flex, e `min-width: auto` vuol dire *«non scendo sotto il mio
+contenuto»*: con «Modifica» accanto, `13 DIC 2026 fra 85 giorni` poteva tenere il riquadro più largo
+della colonna. È la stessa famiglia del `minmax(0, 1fr)` già scritta in CLAUDE.md, e vale la pena
+ripeterla perché è arrivata da un lato inatteso — non una griglia, una riga di due parole. Adesso
+quelle righe hanno `min-width: 0` e cedono; il nome lungo va a capo invece di allargare la card.
+
+### E il titolo del modulo, che annunciava un cambio di sostanza
+
+*«Anziché "la gara e i tuoi numeri" metti "fissa una gara o un evento"»*, con sotto, in piccolo,
+*«esempio: un Hyrox, un test importante, un intervento chirurgico o il rientro all'attività
+agonistica dopo uno stop»*. Quattro casi scelti bene: due aprono un programma e due no, quindi si
+legge subito che il modulo serve anche a chi non ha nessuna gara da preparare.
+
+Il titolo prometteva una cosa che il modulo non faceva — e un titolo che promette è peggio di un
+titolo sbagliato, perché chi arriva per segnare un rientro compila un modulo che gli chiede il passo
+sul chilometro. La seconda metà della voce, qui sotto, è come si è chiusa.
+
+---
+
+## 2026-09-19 (64) — «Fissa una gara o un evento»: cinque tipi, due programmi
+
+*«L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o qualsiasi altra
+cosa, quindi aggiungi queste opzioni anche lì»* — con allegata la tendina *«Che cos'è»* del riquadro
+delle date segnate: **Gara, Test, Rientro, Intervento, Altro**, cioè i cinque valori di `EventKind`.
+
+### Cosa si è deciso, e cosa no
+
+Le due letture della richiesta portavano a lavori di taglia molto diversa: **fissare qualsiasi data**
+tenendo il programma per gara e test, oppure **periodizzare davvero** verso un rientro e dopo un
+intervento — due matematiche nuove in `RaceGoal.Family`, una che riparte dal basso e una che si
+allontana da una data invece di puntarci. È stata scelta la prima, esplicitamente.
+
+Perché è anche la lettura che **non contraddice una decisione già presa**. `EventKind.deservesAPlan()`
+dice da prima di questo modulo che solo gara e test meritano una preparazione, e la ragione scritta
+accanto regge ancora: *«offrire dodici settimane di preparazione a chi ha appena segnato
+un'operazione è il tipo di domanda che fa chiudere l'applicazione»*. Un intervento è una data **da
+cui** ci si allontana, un rientro un punto da cui si riparte piano. La seconda lettura resta
+possibile; costerebbe riscrivere quella regola, e la riscrittura sarebbe una decisione sua.
+
+### Come è fatto
+
+Un `<select name="kind">` con i cinque tipi, subito sotto la data. Scelto un tipo che un programma
+non ce l'ha, i campi del programma — la gara, i giorni, i giorni occupati, il passo, la settimana più
+alta — spariscono, e il bottone smette di dire *«Costruisci il programma»* e dice *«Fissa la data»*.
+Si segna la data, si torna al recap dove la riga appena scritta è lì, e basta.
+
+**A decidere è il server.** I campi restano nel markup e li nasconde lo script — come la disciplina
+nel modulo delle date, e per la stessa ragione: senza JavaScript si vede tutto e funziona lo stesso.
+Ma allora arrivano comunque nella richiesta, quindi `ProgrammeController.open` rifà la domanda per
+conto suo. Una richiesta che porta `goal=hyrox` con `kind=SURGERY` non apre dodici settimane verso
+un'operazione al menisco, qualunque cosa fosse acceso sullo schermo.
+
+**La regola sta in un posto solo.** L'elenco dei tipi che un programma ce l'hanno lo scrive il
+controller filtrando `deservesAPlan()`, e arriva allo script come `data-plan-kinds`. Un elenco
+battuto a mano dentro `app.js` sarebbe la metà che il giorno in cui la regola cambia resta indietro —
+ed è già successo qui: il blocco che nasconde la disciplina porta ancora la sua copia di
+`hasDiscipline()` (`['RACE','TEST','RETURN']`). Quello è il verso in cui va sistemato, non il
+contrario.
+
+### Tre dettagli che sarebbero costati un giro
+
+**Assente vuol dire gara, non «altro».** `EventKind.from(null)` risponde `OTHER`, che è giusto per il
+modulo delle date — un tipo sconosciuto non deve rifiutare la richiesta di nessuno — e sarebbe
+sbagliato qui: una richiesta senza il campo è una richiesta scritta prima che il campo esistesse, e
+il ripiego giusto è quello che faceva allora. Con `OTHER`, un segnalibro vecchio avrebbe smesso di
+aprire il programma senza che niente lo dicesse.
+
+**Il nome di ripiego è diventato una funzione.** La stessa scelta — il nome scritto dall'atleta,
+oppure il tipo stesso — serve adesso a due chiamate con due chiavi diverse: `programme.goal.<gara>`
+per una preparazione, `event.kind.<tipo>` per una data che un programma non ce l'ha. Senza un nome
+`markOnce` rifiuta la riga, e una data non segnata è una data che per il resto dell'applicazione non
+esiste.
+
+**Un intervento non ha una disciplina.** `hasDiscipline()` ne dà tre su cinque; il modulo passava
+`RUNNING` sempre, e su un'operazione al menisco sarebbe stata una disciplina inventata — disegnata
+nella striscia della settimana come se ci fosse da allenarsi.
+
+### E due etichette che dicevano «gara»
+
+*«Giorno della gara»* e *«Come si chiama»* diventano `event.field.day` ed `event.field.title`, cioè le
+stesse parole del modulo delle date segnate, e la legenda della scatola passa da *«La tua gara»* a
+*«La data che fissi»*. Un rientro a cui si chiede il «giorno della gara» è il genere di dettaglio che
+fa sembrare scritto da una macchina tutto il resto della pagina.
+
+---
+
+## 2026-09-19 (65) — La scheda si crea in tre passi, e Hybrx la propone nel primo
+
+*«Voglio uno step prima di tutto che mi permetta di scegliere che tipo di scheda creare:
+personalizzata o fatta da Hybrx. Se scelgo Hybrx, mi deve proporre una scheda che io poi posso
+modificare nello step successivo. E "fatela scrivere da Hybrx" è presente anche quando apro una
+scheda già creata: lì vorrei toglierlo, la voglio solo quando sto creando una nuova scheda.»*
+
+### Il difetto era dove stava la porta, non cosa faceva
+
+La scrittura di Hybrx viveva in una carta piegata **in cima al costruttore**, cioè su una scheda che
+esiste già. Sbagliata due volte:
+
+- **Chi non ha mai avuto una scheda** — le persone per cui quella funzione è stata scritta — doveva
+  prima creare una scheda vuota per scoprire che qualcuno poteva scrivergliela. La porta per chi
+  parte da zero stava dietro alla cosa che non sapeva fare.
+- **Chi una scheda ce l'ha** se la trovava in cima a ogni visita, e apre quella pagina tre volte a
+  settimana per guardare il nome e gli esercizi.
+
+E faceva una cosa che nessuno si aspettava: **scriveva subito**. Il primo giorno finiva in fondo agli
+esercizi già presenti, gli altri giorni diventavano schede nuove — da cui la spunta di conferma, che
+era il cerotto sopra il fatto che quella carta stava nel posto sbagliato.
+
+### Come sta adesso
+
+Tre passi: **come la vuoi fare**, il nome, la scheda. Il primo è nuovo; gli altri due sono quelli di
+prima, spostati di uno.
+
+Scegliendo Hybrx compaiono le tre domande e un comando che chiede la proposta. La risposta **non
+scrive niente**: `GymPlanWriter.draft` — la stessa fase di proposta che il coach in chat usa già —
+torna le righe, e quelle righe atterrano **dentro ai campi** dei due passi successivi. L'atleta le
+corregge e preme "Crea scheda" come chiunque altro. Finché non la preme, in libreria non c'è niente:
+è la promessa che quella pagina faceva già, e una scrittura a metà strada l'avrebbe rotta.
+
+**Un giorno solo.** `GymPlanWriter` ragiona a N giorni = N schede e questo modulo ne crea una:
+"crea una nuova scheda" è singolare, e un secondo e un terzo giorno nati senza che nessuno li abbia
+visti sono esattamente le schede che poi si cancellano a mano.
+
+**Le ripetizioni adesso si salvano.** Non c'erano nel modulo di creazione e `createStarted` passava
+`null`: andava bene finché la scheda la scriveva l'atleta a mano, ha smesso di andare bene subito,
+perché una proposta di Hybrx è fatta **soprattutto** di ripetizioni e recuperi — i carichi non li dà
+per scelta, e nessuno può dire quanto deve spingere uno sconosciuto. Senza quel campo la proposta
+arrivava svuotata della sua metà utile.
+
+**Il modulo vuoto e la proposta sono lo stesso markup.** `PlanDraftView.blank()` è un esercizio con
+una serie, cioè come la pagina nasceva prima, quindi il frammento cicla e basta: nessun ramo fra
+"proposta" e "vuoto", che sarebbe il ramo provato una volta sola.
+
+**Senza JavaScript funziona.** Il comando è un `<button type="submit" formaction>`, non un bottone
+che vive solo di script: il modulo intero parte verso lo stesso indirizzo e torna la pagina
+ricompilata; con HTMX la richiesta è identica e torna solo il blocco dei due passi. Le due risposte
+le decide il controller, come ovunque qui dentro.
+
+### Quello che se n'è andato
+
+`POST /plans/{id}/write` non ha più nessuno che lo chiami, quindi non c'è più — con le chiavi che
+erano soltanto sue (`plan.write.heading`, `.explain`, `.appendWarn`, `.appendConfirm`, `.days`,
+`.cost`, `.submit`, `.done`, `.error.notConfirmed`). `GymPlanWriter.write` resta e non è un avanzo:
+la usa l'onboarding, che di schede ne crea davvero più di una in un colpo solo.
+
+### Due cose che ha preso il render, e il diff no
+
+**Le carte della scelta erano scritte in maiuscolo spaziato.** Sono `<label>` perché avvolgono un
+radio, e in questo foglio *ogni* `<label>` è condensata, maiuscola, 11,5px e spaziata 1,2 — il
+mestiere giusto per la parola sopra un campo, sbagliato per un titolo con sotto una frase. Si
+leggeva «ME LA SCRIVE HYBRX / TE NE PROPONE UNA DAI TUOI OBIETTIVI…»: tre righe di insegna al posto
+di una spiegazione. È la trappola già scritta in `CLAUDE.md`, e si disegnava benissimo.
+
+**Il recupero proposto non si vedeva.** L'etichetta "Recupero" sta dentro alla pastiglia e lasciava
+diciotto pixel di testo: bastavano a scriverci guardando, non a rileggere un valore arrivato già
+scritto. Da quando la proposta riempie quei campi, un valore invisibile è un valore che l'atleta
+crede di non avere. La riga della serie adesso è su due righe — ripetizioni sopra, carico e recupero
+sotto — e il recupero si prende anche la colonna della X.
+
+`PlanFromHybrxTest` **rende** il frammento invece di leggerlo, che è l'unico modo di trovare le due
+cose che qui rompono in silenzio: una concatenazione storta nei nomi dei campi dà un modulo che si
+invia e non salva niente, e un `#{...}` malformato ferma Thymeleaf a metà pagina con stato 200.
+
+---
+
+## 2026-09-19 (66) — Sfogliare, separare, rinominare
+
+Tre correzioni arrivate insieme, con tre schermate cerchiate. Una sola voce perché sono lo stesso
+tema visto da tre lati: **dove l'atleta si trova, e come fa a saperlo.**
+
+### Sfogliare le settimane riportava in cima
+
+*«Quando visioni un piano per confermarlo, passando da una settimana all'altra ricarica la pagina
+dall'inizio: no, deve mantenere la stessa posizione della schermata.»*
+
+Era esattamente ciò che faceva, e per una ragione che era stata una scelta: ogni settimana è un link
+con il suo `?settimana=N`, ed è così che ognuna ha un indirizzo da mandare a qualcuno e che si
+sfoglia anche con gli script spenti. Ma un link è un caricamento di pagina, e un caricamento riparte
+dalla cima. Chi controlla il piano prima di confermarlo passa dodici settimane di fila: a ogni passo
+si ritrovava in testa alla pagina con la settimana tre schermate più giù.
+
+I link **restano link**. Quello che cambia è che chiedono lo stesso indirizzo in HTMX e rimpiazzano
+solo il blocco che cambia con la settimana — la striscia delle dodici, la settimana aperta, e i due
+campi nascosti con cui il salvataggio e il feedback dicono su quale settimana agiscono. HTMX non
+scorre da nessuna parte dopo uno scambio, quindi la schermata resta dov'è; `hx-push-url` tiene vero
+l'indirizzo, così il tasto indietro fa ancora quello che deve; e senza script si sfoglia come prima.
+
+**Lo scambio prende tutto**, e non solo la settimana: metà blocco scambiato non dà errore, dà una
+striscia che indica la settimana quattro sopra la settimana cinque, o un "metti in calendario" che
+scrive quella che si guardava prima. `SwipingWeeksKeepsThePlaceTest` tiene ferme le due cose che
+possono sparire in silenzio — che i link siano ancora link, e che nel blocco ci sia tutto.
+
+### I due moduli delle date erano identici e attaccati
+
+*«Crea una separazione netta, e la parte di sotto mettila sotto una voce "aggiungi un obiettivo" con
+icona di espansione.»*
+
+Correggere una data segnata apre un modulo con il giorno, il tipo, la disciplina, il nome e la nota.
+Segnarne una nuova apre un modulo con il giorno, il tipo, la disciplina, il nome e la nota. Uno sotto
+l'altro, senza niente in mezzo, si leggono come **un modulo solo lungo il doppio**: guardando la
+schermata non c'è modo di sapere a quale delle due date appartenga il secondo «come la chiami?».
+
+Adesso il secondo è piegato dentro una scatola sua, con il titolo che dice cosa apre. La separazione
+è un **filo** e non dell'aria: fra due blocchi uguali l'aria si legge come respiro, non come confine.
+È la stessa scatola di «Importa una scheda» nella libreria, quindi il gesto si conosce già.
+
+**Si apre da sola solo quando l'aggiunta è stata rifiutata.** L'errore sta appena sopra, e lasciarlo
+accanto a un modulo chiuso vuol dire dire «manca qualcosa» senza mostrare dove. Non dopo un
+salvataggio riuscito — lì la conferma è la riga nuova nell'elenco, e riaprire un modulo vuoto direbbe
+che non è successo niente — e non correggendo una data, perché quel modulo è un altro ed è già aperto
+più su.
+
+### E due voci del cassetto che si contendevano la stessa parola
+
+*«Obiettivi» → **Discipline**, «Preparazione gare» → **Gare e obiettivi**.*
+
+Ha una ragione oltre al gusto, ed è la stessa della voce (62) sull'accento del cassetto: **un segno
+non può rispondere a due domande.** «Obiettivi» sotto *Allenamenti* apre la pagina dove si scelgono
+le discipline e le sedute a settimana; «Preparazione gare» sotto *Piano di allenamento AI* apre la
+pagina dove si fissano le date verso cui allenarsi — che da oggi si chiamano obiettivi anche nel
+riquadro delle date. Con la parola in due rami dell'albero, le due voci sembrano portare nello stesso
+posto.
+
+Il titolo della pagina è cambiato insieme alla voce che la apre, non dopo: un menu che dice una cosa
+e un'intestazione che ne dice un'altra è la stessa incoerenza, spostata di un tocco.
+
+**Quello che deliberatamente non è cambiato:** la pagina `/goals` si chiama ancora «Obiettivi» al suo
+interno, perché lì dentro ci sono davvero tutti e due — le discipline e gli obiettivi con i numeri
+attaccati, dal peso alla gara. Rinominarla «Discipline» nasconderebbe metà di quello che ci si fa.
+
+---
+
+## 2026-09-19 (67) — Il cassetto scende dove arriva il pollice, e i segni si inclinano con la barra
+
+*«Inverti queste icone»*, con una freccia dall'hamburger in alto a destra all'omino della barra e
+una nell'altro verso. E: *«dai inclinazione alle icone della barra come la barra»*.
+
+### Lo scambio
+
+Ha una ragione sola, e vale per tutti e due i versi. Il **cassetto** è la cosa che si apre più
+spesso di questa applicazione — ci stanno dentro venti destinazioni — e viveva nell'angolo in alto a
+destra: su un telefono tenuto in una mano è il punto più lontano dal pollice. Il **profilo** si apre
+una volta ogni tanto, e occupava uno dei cinque posti della barra, che sono i cinque posti più
+comodi dello schermo. Erano scambiati, ed è tutto qui.
+
+**Non ha richiesto di toccare il cassetto.** Si apre da una `<label for="menu-toggle">` su una
+casella di spunta che sta in cima al documento — il trucco che lo fa funzionare senza una riga di
+JavaScript — e una label può vivere ovunque nella pagina. Il pannello ha `z-index` 41 contro i 30
+della barra, quindi aperto la copre come copriva tutto il resto.
+
+Le tre righe disegnate con tre `<span>` se ne sono andate con l'hamburger: nella barra le altre
+quattro icone sono tracciati SVG a 24 pixel con lo stesso spessore, e tre rettangoli colorati
+accanto a loro si leggerebbero come un segno di un'altra famiglia.
+
+### L'inclinazione, e l'icona che non poteva mostrarla
+
+La barra è inclinata di otto gradi, e il tasto del microfono pure; le cinque icone sopra, no. Il
+microfono aveva perfino una **controinclinazione apposta** per restare dritto — c'era scritto «solo
+il microfono si raddrizza, non il tasto che lo contiene» — e le quattro destinazioni non erano mai
+state toccate. Una superficie inclinata con sopra cinque segni dritti: l'occhio legge due piani
+invece di uno, che è la stessa cosa che fa sembrare una scena un collage.
+
+Adesso i glifi hanno lo `skewX(-8deg)` della barra, e la controinclinazione del microfono è sparita:
+il tasto era già inclinato, bastava che il segno smettesse di raddrizzarsi. **L'inclinazione sta sui
+figli e mai sulla barra** — un transform sull'elemento fisso lo consegna al compositore, che i
+browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento, ed è quello che
+`BottomBarAndSavedTest` sorveglia da prima di questo commit.
+
+**E poi c'è l'hamburger, che è l'unico a cui lo skew non fa niente.** Uno `skewX` sposta la x in
+proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti. Un hamburger è fatto di
+tre tratti piatti e basta, quindi si disegnava identico — l'unico segno dritto in mezzo a quattro
+inclinati, e per giunta proprio l'icona appena spostata lì.
+
+**E qui ci sono voluti due tentativi sbagliati**, tutti e due fatti disegnando la pendenza nel
+tracciato invece di lasciarla al foglio.
+
+Il primo: le tre righe *inclinate*, ognuna in salita verso destra di otto gradi come i fianchi della
+barra. Ma non è quello che uno skew fa a una riga orizzontale — la lascia orizzontale e la
+**sposta**: *«righe orizzontali parallele, l'inclinazione deve essere sull'asse X scartando la linea
+sopra di qualche px rispetto a quella sotto»*.
+
+Il secondo: righe piatte, sfalsate di **due pixel** l'una — scelti rendendo tre scarti affiancati e
+prendendo quello che si vedeva meglio. Ed è esattamente l'errore: due pixel su cinque di altezza sono
+ventidue gradi, quasi il triplo della barra. Segnalato con due righe tracciate sopra la schermata,
+una sul fianco della barra e una sul taglio dell'icona, che non erano parallele — *«troppo inclinato,
+allinea l'inclinazione dell'icona con quella del bordo della barra»*.
+
+**La versione buona non ha nessun caso speciale.** Il tracciato torna tre tratti piatti e lo scarto
+glielo dà lo stesso `skewX(-8deg)` di tutte le altre: su dieci pixel di pila fa 1,4 px in tutto, ed è
+poco perché otto gradi *sono* poco. Il segno che se ne ricava è il taglio della pila, quella di sopra
+un filo più a destra di quella sotto.
+
+**La regola che resta**, ed è la ragione per cui questo giro vale una voce: *quando il segno giusto è
+discreto, la cura non è esagerarlo.* Il rendering aveva trovato il difetto vero (quattro icone
+inclinate e una dritta); poi, due volte di fila, ha fatto scegliere fra versioni inventate invece di
+far verificare quella corretta. Guardare serve a trovare il difetto — per l'angolo serve misurarlo, e
+la misura era già scritta nel foglio.
+
+### Una trappola presa in casa, mentre si scriveva la prova
+
+`css.indexOf(".bar-menu {")` trovava `.menu-toggle:focus-visible ~ .bottom-bar .bar-menu {`, che è
+la regola del focus e non ha nessun margine: la prova leggeva quella e falliva su una regola giusta.
+È la stessa trappola del nome dentro un nome più lungo che `CLAUDE.md` racconta per
+`UnusedMessageKeyTest`, e qui è bastato ancorare il selettore a inizio riga.
 
 ## 2026-09-15 — Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
 

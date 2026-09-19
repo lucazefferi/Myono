@@ -144,3 +144,4 @@ per la corsa compromessa è il dato che conta di più.
 
 **Stima:** una giornata e mezza, dopo la 3.1 (serve sapere dove finisce una frazione e comincia una
 stazione).
+

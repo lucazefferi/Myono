@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.createWizard.title}">Create schedule</title>
+</head>
+<body>
+<main class="app-shell">
+    <!--/*
+      Tre passi: come la vuoi fare, il nome, la scheda.
+
+      IL PRIMO PASSO E' NUOVO, e il resto del modulo è quello di prima. Fino a qui c'era una strada
+      sola - si scriveva tutto a mano - e la scrittura di Hybrx viveva dentro una scheda GIA' CREATA,
+      in fondo a un cassetto del costruttore. Che è il posto sbagliato due volte: chi non ha mai
+      avuto una scheda deve prima crearne una vuota per scoprire che qualcuno può scrivergliela, e
+      chi apre una scheda che usa da mesi si trova quel comando in cima a ogni visita.
+
+      Gli ultimi due passi sono un frammento perché arrivano in due modi: vuoti da qui, oppure già
+      compilati dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
+    */-->
+    <section class="card plan-create-card">
+        <a class="plan-create-back" th:href="@{/plans}" th:text="#{plan.createWizard.back}">
+            Back to schedules
+        </a>
+
+        <div class="plan-create-heading">
+            <span class="plan-create-kicker" th:text="#{plan.createWizard.kicker}">New schedule</span>
+            <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
+            <p class="muted" th:text="#{plan.createWizard.intro}">
+                Choose how to build it, name it, then configure exercises, sets, loads and recovery.
+            </p>
+        </div>
+
+        <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
+              data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
+              th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
+                       data-plan-create-set-one=#{plan.createWizard.oneSet},
+                       data-plan-create-set-many=#{plan.createWizard.manySets('__COUNT__')}"
+              th:action="@{/plans/new}" method="post">
+
+            <!--/* Same progress component used by "Aggiungi esercizio" in an existing schedule. */-->
+            <ol class="plan-add-progress plan-create-progress"
+                th:attr="aria-label=#{plan.createWizard.progress}">
+                <li data-plan-create-progress-step="1" aria-current="step">
+                    <span class="plan-add-progress-dot">1</span>
+                    <span class="plan-add-progress-label"
+                          th:text="#{plan.createWizard.stepHow}">How</span>
+                </li>
+                <li data-plan-create-progress-step="2">
+                    <span class="plan-add-progress-dot">2</span>
+                    <span class="plan-add-progress-label"
+                          th:text="#{plan.createWizard.stepName}">Name</span>
+                </li>
+                <li data-plan-create-progress-step="3">
+                    <span class="plan-add-progress-dot">3</span>
+                    <span class="plan-add-progress-label"
+                          th:text="#{plan.createWizard.stepExercise}">Exercises</span>
+                </li>
+            </ol>
+
+            <fieldset class="plan-create-step" data-plan-create-step="1">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.howTitle}">
+                    How do you want to build it?
+                </legend>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.howCopy}">
+                    Write it yourself, or let Hybrx propose one you can change.
+                </p>
+
+                <!--/*
+                  Due carte e non due pastiglie: le due strade non si distinguono da una parola, e
+                  "Hybrx te la scrive" senza dire che poi si corregge è la promessa che fa premere
+                  indietro. La forma è quella di casa - una <label> che avvolge il radio, la faccia
+                  metallica, e il bordo dell'accento quando è scelta - solo alta abbastanza da
+                  starci una riga di spiegazione.
+
+                  LA SECONDA CARTA SPARISCE dove il modello non è configurato: un'opzione che non
+                  può funzionare è peggio di un'opzione che non c'è. E allora il primo passo resta
+                  con una scelta sola, che è comunque la verità - si va avanti e basta.
+                */-->
+                <div class="plan-create-choice">
+                    <label class="plan-create-choice-card">
+                        <input type="radio" name="how" value="own" checked data-plan-create-how>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title"
+                                  th:text="#{plan.createWizard.how.own}">I write it</span>
+                            <span class="plan-create-choice-copy"
+                                  th:text="#{plan.createWizard.how.own.copy}">
+                                Exercise by exercise, with your own sets and loads.
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="plan-create-choice-card" th:if="${writeAvailable}">
+                        <input type="radio" name="how" value="hybrx" data-plan-create-how>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title"
+                                  th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
+                            <span class="plan-create-choice-copy"
+                                  th:text="#{plan.createWizard.how.hybrx.copy}">
+                                It proposes one from your goals. You change it in the next step.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
+                <!--/*
+                  Le tre domande, prima della scheda e non dopo: una scheda scritta senza sapere
+                  quale spalla non si piega è una scheda che può fare male la prima volta che la si
+                  segue. Stesso frammento della carta che stava nel costruttore, così le risposte
+                  date una volta restano scritte ovunque le si richieda.
+
+                  Nel markup e nascosto dallo script, non creato dallo script: senza JavaScript si
+                  vede tutto e il bottone qui sotto funziona lo stesso - vedi il formaction.
+                */-->
+                <div class="plan-create-hybrx" data-plan-create-hybrx hidden>
+                    <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
+
+                    <p class="muted" th:text="#{plan.createWizard.how.hybrx.cost}">
+                        One interaction from today's allowance. The loads stay yours to fill in.
+                    </p>
+
+                    <!--/*
+                      UN SUBMIT CON formaction, non un bottone che vive solo di script. Senza
+                      JavaScript il modulo intero parte verso /plans/new/draft e torna la pagina
+                      ricompilata; con HTMX la richiesta è la stessa e torna solo il blocco dei due
+                      passi. Le due risposte le decide il controller, come ogni altra cosa qui
+                      dentro.
+
+                      formnovalidate perché i campi obbligatori sono quelli dei passi DOPO questo:
+                      chiedere il nome della scheda prima di sapere cosa Hybrx propone è la domanda
+                      a cui questo bottone serve a non rispondere.
+                    */-->
+                    <button class="btn btn-secondary plan-create-write" type="submit" formnovalidate
+                            th:attr="formaction=@{/plans/new/draft}"
+                            th:hx-post="@{/plans/new/draft}"
+                            hx-target="#plan-create-steps" hx-swap="outerHTML"
+                            hx-indicator="#plan-create-wait"
+                            hx-disabled-elt="this"
+                            th:text="#{plan.createWizard.how.hybrx.submit}">Write it for me</button>
+
+                    <p class="plan-create-wait waiting-wrap htmx-indicator" id="plan-create-wait">
+                        <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.createWizard.how.hybrx.waiting})}"></th:block>
+                    </p>
+                </div>
+
+                <div class="plan-create-nav plan-create-nav-next" data-plan-create-own-nav>
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <th:block th:replace="~{fragments/plan-create :: steps(${draft})}"></th:block>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -52,7 +52,7 @@ public class SlowRequestLog extends OncePerRequestFilter {
 
     private final Duration threshold;
 
-    public SlowRequestLog(@Value("${app.slow-request-ms:2000}") long thresholdMillis) {
+    public SlowRequestLog(@Value("${app.slow-request-ms}") long thresholdMillis) {
         this.threshold = Duration.ofMillis(thresholdMillis);
     }
 

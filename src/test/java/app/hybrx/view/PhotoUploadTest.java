@@ -33,8 +33,8 @@ class PhotoUploadTest {
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
     private static final Path NUTRITION =
             Path.of("src/main/resources/templates/fragments/nutrition-card.html");
-    private static final Path BUILDER =
-            Path.of("src/main/resources/templates/fragments/plan-builder.html");
+    private static final Path PLAN_LIST =
+            Path.of("src/main/resources/templates/plan/list.html");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -47,13 +47,13 @@ class PhotoUploadTest {
 
     /**
      * Both forms that accept a photograph carry the element that reports the choice. The meal form
-     * keeps it as a sibling and the scanner keeps it inside; either is fine, and the point is that
-     * neither is missing.
+     * keeps it as a sibling and the schedule importer keeps it inside; either is fine, and the point
+     * is that neither is missing.
      */
     @Test
     @DisplayName("every form that takes a photo has somewhere to say which one was chosen")
     void everyUploadFormReportsItsChoice() throws IOException {
-        for (Path fragment : new Path[] {NUTRITION, BUILDER}) {
+        for (Path fragment : new Path[] {NUTRITION, PLAN_LIST}) {
             String markup = read(fragment);
             assertThat(markup)
                     .as("%s has a file input", fragment.getFileName())
@@ -95,7 +95,7 @@ class PhotoUploadTest {
     void manyFilesAreCounted() throws IOException {
         assertThat(read(SCRIPT)).contains("data-many");
 
-        for (Path fragment : new Path[] {NUTRITION, BUILDER}) {
+        for (Path fragment : new Path[] {NUTRITION, PLAN_LIST}) {
             assertThat(read(fragment))
                     .as("%s does not pass the translated wording to the script", fragment.getFileName())
                     .contains("data-many=#{photo.chosen.many}");
@@ -148,7 +148,7 @@ class PhotoUploadTest {
     void everyUploadFormEncodesItsFile() throws IOException {
         Pattern formTag = Pattern.compile("<form[^>]*>", Pattern.DOTALL);
 
-        for (Path fragment : new Path[] {NUTRITION, BUILDER}) {
+        for (Path fragment : new Path[] {NUTRITION, PLAN_LIST}) {
             Matcher form = formTag.matcher(read(fragment));
             boolean sawUploadForm = false;
             while (form.find()) {

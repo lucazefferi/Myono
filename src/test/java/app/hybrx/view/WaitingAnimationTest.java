@@ -67,14 +67,31 @@ class WaitingAnimationTest {
      * pending state in the application is a swap of a fifth of a second, and drawing attention to a
      * wait nobody noticed makes an application feel slower, not friendlier.
      */
+    /**
+     * <p><b>La lettura della foto ha cambiato pagina, e l'animazione non l'ha seguita.</b>
+     * L'importazione di una scheda stava nel costruttore, dove il modulo era un {@code hx-post} e
+     * l'indicatore lo accendeva HTMX da solo; e' passata alla libreria come modulo normale, e un
+     * modulo normale non ha nessun indicatore. Venti secondi di pagina ferma, che e' il difetto che
+     * questa regola esiste per non riavere.
+     *
+     * <p>Questa prova ha fatto il suo mestiere: e' fallita sul trasloco. Quello che e' cambiato qui
+     * e' solo dove guarda - e il meccanismo, perche' fuori da HTMX l'attesa si scopre con
+     * {@code data-waiting}, come fa gia' il piano alimentare.
+     */
     @Test
     @DisplayName("only the model calls get an animation; fast swaps keep their sentence")
     void onlyTheSlowWaits() throws IOException {
-        assertThat(read(Path.of("src/main/resources/templates/fragments/plan-builder.html")))
+        assertThat(read(Path.of("src/main/resources/templates/plan/list.html")))
                 .as("reading a photo is a model call and gets one")
                 .contains("waiting :: wait('barbell'")
-                .as("saving a schedule is a form post and does not")
-                .contains("id=\"plan-saving\" th:text=\"#{plan.saving}\"");
+                .as("e fuori da HTMX qualcuno deve pur scoprirla")
+                .contains("data-waiting=\"plan-import-wait\"")
+                .contains("id=\"plan-import-wait\" hidden");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/plan-builder.html")))
+                .as("salvare una scheda e' un post e non aspetta nessun modello:"
+                        + " niente animazione, e la conferma arriva dal server a cose fatte")
+                .doesNotContain("waiting :: wait(")
+                .contains("class=\"saved-flash\" th:if=\"${savedKey}\" role=\"status\"");
     }
 
     /**

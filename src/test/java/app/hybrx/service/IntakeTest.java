@@ -142,10 +142,15 @@ class IntakeTest {
                     .as("%s reads the intake", writer.getFileName())
                     .contains("IntakePrompt.appendTo(text, users.getIntake(userId));");
         }
+        /*
+          Le tre domande stanno dove si chiede la scheda, e da quando si chiede mentre la si crea
+          stanno li': prima erano in una carta del costruttore, cioe' su una scheda gia' esistente.
+          Il frammento e' lo stesso, quindi le risposte date una volta si rileggono ovunque.
+        */
         assertThat(Files.readString(
-                        Path.of("src/main/resources/templates/fragments/plan-builder.html"),
+                        Path.of("src/main/resources/templates/plan/new.html"),
                         StandardCharsets.UTF_8))
-                .contains("~{fragments/intake :: questions('gym')}");
+                .contains("~{fragments/intake :: questions('plan-new')}");
         /*
           E la settimana non le chiede piu'. Le tre domande sono la situazione ferma dell'atleta -
           si rispondono impostando gli obiettivi e restano vere finche' non cambiano - e il
@@ -174,7 +179,7 @@ class IntakeTest {
                 StandardCharsets.UTF_8);
 
         assertThat(gym.indexOf("users.saveIntake(userId, intake);"))
-                .isLessThan(gym.indexOf("writer.write(userId, planId,"));
+                .isLessThan(gym.indexOf("writer.draft(userId, ONE_DAY)"));
 
         // La settimana non salva piu' le tre risposte perche' non le chiede piu'; salva le
         // discipline, che sono l'altra meta' di quel modulo, e le salva prima per la stessa ragione.

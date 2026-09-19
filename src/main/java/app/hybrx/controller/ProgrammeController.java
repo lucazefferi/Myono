@@ -5,6 +5,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -12,12 +13,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.model.CycleStatus;
+import app.hybrx.model.EventKind;
 import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.model.RaceGoal;
+import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.MacroCycleService;
@@ -50,10 +54,14 @@ public class ProgrammeController {
     private final CurrentUserProvider currentUser;
     private final PlannedSessionService planned;
     private final AthleteEventService events;
+    /** Per dare un nome alla gara quando l'atleta non gliene ha dato uno: vedi open(). */
+    private final org.springframework.context.MessageSource messages;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
             CurrentAthlete athlete, CurrentUserProvider currentUser,
-            PlannedSessionService planned, AthleteEventService events) {
+            PlannedSessionService planned, AthleteEventService events,
+            org.springframework.context.MessageSource messages) {
+        this.messages = messages;
         this.programme = programme;
         this.cycles = cycles;
         this.athlete = athlete;
@@ -71,16 +79,59 @@ public class ProgrammeController {
      */
     @GetMapping("/programma")
     public String page(@RequestParam(required = false) Integer settimana,
-            @RequestParam(required = false) java.util.UUID evento, Model model) {
+            @RequestParam(required = false) java.util.UUID evento,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         var user = currentUser.get();
         model.addAttribute("generatorOn", programme.isAvailable());
 
         var locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
         var open = programme.view(user.id(), locale);
         model.addAttribute("cycle", open.orElse(null));
+        /*
+          I PIANI, IN TUTTI E DUE I RAMI DELLA PAGINA.
+
+          "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
+
+          Chi non ha un blocco aperto qui trova il modulo - ed e' esattamente la persona che ha
+          bisogno di vedere l'elenco: i piani che gli riempiono il calendario sono tutti abbandonati,
+          quindi il modulo era l'unica cosa su questa pagina e dei due programmi sovrapposti non si
+          vedeva traccia. Messo prima del ramo, non dentro: un addAttribute dimenticato in uno dei
+          due e' una pagina che funziona a meta' e nessun errore.
+        */
+        model.addAttribute("plans", programme.plans(user.id(), locale));
+        /*
+          LE GARE SEGNATE, come recap in cima.
+
+          "«Prepara una gara» deve diventare «Preparazione gare», e se aperto deve mostrare un recap
+          delle gare fissate e dei piani attualmente in essere."
+
+          La pagina era un modulo e basta: si arrivava qui per aprire un piano, e per sapere quali
+          gare si avevano in calendario bisognava tornare in home o aprire il mese. Con due nomi al
+          plurale - preparazione GARE - la domanda che la pagina si prende in carico e' "a che punto
+          sono", e la risposta sono due elenchi: cosa ho segnato, e cosa sto seguendo.
+
+          SOLO QUELLE DAVANTI. La finestra delle date segnate guarda anche indietro di due mesi -
+          serve al coach, che di una gara corsa la settimana scorsa ha molto da dire - ma un recap
+          di preparazione parla di quello che c'e' da preparare. Una gara passata qui sarebbe una
+          riga su cui non si puo' fare niente.
+        */
+        model.addAttribute("races", events.forTheDashboard(user.id()).stream()
+                .filter(race -> race.daysAway() >= 0)
+                .toList());
 
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());
+            /*
+              Quali dei cinque tipi aprono un programma, per app.js. La regola vive in
+              EventKind.deservesAPlan() e da li' esce: scritta una seconda volta nello script
+              sarebbe la meta' che il giorno in cui cambia resta indietro, e la meta' che resta
+              indietro e' sempre quella che nessuno guarda. Il server decide comunque per conto suo -
+              questo elenco serve solo a non far compilare campi che verranno ignorati.
+            */
+            model.addAttribute("planKinds", java.util.Arrays.stream(EventKind.values())
+                    .filter(EventKind::deservesAPlan)
+                    .map(Enum::name)
+                    .collect(java.util.stream.Collectors.joining(",")));
             /*
               "Se ho gia' una settimana programmata deve chiedermi se partire da quella o dalla fine
               di quella settimana."
@@ -126,13 +177,28 @@ public class ProgrammeController {
         model.addAttribute("shown", shown);
         model.addAttribute("todayWeek", today);
         model.addAttribute("adjustments", ProgrammeAdjustment.values());
-        return "training/programme";
+        /*
+          SFOGLIANDO NON SI TORNA IN CIMA. "Passando da una settimana all'altra ricarica la pagina
+          dall'inizio: no, deve mantenere la stessa posizione della schermata."
+
+          Ogni settimana e' un link con il suo ?settimana=N - e' cosi' che ognuna ha un indirizzo che
+          si puo' mandare a qualcuno, e che sfogliare funziona senza script - ma un link e' un
+          caricamento di pagina, che riparte dalla cima. Chi controlla il piano prima di confermarlo
+          sfoglia dodici settimane di fila, e a ogni passo si ritrovava in testa alla pagina con la
+          settimana tre schermate piu' giu'.
+
+          Quando la richiesta viene da HTMX torna il solo blocco che cambia con la settimana, e la
+          pagina non si muove. Stesso indirizzo, stesso metodo, stesso modello: cambia solo quanto se
+          ne rimanda indietro - come ovunque qui dentro.
+        */
+        return htmx != null ? "training/programme :: week" : "training/programme";
     }
 
     /** Apre il blocco. La periodizzazione esce da qui e da due date. */
     @PostMapping("/programma/apri")
     public String open(
             @RequestParam(required = false) String goal,
+            @RequestParam(required = false) String kind,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate raceOn,
             @RequestParam(required = false) Short daysPerWeek,
@@ -145,33 +211,92 @@ public class ProgrammeController {
             @RequestParam(required = false) List<String> off,
             RedirectAttributes redirect) {
 
-        var chosen = RaceGoal.fromId(goal);
-        if (chosen.isEmpty() || raceOn == null) {
+        if (raceOn == null) {
             redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
             return "redirect:/programma";
         }
 
         /*
-          IL NOME SEGNA LA GARA SUL CALENDARIO.
+          CHE COS'E' QUESTA DATA, e quindi se c'e' un programma da aprire.
 
-          "Fai inserire un nome alla gara." Un nome piu' una data sono una data segnata: scriverla
-          qui vuol dire che la gara si vede nel mese, nella striscia della settimana e nei riquadri
-          del coach senza che l'atleta la ribatta una seconda volta - ed e' la stessa riga da cui il
-          calendario, dall'altra parte, offre di preparare un piano.
+          "L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
+          qualsiasi altra cosa." Le opzioni sono i cinque EventKind, ma solo gara e test aprono
+          dodici settimane: davanti alle altre tre non ci si allena - un intervento e' una data da
+          cui ci si allontana, un rientro un punto da cui si riparte piano - e la regola sta gia' in
+          EventKind.deservesAPlan(), con la sua ragione accanto.
 
-          SOLO SE NON ARRIVA DA LI'. Chi e' entrato dalla riga del calendario porta gia' l'id della
-          gara: segnarne una seconda con lo stesso giorno sarebbe la stella doppia sul mese e due
-          nomi per la stessa domenica.
+          IL SERVER DECIDE, non lo schermo. Lo script nasconde i campi del programma quando il tipo
+          non ne ha uno, ma una richiesta che li porta lo stesso - script spenti, un modulo salvato,
+          una richiesta a mano - non deve poter aprire dodici settimane verso un'operazione al
+          menisco.
+
+          ASSENTE VUOL DIRE GARA, e non "altro" come in EventKind.from: questo e' il modulo delle
+          preparazioni, e una richiesta senza il campo e' una richiesta scritta prima che il campo
+          esistesse. Il ripiego giusto e' quello che faceva allora.
+        */
+        EventKind marked = kind == null || kind.isBlank() ? EventKind.RACE : EventKind.from(kind);
+        SportType discipline = marked.hasDiscipline() ? SportType.RUNNING : null;
+
+        if (!marked.deservesAPlan()) {
+            /*
+              Si fissa la data e basta, ed e' tutto quello che serviva: il rientro compare nel mese,
+              nella striscia della settimana e in quello che il coach tiene presente, che sono
+              esattamente le cose che una data segnata deve fare.
+
+              Si torna al recap e non in cima: la data appena fissata e' una delle righe li' dentro,
+              ed e' l'unica conferma che serve.
+            */
+            UUID onlyMarked = events.markOnce(currentUser.get().id(), raceOn, marked,
+                    nameFor(raceName, "event.kind." + marked.messageSuffix()), discipline)
+                    .orElse(null);
+            if (onlyMarked == null) {
+                redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
+                return "redirect:/programma";
+            }
+            redirect.addFlashAttribute("successKey", "programme.marked");
+            return "redirect:/programma#gare";
+        }
+
+        var chosen = RaceGoal.fromId(goal);
+        if (chosen.isEmpty()) {
+            redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
+            return "redirect:/programma";
+        }
+
+        /*
+          IL PIANO SEGNA SEMPRE LA SUA GARA SUL CALENDARIO.
+
+          "Quando creo un programma di allenamenti per una gara si deve automaticamente creare la
+          gara fissata in quel giorno, perche' ora un piano per una gara non genera l'icona della
+          stella in calendario ne' il promemoria in homepage."
+
+          Prima la scriveva SOLO se l'atleta compilava il nome, che e' un campo facoltativo - e
+          lasciarlo vuoto e' quello che succede, perche' la data sopra e' gia' compilata e il modulo
+          sembra finito. Dodici settimane verso una gara che per il resto dell'applicazione non
+          esiste: niente stella nel mese, niente riga in home, niente nel prompt del coach.
+
+          IL NOME, QUANDO NON C'E', LO METTE IL TIPO DI GARA. "Maratona" non e' un bel nome e non
+          deve esserlo: e' il nome che l'atleta puo' correggere in un tocco dalla riga stessa, e vale
+          infinitamente piu' di una data non segnata. La data e il tipo li ha scelti lui, quindi la
+          riga non inventa niente.
+
+          UNA VOLTA SOLA: markOnce riusa la riga che esiste gia' per quel giorno con quel nome,
+          invece di aggiungerne una seconda identica. Riaprire il piano per correggerlo segnava la
+          stessa gara due volte - riportato con la schermata cerchiata: due "HYROX Milano" al 13
+          dicembre.
+
+          CHI ARRIVA DALLA RIGA DEL CALENDARIO porta gia' l'id: quella e' la gara, e non se ne segna
+          nessun'altra.
 
           Se la scrittura non riesce, il blocco si apre lo stesso senza gara collegata: il programma
           e' la cosa che l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una
           ragione per non dargliela.
         */
         java.util.UUID race = eventId;
-        if (race == null && raceName != null && !raceName.isBlank()) {
-            race = events.add(currentUser.get().id(), raceOn,
-                    app.hybrx.model.EventKind.RACE, raceName, null,
-                    app.hybrx.model.SportType.RUNNING).orElse(null);
+        if (race == null) {
+            race = events.markOnce(currentUser.get().id(), raceOn, marked,
+                    nameFor(raceName, "programme.goal." + chosen.get().messageSuffix()),
+                    discipline).orElse(null);
         }
 
         var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,
@@ -193,6 +318,27 @@ public class ProgrammeController {
         programme.setUnavailable(currentUser.get().id(), daysOff(off));
         redirect.addFlashAttribute("successKey", "programme.opened");
         return "redirect:/programma";
+    }
+
+    /**
+     * Il nome che va sulla data segnata: quello scritto, o il tipo stesso.
+     *
+     * <p>Il campo e' facoltativo, e lasciarlo vuoto e' quello che succede - la data sopra e' gia'
+     * compilata e il modulo sembra finito. Una data senza nome non si scrive affatto
+     * ({@code markOnce} la rifiuta), e il risultato sarebbe dodici settimane verso una gara che per
+     * il resto dell'applicazione non esiste: niente stella nel mese, niente riga in home, niente nel
+     * prompt del coach.
+     *
+     * <p>"Maratona" o "Rientro" non sono bei nomi e non devono esserlo: sono nomi che l'atleta
+     * corregge in un tocco dalla riga stessa, e valgono infinitamente piu' di una data non segnata.
+     * Non inventano niente - il tipo lo ha scelto lui.
+     */
+    private String nameFor(String written, String fallbackKey) {
+        if (written != null && !written.isBlank()) {
+            return written;
+        }
+        return messages.getMessage(fallbackKey, null, fallbackKey,
+                org.springframework.context.i18n.LocaleContextHolder.getLocale());
     }
 
     /**
@@ -238,6 +384,34 @@ public class ProgrammeController {
                 written > 0 ? "programme.saved" : "programme.saved.nothing");
         if (settimana != null) {
             redirect.addAttribute("settimana", settimana);
+        }
+        return "redirect:/programma";
+    }
+
+    /**
+     * Elimina un piano, e con lui gli allenamenti che aveva scritto.
+     *
+     * <p><i>"Devo poter eliminare un piano di allenamento e conseguentemente tutti gli allenamenti
+     * programmati in quel piano devono sparire ovunque."</i>
+     *
+     * <p>NON E' "CHIUDI" CON PIU' FORZA, e le due cose restano tutte e due. Chiudere vuol dire che la
+     * preparazione e' finita: le sedute che l'atleta ha davanti restano, perche' sono la sua
+     * settimana. Eliminare vuol dire che quel piano non doveva esserci - un secondo programma aperto
+     * per sbaglio sopra al primo - e allora anche quello che ha scritto in agenda non doveva
+     * esserci.
+     *
+     * <p>Il piano arriva come parametro e non dalla sessione: si elimina anche un piano abbandonato,
+     * e di abbandonati ce n'e' quanti se ne vuole. L'atleta e' comunque dentro la query che lo
+     * cerca - {@code findByIdAndUserId} - quindi un id altrui non trova niente da cancellare.
+     */
+    @PostMapping("/programma/elimina")
+    public String deletePlan(@RequestParam(required = false) java.util.UUID piano,
+            RedirectAttributes redirect) {
+        int removed = programme.deletePlan(currentUser.get().id(), piano);
+        if (removed < 0) {
+            redirect.addFlashAttribute("programmeError", "programme.plans.gone");
+        } else {
+            redirect.addFlashAttribute("successKey", "programme.plans.deleted");
         }
         return "redirect:/programma";
     }

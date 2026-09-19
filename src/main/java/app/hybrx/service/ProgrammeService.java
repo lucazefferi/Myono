@@ -47,6 +47,8 @@ public class ProgrammeService {
     private final MacroCycleRepository repository;
     private final ProgrammeFeedbackRepository feedback;
     private final PlannedSessionRepository sessions;
+    /** Per dire che l'agenda e' cambiata: la regola su cosa comporta sta scritta li', non qui. */
+    private final PlannedSessionService agenda;
     private final AthleteClock clock;
     private final org.springframework.context.MessageSource messages;
 
@@ -68,11 +70,13 @@ public class ProgrammeService {
 
     public ProgrammeService(MacroCycleService cycles, MacroCycleRepository repository,
             ProgrammeFeedbackRepository feedback, PlannedSessionRepository sessions,
-            AthleteClock clock, org.springframework.context.MessageSource messages) {
+            PlannedSessionService agenda, AthleteClock clock,
+            org.springframework.context.MessageSource messages) {
         this.cycles = cycles;
         this.repository = repository;
         this.feedback = feedback;
         this.sessions = sessions;
+        this.agenda = agenda;
         this.clock = clock;
         this.messages = messages;
     }
@@ -129,7 +133,108 @@ public class ProgrammeService {
                 written++;
             }
         }
+        agenda.agendaChanged(userId);
         return written;
+    }
+
+    /**
+     * I piani che occupano ancora l'agenda, il più recente per primo.
+     *
+     * <p><i>"Attualmente non esiste possibilità di cancellare un piano di allenamento prolungato, e
+     * più piani di allenamento generano più allenamenti che si sovrappongono agli altri."</i>
+     *
+     * <p>ERANO INVISIBILI, ed è metà del difetto. Aprire un piano nuovo abbandona quello di prima —
+     * un blocco aperto alla volta, per non avere due risposte alla domanda «cosa faccio martedì» —
+     * ma le sedute che il primo aveva già scritto restano in agenda, deliberatamente (vedi la
+     * migrazione V84: un blocco che finisce non può cancellare dall'agenda le sedute che l'atleta ha
+     * già davanti). Quella scelta prevedeva il piano che <i>finisce</i>, non quello che si
+     * <i>sostituisce</i>: da nessuna pagina si vedeva che il calendario pieno di novembre veniva da
+     * due programmi invece che da uno, perché un blocco abbandonato non compare da nessuna parte.
+     *
+     * <p>Qui compaiono tutti quelli che tengono ancora una riga, più quello aperto anche se non ne
+     * tiene nessuna — è il piano di adesso, e non vederlo nell'elenco dei piani sarebbe la domanda
+     * successiva.
+     *
+     * <p>NON PASSA DALL'INTERRUTTORE del generatore. {@code MacroCycleService.current} risponde
+     * «nessuno» a generatore spento, ed è giusto per chi disegna un programma; qui sarebbe la cosa
+     * sbagliata: le sedute in agenda restano scritte anche a interruttore spento, e poter fare
+     * pulizia non può dipendere da una funzione accesa o spenta.
+     */
+    @Transactional(readOnly = true)
+    public List<app.hybrx.dto.PlanInTheAgenda> plans(UUID userId, java.util.Locale locale) {
+        if (userId == null) {
+            return List.of();
+        }
+        LocalDate today = clock.now(userId).today();
+        var counted = sessions.countByCycle(userId, today).stream()
+                .collect(Collectors.toMap(app.hybrx.dto.PlanSessionCount::cycleId, count -> count));
+        return repository.findByUserIdOrderByRaceOnDesc(userId).stream()
+                .map(cycle -> {
+                    var count = counted.get(cycle.getId());
+                    boolean active = cycle.getStatus() == app.hybrx.model.CycleStatus.ACTIVE;
+                    if (count == null) {
+                        return active ? plan(cycle, locale, 0, 0) : null;
+                    }
+                    return count.total() == 0 && !active ? null
+                            : plan(cycle, locale, count.upcoming(), count.done());
+                })
+                .filter(plan -> plan != null)
+                .toList();
+    }
+
+    private static app.hybrx.dto.PlanInTheAgenda plan(MacroCycle cycle, java.util.Locale locale,
+            long upcoming, long done) {
+        return new app.hybrx.dto.PlanInTheAgenda(cycle.getId(), cycle.getGoal(), cycle.getRaceOn(),
+                java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
+                        .format(cycle.getRaceOn()),
+                cycle.getStatus() == app.hybrx.model.CycleStatus.ACTIVE, upcoming, done);
+    }
+
+    /**
+     * Elimina un piano, e con lui gli allenamenti che aveva scritto.
+     *
+     * <p><i>"Devo poter eliminare un piano di allenamento e conseguentemente tutti gli allenamenti
+     * programmati in quel piano devono sparire ovunque."</i>
+     *
+     * <p>OVUNQUE E' UNA CONSEGUENZA, non una lista di posti da aggiornare. La striscia della home, il
+     * calendario del mese, la settimana di /planned, i riquadri del coach e il prompt leggono tutti
+     * la stessa tabella: tolte le righe, sono spariti da tutti e cinque senza che nessuno dei cinque
+     * sappia che esistono i piani. È la ragione per cui questa funzione cancella righe invece di
+     * marcarle — una seduta «nascosta» avrebbe avuto bisogno di una condizione in più in ognuna di
+     * quelle cinque letture, e la quinta ce la si dimentica.
+     *
+     * <p>TRANNE QUELLE GIA' ESEGUITE, che restano e perdono solo il legame col piano. Un allenamento
+     * fatto è un fatto: cancellare il piano che lo aveva previsto non lo disfa, e toglierlo vorrebbe
+     * dire riscrivere all'indietro la percentuale della settimana e lo storico di una persona che ha
+     * chiesto tutt'altro. Sono anche le uniche righe di un piano che non stanno «davanti»: quello che
+     * l'atleta guardava quando ha chiesto di eliminare — il mese pieno — sparisce per intero.
+     *
+     * <p>Il feedback del piano se ne va con lui, per via del vincolo in V83 ({@code ON DELETE
+     * CASCADE}): sono note scritte su un programma che non c'è più.
+     *
+     * @return quante sedute sono state tolte, o -1 se quel piano non è di questo atleta
+     */
+    @Transactional
+    public int deletePlan(UUID userId, UUID planId) {
+        if (userId == null || planId == null) {
+            return -1;
+        }
+        var plan = repository.findByIdAndUserId(planId, userId);
+        if (plan.isEmpty()) {
+            return -1;
+        }
+        int removed = 0;
+        for (PlannedSession session : sessions.findByUserIdAndMacroCycleId(userId, planId)) {
+            if (session.getStatus() == app.hybrx.model.PlannedStatus.DONE) {
+                session.forgetTheCycle();
+                continue;
+            }
+            sessions.delete(session);
+            removed++;
+        }
+        repository.delete(plan.get());
+        agenda.agendaChanged(userId);
+        return removed;
     }
 
     /**

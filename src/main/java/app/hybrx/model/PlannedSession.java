@@ -156,6 +156,21 @@ public class PlannedSession {
         this.macroCycleId = cycleId;
     }
 
+    /**
+     * Dimentica il blocco, e resta.
+     *
+     * <p>L'unico caso in cui l'origine si perde, ed è l'eccezione che conferma la regola scritta
+     * sopra: il piano viene <b>eliminato</b>, e questa seduta è una di quelle che l'atleta ha
+     * davvero eseguito. Cancellare un piano non può disfare un allenamento fatto — la riga resta
+     * nello storico e smette solo di appartenere a qualcosa che non esiste più.
+     *
+     * <p>Un metodo suo e non {@code writtenBy(null)} perché sono due fatti diversi, e il giorno in
+     * cui qualcuno vieterà di cambiare origine dopo la scrittura questo deve restare possibile.
+     */
+    public void forgetTheCycle() {
+        this.macroCycleId = null;
+    }
+
     public UUID getMacroCycleId() {
         return macroCycleId;
     }

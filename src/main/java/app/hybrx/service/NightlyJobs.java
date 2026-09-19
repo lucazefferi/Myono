@@ -222,7 +222,7 @@ public class NightlyJobs {
      * athlete whose record supports nothing costs nothing at all — the gate is a few bounded reads
      * — and one whose record supports something has it written down the next morning.
      */
-    @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * *}", zone = "Europe/Rome")
+    @Scheduled(cron = "${app.ai.insight-cron}", zone = "Europe/Rome")
     public void generateHabitInsights() {
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {

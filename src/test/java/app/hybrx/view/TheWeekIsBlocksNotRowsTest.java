@@ -82,6 +82,44 @@ class TheWeekIsBlocksNotRowsTest {
     }
 
     /**
+     * <b>Un giorno passato mostra cosa e' successo, e niente su cui premere.</b>
+     *
+     * <p><i>"Mostra sempre settimana intera con attivita' completate come in homepage."</i> La
+     * griglia partiva da oggi, e al sabato restavano due colonne: la settimana appena fatta non si
+     * vedeva da nessuna parte di questa pagina.
+     *
+     * <p>Quello che rende possibile rimettere i giorni passati e' che <b>non mostrano piu' il
+     * programma</b>: niente cerchio-etichetta che apre una scheda, niente campo del giorno da
+     * salvare, niente "+". Erano stati tolti esattamente per questo — <i>una riga che occupa spazio
+     * e rifiuta ogni gesto</i> — e rimetterli com'erano riporterebbe quel difetto.
+     */
+    @Test
+    @DisplayName("un giorno passato porta il consuntivo, non comandi")
+    void aPastDayCarriesTheRecordAndNoControls() throws IOException {
+        String page = withoutMarkupComments(read(PAGE));
+
+        int past = page.indexOf("th:if=\"${slot.isPast(today)}\"");
+        assertThat(past).as("il ramo del giorno passato c'e'").isNotNegative();
+        String column = page.substring(past, page.indexOf("</th:block>", past));
+
+        assertThat(column)
+                .as("le stesse sagome della home, con la spunta su quelle fatte")
+                .contains("th:each=\"sport : ${slot.recorded()}\"")
+                .contains("th:if=\"${sport.done()}\"")
+                .contains("${sport.missed()} ? 'agenda-disc-missed'")
+                .as("e nessuna presa: non e' un <label> che apre una scheda")
+                .doesNotContain("<label")
+                .doesNotContain("agenda-day-field");
+
+        assertThat(page)
+                .as("le sedute si disegnano solo dove si puo' ancora fare qualcosa")
+                .contains("th:each=\"booked : ${slot.sessions()}\" th:unless=\"${slot.isPast(today)}\"")
+                .as("e nessuna scheda per un giorno passato: sarebbe markup irraggiungibile,"
+                        + " perche' l'etichetta che la apre non c'e' piu'")
+                .contains("<th:block th:unless=\"${slot.isPast(today)}\">");
+    }
+
+    /**
      * Il piu' e' l'ultimo elemento della colonna e ci deve restare.
      *
      * <p>Segnalato cosi': <i>"spostando una seduta il + si sposta, deve rimanere fisso sotto"</i> —

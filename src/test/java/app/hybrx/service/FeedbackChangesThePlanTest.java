@@ -64,7 +64,7 @@ class FeedbackChangesThePlanTest {
 
     private ProgrammeService service() {
         return new ProgrammeService(new MacroCycleService(repository, clock, true), repository,
-                notes, agenda, clock, words);
+                notes, agenda, mock(PlannedSessionService.class), clock, words);
     }
 
     @Test
@@ -181,7 +181,7 @@ class FeedbackChangesThePlanTest {
     void offMeansNoProgramme() {
         open(RaceGoal.MARATHON);
         var off = new ProgrammeService(new MacroCycleService(repository, clock, false), repository,
-                notes, agenda, clock, words);
+                notes, agenda, mock(PlannedSessionService.class), clock, words);
 
         assertThat(off.isAvailable()).isFalse();
         assertThat(off.programme(ATHLETE)).isEmpty();

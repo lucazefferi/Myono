@@ -12,7 +12,8 @@ after the merge so production identifiers, integrations, and public URLs match t
 ## Railway and runtime
 
 - Rename the Railway project and web service to `Hybrx`.
-- Assign the Hybrx production domain and update `APP_PUBLIC_BASE_URL` and `APP_DOMAIN`.
+- Assign the Hybrx production domain and update `APP_PUBLIC_BASE_URL`. (`APP_DOMAIN` was read only by
+  the Caddy reverse proxy, and went with `compose.yml` on 2026-09-17; Railway owns the domain now.)
 - Review explicit database environment variables. The application defaults now use `hybrx`, but an existing
   database must be renamed or kept behind explicit credentials during a controlled migration.
 - Update container, backup, alerting, dashboard, and log-drain labels that are managed outside this repository.

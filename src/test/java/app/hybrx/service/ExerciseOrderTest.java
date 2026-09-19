@@ -73,27 +73,46 @@ class ExerciseOrderTest {
     }
 
     @Test
-    @DisplayName("the page offers up and down, and hides the one with nowhere to go")
-    void theButtonsAreThere() throws IOException {
+    @DisplayName("the page offers a drag handle instead of the two move arrows")
+    void theDragHandleIsThere() throws IOException {
         String builder = Files.readString(
                 Path.of("src/main/resources/templates/fragments/plan-builder.html"),
                 StandardCharsets.UTF_8);
+        String js = Files.readString(
+                Path.of("src/main/resources/static/js/app.js"),
+                StandardCharsets.UTF_8);
 
         assertThat(builder)
-                .contains("th:if=\"${!ex.first}\"")
-                .contains("th:if=\"${!ex.last}\"")
-                .contains("<input type=\"hidden\" name=\"direction\" value=\"up\">")
-                .contains("<input type=\"hidden\" name=\"direction\" value=\"down\">");
-        assertThat(builder)
-                .as("and not at all on a schedule with one exercise, where there is no order to fix")
-                .contains("th:if=\"${plan.exercises().size() > 1}\"");
+                .contains("data-plan-drag-handle")
+                .contains("class=\"plan-drag-dots\"")
+                /*
+                  La classe dentro all'attributo, non l'attributo intero: la crocetta adesso porta
+                  anche delta-x e orb-x - "tutte le X sono solo una X" - e un confronto sull'attributo
+                  esatto falliva su un bottone che c'e' ancora ed e' anche piu' curato di prima.
+                  Con i confini di parola, perche' un contains secco su un nome trova anche i nomi
+                  piu' lunghi che lo contengono: e' la trappola che questo repository ha gia' pagato.
+                */
+                .containsPattern("class=\"[^\"]*\\bplan-exercise-remove\\b[^\"]*\"")
+                .doesNotContain("data-plan-draft-move=\"up\"")
+                .doesNotContain("data-plan-draft-move=\"down\"");
 
+        assertThat(js)
+                .contains("startExerciseDrag(event, handle)")
+                .contains("document.addEventListener('pointermove', moveExerciseDrag, true)")
+                .contains("markDirty();");
+
+        int declaration = js.indexOf("function moveExerciseDrag(event)");
+        int binding = js.indexOf("document.addEventListener('pointermove', moveExerciseDrag, true)");
+        assertThat(declaration)
+                .as("the drag listener must be bound only after its function exists in the same module")
+                .isGreaterThan(0)
+                .isLessThan(binding);
+
+        // The old endpoint remains as a backwards-compatible server operation even though the
+        // enhanced builder now stages exact order and saves it in one snapshot.
         assertThat(Files.readString(
                         Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java"),
                         StandardCharsets.UTF_8))
-                .as("the direction is a word, never a position, so nothing off a form can name a "
-                        + "place in somebody's schedule")
-                .contains("@PostMapping(\"/plans/{planId}/exercises/{exerciseId}/move\")")
-                .contains("\"up\".equals(direction)");
+                .contains("@PostMapping(\"/plans/{planId}/exercises/{exerciseId}/move\")");
     }
 }

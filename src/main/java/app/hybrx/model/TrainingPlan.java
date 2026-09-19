@@ -200,6 +200,23 @@ public class TrainingPlan {
                 .max().orElse(0) + 1);
     }
 
+    /**
+     * Rewrites positions from one complete, ownership-checked order.
+     * Unknown ids are ignored; rows not named stay after the named rows.
+     */
+    public void reorderExercises(List<UUID> orderedIds) {
+        java.util.Map<UUID, Integer> order = new java.util.HashMap<>();
+        for (int i = 0; i < orderedIds.size(); i++) {
+            order.putIfAbsent(orderedIds.get(i), i);
+        }
+        exercises.sort(java.util.Comparator.comparingInt(
+                item -> order.getOrDefault(item.getId(), Integer.MAX_VALUE)));
+        for (int i = 0; i < exercises.size(); i++) {
+            exercises.get(i).moveTo((short) (i + 1));
+        }
+        touch();
+    }
+
     public UUID getId() {
         return id;
     }

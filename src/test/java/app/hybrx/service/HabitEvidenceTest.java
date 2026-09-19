@@ -150,6 +150,12 @@ class HabitEvidenceTest {
      * <p>Read from the job's source, because the saving is the control flow rather than a value: the
      * old version asked for an observation about every active athlete every night, and this is the
      * line that stops it.
+     *
+     * <p>The hour is read from two files on purpose. It used to be the fallback inside the
+     * annotation; since 2026-09-17 the default lives in {@code application.properties} and the
+     * annotation only names the property, so that one line is the only place the schedule is
+     * written down. Two files, one rule — so both are asserted, or the pair can drift with nothing
+     * going red.
      */
     @Test
     @DisplayName("the job buys no completion for an athlete with nothing to say about them")
@@ -164,8 +170,12 @@ class HabitEvidenceTest {
                 .as("and the gate comes before the budget is spent")
                 .isLessThan(job.indexOf("budget.reserve(athlete, \"insight\")"));
         assertThat(job)
+                .as("the hour is a property now, so the annotation must read it and not a literal")
+                .contains("@Scheduled(cron = \"${app.ai.insight-cron}\", zone = \"Europe/Rome\")");
+        assertThat(Files.readString(
+                        Path.of("src/main/resources/application.properties"), StandardCharsets.UTF_8))
                 .as("nightly again, because the gate above is what stopped the inventing")
-                .contains("app.ai.insight-cron:0 0 3 * * *");
+                .contains("app.ai.insight-cron=${APP_AI_INSIGHT_CRON:0 0 3 * * *}");
     }
 
     /**

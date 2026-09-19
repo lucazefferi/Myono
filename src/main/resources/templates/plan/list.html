@@ -43,30 +43,93 @@
                 One schedule per session. Nothing here counts towards your training load.
             </p>
         </div>
-        <form th:action="@{/plans}" method="post" class="plan-new-form">
-            <button class="plan-new" type="submit">
-                <span class="plan-new-plus" aria-hidden="true">+</span>
-                <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
-            </button>
-        </form>
+        <a class="plan-new plan-new-link" th:href="@{/plans/new}">
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
+        </a>
+
+        <!--/* Import is the second way to create a schedule, so it sits directly under Create. */-->
+        <details class="plan-import card-fold" id="plan-import"
+                 th:if="${scanAvailable}"
+                 th:attr="open=${scanError != null} ? 'open' : null">
+            <summary>
+                <span th:text="#{plan.scan.heading}">Import a schedule</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
+            <div class="alert alert-error plan-import-error"
+                 th:if="${scanError}" th:text="#{${scanError}}">
+                The photo could not be read.
+            </div>
+            <p class="muted" th:text="#{plan.scan.explain}">
+                Photograph an existing schedule and a new schedule will be created from it.
+            </p>
+            <p class="muted scan-warning" th:text="#{plan.scan.oneDay}">
+                Import one training day at a time.
+            </p>
+            <p class="muted scan-warning" th:text="#{plan.scan.check}">
+                Check the imported schedule afterwards.
+            </p>
+
+            <!--/*
+              data-waiting: LEGGERE UNA FOTO E' UNA CHIAMATA AL MODELLO, e dura dei secondi.
+
+              L'animazione c'era, e si e' persa nel trasloco: l'importazione stava nel costruttore
+              della scheda, dove il modulo era un hx-post e l'indicatore lo accendeva HTMX da solo.
+              Qui il modulo e' un post normale che atterra su un redirect, e un post normale non ha
+              niente - la pagina resta ferma per venti secondi e il bottone si preme una seconda
+              volta. E' lo stesso meccanismo del piano alimentare, che e' l'altra lettura di foto
+              lunga di questa applicazione: l'attributo nomina l'elemento da scoprire, e app.js lo
+              scopre al momento dell'invio senza uno script nella pagina.
+            */-->
+            <form th:action="@{/plans/import}" method="post" data-waiting="plan-import-wait"
+                  enctype="multipart/form-data" class="magic-fill-form plan-import-form">
+                <label class="magic-fill-drop" for="plan-import-photo">
+                    <input type="file" id="plan-import-photo" name="photo"
+                           accept="image/*" multiple required>
+                    <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
+                </label>
+                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
+                    Up to 10 images. They are read once and never saved.
+                </p>
+                <button class="btn btn-secondary" type="submit"
+                        th:text="#{plan.scan.submit}">Analyse</button>
+                <p class="magic-fill-status waiting-wrap" id="plan-import-wait" hidden>
+                    <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
+                </p>
+            </form>
+        </details>
     </div>
 
     <div class="card" id="schede">
         <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
 
-        <ul class="plan-cards" th:unless="${#lists.isEmpty(plans)}">
-            <li th:each="plan, row : ${plans}" class="plan-card-row">
+        <ul class="plan-cards plan-library-cards" th:unless="${#lists.isEmpty(plans)}">
+            <li th:each="plan, row : ${plans}" class="plan-card-row plan-library-card">
                 <!--/*
-                  La scheda e le sue frecce restano affiancate anche quando la riga va a capo sul
-                  telefono: sotto i 520px si stacca "esegui", non il comando che sposta la scheda di
-                  cui porta il nome accanto.
+                  La riga e' una sola card: toccarla apre l'editor, "Esegui scheda" resta un'azione
+                  separata e la presa continua a trascinare l'intera scheda. Il link viene esteso
+                  all'intera superficie via CSS, ma bottone e grip stanno sopra e restano indipendenti.
                 */-->
                 <span class="plan-card-main">
-                    <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
+                    <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}"
+                       th:attr="aria-label=#{plan.editNamed(${plan.name()})}">
                         <span class="plan-card-head">
                             <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
                             <span class="plan-card-count"
                                   th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+                            <span class="plan-card-preview" th:if="${!plan.exercises().isEmpty()}">
+                                <span class="plan-card-preview-name"
+                                      th:each="exercise, exerciseRow : ${plan.exercises()}"
+                                      th:if="${exerciseRow.index < 3}"
+                                      th:text="${exercise.name()}">Panca piana</span>
+                                <span class="plan-card-preview-more"
+                                      th:if="${plan.exercises().size() > 3}" aria-hidden="true">…</span>
+                            </span>
+                            <span class="plan-card-preview plan-card-preview-empty"
+                                  th:if="${plan.exercises().isEmpty()}"
+                                  th:text="#{plan.card.emptyHint}">Add exercises to get started</span>
                         </span>
                     </a>
                     <!--/*
@@ -114,32 +177,10 @@
                 </span>
                 <!--/* The bridge to the Tracker: this is the only place "Esegui Scheda" appears
                      besides the dashboard card, and it is the whole reason the library exists. */-->
-                <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
-                    <button class="btn btn-secondary btn-run" type="submit"
+                <form class="plan-card-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+                    <button class="btn btn-primary btn-run" type="submit"
+                            th:disabled="${plan.isEmpty()}"
                             th:text="#{plan.execute}">Esegui Scheda</button>
-                </form>
-                <!--/*
-                  Eliminare una scheda da qui: "comando rapido in piccolo rosso per eliminare ogni
-                  scheda, con richiesta di conferma".
-
-                  Prima si eliminava solo da dentro l'editor, il che voleva dire aprire una scheda per
-                  buttarla - e una scheda creata per sbaglio, che nell'editor non ha piu' i suoi
-                  comandi, non aveva alcuna via d'uscita. Ora ce l'ha qui, dove si guardano tutte
-                  insieme ed e' il momento in cui ci si accorge che una e' di troppo.
-
-                  Piccolo e rosso di proposito: rosso perche' non si torna indietro, piccolo perche'
-                  sta accanto a "esegui", che e' quello che si viene a fare in questa pagina novantanove
-                  volte su cento.
-
-                  La conferma e' quella di sempre, data-confirm sul modulo: la stessa domanda, con le
-                  stesse parole, dell'elimina dentro l'editor. Il dialogo lo apre app.js in fase di
-                  cattura, prima che HTMX veda l'evento.
-                */-->
-                <form class="plan-card-delete" method="post"
-                      th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
-                      th:attr="data-confirm=#{plan.deleteConfirm}">
-                    <button class="plan-card-delete-btn" type="submit"
-                            th:text="#{plan.delete}">Delete</button>
                 </form>
             </li>
         </ul>

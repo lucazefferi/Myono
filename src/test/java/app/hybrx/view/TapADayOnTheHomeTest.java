@@ -246,7 +246,7 @@ class TapADayOnTheHomeTest {
         }
 
         assertThat(closesAt).as("il frammento si chiude").isGreaterThan(0);
-        for (String other : new String[] { "cycleLabel(cycle)", "eventRow(event)", "days(week)" }) {
+        for (String other : new String[] { "cycleLabel(cycle)", "eventRow(event, from)", "days(week)" }) {
             int at = -1;
             for (int i = 0; i < lines.length; i++) {
                 if (lines[i].contains("th:fragment=\"" + other + "\"")) {

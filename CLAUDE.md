@@ -140,6 +140,18 @@ Notice the pattern: it bites hardest on the assertions that check a thing is **a
 comment explaining the absence is the one place the word has to appear. The tenth was a test slicing
 a CSS rule at the first `}`, on the comment inside it that quotes `label { margin: ... }`.
 
+Two more variants, both on absence checks and both found with the suite red: a `doesNotContain` over
+the **whole stylesheet** (the X "must not rotate", and `rotate(90deg)` is the accordion triangle four
+rules away — it also would not have caught `rotate(45deg)` on an X), and a `doesNotContain` that
+reached inside a **`<template>`** (the stencil a script clones carries the blank-row class by
+definition, and a `<template>` does not render). The rule is always the same: **narrow the text you
+search to the thing you are talking about** — the rules that name the class, the page minus its
+stencils. And an attribute compared whole (`class="plan-exercise-remove"`) breaks the day the element
+gains a second class; match the name inside the attribute, with word boundaries. The day after those
+six, a seventh: `doesNotContain("redirect:/programma")` over a whole controller, to say that marking
+a date must not send you to the plan form — red as soon as *deleting* a race from the plan page got
+its own redirect back. Scope it to the method you mean.
+
 **A bare `contains` finds a name inside a longer name.** `UnusedMessageKeyTest` kept `nav.plan` alive
 for a commit after it left every screen, because the landing page says `landing.nav.plans`. Same
 family as above and in its worst shape: a check that guards an **absence** fails open — nothing goes
@@ -157,6 +169,55 @@ air, making every column a third taller. Nothing looks broken; it looks "a bit s
 element borrowed from the form vocabulary for a non-form job has to zero the global rule. The general
 form of this and of the `var()`-in-a-custom-property trap is the same: **the failures that survive
 longest are the ones that render.**
+
+**An inline `<svg>` reserves the descender space under it.** It sits on the baseline, and the line
+box keeps room below for the descenders of letters that are not there — so a 15px icon lives in a
+~20px box, and a flex parent centres *the box*. The icon reads 2.5px high inside its circle, which
+gets reported as "not quite centred" and invites a `translateY` that centres nothing and breaks the
+next size change. `display: block` on the svg removes the line box. Two rounds of nudging were spent
+on this before it was measured; the nudge was still there, making it worse, when the real cause was
+found.
+
+**An inset `box-shadow` stops at the padding box.** It paints inside the border, so a ring drawn that
+way on an element with a 1.5px transparent border comes out 3px narrower than a sibling of the same
+width — reported as "make it the same diameter", not as "move the ring". A `background` with
+`border-box` reaches the outer edge and still occupies nothing. And use one layer, not a lit border
+plus an inset shadow: two rings of the same colour side by side leave the antialiasing seam between
+them, which reads as a double circle.
+
+**One state cannot answer two questions.** In the drawer the accent means exactly one thing — a
+top-level entry — and the current page took the accent whatever its level, so a sub-entry lit up read
+as a top-level one: the tree said one thing and the colour another. Reported as *"Attività
+programmate è sotto Allenamenti, perché è rossa? Non è coerente"*. Where you are is said by the
+background and the lit dot on the branch; what level you are at is said by the text colour, and by
+nothing else. Before borrowing an existing visual signal for a second meaning,
+check what it already means everywhere else it appears.
+
+**The confirmation dialogue is one for the whole application.** `data-confirm` on the pressed button
+fills it; `data-confirm-yes` / `data-confirm-no` rename its two answers for one action. Anything that
+renames them has to put them back, and the way it does is that the same branch assigns and restores —
+`(button.dataset.confirmYes) || yesByDefault`, with the defaults read once at load. Miss that and the
+next confirmation, somewhere else entirely, asks about deleting an account and offers "No, tienilo".
+Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore.
+
+**A row the application writes on the athlete's behalf must be safe to write twice.** Opening a plan
+marks its race on the calendar — without that, twelve weeks point at a race the rest of the
+application has never heard of: no star on the month, no line on the home, nothing in the prompt,
+because all of those read the marked dates and not the blocks. So it is written every time, with the
+race type as the name when the athlete typed none. Which means it is also written *again* every time
+the plan is reopened, and that is how two identical "HYROX Milano" ended up on the same Sunday.
+`AthleteEventService.markOnce` reuses the row that is already there for that day, kind and name
+(compared case- and space-insensitively). Deliberately not inside `add`: on the hand-written form two
+rows on one day are the athlete's choice, and they can see and delete a duplicate they made
+themselves.
+
+**Deleting a plan deletes the rows, and that is why it disappears everywhere.** The home strip, the
+month calendar, `/planned`, the coach's boxes and the prompt all read `planned_sessions`: remove the
+rows and all five are done, none of them knowing plans exist. A "hidden" flag would have needed a
+condition in each of the five reads, and the fifth is the one that gets forgotten. Note the shape of
+the bug it fixed: opening a plan abandons the previous one but leaves its sessions in the agenda
+(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed an
+abandoned plan anywhere, so two programmes on the same month looked like one crowded month.
 
 **Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
 the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response
@@ -208,10 +269,20 @@ just "a bit dull". Composites that read `--solid` are declared on `*` so each el
 `--solid` itself stays on `:root`, because that one really does inherit. `SolidIsPerElementTest` guards
 it. The general rule: **a variable that is read by another variable is read once, at the top.**
 
+**A test that reads the real clock beside a fixed fixture is a time bomb.** One had a workout dated
+12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the
+19th, on a Saturday, over a commit that never touched it. The rule the code follows — *one reference
+moment, read once and passed down* — is a rule for tests too: a fake date and a real clock are two
+times in the same room.
+
 **A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
 = \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —
 and the cheapest way to make it green again is to delete the assertion, which is how a rule written
-once quietly disappears. Assert the *property* (at least g12, and rising), not the value.
+once quietly disappears. Assert the *property* (at least g12, and rising), not the value. Two more of
+these came in with one merge: "nineteen destinations in the drawer", which failed on a destination
+*added* — the opposite of what it guards, so it is a floor now — and "only one control takes the wide
+glow", which failed on two new controls that are accent-filled exactly like the first. The rule there
+was never "one": it is that **the glow belongs to the fill**, and that is what the test asserts now.
 
 **A change to the coach's prompt is invisible until `ADVICE_GENERATION` is raised.** The advice is
 cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked dates. The

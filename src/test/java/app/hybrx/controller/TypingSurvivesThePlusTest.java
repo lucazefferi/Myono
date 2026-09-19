@@ -34,7 +34,7 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.WorkoutSessionService;
 
 /**
- * Quello che l'atleta ha scritto sopravvive al «+», alle frecce e alla crocetta.
+ * Quello che l'atleta ha scritto sopravvive al «+», al riordino e alla crocetta.
  *
  * <p>Ogni comando del costruttore risponde rimpiazzandolo per intero, quindi premerne uno buttava via
  * tutto il digitato non ancora salvato — <i>"risolvi il problema dei +, frecce ecc"</i>. Non era una
@@ -137,8 +137,17 @@ class TypingSurvivesThePlusTest {
                 Path.of("src/main/resources/templates/fragments/plan-builder.html"),
                 StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
 
-        assertThat(builder.split("hx-include=\"\\[form='plan-save'\\]\"", -1).length - 1)
-                .as("le due frecce, rimuovi, la crocetta, il + e aggiungi esercizio")
-                .isEqualTo(6);
+        assertThat(builder)
+                .as("riordino, rimozioni e + serie restano bozze locali")
+                .contains("data-plan-drag-handle")
+                .contains("data-plan-draft-remove-exercise")
+                .contains("data-plan-draft-remove-set")
+                .contains("data-plan-draft-add-set")
+                .doesNotContain("data-plan-draft-add-exercise");
+
+        assertThat(builder)
+                .as("aggiungere un esercizio salva subito anche la bozza gia' aperta")
+                .contains("data-plan-add-exercise")
+                .contains("hx-include=\"#plan-save, [form='plan-save']\"");
     }
 }

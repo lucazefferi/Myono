@@ -202,18 +202,19 @@
   LA RIGA E' UN FRAMMENTO SOLO, usato dalla prima e da tutte le altre: "con lo stesso formato" e' la
   richiesta, e due copie dello stesso markup sono due formati che fra un mese si somigliano soltanto.
 
-  UN <details> ACCANTO E NON DENTRO. La riga e' un <a> - si tocca per correggere quella data - e un
-  <details> dentro un collegamento non e' markup valido: il browser lo sposta fuori da solo, e dove
-  lo sposta non lo decide nessuno di noi. Quindi la prima riga resta il collegamento e il resto e'
-  un fratello, aperto dalla stessa tendina di "e altre 4" dei contatori della settimana - stesso
-  elemento, stesse classi, stesso segno: e' gia' il gesto che si conosce in questa pagina.
+  UN <details> ACCANTO E NON DENTRO. La prima data resta fuori dalla tendina e il resto e' un
+  fratello, aperto dalla stessa tendina di "e altre 4" dei contatori della settimana - stesso
+  elemento, stesse classi, stesso segno: e' gia' il gesto che si conosce in questa pagina. Era
+  obbligato quando il riquadro era un <a> e un <details> dentro a un collegamento non e' markup
+  valido; adesso il riquadro e' un <div> e l'obbligo non c'e' piu', ma la forma resta quella giusta -
+  la prima si vede sempre, le altre si chiedono.
 */-->
 <th:block th:if="${nextEvent != null}"
           th:with="rest=${upcomingEvents == null ? null
                           : #lists.size(upcomingEvents) > 1
                             ? upcomingEvents.subList(1, #lists.size(upcomingEvents)) : null}">
 
-    <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent})}"></th:block>
+    <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent}, null)}"></th:block>
 
     <!--/* th:if sul <details> e th:each su quello dentro, e il th:replace piu' in giu' ancora: un
          th:replace vale 100 e un th:each 200, quindi sullo stesso tag il frammento verrebbe incluso
@@ -227,7 +228,7 @@
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <th:block th:each="event : ${rest}">
-            <th:block th:replace="~{fragments/week-strip :: eventRow(${event})}"></th:block>
+            <th:block th:replace="~{fragments/week-strip :: eventRow(${event}, null)}"></th:block>
         </th:block>
     </details>
 
@@ -369,21 +370,67 @@
   Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
   verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
 */-->
-<a class="week-next-event" th:fragment="eventRow(event)"
-   th:href="@{/events(edit=${event.id()})} + '#evento'">
-    <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
-    <span class="week-next-event-what">
-        <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
-        <span class="week-next-event-title" th:text="${event.title()}">Mezza di Verona</span>
-    </span>
-    <span class="week-next-event-when">
-        <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
-        <span class="week-next-event-away" th:if="${event.isToday()}"
-              th:text="#{event.away.today}">today</span>
-        <span class="week-next-event-away" th:unless="${event.isToday()}"
-              th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
-    </span>
-</a>
+<!--/*
+  ---------- e i due comandi dentro al riquadro ----------
+
+  "Aggiungi una piccola X in alto a destra per eliminare l'evento fissato, dopo richiesta di
+  conferma, e una voce piccola «modifica»." Il riquadro diceva soltanto cosa arriva e quando; per
+  toglierlo bisognava aprirlo, scorrere sotto tutti i campi del modulo e trovare "Togli" - oppure,
+  nel recap delle gare, premere un "Elimina la gara" che stava FUORI dal riquadro e apparteneva
+  soltanto a quella pagina. Due strade diverse per la stessa cosa, e nessuna delle due dentro
+  l'oggetto che si sta guardando.
+
+  IL RIQUADRO NON E' PIU' UN COLLEGAMENTO, ed e' questa la ragione. Un <button> dentro a un <a> non
+  e' markup valido e il browser se lo riordina come vuole, quindi il comando stava fuori. Adesso il
+  riquadro e' un <div> e il collegamento e' dentro, esteso a tutta la superficie con ::after - la
+  stessa cosa che fa la libreria delle schede, dove la riga intera apre la scheda e i bottoni sopra
+  restano indipendenti. Quindi si tocca ancora dove capita e si apre la correzione, come e' sempre
+  stato chiesto, e la X sta sopra e fa la sua.
+
+  E LA VOCE "MODIFICA" E' SCRITTA. Il riquadro si apriva al tocco senza dire da nessuna parte che
+  fosse toccabile: chi non prova non lo scopre. Non aggiunge una strada, nomina quella che c'e'.
+
+  DA DOVE SI E' PREMUTO: "from" e' un valore noto - "programma" o niente - e non un indirizzo, cosi'
+  chi sta facendo pulizia nel recap delle gare ci resta invece di ritrovarsi sulla home. La
+  traduzione in indirizzo la fa AthleteEventController; un indirizzo preso dalla richiesta sarebbe
+  un redirect aperto.
+*/-->
+<div class="week-next-event" th:fragment="eventRow(event, from)">
+    <a class="week-next-event-open"
+       th:href="@{/events(edit=${event.id()})} + '#evento'">
+        <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
+        <span class="week-next-event-what">
+            <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
+            <span class="week-next-event-title" th:text="${event.title()}">Mezza di Verona</span>
+        </span>
+        <span class="week-next-event-foot">
+            <span class="week-next-event-when">
+                <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
+                <span class="week-next-event-away" th:if="${event.isToday()}"
+                      th:text="#{event.away.today}">today</span>
+                <span class="week-next-event-away" th:unless="${event.isToday()}"
+                      th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
+            </span>
+            <span class="week-next-event-edit" th:text="#{event.edit}">Change</span>
+        </span>
+    </a>
+
+    <!--/* Chiede prima, come ogni comando che cancella qualcosa, e con le parole dell'azione: il
+         dialogo dell'applicazione e' uno solo e le prende dal bottone premuto. Una data tolta per
+         sbaglio si riscrive a mano, ma la si riscrive dopo essersene accorti - e di una riga sparita
+         da un elenco ci si accorge tardi. */-->
+    <form class="week-next-event-drop" method="post"
+          th:action="@{'/events/' + ${event.id()} + '/delete'}">
+        <input type="hidden" name="from" th:value="${from}">
+        <button class="orb-x week-next-event-x" type="submit"
+                th:attr="data-confirm=#{event.drop.confirm(${event.title()})},
+                         data-confirm-yes=#{event.drop.confirm.yes},
+                         data-confirm-no=#{event.drop.confirm.no},
+                         aria-label=#{event.remove}">
+            <span class="orb-x-mark" aria-hidden="true">&times;</span>
+        </button>
+    </form>
+</div>
 
 <ul class="week-strip" th:fragment="days(week)">
     <li th:each="col : ${week.days()}" class="week-day"

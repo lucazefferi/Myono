@@ -51,6 +51,7 @@ public class PlannedSessionController {
     private final TrainingPlanService plans;
     private final UserService users;
     private final AthleteEventService events;
+    private final app.hybrx.service.ProgrammeService programme;
     private final CurrentUserProvider currentUserProvider;
 
     /**
@@ -64,12 +65,14 @@ public class PlannedSessionController {
 
     public PlannedSessionController(PlannedSessionService planned,
             PlanProposalService proposals, TrainingPlanService plans, UserService users,
-            AthleteEventService events, CurrentUserProvider currentUserProvider) {
+            AthleteEventService events, app.hybrx.service.ProgrammeService programme,
+            CurrentUserProvider currentUserProvider) {
         this.planned = planned;
         this.proposals = proposals;
         this.plans = plans;
         this.users = users;
         this.events = events;
+        this.programme = programme;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -123,6 +126,23 @@ public class PlannedSessionController {
           aprire, e un id inventato nemmeno.
         */
         model.addAttribute("openSession", seduta);
+        /*
+          DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
+
+          "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri" - ed
+          e' questa la pagina in cui il difetto si vede: un allenamento al giorno per un mese intero,
+          senza niente che dica che sono due programmi sovrapposti invece di uno fitto. Il conto si
+          mostra solo da due in su, perche' con un piano solo non c'e' niente da spiegare e una riga
+          che compare sempre e' una riga che non si legge piu'.
+
+          Il numero e non l'elenco: l'elenco - con i nomi, i conti e il comando per eliminarne uno -
+          sta sulla pagina del programma, e questa riga e' il collegamento che ce la porta. Averlo in
+          due posti vorrebbe dire due punti in cui si elimina un piano, e due modi di sbagliarsi.
+        */
+        model.addAttribute("plansInAgenda", programme.plans(user.id(),
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale()).stream()
+                .filter(plan -> plan.upcoming() > 0)
+                .count());
         // Con le date segnate sopra: "su home risulta la gara fissata, in attivita' programmate no".
         // La domenica della gara diceva RIPOSO, che e' la cosa piu' sbagliata che una colonna possa
         // dire di quel giorno. Lette una volta sola per pagina - vedi "marked" qui sotto - e passate

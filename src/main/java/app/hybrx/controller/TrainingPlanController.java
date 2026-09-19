@@ -1,6 +1,7 @@
 package app.hybrx.controller;
 
 import app.hybrx.dto.WorkoutStart;
+import app.hybrx.dto.PlanDraftView;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.ScannedSchedule;
 import app.hybrx.security.CurrentUserProvider;
@@ -52,6 +53,18 @@ public class TrainingPlanController {
     /** The fragment every in-place edit answers with. */
     private static final String BUILDER = "fragments/plan-builder :: builder";
 
+    /** I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco. */
+    private static final String PLAN_CREATE_STEPS = "fragments/plan-create :: steps(${draft})";
+
+    /**
+     * Quanti giorni chiedere a Hybrx dalla creazione guidata.
+     *
+     * <p>Uno, perche' questo modulo crea UNA scheda. Il servizio sa scriverne fino a
+     * {@link GymPlanWriter#MOST_DAYS}, ma qui gli altri giorni non avrebbero dove andare se non in
+     * schede create alla cieca, che l'atleta non ha visto e non ha corretto.
+     */
+    private static final int ONE_DAY = 1;
+
     private final TrainingPlanService plans;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
@@ -80,6 +93,7 @@ public class TrainingPlanController {
     @GetMapping("/plans")
     public String list(Model model) {
         model.addAttribute("plans", plans.all(currentUser.get().id()));
+        model.addAttribute("scanAvailable", vision.isAvailable());
         return "plan/list";
     }
 
@@ -96,15 +110,100 @@ public class TrainingPlanController {
                 .map(plan -> {
                     model.addAttribute("plan", plan);
                     model.addAttribute("scanAvailable", vision.isAvailable());
-                    // The "have Hybrx write it" card, and how many days it offers by default: the
-                    // athlete's own declared strength sessions a week, so the schedule and the
-                    // proposed week agree about how often they train.
-                    model.addAttribute("writeAvailable", writer.isAvailable());
-                    model.addAttribute("suggestedDays", writer.suggestedDays(userId));
-                    model.addAttribute("mostDays", GymPlanWriter.MOST_DAYS);
-                    // The three questions, pre-filled with what was answered last time.
-                    model.addAttribute("intake", users.getIntake(userId));
+                    /*
+                      NIENTE "FATTELA SCRIVERE DA HYBRX" QUI. Stava in cima a questa pagina, chiusa,
+                      su OGNI scheda - anche su quella che l'atleta apre da mesi per allenarsi, dove
+                      l'unica cosa che serve e' il nome e gli esercizi. E per trovarla chi non aveva
+                      ancora una scheda doveva prima crearne una vuota: la porta per chi parte da
+                      zero era dietro alla cosa che non sapeva fare.
+
+                      Adesso e' il primo passo della creazione guidata, dove la domanda "come la vuoi
+                      fare" si pone davvero. Vedi plan/new.html.
+                    */
                     return "plan/index";
+                })
+                .orElse("redirect:/plans");
+    }
+
+    /**
+     * La creazione guidata, al primo passo.
+     *
+     * <p>Il modulo nasce vuoto: {@link PlanDraftView#blank()} e' un esercizio con una serie, cioe'
+     * esattamente come si disegnava prima che Hybrx potesse proporre qualcosa. Il ripiego sta qui e
+     * non nel template perche' cosi' il frammento dei due passi non ha nessun ramo fra "proposta" e
+     * "vuoto" - cicla e basta.
+     */
+    @GetMapping("/plans/new")
+    public String newPlan(Model model) {
+        UUID userId = currentUser.get().id();
+        model.addAttribute("draft", PlanDraftView.blank());
+        // Se il modello non c'e', la seconda carta del primo passo non si disegna: un'opzione che
+        // non puo' funzionare e' peggio di un'opzione che non c'e'.
+        model.addAttribute("writeAvailable", writer.isAvailable());
+        // Le tre domande, gia' compilate con quello che era stato risposto l'ultima volta.
+        model.addAttribute("intake", users.getIntake(userId));
+        return "plan/new";
+    }
+
+    /**
+     * "Scrivimela tu": Hybrx propone una scheda, e non ne scrive nessuna.
+     *
+     * <p>La differenza con {@code /plans/{id}/write} e' tutta qui, ed e' la ragione per cui questo
+     * metodo esiste invece di riusare quello: <b>non tocca il database</b>. Chiama
+     * {@link GymPlanWriter#draft} - la stessa fase di proposta del coach in chat - e rimanda le
+     * righe dentro al modulo, dove l'atleta le corregge prima di premere "Crea scheda". Finche' non
+     * la preme non esiste nessuna scheda, che e' la promessa che questa pagina faceva gia' e che
+     * una scrittura a meta' strada avrebbe rotto: chi si ferma qui non si ritrova una scheda vuota
+     * in libreria.
+     *
+     * <p><b>Un giorno solo.</b> {@code GymPlanWriter} ragiona a N giorni = N schede, e questo modulo
+     * ne crea UNA: "crea una nuova scheda" e' singolare, e un secondo e un terzo giorno che nascono
+     * senza che nessuno li abbia visti sono esattamente le schede che poi si cancellano a mano.
+     *
+     * <p>Risponde in due modi, come ogni altra cosa qui dentro: il frammento dei due passi per HTMX,
+     * la pagina intera per un invio normale - che e' quello che fa il {@code formaction} del bottone
+     * quando JavaScript e' spento.
+     */
+    @PostMapping("/plans/new/draft")
+    public String draftPlan(@ModelAttribute AthleteIntakeForm intake,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+
+        UUID userId = currentUser.get().id();
+        // Salvate prima di chiedere la scheda, non dopo: quello che l'atleta ha appena dichiarato e'
+        // cio' attorno a cui la scheda va scritta, e deve sopravvivere alla richiesta comunque - un
+        // provider che va in timeout non deve anche perdere l'infortunio che ha appena scritto.
+        users.saveIntake(userId, intake);
+
+        GymPlanWriter.Draft proposal = writer.draft(userId, ONE_DAY);
+        PlanDraftView draft = proposal.failed() || proposal.days().isEmpty()
+                ? PlanDraftView.blank()
+                : firstDayOf(proposal);
+
+        model.addAttribute("draft", draft);
+        model.addAttribute("draftError", proposal.failed() ? proposal.errorKey() : null);
+        if (htmx != null) {
+            return PLAN_CREATE_STEPS;
+        }
+        // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo.
+        model.addAttribute("writeAvailable", writer.isAvailable());
+        model.addAttribute("intake", users.getIntake(userId));
+        return "plan/new";
+    }
+
+    /** Il primo giorno proposto, che e' l'unico chiesto. */
+    private static PlanDraftView firstDayOf(GymPlanWriter.Draft proposal) {
+        GymPlanWriter.Day day = proposal.days().get(0);
+        return new PlanDraftView(day.name(), day.exercises());
+    }
+
+    @PostMapping("/plans/new")
+    public String createStarted(
+            @ModelAttribute PlanSaveForm form,
+            RedirectAttributes redirect) {
+        return plans.createStarted(currentUser.get().id(), form)
+                .map(id -> {
+                    redirect.addFlashAttribute("savedKey", "saved.plan");
+                    return "redirect:/plans/" + id;
                 })
                 .orElse("redirect:/plans");
     }
@@ -176,6 +275,39 @@ public class TrainingPlanController {
     }
 
     /**
+     * Imports a photographed schedule from the library as a brand-new plan.
+     *
+     * <p>The slow vision request happens before the short database transaction that stores the
+     * imported plan, so reading a photo never holds a connection from the application pool.
+     */
+    @PostMapping("/plans/import")
+    public String importPlan(
+            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            RedirectAttributes redirect) {
+
+        UUID userId = currentUser.get().id();
+        if (photoLimit.blocks(userId, photos)) {
+            redirect.addFlashAttribute("scanError", "photo.error.tooMany");
+            return "redirect:/plans#nuova";
+        }
+
+        ScannedSchedule scanned = read(userId, photos);
+        if (!scanned.isRead()) {
+            if (scanned.messageKey() != null) {
+                redirect.addFlashAttribute("scanError", scanned.messageKey());
+            }
+            return "redirect:/plans#nuova";
+        }
+
+        return plans.createScanned(userId, scanned.exercises())
+                .map(id -> "redirect:/plans/" + id)
+                .orElseGet(() -> {
+                    redirect.addFlashAttribute("scanError", "plan.scan.error.couldNotCreate");
+                    return "redirect:/plans#nuova";
+                });
+    }
+
+    /**
      * "Analizza": reads photographs of an existing schedule and appends what they say.
      *
      * <p>Several at once, because a schedule is routinely two sheets or four screenshots — see
@@ -210,60 +342,18 @@ public class TrainingPlanController {
         return answer(planId, scanned.messageKey(), htmx, model);
     }
 
-    /**
-     * "Scrivila tu": the coach writes the schedule for an athlete who has not got one.
-     *
-     * <p>The gap this closes was reported from the setup. The application asked for a schedule and
-     * offered two ways to give one - photograph the sheet you train from, or type it in - and somebody
-     * who has never had a schedule can do neither. This is the third door, and it is the one they need.
-     *
-     * <p>The first day fills the schedule they are looking at, keeping the name they gave it; any
-     * further days become their own schedules. Which is why more than one day lands on the library
-     * rather than back here: three new cards are the answer, and the athlete has to see all three.
-     *
-     * <p>A plain redirect, not an HTMX swap. It takes several seconds and it can create pages that did
-     * not exist a moment ago, so the honest answer is a page load - which is also what the athlete gets
-     * with scripting off.
-     */
-    /**
-     * Has Hybrx write this schedule.
-     *
-     * <p>On a schedule that already has exercises this <em>appends</em>: the first day it writes goes
-     * into this one, after what is there, and any further day becomes a new schedule. Nothing is
-     * deleted, but nothing said so either — the card read "no schedule yet?" while doing it. So the
-     * card now says what will happen and asks, and the answer is required here as well as in the
-     * markup: a required checkbox is a reminder, not a check, and a request that skipped the page
-     * would have mixed somebody's own exercises with the coach's without a word.
-     */
-    @PostMapping("/plans/{planId}/write")
-    public String write(@PathVariable UUID planId, @ModelAttribute AthleteIntakeForm intake,
-            @RequestParam(required = false) Integer days,
-            @RequestParam(defaultValue = "false") boolean appendConfirmed,
-            RedirectAttributes redirect) {
+    /*
+      QUI C'ERA "SCRIVILA TU", e se n'e' andato con la carta che lo chiamava.
 
-        UUID userId = currentUser.get().id();
-        boolean hasExercises = plans.find(userId, planId)
-                .map(plan -> !plan.exercises().isEmpty())
-                .orElse(false);
-        if (hasExercises && !appendConfirmed) {
-            redirect.addFlashAttribute("scanError", "plan.write.error.notConfirmed");
-            return "redirect:/plans/" + planId;
-        }
-        // Stored before the schedule is asked for, not after: what the athlete just declared is what
-        // the schedule has to be written around, and it has to survive the request either way - a
-        // provider that times out must not also lose the injury they typed.
-        users.saveIntake(userId, intake);
-        GymPlanWriter.Written written = writer.write(userId, planId,
-                days == null ? writer.suggestedDays(userId) : days);
+      Scriveva sulla scheda aperta: il primo giorno in fondo a quello che c'era gia' - da cui la
+      spunta di conferma - e gli altri giorni come schede nuove. Adesso la proposta si chiede mentre
+      la scheda si crea, non dopo averne creata una vuota, e non scrive niente finche' l'atleta non
+      preme "Crea scheda": vedi draftPlan() qui sopra.
 
-        if (written.failed()) {
-            redirect.addFlashAttribute("scanError", written.errorKey());
-            return "redirect:/plans/" + planId;
-        }
-        redirect.addFlashAttribute("successKey", "plan.write.done");
-        redirect.addFlashAttribute("successArgs", written.days());
-        return written.days() > 1 ? "redirect:/plans" : "redirect:/plans/" + planId;
-    }
+      GymPlanWriter.write resta, e non e' avanzo: la usa l'onboarding, che di schede ne crea davvero
+      piu' di una in un colpo solo.
+    */
+
 
     /**
      * Reads the uploads into memory, once.
@@ -303,12 +393,13 @@ public class TrainingPlanController {
      * and what the form itself did before the field existed.
      */
     @PostMapping("/plans/{planId}/exercises")
-    public String addExercise(@PathVariable UUID planId, @RequestParam String name,
+    public String addExercise(@PathVariable UUID planId, @RequestParam("exerciseName") String name,
             @RequestParam(required = false) String notes,
             @RequestParam(required = false) Integer sets, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
         plans.addExercise(currentUser.get().id(), planId, name, notes, sets);
+        model.addAttribute("savedKey", "saved.exercise");
         return answer(planId, null, htmx, model);
     }
 

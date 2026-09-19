@@ -1,7 +1,7 @@
 # Deployment guide
 
 This is the authoritative guide for running Hybrx in production. It covers current product behaviour,
-privacy/account controls, infrastructure, backups, Railway/VPS configuration, verification and
+privacy/account controls, infrastructure, backups, Railway configuration, verification and
 provider integrations.
 
 Historical documents under `docs/` may describe features that existed earlier or design decisions
@@ -85,57 +85,27 @@ normal starting topology.
 
 ---
 
-## 3. VPS deployment with Docker Compose
+## 3. There is one deployment path, and it is Railway
 
-A small Linux VPS is the simplest deployment when you are comfortable operating PostgreSQL yourself.
-Keep PostgreSQL (5432) and the management port (9091) private; expose only SSH and HTTP/HTTPS.
+**Removed on 2026-09-17: the VPS topology and both Compose files.** `compose.yml` (Caddy, app, db),
+`compose.dev.yml` (the development database) and `deploy/Caddyfile` are gone, and so is this section's
+former content — server preparation, DNS, `git clone` into `/opt/hybrx`, `docker compose up -d --build`.
 
-### 3.1 Prepare the server
+The reason is not that it did not work. It is that it was a second production topology nobody was
+running: two sets of instructions to keep true, two places for a setting to be right in one and stale
+in the other, and a security finding (`M-12`, a development database published on `0.0.0.0` with
+credentials committed to the repository) that existed only because the unused half was there to
+contain it. On a project operated by one person, the guide that describes a deployment nobody performs
+is the guide that is wrong when somebody finally performs it.
 
-```bash
-apt update && apt upgrade -y
-curl -fsSL https://get.docker.com | sh
+**Docker did not go away, and could not.** Railway builds the `Dockerfile`; the integration tests need
+a daemon for the TimescaleDB image. What went away is Compose.
 
-ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw enable
-```
+Read **§6** for the deployment, and **§5** for running on your own machine. Section numbers below are
+unchanged on purpose — the cross-references into this file from `.env.example`, `docs/` and the audit
+all point at numbers, and renumbering would have broken every one of them silently.
 
-### 3.2 DNS
-
-Create an A/AAAA record for the application domain before starting the reverse proxy. Verify that the
-name resolves to the server before requesting a certificate.
-
-### 3.3 Clone and configure
-
-```bash
-git clone https://github.com/lucazefferi/hybrx.git /opt/hybrx
-cd /opt/hybrx
-cp .env.example .env
-nano .env
-```
-
-Never commit `.env` or real credentials. `.env.example` contains variable names and generation
-instructions only.
-
-For the Compose deployment, set at least the domain/certificate values and a strong database
-password. Add OpenAI/Strava variables only for the features you actually enable.
-
-### 3.4 Start/update
-
-```bash
-docker compose up -d --build
-docker compose logs -f app
-```
-
-For later releases:
-
-```bash
-cd /opt/hybrx
-git pull
-docker compose up -d --build
-```
+If the VPS path is ever wanted back, it is in the history rather than lost: `git show 7048b5e:compose.yml`.
 
 ## Memory, and why the JVM has an explicit -Xmx
 
@@ -212,39 +182,69 @@ and an empty table here is the healthy state, not a sign the feature is not work
 A production deployment is not ready for real user data until backup **and restore** have been tested.
 Back up both the database and the original `.FIT` storage.
 
-Example database dump:
+Example database dump. The connection string is the Postgres service's own, read from Railway rather
+than typed here — it rotates, and a copy in a crontab is a credential nobody remembers having made:
 
 ```bash
-30 2 * * * cd /opt/hybrx && docker compose exec -T db \
-  pg_dump -U hybrx -Fc hybrx > /backups/hybrx-$(date +\%F).dump
+30 2 * * * pg_dump -Fc "$HYBRX_DATABASE_URL" > /backups/hybrx-$(date +\%F).dump
 ```
 
-Copy backups off the application host. A backup on the same disk as the database does not protect
-against disk/server loss.
+Copy backups off the machine that made them. A backup on the same disk as the database does not
+protect against disk or server loss, and one that only ever lived on the deploy host does not protect
+against losing the host.
 
 Test restoring regularly, for example into a disposable database:
 
 ```bash
-docker compose exec -T db pg_restore -U hybrx -d aicoach_test --clean < backup.dump
+pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < backup.dump
 ```
 
-Also back up the `fit_storage` volume (or the platform volume mounted at `/data/fit`). It contains the
-original uploaded `.FIT` source files; losing it can leave database summaries intact while removing
-the source material needed for reprocessing/recovery.
+Also back up the platform volume mounted at `/data/fit`. It contains the original uploaded `.FIT`
+source files; losing it can leave database summaries intact while removing the source material needed
+for reprocessing/recovery.
+
+> **2026-09-17.** These two commands used to run through `docker compose exec -T db` against a VPS
+> that no longer exists. A backup procedure that names a container nobody runs is worse than none: it
+> reads like a solved problem.
 
 ---
 
 ## 5. Local development and verification
 
 ```bash
-docker compose -f compose.dev.yml up -d
+cp .env.example .env
+
+docker run -d --name hybrx-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_DB=hybrx -e POSTGRES_USER=hybrx -e POSTGRES_PASSWORD=hybrx \
+  -v hybrx_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
+
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-The app is available at `http://localhost:8080`.
+The app is available at `http://localhost:8080`. Stop and start the database with
+`docker stop hybrx-db` / `docker start hybrx-db`; the data is in the named volume and survives both.
 
-`.env` is a Docker Compose feature and is not automatically read by a Maven-launched Spring Boot
-process. Export provider keys into the shell for local runs when needed.
+**`127.0.0.1:` in front of the port is not decoration.** `-p 5432:5432` binds every interface, and
+Docker writes its own iptables rules ahead of the host firewall, so the database would be reachable
+by anyone on the same network — a coffee-shop network included — with the credentials printed above.
+That was finding `M-12` of the September 2026 audit, against the Compose file this command replaced.
+
+**`.env` is read, and only under the `local` profile.** `application-local.properties` imports it
+with `spring.config.import=file:.env[.properties]`. This guide said the opposite until 2026-09-17
+("`.env` is a Docker Compose feature and is not automatically read by a Maven-launched Spring Boot
+process") and told you to export keys into the shell; that was true then and is false now.
+
+Two consequences worth knowing:
+
+- The import is **not** marked `optional:`, so a missing `.env` stops the application under an
+  `APPLICATION FAILED TO START` banner with `Config data resource 'file [.env]' via location
+  'file:.env[.properties]' does not exist` — which names the file. Left optional, the same mistake
+  surfaced as `'url' must start with "jdbc"` from Hikari, which names nothing: the binder leaves a
+  placeholder it cannot resolve as literal text rather than failing on it.
+- `DB_URL`, `DB_USER` and `DB_PASSWORD` have no defaults. Start any profile other than `local`
+  without them in the real environment and the application stops during start-up. That is deliberate:
+  the old default pointed at `localhost:5432`, which let a wrong profile come up against whatever
+  database happened to be there.
 
 Run verification with:
 
@@ -252,9 +252,13 @@ Run verification with:
 mvn verify
 ```
 
-Integration tests require Docker/Testcontainers; environments without Docker may skip them. Before a
-public production launch, run the complete integration suite against the real database extensions at
-least once.
+`mvn test` needs no Docker. `mvn verify` adds six integration classes — `SchemaMigrationIT`,
+`WebSecurityIT`, `ActivityIsolationIT`, `ImportPipelineIT`, `MemoryPersistenceFlowIT`,
+`RegistrationIT` — which start the TimescaleDB image through Testcontainers. **Without a running
+daemon they skip themselves silently**, and what goes with them is the only check that the migrations
+apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B verify` on every push,
+so the cover is not lost, only moved to after the push. With `ddl-auto=validate`, a migration that is
+wrong is not a red test — it is an application that will not boot.
 
 ---
 
@@ -753,7 +757,6 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 | Strava stops importing | Check OAuth connection, public base URL, subscription reconciliation and logs |
 | `.FIT` files disappear after deploy | Verify the persistent `/data/fit` volume mount |
 | Restore needed | Restore database backup and matching `.FIT` storage backup, then verify application integrity |
-
 
 ## Native health pilot (2026-09-15)
 

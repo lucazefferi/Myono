@@ -43,6 +43,141 @@
     </div>
 
     <!--/*
+      ---------- le gare segnate ----------
+
+      "«Prepara una gara» deve diventare «Preparazione gare», e se aperto deve mostrare un recap
+      delle gare fissate e dei piani attualmente in essere."
+
+      La pagina era un modulo e basta. Con il nome al plurale la domanda che si prende in carico non
+      e' piu' "come apro un piano" ma "a che punto sono", e la risposta sono due elenchi: cosa ho
+      segnato, e cosa sto seguendo. Il modulo resta, sotto: e' una delle cose che si fanno qui, non
+      piu' l'unica.
+
+      LA STESSA RIGA DELLA HOME, frammento compreso. "Stesso formato di quello in homepage" era gia'
+      stato chiesto una volta per le date segnate, ed e' la ragione per cui eventRow e' un frammento:
+      una seconda scrittura della stessa riga diverge al primo ritocco, e quello della home e' gia'
+      passato per tre correzioni - il formato della data, il conto dei giorni, e il fatto che
+      toccandola si apre la correzione invece del mese.
+
+      E porta al modulo di correzione: e' anche il modo di togliere una gara doppia, che e' quello
+      che succede aprendo due volte lo stesso piano con lo stesso nome.
+    */-->
+    <section class="card programme-races" id="gare" th:if="${races != null and !races.isEmpty()}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{programme.races.heading}">Races you have marked</h2>
+            </div>
+        </div>
+        <!--/*
+          ---------- e il comando per toglierne una, che adesso e' dentro al riquadro ----------
+
+          "Opzione «elimina evento», sempre con richiesta di conferma."
+
+          C'era, ed e' rimasto; e' cambiato dove sta. Era un "Elimina la gara" a piena riga SOTTO al
+          riquadro, perche' il riquadro era un collegamento e un bottone dentro a un <a> e' markup
+          non valido. Il risultato era che la stessa gara si toglieva in due modi diversi a seconda
+          della pagina: qui con un bottone scritto, sulla home aprendo la correzione e scorrendo fino
+          a "Togli" in fondo al modulo.
+
+          "Togli l'opzione elimina gara da li', applica stessa X e modifica: IL BOX DEVE ESSERE
+          IDENTICO." E lo e' perche' e' lo stesso frammento - la X e la voce "Modifica" stanno dentro
+          eventRow, quindi non c'e' niente da tenere allineato fra questa pagina e la home.
+
+          Resta solo il "da dove": "programma" e non un indirizzo, cosi' chi sta facendo pulizia in
+          questo elenco ci torna dentro invece di atterrare sulla home.
+        */-->
+        <ul class="programme-race-list">
+            <li class="programme-race-row" th:each="race : ${races}">
+                <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'programma')}"></th:block>
+            </li>
+        </ul>
+    </section>
+
+    <!--/*
+      ---------- i piani, e come si elimina uno ----------
+
+      "Attualmente non esiste possibilita' di cancellare un piano di allenamento prolungato, e piu'
+      piani di allenamento generano piu' allenamenti che si sovrappongono agli altri. Devo poter
+      eliminare un piano di allenamento e conseguentemente tutti gli allenamenti programmati in quel
+      piano devono sparire ovunque."
+
+      ERANO INVISIBILI, ed e' meta' del difetto. Aprire un piano nuovo abbandona quello di prima - un
+      blocco aperto alla volta - ma le sedute che il primo aveva gia' scritto in agenda restano dove
+      sono, deliberatamente: un programma che finisce non puo' cancellare le sedute che l'atleta ha
+      gia' davanti. Quella scelta prevedeva il piano che FINISCE, non quello che si SOSTITUISCE. Con
+      due programmi addosso allo stesso mese, il calendario mostrava un allenamento al giorno per
+      novembre intero e nessuna pagina diceva da dove venissero.
+
+      IN CIMA E SEMPRE, in tutti e due i rami della pagina: chi ha il calendario pieno di piani
+      abbandonati NON ha un blocco aperto, quindi qui sotto trova il modulo per aprirne un altro. Se
+      l'elenco stesse dentro il ramo del programma, la persona che ne ha bisogno sarebbe l'unica a
+      non vederlo.
+
+      E DICE I NUMERI, non solo i nomi: "42 allenamenti in calendario" e' l'informazione che fa
+      riconoscere il piano di troppo. Senza, l'elenco direbbe che ci sono tre piani e non quale dei
+      tre sta riempiendo il mese.
+    */-->
+    <section class="card programme-plans" id="piani" th:if="${plans != null and !plans.isEmpty()}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{programme.plans.heading}">Your plans</h2>
+            </div>
+        </div>
+        <p class="muted" th:text="#{programme.plans.intro}">
+            Every plan writes its sessions into your calendar. Delete one and they go.
+        </p>
+
+        <ul class="programme-plan-list">
+            <li class="programme-plan" th:each="plan : ${plans}">
+                <div class="programme-plan-what">
+                    <p class="programme-plan-goal">
+                        <span th:with="key=${'programme.goal.' + plan.goalKey()}"
+                              th:text="${#messages.msg(key)}">Hyrox</span>
+                        <!--/* "In corso" e non un colore soltanto: dei tre piani in elenco uno solo
+                             e' quello che l'atleta sta seguendo, ed e' l'unico che eliminando si
+                             perde qualcosa di voluto. */-->
+                        <span class="programme-plan-now" th:if="${plan.active()}"
+                              th:text="#{programme.plans.active}">in corso</span>
+                    </p>
+                    <p class="programme-plan-when" th:text="#{programme.raceOn(${plan.raceLabel()})}">
+                        Race on 6 December 2026
+                    </p>
+                    <!--/* Il conto passa da una chiave con choice: "1 allenamenti" arriva sullo
+                         schermo di qualcuno il giorno in cui un piano ne tiene uno solo. */-->
+                    <p class="programme-plan-count" th:text="#{programme.plans.upcoming(${plan.upcoming()})}">
+                        42 sessions in your calendar
+                    </p>
+                    <p class="programme-plan-kept" th:if="${plan.done() > 0}"
+                       th:text="#{programme.plans.done(${plan.done()})}">
+                        3 already done; those stay.
+                    </p>
+                </div>
+                <!--/*
+                  LA CONFERMA E' QUELLA DI CASA, con le sue parole.
+
+                  "Se uno schiaccia elimina mostra alert «eliminando questo piano di allenamento
+                  eliminerai tutti gli allenamenti correlati, sei sicuro?» e bottoni «no, tienilo» e
+                  «si, eliminalo»."
+
+                  Il dialogo esiste gia' ed e' uno per tutta l'applicazione (vedi layout.html): non
+                  si puo' scrivere un onclick, la policy lo scarterebbe senza dire niente. Quello che
+                  mancava erano le PAROLE dei due bottoni, che erano "Annulla" e "Conferma" per tutti.
+                  Qui arrivano dal bottone premuto - e restano scritte accanto alla domanda che
+                  accompagnano, invece che in un file di script.
+                */-->
+                <form th:action="@{/programma/elimina}" method="post" class="programme-plan-delete">
+                    <input type="hidden" name="piano" th:value="${plan.id()}">
+                    <button class="btn btn-danger" type="submit"
+                            th:attr="data-confirm=#{programme.plans.confirm},
+                                     data-confirm-yes=#{programme.plans.confirm.yes},
+                                     data-confirm-no=#{programme.plans.confirm.no}"
+                            th:text="#{programme.plans.delete}">Delete</button>
+                </form>
+            </li>
+        </ul>
+    </section>
+
+    <!--/*
       ---------- il modulo, per chi non ha ancora un blocco ----------
 
       "L'utente definisce la destinazione, Hybrx calcola il percorso." Cinque campi, e tre di questi
@@ -60,6 +195,12 @@
                 <h2 class="card-h" th:text="#{programme.setup.heading}">Ask for a programme</h2>
             </div>
         </div>
+        <!--/* Il titolo dice cosa si fa qui, questa riga dice di quali date sta parlando - e sono
+             quattro casi molto diversi fra loro apposta: due aprono un programma e due no, quindi si
+             vede subito che il modulo serve anche a chi non ha nessuna gara da preparare. */-->
+        <p class="muted" th:text="#{programme.setup.heading.hint}">
+            For example a Hyrox, a test that matters, surgery, or getting back to racing.
+        </p>
 
         <form class="programme-setup" th:action="@{/programma/apri}" method="post">
             <!--/*
@@ -101,7 +242,7 @@
             <fieldset class="programme-when">
                 <legend th:text="#{programme.setup.when}">Your race</legend>
 
-                <label for="race-on" th:text="#{programme.setup.raceOn}">Race day</label>
+                <label for="race-on" th:text="#{event.field.day}">The day</label>
                 <input type="date" id="race-on" name="raceOn" required
                        th:value="${suggestedRace}">
                 <!--/* Attaccata alla data e non in fondo al riquadro: parla di lei - "fra dodici
@@ -117,12 +258,53 @@
                   modo di ritrovarsi due nomi per la stessa domenica.
                 */-->
                 <th:block th:unless="${fromEvent}">
-                    <label for="race-name" th:text="#{programme.setup.raceName}">Which race</label>
+                    <label for="race-name" th:text="#{event.field.title}">What do you call it</label>
                     <input type="text" id="race-name" name="raceName" maxlength="120" required
                            autocomplete="off"
                            th:attr="placeholder=#{programme.setup.raceName.hint}">
                 </th:block>
             </fieldset>
+
+            <!--/*
+              ---------- che cos'e' questa data ----------
+
+              "L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
+              qualsiasi altra cosa, quindi aggiungi queste opzioni anche li'." Sono i cinque valori di
+              EventKind, gli stessi del riquadro delle date segnate: gara, test, rientro, intervento,
+              altro.
+
+              E NON TUTTE APRONO UN PROGRAMMA. EventKind.deservesAPlan() lo dice da prima di questo
+              modulo, con la sua ragione accanto: davanti a una gara e a un test ci si allena, mentre
+              un intervento e' una data DA CUI ci si allontana e un rientro un punto da cui si
+              riparte piano - e offrire dodici settimane di preparazione a chi ha appena segnato
+              un'operazione e' il tipo di domanda che fa chiudere l'applicazione. Quindi su quei tre
+              questo modulo fa una cosa sola, e la fa bene: fissa la data.
+
+              LA REGOLA STA IN JAVA, E QUI CI ARRIVA. data-plan-kinds e' l'elenco dei tipi che un
+              programma ce l'hanno, scritto dal controller leggendo deservesAPlan(): app.js nasconde i
+              campi del programma per tutti gli altri. Senza, la stessa regola starebbe in due posti e
+              il giorno in cui cambia ne cambierebbe una sola - e' il motivo per cui il server decide
+              comunque, da solo, senza fidarsi di cosa era visibile sullo schermo.
+
+              I CAMPI RESTANO NEL MARKUP e li nasconde lo script, come la disciplina nel modulo delle
+              date: senza JavaScript si vedono tutti e funziona lo stesso, perche' a decidere e' il
+              controller e non cosa era acceso.
+            */-->
+            <label for="setup-kind" th:text="#{event.field.kind}">What is it</label>
+            <select id="setup-kind" name="kind" required data-programme-kind
+                    th:attr="data-plan-kinds=${planKinds}">
+                <option th:each="k : ${T(app.hybrx.model.EventKind).values()}"
+                        th:value="${k.name()}"
+                        th:selected="${fromEvent != null
+                                       ? k.name() == fromEvent.kind().name()
+                                       : k.name() == 'RACE'}"
+                        th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</option>
+            </select>
+            <p class="programme-help" th:text="#{programme.setup.kind.help}">
+                A race or a test gets a programme. Anything else just goes on the calendar.
+            </p>
+
+            <div data-programme-plan-fields>
 
             <fieldset class="programme-goals">
                 <legend th:text="#{programme.setup.goal}">Which race</legend>
@@ -249,7 +431,13 @@
                 So week one is not a jump.
             </p>
 
-            <button class="btn btn-primary" type="submit"
+            </div>
+
+            <!--/* Due parole diverse per due cose diverse: "costruisci il programma" su una gara,
+                 "fissa la data" su un rientro. Il ripiego e' la prima, cioe' quello che il modulo fa
+                 senza script e quello per cui ci si arriva quasi sempre. */-->
+            <button class="btn btn-primary" type="submit" data-programme-submit
+                    th:attr="data-mark-label=#{programme.setup.submit.mark}"
                     th:text="#{programme.setup.submit}">Build my programme</button>
         </form>
     </section>
@@ -258,6 +446,29 @@
       ---------- il programma, una settimana alla volta ----------
     */-->
     <th:block th:if="${generatorOn and cycle != null and week != null}">
+
+    <!--/*
+      ---------- sfogliare le settimane senza perdere il punto in cui si era ----------
+
+      "Quando visioni un piano per confermarlo, passando da una settimana all'altra ricarica la
+      pagina dall'inizio: no, deve mantenere la stessa posizione della schermata."
+
+      Aveva ragione ed era proprio cio' che succedeva: ogni settimana e' un link con il suo
+      ?settimana=N, e un link e' un caricamento di pagina, che riparte dalla cima. Chi sta
+      controllando il piano prima di confermarlo sfoglia dodici settimane di fila, e a ogni passo si
+      ritrovava in testa alla pagina con la settimana tre schermate piu' giu'.
+
+      Adesso i link chiedono lo stesso indirizzo in HTMX e rimpiazzano SOLO questo blocco, che e'
+      tutto cio' che cambia con la settimana: la striscia delle dodici, la settimana aperta, e i due
+      campi nascosti che dicono su quale settimana agiscono il salvataggio e il feedback. HTMX non
+      scorre da nessuna parte dopo uno scambio, quindi la schermata resta dov'e'.
+
+      I LINK RESTANO LINK. th:href non se n'e' andato: senza script si sfoglia come prima - una
+      pagina alla volta, dalla cima, che e' il comportamento vecchio e non un guasto - e ogni
+      settimana conserva un indirizzo che si puo' mandare a qualcuno. hx-push-url lo tiene vero
+      anche con lo script acceso, cosi' il tasto indietro del telefono fa ancora quello che deve.
+    */-->
+    <div id="programme-week" th:fragment="week">
 
         <section class="card programme-head">
             <div class="card-head">
@@ -280,6 +491,8 @@
             <ol class="programme-strip">
                 <li th:each="one : ${weeks}">
                     <a th:href="@{/programma(settimana=${one.week().number()})}"
+                       th:hx-get="@{/programma(settimana=${one.week().number()})}"
+                       hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                        th:classappend="${one.week().number() == shown} ? 'programme-chip-on' : ''"
                        class="programme-chip"
                        th:attr="data-phase=${one.week().phaseKey()},
@@ -400,6 +613,8 @@
                     <th:block th:if="${shown > 1}">
                         <a class="programme-step"
                            th:href="@{/programma(settimana=${shown - 1})}"
+                           th:hx-get="@{/programma(settimana=${shown - 1})}"
+                           hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                            th:text="#{programme.nav.previous}">‹ Previous</a>
                     </th:block>
                     <span class="programme-step is-off" th:if="${shown <= 1}"
@@ -408,6 +623,8 @@
                     <th:block th:if="${shown < weeks.size()}">
                         <a class="programme-step"
                            th:href="@{/programma(settimana=${shown + 1})}"
+                           th:hx-get="@{/programma(settimana=${shown + 1})}"
+                           hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                            th:text="#{programme.nav.next}">Next ›</a>
                     </th:block>
                     <span class="programme-step is-off" th:if="${shown >= weeks.size()}"
@@ -415,6 +632,8 @@
                 </div>
                 <a class="programme-today" th:if="${shown != todayWeek}"
                    th:href="@{/programma(settimana=${todayWeek})}"
+                   th:hx-get="@{/programma(settimana=${todayWeek})}"
+                   hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                    th:text="#{programme.nav.today}">This week</a>
             </nav>
 
@@ -492,6 +711,8 @@
                         th:text="#{programme.feedback.send}">Send</button>
             </form>
         </section>
+
+    </div>
 
         <form th:action="@{/programma/chiudi}" method="post" class="programme-close">
             <button class="btn btn-quiet" type="submit"

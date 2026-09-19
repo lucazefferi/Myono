@@ -38,9 +38,10 @@ COPY --from=build --chown=appuser:appuser /app/application/ ./
 #
 # There is deliberately no VOLUME instruction. Railway rejects the build
 # outright - "docker VOLUME at line 33 is not supported, use Railway Volumes" -
-# and it was never doing any work here: compose.yml mounts fit_storage at this
-# path, and Railway mounts its own volume, so the declaration only ever created
-# an anonymous volume nobody wanted.
+# and it was never doing any work here: Railway mounts its own volume at this
+# path, so the declaration only ever created an anonymous volume nobody wanted.
+# (It had a second reader once - compose.yml mounted fit_storage here - and that
+# file was deleted on 2026-09-17 with the VPS path.)
 RUN mkdir -p /data/fit && chown -R appuser:appuser /data
 
 USER 1001
