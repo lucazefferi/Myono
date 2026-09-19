@@ -42,8 +42,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
  *
  * <p><b>Chiesto così:</b> <i>"l'utente deve anche potersi preparare per un rientro nella corsa, un
  * intervento o qualsiasi altra cosa, quindi aggiungi queste opzioni anche lì"</i> — cioè i cinque
- * valori di {@link EventKind}, nel modulo che adesso si chiama <i>«Fissa una gara o un evento
- * particolare»</i>.
+ * valori di {@link EventKind}, nel modulo che adesso si chiama <i>«Fissa una gara o un evento»</i>.
  *
  * <p><b>E non tutte aprono dodici settimane.</b> {@link EventKind#deservesAPlan()} lo dice da prima
  * di questo modulo, con la sua ragione accanto: un intervento è una data <em>da cui</em> ci si
