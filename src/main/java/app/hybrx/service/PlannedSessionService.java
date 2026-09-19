@@ -125,74 +125,66 @@ public class PlannedSessionService {
     }
 
     /**
-     * The week as day rows, Monday first.
+     * La settimana come sette colonne, dal lunedi' alla domenica.
      *
-     * <p>The agenda has always been a list, which answers "what have I got planned" and not the
-     * question an athlete actually asks it — "which day is free". A list of four sessions does not
-     * say which three days are empty; seven rows say it by construction, because a day with nothing
-     * in it is a row with nothing in it and cannot claim otherwise. It is the same trick the proposed
-     * week uses one card up, and Davide asked for the agenda to work the same way.
+     * <p>L'agenda e' sempre stata una lista, che risponde a "cosa ho in programma" e non alla domanda
+     * che un atleta le fa davvero — "quale giorno e' libero". Una lista di quattro sedute non dice
+     * quali tre giorni sono vuoti; sette colonne lo dicono per costruzione.
      *
-     * <p><b>Da oggi alla domenica.</b> Questa griglia partiva da oggi, poi e' stata fatta partire dal
-     * lunedi' dopo un <i>"NO!"</i> — una griglia che scorre non ha dentro una settimana, e chi
-     * guardava di sabato non vedeva le quattro sedute che l'avevano fatta — e adesso riparte da oggi:
-     * <i>"i giorni passati eliminali da questa vista nelle attivita' programmate, non ha senso vedere
-     * cose scadute"</i>.
+     * <p><b>Sette, e tutte e sette.</b> Questa griglia e' partita dal lunedi', poi da oggi — <i>"i
+     * giorni passati eliminali da questa vista, non ha senso vedere cose scadute"</i> — e adesso
+     * torna al lunedi': <i>"mostra sempre settimana intera con attivita' completate come in
+     * homepage"</i>.
      *
-     * <p>Non e' un'oscillazione: e' cambiato cosa c'e' intorno. Allora questa era l'unica schermata
-     * dove una settimana si vedeva intera; adesso la settimana sta sulla home — sette colonne con le
-     * spunte e le croci — e sopra questa lista c'e' il calendario del mese. Il bilancio ha due posti
-     * suoi, e questa pagina e' tornata a essere quello che il suo titolo dice: le attivita'
-     * <em>programmate</em>, cioe' quelle su cui si puo' ancora fare qualcosa. Un giorno passato qui
-     * dentro non si puo' ne' spostare ne' annullare.
+     * <p>Non e' un'oscillazione, ed e' la terza volta che questa riga si muove, quindi vale la pena
+     * dire cosa e' cambiato: <b>quello che c'e' dentro un giorno passato</b>. Quando i passati sono
+     * stati tolti, una colonna di martedi' mostrava la seduta programmata — un cerchio che si poteva
+     * toccare, trascinare, saltare, e che non serviva piu' a niente: <i>una riga che occupa spazio e
+     * rifiuta ogni gesto</i>. Adesso un giorno passato non mostra piu' il programma: mostra
+     * <b>cosa e' successo</b>, le stesse sagome della striscia della home, con la spunta su quello
+     * che e' stato fatto e il segno su quello che non e' stato fatto. Non e' una riga scaduta, e' un
+     * consuntivo — e con il consuntivo davanti si decide dove mettere quello che resta.
      *
-     * <p>Se un giorno il bilancio sparisse da quei due posti, la griglia andrebbe fatta ripartire dal
-     * lunedi'.
+     * <p><b>L'esito lo calcola {@code oneWeek}, la stessa funzione della striscia della home.</b> Non
+     * e' economia: e' l'unico modo perche' i due disegni della stessa settimana non si contraddicano.
+     * La regola per cui un allenamento registrato lo stesso giorno nella stessa disciplina chiude una
+     * seduta vale a tempo di lettura, e riscriverla qui vorrebbe dire due regole che divergono al
+     * primo ritocco — con l'agenda che barra di rosso una corsa che la home spunta.
+     *
+     * <p>Ne viene anche l'altra meta' della richiesta, gratis: gli allenamenti <b>non programmati</b>
+     * compaiono, perche' {@code oneWeek} li conta. Era gia' stato riportato altrove con le stesse
+     * parole — <i>"a calendario non risulta l'allenamento non programmato che ho fatto ieri"</i>.
      */
     @Transactional(readOnly = true)
     public List<AgendaDay> week(UUID userId) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(today);
-        // Sette righe, sempre. Nel fine settimana ne comparivano quattordici, per dare un posto dove
-        // atterrare a chi stava programmando la settimana dopo; adesso quel posto e' il calendario
-        // del mese qui sotto, che lo mostra tutto invece di sette giorni scelti dal giorno in cui
-        // capita di guardare. Chiesto cosi': "la settimana prossima deve mostrare calendario del
-        // mese completo".
-        LocalDate last = week.sunday();
-
-        List<PlannedSession> booked = sessions.between(userId, week.monday(), last);
-        List<PlannedSessionView> found = view(userId, booked);
-
         ZoneId zone = clock.zoneOf(userId);
 
+        List<PlannedSession> booked = sessions.between(userId, week.monday(), week.sunday());
+        List<PlannedSessionView> found = view(userId, booked);
+
         /*
-          DA OGGI IN AVANTI, non da lunedi'.
-
-          "I giorni passati eliminali da questa vista nelle attivita' programmate, non ha senso vedere
-          cose scadute."
-
-          QUESTA SCELTA ERA GIA' STATA FATTA E RIBALTATA, e la ragione per cui era stata ribaltata
-          e' scritta qui sopra: una griglia che scorre non ha dentro una settimana, e chi guardava di
-          sabato non vedeva le quattro sedute che l'avevano fatta. Vale la pena sapere perche'
-          stavolta regge.
-
-          E' cambiato cosa c'e' intorno. Allora questa griglia era l'unico posto dove una settimana
-          si vedeva intera; adesso la settimana sta sulla home, sette colonne con le spunte e le
-          croci, e sopra questa lista c'e' il calendario del mese con il conto delle sedute di ogni
-          giorno. Il bilancio ha due posti suoi, e questa pagina e' tornata a essere quello che il
-          suo titolo dice: le attivita' PROGRAMMATE, cioe' quelle su cui si puo' ancora fare
-          qualcosa. Un martedi' passato qui dentro non si puo' ne' spostare ne' annullare: e' una
-          riga che occupa spazio e rifiuta ogni gesto.
-
-          Se un giorno il bilancio sparisse da quei due posti, questa riga andrebbe rimessa.
+          Cosa e' successo in questa settimana, letto una volta e nello stesso modo della home.
+          Serve solo ai giorni passati - davanti non c'e' ancora niente da raccontare - ma si calcola
+          per tutta la settimana perche' oneWeek e' scritta cosi': la settimana e' l'unita', e un
+          allenamento del martedi' puo' chiudere una seduta del martedi' qualunque giorno sia oggi.
         */
+        WeekAtAGlance happened = oneWeek(week, today, zone, found,
+                looseWorkouts(userId, booked, week.monday(), week.sunday(), zone));
+
         List<AgendaDay> days = new ArrayList<>();
-        for (LocalDate day = today; !day.isAfter(last); day = day.plusDays(1)) {
+        for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
             LocalDate dayOfRow = day;
             days.add(new AgendaDay(dayOfRow,
                     found.stream()
                             .filter(session -> session.plannedOn().equals(dayOfRow))
-                            .toList()));
+                            .toList(),
+                    happened.days().stream()
+                            .filter(column -> column.day().equals(dayOfRow))
+                            .findFirst()
+                            .map(WeekAtAGlance.Day::sports)
+                            .orElse(List.of())));
         }
         return days;
     }
@@ -954,11 +946,17 @@ public class PlannedSessionService {
      *                 the point of drawing them
      */
     public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
-            List<app.hybrx.dto.AthleteEventView> events) {
+            List<app.hybrx.dto.AthleteEventView> events,
+            List<WeekAtAGlance.Sport> recorded) {
 
         /** Una colonna senza date segnate, che e' il caso normale. Le attacca {@link #withEvents}. */
         public AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
-            this(day, sessions, List.of());
+            this(day, sessions, List.of(), List.of());
+        }
+
+        public AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
+                List<WeekAtAGlance.Sport> recorded) {
+            this(day, sessions, List.of(), recorded);
         }
 
         /**
@@ -979,7 +977,7 @@ public class PlannedSessionService {
             }
             return new AgendaDay(day, sessions, marked.stream()
                     .filter(event -> event.eventOn().equals(day))
-                    .toList());
+                    .toList(), recorded);
         }
 
         /** Se su questa colonna c'e' una data segnata. */
@@ -999,15 +997,21 @@ public class PlannedSessionService {
         }
 
         /**
-         * Niente in programma <b>e</b> niente segnato.
+         * Niente in programma, niente segnato <b>e</b> niente fatto.
          *
          * <p>La gara conta: una domenica con una gara sopra non e' riposo, ed e' esattamente quello
          * che la colonna diceva. Che poi non ci sia una seduta scritta e' vero e non c'entra - non e'
          * la seduta a mancare, e' la giornata a essere gia' occupata dalla cosa piu' importante del
          * mese.
+         *
+         * <p>E conta anche cio' che e' stato <b>fatto</b>: da quando i giorni passati mostrano il
+         * consuntivo, un lunedi' in cui l'atleta e' andato in palestra senza averlo programmato ha la
+         * sua sagoma nella colonna - e sopra, finche' questa riga guardava solo il programma, la
+         * parola RIPOSO. Visto rendendo, ed e' la stessa bugia che la domenica della gara diceva
+         * prima che le date segnate entrassero in questo conto.
          */
         public boolean isFree() {
-            return sessions.isEmpty() && events.isEmpty();
+            return sessions.isEmpty() && events.isEmpty() && recorded.isEmpty();
         }
 
         public boolean isToday(LocalDate today) {
@@ -1017,10 +1021,10 @@ public class PlannedSessionService {
         /**
          * Un giorno gia' passato.
          *
-         * <p>Da quando la lista parte da oggi non ne arriva piu' nessuno, ed e' vero <b>per
-         * costruzione</b>: il ciclo che la riempie comincia da {@code today}. Il metodo resta perche'
-         * il foglio di stile e il trascinamento lo leggono per sapere dove si puo' lasciare cadere
-         * una seduta, e una risposta sempre falsa e' la risposta giusta - non un ramo morto.
+         * <p>Ne arrivano di nuovo: la griglia riparte dal lunedi'. E' la riga da cui dipendono tre
+         * cose diverse — la colonna mostra il <b>consuntivo</b> invece del programma, non si puo'
+         * lasciarci cadere una seduta (lo legge il trascinamento, da {@code data-past}) e non ha il
+         * "+", perche' all'indietro non si programma.
          */
         public boolean isPast(LocalDate today) {
             return day.isBefore(today);

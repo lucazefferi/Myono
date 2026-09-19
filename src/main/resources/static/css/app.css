@@ -9428,7 +9428,11 @@ body.is-dragging-session * {
    somewhere to plan. Faded rather than removed: nothing here is hidden from anybody, it is just not
    the part being decided. The drag script reads data-past and refuses them as drop targets, so the
    dimming and the behaviour say the same thing. */
-.agenda-day-past { opacity: .55; }
+/* Indietro, ma leggibile. Era .55 quando un giorno passato mostrava il PROGRAMMA - roba scaduta, e
+   l'opacita' diceva "non ci puoi fare niente". Adesso mostra il consuntivo, cioe' una cosa che
+   l'atleta viene qui a guardare: sotto un certo punto non si distingue piu' una spunta da una riga
+   barrata, e la meta' della richiesta si perde. */
+.agenda-day-past { opacity: .78; }
 
 /*
   Il titolo che apre il calendario e il modulo sotto: sono la stessa cosa in due pezzi, e senza una
@@ -9615,6 +9619,41 @@ body.is-dragging-session * {
   pointer-events: none;
 }
 .agenda-item-done { opacity: .6; }
+
+/*
+  ---------- un giorno passato: il consuntivo, non il programma ----------
+
+  "Mostra sempre settimana intera con attivita' completate come in homepage."
+
+  La sagoma resta quella del cerchio della seduta - stessa misura, stesso disegno - perche' e' la
+  stessa settimana vista due volte e due disegni diversi sono due settimane da imparare. Cambia cosa
+  ci si puo' fare: niente presa, niente cursore da trascinamento, niente bordo che si accende al
+  passaggio. Non e' decorazione, e' la meta' della richiesta che questa griglia aveva perso: i giorni
+  passati erano stati tolti proprio perche' mostravano un comando che rifiutava ogni pressione.
+*/
+.agenda-disc-still {
+  cursor: default;
+  touch-action: auto;
+  border-color: var(--line-soft);
+}
+.agenda-day .agenda-disc-still:hover { border-color: var(--line-soft); }
+/* Saltata, o passata senza che succedesse niente: spenta e con la riga in diagonale, la stessa che
+   la striscia della home mette sulle sue - vedi .week-sport-missed, ed e' copiata da li' apposta. */
+/* Spenta nel colore, non nell'opacita': la colonna passata e' gia' in secondo piano tutta insieme,
+   e due velature una sopra l'altra fanno sparire proprio il segno che deve dire "questa non l'hai
+   fatta". */
+.agenda-disc-missed .agenda-disc-icon { position: relative; color: var(--mut2); }
+.agenda-disc-missed .agenda-disc-icon::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mut2);
+  transform: rotate(-18deg);
+}
 /*
   ---------- salva modifiche ----------
 

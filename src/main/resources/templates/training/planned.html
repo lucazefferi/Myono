@@ -283,9 +283,11 @@
           due settimane da imparare. Quella e' da leggere, questa da toccare - identiche a vedersi,
           diverse in cosa succede quando ci si appoggia il dito.
 
-          NON SONO SEMPRE SETTE. La griglia parte da oggi (vedi PlannedSessionService.week): qui si
-          programma, e un martedi' passato non si sposta piu'. Le colonne rimaste si dividono la
-          larghezza, quindi la domenica se ne vede una sola e larga invece di sei vuote.
+          SONO SEMPRE SETTE. "Mostra sempre settimana intera con attivita' completate come in
+          homepage." Erano le colonne da oggi in avanti - qui si programma, e un martedi' passato non
+          si sposta - e al sabato restavano due colonne larghe mezzo schermo che non dicevano niente
+          della settimana appena fatta. Adesso un giorno passato c'e' e non mostra il PROGRAMMA:
+          mostra cosa e' successo, con le stesse sagome della home. Vedi PlannedSessionService.week.
         */-->
         <ul class="agenda-week">
             <!--/*
@@ -359,10 +361,48 @@
                     </span>
                 </span>
 
+                <!--/*
+                  ---------- un giorno passato: cosa e' successo, non cosa era previsto ----------
+
+                  "Mostra sempre settimana intera con attivita' completate come in homepage."
+
+                  Le stesse sagome della striscia della home, e la stessa lettura: la spunta su quello
+                  che e' stato fatto - compreso quello che nessuno aveva programmato - e il segno su
+                  quello che era previsto e non e' successo. L'esito lo calcola PlannedSessionService
+                  con la funzione che disegna la home, perche' due letture della stessa settimana che
+                  si contraddicono sono il difetto peggiore che questa pagina possa avere.
+
+                  NIENTE CERCHIO-ETICHETTA E NIENTE TRASCINAMENTO: qui non c'e' piu' niente da
+                  decidere. Un comando che rifiuta ogni pressione e' peggio di nessun comando, ed e'
+                  esattamente la ragione per cui i giorni passati erano stati tolti da questa griglia.
+                */-->
+                <th:block th:if="${slot.isPast(today)}">
+                    <span th:each="sport : ${slot.recorded()}" class="agenda-item agenda-item-past">
+                        <span class="agenda-disc agenda-disc-still"
+                              th:classappend="${sport.missed()} ? 'agenda-disc-missed' : ''">
+                            <span class="agenda-disc-icon" th:switch="${sport.name()}">
+                                <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                                <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                                <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                                <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                                <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                                <span th:case="*" class="agenda-disc-name"
+                                      th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
+                            </span>
+                            <span class="sr-only"
+                                  th:text="#{'sport.' + ${sport.name()}} + ' - '
+                                           + ${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">Corsa</span>
+                            <span class="agenda-disc-tick" th:if="${sport.done()}"
+                                  aria-hidden="true">&#10003;</span>
+                        </span>
+                    </span>
+                </th:block>
+
                 <!--/* "booked" e non "session": ${session} e' un oggetto di contesto di Thymeleaf, e
                      una variabile di ciclo con quel nome lo copre in silenzio - da li' in giu' ogni
                      espressione leggerebbe la sessione HTTP. */-->
-                <div th:each="booked : ${slot.sessions()}" class="agenda-item"
+                <div th:each="booked : ${slot.sessions()}" th:unless="${slot.isPast(today)}"
+                     class="agenda-item"
                      th:classappend="${booked.isDone()} ? 'agenda-item-done' : ''"
                      th:attr="data-session=${booked.id()}">
                     <!--/*
@@ -482,7 +522,11 @@
             <input type="radio" name="agenda-open" id="agenda-open-none"
                    class="agenda-manage-toggle" th:checked="${openSession == null}">
 
+            <!--/* Nessun pannello per i giorni passati: la loro colonna non ha piu' il cerchio che
+                 lo apre - mostra il consuntivo - e una scheda senza etichetta e' markup che nessuno
+                 puo' raggiungere. */-->
             <th:block th:each="slot : ${agendaWeek}">
+            <th:block th:unless="${slot.isPast(today)}">
             <th:block th:each="booked : ${slot.sessions()}">
 
                 <input type="radio" name="agenda-open" class="agenda-manage-toggle"
@@ -630,6 +674,7 @@
                            th:text="#{planned.session.close}">Close</label>
                 </div>
 
+            </th:block>
             </th:block>
             </th:block>
         </div>

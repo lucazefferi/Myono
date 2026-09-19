@@ -8657,3 +8657,59 @@ dire che dopo aver segnato una data non si viene spediti sul modulo del programm
 il giorno in cui una gara *tolta* dal recap ha avuto il suo ritorno. La stessa famiglia della voce
 61, il giorno dopo averne raccolte sei — ristretta al metodo che segna.
 
+---
+
+## 2026-09-19 (63) — La settimana dell'agenda è intera, e i giorni passati raccontano invece di rifiutare
+
+*«Mostra sempre settimana intera con attività completate come in homepage.»* Con la schermata di un
+sabato: due colonne, sabato e domenica, e nient'altro.
+
+**È la terza volta che questa riga si muove**, e le tre richieste vanno lette insieme perché a prima
+vista si contraddicono:
+
+1. partiva dal lunedì;
+2. *«non mostrare mai attività programmate, eseguite, saltate o scadute in giornate antecedenti la
+   data odierna nella sezione attività programmate, sono inutili»* → parte da oggi;
+3. *«mostra sempre settimana intera con attività completate come in homepage»* → torna al lunedì.
+
+**Non si contraddicono: chiedono cose diverse sullo stesso posto.** Quello che era inutile era il
+*programma* di un giorno andato — un cerchio da toccare, trascinare e saltare che non serviva più a
+niente, cioè una riga che occupa spazio e rifiuta ogni gesto. Quello che è stato chiesto adesso è il
+*consuntivo*, che è la cosa per cui si apre questa pagina di sabato: come è andata la settimana, e
+quindi cosa vale la pena mettere nei giorni che restano.
+
+Quindi un giorno passato **c'è** e mostra le stesse sagome della striscia della home: la spunta su
+quello che è stato fatto, il segno in diagonale su quello che era previsto e non è successo. Niente
+cerchio-etichetta che apre una scheda, niente campo del giorno da salvare, niente «+»: è la
+distinzione che tiene insieme tutte e tre le richieste, e la prova la sorveglia così.
+
+### L'esito lo calcola la funzione che disegna la home
+
+Non è economia di righe: è l'unico modo perché i due disegni della stessa settimana non si
+contraddicano. La regola per cui **un allenamento registrato lo stesso giorno nella stessa disciplina
+chiude una seduta** vale a tempo di lettura, e riscriverla qui vorrebbe dire due regole che divergono
+al primo ritocco — con l'agenda che barra di rosso una corsa che la home spunta.
+
+Ne viene gratis l'altra metà della richiesta: gli allenamenti **non programmati** compaiono, perché
+quella funzione li conta già. Era stato riportato altrove con le stesse parole — *«a calendario non
+risulta l'allenamento non programmato che ho fatto ieri»*.
+
+### Due cose viste solo rendendo
+
+**«Riposo» sopra una palestra fatta.** La colonna scrive RIPOSO quando è libera, e «libera» guardava
+solo il programma e le date segnate: un lunedì di palestra non programmata aveva la sua sagoma sotto
+la parola RIPOSO. È esattamente la bugia che la domenica della gara diceva prima che le date segnate
+entrassero in quel conto — stessa forma, terzo addendo.
+
+**L'opacità dei giorni passati.** Era `.55`, e andava bene quando dicevano «non ci puoi fare niente».
+Sotto quel valore una spunta e una riga barrata non si distinguono più, cioè si perde proprio la
+metà che è stata chiesta. Portata a `.78`: indietro rispetto ai giorni su cui si può ancora agire,
+ma leggibile.
+
+### Cosa resta deliberatamente fuori
+
+Da un giorno passato **non si apre più la scheda della seduta**: non si sposta, non si salta, non si
+cancella. Sono le stesse cose che non si potevano fare prima, con la differenza che adesso non c'è
+nemmeno il comando che le rifiutava. Se un domani servisse correggere all'indietro — «questa in
+realtà l'ho fatta» — il posto è lo storico, non questa griglia.
+

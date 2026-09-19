@@ -59,8 +59,9 @@ class AgendaPageTest {
                 .as("no divider and no second week of rows to divide")
                 .doesNotContain("agenda-week-break");
         assertThat(read(SERVICE))
-                .as("the grid is this week, whatever day it is read on")
-                .contains("LocalDate last = week.sunday();");
+                .as("the grid is this week, whatever day it is read on: Monday to Sunday, and the"
+                        + " day it happens to be read on decides nothing about where it starts")
+                .contains("for (LocalDate day = week.monday(); !day.isAfter(week.sunday());");
 
         // Il calendario e' diventato tre pannelli che si sfogliano - "aggiungi <> per scorrere i
         // mesi, come la settimana in homepage" - quindi le caselle vengono dal mese del ciclo e non
@@ -238,37 +239,46 @@ class AgendaPageTest {
     }
 
     /**
-     * I giorni già passati non ci sono più.
+     * I giorni passati ci sono, e mostrano il consuntivo — non il programma.
      *
-     * <p><b>Chiesto due volte, la seconda senza margini:</b> <i>"non mostrare mai attività
-     * programmate, eseguite, saltate o scadute in giornate antecedenti la data odierna nella sezione
-     * attività programmate, sono inutili"</i>.
+     * <p><b>Questa riga si è mossa tre volte, e le tre richieste vanno lette insieme.</b> Prima
+     * partiva dal lunedì; poi <i>"non mostrare mai attività programmate, eseguite, saltate o scadute
+     * in giornate antecedenti la data odierna nella sezione attività programmate, sono inutili"</i>;
+     * adesso <i>"mostra sempre settimana intera con attività completate come in homepage"</i>.
      *
-     * <p>Questo test sorvegliava il contrario. Le righe dei giorni passati portavano anche gli
-     * allenamenti fatti senza essere stati programmati — servivano perché altrimenti quelle righe
-     * dicevano <i>"riposo"</i> su un giorno in cui l'atleta aveva corso. Tolte le righe, è caduta
-     * anche la ragione per cui quella lettura esisteva: <b>non c'è più nessun giorno passato a cui
-     * mentire</b>.
+     * <p>Non si sono contraddetti: <b>chiedevano cose diverse sullo stesso posto</b>. Quello che era
+     * inutile era il PROGRAMMA di un giorno andato — un cerchio da toccare, trascinare e saltare che
+     * non serviva più a niente, cioè una riga che occupa spazio e rifiuta ogni gesto. Quello che è
+     * stato chiesto adesso è il CONSUNTIVO, che è la cosa per cui si apre la pagina di sabato.
      *
-     * <p>Quindi il test segue, e adesso sorveglia che il codice morto sia rimasto morto: la query,
-     * il tipo che ne portava i risultati e il markup che li disegnava se ne sono andati insieme. Un
-     * pezzo tenuto «per sicurezza» è un pezzo che qualcuno rimette a schermo credendo di riparare una
-     * dimenticanza.
+     * <p>Quindi la prova sorveglia la distinzione, che è la sola cosa che tiene insieme le tre
+     * richieste: sette colonne, e in un giorno passato niente sedute, niente campi da salvare e
+     * niente "+" — solo cosa è successo.
+     *
+     * <p>E continua a sorvegliare che il <b>vecchio impianto</b> non torni: la query dedicata, il
+     * tipo che ne portava i risultati e il markup che li disegnava se ne sono andati, e non servono —
+     * l'esito lo calcola la funzione che disegna la striscia della home. Un pezzo tenuto «per
+     * sicurezza» è un pezzo che qualcuno rimette a schermo credendo di riparare una dimenticanza.
      */
     @Test
-    @DisplayName("i giorni già passati non compaiono, e con loro se n'è andata la lettura che li riempiva")
-    void pastDaysAreGone() throws IOException {
+    @DisplayName("i giorni passati mostrano cosa è successo, non cosa era previsto")
+    void pastDaysAreTheRecordAndNotThePlan() throws IOException {
         assertThat(read(SERVICE))
-                .as("la griglia parte da oggi")
-                .contains("for (LocalDate day = today; !day.isAfter(last); day = day.plusDays(1))");
+                .as("la griglia è la settimana intera")
+                .contains("for (LocalDate day = week.monday(); !day.isAfter(week.sunday());");
         assertThat(read(SERVICE))
-                .as("e la lettura degli allenamenti dei giorni passati non c'è più: senza righe da"
-                        + " riempire era una query per niente")
+                .as("e l'esito viene dalla stessa lettura che disegna la home, non da una seconda"
+                        + " scritta qui: due letture della stessa settimana che si contraddicono"
+                        + " sono il difetto peggiore che questa pagina possa avere")
+                .contains("WeekAtAGlance happened = oneWeek(")
                 .doesNotContain("alreadyShown")
                 .doesNotContain("record DoneRow");
         assertThat(read(PAGE))
-                .as("né il markup che li disegnava")
-                .doesNotContain("agenda-item-actual");
+                .as("né il markup di allora")
+                .doesNotContain("agenda-item-actual")
+                .as("e in un giorno passato non si programma e non si sposta")
+                .contains("th:each=\"booked : ${slot.sessions()}\" th:unless=\"${slot.isPast(today)}\"")
+                .contains("<a class=\"agenda-add\" th:unless=\"${slot.isPast(today)}\"");
     }
 
     /**
