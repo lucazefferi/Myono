@@ -164,7 +164,15 @@ public class TrainingPlanService {
                     if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
                         continue;
                     }
-                    added.addSet(ids.newId(), null,
+                    /*
+                      LE RIPETIZIONI SI SALVANO, e prima no: qui passava null e il campo non esisteva
+                      nemmeno nel modulo. Andava bene finche' la creazione guidata era una scheda
+                      scritta a mano da zero - si battevano i carichi e si andava a memoria sul resto -
+                      e ha smesso di andare bene quando Hybrx ha cominciato a proporla: la proposta e'
+                      fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da' per
+                      scelta. Buttarle via voleva dire consegnare all'atleta la meta' vuota.
+                    */
+                    added.addSet(ids.newId(), clean(set.getReps(), null, 20),
                             decimalOrNull(set.getWeightKg()),
                             shortOrNull(set.getRestSeconds()));
                     addedSets++;

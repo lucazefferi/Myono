@@ -8897,3 +8897,82 @@ nella striscia della settimana come se ci fosse da allenarsi.
 stesse parole del modulo delle date segnate, e la legenda della scatola passa da *«La tua gara»* a
 *«La data che fissi»*. Un rientro a cui si chiede il «giorno della gara» è il genere di dettaglio che
 fa sembrare scritto da una macchina tutto il resto della pagina.
+
+---
+
+## 2026-09-19 (65) — La scheda si crea in tre passi, e Hybrx la propone nel primo
+
+*«Voglio uno step prima di tutto che mi permetta di scegliere che tipo di scheda creare:
+personalizzata o fatta da Hybrx. Se scelgo Hybrx, mi deve proporre una scheda che io poi posso
+modificare nello step successivo. E "fatela scrivere da Hybrx" è presente anche quando apro una
+scheda già creata: lì vorrei toglierlo, la voglio solo quando sto creando una nuova scheda.»*
+
+### Il difetto era dove stava la porta, non cosa faceva
+
+La scrittura di Hybrx viveva in una carta piegata **in cima al costruttore**, cioè su una scheda che
+esiste già. Sbagliata due volte:
+
+- **Chi non ha mai avuto una scheda** — le persone per cui quella funzione è stata scritta — doveva
+  prima creare una scheda vuota per scoprire che qualcuno poteva scrivergliela. La porta per chi
+  parte da zero stava dietro alla cosa che non sapeva fare.
+- **Chi una scheda ce l'ha** se la trovava in cima a ogni visita, e apre quella pagina tre volte a
+  settimana per guardare il nome e gli esercizi.
+
+E faceva una cosa che nessuno si aspettava: **scriveva subito**. Il primo giorno finiva in fondo agli
+esercizi già presenti, gli altri giorni diventavano schede nuove — da cui la spunta di conferma, che
+era il cerotto sopra il fatto che quella carta stava nel posto sbagliato.
+
+### Come sta adesso
+
+Tre passi: **come la vuoi fare**, il nome, la scheda. Il primo è nuovo; gli altri due sono quelli di
+prima, spostati di uno.
+
+Scegliendo Hybrx compaiono le tre domande e un comando che chiede la proposta. La risposta **non
+scrive niente**: `GymPlanWriter.draft` — la stessa fase di proposta che il coach in chat usa già —
+torna le righe, e quelle righe atterrano **dentro ai campi** dei due passi successivi. L'atleta le
+corregge e preme "Crea scheda" come chiunque altro. Finché non la preme, in libreria non c'è niente:
+è la promessa che quella pagina faceva già, e una scrittura a metà strada l'avrebbe rotta.
+
+**Un giorno solo.** `GymPlanWriter` ragiona a N giorni = N schede e questo modulo ne crea una:
+"crea una nuova scheda" è singolare, e un secondo e un terzo giorno nati senza che nessuno li abbia
+visti sono esattamente le schede che poi si cancellano a mano.
+
+**Le ripetizioni adesso si salvano.** Non c'erano nel modulo di creazione e `createStarted` passava
+`null`: andava bene finché la scheda la scriveva l'atleta a mano, ha smesso di andare bene subito,
+perché una proposta di Hybrx è fatta **soprattutto** di ripetizioni e recuperi — i carichi non li dà
+per scelta, e nessuno può dire quanto deve spingere uno sconosciuto. Senza quel campo la proposta
+arrivava svuotata della sua metà utile.
+
+**Il modulo vuoto e la proposta sono lo stesso markup.** `PlanDraftView.blank()` è un esercizio con
+una serie, cioè come la pagina nasceva prima, quindi il frammento cicla e basta: nessun ramo fra
+"proposta" e "vuoto", che sarebbe il ramo provato una volta sola.
+
+**Senza JavaScript funziona.** Il comando è un `<button type="submit" formaction>`, non un bottone
+che vive solo di script: il modulo intero parte verso lo stesso indirizzo e torna la pagina
+ricompilata; con HTMX la richiesta è identica e torna solo il blocco dei due passi. Le due risposte
+le decide il controller, come ovunque qui dentro.
+
+### Quello che se n'è andato
+
+`POST /plans/{id}/write` non ha più nessuno che lo chiami, quindi non c'è più — con le chiavi che
+erano soltanto sue (`plan.write.heading`, `.explain`, `.appendWarn`, `.appendConfirm`, `.days`,
+`.cost`, `.submit`, `.done`, `.error.notConfirmed`). `GymPlanWriter.write` resta e non è un avanzo:
+la usa l'onboarding, che di schede ne crea davvero più di una in un colpo solo.
+
+### Due cose che ha preso il render, e il diff no
+
+**Le carte della scelta erano scritte in maiuscolo spaziato.** Sono `<label>` perché avvolgono un
+radio, e in questo foglio *ogni* `<label>` è condensata, maiuscola, 11,5px e spaziata 1,2 — il
+mestiere giusto per la parola sopra un campo, sbagliato per un titolo con sotto una frase. Si
+leggeva «ME LA SCRIVE HYBRX / TE NE PROPONE UNA DAI TUOI OBIETTIVI…»: tre righe di insegna al posto
+di una spiegazione. È la trappola già scritta in `CLAUDE.md`, e si disegnava benissimo.
+
+**Il recupero proposto non si vedeva.** L'etichetta "Recupero" sta dentro alla pastiglia e lasciava
+diciotto pixel di testo: bastavano a scriverci guardando, non a rileggere un valore arrivato già
+scritto. Da quando la proposta riempie quei campi, un valore invisibile è un valore che l'atleta
+crede di non avere. La riga della serie adesso è su due righe — ripetizioni sopra, carico e recupero
+sotto — e il recupero si prende anche la colonna della X.
+
+`PlanFromHybrxTest` **rende** il frammento invece di leggerlo, che è l'unico modo di trovare le due
+cose che qui rompono in silenzio: una concatenazione storta nei nomi dei campi dà un modulo che si
+invia e non salva niente, e un `#{...}` malformato ferma Thymeleaf a metà pagina con stato 200.

@@ -13,6 +13,10 @@ class PlanCreateWizardTest {
 
     private static final Path LIST = Path.of("src/main/resources/templates/plan/list.html");
     private static final Path WIZARD = Path.of("src/main/resources/templates/plan/new.html");
+    /* I due passi che possono arrivare gia' compilati vivono in un frammento: la pagina li include
+       vuoti, una proposta di Hybrx li rimpiazza pieni. Vedi PlanFromHybrxTest. */
+    private static final Path STEPS =
+            Path.of("src/main/resources/templates/fragments/plan-create.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path CONTROLLER =
@@ -32,15 +36,19 @@ class PlanCreateWizardTest {
                 .contains("th:href=\"@{/plans/new}\"");
     }
 
+    /**
+     * Tre passi: come la vuoi fare, il nome, la scheda. Il primo e' nuovo - fino a qui la strada era
+     * una sola - e gli altri due sono quelli di prima, spostati di uno.
+     */
     @Test
-    @DisplayName("il wizard ha solo nome ed esercizi")
-    void wizardHasTwoStepsOnly() throws IOException {
-        String html = read(WIZARD);
-
-        assertThat(html)
+    @DisplayName("il wizard ha scelta, nome ed esercizi")
+    void theWizardHasThreeSteps() throws IOException {
+        assertThat(read(WIZARD))
                 .contains("data-plan-create-step=\"1\"")
+                .doesNotContain("data-plan-create-step=\"2\"");
+        assertThat(read(STEPS))
                 .contains("data-plan-create-step=\"2\"")
-                .doesNotContain("data-plan-create-step=\"3\"")
+                .contains("data-plan-create-step=\"3\"")
                 .doesNotContain("data-plan-create-step=\"4\"");
     }
 
@@ -53,9 +61,12 @@ class PlanCreateWizardTest {
         assertThat(html)
                 .contains("class=\"plan-add-progress plan-create-progress\"")
                 .contains("class=\"plan-add-progress-dot\"");
+        // Un valore per tappa, e tre tappe: la barra dice "a che punto sono", quindi il numero di
+        // valori e quello dei passi sono la stessa cosa e non due cose da tenere in pari a mano.
         assertThat(css)
                 .contains(".plan-create-progress.plan-add-progress")
-                .contains("--plan-add-progress: 50%;")
+                .contains("--plan-add-progress: 33%;")
+                .contains("--plan-add-progress: 66%;")
                 .contains("--plan-add-progress: 100%;")
                 .doesNotContain(".plan-create-progress::before");
     }
@@ -63,7 +74,7 @@ class PlanCreateWizardTest {
     @Test
     @DisplayName("ogni esercizio e' una card espandibile con nome e numero serie nel sommario")
     void exercisesAreFoldableCards() throws IOException {
-        String html = read(WIZARD);
+        String html = read(STEPS);
         String script = read(JS);
 
         assertThat(html)
@@ -80,13 +91,17 @@ class PlanCreateWizardTest {
     @Test
     @DisplayName("nome note kg e recupero restano nello stesso esercizio")
     void exerciseCardContainsWholeConfiguration() throws IOException {
-        String html = read(WIZARD);
+        String html = read(STEPS);
 
+        // I nomi li compone il ciclo, perche' gli esercizi possono essere quelli che Hybrx propone
+        // e non piu' uno solo. Che poi escano davvero come exercises[0].sets[0].reps lo verifica
+        // PlanFromHybrxTest, rendendo: una stringa concatenata storta si vede solo disegnandola.
         assertThat(html)
-                .contains("name=\"exercises[0].name\"")
-                .contains("name=\"exercises[0].notes\"")
-                .contains("name=\"exercises[0].sets[0].weightKg\"")
-                .contains("name=\"exercises[0].sets[0].restSeconds\"")
+                .contains("'exercises[' + ${exRow.index} + '].name'")
+                .contains("'exercises[' + ${exRow.index} + '].notes'")
+                .contains("+ '].sets[' + ${setRow.index} + '].reps'")
+                .contains("+ '].sets[' + ${setRow.index} + '].weightKg'")
+                .contains("+ '].sets[' + ${setRow.index} + '].restSeconds'")
                 .contains("data-plan-create-add-set")
                 .contains("data-plan-create-add-exercise");
     }
@@ -94,7 +109,7 @@ class PlanCreateWizardTest {
     @Test
     @DisplayName("le serie non hanno una colonna numero")
     void setRowsHaveNoNumberColumn() throws IOException {
-        String html = read(WIZARD);
+        String html = read(STEPS);
         String script = read(JS);
         String css = read(CSS);
 
@@ -106,7 +121,7 @@ class PlanCreateWizardTest {
     @Test
     @DisplayName("la X delle serie e' la stessa X del menu laterale")
     void removeSetUsesTheSharedPlainX() throws IOException {
-        String html = read(WIZARD);
+        String html = read(STEPS);
 
         assertThat(html)
                 .contains("class=\"orb-x plan-create-remove-set\"")
@@ -116,7 +131,7 @@ class PlanCreateWizardTest {
     @Test
     @DisplayName("rimuovi esercizio usa lo stile elimina dell'ultima sessione senza icona cestino")
     void removeExerciseUsesDashboardDeleteStyleWithoutTrashIcon() throws IOException {
-        String html = read(WIZARD);
+        String html = read(STEPS);
         String css = read(CSS);
 
         assertThat(html)
@@ -149,6 +164,8 @@ class PlanCreateWizardTest {
                 .contains("@ModelAttribute PlanSaveForm form")
                 .contains("plans.createStarted(currentUser.get().id(), form)");
         assertThat(service)
+                .as("le ripetizioni si salvano: sono la meta' utile di una proposta di Hybrx")
+                .contains("clean(set.getReps(), null, 20)")
                 .contains("decimalOrNull(set.getWeightKg())")
                 .contains("shortOrNull(set.getRestSeconds())")
                 .contains("clean(row.getNotes(), null, 300)");

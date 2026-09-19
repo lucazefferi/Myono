@@ -12961,14 +12961,21 @@ button.orb-x:active {
 }
 
 /* Stessa barra di .plan-add-progress; cambiano soltanto numero di colonne e percentuale. */
+/* Tre tappe e non piu' due: davanti al nome c'e' la scelta fra scriverla da se' e farsela
+   proporre. La barra sotto arriva a un terzo, a due terzi e in fondo - i valori dicono "a che punto
+   sono", quindi sono tre e non due anche qui. */
 .plan-create-progress.plan-add-progress {
-  --plan-add-progress: 50%;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --plan-add-progress: 33%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 0 28px;
 }
-.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 50%; }
-.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 100%; }
-.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: flex-end; }
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 33%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 66%; }
+.plan-create-wizard[data-step="3"] .plan-create-progress { --plan-add-progress: 100%; }
+/* La prima a sinistra, l'ultima a destra, quella di mezzo al centro: con tre colonne uguali una
+   tappa allineata a sinistra dentro la sua colonna non sta sotto al suo pallino. */
+.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: center; }
+.plan-create-progress.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
 
 .plan-create-step {
   min-width: 0;
@@ -12976,6 +12983,90 @@ button.orb-x:active {
   padding: 0;
   border: 0;
 }
+
+/* ---------- come la vuoi fare: due carte ----------
+
+   La grammatica e' quella delle pastiglie del programma - una <label> che avvolge il radio, la
+   faccia metallica, il bordo dell'accento quando e' scelta - e cambia una cosa sola: qui dentro ci
+   sta anche una riga di spiegazione. Serve: "Hybrx te la scrive" senza dire che poi si corregge e'
+   la promessa che fa premere indietro, e una pastiglia larga quanto due parole non ha dove dirlo.
+
+   Il margine delle <label> del modulo va azzerato, come per le pastiglie: la regola globale
+   `label { margin: 16px 0 8px }` e' scritta per le etichette dei campi, e qui dentro diventerebbe
+   aria fra una carta e l'altra che il gap ha gia' deciso. */
+.plan-create-choice {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 4px;
+}
+.plan-create-choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0;
+  padding: 13px 15px;
+  box-sizing: border-box;
+  /*
+    LA REGOLA GLOBALE DELLE ETICHETTE VA AZZERATA QUI, tutta: ogni <label> della pagina e' condensata,
+    maiuscola, 11,5px e spaziata 1,2 - e' il mestiere delle micro-etichette sopra i campi. Queste due
+    carte sono <label> perche' avvolgono un radio, ma quello che ci sta dentro e' un titolo e una
+    frase, e con quella regola addosso si leggevano "ME LA SCRIVE HYBRX / TE NE PROPONE UNA DAI TUOI
+    OBIETTIVI...": tre righe di maiuscolo spaziato al posto di una spiegazione.
+
+    Niente andava rosso, perche' si disegnava benissimo. E' la trappola gia' scritta in CLAUDE.md -
+    un elemento preso dal vocabolario dei moduli per un lavoro che non e' quello di un modulo deve
+    rimettere a posto la regola globale - e l'ha presa il render, non il diff.
+  */
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.5;
+  --solid: var(--field);
+  background: var(--metal-face);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.plan-create-choice-card:has(input:checked) {
+  border-color: var(--accent-line);
+}
+.plan-create-choice-card input {
+  margin: 0;
+  flex: 0 0 auto;
+  /* Il pallino resta, al contrario delle pastiglie: li' la pastiglia accesa E' la risposta, qui la
+     carta e' alta tre righe e il solo bordo acceso si legge come decorazione. */
+  accent-color: var(--accent);
+}
+.plan-create-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-create-choice-title {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.plan-create-choice-card:has(input:checked) .plan-create-choice-title {
+  color: var(--accent-text);
+}
+.plan-create-choice-copy {
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Le tre domande e il comando che chiede la proposta: compaiono solo scegliendo Hybrx, quindi
+   stanno staccate dalle carte quanto basta a leggersi come la conseguenza della scelta. */
+.plan-create-hybrx { margin-top: 18px; }
+.plan-create-hybrx .intake { margin-top: 0; }
+.plan-create-write { width: 100%; margin-top: 4px; }
+/* L'attesa e' lunga - e' una chiamata al modello - e l'indicatore lo accende HTMX. Centrata sotto
+   il bottone, come la lettura di una foto. */
+.plan-create-wait { justify-content: center; margin-top: 12px; }
 .plan-create-step-title {
   margin-bottom: 8px;
   color: var(--ink);
@@ -13095,12 +13186,38 @@ button.orb-x:active {
   display: grid;
   gap: 8px;
 }
+/* ---------- la serie, adesso che i campi sono tre ----------
+
+   Le ripetizioni sono entrate nella creazione guidata quando Hybrx ha cominciato a proporre le
+   schede: la proposta e' fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da'
+   per scelta, e senza quel campo arrivava svuotata della sua meta' utile.
+
+   TRE PASTIGLIE IN FILA NON CI STANNO. Su una colonna da 390 restano ottantotto pixel a pastiglia,
+   quaranta dei quali se li prende l'etichetta dentro - misurato, non stimato. Quindi le ripetizioni
+   si prendono la prima riga e carico e recupero restano quelli di prima, affiancati sotto: e'
+   anche l'ordine in cui si leggono, "otto ripetizioni, a questo peso, con questo recupero".
+
+   IL RECUPERO SI PRENDE ANCHE LA COLONNA DELLA X. Era largo quanto il carico, e andava bene finche'
+   quel campo lo si riempiva a mano guardandolo: l'etichetta "Recupero" sta dentro alla pastiglia e
+   lascia diciotto pixel di testo, che bastano a scriverci ma non a rileggerci. Da quando Hybrx
+   propone le schede quei campi ARRIVANO scritti, e un valore che non si vede e' un valore che
+   l'atleta crede di non avere. Visto rendendo la proposta, non leggendo il foglio. */
 .plan-create-set-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  grid-template-areas:
+    "reps   reps  x"
+    "weight rest  rest";
   align-items: center;
   gap: 8px;
 }
+.plan-create-set-pill-reps { grid-area: reps; }
+.plan-create-set-pill-weight { grid-area: weight; }
+.plan-create-set-pill-rest { grid-area: rest; }
+.plan-create-set-row > .plan-create-remove-set { grid-area: x; }
+/* "Rip" e non "Ripetizioni": l'etichetta sta dentro al campo, e la parola intera si mangerebbe lo
+   spazio in cui si scrive "8-10". La chiave corta esiste gia' - la usa il costruttore. */
+.plan-create-set-pill-reps input { padding-right: 52px; }
 .plan-create-set-pill {
   position: relative;
   min-width: 0;

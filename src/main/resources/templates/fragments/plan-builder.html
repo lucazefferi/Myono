@@ -55,96 +55,21 @@
       allo stesso punto: o si conferma una volta sola, oppure "Annulla" ricarica la verita' del server.
     */-->
     <!--/*
-      La porta dell'intelligenza artificiale resta in cima e chiusa.
+      ---------- qui non c'e' piu' nessuna porta per l'intelligenza artificiale ----------
 
-      L'importazione da foto e' stata spostata nella libreria, accanto a "Crea una nuova scheda",
-      perche' ora crea una nuova scheda invece di modificare quella aperta. Qui resta soltanto la
-      scrittura di Hybrx, ancora piegata per non spingere in basso nome ed esercizi.
+      C'erano due cose in cima a questa pagina, e tutte e due se ne sono andate per la stessa
+      ragione: non e' qui che si chiedono.
 
-      Si apre da sola quando fallisce una richiesta plan.write.*, cosi' l'errore resta accanto al
-      modulo che lo ha prodotto.
+      L'importazione da foto e' scesa nella libreria, accanto a "Crea una nuova scheda", quando ha
+      smesso di modificare la scheda aperta e ha cominciato a crearne una nuova.
+
+      E "fattela scrivere da Hybrx" e' diventata il primo passo della creazione guidata. Stava qui,
+      chiusa, su OGNI scheda - anche su quella che si apre tre volte a settimana per allenarsi, dove
+      l'unica cosa che serve sono il nome e gli esercizi - e chi non aveva ancora una scheda per
+      trovarla doveva prima crearne una vuota. La porta per chi parte da zero stava dietro alla cosa
+      che non sapeva fare. Adesso la domanda "come la vuoi fare" si pone dove ha senso porla, cioe'
+      mentre la scheda si sta creando, e questa pagina e' tornata a essere la scheda e basta.
     */-->
-    <!--/*
-      ---------- "scrivila tu, Hybrx" ----------
-
-      The third door, and the one an athlete who has never had a schedule needs. The two above it -
-      photograph the sheet, or type it in - both assume a schedule already exists somewhere; reported
-      from the setup, somebody starting from nothing could use neither, and "gym" in their proposed week
-      was a word with no session behind it.
-
-      Sotto la fotocamera e non sopra, e chiuse tutte e due: "leggi scheda e fattela scrivere da Hybrx
-      devono essere per prime ma di default chiuse". Aperte occupavano due schermate intere prima del
-      nome e del primo esercizio, cioe' prima delle uniche due cose che si usano ogni volta che si apre
-      una scheda. Chiuse restano due righe, e chi le vuole le apre.
-
-      How many days is a choice, not a guess, and it is pre-filled with what they declared as their
-      strength sessions a week - so the schedule and the week Hybrx proposes agree about how often they
-      train. A plain select and a submit: several seconds and possibly three new schedules is a page
-      load, not a swap, and it works with scripting off.
-    */-->
-    <details class="card card-fold magic-write" id="magic-write" th:if="${writeAvailable}"
-             th:attr="open=${scanError != null and #strings.startsWith(scanError, 'plan.write')}
-                           ? 'open' : null">
-        <summary>
-            <span th:text="#{plan.write.heading}">Have Hybrx write it</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <!--/*
-          Due testi, e non uno con una frase in piu': la carta dice una cosa diversa a seconda che la
-          scheda sia vuota o no, perche' fa una cosa diversa.
-
-          Su una scheda vuota e' quello che ha sempre detto. Su una scheda che ha gia' degli esercizi
-          diceva ancora "non hai ancora una scheda?" mentre invece AGGIUNGE: il primo giorno che
-          Hybrx scrive finisce qui dentro, in fondo a quelli che ci sono, e gli altri giorni
-          diventano schede nuove. Nessuno se lo aspettava leggendo la carta, ed e' esattamente la
-          domanda che e' arrivata - "cosa fa se la eseguo mentre sto vedendo una scheda gia' fatta?".
-
-          Il singolare ha una chiave sua: "1 esercizi" e' il genere di dettaglio che fa sembrare
-          scritto da una macchina tutto il resto della pagina.
-        */-->
-        <p class="muted" th:if="${#lists.isEmpty(plan.exercises())}" th:text="#{plan.write.explain}">
-            No schedule yet? Hybrx writes one from your goals and how often you train.
-        </p>
-        <p class="muted scan-warning" th:unless="${#lists.isEmpty(plan.exercises())}"
-           th:text="${plan.exercises().size() == 1}
-                    ? #{plan.write.appendWarn.one}
-                    : #{plan.write.appendWarn(${plan.exercises().size()})}">
-            This schedule already has exercises: the first day is added after them.
-        </p>
-
-        <form th:action="@{'/plans/' + ${plan.id()} + '/write'}" method="post" class="magic-write-form">
-            <!--/* The three questions, before the schedule rather than after it. A schedule written
-                 without knowing which shoulder does not bend is a schedule that can hurt somebody the
-                 first time they follow it. */-->
-            <th:block th:replace="~{fragments/intake :: questions('gym')}"></th:block>
-
-            <label for="write-days" th:text="#{plan.write.days}">Days a week</label>
-            <select id="write-days" name="days">
-                <option th:each="day : ${#numbers.sequence(1, mostDays)}"
-                        th:value="${day}" th:text="${day}"
-                        th:selected="${day == suggestedDays}">3</option>
-            </select>
-            <p class="muted" th:text="#{plan.write.cost}">
-                One interaction from today's allowance. The loads are yours to fill in.
-            </p>
-            <!--/*
-              La conferma, e solo dove serve: su una scheda vuota non c'e' niente da confermare e una
-              spunta in piu' sarebbe solo un ostacolo.
-
-              required e basta - la validazione nativa del browser, nessuno script, quindi funziona
-              anche con la Content-Security-Policy che abbiamo e con gli script spenti. Il server la
-              richiede comunque: una spunta obbligatoria e' un promemoria, non un controllo.
-            */-->
-            <label class="write-confirm" th:unless="${#lists.isEmpty(plan.exercises())}">
-                <input type="checkbox" name="appendConfirmed" value="true" required>
-                <span th:text="#{plan.write.appendConfirm}">Yes, add after what is already here</span>
-            </label>
-
-            <button class="btn btn-secondary" type="submit"
-                    th:text="#{plan.write.submit}">Write my schedule</button>
-        </form>
-    </details>
-
     <div class="card plan-builder-overview">
         <div class="plan-overview-head">
             <span class="plan-overview-title">

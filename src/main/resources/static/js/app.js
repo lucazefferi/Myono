@@ -3357,12 +3357,25 @@
 /* ---------------------------------------------------------------------------
  * First schedule wizard.
  *
- * Two steps only. Step two is an accordion of complete exercises: name, note and individual sets.
- * The summary mirrors the typed name and current set count; nested field names are reindexed after
- * every structural change so the final post keeps the PlanSaveForm shape used by the normal editor.
+ * Three steps: how you want to build it, the name, then the schedule itself. The last one is an
+ * accordion of complete exercises - name, note and individual sets. The summary mirrors the typed
+ * name and current set count; nested field names are reindexed after every structural change so the
+ * final post keeps the PlanSaveForm shape used by the normal editor.
+ *
+ * Il primo passo e' una scelta fra due strade, e la seconda passa dal server: Hybrx propone una
+ * scheda e la risposta RIMPIAZZA i due passi successivi, gia' compilati. Quindi qui c'e' anche il
+ * riaggancio dopo lo swap - il modulo resta lo stesso, le righe dentro no.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
+
+  // I tre campi di una serie, nell'ordine in cui stanno sulla riga. Un elenco e non tre righe
+  // ripetute: il giorno in cui se ne aggiunge un quarto si tocca qui e basta.
+  var SET_FIELDS = [
+    { marker: 'reps', property: 'reps' },
+    { marker: 'weight', property: 'weightKg' },
+    { marker: 'rest', property: 'restSeconds' }
+  ];
 
   function exerciseRows(form) {
     var list = form.querySelector('[data-plan-create-exercise-list]');
@@ -3419,13 +3432,15 @@
       if (name) name.name = 'exercises[' + exerciseIndex + '].name';
       if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
 
+      // Per marcatore e non per inputmode: la riga ha tre campi da quando ci sono anche le
+      // ripetizioni, e distinguerli per "decimal" contro "numeric" era gia' un indovinello - il
+      // terzo e' un <input type="text"> e non ne avrebbe avuto nessuno.
       setRows(exercise).forEach(function (set, setIndex) {
-        var weight = set.querySelector('input[type="number"][inputmode="decimal"]');
-        var rest = set.querySelector('input[type="number"][inputmode="numeric"]');
-        if (weight) weight.name =
-          'exercises[' + exerciseIndex + '].sets[' + setIndex + '].weightKg';
-        if (rest) rest.name =
-          'exercises[' + exerciseIndex + '].sets[' + setIndex + '].restSeconds';
+        var prefix = 'exercises[' + exerciseIndex + '].sets[' + setIndex + '].';
+        SET_FIELDS.forEach(function (field) {
+          var input = set.querySelector('[data-plan-create-field="' + field.marker + '"]');
+          if (input) input.name = prefix + field.property;
+        });
       });
 
       wireAccordion(form, exercise);
@@ -3519,8 +3534,15 @@
     updateControls(form);
   }
 
+  // Quanti passi ha questo modulo: contati dal markup, non piantati qui. Un numero scritto nello
+  // script sarebbe la meta' che resta indietro il giorno in cui se ne aggiunge o toglie uno - ed e'
+  // appena successo, perche' i passi erano due e adesso sono tre.
+  function lastStep(form) {
+    return Math.max(1, form.querySelectorAll('[data-plan-create-step]').length);
+  }
+
   function go(form, wanted, focus) {
-    var step = Math.max(1, Math.min(2, wanted));
+    var step = Math.max(1, Math.min(lastStep(form), wanted));
     form.dataset.step = String(step);
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
@@ -3554,17 +3576,73 @@
     return false;
   }
 
+  /*
+    Il primo passo: la scelta fra scriverla da se' e farsela proporre.
+
+    Scelta "io": si va avanti con Avanti, e le tre domande non si vedono nemmeno - non servono a
+    niente su una scheda che scrive l'atleta, e tre caselle di testo prima del nome sono il modo di
+    far chiudere la pagina.
+
+    Scelta "Hybrx": compaiono le domande e il bottone che chiede la proposta, e Avanti sparisce.
+    Sparisce perche' andrebbe al passo del nome su un modulo vuoto, cioe' esattamente la strada che
+    l'atleta ha appena detto di non volere - due bottoni primari uno sopra l'altro che portano in due
+    posti diversi sono la scelta fatta due volte.
+  */
+  function chosenWay(form) {
+    var picked = form.querySelector('[data-plan-create-how]:checked');
+    return picked ? picked.value : 'own';
+  }
+
+  function showTheWay(form) {
+    var hybrx = form.querySelector('[data-plan-create-hybrx]');
+    var ownNav = form.querySelector('[data-plan-create-own-nav]');
+    var wantsHybrx = chosenWay(form) === 'hybrx';
+
+    if (hybrx) hybrx.hidden = !wantsHybrx;
+    if (ownNav) ownNav.hidden = wantsHybrx;
+  }
+
   function prepare(form) {
     if (!form || form.dataset.planCreateReady) return;
     form.dataset.planCreateReady = '1';
     form.classList.add('plan-create-wizard-ready');
     updateControls(form);
+    showTheWay(form);
     go(form, 1, false);
   }
 
   function prepareAll() {
     document.querySelectorAll('[data-plan-create-wizard]').forEach(prepare);
   }
+
+  document.addEventListener('change', function (event) {
+    var picked = event.target;
+    if (!picked.matches || !picked.matches('[data-plan-create-how]')) return;
+    var form = picked.closest('[data-plan-create-wizard]');
+    if (form) showTheWay(form);
+  });
+
+  /*
+    La proposta e' arrivata: i due passi sono stati rimpiazzati, il modulo no.
+
+    Quindi prepare() non rifa' niente - dataset.planCreateReady sta sul modulo, che e' rimasto lo
+    stesso - e le righe nuove resterebbero senza accordione, senza sommario e senza i bottoni
+    aggiorna/rimuovi nello stato giusto. updateControls li riaggancia tutti.
+
+    E si va al passo del nome, non si resta sulla scelta: la risposta e' arrivata, e lasciare
+    l'atleta davanti alla domanda a cui ha appena risposto gli fa credere che non sia successo
+    niente. Il nome arriva gia' scritto da Hybrx ed e' suo da correggere, che e' la ragione per cui
+    il passo del nome resta un passo invece di sparire.
+  */
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    var swapped = event.target;
+    if (!swapped || !swapped.closest) return;
+    var form = swapped.closest('[data-plan-create-wizard]');
+    if (!form || !swapped.querySelector('[data-plan-create-exercise-list]')) return;
+
+    updateControls(form);
+    go(form, 2, true);
+  });
 
   document.addEventListener('input', function (event) {
     var field = event.target;
