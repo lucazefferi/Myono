@@ -8755,10 +8755,16 @@ pagina corrente prendeva l'accento *qualunque fosse il suo livello*. Una sottovo
 come una voce di primo livello: l'albero diceva una cosa e il colore un'altra.
 
 La regola che ne esce vale oltre questo menu: **uno stato non può rispondere a due domande.** Dove
-sei lo dicono il fondo, il filo sul fianco e — da adesso — il pallino acceso sul ramo, che è anche
-l'unico dei tre che dice *dove* sei dentro l'albero. A che altezza sei lo dice il colore del testo, e
-nient'altro.
+sei lo dicono il fondo e il pallino acceso sul ramo, che è anche quello che dice *dove* sei dentro
+l'albero. A che altezza sei lo dice il colore del testo, e nient'altro.
 
-Il segnale non si è indebolito: erano due segni (fondo + filo), adesso sono tre. È cambiato solo che
-nessuno di loro prende in prestito il colore che significa un'altra cosa.
+**E il filo sul fianco se n'è andato**, un'ora dopo: *«togli quella parentesi e lascia solo il
+pallino colorato che ricordi che pagina c'è aperta ora»*. Era un'ombra interna da tre pixel sul bordo
+sinistro, e dentro una pastiglia con gli angoli tondi si legge come una parentesi aperta. Aveva anche
+una ragione più vecchia per andarsene: quel filo era nato quando il cassetto **non aveva un albero**,
+cioè quando nessun altro segno diceva dove si era. Adesso lo dice il pallino, e lo dice meglio —
+perché sta sul ramo, quindi dice anche dentro cosa.
+
+Il conto finale è due segni per «sei qui» invece di tre, e nessuno dei due prende in prestito il
+colore che significa un'altra cosa.
 

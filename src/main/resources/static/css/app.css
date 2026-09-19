@@ -5226,9 +5226,16 @@ nav.top {
   fossi in hover." Sono lo stesso aspetto perche' dicono la stessa cosa - "questa qui" - e darle due
   aspetti diversi sarebbe stato inventare un secondo linguaggio per un'informazione sola.
 
-  Una differenza c'e', ed e' voluta: la voce corrente porta anche un filo dell'accento sul fianco
-  sinistro. Il passaggio del dito e' una cosa che succede e finisce; dove sei e' una cosa che resta,
-  e resta anche quando il dito e' passato oltre e ha acceso un'altra riga.
+  Una differenza c'e', ed e' voluta: la voce corrente porta anche il pallino acceso sul ramo. Il
+  passaggio del dito e' una cosa che succede e finisce; dove sei e' una cosa che resta, e resta anche
+  quando il dito e' passato oltre e ha acceso un'altra riga.
+
+  IL FILO SUL FIANCO NON C'E' PIU'. Era un'ombra interna da tre pixel sul bordo sinistro, e dentro
+  una pastiglia con gli angoli tondi si leggeva come una parentesi aperta: "togli quella parentesi e
+  lascia solo il pallino colorato che ricordi che pagina c'e' aperta ora". Aveva anche una ragione
+  piu' vecchia per andarsene: quel filo era nato quando il cassetto non aveva un albero, cioe'
+  quando nessun altro segno diceva dove si era. Adesso il pallino lo dice, e lo dice meglio - sta
+  sul ramo, quindi dice anche dentro cosa.
 */
 .menu-panel a:hover, .menu-logout:hover,
 .menu-panel a:focus-visible,
@@ -5254,9 +5261,7 @@ nav.top {
 .menu-panel .menu-top:hover,
 .menu-panel .menu-top:focus-visible,
 .menu-panel .menu-top[aria-current="page"] { color: var(--accent-text); }
-.menu-panel a[aria-current="page"] {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
+
 /* ---------- the drawer's eleven entries ----------
 
    One line each, and each of them a link out of the menu. This was briefly a tree of <details>

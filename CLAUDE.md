@@ -189,8 +189,8 @@ them, which reads as a double circle.
 top-level entry — and the current page took the accent whatever its level, so a sub-entry lit up read
 as a top-level one: the tree said one thing and the colour another. Reported as *"Attività
 programmate è sotto Allenamenti, perché è rossa? Non è coerente"*. Where you are is said by the
-background, the rail on the flank and the lit dot on the branch; what level you are at is said by the
-text colour, and by nothing else. Before borrowing an existing visual signal for a second meaning,
+background and the lit dot on the branch; what level you are at is said by the text colour, and by
+nothing else. Before borrowing an existing visual signal for a second meaning,
 check what it already means everywhere else it appears.
 
 **The confirmation dialogue is one for the whole application.** `data-confirm` on the pressed button

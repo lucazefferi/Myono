@@ -309,8 +309,8 @@ class SideMenuTest {
      * una voce di primo livello, cioè l'albero dice una cosa e il colore un'altra.
      *
      * <p>Quello che questa prova tiene fermo è la divisione dei compiti: <b>uno stato non può
-     * rispondere a due domande</b>. Dove sei lo dicono il fondo, il filo sul fianco e il pallino
-     * acceso sul ramo; a che altezza sei lo dice il colore del testo, e nient'altro.
+     * rispondere a due domande</b>. Dove sei lo dicono il fondo e il pallino acceso sul ramo; a che
+     * altezza sei lo dice il colore del testo, e nient'altro.
      */
     @Test
     @DisplayName("la pagina corrente non si accende come se fosse di primo livello")
@@ -328,10 +328,12 @@ class SideMenuTest {
         assertThat(css)
                 .as("l'accento resta a chi e' davvero di primo livello, anche da corrente")
                 .contains(".menu-panel .menu-top[aria-current=\"page\"] { color: var(--accent-text); }");
-        assertThat(lastRule(css, ".menu-panel a[aria-current=\"page\"] {"))
-                .as("e il filo sul fianco resta: dove sei e' una cosa che resta anche quando il dito"
-                        + " e' passato oltre")
-                .contains("box-shadow: inset 3px 0 0 var(--accent)");
+        assertThat(css)
+                .as("e niente filo sul fianco: dentro una pastiglia con gli angoli tondi si leggeva"
+                        + " come una parentesi aperta - \"togli quella parentesi e lascia solo il"
+                        + " pallino colorato\". Quel filo era nato quando il cassetto non aveva un"
+                        + " albero, cioe' quando nessun altro segno diceva dove si era.")
+                .doesNotContain("box-shadow: inset 3px 0 0 var(--accent)");
     }
 
     /**
