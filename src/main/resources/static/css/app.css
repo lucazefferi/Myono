@@ -2676,6 +2676,7 @@ input[type="file"] {
    La riga resta in colonna a ogni larghezza: affiancato al titolo tornerebbe stretto sullo schermo
    grande, che e' esattamente il difetto segnalato. */
 .plan-head {
+  --plan-head-action-height: 54px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -2687,6 +2688,8 @@ input[type="file"] {
 .plan-new {
   display: flex;
   width: 100%;
+  min-height: var(--plan-head-action-height);
+  box-sizing: border-box;
   align-items: center;
   justify-content: center;
   gap: 11px;
@@ -2721,12 +2724,21 @@ input[type="file"] {
 /* "Importa una scheda": seconda strada per creare, subito sotto al comando principale. */
 .plan-import {
   margin: 0;
-  padding: 0 16px 14px;
+  padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--surface-2) 76%, transparent);
 }
-.plan-import > summary { min-height: 54px; }
+.plan-import:not([open]) {
+  height: var(--plan-head-action-height);
+  box-sizing: border-box;
+}
+.plan-import > summary { min-height: var(--plan-head-action-height); }
+.plan-import:not([open]) > summary {
+  height: 100%;
+  min-height: 0;
+}
+.plan-import[open] { padding-bottom: 14px; }
 .plan-import[open] > summary {
   margin-bottom: 4px;
   border-bottom: 1px solid var(--line-soft);
