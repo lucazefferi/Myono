@@ -115,14 +115,22 @@ class TheRaceComesFirstTest {
           dal servizio che scrive le date segnate ovunque - markOnce invece di add, perche' aprire
           due volte lo stesso piano segnava la stessa gara due volte.
         */
+        /*
+          Il ripiego sta in nameFor: da quando il modulo fissa anche un rientro o un intervento, la
+          stessa scelta serve a due chiamate con due chiavi diverse - "programme.goal.<gara>" qui,
+          "event.kind.<tipo>" per una data che un programma non ce l'ha. Scritta due volte sarebbe la
+          meta' che il giorno in cui cambia resta indietro.
+        */
         assertThat(controller)
                 .as("il nome dell'atleta quando c'e', quello del tipo di gara quando non c'e'")
-                .contains("raceName == null || raceName.isBlank()")
-                .contains("messages.getMessage(\"programme.goal.\" + chosen.get().messageSuffix()");
+                .contains("nameFor(raceName, \"programme.goal.\" + chosen.get().messageSuffix())")
+                .contains("if (written != null && !written.isBlank())")
+                .contains("return messages.getMessage(fallbackKey, null, fallbackKey,");
         assertThat(controller)
                 .as("con lo stesso servizio che scrive le date segnate ovunque, e una volta sola")
-                .contains("events.markOnce(currentUser.get().id(), raceOn,")
-                .contains("app.hybrx.model.EventKind.RACE, name,");
+                .contains("events.markOnce(currentUser.get().id(), raceOn, marked,")
+                .as("e il tipo e' quello scelto nel modulo, che senza scelta resta la gara")
+                .contains("kind.isBlank() ? EventKind.RACE : EventKind.from(kind)");
         assertThat(controller)
                 .as("e il blocco nasce legato a quella riga, non a nessuna")
                 .contains("cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,");

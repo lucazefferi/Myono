@@ -145,37 +145,3 @@ per la corsa compromessa è il dato che conta di più.
 **Stima:** una giornata e mezza, dopo la 3.1 (serve sapere dove finisce una frazione e comincia una
 stazione).
 
----
-
-## 4. Preparare qualcosa che non è una gara
-
-### 4.1 Rientro, intervento, altro: il modulo li promette e non li sa fare
-
-**Chiesto così.** *«L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
-qualsiasi altra cosa, quindi aggiungi queste opzioni anche lì»* — con allegata la tendina *«Che
-cos'è»* del riquadro delle date segnate: **Gara, Test, Rientro, Intervento, Altro**, cioè i cinque
-valori di `EventKind`.
-
-**Dove sta la frattura.** Il titolo del modulo adesso dice *«Fissa una gara o un evento particolare»*,
-ma il modulo sotto chiede ancora soltanto **per quale gara** (`RaceGoal`: maratona, mezza, Hyrox) e
-apre dodici settimane di periodizzazione costruite su quelle. Titolo e sostanza non coincidono, ed è
-lo stato che questo repository chiama documentazione peggiore di nessuna: è in `DECISIONS.md` (63)
-perché non resti invisibile.
-
-**E c'è una decisione contraria da sciogliere, non da ignorare.** `EventKind.deservesAPlan()` dice
-oggi che solo gara e test meritano una preparazione, e la ragione scritta accanto è forte:
-*«offrire dodici settimane di preparazione a chi ha appena segnato un'operazione è il tipo di domanda
-che fa chiudere l'applicazione»*. Le due letture della richiesta portano a lavori di taglia molto
-diversa:
-
-- **(a) il modulo fissa qualsiasi data, il programma resta per gara e test.** Si aggiunge la tendina
-  «che cos'è»; scelto rientro, intervento o altro, la data si segna e i campi del programma (giorni,
-  chilometraggio, passo) non si chiedono nemmeno. Rispetta `deservesAPlan()` e mantiene la promessa
-  del titolo nuovo. Una giornata.
-- **(b) il motore periodizza davvero verso un rientro o dopo un intervento.** Sono due matematiche
-  nuove in `RaceGoal.Family` — una che riparte dal basso e una che si allontana da una data invece di
-  puntarci — più cosa fa il coach nei giorni intorno. Settimane, e `deservesAPlan()` va riscritta con
-  la sua ragione.
-
-**Se non si fa.** Il titolo promette una cosa che il modulo non fa, che è il peggiore dei due stati:
-chi arriva per segnare un rientro compila un modulo che gli chiede il passo sul chilometro.

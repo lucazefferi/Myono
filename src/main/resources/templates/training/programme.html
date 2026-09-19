@@ -195,6 +195,12 @@
                 <h2 class="card-h" th:text="#{programme.setup.heading}">Ask for a programme</h2>
             </div>
         </div>
+        <!--/* Il titolo dice cosa si fa qui, questa riga dice di quali date sta parlando - e sono
+             quattro casi molto diversi fra loro apposta: due aprono un programma e due no, quindi si
+             vede subito che il modulo serve anche a chi non ha nessuna gara da preparare. */-->
+        <p class="muted" th:text="#{programme.setup.heading.hint}">
+            For example a Hyrox, a test that matters, surgery, or getting back to racing.
+        </p>
 
         <form class="programme-setup" th:action="@{/programma/apri}" method="post">
             <!--/*
@@ -236,7 +242,7 @@
             <fieldset class="programme-when">
                 <legend th:text="#{programme.setup.when}">Your race</legend>
 
-                <label for="race-on" th:text="#{programme.setup.raceOn}">Race day</label>
+                <label for="race-on" th:text="#{event.field.day}">The day</label>
                 <input type="date" id="race-on" name="raceOn" required
                        th:value="${suggestedRace}">
                 <!--/* Attaccata alla data e non in fondo al riquadro: parla di lei - "fra dodici
@@ -252,12 +258,53 @@
                   modo di ritrovarsi due nomi per la stessa domenica.
                 */-->
                 <th:block th:unless="${fromEvent}">
-                    <label for="race-name" th:text="#{programme.setup.raceName}">Which race</label>
+                    <label for="race-name" th:text="#{event.field.title}">What do you call it</label>
                     <input type="text" id="race-name" name="raceName" maxlength="120" required
                            autocomplete="off"
                            th:attr="placeholder=#{programme.setup.raceName.hint}">
                 </th:block>
             </fieldset>
+
+            <!--/*
+              ---------- che cos'e' questa data ----------
+
+              "L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
+              qualsiasi altra cosa, quindi aggiungi queste opzioni anche li'." Sono i cinque valori di
+              EventKind, gli stessi del riquadro delle date segnate: gara, test, rientro, intervento,
+              altro.
+
+              E NON TUTTE APRONO UN PROGRAMMA. EventKind.deservesAPlan() lo dice da prima di questo
+              modulo, con la sua ragione accanto: davanti a una gara e a un test ci si allena, mentre
+              un intervento e' una data DA CUI ci si allontana e un rientro un punto da cui si
+              riparte piano - e offrire dodici settimane di preparazione a chi ha appena segnato
+              un'operazione e' il tipo di domanda che fa chiudere l'applicazione. Quindi su quei tre
+              questo modulo fa una cosa sola, e la fa bene: fissa la data.
+
+              LA REGOLA STA IN JAVA, E QUI CI ARRIVA. data-plan-kinds e' l'elenco dei tipi che un
+              programma ce l'hanno, scritto dal controller leggendo deservesAPlan(): app.js nasconde i
+              campi del programma per tutti gli altri. Senza, la stessa regola starebbe in due posti e
+              il giorno in cui cambia ne cambierebbe una sola - e' il motivo per cui il server decide
+              comunque, da solo, senza fidarsi di cosa era visibile sullo schermo.
+
+              I CAMPI RESTANO NEL MARKUP e li nasconde lo script, come la disciplina nel modulo delle
+              date: senza JavaScript si vedono tutti e funziona lo stesso, perche' a decidere e' il
+              controller e non cosa era acceso.
+            */-->
+            <label for="setup-kind" th:text="#{event.field.kind}">What is it</label>
+            <select id="setup-kind" name="kind" required data-programme-kind
+                    th:attr="data-plan-kinds=${planKinds}">
+                <option th:each="k : ${T(app.hybrx.model.EventKind).values()}"
+                        th:value="${k.name()}"
+                        th:selected="${fromEvent != null
+                                       ? k.name() == fromEvent.kind().name()
+                                       : k.name() == 'RACE'}"
+                        th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</option>
+            </select>
+            <p class="programme-help" th:text="#{programme.setup.kind.help}">
+                A race or a test gets a programme. Anything else just goes on the calendar.
+            </p>
+
+            <div data-programme-plan-fields>
 
             <fieldset class="programme-goals">
                 <legend th:text="#{programme.setup.goal}">Which race</legend>
@@ -384,7 +431,13 @@
                 So week one is not a jump.
             </p>
 
-            <button class="btn btn-primary" type="submit"
+            </div>
+
+            <!--/* Due parole diverse per due cose diverse: "costruisci il programma" su una gara,
+                 "fissa la data" su un rientro. Il ripiego e' la prima, cioe' quello che il modulo fa
+                 senza script e quello per cui ci si arriva quasi sempre. */-->
+            <button class="btn btn-primary" type="submit" data-programme-submit
+                    th:attr="data-mark-label=#{programme.setup.submit.mark}"
                     th:text="#{programme.setup.submit}">Build my programme</button>
         </form>
     </section>

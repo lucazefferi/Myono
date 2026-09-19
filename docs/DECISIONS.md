@@ -8820,9 +8820,80 @@ della colonna. È la stessa famiglia del `minmax(0, 1fr)` già scritta in CLAUDE
 ripeterla perché è arrivata da un lato inatteso — non una griglia, una riga di due parole. Adesso
 quelle righe hanno `min-width: 0` e cedono; il nome lungo va a capo invece di allargare la card.
 
-### E il titolo del modulo
+### E il titolo del modulo, che annunciava un cambio di sostanza
 
-*«Anziché "la gara e i tuoi numeri" metti "fissa una gara o un evento particolare".»* Fatto:
-`programme.setup.heading`. È un cambio di parole che annuncia un cambio di sostanza — quel modulo
-prepara ancora **solo** una gara, mentre il titolo adesso promette anche un evento particolare. La
-differenza è deliberatamente in sospeso: vedi `docs/BACKLOG.md`.
+*«Anziché "la gara e i tuoi numeri" metti "fissa una gara o un evento"»*, con sotto, in piccolo,
+*«esempio: un Hyrox, un test importante, un intervento chirurgico o il rientro all'attività
+agonistica dopo uno stop»*. Quattro casi scelti bene: due aprono un programma e due no, quindi si
+legge subito che il modulo serve anche a chi non ha nessuna gara da preparare.
+
+Il titolo prometteva una cosa che il modulo non faceva — e un titolo che promette è peggio di un
+titolo sbagliato, perché chi arriva per segnare un rientro compila un modulo che gli chiede il passo
+sul chilometro. La seconda metà della voce, qui sotto, è come si è chiusa.
+
+---
+
+## 2026-09-19 (64) — «Fissa una gara o un evento»: cinque tipi, due programmi
+
+*«L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o qualsiasi altra
+cosa, quindi aggiungi queste opzioni anche lì»* — con allegata la tendina *«Che cos'è»* del riquadro
+delle date segnate: **Gara, Test, Rientro, Intervento, Altro**, cioè i cinque valori di `EventKind`.
+
+### Cosa si è deciso, e cosa no
+
+Le due letture della richiesta portavano a lavori di taglia molto diversa: **fissare qualsiasi data**
+tenendo il programma per gara e test, oppure **periodizzare davvero** verso un rientro e dopo un
+intervento — due matematiche nuove in `RaceGoal.Family`, una che riparte dal basso e una che si
+allontana da una data invece di puntarci. È stata scelta la prima, esplicitamente.
+
+Perché è anche la lettura che **non contraddice una decisione già presa**. `EventKind.deservesAPlan()`
+dice da prima di questo modulo che solo gara e test meritano una preparazione, e la ragione scritta
+accanto regge ancora: *«offrire dodici settimane di preparazione a chi ha appena segnato
+un'operazione è il tipo di domanda che fa chiudere l'applicazione»*. Un intervento è una data **da
+cui** ci si allontana, un rientro un punto da cui si riparte piano. La seconda lettura resta
+possibile; costerebbe riscrivere quella regola, e la riscrittura sarebbe una decisione sua.
+
+### Come è fatto
+
+Un `<select name="kind">` con i cinque tipi, subito sotto la data. Scelto un tipo che un programma
+non ce l'ha, i campi del programma — la gara, i giorni, i giorni occupati, il passo, la settimana più
+alta — spariscono, e il bottone smette di dire *«Costruisci il programma»* e dice *«Fissa la data»*.
+Si segna la data, si torna al recap dove la riga appena scritta è lì, e basta.
+
+**A decidere è il server.** I campi restano nel markup e li nasconde lo script — come la disciplina
+nel modulo delle date, e per la stessa ragione: senza JavaScript si vede tutto e funziona lo stesso.
+Ma allora arrivano comunque nella richiesta, quindi `ProgrammeController.open` rifà la domanda per
+conto suo. Una richiesta che porta `goal=hyrox` con `kind=SURGERY` non apre dodici settimane verso
+un'operazione al menisco, qualunque cosa fosse acceso sullo schermo.
+
+**La regola sta in un posto solo.** L'elenco dei tipi che un programma ce l'hanno lo scrive il
+controller filtrando `deservesAPlan()`, e arriva allo script come `data-plan-kinds`. Un elenco
+battuto a mano dentro `app.js` sarebbe la metà che il giorno in cui la regola cambia resta indietro —
+ed è già successo qui: il blocco che nasconde la disciplina porta ancora la sua copia di
+`hasDiscipline()` (`['RACE','TEST','RETURN']`). Quello è il verso in cui va sistemato, non il
+contrario.
+
+### Tre dettagli che sarebbero costati un giro
+
+**Assente vuol dire gara, non «altro».** `EventKind.from(null)` risponde `OTHER`, che è giusto per il
+modulo delle date — un tipo sconosciuto non deve rifiutare la richiesta di nessuno — e sarebbe
+sbagliato qui: una richiesta senza il campo è una richiesta scritta prima che il campo esistesse, e
+il ripiego giusto è quello che faceva allora. Con `OTHER`, un segnalibro vecchio avrebbe smesso di
+aprire il programma senza che niente lo dicesse.
+
+**Il nome di ripiego è diventato una funzione.** La stessa scelta — il nome scritto dall'atleta,
+oppure il tipo stesso — serve adesso a due chiamate con due chiavi diverse: `programme.goal.<gara>`
+per una preparazione, `event.kind.<tipo>` per una data che un programma non ce l'ha. Senza un nome
+`markOnce` rifiuta la riga, e una data non segnata è una data che per il resto dell'applicazione non
+esiste.
+
+**Un intervento non ha una disciplina.** `hasDiscipline()` ne dà tre su cinque; il modulo passava
+`RUNNING` sempre, e su un'operazione al menisco sarebbe stata una disciplina inventata — disegnata
+nella striscia della settimana come se ci fosse da allenarsi.
+
+### E due etichette che dicevano «gara»
+
+*«Giorno della gara»* e *«Come si chiama»* diventano `event.field.day` ed `event.field.title`, cioè le
+stesse parole del modulo delle date segnate, e la legenda della scatola passa da *«La tua gara»* a
+*«La data che fissi»*. Un rientro a cui si chiede il «giorno della gara» è il genere di dettaglio che
+fa sembrare scritto da una macchina tutto il resto della pagina.

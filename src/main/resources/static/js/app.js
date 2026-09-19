@@ -3211,6 +3211,56 @@
 
 
 /* ---------------------------------------------------------------------------
+ * «Fissa una gara o un evento particolare»: non tutte le date hanno un programma.
+ *
+ * Gara e test aprono dodici settimane; rientro, intervento e altro si fissano e
+ * basta. Qui i campi del programma si nascondono e il bottone cambia parole - il
+ * modulo resta completo nel markup, quindi senza script si vede tutto e funziona
+ * lo stesso: a decidere e' ProgrammeController, non cosa era acceso sullo schermo.
+ *
+ * QUALI TIPI, LO DICE IL SERVER. data-plan-kinds arriva da EventKind.deservesAPlan():
+ * un elenco scritto anche qui sarebbe la meta' che resta indietro il giorno in cui
+ * la regola cambia. (Il blocco qui sopra ha ancora la sua copia di hasDiscipline():
+ * e' piu' vecchio di questa scelta, e questo e' il verso in cui va sistemato.)
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  function aggiorna(tipo) {
+    var modulo = tipo.form || tipo.closest('form');
+    if (!modulo) return;
+
+    var campi = modulo.querySelector('[data-programme-plan-fields]');
+    var bottone = modulo.querySelector('[data-programme-submit]');
+    var conProgramma = (tipo.getAttribute('data-plan-kinds') || '').split(',');
+
+    var apre = conProgramma.indexOf(tipo.value) >= 0;
+    if (campi) campi.hidden = !apre;
+    if (!bottone) return;
+
+    // Le due etichette si leggono una volta sola, al primo passaggio: dopo, quella
+    // del programma sarebbe gia' stata sovrascritta da quella della data.
+    if (!bottone.dataset.planLabel) bottone.dataset.planLabel = bottone.textContent.trim();
+    var perLaData = bottone.getAttribute('data-mark-label');
+    bottone.textContent = apre || !perLaData ? bottone.dataset.planLabel : perLaData;
+  }
+
+  function prepara() {
+    document.querySelectorAll('[data-programme-kind]').forEach(function (tipo) {
+      if (tipo.dataset.programmeKindReady) return;
+      tipo.dataset.programmeKindReady = '1';
+      tipo.addEventListener('change', function () { aggiorna(tipo); });
+      aggiorna(tipo);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', prepara);
+  document.body.addEventListener('htmx:afterSwap', prepara);
+  prepara();
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Aggiungi esercizio: tre passi, senza nascondere la lista della scheda.
  *
  * Il markup e' un form normale e completo. Qui si fa solo progressive enhancement:

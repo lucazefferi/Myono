@@ -5,6 +5,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -16,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.model.CycleStatus;
+import app.hybrx.model.EventKind;
 import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.model.RaceGoal;
+import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.MacroCycleService;
@@ -117,6 +120,17 @@ public class ProgrammeController {
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());
             /*
+              Quali dei cinque tipi aprono un programma, per app.js. La regola vive in
+              EventKind.deservesAPlan() e da li' esce: scritta una seconda volta nello script
+              sarebbe la meta' che il giorno in cui cambia resta indietro, e la meta' che resta
+              indietro e' sempre quella che nessuno guarda. Il server decide comunque per conto suo -
+              questo elenco serve solo a non far compilare campi che verranno ignorati.
+            */
+            model.addAttribute("planKinds", java.util.Arrays.stream(EventKind.values())
+                    .filter(EventKind::deservesAPlan)
+                    .map(Enum::name)
+                    .collect(java.util.stream.Collectors.joining(",")));
+            /*
               "Se ho gia' una settimana programmata deve chiedermi se partire da quella o dalla fine
               di quella settimana."
 
@@ -168,6 +182,7 @@ public class ProgrammeController {
     @PostMapping("/programma/apri")
     public String open(
             @RequestParam(required = false) String goal,
+            @RequestParam(required = false) String kind,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate raceOn,
             @RequestParam(required = false) Short daysPerWeek,
@@ -180,8 +195,54 @@ public class ProgrammeController {
             @RequestParam(required = false) List<String> off,
             RedirectAttributes redirect) {
 
+        if (raceOn == null) {
+            redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
+            return "redirect:/programma";
+        }
+
+        /*
+          CHE COS'E' QUESTA DATA, e quindi se c'e' un programma da aprire.
+
+          "L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
+          qualsiasi altra cosa." Le opzioni sono i cinque EventKind, ma solo gara e test aprono
+          dodici settimane: davanti alle altre tre non ci si allena - un intervento e' una data da
+          cui ci si allontana, un rientro un punto da cui si riparte piano - e la regola sta gia' in
+          EventKind.deservesAPlan(), con la sua ragione accanto.
+
+          IL SERVER DECIDE, non lo schermo. Lo script nasconde i campi del programma quando il tipo
+          non ne ha uno, ma una richiesta che li porta lo stesso - script spenti, un modulo salvato,
+          una richiesta a mano - non deve poter aprire dodici settimane verso un'operazione al
+          menisco.
+
+          ASSENTE VUOL DIRE GARA, e non "altro" come in EventKind.from: questo e' il modulo delle
+          preparazioni, e una richiesta senza il campo e' una richiesta scritta prima che il campo
+          esistesse. Il ripiego giusto e' quello che faceva allora.
+        */
+        EventKind marked = kind == null || kind.isBlank() ? EventKind.RACE : EventKind.from(kind);
+        SportType discipline = marked.hasDiscipline() ? SportType.RUNNING : null;
+
+        if (!marked.deservesAPlan()) {
+            /*
+              Si fissa la data e basta, ed e' tutto quello che serviva: il rientro compare nel mese,
+              nella striscia della settimana e in quello che il coach tiene presente, che sono
+              esattamente le cose che una data segnata deve fare.
+
+              Si torna al recap e non in cima: la data appena fissata e' una delle righe li' dentro,
+              ed e' l'unica conferma che serve.
+            */
+            UUID onlyMarked = events.markOnce(currentUser.get().id(), raceOn, marked,
+                    nameFor(raceName, "event.kind." + marked.messageSuffix()), discipline)
+                    .orElse(null);
+            if (onlyMarked == null) {
+                redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
+                return "redirect:/programma";
+            }
+            redirect.addFlashAttribute("successKey", "programme.marked");
+            return "redirect:/programma#gare";
+        }
+
         var chosen = RaceGoal.fromId(goal);
-        if (chosen.isEmpty() || raceOn == null) {
+        if (chosen.isEmpty()) {
             redirect.addFlashAttribute("programmeError", "programme.error.incomplete");
             return "redirect:/programma";
         }
@@ -217,14 +278,9 @@ public class ProgrammeController {
         */
         java.util.UUID race = eventId;
         if (race == null) {
-            String name = raceName == null || raceName.isBlank()
-                    ? messages.getMessage("programme.goal." + chosen.get().messageSuffix(), null,
-                            chosen.get().name(),
-                            org.springframework.context.i18n.LocaleContextHolder.getLocale())
-                    : raceName;
-            race = events.markOnce(currentUser.get().id(), raceOn,
-                    app.hybrx.model.EventKind.RACE, name,
-                    app.hybrx.model.SportType.RUNNING).orElse(null);
+            race = events.markOnce(currentUser.get().id(), raceOn, marked,
+                    nameFor(raceName, "programme.goal." + chosen.get().messageSuffix()),
+                    discipline).orElse(null);
         }
 
         var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,
@@ -246,6 +302,27 @@ public class ProgrammeController {
         programme.setUnavailable(currentUser.get().id(), daysOff(off));
         redirect.addFlashAttribute("successKey", "programme.opened");
         return "redirect:/programma";
+    }
+
+    /**
+     * Il nome che va sulla data segnata: quello scritto, o il tipo stesso.
+     *
+     * <p>Il campo e' facoltativo, e lasciarlo vuoto e' quello che succede - la data sopra e' gia'
+     * compilata e il modulo sembra finito. Una data senza nome non si scrive affatto
+     * ({@code markOnce} la rifiuta), e il risultato sarebbe dodici settimane verso una gara che per
+     * il resto dell'applicazione non esiste: niente stella nel mese, niente riga in home, niente nel
+     * prompt del coach.
+     *
+     * <p>"Maratona" o "Rientro" non sono bei nomi e non devono esserlo: sono nomi che l'atleta
+     * corregge in un tocco dalla riga stessa, e valgono infinitamente piu' di una data non segnata.
+     * Non inventano niente - il tipo lo ha scelto lui.
+     */
+    private String nameFor(String written, String fallbackKey) {
+        if (written != null && !written.isBlank()) {
+            return written;
+        }
+        return messages.getMessage(fallbackKey, null, fallbackKey,
+                org.springframework.context.i18n.LocaleContextHolder.getLocale());
     }
 
     /**

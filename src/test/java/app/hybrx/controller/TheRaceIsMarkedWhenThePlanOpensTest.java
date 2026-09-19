@@ -75,8 +75,8 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         RedirectAttributes redirect = new RedirectAttributesModelMap();
         return new ProgrammeController(programme, cycles, athlete, currentUser, planned, events,
                 words)
-                .open("hyrox", RACE_DAY, (short) 5, "30", 4, 45, null, raceName, eventId, null,
-                        redirect);
+                .open("hyrox", "RACE", RACE_DAY, (short) 5, "30", 4, 45, null, raceName, eventId,
+                        null, redirect);
     }
 
     @Test
