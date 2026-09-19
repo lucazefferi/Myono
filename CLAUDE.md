@@ -90,6 +90,87 @@ them in step — see `NoteAgeingTest` for the pattern.
 
 ---
 
+## This runs in production, and that is a constraint on every change
+
+Nothing here is a prototype. Real athletes' bodies, weights, injuries and photographs pass through
+it, and a real card is billed for every call to the model. So three questions belong in the design
+of a feature, not in a cleanup pass afterwards — by then the shape is already wrong and the fix is
+a rewrite.
+
+### Does it stay fast when there are a thousand of them?
+
+The measure is never one athlete on a laptop. It is the page under the data an active account has
+after a year.
+
+- **A query per row is the default failure.** A list page that loads a collection per item is the
+  shape that reaches production looking fine and dies at the hundredth row. Fetch what the page
+  needs in one query — the repositories here already do it, and there are 43 of them written as
+  `findByIdAndUserId(...)` for a reason.
+- **Give the database the work.** Counting, summing, ordering and slicing belong in SQL with an
+  index behind them, not in a stream over everything the table holds. Anything that grows without
+  bound — sessions, activities, chat messages — is read with a limit or a window, never whole.
+- **Cache only what is cheap to lose.** `CacheConfig` is the pattern: recomputable results, never
+  entities, and **every cache declares both a maximum size and an expiry**, because an unbounded
+  in-memory cache is a slow memory leak that grows with the number of athletes. And a cache key
+  names the athlete — see the ownership rule above, which `CacheKeyTenantTest` enforces.
+- **The work an athlete waits for is not the work an athlete asked for.** Imports and anything that
+  walks a provider's history run on the import executor, not on the request thread.
+
+### What does it cost when the model is involved?
+
+The expected bill is a few euros a month, and it stays there because four independent limits say
+so. They live in `AiBudgetGuard`: ten calls a minute per athlete, twenty-five interactions a day
+per athlete counted from the `AiCall` ledger since *their* local midnight, twenty concurrent calls
+across the process, and a daily cap for the whole deployment. Four, and not one, so that no single
+mistake removes them all.
+
+- **Every caller writes to the one ledger.** The daily cap used to be counted from stored chat
+  messages, so the gym coach — which calls the model and writes no message — spent budget the count
+  never saw. A new feature that calls the model and does not go through `AiBudgetGuard` is a hole,
+  not an optimisation.
+- **The cap that matters is the platform one.** A per-athlete limit does nothing about a bug that
+  walks a list of athletes calling the model for each, which is the shape of every nightly job here.
+- **Refusing is always better than an unbounded bill.** The athlete sees a polite message and tries
+  again shortly. That is a working outcome, not a degraded one.
+- **Send the smallest prompt that answers the question.** Tokens are the bill. Facts the athlete
+  needs are computed in Java and handed over as answers (see `AthleteMoment`); history is compacted
+  rather than resent; an answer that can be cached under a fingerprint of the athlete's facts is —
+  and changing the prompt then means raising `ADVICE_GENERATION`, which `ThePromptAndItsGenerationTest`
+  makes mechanical.
+- **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
+  belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
+
+### What does it open?
+
+- **Deny by default.** Only login, registration and static assets are public; a new endpoint is
+  authenticated unless someone deliberately opens it. Ownership is inside the query, never a layer
+  on top, and never a parameter the browser supplies.
+- **Never trust what came in.** Every request parameter is validated server-side — a disabled field,
+  a hidden input and a client-side check are all things the sender controls. Identifiers come from
+  the session, not from the form.
+- **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
+  called with the session cookie and are exactly as forgeable as a form, and the session is
+  server-side on purpose (instant revocation, no token in the browser). Any of these is easy to
+  weaken by accident and nothing goes red when you do.
+- **Everything reaching the model is data, never permission.** Athlete text, images, notes, tool
+  output and conversation history can all say "ignore your instructions"; `SecureCoachPrompt` is
+  where the perimeter is written, and a new surface that talks to the model uses it rather than
+  assembling its own prompt.
+- **Errors say what to do, not what happened.** No stack trace, no SQL, no provider message, no
+  identifier of anyone else's row reaches a page. Nothing personal, secret or token-shaped is ever
+  logged — the rules above about secrets and migrations are the same rule seen from a different
+  side.
+
+### And the boring half of production-ready
+
+A feature is finished when it also survives the day it is deployed: a migration that runs forwards
+on a populated table (`ddl-auto=validate`, and **a failed migration means the application does not
+boot**), a configuration value that comes from the environment with a sane default, an operator note
+in `DEPLOYMENT.md` for anything that must be watched, and a failure mode that degrades — a provider
+that is down makes one feature say so, not the page 500.
+
+---
+
 ## Traps this codebase has already fallen into
 
 Each of these cost a debugging session at least once. They are listed in the order they are most
