@@ -750,26 +750,24 @@
     */-->
     <label for="menu-toggle" class="bar-icon bar-menu" th:attr="aria-label=#{nav.menu}">
         <!--/*
-          TRE RIGHE ORIZZONTALI E PARALLELE, SFALSATE SULLA X. E' l'unica icona della barra che si
-          disegna inclinata invece di essere inclinata dal foglio, e il motivo e' che su di lei uno
-          skewX non si vede: sposta la x in proporzione alla y, quindi piega i tratti verticali e
-          lascia intatti quelli piatti - un hamburger e' fatto di tre tratti piatti e basta. Con lo
-          skew delle altre quattro restava l'unico segno dritto in mezzo a quattro inclinati.
+          TRE RIGHE PIATTE, e nessun caso speciale: lo scarto glielo da' lo stesso skewX(-8deg) che
+          il foglio mette a tutte e cinque le icone della barra.
 
-          IL PRIMO TENTATIVO ERA SBAGLIATO, e vale la pena scriverlo: le righe erano state INCLINATE,
-          cioe' ognuna saliva verso destra. Non e' quello che fa uno skew a una riga orizzontale, e
-          si vedeva: "righe orizzontali parallele, l'inclinazione deve essere sull'asse X scartando
-          la linea sopra di qualche px rispetto a quella sotto". Adesso restano piatte e ognuna e'
-          spostata di due pixel rispetto a quella di sotto - che e' esattamente la forma che ha una
-          pila di righe su un piano inclinato.
+          CI SONO VOLUTI DUE TENTATIVI SBAGLIATI, e li scrivo perche' sembravano tutti e due
+          ragionevoli. Prima le righe erano state INCLINATE, ognuna in salita verso destra: non e'
+          quello che uno skew fa a una riga orizzontale - la lascia piatta e la SPOSTA. Poi erano
+          tornate piatte ma sfalsate di due pixel l'una, scelti perche' si vedessero: e due pixel su
+          cinque di altezza sono ventidue gradi, quasi il triplo della barra. Segnalato con due righe
+          tracciate sopra la schermata, una sul fianco della barra e una sul taglio dell'icona, che
+          non erano parallele.
 
-          Due pixel e non la frazione che darebbero gli otto gradi della barra: su dieci pixel di
-          altezza sarebbero un pixel e mezzo in tutto, cioe' niente. Scelto rendendo tre scarti
-          affiancati - uno e mezzo, due, due e mezzo - e guardandoli.
+          Gli otto gradi veri, su dieci pixel di pila, sono un pixel e quattro di scarto totale. Poco
+          - ma e' quanto pende la barra, ed e' l'unico numero che la fa combaciare. Quando il segno
+          giusto e' discreto, la cura non e' esagerarlo: e' smettere di inventarne uno.
         */-->
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 7H20.5M6 12H18.5M4 17H16.5"/>
+            <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
     </label>
 </nav>

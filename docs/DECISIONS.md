@@ -9087,22 +9087,30 @@ proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti. Un 
 tre tratti piatti e basta, quindi si disegnava identico — l'unico segno dritto in mezzo a quattro
 inclinati, e per giunta proprio l'icona appena spostata lì.
 
-**La prima correzione era sbagliata, e vale la pena scriverlo perché sembrava ragionevole.** Le tre
-righe erano state *inclinate*: ognuna saliva verso destra di otto gradi, come i fianchi della barra.
-Ma non è quello che uno skew fa a una riga orizzontale — la lascia orizzontale e la **sposta** — e a
-schermo si vedeva subito: *«righe orizzontali parallele, l'inclinazione deve essere sull'asse X
-scartando la linea sopra di qualche px rispetto a quella sotto»*. Aveva ragione, e la versione
-giusta è anche quella geometricamente onesta: una pila di righe piatte su un piano inclinato resta
-piatta e si sfalsa.
+**E qui ci sono voluti due tentativi sbagliati**, tutti e due fatti disegnando la pendenza nel
+tracciato invece di lasciarla al foglio.
 
-Adesso le tre righe sono orizzontali e ognuna è spostata di **due pixel** rispetto a quella di sotto.
-Due e non la frazione che darebbero gli otto gradi veri: su dieci pixel di altezza sarebbe un pixel e
-mezzo in tutto, cioè niente. Lo scarto è stato scelto rendendo tre versioni affiancate — uno e mezzo,
-due, due e mezzo — e guardandole.
+Il primo: le tre righe *inclinate*, ognuna in salita verso destra di otto gradi come i fianchi della
+barra. Ma non è quello che uno skew fa a una riga orizzontale — la lascia orizzontale e la
+**sposta**: *«righe orizzontali parallele, l'inclinazione deve essere sull'asse X scartando la linea
+sopra di qualche px rispetto a quella sotto»*.
 
-La lezione è la stessa di due paragrafi fa, con un giro in più: il rendering ha trovato il difetto
-(quattro icone inclinate e una dritta), ma la **prima** cura l'ha scelta il ragionamento, e si è
-vista sbagliata solo quando è arrivata su uno schermo vero.
+Il secondo: righe piatte, sfalsate di **due pixel** l'una — scelti rendendo tre scarti affiancati e
+prendendo quello che si vedeva meglio. Ed è esattamente l'errore: due pixel su cinque di altezza sono
+ventidue gradi, quasi il triplo della barra. Segnalato con due righe tracciate sopra la schermata,
+una sul fianco della barra e una sul taglio dell'icona, che non erano parallele — *«troppo inclinato,
+allinea l'inclinazione dell'icona con quella del bordo della barra»*.
+
+**La versione buona non ha nessun caso speciale.** Il tracciato torna tre tratti piatti e lo scarto
+glielo dà lo stesso `skewX(-8deg)` di tutte le altre: su dieci pixel di pila fa 1,4 px in tutto, ed è
+poco perché otto gradi *sono* poco. Il segno che se ne ricava è il taglio della pila, quella di sopra
+un filo più a destra di quella sotto.
+
+**La regola che resta**, ed è la ragione per cui questo giro vale una voce: *quando il segno giusto è
+discreto, la cura non è esagerarlo.* Il rendering aveva trovato il difetto vero (quattro icone
+inclinate e una dritta); poi, due volte di fila, ha fatto scegliere fra versioni inventate invece di
+far verificare quella corretta. Guardare serve a trovare il difetto — per l'angolo serve misurarlo, e
+la misura era già scritta nel foglio.
 
 ### Una trappola presa in casa, mentre si scriveva la prova
 

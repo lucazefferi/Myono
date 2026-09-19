@@ -131,30 +131,33 @@ class TheMenuCameDownToTheBarTest {
     }
 
     /**
-     * <b>Tre righe orizzontali e parallele, sfalsate sulla x</b>, e sono l'unica icona della barra
-     * che si disegna inclinata invece di essere inclinata dal foglio. Uno {@code skewX} sposta la x
-     * in proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti, e un hamburger
-     * è fatto di tre tratti piatti e basta — con lo skew delle altre quattro restava l'unico segno
-     * dritto in mezzo a quattro inclinati.
+     * <b>Il menu non ha nessun caso speciale</b>, ed è il punto d'arrivo di due tentativi sbagliati.
      *
-     * <p><b>Il primo tentativo era sbagliato</b>, ed è la ragione per cui questa prova asserisce la
-     * forma e non solo la presenza di un tracciato: le righe erano state <em>inclinate</em>, cioè
-     * ognuna saliva verso destra. Non è quello che fa uno skew a una riga orizzontale, e si vedeva —
-     * <i>"righe orizzontali parallele, l'inclinazione deve essere sull'asse X scartando la linea
-     * sopra di qualche px rispetto a quella sotto"</i>.
+     * <p>Uno {@code skewX} sposta la x in proporzione alla y: piega i tratti verticali e lascia
+     * piatti quelli orizzontali, spostandoli. Su tre righe piatte il segno che ne esce è il
+     * <em>taglio</em> della pila — quella di sopra un filo più a destra di quella sotto — e su dieci
+     * pixel di altezza, a otto gradi, fa <b>1,4 px</b> in tutto. Discreto, ma è esattamente quanto
+     * pende la barra.
      *
-     * <p>Quindi la cosa che va tenuta ferma è duplice: che le tre righe siano <b>piatte</b> (ogni
-     * tratto è un {@code H}, che in SVG vuol dire orizzontale per costruzione) e che l'inizio di
-     * ognuna sia più a destra di quella sotto. Due pixel, scelti rendendo tre scarti affiancati.
+     * <p><b>Prima è stato disegnato nel tracciato, due volte, e tutte e due sbagliate.</b> Le righe
+     * inclinate, ognuna in salita verso destra: <i>"righe orizzontali parallele, l'inclinazione deve
+     * essere sull'asse X"</i>. Poi piatte ma sfalsate di due pixel l'una, scelti perché si vedessero:
+     * due pixel su cinque di altezza sono ventidue gradi, quasi il triplo della barra — <i>"troppo
+     * inclinato, allinea l'inclinazione dell'icona con quella del bordo della barra"</i>, segnalato
+     * con due righe tracciate sopra la schermata che non erano parallele.
+     *
+     * <p>Quindi questa prova guarda un'<b>assenza</b>: che il tracciato sia tre tratti piatti e che
+     * non esista nessuna regola che esenti o corregga questa icona. La misura giusta ce l'ha già il
+     * foglio, una volta sola, per tutte e cinque.
      */
     @Test
-    @DisplayName("le righe del menu sono piatte e sfalsate, non inclinate")
-    void theMenuLinesAreFlatAndStaggered() throws IOException {
+    @DisplayName("il menu prende lo stesso skew delle altre, senza correzioni sue")
+    void theMenuTakesTheSameSkewAsTheOthers() throws IOException {
         assertThat(layout())
-                .as("tre tratti orizzontali per costruzione, ognuno spostato di due pixel")
-                .contains("M8 7H20.5M6 12H18.5M4 17H16.5");
+                .as("tre tratti piatti: e' lo skew a sfalsarli, non il disegno")
+                .contains("M4 7h16M4 12h16M4 17h16");
         assertThat(css())
-                .as("e il foglio la esenta dallo skew, che su tre righe piatte non si vedrebbe")
-                .contains(".bar-menu > svg { transform: none; }");
+                .as("nessuna regola sua: ci si e' provato due volte, ed era sbagliato due volte")
+                .doesNotContain(".bar-menu > svg");
     }
 }

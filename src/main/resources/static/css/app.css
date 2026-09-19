@@ -6033,15 +6033,17 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento - la barra balla, e
    c'e' BottomBarAndSavedTest che lo sorveglia. Questi sono figli, non l'elemento fisso. */
 .bar-icon > svg { transform: skewX(-8deg); }
-/* Tranne le tre righe del menu, che lo scarto ce l'hanno gia' nel tracciato: restano orizzontali e
-   parallele, e ognuna e' spostata di due pixel rispetto a quella di sotto.
+/* E il menu non ha nessun caso speciale, dopo due tentativi che ce l'avevano dato.
 
-   Uno skew sposta la x in proporzione alla y - piega i tratti verticali e lascia intatti quelli
-   piatti - e un hamburger e' fatto di tre tratti piatti: si disegnava dritto in mezzo a quattro
-   icone inclinate. Lo scarto che darebbero gli otto gradi della barra su dieci pixel di altezza e'
-   un pixel e mezzo in tutto, cioe' niente; due pixel per riga si vedono, ed e' quello che e' stato
-   chiesto. Lasciare anche lo skew qui sopra sposterebbe il glifo di lato senza aggiungere nulla. */
-.bar-menu > svg { transform: none; }
+   Uno skew sposta la x in proporzione alla y: piega i tratti verticali e lascia piatti quelli
+   orizzontali, spostandoli. Su tre righe piatte il segno che ne esce e' il TAGLIO della pila - la
+   riga di sopra un po' piu' a destra di quella di sotto - e su dieci pixel di altezza, a otto gradi,
+   fa un pixel e quattro in tutto. Discreto, ma e' esattamente quanto pende la barra.
+
+   Provato a farlo piu' visibile disegnandolo nel tracciato, prima inclinando le righe e poi
+   sfalsandole di due pixel l'una: la seconda versione sono ventidue gradi, quasi il triplo della
+   barra, ed e' stata segnalata con due righe tracciate sopra la schermata che non erano parallele.
+   La regola che ne resta: quando il segno giusto e' discreto, la cura non e' esagerarlo. */
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
 .mic-fab, .mic-fab:hover {
