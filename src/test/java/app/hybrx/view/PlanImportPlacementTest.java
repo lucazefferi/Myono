@@ -18,6 +18,7 @@ class PlanImportPlacementTest {
             Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java");
     private static final Path SERVICE =
             Path.of("src/main/java/app/hybrx/service/TrainingPlanService.java");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -37,6 +38,19 @@ class PlanImportPlacementTest {
                 .contains("th:action=\"@{/plans/import}\"")
                 .contains("th:text=\"#{plan.scan.heading}\"");
         assertThat(read(BUILDER)).doesNotContain("id=\"magic-fill\"");
+    }
+
+    @Test
+    @DisplayName("da chiuso importa una scheda e' alto quanto crea una nuova scheda")
+    void importerAndCreateHaveTheSameClosedHeight() throws IOException {
+        String css = read(CSS);
+
+        assertThat(css)
+                .contains("--plan-head-action-height: 54px;")
+                .contains("min-height: var(--plan-head-action-height);")
+                .contains(".plan-import:not([open]) {")
+                .contains("height: var(--plan-head-action-height);")
+                .contains(".plan-import[open] { padding-bottom: 14px; }");
     }
 
     @Test
