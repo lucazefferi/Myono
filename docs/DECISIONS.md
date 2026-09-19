@@ -9043,3 +9043,58 @@ e un'intestazione che ne dice un'altra è la stessa incoerenza, spostata di un t
 **Quello che deliberatamente non è cambiato:** la pagina `/goals` si chiama ancora «Obiettivi» al suo
 interno, perché lì dentro ci sono davvero tutti e due — le discipline e gli obiettivi con i numeri
 attaccati, dal peso alla gara. Rinominarla «Discipline» nasconderebbe metà di quello che ci si fa.
+
+---
+
+## 2026-09-19 (67) — Il cassetto scende dove arriva il pollice, e i segni si inclinano con la barra
+
+*«Inverti queste icone»*, con una freccia dall'hamburger in alto a destra all'omino della barra e
+una nell'altro verso. E: *«dai inclinazione alle icone della barra come la barra»*.
+
+### Lo scambio
+
+Ha una ragione sola, e vale per tutti e due i versi. Il **cassetto** è la cosa che si apre più
+spesso di questa applicazione — ci stanno dentro venti destinazioni — e viveva nell'angolo in alto a
+destra: su un telefono tenuto in una mano è il punto più lontano dal pollice. Il **profilo** si apre
+una volta ogni tanto, e occupava uno dei cinque posti della barra, che sono i cinque posti più
+comodi dello schermo. Erano scambiati, ed è tutto qui.
+
+**Non ha richiesto di toccare il cassetto.** Si apre da una `<label for="menu-toggle">` su una
+casella di spunta che sta in cima al documento — il trucco che lo fa funzionare senza una riga di
+JavaScript — e una label può vivere ovunque nella pagina. Il pannello ha `z-index` 41 contro i 30
+della barra, quindi aperto la copre come copriva tutto il resto.
+
+Le tre righe disegnate con tre `<span>` se ne sono andate con l'hamburger: nella barra le altre
+quattro icone sono tracciati SVG a 24 pixel con lo stesso spessore, e tre rettangoli colorati
+accanto a loro si leggerebbero come un segno di un'altra famiglia.
+
+### L'inclinazione, e l'icona che non poteva mostrarla
+
+La barra è inclinata di otto gradi, e il tasto del microfono pure; le cinque icone sopra, no. Il
+microfono aveva perfino una **controinclinazione apposta** per restare dritto — c'era scritto «solo
+il microfono si raddrizza, non il tasto che lo contiene» — e le quattro destinazioni non erano mai
+state toccate. Una superficie inclinata con sopra cinque segni dritti: l'occhio legge due piani
+invece di uno, che è la stessa cosa che fa sembrare una scena un collage.
+
+Adesso i glifi hanno lo `skewX(-8deg)` della barra, e la controinclinazione del microfono è sparita:
+il tasto era già inclinato, bastava che il segno smettesse di raddrizzarsi. **L'inclinazione sta sui
+figli e mai sulla barra** — un transform sull'elemento fisso lo consegna al compositore, che i
+browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento, ed è quello che
+`BottomBarAndSavedTest` sorveglia da prima di questo commit.
+
+**E poi c'è l'hamburger, che è l'unico a cui lo skew non fa niente.** Uno `skewX` sposta la x in
+proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti. Un hamburger è fatto di
+tre tratti piatti e basta, quindi si disegnava identico — l'unico segno dritto in mezzo a quattro
+inclinati, e per giunta proprio l'icona appena spostata lì. La pendenza gli è stata messa **nel
+tracciato**: due virgola due pixel su sedici, cioè gli stessi otto gradi, e il foglio lo esenta dallo
+skew perché se no i due si sommerebbero.
+
+Trovato rendendo le due versioni e affiancandole, non leggendo il foglio: sul diff la riga
+`transform: skewX(-8deg)` sembra fare il suo mestiere su tutte e cinque.
+
+### Una trappola presa in casa, mentre si scriveva la prova
+
+`css.indexOf(".bar-menu {")` trovava `.menu-toggle:focus-visible ~ .bottom-bar .bar-menu {`, che è
+la regola del focus e non ha nessun margine: la prova leggeva quella e falliva su una regola giusta.
+È la stessa trappola del nome dentro un nome più lungo che `CLAUDE.md` racconta per
+`UnusedMessageKeyTest`, e qui è bastato ancorare il selettore a inizio riga.

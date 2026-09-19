@@ -5096,30 +5096,17 @@ nav.top {
 }
 .rbtn:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
-/* Lo spazio si apre prima del tema, non prima dell'hamburger: cosi' i due controlli stanno
-   insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'hamburger la luna restava
+/* Lo spazio si apre prima del tema, non prima del profilo: cosi' i due controlli stanno insieme a
+   destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
    appiccicata al logo, in mezzo al niente. */
 .top .appearance { margin-left: auto; }
-/* Margine a zero, e non e' pignoleria.
 
-   L'hamburger e' un <label> - e' il trucco che apre il menu senza JavaScript - quindi si prendeva
-   la regola dei <label> dei moduli, "margin: 16px 0 8px". Un margine verticale asimmetrico dentro
-   una riga centrata sposta l'elemento di meta' della differenza: quattro pixel piu' in basso della
-   luna accanto, che e' lo scarto che si vedeva. */
-.burger { margin: 0; flex-direction: column; gap: 4px; }
-.burger span {
-  display: block;
-  width: 17px;
-  height: 1.8px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform .18s ease, opacity .18s ease;
-}
-/* Checkbox-driven, so the menu needs no JavaScript at all. */
-.menu-toggle:checked + .burger { border-color: var(--accent-line); color: var(--accent-text); }
-.menu-toggle:checked + .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.menu-toggle:checked + .burger span:nth-child(2) { opacity: 0; }
-.menu-toggle:checked + .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+/* ---------- qui c'erano le tre righe dell'hamburger ----------
+
+   Se ne sono andate con lui: il cassetto si apre dalla barra in basso, e li' le tre righe sono un
+   tracciato SVG come le altre quattro icone accanto - tre <span> colorati fra quattro tracciati si
+   leggerebbero come un segno di un'altra famiglia. La <label> che apre il cassetto e' rimasta una
+   <label>, quindi il menu continua ad aprirsi senza una riga di JavaScript. */
 
 /*
   Side drawer.
@@ -5143,9 +5130,9 @@ nav.top {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Focusing the hidden checkbox must still show on the button the user sees. */
-.menu-toggle:focus-visible + nav.top .burger,
-.menu-toggle:focus-visible ~ nav.top .burger {
+/* Focusing the hidden checkbox must still show on the button the user sees - che adesso e' la
+   voce del menu nella barra in basso. */
+.menu-toggle:focus-visible ~ .bottom-bar .bar-menu {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -5940,6 +5927,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   color: color-mix(in srgb, var(--on-accent) 62%, transparent);
 }
 .bar-icon:hover { color: var(--on-accent); text-decoration: none; }
+/* Il cassetto si apre da una <label>, che e' il trucco che lo fa funzionare senza JavaScript - e
+   che quindi si prende la regola globale dei <label> dei moduli, "margin: 16px 0 8px". Dentro una
+   riga di cinque icone allineate al centro, un margine verticale asimmetrico spinge questa sola di
+   quattro pixel piu' in basso delle altre quattro. E' la stessa trappola che l'hamburger aveva gia'
+   pagato quando stava in testata; si e' portata dietro anche il trasloco. */
+.bar-menu { margin: 0; cursor: pointer; }
 
 /* ---------- e le icone restano PIATTE, dopo tre tentativi di darle un volume ----------
 
@@ -6023,8 +6016,28 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
    di colpo mentre lo si preme. */
 .mic-fab:active { transform: skewX(-8deg) scale(.94); }
-/* Solo il microfono si raddrizza, non il tasto che lo contiene. */
-.mic-fab > svg { transform: skewX(8deg); }
+/* ---------- e adesso anche i segni sono inclinati, non solo le superfici ----------
+
+   "Dai inclinazione alle icone della barra come la barra."
+
+   La barra e' inclinata di otto gradi e il tasto del microfono pure; le cinque icone dentro no. Il
+   microfono aveva perfino una controinclinazione apposta per restare dritto - c'era scritto "solo il
+   microfono si raddrizza, non il tasto che lo contiene" - e le quattro destinazioni non erano mai
+   state toccate. Il risultato era una superficie inclinata con sopra cinque segni dritti: l'occhio
+   legge due piani invece di uno, ed e' la stessa cosa che fa sembrare una scena un collage.
+
+   Adesso tutto quello che sta sulla barra ha la sua stessa inclinazione. La controinclinazione del
+   microfono e' sparita: il tasto e' gia' inclinato, quindi al glifo basta smettere di raddrizzarsi.
+
+   SUI GLIFI E NON SULLA BARRA. Un transform sull'elemento fisso lo consegna al compositore, che i
+   browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento - la barra balla, e
+   c'e' BottomBarAndSavedTest che lo sorveglia. Questi sono figli, non l'elemento fisso. */
+.bar-icon > svg { transform: skewX(-8deg); }
+/* Tranne le tre righe del menu, che la pendenza ce l'hanno gia' nel tracciato. Uno skew sposta la x
+   in proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti, e un hamburger e'
+   fatto di tre tratti piatti - si disegnava dritto in mezzo a quattro icone inclinate. Inclinato il
+   tracciato, lo skew qui sopra lo piegherebbe una seconda volta. */
+.bar-menu > svg { transform: none; }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
 .mic-fab, .mic-fab:hover {
