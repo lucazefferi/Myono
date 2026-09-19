@@ -3,6 +3,7 @@
 Status: step and workout-summary implementations are behind `HEALTH_SYNC_ENABLED=false`; workout
 controls and API are additionally behind `HEALTH_WORKOUTS_ENABLED=false`. Automated Java, Android
 and iOS builds are required, while signed-device validation and store review remain release gates.
+Strava OAuth uses the system browser and a bounded deep-link return to the existing WebView session.
 The web application stays Spring/Thymeleaf/HTMX. Capacitor loads its HTTPS origin; no templates are
 bundled or rewritten and no frontend build is introduced.
 
@@ -86,6 +87,28 @@ Steps stay on Connections and do not feed coach, readiness or training load.
    no background cursor or native cache exists. `DELETE /api/health/workouts/{provider}` removes only
    that provider's observations and rebuilds shared canonical activities from remaining sources.
 
+### Strava OAuth return
+
+The ordinary HTTPS callback remains unchanged for browsers. Inside Capacitor, a marked Strava link
+first POSTs to `/api/mobile/strava/authorize` with the existing CSRF token. The server stores a
+32-byte random `state` in that WebView session and returns a no-store URL for Strava's mobile
+authorization endpoint. The official Browser plugin opens it outside the WebView, so external login
+providers are not asked to authenticate inside an embedded web view.
+
+Strava returns to `hybrx://<configured-host>/connections/strava/callback`. Android restricts its
+intent filter to the compiled `HYBRX_APP_URL` host and path; iOS registers only the `hybrx` scheme.
+JavaScript then checks scheme, exact host/path, parameter names, multiplicity and length, rebuilds an
+HTTPS callback under the pinned origin and navigates the WebView. The server still performs the
+authoritative constant-time `state` comparison before exchanging a code. An invalid callback does
+not consume a legitimate pending state; a matching state is single-use on success, refusal or any
+other terminal response. Authorization codes, state and tokens are not logged or persisted by the
+mobile layer.
+
+A custom scheme can be claimed by another installed app. Session-bound `state` prevents that from
+linking the wrong account, but interception can still cancel a connection attempt. Signed-device
+testing is required; migrating to verified Android App Links and iOS Universal Links also requires
+the final signing identities and hosted association files.
+
 The native plugin keeps pending results in memory only and JS has no persistent health cache.
 Withdrawing OS permissions prevents future reads but does not erase imports. Account reset/deletion
 also erases them. Each consent checkbox is a foreground UI prerequisite, not device attestation or
@@ -98,16 +121,16 @@ whole application and native app (including MASVS). Existing authentication and 
 
 | Risk | Implemented control and remaining boundary |
 | --- | --- |
-| A01 Access control | Current account inside every SQL query; account-bound read ticket; CSRF on all writes; no user ID accepted from a client. |
+| A01 Access control | Current account inside every SQL query; account-bound read/OAuth state; CSRF on all writes including mobile OAuth start; no user ID accepted from a client. |
 | A02 Misconfiguration | Feature off by default; exact HTTPS origin; no wildcard navigation, cleartext, mixed content, WebView debugging or Android backup. Signing and production headers must be checked on the real deployment. |
 | A03 Supply chain | Exact Capacitor versions, npm lockfile/audit and scoped UUID override; native build/lint workflow. CI and dependency updates remain required. |
 | A04 Cryptography | HTTPS with normal OS certificate verification, existing server session cookie; no embedded credentials or native token store. Database/backups encryption is an operator responsibility. |
 | A05 Injection | Parameterised SQL, bean/domain validation and text-only DOM updates; external scripts/styles respect the existing CSP. |
 | A06 Insecure design | Read-only, separate explicit actions, bounded windows/counts, no routes/background worker. Steps have no AI use; workouts deliberately feed the existing activity domain. A compromised trusted origin can still invoke native APIs after OS permission: CSP does not remove that risk. |
-| A07 Authentication | Existing Spring session and CSRF, account-bound ticket and navigation cancellation. Actual login/logout/expiry on both WebViews is a release gate. |
+| A07 Authentication | Existing Spring session and CSRF, constant-time single-use OAuth state, strict deep-link allowlist, account-bound health ticket and navigation cancellation. Actual login/logout/expiry and OAuth on both platforms are release gates. |
 | A08 Integrity | Versioned native contract, server-owned windows, uniqueness and newer-observation upsert. This is not device attestation; these counts must not support rewards or medical decisions. |
 | A09 Logging | No health payloads, tickets or tokens are logged; malformed JSON has a bounded generic error. Existing infrastructure must exclude request bodies; alert on aggregate error/rate-limit counts without payloads. |
-| A10 Exceptional conditions | 4 KiB steps and 64 KiB workouts limits even without Content-Length, generic failures, one pending native read, native/HTTP timeouts and cancellation on navigation/destruction. |
+| A10 Exceptional conditions | 4 KiB steps and 64 KiB workouts limits even without Content-Length; deep links/authorization URLs capped at 4 KiB; generic failures, one pending native read, native/HTTP timeouts and cancellation on navigation/destruction. |
 
 Each account has a shared budget of 12 health API requests/minute using the existing bounded
 in-memory rate limiter. Steps contain at most seven rows and use one JDBC batch; history uses a
@@ -128,9 +151,10 @@ raising them.
 - Try untrusted HTTPS links, redirects and non-HTTPS navigation. They must not obtain bridge
   access. External HTTPS pages open in the system browser; native health calls require the exact
   configured web origin and pending results are cancelled when navigating.
-- Verify OAuth separately: Strava opens in the external browser, whose cookie jar differs from the
-  WebView. This change does not implement a deep-link return/session handoff. For the pilot connect
-  Strava in the normal browser first; a seamless in-app OAuth round trip is an outstanding gate.
+- Verify OAuth separately on cold and warm app starts, with and without the Strava app installed:
+  success, denial, partial scope, expired WebView session, duplicate callback, forged host/path/state
+  and cancellation. Strava must open outside the WebView and return to the same authenticated account.
+  Register the public `HYBRX_APP_URL` hostname as Strava's callback domain; do not broaden navigation.
 - Capacitor documents `server.url` as intended for live reload, not production. This pilot accepts
   the remote-code/trusted-origin and network-availability tradeoff to reuse server templates.
   The local offline page offers a retry only; there is no offline web application or health upload
@@ -147,4 +171,7 @@ raising them.
 References: [Capacitor configuration](https://capacitorjs.com/docs/config),
 [Android Health Connect](https://developer.android.com/health-and-fitness/guides/health-connect),
 [Apple HealthKit](https://developer.apple.com/documentation/healthkit),
+[Strava mobile OAuth](https://developers.strava.com/docs/authentication/),
+[Capacitor App/deep links](https://capacitorjs.com/docs/apis/app),
+[Capacitor Browser](https://capacitorjs.com/docs/apis/browser),
 [OWASP Top 10:2025](https://top10.owasp.org/2025/).

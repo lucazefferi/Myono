@@ -9266,3 +9266,26 @@ correggere e resta idempotente su `(user_id, provider, external_id)`. È una sce
 promessa di latenza: Android può eseguire fino a 100 aggregazioni multi-metrica. La proiezione
 canonica evita che questo costo si propaghi alle letture normali; misure su dispositivi firmati sono
 il gate prima di aumentare la finestra o attivare il flag in produzione.
+
+## 2026-09-19 — OAuth Strava torna alla sessione, non si trasferisce al browser
+
+Il login Strava non può restare nella WebView: l'autenticazione Google non funziona negli embedded
+user agent e il browser esterno non condivide il cookie della sessione Hybrx. Aprire direttamente
+`/connections/strava/connect` fuori dall'app creerebbe quindi lo `state` nella sessione sbagliata.
+Il nuovo percorso crea l'autorizzazione dentro la WebView con un POST autenticato e protetto da CSRF,
+restituisce una sola URL `no-store` e solo allora apre il browser di sistema. Nessun client secret,
+token o authorization code entra nella configurazione nativa.
+
+Il ritorno usa `hybrx://<host>/connections/strava/callback`. Il codice browser non usa quella URL
+come destinazione: ne limita dimensione, schema, host e path esatti, rifiuta parametri sconosciuti o
+duplicati, copia solo `code`, `scope`, `error` e `state` e ricostruisce una callback HTTPS sotto
+l'origin compilato. Android restringe anche l'intent filter a host e path; iOS può registrare solo lo
+schema. Il server decide comunque: confronto costante dello `state`, scope completo prima di salvare
+token e consumo monouso solo dopo una corrispondenza. Un deep link forgiato non può più cancellare lo
+`state` di un'autorizzazione vera.
+
+Lo schema personalizzato può essere intercettato da un'altra app. Lo `state` legato alla sessione
+impedisce di collegare l'account sbagliato, ma non impedisce un diniego di servizio sul singolo
+tentativo. Universal Links/App Links verificati richiedono domini di associazione e identità di firma
+finali; restano un hardening di release insieme alle prove cold/warm start. Il link HTTPS ordinario
+resta il fallback per il browser, così la funzione mobile non cambia il flusso web esistente.

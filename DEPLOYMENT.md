@@ -781,6 +781,16 @@ It accepts at most 100 normalized summaries and 64 KiB inside a server-issued 30
 does not accept samples, routes or a client-supplied user id. Native readers and separate consent UI
 are committed, but keep it off until the signed-device matrix in `docs/MOBILE.md` is complete.
 Generated native projects and configuration are ignored; the reproducible source is in `mobile/`.
+
+For mobile Strava OAuth, register the exact public `HYBRX_APP_URL` hostname as the Strava
+Authorization Callback Domain. Native generation registers
+`hybrx://<that-host>/connections/strava/callback`; changing the host requires rebuilding the app.
+The mobile authorization-start endpoint is an authenticated, CSRF-protected POST and its response is
+`no-store`. Do not add the Strava client secret to the app, log OAuth URLs, or widen
+`allowNavigation`. Before release, test success/refusal/partial scope and forged callbacks on cold
+and warm starts. Verified Universal/App Links require the final signing identities and hosted
+association files and are a later hardening option.
+
 The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
 the existing Java workflow remains required. A successful generation is not a native build.
 

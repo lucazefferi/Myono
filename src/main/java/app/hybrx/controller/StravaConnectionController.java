@@ -9,12 +9,16 @@ import java.net.URI;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -64,19 +68,24 @@ public class StravaConnectionController {
             flash.addFlashAttribute("stravaErrorKey", "strava.disabled");
             return "redirect:" + CARD;
         }
-        String state = randomState();
-        request.getSession().setAttribute(OAUTH_STATE, state);
-        String callback = callbackUrl(request);
-        // The single most useful line when a connection fails: Strava rejects a redirect_uri whose
-        // host is not the registered Authorization Callback Domain, and it rejects it on their
-        // side, so nothing else of ours would ever run to report it.
-        log.info("Strava authorization starting, redirect_uri={}", callback);
-        URI authorization = UriComponentsBuilder.fromUriString("https://www.strava.com/oauth/authorize")
-                .queryParam("client_id", properties.clientId()).queryParam("redirect_uri", callback)
-                .queryParam("response_type", "code").queryParam("approval_prompt", "auto")
-                .queryParam("scope", REQUIRED_SCOPE).queryParam("state", state)
-                .build().encode().toUri();
-        return "redirect:" + authorization;
+        return "redirect:" + authorization(request, false);
+    }
+
+    /**
+     * Starts mobile OAuth inside the WebView session before the system browser is opened.
+     *
+     * <p>The response is deliberately a bounded, no-store URL rather than a redirect: following the
+     * endpoint in the external browser would create the state in a different cookie jar. CSRF stays
+     * enabled on this POST, and the ordinary callback remains the only token-exchange endpoint.
+     */
+    @PostMapping("/api/mobile/strava/authorize")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> mobileAuthorization(HttpServletRequest request) {
+        if (!properties.enabled()) {
+            return ResponseEntity.status(404).cacheControl(CacheControl.noStore()).build();
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(Map.of("authorizationUrl", authorization(request, true).toString()));
     }
 
     /**
@@ -95,19 +104,22 @@ public class StravaConnectionController {
             @RequestParam(required = false) String error,
             @RequestParam(required = false) String state, HttpSession session, RedirectAttributes flash) {
         Object expected = session.getAttribute(OAUTH_STATE);
-        session.removeAttribute(OAUTH_STATE); // state is single-use, even on an invalid callback.
+        if (!same(state, expected)) {
+            // A forged callback must not consume a real authorization that is still in flight.
+            log.warn("Strava callback rejected: code {}, state {}",
+                    code == null ? "missing" : "present",
+                    expected == null ? "absent from session" : "did not match");
+            flash.addFlashAttribute("stravaErrorKey", "strava.oauth.invalid");
+            return "redirect:" + CARD;
+        }
+        session.removeAttribute(OAUTH_STATE); // A matching state is single-use on every outcome.
         if (error != null) {
             log.info("Strava authorization refused by the athlete: {}", forLog(error));
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.denied");
             return "redirect:" + CARD;
         }
-        if (code == null || !same(state, expected)) {
-            // Which of the two it is matters when diagnosing: a missing code means Strava sent us
-            // nothing usable, while a state mismatch usually means the session was lost between
-            // the two legs — a second instance without shared sessions, or an expired session.
-            log.warn("Strava callback rejected: code {}, state {}",
-                    code == null ? "missing" : "present",
-                    expected == null ? "absent from session" : "did not match");
+        if (code == null) {
+            log.warn("Strava callback rejected: authorization code missing");
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.invalid");
             return "redirect:" + CARD;
         }
@@ -144,6 +156,28 @@ public class StravaConnectionController {
         sync.disconnect(currentUser.get().id());
         flash.addFlashAttribute("stravaSuccessKey", "strava.disconnected");
         return "redirect:" + CARD;
+    }
+
+    private URI authorization(HttpServletRequest request, boolean mobile) {
+        String state = randomState();
+        request.getSession().setAttribute(OAUTH_STATE, state);
+        String callback = mobile ? mobileCallbackUrl(request) : callbackUrl(request);
+        // The callback host must match Strava's configured authorization domain. Never log state,
+        // authorization codes or tokens.
+        log.info("Strava authorization starting, redirect_uri={}", callback);
+        return UriComponentsBuilder.fromUriString(mobile
+                        ? "https://www.strava.com/oauth/mobile/authorize"
+                        : "https://www.strava.com/oauth/authorize")
+                .queryParam("client_id", properties.clientId()).queryParam("redirect_uri", callback)
+                .queryParam("response_type", "code").queryParam("approval_prompt", "auto")
+                .queryParam("scope", REQUIRED_SCOPE).queryParam("state", state)
+                .build().encode().toUri();
+    }
+
+    private String mobileCallbackUrl(HttpServletRequest request) {
+        return UriComponentsBuilder.newInstance().scheme("hybrx").host(request.getServerName())
+                .path(request.getContextPath()).path("/connections/strava/callback")
+                .build().toUriString();
     }
 
     /**

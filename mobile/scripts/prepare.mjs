@@ -24,10 +24,29 @@ for (const platform of platforms) {
   if (platform === 'android') {
     await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
+    const host = new URL(config.server.url).hostname;
+    const launcher = `            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>`;
+    const oauth = `${launcher}
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hybrx" android:host="${host}"
+                      android:path="/connections/strava/callback" />
+            </intent-filter>`;
+    await replace('android/app/src/main/AndroidManifest.xml', launcher, oauth);
   } else {
     const plistPath = 'ios/App/App/Info.plist';
     const info = plist.parse(await readFile(plistPath, 'utf8'));
     info.NSHealthShareUsageDescription = 'Hybrx reads daily steps and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories. Data is sent to your account only after you select the specific synchronisation action.';
+    info.CFBundleURLTypes = [{
+      CFBundleURLName: config.appId,
+      CFBundleURLSchemes: ['hybrx']
+    }];
     await writeFile(plistPath, plist.build(info) + '\n');
     await writeFile('ios/App/App/App.entitlements', `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

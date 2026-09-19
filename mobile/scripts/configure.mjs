@@ -14,7 +14,7 @@ export function configuration(env) {
   if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(appId)) throw new Error('Invalid HYBRX_APP_ID');
   return {
     appId, appName: 'Hybrx', webDir: 'www', loggingBehavior: 'none',
-    includePlugins: ['@hybrx/health'],
+    includePlugins: ['@capacitor/app', '@capacitor/browser', '@hybrx/health'],
     server: { url: url.origin, cleartext: false, allowNavigation: [], errorPath: 'offline.html' },
     android: { allowMixedContent: false, webContentsDebuggingEnabled: false },
     ios: { webContentsDebuggingEnabled: false, preferredContentMode: 'mobile' },

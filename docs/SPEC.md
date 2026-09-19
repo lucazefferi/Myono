@@ -500,7 +500,7 @@ informativo senza vendor lock-in.
 > passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
 > `health_daily_steps` (V85). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
 > o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
-> prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
+> prima dell'attivazione; il ritorno OAuth Strava dal browser esterno è aggiunto dal contratto v1.6.
 
 > **[v1.3] (2026-09-15)** La predisposizione basata su un solo `merged_external_id` è sostituita da
 > `activity_sources` (V86): ogni registrazione normalizzata conserva provider, identità e metriche,
@@ -525,6 +525,14 @@ informativo senza vendor lock-in.
 > risultato prima del contratto server v1.4; cancellazione e flag workout restano distinti dai
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare `HEALTH_WORKOUTS_ENABLED=true`.
+>
+> **[v1.6] (2026-09-19)** In Capacitor il collegamento Strava parte con un POST CSRF/no-store che
+> conserva lo `state` nella sessione WebView, apre l'endpoint mobile nel browser di sistema e accetta
+> il ritorno solo su `hybrx://<host>/connections/strava/callback`. Il client limita URL, host, path,
+> parametri e duplicati e ricostruisce la callback HTTPS; il server resta autoritativo, confronta lo
+> `state` in tempo costante e lo consuma solo quando corrisponde. Il link web originale resta il
+> fallback. Il flusso firmato su avvio caldo/freddo e l'eventuale passaggio a Universal/App Links
+> verificati restano gate di rilascio, non condizioni per il dominio provider-neutral.
 
 ### RF-20 — Il coach sulle schede della home
 
