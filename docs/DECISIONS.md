@@ -9233,6 +9233,13 @@ aloni stanno **negli angoli** e non sui fianchi — sul riferimento il bordo sin
 a y=1620 e non ha nessuna tinta in mezzo — e sono ellissi molto più alte che larghe. I veli scuri
 vengono dalla caduta della luminanza mediana della colonna centrale.
 
+**La coda dei veli è più lunga del riferimento, e di proposito.** Con le misure sue — 344 px in alto
+e 566 in basso — il velo finiva con una riga orizzontale visibile in mezzo alla foto, segnalata come
+*"uno stacco troppo netto"*. Il buio utile non è cambiato (0,62 a y=0, 0,90 al piede, dove stanno le
+scritte): si spegne soltanto in 560 e 820 px invece che in 344 e 566, che è l'unica cosa che rende
+invisibile il bordo di un velo. Misurato sul reso: un livello di grigio su 255 fra due righe
+contigue.
+
 **Poppins entra nel progetto per questa sola cosa.** L'interfaccia ha Manrope, Jost e Barlow; questo
 è il carattere del disegno approvato, e una cartolina che finisce nella storia di qualcun altro è
 l'unico posto dove quelle proporzioni contano al pixel. Quattro pesi, sottoinsieme del latino, 28 KB

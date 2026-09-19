@@ -74,11 +74,15 @@
     FOOT_RULE: 73,
     FOOT_GAP: 26,
 
-    // I veli scuri: sono cio' che rende leggibile una scritta bianca su QUALSIASI foto. Ricavati
-    // dalla caduta della luminanza mediana della colonna centrale del riferimento - in alto da 33
-    // a y=0 fino a ~95 a y=300, in basso da 97 a y=1240 giu' fino a 22 a y=1420.
-    VEIL_TOP_H: 344,
-    VEIL_BOTTOM_H: 566,
+    // I veli scuri: sono cio' che rende leggibile una scritta bianca su QUALSIASI foto. Il buio
+    // sta dove stanno le scritte - ricavato dalla caduta della luminanza mediana della colonna
+    // centrale del riferimento, in alto 0,62 a y=0 e in basso 0,90 al piede - ma la CODA e' piu'
+    // lunga del riferimento, e di proposito: con 344 e 566 px il velo finiva con uno stacco
+    // orizzontale visibile in mezzo alla foto, segnalato come "uno stacco troppo netto". Il buio
+    // utile non e' cambiato, si spegne soltanto in molto piu' spazio - che e' l'unica cosa che
+    // rende invisibile il bordo di un velo.
+    VEIL_TOP_H: 560,
+    VEIL_BOTTOM_H: 820,
 
     // Il neon sta NEGLI ANGOLI, non sui fianchi: sul riferimento il bordo sinistro e' magenta a
     // y=0 e a y=1620 e non ha nessuna tinta in mezzo. Ellissi molto piu' alte che larghe -
@@ -245,12 +249,14 @@
 
   function veli() {
     var alto = ctx.createLinearGradient(0, 0, 0, G.VEIL_TOP_H);
-    tappe(alto, [[0, 0.62], [0.34, 0.44], [0.62, 0.22], [0.85, 0.07], [1, 0]], VEIL);
+    tappe(alto, [[0, 0.62], [0.21, 0.44], [0.38, 0.22], [0.52, 0.10], [0.66, 0.045],
+                 [0.82, 0.015], [1, 0]], VEIL);
     ctx.fillStyle = alto;
     ctx.fillRect(0, 0, G.W, G.VEIL_TOP_H);
 
     var basso = ctx.createLinearGradient(0, G.H, 0, G.H - G.VEIL_BOTTOM_H);
-    tappe(basso, [[0, 0.90], [0.36, 0.88], [0.55, 0.72], [0.74, 0.42], [0.89, 0.14], [1, 0]], VEIL);
+    tappe(basso, [[0, 0.90], [0.25, 0.88], [0.38, 0.72], [0.51, 0.42], [0.62, 0.22],
+                  [0.72, 0.10], [0.85, 0.035], [1, 0]], VEIL);
     ctx.fillStyle = basso;
     ctx.fillRect(0, G.H - G.VEIL_BOTTOM_H, G.W, G.VEIL_BOTTOM_H);
   }
