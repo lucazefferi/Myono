@@ -31,6 +31,28 @@
         <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
             Something was wrong.
         </div>
+
+        <!--/*
+          ---------- da quanti piani vengono questi allenamenti ----------
+
+          "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
+
+          E' QUESTA la pagina in cui il difetto si vede - un allenamento al giorno per un mese
+          intero - e finora era anche l'unica pagina che non lo poteva spiegare: un piano abbandonato
+          non compare da nessuna parte, quindi il calendario pieno sembrava una cosa che l'atleta
+          aveva fatto lui.
+
+          DA DUE IN SU. Con un piano solo non c'e' niente da spiegare, e una riga che compare sempre
+          smette di essere letta proprio nel caso in cui serve. Non elimina niente da qui: porta
+          all'elenco dei piani, che e' l'unico posto in cui si elimina - due punti per la stessa cosa
+          distruttiva sono due modi di sbagliarsi.
+        */-->
+        <p class="planned-plans" th:if="${plansInAgenda != null and plansInAgenda > 1}">
+            <span th:text="#{planned.plans.many(${plansInAgenda})}">
+                These come from 2 different plans.
+            </span>
+            <a th:href="@{/programma#piani}" th:text="#{planned.plans.manage}">Manage plans</a>
+        </p>
     </div>
 
 

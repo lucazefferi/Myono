@@ -756,6 +756,16 @@
 
   One dialogue for the whole application, filled in by app.js from the pressed form's data-confirm.
   Ten copies of this markup would be ten places to fix a wording.
+
+  E I DUE BOTTONI PRENDONO LE PAROLE DELL'AZIONE, quando l'azione ne porta di sue:
+  data-confirm-yes e data-confirm-no sul bottone premuto. Chiesto cosi', sull'eliminazione di un
+  piano di allenamento: "bottoni «no, tienilo» e «si, eliminalo»".
+
+  Non e' vezzo di scrittura. "Annulla / Conferma" chiede di confermare un'azione che sta scritta
+  altrove - nella domanda, che si e' appena letta e che su un dialogo modale sparisce dall'attenzione
+  appena si guardano i bottoni. "No, tienilo / Si, eliminalo" porta l'azione DENTRO la risposta: si
+  puo' rispondere senza rileggere. Quando l'azione non porta le sue parole restano queste, che vanno
+  bene per la maggioranza.
 */-->
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-question">
     <form method="dialog" class="confirm-form">
@@ -763,9 +773,9 @@
         <div class="confirm-actions">
             <!--/* Cancel first and cancel plain: the safe way out is the one a thumb finds by
                  accident, so it is the one that must be harmless. */-->
-            <button class="btn btn-secondary" type="submit" value="cancel"
+            <button class="btn btn-secondary" type="submit" value="cancel" id="confirm-no"
                     th:text="#{confirm.cancel}">Cancel</button>
-            <button class="btn btn-danger" type="submit" value="confirm"
+            <button class="btn btn-danger" type="submit" value="confirm" id="confirm-yes"
                     th:text="#{confirm.ok}">Confirm</button>
         </div>
     </form>

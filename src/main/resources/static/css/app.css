@@ -12235,6 +12235,81 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    bottone che scrive sessanta righe in agenda non puo' avere lo stesso peso di una freccia che
    sfoglia. La riga sotto dice che si puo' ripremere, perche' un bottone che sembra aggiungere si
    preme una volta sola. */
+/* La riga che dice da quanti piani vengono gli allenamenti di /planned, con il collegamento
+   all'elenco. Discreta: e' una spiegazione, non un allarme - il calendario fitto non e' un guasto,
+   e' solo una cosa di cui finora non si vedeva la causa. */
+.planned-plans {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--mut);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.planned-plans > a { color: var(--accent); }
+
+/*
+  ---------- l'elenco dei piani, e il bottone che ne elimina uno ----------
+
+  "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
+
+  Una riga per piano: a sinistra cos'e' e quanto occupa, a destra il comando. Non una tessera per
+  piano - sono due o tre righe di testo ciascuno, e tre tessere impilate farebbero sembrare l'elenco
+  la cosa principale della pagina invece dell'attrezzo che si usa una volta e non si guarda piu'.
+
+  IL COMANDO VA A CAPO QUANDO NON CI STA, e su un telefono non ci sta quasi mai: "42 allenamenti in
+  calendario" piu' "Elimina il piano" sono piu' larghi di una colonna da 390. Va bene cosi' - reso e
+  guardato - perche' il filo che separa le righe sta SOPRA ognuna: il bottone resta dentro il blocco
+  del suo piano e sopra il filo del successivo, quindi si vede a chi appartiene. Quando va a capo si
+  tiene a destra, dove la mano lo cerca e dove non finisce sotto il testo che lo riguarda.
+*/
+.programme-plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.programme-plan {
+  display: flex;
+  align-items: center;
+  /* minmax(0) del flex: senza, la colonna di sinistra non scende sotto la sua parola piu' lunga e
+     spinge il bottone fuori dalla carta. Vedi la trappola di 1fr, che e' la stessa cosa. */
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+.programme-plan:first-child { border-top: 0; padding-top: 0; }
+.programme-plan-what { flex: 1 1 200px; min-width: 0; }
+.programme-plan-goal {
+  font-family: var(--cond);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* "In corso": la pastiglia dell'unico piano che l'atleta sta davvero seguendo. Nell'accento, perche'
+   e' l'unica riga dell'elenco in cui eliminare vuol dire perdere qualcosa di voluto. */
+.programme-plan-now {
+  font-size: 10.5px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.programme-plan-when,
+.programme-plan-kept { font-size: 13px; color: var(--mut); }
+/* Il conto e' la cosa che fa riconoscere il piano di troppo: si legge prima del nome della gara. */
+.programme-plan-count { font-size: 13.5px; color: var(--ink); }
+.programme-plan-delete { flex: 0 0 auto; margin-left: auto; }
+
 .programme-save { margin-top: 18px; }
 .programme-save > .btn { width: 100%; }
 .programme-save > .programme-help { margin-top: 8px; text-align: center; }

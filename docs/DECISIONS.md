@@ -8383,3 +8383,113 @@ ingrandimento sei. Nessuna delle tre si vedeva nel diff, e tutte e tre erano **e
 È la stessa regola che questo progetto ha già scritto per le icone disegnate a mano: *se il risultato
 è una cosa che si guarda, si verifica guardandola* — con il seguito che questo giro aggiunge, *e dove
 l'occhio dice «un po' storto» si misura, perché l'occhio non sa dire di quanto né perché.*
+
+---
+
+## 2026-09-18 (59) — Un piano si può eliminare, e si porta via i suoi allenamenti
+
+*«Attualmente non esiste possibilità di cancellare un piano di allenamento prolungato, e più piani di
+allenamento generano più allenamenti che si sovrappongono agli altri. Devo poter eliminare un piano
+di allenamento e conseguentemente tutti gli allenamenti programmati in quel piano devono sparire
+ovunque.»*
+
+Con accanto la schermata di novembre: un allenamento al giorno, tutti i giorni, per il mese intero.
+
+### Il difetto era una scelta giusta, applicata al caso che non era il suo
+
+Aprire un piano nuovo **abbandona** quello di prima — un blocco aperto alla volta, perché due
+preparazioni attive sono due risposte alla domanda «cosa faccio martedì». Le sedute che il primo
+aveva già scritto in agenda invece restano, e anche questo è deliberato: sta scritto nella migrazione
+V84, `ON DELETE SET NULL` e non `CASCADE`, *«chiudere un blocco di preparazione non può cancellare
+dall'agenda le sedute che l'atleta ha già davanti»*.
+
+Quella frase parla del piano che **finisce**. Non aveva previsto il piano che si **sostituisce**: due
+programmi addosso allo stesso mese, sessanta righe ciascuno, e nessuna pagina in grado di dire da
+quale dei due venisse una seduta — perché **un blocco abbandonato non compariva da nessuna parte**.
+Il calendario pieno sembrava una cosa che l'atleta si era fatto da sé.
+
+È il motivo per cui questa voce non è solo «aggiunto un bottone elimina»: metà del lavoro è stato
+rendere visibile una cosa che c'era già.
+
+### L'elenco, e dove sta
+
+`/programma` mostra i piani che occupano ancora l'agenda, con **quanti allenamenti** ciascuno ci
+tiene. Il numero è il punto: senza, l'elenco direbbe che ci sono tre piani e non quale dei tre sta
+riempiendo novembre.
+
+**Sopra i due rami della pagina**, ed è la decisione meno ovvia. `/programma` mostra il modulo a chi
+non ha un blocco aperto e il programma a chi ce l'ha; chi si ritrova il calendario pieno di piani
+sovrapposti è quasi sempre nel primo caso — i suoi piani sono tutti abbandonati. Un elenco scritto
+dentro il ramo del programma sarebbe invisibile esattamente alla persona per cui esiste.
+`DeleteAPlanAsksFirstTest` lo verifica sulla posizione, che è l'unica cosa che una prova può leggere.
+
+E **non passa dall'interruttore** del generatore. `MacroCycleService.current` risponde «nessuno» a
+generatore spento, il che è giusto per chi disegna un programma e sbagliato qui: le sedute in agenda
+restano scritte comunque, e poter fare pulizia non può dipendere da una funzione accesa.
+
+Su `/planned` — che è la pagina dove il difetto si vede — c'è una riga sola, **da due piani in su**:
+«questi allenamenti vengono da 2 piani diversi, e si sommano», con il collegamento all'elenco. Non si
+elimina da lì: due punti per la stessa azione distruttiva sono due modi di sbagliarsi.
+
+### Cosa sparisce, e cosa no
+
+Spariscono **tutte** le sedute di quel piano, passate comprese. La tentazione era riusare la query
+che già c'era — quella di `saveToCalendar`, che prende da oggi in avanti perché il passato non si
+riscrive — e sarebbe stata la riga sbagliata: una seduta di tre settimane fa mai fatta e mai saltata
+resta in cima alle attività programmate, che è la lista fatta apposta per mostrare ciò che è rimasto
+in sospeso. Eliminato il piano, sarebbe rimasta lì per sempre senza più niente a cui ricondurla.
+
+Restano quelle **già eseguite**, che perdono solo il legame col piano. Un allenamento fatto è un
+fatto: cancellare il piano che l'aveva previsto non lo disfa, e toglierlo vorrebbe dire riscrivere
+all'indietro la percentuale della settimana di una persona che ha chiesto tutt'altro. L'elenco lo
+dice prima di premere — «3 già fatti: restano nel tuo storico» — invece di spiegarlo dopo.
+
+**«Ovunque» è una conseguenza, non un elenco di posti da aggiornare.** La striscia della home, il
+calendario del mese, la settimana di `/planned`, i riquadri del coach e il prompt leggono tutti la
+stessa tabella: tolte le righe, sono spariti da tutti e cinque senza che nessuno dei cinque sappia
+che esistono i piani. È la ragione per cui si cancellano righe invece di marcarle nascoste — una
+seduta «nascosta» avrebbe voluto una condizione in più in ognuna di quelle cinque letture, e la
+quinta ce la si dimentica.
+
+Il feedback del piano se ne va con lui (`ON DELETE CASCADE`, V83): sono note scritte su un programma
+che non c'è più.
+
+### La conferma, con le parole dell'azione
+
+*«Se uno schiaccia elimina mostra alert "eliminando questo piano di allenamento eliminerai tutti gli
+allenamenti correlati, sei sicuro?" e bottoni "no, tienilo" e "sì, eliminalo".»*
+
+Il dialogo esiste già ed è **uno per tutta l'applicazione** — non si può scrivere un `onclick`, la
+CSP lo scarterebbe in silenzio, ed è già successo che tutte le conferme sparissero così. Quello che
+mancava erano le parole dei due bottoni, che erano «Annulla» e «Conferma» per chiunque.
+
+Non è un vezzo di scrittura. «Annulla / Conferma» chiede di confermare un'azione che sta scritta
+altrove — nella domanda, che su un dialogo modale esce dall'attenzione appena si guardano i bottoni.
+«No, tienilo / Sì, eliminalo» porta l'azione **dentro** la risposta: si può rispondere senza
+rileggere.
+
+Arrivano dal bottone premuto (`data-confirm-yes`, `data-confirm-no`) e **si rimettono a posto da
+sole**, perché il ramo che le assegna è lo stesso che ricade sul valore di partenza. Senza, la
+conferma successiva — un'altra, altrove — chiederebbe di cancellare l'account offrendo «No, tienilo».
+Famiglia nota: si rende, quindi niente diventa rosso.
+
+### Un difetto trovato per strada
+
+`saveToCalendar` scriveva l'intero programma in agenda **senza dire al cruscotto che qualcosa era
+cambiato**. Ogni altra scrittura dell'agenda passa da `trainingChanged`, che invalida i numeri in
+cache; questa no, perché sta in un'altra classe. Non si vedeva — i riquadri si riscrivono comunque
+quando l'impronta dei fatti si muove — ma per il tempo di una pagina l'atleta leggeva un riepilogo
+scritto su una settimana che non era più la sua. La regola sta scritta in un posto solo, in
+`PlannedSessionService`, e adesso ha un modo di essere chiamata da fuori (`agendaChanged`).
+
+### Quello che deliberatamente non si fa
+
+**Non si tocca la gara.** Un piano aperto con un nome di gara la segna sul calendario, e quella data
+resta anche eliminando il piano: è un fatto dell'atleta, non del programma — e non si sa, guardando
+la riga, se fosse già lì prima. Ha una conseguenza visibile e va detta: chi ha aperto due volte lo
+stesso piano ha **due gare identiche** sul calendario, e quelle si tolgono una per una da lì.
+
+**Non si limita il numero di piani aperti.** Uno alla volta è già imposto dallo stato, e i doppioni
+in agenda ora si vedono e si eliminano; impedire di riaprirne uno sarebbe la risposta a un problema
+diverso da quello riportato.
+

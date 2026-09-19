@@ -78,6 +78,18 @@ public class ProgrammeController {
         var locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
         var open = programme.view(user.id(), locale);
         model.addAttribute("cycle", open.orElse(null));
+        /*
+          I PIANI, IN TUTTI E DUE I RAMI DELLA PAGINA.
+
+          "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
+
+          Chi non ha un blocco aperto qui trova il modulo - ed e' esattamente la persona che ha
+          bisogno di vedere l'elenco: i piani che gli riempiono il calendario sono tutti abbandonati,
+          quindi il modulo era l'unica cosa su questa pagina e dei due programmi sovrapposti non si
+          vedeva traccia. Messo prima del ramo, non dentro: un addAttribute dimenticato in uno dei
+          due e' una pagina che funziona a meta' e nessun errore.
+        */
+        model.addAttribute("plans", programme.plans(user.id(), locale));
 
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());
@@ -238,6 +250,34 @@ public class ProgrammeController {
                 written > 0 ? "programme.saved" : "programme.saved.nothing");
         if (settimana != null) {
             redirect.addAttribute("settimana", settimana);
+        }
+        return "redirect:/programma";
+    }
+
+    /**
+     * Elimina un piano, e con lui gli allenamenti che aveva scritto.
+     *
+     * <p><i>"Devo poter eliminare un piano di allenamento e conseguentemente tutti gli allenamenti
+     * programmati in quel piano devono sparire ovunque."</i>
+     *
+     * <p>NON E' "CHIUDI" CON PIU' FORZA, e le due cose restano tutte e due. Chiudere vuol dire che la
+     * preparazione e' finita: le sedute che l'atleta ha davanti restano, perche' sono la sua
+     * settimana. Eliminare vuol dire che quel piano non doveva esserci - un secondo programma aperto
+     * per sbaglio sopra al primo - e allora anche quello che ha scritto in agenda non doveva
+     * esserci.
+     *
+     * <p>Il piano arriva come parametro e non dalla sessione: si elimina anche un piano abbandonato,
+     * e di abbandonati ce n'e' quanti se ne vuole. L'atleta e' comunque dentro la query che lo
+     * cerca - {@code findByIdAndUserId} - quindi un id altrui non trova niente da cancellare.
+     */
+    @PostMapping("/programma/elimina")
+    public String deletePlan(@RequestParam(required = false) java.util.UUID piano,
+            RedirectAttributes redirect) {
+        int removed = programme.deletePlan(currentUser.get().id(), piano);
+        if (removed < 0) {
+            redirect.addFlashAttribute("programmeError", "programme.plans.gone");
+        } else {
+            redirect.addFlashAttribute("successKey", "programme.plans.deleted");
         }
         return "redirect:/programma";
     }

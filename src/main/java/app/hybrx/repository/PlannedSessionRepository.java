@@ -104,6 +104,40 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     List<PlannedSession> findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
             UUID userId, UUID macroCycleId, LocalDate from);
 
+    /**
+     * Tutte le sedute scritte da un blocco, senza limite di data.
+     *
+     * <p>Diversa da quella qui sopra, e la differenza è tutta nel verbo: quella serve a
+     * <b>risalvare</b> un programma, e il passato non si risalva; questa serve a <b>eliminarlo</b>,
+     * e un piano eliminato non deve lasciare dietro di sé le sedute di tre settimane fa che nessuno
+     * ha fatto. Cosa se ne fa di ciascuna riga lo decide il servizio, che è l'unico posto in cui sta
+     * scritto che una seduta già eseguita sopravvive al piano che l'aveva prevista.
+     */
+    List<PlannedSession> findByUserIdAndMacroCycleId(UUID userId, UUID macroCycleId);
+
+    /**
+     * Quante sedute tiene in agenda ciascun piano, in una query sola.
+     *
+     * <p>Serve all'elenco dei piani, che esiste perché <i>"più piani di allenamento generano più
+     * allenamenti che si sovrappongono"</i>: senza questi numeri l'elenco direbbe che ci sono tre
+     * piani e non quale dei tre sta riempiendo il mese.
+     *
+     * <p>Raggruppata invece che contata piano per piano: due conteggi derivati per riga sarebbero
+     * dodici query per sei piani. Il giorno da cui contare arriva da chi chiama, come ovunque qui —
+     * questa interfaccia non conosce fusi orari.
+     */
+    @Query("""
+            select new app.hybrx.dto.PlanSessionCount(
+                p.macroCycleId,
+                count(p),
+                sum(case when p.plannedOn >= :from then 1L else 0L end),
+                sum(case when p.status = app.hybrx.model.PlannedStatus.DONE then 1L else 0L end))
+            from PlannedSession p
+            where p.userId = :userId and p.macroCycleId is not null
+            group by p.macroCycleId
+            """)
+    List<app.hybrx.dto.PlanSessionCount> countByCycle(UUID userId, LocalDate from);
+
     /** How many are still open, for the per-athlete ceiling. Counted rather than fetched and sized. */
     long countByUserIdAndStatus(UUID userId, PlannedStatus status);
 }

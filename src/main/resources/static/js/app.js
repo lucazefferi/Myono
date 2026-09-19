@@ -616,6 +616,16 @@
 (function () {
   var dialog = document.getElementById('confirm-dialog');
   var question = dialog && dialog.querySelector('#confirm-question');
+  // The two answers, and the words they carry when the action does not bring its
+  // own. Read once, here, before anything has overwritten them: the dialogue is
+  // shared by the whole application, so an action that renames the buttons has to
+  // put them back or the next confirmation - a different one, somewhere else -
+  // would ask "delete my account?" and offer "No, keep it". Same family as every
+  // other shared-surface bug in this codebase: it renders, so nothing goes red.
+  var yes = dialog && dialog.querySelector('#confirm-yes');
+  var no = dialog && dialog.querySelector('#confirm-no');
+  var yesByDefault = yes && yes.textContent;
+  var noByDefault = no && no.textContent;
   // A browser without <dialog> keeps the old behaviour rather than losing the
   // question altogether: an unasked confirmation is a deletion nobody agreed to.
   var usable = dialog && question && typeof dialog.showModal === 'function';
@@ -647,6 +657,15 @@
     }
 
     question.textContent = text;
+    // "Bottoni «no, tienilo» e «si, eliminalo»": le parole dell'azione, quando le
+    // porta. Riscritte sempre, anche quando non ci sono, perche' quello che le
+    // rimette a posto e' proprio il ramo che riassegna il valore di partenza.
+    if (yes) {
+      yes.textContent = (button && button.dataset && button.dataset.confirmYes) || yesByDefault;
+    }
+    if (no) {
+      no.textContent = (button && button.dataset && button.dataset.confirmNo) || noByDefault;
+    }
     dialog.addEventListener('close', function once() {
       dialog.removeEventListener('close', once);
       if (dialog.returnValue !== 'confirm') {

@@ -1477,6 +1477,24 @@ public class PlannedSessionService {
     }
 
     /**
+     * L'agenda e' cambiata da fuori, in blocco.
+     *
+     * <p>Chi scrive o cancella sessanta sedute in un colpo non passa di qui - salvare un programma e
+     * eliminare un piano stanno in {@code ProgrammeService}, che possiede i blocchi. Devono pero'
+     * far succedere le stesse cose che fa una seduta scritta a mano, e la regola su cosa succede sta
+     * scritta una volta sola, qui sopra: e' il metodo che questa classe usa per se stessa.
+     *
+     * <p>Esiste perche' mancava: {@code saveToCalendar} scriveva l'intero programma in agenda senza
+     * che i numeri del cruscotto lo sapessero. Non si vedeva - i riquadri si riscrivono comunque
+     * quando l'impronta dei fatti si muove - ma faceva leggere all'atleta, per il tempo di una
+     * pagina, un riepilogo scritto su una settimana che non era piu' la sua.
+     */
+    @Transactional
+    public void agendaChanged(UUID userId) {
+        trainingChanged(userId);
+    }
+
+    /**
      * The rows as the pages want them: the gym routines' names, and what was actually recorded.
      *
      * <p>Two batch lookups for the whole list rather than two per row. A week of sessions all

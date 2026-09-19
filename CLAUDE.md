@@ -173,6 +173,21 @@ width — reported as "make it the same diameter", not as "move the ring". A `ba
 plus an inset shadow: two rings of the same colour side by side leave the antialiasing seam between
 them, which reads as a double circle.
 
+**The confirmation dialogue is one for the whole application.** `data-confirm` on the pressed button
+fills it; `data-confirm-yes` / `data-confirm-no` rename its two answers for one action. Anything that
+renames them has to put them back, and the way it does is that the same branch assigns and restores —
+`(button.dataset.confirmYes) || yesByDefault`, with the defaults read once at load. Miss that and the
+next confirmation, somewhere else entirely, asks about deleting an account and offers "No, tienilo".
+Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore.
+
+**Deleting a plan deletes the rows, and that is why it disappears everywhere.** The home strip, the
+month calendar, `/planned`, the coach's boxes and the prompt all read `planned_sessions`: remove the
+rows and all five are done, none of them knowing plans exist. A "hidden" flag would have needed a
+condition in each of the five reads, and the fifth is the one that gets forgotten. Note the shape of
+the bug it fixed: opening a plan abandons the previous one but leaves its sessions in the agenda
+(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed an
+abandoned plan anywhere, so two programmes on the same month looked like one crowded month.
+
 **Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
 the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response
 arrives truncated **with status 200**, and the script tag at the foot of the layout never arrives —

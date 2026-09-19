@@ -43,6 +43,90 @@
     </div>
 
     <!--/*
+      ---------- i piani, e come si elimina uno ----------
+
+      "Attualmente non esiste possibilita' di cancellare un piano di allenamento prolungato, e piu'
+      piani di allenamento generano piu' allenamenti che si sovrappongono agli altri. Devo poter
+      eliminare un piano di allenamento e conseguentemente tutti gli allenamenti programmati in quel
+      piano devono sparire ovunque."
+
+      ERANO INVISIBILI, ed e' meta' del difetto. Aprire un piano nuovo abbandona quello di prima - un
+      blocco aperto alla volta - ma le sedute che il primo aveva gia' scritto in agenda restano dove
+      sono, deliberatamente: un programma che finisce non puo' cancellare le sedute che l'atleta ha
+      gia' davanti. Quella scelta prevedeva il piano che FINISCE, non quello che si SOSTITUISCE. Con
+      due programmi addosso allo stesso mese, il calendario mostrava un allenamento al giorno per
+      novembre intero e nessuna pagina diceva da dove venissero.
+
+      IN CIMA E SEMPRE, in tutti e due i rami della pagina: chi ha il calendario pieno di piani
+      abbandonati NON ha un blocco aperto, quindi qui sotto trova il modulo per aprirne un altro. Se
+      l'elenco stesse dentro il ramo del programma, la persona che ne ha bisogno sarebbe l'unica a
+      non vederlo.
+
+      E DICE I NUMERI, non solo i nomi: "42 allenamenti in calendario" e' l'informazione che fa
+      riconoscere il piano di troppo. Senza, l'elenco direbbe che ci sono tre piani e non quale dei
+      tre sta riempiendo il mese.
+    */-->
+    <section class="card programme-plans" id="piani" th:if="${plans != null and !plans.isEmpty()}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{programme.plans.heading}">Your plans</h2>
+            </div>
+        </div>
+        <p class="muted" th:text="#{programme.plans.intro}">
+            Every plan writes its sessions into your calendar. Delete one and they go.
+        </p>
+
+        <ul class="programme-plan-list">
+            <li class="programme-plan" th:each="plan : ${plans}">
+                <div class="programme-plan-what">
+                    <p class="programme-plan-goal">
+                        <span th:with="key=${'programme.goal.' + plan.goalKey()}"
+                              th:text="${#messages.msg(key)}">Hyrox</span>
+                        <!--/* "In corso" e non un colore soltanto: dei tre piani in elenco uno solo
+                             e' quello che l'atleta sta seguendo, ed e' l'unico che eliminando si
+                             perde qualcosa di voluto. */-->
+                        <span class="programme-plan-now" th:if="${plan.active()}"
+                              th:text="#{programme.plans.active}">in corso</span>
+                    </p>
+                    <p class="programme-plan-when" th:text="#{programme.raceOn(${plan.raceLabel()})}">
+                        Race on 6 December 2026
+                    </p>
+                    <!--/* Il conto passa da una chiave con choice: "1 allenamenti" arriva sullo
+                         schermo di qualcuno il giorno in cui un piano ne tiene uno solo. */-->
+                    <p class="programme-plan-count" th:text="#{programme.plans.upcoming(${plan.upcoming()})}">
+                        42 sessions in your calendar
+                    </p>
+                    <p class="programme-plan-kept" th:if="${plan.done() > 0}"
+                       th:text="#{programme.plans.done(${plan.done()})}">
+                        3 already done; those stay.
+                    </p>
+                </div>
+                <!--/*
+                  LA CONFERMA E' QUELLA DI CASA, con le sue parole.
+
+                  "Se uno schiaccia elimina mostra alert «eliminando questo piano di allenamento
+                  eliminerai tutti gli allenamenti correlati, sei sicuro?» e bottoni «no, tienilo» e
+                  «si, eliminalo»."
+
+                  Il dialogo esiste gia' ed e' uno per tutta l'applicazione (vedi layout.html): non
+                  si puo' scrivere un onclick, la policy lo scarterebbe senza dire niente. Quello che
+                  mancava erano le PAROLE dei due bottoni, che erano "Annulla" e "Conferma" per tutti.
+                  Qui arrivano dal bottone premuto - e restano scritte accanto alla domanda che
+                  accompagnano, invece che in un file di script.
+                */-->
+                <form th:action="@{/programma/elimina}" method="post" class="programme-plan-delete">
+                    <input type="hidden" name="piano" th:value="${plan.id()}">
+                    <button class="btn btn-danger" type="submit"
+                            th:attr="data-confirm=#{programme.plans.confirm},
+                                     data-confirm-yes=#{programme.plans.confirm.yes},
+                                     data-confirm-no=#{programme.plans.confirm.no}"
+                            th:text="#{programme.plans.delete}">Delete</button>
+                </form>
+            </li>
+        </ul>
+    </section>
+
+    <!--/*
       ---------- il modulo, per chi non ha ancora un blocco ----------
 
       "L'utente definisce la destinazione, Hybrx calcola il percorso." Cinque campi, e tre di questi

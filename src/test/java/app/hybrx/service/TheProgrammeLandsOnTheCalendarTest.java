@@ -70,7 +70,7 @@ class TheProgrammeLandsOnTheCalendarTest {
 
     private ProgrammeService service() {
         return new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles, notes,
-                agenda, clock, words);
+                agenda, mock(PlannedSessionService.class), clock, words);
     }
 
     private List<PlannedSession> written() {
@@ -186,7 +186,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     void offMeansNothingIsWritten() {
         open();
         var off = new ProgrammeService(new MacroCycleService(cycles, clock, false), cycles, notes,
-                agenda, clock, words);
+                agenda, mock(PlannedSessionService.class), clock, words);
 
         assertThat(off.saveToCalendar(ATHLETE, Locale.ITALIAN)).isZero();
         verify(agenda, org.mockito.Mockito.never()).save(any());
