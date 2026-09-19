@@ -8976,3 +8976,70 @@ sotto — e il recupero si prende anche la colonna della X.
 `PlanFromHybrxTest` **rende** il frammento invece di leggerlo, che è l'unico modo di trovare le due
 cose che qui rompono in silenzio: una concatenazione storta nei nomi dei campi dà un modulo che si
 invia e non salva niente, e un `#{...}` malformato ferma Thymeleaf a metà pagina con stato 200.
+
+---
+
+## 2026-09-19 (66) — Sfogliare, separare, rinominare
+
+Tre correzioni arrivate insieme, con tre schermate cerchiate. Una sola voce perché sono lo stesso
+tema visto da tre lati: **dove l'atleta si trova, e come fa a saperlo.**
+
+### Sfogliare le settimane riportava in cima
+
+*«Quando visioni un piano per confermarlo, passando da una settimana all'altra ricarica la pagina
+dall'inizio: no, deve mantenere la stessa posizione della schermata.»*
+
+Era esattamente ciò che faceva, e per una ragione che era stata una scelta: ogni settimana è un link
+con il suo `?settimana=N`, ed è così che ognuna ha un indirizzo da mandare a qualcuno e che si
+sfoglia anche con gli script spenti. Ma un link è un caricamento di pagina, e un caricamento riparte
+dalla cima. Chi controlla il piano prima di confermarlo passa dodici settimane di fila: a ogni passo
+si ritrovava in testa alla pagina con la settimana tre schermate più giù.
+
+I link **restano link**. Quello che cambia è che chiedono lo stesso indirizzo in HTMX e rimpiazzano
+solo il blocco che cambia con la settimana — la striscia delle dodici, la settimana aperta, e i due
+campi nascosti con cui il salvataggio e il feedback dicono su quale settimana agiscono. HTMX non
+scorre da nessuna parte dopo uno scambio, quindi la schermata resta dov'è; `hx-push-url` tiene vero
+l'indirizzo, così il tasto indietro fa ancora quello che deve; e senza script si sfoglia come prima.
+
+**Lo scambio prende tutto**, e non solo la settimana: metà blocco scambiato non dà errore, dà una
+striscia che indica la settimana quattro sopra la settimana cinque, o un "metti in calendario" che
+scrive quella che si guardava prima. `SwipingWeeksKeepsThePlaceTest` tiene ferme le due cose che
+possono sparire in silenzio — che i link siano ancora link, e che nel blocco ci sia tutto.
+
+### I due moduli delle date erano identici e attaccati
+
+*«Crea una separazione netta, e la parte di sotto mettila sotto una voce "aggiungi un obiettivo" con
+icona di espansione.»*
+
+Correggere una data segnata apre un modulo con il giorno, il tipo, la disciplina, il nome e la nota.
+Segnarne una nuova apre un modulo con il giorno, il tipo, la disciplina, il nome e la nota. Uno sotto
+l'altro, senza niente in mezzo, si leggono come **un modulo solo lungo il doppio**: guardando la
+schermata non c'è modo di sapere a quale delle due date appartenga il secondo «come la chiami?».
+
+Adesso il secondo è piegato dentro una scatola sua, con il titolo che dice cosa apre. La separazione
+è un **filo** e non dell'aria: fra due blocchi uguali l'aria si legge come respiro, non come confine.
+È la stessa scatola di «Importa una scheda» nella libreria, quindi il gesto si conosce già.
+
+**Si apre da sola solo quando l'aggiunta è stata rifiutata.** L'errore sta appena sopra, e lasciarlo
+accanto a un modulo chiuso vuol dire dire «manca qualcosa» senza mostrare dove. Non dopo un
+salvataggio riuscito — lì la conferma è la riga nuova nell'elenco, e riaprire un modulo vuoto direbbe
+che non è successo niente — e non correggendo una data, perché quel modulo è un altro ed è già aperto
+più su.
+
+### E due voci del cassetto che si contendevano la stessa parola
+
+*«Obiettivi» → **Discipline**, «Preparazione gare» → **Gare e obiettivi**.*
+
+Ha una ragione oltre al gusto, ed è la stessa della voce (62) sull'accento del cassetto: **un segno
+non può rispondere a due domande.** «Obiettivi» sotto *Allenamenti* apre la pagina dove si scelgono
+le discipline e le sedute a settimana; «Preparazione gare» sotto *Piano di allenamento AI* apre la
+pagina dove si fissano le date verso cui allenarsi — che da oggi si chiamano obiettivi anche nel
+riquadro delle date. Con la parola in due rami dell'albero, le due voci sembrano portare nello stesso
+posto.
+
+Il titolo della pagina è cambiato insieme alla voce che la apre, non dopo: un menu che dice una cosa
+e un'intestazione che ne dice un'altra è la stessa incoerenza, spostata di un tocco.
+
+**Quello che deliberatamente non è cambiato:** la pagina `/goals` si chiama ancora «Obiettivi» al suo
+interno, perché lì dentro ci sono davvero tutti e due — le discipline e gli obiettivi con i numeri
+attaccati, dal peso alla gara. Rinominarla «Discipline» nasconderebbe metà di quello che ci si fa.

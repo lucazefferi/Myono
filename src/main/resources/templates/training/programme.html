@@ -447,6 +447,29 @@
     */-->
     <th:block th:if="${generatorOn and cycle != null and week != null}">
 
+    <!--/*
+      ---------- sfogliare le settimane senza perdere il punto in cui si era ----------
+
+      "Quando visioni un piano per confermarlo, passando da una settimana all'altra ricarica la
+      pagina dall'inizio: no, deve mantenere la stessa posizione della schermata."
+
+      Aveva ragione ed era proprio cio' che succedeva: ogni settimana e' un link con il suo
+      ?settimana=N, e un link e' un caricamento di pagina, che riparte dalla cima. Chi sta
+      controllando il piano prima di confermarlo sfoglia dodici settimane di fila, e a ogni passo si
+      ritrovava in testa alla pagina con la settimana tre schermate piu' giu'.
+
+      Adesso i link chiedono lo stesso indirizzo in HTMX e rimpiazzano SOLO questo blocco, che e'
+      tutto cio' che cambia con la settimana: la striscia delle dodici, la settimana aperta, e i due
+      campi nascosti che dicono su quale settimana agiscono il salvataggio e il feedback. HTMX non
+      scorre da nessuna parte dopo uno scambio, quindi la schermata resta dov'e'.
+
+      I LINK RESTANO LINK. th:href non se n'e' andato: senza script si sfoglia come prima - una
+      pagina alla volta, dalla cima, che e' il comportamento vecchio e non un guasto - e ogni
+      settimana conserva un indirizzo che si puo' mandare a qualcuno. hx-push-url lo tiene vero
+      anche con lo script acceso, cosi' il tasto indietro del telefono fa ancora quello che deve.
+    */-->
+    <div id="programme-week" th:fragment="week">
+
         <section class="card programme-head">
             <div class="card-head">
                 <div class="card-title-row">
@@ -468,6 +491,8 @@
             <ol class="programme-strip">
                 <li th:each="one : ${weeks}">
                     <a th:href="@{/programma(settimana=${one.week().number()})}"
+                       th:hx-get="@{/programma(settimana=${one.week().number()})}"
+                       hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                        th:classappend="${one.week().number() == shown} ? 'programme-chip-on' : ''"
                        class="programme-chip"
                        th:attr="data-phase=${one.week().phaseKey()},
@@ -588,6 +613,8 @@
                     <th:block th:if="${shown > 1}">
                         <a class="programme-step"
                            th:href="@{/programma(settimana=${shown - 1})}"
+                           th:hx-get="@{/programma(settimana=${shown - 1})}"
+                           hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                            th:text="#{programme.nav.previous}">‹ Previous</a>
                     </th:block>
                     <span class="programme-step is-off" th:if="${shown <= 1}"
@@ -596,6 +623,8 @@
                     <th:block th:if="${shown < weeks.size()}">
                         <a class="programme-step"
                            th:href="@{/programma(settimana=${shown + 1})}"
+                           th:hx-get="@{/programma(settimana=${shown + 1})}"
+                           hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                            th:text="#{programme.nav.next}">Next ›</a>
                     </th:block>
                     <span class="programme-step is-off" th:if="${shown >= weeks.size()}"
@@ -603,6 +632,8 @@
                 </div>
                 <a class="programme-today" th:if="${shown != todayWeek}"
                    th:href="@{/programma(settimana=${todayWeek})}"
+                   th:hx-get="@{/programma(settimana=${todayWeek})}"
+                   hx-target="#programme-week" hx-swap="outerHTML" hx-push-url="true"
                    th:text="#{programme.nav.today}">This week</a>
             </nav>
 
@@ -680,6 +711,8 @@
                         th:text="#{programme.feedback.send}">Send</button>
             </form>
         </section>
+
+    </div>
 
         <form th:action="@{/programma/chiudi}" method="post" class="programme-close">
             <button class="btn btn-quiet" type="submit"

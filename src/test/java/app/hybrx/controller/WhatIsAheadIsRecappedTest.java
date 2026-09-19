@@ -80,7 +80,7 @@ class WhatIsAheadIsRecappedTest {
 
         Model model = new ExtendedModelMap();
         new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, words)
-                .page(null, null, model);
+                .page(null, null, null, model);
         return model;
     }
 

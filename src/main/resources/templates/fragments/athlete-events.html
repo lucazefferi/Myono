@@ -192,6 +192,40 @@
             </li>
         </ul>
 
+        <!--/*
+          ---------- e sotto, piegato, il modulo per segnarne una nuova ----------
+
+          "Crea una separazione netta, e la parte di sotto mettila sotto una voce «aggiungi un
+          obiettivo» con icona di espansione."
+
+          IL DIFETTO ERA CHE I DUE MODULI SONO IDENTICI. Correggere una data segnata apre un modulo
+          con il giorno, il tipo, la disciplina, il nome e la nota; segnarne una nuova apre un modulo
+          con il giorno, il tipo, la disciplina, il nome e la nota. Uno sotto l'altro, senza niente
+          in mezzo, si leggono come un modulo solo lungo il doppio - e non c'e' modo di sapere quale
+          dei due "COME LA CHIAMI?" appartiene alla gara che si sta correggendo.
+
+          Chiuso, la differenza e' scritta: sopra c'e' quello che hai, sotto una riga che dice cosa
+          fa il modulo che apre. E la separazione e' un filo vero, non dell'aria: l'aria fra due
+          blocchi uguali si legge come respiro, non come confine.
+
+          SI APRE DA SOLO QUANDO L'AGGIUNTA E' STATA RIFIUTATA, e solo allora: l'errore sta appena
+          sopra, e lasciarlo accanto a un modulo chiuso vorrebbe dire dire "manca qualcosa" senza
+          mostrare dove. Non si apre dopo un salvataggio andato bene, perche' li' la conferma e' la
+          riga nuova nell'elenco qui sopra - riaprire il modulo vuoto direbbe che non e' successo
+          niente. E non si apre correggendo una data (eventEditing): quel modulo e' un altro, ed e'
+          gia' aperto piu' su.
+        */-->
+        <details class="event-add card-fold"
+                 th:attr="open=${eventError != null and eventEditing == null} ? 'open' : null">
+            <summary>
+                <span th:text="#{event.add.open}">Add a goal</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
+            <p class="manual-entry-hint" th:text="#{event.add.hint}">
+                A date to train towards, or to start again from.
+            </p>
+
         <form th:action="@{/events}" method="post" class="manual-entry-form"
               th:with="idPrefix='event-', chosenSport=null" data-event-form>
 
@@ -248,6 +282,7 @@
 
             <button class="btn btn-primary" type="submit" th:text="#{event.submit}">Save the date</button>
         </form>
+        </details>
     </div>
 </details>
 

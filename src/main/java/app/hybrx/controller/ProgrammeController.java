@@ -13,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -78,7 +79,8 @@ public class ProgrammeController {
      */
     @GetMapping("/programma")
     public String page(@RequestParam(required = false) Integer settimana,
-            @RequestParam(required = false) java.util.UUID evento, Model model) {
+            @RequestParam(required = false) java.util.UUID evento,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         var user = currentUser.get();
         model.addAttribute("generatorOn", programme.isAvailable());
 
@@ -175,7 +177,21 @@ public class ProgrammeController {
         model.addAttribute("shown", shown);
         model.addAttribute("todayWeek", today);
         model.addAttribute("adjustments", ProgrammeAdjustment.values());
-        return "training/programme";
+        /*
+          SFOGLIANDO NON SI TORNA IN CIMA. "Passando da una settimana all'altra ricarica la pagina
+          dall'inizio: no, deve mantenere la stessa posizione della schermata."
+
+          Ogni settimana e' un link con il suo ?settimana=N - e' cosi' che ognuna ha un indirizzo che
+          si puo' mandare a qualcuno, e che sfogliare funziona senza script - ma un link e' un
+          caricamento di pagina, che riparte dalla cima. Chi controlla il piano prima di confermarlo
+          sfoglia dodici settimane di fila, e a ogni passo si ritrovava in testa alla pagina con la
+          settimana tre schermate piu' giu'.
+
+          Quando la richiesta viene da HTMX torna il solo blocco che cambia con la settimana, e la
+          pagina non si muove. Stesso indirizzo, stesso metodo, stesso modello: cambia solo quanto se
+          ne rimanda indietro - come ovunque qui dentro.
+        */
+        return htmx != null ? "training/programme :: week" : "training/programme";
     }
 
     /** Apre il blocco. La periodizzazione esce da qui e da due date. */
