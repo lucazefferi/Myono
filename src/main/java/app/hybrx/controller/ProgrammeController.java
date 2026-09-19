@@ -90,6 +90,25 @@ public class ProgrammeController {
           due e' una pagina che funziona a meta' e nessun errore.
         */
         model.addAttribute("plans", programme.plans(user.id(), locale));
+        /*
+          LE GARE SEGNATE, come recap in cima.
+
+          "«Prepara una gara» deve diventare «Preparazione gare», e se aperto deve mostrare un recap
+          delle gare fissate e dei piani attualmente in essere."
+
+          La pagina era un modulo e basta: si arrivava qui per aprire un piano, e per sapere quali
+          gare si avevano in calendario bisognava tornare in home o aprire il mese. Con due nomi al
+          plurale - preparazione GARE - la domanda che la pagina si prende in carico e' "a che punto
+          sono", e la risposta sono due elenchi: cosa ho segnato, e cosa sto seguendo.
+
+          SOLO QUELLE DAVANTI. La finestra delle date segnate guarda anche indietro di due mesi -
+          serve al coach, che di una gara corsa la settimana scorsa ha molto da dire - ma un recap
+          di preparazione parla di quello che c'e' da preparare. Una gara passata qui sarebbe una
+          riga su cui non si puo' fare niente.
+        */
+        model.addAttribute("races", events.forTheDashboard(user.id()).stream()
+                .filter(race -> race.daysAway() >= 0)
+                .toList());
 
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());

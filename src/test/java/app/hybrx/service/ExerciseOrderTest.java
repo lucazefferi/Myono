@@ -85,7 +85,14 @@ class ExerciseOrderTest {
         assertThat(builder)
                 .contains("data-plan-drag-handle")
                 .contains("class=\"plan-drag-dots\"")
-                .contains("class=\"plan-exercise-remove\"")
+                /*
+                  La classe dentro all'attributo, non l'attributo intero: la crocetta adesso porta
+                  anche delta-x e orb-x - "tutte le X sono solo una X" - e un confronto sull'attributo
+                  esatto falliva su un bottone che c'e' ancora ed e' anche piu' curato di prima.
+                  Con i confini di parola, perche' un contains secco su un nome trova anche i nomi
+                  piu' lunghi che lo contengono: e' la trappola che questo repository ha gia' pagato.
+                */
+                .containsPattern("class=\"[^\"]*\\bplan-exercise-remove\\b[^\"]*\"")
                 .doesNotContain("data-plan-draft-move=\"up\"")
                 .doesNotContain("data-plan-draft-move=\"down\"");
 

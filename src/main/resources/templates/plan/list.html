@@ -71,7 +71,18 @@
                 Check the imported schedule afterwards.
             </p>
 
-            <form th:action="@{/plans/import}" method="post"
+            <!--/*
+              data-waiting: LEGGERE UNA FOTO E' UNA CHIAMATA AL MODELLO, e dura dei secondi.
+
+              L'animazione c'era, e si e' persa nel trasloco: l'importazione stava nel costruttore
+              della scheda, dove il modulo era un hx-post e l'indicatore lo accendeva HTMX da solo.
+              Qui il modulo e' un post normale che atterra su un redirect, e un post normale non ha
+              niente - la pagina resta ferma per venti secondi e il bottone si preme una seconda
+              volta. E' lo stesso meccanismo del piano alimentare, che e' l'altra lettura di foto
+              lunga di questa applicazione: l'attributo nomina l'elemento da scoprire, e app.js lo
+              scopre al momento dell'invio senza uno script nella pagina.
+            */-->
+            <form th:action="@{/plans/import}" method="post" data-waiting="plan-import-wait"
                   enctype="multipart/form-data" class="magic-fill-form plan-import-form">
                 <label class="magic-fill-drop" for="plan-import-photo">
                     <input type="file" id="plan-import-photo" name="photo"
@@ -84,6 +95,9 @@
                 </p>
                 <button class="btn btn-secondary" type="submit"
                         th:text="#{plan.scan.submit}">Analyse</button>
+                <p class="magic-fill-status waiting-wrap" id="plan-import-wait" hidden>
+                    <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
+                </p>
             </form>
         </details>
     </div>

@@ -66,21 +66,73 @@ class OrbXStyleTest {
                 .doesNotContain("var(--shadow-card)");
     }
 
+    /**
+     * <b>Le assenze si verificano sulle regole della X, non su tutto il foglio.</b>
+     *
+     * <p>Questo test e' nato con {@code doesNotContain("rotate(90deg)")} sull'intero
+     * {@code app.css}, ed e' arrivato rosso: quella rotazione esiste da mesi e non ha niente a che
+     * fare con le X — e' il triangolino che gira quando si apre una fisarmonica, in quattro punti
+     * diversi. Una X con una rotazione addosso sarebbe passata lo stesso se fosse stata scritta come
+     * {@code rotate(45deg)}, quindi il controllo non proteggeva nemmeno la cosa che diceva.
+     *
+     * <p>E' la trappola che questo repository ha gia' documentato dieci volte, nella sua forma
+     * peggiore: <b>i controlli che verificano un'ASSENZA falliscono aperti o falliscono a caso</b>,
+     * perche' la parola cercata compare quasi sempre anche da qualche altra parte. Il rimedio e'
+     * sempre lo stesso: restringere il testo su cui si cerca a quello di cui si parla.
+     */
     @Test
     @DisplayName("the X has no glow, rotation or pressed button face")
     void xHasNoEffects() throws IOException {
         String css = read(APP);
+        String rules = rulesMentioning(css, "orb-x");
 
-        assertThat(css)
+        assertThat(rules)
                 .contains(".orb-x-mark {")
                 .contains("transform: none;")
                 .contains("button.orb-x:active {")
                 .contains("background: transparent;")
-                .contains("box-shadow: none;")
-                .doesNotContain(".orb-x::before")
-                .doesNotContain(".orb-x::after")
-                .doesNotContain("rotate(90deg)")
+                .contains("box-shadow: none;");
+        assertThat(rules)
+                .as("niente cerchio disegnato attorno al glifo")
+                .doesNotContain("::before")
+                .doesNotContain("::after")
+                .as("e niente che giri o che si accenda")
+                .doesNotContain("rotate(")
                 .doesNotContain("--orb-x-color")
+                .doesNotContain("glow");
+        assertThat(css)
+                .as("questa invece riguarda tutto il foglio: delete-x non deve tornare a"
+                        + " disegnarsi un bottone suo")
                 .doesNotContain("button.delete-x {");
+    }
+
+    /**
+     * Le regole il cui selettore nomina qualcosa, selettore e corpo, una dietro l'altra.
+     *
+     * <p>Una scansione a mano e non un'espressione regolare: il foglio porta commenti lunghissimi, e
+     * un'alternanza ripetuta su un file di dodicimila righe e' gia' costata uno
+     * {@code StackOverflowError} a un altro test di questo repository — un guasto che sembra un
+     * guasto dello strumento invece di una prova rossa.
+     */
+    private static String rulesMentioning(String css, String name) {
+        StringBuilder found = new StringBuilder();
+        String clean = css.replaceAll("(?s)/\\*.*?\\*/", "");
+        int at = 0;
+        while (true) {
+            int open = clean.indexOf('{', at);
+            if (open < 0) {
+                return found.toString();
+            }
+            int close = clean.indexOf('}', open);
+            if (close < 0) {
+                return found.toString();
+            }
+            int previous = clean.lastIndexOf('}', open);
+            String selector = clean.substring(previous + 1, open);
+            if (selector.contains(name)) {
+                found.append(selector).append('{').append(clean, open + 1, close).append("}\n");
+            }
+            at = close + 1;
+        }
     }
 }

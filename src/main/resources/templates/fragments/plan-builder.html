@@ -551,6 +551,25 @@
         <input type="hidden" name="snapshot" value="true">
     </form>
 
+    <!--/*
+      "Scheda salvata", scritta dal server dentro al frammento che rimanda indietro.
+
+      DEVE ARRIVARE DA LI' e non da uno script: il salvataggio rimpiazza il costruttore intero,
+      quindi qualunque cosa il browser avesse messo sullo schermo se ne andrebbe insieme alla cosa
+      salvata. Vale per tutte e due le strade - il frammento che HTMX inserisce, e il redirect che
+      segue un browser senza script - perche' il controller mette la chiave sia nel modello sia nel
+      flash.
+
+      Si e' persa quando il salva e' diventato la barra fissa condivisa: la barra sparisce, e la sua
+      sparizione e' un segnale piu' debole di una frase - si nota solo se si stava guardando li'. Il
+      controller intanto continuava a scrivere savedKey per nessuno.
+
+      role="status" cosi' un lettore di schermo la annuncia senza far perdere il segno, e svanisce da
+      sola dopo qualche secondo: vedi .saved-flash.
+    */-->
+    <span class="saved-flash" th:if="${savedKey}" role="status"
+          th:text="#{${savedKey}}">Schedule saved</span>
+
 </div>
 
 </body>

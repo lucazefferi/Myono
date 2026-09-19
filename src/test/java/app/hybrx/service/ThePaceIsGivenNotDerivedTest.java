@@ -189,10 +189,22 @@ class ThePaceIsGivenNotDerivedTest {
                 .contains("never the duration above divided by the distance");
     }
 
-    /** L'elenco dei sette giorni, con dentro la gara riferita. */
+    /**
+     * L'elenco dei sette giorni, con dentro la gara riferita.
+     *
+     * <p><b>Il giorno e' TODAY, non {@code LocalDate.now()}.</b> Era l'orologio vero, accanto a una
+     * gara fissata al 12 settembre 2026: la finestra di questo blocco sono i sette giorni che
+     * finiscono oggi, quindi la prova ha funzionato fino al 18 e il 19 la gara ne e' uscita. Rossa
+     * di sabato, su un commit che non l'aveva sfiorata.
+     *
+     * <p>E' la stessa regola che vale per il codice - <i>un solo momento di riferimento, letto una
+     * volta e passato</i> - applicata a una prova: un dato finto e un orologio vero sono due tempi
+     * diversi nella stessa stanza, e prima o poi si allontanano abbastanza da rompere qualcosa.
+     */
     private String weekList() {
         StringBuilder text = new StringBuilder();
-        service.appendThisWeek(text, ATHLETE, new app.hybrx.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), java.time.LocalDate.now(), java.time.LocalTime.NOON));
+        service.appendThisWeek(text, ATHLETE,
+                new app.hybrx.dto.AthleteNow(ROME, TODAY, java.time.LocalTime.NOON));
         return text.toString();
     }
 

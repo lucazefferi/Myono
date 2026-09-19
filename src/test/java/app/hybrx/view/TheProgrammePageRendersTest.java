@@ -192,6 +192,31 @@ class TheProgrammePageRendersTest {
                 .containsOnlyOnce("programme-plan-now");
     }
 
+    /**
+     * Il recap delle gare, reso con il frammento della home.
+     *
+     * <p>Un {@code th:replace} verso un altro file è una delle espressioni che, se sbagliata, ferma
+     * Thymeleaf a metà pagina con stato 200 — e il frammento prende un parametro, quindi «sbagliata»
+     * comprende anche «chiamata con un nome che qui non esiste». Solo il rendering lo trova.
+     */
+    @Test
+    @DisplayName("le gare segnate si rendono con la stessa riga della home")
+    void theRacesRenderWithTheHomeRow() {
+        String html = render(6);
+
+        assertThat(html)
+                .as("la riga e' quella della home, non una seconda scrittura")
+                .contains("week-next-event")
+                .contains("10k Milano");
+        assertThat(html)
+                .as("con il formato della data e il conto dei giorni che la home ha gia'")
+                .contains("2026")
+                .contains("fra 8 giorni");
+        assertThat(html)
+                .as("e si tocca per correggerla: e' anche il modo di togliere una gara doppia")
+                .contains("/events?edit=");
+    }
+
     @Test
     @DisplayName("i quattro bottoni del feedback ci sono, e il quinto no")
     void theFourButtonsAreThere() {
@@ -253,6 +278,15 @@ class TheProgrammePageRendersTest {
           allenamento generano piu' allenamenti che si sovrappongono agli altri". Uno in corso e uno
           abbandonato che si porta ancora dietro mezzo programma.
         */
+        /*
+          "Se aperto deve mostrare un recap delle gare fissate": la riga e' quella della home,
+          frammento compreso, e il frammento e' il punto - una seconda scrittura della stessa riga
+          diverge al primo ritocco.
+        */
+        context.setVariable("races", List.of(
+                new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), MONDAY.plusDays(8),
+                        app.hybrx.model.EventKind.RACE, "10k Milano", null,
+                        app.hybrx.model.SportType.RUNNING, 8)));
         context.setVariable("plans", List.of(
                 new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, RACE,
                         "6 dicembre 2026", true, 42, 0),

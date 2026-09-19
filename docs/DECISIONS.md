@@ -8493,3 +8493,90 @@ stesso piano ha **due gare identiche** sul calendario, e quelle si tolgono una p
 in agenda ora si vedono e si eliminano; impedire di riaprirne uno sarebbe la risposta a un problema
 diverso da quello riportato.
 
+---
+
+## 2026-09-19 (60) — «Preparazione gare»: la pagina risponde a «a che punto sono»
+
+*«Prepara una gara deve diventare "preparazione gare" e, se aperto, deve mostrare un recap delle gare
+fissate e dei piani attualmente in essere.»*
+
+Il nome al singolare descriveva un modulo: si arrivava qui per aprire un piano e non c'era altro da
+fare. Al plurale la pagina si prende in carico una domanda diversa — **a che punto sono** — e la
+risposta sono due elenchi in cima: le gare che ho segnato, e i piani che sto seguendo. Il modulo
+resta sotto: è una delle cose che si fanno qui, non più l'unica.
+
+Le gare **solo davanti**. La finestra delle date segnate guarda anche due mesi indietro perché serve
+al coach, che di una gara corsa la settimana scorsa ha molto da dire; un recap di *preparazione*
+parla di quello che c'è da preparare, e una gara passata qui sarebbe una riga su cui non si può fare
+niente.
+
+La riga è **quella della home, frammento compreso**. `eventRow` esiste già proprio per questo: una
+seconda scrittura della stessa riga diverge al primo ritocco, e quella della home è già passata per
+tre correzioni — il formato della data, il conto dei giorni, e il fatto che toccandola si apre la
+correzione invece del calendario. Che porti alla correzione è anche il modo di togliere una gara
+doppia, che è quello che succede aprendo due volte lo stesso piano con lo stesso nome.
+
+---
+
+## 2026-09-19 (61) — La suite era rossa da prima, e le nove ragioni erano tre difetti e sei prove fragili
+
+Otto prove rosse arrivate con la PR #44 (l'importatore di schede spostato in libreria), più una nona
+comparsa da sola il sabato mattina. Vale una voce perché **il rapporto era tre a sei**: solo un terzo
+segnalava un difetto vero, e gli altri sei erano prove scritte in modi che questo repository ha già
+pagato almeno dieci volte.
+
+### I tre difetti veri, che le prove hanno preso
+
+**La foto della scheda ha perso l'animazione di attesa.** L'importazione stava nel costruttore, dove
+il modulo era un `hx-post` e l'indicatore lo accendeva HTMX da solo; è passata alla libreria come
+modulo normale, e un modulo normale non ha nessun indicatore. Leggere una foto è una chiamata al
+modello: venti secondi di pagina ferma, e il bottone premuto una seconda volta. Rimessa con
+`data-waiting`, che è il meccanismo che questa applicazione usa già per il piano alimentare — l'altra
+lettura di foto lunga.
+
+**«Scheda salvata» non arrivava più.** Il salva è diventato la barra fissa condivisa, e la conferma è
+rimasta indietro: il controller continuava a scrivere `savedKey` nel modello e nel flash, e nessun
+template lo leggeva. La sparizione della barra è un segnale più debole di una frase — si nota solo se
+si stava guardando lì.
+
+**`.mic-fab` scritta due volte a classe secca.** La seconda vince in silenzio, e chi legge la prima
+non lo sa. Adesso la sovrascrittura si chiama `a.mic-fab`: il microfono è un `<a>` che fa il mestiere
+di un bottone, quindi il nome dell'elemento dice anche quale delle due è quella voluta.
+
+### Le sei prove, e sono tutte la stessa famiglia
+
+Cinque su sei verificavano **un'assenza o un numero esatto**, che è la forma in cui una prova si
+rompe da sola:
+
+- **un conteggio come uguale.** «Diciannove destinazioni nel cassetto» è fallito su una destinazione
+  *aggiunta* — il caso opposto a quello che quella prova esiste per prendere. Adesso è un pavimento:
+  se ne sparisce una si vede, se ne arriva una no.
+- **un'assenza cercata su tutto il foglio di stile.** `doesNotContain("rotate(90deg)")` per dire che
+  la X non gira: quella rotazione esiste da mesi ed è il triangolino delle fisarmoniche. Per giunta
+  non proteggeva nemmeno quello che diceva — una X con `rotate(45deg)` sarebbe passata. Ristretta
+  alle regole che nominano `orb-x`.
+- **un'assenza cercata dentro un `<template>`.** Lo stampo che lo script clona porta la classe
+  `plan-set-blank` per definizione, e un `<template>` **non si rende**: per chi legge il sorgente sono
+  caratteri come tutti gli altri. Tolto lo stampo prima di guardare.
+- **un attributo confrontato per intero.** `class="plan-exercise-remove"` non trova più un bottone
+  che adesso porta anche `delete-x orb-x` — cioè che c'è ed è pure più curato di prima.
+- **un alone contato.** «Uno solo prende il bagliore largo» è diventato tre, e i due nuovi sono
+  riempiti nel colore dell'accento esattamente come il primo. La regola vera non era «uno»: era che
+  **l'alone appartiene al pieno**, e adesso è quello che la prova verifica — ogni regola che accende
+  il bagliore deve anche riempire con l'accento.
+
+La sesta è di un'altra specie e vale il doppio:
+
+- **una prova che legge l'orologio vero accanto a una data finta.** La gara del fixture è del 12
+  settembre, la finestra del blocco sono i sette giorni che finiscono *oggi*: ha funzionato fino al 18
+  ed è diventata rossa il 19, di sabato, su un commit che non l'aveva sfiorata. È la regola di casa
+  sull'`AthleteNow` — *un solo momento di riferimento* — applicata a una prova: un dato finto e un
+  orologio vero sono due tempi nella stessa stanza, e prima o poi si allontanano.
+
+### Cosa se ne porta via
+
+Il modo di scrivere una prova su un'assenza è uno solo: **restringere il testo su cui si cerca a
+quello di cui si parla.** Il resto sono varianti — prima erano i commenti, adesso è lo stampo, il
+foglio intero, la lista di classi. E un numero esatto va bene solo dove il numero è la cosa che si
+sta proteggendo: «non meno di» dice la stessa cosa senza rompersi su una funzione in più.
+

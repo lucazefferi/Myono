@@ -12248,6 +12248,11 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 }
 .planned-plans > a { color: var(--accent); }
 
+/* Le gare segnate, in fila: la riga e' quella della home, frammento compreso, e qui si dice solo
+   quanto stanno vicine. Una sotto l'altra con lo stesso passo del cassetto "+ altre X", cosi' un
+   elenco di quattro gare si legge come l'elenco che apre la home e non come quattro riquadri. */
+.programme-race-list .week-next-event { margin-top: 8px; }
+
 /*
   ---------- l'elenco dei piani, e il bottone che ne elimina uno ----------
 
@@ -12368,8 +12373,14 @@ button.badge-delete {
   --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
 }
 
-/* Il microfono centrale resta una tessera scura dentro la barra, ma senza il fianco a gradini. */
-.mic-fab {
+/* Il microfono centrale resta una tessera scura dentro la barra, ma senza il fianco a gradini.
+
+   a.mic-fab E NON .mic-fab, e il nome dell'elemento non e' decorazione: la regola che disegna il
+   tasto sta millecinquecento righe piu' su, e due regole a classe secca con lo stesso nome sono
+   esattamente cio' che StylesheetClashTest vieta - la seconda vince in silenzio, e chi legge la
+   prima non lo sa. Il microfono e' un <a> che fa il mestiere di un bottone, quindi scriverlo qui
+   dice anche quale delle due e' la sovrascrittura voluta. */
+a.mic-fab {
   --solid: var(--bar);
   --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
 }

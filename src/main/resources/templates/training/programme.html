@@ -43,6 +43,39 @@
     </div>
 
     <!--/*
+      ---------- le gare segnate ----------
+
+      "«Prepara una gara» deve diventare «Preparazione gare», e se aperto deve mostrare un recap
+      delle gare fissate e dei piani attualmente in essere."
+
+      La pagina era un modulo e basta. Con il nome al plurale la domanda che si prende in carico non
+      e' piu' "come apro un piano" ma "a che punto sono", e la risposta sono due elenchi: cosa ho
+      segnato, e cosa sto seguendo. Il modulo resta, sotto: e' una delle cose che si fanno qui, non
+      piu' l'unica.
+
+      LA STESSA RIGA DELLA HOME, frammento compreso. "Stesso formato di quello in homepage" era gia'
+      stato chiesto una volta per le date segnate, ed e' la ragione per cui eventRow e' un frammento:
+      una seconda scrittura della stessa riga diverge al primo ritocco, e quello della home e' gia'
+      passato per tre correzioni - il formato della data, il conto dei giorni, e il fatto che
+      toccandola si apre la correzione invece del mese.
+
+      E porta al modulo di correzione: e' anche il modo di togliere una gara doppia, che e' quello
+      che succede aprendo due volte lo stesso piano con lo stesso nome.
+    */-->
+    <section class="card programme-races" id="gare" th:if="${races != null and !races.isEmpty()}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{programme.races.heading}">Races you have marked</h2>
+            </div>
+        </div>
+        <div class="programme-race-list">
+            <th:block th:each="race : ${races}">
+                <th:block th:replace="~{fragments/week-strip :: eventRow(${race})}"></th:block>
+            </th:block>
+        </div>
+    </section>
+
+    <!--/*
       ---------- i piani, e come si elimina uno ----------
 
       "Attualmente non esiste possibilita' di cancellare un piano di allenamento prolungato, e piu'

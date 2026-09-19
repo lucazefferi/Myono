@@ -140,6 +140,15 @@ Notice the pattern: it bites hardest on the assertions that check a thing is **a
 comment explaining the absence is the one place the word has to appear. The tenth was a test slicing
 a CSS rule at the first `}`, on the comment inside it that quotes `label { margin: ... }`.
 
+Two more variants, both on absence checks and both found with the suite red: a `doesNotContain` over
+the **whole stylesheet** (the X "must not rotate", and `rotate(90deg)` is the accordion triangle four
+rules away — it also would not have caught `rotate(45deg)` on an X), and a `doesNotContain` that
+reached inside a **`<template>`** (the stencil a script clones carries the blank-row class by
+definition, and a `<template>` does not render). The rule is always the same: **narrow the text you
+search to the thing you are talking about** — the rules that name the class, the page minus its
+stencils. And an attribute compared whole (`class="plan-exercise-remove"`) breaks the day the element
+gains a second class; match the name inside the attribute, with word boundaries.
+
 **A bare `contains` finds a name inside a longer name.** `UnusedMessageKeyTest` kept `nav.plan` alive
 for a commit after it left every screen, because the landing page says `landing.nav.plans`. Same
 family as above and in its worst shape: a check that guards an **absence** fails open — nothing goes
@@ -238,10 +247,20 @@ just "a bit dull". Composites that read `--solid` are declared on `*` so each el
 `--solid` itself stays on `:root`, because that one really does inherit. `SolidIsPerElementTest` guards
 it. The general rule: **a variable that is read by another variable is read once, at the top.**
 
+**A test that reads the real clock beside a fixed fixture is a time bomb.** One had a workout dated
+12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the
+19th, on a Saturday, over a commit that never touched it. The rule the code follows — *one reference
+moment, read once and passed down* — is a rule for tests too: a fake date and a real clock are two
+times in the same room.
+
 **A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
 = \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —
 and the cheapest way to make it green again is to delete the assertion, which is how a rule written
-once quietly disappears. Assert the *property* (at least g12, and rising), not the value.
+once quietly disappears. Assert the *property* (at least g12, and rising), not the value. Two more of
+these came in with one merge: "nineteen destinations in the drawer", which failed on a destination
+*added* — the opposite of what it guards, so it is a floor now — and "only one control takes the wide
+glow", which failed on two new controls that are accent-filled exactly like the first. The rule there
+was never "one": it is that **the glow belongs to the fill**, and that is what the test asserts now.
 
 **A change to the coach's prompt is invisible until `ADVICE_GENERATION` is raised.** The advice is
 cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked dates. The
