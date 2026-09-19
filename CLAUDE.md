@@ -147,7 +147,10 @@ reached inside a **`<template>`** (the stencil a script clones carries the blank
 definition, and a `<template>` does not render). The rule is always the same: **narrow the text you
 search to the thing you are talking about** — the rules that name the class, the page minus its
 stencils. And an attribute compared whole (`class="plan-exercise-remove"`) breaks the day the element
-gains a second class; match the name inside the attribute, with word boundaries.
+gains a second class; match the name inside the attribute, with word boundaries. The day after those
+six, a seventh: `doesNotContain("redirect:/programma")` over a whole controller, to say that marking
+a date must not send you to the plan form — red as soon as *deleting* a race from the plan page got
+its own redirect back. Scope it to the method you mean.
 
 **A bare `contains` finds a name inside a longer name.** `UnusedMessageKeyTest` kept `nav.plan` alive
 for a commit after it left every screen, because the landing page says `landing.nav.plans`. Same
@@ -188,6 +191,17 @@ renames them has to put them back, and the way it does is that the same branch a
 `(button.dataset.confirmYes) || yesByDefault`, with the defaults read once at load. Miss that and the
 next confirmation, somewhere else entirely, asks about deleting an account and offers "No, tienilo".
 Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore.
+
+**A row the application writes on the athlete's behalf must be safe to write twice.** Opening a plan
+marks its race on the calendar — without that, twelve weeks point at a race the rest of the
+application has never heard of: no star on the month, no line on the home, nothing in the prompt,
+because all of those read the marked dates and not the blocks. So it is written every time, with the
+race type as the name when the athlete typed none. Which means it is also written *again* every time
+the plan is reopened, and that is how two identical "HYROX Milano" ended up on the same Sunday.
+`AthleteEventService.markOnce` reuses the row that is already there for that day, kind and name
+(compared case- and space-insensitively). Deliberately not inside `add`: on the hand-written form two
+rows on one day are the athlete's choice, and they can see and delete a duplicate they made
+themselves.
 
 **Deleting a plan deletes the rows, and that is why it disappears everywhere.** The home strip, the
 month calendar, `/planned`, the coach's boxes and the prompt all read `planned_sessions`: remove the

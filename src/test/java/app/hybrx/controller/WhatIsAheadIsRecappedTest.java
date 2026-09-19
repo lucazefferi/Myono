@@ -57,6 +57,13 @@ class WhatIsAheadIsRecappedTest {
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     private final PlannedSessionService planned = mock(PlannedSessionService.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
+    /*
+      Il nome della gara quando l'atleta non ne scrive uno viene dal bundle - "Maratona", "Hyrox" -
+      quindi il controller ha bisogno delle parole. Il finto restituisce la chiave: quello che questi
+      test guardano e' che una data segnata venga scritta, non come si chiama.
+    */
+    private final org.springframework.context.MessageSource words =
+            mock(org.springframework.context.MessageSource.class);
 
     private AthleteEventView race(String title, long daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), EventKind.RACE,
@@ -72,7 +79,7 @@ class WhatIsAheadIsRecappedTest {
         when(planned.thisWeek(ATHLETE)).thenReturn(new WeekAtAGlance(List.of()));
 
         Model model = new ExtendedModelMap();
-        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events)
+        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, words)
                 .page(null, null, model);
         return model;
     }

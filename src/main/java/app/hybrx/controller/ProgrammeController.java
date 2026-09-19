@@ -50,10 +50,14 @@ public class ProgrammeController {
     private final CurrentUserProvider currentUser;
     private final PlannedSessionService planned;
     private final AthleteEventService events;
+    /** Per dare un nome alla gara quando l'atleta non gliene ha dato uno: vedi open(). */
+    private final org.springframework.context.MessageSource messages;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
             CurrentAthlete athlete, CurrentUserProvider currentUser,
-            PlannedSessionService planned, AthleteEventService events) {
+            PlannedSessionService planned, AthleteEventService events,
+            org.springframework.context.MessageSource messages) {
+        this.messages = messages;
         this.programme = programme;
         this.cycles = cycles;
         this.athlete = athlete;
@@ -183,25 +187,43 @@ public class ProgrammeController {
         }
 
         /*
-          IL NOME SEGNA LA GARA SUL CALENDARIO.
+          IL PIANO SEGNA SEMPRE LA SUA GARA SUL CALENDARIO.
 
-          "Fai inserire un nome alla gara." Un nome piu' una data sono una data segnata: scriverla
-          qui vuol dire che la gara si vede nel mese, nella striscia della settimana e nei riquadri
-          del coach senza che l'atleta la ribatta una seconda volta - ed e' la stessa riga da cui il
-          calendario, dall'altra parte, offre di preparare un piano.
+          "Quando creo un programma di allenamenti per una gara si deve automaticamente creare la
+          gara fissata in quel giorno, perche' ora un piano per una gara non genera l'icona della
+          stella in calendario ne' il promemoria in homepage."
 
-          SOLO SE NON ARRIVA DA LI'. Chi e' entrato dalla riga del calendario porta gia' l'id della
-          gara: segnarne una seconda con lo stesso giorno sarebbe la stella doppia sul mese e due
-          nomi per la stessa domenica.
+          Prima la scriveva SOLO se l'atleta compilava il nome, che e' un campo facoltativo - e
+          lasciarlo vuoto e' quello che succede, perche' la data sopra e' gia' compilata e il modulo
+          sembra finito. Dodici settimane verso una gara che per il resto dell'applicazione non
+          esiste: niente stella nel mese, niente riga in home, niente nel prompt del coach.
+
+          IL NOME, QUANDO NON C'E', LO METTE IL TIPO DI GARA. "Maratona" non e' un bel nome e non
+          deve esserlo: e' il nome che l'atleta puo' correggere in un tocco dalla riga stessa, e vale
+          infinitamente piu' di una data non segnata. La data e il tipo li ha scelti lui, quindi la
+          riga non inventa niente.
+
+          UNA VOLTA SOLA: markOnce riusa la riga che esiste gia' per quel giorno con quel nome,
+          invece di aggiungerne una seconda identica. Riaprire il piano per correggerlo segnava la
+          stessa gara due volte - riportato con la schermata cerchiata: due "HYROX Milano" al 13
+          dicembre.
+
+          CHI ARRIVA DALLA RIGA DEL CALENDARIO porta gia' l'id: quella e' la gara, e non se ne segna
+          nessun'altra.
 
           Se la scrittura non riesce, il blocco si apre lo stesso senza gara collegata: il programma
           e' la cosa che l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una
           ragione per non dargliela.
         */
         java.util.UUID race = eventId;
-        if (race == null && raceName != null && !raceName.isBlank()) {
-            race = events.add(currentUser.get().id(), raceOn,
-                    app.hybrx.model.EventKind.RACE, raceName, null,
+        if (race == null) {
+            String name = raceName == null || raceName.isBlank()
+                    ? messages.getMessage("programme.goal." + chosen.get().messageSuffix(), null,
+                            chosen.get().name(),
+                            org.springframework.context.i18n.LocaleContextHolder.getLocale())
+                    : raceName;
+            race = events.markOnce(currentUser.get().id(), raceOn,
+                    app.hybrx.model.EventKind.RACE, name,
                     app.hybrx.model.SportType.RUNNING).orElse(null);
         }
 

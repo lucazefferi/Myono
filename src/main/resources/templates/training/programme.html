@@ -68,11 +68,36 @@
                 <h2 class="card-h" th:text="#{programme.races.heading}">Races you have marked</h2>
             </div>
         </div>
-        <div class="programme-race-list">
-            <th:block th:each="race : ${races}">
+        <!--/*
+          ---------- e il comando per toglierne una ----------
+
+          "Opzione «elimina evento», sempre con richiesta di conferma."
+
+          C'era gia', ma in fondo a un cassetto: la riga della home apre "Modifica", e dentro quel
+          modulo, sotto tutti i campi, c'e' "Togli". Chi si e' ritrovato la stessa gara segnata due
+          volte - il difetto qui sopra - deve poterla togliere da dove la vede doppia, che e' questo
+          elenco.
+
+          IL COMANDO STA FUORI DALLA RIGA e non dentro, perche' la riga e' un collegamento: un
+          bottone dentro a un <a> e' markup non valido, e il browser se lo riordina come vuole.
+
+          E chiede prima, come ogni comando che cancella qualcosa - con le parole dell'azione, come
+          l'eliminazione di un piano qui sotto: il dialogo condiviso le prende dal bottone premuto.
+        */-->
+        <ul class="programme-race-list">
+            <li class="programme-race-row" th:each="race : ${races}">
                 <th:block th:replace="~{fragments/week-strip :: eventRow(${race})}"></th:block>
-            </th:block>
-        </div>
+                <form th:action="@{'/events/' + ${race.id()} + '/delete'}" method="post"
+                      class="programme-race-drop">
+                    <input type="hidden" name="from" value="programma">
+                    <button class="link-button" type="submit"
+                            th:attr="data-confirm=#{programme.races.confirm(${race.title()})},
+                                     data-confirm-yes=#{programme.races.confirm.yes},
+                                     data-confirm-no=#{programme.races.confirm.no}"
+                            th:text="#{programme.races.delete}">Delete this race</button>
+                </form>
+            </li>
+        </ul>
     </section>
 
     <!--/*

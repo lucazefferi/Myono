@@ -11651,11 +11651,29 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   flex-direction: column;
   gap: 8px;
 }
+/*
+  ---------- la riga: due righe sempre uguali, e non "quello che ci sta" ----------
+
+  "Sistema l'impaginazione delle informazioni", con la riga di mezzo cerchiata.
+
+  Era un flex che andava a capo: il giorno stava in fondo alla prima riga finche' ci stava, e
+  scendeva quando il nome era lungo - quindi quattro gare si impaginavano in quattro modi diversi, e
+  su una di quelle il "Modifica" finiva da solo su una terza riga, incollato alla gara sotto. Niente
+  di rotto, nessun errore: solo un elenco che non si legge in colonna perche' le colonne non ci sono.
+
+  Con una griglia le posizioni sono dette, non contrattate: sopra il nome e il tipo, sotto il giorno e
+  quanto manca, e a destra di quella riga il comando. Sempre, con qualunque nome.
+
+  IL "MODIFICA" APERTO CAMBIA POSTO, e questa e' la riga che fa funzionare il resto: chiuso e' una
+  parola in fondo alla seconda riga, aperto e' un modulo intero e prende una riga tutta sua, da un
+  bordo all'altro. details[open] e' un selettore, quindi lo dice il foglio di stile e non uno script -
+  e senza, il modulo si aprirebbe schiacciato nella colonna larga quanto la parola "Modifica".
+*/
 .event-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 8px;
+  gap: 2px 8px;
   padding: 10px 12px;
   border-radius: var(--r-sm);
   background: var(--field);
@@ -11668,27 +11686,33 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   opacity: .62;
 }
 .event-row .ico {
+  grid-area: 1 / 1;
   width: 17px;
   height: 17px;
-  flex: 0 0 auto;
   color: var(--ico-tint, var(--accent));
 }
 .event-row.is-past .ico { color: var(--mut); }
 .event-title {
+  grid-area: 1 / 2;
   font-weight: 700;
   font-size: 15px;
   color: var(--ink);
 }
 .event-kind {
+  grid-area: 1 / 3;
+  justify-self: start;
   font-family: var(--cond);
   font-size: 11.5px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--mut);
 }
-/* Il giorno e quanto manca, spinti a fine riga: si leggono insieme o non si leggono. */
+/* Il giorno e quanto manca, sulla riga sotto: si leggono insieme o non si leggono, e stanno sotto il
+   nome invece che in fondo alla sua riga perche' quello era il pezzo che scendeva o restava su a
+   seconda di quanto era lungo il nome. */
 .event-when {
-  margin-left: auto;
+  grid-area: 2 / 2 / 2 / 4;
+  justify-self: start;
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -11697,14 +11721,18 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   font-variant-numeric: tabular-nums;
 }
 .event-away { color: var(--mut); }
-/* La nota va a capo da sola: è una frase, non un dato della riga. */
+/* La nota sotto tutto: è una frase, non un dato della riga. */
 .event-note {
-  flex: 1 0 100%;
+  grid-area: 3 / 2 / 3 / -1;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-2);
 }
-.event-drop { flex: 0 0 auto; }
+/* Chiuso sta a destra del giorno; aperto si prende una riga sua da un bordo all'altro - vedi il
+   commento sulla riga, e' la meta' che fa reggere tutto il resto. */
+.event-edit { grid-area: 2 / 4; justify-self: end; }
+.event-edit[open] { grid-area: 4 / 1 / 4 / -1; justify-self: stretch; margin-top: 6px; }
+.event-drop { margin-top: 6px; }
 .event-drop .link-button { font-size: 12px; }
 
 /* ---------- il programma di preparazione ----------
@@ -12252,6 +12280,16 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    quanto stanno vicine. Una sotto l'altra con lo stesso passo del cassetto "+ altre X", cosi' un
    elenco di quattro gare si legge come l'elenco che apre la home e non come quattro riquadri. */
 .programme-race-list .week-next-event { margin-top: 8px; }
+/* Il comando sotto la riga e allineato a destra: e' l'uscita, non la cosa che si viene a fare qui.
+   L'aspetto non e' scritto qui: .link-button e' gia' la forma di casa per un comando che toglie
+   qualcosa - la stessa del "Togli" nel riquadro delle date - e ridefinirla per questo elenco
+   vorrebbe dire due comandi uguali che si comportano in modo diverso.
+
+   E la riga e' .programme-race-ROW: .programme-race esiste gia', ed e' la riga "Gara il 6 dicembre"
+   nella testata del programma - maiuscoletto e spaziata. Ereditandola, dentro le gare del recap
+   diventava maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio. */
+.programme-race-list { list-style: none; margin: 0; padding: 0; }
+.programme-race-drop { display: flex; justify-content: flex-end; margin-top: 2px; }
 
 /*
   ---------- l'elenco dei piani, e il bottone che ne elimina uno ----------

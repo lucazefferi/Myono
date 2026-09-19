@@ -8580,3 +8580,80 @@ quello di cui si parla.** Il resto sono varianti — prima erano i commenti, ade
 foglio intero, la lista di classi. E un numero esatto va bene solo dove il numero è la cosa che si
 sta proteggendo: «non meno di» dice la stessa cosa senza rompersi su una funzione in più.
 
+---
+
+## 2026-09-19 (62) — Il piano segna la sua gara, una volta sola, e la riga si impagina uguale per tutte
+
+Tre cose riportate insieme, e le prime due sono lo stesso punto del codice preso da due lati.
+
+### «Un piano per una gara non genera la stella in calendario»
+
+*«Quando creo un programma di allenamenti per una gara si deve automaticamente creare la gara fissata
+in quel giorno, perché ora un piano per una gara non genera l'icona della stella in calendario né il
+promemoria in homepage per quella gara.»*
+
+Aprire un blocco scriveva la data segnata **solo se** l'atleta compilava il campo del nome. Il
+risultato è dodici settimane verso una gara che per il resto dell'applicazione non esiste: niente
+stella nel mese, niente riga in home, niente nei riquadri del coach, niente nel prompt — perché tutti
+e quattro leggono le *date segnate*, non i blocchi.
+
+Adesso si segna sempre. **Il nome, quando manca, lo mette il tipo di gara**: "Maratona", "Hyrox". Non
+è un bel nome e non deve esserlo — è il nome che si corregge in un tocco dalla riga stessa, e vale
+infinitamente più di una data non segnata. La data e il tipo li ha scelti l'atleta, quindi la riga
+non inventa niente.
+
+### E l'altra metà: la stessa gara segnata due volte
+
+Due giorni prima, con la schermata cerchiata: due *"HYROX Milano"*, stesso 13 dicembre, una sotto
+l'altra. Vengono da aver riaperto lo stesso piano per correggerlo — ogni apertura segnava la sua
+gara.
+
+Stesso punto del codice, difetto opposto: **se si scrive sempre, si deve scrivere una volta.**
+`AthleteEventService.markOnce` riusa la riga che c'è già per quel giorno, quel tipo e quel nome —
+confrontato senza maiuscole e senza spazi ai bordi, perché "HYROX Milano" e "Hyrox Milano " battute a
+un mese di distanza sono la stessa domenica.
+
+**Deliberatamente non dentro `add`**: il modulo a mano resta com'è. Lì due righe sullo stesso giorno
+sono una scelta di chi scrive — due gare la stessa domenica esistono — e un doppione lo vede e lo
+cancella. Qui invece la riga la scrive l'applicazione, e un doppione scritto da lei l'atleta non se
+lo spiega. La regola che ne esce vale per la prossima volta: **una riga che scrive l'applicazione al
+posto dell'atleta va scritta in modo che scriverla due volte non faccia danno.**
+
+### «Elimina evento, sempre con richiesta di conferma»
+
+Il comando c'era, in fondo a un cassetto: la riga della home apre *Modifica*, e sotto tutti i campi
+del modulo c'è *Togli*. Chi si ritrova una gara doppia la vede **nel recap**, ed è lì che deve poterla
+togliere. Sta fuori dalla riga e non dentro, perché la riga è un collegamento e un `<button>` dentro
+un `<a>` non è markup valido.
+
+**Si torna dove si è premuto.** Le gare adesso si eliminano da due posti, e rimandare sempre alla home
+vuol dire che chi stava facendo pulizia fra i piani si ritrova altrove dopo ogni riga tolta. Il
+parametro dice *da quale pagina* e il controller traduce: accettare un indirizzo e rimandarci sopra
+sarebbe un redirect aperto.
+
+### «Sistema l'impaginazione delle informazioni»
+
+Con la riga di mezzo cerchiata. La riga di una data segnata era un flex che andava a capo: il giorno
+stava in fondo alla prima riga finché ci stava e scendeva quando il nome era lungo — quindi quattro
+gare si impaginavano in quattro modi diversi, e su una di quelle il «Modifica» finiva da solo su una
+terza riga, incollato alla gara sotto. Niente di rotto, nessun errore: solo un elenco che non si
+legge in colonna perché le colonne non ci sono.
+
+Adesso è una griglia, e le posizioni sono **dette**: sopra il nome e il tipo, sotto il giorno e quanto
+manca, a destra di quella riga il comando. La metà che fa reggere il resto è `details[open]`: chiuso
+il comando è una parola in fondo alla seconda riga, aperto è un modulo intero e si prende una riga
+tutta sua da un bordo all'altro. È un selettore, quindi lo dice il foglio di stile e non uno script —
+senza, il modulo si aprirebbe schiacciato in una colonna larga quanto la parola «Modifica».
+
+### Un inciampo, e una prova di ieri che ci è ricascata
+
+`.programme-race` esisteva già — è la riga *"Gara il 6 dicembre"* nella testata del programma,
+maiuscoletto e spaziata. Chiamando `programme-race` anche la voce del recap, dentro le gare diventava
+maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio; corretto in
+`programme-race-row`.
+
+E `ARaceOnTheCalendarOffersAPlanTest` cercava `redirect:/programma` **su tutto il controller** per
+dire che dopo aver segnato una data non si viene spediti sul modulo del programma: è diventata rossa
+il giorno in cui una gara *tolta* dal recap ha avuto il suo ritorno. La stessa famiglia della voce
+61, il giorno dopo averne raccolte sei — ristretta al metodo che segna.
+

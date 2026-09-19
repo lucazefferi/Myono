@@ -65,7 +65,17 @@ class ARaceOnTheCalendarOffersAPlanTest {
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
 
-        assertThat(controller)
+        /*
+          L'ASSENZA SI CERCA DENTRO IL METODO CHE SEGNA, non su tutto il file. Cercata sul file
+          intero, questa riga e' diventata rossa il giorno in cui una GARA TOLTA dal recap di
+          "Preparazione gare" ha avuto il suo ritorno - "redirect:/programma#gare" - che con l'offerta
+          di un piano non c'entra niente. E' la trappola di casa nella sua forma piu' comune: un
+          controllo su un'assenza pesca la parola dovunque sia scritta.
+        */
+        int adds = controller.indexOf("public String add(");
+        String writing = controller.substring(adds, controller.indexOf("public String edit("));
+
+        assertThat(writing)
                 .as("dopo aver segnato una data si torna al calendario, sempre")
                 .contains("return \"redirect:/dashboard#evento\";")
                 .as("e non si viene spediti sul modulo del programma")

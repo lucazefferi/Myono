@@ -105,11 +105,24 @@ class TheRaceComesFirstTest {
                 .contains("<th:block th:unless=\"${fromEvent}\">");
 
         assertThat(controller).contains("@RequestParam(required = false) String raceName");
-        assertThat(controller).contains("if (race == null && raceName != null && !raceName.isBlank()) {");
+        /*
+          SI SEGNA SEMPRE, e non solo quando il nome arriva. Era scritto come un "se": il nome e' un
+          campo del modulo, e un piano aperto senza quel campo - o con il campo vuoto - nasceva verso
+          una gara che per il resto dell'applicazione non esisteva. Riportato cosi': "un piano per
+          una gara non genera l'icona della stella in calendario ne' il promemoria in homepage".
+
+          Quello che resta fermo e' che il nome scritto dall'atleta vinca sul ripiego, e che si passi
+          dal servizio che scrive le date segnate ovunque - markOnce invece di add, perche' aprire
+          due volte lo stesso piano segnava la stessa gara due volte.
+        */
         assertThat(controller)
-                .as("con lo stesso servizio che scrive le date segnate ovunque")
-                .contains("events.add(currentUser.get().id(), raceOn,")
-                .contains("app.hybrx.model.EventKind.RACE, raceName, null,");
+                .as("il nome dell'atleta quando c'e', quello del tipo di gara quando non c'e'")
+                .contains("raceName == null || raceName.isBlank()")
+                .contains("messages.getMessage(\"programme.goal.\" + chosen.get().messageSuffix()");
+        assertThat(controller)
+                .as("con lo stesso servizio che scrive le date segnate ovunque, e una volta sola")
+                .contains("events.markOnce(currentUser.get().id(), raceOn,")
+                .contains("app.hybrx.model.EventKind.RACE, name,");
         assertThat(controller)
                 .as("e il blocco nasce legato a quella riga, non a nessuna")
                 .contains("cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,");

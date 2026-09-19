@@ -127,6 +127,53 @@ public class AthleteEventService {
     }
 
     /**
+     * Segna una data, ma una volta sola.
+     *
+     * <p><b>Segnalato così:</b> <i>"quando creo un programma di allenamenti per una gara si deve
+     * automaticamente creare la gara fissata in quel giorno, perché ora un piano per una gara non
+     * genera l'icona della stella nel calendario né il promemoria in homepage"</i> — e, due giorni
+     * prima, con una schermata cerchiata: la stessa gara segnata <b>due volte</b>.
+     *
+     * <p>Le due cose vengono dallo stesso punto. Aprire un piano scriveva la gara sul calendario
+     * <em>solo se</em> l'atleta compilava il campo del nome, che è facoltativo: lasciato vuoto — ed è
+     * quello che succede, perché la data sopra è già compilata e il modulo sembra finito — il piano
+     * nasceva senza nessuna data segnata, quindi niente stella nel mese, niente riga in home, niente
+     * nel prompt del coach. E chi invece il nome lo scriveva, riaprendo il piano per correggerlo, ne
+     * segnava una seconda identica.
+     *
+     * <p>Quindi: si segna <b>sempre</b>, e si segna <b>una volta</b>. Stesso giorno e stesso nome
+     * vuol dire la stessa gara, e la riga che c'è già si riusa così com'è — con la sua nota, il suo
+     * eventuale sport e il suo id, che è quello a cui il blocco si lega.
+     *
+     * <p>Il confronto è sul nome ripulito e senza maiuscole: "HYROX Milano" e "Hyrox Milano" battute
+     * a un mese di distanza sono la stessa gara, e due righe identiche a occhio sono esattamente ciò
+     * che è stato riportato.
+     *
+     * <p>Deliberatamente <b>non</b> dentro {@link #add}: il modulo a mano resta com'è. Lì due righe
+     * sullo stesso giorno sono una scelta dell'atleta - due gare lo stesso giorno esistono, e un
+     * doppione lo vede e lo cancella. Qui invece la riga la scrive l'applicazione, e un doppione
+     * scritto da lei l'atleta non se lo spiega.
+     *
+     * @return l'id della data segnata, nuova o già esistente; vuoto solo se non si è potuto scrivere
+     */
+    @Transactional
+    public java.util.Optional<UUID> markOnce(UUID userId, LocalDate when, EventKind kind,
+            String title, SportType sport) {
+        if (userId == null || when == null || title == null || title.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        String wanted = trimmed(title, 120);
+        java.util.Optional<UUID> already = events
+                .findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, when, when).stream()
+                .filter(event -> event.getKind() == kind)
+                .filter(event -> event.getTitle() != null
+                        && event.getTitle().strip().equalsIgnoreCase(wanted))
+                .findFirst()
+                .map(AthleteEvent::getId);
+        return already.isPresent() ? already : add(userId, when, kind, wanted, null, sport);
+    }
+
+    /**
      * La data segnata diventa anche una nota dell'atleta.
      *
      * <p><b>Riferito guardando le note:</b> <i>"la programmazione di una gara non ha creato una nota
