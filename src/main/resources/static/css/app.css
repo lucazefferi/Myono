@@ -11087,8 +11087,8 @@ body.is-dragging-session * {
    che arriva, con un giorno - e il colore e' quello che sulla striscia marca gia' le date segnate,
    cosi' il promemoria e la colonna accesa si riconoscono come la stessa cosa. */
 .week-next-event {
+  position: relative;
   display: block;
-  text-decoration: none;
   margin-top: 14px;
   padding: 11px 13px;
   border-radius: 12px;
@@ -11098,6 +11098,66 @@ body.is-dragging-session * {
   box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 .week-next-event .next-planned-eyebrow { color: var(--accent-2); }
+
+/* ---------- il riquadro si tocca tutto, e la X sta sopra ----------
+
+   Il riquadro era un <a>, quindi il comando che toglie la data doveva stare fuori: un <button>
+   dentro a un collegamento non e' markup valido. Adesso il contenitore e' un <div>, il collegamento
+   e' dentro e si allarga a tutta la superficie con uno ::after - la stessa cosa che fa la libreria
+   delle schede. Cosi' il tocco dove capita apre ancora la correzione, e la X e' un bottone vero.
+
+   ::after e non inset su un elemento vuoto: non occupa spazio, quindi non entra nel flusso del
+   riquadro e non sposta di un pixel quello che c'e' scritto. */
+.week-next-event-open {
+  display: block;
+  text-decoration: none;
+  /* Il posto della X, riservato: senza, un nome lungo ci finisce sotto e si legge tagliato. */
+  padding-right: 30px;
+}
+.week-next-event-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.week-next-event-open:hover { text-decoration: none; }
+
+/* Il giorno a sinistra, "Modifica" a destra, sulla stessa riga: e' l'impaginazione che la riga di
+   una data segnata ha gia' nel riquadro delle date, e due righe uguali che si impaginano in due modi
+   diversi si leggono come due cose diverse. */
+.week-next-event-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  /* Il giorno cede, "Modifica" no: e' due parole contro una data piu' un conto di giorni, e quando
+     lo spazio manca e' il conto dei giorni che sta bene su una seconda riga. */
+  flex-wrap: wrap;
+}
+/* Piccola e nel colore del riquadro: nomina il gesto, non lo aggiunge - il riquadro si apriva al
+   tocco da sempre e non lo diceva da nessuna parte. */
+.week-next-event-edit {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+/* Sopra il collegamento esteso, altrimenti la X aprirebbe la correzione invece di togliere la data.
+   Tirata negli angoli perche' .orb-x porta un target da 44x44 che non si tocca: il riquadro ne e'
+   alto una sessantina, e un bersaglio piu' piccolo su un comando che cancella e' il modo di
+   prenderlo per sbaglio. */
+.week-next-event-drop {
+  position: absolute;
+  z-index: 2;
+  top: -1px;
+  right: -1px;
+}
+/* Una X piu' piccola del solito: qui non chiude una schermata, sta in un angolo di un riquadro alto
+   tre righe. Cambia il glifo, non il bersaglio. */
+.week-next-event-x { font-size: 18px; }
 
 /* ---------- le date segnate dietro la prima ----------
 
@@ -11118,6 +11178,7 @@ body.is-dragging-session * {
   align-items: center;
   gap: 7px;
   margin-top: 3px;
+  min-width: 0;
 }
 .week-next-event-what .ico {
   width: 16px;
@@ -11125,7 +11186,15 @@ body.is-dragging-session * {
   flex: 0 0 auto;
   color: var(--accent-2);
 }
-.week-next-event-title { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.week-next-event-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  /* Un nome di gara e' quello che l'atleta ha scritto, e puo' essere lungo: che vada a capo
+     invece di allargare il riquadro. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .week-next-event-when {
   display: flex;
   gap: 7px;
@@ -11133,6 +11202,12 @@ body.is-dragging-session * {
   font-size: 13.5px;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
+  /* min-width: auto e' il valore implicito di un elemento flex, e vuol dire "non scendo sotto il mio
+     contenuto": con "Modifica" accanto, "13 DIC 2026 fra 85 giorni" teneva il riquadro piu' largo
+     della colonna e la card sforava lo schermo. Stessa famiglia del minmax(0, 1fr) della griglia -
+     visto rendendo a 390, non leggendo il diff. */
+  min-width: 0;
+  flex-wrap: wrap;
 }
 .week-next-event-away { color: var(--mut); }
 
@@ -12418,16 +12493,13 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    quanto stanno vicine. Una sotto l'altra con lo stesso passo del cassetto "+ altre X", cosi' un
    elenco di quattro gare si legge come l'elenco che apre la home e non come quattro riquadri. */
 .programme-race-list .week-next-event { margin-top: 8px; }
-/* Il comando sotto la riga e allineato a destra: e' l'uscita, non la cosa che si viene a fare qui.
-   L'aspetto non e' scritto qui: .link-button e' gia' la forma di casa per un comando che toglie
-   qualcosa - la stessa del "Togli" nel riquadro delle date - e ridefinirla per questo elenco
-   vorrebbe dire due comandi uguali che si comportano in modo diverso.
-
-   E la riga e' .programme-race-ROW: .programme-race esiste gia', ed e' la riga "Gara il 6 dicembre"
+/* La riga e' .programme-race-ROW: .programme-race esiste gia', ed e' la riga "Gara il 6 dicembre"
    nella testata del programma - maiuscoletto e spaziata. Ereditandola, dentro le gare del recap
-   diventava maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio. */
+   diventava maiuscolo tutto, nomi compresi. Visto rendendo, in un colpo d'occhio.
+
+   Il comando che toglie una gara non ha piu' una regola sua: sta dentro al riquadro, come sulla
+   home, ed e' il frammento a portarselo dietro. */
 .programme-race-list { list-style: none; margin: 0; padding: 0; }
-.programme-race-drop { display: flex; justify-content: flex-end; margin-top: 2px; }
 
 /*
   ---------- l'elenco dei piani, e il bottone che ne elimina uno ----------

@@ -90,29 +90,31 @@ class MoreDatesOnTheCalendarTest {
     void everyRowComesFromTheSameFragment() throws IOException {
         String strip = withoutMarkupComments(read(STRIP));
 
-        assertThat(strip).contains("th:fragment=\"eventRow(event)\"");
+        assertThat(strip).contains("th:fragment=\"eventRow(event, from)\"");
         assertThat(strip)
                 .as("la prima")
-                .contains("~{fragments/week-strip :: eventRow(${nextEvent})}");
+                .contains("~{fragments/week-strip :: eventRow(${nextEvent}, null)}");
         assertThat(strip)
                 .as("e tutte le altre")
-                .contains("~{fragments/week-strip :: eventRow(${event})}");
+                .contains("~{fragments/week-strip :: eventRow(${event}, null)}");
     }
 
     /**
-     * Un {@code <details>} dentro un {@code <a>} non è markup valido: il browser lo sposta fuori da
-     * solo, e dove lo sposta non lo decide nessuno di noi. La riga resta il collegamento — si tocca
-     * per correggere quella data — e la tendina è un fratello.
+     * La prima data si vede sempre, le altre si chiedono: la tendina è un <b>fratello</b> del
+     * riquadro, non qualcosa che gli sta dentro. Era obbligato — un {@code <details>} dentro a un
+     * {@code <a>} non è markup valido e il browser lo sposta fuori da solo — e adesso che il
+     * riquadro è un {@code <div>} l'obbligo non c'è più, ma la forma resta quella giusta: dentro,
+     * «e altre 4» sarebbe una tendina dentro a una data sola invece che sotto tutte.
      */
     @Test
-    @DisplayName("la tendina sta accanto alla riga, non dentro al collegamento")
+    @DisplayName("la tendina sta accanto al riquadro, non dentro")
     void theDisclosureIsBesideTheLinkNotInsideIt() throws IOException {
         String strip = withoutMarkupComments(read(STRIP));
 
-        int row = strip.indexOf("<a class=\"week-next-event\" th:fragment=\"eventRow(event)\"");
+        int row = strip.indexOf("<div class=\"week-next-event\" th:fragment=\"eventRow(event, from)\"");
         assertThat(row).isGreaterThan(0);
-        assertThat(strip.substring(row, strip.indexOf("</a>", row)))
-                .as("niente tendina dentro il collegamento")
+        assertThat(strip.substring(row, strip.indexOf("</form>", row)))
+                .as("niente tendina dentro il riquadro")
                 .doesNotContain("<details");
         assertThat(strip)
                 .as("ed è la stessa di «e altre 4» dei contatori: stesso elemento, stesse classi")

@@ -8768,3 +8768,61 @@ perché sta sul ramo, quindi dice anche dentro cosa.
 Il conto finale è due segni per «sei qui» invece di tre, e nessuno dei due prende in prestito il
 colore che significa un'altra cosa.
 
+
+---
+
+## 2026-09-19 (63) — Una data segnata si toglie da dentro il suo riquadro
+
+*«Aggiungi una piccola X in alto a destra per eliminare l'evento fissato, dopo richiesta di conferma,
+e una voce piccola "modifica" per modificare data nome categoria ecc.»* E, sul recap delle gare:
+*«togli l'opzione elimina gara da lì, applica stessa X e modifica — il box deve essere identico.»*
+
+### Cosa c'era prima, e perché erano due cose diverse
+
+Lo stesso riquadro — «IN CALENDARIO», il nome, il giorno e i giorni che mancano — si toglieva in due
+modi a seconda della pagina. Sul recap di «Preparazione gare» con un **Elimina la gara** scritto a
+piena riga *sotto* il riquadro; sulla home e sotto la settimana, **in nessun modo**: bisognava aprire
+la correzione, scorrere tutti i campi del modulo e trovare *Togli* in fondo.
+
+Il bottone stava fuori dal riquadro per una ragione buona, ed è la ragione che il cambio ha dovuto
+sciogliere: il riquadro era un `<a>`, e un `<button>` dentro a un collegamento non è markup valido —
+il browser lo riordina come vuole e quello che succede al tocco smette di essere prevedibile.
+
+### Come sta adesso
+
+Il riquadro è un `<div>`, il collegamento è **dentro** ed è esteso a tutta la superficie con un
+`::after` assoluto — la stessa forma che ha già la libreria delle schede, dove la riga intera apre la
+scheda e i comandi sopra restano indipendenti. Quindi:
+
+- si tocca ancora dove capita e si apre la correzione, che era stato chiesto tempo fa (*«cliccando il
+  reminder dell'evento sotto la settimana deve aprirmi direttamente il form di modifica»*) e non si è
+  perso;
+- la X è un bottone vero, sta sopra il velo del collegamento (`z-index` 2 contro 1) e chiede prima,
+  con le parole dell'azione;
+- **«Modifica» adesso è scritto.** Il riquadro si apriva al tocco da sempre e non lo diceva da
+  nessuna parte: chi non prova non lo scopre. La voce non aggiunge una strada, nomina quella che c'è.
+
+**Il "box identico" non è una cosa da tenere allineata**: X e voce stanno dentro `eventRow`, quindi
+le due pagine includono lo stesso markup e non c'è niente che possa divergere. Il recap non ha più un
+comando suo — solo `from='programma'`, che resta un valore noto e non un indirizzo, così chi fa
+pulizia lì dentro ci torna invece di atterrare sulla home.
+
+Le chiavi si chiamano `event.drop.confirm*` e non più `programme.races.confirm*`: il riquadro non è
+più di una pagina sola, e un nome che dice «gare» su una X che toglie anche un intervento è il genere
+di bugia che il prossimo che legge si porta dietro. `programme.races.delete` è sparita con il bottone.
+
+### Quello che ha preso il rendering, e il diff no
+
+A occhio il riquadro stava; misurato a 390 non era detto. `.week-next-event-when` e
+`.week-next-event-what` sono elementi flex, e `min-width: auto` vuol dire *«non scendo sotto il mio
+contenuto»*: con «Modifica» accanto, `13 DIC 2026 fra 85 giorni` poteva tenere il riquadro più largo
+della colonna. È la stessa famiglia del `minmax(0, 1fr)` già scritta in CLAUDE.md, e vale la pena
+ripeterla perché è arrivata da un lato inatteso — non una griglia, una riga di due parole. Adesso
+quelle righe hanno `min-width: 0` e cedono; il nome lungo va a capo invece di allargare la card.
+
+### E il titolo del modulo
+
+*«Anziché "la gara e i tuoi numeri" metti "fissa una gara o un evento particolare".»* Fatto:
+`programme.setup.heading`. È un cambio di parole che annuncia un cambio di sostanza — quel modulo
+prepara ancora **solo** una gara, mentre il titolo adesso promette anche un evento particolare. La
+differenza è deliberatamente in sospeso: vedi `docs/BACKLOG.md`.

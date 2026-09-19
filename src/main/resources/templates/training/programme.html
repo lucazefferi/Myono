@@ -69,33 +69,26 @@
             </div>
         </div>
         <!--/*
-          ---------- e il comando per toglierne una ----------
+          ---------- e il comando per toglierne una, che adesso e' dentro al riquadro ----------
 
           "Opzione «elimina evento», sempre con richiesta di conferma."
 
-          C'era gia', ma in fondo a un cassetto: la riga della home apre "Modifica", e dentro quel
-          modulo, sotto tutti i campi, c'e' "Togli". Chi si e' ritrovato la stessa gara segnata due
-          volte - il difetto qui sopra - deve poterla togliere da dove la vede doppia, che e' questo
-          elenco.
+          C'era, ed e' rimasto; e' cambiato dove sta. Era un "Elimina la gara" a piena riga SOTTO al
+          riquadro, perche' il riquadro era un collegamento e un bottone dentro a un <a> e' markup
+          non valido. Il risultato era che la stessa gara si toglieva in due modi diversi a seconda
+          della pagina: qui con un bottone scritto, sulla home aprendo la correzione e scorrendo fino
+          a "Togli" in fondo al modulo.
 
-          IL COMANDO STA FUORI DALLA RIGA e non dentro, perche' la riga e' un collegamento: un
-          bottone dentro a un <a> e' markup non valido, e il browser se lo riordina come vuole.
+          "Togli l'opzione elimina gara da li', applica stessa X e modifica: IL BOX DEVE ESSERE
+          IDENTICO." E lo e' perche' e' lo stesso frammento - la X e la voce "Modifica" stanno dentro
+          eventRow, quindi non c'e' niente da tenere allineato fra questa pagina e la home.
 
-          E chiede prima, come ogni comando che cancella qualcosa - con le parole dell'azione, come
-          l'eliminazione di un piano qui sotto: il dialogo condiviso le prende dal bottone premuto.
+          Resta solo il "da dove": "programma" e non un indirizzo, cosi' chi sta facendo pulizia in
+          questo elenco ci torna dentro invece di atterrare sulla home.
         */-->
         <ul class="programme-race-list">
             <li class="programme-race-row" th:each="race : ${races}">
-                <th:block th:replace="~{fragments/week-strip :: eventRow(${race})}"></th:block>
-                <form th:action="@{'/events/' + ${race.id()} + '/delete'}" method="post"
-                      class="programme-race-drop">
-                    <input type="hidden" name="from" value="programma">
-                    <button class="link-button" type="submit"
-                            th:attr="data-confirm=#{programme.races.confirm(${race.title()})},
-                                     data-confirm-yes=#{programme.races.confirm.yes},
-                                     data-confirm-no=#{programme.races.confirm.no}"
-                            th:text="#{programme.races.delete}">Delete this race</button>
-                </form>
+                <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'programma')}"></th:block>
             </li>
         </ul>
     </section>
