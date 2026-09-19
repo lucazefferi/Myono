@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  Il foglio della condivisione: la cartolina di un allenamento, con dentro la foto dell'atleta.
+
+  Arriva su richiesta e non dentro ogni riga dello storico. Venti allenamenti su una pagina
+  vorrebbero dire venti tele, venti scelte di maschera e venti selettori di file per l'unico che
+  forse verra' aperto - e la pagina dello storico e' quella che si scorre, non quella che si legge.
+
+  Tutto cio' che story.js deve scrivere sulla tela sta qui come attributo o come voce dell'elenco:
+  il file JavaScript non conosce nessuna parola in nessuna lingua, e non fa nessun conto. Le cifre
+  arrivano gia' scritte dal server, dove sono state calcolate una volta sola.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<dialog th:fragment="sheet" class="story-dialog" data-story
+        th:data-logo="@{/img/hybrx-logo.svg}"
+        th:data-claim="#{story.claim}"
+        th:data-foot="#{story.foot}"
+        th:data-foot-brand="#{story.foot.brand}"
+        th:data-hr-label="#{story.label.hr}"
+        th:attr="data-hr=${card.heartRate()},
+                 data-pb=${card.personalBest()} ? #{story.pb} : null,
+                 aria-label=#{story.title}">
+
+    <div class="story-head">
+        <h2 class="story-title" th:text="#{story.title}">Share</h2>
+        <button class="rbtn orb-x" type="button" data-story-close
+                th:attr="aria-label=#{story.close}">
+            <span class="orb-x-mark" aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <!--/*
+      L'elenco e' l'unico posto dove le cifre esistono, ed e' anche la versione leggibile della
+      cartolina: un lettore di schermo non puo' leggere una tela, e una figura con i numeri dentro
+      i pixel e nient'altro attorno non dice niente a chi non la vede.
+    */-->
+    <ul class="story-facts">
+        <li th:each="s : ${card.stats()}" data-story-stat
+            th:data-label="${s.label()}" th:data-value="${s.value()}">
+            <span class="story-fact-label" th:text="${s.label()}">Distance</span>
+            <span class="story-fact-value" th:text="${s.value()}">10.0 km</span>
+        </li>
+        <li th:if="${card.heartRate() != null}">
+            <span class="story-fact-label" th:text="#{story.label.hr}">Avg HR</span>
+            <span class="story-fact-value" th:text="${card.heartRate()}">163 bpm</span>
+        </li>
+    </ul>
+
+    <canvas class="story-canvas story-canvas-vuota" width="1080" height="1920"
+            data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
+
+    <!--/* Tre maschere, che per ora cambiano solo dove sta il marchio. */-->
+    <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
+        <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-mask" data-story-mask
+                       th:value="${posto}" th:checked="${posto == 'destra'}">
+                <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                    <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                          fill="none" stroke="currentColor" stroke-width="1.2"/>
+                    <circle cy="4" r="1.8" fill="currentColor"
+                            th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
+                </svg>
+                <span th:text="#{'story.mask.' + ${posto}}">Right</span>
+            </label>
+        </th:block>
+    </fieldset>
+
+    <div class="story-actions">
+        <label class="btn btn-secondary story-pick">
+            <input type="file" accept="image/*" data-story-photo hidden>
+            <span th:text="#{story.pick}">Choose a photo</span>
+        </label>
+        <button class="btn" type="button" data-story-save th:text="#{story.save}">Save</button>
+        <button class="btn btn-secondary" type="button" data-story-share hidden
+                th:text="#{story.shareNative}">Share</button>
+    </div>
+
+    <p class="muted story-note" th:text="#{story.privacy}">
+        The photo never leaves this device.
+    </p>
+
+</dialog>
+
+</body>
+</html>

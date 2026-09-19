@@ -67,6 +67,40 @@
 }
 
 /*
+  Poppins: sta soltanto sulla cartolina da condividere.
+
+  Non e' un carattere in piu' per l'interfaccia - l'interfaccia ha Manrope, Jost e Barlow. E' il
+  carattere del disegno che e' stato approvato, e una cartolina che finisce in una storia di
+  qualcun altro e' l'unico posto dove le proporzioni di quel disegno contano al pixel. Quattro
+  pesi, sottoinsieme del latino: 28 KB in tutto, e il browser li scarica solo quando una regola
+  che li nomina viene davvero disegnata, cioe' quando il foglio della condivisione si apre.
+*/
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/*
   Jost: un geometrico simile a Futura, auto-hostato.
 
   Chiesto un font come Futura ma presente sia su Android che su Apple. Futura di sistema c'e' su
@@ -7283,19 +7317,35 @@ input, select, textarea { color-scheme: inherit; }
 .history-pb .ico { width: 14px; height: 14px; }
 
 .history-row { position: relative; }
-.history-row .history-delete {
+/* I comandi della riga stanno in fila nell'angolo, e il contenitore e' l'unica cosa posizionata.
+   Erano piazzati uno per uno quando ce n'era uno solo; con due sullo stesso angolo il secondo
+   finisce sopra il primo, e non lo si scopre leggendo il foglio - lo si scopre su una riga di
+   palestra, che e' l'unica che ha tutti e due. */
+.history-row .history-tools {
   position: absolute;
   /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
      focus outline finish before the card edge instead of painting across it. */
   top: 8px;
   right: 8px;
-  /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
-     it once came out as wide as the card, putting the × over the title. Two numbers cost nothing and
-     cannot be argued with. */
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.history-row .history-delete {
+  /* The size is stated, not shrink-wrapped. It once came out as wide as the card, putting the ×
+     over the title. Two numbers cost nothing and cannot be argued with. */
   width: 44px;
   height: 44px;
 }
+/* Il glifo e' un <svg> in linea, e un <svg> in linea si siede sulla linea di base: la riga tiene
+   sotto di lui lo spazio per le pance delle lettere che non ci sono, quindi il segno risulta alto
+   nella sua cella. display:block toglie la riga - e' la trappola scritta in CLAUDE.md. */
+.history-share .ico { display: block; width: 20px; height: 20px; }
+/* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
+   un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
+   titolo troncato per niente. */
 .history-row .plan-card-link { padding-right: 60px; }
+.history-row:has(.history-delete):has(.history-share) .plan-card-link { padding-right: 104px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -13371,3 +13421,117 @@ button.plan-create-remove-exercise.badge-delete {
   .plan-create-set-pill-rest input { padding-right: 68px; }
   .plan-create-set-unit { right: 13px; font-size: 12px; }
 }
+
+
+/* ---------- la cartolina da condividere ----------
+
+   Una foto dell'atleta con sopra i suoi numeri, da mettere in una storia. Il foglio arriva su
+   richiesta dentro #story-slot (session/list.html) e se ne va quando si chiude: story.js svuota il
+   contenitore, perche' due fogli nel documento vorrebbero dire comandi agganciati a quello vecchio.
+
+   La tela e' 1080x1920 nei suoi attributi - quella e' la dimensione dell'immagine che l'atleta si
+   salva - e qui viene solo rimpicciolita per starci dentro. Le due misure sono cose diverse: la
+   prima decide la qualita' del file, la seconda quanto spazio occupa sullo schermo. */
+.story-dialog {
+  /* Centrata a mano, per la stessa ragione della finestra di conferma: un <dialog> modale viene
+     disposto dal browser come inset:0 con margin:auto, a meno che qualcosa nel foglio non gli abbia
+     gia' dato una posizione - e allora finisce in un angolo. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  width: min(420px, calc(100vw - 32px));
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--accent-line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+}
+.story-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+
+.story-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.story-title { margin: 0; font-size: 18px; }
+
+/* I numeri anche in testo, non solo dentro i pixel: un lettore di schermo non puo' leggere una
+   tela, e una figura con le cifre disegnate dentro e nient'altro attorno non dice niente a chi non
+   la vede. Serve anche a story.js, che li legge da qui invece di conoscerli. */
+.story-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story-facts li { display: flex; align-items: baseline; gap: 6px; }
+.story-fact-label {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.story-fact-value { font-weight: 700; }
+
+.story-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+/* Prima che una foto ci sia, la tela e' la cornice su un fondo scuro: alta quanto sara', cosi' il
+   foglio non salta di trecento pixel nel momento in cui l'atleta sceglie l'immagine. */
+.story-canvas-vuota { opacity: .85; }
+
+.story-masks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.story-legend {
+  padding: 0;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* Una <label> che non e' l'etichetta di un campo di testo: azzera il margine e il maiuscoletto
+   della regola globale delle etichette, che altrimenti la fa alta e tutta in maiuscolo. */
+.story-mask {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.story-mask:has(input:checked) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.story-mask input { position: absolute; opacity: 0; pointer-events: none; }
+.story-mask-glyph { display: block; width: 24px; height: 14px; }
+
+.story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.story-actions .btn { flex: 1 1 auto; }
+/* Il selettore di file e' una <label> travestita da bottone: il campo vero e' nascosto, perche'
+   "Scegli file / Nessun file selezionato" non e' ne' tradotto ne' della stessa famiglia del resto. */
+.story-pick { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.story-note { margin: 10px 0 0; font-size: 12px; }

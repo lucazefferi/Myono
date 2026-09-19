@@ -1,0 +1,38 @@
+package app.hybrx.dto;
+
+/**
+ * The handful of figures a shareable card puts on a photograph, for one workout of either kind.
+ *
+ * <p>Deliberately not {@link ActivityDetail} and deliberately not {@link WorkoutSessionView}. Those
+ * two are what a <em>page</em> reads: the first carries power, cadence, elevation and the
+ * heart-rate zones; the second carries every set of every exercise with its notes. A card shows at
+ * most four numbers, and loading a whole set log in order to print "24" is the kind of slowness
+ * that only shows up on the account that has been training for a year.
+ *
+ * <p>Nulls are expected rather than exceptional: a gym session has no pace, a walk has no heart
+ * rate, and the card draws the columns it actually has.
+ *
+ * @param gym              which of the two kinds this is, and therefore which figures the card
+ *                         shows — a gym session gets time, sets and calories, everything else gets
+ *                         distance, time and pace
+ * @param distanceMeters   distance, where the workout has one
+ * @param durationSeconds  elapsed seconds, pauses included: the figure the athlete watched climb
+ * @param paceSecondsPerKm the <b>measured</b> average pace, never distance divided by duration. The
+ *                         duration above is elapsed and the pace is measured moving, so that
+ *                         division produces a figure that appears nowhere else in the application —
+ *                         it once told an athlete they had raced at 5:11 when they had run 4:49
+ * @param avgHeartRate     average heart rate, when a strap or a watch recorded one
+ * @param calories         energy spent; present for a gym session too, because finishing a workout
+ *                         in the application writes a companion activity row carrying an estimate
+ *                         (see {@code InAppWorkoutHistory})
+ * @param setsDone         sets actually completed, gym only
+ */
+public record StoryFacts(
+        boolean gym,
+        Double distanceMeters,
+        Integer durationSeconds,
+        Double paceSecondsPerKm,
+        Integer avgHeartRate,
+        Integer calories,
+        Integer setsDone) {
+}
