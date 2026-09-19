@@ -8738,8 +8738,14 @@ proseguire nel vuoto. Si ottiene accorciando lo *strato*, non l'elemento, così 
 deve. E il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro: senza, i due livelli
 condividono una riga verticale e l'albero dice il contrario di quello che è.
 
-**Il pallino è più marcato della barra**, e non per gusto: `--line` è un bianco al nove per cento,
-che su una barra da due pixel si legge e su un cerchio da tre sparisce.
+**Filo e pallini dello stesso colore**, e discreto. La prima stesura accendeva i pallini di un grigio
+più chiaro della barra — la logica era che un cerchio da tre pixel al nove per cento di bianco si
+vede meno di una barra da due, vero in astratto e sbagliato qui: *«i puntini stesso colore delle
+righe, così sono troppo ingombranti visivamente, distraggono e sporcano la UI»*. Una fila di pallini
+più accesi del filo diventa un secondo elenco accanto all'elenco. L'albero è una cosa che si vede
+senza guardarla: deve dire «queste voci stanno sotto quella» a chi scorre, non chiedere attenzione a
+chi legge. `--line` fa da sé i due temi — un bianco tenue sul fondo scuro, un grigio chiaro su quello
+chiaro — che è come è stato chiesto.
 
 ### «Attività programmate è sotto Allenamenti, perché è rossa? Non è coerente»
 

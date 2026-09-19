@@ -12326,10 +12326,15 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /*
   ---------- l'albero: il filo che lega una sottovoce alla voce che la apre ----------
 
-  Il pallino e' piu' marcato della barra e non per gusto: --line e' un bianco al nove per cento, che
-  su una barra da due pixel si legge e su un cerchio da tre sparisce. La barra dice "questo ramo", i
-  pallini dicono "queste voci", e se i secondi non si vedono resta una riga verticale che sembra un
-  bordo.
+  FILO E PALLINI DELLO STESSO COLORE, e discreto. La prima stesura accendeva i pallini di un grigio
+  piu' chiaro della barra, con la logica che un cerchio da tre pixel al nove per cento di bianco si
+  vede meno di una barra da due - vero in astratto, e sbagliato qui: "i puntini stesso colore delle
+  righe, cosi' sono troppo ingombranti visivamente, distraggono e sporcano la UI". Una fila di
+  pallini piu' accesi del filo diventa un secondo elenco accanto all'elenco.
+
+  L'albero e' una cosa che si vede senza guardarla: deve dire "queste voci stanno sotto quella" a chi
+  scorre, non chiedere attenzione a chi legge. --line fa da se' i due temi - un bianco tenue sul
+  fondo scuro, un grigio chiaro su quello chiaro - che e' esattamente come e' stato chiesto.
 
   "Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con le voci che le aprono",
   con il disegno accanto: un filo che scende dall'intestazione e un pallino su ogni voce.
@@ -12359,12 +12364,12 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   bottom: 0;
   width: 12px;
   background:
-    radial-gradient(circle at 50% 50%, var(--mut2) 3px, transparent 3.5px) no-repeat,
+    radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
     linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
 }
 .menu-group[open] > a:last-child::before {
   background:
-    radial-gradient(circle at 50% 50%, var(--mut2) 3px, transparent 3.5px) no-repeat,
+    radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
     linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
 }
 /* Il ramo dentro il ramo: stesso filo, spostato quanto il suo rientro. */

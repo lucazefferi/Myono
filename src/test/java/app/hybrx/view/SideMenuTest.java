@@ -360,6 +360,14 @@ class SideMenuTest {
                 .contains("linear-gradient")
                 .contains("position: absolute");
 
+        assertThat(branch)
+                .as("filo e pallini dello stesso colore: una fila di pallini piu' accesi del filo"
+                        + " diventa un secondo elenco accanto all'elenco - \"cosi' sono troppo"
+                        + " ingombranti, distraggono e sporcano la UI\"")
+                .contains("var(--line) 3px")
+                .doesNotContain("var(--mut")
+                .doesNotContain("var(--ink");
+
         assertThat(rule(css, ".menu-group[open] > a:last-child::before {"))
                 .as("l'ultima voce chiude il ramo: la barra e' alta la meta' e finisce nel suo"
                         + " pallino, invece di proseguire sotto")
