@@ -131,22 +131,30 @@ class TheMenuCameDownToTheBarTest {
     }
 
     /**
-     * <b>Le tre righe del menu hanno la pendenza nel tracciato</b>, e sono l'unica icona della barra
-     * per cui serve. Uno {@code skewX} sposta la x in proporzione alla y: piega i tratti verticali e
-     * lascia intatti quelli piatti. Un hamburger è fatto di tre tratti piatti e basta, quindi si
-     * disegnava identico — l'unico segno dritto in mezzo a quattro inclinati, e il difetto sarebbe
-     * stato proprio sull'icona appena spostata lì.
+     * <b>Tre righe orizzontali e parallele, sfalsate sulla x</b>, e sono l'unica icona della barra
+     * che si disegna inclinata invece di essere inclinata dal foglio. Uno {@code skewX} sposta la x
+     * in proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti, e un hamburger
+     * è fatto di tre tratti piatti e basta — con lo skew delle altre quattro restava l'unico segno
+     * dritto in mezzo a quattro inclinati.
      *
-     * <p>Visto rendendo e affiancando le due versioni, non leggendo il foglio.
+     * <p><b>Il primo tentativo era sbagliato</b>, ed è la ragione per cui questa prova asserisce la
+     * forma e non solo la presenza di un tracciato: le righe erano state <em>inclinate</em>, cioè
+     * ognuna saliva verso destra. Non è quello che fa uno skew a una riga orizzontale, e si vedeva —
+     * <i>"righe orizzontali parallele, l'inclinazione deve essere sull'asse X scartando la linea
+     * sopra di qualche px rispetto a quella sotto"</i>.
+     *
+     * <p>Quindi la cosa che va tenuta ferma è duplice: che le tre righe siano <b>piatte</b> (ogni
+     * tratto è un {@code H}, che in SVG vuol dire orizzontale per costruzione) e che l'inizio di
+     * ognuna sia più a destra di quella sotto. Due pixel, scelti rendendo tre scarti affiancati.
      */
     @Test
-    @DisplayName("le righe del menu sono inclinate nel tracciato, e non due volte")
-    void theMenuLinesLeanInThePathItself() throws IOException {
+    @DisplayName("le righe del menu sono piatte e sfalsate, non inclinate")
+    void theMenuLinesAreFlatAndStaggered() throws IOException {
         assertThat(layout())
-                .as("tre righe che salgono verso destra, non tre orizzontali")
-                .contains("M4 8.1 20 5.9M4 13.1 20 10.9M4 18.1 20 15.9");
+                .as("tre tratti orizzontali per costruzione, ognuno spostato di due pixel")
+                .contains("M8 7H20.5M6 12H18.5M4 17H16.5");
         assertThat(css())
-                .as("e il foglio la esenta dallo skew, se no i due si sommerebbero")
+                .as("e il foglio la esenta dallo skew, che su tre righe piatte non si vedrebbe")
                 .contains(".bar-menu > svg { transform: none; }");
     }
 }

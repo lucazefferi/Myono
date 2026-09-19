@@ -9085,12 +9085,24 @@ browser mobili riposizionano un fotogramma in ritardo durante lo scorrimento, ed
 **E poi c'è l'hamburger, che è l'unico a cui lo skew non fa niente.** Uno `skewX` sposta la x in
 proporzione alla y: piega i tratti verticali e lascia intatti quelli piatti. Un hamburger è fatto di
 tre tratti piatti e basta, quindi si disegnava identico — l'unico segno dritto in mezzo a quattro
-inclinati, e per giunta proprio l'icona appena spostata lì. La pendenza gli è stata messa **nel
-tracciato**: due virgola due pixel su sedici, cioè gli stessi otto gradi, e il foglio lo esenta dallo
-skew perché se no i due si sommerebbero.
+inclinati, e per giunta proprio l'icona appena spostata lì.
 
-Trovato rendendo le due versioni e affiancandole, non leggendo il foglio: sul diff la riga
-`transform: skewX(-8deg)` sembra fare il suo mestiere su tutte e cinque.
+**La prima correzione era sbagliata, e vale la pena scriverlo perché sembrava ragionevole.** Le tre
+righe erano state *inclinate*: ognuna saliva verso destra di otto gradi, come i fianchi della barra.
+Ma non è quello che uno skew fa a una riga orizzontale — la lascia orizzontale e la **sposta** — e a
+schermo si vedeva subito: *«righe orizzontali parallele, l'inclinazione deve essere sull'asse X
+scartando la linea sopra di qualche px rispetto a quella sotto»*. Aveva ragione, e la versione
+giusta è anche quella geometricamente onesta: una pila di righe piatte su un piano inclinato resta
+piatta e si sfalsa.
+
+Adesso le tre righe sono orizzontali e ognuna è spostata di **due pixel** rispetto a quella di sotto.
+Due e non la frazione che darebbero gli otto gradi veri: su dieci pixel di altezza sarebbe un pixel e
+mezzo in tutto, cioè niente. Lo scarto è stato scelto rendendo tre versioni affiancate — uno e mezzo,
+due, due e mezzo — e guardandole.
+
+La lezione è la stessa di due paragrafi fa, con un giro in più: il rendering ha trovato il difetto
+(quattro icone inclinate e una dritta), ma la **prima** cura l'ha scelta il ragionamento, e si è
+vista sbagliata solo quando è arrivata su uno schermo vero.
 
 ### Una trappola presa in casa, mentre si scriveva la prova
 
