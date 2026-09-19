@@ -27,7 +27,7 @@ for (const platform of platforms) {
   } else {
     const plistPath = 'ios/App/App/Info.plist';
     const info = plist.parse(await readFile(plistPath, 'utf8'));
-    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps to show your movement over the last seven days. Totals are sent to your account only when you tap Synchronise.';
+    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories. Data is sent to your account only after you select the specific synchronisation action.';
     await writeFile(plistPath, plist.build(info) + '\n');
     await writeFile('ios/App/App/App.entitlements', `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -8135,3 +8135,32 @@ Replay e cancellazione usano l'identità `(user_id, provider, external_id)` di `
 Questa fase non legge ancora un workout dal telefono e non espone consenso UI: costruisce e prova il
 confine server chiuso. Permessi nativi, mapping delle API, cursori incrementali e prove su dispositivi
 firmati restano condizioni per accendere il secondo flag.
+
+## 2026-09-19 — I reader nativi importano riepiloghi, non una seconda telemetria
+
+Il contratto server chiuso ora ha i due adapter di dispositivo e una UI separata dai passi.
+`readWorkouts` parte solo dopo la spunta e il pulsante dedicati; usa la finestra assoluta di 30 giorni
+firmata dal server e restituisce al massimo 100 sessioni. Il flag workout resta distinto e falso per
+default: avere compilato il reader non sostituisce firma, dichiarazioni store e prove con permessi
+reali. Cancellare i passi e cancellare i workout sono inoltre due gesti diversi, perché i secondi
+entrano nel carico, nella dashboard e nel coach come ogni altra attività.
+
+Il bridge trasporta solo record ID, applicazione origine, orari, sport e aggregati già compresi dal
+dominio: durata attiva, distanza, frequenza media/massima, potenza media/massima, cadenza, dislivello
+e calorie quando esistono. Non richiede il permesso route e non invia coordinate o campioni grezzi.
+Su HealthKit una query limitata legge i workout e, da iOS 16, le statistiche associate al workout;
+su iOS 15 restano i totali distanza/calorie del record. Su Health Connect una query limitata legge
+le sessioni e una aggregazione multi-metrica per sessione, filtrata per la sua data origin. Permessi
+metrici negati producono campi assenti, mai zeri inventati.
+
+Il browser tratta anche il risultato del codice nativo come input non fidato: ricontrolla versione,
+provider, identità, unicità, finestra, tipi, range e contraddizioni e copia solo i campi conosciuti;
+il server ripete comunque tutti i controlli, conserva tenant e ticket dalla sessione e limita il body
+a 64 KiB. Una sola lettura può essere pendente, la navigazione la annulla, Android applica 90 secondi
+al lavoro e il bridge 120. Nessun payload o ticket viene registrato o persistito sul telefono.
+
+Per il pilota non introduciamo un cursore nativo: rileggere una finestra piccola è più semplice da
+correggere e resta idempotente su `(user_id, provider, external_id)`. È una scelta bounded, non una
+promessa di latenza: Android può eseguire fino a 100 aggregazioni multi-metrica. La proiezione
+canonica evita che questo costo si propaghi alle letture normali; misure su dispositivi firmati sono
+il gate prima di aumentare la finestra o attivare il flag in produzione.

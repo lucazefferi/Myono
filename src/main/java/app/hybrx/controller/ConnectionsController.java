@@ -28,6 +28,9 @@ public class ConnectionsController {
     @org.springframework.beans.factory.annotation.Value("${app.health.enabled:false}")
     private boolean healthEnabled;
 
+    @org.springframework.beans.factory.annotation.Value("${app.health.workouts-enabled:false}")
+    private boolean healthWorkoutsEnabled;
+
     private final StravaProperties stravaProperties;
     private final StravaSubscription stravaSubscription;
     private final CurrentAthlete athlete;
@@ -42,6 +45,7 @@ public class ConnectionsController {
     @GetMapping("/connections")
     public String connections(Model model) {
         model.addAttribute("healthEnabled", healthEnabled);
+        model.addAttribute("healthWorkoutsEnabled", healthWorkoutsEnabled);
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
         // Whether Strava is pushing, which otherwise only the server log knows. An athlete whose

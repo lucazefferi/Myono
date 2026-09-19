@@ -517,6 +517,15 @@ informativo senza vendor lock-in.
 > stesso `ActivityService` di FIT/Strava. Replay idempotente per provider; cancellazione separata di
 > HealthKit e Health Connect. La lettura nei plugin nativi e la UI restano il gate successivo.
 
+> **[v1.5] (2026-09-19)** Il bridge nativo v1 espone anche `readWorkouts` dietro consenso e comando
+> separati. HealthKit e Health Connect leggono al massimo 100 sessioni nella finestra server di 30
+> giorni e restituiscono solo riepiloghi: sport, orari, durata attiva, distanza, FC, potenza,
+> cadenza, dislivello, calorie e metadati sorgente disponibili. Percorsi e campioni grezzi non
+> attraversano il bridge e non viene richiesto il permesso route. Il browser valida e riduce il
+> risultato prima del contratto server v1.4; cancellazione e flag workout restano distinti dai
+> passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
+> impostare `HEALTH_WORKOUTS_ENABLED=true`.
+
 ### RF-20 — Il coach sulle schede della home
 
 - Ogni scheda della home può portare un commento scritto dal coach su quel dato, e ogni scheda ha la

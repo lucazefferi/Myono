@@ -295,8 +295,8 @@ Typical Railway application variables:
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
-| `HEALTH_SYNC_ENABLED` | `false` by default. Enables the foreground daily-steps pilot only after signed-device validation. |
-| `HEALTH_WORKOUTS_ENABLED` | `false` by default. Independently opens the native-workout API; keep false until native readers, UI consent and device tests are complete. |
+| `HEALTH_SYNC_ENABLED` | `false` by default. Enables the foreground mobile-health card only after signed-device validation. |
+| `HEALTH_WORKOUTS_ENABLED` | `false` by default. Independently exposes native workout controls/API; keep false until the committed readers pass signed-device and store-permission review. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -775,14 +775,15 @@ requirements, device acceptance checks and the remote URL/OAuth limitations are 
 The workout endpoint has a second fail-closed switch, `HEALTH_WORKOUTS_ENABLED=false`. Even when
 the steps pilot is enabled, `/api/health/workouts` stays 404 until that switch is explicitly set.
 It accepts at most 100 normalized summaries and 64 KiB inside a server-issued 30-day window; it
-does not accept samples, routes or a client-supplied user id. Keep it off until the native readers
-and consent UI in `docs/MOBILE.md` are complete.
+does not accept samples, routes or a client-supplied user id. Native readers and separate consent UI
+are committed, but keep it off until the signed-device matrix in `docs/MOBILE.md` is complete.
 Generated native projects and configuration are ignored; the reproducible source is in `mobile/`.
 The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
 the existing Java workflow remains required. A successful generation is not a native build.
 
-Health uploads are limited to 4 KiB and seven daily aggregates; history queries return fourteen
-rows. The existing per-process rate limiter permits twelve health API requests/minute/account.
+Step uploads are limited to 4 KiB and seven daily aggregates; workout uploads to 64 KiB and 100
+summaries. Step history queries return fourteen rows. The existing per-process rate limiter permits
+twelve health API requests/minute/account.
 A deployment with multiple instances needs a shared/edge budget. Keep request-body logging off,
 use HTTPS and the existing secure session/CSP configuration, and protect database/backups with
 access control and encryption. No health payload or ticket belongs in operational logs. Measure

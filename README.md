@@ -108,6 +108,7 @@ HTML documents because they need paragraph-level review rather than fragmented m
 ### Mobile health pilot
 
 `mobile/` adds a Capacitor container that reuses the server-rendered application and reads daily
-steps from Apple HealthKit or Android Health Connect on explicit request. The feature is off by
-default, pending native/device validation. It does not import workouts or sync in the background.
-See [mobile setup and release gates](docs/MOBILE.md) before enabling `HEALTH_SYNC_ENABLED`.
+steps plus summary-only workouts from Apple HealthKit or Android Health Connect on separate,
+explicit requests. Both gates are off by default pending signed-device validation; there is no
+background sync and no route import. See [mobile setup and release gates](docs/MOBILE.md) before
+enabling `HEALTH_SYNC_ENABLED` and then `HEALTH_WORKOUTS_ENABLED`.
