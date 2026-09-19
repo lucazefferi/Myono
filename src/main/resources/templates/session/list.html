@@ -20,6 +20,13 @@
         <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
     </div>
 
+    <!--/*
+      Dove atterra il foglio della condivisione, una volta sola per tutta la lista. Lo script sta
+      qui e non nel layout perche' solo le pagine che hanno il tasto ne hanno bisogno - la stessa
+      ragione per cui Chart.js non sta li'.
+    */-->
+    <div id="story-slot"></div>
+    <script th:src="@{/js/story.js}" defer></script>
 </main>
 </body>
 </html>

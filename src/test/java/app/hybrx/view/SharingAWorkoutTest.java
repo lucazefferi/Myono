@@ -35,9 +35,11 @@ import app.hybrx.dto.StoryCard;
 /**
  * La cartolina da condividere, dal tasto sulla riga fino al foglio che si apre.
  *
- * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona"</i>, e poi, indicando
- * il punto: <i>"deve stare qua l'icona condivisione, sullo storico toglila"</i> — accanto al nome
- * della disciplina, nella carta dell'ultima sessione.
+ * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona"</i>, poi, indicando il
+ * punto: <i>"deve stare qua l'icona condivisione"</i> — accanto al nome della disciplina, nella
+ * carta dell'ultima sessione — e infine <i>"rimetti l'icona anche nello storico allenamenti"</i>.
+ * Quindi in tutti e due i posti, e sono due posti che conoscono due nomi diversi dello stesso
+ * allenamento: vedi {@code StoryFactsRepository}.
  *
  * <p>Tre cose qui dentro non si vedono guardando il diff, e sono le tre che questa classe tiene
  * ferme.
@@ -200,26 +202,63 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * <b>E dallo storico se n'è andato.</b> Un comando tolto da un posto e non rimesso da nessuna
-     * parte è indistinguibile, in un diff, dal toglierlo e basta — quindi le due metà della stessa
-     * richiesta si verificano insieme, o fra sei mesi qualcuno lo rimette dove non deve stare.
+     * <b>E c'è anche nello storico</b>, dove punta allo stesso indirizzo con l'altro nome dello
+     * stesso allenamento: una seduta di palestra ha la sua riga in {@code workout_sessions} e la
+     * riga compagna in {@code activities} che la fa contare nel volume settimanale, e le due pagine
+     * ne conoscono una ciascuna. È la query ad accettarli tutti e due, così non c'è nessun posto
+     * che debba sapere a quale tabella appartiene un id.
      */
     @Test
-    @DisplayName("dalle righe dello storico e' sparito, e non ha lasciato niente dietro")
-    void theHistoryRowsHaveNoneOfIt() throws IOException {
+    @DisplayName("c'e' anche nelle righe dello storico, e chiede lo stesso indirizzo")
+    void theHistoryRowsHaveOneToo() throws IOException {
+        String markup = withoutComments(read(STORICO));
+
+        assertThat(markup)
+                .contains("fragments/icons :: icon('share')")
+                .contains("hx-target=\"#story-slot\"")
+                .as("stesso indirizzo della carta: l'id lo risolve la query")
+                .contains("@{'/story/' + ${workout.id()}}")
+                .as("un allenamento ancora aperto non ha una durata da scrivere")
+                .contains("!workout.inProgress()");
+
+        // Lo scan e' ristretto al blocco del tasto: "durationMin() != null" compare anche nelle
+        // righe che stampano i minuti, e una ricerca sul file intero direbbe di si' comunque.
+        String blocco = markup.substring(markup.indexOf("<th:block th:if="),
+                markup.indexOf("</th:block>"));
+        assertThat(blocco)
+                .as("ne' distanza ne' durata vorrebbe dire una cartolina con la sola cornice")
+                .contains("workout.durationMin() != null or workout.distanceKm() != null");
+    }
+
+    /**
+     * <b>I due comandi della riga stanno nello stesso contenitore, ed è il contenitore a essere
+     * posizionato.</b> La X si piazzava da sola nell'angolo quando era l'unica; due elementi in
+     * assoluto sullo stesso angolo finiscono uno sopra l'altro, e lo si scopre soltanto su una riga
+     * di palestra — l'unica che ha tutti e due.
+     */
+    @Test
+    @DisplayName("i comandi della riga stanno in fila, non uno sopra l'altro")
+    void theRowControlsSitSideBySide() throws IOException {
         String markup = withoutComments(read(STORICO));
         String css = read(Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
 
-        assertThat(markup)
-                .doesNotContain("icon('share')")
-                .doesNotContain("story-slot")
-                .as("e nemmeno il contenitore che teneva in fila i due comandi")
-                .doesNotContain("history-tools");
-        assertThat(css)
-                .as("ne' il foglio di stile, che altrimenti tiene in vita una regola morta")
-                .doesNotContain(".history-tools")
-                .doesNotContain(".history-share");
+        int tools = markup.indexOf("<div class=\"history-tools\">");
+        assertThat(tools).as("il contenitore dei comandi").isGreaterThan(0);
+        String dentro = markup.substring(tools,
+                markup.indexOf("</div>", markup.indexOf("</form>", tools)));
+        assertThat(dentro).contains("history-share").contains("history-delete");
+
+        int regola = css.indexOf(".history-row .history-tools {");
+        assertThat(regola).isGreaterThan(0);
+        assertThat(css.substring(regola, css.indexOf('}', regola)))
+                .contains("position: absolute")
+                .as("in fila: e' questo che impedisce la sovrapposizione")
+                .contains("display: flex");
+        assertThat(css.substring(css.indexOf(".history-row .history-delete {"),
+                css.indexOf('}', css.indexOf(".history-row .history-delete {"))))
+                .as("la X non si posiziona piu' da sola")
+                .doesNotContain("position: absolute");
     }
 
     /**
@@ -229,16 +268,40 @@ class SharingAWorkoutTest {
      * Chart.js non sta lì.
      */
     @Test
-    @DisplayName("lo script sta sulla pagina che ha il tasto, non addosso a tutte")
-    void theScriptTravelsWithTheOnePageThatNeedsIt() throws IOException {
-        String pagina = withoutComments(read(PAGINA));
-
-        assertThat(pagina.split("id=\"story-slot\"", -1).length - 1)
-                .as("un solo posto dove il foglio atterra, per tutta la pagina")
-                .isEqualTo(1);
-        assertThat(pagina).contains("@{/js/story.js}");
+    @DisplayName("lo script sta sulle due pagine che hanno il tasto, non addosso a tutte")
+    void theScriptTravelsWithThePagesThatNeedIt() throws IOException {
+        for (Path pagina : List.of(PAGINA, Path.of("src/main/resources/templates/session/list.html"))) {
+            String html = withoutComments(read(pagina));
+            assertThat(html.split("id=\"story-slot\"", -1).length - 1)
+                    .as("%s: un solo posto dove il foglio atterra, per tutta la pagina", pagina)
+                    .isEqualTo(1);
+            assertThat(html).as("%s", pagina).contains("@{/js/story.js}");
+        }
         assertThat(withoutComments(read(LAYOUT)))
                 .as("e non in fondo al layout, dove lo prenderebbero tutte le pagine")
                 .doesNotContain("story.js");
+    }
+
+    /**
+     * <b>Il riquadro che dice cosa manca sta SOPRA la tela, non dentro.</b> Quello che si disegna
+     * sulla tela finisce nell'immagine che l'atleta salva — un "carica una foto" dipinto lì
+     * uscirebbe stampato sulla cartolina. E il piu' apre lo stesso identico campo del tasto sotto:
+     * due campi file vorrebbero dire due stati da tenere in passo.
+     */
+    @Test
+    @DisplayName("il riquadro vuoto sta sopra la tela, e il piu' apre lo stesso campo")
+    void theEmptyBoxSitsOverTheCanvas() {
+        String html = render();
+
+        int tela = html.indexOf("<canvas");
+        int riquadro = html.indexOf("data-story-empty");
+        assertThat(tela).isGreaterThan(0);
+        assertThat(riquadro).as("dopo la tela, dentro la stessa cornice").isGreaterThan(tela);
+        assertThat(html)
+                .contains("class=\"story-frame\"")
+                .as("un campo solo, due etichette")
+                .contains("id=\"story-photo\"");
+        assertThat(html.split("for=\"story-photo\"", -1).length - 1).isEqualTo(2);
+        assertThat(html.split("type=\"file\"", -1).length - 1).isEqualTo(1);
     }
 }

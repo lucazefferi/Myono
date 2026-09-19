@@ -31,17 +31,16 @@
     H: 1920,
     MARGIN: 60,
 
-    // Il marchio: l'SVG ha del margine attorno al disegno, quindi queste frazioni dicono dove
-    // finisce davvero l'inchiostro dentro il riquadro. Misurate rendendolo, non lette dal
-    // tracciato - le coordinate di un path non si guardano a occhio.
-    LOGO_RATIO: 3060 / 9361,
-    LOGO_INK_X0: 0.0288,
-    LOGO_INK_X1: 0.9551,
-    LOGO_INK_Y0: 0.0882,
-    LOGO_INK_W: 344,
-    LOGO_INK_TOP: 104,
+    // Il marchio e' il PNG del marchio, gia' ritagliato al suo inchiostro: niente frazioni da
+    // misurare, il riquadro disegnato e' il disegno. Era l'SVG del sito, che ha un margine attorno
+    // e un alone suo - "il logo e' diverso", detto guardandolo.
+    LOGO_RATIO: 276 / 900,
+    LOGO_W: 344,
+    LOGO_TOP: 62,
 
-    CLAIM_BASE: 250,
+    // Il claim sta attaccato al marchio, non a mezza spanna: chiesto cosi', e ha ragione - due
+    // righe dello stesso blocco separate da quaranta pixel si leggono come due blocchi.
+    CLAIM_BASE: 196,
     CLAIM_SIZE: 15,
     CLAIM_TRACK: 4.8,
 
@@ -231,7 +230,7 @@
     marchio();
     numeri();
     piede();
-    canvas.classList.toggle("story-canvas-vuota", !photo);
+    sheet.querySelector("[data-story-empty]").hidden = !!photo;
   }
 
   /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
@@ -295,17 +294,34 @@
 
   /** Il marchio in alto, e sotto il claim, allineati tutti e due come vuole la variante. */
   function marchio() {
-    var larghezza = G.LOGO_INK_W / (G.LOGO_INK_X1 - G.LOGO_INK_X0);
-    var altezza = larghezza * G.LOGO_RATIO;
-    var sinistra = bordoSinistro(G.LOGO_INK_W);
-    var x = sinistra - G.LOGO_INK_X0 * larghezza;
-    var y = G.LOGO_INK_TOP - G.LOGO_INK_Y0 * altezza;
+    var altezza = G.LOGO_W * G.LOGO_RATIO;
+    var x = bordoSinistro(G.LOGO_W);
+
+    /*
+     * L'alone scuro sotto al blocco, e non solo il velo.
+     *
+     * Il velo alto e' una sfumatura orizzontale: sopra un cielo chiaro lascia il marchio a
+     * galleggiare, ed e' stato segnalato cosi' - "non ha abbastanza sfumatura scura dietro,
+     * diventa illeggibile". Questa e' un'ellisse morbida centrata sul blocco, quindi il buio sta
+     * dove serve invece che su tutta la larghezza: una fascia scura larga quanto la pagina si
+     * vedrebbe, questa no.
+     */
+    var centroX = x + G.LOGO_W / 2;
+    var centroY = (G.LOGO_TOP + G.CLAIM_BASE) / 2;
+    ctx.save();
+    ctx.translate(centroX, centroY);
+    ctx.scale(1, 0.46);
+    var buio = ctx.createRadialGradient(0, 0, 0, 0, 0, 360);
+    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]], VEIL);
+    ctx.fillStyle = buio;
+    ctx.fillRect(-360, -360, 720, 720);
+    ctx.restore();
 
     if (logo) {
       ctx.save();
-      ctx.shadowColor = "rgba(" + MAGENTA + ", 0.35)";
-      ctx.shadowBlur = 22;
-      ctx.drawImage(logo, x, y, larghezza, altezza);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 18;
+      ctx.drawImage(logo, x, G.LOGO_TOP, G.LOGO_W, altezza);
       ctx.restore();
     }
 

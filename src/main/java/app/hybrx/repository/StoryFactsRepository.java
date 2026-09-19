@@ -19,12 +19,13 @@ import app.hybrx.dto.StoryFacts;
  * note in order to count the completed ones, which is a lot of rows to move across the wire so that
  * a picture can say "24". The database counts better than we do.
  *
- * <p><b>One query for both kinds of workout</b>, because the card is opened from the dashboard,
- * where even a gym session is an {@code activities} row: finishing a workout in the application
- * writes a companion row so that an hour of barbell work counts towards the weekly volume like any
- * other training. So the id is always an activity id, and this query asks the companion's session
- * for the sets when there is one. Two endpoints and two queries would have meant the caller
- * deciding which table an id belongs to, which is a decision nobody can make from a URL.
+ * <p><b>One query for both kinds of workout, and for both names the same workout answers to.</b>
+ * Finishing a workout in the application writes a companion {@code activities} row, so that an hour
+ * of barbell work counts towards the weekly volume like any other training — which means a gym
+ * session has two ids, and the two places the card opens from hold different ones: the dashboard
+ * knows the activity, a row of the history knows the session. Rather than two endpoints, and a
+ * caller deciding which table an id belongs to — a decision nobody can make from a URL — the query
+ * accepts either and resolves the companion itself.
  *
  * <p><b>The query filters on the athlete, and the id alone never selects a row.</b> This is the
  * shape the whole application uses — ownership inside the query, not a check above it — and it is
@@ -51,6 +52,10 @@ public class StoryFactsRepository {
      * <p>The <b>calories</b> are read, never recomputed: the estimate is written once when the
      * workout is finished, so the card and the history cannot disagree. A session finished before
      * that estimate existed simply has none, and the card shows two figures instead of three.
+     *
+     * <p>The session id is compared as <b>text</b>, against the column as it is stored, and never
+     * the other way round: {@code external_id} also holds Strava ids like "en-3", and casting the
+     * column to uuid would fail the whole query on the first athlete who has one.
      */
     private static final String ONE = """
             SELECT (a.source = 'IN_APP') AS gym,
@@ -67,7 +72,8 @@ public class StoryFactsRepository {
                        AND s.id::text = a.external_id
                        AND l.completed)::int AS sets_done
               FROM activities a
-             WHERE a.id = ? AND a.user_id = ?
+             WHERE a.user_id = ?
+               AND (a.id = ? OR (a.source = 'IN_APP' AND a.external_id = ?))
             """;
 
     private final JdbcTemplate jdbc;
@@ -76,7 +82,11 @@ public class StoryFactsRepository {
         this.jdbc = jdbc;
     }
 
-    public Optional<StoryFacts> find(UUID activityId, UUID userId) {
+    /**
+     * @param id either the activity's own id, as the dashboard card has it, or the id of the gym
+     *     session behind it, as a row of the history has it
+     */
+    public Optional<StoryFacts> find(UUID id, UUID userId) {
         List<StoryFacts> rows = jdbc.query(ONE, (rs, row) -> new StoryFacts(
                 rs.getBoolean("gym"),
                 nullableDouble(rs, "distance_m"),
@@ -85,7 +95,7 @@ public class StoryFactsRepository {
                 nullableInt(rs, "avg_hr"),
                 nullableInt(rs, "calories"),
                 nullableInt(rs, "sets_done")),
-                activityId, userId);
+                userId, id, id.toString());
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
     }
 

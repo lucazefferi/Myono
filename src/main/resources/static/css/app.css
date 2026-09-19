@@ -7317,19 +7317,35 @@ input, select, textarea { color-scheme: inherit; }
 .history-pb .ico { width: 14px; height: 14px; }
 
 .history-row { position: relative; }
-.history-row .history-delete {
+/* I comandi della riga stanno in fila nell'angolo, e il contenitore e' l'unica cosa posizionata.
+   La X si piazzava da sola quando era l'unica; con due elementi in assoluto sullo stesso angolo il
+   secondo finisce sopra il primo, e non lo si scopre leggendo il foglio - lo si scopre su una riga
+   di palestra, l'unica che ha tutti e due. */
+.history-row .history-tools {
   position: absolute;
   /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
      focus outline finish before the card edge instead of painting across it. */
   top: 8px;
   right: 8px;
-  /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
-     it once came out as wide as the card, putting the × over the title. Two numbers cost nothing and
-     cannot be argued with. */
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.history-row .history-delete {
+  /* The size is stated, not shrink-wrapped. It once came out as wide as the card, putting the ×
+     over the title. Two numbers cost nothing and cannot be argued with. */
   width: 44px;
   height: 44px;
 }
+/* Un <svg> in linea si siede sulla linea di base, e la riga tiene sotto di lui lo spazio per le
+   pance delle lettere che non ci sono: il segno risulta alto nella sua cella. display:block toglie
+   la riga - e' la trappola scritta in CLAUDE.md. */
+.history-share .ico { display: block; width: 20px; height: 20px; }
+/* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
+   un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
+   titolo troncato per niente. */
 .history-row .plan-card-link { padding-right: 60px; }
+.history-row:has(.history-delete):has(.history-share) .plan-card-link { padding-right: 104px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -13481,17 +13497,67 @@ button.session-share:hover { color: var(--ink); }
 }
 .story-fact-value { font-weight: 700; }
 
+.story-frame { position: relative; margin: 12px 0; }
 .story-canvas {
   display: block;
   width: 100%;
   height: auto;
-  margin: 12px 0;
   border-radius: 14px;
   background: var(--surface-2);
 }
-/* Prima che una foto ci sia, la tela e' la cornice su un fondo scuro: alta quanto sara', cosi' il
-   foglio non salta di trecento pixel nel momento in cui l'atleta sceglie l'immagine. */
-.story-canvas-vuota { opacity: .85; }
+
+/* ---------- il riquadro che dice cosa manca ----------
+
+   Sopra la tela e non dentro: quello che sta sulla tela finisce nell'immagine che l'atleta salva.
+   Sta DOVE andra' la foto, perche' il vuoto era una tela scura con le scritte sospese e da fuori
+   non si capiva ne' che mancasse una foto ne' da dove metterla.
+
+   pointer-events: none sul riquadro e auto sul piu': il riquadro copre tutta la tela, e senza
+   questo sarebbe una lastra che intercetta ogni tocco per un solo bottone al centro. */
+.story-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 16px;
+  border: 1.5px dashed rgba(255, 255, 255, .5);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.story-empty[hidden] { display: none; }
+.story-empty-text {
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+}
+/* Una <label> che fa il mestiere di un bottone: azzera il margine e il maiuscoletto della regola
+   globale delle etichette, che altrimenti la fa alta e tutta in maiuscolo. */
+.story-plus {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 1.5px solid rgba(255, 255, 255, .6);
+  border-radius: 50%;
+  font-family: var(--sans);
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+  color: #fff;
+  background: rgba(0, 0, 0, .35);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.story-plus:hover { background: rgba(0, 0, 0, .55); }
 
 .story-masks {
   display: flex;

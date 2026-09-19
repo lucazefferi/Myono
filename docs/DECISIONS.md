@@ -9172,23 +9172,31 @@ marchio, e poi *"implementa la condivisione in app, con icona"*.
 
 ### Dove sta il tasto
 
-**Nella carta «ultima sessione», accanto al nome della disciplina.** Era prima nelle righe dello
-storico, ed è stato spostato indicando il punto: *"deve stare qua l'icona condivisione, sullo
-storico toglila"*. Ha senso: la carta è dove si guarda l'allenamento appena fatto, cioè il momento
-in cui viene voglia di pubblicarlo; lo storico è dove si cerca qualcosa, e un comando che non
-modifica niente in mezzo a venti righe è rumore.
+**In tutti e due i posti: nella carta «ultima sessione», accanto al nome della disciplina, e
+nell'angolo delle righe dello storico.** È arrivato prima nello storico, poi spostato sulla carta
+indicando il punto — *"deve stare qua l'icona condivisione, sullo storico toglila"* — e poi rimesso
+anche là: *"rimetti l'icona anche nello storico allenamenti"*. Sono le due risposte a due domande
+diverse, e le hanno tutte e due: la carta è dove si guarda l'allenamento appena fatto, cioè il
+momento in cui viene voglia di pubblicarlo; lo storico è dove si torna a cercare quello di tre
+settimane fa.
 
-Accanto al titolo e non nella colonna di destra, che tiene il badge della provenienza e l'elimina:
-quelli dicono da dove è arrivato e come si toglie, questo parla dell'allenamento. Il tasto non
-appare su un allenamento senza durata e senza distanza, che darebbe una cartolina con la sola
-cornice.
+Sulla carta sta accanto al titolo e non nella colonna di destra, che tiene il badge della
+provenienza e l'elimina: quelli dicono da dove è arrivato e come si toglie, questo parla
+dell'allenamento. Nelle righe dello storico sta in fila con la X, dentro un contenitore che è
+l'unica cosa posizionata in assoluto — due elementi in assoluto sullo stesso angolo finiscono uno
+sopra l'altro, e lo si scoprirebbe solo su una riga di palestra, l'unica che ha tutti e due.
 
-Lo spostamento ha semplificato il server invece di complicarlo. Sulla carta anche una seduta di
-palestra è una riga di `activities` — finire un allenamento ne scrive una compagna, così un'ora di
-bilanciere conta nel volume settimanale come ogni altro allenamento — quindi **l'id è sempre un id
-di attività**: un indirizzo solo, `/story/{id}`, e una query sola invece di due. Due endpoint
-avrebbero voluto dire che il chiamante decide a quale tabella appartiene un id, che è una decisione
-che da un URL non si può prendere.
+In nessuno dei due appare su un allenamento senza durata e senza distanza, che darebbe una
+cartolina con la sola cornice, né su uno ancora aperto: non ha una durata, ha un numero che sta
+salendo mentre lo si guarda.
+
+**Un indirizzo solo, `/story/{id}`, benché i due posti conoscano due nomi diversi dello stesso
+allenamento.** Finire un allenamento in app scrive una riga compagna in `activities`, perché
+quell'ora di bilanciere conti nel volume settimanale come ogni altro allenamento: quindi una seduta
+di palestra ha due id, e la carta conosce quello dell'attività mentre una riga dello storico
+conosce quello della seduta. Invece di due endpoint, **è la query ad accettarli tutti e due** e a
+risolvere lei la compagna. Due indirizzi avrebbero voluto dire che il chiamante decide a quale
+tabella appartiene un id, che da un URL non si può decidere.
 
 ### Come è fatta: una tela nel browser, non un PNG dal server
 
@@ -9248,6 +9256,25 @@ scritte): si spegne soltanto in 560 e 820 px invece che in 344 e 566, che è l'u
 invisibile il bordo di un velo. Misurato sul reso: un livello di grigio su 255 fra due righe
 contigue.
 
+**Il marchio è un PNG suo, non l'SVG del sito.** *"Il logo è diverso"*, detto guardandoli accanto:
+l'SVG ha un margine attorno al disegno e un alone proprio, e sulla cartolina veniva un marchio che
+non è quello. Il PNG arriva già ritagliato al suo inchiostro, quindi il riquadro disegnato è il
+disegno e non c'è nessuna frazione da misurare.
+
+**E dietro al blocco c'è un alone suo, non solo il velo.** Il velo alto è una sfumatura orizzontale:
+sopra un cielo chiaro lasciava il marchio a galleggiare — *"non ha abbastanza sfumatura scura
+dietro, diventa illeggibile"*. L'alone è un'ellisse morbida centrata sul blocco, così il buio sta
+dove serve invece che su tutta la larghezza: una fascia scura larga quanto la pagina si vedrebbe,
+questa no. Il claim è stato avvicinato al marchio e il blocco alzato verso il bordo, come chiesto:
+due righe dello stesso blocco separate da quaranta pixel si leggono come due blocchi.
+
+**Il vuoto dice cosa manca.** Prima della foto la tela era scura con le scritte sospese, e da fuori
+non si capiva né che mancasse una foto né da dove metterla — il selettore stava in fondo, insieme a
+«salva». Ora c'è un riquadro tratteggiato *dove andrà la foto*, con «carica una foto» e un più che
+apre lo stesso identico campo del tasto sotto: un campo solo e due etichette, perché due campi file
+vorrebbero dire due stati da tenere in passo. Sta **sopra** la tela e non disegnato dentro, perché
+quello che sta sulla tela finisce nell'immagine che l'atleta salva.
+
 **Poppins entra nel progetto per questa sola cosa.** L'interfaccia ha Manrope, Jost e Barlow; questo
 è il carattere del disegno approvato, e una cartolina che finisce nella storia di qualcun altro è
 l'unico posto dove quelle proporzioni contano al pixel. Quattro pesi, sottoinsieme del latino, 28 KB
@@ -9259,8 +9286,7 @@ stretta del previsto dentro un'immagine già salvata.
 
 ### Deliberatamente non fatto
 
-- **Niente tasto sulla pagina di dettaglio dell'attività, né sullo storico.** È stato chiesto sulla
-  carta dell'ultima sessione, ed è lì che sta. Aggiungerlo altrove è una riga di markup più il
+- **Niente tasto sulla pagina di dettaglio dell'attività.** Aggiungerlo è una riga di markup più il
   contenitore `#story-slot` su quella pagina, ma è una decisione di qualcun altro.
 - **Niente maschere oltre alle tre**, che per ora cambiano solo dove sta il marchio. Il disegno è
   pronto per altre: le misure stanno tutte in cima a `story.js`, in un posto solo.
