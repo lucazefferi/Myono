@@ -7317,35 +7317,19 @@ input, select, textarea { color-scheme: inherit; }
 .history-pb .ico { width: 14px; height: 14px; }
 
 .history-row { position: relative; }
-/* I comandi della riga stanno in fila nell'angolo, e il contenitore e' l'unica cosa posizionata.
-   Erano piazzati uno per uno quando ce n'era uno solo; con due sullo stesso angolo il secondo
-   finisce sopra il primo, e non lo si scopre leggendo il foglio - lo si scopre su una riga di
-   palestra, che e' l'unica che ha tutti e due. */
-.history-row .history-tools {
+.history-row .history-delete {
   position: absolute;
   /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
      focus outline finish before the card edge instead of painting across it. */
   top: 8px;
   right: 8px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.history-row .history-delete {
-  /* The size is stated, not shrink-wrapped. It once came out as wide as the card, putting the ×
-     over the title. Two numbers cost nothing and cannot be argued with. */
+  /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
+     it once came out as wide as the card, putting the × over the title. Two numbers cost nothing and
+     cannot be argued with. */
   width: 44px;
   height: 44px;
 }
-/* Il glifo e' un <svg> in linea, e un <svg> in linea si siede sulla linea di base: la riga tiene
-   sotto di lui lo spazio per le pance delle lettere che non ci sono, quindi il segno risulta alto
-   nella sua cella. display:block toglie la riga - e' la trappola scritta in CLAUDE.md. */
-.history-share .ico { display: block; width: 20px; height: 20px; }
-/* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
-   un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
-   titolo troncato per niente. */
 .history-row .plan-card-link { padding-right: 60px; }
-.history-row:has(.history-delete):has(.history-share) .plan-card-link { padding-right: 104px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -13432,6 +13416,27 @@ button.plan-create-remove-exercise.badge-delete {
    La tela e' 1080x1920 nei suoi attributi - quella e' la dimensione dell'immagine che l'atleta si
    salva - e qui viene solo rimpicciolita per starci dentro. Le due misure sono cose diverse: la
    prima decide la qualita' del file, la seconda quanto spazio occupa sullo schermo. */
+/* ---------- il tasto della cartolina, accanto al nome della disciplina ----------
+
+   Non prende il posto del titolo: il titolo mantiene il suo min-width:0 e il tasto non si stira.
+   Quarantaquattro pixel sarebbero troppi in mezzo a una riga di testo alta trentaquattro, quindi
+   qui l'area tattile e' quella e il glifo resta piccolo - e' l'unico orb-x della pagina che non
+   sta in un angolo.
+
+   display:block sul glifo: un <svg> in linea si siede sulla linea di base e la riga tiene sotto
+   di lui lo spazio per le pance delle lettere che non ci sono, cosi' il segno risulta alto nella
+   sua cella. E' la trappola scritta in CLAUDE.md. */
+button.session-share {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  flex: 0 0 34px;
+  color: var(--mut2);
+}
+button.session-share:hover { color: var(--ink); }
+.session-share .ico { display: block; width: 19px; height: 19px; }
+
 .story-dialog {
   /* Centrata a mano, per la stessa ragione della finestra di conferma: un <dialog> modale viene
      disposto dal browser come inset:0 con margin:auto, a meno che qualcosa nel foglio non gli abbia

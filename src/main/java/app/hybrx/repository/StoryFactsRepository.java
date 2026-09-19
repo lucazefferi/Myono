@@ -12,14 +12,21 @@ import org.springframework.stereotype.Repository;
 import app.hybrx.dto.StoryFacts;
 
 /**
- * The four or five numbers a share card needs, read in one statement per kind.
+ * The four or five numbers a share card needs, in one statement.
  *
  * <p>The alternative was to reuse the detail services the two pages already have. It would have
  * worked and it would have been wrong: the gym one loads every exercise with every set and every
- * note in order to count the completed ones, which is a lot of rows to move across the wire so
- * that a picture can say "24". The database counts better than we do.
+ * note in order to count the completed ones, which is a lot of rows to move across the wire so that
+ * a picture can say "24". The database counts better than we do.
  *
- * <p><b>Both queries filter on the athlete, and the id alone never selects a row.</b> This is the
+ * <p><b>One query for both kinds of workout</b>, because the card is opened from the dashboard,
+ * where even a gym session is an {@code activities} row: finishing a workout in the application
+ * writes a companion row so that an hour of barbell work counts towards the weekly volume like any
+ * other training. So the id is always an activity id, and this query asks the companion's session
+ * for the sets when there is one. Two endpoints and two queries would have meant the caller
+ * deciding which table an id belongs to, which is a decision nobody can make from a URL.
+ *
+ * <p><b>The query filters on the athlete, and the id alone never selects a row.</b> This is the
  * shape the whole application uses — ownership inside the query, not a check above it — and it is
  * the reason changing a UUID in the address bar reaches nothing.
  */
@@ -27,36 +34,38 @@ import app.hybrx.dto.StoryFacts;
 public class StoryFactsRepository {
 
     /**
-     * A finished gym session.
+     * One workout, whichever table it started in.
      *
-     * <p>The calories come from the companion activity row that finishing a workout writes, which
-     * is where the estimate lives; nothing recomputes it here, so the card and the history cannot
-     * disagree. A session finished before that companion existed simply has none, and the card
-     * shows two figures instead of three.
+     * <p><b>Three things are decided here rather than later.</b>
      *
-     * <p><b>No heart rate, and it is left out here rather than dropped later.</b> The companion row
-     * can carry one when the athlete happened to be wearing a watch, and a pulse printed beside a
-     * set count says nothing about the workout — a gym card is time, sets and calories. Not
-     * selecting it is what makes that true everywhere, instead of in whichever caller remembers.
+     * <p>The <b>sets</b> are counted only for a companion row, joined the way the history page
+     * joins them — {@code s.id::text = a.external_id}, comparing the id cast to text and never the
+     * column cast to uuid, because {@code external_id} also holds Strava ids like "en-3" and
+     * casting those would fail the whole query.
+     *
+     * <p>The <b>heart rate</b> is dropped for a gym session. The companion row can carry one when
+     * the athlete happened to be wearing a watch, and a pulse printed beside a set count says
+     * nothing about the workout — a gym card is time, sets and calories. Nulling it here is what
+     * makes that true everywhere, instead of in whichever caller remembers.
+     *
+     * <p>The <b>calories</b> are read, never recomputed: the estimate is written once when the
+     * workout is finished, so the card and the history cannot disagree. A session finished before
+     * that estimate existed simply has none, and the card shows two figures instead of three.
      */
-    private static final String GYM = """
-            SELECT CASE WHEN s.finished_at IS NULL THEN NULL
-                        ELSE EXTRACT(EPOCH FROM (s.finished_at - s.started_at))::int
-                   END AS duration_s,
+    private static final String ONE = """
+            SELECT (a.source = 'IN_APP') AS gym,
+                   a.distance_m,
+                   a.duration_s,
+                   a.avg_pace_s_km,
+                   CASE WHEN a.source = 'IN_APP' THEN NULL ELSE a.avg_hr END AS avg_hr,
+                   a.calories,
                    (SELECT count(*) FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
-                     WHERE n.session_id = s.id AND l.completed)::int AS sets_done,
-                   (SELECT a.calories FROM activities a
-                     WHERE a.user_id = s.user_id
-                       AND a.source = 'IN_APP'
-                       AND a.external_id = s.id::text) AS calories
-              FROM workout_sessions s
-             WHERE s.id = ? AND s.user_id = ?
-            """;
-
-    /** Anything that arrived from a watch, a connected account or an uploaded file. */
-    private static final String ACTIVITY = """
-            SELECT a.distance_m, a.duration_s, a.avg_pace_s_km, a.avg_hr, a.calories
+                      JOIN workout_sessions s ON s.id = n.session_id
+                     WHERE a.source = 'IN_APP'
+                       AND s.user_id = a.user_id
+                       AND s.id::text = a.external_id
+                       AND l.completed)::int AS sets_done
               FROM activities a
              WHERE a.id = ? AND a.user_id = ?
             """;
@@ -67,31 +76,16 @@ public class StoryFactsRepository {
         this.jdbc = jdbc;
     }
 
-    public Optional<StoryFacts> gymSession(UUID sessionId, UUID userId) {
-        return one(jdbc.query(GYM, (rs, row) -> new StoryFacts(
-                true,
-                null,
-                nullableInt(rs, "duration_s"),
-                null,
-                null,
-                nullableInt(rs, "calories"),
-                nullableInt(rs, "sets_done")),
-                sessionId, userId));
-    }
-
-    public Optional<StoryFacts> activity(UUID activityId, UUID userId) {
-        return one(jdbc.query(ACTIVITY, (rs, row) -> new StoryFacts(
-                false,
+    public Optional<StoryFacts> find(UUID activityId, UUID userId) {
+        List<StoryFacts> rows = jdbc.query(ONE, (rs, row) -> new StoryFacts(
+                rs.getBoolean("gym"),
                 nullableDouble(rs, "distance_m"),
                 nullableInt(rs, "duration_s"),
                 nullableDouble(rs, "avg_pace_s_km"),
                 nullableInt(rs, "avg_hr"),
                 nullableInt(rs, "calories"),
-                null),
-                activityId, userId));
-    }
-
-    private static Optional<StoryFacts> one(List<StoryFacts> rows) {
+                nullableInt(rs, "sets_done")),
+                activityId, userId);
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
     }
 

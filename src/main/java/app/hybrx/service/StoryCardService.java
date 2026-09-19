@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.DistanceProgress;
-import app.hybrx.dto.HistoryRow;
 import app.hybrx.dto.StoryCard;
 import app.hybrx.dto.StoryFacts;
 import app.hybrx.exception.NotFoundException;
@@ -60,10 +59,8 @@ public class StoryCardService {
      *     cannot confirm that another athlete's workout exists
      */
     @Transactional(readOnly = true)
-    public StoryCard card(HistoryRow.Kind kind, UUID id, UUID userId, Locale locale) {
-        StoryFacts found = (kind == HistoryRow.Kind.GYM
-                ? facts.gymSession(id, userId)
-                : facts.activity(id, userId))
+    public StoryCard card(UUID id, UUID userId, Locale locale) {
+        StoryFacts found = facts.find(id, userId)
                 .orElseThrow(() -> new NotFoundException("No workout " + id + " to share"));
 
         return new StoryCard(

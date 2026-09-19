@@ -35,8 +35,9 @@ import app.hybrx.dto.StoryCard;
 /**
  * La cartolina da condividere, dal tasto sulla riga fino al foglio che si apre.
  *
- * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona, nei box degli
- * allenamenti sincronizzati / caricati"</i>.
+ * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona"</i>, e poi, indicando
+ * il punto: <i>"deve stare qua l'icona condivisione, sullo storico toglila"</i> — accanto al nome
+ * della disciplina, nella carta dell'ultima sessione.
  *
  * <p>Tre cose qui dentro non si vedono guardando il diff, e sono le tre che questa classe tiene
  * ferme.
@@ -55,9 +56,11 @@ import app.hybrx.dto.StoryCard;
  */
 class SharingAWorkoutTest {
 
-    private static final Path RIGHE =
+    private static final Path CARTA =
+            Path.of("src/main/resources/templates/fragments/last-session.html");
+    private static final Path PAGINA = Path.of("src/main/resources/templates/dashboard/index.html");
+    private static final Path STORICO =
             Path.of("src/main/resources/templates/fragments/workout-history.html");
-    private static final Path PAGINA = Path.of("src/main/resources/templates/session/list.html");
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
     private static final Path FOGLIO = Path.of("src/main/resources/templates/fragments/story.html");
@@ -171,63 +174,57 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * Il tasto c'è, porta al foglio giusto per la sua meta' dello storico, e non appare dove non
-     * avrebbe niente da scrivere.
+     * Il tasto sta accanto al nome della disciplina, e non appare dove non avrebbe niente da
+     * scrivere: un allenamento senza durata e senza distanza darebbe una cartolina con la sola
+     * cornice.
      */
     @Test
-    @DisplayName("il tasto sta nella riga, e sceglie da se' quale allenamento chiedere")
-    void theButtonIsInTheRowAndKnowsWhichKind() throws IOException {
-        String markup = withoutComments(read(RIGHE));
+    @DisplayName("il tasto sta nella carta dell'ultima sessione, accanto alla disciplina")
+    void theButtonSitsBesideTheDiscipline() throws IOException {
+        String markup = withoutComments(read(CARTA));
 
+        int titolo = markup.indexOf("<h3 th:text=\"#{'sport.'");
+        int badge = markup.indexOf("card-head-end session-source");
+        int tasto = markup.indexOf("fragments/icons :: icon('share')");
+        assertThat(titolo).isGreaterThan(0);
+        assertThat(tasto)
+                .as("dopo il nome della disciplina, e prima della colonna di destra")
+                .isGreaterThan(titolo).isLessThan(badge);
         assertThat(markup)
-                .contains("fragments/icons :: icon('share')")
                 .contains("hx-target=\"#story-slot\"")
-                .as("una seduta di palestra e un'attivita' importata stanno in due tabelle")
-                .contains("${workout.isGym() ? 'session' : 'activity'}")
-                .as("un allenamento ancora aperto non ha una durata da scrivere")
-                .contains("!workout.inProgress()");
-
-        // Lo scan e' ristretto al blocco del tasto: "durationMin() != null" compare anche nelle
-        // righe che stampano i minuti, e una ricerca sul file intero direbbe di si' comunque.
-        String blocco = markup.substring(markup.indexOf("<th:block th:if="),
-                markup.indexOf("</th:block>"));
-        assertThat(blocco)
-                .as("ne' distanza ne' durata vorrebbe dire una cartolina con la sola cornice")
-                .contains("workout.durationMin() != null or workout.distanceKm() != null");
+                .as("l'id e' sempre un id di attivita': anche la palestra ne ha uno")
+                .contains("@{'/story/' + ${block.activity().id()}}")
+                .as("senza durata e senza distanza non c'e' niente da scrivere")
+                .contains("block.activity().durationSeconds() != null")
+                .contains("block.activity().distanceMeters() != null");
     }
 
     /**
-     * <b>I due comandi stanno nello stesso contenitore, ed è il contenitore a essere posizionato.</b>
-     * La X era piazzata da sola nell'angolo quando era l'unica; due elementi in assoluto sullo
-     * stesso angolo finiscono uno sopra l'altro, e lo si scopre soltanto su una riga di palestra —
-     * l'unica che ha tutti e due.
+     * <b>E dallo storico se n'è andato.</b> Un comando tolto da un posto e non rimesso da nessuna
+     * parte è indistinguibile, in un diff, dal toglierlo e basta — quindi le due metà della stessa
+     * richiesta si verificano insieme, o fra sei mesi qualcuno lo rimette dove non deve stare.
      */
     @Test
-    @DisplayName("i comandi della riga stanno in fila, non uno sopra l'altro")
-    void theRowControlsSitSideBySide() throws IOException {
-        String markup = withoutComments(read(RIGHE));
+    @DisplayName("dalle righe dello storico e' sparito, e non ha lasciato niente dietro")
+    void theHistoryRowsHaveNoneOfIt() throws IOException {
+        String markup = withoutComments(read(STORICO));
         String css = read(Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
 
-        int tools = markup.indexOf("<div class=\"history-tools\">");
-        assertThat(tools).as("il contenitore dei comandi").isGreaterThan(0);
-        String dentro = markup.substring(tools, markup.indexOf("</div>", markup.indexOf("</form>", tools)));
-        assertThat(dentro).contains("history-share").contains("history-delete");
-
-        int regola = css.indexOf(".history-row .history-tools {");
-        assertThat(regola).isGreaterThan(0);
-        assertThat(css.substring(regola, css.indexOf('}', regola)))
-                .contains("position: absolute")
-                .as("in fila: e' questo che impedisce la sovrapposizione")
-                .contains("display: flex");
-        assertThat(css.substring(css.indexOf(".history-row .history-delete {"),
-                css.indexOf('}', css.indexOf(".history-row .history-delete {"))))
-                .as("la X non si posiziona piu' da sola")
-                .doesNotContain("position: absolute");
+        assertThat(markup)
+                .doesNotContain("icon('share')")
+                .doesNotContain("story-slot")
+                .as("e nemmeno il contenitore che teneva in fila i due comandi")
+                .doesNotContain("history-tools");
+        assertThat(css)
+                .as("ne' il foglio di stile, che altrimenti tiene in vita una regola morta")
+                .doesNotContain(".history-tools")
+                .doesNotContain(".history-share");
     }
 
     /**
-     * Il contenitore del foglio e lo script stanno sulla pagina che ha il tasto, e non nel layout.
+     * Il contenitore del foglio e lo script stanno sulla pagina che disegna la carta, e non nel
+     * layout.
      * Nel layout li scaricherebbe anche chi apre la chat o la dieta — è la stessa ragione per cui
      * Chart.js non sta lì.
      */
@@ -237,7 +234,7 @@ class SharingAWorkoutTest {
         String pagina = withoutComments(read(PAGINA));
 
         assertThat(pagina.split("id=\"story-slot\"", -1).length - 1)
-                .as("un solo posto dove il foglio atterra, per tutta la lista")
+                .as("un solo posto dove il foglio atterra, per tutta la pagina")
                 .isEqualTo(1);
         assertThat(pagina).contains("@{/js/story.js}");
         assertThat(withoutComments(read(LAYOUT)))

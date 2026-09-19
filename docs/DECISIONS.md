@@ -9168,19 +9168,27 @@ tutte le altre in questo repository.
 
 **Chiesto così:** una maschera verticale da storia con sopra i dati dell'allenamento, *"replica 1 a 1
 la foto che ti mando lasciando solo i dati variabili"*, tre varianti che cambiano solo dove sta il
-marchio, e poi *"implementa la condivisione in app, con icona, nei box degli allenamenti
-sincronizzati / caricati"*.
+marchio, e poi *"implementa la condivisione in app, con icona"*.
 
 ### Dove sta il tasto
 
-Nell'angolo in alto a destra della riga dello storico, accanto alla X. I due comandi sono finiti in
-un contenitore — `.history-tools` — e il contenitore è l'unica cosa posizionata in assoluto: la X
-si piazzava da sola quando era l'unica, e due elementi in assoluto sullo stesso angolo finiscono uno
-sopra l'altro il giorno che ci sono tutti e due, cioè solo sulle righe di palestra.
+**Nella carta «ultima sessione», accanto al nome della disciplina.** Era prima nelle righe dello
+storico, ed è stato spostato indicando il punto: *"deve stare qua l'icona condivisione, sullo
+storico toglila"*. Ha senso: la carta è dove si guarda l'allenamento appena fatto, cioè il momento
+in cui viene voglia di pubblicarlo; lo storico è dove si cerca qualcosa, e un comando che non
+modifica niente in mezzo a venti righe è rumore.
 
-Il tasto non appare su un allenamento ancora aperto — non ha una durata, ha un numero che sta
-salendo mentre lo si guarda — né su una riga senza né distanza né durata, che darebbe una cartolina
-con la sola cornice.
+Accanto al titolo e non nella colonna di destra, che tiene il badge della provenienza e l'elimina:
+quelli dicono da dove è arrivato e come si toglie, questo parla dell'allenamento. Il tasto non
+appare su un allenamento senza durata e senza distanza, che darebbe una cartolina con la sola
+cornice.
+
+Lo spostamento ha semplificato il server invece di complicarlo. Sulla carta anche una seduta di
+palestra è una riga di `activities` — finire un allenamento ne scrive una compagna, così un'ora di
+bilanciere conta nel volume settimanale come ogni altro allenamento — quindi **l'id è sempre un id
+di attività**: un indirizzo solo, `/story/{id}`, e una query sola invece di due. Due endpoint
+avrebbero voluto dire che il chiamante decide a quale tabella appartiene un id, che è una decisione
+che da un URL non si può prendere.
 
 ### Come è fatta: una tela nel browser, non un PNG dal server
 
@@ -9251,8 +9259,9 @@ stretta del previsto dentro un'immagine già salvata.
 
 ### Deliberatamente non fatto
 
-- **Niente tasto sulla pagina di dettaglio dell'attività.** È stato chiesto nei box dello storico, ed
-  è lì che sta. Aggiungerlo altrove è una riga, ma è una decisione di qualcun altro.
+- **Niente tasto sulla pagina di dettaglio dell'attività, né sullo storico.** È stato chiesto sulla
+  carta dell'ultima sessione, ed è lì che sta. Aggiungerlo altrove è una riga di markup più il
+  contenitore `#story-slot` su quella pagina, ma è una decisione di qualcun altro.
 - **Niente maschere oltre alle tre**, che per ora cambiano solo dove sta il marchio. Il disegno è
   pronto per altre: le misure stanno tutte in cima a `story.js`, in un posto solo.
 - **Nessuna prova che confronti l'immagine resa con il riferimento.** Il confronto è stato fatto

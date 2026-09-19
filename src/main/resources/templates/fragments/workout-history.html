@@ -71,61 +71,32 @@
             </a>
 
             <!--/*
-              I comandi della riga, nell'angolo in alto a destra della carta.
+              Removing a workout started by mistake, or a schedule pressed twice. Destructive and
+              irreversible, so data-confirm says what goes with it: the sets, the notes and the
+              coach's analysis, not just the row.
 
-              In un contenitore e non piazzati uno per uno: sono uno o due a seconda della riga -
-              una seduta di palestra si puo' eliminare, un'attivita' importata no - e due elementi
-              posizionati in assoluto sullo stesso angolo finirebbero uno sopra l'altro il giorno
-              che ci sono tutti e due. Il contenitore e' l'unica cosa posizionata; dentro stanno
-              in fila.
+              Gym sessions only. An imported activity is deleted where it was imported - deleting
+              it here would leave the import job that produced it pointing at nothing, and the next
+              sync would bring it straight back.
 
-              Restano fratelli del link e non figli, perche' un form dentro un'ancora non e' markup
-              valido, e il link tiene spazio a destra perche' un titolo lungo non ci finisca sotto.
+              The page number rides along so the swap comes back showing the page the athlete was
+              reading rather than the first one.
+
+              Positioned in the card's own top-right corner by the stylesheet, not laid out beside
+              it. As a column next to the card it wrapped onto its own line on a phone, and a lone
+              circle under a card reads as a control belonging to nothing. It stays a sibling of the
+              link rather than a child, because a form inside an anchor is not valid markup.
             */-->
-            <div class="history-tools">
-                <!--/*
-                  La cartolina da condividere. Solo dove c'e' qualcosa da scriverci sopra: un
-                  allenamento ancora aperto non ha una durata - e' il numero che sta salendo mentre
-                  lo si guarda - e una riga senza ne' distanza ne' durata darebbe una cartolina con
-                  la cornice e basta.
-
-                  Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo
-                  alla pagina: venti righe con dentro venti tele sarebbero venti volte quel markup
-                  per l'unica che forse verra' aperta.
-                */-->
-                <th:block th:if="${!workout.inProgress()
-                                  and (workout.durationMin() != null or workout.distanceKm() != null)}">
-                    <button class="rbtn orb-x history-share" type="button"
-                            th:hx-get="@{'/story/' + ${workout.isGym() ? 'session' : 'activity'} + '/' + ${workout.id()}}"
-                            hx-target="#story-slot" hx-swap="innerHTML"
-                            th:attr="aria-label=#{story.share}">
-                        <span th:replace="~{fragments/icons :: icon('share')}"></span>
-                    </button>
-                </th:block>
-
-                <!--/*
-                  Removing a workout started by mistake, or a schedule pressed twice. Destructive and
-                  irreversible, so data-confirm says what goes with it: the sets, the notes and the
-                  coach's analysis, not just the row.
-
-                  Gym sessions only. An imported activity is deleted where it was imported - deleting
-                  it here would leave the import job that produced it pointing at nothing, and the next
-                  sync would bring it straight back.
-
-                  The page number rides along so the swap comes back showing the page the athlete was
-                  reading rather than the first one.
-                */-->
-                <form class="history-delete" th:if="${workout.isGym()}"
-                      th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
-                      th:attr="data-confirm=#{history.deleteConfirm}"
-                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
-                      hx-target="#workout-history" hx-swap="outerHTML">
-                    <button class="rbtn delete-x orb-x" type="submit"
-                            th:attr="aria-label=#{history.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">&times;</span>
-                    </button>
-                </form>
-            </div>
+            <form class="history-delete" th:if="${workout.isGym()}"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
+                  th:attr="data-confirm=#{history.deleteConfirm}"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
+                  hx-target="#workout-history" hx-swap="outerHTML">
+                <button class="rbtn delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{history.delete}">
+                    <span class="orb-x-mark" aria-hidden="true">×</span>
+                </button>
+            </form>
         </li>
     </ul>
 
