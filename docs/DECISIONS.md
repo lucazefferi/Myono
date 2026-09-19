@@ -8713,3 +8713,46 @@ cancella. Sono le stesse cose che non si potevano fare prima, con la differenza 
 nemmeno il comando che le rifiutava. Se un domani servisse correggere all'indietro — «questa in
 realtà l'ho fatta» — il posto è lo storico, non questa griglia.
 
+---
+
+## 2026-09-19 (64) — Il cassetto: un albero che si vede, e uno stato che non risponde a due domande
+
+Due segnalazioni sullo stesso menu, arrivate a un'ora di distanza, e la seconda spiega la prima.
+
+### «Collega chiaramente le sottovoci con le voci che le aprono»
+
+Con il disegno accanto: un filo che scende dall'intestazione del gruppo e un pallino su ogni voce.
+
+**Il rientro da solo non bastava.** Diciotto pixel dicono «più dentro» a chi sa già che c'è un
+dentro; con due gruppi aperti di fila, l'ultima voce rientrata e l'intestazione successiva stanno a
+sei pixel l'una dall'altra e l'occhio le legge come una lista sola. Il filo è la stessa informazione
+detta da una cosa che si vede senza leggere.
+
+**Un solo pseudo-elemento, due gradienti.** Il triangolino dei gruppi occupa già `::after`, quindi
+filo e pallino stanno insieme nel `::before`: una barra verticale al centro della colonna e un
+cerchio a metà altezza. È lo stesso modo in cui è disegnata la catena delle attività fatte nella
+striscia della home — un fondo a più strati, non due scatole.
+
+**L'ultima voce chiude il ramo**: la sua barra è alta la metà e finisce nel suo pallino invece di
+proseguire nel vuoto. Si ottiene accorciando lo *strato*, non l'elemento, così il pallino resta dove
+deve. E il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro: senza, i due livelli
+condividono una riga verticale e l'albero dice il contrario di quello che è.
+
+**Il pallino è più marcato della barra**, e non per gusto: `--line` è un bianco al nove per cento,
+che su una barra da due pixel si legge e su un cerchio da tre sparisce.
+
+### «Attività programmate è sotto Allenamenti, perché è rossa? Non è coerente»
+
+Aveva ragione, ed è un difetto di **grammatica**, non di gusto. In questo cassetto l'accento vuol
+dire un solo livello — le voci di primo livello sono tutte accese, le sottovoci tutte spente — e la
+pagina corrente prendeva l'accento *qualunque fosse il suo livello*. Una sottovoce accesa si legge
+come una voce di primo livello: l'albero diceva una cosa e il colore un'altra.
+
+La regola che ne esce vale oltre questo menu: **uno stato non può rispondere a due domande.** Dove
+sei lo dicono il fondo, il filo sul fianco e — da adesso — il pallino acceso sul ramo, che è anche
+l'unico dei tre che dice *dove* sei dentro l'albero. A che altezza sei lo dice il colore del testo, e
+nient'altro.
+
+Il segnale non si è indebolito: erano due segni (fondo + filo), adesso sono tre. È cambiato solo che
+nessuno di loro prende in prestito il colore che significa un'altra cosa.
+

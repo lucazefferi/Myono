@@ -5222,9 +5222,26 @@ nav.top {
 .menu-panel a:focus-visible,
 .menu-panel a[aria-current="page"] {
   background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--ink);
   text-decoration: none;
 }
+/*
+  IL COLORE DICE IL LIVELLO, IL FONDO DICE "SEI QUI", e i due non si possono scambiare.
+
+  "Attivita' programmate e' sotto Allenamenti: perche' e' rossa? Non e' coerente." Aveva ragione, ed
+  e' un difetto di grammatica e non di gusto: in questo cassetto l'accento vuol dire UN SOLO LIVELLO
+  - le voci di primo livello sono tutte accese, le sottovoci tutte spente - e la pagina corrente
+  prendeva l'accento qualunque fosse il suo livello. Una sottovoce accesa si legge come una voce di
+  primo livello, cioe' l'albero dice una cosa e il colore un'altra.
+
+  Adesso "sei qui" lo dicono il fondo, il filo sul fianco e - da quando c'e' l'albero - il pallino
+  acceso sul ramo. Il testo torna a dire solo a che altezza si e': acceso se e' di primo livello,
+  chiaro se e' una sottovoce, spento se non e' nessuna delle due. Tre segni per una domanda sola e
+  nessuno che ne risponde a due.
+*/
+.menu-panel .menu-top:hover,
+.menu-panel .menu-top:focus-visible,
+.menu-panel .menu-top[aria-current="page"] { color: var(--accent-text); }
 .menu-panel a[aria-current="page"] {
   box-shadow: inset 3px 0 0 var(--accent);
 }
@@ -12293,6 +12310,66 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    spazio stanno sui figli. E' costato una volta, sul modulo dei giorni. */
 .menu-group > a,
 .menu-group > .menu-group > summary { padding-left: 18px; }
+
+/*
+  ---------- l'albero: il filo che lega una sottovoce alla voce che la apre ----------
+
+  Il pallino e' piu' marcato della barra e non per gusto: --line e' un bianco al nove per cento, che
+  su una barra da due pixel si legge e su un cerchio da tre sparisce. La barra dice "questo ramo", i
+  pallini dicono "queste voci", e se i secondi non si vedono resta una riga verticale che sembra un
+  bordo.
+
+  "Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con le voci che le aprono",
+  con il disegno accanto: un filo che scende dall'intestazione e un pallino su ogni voce.
+
+  IL RIENTRO DA SOLO NON BASTA. Diciotto pixel dicono "piu' dentro" a chi sa gia' che c'e' un dentro;
+  aperti due gruppi di fila, una voce rientrata e la successiva intestazione stanno a sei pixel l'una
+  dall'altra e l'occhio le legge come una lista sola. Il filo e' la stessa informazione detta da una
+  cosa che si vede senza leggere.
+
+  UN SOLO PSEUDO-ELEMENTO, DUE GRADIENTI. Il triangolino dei gruppi occupa gia' ::after, quindi filo
+  e pallino stanno insieme nel ::before: una barra verticale al centro della colonna e un cerchio a
+  meta' altezza. E' lo stesso modo in cui e' disegnata la catena delle attivita' fatte nella striscia
+  della home - un fondo a piu' strati, non due scatole.
+
+  L'ULTIMA VOCE CHIUDE IL RAMO: la sua barra e' alta la meta' e finisce nel suo pallino, invece di
+  proseguire nel vuoto sotto. Si ottiene accorciando lo strato della barra, non l'elemento, cosi' il
+  pallino resta dov'e'.
+*/
+.menu-group[open] > a,
+.menu-group[open] > .menu-group > summary { position: relative; }
+.menu-group[open] > a::before,
+.menu-group[open] > .menu-group > summary::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--mut2) 3px, transparent 3.5px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
+}
+.menu-group[open] > a:last-child::before {
+  background:
+    radial-gradient(circle at 50% 50%, var(--mut2) 3px, transparent 3.5px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
+}
+/* Il ramo dentro il ramo: stesso filo, spostato quanto il suo rientro. */
+.menu-group-inner[open] > a::before { left: 19px; }
+/* E il pallino della pagina in cui si e': acceso, e da solo. E' il terzo dei tre segni che dicono
+   "sei qui" - fondo, filo sul fianco, pallino - e l'unico che sta sull'albero, quindi e' anche
+   quello che dice DOVE si e' dentro l'albero. */
+.menu-panel .menu-group[open] > a[aria-current="page"]::before {
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
+}
+.menu-panel .menu-group[open] > a[aria-current="page"]:last-child::before {
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
+}
 /* Il gruppo dentro il gruppo: rientrato di suo, e non dell'accento - dentro un ramo gia' aperto un
    secondo colore acceso farebbe sembrare le sue due voci piu' importanti delle quattro accanto. */
 .menu-group-inner > a { padding-left: 34px; }

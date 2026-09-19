@@ -270,4 +270,108 @@ class SideMenuTest {
         }
         return routes;
     }
+
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+
+    /** Il foglio di stile senza commenti: qui si cerca cosa una regola dichiara, non cosa spiega. */
+    private static String stylesheet() throws IOException {
+        return Files.readString(CSS, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+    }
+
+    private static String rule(String css, String selector) {
+        int at = css.indexOf(selector);
+        assertThat(at).as("manca la regola " + selector).isNotNegative();
+        return css.substring(at, css.indexOf('}', at));
+    }
+
+    /**
+     * L'ultima regola che comincia con questo selettore.
+     *
+     * <p>Serve perche' un selettore puo' comparire anche come ULTIMO MEMBRO di un gruppo - qui
+     * {@code .menu-panel a[aria-current="page"]} chiude l'elenco di hover, fuoco e pagina corrente -
+     * e la prima occorrenza porta a leggere il corpo di quella regola invece del suo.
+     */
+    private static String lastRule(String css, String selector) {
+        int at = css.lastIndexOf(selector);
+        assertThat(at).as("manca la regola " + selector).isNotNegative();
+        return css.substring(at, css.indexOf('}', at));
+    }
+
+    /**
+     * <b>Il colore dice il livello, il fondo dice «sei qui».</b>
+     *
+     * <p><b>Segnalato così:</b> <i>"Attività programmate è sotto Allenamenti, perché è rossa? Non è
+     * coerente."</i>
+     *
+     * <p>È un difetto di grammatica e non di gusto. In questo cassetto l'accento vuol dire un solo
+     * livello — le voci di primo livello sono tutte accese, le sottovoci tutte spente — e la pagina
+     * corrente prendeva l'accento qualunque fosse il suo livello: una sottovoce accesa si legge come
+     * una voce di primo livello, cioè l'albero dice una cosa e il colore un'altra.
+     *
+     * <p>Quello che questa prova tiene fermo è la divisione dei compiti: <b>uno stato non può
+     * rispondere a due domande</b>. Dove sei lo dicono il fondo, il filo sul fianco e il pallino
+     * acceso sul ramo; a che altezza sei lo dice il colore del testo, e nient'altro.
+     */
+    @Test
+    @DisplayName("la pagina corrente non si accende come se fosse di primo livello")
+    void theCurrentPageDoesNotBorrowTheTopLevelColour() throws IOException {
+        String css = stylesheet();
+
+        String current = rule(css, ".menu-panel a:hover, .menu-logout:hover,");
+        assertThat(current)
+                .as("il fondo dice «sei qui»")
+                .contains("background: var(--accent-soft)")
+                .as("e il testo resta di un livello, non dell'accento")
+                .contains("color: var(--ink)")
+                .doesNotContain("color: var(--accent-text)");
+
+        assertThat(css)
+                .as("l'accento resta a chi e' davvero di primo livello, anche da corrente")
+                .contains(".menu-panel .menu-top[aria-current=\"page\"] { color: var(--accent-text); }");
+        assertThat(lastRule(css, ".menu-panel a[aria-current=\"page\"] {"))
+                .as("e il filo sul fianco resta: dove sei e' una cosa che resta anche quando il dito"
+                        + " e' passato oltre")
+                .contains("box-shadow: inset 3px 0 0 var(--accent)");
+    }
+
+    /**
+     * <b>L'albero.</b> <i>"Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con
+     * le voci che le aprono"</i>, con il disegno accanto.
+     *
+     * <p>Il rientro da solo non basta: diciotto pixel dicono «più dentro» a chi sa già che c'è un
+     * dentro, e con due gruppi aperti di fila l'ultima voce rientrata e l'intestazione successiva
+     * stanno a sei pixel l'una dall'altra.
+     *
+     * <p>Tre cose si possono perdere in silenzio e sono queste: che il filo ci sia, che l'ultima voce
+     * lo <b>chiuda</b> invece di lasciarlo proseguire nel vuoto, e che il ramo dentro il ramo abbia
+     * il suo — spostato quanto il suo rientro, se no i due livelli condividono una riga verticale e
+     * l'albero dice il contrario di quello che è.
+     */
+    @Test
+    @DisplayName("un gruppo aperto disegna il filo che tiene le sue voci")
+    void anOpenGroupDrawsItsBranch() throws IOException {
+        String css = stylesheet();
+
+        String branch = rule(css, ".menu-group[open] > a::before,");
+        assertThat(branch)
+                .as("il filo e il pallino stanno nello stesso strato: ::after e' gia' del"
+                        + " triangolino dei gruppi")
+                .contains("radial-gradient")
+                .contains("linear-gradient")
+                .contains("position: absolute");
+
+        assertThat(rule(css, ".menu-group[open] > a:last-child::before {"))
+                .as("l'ultima voce chiude il ramo: la barra e' alta la meta' e finisce nel suo"
+                        + " pallino, invece di proseguire sotto")
+                .contains("2px 50%");
+
+        assertThat(css)
+                .as("il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro")
+                .contains(".menu-group-inner[open] > a::before { left: 19px; }");
+
+        assertThat(rule(css, ".menu-panel .menu-group[open] > a[aria-current=\"page\"]::before {"))
+                .as("e il pallino della pagina in cui si e' e' acceso: e' il segno che dice dove si"
+                        + " e' DENTRO l'albero")
+                .contains("var(--accent)");
+    }
 }
