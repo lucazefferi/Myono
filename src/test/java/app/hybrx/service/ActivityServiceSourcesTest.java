@@ -72,7 +72,7 @@ class ActivityServiceSourcesTest {
         assertThat(service.create(USER, input)).isEqualTo(ACTIVITY);
 
         verify(activities).saveAndFlush(any(Activity.class));
-        verify(sources).record(USER, ACTIVITY, input);
+        verify(sources).record(USER, ACTIVITY, input, null, null, null);
     }
 
     @Test
