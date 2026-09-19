@@ -88,11 +88,23 @@
     </fieldset>
 
     <div class="story-actions">
+        <!--/*
+          Il campo file sta qui, uno solo, e due etichette lo aprono: questa e il piu' dentro al
+          riquadro vuoto. Due campi vorrebbero dire due stati da tenere in passo.
+
+          data-again e' come si chiama il tasto quando una foto c'e' gia': "scegli una foto" dopo
+          che ne hai scelta una non e' sbagliato, e' solo la frase di prima rimasta li'. La seconda
+          parola sta nel fascio dei messaggi come la prima, perche' lo script non conosce nessuna
+          lingua.
+        */-->
         <input type="file" accept="image/*" id="story-photo" data-story-photo hidden>
         <label class="btn btn-secondary story-pick" for="story-photo"
+               th:data-again="#{story.change}"
                th:text="#{story.pick}">Choose a photo</label>
         <button class="btn" type="button" data-story-save th:text="#{story.save}">Save</button>
-        <button class="btn btn-secondary" type="button" data-story-share hidden
+        <!--/* Il riempimento d'accento sta su questo, che e' l'azione del foglio: il salvataggio
+             e' la via d'uscita per chi non ha la condivisione di sistema. */-->
+        <button class="btn btn-primary" type="button" data-story-share hidden
                 th:text="#{story.shareNative}">Share</button>
     </div>
 

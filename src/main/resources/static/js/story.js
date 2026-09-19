@@ -36,7 +36,12 @@
     // e un alone suo - "il logo e' diverso", detto guardandolo.
     LOGO_RATIO: 276 / 900,
     LOGO_W: 344,
-    LOGO_TOP: 62,
+    // Il blocco sta piu' vicino all'angolo di quanto stiano i numeri al loro: chiesto due volte,
+    // la seconda con una freccia verso il bordo. Quaranta e non sessanta - il margine della riga
+    // dei numeri - perche' un marchio appoggiato all'angolo e' una firma, e una firma al centro
+    // del margine sembra un elemento che non ha trovato posto.
+    LOGO_TOP: 40,
+    HEAD_MARGIN: 40,
 
     // Il claim sta attaccato al marchio, non a mezza spanna: chiesto cosi', e ha ragione - due
     // righe dello stesso blocco separate da quaranta pixel si leggono come due blocchi.
@@ -231,6 +236,12 @@
     numeri();
     piede();
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
+    // "Scegli una foto" dopo che ne hai scelta una non e' sbagliato, e' la frase di prima rimasta
+    // li'. Il nome nuovo arriva dal markup: qui dentro non c'e' nessuna parola in nessuna lingua.
+    var scelta = sheet.querySelector(".story-pick");
+    if (photo && scelta.dataset.again) {
+      scelta.textContent = scelta.dataset.again;
+    }
   }
 
   /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
@@ -295,7 +306,7 @@
   /** Il marchio in alto, e sotto il claim, allineati tutti e due come vuole la variante. */
   function marchio() {
     var altezza = G.LOGO_W * G.LOGO_RATIO;
-    var x = bordoSinistro(G.LOGO_W);
+    var x = bordoSinistro(G.LOGO_W, G.HEAD_MARGIN);
 
     /*
      * L'alone scuro sotto al blocco, e non solo il velo.
@@ -325,32 +336,29 @@
       ctx.restore();
     }
 
-    scritta(sheet.dataset.claim, ancora(), G.CLAIM_BASE, {
+    /*
+     * Il claim sta CENTRATO SOTTO IL MARCHIO, non allineato al suo stesso bordo.
+     *
+     * Allineato a sinistra o a destra come il marchio - che e' quello che faceva - la riga sotto
+     * risulta spostata, perche' il marchio e' largo il doppio di lei: "il sottotesto del logo deve
+     * essere esattamente cosi' identico, ora non e' centrato". Centrato sul marchio e non sulla
+     * pagina: i due sono un blocco solo, e il blocco si sposta con la variante scelta.
+     */
+    scritta(sheet.dataset.claim, x + G.LOGO_W / 2, G.CLAIM_BASE, {
       size: G.CLAIM_SIZE, weight: 500, track: G.CLAIM_TRACK,
-      colore: "rgba(255,255,255,.92)", allinea: verso()
+      colore: "rgba(255,255,255,.92)", allinea: "center"
     });
   }
 
   /** Dove comincia un blocco largo {@code larghezza}, secondo la variante scelta. */
-  function bordoSinistro(larghezza) {
+  function bordoSinistro(larghezza, margine) {
     if (posizione === "sinistra") {
-      return G.MARGIN;
+      return margine;
     }
     if (posizione === "centro") {
       return (G.W - larghezza) / 2;
     }
-    return G.W - G.MARGIN - larghezza;
-  }
-
-  function ancora() {
-    if (posizione === "sinistra") {
-      return G.MARGIN;
-    }
-    return posizione === "centro" ? G.W / 2 : G.W - G.MARGIN;
-  }
-
-  function verso() {
-    return posizione === "sinistra" ? "left" : (posizione === "centro" ? "center" : "right");
+    return G.W - margine - larghezza;
   }
 
   /*

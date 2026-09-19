@@ -304,4 +304,23 @@ class SharingAWorkoutTest {
         assertThat(html.split("for=\"story-photo\"", -1).length - 1).isEqualTo(2);
         assertThat(html.split("type=\"file\"", -1).length - 1).isEqualTo(1);
     }
+
+    /**
+     * <b>Il tasto cambia nome quando una foto c'è</b>, e il nome nuovo arriva dal markup: "scegli
+     * una foto" dopo che ne hai scelta una non è sbagliato, è la frase di prima rimasta lì. Lo
+     * script non conosce nessuna parola in nessuna lingua, quindi le due chiavi devono esserci
+     * tutte e due e il {@code dataset} che legge deve chiamarsi come l'attributo che il foglio
+     * scrive — che è la cosa che si rompe in silenzio.
+     */
+    @Test
+    @DisplayName("il tasto della foto si rinomina, e il nome nuovo viene dal fascio dei messaggi")
+    void thePickerRenamesItselfOnceThereIsAPhoto() throws IOException {
+        assertThat(render())
+                .as("la seconda parola viaggia con il markup, non dentro lo script")
+                .contains("data-again=");
+        assertThat(withoutJsComments(read(SCRIPT)))
+                .contains("dataset.again")
+                .as("e riguarda proprio quell'etichetta")
+                .contains(".story-pick");
+    }
 }

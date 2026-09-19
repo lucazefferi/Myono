@@ -7340,6 +7340,11 @@ input, select, textarea { color-scheme: inherit; }
 /* Un <svg> in linea si siede sulla linea di base, e la riga tiene sotto di lui lo spazio per le
    pance delle lettere che non ci sono: il segno risulta alto nella sua cella. display:block toglie
    la riga - e' la trappola scritta in CLAUDE.md. */
+/* L'accento del tema, come l'icona della disciplina in cima a ogni carta: e' un comando che offre
+   qualcosa, non uno che toglie, e accanto a una X che resta nell'inchiostro della pagina il colore
+   e' l'unica cosa che lo dice. Chiesto cosi': "falla dello stesso colore dell'accento scelto per
+   il tema". */
+button.history-share { color: var(--accent); }
 .history-share .ico { display: block; width: 20px; height: 20px; }
 /* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
    un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
@@ -13448,9 +13453,8 @@ button.session-share {
   min-width: 34px;
   min-height: 34px;
   flex: 0 0 34px;
-  color: var(--mut2);
+  color: var(--accent);
 }
-button.session-share:hover { color: var(--ink); }
 .session-share .ico { display: block; width: 19px; height: 19px; }
 
 .story-dialog {

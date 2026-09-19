@@ -9261,6 +9261,13 @@ l'SVG ha un margine attorno al disegno e un alone proprio, e sulla cartolina ven
 non è quello. Il PNG arriva già ritagliato al suo inchiostro, quindi il riquadro disegnato è il
 disegno e non c'è nessuna frazione da misurare.
 
+**Il claim sta centrato sotto il marchio, non allineato al suo stesso bordo.** Allineato come il
+marchio la riga sotto risulta spostata, perché il marchio è largo il doppio di lei — *"il sottotesto
+del logo deve essere esattamente così identico, ora non è centrato"*. Centrato sul marchio e non
+sulla pagina: i due sono un blocco solo, e il blocco si sposta con la variante scelta. Il blocco ha
+anche un margine suo, quaranta invece dei sessanta della riga dei numeri: un marchio appoggiato
+all'angolo è una firma, e una firma a metà del margine sembra un elemento che non ha trovato posto.
+
 **E dietro al blocco c'è un alone suo, non solo il velo.** Il velo alto è una sfumatura orizzontale:
 sopra un cielo chiaro lasciava il marchio a galleggiare — *"non ha abbastanza sfumatura scura
 dietro, diventa illeggibile"*. L'alone è un'ellisse morbida centrata sul blocco, così il buio sta
@@ -9268,12 +9275,22 @@ dove serve invece che su tutta la larghezza: una fascia scura larga quanto la pa
 questa no. Il claim è stato avvicinato al marchio e il blocco alzato verso il bordo, come chiesto:
 due righe dello stesso blocco separate da quaranta pixel si leggono come due blocchi.
 
+**Il comando prende l'accento del tema, in tutti e due i posti dove sta** — *"falla dello stesso
+colore dell'accento scelto per il tema"*. È un comando che offre qualcosa, non uno che toglie, e
+accanto a una X che resta nell'inchiostro della pagina il colore è l'unica cosa che lo dice. Nel
+foglio il riempimento d'accento sta sul tasto che condivide davvero: il salvataggio è la via
+d'uscita per chi non ha la condivisione di sistema, e due riempimenti accanto non direbbero quale
+dei due è l'azione.
+
 **Il vuoto dice cosa manca.** Prima della foto la tela era scura con le scritte sospese, e da fuori
 non si capiva né che mancasse una foto né da dove metterla — il selettore stava in fondo, insieme a
 «salva». Ora c'è un riquadro tratteggiato *dove andrà la foto*, con «carica una foto» e un più che
 apre lo stesso identico campo del tasto sotto: un campo solo e due etichette, perché due campi file
 vorrebbero dire due stati da tenere in passo. Sta **sopra** la tela e non disegnato dentro, perché
-quello che sta sulla tela finisce nell'immagine che l'atleta salva.
+quello che sta sulla tela finisce nell'immagine che l'atleta salva. E una volta che la foto c'è, il
+tasto si chiama *«cambia foto»*: «scegli una foto» dopo che ne hai scelta una non è sbagliato, è la
+frase di prima rimasta lì. La seconda parola sta nel fascio dei messaggi come la prima, perché lo
+script non conosce nessuna lingua.
 
 **Poppins entra nel progetto per questa sola cosa.** L'interfaccia ha Manrope, Jost e Barlow; questo
 è il carattere del disegno approvato, e una cartolina che finisce nella storia di qualcun altro è
