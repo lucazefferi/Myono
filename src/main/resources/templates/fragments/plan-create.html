@@ -284,33 +284,37 @@
             <span class="orb-x-mark" aria-hidden="true">×</span>
         </button>
     </div>
+    <!--/* Una scatola per valore, con la didascalia sotto: la stessa della seduta e della scheda
+         salvata (.set-field). "In visualizza e crea esercizi le input devono avere questa forma".
+         E niente segnaposto per il nome del campo - su una proposta di Hybrx le ripetizioni
+         arrivano gia' scritte, e un segnaposto sparisce appena il campo e' pieno. */-->
     <div class="plan-create-set-fields">
         <!--/* Le ripetizioni per prime: sono la cosa che si legge per sapere che serie e', e su una
              proposta di Hybrx sono l'unica delle tre che arriva gia' scritta - i carichi non li da'
              per scelta. */-->
-        <label class="plan-create-set-field">
-            <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
-            <input type="text" maxlength="20" autocomplete="off" data-plan-create-field="reps"
+        <label class="set-field">
+            <input type="text" maxlength="20" autocomplete="off" inputmode="numeric"
+                   data-plan-create-field="reps"
                    th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null,
                             aria-label=#{plan.field.reps}"
                    th:value="${set?.reps()}">
+            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
         </label>
-        <label class="plan-create-set-field">
-            <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
+        <label class="set-field">
             <input type="number" min="0" max="1000" step="0.5" inputmode="decimal"
                    data-plan-create-field="weight"
                    th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null,
-                            placeholder=#{plan.field.weight},
                             aria-label=#{plan.field.weight}"
                    th:value="${set?.weightKg()}">
+            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
         </label>
-        <label class="plan-create-set-field">
-            <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
+        <label class="set-field">
             <input type="number" min="0" max="3600" step="1" inputmode="numeric"
                    data-plan-create-field="rest"
                    th:attr="name=${prefix} != null ? ${prefix} + 'restSeconds' : null,
                             aria-label=#{plan.field.rest}"
                    th:value="${set?.restSeconds()}">
+            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
         </label>
     </div>
 </th:block>

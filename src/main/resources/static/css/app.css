@@ -2514,8 +2514,7 @@ input.plan-title-input:focus {
   min-height: 76px;
   resize: vertical;
 }
-.plan-edit-field,
-.plan-set-field {
+.plan-edit-field {
   display: grid;
   min-width: 0;
   gap: 6px;
@@ -2529,8 +2528,7 @@ input.plan-title-input:focus {
   letter-spacing: .55px;
   color: var(--mut2);
 }
-.plan-edit-field input,
-.plan-set-field input {
+.plan-edit-field input {
   width: 100%;
   min-width: 0;
   margin: 0;
@@ -2578,10 +2576,14 @@ input.plan-title-input:focus {
   color: var(--mut2);
 }
 .plan-set-read { display: none; }
+/* La stessa fila della seduta: tre scatole uguali (.set-field porta flex: 1 1 0 e min-width: 0),
+   non tre colonne di larghezza diversa. Era una griglia di pastiglie con l'etichetta sopra. */
 .plan-set-edit {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr);
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
   margin: 0;
 }
 .plan-set-remove { flex: 0 0 auto; margin: 0; }
@@ -2695,7 +2697,7 @@ input.plan-title-input:focus {
   .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
   .plan-exercise-head-actions { right: 10px; gap: 5px; }
   .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
-  .plan-set-edit { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr); gap: 7px; }
+  .plan-set-edit { gap: 6px; }
   .plan-field-label { font-size: 11px; }
 }
 
@@ -13204,33 +13206,11 @@ button.orb-x:active {
 .plan-create-set-row:last-child { border-bottom: none; }
 .plan-create-set-row:first-child { padding-top: 4px; }
 .plan-create-set-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr);
-  align-items: end;
-  gap: 10px;
-}
-/* Una <label> che avvolge il suo campo: azzera il margine della regola globale delle etichette,
-   che qui aggiungerebbe ventiquattro pixel d'aria fra una serie e l'altra. */
-.plan-create-set-field {
-  display: grid;
-  gap: 5px;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
   min-width: 0;
-}
-/* Un filo più strette delle altre etichette della carta, e con meno spaziatura: "Recupero (s)" è
-   la più lunga delle tre e su una colonna da 390 andava a capo, lasciando quella colonna alta il
-   doppio delle altre. Misurato: novantacinque pixel in ottantanove. */
-.plan-create-set-field .plan-field-label {
-  padding-left: 2px;
-  font-size: 11px;
-  letter-spacing: .1px;
-}
-.plan-create-set-field input {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding-inline: 16px;
-  border-radius: 999px;
 }
 
 /* La stessa X del menu: .orb-x fornisce target 44x44 senza disegnare un bottone. */
@@ -13293,8 +13273,8 @@ button.plan-create-remove-exercise.badge-delete {
     padding-inline: 14px;
   }
   .plan-create-exercise-body { padding-inline: 14px; }
-  .plan-create-set-fields { gap: 7px; }
-  .plan-create-set-field input { padding-inline: 13px; }
+  .plan-create-set-fields { gap: 6px; }
+  .set-field input { font-size: 16px; }
 }
 
 

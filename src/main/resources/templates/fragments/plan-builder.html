@@ -363,30 +363,27 @@
                           th:text="${set.restSeconds()} + 's'">90s</span>
                 </span>
 
-                <div class="plan-set-edit"
-                     th:with="row='exercises[' + ${ex.index} + '].sets[' + ${st.index} + ']'">
-                    <input type="hidden" form="plan-save" data-plan-field="set-id"
-                           th:name="${row} + '.id'" th:value="${set.id()}">
-                    <label class="plan-set-field">
-                        <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
-                        <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
-                               th:name="${row} + '.reps'" th:value="${set.reps()}"
-                               th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
-                    </label>
-                    <label class="plan-set-field">
-                        <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                        <input type="number" min="0" max="1000" step="0.5" form="plan-save"
-                               data-plan-field="set-weight"
-                               th:name="${row} + '.weightKg'" th:value="${set.weightKg()}"
-                               th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
-                    </label>
-                    <label class="plan-set-field">
-                        <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
-                        <input type="number" min="0" max="3600" step="15" form="plan-save"
-                               data-plan-field="set-rest"
-                               th:name="${row} + '.restSeconds'" th:value="${set.restSeconds()}"
-                               th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
-                    </label>
+                <!--/*
+                  ---------- una scatola per valore, la stessa della seduta ----------
+
+                  Erano tre pastiglie con l'etichetta sopra. Nella seduta - cioe' nella schermata in
+                  cui quegli stessi tre numeri si leggono mentre ci si allena - sono invece tre
+                  scatole con il numero grande e la didascalia sotto, e quella e' la forma chiesta
+                  anche qui: "in visualizza e crea esercizi le input devono avere questa forma".
+
+                  Le classi sono quelle della seduta (.set-field, .set-field-name), non copie: il
+                  numero di una serie si disegna in un modo solo, che la serie la si stia scrivendo
+                  o eseguendo.
+
+                  NIENTE SEGNAPOSTO per il nome del campo: qui il valore c'e' quasi sempre - arriva
+                  dalla scheda - e un segnaposto sparisce appena il campo e' pieno. Restavano tre
+                  numeri nudi e bisognava indovinare quale fosse quale. La didascalia sta sotto, e
+                  resta.
+                */-->
+                <div class="plan-set-edit">
+                    <th:block th:replace="~{fragments/plan-builder :: savedSetFields(
+                            'exercises[' + ${ex.index} + '].sets[' + ${st.index} + ']', ${set})}">
+                    </th:block>
                 </div>
             </li>
         </ul>
@@ -438,24 +435,8 @@
                 </span>
             </div>
             <div class="plan-set-edit">
-                <input type="hidden" form="plan-save" data-plan-field="set-id" value="">
-                <label class="plan-set-field">
-                    <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
-                    <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
-                           th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
-                </label>
-                <label class="plan-set-field">
-                    <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                    <input type="number" min="0" max="1000" step="0.5" form="plan-save"
-                           data-plan-field="set-weight"
-                           th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
-                </label>
-                <label class="plan-set-field">
-                    <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
-                    <input type="number" min="0" max="3600" step="15" form="plan-save"
-                           data-plan-field="set-rest"
-                           th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
-                </label>
+                <th:block th:replace="~{fragments/plan-builder :: savedSetFields(null, null)}">
+                </th:block>
             </div>
         </li>
     </template>
@@ -608,24 +589,75 @@
         </button>
     </div>
     <div class="plan-create-set-fields">
-        <label class="plan-create-set-field">
-            <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
+        <label class="set-field">
             <input type="text" name="setReps" maxlength="20" autocomplete="off"
+                   inputmode="numeric"
                    th:attr="aria-label=#{plan.field.reps}">
+            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
         </label>
-        <label class="plan-create-set-field">
-            <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
+        <label class="set-field">
             <input type="number" name="setWeightKg" min="0" max="1000" step="0.5"
                    inputmode="decimal"
-                   th:attr="placeholder=#{plan.field.weight}, aria-label=#{plan.field.weight}">
+                   th:attr="aria-label=#{plan.field.weight}">
+            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
         </label>
-        <label class="plan-create-set-field">
-            <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
+        <label class="set-field">
             <input type="number" name="setRestSeconds" min="0" max="3600" step="1"
                    inputmode="numeric"
                    th:attr="aria-label=#{plan.field.rest}">
+            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
         </label>
     </div>
+</th:block>
+
+<!--/*
+  ---------- i tre valori di una serie salvata, scritti una volta sola ----------
+
+  La riga viva e lo stampo che il "+" clona erano due copie dello stesso markup, e lo stampo e'
+  quello che nessuno guarda: e' dentro a un <template>, che non si disegna. E' la forma in cui due
+  righe smettono di somigliarsi senza che niente vada rosso, ed e' gia' successo nella creazione
+  guidata, dove le copie erano tre.
+
+  UNA SCATOLA PER VALORE, con la didascalia sotto: le stesse classi della seduta (.set-field,
+  .set-field-name), dove quegli stessi tre numeri si leggono mentre ci si allena. "In visualizza e
+  crea esercizi le input devono avere questa forma". Erano tre pastiglie con l'etichetta sopra.
+
+  E NIENTE SEGNAPOSTO per il nome del campo: qui il valore c'e' quasi sempre, e un segnaposto
+  sparisce appena il campo e' pieno - restavano tre numeri nudi da indovinare. La didascalia sta
+  sotto, e resta anche a campo pieno.
+
+  row a null vuol dire "sei uno stampo": niente name, niente value, e i nomi glieli mette app.js
+  rinumerando. I parametri sono nominali, e questo frammento e' incluso da dentro a una pagina e mai
+  restituito da un controller - un nome di vista con dei parametri e' un 500 (vedi CLAUDE.md).
+*/-->
+<th:block th:fragment="savedSetFields(row, set)">
+    <input type="hidden" form="plan-save" data-plan-field="set-id"
+           th:attr="name=${row} != null ? ${row} + '.id' : null"
+           th:value="${set?.id()}">
+    <label class="set-field">
+        <input type="text" maxlength="20" inputmode="numeric" form="plan-save"
+               data-plan-field="set-reps"
+               th:attr="name=${row} != null ? ${row} + '.reps' : null,
+                        aria-label=#{plan.field.reps}"
+               th:value="${set?.reps()}">
+        <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
+    </label>
+    <label class="set-field">
+        <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+               data-plan-field="set-weight"
+               th:attr="name=${row} != null ? ${row} + '.weightKg' : null,
+                        aria-label=#{plan.field.weight}"
+               th:value="${set?.weightKg()}">
+        <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
+    </label>
+    <label class="set-field">
+        <input type="number" min="0" max="3600" step="15" form="plan-save"
+               data-plan-field="set-rest"
+               th:attr="name=${row} != null ? ${row} + '.restSeconds' : null,
+                        aria-label=#{plan.field.rest}"
+               th:value="${set?.restSeconds()}">
+        <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
+    </label>
 </th:block>
 
 </body>

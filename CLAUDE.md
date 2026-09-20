@@ -355,6 +355,14 @@ compositor, which mobile browsers reposition a frame late during a scroll — th
 `BottomBarAndSavedTest` guards it, and it stopped a redesign that skewed the bar itself. Decoration
 that needs a transform goes on `.bottom-bar::before`, which is not fixed.
 
+**Deleting one selector from a grouped rule leaves its neighbour without a block.**
+`.plan-edit-field, .plan-set-field { ... }` — remove the second and the declarations go with it, so
+`.plan-edit-field,` stays dangling and swallows the *next* rule, which then belongs to both. The
+braces stay balanced, nothing errors, no test goes red, and the page renders: the name field simply
+loses its padding and the text sits outside the pill. Same for `.plan-edit-field input,
+.plan-set-field input`, one rule further down. When a class leaves a shared selector list, check
+what the list is attached to — and give what remains its own block.
+
 **A key that counts needs `choice`, not `{0}`.** "Restano 1 sedute" reached production; so nearly did
 "fra 1 giorni" on the home and "Corsa 1 sedute" in a coach summary. Any message whose argument is a
 count reaches 1 on somebody's screen, and the agreement belongs in the bundle

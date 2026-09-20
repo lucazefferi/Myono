@@ -9626,3 +9626,40 @@ era rumore: adesso i due moduli dicono `plan.set.add` come la scheda.
 partire da* `name=`: `th:attr` scrive i suoi attributi in coda, quindi il `value` può benissimo
 stare prima del `name`, e la fetta non lo vedeva più. È la trappola delle verifiche di assenza vista
 dall'altro lato — la fetta va presa sulla cosa di cui si parla, che lì è l'`<input>` intero.
+
+---
+
+## 2026-09-20 (76) — Un numero di una serie si disegna come nella seduta, ovunque lo si scriva
+
+I tre valori di una serie erano tre pastiglie con l'etichetta sopra nella scheda e nella creazione,
+e tre **scatole con il numero grande e la didascalia sotto** nella seduta — cioè nella schermata in
+cui quegli stessi tre numeri si leggono davvero, con il telefono appoggiato da qualche parte e le
+mani occupate. *"In visualizza e crea esercizi le input devono avere questa forma"*, con la
+schermata della seduta allegata.
+
+Vince la seduta, e le classi sono le sue — `.set-field`, `.set-field-name` — non copie con un altro
+nome. La testa della riga resta com'era: il numero della serie a sinistra, la crocetta a destra,
+nome e nota sopra.
+
+**Niente segnaposto per il nome del campo.** È la ragione per cui la seduta è fatta così, ed è
+scritta lì: un segnaposto sparisce appena il campo ha un valore, e qui il valore c'è quasi sempre —
+arriva dalla scheda, o dalla proposta di Hybrx. Restavano tre numeri nudi e bisognava indovinare
+quale fosse quale. La didascalia sta sotto e resta a campo pieno, e toccarla mette a fuoco il campo
+perché è dentro alla `<label>`.
+
+**I tre valori di una serie salvata sono adesso un frammento solo** (`savedSetFields(row, set)`): la
+riga viva e lo stampo che il «+» clona erano due copie, e lo stampo vive dentro a un `<template>`,
+che non si disegna — è la copia che nessuno guarda. Stessa medicina della voce precedente, stesso
+motivo.
+
+**Il difetto trovato rendendo, non leggendo.** `.plan-set-field` stava in un elenco di selettori
+insieme a `.plan-edit-field`; togliendo il primo se n'è andato anche il blocco, e `.plan-edit-field,`
+è rimasto appeso alla regola successiva, che se l'è presa. Le graffe restano pari, nessuna prova
+diventa rossa, e la pagina **si disegna**: solo che il campo del nome perde il riempimento e il testo
+esce dalla pastiglia. Si è visto guardando lo screenshot, non il diff — che è la regola scritta in
+`CLAUDE.md` per le icone e vale identica qui. Adesso è una trappola in quel file, e
+`PlanExerciseFoldStyleTest` controlla che le tre regole coinvolte abbiano ancora un blocco tutto
+loro.
+
+**Ripulito:** `.plan-set-field`, `.plan-create-set-field` e le sue due regole di contorno — la
+pastiglia arrotondata e l'etichetta stretta — che erano il disegno vecchio.

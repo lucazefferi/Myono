@@ -75,6 +75,43 @@ class PlanExerciseFoldStyleTest {
                 .contains("rotate(-135deg)");
     }
 
+    /**
+     * Il nome e la nota di un esercizio aperto hanno ancora il loro disegno.
+     *
+     * <p>Esiste per un difetto che non si vede da nessuna parte. {@code .plan-edit-field} stava in
+     * un elenco di selettori insieme a {@code .plan-set-field}; togliendo il secondo se n'è andato
+     * anche il blocco, e il primo è rimasto appeso alla regola successiva — che se l'è presa. Le
+     * graffe restano pari, nessuna prova diventa rossa, e la pagina <b>si disegna</b>: solo che il
+     * campo del nome perde il suo riempimento e il testo esce dalla pastiglia.
+     *
+     * <p>La regola generale, che vale per qualunque foglio di stile: <b>togliere un selettore da un
+     * elenco lascia il vicino senza blocco</b>. Qui si controlla che i due che contano abbiano
+     * ancora il proprio.
+     */
+    @Test
+    @DisplayName("il campo del nome e la sua etichetta hanno ancora un blocco tutto loro")
+    void theExerciseFieldKeepsItsOwnRule() throws IOException {
+        String css = read(CSS);
+
+        assertThat(rule(css, ".plan-edit-field {"))
+                .as("la <label> che avvolge nome e nota")
+                .contains("display: grid")
+                .contains("margin: 0");
+        assertThat(rule(css, ".plan-edit-field input {"))
+                .as("e il campo dentro, che prende tutta la riga")
+                .contains("width: 100%");
+        assertThat(rule(css, ".plan-field-label {"))
+                .as("l'etichetta sopra al campo, che era quella che si e' presa il blocco altrui")
+                .contains("font-family: var(--cond)");
+    }
+
+    /** Il corpo di una regola, dalla graffa aperta alla chiusa. */
+    private static String rule(String css, String selector) {
+        int start = css.indexOf(selector);
+        assertThat(start).as(selector + " esiste come regola sua").isGreaterThan(0);
+        return css.substring(start, css.indexOf('}', start));
+    }
+
     @Test
     @DisplayName("edit actions no longer replace or cover the Collapse control")
     void editActionsLiveInTheOpenBody() throws IOException {

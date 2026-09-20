@@ -24,6 +24,17 @@ class PlanCreateWizardTest {
     private static final Path SERVICE =
             Path.of("src/main/java/app/hybrx/service/TrainingPlanService.java");
 
+    /**
+     * Il markup senza i suoi commenti.
+     *
+     * <p>Una verifica di assenza inciampa sul commento che SPIEGA l'assenza: e' la trappola scritta
+     * in CLAUDE.md, e qui il commento sopra i campi nomina proprio i segnaposto per dire perche'
+     * non ci sono.
+     */
+    private static String withoutMarkupComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", "");
+    }
+
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
@@ -147,40 +158,49 @@ class PlanCreateWizardTest {
     }
 
     /**
-     * I tre campi di una serie stanno in fila, con l'etichetta sopra e la pastiglia sotto.
+     * I tre valori stanno su una riga sola, e ognuno dice il proprio nome.
      *
-     * <p><b>Chiesto così</b>, con una schermata: <i>"quando sto inserendo gli esercizi le input
-     * devono essere allineate in questo modo"</i>. Prima l'etichetta stava <em>dentro</em> alla
-     * pastiglia come suffisso, ed è per quello che i tre campi non ci stavano in fila: su una
-     * colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li prendeva l'etichetta,
-     * quindi le ripetizioni si prendevano una riga tutta loro e carico e recupero stavano sotto.
+     * <p>Il suffisso stava <b>dentro</b> alla pastiglia, e per questo tre campi in fila non ci
+     * stavano: su una colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li
+     * prendeva l'etichetta, quindi le ripetizioni si prendevano una riga tutta loro e carico e
+     * recupero stavano sotto. Poi l'etichetta è passata sopra al campo, e adesso è una didascalia
+     * <b>sotto</b> al valore, dentro a una scatola: <i>"in visualizza e crea esercizi le input
+     * devono avere questa forma"</i>, cioè quella della seduta.
      *
-     * <p>La prova guarda la <b>proprietà</b> e non i nomi vecchi: tre colonne uguali, la pastiglia
-     * arrotondata come ogni altro campo dell'applicazione, e nessun residuo del suffisso interno —
-     * che è la cosa che verrebbe rimessa per prima da chi non sa perché se n'è andato.
+     * <p>La prova guarda la <b>proprietà</b> e non i nomi vecchi: tre scatole che si dividono la
+     * riga in parti uguali, ognuna con il proprio nome scritto, e quel nome mai affidato a un
+     * segnaposto — che è la cosa che verrebbe rimessa per prima da chi non sa perché se n'è andata,
+     * e che sparisce appena il campo ha un valore. Qui il valore arriva scritto dalla proposta di
+     * Hybrx, quindi sparirebbe subito.
      */
     @Test
-    @DisplayName("tre campi in fila, etichetta sopra, e niente piu' suffisso dentro la pastiglia")
-    void theThreeSetFieldsSitInOneRowWithTheirLabelAbove() throws IOException {
+    @DisplayName("tre scatole in fila, ognuna col suo nome sotto e non nel segnaposto")
+    void theThreeSetFieldsSitInOneRowEachNamed() throws IOException {
         String html = read(STEPS);
         String css = read(CSS);
 
         assertThat(html)
-                .contains("class=\"plan-create-set-field\"")
-                .as("l'etichetta e' quella delle altre carte, sopra al campo")
-                .contains("<span class=\"plan-field-label\" th:text=\"#{plan.field.rest}\"");
+                .as("le scatole della seduta, non una copia con un altro nome")
+                .contains("class=\"set-field\"")
+                .contains("<span class=\"set-field-name\" th:text=\"#{plan.field.restShort}\"");
 
-        // La regola e' passata sui campi, perche' la riga adesso porta anche la sua testa - il
-        // numero della serie e la crocetta - come una serie di una scheda salvata.
+        // Il nome del campo non e' un segnaposto: su una proposta i campi arrivano pieni.
+        assertThat(withoutMarkupComments(html))
+                .doesNotContain("placeholder=#{plan.field.reps}")
+                .doesNotContain("placeholder=#{plan.field.weight}")
+                .doesNotContain("placeholder=#{plan.field.rest}");
+
+        // La fila e' una flex, e le tre parti uguali le fa .set-field con flex: 1 1 0.
         int regola = css.indexOf(".plan-create-set-fields {");
         assertThat(regola).isGreaterThan(0);
-        String colonne = css.substring(regola, css.indexOf('}', regola));
-        assertThat(colonne.split("minmax\\(0,", -1).length - 1)
-                .as("tre colonne, e nessuna che si allarghi oltre il suo contenuto")
-                .isEqualTo(3);
-        assertThat(css)
-                .contains(".plan-create-set-field input {")
-                .contains("border-radius: 999px;");
+        assertThat(css.substring(regola, css.indexOf('}', regola)))
+                .as("una fila, non una griglia di colonne di misure diverse")
+                .contains("display: flex");
+        int scatola = css.indexOf(".set-field {");
+        assertThat(css.substring(scatola, css.indexOf('}', scatola)))
+                .as("flex: 1 1 0 con min-width: 0 e' quello che le rende uguali")
+                .contains("flex: 1 1 0")
+                .contains("min-width: 0");
 
         // I commenti si tolgono: quello sopra la regola SPIEGA che il suffisso stava dentro, quindi
         // lo nomina. E' la trappola scritta in CLAUDE.md, e morde sulle verifiche di assenza.
