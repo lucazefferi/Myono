@@ -84,12 +84,11 @@ class LoadTrendViewTest {
      * grafico la usi davvero, perché una vista che torna a una spezzata non lo dice a nessuno.
      */
     @Test
-    @DisplayName("il disegno e' una curva, sul grafico grande e sulla miniatura")
-    void bothChartsAreCurves() {
+    @DisplayName("il disegno del foglio e' una curva")
+    void theChartIsACurve() {
         LoadTrendView t = trend("60", "62.5", "65", "70");
 
         assertThat(t.path()).startsWith("M ").contains(" C ");
-        assertThat(t.sparkPath()).startsWith("M ").contains(" C ");
         assertThat(t.dots()).hasSize(4);
         assertThat(t.lastDot()).isEqualTo(t.dots().get(3));
     }

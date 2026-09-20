@@ -63,6 +63,18 @@ public enum SportType {
         return sportSuffix != null && CON_SAGOMA.contains(sportSuffix);
     }
 
+    /**
+     * Il nome dell'icona per una disciplina, o il segno generico dove una sagoma non c'è.
+     *
+     * <p>Sta qui perché lo leggono tre schermate — lo storico, la carta dell'ultima sessione e il
+     * riepilogo di giornata — e tre copie della stessa riga restano uguali solo finché nessuno
+     * tocca la prima.
+     */
+    public static String iconFor(String sportSuffix) {
+        String suffix = sportSuffix == null ? null : sportSuffix.toLowerCase(Locale.ROOT);
+        return hasSilhouette(suffix) ? "sport-" + suffix : "session";
+    }
+
     public String id() {
         return name();
     }

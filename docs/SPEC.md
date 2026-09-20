@@ -412,6 +412,11 @@ informativo senza vendor lock-in.
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
   «altro», che non nominano una disciplina, tengono il segno generico.
+  > **[v1.5] (2026-09-25)** La sagoma è **accesa nel colore della disciplina**, e la stessa sagoma
+  > colorata sta anche sulla **carta dell'ultima sessione** in home, che disegnava una linea di
+  > battito per tutto: *"anche qui devi usare icone in base alla disciplina e devono essere
+  > colorate"*. Il colore è il terzo strato dopo la sagoma e la parola, quindi nessuno deve
+  > riconoscere una disciplina dal colore — che è la condizione per poterlo usare.
 - **[v1.4] (2026-09-25) Quando il coach consiglia di salire di carico: doppia progressione.** Il
   consiglio arriva quando nell'ultima seduta di quell'esercizio sono state **chiuse tutte le
   ripetizioni previste su tutte le serie previste**, e l'incremento è il passo abituale
@@ -420,8 +425,15 @@ informativo senza vendor lock-in.
   o 5 su 5 e nessun consiglio, per nessun esercizio. Dove la scheda non prevede le ripetizioni non
   si consiglia niente — non c'è un bersaglio da centrare — e non c'è nessun ripiego a cadenza.
 - **[v1.4] (2026-09-25) Trend carichi per esercizio.** Sulla riga del nome di ogni esercizio c'è
-  una miniatura dell'andamento dei carichi con lo scarto dall'inizio, e una voce sotto le serie apre
-  il foglio: il grafico per esteso e l'elenco seduta per seduta. **Il punto di ogni seduta è la
+  lo scarto dei carichi dall'inizio, e una voce sotto le serie apre il foglio: il grafico per esteso
+  e l'elenco seduta per seduta.
+  > **[v1.5] (2026-09-25)** Sulla riga del nome c'era anche una **miniatura** della curva, larga
+  > ottantaquattro pixel: è stata tolta ovunque, e la regola vale per qualsiasi titolo —
+  > *"il trend nei titoli deve avere solo il numero tipo 8,5 kg, non la riga gialla, altrimenti i
+  > titoli lunghi vanno troppo a capo, questa regola vale ovunque"*. La curva resta nel foglio.
+  > La voce **apre lo stesso foglio anche da «modifica scheda»** e dalla scheda in lettura, e non
+  > più solo dal tracker: l'esercizio è identificato dalla voce di scheda in tutti i casi, quindi
+  > il conto è uno solo e le pagine non possono dire due cose diverse. **Il punto di ogni seduta è la
   serie più pesante fra quelle spuntate, con le sue ripetizioni accanto** — un numero misurato, non
   un massimale stimato — e lo stesso esercizio si riconosce fra sedute diverse dalla voce di scheda
   da cui viene. Serve almeno una seconda seduta perché compaia. I grafici periodizzati sono curve

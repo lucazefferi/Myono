@@ -518,13 +518,21 @@
               La geometria arriva gia' calcolata dal servizio: una lettura sola per tutta la
               schermata, non una per carta.
             */-->
+            <!--/*
+              SOLO IL NUMERO sulla riga del nome: "il trend nei titoli deve avere solo il numero
+              tipo 8,5 kg, non la riga gialla, altrimenti i titoli lunghi vanno troppo a capo, e
+              questa regola vale ovunque".
+
+              La miniatura era larga ottantaquattro pixel e li toglieva al nome, che su
+              "Distensioni sopra la testa con manubri" vuol dire due righe in piu' per un disegno
+              che dice meno della cifra che ha accanto. La curva resta dove si guarda davvero: nel
+              foglio che si apre.
+
+              Solo dove un andamento c'e' - almeno due sedute - perche' uno scarto calcolato su una
+              seduta sola non e' uno scarto.
+            */-->
             <span class="session-trend" th:if="${trends != null and trends[exercise.id()] != null}"
                   th:with="trend=${trends[exercise.id()]}" aria-hidden="true">
-                <svg class="trend-spark" viewBox="0 0 108 26" focusable="false">
-                    <path class="trend-line" fill="none" th:attr="d=${trend.sparkPath()}"/>
-                    <circle class="trend-dot is-last" r="3"
-                            th:attr="cx=${trend.lastSparkDot().x()}, cy=${trend.lastSparkDot().y()}"/>
-                </svg>
                 <span class="trend-delta" th:if="${trend.isUp()}"
                       th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">+10 kg</span>
                 <span class="trend-delta is-down" th:if="${trend.isDown()}"

@@ -33,8 +33,12 @@
                     <span class="plan-card-name">
                         <!--/* La sagoma della disciplina, la stessa che si vede dove le
                              discipline si scelgono: quale sia lo dice la riga, perche' e' una
-                             regola sui dati - "fagli mettere queste icone nello storico". */-->
-                        <span th:replace="~{fragments/icons :: icon(${workout.iconName()})}"></span>
+                             regola sui dati - "fagli mettere queste icone nello storico". Accesa
+                             nel colore della disciplina, che e' il terzo strato dopo la sagoma e
+                             la parola: "devono essere colorate". */-->
+                        <span class="sport-ink" th:attr="data-sport=${workout.sportSuffix()}">
+                            <th:block th:replace="~{fragments/icons :: icon(${workout.iconName()})}"></th:block>
+                        </span>
                         <!--/* The athlete's own title for the activity when they gave it one, and
                              the sport's name when they did not. Lower-cased for the key, because
                              the column stores RUNNING and the bundle is keyed sport.running. */-->

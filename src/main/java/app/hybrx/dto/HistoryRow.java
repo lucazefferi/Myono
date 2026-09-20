@@ -78,6 +78,18 @@ public record HistoryRow(
     }
 
     /**
+     * La disciplina in minuscolo, che è anche il nome del colore con cui l'icona si accende.
+     *
+     * <p>Il colore è un terzo strato sopra due che ci sono già — la sagoma e la parola accanto —
+     * quindi nessuno deve riconoscere una disciplina dal colore: <i>"anche qui devi usare icone in
+     * base alla disciplina e devono essere colorate"</i>.
+     */
+    public String sportSuffix() {
+        return isGym() ? "strength"
+                : sport == null ? "" : sport.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /**
      * L'icona della riga: la sagoma della disciplina.
      *
      * <p><i>"Fagli mettere queste icone nello storico, al posto di queste."</i> Ogni riga portava
@@ -105,12 +117,10 @@ public record HistoryRow(
         if (isGym()) {
             return "sport-strength";
         }
-        String disciplina = sport == null ? null : sport.toLowerCase(java.util.Locale.ROOT);
-        // L'elenco delle sagome sta sulla disciplina: e' un fatto suo, e la legenda del volume
-        // legge lo stesso. Due copie restano uguali solo finche' nessuno tocca la prima.
-        return app.hybrx.model.SportType.hasSilhouette(disciplina)
-                ? "sport-" + disciplina
-                : "session";
+        // La regola sta sulla disciplina: e' un fatto suo, e la leggono anche la carta dell'ultima
+        // sessione e la legenda del volume. Due copie restano uguali solo finche' nessuno tocca la
+        // prima.
+        return app.hybrx.model.SportType.iconFor(sport);
     }
 
     /**

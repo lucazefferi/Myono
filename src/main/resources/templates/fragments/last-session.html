@@ -107,7 +107,13 @@
 
     <div class="card-head">
         <div class="card-title-row">
-            <span th:replace="~{fragments/icons :: icon('session')}"></span>
+            <!--/* La sagoma della disciplina, accesa nel suo colore: "anche qui devi usare icone
+                 in base alla disciplina e devono essere colorate". Il colore e' il terzo strato -
+                 la sagoma e la parola accanto dicono gia' tutto - quindi nessuno deve riconoscere
+                 una disciplina dal colore, che e' la condizione per poterlo usare. */-->
+            <span class="sport-ink" th:attr="data-sport=${block.sportSuffix()}">
+                <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
+            </span>
             <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
 
             <!--/*

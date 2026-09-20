@@ -12,6 +12,10 @@
       two can never show different things.
     */-->
     <div th:replace="~{fragments/plan-builder :: builder}">Builder.</div>
+
+    <!--/* Il foglio del trend carichi arriva qui dentro su richiesta, una volta sola per la
+         pagina: lo stesso posto e lo stesso foglio della schermata dell'allenamento. */-->
+    <div id="trend-slot"></div>
     <!--/*
       NIENTE BARRA FLOTTANTE SU QUESTA PAGINA, e non e' una dimenticanza.
 

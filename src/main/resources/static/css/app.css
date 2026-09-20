@@ -12387,6 +12387,61 @@ h3.session-exercise-name {
 }
 
 /* ----------------------------------------------------------------------------
+   IL COLORE DI UNA DISCIPLINA
+
+   "Anche qui devi usare icone in base alla disciplina e devono essere colorate."
+
+   Sei tinte fisse, una per disciplina, uguali su tutte le schermate: la corsa e' rosa dovunque
+   compaia. Fisse per DISCIPLINA e non per posizione in un elenco - la legenda del volume assegna i
+   suoi colori in ordine di comparsa, ed e' giusto li' dove servono a distinguere due barre fra
+   loro, ma un colore che cambia a seconda di quante discipline hai allenato questa settimana non
+   puo' essere l'identita' di una disciplina.
+
+   IL COLORE E' IL TERZO STRATO. La sagoma dice quale disciplina e', la parola accanto la dice per
+   esteso, e il colore viene dopo: nessuno deve riconoscere una corsa dal fatto che e' rosa. E'
+   anche la condizione che rende accettabili sei tinte - a occhio distinguerle tutte e sei sotto
+   daltonismo non si puo', e infatti sotto deuteranopia la bici e la camminata si avvicinano
+   parecchio: misurato, non stimato.
+
+   Due passi per tema: sul fondo scuro le tinte neon si leggono, sul chiaro no - e' lo stesso
+   motivo per cui l'accento ha --accent-text.
+   ---------------------------------------------------------------------------- */
+:root {
+  --sport-running: #ff5c8a;
+  --sport-strength: #8b5cf6;
+  --sport-cycling: #38bdf8;
+  --sport-swimming: #10b981;
+  --sport-hiking: #f59e0b;
+  --sport-walking: #e879f9;
+}
+:root[data-theme="light"] {
+  --sport-running: #d6336c;
+  --sport-strength: #6d28d9;
+  --sport-cycling: #0369a1;
+  --sport-swimming: #047857;
+  --sport-hiking: #b45309;
+  --sport-walking: #a21caf;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --sport-running: #d6336c;
+    --sport-strength: #6d28d9;
+    --sport-cycling: #0369a1;
+    --sport-swimming: #047857;
+    --sport-hiking: #b45309;
+    --sport-walking: #a21caf;
+  }
+}
+.sport-ink { display: inline-flex; align-items: center; }
+.sport-ink .ico { display: block; }
+.sport-ink[data-sport="running"] { color: var(--sport-running); }
+.sport-ink[data-sport="strength"] { color: var(--sport-strength); }
+.sport-ink[data-sport="cycling"] { color: var(--sport-cycling); }
+.sport-ink[data-sport="swimming"] { color: var(--sport-swimming); }
+.sport-ink[data-sport="hiking"] { color: var(--sport-hiking); }
+.sport-ink[data-sport="walking"] { color: var(--sport-walking); }
+
+/* ----------------------------------------------------------------------------
    TREND CARICHI
 
    La miniatura nella riga del nome, la scritta che apre il foglio, e il foglio.
@@ -12395,13 +12450,14 @@ h3.session-exercise-name {
    distinguere due linee, e qui il titolo dice gia' cosa si sta guardando. Il verde e il rosso
    dello scarto sono gli stessi che l'applicazione usa per "bene" e "attenzione" dappertutto.
    ---------------------------------------------------------------------------- */
+/* Sulla riga del nome resta il solo numero: "il trend nei titoli deve avere solo il numero, non
+   la riga gialla, altrimenti i titoli lunghi vanno troppo a capo". La miniatura toglieva
+   ottantaquattro pixel al nome per dire meno della cifra che le stava accanto. */
 .session-trend {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   flex: 0 0 auto;
 }
-.trend-spark { display: block; width: 84px; height: 22px; overflow: visible; }
 /* La curva: due pixel, estremi e giunti arrotondati. La stessa su miniatura e grafico grande, cosi'
    il disegno piccolo e quello grande si riconoscono come la stessa cosa. */
 .trend-line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -12443,6 +12499,29 @@ h3.session-exercise-name {
 }
 .session-exercise > button.session-trend-entry .microlbl { margin: 0; }
 .session-trend-go { margin-left: auto; font-size: 17px; line-height: 1; color: var(--accent-text); }
+/* La stessa voce dentro alla carta del costruttore: li' la riga di separazione sopra c'e' gia',
+   e il selettore e' lungo per lo stesso motivo dell'altra - button[class] pesa quanto una classe
+   secca e viene dopo nel foglio. Un antenato e non un figlio diretto: il bottone sta dentro al
+   corpo della carta, non appeso al <details>, e con ">" la regola non lo prendeva - la riga usciva
+   larga quanto la parola invece che quanto la carta. */
+.plan-builder-exercise button.plan-trend-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: 14px 0 0;
+  padding: 13px 2px 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+.plan-builder-exercise button.plan-trend-entry .microlbl { margin: 0; }
+/* Nella scheda in lettura la miniatura sta in fondo alla riga del nome. */
+.plan-read-top > .session-trend { margin-left: auto; }
 
 /* Il corpo del foglio prende i sedici pixel di lato che nel check-up ogni pezzo si mette da se':
    li' l'intestazione e la barra di avanzamento hanno la loro regola, e cio' che non ce l'ha resta
@@ -12451,8 +12530,19 @@ h3.session-exercise-name {
 .trend-dialog .trend-chart,
 .trend-dialog .trend-span,
 .trend-dialog .trend-what,
+.trend-dialog .trend-empty,
 .trend-dialog .trend-rows { margin-left: 16px; margin-right: 16px; }
 .trend-dialog .trend-chart { width: calc(100% - 32px); }
+/* IL FOGLIO SENZA DATI HA COMUNQUE UN CORPO. Con dentro una riga sola, il <dialog> si stringeva
+   all'altezza di quella riga: un nastro appoggiato al bordo del telefono, con la frase schiacciata
+   contro il fondo e il titolo a filo - "quando non ci sono carichi si vede male". L'aria sotto non
+   e' decorazione: e' cio' che lo fa leggere come un foglio invece che come un avviso di sistema. */
+.trend-dialog .trend-empty {
+  margin-top: 18px;
+  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 1.55;
+}
 
 .trend-chart { display: block; width: 100%; height: auto; overflow: visible; margin-top: 6px; }
 .trend-grid { stroke: var(--line-soft); stroke-width: 1; }

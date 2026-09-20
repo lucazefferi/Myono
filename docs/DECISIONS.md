@@ -10948,3 +10948,49 @@ sarebbe dire il contrario di quello che i numeri dicono.
 Le ripetizioni sono testo libero — «8», «8-10», «max» — quindi il bersaglio è **il numero più alto**
 scritto nel campo: la doppia progressione sale quando si chiude la cima della forbice. Dove non c'è
 nessuna cifra non c'è niente da confrontare, e si resta fermi.
+
+### Nei titoli va il numero, e la disciplina si accende del suo colore
+
+Tre richieste dello stesso giro, tutte sul guardare più che sul calcolare.
+
+**La miniatura esce dai titoli.** *"Il trend nei titoli deve avere solo il numero tipo 8,5 KG non la
+riga gialla altrimenti i titoli lunghi vanno troppo a capo, questa regola vale ovunque."* La curva in
+piccolo era larga ottantaquattro pixel e li toglieva al nome: su «Distensioni sopra la testa con
+manubri» vuol dire due righe in più per un disegno che dice meno della cifra che ha accanto. Resta lo
+scarto — `+7,5 kg` — e la curva resta nel foglio, che è dove la si guarda davvero. Scritto come regola
+e non come modifica a una schermata: *"vale ovunque"*, quindi vale anche per il titolo della scheda in
+lettura, che ha gli stessi nomi e lo stesso spazio.
+
+**Il trend si apre anche da «modifica scheda».** *"Devo poter vedere il trend anche in modifica scheda
+e storico."* Lo storico ce l'aveva già senza saperlo — una seduta passata si apre con la stessa
+schermata dell'allenamento — mentre il costruttore no, ed è il posto dove si decide il carico della
+prossima volta: è lì che sapere come è andata finora serve. Stesso foglio e stesso conto, perché a
+identificare l'esercizio è la voce di scheda in tutti e due i casi; una seconda lettura scritta a
+parte sarebbe una seconda risposta alla stessa domanda, libera di non essere d'accordo con la prima.
+Il bottone sta **fuori da ogni modulo** e porta `type="button"`: qui dentro un bottone senza tipo è un
+invio del costruttore, cioè premere «trend carichi» salverebbe la scheda.
+
+**E la sagoma della disciplina è accesa del suo colore**, nello storico e sulla carta dell'ultima
+sessione in home — *"anche qui devi usare icone in base alla disciplina e devono essere colorate"* —
+dove fino a ieri c'era una linea di battito uguale per corsa, nuoto e camminata.
+
+Il colore è il **terzo strato**: la sagoma dice quale disciplina è, la parola accanto la nomina, e il
+colore arriva dopo. È questo che lo rende lecito, perché il controllo sulla palette non è pulito e non
+lo si è fatto finta: sei tinte sullo stesso fondo passano la separazione fra tinte adiacenti e il
+contrasto sul tema scuro, e **falliscono** la banda di luminosità e — su tutte le coppie, non solo le
+adiacenti — la simulazione della deuteranopia, dove camminata e ciclismo distano 0,3. Chi non
+distingue quelle due tinte legge comunque la sagoma e la parola, che è esattamente la ragione per cui
+il colore può essere l'ultimo strato e non il primo.
+
+Un dettaglio che non si vede nel diff: l'involucro colorato è uno `<span class="sport-ink">` con
+dentro un `<th:block th:replace>`, e non un `th:replace` sullo span stesso. L'elemento che porta
+`th:replace` **sparisce** e al suo posto arriva il frammento — quindi la classe e il `data-sport`
+sarebbero spariti con lui, l'icona si sarebbe disegnata, il colore no, e niente sarebbe andato in
+rosso. `TheDisciplineWearsItsColourTest` guarda proprio quello, oltre a chiedere che ogni disciplina
+con una sagoma abbia un colore in tutti e due i temi: un colore dichiarato solo sul buio è una riga
+che semplicemente non si accende.
+
+Nello stesso giro, una prova rotta da un'aggiunta e non da un errore: `SharingAWorkoutTest` ritagliava
+il blocco del tasto «condividi» fino al **primo** `</th:block>` del file, che da oggi è quello
+dell'icona, venti righe più su. È la trappola già scritta in `CLAUDE.md` — *restringi il testo che
+cerchi alla cosa di cui stai parlando* — e la chiusura adesso si cerca a partire dall'apertura.

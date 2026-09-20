@@ -34,11 +34,6 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
     private static final double TOP = 18;
     private static final double BOTTOM = 92;
 
-    /** La miniatura nella riga del nome: nessun asse, nessuna etichetta, solo l'andamento. */
-    private static final double SPARK_RIGHT = 104;
-    private static final double SPARK_TOP = 4;
-    private static final double SPARK_BOTTOM = 22;
-
     /** Una seduta: il giorno, il carico più alto e le ripetizioni di quella serie. */
     public record Session(LocalDate day, BigDecimal kg, String reps) {
 
@@ -129,11 +124,6 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
         return SmoothPath.through(points(LEFT, RIGHT, TOP, BOTTOM));
     }
 
-    /** La curva della miniatura. */
-    public String sparkPath() {
-        return SmoothPath.through(points(2, SPARK_RIGHT, SPARK_TOP, SPARK_BOTTOM));
-    }
-
     /** I pallini del grafico grande, nello stesso ordine delle sedute. */
     public List<SmoothPath.Point> dots() {
         return points(LEFT, RIGHT, TOP, BOTTOM);
@@ -141,11 +131,6 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
 
     public SmoothPath.Point lastDot() {
         List<SmoothPath.Point> tutti = dots();
-        return tutti.get(tutti.size() - 1);
-    }
-
-    public SmoothPath.Point lastSparkDot() {
-        List<SmoothPath.Point> tutti = points(2, SPARK_RIGHT, SPARK_TOP, SPARK_BOTTOM);
         return tutti.get(tutti.size() - 1);
     }
 

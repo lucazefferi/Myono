@@ -254,6 +254,17 @@
                     <span class="plan-read-index" aria-hidden="true"
                           th:text="${ex.count}">1</span>
                     <span class="plan-read-name" th:text="${exercise.name()}">Panca piana</span>
+                    <!--/* Solo il numero, non la curva: "il trend nei titoli deve avere solo
+                         il numero, non la riga gialla, altrimenti i titoli lunghi vanno troppo a
+                         capo". La curva sta nel foglio che si apre dalla carta. */-->
+                    <span class="session-trend" aria-hidden="true"
+                          th:if="${trends != null and trends[exercise.id()] != null}"
+                          th:with="trend=${trends[exercise.id()]}">
+                        <span class="trend-delta" th:if="${trend.isUp()}"
+                              th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">+10 kg</span>
+                        <span class="trend-delta is-down" th:if="${trend.isDown()}"
+                              th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">-5 kg</span>
+                    </span>
                 </span>
 
                 <!--/*
@@ -619,6 +630,23 @@
             <span class="plan-set-more-label" th:unless="${exercise.sets().isEmpty()}"
                   th:text="#{plan.set.add}">Add set</span>
         </form>
+
+        <!--/*
+          ---------- il trend carichi, anche da qui ----------
+
+          "Devo poter vedere il trend anche in modifica scheda." Stessa voce e stesso foglio della
+          schermata dell'allenamento: a identificare l'esercizio e' la voce di scheda in tutti e due
+          i casi, quindi le due pagine non possono dire due cose diverse.
+
+          type="button" e fuori da qualunque modulo: qui dentro un bottone senza tipo sarebbe un
+          invio del costruttore, cioe' premere "trend" salverebbe la scheda.
+        */-->
+        <button class="session-trend-entry plan-trend-entry" type="button"
+                th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/trend'}"
+                hx-target="#trend-slot" hx-swap="innerHTML">
+            <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+            <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+        </button>
         </div>
     </details>
 

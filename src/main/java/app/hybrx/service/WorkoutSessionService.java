@@ -544,6 +544,62 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Gli andamenti di una scheda, per voce di scheda: quello che serve alla pagina della scheda e
+     * al foglio «Modifica scheda».
+     *
+     * <p><i>"Devo poter vedere il trend anche in modifica scheda e storico."</i> È la stessa
+     * lettura che fa la schermata dell'allenamento — un {@code GROUP BY} solo per tutti gli
+     * esercizi — cambia solo la chiave: lì la riga della seduta, qui la voce della scheda, perché è
+     * quello che le due pagine hanno in mano mentre disegnano.
+     *
+     * @return una voce per ogni esercizio con almeno due sedute alle spalle
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, LoadTrendView> loadTrendsOfPlan(UUID userId, UUID planId,
+            Map<UUID, String> nomiPerVoce) {
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        Map<UUID, List<LoadPoint>> perVoce = sessions
+                .loadTrendOfPlan(userId, planId, PageRequest.of(0, TREND_ROWS))
+                .stream()
+                .collect(java.util.stream.Collectors.groupingBy(LoadPoint::planExerciseId));
+
+        Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
+        perVoce.forEach((planExerciseId, punti) -> {
+            String nome = nomiPerVoce.get(planExerciseId);
+            if (nome == null) {
+                return;
+            }
+            List<LoadTrendView.Session> sedute = punti.stream()
+                    .sorted(java.util.Comparator.comparing(LoadPoint::when))
+                    .skip(Math.max(0, punti.size() - TREND_SESSIONS))
+                    .map(punto -> new LoadTrendView.Session(
+                            java.time.LocalDate.ofInstant(punto.when(), zone), punto.kg(), null))
+                    .toList();
+            LoadTrendView trend = new LoadTrendView(nome, sedute);
+            if (trend.hasTrend()) {
+                trends.put(planExerciseId, trend);
+            }
+        });
+        return trends;
+    }
+
+    /**
+     * L'andamento di una voce di scheda, con le ripetizioni: il foglio aperto dalla scheda.
+     *
+     * <p>Lo stesso di quello aperto dalla seduta, per lo stesso esercizio — è la stessa voce di
+     * scheda a identificarlo — ed è il motivo per cui il conto sta in un posto solo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LoadTrendView> loadTrendOfPlanExercise(UUID userId, UUID planId,
+            UUID planExerciseId) {
+        return plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.getExercises().stream()
+                        .filter(exercise -> exercise.getId().equals(planExerciseId))
+                        .findFirst())
+                .map(exercise -> conStorico(userId, exercise.getId(), exercise.getName()));
+    }
+
+    /**
      * Lo stesso andamento per un esercizio solo, con le ripetizioni di ogni serie più pesante: è il
      * foglio che si apre dalla scritta sotto la carta.
      *
@@ -563,16 +619,17 @@ public class WorkoutSessionService {
                     if (exercise.getPlanExerciseId() == null) {
                         return new LoadTrendView(exercise.getExerciseName(), List.of());
                     }
-                    return conStorico(userId, exercise);
+                    return conStorico(userId, exercise.getPlanExerciseId(),
+                            exercise.getExerciseName());
                 });
     }
 
     /** Le sedute di un esercizio che la scheda nomina, con la serie più pesante di ognuna. */
-    private LoadTrendView conStorico(UUID userId, WorkoutExerciseLog exercise) {
+    private LoadTrendView conStorico(UUID userId, UUID planExerciseId, String nome) {
         java.time.ZoneId zone = clock.zoneOf(userId);
         Map<java.time.LocalDate, LoadSet> piuPesante = new java.util.LinkedHashMap<>();
         for (LoadSet riga : sessions.loadHistoryOfExercise(userId,
-                exercise.getPlanExerciseId(), PageRequest.of(0, TREND_ROWS))) {
+                planExerciseId, PageRequest.of(0, TREND_ROWS))) {
             java.time.LocalDate giorno = java.time.LocalDate.ofInstant(riga.when(), zone);
             LoadSet tenuta = piuPesante.get(giorno);
             if (tenuta == null || riga.kg().compareTo(tenuta.kg()) > 0) {
@@ -585,7 +642,7 @@ public class WorkoutSessionService {
                 .map(voce -> new LoadTrendView.Session(voce.getKey(),
                         voce.getValue().kg(), voce.getValue().reps()))
                 .toList();
-        return new LoadTrendView(exercise.getExerciseName(), sedute);
+        return new LoadTrendView(nome, sedute);
     }
 
     /**

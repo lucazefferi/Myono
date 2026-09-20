@@ -80,9 +80,15 @@ class TheLoadTrendOpensFromTheCardTest {
                 .contains("hx-target=\"#trend-slot\"");
     }
 
+    /**
+     * <b>Sulla riga del nome c'è solo il numero.</b> <i>"Il trend nei titoli deve avere solo il
+     * numero tipo 8,5 kg, non la riga gialla, altrimenti i titoli lunghi vanno troppo a capo, e
+     * questa regola vale ovunque."</i> La miniatura era larga ottantaquattro pixel e li toglieva al
+     * nome; la curva sta nel foglio, dove si guarda davvero.
+     */
     @Test
-    @DisplayName("la miniatura sta sulla riga del nome, con lo scarto")
-    void theSparkSitsOnTheNameRow() {
+    @DisplayName("nel titolo c'e' lo scarto e basta, niente curva")
+    void onlyTheNumberSitsOnTheNameRow() {
         String html = card(true);
         // La testa della CARTA dell'esercizio: la pagina ne ha altre - la piega "quando si e'
         // svolto" e' un <summary> pure lei, e viene prima.
@@ -91,12 +97,12 @@ class TheLoadTrendOpensFromTheCardTest {
                 html.indexOf("</summary>", carta));
 
         assertThat(testa)
-                .as("miniatura e scarto sulla riga del nome")
+                .as("lo scarto, sulla riga del nome")
                 .contains("class=\"session-trend\"")
-                .contains("trend-spark")
                 .contains("+10 kg")
-                .as("ed e' una curva anche in piccolo")
-                .contains("<path class=\"trend-line\" fill=\"none\" d=\"M ");
+                .as("e nessun disegno che rubi spazio al nome")
+                .doesNotContain("<svg")
+                .doesNotContain("trend-line");
     }
 
     /**
@@ -115,8 +121,8 @@ class TheLoadTrendOpensFromTheCardTest {
         assertThat(html)
                 .as("la voce c'e' comunque")
                 .contains("session-trend-entry")
-                .as("la miniatura no: niente curva senza almeno due sedute")
-                .doesNotContain("trend-spark");
+                .as("e senza andamento non c'e' nemmeno il numero")
+                .doesNotContain("trend-delta");
     }
 
     /** E il foglio, aperto senza dati, dice cosa serve perché il grafico cominci. */
@@ -184,6 +190,72 @@ class TheLoadTrendOpensFromTheCardTest {
                 .as("la freccia e' disegnata con due segmenti, non ricalcata a occhio")
                 .contains("th:case=\"'raise'\"")
                 .contains("M12 19V5");
+    }
+
+    /**
+     * <b>Anche da «modifica scheda», e dalla stessa voce.</b> <i>"Devo poter vedere il trend anche
+     * in modifica scheda e storico."</i> Lo storico ce l'aveva già — una seduta passata si apre con
+     * la stessa schermata dell'allenamento — mentre il costruttore no, ed è il posto dove si decide
+     * il carico della prossima volta: è lì che sapere come è andata finora serve davvero.
+     *
+     * <p>Stessa regola del modulo: un bottone dentro al costruttore è un invio, quindi premere
+     * «trend carichi» avrebbe salvato la scheda.
+     */
+    @Test
+    @DisplayName("la voce c'e' anche nel costruttore, fuori da ogni modulo")
+    void theBuilderHasTheEntryToo() {
+        String html = scheda();
+
+        int voce = html.indexOf("plan-trend-entry");
+        assertThat(voce).as("la voce c'e'").isGreaterThan(0);
+        String bottone = html.substring(voce, html.indexOf("</button>", voce));
+        assertThat(bottone)
+                .as("non e' un invio, e chiede il foglio dove il foglio sta")
+                .contains("type=\"button\"")
+                .contains("/trend\"")
+                .contains("hx-target=\"#trend-slot\"");
+
+        String fino = html.substring(0, voce);
+        assertThat(fino.lastIndexOf("<form")).as("l'ultimo modulo aperto prima della voce...")
+                .isLessThan(fino.lastIndexOf("</form>"));
+
+        assertThat(leggi("src/main/resources/templates/plan/index.html"))
+                .as("e la pagina ha il posto dove il foglio arriva, una volta sola")
+                .contains("id=\"trend-slot\"");
+    }
+
+    /**
+     * <b>E nel titolo della scheda in lettura c'è lo scarto, non la curva.</b> <i>"Il trend nei
+     * titoli deve avere solo il numero tipo 8,5 kg, non la riga gialla, altrimenti i titoli lunghi
+     * vanno troppo a capo, e questa regola vale ovunque"</i> — quindi vale anche qui, dove i nomi
+     * degli esercizi sono gli stessi e lo spazio è lo stesso.
+     */
+    @Test
+    @DisplayName("nel titolo della scheda c'e' lo scarto e basta, niente curva")
+    void onlyTheNumberSitsOnThePlanNameRow() {
+        String html = scheda();
+
+        int riga = html.indexOf("plan-read-name");
+        String testa = html.substring(riga, html.indexOf("</span>", html.indexOf("session-trend", riga)));
+        assertThat(testa)
+                .as("lo scarto, sulla riga del nome")
+                .contains("+10 kg")
+                .as("e nessun disegno che rubi spazio al nome")
+                .doesNotContain("<svg")
+                .doesNotContain("trend-line");
+    }
+
+    private static String scheda() {
+        return render("fragments/plan-builder", "builder", ctx -> {
+            app.hybrx.dto.PlanSetView serie = new app.hybrx.dto.PlanSetView(UUID.randomUUID(),
+                    (short) 1, "8", new BigDecimal("70"), (short) 90);
+            app.hybrx.dto.PlanExerciseView esercizio = new app.hybrx.dto.PlanExerciseView(
+                    ESERCIZIO, "Panca piana", null, List.of(serie));
+            ctx.setVariable("plan", new app.hybrx.dto.TrainingPlanView(UUID.randomUUID(),
+                    "Spinta 2", null, List.of(esercizio), 1,
+                    Instant.parse("2026-09-20T17:00:00Z")));
+            ctx.setVariable("trends", Map.of(ESERCIZIO, trend(false)));
+        });
     }
 
     private static String leggi(String percorso) {
