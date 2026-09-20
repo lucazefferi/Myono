@@ -191,8 +191,14 @@ class PlanLibraryOrderTest {
                 .contains("class=\"plan-card-row plan-library-card\"")
                 .contains("class=\"plan-card-run\"")
                 .contains("class=\"btn btn-primary btn-run\"")
-                .contains("class=\"plan-card-preview\"")
+                .as("di una scheda vuota la card dice perche' non si puo' eseguire")
+                .contains("plan-card-preview-empty")
                 .doesNotContain("class=\"plan-card-delete\"");
+        assertThat(list.replaceAll("(?s)<!--.*?-->", ""))
+                .as("i primi tre nomi degli esercizi non ci sono piu': su una card larga quanto un"
+                        + " telefono uscivano tutti troncati")
+                .doesNotContain("plan-card-preview-name")
+                .doesNotContain("plan-card-preview-more");
         assertThat(css)
                 .contains(".plan-library-cards .plan-card-link::after")
                 .contains("inset: 0;")

@@ -9698,3 +9698,54 @@ di destra"*. Sei pixel più dentro.
 **Ripulito:** `.plan-add-card` e `.plan-add-open-chevron`, che era la punta condivisa con «Perché
 questa scheda» — qui il segno che dice «si apre» è il cerchio col `+`, e due segni per lo stesso
 comando sono uno di troppo.
+
+---
+
+## 2026-09-20 (78) — La libreria: il nome, «Esegui», la presa. E basta
+
+Tre correzioni su una card sola, tutte chieste guardandola.
+
+**Via i nomi degli esercizi.** Sotto al conteggio la card mostrava i primi tre, con i puntini se ce
+n'erano altri. Su una card larga quanto un telefono uscivano tutti troncati — *«Distensio… · Pie… ·
+… …»* — cioè tre mezze parole che non bastano a riconoscere la scheda e intanto tolgono aria al
+nome, che invece la riconosce da solo; e sopra c'era già il conteggio a dire quanto è grossa.
+*"Togli le anteprime degli esercizi"*. Resta la riga di una scheda **vuota**: quella non è
+un'anteprima, è il motivo per cui lì «Esegui scheda» è spento.
+
+**La presa c'è sempre, anche con una scheda sola.** Prima spariva sotto le due schede, con una
+ragione scritta: un comando che non può fare niente è un comando da spiegare. Il costo però era
+peggiore del difetto che evitava — la colonna della presa resta comunque nella griglia, quindi con
+una scheda sola «Esegui scheda» si trovava a cinquanta pixel dal bordo con accanto un vuoto, e la
+riga si rimpaginava da sola appena nasceva la seconda. *"Deve essere sempre presente anche quando
+c'è solo una scheda"*. Una presa che non ha niente da riordinare non fa danni; una riga che cambia
+forma da sola si nota.
+
+**Le due frecce invece restano condizionate**, e non è una svista: sono la strada di chi non ha
+JavaScript, e con una scheda sola non c'è né un sopra né un sotto dove mandarla — una freccia che
+punta fuori dalla lista è un bottone che fa un giro sul server per non muovere niente.
+
+**La presa passa a sinistra, e «Esegui scheda» finisce in fondo a destra.** *"L'icona per spostare
+le schede deve stare a sinistra come succede per l'elenco degli esercizi"* — è la stessa mano di una
+riga di esercizio dentro a una scheda, un livello più giù, dove la maniglia sta prima del nome. Il
+bottone ci guadagna il posto che era stato chiesto (*"metti esegui scheda più a destra"*) perché
+adesso oltre a lui non c'è più niente: prima veniva la colonna della presa, che con una scheda sola
+era per giunta vuota.
+
+Due dettagli che si vedono solo rendendo, e infatti si sono visti così.
+
+`grid-row: 1` sulla presa, e non l'automatico: il nome sta nella colonna 2, quindi un elemento che
+chiede la colonna 1 **dopo** di lui il browser lo mette sulla riga sotto. La presa finiva in basso a
+sinistra, staccata, e sembrava un'altra cosa.
+
+E senza JavaScript la presa non c'è: lì compaiono le due frecce, che sono due bottoni da
+quarantaquattro pixel in una colonna disegnata per una maniglia da ventiquattro — finivano sopra al
+nome della scheda. Un `:has(.plan-move:not([hidden]))` allarga la colonna e nasconde la maniglia, che
+del resto senza script non trascina niente; appena `app.js` nasconde le frecce il selettore smette di
+valere e la presa torna. Il dettaglio che è costato un giro: la prova era fatta con un
+`display: none` sulle frecce, mentre `app.js` usa l'**attributo** `hidden` — due modi di sparire che
+il selettore distingue, e la simulazione sbagliata mostrava una card senza maniglia.
+
+**Nota su una prova.** `PlanLibraryOrderTest` cercava `class="plan-card-preview"` **intero**, e si è
+rotta appena l'unico superstite ha avuto due classi — è la trappola scritta in `CLAUDE.md`: un
+attributo confrontato tutto si rompe il giorno che l'elemento ne guadagna una seconda. Adesso cerca
+il nome della classe dentro l'attributo, e in più controlla che i nomi degli esercizi non tornino.
