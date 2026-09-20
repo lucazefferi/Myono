@@ -123,7 +123,10 @@ class StravaWebhookRegistrarTest {
     }
 
     private static StravaProperties props() {
-        return new StravaProperties("id", "secret", "verify", "key", "https://www.strava.com");
+        // A key the cipher can use: enabled() checks its shape since the audit of September 2026
+        // (B-5), and "key" is not thirty-two base64 bytes.
+        return new StravaProperties("id", "secret", "verify",
+                java.util.Base64.getEncoder().encodeToString(new byte[32]), "https://www.strava.com");
     }
 
     private JsonNode node(long id, String callbackUrl) {

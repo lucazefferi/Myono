@@ -3,8 +3,10 @@ package app.hybrx.controller;
 import app.hybrx.service.strava.StravaProperties;
 import app.hybrx.service.strava.StravaSubscription;
 import app.hybrx.service.strava.StravaSyncService;
+import app.hybrx.util.ClientIpResolver;
 import app.hybrx.util.RateLimiter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -22,21 +24,32 @@ public class StravaWebhookController {
     private final StravaSubscription subscription;
     private final StravaSyncService sync;
     private final RateLimiter rateLimiter;
+    private final ClientIpResolver ips;
 
     public StravaWebhookController(
             StravaProperties properties, StravaSubscription subscription,
-            StravaSyncService sync, RateLimiter rateLimiter) {
+            StravaSyncService sync, RateLimiter rateLimiter, ClientIpResolver ips) {
         this.properties = properties;
         this.subscription = subscription;
         this.sync = sync;
         this.rateLimiter = rateLimiter;
+        this.ips = ips;
     }
 
     @GetMapping("/webhooks/strava")
     public ResponseEntity<Map<String, String>> verify(
             @RequestParam("hub.mode") String mode,
             @RequestParam("hub.verify_token") String token,
-            @RequestParam("hub.challenge") String challenge) {
+            @RequestParam("hub.challenge") String challenge,
+            HttpServletRequest request) {
+        // Limited per source, like the POST: this is a 200/403 oracle on the verify token, and
+        // without a ceiling a hand-picked token falls to a dictionary. The comparison is constant
+        // time, so timing tells nothing; the count is what has to be bounded. Sixty a minute is
+        // sixty times what Strava ever sends. Security audit of September 2026, B-4.
+        if (!rateLimiter.tryConsume("webhook:strava:verify:" + ips.resolve(request), 60,
+                Duration.ofMinutes(1))) {
+            return ResponseEntity.status(429).build();
+        }
         // The subscription id is not required here, and must not be: this handshake is how the
         // subscription gets created in the first place, and Strava only returns its id afterwards.
         if (!"subscribe".equals(mode) || !properties.verifyTokenMatches(token)) {

@@ -299,11 +299,32 @@ Typical Railway application variables:
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
+| `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
 
 Railway does not read the repository `.env`; set these in the service Variables tab.
+
+#### Uploads never touch the disk, and the tmpfs has a size
+
+Every multipart upload — a meal, a body, a referto — used to be written by Tomcat to
+`java.io.tmpdir` before any code of ours ran, because Boot's in-memory threshold defaults to zero
+bytes. The rule of the house and the privacy notice both say photographs are read and thrown away,
+and that was true of the database and false of the filesystem (security audit of September 2026,
+M-6). The image now points `spring.servlet.multipart.location` at `/dev/shm/hybrx-uploads` through
+`UPLOAD_TMP_DIR`, and `UploadHygieneConfig` creates the directory at start-up — a tmpfs is empty at
+every start, so a `mkdir` in the Dockerfile would do nothing. It also switches off ImageIO's disk
+cache, which copied the original photograph — EXIF and GPS included — into a temporary file before
+the re-encoding that strips them.
+
+**Watch the size.** A container's `/dev/shm` is 64 MB by default and the largest request this
+application accepts is 64 MB (`spring.servlet.multipart.max-request-size`): two large uploads at the
+same moment can fill it, and a full tmpfs fails the upload with an I/O error rather than
+falling back to disk — which is the correct direction, but it will be reported as "the photo does
+not go through". If the platform lets you size the shared memory, give it a few hundred MB; if it
+does not, lower `max-request-size` to what one upload needs. Check on a running instance with
+`df -h /dev/shm`, and confirm the spool directory exists and is empty between requests.
 
 #### Turning the plan generator off without a deploy
 
@@ -376,11 +397,16 @@ Verify in this order:
 
 ## 7. Authentication/session production settings
 
-Production session cookies are intended to be Secure, HttpOnly and SameSite=Lax. Keep TLS enabled and
-do not disable the secure-cookie setting in production.
+Production session cookies are Secure, HttpOnly and SameSite=Lax — the session cookie through
+`server.servlet.session.cookie.*`, the remember-me cookie through its own customiser (it had no
+SameSite until 2026-09-20; security audit of September 2026, M-1). Keep TLS enabled and do not
+disable the secure-cookie setting in production.
 
 "Keep me signed in" uses Spring Security persistent login tokens stored in `persistent_logins`; it is
-not a username-only signed cookie. Password changes revoke remembered sessions for that athlete.
+not a username-only signed cookie. Password changes revoke remembered sessions for that athlete, and
+so does deleting the account (that table has no foreign key, so nothing else would have). A nightly
+job at 03:55 Europe/Rome removes rows not used within `REMEMBER_ME_DAYS`, so the table and the
+cookie agree on what thirty days means.
 
 `REMEMBER_ME_DAYS` controls remembered-device lifetime. `COOKIE_SECURE` should remain true in
 production.
@@ -718,8 +744,13 @@ These are intentionally explicit so they are treated as work rather than surpris
   a distributed scheduler lock; do not scale horizontally without addressing duplicate execution.
 - **Full integration tests must be run in a Docker-capable environment** before treating a release as
   fully production-verified.
-- **Dependency/CVE scanning must remain part of release review**, including transitive Maven
-  dependencies and any suppression file.
+- **Dependency updates arrive through Dependabot** (`.github/dependabot.yml`: Maven, GitHub Actions
+  and the Docker base images, weekly). This line used to say CVE scanning "must remain part of
+  release review", a process that had been removed from CI in August 2026 and never mechanised — the
+  security audit of September 2026 (M-11) found three pinned libraries already behind and a fourth
+  never pinned. Dependabot proposes the update; the pins in `pom.xml` (Tomcat, Jackson, PostgreSQL,
+  Logback, kept by hand until Spring Boot 4) are what make it land. A full transitive scan
+  (`mvn dependency:tree -Dverbose`, or an SBOM) is still a release-review step, not automated.
 - **Strava destructive webhook hardening remains open** as described above.
 - **Privacy-policy placeholders/real provider terms must be closed** before unrestricted public
   registration.

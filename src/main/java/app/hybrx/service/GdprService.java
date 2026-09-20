@@ -27,18 +27,21 @@ public class GdprService {
     private final DashboardService dashboard;
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
+    private final app.hybrx.service.strava.StravaSyncService stravaSync;
 
     public GdprService(
             UserService users,
             AccountResetRepository reset,
             DashboardService dashboard,
             FitFileStorage storage,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            app.hybrx.service.strava.StravaSyncService stravaSync) {
         this.users = users;
         this.reset = reset;
         this.dashboard = dashboard;
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
+        this.stravaSync = stravaSync;
     }
 
     /**
@@ -105,6 +108,14 @@ public class GdprService {
         // which is recoverable. The reverse - rows gone, files orphaned - would leave health data
         // on disk belonging to nobody.
         storage.deleteAllFor(userId);
+        // Strava before the rows go, and through the same path as the Disconnect button: it revokes
+        // our authorisation on Strava's side, deletes the connection, and forgets the event receipts
+        // keyed on the athlete's Strava id - rows no cascade reaches, because they carry their id
+        // and not ours. Without this an athlete who deleted the account without pressing Disconnect
+        // first left Hybrx authorised on Strava with activity:read_all, and a register of when they
+        // had trained under a public id. Security audit of September 2026, M-3. Tolerant of there
+        // being no connection at all, which is most accounts.
+        stravaSync.disconnect(userId);
         users.deleteAccount(userId);
 
         securityLog.info("Account deleted userId={}", userId);

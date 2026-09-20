@@ -52,7 +52,11 @@ public class PasswordPolicy {
         if (password == null || password.length() < minLength) {
             return ValidationResult.failed("password.too-short");
         }
-        if (password.length() > maxLength) {
+        // Bytes, not characters: BCrypt reads the first 72 BYTES of UTF-8 and ignores the rest. A
+        // 72-character passphrase with accents is ~90 bytes, so its last dozen characters protected
+        // nothing and the password worked typed half-way - and it hit exactly the people who choose
+        // long, non-ASCII passphrases. Security audit of September 2026, B-2.
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > maxLength) {
             return ValidationResult.failed("password.too-long");
         }
         if (commonPasswords.contains(password.toLowerCase(Locale.ROOT))) {

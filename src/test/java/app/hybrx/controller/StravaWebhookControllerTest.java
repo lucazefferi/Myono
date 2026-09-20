@@ -20,7 +20,7 @@ class StravaWebhookControllerTest {
     private final StravaWebhookController controller = new StravaWebhookController(
             new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
             registeredSubscription(42L),
-            sync, new RateLimiter());
+            sync, new RateLimiter(), new app.hybrx.util.ClientIpResolver());
 
     /** Every event in these tests belongs to subscription 42 unless a test says otherwise. */
     private static StravaWebhookController.WebhookEvent event(
@@ -80,7 +80,7 @@ class StravaWebhookControllerTest {
         var noSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
                 registeredSubscription(null),
-                sync, new RateLimiter());
+                sync, new RateLimiter(), new app.hybrx.util.ClientIpResolver());
         var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30, null);
 
         assertThat(noSubscription.event(event).getStatusCode().value()).isEqualTo(403);
@@ -93,13 +93,13 @@ class StravaWebhookControllerTest {
         var beforeSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
                 registeredSubscription(null),
-                sync, new RateLimiter());
+                sync, new RateLimiter(), new app.hybrx.util.ClientIpResolver());
 
-        var accepted = beforeSubscription.verify("subscribe", "verify", "challenge-123");
+        var accepted = beforeSubscription.verify("subscribe", "verify", "challenge-123", request());
         assertThat(accepted.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(accepted.getBody()).containsEntry("hub.challenge", "challenge-123");
 
-        assertThat(beforeSubscription.verify("subscribe", "wrong", "c").getStatusCode().value())
+        assertThat(beforeSubscription.verify("subscribe", "wrong", "c", request()).getStatusCode().value())
                 .isEqualTo(403);
     }
 
@@ -109,10 +109,37 @@ class StravaWebhookControllerTest {
         var unconfigured = new StravaWebhookController(
                 new StravaProperties("client", "secret", "  ", "key", "https://www.strava.com"),
                 registeredSubscription(null),
-                sync, new RateLimiter());
+                sync, new RateLimiter(), new app.hybrx.util.ClientIpResolver());
 
-        assertThat(unconfigured.verify("subscribe", "", "c").getStatusCode().value()).isEqualTo(403);
-        assertThat(unconfigured.verify("subscribe", "  ", "c").getStatusCode().value()).isEqualTo(403);
+        assertThat(unconfigured.verify("subscribe", "", "c", request()).getStatusCode().value()).isEqualTo(403);
+        assertThat(unconfigured.verify("subscribe", "  ", "c", request()).getStatusCode().value()).isEqualTo(403);
+    }
+
+    private static org.springframework.mock.web.MockHttpServletRequest request() {
+        var request = new org.springframework.mock.web.MockHttpServletRequest();
+        request.setRemoteAddr("203.0.113.9");
+        return request;
+    }
+
+    /**
+     * <b>The handshake is an oracle on the verify token, and it is now bounded.</b> Sixty per
+     * source per minute; the sixty-first gets a 429 with nothing compared. Security audit of
+     * September 2026, B-4.
+     */
+    @Test
+    void theHandshakeIsRateLimitedPerSource() {
+        var limited = new StravaWebhookController(
+                new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
+                registeredSubscription(null), sync, new RateLimiter(),
+                new app.hybrx.util.ClientIpResolver());
+
+        for (int i = 0; i < 60; i++) {
+            assertThat(limited.verify("subscribe", "wrong", "c", request()).getStatusCode().value())
+                    .isEqualTo(403);
+        }
+        assertThat(limited.verify("subscribe", "verify", "c", request()).getStatusCode().value())
+                .as("the right token after sixty guesses is refused too: the count is what is bounded")
+                .isEqualTo(429);
     }
 
     /**

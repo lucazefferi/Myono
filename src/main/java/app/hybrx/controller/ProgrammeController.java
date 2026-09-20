@@ -292,7 +292,15 @@ public class ProgrammeController {
           e' la cosa che l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una
           ragione per non dargliela.
         */
-        java.util.UUID race = eventId;
+        // L'id che arriva dalla richiesta vale solo se la gara e' dell'atleta: due righe sotto il
+        // ramo gemello crea l'evento sotto currentUser, questo lo prendeva com'era. Non c'era un
+        // lettore di getEventId() in tutto il progetto, quindi il danno era nullo - fino al primo
+        // che lo avesse usato per stampare il nome della gara di qualcun altro. Audit di sicurezza
+        // di settembre 2026, B-1. Un id altrui diventa null e si segna una gara nuova, come se
+        // non fosse arrivato niente.
+        java.util.UUID race = events.view(currentUser.get().id(), eventId, athlete.now().today())
+                .map(found -> eventId)
+                .orElse(null);
         if (race == null) {
             race = events.markOnce(currentUser.get().id(), raceOn, marked,
                     nameFor(raceName, "programme.goal." + chosen.get().messageSuffix()),

@@ -99,6 +99,8 @@ public class NightlyJobs {
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
     private final AiCallRepository aiCalls;
+    private final app.hybrx.repository.RememberedDeviceRepository rememberedDevices;
+    private final int rememberMeDays;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
@@ -112,7 +114,10 @@ public class NightlyJobs {
             ChatCompactionService compaction,
             AiBudgetGuard budget,
             AthleteLanguage language,
-            AiCallRepository aiCalls) {
+            AiCallRepository aiCalls,
+            app.hybrx.repository.RememberedDeviceRepository rememberedDevices,
+            @org.springframework.beans.factory.annotation.Value("${app.security.remember-me-days:30}")
+            int rememberMeDays) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
@@ -125,6 +130,25 @@ public class NightlyJobs {
         this.budget = budget;
         this.language = language;
         this.aiCalls = aiCalls;
+        this.rememberedDevices = rememberedDevices;
+        this.rememberMeDays = rememberMeDays;
+    }
+
+    /**
+     * Forgets remembered devices nobody has used within the remember-me window.
+     *
+     * <p>The cookie stops being sent after thirty days; the row it pointed at did not stop existing,
+     * and it carries the athlete's email and the last time each of their devices was seen. The same
+     * number as the cookie's validity, read from the same property, so the table and the cookie
+     * agree on what "thirty days" means. Security audit of September 2026, M-2.
+     */
+    @Scheduled(cron = "${app.security.remembered-devices-purge-cron:0 55 3 * * *}", zone = "Europe/Rome")
+    public void purgeStaleRememberedDevices() {
+        int gone = rememberedDevices.deleteUnusedBefore(
+                Instant.now().minus(Duration.ofDays(rememberMeDays)));
+        if (gone > 0) {
+            log.info("Purged {} remembered devices unused for {} days", gone, rememberMeDays);
+        }
     }
 
     /**

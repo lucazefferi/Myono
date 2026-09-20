@@ -72,15 +72,19 @@ class RememberMeTest {
     }
 
     /**
-     * The cookie is a credential and is dressed as one.
+     * The cookie's name, and the switch that keeps it Secure by default.
      *
-     * <p>HttpOnly so no script can read it, Secure so it never crosses plain HTTP, SameSite=Lax so
-     * another site cannot spend it on the athlete's behalf. Secure is a property rather than a
-     * constant only because the local build has no TLS to be secure over; production leaves it true.
+     * <p>This test was called "the cookie is HttpOnly, Secure by default and SameSite=Lax" and
+     * asserted none of the three: it read the source as text and looked for the name, the secure
+     * switch and the logout line. The security audit of September 2026 (M-1) found the SameSite
+     * attribute had never been set, and this green test beside it. The three attributes are now
+     * asserted in {@code CookieFlagsTest}, by writing the cookie and reading it back — a property
+     * observable at runtime is verified at runtime. What is left here is what really is a fact
+     * about the source: the name, and that the switch defaults to on.
      */
     @Test
-    @DisplayName("the cookie is HttpOnly, Secure by default and SameSite=Lax")
-    void theCookieIsProtected() throws IOException {
+    @DisplayName("the cookie has a name of ours, and Secure is on unless something turns it off")
+    void theCookieIsNamedAndSecureByDefault() throws IOException {
         String config = read(CONFIG);
         String properties = read(PROPERTIES);
 
@@ -125,7 +129,8 @@ class RememberMeTest {
                 .contains("new java.security.SecureRandom().nextBytes(random)");
         assertThat(config)
                 .as("the generated value is what the service is built with")
-                .contains("new PersistentTokenBasedRememberMeServices(rememberMeKey(), users, tokens)");
+                .contains("rememberMeServices(rememberMeKey(), days, secure, users, tokens)")
+                .contains("new PersistentTokenBasedRememberMeServices(key, users, tokens)");
     }
 
     /**
@@ -188,9 +193,13 @@ class RememberMeTest {
         String users = read(USERS);
 
         assertThat(users).contains("rememberedDevices.removeUserTokens(account.getEmail());");
-        assertThat(users.indexOf("account.setPasswordHash(passwordEncoder.encode(newPassword));"))
+        // Scoped to the password change: the account deletion revokes too, earlier in the file, and
+        // a search from the top would find that one and say nothing about this one.
+        int changed = users.indexOf("account.setPasswordHash(passwordEncoder.encode(newPassword));");
+        assertThat(changed).isGreaterThan(0);
+        assertThat(users.indexOf("rememberedDevices.removeUserTokens(", changed))
                 .as("and it happens with the change, not somewhere that might not be reached")
-                .isLessThan(users.indexOf("rememberedDevices.removeUserTokens("));
+                .isGreaterThan(changed);
     }
 
     /** And the control is real now, rather than a disabled placeholder with "presto" beside it. */

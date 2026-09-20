@@ -1,0 +1,133 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+
+import app.hybrx.model.UserAccount;
+import app.hybrx.repository.AccountResetRepository;
+import app.hybrx.repository.RememberedDeviceRepository;
+import app.hybrx.repository.StravaEventQueue;
+import app.hybrx.repository.UserAccountRepository;
+import app.hybrx.repository.UserDisciplineRepository;
+import app.hybrx.repository.UserGoalRepository;
+import app.hybrx.service.strava.StravaEventPoller;
+import app.hybrx.service.strava.StravaSyncService;
+import app.hybrx.util.IdGenerator;
+
+/**
+ * Cancellare l'account cancella anche ciò che nessuna cascade raggiunge.
+ *
+ * <p>Il javadoc di {@code deleteAccount} diceva «every row that belongs to it», e due tabelle non
+ * hanno una chiave esterna da cui ereditare la cancellazione: {@code persistent_logins}, che è di
+ * Spring ed è chiavata sull'email come testo, e {@code provider_events}, chiavata sull'id Strava
+ * dell'atleta. Audit di sicurezza di settembre 2026, M-2 e M-3.
+ *
+ * <p>Due conseguenze, e la seconda è la peggiore: l'email e le date di ultimo accesso restavano per
+ * sempre dopo una cancellazione che l'informativa promette immediata; e un telefono con ancora il
+ * cookie poteva entrare in un account <em>nuovo</em> registrato con lo stesso indirizzo entro trenta
+ * giorni, senza password, perché la serie era ancora in tabella e il nome risolveva verso chiunque
+ * lo avesse adesso.
+ */
+class DeletingTheAccountForgetsEverythingTest {
+
+    private final UUID userId = UUID.randomUUID();
+
+    @Test
+    @DisplayName("i dispositivi ricordati vengono dimenticati prima che la riga sparisca")
+    void rememberedDevicesGoFirst() {
+        UserAccountRepository accounts = mock(UserAccountRepository.class);
+        PersistentTokenRepository devices = mock(PersistentTokenRepository.class);
+        UserAccount account = mock(UserAccount.class);
+        when(account.getEmail()).thenReturn("atleta@example.com");
+        when(accounts.findById(userId)).thenReturn(Optional.of(account));
+        UserService users = new UserService(accounts, mock(UserDisciplineRepository.class),
+                mock(UserGoalRepository.class), new WeightGuardrail(), mock(PasswordEncoder.class),
+                mock(IdGenerator.class), devices, mock(DashboardService.class),
+                mock(WeightLogService.class), mock(AthleteClock.class));
+
+        users.deleteAccount(userId);
+
+        // Prima, perche' dopo non c'e' piu' niente da cui leggere l'email.
+        var order = inOrder(devices, accounts);
+        order.verify(devices).removeUserTokens("atleta@example.com");
+        order.verify(accounts).deleteById(userId);
+    }
+
+    @Test
+    @DisplayName("Strava viene scollegata - revoca, connessione, ricevute - prima della cancellazione")
+    void stravaIsDisconnectedFirst() {
+        UserService users = mock(UserService.class);
+        when(users.getProfile(userId)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
+        when(users.findForAuthentication(any())).thenReturn(Optional.of(
+                new app.hybrx.dto.AuthenticationView(userId, "a@example.com", "A",
+                        app.hybrx.model.Role.USER, "{bcrypt}hash", true)));
+        PasswordEncoder encoder = mock(PasswordEncoder.class);
+        when(encoder.matches(anyString(), any())).thenReturn(true);
+        StravaSyncService strava = mock(StravaSyncService.class);
+        GdprService gdpr = new GdprService(users, mock(AccountResetRepository.class),
+                mock(DashboardService.class), mock(FitFileStorage.class), encoder, strava);
+
+        assertThat(gdpr.deleteAccount(userId, "la-password")).isTrue();
+
+        var order = inOrder(strava, users);
+        order.verify(strava).disconnect(userId);
+        order.verify(users).deleteAccount(userId);
+    }
+
+    /**
+     * E la tabella dei dispositivi si svuota anche da sola, con la stessa finestra del cookie: i
+     * trenta giorni erano una proprietà del solo cookie, mai della riga.
+     */
+    @Test
+    @DisplayName("di notte i dispositivi non usati da trenta giorni vengono tolti dalla tabella")
+    void staleDevicesArePurgedNightly() {
+        RememberedDeviceRepository devices = mock(RememberedDeviceRepository.class);
+        NightlyJobs jobs = new NightlyJobs(
+                mock(app.hybrx.repository.UserActivitySummaryRepository.class),
+                mock(DashboardService.class), mock(PlannedSessionService.class),
+                mock(WeightLogService.class), mock(DailyCheckInService.class),
+                mock(NutritionService.class), mock(MemoryService.class), mock(CoachClient.class),
+                mock(ChatCompactionService.class), mock(AiBudgetGuard.class),
+                mock(AthleteLanguage.class), mock(app.hybrx.repository.AiCallRepository.class),
+                devices, 30);
+
+        Instant before = Instant.now();
+        jobs.purgeStaleRememberedDevices();
+
+        ArgumentCaptor<Instant> cutoff = ArgumentCaptor.forClass(Instant.class);
+        verify(devices).deleteUnusedBefore(cutoff.capture());
+        assertThat(Duration.between(cutoff.getValue(), before))
+                .as("trenta giorni, gli stessi del cookie")
+                .isBetween(Duration.ofDays(30).minusSeconds(5), Duration.ofDays(30).plusSeconds(5));
+    }
+
+    /** E le ricevute PENDING di chi non ha piu' una connessione non restano per sempre. */
+    @Test
+    @DisplayName("la pulizia delle ricevute toglie anche le PENDING senza piu' connessione")
+    void orphanedPendingReceiptsArePurged() {
+        StravaEventQueue queue = mock(StravaEventQueue.class);
+        StravaEventPoller poller = new StravaEventPoller(queue, mock(StravaSyncService.class),
+                (short) 4);
+
+        poller.purgeOldReceipts();
+
+        verify(queue).purgeSettledBefore(any());
+        verify(queue).purgeOrphanedPending();
+    }
+}

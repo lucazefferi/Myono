@@ -1,0 +1,21 @@
+# Dependency updates, proposed rather than remembered.
+#
+# The security audit of September 2026 (M-11) found DEPLOYMENT.md promising that CVE scanning
+# "must remain part of release review" while nothing in the repository did it: three of the four
+# hand-pinned libraries were already behind, and a fourth had never been pinned. Dependabot opens
+# the pull request; the pins in pom.xml are what make the update take effect until Spring Boot 4.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

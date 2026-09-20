@@ -78,12 +78,42 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
 
         if (!allowed) {
             // Audit trail carries the IP but never the submitted password (spec §7.10).
-            securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, email.hashCode());
+            securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, pseudonym(email));
             refuse(request, response);
             return;
         }
 
         chain.doFilter(request, response);
+    }
+
+    /**
+     * A salt generated once per process, so the pseudonym below cannot be reversed by hashing a
+     * guessed address - not by us, not by whoever reads the log.
+     */
+    private static final byte[] LOG_SALT = new byte[16];
+
+    static {
+        new java.security.SecureRandom().nextBytes(LOG_SALT);
+    }
+
+    /**
+     * The address as it may appear in a log line: a salted SHA-256, truncated.
+     *
+     * <p>It was {@code String.hashCode()}: 32 bits, no salt, reversible by a multiplication - a
+     * field named "hash" that let anybody reading the log confirm that a named person has an
+     * account. Security audit of September 2026, B-3. Salted per process, so the same address
+     * still lines up within one run of the application (which is what a rate-limit log needs) and
+     * lines up with nothing across runs or against a guess.
+     */
+    static String pseudonym(String email) {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            digest.update(LOG_SALT);
+            byte[] hash = digest.digest(email.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash, 0, 8);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is part of every JDK", impossible);
+        }
     }
 
     /**

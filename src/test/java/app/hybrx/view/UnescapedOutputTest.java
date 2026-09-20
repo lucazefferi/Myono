@@ -41,7 +41,15 @@ class UnescapedOutputTest {
 
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 
-    private static final Pattern UNESCAPED = Pattern.compile("th:utext=\"([^\"]*)\"");
+    /**
+     * Every spelling Thymeleaf accepts for unescaped output, not just the one in use today:
+     * {@code th:utext="…"}, {@code th:utext='…'}, {@code data-th-utext="…"} and the inline
+     * {@code [(${…})]}. The old pattern needed the double quote, so the other three would have
+     * passed unseen - a guard over an absence that fails open. Security audit of September 2026,
+     * B-6. The inline form is captured with its braces so the allow-list compares like for like.
+     */
+    private static final Pattern UNESCAPED = Pattern.compile(
+            "(?:data-)?th:utext=[\"']([^\"']*)[\"']|\\[\\((\\$\\{[^}]*\\})\\)\\]");
 
     /**
      * The only expressions allowed to skip escaping, each one sanitised where it is produced.
@@ -75,7 +83,8 @@ class UnescapedOutputTest {
                 for (int i = 0; i < lines.length; i++) {
                     Matcher unescaped = UNESCAPED.matcher(lines[i]);
                     while (unescaped.find()) {
-                        String expression = unescaped.group(1).strip();
+                        String expression = (unescaped.group(1) != null
+                                ? unescaped.group(1) : unescaped.group(2)).strip();
                         if (!SANITISED_AT_SOURCE.contains(expression)) {
                             offenders.add(file.getFileName() + ":" + (i + 1) + "  " + expression);
                         }

@@ -384,6 +384,14 @@ informativo senza vendor lock-in.
 - Cancellazione account: richiede la password, elimina in transazione tutti i dati
   (cascade a schema) e i file su storage; la sessione è invalidata. Operazione
   irreversibile, dichiarata come tale.
+  > **[v1.5] (2026-09-25)** «Tutti i dati» lasciava fuori due tabelle senza chiave esterna:
+  > `persistent_logins` (di Spring, chiavata sull'email come testo — restavano l'indirizzo e
+  > le date di ultimo accesso per sempre, e un vecchio cookie poteva entrare in un account nuovo
+  > con lo stesso indirizzo) e `provider_events` (chiavata sull'id Strava). Audit di settembre
+  > 2026, M-2 e M-3. La cancellazione adesso **revoca i dispositivi ricordati e scollega Strava**
+  > — revoca dell'autorizzazione su Strava, connessione, ricevute — prima che le righe vadano;
+  > di notte si svuotano i dispositivi non usati da 30 giorni e le ricevute PENDING di chi non
+  > ha più una connessione. `DeletingTheAccountForgetsEverythingTest`.
 
 > **[v1.1] Da RF-13 in poi: quello che il prodotto è diventato.** I dodici requisiti qui sopra
 > sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa
@@ -1008,7 +1016,9 @@ Garmin-only.
   `users`, anche dove ricavabile per join (denormalizzazione deliberata: consente
   indici e filtri diretti per tenant, ed è prerequisito per l'eventuale Row-Level
   Security §7.6).
-- **Cancellazioni**: `ON DELETE CASCADE` dalle tabelle dati verso `users`, così RF-12
+- **Cancellazioni**: `ON DELETE CASCADE` dalle tabelle dati verso `users` (**[v1.5]** tranne
+  `persistent_logins` e `provider_events`, senza chiave esterna e cancellate a mano dal percorso
+  di cancellazione — vedi la nota a RF-12), così RF-12
   è garantito dallo schema oltre che dal codice.
 
 > **Perché questa scelta.** UUID v7 invece di v4: il prefisso temporale rende i valori
@@ -1143,6 +1153,10 @@ insider infrastrutturale.
 ## 7.3 Gestione della sessione
 
 - Cookie `JSESSIONID`: `HttpOnly`, `Secure`, `SameSite=Lax`.
+  > **[v1.5] (2026-09-25)** Anche `hybrx-remember` («mantieni l'accesso», 30 giorni) con gli
+  > stessi tre attributi: il `SameSite` era dichiarato nel javadoc e non impostato, e il test che
+  > portava quel nome leggeva il sorgente senza cercarlo (audit di settembre 2026, M-1).
+  > `CookieFlagsTest` adesso scrive il cookie e rilegge l'attributo.
 - Session fixation protection: nuova sessione al login, esplicitata in configurazione.
 - Timeout di inattività 30 minuti; massimo 3 sessioni concorrenti per utente.
 - Nessun dato di business in sessione: solo il principal.
@@ -1210,6 +1224,15 @@ inline nei template.
 - **Parsing difensivo**: cap sui record letti (500.000 sample); file oltre soglia →
   `FAILED` con messaggio pulito. Un crash del parser segna il job, non abbatte
   l'applicazione.
+  > **[v1.5] (2026-09-25) Questa riga oggi non è vera, e va letta così finché non lo torna.**
+  > Il tetto è valutato *dopo* che l'SDK ha materializzato tutti i record in heap, e con
+  > `-Xmx512m` servono 641 MB per arrivare a valutarlo: un `.fit` da ~7 MB termina il processo
+  > (`ExitOnOutOfMemoryError`), non il job. Audit di settembre 2026, C-2 — in lavorazione con il
+  > parser in streaming; vedi `docs/BACKLOG.md`.
+- **Le foto non toccano il disco** — **[v1.5] (2026-09-25)**: lo spool multipart di Tomcat sta
+  su tmpfs (`UPLOAD_TMP_DIR`, creato all'avvio da `UploadHygieneConfig`) e la cache su disco di
+  ImageIO è spenta; con i default entrambi scrivevano l'originale — EXIF e GPS compresi — in
+  `java.io.tmpdir` prima di ogni controllo (audit di settembre 2026, M-6).
 - Antivirus (ClamAV) non incluso: i file sono binari non eseguiti e ri-serviti solo al
   proprietario.
 
@@ -1226,11 +1249,25 @@ Interagisce solo con tool Java tipizzati.
   tool con effetti distruttivi; massimo 5 invocazioni tool per turno.
 - **Output non fidato**: la risposta è Markdown convertito server-side e **sanificato
   con OWASP Java HTML Sanitizer** (whitelist) prima di entrare nel fragment Thymeleaf.
-- **Minimizzazione verso il provider**: al LLM arrivano solo display name, obiettivi,
-  metriche aggregate e memoria — mai email, mai identificatori interni, mai telemetria
-  grezza completa.
+- **Minimizzazione verso il provider**: al LLM arrivano obiettivi, metriche aggregate e
+  memoria — mai il nome, mai email, mai identificatori interni, mai telemetria grezza
+  completa.
+  > **[v1.5] (2026-09-25)** Diceva «display name» e per mesi il nome è partito davvero, nello
+  > stesso prompt di peso, BMI, sesso e note, contro l'informativa che promette il contrario
+  > (audit di settembre 2026, A-3). Allineato **il codice all'informativa** e non viceversa: il
+  > consenso ex art. 9.2.a è stato dato sulle parole dell'informativa, e cambiare ciò che si
+  > trasferisce sotto quel consenso vuol dire richiederlo. Il coach perde il vocativo e
+  > nient'altro. `CoachPromptTest` lo pretende eseguendo il prompt.
 - **Budget**: rate limit per utente (10/min, 100/giorno), semaforo globale di 20
   chiamate concorrenti, cap di spesa giornaliero con kill-switch (§9.9).
+  > **[v1.5] (2026-09-25)** **Ogni completion è contata, compresa la lettura del testo libero
+  > per estrarne note** (`SelfReportNotes`): era registrata come embedding, cioè fuori da ogni
+  > tetto, dietro al check-up che non aveva limite — la sola chiamata a pagamento invisibile a
+  > tutti e quattro i limiti (audit di settembre 2026, C-1). Costa un'interazione all'atleta;
+  > al tetto si salta l'estrazione, mai la risposta. `UncappedIsOnlyForEmbeddingsTest` tiene il
+  > prefisso «non contato» accanto ai soli `model.embed`. E **le foto dei pasti stanno nella
+  > corsia delle foto** come ogni altra immagine (M-4): erano contate fra le venticinque
+  > generiche, un fattore dieci sulla corsia fatta per evitarlo.
 
 > **Perché questa scelta.** La sanificazione dell'output è il punto che più spesso manca
 > nelle app LLM: un modello indotto da prompt injection a emettere
@@ -1247,6 +1284,12 @@ Interagisce solo con tool Java tipizzati.
 | Chat AI | 10/min e 100/giorno | userId | Messaggio di cortesia |
 | Upload | 10 richieste/ora | userId | 429 |
 | Export GDPR | 1/giorno | userId | Messaggio informativo |
+| Check-up salvato | 12/ora | userId | Messaggio di cortesia |
+| Handshake webhook Strava (GET) | 60/min | IP | 429 |
+
+> **[v1.5] (2026-09-25)** Le ultime due righe sono nuove (audit di settembre 2026, C-1 e B-4):
+> il salvataggio del check-up può far partire una chiamata al modello e non aveva alcun limite;
+> l'handshake era un oracolo 200/403 sul verify token senza tetto sui tentativi.
 
 ## 7.10 Segreti, dipendenze, audit
 
@@ -1254,6 +1297,13 @@ Interagisce solo con tool Java tipizzati.
   non versionato. Nessun segreto in repository, log o messaggi d'errore.
 - Supply chain: versioni di sicurezza centralizzate nel POM e revisione manuale delle
   dipendenze; immagini Docker scansionate (Trivy).
+  > **[v1.5] (2026-09-25)** La «revisione manuale» non aveva nessun meccanismo dietro e tre pin
+  > su quattro erano già indietro, uno mai scritto (audit di settembre 2026, M-10/M-11). Adesso:
+  > Dependabot su Maven, GitHub Actions e immagini Docker (`.github/dependabot.yml`); pin
+  > aggiornati (Tomcat 10.1.59, Jackson 2.21.6, PostgreSQL 42.7.13, Logback 1.5.38); checksum
+  > Maven in modalità `fail` (`-C`) in CI e nel Dockerfile; `permissions: contents: read` e
+  > `persist-credentials: false` nel workflow; `.dockerignore`. **Trivy non c'è**: la frase sopra
+  > lo descrive come in essere e non lo è mai stato in questo repository.
 - Audit log applicativo (logger dedicato `SECURITY`): login riusciti/falliti, cambi
   password, cancellazioni account, export, superamenti di rate limit — con userId e IP,
   mai con payload.
@@ -1262,6 +1312,12 @@ Interagisce solo con tool Java tipizzati.
 
 Esposti solo `health`, `info`, `metrics`, `prometheus` su **porta di management separata
 (9091)** non pubblicata dal reverse proxy.
+
+> **[v1.5] (2026-09-25)** La separazione reggeva su una sola variabile d'ambiente:
+> `MANAGEMENT_SERVER_PORT=${PORT}` avrebbe reso l'actuator pubblico senza che niente andasse in
+> rosso (audit di settembre 2026, M-13). `ManagementPortGuard` **rifiuta di avviarsi** se la porta
+> di management manca o coincide con quella pubblica, e `ManagementPortGuardTest` pretende che le
+> proprietà committate non contengano un asterisco nell'elenco esposto.
 
 ## 7.12 GDPR e ciclo di vita del dato
 

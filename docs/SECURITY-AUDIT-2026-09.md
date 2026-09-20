@@ -6,6 +6,15 @@ L'unico file creato è questo.
 Condotto su `main` a `7048b5e`, con il working tree che conteneva una sola modifica non committata
 (`GarminFitParser.java`, rimozione di una riga vuota — nessuna rilevanza di sicurezza).
 
+> **Stato al 2026-09-20 — primo lotto di remediation applicato.** Chiusi con codice, prova e
+> documentazione nello stesso commit: **C-1**, **A-3** (codice allineato all'informativa), **A-4**,
+> **M-1**, **M-2**, **M-3**, **M-4**, **M-6**, **M-10**, **M-11**, **M-13**, **B-1**, **B-2**,
+> **B-3**, **B-4**, **B-5**, **B-6**, **B-7**, **B-8**, **B-9**, **B-12** (`.dockerignore` e
+> checksum; le immagini restano su tag, vedi B-12). Ancora aperti, in lavorazione nell'ordine del
+> §6: **C-2**, **A-1**, **A-2**, **M-5**, **M-7**, **M-8**, **M-9**, **B-10**, **B-11**. Il
+> dettaglio di ogni chiusura è in `docs/DECISIONS.md` («La remediation dell'audit, primo lotto»);
+> ciò che resta è in `docs/BACKLOG.md`.
+
 **Rapporto con le revisioni precedenti.** `docs/SECURITY-REVIEW.md` contiene già tre passate, l'ultima
 sull'intero `main` a `7c90c32`. Da allora sono passati **111 commit**. Questo audit non ripete quelle
 passate: dove confermano, lo dico in una riga; il contributo sta in ciò che è cambiato nel frattempo,

@@ -97,10 +97,15 @@ class CoachPromptTest {
 
         String context = prompt.athleteContext(athlete, List.of());
 
-        // What goes to the provider is a first name and an age - never an email or an internal
-        // id (spec §7.8). The goals are no longer here: they used to be a free-text box on the
-        // profile, and they are the structured set from /goals now, which travels in its own block.
-        assertThat(context).contains("Luca").contains("35");
+        // What goes to the provider is an age and the figures - never the name, an email or an
+        // internal id (spec §7.8, and point 5 of the privacy notice: "non gli mandiamo il tuo
+        // nome"). This assertion used to say contains("Luca"), with a comment calling the name
+        // harmless. The security audit of September 2026 (A-3) read the notice beside it: the
+        // athlete consented to the transfer of their health figures on the promise that the name
+        // stays home, and the test was the mechanism keeping the promise broken. The goals are no
+        // longer here either: they travel in their own block from /goals.
+        assertThat(context).contains("35");
+        assertThat(context).doesNotContain("Luca");
         assertThat(context).doesNotContain("athlete@example.com");
     }
 
@@ -122,7 +127,9 @@ class CoachPromptTest {
     void handlesEmptyProfile() {
         String context = prompt.athleteContext(profile("Sam", null, null), List.of());
 
-        assertThat(context).contains("Sam");
+        // The block is there and well-formed; the name is not, whatever the profile holds (A-3).
+        assertThat(context).contains("ATHLETE");
+        assertThat(context).doesNotContain("Sam");
         assertThat(context).doesNotContain("null");
     }
 

@@ -1,0 +1,12 @@
+# Harmless today - the Dockerfile copies only pom.xml and src - and the day somebody writes
+# `COPY . .` this is what keeps the secrets and the history out of the image.
+# Security audit of September 2026, B-12.
+.env
+.env.*
+.git
+.github
+target
+data
+scratchpad
+docs
+*.md

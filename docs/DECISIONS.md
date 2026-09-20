@@ -11153,3 +11153,113 @@ e la barra deve sparire con lui. Subito dopo, `FragmentPrecedenceTest` ha preso 
 `th:replace` sullo stesso tag, dove l'inclusione vale 100 e la condizione 300, quindi il comando per
 eliminare sarebbe comparso anche a seduta aperta, due volte. Sono le due trappole scritte in
 `CLAUDE.md`, prese tutte e due nello stesso quarto d'ora dalle prove che esistono per loro.
+
+### La remediation dell'audit di sicurezza, primo lotto
+
+*"Sistema tutto quello che viene indicato nel report."* Il report è `docs/SECURITY-AUDIT-2026-09.md`,
+tre giorni prima: due critici, quattro alti, tredici medi, dodici bassi, e dieci voci stimate «una
+riga» che tre giorni dopo erano tutte ancora lì. Questo lotto chiude le dieci, più i bassi e i medi
+che non richiedono una modifica di struttura. Quello che resta — il parser FIT in streaming, il
+webhook, l'header `Forwarded`, i tetti atomici — è nel lotto dopo e in `docs/BACKLOG.md`.
+
+**La decisione che non era tecnica: A-3, il nome dell'atleta verso OpenAI.** L'informativa promette
+*«non gli mandiamo il tuo nome»*; il prompt lo mandava, nella stessa richiesta di peso, BMI, sesso e
+note, cioè una cartella clinica sportiva con un nome sopra, a un responsabile fuori dal SEE. La
+richiesta era *"allinea l'informativa al codice se non è un problema di GDPR"* — ed è un problema di
+GDPR: il consenso ex art. 9.2.a è stato prestato sulle parole dell'informativa, e cambiare ciò che si
+trasferisce sotto quel consenso vuol dire richiederlo a tutti, come promette il punto 12
+dell'informativa stessa. Quindi il codice segue l'informativa: la riga `- Name:` non c'è più, il
+javadoc che diceva «contains no identifiers» adesso è vero, e `CoachPromptTest` — che asseriva
+`contains("Luca")` con un commento che chiamava il nome innocuo — pretende il contrario. Il coach
+perde il vocativo. Nient'altro.
+
+**C-1, la completion invisibile.** `SelfReportNotes` legge il testo libero per estrarne una nota e
+registrava quella chiamata come *embedding*, fuori da ogni tetto, sull'argomento che «gira sempre
+dietro a un atto già limitato». Falso per il check-up, che non aveva nessun limite: un ciclo su
+`/check-in` era un ciclo sul provider, fino a quindici dollari l'ora senza che un contatore si
+muovesse. Adesso prenota come ogni completion (`budget.reserve`), il check-up ha dodici salvataggi
+l'ora per atleta, e `UncappedIsOnlyForEmbeddingsTest` tiene il prefisso «non contato» a dodici righe
+da un `model.embed` e mai in un file che chiama `.prompt()`. **Il prezzo è accettato e va detto**: un
+messaggio abbastanza lungo da essere letto costa due interazioni delle venticinque invece di una. Al
+tetto si salta l'estrazione della nota, mai la risposta — gira dopo che l'atleta ha già la sua.
+
+**M-1, il cookie che diceva di essere protetto.** Il javadoc dichiarava `SameSite=Lax` «tramite il
+customiser», il customiser non esisteva, e il test intitolato *«the cookie is HttpOnly, Secure and
+SameSite=Lax»* leggeva il sorgente cercando tre stringhe, nessuna delle quali era «SameSite». È la
+trappola di `CLAUDE.md` nella sua forma peggiore — un controllo su un'assenza che fallisce in
+apertura — e la correzione è la forma che il progetto già possedeva per gli altri due cookie:
+`CookieFlagsTest` scrive il cookie in una risposta finta e rilegge l'attributo. Il test vecchio è
+rinominato per quello che verifica davvero (il nome e l'interruttore Secure).
+
+**M-2 e M-3, «every row that belongs to it».** Due tabelle non hanno una chiave esterna da cui
+ereditare la cancellazione. `persistent_logins` è di Spring ed è chiavata sull'email come testo:
+restavano l'indirizzo e le date di ultimo accesso per sempre, e — peggio — un telefono con ancora il
+cookie poteva entrare in un account *nuovo* registrato con lo stesso indirizzo entro trenta giorni,
+senza password. `provider_events` è chiavata sull'id Strava: restava un registro di quando quella
+persona si era mossa, sotto un id pubblico, e Hybrx restava autorizzata su Strava. La cancellazione
+adesso revoca i dispositivi (leggendo l'email finché la riga esiste) e scollega Strava per la stessa
+strada del bottone; di notte si svuotano i dispositivi non usati da trenta giorni — la stessa
+proprietà del cookie, che prima era una proprietà del solo cookie — e le ricevute PENDING di chi non
+ha più una connessione.
+
+**A-4, il client senza timeout.** Strava ne aveva due espliciti dal primo giorno; OpenAI nessuno,
+perché Spring AI costruiva il suo sul `RestClient.Builder` di Boot, che non ne imposta. Una
+connessione accettata e mai risposta teneva un permesso per sempre, e venti bastavano a spegnere ogni
+funzione AI fino al riavvio. Un `RestClientCustomizer` con cinque secondi di connect e sessanta di
+read — sessanta perché la risposta più lunga chiesta qui è la scheda alimentare a seimila token — e
+`TheCoachDoesNotHangTest` legge i valori dalla fabbrica vera, non dal sorgente.
+
+**M-4, le foto dei pasti nella corsia sbagliata.** La regola stava in un commento di `ChatService`
+(*«una domanda con una foto è una chiamata con una foto, qualunque schermata l'abbia mandata»*), e un
+commento raggiunge un servizio solo: `MealEstimateService` costruiva i `Media` e contava fra le
+venticinque generiche. Cinquanta immagini al giorno per atleta invece di cinque, invisibili nel
+registro. Stessa forma di `NoteAgeingTest`: `EveryPhotoTakesThePhotoLaneTest` pretende che chi
+costruisce un `Media` chieda `photoAllowance` e registri con `PHOTO_PREFIX`.
+
+**M-6, le foto sul disco.** Due default del runtime: Tomcat scrive ogni multipart in `java.io.tmpdir`
+prima che il controller giri (soglia in memoria zero byte), e ImageIO copia lo stream intero in un
+file temporaneo — l'originale dal telefono, EXIF e GPS compresi — prima del ricodifica che li toglie.
+Non si alza la soglia (impegnerebbe l'heap prima dei controlli, che è ciò che il doppio passaggio di
+`PhotoIntake` evita): lo spool va su tmpfs via `UPLOAD_TMP_DIR`, la directory la crea
+`UploadHygieneConfig` all'avvio perché un tmpfs nasce vuoto, e ImageIO resta in memoria. **Una cosa
+da guardare in produzione**: `/dev/shm` è 64 MB di default e la richiesta massima è 64 MB; è scritto
+in `DEPLOYMENT.md` con il controllo da fare.
+
+**M-10/M-11/B-12, la supply chain che esisteva solo in una frase.** `DEPLOYMENT.md` diceva che la
+scansione CVE «deve restare parte della release review»: era stata tolta dalla CI ad agosto e mai
+meccanizzata, e tre pin su quattro erano indietro, il quarto (Logback) mai scritto. Pin aggiornati,
+Dependabot su Maven, Actions e Docker, `permissions: contents: read` e `persist-credentials: false`
+nel workflow, `-C` sulle invocazioni Maven perché un checksum sbagliato fermi la build invece di
+avvisare, `.dockerignore` per il giorno in cui qualcuno scriverà `COPY . .`. La riga di
+`DEPLOYMENT.md` adesso descrive quello che il repository fa. **Deliberatamente non fatto**: le
+immagini restano su tag e non su digest — riproducibilità contro patch JVM automatiche, e la seconda
+vale di più finché nessuno guarda i digest; e Trivy non c'è, e lo SPEC ora lo dice.
+
+**M-13, un `permitAll` che reggeva su una variabile.** La catena dell'actuator è corretta — un AND
+fra «è un endpoint actuator» e «è arrivato sulla porta di management» — ma tutta la sua sicurezza
+stava in `MANAGEMENT_SERVER_PORT ≠ PORT`, e mettere l'actuator sulla porta pubblica è la scorciatoia
+naturale quando una piattaforma vuole l'health check lì. `ManagementPortGuard` rifiuta di avviarsi se
+la porta manca o coincide, che è il momento in cui una variabile sbagliata costa poco.
+
+**I bassi, uno per riga.** B-1: l'`eventId` di un blocco di preparazione passa da `events.view` con
+l'atleta dentro alla query, e un id altrui vale come nessuno. B-2: la password si misura in byte,
+come fa BCrypt — 72 caratteri accentati erano 90 byte e la password funzionava digitata a metà. B-3:
+`emailHash` nel log è un SHA-256 salato per processo e troncato, non `String.hashCode()`. B-4:
+l'handshake del webhook ha sessanta tentativi al minuto per sorgente. B-5: una chiave di cifratura
+malformata tiene spento il bottone «collega», invece di far fallire l'atleta dopo il consenso. B-6: i
+due guardiani dell'output non escapato vedono anche `th:utext='…'`, `data-th-utext` e `[(${…})]`.
+B-7: la base URL di Strava deve essere https su un host di Strava, altrimenti il connettore è spento.
+B-8: il `redirect_uri` viene da `app.public-base-url` quando c'è, come già faceva il registrar del
+webhook. B-9: `DatabaseUserDetailsService` è anche un `UserDetailsPasswordService`, quindi la frase
+«ri-hashati al prossimo accesso» descrive finalmente un meccanismo.
+
+**Due prove hanno preso me.** `FragmentPrecedenceTest` e la regola sui `th:fragment` (registrate
+nella sezione precedente) e, qui, `RememberMeTest.changingThePasswordRevokesDevices`: cercava
+`removeUserTokens(` dall'inizio del file, e con la cancellazione dell'account che adesso lo chiama
+prima nel file trovava quello e non diceva niente del cambio password. Ristretta al metodo — la
+regola di sempre, *restringi il testo che cerchi alla cosa di cui stai parlando*.
+
+**La regola che esce da tutto questo**, e che va in `CLAUDE.md` a fine remediation: **una proprietà
+osservabile a runtime si verifica a runtime**. Tre dei finding (M-1, B-6, e il mock di
+`ClientIpResolver` in A-2) sono la stessa cosa — un test che legge il sorgente per una proprietà che
+esiste solo eseguendo — e in tutti e tre il progetto aveva già altrove la forma giusta.

@@ -244,7 +244,7 @@ dice "tutto a posto" senza dire dove ha guardato non serve al prossimo che apre 
 | A04 | Registrazione e accesso hanno ceilings separati (`register:ip:` a ora, `login:ip:` e `login:ip-email:` al minuto); le due riserve AI restano quelle di sempre. | invariato |
 | A05 | `server.error.include-stacktrace=never`, actuator su una porta sua con quattro endpoint in sola lettura, CSP con `object-src 'none'`, devtools `optional` ed escluso dal jar. | invariato |
 | A06 | Boot 3.5.16, nessuna dipendenza pinnata a mano indietro rispetto al BOM. | invariato |
-| A07 | Rotazione della sessione all'accesso, `invalidSessionUrl`, tre sessioni per atleta, cookie `HttpOnly` + `Secure` + `SameSite=Lax` — sessione, remember-me e lingua. | invariato |
+| A07 | Rotazione della sessione all'accesso, `invalidSessionUrl`, tre sessioni per atleta, cookie `HttpOnly` + `Secure` + `SameSite=Lax` — sessione, remember-me e lingua. **Correzione 2026-09-20:** sul remember-me il `SameSite` era dichiarato e non impostato (audit di settembre, M-1); impostato tramite `setCookieCustomizer` e verificato scrivendo il cookie in `CookieFlagsTest`. | corretto |
 | A08 | Ogni fotografia passa da `AiPhotoRules.reject` prima di un solo byte verso il modello: tipo dichiarato contro allow-list, 10 MB, e tutto quello che torna dal modello passa da `sanitize`. Nessuna immagine viene mai riservita. | invariato |
 | A09 | Nessuna riga di log contiene una password o un token: le sole righe che le nominano dicono *che* un tentativo è fallito, con l'id dell'atleta. | invariato |
 | A10 | L'unica destinazione esterna è Strava, e viene dalla configurazione. | invariato |

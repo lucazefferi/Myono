@@ -42,11 +42,21 @@ import app.hybrx.model.MemorySource;
  * so a slow extraction cannot make the coach look slow, and a failed one cannot make an answer
  * fail.
  *
- * <p><b>Measured, not capped.</b> The call is written to the ledger under the uncapped prefix, like
- * the embedding a note costs. Charging it against the athlete's daily allowance of questions would
- * halve the number of questions they can ask as a side effect of the application listening to them,
- * which is precisely backwards. It cannot be looped either: it only ever runs behind an act that is
- * itself rate-limited.
+ * <p><b>Counted, and this used to say the opposite.</b> The call was written to the ledger under
+ * the uncapped prefix, "like the embedding a note costs", on the argument that charging it to the
+ * athlete's daily allowance would halve their questions, and that "it only ever runs behind an act
+ * that is itself rate-limited". The second half was false for one caller — the check-up posts
+ * straight here and nothing before it is counted or throttled — and the first half rests on it: an
+ * uncapped call is safe only while something capped stands in front of it. Found by the security
+ * audit of September 2026 (C-1): a completion that neither the athlete's cap nor the platform cap
+ * could see, behind an endpoint with no rate limit, costing up to fifteen dollars an hour with no
+ * counter moving. The uncapped prefix is for embeddings, which is what its name says, and
+ * {@code UncappedIsOnlyForEmbeddingsTest} now keeps it that way.
+ *
+ * <p>So it reserves like every other completion. The price is real and accepted: a message long
+ * enough to be read costs the athlete two of their twenty-five instead of one. What it buys is that
+ * the number in the ledger is the bill. At the cap the extraction is skipped, never the answer —
+ * this runs after the athlete already has theirs.
  */
 @Service
 public class SelfReportNotes {
@@ -111,17 +121,24 @@ public class SelfReportNotes {
                     where, userId);
             return;
         }
+        // Reserved against the athlete's cap and the platform's, in one step, before any slot is
+        // taken: a refusal writes nothing and holds nothing. Logged rather than swallowed, because
+        // a note quietly not written is the failure this class exists to end.
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "self-report");
+        if (reservation.refused()) {
+            log.info("Did not read the {} of user {} for notes: {}", where, userId,
+                    reservation.refusal());
+            return;
+        }
         // The shared ceiling, not the batch one. This is behind something a person just did, so it
         // belongs with interactive traffic - and the batch pool is two permits wide, which would
-        // silently drop notes the moment two athletes wrote at once. A refusal is logged rather
-        // than swallowed: a note quietly not written is the failure this class exists to end.
+        // silently drop notes the moment two athletes wrote at once.
         if (!budget.tryAcquireCallSlot()) {
             log.info("Did not read the {} of user {} for notes: no call slot free", where, userId);
             return;
         }
         try {
-            java.util.UUID callId =
-                    budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "self-report");
+            java.util.UUID callId = reservation.callId();
             var response = client.prompt()
                     .system(language.instructionFor(userId) + EXTRACTION_PROMPT)
                     .user(text)

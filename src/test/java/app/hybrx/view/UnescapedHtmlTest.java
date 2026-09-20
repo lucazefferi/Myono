@@ -39,7 +39,14 @@ class UnescapedHtmlTest {
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 
     /** {@code th:utext="${...}"} e il valore che scrive. */
-    private static final Pattern UNESCAPED = Pattern.compile("th:utext=\"\\$\\{([^}]+)\\}\"");
+    /**
+     * Tutte le grafie che Thymeleaf accetta, non solo quella in uso: doppio apice, apice singolo,
+     * {@code data-th-utext} e l'inline {@code [(${…})]}. Il pattern vecchio pretendeva il doppio
+     * apice, quindi le altre tre passavano inosservate - un controllo su un'assenza che fallisce in
+     * apertura. Audit di sicurezza di settembre 2026, B-6.
+     */
+    private static final Pattern UNESCAPED = Pattern.compile(
+            "(?:data-)?th:utext=[\"']\\$\\{([^}]+)\\}[\"']|\\[\\(\\$\\{([^}]+)\\}\\)\\]");
 
     /**
      * I quattro punti ammessi, con chi li sanifica.
@@ -100,7 +107,8 @@ class UnescapedHtmlTest {
                         // evitato, e una ricerca testuale ingenua conta le spiegazioni.
                         String markup = read(page).replaceAll("(?s)<!--.*?-->", "");
                         Matcher found = UNESCAPED.matcher(markup);
-                        return found.results().map(result -> result.group(1).trim());
+                        return found.results().map(result ->
+                                (result.group(1) != null ? result.group(1) : result.group(2)).trim());
                     })
                     .distinct()
                     .toList();
