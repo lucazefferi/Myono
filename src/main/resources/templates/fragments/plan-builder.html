@@ -128,7 +128,12 @@
         */-->
         <details class="plan-why" th:if="${plan.hasSummary()}">
             <summary class="plan-why-label">
-                <span th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+                <!--/* La scintilla: in questa applicazione la porta ogni frase che ha scritto il
+                     modello, e questo riquadro e' esattamente quello. */-->
+                <span class="plan-why-what">
+                    <th:block th:replace="~{fragments/icons :: icon('ai')}"></th:block>
+                    <span th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+                </span>
                 <span class="plan-why-chevron" aria-hidden="true"></span>
             </summary>
             <p th:text="${plan.summary()}">Two or three sentences.</p>
@@ -213,7 +218,10 @@
     */-->
     <div class="card plan-read" id="plan-read">
         <div class="plan-exercise-list-head">
-            <h2 th:text="#{plan.exercises.heading}">Esercizi</h2>
+            <h2>
+                <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
+                <span th:text="#{plan.exercises.heading}">Esercizi</span>
+            </h2>
             <span class="plan-exercise-count"
                   th:text="#{plan.exerciseCount(${plan.exercises().size()})}">3 esercizi</span>
         </div>
@@ -261,11 +269,34 @@
                   Quindi niente moltiplicatore e niente ramo alternativo: una tabella sola, con le
                   sue quattro colonne, per qualunque esercizio.
                 */-->
+                <!--/*
+                  ---------- l'icona accanto al nome della colonna ----------
+
+                  "Metti qualche icona carina". Tre, una per colonna, e ognuna dice la stessa cosa
+                  della parola che le sta accanto: le due frecce che girano sono le ripetizioni, il
+                  bilanciere e' il carico, il cronometro e' il recupero. Nessuna e' l'unico
+                  portatore del significato - la parola resta scritta, come ovunque in questo file -
+                  quindi a chi non riconosce la sagoma non manca niente.
+
+                  Il kettlebell c'e' stato per un giro ed e' stato tolto - "non mi piace icona kg".
+                  A dodici pixel e' una macchia piena, e la sagoma piena e' l'unica delle tre: le
+                  altre due sono tratti, e una fra loro pesa il doppio. Il bilanciere e' fatto di
+                  tratti come loro.
+                */-->
                 <span class="plan-read-grid" th:unless="${exercise.sets().isEmpty()}">
                     <span class="plan-read-lbl"></span>
-                    <span class="plan-read-lbl" th:text="#{plan.field.repsShort}">Rip</span>
-                    <span class="plan-read-lbl" th:text="#{plan.field.weight}">Kg</span>
-                    <span class="plan-read-lbl" th:text="#{plan.read.restShort}">Rec</span>
+                    <span class="plan-read-lbl">
+                        <th:block th:replace="~{fragments/icons :: icon('sync')}"></th:block>
+                        <span th:text="#{plan.field.repsShort}">Rip</span>
+                    </span>
+                    <span class="plan-read-lbl">
+                        <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
+                        <span th:text="#{plan.field.weight}">Kg</span>
+                    </span>
+                    <span class="plan-read-lbl">
+                        <th:block th:replace="~{fragments/icons :: icon('pace')}"></th:block>
+                        <span th:text="#{plan.read.restShort}">Rec</span>
+                    </span>
                     <!--/* Il trattino dove il valore non c'e': una cella vuota in una colonna di
                          numeri si legge come un errore di disegno, non come "niente". */-->
                     <th:block th:each="set : ${exercise.sets()}">
@@ -282,7 +313,10 @@
                       th:text="#{plan.exercise.setZero}">Nessuna serie</span>
 
                 <details class="plan-read-how" th:if="${exercise.notes() != null}">
-                    <summary th:text="#{plan.read.how}">Come si esegue</summary>
+                    <summary>
+                        <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                        <span th:text="#{plan.read.how}">Come si esegue</span>
+                    </summary>
                     <p th:text="${exercise.notes()}">Scapole addotte.</p>
                 </details>
             </li>
@@ -342,7 +376,10 @@
           o tolta, anche prima di salvare. Le serie le dice ogni riga per conto suo.
         */-->
         <div class="plan-exercise-list-head">
-            <h2 th:text="#{plan.exercises.heading}">Exercises</h2>
+            <h2>
+                <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
+                <span th:text="#{plan.exercises.heading}">Exercises</span>
+            </h2>
             <span class="plan-exercise-count" data-plan-exercise-count
                   th:text="#{plan.exerciseCount(${plan.exercises().size()})}">6 exercises</span>
         </div>

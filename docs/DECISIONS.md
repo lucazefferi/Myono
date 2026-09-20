@@ -10111,3 +10111,53 @@ carichi con `compareTo` e non con `equals`, perché 60 e 60.0 sono lo stesso car
 sbagliata: «queste serie dicono la stessa cosa?» invece di «questa lista serve a leggere o a
 eseguire?». Sono usciti con il loro test, perché un metodo che non chiama nessuno è la prossima cosa
 che qualcuno riusa per sbaglio.
+
+---
+
+## 2026-09-25 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
+
+Due richieste sulla stessa tabella, il giorno dopo averla disegnata.
+
+**«E fianco gli esercizi c'è troppo spazio, occupa più spazio verso destra».** Le colonne erano
+strette quanto il loro contenuto e tutte spinte a sinistra: era una scelta, e la sua ragione era che
+quattro colonne a `1fr` su un telefono mettono «8» e «60» a mezzo schermo di distanza e l'occhio
+deve attraversare il vuoto per mettere insieme una serie. Il vuoto però non era sparito — si era
+spostato dall'altra parte, dove si vede: tre colonne ammassate sotto il nome e mezza carta bianca
+accanto. Adesso sono tre colonne uguali che si dividono la riga, con il numero centrato nella sua,
+quindi il titolo di colonna sta sopra il suo valore e la distanza fra due celle è la stessa ovunque.
+Il numero della serie resta a sinistra in una colonna stretta: è la voce che dice dove si è
+arrivati, non uno dei tre valori.
+
+`minmax(0, 1fr)` e non `1fr`, che è la trappola già scritta in `CLAUDE.md`: il minimo implicito di
+`1fr` è `min-content`, quindi una parola lunga in una cella terrebbe tutta la colonna larga quanto
+lei e la griglia uscirebbe dalla carta.
+
+**«Metti qualche icona carina».** Cinque, e nessuna da sola — la parola resta scritta accanto, come
+ovunque in questo file, quindi a chi non riconosce la sagoma non manca niente:
+
+- il **bilanciere** accanto a ESERCIZI, nel suo colore: quello dell'allenamento;
+- le **due frecce che girano** sulle ripetizioni, il **bilanciere** sul carico, il **cronometro** sul
+  recupero;
+- la **i nel cerchio** su «come si esegue», che è una nota da leggere una volta e poi richiudere;
+- la **scintilla** su «perché questa scheda»: in questa applicazione la porta ogni frase che ha
+  scritto il modello, e quel riquadro è esattamente quello.
+
+Il **kettlebell** c'è stato per un giro: *"non mi piace icona kg"*, e guardandolo a dodici pixel ha
+ragione — è una macchia piena, l'unica sagoma piena fra tre, e accanto a due disegni di soli tratti
+pesa il doppio. *"Usa bilanciere icon"*.
+
+**Le tre icone della tabella prendono l'accento, e lo prendono riscrivendo la tinta.** Il bilanciere
+porta ovunque il secondo colore del marchio — è così che una schermata piena di icone dice a colpo
+d'occhio di che famiglia è una riga — ma qui le tre non sono tre famiglie: sono i titoli di tre
+colonne della stessa tabella, e una in un altro colore si legge come una colonna a parte. Scritto
+come `color: var(--accent)` sarebbe stata la regola che `BrandLookTest` conta e vieta, e a ragione:
+una regola che dipinge un'icona di accento *ignorando* `--ico-tint` rimanda all'accento qualunque
+icona di categoria ci finisca dentro, in silenzio. Qui la tinta viene riscritta, quindi l'eccezione
+è dichiarata in un posto solo e vale solo dentro quell'etichetta — fuori, il bilanciere resta
+azzurro.
+
+**Le icone si sono guardate, non lette.** La «i» nel cerchio è *calcolata* come la stella — un
+cerchio, un punto e un'asta sono tre numeri che si verificano a mente — e le cinque candidate per il
+carico sono state rese a dimensione vera e confrontate a schermo prima di sceglierne una: due delle
+cinque, disegnate a mano, a dodici pixel erano una macchia e un triangolino. È la regola di sempre:
+se il risultato è una cosa che si guarda, si verifica guardandola.

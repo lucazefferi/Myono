@@ -2366,11 +2366,21 @@ input.plan-title-input:focus {
   margin-bottom: 2px;
 }
 .plan-exercise-list-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: .2px;
   text-transform: uppercase;
+}
+/* Il manubrio prende il suo colore - quello dell'allenamento, non l'accento - e la parola resta
+   nell'inchiostro della pagina: un'intestazione tutta colorata e' un'intestazione che grida. */
+.plan-exercise-list-head h2 > .ico {
+  width: 19px;
+  height: 19px;
+  color: var(--ico-tint, var(--accent));
 }
 .plan-exercise-count {
   flex: 0 0 auto;
@@ -6579,19 +6589,31 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   line-height: 1.25;
   color: var(--ink);
 }
-/* Le colonne: strette quanto il loro contenuto e allineate a sinistra, non sparse sulla riga.
-   Quattro colonne a 1fr su un telefono mettono "8" e "60" a mezzo schermo di distanza, e l'occhio
-   deve attraversare il vuoto per mettere insieme una serie. */
+/* Le colonne occupano la riga, e ogni numero sta in mezzo alla sua.
+
+   Erano strette quanto il loro contenuto e tutte spinte a sinistra, per non far attraversare un
+   vuoto all'occhio fra "8" e "60". Il vuoto pero' si e' spostato dall'altra parte, e li' si vede:
+   "e fianco gli esercizi c'e' troppo spazio, occupa piu' spazio verso destra" - tre colonne
+   ammassate sotto il nome e mezza carta bianca accanto.
+
+   Quindi tre colonne uguali che si dividono la larghezza, con il numero centrato nella sua: il
+   titolo di colonna sta sopra il suo valore, e la distanza fra due celle e' la stessa ovunque.
+   Il numero della serie resta a sinistra, in una colonna sua e stretta, perche' e' la voce che dice
+   dove si e' arrivati e non uno dei tre valori. */
 .plan-read-grid {
   display: grid;
-  grid-template-columns: auto auto auto auto;
-  gap: 2px 16px;
-  justify-content: start;
+  grid-template-columns: 16px repeat(3, minmax(0, 1fr));
+  gap: 3px 8px;
   padding-left: 31px;
   font-size: 14px;
   color: var(--ink);
 }
+/* L'icona accanto al nome della colonna: piccola, in accento, e mai da sola - la parola resta. */
 .plan-read-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   font-family: var(--cond);
   font-size: 10.5px;
   font-weight: 600;
@@ -6599,16 +6621,37 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   text-transform: uppercase;
   color: var(--mut2);
 }
+/* L'accento per tutte e tre, e detto cambiando la TINTA e non il colore.
+
+   Il bilanciere porta ovunque il secondo colore del marchio, quello dell'allenamento: e' cosi' che
+   una schermata piena di icone dice a colpo d'occhio di che famiglia e' una riga. Qui pero' le tre
+   non sono tre famiglie - sono i titoli di tre colonne della stessa tabella, e una delle tre in un
+   altro colore si legge come una colonna a parte.
+
+   Scritto come `color: var(--accent)` sarebbe la regola che BrandLookTest conta e vieta: una
+   regola che dipinge un'icona di accento *ignorando* la tinta rimanda all'accento qualunque icona
+   di categoria ci finisca dentro, in silenzio e per sempre. Qui la tinta viene riscritta, quindi
+   l'eccezione e' dichiarata in un posto solo e vale solo dentro questa etichetta. */
+.plan-read-lbl > .ico {
+  --ico-tint: var(--accent);
+  width: 12px;
+  height: 12px;
+  color: var(--ico-tint, var(--accent));
+  opacity: .9;
+}
 .plan-read-n {
   align-self: center;
   font-family: var(--cond);
   font-size: 11.5px;
   color: var(--mut2);
 }
-.plan-read-value { font-variant-numeric: tabular-nums; }
+.plan-read-value { text-align: center; font-variant-numeric: tabular-nums; }
 .plan-read-none { padding-left: 31px; color: var(--mut2); font-size: 13.5px; }
 /* La nota, ripiegata: si legge una volta e poi occuperebbe meta' della riga per mesi. */
 .plan-read-how > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding-left: 31px;
   list-style: none;
   cursor: pointer;
@@ -6618,6 +6661,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   text-transform: uppercase;
   color: var(--accent-text);
 }
+.plan-read-how > summary > .ico { width: 13px; height: 13px; }
 .plan-read-how > summary::-webkit-details-marker { display: none; }
 .plan-read-how > summary::marker { content: ""; }
 .plan-read-how p {
@@ -13851,6 +13895,8 @@ button.session-share {
   list-style: none;
   cursor: pointer;
 }
+.plan-why-what { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.plan-why-what > .ico { width: 14px; height: 14px; }
 .plan-why > summary::-webkit-details-marker { display: none; }
 .plan-why > summary::marker { content: ""; }
 .plan-why > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
