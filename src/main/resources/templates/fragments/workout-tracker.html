@@ -495,8 +495,11 @@
                      solo se l'atleta tiene il carico precedente, perche' allora nessun aumento e'
                      avvenuto. */-->
                 <span class="coach-raise-badge" th:if="${exercise.coachRaised()}"
-                      th:title="#{session.raise.badgeTitle(${exercise.coachRaiseLabel()})}"
-                      aria-hidden="true">💪<span class="coach-raise-plus">+</span></span>
+                      th:title="#{session.raise.badgeTitle(${exercise.coachRaiseLabel(#locale)})}"
+                      aria-hidden="true">
+                    <th:block th:replace="~{fragments/icons :: icon('raise')}"></th:block>
+                    <span class="coach-raise-plus">+</span>
+                </span>
             </h3>
             <!--/* Il segno della piega sta sulla riga del titolo - "i simboli espandi devono
                  essere paralleli al nome esercizio" - e non in fondo ai segni: con "MODIFICATO
@@ -563,7 +566,7 @@
         */-->
         <div class="coach-raise-ask" th:if="${exercise.coachRaisePending() and !workout.isFinished()}">
             <p class="coach-raise-ask-text"
-               th:text="#{session.raise.ask(${exercise.coachRaiseLabel()})}">
+               th:text="#{session.raise.ask(${exercise.coachRaiseLabel(#locale)})}">
                 The coach raised the load by 2.5 kg. Keep it?
             </p>
             <div class="coach-raise-ask-buttons">
@@ -808,9 +811,13 @@
           Il foglio arriva su richiesta dentro #trend-slot, che sta una volta sola in fondo alla
           pagina: otto esercizi vorrebbero dire otto fogli nel markup per l'unico che forse verra'
           aperto. Stessa strada della cartolina da condividere.
+
+          C'E' SEMPRE, anche dove un andamento non c'e' ancora - "falla comparire sempre con quel
+          messaggio". La miniatura qui sopra compare solo con almeno due sedute, quindi senza questa
+          riga la funzione sembrava non esistere invece che non avere ancora dati da mostrare: e'
+          il foglio a dire cosa manca, che e' un'informazione, mentre l'assenza non dice niente.
         */-->
         <button class="session-trend-entry" type="button"
-                th:if="${trends != null and trends[exercise.id()] != null}"
                 th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/'
                              + ${exercise.id()} + '/trend'}"
                 hx-target="#trend-slot" hx-swap="innerHTML">

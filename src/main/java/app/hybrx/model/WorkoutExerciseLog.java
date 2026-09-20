@@ -90,7 +90,7 @@ public class WorkoutExerciseLog {
 
     /**
      * How much the coach raised this exercise's load when the workout started, or null when it did
-     * not. Non-null is what draws the 💪+ badge; {@link #coachRaiseConfirmed} says whether the
+     * not. Non-null is what draws the "sali di carico" badge — la freccia accanto al nome; {@link #coachRaiseConfirmed} says whether the
      * athlete has answered the confirmation yet.
      */
     @Column(name = "coach_raise_step_kg", precision = 4, scale = 1)

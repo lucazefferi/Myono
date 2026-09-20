@@ -29,6 +29,13 @@
             </button>
         </header>
 
+        <!--/* Senza due sedute con un carico segnato non c'e' un andamento: si dice, invece di
+             aprire un foglio vuoto o di non aprirlo affatto. Una funzione che non compare e' una
+             funzione che non c'e'; una che dice cosa le manca e' una che aspetta. */-->
+        <p class="muted trend-empty" th:unless="${trend.hasTrend()}"
+           th:text="#{trend.empty}">Two sessions with a load are needed.</p>
+
+        <th:block th:if="${trend.hasTrend()}">
         <p class="trend-head">
             <span class="trend-now"
                   th:text="#{trend.kg(${trend.latest().kgLabel(#locale)})}">70 kg</span>
@@ -79,6 +86,7 @@
                 </span>
             </li>
         </ul>
+        </th:block>
     </div>
 </dialog>
 

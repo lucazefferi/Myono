@@ -10885,3 +10885,25 @@ un'informazione, e la regola era già quella. Nello storico le colonne sono le s
 la stessa tabella letta due volte: una che c'è di là e non di qua le farebbe sembrare due tabelle.
 
 Se ne vanno `usesWeight()` e la griglia stretta `.session-grid-plain`.
+
+### La voce del trend c'è sempre, e il segno «sali di carico» è una freccia
+
+**Il trend si vede anche quando non c'è ancora.** *"Non vedo dove posso espandere il trend"* — e non
+c'era niente da vedere: la voce compariva solo con almeno due sedute con un carico segnato, e su una
+scheda scritta senza chili non ce n'erano. Una funzione che non compare è indistinguibile da una che
+non esiste. Adesso la voce c'è sempre e il foglio dice cosa manca: *"servono almeno due sedute con un
+carico segnato: il grafico comincia da lì"*. La miniatura invece resta legata ai dati, perché una
+curva tirata attraverso un punto solo racconterebbe una stabilità che nessuno ha misurato.
+
+**E il segno del carico da alzare è un'icona disegnata.** Era 💪 con un «+»: l'unico pezzo della
+schermata che cambia faccia da un telefono all'altro — gialla e tonda su Android, un'altra cosa su
+iPhone — e che il colore dell'accento non lo prende, perché ce l'ha addosso. *"Cambia l'icona del
+braccio muscolo."* Tre segni resi e guardati a 19 e a 64 pixel: la freccia, un grafico a barre e un
+bilanciere con la freccia sopra. Vince la freccia, perché le barre a diciannove pixel si confondono
+con la miniatura del trend che sta due centimetri più in là, e il bilanciere diventa un grumo.
+Geometria e basta — un'asta e due segmenti — quindi nessun numero copiato a occhio da una figura.
+
+Nello stesso giro: il passo consigliato adesso si scrive con la virgola dove si scrive la virgola.
+La frase diceva *"il coach consiglia di salire di 2.5 kg"*, con il punto, in mezzo a una frase
+italiana; il resto dell'applicazione — i carichi nelle scatole, il trend, il peso — la virgola la
+mette già.

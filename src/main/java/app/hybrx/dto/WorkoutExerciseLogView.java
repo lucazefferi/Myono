@@ -17,15 +17,25 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets) {
 
-    /** True when the coach raised this exercise's load — what draws the 💪+ badge. */
+    /** True when the coach raised this exercise's load — what draws the raise arrow. */
     public boolean coachRaised() {
         return coachRaiseStepKg != null;
     }
 
-    /** The step as a plain "+2,5" style number for the prompt, without trailing zeros. */
-    public String coachRaiseLabel() {
-        return coachRaiseStepKg == null ? null
-                : coachRaiseStepKg.stripTrailingZeros().toPlainString();
+    /**
+     * Il passo come lo scrive l'atleta: «2,5» in italiano, «2.5» in inglese, e mai «2,50».
+     *
+     * <p>La lingua serve perché la frase in cui finisce è una frase — <i>"il coach consiglia di
+     * salire di 2,5 kg"</i> — e un numero col punto in mezzo a una frase italiana si legge come una
+     * cifra copiata da un altro posto. Il resto dell'applicazione lo fa già: i carichi nelle
+     * scatole, il trend, il peso.
+     */
+    public String coachRaiseLabel(java.util.Locale locale) {
+        if (coachRaiseStepKg == null) {
+            return null;
+        }
+        return coachRaiseStepKg.stripTrailingZeros().toPlainString()
+                .replace('.', new java.text.DecimalFormatSymbols(locale).getDecimalSeparator());
     }
 
     /** Whether anything in this exercise was actually done differently from the plan. */

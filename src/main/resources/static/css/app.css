@@ -12307,7 +12307,7 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 }
 
 /* ---------- Coach raised the load (progression) ----------
-   The 💪+ next to an exercise the coach bumped, and the confirm/keep prompt shown during the
+   La freccia accanto a un esercizio su cui il coach ha alzato il carico, and the confirm/keep prompt shown during the
    workout. The badge is inline with the exercise name; the plus rides small and high on the arm. */
 /* Il nome dell'esercizio: "i titoli degli esercizi leggermente piu' grandi". E' la riga che si
    cerca scorrendo una seduta da sei carte - le altre righe sono numeri - quindi vale due punti in
@@ -12505,19 +12505,23 @@ h3.session-exercise-name {
 }
 /* Chiusa, la carta non lascia l'aria che tiene sotto al titolo quando e' aperta. */
 .session-exercise:not([open]) > summary { margin-bottom: 0; }
+/* Il segno "sali di carico": una freccia disegnata, nell'accento dell'atleta. Era l'emoji del
+   bicipite, che cambia faccia da un telefono all'altro e il colore se lo porta addosso. */
 .coach-raise-badge {
   display: inline-flex;
-  align-items: flex-start;
-  font-size: 18px;
+  align-items: center;
+  gap: 1px;
   line-height: 1;
-  filter: saturate(1.1);
+  color: var(--accent);
 }
+/* display: block sull'svg: in linea si siede sulla linea di base e la riga tiene sotto lo spazio
+   per le pance delle lettere che non ci sono, quindi il segno risulta alto nella sua cella - e'
+   la trappola scritta in CLAUDE.md. */
+.coach-raise-badge .ico { display: block; width: 19px; height: 19px; }
 .coach-raise-plus {
   font-size: 12px;
   font-weight: 800;
   color: var(--accent);
-  margin-left: 1px;
-  margin-top: -2px;
 }
 .coach-raise-ask {
   margin-top: 12px;

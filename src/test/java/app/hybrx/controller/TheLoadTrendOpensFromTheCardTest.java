@@ -99,15 +99,41 @@ class TheLoadTrendOpensFromTheCardTest {
                 .contains("<path class=\"trend-line\" fill=\"none\" d=\"M ");
     }
 
-    /** Senza almeno due sedute non c'è niente: né miniatura né voce. */
+    /**
+     * <b>Senza andamento la voce c'è lo stesso, la miniatura no.</b>
+     *
+     * <p><i>"Falla comparire sempre con quel messaggio."</i> Una funzione che non compare è una
+     * funzione che non c'è: senza la voce, il trend sembrava non esistere invece che non avere
+     * ancora dati da mostrare. La miniatura resta legata ai dati, perché una curva tirata
+     * attraverso un punto solo racconterebbe una stabilità che nessuno ha misurato.
+     */
     @Test
-    @DisplayName("senza andamento la carta non mostra niente")
-    void withoutATrendTheCardShowsNothing() {
+    @DisplayName("senza andamento resta la voce, e a dire cosa manca e' il foglio")
+    void withoutATrendTheEntryIsStillThere() {
         String html = card(false);
 
         assertThat(html)
-                .doesNotContain("session-trend-entry")
+                .as("la voce c'e' comunque")
+                .contains("session-trend-entry")
+                .as("la miniatura no: niente curva senza almeno due sedute")
                 .doesNotContain("trend-spark");
+    }
+
+    /** E il foglio, aperto senza dati, dice cosa serve perché il grafico cominci. */
+    @Test
+    @DisplayName("il foglio senza dati dice cosa manca, invece di aprirsi vuoto")
+    void anEmptySheetSaysWhatIsMissing() {
+        String html = render("fragments/load-trend", "sheet",
+                ctx -> ctx.setVariable("trend",
+                        new LoadTrendView("Panca piana", java.util.List.of())));
+
+        assertThat(html)
+                .as("il messaggio, e il nome dell'esercizio in cima")
+                .contains("Servono almeno due sedute con un carico segnato")
+                .contains("Panca piana")
+                .as("e nessun grafico da guardare")
+                .doesNotContain("trend-line")
+                .doesNotContain("trend-row");
     }
 
     /**
@@ -129,6 +155,44 @@ class TheLoadTrendOpensFromTheCardTest {
                 .as("e ogni seduta le sue ripetizioni: 65 per 6 dopo 60 per 8 non e' una salita")
                 .contains("\u00d7 6")
                 .contains("La serie più pesante di ogni seduta");
+    }
+
+    /**
+     * Il segno «sali di carico» è un'icona disegnata, non un'emoji.
+     *
+     * <p><i>"Cambia l'icona del braccio muscolo, quando mi consigli di salire."</i> Era 💪 con un
+     * «+» accanto: l'unico pezzo della schermata che cambia faccia da un telefono all'altro, e che
+     * il colore dell'accento non lo prende perché ce l'ha addosso. Tre segni resi e guardati — la
+     * freccia, le barre, il bilanciere con la freccia — e la freccia è l'unica che a diciannove
+     * pixel non si confonde con la miniatura del trend due centimetri più in là.
+     */
+    @Test
+    @DisplayName("il segno \"sali di carico\" e' una freccia disegnata, non un'emoji")
+    void theRaiseBadgeIsADrawnArrow() {
+        String tracker = leggi("src/main/resources/templates/fragments/workout-tracker.html");
+        String icone = leggi("src/main/resources/templates/fragments/icons.html");
+
+        int badge = tracker.indexOf("coach-raise-badge");
+        String segno = tracker.substring(badge, tracker.indexOf("</span>", badge));
+        assertThat(segno)
+                .as("l'icona della raccolta, non un carattere")
+                .contains("icon('raise')");
+        assertThat(tracker)
+                .as("e l'emoji non c'e' piu' da nessuna parte in questa schermata")
+                .doesNotContain("\uD83D\uDCAA");
+        assertThat(icone)
+                .as("la freccia e' disegnata con due segmenti, non ricalcata a occhio")
+                .contains("th:case=\"'raise'\"")
+                .contains("M12 19V5");
+    }
+
+    private static String leggi(String percorso) {
+        try {
+            return java.nio.file.Files.readString(java.nio.file.Path.of(percorso),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private static String card(boolean conAndamento) {

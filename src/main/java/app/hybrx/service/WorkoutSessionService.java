@@ -266,7 +266,7 @@ public class WorkoutSessionService {
             exercise.getSets().forEach(set ->
                     exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
-            // exercise so the tracker draws the 💪+ badge, and leave it awaiting the athlete's
+            // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
             // "Esegui" stays instant.
             exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
@@ -548,27 +548,36 @@ public class WorkoutSessionService {
     public Optional<LoadTrendView> loadTrend(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .flatMap(session -> session.exercise(exerciseLogId))
-                .filter(exercise -> exercise.getPlanExerciseId() != null)
                 .map(exercise -> {
-                    java.time.ZoneId zone = clock.zoneOf(userId);
-                    Map<java.time.LocalDate, LoadSet> piuPesante = new java.util.LinkedHashMap<>();
-                    for (LoadSet riga : sessions.loadHistoryOfExercise(userId,
-                            exercise.getPlanExerciseId(), PageRequest.of(0, TREND_ROWS))) {
-                        java.time.LocalDate giorno = java.time.LocalDate.ofInstant(riga.when(), zone);
-                        LoadSet tenuta = piuPesante.get(giorno);
-                        if (tenuta == null || riga.kg().compareTo(tenuta.kg()) > 0) {
-                            piuPesante.put(giorno, riga);
-                        }
+                    // Un esercizio aggiunto in palestra non ha una voce di scheda, quindi non ha un
+                    // prima con cui confrontarsi: il foglio si apre lo stesso e lo dice, invece di
+                    // non aprirsi - "falla comparire sempre con quel messaggio".
+                    if (exercise.getPlanExerciseId() == null) {
+                        return new LoadTrendView(exercise.getExerciseName(), List.of());
                     }
-                    List<LoadTrendView.Session> sedute = piuPesante.entrySet().stream()
-                            .sorted(Map.Entry.comparingByKey())
-                            .skip(Math.max(0, piuPesante.size() - TREND_SESSIONS))
-                            .map(voce -> new LoadTrendView.Session(voce.getKey(),
-                                    voce.getValue().kg(), voce.getValue().reps()))
-                            .toList();
-                    return new LoadTrendView(exercise.getExerciseName(), sedute);
-                })
-                .filter(LoadTrendView::hasTrend);
+                    return conStorico(userId, exercise);
+                });
+    }
+
+    /** Le sedute di un esercizio che la scheda nomina, con la serie più pesante di ognuna. */
+    private LoadTrendView conStorico(UUID userId, WorkoutExerciseLog exercise) {
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        Map<java.time.LocalDate, LoadSet> piuPesante = new java.util.LinkedHashMap<>();
+        for (LoadSet riga : sessions.loadHistoryOfExercise(userId,
+                exercise.getPlanExerciseId(), PageRequest.of(0, TREND_ROWS))) {
+            java.time.LocalDate giorno = java.time.LocalDate.ofInstant(riga.when(), zone);
+            LoadSet tenuta = piuPesante.get(giorno);
+            if (tenuta == null || riga.kg().compareTo(tenuta.kg()) > 0) {
+                piuPesante.put(giorno, riga);
+            }
+        }
+        List<LoadTrendView.Session> sedute = piuPesante.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .skip(Math.max(0, piuPesante.size() - TREND_SESSIONS))
+                .map(voce -> new LoadTrendView.Session(voce.getKey(),
+                        voce.getValue().kg(), voce.getValue().reps()))
+                .toList();
+        return new LoadTrendView(exercise.getExerciseName(), sedute);
     }
 
     /**
