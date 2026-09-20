@@ -28,6 +28,28 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
                 : coachRaiseStepKg.stripTrailingZeros().toPlainString();
     }
 
+    /**
+     * Se questo esercizio ha una colonna per il carico.
+     *
+     * <p>Su un esercizio a corpo libero la scatola dei chili resta vuota per tutte le serie, su
+     * tutte le sedute: un terzo della riga occupato da un campo che non si compila mai, e da
+     * centrare col pollice fra una serie e l'altra.
+     *
+     * <p>La via di ritorno c'è e sta nel modulo «aggiungi una serie», che i tre campi li offre
+     * sempre: segnato un carico anche su una sola serie — la trazione con la cintura, il giorno che
+     * capita — la colonna ricompare per tutto l'esercizio e le altre righe si possono riempire.
+     * <b>Deliberatamente</b> così invece di una colonna sempre presente: il caso normale è la
+     * colonna vuota, il caso raro è il peso aggiunto, e il costo lo paga il raro.
+     *
+     * <p>Un esercizio aggiunto in palestra la colonna ce l'ha sempre: non ha nessun piano da cui
+     * dedurre che il carico non serva.
+     */
+    public boolean usesWeight() {
+        return addedDuringSession
+                || sets.stream()
+                        .anyMatch(set -> set.plannedWeightKg() != null || set.weightKg() != null);
+    }
+
     /** Whether anything in this exercise was actually done differently from the plan. */
     public boolean hasDeviation() {
         return sets.stream().anyMatch(WorkoutSetLogView::isDeviated);

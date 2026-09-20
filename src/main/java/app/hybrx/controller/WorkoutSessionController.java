@@ -163,12 +163,28 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/save")
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
+            @RequestParam(name = "newReps", required = false) String newReps,
+            @RequestParam(name = "newWeightKg", required = false) BigDecimal newWeightKg,
+            @RequestParam(name = "newRestSeconds", required = false) Short newRestSeconds,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
 
-        sessions.saveExercise(currentUser.get().id(), sessionId, exerciseId,
-                SetFields.parse(fields), toggle);
+        UUID userId = currentUser.get().id();
+        sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle);
+        // La serie in piu' arriva con lo stesso invio, e DOPO il salvataggio delle altre.
+        //
+        // Aveva un modulo suo con il suo bottone, e premerlo rimandava indietro la carta ridisegnata
+        // dal database: i numeri scritti nelle righe di sopra e non ancora salvati sparivano - lo
+        // stesso difetto che sulla scheda era gia' stato chiuso. "Non avrebbe piu' senso che invece
+        // che salva l'esercizio salva le nuove serie? e le gia' inserite?" - le une e le altre, con
+        // un invio solo.
+        //
+        // Vuota vuol dire che non c'e' nessuna serie da aggiungere: la riga in fondo sta li' sempre,
+        // e la stragrande maggioranza dei salvataggi la lascia com'e'.
+        if (hasSomething(newReps, newWeightKg, newRestSeconds)) {
+            sessions.addSet(userId, sessionId, exerciseId, newReps, newWeightKg, newRestSeconds);
+        }
         // "Esercizio salvato", under the button that was pressed. Only for Salva: a tick answers
         // for itself by appearing, and a confirmation on every set ticked would be four of them
         // down one exercise. Carried by exercise id rather than as a bare flag because on a page
@@ -179,6 +195,11 @@ public class WorkoutSessionController {
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
+    /** Se in fondo all'esercizio e' stato scritto qualcosa: basta uno dei tre. */
+    private static boolean hasSomething(String reps, BigDecimal weightKg, Short restSeconds) {
+        return (reps != null && !reps.isBlank()) || weightKg != null || restSeconds != null;
     }
 
     /**
@@ -196,17 +217,6 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name).orElse(null);
         return answer(sessionId, added, null, htmx, model);
-    }
-
-    /** Adds one set under an exercise, ticked: it is being written down because it was done. */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/sets")
-    public String addSet(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String reps,
-            @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.addSet(currentUser.get().id(), sessionId, exerciseId, reps, weightKg, restSeconds);
-        return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
     /**

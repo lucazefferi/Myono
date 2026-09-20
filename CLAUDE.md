@@ -260,6 +260,13 @@ red, dead copy just stays in the bundle. A word boundary on both sides fixed it 
 turned up four more dead keys hiding behind longer ones. Any identifier searched for in text needs
 one.
 
+**A bare class does not beat the global field rule.** The text inputs are styled as
+`input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
+single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
+`18px` padding and `16px` size, and "62,5" came out as "62." in a box that looked fine in the diff.
+Write `input.session-box`, the way `textarea.plan-exercise-title` already does, and check the
+*computed* value rather than the rule you wrote.
+
 **`1fr` does not shrink below its content.** The implicit minimum of `1fr` is `min-content`, so one
 long word in one grid cell keeps every column as wide as that word and the grid overflows its card —
 seven days drawn, five visible. `minmax(0, 1fr)`. The same applies to a flex item's `min-width: auto`.

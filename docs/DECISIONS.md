@@ -10205,3 +10205,68 @@ vale più di una riga in meno da scorrere.
 
 Le due trappole sono finite in `CLAUDE.md`, perché nessuna delle due va in rosso da sola: una non
 manda nessuna richiesta, l'altra disegna un campo che c'è ed è alto niente.
+
+---
+
+## 2026-09-25 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
+
+La schermata che si guarda **mentre** ci si allena, con il telefono appoggiato al rack. Rifatta dopo
+tre proposte rese a schermo e scelte guardandole: un ibrido fra la tabella e le scatole grandi.
+
+**Quello che non andava**, fotografato:
+
+- **«PIANO 8» e «FATTO» erano due etichette per una cosa sola**, e «FATTO» era la didascalia delle
+  scatole — non uno stato — mentre accanto c'era una spunta che lo stato lo dichiarava davvero. Tre
+  cose che ne dicevano due.
+- **La spunta non aveva nessuna regola di stile.** `.plan-tick` non compariva nel foglio: un
+  `<button>` nudo, quindi sul tema chiaro quella premuta usciva come un quadratino di sistema e
+  quella da premere come un trattino grigio da venti pixel. Il comando più importante della
+  schermata non sembrava un comando.
+- **La scatola dei chili restava vuota per sempre** su un esercizio a corpo libero: un terzo della
+  riga da centrare col pollice per un campo che non si compila mai.
+- **Il peso visivo era rovesciato:** «Salva l'esercizio» era una pillola piccola a destra, e
+  «Aggiungi» — che aggiunge una serie in più, cosa rara — un cerchione pieno d'accento.
+- **Quattro serie erano quattro blocchi alti 150 pixel**, identici fra loro.
+
+**Come si legge adesso.** I nomi delle colonne stanno in testa una volta sola, una riga per serie, e
+ogni scatola porta **tutti e due i numeri**: sopra, piccolo, quello che la scheda chiede; sotto,
+grande, quello che è stato fatto — *"è importante sapere quante ripetizioni sono da fare e quante ne
+ho fatte realmente"*. Quando coincidono la scatola si legge come un blocco solo; quando sono diversi
+il numero del piano si accende in accento **solo sopra al valore cambiato**, e per questo le
+differenze sono tre — una per colonna — e non `isDeviated()`, che parla della serie intera e
+accendeva anche il carico e il recupero rimasti quelli previsti.
+
+**Il piano sta su ogni serie, non riassunto in cima.** La prima versione aveva una riga «PIANO · 4 ×
+8 CON 60 KG» sotto al nome dell'esercizio, ed è durata un render: *"4x8 non è vero perché potrei
+avere 4 serie con ripetizioni diverse"*. Una piramide 12-10-8 non si riassume in un numero, e un
+riassunto sbagliato è peggio di nessun riassunto.
+
+**Il campo resta preriempito** con il valore della scheda, come è sempre stato. L'alternativa —
+campo vuoto finché non si spunta — è più onesta (il numero lo scrive chi lo ha fatto) e costa un
+tocco su ogni serie andata come previsto, che è il caso normale. Scelto il preriempito sapendo che
+all'inizio i due numeri sono uguali e la scatola sembra ripetersi.
+
+**Un salvataggio solo**, e questa è la correzione che vale più di tutte le altre messe insieme.
+Chiesto come domanda: *"non avrebbe più senso che invece che salva l'esercizio salva le nuove serie?
+e le già inserite?"*. La riga che aggiunge una serie aveva un modulo suo con il suo bottone, e
+premerlo rimandava indietro la carta ridisegnata dal database: **i numeri scritti nelle righe di
+sopra e non ancora salvati sparivano** — lo stesso difetto che sulla scheda era già stato chiuso da
+`keepWhatWasTyped`, qui ancora aperto. Adesso quella riga sta dentro al modulo dell'esercizio:
+qualunque cosa si prema — la spunta o il salva — parte tutto insieme, correzioni e serie nuova.
+L'endpoint `POST /sessions/{id}/exercises/{id}/sets` è sparito con il modulo, perché era proprio la
+strada che buttava via quello che c'era scritto.
+
+Resta quindi un bottone solo, e alla domanda «cosa fa, allora?»: salva le correzioni scritte su
+serie che non si vogliono spuntare adesso, e aggiunge la serie in fondo se è stata scritta. Spuntare
+salva già tutto, e continua a farlo.
+
+**La colonna dei chili c'è solo dove un carico c'è** — previsto, già segnato, o un esercizio aggiunto
+in palestra, che un piano da cui dedurre non ce l'ha. **Deliberatamente non c'è** un modo di far
+comparire quella colonna da un menù: la via di ritorno è il modulo che aggiunge una serie, che i tre
+campi li offre sempre, e basta segnare un carico su una serie sola — la trazione con la cintura, il
+giorno che capita — perché la colonna torni per tutto l'esercizio.
+
+**Verificato guidando il browser**, non leggendo il diff: premendo la spunta della quarta serie
+parte **una** richiesta che porta la correzione appena scritta su quella serie, il toggle e i tre
+campi della serie nuova. E la scatola è stata misurata a schermo, non fidandosi della regola scritta:
+`.session-box` perdeva contro `input[type="number"]` del foglio globale, e «62,5» usciva «62.».

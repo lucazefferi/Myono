@@ -467,89 +467,156 @@
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
               th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
 
-            <ul class="plan-sets session-sets">
-                <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
-                    th:classappend="${set.completed() ? 'is-done'
-                                     : (set.isDeviated() ? 'is-deviated' : '')}">
+            <!--/*
+              ---------- quante ne devi fare, e quante ne hai fatte ----------
 
-                    <!--/*
-                      La riga di testa: quale serie e', cosa chiedeva la scheda, e la spunta.
+              "E' importante sapere quante ripetizioni sono da fare e quante ne ho fatte
+              realmente." Erano due righe sopra alle scatole - "PIANO 8" e "FATTO" - e "fatto" era
+              la didascalia delle scatole, non uno stato, mentre accanto c'era una spunta che lo
+              stato lo dichiarava davvero. Tre cose che dicevano due.
 
-                      LA SPUNTA STA A DESTRA, chiesto cosi'. Ed e' anche il posto giusto: il pollice
-                      che tiene il telefono contro il rack arriva li' senza attraversare lo schermo,
-                      e la spunta e' l'unica cosa di questa riga che si preme davvero.
+              Adesso ogni scatola porta tutti e due i numeri: sopra, piccolo, quello che la scheda
+              chiede; sotto, grande, quello che hai fatto. Quando coincidono la scatola si legge
+              come un blocco solo; quando sono diversi il numero del piano si accende in accento,
+              sopra a quello cambiato e solo sopra a quello - per questo le differenze sono tre,
+              una per colonna, e non isDeviated() che parla della serie intera.
 
-                      "Piano 10" e "Fatto 10" restano due cose diverse. Nude leggevano come lo stesso
-                      numero stampato due volte accanto a una copia modificabile di se stesso, che e'
-                      cio' che faceva sembrare il tracker un editor della scheda.
-                    */-->
-                    <span class="session-set-head">
-                        <span class="plan-set-index" th:text="${set.position()}">1</span>
+              IL PIANO STA SU OGNI SERIE e non riassunto in cima: "4x8 non e' vero perche' potrei
+              avere 4 serie con ripetizioni diverse". Una piramide 12-10-8 non si riassume in un
+              numero, e un riassunto sbagliato e' peggio di nessun riassunto.
 
-                        <span class="session-set-plan muted" th:if="${set.describePlanned() != null}">
-                            <span class="set-label" th:text="#{session.set.planned}">Plan</span>
-                            <span th:text="${set.describePlanned()}">8 × 10 kg</span>
-                        </span>
+              I nomi delle colonne stanno in testa una volta sola, invece che sotto ognuna delle
+              dodici scatole. E la colonna dei chili c'e' solo se questo esercizio un carico ce
+              l'ha - vedi usesWeight(), che dice anche come si torna indietro.
 
-                        <!--/* Un submit e non una casella: una casella che si invia da sola vuole un
-                             gestore in linea, e script-src 'self' li blocca. */-->
-                        <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
-                                th:attr="aria-pressed=${set.completed()},
-                                         aria-label=#{plan.set.toggle(${set.position()})}"
-                                th:text="${set.completed()} ? '✓' : ''"></button>
+              I campi portano l'id della serie nel nome, e non sono tre liste parallele lette per
+              posizione: il browser omette un controllo assente, le liste tornano di lunghezza
+              diversa e i valori finiscono sulla serie sbagliata - in silenzio, scrivendo 90 kg su
+              una serie che nessuno ha toccato.
+            */-->
+            <div class="session-grid"
+                 th:classappend="${exercise.usesWeight()} ? 'session-grid-kg' : 'session-grid-plain'">
+                <span class="session-grid-h" aria-hidden="true"></span>
+                <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
+                <span class="session-grid-h" th:if="${exercise.usesWeight()}"
+                      th:text="#{plan.field.weight}">Kg</span>
+                <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+                <span class="session-grid-h" aria-hidden="true"></span>
+
+                <th:block th:each="set : ${exercise.sets()}">
+                    <span class="session-row-n"
+                          th:classappend="${set.completed()} ? 'is-done' : ''"
+                          th:text="${set.position()}">1</span>
+
+                    <!--/* Il numero del piano e' aria-hidden e accanto c'e' la stessa cosa detta a
+                         parole - "Piano 8" - perche' un numerino solo, letto ad alta voce prima del
+                         campo, sarebbe solo un'altra cifra in mezzo alle altre. */-->
+                    <span class="session-cell"
+                          th:classappend="(${set.completed()} ? 'is-done ' : '')
+                                          + (${set.repsDiffer()} ? 'is-changed' : '')">
+                        <span class="session-plan" aria-hidden="true"
+                              th:if="${set.plannedReps() != null}"
+                              th:text="${set.plannedReps()}">8</span>
+                        <span class="sr-only" th:if="${set.plannedReps() != null}"
+                              th:text="#{session.set.planned} + ' ' + ${set.plannedReps()}">Piano 8</span>
+                        <input class="session-box" type="text" th:name="'reps-' + ${set.id()}"
+                               maxlength="20" inputmode="numeric"
+                               th:value="${set.reps()}"
+                               th:attr="aria-label=#{plan.field.reps}">
                     </span>
 
-                    <!--/*
-                      The fields carry the set's id in their names.
-
-                      Not three parallel lists read by position, which is the obvious way and the
-                      fragile one: a browser omits a disabled or absent control, the lists come back
-                      different lengths, and the values land on the wrong sets - silently, writing 90
-                      kg onto a set that was never touched. With the id in the name there is nothing
-                      to line up.
-                    */-->
-                    <!--/*
-                      I tre valori, ognuno nella sua scatola.
-
-                      Erano tre pillole nude di larghezza diversa, senza niente che dicesse quale
-                      fosse quale: il segnaposto lo diceva, ma un campo pieno non ha segnaposto - e
-                      un campo pieno e' esattamente lo stato normale qui, perche' i valori arrivano
-                      gia' scritti dalla scheda. Restava "10 16 60" e bisognava indovinare.
-
-                      Adesso ogni campo e' una <label> con la sua didascalia sotto, quindi la
-                      didascalia resta anche a campo pieno e toccarla mette a fuoco il campo.
-                      L'aria-label resta il nome per esteso: "Rip" si legge, "Ripetizioni" si sente.
-                    */-->
-                    <span class="session-set-edit">
-                        <span class="set-label set-label-done" th:text="#{session.set.actual}">Done</span>
-                        <label class="set-field">
-                            <input type="text" th:name="'reps-' + ${set.id()}" maxlength="20"
-                                   inputmode="numeric"
-                                   th:value="${set.reps()}"
-                                   th:attr="aria-label=#{plan.field.reps}">
-                            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
-                        </label>
-                        <!--/* weightForInput, not weightKg: the column is NUMERIC(6,2) and the raw
-                             value renders as "30,00", which a narrow field clips to "30,0(". */-->
-                        <label class="set-field">
-                            <input type="number" th:name="'weight-' + ${set.id()}"
-                                   min="0" max="1000" step="0.5"
-                                   th:value="${set.weightForInput()}"
-                                   th:attr="aria-label=#{plan.field.weight}">
-                            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
-                        </label>
-                        <label class="set-field">
-                            <input type="number" th:name="'rest-' + ${set.id()}"
-                                   min="0" max="3600" step="15"
-                                   th:value="${set.restSeconds()}"
-                                   th:attr="aria-label=#{plan.field.rest}">
-                            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
-                        </label>
+                    <!--/* weightForInput, non weightKg: la colonna e' NUMERIC(6,2) e il valore
+                         grezzo si stampa "30,00", che in un campo stretto si taglia a "30,0(". */-->
+                    <span class="session-cell" th:if="${exercise.usesWeight()}"
+                          th:classappend="(${set.completed()} ? 'is-done ' : '')
+                                          + (${set.weightDiffers()} ? 'is-changed' : '')">
+                        <span class="session-plan" aria-hidden="true"
+                              th:if="${set.plannedWeightForDisplay() != null}"
+                              th:text="${set.plannedWeightForDisplay()}">60</span>
+                        <span class="sr-only" th:if="${set.plannedWeightForDisplay() != null}"
+                              th:text="#{session.set.planned} + ' ' + ${set.plannedWeightForDisplay()}">Piano 60</span>
+                        <input class="session-box" type="number" th:name="'weight-' + ${set.id()}"
+                               min="0" max="1000" step="0.5" inputmode="decimal"
+                               th:value="${set.weightForInput()}"
+                               th:attr="aria-label=#{plan.field.weight}">
                     </span>
-                </li>
-            </ul>
 
-            <!--/* One button for the exercise, at the foot of its sets. */-->
+                    <span class="session-cell"
+                          th:classappend="(${set.completed()} ? 'is-done ' : '')
+                                          + (${set.restDiffers()} ? 'is-changed' : '')">
+                        <span class="session-plan" aria-hidden="true"
+                              th:if="${set.plannedRestSeconds() != null}"
+                              th:text="${set.plannedRestSeconds()}">90</span>
+                        <span class="sr-only" th:if="${set.plannedRestSeconds() != null}"
+                              th:text="#{session.set.planned} + ' ' + ${set.plannedRestSeconds()}">Piano 90</span>
+                        <input class="session-box" type="number" th:name="'rest-' + ${set.id()}"
+                               min="0" max="3600" step="15" inputmode="numeric"
+                               th:value="${set.restSeconds()}"
+                               th:attr="aria-label=#{plan.field.rest}">
+                    </span>
+
+                    <!--/* Un submit e non una casella: una casella che si invia da sola vuole un
+                         gestore in linea, e script-src 'self' li blocca. E' anche il salvataggio:
+                         sta dentro al modulo dell'esercizio, quindi premerla manda tutti i campi -
+                         per questo scrivere 50 kg e poi spuntare non perde il 50. */-->
+                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
+                            th:attr="aria-pressed=${set.completed()},
+                                     aria-label=#{plan.set.toggle(${set.position()})}"
+                            th:text="${set.completed()} ? '✓' : ''"></button>
+                </th:block>
+            </div>
+
+            <!--/*
+              ---------- una serie in piu' di quelle che la scheda chiedeva ----------
+
+              Per un esercizio aggiunto in palestra, che di serie non ne ha nessuna: ne fai una, poi
+              decidi se ce n'e' un'altra. E per un esercizio previsto dove la quarta serie e'
+              successa.
+
+              STA DENTRO AL MODULO DELL'ESERCIZIO, e non piu' in uno suo con il suo bottone.
+              Chiesto cosi': "non avrebbe piu' senso che invece che salva l'esercizio salva le nuove
+              serie? e le gia' inserite?". Ha ragione, e il modulo separato aveva anche un difetto:
+              premere "Aggiungi" rimandava indietro la carta ridisegnata dal database, quindi i
+              numeri scritti nelle righe di sopra e non ancora salvati sparivano - lo stesso difetto
+              che sulla scheda era gia' stato chiuso da keepWhatWasTyped. Adesso c'e' un salvataggio
+              solo: qualunque cosa si prema - la spunta o il salva - parte tutto l'esercizio, le
+              correzioni e la serie nuova insieme.
+
+              Le didascalie sotto alle scatole QUI restano, mentre la tabella qui sopra le ha in
+              testa una volta sola: questa riga sta staccata e non eredita le colonne - senza
+              didascalia sarebbero tre campi vuoti e nudi. Il segnaposto non servirebbe comunque:
+              "Ripetizioni" in un campo stretto si taglia a "Ripetizio".
+
+              E i campi sono sempre tre, anche dove la tabella la colonna dei chili non ce l'ha:
+              e' la via di ritorno di usesWeight() - segnato un carico su una serie sola, la colonna
+              ricompare per tutto l'esercizio.
+
+              La serie nuova nasce spuntata, perche' la si scrive dopo averla fatta: una serie che
+              nessuno ha fatto non la digita nessuno. Le colonne del piano restano vuote, cosi' si
+              legge per quello che e' invece che come una serie eseguita alla lettera su un piano
+              che non l'ha mai nominata.
+            */-->
+            <div class="session-set-add">
+                <span class="set-label" th:text="#{session.set.add}">Add a set</span>
+                <label class="set-field">
+                    <input type="text" name="newReps" maxlength="20" inputmode="numeric"
+                           th:attr="aria-label=#{plan.field.reps}">
+                    <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
+                </label>
+                <label class="set-field">
+                    <input type="number" name="newWeightKg" min="0" max="1000" step="0.5"
+                           inputmode="decimal" th:attr="aria-label=#{plan.field.weight}">
+                    <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
+                </label>
+                <label class="set-field">
+                    <input type="number" name="newRestSeconds" min="0" max="3600" step="15"
+                           inputmode="numeric" th:attr="aria-label=#{plan.field.rest}">
+                    <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
+                </label>
+            </div>
+
+            <!--/* Un bottone solo per l'esercizio: salva le correzioni e, se in fondo c'e'
+                 qualcosa scritto, aggiunge quella serie. */-->
             <div class="session-exercise-save">
                 <button class="btn btn-secondary btn-small" type="submit"
                         th:text="#{session.set.saveAll}">Save the exercise</button>
@@ -598,44 +665,6 @@
             </li>
         </ul>
 
-        <!--/*
-          ---------- one more set than the schedule asked for ----------
-
-          For an exercise added during the workout, which starts with none: you do a set, then decide
-          whether there is another one in you. And for a planned exercise where a fourth set happened.
-
-          It arrives ticked, because it is being written down after the fact - a set nobody did is not
-          a set anybody types in. The planned columns stay empty, so it reads as what it is rather
-          than as a set performed exactly to a plan that never mentioned it.
-        */-->
-        <form th:if="${!workout.isFinished()}" class="session-set-add"
-              th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
-              method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
-              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
-            <span class="set-label" th:text="#{session.set.add}">Add a set</span>
-            <!--/* Le stesse tre scatole della riga di sopra: e' la stessa cosa da scrivere, e due
-                 disposizioni diverse a dieci pixel di distanza leggono come due form diversi.
-                 Qui il segnaposto sarebbe anche peggio che sopra - "Ripetizioni" in un campo
-                 stretto si tagliava a "Ripetizio", ed e' il difetto che si vede nello screenshot. */-->
-            <label class="set-field">
-                <input type="text" name="reps" maxlength="20" inputmode="numeric"
-                       th:attr="aria-label=#{plan.field.reps}">
-                <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
-            </label>
-            <label class="set-field">
-                <input type="number" name="weightKg" min="0" max="1000" step="0.5"
-                       th:attr="aria-label=#{plan.field.weight}">
-                <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
-            </label>
-            <label class="set-field">
-                <input type="number" name="restSeconds" min="0" max="3600" step="15"
-                       th:attr="aria-label=#{plan.field.rest}">
-                <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
-            </label>
-            <button class="btn btn-secondary btn-small" type="submit"
-                    th:text="#{session.set.addSubmit}">Add</button>
-        </form>
 
         <!--/*
           data-autosave: app.js saves this when the athlete leaves the field and hides the button,

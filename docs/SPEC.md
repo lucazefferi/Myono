@@ -409,7 +409,18 @@ informativo senza vendor lock-in.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
-  torna nella scheda, e il coach può commentare cosa è cambiato.
+  torna nella scheda, e il coach può commentare cosa è cambiato. **Ogni serie mostra insieme il
+  numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
+  previsto si accende quando i due sono diversi, colonna per colonna. **Una sola richiesta salva
+  tutto l'esercizio**: le correzioni, la spunta e la serie aggiunta in fondo.
+
+> **[v1.4] (2026-09-25)** Questo punto diceva soltanto «spuntando le serie e correggendo i numeri».
+> A schermo la serie portava due righe — «PIANO 8» e «FATTO» — dove la seconda era la didascalia
+> delle scatole e non uno stato, e il numero previsto spariva appena lo si correggeva: *"è importante
+> sapere quante ripetizioni sono da fare e quante ne ho fatte realmente"*. Il previsto sta **su ogni
+> serie** e non riassunto in cima all'esercizio, perché *"4x8 non è vero, potrei avere 4 serie con
+> ripetizioni diverse"*. E la serie in più non ha più un invio suo: ce l'aveva, e premerlo
+> ridisegnava la carta dal database buttando via i numeri scritti e non ancora salvati.
 - **[v1.1] L'ordine degli esercizi è modificabile.** Un esercizio nuovo si aggiunge in fondo — è dove
   lo si sta scrivendo — e due frecce lo portano dove va: una posizione per volta, su o giù. Una
   scheda è una sequenza, non un insieme, e la progressione (riscaldamento, fondamentale, isolamento)

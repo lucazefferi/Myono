@@ -3048,7 +3048,8 @@ textarea.plan-exercise-title:focus {
   gap: 10px;
   min-width: 0;
 }
-.session-set-head .plan-tick,
+/* Solo la statica: la spunta viva adesso sta in fondo alla riga della tabella, dove la mette la
+   griglia. Questa riga di testa e' quella del riepilogo di una seduta finita. */
 .session-set-head .plan-tick-static { margin-left: auto; }
 .session-set-plan {
   flex: 1 1 auto;
@@ -3056,13 +3057,137 @@ textarea.plan-exercise-title:focus {
   font-variant-numeric: tabular-nums;
 }
 
-.session-set-edit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+/*
+  ---------- la tabella delle serie: quante ne devi fare, quante ne hai fatte ----------
+
+  "E' importante sapere quante ripetizioni sono da fare e quante ne ho fatte realmente."
+
+  Erano due righe sopra alle scatole - "PIANO 8" e "FATTO" - e la seconda era la didascalia delle
+  scatole, non uno stato, mentre accanto c'era una spunta che lo stato lo dichiarava davvero. Ogni
+  scatola adesso porta tutti e due i numeri: sopra, piccolo, quello che la scheda chiede; sotto,
+  grande, quello che e' stato fatto.
+
+  I nomi delle colonne stanno in testa UNA VOLTA, invece che sotto ognuna delle dodici scatole di
+  un esercizio da quattro serie. minmax(0, 1fr) e non 1fr: il minimo implicito di 1fr e'
+  min-content, e un carico a tre cifre terrebbe la colonna larga quanto lui su tutte le righe.
+
+  La colonna dei chili c'e' solo se l'esercizio un carico ce l'ha: vedi usesWeight(), che dice
+  anche come si torna indietro su una trazione con la cintura.
+*/
+.session-grid {
+  display: grid;
   gap: 8px;
-  min-width: 0;
+  align-items: center;
+  margin-top: 12px;
 }
+.session-grid-kg { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 44px; }
+.session-grid-plain { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 44px; }
+.session-grid-h {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  text-align: center;
+  padding-bottom: 2px;
+}
+.session-row-n {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut2);
+  text-align: center;
+}
+.session-row-n.is-done { color: var(--accent-text); }
+
+/* La scatola: il numero del piano appoggiato in alto, dentro, e il campo che lo riempie tutto.
+   Posizionato e non impilato, cosi' la scatola resta UNA e il tocco la prende tutta - una riga di
+   testo sopra a un campo sono due bersagli, e quello piccolo sta dove va il pollice. */
+.session-cell { position: relative; min-width: 0; }
+.session-plan {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .5px;
+  color: var(--mut2);
+  pointer-events: none;
+}
+/* Il piano si accende solo sopra al valore che e' cambiato davvero: le differenze sono tre, una per
+   colonna. Con la sola isDeviated() una ripetizione in meno accendeva anche il carico e il recupero,
+   che erano quelli previsti. */
+.session-cell.is-changed .session-plan { color: var(--accent-text); font-weight: 700; }
+/* input.session-box e non .session-box: la regola globale dei campi di testo e' scritta
+   `input[type="text"], ... input[type="number"]`, che come peso e' classe+elemento e batte una
+   classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Stessa
+   ragione per cui il nome dell'esercizio e' `textarea.plan-exercise-title`. */
+input.session-box {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  margin: 0;
+  padding: 15px 6px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: center;
+  /* 19px: si legge in piedi, da un metro, fra una serie e l'altra. E sopra i 16px, sotto i quali
+     Safari su iPhone ingrandisce la pagina appena ci si mette a fuoco dentro. */
+  font-size: 19px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+input.session-box:focus {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  outline: none;
+}
+/* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. */
+.session-cell.is-done input.session-box {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
+}
+
+/*
+  ---------- la spunta ----------
+
+  Non aveva NESSUNA regola: era un <button> nudo, quindi sul tema chiaro quella premuta usciva come
+  un quadratino di sistema e quella da premere come un trattino grigio da venti pixel. E' il comando
+  piu' importante di questa schermata - quello che il pollice cerca fra una serie e l'altra, con il
+  telefono appoggiato al rack - quindi e' un cerchio da 44, acceso in accento quando la serie e'
+  fatta. Segnalato con una fotografia dello schermo, dove la serie 4 sembrava non avere niente da
+  premere.
+*/
+.plan-tick {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  justify-self: center;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--mut2);
+  font-size: 21px;
+  line-height: 1;
+}
+.plan-tick[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  box-shadow: var(--glow-accent);
+}
+.plan-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /*
   ---------- una scatola per valore ----------
@@ -3118,14 +3243,22 @@ textarea.plan-exercise-title:focus {
 
 /* One Salva for the exercise, under its sets, right-aligned so it reads as the end of the block
    rather than as another row of it. */
+/* Il salva dell'esercizio, a tutta larghezza in fondo alla tabella.
+
+   Era una pillola piccola allineata a destra, mentre "Aggiungi" - che aggiunge una serie in piu',
+   cosa che capita di rado - era un cerchione pieno d'accento: il peso visivo dei due era rovesciato
+   rispetto a quanto si usano. Resta secondario, perche' il comando principale di questa schermata
+   e' la spunta: spuntare salva gia' tutto, e questo serve per i valori scritti su serie che non si
+   vogliono spuntare adesso. */
 .session-exercise-save {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 14px;
 }
-.session-exercise-save .btn { margin: 0; }
+.session-exercise-save .btn { flex: 1 1 100%; margin: 0; }
 
 /*
   ---------- one more set than the schedule asked for ----------
@@ -3140,13 +3273,11 @@ textarea.plan-exercise-title:focus {
   flex-wrap: wrap;
   align-items: stretch;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px dashed var(--line-soft);
 }
 .session-set-add .set-label { flex: 0 0 100%; align-self: center; }
-/* Il bottone e' alto quanto le scatole che ha di fianco, invece di stare a meta' altezza. */
-.session-set-add .btn { margin: 0; align-self: stretch; }
 
 /* Adding a whole exercise: a folded card at the foot of the workout, styled by .card-fold already.
    Only the hint under it needs anything of its own. */
@@ -3233,12 +3364,19 @@ textarea.plan-exercise-title:focus {
 /* A changed set stays visible rather than flagged red: it is expected, not an
    error - the whole point of the tracker is that reality may differ from plan. */
 .session-set.is-deviated .session-set-plan { text-decoration: line-through; color: var(--mut2); }
+/* La spunta del riepilogo: la stessa forma di quella viva, piu' piccola perche' non si preme -
+   una seduta finita si legge e basta. */
 .plan-tick-static {
-  border: 1px solid var(--line-soft);
-  color: var(--mut2);
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-soft);
+  border-radius: 50%;
+  color: var(--mut2);
+  font-size: 15px;
 }
 
 .badge-deviated {
@@ -7542,8 +7680,6 @@ input, select, textarea { color-scheme: inherit; }
 }
 .session-set-plan { display: inline-flex; align-items: baseline; gap: 6px; }
 .session-set-actual { display: inline-flex; align-items: baseline; gap: 6px; }
-/* Full width so the row of three inputs sits underneath its own heading. */
-.set-label-done { flex: 0 0 100%; color: var(--accent-text); margin-bottom: 2px; }
 
 /* "Salvata", for the second or two after a note saves itself. Nothing else on the
    page changes on blur, so without this the athlete has no way to know it worked. */
