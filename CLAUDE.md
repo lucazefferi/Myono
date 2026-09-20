@@ -287,7 +287,10 @@ element *and* its out-of-band passengers.
 single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
 `18px` padding and `16px` size, and "62,5" came out as "62." in a box that looked fine in the diff.
 Write `input.session-box`, the way `textarea.plan-exercise-title` already does, and check the
-*computed* value rather than the rule you wrote. Same day, same trap twice more: `.card h3` (also a
+*computed* value rather than the rule you wrote. **The same trap has a button side**: `button[class]`
+gives every classed button the metal face, and it weighs exactly as much as `button.my-thing` — at a
+tie the later rule wins, and that one is a thousand lines further down. A control meant to look like
+a row of text needs an ancestor in the selector, not a longer class name. Same day, same trap twice more: `.card h3` (also a
 class and an element) kept the exercise titles at 17px against a `.session-exercise-name` asking for
 20, and `input[type="datetime-local"]` was missing from that global list entirely, so the one field
 in the application drawn by the operating system was the date one.

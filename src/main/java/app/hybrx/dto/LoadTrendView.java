@@ -1,0 +1,215 @@
+package app.hybrx.dto;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+import app.hybrx.util.SmoothPath;
+
+/**
+ * L'andamento dei carichi di un esercizio, seduta per seduta.
+ *
+ * <p><b>Chiesto così:</b> <i>"aggiungi per ogni esercizio una voce «trend carichi» che apre un
+ * grafico con l'andamento dei carichi nelle sedute, per vedere incrementi nel tempo"</i>.
+ *
+ * <p><b>Il punto di ogni seduta è la serie più pesante</b>, con le sue ripetizioni accanto. È un
+ * numero che l'atleta ha davvero sollevato — la regola della casa è che ogni cifra mostrata sia una
+ * cifra misurata — mentre un massimale stimato sarebbe un numero calcolato, e il volume totale
+ * risponderebbe a un'altra domanda. Le ripetizioni non sono decorazione: sono ciò che impedisce al
+ * grafico di raccontare una salita che non c'è stata, perché 70 kg per 3 dopo 65 kg per 8 è un
+ * punto più in alto e quasi mai un progresso.
+ *
+ * <p>La geometria si calcola qui e non nel template: una vista che fa i conti con
+ * {@code #numbers} è una vista che fa il lavoro del controller, e i numeri sbagliati lì dentro non
+ * li vede nessuno finché non si guarda il disegno.
+ */
+public record LoadTrendView(String exerciseName, List<Session> sessions) {
+
+    /** Il riquadro del disegno, in coordinate SVG. Gli stessi numeri del template. */
+    private static final double LEFT = 36;
+    private static final double RIGHT = 300;
+    private static final double TOP = 18;
+    private static final double BOTTOM = 92;
+
+    /** La miniatura nella riga del nome: nessun asse, nessuna etichetta, solo l'andamento. */
+    private static final double SPARK_RIGHT = 104;
+    private static final double SPARK_TOP = 4;
+    private static final double SPARK_BOTTOM = 22;
+
+    /** Una seduta: il giorno, il carico più alto e le ripetizioni di quella serie. */
+    public record Session(LocalDate day, BigDecimal kg, String reps) {
+
+        /** «62,5» e non «62.5» né «62,50»: il numero come lo scrive l'atleta. */
+        public String kgLabel(Locale locale) {
+            return String.format(locale, "%s", kg.stripTrailingZeros().toPlainString())
+                    .replace('.', decimalSeparator(locale));
+        }
+
+        public String dayLabel(Locale locale) {
+            return DateTimeFormatter.ofPattern("d MMM", locale).format(day);
+        }
+    }
+
+    /** Una riga dell'asse: dove cade e che carico segna. */
+    public record Rule(double y, String kgLabel) {
+    }
+
+    private static char decimalSeparator(Locale locale) {
+        return new java.text.DecimalFormatSymbols(locale).getDecimalSeparator();
+    }
+
+    /**
+     * Sotto due sedute non c'è un andamento da disegnare: una linea tirata attraverso un punto solo
+     * racconterebbe una stabilità che nessuno ha misurato. Lo stesso ragionamento del grafico del
+     * peso, e la stessa soglia.
+     */
+    public boolean hasTrend() {
+        return sessions.size() >= 2;
+    }
+
+    /** L'ultima seduta, che è il numero grande in cima al foglio. */
+    public Session latest() {
+        return sessions.get(sessions.size() - 1);
+    }
+
+    public Session first() {
+        return sessions.get(0);
+    }
+
+    /** Le sedute dalla più recente, che è l'ordine in cui si legge un elenco di date. */
+    public List<Session> newestFirst() {
+        List<Session> rovescio = new java.util.ArrayList<>(sessions);
+        java.util.Collections.reverse(rovescio);
+        return rovescio;
+    }
+
+    /** Quanto è cambiato il carico da quando l'esercizio è nella scheda. Può essere negativo. */
+    public BigDecimal delta() {
+        return latest().kg().subtract(first().kg());
+    }
+
+    public boolean isUp() {
+        return delta().signum() > 0;
+    }
+
+    public boolean isDown() {
+        return delta().signum() < 0;
+    }
+
+    /** «+10» o «−2,5», senza unità: l'unità la scrive il template una volta sola. */
+    public String deltaLabel(Locale locale) {
+        BigDecimal d = delta().stripTrailingZeros();
+        String segno = d.signum() > 0 ? "+" : "";
+        return (segno + d.toPlainString()).replace('.', decimalSeparator(locale));
+    }
+
+    /**
+     * Le tre righe dell'asse: il carico più basso, quello più alto, e la metà fra i due.
+     *
+     * <p><b>I carichi veri, non gli estremi della scala.</b> La scala ha un margine sopra e sotto —
+     * serve a non schiacciare la linea contro il bordo — e scriverlo sull'asse darebbe numeri che
+     * l'atleta non ha mai sollevato: «71» e «59» accanto a una serie fatta di 60 e 70. Le righe
+     * cadono dove cadono i suoi carichi, e la metà è la metà di quelli.
+     */
+    public List<Rule> grid(Locale locale) {
+        BigDecimal basso = lowest();
+        BigDecimal alto = highest();
+        BigDecimal mezzo = basso.add(alto).divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP);
+        return List.of(
+                new Rule(y(alto), label(alto, locale)),
+                new Rule(y(mezzo), label(mezzo, locale)),
+                new Rule(y(basso), label(basso, locale)));
+    }
+
+    /** La curva del grafico grande. */
+    public String path() {
+        return SmoothPath.through(points(LEFT, RIGHT, TOP, BOTTOM));
+    }
+
+    /** La curva della miniatura. */
+    public String sparkPath() {
+        return SmoothPath.through(points(2, SPARK_RIGHT, SPARK_TOP, SPARK_BOTTOM));
+    }
+
+    /** I pallini del grafico grande, nello stesso ordine delle sedute. */
+    public List<SmoothPath.Point> dots() {
+        return points(LEFT, RIGHT, TOP, BOTTOM);
+    }
+
+    public SmoothPath.Point lastDot() {
+        List<SmoothPath.Point> tutti = dots();
+        return tutti.get(tutti.size() - 1);
+    }
+
+    public SmoothPath.Point lastSparkDot() {
+        List<SmoothPath.Point> tutti = points(2, SPARK_RIGHT, SPARK_TOP, SPARK_BOTTOM);
+        return tutti.get(tutti.size() - 1);
+    }
+
+    private List<SmoothPath.Point> points(double left, double right, double top, double bottom) {
+        int n = sessions.size();
+        List<SmoothPath.Point> out = new java.util.ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            double x = n == 1 ? (left + right) / 2 : left + (right - left) * i / (n - 1.0);
+            out.add(new SmoothPath.Point(x, y(sessions.get(i).kg(), top, bottom)));
+        }
+        return out;
+    }
+
+    private double y(BigDecimal kg) {
+        return y(kg, TOP, BOTTOM);
+    }
+
+    /**
+     * Dove cade un carico nel riquadro.
+     *
+     * <p>La scala ha un margine sopra e sotto invece di appoggiarsi al minimo e al massimo: con
+     * dieci sedute allo stesso carico la linea starebbe schiacciata contro un bordo, e un andamento
+     * piatto si legge meglio in mezzo. Quando tutti i carichi sono uguali la scala si apre di un
+     * chilo per parte — dividere per zero darebbe una linea che non c'è.
+     */
+    private double y(BigDecimal kg, double top, double bottom) {
+        BigDecimal basso = min();
+        BigDecimal alto = max();
+        double intervallo = alto.subtract(basso).doubleValue();
+        if (intervallo <= 0) {
+            return (top + bottom) / 2;
+        }
+        double quota = kg.subtract(basso).doubleValue() / intervallo;
+        return bottom - (bottom - top) * quota;
+    }
+
+    /** Il carico più basso fra quelli fatti. */
+    private BigDecimal lowest() {
+        return sessions.stream().map(Session::kg).min(BigDecimal::compareTo).orElseThrow();
+    }
+
+    /** Il carico più alto fra quelli fatti. */
+    private BigDecimal highest() {
+        return sessions.stream().map(Session::kg).max(BigDecimal::compareTo).orElseThrow();
+    }
+
+    /** Il minimo della scala: il carico più basso meno un margine. */
+    private BigDecimal min() {
+        return lowest().subtract(margin());
+    }
+
+    private BigDecimal max() {
+        return highest().add(margin());
+    }
+
+    /** Un decimo dell'escursione, e mai meno di mezzo chilo. */
+    private BigDecimal margin() {
+        BigDecimal decimo = highest().subtract(lowest())
+                .divide(new BigDecimal("10"), 2, RoundingMode.HALF_UP);
+        return decimo.compareTo(new BigDecimal("0.5")) < 0 ? new BigDecimal("0.5") : decimo;
+    }
+
+    private static String label(BigDecimal kg, Locale locale) {
+        return kg.setScale(kg.stripTrailingZeros().scale() > 0 ? 1 : 0, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString().replace('.', decimalSeparator(locale));
+    }
+}

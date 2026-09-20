@@ -82,6 +82,59 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * <p>Scoped by user as well as session, like every other finder here: sets are reached through
      * the session precisely so that nothing can load one without having proved who is asking.
      */
+    /**
+     * Il carico più alto di ogni seduta, per ogni esercizio di una scheda.
+     *
+     * <p>Una riga per esercizio e per seduta, il massimo calcolato dal database: la schermata
+     * dell'allenamento disegna una miniatura sotto a ogni esercizio, e farlo con una lettura per
+     * esercizio sarebbe la forma che arriva in produzione e muore alla ottava carta.
+     *
+     * <p>Solo le serie <b>spuntate</b> e solo gli esercizi che la scheda nomina: una riga aggiunta
+     * in palestra non ha un prima con cui confrontarsi, ed è anche il modo in cui lo stesso
+     * esercizio si riconosce da una seduta all'altra.
+     *
+     * <p>La finestra la mette il chiamante, e il più recente viene per primo: l'andamento che
+     * interessa è quello delle ultime settimane, non del primo mese.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.LoadPoint(e.planExerciseId, s.startedAt, max(l.weightKg))
+            FROM WorkoutSetLog l
+              JOIN l.exerciseLog e
+              JOIN e.session s
+            WHERE s.userId = :userId
+              AND s.planId = :planId
+              AND s.finishedAt IS NOT NULL
+              AND e.planExerciseId IS NOT NULL
+              AND l.completed = true
+              AND l.weightKg IS NOT NULL
+            GROUP BY e.planExerciseId, s.startedAt
+            ORDER BY s.startedAt DESC
+            """)
+    List<app.hybrx.dto.LoadPoint> loadTrendOfPlan(@Param("userId") UUID userId,
+            @Param("planId") UUID planId, Pageable window);
+
+    /**
+     * Le serie spuntate di un solo esercizio, dalla più recente: il dettaglio del foglio.
+     *
+     * <p>Qui le ripetizioni servono, quindi non si può chiedere al database un {@code max} e basta:
+     * la riga che conta è la serie più pesante <i>con le sue ripetizioni</i>, e quale sia lo decide
+     * il servizio su queste righe. Sono poche e limitate dalla finestra.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.LoadSet(s.startedAt, l.weightKg, l.reps)
+            FROM WorkoutSetLog l
+              JOIN l.exerciseLog e
+              JOIN e.session s
+            WHERE s.userId = :userId
+              AND e.planExerciseId = :planExerciseId
+              AND s.finishedAt IS NOT NULL
+              AND l.completed = true
+              AND l.weightKg IS NOT NULL
+            ORDER BY s.startedAt DESC
+            """)
+    List<app.hybrx.dto.LoadSet> loadHistoryOfExercise(@Param("userId") UUID userId,
+            @Param("planExerciseId") UUID planExerciseId, Pageable window);
+
     @Query("""
             SELECT count(l) FROM WorkoutSetLog l
             WHERE l.exerciseLog.session.id = :sessionId

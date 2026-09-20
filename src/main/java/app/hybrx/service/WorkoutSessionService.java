@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.LoadPoint;
+import app.hybrx.dto.LoadSet;
+import app.hybrx.dto.LoadTrendView;
 import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.SetFields;
@@ -78,6 +81,21 @@ public class WorkoutSessionService {
      * read from, and the far end of a longer history says nothing about what to lift today.
      */
     private static final int PROGRESSION_WINDOW = 20;
+
+    /**
+     * Quante sedute disegna un andamento: una dozzina e' cio' che si legge su una miniatura larga
+     * cento pixel e su un grafico da telefono. Il resto della storia non si perde - semplicemente
+     * non e' la domanda, che e' "per vedere incrementi nel tempo".
+     */
+    private static final int TREND_SESSIONS = 12;
+
+    /**
+     * Il tetto di righe che una lettura del trend porta a casa, ed e' un'altra cosa da
+     * {@link #TREND_SESSIONS}: una riga e' una coppia (esercizio, seduta), quindi una scheda da
+     * otto esercizi ne produce otto per seduta. Duecento coprono la finestra con abbondanza, e sono
+     * il motivo per cui una scheda usata per due anni non fa una lettura che cresce con gli anni.
+     */
+    private static final int TREND_ROWS = 200;
 
     /**
      * How many exercises one workout may hold, planned and added together.
@@ -464,6 +482,93 @@ public class WorkoutSessionService {
         sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .ifPresent(session -> session.updateNotes(clean(notes, 2000)));
+    }
+
+    /**
+     * L'andamento dei carichi di ogni esercizio di una seduta: una lettura sola per tutta la
+     * schermata.
+     *
+     * <p><i>"Aggiungi per ogni esercizio una voce trend carichi... per vedere incrementi nel
+     * tempo."</i> Nella carta di ogni esercizio c'è una miniatura, e una miniatura per esercizio
+     * fatta con una lettura per esercizio è la forma che arriva in produzione e muore all'ottava
+     * carta. Il database raggruppa una volta per tutti.
+     *
+     * <p>La mappa è per id della riga della seduta e non per voce della scheda, perché è quello che
+     * la pagina ha in mano mentre disegna.
+     *
+     * @return una voce per ogni esercizio che ha almeno due sedute alle spalle; gli altri non
+     *         compaiono, perché un andamento con un punto solo non è un andamento
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, LoadTrendView> loadTrends(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getPlanId() != null)
+                .map(session -> {
+                    java.time.ZoneId zone = clock.zoneOf(userId);
+                    Map<UUID, List<LoadPoint>> perVoce = sessions
+                            .loadTrendOfPlan(userId, session.getPlanId(),
+                                    PageRequest.of(0, TREND_ROWS))
+                            .stream()
+                            .collect(java.util.stream.Collectors.groupingBy(LoadPoint::planExerciseId));
+                    Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
+                    for (WorkoutExerciseLog exercise : session.getExercises()) {
+                        List<LoadPoint> punti = perVoce.get(exercise.getPlanExerciseId());
+                        if (punti == null) {
+                            continue;
+                        }
+                        List<LoadTrendView.Session> sedute = punti.stream()
+                                // Dal database arrivano dalla piu' recente: il grafico legge
+                                // dall'inizio, e la finestra si taglia dalla parte vecchia.
+                                .sorted(java.util.Comparator.comparing(LoadPoint::when))
+                                .skip(Math.max(0, punti.size() - TREND_SESSIONS))
+                                .map(punto -> new LoadTrendView.Session(
+                                        java.time.LocalDate.ofInstant(punto.when(), zone),
+                                        punto.kg(), null))
+                                .toList();
+                        LoadTrendView trend = new LoadTrendView(exercise.getExerciseName(), sedute);
+                        if (trend.hasTrend()) {
+                            trends.put(exercise.getId(), trend);
+                        }
+                    }
+                    return trends;
+                })
+                .orElseGet(Map::of);
+    }
+
+    /**
+     * Lo stesso andamento per un esercizio solo, con le ripetizioni di ogni serie più pesante: è il
+     * foglio che si apre dalla scritta sotto la carta.
+     *
+     * <p>Qui le ripetizioni servono, quindi il massimo non lo può fare il database: la riga che
+     * conta è la serie più pesante <i>con le sue ripetizioni</i>, e quale sia si decide qui. Senza,
+     * il grafico racconterebbe salite che non ci sono state — 70 kg per 3 dopo 65 per 8 è un punto
+     * più in alto e quasi mai un progresso.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LoadTrendView> loadTrend(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .flatMap(session -> session.exercise(exerciseLogId))
+                .filter(exercise -> exercise.getPlanExerciseId() != null)
+                .map(exercise -> {
+                    java.time.ZoneId zone = clock.zoneOf(userId);
+                    Map<java.time.LocalDate, LoadSet> piuPesante = new java.util.LinkedHashMap<>();
+                    for (LoadSet riga : sessions.loadHistoryOfExercise(userId,
+                            exercise.getPlanExerciseId(), PageRequest.of(0, TREND_ROWS))) {
+                        java.time.LocalDate giorno = java.time.LocalDate.ofInstant(riga.when(), zone);
+                        LoadSet tenuta = piuPesante.get(giorno);
+                        if (tenuta == null || riga.kg().compareTo(tenuta.kg()) > 0) {
+                            piuPesante.put(giorno, riga);
+                        }
+                    }
+                    List<LoadTrendView.Session> sedute = piuPesante.entrySet().stream()
+                            .sorted(Map.Entry.comparingByKey())
+                            .skip(Math.max(0, piuPesante.size() - TREND_SESSIONS))
+                            .map(voce -> new LoadTrendView.Session(voce.getKey(),
+                                    voce.getValue().kg(), voce.getValue().reps()))
+                            .toList();
+                    return new LoadTrendView(exercise.getExerciseName(), sedute);
+                })
+                .filter(LoadTrendView::hasTrend);
     }
 
     /**

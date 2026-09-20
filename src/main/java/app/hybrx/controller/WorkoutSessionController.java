@@ -133,9 +133,11 @@ public class WorkoutSessionController {
 
     @GetMapping("/sessions/{sessionId}")
     public String open(@PathVariable UUID sessionId, Model model) {
-        return sessions.find(currentUser.get().id(), sessionId)
+        UUID userId = currentUser.get().id();
+        return sessions.find(userId, sessionId)
                 .map(workout -> {
                     model.addAttribute("workout", workout);
+                    model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     return "session/index";
                 })
                 .orElse("redirect:/plans");
@@ -206,6 +208,28 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
+    /**
+     * Il foglio con l'andamento dei carichi di un esercizio.
+     *
+     * <p>Arriva su richiesta dentro {@code #trend-slot}, che sta una volta sola in fondo alla
+     * pagina: una seduta da otto esercizi vorrebbe dire otto fogli nel markup per l'unico che forse
+     * verrà aperto. È la strada che fa già la cartolina da condividere.
+     *
+     * <p>Senza andamento non si risponde con un foglio che dice «niente»: la scritta che lo apre
+     * compare solo dove un andamento c'è, quindi questo è il caso della pagina lasciata aperta
+     * mentre la seduta cambiava sotto, e uno slot vuoto non apre nulla.
+     */
+    @GetMapping("/sessions/{sessionId}/exercises/{exerciseId}/trend")
+    public String loadTrend(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            Model model) {
+        return sessions.loadTrend(currentUser.get().id(), sessionId, exerciseId)
+                .map(trend -> {
+                    model.addAttribute("trend", trend);
+                    return "fragments/load-trend :: sheet";
+                })
+                .orElse("fragments/load-trend :: nothing");
     }
 
     /**
@@ -373,9 +397,11 @@ public class WorkoutSessionController {
         if (htmx == null) {
             return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
         }
-        return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
+        UUID lettore = currentUser.get().id();
+        return sessions.find(lettore, sessionId).map(workout -> {
             model.addAttribute("workout", workout);
             model.addAttribute("gymError", errorKey);
+            model.addAttribute("trends", sessions.loadTrends(lettore, sessionId));
             var card = workout.exercises().stream()
                     .filter(e -> e.id().equals(exerciseId)).findFirst().orElse(null);
             if (card == null) {
@@ -401,9 +427,14 @@ public class WorkoutSessionController {
         if (htmx != null) {
             // A session that is not the caller's has no fragment to render. Ask the browser for
             // the library rather than swapping in an empty tracker.
-            return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
+            UUID userId = currentUser.get().id();
+            return sessions.find(userId, sessionId).map(workout -> {
                 model.addAttribute("workout", workout);
                 model.addAttribute("gymError", errorKey);
+                // Le miniature dei carichi viaggiano con la schermata: una lettura sola, la stessa
+                // che fa la pagina intera. Senza, una spunta rimanderebbe indietro carte senza
+                // curva - e l'andamento sparirebbe a meta' seduta senza che nessuno sappia perche'.
+                model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                 return TRACKER;
             }).orElse("redirect:/plans");
         }

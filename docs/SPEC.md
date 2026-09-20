@@ -412,6 +412,15 @@ informativo senza vendor lock-in.
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
   «altro», che non nominano una disciplina, tengono il segno generico.
+- **[v1.4] (2026-09-25) Trend carichi per esercizio.** Sulla riga del nome di ogni esercizio c'è
+  una miniatura dell'andamento dei carichi con lo scarto dall'inizio, e una voce sotto le serie apre
+  il foglio: il grafico per esteso e l'elenco seduta per seduta. **Il punto di ogni seduta è la
+  serie più pesante fra quelle spuntate, con le sue ripetizioni accanto** — un numero misurato, non
+  un massimale stimato — e lo stesso esercizio si riconosce fra sedute diverse dalla voce di scheda
+  da cui viene. Serve almeno una seconda seduta perché compaia. I grafici periodizzati sono curve
+  monotone, mai spezzate: *"tutti i grafici periodizzati in app devono avere andamento tangenziale
+  curvo"*, e monotone perché una curva qualunque disegnerebbe fra due carichi un carico mai
+  sollevato.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
   quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma

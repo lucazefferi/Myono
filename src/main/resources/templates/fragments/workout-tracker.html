@@ -503,6 +503,30 @@
                  RISPETTO AL PIANO" accanto, i segni vanno a capo e se lo portavano dietro, tre
                  righe piu' giu' e in mezzo alla carta. */-->
             <span class="session-detail-mark" aria-hidden="true"></span>
+            <!--/*
+              LA MINIATURA DEI CARICHI, nella riga del nome: "aggiungi per ogni esercizio una voce
+              trend carichi... per vedere incrementi nel tempo". Sempre visibile, quindi scorrendo
+              la seduta si vede quali esercizi stanno salendo senza aprire niente.
+
+              Solo dove un andamento c'e' davvero - almeno due sedute alle spalle - perche' una
+              curva tirata attraverso un punto solo racconterebbe una stabilita' che nessuno ha
+              misurato. La stessa soglia del grafico del peso.
+
+              La geometria arriva gia' calcolata dal servizio: una lettura sola per tutta la
+              schermata, non una per carta.
+            */-->
+            <span class="session-trend" th:if="${trends != null and trends[exercise.id()] != null}"
+                  th:with="trend=${trends[exercise.id()]}" aria-hidden="true">
+                <svg class="trend-spark" viewBox="0 0 108 26" focusable="false">
+                    <path class="trend-line" fill="none" th:attr="d=${trend.sparkPath()}"/>
+                    <circle class="trend-dot is-last" r="3"
+                            th:attr="cx=${trend.lastSparkDot().x()}, cy=${trend.lastSparkDot().y()}"/>
+                </svg>
+                <span class="trend-delta" th:if="${trend.isUp()}"
+                      th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">+10 kg</span>
+                <span class="trend-delta is-down" th:if="${trend.isDown()}"
+                      th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">-5 kg</span>
+            </span>
             <span class="card-head-end session-source">
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
                      deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
@@ -767,6 +791,30 @@
         </form>
 
         <!--/*
+          ---------- la voce che apre il trend carichi ----------
+
+          Subito sotto le serie, come una voce di menu: parola a sinistra, freccia a destra, una
+          riga di separazione sopra. E' il posto in cui si guarda quando si e' finito di segnare, e
+          si legge come qualcosa che porta altrove invece che come un'etichetta.
+
+          type="button" e FUORI dal modulo delle serie: dentro, un bottone sarebbe un invio - e' la
+          trappola che su questa carta e' gia' costata una sessione, quando "rimuovi esercizio"
+          finiva per salvare l'esercizio.
+
+          Il foglio arriva su richiesta dentro #trend-slot, che sta una volta sola in fondo alla
+          pagina: otto esercizi vorrebbero dire otto fogli nel markup per l'unico che forse verra'
+          aperto. Stessa strada della cartolina da condividere.
+        */-->
+        <button class="session-trend-entry" type="button"
+                th:if="${trends != null and trends[exercise.id()] != null}"
+                th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/'
+                             + ${exercise.id()} + '/trend'}"
+                hx-target="#trend-slot" hx-swap="innerHTML">
+            <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+            <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+        </button>
+
+        <!--/*
           ---------- la nota di questo esercizio ----------
 
           Tolta una volta - "togli la possibilita' di aggiungere una serie mentre la scheda e' in
@@ -949,6 +997,7 @@
                   th:text="#{session.exercise.noteLabel}">Note</span>
             <p class="session-note-text" th:text="${exercise.note()}">Felt strong today.</p>
         </div>
+
 
         <!--/*
           ---------- il commento del coach su questo esercizio ----------

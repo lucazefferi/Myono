@@ -12340,7 +12340,10 @@ h3.session-exercise-name {
      il segno in fondo a destra - e i segni dell'esercizio vanno sotto, a tutta larghezza. In fila,
      "MODIFICATO RISPETTO AL PIANO" mandava a capo tutto quello che aveva dopo, segno compreso. */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* Tre colonne: il nome, la miniatura dei carichi, il segno della piega. Il nome e' l'unico che
+     si stringe - minmax(0, 1fr) e non 1fr, perche' 1fr non scende sotto la parola piu' lunga e
+     "Distensioni sopra la testa con manubri" spingerebbe fuori carta tutto il resto. */
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px 10px;
   list-style: none;
@@ -12363,8 +12366,15 @@ h3.session-exercise-name {
    quando serve, e con una cella che compare e sparisce l'automatico mette quello che resta dove
    capita. */
 .session-exercise > summary > h3 { grid-column: 1; grid-row: 1; }
-.session-exercise > summary > .session-detail-mark {
+/* La miniatura dei carichi fra il nome e il segno della piega: "aggiungi per ogni esercizio una
+   voce trend carichi", sulla riga del nome, dove si vede scorrendo senza aprire niente. */
+.session-exercise > summary > .session-trend {
   grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.session-exercise > summary > .session-detail-mark {
+  grid-column: 3;
   grid-row: 1;
   justify-self: end;
 }
@@ -12374,6 +12384,111 @@ h3.session-exercise-name {
   justify-self: start;
   margin-left: 0;
 }
+
+/* ----------------------------------------------------------------------------
+   TREND CARICHI
+
+   La miniatura nella riga del nome, la scritta che apre il foglio, e il foglio.
+
+   Un colore solo - l'accento dell'atleta - perche' la serie e' una sola: una legenda serve a
+   distinguere due linee, e qui il titolo dice gia' cosa si sta guardando. Il verde e il rosso
+   dello scarto sono gli stessi che l'applicazione usa per "bene" e "attenzione" dappertutto.
+   ---------------------------------------------------------------------------- */
+.session-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.trend-spark { display: block; width: 84px; height: 22px; overflow: visible; }
+/* La curva: due pixel, estremi e giunti arrotondati. La stessa su miniatura e grafico grande, cosi'
+   il disegno piccolo e quello grande si riconoscono come la stessa cosa. */
+.trend-line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.trend-dot { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+.trend-dot.is-last { fill: var(--accent); }
+.trend-delta {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ok);
+  white-space: nowrap;
+}
+.trend-delta.is-down { color: var(--warn); }
+
+/* La voce che apre il foglio: parola a sinistra, freccia a destra, una riga sopra a staccarla
+   dalle serie. Si legge come una voce di menu, che e' quello che fa.
+
+   IL SELETTORE E' LUNGO DI PROPOSITO. Nel foglio c'e' una regola button[class] che da' a ogni
+   bottone la faccia metallica, e vale 0-1-1: tanto quanto button.session-trend-entry. A parita'
+   vince chi viene dopo, e quella viene mille righe dopo - quindi la riga usciva disegnata come una
+   scatola invece che come una voce di menu. Un antenato in piu' porta il conto a 0-2-1 e chiude la
+   questione. E' la trappola della specificita' gia' scritta in CLAUDE.md, vista dai bottoni. */
+.session-exercise > button.session-trend-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: 16px 0 0;
+  padding: 13px 2px 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+.session-exercise > button.session-trend-entry .microlbl { margin: 0; }
+.session-trend-go { margin-left: auto; font-size: 17px; line-height: 1; color: var(--accent-text); }
+
+/* Il corpo del foglio prende i sedici pixel di lato che nel check-up ogni pezzo si mette da se':
+   li' l'intestazione e la barra di avanzamento hanno la loro regola, e cio' che non ce l'ha resta
+   appoggiato al bordo dello schermo - che e' come questo foglio e' uscito la prima volta. */
+.trend-dialog .trend-head,
+.trend-dialog .trend-chart,
+.trend-dialog .trend-span,
+.trend-dialog .trend-what,
+.trend-dialog .trend-rows { margin-left: 16px; margin-right: 16px; }
+.trend-dialog .trend-chart { width: calc(100% - 32px); }
+
+.trend-chart { display: block; width: 100%; height: auto; overflow: visible; margin-top: 6px; }
+.trend-grid { stroke: var(--line-soft); stroke-width: 1; }
+.trend-grid-label { font-family: var(--cond); font-size: 10px; letter-spacing: 1px; fill: var(--mut2); }
+.trend-head { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 10px; flex-wrap: wrap; }
+.trend-now { font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+.trend-since { font-size: 13px; color: var(--mut); }
+.trend-span {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 2px 0;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.trend-what { margin: 16px 0 0; font-size: 13px; }
+.trend-rows { list-style: none; margin: 10px 0 0; padding: 0; }
+.trend-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.trend-row-when {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.trend-row-kg { font-weight: 700; }
+.trend-row-reps { color: var(--mut); font-size: 13px; }
 
 /* Il comando che toglie un esercizio aggiunto: in fondo, sotto le sue serie, e discreto. E' il
    comando che si usa meno di tutti in questa schermata e l'unico che cancella qualcosa. */

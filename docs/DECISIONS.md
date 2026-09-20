@@ -10789,3 +10789,53 @@ per la legenda del volume; lo storico ne avrebbe fatto una seconda copia. Adesso
 uguali solo finché nessuno tocca il primo. E la palestra prende il bilanciere da tutte e due le
 parti: una seduta tracciata qui non ha una disciplina scritta in riga (`sport` è null per
 costruzione), un allenamento di forza importato dall'orologio sì, e sono la stessa cosa fatta.
+
+### Trend carichi: la serie più pesante di ogni seduta, in curva
+
+*"Aggiungi per ogni esercizio una voce «trend carichi» che apre un grafico con l'andamento dei
+carichi nelle sedute, per vedere incrementi nel tempo."*
+
+**Cosa ci va dentro** l'ha deciso la domanda successiva: *"ma se il 20 settembre ho fatto 3 serie di
+panca piana con pesi diversi cosa metti nel trend? La serie con peso più alto?"*. Sì — e con le sue
+ripetizioni accanto. Le tre strade erano:
+
+| | cosa dice | perché no |
+|---|---|---|
+| serie più pesante | il numero che l'atleta cita | da sola, 70×3 dopo 65×8 sembra progresso |
+| volume (kg × rip) | il lavoro totale | sale con una seduta lunga leggera: è un'altra domanda |
+| massimale stimato | mette 60×10 e 70×5 sulla stessa scala | è un numero **calcolato**, non fatto |
+
+Vince la prima, perché ogni cifra mostrata qui è una cifra misurata. Le ripetizioni sono il rimedio
+al suo difetto: stanno nell'elenco sotto al grafico, e sono ciò che impedisce alla curva di
+raccontare una salita che non c'è stata.
+
+Due conseguenze della stessa regola: contano **solo le serie spuntate** — i campi nascono
+precompilati dal piano, quindi leggerli tutti vorrebbe dire disegnare sedute perfette mai eseguite —
+e una seduta in cui quell'esercizio non c'era viene saltata invece di valere zero.
+
+**Lo stesso esercizio fra due sedute è la voce della scheda** (`plan_exercise_id`), che è già la
+regola con cui la progressione dei carichi decide se è ora di salire. Un esercizio aggiunto in
+palestra non ha un prima con cui confrontarsi, e infatti non mostra niente.
+
+**Due letture e non una per carta.** La miniatura sta sulla riga del nome di ogni esercizio: farla
+con una lettura per esercizio è la forma che arriva in produzione e muore all'ottava carta. Il
+massimo per (esercizio, seduta) lo fa il database in un `GROUP BY` solo, con una finestra; il foglio
+aperto legge il dettaglio di un esercizio solo, dove le ripetizioni servono davvero.
+
+**Dove si apre.** Tre posizioni rese e guardate — la miniatura stessa come comando, una voce sotto
+le serie, un bottone in fondo — e la scelta è la voce: parola a sinistra, freccia a destra, una riga
+di separazione sopra, cioè il posto in cui si guarda quando si è finito di segnare. È un
+`type="button"` **fuori** dal modulo delle serie: dentro sarebbe un invio, ed è la trappola che su
+questa carta è già costata una sessione.
+
+**La curva.** *"Tutti i grafici periodizzati in app devono avere andamento tangenziale curvo, non a
+linee rette."* `SmoothPath` è una cubica di Hermite monotona (Fritsch–Carlson) e non una spline
+qualunque: una Catmull-Rom passa per i punti ma fra 60 kg e 62,5 kg disegna una gobba a 63 — un
+carico che l'atleta non ha mai sollevato. Su un grafico di carichi non è un vezzo di disegno, è una
+cifra falsa. `SmoothPathTest` campiona ogni tratto e verifica che resti dentro ai due valori che
+collega. Il grafico del peso e quello del check-up sono ancora a segmenti: stessa classe, prossimo
+passo.
+
+**E l'asse porta i carichi veri**, non gli estremi della scala: la scala ha un margine sopra e sotto
+per non schiacciare la linea contro il bordo, e scriverlo sull'asse dava «71» e «59» accanto a una
+serie fatta di 60 e 70.

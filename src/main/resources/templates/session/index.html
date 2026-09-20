@@ -13,6 +13,10 @@
       "Esegui Scheda" saw. ReservedTemplateVariableTest fails the build if the name comes back.
     */-->
     <div th:replace="~{fragments/workout-tracker :: tracker}">Tracker.</div>
+
+    <!--/* Il foglio del trend carichi arriva qui dentro su richiesta: una volta sola per la pagina,
+         invece di uno per esercizio. */-->
+    <div id="trend-slot"></div>
 </main>
 </body>
 </html>

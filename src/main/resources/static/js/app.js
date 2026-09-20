@@ -4044,3 +4044,51 @@
   document.body.addEventListener('htmx:afterSwap', prepareAll);
   prepareAll();
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * Il foglio del trend carichi: si apre quando arriva, e se ne va quando si chiude.
+ *
+ * Stessa strada della cartolina: il foglio non sta nel markup della pagina - otto esercizi
+ * vorrebbero dire otto fogli per l'unico che forse verra' aperto - ma arriva dentro #trend-slot e
+ * si apre da se'.
+ *
+ * SI TOGLIE DAL DOCUMENTO quando si chiude, e non basta close(): un <dialog> chiuso resta nel DOM,
+ * e la volta dopo lo slot ne conterrebbe due - il secondo sotto il primo, e i comandi agganciati a
+ * quello vecchio. Lo stesso motivo per cui lo fa la cartolina.
+ *
+ * L'evento 'close' non rimbalza, quindi si ascolta in fase di cattura: e' la stessa ragione per cui
+ * 'toggle' si ascolta cosi'.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function slot() {
+    return document.getElementById('trend-slot');
+  }
+
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    if (!event.target || event.target.id !== 'trend-slot') return;
+    var foglio = event.target.querySelector('[data-trend-sheet]');
+    if (!foglio) return;
+    if (typeof foglio.showModal === 'function') foglio.showModal();
+    else foglio.setAttribute('open', '');
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    var chiudi = event.target.closest('[data-trend-close]');
+    if (!chiudi) return;
+    var foglio = chiudi.closest('[data-trend-sheet]');
+    if (!foglio) return;
+    if (typeof foglio.close === 'function') foglio.close();
+    else foglio.removeAttribute('open');
+  });
+
+  document.addEventListener('close', function (event) {
+    var foglio = event.target;
+    if (!foglio || !foglio.matches || !foglio.matches('[data-trend-sheet]')) return;
+    var dove = slot();
+    if (dove) dove.innerHTML = '';
+  }, true);
+})();
