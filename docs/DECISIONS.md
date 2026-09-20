@@ -10592,3 +10592,22 @@ e la stessa riga avrebbe cambiato aspetto passando dalla seduta in corso a quell
 `TheNoteOfAFinishedSessionTest` **rende** il tracker invece di leggerlo: quello che si vuole sapere è
 cosa arriva nella pagina, e un `th:unless` letto nel sorgente non lo dice — una condizione sbagliata
 renderebbe comunque il campo, e il template continuerebbe a contenere la riga giusta.
+
+### La colonna della nota resta, il modo di scriverci no
+
+Domanda arrivata guardando la schermata: *"prima sotto ogni esercizio c'era un campo note con un
+«chiedi a Hybrx», l'hai tolto? E se l'hai tolto hai tolto anche la colonna associata?"*
+
+Il campo sì (voce 92, su richiesta); la colonna no, e deliberatamente. `workout_exercise_notes.note`
+è piena di quello che è già stato scritto, si continua a leggere nello storico di una seduta finita,
+e la leggono due prompt — quello del commento per esercizio e quello del riassunto della seduta.
+Buttarla vorrebbe dire far sparire quello che l'atleta aveva detto, per giunta con una migrazione
+che non si può disfare.
+
+Il «chiedi al coach» per esercizio invece **c'è ancora**: compare solo quando qualcosa in
+quell'esercizio è andato diversamente dal piano, perché su una serie eseguita alla lettera non c'è
+niente da commentare e la chiamata si pagherebbe lo stesso.
+
+Nel guardare è saltato fuori che `WorkoutExerciseLog.updateNote` non lo chiamava più nessuno —
+l'endpoint e il metodo di servizio se n'erano andati con il campo. Tolto: un metodo che scrive una
+colonna che nessuno scrive più è esattamente il pezzo che il prossimo ricollega per sbaglio.

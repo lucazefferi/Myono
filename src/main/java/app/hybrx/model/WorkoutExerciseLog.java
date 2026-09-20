@@ -72,6 +72,16 @@ public class WorkoutExerciseLog {
     @Column(name = "exercise_name", nullable = false, length = 120)
     private String exerciseName;
 
+    /**
+     * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
+     *
+     * <p>Il campo per scriverla è stato tolto dalla schermata dell'allenamento — <i>"togli la
+     * possibilità di aggiungere una serie mentre la scheda è in esecuzione e la nota"</i> — e con
+     * lui l'endpoint e il metodo che ci scriveva. La colonna resta, e resta piena: quello che era
+     * già stato scritto si continua a leggere nello storico e lo legge il coach
+     * ({@code GymCoachPrompt}, e il riassunto della seduta). Cancellarla perché non se ne scrivono
+     * di nuove vorrebbe dire far sparire quello che l'atleta aveva detto.
+     */
     @Column(name = "note", length = 500)
     private String note;
 
@@ -158,10 +168,6 @@ public class WorkoutExerciseLog {
     /** Whether any set of this exercise was actually done differently from what was planned. */
     public boolean hasDeviation() {
         return sets.stream().anyMatch(WorkoutSetLog::isDeviated);
-    }
-
-    public void updateNote(String note) {
-        this.note = note;
     }
 
     /**
