@@ -279,7 +279,7 @@ class TrackerSetRowTest {
     }
 
     /**
-     * <b>Mentre ci si allena non si aggiungono serie, e non si scrivono note.</b>
+     * <b>Mentre ci si allena non si aggiungono serie — la nota dell'esercizio invece c'è.</b>
      *
      * <p><i>"Togli la possibilità di aggiungere una serie mentre la scheda è in esecuzione e la
      * nota."</i> La riga per aggiungerne una c'era, e ha avuto due forme — tre campi con un bottone
@@ -288,14 +288,16 @@ class TrackerSetRowTest {
      * aggiunta qui non ha nemmeno un piano, quindi comparirebbe fra le altre come una a cui manca
      * metà di quello che le altre hanno.
      *
-     * <p>Resta la nota della <b>seduta</b>, una per allenamento invece di una per esercizio; e
-     * restano leggibili le note già scritte su una seduta finita, perché sono nel database e le
-     * legge anche il coach.
+     * <p><b>La nota è tornata</b>, e per una ragione che si è vista solo guardando cosa era rimasto
+     * sotto: la colonna non era stata cancellata, perché quello che c'era scritto si legge ancora
+     * nello storico e lo leggono due prompt del coach. <i>"Se adibisce la colonna per le note
+     * esercizio ci deve essere anche il campo a front-end."</i> Una colonna che si legge e non si
+     * scrive è metà di una funzione.
      *
      * <p>Quello che resta possibile è <b>correggere</b>: è tutto il mestiere di questa schermata.
      */
     @Test
-    @DisplayName("niente serie da aggiungere e niente nota, mentre l'allenamento e' aperto")
+    @DisplayName("niente serie da aggiungere; la nota dell'esercizio c'e', con il suo endpoint")
     void nothingIsAddedWhileTraining() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
         String controller = Files.readString(
@@ -308,16 +310,18 @@ class TrackerSetRowTest {
         assertThat(carta)
                 .as("nessun comando che aggiunge una serie")
                 .doesNotContain("name=\"addSet\"")
-                .doesNotContain("plan-set-more")
-                .as("e nessun campo per la nota dell'esercizio")
-                .doesNotContain("name=\"note\"");
+                .doesNotContain("plan-set-more");
         assertThat(carta)
+                .as("il campo della nota, che si salva uscendo come tutto il resto")
+                .contains("name=\"note\"")
+                .contains("session-exercise-note")
+                .contains("data-autosave")
                 .as("la nota gia' scritta si continua a leggere, a seduta finita")
                 .contains("session-note-readonly");
 
         assertThat(controller)
-                .as("e niente li' dietro: ne' l'endpoint della nota ne' quello della serie")
-                .doesNotContain("/exercises/{exerciseId}/note\")")
+                .as("l'endpoint della nota c'e', quello della serie no")
+                .contains("/exercises/{exerciseId}/note\")")
                 .doesNotContain("/exercises/{exerciseId}/sets\")")
                 .doesNotContain("addSet");
     }

@@ -413,10 +413,10 @@ informativo senza vendor lock-in.
   numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
   previsto si accende quando i due sono diversi, colonna per colonna. **I valori si salvano da soli
   quando si esce dal campo**, e ogni invio porta tutto l'esercizio: nessun bottone da premere per
-  non perdere quello che si è scritto. **Mentre la seduta è in corso non si aggiungono serie e non si
-  scrivono note per esercizio**: la seduta esegue quello che la scheda dice, e una serie in più è una
-  modifica alla scheda. La carta di ogni esercizio si chiude, e la nota della seduta — una per
-  allenamento — resta in fondo.
+  non perdere quello che si è scritto. **Mentre la seduta è in corso non si aggiungono serie**: la seduta
+  esegue quello che la scheda dice, e una serie in più è una modifica alla scheda. La carta di ogni
+  esercizio si chiude, porta la sua nota, e la nota della seduta — una per allenamento — resta in
+  fondo.
 
 > **[v1.4] (2026-09-25)** Questo punto diceva soltanto «spuntando le serie e correggendo i numeri».
 > A schermo la serie portava due righe — «PIANO 8» e «FATTO» — dove la seconda era la didascalia
@@ -434,6 +434,13 @@ informativo senza vendor lock-in.
 > E poi la possibilità di aggiungere una serie durante la seduta è stata tolta del tutto, insieme
 > alla nota per esercizio: *"togli la possibilità di aggiungere una serie mentre la scheda è in
 > esecuzione e la nota"*. Le note già scritte restano leggibili su una seduta finita.
+>
+> **[v1.4] (2026-09-25)** La nota per esercizio è tornata. La colonna non era mai stata cancellata —
+> quello che c'era scritto si legge nello storico e lo leggono due prompt del coach — e una colonna
+> che si legge e non si scrive è metà di una funzione: *"se adibisce la colonna per le note
+> esercizio ci deve essere anche il campo a front-end"*. La serie in più resta tolta. Il campo sta
+> **accanto** al modulo delle serie e mai dentro, perché un `<form>` dentro a un `<form>` viene
+> buttato via in silenzio dal browser.
 - **[v1.4] (2026-09-25) Un esercizio aggiunto in palestra si tiene o no alla fine, non prima.** Il
   modulo che lo aggiunge durante la seduta chiede il nome e le sue serie, e nient'altro: se debba
   restare nella scheda lo chiede il cartello di fine allenamento, che li offre tutti insieme. C'è

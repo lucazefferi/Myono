@@ -165,6 +165,18 @@ public class WorkoutExerciseLog {
         return sets.stream().filter(s -> s.getId().equals(setLogId)).findFirst();
     }
 
+    /**
+     * Scrive la nota dell'atleta su questo esercizio.
+     *
+     * <p>Il campo che la scriveva era stato tolto dalla schermata dell'allenamento, e la colonna
+     * era rimasta perché quello che c'era scritto si legge ancora — nello storico e in due prompt
+     * del coach. Una colonna che si legge e non si scrive è metà di una funzione: <i>"se adibisce
+     * la colonna per le note esercizio ci deve essere anche il campo a front-end"</i>.
+     */
+    public void updateNote(String note) {
+        this.note = note;
+    }
+
     /** Whether any set of this exercise was actually done differently from what was planned. */
     public boolean hasDeviation() {
         return sets.stream().anyMatch(WorkoutSetLog::isDeviated);

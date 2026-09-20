@@ -845,6 +845,18 @@ public class WorkoutSessionService {
                 .ifPresent(WorkoutSession::adoptionAnswered);
     }
 
+    /**
+     * Salva la nota dell'atleta su un esercizio. Non fa niente su una seduta finita.
+     *
+     * <p>Il limite è la colonna: cinquecento caratteri, tagliati qui e non lasciati arrivare al
+     * database, dove sforare vorrebbe dire una transazione che esplode invece di una nota accorciata.
+     */
+    @Transactional
+    public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
+        withOpenExercise(userId, sessionId, exerciseLogId,
+                exercise -> exercise.updateNote(clean(note, 500)));
+    }
+
     private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
             Consumer<WorkoutExerciseLog> action) {
         sessions.findByIdAndUserId(sessionId, userId)

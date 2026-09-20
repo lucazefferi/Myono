@@ -809,6 +809,42 @@
             </div>
         </form>
 
+        <!--/*
+          ---------- la nota di questo esercizio ----------
+
+          Tolta una volta - "togli la possibilita' di aggiungere una serie mentre la scheda e' in
+          esecuzione e la nota" - e rimessa quando si e' guardato cosa era rimasto sotto: la colonna
+          `note` non era stata cancellata, perche' quello che c'era scritto si legge ancora nello
+          storico e lo leggono due prompt del coach. "Se adibisce la colonna per le note esercizio
+          ci deve essere anche il campo a front-end." Una colonna che si legge e non si scrive e'
+          meta' di una funzione: l'atleta vede le note vecchie e non ne puo' fare di nuove.
+
+          FUORI DAL MODULO DELLE SERIE, come il bottone qui sotto: un <form> dentro a un altro
+          <form> non e' HTML valido, il browser butta via quello interno in silenzio e quello che
+          viene dopo finisce attaccato a cio' che resta.
+
+          Si salva uscendo dal campo (data-autosave + hx-trigger="blur changed"), e il bottone
+          resta visibile come quello della nota della seduta: una nota si scrive, si rilegge e si
+          corregge stando dentro al campo, e li' l'unico modo di sapere che e' al sicuro sarebbe
+          uscirne. hx-swap="none" perche' il testo e' gia' sullo schermo - l'ha scritto l'atleta -
+          e rimpiazzare la carta mentre scrive gli porterebbe via il campo da sotto le dita.
+        */-->
+        <form class="session-note session-exercise-note" data-autosave
+              th:unless="${workout.isFinished()}"
+              th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
+              method="post" hx-swap="none" hx-disabled-elt="unset">
+            <label th:for="'note-' + ${exercise.id()}"
+                   th:text="#{session.exercise.noteLabel}">Note</label>
+            <textarea th:id="'note-' + ${exercise.id()}" name="note" maxlength="500" rows="2"
+                      th:text="${exercise.note()}"
+                      th:attr="placeholder=#{session.exercise.notePlaceholder}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
+                      hx-trigger="blur changed"></textarea>
+            <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
+            <button class="btn btn-secondary btn-small" type="submit"
+                    th:text="#{session.notes.save}">Save note</button>
+        </form>
+
             <!--/*
           ---------- togliere un esercizio aggiunto ----------
 

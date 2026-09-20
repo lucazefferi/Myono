@@ -188,6 +188,27 @@ public class WorkoutSessionController {
     }
 
     /**
+     * Salva la nota dell'atleta su un esercizio.
+     *
+     * <p>C'è stata, è stata tolta su richiesta, ed è tornata quando si è visto che la colonna era
+     * rimasta: <i>"se adibisce la colonna per le note esercizio ci deve essere anche il campo a
+     * front-end"</i>. Le note già scritte si leggono nello storico e finiscono in due prompt del
+     * coach, quindi la colonna serve — e allora serve anche il modo di scriverci.
+     *
+     * <p>Il modulo posta con {@code hx-swap="none"}, quindi la risposta non viene messa da nessuna
+     * parte: si risponde con la carta e non con tutto il tracker perché è a quella che la nota
+     * appartiene, e rispondere con il tracker intero vorrebbe dire costruire 150 KB che nessuno
+     * guarda a ogni campo lasciato.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
+    public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(required = false) String note,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
+    /**
      * Adds an exercise the schedule did not have, mid-workout.
      *
      * <p>Asked for by Davide: the rack was taken, or there was one more in you, and the only way to

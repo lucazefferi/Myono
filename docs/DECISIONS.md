@@ -10630,3 +10630,30 @@ avvolgeva casella, nome e conteggio, e il nome prendeva la regola globale delle 
 condensata, maiuscola, spaziata. «Prova» si leggeva PROVA, come un'insegna invece che come il nome
 di una cosa. Casella e `<label for>` affiancate, e il quadratino ha preso il colore
 dell'applicazione invece dell'azzurro del sistema.
+
+### La nota dell'esercizio è tornata, perché la colonna era rimasta
+
+*"Se adibisce la colonna per le note esercizio ci deve essere anche il campo a front-end."*
+
+Giusto, ed è la conseguenza di quello che era scritto due paragrafi sopra. Il campo era stato tolto
+su richiesta (voce 92); la colonna no, perché le note già scritte si leggono nello storico e
+finiscono in due prompt del coach. Ma allora la funzione è metà: l'atleta vede una nota vecchia
+sotto a un esercizio e non ne può scrivere una nuova, e nessuna schermata gli spiega perché.
+
+Delle due strade — buttare la colonna o rimettere il campo — la seconda, perché la colonna serve
+davvero a qualcosa che si vede: è quella nota che fa dire al coach *"la spalla destra ti dava
+fastidio"* la settimana dopo.
+
+Il campo è quello di prima, con il comportamento che intanto ha preso la nota della seduta: si salva
+uscendo dal campo, e il bottone «Salva nota» resta visibile — una nota si scrive, si rilegge e si
+corregge stando dentro al campo, e lì l'unico modo di sapere che è al sicuro sarebbe uscirne.
+
+**Sta accanto al modulo delle serie, mai dentro.** È la trappola che su questa schermata è già
+costata una sessione: un `<form>` dentro a un altro non è HTML valido, il browser butta via quello
+interno in silenzio e quello che viene dopo resta attaccato a ciò che avanza — con il bottone
+«rimuovi esercizio» premere «rimuovi» finiva per *salvare*. `TheNoteSitsBesideTheSetsTest` rende la
+carta e guarda dove cade la chiusura del modulo delle serie, perché nel sorgente i due moduli si
+leggono bene uguale e niente va in rosso quando la forma è sbagliata.
+
+La serie aggiunta a metà allenamento resta tolta: quella non aveva una colonna orfana dietro, aveva
+una regola — la seduta esegue quello che la scheda dice.
