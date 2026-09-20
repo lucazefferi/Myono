@@ -128,26 +128,4 @@ class TheNameWrapsWhereItIsWrittenTest {
                 .contains("text-overflow: ellipsis");
     }
 
-    /**
-     * Il bottone sta in fondo alla lista: su una scheda da cinque esercizi, aprirlo dispiega mezzo
-     * schermo di modulo sotto al bordo inferiore e quello che si vede non cambia.
-     */
-    @Test
-    @DisplayName("aprendo il modulo, la pagina ci si porta sopra, sotto la barra in cima")
-    void openingTheFormScrollsToIt() throws IOException {
-        String js = read(JS);
-        int fn = js.indexOf("function scorriFinoAlModulo(");
-        assertThat(fn).isGreaterThan(0);
-        String body = js.substring(fn, js.indexOf("\n  }", fn));
-
-        assertThat(body)
-                .as("la barra in cima e' sticky: scrollIntoView lo incollerebbe sotto di lei")
-                .contains("nav.top")
-                .contains("window.scrollTo")
-                .doesNotContain("scrollIntoView");
-        assertThat(js)
-                .as("toggle non risale: va ascoltato sull'elemento")
-                .contains("fold.addEventListener('toggle'")
-                .contains("if (fold.open) scorriFinoAlModulo(fold);");
-    }
 }

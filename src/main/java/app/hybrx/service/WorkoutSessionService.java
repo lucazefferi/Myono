@@ -399,11 +399,6 @@ public class WorkoutSessionService {
         });
     }
 
-    /** Saves the athlete's free-text note for one exercise. No-op once the workout is finished. */
-    @Transactional
-    public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
-        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> exercise.updateNote(clean(note, 500)));
-    }
 
     /**
      * Adds an exercise the schedule did not have, mid-workout.
@@ -432,32 +427,6 @@ public class WorkoutSessionService {
                 .map(session -> session.addExercise(ids.newId(), null, cleanName).getId());
     }
 
-    /**
-     * Adds one empty set under an exercise, mid-workout.
-     *
-     * <p>For the exercises added above, and for a planned one where the athlete got a fourth set out
-     * of themselves. Both cases are the same write.
-     *
-     * <p>The planned columns stay empty on purpose. They are what {@code isDeviated} compares
-     * against, and a set nobody planned cannot deviate from a plan — seeding them from what was just
-     * done would make every added set read as "exactly as planned", which is the opposite of true.
-     *
-     * <p><b>Vuota e non spuntata</b>, e prima non era così: arrivava con i tre valori già dentro e
-     * già spuntata, perché la si scriveva in un modulo a parte e poi si premeva «Aggiungi» — cioè
-     * la si annotava dopo averla fatta. Adesso il «+» è quello della scheda, che aggiunge una riga
-     * da riempire: i numeri si scrivono nella tabella insieme a tutti gli altri, e la spunta la
-     * mette l'atleta quando la serie è andata. Spuntarla qui direbbe «fatta» di una riga vuota, e il
-     * contatore della seduta conta proprio le spuntate.
-     */
-    @Transactional
-    public void addSet(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
-            if (exercise.getSets().size() >= MAX_SETS_PER_EXERCISE) {
-                return;
-            }
-            exercise.addUnplannedSet(ids.newId(), null, null, null);
-        });
-    }
 
     /**
      * Removes an exercise from the workout in progress.

@@ -641,106 +641,38 @@
       gia' aperte nella scheda, quindi non serve premere una seconda volta il "Salva modifiche"
       galleggiante.
     */-->
-    <details class="plan-add-fold" th:attr="open=${plan.isEmpty()} ? 'open' : null">
-        <!--/*
-          IL BOTTONE PIENO DELLA LIBRERIA, .plan-new: "aggiungi esercizio metti bottone colorato
-          come il tema". E' lo stesso comando un livello piu' giu' - in libreria aggiunge una scheda
-          all'elenco, qui aggiunge un esercizio alla scheda - quindi stesso disegno e stesse classi,
-          e l'accento e' quello che l'atleta ha scelto.
+    <!--/*
+      ---------- aggiungi esercizio: una carta nuova, subito ----------
 
-          Il "+" qui e' un BUCO nell'accento e non un cerchio pieno (.plan-new-plus, non
-          .plan-set-plus): sopra un pieno, un secondo pieno dello stesso colore non si vedrebbe. Il
-          cerchio pieno resta al "+" delle serie, che sta su una riga tratteggiata.
-        */-->
-        <!--/*
-          DA APERTO IL BOTTONE DICE "RIDUCI". Con la stessa parola in cima e in fondo c'erano due
-          pastiglie in accento identiche nella stessa schermata - la piega e il salva - e quella in
-          alto, premuta pensando di mandare l'esercizio, richiudeva il modulo buttando via quello
-          che era stato scritto.
+      "Aggiungi esercizio deve creare direttamente una nuova card con nome Nuovo esercizio con una
+      serie vuota, se la apri puoi modificarla."
 
-          L'id resta sull'etichetta chiusa: e' lei a dare il nome al modulo (aria-labelledby), e il
-          nome del modulo e' "aggiungi esercizio" anche mentre il bottone dice di richiuderlo.
-        */-->
-        <summary class="plan-add-open plan-new">
+      Era una piega che apriva un modulo intero - nome, note, un elenco di serie da comporre e un
+      bottone in fondo - cioe' un secondo posto in cui si scrive un esercizio, diverso da quello in
+      cui lo si modifica dieci secondi dopo. Adesso il comando fa una cosa sola: crea la carta,
+      "Nuovo esercizio" con dentro una serie vuota, e la carta la si apre e si corregge dove si
+      corregge tutto il resto. E' lo stesso gesto del "+" delle serie, un livello piu' su, e lo
+      stesso del "+" del tracker: si aggiunge una riga vuota da riempire, non un modulo da compilare.
+
+      IL BOTTONE PIENO DELLA LIBRERIA, .plan-new: "aggiungi esercizio metti bottone colorato come il
+      tema". E' lo stesso comando un livello piu' giu' - in libreria aggiunge una scheda all'elenco,
+      qui aggiunge un esercizio alla scheda - quindi stesso disegno e stesse classi, e l'accento e'
+      quello che l'atleta ha scelto. Il "+" e' un BUCO nell'accento e non un cerchio pieno
+      (.plan-new-plus): sopra un pieno, un secondo pieno dello stesso colore non si vedrebbe.
+
+      hx-include porta con se' tutto il costruttore, e il controller lo salva PRIMA di aggiungere:
+      premere qui mentre si stava scrivendo in una serie non butta via quello che c'e' scritto.
+    */-->
+    <form class="plan-add-new" data-plan-add-exercise
+          th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
+          th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
+          hx-target="#plan-builder" hx-swap="outerHTML"
+          hx-include="#plan-save, [form='plan-save']">
+        <button class="plan-new plan-add-open" type="submit">
             <span class="plan-new-plus" aria-hidden="true">+</span>
-            <span class="plan-add-title card-fold-open" id="plan-add-title"
-                  th:text="#{plan.exercise.add}">Add exercise</span>
-            <span class="plan-add-title card-fold-close"
-                  th:text="#{plan.collapse}">Collapse</span>
-        </summary>
-        <!--/*
-          LO STESSO MODULO DELLA CREAZIONE GUIDATA, e prima erano due cose diverse.
-
-          Qui c'era una procedura a tre passi - nome, poi "quante serie?", poi le note - che
-          apriva delle righe vuote da riempire una per una dentro alla scheda. Nella creazione
-          guidata invece l'esercizio si scrive tutto in una volta, con le sue serie dentro. Due
-          moduli per la stessa cosa, e quello piu' lungo era anche quello che si usa piu' spesso:
-          "il widget aggiungi esercizio in una scheda gia' creata deve essere come aggiungi
-          esercizio nel flusso di crea scheda".
-
-          Le classi sono quelle della creazione (.plan-create-set-row e compagne), non copie: il
-          disegno di una serie vive in un posto solo, e il giorno che cambia cambia in tutti e due
-          i moduli.
-
-          I NOMI DEI CAMPI SONO PIATTI - setReps, setWeightKg, setRestSeconds - e non
-          exercises[0].sets[0].reps. La stessa richiesta porta gia' tutto il costruttore come
-          PlanSaveForm (vedi hx-include), quindi dei campi annidati finirebbero nella stessa lista
-          della scheda aperta e la sovrascriverebbero. Tre nomi piatti non possono collidere, e non
-          c'e' niente da rinumerare quando una riga viene aggiunta o tolta.
-        */-->
-        <form class="plan-add" data-plan-add-exercise
-              th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
-              hx-target="#plan-builder" hx-swap="outerHTML"
-              hx-include="#plan-save, [form='plan-save']"
-              data-plan-add-max-sets="12"
-              aria-labelledby="plan-add-title">
-
-            <label class="plan-create-field plan-create-exercise-name">
-                <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                <input type="text" name="exerciseName" maxlength="120" required autocomplete="off"
-                       th:attr="placeholder=#{plan.add.exercisePlaceholder},
-                                aria-label=#{plan.field.exercise}">
-            </label>
-
-            <label class="plan-create-field plan-create-exercise-notes">
-                <span class="plan-field-label"
-                      th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                <textarea name="notes" maxlength="300" rows="4"
-                          th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                   aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
-            </label>
-
-            <div class="plan-create-set-block">
-                <div class="plan-create-set-list" data-plan-add-set-list>
-                    <div class="plan-create-set-row" data-plan-add-set-row>
-                        <th:block th:replace="~{fragments/plan-builder :: addSetFields}"></th:block>
-                    </div>
-                </div>
-                <div class="plan-set-more">
-                    <button class="plan-set-plus" type="button" data-plan-add-set-add
-                            th:attr="aria-label=#{plan.set.add}">
-                        <span aria-hidden="true">+</span>
-                    </button>
-                    <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
-                </div>
-            </div>
-
-            <!--/* Lo stampo che lo script clona per una riga in piu'. Un <template> non si disegna,
-                 quindi una prova che cerca una classe "in tutta la pagina" va ristretta a quello che
-                 disegna davvero. */-->
-            <template data-plan-add-set-template>
-                <div class="plan-create-set-row" data-plan-add-set-row>
-                    <th:block th:replace="~{fragments/plan-builder :: addSetFields}"></th:block>
-                </div>
-            </template>
-
-            <div class="plan-add-nav">
-                <button class="btn btn-primary" type="submit"
-                        th:text="#{plan.exercise.add}">Add exercise</button>
-            </div>
-        </form>
-    </details>
+            <span class="plan-add-title" th:text="#{plan.exercise.add}">Add exercise</span>
+        </button>
+    </form>
     </div>
 
     <template id="plan-set-draft-template">
@@ -827,49 +759,6 @@
 
 </div>
 
-<!--/*
-  I tre campi di una serie del modulo "aggiungi esercizio", scritti una volta sola.
-
-  La riga viva e lo stampo che lo script clona sono lo stesso markup: due copie sarebbero due righe
-  che il giorno in cui si aggiunge un quarto campo smettono di somigliarsi - ed e' proprio lo stampo
-  quello che nessuno guarda.
-*/-->
-<th:block th:fragment="addSetFields">
-    <!--/* La stessa testa di una serie gia' salvata, due carte piu' su: il numero, la parola e la
-         crocetta a destra. La crocetta nasce nascosta - con una serie sola non c'e' niente da
-         togliere, e un bottone che non fa niente e' peggio di un bottone che non c'e'. Lo script la
-         scopre dalla seconda riga in poi, e chi non ha lo script ha sempre e solo una riga. */-->
-    <div class="plan-set-head">
-        <span class="plan-set-title">
-            <span class="plan-set-index" data-plan-add-set-index>1</span>
-            <span class="plan-set-word" th:text="#{plan.field.sets}">sets</span>
-        </span>
-        <button class="orb-x plan-create-remove-set" type="button" data-plan-add-set-remove hidden
-                th:attr="aria-label=#{plan.createWizard.removeSet}">
-            <span class="orb-x-mark" aria-hidden="true">×</span>
-        </button>
-    </div>
-    <div class="plan-create-set-fields">
-        <label class="set-field">
-            <input type="text" name="setReps" maxlength="20" autocomplete="off"
-                   inputmode="numeric"
-                   th:attr="aria-label=#{plan.field.reps}">
-            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
-        </label>
-        <label class="set-field">
-            <input type="number" name="setWeightKg" min="0" max="1000" step="0.5"
-                   inputmode="decimal"
-                   th:attr="aria-label=#{plan.field.weight}">
-            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
-        </label>
-        <label class="set-field">
-            <input type="number" name="setRestSeconds" min="0" max="3600" step="1"
-                   inputmode="numeric"
-                   th:attr="aria-label=#{plan.field.rest}">
-            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
-        </label>
-    </div>
-</th:block>
 
 <!--/*
   ---------- i tre valori di una serie salvata, scritti una volta sola ----------

@@ -128,10 +128,20 @@ class TrackerSetRowTest {
                 .as("un bersaglio da 44, non un bottone nudo")
                 .contains("width: 44px")
                 .contains("height: 44px")
-                .contains("border-radius: 50%");
+                .as("e una casella, non un cerchio: un cerchio vuoto non dice cosa fa premerlo")
+                .doesNotContain("border-radius: 50%")
+                .contains("border-radius: var(--r-sm)");
         assertThat(cssRule(css, ".plan-tick[aria-pressed=\"true\"] {"))
                 .as("e accesa quando la serie e' fatta")
                 .contains("background: var(--accent)");
+        assertThat(html.substring(html.indexOf("class=\"plan-tick\""),
+                        html.indexOf("</button>", html.indexOf("class=\"plan-tick\""))))
+                .as("il segno c'e' anche da vuota, spento: dice dove si spunta prima di provarci")
+                .contains("&#10003;")
+                .doesNotContain("set.completed()} ? '");
+        assertThat(cssRule(css, ".plan-tick > span {"))
+                .as("spento vuol dire quasi trasparente, non assente")
+                .contains("opacity");
         for (String colonne : new String[] {
                 cssRule(css, ".session-grid-kg {"), cssRule(css, ".session-grid-plain {") }) {
             assertThat(colonne.trim())
@@ -218,51 +228,47 @@ class TrackerSetRowTest {
     }
 
     /**
-     * <b>Un modulo solo, e un salvataggio che parte da sé.</b>
+     * <b>Mentre ci si allena non si aggiungono serie, e non si scrivono note.</b>
      *
-     * <p>Chiesto in tre passaggi, lo stesso giorno: <i>"non avrebbe più senso che invece che salva
-     * l'esercizio salva le nuove serie? e le già inserite?"</i>, poi <i>"non mi piace, se cambio il
-     * valore si deve aggiornare automaticamente"</i>, poi <i>"anche salva nota, non serve il
-     * bottone"</i>.
+     * <p><i>"Togli la possibilità di aggiungere una serie mentre la scheda è in esecuzione e la
+     * nota."</i> La riga per aggiungerne una c'era, e ha avuto due forme — tre campi con un bottone
+     * «Aggiungi», poi il «+» della scheda che apriva una riga vuota. La seduta esegue quello che la
+     * scheda dice, e una serie in più è una modifica alla scheda, che si fa sulla scheda: una riga
+     * aggiunta qui non ha nemmeno un piano, quindi comparirebbe fra le altre come una a cui manca
+     * metà di quello che le altre hanno.
      *
-     * <p>Quindi: i campi delle serie si salvano da soli quando si esce dal campo, il bottone del
-     * salvataggio resta nel markup solo come ripiego senza script, e la riga che aggiunge una serie
-     * sta <b>dentro</b> al modulo dell'esercizio — aveva un modulo suo, e premerne il bottone
-     * rimandava indietro la carta ridisegnata dal database, buttando via i numeri scritti e non
-     * ancora salvati (lo stesso difetto che sulla scheda era già chiuso da
-     * {@code keepWhatWasTyped}).
+     * <p>Resta la nota della <b>seduta</b>, una per allenamento invece di una per esercizio; e
+     * restano leggibili le note già scritte su una seduta finita, perché sono nel database e le
+     * legge anche il coach.
      *
-     * <p>L'aggiunta però resta <b>esplicita</b>: da quando ogni campo lasciato è una richiesta, senza
-     * {@code addSet} scrivere le ripetizioni della serie nuova e spostarsi sul carico farebbe nascere
-     * una serie a metà.
+     * <p>Quello che resta possibile è <b>correggere</b>: è tutto il mestiere di questa schermata.
      */
     @Test
-    @DisplayName("la serie nuova viaggia con il salvataggio dell'esercizio, non per conto suo")
-    void theNewSetTravelsWithTheSave() throws IOException {
+    @DisplayName("niente serie da aggiungere e niente nota, mentre l'allenamento e' aperto")
+    void nothingIsAddedWhileTraining() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
         String controller = Files.readString(
                 Path.of("src/main/java/app/hybrx/controller/WorkoutSessionController.java"),
                 StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
 
-        int form = html.indexOf("class=\"session-exercise-form\"");
-        int addRow = html.indexOf("class=\"plan-set-more session-set-add\"");
-        int save = html.indexOf("class=\"session-exercise-save\"");
-        assertThat(addRow).as("la riga sta dentro al modulo dell'esercizio").isGreaterThan(form);
-        assertThat(save).as("e il salva viene dopo di lei").isGreaterThan(addRow);
-        assertThat(html.substring(form, save))
-                .as("un modulo solo: nessun secondo <form> fra la tabella e il salva")
-                .doesNotContain("<form");
-        assertThat(html.substring(addRow, save))
-                .as("il '+' e' un submit di QUESTO modulo, quindi porta con se' quello che e' stato"
-                        + " scritto e non ancora salvato")
-                .contains("type=\"submit\" name=\"addSet\"");
+        int card = html.indexOf("th:fragment=\"exerciseCard\"");
+        assertThat(card).isGreaterThan(0);
+        String carta = html.substring(card);
+        assertThat(carta)
+                .as("nessun comando che aggiunge una serie")
+                .doesNotContain("name=\"addSet\"")
+                .doesNotContain("plan-set-more")
+                .as("e nessun campo per la nota dell'esercizio")
+                .doesNotContain("name=\"note\"");
+        assertThat(carta)
+                .as("la nota gia' scritta si continua a leggere, a seduta finita")
+                .contains("session-note-readonly");
 
         assertThat(controller)
-                .as("il salvataggio aggiunge la riga solo quando qualcuno l'ha chiesta")
-                .contains("if (addSet != null)")
-                .contains("sessions.addSet(userId, sessionId, exerciseId);")
-                .as("niente piu' endpoint suo: era la strada che buttava via quello che c'era scritto")
-                .doesNotContain("/exercises/{exerciseId}/sets\")");
+                .as("e niente li' dietro: ne' l'endpoint della nota ne' quello della serie")
+                .doesNotContain("/exercises/{exerciseId}/note\")")
+                .doesNotContain("/exercises/{exerciseId}/sets\")")
+                .doesNotContain("addSet");
     }
 
     /**
@@ -297,7 +303,7 @@ class TrackerSetRowTest {
                 .as("il modulo dell'esercizio si salva da solo, come quello della nota")
                 .contains("class=\"session-exercise-form\" data-autosave");
         String grid = html.substring(html.indexOf("<div class=\"session-grid\""),
-                html.indexOf("class=\"plan-set-more session-set-add\""));
+                html.indexOf("class=\"session-exercise-save\""));
         assertThat(count(grid, "hx-trigger=\"blur changed\""))
                 .as("uno per campo: ripetizioni, carico, recupero")
                 .isEqualTo(3);
@@ -318,8 +324,11 @@ class TrackerSetRowTest {
                 .as("il ripiego senza script: il bottone resta nel markup")
                 .contains("type=\"submit\" data-autosave-fallback");
         assertThat(count(html, "data-autosave-fallback"))
-                .as("quello dell'esercizio e quello della nota")
-                .isEqualTo(2);
+                .as("uno solo: quello dell'esercizio. Il salva della nota della seduta e' tornato"
+                        + " visibile - \"rimetti il tasto per salvare la nota\" - perche' una nota"
+                        + " si scrive, si rilegge e si corregge stando dentro al campo, e li'"
+                        + " l'unico modo di sapere che e' al sicuro sarebbe uscirne")
+                .isEqualTo(1);
     }
 
     /**

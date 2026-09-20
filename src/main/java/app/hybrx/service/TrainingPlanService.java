@@ -262,47 +262,23 @@ public class TrainingPlanService {
     }
 
     /**
-     * Aggiunge un esercizio con le sue serie, già scritte.
+     * Aggiunge un esercizio alla scheda: «Nuovo esercizio», con dentro una serie vuota.
      *
-     * <p><b>Prima arrivava un numero</b>, e il modulo che lo chiedeva era un passo a sé: «quante
-     * serie?», poi tre righe vuote da riempire una per una nella scheda. Adesso il modulo è lo
-     * stesso della creazione guidata — nome, note, e le serie con ripetizioni, carico e recupero
-     * dentro — quindi qui arrivano le righe e non il conteggio. <i>"Il widget aggiungi esercizio in
-     * una scheda già creata deve essere come aggiungi esercizio nel flusso di crea scheda"</i>.
+     * <p>Prendeva nome, note e le serie gia' composte, perche' il comando apriva un modulo da
+     * compilare. Adesso crea e basta — <i>"aggiungi esercizio deve creare direttamente una nuova
+     * card con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i> — e tutto
+     * quello che c'era in quel modulo si scrive aprendo la carta, dove lo si corregge comunque.
      *
-     * <p>Le tre letture sono le stesse di {@link #createStarted}: «illeggibile» vuol dire vuoto e
-     * non errore. Una serie con i campi in bianco resta una serie — è quello che una scheda nuova
-     * contiene finché l'atleta non la riempie alla prima seduta — e il recupero mancante lo scrive
-     * comunque il salvataggio, leggendo le ripetizioni che per allora sono state digitate.
-     *
-     * <p>Il numero di serie è tagliato e non rifiutato: arriva da un modulo che qualcuno può
-     * gonfiare, e la risposta onesta a novecento serie sono le dodici che questa scheda ammette,
-     * non una pagina di errore.
-     *
-     * @param sets le serie da aprire, nell'ordine in cui stanno sulla pagina; null per nessuna
+     * <p><b>Una serie vuota e non zero.</b> Un esercizio senza serie e' una carta che non dice
+     * niente e su cui il primo gesto e' sempre lo stesso: aggiungere la riga. Vuota perche' i numeri
+     * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
+     * scheda appena nata.
      */
     @Transactional
-    public void addExercise(UUID userId, UUID planId, String name, String notes,
-            List<PlanSaveForm.SetRow> sets) {
-        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
-            TrainingPlanExercise added = plan.addExercise(ids.newId(),
-                    exerciseName(name), clean(notes, null, 300));
-            if (sets == null) {
-                return;
-            }
-            int addedSets = 0;
-            for (PlanSaveForm.SetRow set : sets) {
-                if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
-                    continue;
-                }
-                // Le stesse tre letture di createStarted: "illeggibile" vuol dire vuoto, non
-                // errore. Una serie con i campi in bianco e' una serie che l'atleta riempira'
-                // alla prima seduta, ed e' esattamente cio' che una scheda nuova contiene.
-                added.addSet(ids.newId(), clean(set.getReps(), null, 20),
-                        decimalOrNull(set.getWeightKg()), shortOrNull(set.getRestSeconds()));
-                addedSets++;
-            }
-        });
+    public void addExercise(UUID userId, UUID planId) {
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan
+                .addExercise(ids.newId(), exerciseName(null), null)
+                .addSet(ids.newId(), null, null, null));
     }
 
     /**
@@ -712,7 +688,10 @@ public class TrainingPlanService {
         // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
         // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.
         String oneLine = value == null ? null : value.replaceAll("\\s+", " ");
-        String cleaned = clean(oneLine, "Esercizio", 120);
+        // "Nuovo esercizio" e non "Esercizio": non e' piu' solo il ripiego di un nome lasciato in
+        // bianco, e' il nome con cui una carta NASCE - e una carta che si chiama "Esercizio" non
+        // dice a chi la guarda che tocca a lui darle un nome.
+        String cleaned = clean(oneLine, "Nuovo esercizio", 120);
         if (cleaned.isEmpty() || Character.isUpperCase(cleaned.charAt(0))) {
             return cleaned;
         }

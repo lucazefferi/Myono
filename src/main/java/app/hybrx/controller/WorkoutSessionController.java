@@ -162,27 +162,15 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/save")
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
-            @RequestParam(name = "addSet", required = false) String addSet,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
         sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle);
-        // La serie in piu' arriva con lo stesso invio, e DOPO il salvataggio delle altre.
-        //
-        // Aveva un modulo suo con il suo bottone, e premerlo rimandava indietro la carta ridisegnata
-        // dal database: i numeri scritti nelle righe di sopra e non ancora salvati sparivano - lo
-        // stesso difetto che sulla scheda era gia' stato chiuso. "Non avrebbe piu' senso che invece
-        // che salva l'esercizio salva le nuove serie? e le gia' inserite?" - le une e le altre, con
-        // un invio solo.
-        //
-        // Aggiunge una RIGA VUOTA, che e' il gesto del "+" della scheda: i numeri si scrivono nella
-        // tabella insieme agli altri, e si salvano da soli come gli altri. "Aggiungi una serie deve
-        // essere coerente con gli altri aggiungi una serie."
-        if (addSet != null) {
-            sessions.addSet(userId, sessionId, exerciseId);
-        }
+        // Qui c'era l'aggiunta di una serie, arrivata con lo stesso invio: "togli la possibilita'
+        // di aggiungere una serie mentre la scheda e' in esecuzione". La seduta esegue quello che
+        // la scheda dice, e una serie in piu' e' una modifica alla scheda - che si fa sulla scheda.
         // "Esercizio salvato", under the button that was pressed. Only for Salva: a tick answers
         // for itself by appearing, and a confirmation on every set ticked would be four of them
         // down one exercise. Carried by exercise id rather than as a bare flag because on a page
@@ -266,25 +254,6 @@ public class WorkoutSessionController {
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
-    /**
-     * The athlete keeps the previous load: the loads drop back by the step and the badge clears.
-     */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/raise/decline")
-    public String declineRaise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.declineRaise(currentUser.get().id(), sessionId, exerciseId);
-        return answerWithCard(sessionId, exerciseId, null, htmx, model);
-    }
-
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
-    public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String note,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
-        // The note posts with hx-swap="none", so nothing is placed - but the card is what it belongs
-        // to, and answering with the whole tracker would build 150 KB nobody looks at.
-        return answerWithCard(sessionId, exerciseId, null, htmx, model);
-    }
 
     /**
      * "Chiedi al coach": one cached comment on this exercise's deviations.

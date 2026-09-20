@@ -10,19 +10,26 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Il modulo «aggiungi esercizio» di una scheda che esiste gia'.
+ * «Aggiungi esercizio» crea la carta e basta.
  *
- * <p>Era una procedura a tre passi tutta sua - nome, "quante serie?", note - e questa prova ne
- * teneva fermi i passi e la barra di avanzamento. Adesso e' <b>lo stesso modulo della creazione
- * guidata</b>: un esercizio si scrive tutto in una volta, con le sue serie dentro. Quello che va
- * tenuto fermo quindi non e' piu' la procedura, e' che i due moduli restino uno solo - stesse
- * classi, stesso frammento per i campi di una serie - e che le serie viaggino insieme al nome.
+ * <p><b>Tre forme, e questa prova le ha viste tutte.</b> Prima una procedura a tre passi tutta sua —
+ * nome, «quante serie?», note — e qui se ne tenevano fermi i passi e la barra di avanzamento; poi lo
+ * stesso modulo della creazione guidata, un esercizio scritto tutto in una volta con le sue serie
+ * dentro, e qui si teneva fermo che i due moduli restassero uno solo.
+ *
+ * <p>Adesso non c'è nessun modulo: <i>"aggiungi esercizio deve creare direttamente una nuova card
+ * con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i>. Un modulo da
+ * compilare era un secondo posto in cui si scrive un esercizio, diverso da quello in cui lo si
+ * modifica dieci secondi dopo.
+ *
+ * <p>Quello che resta da tenere fermo è meno e più importante: che il comando sia <b>un invio
+ * solo</b>, che <b>porti con sé quello che è già scritto nella scheda</b>, e che non torni nessun
+ * campo da riempire prima di avere la carta.
  */
 class PlanAddExerciseTest {
 
     private static final Path BUILDER =
             Path.of("src/main/resources/templates/fragments/plan-builder.html");
-    private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java");
@@ -31,211 +38,92 @@ class PlanAddExerciseTest {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 
-    /**
-     * Solo il modulo, dal suo tag alla sua chiusura.
-     *
-     * <p>Le prove che dicono «questo NON c'e'» vanno ristrette alla cosa di cui parlano: cercare
-     * {@code name="sets"} in tutta la pagina lo trova nell'editor di una serie gia' scritta, che
-     * con questo modulo non c'entra niente.
-     */
-    /** I campi di una serie, che stanno nel frammento condiviso e non dentro al modulo. */
-    private static String setFields(String markup) {
-        int start = markup.indexOf("th:fragment=\"addSetFields\"");
-        assertThat(start).isGreaterThan(0);
-        return markup.substring(start);
+    private static String withoutComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", "");
     }
 
-    private static String addForm(String markup) {
-        int start = markup.indexOf("<form class=\"plan-add\"");
-        int end = markup.indexOf("</form>", start);
-        assertThat(start).isGreaterThan(0);
-        assertThat(end).isGreaterThan(start);
-        return markup.substring(start, end);
+    /** Solo il comando, dal suo tag alla sua chiusura. */
+    private static String command(String markup) {
+        int start = markup.indexOf("<form class=\"plan-add-new\"");
+        assertThat(start).as("il comando esiste").isGreaterThan(0);
+        return markup.substring(start, markup.indexOf("</form>", start));
     }
 
     @Test
-    @DisplayName("il modulo resta sotto gli esercizi gia' presenti")
-    void theListStaysVisibleAboveTheForm() throws IOException {
+    @DisplayName("il comando sta in fondo alla lista degli esercizi, dentro la sua carta")
+    void itSitsAtTheFootOfTheList() throws IOException {
         String markup = read(BUILDER);
         int list = markup.indexOf("id=\"plan-exercise-list\"");
-        int form = markup.indexOf("data-plan-add-exercise");
+        int add = markup.indexOf("class=\"plan-add-new\"");
 
         assertThat(list).isGreaterThanOrEqualTo(0);
-        assertThat(form).isGreaterThan(list);
+        assertThat(add).as("dopo la lista: e' li' che l'esercizio nuovo comparira'").isGreaterThan(list);
     }
 
     /**
-     * Il bottone sta nel {@code <summary>}: da quando "aggiungi esercizio" e' una piega, e' lui il
-     * comando che la apre, quindi viene per forza prima del modulo.
-     *
-     * <p>E sta <b>dentro</b> alla carta degli esercizi, in fondo alla lista: era una carta a se',
-     * sotto, grande quanto quella degli esercizi per un comando solo.
+     * <b>Niente da compilare.</b> Nessun campo del nome, nessuna nota, nessuna riga di serie da
+     * comporre: il comando manda una richiesta vuota e la carta torna già fatta.
      */
     @Test
-    @DisplayName("il bottone apre la piega, in fondo alla lista e dentro la sua carta")
-    void theRowOpensTheFoldInsideTheList() throws IOException {
-        String markup = read(BUILDER);
-        int list = markup.indexOf("id=\"plan-exercise-list\"");
-        int fold = markup.indexOf("plan-add-fold", list);
-        int title = markup.indexOf("id=\"plan-add-title\"", fold);
-        int form = markup.indexOf("data-plan-add-exercise", fold);
+    @DisplayName("nessun campo da riempire prima di avere la carta")
+    void thereIsNothingToFillIn() throws IOException {
+        String comando = command(withoutComments(read(BUILDER)));
 
-        assertThat(list).isGreaterThan(0);
-        assertThat(fold).isGreaterThan(list);
-        assertThat(title).isGreaterThan(fold);
-        assertThat(form).isGreaterThan(title);
-        assertThat(markup)
-                .as("non e' piu' una carta per conto suo")
-                .doesNotContain("plan-add-card");
-        assertThat(markup)
-                .as("e' il bottone pieno della libreria, .plan-new, un livello piu' giu':"
-                        + " li' aggiunge una scheda all'elenco, qui un esercizio alla scheda")
-                .contains("class=\"plan-add-open plan-new\"")
-                .contains("<span class=\"plan-new-plus\" aria-hidden=\"true\">+</span>");
+        assertThat(comando)
+                .as("un bottone che manda")
+                .contains("type=\"submit\"")
+                .as("e nient'altro dentro")
+                .doesNotContain("<input")
+                .doesNotContain("<textarea")
+                .doesNotContain("<template");
     }
 
     /**
-     * La prova che tiene insieme i due moduli. Le classi sono quelle della creazione guidata, non
-     * copie con un altro nome: il disegno di una serie vive in un posto solo.
+     * <b>Porta con sé la scheda aperta.</b> La risposta rimpiazza il costruttore intero, quindi
+     * senza {@code hx-include} premere qui butterebbe via i numeri scritti e non ancora salvati — ed
+     * è per la stessa ragione che il controller salva <em>prima</em> di aggiungere. È la regola di
+     * ogni comando di questa pagina, non una precauzione di questo.
      */
     @Test
-    @DisplayName("e' lo stesso modulo della creazione guidata, non una copia")
-    void theFormIsTheCreationFlowsForm() throws IOException {
-        String markup = read(BUILDER);
-
-        assertThat(markup)
-                .as("nome, note e serie con il vocabolario della creazione")
-                .contains("class=\"plan-create-field plan-create-exercise-name\"")
-                .contains("class=\"plan-create-field plan-create-exercise-notes\"")
-                .contains("class=\"plan-create-set-row\"");
-        assertThat(addForm(markup))
-                .as("niente piu' procedura a passi in questa pagina")
-                .doesNotContain("data-plan-add-multistep")
-                .doesNotContain("data-plan-add-step")
-                .doesNotContain("data-plan-add-next")
-                .doesNotContain("data-plan-add-back");
-    }
-
-    /**
-     * La riga viva e lo stampo che lo script clona sono lo stesso frammento: due copie sarebbero
-     * due righe che il giorno in cui si aggiunge un quarto campo smettono di somigliarsi.
-     */
-    @Test
-    @DisplayName("la riga e il suo stampo escono dallo stesso frammento")
-    void theRowAndItsTemplateComeFromOneFragment() throws IOException {
-        String markup = read(BUILDER);
-        int shared = markup.split("plan-builder :: addSetFields", -1).length - 1;
-
-        assertThat(shared).as("la riga viva e il <template>").isEqualTo(2);
-        assertThat(markup).contains("th:fragment=\"addSetFields\"");
-    }
-
-    /**
-     * I nomi sono piatti - {@code setReps} e non {@code exercises[0].sets[0].reps} - perche' la
-     * stessa richiesta porta gia' tutta la scheda come {@code PlanSaveForm} (hx-include) e dei nomi
-     * annidati finirebbero in quella stessa lista, sovrascrivendola.
-     */
-    @Test
-    @DisplayName("le serie viaggiano col nome, con nomi piatti")
-    void theSetsTravelWithTheNameUnderFlatNames() throws IOException {
-        String markup = read(BUILDER);
-        String controller = read(CONTROLLER);
-
-        assertThat(setFields(markup))
-                .contains("name=\"setReps\"")
-                .contains("name=\"setWeightKg\"")
-                .contains("name=\"setRestSeconds\"");
-        assertThat(addForm(markup))
-                .as("niente piu' contatore di serie da riempire dopo")
-                .doesNotContain("name=\"sets\"");
-        assertThat(controller)
-                .contains("@RequestParam(name = \"setReps\", required = false) List<String> reps")
-                .contains("setsIn(reps, weights, rests)");
-    }
-
-    @Test
-    @DisplayName("il nome dell'esercizio non ha piu' il numero di fianco")
-    void exerciseNameHasNoOrderBadge() throws IOException {
-        String markup = read(BUILDER);
-        String script = read(JS);
-        String sheet = read(CSS);
-
-        assertThat(markup).doesNotContain("plan-exercise-number");
-        assertThat(script).doesNotContain("querySelector('.plan-exercise-number')");
-        assertThat(sheet).doesNotContain(".plan-exercise-number");
-    }
-
-    @Test
-    @DisplayName("una scheda vuota mostra uno stato vuoto utile")
-    void emptyExerciseListExplainsTheNextAction() throws IOException {
-        String markup = read(BUILDER);
-        String sheet = read(CSS);
-
-        assertThat(markup)
-                .contains("class=\"plan-exercise-empty\"")
-                .contains("plan.exercise.emptyTitle")
-                .contains("plan.exercise.emptyBody")
-                .contains("icon('gym')");
-        assertThat(sheet)
-                .contains(".plan-exercise-empty {")
-                .contains("border: 1px dashed var(--line);");
-    }
-
-    @Test
-    @DisplayName("il nome esercizio e' un campo libero, senza ricerca")
-    void exerciseIsAPlainNameField() throws IOException {
-        String markup = read(BUILDER);
-
-        assertThat(markup)
-                .contains("type=\"text\" name=\"exerciseName\"")
-                .contains("placeholder=#{plan.add.exercisePlaceholder}")
-                .doesNotContain("Cerca esercizio")
-                .doesNotContain("Search exercise");
-    }
-
-    @Test
-    @DisplayName("mandare il modulo salva subito la scheda")
-    void submittingPersistsImmediately() throws IOException {
-        String markup = read(BUILDER);
-        String controller = read(CONTROLLER);
-        String script = read(JS);
-
-        assertThat(markup)
-                .contains("data-plan-add-exercise")
-                .contains("hx-target=\"#plan-builder\"")
-                .contains("hx-swap=\"outerHTML\"")
+    @DisplayName("premere qui non butta via quello che e' stato scritto nella scheda")
+    void itCarriesWhatWasTyped() throws IOException {
+        assertThat(command(withoutComments(read(BUILDER))))
                 .contains("hx-include=\"#plan-save, [form='plan-save']\"")
-                .doesNotContain("data-plan-draft-add-exercise");
-        assertThat(controller)
-                .contains("@RequestParam(\"exerciseName\") String name")
-                .contains("model.addAttribute(\"savedKey\", \"saved.exercise\")");
-        assertThat(script)
-                .doesNotContain("form.matches('[data-plan-draft-add-exercise]')")
-                .contains("form.matches('[data-plan-add-exercise]')")
-                .contains("bar.hidden = true;");
+                .as("e rimpiazza il costruttore, che e' quello che torna con la carta nuova dentro")
+                .contains("hx-target=\"#plan-builder\"");
+
+        String controller = read(CONTROLLER).replaceAll("(?s)/\\*.*?\\*/", "");
+        int method = controller.indexOf("public String addExercise(");
+        assertThat(method).isGreaterThan(0);
+        String body = controller.substring(method, controller.indexOf("\n    }", method));
+        assertThat(body.indexOf("keepWhatWasTyped"))
+                .as("prima si salva quello che c'era scritto, poi si aggiunge")
+                .isLessThan(body.indexOf("plans.addExercise"));
     }
 
     /**
-     * Lo script aggiunge una serie e ne toglie una, e nient'altro: il modulo nasce con una riga
-     * gia' compilabile, quindi chi non ha lo script aggiunge comunque un esercizio.
+     * Il bottone pieno della libreria, {@code .plan-new}: è lo stesso comando un livello più giù —
+     * in libreria aggiunge una scheda all'elenco, qui un esercizio alla scheda — quindi stesso
+     * disegno e stesse classi, e l'accento è quello che l'atleta ha scelto.
      */
     @Test
-    @DisplayName("lo script aggiunge e toglie una serie, e il modulo funziona senza")
-    void javascriptOnlyAddsAndRemovesRows() throws IOException {
-        String markup = read(BUILDER);
-        String script = read(JS);
+    @DisplayName("ha il disegno del comando che aggiunge una scheda in libreria")
+    void itLooksLikeItsSiblingOneLevelUp() throws IOException {
+        assertThat(command(withoutComments(read(BUILDER))))
+                .contains("class=\"plan-new plan-add-open\"")
+                .as("il '+' e' un buco nell'accento, non un secondo pieno dello stesso colore")
+                .contains("class=\"plan-new-plus\"");
+        assertThat(read(CSS))
+                .as("e la classe e' quella della libreria, non una copia")
+                .contains(".plan-new");
+    }
 
-        assertThat(markup)
-                .as("una riga gia' disegnata, non aperta dallo script")
-                .contains("data-plan-add-set-row")
-                .contains("data-plan-add-max-sets=");
-        assertThat(script)
-                .contains("data-plan-add-set-add")
-                .contains("data-plan-add-set-remove")
-                .contains("data-plan-add-set-template")
-                .contains("htmx:afterSwap");
-        assertThat(script)
-                .as("niente piu' passi da far avanzare")
-                .doesNotContain("data-plan-add-multistep");
+    /** Senza JavaScript resta un {@code <form>} vero che posta dove dice. */
+    @Test
+    @DisplayName("funziona anche senza script")
+    void itWorksWithoutScripting() throws IOException {
+        assertThat(command(withoutComments(read(BUILDER))))
+                .contains("method=\"post\"")
+                .contains("th:action=\"@{'/plans/' + ${plan.id()} + '/exercises'}\"");
     }
 }

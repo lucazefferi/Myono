@@ -10326,3 +10326,86 @@ giorno che capita — perché la colonna torni per tutto l'esercizio.
 **La scatola è stata misurata a schermo**, non fidandosi della regola scritta: `.session-box`
 perdeva contro `input[type="number"]` del foglio globale — classe+elemento batte una classe secca —
 e teneva i suoi diciotto pixel di imbottitura, così «62,5» usciva «62.».
+
+
+---
+
+## 2026-09-25 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
+
+Due schermate, una regola: **il posto in cui si scrive una cosa è uno solo**.
+
+### La scheda: «Aggiungi esercizio» crea la carta
+
+*"Aggiungi esercizio deve creare direttamente una nuova card con nome Nuovo esercizio con una serie
+vuota, se la apri puoi modificarla."*
+
+Il comando apriva una piega con dentro un modulo intero — nome, note, un elenco di serie da comporre,
+un bottone in fondo — cioè un **secondo posto in cui si scrive un esercizio**, diverso da quello in
+cui lo si modifica dieci secondi dopo. Adesso crea e basta, ed è lo stesso gesto del «+» delle serie
+un livello più giù: si aggiunge una riga da riempire, non un modulo da compilare.
+
+Se ne sono andati con lui: il modulo e il suo stampo, il modulo JavaScript che clonava le righe di
+serie, lo scorrimento fino alla piega appena aperta (*"quando clicco aggiungi esercizio deve fare
+scroll sulla sezione corretta"* — non c'è più niente da dispiegare), tre parametri del controller,
+il frammento `addSetFields`, quattro regole CSS e cinque chiavi di messaggio. Il nome di ripiego era
+«Esercizio» ed è diventato **«Nuovo esercizio»**: non è più solo il ripiego di un nome lasciato in
+bianco, è il nome con cui una carta nasce, e una carta che si chiama «Esercizio» non dice a chi la
+guarda che tocca a lui darle un nome.
+
+**Una serie vuota e non zero**: un esercizio senza serie è una carta che non dice niente, con sotto
+sempre lo stesso primo gesto da fare.
+
+### Il tracker: si esegue, non si scrive
+
+*"Togli la possibilità di aggiungere una serie mentre la scheda è in esecuzione e la nota."* Tolte
+tutte e due, e l'endpoint di ciascuna con loro. La seduta esegue quello che la scheda dice; una serie
+in più è una modifica alla scheda, e si fa sulla scheda. Una riga aggiunta lì non avrebbe nemmeno un
+piano, quindi comparirebbe fra le altre come una a cui manca metà di quello che le altre hanno.
+Resta la nota della **seduta**, una per allenamento invece di una per esercizio, e restano leggibili
+le note già scritte — sono nel database e le legge anche il coach.
+
+Il resto della passata, tutto chiesto guardando lo schermo:
+
+- **Le carte si chiudono.** Una seduta da sei esercizi è sei tabelle aperte: quella che si sta
+  facendo e cinque da scorrere. Chiusa, la carta dice ancora il nome e i suoi segni. Nasce aperta,
+  perché la schermata si apre per allenarsi.
+- **La spunta è una casella, non un cerchio, e il segno c'è anche da vuota.** *"Non si capisce che è
+  un check."* Un cerchio vuoto è un bersaglio che non dice cosa fa premerlo — poteva essere una spia,
+  un pallino di stato, un radio.
+- **«Modificato rispetto al piano» appare appena un valore si scosta**, senza passare dalla spunta.
+  Il server lo sapeva già — `hasDeviation()` non ha mai guardato la spunta — ma lo diceva solo
+  ridisegnando la carta, e da quando i campi si salvano da soli la carta non viene più ridisegnata:
+  il segno arrivava alla prima spunta premuta, cioè sembrava che a farlo comparire fosse lei. Ora lo
+  scopre `app.js` con lo stesso confronto che accende il numero del piano. **La spunta dice una cosa
+  sola: se quella serie l'ho fatta.** E sta sotto al nome, allineato a sinistra.
+- **Un trattino dove il piano non dice niente.** Uno spazio vuoto sopra a un campo, in una colonna in
+  cui tutte le altre righe hanno un numero, si legge come un difetto di disegno. Porta una classe
+  sua, perché lo script lo deve riconoscere: è un segno, non un valore, e confrontarci dentro quello
+  che si scrive accenderebbe «modificato» su una colonna che un piano non l'ha mai avuto.
+- **La crocetta che toglie un esercizio aggiunto è una X sulla riga del nome**, non una pastiglia
+  rossa con scritto RIMUOVI due righe sotto. Sta dentro alla `<summary>`, e va bene: un click su un
+  bottone dentro a una summary attiva il bottone e **non** apre la piega — verificato guidando il
+  browser prima di scriverlo, perché il contrario sarebbe stato scoperto in produzione.
+- **I titoli degli esercizi sono più grandi**, e «Aggiungi un esercizio» ha il segno a sinistra e la
+  scritta a destra.
+
+### Tre difetti trovati per strada
+
+- **Il contatore delle serie non si aggiornava mai.** `th:fragment` su un elemento rende
+  *quell'elemento*, quindi il `<span hx-swap-oob>` scritto sotto la carta per viaggiare con lei non
+  partiva affatto: spuntare una serie lasciava «0 / 20 serie» in cima fino al caricamento dopo.
+  Adesso il frammento è un `<th:block>` che contiene tutti e due.
+- **Il campo della data era l'unico disegnato dal sistema operativo**: `datetime-local` mancava
+  dall'elenco dei campi nel foglio di stile. *"Input data non è coerente con lo stile."*
+- **I giorni erano in inglese su una pagina in italiano.** `AthleteTimeFormat.format` usa
+  `Locale.ROOT` di proposito — tutti gli altri pattern sono numerici — ma un nome di giorno la lingua
+  ce l'ha: `formatInLanguage` tiene il fuso dell'atleta per sapere *che* giorno è e la lingua della
+  pagina per dire *come si chiama*. E la data è passata sotto la sua etichetta, con il segno della
+  piega in fondo a destra: con «mercoledì» la riga finiva fuori dallo schermo, e una riga che finisce
+  fuori non dice più che si apre.
+
+**Rimesso**: il bottone «Salva nota», che il salvataggio automatico aveva fatto sparire —
+*"rimetti il tasto per salvare la nota"*. Nelle serie il salvataggio automatico basta (si scrive una
+cifra e si passa oltre), ma una nota si scrive, si rilegge e si corregge stando dentro al campo, e lì
+l'unico modo di sapere che è al sicuro sarebbe uscirne. Il messaggio dice «Nota salvata» e non
+«Salvata», che accanto a una nota lunga tre righe sembrava riferirsi a qualunque cosa.

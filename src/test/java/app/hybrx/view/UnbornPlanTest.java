@@ -122,20 +122,29 @@ class UnbornPlanTest {
     }
 
     /**
-     * Era un contatore - "quante serie?" - e le righe vuote comparivano dopo, da riempire una per
-     * una. Adesso le serie si scrivono li', nello stesso modulo, come nella creazione guidata: la
-     * regola che resta e' che non si torna sulla scheda una seconda volta per finire l'esercizio.
+     * Su una scheda vuota il comando è uno solo, e non chiede niente.
+     *
+     * <p>Ha avuto tre forme. Un contatore — «quante serie?» — con le righe vuote da riempire una per
+     * una; poi un modulo intero come quello della creazione guidata, nome, note e serie dentro; e
+     * adesso nessun modulo affatto: <i>"aggiungi esercizio deve creare direttamente una nuova card
+     * con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i>.
+     *
+     * <p>La regola che è sopravvissuta a tutte e tre: <b>non si torna sulla scheda una seconda volta
+     * per finire l'esercizio</b>. Prima perché l'esercizio si scriveva tutto in una volta, adesso
+     * perché non c'è niente da scrivere prima — la carta esiste già e si corregge dove si corregge
+     * tutto il resto.
      */
     @Test
-    @DisplayName("le serie si scrivono insieme al nome dell'esercizio")
-    void theSetsAreOnTheAddForm() {
+    @DisplayName("su una scheda vuota il comando crea e basta, senza campi da compilare")
+    void theCommandAsksForNothing() {
         String markup = render(empty());
 
         assertThat(markup)
-                .as("i campi di una serie viaggiano col modulo che aggiunge l'esercizio")
-                .contains("name=\"exerciseName\"")
-                .contains("name=\"setReps\"")
-                .contains("name=\"setRestSeconds\"");
+                .as("un bottone che manda, non un modulo da riempire")
+                .contains("class=\"plan-add-new\"")
+                .doesNotContain("name=\"exerciseName\"")
+                .doesNotContain("name=\"setReps\"")
+                .doesNotContain("name=\"setRestSeconds\"");
     }
 
     /**

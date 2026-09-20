@@ -393,55 +393,25 @@ public class TrainingPlanController {
     }
 
     /**
-     * Adds one exercise, with its serie already in place.
+     * Crea un esercizio nuovo nella scheda: «Nuovo esercizio», con dentro una serie vuota.
      *
-     * <p>{@code sets} is the whole of the change asked for from production: <i>"quando inserisco un
-     * nuovo esercizio deve esserci un comando rapido per impostare immediatamente il numero di serie
-     * senza dover ogni volta cliccare aggiungi serie"</i>. Three sets used to be three presses and
-     * three round trips to create three identical empty rows.
+     * <p><b>Nessun campo</b>, ed e' tutta la richiesta: <i>"aggiungi esercizio deve creare
+     * direttamente una nuova card con nome Nuovo esercizio con una serie vuota, se la apri puoi
+     * modificarla"</i>. C'era un modulo - nome, note, un elenco di serie da comporre - cioe' un
+     * secondo posto in cui si scrive un esercizio, diverso da quello in cui lo si modifica dieci
+     * secondi dopo.
      *
-     * <p>Optional, and absent means none — which is what every caller that is not this form sends,
-     * and what the form itself did before the field existed.
+     * <p>{@code keepWhatWasTyped} prima di tutto, come ogni comando di questa pagina: la risposta
+     * rimpiazza il costruttore intero, quindi senza quella riga premere qui butterebbe via i numeri
+     * scritti e non ancora salvati.
      */
     @PostMapping("/plans/{planId}/exercises")
-    public String addExercise(@PathVariable UUID planId, @RequestParam("exerciseName") String name,
-            @RequestParam(required = false) String notes,
-            @RequestParam(name = "setReps", required = false) List<String> reps,
-            @RequestParam(name = "setWeightKg", required = false) List<String> weights,
-            @RequestParam(name = "setRestSeconds", required = false) List<String> rests,
-            @ModelAttribute PlanSaveForm form,
+    public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
-        plans.addExercise(currentUser.get().id(), planId, name, notes, setsIn(reps, weights, rests));
+        plans.addExercise(currentUser.get().id(), planId);
         model.addAttribute("savedKey", "saved.exercise");
         return answer(planId, null, htmx, model);
-    }
-
-    /**
-     * Le serie del modulo «aggiungi esercizio», che arrivano come tre elenchi paralleli.
-     *
-     * <p><b>Paralleli e non annidati</b>, e non è pigrizia: la stessa richiesta porta già tutto il
-     * costruttore come {@code PlanSaveForm}, quindi dei campi chiamati {@code exercises[0].sets[0]}
-     * finirebbero nella stessa lista della scheda aperta e la sovrascriverebbero. Tre nomi piatti
-     * non possono collidere con niente.
-     *
-     * <p>La lunghezza la detta il primo elenco: una riga a cui manca un campo lo legge come vuoto,
-     * che è già il significato di un campo lasciato in bianco su quel modulo.
-     */
-    private static List<PlanSaveForm.SetRow> setsIn(
-            List<String> reps, List<String> weights, List<String> rests) {
-        if (reps == null) {
-            return List.of();
-        }
-        List<PlanSaveForm.SetRow> rows = new java.util.ArrayList<>(reps.size());
-        for (int i = 0; i < reps.size(); i++) {
-            PlanSaveForm.SetRow row = new PlanSaveForm.SetRow();
-            row.setReps(reps.get(i));
-            row.setWeightKg(weights != null && i < weights.size() ? weights.get(i) : null);
-            row.setRestSeconds(rests != null && i < rests.size() ? rests.get(i) : null);
-            rows.add(row);
-        }
-        return rows;
     }
 
     /**

@@ -100,7 +100,7 @@ class TypingSurvivesThePlusTest {
         controller.moveExercise(PLAN, EXERCISE, "up", form, "true", model());
         controller.removeSet(PLAN, EXERCISE, SET, form, "true", model());
         controller.removeExercise(PLAN, EXERCISE, form, "true", model());
-        controller.addExercise(PLAN, "Squat", null, null, null, null, form, "true", model());
+        controller.addExercise(PLAN, form, "true", model());
 
         // Una per comando: quattro comandi, quattro salvataggi.
         verify(plans, org.mockito.Mockito.times(4)).saveAll(eq(ATHLETE), eq(PLAN), any());

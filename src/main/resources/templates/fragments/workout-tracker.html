@@ -95,11 +95,21 @@
           changes how long the workout lasted.
         */-->
         <details class="session-when">
+            <!--/* L'etichetta con il segno della piega in fondo alla riga, e la data sotto:
+                 "metterei la data sotto e un simbolo espandi in fondo a destra della scritta quando
+                 si e' svolto". Sulla stessa riga la data spingeva il segno fuori dallo schermo
+                 appena il nome del giorno si allungava - "mercoledi'" - e una riga che finisce
+                 fuori non dice piu' che si apre.
+
+                 formatInLanguage e non format: il nome del giorno segue la lingua della pagina -
+                 "i giorni devono essere in italiano se sto in lingua italiana". Tutti gli altri
+                 orari di questa interfaccia restano su pattern numerici, che lingua non ne hanno. */-->
             <summary>
                 <span class="session-when-open">
-                    <span th:text="#{session.when.label}">When</span>
+                    <span class="session-when-label" th:text="#{session.when.label}">When</span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
                     <span class="session-when-value"
-                          th:text="${when.format(workout.startedAt(), 'EEE dd/MM HH:mm')}">Fri 07/08 18:30</span>
+                          th:text="${when.formatInLanguage(workout.startedAt(), 'EEE dd/MM HH:mm')}">ven 07/08 18:30</span>
                 </span>
             </summary>
             <form th:action="@{'/sessions/' + ${workout.id()} + '/when'}" method="post"
@@ -232,9 +242,13 @@
       reads as an exercise with no name.
     */-->
     <details class="card card-fold session-add" th:unless="${workout.isFinished()}">
-        <summary>
-            <span th:text="#{session.exercise.addHeading}">Add an exercise</span>
+        <!--/* Il segno a sinistra e la scritta a destra: "aggiungi un esercizio deve stare a
+             destra e il simbolo espandi a sinistra". Erano tutti e due schiacciati sul bordo
+             destro, cioe' un comando lungo quanto la carta con dentro due centimetri di roba in un
+             angolo. */-->
+        <summary class="session-add-open">
             <span class="session-detail-mark" aria-hidden="true"></span>
+            <span th:text="#{session.exercise.addHeading}">Add an exercise</span>
         </summary>
         <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
@@ -280,8 +294,14 @@
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
                       hx-trigger="blur changed"></textarea>
             <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
-            <!--/* Hidden by app.js when the blur handler is live. Without scripts it is the only way
-                 to save, and it posts to this form's own action - which is /notes and nothing else. */-->
+            <!--/*
+              IL BOTTONE RESTA VISIBILE, anche se la nota si salva da sola uscendo dal campo:
+              "rimetti il tasto per salvare la nota". Nelle serie il salvataggio automatico basta -
+              si scrive una cifra e si passa oltre - ma una nota si scrive, si rilegge e si corregge
+              stando dentro al campo, e li' l'unico modo di sapere che e' al sicuro sarebbe uscirne.
+              Il bottone e' quel modo, e resta anche l'unica strada per chi non ha JavaScript: posta
+              all'azione di questo modulo, che e' /notes e nient'altro.
+            */-->
             <button class="btn btn-secondary" type="submit"
                     th:unless="${workout.isFinished()}"
                     th:text="#{session.notes.save}">Save note</button>
@@ -372,9 +392,36 @@
   hx-swap-oob is on the counter rather than a second request, so one response carries both and the
   page cannot be caught half-updated.
 */-->
-<section th:fragment="exerciseCard" class="card session-exercise"
+<!--/*
+  ---------- la carta si chiude ----------
+
+  "Poi le varie card devono essere chiudibili." Una seduta da sei esercizi e' sei tabelle aperte:
+  quella che si sta facendo e cinque da scorrere. Chiusa, la carta dice ancora il nome e i suoi
+  segni - "modificato rispetto al piano", il braccio del coach - che e' cio' che serve per trovarla.
+
+  Nasce APERTA, perche' la schermata si apre per allenarsi e il primo gesto e' scrivere un numero.
+  Un <details>, quindi si apre e si chiude anche senza JavaScript.
+
+  La crocetta che toglie un esercizio aggiunto sta FUORI dalla <summary>: un bottone dentro alla
+  riga che apre e chiude viene premuto insieme a lei - il browser attiva il bottone e fa pure la
+  piega - e li' il bottone in questione cancella qualcosa.
+*/-->
+<!--/*
+  IL FRAMMENTO E' QUESTO BLOCCO, non la sola carta, ed e' l'unico modo che il contatore ha di
+  viaggiare con lei: th:fragment su un elemento rende quell'elemento e basta, quindi il <span>
+  fuori banda qui sotto - scritto per stare nella stessa risposta - non partiva affatto. Spuntare
+  una serie aggiornava la serie e lasciava "0 / 20 serie" in cima a dire quello che diceva prima,
+  fino al successivo caricamento della pagina: "quando spunto una serie si deve aggiornare anche il
+  numero di serie".
+
+  HTMX estrae l'elemento con hx-swap-oob e lo mette al suo posto per id; quello che resta - la
+  carta - va nel bersaglio dello swap. Due cose in una risposta sola, quindi la pagina non puo'
+  restare aggiornata a meta'.
+*/-->
+<th:block th:fragment="exerciseCard">
+<details class="card session-exercise" open
          th:id="'session-exercise-' + ${exercise.id()}">
-        <div class="card-top">
+        <summary class="card-top session-exercise-head">
             <h3 class="session-exercise-name">
                 <span th:text="${exercise.exerciseName()}">Panca piana</span>
                 <!--/* Il segno che il coach ha alzato il carico qui, e solo qui: braccio piu' un
@@ -385,29 +432,57 @@
                       th:title="#{session.raise.badgeTitle(${exercise.coachRaiseLabel()})}"
                       aria-hidden="true">💪<span class="coach-raise-plus">+</span></span>
             </h3>
+            <!--/*
+              LA CROCETTA STA SULLA RIGA DEL NOME: "il tasto rimuovi deve essere una x, parallela al
+              nome". Era una pastiglia rossa con scritto RIMUOVI, sotto al segno "aggiunto", cioe'
+              due righe di roba per un comando che si usa una volta su venti; ed e' la X di tutta
+              l'applicazione - stesse classi, nessun fondo, solo il glifo su un bersaglio da 44.
+
+              DENTRO alla <summary>, e va bene: un click su un bottone dentro a una summary attiva
+              il bottone e NON apre la piega, perche' il bersaglio dell'attivazione e' il bottone.
+              Verificato guidando il browser prima di scriverlo, perche' il contrario - la piega che
+              si apre insieme a un comando che cancella - sarebbe stato scoperto in produzione.
+            */-->
+            <form class="session-delete"
+                  th:if="${exercise.addedDuringSession() and !workout.isFinished()}"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  method="post"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
+                  th:attr="data-confirm=#{session.exercise.deleteConfirm}">
+                <button class="rbtn delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{session.exercise.delete}">
+                    <span class="orb-x-mark" aria-hidden="true">&times;</span>
+                </button>
+            </form>
+            <!--/* Il segno della piega sta sulla riga del titolo e non in fondo ai segni: con
+                 "MODIFICATO RISPETTO AL PIANO" accanto, i segni vanno a capo e se lo portavano
+                 dietro, tre righe piu' giu' e in mezzo alla carta. */-->
+            <span class="session-detail-mark" aria-hidden="true"></span>
             <span class="card-head-end session-source">
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
                      deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
                 <span class="badge-added" th:if="${exercise.addedDuringSession()}"
                       th:text="#{session.exercise.added}">Added</span>
-                <span class="badge-deviated"
-                      th:if="${exercise.hasDeviation() and !exercise.addedDuringSession()}"
+                <!--/*
+                  IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
+                  al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
+                  bisogno di usare la spunta".
+
+                  Il server lo sapeva gia' - hasDeviation() non ha mai guardato la spunta - ma lo
+                  diceva solo ridisegnando la carta, e da quando i campi si salvano da soli la carta
+                  non viene piu' ridisegnata: il segno arrivava alla prima spunta premuta, cioe'
+                  sembrava che a farlo comparire fosse la spunta. Ora lo scopre app.js appena un
+                  valore si scosta, con lo stesso confronto che accende il numero del piano.
+
+                  La spunta dice un'altra cosa, e una sola: se quella serie l'ho fatta.
+                */-->
+                <span class="badge-deviated" th:unless="${exercise.addedDuringSession()}"
+                      th:hidden="${!exercise.hasDeviation()}"
                       th:text="#{session.exercise.deviated}">Changed from plan</span>
-                <!--/* Removable only while it was added and the workout is open. A planned exercise
-                     stays even when skipped: "planned and not done" is what the coach reads, and
-                     removing it would make a half-done workout look complete. */-->
-                <form class="session-delete"
-                      th:if="${exercise.addedDuringSession() and !workout.isFinished()}"
-                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                      method="post"
-                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
-                      th:attr="data-confirm=#{session.exercise.deleteConfirm}">
-                    <button class="badge-delete" type="submit"
-                            th:text="#{session.exercise.delete}">Remove</button>
-                </form>
             </span>
-        </div>
+        </summary>
+
 
         <!--/*
           ---------- coach raised the load: confirm or keep the previous one ----------
@@ -510,13 +585,26 @@
 
                     <!--/* Il numero del piano e' aria-hidden e accanto c'e' la stessa cosa detta a
                          parole - "Piano 8" - perche' un numerino solo, letto ad alta voce prima del
-                         campo, sarebbe solo un'altra cifra in mezzo alle altre. */-->
+                         campo, sarebbe solo un'altra cifra in mezzo alle altre.
+
+                         DOVE IL PIANO NON DICE NIENTE C'E' UN TRATTINO: "se la serie non ha un
+                         valore predefinito nei kg o nei secondi o nelle ripetizioni deve esserci un
+                         simbolo -". Uno spazio vuoto sopra a un campo, in una colonna in cui tutte
+                         le altre righe hanno un numero, si legge come un difetto di disegno; il
+                         trattino dice "qui non era previsto niente", che e' un'informazione.
+
+                         Porta la sua classe (.is-none) perche' lo script lo deve riconoscere: e' un
+                         segno, non un valore, e confrontarci dentro quello che si scrive
+                         accenderebbe il piano - e con lui "modificato rispetto al piano" - su una
+                         colonna che un piano non ce l'ha mai avuto. */-->
                     <span class="session-cell"
                           th:classappend="(${set.completed()} ? 'is-done ' : '')
                                           + (${set.repsDiffer()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedReps() != null}"
                               th:text="${set.plannedReps()}">8</span>
+                        <span class="session-plan is-none" aria-hidden="true"
+                              th:unless="${set.plannedReps() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedReps() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedReps()}">Piano 8</span>
                         <input class="session-box" type="text" th:name="'reps-' + ${set.id()}"
@@ -537,6 +625,8 @@
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedWeightForDisplay() != null}"
                               th:text="${set.plannedWeightForDisplay()}">60</span>
+                        <span class="session-plan is-none" aria-hidden="true"
+                              th:unless="${set.plannedWeightForDisplay() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedWeightForDisplay() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedWeightForDisplay()}">Piano 60</span>
                         <input class="session-box" type="number" th:name="'weight-' + ${set.id()}"
@@ -554,6 +644,8 @@
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedRestSeconds() != null}"
                               th:text="${set.plannedRestSeconds()}">90</span>
+                        <span class="session-plan is-none" aria-hidden="true"
+                              th:unless="${set.plannedRestSeconds() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedRestSeconds() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedRestSeconds()}">Piano 90</span>
                         <input class="session-box" type="number" th:name="'rest-' + ${set.id()}"
@@ -568,48 +660,37 @@
                     <!--/* Un submit e non una casella: una casella che si invia da sola vuole un
                          gestore in linea, e script-src 'self' li blocca. E' anche il salvataggio:
                          sta dentro al modulo dell'esercizio, quindi premerla manda tutti i campi -
-                         per questo scrivere 50 kg e poi spuntare non perde il 50. */-->
+                         per questo scrivere 50 kg e poi spuntare non perde il 50.
+
+                         LA SPUNTA C'E' SEMPRE, anche da vuoto: "il cerchio di fianco alla input che
+                         serve per indicare serie fatta non si capisce che e' un check, deve avere
+                         nello sfondo il simbolo, e non deve essere rotondo". Da vuota era un
+                         cerchio e basta, cioe' un bersaglio che non diceva cosa fa premerlo; il
+                         segno spento dice "qui si spunta" prima ancora di provarci. Il colore lo
+                         decide aria-pressed, che e' anche cio' che uno screen reader legge. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
                             th:attr="aria-pressed=${set.completed()},
-                                     aria-label=#{plan.set.toggle(${set.position()})}"
-                            th:text="${set.completed()} ? '✓' : ''"></button>
+                                     aria-label=#{plan.set.toggle(${set.position()})}">
+                        <span aria-hidden="true">&#10003;</span>
+                    </button>
                 </th:block>
             </div>
 
             <!--/*
-              ---------- una serie in piu' di quelle che la scheda chiedeva ----------
+              ---------- rimosso: una serie in piu', mentre ci si allena ----------
 
-              Per un esercizio aggiunto in palestra, che di serie non ne ha nessuna: ne fai una, poi
-              decidi se ce n'e' un'altra. E per un esercizio previsto dove la quarta serie e'
-              successa.
+              "Togli la possibilita' di aggiungere una serie mentre la scheda e' in esecuzione."
 
-              E' LA RIGA DELLA SCHEDA, con le sue classi: .plan-set-more e .plan-set-plus, il
-              cerchio in accento sul tratteggio. "Aggiungi una serie deve essere coerente con gli
-              altri aggiungi una serie" - e' lo stesso gesto in due schermate, quindi e' lo stesso
-              disegno e lo stesso foglio di stile, non una copia che domani diverge. Era una fila di
-              tre scatole con una pillola "Aggiungi" di fianco, che di quel gesto non aveva niente.
+              C'era, e ha avuto due forme: tre campi da riempire con un bottone "Aggiungi", e poi il
+              "+" della scheda che apriva una riga vuota. La seduta esegue quello che la scheda dice,
+              e una serie in piu' e' una modifica alla scheda - che si fa dove si modifica la scheda.
+              Una riga aggiunta qui inoltre non ha piano, quindi comparirebbe fra le altre come una
+              riga a cui manca meta' di quello che le altre hanno.
 
-              E fa la stessa cosa che fa li': aggiunge una RIGA VUOTA da riempire. I numeri si
-              scrivono nella tabella qui sopra, insieme a tutti gli altri e salvati come tutti gli
-              altri, invece che in tre campi a parte disegnati in un altro modo. Prima la serie
-              nasceva gia' spuntata, perche' la si scriveva altrove e poi la si annotava; una riga
-              vuota spuntata direbbe "fatta" di una serie che non c'e' ancora, e il contatore della
-              seduta conta proprio le spuntate.
-
-              Il bottone e' un submit di QUESTO modulo, quindi premerlo manda anche tutto quello che
-              e' stato scritto e non ancora salvato. name="addSet" e' come il server lo distingue da
-              una spunta e da un salvataggio automatico.
-
-              STA DENTRO AL MODULO DELL'ESERCIZIO e non in uno suo: quello di prima rimandava
-              indietro la carta ridisegnata dal database, e i numeri appena scritti sparivano.
+              Quello che resta possibile e' correggere: ripetizioni, carico e recupero di ogni serie
+              prevista si riscrivono, e si salvano da soli. Chi finisce con una serie in piu' la
+              aggiunge alla scheda dopo, e la prossima seduta ce l'ha.
             */-->
-            <div class="plan-set-more session-set-add">
-                <button class="plan-set-plus" type="submit" name="addSet" value="1"
-                        th:attr="aria-label=#{session.set.add}">
-                    <span aria-hidden="true">+</span>
-                </button>
-                <span class="plan-set-more-label" th:text="#{session.set.add}">Add a set</span>
-            </div>
 
             <!--/*
               ---------- il salva, che con lo script non si vede ----------
@@ -678,32 +759,18 @@
 
 
         <!--/*
-          data-autosave: app.js saves this when the athlete leaves the field and hides the button,
-          so writing a note mid-workout is type-and-move-on rather than type-and-remember-to-press.
+          ---------- rimossa: la nota dell'esercizio ----------
 
-          hx-swap="none" on purpose. The note is already on screen - the athlete typed it - so there
-          is nothing to redraw, and swapping the whole tracker on blur would rip out the control they
-          just moved focus into.
+          "Togli la possibilita' di aggiungere una serie mentre la scheda e' in esecuzione e la
+          nota." Era un campo per esercizio - "come e' andata?" - che si salvava uscendo dal campo.
 
-          The button stays in the markup and is hidden by script, never by CSS. With scripts
-          unavailable there is no blur handler either, and a note with no way to save it would be a
-          note quietly thrown away.
+          Resta la nota della SEDUTA, in fondo all'allenamento: una per volta invece di una per
+          esercizio. Fra due serie non si scrive niente, e alla fine si scrive una cosa sola.
+
+          Le note gia' scritte restano leggibili qui sotto su una seduta finita: sono nel database e
+          le legge anche il coach, e cancellarle dallo schermo perche' non se ne scrivono di nuove
+          vorrebbe dire far sparire quello che era gia' stato detto.
         */-->
-        <form th:if="${!workout.isFinished()}" class="session-note" data-autosave
-              th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
-              method="post">
-            <label th:for="'note-' + ${exercise.id()}" th:text="#{session.exercise.noteLabel}">Note</label>
-            <textarea th:id="'note-' + ${exercise.id()}" name="note" maxlength="500" rows="2"
-                      th:text="${exercise.note()}"
-                      th:attr="placeholder=#{session.exercise.notePlaceholder}"
-                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
-                      hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"></textarea>
-            <!--/* Hidden by app.js, never by CSS. With scripts unavailable there is no blur handler
-                 either, and a note with no way to save it is a note quietly thrown away. */-->
-            <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
-                    th:text="#{session.note.save}">Save note</button>
-            <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
-        </form>
         <p class="muted session-note-readonly" th:if="${workout.isFinished() and exercise.note() != null}"
            th:text="${exercise.note()}">Felt strong today.</p>
 
@@ -726,7 +793,7 @@
                 </span>
             </form>
         </div>
-    </section>
+    </details>
 
 <!--/*
   The sets counter, riding along with the card.
@@ -741,6 +808,7 @@
 */-->
 <span th:if="${oobCounter}" id="session-sets-done" class="status" hx-swap-oob="true"
       th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
+</th:block>
 
 </body>
 </html>

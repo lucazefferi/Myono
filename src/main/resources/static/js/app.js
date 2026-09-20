@@ -1129,14 +1129,33 @@
     return scritto.trim() === piano.trim();
   }
 
+  /*
+   * E il segno "modificato rispetto al piano", che e' la stessa domanda fatta all'esercizio intero.
+   *
+   * "Deve apparire anche se inserisci un valore differente al piano, non c'e' bisogno di usare la
+   * spunta." Il server lo sapeva gia' - hasDeviation() non ha mai guardato la spunta - ma lo diceva
+   * solo ridisegnando la carta, e la carta non viene piu' ridisegnata: il segno arrivava alla prima
+   * spunta premuta, cioe' sembrava che a farlo comparire fosse la spunta. La spunta dice un'altra
+   * cosa, e una sola: se quella serie e' stata fatta.
+   */
+  function segno(carta) {
+    var badge = carta.querySelector('.badge-deviated');
+    if (!badge) return;
+    badge.hidden = !carta.querySelector('.session-cell.is-changed');
+  }
+
   document.addEventListener('input', function (event) {
     var campo = event.target;
     if (!campo || !campo.matches || !campo.matches('.session-box')) return;
     var cella = campo.closest('.session-cell');
     var piano = cella ? cella.querySelector('.session-plan') : null;
-    // Nessun numero sopra vuol dire nessun piano per questa colonna: non c'e' niente da accendere.
-    if (!piano) return;
+    // Il trattino e' un segno, non un valore: dice che il piano per questa colonna non c'era.
+    // Confrontarci dentro quello che si scrive accenderebbe il piano - e con lui "modificato
+    // rispetto al piano" - su una colonna che un piano non ce l'ha mai avuto.
+    if (!piano || piano.classList.contains('is-none')) return;
     cella.classList.toggle('is-changed', !uguali(campo.value, piano.textContent));
+    var carta = campo.closest('.session-exercise');
+    if (carta) segno(carta);
   });
 })();
 
@@ -3540,138 +3559,14 @@
 
 
 /* ---------------------------------------------------------------------------
- * Aggiungi esercizio: una riga di serie in piu', e una in meno.
+ * Rimosso: il modulo "aggiungi esercizio".
  *
- * Il modulo e' lo stesso della creazione guidata - nome, note e le serie dentro - e il markup e'
- * completo e funzionante anche senza di noi: nasce con una serie sola, e chi non ha lo script la
- * compila e manda. Qui si aggiunge solo il poter averne due.
- *
- * NIENTE RINUMERAZIONE: i campi si chiamano setReps / setWeightKg / setRestSeconds, piatti e
- * ripetuti, perche' la stessa richiesta porta gia' l'intera scheda come PlanSaveForm (hx-include)
- * e dei nomi annidati si sovrapporrebbero a quella lista. Clonare una riga e' quindi solo clonare.
+ * Qui stavano le righe di serie da aggiungere e togliere nel modulo che il comando apriva, e lo
+ * scorrimento fino al modulo appena dispiegato ("quando clicco aggiungi esercizio deve fare scroll
+ * sulla sezione corretta"). Il modulo non c'e' piu': il comando crea direttamente la carta -
+ * "Nuovo esercizio" con una serie vuota - e la si apre dove si aprono tutte le altre. Non c'e'
+ * piu' niente da dispiegare, quindi niente a cui scorrere e nessuna riga da clonare.
  * ------------------------------------------------------------------------ */
-(function () {
-  'use strict';
-
-  function rows(form) {
-    var list = form.querySelector('[data-plan-add-set-list]');
-    return list ? list.querySelectorAll('[data-plan-add-set-row]') : [];
-  }
-
-  // La X sparisce quando resta una riga sola: toglierla lascerebbe un esercizio senza serie, e un
-  // bottone che non fa niente e' peggio di un bottone che non c'e'.
-  function sistema(form) {
-    var righe = rows(form);
-    righe.forEach(function (riga, i) {
-      var x = riga.querySelector('[data-plan-add-set-remove]');
-      if (x) x.hidden = righe.length < 2;
-      // I nomi dei campi sono piatti e non si rinumerano; questo si', perche' e' scritto sulla
-      // pagina: senza, tolta la seconda di tre righe resterebbero "1 serie", "2 serie", "2 serie".
-      var numero = riga.querySelector('[data-plan-add-set-index]');
-      if (numero) numero.textContent = String(i + 1);
-    });
-
-    var max = parseInt(form.getAttribute('data-plan-add-max-sets') || '12', 10);
-    var piu = form.querySelector('[data-plan-add-set-add]');
-    if (piu) piu.disabled = righe.length >= max;
-  }
-
-  function aggiungi(form) {
-    var list = form.querySelector('[data-plan-add-set-list]');
-    var stampo = form.querySelector('[data-plan-add-set-template]');
-    if (!list || !stampo) return;
-
-    var max = parseInt(form.getAttribute('data-plan-add-max-sets') || '12', 10);
-    if (rows(form).length >= max) return;
-
-    list.appendChild(stampo.content.cloneNode(true));
-    sistema(form);
-
-    var ultima = rows(form)[rows(form).length - 1];
-    var primo = ultima && ultima.querySelector('input');
-    if (primo) primo.focus();
-  }
-
-  document.addEventListener('click', function (event) {
-    if (!event.target.closest) return;
-
-    var piu = event.target.closest('[data-plan-add-set-add]');
-    if (piu) {
-      var form = piu.closest('[data-plan-add-exercise]');
-      if (!form) return;
-      event.preventDefault();
-      aggiungi(form);
-      return;
-    }
-
-    var meno = event.target.closest('[data-plan-add-set-remove]');
-    if (!meno) return;
-    var suo = meno.closest('[data-plan-add-exercise]');
-    var riga = meno.closest('[data-plan-add-set-row]');
-    if (!suo || !riga || rows(suo).length < 2) return;
-    event.preventDefault();
-    riga.remove();
-    sistema(suo);
-  });
-
-  document.body.addEventListener('htmx:afterRequest', function (event) {
-    var form = event.detail && event.detail.elt;
-    if (!form || !form.matches || !form.matches('[data-plan-add-exercise]')) return;
-    if (!event.detail.successful) return;
-
-    // The request included the complete plan-save snapshot before adding the exercise,
-    // so the floating bar would now be lying: there is no unsaved draft left.
-    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
-    if (bar) bar.hidden = true;
-  });
-
-  /*
-   * Aprendolo, il modulo si porta sotto gli occhi.
-   *
-   * Il bottone sta in fondo alla lista degli esercizi: su una scheda da cinque, premerlo apre un
-   * modulo alto mezzo schermo SOTTO al bordo inferiore, e quello che si vede non cambia - sembra
-   * che non sia successo niente. "Quando clicco aggiungi esercizio deve fare scroll sulla sezione
-   * corretta".
-   *
-   * Il bottone va portato appena sotto alla barra in cima, che e' sticky e coprirebbe proprio la
-   * riga a cui si sta mirando: quindi non scrollIntoView, che lo incollerebbe al bordo e sotto la
-   * barra, ma la posizione calcolata meno l'altezza della barra.
-   *
-   * L'evento toggle NON RISALE: va ascoltato sull'elemento, non sul documento. E l'ascoltatore si
-   * mette una volta sola - il segno sul dataset - perche' dopo ogni scambio HTMX questa funzione
-   * ripassa sugli stessi elementi.
-   */
-  function scorriFinoAlModulo(fold) {
-    var bar = document.querySelector('nav.top');
-    var alto = bar ? bar.getBoundingClientRect().height : 0;
-    var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    window.scrollTo({
-      top: window.scrollY + fold.getBoundingClientRect().top - alto - 10,
-      behavior: lento
-    });
-  }
-
-  function apriti(form) {
-    var fold = form.closest('.plan-add-fold');
-    if (!fold || fold.dataset.planAddScrollReady) return;
-    fold.dataset.planAddScrollReady = '1';
-    fold.addEventListener('toggle', function () {
-      if (fold.open) scorriFinoAlModulo(fold);
-    });
-  }
-
-  function prepareAll() {
-    document.querySelectorAll('[data-plan-add-exercise]').forEach(function (form) {
-      sistema(form);
-      apriti(form);
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', prepareAll);
-  document.body.addEventListener('htmx:afterSwap', prepareAll);
-  prepareAll();
-})();
-
 
 /* ---------------------------------------------------------------------------
  * First schedule wizard.

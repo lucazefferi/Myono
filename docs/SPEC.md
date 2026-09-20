@@ -413,8 +413,10 @@ informativo senza vendor lock-in.
   numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
   previsto si accende quando i due sono diversi, colonna per colonna. **I valori si salvano da soli
   quando si esce dal campo**, e ogni invio porta tutto l'esercizio: nessun bottone da premere per
-  non perdere quello che si è scritto. Aggiungere una serie in più resta un gesto dichiarato, ed è il
-  medesimo «+» della scheda: aggiunge una riga vuota, da riempire nella tabella come le altre.
+  non perdere quello che si è scritto. **Mentre la seduta è in corso non si aggiungono serie e non si
+  scrivono note per esercizio**: la seduta esegue quello che la scheda dice, e una serie in più è una
+  modifica alla scheda. La carta di ogni esercizio si chiude, e la nota della seduta — una per
+  allenamento — resta in fondo.
 
 > **[v1.4] (2026-09-25)** Questo punto diceva soltanto «spuntando le serie e correggendo i numeri».
 > A schermo la serie portava due righe — «PIANO 8» e «FATTO» — dove la seconda era la didascalia
@@ -426,8 +428,15 @@ informativo senza vendor lock-in.
 >
 > Nella stessa giornata è sparito anche il bottone del salvataggio: *"non mi piace, se cambio il
 > valore si deve aggiornare automaticamente"*, e *"anche salva nota, non serve il bottone"*. I campi
-> si salvano uscendo, come già faceva la nota della seduta; i due bottoni restano nel markup come
-> ripiego per chi non ha JavaScript, nascosti dallo script e mai dal foglio di stile.
+> si salvano uscendo, come già faceva la nota della seduta; il bottone resta nel markup come ripiego
+> per chi non ha JavaScript, nascosto dallo script e mai dal foglio di stile.
+>
+> E poi la possibilità di aggiungere una serie durante la seduta è stata tolta del tutto, insieme
+> alla nota per esercizio: *"togli la possibilità di aggiungere una serie mentre la scheda è in
+> esecuzione e la nota"*. Le note già scritte restano leggibili su una seduta finita.
+- **[v1.4] «Aggiungi esercizio» crea la carta e basta**: «Nuovo esercizio» con dentro una serie
+  vuota, da aprire e correggere dove si corregge tutto il resto della scheda. Non c'è nessun modulo
+  da compilare prima.
 - **[v1.1] L'ordine degli esercizi è modificabile.** Un esercizio nuovo si aggiunge in fondo — è dove
   lo si sta scrivendo — e due frecce lo portano dove va: una posizione per volta, su o giù. Una
   scheda è una sequenza, non un insieme, e la progressione (riscaldamento, fondamentale, isolamento)

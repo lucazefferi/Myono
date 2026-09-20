@@ -267,12 +267,22 @@ would have hidden the four set ticks and the add button with it: a workout scree
 press. Hide what is *marked* (`data-autosave-fallback`), not what happens to fit the shape of the
 one case you can see.
 
+**`th:fragment` renders that element and nothing else.** An out-of-band sibling written next to it
+in the file — the classic `hx-swap-oob` companion — is simply not in the response, and nothing says
+so: the swap works, the companion never arrives. The tracker's sets counter sat under the card
+fragment for months and never updated; ticking a set left "0 / 20 serie" in the header until the
+next full page load. Put both inside a `<th:block th:fragment="...">` so the response carries the
+element *and* its out-of-band passengers.
+
 **A bare class does not beat the global field rule.** The text inputs are styled as
 `input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
 single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
 `18px` padding and `16px` size, and "62,5" came out as "62." in a box that looked fine in the diff.
 Write `input.session-box`, the way `textarea.plan-exercise-title` already does, and check the
-*computed* value rather than the rule you wrote.
+*computed* value rather than the rule you wrote. Same day, same trap twice more: `.card h3` (also a
+class and an element) kept the exercise titles at 17px against a `.session-exercise-name` asking for
+20, and `input[type="datetime-local"]` was missing from that global list entirely, so the one field
+in the application drawn by the operating system was the date one.
 
 **`1fr` does not shrink below its content.** The implicit minimum of `1fr` is `min-content`, so one
 long word in one grid cell keeps every column as wide as that word and the grid overflows its card —

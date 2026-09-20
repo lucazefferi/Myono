@@ -1135,8 +1135,12 @@ label { display: block; margin: 16px 0 8px; }
    tipo che non compare qui non eredita niente e il browser lo disegna a modo suo - che e' come il
    campo "ora" della pianificazione e' finito a essere un rettangolo grigio squadrato in mezzo a
    pillole arrotondate. FormFieldStyleTest confronta questa lista con i tipi usati nei template. */
+/* datetime-local era l'unico campo fuori da questo elenco, quindi l'unico disegnato dal sistema:
+   "input data non e' coerente con lo stile". Su Android usciva grigio con la freccina nativa in
+   mezzo a campi con il bordo, il fondo e il raggio di questa interfaccia. */
 input[type="text"], input[type="email"], input[type="password"],
-input[type="date"], input[type="time"], input[type="number"], textarea, select {
+input[type="date"], input[type="time"], input[type="datetime-local"],
+input[type="number"], textarea, select {
   width: 100%;
   border: 1px solid var(--line);
   background: var(--field);
@@ -2861,16 +2865,6 @@ textarea.plan-exercise-title:focus {
   .plan-field-label { font-size: 11px; }
 }
 
-/* Il modulo "aggiungi esercizio" e' impaginato come il corpo di un esercizio nella creazione
-   guidata - stessa griglia, stesso respiro - perche' e' lo stesso modulo: nome, note, le serie.
-   Era una fila flessibile di quattro controlli su una riga sola, di quando l'esercizio si
-   aggiungeva scrivendo solo il nome. */
-.plan-add {
-  display: grid;
-  gap: 16px;
-  margin-top: 14px;
-}
-
 /* ---------- "Crea una nuova scheda" ----------
    Era un "+" in pastello di fianco al titolo, alto quanto una riga di testo: la cosa piu' piccola
    sulla pagina era l'unica che ci si viene a fare la prima volta. "Rendi piu' evidente il comando
@@ -3120,6 +3114,9 @@ textarea.plan-exercise-title:focus {
    colonna. Con la sola isDeviated() una ripetizione in meno accendeva anche il carico e il recupero,
    che erano quelli previsti. */
 .session-cell.is-changed .session-plan { color: var(--accent-text); font-weight: 700; }
+/* Il trattino dove il piano non diceva niente: piu' spento del numero che sostituisce, perche' non
+   e' un valore da leggere ma l'assenza di uno. */
+.session-plan.is-none { color: var(--mut2); opacity: .55; }
 /* input.session-box e non .session-box: la regola globale dei campi di testo e' scritta
    `input[type="text"], ... input[type="number"]`, che come peso e' classe+elemento e batte una
    classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Stessa
@@ -3169,9 +3166,15 @@ input.session-box:focus {
   Non aveva NESSUNA regola: era un <button> nudo, quindi sul tema chiaro quella premuta usciva come
   un quadratino di sistema e quella da premere come un trattino grigio da venti pixel. E' il comando
   piu' importante di questa schermata - quello che il pollice cerca fra una serie e l'altra, con il
-  telefono appoggiato al rack - quindi e' un cerchio da 44, acceso in accento quando la serie e'
-  fatta. Segnalato con una fotografia dello schermo, dove la serie 4 sembrava non avere niente da
-  premere.
+  telefono appoggiato al rack. Segnalato con una fotografia dello schermo, dove la serie 4 sembrava
+  non avere niente da premere.
+
+  UNA CASELLA, NON UN CERCHIO, E CON DENTRO IL SEGNO ANCHE DA VUOTA: "il cerchio di fianco alla
+  input che serve per indicare serie fatta non si capisce che e' un check, deve avere nello sfondo
+  il simbolo e non deve essere rotondo". Un cerchio vuoto e' un bersaglio che non dice cosa fa
+  premerlo - poteva essere un pallino di stato, una spia, un radio; una casella con dentro una
+  spunta spenta dice "qui si spunta" prima ancora di provarci. Lo stesso raggio delle scatole che
+  ha di fianco, cosi' la riga e' una fila di rettangoli e non due forme diverse.
 */
 .plan-tick {
   box-sizing: border-box;
@@ -3183,12 +3186,15 @@ input.session-box:focus {
   justify-self: center;
   padding: 0;
   border: 1.5px solid var(--line);
-  border-radius: 50%;
-  background: none;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
   color: var(--mut2);
   font-size: 21px;
   line-height: 1;
 }
+/* Spenta ma presente: il segno si vede appena, quanto basta a dire che quello e' il suo posto. */
+.plan-tick > span { opacity: .3; }
+.plan-tick[aria-pressed="true"] > span { opacity: 1; }
 .plan-tick[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
@@ -3374,7 +3380,9 @@ input.session-box:focus {
    error - the whole point of the tracker is that reality may differ from plan. */
 .session-set.is-deviated .session-set-plan { text-decoration: line-through; color: var(--mut2); }
 /* La spunta del riepilogo: la stessa forma di quella viva, piu' piccola perche' non si preme -
-   una seduta finita si legge e basta. */
+   una seduta finita si legge e basta. Qui pero' la casella vuota resta vuota: li' la domanda non e'
+   "dove si spunta" ma "questa serie e' stata fatta?", e un segno spento sarebbe una risposta in
+   piu' da interpretare accanto a un "non fatta" gia' scritto di fianco. */
 .plan-tick-static {
   box-sizing: border-box;
   display: inline-flex;
@@ -3383,7 +3391,7 @@ input.session-box:focus {
   width: 28px;
   height: 28px;
   border: 1px solid var(--line-soft);
-  border-radius: 50%;
+  border-radius: var(--r-sm);
   color: var(--mut2);
   font-size: 15px;
 }
@@ -3606,17 +3614,32 @@ input.session-box:focus {
 .session-when { margin-top: 10px; }
 .session-when > summary { cursor: pointer; list-style: none; }
 .session-when > summary::-webkit-details-marker { display: none; }
+/* Due righe: l'etichetta con il segno della piega in fondo, e sotto la data.
+
+   Erano sulla stessa riga, e il segno non c'era affatto: "metterei la data sotto e un simbolo
+   espandi in fondo a destra della scritta quando si e' svolto". Con il nome del giorno tradotto la
+   riga si allunga - "mercoledi'" - e una riga che finisce fuori dallo schermo non dice piu' che si
+   apre. */
 .session-when-open {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--mut2);
 }
-.session-when-value { color: var(--ink-2); letter-spacing: .6px; }
+.session-when-label { min-width: 0; }
+/* La data sotto, a tutta riga: e' la cosa che si legge, quindi non condivide la riga con altro. */
+.session-when-value {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  letter-spacing: .6px;
+}
+.session-when[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .session-when form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
 .session-when input[type="datetime-local"] { flex: 1 1 auto; min-width: 0; margin: 0; }
 .session-when .btn { margin-top: 0; }
@@ -10688,12 +10711,6 @@ body.is-dragging-session * {
 
       Una regola sola per tutte e cinque le famiglie. Un controllo che compare in cinque punti e ha
       cinque regole e' un controllo che diverge al primo che se ne tocca una. */
-/* "Espandi" da chiusa, "Riduci" da aperta: la stessa coppia di .meal-more, perche' e' lo stesso
-   problema - un comando deve dire cosa succede a premerlo, non in che stato si trova. */
-.card-fold .card-fold-close,
-.card-fold[open] .card-fold-open { display: none; }
-.card-fold[open] .card-fold-close { display: inline; }
-
 .card-fold > summary,
 .advice-more > summary,
 .last-session-more > summary,
@@ -12274,7 +12291,94 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /* ---------- Coach raised the load (progression) ----------
    The 💪+ next to an exercise the coach bumped, and the confirm/keep prompt shown during the
    workout. The badge is inline with the exercise name; the plus rides small and high on the arm. */
-.session-exercise-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Il nome dell'esercizio: "i titoli degli esercizi leggermente piu' grandi". E' la riga che si
+   cerca scorrendo una seduta da sei carte - le altre righe sono numeri - quindi vale due punti in
+   piu' degli altri titoli di carta.
+
+   h3.session-exercise-name e non .session-exercise-name: `.card h3` e' classe+elemento, quindi
+   batte una classe secca e i suoi 17px restavano. Stessa trappola gia' pagata due volte oggi. */
+h3.session-exercise-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+/*
+  ---------- la carta di un esercizio si chiude ----------
+
+  "Poi le varie card devono essere chiudibili." Una seduta da sei esercizi e' sei tabelle aperte:
+  quella che si sta facendo e cinque da scorrere. Chiusa, la carta dice ancora il nome e i suoi
+  segni, che e' quello che serve per ritrovarla.
+
+  Il segno della piega e' .session-detail-mark, lo stesso di ogni altra piega di questa interfaccia:
+  la freccina in accento che gira aprendosi. Qui pero' la regola che la fa girare e' scritta per
+  .card-fold, che questa carta non e' - e' una carta intera, non un corpo ripiegato - quindi la
+  rotazione va detta anche per lei.
+*/
+.session-exercise > summary {
+  /* Griglia e non la fila di .card-top: il titolo e il segno della piega stanno sulla prima riga -
+     il segno in fondo a destra - e i segni dell'esercizio vanno sotto, a tutta larghezza. In fila,
+     "MODIFICATO RISPETTO AL PIANO" mandava a capo tutto quello che aveva dopo, segno compreso. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  list-style: none;
+  cursor: pointer;
+}
+/* Due righe, e ognuno al suo posto:
+
+     riga 1   il nome                          la crocetta
+     riga 2   i segni dell'esercizio           il segno della piega
+
+   La crocetta sta sulla riga del nome - "il tasto rimuovi deve essere una x, parallela al nome" -
+   e il segno della piega NON le sta accanto: "la x e espandi non devono stare paralleli". Due
+   comandi affiancati in un angolo, uno che cancella e uno che apre, sono due bersagli a un
+   centimetro l'uno dall'altro con il telefono in mano fra una serie e l'altra.
+
+   I segni dell'esercizio vanno sotto e a sinistra - "modificato rispetto al piano deve stare
+   allineato a sinistra", "sotto il nome esercizio" - e .card-head-end li spingerebbe a destra con
+   un margine automatico, che qui li lascerebbe appesi al bordo opposto del titolo.
+
+   Posizionati tutti e quattro a mano, non lasciati al riempimento automatico: la crocetta c'e' solo
+   su un esercizio aggiunto, il segno "modificato" solo quando serve, e con due celle che compaiono
+   e spariscono l'automatico mette quello che resta dove capita. */
+.session-exercise > summary > h3 { grid-column: 1; grid-row: 1; }
+.session-exercise > summary > .session-delete {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+}
+.session-exercise > summary > .session-source {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  margin-left: 0;
+}
+.session-exercise > summary > .session-detail-mark {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+}
+
+/* "Aggiungi un esercizio": il segno a sinistra, la scritta a destra. */
+.session-add-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.session-add-open > :last-child { margin-left: auto; }
+.session-exercise > summary::-webkit-details-marker { display: none; }
+.session-exercise > summary::marker { content: ""; }
+.session-exercise > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.session-exercise[open] > summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+/* Chiusa, la carta non lascia l'aria che tiene sotto al titolo quando e' aperta. */
+.session-exercise:not([open]) > summary { margin-bottom: 0; }
 .coach-raise-badge {
   display: inline-flex;
   align-items: flex-start;
@@ -13334,9 +13438,10 @@ button.orb-x:active {
 /*
   ---------- aggiungi esercizio ----------
 
-  La carta si apre e si chiude; dentro c'e' il modulo della creazione guidata. La progressione a
-  tre pallini qui sotto e' rimasta perche' la usa ancora il percorso "crea una nuova scheda"
-  (.plan-create-progress se la aggancia): le classi si chiamano plan-add-* per come sono nate.
+  Del modulo che questo comando apriva non resta niente: adesso crea la carta e basta. La
+  progressione a tre pallini qui sotto e' rimasta perche' la usa ancora il percorso "crea una nuova
+  scheda" (.plan-create-progress se la aggancia): le classi si chiamano plan-add-* per come sono
+  nate.
 */
 
 .plan-add-title {
@@ -13425,17 +13530,6 @@ button.orb-x:active {
 .plan-add-progress li.is-done .plan-add-progress-dot {
   border-color: var(--accent-line);
   color: var(--accent-ink);
-}
-
-.plan-add-nav {
-  display: flex;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.plan-add-nav .btn {
-  flex: 1 1 0;
-  margin: 0;
 }
 
 @media (max-width: 360px) {
@@ -14074,41 +14168,20 @@ button.session-share {
 
 /* ---------- aggiungi esercizio: una riga in fondo alla lista ----------
 
-   Era una carta a se', sotto a quella degli esercizi e grande quanto lei, per un comando. Adesso e'
-   la riga di "aggiungi serie" un livello piu' su - stesso cerchio, stesso tratteggio - e sta dentro
-   alla carta degli esercizi, in fondo, dove l'esercizio nuovo comparira'.
+   Era una carta a se', sotto a quella degli esercizi e grande quanto lei, per un comando. Poi e'
+   diventata una piega che apriva un modulo - nome, note, le serie da comporre - e adesso e' quello
+   che era gia' un livello piu' giu': un comando che CREA e basta, "Nuovo esercizio" con dentro una
+   serie vuota, da aprire e correggere come tutti gli altri.
 
-   Chiusa finche' non serve: chi apre questa pagina per allenarsi non sta aggiungendo niente. Su una
-   scheda vuota nasce aperta, perche' li' e' l'unica cosa da fare. */
-.plan-add-fold { margin-top: 14px; }
-/* Il disegno e' quello di .plan-new, il bottone pieno che in libreria crea una scheda: qui la
-   <summary> se lo prende dal markup e questa regola aggiunge solo cio' che un <summary> richiede -
-   il segno di piega tolto, e il puntatore giusto. */
-.plan-add-fold > summary.plan-add-open {
-  list-style: none;
-}
-.plan-add-fold > summary::-webkit-details-marker { display: none; }
-.plan-add-fold > summary::marker { content: ""; }
-.plan-add-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-/* Dentro al bottone il titolo e' il testo del bottone: prende la sua misura e basta. Portava
-   ancora i 20px di quando era l'<h2> di una carta a se', ed e' cosi' che "Aggiungi esercizio"
-   finiva scritto piu' grande di "Esegui scheda" dieci centimetri piu' su - "ha un font troppo
-   grande rispetto agli altri due bottoni". */
-.plan-add-fold > summary .plan-add-title {
+   Quindi qui non resta quasi niente da dire: il disegno e' quello di .plan-new, il bottone pieno
+   che in libreria crea una scheda, e questa regola dice solo dove sta e che il titolo dentro al
+   bottone prende la misura del bottone. Portava ancora i 20px di quando era l'<h2> di una carta a
+   se', ed e' cosi' che "Aggiungi esercizio" finiva scritto piu' grande di "Esegui scheda" dieci
+   centimetri piu' su - "ha un font troppo grande rispetto agli altri due bottoni". */
+.plan-add-new { margin-top: 14px; }
+.plan-add-new .plan-add-title {
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
 }
-/* Le due parole del comando, una per stato: e' lo stesso interruttore di .card-fold, che pero'
-   qui non si puo' usare per nome - quella e' una carta ripiegata, questa e' un bottone pieno. */
-.plan-add-fold .card-fold-close,
-.plan-add-fold[open] .card-fold-open { display: none; }
-.plan-add-fold[open] .card-fold-close { display: inline; }
-/* Il "+" diventa una X quando il modulo e' aperto: e' lo stesso comando, e da aperto serve a
-   richiuderlo. */
-.plan-add-fold > summary .plan-new-plus {
-  transition: transform .18s ease;
-}
-.plan-add-fold[open] > summary .plan-new-plus { transform: rotate(45deg); }
-.plan-add-fold[open] > summary { margin-bottom: 14px; }

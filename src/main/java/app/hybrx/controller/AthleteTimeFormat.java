@@ -96,6 +96,33 @@ public final class AthleteTimeFormat {
                 .format(day);
     }
 
+    /**
+     * Un istante con dentro il nome del giorno, nella lingua in cui la pagina viene letta.
+     *
+     * <p>Serve un metodo suo e non {@link #format} con un pattern che contenga {@code EEE}, perché
+     * quello formatta con {@link Locale#ROOT} — scelta giusta per i pattern numerici, che sono tutti
+     * gli altri, e sbagliata qui: <i>"i giorni devono essere in italiano se sto in lingua italiana,
+     * inglese se sto in lingua inglese"</i>. «SUN 20/09» su una pagina in italiano è una pagina
+     * tradotta a metà.
+     *
+     * <p>Il giorno però va deciso <b>nel fuso dell'atleta</b> prima di essere nominato, e questa è la
+     * ragione per cui non basta {@link #formatDate}: un allenamento delle 00:30 a Roma è il 20 lì e
+     * il 19 a Londra, quindi zona e lingua servono tutte e due — la prima per sapere che giorno è,
+     * la seconda per come si chiama.
+     *
+     * @param moment  l'istante da stampare, o null quando non c'è niente da stampare
+     * @param pattern un pattern di {@link DateTimeFormatter}, dal template
+     */
+    public String formatInLanguage(Instant moment, String pattern) {
+        if (moment == null) {
+            return "";
+        }
+        return DateTimeFormatter.ofPattern(pattern,
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale())
+                .withZone(zone)
+                .format(moment);
+    }
+
     /** The zone being used, so a template or a test can say which one it was. */
     public ZoneId zone() {
         return zone;

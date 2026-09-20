@@ -124,7 +124,7 @@ class ThePlusIsDrawnNotWrittenTest {
 
         assertThat(number(rule(css, ".plan-new"), "font-size"))
                 .isEqualTo(number(rule(css, ".btn"), "font-size"));
-        assertThat(rule(css, ".plan-add-fold > summary .plan-add-title"))
+        assertThat(rule(css, ".plan-add-new .plan-add-title"))
                 .as("e il titolo dentro non si riporta la misura di quando era un <h2>")
                 .contains("font-size: inherit");
     }
