@@ -690,6 +690,33 @@ The key encrypts stored Strava access/refresh tokens with AES-GCM. **Do not casu
 it**: existing ciphertext cannot be decrypted with a different key, so connected athletes would need
 to reconnect unless a deliberate key-migration mechanism is implemented.
 
+#### The Authorization Callback Domain, which is not a variable here and breaks the connection
+
+In the Strava API application (`https://www.strava.com/settings/api`), **Authorization Callback
+Domain** must be the **host** of the address we send as `redirect_uri`, with no scheme, no path and
+no trailing slash — today `www.hybrx.it`. Strava compares it to that host and nothing else:
+`hybrx.it` does not cover `www.hybrx.it`, and a domain left over from the Railway address covers
+neither.
+
+When it does not match, the athlete never reaches our code. Strava refuses on its own side and the
+browser is left on a page of raw JSON:
+
+```json
+{"message":"Bad Request","errors":[{"resource":"Application","field":"redirect_uri","code":"invalid"}]}
+```
+
+Which address we sent is in the deploy log, one line per attempt, and it is the first thing to read:
+
+```text
+Strava authorization starting, redirect_uri=https://www.hybrx.it/connections/strava/callback
+```
+
+That address comes from `APP_PUBLIC_BASE_URL` when it is set, and from the request when it is not —
+so a new custom domain means two changes, not one: the variable here and the callback domain there.
+Point them both at the host the athlete actually browses. Sending them to a different host of ours
+would also work as far as Strava is concerned and then fail at the return leg, because the session
+cookie that carries the OAuth `state` belongs to the host it was issued on.
+
 ### 9.2 Webhook variables
 
 ```text
