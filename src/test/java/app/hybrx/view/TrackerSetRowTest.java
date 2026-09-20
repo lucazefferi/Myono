@@ -437,7 +437,16 @@ class TrackerSetRowTest {
                 .as("la scelta, che non spuntata vuol dire solo per oggi")
                 .contains("name=\"intoPlan\"");
 
-        String campi = html.substring(html.indexOf("th:fragment=\"addedSetFields\""));
+        // FUORI dal frammento della carta, e per un giro ci e' stato dentro: un th:fragment rende
+        // tutto quello che ha dentro, quindi questi campi comparivano sotto a OGNI esercizio -
+        // "1 serie" e tre scatole vuote, ripetuti sei volte su una seduta da sei.
+        int card = html.indexOf("th:fragment=\"exerciseCard\"");
+        int campiDelModulo = html.indexOf("th:fragment=\"addedSetFields\"");
+        assertThat(campiDelModulo)
+                .as("i campi del modulo stanno dopo la fine della carta, non dentro")
+                .isGreaterThan(html.indexOf("</th:block>", html.indexOf("oobCounter", card)));
+
+        String campi = html.substring(campiDelModulo);
         assertThat(campi.substring(0, campi.indexOf("</th:block>")))
                 .as("tre nomi piatti: non c'e' niente da rinumerare quando una riga va o viene")
                 .contains("name=\"setReps\"")

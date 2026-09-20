@@ -10517,3 +10517,11 @@ arriverebbe dopo che il frammento è già stato reso, e il frammento non la vedr
 confronto è `cardOpen == false` e non `cardOpen == true`: la risposta a una spunta rimanda indietro
 **quella sola carta**, senza nessuna `cardOpen` nel modello, e lì assente deve voler dire «aperta
 com'era» — con `== true` ogni spunta richiuderebbe la carta su cui si sta lavorando.
+
+**Un difetto uscito subito dopo, e vale la pena scriverlo.** I campi di una serie del modulo
+«aggiungi un esercizio» stanno in un frammento, perché lo stesso markup serve due volte — la riga
+viva e lo stampo che lo script clona — e quel frammento era finito **dentro** al frammento della
+carta. Un `th:fragment` rende tutto quello che ha dentro, quindi quei campi comparivano sotto a
+*ogni* esercizio: «1 serie» e tre scatole vuote, ripetuti sei volte su una seduta da sei. Segnalato
+con due fotografie — *"ci sono dei campi fuori posto"* — e il frammento adesso sta dopo la fine della
+carta, con una prova che tiene ferma la posizione.

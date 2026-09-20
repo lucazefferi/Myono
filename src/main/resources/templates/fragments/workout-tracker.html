@@ -934,7 +934,17 @@
   Only rendered when this fragment is the whole response. On a full page render the header draws its
   own, and a second element with the same id would be invalid.
 */-->
+
+<span th:if="${oobCounter}" id="session-sets-done" class="status" hx-swap-oob="true"
+      th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
+</th:block>
+
 <!--/*
+  FUORI DAL FRAMMENTO DELLA CARTA, e per un giro ci e' stato dentro: un th:fragment rende tutto
+  quello che ha dentro, quindi questi campi comparivano sotto a OGNI esercizio - "1 serie" e tre
+  scatole vuote, ripetuti sei volte su una seduta da sei. Segnalato con due fotografie: "ci sono dei
+  campi fuori posto".
+
   I campi di una serie nel modulo "aggiungi un esercizio", in un frammento solo perche' lo stesso
   markup serve due volte: la riga viva e lo stampo che lo script clona. Due copie a dieci righe di
   distanza sono due copie che divergono al primo che ne tocca una.
@@ -973,9 +983,6 @@
     </div>
 </th:block>
 
-<span th:if="${oobCounter}" id="session-sets-done" class="status" hx-swap-oob="true"
-      th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
-</th:block>
 
 </body>
 </html>
