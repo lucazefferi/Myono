@@ -177,6 +177,22 @@ and an empty table here is the healthy state, not a sign the feature is not work
 
 ---
 
+### Imports of `.fit` files, and the two limits that keep them inside the heap
+
+A `.fit` upload is refused over **4 MiB**, and the parser reads records in a stream, counting as it
+goes: past the sample ceiling it stops reading and the job ends `FAILED` with a message the athlete
+can act on. The ceiling in force is the smaller of `app.import.max-samples` (500,000) and what a
+quarter of the heap can hold at 192 bytes per sample — on `-Xmx512m` about 700,000 — and the
+application logs the reduction at start-up when the heap is what decides.
+
+Both exist because the cap used to be checked *after* the SDK had materialised every record: a 7 MB
+file needed 641 MB to get that far, so it killed the process instead of the job (security audit of
+September 2026, C-2). Which is also why **a RUNNING import left behind by a restart is now failed
+rather than retried**: if it took the process down once, retrying it takes the process down again,
+every time it comes back. The athlete is told to upload the file again if it should be retried.
+
+---
+
 ## 4. Backups and recovery
 
 A production deployment is not ready for real user data until backup **and restore** have been tested.
@@ -298,6 +314,8 @@ Typical Railway application variables:
 | `SUPPORT_EMAIL` | reachable support address |
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
+| `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. See *A call is not a call* below before setting it. |
+| `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
@@ -467,6 +485,27 @@ day.
 
 The last row is not a forecast, it is what the caps *permit*. The gap between the second row and the
 fourth is the reason the caps exist: the bill is bounded by configuration rather than by hoping.
+
+#### A call is not a call, and `AI_DAILY_PLATFORM_TOKEN_CAP`
+
+The ceiling above counts ledger rows. A row is one athlete-facing call, but what it costs varies by
+more than an order of magnitude: a turn in which the coach uses three tools is four completions on
+one row, and a photograph is several thousand tokens in one. So the row cap bounds how often the
+provider is spoken to, not how much is said to it — and the arithmetic above assumes an average that
+nothing enforces.
+
+`AI_DAILY_PLATFORM_TOKEN_CAP` is the same ceiling counted in tokens, from the same ledger, across
+every athlete. It ships **off** (`0`) on purpose: the right number depends on the models in use and
+on what the month's bill is allowed to be, and a default guessed here would either do nothing or
+refuse a working deployment at three in the morning. To set it, read a week of
+`SELECT SUM(input_tokens + output_tokens) FROM ai_calls WHERE created_at > now() - interval '1 day'`
+and put the ceiling comfortably above the busiest day — it is a fuse, not a quota. When it bites, the
+`SECURITY` log says `AI platform daily token cap reached`, the athlete gets the ordinary "try again
+shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
+
+The token columns are filled for every caller, including the tool rounds of a chat turn (since
+2026-09-20; before that the ledger recorded only the last round of a turn, so the most expensive
+turns were the ones counted worst).
 
 **Railway is the small half and stays small.** After `-Xmx512m` the application sits near 0.3 GB;
 two replicas and a database with real history land around $60–80 a month at that size. It is mostly
@@ -669,14 +708,22 @@ If webhook setup is unavailable, manual `Sync now` remains a functional fallback
 
 ### 9.3 Current webhook trust model
 
-The current `main` design validates the subscription id and rate-limits incoming events, then fetches
-authoritative activity data from Strava for normal create/update processing. The webhook body itself
-is not treated as authoritative activity data.
+Strava does not sign webhook bodies, so the body is never treated as authoritative. The controller
+checks the subscription id, then rate-limits **per source address and per athlete id** (with a wide
+platform ceiling as the last line), and a servlet filter refuses bodies over 8 KB before anything
+parses them. Every event that passes is written to the queue; the poller reads what it needs from
+Strava's API with the athlete's own token.
 
-A known residual hardening item remains around destructive Strava webhook events (`delete` and
-`authorized=false`): they are not currently confirmed through a separate provider lookup before the
-local destructive action. This is an accepted residual risk for now and should be revisited before a
-higher-risk/public-scale launch.
+**Destructive events are confirmed before they act** (since 2026-09-20; security audit of September
+2026, A-1 and M-5). A `delete` removes our copy only after the API answers 404 for that activity; an
+`authorized=false` forgets the athlete only after the token no longer works. An event the API does
+not confirm is ignored and logged on the `SECURITY` logger as *not confirmed by the API*. The
+paragraph that used to sit here — "an accepted residual risk … to be revisited before a public
+launch" — no longer applies.
+
+What to watch: the `SECURITY` log for `not confirmed by the API` and `rate limit hit` lines. The
+first means somebody posted to the callback with the right subscription id and a wrong claim; the
+second, that a source or an athlete id exceeded its allowance.
 
 Do **not** introduce an undocumented `APP_STRAVA_WEBHOOK_SIGNING_SECRET` into production unless the
 provider's supported signing-secret lifecycle is verified and intentionally adopted.
@@ -697,6 +744,15 @@ Strava imports currently store activity summaries; this integration does not pro
 ## 10. Production security checks
 
 Before opening public registration, verify from the deployed environment rather than only from source:
+
+- **The login throttle cannot be sidestepped with a forwarded-address header.** The application
+  drops the RFC 7239 `Forwarded` header and keeps only the last hop of `X-Forwarded-For` (security
+  audit of September 2026, A-2). This assumes the edge proxy appends the client's address as the
+  last element, which Railway's does; confirm it on the deployed instance rather than trusting the
+  assumption: send seven sign-in attempts for one address, each with a different
+  `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
+  comes, the edge is not appending and the assumption is wrong — say so here before anything else.
+
 
 - TLS is valid and HTTP redirects to HTTPS where applicable;
 - session cookie is Secure + HttpOnly + SameSite as expected;
@@ -751,7 +807,16 @@ These are intentionally explicit so they are treated as work rather than surpris
   never pinned. Dependabot proposes the update; the pins in `pom.xml` (Tomcat, Jackson, PostgreSQL,
   Logback, kept by hand until Spring Boot 4) are what make it land. A full transitive scan
   (`mvn dependency:tree -Dverbose`, or an SBOM) is still a release-review step, not automated.
-- **Strava destructive webhook hardening remains open** as described above.
+- **A second application instance needs a quota row in the database first.** The AI caps count and
+  record under a lock held inside one process, which is exactly enough for the single instance this
+  guide deploys and not enough for two: each would hand out the full daily allowance. Same shape as
+  the scheduler-lock line above, and the same answer — do not scale horizontally until it is done.
+- **Encryption at rest is not verified.** The database holds weight, check-ins, chat, notes,
+  measurements and sex in clear text, and `/data/fit` holds GPS traces. Volume encryption is a
+  property of the platform, not of this repository, and the provider's public documentation does not
+  state it for volumes or databases. Obtain it in writing and cite it in `docs/SPEC.md` §7.14 (A02),
+  or treat the data as unencrypted at rest when answering a privacy question. Security audit of
+  September 2026, B-11.
 - **Privacy-policy placeholders/real provider terms must be closed** before unrestricted public
   registration.
 

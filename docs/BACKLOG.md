@@ -145,3 +145,50 @@ per la corsa compromessa è il dato che conta di più.
 **Stima:** una giornata e mezza, dopo la 3.1 (serve sapere dove finisce una frazione e comincia una
 stazione).
 
+
+---
+
+## 4. Quello che resta dell'audit di sicurezza di settembre 2026
+
+Il report è `docs/SECURITY-AUDIT-2026-09.md`; tutto il resto è stato chiuso in due lotti il
+2026-09-20, con il dettaglio in `docs/DECISIONS.md`. Queste due voci non sono state chiuse perché
+nessuna delle due si chiude scrivendo codice.
+
+### 4.1 La dichiarazione scritta sulla cifratura a riposo (B-11)
+
+**Stato:** aperto, dipende da una risposta del fornitore.
+
+**Perché.** Nel database stanno in chiaro peso, check-in, chat, note, misure, sesso; su `/data/fit`
+stanno le tracce GPS. Sono dati dell'art. 9. L'unica contromisura dichiarata per il dato a riposo
+era *«cifratura at rest a livello volume»*, che è una proprietà dell'infrastruttura di Railway e non
+è deducibile dalla repository — e la documentazione pubblica di Railway la afferma per le credenziali
+dei registry privati, non per volumi e database.
+
+**Cosa fare.** Chiedere a Railway la dichiarazione scritta (supporto o DPA), citarla accanto alla
+riga A02 di `docs/SPEC.md` §7.14 con data e fonte, e rimettere la riga com'era. Se la risposta è che
+non c'è, la riga resta com'è adesso e la decisione da prendere è se cifrare in colonna i campi
+sanitari — che è lavoro vero, non una riga.
+
+**Se non si fa.** La riga adesso dice il vero, quindi non si mente più a nessuno; ma alla prima
+domanda seria di un utente o di un avvocato la risposta è «non lo sappiamo», che su dati sanitari è
+una risposta cara.
+
+### 4.2 La riga di quota nel database, prima di una seconda istanza (M-7)
+
+**Stato:** aperto per scelta, non serve finché l'istanza è una.
+
+**Perché.** I tetti dell'AI contano e scrivono sotto un lock **dentro un processo**. Con due istanze
+ognuna concede l'intera quota giornaliera, e il tetto della piattaforma — quello che limita la
+bolletta — diventa il doppio di quello che dice. È lo stesso vincolo dei job notturni, che non hanno
+uno scheduler distribuito, ed è per questo che `DEPLOYMENT.md` dice che l'istanza singola è il
+default sicuro.
+
+**Cosa sarebbe.** Una riga per atleta e giorno con il contatore, aggiornata con un
+`UPDATE … WHERE speso < tetto` che ritorna il numero di righe toccate: il database diventa l'arbitro,
+e il lock in memoria resta solo come scorciatoia.
+
+**Se non si fa.** Niente, finché nessuno scala orizzontalmente. Il giorno che qualcuno lo fa per
+sbagliare in fretta un venerdì sera, i tetti valgono la metà di quello che dicono e nessun test lo
+dice.
+
+**Stima:** mezza giornata, più una migrazione.

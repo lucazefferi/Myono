@@ -1,0 +1,122 @@
+package app.hybrx.service;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.metadata.Usage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.model.tool.ToolCallingManager;
+import org.springframework.ai.model.tool.ToolExecutionResult;
+import org.springframework.ai.tool.definition.ToolDefinition;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
+/**
+ * The tool-calling loop, with a ceiling per turn and the usage of every round kept.
+ *
+ * <p>Two things the framework's loop did not do (security audit of September 2026, M-8):
+ *
+ * <ul>
+ *   <li><b>stop.</b> Spring AI 1.1 repeats the round trip for as long as the model asks for tools,
+ *       and every round re-sends the whole context and the forty-two tool schemas. The spec has
+ *       always said "at most five tool invocations per turn"; nothing enforced it. Past the
+ *       ceiling the tools answer with a note that the budget for this turn is spent and the model
+ *       is asked to reply with what it has;</li>
+ *   <li><b>count.</b> The final {@code ChatResponse} carries the usage of the last round only. Each
+ *       intermediate response passes through here, so the turn's real cost can be added to the
+ *       ledger by {@code ChatService}.</li>
+ * </ul>
+ *
+ * <p>The turn is identified by {@link CoachTools#TURN_KEY} in the tool context, which
+ * {@code ChatService} sets. A prompt without it - a one-shot call with no tools - is passed through
+ * untouched. The per-turn state lives in a bounded cache with a short expiry: a turn that never
+ * asks for its total is forgotten in minutes, so this cannot grow with the number of athletes.
+ */
+public class BoundedToolRounds implements ToolCallingManager {
+
+    private static final Logger log = LoggerFactory.getLogger(BoundedToolRounds.class);
+
+    /** What the tool rounds of one turn cost, beyond the final response. */
+    public record Spent(int rounds, int promptTokens, int completionTokens) {
+        static final Spent NOTHING = new Spent(0, 0, 0);
+    }
+
+    private final ToolCallingManager delegate;
+    private final int maxRounds;
+    private final Cache<UUID, Spent> turns = Caffeine.newBuilder()
+            .maximumSize(10_000)
+            .expireAfterWrite(Duration.ofMinutes(10))
+            .build();
+
+    public BoundedToolRounds(ToolCallingManager delegate, int maxRounds) {
+        this.delegate = delegate;
+        this.maxRounds = maxRounds;
+    }
+
+    @Override
+    public List<ToolDefinition> resolveToolDefinitions(ToolCallingChatOptions options) {
+        return delegate.resolveToolDefinitions(options);
+    }
+
+    @Override
+    public ToolExecutionResult executeToolCalls(Prompt prompt, ChatResponse response) {
+        UUID turnId = turnOf(prompt);
+        if (turnId == null) {
+            return delegate.executeToolCalls(prompt, response);
+        }
+        Spent before = turns.asMap().getOrDefault(turnId, Spent.NOTHING);
+        Usage usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+        Spent now = new Spent(before.rounds() + 1,
+                before.promptTokens() + (usage == null ? 0 : usage.getPromptTokens()),
+                before.completionTokens() + (usage == null ? 0 : usage.getCompletionTokens()));
+        turns.put(turnId, now);
+
+        if (now.rounds() > maxRounds) {
+            log.info("Tool rounds for turn {} exceeded {}; asking the coach to answer", turnId, maxRounds);
+            return spentBudgetResult(prompt, response);
+        }
+        return delegate.executeToolCalls(prompt, response);
+    }
+
+    /** What the rounds of a turn cost so far; nothing for a turn that made no tool calls. */
+    public Spent spentBy(UUID turnId) {
+        Spent spent = turns.getIfPresent(turnId);
+        turns.invalidate(turnId);
+        return spent == null ? Spent.NOTHING : spent;
+    }
+
+    private static UUID turnOf(Prompt prompt) {
+        if (!(prompt.getOptions() instanceof ToolCallingChatOptions options)
+                || options.getToolContext() == null) {
+            return null;
+        }
+        Object turn = options.getToolContext().get(CoachTools.TURN_KEY);
+        return turn instanceof UUID id ? id : null;
+    }
+
+    /**
+     * Answers every requested tool with the same sentence and hands the conversation back, so the
+     * model's next round is an answer rather than another request.
+     */
+    private static ToolExecutionResult spentBudgetResult(Prompt prompt, ChatResponse response) {
+        AssistantMessage request = response.getResult().getOutput();
+        List<ToolResponseMessage.ToolResponse> replies = request.getToolCalls().stream()
+                .map(call -> new ToolResponseMessage.ToolResponse(call.id(), call.name(),
+                        "Tool budget for this turn is spent. Answer with what you already have."))
+                .toList();
+        List<Message> history = new java.util.ArrayList<>(prompt.getInstructions());
+        history.add(request);
+        history.add(ToolResponseMessage.builder().responses(replies).build());
+        return ToolExecutionResult.builder().conversationHistory(history).build();
+    }
+}

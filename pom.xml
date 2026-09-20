@@ -129,11 +129,18 @@
             <version>20260313.1</version>
         </dependency>
 
-        <!-- Rate limiting (Bucket4j - §7.9) -->
+        <!--
+            Rate limiting (Bucket4j - §7.9).
+
+            bucket4j_jdk17-core and not bucket4j-core: the latter was retired at 8.10.1 in April
+            2024 and will never get a fix. It carries no advisory today, and that is the point -
+            the day it does, there is nowhere to go. This is a security control, sitting in front
+            of BCrypt against brute force. Security audit of September 2026, B-10.
+        -->
         <dependency>
             <groupId>com.bucket4j</groupId>
-            <artifactId>bucket4j-core</artifactId>
-            <version>8.10.1</version>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>8.20.0</version>
         </dependency>
 
         <!-- Actuator / Observability -->

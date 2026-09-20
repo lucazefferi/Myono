@@ -245,7 +245,15 @@ public class MealEstimateService {
         if (!budget.tryAcquireCallSlot()) {
             return MealEstimate.unavailable("nutrition.error.busy");
         }
-        UUID callId = budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate");
+        // The gate that decides, as one step under the athlete's lock: the pre-check above is
+        // for the fast refusal and its message. Security audit of September 2026, M-7.
+        AiBudgetGuard.Reservation reservation =
+                budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate");
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return MealEstimate.unavailable(messageKeyFor(reservation.refusal()));
+        }
+        UUID callId = reservation.callId();
 
         long start = System.currentTimeMillis();
         try {

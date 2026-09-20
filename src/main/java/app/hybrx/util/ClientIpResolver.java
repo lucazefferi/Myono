@@ -6,12 +6,17 @@ import org.springframework.stereotype.Component;
 /**
  * Resolves the client IP used as a rate-limiting key.
  *
- * <p>The app always runs behind a reverse proxy that terminates TLS (Caddy, spec §14.3), and
- * {@code server.forward-headers-strategy=framework} makes Spring apply {@code X-Forwarded-For}
- * before the request reaches us. That means {@link HttpServletRequest#getRemoteAddr()} is already
- * the real client address, and we must <em>not</em> parse the header ourselves: doing so would
- * trust a value the client can freely set, letting anyone bypass the login throttle by sending a
- * different fake IP on each attempt.
+ * <p>The application runs behind a reverse proxy that terminates TLS, so the address that matters
+ * arrives in a header, and {@link HttpServletRequest#getRemoteAddr()} is what the framework's
+ * {@code ForwardedHeaderFilter} made of it. This class used to say that delegating to the framework
+ * kept us from trusting a value the client can set. It did not: Spring reads the RFC 7239
+ * {@code Forwarded} header first, no proxy in front of us rewrites it, and the login throttle's
+ * keys came from whatever the request said (security audit of September 2026, A-2).
+ *
+ * <p>What makes the value trustworthy now is {@code ForwardedHeaderHygieneFilter}, which runs
+ * before the framework's filter: it removes {@code Forwarded} and keeps only the last hop of
+ * {@code X-Forwarded-For} - the one appended by the edge proxy, the only hop we can vouch for.
+ * This class stays the one place the address is read, so the rule has one home.
  */
 @Component
 public class ClientIpResolver {

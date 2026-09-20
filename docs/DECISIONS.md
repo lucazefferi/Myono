@@ -11263,3 +11263,133 @@ regola di sempre, *restringi il testo che cerchi alla cosa di cui stai parlando*
 osservabile a runtime si verifica a runtime**. Tre dei finding (M-1, B-6, e il mock di
 `ClientIpResolver` in A-2) sono la stessa cosa — un test che legge il sorgente per una proprietà che
 esiste solo eseguendo — e in tutti e tre il progetto aveva già altrove la forma giusta.
+
+### La remediation dell'audit di sicurezza, secondo lotto
+
+Il seguito della sezione qui sopra: quello che non era «una riga», cioè i finding che chiedevano di
+cambiare la forma di qualcosa. Il report è sempre `docs/SECURITY-AUDIT-2026-09.md`, e alla fine di
+questo lotto restano aperti soltanto due punti, per motivi che non sono tecnici: la cifratura a
+riposo, che dipende da una dichiarazione del fornitore, e la seconda istanza, che dipende dal
+decidere di averne una. Sono in `docs/BACKLOG.md`.
+
+**C-2, il tetto che non si poteva raggiungere.** Il parser `.fit` dichiarava «cap sui record letti
+(500.000 sample)» e lo valutava *dopo* che l'SDK Garmin aveva materializzato tutti i record in heap.
+Misurato invece che stimato — 172,8 byte per `ParsedSample`, contati su un dump vero — con
+`-Xmx512m` servono 641 MB per arrivare alla riga che rifiuta: un `.fit` da circa 7 MB uccideva il
+processo (`ExitOnOutOfMemoryError`), non il job, e su Railway un atleta con un orologio e una gara
+lunga poteva far ripartire l'applicazione per tutti. **Un limite irraggiungibile non è un limite
+prudente, è un limite che non c'è**, ed è la forma di difetto peggiore perché il codice lo dichiara.
+
+Adesso la lettura è in streaming (`Decode` + `MesgBroadcaster` con i listener che contano mentre
+arrivano) e il tetto è valutato al campione che lo supera: la lettura si interrompe lì. Il tetto
+applicato è il minore fra quello configurato e quello che l'heap può permettersi — un quarto
+dell'heap massimo diviso 192 byte — perché un numero scritto a mano in un file di proprietà non sa
+con quanta memoria è stato avviato il processo. Il file in ingresso non supera i 4 MiB, che è il
+secondo limite e quello che si vede per primo. `theReadStopsAtTheCap` lo verifica su un file vero,
+non su un mock: la domanda era se l'interruzione da dentro un listener funzionasse davvero.
+
+**E un job RUNNING interrotto non viene più ripreso.** Era il completamento necessario: la coda
+rimetteva in lavorazione i job rimasti RUNNING dopo un riavvio, quindi il file che aveva ucciso il
+processo lo uccideva di nuovo al riavvio successivo, per sempre. Adesso viene segnato `FAILED` con
+*«Import was interrupted. Upload the file again if it should be retried.»* — l'atleta decide, non il
+ciclo. `AJobThatKilledTheProcessIsNotRetriedTest`.
+
+**A-1 e M-5, il webhook che credeva a quello che gli veniva detto.** Strava non firma i corpi dei
+webhook. Il controller verificava l'id di sottoscrizione — che è un numero, non un segreto, e che
+viaggia in chiaro in ogni evento — e su quella base soltanto eseguiva le due azioni irreversibili:
+`delete` cancellava la nostra copia dell'attività, `authorized=false` dimenticava l'atleta. Chiunque
+conoscesse l'id poteva chiedere di dimenticare chiunque.
+
+La correzione non è una firma che il fornitore non offre: è **non fidarsi di un'affermazione
+irreversibile senza verificarla alla fonte**. Gli eventi distruttivi vanno in coda come tutti gli
+altri, e il poller li conferma con l'API usando il token dell'atleta: una cancellazione solo dopo un
+404 sull'attività, una revoca solo quando il token davvero non funziona più (401/403, o il refresh
+che viene rifiutato). Un evento che l'API non conferma viene ignorato e scritto sul log `SECURITY`,
+che è il posto dove si vede qualcuno che ci prova. M-5 è la stessa porta dall'altro lato: il
+limitatore sta **dopo** il controllo della sottoscrizione (prima avrebbe permesso a chiunque di
+consumare il bucket di un atleta vero), è per sorgente e per `owner_id`, e un filtro rifiuta i corpi
+oltre 8 KB prima che qualcuno li parsi.
+
+**A-2, l'indirizzo del client come lo dice il client.** `ClientIpResolver` leggeva
+`X-Forwarded-For` e prendeva il *primo* elemento, che è quello che scrive chi chiama. Sei tentativi
+di login con sei header diversi sono sei atleti diversi per il limitatore: il throttle davanti a
+BCrypt — il controllo che sta al posto di rendere l'hash più economico — si aggirava con una riga di
+`curl`. Adesso l'header `Forwarded` (RFC 7239) viene nascosto del tutto e di `X-Forwarded-For` si
+tiene **l'ultimo** salto, quello che il proxy di bordo ha aggiunto; `server.forward-headers-strategy`
+è `none` perché la strategia del framework rifaceva il lavoro con la regola opposta.
+
+Questo presuppone che il bordo aggiunga davvero l'indirizzo in coda, che è vero per Railway e non è
+verificabile da qui: sta come passo di verifica in `DEPLOYMENT.md` §10, con la prova da fare
+sull'istanza deployata. `TheClientIpCannotBeForgedTest` monta la catena di filtri vera e chiede sei
+accessi falsificati: il sesto è un 429. Mockare il resolver avrebbe verificato il mock.
+
+**M-7, contare e scrivere erano due passi.** Ogni tetto era leggi-confronta-scrivi con niente in
+mezzo: venti richieste simultanee leggevano tutte «ventiquattro su venticinque» e scrivevano tutte.
+Non serviva un attacco — due schede aperte, o il doppio tocco su un telefono lento — e nel registro
+non si vedeva niente di strano, solo un atleta che quel giorno aveva fatto qualche chiamata in più.
+Adesso ogni corsia ha la sua prenotazione (`reserve`, `reservePhoto`, `reserveAdvice`) che conta,
+confronta e scrive sotto un lock per atleta; il controllo che i chiamanti facevano prima resta dov'è
+perché serve al rifiuto veloce e al messaggio giusto, ma **non è più lui a decidere**.
+
+Il lock è in-processo, e questa è una decisione, non una svista: il deploy documentato è a istanza
+singola, come già lo sono i job notturni senza scheduler distribuito. Una seconda istanza vuole la
+riga di quota nel database, ed è scritta in `docs/BACKLOG.md` accanto all'altra. Il test fa partire
+venti prenotazioni simultanee su un registro simulato e pretende cinque: senza il lock diventa
+rosso, provato togliendolo.
+
+**M-8, una chiamata non è una chiamata.** Due cose, con la stessa radice. La prima: le specifiche
+dicono «massimo cinque invocazioni di tool per turno» dall'inizio, e non lo imponeva nulla — Spring
+AI ripete il giro finché il modello chiede strumenti, e ogni giro rimanda tutto il contesto più i
+quarantadue schemi. La seconda: il `ChatResponse` finale porta l'uso dell'ultimo giro soltanto,
+quindi il registro scriveva un quarto di quello che un turno con tre tool era costato — i turni più
+cari erano quelli contati peggio, che è il modo migliore per non accorgersene.
+
+`BoundedToolRounds` è un `ToolCallingManager` che avvolge quello del framework: conta i giri di un
+turno, e al sesto risponde a ogni chiamata chiesta con «il budget di questo turno è finito, rispondi
+con quello che hai» invece di eseguirla — il modello chiude, non si blocca. E somma l'uso di ogni
+giro, che `ChatService` aggiunge alla riga del registro. Il turno è identificato da una chiave nel
+`ToolContext`: una chiamata che non ce l'ha (le superfici che parlano al modello senza strumenti)
+passa intatta, perché limitare a zero qualcosa che non fa giri l'avrebbe rotta in silenzio.
+
+Sopra ci sta il quinto tetto: **il tetto della piattaforma contato in token**, dalla stessa somma
+sul registro. Nasce spento, e anche quello è una decisione — il numero giusto dipende dai modelli in
+uso e da quanto può essere la bolletta del mese, e un default indovinato qui o non fa niente o
+rifiuta una produzione sana alle tre di notte. `DEPLOYMENT.md` dice come sceglierlo.
+
+**M-9, quello che si poteva fare senza aggiornare.** CVE-2026-59318: in Spring AI 1.1 il gestore dei
+tool ricade sul resolver globale, quindi una richiesta che non ha dichiarato strumenti può vederseli
+eseguire lo stesso. Qui è raggiungibile davvero, perché `CoachClient.withoutTools()` è la strada di
+chi legge materiale non fidato — la foto di una scheda, la foto di un pasto, il testo dell'atleta —
+attraverso lo stesso modello che conosce il catalogo. La correzione OSS è Spring AI 2.0.1, che vuole
+Boot 4: è la migrazione già prevista, non una patch.
+
+L'attenuante c'era — quelle strade non passano `ToolContext`, quindi uno strumento dispacciato lì si
+troverebbe senza atleta — **ma l'audit non l'aveva verificata metodo per metodo, ed era quella
+verifica a decidere se il finding fosse Medio o Alto**: sarebbe bastato un solo tool che legge la
+chiave assente come «nessun filtro». La verifica adesso è un test, e il contenimento è che non ci sia
+niente da eseguire: tutti e ventuno i metodi del catalogo rifiutano un contesto senza atleta, prima
+di toccare il servizio sotto. La regola sta al catalogo, che è la porta, e non in ventuno posti;
+`EveryToolFailsClosedWithoutAnAthleteTest` chiama ognuno con una mappa vuota e con `null`, e va in
+rosso se una guardia sparisce — provato togliendone una.
+
+**B-10, il binario morto sotto un controllo di sicurezza.** `bucket4j-core` è stato ritirato alla
+8.10.1 nell'aprile 2024. Nessuna advisory, ed è il punto: il giorno che ce ne fosse una non ci
+sarebbe nessun posto dove andare, e quel barattolo sta davanti a BCrypt contro il brute force. Ora è
+`bucket4j_jdk17-core` 8.20.0, stesso `groupId` ufficiale, stessi package, stesso codice chiamante.
+
+**B-11, l'unica cosa che non si chiude scrivendo codice.** `docs/SPEC.md` dichiarava «cifratura at
+rest a livello volume» come *unica* contromisura per i dati sanitari a riposo — che nel database
+stanno tutti in chiaro. È una proprietà dell'infrastruttura del fornitore, non deducibile dalla
+repository, e la sua documentazione pubblica non la afferma per volumi e database. Delle due strade
+che l'audit indicava — ottenere la dichiarazione scritta e citarla, oppure correggere la riga — qui
+si può fare solo la seconda, e va fatta: **una contromisura non verificata scritta come se lo fosse è
+peggio di una casella vuota**, perché chi risponde a una domanda sulla privacy ci si appoggia. La
+riga adesso dice che a riposo il database è in chiaro e che la cifratura di volume non è verificata;
+torna a dire il contrario il giorno che esiste la dichiarazione da citarle accanto.
+
+**La regola annunciata nella sezione precedente adesso è in `CLAUDE.md`**: una proprietà osservabile
+a runtime si verifica a runtime. Questo lotto l'ha usata quattro volte (la catena dei filtri vera per
+l'IP, il `.fit` vero per l'interruzione della lettura, la riflessione sul catalogo vero per i tool,
+venti thread veri per il lock) e due volte ha fatto il passo in più che la rende una prova: **togliere
+la correzione e guardare il test diventare rosso**. Un test che non è mai stato visto fallire è una
+speranza.

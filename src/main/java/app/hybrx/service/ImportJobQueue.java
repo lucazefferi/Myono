@@ -102,11 +102,15 @@ public class ImportJobQueue {
             if (activeJobIds.contains(job.getId())) {
                 continue;
             }
-            if (job.getAttempts() >= maxAttempts) {
-                job.markFailed("Import was interrupted too many times.");
-            } else {
-                job.markForRetry("Import was interrupted, retrying.");
-            }
+            // Failed, not retried - whatever the attempt count. A RUNNING row this process is not
+            // executing means the process that was executing it is gone, and the file is the most
+            // likely reason: the security audit of September 2026 (C-2) showed a large .fit ending
+            // the JVM, this watchdog putting it back, and the next attempt ending the JVM again,
+            // three times. A file that killed the process once is not worth a second try on the
+            // same heap; the athlete is told, and can upload it again by hand if it was a restart
+            // at the wrong moment - which costs one click, against a restart that signs everybody
+            // out. maxAttempts still bounds the transient failures the poller retries itself.
+            job.markFailed("Import was interrupted. Upload the file again if it should be retried.");
             recovered++;
         }
         return recovered;

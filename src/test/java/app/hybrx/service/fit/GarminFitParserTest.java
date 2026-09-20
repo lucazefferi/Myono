@@ -101,4 +101,47 @@ class GarminFitParserTest {
                 .isInstanceOf(FitParsingException.class)
                 .hasMessageContaining("limit");
     }
+
+    /**
+     * <b>The cap is one the heap can reach.</b> The security audit of September 2026 (C-2)
+     * measured 1,345 bytes of SDK heap per record: with 512 MB the old cap of 500,000 needed
+     * 641 MB to be evaluated, so it never fired and the process died first. The number applied is
+     * now derived from the heap, and this pins the arithmetic so the next {@code -Xmx} cannot make
+     * it unreachable again.
+     */
+    @Test
+    @DisplayName("the applied cap is derived from the heap, so it fires before the memory runs out")
+    void theCapFitsInTheHeap() {
+        long heap512 = 512L * 1024 * 1024;
+        int cap = GarminFitParser.capFor(heap512);
+
+        // A quarter of the heap over what one of our samples costs, and it must sit far below what
+        // the SDK's records would take: with the SDK's 1,345 bytes each, 512 MB holds ~399,000.
+        assertThat(cap).isEqualTo((int) (heap512 * GarminFitParser.HEAP_SHARE_FOR_SAMPLES
+                / GarminFitParser.BYTES_PER_SAMPLE));
+        assertThat((long) cap * GarminFitParser.BYTES_PER_SAMPLE)
+                .as("the samples at the cap fit in the share of the heap reserved for them")
+                .isLessThanOrEqualTo((long) (heap512 * GarminFitParser.HEAP_SHARE_FOR_SAMPLES));
+
+        assertThat(new GarminFitParser(500_000).effectiveMaxSamples())
+                .as("and the configured ceiling is never exceeded")
+                .isLessThanOrEqualTo(500_000);
+        assertThat(GarminFitParser.capFor(64L * 1024 * 1024))
+                .as("a tiny heap gives a tiny cap, never zero")
+                .isPositive();
+    }
+
+    /**
+     * The cap stops the read at the record that crosses it: nothing past that record is decoded,
+     * which is the whole difference from comparing a finished list with a number.
+     */
+    @Test
+    @DisplayName("the read stops at the record that crosses the cap, not after the whole file")
+    void theReadStopsAtTheCap() {
+        GarminFitParser strictParser = new GarminFitParser(10);
+
+        assertThatThrownBy(() -> strictParser.parse(FIXTURES.resolve("cycling-no-power.fit")))
+                .isInstanceOf(FitParsingException.class)
+                .hasMessageContaining("more than 10 samples");
+    }
 }

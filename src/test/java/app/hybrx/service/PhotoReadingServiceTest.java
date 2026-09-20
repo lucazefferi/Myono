@@ -126,6 +126,8 @@ class PhotoReadingServiceTest {
     void theCallIsCountedAndTheSlotReleased() {
         when(budget.photoAllowance(ATHLETE)).thenReturn(null);
         when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.reservePhoto(ATHLETE, AiBudgetGuard.PHOTO_PREFIX + "photo-read"))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
 
         // The client is a bare mock, so the fluent call fails inside the try. That is the point: the
         // ledger entry is written before the provider is spoken to - an attempt is spent whether or
@@ -133,7 +135,7 @@ class PhotoReadingServiceTest {
         assertThat(service.read(ATHLETE, null, List.of(jpeg(10))).messageKey())
                 .isEqualTo("photo.read.error.providerDown");
 
-        verify(budget).recordCall(ATHLETE, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
+        verify(budget).reservePhoto(ATHLETE, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
         verify(budget).releaseCallSlot();
     }
 

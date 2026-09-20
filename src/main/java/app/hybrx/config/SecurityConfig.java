@@ -414,6 +414,39 @@ public class SecurityConfig {
         return services;
     }
 
+    /**
+     * The two forwarded-header filters, in an order that is certain.
+     *
+     * <p>Hygiene first, then the framework's own. With {@code server.forward-headers-strategy=none}
+     * Boot registers neither, so the order is ours: hygiene at the highest precedence, the framework
+     * one right after it. Security audit of September 2026, A-2.
+     */
+    @Bean
+    FilterRegistrationBean<ForwardedHeaderHygieneFilter> forwardedHeaderHygiene() {
+        FilterRegistrationBean<ForwardedHeaderHygieneFilter> registration =
+                new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter());
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
+        return registration;
+    }
+
+    @Bean
+    FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> forwardedHeaders() {
+        FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> registration =
+                new FilterRegistrationBean<>(new org.springframework.web.filter.ForwardedHeaderFilter());
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 1);
+        return registration;
+    }
+
+    /** The webhook body cap, ahead of everything else in the servlet chain. */
+    @Bean
+    FilterRegistrationBean<WebhookBodyLimitFilter> webhookBodyLimit() {
+        FilterRegistrationBean<WebhookBodyLimitFilter> registration =
+                new FilterRegistrationBean<>(new WebhookBodyLimitFilter());
+        registration.addUrlPatterns(WebhookBodyLimitFilter.PATH);
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
+        return registration;
+    }
+
     @Bean
     HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();

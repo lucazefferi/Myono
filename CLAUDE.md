@@ -231,6 +231,18 @@ that every coach calls it.
 `NullPointerException` rather than returning `false`. Any optional request parameter checked against
 one is a 500.
 
+**A property that is observable at runtime is verified at runtime.** A test that reads the source
+for it passes on the sentence that describes the behaviour, not on the behaviour — and it is green
+on the day the behaviour is missing. The remember-me cookie's `SameSite` was declared in a javadoc,
+never set, and the test named *"the cookie is HttpOnly, Secure and SameSite=Lax"* looked for three
+strings, none of which was `SameSite`; the same shape twice more in one audit. The fix is always a
+form this project already has somewhere else: `CookieFlagsTest` writes the cookie into a fake
+response and reads the attribute back, `TheClientIpCannotBeForgedTest` builds the real filter chain
+and sends forged headers through it, `EveryToolFailsClosedWithoutAnAthleteTest` calls each tool by
+reflection. A source scan is for facts about the source — a constant's value, a call that must not
+appear — and for nothing else. **And a test written for a fix is not finished until it has been seen
+to fail:** take the fix out, watch it go red, put it back. A test that has never failed is a hope.
+
 **A naive text scan trips over comments.** Tests that grep the source for a string will match the
 comment explaining why that string must not appear. Strip comments, or assert on the exact call.
 Seven separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so

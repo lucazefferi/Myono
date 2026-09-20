@@ -11,6 +11,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.ai.model.tool.ToolCallingManager;
+import org.springframework.ai.tool.execution.ToolExecutionExceptionProcessor;
+import org.springframework.ai.tool.resolution.ToolCallbackResolver;
+import org.springframework.beans.factory.annotation.Value;
+
+import app.hybrx.service.BoundedToolRounds;
 import app.hybrx.service.CoachClient;
 import app.hybrx.service.AiCoachToolCatalog;
 
@@ -94,5 +101,30 @@ public class AiConfig {
         return new CoachClient(
                 ChatClient.builder(model).defaultTools(toolCatalog).build(),
                 ChatClient.builder(model).build());
+    }
+
+    /**
+     * The loop that executes the model's tool calls, with a ceiling on how many rounds one turn may
+     * ask for. See {@link BoundedToolRounds} for the two things the framework's own loop does not do.
+     *
+     * <p>Declaring this bean is what puts it in the path: Spring AI's {@code ToolCallingManager}
+     * is auto-configured only when the context has none, so one of ours takes its place everywhere
+     * - the chat client, and any other model call that ever gains tools. The delegate is built from
+     * the same collaborators the auto-configuration would have given its own, so nothing about
+     * resolution, error handling or observation changes; only the ceiling and the counting are
+     * added. Each is optional so that a slice test holding nothing but this configuration still
+     * starts.
+     */
+    @Bean
+    BoundedToolRounds toolCallingManager(
+            ObjectProvider<ToolCallbackResolver> resolvers,
+            ObjectProvider<ToolExecutionExceptionProcessor> exceptions,
+            ObjectProvider<ObservationRegistry> observations,
+            @Value("${app.ai.max-tool-rounds:5}") int maxRounds) {
+        var delegate = ToolCallingManager.builder();
+        resolvers.ifAvailable(delegate::toolCallbackResolver);
+        exceptions.ifAvailable(delegate::toolExecutionExceptionProcessor);
+        observations.ifAvailable(delegate::observationRegistry);
+        return new BoundedToolRounds(delegate.build(), maxRounds);
     }
 }

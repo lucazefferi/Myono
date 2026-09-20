@@ -32,13 +32,13 @@ class StravaWebhookControllerTest {
     void rejectsAnEventForAnotherSubscription() {
         var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 99, 30, null);
 
-        assertThat(controller.event(event).getStatusCode().value()).isEqualTo(403);
+        assertThat(controller.event(event, request()).getStatusCode().value()).isEqualTo(403);
         verifyNoInteractions(sync);
     }
 
     @Test
     void routesAValidEventWithoutAcceptingAnInternalUserId() {
-        assertThat(controller.event(event("activity", "create", null))
+        assertThat(controller.event(event("activity", "create", null), request())
                 .getStatusCode().is2xxSuccessful()).isTrue();
         verify(sync).acceptWebhook(10, 20, "activity", "create", 30, false);
     }
@@ -46,7 +46,7 @@ class StravaWebhookControllerTest {
     /** A deletion has to reach the service: it is the one event no later sync could recover. */
     @Test
     void passesDeletionsThrough() {
-        assertThat(controller.event(event("activity", "delete", null))
+        assertThat(controller.event(event("activity", "delete", null), request())
                 .getStatusCode().is2xxSuccessful()).isTrue();
         verify(sync).acceptWebhook(10, 20, "activity", "delete", 30, false);
     }
@@ -57,7 +57,7 @@ class StravaWebhookControllerTest {
      */
     @Test
     void recognisesAWithdrawnAuthorization() {
-        controller.event(event("athlete", "update", Map.of("authorized", "false")));
+        controller.event(event("athlete", "update", Map.of("authorized", "false")), request());
 
         verify(sync).acceptWebhook(10, 20, "athlete", "update", 30, true);
     }
@@ -65,7 +65,7 @@ class StravaWebhookControllerTest {
     /** Any other athlete update is not a revocation, and must not delete anybody's history. */
     @Test
     void anOrdinaryAthleteUpdateIsNotARevocation() {
-        controller.event(event("athlete", "update", Map.of("weight", "72")));
+        controller.event(event("athlete", "update", Map.of("weight", "72")), request());
 
         verify(sync).acceptWebhook(10, 20, "athlete", "update", 30, false);
     }
@@ -83,7 +83,7 @@ class StravaWebhookControllerTest {
                 sync, new RateLimiter(), new app.hybrx.util.ClientIpResolver());
         var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30, null);
 
-        assertThat(noSubscription.event(event).getStatusCode().value()).isEqualTo(403);
+        assertThat(noSubscription.event(event, request()).getStatusCode().value()).isEqualTo(403);
         verifyNoInteractions(sync);
     }
 
@@ -113,6 +113,42 @@ class StravaWebhookControllerTest {
 
         assertThat(unconfigured.verify("subscribe", "", "c", request()).getStatusCode().value()).isEqualTo(403);
         assertThat(unconfigured.verify("subscribe", "  ", "c", request()).getStatusCode().value()).isEqualTo(403);
+    }
+
+    /**
+     * The limiter comes after the subscription check, so a refused event spends nothing, and it is
+     * keyed by source and by athlete id, so one source cannot exhaust everybody's allowance
+     * (security audit of September 2026, M-5).
+     */
+    @Test
+    void refusedEventsSpendNoTokensAndOneSourceCannotStarveAnother() {
+        RateLimiter limiter = new RateLimiter();
+        var limited = new StravaWebhookController(
+                new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
+                registeredSubscription(42L), sync, limiter, new app.hybrx.util.ClientIpResolver());
+        var foreign = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 99, 30, null);
+
+        for (int i = 0; i < 200; i++) {
+            assertThat(limited.event(foreign, request()).getStatusCode().value()).isEqualTo(403);
+        }
+        assertThat(limited.event(event("activity", "create", null), request()).getStatusCode().value())
+                .as("two hundred refusals charged nothing: the genuine event still passes")
+                .isEqualTo(200);
+
+        var other = new org.springframework.mock.web.MockHttpServletRequest();
+        other.setRemoteAddr("198.51.100.1");
+        for (int i = 0; i < StravaWebhookController.PER_SOURCE_PER_MINUTE; i++) {
+            limited.event(new StravaWebhookController.WebhookEvent(1000 + i, 20, "activity",
+                    "create", 42, 30, null), other);
+        }
+        assertThat(limited.event(new StravaWebhookController.WebhookEvent(5000, 20, "activity",
+                "create", 42, 30, null), other).getStatusCode().value())
+                .as("the flooding source is throttled")
+                .isEqualTo(429);
+        assertThat(limited.event(new StravaWebhookController.WebhookEvent(6000, 21, "activity",
+                "create", 42, 30, null), request()).getStatusCode().value())
+                .as("and another source is not")
+                .isEqualTo(200);
     }
 
     private static org.springframework.mock.web.MockHttpServletRequest request() {

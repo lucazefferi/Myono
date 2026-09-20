@@ -129,7 +129,14 @@ public class GoalTextReader {
         if (!budget.tryAcquireCallSlot()) {
             return Reading.problem("onboarding.goals.error.busy");
         }
-        UUID callId = budget.recordCall(userId, "goal-text");
+        // The gate that decides, as one step under the athlete's lock: the pre-check above is
+        // for the fast refusal and its message. Security audit of September 2026, M-7.
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "goal-text");
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return Reading.problem("onboarding.goals.error.busy");
+        }
+        UUID callId = reservation.callId();
 
         long start = System.currentTimeMillis();
         String reply;

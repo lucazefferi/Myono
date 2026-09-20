@@ -14,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.garmin.fit.DateTime;
-import com.garmin.fit.FitDecoder;
-import com.garmin.fit.FitMessages;
+import com.garmin.fit.Decode;
 import com.garmin.fit.FitRuntimeException;
+import com.garmin.fit.MesgBroadcaster;
 import com.garmin.fit.RecordMesg;
 import com.garmin.fit.SessionMesg;
 import app.hybrx.model.SportType;
@@ -27,14 +27,32 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link FitParser} backed by the official Garmin FIT SDK.
+ * {@link FitParser} backed by the official Garmin FIT SDK, reading the file as a stream.
  *
  * <p>Note that ".FIT" is an open format used well beyond Garmin hardware — Wahoo, Suunto, Coros,
  * Zwift and others all export it — so this covers most devices an athlete is likely to own. The SDK
  * is simply the reference decoder, maintained by the format's author.
  *
- * <p>Parsing runs on untrusted input, so it is deliberately defensive: the sample count is capped,
- * and any decoder failure becomes a {@link FitParsingException} that fails one import job rather
+ * <p><b>Streaming, and the cap is checked on every record.</b> The previous version called
+ * {@code FitDecoder.decode(in)}, which builds a {@code List<RecordMesg>} of the whole file, and only
+ * then compared its size with the cap. The security audit of September 2026 (C-2) measured what
+ * that meant with the real SDK: about 1,345 bytes of heap per record, so with {@code -Xmx512m} the
+ * heap holds roughly 399,000 records and the cap of 500,000 needed 641 MB <em>to be reached</em>.
+ * The limit could not fire. A {@code .fit} of about 7 MB — a long file, not a crafted one — killed
+ * the JVM ({@code ExitOnOutOfMemoryError}), the watchdog put the job back, and it killed it again,
+ * up to three times. Every athlete signed out at each restart.
+ *
+ * <p>Now the decoder hands each message to a listener as it reads it. A record becomes a
+ * {@link ParsedSample} — a few dozen bytes, not the SDK's fourteen hundred — and is counted; the
+ * count past the cap aborts the read at that record, with the rest of the file unread. Nothing of
+ * the file is ever held whole.
+ *
+ * <p><b>And the cap is a number the heap can reach.</b> {@code app.import.max-samples} stays the
+ * configured ceiling, but the one applied is the smaller of that and what {@link #capFor} derives
+ * from {@code Runtime.maxMemory()}, so the next change of {@code -Xmx} cannot quietly make the limit
+ * unreachable again.
+ *
+ * <p>Any decoder failure becomes a {@link FitParsingException} that fails one import job rather
  * than taking down the worker.
  */
 @Component
@@ -45,19 +63,53 @@ public class GarminFitParser implements FitParser {
     /** Sport code used when the file declares something we have no mapping for. */
     private static final String UNKNOWN_SPORT = "OTHER";
 
+    /**
+     * What one sample costs once parsed: a {@link ParsedSample} with eight boxed fields plus its
+     * slot in the list. <b>Measured</b>, the way the audit measured the SDK's records: 200,000
+     * samples with realistic values, three forced GCs before and after, 172.8 bytes each on Java 21
+     * with G1. Rounded up to 192 so the cap errs low. The SDK's own {@code RecordMesg} was 1,345.
+     */
+    static final long BYTES_PER_SAMPLE = 192;
+
+    /**
+     * How much of the heap one import may fill with samples. A quarter: the rest of the
+     * application keeps running while a file is parsed, and two imports may overlap.
+     */
+    static final double HEAP_SHARE_FOR_SAMPLES = 0.25;
+
     private final int maxSamples;
 
     public GarminFitParser(@Value("${app.import.max-samples:500000}") int maxSamples) {
-        this.maxSamples = maxSamples;
+        this.maxSamples = Math.min(maxSamples, capFor(Runtime.getRuntime().maxMemory()));
+        if (this.maxSamples < maxSamples) {
+            log.info("FIT sample cap lowered from {} to {}: that is what a {} MB heap can hold",
+                    maxSamples, this.maxSamples, Runtime.getRuntime().maxMemory() / (1024 * 1024));
+        }
+    }
+
+    /**
+     * The largest sample count a heap of this size can hold while the application keeps working.
+     *
+     * <p>Reachable by construction: the number is derived from the heap, so the cap fires before
+     * the memory runs out instead of after. With 512 MB and the figures above this is about
+     * 838,000 samples of ours — well above any real workout, and, unlike the old 500,000 of the
+     * SDK's records, actually inside the heap.
+     */
+    static int capFor(long maxHeapBytes) {
+        long affordable = (long) (maxHeapBytes * HEAP_SHARE_FOR_SAMPLES) / BYTES_PER_SAMPLE;
+        return (int) Math.max(1, Math.min(Integer.MAX_VALUE, affordable));
+    }
+
+    /** The cap actually applied, for the log line and the tests. */
+    int effectiveMaxSamples() {
+        return maxSamples;
     }
 
     @Override
     public ParsedActivity parse(Path file) {
-        FitMessages messages = decode(file);
+        Collector collected = decode(file);
 
-        SessionMesg session = firstSession(messages, file);
-        List<ParsedSample> samples = readSamples(messages, file);
-
+        SessionMesg session = collected.firstSession(file);
         return new ParsedActivity(
                 toInstant(session.getStartTime()),
                 mapSport(session.getSport()),
@@ -71,13 +123,34 @@ public class GarminFitParser implements FitParser {
                 toInt(session.getAvgCadence()),
                 toDouble(session.getTotalAscent()),
                 session.getTotalCalories(),
-                samples);
+                collected.samples);
     }
 
-    private FitMessages decode(Path file) {
+    /**
+     * Reads the file once, message by message, keeping only what the activity needs.
+     *
+     * <p>The sentinel thrown past the cap is our own subclass of the SDK's runtime exception, so it
+     * travels through the decoder's loop like any decoding error would and is told apart here by
+     * type. Whatever the SDK does with a listener's exception - propagate it or wrap it - the cause
+     * chain still names it, which is what {@link #reachedTheCap} looks for.
+     */
+    private Collector decode(Path file) {
+        Collector collector = new Collector(maxSamples);
         try (InputStream in = Files.newInputStream(file)) {
-            return new FitDecoder().decode(in);
+            Decode decode = new Decode();
+            MesgBroadcaster broadcaster = new MesgBroadcaster(decode);
+            broadcaster.addListener((com.garmin.fit.SessionMesgListener) collector::onSession);
+            broadcaster.addListener((com.garmin.fit.RecordMesgListener) collector::onRecord);
+            broadcaster.run(in);
+            return collector;
         } catch (FitRuntimeException e) {
+            if (reachedTheCap(e)) {
+                // A guard against absurd or hostile files: a normal two-hour session is under
+                // 10,000 samples, so anything at the cap is not a workout - and it is refused
+                // at the record that crosses it, with the rest of the file unread.
+                throw new FitParsingException("File %s holds more than %d samples, above the limit"
+                        .formatted(file.getFileName(), maxSamples), e);
+            }
             // Corrupt file, truncated download, wrong CRC, or simply not a FIT file.
             throw new FitParsingException("FIT decoding failed for " + file.getFileName(), e);
         } catch (IOException e) {
@@ -85,36 +158,53 @@ public class GarminFitParser implements FitParser {
         }
     }
 
-    /**
-     * A valid activity file contains exactly one session message. Files with several (a multisport
-     * triathlon export, for instance) are imported as their first leg for now; the alternative —
-     * rejecting them — would lose data the athlete already owns.
-     */
-    private SessionMesg firstSession(FitMessages messages, Path file) {
-        List<SessionMesg> sessions = messages.getSessionMesgs();
-        if (sessions.isEmpty()) {
-            throw new FitParsingException("No session message in " + file.getFileName());
+    private static boolean reachedTheCap(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof TooManySamples) {
+                return true;
+            }
         }
-        if (sessions.size() > 1) {
-            log.info("File {} holds {} sessions; importing the first", file.getFileName(), sessions.size());
-        }
-        return sessions.get(0);
+        return false;
     }
 
-    private List<ParsedSample> readSamples(FitMessages messages, Path file) {
-        List<RecordMesg> records = messages.getRecordMesgs();
-        if (records.size() > maxSamples) {
-            // A guard against absurd or hostile files: a normal two-hour session is under 10,000
-            // samples, so anything near the cap is not a workout.
-            throw new FitParsingException(
-                    "File %s holds %d samples, above the %d limit".formatted(file.getFileName(), records.size(), maxSamples));
+    /** Thrown from inside the decoder's loop at the record that crosses the cap. */
+    private static final class TooManySamples extends FitRuntimeException {
+        TooManySamples(int cap) {
+            super("more than " + cap + " samples");
+        }
+    }
+
+    /** What the listeners keep: the first session, and the samples as they arrive. */
+    private final class Collector {
+
+        private final int cap;
+        private final List<ParsedSample> samples = new ArrayList<>();
+        private SessionMesg session;
+        private int sessionsSeen;
+
+        Collector(int cap) {
+            this.cap = cap;
         }
 
-        List<ParsedSample> samples = new ArrayList<>(records.size());
-        for (RecordMesg record : records) {
+        /**
+         * A valid activity file contains exactly one session message. Files with several (a
+         * multisport triathlon export, for instance) are imported as their first leg for now; the
+         * alternative — rejecting them — would lose data the athlete already owns.
+         */
+        void onSession(SessionMesg mesg) {
+            sessionsSeen++;
+            if (session == null) {
+                session = mesg;
+            }
+        }
+
+        void onRecord(RecordMesg record) {
             Instant time = toInstant(record.getTimestamp());
             if (time == null) {
-                continue; // a reading with no timestamp cannot be placed on a chart
+                return; // a reading with no timestamp cannot be placed on a chart
+            }
+            if (samples.size() >= cap) {
+                throw new TooManySamples(cap);
             }
             Float speed = firstNonNull(record.getEnhancedSpeed(), record.getSpeed());
             samples.add(new ParsedSample(
@@ -127,7 +217,17 @@ public class GarminFitParser implements FitParser {
                     firstNonNull(record.getEnhancedAltitude(), record.getAltitude()),
                     record.getDistance()));
         }
-        return samples;
+
+        SessionMesg firstSession(Path file) {
+            if (session == null) {
+                throw new FitParsingException("No session message in " + file.getFileName());
+            }
+            if (sessionsSeen > 1) {
+                log.info("File {} holds {} sessions; importing the first", file.getFileName(),
+                        sessionsSeen);
+            }
+            return session;
+        }
     }
 
     /**

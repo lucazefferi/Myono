@@ -85,6 +85,8 @@ public class ChatService {
     private final CoachPrompt prompt;
     private final CoachReplyRenderer renderer;
     private final AiBudgetGuard budget;
+    /** The tool loop, asked afterwards what this turn's rounds cost. See {@link BoundedToolRounds}. */
+    private final BoundedToolRounds toolRounds;
     private final UserService users;
     private final NutritionService nutrition;
     private final DashboardService dashboard;
@@ -134,7 +136,8 @@ public class ChatService {
             CoachActionTurns actionTurns,
             SelfReportNotes selfReports,
             AthleteEventService athleteEvents,
-            PlannedSessionService planned) {
+            PlannedSessionService planned,
+            BoundedToolRounds toolRounds) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.topicPolicy = topicPolicy;
@@ -152,6 +155,7 @@ public class ChatService {
         this.prompt = prompt;
         this.renderer = renderer;
         this.budget = budget;
+        this.toolRounds = toolRounds;
         this.users = users;
         this.nutrition = nutrition;
         this.dashboard = dashboard;
@@ -318,16 +322,35 @@ public class ChatService {
         if (!budget.tryAcquireCallSlot()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.busy");
         }
-        UUID callId = budget.recordCall(
-                userId, photos.isEmpty() ? "chat" : AiBudgetGuard.PHOTO_PREFIX + "chat");
+        // The gate that decides, as one step under the athlete's lock: the allowance checked at
+        // the top of this method is for the fast refusal and its message, and between the two an
+        // athlete with two tabs open used to be counted twice at the same number. Security audit of
+        // September 2026, M-7.
+        AiBudgetGuard.Reservation reservation = photos.isEmpty()
+                ? budget.reserve(userId, "chat")
+                : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "chat");
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return ChatReply.unavailableInThread(
+                    conversation.getId(), messageKeyFor(reservation.refusal()));
+        }
+        UUID callId = reservation.callId();
+
+        // One id for this turn, so the rounds of tool calls it makes are counted as its own and
+        // billed to its own ledger row. See BoundedToolRounds.
+        UUID turnId = idGenerator.newId();
         try {
             // Riempita dallo strumento, se il coach decide di proporre delle sezioni. Va creata qui
             // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
             // modello ha scelto, e uno strumento non ha modo di restituire niente al chiamante.
             List<String> offered = new ArrayList<>();
             ChatResponse response = callModel(
-                    client, userId, conversation.getId(), history, cleaned, photos, offered);
-            budget.recordSpend(callId, response);
+                    client, userId, conversation.getId(), turnId, history, cleaned, photos, offered);
+            // The final response carries the last round's usage only. What the tool rounds of this
+            // turn cost is added here, or the ledger under-reports every turn the coach used a tool
+            // - which is most of them. Security audit of September 2026, M-8.
+            BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
+            budget.recordSpend(callId, response, rounds.promptTokens(), rounds.completionTokens());
             String answer = response.getResult().getOutput().getText();
             boolean rejectedOutput = topicPolicy.containsExplicitOffTopic(answer);
             if (rejectedOutput) {
@@ -406,7 +429,7 @@ public class ChatService {
      * context because they cannot contain attacker-written instructions and the coach relies on
      * them as authoritative measurements.
      */
-    private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId,
+    private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
             String question, List<UploadedImage> images, List<String> offered) {
 
@@ -494,11 +517,13 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Five request-local values, none exposed as model arguments: who is speaking,
+                // Six request-local values, none exposed as model arguments: who is speaking,
                 // which server-owned conversation contains the immutable pending action, the exact
-                // current athlete message used to ground writes, offered sections, and the memory
-                // ids actually returned by a search in this same tool turn.
+                // current athlete message used to ground writes, offered sections, the memory ids
+                // actually returned by a search in this same tool turn, and the id of this turn,
+                // which is how its tool rounds are bounded and counted.
                 .toolContext(Map.of(
+                        CoachTools.TURN_KEY, turnId,
                         CoachTools.USER_ID_KEY, userId,
                         CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,

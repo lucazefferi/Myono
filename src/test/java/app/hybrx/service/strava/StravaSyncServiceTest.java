@@ -78,22 +78,53 @@ class StravaSyncServiceTest {
         return template;
     }
 
+    /**
+     * A deletion is queued, not executed inside the request: the poller confirms it against the
+     * API first (security audit of September 2026, A-1).
+     */
     @Test
-    @DisplayName("a deleted Strava activity is deleted here too")
-    void deletionRemovesOurCopy() {
+    @DisplayName("a delete event is queued, and nothing is deleted inside the request")
+    void deletionIsQueued() {
         service.acceptWebhook(ATHLETE, 12345, "activity", "delete", 1, false);
 
+        verify(queue).enqueue(anyString(), eq(ATHLETE), eq(12345L), eq("delete"));
+        verify(activityService, never()).deleteFromSource(any(), anyString(), anyString());
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    @DisplayName("a queued delete removes our copy once Strava answers 404 for the activity")
+    void confirmedDeletionRemovesOurCopy() {
+        when(client.activity(any(), eq(12345L))).thenThrow(
+                org.springframework.web.client.HttpClientErrorException.NotFound.create(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "gone", null, null, null));
+
+        service.importQueued(ATHLETE, 12345, "delete");
+
         verify(activityService).deleteFromSource(USER, "STRAVA", "12345");
-        verifyNoInteractions(client); // nothing to fetch: the activity is gone on their side
+    }
+
+    @Test
+    @DisplayName("a queued delete for an activity Strava still serves deletes nothing")
+    void unconfirmedDeletionDeletesNothing() {
+        when(client.activity(any(), eq(12345L))).thenReturn(
+                com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createObjectNode());
+
+        service.importQueued(ATHLETE, 12345, "delete");
+
+        verify(activityService, never()).deleteFromSource(any(), anyString(), anyString());
     }
 
     /** Strava sends deletions for workouts we may never have imported; that is not a failure. */
     @Test
     @DisplayName("deleting something we never had is a no-op, not an error")
     void deletionOfSomethingUnknownIsHarmless() {
+        when(client.activity(any(), eq(12345L))).thenThrow(
+                org.springframework.web.client.HttpClientErrorException.NotFound.create(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "gone", null, null, null));
         when(activityService.deleteFromSource(USER, "STRAVA", "12345")).thenReturn(false);
 
-        service.acceptWebhook(ATHLETE, 12345, "activity", "delete", 1, false);
+        service.importQueued(ATHLETE, 12345, "delete");
 
         verify(dashboard, never()).invalidate(any());
     }
@@ -137,17 +168,41 @@ class StravaSyncServiceTest {
         verify(activityService).deleteFromSource(USER, "STRAVA", "12345");
     }
 
+    /** A revocation is queued too, and confirmed by the API before anything is forgotten. */
     @Test
-    @DisplayName("revoking access on Strava deletes everything, exactly like Disconnect")
-    void withdrawnAuthorizationForgetsTheAthlete() {
+    @DisplayName("a revocation event is queued, and nothing is forgotten inside the request")
+    void withdrawnAuthorizationIsQueued() {
         service.acceptWebhook(ATHLETE, ATHLETE, "athlete", "update", 1, true);
+
+        verify(queue).enqueue(anyString(), eq(ATHLETE), eq(ATHLETE), eq(StravaSyncService.DEAUTHORIZE));
+        verify(connections, never()).delete(any());
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    @DisplayName("a queued revocation deletes everything once the token no longer works, like Disconnect")
+    void confirmedRevocationForgetsTheAthlete() {
+        when(client.activities(any(), any())).thenThrow(
+                org.springframework.web.client.HttpClientErrorException.Unauthorized.create(
+                        org.springframework.http.HttpStatus.UNAUTHORIZED, "revoked", null, null, null));
+
+        service.importQueued(ATHLETE, ATHLETE, StravaSyncService.DEAUTHORIZE);
 
         verify(activityService).deleteAllFromSource(USER, "STRAVA");
         verify(connections).forgetEvents(ATHLETE);
         verify(connections).delete(USER);
         verify(dashboard).invalidate(USER);
-        // Already revoked on Strava's side; calling revoke again would only produce a 401.
-        verifyNoInteractions(client);
+    }
+
+    @Test
+    @DisplayName("a queued revocation while the token still works forgets nothing")
+    void unconfirmedRevocationForgetsNothing() {
+        when(client.activities(any(), any())).thenReturn(java.util.List.of());
+
+        service.importQueued(ATHLETE, ATHLETE, StravaSyncService.DEAUTHORIZE);
+
+        verify(activityService, never()).deleteAllFromSource(any(), anyString());
+        verify(connections, never()).delete(any());
     }
 
     /** Weight, profile picture, anything else — an athlete update is not a revocation. */
@@ -175,7 +230,7 @@ class StravaSyncServiceTest {
         verifyNoInteractions(activityService);
     }
 
-    /** Strava does not promise exactly-once delivery, so a repeat must not act twice. */
+    /** Strava does not promise exactly-once delivery, so a repeat must not be queued twice. */
     @Test
     @DisplayName("a duplicate event is dropped")
     void duplicateEventIsDropped() {
@@ -184,5 +239,6 @@ class StravaSyncServiceTest {
         service.acceptWebhook(ATHLETE, 12345, "activity", "delete", 1, false);
 
         verifyNoInteractions(activityService);
+        verify(queue, never()).done(anyString());
     }
 }

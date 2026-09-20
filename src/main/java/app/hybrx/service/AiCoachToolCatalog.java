@@ -35,6 +35,7 @@ public class AiCoachToolCatalog {
     @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
             + "the device recorded them. Returns an empty list if they have not trained today.")
     public Map<String, Object> getTodayWorkout(ToolContext context) {
+        requireAthlete(context);
         return tools.getTodayWorkout(context);
     }
 
@@ -46,6 +47,7 @@ public class AiCoachToolCatalog {
     public Map<String, Object> getRecentWorkouts(
             @ToolParam(description = "How many workouts to return, 1 to 10") int limit,
             ToolContext context) {
+        requireAthlete(context);
         return tools.getRecentWorkouts(limit, context);
     }
 
@@ -54,6 +56,7 @@ public class AiCoachToolCatalog {
     public Map<String, Object> comparePeriods(
             @ToolParam(description = "Length of each period in days, 7 to 90") int days,
             ToolContext context) {
+        requireAthlete(context);
         return tools.comparePeriods(days, context);
     }
 
@@ -62,11 +65,13 @@ public class AiCoachToolCatalog {
             + "below 80% is detraining. Always speak in percentages, sessions or kilometres - "
             + "never in load points.")
     public Map<String, Object> getTrainingLoad(ToolContext context) {
+        requireAthlete(context);
         return tools.getTrainingLoad(context);
     }
 
     @Tool(description = "Weekly training volume over the recent weeks, to show a trend.")
     public Map<String, Object> getWeeklyVolumes(ToolContext context) {
+        requireAthlete(context);
         return tools.getWeeklyVolumes(context);
     }
 
@@ -75,6 +80,7 @@ public class AiCoachToolCatalog {
     public Map<String, Object> searchTrainingMemory(
             @ToolParam(description = "What to look for, in plain language") String query,
             ToolContext context) {
+        requireAthlete(context);
         return tools.searchTrainingMemory(query, context);
     }
 
@@ -85,6 +91,7 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "A verbatim excerpt from the athlete's current message, at most 500 characters")
             String note,
             ToolContext context) {
+        requireAthlete(context);
         return tools.saveAthleteNote(note, context);
     }
 
@@ -102,6 +109,7 @@ public class AiCoachToolCatalog {
                     + "unambiguously confirms the problem is resolved")
             String confirmation,
             ToolContext context) {
+        requireAthlete(context);
         return tools.deleteUserNote(noteId, confirmation, context);
     }
 
@@ -109,6 +117,7 @@ public class AiCoachToolCatalog {
             + "percentage of the athlete's usual week, how many sessions they have done, and their "
             + "goals. Speak in percentages, sessions and kilometres - never in load points.")
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
+        requireAthlete(context);
         return tools.getWeeklyPlanContext(context);
     }
 
@@ -119,6 +128,7 @@ public class AiCoachToolCatalog {
             + "workout. Use this alongside their goals when they ask about their gym training or want "
             + "their recommended training adjusted; returns an empty list if they have not logged one.")
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
+        requireAthlete(context);
         return tools.getGymTrainingContext(context);
     }
 
@@ -126,6 +136,7 @@ public class AiCoachToolCatalog {
             + "totals for the previous seven days, and the current written diet plan. Use only "
             + "when nutrition is relevant; today's compact totals are already in the base context.")
     public Map<String, Object> getNutritionContext(ToolContext context) {
+        requireAthlete(context);
         return operations.getNutritionContext(context);
     }
 
@@ -133,6 +144,7 @@ public class AiCoachToolCatalog {
             + "of next week and recently missed sessions. Use before proposing dates or claiming "
             + "that a day is free.")
     public Map<String, Object> getPlannedTraining(ToolContext context) {
+        requireAthlete(context);
         return operations.getPlannedTraining(context);
     }
 
@@ -140,6 +152,7 @@ public class AiCoachToolCatalog {
             + "with exercises, sets and athlete-authored loads. Use before proposing another card "
             + "or discussing changes to an existing one.")
     public Map<String, Object> getGymPlans(ToolContext context) {
+        requireAthlete(context);
         return operations.getGymPlans(context);
     }
 
@@ -155,6 +168,7 @@ public class AiCoachToolCatalog {
                     required = false)
             String currentMessageExcerpt,
             ToolContext context) {
+        requireAthlete(context);
         return operations.draftTrainingWeek(currentMessageExcerpt, context);
     }
 
@@ -176,6 +190,7 @@ public class AiCoachToolCatalog {
                     required = false)
             List<CoachOperations.DisciplineTarget> disciplineChanges,
             ToolContext context) {
+        requireAthlete(context);
         return operations.proposeGoalChanges(
                 goalIds, targetWeightKg, disciplineChanges, context);
     }
@@ -187,6 +202,7 @@ public class AiCoachToolCatalog {
     public Map<String, Object> proposeGymPlans(
             @ToolParam(description = "Number of gym days/cards, 1 to 6") int days,
             ToolContext context) {
+        requireAthlete(context);
         return operations.proposeGymPlans(days, context);
     }
 
@@ -212,6 +228,7 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "Distance in km for a distance sport on ADD, else null", required = false)
             String km,
             ToolContext context) {
+        requireAthlete(context);
         return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, context);
     }
 
@@ -233,6 +250,7 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "Anything they added about it, or null", required = false)
             String note,
             ToolContext context) {
+        requireAthlete(context);
         return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
     }
 
@@ -244,12 +262,14 @@ public class AiCoachToolCatalog {
             + "This tool accepts no action type, payload, id or athlete identity; the server loads "
             + "the immutable proposal and rejects ambiguous confirmations.")
     public Map<String, Object> confirmPendingChange(ToolContext context) {
+        requireAthlete(context);
         return operations.confirmPendingChange(context);
     }
 
     @Tool(description = "Cancel the single pending change in THIS conversation. Call only when "
             + "the athlete's current message explicitly refuses or cancels it.")
     public Map<String, Object> cancelPendingChange(ToolContext context) {
+        requireAthlete(context);
         return operations.cancelPendingChange(context);
     }
 
@@ -265,6 +285,30 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "One to three section names from the list, most useful first")
             List<String> sections,
             ToolContext context) {
+        requireAthlete(context);
         return tools.suggestSections(sections, context);
+    }
+
+    /**
+     * Refuses a tool call that arrives without an athlete in the context.
+     *
+     * <p>Spring AI 1.1's tool-calling manager falls back to the global resolver, so a request that
+     * declared no tools can still have one dispatched into it - CVE-2026-59318, reachable here
+     * because {@code CoachClient.withoutTools()} reads untrusted material (a photograph of a
+     * schedule, a meal, an athlete's own text) through the same model that knows this catalogue.
+     * Security audit of September 2026, M-9, which could not be closed by upgrading: the OSS fix is
+     * Spring AI 2.0.1 and that needs Boot 4.
+     *
+     * <p>So the containment is here, at the only door: no athlete in the context, nothing to
+     * execute. Every delegate already fails this way on its own - this makes it the catalogue's
+     * rule rather than twenty-one separate ones, and it covers the tools that read no athlete data
+     * and would otherwise have run. {@code EveryToolFailsClosedWithoutAnAthleteTest} calls every
+     * method here with an empty context and expects to be thrown out of each.
+     */
+    private static void requireAthlete(ToolContext context) {
+        Object athlete = context == null ? null : context.getContext().get(CoachTools.USER_ID_KEY);
+        if (!(athlete instanceof java.util.UUID)) {
+            throw new IllegalStateException("Tool executed without an athlete in the context");
+        }
     }
 }

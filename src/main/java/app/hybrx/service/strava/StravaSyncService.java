@@ -36,6 +36,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class StravaSyncService {
 
     private static final Logger log = LoggerFactory.getLogger(StravaSyncService.class);
+    private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
+
+    /** The queue's name for a revocation, beside Strava's own aspect names for activities. */
+    static final String DEAUTHORIZE = "deauthorize";
     private static final String SOURCE = "STRAVA";
 
     private final StravaConnectionRepository connections;
@@ -146,9 +150,15 @@ public class StravaSyncService {
         if (connection == null) {
             return;
         }
+        // Nothing destructive runs in here any more. A deletion or a revocation is queued like an
+        // update, and the poller confirms it against Strava's API before acting: the body of an
+        // unsigned request is a hint, and the API answer is the authority (security audit of
+        // September 2026, A-1). The 48 hours the API Agreement allows for a deletion are far more
+        // than the queue needs.
         if ("athlete".equals(objectType)) {
             if (authorizationWithdrawn) {
-                forget(connection, "authorization withdrawn on Strava");
+                String key = sha256(athleteId + ":" + DEAUTHORIZE + ":" + eventTime);
+                queue.enqueue(key, athleteId, athleteId, DEAUTHORIZE);
             }
             return;
         }
@@ -157,11 +167,7 @@ public class StravaSyncService {
         }
         String key = sha256(athleteId + ":" + objectId + ":" + aspectType + ":" + eventTime);
         if ("delete".equals(aspectType)) {
-            // Locale e definitivo: si fa qui, e la riga si scrive solo per riconoscere il doppione.
-            if (queue.enqueue(key, athleteId, objectId, aspectType)) {
-                deleteImported(connection.userId(), objectId);
-                queue.done(key);
-            }
+            queue.enqueue(key, athleteId, objectId, aspectType);
             return;
         }
         if (!"create".equals(aspectType) && !"update".equals(aspectType)) {
@@ -188,10 +194,59 @@ public class StravaSyncService {
     public void importQueued(long athleteId, long objectId, String aspectType) {
         StravaConnection connection = connections.findByAthleteId(athleteId)
                 .orElseThrow(() -> new IllegalStateException("no Strava connection for this athlete"));
+        if (DEAUTHORIZE.equals(aspectType)) {
+            forgetIfRevoked(connection);
+            return;
+        }
+        if ("delete".equals(aspectType)) {
+            deleteIfGoneOnStrava(connection, objectId);
+            return;
+        }
         if ("update".equals(aspectType)) {
             deleteImported(connection.userId(), objectId);
         }
         syncConnection(connection, objectId);
+    }
+
+    /**
+     * Deletes our copy only once Strava confirms the activity is gone.
+     *
+     * <p>The authoritative read is the activity itself, with the athlete's own token: a 404 means
+     * the deletion is real; an answer that still carries the activity means the event did not
+     * come from Strava, and nothing is touched. Anything else is a transient failure the poller
+     * retries.
+     */
+    private void deleteIfGoneOnStrava(StravaConnection connection, long activityId) {
+        try {
+            client.activity(validAccessToken(connection), activityId);
+        } catch (org.springframework.web.client.HttpClientErrorException.NotFound gone) {
+            deleteImported(connection.userId(), activityId);
+            return;
+        }
+        securityLog.warn("Strava delete event not confirmed by the API, ignored athleteId={} activityId={}",
+                connection.athleteId(), activityId);
+    }
+
+    /**
+     * Forgets the athlete only once Strava confirms the authorisation is gone.
+     *
+     * <p>A revoked grant answers the token refresh or any authenticated call with 401; a grant that
+     * still works means the event did not come from Strava, and nothing is deleted.
+     */
+    private void forgetIfRevoked(StravaConnection connection) {
+        try {
+            client.activities(validAccessToken(connection), Instant.now());
+        } catch (org.springframework.web.client.HttpClientErrorException.Unauthorized
+                 | org.springframework.web.client.HttpClientErrorException.Forbidden revoked) {
+            forget(connection, "authorization withdrawn on Strava");
+            return;
+        } catch (org.springframework.web.client.HttpClientErrorException.BadRequest refusedRefresh) {
+            // A refresh with a revoked grant is answered 400 by Strava's token endpoint.
+            forget(connection, "authorization withdrawn on Strava");
+            return;
+        }
+        securityLog.warn("Strava deauthorization event not confirmed by the API, ignored athleteId={}",
+                connection.athleteId());
     }
 
     /**

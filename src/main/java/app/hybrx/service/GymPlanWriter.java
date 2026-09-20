@@ -161,7 +161,14 @@ public class GymPlanWriter {
         if (!budget.tryAcquireCallSlot()) {
             return Draft.problem("plan.write.error.busy");
         }
-        UUID callId = budget.recordCall(userId, "gym-plan");
+        // The gate that decides, as one step under the athlete's lock: the pre-check above is
+        // for the fast refusal and its message. Security audit of September 2026, M-7.
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "gym-plan");
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return Draft.problem("plan.write.error.busy");
+        }
+        UUID callId = reservation.callId();
 
         long start = System.currentTimeMillis();
         String reply;

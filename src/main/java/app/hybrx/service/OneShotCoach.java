@@ -127,7 +127,15 @@ public class OneShotCoach {
         if (!budget.tryAcquireCallSlot()) {
             return GymCoachReply.unavailable(errorKeys.busy());
         }
-        UUID callId = budget.recordCall(userId, feature);
+        // The gate that decides, under the athlete's lock (security audit of September 2026, M-7).
+        AiBudgetGuard.Reservation reservation = athleteInitiated
+                ? budget.reserve(userId, feature)
+                : budget.reserveAdvice(userId, feature);
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return GymCoachReply.unavailable(errorKeys.busy());
+        }
+        UUID callId = reservation.callId();
         long start = System.currentTimeMillis();
         try {
             // The language instruction is added here rather than by each caller, so no feature can

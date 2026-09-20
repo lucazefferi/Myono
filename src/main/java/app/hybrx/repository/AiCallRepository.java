@@ -94,6 +94,13 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * @param limit how many rows this call may delete at most
      * @return how many it actually deleted, so the caller knows whether to come back
      */
+    /** Tokens spent by everybody since the instant, null-safe: a failed call cost none. */
+    @Query("""
+            SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)
+            FROM AiCall c WHERE c.createdAt > :since
+            """)
+    long sumTokensSince(@Param("since") Instant since);
+
     @Modifying
     @Transactional
     @Query(value = """
