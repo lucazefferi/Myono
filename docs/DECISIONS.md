@@ -10088,16 +10088,20 @@ le pastiglie — e poi un ibrido delle ultime due, che è quello che è stato im
   una per una vuol dire quattro righe che dicono la stessa cosa.
 - **Quando cambiano, la tabella si apre.** Una piramide ha davvero qualcosa da dire riga per riga,
   e lì la colonna REC torna dentro.
-- **Il recupero uguale si dice una volta**, nella pastiglia accanto al titolo. Diverso, sparisce da
-  lì e torna colonna.
+- **Il recupero ha la sua colonna, sempre.** Per un giro, quando era uguale su tutte, usciva dalla
+  riga e diventava una pastiglia accanto al titolo — «REC 90S» — cioè un numero senza etichetta, in
+  un posto diverso da quello dove si leggono gli altri due: *"quando hanno lo stesso recupero
+  comunque deve essere esplicito"*. Adesso le due forme, la riga collassata e la tabella, hanno le
+  stesse quattro colonne, e la pastiglia non c'è più: direbbe lo stesso numero due volte, ed era
+  l'unica delle due volte senza etichetta.
 - **La nota sta dietro a «Come si esegue»**: si legge una volta, il giorno che la scheda arriva, e
   poi occuperebbe metà della riga per mesi.
 
 **Un pizzico di colore**, chiesto così: *"deve sembrare più app per cellulare"*. Il numero
 dell'esercizio in un disco in accento — dice l'ordine, che è l'unica cosa che la lista non diceva —,
-un filetto in accento sul fianco sinistro della riga, la pastiglia del recupero e il `4×`. Un bordo
-intero in accento avrebbe fatto quattro riquadri che gridano; un filetto da tre pixel dice «questa è
-una riga di questa applicazione» e lascia il resto tranquillo.
+un filetto in accento sul fianco sinistro della riga e il `4×`. Un bordo intero in accento avrebbe
+fatto quattro riquadri che gridano; un filetto da tre pixel dice «questa è una riga di questa
+applicazione» e lascia il resto tranquillo.
 
 **La regola del collasso sta in Java**, non in due `th:if` incrociati dentro al template: è la
 stessa domanda che si fanno già `describeSets` e `uniformRestSeconds`, e la terza copia sarebbe

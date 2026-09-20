@@ -62,6 +62,30 @@ class ThePlanIsReadUntilYouEditItTest {
     }
 
     /**
+     * Il recupero si legge sempre allo stesso modo, anche quando è uguale su tutte le serie.
+     *
+     * <p>Quando lo era, usciva dalla riga e diventava una pastiglia accanto al titolo — «REC 90S» —
+     * cioè un numero senza etichetta, in un posto diverso da quello dove si leggono gli altri due:
+     * <i>"quando hanno lo stesso recupero comunque deve essere esplicito"</i>. Adesso le due forme,
+     * la riga collassata e la tabella, hanno le stesse quattro colonne.
+     */
+    @Test
+    @DisplayName("il recupero ha la sua colonna in tutte e due le forme")
+    void theRestIsAlwaysAColumn() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        int card = markup.indexOf("class=\"card plan-read\"");
+        String readCard = markup.substring(card, markup.indexOf("data-plan-edit-dialog"));
+
+        assertThat(readCard.split("#\\{plan\\.read\\.restShort\\}", -1).length - 1)
+                .as("una volta nella riga collassata e una nella tabella")
+                .isEqualTo(2);
+        assertThat(readCard)
+                .as("la pastiglia accanto al titolo non c'e' piu': direbbe lo stesso numero due"
+                        + " volte, ed e' l'unica delle due che non ha un'etichetta")
+                .doesNotContain("plan-read-rest");
+    }
+
+    /**
      * «Stesso stile stessi font» vuol dire lo stesso foglio di stile, non una copia: le classi del
      * check-up portano la misura, il raggio in alto, l'animazione dal basso e il fondo appoggiato al
      * bordo inferiore. Due copie sarebbero due fogli che divergono al primo che ne tocca uno.

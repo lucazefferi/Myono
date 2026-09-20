@@ -251,11 +251,18 @@
                     <span class="plan-read-index" aria-hidden="true"
                           th:text="${ex.count}">1</span>
                     <span class="plan-read-name" th:text="${exercise.name()}">Panca piana</span>
-                    <span class="plan-read-rest" th:if="${exercise.uniformRestSeconds() != null}"
-                          th:text="#{plan.read.restEvery(${exercise.uniformRestSeconds()})}">Rec 90s</span>
                 </span>
 
-                <!--/* Le serie uguali: una riga sola, con il moltiplicatore in accento. */-->
+                <!--/*
+                  Le serie uguali: una riga sola, con il moltiplicatore in accento.
+
+                  IL RECUPERO C'E' ANCHE QUI, con la sua colonna: "quando hanno lo stesso recupero
+                  comunque deve essere esplicito". Prima, quando era uguale su tutte, usciva dalla
+                  riga e diventava una pastiglia accanto al titolo - "REC 90S" - cioe' un numero
+                  senza etichetta in un posto diverso da quello dove si leggono gli altri due. La
+                  pastiglia non c'e' piu': cosi' le due forme, la riga sola e la tabella, hanno le
+                  stesse quattro colonne e il recupero si legge sempre allo stesso modo.
+                */-->
                 <span class="plan-read-grid plan-read-grid-one"
                       th:if="${exercise.hasUniformSets()}">
                     <span class="plan-read-lbl"></span>
@@ -263,12 +270,18 @@
                     <span class="plan-read-lbl"
                           th:text="${exercise.uniformWeightKg() != null}
                                    ? #{plan.field.weight} : #{plan.read.load}">Kg</span>
+                    <span class="plan-read-lbl" th:text="#{plan.read.restShort}">Rec</span>
                     <span class="plan-read-times"
                           th:text="${exercise.sets().size()} + '×'">4×</span>
                     <span class="plan-read-value" th:text="${exercise.sets().get(0).reps()}">8</span>
                     <span class="plan-read-value"
                           th:text="${exercise.uniformWeightKg() != null}
                                    ? ${exercise.uniformWeightKg()} : #{plan.read.bodyweight}">60</span>
+                    <!--/* Recupero uguale su tutte: il numero. Uguale a "non ce n'e' nessuno" non
+                         e' la stessa cosa, quindi li' resta il trattino. */-->
+                    <span class="plan-read-value"
+                          th:text="${exercise.uniformRestSeconds() != null}
+                                   ? ${exercise.uniformRestSeconds()} + 's' : '—'">90s</span>
                 </span>
 
                 <!--/* Le serie diverse: la tabella, recupero compreso. */-->

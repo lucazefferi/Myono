@@ -6579,21 +6579,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   line-height: 1.25;
   color: var(--ink);
 }
-/* Il recupero detto una volta, in una pastiglia: vale per tutte le serie, e ripeterlo quattro
-   volte era meta' della ripetizione che questa riga aveva. */
-.plan-read-rest {
-  flex: 0 0 auto;
-  padding: 3px 9px;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  color: var(--accent-text);
-  font-family: var(--cond);
-  font-size: 11px;
-  letter-spacing: .6px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
 /* Le colonne: strette quanto il loro contenuto e allineate a sinistra, non sparse sulla riga.
    Quattro colonne a 1fr su un telefono mettono "8" e "60" a mezzo schermo di distanza, e l'occhio
    deve attraversare il vuoto per mettere insieme una serie. */
@@ -6605,7 +6590,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   font-size: 14px;
   color: var(--ink);
 }
-.plan-read-grid-one { grid-template-columns: auto auto auto; }
+/* Quattro colonne come la tabella: la riga collassata dice le stesse cose, il recupero compreso. */
+.plan-read-grid-one { grid-template-columns: auto auto auto auto; }
 .plan-read-grid-all { grid-template-columns: auto auto auto auto; }
 .plan-read-lbl {
   font-family: var(--cond);
