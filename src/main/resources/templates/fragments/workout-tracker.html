@@ -274,12 +274,18 @@
           campi sono piatti e ripetuti (setReps, setWeightKg, setRestSeconds), quindi aggiungere o
           togliere una riga non rinumera niente.
 
-          E LA SCELTA, subito: "devo poter decidere se aggiungerlo alla scheda o solo per questa
-          volta". Spuntata, la voce nasce anche nella scheda e la riga di oggi le viene collegata -
-          che e' anche cio' che impedisce alla domanda di fine allenamento di richiederlo una
-          seconda volta. Non spuntata, resta di oggi, e quella domanda lo offrira' comunque alla
-          fine: e' la strada per chi decide dopo, ed e' il motivo per cui il valore predefinito e'
-          questo.
+          E NESSUNA CASELLA "aggiungilo anche alla scheda". C'e' stata, per "devo poter decidere
+          se aggiungerlo alla scheda o solo per questa volta", e chiedeva esattamente la domanda che
+          la riga qui sotto promette per la fine: "alla fine ti chiederemo quali di questi tenere
+          nella scheda, che senso ha avere la checkbox se tanto lo scelgo dopo?". Nessuno. Chiesta
+          due volte, una domanda sola: l'atleta che sta per fare la serie non sa ancora se quella
+          sostituzione la terra', e a fine allenamento lo sa - percio' la scelta sta li', dove
+          .session-adopt le offre tutte insieme, gia' spuntate.
+
+          Era anche una risposta che si mangiava la domanda: la voce spuntata nasceva collegata alla
+          scheda, quindi spariva dall'elenco di fine allenamento mentre il cartello "tieni questi?"
+          restava - la domanda compariva sopra un elenco vuoto. Tolta la casella, i due conti sono
+          di nuovo lo stesso conto.
         */-->
         <form class="session-add-form" data-session-add-exercise
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
@@ -317,19 +323,6 @@
                 </div>
             </template>
 
-            <!--/* La forma che le caselle hanno gia' in questa applicazione: un <div> con dentro
-                 il quadratino e una <label for>. Avvolgendo tutto in una <label> la frase prendeva
-                 lo stile globale delle etichette - condensata, maiuscola, spaziata - e si leggeva
-                 come un'insegna invece che come una scelta. E' la trappola scritta in CLAUDE.md:
-                 un elemento preso dal vocabolario dei moduli per un lavoro che non e' quello di un
-                 modulo deve rimettere a posto la regola globale, e .checkbox-row label lo fa
-                 gia'. */-->
-            <div class="checkbox-row session-add-keep">
-                <input type="checkbox" id="add-into-plan" name="intoPlan" value="true">
-                <label for="add-into-plan"
-                       th:text="#{session.exercise.alsoInPlan}">Keep it in the schedule too</label>
-            </div>
-
             <button class="btn btn-secondary" type="submit"
                     th:text="#{session.exercise.addSubmit}">Add</button>
         </form>
@@ -351,7 +344,33 @@
           Two forms, each posting where its label says. Nothing is shared, so nothing can be
           overridden by accident.
         */-->
-        <form class="session-note" data-autosave
+        <!--/*
+          A SEDUTA FINITA LA NOTA E' TESTO: "note della sessione non deve essere una input ma solo
+          il testo che eventualmente ho messo prima di chiudere la sessione". Il campo restava
+          disegnato anche dopo - riquadro, bordo acceso, "C'e' qualcosa da ricordare di oggi?" -
+          cioe' un invito a scrivere su un allenamento che non accetta piu' niente: readonly si
+          vede solo provando a scriverci.
+
+          E quando non c'e' nessuna nota non si disegna niente: il riquadro vuoto era tutto quello
+          che diceva "qui non hai scritto niente", e non era una cosa che valesse un terzo di
+          schermo nel riepilogo. Le note scritte invece restano - stessa scelta della nota per
+          esercizio qui sotto: sono nel database, le legge anche il coach, e toglierle dallo schermo
+          perche' non se ne scrivono di nuove vorrebbe dire far sparire quello che era gia' stato
+          detto.
+        */-->
+        <div class="session-note session-note-done"
+             th:if="${workout.isFinished() and !#strings.isEmpty(workout.notes())}">
+            <!--/* .microlbl e non solo una classe nuova: l'etichetta sopra al campo e' una
+                 <label>, e le <label> di questa applicazione sono maiuscole condensate. Un <span>
+                 non prende quella regola, e la stessa riga sarebbe cambiata d'aspetto passando da
+                 una seduta in corso a una finita - due schermate della stessa cosa che non si
+                 assomigliano piu'. */-->
+            <span class="microlbl session-note-title"
+                  th:text="#{session.notes.label}">Session note</span>
+            <p class="session-note-text" th:text="${workout.notes()}">Felt strong today.</p>
+        </div>
+
+        <form class="session-note" data-autosave th:unless="${workout.isFinished()}"
               th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
               hx-swap="none" hx-disabled-elt="unset">
@@ -363,7 +382,7 @@
                  ancestor but never the verb, so a blur trigger with no hx-post of its own fires
                  nothing and the note is silently never saved. */-->
             <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
-                      th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"
+                      th:text="${workout.notes()}"
                       th:attr="placeholder=#{session.notes.placeholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
                       hx-trigger="blur changed"></textarea>
@@ -377,7 +396,6 @@
               all'azione di questo modulo, che e' /notes e nient'altro.
             */-->
             <button class="btn btn-secondary" type="submit"
-                    th:unless="${workout.isFinished()}"
                     th:text="#{session.notes.save}">Save note</button>
         </form>
 

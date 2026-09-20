@@ -434,14 +434,13 @@ class TrackerSetRowTest {
                 .contains("fragments/workout-tracker :: addedSetFields")
                 .as("e lo stampo che lo script clona per una riga in piu'")
                 .contains("data-session-add-set-template")
-                .as("la scelta, che non spuntata vuol dire solo per oggi")
-                .contains("name=\"intoPlan\"")
-                .as("e ha la forma che le caselle hanno gia' qui dentro: un <div> con il quadratino"
-                        + " e una <label for>. Avvolgendo tutto in una <label>, la frase prende lo"
-                        + " stile globale delle etichette - condensata, maiuscola - e si legge come"
-                        + " un'insegna invece che come una scelta")
-                .contains("<div class=\"checkbox-row session-add-keep\">")
-                .contains("<label for=\"add-into-plan\"");
+                // Assenza, e ristretta al modulo: piu' in la' nella pagina le caselle ci sono
+                // davvero, sono quelle di fine allenamento, ed e' esattamente il punto.
+                .as("e NESSUNA casella \"tienilo anche nella scheda\": quella domanda la fa il"
+                        + " cartello di fine allenamento, e farla due volte non serve a niente -"
+                        + " \"alla fine ti chiederemo quali di questi tenere nella scheda, che"
+                        + " senso ha avere la checkbox se tanto lo scelgo dopo?\"")
+                .doesNotContain("type=\"checkbox\"");
 
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
         assertThat(cssRule(css, ".session-add-form {"))
@@ -449,9 +448,7 @@ class TrackerSetRowTest {
                         + " sommati al passo sono quello che lo faceva sembrare una box a caso")
                 .contains("display: grid")
                 .contains("gap:");
-        assertThat(css)
-                .as("e quei margini si azzerano qui, invece di sommarsi")
-                .contains(".session-add-form > .checkbox-row { margin: 0;");
+
 
         // FUORI dal frammento della carta, e per un giro ci e' stato dentro: un th:fragment rende
         // tutto quello che ha dentro, quindi questi campi comparivano sotto a OGNI esercizio -

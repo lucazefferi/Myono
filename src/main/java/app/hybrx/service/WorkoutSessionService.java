@@ -420,18 +420,20 @@ public class WorkoutSessionService {
      * per ogni altra riga di quella schermata. Il piano resta vuoto perché un esercizio che la
      * scheda non nomina non ha un piano da cui discostarsi.
      *
-     * <p><b>E si decide subito se tenerlo</b>: <i>"devo poter decidere se aggiungerlo alla scheda o
-     * solo per questa volta"</i>. Con {@code intoPlan} la voce viene creata anche nella scheda di
-     * questa seduta e la riga ci viene collegata, che è anche ciò che impedisce alla domanda di
-     * fine allenamento di richiederlo una seconda volta. Senza, resta di questa seduta soltanto — e
-     * quella domanda lo offrirà comunque alla fine, che è la strada per chi decide dopo.
+     * <p><b>Se tenerlo nella scheda non si decide qui</b>: lo chiede {@link #adoptIntoPlan} alla
+     * fine dell'allenamento, per tutti insieme. C'è stata una casella <i>"aggiungilo anche alla
+     * scheda"</i> in cima a questo modulo, e chiedeva la stessa identica domanda: <i>"alla fine ti
+     * chiederemo quali di questi tenere nella scheda, che senso ha avere la checkbox se tanto lo
+     * scelgo dopo?"</i>. Nessuno — e prima di essere inutile era sbagliata, perché la voce spuntata
+     * nasceva già collegata alla scheda e spariva dall'elenco di fine allenamento senza spegnere la
+     * domanda, che compariva sopra un elenco vuoto.
      *
      * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
      *         already holds as many exercises as one workout may
      */
     @Transactional
     public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name,
-            List<SetFields> sets, boolean intoPlan) {
+            List<SetFields> sets) {
         String cleanName = clean(name, 120);
         if (cleanName == null) {
             return Optional.empty();
@@ -453,38 +455,9 @@ public class WorkoutSessionService {
                         added.addUnplannedSet(ids.newId(), clean(row.reps(), 20),
                                 row.weightKg(), row.restSeconds());
                     }
-                    if (intoPlan) {
-                        keepInPlan(userId, session, added);
-                    }
                     return added.getId();
                 });
     }
-
-    /**
-     * Mette l'esercizio appena aggiunto anche nella scheda, e ci collega la riga della seduta.
-     *
-     * <p>Lo stesso lavoro che fa {@code adopt} alla fine dell'allenamento, chiesto all'inizio: la
-     * voce nuova nel piano, le stesse serie, e il collegamento — che è ciò per cui alla fine non
-     * viene richiesto di tenerlo una seconda volta. Se la seduta non nasce da una scheda non c'è
-     * niente a cui aggiungerlo, e l'esercizio resta di questa seduta.
-     */
-    private void keepInPlan(UUID userId, WorkoutSession session, WorkoutExerciseLog added) {
-        if (session.getPlanId() == null) {
-            return;
-        }
-        plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
-            var planExercise = plan.addExercise(ids.newId(), added.getExerciseName(), null);
-            for (WorkoutSetLog set : added.getSets()) {
-                planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
-                        set.getRestSeconds());
-            }
-            added.linkToPlanExercise(planExercise.getId());
-            plan.touch();
-            log.info("Exercise added during workout {} kept in schedule {}",
-                    session.getId(), plan.getId());
-        });
-    }
-
 
     /**
      * Removes an exercise from the workout in progress.
@@ -905,7 +878,6 @@ public class WorkoutSessionService {
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {
         return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
                 exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
-                exercise.getPlanExerciseId() != null,
                 exercise.getCoachRaiseStepKg(), exercise.isRaisePending(),
                 exercise.getSets().stream().map(WorkoutSessionService::toView).toList());
     }

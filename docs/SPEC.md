@@ -434,6 +434,17 @@ informativo senza vendor lock-in.
 > E poi la possibilità di aggiungere una serie durante la seduta è stata tolta del tutto, insieme
 > alla nota per esercizio: *"togli la possibilità di aggiungere una serie mentre la scheda è in
 > esecuzione e la nota"*. Le note già scritte restano leggibili su una seduta finita.
+- **[v1.4] (2026-09-25) Un esercizio aggiunto in palestra si tiene o no alla fine, non prima.** Il
+  modulo che lo aggiunge durante la seduta chiede il nome e le sue serie, e nient'altro: se debba
+  restare nella scheda lo chiede il cartello di fine allenamento, che li offre tutti insieme. C'è
+  stata una casella «aggiungilo anche alla scheda» su quel modulo, per mezza giornata — *"alla fine
+  ti chiederemo quali di questi tenere nella scheda, che senso ha avere la checkbox se tanto lo
+  scelgo dopo?"*. Nello storico l'esercizio resta segnato come aggiunto durante l'allenamento anche
+  dopo essere stato tenuto.
+- **[v1.4] (2026-09-25) A seduta finita la nota della seduta è testo, non un campo**: si legge
+  quello che era stato scritto prima di chiudere, e se non era stato scritto niente non compare
+  niente — *"note della sessione non deve essere una input ma solo il testo che eventualmente ho
+  messo prima di chiudere la sessione"*.
 - **[v1.4] «Aggiungi esercizio» crea la carta e basta**: «Nuovo esercizio» con dentro una serie
   vuota, da aprire e correggere dove si corregge tutto il resto della scheda. Non c'è nessun modulo
   da compilare prima.

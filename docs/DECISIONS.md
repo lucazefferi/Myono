@@ -10477,6 +10477,9 @@ si sta per fare, la spunta la mette l'atleta quando la serie è andata, e un ese
 non nomina non ha un piano da cui discostarsi — seminarlo con quello che si è appena fatto lo
 farebbe leggere come «eseguito alla lettera», che è l'opposto di vero.
 
+> **Superato dalla voce (94):** la casella non c'è più. La scelta si fa una volta sola, alla fine
+> dell'allenamento. Il paragrafo qui sotto racconta com'era.
+
 **La scelta è una casella, e non spuntata vuol dire «solo per oggi».** Un browser non manda una
 casella non spuntata, quindi l'assenza *è* la risposta, ed è quella conservativa: la domanda di fine
 allenamento — *"alla fine un messaggio deve chiedermi di spuntare gli esercizi nuovi che voglio
@@ -10537,3 +10540,55 @@ La casella ha ripreso la forma che le caselle hanno già in questa applicazione 
 quadratino e una `<label for>` — e non una `<label>` che avvolge tutto: avvolgendo, la frase prendeva
 lo stile globale delle etichette (condensata, maiuscola, spaziata) e si leggeva come un'insegna
 invece che come una scelta. È la trappola già scritta in `CLAUDE.md`, pagata un'altra volta.
+
+---
+
+## 2026-09-25 (94) — Una domanda sola, e una nota che a fine seduta è testo
+
+### La casella «aggiungilo anche alla scheda» è sparita
+
+*"Alla fine ti chiederemo quali di questi tenere nella scheda, c'è scritto questo, quindi che senso
+ha avere la checkbox? Se tanto lo scelgo dopo."*
+
+Nessuno. Sul modulo che aggiunge un esercizio in palestra c'era una casella «aggiungilo anche alla
+scheda» (voce 93), e due righe sotto c'era già scritto che la domanda sarebbe arrivata alla fine
+dell'allenamento — perché arriva: `.session-adopt` li elenca tutti insieme, già spuntati, ed esiste
+da prima. La stessa domanda due volte, a distanza di un dito.
+
+E chiesta nel momento peggiore. Chi sta per fare la serie non sa ancora se quella sostituzione la
+terrà; a fine allenamento lo sa. Una scelta va chiesta quando c'è la risposta.
+
+**Prima di essere inutile era sbagliata.** La voce spuntata nasceva già collegata al piano, e una
+riga collegata spariva dall'elenco di fine allenamento — ma non spegneva la domanda, che si legge da
+un conto diverso (`WorkoutSession.awaitingAdoption()`, sul modello, senza quel filtro). Risultato: il
+cartello «tieni questi nella scheda?» sopra un elenco vuoto. Due conti che dovevano essere lo stesso
+conto e non lo erano; adesso lo sono, e il commento su `addedExercises()` dice perché non vanno più
+divisi.
+
+Con la casella se ne vanno il parametro `intoPlan`, il metodo `keepInPlan` che duplicava il lavoro
+dell'adozione, il campo `alreadyInPlan` della vista, la chiave `session.exercise.alsoInPlan` e una
+regola di foglio di stile. Aggiungere un esercizio adesso non scrive niente nella scheda: quello lo
+fa solo la risposta di fine allenamento.
+
+### La nota di una seduta finita è testo
+
+*"Note della sessione non deve essere una input ma solo il testo che eventualmente ho messo prima di
+chiudere la sessione."*
+
+Nel riepilogo restava disegnato il campo: riquadro, bordo acceso, e dentro *"C'è qualcosa da
+ricordare di oggi?"* — un invito a scrivere su un allenamento che non accetta più niente. Era
+`readonly`, che è una proprietà che si scopre solo provando a scriverci. E quando la nota non c'era,
+il riquadro vuoto era tutto quello che diceva «qui non hai scritto niente»: un terzo di schermo per
+un'informazione che non serve.
+
+Adesso, a seduta finita: se una nota c'è si legge come testo, con la stessa etichetta di prima; se
+non c'è non si disegna niente. È la scelta già presa per la nota del singolo esercizio — quelle
+scritte restano leggibili, perché sono nel database e le legge anche il coach.
+
+L'etichetta porta `.microlbl` e non solo una classe nuova: sopra al campo è una `<label>`, e in
+questa applicazione le `<label>` sono maiuscole condensate. Un `<span>` quella regola non la prende,
+e la stessa riga avrebbe cambiato aspetto passando dalla seduta in corso a quella finita.
+
+`TheNoteOfAFinishedSessionTest` **rende** il tracker invece di leggerlo: quello che si vuole sapere è
+cosa arriva nella pagina, e un `th:unless` letto nel sorgente non lo dice — una condizione sbagliata
+renderebbe comunque il campo, e il template continuerebbe a contenere la riga giusta.

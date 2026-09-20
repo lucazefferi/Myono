@@ -23,14 +23,16 @@ public record WorkoutSessionView(UUID id, UUID planId, String planName,
         return exercises.stream().filter(WorkoutExerciseLogView::wasTrained).toList();
     }
 
-    /** The exercises added mid-workout, which the prompt at the end offers to keep. */
+    /**
+     * The exercises added mid-workout, which the prompt at the end offers to keep.
+     *
+     * <p>Lo stesso conto che fa {@code WorkoutSession.awaitingAdoption()} per decidere se mostrare
+     * quel cartello. Deve restare lo stesso: quando qui c'era un filtro in piu' - salta quelli gia'
+     * collegati alla scheda, per la casella "aggiungila anche alla scheda" che stava sul modulo di
+     * aggiunta - la domanda si accendeva su un elenco vuoto.
+     */
     public List<WorkoutExerciseLogView> addedExercises() {
-        // Aggiunto in palestra E non gia' finito nella scheda: chi ha scelto "aggiungila anche alla
-        // scheda" mentre si allenava non se lo deve sentire richiedere alla fine.
-        return exercises.stream()
-                .filter(WorkoutExerciseLogView::addedDuringSession)
-                .filter(exercise -> !exercise.alreadyInPlan())
-                .toList();
+        return exercises.stream().filter(WorkoutExerciseLogView::addedDuringSession).toList();
     }
 
     /**

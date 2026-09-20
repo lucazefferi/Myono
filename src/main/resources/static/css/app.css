@@ -3323,7 +3323,6 @@ input.session-box:focus {
   gap: 14px;
   margin-top: 12px;
 }
-.session-add-form > .checkbox-row { margin: 0; min-height: 0; padding: 0; align-items: center; }
 .session-add-form > .btn { width: 100%; margin: 0; }
 .session-add-form .plan-create-set-block { gap: 8px; }
 /* La prima riga di serie non ha niente sopra da cui staccarsi: il passo della griglia basta. */
@@ -3670,7 +3669,10 @@ input.session-box:focus {
 .session-when-hint { margin: 8px 0 0; font-size: 12.5px; }
 
 .session-note { margin-top: 14px; }
-.session-note label, .session-note-readonly { display: block; margin-bottom: 6px; font-size: 13px; color: var(--mut); }
+.session-note label, .session-note-title, .session-note-readonly { display: block; margin-bottom: 6px; font-size: 13px; color: var(--mut); }
+/* La nota di una seduta finita: testo, non un campo. Il colore e' quello della pagina e non
+   il grigio dell'etichetta sopra - sono due cose diverse e devono leggersi come tali. */
+.session-note-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
 .session-note textarea { width: 100%; resize: vertical; }
 
 /* The coach's comment: same tone as a chat bubble from the coach, because it is

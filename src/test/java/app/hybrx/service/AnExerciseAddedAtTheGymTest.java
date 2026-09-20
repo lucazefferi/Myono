@@ -89,7 +89,7 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("nasce con le serie scritte nel modulo, non spuntate")
     void itIsBornWithTheSetsThatWereTypedIn() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10", "8"), false);
+        service.addExercise(athlete, sessionId, "Lat machine", sets("10", "8"));
 
         WorkoutExerciseLog exercise = added();
         assertThat(exercise.getExerciseName()).isEqualTo("Lat machine");
@@ -107,7 +107,7 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("e senza un piano da cui discostarsi")
     void itHasNoPlannedFiguresToDeviateFrom() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"), false);
+        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
 
         assertThat(added().getSets().get(0).getPlannedReps()).isNull();
         assertThat(added().getSets().get(0).getPlannedWeightKg()).isNull();
@@ -118,20 +118,27 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("senza nessuna riga scritta, una serie vuota")
     void withoutRowsItStillGetsOne() {
-        service.addExercise(athlete, sessionId, "Lat machine", List.of(), false);
+        service.addExercise(athlete, sessionId, "Lat machine", List.of());
 
         assertThat(added().getSets()).hasSize(1);
         assertThat(added().getSets().get(0).getReps()).isNull();
     }
 
     /**
-     * «Solo per questa volta»: nella scheda non finisce niente, e la domanda di fine allenamento lo
-     * offrirà comunque — è la strada per chi decide dopo.
+     * <b>Aggiungerlo non tocca la scheda</b>, e non c'è nessuna casella che lo faccia: se tenerlo o
+     * no lo chiede il cartello di fine allenamento, per tutti insieme. C'è stata una casella
+     * «aggiungilo anche alla scheda» su quel modulo, e chiedeva la stessa identica cosa —
+     * <i>"alla fine ti chiederemo quali di questi tenere nella scheda, che senso ha avere la
+     * checkbox se tanto lo scelgo dopo?"</i>.
+     *
+     * <p>Prima di essere inutile era sbagliata: la voce spuntata nasceva già collegata al piano, e
+     * una riga collegata spariva dall'elenco di fine allenamento senza spegnere la domanda — il
+     * cartello «tieni questi?» compariva sopra un elenco vuoto.
      */
     @Test
-    @DisplayName("solo per oggi: la scheda non cambia, e la domanda alla fine resta")
-    void onlyForTodayLeavesTheScheduleAlone() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"), false);
+    @DisplayName("aggiungerlo non scrive niente nella scheda: quello lo chiede la fine")
+    void addingItLeavesTheScheduleAlone() {
+        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
 
         assertThat(plan.getExercises()).hasSize(1);
         assertThat(added().getPlanExerciseId())
@@ -140,38 +147,43 @@ class AnExerciseAddedAtTheGymTest {
     }
 
     /**
-     * «Aggiungilo anche alla scheda»: la voce nasce nel piano con le stesse serie, e la riga di oggi
-     * le viene collegata — che è anche ciò che impedisce alla domanda di fine allenamento di
-     * richiederlo una seconda volta.
-     */
-    @Test
-    @DisplayName("anche nella scheda: la voce nasce li', con le stesse serie, e non viene richiesto")
-    void keepingItWritesItIntoTheSchedule() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10", "8"), true);
-
-        assertThat(plan.getExercises()).hasSize(2);
-        var nuovo = plan.getExercises().get(1);
-        assertThat(nuovo.getName()).isEqualTo("Lat machine");
-        assertThat(nuovo.getSets()).hasSize(2);
-        assertThat(nuovo.getSets().get(0).getReps()).isEqualTo("10");
-        assertThat(added().getPlanExerciseId())
-                .as("collegato, quindi la domanda di fine allenamento non lo offre")
-                .isEqualTo(nuovo.getId());
-    }
-
-    /**
-     * <b>E nello storico resta scritto che era un esercizio aggiunto in palestra</b>, anche quando è
-     * stato tenuto: è come è nato, e non cambia più.
+     * <b>E nello storico resta scritto che era un esercizio aggiunto in palestra</b>, anche dopo che
+     * l'atleta ha risposto di sì alla domanda di fine allenamento: è come è nato, e non cambia più.
      */
     @Test
     @DisplayName("nello storico resta \"aggiunto durante l'allenamento\", anche se e' stato tenuto")
     void theHistoryKeepsSayingItWasAddedAtTheGym() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"), true);
+        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
+        session.finish();
+        service.adoptIntoPlan(athlete, sessionId, List.of(added().getId()));
 
         assertThat(added().isAddedDuringSession())
                 .as("collegato alla scheda, e comunque nato in palestra")
                 .isTrue();
-        assertThat(added().getPlanExerciseId()).isNotNull();
+        assertThat(added().getPlanExerciseId())
+                .as("tenuto: adesso la scheda ce l'ha")
+                .isNotNull();
+    }
+
+    /**
+     * <b>Il cartello e il suo elenco vengono dallo stesso conto</b>, e devono restare lo stesso.
+     *
+     * <p>Se comparire lo decide {@code WorkoutSession.awaitingAdoption()} e cosa elencare lo decide
+     * {@code WorkoutSessionView.addedExercises()}, basta un filtro in più da una parte sola per
+     * avere la domanda «tieni questi nella scheda?» sopra a un elenco vuoto. È successo: la
+     * casella «aggiungilo anche alla scheda» collegava subito la riga al piano, e una riga
+     * collegata spariva dall'elenco senza spegnere la domanda.
+     */
+    @Test
+    @DisplayName("il cartello di fine allenamento non compare mai sopra a un elenco vuoto")
+    void theQuestionAndItsListAgree() {
+        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
+        session.finish();
+
+        assertThat(session.awaitingAdoption())
+                .as("lo stesso conto di quello che l'elenco disegna")
+                .isEqualTo(!service.find(athlete, sessionId).orElseThrow()
+                        .addedExercises().isEmpty());
     }
 
     /** Un esercizio copiato dalla scheda all'avvio non lo è, e non deve diventarlo. */

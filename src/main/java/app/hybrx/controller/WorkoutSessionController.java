@@ -200,9 +200,8 @@ public class WorkoutSessionController {
      * — e non annidati: i nomi piatti non possono collidere con nient'altro che passi di qui, e non
      * c'è niente da rinumerare quando una riga viene aggiunta o tolta dal modulo.
      *
-     * <p>{@code intoPlan} è una casella: presente vuol dire «aggiungila anche alla scheda», assente
-     * «solo per oggi». Un browser non manda una casella non spuntata, quindi l'assenza <em>è</em>
-     * la risposta.
+     * <p>Non si decide qui se tenerlo nella scheda: lo chiede la domanda di fine allenamento, che
+     * esiste già e li offre tutti insieme. Una casella qui sarebbe la stessa domanda due volte.
      */
     @PostMapping("/sessions/{sessionId}/exercises")
     public String addExercise(@PathVariable UUID sessionId,
@@ -210,10 +209,9 @@ public class WorkoutSessionController {
             @RequestParam(name = "setReps", required = false) List<String> reps,
             @RequestParam(name = "setWeightKg", required = false) List<String> weights,
             @RequestParam(name = "setRestSeconds", required = false) List<String> rests,
-            @RequestParam(name = "intoPlan", required = false) String intoPlan,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name,
-                        SetFields.inParallel(reps, weights, rests), intoPlan != null)
+                        SetFields.inParallel(reps, weights, rests))
                 .orElse(null);
         return answer(sessionId, added, null, htmx, model);
     }
