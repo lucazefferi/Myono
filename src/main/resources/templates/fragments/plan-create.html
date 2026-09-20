@@ -54,32 +54,39 @@
         <input type="hidden" name="summary" th:value="${draft.summary()}">
     </div>
 
+    <!--/*
+      ---------- il nome e gli esercizi, in una schermata sola ----------
+
+      "Step due e tre li unirei insieme, inutile avere una schermata intera solo per il titolo."
+      Ed era vero: un passo che chiede una riga di testo e ha un suo titolo, una sua spiegazione e
+      due bottoni costa tre tocchi e un caricamento per una cosa che sta in un campo. Adesso il nome
+      e' il primo campo della schermata che fa la scheda, sopra agli esercizi - dove si vede mentre
+      si scrivono, invece che su una schermata che si e' gia' lasciata.
+
+      IL PASSO 3 E' DIVENTATO IL 2, e il numero dei passi lo conta lo script dal markup
+      (lastStep) invece di tenerlo scritto: qui e' appena servito.
+    */-->
     <fieldset class="plan-create-step" data-plan-create-step="2">
-        <legend class="plan-create-step-title" th:text="#{plan.createWizard.nameTitle}">
-            Schedule name
+        <legend class="plan-create-step-title" th:text="#{plan.createWizard.planTitle}">
+            Name and exercises
         </legend>
-        <p class="plan-create-step-copy" th:text="#{plan.createWizard.nameCopy}">
-            Give this workout a name you will recognise in the library.
-        </p>
-        <label class="plan-create-field">
+
+        <!--/* Il nome, senza piu' una schermata per se'. La spiegazione resta, sotto al campo e
+             piccola: e' un suggerimento su cosa scriverci, non l'argomento della pagina. */-->
+        <label class="plan-create-field plan-create-name">
             <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
             <input type="text" name="name" maxlength="120" required autocomplete="off"
                    th:value="${draft.name()}"
                    th:attr="placeholder=#{plan.createWizard.namePlaceholder},
                             aria-label=#{plan.field.name}">
         </label>
-        <div class="plan-create-nav">
-            <button class="btn btn-secondary" type="button" data-plan-create-back
-                    th:text="#{plan.add.back}">Back</button>
-            <button class="btn btn-primary" type="button" data-plan-create-next
-                    th:text="#{plan.add.next}">Next</button>
-        </div>
-    </fieldset>
+        <p class="plan-create-field-hint" th:text="#{plan.createWizard.nameCopy}">
+            Give this workout a name you will recognise in the library.
+        </p>
 
-    <fieldset class="plan-create-step" data-plan-create-step="3">
-        <legend class="plan-create-step-title" th:text="#{plan.createWizard.exerciseTitle}">
+        <h2 class="plan-create-step-subtitle" th:text="#{plan.createWizard.exerciseTitle}">
             Exercises
-        </legend>
+        </h2>
         <!--/* Due frasi, perché questo passo fa due cose diverse: su una scheda scritta a mano si
              compila, su una proposta si CORREGGE - ed è l'unica riga che dice che quello che c'è
              scritto è modificabile, invece che una risposta già data. */-->
@@ -155,6 +162,28 @@
                             <span class="plan-set-more-label"
                                   th:text="#{plan.set.add}">Add set</span>
                         </div>
+                        <!--/*
+                          ---------- il carico si puo' mettere dopo ----------
+
+                          "Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire
+                          il carico ora oppure la prima volta che la esegui»."
+
+                          La scatola dei chili e' vuota e non dice perche': su una proposta di Hybrx
+                          e' vuota di proposito - nessuno sa quanto solleva questo atleta - e su una
+                          scheda scritta a mano e' vuota perche' il carico della prima volta spesso
+                          si scopre sotto il bilanciere. In tutti e due i casi il campo vuoto si
+                          legge come una cosa lasciata a meta', e la scheda si conferma con il
+                          dubbio di averla fatta male.
+
+                          SOTTO LE TRE SCATOLE e dentro alla carta dell'esercizio, non una riga sola
+                          in cima alla pagina: la domanda nasce guardando la scatola dei chili, e un
+                          avviso che sta dodici esercizi piu' su quando la si guarda e' un avviso
+                          che non c'e'.
+                        */-->
+                        <p class="plan-create-load-later"
+                           th:text="#{plan.createWizard.loadLater}">
+                            You can set the load now, or the first time you run it.
+                        </p>
                     </div>
 
                     <div class="plan-create-remove-exercise-wrap">
@@ -225,6 +254,12 @@
                             <span class="plan-set-more-label"
                                   th:text="#{plan.set.add}">Add set</span>
                         </div>
+                        <!--/* Lo stesso promemoria della carta viva: un esercizio aggiunto a
+                             mano ha la scatola dei chili vuota come tutti gli altri. */-->
+                        <p class="plan-create-load-later"
+                           th:text="#{plan.createWizard.loadLater}">
+                            You can set the load now, or the first time you run it.
+                        </p>
                     </div>
 
                     <div class="plan-create-remove-exercise-wrap">

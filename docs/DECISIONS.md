@@ -10994,3 +10994,36 @@ Nello stesso giro, una prova rotta da un'aggiunta e non da un errore: `SharingAW
 il blocco del tasto «condividi» fino al **primo** `</th:block>` del file, che da oggi è quello
 dell'icona, venti righe più su. È la trappola già scritta in `CLAUDE.md` — *restringi il testo che
 cerchi alla cosa di cui stai parlando* — e la chiusura adesso si cerca a partire dall'apertura.
+
+### La creazione di una scheda perde un passo, e la scatola vuota dice perché
+
+Due richieste sulla stessa schermata, tutte e due su quello che costa all'atleta e non su cosa
+calcola il codice.
+
+**I passi erano tre e adesso sono due.** *"Step due e tre li unirei insieme, inutile avere una
+schermata intera solo per il titolo."* Il passo di mezzo chiedeva una riga di testo e aveva un suo
+titolo, una sua spiegazione e due bottoni: tre tocchi per una cosa che sta in un campo. Il nome è
+adesso il primo campo della schermata che fa la scheda, sopra agli esercizi — dove si vede mentre li
+si scrive, invece che su una schermata che si è già lasciata. La spiegazione («scegli un nome che
+riconoscerai subito nella lista») resta sotto al campo e piccola: è un suggerimento su cosa
+scriverci, non l'argomento della pagina.
+
+Tre cose si sono mosse insieme, e una l'ha trovata la suite: il numero dei passi lo conta lo script
+dal markup (`lastStep`) e quindi si è adattato da sé, ma **le percentuali della barra di avanzamento
+erano scritte a mano, una per tappa** — 33, 66, 100 — e nessuna delle tre si era accorta di niente.
+`PlanCreateWizardTest` le teneva in pari con i passi ed è andata in rosso chiedendo le altre due, che
+è esattamente il lavoro per cui era stata scritta.
+
+**E sotto ogni esercizio c'è scritto che il carico può aspettare.** *"Reminder sotto ogni esercizio
+prima di confermare scheda: «puoi inserire il carico ora oppure la prima volta che la esegui»."* La
+scatola dei chili è vuota e non diceva perché: su una proposta di Hybrx è vuota **di proposito** —
+nessuno sa quanto solleva questo atleta, ed è scritto anche nella riga sul costo — e su una scheda
+scritta a mano è vuota perché il carico della prima volta spesso si scopre sotto il bilanciere. In
+tutti e due i casi il campo vuoto si legge come una cosa lasciata a metà, e la scheda si conferma
+con il dubbio di averla fatta male.
+
+Sta **sotto le tre scatole, dentro la carta dell'esercizio**, e non in una riga sola in cima alla
+pagina: la domanda nasce guardando la scatola dei chili, e un avviso che sta dodici esercizi più su
+quando la si guarda è un avviso che non c'è. Ed è anche nello **stampo** che lo script clona, che è
+la metà che si dimentica: senza, un esercizio aggiunto a mano sarebbe l'unico della scheda a non
+averla, e la differenza non si vede finché non si preme «aggiungi esercizio».

@@ -408,6 +408,13 @@ informativo senza vendor lock-in.
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
+- **[v1.5] (2026-09-25) La creazione guidata ha due passi, non tre.** Il primo chiede come farla
+  (scriverla o farsela proporre), il secondo è la scheda: il nome è il primo campo della schermata
+  degli esercizi e non una schermata per sé — *"step due e tre li unirei insieme, inutile avere una
+  schermata intera solo per il titolo"*. E **sotto ogni esercizio c'è scritto che il carico può
+  aspettare**: *"puoi inserire il carico ora oppure la prima volta che la esegui"*, perché la
+  scatola dei chili è vuota di proposito su una proposta di Hybrx e si legge come una cosa lasciata
+  a metà.
 - **[v1.4] (2026-09-25) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e

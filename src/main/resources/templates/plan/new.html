@@ -46,15 +46,13 @@
                     <span class="plan-add-progress-label"
                           th:text="#{plan.createWizard.stepHow}">How</span>
                 </li>
+                <!--/* DUE PASSI E NON TRE: il nome e gli esercizi stanno nella stessa
+                     schermata - "step due e tre li unirei insieme, inutile avere una schermata
+                     intera solo per il titolo". */-->
                 <li data-plan-create-progress-step="2">
                     <span class="plan-add-progress-dot">2</span>
                     <span class="plan-add-progress-label"
-                          th:text="#{plan.createWizard.stepName}">Name</span>
-                </li>
-                <li data-plan-create-progress-step="3">
-                    <span class="plan-add-progress-dot">3</span>
-                    <span class="plan-add-progress-label"
-                          th:text="#{plan.createWizard.stepExercise}">Exercises</span>
+                          th:text="#{plan.createWizard.stepPlan}">Schedule</span>
                 </li>
             </ol>
 

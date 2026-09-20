@@ -19,6 +19,8 @@ class PlanCreateWizardTest {
             Path.of("src/main/resources/templates/fragments/plan-create.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final Path MESSAGES =
+            Path.of("src/main/resources/messages_it.properties");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java");
     private static final Path SERVICE =
@@ -48,19 +50,64 @@ class PlanCreateWizardTest {
     }
 
     /**
-     * Tre passi: come la vuoi fare, il nome, la scheda. Il primo e' nuovo - fino a qui la strada era
-     * una sola - e gli altri due sono quelli di prima, spostati di uno.
+     * <b>Due passi: come la vuoi fare, e la scheda.</b> Erano tre, e quello di mezzo chiedeva una
+     * riga di testo — <i>"step due e tre li unirei insieme, inutile avere una schermata intera solo
+     * per il titolo"</i>. Il nome adesso è il primo campo della schermata degli esercizi, dove si
+     * vede mentre li si scrive invece che su una schermata già lasciata.
      */
     @Test
-    @DisplayName("il wizard ha scelta, nome ed esercizi")
-    void theWizardHasThreeSteps() throws IOException {
+    @DisplayName("il wizard ha due passi: la scelta, e la scheda con dentro il nome")
+    void theWizardHasTwoSteps() throws IOException {
         assertThat(read(WIZARD))
                 .contains("data-plan-create-step=\"1\"")
                 .doesNotContain("data-plan-create-step=\"2\"");
         assertThat(read(STEPS))
                 .contains("data-plan-create-step=\"2\"")
-                .contains("data-plan-create-step=\"3\"")
-                .doesNotContain("data-plan-create-step=\"4\"");
+                .as("il passo del solo nome non c'e' piu'")
+                .doesNotContain("data-plan-create-step=\"3\"");
+
+        // Il nome e gli esercizi nella stessa schermata: il campo sta dentro al passo che li fa,
+        // e non in uno suo. Ristretto al passo perche' "name" da solo si trova ovunque.
+        String passo = read(STEPS);
+        passo = passo.substring(passo.indexOf("data-plan-create-step=\"2\""));
+        assertThat(passo)
+                .contains("name=\"name\"")
+                .contains("data-plan-create-exercise-list");
+    }
+
+    /**
+     * <b>Sotto ogni esercizio, prima di confermare, c'è scritto che il carico può aspettare.</b>
+     * <i>"Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire il carico ora
+     * oppure la prima volta che la esegui»."</i>
+     *
+     * <p>La scatola dei chili è vuota e non dice perché: su una proposta di Hybrx è vuota di
+     * proposito — nessuno sa quanto solleva questo atleta — e su una scheda scritta a mano è vuota
+     * perché il carico della prima volta spesso si scopre sotto il bilanciere. In tutti e due i
+     * casi si legge come una cosa lasciata a metà.
+     *
+     * <p><b>Anche nello stampo</b>, che è la parte che si dimentica: un esercizio aggiunto a mano
+     * nasce da lì, e senza la riga sarebbe l'unico della scheda a non averla — una differenza che
+     * non si vede finché non si preme «aggiungi esercizio».
+     */
+    @Test
+    @DisplayName("ogni esercizio dice che il carico si puo' mettere anche dopo")
+    void everyExerciseSaysTheLoadCanWait() throws IOException {
+        String html = read(STEPS);
+
+        // Due volte: la carta viva e lo stampo che lo script clona.
+        assertThat(withoutMarkupComments(html).split("plan-create-load-later", -1).length - 1)
+                .as("la carta dell'esercizio e lo stampo, tutti e due")
+                .isEqualTo(2);
+
+        String stampo = html.substring(html.indexOf("<template data-plan-create-exercise-template>"));
+        assertThat(withoutMarkupComments(stampo))
+                .as("un esercizio aggiunto a mano ha la stessa riga")
+                .contains("plan-create-load-later");
+
+        assertThat(read(MESSAGES))
+                .as("e la frase dice le due strade, non una sola")
+                .contains("plan.createWizard.loadLater=Il carico puoi metterlo ora, "
+                        + "oppure la prima volta che esegui la scheda.");
     }
 
     @Test
@@ -72,13 +119,15 @@ class PlanCreateWizardTest {
         assertThat(html)
                 .contains("class=\"plan-add-progress plan-create-progress\"")
                 .contains("class=\"plan-add-progress-dot\"");
-        // Un valore per tappa, e tre tappe: la barra dice "a che punto sono", quindi il numero di
-        // valori e quello dei passi sono la stessa cosa e non due cose da tenere in pari a mano.
+        // Un valore per tappa, e le tappe sono DUE: la barra dice "a che punto sono", quindi il
+        // numero di valori e quello dei passi sono la stessa cosa e non due cose da tenere in pari
+        // a mano. Era tre, e unendo il nome agli esercizi sono diventate due.
         assertThat(css)
                 .contains(".plan-create-progress.plan-add-progress")
-                .contains("--plan-add-progress: 33%;")
-                .contains("--plan-add-progress: 66%;")
+                .contains("--plan-add-progress: 50%;")
                 .contains("--plan-add-progress: 100%;")
+                .as("la terza tappa non c'e' piu'")
+                .doesNotContain("--plan-add-progress: 66%;")
                 .doesNotContain(".plan-create-progress::before");
     }
 

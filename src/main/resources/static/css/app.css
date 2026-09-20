@@ -13818,18 +13818,20 @@ button.orb-x:active {
 /* Tre tappe e non piu' due: davanti al nome c'e' la scelta fra scriverla da se' e farsela
    proporre. La barra sotto arriva a un terzo, a due terzi e in fondo - i valori dicono "a che punto
    sono", quindi sono tre e non due anche qui. */
+/* DUE TAPPE, non piu' tre: il nome e gli esercizi stanno nella stessa schermata. Le percentuali
+   sono una per tappa e sono quello che la barra colora, quindi il loro numero e quello dei passi
+   sono la stessa cosa - PlanCreateWizardTest li tiene in pari, che e' come si e' scoperto di
+   doverle cambiare tutte e tre. */
 .plan-create-progress.plan-add-progress {
-  --plan-add-progress: 33%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --plan-add-progress: 50%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0 0 28px;
 }
-.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 33%; }
-.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 66%; }
-.plan-create-wizard[data-step="3"] .plan-create-progress { --plan-add-progress: 100%; }
-/* La prima a sinistra, l'ultima a destra, quella di mezzo al centro: con tre colonne uguali una
-   tappa allineata a sinistra dentro la sua colonna non sta sotto al suo pallino. */
-.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: center; }
-.plan-create-progress.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 50%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 100%; }
+/* La prima a sinistra, l'ultima a destra: con colonne uguali una tappa allineata a sinistra dentro
+   la sua colonna non sta sotto al suo pallino. */
+.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: flex-end; }
 
 .plan-create-step {
   min-width: 0;
@@ -13947,6 +13949,36 @@ button.orb-x:active {
 .plan-create-field > textarea {
   min-height: 82px;
   resize: vertical;
+}
+
+/* Il suggerimento sotto al campo del nome: e' un suggerimento, non l'argomento della schermata.
+   Era la riga di spiegazione di un passo tutto suo - "step due e tre li unirei insieme, inutile
+   avere una schermata intera solo per il titolo" - e sotto al campo deve pesare quanto una
+   didascalia, altrimenti si porta dietro l'importanza che aveva quando era un titolo. */
+.plan-create-field-hint {
+  margin: 6px 0 0;
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* "Esercizi" non e' piu' un passo, e' una sezione dentro al passo: piu' piccolo del titolo della
+   schermata, con l'aria sopra che dice che qui comincia un'altra cosa. */
+.plan-create-step-subtitle {
+  margin: 22px 0 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* "Puoi inserire il carico ora oppure la prima volta che la esegui": la riga che spiega una
+   scatola vuota. Sta dentro la carta dell'esercizio, sotto le tre scatole, e si legge come una
+   nota - se pesasse quanto un avviso, dodici esercizi ne farebbero dodici. */
+.plan-create-load-later {
+  margin: 10px 0 0;
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .plan-create-exercise-list {
