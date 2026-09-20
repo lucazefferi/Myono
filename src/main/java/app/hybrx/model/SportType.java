@@ -37,6 +37,32 @@ public enum SportType {
     OTHER;
 
     /** The value written to {@code activities.sport_type}, and the suffix of its message key. */
+    /**
+     * Le discipline che hanno una sagoma disegnata in {@code icons.html}.
+     *
+     * <p>Un elenco a mano e non una lettura del foglio: il foglio è un template, e interrogarlo da
+     * un enum vorrebbe dire farne una dipendenza. {@code SportIconsExistTest} rende innocua la
+     * copia — chi disegna una sagoma e non la nomina qui lascia una parola dove poteva esserci un
+     * disegno, chi la nomina e non la disegna rimette il buco, e nessuna delle due cose si vede
+     * senza aprire la pagina con quella disciplina dichiarata.
+     *
+     * <p><b>Sta qui e non in una delle due schermate che la leggono</b>: avere una sagoma è un
+     * fatto della disciplina, e due elenchi della stessa cosa — uno sulla legenda del volume, uno
+     * sullo storico — restano uguali solo finché nessuno tocca il primo.
+     */
+    private static final java.util.Set<String> CON_SAGOMA = java.util.Set.of(
+            "running", "cycling", "swimming", "walking", "hiking", "strength");
+
+    /**
+     * Se questa disciplina ha una sagoma sua, dato il suffisso già in minuscolo.
+     *
+     * <p>Un insieme e non una lista: {@code List.of(...).contains(null)} lancia invece di
+     * rispondere «no», ed è una trappola già scritta in {@code CLAUDE.md}.
+     */
+    public static boolean hasSilhouette(String sportSuffix) {
+        return sportSuffix != null && CON_SAGOMA.contains(sportSuffix);
+    }
+
     public String id() {
         return name();
     }

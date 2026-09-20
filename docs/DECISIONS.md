@@ -10754,3 +10754,38 @@ badge a 79,2.
 Sulla riga resta il badge, che è una pillola alta quanto il titolo, e l'elimina va sotto. Adesso i
 tre centri coincidono (84,0), e coincidono perché sono messi così — non per uno scostamento scritto
 a mano, che sarebbe da ricalcolare il giorno che il titolo o la pillola cambiano corpo.
+
+### Ogni riga dello storico porta la sua disciplina
+
+*"Fagli mettere queste icone nello storico, al posto di queste"* — con accanto la scarpa, il
+bilanciere e le due impronte, e cerchiata in rosso la linea di battito che stava su ogni riga. Poi:
+*"per ogni attività usa l'icona appropriata, non solo quelle 3"*.
+
+Lo storico disegnava due segni in tutto: il bilanciere per la palestra e una linea di battito per
+tutto il resto. Quindi una corsa, una camminata, una nuotata e una pedalata si distinguevano solo
+leggendo la parola accanto — che è il lavoro che un'icona dovrebbe togliere, in una lista che si
+scorre.
+
+Le sagome c'erano già: sono quelle di dove le discipline si scelgono e si pianificano. Mancava la
+**bicicletta**, ed era l'unica disciplina dichiarabile senza — tanto che `SportIconsExistTest`
+aveva un'asserzione scritta apposta per fallire il giorno in cui qualcuno l'avesse disegnata. È
+fallita oggi, ed è stata sostituita da quella generale: ogni disciplina dichiarabile ha la sua.
+
+**La bicicletta è a contorno, unica della famiglia**, e con una ragione. Le altre sono sagome
+ricalcate da un'immagine; qui non c'era niente da ricalcare, e disegnare a mano i numeri di un
+`<path>` guardando una figura in questo progetto ha già prodotto due volte una macchia — un manubrio
+che veniva un papillon, una scarpa che veniva un grumo. Quello che si può disegnare senza guardare è
+la geometria: due cerchi esatti e cinque segmenti dritti, che è esattamente ciò di cui è fatta una
+bicicletta vista di lato. Resa e guardata a 17, 24, 48 e 96 pixel prima di entrare nel file. E a
+diciassette pixel una bici piena diventa un ovale scuro: sono le ruote vuote a dire che è una bici.
+
+**«Allenamento» e «altro» tengono la linea di battito**, e non è una mancanza: sono le due voci che
+non nominano nessuna disciplina, e un'icona specifica lì sarebbe una disciplina inventata per
+riempire un posto.
+
+**Un elenco solo, e sta sulla disciplina.** «Avere una sagoma» era scritto in `DashboardSummary`,
+per la legenda del volume; lo storico ne avrebbe fatto una seconda copia. Adesso è
+`SportType.hasSilhouette`, che le due schermate leggono — due elenchi della stessa cosa restano
+uguali solo finché nessuno tocca il primo. E la palestra prende il bilanciere da tutte e due le
+parti: una seduta tracciata qui non ha una disciplina scritta in riga (`sport` è null per
+costruzione), un allenamento di forza importato dall'orologio sì, e sono la stessa cosa fatta.

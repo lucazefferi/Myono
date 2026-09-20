@@ -510,19 +510,9 @@ public record DashboardSummary(
 
         /** Come {@link DisciplineBar#hasIcon()}, e per lo stesso motivo. */
         public boolean hasIcon() {
-            return ICON_SPORTS.contains(sportSuffix);
+            return app.hybrx.model.SportType.hasSilhouette(sportSuffix);
         }
     }
-
-    /**
-     * Le discipline che hanno una sagoma disegnata, tenute in riga da {@code SportIconsExistTest}.
-     *
-     * <p>Un elenco a mano e non una lettura del foglio: il foglio e' un template, e interrogarlo da
-     * un record di dati vorrebbe dire farne una dipendenza. Il test rende la copia innocua - se
-     * qualcuno aggiunge una sagoma e non la nomina qui, o la nomina qui e non la disegna, fallisce.
-     */
-    private static final java.util.Set<String> ICON_SPORTS =
-            java.util.Set.of("running", "strength", "walking", "hiking", "swimming");
 
     /** Whether the figures on this page are measured against the athlete's plan or their history. */
     public boolean isAgainstPlan() {
@@ -737,7 +727,7 @@ public record DashboardSummary(
          * legge lo stesso, mentre una legenda con un buco non si legge affatto.
          */
         public boolean hasIcon() {
-            return ICON_SPORTS.contains(messageSuffix());
+            return app.hybrx.model.SportType.hasSilhouette(messageSuffix());
         }
 
         /**

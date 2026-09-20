@@ -209,6 +209,32 @@
         <path d="M6.02 -0.9C6.61 -0.87 7.63 -0.61 8.19 -0.19C8.74 0.23 9.08 0.88 9.36 1.62C9.63 2.36 9.82 3.14 9.85 4.25C9.89 5.35 9.67 7.42 9.57 8.26C9.47 9.1 9.44 8.99 9.25 9.29C9.06 9.58 9.3 9.82 8.43 10.03C7.57 10.24 4.95 10.54 4.07 10.56C3.19 10.58 3.41 10.37 3.15 10.14C2.89 9.91 2.65 10.19 2.51 9.18C2.36 8.17 2.07 5.51 2.26 4.07C2.45 2.63 3.24 1.29 3.64 0.56C4.04 -0.18 4.28 -0.13 4.67 -0.37C5.07 -0.61 5.43 -0.93 6.02 -0.9ZM17.45 7.05C17.94 6.96 18.39 7.04 18.87 7.26C19.35 7.48 19.86 7.63 20.32 8.36C20.78 9.1 21.4 10.71 21.64 11.66C21.87 12.62 21.81 13.16 21.74 14.08C21.67 14.99 21.41 16.48 21.21 17.16C21.01 17.85 20.8 17.96 20.53 18.19C20.27 18.43 20.48 18.62 19.65 18.58C18.82 18.55 16.39 18.17 15.57 17.98C14.74 17.79 14.94 17.7 14.71 17.45C14.49 17.19 14.32 17.3 14.22 16.45C14.11 15.61 14.01 13.48 14.08 12.37C14.14 11.27 14.31 10.58 14.61 9.82C14.91 9.05 15.41 8.26 15.89 7.79C16.36 7.33 16.95 7.14 17.45 7.05ZM7.58 11.38C8.29 11.36 8.4 11.44 8.72 11.63C9.04 11.81 9.37 11.86 9.5 12.48C9.62 13.09 9.56 14.68 9.46 15.32C9.37 15.96 9.17 16.04 8.93 16.31C8.69 16.58 8.61 16.85 8.04 16.95C7.48 17.05 6.25 17.2 5.52 16.92C4.8 16.63 4.03 15.93 3.68 15.25C3.33 14.57 3.29 13.41 3.43 12.83C3.57 12.25 3.8 12.01 4.49 11.77C5.19 11.53 6.88 11.4 7.58 11.38ZM15.5 19.19C16.22 19.21 18.13 19.46 18.87 19.72C19.61 19.98 19.77 20.22 19.93 20.75C20.09 21.27 20.14 22.21 19.83 22.88C19.51 23.54 18.76 24.39 18.05 24.72C17.34 25.06 16.13 24.95 15.57 24.9C15 24.85 14.91 24.65 14.64 24.4C14.38 24.15 14.14 23.81 13.97 23.41C13.8 23.01 13.67 22.49 13.65 21.99C13.63 21.49 13.72 20.8 13.86 20.39C14.01 19.99 14.23 19.78 14.5 19.58C14.77 19.38 14.77 19.16 15.5 19.19Z"/>
     </svg>
 
+    <!--/*
+      Bicicletta: due ruote, il telaio, il sellino e il manubrio.
+
+      L'UNICA DI QUESTA FAMIGLIA A CONTORNO, e con una ragione. Le altre sono sagome ricalcate da
+      un'immagine; qui non c'era niente da ricalcare, e in questo progetto disegnare a mano i
+      numeri di un <path> guardando una figura ha gia' prodotto due volte una macchia - un manubrio
+      che veniva un papillon, una scarpa che veniva un grumo. Quello che si puo' disegnare senza
+      guardare e' la geometria: due cerchi esatti e cinque segmenti dritti, che sono esattamente
+      cio' di cui e' fatta una bicicletta vista di lato. Reso e guardato a 17, 24, 48 e 96 pixel
+      prima di entrare qui.
+
+      A diciassette pixel una bici piena diventa un ovale scuro: sono le ruote vuote a dire che e'
+      una bici, e vuote si puo' solo a contorno.
+    */-->
+    <svg th:case="'sport-cycling'" class="ico" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <circle cx="5.6" cy="16.4" r="4.6"/>
+        <circle cx="18.4" cy="16.4" r="4.6"/>
+        <path d="M5.6 16.4 L10.4 16.4 L14.2 8.6 L9.4 8.6"/>
+        <path d="M10.4 16.4 L14.6 9.2"/>
+        <path d="M14.2 8.6 L18.4 16.4"/>
+        <path d="M8.2 8.6 L11 8.6"/>
+        <path d="M13.2 6.6 L15.6 6.6"/>
+    </svg>
+
     <!--/* Trekking: lo scarponcino con la suola a tasselli. E' la suola a distinguerlo dalle due
          scarpe da corsa - a diciassette pixel il gambaletto alto e i denti sotto sono le uniche due
          cose che si vedono, ed e' abbastanza. */-->

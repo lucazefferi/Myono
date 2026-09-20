@@ -78,6 +78,42 @@ public record HistoryRow(
     }
 
     /**
+     * L'icona della riga: la sagoma della disciplina.
+     *
+     * <p><i>"Fagli mettere queste icone nello storico, al posto di queste."</i> Ogni riga portava
+     * lo stesso segno — una linea di battito per tutto ciò che non era palestra — quindi una corsa,
+     * una camminata e una nuotata si distinguevano solo leggendo la parola accanto. Le sagome
+     * esistono già e sono quelle che l'applicazione usa dove le discipline si scelgono e si
+     * pianificano: la scarpa, il bilanciere, le due impronte.
+     *
+     * <p>Una seduta di palestra non ha una disciplina scritta in riga — {@code sport} è null per
+     * costruzione — ed è per questo che il bilanciere si decide dal tipo di riga. Dal campo si
+     * decide comunque, perché la palestra arriva anche dall'altra parte: un'attività importata
+     * dall'orologio può essere «strength», e deve portare lo stesso bilanciere di una seduta
+     * tracciata qui — è la stessa cosa fatta, e due icone direbbero che sono due cose.
+     *
+     * <p><b>Una per ogni disciplina</b>: <i>"per ogni attività usa l'icona appropriata, non solo
+     * quelle 3"</i>. Corsa, bicicletta, nuoto, camminata, trekking e palestra hanno la loro; la
+     * bicicletta è stata disegnata per l'occasione, perché era l'unica che mancava.
+     *
+     * <p>Restano al segno generico <b>TRAINING</b> e <b>OTHER</b>, e non è una mancanza: sono le
+     * due voci che non nominano nessuna disciplina — «allenamento» e «altro» — e la linea di
+     * battito è esattamente ciò che vogliono dire. Un'icona specifica lì sarebbe una disciplina
+     * inventata per riempire un posto.
+     */
+    public String iconName() {
+        if (isGym()) {
+            return "sport-strength";
+        }
+        String disciplina = sport == null ? null : sport.toLowerCase(java.util.Locale.ROOT);
+        // L'elenco delle sagome sta sulla disciplina: e' un fatto suo, e la legenda del volume
+        // legge lo stesso. Due copie restano uguali solo finche' nessuno tocca la prima.
+        return app.hybrx.model.SportType.hasSilhouette(disciplina)
+                ? "sport-" + disciplina
+                : "session";
+    }
+
+    /**
      * The same row with its record noted.
      *
      * <p>A copy rather than a setter, because a record has no setters and should not: the row is read

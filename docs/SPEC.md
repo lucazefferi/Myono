@@ -408,6 +408,10 @@ informativo senza vendor lock-in.
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
+- **[v1.4] (2026-09-25) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
+  bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
+  era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
+  «altro», che non nominano una disciplina, tengono il segno generico.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
   quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma
