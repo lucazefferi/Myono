@@ -3,7 +3,6 @@ package app.hybrx.config;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.model.Role;
-import app.hybrx.util.RateLimiter;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -17,7 +16,9 @@ class HealthRequestFilterTest {
     void chunkedBodyCannotBypassTheSizeLimit() throws Exception {
         var current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
-        var filter = new HealthRequestFilter(new RateLimiter(), current, true);
+        var limiter = mock(HealthRateLimiter.class);
+        when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
+        var filter = new HealthRequestFilter(limiter, current, true);
         var request = new MockHttpServletRequest() {
             @Override public long getContentLengthLong() { return -1; }
             @Override public int getContentLength() { return -1; }
@@ -34,7 +35,7 @@ class HealthRequestFilterTest {
     @Test
     void workoutEndpointStaysClosedBehindTheSharedHealthFlag() throws Exception {
         var current = mock(CurrentUserProvider.class);
-        var filter = new HealthRequestFilter(new RateLimiter(), current, false);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
         request.setServletPath("/api/health/workouts");
@@ -52,7 +53,9 @@ class HealthRequestFilterTest {
         var current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.of(new CurrentUser(
                 UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
-        var filter = new HealthRequestFilter(new RateLimiter(), current, true);
+        var limiter = mock(HealthRateLimiter.class);
+        when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
+        var filter = new HealthRequestFilter(limiter, current, true);
         var request = new MockHttpServletRequest() {
             @Override public long getContentLengthLong() { return -1; }
             @Override public int getContentLength() { return -1; }

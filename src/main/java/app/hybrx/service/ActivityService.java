@@ -16,7 +16,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.List;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -62,20 +64,47 @@ public class ActivityService {
      */
     @Transactional
     public UUID create(UUID userId, NewActivity source) {
-        return create(userId, source, null, null, null);
+        return createWithResult(userId, source, null, null, null).activityId();
     }
 
     /** Stores a normalized provider workout together with optional, bounded source metadata. */
     @Transactional
     public UUID create(UUID userId, NewActivity source, String title,
             String originalAppId, Instant providerModifiedAt) {
+        return createWithResult(userId, source, title, originalAppId, providerModifiedAt)
+                .activityId();
+    }
+
+    /**
+     * Stores a provider workout and reports whether it changed the canonical history.
+     *
+     * <p>The distinction is part of the idempotency boundary: callers must not repeat business
+     * events when a lost HTTP response causes the same provider id to be submitted again.
+     */
+    @Transactional
+    public WriteResult createWithResult(UUID userId, NewActivity source, String title,
+            String originalAppId, Instant providerModifiedAt) {
+        return createWithResult(userId, source, title, originalAppId, providerModifiedAt, true);
+    }
+
+    /** Used only after a provider lock and one batch idempotency lookup. */
+    @Transactional
+    public WriteResult createKnownNewWithResult(UUID userId, NewActivity source, String title,
+            String originalAppId, Instant providerModifiedAt) {
+        return createWithResult(userId, source, title, originalAppId, providerModifiedAt, false);
+    }
+
+    private WriteResult createWithResult(UUID userId, NewActivity source, String title,
+            String originalAppId, Instant providerModifiedAt, boolean checkExisting) {
         Objects.requireNonNull(userId, "userId");
         Objects.requireNonNull(source, "source");
         // The source table is now the durable idempotency key. It also covers a provider folded
         // into a row whose canonical source belongs to somebody else.
-        var existing = sources.findActivityId(userId, source.source(), source.externalId());
-        if (existing.isPresent()) {
-            return existing.get();
+        if (checkExisting) {
+            var existing = sources.findActivityId(userId, source.source(), source.externalId());
+            if (existing.isPresent()) {
+                return new WriteResult(existing.get(), WriteDisposition.REPLAYED);
+            }
         }
         // The same workout can reach us twice: finished in the application, then synced from a
         // provider that also recorded it. Merging here rather than filtering on every read is what
@@ -87,7 +116,7 @@ public class ActivityService {
             sources.record(userId, merged, source, title, originalAppId, providerModifiedAt);
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
-            return merged;
+            return new WriteResult(merged, WriteDisposition.MERGED);
         }
 
         Activity activity = new Activity(
@@ -117,8 +146,23 @@ public class ActivityService {
         activities.saveAndFlush(activity);
         sources.record(userId, activity.getId(), source, title, originalAppId, providerModifiedAt);
         log.debug("Stored activity {} for user {}", activity.getId(), userId);
-        return activity.getId();
+        return new WriteResult(activity.getId(), WriteDisposition.CREATED);
     }
+
+    /** Serializes import and erasure for one account/provider across application replicas. */
+    @Transactional
+    public void lockSource(UUID userId, String source) {
+        sources.lockProvider(userId, source);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<String> existingSourceIds(UUID userId, String source, Collection<String> externalIds) {
+        return sources.findExistingExternalIds(userId, source, externalIds);
+    }
+
+    public enum WriteDisposition { CREATED, MERGED, REPLAYED }
+
+    public record WriteResult(UUID activityId, WriteDisposition disposition) {}
 
     /**
      * @throws NotFoundException when no such activity exists <em>or</em> it belongs to someone else
@@ -160,6 +204,7 @@ public class ActivityService {
      */
     @Transactional
     public long deleteAllFromSource(UUID userId, String source) {
+        sources.lockProvider(userId, source);
         List<UUID> affected = sources.deleteProvider(userId, source);
         affected.forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
         // Compatibility for a row created by an old/direct writer before V86 and never observed by

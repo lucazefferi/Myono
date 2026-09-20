@@ -56,7 +56,9 @@ test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () =
     { ...good, workouts: [{ ...workout, movingTimeSeconds: 999999 }] },
     { ...good, workouts: [{ ...workout, averageHeartRate: 190, maxHeartRate: 180 }] },
     { ...good, workouts: [{ ...workout, distanceMeters: '10000.5' }] },
-    { ...good, workouts: [{ ...workout, calories: 1.5 }] }
+    { ...good, workouts: [{ ...workout, calories: 1.5 }] },
+    { ...good, truncated: true },
+    { ...good, workouts: [{ ...workout, providerModifiedAt: '2030-01-01T00:00:00Z' }] }
   ];
   for (const value of bad) assert.throws(() =>
     validateWorkoutResult(value, 'HEALTH_CONNECT', workoutWindow));

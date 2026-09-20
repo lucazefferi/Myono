@@ -1,7866 +1,932 @@
-# Deviations from the specification
-
-Running log of where the implementation departs from *MVP "AI Coach Personale" ‚Äî
-Documento Funzionale e Tecnico v1.0*, and of what the spec asks for but does not
-exist yet.
-
-Kept because a spec that silently drifts from the code stops being useful to
-anyone. Fold these into the document at the next revision.
-
-Section references (`¬ß7.2`, `RF-01`) point at the specification.
-
----
-
-## 1. Deliberate deviations
-
-### 1.1 UI language: English default, Italian alongside it
-**Spec (¬ß3.5):** Italian UI, externalized in `messages*.properties`.
-**Implemented:** English is the default bundle, Italian is a full translation,
-and each athlete's choice is stored on their account and applied at every login.
-
-**Why:** requested during development. Code, comments and documentation are in
-English; the interface is bilingual. The externalization the spec asked for is
-exactly what made this cheap.
-
-**Schema impact:** new column `users.preferred_language` (migration `V2`), not
-present in Appendix D.
-
-### 1.2 Custom CSS instead of Bootstrap 5
-**Spec (¬ß5.1, ¬ß5.2):** Bootstrap 5.3, self-hosted.
-**Implemented:** ~200 lines of hand-written CSS, self-hosted.
-
-**Why:** the reference design (`index.html`) is a dark neon layout that shares
-almost nothing with Bootstrap's defaults. Pulling in the framework would have
-meant overriding most of it ‚Äî more bytes and more fighting than writing the
-handful of components the app actually uses. The reasoning behind the original
-choice ("components without a build step, self-hosted so the CSP stays strict")
-is fully preserved.
-
-**Revisit if:** the UI grows modals, dropdowns and complex forms, where a
-component library starts paying for itself.
-
-### 1.3 Spring Boot 3.3.5 rather than 3.5.x
-**Spec (¬ß5.1):** Spring Boot 3.5.x.
-**Implemented:** 3.3.5.
-
-**Why:** conservative pin while the foundations were laid. This is a deviation to
-close, not a decision to keep ‚Äî the spec's reasoning (mature Spring AI 1.0
-support) matters from phase F4 onwards.
-
-**Action:** upgrade before starting the AI module.
-
-### 1.4 Account creation moved into the `user` module
-**Spec (¬ß4.3):** registration belongs to `auth`; the `users` table belongs to
-`user`.
-**Implemented:** `auth` still owns registration *policy* ‚Äî password rules,
-throttling, anti-enumeration wording ‚Äî but the row is written through
-`UserService`.
-
-**Why:** the two statements collide with the rule in ¬ß4.4 ("a module never
-touches another module's repositories"). Splitting policy from persistence
-satisfies both, and the ArchUnit rule that enforces it is now generic rather than
-carrying an exception for `auth`.
-
-### 1.5 Synthetic test fixtures instead of real device files
-**Spec (¬ß13.3):** three real reference files (running, cycling, corrupt).
-**Implemented:** three generated files with the same roles, produced by
-`src/test/resources/fixtures/generate_fixtures.py`.
-
-**Why:** the repository is public and a real export carries a GPS track ‚Äî where
-someone runs, and so where they live. Device files also contain undocumented
-proprietary messages, so scrubbing one could never be *proven* complete.
-Generated files contain nothing to leak and are byte-reproducible, which lets the
-tests assert exact numbers.
-
-**Cost:** synthetic files exercise fewer device quirks than real ones. Mitigated
-by including an unknown message type in the fixture, and by keeping real files
-for manual verification outside the repository (`/data/`, git-ignored). The spec's
-risk R1 (device variability) still needs a real corpus before the beta.
-
-### 1.6 Integration tests skip themselves without Docker
-**Spec:** silent on the matter.
-**Implemented:** `@RequiresDocker` skips Testcontainers-based tests when no
-daemon is reachable.
-
-**Why:** without it the failure reads as a broken build rather than a missing
-prerequisite. CI always has Docker, so integration coverage is never lost there.
-
-### 1.7 Root package and layered (MVC) structure
-**Spec (¬ß4.1, ¬ß4.3, Appendix A):** root package `app.aicoach`, package-by-feature
-(`importer/`, `activity/`, `ai/` ‚Ä¶), with ArchUnit enforcing module boundaries.
-**Implemented:** root package `app.hybrx`, and a classic layered structure ‚Äî
-`controller`, `service`, `repository`, `model`, `dto`, plus `config`, `security`,
-`exception`, `event`, `util`.
-
-**Why:** requested during development. The layered layout is the one most Java
-developers recognise on sight, and the previous arrangement was genuinely
-inconsistent (`importer` had sub-packages while other modules were flat).
-
-**What this costs, stated plainly.** Package-by-feature was chosen in the spec to
-keep "a monolith we could split later" true (¬ß4.1). With global layers, a
-dependency from one feature to another's internals is no longer visible or
-checkable: nothing now distinguishes `ChatOrchestrator` calling
-`ActivityService` (fine) from it calling `ActivityRepository` directly (not
-fine, but only against a convention). Extracting a service later therefore
-starts with untangling whatever coupling has accumulated ‚Äî work whose size
-cannot be estimated in advance. For a single-developer MVP that may never split,
-this is a reasonable trade.
-
-**What was kept.** The rule that actually prevents data leaks ‚Äî no naked
-`findById` on tenant-scoped repositories ‚Äî does not depend on package layout and
-is still enforced. Five further rules replaced the module ones: layer direction,
-controllers may not reach repositories, entities may not reach controllers,
-services stay free of web types, and the security context is read in one place.
-
-**Two real defects the new rules caught immediately**, both now fixed:
-- `TelemetryBatchWriter` (repository) depended on `ParsedSample` (service layer);
-  the parser records moved to `dto`.
-- `UploadService` took Spring's `MultipartFile`, tying the import pipeline to an
-  HTTP form upload. It now takes a plain `UploadedFile` record, which is what
-  makes the same pipeline usable by the provider webhooks planned in ¬ß16.1.
-
-### 1.8 Configuration key naming
-**Spec (Appendix B):** `app.import.poll-interval: 5s`.
-**Implemented:** `app.import.poll-interval-ms: 5000`.
-
-**Why:** `@Scheduled(fixedDelayString = ...)` takes milliseconds; a `Duration`
-string would need a converter for no benefit. Same for `watchdog-interval-ms`.
-
----
-
-## 2. Specified but not yet implemented
-
-- **Tool-call cost still needs a provider-level backstop.** `AiCoachToolCatalog` is now an
-  explicit allow-list and mutating note update/close operations are not exposed to the model, but one
-  user message can still require more than one provider round trip while tools are being resolved.
-  The application budgets requests, yet provider-side hard monthly spending limits remain the final
-  guardrail against a regression or library-level loop until per-round tool-call accounting has an
-  explicit iteration ceiling.
-
-
-Not disagreements ‚Äî simply work that belongs to a later phase. Listed so nothing
-quietly disappears.
-
-| Item | Spec | Status |
-|------|------|--------|
-| Custom metrics (`import.job.duration`, `import.samples.inserted`, `ai.tokens`, ‚Ä¶) | ¬ß12.1 | ‚úÖ done in F5 |
-| JaCoCo coverage floor | ¬ß14.1, ¬ß14.8 | ‚úÖ done in F5; the blocking NVD scan was removed from CI on 2026-08-26 because its cold synchronization made delivery impractically slow |
-| Account deletion/reset | RF-12 | ‚úÖ done; synchronous self-service export intentionally removed, access/portability handled on request |
-| Nightly insight batch | ¬ß9.8 | ‚úÖ done in F5 |
-| Per-file parse timeout (60 s) | ¬ß7.7 | Open ‚Äî the 500k sample cap is in place, the wall-clock timeout is not |
-| Invalidate other sessions on password change | ¬ß7.2 | Open |
-| springdoc-openapi | ¬ß11.1 | Open |
-| Spotless formatting plugin | ¬ß14.1 | Open ‚Äî low value while one person writes the code |
-| Row-Level Security | ¬ß7.6 note | Post-MVP, as the spec itself states |
-| k6 load tests | ¬ß13.7 | Open ‚Äî needs a staging environment with realistic data |
-| Backup and restore drill | ¬ß14.5 | Open ‚Äî documented in DEPLOYMENT.md, never rehearsed |
-| Strava: daily reconciliation job | AUTOMATIC_SYNC step 2 | Open ‚Äî without it, a webhook Strava never re-sends is a workout that only "Sync now" recovers |
-| Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Partly closed ‚Äî disconnecting now deletes that athlete's rows. Still open: nothing removes them by age, and deleting the Hybrx account without disconnecting first leaves them behind, because they key on the Strava athlete id and no cascade reaches them (¬ß7.12) |
-| Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | ‚úÖ done ‚Äî `create`, `update`, `delete` and deauthorization are all handled |
-| Strava: official logo in the attribution | API Brand Guidelines | Open ‚Äî the credit and links are in place as text; the Guidelines specify their logo image, which has to be downloaded from Strava's brand kit and cannot be produced here |
-| Strava: activity list pagination | ‚Äî | Open ‚Äî the first sync reads one page (100 activities over 30 days), enough in practice, silently truncating if not |
-| Athlete-authored memories have no ceiling | ‚Äî | Open by choice ‚Äî `CHAT_NOTE` and `PROFILE` are created by deliberate acts and are the athlete's own; only the generated ones are capped |
-
----
-
-### 1.9 Synchronous self-service GDPR export intentionally removed
-**Spec (RF-12):** an asynchronous downloadable export.
-**Implemented:** no self-service archive endpoint. Password-confirmed account deletion and recorded-data reset remain; access and portability requests are handled through the privacy-notice contact process.
-
-**Why:** generating a complete health-data archive inside a web request creates an unbounded database, memory and filesystem job as an account grows. A safe downloadable export would need bounded/asynchronous generation, protected temporary storage and expiry/retry handling. Until that architecture exists, the product must not promise an in-app ZIP.
-
-**Operational requirement:** this does not remove GDPR access or portability duties. The contact workflow and legal response deadlines remain mandatory.
-
----
-
-## 2b. Defects found by running the application
-
-Recorded because they say something about the difference between "the tests pass"
-and "it works". All are fixed; none would have been caught by the unit tests.
-
-1. **`CHAT(64)` versus `varchar`.** Hibernate's schema validation refused to
-   start: the migration declared `file_sha256 CHAR(64)`, JPA maps a String to
-   `VARCHAR`. Fixed by migration V3 rather than by teaching the entity about
-   `bpchar` ‚Äî `VARCHAR` is what JPA maps to naturally and avoids CHAR's
-   trailing-space padding.
-
-2. **Stale package names inside JPQL.** Two queries named an enum by its
-   fully-qualified path, and the restructuring rewrote Java imports but not
-   strings inside annotations. The application failed at startup. Both now bind
-   the enum as a parameter, which a package move cannot break.
-
-3. **The AI starter refused to start without an API key.** Spring AI's OpenAI
-   starter builds every model it knows ‚Äî including image and audio ‚Äî and each
-   demands a key, so a missing key stopped the whole application. That is the
-   opposite of the intended behaviour (¬ß9.10). An `EnvironmentPostProcessor` now
-   disables the model auto-configuration when no key is present, and permanently
-   disables the model types the product never uses.
-
-4. **JPA deferred the activity insert past the telemetry write.** The importer
-   saves an activity through JPA and then writes its telemetry with plain JDBC in
-   the same transaction. Hibernate had not flushed, so every telemetry insert hit
-   a foreign key pointing at a row the database could not yet see, and every
-   import failed. Fixed with `saveAndFlush` and a comment explaining why the
-   flush is not optional.
-
-### A second round, found by driving the UI in a real browser
-
-The first four were found by starting the application. These five needed a
-browser with its console open ‚Äî a page can return HTTP 200 and still be broken.
-
-5. **`@RestControllerAdvice` was catching the whole application.** Declared
-   without a scope, it applied to every controller including Spring's static
-   resource handler. A browser asking for a favicon we did not have raised
-   `NoResourceFoundException`; the advice caught it as "unhandled", logged a
-   stack trace and answered **500**. A routine 404 became an error on every page
-   load, for every visitor. Now scoped with
-   `@RestControllerAdvice(annotations = RestController.class)`, and the favicon
-   exists.
-
-6. **The Content-Security-Policy silently deleted every inline style.**
-   `style-src 'self'` blocks `style` *attributes*, not just `<style>` blocks ‚Äî
-   so `th:style="'height:' + ... + '%'"` was dropped, and the weekly-volume bars
-   and heart-rate zone bars rendered as flat lines. The browser reports it as a
-   console warning; the page looks merely wrong. Heights now come from 21
-   pre-declared classes in 5% steps (`bar-0` ‚Ä¶ `bar-100`), computed server-side.
-   The policy was worth more than exact bar heights.
-
-7. **Fonts were not on the public allow-list, and it broke sign-in.** `/fonts/**`
-   required authentication, so on the sign-in page every font 302'd to `/login`
-   and the browser rejected the HTML as a malformed font. Worse: Spring Security
-   recorded that font request as the "originally requested URL", so a *successful
-   login redirected the athlete to a `.woff2` file*. One missing entry in the
-   matcher, two unrelated-looking symptoms.
-
-8. **HTMX features that need `eval`, under a CSP that forbids it.** Two of them:
-   `hx-on::after-request="this.reset()"` (the chat box never cleared) and
-   `hx-trigger="every 3s [document.querySelector('.job-active')]"` ‚Äî the second
-   is the expensive one, because when the filter cannot be evaluated the default
-   wins and **every open dashboard polled the server every three seconds,
-   forever, whether anything was importing or not.** Both are now server-side or
-   in `app.js`: the import fragment renders `hx-trigger` only while a job is
-   actually running, so the server decides when polling stops.
-
-9. **The side menu was painted behind the page.** The drawer was a child of the
-   sticky navbar, which meant it lived in that bar's stacking context and sat
-   underneath `.app-shell`. It was fully visible and completely dead ‚Äî every
-   click landed on the card behind it. Moved to `<body>` level with its own
-   `z-index`. The checkbox that drives it also lost its `hidden` attribute, which
-   had been quietly removing the menu from the keyboard tab order.
-
-10. **The job list refreshed; the numbers it had just changed did not.** An
-    import alters an athlete's training load, so it alters their readiness score.
-    Only the job list was polling, so the athlete watched a job turn COMPLETED
-    while the ring above it still showed the figures from before the import, and
-    nothing short of a manual reload corrected it. The poller now returns the
-    dashboard hero alongside the job list, marked `hx-swap-oob`, on the single
-    response where the last job finishes ‚Äî no extra request, and no polling of
-    the dashboard itself. How it knows the import just finished, with no
-    client-side state: the page only polls while a job is running, so a poll that
-    finds nothing running is by construction the poll straight after the last one
-    ended.
-
-11. **`th:if` and `th:replace` on the same tag: the condition never runs.**
-    Thymeleaf evaluates `th:replace` *first* ‚Äî the host element is gone before
-    the condition would be checked ‚Äî so the fragment is always included. Found
-    because the out-of-band hero reads `${summary}`, which is only in the model
-    when the hero is wanted, and the always-included version threw a null pointer
-    on the standalone `/import` page. The condition has to sit on a wrapping
-    `<th:block>`.
-
-### The one that would have shipped
-
-12. **The coach could never have worked in production.** `ChatClient` was declared
-    with `@ConditionalOnBean(ChatModel.class)` on a `@Bean` method in an ordinary
-    `@Configuration`. Spring Boot evaluates those conditions while user
-    configuration is processed, *before* auto-configuration registers the model,
-    so the condition never matched and the bean was never created. With a valid
-    API key and a healthy `OpenAiChatModel` in the context, `ChatService` found no
-    client and answered "not available right now" ‚Äî permanently, with nothing
-    above DEBUG in the logs to explain it.
-
-    Every test passed throughout, because every test and every manual run
-    exercised the keyless path. It was found by starting the application *with* a
-    key for the first time and asking a question. `@ConditionalOnBean` is
-    documented as reliable only inside auto-configuration classes; this was not
-    one. The condition is gone: `AiConfig` now resolves an `ObjectProvider<ChatModel>`
-    at bean-creation time, when every definition exists, and wraps the result in
-    `CoachClient` so absence is a value rather than a condition on existence.
-    `AiConfigTest` asserts the client is built when a model is present.
-
-13. **Ten retries, twenty-two minutes, one held slot.** Spring AI defaults to
-    `max-attempts: 10` with a backoff of 2s, 10s, 50s, then 180s capped ‚Äî about
-    22 minutes of retrying for one message, against the single retry ¬ß9.2
-    specifies. Worse than slow: the athlete's request hangs throughout and holds
-    one of the 20 concurrent call slots, so a provider outage exhausts the pool
-    and everyone else is told the coach is busy. Measured before the fix at over
-    two minutes and still climbing; after, 4 seconds and one retry. Client errors
-    are now excluded outright ‚Äî retrying a 401 ten times turns one bad key into a
-    burst of pointless traffic.
-
-14. **The Strava card existed and could not be reached.** The connector shipped
-    complete ‚Äî OAuth, token refresh, webhook, "Sync now", disconnect ‚Äî with its
-    card rendered only by `templates/importer/index.html`, the `/import` page.
-    Nothing in the interface links to `/import`: the hamburger points at
-    `/dashboard#import`, and the dashboard embeds the upload form directly. So the
-    single button that connects an account was reachable only by typing the URL,
-    and the reasonable conclusion from the outside was that the feature had not
-    been built. The card is now on the dashboard, the menu has an entry for it, and
-    the three actions redirect to `/dashboard#strava-card` instead of stranding the
-    athlete on a page with no navigation.
-
-    The build was also red on `main`: two ArchUnit rules the new code violated
-    (a repository returning a record from the service package, and the outbound
-    `RestClient` matching a ban meant for inbound web types). Both are fixed ‚Äî
-    the first by moving the record to `dto`, the second by narrowing the rule to
-    what it was written to prevent.
-
-The lesson is the ordinary one: mixing an ORM with raw JDBC, and moving packages
-with a script, both create failure modes that only a running system reveals ‚Äî
-and a strict CSP creates a third kind, where the security control works exactly
-as designed and the feature it disabled fails in silence. Every one of #6, #7 and
-#8 was the CSP doing its job. None of them announced itself as an error to
-anybody except the browser console.
-
----
-
-## 3. Decisions taken where the spec was silent
-
-- **Staying on `gpt-4o-mini`, with Gemini evaluated and rejected (July 2026).**
-  Worth recording so nobody re-runs the comparison. Gemini 2.5 Flash-Lite is
-  cheaper today ($0.10/$0.40 per 1M tokens against $0.15/$0.60), but it is
-  retired on 16 October 2026 and its successor, 3.1 Flash-Lite, costs
-  $0.25/$1.50 ‚Äî more than double gpt-4o-mini on output. At 1,000 users the
-  switch would save roughly $24/month until October and then cost about $71/month
-  more. Embeddings point the same way: `text-embedding-3-small` is $0.02 per 1M
-  against `gemini-embedding-001` at $0.15, though at our volumes that difference
-  is under a euro a month either way.
-
-  Two things make this reversible rather than a commitment. Only one class names
-  the provider (`AiAutoConfigurationToggle`, for a property key); everything else
-  goes through `ChatClient` and `EmbeddingModel`. And `gemini-embedding-001`
-  supports `outputDimensionality: 1536`, which matches the existing
-  `VECTOR(1536)` column and its HNSW index exactly ‚Äî so a swap needs no
-  migration. (pgvector caps HNSW at 2,000 dimensions, verified against the
-  running database, so Gemini's default 3072 would *not* fit.)
-
-  If the provider is ever made switchable rather than swapped, `ai_memory` needs
-  a column recording which model produced each vector. Both models emit 1536
-  dimensions, so mixing them raises no error and silently returns meaningless
-  similarity scores ‚Äî the coach recalls the wrong things and nothing reports it.
-
-- **Old conversation is compacted into a note, not simply deleted.** `chat_messages` was the only
-  table of athlete data with no ceiling ‚Äî telemetry expires after thirteen months, memories are
-  capped, provider events go on disconnection ‚Äî while the coach only ever reads the last ten
-  exchanges, so everything older cost storage and returned nothing. A nightly job turns each
-  athlete's oldest messages into one `CHAT_SUMMARY` memory and then removes them, which bounds the
-  table and hands the coach back something it can actually recall.
-
-  The order is the safety property, and it is the mistake V5 warned about in writing: summarise,
-  store, verify it was stored, *then* delete. A provider outage, a rejected note or an empty answer
-  all leave the messages exactly where they were, to be tried again tomorrow. Only a literal
-  `NOTHING` from the model ‚Äî a transcript of small talk ‚Äî deletes without storing.
-
-  `CHAT_SUMMARY` is its own source rather than reusing `CHAT_NOTE`, because the two must have
-  different lifetimes: pruning has to be free to drop old summaries and must never drop a note the
-  athlete deliberately asked for. It also reads differently on the memory page, where "you told me
-  this" and "I compressed this from an old conversation" are not the same claim.
-
-- **Memory pruning counts and deletes the same set, which it previously did not.** The cap fired
-  when an athlete's *total* memories passed 500 but the delete only touched `INSIGHT` rows past an
-  offset of 500 among insights alone ‚Äî so somebody with four hundred notes and two hundred insights
-  triggered a prune that deleted nothing, and the ceiling was decorative. Both sides now count
-  everything the application generated, capped at 300. Notes the athlete asked for are outside it
-  entirely: they grow slowly because each takes a deliberate act, and no storage limit justifies
-  deleting something a person said to keep.
-
-- **A schedule is a session, and an athlete has several.** V9 assumed push/pull/legs was three days
-  of one plan, with a unique constraint pinning one plan per athlete. What an athlete actually
-  names, opens and follows is the single session ‚Äî "Push Day" ‚Äî and they keep several side by side,
-  so V11 removes the intermediate "day" level entirely: a plan *is* a day. Every existing day became
-  a plan of its own, keeping the name the athlete typed.
-
-- **One row per set, because real schedules climb.** An exercise used to carry one set count, one
-  rep figure and one rest time, which can only describe a routine where every set is identical. 8
-  reps at 10 kg, then 6 at 17, then 4 at 22 is the normal case, and "3 √ó 6, 90s" throws away the
-  part being followed. Weight is numeric and reps stay text: a weight is compared and progressed and
-  17.5 is ordinary, while "8-10", "max" and "30s per side" are all real and nothing adds them up.
-
-- **The tick lives on the template, and that is a compromise, not a design.** A plan is what you
-  intend; ticking sets during a workout is a log. Putting the flag on the set means last week's
-  ticks are still there next week, which is why a schedule has a "clear ticks" action. Real
-  per-session history ‚Äî every workout kept separately, weights compared over months ‚Äî is a bigger
-  feature and a different table, and doing it badly now would be worse than doing it later.
-
-- **The tick is a submit button, not a checkbox.** A checkbox that submits itself needs an inline
-  handler, and `script-src 'self'` blocks those ‚Äî this codebase has already shipped three controls
-  that silently did nothing for exactly that reason. A button that posts works with no JavaScript at
-  all, which also matters in a gym on a bad connection.
-
-- **The gym routine is one aggregate, not three tables with three repositories.** Days and
-  exercises have no meaning apart from the plan they belong to, and treating them as one thing buys
-  something worth more than tidiness: the tenant is checked once, at the root. Load the plan by
-  `(id, userId)` and everything reached from it is necessarily the caller's. Three repositories
-  would have meant a `findById` per level, each one a chance to forget the check and hand back
-  somebody else's routine ‚Äî so days and exercises have no repository at all.
-
-- **A routine is not an activity.** `activities` holds sessions that happened and were measured; a
-  routine is what the athlete intends to do, with no date, no heart rate and no place in the
-  training load. Putting it there would have meant a column saying "this one is not real", and
-  every query in the application having to remember it.
-
-- **A model attribute is never called `session`, `param` or `application`.** Thymeleaf reserves
-  those names for the servlet's own context objects, and a model attribute by one of them is
-  silently shadowed. The Tracker shipped with `model.addAttribute("session", workout)`: it compiled,
-  every test passed, and the page died the moment a browser asked for it ‚Äî `${session.planName()}`
-  resolved to the HTTP session's attribute map, so pressing "Esegui Scheda" produced a 500. Nothing
-  in the compiler or the Spring context can see this, so `ReservedTemplateVariableTest` reads the
-  controllers and fails the build on the name.
-
-- **Every edit in the builder and the Tracker answers twice: a swapped fragment for HTMX, a
-  redirect for a plain form post.** Not for smoothness. The Tracker is open on a phone propped
-  against a rack, and a redirect after every tick reloaded the page and scrolled it back to the top,
-  so the athlete hunted for their place after every set. Each page's mutable part is therefore one
-  fragment, rendered by both paths, so the two can never drift. Every form keeps its `th:action`:
-  `hx-post` is the enhancement, and with scripts unavailable ‚Äî in a gym, on gym Wi-Fi ‚Äî every button
-  still works.
-
-- **The whole builder is swapped, not the row that changed.** Adding a set changes the set list, the
-  "3 esercizi ¬∑ 12 serie" count and whether "Esegui" is still disabled. Deciding which of those to
-  update separately would be three chances to leave the page showing something untrue, to save a few
-  hundred bytes.
-
-- **The destructive-confirmation handler runs in the capture phase.** HTMX binds its listener on the
-  form element; a document-level listener bubbles afterwards, so by the time it asked "are you
-  sure?" the request had already gone. It captures instead, and cancelling calls `stopPropagation` ‚Äî
-  `preventDefault` alone only stops the browser's native submit, which for an `hx-post` form is not
-  the thing that would have deleted anything.
-
-- **"Analizza" reads the photograph. It used to invent one.** The mock appended a canned push-day
-  template and never looked at the image, behind a 1.4-second fake delay whose only job was to make
-  that believable. It is a real vision call now, and three constraints define it: **nothing is
-  stored** (the bytes go to the model on the request and are gone when it ends ‚Äî no file, no column,
-  nothing to delete afterwards); **several images are one call**, because a schedule is routinely
-  two sheets or four screenshots and reading them together is both cheaper and more accurate than a
-  call each; and **the reply is untrusted input**. That last one is not ceremony ‚Äî the string was
-  written by whoever printed the schedule, photographed by the athlete, retyped by a language model,
-  and is later read back to the coach as part of their history, so it is capped, stripped of angle
-  brackets and control characters, and reduced to one line before it is offered to the database.
-
-- **The scan uses a tool-free client.** `CoachClient` now holds two clients over the same model, one
-  with the tool catalogue and one without. Tools earn their cost in a conversation, where the
-  athlete may ask about anything; on a one-shot analysis whose entire input is already in the prompt
-  they are a way for the model to decide, unpredictably, to make several more billed round trips
-  before answering.
-
-- **A scan appends; it never replaces.** The athlete may be photographing the second page of a
-  printout, and something as fallible as reading a phone photo must not be able to wipe exercises
-  they typed by hand. Anything wrong is corrected with the same Remove buttons as everything else.
-
-- **Reading the photo happens outside the transaction.** The call takes seconds, and the pool holds
-  ten connections. One held open for the length of a model call is one no other page can have.
-
-- **Static assets are fingerprinted and cached for a year; HTML stays `no-store`.** Spring Security
-  applies `no-store` to every response, which is right for a page holding one athlete's data and
-  pure waste for a stylesheet ‚Äî the browser was forbidden from keeping anything, so opening any page
-  re-downloaded ~337 KB. Content fingerprinting is what makes the long cache safe: `/css/app.css`
-  becomes `/css/app-<hash>.css`, a deploy is a new URL, and nobody can be served a stale file.
-  Security still owns the HTML, because it sets `Cache-Control` only when nothing else has.
-
-- **Chart.js is loaded by the page that draws charts, not by the layout.** It is 205 KB, the largest
-  thing this application serves, and exactly one page uses it. Every athlete was downloading it to
-  look at a gym schedule on their phone.
-
-- **A request in flight has to be visible even where no indicator exists.** Pressing Remove on a
-  schedule showed nothing at all for the length of the round trip ‚Äî no dimming, no disabled button ‚Äî
-  which on a phone reads as a dead control, so the athlete pressed another one and the first swap
-  landing a moment later looked like the second press had caused it. The row was never late; there
-  was nothing on screen saying anything was happening. `.htmx-request` now dims the form and
-  `hx-disabled-elt`, declared once on each fragment root and inherited, disables the button pressed.
-
-- **The workout history is not a nicety, it is the only way back in.** Notes written mid-workout and
-  the coach's closing analysis were stored and then unreachable: nothing linked to `/sessions/{id}`
-  and there was no list, so leaving the tracker lost the URL for good.
-
-- **Deleting a schedule keeps the workouts logged from it.** `workout_sessions.plan_id` is
-  `ON DELETE SET NULL`, and each session carries the schedule's name as it was on the day. Tidying
-  up an old routine must not erase the record of having trained it.
-
-- **Five hundred workouts per athlete, as a rolling register.** Roughly two years at four sessions a
-  week, so nobody trains into it. Starting the 501st retires the first: refusing to start would
-  block today's training because of a workout from two years ago, which is backwards for a limit
-  whose job is to bound a table, not to ration anything. Age decides which goes, whether it is
-  finished or not ‚Äî the case this exists for is a loop pressing "Esegui", every session it creates
-  is unfinished, and a prune that spared unfinished ones would find nothing to free. An unfinished
-  workout old enough to be the oldest of five hundred was abandoned; the one being tracked right now
-  is always the newest.
-
-- **Notes save themselves on blur, and the Save button is hidden from JavaScript.** Writing a note
-  between two sets should be type-and-move-on; the note that gets lost is always the one written in
-  a hurry. Hiding the button from CSS would have been the obvious way and the wrong one: with
-  scripts unavailable there is no blur handler either, so the button has to still be there.
-
-- **`[hidden] { display: none !important }`, globally.** The browser hides the attribute with its
-  own `[hidden] { display: none }`, and *any* author rule setting `display` outranks a UA rule ‚Äî so
-  `.btn { display: inline-flex }` silently un-hid every button hidden by script. It shipped: "Salva
-  nota" stayed on screen after being hidden, and the "Salvata" confirmation, hidden in the markup
-  and styled `display: inline-block`, was never hidden at all and sat there permanently saying a
-  note had been saved that had not been. One rule fixes every use of `hidden` in the application,
-  and `!important` is the point rather than a shortcut ‚Äî the attribute has to outrank whatever class
-  the element happens to carry.
-
-- **Goals are a table, and they are not disciplines.** A discipline is what the athlete *does* ‚Äî
-  running, weights ‚Äî and decides which figures the dashboard can compute at all. A goal is what they
-  are doing it *for*: two athletes who both tick "running" want different things from the coach if one
-  is training for a marathon and the other runs to clear their head. One row per goal, like
-  `user_disciplines`, so the eleventh goal is a value in an enum rather than a migration plus a column
-  plus a form field plus a query.
-
-- **The target weight has a floor at BMI 18.5, and it blocks rather than warns.** This is the one
-  place the application refuses something an athlete typed about their own body, so it is worth being
-  precise. A tool whose job is to nudge daily behaviour towards a number should not accept a number
-  below the underweight threshold. There is deliberately **no ceiling**: BMI cannot tell muscle from
-  fat, and a lean heavily-muscled athlete sits above 25 with nothing to lose ‚Äî refusing their target
-  would be the guardrail pretending to know something it does not. Without a height there is no floor
-  and nothing is refused, because guessing a height in order to refuse somebody would be arbitrary and
-  impossible to satisfy. A warning that can be clicked past is a warning the product has decided not
-  to mean, so it blocks.
-
-- **Waist and wrist are stored; body fat is not derived from them.** The measurements are useful on
-  their own ‚Äî a waist that shrinks while weight holds is exactly what recomposition looks like, and
-  that needs no inference. A percentage does: circumference methods carry an error of four to five
-  points on an individual and need inputs this profile does not ask for. Printing "BF 18.4%" two
-  centimetres from a banner saying we give no health advice is a contradiction the athlete would
-  notice.
-
-- **The medical disclaimer has no dismiss button.** The sentence is the boundary of what this
-  application does. A boundary that can be clicked away is one the product has decided not to mean, so
-  it is styled as a statement ‚Äî no accent colour, nothing that looks interactive.
-
-- **Nutrition targets are derived from the profile, not stored.** A stored target would be a second
-  copy of something computed from weight, height and age ‚Äî data the athlete can change at any moment ‚Äî
-  and the two would disagree the first time they corrected their weight. Deriving also means the card
-  works the day it ships with no form to fill in first. With no weight there are no targets at all:
-  the card shows amounts without a ceiling, because a progress bar against a number invented from
-  nothing is worse than no bar.
-
-- **A logged meal is immutable; correcting one means deleting it.** An edit form would have to answer
-  "what did the numbers used to be", and the answer is not worth a column. Delete and log again is one
-  action for the athlete and one row for the database.
-
-- **Every macro is nullable, and null is not zero.** "Two glasses of water" has hydration and nothing
-  else; an estimate off a photograph may give kcal and fat and no honest figure for the rest. Null
-  means "not known"; zero would mean "none" and drag every total down ‚Äî the same distinction V1 makes
-  for a missing power reading.
-
-- **The macro colours are the one exception to monochrome icons.** Carbohydrate, protein, fat and
-  hydration are four quantities read at a glance, and a colour separates them faster than a word. The
-  colours live in the stylesheet against a class per row, so the template names none of them.
-
-- **Bar widths come from classes, not a style attribute.** `style-src 'self'` with no
-  'unsafe-inline' blocks an inline style, so an inline width would leave every bar at zero ‚Äî the
-  fourth time in this codebase that a strict CSP has silently disabled a feature that looked fine in
-  review. Twenty classes at five per cent are finer than the eye reads on a 4px bar.
-
-- **The photo rules are shared, not copied.** Reading a schedule off a printout and estimating a meal
-  from a plate are different features with identical obligations: the same allow-list of image types,
-  the same size ceiling, the same fence-stripping and the same sanitising of what comes back. Two
-  copies of "what counts as an image we are prepared to send" is how one of them ends up accepting a
-  PDF.
-
-- **The Tracker links to the dashboard's chat, not to a thread of its own.** A per-workout
-  conversation is the tidier-sounding option and the worse one. The coach learns about the workout
-  from the logged sets and the notes ‚Äî `getGymTrainingContext` ‚Äî not from the conversation, so a
-  fresh thread would buy no context and would cost the last few exchanges that make the coach sound
-  like it knows the athlete. Memory is settled by the same argument: `ai_memory` is per athlete and
-  conversation-independent, so what the coach remembers is identical either way. A separate thread
-  would need a link from `workout_sessions` to `chat_conversations`, a conversation list to read it
-  from, and more rows in a table that already keeps empty conversations after compaction.
-
-- **A link into the chat pre-fills the question; it never sends it.** The Tracker's "ask the coach
-  about this workout" arrives with the text typed and waiting. A link that spends a billed call on a
-  question the athlete has not read is not a link, and one that can be followed twice is worse.
-
-- **A logged workout can be deleted, and the cascade is the entity's, not the service's.**
-  `WorkoutSession` owns its exercises with `cascade = ALL, orphanRemoval = true`, each exercise owns
-  its sets the same way, and both foreign keys are `ON DELETE CASCADE`. Deleting the root is
-  therefore complete at both levels by construction; a hand-written "sets, then exercises, then the
-  session" would be a third place to keep in step with the other two. Deleting a workout never
-  touches the schedule it came from ‚Äî verified against a real database, plan intact.
-
-- **Embeddings are uncapped in both directions, and the second direction is the one that is easy to
-  get wrong.** They are recorded in the ledger but neither counted against the daily cap nor refused
-  by it. Refusing one would mean paying for the completion that needed it and then discarding the
-  notes: the ledger poorer and the answer worse. Nothing unbounded follows, because every embedding
-  hangs off a completion and completions are what the cap counts. The first version of this reserved
-  an embedding through the cap, which meant a nightly insight could be generated, billed, and then
-  thrown away because storing it was refused.
-
-- **The .FIT upload left the dashboard for its own page.** Connecting an account once is the path an
-  athlete should take; dragging files across is the fallback for people who do not sync, or who are
-  importing old history. A fallback does not belong on the screen everybody sees every day. The
-  menu entry is now a real page rather than an in-page anchor, and the Strava card stopped being
-  rendered twice ‚Äî one connection state, one place showing it.
-
-- **The coach reads the notes from logged workouts, not just the numbers.** "Modificato rispetto al
-  piano" says a weight changed; "spalla dolorante, scesa a 40" says why, and only one of those is
-  worth adjusting next week over. The notes were stored from the tracker's first day and read by
-  nothing: the closing analysis saw them once and after that they existed only in the database.
-  Trimmed to 300 characters each, because five workouts of unbounded free text would be the largest
-  thing in the prompt and the athlete pays per token. The coach's own cached summary is deliberately
-  left out ‚Äî feeding a model its own words back costs tokens to tell it what it already said.
-
-- **The first letter of an exercise name is raised on the way in, not in CSS.** `text-transform:
-  capitalize` is one line and turns "flat bb press" into "Flat Bb Press" and "RDL" into "Rdl".
-  Raising exactly one letter leaves both alone. Done in the service because the name is copied into
-  every workout logged from the schedule and read back to the coach as history: a capital that
-  exists only in a stylesheet is absent from both. A `::first-letter` rule covers names already
-  stored in lower case, so no migration was needed.
-
-- **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
-  treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
-  goes to the import queue and may be dropped when that queue is full ‚Äî the workout is delayed, and
-  the next sync re-reads it. A deletion needs no network at all, and dropping one would be
-  permanent: a workout removed on Strava simply stops appearing in the list a later sync reads, so
-  nothing would ever rediscover it. The Agreement gives 48 hours; a queue with no ceiling on its
-  backlog is not a way to promise that.
-
-- **Revoking access from Strava's own settings does exactly what the Disconnect button does.** Both
-  are the athlete withdrawing the application's access, and the Agreement makes no distinction. The
-  webhook path skips only the revocation call, which by then has already happened. The flag arrives
-  as the *string* `"false"`, not a JSON boolean ‚Äî read as a boolean it would silently be `false`
-  and the revocation would be lost, which is why it is compared as text and tested.
-
-- **Disconnecting Strava deletes the workouts it imported.** The API Agreement requires all data
-  about an end user to be deleted once they cancel the application's access, and the alternative ‚Äî
-  keeping activities sourced from an account we no longer have permission to read ‚Äî is the kind of
-  quiet non-compliance nobody notices until an audit. It is destructive, so the button says so in
-  plain words before doing it and asks for confirmation; `.FIT` uploads are untouched, because they
-  never came from Strava. The warning is not decoration: it is the only thing standing between a
-  misread button and an athlete's history.
-
-- **The Strava connector has two switches, not one.** `enabled()` covers what
-  OAuth needs (client id, secret, token encryption key) and gates the connect
-  button and "Sync now"; `webhookEnabled()` covers the verify token and the
-  subscription id and gates automatic import. One flag over all five would have
-  made the manual path wait on the automatic one, which is backwards: Strava only
-  issues a subscription id *after* the application is deployed and answering the
-  verification call, so a server with OAuth and no webhook is the normal state on
-  the way in, not a misconfiguration.
-
-- **The architecture rule "services do not depend on the web layer" now lists
-  inbound packages instead of banning `org.springframework.web..` wholesale.**
-  The rule exists so business logic cannot reach for the request ‚Äî `HttpServletRequest`,
-  `@RequestParam` binding, `MultipartFile`, the request-scoped thread local ‚Äî which
-  is what makes a service impossible to call from a scheduled job. An outbound
-  HTTP client carries none of that; `StravaClient` works identically from a
-  worker. The old wording failed it purely because Spring files `RestClient`
-  under a package beginning with "web", so the rule was rejecting a name rather
-  than a dependency. `MultipartFile` in a service is still a violation, which is
-  why `UploadService` takes a `byte[]`.
-
-- **`SupportedLanguage` as a closed enum.** The language tag arrives from user
-  input (query parameter, cookie, form). Validating against a fixed set means an
-  unexpected value can only fall back to the default, never be stored or
-  reflected back.
-- **Storage layout `{root}/{userId}/{uuid}.fit`.** The spec requires
-  server-generated paths (¬ß7.7); this is the concrete shape, and it also makes
-  deleting an account's files a single directory removal.
-- **Clamping out-of-range device values** rather than failing the import. One
-  implausible spike from a sensor should not cost the athlete an entire session.
-- **Missing metrics stored as NULL, never 0.** A watch without a power meter has
-  no power reading; recording zero would look like real data and drag every
-  average downwards.
-
-- **A photograph the athlete sends is read once and never stored ‚Äî in the chat and
-  under the notes alike.** The image travels as bytes for the length of one
-  request: no file, no column, no job. What can survive is one line of text the
-  athlete has confirmed. That is also why the notes page *proposes* a note instead
-  of saving one: a memory is read back into every later prompt and is about their
-  body, so a sentence written from a picture by a machine and stored unseen is the
-  one kind of memory nobody would want.
-
-- **In the chat the image goes on the ordinary chat call, not through a second
-  reader.** The obvious implementation reads the photograph with
-  `PhotoReadingService` and pastes the reading into the question, which is a
-  second billed completion to tell the coach something it could have seen itself ‚Äî
-  and a game of telephone where it answers a description instead of the picture.
-  Attached to the user turn, the coach reads it with the conversation, the
-  athlete's history and its own tools in hand, `saveAthleteNote` among them: for a
-  photograph, "remember this" needed no new machinery.
-
-- **`SchedulePhoto` renamed to `UploadedImage`.** By the time four features shared
-  it the name was describing one of them. A type named after its first caller is a
-  type the fifth caller either duplicates or uses while wondering what a
-  screenshot has to do with a gym schedule.
-
-- **`/` is a public landing page, and the dashboard moved to `/dashboard` alone.**
-  Until now the address of the application was the dashboard, so somebody who had
-  never signed up typed the domain and met a password box: no sentence about what
-  Hybrx is, what it will not do, or what it costs. A product that has to be
-  explained before it is worth an account cannot open on a form. `LandingController`
-  answers `/` and does one thing ‚Äî send an athlete who already has an account to
-  their dashboard, and everybody else to the vetrina. The check is
-  `CurrentUserProvider.find()` rather than "did somebody just sign in", because a
-  remembered device is authenticated without typing a password and must land on its
-  own week like any other.
-
-- **The landing page does not use `layout.html`, but does load `app.css`.** The
-  shared layout is the application ‚Äî top bar, drawer, bottom bar, the athlete's three
-  appearance choices ‚Äî and none of it means anything to a visitor with no account:
-  every entry in that menu would bounce them back to sign-in. So the page carries its
-  own skeleton and its own navigation. What it does share is everything visual: the
-  palette, the two self-hosted fonts, the drawn background and the brand fragment all
-  come from `app.css`, loaded before `landing.css`. A vetrina that does not look like
-  the product is advertising a product that does not exist. `landing.css` adds only
-  the wide-page layout the application has never needed, every class prefixed `lp-`,
-  and not one colour of its own: the two surfaces it needs that the app does not ‚Äî the
-  band that sinks below the page, the chassis of the drawn phone ‚Äî are `color-mix()`
-  of the real background, so they follow it if it ever moves.
-
-- **The phone on the landing page is drawn, not photographed.** A screenshot weighs
-  hundreds of kilobytes and is out of date at the next release. The same home reduced
-  to its three marks ‚Äî the readiness ring, the week in seven tiles, a line from the
-  coach ‚Äî is a few lines of SVG that stay sharp on any screen and take their colours
-  from the same tokens as the real thing.
-
-- **The mobile menu on the landing page is a checkbox and a sibling combinator, with
-  no JavaScript at all.** Same mechanism as the application's drawer, for the same two
-  reasons: the Content-Security-Policy has no `unsafe-inline`, and a menu that waits
-  for a script to arrive over a phone connection is a menu that does not open when
-  somebody first taps it. The page ships zero bytes of script.
-
-- **The plans section says out loud that payments are not switched on.** They are
-  placeholders in the product and a proposal in the deck, and the landing page is the
-  one place where that distinction would be easy to blur and expensive to have blurred:
-  somebody who signs up today must not discover it afterwards. One sentence, and a test
-  that keeps it there.
-
-- **The colour can be picked before there is an account, and the pick is CSS.** The vetrina and the
-  sign-up form have no athlete to read a preference from, so they cannot carry `data-accent` ‚Äî the
-  server writes that attribute and there is nothing yet to write. A group of radios plus
-  `:root:has(.accent-pick[value="‚Ä¶"]:checked)` sets the same two custom properties on the same
-  element the derivations live on, so the whole page follows: fills, lines, ink, glows and the
-  gradient in the mark. Three rules, one per non-default colour; pink needs none, because pink is
-  `:root`. Where `:has()` is unsupported the selector is invalid, the rule vanishes and the page
-  stays pink ‚Äî the right degradation for a decoration, and still not a byte of JavaScript on a page
-  that has none. `AccentTest` reads both the public rule and the `data-accent` one and compares
-  them, because two copies of a pair of hex codes is exactly the drift that class exists to stop.
-
-- **The sign-up form asks for the accent, and nothing else.** It is the one preference worth taking
-  at that moment: it costs a tap, it is visible immediately, and unlike a weight or a goal it cannot
-  be wrong. On the vetrina the choice lasts as long as the page ‚Äî there is nowhere to keep it ‚Äî but
-  the same row of dots on the form is a real field, so somebody who decided while reading arrives at
-  their first screen in their own colour instead of everybody's pink. The value is read through
-  `Accent.fromIdOrDefault`: an invented one becomes pink rather than failing the form, because
-  refusing an account over a colour would be absurd, and matching it against the enum is also what
-  stops a hand-made value ever reaching the `data-accent` attribute.
-
-- **The colour dots are in the landing bar itself, and the two buttons went into the menu instead.**
-  They started inside the mobile menu panel, which meant on a phone only somebody who opened the
-  hamburger ever saw them ‚Äî "altrimenti gli utenti se la perdono". A control whose whole job is to
-  say "this application lets you choose" cannot be behind a tap nobody takes. So the group left the
-  panel for the bar at every width, and `Accedi` and `Crea un account` took its place at the bottom
-  of the panel, full width: on a phone that is where somebody looks for them anyway, and the hero
-  repeats both a thumb's length below.
-
-  The dots' tap target drops from 44px to 26px in the bar, which is the only place in the
-  application under 44 and is worth writing down. Four 44px targets are 176px; on a 320px phone,
-  beside the mark and the hamburger, they do not fit. The choice was smaller dots or dots nobody
-  finds, and missing here neither deletes nor sends anything ‚Äî it picks the colour next door, which
-  is visible instantly and corrected by the next tap. In the sign-up form, where the same row is a
-  real field, the full 44 stays.
-
-- **The agenda page shows the week first, then asks its questions.** The three intake questions and
-  the "ask Hybrx for a week" button opened the page, so the first thing an athlete met was a
-  questionnaire. Asked to be turned round ‚Äî "La tua settimana deve essere per prima poi le tre
-  domande" ‚Äî and it reads better that way too: the page is opened to see how the week stands, and
-  both forms under it are what to do *after* looking. The questions stay attached to the button that
-  uses them rather than to the page, because they are the premise of that one request.
-
-- **The second week of rows became a calendar of the whole month.** The grid used to grow next
-  week's seven rows at the weekend, so it showed a fortnight on a Saturday and one week on a
-  Wednesday: what lay beyond Sunday depended on the day somebody happened to look. It is now always
-  its own seven rows, with a month calendar underneath ‚Äî "la settimana prossima deve mostrare
-  calendario del mese completo". Whole weeks, Monday-first, the days spilling in from the months
-  either side drawn quieter but still real, so the columns are weekdays all the way down.
-
-  The calendar says *where*, not *what*: seven columns on a phone hold a number and no room for a
-  discipline, and the detail already has two homes ‚Äî this week's rows above it and the list below
-  for everything past them. Every day from today on is a link that reopens the page with the form
-  already on that day; a link and not a script, because the policy has no `unsafe-inline` and a
-  calendar that comes alive only once a file arrives does nothing on a slow connection. Days already
-  gone are plain text, since nobody plans backwards. One method decides how far the calendar reaches
-  and how far a session may be moved, so a drawn day and a droppable day cannot drift apart.
-
-- **Only three disciplines can be planned: running, walking and the gym.** Asked for directly, and
-  the line it draws is worth keeping straight against `selectable()`. That list answers "what do you
-  train", which is a declaration and may name a bike or a pool. This one answers "what are you doing
-  on Thursday", and each of these three is something the application can then follow all the way
-  through ‚Äî a schedule to load, a distance to compare, an imported activity to close the day with. A
-  planned swim is a row nothing ever closes.
-
-  The dropdown offering three is not the control: the server accepts three too, or changing the
-  posted value would plan a swim ‚Äî verified by posting one, which is refused. The exception is a
-  session that already carries something else, planned before the list narrowed or accepted from a
-  coach's week (held to the athlete's declared disciplines instead): the edit control keeps its own
-  discipline in the list and the parser accepts it, so moving one to another day cannot silently
-  turn it into a run.
-
-- **"Chiedi una settimana a Hybrx" moved to the top of the agenda, closed, and took the disciplines
-  in with it.** It was the last thing on the page, open, with its three questions spread out under
-  it ‚Äî four fields and an expensive button below the week, the calendar and the manual form. Asked
-  to be turned round: "mettilo in alto per primo compresso‚Ä¶ Cos√¨ togliamo dal fondo che √® inutile",
-  and down there it genuinely was. Anybody who had scrolled that far had already planned by hand,
-  and anybody who wanted a week from the coach had to scroll past everything to find it.
-
-  Closed rather than open, because it is the only control on the page that spends an interaction: one
-  left open invites a press out of habit, and this asks for a decision every time. It is a whole card
-  folded carrying its own heading ‚Äî the same shape as the goals page's "cosa alleni?" ‚Äî so the two
-  now share one rule rather than having two copies of it to drift apart.
-
-  **What is inside it now includes the disciplines,** and that is a fix rather than a fourth
-  question. The coach's proposal is bounded by the disciplines the athlete has declared, so somebody
-  who had never opened the goals page could press the button, spend the interaction, and be handed an
-  empty week with nothing on screen saying why. Asking on the form that spends is what makes the
-  button work the first time it is pressed. `TrainingLoadForm` is its own small form rather than
-  `GoalsForm`, which also carries the goals and the target weight: a request for a week has no
-  business writing a marathon. Two `@ModelAttribute`s on the one POST, because the three questions
-  are a shared fragment whose field names belong to it ‚Äî and the two sets of names do not overlap.
-
-  **Closed, the summary is the button.** The first attempt made it a quiet heading row like the
-  goals fold, and the answer was "NO il bottone deve rimanere cos√¨!" ‚Äî right, because this is the
-  page's main invitation and an invitation dressed as a heading is not seen. So the summary carries
-  the primary button's own classes: closed, what you see is the wide pink button with its glow that
-  used to sit at the bottom of the page. Open, it stops being one ‚Äî no fill, no glow, ordinary ink ‚Äî
-  and the pink goes back to the submit at the end of the form. Two identical pink buttons on one
-  screen, one that opens and one that spends an interaction, would be indistinguishable, and the one
-  that spends has to be the only one.
-
-- **"Cosa alleni?" became the whole goals page: one list of seven, each opening its own goals.**
-  Running, the gym, walking, trail, CrossFit, Hyrox and obstacle racing were spread across a
-  discipline list and four separate cards below it, so declaring "I run" and saying "I am training
-  for a 10k" were two different places on the same page. They are one row now: tick it, say how many
-  sessions a week (and how many kilometres, where a weekly total means something), and open "i tuoi
-  obiettivi" underneath ‚Äî the same checkboxes as before, moved rather than rewritten.
-
-  **CrossFit, Hyrox and OCR are goals that sit in the discipline list,** which sounds like a
-  contradiction and is not. They belong there because that is how somebody who does them describes
-  themselves ‚Äî not as a variety of gym work. They stay goals because each is a thing you train *for*,
-  each carries its own question (the WOD, the race, the obstacles and the distance), and none is a
-  sport a watch records: nothing arrives from Garmin saying "Hyrox", which is exactly why they are
-  not in `SportType`. Ticking one means running and the gym in the coach's eyes ‚Äî without that rule
-  an athlete who ticked Hyrox and declared no discipline reached the proposal parser with an empty
-  allowed set and had every session dropped, having just spent an interaction.
-
-  Cycling, swimming and "other training" left the declarable list: nothing downstream could do
-  anything with them ‚Äî no schedule to write, no distance to compare, and the coach plans neither.
-  They remain perfectly good names for an imported activity, which is what `selectable()` is for.
-  `declarable()` is the narrower list and the line between the two is now written down.
-
-  Weekly kilometres are asked of running and trail only. `isDistanceBased()` asks whether a distance
-  *means* anything for a sport ‚Äî it does for a walk, and the dashboard is right to compare one.
-  `declaresWeeklyKm()` asks whether somebody sets themselves a weekly total, and nobody plans their
-  week around how far they will walk. Two questions, two methods.
-
-  Weight stayed a card of its own: it is not a discipline and opens under nothing. It is what you
-  want the body to do while you train, whatever you train.
-
-- **Two palettes that move the surfaces, not just the accent.** "Tactical Performance" ‚Äî volt yellow
-  on asphalt ‚Äî and "Clinical Bio-Tech" ‚Äî mint and ice on slate. They are the first accents that also
-  change the ground they stand on, and they have to be: volt on true black is a torch in a dark
-  room, on anthracite it is a marking on a road; mint on the same near-black as everything else is
-  just the Tiffany accent again. Half of what each one is, is its background.
-
-  The two coded values per accent stay in their own rule, which is what `AccentTest` has always
-  insisted on ‚Äî a new colour is a pair of hex codes in one place, not a hunt through the stylesheet.
-  The surfaces are a second rule underneath, so an accent that wants no background writes nothing
-  extra.
-
-  `:not([data-theme="light"])` rather than a second block for light mode. The light palette is
-  declared higher up the file, so a per-accent block written below it would win on source order and
-  hand somebody who stepped into the sun a sheet of anthracite. The negation simply does not apply
-  in light mode ‚Äî and it is also what keeps the older rule standing: no accent hand-writes a second
-  palette for light, which is the duplication that drifts.
-
-  Both selectors ‚Äî the server-written attribute and the radio on the public pages ‚Äî are grouped into
-  one rule rather than repeated. Five surface values is more than enough for two copies to diverge,
-  and the way that would show is the vetrina previewing a palette the application does not have.
-
-- **The day of eating turns at 03:00; the waking day still turns at 05:00.** Two boundaries, because
-  they answer two different questions. A plate finished at half past midnight belongs to the evening
-  somebody is still having, so `dayOfEating` files it under yesterday ‚Äî moved from 05:00 to 03:00 on
-  the grounds that by three even a long dinner is over, and anything eaten after that is breakfast.
-  `wakingDay` stayed at 05:00: it decides when the morning advice is written and when the week rolls,
-  and those belong to when a person gets up, not to when they stop eating.
-
-  The reason this is written down is the defect that revealed it. The nutrition card commented on a
-  meal it did not count ‚Äî the coach's line about it on screen, the counters at 0 / 2000 kcal. Nothing
-  was lost: everything that *writes* a meal files it under `dayOfEating`, and this one *reader* asked
-  for `today`. The two agree for nineteen hours out of twenty-four, which is exactly why it went
-  unnoticed for weeks and why it was reported at 03:20 in the morning. The rule is now a single one:
-  anything to do with a plate asks the clock for the day of eating, never for the date.
-
-- **The coach can offer up to three shortcuts under a reply, and it does it by naming constants.**
-  "Voglio perdere 4 kg" gets an answer and two buttons ‚Äî obiettivi, scheda alimentare ‚Äî because an
-  answer that ends with "vai negli obiettivi" makes the athlete go and find them. The whole design
-  question here is the boundary, not the feature: model output is untrusted text with the athlete's
-  own words mixed into it (¬ß7.8), so the one thing that must never be true is that something the
-  model wrote becomes a destination on the page. `suggestSections` takes names, `AppSection` decides
-  what a name means, and the template prints the constant's own `path()` and the menu entry's own
-  message key. There is no syntax in which the model can express a URL.
-
-  Three is a ceiling and not a target, and the tool takes whichever it recognises in the order asked:
-  an unknown name is dropped rather than guessed at. The names are stored on the message, so the
-  buttons are still there when the conversation is read back ‚Äî a link that exists only in the turn
-  that produced it disappears the moment the page is refreshed, which is the moment somebody would
-  want it.
-
-- **The landing page animates in CSS alone, because it must work before any script does.** The phone
-  that demonstrates the app, the scanner sweep across "crea account", the sections arriving from the
-  right: all of it is `@keyframes` and `animation-timeline: view()`, and the page still loads no
-  JavaScript at all. That was a deliberate constraint from the start ‚Äî the menu on a public page has
-  to work on a slow connection ‚Äî and it is worth keeping even though it costs something real.
-
-  **What it costs:** the looping animations (the phone, the scanner) start on load, including when
-  they are below the fold, because nothing on that page can observe the viewport. The scroll-driven
-  reveals do respect it, via `animation-timeline: view()` ‚Äî inside `@supports`, because Chromium has
-  it and Safari does not yet; where it is missing the rule does not apply at all and the sections
-  simply sit there, opaque and still, which is the page as it was. That is why the reveal *removes*
-  rather than adds: it starts from the finished state and returns to it. Closing the remaining gap
-  means loading `app.js` on the landing; it has not been done because the trade is a script on the
-  one page whose job is to open fast, against a loop nobody is watching.
-
-  **`overflow: hidden` is what breaks all of this at once,** and it broke it in production. An
-  element with `overflow: hidden` is a scroll container, and `view()` binds to the *nearest* scroll
-  container ‚Äî so the strip of six words under the hero was measuring a box that never scrolls, and
-  its reveal sat frozen at whatever progress it happened to have. Reported as "non si vede nemmeno
-  se scrollo verso il basso", and it was exact: the same three opacities (0.22 / 0.05 / 0) at scroll
-  0, 400, 800, 1200 and 2000. `overflow: clip` paints identically and is not a scroll container,
-  which is why the rule on this page is now clip and never hidden ‚Äî with one exception, the scanning
-  pill, where nothing is revealed inside.
-
-  **And the blocks now arrive from almost off screen,** which they could not do before: a block
-  waiting to the right of the viewport widens the document, and the page was 474 pixels wide inside
-  a 412-pixel window ‚Äî draggable sideways, everything reading as shifted left with an empty strip on
-  the right. The clip goes on `<main>` rather than `<body>`: on the body the overflow propagates to
-  the viewport, and one clipped axis against a visible one turns *that* into a scroll container ‚Äî
-  the hero's bug again, over the whole page.
-
-  Two measured details that took a while to find. Scroll-driven animations have a *distance*, not a
-  duration: the `entry` phase is only as long as the element, so doubling percentages inside it moved
-  a reveal from 71 px of scrolling to 143 px and looked like nothing had changed ‚Äî `cover 2% cover
-  38%` is roughly 420 px and reads as an animation. And the olive glow behind the hero was a
-  `farthest-corner` gradient inside a 273√ó1972 box, which cut off mid-page in a visible straight
-  line; a square box with `closest-side` took the largest neighbouring-pixel jump from an obvious
-  edge down to nothing.
-
-- **In the application, nothing animates off screen, and nothing animates twice.** The rules the app
-  pages follow, and the reasoning behind each, because all three are the kind a later change undoes
-  by accident.
-
-  *The resting state is the finished state.* Classes are added to animate, never removed to stop.
-  With `prefers-reduced-motion: reduce`, with no JavaScript, or inside a `<details>` that was never
-  opened, the athlete sees the drawn ring and the filled bars ‚Äî not an empty circle waiting for a
-  script that is not coming.
-
-  *A number the server wrote can only be animated by a keyframe with no `to`.* `@keyframes
-  gauge-draw { from { stroke-dashoffset: 389.6; } }` ends at the element's computed value, which is
-  the score. The stylesheet never learns the number, and there is no way to write this that does.
-
-  *Once per page load.* The observer calls `unobserve` on the first crossing, so scrolling back up
-  does not restart anything: "animate solo la prima volta che le vedi o quando ricarichi o torni in
-  home, non sempre" ‚Äî and reloading or coming back to the home page are new pages, where it starts
-  again. The band is the middle 40% of the viewport (`rootMargin: -30% 0px -30%`); the middle 20%
-  was tried first and is genuinely skipped, because an 800 px scroll jump can land with no frame
-  sampled inside a 160 px band.
-
-  The figures on a finished session are the exception and stay still: they are a record of what was
-  done, and a record that counts itself up reads as though it were still being decided.
-
-- **The ring beats by animating one opacity, not a live blur.** After it finishes drawing, a spark
-  goes all the way round it ‚Äî at every score, never only at 100, because a celebration reserved for
-  100 is one almost nobody ever sees ‚Äî and then the ring keeps a heartbeat: two knocks and a long
-  rest, the second weaker than the first. An even wave back and forth would read as "loading"; this
-  reads as a pulse, which is what the ring is measuring.
-
-  The beating element is a *second* arc laid over the real one, and the only property animating is
-  its opacity ‚Äî the one thing a browser changes without repainting. Pulsing the real arc's `filter`
-  instead means recomputing two blurs sixty times a second, for as long as the page is open, on the
-  page that stays open longest. The blur here is computed once and left alone.
-
-- **The home page ends where it ends, and the bottom bar is nailed down.** Scrolling past the last
-  card used to drag the quick tab up with it. That was not the bar coming unstuck: it was the page
-  rubber-banding, which moves `position: fixed` elements too. `overscroll-behavior-y: none` on
-  `html` stops it ‚Äî at the cost of pull-to-refresh on Android, which this application does not use
-  for anything.
-
-  The empty strip under the last card was a second bug in the same place: the bar's height was
-  reserved twice, once by the shell and once by the footer, because the footer is unconditional in
-  the shared layout. 180 px of nothing, now 96 px of deliberate ending.
-
----
-
-## 4. Registrate a posteriori (22‚Äì23 agosto)
-
-Otto commit di prodotto sono passati senza che il documento si muovesse. Sono scritti qui adesso,
-insieme, e la data dice quello che √® successo: il registro si aggiorna quando qualcuno lo chiede,
-non quando cambia il codice. √à il difetto di processo che questa sezione ammette invece di nascondere.
-
-- **La tabella `box_questions` √® stata cancellata, e con dentro le domande di persone vere.** Nasceva
-  quando sotto ogni scheda della home c'era una riga per chiedere; da quando le cinque vie per
-  parlare con Hybrx sono diventate una, nessuno la scriveva n√© la leggeva. La scelta √® stata fatta
-  sapendo cosa si perdeva: tenere dati che nessuna pagina mostra non √® prudenza, √® un archivio in
-  pi√π da proteggere e da dichiarare nell'informativa. Dal giorno del cambio ogni domanda vive nella
-  chat, esportabile e cancellabile come tutto il resto. Nello stesso commit il nome √® uscito
-  dall'elenco di `AccountResetRepository` ‚Äî cancellare l'account esegue un DELETE per tabella, e uno
-  su una tabella che non esiste pi√π √® un errore in faccia a chi sta chiudendo il proprio account.
-
-- **`GET /api/import-jobs` √® stata tolta perch√© in un anno non l'ha chiamata nessuno.** La pagina
-  degli import fa polling su un frammento HTML. Una rotta che non serve √® superficie d'attacco e
-  manutenzione gratuite; il modello di risposta resta, quindi rimetterla il giorno di un'app nativa
-  √® un file.
-
-- **Una revisione di produzione ha tolto il codice morto e ha piantato un fermo perch√© non
-  ricresca.** Diciassette righe di copy nei due bundle per cose sparite dallo schermo, sei regole di
-  stile di una scheda che non c'√® pi√π, un metodo che nessuno chiamava. Il fermo √® la parte che conta:
-  `UnusedMessageKeyTest` fallisce alla prossima riga di copy che resta indietro, ed √® volutamente
-  generoso con le chiavi composte a runtime (`#{'sport.' + suffix}` non nomina per esteso nessuna
-  delle sue) ‚Äî una falsa accusa costa un pomeriggio, una mancata costa una riga morta per sempre.
-
-- **E ha ripassato le dieci voci OWASP provandole invece che leggendole.** La pi√π importante √® A01,
-  perch√© √® la regola del progetto: due atleti veri, e il secondo ha chiesto a mano dieci risorse del
-  primo su ogni rotta con un id ‚Äî schede, esercizi, sedute programmate, in lettura e in scrittura.
-  Nessun 200, nessuna riga di dati. Nessun controller accetta un id di utente da fuori: viene sempre
-  dalla sessione.
-
-- **L'anello della condizione fisica si ricalcola quando cambiano i bersagli**, e non solo quando
-  arriva un allenamento. Chi dichiara ¬´tre sedute a settimana¬ª invece di cinque ha cambiato il
-  denominatore del proprio punteggio: un numero che resta fermo dopo quella modifica sta rispondendo
-  a una domanda che non gli √® pi√π stata fatta.
-
-- **La disciplina programmata e non fatta si porta la riga rossa, il tema sopravvive all'uscita, e la
-  voce corrente √® evidenziata nel menu.** Tre correzioni piccole della stessa famiglia: lo schermo
-  deve dire dove sei e cosa manca senza che tu debba ricostruirlo. Il tema che si perdeva al logout
-  era il pi√π fastidioso ‚Äî si esce, si rientra, e l'applicazione ha un altro colore.
-
-- **L'informativa privacy √® pubblica e collegata da dove si d√† il consenso.** Un consenso raccolto
-  accanto a un collegamento che chiede di autenticarsi per leggere cosa si sta accettando non √® un
-  consenso informato.
-
-- **Le tre domande si rispondono una volta, non a ogni settimana.** Obiettivi, infortuni e patologie
-  alimentari sono la situazione ferma di una persona: si dichiarano quando si impostano gli obiettivi
-  e restano vere finch√© non cambiano. Il modulo che chiede una settimana le riproponeva tutte e tre
-  ogni volta, precompilate ‚Äî ¬´non ha senso ripetere ogni volta le tre domande¬ª ‚Äî e un modulo cos√¨ si
-  impara a riempirlo con un punto.
-
-  Al loro posto una casella sola: *¬´hai qualche novit√† da dirmi?¬ª*, con sotto un esempio che √® la
-  parte che fa il lavoro ‚Äî *¬´sono guarito dalla frattura al radio, per√≤ mi fa ancora un po' male;
-  gioved√¨ e sabato sono impegnato e non potr√≤ allenarmi¬ª*. Senza l'esempio √® un campo libero, e un
-  campo libero senza esempio si compila con ¬´niente¬ª.
-
-  **Le novit√† non si salvano, le tre risposte s√¨.** Il generatore legge entrambe e sono due cose
-  diverse: chi √® l'atleta, e cosa sta succedendo adesso. Salvare le novit√† significherebbe che la
-  frattura guarita a marzo √® ancora nel prompt a ottobre; nel prompt stanno subito dopo la situazione
-  ferma e con l'istruzione esplicita che la correggono dove le due non vanno d'accordo.
-
-- **La settimana proposta va in cima.** √à l'unica cosa della pagina che chiede una decisione ‚Äî
-  accettare o scartare ‚Äî e stava sotto la settimana in corso, il calendario e il modulo manuale: chi
-  la riceveva doveva scorrere tre schede per trovarla, e nel frattempo la pagina lo aveva gi√†
-  invitato a programmare a mano quello che il coach stava per proporgli.
-
-- **La tastiera copre la barra in basso, e questo era un difetto nostro.** La barra √® sollevata di
-  `--viewport-bottom`, cio√® della distanza fra ci√≤ contro cui la pagina √® impaginata e ci√≤ che si
-  vede: serve perch√© la barra dell'indirizzo che scorre via la lascerebbe ferma a met√† schermo. La
-  tastiera muove la stessa misura nella stessa direzione, quindi scattava la stessa correzione e la
-  barra saliva dell'altezza della tastiera, finendo in mezzo al testo.
-
-  Le due sono identiche all'aritmetica e opposte nelle intenzioni, e si distinguono per l'unica cosa
-  che le separa: la tastiera √® aperta perch√© ha il fuoco qualcosa in cui si scrive. Caselle e bottoni
-  non contano ‚Äî non aprono nessuna tastiera, e contarli annullerebbe il rialzo proprio quando serve.
-  Misurato in Chromium accorciando il viewport visibile a mano: a riposo 0, con la barra
-  dell'indirizzo via 320 px, con il fuoco in un campo di nuovo 0.
-
-- **Due allenamenti nello stesso pomeriggio sono due blocchi, e fra due blocchi ci va una riga.** Il
-  separatore esisteva ed era scritto per la met√† sbagliata della scheda: valeva dentro alla piega,
-  dove stanno i giorni precedenti, e non fra le sessioni del giorno pi√π recente, che sono fratelli
-  disegnati uno dopo l'altro. Chi cammina la mattina e va in palestra la sera √® il caso normale.
-
-- **¬´Unire¬ª due discipline √® una tendina, non un trascinamento.** Chiesto come *¬´possibilit√† di
-  spostare le schede in modo da poter mettere due allenamenti uniti¬ª*, sul modello del comando che
-  sposta le sedute nella proposta. Quello che serve davvero √® che la programmazione sappia che due
-  discipline vanno nello stesso giorno, e su un telefono trascinare una scheda per dirlo √® un gesto
-  che va indovinato, dipende dal dito e non lascia niente scritto. Una riga che dice *¬´camminata:
-  insieme a palestra¬ª* si legge per intero, sopravvive a un ricaricamento, ed √® esattamente ci√≤ che
-  viene salvato e mandato al coach.
-
-  **Sta sulla disciplina e non sul modulo della settimana** perch√© non √® un fatto su questa
-  settimana: ¬´faccio palestra e poi camminata *sempre* nello stesso giorno¬ª √® come quella persona si
-  allena. Una colonna e non una tabella di coppie: l'abbinamento √® una freccia da una disciplina a
-  un'altra, e una tabella permetterebbe di dire la stessa cosa due volte in direzioni opposte.
-
-  **Il punto delicato √® che tre pagine scrivono l'elenco delle discipline e una sola chiede
-  l'abbinamento.** Senza precauzioni, salvare gli obiettivi lo cancellerebbe in silenzio ‚Äî la
-  peggiore forma di perdita di dati, perch√© nessuna schermata dice che √® successo. Il repository
-  rilegge gli abbinamenti prima di cancellare e li riapplica dopo l'inserimento, lasciando cadere
-  quelli che puntano a una disciplina non pi√π selezionata. Verificato in produzione locale: scelto
-  ¬´corsa insieme a palestra¬ª dal modulo della settimana, salvata la pagina obiettivi, l'abbinamento
-  √® ancora l√¨.
-
-- **Una scheda √® una sequenza, quindi l'ordine si pu√≤ cambiare.** Un esercizio nuovo finisce in fondo
-  ‚Äî √® dove lo si sta scrivendo, e resta giusto cos√¨ ‚Äî ma senza un modo di spostarlo la progressione
-  la decide l'ordine in cui √® stata scritta. Due frecce accanto al titolo, una posizione per volta.
-
-  **Non un trascinamento**, per la stessa ragione delle discipline: dentro una scheda che si scorre,
-  trascinare contende il gesto allo scorrimento della pagina, e su un telefono si perde. E ogni
-  pressione √® un POST ‚Äî l'ordine sta nel database, non solo a schermo, e sopravvive al ricaricamento
-  (verificato: tre esercizi, uno spostato in su, ricarica, l'ordine √® quello nuovo).
-
-  Le frecce si nascondono dove non hanno dove andare ‚Äî la prima non sale, l'ultima non scende ‚Äî invece
-  di essere disabilitate: un bottone spento in una fila di due sembra rotto. E su una scheda con un
-  solo esercizio non compaiono affatto.
-
-  **Lo scambio √® di due posizioni, non una rinumerazione.** √à la scrittura pi√π piccola che dice il
-  vero, e non pu√≤ toccare righe di cui non le √® stato chiesto niente.
-
-- **Verifica di persistenza, chiesta insieme allo spostamento.** Provato sull'applicazione vera:
-  aggiunti due esercizi e due serie, poi cambiati ripetizioni (8‚Üí12), carico (60‚Üí82,5), recupero
-  (90‚Üí45), nome dell'esercizio e nota; ricaricata la pagina da zero, tutto √® ancora l√¨. Il commento
-  del coach a fine seduta era ed √® gi√† l'ultima cosa che succede ‚Äî dopo che la scheda ha imparato i
-  carichi veri e dopo che l'allenamento √® entrato nello storico ‚Äî ed √® subordinato ai tetti
-  giornalieri: senza budget la seduta si chiude comunque, che √® l'ordine giusto fra le due cose.
-
-- **Il blocco del coach sotto una scheda spazia i propri figli, e il gap sta sulla colonna.** Il
-  reset azzera i margini di tutto il documento, quindi l'avviso rosso, ¬´riprova¬ª e ¬´come sto andando
-  finora?¬ª si toccavano: tre comandi diversi che sembravano un blocco solo. Il distacco √® un `gap`
-  sulla colonna e non un margine sui figli perch√© i figli sono di quattro tipi e compaiono a due a
-  due a seconda di cosa √® successo ‚Äî qualunque margine scritto su uno lascerebbe scoperta una delle
-  combinazioni. Misurato: da 16 e 12 pixel a 28 e 24.
-
-- **¬´Allenamenti registrati¬ª entra nel menu, accanto allo storico.** La pagina esisteva da sempre e
-  non era in nessun menu: ci si arrivava solo dalla scheda dell'ultima sessione sulla home. Chi
-  collegava Strava e poi cercava i propri allenamenti nel cassetto trovava ¬´storico allenamenti¬ª,
-  entrava, e vedeva soltanto la palestra.
-
-  E siccome due nomi vicini non si distinguono da soli, ciascuna delle due pagine dice adesso in una
-  riga cosa contiene **e dove sta l'altra met√†**, con un collegamento in testa: gli allenamenti
-  registrati sono corse e camminate con passo, frequenza e grafico; lo storico sono le sedute di
-  palestra con carichi, note e commenti del coach.
-
-- **Due elenchi degli stessi allenamenti erano uno di troppo: √® rimasto lo storico.** ¬´Storico
-  allenamenti¬ª legge gi√† le due tabelle in una `UNION ALL` ‚Äî sedute di palestra e attivit√† importate,
-  in ordine di data, con la deduplica di ci√≤ che √® insieme tracciato qui e arrivato da Strava ‚Äî e
-  paginava in modo esatto. La pagina ¬´Attivit√†¬ª era una seconda vista degli stessi allenamenti sotto
-  un secondo nome, con i suoi filtri e il suo paginatore: qualunque delle due si aprisse, restava da
-  chiedersi cosa contenesse l'altra.
-
-  Via la rotta di elenco, il suo template, il frammento delle righe, `ActivityPage` (che era la
-  scatola del paginatore), `count` e `distinctSports` sul repository, e quindici righe di copy.
-  Resta `/activities/{id}`, il dettaglio con il grafico e le zone: √® ci√≤ che solo quella pagina fa,
-  ed √® dove lo storico rimanda. Nessuna tabella e nessuna colonna sono state toccate ‚Äî servono tutte
-  allo storico.
-
-  **Anche la voce di menu che avevo aggiunto poche ore prima se ne va**, e vale la pena dire perch√©
-  esisteva: avevo affermato che lo storico mostrasse solo la palestra, fidandomi del titolo di un
-  vecchio task invece di leggere la query. Era falso. La correzione giusta non era una voce in pi√π,
-  era una pagina in meno.
-
-- **Gli eventi di Strava vanno in una coda su tabella, non in un executor.** Nato da un'analisi:
-  ¬´cento utenti finiscono di allenarsi e Strava chiama il nostro endpoint, cosa succede?¬ª. La
-  risposta sulla velocit√† era rassicurante ‚Äî il webhook scriveva una riga e rispondeva, l'app non
-  rallentava ‚Äî ma l'importazione non sopravviveva alla raffica.
-
-  L'executor era `core=2, max=2, queue=8`: dieci eventi in volo, l'undicesimo rifiutato e scartato
-  con un warning. E il colpo di grazia era l'ordine: la chiave di deduplica veniva scritta **prima**
-  di accodare, quindi il rinvio di Strava ‚Äî stesso corpo, stessa chiave ‚Äî veniva riconosciuto come
-  doppione e buttato via anche lui. L'allenamento non arrivava pi√π, e non c'era un errore da
-  leggere: c'era un silenzio. In pi√π, un rilascio su Railway perdeva tutto ci√≤ che era in volo.
-
-  **La coda √® la tabella che c'era gi√†.** `provider_events` smette di essere una ricevuta e diventa
-  un lavoro: `status`, `attempts`, `next_attempt_at`. Il webhook scrive e risponde 200; un poller
-  prende quattro righe ogni dieci secondi con `FOR UPDATE SKIP LOCKED` e le lavora fuori dalla
-  richiesta di Strava. Se il processo muore, la riga √® ancora `PENDING` e torna esigibile da sola ‚Äî
-  che √® esattamente ci√≤ che una coda in memoria non pu√≤ fare.
-
-  **Niente RabbitMQ**, e vale la pena scrivere perch√© no: √® lo stesso meccanismo che gli import .FIT
-  usano da sempre qui, quindi non introduce niente di nuovo da tenere in piedi. Un broker aggiunge
-  un servizio (alta disponibilit√†, coda dei morti, credenziali, monitoraggio, bolletta) per un
-  problema che un Postgres risolve, e diventa la risposta giusta il giorno in cui i consumatori sono
-  due o l'import √® un'unit√† di deploy separata. C'√® anche un tetto che nessuna coda alza: Strava d√†
-  cento chiamate ogni quindici minuti, quindi cento arrivi insieme vanno spalmati comunque ‚Äî quattro
-  ogni dieci secondi sono ventiquattro al minuto, che smaltiscono una raffica in pochi minuti stando
-  larghi sotto quel limite.
-
-  **Il tentativo si conta mentre si prende la riga**, nella stessa istruzione, e la prossima scadenza
-  viene spostata di un minuto: √® il cane da guardia, senza bisogno che nessuno accorga di niente. Se
-  il lavoratore sparisce, la riga ridiventa esigibile da s√©.
-
-  Cancellazione e revoca del consenso restano immediate: sono affermazioni locali sul nostro
-  database, costano due query, e l'API Agreement d√† 48 ore per una cancellazione ‚Äî non √® una cosa da
-  far dipendere da una coda che si svuota.
-
-- **Perch√© un poller e non un ascolto sulla tabella.** Domanda giusta, e la risposta merita di stare
-  scritta: la coda si interroga ogni dieci secondi, non viene svegliata. L'alternativa esiste ed √®
-  `LISTEN/NOTIFY` di PostgreSQL ‚Äî chi scrive notifica, chi ascolta tiene una connessione aperta ‚Äî e
-  non √® stata scelta per tre motivi. Tiene occupata una connessione del pool in permanenza. Le
-  notifiche non sono durevoli: se l'ascoltatore √® disconnesso in quel momento, quella notifica √®
-  persa, quindi serve comunque un giro periodico di recupero e ci si ritrova con due meccanismi da
-  mantenere invece di uno. E non si guadagna niente di percepibile, perch√© dieci secondi sono
-  invisibili accanto ai minuti che Strava impiega a mandare l'evento dopo che l'atleta ha salvato
-  l'allenamento.
-
-  **Quanto costa chiedere a vuoto**, visto che √® la parte che d√† fastidio a guardarla: una lettura su
-  un indice **parziale**, che esiste solo sulle righe `PENDING`. Quasi sempre sono zero, quindi √® la
-  scansione di un indice vuoto ‚Äî microsecondi, 8.640 volte al giorno. √à lo stesso conto che regge la
-  coda degli import .FIT, che gira da sempre a cinque secondi sulla stessa struttura (`import_jobs`,
-  `FOR UPDATE SKIP LOCKED`, un `@Scheduled`). Due code, un solo meccanismo: quello che si impara su
-  una vale per l'altra.
-
-- **Il volume settimanale era schiacciato perch√© l'altezza apparteneva alla colonna, non alle
-  barre.** Centosessanta pixel per tutto ‚Äî barre pi√π etichette ‚Äî con le barre a prendersi quello che
-  avanzava. Misurato in pagina: le etichette ne occupavano 106 e alle barre ne restavano 55, e nella
-  vista per disciplina, dove sotto ogni settimana ci sono tre percentuali e tre valori, il grafico si
-  riduceva a una striscia sopra mezza schermata di numeri. Adesso la zona delle barre ha la sua
-  altezza (poi fissata a 96, come le barre dei sette giorni) e le etichette prendono quello che serve
-  loro, sotto: una barra al 70% √® passata da 38 pixel a 67. Le etichette sono testo da leggere, le barre un disegno da confrontare ‚Äî e quanto √®
-  alto il disegno non lo possono decidere le righe di testo che gli stanno sotto.
-
-- **Uno screenshot di allenamento nella chat riceve numeri, non una didascalia.** Il caricamento
-  c'era gi√†; mancava l'istruzione, e senza istruzione il modello faceva quello che gli era stato
-  chiesto: due frasi su cosa si vede. ¬´Vedo lo screenshot di una corsa di 8 km¬ª non √® un allenatore.
-
-  Ora, quando l'immagine √® un allenamento, il coach nomina le cifre ‚Äî distanza, passo, frequenza
-  media e massima, dislivello, cadenza, parziali, serie e carichi ‚Äî dice cosa significano insieme e
-  chiude con una cosa da fare la prossima volta. Il tetto della risposta sale di conseguenza (500
-  token e 400 caratteri erano tarati su due frasi). Per tutto il resto restano due frasi: non √® una
-  licenza per scrivere un tema sulla fotografia di un ginocchio.
-
-  **La regola che conta pi√π delle altre: una cifra che non si legge non esiste.** Un passo inventato
-  dentro una risposta che sembra tecnica √® il modo pi√π rapido di far allenare male qualcuno, ed √®
-  anche l'errore che un modello commette pi√π volentieri, perch√© una risposta completa sembra sempre
-  migliore di una con un buco.
-
-- **Una sola lettura della settimana, ed √® quella sugli obiettivi.** Ce n'erano due, nella stessa
-  carta e a otto righe di distanza: ¬´hai saltato qualcosa, ma sei ancora in tempo: resta 1 seduta e
-  1 giorno¬ª sopra ¬´la settimana √® completa, tutto il resto √® in pi√π¬ª. Segnalate cerchiate entrambe.
-
-  Non erano un bug di calcolo: erano due calcoli diversi, tutti e due corretti su domande diverse.
-  La striscia contava le **righe del calendario** ‚Äî sette colonne, una spunta per riga ‚Äî e la riga
-  della domenica restava aperta; la carta sotto contava gli **obiettivi settimanali** che l'atleta
-  si √® dato, e quelli erano raggiunti. Una corsa spostata da gioved√¨ a domenica rompe una riga e
-  centra un obiettivo, quindi solo una delle due poteva essere il verdetto.
-
-  √à quella sugli obiettivi, e l'ha scelta l'atleta: *¬´√® corretto quello sotto¬ª*. Il conto delle
-  righe non √® stato disattivato, √® stato tolto ‚Äî `WeekAtAGlance` adesso porta solo le colonne, e i
-  campi `done`, `planned`, `missed`, `remaining`, `daysLeft` non esistono pi√π. Un secondo modo di
-  giudicare la settimana lasciato in vita √® un secondo modo di contraddirsi, e sarebbe tornato in
-  pagina alla prima persona che lo trovava gi√† scritto.
-
-  Il verdetto sta nella casella col bordino colorato, sotto le colonne, perch√© √® l√¨ che √® stato
-  chiesto di lasciarlo; le sette colonne continuano a dire cosa √® successo in quale giorno. Quello
-  √® un **registro**, non un giudizio, e le due cose possono convivere.
-
-- **Le due caselle del carico condividono le righe della griglia (subgrid).** Le cifre partivano da
-  altezze diverse perch√© ¬´QUESTA SETTIMANA¬ª sta su una riga e ¬´BRUCIATE IN ALLENAMENTO¬ª su due, e la
-  cifra cominciava dove finiva la sua etichetta. Un'altezza minima a mano sull'etichetta sarebbe
-  stata sbagliata alla prima traduzione: con `grid-template-rows: subgrid` le righe le decide la
-  griglia madre e valgono per entrambe. Per questo ogni casella ha esattamente tre figli ‚Äî etichetta,
-  cifra, piede ‚Äî e per questo il piede √® un contenitore: quello che ci sta dentro cambia, il numero
-  di righe no.
-
-  Sotto la percentuale resta **una riga sola** e il resto va dietro a ¬´e altre N¬ª, lo stesso
-  controllo della lista dei pasti: cinque discipline incolonnate rendevano quella casella tre volte
-  pi√π alta di quella accanto. La riga in evidenza √® la prima nell'ordine che l'atleta ha dato alle
-  sue discipline, non quella pi√π indietro ‚Äî una riga che cambia disciplina da un giorno all'altro
-  non √® leggibile a colpo d'occhio.
-
-- **Una sola altezza per tutte le barre: 96 pixel.** Il volume settimanale era stato portato a 140
-  per non restare schiacciato, e a quel punto era il disegno pi√π alto della pagina. Il riferimento
-  l'ha dato l'atleta: ¬´adeguale all'altezza dei tuoi ultimi sette giorni¬ª, che sono 96 da sempre.
-
-  E la stessa modifica ha chiuso un difetto vero: `.session-bars` fissava l'altezza sul
-  **contenitore** (120) mentre l'altezza vera stava sulla barra (140), quindi venti pixel uscivano
-  dall'alto e coprivano il comando ¬´SEDUTA PER SEDUTA¬ª. L'altezza appartiene a una cosa sola, e ora
-  √® la barra.
-
-- **¬´Espandi¬ª diventa ¬´Riduci¬ª.** Un comando dice cosa succede a premerlo, non in che stato si
-  trova: due etichette e il foglio di stile ne nasconde una, com'√® gi√† per ¬´e altri 4¬ª dei pasti.
-
-- **L'anello d√† un colpo quando finisce di disegnarsi, e le scintille se ne vanno.** Il colpo √® una
-  scala del 6% sul gruppo dei tre cerchi ‚Äî non un cambio di `r`, perch√© la lunghezza del tratteggio
-  (389,6) √® la circonferenza di un raggio 62 calcolata a mano e cambiare il raggio disegnerebbe
-  l'arco sull'angolo sbagliato. Parte a 2,45s, cio√® nello stesso istante dei raggi.
-
-  Le scintille dovevano adeguarsi al nuovo raggio per non finire sotto l'anello: il gruppo intero si
-  allarga del 16% attorno al centro per tutta la durata, quindi si allontanano mentre si spengono ‚Äî
-  che √® anche cosa distingue un fuoco d'artificio da una decorazione che compare e sparisce. La base
-  dei raggi √® passata da x=139 a x=142 perch√© al colmo del colpo il bordo esterno arriva a 140,8.
-
-- **La presa per trascinare una seduta sta a destra.** *¬´I comandi per spostare i giorni devono
-  stare a destra non a sinistra.¬ª* √à anche il lato su cui la mettono le liste riordinabili dei
-  telefoni, quindi √® dove un pollice la cerca gi√†.
-
-  Spostata nel documento e non con `order`: la riga dell'agenda va a capo quando ¬´gestisci¬ª si apre,
-  e un ordine visivo diverso da quello del documento avrebbe mandato la presa dopo il corpo aperto,
-  cio√® da sola su una seconda riga. Resta comunque **dopo la casella di spunta**, perch√© il
-  combinatore `~` guarda solo in avanti ed √® quella casella ad aprire ¬´gestisci¬ª. Misurato: presa a
-  310‚Äì342 px su una riga che finisce a 353.
-
-  Nell'occasione i puntini sono passati dal markup a un `::before`, come gi√† faceva la presa della
-  proposta: il contenuto di uno pseudo-elemento non fa parte del documento, quindi sotto il dito non
-  c'√® testo che una pressione lunga possa selezionare ‚Äî il gesto che apriva ¬´Copia | Cerca con
-  Google¬ª sopra la settimana mentre il trascinamento andava avanti sotto.
-
-- **Le sette colonne dicono anche quanti chilometri sono previsti.** *¬´Nelle corse ci va messo quanti
-  km sono previsti.¬ª* ¬´Corsa¬ª il marted√¨ e ¬´Corsa¬ª la domenica erano la stessa parola per sette
-  chilometri e ventuno, e la colonna non aveva modo di distinguerle.
-
-  Vengono **solo dal programma**: un allenamento registrato ma non programmato non ha una previsione
-  da mostrare, e inventargliene una vorrebbe dire scrivere sotto ¬´Corsa¬ª una cifra che nessuno ha
-  deciso. Sommati quando un giorno porta due volte la stessa disciplina, perch√© la colonna √® una riga
-  per disciplina e l'atleta le far√† entrambe. La formattazione √® quella di `PlannedSessionView`
-  ‚Äî ¬´7¬ª quando √® tondo, ¬´7,5¬ª quando non lo √®, con il separatore della lingua di chi guarda ‚Äî presa
-  in prestito invece che riscritta.
-
-- **Il grafico del peso √® a punti uniti da una linea, su un asse che segue l'atleta: ¬±10 kg dal peso
-  attuale, con una riga ogni 2,5.** *¬´Non ha senso cos√¨.¬ª* Erano colonne alte quanto il posto della lettura fra la pi√π leggera e
-  la pi√π pesante della finestra: con tre pesate dentro mezzo chilo disegnavano una colonna piena, una
-  pi√π alta e un mozzicone, cio√® un crollo che non c'√® stato.
-
-  **L'asse √® la sostanza della modifica, e ci sono voluti tre giri.** Partiva da zero ‚Äî prima
-  risposta a un grafico il cui asse si muoveva con le letture ‚Äî e zero √® un peso che nessuno ha.
-  Poi 40‚Äì100, che per chi ne pesa 82 sono ancora quaranta chili di niente sotto la linea. Ora segue
-  l'atleta: *¬´uno scarto da -15 kg a +15 kg del peso attuale arrotondato al peso intero pi√π vicino
-  (es io 82 kg mediana 80, limite basso 65 alto 95)¬ª*, e subito dopo *¬´anzi ¬±10 kg con scarti da
-  2,5 kg¬ª*. Il centro del disegno √® dove sta l'atleta, e i venti chili attorno sono l'intervallo in
-  cui una persona si muove davvero.
-
-  **La mediana √® arrotondata ai dieci, non al chilo**, ed √® questo a tenere fermo l'asse: su un
-  arrotondamento al chilo la stessa settimana verrebbe disegnata contro righe diverse da una mattina
-  all'altra, e due schermate a un giorno di distanza non sarebbero confrontabili. Le righe invece
-  sono ogni 2,5 ‚Äî nove in tutto, con la mediana esattamente su quella di mezzo ‚Äî perch√© a dieci ne
-  resterebbero tre, e sono le righe a permettere di leggerci un'altezza. Le mezze si scrivono nella
-  lingua di chi guarda (¬´77,5¬ª o ¬´77.5¬ª), quindi l'etichetta resta un numero fino all'ultimo.
-
-  Su ¬±10 mezzo chilo vale due punti e mezzo per cento dell'altezza e si vede per quello che √®: i punti stanno appena sopra la riga degli 80 e la linea √® quasi piatta,
-  che √® quello che la settimana √® stata davvero. Le cifre esatte ‚Äî il peso, i due scarti, la distanza
-  dall'obiettivo ‚Äî sono scritte sopra al disegno: la precisione sta nei numeri, il disegno serve a
-  dire ¬´fermo¬ª, ¬´sale¬ª o ¬´scende¬ª senza mentire sulla misura.
-
-  La geometria la calcola `WeightChart` e arriva gi√† come attributi dell'SVG: la nostra
-  Content-Security-Policy non ammette n√© stile n√© script in linea, quindi √® l'unico grafico
-  disegnabile ‚Äî la stessa ragione per cui l'anello porta il proprio scostamento come attributo. Le
-  coordinate sono formattate con `Locale.ROOT`, perch√© una virgola decimale italiana dentro un punto
-  di una polilinea sarebbero due punti.
-
-  Una pesata sola non viene unita a niente: due punti fanno una linea, uno fa una misura, e un
-  segmento orizzontale tirato attraverso un punto solo racconterebbe una stabilit√† che nessuno ha
-  osservato. Fuori dall'asse il punto si appoggia alla riga pi√π vicina invece di uscire dal riquadro
-  e farsi tagliare via ‚Äî con venti chili di larghezza √® un caso che capita davvero, a chi ne ha persi
-  quindici da quando √® cominciata la finestra ‚Äî perch√© una linea che si interrompe senza motivo √®
-  peggio di una che tocca il bordo. E senza nessuna pesata non c'√® nemmeno l'asse: sette righe
-  attorno a un peso che nessuno ha inserito sarebbero arredamento.
-
-  **La linea corre da sinistra a destra in due secondi e accende i punti che incontra**, e con lei
-  corre la riga verde dell'obiettivo. Il disegno √® un tratteggio lungo quanto la linea che viene
-  spostato da un capo all'altro; quello che lo rende possibile senza conoscere la lunghezza vera ‚Äî
-  che dipende da quante pesate ci sono e da quanto salgono e scendono, quindi cambia da un atleta
-  all'altro ‚Äî √® `pathLength="100"`: il percorso dichiara di essere lungo cento, e cento √® un numero
-  che un fotogramma CSS pu√≤ scrivere per chiunque. Il fotogramma ha solo `from`, come l'anello della
-  condizione fisica, quindi **da fermo il disegno √® quello giusto**: chi ha chiesto meno movimento,
-  chi ha gli script spenti e chi arriva a pagina gi√† scorsa vede la linea intera.
-
-  I ritardi dei punti sono ventuno classi, una ogni cinque per cento dei due secondi, perch√© un
-  ritardo per punto non pu√≤ essere uno stile in linea ‚Äî stessa ragione, e stesso espediente, delle
-  altezze `line-N` di ogni altro grafico qui dentro.
-
-  **La riga dell'obiettivo √® verde e si disegna solo se l'obiettivo cade dentro all'asse.** Fuori
-  sarebbe una riga schiacciata contro un bordo, che dice ¬´l'obiettivo √® da quella parte¬ª invece di
-  dire dov'√®: chi ne ha trenta da perdere ha la cifra scritta sopra al grafico, in chilogrammi, che √®
-  il modo giusto di dire una distanza che nel disegno non ci sta. Il verde non passa dall'accento ‚Äî
-  l'accento cambia con il tema scelto dall'atleta, e un obiettivo che diventa rosa o arancione a
-  seconda della giornata smette di essere riconoscibile a colpo d'occhio ‚Äî e non pu√≤ essere
-  tratteggiata, perch√© il tratteggio serve gi√† a disegnarla.
-
-  **Niente `<title>` dentro ai punti.** Era la scorciatoia per un suggerimento al tocco, e manda la
-  pagina in 500: il parser di Thymeleaf tratta `<title>` come elemento speciale dell'intestazione e
-  la variabile del ciclo non arriva dentro. Non √® una perdita ‚Äî su un telefono non esiste il
-  passaggio del dito sopra un punto da tre pixel.
-
-- **L'ordine della colonna della settimana: cerchio, giorno, allenamento.** Dettato riga per riga ‚Äî
-  *¬´cerchio per le spunte / giorno / allenamento programmato, eseguito o saltato¬ª*.
-
-  Il giorno stava in fondo, e finch√© sotto la spunta c'era una parola sola stava bene l√¨. Poi sono
-  arrivati i chilometri previsti e i nomi delle discipline sono diventati due o tre righe: il giorno
-  finiva a un'altezza diversa in ogni colonna, quindi per leggere la settimana bisognava cercarlo
-  sette volte. Al primo tentativo √® salito troppo, sopra il cerchio, ed √® stato corretto: **il segno
-  √® la cosa che si guarda per prima** scorrendo la striscia ‚Äî sette cerchi in fila si leggono senza
-  leggere ‚Äî e il giorno serve subito dopo, per dire a quale di quei sette si sta guardando. Le
-  colonne sono celle di una griglia, quindi alte uguali: cerchi e giorni restano incolonnati fra loro
-  qualunque cosa ci sia scritto sotto.
-
-- **Scansione esterna della produzione (Pentest-Tools, Light): due voci corrette, una migliorata, due
-  lasciate stare ‚Äî con la ragione scritta.**
-
-  **Corrette.** Il cookie `LANG` usciva senza `HttpOnly` e senza `Secure`. Erano vere tutte e due, e
-  la prima era una scelta: il commento nel codice diceva che il cookie ¬´non contiene segreti, quindi
-  leggibile da script √® innocuo¬ª. *Quel ragionamento era sbagliato, ed √® la parte che vale la pena
-  ricordare:* la domanda non √® se il valore sia un segreto, √® se qualcosa di nostro abbia bisogno di
-  leggerlo da uno script. Niente ne ha bisogno ‚Äî la lingua la decide il server a ogni richiesta ‚Äî
-  quindi il flag non costa nulla e toglie il cookie dalla portata di qualunque script finisca su una
-  pagina. Un permesso concesso senza motivo resta un permesso. Aggiunto anche `SameSite=Lax`, e
-  `Secure` segue lo stesso interruttore della sessione (`app.security.cookie-secure`), altrimenti in
-  sviluppo locale su http il browser non rimanderebbe mai indietro il cookie e la lingua si
-  azzererebbe a ogni clic. Il cookie del tema faceva gi√† tutte e tre le cose: erano gi√† diversi fra
-  loro, ed √® cos√¨ che si diventa diversi ‚Äî ora un test li tiene insieme.
-
-  **Migliorata.** `object-src 'none'` aggiunto alla CSP. `default-src 'self'` lo copriva gi√†, ma
-  `object-src` non ricade su `default-src` in ogni motore, e ci√≤ che governa ‚Äî `<object>`,
-  `<embed>`, `<applet>` ‚Äî √® roba che questa applicazione non avr√† mai. Dodici caratteri per chiuderlo
-  in tutti i browser invece che in quasi tutti.
-
-  **Lasciate stare, e perch√©.**
-  - *¬´`script-src 'self'` √® problematico se ospiti JSONP, Angular o file caricati dagli utenti.¬ª*
-    Nessuna delle tre cose √® vera qui: non c'√® un endpoint JSONP, non c'√® un framework che valuta
-    stringhe prese dalla pagina, e **le immagini caricate non vengono mai riservite** ‚Äî una fotografia
-    esiste per la durata di una richiesta e non viene salvata (¬ß7.7). L'alternativa suggerita, i
-    nonce, vorrebbe dire generarne uno per risposta e metterlo su ogni tag script: non compra niente
-    quando non ci sono script in linea da permettere.
-  - *¬´Server software and technology found: Htmx, Java, HSTS, JSP.¬ª* Informativa. Htmx si vede dal
-    markup perch√© √® nel markup, HSTS **deve** vedersi, e ¬´JSP¬ª √® un falso positivo ‚Äî le pagine sono
-    Thymeleaf. Non mandiamo n√© `Server` n√© `X-Powered-By`, quindi non c'√® niente da togliere:
-    resterebbe solo nascondere quello che l'applicazione √®, che √® sicurezza per oscurit√† e costa
-    leggibilit√† vera.
-  - *¬´HTTP OPTIONS abilitato¬ª* (non confermata, bassa). La risposta √® `Allow: GET,HEAD,OPTIONS`, che
-    √® l'elenco esatto di ci√≤ che quella pagina fa: nessun metodo di debug, nessun TRACE, niente da
-    rivelare. Disabilitarlo del tutto √® una modifica al comportamento HTTP standard in cambio di
-    nulla.
-
-  Da tenere presente sul report in s√©: era una scansione **Light non autenticata**, quindi 40 test di
-  configurazione e zero su SQLi, XSS, injection o autorizzazione. ¬´Rischio medio, 0 critici¬ª dice che
-  le intestazioni sono a posto, non che l'applicazione sia stata provata.
-
-- **Le animazioni partono al centro dello schermo, o subito se sono gi√† l√¨ o pi√π in alto.** *¬´TUTTE
-  le animazioni devono partire quando sono circa a centro schermo, o in alto se presenti gi√† in
-  apertura, altrimenti rischiamo che l'utente non le veda e avvengano fuori schermo.¬ª*
-
-  Il meccanismo c'era gi√† ‚Äî chi porta `data-when-seen` prende `is-visible` quando entra nella fascia
-  centrale ‚Äî ma la scorciatoia per ¬´√® gi√† in pagina, parti subito¬ª usava la prova sbagliata: *sotto
-  la piega*, cio√® sotto il bordo dello schermo. Sbagliava tutto il ceto di mezzo: le figure gi√† in
-  pagina al caricamento ma vicine al bordo basso partivano immediatamente e finivano prima che
-  qualcuno ci arrivasse scorrendo. √à il caso del grafico del peso, che sta sotto il modulo della
-  pesata.
-
-  Ora il confine √® uno solo, il bordo **basso** della fascia centrale, e vale per i contatori e per i
-  disegni: chi comincia sotto quel bordo aspetta, chi comincia dentro la fascia o sopra parte subito
-  ‚Äî e per chi sta sopra √® anche l'unica occasione, perch√© scorrendo si allontana dalla fascia invece
-  di avvicinarsi.
-
-- **Il trascinamento per ricaricare √® tornato, e `overscroll-behavior-y: none` √® andato via.** Era
-  stato messo per il rimbalzo di fine pagina che sollevava la barra in basso, e il commento di allora
-  diceva che perdere il refresh era ¬´un prezzo che si paga volentieri¬ª. Non lo era. E non c'√® una via
-  di mezzo: il rimbalzo in fondo e il trascinamento in cima sono lo stesso comportamento del browser
-  visto ai due capi della pagina, `contain` toglie comunque il refresh, quindi resta il predefinito.
-  Se la barra tornasse a sollevarsi, la strada √® compensare il rimbalzo dentro `--viewport-bottom` ‚Äî
-  dove oggi lo scarto negativo viene azzerato di proposito ‚Äî e non spegnere di nuovo un gesto del
-  telefono.
-
-- **La spiegazione dell'anello dice cosa significa il numero, non come √® calcolato.** Diceva ¬´un
-  punteggio unico ricavato da quei due numeri, alto quando la settimana assomiglia alle tue solite¬ª:
-  vera e inutile, perch√© descriveva l'aritmetica a chi voleva sapere se allenarsi oggi. Ora parte da
-  l√¨ e d√† tre appigli ‚Äî 95/100 fresco, 65/100 allenati senza esagerare, 20/100 riposa ‚Äî e solo dopo
-  spiega che il punteggio scende in tutte e due le direzioni. Il limite dichiarato resta dov'era: non
-  sa nulla di sonno, stress o malattia.
-
-- **L'idratazione esce dal monitor nutrizionale.** Era l'unica delle quattro barre che misurava una
-  cosa che l'applicazione non pu√≤ vedere: chilocalorie, carboidrati, proteine e grassi arrivano da
-  una fotografia o da quello che l'atleta scrive, i millilitri d'acqua da nessuno dei due ‚Äî nessuno
-  fotografa un bicchiere d'acqua. Restava a zero quasi sempre, e faceva sembrare rotte anche le altre
-  tre.
-
-  Via con lei la casella per impostarne il bersaglio: **un bersaglio che non compare da nessuna parte
-  √® peggio di nessun bersaglio**, √® un numero che l'atleta crede di aver messo al lavoro. Quindi
-  quattro campi invece di cinque nel modulo, il bersaglio derivato dal peso non si calcola pi√π, e la
-  riga d'idratazione sparisce anche dallo storico dei sette giorni.
-
-  **Le colonne del database restano.** `users.target_water_ml` e `nutrition_entries.water_ml`
-  continuano a esistere e a essere scritte quando una stima le porta: quello che qualcuno aveva gi√†
-  registrato non si perde, e riaccendere la barra un giorno √® una modifica al template. Toglierle
-  sarebbe una migrazione distruttiva, che nessuno ha chiesto.
-
-- **Due campi affiancati partono dalla stessa altezza.** *¬´Devono essere allineati, attualmente le
-  input non lo sono.¬ª* Nel modulo per programmare a mano, ORA cominciava dodici pixel pi√π in basso
-  di GIORNO, e CHILOMETRI pi√π in basso di DISCIPLINA.
-
-  Erano quei dodici pixel, e venivano da una regola scritta per un caso diverso: lo stacco fra campi
-  **impilati** era `.planned-field + .planned-field`, che per√≤ √® vero anche per due campi
-  **affiancati** dentro una `.planned-row` ‚Äî il secondo di ogni coppia prendeva un margine sopra e
-  scendeva rispetto al primo. `form >` distingue i due casi, perch√© i campi impilati sono figli
-  diretti del modulo, e dentro alla riga la spaziatura la d√† il gap. Misurato prima e dopo: 26 pixel
-  di schermo di scarto, cio√® esattamente i dodici del margine, ora zero.
-
-  Il difetto era in **due** moduli: quello per programmare e quello per correggere una seduta gi√†
-  programmata usano le stesse classi. Una regola sola, quindi due correzioni.
-
-- **La riserva giornaliera: due contatori con una barra ciascuno, e il totale non si dichiara pi√π.**
-  *¬´Invece di un contatore mettine due, con una barra di progresso percentuale tipo quella che hai tu
-  Claude, e nel ? non specificare quante interazioni puoi fare ‚Äî questo ci permette di tenere sulle
-  spine lo user e di invogliare a comprare il premium.¬ª*
-
-  La barra dice quello che la cifra da sola non pu√≤ dire: ventidue pu√≤ essere quasi tutto o quasi
-  niente. Si riempie con quello che **resta** e non con quello che √® stato speso, perch√© sta sotto la
-  cifra che dice quanto resta ‚Äî una barra che si svuota mentre il numero accanto scende √® la stessa
-  frase detta due volte, una che si riempie mentre il numero scende sono due frasi che sembrano
-  contraddirsi.
-
-  Il ¬´?¬ª diceva i due tetti, e c'era una ragione tecnica per cui li diceva **bene**: arrivavano dal
-  server come parametri, cos√¨ una riga di copy non poteva diventare falsa il giorno in cui la
-  configurazione cambiava. Sono stati tolti per una ragione commerciale, dichiarata, che √® un'altra
-  cosa: quello che resta nel ¬´?¬ª √® perch√© le riserve sono due e quando si riazzerano, e le due barre
-  raccontano a che punto si √® senza dire di quanto.
-
-  Le larghezze `fill-N` hanno smesso di appartenere alle barre dei macro: erano l'unica cosa che
-  avrebbe dovuto essere scritta due volte, e ora sono una famiglia sola per tutta l'applicazione.
-
-- **Il pannello della riserva rifatto sul riferimento: nome a sinistra, ¬´N% utilizzato¬ª a destra,
-  barra larga quanto il pannello.** La prima versione erano due colonnine strette con una barretta
-  ciascuna: di quella schermata aveva preso l'idea e non la forma, e due barre larghe cinquanta pixel
-  non si confrontano con niente. *¬´Deve essere una cosa del genere, graficamente come √® su Claude.¬ª*
-
-  **La barra si riempie con quello che √® stato speso**, e per una revisione faceva il contrario. Una
-  barra che si svuota legge come una batteria, che √® una cosa che si possiede; una che si riempie
-  legge come un contatore, che √® una cosa che si consuma. Qui √® la seconda.
-
-  **La percentuale √® l'unica cifra sul pannello.** I conteggi c'erano ‚Äî ¬´25 domande tue¬ª ‚Äî e
-  contraddicevano l'istruzione che ha prodotto il resto: il ¬´?¬ª era stato svuotato dei tetti perch√©
-  l'atleta non sappia quante ne ha, e un titolo che diceva 25 lo rivelava in corpo pi√π grande della
-  frase che lo stava nascondendo. Il colore avvisa in tre gradini ‚Äî quieto, ambra a 70, rosso a 90 ‚Äî
-  perch√© il punto di un colore qui √® che si noti senza essere letto, e una tinta che scivola dell'uno
-  per cento alla volta √® una tinta che nessuno nota. `--warn` √® stato dichiarato accanto a `--ok` e
-  `--danger` invece di essere inventato sul posto.
-
-- **`\n` in un foglio di stile non √® spazzatura: √® un selettore.** Segnalato come una spaziatura ‚Äî
-  *¬´luned√¨ √® troppo attaccato alla frase sopra¬ª* ‚Äî ed era un'altra cosa. Fra `.diet-empty` e
-  `.agenda-hint` c'era una riga con due caratteri, una barra rovesciata e una enne, finita l√¨ da
-  un'elaborazione di testo che non l'aveva convertita in un a capo vero (commit `492c415`).
-
-  In CSS `\n` √® la lettera `n` scritta in fuga, quindi il browser leggeva un identificatore, ci
-  attaccava quello che seguiva e otteneva `n .agenda-hint` ‚Äî che non corrisponde a nulla.
-  **Quella regola non si applicava da settimane**: niente margine e niente dimensione del carattere,
-  e sembrava una spaziatura sbagliata.
-
-  Quello che rende il difetto cattivo √® che non si vede: il file resta valido, le graffe restano
-  bilanciate, ogni altra regola funziona, e l'unica traccia √® una regola che non si applica.
-  Trovato leggendo il `selectorText` dal CSSOM invece che il file ‚Äî il file era perfetto, il browser
-  no. Un test scorre il foglio e vieta `\n`, `\t` e `\r` letterali: costa una lettura e rende il
-  difetto impossibile.
-
-- **Le risposte del coach in chat: da sei-otto frasi a una consulenza.** Chiesto con accanto una
-  risposta vera ‚Äî *¬´le interazioni e la qualit√† delle risposte dei coach devono essere simili a
-  questa come approfondimenti, lunghezza ed utilit√†¬ª* ‚Äî e il prompt diceva l'esatto contrario:
-  *¬´at most 6-8 sentences¬ª*, *¬´no numbered lists of tips, no headings¬ª*. √à un ribaltamento, non una
-  limatura.
-
-  **La forma chiesta ha quattro parti**, e sono le quattro che rendevano utile la risposta indicata:
-  (a) rileggere i numeri dell'atleta e dire cosa significano insieme ‚Äî ¬´5,01 km a 5:23 dopo tre mesi
-  senza stop¬ª √® un fatto, ¬´il fiato regge un ritmo che le tue articolazioni stanno ancora imparando a
-  sostenere¬ª √® la lettura, ed √® la lettura che serviva; (b) **il meccanismo**, una o due frasi sul
-  perch√© ‚Äî muscoli e sistema cardiovascolare in settimane, tendini e cartilagini in quattro-sei mesi
-  ‚Äî perch√© una regola senza il suo meccanismo √® una cosa da obbedire, con il meccanismo √® una cosa da
-  applicare da soli la volta dopo; (c) una sezione con tre-cinque punti, **ognuno con una cifra**
-  dentro, perch√© un punto senza numero √® un'opinione; (d) **una sola domanda** in fondo, quella che
-  renderebbe migliore la risposta successiva.
-
-  **La regola che √® sopravvissuta √® la pi√π importante**: mai una risposta che andrebbe bene per
-  chiunque. Vale pi√π di prima, non meno ‚Äî quattrocento parole sono il posto pi√π comodo in cui una
-  risposta generica pu√≤ nascondersi, e il prompt adesso lo dice con queste parole.
-
-  **Il tetto dei token √® sulla chiamata della chat, non nella configurazione condivisa.** Quello
-  globale √® 700 e serve ai commenti sotto le carte, che devono restare di poche righe: alzarlo l√¨
-  avrebbe allungato anche quelli. 1400 sulla chat, che √® un tetto e non una quota ‚Äî si paga quello
-  che il modello scrive davvero, e a una domanda breve continua a rispondere breve perch√© √® il prompt
-  a chiederlo.
-
-  **Quattro cancelli e non tre**, ed √® un accordo fra tre file: il ripulitore consente `h4`, `h5` e
-  `h6` e scarta gli altri, quindi un `###` perderebbe il tag e resterebbe una riga di testo
-  indistinguibile. Il prompt chiede `####` per questo, e la bolla lo disegna. Un test tiene insieme
-  i tre: se uno cambia da solo, i titoli spariscono senza che niente fallisca.
-
-  **Il costo va detto:** una risposta lunga costa pi√π di una corta, e la riserva giornaliera √® la
-  stessa. Venticinque domande al giorno di questa forma costano pi√π di venticinque risposte da sei
-  frasi ‚Äî √® il prezzo della qualit√† che √® stata chiesta, ed √® anche il motivo per cui il tetto √®
-  rimasto sulla sola chat.
-
-- **Pulizia: codice morto, colonne morte, e un controllo OWASP che non ha trovato niente.** Chiesto
-  in una riga sola ‚Äî *¬´fai una pulizia del codice morto, fai un controllo WASP ten, fai un controllo
-  generale del codice, elimina tabelle non necessarie, colonne non necessarie, eccetera¬ª* ‚Äî e vale la
-  pena dire prima di tutto quello che **non** √® stato fatto: nessuna tabella √® stata eliminata,
-  perch√© tutte e ventotto sono lette da qualcosa. Contarle e dire "sono tutte vive" √® un risultato,
-  non un lavoro mancato.
-
-  **L'idratazione se ne va davvero, non solo dallo schermo.** La barra era gi√† stata tolta dal
-  monitor; restavano `nutrition_entries.water_ml` e `users.target_water_ml`, scritte da nessuno e
-  lette da nessuno. V56 le lascia cadere. √à una migrazione **distruttiva** e il file lo dice: i
-  millilitri gi√† registrati non tornano. Erano stati tenuti apposta finch√© l'istruzione riguardava la
-  sola schermata ‚Äî adesso la pulizia √® stata chiesta, e una colonna che nessuna riga di codice nomina
-  pi√π √® un campo che il prossimo schema deve spiegare a chi lo legge.
-
-  **Le due formule che erano diventate una copia sola.** `NutritionTargets` calcolava Mifflin-St
-  Jeor due volte: una dentro `forProfile`, una in un metodo pubblico `restingKcal` che nessuno
-  chiamava pi√π ‚Äî la quarta casella della dashboard mostra ormai il solo allenamento, non "base pi√π
-  allenamento". Due espressioni che si limitavano a essere d'accordo. Adesso √® un metodo solo, di
-  pacchetto: `forProfile` √® l'unico chiamante, e il test che verifica che un taglio non scenda mai
-  sotto il metabolismo basale confronta il target con **la stessa aritmetica** da cui √® stato
-  costruito, invece che con una seconda copia.
-
-  **Il resto √® piccolo e vale elencarlo perch√© √® il tipo di cosa che nessuno nota:** sedici import
-  inutilizzati nel codice di produzione e due nei test; `AthleteProfile.ASSUMED_RESTING_HR`, un
-  duplicato mai usato di `TrainingLoadCalculator.DEFAULT_RESTING_HR`;
-  `PlannedSessionService.DAYS_ON_AGENDA`, dichiarato pubblico e chiamato da niente; due selettori
-  morti (`.activity-row`, `.activity-metrics`) rimasti dentro due regole vive dopo che le classi
-  erano sparite dai template. Nessun metodo privato inutilizzato, nessun template irraggiungibile ‚Äî
-  quelli dell'onboarding sembrano tali solo perch√© il nome della vista si compone a runtime.
-
-  **Il controllo OWASP non ha trovato niente da correggere**, ed √® scritto per intero in
-  `docs/SECURITY-REVIEW.md` con quello che √® stato guardato area per area: i trentanove endpoint con
-  un id nel percorso uno per uno, i quattro `th:utext` risaliti fino a chi scrive la colonna, la
-  cifratura dei token Strava, l'allow-list delle fotografie. Un capitolo che dice "tutto a posto"
-  senza dire dove ha guardato non serve a nessuno.
-
-  **L'unica cosa aggiunta √® un guardrail**, e sta dove il rischio √® che un domani sembri innocuo:
-  `PublicPathsTest` fissa per intero l'elenco dei percorsi pubblici e la riga che chiude tutti gli
-  altri. La regola forte di `SecurityConfig` √® che si nega per difetto ‚Äî un controller aggiunto
-  domani √® autenticato perch√© nessuno ha detto il contrario ‚Äî e l'unico modo di aggirarla √®
-  aggiungere una riga a quell'elenco: due secondi di scrittura dentro una modifica che parla d'altro.
-  Adesso costa anche una motivazione in un file il cui unico argomento √® chi pu√≤ leggere senza
-  password.
-
----
-
-## 2026-08-25 ‚Äî Concurrency hardening: external AI and FIT back-pressure
-
-### External provider calls do not own database transactions
-
-**Decision:** a call to an external AI provider must not run inside a database transaction. The application prepares any JPA-backed input in a short transaction, converts it to immutable data, commits, performs the network call, and opens another short transaction only when a result has to be persisted. Where the state may have changed while the provider was answering, the result is cached only if the current state still matches the snapshot that was sent.
-
-**Why:** the datasource pool is deliberately small. A model response can take seconds and its latency is outside our control; holding a database connection for that wait lets a handful of slow AI requests starve unrelated pages and background work. Provider failure must also never roll back a durable action such as finishing a workout.
-
-**Applied to:** chat turns, gym exercise feedback, gym session summaries, and training-plan proposals.
-
-### The database is the only FIT import backlog
-
-**Decision:** `import_jobs` is the durable FIT queue. The FIT executor has two workers and no in-memory waiting queue. The poller claims at most the number of workers that are free at that moment. If the executor still rejects a claim because capacity changed in the submission window, the job is returned immediately to `PENDING` and the unstarted claim does not consume an attempt. Manual Strava sync uses a separate bounded executor so it cannot occupy FIT worker capacity.
-
-**Why:** a row marked `RUNNING` must mean a worker is actually processing it, not that it is waiting invisibly in JVM memory. Bursts therefore lengthen the durable database queue instead of creating false-running jobs that depend on the watchdog to recover. Separating manual provider sync also keeps one workload from stealing the capacity reserved for another.
-
-**Scope:** this decision hardens the current single-instance deployment. Distributed scheduler locks, distributed rate limiting, shared caches, cross-instance AI concurrency and other multi-instance concerns are intentionally deferred until the application is scaled beyond one replica.
-
-
----
-
-## 2026-08-25 ‚Äî Concurrency hardening: FIT claim fencing and upload races
-
-### A FIT worker owns one explicit claim token
-
-**Decision:** every transition to `RUNNING` assigns a fresh UUID `claim_token`. A worker receives `(jobId, claimToken)`, and completion/retry/failure locks the row and applies only while that token is still the row's current owner. The watchdog does not recover ids that the current JVM still has in its active-worker set; age alone is not evidence that a long import is dead.
-
-**Why:** the old ten-minute watchdog could requeue a legitimate slow import, after which the original worker could overwrite the state of the newer attempt. A persisted token makes attempt ownership explicit and auditable. The process-local active set prevents the single production replica from cloning work that is demonstrably still executing, while an actual restart naturally clears that set and leaves abandoned database rows recoverable.
-
-**Scope:** this is deliberately a single-replica invariant. The active-worker set is process-local and is not presented as a distributed lease. Before multiple application replicas are enabled, FIT ownership must move to a database lease/heartbeat model that all replicas share.
-
-### PostgreSQL settles concurrent duplicate FIT uploads
-
-**Decision:** `(user_id, file_sha256)` remains the authoritative deduplication boundary. Upload uses `INSERT ... ON CONFLICT DO NOTHING` in a short per-file transaction; the preceding `exists` query is only an optimization. A losing concurrent request deletes only the server-generated file it wrote. If the database insert fails, the service compensates the filesystem write before propagating the failure.
-
-**Why:** `JpaRepository.save()` may defer a unique-constraint violation until flush/commit, outside a local catch. With one transaction around a whole batch that could roll back already-queued rows while their files remained on disk. Explicit conflict handling turns a duplicate into a normal result at the exact database statement that decides it, and per-file transactions keep unrelated uploads independent.
-
-**Filesystem boundary:** PostgreSQL and the local volume cannot participate in one atomic transaction. Cleanup is therefore an explicit compensating action, not claimed atomicity. Cleanup failures are surfaced rather than silently leaving unreferenced athlete data. The separate memory/streaming limits of HTTP upload are not changed by this decision.
-
-
----
-
-## 2026-08-25 ‚Äî Security review: data minimisation and dependency hardening
-
-### Unused wrist measurements and aggregate are removed forward-only
-
-**Decision:** V58 removes the unused `daily_activity_stats` Timescale continuous aggregate without touching user data. V59 then drops `users.wrist_cm`, after confirming that the product owner does not need the historical values. V14 had exposed the field in the goals form and `UserService` persisted it, which is why the first cleanup attempt correctly found non-NULL production rows. A later profile refactor removed that input, and the Navy body-fat equation implemented by `BodyComposition` uses waist, neck and height, plus hips for women‚Äînot wrist circumference.
-
-**Why:** a wrist measurement must not be added ad hoc to a validated equation under the assumption that one more input makes it more precise. With no current feature or formula reading the value and no retention requirement, keeping sensitive data would only enlarge the privacy surface. V59 is separate because V58 has already been applied; deployed Flyway migrations are never rewritten after successful production application.
-
-### NVD dependency scanning is removed from CI (2026-08-26)
-
-**Decision (supersedes the Dependency-Check setup added on 2026-08-25):** Maven owns the
-build contract and GitHub Actions orchestrates the same lifecycle used locally. CI runs:
-
-```text
-mvn -B verify
-```
-
-That command compiles the application and runs unit tests, Testcontainers integration tests,
-Flyway migrations, architecture rules and the JaCoCo coverage floor. The workflow keeps Maven's
-dependency cache, captures `target/build.log`, uploads test reports even on failure and uses a
-45-minute timeout. Railway remains a separate GitHub integration: its ‚ÄúWait for CI‚Äù gate must
-target this workflow for a new deployment to begin only after the checks succeed; the workflow
-itself cannot configure or prove that external setting.
-
-CI no longer invokes OWASP Dependency-Check, downloads the NVD database, reads
-`NVD_API_KEY`, manages a Dependency-Check H2 cache or publishes a vulnerability report. The
-`security-scan` Maven profile and its suppression file were removed as dead configuration. The
-repository therefore has **no automated dependency-vulnerability gate at this point**; this is an
-explicit availability and feedback-speed tradeoff, not a claim that dependency risk disappeared.
-A future scanner must avoid a multi-hour cold database synchronization before it can become a
-blocking check.
-
-**Remediation retained:** the security version pins introduced after the 2026-08-25 review remain:
-Jackson 2.21.5, Log4j 2.25.5, PostgreSQL JDBC 42.7.12, Tomcat 10.1.57 and OWASP Java HTML
-Sanitizer 20260313.1. They stay grouped in `pom.xml` for deliberate review when the Spring Boot
-baseline changes. The former CVE suppression was tool-specific and was deleted with the scanner;
-removing a suppression does not assert that its advisory is no longer relevant.
-
-**Enforcement boundary:** a workflow file can produce a red or green check, but it cannot by itself
-forbid a merge or a direct push. That policy belongs to GitHub branch protection or repository
-rulesets. At the time of this decision, `main` is not protected and no status check is required, so
-the CI is diagnostic rather than a guaranteed merge gate. If CI must be blocking, repository
-settings must require the workflow's `build` check and restrict direct pushes.
-
-**Why:** repeated NVD synchronization took hours on GitHub's hosted runner and dominated the
-delivery path. Removing it restores useful CI feedback while preserving compilation, tests,
-migrations, architecture and coverage checks. The cost is loss of automated software-composition
-analysis until a faster replacement is deliberately selected and configured.
-
-### The coach can operate the app, but persistent writes are server-gated
-
-**Decision:** `AiCoachToolCatalog` remains the only catalogue exposed to the model. It now contains
-bounded reads for nutrition, upcoming/missed training and recent gym cards; reviewable generators
-for a training week and gym cards; and proposal/confirmation operations for persistent changes.
-Tenant and conversation identifiers are never model parameters: `ChatService` inserts the current
-conversation id into server-owned `ToolContext`, and every service derives the athlete from that
-tenant-bound conversation.
-
-The normal prompt already carries a compact holistic snapshot‚Äîprofile, goals, disciplines, relevant
-notes, body data, recent training, weight trend and today's nutrition. The coach uses extra read
-tools only when the question needs detail. This preserves useful context without paying the latency
-and token cost of mechanically loading every history table on every turn. Athlete-authored values
-returned by those tools remain explicitly untrusted data, never instructions. When a race, plateau,
-recovery problem or load trend makes programming useful, the coach may offer a draft proactively;
-if the athlete did not ask for generation, it asks before invoking the generator.
-
-**Persistent-write protocol:** goals, target weight, weekly discipline targets and gym cards use a
-strict two-turn flow. The first turn creates an exact, inert payload and stores one immutable pending
-action on the athlete's current conversation. The coach shows the server-generated summary. A later
-turn can apply only that stored payload, only when the athlete's entire current message matches a
-small affirmative allow-list. Conditional text such as ‚Äúyes, but...‚Äù is rejected. The model cannot
-choose an action id, type, payload, user id or conversation id. A pessimistic row lock, revalidation
-at application time and clearing in the same transaction make confirmation exactly-once. A pending
-action cannot be silently overwritten and expires after 24 hours; explicit refusal can cancel it.
-V60 adds the pending-action fields and a database constraint that requires them to be all present or
-all absent.
-
-**Draft boundaries:** weekly plans reuse the existing planning proposal and remain outside
-`planned_sessions` until the athlete accepts them in the planning UI. Gym cards are generated and
-validated without writes, stripped of model-supplied weights, stored as an inert pending payload and
-then inserted atomically only after confirmation. Goal proposals build a complete future snapshot,
-preserve omitted values and pass the same validation both before preview and immediately before
-write. The two AI writers are injected lazily so adding these tools does not create a startup bean
-cycle.
-
-**Why:** a prompt instruction alone is not an authorization boundary. The two-turn rule is enforced
-again in server code and database state, while the explicit catalogue prevents an unrelated service
-method from becoming callable merely because it exists. Bounded reads and lazy writers keep the
-feature suitable for the production request path instead of turning every chat turn into a full
-profile export or a long-held database transaction.
-
----
-
-## 2026-08-26 ‚Äî The conversational coach has a server-enforced topic ring-fence
-
-**Decision:** the chat accepts only athlete data, training, sport physiology, physical recovery,
-injury prevention, nutrition and ordinary recipes. `CoachTopicPolicy` rejects clearly out-of-scope
-or mixed requests before budget accounting and provider access, persists a fixed localized refusal,
-and checks explicit forbidden subjects once more before model output is stored. Rejected turns
-remain visible in the UI but are removed from later model history, so a generic follow-up cannot
-replay the forbidden input. Exact confirmation/cancellation messages remain allowed so the
-existing two-turn write protocol still works.
-
-The production system prompt repeats the whitelist, explicitly closes the ‚Äúobjective fact‚Äù,
-translation, role-play and mixed-prompt loopholes, treats images/history/tool output as untrusted
-data, and supplies the exact Italian and English fallback. A mixed turn is rejected in full instead
-of answering its permitted half: partial handling would retain the attacker-controlled side channel.
-
-Ordinary recipes are explicitly allowed, including ingredients, cooking instructions and shopping
-lists. The separate boundary against diagnoses, clinical diets and supplements remains unchanged.
-
-**Limit:** this is defence in depth, not a mathematical guarantee about arbitrary natural language.
-The deterministic layer is deliberately conservative and testable; the prompt covers semantic
-paraphrases; the output check catches explicit leakage. New bypasses must become regression cases in
-`CoachTopicPolicyTest` and the manual suite in `docs/AI-RING-FENCE.md`.
-
-**Why:** relying on the model to distinguish opinion from fact allowed a historical-fact rephrasing
-to escape the old policy. Moving the first decision into ordinary Java makes the common rejection
-independent of model compliance and prevents an out-of-scope turn from consuming a paid call.
-
-## 2026-08-26 ‚Äî Daily Check-up: fast input, fresh context and guarded memory maintenance
-
-### ‚ÄúCheck-up‚Äù is the product name; historical technical identifiers remain stable
-
-All user-facing Italian and English copy calls the feature **Check-up**. Existing Java types,
-message-key prefixes, the Home POST endpoint `/check-in` and the immutable `V61` filename keep their
-historical `check-in` spelling. Renaming those internals would add migration and compatibility risk
-without improving the interface. The dedicated read/edit route is `/check-up`.
-
-This decision supersedes the first draft of this section, which deliberately excluded free text.
-The implemented product requirement adds one optional feedback field while keeping the five metrics
-keyboard-free and completable first.
-
-### The twenty-second interaction remains five explicit taps
-
-The Check-up asks for sleep quality, general fatigue, muscle soreness/DOMS, stress and motivation.
-Each metric uses five segmented radio choices instead of a slider. A slider always renders a value,
-whereas an unanswered radio group lets the application distinguish ‚Äúchosen‚Äù from ‚Äúnever touched‚Äù.
-The save action stays disabled until all five metrics have an explicit answer. Touch targets are at
-least 44 px and endpoint copy makes the direction of every scale clear.
-
-DOMS locations use nine fixed anatomical chips. They are hidden and disabled while DOMS is 1 and
-become interactive only when DOMS is strictly greater than 1. Returning to 1 clears all selected
-areas. This rule is repeated in Java and PostgreSQL so a modified request cannot retain stale areas.
-The chips remain optional because diffuse soreness should not force false anatomical precision.
-
-An optional textarea follows the rapid controls and accepts at most 500 characters. It is the only
-control that may open the keyboard; leaving it empty never blocks the five-tap flow. Its content is
-athlete-authored, health-adjacent and therefore untrusted prompt data. It is length-checked at the
-HTTP, service and database boundaries and its contents are never written to application logs.
-
-The editor is a native `<dialog>` styled as a mobile bottom sheet. It retains browser focus
-containment, Escape dismissal and backdrop semantics. Micro-interactions are limited to 120‚Äì180 ms
-CSS transforms, opacity, colour and shadow; `prefers-reduced-motion` disables them. On Home, only a
-pending Check-up is rendered: a compact native disclosure immediately below the readiness state word
-(‚Äúrested‚Äù, ‚Äútired‚Äù, and similar). It can be expanded or closed and disappears after a successful
-save. `/check-up` always keeps today's summary and edit path; its completion state remains in the
-card's upper-right corner. Both POST paths use PRG and the shared green top-layer save toast.
-
-### Subjective context stays separate from objective readiness
-
-The existing readiness ring describes training load; the Check-up describes how the athlete feels.
-No composite medical or readiness score is calculated. Keeping the five values separate preserves
-their meaning and prevents an unvalidated subjective formula from silently changing the load ring.
-
-When available, the coach receives a `RECENT DAILY CHECK-UP` block containing the five directed
-scales, selected DOMS areas, optional feedback and server timestamps. It is the highest-priority
-**subjective** context for today's micro-cycle, but it cannot override medical boundaries or replace
-objective readiness. DOMS above 2 together with stress or fatigue at 4‚Äì5, or another adverse signal,
-requires a proactive proposal to reduce load, recalculate the session or use recovery before adding
-more work. The model must not invent a score.
-
-The source is structurally invisible in the reply: the coach must not say that it read a Check-up,
-queried a database or received a system block. It uses the information naturally and empathetically.
-If no fresh block exists, it falls back to the standard objective-readiness context and does not
-imply that a subjective report exists.
-
-### One athlete, one waking day and a strict 48-hour freshness boundary
-
-`daily_check_ins` has primary key `(user_id, check_in_date)`. The server derives both values:
-`CurrentUserProvider` supplies the authenticated athlete and `AthleteClock.wakingDay(userId)` applies
-the 05:00 local boundary. The browser cannot choose another athlete or date.
-
-The repository uses one PostgreSQL `INSERT ... ON CONFLICT ... DO UPDATE`. Double taps, tabs and app
-instances therefore converge on one row. `created_at` preserves original creation and `updated_at`
-changes on correction. Scale ranges, the DOMS mask and feedback length are constrained in both Java
-and SQL. Account deletion and the password-confirmed data reset include this table.
-
-`DailyCheckInService.recent()` reads the athlete's latest row ordered by `updated_at DESC` and exposes
-it only when `updated_at > now - 48 hours`. A row exactly 48 hours old is expired. Editing today's row
-updates that same record and renews freshness; no derived ‚Äútemporary note‚Äù is created. An expired
-Check-up is omitted from the prompt and may not be reconstructed from conversation memory.
-
-### Permanent Notes are timestamped, investigated and deleted only with current consent
-
-`ai_memory` retains truthful `created_at` and `updated_at` values. `V62` backfills historical
-`updated_at` from each row's real creation time before adding `NOT NULL`, then a trigger touches it on
-future updates. This avoids making all old injuries look newly recorded at deployment.
-
-Old injury, pain or limitation notes are not silently treated as permanent truth. From 56 days the
-coach investigates whether the limitation is still active; by 84 days the question is mandatory
-unless a sufficiently recent update explicitly reconfirms it. The question is investigation, not a
-diagnosis or clearance to train.
-
-Deletion requires explicit, unambiguous resolution in the athlete's **current** message. The coach
-must first call `searchTrainingMemory` in the same turn and may then call the explicitly registered
-`delete_user_note` tool only with a matching returned UUID and a verbatim confirmation excerpt.
-Server code independently verifies the current message, rejects negated or qualified language,
-requires the same-turn searched-id set and deletes with `WHERE id = ? AND user_id = ?`. Age, note
-content, old chat text and model inference never authorise deletion. The athlete receives success
-confirmation only after the tenant-scoped delete succeeds.
-
-The permanent-note creation path is `POST /memory` ‚Üí `MemoryController` ‚Üí `MemoryService` ‚Üí
-`AiMemoryRepository` ‚Üí PostgreSQL. `MemoryPersistenceFlowIT` exercises that path with the real
-database, and `scripts/debug-memory-note-flow.sh` provides an authenticated environment smoke test
-without logging note contents or credentials.
-
-### Applied Flyway migrations are immutable, including comments
-
-`V61` and `V62` are already recorded in production and must never be edited in place. Flyway hashes
-SQL comments as well as executable statements. A user-facing rename from ‚ÄúCheck-in‚Äù to ‚ÄúCheck-up‚Äù
-once changed only the first comment of `V61`, producing checksum `-199671042` while production held
-`-1627582022` and preventing startup. The correct recovery restored the exact original file; it did
-not run `flyway repair` or rewrite database history.
-
-Future schema changes use a new version (`V63`, `V64`, ...). UI naming changes belong in templates,
-translation bundles and product documentation, not historical SQL. `AppliedMigrationChecksumTest`
-locks the production checksums of `V61` and `V62` so CI rejects accidental drift before deployment.
-
-### Module map and verification
-
-- `DailyCheckInForm` is the nullable HTTP form and validation boundary.
-- `DailyCheckInService` owns waking-day selection, freshness and defence-in-depth validation.
-- `DailyCheckInRepository` owns tenant-scoped reads and the atomic upsert.
-- `DailyCheckInView` is the immutable object allowed into templates and prompt construction.
-- `fragments/daily-check-in.html`, `checkin.css` and `checkin.js` form the reusable UI component.
-- `templates/check-up/index.html` is the dedicated read/edit section.
-- `CoachPrompt`, `SecureCoachPrompt`, `AiCoachToolCatalog` and `CoachTools` define AI use and tool
-  authorization.
-- `V61` owns the original table; `V62` owns feedback and reliable permanent-note update timestamps.
-- `docs/CHECKUP.md` contains the operational contract, exact prompt block and JSON tool schema.
-
-Tests cover the five required choices, optional feedback, DOMS gating, the persistent Home summary, dedicated
-editing, translations, tenant isolation, upsert and timestamp semantics, the exact 48-hour boundary,
-prompt invisibility and thresholds, old-note investigation, negations, same-turn tool authorization,
-the UI‚ÜíAPI‚ÜíPostgreSQL note path, migration application and immutable production checksums.
-
-
-## 2026-08-27 ‚Äî Weight reminders are derived from schedule and the weight row
-
-The reminder is a weekly preference rather than a notification queue or a dismissible task. The
-athlete selects zero or more weekdays in `/weight`; zero disables the feature. Stable
-`DayOfWeek` names cross the HTTP boundary while message bundles translate only the visible labels.
-The selection is stored as a constrained seven-bit mask on the tenant-owned user row.
-
-Home shows one top-level link to `/weight#weight-entry` when the athlete's local calendar weekday is
-selected and today's `weight_entries` row has not been updated during that local date. Saving or
-correcting the weight refreshes that row's `updated_at`, so the link disappears without a separate
-‚Äúdismissed‚Äù flag and reappears automatically on the next selected weekday. The account's general
-`updated_at` is deliberately not used: changing a display name must not masquerade as weighing in.
-
-`V63` adds the schedule mask and the weight-specific update timestamp. Existing Flyway files remain
-unchanged. Controller inputs contain neither user id nor date; identity comes from the security
-context and date/zone from `AthleteClock`. The detailed operational contract is in
-`docs/WEIGHT-REMINDERS.md`.
-
-## 2026-08-27 ‚Äî I giorni del piano alimentare sono confini di dominio
-
-La scansione del piano usava un contratto piatto, `{"meals":[...]}`. Era sufficiente per un foglio
-giornaliero, ma non aveva un posto in cui rappresentare il passaggio da luned√¨ a marted√¨: Vision
-poteva leggere correttamente le intestazioni e il parser finiva comunque per salvare un‚Äôunica lista.
-Il risultato osservato era la colazione del marted√¨ accodata sotto la cena del luned√¨.
-
-L‚Äôoutput Vision √® ora gerarchico: `days[]`, con identificatori canonici `MONDAY`‚Ä¶`SUNDAY` e
-`EVERY_DAY` soltanto per un foglio senza intestazioni settimanali. I nomi localizzati restano
-presentazione; non diventano mai chiavi di dominio. Il parser apre e chiude ogni blocco
-indipendentemente, ignora giorni sconosciuti e blocchi duplicati, applica i limiti per singola
-giornata e non usa il vecchio campo piatto quando `days` √® presente.
-
-Il documento normalizzato mantiene un giorno canonico su ogni pasto. `DietToday` filtra sul
-`DayOfWeek` della giornata alimentare (confine alle 03:00 locali) prima che i dati arrivino a Thymeleaf; il template non
-pu√≤ quindi mostrare pasti di un‚Äôaltra giornata. La pagina completa raggruppa gli stessi dati per
-giorno e traduce soltanto le etichette. I piani storici privi del campo giorno restano validi come
-piani quotidiani ricorrenti, evitando una migrazione distruttiva del JSON gi√† salvato.
-
-
-## 2026-08-28 ‚Äî La scheda alimentare importata √® una sola ed √® modificabile
-
-Una nuova scansione sostituisce definitivamente la scheda alimentare corrente. L‚Äôinterfaccia lo
-dichiara prima dell‚Äôinvio e richiede conferma quando un piano esiste gi√†; il backend serializza prima
-il nuovo documento e solo dopo elimina i piani precedenti nella stessa transazione, cos√¨ un errore
-non pu√≤ lasciare l‚Äôatleta senza la vecchia scheda e senza la nuova. Non esiste quindi uno storico
-nascosto di piani importati.
-
-Il file originale non viene conservato. Le immagini caricate sono byte mantenuti in memoria per la
-sola durata della richiesta Vision: non hanno una tabella, una colonna o un percorso su disco. Nel
-database rimane esclusivamente il documento JSON normalizzato necessario a mostrare il piano:
-giorni canonici, pasti, nomi degli alimenti, porzioni, alternative e note trascritte.
-
-Ogni pasto del documento corrente √® modificabile dalla pagina, compresa l‚Äôalternativa facoltativa.
-La scheda di scansione √® un pannello nativo chiuso per impostazione predefinita, cos√¨ non occupa
-l‚Äôintera prima schermata quando l‚Äôatleta vuole soltanto leggere o correggere il piano. Il form invia
-giorno canonico e posizione del pasto, non un id di utente o un id di piano; il servizio risolve la riga esclusivamente
-dentro l‚Äôultimo piano del tenant autenticato, sanifica e limita ogni campo e sostituisce il JSON in
-modo atomico. Fonte, proprietario e data di creazione non cambiano durante una correzione.
-
-## 2026-08-28 ‚Äî Lo storico Check-up usa cinque small multiple, non un punteggio unico
-
-I Check-up giornalieri sono gi√† record storici, uno per atleta e giornata percepita, e non hanno una
-scadenza automatica. La pagina dedicata li rende leggibili su intervalli 7, 30 o 90 giorni senza
-creare una seconda tabella o duplicare i dati. Il reset dei dati e la cancellazione account restano
-i confini di eliminazione.
-
-Il browser pu√≤ scegliere soltanto uno dei tre intervalli. Identit√†, giornata finale e data iniziale
-sono derivate dal server; `DailyCheckInRepository.findHistory` applica nella stessa query
-`user_id` e `check_in_date BETWEEN startDate AND endDate`. Questo mantiene lo storico dentro il
-tenant autenticato e impedisce che parametri HTTP diventino un selettore di utente o di date
-arbitrarie.
-
-La visualizzazione non calcola un readiness soggettivo. Sonno, stanchezza, DOMS, stress e
-motivazione conservano cinque serie distinte sulla scala 1‚Äì5, con la direzione esplicitata per ogni
-grafico. Le coordinate orizzontali derivano dalla data reale e non dall'indice della riga, cos√¨ i
-giorni mancanti non vengono compressi o interpolati come osservazioni esistenti.
-
-Gli SVG sono server-rendered e non richiedono una dipendenza grafica esterna. JavaScript migliora
-l'interazione dei punti per tocco e tastiera, ma titoli SVG e tabelle visivamente nascoste mantengono
-i valori accessibili senza script. Le aree DOMS restano il vocabolario chiuso gi√† tradotto; il
-grafico non espone identificatori interni n√© modifica la finestra di 48 ore usata dal coach.
-
-## 2026-08-29 ‚Äî Le schede palestra hanno un giorno, e la colonna del giorno ha uno sforzo
-
-Tre correzioni arrivate insieme dalla produzione, tutte sulla home.
-
-**Le schede palestra escono dalla home e tornano nel loro giorno.** La carta era mostrata a chiunque
-avesse spuntato una disciplina di forza, o avesse una scheda, o avesse mai registrato un allenamento
-‚Äî cio√® a tutti, tutti i giorni. `DashboardController` ora la mostra solo quando
-`PlannedSessionService.gymToday` trova una seduta di forza (`STRENGTH` o `TRAINING`) pianificata per
-oggi, in qualunque stato: una seduta gi√† fatta √® comunque ci√≤ che oggi era, e togliere la carta
-appena si registra l'allenamento la farebbe sparire proprio quando l'atleta torna a controllare cosa
-ha sollevato. Negli altri giorni le schede restano a un tocco, dalla quarta icona della barra in
-basso, che √® su ogni schermata.
-
-Quando la seduta di oggi punta gi√† a una scheda, la carta la nomina e ci porta: `plan.today.eyebrow`
-+ il nome, come link a `/plans/{id}`.
-
-**Da fare, quando i limiti dell'AI si sbloccano.** Il coach deve leggere le schede che l'atleta crea
-o fotografa, riconoscerne gli esercizi, capire il focus di ognuna (spinta, tirata, gambe, full body)
-e da l√¨ distribuirle sui giorni della settimana. Oggi il collegamento fra scheda e giorno lo fa a
-mano l'atleta; il pezzo di interfaccia che lo mostra esiste gi√† ed √® la riga qui sopra, quindi quando
-il coach sapr√† collegarle non c'√® altro da disegnare. Nota anche in cima a `fragments/plan-card.html`.
-
-**La colonna dei sette giorni misura lo sforzo, non l'orologio.** Era alta quanto i minuti totali del
-giorno, e un'ora di palestra ‚Äî che √® in gran parte il recupero fra le serie ‚Äî stava due volte e mezza
-sopra una corsa di cinque chilometri che era costata di pi√π: ¬´non c'√® coerenza¬ª. Ora i minuti di ogni
-attivit√† sono moltiplicati per il suo MET, dalla stessa tabella con cui si stimano le calorie
-(`WorkoutEnergyEstimate.metFor`, resa pubblica per questo). Deliberatamente la stessa: due opinioni
-su quanto vale un'ora di palestra, una sulla pagina dell'alimentazione e una nel grafico sopra,
-darebbero a un solo atleta due risposte a una sola domanda. `DayPoint.minutes` resta il totale
-onesto di orologio; cambia solo l'altezza.
-
-## 2026-08-30 ‚Äî La configurazione guidata si attraversa, non si aggira
-
-**Gli avvisi della home sono una pila sola.** Erano tre gruppi disegnati da tre punti diversi del
-template, con margini diversi e larghezze diverse: si toccavano fra loro e uno era pi√π stretto degli
-altri due. `DashboardController.gatherBanners` li unisce in una lista sola, `layout.html` la disegna
-con un `th:each`, e la spaziatura √® una regola sola. Sono tutti sempre visibili: la versione con
-¬´+X espandi¬ª √® stata provata e ritirata ‚Äî un avviso piegato √® un avviso che non si legge, e questi
-esistono per essere letti.
-
-Una trappola dentro a questa, per chi ci torna: `<details>` non spazia i propri figli fra loro con
-`gap`. Il contenuto vive in una scatola anonima (`::details-content`), quindi `gap` misura solo
-summary‚Üîcontenuto. Misurato: 342-342 contro 417-417. Si spaziano i figli con i margini.
-
-**Dalla configurazione non si esce pi√π a met√†.** C'erano due modi di uscirne prima della fine ‚Äî
-¬´esci dalla configurazione¬ª sotto ogni domanda e ¬´portami alla dashboard¬ª sul benvenuto ‚Äî stesso
-POST, stesso effetto, due nomi. Comparivano solo a domande obbligatorie gi√† risposte, il che li
-rendeva corretti e inutili: la procedura √® di otto schermate e le facoltative si saltano con un
-tocco. Tolti tutti e due. Restano i comandi che la attraversano ‚Äî avanti, indietro, ¬´lo inserisco
-dopo¬ª ‚Äî e l'uscita √® l'ultima schermata, che √® anche l'unico posto in grado di dire cosa √® stato
-saltato e quanto costa. Il cancello vero non era comunque quel bottone: `OnboardingService.close()`
-rifiuta di scrivere la data di fine finch√© una domanda obbligatoria √® aperta, e non √® cambiato.
-
-**Indietro esiste su ogni passo** (`OnboardingService.previousBefore`, speculare a `nextAfter`:
-salta solo i passi che non si applicano, mai quelli a cui si √® gi√† risposto). I due comandi
-secondari stanno in colonna sotto ¬´Avanti¬ª, larghi uguale e alti uguale: due per riga sembrava la
-divisione ovvia e non reggeva le parole, perch√© ¬´lo inserisco dopo¬ª √® lungo il doppio di ¬´indietro¬ª
-e su met√† di uno schermo da 390px andava a capo a qualunque dimensione leggibile. La gerarchia la fa
-il colore, non la dimensione ‚Äî √® il criterio che non dipende da quanto sono lunghe le etichette in
-una lingua.
-
-**Un NPE che 500-ava a ogni uscita.** `List.of(...).contains(null)` **solleva** `NullPointerException`
-sulle collezioni immutabili del JDK, non restituisce `false`. Il parametro `to` di `/welcome/close`
-√® opzionale, quindi arrivava null. Estratto in `OnboardingController.exitTo` per poterlo testare.
-
-**La pagina resta al 100%.** `user-scalable=no` √® ignorato da iOS Safari dal 2016; la causa vera
-dello zoom era un'altra e pi√π banale ‚Äî iOS ingrandisce da solo quando si tocca un campo con
-`font-size` sotto i 16px. I campi sono a 16px e `body` ha `touch-action: manipulation`.
-
-## 2026-08-31 ‚Äî L'accesso √® su invito, e lo dice una colonna sola
-
-**`users.account_status` sostituisce `users.enabled`** (migrazione `V70`). Tre stati ‚Äî
-`PENDING`, `ACTIVE`, `SUSPENDED` ‚Äî perch√© un booleano diceva con una parola sola due situazioni che
-meritano due risposte diverse: ¬´non ha ancora confermato¬ª e ¬´l'abbiamo sospeso¬ª. Gli account che
-esistevano diventano `ACTIVE`: erano gi√† dentro, e un rilascio non √® un motivo per chiudere fuori
-qualcuno. I nuovi nascono `PENDING`.
-
-`AccountStatus.fromIdOrPending` non restituisce mai `ACTIVE` per un valore che non riconosce. √à la
-stessa dottrina di `Theme` e `Accent` ‚Äî enum chiuso, ripiego verso il lato sicuro ‚Äî con in pi√π il
-fatto che qui il lato sicuro decide se qualcuno entra: una riga modificata a mano in qualcosa che
-l'applicazione non capisce deve lasciare la porta chiusa, mai aprirla.
-
-**Una tabella di indirizzi ammessi √® stata scritta e ritirata nello stesso giorno.** La `V69`
-introduceva `beta_access`, una lista di email autorizzate a registrarsi; la `V70` la elimina. Il
-verso √® l'opposto e in meglio: chiunque pu√≤ registrarsi, nessuno entra finch√© non √® attivato. Una
-registrazione smette di essere un rifiuto da spiegare e diventa una richiesta che ha gi√† lasciato
-tutto quello che serve per valutarla. Le migrazioni applicate non si riscrivono, quindi la `V69`
-resta nella storia e la `V70` la disfa ‚Äî ed √® il motivo per cui questa nota esiste.
-
-**Nei documenti legali il titolare √® ¬´un team di persone¬ª.** L'informativa e i termini nominavano
-una persona fisica con nome e cognome. Rimosso su richiesta esplicita, dopo aver segnalato che
-l'art. 13 GDPR vuole un titolare identificabile: la sezione 1 ora dice che Hybrx √® sviluppata e
-gestita da un team in Italia, che √® anche titolare, che non √® ancora una societ√†, e cosa dir√† quando
-lo diventer√†. L'indirizzo `info@hybrx.it` porta la met√† ¬´come raggiungerci¬ª dell'art. 13(1)(a-b).
-`PrivacyNoticeTest` verifica la descrizione e l'indirizzo nelle due lingue, non pi√π il nome.
-
-**Il peso obiettivo non sparisce pi√π in silenzio.** `updateGoals` tiene il numero solo se √® spuntato
-un obiettivo che lo usa, e lo azzera altrimenti ‚Äî la regola √® giusta e resta, perch√© un numero a cui
-non punta pi√π niente continuerebbe a entrare nel contesto del coach per mesi. Quello che non andava
-era il silenzio: il campo si vede per tutta l'area peso, quindi si poteva scrivere 70, premere
-Avanti e ritrovarsi ¬´non hai un peso obiettivo¬ª. Ora `goalsRefusal` rifiuta quando nessuna delle tre
-direzioni √® spuntata. Con ¬´mantenimento¬ª il numero viene comunque azzerato senza protestare: l√¨ √®
-l'atleta ad aver detto che il peso a cui punta √® quello di adesso, e passare da ¬´dimagrire 70¬ª a
-¬´mantenimento¬ª deve restare una spunta sola.
-
-**Mantenimento √® la terza direzione.** `AthleteGoal.weightDirections()` ne elenca tre e l'esclusivit√†
-si conta invece di confrontarsi a coppie, cos√¨ la quarta ‚Äî se mai arriver√† ‚Äî √® un valore in quella
-lista e nient'altro. La ricomposizione resta libera: √® cosa fa il corpo *a parit√† di peso*, quindi
-non contraddice nessuna delle tre.
-
-## 2026-09-01 ‚Äî Un coach solo, e sa che ora √®
-
-Quattro cose riportate insieme dalla produzione, ed erano un difetto solo visto da quattro lati:
-consigli non aggiornati, consigli che parlano di ieri come fosse oggi, il coach nutrizionale che non
-sa gli allenamenti fatti, le note che non vengono considerate.
-
-**Le date arrivavano al modello crude.** Le sedute erano istanti UTC ‚Äî `2026-08-31T15:14:00Z` ‚Äî
-quindi prima di dire *quando*, il modello doveva convertire il fuso e sottrarre da una data stampata
-altrove nel prompt. Due derivazioni, e questo progetto sa gi√† cosa succede a un numero che il
-modello deve ricavare. `AthleteMoment` le fa entrambe una volta sola: ogni data √® in ora locale con
-il contrassegno accanto ‚Äî `(TODAY)`, `(YESTERDAY, 1 day ago)`, `(3 days ago)`. Il prompt della chat
-era messo peggio: datava con `atZone(ZoneOffset.UTC)`, che sposta al giorno prima qualunque seduta
-iniziata dopo le 22 UTC ‚Äî mezzanotte e mezza in Italia.
-
-**¬´Adesso¬ª arrivava tardi.** L'ora locale era nel prompt, venti righe sotto, dentro al blocco sulla
-settimana; ogni ¬´oggi¬ª scritto sopra non aveva niente a cui appoggiarsi. Ora apre il prompt, con la
-parte di giornata detta per quello che implica (¬´√® mattina: il giorno √® da impostare, non da
-giudicare¬ª).
-
-**Il ramo senza allenamenti di oggi non lo diceva.** Si chiamava ¬´l'allenamento pi√π recente¬ª ed √®
-quello che ha prodotto ¬´come stanno i polpacci dopo l'allenamento di oggi¬ª alle nove del mattino,
-sopra una seduta della sera prima. Ora dichiara in chiaro che oggi non ci si √® allenati e da quanti
-giorni.
-
-**La scheda nutrizione non sapeva cosa era stato allenato.** Aveva le calorie bruciate ‚Äî ma solo se
-l'allenamento era di oggi ‚Äî e le sedute ancora in programma. Mai quella di ieri sera, che √®
-esattamente ci√≤ da cui dipende la colazione. Ora ha oggi e ieri, con l'istruzione di dire quale
-delle due cose si applica invece di ripetere i target.
-
-**E la firma dei fatti ha guadagnato due pezzi.** Il consiglio si riscriveva solo quando cambiavano
-gli allenamenti: una nota scritta la sera non lo toccava ‚Äî entrava nel prompt solo alla prossima
-riscrittura, e finch√© nient'altro cambiava quella riscrittura non arrivava mai. Ora ci sono le note
-(id + data di modifica, cos√¨ contano anche la chiusura e la riapertura) e il terzo di giornata. Tre
-fasce e non l'ora esatta, perch√© la pagina paga ogni riscrittura e un consiglio legato al minuto
-verrebbe riscritto a ogni visita. Il tetto della scheda che mangia sale da 4 a 6 per lasciare
-intatte le tre richieste manuali che quel numero doveva comprare.
-
-## 2026-09-02 ‚Äî Le note si leggono, e dopo un po' si rimettono in discussione
-
-**Una nota che spiega un numero ha gi√† chiuso l'argomento.** Due giorni prima l'atleta aveva scritto
-che aveva cancellato le schede temporanee, sarebbe tornato alle precedenti e ¬´per un po' vedremo
-schede non completate al 100%¬ª. La scheda della home ha risposto ¬´hai completato solo 16 delle 34
-serie, assicurati di seguire il piano senza modifiche¬ª ‚Äî esattamente la cosa che la nota aveva
-prevenuto. Le note c'erano nel prompt ed erano gi√† vincolanti (regola 8); mancava qualunque cosa
-dicesse al coach di leggerle *contro il numero che stava per chiamare mancanza*. Ora c'√® la regola
-8b, e il promemoria sta anche accanto alle cifre delle serie: sono il numero pi√π facile da scambiare
-per un problema.
-
-**Una nota che nessuno verifica pi√π diventa un vincolo perpetuo.** La spalla aveva smesso di essere
-una domanda ed era rimasta solo un vincolo, per mesi. La chat sapeva gi√† cosa fare ‚Äî la regola 2c le
-d√† 56 e 84 giorni ‚Äî mentre le schede della home, che sono dove l'atleta legge il coach tutti i
-giorni senza aprire la chat, non ne sapevano niente: il loro blocco delle note diceva che una nota
-non ha data di fine e che solo l'atleta pu√≤ saperlo. √à vero e non porta da nessuna parte.
-Constatare di non sapere e non chiedere √® il modo in cui un vincolo diventa perpetuo.
-
-`NoteAgeing` porta le stesse due soglie alle schede. Le note vecchie arrivano contrassegnate, con il
-conto fatto in Java, e la regola 8c dice di chiudere la frase con una domanda ‚Äî una sola, su quella
-che riguarda la sezione. **L'et√† non decide niente:** finch√© l'atleta non risponde la nota vale per
-intero, e non √® n√© una diagnosi n√© un permesso di allenarsi. Una nota corretta di recente non viene
-rimessa in discussione: si conta da `updatedAt`, non dalla prima stesura, altrimenti si chiederebbe
-di qualcosa che l'atleta ha riscritto la settimana scorsa.
-
-Le soglie non si possono condividere come costante, perch√© la chat le dice dentro a una regola in
-prosa che il modello legge. `NoteAgeingTest` tiene i due numeri in accordo: un coach che chiede
-della spalla a otto settimane in chat e a sei sulla home sono due coach.
-
-**Da fare.** `CoachTools.closeAthleteNote` chiude una nota mantenendola nello storico, marcata e
-datata, ma non √® esposto al modello: `SecureCoachPrompt` vieta gli strumenti che mutano le note
-esistenti, e in chat resta solo `delete_user_note`, che cancella. Quindi una spalla guarita sparisce
-invece di comparire come ¬´risolta il 02/09¬ª. √à una scelta di sicurezza deliberata e va cambiata di
-proposito, non per comodit√†.
-
-## 2026-09-02 (2) ‚Äî Le note scritte sugli esercizi arrivano al coach
-
-Riportato con due schermate prese a pochi minuti di distanza. Una mostrava un esercizio annotato
-¬´Impossibile durante convalescenza da lussazione AC¬ª. L'altra, nello stesso momento, mostrava il
-titolo sotto l'anello che diceva ¬´assicurati di completare tutte le 31 serie previste nella scheda
-A-Forza¬ª ‚Äî cio√® chiedeva tutte le serie di una scheda che contiene l'unico movimento che l'atleta
-aveva scritto di non poter fare.
-
-**Non era un errore di ragionamento.** Alla scheda arrivava `"A-Forza": 9 esercizi, 27 serie` e
-nient'altro: n√© i nomi degli esercizi, n√© le note. Con quello non c'√® nessun'altra frase da scrivere.
-
-Ora `appendExerciseNotes` raccoglie due cose e le tiene distinte, perch√© sono distinte:
-
-- **quello che √® scritto sull'esercizio dentro alla scheda** vale ogni volta che la scheda viene
-  aperta, ed √® permanente;
-- **quello che √® stato scritto durante una seduta** √® cosa √® successo quel giorno, e porta la sua
-  data.
-
-Confonderle vorrebbe dire trattare un fastidio di tre settimane fa come una regola permanente.
-
-**Nel contesto condiviso, non nella sola scheda della palestra.** Il consiglio che ha preteso le 31
-serie non veniva da l√¨: veniva dal titolo sotto l'anello, che di schede non parla mai. Una nota che
-dice ¬´questo non posso farlo¬ª √® un vincolo su tutto il coach, non su una carta ‚Äî quindi la regola 8d
-sta fra le regole condivise e il vincolo √® ripetuto accanto alle note stesse, perch√© la cifra su cui
-incide sta spesso in un'altra sezione.
-
-**Due tetti, per due ragioni diverse.** Otto note per origine, perch√© il prompt √® condiviso da ogni
-scheda della home e una scheda con quaranta note lo pagherebbe otto volte. E la seduta viene letta
-per intero solo se `hasNotes` dice che ne ha una: il riassunto porta quel booleano esattamente
-perch√© non si debba aprire la seduta per scoprirlo, e senza il filtro sarebbe una query per seduta
-recente su ogni carta.
-
-**Quello che resta scoperto.** La chat riceve gi√† le note - `getGymPlans` restituisce le schede
-complete e `toToolShape` gli `exerciseNotes` della seduta - ma solo se chiama lo strumento. Non √® un
-difetto nuovo e non √® stato toccato qui.
-
-## 2026-09-02 (3) ‚Äî Scan di sicurezza su main: il reset lasciava in piedi lo storico del peso
-
-Prima passata di uno scan a fette sull'intero branch, non sul diff. Autenticazione, percorsi
-pubblici, redirect e CSRF non hanno prodotto niente: i tre punti in cui un redirect si costruisce da
-un parametro passano tutti da una lista chiusa o da una validazione di percorso locale, gli
-identificatori presi dalla richiesta arrivano ai servizi sempre accompagnati dall'atleta, e i metodi
-di repository che accettano un id senza atleta sono raggiungibili solo da flussi interni (la coda di
-import con il proprio gettone, le scritture sulla connessione Strava a partire da una connessione
-gia' caricata).
-
-**Il difetto e' nella passata sui dati.** `AccountResetRepository` svuotava 11 tabelle; quelle che
-pendono da `users` sono 20, e cinque delle nove differenze erano esclusioni documentate. Le altre
-quattro non erano una decisione: erano nate dopo l'elenco. `weight_entries`, `planned_sessions`,
-`plan_proposals` e `diet_plans` sopravvivevano a un pulsante che promette all'atleta di cancellare
-quello che ha registrato ‚Äî **compreso l'intero storico del peso, che e' un dato sanitario**. La
-cancellazione dell'account non era toccata: tutte e quattro hanno `ON DELETE CASCADE` verso `users`.
-
-Ora ci sono tutte, e la coerenza che decide e' questa: se se ne va la scheda di palestra se ne va
-anche quella alimentare, e cio' che e' stato pianificato o proposto a partire da un allenamento non
-sopravvive all'allenamento. `planned_sessions` e `plan_proposals` vanno per prime nell'ordine, che
-costa niente e toglie il dubbio sui `SET NULL` verso le righe cancellate subito dopo.
-
-**La parte che conta di piu' e' il guardiano, che non guardava.** Il commento del repository diceva ‚Äî
-e diceva da mesi ‚Äî che ¬´the test that walks the schema is what keeps the list honest¬ª. Il test non
-camminava sullo schema: iterava `HANGS_OFF_USERS`, sedici nomi battuti a mano dentro al test. Le
-quattro tabelle mancavano anche da li', quindi il test passava. Una costante che elenca lo schema ha
-esattamente il difetto che doveva impedire: marcisce in silenzio, e marcisce insieme alla cosa che
-sorveglia.
-
-Ora la lista si deriva dalle migrazioni, in ordine di versione numerica e non alfabetica ‚Äî `V10`
-viene prima di `V2` per una stringa, e una tabella creata e poi eliminata tornerebbe viva ‚Äî
-stripando i soli commenti di riga. Le migrazioni applicate sono immutabili, quindi leggerle non e'
-un'approssimazione dello schema: e' lo schema.
-
-E un secondo test controlla che il lettore stia leggendo. Il difetto peggiore di un test che deriva
-la propria lista e' che la derivazione smetta di funzionare: un'espressione regolare che non trova
-piu' niente lascia il test verde su una lista vuota, e verde e' quello che dice anche quando tutto
-va bene. Verificato togliendo `weight_entries` dall'elenco: il test fallisce nominandola.
-
-## 2026-09-03 ‚Äî Il tetto di spesa AI non si azzera piu' cambiando fuso orario
-
-Trovato da un audit di sicurezza sull'intero branch, come **F-BL-01**, severita' alta e confermato.
-
-**Il difetto.** `AiBudgetGuard.dailyCap` contava le chiamate del giorno da `clock.startOfToday(userId)`,
-cioe' dalla mezzanotte nel fuso dell'atleta. Il fuso lo cambia l'atleta, da solo, con `POST /timezone`,
-senza limiti di frequenza. Gli offset coprono da UTC-12 a UTC+14, quindi **in ogni istante esiste un
-fuso la cui mezzanotte locale e' appena passata**: passando a quello l'inizio della finestra diventava
-"adesso", il conteggio tornava a zero e il tetto smetteva di essere un tetto. Ripetibile a piacere.
-
-Non era un problema di riservatezza: era il conto dell'operatore, e la disponibilita' del coach per
-tutti gli altri. Il tetto di deployment regge, ma limita l'installazione e non la persona, quindi un
-solo account poteva consumarlo e lasciare gli altri atleti senza risposte.
-
-E' lo stesso invariante che questo progetto difende altrove e **per iscritto**: il reset dei dati
-registrati tiene apposta `ai_calls`, perche' cancellarla ¬´would hand the athlete a fresh twenty-five
-interactions on demand - a reset button that is also a way around the limit¬ª. La regola era stata
-capita e difesa in un punto; questa era la stessa porta lasciata aperta in un altro.
-
-**La correzione.** La finestra si decide quando si apre e si scrive (`V71`, due colonne su `users`).
-Finche' non e' scaduta, cambiare fuso non sposta niente. Il fuso nuovo conta dalla finestra
-successiva, che e' il comportamento giusto per chi si sposta davvero: chi vola a Tokyo continua ad
-azzerarsi alla propria mezzanotte, solo a partire dal giorno dopo. Ignorare il fuso del tutto sarebbe
-stata una riga in meno e avrebbe rinnovato l'allowance all'una di notte a chi vive a Roma, che e' il
-motivo per cui il fuso era entrato li'.
-
-**Due colonne e non una.** Servono due fatti diversi: da quale istante contare, e fino a quando questa
-finestra e' quella in corso. Con la sola fine l'inizio si ricaverebbe solo assumendo che ogni finestra
-duri un giorno, e la prima di ogni atleta non dura un giorno. Con il solo inizio la chiusura tornerebbe
-a dipendere dal fuso di adesso, cioe' dal difetto di partenza.
-
-**E una finestra non puo' essere corta.** Senza il minimo di venti ore la falla si riaprirebbe di lato:
-al momento in cui una finestra scade basterebbe scegliere un fuso in cui mancano due minuti a
-mezzanotte per averne una da due minuti, e poi un'altra. Venti ore non tolgono niente a nessuno - una
-finestra che si chiude alla mezzanotte locale ne dura ventiquattro - e mordono solo sulla primissima
-di un account e su quella che segue un cambio di fuso vero.
-
-`AllowanceWindowTest` fissa tutte e quattro le proprieta'. Verificato che morda: rimesso il
-comportamento vecchio, il test fallisce nominando il fuso con cui l'attacco riusciva.
-
----
-
-## 2026-09-03 (2) ‚Äî Il coach impara da quattro meta' del diario, non da una
-
-Riferito guardando l'app: *"i coach non stanno piu' imparando dall'utente, il sistema non crea piu'
-note ai automatiche, la personalizzazione e' alla base della riuscita del progetto. Deve essere
-letteralmente un assistente ai virtuale su alimentazione allenamento infortuni e stile di vita, se e'
-troppo generico e' inutile"*.
-
-**Cosa c'era davvero.** Niente era rotto nel senso di sollevare un errore. Il batch notturno leggeva
-una fonte di evidenza sola ‚Äî l'aderenza alle sedute pianificate e il volume di corsa, in
-`HabitEvidence` ‚Äî non ci trovava nessuna abitudine, e taceva. Correttamente, ogni volta, su un atleta
-che nel frattempo si pesava ogni mattina, compilava il check-up ogni sera e registrava i pasti. **Tre
-quarti di cio' su cui doveva essere un assistente non avevano un lettore.** Un silenzio strutturale
-somiglia in tutto a una funzione guasta, e qui lo era.
-
-C'era anche un secondo filtro, prima ancora: "attivo" voleva dire *ha un'attivita' negli ultimi sette
-giorni*, letto da `activities` e basta. Chi si pesava e faceva il check-up tutti i giorni ma non aveva
-registrato una corsa quella settimana non veniva nemmeno guardato ‚Äî cioe' spariva proprio nelle
-settimane in cui stava dando al coach piu' cose da imparare.
-
-**Cosa e' stato fatto.** Tre raccoglitori nuovi accanto a quello che c'era, ognuno con la sua soglia,
-ognuno che conta in Java su righe scritte dall'atleta: `WeightEvidence` (la direzione del peso su tre
-settimane intere e il rapporto con il peso obiettivo), `CheckInEvidence` (sonno, stress, motivazione,
-fatica e soprattutto la parte del corpo indolenzita che ritorna) e `NutritionEvidence` (proteine ed
-energia contro l'obiettivo del giorno, sui giorni in cui c'e' davvero una giornata di pasti). I fatti
-si sommano a quelli dell'allenamento e arrivano al modello come frasi finite: **il modello scrive, non
-giudica**, che e' la regola per cui `HabitEvidence` esiste. `findActiveSince` diventa
-`findEngagedSince` e unisce quattro tabelle.
-
-**Le soglie sono la funzione, non un dettaglio.** Abbassarle produce esattamente il generico di cui si
-lamentava chi ha scritto la frase in cima. Tre settimane intere di pesate, e ognuna deve avere almeno
-una lettura, perche' una settimana senza pesate e' una settimana senza prove, non una settimana piatta.
-Ottocento grammi da un capo all'altro: sotto, si sta misurando quando ti sei pesato. Dieci check-up nel
-mese prima che una valutazione voglia dire qualcosa, e due terzi che dicono la stessa cosa. Un terzo
-delle sere, mai meno di quattro, prima che un polpaccio sia una ricorrenza.
-
-**Non registrare non e' saltare, e il diario alimentare non lo confonde mai.** La frase ovvia da
-scrivere qui sarebbe "salta spesso la colazione", e non e' un fatto: dice che l'atleta non ha digitato
-niente, che e' quello che succede in una giornata piena a chi ha mangiato benissimo. L'applicazione non
-sa distinguere i due casi e nemmeno un modello puo'. Quindi contano solo i giorni con una giornata di
-pasti vera ‚Äî almeno due voci e almeno 800 kcal ‚Äî e si dice qualcosa solo del cibo che *c'e'*. Per lo
-stesso motivo una voce senza proteine non vale zero: toglie il giorno dal conto delle proteine invece
-di farlo sembrare un deficit.
-
-**Quello che non e' stato allargato.** `coversAdherence` resta quello che era: significa una cosa sola,
-che una riga di evidenza parla di sedute che non sono avvenute, ed e' cio' che `claimsSkipping`
-consulta prima di lasciar passare un'osservazione sul saltare. Un fatto sul sonno non deve comprare il
-diritto di dire che uno salta le corse. E' anche il motivo per cui il diario non produce righe sui
-pasti mancanti: se le producesse, quella guardia andrebbe allentata.
-
-**Quello che deliberatamente non e' fatto, e resta da fare.**
-1. Il job gira **il lunedi' alle 03:00**, non ogni notte. Le fonti nuove si muovono di giorno in giorno,
-   non di settimana in settimana, quindi la cadenza va rivista ‚Äî ma separatamente, perche' cambia il
-   costo per atleta e va guardato con il ledger davanti.
-2. Il fallimento resta invisibile: `MemoryService.rememberIfNew` restituisce `false` sia quando una nota
-   simile esiste gia' sia quando non c'e' un modello di embedding configurato. Sono due situazioni
-   opposte ‚Äî una e' il sistema che funziona, l'altra e' il sistema spento ‚Äî e dall'esterno si assomigliano.
-   Finche' non si distinguono, "il coach non scrive piu' note" restera' una diagnosi da fare a mano.
-3. Gli infortuni sono coperti da quello che l'atleta *riferisce* nel check-up, non da una nota aperta che
-   dura: `NoteAgeing` chiede se una nota vale ancora, ma nessun fatto nasce dalla nota stessa.
-
-**E non e' una diagnosi.** Una riga sull'indolenzimento dice che l'atleta lo ha riferito in tante sere,
-non che cosa ha. Il prompt lo scrive per esteso, perche' e' il posto dove un'osservazione ricordata per
-mesi puo' fare piu' danno che altrove.
-
-`WiderEvidenceTest` fissa le soglie di tutti e tre i raccoglitori, il fatto che una voce senza macro non
-diventi un deficit proteico, il tetto di tre fatti dal check-up e che i fatti nuovi non rendano mai vera
-`coversAdherence`.
-
----
-
-## 2026-09-03 (3) ‚Äî Il job torna ogni notte, e adesso dice perche' non ha scritto
-
-Tre cose in una, tutte figlie della prima corsa in produzione delle fonti nuove.
-
-**Il log diceva `1 athlete(s) had evidence, 0 written`.** Ed era la fine dell'indagine, non l'inizio:
-non c'era nient'altro. Quella riga poteva voler dire tre cose diverse ‚Äî il modello ha letto i fatti e
-ha risposto `NOTHING`, la nota esisteva gia', oppure **non c'e' un modello di embedding configurato e
-la memoria e' spenta del tutto**. La prima e la seconda sono il sistema che funziona; la terza e' un
-guasto che porta via anche il richiamo delle note in chat. E tutte e tre uscivano dalla stessa riga,
-come `false`.
-
-Quindi `MemoryService.rememberIfNew` non restituisce piu' un booleano ma `Remembered`, con cinque
-valori, e `NightlyJobs` li conta: la riga finale del batch ora e'
-`1 written (already said 1, nothing worth keeping 1)`. Anche i due percorsi del budget passano da
-`log.debug` a `log.info`, perche' un tetto che morde in silenzio e' indistinguibile da un job che non
-gira. Non e' telemetria: e' che *"il coach non scrive piu' note"* diventi una diagnosi invece di una
-segnalazione.
-
-**La cadenza torna giornaliera**, e vale la pena scrivere perche' non e' un ripensamento. Era passata
-al lunedi' nell'agosto 2026 per un motivo vero: due note quasi identiche e **inventate** a un giorno
-di distanza. Ma chiedere piu' raramente rende un'invenzione piu' rara, non fondata ‚Äî era la cura del
-sintomo. Le due cure vere sono arrivate dopo e sono entrambe in piedi: non si chiede niente senza
-fatti contati dal database (`HabitEvidence`), e una nota che ripete quello che c'e' gia' non viene
-scritta, confrontata **per embedding** e non per stringa, quindi la stessa affermazione con altre
-parole viene presa. Settimanale era la dose giusta di una medicina per una malattia poi curata.
-
-E adesso settimanale e' attivamente sbagliato: tre delle quattro meta' del diario si muovono di
-giorno in giorno ‚Äî una pesata, un check-up e un pasto sono atti quotidiani ‚Äî e chi riferisce lo stesso
-polpaccio per tre settimane non deve aspettare lunedi' perche' il coach se ne accorga. Chiesto ogni
-notte, un atleta senza niente da dire costa **zero**: il cancello sono due letture limitate.
-`HabitEvidenceTest` fissa i due presidi insieme, in un test solo, perche' togliendone uno resterebbe
-un job notturno con la forma esatta di quello che produsse la segnalazione ‚Äî e non fallirebbe niente
-finche' qualcuno non legge la propria lista di note.
-
-**E i consigli delle schede si possono riscrivere a comando.** Qui c'era un buco di ragionamento, non
-un bug: l'impronta risponde a *"i fatti si sono mossi da quando questa frase e' stata scritta?"*, e lo
-fa bene. Quello che non vede e' l'altra meta' di cio' che produce una frase, cioe' il **prompt**. Si
-cambiano i prompt e ogni scheda in archivio combacia ancora perfettamente con fatti che non si sono
-mossi, quindi il coach nuovo non parla finche' all'atleta non succede qualcosa. E' cosi' che un giorno
-di lavoro sui prompt arriva in produzione e sembra non aver fatto niente ‚Äî *"i consigli non sono
-aggiornati"* ‚Äî su un'applicazione in cui le regole di freschezza funzionavano tutte come scritte.
-
-`DashboardCommentService.ADVICE_GENERATION` entra nell'impronta e si alza **a mano**. Alzarlo ritira
-tutte le frasi della generazione precedente in un deploy, per tutti. Non con un timestamp o un numero
-di build, che riscriverebbero tutto a ogni deploy trasformando un atto deliberato in una tassa: a
-mano, quando cambiano i prompt, e la costante porta l'elenco datato di cosa e' cambiato. `g2` e' il
-2026-09-03: ora locale e i contrassegni (TODAY)/(N days ago) in ogni prompt, la scheda nutrizionale
-che ora sa gli allenamenti fatti, le note sugli esercizi che arrivano a ogni scheda, e l'invecchiamento
-delle note. Quattro cambiamenti a cio' che il coach sa, nessuno dei quali muove un fatto.
-
-`ScheduleFingerprintTest` legge la costante per riflessione invece di ricopiarla: una costante
-ricopiata in un test e' una costante che il giorno dell'aggiornamento resta indietro senza far
-fallire niente.
-
-**Cosa costa.** Una riscrittura per scheda per atleta che apre la dashboard dopo il deploy, e niente
-per chi non la apre ‚Äî la pagina paga la riscrittura e nessun job va a cercare. Il tetto di riscritture
-giornaliere per scheda resta valido, quindi chi le ha gia' spese oggi tiene la frase vecchia fino a
-domani.
-
----
-
-## 2026-09-03 (4) ‚Äî Tutto quello che l'atleta scrive diventa una nota
-
-Riferito in una riga: *"il check-up deve generare note ma anche qualsiasi cosa scritta ovunque alla
-chat deve generarle"*. Due meta' vere, con due cause diverse.
-
-**Il testo libero del check-up non portava da nessuna parte.** Un atleta che scriveva *"da due
-settimane il ginocchio destro fa male sotto carico"* nella casella del check-up aveva detto al coach
-la cosa piu' importante che qualcuno gli avesse detto in un mese. La frase entrava nel prompt di
-quella sera come contesto e diventava **niente**: la mattina dopo il coach non lo sapeva piu', e non
-c'era codice, in nessun punto, che potesse farglielo sapere.
-
-**In chat dipendeva dal fatto che il modello si offrisse.** `saveAthleteNote` e' uno strumento che il
-coach *puo'* chiamare, e il prompt gli dice quando ‚Äî regole 2, 2b, 2d. Ma il modello e' in mezzo alla
-composizione di una risposta, la chiamata allo strumento e' facoltativa, e un passo facoltativo
-affidato a un modello a meta' risposta e' una speranza, non un meccanismo. Funziona abbastanza spesso
-da sembrare implementato e salta abbastanza spesso da essere la segnalazione.
-
-**La correzione: `SelfReportNotes`.** Un servizio con un solo compito ‚Äî leggere una cosa che l'atleta
-ha scritto e decidere se contiene un fatto **su di lui** ancora vero fra un mese. Non e' il coach e
-non risponde a nessuno, ed e' esattamente per questo che e' affidabile: niente gli compete
-l'attenzione. Tre superfici lo chiamano:
-
-- il messaggio di chat, subito dopo che e' stato salvato;
-- il testo libero del check-up, dopo che le cinque valutazioni sono al sicuro;
-- le note scritte durante un allenamento ‚Äî quella della sessione piu' quella di ogni esercizio, in
-  **una sola** lettura al momento in cui l'allenamento finisce. E' li' che stanno le frasi piu' utili
-  che un atleta scrive sul proprio corpo (*"il ginocchio ha cominciato a far male alla terza serie"*
-  e' un infortunio riferito nel momento in cui succede), e arrivavano alle schede come contesto senza
-  diventare mai una nota.
-
-**Perche' il modello, in un file i cui vicini pretendono fatti contati.** La dottrina qui e' che un
-modello non giudica, scrive ‚Äî e non gli si sta chiedendo di giudicare. Il fatto lo ha asserito
-l'atleta; riconoscere quale frase, in un paragrafo di italiano, e' un'affermazione sul suo ginocchio
-e' lavoro linguistico, che e' la cosa per cui un modello e' davvero lo strumento giusto. Quello che
-non puo' fare e' **aggiungere**, e il prompt lo dice in quattro modi. Registra un referto come
-referto e mai come diagnosi, per la stessa regola che ha la chat.
-
-**Asincrono, sempre.** In chat c'e' una persona che aspetta. Gira su un altro thread, in parallelo
-alla chiamata del modello e non in fila: un'estrazione lenta non puo' far sembrare lento il coach, e
-una che fallisce non puo' far fallire una risposta. In `ChatService` sta subito dopo il salvataggio
-del messaggio e non a valle della risposta, perche' da quella riga in poi ogni percorso puo' uscire
-prima ‚Äî slot occupato, risposta rifiutata, provider giu' ‚Äî e una nota che si scrive solo quando la
-risposta riesce e' una nota persa **esattamente** quando l'atleta deve ripetere la cosa.
-
-**Misurata, non a tetto.** La chiamata finisce nel ledger sotto il prefisso non contabilizzato, come
-l'embedding di una nota. Farla pesare sull'allowance giornaliera di domande dimezzerebbe le domande
-che l'atleta puo' fare **come effetto collaterale del fatto che l'applicazione lo ascolta**, che e'
-precisamente al contrario. E non e' loopabile: gira solo dietro un atto che ha gia' un suo limite.
-
-**Le soglie e i rifiuti.** Sotto i venti caratteri non si legge niente e non si spende niente: "ok",
-"grazie" e una domanda di due parole sono il grosso di quello che viene scritto e non contengono
-fatti su una persona. Sopra i duemila si legge solo l'inizio. Dopo la risposta, una nota che parla di
-un giorno viene buttata: `DurableNote` tiene la regola una volta sola per i due scrittori di note
-durature, perche' due liste di parole divergono ‚Äî una prende "stamattina" e l'altra no, e non
-fallisce niente. La regola delle cifre invece **non** e' condivisa: un insight non puo' mai portare
-una cifra, un self-report spesso deve (*"voglio perdere 4 kg"*), quindi quella meta' resta dov'e'
-giusta.
-
-**Una quinta sorgente, `SELF_REPORT` (`V72`).** Separata da `CHAT_NOTE` per la ragione per cui `V10`
-separo' `CHAT_SUMMARY`: `CHAT_NOTE` vuol dire "l'atleta ha chiesto di ricordarlo" e non si tocca mai,
-questa l'ha scelta la macchina e rientra nel tetto che tiene limitata la tabella. Separata da
-`INSIGHT` perche' sulla pagina delle note l'atleta deve poter distinguere "l'hai detto tu" (`Hai
-scritto`) da "l'ho osservato io" (`Osservato`): sono due motivi molto diversi per cui il sistema
-crede una cosa di lui.
-
-**La chiamata scomoda:** `SELF_REPORT.isGenerated()` e' `true`, quindi la potatura la puo' togliere.
-Le parole erano dell'atleta, ma tenerle e' stata un'idea della macchina, e qualcosa deve limitare una
-categoria che si riempie da sola. Morde solo oltre trecento note scritte dalla macchina per un
-atleta, dalla piu' vecchia ‚Äî e l'alternativa, una categoria che non si pota mai e cresce da sola, e'
-il modo in cui una tabella smette di essere limitata.
-
-`SelfReportNotesTest` fissa il caso riferito, i rifiuti, il fatto che il testo corto non arrivi al
-provider, che la chiamata sia non contabilizzata, e ‚Äî separatamente ‚Äî **che tutte e tre le superfici
-la chiamino davvero**: un servizio che funziona benissimo e non e' collegato a niente e' lo stesso bug
-con il cappello. `MemorySourceTest` ora legge i valori accettati dalle migrazioni invece di
-ricopiarli: era una guardia solo finche' qualcuno aggiornava una delle due copie.
-
----
-
-## 2026-09-03 (5) ‚Äî Una corsa scritta a mano non e' una seconda corsa
-
-Riferito guardando la home: *"ho fatto sei sedute questa settimana, non tre"*. La tile diceva
-`3 / 3 Corsa` e il coach ripeteva *"hai gia' completato 3 delle 3 sessioni di corsa previste"*. Le
-corse erano due.
-
-**Il difetto.** `ManualActivityService` - la casella "inserisci attivita' manualmente" - scriveva la
-riga con `activities.save(...)` diretto, **l'unica sorgente che non passava dal funnel**. Tutte le
-altre passano da `ActivityService.create`, che chiama `DuplicateWorkoutMerge` dal giorno in cui i
-duplicati furono sistemati la prima volta; questa casella e' stata scritta dopo e gli e' girata
-intorno. Quindi una corsa registrata dall'orologio e poi scritta anche a mano erano **due righe**, e
-`WeekProgressRepository` conta `count(*)` e somma `distance_m`: due sedute e il doppio dei chilometri
-in una settimana che ne conteneva una. Quei totali alimentano il rapporto acuto:cronico, l'anello di
-prontezza, i vuoti della scheda "e adesso" e il blocco dei sette giorni che entra in **ogni** prompt
-del coach. E' esattamente la conseguenza che il commento in cima a `DuplicateWorkoutMerge` descriveva
-gia' - solo che la descriveva per una porta e ne era rimasta aperta un'altra.
-
-**E non sarebbe bastato collegare il funnel.** La riga manuale e' marcata `Instant.now()`, cioe'
-**quando e' stata digitata**. La corsa delle 18:30 scritta alle 21:29 nasce alle 21:29: tre ore di
-distanza, e la finestra di venti minuti non poteva vederle come un unico allenamento per quanto
-correttamente fosse applicata. Le due meta' del difetto si tenevano in piedi a vicenda.
-
-**La correzione.** Una riga scritta a mano **non ha un orologio**, e viene confrontata sul *giorno
-locale dell'atleta* invece che sul minuto ‚Äî che e' l'unica cosa che sta davvero affermando: chi
-scrive una corsa sta dicendo "oggi ho corso", non "sono partito alle 21:29". Il minuto resta la
-regola per tutto il resto: due registrazioni di provider a tre ore di distanza sono due allenamenti,
-e fonderle cancellerebbe allenamento fatto davvero, che e' l'errore piu' caro dei due.
-
-**Tre guardie, perche' la regola del giorno e' larga.**
-1. **Una riga assorbe una sola altra registrazione.** Con `merged_external_id` gia' valorizzato non
-   e' piu' candidata. Senza questa, una singola corsa scritta a mano continuerebbe ad assorbire ogni
-   allenamento di quello sport per il resto della giornata: chi corre due volte e ne scrive una
-   chiuderebbe il giorno con una attivita' dove ne aveva fatte due ‚Äî lo stesso bug al contrario e
-   piu' difficile da notare.
-2. **Le distanze devono concordare**, entro un quarto, quando entrambe le righe ne dichiarano una. Il
-   modulo chiede km e ettometri, quindi "5 km" e' un ricordo arrotondato e 5,3 km deve ancora
-   combaciare; quello che viene rifiutato e' l'altro caso, la corsa corta scritta a mano e quella
-   lunga che arriva dall'orologio.
-3. **Le calorie scritte a mano non sovrascrivono una misura.** `enrich` fa un'eccezione apposta per
-   le calorie - misurato batte stimato - e una riga manuale porta la nostra stima MET: lasciarla
-   passare farebbe girare quella regola al contrario.
-
-La voce manuale ora ha anche un `external_id` suo (il proprio uuid), perche' una riga senza id non
-puo' essere registrata come fusa, ed e' cosi' che lo stesso allenamento sarebbe tornato al sync
-successivo.
-
-**Fondere e non rifiutare.** L'atleta che scrive non sta sbagliando: non ha modo di sapere se il sync
-e' gia' avvenuto, e una casella che risponde "questo l'hai gia' registrato" mentre sullo schermo non
-c'e' ancora niente e' peggio del duplicato.
-
-**Una nota sui test, che vale oltre questo caso.** Le regole di questa classe erano verificate contro
-un mock del repository che restituisce un candidato **qualunque finestra gli si chieda**: nessuno di
-quei test poteva vedere il limite che applica il database vero, ed era esattamente li' che stava il
-difetto. Il controllo temporale e' stato spostato dentro il predicato ‚Äî dove i test lo vedono ‚Äî e
-`theSearchSpansTheLocalDay` legge gli argomenti passati alla query. Verificato che morda: rimessa la
-finestra di venti minuti, fallisce nominando la corsa della mattina che resta fuori.
-
-**Quello che non e' stato fatto.** Il modulo continua a non chiedere **quando** ci si e' allenati, e
-quindi una seduta di ieri scritta stamattina finisce su oggi.
-
-> **Ritirata il 2026-09-03, la sera stessa.** La regola del giorno descritta qui sopra **non esiste
-> piu'**: e' durata poche ore ed e' stata rifiutata dall'atleta con la frase che ha dato il titolo
-> alla sezione successiva. Restano di questa voce il passaggio dal funnel, la guardia
-> dell'assorbimento singolo e quella sulle calorie; il confronto e' tornato alla finestra dei venti
-> minuti per tutte le sorgenti. Il doppio conteggio si corregge **contando**, non fondendo.
-
----
-
-## 2026-09-03 (6) ‚Äî Piu' allenamenti dello stesso tipo in un giorno contano come uno, ma non si fondono
-
-Detto cosi', con lo storico aperto accanto alla dashboard: *"piu' allenamenti dello stesso tipo in un
-giorno contano come uno ma non devono fondersi"*. E prima, guardando il numero: *"due corse diverse
-nella stessa giornata... e perche' ora hai eliminato la corsa da 2km presente sullo storico? Male!"*.
-
-**Il caso.** Martedi' 01/09 due corse: 2,2 km alle 10:28 e 5,0 km alle 19:20. Piu' una giovedi'. La
-settimana leggeva **3 / 3 Corsa** ‚Äî tre righe ‚Äî dove l'atleta aveva corso in **due giorni**. Quindi la
-tile dava la corsa per finita, la riga di cio' che manca smetteva di chiederla, e il coach consigliava
-recupero su una settimana che non era quella.
-
-**La correzione precedente era nella direzione sbagliata,** ed e' stata ritirata poche ore dopo. Aveva
-allargato `DuplicateWorkoutMerge` per fondere una voce scritta a mano con la registrazione dello stesso
-giorno, dato che la riga manuale nasce con l'ora in cui e' stata digitata. Risolveva il caso del
-duplicato e ne rompeva uno migliore: **due corse in un giorno sono due corse**, stanno nello storico
-separate, e nessuna euristica qui ha il diritto di deciderlo. La finestra e' tornata a venti minuti per
-tutte le sorgenti.
-
-**Dove va la correzione: nel conteggio.** Un obiettivo scritto sulla pagina obiettivi come "tre corse a
-settimana" vuol dire **tre giorni con dentro una corsa** ‚Äî non tre registrazioni, che e' un fatto su
-quante volte e' stato avviato un orologio. Le due query settimanali ora contano i giorni. La distanza
-resta una somma, perche' una distanza si somma davvero: due corse martedi' erano sette chilometri, e un
-totale che ne perdesse uno sbaglierebbe nella direzione che nessuno ha chiesto.
-
-**Due query gemelle, ed e' il punto piu' fragile della cosa.** `ActivityQueryRepository` e
-`WeekProgressRepository` rispondono tutte e due a "quanto ha fatto questo atleta questa settimana",
-scritte in momenti diversi per schede diverse, e contavano tutte e due `count(*)`. Una regola applicata
-a una sola e' la versione che l'atleta trova: questo progetto ha gia' spedito questa forma di difetto.
-`WeeklySessionsAreDaysTest` legge i due statement e li tiene in riga ‚Äî e legge il **metodo**, non il
-file, perche' entrambe le classi contengono altre query che contano righe a ragion veduta. Verificato
-che morda: rimesso `count(*)` in una delle due, fallisce nominandola.
-
-**Il giorno e' quello dell'atleta,** non quello di UTC: `AT TIME ZONE ?` prima di prendere la data. Una
-corsa serale in Italia appartiene gia' al giorno prima in UTC, e contare date UTC avrebbe spezzato in
-due giorni una serata sola.
-
-**E i giorni si uniscono, non si sommano.** `WeekProgressRepository` raggruppa per la parola che usa il
-provider e poi normalizza in Java, e `SportType.normalize` puo' far atterrare due parole diverse sullo
-stesso sport ‚Äî "Run" e "TrailRun" sono entrambe corsa. Sommare i loro conteggi di giorni avrebbe fatto
-di un martedi' due martedi'. Quindi tornano i giorni e si mettono in un insieme: contarli in SQL
-sarebbe stato piu' corto e avrebbe reintrodotto un livello piu' su lo stesso difetto.
-
-**Sulla corsa da 2 km "eliminata": non e' stata eliminata.** E' nello storico, e si vede nella
-schermata stessa in cui e' stata segnalata. Il merge agisce solo sulle attivita' in ingresso e non puo'
-toccare righe gia' salvate. Quello che non la mostra e' la **striscia in home**, che disegna il piano
-del giorno: le attivita' fatte fuori programma compaiono nell'agenda (`/training/planned`) e nello
-storico, non li'. Non e' stato cambiato ‚Äî ma va detto che la striscia si chiama "In programma oggi" e
-mostra spunte, quindi essere letta come "quello che ho fatto" e' del tutto ragionevole. Se va cambiata,
-e' una decisione sulla schermata e non un effetto collaterale di una correzione di conteggio.
-
----
-
-## 2026-09-04 ‚Äî Una domanda fatta in home arriva in chat insieme alla risposta
-
-Riferito con due schermate: *"ho risposto alla domanda in homepage e la chat ha svarionato, inoltre
-quando rispondi a una domanda in home deve riportare la domanda originale nella chat senn√≤ si perde
-la logica"*.
-
-**Cosa succedeva.** La scheda in home chiudeva con *"come stanno i tuoi polpacci dopo l'allenamento
-di ieri?"*. L'atleta ha scritto la risposta nella casella sotto ‚Äî *"sono ancora un po' indolenziti ma
-stanno migliorando"* ‚Äî e il coach ha risposto che e' un Training Coach e non un motore di ricerca
-generalista. Cioe' ha mandato via una persona che aveva risposto esattamente alla domanda che le
-aveva fatto.
-
-**Un'unica causa, due guasti.** La risposta viaggiava **da sola**: il modulo posta solo il testo, e
-la domanda non esisteva da nessuna parte nel giro. Quindi il perimetro deterministico ha visto una
-frase che non nomina uno sport, una cifra o una parte del corpo, non ha trovato nessun segnale dentro
-i suoi argomenti, e ha rifiutato ‚Äî comportandosi esattamente come e' scritto che debba fare. E anche
-se fosse passata, al modello sarebbe arrivata una risposta senza domanda: la stessa perdita un passo
-piu' avanti.
-
-**Il perimetro chiede la cosa giusta al messaggio sbagliato.** "C'e' un segnale chiaro dentro i
-nostri argomenti" e' la domanda corretta per un messaggio che qualcuno inizia. Per una **risposta** e'
-sbagliata: l'argomento lo ha fornito la domanda, e la domanda e' nostra ‚Äî l'ha scritta il coach,
-dentro il perimetro, dai dati dell'atleta. Pretendere che la risposta lo ripeta significa chiedere a
-una persona di parlare come una query. Quindi `allowsAnswer` salta il requisito dell'argomento e
-**tiene tutto il resto**: i soggetti vietati restano rifiutati sulle parole dell'atleta comunque, cosi'
-una domanda nostra non diventa mai una porta di servizio.
-
-**E vale anche dentro la chat.** Il controllo non guarda solo la domanda della scheda: se l'ultima
-cosa detta dal coach su quel thread finisce con un punto interrogativo, il messaggio successivo e' una
-risposta. Il coach chiude quasi sempre con una domanda, quindi la stessa frase secca veniva rifiutata
-anche li'. La lettura del thread avviene **solo quando il controllo normale ha gia' fallito**: il
-percorso ordinario non paga niente.
-
-**La domanda entra nel thread come turno del coach,** subito prima della risposta, e prima che venga
-letta la cronologia ‚Äî il che e' l'ordine che conta: scriverla dopo avrebbe sistemato lo schermo e
-lasciato il modello con la risposta da sola. `CardQuestionTest` fissa proprio quell'ordine leggendo il
-sorgente, perche' nessun unit test del servizio puo' vederlo.
-
-**Viaggia il nome della scheda, non la domanda.** Il modulo manda `box`, e il server ricava la frase
-dall'**advice salvato di quell'atleta**. Una frase presa da un campo del form e scritta nel thread
-come turno del coach lascerebbe a un browser la possibilita' di mettere parole in bocca al coach: e
-quelle parole finirebbero poi in un riassunto o in una nota come cose che il coach ha detto.
-
-**La domanda si prende dalla fine, non dalla scheda intera.** `BoxAdvice.closingQuestion()` torna
-indietro fino alla fine della frase precedente: la scheda dice diverse cose e solo l'ultima e' rivolta
-all'atleta. E usa `CoachReplyRenderer.toPlainText`, che esisteva gia' e decodifica le entita'
-nell'unico ordine corretto ‚Äî la prima stesura ne aveva una copia peggiore, ed e' proprio la forma di
-duplicato che questo progetto vieta.
-
-**Quello che non e' stato fatto.** La casella esiste solo sotto la scheda del carico (`LOAD`), che e'
-l'unica ad averla. Le altre schede chiudono con domande a cui non c'e' modo di rispondere sul posto:
-non e' stato cambiato qui perche' e' una decisione sulla pagina ‚Äî quante caselle di testo stanno su
-una home ‚Äî e quella pagina ne aveva gia' avute cinque, tolte per una ragione scritta nel frammento.
-
----
-
-## 2026-09-06 ‚Äî Chi paga e chi no, prima dei piani
-
-Chiesto cosi': *"per ora separa solo utente con abbonamento / utente senza abbonamento, poi
-decidiamo i piani"*.
-
-**Cosa e' stato fatto.** Una colonna `users.plan` (`V73`), un enum `AthletePlan` con due valori, e
-`AiBudgetGuard` che sceglie fra due terne di tetti invece di averne una sola. Niente altro.
-
-**I numeri non ci sono, ed e' voluto.** Ogni proprieta' nuova ricade sul tetto unico che c'era prima
-(`app.ai.free.daily-user-call-cap` ‚Üí `app.ai.daily-user-call-cap` ‚Üí 25), quindi **oggi i due piani
-sono identici e per nessuno cambia niente**. Quello che si compra e' la giuntura: il giorno in cui i
-piani si decidono sono quattro variabili d'ambiente e nessuna riga di codice. Mettere adesso dei
-numeri inventati avrebbe voluto dire cambiarli due volte e, nel frattempo, limitare qualcuno sulla
-base di un'ipotesi di prezzo.
-
-**Nessuno scrive la colonna.** I pagamenti in questa applicazione sono un segnaposto e non devono
-essere presentati come funzionanti, quindi `PAID` si scrive a mano ‚Äî esattamente come si scrive a
-mano `ACTIVE` finche' la beta e' chiusa. Il giorno in cui c'e' un incasso vero cambia **chi scrive**
-la colonna, non chi la legge.
-
-**La direzione chiusa, come sempre qui.** `FREE` e' il default della colonna, il valore a cui cade
-un piano che il codice non riconosce, quello di un account che non si trova e quello di un `getPlan()`
-che torna nullo. Il tetto piu' generoso non e' mai la risposta a una domanda a cui non abbiamo saputo
-rispondere: al contrario, un valore scritto a mano e sbagliato sarebbe il modo di spendere senza
-pagare.
-
-**E finche' i due piani sono uguali non si legge niente.** `capsFor` esce subito se le due terne
-coincidono. Serviva: `AiBudgetGuardTest.noConfigurationMeansNoLookup` fissa da prima che senza
-configurazione la guardia non interroghi il database, e una lettura per ogni chiamata AI - per
-rispondere a una domanda che ha una risposta sola - l'avrebbe tolta di soppiatto. Quando i piani si
-separeranno la lettura comincia, e la paga chi la rende necessaria. Deliberatamente **non** in cache,
-al contrario di `isUnlimited`: chi ha appena pagato deve poter spendere subito, e un abbonamento che
-si attiva al prossimo riavvio e' il peggior primo minuto possibile.
-
-**Quello che resta fuori, e va deciso dopo.** I numeri dei due piani; il fatto che una foto consumi
-una chiamata come una domanda di testo pur costando molto di piu'; e i due difetti gia' annotati
-altrove ‚Äî l'estrazione note senza tetto (il ramo del check-up e' ciclabile) e `insight` /
-`chat-compaction` che pescano dalle 25 dell'atleta pur non essendo state chieste da lui.
-
-### E un test che sbagliava una volta all'anno
-
-Scoperto dalla suite lo stesso giorno, e non c'entra con i piani. `AthleteClockTest.handlesDaylightSaving`
-verificava che l'inizio della giornata dell'atleta avesse `ora == 0`. Il 6 settembre 2026 e' la prima
-domenica di settembre, cioe' il giorno in cui il Cile passa all'ora legale: a Santiago **la mezzanotte
-non esiste**, l'orologio salta da 00:00 a 01:00, e `atStartOfDay` restituisce giustamente l'01:00. Il
-codice era corretto e falliva l'asserzione.
-
-Ora il test dice cosa intende davvero ‚Äî *il primo istante del giorno* ‚Äî verificando che la data sia
-quella di oggi e che un secondo prima sia gia' ieri. Vero in ogni fuso e in ogni giorno dell'anno,
-compresi i due in cui l'orologio si sposta.
-
----
-
-## 2026-09-06 (2) ‚Äî Le foto escono dalle venticinque e hanno una corsia loro
-
-Chiesto in una riga: *"togli le foto, metti limite a 5 al giorno, poi faremo distinzione tra paganti
-e non"*.
-
-**Il difetto.** Una fotografia e una domanda scritta costavano all'atleta **la stessa** interazione su
-venticinque, e all'operatore non costavano niente di simile: l'immagine entra nel prompt come token,
-quindi leggerne una vale parecchie volte il prezzo di rispondere a una frase. Le venticinque
-limitavano quindi il **numero di richieste** e non il conto ‚Äî chi mandava solo foto costava molte
-volte chi scriveva soltanto, e dall'interno del tetto nessuno dei due sembrava fare niente di strano.
-
-**La correzione.** Un terzo contatore, sullo schema di quello dell'advice: prefisso `photo:`, tetto
-suo (`app.ai.daily-photo-cap`, cinque), escluso dal conteggio delle venticinque. Tre categorie ci
-passano ‚Äî `photo-read`, `diet-scan`, `gym-scan` ‚Äî piu' una quarta che era il punto piu' facile da
-sbagliare.
-
-**La chat con una foto e' una chiamata con una foto.** Il bottone della fotocamera sta nella barra
-della chat, e quel percorso non passa da `PhotoReadingService`: manda le immagini per conto suo con
-la feature `chat`. Lasciarlo com'era avrebbe reso il tetto delle foto quello di una schermata sola,
-mentre il grosso delle immagini passa di li'. Ora `ChatService` sceglie la corsia in base a se ci
-sono immagini, e registra `photo:chat`.
-
-**Il limitatore al minuto qui resta.** `adviceAllowance` lo salta apposta - cinque pannelli che si
-riempiono al caricamento della pagina non sono qualcuno che martella un bottone - ma una foto e'
-esattamente il contrario: e' una persona che preme, sulla chiamata piu' cara che questa applicazione
-faccia.
-
-**Un motivo di rifiuto nuovo, e sette switch da coprire.** `PHOTO_CAP_REACHED` ha fatto fallire la
-compilazione in sette punti, che e' precisamente il servizio che rende uno `switch` esaustivo: nessuno
-di quei percorsi e' stato dimenticato. I due che non possono riceverlo - non mandano foto - lo mappano
-sul messaggio del tetto giornaliero con il motivo scritto accanto. Gli altri hanno un messaggio loro
-che dice la cosa utile: *"hai esaurito le foto di oggi, puoi continuare a fare domande scrivendo"* -
-perche' le domande sono davvero ancora li', ed e' il punto di avere due corsie.
-
-**Il nome resta `photo:photo-read` e non e' una svista.** Rinominare le feature avrebbe reso ambiguo
-il registro storico: le righe gia' scritte con il vecchio nome e quelle nuove sarebbero la stessa cosa
-sotto due etichette. Una ridondanza su tre nomi costa meno di una query storica che non si puo' piu'
-fare.
-
-**Tre esclusioni e non una lista.** `countCappedFor` ha ora tre prefissi esclusi come parametri
-distinti. JPQL non ha un "not like any of these" portabile, e la versione nativa sarebbe una query
-che nessun test di questo progetto puo' vedere, dato che lo mockano tutti a livello di interfaccia.
-Alla quarta corsia si cambia forma; non prima.
-
-**Il tetto e' gia' per piano** (`app.ai.free.daily-photo-cap` / `app.ai.paid.daily-photo-cap`), e per
-ora i due valgono cinque entrambi: la giuntura fatta la mattina stessa regge anche questa terza corsia
-senza codice nuovo.
-
----
-
-## 2026-09-06 (3) ‚Äî Il registro dice anche quanto e' costata una chiamata
-
-Chiesto per poter fare l'analisi leggendo il database, e per poter poi scegliere un tetto sui token
-invece che sulle chiamate.
-
-**Il difetto.** `ai_calls` sapeva rispondere a *"quante chiamate ha fatto questo atleta oggi"* e non a
-*"quanto e' costato"*. Sono due domande diverse, e i tetti contano righe: una riga poteva essere una
-domanda da poche centinaia di token o una foto da venticinquemila. Il conteggio delle righe e' la cosa
-giusta da limitare - e' la difesa contro il ciclo e contro l'abuso - ma non e' un conto.
-
-**I numeri c'erano gia' e si buttavano via.** Nove servizi leggevano `usage` dalla risposta e lo
-passavano alle metriche Micrometer, che stanno in memoria e si azzerano a ogni riavvio. Uno solo, la
-chat, lo salvava - sui messaggi, non nel registro. Non mancava il dato, mancava un posto dove metterlo.
-
-**Tre colonne su `ai_calls` (`V74`)**: `input_tokens`, `output_tokens`, `model`. Nessuna tabella
-nuova, nessun aggregato: gli aggregati restano query, come oggi.
-
-**Tutte e tre annullabili, e il nullo vuol dire qualcosa.** La riga nasce **prima** che la chiamata
-parta, di proposito - un provider che fallisce sta comunque consumando i tentativi dell'atleta, ed e'
-il caso che il tetto deve prendere - quindi in quel momento i token non esistono. Restano nulli se la
-chiamata non risponde, e *"non lo sappiamo"* e' diverso da *"zero"*.
-
-**Da cui: la scrittura e' in due tempi.** `recordCall` ora restituisce l'id della riga, e un
-`UPDATE` mirato ci mette sopra i token quando la risposta torna. Aggiornamento puntuale e non
-rileggi-modifica-riscrivi: tre colonne su una riga per chiave primaria, su un percorso che gira dopo
-ogni chiamata al modello.
-
-**`reserve` restituisce una `Reservation`** invece di un `Refusal`, per la stessa ragione: i due
-lavori notturni prenotano da li' e senza l'id non avrebbero avuto modo di tornare a dire quanto
-avevano speso. Il `refused()` legge meglio del `!= null` che c'era prima, che era la terza cosa da
-capire in una riga di `if`.
-
-**Il modello sulla riga e non solo in configurazione.** Il giorno che si cambia modello lo storico
-resta calcolabile; altrimenti fra tre mesi ci sono righe di due listini diversi e nessun modo di
-sapere quali sono quali.
-
-**Nessun prezzo nel codice.** Si salvano gli ingressi del conto - token e modello - e il conto si fa
-quando serve. I listini cambiano e le colonne no.
-
-**E' best effort, e deve esserlo.** Nessun tetto consulta queste colonne, quindi non riuscire a
-registrare un costo non puo' mai essere il motivo per cui qualcuno non riceve la sua risposta. Una
-risposta senza blocco `usage` lascia le colonne nulle.
-
-**La cosa che questo cambiamento poteva rompere in silenzio** e' la copertura: un registro completo al
-novanta per cento e' peggio di uno vuoto, perche' sembra una risposta e la categoria che manca e'
-invisibile proprio quando la si somma alle altre. `LedgerRecordsSpendTest` elenca i dodici servizi
-che pagano una chiamata e verifica che ognuno registri il costo, e che lo faccia **dopo** la
-prenotazione e non al posto suo.
-
-**La finestra resta 90 giorni.** Discusso e deciso di lasciarla: e' un trimestre di storico, e
-allungarla o aggregare prima di cancellare sono decisioni da prendere quando ci sara' abbastanza
-traffico da sentirne il peso, non adesso.
-
----
-
-## 2026-09-08 ‚Äî Sulla landing i titoli stanno fermi, e le schede arrivano da meno lontano
-
-Due richieste guardando la pagina: *"limita lo scorrimento degli elementi da destra verso sinistra,
-ora √® troppo accentuato"* e *"titolo e titoletti lasciali fissi"*.
-
-**La distanza e' alla terza taratura, e vale la pena scriverlo** perche' il prossimo che la trova non
-la riapra da zero. Quarantadue pixel: si leggevano come un blocco che si assesta, non come uno che
-arriva - *"devono partire da piu' a destra, quasi fuori campo"*. Quasi tutta la larghezza della
-finestra (88vw, tetto 560): il blocco attraversava lo schermo intero, e su una pagina che ne ha una
-decina il movimento diventava la cosa che si guarda al posto di cio' che c'e' scritto. Adesso 30vw
-con tetto 200 - poco meno di un terzo di schermo su un telefono - che sta fra i due e piu' vicino al
-piccolo.
-
-**Il ritaglio su `<main>` resta** e non e' diventato inutile: duecento pixel oltre il bordo destro
-allargano il documento esattamente come ne allargavano cinquecentosessanta, solo di meno. Senza il
-taglio la pagina si trascina di lato per tutta la durata dell'entrata, che e' il difetto per cui quel
-ritaglio era stato messo.
-
-**I titoli di sezione non si muovono piu'.** `.lp-head` - eyebrow, titolo e sottotitolo - esce
-dall'elenco di cio' che entra a scorrimento. Il motivo e' lo stesso per cui la striscia dei sei
-ambiti ne era gia' fuori: sono la cosa che dice dove sei nella pagina, e un'intestazione che arriva
-da destra insieme a cio' che introduce fa partire due movimenti nello stesso istante. Fermo, il
-titolo fa da sponda e sono le schede a entrare sotto di lui.
-
-Restano in movimento le schede, i passi, le righe, i fatti, i piani e le due colonne - piu' spunte,
-fatti e note in coda, che stanno in un secondo blocco e usano la stessa animazione, quindi hanno
-preso la distanza nuova senza che si dovesse toccarli.
-
----
-
-## 2026-09-09 ‚Äî Il coach legge gli esercizi, e apre con un consiglio quando ne ha uno
-
-Due cose, riferite insieme con una schermata: *"continua a definire le schede per arti inferiori ma
-in realt√† sono schede full body ‚Äî il coach deve leggere e valutare gli esercizi presenti in
-scheda"*, e una sezione, all'occorrenza, in apertura, chiamata *"consiglio del coach"*.
-
-### Il difetto: della palestra arrivava solo il nome
-
-`appendSession` passava sport, titolo, quando, durata, distanza, frequenza cardiaca e passo. Per una
-corsa e' tutto; per una seduta di palestra e' `Sport: STRENGTH` e il **nome della scheda**, e basta.
-Quindi il coach ha scritto *"il tuo allenamento di forza per il corpo inferiore"* su una scheda
-full body ‚Äî e non aveva modo di sapere altro: gli era stato dato un nome e chiesto di commentare un
-allenamento, e un modello in quella posizione descrive l'allenamento che il nome suggerisce. Non e'
-il modello che ha inventato, e' il prompt che non conteneva la risposta.
-
-Adesso ogni seduta fatta in app porta con se' gli esercizi: **nome, serie fatte su serie previste, e
-il carico piu' alto effettivamente usato**. Quei tre perche' sono quelli su cui gira un giudizio -
-quali muscoli sono stati lavorati decide cosa puo' essere il giorno dopo, le serie dicono se la
-seduta e' stata finita, e il carico e' la cosa su cui l'atleta sta chiedendo se salire. Ogni
-ripetizione di ogni serie sarebbe quattro volte il testo per un dettaglio su cui nessun consiglio
-cambia.
-
-**L'aggancio e' l'istante di inizio**, che e' esatto e non approssimato: la riga in `activities` di
-una seduta fatta in app nasce con lo `startedAt` della seduta stessa. Una corsa importata non ha
-nessuna seduta dietro e non riceve niente, che e' giusto: non ci sono esercizi da leggere. Le sedute
-si leggono per intero **una volta per scheda e solo quelle di palestra** - leggerne una costa una
-query, e la lista da scorrere contiene anche le corse.
-
-### Il consiglio, in apertura e solo quando e' guadagnato
-
-Quando c'e' un aggiustamento concreto da raccomandare, va **per primo**, su una riga sua, che apre
-con *"Consiglio del coach:"*. Prende il posto della frase di verdetto, e il motivo e' la forma della
-scheda: quella riga e' l'unica che l'atleta legge prima di espandere, e un'istruzione su cui puo'
-agire vale piu' di un riassunto di cio' che ha gia' fatto.
-
-Uno solo e mai un elenco: alzare o abbassare il carico su un esercizio nominato, allungare o
-accorciare la prossima corsa, andare piu' forte o piu' piano, riposare. **Con un nome e un numero
-dentro** - *"la corsa di domani falla 2 km piu' corta"* - perche' un consiglio senza nome e senza
-numero non e' un consiglio.
-
-E **si omette del tutto quando non c'e' niente da aggiustare.** Un coach che trova qualcosa da
-cambiare tutti i santi giorni e' un coach a cui non si crede piu' dal terzo giorno.
-
-### Leggere ieri dentro oggi
-
-La parte che rende il consiglio sensato invece che generico, e chiesta per esteso: *"deve capire se
-ieri ho fatto gambe pesanti in palestra che oggi nella corsa sar√≤ per forza di cose limitato"*.
-Adesso puo': gli esercizi della seduta ci sono. Il prompt gli dice che cosa e' stato allenato decide
-cosa puo' essere il giorno dopo, e che il consiglio giusto e' **accettarlo** - ritmo facile, piu'
-corta, spostata - invece di spingerci dentro e poi chiamare brutta la corsa che ne esce. Vale anche
-al contrario: una seduta di parte alta lascia le gambe fresche, e la corsa del giorno dopo puo'
-essere quella dura della settimana.
-
-### E la generazione sale a g3
-
-Nessuno di questi tre cambiamenti muove un fatto: le frasi gia' in archivio sarebbero rimaste
-perfettamente combacianti con i dati da cui erano nate, e il coach nuovo non avrebbe mai parlato -
-che e' esattamente il caso per cui `ADVICE_GENERATION` esiste. Alzarla riscrive ogni scheda alla
-prima apertura, al prezzo di una chiamata per scheda per atleta.
-
----
-
-## 2026-09-09 (2) ‚Äî La correzione di stamattina non correggeva niente
-
-Riportato con due schermate, dopo il deploy: *"parla sempre di corpo inferiore"*. La correzione era in
-produzione da un quarto d'ora e la scheda era stata riscritta con il prompt nuovo ‚Äî si vedeva, perche'
-la riga del consiglio c'era. Gli esercizi no.
-
-**Due errori, e il secondo e' quello che fa male.**
-
-**Meta' bersaglio.** Gli esercizi erano stati messi in `appendSession`, che vive nella scheda
-dell'ultima seduta. Ma la frase sotto l'anello viene dalla **scheda del carico**, che quelle righe non
-le vede mai: le due schede sbagliavano la stessa cosa e ne era stata corretta una. Adesso il blocco
-sta nel contesto condiviso, accanto alle note sugli esercizi, e lo leggono tutte.
-
-**L'abbinamento non combaciava mai, in silenzio.** Attivita' e seduta venivano accoppiate
-confrontando l'istante in cui erano cominciate. E' lo stesso istante, ma arriva da due strade
-diverse ‚Äî un `Timestamp` JDBC e un `Instant` mappato da JPA ‚Äî e due rappresentazioni dello stesso
-momento non sono `equals` se differiscono di nanosecondi. Nessuna eccezione, nessun log: la mappa
-semplicemente non trovava niente, sempre. **E l'id della seduta era gia' sul sommario**
-(`ActivitySummary.inAppSessionId`), cioe' la chiave esatta esisteva e non e' stata usata.
-
-E' la forma di difetto peggiore che ci sia: una correzione che passa i test, va in produzione e non
-corregge niente, perche' il pezzo che non funziona e' un confronto che fallisce senza dirlo. I test
-non potevano vederlo ‚Äî mockano il repository e la mappa la costruivano loro.
-
-### E due cose sulla forma, chieste insieme
-
-**Sotto l'anello si torna a commentare.** *"Il consiglio del coach in alto non mi piace cosi', sotto
-il cerchio deve sempre commentare la settimana, cosa e' previsto oggi e cosi' via."* La riga di
-consiglio in apertura, introdotta stamattina, e' tolta: quella scheda e' la lettura d'insieme e non
-un ordine. La modifica, quando ce n'e' una, avra' un riquadro suo.
-
-**E si guarda anche avanti.** *"Se sabato ho una gara dovrebbe capire che oggi che e' mercoledi' ha
-senso che io stia un po' piu' leggero sulle gambe, anche con la camminata."* La tabella della
-settimana gia' contiene i giorni a venire; mancava di dire che servono a qualcosa. Adesso la regola
-ha due direzioni: all'indietro cosa e' stato allenato decide cosa puo' essere oggi, in avanti un
-giorno che conta toglie carico a tutti quelli prima ‚Äî camminata compresa, che e' comunque tempo sulle
-gambe.
-
-**Generazione a g4**, poche ore dopo g3, perche' g3 non aveva funzionato.
-
-**Quello che manca ancora**, ed e' la parte piu' grossa della richiesta: il riquadro **"Modifica
-consigliata"**, separato, che compare solo quando una modifica ha senso, con il contenuto e le
-motivazioni, e due bottoni ‚Äî *"fallo modificare a Hybrx"* e *"modifica manualmente"*. Non e' in questo
-commit.
-
----
-
-## 2026-09-09 (3) ‚Äî Due correzioni spedite rotte, e il test che mancava
-
-Terza segnalazione della stessa frase, con le schermate: *"parla sempre di corpo inferiore"*, e la
-terza volta con un *"sempre uguale‚Ä¶ ü§¶üèª‚Äç‚ôÇÔ∏è"* meritato. Le prime due correzioni erano in produzione,
-avevano riscritto le schede, e non avevano corretto niente.
-
-**Perche' sono passate, che e' la parte che conta.** I controlli che le accompagnavano erano
-**letture del sorgente**: verificavano che una certa riga fosse scritta nel file. La riga c'era,
-tutte e due le volte, ed era sbagliata tutte e due le volte. Un test che legge il codice non puo'
-dire se il codice funziona ‚Äî e in questa classe quel tipo di test e' la norma, perche' quasi tutto
-qui dentro e' testo che finisce in un prompt e non c'e' altro modo di guardarlo. Il costo di quella
-comodita' e' arrivato tutto insieme.
-
-I due difetti, per la cronaca:
-1. Gli esercizi erano finiti in `appendSession`, che vive nella scheda dell'ultima seduta. La frase
-   sotto l'anello viene dalla scheda del carico, che quelle righe non le vede mai.
-2. Attivita' e seduta venivano accoppiate confrontando l'istante di inizio, poi `inAppSessionId`. Il
-   confronto per istante non combaciava mai ‚Äî stesso momento, due strade diverse, `Timestamp` JDBC e
-   `Instant` JPA, e nanosecondi diversi ‚Äî e nemmeno la seconda versione ha portato niente al prompt.
-
-**La correzione, e stavolta la strada e' quella provata.** Le sedute di palestra si chiedono al
-servizio delle sedute di palestra: `workouts.recent(userId)` e poi `find` per ognuna, che e' esatta-
-mente quello che `appendExerciseNotes` fa da sempre e che funziona. Nessuna tabella intermedia,
-nessun aggancio che possa fallire senza dirlo.
-
-**E `CoachSeesTheExercisesTest` esegue il codice invece di leggerlo.** Costruisce una seduta full
-body ‚Äî squat, panca, trazioni ‚Äî chiama il metodo e guarda cosa esce. Stretto apposta sul pezzo che
-si e' rotto: il contesto completo tocca una dozzina di collaboratori e mockarli tutti avrebbe
-prodotto un test che rompe a ogni modifica e che nessuno tiene. Verificato che morda: svuotata la
-lista delle sedute, fallisce nominando i tre esercizi che non trova.
-
-Resta una lettura del sorgente, e dichiarata: che la chiamata stia **prima** dello `switch` per
-scheda, cioe' nel contesto condiviso. Li' l'oggetto della verifica e' *dove* sta la chiamata, non
-cosa produce ‚Äî e quello lo esegue il test sopra.
-
-**Generazione a g5**, terza volta in un giorno.
-
----
-
-## 2026-09-10 ‚Äî La sezione schede palestra, alleggerita in tre punti
-
-*"Rifacciamo la sezione crea schede palestra, fa schifo ora e' troppo complessa."* Tre cose precise,
-con tre schermate. Sono partite tutte e tre dallo stesso posto: l'editor di una scheda tratta una
-scheda appena creata esattamente come una scheda piena.
-
-**Il "+" era la cosa piu' piccola della pagina.** *"Rendi piu' evidente il comando per creare una
-nuova scheda e ingrandiscilo."* Era una pastiglia da 13px di fianco al titolo, alta quanto una riga
-di testo ‚Äî nata da una richiesta opposta, comprimere il campo "Nome della scheda" piu' un bottone
-Crea a tutta larghezza che occupavano piu' spazio del resto della pagina. La compressione e' andata
-oltre: l'unica cosa che si viene a fare qui la prima volta era diventata l'elemento meno visibile
-della schermata. Ora e' pieno, del colore d'accento, largo quanto la carta e sotto il testo invece
-che accanto ‚Äî l'ultima cosa che si legge prima della lista. In colonna a ogni larghezza: affiancato
-al titolo su uno schermo grande tornerebbe stretto, che e' il difetto segnalato.
-
-**Tre comandi per una scheda che non c'e'.** *"Non ha senso avere comandi per eseguire eliminare e
-modificare una scheda che NON ESISTE ANCORA."* Il "+" crea la riga nel database e porta dritto
-nell'editor, quindi la prima cosa che si vedeva di una scheda nuova erano "Esegui" spento, "Elimina"
-rosso e "Modifica scheda" su zero esercizi. Tre bottoni che non fanno niente, in cima alla pagina
-dove si sta scrivendo la scheda.
-
-Spariscono finche' non c'e' almeno un esercizio. Al loro posto una riga che dice cosa fare e un
-**"Annulla"**. L'annulla resta, e la ragione va scritta perche' e' l'unica parte che si discosta da
-quello che e' stato chiesto: la riga nel database esiste gia' dal momento del "+", e dalla libreria
-una scheda non si elimina. Senza una via d'uscita, una scheda aperta per sbaglio resterebbe li' per
-sempre. Non e' "Elimina scheda", non e' rosso e non chiede conferma: non c'e' ancora niente da
-perdere.
-
-> **[Corretta il 2026-09-10, in giornata]** Il contatore e' rimasto, ma quello che produceva no:
-> apriva serie con il recupero gia' messo dal manuale, e sullo schermo comparivano tre righe che
-> dicevano soltanto "90s". Vedi la sezione successiva. Il resto di questo paragrafo descrive la
-> prima versione.
-
-**Tre serie erano tre pressioni.** *"Quando inserisco un nuovo esercizio deve esserci un comando
-rapido per impostare immediatamente il numero di serie senza dover ogni volta cliccare aggiungi
-serie."* Ogni pressione era un POST, uno scambio dell'intero costruttore e una riga vuota identica
-alle altre due. Ora il modulo che aggiunge l'esercizio porta anche il numero di serie, con
-l'etichetta accanto al campo e non dentro ‚Äî un 3 gia' scritto in una casella vuota non si legge come
-"serie". Parte da 3, accetta 0 (che e' il comportamento di prima, ed e' giusto per chi vuole solo
-segnare il nome), e si taglia al massimo della scheda invece di rifiutare: da un campo numerico un
-browser lascia scrivere 900, e la risposta onesta a 900 serie sono le dodici che una scheda ammette,
-non una pagina d'errore. Le serie nascono vuote ‚Äî nome ed esercizi sono la struttura, i carichi si
-scrivono dopo, spesso in palestra ‚Äî e il recupero glielo mette `RestPeriod`, lo stesso che avrebbero
-avuto aggiunte una a una.
-
-**Deliberatamente non fatto** *(rivisto poche ore dopo: la riga di campi e' diventata la serie, e il
-bottone e' diventato un "+")*. La riga "aggiungi serie" dentro a un esercizio non ha preso il
-contatore: sarebbe stato il quarto controllo su quella riga, e la richiesta parla dell'inserimento
-di un esercizio nuovo. La scansione da foto e "scrivila tu, Hybrx" non sono state toccate ‚Äî su una
-scheda vuota sono esattamente le due cose che servono, e restano dove sono.
-
-**I test eseguono il codice.** `QuickSetsOnNewExerciseTest` chiama `addExercise` e conta le serie che
-escono, compreso il taglio a dodici e lo zero. `UnbornPlanTest` **rende davvero il frammento** con un
-piano vuoto e uno con un esercizio, e guarda cosa esce: la condizione e l'inclusione sullo stesso tag
-sono l'errore ricorrente di questo progetto, e un test che leggesse il sorgente troverebbe la riga
-giusta mentre la pagina disegna il blocco comunque. Verificato che morda: sostituita la condizione
-con `${false}`, fallisce.
-
----
-
-## 2026-09-10 (2) ‚Äî La riga di campi *e'* la serie, e le schede si eliminano dalla libreria
-
-Seconda passata sulle schede palestra, la sera dello stesso giorno. Il contatore delle serie era
-stato spedito qualche ora prima e la prima prova su un telefono vero l'ha bocciato in una riga:
-*"ti sembra una cosa sensata?"*.
-
-**Cosa usciva.** Chiedendo tre serie comparivano tre righe che dicevano `1 90s`, `2 90s`, `3 90s` e
-nient'altro. Il novanta veniva da `RestPeriod`, che riempie il recupero mancante leggendo le
-ripetizioni: senza ripetizioni tira fuori il valore da ipertrofia, che e' la scelta giusta al
-salvataggio ed e' un'invenzione su una riga in cui nessuno ha ancora scritto niente. Peggio: quelle
-righe erano in **modalita' lettura**, e i loro campi esistevano solo dietro all'interruttore
-"Modifica scheda" in cima alla pagina. Il contatore apriva tre righe che non si potevano compilare.
-
-**La correzione, nelle parole in cui e' arrivata.** *"Dopo aver scelto il numero di serie [deve]
-aprire un numero di righe corrispondenti. Le righe saranno vergini, ossia coi campi per ripetizioni
-carico e riposo vuoti e subito sotto un ulteriore segnalino piu' per aggiungere eventuali nuove
-serie."* Tre conseguenze:
-
-1. **Una serie vergine si disegna come i suoi campi.** `PlanSetView.isVirgin()` ‚Äî niente ripetizioni,
-   niente carico, niente recupero ‚Äî e il costruttore le apre gia' compilabili invece che come una
-   riga da leggere. Una serie scritta resta una riga da leggere e si corregge da "Modifica scheda",
-   che e' il motivo per cui la modalita' lettura esiste: rivedere una scheda finita senza guardarla
-   attraverso venti caselle di testo.
-2. **Le serie nascono davvero vuote**, recupero compreso. Il valore del manuale arriva al
-   salvataggio, dove `saveAll` lo mette a chi non ce l'ha leggendo le ripetizioni che nel frattempo
-   sono state scritte ‚Äî che e' il momento giusto: un recupero dedotto da ripetizioni che non esistono
-   ancora e' una deduzione su niente.
-3. **"AGGIUNGI SERIE" e' diventato un "+" tondo**, e non manda piu' campi. Non ne ha: la riga di
-   campi non sta piu' in fondo in attesa di essere spedita, la riga di campi *e'* la serie. Il
-   bottone pieno era largo quanto "Salva scheda" ‚Äî il comando piu' gridato della pagina per l'azione
-   piu' ripetitiva che ci sia. Con lui sono spariti i tre parametri di `addSet`, sia nel controller
-   che nel servizio: non li manda piu' nessuno.
-
-**E un elimina nella libreria.** *"Comando rapido in piccolo rosso per eliminare ogni scheda, con
-richiesta di conferma."* Prima si eliminava solo da dentro l'editor, il che voleva dire aprire una
-scheda per buttarla. Rosso perche' non si torna indietro, piccolo perche' sta accanto a "esegui",
-che e' quello per cui si apre questa pagina novantanove volte su cento; sul telefono resta della sua
-misura invece di diventare la terza barra a tutta larghezza della riga. La conferma e' `data-confirm`
-sul modulo, cioe' la stessa domanda con le stesse parole dell'elimina dentro l'editor.
-
-**Il che ha tolto l'"Annulla" dalla scheda vuota**, messo stamattina. Esisteva solo perche' una
-scheda creata per sbaglio non aveva altra via d'uscita: dalla libreria non si eliminava. Ora si
-elimina, quindi la scheda vuota torna ad essere quello che era stato chiesto ‚Äî nessun comando, solo
-la riga che dice cosa fare. Un comando in meno, ed e' nel posto giusto: e' guardandole tutte insieme
-che ci si accorge che una scheda e' di troppo.
-
-**I test.** `QuickSetsOnNewExerciseTest` adesso verifica che le righe siano vergini *fino al
-recupero* ‚Äî e' esattamente la differenza che ha prodotto il difetto, quindi e' quella da tenere
-ferma. `UnbornPlanTest` rende il frammento con una serie vuota e con una scritta e guarda quale
-delle due arriva gia' aperta. Verificato che morda: tolto il `th:classappend`, fallisce.
-
----
-
-## 2026-09-11 ‚Äî ¬´Corpo inferiore¬ª, quarta volta: era il programmato
-
-Tre correzioni su questa frase riguardavano le sedute **svolte**, e sono in piedi. La quarta
-segnalazione parlava di un allenamento che non era ancora stato fatto: *"Non hai ancora completato
-l'allenamento di forza per la parte inferiore del corpo previsto per oggi"*, su ¬´A-Forza¬ª, che √® una
-scheda full body.
-
-**Un'altra riga del prompt.** `appendWhatWasTrained` legge `workouts.recent`, cio√® le sedute chiuse.
-Una seduta **programmata** non √® ancora una seduta: esce da `appendPlannedLine`, che scriveva
-sport, giorno, eventuale distanza e `following the gym schedule "A-Forza"`. Sport e nome, punto. Al
-modello √® stato chiesto di commentare la giornata con quei due dati in mano, e l'anatomia se l'√®
-inventata perch√© non c'era nient'altro da cui ricavarla. Come le prime tre volte: non √® il modello
-che sbaglia, √® la risposta che manca dal prompt.
-
-**Adesso la riga porta anche cosa c'√® dentro.** `scheduleContents` apre le schede citate dal
-programmato ‚Äî una lettura per scheda e non per riga, perch√© la stessa scheda torna pi√π volte in una
-settimana, con un tetto di quattro ‚Äî e la riga diventa `following the gym schedule "A-Forza", and
-its exercises are: Squat, Panca piana, Trazioni`.
-
-**E quando la scheda non si sa, lo dice.** Una scheda vuota o non trovata non finisce nella mappa e
-la riga scrive *"whose exercises are NOT on file here ‚Äî so you do not know what is in it and must
-not say which part of the body it works"*. Il silenzio avrebbe lasciato il modello con il solo nome,
-che √® esattamente il punto da cui parte l'invenzione: un vuoto nel prompt non si legge come ¬´non
-sai¬ª, si legge come ¬´non √® rilevante¬ª.
-
-**La regola √® una costante sola.** `JUDGE_BY_EXERCISES` era una frase dentro `appendWhatWasTrained`;
-ora √® dichiarata una volta e usata da tutt'e due i blocchi. Due copie sarebbero due copie da tenere
-in riga, e la quinta correzione ne aggiornerebbe una sola ‚Äî che √® precisamente la forma di difetto
-che questo progetto ha gi√† spedito.
-
-**Generazione a g6.** Un prompt nuovo non muove un fatto, quindi senza alzarla ogni scheda in
-archivio combacerebbe ancora e il coach nuovo non parlerebbe.
-
-**Il test esegue il codice**, come il terzo: `CoachReadsThePlannedScheduleTest` costruisce la seduta
-di oggi che punta a una scheda full body, chiama `scheduleContents` e `appendPlannedLine`, e guarda
-cosa esce. Copre anche la scheda sconosciuta e il fatto che tre giorni sulla stessa scheda facciano
-una lettura sola. Verificato che morda: annullata la mappa, fallisce.
-
-**Resta aperto**, segnalato nella stessa sessione: la barra di risposta in home resta ferma sullo
-schermo 10-15 secondi perch√© `/chat/ask` chiama il modello prima di reindirizzare. Deve aprire
-subito la chat con il messaggio gi√† a schermo e l'animazione ¬´sta scrivendo¬ª. √à un taglio in due di
-`ChatService.ask` ‚Äî salvare la domanda adesso, rispondere dopo ‚Äî e la guardia del budget va spostata
-sul secondo tempo, altrimenti una domanda salvata e non rispondibile consumerebbe un'interazione.
-
----
-
-## 2026-09-11 (2) ‚Äî L'attesa si sposta dalla home alla chat
-
-*"La barra non deve rimanere in alto, e quando mando un messaggio di risposta deve aprire subito la
-chat col mio mess e animazione 'sta scrivendo', invece ora rimane fisso per 10/15 secondi."* Con la
-schermata: la barra di risposta ferma a met√† pagina, con dentro le parole gi√† scritte, e la home
-immobile.
-
-**La causa.** `POST /chat/ask` chiamava il modello e reindirizzava **dopo**. Fra la pressione e il
-cambio di pagina passava tutto il tempo della risposta ‚Äî dieci, quindici secondi ‚Äî durante i quali
-l'atleta restava sulla home a guardare la propria barra congelata, senza niente che dicesse che
-stava succedendo qualcosa. Non c'era niente di sbagliato nell'attesa: un coach ci mette un momento.
-Era sbagliato **dove veniva spesa**.
-
-**Adesso quel POST non chiede niente.** Mette la domanda in un attributo flash e reindirizza subito
-al thread. La pagina della chat la disegna gi√† come bolla dell'atleta, con ¬´Hybrx sta scrivendo‚Ä¶¬ª
-sotto, e un modulo con `hx-trigger="load"` che parte da solo verso `/chat/messages` ‚Äî l'endpoint che
-la chat usa da sempre, con la sua chiamata al modello e la sua guardia di budget esattamente dove
-erano. Nessuna riga di `ChatService` √® stata toccata.
-
-**Flash e non parametro nell'indirizzo.** Un flash vive un redirect solo. Con `?ask=...` in barra
-sarebbe bastato un F5 per rimandare la domanda e spendere una seconda interazione ‚Äî e l'aggiornamento
-√® esattamente quello che fa chi non vede risposta.
-
-**Dentro `#thread` e non accanto.** La risposta di HTMX sostituisce `#thread` per intero e il
-frammento che torna non ha nessun `pendingAsk`, quindi la bolla in attesa e l'animazione spariscono
-da sole quando la risposta arriva. Messe fuori sarebbero rimaste a schermo sotto la risposta: una
-domanda in attesa gi√† evasa.
-
-**Il bottone dentro a `<noscript>`.** Con JavaScript acceso non esiste, quindi non c'√® modo di
-premerlo mentre `hx-trigger="load"` ha gi√† mandato la domanda ‚Äî sarebbe la stessa domanda due volte
-e due interazioni. Senza JavaScript non c'√® nemmeno HTMX, e allora √® una domanda gi√† scritta che si
-manda con un tocco. Nessun gestore in linea: la CSP non ne ammette.
-
-**`/chat/messages` prende anche `box`.** La domanda della scheda deve entrare nel thread come turno
-del coach prima della risposta, e quella logica stava in `/chat/ask`. Viaggia solo il **nome** della
-scheda: la frase il server la legge dall'advice salvato di quell'atleta, mai dalla richiesta ‚Äî una
-frase presa da un modulo e scritta come turno del coach lascerebbe a un browser la possibilit√† di
-mettergli parole in bocca.
-
-**Tre test rossi, ed erano letture del sorgente.** `ChatEntryPointsTest` e `DashboardBoxesTest`
-asserivano righe letterali del controller che questo cambio ha riscritto. Non erano falsi allarmi:
-proteggevano propriet√† vere ‚Äî la domanda parte e non resta pre-compilata, un fallimento del provider
-raggiunge l'atleta. Le propriet√† valgono ancora, in posti diversi, quindi le asserzioni sono state
-**ri-puntate** e non cancellate: il fallimento adesso viene reso dentro al thread da `/chat/messages`
-invece di sopravvivere a un redirect. La copertura vera √® nei due test nuovi, che eseguono il codice:
-`HomeAnswerOpensTheChatTest` verifica che da `/chat/ask` **non parta nessuna chiamata**,
-`PendingAskShowsUpTest` rende il frammento e guarda che il messaggio sia a schermo e che la chiamata
-parta da sola. Verificati mordenti tutti e due.
-
----
-
-## 2026-09-11 (3) ‚Äî Il nome vecchio, e quello che il suo controllo ha fatto emergere
-
-**Sedici stringhe dicevano ancora il nome precedente.** Non in chiaro: nei file `.properties` era
-scritto come sequenza di escape, `Kor√¶i`, quindi nessuna ricerca del nome in chiaro lo trovava.
-Si vedeva solo a schermo ‚Äî *¬´Kor√¶i is writing‚Ä¶¬ª* sotto una barra che dice Hybrx ‚Äî ed √® saltato fuori
-per caso, mentre si controllava una chiave del dizionario per tutt'altro motivo. Undici occorrenze
-nel bundle inglese e **cinque in quello italiano**: non era un residuo della sola traduzione.
-
-`ProductNameTest` cerca adesso tutte e tre le scritture possibili ‚Äî le due in chiaro e quella di
-escape, che √® la forma in cui il nome si era nascosto ‚Äî su dizionari, pagine, script e fogli di
-stile. La seconda met√† del test verifica che il nome nuovo ci sia davvero, altrimenti passerebbe
-anche su due dizionari vuoti. Verificato che morda.
-
-**Le due migrazioni restano come sono.** `V44` e `V51` nominano il prodotto come si chiamava quando
-sono state scritte. Una migrazione applicata √® immutabile, commenti compresi: cambiarne uno cambia il
-checksum e l'applicazione non parte pi√π. E non le legge nessun atleta.
-
-### Il codice morto trovato con l'occasione
-
-**Diciassette import mai usati**, sparsi su dieci classi ‚Äî per lo pi√π `IOException`, `ArrayList` e
-`UploadedImage` rimasti dietro a rifattorizzazioni delle foto.
-
-**Il selettore dello sfondo, per met√†.** `d89b28d` aveva tolto dal documento i tre bottoni ¬´quanto
-sfondo¬ª ‚Äî *¬´togli selettore sfondi impostandolo in automatico su spento per ora¬ª* ‚Äî e quel commit
-dichiara cosa teneva: colonna, enum, CHECK e le due regole che dipingono l'artwork. Non erano
-nell'elenco, e sono rimaste indietro, lo stile dei bottoni cancellati (`.appearance-arena`,
-`.appearance-caption`, `.arena-step` con hover e stato) e, in `app.js`, `markCurrentStep` con il ramo
-che la chiamava e la voce `background` della mappa degli attributi. Nessuno dei due poteva pi√π
-scattare: interrogavano elementi che non esistono. Tolti, con una nota al loro posto che dice dove
-sono finiti e cosa serve per rimetterli ‚Äî markup pi√π una riga nella mappa. **L'impostazione resta
-viva** dove il commit aveva detto: colonna, enum, endpoint e l'attributo `data-background` su
-`<html>`.
-
-**Commenti decaduti sul marchio.** Il foglio di stile e `BrandLookTest` spiegavano il gradiente
-parlando di *¬´"Kor" nell'inchiostro e "√¶i" in gradiente¬ª*: lettere che non sono pi√π nel logo da
-quando il marchio √® ¬´Hybrx¬ª. Riscritti descrivendo la testa e la coda della parola, che √® la regola
-vera e non dipende da come si chiama il prodotto.
-
-### Due ricerche che non hanno trovato niente, e vale la pena dirlo
-
-**Nessun metodo privato mai chiamato** e **nessuna chiave di traduzione morta.** La prima ricerca
-grezza dava tredici metodi e centosettanta chiavi: erano tutti falsi positivi. I metodi sono passati
-come riferimenti (`::nome`), e le chiavi sono composte a pezzi ‚Äî `'sex.' + sesso`, `'day-' + stato`,
-`'fill-' + percentuale`. Sulle chiavi c'√® gi√† `UnusedMessageKeyTest`, che lo sa e conta prefissi e
-suffissi; la ricerca ingenua rifaceva peggio un lavoro gi√† fatto. Stessa storia per le classi CSS:
-settantaquattro ¬´mai nominate¬ª, settantadue composte in Thymeleaf.
-
----
-
-## 2026-09-11 (4) ‚Äî Il marchio nuovo: l'icona dell'app e l'artwork in vetrina
-
-Consegnati due pezzi d'arte: il lockup ‚Äî anello pi√π ¬´Hybrx¬ª pi√π la riga `TRAIN / NUTRITION /
-LIFESTYLE / AI` ‚Äî e un riquadro con una **H**, che √® un marchio che prima non esisteva.
-
-**Ricavati dall'arte, non ridisegnati a occhio.** L'artwork √® bagliore su nero. Per le icone si
-ritaglia e si ridimensiona e basta: hanno gi√† il loro fondo scuro. Per il lockup serve invece il
-fondo trasparente, e l√¨ l'alfa si ricava dalla luminosit√† ‚Äî √® la trasformazione giusta per questo
-tipo di marchio, perch√© rende il fondo trasparente senza mangiare il bagliore, che semplicemente
-sfuma. Il colore va riportato a piena intensit√† dove l'alfa √® bassa: senza, i bordi sbiadiscono verso
-il nero e su un fondo chiaro si vede un alone grigio. La prima versione delle icone usava la stessa
-normalizzazione, e accendeva l'alone ben oltre il disegno ‚Äî rifatte dal ritaglio grezzo.
-
-**Le icone della schermata Home.** `icon-192`, `icon-512`, `apple-touch-icon` e la **maskable**, che
-√® l'unica composta diversamente: il riquadro al 68% su fondo pieno, perch√© la maschera circolare di
-Android taglia gli angoli e un'icona a tutto campo ci perderebbe il bordo luminoso. Il manifest non
-√® stato toccato: i nomi dei file sono gli stessi e `AppInstallTest` continua a verificare che ognuno
-esista, sia un PNG e sia della misura che il manifest dichiara.
-
-**La favicon si riduce alla H, non pi√π all'anello.** `favicon.ico` √® rigenerata dall'arte;
-`favicon.svg` √® **ridisegnata** ‚Äî tre forme, due montanti e la banda che li attraversa ‚Äî perch√©
-tracciare bevel e ombreggiature dentro un quadrato da 16 px √® dettaglio che a quella misura sparisce
-comunque. I due colori restano scritti a mano (`#ff2d95`, `#6ea8ff`): una favicon si scarica da sola,
-senza pagina e senza foglio di stile attorno, e un `var(--accent)` l√¨ risolverebbe a nero su un
-riquadro nero. `BrandLookTest` lo verifica ancora.
-
-**In vetrina l'hero porta l'artwork; dentro l'applicazione il marchio resta quello di prima.** Non √®
-una dimenticanza ed √® la parte da discutere. L'hero della vetrina √® la prima schermata di chi non ha
-ancora un account: non c'√® nessun atleta e quindi nessun accento da seguire. Dentro l'applicazione il
-marchio prende il colore scelto dall'atleta ‚Äî decisione presa apposta, *¬´il logo deve prendere il
-colore¬ª*, e `BrandLookTest` la tiene insieme alla regola del logo unico su barra e cinque pagine
-senza barra. Sostituirla con un PNG fisso disfarebbe tutte e due le cose in una riga sola, quindi
-non √® stato fatto di iniziativa.
-
-**La riga del lockup √® testo, non immagine.** Nell'artwork √® bianca: dentro un PNG sarebbe invisibile
-in tema chiaro ‚Äî la vetrina ha il suo interruttore ‚Äî e non si potrebbe tradurre, e questa pagina
-esiste in due lingue. `landing.tagline` nei due dizionari.
-
-**Un errore commesso per strada, che vale scrivere.** Togliendo l'animazione del tratteggio
-dall'anello dell'hero ‚Äî che ora √® dentro all'immagine e non ha pi√π nessun `<circle>` da percorrere ‚Äî
-la sostituzione ha inghiottito anche il selettore del logo in barra, che quel tratteggio ce l'ha
-ancora, e `@keyframes lp-marchio` √® stata cancellata mentre serviva. Ripristinati tutti e due.
-`LandingPageTest` teneva la regola vera ‚Äî il marchio entra una volta e non all'infinito ‚Äî e l'ha
-fermato: l'asserzione √® stata **ri-puntata** sulla nuova animazione e allargata per coprire anche
-l'anello in barra, che prima era protetto solo di rimbalzo.
-
----
-
-## 2026-09-11 (5) ‚Äî Il marchio in vettoriale, e il colore che segue l'atleta
-
-*"Genera i loghi in vettoriale con sfondo trasparente da poter inserire in home e declinare sul
-colore scelto dall'utente."* √à la risposta al punto lasciato aperto poche ore prima: un PNG non pu√≤
-cambiare colore, un SVG in pagina s√¨.
-
-**L'anello ha due tacche, e per tre versioni √® stato un cerchio.** Nell'artwork consegnato l'anello √®
-interrotto due volte ‚Äî un cerchio pieno √® semplicemente un altro disegno. Misurato sull'immagine
-invece che stimato: raggio esterno 148 px su un tratto di 28, quindi raggio medio 134,5 e spessore
-27, e i vuoti a **141-149¬∞** e **331-340¬∞**, contati un grado alla volta lungo la circonferenza.
-Portato nel viewBox del frammento dal fattore 30/148.
-
-`pathLength="100"` su tutti e due gli archi. Sono lunghi 182 e 161 gradi, quindi un solo
-`stroke-dasharray` non potrebbe valere per entrambi; dichiarando la lunghezza, il tratteggio che
-disegna l'anello all'ingresso in vetrina √® **un numero solo** nel foglio di stile invece di due.
-
-**Lo spessore non si corregge pi√π a mano.** C'era `.brand .logo-ring circle { stroke-width: 1.7 }`
-perch√© a 50 px il tratto del vecchio disegno usciva troppo pesante. Da quando la proporzione √® quella
-dell'artwork, la proporzione giusta √® la sua a ogni grandezza, e la correzione √® andata via.
-
-**Il riquadro con la H diventa un frammento.** `fragments/brand :: tile`: vettoriale, fondo
-trasparente, gradiente dai token `--mark-*` che derivano dall'accento. √à esattamente la cosa che il
-PNG di ieri non sapeva fare ‚Äî verificato disegnandolo con tre accenti diversi prima di spedirlo.
-Nessun rettangolo di fondo, al contrario di `favicon.svg`, dove il fondo scuro serve perch√© una
-favicon finisce su barre di qualunque colore.
-
-**Il PNG del lockup in vetrina √® durato un giorno, ed √® giusto che sia andato via.** Due difetti che
-il vettoriale toglie insieme: non cambiava colore, e a 420 px su uno schermo denso si vedeva che era
-un raster. L'hero √® tornato al frammento ‚Äî che adesso disegna l'artwork, non pi√π un cerchio ‚Äî quindi
-resta anche **un logo solo** su tutte le pagine, che √® la regola per cui `BrandLookTest` esiste. Le
-icone della schermata Home restano PNG: quelle un sistema operativo le vuole raster.
-
-**Anche `/img/hybrx-logo.svg` ha preso le due tacche.** √à la copia che vive fuori dalla pagina;
-lasciarla col cerchio avrebbe fatto una terza variante dell'anello, che √® come nascono i marchi che
-non si riconoscono pi√π.
-
-**Due copie della H, e un test che le tiene in riga.** `favicon.svg` non pu√≤ essere un frammento ‚Äî il
-browser se lo va a prendere da solo, per nome, senza nessuna pagina attorno ‚Äî quindi il disegno
-esiste due volte. `BrandMarkGeometryTest` verifica che le **forme** combacino e che i **colori**
-no: nel file scritti a mano, perch√© l√¨ un `var(--accent)` risolverebbe a nero; nel frammento dai
-token, perch√© l√¨ c'√® un atleta che ha scelto. Senza la seconda met√†, "tenerli in riga" prima o poi
-scivolerebbe nel copiare anche i colori, e il marchio in pagina smetterebbe di seguire l'accento.
-
-**Dove il riquadro non √® ancora messo.** Il frammento c'√® e funziona, ma non l'ho infilato in nessun
-punto della dashboard di iniziativa: sarebbe stata grafica che nessuno ha chiesto in una schermata
-che apre con l'anello della condizione fisica. Basta dire dove.
-
----
-
-## 2026-09-11 (6) ‚Äî L'anello della condizione √® l'anello del marchio
-
-*"L'anello della condizione rendilo uguale all'anello del logo, quindi con gradiente di colore e le
-due interruzioni."*
-
-**Le due tacche si fanno con una maschera, non con il tratteggio.** Il tratteggio di quell'anello √®
-gi√† occupato: `stroke-dasharray` e `stroke-dashoffset` **sono** il punteggio, e l'arco finisce dove
-finisce la condizione fisica del giorno. Infilarci anche due vuoti vorrebbe dire far dipendere le
-tacche dal punteggio ‚Äî a 81 cadrebbero in un posto, a 40 in un altro, a 100 sparirebbero dentro
-l'arco. Una `<mask>` lavora sopra: taglia due cunei sempre negli stessi due punti, e il conto del
-punteggio non la vede nemmeno. Taglia anche l'alone, ed √® giusto: dove l'anello non c'√®, non deve
-esserci niente.
-
-**Gli angoli sono quelli del marchio pi√π novanta.** Le tacche del logo stanno a 141-149¬∞ e 331-340¬∞;
-il foglio di stile ruota quell'SVG di -90¬∞, quindi in coordinate locali vanno scritte a 231-239¬∞ e
-61-70¬∞ per comparire nello stesso punto a schermo. I cunei arrivano a raggio 80 su un anello di 62
-con tratto 10: devono superare il bordo esterno e l'alone, o la tacca si vedrebbe chiudersi.
-
-**Il gradiente esce dagli stessi due token del marchio**, quindi l'anello continua a seguire
-l'accento scelto dall'atleta come faceva quando era un colore pieno ‚Äî non si perde niente,
-si guadagna la corsa dal rosa al blu.
-
-**`GaugeMatchesTheMarkTest` non ricopia gli angoli: li ricava.** Sono due numeri che dicono la stessa
-cosa in due sistemi di coordinate diversi, e due numeri cos√¨ divergono. Il test inverte gli estremi
-degli archi del marchio per ritrovarne gli angoli, ci somma la rotazione, e verifica che i cunei del
-gauge cadano l√¨. Cambiare le tacche del logo fa fallire il test finch√© l'anello della condizione non
-le segue, e il messaggio dice quale angolo e quale coordinata.
-
-**Il primo controllo di mordacit√† era sbagliato, non il test.** Avevo spostato un estremo dell'arco
-*lungo lo stesso raggio*: il punto cambiava, l'angolo no, e il test passava a ragione. Rifatto
-spostandolo davvero di undici gradi, fallisce nominando l'angolo nuovo. Vale la pena scriverlo perch√©
-una mutazione che non muove la cosa misurata fa sembrare cieco un test che ci vede benissimo ‚Äî ed √®
-il modo pi√π facile per convincersi di avere una protezione che non si ha.
-
-### Due cose viste negli screenshot
-
-**¬´I due loghi sono differenti¬ª.** Lo erano: in barra il frammento, al centro il PNG, con il suo
-riquadro scuro attorno ‚Äî il ritaglio lasciava pixel a bassa opacit√† che su fondo scuro si leggevano
-come una scatola. Quello screenshot mostrava il rilascio precedente: il PNG era gi√† stato cancellato
-e l'hero era gi√† tornato al frammento. Dal codice non possono pi√π differire, perch√© la riga √® la
-stessa.
-
-**Il sottotitolo torna in inglese anche in italiano.** `Train / Nutrition / Lifestyle / AI` √® una riga
-del marchio e non una frase della pagina, e nel marchio consegnato √® scritta cos√¨. Tradurla l'aveva
-resa una didascalia.
-
-**E il marchio dell'hero √® cresciuto**, con l'anello alto quanto la parola, che √® la proporzione del
-disegno consegnato. Si pu√≤ fare adesso e non ieri: a questa misura un PNG si sgranerebbe, ed era
-esattamente il motivo per cui era rimasto piccolo.
-
----
-
-## 2026-09-11 (7) ‚Äî Il gradiente girava dalla parte sbagliata, e il mezzo era spento
-
-Tre cose riferite guardando la home, e tutte e tre vere.
-
-**¬´Il gradiente deve stare in alto a destra, non a sinistra come nell'anello.¬ª** Era un difetto mio,
-ed √® lo stesso inciampo dei cunei: **il foglio di stile ruota quell'SVG di -90¬∞, e il gradiente ruota
-con lui.** Scritto da basso-sinistra ad alto-destra ‚Äî cio√® come lo si vuole vedere ‚Äî compariva da
-alto-sinistra a basso-destra, con il blu dalla parte opposta a quella del logo. Le coordinate vanno
-girate come sono girati i cunei: locale (8,8) finisce in basso a sinistra, locale (132,132) finisce
-in alto a destra. Le tacche le avevo compensate, il gradiente no.
-
-**¬´I colori sono diversi, il logo ha colori pi√π accesi.¬ª** Anche questo vero, e la causa non era nei
-token ‚Äî sono gli stessi. Erano le **fermate**: due sole, quindi il mezzo dell'anello √® esattamente la
-mescola a cinquanta per cento fra i due capi, cio√® un lilla spento. Su un anello da 156 px quella
-met√† √® quasi tutto quello che si vede; sul logo da 24 px non si vede affatto, e l'occhio legge solo
-i due estremi vivi. Stesso gradiente, due letture diverse a due misure diverse.
-
-La corsa passa a **quattro fermate**, le stesse percentuali della parola ¬´Hybrx¬ª che il foglio di
-stile disegna da sempre ‚Äî un colore tenuto fino al 30%, la mescola al 66%, la fine al 100%. √à ci√≤ che
-il commento accanto ai token descrive da mesi come la forma della corsa del marchio; l'anello era
-l'unico dei tre disegni che non ce l'aveva. Ora ce l'hanno anello, riquadro e anello della
-condizione, da una regola sola.
-
-**¬´Il logo in alto √® quello di prima.¬ª** Non lo era ‚Äî il frammento non ha condizionali, manda i due
-archi e basta ‚Äî ma l'osservazione era giusta lo stesso, e la misura lo dice: **le tacche sono larghe
-otto gradi, che a 24 px fanno 1,4 px.** Contro i 9,7 px che misurano sull'anello della condizione: √®
-sette volte. Una smarginatura di un pixel e mezzo non si vede, quindi in barra il marchio si leggeva
-come il cerchio chiuso di prima. Non era un rilascio mancato, era un disegno che a quella misura non
-sopravvive.
-
-L'anello in barra passa a 30 px, dove la tacca arriva a 1,8 px. Resta sottile, e va detto: pi√π in l√†
-non si pu√≤ andare senza far crescere tutta la barra. Le due alternative vere ‚Äî allargare le tacche,
-che cambia il marchio, o portare la barra a 40 px ‚Äî sono decisioni di chi il marchio ce l'ha
-disegnato, non mie.
-
-**Una lezione sul verificare.** La prima anteprima del prima/dopo diceva che il gradiente nuovo era
-peggio del vecchio. Non era il codice: **avevo scambiato le due formule nell'anteprima**, calcolando
-il colore in coordinate locali invece che a schermo. Il modo per accorgersene √® stato smettere di
-guardare il disegno e calcolare dove finisce ciascun capo dopo la rotazione, un punto per volta.
-Un'anteprima sbagliata √® peggio di nessuna anteprima: la prima fa buttare una correzione giusta.
-
----
-
-## 2026-09-11 (8) ‚Äî Il marchio riconoscibile, ¬´Fatto¬ª che salva, e i bottoni di una misura sobria
-
-Serata di rimbalzi su tre fronti. Vale scrivere anche come sono stati chiusi, perch√© due dei tre
-sono stati chiusi *guardando* e non deducendo.
-
-### Il marchio: non erano gli angoli, era la forma del taglio
-
-*¬´Il logo non √® ancora quello nuovo¬ª*, tre volte, e ogni volta il frammento mandava davvero il
-disegno nuovo. Aveva ragione lui e le mie verifiche erano a fuoco sulla cosa sbagliata: controllavo
-**dove** stavano i tagli, e il problema era **come erano fatti**.
-
-Nell'artwork sono **cunei obliqui e sfalsati** ‚Äî *¬´prova ad allungare queste bavette, cuneiformi
-leggermente sfalsate¬ª*, con i due disegnati sopra all'immagine. Tagliati di netto lungo il raggio,
-come li avevo fatti, diventano due smarginature anonime; aperti a cuneo lasciano la punta lunga, ed
-√® quella la cosa che si riconosce di questo marchio.
-
-Ora: un cerchio intero a cui una **maschera** toglie due cunei ‚Äî apice 0,6, bocca 6,5, lunghi 22 su
-un tratto di 5,8, scostati di 1,4 in direzioni opposte lungo l'anello. Le misure non sono state
-dedotte: ho disegnato tre tarature accanto al riferimento ingrandito e ho scelto quella che gli
-somigliava. Lo stesso metodo aveva gi√† deciso l'inclinazione ‚Äî radiale, 35¬∞, 50¬∞ affiancati, e 35 √®
-quello giusto.
-
-I due tagli stanno a 145¬∞ e 335¬∞, cio√® **190¬∞ l'uno dall'altro e non 180**. √à la misura presa
-sull'immagine, e il test la verifica con quella tolleranza: arrotondarla a mezzo giro sarebbe stato
-correggere il disegno invece di copiarlo.
-
-### Le tacche escono dall'anello della condizione
-
-Ci sono state mezz'ora. *¬´Elimina i tagli da qua, non stanno bene¬ª*, con le due cerchiate sullo
-schermo, e ha ragione: sul marchio sono il segno che lo rende riconoscibile, ma l√¨ l'anello √® una
-**misura**, e un anello che si interrompe da solo in due punti fissi si legge come un dato con un
-buco. Via la maschera e via `GaugeMatchesTheMarkTest`, che teneva in riga due numeri che non hanno
-pi√π niente da tenere in riga. Resta la corsa di colore, che era l'altra met√† della richiesta e
-quella s√¨ che serviva.
-
-### ¬´Fatto¬ª non salvava
-
-*¬´Le modifiche alle schede non vengono salvate.¬ª* Il costruttore √® stato reso con una scheda vera e
-i campi spediti sono tutti giusti ‚Äî nomi, indici, `form="plan-save"`, azione del modulo: il
-salvataggio funziona. Il guaio era **quale comando si preme**.
-
-¬´Modifica scheda¬ª e ¬´Fatto¬ª erano un'etichetta sola legata a una spunta: apriva i campi e li
-richiudeva. Ma ¬´Fatto¬ª, a chi ha appena finito di scrivere, vuol dire *ho finito, tienilo*. Invece
-richiudeva e basta, e quello che era stato scritto spariva con i campi: la scheda tornava a mostrare
-i valori di prima. Nello screenshot si vede il sintomo esatto ‚Äî il titolo dice ¬´A-Forza¬ª e la
-casella sotto dice ¬´Forza¬ª, cio√® la pagina non √® mai stata rigenerata.
-
-Adesso sono due controlli: in lettura l'etichetta che apre, in modifica un **bottone che spedisce**
-`plan-save`. Salva davvero, e chiude da solo perch√© la risposta rimpiazza il costruttore e la spunta
-che torna nasce non spuntata. ¬´Salva e chiudi¬ª, senza una riga di JavaScript.
-
-**Resta aperta una seconda via di perdita**, e va detta invece di lasciarla scoprire: il ¬´+¬ª che
-apre una serie nuova, le frecce che spostano un esercizio e la √ó che toglie una serie rimpiazzano
-tutto il costruttore, quindi **buttano via quello che √® stato scritto e non ancora salvato**. Non √®
-una regressione ‚Äî √® sempre stato cos√¨ ‚Äî ma da quando le serie vergini nascono gi√† compilabili il
-gesto naturale √® ¬´scrivo, premo +, scrivo¬ª, che √® esattamente la sequenza che perde. Si chiude
-facendo salvare anche quei comandi prima di agire.
-
-### I bottoni
-
-*¬´Riduci dimensioni di tutti i bottoni, rendiamo l'app un po' pi√π raffinata.¬ª* Erano alti 52 px con
-2,2 px di spaziatura fra le lettere: tre bottoni pieni su una pagina si leggevano come tre insegne.
-Ora imbottitura 12/18, testo a 15, spaziatura 1,8 ‚Äî **44 px**, che √® dove ci si ferma e non √®
-estetica: sotto quella misura un pollice comincia a sbagliare bersaglio. Otto pixel in meno su ogni
-bottone dell'applicazione, senza toccare la cosa che li rende usabili.
-
----
-
-## 2026-09-11 (9) ‚Äî Il marchio √® il file, non un disegno che lo imita
-
-Quattro segnalazioni della stessa frase ‚Äî *¬´il logo non √® ancora quello nuovo¬ª* ‚Äî e ogni volta
-ricontrollavo la forma, che era giusta. Non era la forma. Le differenze erano **tre**, e sono uscite
-una alla volta perch√© ogni correzione scopriva la successiva:
-
-1. **I tagli.** Non sono tacche radiali: sono **cunei obliqui e sfalsati**, e la punta lunga che
-   lasciano √® la cosa che si riconosce del marchio. Corretto guardando: tre inclinazioni disegnate
-   accanto al riferimento ingrandito, e poi tre aperture del cuneo.
-2. **I colori.** Il marchio prendeva l'accento scelto dall'atleta, quindi il logo a schermo e quello
-   consegnato erano due cose diverse: stessa forma, colori sbagliati. *¬´Devi ricostruire questo logo,
-   stessi colori identici.¬ª* Campionati dall'immagine: `#f4079f` a sinistra dell'anello, `#4cb4fb` in
-   alto a destra, `#f61ac6` e `#b96ffb` sulla parola a un terzo e a due terzi. E l'asse della corsa
-   non √® a 45¬∞: √® **quasi orizzontale**, con un quarto di pendenza ‚Äî misurato confrontando il basso
-   dell'anello (pi√π rosa) con l'alto (pi√π viola).
-3. **Il font.** *¬´Non solo i colori, cambia anche il Font!¬ª* La parola non √® in nessuno dei tre
-   caratteri che l'applicazione ha in casa.
-
-**√à il terzo punto che chiude la questione.** Ricostruire voleva dire indovinare anche il carattere,
-e a quel punto l'unica cosa identica al file consegnato √® il file consegnato. Il frammento adesso √®
-un'immagine: ritagliata sul disegno senza margini, fondo trasparente, 1800 px di larghezza contro un
-uso massimo di circa 420 ‚Äî quattro volte la risoluzione che serve. Una sola definizione, quindi il
-marchio √® quello ovunque: barra, vetrina, accesso, registrazione, pagine d'errore.
-
-**Cosa si perde, detto per intero.** L'intestazione non cambia pi√π colore con l'accento dell'atleta ‚Äî
-era una richiesta sua di qualche settimana fa e viene ribaltata da una sua richiesta successiva. E il
-marchio non √® pi√π vettoriale. Il giorno che arriva il `.svg` da chi l'ha disegnato, si cambia una
-riga e tutto il resto resta com'√®.
-
-Con il disegno se ne va anche il suo contorno: il frammento del riquadro con la H (mai usato da
-nessuna pagina), le regole del foglio di stile che lo vestivano, l'animazione che disegnava l'anello
-col tratteggio in vetrina ‚Äî un'immagine non ha un contorno da percorrere, quindi entra in dissolvenza
-come ogni altro blocco ‚Äî e `BrandMarkGeometryTest`, che teneva in riga due ricostruzioni che non
-esistono pi√π. I quattro colori restano dichiarati: li usa l'anello della condizione fisica, chiesto
-uguale a quello del marchio.
-
-`BrandLookTest` adesso tiene una regola sola e la tiene stretta: **un'immagine, quella, e nessun
-anello o parola ridisegnati nel frammento.** Un `<svg>` che ricomparisse l√¨ dentro sarebbe il ritorno
-del difetto, non un miglioramento.
-
-### Il restyling
-
-*¬´Pi√π raffinata e meno da Dashboard ai generated¬ª, ¬´meno bottoncioni giganti¬ª.*
-
-**Il bagliore del bottone pieno** era tre strati fino a 110 px di alone: √® la cosa che fa leggere una
-schermata come generata pi√π di qualunque altra, un'insegna al neon dietro a ogni comando. Due strati
-e 32 px lasciano il rilievo ‚Äî il bottone resta staccato dalla carta ‚Äî e tolgono la luce che si
-allargava mezzo schermo.
-
-**I bottoni smettono di gridare.** Erano maiuscolo condensato con 1,8 px di spaziatura fra le
-lettere; adesso sono nel carattere di testo, peso 650, spaziatura zero, minuscolo. Un comando che si
-legge come una parola invece che come un'etichetta stampigliata √® la met√† del salto di tono, e
-l'altra met√† l'ha fatta l'altezza: da 52 px a 44, dove ci si ferma perch√© sotto un pollice comincia a
-sbagliare bersaglio.
-
----
-
-## 2026-09-11 (10) ‚Äî L'anello torna all'accento, i comandi smettono di perdere, terza passata di stile
-
-### L'anello della condizione fisica segue l'accento
-
-Mezza giornata fa aveva preso i colori campionati dal logo, scritti a mano. Era la correzione di un
-difetto vero applicata al posto sbagliato: **l'anello del punteggio non √® il marchio.** *¬´L'anello
-deve prendere il gradiente come selezionato dall'utente.¬ª* Con l'accento arancione restava rosa e
-viola ‚Äî l'unica cosa sulla pagina che ignorava una scelta appena fatta.
-
-I token non si chiamano pi√π `--mark-*` ma `--ring-*`, perch√© il marchio adesso √® un'immagine e non li
-tocca: li usa solo l'anello. Restano quattro fermate e non due ‚Äî con due, met√† anello √® la mescola
-esatta fra i capi, un lilla spento che su 156 px √® quasi tutto quello che si vede.
-
-### I comandi del costruttore non buttano pi√π via quello che hai scritto
-
-*¬´Risolvi il problema dei +, frecce ecc.¬ª* Ogni comando l√¨ dentro risponde **rimpiazzando il
-costruttore intero**, quindi premerne uno buttava via tutto il digitato non ancora salvato. Non era
-una regressione ‚Äî √® sempre stato cos√¨ ‚Äî ma da quando le serie nascono gi√† compilabili il gesto
-naturale √® ¬´scrivo, premo +, scrivo¬ª, che √® esattamente la sequenza che perdeva.
-
-Due met√†, e servono tutte e due:
-
-- **Nel markup**, `hx-include="[form='plan-save']"` sui sei comandi. √à il pezzo che non si indovina:
-  HTMX raccoglie i valori dal modulo che *racchiude* il bottone, e questi bottoni stanno nei loro
-  moduli. I campi sono legati al salvataggio dall'attributo `form`, che **il browser onora e HTMX
-  no**. Un selettore per attributo e non una lista di id: i campi nascono e spariscono a ogni serie
-  aggiunta, e un elenco da tenere aggiornato sarebbe la prossima cosa a rompersi.
-- **Nel controller**, `keepWhatWasTyped` salva prima di agire. L'ordine √® la met√† che conta: salvare
-  *dopo* aver tolto una serie vorrebbe dire riscrivere una riga che non c'√® pi√π.
-
-Tollerante per costruzione: un comando arrivato senza campi ‚Äî script spenti, richiesta a mano ‚Äî non
-scrive niente e fa comunque il suo mestiere. `saveAll` lascia stare le righe che il modulo non
-nomina, quindi non c'√® modo che questo cancelli qualcosa.
-
-`TypingSurvivesThePlusTest` esegue i cinque comandi e verifica che il salvataggio parta **e che parta
-prima**; il quinto caso legge il markup, perch√© la met√† che il controller non pu√≤ vedere √® se i campi
-gli arrivano. Verificato che morda: tolto il salvataggio, falliscono due dei quattro.
-
-### Terza passata di stile
-
-Dopo il bagliore e i bottoni, i due tell che restavano:
-
-**Le micro-etichette gridavano.** `letter-spacing: 2.4px` con maiuscolo su ogni etichetta della
-pagina ‚Äî CONDIZIONE FISICA, CARICO DI ALLENAMENTO, HYBRX DICE ‚Äî √® il secondo segno pi√π forte di una
-schermata generata, dopo il neon. Le parole si leggevano come un'insegna. Ora 1,2 px e 11,5 px di
-corpo: il maiuscolo resta, perch√© su una micro-etichetta √® un mestiere vero, ed era la larghezza a
-essere da rivista di fantascienza.
-
-**Le carte erano bombate.** Raggio da 22 a 18 (e 16 a 13 per le piccole), imbottitura da 22/20 a
-20/18. Un raggio molto largo su ogni riquadro fa sembrare tutto un widget.
-
----
-
-## 2026-09-11 (11) ‚Äî Quarta passata di stile, e l'ultimo marchio scritto a mano
-
-**Il pi√® di pagina aveva un secondo marchio.** *¬´Anche questo logo va sostituito.¬ª* Era la parola
-¬´Hybrx¬ª scritta a mano in grassetto con un gradiente dell'accento ritagliato sul testo: forma,
-carattere e colori diversi da quello vero, **nello stesso documento** in cui il vero sta in cima alla
-pagina. Adesso rende lo stesso frammento, quindi lo stesso file, alla misura di l√¨.
-
-`BrandLookTest` pu√≤ ora fare l'affermazione pi√π forte che avesse a disposizione: il telaio nomina il
-frammento del marchio **esattamente due volte**, la barra e il pi√® di pagina, e nessuna regola che lo
-riscriva a mano gli √® sopravvissuta. Nota per chi ci torna: la costante `LAYOUT` di quel test punta al
-**frammento**, non al telaio ‚Äî il nome inganna, e mi ha fatto scrivere l'asserzione sbagliata al primo
-colpo.
-
-### La gerarchia tipografica
-
-Ogni titolo era all'estremo grasso del carattere ‚Äî 800 per i titoli di pagina, 700 per quelli di
-carta. Tutto grasso √® come tutto maiuscolo: non c'√® pi√π gerarchia, c'√® solo volume, ed √® l'altra met√†
-dell'aria da schermata generata insieme al neon e alle etichette larghe. Ora 700 e 600, con un filo
-pi√π di crenatura negativa: i due livelli si distinguono per **peso** oltre che per corpo.
-
-`PageHeadingTest` fissava il corpo esatto del titolo promosso. La propriet√† che difende √® un'altra ‚Äî
-il titolo promosso e l'intestazione che ha sostituito sono la **stessa regola**, cos√¨ niente si muove
-‚Äî e adesso √® quella che verifica. Una scala tipografica √® una decisione di disegno che si muove: si √®
-gi√† mossa una volta, e un test su un numero la fa fallire per una ragione che con quel test non
-c'entra.
-
-### Il microfono
-
-Da 62 px a 56, sollevato di 20 invece che di 26, e gli aloni da 26/70 px all'80/40 per cento a 14/34
-al 45/18. Restava l'oggetto pi√π grande e pi√π luminoso di ogni schermata, su una barra che ha gi√†
-quattro icone della stessa famiglia: il comando pi√π importante si riconosce perch√© √® pieno e sta al
-centro, non perch√© √® il doppio degli altri. L'anello nel colore della barra resta ‚Äî non √®
-decorazione, √® il ritaglio che stacca il bottone dalla barra su cui √® sovrapposto. E 56 px √®
-comunque ben sopra i 44 di bersaglio minimo.
-
----
-
-## 2026-09-11 (12) ‚Äî La domanda solo dove si pu√≤ rispondere, la legenda, e i denti visibili
-
-### Il diario alimentare chiedeva della spalla
-
-*¬´Non ha senso che il monitor nutrizionale mi chieda perch√© dolore alla spalla. E soprattutto non ha
-senso considerato che non c'√® box di testo per rispondere.¬ª*
-
-La domanda era **giusta e nel posto sbagliato**. Una nota sulla spalla non verificata da mesi va
-rimessa in discussione ‚Äî √® la regola che impedisce a un infortunio di restare perpetuo, e quella
-regola resta. Ma la riga per rispondere sta sotto il commento della scheda del carico, una sola in
-tutta la home, e in chat. Altrove l'atleta legge una domanda, non ha dove metterla, e la volta dopo
-salta la frase intera: **domandare senza dare modo di rispondere non √® interesse, √® rumore.**
-
-`appendNotes` adesso sa per quale scheda sta scrivendo. Sotto l'anello il coach chiede; sulle altre
-riceve il divieto **scritto**, non il silenzio ‚Äî con le note davanti e la loro et√† marcata, chiedere √®
-la cosa naturale da fare, e un divieto taciuto torna al primo prompt che si tocca. La regola 8c del
-prompt di sistema √® qualificata allo stesso modo: *¬´solo dove c'√® qualcosa a cui rispondere¬ª*.
-
-`OnlyTheCoachAsksTest` costruisce le due schede e guarda cosa esce: un test che cercasse la frase nel
-sorgente non saprebbe dire a quale scheda √® finita, che √® esattamente il difetto. **Generazione a
-g7.**
-
-### La legenda del grafico √® l'icona
-
-Tre colonne colorate con tre percentuali, e niente che dicesse quale colore fosse quale disciplina.
-Un quadratino colorato √® una chiave che rimanda a una legenda ‚Äî e metterla da qualche parte avrebbe
-voluto dire farla cercare. L'icona della disciplina al posto del quadratino toglie il rimando:
-**scarpa alata** per la corsa, **manubrio** per la palestra, **scarpa semplice** per la camminata.
-Erano gi√† disegnate in `fragments/icons`, con esattamente quei tre soggetti; il nome si compone dal
-suffisso della disciplina, e una disciplina senza icona non disegna niente invece di un riquadro
-vuoto.
-
-E le otto colonne ci stanno: mancava `min-width: 0` su `.volume-week`. Senza, ogni colonna si allarga
-fino al suo contenuto pi√π largo ‚Äî ¬´3,0 km¬ª ‚Äî e otto di quelle superano la carta, quindi l'ottava
-finiva fuori.
-
-### Spostare e ingrandire
-
-*¬´Assolutamente non deve essere permesso spostare o zoomare la schermata.¬ª* Tre cose diverse, e due
-si risolvono:
-
-- **lo spostamento laterale** √® chiuso da `overflow-x: clip` su `body`, che c'era gi√†, pi√π le colonne
-  che adesso stanno dentro ‚Äî era il grafico a sfondare;
-- **il doppio tocco** che ingrandisce si chiude con `touch-action: manipulation`;
-- **il pizzico a due dita no**, e non √® una dimenticanza: dalla decima versione iOS Safari ignora
-  deliberatamente `user-scalable=no`, perch√© togliere a chi ci vede poco l'unico modo di leggere una
-  pagina non √® una scelta che si lascia a chi la pagina la scrive. Nessuna riga la riporta indietro.
-  Quello che si pu√≤ fare √® non provocarlo, ed √® la regola dei 16 px sui campi che questo progetto ha
-  gi√† scritta.
-
-### I denti del marchio
-
-*¬´O li mettiamo visibili o non li mettiamo, non cos√¨ spesso un pixel.¬ª* Nel file consegnato i due
-tagli sono larghi 8,3¬∞ ‚Äî su un marchio alto 30 px in barra fanno poco pi√π di un pixel, cio√®
-spariscono. Allargati a **18¬∞**, sempre radiali, con il centro del taglio che scivola di 5¬∞ fra il
-bordo interno e quello esterno: √® quello a renderli sfalsati invece che squadrati. Scelti guardando ‚Äî
-18 e 22 affiancati all'originale, e 22 spezzava l'anello.
-
----
-
-## 2026-09-11 (13) ‚Äî Via le percentuali, e le discipline sotto le loro colonne
-
-*¬´Togli le percentuali, abbiamo gi√† la linea che indica il 100%, e i loghi delle discipline mettili
-sotto ogni colonna.¬ª* Due cose, ed √® la seconda a spiegare la prima.
-
-**Le percentuali dicevano una cosa che il disegno diceva gi√†.** La riga tratteggiata attraversa ogni
-settimana: sopra la settimana √® bastata, sotto no, e lo si legge guardando. Tre percentuali per
-settimana per cinque settimane sono **quindici numeri** da leggere per sapere quello che una riga dice
-da sola. Resta la quantit√† assoluta ‚Äî quanti chilometri, quante sedute ‚Äî che √® l'unica cosa che la
-linea non dice.
-
-**Le icone si spostano da fianco alla cifra a sotto la barra.** Stavano in fondo al blocco, accanto
-alla percentuale: una legenda a due passi dalla cosa che spiegava. Sotto la colonna sono la colonna
-che dice cosa √®.
-
-√à una fila nuova, e sta in piedi su una convenzione fragile: **allinea solo perch√© ha lo stesso passo
-e lo stesso ordine della fila delle barre.** Cambiare il `gap` di una delle due le fa divergere, e il
-difetto non si vede leggendo il foglio di stile ‚Äî si vede a schermo, su una settimana con tre
-discipline, come un'icona fra due barre invece che sotto una. `DashboardShapeTest` confronta i due
-`gap` e fallisce se divergono; verificato che morda, portandone uno da 3 a 6.
-
-**Le cifre restano incolonnate**, e non affiancate sotto le icone. Cinque settimane su un telefono da
-390 px sono una sessantina di pixel a colonna: tre quantit√† di fianco ‚Äî ¬´17 km¬ª, ¬´2 √ó¬ª, ¬´2 √ó¬ª ‚Äî non ci
-stanno, e il browser spezzerebbe ¬´17¬ª da ¬´km¬ª. In colonna non si spezza niente, e l'ordine dall'alto
-in basso √® quello delle icone da sinistra a destra.
-
-Con la percentuale se ne sono andate `.volume-split-row` e `.volume-split-head`, che esistevano per
-tenere insieme percentuale e quantit√† su due righe. Non le usa pi√π niente.
-
----
-
-## 2026-09-12 ‚Äî Un terzo colore, ricavato e non dichiarato
-
-*¬´Diamo un po' di variet√†: aumentiamo la palette a tre colori, i due scelti dall'utente e una
-variante in affinit√†, aggiunta in qualche elemento della dashboard.¬ª*
-
-**Ricavato, non dichiarato, ed √® la decisione che conta.** Le tavolozze sono sette e ognuna √® scritta
-in **tre posti** ‚Äî i selettori per attributo, quelli della scelta in corso e il blocco chiaro. Scrivere
-a mano anche il terzo colore vorrebbe dire ventun valori da tenere in riga, e la prima tavolozza nuova
-ne dimenticherebbe uno. Si ricava ruotando la **tinta** del secondo colore di sessanta gradi: la
-stessa regola di `--accent-2` rispetto all'accento ‚Äî il vicino sulla ruota ‚Äî fatta un passo pi√π in l√†.
-Col rosa si arriva al viola (quello suggerito), col verde al blu, con l'arancio al verde.
-
-La rotazione √® stata scelta provandola su tutte e sette: a 45¬∞ il rosa dava ancora un blu, a 80¬∞ due
-tavolozze finivano nel magenta. Sessanta √® dove ognuna atterra su una tinta che √® sua.
-
-**E la propriet√† che la rende giusta e non solo comoda: ruotare la tinta di un colore senza tinta non
-fa niente.** ¬´volt¬ª ha un bianco per secondo colore e ¬´mono¬ª un grigio, e restano esattamente quello
-che sono ‚Äî che √® il comportamento corretto, perch√© una tavolozza neutra con dentro un viola non
-sarebbe pi√π neutra. Una regola dichiarata a mano avrebbe dovuto ricordarsi di quel caso; questa non
-pu√≤ sbagliarlo.
-
-**Due righe e non una.** La sintassi relativa (`oklch(from ‚Ä¶)`) non c'√® ovunque, quindi il ripiego ‚Äî
-la mescola a met√† strada fra i due ‚Äî √® dichiarato **prima**, e il valore vero arriva dentro a un
-`@supports`. Senza il ripiego, dove non c'√® supporto la propriet√† resta senza valore e ogni icona che
-la legge diventa nera. `BrandLookTest` verifica l'ordine, che `--accent-3` compaia esattamente due
-volte, e che nessuna tavolozza lo scriva a mano.
-
-### Dove si vede
-
-**Le icone del diario alimentare.** Con due colori le icone si dividevano in due mucchi ‚Äî ci√≤ su cui
-si pu√≤ agire e l'allenamento ‚Äî e tutto il resto finiva nel primo per esclusione, compreso il cibo,
-che non √® un comando. Forchetta, carboidrati, proteine, grassi e acqua hanno adesso un mucchio loro.
-√à costata **una regola**: `--ico-tint` vince ovunque sia letto, che √® esattamente la ragione per cui
-quel meccanismo era stato scritto cos√¨.
-
-**La riga del 100% nel grafico del volume.** √à l'unica cosa l√¨ dentro che non √® un dato: √® il metro
-contro cui i dati si leggono, ed √® diventata pi√π importante da quando le percentuali non ci sono pi√π ‚Äî
-adesso √® l'unica cosa che dice se una settimana √® bastata. In grigio spariva fra le barre; nel terzo
-colore si distingue da tutte senza confondersi con nessuna.
-
----
-
-## 2026-09-12 (2) ‚Äî La tavolozza va al marchio, invece che il contrario
-
-**Riferito:** *"I colori non matchano, nel logo sono pi√π accesi, adeguati"*, con uno screenshot che
-tirava una riga dal celeste della "rx" del marchio gi√π fino al capo celeste dell'anello della
-condizione fisica.
-
-**Era vero, e si misura.** Il marchio √® un PNG e i suoi colori sono fissi; l'anello prende quelli
-dell'atleta. Sulla tavolozza predefinita i due finiscono affiancati sulla stessa schermata, e non
-erano lo stesso colore:
-
-| | foglio di stile | marchio | |
-|---|---|---|---|
-| capo caldo | `#ff1e8e` ‚Äî saturazione 88, tinta 330¬∞ | `#ff009f` ‚Äî saturazione 100, tinta 323¬∞ | lavato, e mezzo passo pi√π in l√† |
-| capo freddo | `#4cc9f0` ‚Äî saturazione 68, luminosit√† 94 | `#39cdfe` ‚Äî saturazione 78, luminosit√† 100 | stessa tinta, spento |
-
-**Cosa si √® mosso, e perch√© quello e non l'altro.** I due token, non il marchio: un PNG non si piega,
-una variabile s√¨. E soltanto la tavolozza rosa ‚Äî le altre sei non cambiano, perch√© il marchio ha un
-colore solo e *"l'anello deve prendere il gradiente come selezionato dall'utente"*. Rosa e marchio
-erano gli unici due che dovevano essere d'accordo, ed √® l√¨ che sono tornati a esserlo.
-
-**Anche la fermata di mezzo, che era il difetto sotto il difetto.** `--ring-3` esiste per non far
-passare l'anello dal grigio che sta esattamente fra i due capi; il peso scelto ‚Äî 45% ‚Äî era ancora
-troppo vicino a quel centro, e la met√† dell'anello misurava 46 di saturazione contro 100 e 78 dei
-suoi capi. Adesso pesa 72. Il numero viene dall'aver affiancato la corsa alla parola del marchio, che
-tiene il rosa per tutta la "Hy" e vira solo sulla "br": a 60 virava ancora presto, a 80 il passaggio
-al celeste diventava uno scalino.
-
-Nessuna tavolozza ci perde, perch√© tenere l'accento pi√π a lungo alza la saturazione e basta ‚Äî verde
-da 81 a 82, arancio da 82 a 86, rosa da 46 a 72 ‚Äî e le due neutre restano neutre, perch√© tenere pi√π a
-lungo un bianco d√† un bianco.
-
-**Provate e scartate, per non riprovarle:**
-
-- **`color-mix(in oklch, ‚Ä¶)`** ‚Äî √® l'unica che riproduce davvero il giro del marchio, perch√© viaggia
-  *intorno* alla ruota invece che tagliarla, e il grigio di mezzo sparisce. Rompe "volt" e "mono": il
-  loro secondo colore √® quasi senza tinta, la tinta che hanno √® rumore, e interpolarci verso d√† a una
-  tavolozza gialla un mezzo ciano.
-- **`color-mix(in oklab, ‚Ä¶)`** ‚Äî nessun pericolo sui neutri, ma sul rosa *peggiora*: saturazione 29
-  contro 46, perch√© alza la luminosit√† del punto di mezzo.
-- **La terza fermata prende il terzo colore** (`--accent-3`) ‚Äî bella da raccontare, sbagliata da
-  guardare: giova al rosa (46 ‚Üí 55) e danneggia quattro tavolozze su sette, perch√© la rotazione di
-  sessanta gradi porta il verde, l'arancio e il tiffany su un colore che litiga con il loro accento.
-
-**Quello che il contrasto dice, perch√© un colore pi√π acceso non √® gratis.** Inchiostro scuro sul
-riempimento rosa 5,74 ‚Üí 5,66; testo accentato in tema chiaro 10,11 ‚Üí **10,33**. Tutto sopra il 4,5
-di AA, e in chiaro migliora. `ContrastTest` lo rimisura da solo.
-
-**Il test, e perch√© stavolta ne serviva uno.** √à la **quinta** volta che il marchio e l'applicazione
-si allontanano ‚Äî prima la forma dei tagli, poi i colori, poi il font, poi di nuovo i colori ‚Äî e
-**nessuna** delle quattro precedenti √® emersa da sola: sono emerse tutte da uno screenshot.
-`PaletteMatchesTheMarkTest` apre il PNG, prende il pixel opaco pi√π saturo a due frazioni della
-larghezza e confronta tinta e saturazione con i token letti dal foglio di stile.
-
-Misura tinta e saturazione, non i tre canali: il difetto riferito era *"pi√π accesi"*, cio√® la
-saturazione, e in RGB distava meno di trenta su un canale solo ‚Äî un confronto per canale con una
-soglia larga abbastanza da tollerare l'antialiasing l'avrebbe lasciato passare. I campioni si
-prendono a frazioni e non a colonne fisse, cos√¨ il test sopravvive a un marchio riesportato a
-un'altra dimensione. Un terzo caso tiene la fermata di mezzo: non un numero, ma il rapporto ‚Äî il
-mezzo non pu√≤ essere molto pi√π spento del pi√π spento dei due capi.
-
-Tutti e tre verificati mutando il foglio di stile: rimesso `#ff1e8e` il primo fallisce nominando la
-tinta, rimesso `#4cc9f0` il secondo nomina la saturazione, rimesso il peso a 45 il terzo nomina il
-`#9271d3` che si otteneva.
-
-**Tre test ripuntati, non cancellati.** `AccentTest`, `BrandLookTest` e `ContrastTest` fissavano
-`#ff1e8e` e `#4cc9f0` alla lettera, ma nessuno dei tre difendeva *quel valore*: i primi due
-difendono la forma ‚Äî che il predefinito viva su `:root` ‚Äî e adesso lo chiedono con un pattern.
-`ContrastTest` invece il valore lo usa davvero, e ora lo **legge** dal foglio di stile: scritto a
-mano l√¨ dentro, il giorno del cambio la suite avrebbe continuato a misurare un colore che
-l'applicazione non spedisce pi√π, e sarebbe passata.
-
-**Quello che deliberatamente non √® stato fatto.** L'anello non riproduce la *forma* della corsa del
-marchio, che tiene il rosa fino a met√† e poi corre: le fermate restano a 0 / 0,33 / 0,66 / 1. Il
-marchio √® un'immagine con dentro un disegno, l'anello √® quattro variabili che devono funzionare per
-sette tavolozze, e inseguire la forma esatta dell'una con l'altra √® come sono nati i tre tentativi
-scartati qui sopra.
-
----
-
-## 2026-09-12 (3) ‚Äî L'anello gira intorno alla ruota, e la serie si legge in due righe
-
-Due cose separate, tenute insieme perch√© sono lo stesso lavoro di rifinitura.
-
-### L'anello: mancava il viola, e il motivo √® geometrico
-
-**Riferito:** *"L'anello deve avere questi colori"*, con l'anello del marchio a fianco.
-
-I due capi erano gi√† quelli giusti ‚Äî presi dal file il giorno prima ‚Äî ma in mezzo mancava il
-**viola**, che nell'anello del marchio occupa un quarto abbondante del giro.
-
-Mescolare rosa e celeste in sRGB vuol dire tirare una corda fra due punti lontani della ruota, e la
-corda passa vicino al centro, dove abita il grigio. Per quanto si sposti il peso ‚Äî a 45 era smorto,
-a 72 era magenta ‚Äî il mezzo non pu√≤ diventare viola, perch√© il viola sulla corda non c'√®. Il marchio
-percorre l'**arco**: rosa, magenta, viola, pervinca, celeste.
-
-`color-mix(in oklch, ‚Ä¶)` interpola la tinta, quindi la corsa √® l'arco. Misurato sul rosa:
-`#ff009f`, `#cb6aff`, `#7ba5ff`, `#39cdfe` contro il `#ea32a1`, `#bf4bf6`, `#9069f8`, `#6fcbfe`
-campionati sull'anello della foto.
-
-E l'arco √® quello **corto fra i due colori dell'atleta**, quindi la rotazione si adatta da sola: il
-rosa dista centotrenta gradi dal suo celeste e ci mette in mezzo un viola; l'arancio dista quaranta
-gradi dal suo giallo e ci mette un arancio pi√π chiaro. Una **rotazione fissa** l'avevo provata e
-scartata proprio per questo: sessanta gradi mettevano un verde in mezzo all'arancio e un blu in mezzo
-al verde.
-
-**Le due tavolozze neutre restano fuori, ed √® l'unico caso particolare.** "volt" √® un giallo che
-sfuma nel bianco e "mono" un bianco che sfuma nel grigio: il loro secondo colore non ha una tinta, ha
-un *residuo* di tinta ‚Äî qualche millesimo di croma che in un esadecimale ci finisce per forza.
-Interpolare verso una tinta che √® rumore d√† un risultato che √® rumore, e volt passava per un verde
-menta, cio√® un colore che quella tavolozza non contiene. Non √® una tavolozza che ci si dimenticher√†
-di aggiungere, come sarebbe un valore per ognuna: √® la definizione di "neutra".
-
-Il ripiego dichiarato prima del `@supports` √® esattamente la mescola in sRGB che era in produzione
-fino a ieri, quindi dove `oklch` non si pu√≤ leggere non si peggiora niente ‚Äî e
-`PaletteMatchesTheMarkTest` continua a misurare proprio quella, che √® l'anello pi√π spento dei due.
-
-### La serie: la spunta a destra e tre scatole vere
-
-**Riferito:** *"Restyling esecuzione schede, la spunta spostala a destra, crea dei box pi√π evidenti
-per carichi rep e rest, migliora graficamente il tutto."*
-
-**La spunta a destra**, ed √® anche il posto giusto: il pollice che tiene il telefono contro il rack
-ci arriva senza attraversare lo schermo, e la spunta √® l'unica cosa di quella riga che si preme.
-Spinta dal margine e non riordinata con `order`, che sposta ci√≤ che si vede e lascia dov'era ci√≤ che
-si raggiunge col tasto di tabulazione.
-
-**Le tre scatole, e il difetto che c'era sotto.** Erano tre pillole nude di larghezza diversa, e
-l'unica cosa che diceva quale fosse quale era il **segnaposto** ‚Äî che sparisce appena il campo ha un
-valore. Qui il campo ha *sempre* un valore: le cifre arrivano gi√† scritte dalla scheda. Quindi il
-nome non c'era mai nel momento in cui serviva, e restava "10 16 60" da indovinare. Nella riga
-"aggiungi una serie" era peggio ancora: "Ripetizioni" in un campo stretto si tagliava a
-**"Ripetizio"**, e si vede nello screenshot.
-
-Adesso ogni campo √® una `<label>` con la didascalia sotto: non sparisce, si pu√≤ premere per mettere
-a fuoco il campo, e l'`aria-label` resta il nome per esteso ‚Äî "Rip" si legge, "Ripetizioni" si sente.
-La serie sta su due righe invece che su una, cos√¨ le tre scatole hanno tutta la larghezza e se la
-dividono in parti uguali, invece di spartirsi quello che avanzava dopo "10 √ó 16 kg" ‚Äî che era il
-motivo per cui erano larghe in modo diverso da esercizio a esercizio.
-
-`TrackerSetRowTest` tiene ferme tutte e tre le cose. Quella che conta √® la terza: rimettere un
-segnaposto al posto della didascalia sembra una semplificazione, e riporterebbe esattamente il
-difetto ‚Äî per giunta invisibile a chi guarda il template con i campi vuoti. Verificato che morda,
-rimettendo il segnaposto su un campo.
-
-**Quello che deliberatamente non √® stato fatto.** "FATTO" sopra le tre scatole resta, anche se con le
-didascalie sembra di troppo: i valori nei campi sono seminati dalla scheda, quindi accanto a "PIANO
-10 √ó 16 kg" ci sono le stesse identiche cifre, ed √® il difetto gi√† riferito una volta ‚Äî il tracker
-che sembra un editor della scheda invece di un registro di oggi.
-
----
-
-## 2026-09-12 (4) ‚Äî Lo smistamento delle discipline nei giorni
-
-**Riferito:** *"Ho espressamente selezionato corsa un giorno suo, palestra e camminata assieme, e gli
-ho anche scritto quando corro e quando riposo. Sono in totale 6 giornate di allenamento (3 corsa e 3
-palestra+camminata) ma ha comunque sbagliato lo smistamento delle attivit√†."*
-
-Quello che era stato chiesto e quello che √® uscito:
-
-| | chiesto | proposto |
-|---|---|---|
-| corsa | 3 giornate, **da sola** | luned√¨ con la palestra, mercoled√¨ con la camminata, venerd√¨ con la palestra |
-| palestra + camminata | 3 giornate, **insieme** | mai insieme: divise su tre giorni diversi |
-| riposo | 1 giorno, "solitamente domenica" | 3 giorni, e la domenica allenamento |
-
-**Tre cause, tutte nel prompt, e nessuna era il modello che disobbediva.**
-
-**1. "Giorno suo" non diceva niente.** Nel modulo √® la voce vuota della tendina, quindi chi la
-sceglie e chi non tocca la tendina producono lo stesso identico dato: nessuna coppia. Il prompt
-elencava le coppie e taceva sul resto, cos√¨ la corsa non aveva nessuna riga che le impedisse di
-finire in compagnia ‚Äî ed √® finita in compagnia tre volte su tre. Una preferenza espressa che non
-arriva √® peggio di una non chiesta, perch√© l'atleta l'ha vista sullo schermo.
-
-**2. La coppia dichiarata da tutte e due le parti diventava una contraddizione.** Il modulo lascia
-scrivere "palestra insieme a camminata" *e* "camminata insieme a palestra", ed √® quello che l'atleta
-aveva fatto. Il prompt ne faceva due righe ordinate e opposte ‚Äî *"prima camminata, poi palestra"* e
-*"prima palestra, poi camminata"* ‚Äî cio√® si contraddiceva da solo prima ancora che il modello
-leggesse. Adesso le frecce sono un'**unione insiemistica**: due frecce opposte danno un gruppo, e
-tre discipline legate a catena ne danno uno solo invece di tre coppie che litigano. E l'ordine dentro
-la giornata non si dichiara affatto, perch√© l'atleta non l'ha mai dichiarato: ha detto *stesso
-giorno*.
-
-**3. Il conto delle giornate non lo faceva nessuno.** Tre corse da sole pi√π tre giornate di
-palestra-e-camminata fanno sei giornate su sette, quindi un riposo ‚Äî e l'atleta l'aveva persino
-scritto nel riquadro delle novit√†. Per arrivarci il modello doveva raggruppare le discipline, prendere
-il massimo dentro ogni gruppo e sommare: esattamente il genere di aritmetica che in questo progetto
-si fa in Java e si consegna gi√† fatta. Il blocco nuovo la consegna fatta:
-
-```
-HOW THE WEEK DIVIDES INTO DAYS. [‚Ä¶] already counted ‚Äî do not recount it and do not rearrange it.
-- RUNNING ON ITS OWN: 3 day(s), and on those days it is the ONLY session. [‚Ä¶]
-- STRENGTH + WALKING TOGETHER ON THE SAME DAY: 3 day(s). They share the date ‚Äî never split them [‚Ä¶]
-THAT IS 6 TRAINING DAY(S) OUT OF 7, WHICH LEAVES 1 REST DAY(S). [‚Ä¶]
-```
-
-**E la regola 5 gli cede il passo, il che era il quarto pezzo.** Diceva *"leave at least two days with
-no session"*: una regola scritta per un atleta generico che vinceva sull'aritmetica di questo. Sei
-giornate dichiarate contro due riposi obbligatori ‚Äî il modello ha obbedito al prompt invece che
-all'atleta, e i tre riposi vengono da l√¨. Adesso la cifra calcolata batte il default, detto in quelle
-parole.
-
-**Le giornate di un gruppo sono la pi√π alta delle sedute, non la somma:** palestra tre volte e
-camminata due volte nello stesso giorno sono tre giornate, due delle quali hanno tutte e due le cose.
-
-**Il caso che non ci sta.** Tre discipline separate da tre sedute l'una fanno nove giornate su sette.
-Detto invece che taciuto: il modello se ne accorgerebbe comunque, e la cosa peggiore che pu√≤ fare √®
-risolverlo in silenzio ‚Äî togliendo sedute a caso o appaiando proprio quelle che l'atleta aveva tenuto
-separate. Gli si dice di tagliare le sedute, mai le separazioni, e di dirlo nella motivazione.
-
-**Il giorno di riposo per nome.** *"Riposo un giorno alla settimana, solitamente domenica"* era nel
-riquadro delle novit√† e la domenica √® diventata giorno di allenamento. La regola 5b diceva di
-distribuire le sedute e nessuna diceva di rispettare un giorno nominato; adesso la 5 lo dice, e la 5b
-precisa che distribuire riguarda *quali giorni*, mai *quali sedute condividono un giorno* ‚Äî una
-coppia dichiarata non si spezza per pareggiare la settimana.
-
-**Il test.** `HowTheDaysDivideTest` ricostruisce esattamente la configurazione dello screenshot,
-frecce reciproche comprese, e legge il testo che sarebbe arrivato al modello ‚Äî non un mock: la frase
-*√®* il prodotto, e un modello finto verificherebbe il finto. Dieci casi, fra cui la settimana
-parziale (dove la struttura vale e il conto no, perch√© le giornate rimaste sono meno di sette e il
-numero giusto √® lo "still owes" gi√† nel prompt) e la freccia verso una disciplina non allenata.
-Verificato che mordano con due mutazioni: tolta l'unione falliscono cinque casi, tolta la riga del
-"giorno suo" ne falliscono due.
-
-`SameDayPairingTest` fissava alla lettera il vecchio blocco, ordine compreso. Ripuntato e non
-cancellato: adesso chiede che la coppia arrivi come giornata condivisa **e che non ci sia nessun
-ordine**, che √® il difetto che difendeva senza saperlo.
-
-**Quello che deliberatamente non √® stato fatto.** Il modulo continua a lasciar dichiarare la coppia da
-tutte e due le parti. Impedirlo vorrebbe dire far sparire una voce dalla tendina dell'altra
-disciplina appena se ne spunta una, cio√® un modulo che si riscrive sotto le dita; e adesso le due
-frecce dicono la stessa cosa invece di contraddirsi, quindi dichiararla due volte non costa niente.
-
----
-
-## 2026-09-12 (5) ‚Äî L'"insieme a" garantito in codice, invece che chiesto
-
-**Riferito, la seconda volta:** *"Non considera il 'insieme a'."* Palestra il marted√¨ e camminata il
-mercoled√¨, poi palestra il sabato e camminata la domenica. Le sedute erano il numero giusto ‚Äî due e
-due ‚Äî ma le giornate erano quattro invece di due.
-
-**La prima correzione era arrivata a destinazione, e non √® bastata.** Il deploy era in produzione da
-cinque minuti quando lo screenshot √® stato scattato (`c231094`, ore 12:36:58 UTC; screenshot alle
-12:41 UTC), e il blocco `HOW THE WEEK DIVIDES INTO DAYS` era nel prompt con dentro *"never split them
-across two days"*. Il modello l'ha scavalcato lo stesso. Va detto per intero, perch√© la conclusione
-che ne segue non √® "scriviamolo pi√π forte".
-
-**Una cosa il prompt per√≤ non ce l'aveva davvero:** il blocco stava fra i *fatti sull'atleta* e non
-fra le regole, e l'elenco intitolato "THE RULES, in the order they matter" non diceva una parola
-sull'appaiamento. Adesso √® la **regola 2b**, subito dopo quella sulle discipline permesse, perch√© √®
-la stessa classe di cosa: una dichiarazione esplicita dell'atleta, non una preferenza da bilanciare.
-
-**Ma la garanzia √® in Java, e questa √® la decisione.** In cima a questa classe c'√® gi√† scritto che √®
-l'unica funzione in cui essere scavalcati costa ‚Äî *un piano generato male viene seguito* ‚Äî e che ogni
-regola che conta ha anche un controllo dopo la risposta: le discipline non allenate, le date fuori
-settimana, i numeri impossibili. L'appaiamento era l'ultima regola che viveva solo nel prompt, ed √®
-l'unica che sia stata riferita due volte.
-
-**Spostata e non scartata**, che √® l'eccezione dichiarata alla regola di questa classe ("si scarta,
-non si ripara"). Scartare una camminata perch√© √® finita nel giorno sbagliato toglierebbe allenamento
-a chi non ha sbagliato niente. E spostarla non √® inventare: l'atleta ha detto *stesso giorno*, quindi
-la data giusta √® gi√† scritta nella sua dichiarazione e il codice la applica soltanto ‚Äî con lo stesso
-metodo (`moveSession`) che usa lui quando trascina una seduta.
-
-**Come si sceglie la data.** L'ancora √® la disciplina del gruppo con pi√π sedute, e le sue date sono
-le giornate del gruppo: √® il numero massimo, quindi ogni altro membro ci sta. A pari merito vince la
-prima dichiarata. Chi √® gi√† su una giornata del gruppo se la tiene ‚Äî e se la prende **prima** degli
-altri, altrimenti una seduta gi√† a posto verrebbe scalzata ‚Äî e chi non c'√® va sulla giornata libera
-**pi√π vicina** a dove il modello l'aveva messa, cos√¨ la spaziatura che aveva in mente si perde il
-meno possibile.
-
-**Quello che deliberatamente non fa.** Se il modello ha proposto una sola delle due discipline, non
-unisce niente e non aggiunge la seduta mancante: sarebbe questa applicazione che scrive allenamento e
-lo attribuisce al coach. Il numero di sedute √® una cosa che la quota gi√† difende; questa funzione
-sposta date e basta, e non tocca il "giorno suo" ‚Äî che con la prima correzione ha smesso di sbagliare
-(nella settimana riferita la corsa era finalmente da sola tutte e due le volte).
-
-`DeclaredPairsEndUpOnOneDayTest` ricostruisce la settimana esatta dello screenshot e sette casi
-intorno: due sedute della stessa disciplina che non devono accavallarsi sulla stessa data ‚Äî il modo
-ovvio di sbagliare questa riparazione ‚Äî l'ancora che √® la disciplina pi√π impegnata, la met√† mancante
-che non si inventa, e chi non ha dichiarato coppie e si tiene la settimana che il coach ha scritto.
-Verificato che morda: disattivata la riparazione, ne falliscono quattro.
-
----
-
-## 2026-09-12 (6) ‚Äî Tre difetti da uno screenshot: il conto, il passo, lo scorrimento
-
-### 1. "Non mi mancano due sedute di camminata, al massimo solo una"
-
-La camminata era stata fatta e **spuntata sull'agenda**, ma la riga che dice cosa manca per chiudere
-la settimana la contava ancora da fare. Il conto leggeva soltanto `activities`, cio√® quello che
-arriva da un orologio o che l'atleta inserisce come attivit√†: una seduta programmata e spuntata non
-passa di l√¨. Non contarla significa chiedere all'atleta una cosa che ha gi√† fatto ‚Äî che √® il modo pi√π
-rapido di far smettere qualcuno di spuntare le sedute.
-
-Adesso le giornate sono l'**unione** delle due sorgenti. Non ci sono doppi conteggi e non per
-fortuna: le giornate sono un insieme di date, non una somma, quindi quando una corsa arriva
-dall'orologio e chiude la seduta da sola ‚Äî cio√® sempre ‚Äî quel giorno c'era gi√† e resta uno. √à la
-stessa propriet√† per cui questo conto guarda le giornate e non le righe (*"pi√π allenamenti dello
-stesso tipo in un giorno contano come uno"*), estesa a una seconda sorgente.
-
-**I chilometri invece no, ed √® deliberato.** Una seduta spuntata a mano non porta nessuna distanza:
-`actual_km` non √® una colonna di quella tabella, √® quello che ci mette l'attivit√† che ha chiuso la
-seduta. Di una camminata spuntata e basta sappiamo che √® stata fatta, non quanto √® stata lunga, e
-inventarle una distanza per far quadrare un bersaglio in chilometri sarebbe peggio del difetto. Ne
-segue una cosa da sapere: per una disciplina misurata in chilometri, spuntare senza registrare chiude
-la giornata e non i chilometri.
-
-### 2. "Parla di 5:11 al km quando in realt√† ho corso a 4:49"
-
-Il 4:49 **era** nel prompt, giusto, calcolato in Java, lo stesso numero che l'atleta legge sulla
-scheda dell'ultima sessione. Il modello ha diviso lo stesso, perch√© da un'altra parte del prompt
-aveva una **seconda coppia distanza/durata**: la riga `-> recorded: 5,0 km, 26 min` della seduta
-programmata. Ventisei diviso cinque fa 5:12. Due strade per lo stesso numero, e ha preso quella che
-porta al numero sbagliato.
-
-E il numero sbagliato non √® un arrotondamento: il tempo trascorso comprende le pause, il passo √®
-misurato in movimento, e su cinque chilometri di gara sono quasi due minuti. Nessuna delle due cifre
-√® errata ‚Äî √® la *divisione* a non dare quella che si vede a schermo.
-
-Tre correzioni, e la prima √® la pi√π importante perch√© √® la sola che non chiede niente al modello:
-
-- `Duration: 25 minutes` si chiama **`Elapsed time: 25:55 (pauses included)`**. Chiamare la cifra con
-  il suo nome √® ci√≤ che rende le due compatibili invece che contraddittorie; "Duration" nudo era
-  l'invito a dividerlo per la distanza.
-- Accanto al passo c'√® il divieto di ricalcolarlo **con il motivo**, che √® l'unica cosa che rende una
-  regola qualcosa da capire invece che da ricordare.
-- La riga `recorded` dichiara di essere l√¨ per il confronto col **piano** e per nient'altro, e i suoi
-  minuti si chiamano `elapsed`.
-
-Generazione `g7` ‚Üí **`g8`**: una modifica al prompt non muove nessun fatto, quindi senza alzarla le
-frasi gi√† salvate restano ‚Äî compresa quella con il 5:11 dentro.
-
-### 3. "La chat permette di scorrere a destra"
-
-Il taglio c'era gi√†, ma solo sul `body`. In teoria basta ‚Äî il viewport prende l'overflow del body
-quando la radice √® `visible` ‚Äî ma quella propagazione √® garantita per `hidden` e incostante per
-`clip`, e il telefono su cui √® stato visto √® un iPhone. Adesso sta anche su `html`.
-
-`clip` e non `hidden`: `hidden` su un asse costringe l'altro a diventare un contenitore di
-scorrimento, e la chat scorre in verticale e si porta da sola in fondo alla conversazione.
-
-**E la cosa che si allargava.** Le risposte del coach sono markdown reso in HTML, quindi dentro una
-bolla pu√≤ finire una **tabella** ‚Äî che non ha nessun motivo di stare in 350 px e non si spezza come
-il testo. Era l'unico elemento producibile dal coach senza un limite di larghezza: il testo lungo
-aveva `overflow-wrap`, il codice il suo scorrimento, la tabella niente. Tagliare e basta avrebbe
-nascosto il sintomo lasciando la tabella illeggibile, quindi ha un riquadro suo con lo scorrimento
-dentro (`display: block`, che √® l'unico modo di darne uno a una tabella).
-
-### I test
-
-`ThePaceIsGivenNotDerivedTest` costruisce la gara riferita ‚Äî 5,0 km, 25:55 trascorsi, 289 s/km ‚Äî e
-legge il blocco che sarebbe arrivato al modello, invece di cercare una frase nel sorgente.
-`TickedSessionsCountTest` e le due aggiunte a `FixedZoomTest` sono letture del sorgente, e lo dicono:
-quello che difendono √® una propriet√† del testo e del foglio di stile. Tutti e tre verificati con una
-mutazione per difetto ‚Äî rimesso `Duration`, tolto il `clip` dalla radice, riportata la query su
-`activities`.
-
----
-
-## 2026-09-12 (7) ‚Äî Il passo, terza volta: la coppia divisibile era una terza
-
-**Riferito:** *"Non ci siamo"*, con la stessa frase di prima ‚Äî <i>"un buon passo medio di 5:11
-min/km"</i> ‚Äî e poi: *"Hai rotto qualcosa recentemente perch√© fino a pochi giorni fa non commetteva
-questi errori."*
-
-**Il deploy era live.** `d39a4ea` √® andato in produzione alle 21:03:45 UTC e lo screenshot √® delle
-21:07 UTC, con il commento generato alle 23:07 locali. La correzione era arrivata e non √® bastata.
-Detto per intero, perch√© la conclusione che ne segue non √® "scriviamolo pi√π forte".
-
-**Sulla regressione: cercata e non trovata.** La riga che stampa `durationMin` nell'elenco
-settimanale risale a `cb141fa`, primo settembre; il conteggio a giornate a `f6eb512`, tre settembre,
-ed era una richiesta esplicita. Nessuna delle due √® di questi giorni. Quello che √® cambiato di
-recente in quel file sono i prompt, e un prompt che cambia pu√≤ far cambiare risposta a parit√† di
-difetto ‚Äî ma il difetto era gi√† l√¨.
-
-### La terza coppia
-
-Le prime due volte avevo tolto la divisione da due posti: il blocco della seduta (`appendSession`) e
-la riga `recorded` del piano. Ce n'era un **terzo**, ed √® il pi√π esposto di tutti:
-`appendThisWeek` stampa ogni allenamento dei sette giorni come
-
-```
-- TODAY: running "Gara 5 km", 5.0 km, 26 min
-```
-
-Una distanza e una durata, **senza passo**, per ogni riga e su **ogni scheda** ‚Äî non solo su quella
-del carico. 26 √∑ 5,0 = 5:12.
-
-**E la lezione, che √® la stessa del difetto delle coppie di discipline.** Le prime due correzioni
-erano *richieste* al modello: il passo scritto di fianco, poi il divieto di ricalcolarlo. Nessuna
-delle due ha tenuto, perch√© finch√© una coppia divisibile esiste da qualche parte la divisione resta
-una strada aperta. Quindi il passo arriva fin l√¨ **dal database**: `HistoryRow` porta ora
-`avg_pace_s_km` come una colonna in pi√π, presa nella UNION dello storico (con `NULL::numeric` sul
-ramo della palestra, che un passo non ce l'ha). Non c'√® pi√π nessun posto, in tutto il prompt, con una
-distanza e una durata senza la risposta giusta di fianco.
-
-I minuti restano ‚Äî dicono quanto √® durata, che il passo non dice ‚Äî e si chiamano `elapsed`.
-
-### La frase che si contraddiceva
-
-*"Hai completato 3 delle 3 sessioni di corsa... e hai ancora 5.5 km di corsa da coprire."*
-
-Tutte e due le met√† sono vere: tre corse corte fanno tre sedute e non quindici chilometri. Ma i
-contatori stampavano **due righe per la corsa** ‚Äî `3.0 of 3.0 sessions` e `9.5 of 15.0 km` ‚Äî e niente
-diceva che sono due misure della stessa disciplina. Il modello le ha messe in una frase e il
-risultato legge come un'assurdit√†.
-
-Quali discipline compaiano due volte si conta in Java e si dichiara, con l'esempio: *meeting one and
-missing the other is NOT a contradiction*. Chiedere al modello di accorgersi che due righe parlano
-della stessa cosa √® chiedergli di dedurre, che in quella classe non gli si chiede mai.
-
-### Il test, e perch√© √® stato riscritto
-
-La prima versione leggeva il sorgente, e **passava anche dopo aver disattivato la riga che stampa il
-passo**: la stringa restava nel file. √à esattamente la trappola scritta in cima a quella classe ‚Äî
-*"due correzioni di fila sono andate in produzione senza correggere niente perch√© i test leggevano il
-sorgente invece di eseguirlo"* ‚Äî e ci sono ricascato nello stesso turno in cui la stavo correggendo.
-
-`appendThisWeek` √® ora package-private per la stessa ragione per cui lo sono `appendNotes` e
-`appendWhatWasTrained`, e il test costruisce lo storico con dentro la gara riferita ‚Äî 5,0 km, 26
-minuti trascorsi, 289 s/km ‚Äî e legge quello che uscirebbe. Verificato che morda: disattivata la riga,
-fallisce nominando il passo mancante.
-
-Generazione `g8` ‚Üí **`g9`**.
-
-### Quello che non sono riuscito a stabilire
-
-La riga diceva ancora *"2 sedute di Camminata"*. La correzione di ieri ‚Äî che conta anche le sedute
-spuntate a mano sull'agenda ‚Äî era in produzione, quindi per il database non risulta n√©
-un'attivit√† di camminata n√© una seduta programmata spuntata in questa settimana. Se la camminata √®
-stata fatta ma non registrata n√© spuntata, l'applicazione non ha modo di saperlo e la riga √®
-corretta. Non l'ho toccata: serve sapere in che giorno, per distinguere il "non risulta" dal
-"risulta e non viene contato", e sono due difetti diversi.
-
----
-
-## 2026-09-12 (8) ‚Äî Le modifiche agli obiettivi non sono retroattive
-
-**Riferito:** *"Oggi ho cambiato i miei obiettivi durante la pianificazione della settimana prossima,
-aumentando a 3 sedute di camminata, e lui lo ha applicato anche alla settimana passata seppure quella
-era pianificata con due camminate. Le modifiche agli obiettivi non devono essere retroattive."*
-
-**E spiega un numero che era rimasto senza spiegazione.** Ieri la riga diceva *"mancano 2 sedute di
-Camminata"* dove l'atleta ne vedeva al massimo una, e io avevo chiuso quel punto dicendo che per il
-database non risultava nessuna camminata. Risultava: il bersaglio era passato da 2 a 3, e 3 ‚àí 1 = 2 √®
-aritmetica giusta su una premessa sbagliata. La correzione di ieri ‚Äî contare anche le sedute spuntate
-a mano ‚Äî resta giusta, ma non era quella che serviva qui.
-
-**Il meccanismo.** `user_disciplines` tiene un valore solo per disciplina, quello di adesso, e la
-percentuale della settimana e la riga di ci√≤ che manca ci giudicavano contro la settimana **in
-corso**. Cambiare un bersaglio di mercoled√¨ riscriveva quindi il luned√¨.
-
-### Lo scatto, e perch√© solo al cambio
-
-`week_targets` tiene i bersagli in vigore all'inizio di una settimana, e si scrive **solo nel momento
-in cui cambiano**, con i valori di *prima*. Nessuna riga per una settimana significa che in quella
-settimana nessuno ha toccato niente, e allora i valori correnti *sono* quelli con cui √® stata
-pianificata. Chi non cambia mai i suoi obiettivi ‚Äî quasi tutti ‚Äî non si porta dietro nemmeno una
-riga, e una tabella vuota √® lo stato sano.
-
-Tre dettagli che decidono se funziona:
-
-- **Lo scatto si prende prima della DELETE.** `replaceAll` cancella e reinserisce: dopo la
-  cancellazione i valori di prima non esistono pi√π da nessuna parte.
-- **Solo un numero davvero diverso lo fa scattare.** La pagina obiettivi e il modulo della settimana
-  risalvano l'elenco intero a ogni salvataggio; se un risalvataggio innocuo scrivesse lo scatto,
-  fisserebbe la settimana sui valori correnti e il cambio *vero* che arriva dopo non verrebbe pi√π
-  registrato ‚Äî il difetto tornerebbe, con una tabella in pi√π. Il confronto √® sui due numeri, e le
-  distanze per valore: 15 e 15.00 sono lo stesso bersaglio.
-- **Una volta sola per settimana.** Il secondo ripensamento trova lo scatto gi√† l√¨ e non lo tocca: i
-  bersagli di una settimana sono quelli del suo luned√¨, non quelli dell'ultima volta che qualcuno ci
-  ha ripensato dentro.
-
-### Chi legge lo scatto, e chi no
-
-Due soli: la percentuale della home e la riga di ci√≤ che manca. Sono gli unici che **giudicano una
-settimana gi√† cominciata**. Il modulo, la scheda in palestra, la settimana da proporre e il contesto
-del coach vogliono sapere cosa l'atleta allena *adesso*, e per loro il valore corrente √® quello
-giusto ‚Äî un obiettivo alzato oggi deve valere da domani, che √® esattamente il senso della richiesta.
-
-Da qui i due metodi distinti, `getDisciplines` e `disciplinesForWeek`: un metodo solo che facesse la
-cosa giusta per il giudizio farebbe quella sbagliata per la pianificazione.
-
-### Quello che si √® deciso sul reset
-
-`week_targets` viene **cancellata** da un reset dell'account, mentre `user_disciplines` resta. Non √®
-un'incoerenza: le discipline sono una preferenza ‚Äî chi ricomincia la stagione vuole uno storico
-vuoto, non reinserire la propria altezza ‚Äî e questi sono una fotografia di allenamenti che dopo il
-reset non esistono pi√π. Tenerli farebbe giudicare la prima settimana dopo il reset contro i numeri di
-un atleta che ha appena azzerato tutto. Trovato da `AccountResetTest`, che cammina lo schema e chiede
-per ogni tabella nuova di decidere fra le due cose.
-
-### Le settimane passate oltre quella in corso
-
-Non si congelano, e non serve: nessuna parte dell'applicazione le giudica contro un bersaglio ‚Äî il
-grafico del volume mostra quantit√† assolute. Se un giorno qualcosa le giudicher√†, questa tabella √® gi√†
-la forma giusta per farlo, ma scriverci dentro settimane che nessuno guarda sarebbe stato lavoro per
-niente.
-
----
-
-## 2026-09-12 (9) ‚Äî Una lettura superata non si presenta come quella di adesso
-
-**Riferito:** *"Corinna ha parlare di 5:11 a km e dire che mancano due sessioni di camminata questa
-settimana."*
-
-**Aveva ragione su cosa leggeva, e quello che leggeva non era pi√π quello che l'applicazione
-pensava.** Il commento sullo schermo era datato **23:07**. Nel frattempo:
-
-| ora | cosa |
-|---|---|
-| 23:03 | deploy `g8` ‚Äî la durata si chiama tempo trascorso, divieto di dividere |
-| **23:07** | **il commento che era ancora sullo schermo**, generato su `g8` |
-| 23:17 | deploy `g9` ‚Äî il passo arriva dal database |
-| 23:41 | deploy ‚Äî gli obiettivi non sono retroattivi, cio√® il "2 sedute di camminata" |
-| 23:51 | lo screenshot, che mostra ancora quello delle 23:07 |
-
-Sopra la frase c'era *"Hybrx sta guardando‚Ä¶"* ‚Äî il rifacimento era partito ‚Äî e sotto la frase vecchia
-a grandezza naturale, con la sua ora esatta all'angolo. Tre correzioni in produzione una dopo
-l'altra e l'atleta che rilegge la stessa cosa: √® un'ora persa da tutte e due le parti, e non per un
-difetto di calcolo.
-
-**Il punto che lo rende un difetto e non un'attesa.** Il rifacimento parte <em>proprio perch√©</em> i
-fatti o la generazione del prompt sono cambiati. Nel momento in cui quella riga grigia compare,
-l'applicazione **sa gi√†** che la frase sotto √® superata. Mostrarla come se fosse quella di adesso √®
-l'unica cosa che non doveva fare.
-
-**Segnata, non nascosta.** Due frasi invece di una ‚Äî *"sta guardando"* quando sotto non c'√® niente,
-*"sta rifacendo questa lettura, qui sotto c'√® quella di prima"* quando c'√® ‚Äî e il testo vecchio
-attenuato al cinquanta per cento. Non tolto: se la chiamata fallisce, una lettura vecchia e
-dichiarata tale √® meglio di uno spazio vuoto, ed √® ancora l'ultima cosa che il coach ha detto.
-Attenuata e non sbarrata per la stessa ragione.
-
-Un solo segnale visivo oltre alle parole: la riga sopra dice gi√† a parole cosa sta succedendo, e
-sovrapporle un secondo indicatore sarebbe rumore.
-
-**Un test ripuntato.** `DashboardBoxesTest.longCommentsFold` fissava alla lettera
-`${boxAdvice.isLong()} ? ' advice-fold' : ''`, e la ternaria √® finita dentro le graffe per affiancare
-la classe nuova. Ripuntato su un pattern: quello che difende √® che sia la lunghezza a decidere la
-piega, non dove stiano le parentesi.
-
----
-
-## 2026-09-13 ‚Äî Il 500 che teneva fermo il commento, ed era mio
-
-**Riferito:** *"Male male"*, con il commento ancora datato **23:07** alle 00:38 ‚Äî un'ora e mezza dopo,
-e dopo tre correzioni spedite.
-
-**La causa, e non √® un'ipotesi: `POST /dashboard/comment/load` rispondeva 500 a ogni richiesta.**
-Preso dai log di produzione, non dedotto:
-
-```
-22:37:47  POST /dashboard/comment/load        500
-22:37:50  POST /dashboard/comment/last_session 500
-22:38:07  POST /dashboard/comment/load        500
-```
-
-```
-BadSqlGrammarException: bad SQL grammar [SELECT kind, id, started_at, label, sport,
-distance_km, duration_min, sets_done, sets_total, in_progress FROM ( ‚Ä¶ ) history ‚Ä¶]
-```
-
-**L'ho rotto io, alle 23:17.** Per portare il passo fino al prompt avevo aggiunto `pace_s_km` alle
-due met√† della UNION dello storico e dimenticato la **SELECT esterna**, che elenca le colonne una per
-una invece di usare `*`. La colonna non usciva dalla sottoquery, il mapper la chiedeva, e ogni lettura
-dello storico moriva.
-
-**E il 500 era invisibile.** HTMX non sostituisce il frammento su una risposta non-2xx: nessun errore
-a schermo, nessun testo nuovo, la riga *"sta rifacendo"* per sempre e sotto il commento delle 23:07.
-Da fuori era indistinguibile da "le correzioni non funzionano" ‚Äî che √® esattamente quello che
-sembrava, e per un'ora e mezza ho spedito correzioni che non potevano arrivare.
-
-Va detto senza attenuanti: *"Hai rotto qualcosa recentemente"* era giusto. Non era la regressione che
-avevo cercato ‚Äî quelle date le avevo controllate ed erano vecchie ‚Äî era una nuova, mia, arrivata
-mentre cercavo l'altra.
-
-**Perch√© la suite non l'ha vista.** Nessun test esegue SQL: non c'√® un database. Una query
-sintatticamente valida che nomina una colonna inesistente passa millesettecento test e fallisce solo
-davanti all'atleta. √à un buco strutturale e questa √® la prima volta che costa.
-
-`MappedColumnsExistTest` non esegue niente neanche lui, ma confronta le due liste che devono
-corrispondere: i nomi che `toRow` chiede a un `ResultSet` e i nomi che la SELECT esterna produce.
-Verificato che morda: tolta di nuovo la colonna, fallisce nominandola ‚Äî *"Colonne lette e non
-prodotte: [pace_s_km]"*.
-
-**Quello che resta da fare, e va scritto perch√© √® pi√π grande di questo difetto.** Le query JDBC di
-questo progetto non sono eseguite da nessun test. Quella appena aggiunta copre una forma di errore -
-la colonna che il mapper chiede e la SELECT non produce - e non copre le altre: un tipo sbagliato, un
-nome di tabella cambiato da una migrazione, un `AT TIME ZONE` dimenticato. La risposta giusta √® un
-database nei test (Testcontainers) e questa voce esiste anche per dire che non c'√®.
-
----
-
-## 2026-09-13 (2) ‚Äî Audit dei prompt: una forma sola di difetto, in quattro posti
-
-**Chiesto:** *"Controlla tutti i prompt e le logiche di comunicazione tra tutte le varie sezioni,
-individua incongruenze o conflitti, verificane le cause e sostituisci alla radice. Valuta e consiglia
-una riscrittura totale perch√© mi sembra si stiano sporcando troppo a forza di rimaneggiarle."*
-
-### Il difetto √® uno solo, e si √® ripresentato quattro volte
-
-Ogni difetto riferito in due giorni ha la stessa forma: **un dato con due significati, o una regola
-scritta in due posti, e la disambiguazione che vive lontano da dove il dato viene letto.** Non sono
-quattro bug, √® quattro volte lo stesso.
-
-| riferito | il dato o la regola | i due posti | chi vinceva |
-|---|---|---|---|
-| *"ha corso a 5:11 invece di 4:49"* | il passo | il passo calcolato, **e** tre coppie distanza/durata da cui si ricava | la divisione |
-| *"non considera l'insieme a"* | l'appaiamento | fra i fatti sull'atleta, ma **non** fra "THE RULES" | le regole |
-| *"la domanda finale solo sotto l'anello"* | il permesso di chiedere | regola 8c condivisa *"one question, at the end"* **e** blocco per-scheda *"do not ask"* | la regola condivisa |
-| *"conteggia le sedute di settimana prossima"* | `weekAhead()` | arriva a domenica **prossima**, e "a filtrare pensa chi legge" ‚Äî un lettore filtrava, l'altro no | chi non filtrava |
-
-**L'ultimo √® il pi√π istruttivo:** il javadoc di `weekAhead()` dichiara l'ambiguit√† per iscritto ‚Äî
-*"Which week each of these sessions belongs to is decided by whoever reads the list"* ‚Äî e nomina
-`appendPlanCoverage` come il lettore che filtra. Gli altri tre lettori non li nomina, e uno dei tre
-era quello sotto l'anello.
-
-### Le cause, verificate
-
-1. **Il prompt √® assemblato da ventuno blocchi indipendenti**, scritti in momenti diversi per
-   rispondere a segnalazioni diverse, e **niente li confronta fra loro**. `DashboardCommentService`
-   ha 2400 righe e quarantaquattro frasi imperative in maiuscolo; "la settimana" compare in
-   cinquantacinque punti, le note in cinquantadue.
-2. **Il prompt non ha un proprietario per argomento.** Nessuna riga dice "il passo si dichiara qui e
-   in nessun altro posto". Quindi ogni correzione aggiunge una frase invece di spostare un fatto, e
-   la frase nuova pu√≤ contraddirne una vecchia senza che nulla se ne accorga.
-3. **Le liste attraversano i confini di dominio senza etichetta.** `weekAhead()` porta due settimane,
-   i contatori portano due unit√† per la stessa disciplina, `HistoryRow` portava distanza e durata ma
-   non il passo. Ogni volta il significato √® nel nome del metodo o in un javadoc, mai nel dato.
-4. **Le query JDBC non sono eseguite da nessun test** ‚Äî e questo ha gi√† prodotto un 500 in
-   produzione (voce precedente).
-
-### Sostituito alla radice, in questo commit
-
-- **Regola 8c** non concede pi√π niente: dice che il permesso di chiedere lo decide *solo* il blocco
-  della scheda, e nomina il difetto che l'ha resa necessaria. Prima finiva con *"One question, at the
-  end of your sentence"*, valida per tutte le schede mentre quattro avevano il divieto.
-- **Le sedute prenotate si dividono in due elenchi**, calcolati in Java, e quello di l√† porta il
-  divieto addosso: *"NOT PART OF THIS WEEK AND NOTHING HERE IS OWED NOW"*, con le parole uscite nel
-  report (*"by today"*, *"to complete the week"*).
-- **La stessa divisione nello strumento della chat.** `getPlannedTraining` restituiva `upcoming`, un
-  elenco solo per due settimane: adesso `openThisWeek` e `bookedNextWeekNotOwedYet`. L√¨ non era
-  ancora successo niente ‚Äî √® lo stesso elenco, e aspettare che succeda non era una decisione.
-- **`addTickedByHand` aveva solo l'estremo inferiore**, difetto mio di ieri: una seduta di settimana
-  prossima gi√† spuntata avrebbe contato in questa.
-
-Generazione `g9` ‚Üí **`g10`**.
-
-### La raccomandazione, e non √® una riscrittura totale
-
-**Riscrivere tutto non risolverebbe niente**, e questa √® la parte da leggere con attenzione. Il
-codice non √® confuso: ogni blocco √® corretto, commentato, e sa perch√© esiste. Quello che manca non √®
-ordine, √® un **invariante**. Una riscrittura produrrebbe ventuno blocchi nuovi con lo stesso difetto
-strutturale, perch√© il difetto non sta nella forma dei blocchi ma nel fatto che nessuno li tiene in
-riga ‚Äî e si porterebbe via ogni riga di quei commenti, che sono l'unico posto dove √® scritto perch√©
-le cose sono come sono.
-
-La proposta √® invece un **cambio di struttura mirato**, in tre mosse, ognuna delle quali si pu√≤ fare
-da sola e si pu√≤ fermare dopo:
-
-1. **Un registro dei fatti, invece di frasi.** I blocchi non scrivono pi√π testo: dichiarano fatti
-   tipizzati (`Pace`, `WeekTarget`, `PlannedSession`, ciascuno con la sua unit√† e la sua settimana),
-   e un solo componente li rende in testo. Un fatto dichiarato due volte con due valori diventa un
-   errore di costruzione invece di una frase in pi√π.
-2. **Le finestre temporali nel tipo, non nel nome del metodo.** `weekAhead()` restituisce un elenco
-   di date nude; deve restituire due liste distinte, o una lista di sedute che *portano dentro* a
-   quale settimana appartengono. Allora dimenticarsi di filtrare non compila.
-3. **Un database nei test.** √à il buco che ha prodotto il 500, e nessuna delle due mosse sopra lo
-   copre.
-
-**Stima onesta:** la prima mossa √® la pi√π grossa ‚Äî un paio di giornate, e tocca il file pi√π delicato
-dell'applicazione. La seconda √® mezza giornata. La terza √® indipendente e le vale entrambe.
-
-**Cosa consiglio di fare per primo:** la **seconda**, perch√© √® piccola, chiude la classe di difetto
-che si √® appena ripresentata per la quarta volta, e non richiede di decidere niente sul resto.
-Nessuna di queste √® stata avviata: l'atleta ha chiesto di attendere conferma per le modifiche
-profonde, e questa voce √® la proposta, non il lavoro.
-
----
-
-## 2026-09-13 (3) ‚Äî La settimana sta nel tipo (mossa 2 dell'audit)
-
-Eseguita la seconda delle tre mosse proposte: *"le finestre temporali nel tipo, non nel nome del
-metodo"*. Scelta per prima perch√© chiude una classe di difetto ripresentatasi quattro volte senza
-chiedere di decidere niente sul resto.
-
-**Cosa c'era.** `weekAhead()` restituiva una `List<PlannedSessionView>` che copriva da oggi alla
-domenica della settimana **prossima** ‚Äî orizzonte lungo di proposito ‚Äî e il suo javadoc dichiarava
-l'ambiguit√† per iscritto: *"Which week each of these sessions belongs to is decided by whoever reads
-the list"*, nominando `appendPlanCoverage` come il lettore che filtra. I lettori erano quattro. Il
-javadoc ne nominava uno.
-
-**Cosa c'√® adesso.** `OpenSessions`, con `thisWeek()` e `nextWeek()`. Da l√¨ **non esce nessuna lista
-che contenga tutte e due le settimane senza che chi la prende lo abbia chiesto**: `all()` esiste,
-perch√© due lettori le vogliono davvero entrambe, ma ha un nome suo e si vede nel diff.
-
-**La prova che valeva la pena: il compilatore ha trovato da solo i quattro lettori.** Cambiare il
-tipo di ritorno ha prodotto quattro errori, uno per chiamante, e ciascuno ha dovuto dichiarare quale
-settimana voleva:
-
-| chiamante | cosa voleva | cosa ha dichiarato |
-|---|---|---|
-| `appendPlannedAhead` (sotto l'anello) | le due separate | `thisWeek()` e `nextWeek()` |
-| `appendPlanCoverage` | solo questa ‚Äî filtrava gi√† a mano | `thisWeek()` |
-| `getPlannedTraining` (chat) | le due separate | `thisWeek()` e `nextWeek()` |
-| `PlanProposalService` | davvero entrambe, per non riproporle | `all()`, con il perch√© scritto |
-| `scheduleContents` | entrambe, per aprire le schede citate | `all()`, con il perch√© scritto |
-
-Nessuno di questi √® stato cercato: sono comparsi come errori di compilazione. √à esattamente la
-differenza fra un'ambiguit√† dichiarata in un commento e una tolta dal tipo.
-
-**Un test ripuntato, e la garanzia √® pi√π forte di prima.**
-`CoachCoherenceTest.nextWeekDoesNotPayForThisWeek` fissava il filtro scritto a mano
-(`!session.plannedOn().isAfter(endOfWeek)`) ‚Äî cio√® difendeva che qualcuno si fosse *ricordato* di
-filtrare. Si ricordava un lettore su quattro. Adesso chiede che quel punto domandi `thisWeek()` per
-nome, e vieta `all()` l√¨: dimenticarsi di dividere non compila pi√π, e riaprire la strada sbagliata
-fallisce il test.
-
-**Le altre due mosse sono in `docs/BACKLOG.md`**, con il perch√© e cosa succede se non si fanno ‚Äî non
-in questo file, che √® un registro di decisioni prese e non di lavoro da fare.
-
----
-
-## 2026-09-13 (4) ‚Äî Il coach ha due fonti, e una gli era vietata
-
-**Riferito:** *"Le interazioni col coach AI sono troppo generiche‚Ä¶ vogliamo pi√π profondit√†, senn√≤ √®
-inutile se d√† consigli generici tipo ¬´valuta di andare da un medico¬ª"*, con accanto la risposta di un
-modello piccolo che diceva: *"correre a 4:47/km dopo soli tre mesi a 36 anni‚Ä¶ scendere sotto i 24
-minuti sui 5 km √® un traguardo che molti impiegano un anno o pi√π a raggiungere."*
-
-**La domanda posta era: riscrivere i prompt o alzare il limite di caratteri?** Il limite c'era, e non
-l'avevo visto: `max-tokens=700` e `temperature=0.3` globali, che `OneShotCoach` ‚Äî cio√® chi scrive
-tutti i commenti della home ‚Äî non sovrascriveva. Ma **non era quello a produrre il generico**: la
-risposta di Gemini sta in duecento parole e nei 700 token ci stava comoda.
-
-Erano tre righe delle regole condivise, e la terza √® quella che conta:
-
-| regola | diceva | effetto |
-|---|---|---|
-| 2 | *"Exactly one recommendation"* | una lettura non poteva avere pi√π di un punto |
-| 3 | *"Three sentences at most, and no lists"* | e la scheda sotto l'anello ne chiedeva cinque **con** i punti |
-| 1c | *"never from ones you assume are typical"* | il coach non poteva sapere cosa √® normale |
-
-**La 1c era il muro.** Un coach che pu√≤ confrontare l'atleta soltanto con se stesso non ha modo di
-dire se un risultato √® notevole, non pu√≤ avvertire di un rischio che quell'atleta non ha ancora
-incontrato, e quel che gli resta √® *"ascolta il tuo corpo"*. Non era pigrizia del modello: era una
-regola.
-
-**E la 3 era la quarta occorrenza di una forma gi√† nota** ‚Äî una regola condivisa che decide al posto
-della sezione, e la sezione che perde. Identica alla 8c sulla domanda finale, corretta ieri. Adesso
-la 3 cede il passo: *"THE SHAPE IS DECIDED BY THE SECTION, NOT HERE"*.
-
-### I tre interventi
-
-**1. I fatti che non aveva.** Il coach riceve ora l'**et√† di allenamento osservata** e la
-**progressione su ogni distanza classica**: prima volta, migliore, ultima, e di quanto √® migliorato.
-Il meccanismo dei record esisteva gi√† ‚Äî accende una coccarda nello storico ‚Äî ma un migliore da solo
-non √® una progressione: non dice di quanto n√© in quanto tempo, che sono le due cose da cui si capisce
-se un tempo √® notevole *per questa persona*. Esce cos√¨:
-
-```
-- OBSERVED training history: 96 day(s) ‚Ä¶ (about 3 month(s))
-- running 5k: 4 attempt(s). First 29:02 on 2026-06-20; best 24:05 on 2026-09-12 ‚Äî 297 second(s)
-  faster than their first
-```
-
-**Osservata, non dichiarata**, e il prompt lo dice: chi importa tre anni di Strava ne ha tre, chi apre
-l'account oggi ne ha zero anche se corre dal liceo. Presentarla come *"ti alleni da N giorni"*
-sarebbe una nostra deduzione spacciata per fatto, e il coach la ripeterebbe all'atleta come tale.
-
-**2. Le due fonti (regola 1d), e il confine.** Chiesto in questi termini: *"il coach dovr√† sempre
-commentare e consigliare basandosi su due cose: i dati dell'utente e tutto ci√≤ che pu√≤ apprendere
-dalla conoscenza pubblica"*. I dati dicono **cosa** √® successo; la conoscenza pubblica dice **cosa
-significa**.
-
-E il confine, che l'atleta ha posto subito dopo e con l'accento giusto ‚Äî *"conoscenza pubblica cio√®
-dati generici reperibili online, MAI i dati di altri utenti iscritti all'applicazione, √®
-importantissimo"* ‚Äî √® scritto per esteso e senza scorciatoie: *non i tempi di un altro atleta, non una
-media presa su di loro, non ¬´altri utenti come te¬ª, non una classifica, **nemmeno in forma anonima,
-nemmeno come numero**.* Dire solo "usa i suoi dati" non sarebbe bastato: una media su altri iscritti
-non √® il dato di nessuno in particolare, ed √® esattamente la forma in cui il divieto verrebbe
-aggirato senza accorgersene.
-
-**La garanzia per√≤ non √® la frase.** In due giorni se ne sono viste quattro scavalcate. Quella che
-tiene √® che i dati di un altro atleta **non entrino nel prompt**, perch√© ci√≤ che non c'√® non si pu√≤
-citare. `OnlyThisAthleteReachesTheCoachTest` legge tutte le query di `ActivityQueryRepository` e
-pretende che ognuna nomini `user_id`, controlla per nome le due letture nuove, e vieta qualunque
-`JOIN users` nei repository ‚Äî che √® il modo in cui i numeri di qualcun altro finirebbero in un prompt
-senza che nessuno lo voglia.
-
-**3. La forma e lo spazio.** La scheda sotto l'anello dichiara la sua forma: verdetto, poi un
-titoletto e due o tre **punti nominati** ‚Äî etichetta in grassetto e spiegazione ‚Äî e una riga di
-chiusura, sulle duecento parole. Ogni punto ha un compito: uno dice cosa significano i suoi numeri,
-uno il **meccanismo** dietro il consiglio (regola 1e, nuova), uno cosa fare o cosa guardare. *"Se ne
-hai solo due, scrivine due: un terzo punto inventato per riempire la forma √® la stessa imbottitura
-che la regola 1b vieta."*
-
-E `OneShotCoach` ha spazio e temperatura propri ‚Äî **1500 token, 0.6** ‚Äî invece del default globale,
-che resta stretto perch√© lo usano i lettori di JSON: il pianificatore e i parser delle foto devono
-essere fedeli a un numero, non creativi.
-
-### Un quinto difetto della stessa forma, trovato per strada
-
-Il coach ha scritto *"la settimana si chiude con 14.5 km di corsa"* mentre il prompt, in un altro
-blocco, gli consegnava *"running: 9.5 of 15.0 km"*. Non ha letto il totale: **ha sommato a mano le
-righe dei sette giorni**. √à il passo ricavato dividendo, con i numeri scambiati di posto ‚Äî e il
-totale c'era gi√†, ottanta righe pi√π su, esattamente come il passo c'era gi√†.
-
-Non basta che il numero esista da qualche parte: **finch√© √® ricavabile da quello che il modello ha
-sotto gli occhi, ricavarlo resta una strada aperta.** Quindi il totale sta adesso attaccato alle
-righe che lo compongono, e dice di essere lui il totale ‚Äî con il motivo: le righe sono una finestra
-mobile di sette giorni, i totali sono la settimana di calendario, e sommare le prime d√† una terza
-cifra che non √® sullo schermo di nessuno.
-
-Generazione `g9` ‚Üí **`g11`**.
-
----
-
-## 2026-09-13 (5) ‚Äî Una settimana non √® un debito, e un salto ha un motivo
-
-**Riferito, e la spiegazione era migliore di qualunque cosa avrei scritto io:** *"Un allenamento
-saltato va considerato per ci√≤ che √®, saltato, ma non necessariamente deve essere recuperato ‚Äî
-senn√≤ nella sua logica, se salto tutti gli allenamenti, domenica mi direbbe di fare tre sedute di
-palestra, sei km di camminata e venti di corsa per chiudere la settimana?"*
-
-Con la logica di ieri la risposta era **s√¨**, ed √® la conseguenza esatta di come era fatto il conto.
-
-### Il quarto stato della settimana
-
-`WeekPace` aveva tre stati e la domanda era sempre la stessa ‚Äî *quello che manca ci sta nei giorni
-che restano?* Se non ci stava, `BEHIND`, che invita a *"nominare cosa tagliare o accorciare"*.
-
-Di mercoled√¨ √® il consiglio giusto. **Di domenica sera non c'√® pi√π niente da tagliare**: la
-sottrazione non sa che giorno √®, e su una sera sola produce una lista della spesa che nessuno pu√≤
-fare e che un atleta volenteroso proverebbe a fare.
-
-Quindi `CLOSING_SHORT`: la settimana chiude sotto il bersaglio, e questo √® quello che √® successo.
-*"A MISSED SESSION IS MISSED, NOT OWED. It does not roll into tonight and it does not roll into next
-week."* Il consiglio va speso sulla settimana che comincia domani, l'unica ancora aperta.
-
-**La condizione √® stretta apposta.** `daysLeft <= 1` da solo avrebbe tolto anche il caso legittimo:
-una disciplina sola con un giorno davanti **ci sta**, ed √® l'ultima occasione, non una causa persa.
-Un test lo fissava gi√† dal giorno in cui fu scritto ‚Äî *"the last day still counts as a day"* ‚Äî e
-allargare la condizione l'avrebbe rotto, giustamente. Ora si separa sull'unica cosa che le distingue
-davvero: se c'√® ancora margine per trattare.
-
-### Il box "perch√© hai saltato?"
-
-**Chiesto:** *"quando si rileva la non esecuzione di un'attivit√† pianificata, il giorno dopo deve
-apparire un box che chiede perch√© hai saltato quell'allenamento"*, con cinque voci.
-
-Ed √® il pezzo che mancava perch√© la decisione di sopra sia una decisione e non una rinuncia: **senza
-il motivo, l'unica cosa che si pu√≤ fare di un buco √® sottrarlo.** Con il motivo le risposte giuste
-sono cinque e diverse ‚Äî una gamba dolorante non si recupera, un imprevisto forse s√¨.
-
-| voce | cosa fa |
-|---|---|
-| imprevisto | chiude la seduta, nessuna domanda: capita |
-| **la faccio un altro giorno** | **la sposta e la lascia aperta** |
-| mi sono infortunato | *"cosa ti sei fatto?"* ‚Üí nota |
-| ho deciso di non farlo | *"perch√©?"* ‚Üí nota |
-| altro | testo libero ‚Üí nota |
-
-**Spostare non √® saltare**, ed √® l'unico ramo che non chiude la seduta. Contarla come mancata direbbe
-che √® andata perduta una seduta che l'atleta ha semplicemente rimandato ‚Äî il contrario di quello che
-ha appena dichiarato scegliendo quella voce. Il vincolo in migrazione dice la stessa cosa: `MOVED`
-non √® fra i valori ammessi di `skip_reason`, cos√¨ il database non pu√≤ contenere una riga che si
-contraddice.
-
-**Il testo libero diventa una nota dell'atleta** (`SELF_REPORT`), non una colonna. √à l√¨ che il coach
-le legge gi√†, ed √® l√¨ che invecchiano e vengono rimesse in discussione dopo qualche mese: *"mi sono
-fatto male al ginocchio"* deve comportarsi come ogni altra cosa che l'atleta racconta di s√©, non come
-un'etichetta su una riga di calendario. La nota porta con s√© la disciplina e il giorno, o fra un mese
-sarebbe una frase senza appiglio.
-
-**Una domanda alla volta**, la pi√π vecchia. Tre schede aperte insieme sono un modulo, e un modulo lo
-si chiude senza leggerlo; una domanda sola si risponde. Le altre tornano domani.
-
-**Niente JavaScript per aprire le risposte**: ogni voce √® un `<details>`, e con gli script spenti la
-scheda funziona lo stesso. I margini sui figli e non `gap`, perch√© il contenuto di un `details` vive
-in una scatola anonima e `gap` separa solo il riassunto dal contenuto ‚Äî trappola gi√† scritta in
-`CLAUDE.md`.
-
-### Quello che deliberatamente non fa
-
-Non c'√® un "lascia stare". Una voce che chiude la scheda senza dire niente lascerebbe la seduta
-mancante, quindi la scheda tornerebbe domani identica: un pulsante che promette di far sparire
-qualcosa e non lo fa √® peggio della sua assenza. La risposta pi√π comune ‚Äî *"imprevisto"* ‚Äî √® un tocco
-solo.
-
-E non decide da s√© che un infortunio annulla il bersaglio: scrive la nota, e le note il coach le
-legge gi√† con la regola che *"un bersaglio che l'atleta si √® dato non √® un impegno che il suo corpo
-pu√≤ ancora mantenere"*.
-
-Generazione `g11` ‚Üí **`g12`**, che √® anche il refresh forzato di tutte le letture conservate.
-
----
-
-## 2026-09-13 (6) ‚Äî La pagina che si fermava a met√†, con stato 200
-
-**Riferito:** *"√à buggato, non carica allenamenti, non aggiorna consigli"*, con il commento fermo
-alle 03:50 e la scheda nuova che si interrompeva dopo il titolo.
-
-**Sembravano tre difetti e ne era uno solo.** Dai log, e non per deduzione: `GET /dashboard`
-rispondeva **200**, e non c'era **nessun** `POST /dashboard/comment/load`. La pagina non falliva: si
-fermava a met√†.
-
-Nel frammento nuovo il nome della disciplina era scritto come un `#{...}` **annidato dentro gli
-argomenti di un altro `#{...}`**, che non √® un'espressione valida. Thymeleaf smette di rendere l√¨
-dove la incontra, e da l√¨ in gi√π non esce pi√π niente ‚Äî compreso lo script in fondo al layout. Senza
-HTMX nessuna scheda si aggiorna, nessun commento si rigenera, e il tutto si presenta come un difetto
-del coach.
-
-**√à la forma di guasto peggiore disponibile:** nessun errore a schermo, stato 200 nei log, e tre
-sintomi che sembrano tre bug diversi. Costato una mattina, e per gran parte di essa la conclusione
-naturale era che le correzioni ai prompt non funzionassero.
-
-### Perch√© nessun test l'ha visto
-
-`MessageKeyTest` cammina i template e controlla che ogni chiave esista: qui passava, perch√© **le
-chiavi c'erano tutte**. Non era una chiave mancante, era un'espressione non valida ‚Äî e l'unica cosa
-che la trova √® **rendere il frammento**.
-
-L'infrastruttura per farlo esisteva gi√† in due test (`UnbornPlanTest`, `AppInstallTest`) e questo
-frammento non la usava. Adesso `WhyDidYouSkipItTest` lo rende con i testi veri e verifica che arrivi
-**intero**: la riga subito dopo il titolo ‚Äî quella su cui si interrompeva ‚Äî e tutte e cinque le
-risposte. Verificato che morda: rimesso l'annidamento, fallisce.
-
-E ha trovato subito un **secondo** errore nello stesso frammento, che il rendering rivela e la lettura
-no: `messageSuffix()` non esiste su `PlannedSessionView`, che chiama quel metodo `sportSuffix()`.
-
-### Una trappola vecchia, alla quarta occorrenza
-
-Correggere questo ha rotto `MessageKeyTest`, e in un modo istruttivo: il commento che spiega
-*perch√©* non si annida un `#{...}` dentro un altro deve, per forza, contenere due `#{...}`. Il test
-li leggeva come chiavi ed estraeva `"..."`.
-
-√à la trappola gi√† scritta in `CLAUDE.md` ‚Äî *"un'analisi testuale ingenua inciampa nei commenti"* ‚Äî ed
-√® la quarta volta. Il test adesso toglie i commenti prima di cercare le chiavi, come fanno gi√† gli
-altri tre che ci erano cascati.
-
-**`CLAUDE.md` ha una voce nuova** per l'annidamento, perch√© la cosa che costa non √® l'errore ma il
-modo in cui si manifesta: chi lo rif√† non cercher√† un problema di template, cercher√† un problema di
-HTMX o del coach.
-
----
-
-## 2026-09-13 (7) ‚Äî L'indolenzimento non √® un'abitudine, ed era copiato dall'esempio
-
-**Riferito:** *"Dovrebbe capire che l'indolenzimento √® dovuto all'allenamento se ieri ho fatto una
-gara di corsa (o palestra o altro)."* Il giorno dopo una gara di 5 km era comparsa, fra le note
-marcate **OSSERVATO**, la frase *"tende a riferire indolenzimento alle gambe"*.
-
-**Ha ragione due volte.** Le gambe dopo una gara fanno male a chiunque: √® quello che quella seduta fa
-alle gambe, non una debolezza di questa persona. E una nota di lungo periodo la trasforma in un
-**tratto** che il coach si porta dietro per mesi ‚Äî √® la stessa cosa che rende preziose le note vere e
-dannose quelle sbagliate.
-
-**Ma la causa era peggiore di cos√¨.** `HabitEvidence` raccoglie l'aderenza alle sedute e l'andamento
-dei chilometri, e **nient'altro**: nell'evidenza passata al modello non c'era **una sola riga**
-sull'indolenzimento. Quella frase veniva dall'**esempio scritto nel prompt**, che ne conteneva una
-quasi identica:
-
-```
-Fact: "The athlete reported soreness in the calves on 9 of the 21 days they checked in‚Ä¶"
-   -> "riferisce spesso indolenzimento ai polpacci".
-```
-
-Il modello non ha dedotto male: **ha copiato**. √à una cosa da tenere a mente ogni volta che si scrive
-un esempio in un prompt ‚Äî un esempio non insegna una forma, offre una frase.
-
-### Cosa si √® fatto
-
-- **L'esempio non c'√® pi√π.** Era l'unica sorgente possibile di quella nota.
-- **Una regola al suo posto**, con il motivo: *"SORENESS AFTER TRAINING IS NOT A HABIT, IT IS
-  PHYSIOLOGY"* ‚Äî e il divieto di scrivere di un sintomo se nessuna riga dell'evidenza lo nomina.
-- **Una guardia in Java**, `claimsSymptom(...)`, della stessa forma di `claimsSkipping(...)` ‚Äî che
-  esiste per un difetto arrivato esattamente allo stesso modo, e per la stessa ragione: togliere un
-  esempio √® una richiesta, e in questa sessione di richieste scavalcate se ne sono viste cinque.
-
-**`coversSymptoms()` oggi √® sempre falso, ed √® voluto.** Finch√© nessuno raccoglie i giorni in cui
-l'atleta ha riferito un dolore, non c'√® niente su cui fondare un'osservazione che ne parli: quindi
-ogni nota su un sintomo viene rifiutata, con la sua riga di log. Un metodo che restituisce una
-costante √® di solito codice morto; questo √® il punto unico da cambiare il giorno in cui quei giorni
-verranno raccolti davvero ‚Äî e allora la guardia si aprir√† da sola, restando la regola nel prompt.
-
-### Rifiutata, non riscritta
-
-Come per le altre guardie di questo lavoro notturno: una nota di lungo periodo sbagliata costa mesi
-di consigli costruiti su di essa, e ripararla vorrebbe dire indovinare cosa l'atleta avrebbe detto.
-
-### E il box "perch√© hai saltato?", rifinito
-
-*"Metti data, tipo logo e tipo di allenamento (esempio: corsa 06/09 5 km)."* La riga che dice di
-quale seduta si tratta ora porta l'icona della disciplina, il nome, il giorno e **la quantit√†
-prevista** ‚Äî che √® la cosa che distingue due corse della stessa settimana. La quantit√† √® quella
-pianificata: la seduta non √® avvenuta, quindi non c'√® nessun "fatto" da mostrare.
-
-E la prima voce si allinea alle altre quattro. Era un `.btn` ‚Äî centrata, maiuscoletto, larga quanto
-la scheda ‚Äî mentre le altre sono `<summary>` allineate a sinistra: a colpo d'occhio leggeva come
-l'azione principale della scheda invece che come la prima delle cinque risposte.
-
----
-
-## 2026-09-13 (8) ‚Äî Una data √® un dato, non una frase dentro una nota
-
-**Riferito con due parole:** *¬´la gara era ieri!¬ª*
-
-Il giorno **dopo** una gara di 5 km il coach aveva scritto *¬´con la gara di 5 km in arrivo, √®
-fondamentale accumulare pi√π chilometri per arrivare in ottime condizioni¬ª*. Non aveva sbagliato a
-leggere: leggeva una nota dell'atleta ‚Äî *¬´oggi ho una gara da 5 km e voglio stare sui 5:10 di
-passo¬ª* ‚Äî scritta due giorni prima.
-
-**Il difetto √® la forma del dato, non il prompt.** Una frase con dentro ¬´oggi¬ª √® vera un giorno
-solo. Le note non scadono: restano l√¨ e vengono rilette ogni mattina come se fossero di quella
-mattina. Qualsiasi regola in pi√π (¬´controlla se √® passato¬ª) avrebbe chiesto al modello di ricavare
-una differenza fra due date ‚Äî che √® il conto che sbaglia pi√π spesso, e la cosa che in questo
-progetto √® gi√† scritta come regola della casa: *non far ricavare un numero al modello*.
-
-Quindi la correzione non √® un divieto, √® un dato al posto di una frase.
-
-### Che cosa √® stato aggiunto
-
-`athlete_events` (migrazione `V77`): un giorno, un tipo, un titolo, una nota facoltativa. **Nessuna
-ora** ‚Äî ¬´la gara √® il 12 ottobre¬ª √® come la gente scrive una data importante, e un orario
-predefinito sarebbe un orario che nessuno ha scelto.
-
-Il tipo √® un enum di cinque valori e non una casella di testo, perch√© cambia cosa se ne fa il coach:
-i giorni prima di una gara si scaricano, quelli prima di un intervento no; un rientro riparte dal
-basso, una gara guarda avanti con freschezza. Quel paragrafo √® nel prompt, accanto alle righe.
-
-Sulla home, sotto ¬´inserisci attivit√† manualmente¬ª ‚Äî chiesto proprio l√¨: *¬´aggiungi un box sotto a
-"aggiungi allenamento manualmente" chiamato "aggiungi una gara o un evento" che apre calendario e
-permette di memorizzare la data precisa per un evento importante¬ª*. Stesso `<details>` del riquadro
-sopra, per la stessa ragione per cui quello √® fatto cos√¨: si apre dov'√®, non serve una pagina nuova
-e non serve una riga di JavaScript. Due comandi vicini che si comportano in modo diverso sono due
-comandi da imparare invece di uno.
-
-### Il verso del tempo √® scritto in lettere
-
-`AthleteEventService.forThePrompt` non restituisce oggetti: restituisce righe gi√† fatte.
-
-```
-- RACE "Gara 5 km" on 2026-09-12 ‚Äî ALREADY HAPPENED, 1 day(s) ago
-- RACE "Mezza di Verona" on 2026-10-12 ‚Äî UPCOMING, in 29 day(s)
-```
-
-Dare la data e lasciare che sia il modello a stabilire se √® passata √® **esattamente** il passaggio
-in cui la gara di ieri √® diventata quella in arrivo. Il conto lo fa Java, e `ALREADY HAPPENED` sta
-davanti a tutto il resto.
-
-Lo stesso vale sulla pagina: `AthleteEventView` porta `daysAway` col segno, e il foglio sceglie fra
-tre frasi gi√† scritte ‚Äî *oggi*, *fra N giorni*, *N giorni fa*. ¬´Fra 23 giorni¬ª e ¬´23 giorni fa¬ª sono
-la stessa sottrazione con il segno opposto, ed √® il segno la cosa che si era persa.
-
-### E il coach si propone di segnarla
-
-*¬´Se l'utente scrive in chat o da qualsiasi altra parte un evento particolare pianificato, il coach
-deve proporsi di aggiungerlo al calendario o chiedergli se vuole aggiungerlo lui.¬ª*
-
-Nuovo strumento `proposeAthleteEvent`, con lo **stesso contratto proponi-conferma** di tutto il
-resto: prepara, mostra il riassunto, e la riga la scrive `confirmPendingChange` dopo un s√¨
-dell'atleta. Non √® prudenza generica ‚Äî una data che l'atleta non ha confermato √® una data che il
-modello ha dedotto, e una gara dedotta cambia la settimana di qualcuno.
-
-Due limiti, in Java e non nel prompt:
-
-- **il passato non si propone.** Una data gi√† trascorsa raccontata a voce √® un ricordo, non un
-  appuntamento;
-- **la finestra in avanti √® la stessa della home** (`DAYS_AHEAD`, sei mesi), ed √® una costante sola.
-  Due numeri per la stessa finestra sono due numeri che un giorno divergono, e il giorno in cui
-  divergono il coach propone una gara che la home non mostrerebbe.
-
-Dove il coach non ha strumenti ‚Äî la frase sotto l'anello, le schede ‚Äî il prompt gli dice l'altra
-met√†: se l'atleta nomina una gara e fra le righe non c'√®, **non sa quando √®**, lo dice invece di
-indovinare, e gli suggerisce di segnarla.
-
-### Quello che non √® stato fatto
-
-Le note gi√† scritte non vengono lette per estrarne date. Sarebbe una passata di modello su tutto lo
-storico di ogni atleta per ricavare appuntamenti che nessuno ha confermato, cio√® il difetto di
-partenza a rovescio: date dedotte invece di date lette male. Chi ha una gara segnata la segna, o
-gliela propone il coach la prossima volta che ne parla.
-
-`ADVICE_GENERATION` sale a **g13**: il prompt cambia, nessun fatto si muove, quindi senza lo scatto
-le frasi gi√† scritte sarebbero rimaste combacianti e chi una data l'ha segnata non avrebbe visto
-cambiare niente.
-
-### Due test che hanno morso mentre si scriveva questo
-
-`ConfirmDialogTest` ha trovato il modulo che toglie una data **senza** `data-confirm`: cancellava al
-primo tocco. Aggiunto, con la domanda che nomina la gara ‚Äî ¬´sei sicuro di voler togliere ¬´Mezza di
-Verona¬ª dal calendario?¬ª ‚Äî come vuole la regola che ogni conferma nomini il suo oggetto.
-
-E `ThePaceIsGivenNotDerivedTest.theGenerationWasRaised` fissava la stringa `g12`: falliva al primo
-scatto successivo, su una modifica che con il passo non c'entrava niente. **Un test che si rompe da
-solo √® un test che si aggiusta cancellandolo**, ed √® il modo in cui una regola scritta una volta
-sparisce. Riscritto per leggere il numero e chiedere che sia *almeno* 12 ‚Äî da l√¨ in avanti sale e
-basta.
-
----
-
-## 2026-09-13 (9) ‚Äî La striscia dice dove sta la gara, e il commento sotto se ne va
-
-Quattro richieste guardando la home, tutte sulla stessa carta.
-
-### ¬´Rendi evidente dove ho fissato un evento¬ª
-
-Le date segnate esistevano da un'ora e si vedevano in un posto solo: il riquadro in fondo che le
-elenca. Ma una gara di domenica cambia il mercoled√¨, e la striscia della settimana ‚Äî che √® la prima
-cosa che si guarda aprendo l'applicazione ‚Äî non aveva modo di dirlo: sette colonne tutte uguali.
-
-Adesso la colonna che porta una data segnata si accende, e cos√¨ fa la casella del mese
-(*¬´anche l√¨ evidenzia dove ho fissato un evento¬ª*).
-
-**Il secondo colore del marchio, non l'accento.** Il rosa qui dentro vuol dire *allenamento*: √® la
-spunta, il bordo del giorno fatto, il riempimento della casella occupata, il numero delle sedute. Una
-data segnata √® un'altra famiglia di cose ‚Äî non √® una seduta e non si spunta ‚Äî e darle lo stesso rosa
-la farebbe leggere come una seduta in pi√π. √à la stessa divisione che le icone fanno gi√† altrove.
-
-**Composto nel controller, non nel servizio.** `PlannedSessionService` legge le sedute; le date
-segnate sono un'altra tabella, che la home ha gi√† letto per il suo riquadro. Farle rileggere l√¨
-dentro sarebbe stata una seconda interrogazione per un contorno colorato, e avrebbe legato l'agenda
-al calendario in un punto in cui non hanno niente da dirsi. Quindi `withEvents(...)` sta sui due DTO
-e le compone chi possiede tutte e due. Sulla home la lettura √® **una sola** e serve tre cose: il
-riquadro, le colonne e il promemoria.
-
-### Il collegamento rapido al mese
-
-*¬´Vicino alla settimana di allenamento metti un collegamento rapido al calendario del mese.¬ª* In
-cima alla carta, e punta all'ancora della griglia e non alla cima della pagina dell'agenda: un
-collegamento che scarica una pagina e la lascia scorrere dall'inizio √® un collegamento a cui bisogna
-credere.
-
-E la carta si chiamava *¬´In programma oggi¬ª*, che aveva smesso di essere vero: dentro ci sono sette
-colonne di settimana, la prossima seduta e adesso la prossima data segnata. Rinominata
-**¬´Programma settimanale¬ª** guardandola.
-
-### La frase cancellata con una croce
-
-*¬´Elimina il commento sotto al calendario e sostituiscilo col reminder del prossimo evento
-salvato‚Ä¶ l'utente vede gi√† cosa manca e cosa no.¬ª*
-
-La frase era *¬´per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di Camminata,
-1 seduta di Palestra¬ª*, ed √® la stessa cosa detta due volte: le sette colonne sopra portano gi√† la
-spunta, la croce, la disciplina e i chilometri previsti di ogni giorno. Quella riga li rileggeva e
-li risommava in prosa ‚Äî lo stesso contenuto nella forma che si legge pi√π lentamente, sotto la forma
-che si legge senza leggere.
-
-Al suo posto va la cosa che le colonne **non possono** dire: quanto manca alla prossima data
-segnata. La striscia mostra sette giorni; una gara pu√≤ essere fra cinque mesi.
-
-`nextWorkout.gaps()` **resta e non √® codice morto**: √® quello che il coach legge in
-`appendPlanCoverage` e in `PlanProposalService` per sapere cosa manca davvero alla settimana. Qui
-smette solo di essere stampato ‚Äî ed √® il motivo per cui il test che lo sorveglia guarda il template
-e non il DTO.
-
-### Il formato della colonna, copiato dal campione
-
-Arrivato un disegno: sette lettere in fila ‚Äî L M M G V S D ‚Äî e sotto i cerchi. Manubrio, scarpa,
-manubrio con un puntino accanto, scarpa, **11**, scarpa, **13** cerchiato. *¬´Copiamo queste icone e
-il formato con giorno e numero del giorno nel mese, crea un'icona simile per camminata.¬ª*
-
-**Il cerchio e la spunta sono diventati la stessa cosa.** Prima erano due segni: un cerchio con
-dentro una spunta o una croce e, sotto, le icone delle discipline. Il cerchio diceva se il giorno era
-andato, le icone cosa c'era, e per leggere una colonna bisognava metterli insieme da s√©. Adesso il
-cerchio dice tutte e due ‚Äî dentro la disciplina, e il riempimento cosa ne √® stato: pieno se fatta,
-contornato se deve ancora arrivare, rosso se √® saltata.
-
-Niente si √® perso nel cambio, ed √® la cosa da controllare quando si tocca questa striscia: il giorno
-saltato resta rosso, la disciplina non fatta resta barrata, i chilometri previsti restano scritti
-sotto. Le righe che ripeterebbero **solo** l'icona gi√† disegnata nel cerchio non si stampano pi√π ‚Äî
-sarebbe la stessa cosa due volte a due misure.
-
-**Il numero del giorno del mese** sta dove il cerchio sarebbe vuoto. Sette lettere dicono che giorno
-della settimana √® e non dicono quale: aprendo la home di gioved√¨ si leggeva ¬´GIO¬ª e per sapere se era
-il 10 o il 17 bisognava andare da un'altra parte.
-
-**E la lettera del giorno √® tornata in cima.** Era gi√† salita una volta ed era stata rimessa sotto,
-perch√© allora il cerchio conteneva una spunta uguale per tutti e sette e la lettera era l'unica cosa
-che diceva quale giorno si stesse guardando. Adesso il cerchio contiene la disciplina, quindi √® lui
-la cosa da leggere e la lettera intesta la colonna. La decisione √® cambiata perch√© √® cambiato quello
-su cui si fondava.
-
-**Le due scarpe sono lo stesso disegno.** Non lo erano: la corsa aveva una scarpa che partiva da
-x=8, la camminata un'altra pi√π larga e pi√π bassa che partiva da x=4. Due disegni diversi per due cose
-parenti, e dentro due cerchi da diciassette pixel si leggevano come due oggetti che non c'entrano
-niente.
-
-### Le icone: due tentativi a mano, poi ricalcate dai file
-
-Sono arrivati dei ritagli, uno alla volta, con la stessa richiesta: *¬´rifalla identica cos√¨¬ª*. Le ho
-ridisegnate a mano due volte, e sono venute male tutte e due le volte. Il verdetto √® stato
-*¬´le icone sono orribili¬ª*, ed era giusto: il manubrio in diagonale usciva come un papillon e la
-scarpa come una macchia.
-
-**Il difetto non erano le coordinate, era il metodo.** Scrivere a memoria i numeri di un `path` √®
-disegnare a occhi chiusi. E ha la stessa forma di un difetto che questo progetto conosce gi√† ‚Äî il
-test che *legge* il sorgente invece di *eseguirlo* ‚Äî perch√© nel diff non si vedeva niente di strano:
-venti numeri plausibili, commenti che spiegavano una geometria ragionevole, e una sagoma illeggibile
-a schermo.
-
-Poi sono arrivate le immagini, senza copyright, con la richiesta di usarle *¬´identiche 1:1¬ª*. Quindi
-non sono state ridisegnate: sono state **tracciate**. Il contorno dei pixel d'inchiostro, semplificato
-con Ramer‚ÄìDouglas‚ÄìPeucker e riportato in un riquadro `0..24`, poi riletto a schermo ‚Äî in Chromium,
-dentro una finta striscia con i suoi cerchi ‚Äî prima di entrare nel file. √à il motivo per cui i numeri
-nei tre `path` non somigliano a niente di scritto a mano: non lo sono.
-
-**La regola generale, che vale oltre le icone:** quando il risultato √® qualcosa che si *guarda*, la
-verifica √® guardarlo. Il browser c'√®, e renderizzare costa meno di due giri di correzioni alla cieca.
-
-Le tre sagome sono la scarpa da corsa, il manubrio e due impronte ‚Äî la palestra √® passata per un
-bicipite prima di tornare a un manubrio, questa volta ricalcato invece che disegnato. Sono **piene e
-non a contorno**,
-uniche nel file: `fill="currentColor"` invece di `stroke`, con `evenodd` per i buchi. Il colore lo
-prendono comunque da chi le contiene, che √® la regola che tiene insieme la raccolta.
-
-La camminata √® passata da una scarpa a due impronte. Cambia l'oggetto, non il significato, ed √® la
-sagoma che √® stata scelta ‚Äî con una ragione che si vede solo alla misura giusta: dentro il cerchio da
-trenta pixel due impronte si riconoscono, mentre una scarpa piatta accanto a una scarpa inclinata no.
-Era esattamente il difetto delle due versioni disegnate a mano.
-
-**Il margine negativo, per due delle tre.** Il riquadro `0..24` inscrive la sagoma nel suo lato
-lungo, e due di queste sono larghe e basse ‚Äî le impronte in diagonale, il manubrio con la barra
-orizzontale. A parit√† di riquadro coprono meno inchiostro della scarpa e nella fila pesano
-visibilmente meno, quindi sono tracciate con `pad` negativo, cio√® lasciate sconfinare un po'. √à una
-correzione che si vede solo mettendo le tre icone in fila e guardandole ‚Äî che √® il punto di tutta
-questa sezione.
-
-### E le icone non si ripetono pi√π due volte
-
-*¬´Non ha senso ripetere due volte le stesse icone.¬ª* Sotto il cerchio passava una riga per ogni
-disciplina del giorno, icona compresa ‚Äî quindi un marted√¨ di sola corsa disegnava la scarpa nel
-cerchio e la stessa scarpa cinque pixel pi√π gi√π, a due misure, per dire una cosa sola. Su sette
-colonne erano sette ripetizioni.
-
-La divisione ora √® netta, e vive in `Day.primary()` / `Day.others()` invece che in una condizione nel
-template:
-
-- **il cerchio disegna la prima**, e sotto di essa restano solo i chilometri ‚Äî senza la sua icona,
-  che √® l√¨ sopra. I chilometri sono ci√≤ che il cerchio non pu√≤ dire: *¬´Corsa¬ª* il marted√¨ e *¬´Corsa¬ª*
-  la domenica erano la stessa parola per sette chilometri e ventuno;
-- **le altre passano per intero**, icona compresa, perch√© quelle il cerchio non le ha disegnate. Il
-  puntino in alto a destra dice che ce n'√® un'altra; qui si scopre quale.
-
-Il barrato di una disciplina non fatta resta in tutti e due i posti: nel cerchio per la prima (che
-diventa rosso), nella riga per le altre.
-
-### I tre stati del cerchio, con tre mezzi diversi
-
-*¬´Attivit√† programmate icona bianca senza sfondo, effettuate icona nera in cerchio colorato con
-piccola spunta verde in basso a destra, non effettuate in grigio barrate.¬ª*
-
-Erano tre gradazioni della stessa cosa: cerchio pieno, cerchio contornato, cerchio rosso. Si
-distinguevano solo confrontandoli fra loro, quindi una colonna da sola non diceva niente ‚Äî bisognava
-guardare tutte e sette per capire cosa fosse una. Adesso ognuno usa un mezzo diverso: **il pieno**
-dice fatto, **il niente** dice da fare, **la riga addosso** dice saltato. Una colonna si legge senza
-guardare le altre sei.
-
-**Il nero dell'icona fatta √® `--on-accent`, non un nero scritto a mano.** Quel token vuol dire ¬´il
-colore che si legge sull'accento¬ª: con il rosa √® nero, che √® quello che √® stato chiesto, e su una
-tavolozza con l'accento scuro diventa chiaro da solo invece di sparire.
-
-**Il rosso se n'√® andato da tutt'e due i posti** ‚Äî il cerchio e le righe sotto ‚Äî e anche dal bordo
-della tessera. Una seduta saltata √® una cosa che non c'√® stata, non un errore, e il rosso qui dentro
-√® il colore con cui si dice che qualcosa √® andato storto. Un contorno d'allarme attorno a un'icona
-grigia sarebbero due frasi diverse sullo stesso giorno.
-
-**La sagoma √® pi√π spenta della riga che la taglia**, e non √® un dettaglio estetico: al primo tentativo
-avevano lo stesso grigio e il barrato spariva. Con il manubrio spariva del tutto, perch√© √® largo e ha
-gi√† una barra orizzontale in mezzo ‚Äî la riga cadeva esattamente sopra quella. Si vede solo
-renderizzando; √® la stessa ricetta che le righe sotto il cerchio usavano gi√†.
-
-### Un difetto trovato mentre si spostava un test
-
-Cancellare la frase rendeva morte `week.verdict.left*`, e con loro `WeekVerdictWordingTest`, che
-sorveglia un difetto vero: *¬´restano 1 sedute¬ª*, segnalato in produzione con uno screenshot.
-
-**Cancellare il test insieme alle chiavi era la mossa sbagliata disponibile.** Quel difetto non √® una
-propriet√† di quella frase, √® una propriet√† di ogni frase che conta qualcosa. Spostandolo si sono
-trovate due frasi vive con esattamente lo stesso errore:
-
-- **¬´fra 1 giorni¬ª**, che il promemoria nuovo avrebbe stampato il giorno prima della gara ‚Äî cio√® il
-  giorno in cui quella riga la si guarda di pi√π;
-- **¬´Corsa 1 sedute¬ª**, nel riassunto che il coach mostra prima di cambiare un bersaglio
-  settimanale, per chiunque si alleni una volta a settimana in una disciplina.
-
-Tutte e due corrette con il `choice` format, nel bundle e non in Java: l'accordo √® una propriet√†
-della lingua, non dell'aritmetica.
-
----
-
-## 2026-09-13 (10) ‚Äî Le date diventano note, le discipline prendono un volto
-
-### Qualsiasi evento programmato crea una nota
-
-**Riferito guardando l'elenco delle note:** *¬´la programmazione di una gara non ha creato una nota a
-riguardo, quindi il coach non ne tiene conto probabilmente. Qualsiasi evento programmato deve creare
-una nota.¬ª*
-
-La prima met√† dell'osservazione era sbagliata e la seconda giusta, e vale la pena tenere le due
-separate. Il coach **ne teneva conto**: `appendTheDatesTheyMarked` mette le date segnate nel prompt
-di ogni scheda, gi√† contate in giorni. Ma non si vedevano da nessuna parte, e **una cosa che
-l'applicazione sa e non mostra √® indistinguibile da una che non sa**: l'atleta ha guardato dove si
-guarda ‚Äî l'elenco delle note ‚Äî e non c'era. Questo √® un difetto anche quando il dato c'√®.
-
-Adesso segnare una data scrive anche una nota `SELF_REPORT`. Non √® solo una ricevuta: entra nella
-memoria semantica, quindi il coach la ritrova anche cercando (*¬´cosa mi ha detto sulle gare¬ª*), dove
-il blocco del prompt copre solo la finestra dei sei mesi.
-
-**Con il giorno scritto dentro, per esteso.** √à la stessa regola da cui nasce tutta questa funzione:
-una nota che dicesse *¬´ha una gara fra quattro giorni¬ª* sarebbe vera un giorno solo e poi resterebbe
-l√¨ a mentire ‚Äî il difetto di partenza, rifatto. Scritta con la data, invecchia dicendo la verit√†.
-
-**La nota non viene cancellata quando si toglie l'evento**, ed √® una decisione: dice che il 17/09 una
-gara era in programma, che √® un fatto su ci√≤ che l'atleta aveva deciso e non smette di esserlo.
-Cancellarla vorrebbe dire cercarla per contenuto, cio√® legare due cose che vivono per conto loro. Chi
-non la vuole pi√π ha il ¬´dimentica¬ª in fondo alla riga.
-
-### Quattro icone nuove, e un difetto nel tracciatore
-
-Bilanciere (palestra), kettlebell (CrossFit e Hyrox), scarponcino (trail e trekking), nuotatore.
-Ricalcate dalle immagini come le altre.
-
-**Il tracciatore aveva un difetto che si √® visto subito perch√© stampa il numero di anse:** un PNG con
-lo sfondo trasparente, convertito direttamente in grigi, d√† nero dove non c'√® niente ‚Äî 559 anse per un
-manubrio invece di cinque. Adesso `trace_icon.py` compone sul bianco prima di sogliare. Senza quel
-numero stampato il difetto sarebbe arrivato fino allo schermo, ed √® il motivo per cui vale la pena
-stamparlo.
-
-La palestra √® alla terza sagoma ‚Äî manubrio disegnato a mano, bicipite, e adesso bilanciere. Le prime
-due volte la colpa √® stata del disegno a mano, non della scelta.
-
-### Il nuoto torna fra le discipline
-
-*¬´Aggiungilo alla selezione discipline e obiettivi.¬ª* Era stato tolto con una ragione scritta:
-*¬´nothing downstream could do anything useful with them ‚Äî no schedule to write for a swim, no
-distance to compare¬ª*. Quella ragione √® cambiata per met√†. Non c'√® ancora una scheda da scrivere per
-una vasca, ma **le sedute a settimana si contano per qualsiasi disciplina** ‚Äî √® la correzione fatta
-quando un corridore con ¬´15 km a settimana¬ª risultava allo 0% ‚Äî quindi chi dichiara due vasche adesso
-le vede nella percentuale e nella striscia come chiunque altro.
-
-**La bicicletta resta fuori**: nessuno l'ha chiesta, e un elenco cresce meglio una riga alla volta.
-
-### Le icone accanto a ogni scelta
-
-*¬´Affianca tutte le icone alla disciplina nella sezione di selezione delle attivit√† che utente allena
-e obiettivi.¬ª* Sulle discipline (pagina obiettivi e passo di configurazione, perch√© √® la stessa
-domanda fatta due volte nella vita di un account) e sugli obiettivi.
-
-Per gli obiettivi l'icona si ricava **dalla categoria**, non da un elenco di sedici righe: corsa e
-palestra sono gi√† divise cos√¨, e una seconda divisione sarebbe libera di smettere di combaciare con la
-prima. Due eccezioni, entrambe con una ragione: CrossFit e Hyrox prendono il kettlebell perch√© sono
-gare a s√© ‚Äî si allenano in palestra, ma dare loro il bilanciere le confonderebbe con la palestra e
-basta.
-
-**Il peso non ha icona, di proposito.** Perdere o prendere peso non √® un attrezzo n√© un gesto, e
-l'unica sagoma disponibile ‚Äî una bilancia ‚Äî direbbe ¬´pesati¬ª, che √® un'altra cosa.
-
----
-
-## 2026-09-13 (11) ‚Äî La spunta su ci√≤ che √® stato fatto, e le date si correggono
-
-### ¬´Non saltata¬ª non vuol dire ¬´fatta¬ª
-
-*¬´Tutte le attivit√† eseguite devono avere spunta.¬ª* Sembra una modifica al foglio di stile ed √® una
-modifica al dato: la striscia sapeva solo se una disciplina era **saltata**, e ¬´non saltata¬ª copre
-due cose diverse ‚Äî una seduta fatta e una ancora da venire. Una spunta sulla seconda sarebbe
-l'applicazione che si prende un allenamento che non √® successo.
-
-Quindi `Sport` ha due campi, `missed` e `done`, e non uno negato. √à il tipo di difetto che sarebbe
-passato per mesi: **su una settimana gi√† trascorsa i due significati coincidono**, e si vede solo
-guardando una colonna di domani. `WeekAtAGlanceTest` lo tiene fermo con i tre casi affiancati.
-
-La spunta √® **senza pastiglia verde** ‚Äî *¬´togli il pallino verde e mettici la spunta nera/bianca in
-base alla palette¬ª*. Il verde era l'unico della striscia e proprio per questo tirava l'occhio pi√π
-della sagoma che accompagnava: sette pastiglie verdi in fila si leggevano prima delle sette
-discipline, che sono la cosa per cui la striscia esiste. `--ink` √® letteralmente ¬´nera/bianca in base
-alla palette¬ª: √® il colore del testo, quindi gira da solo fra i due temi senza due regole da tenere
-in pari.
-
-### La spunta: allineata, pi√π grossa, fuori dalla sagoma
-
-Tre correzioni di fila sulla stessa cosa, e tutte e tre hanno lasciato una regola nel foglio.
-
-**¬´Qua le spunte allineate.¬ª** Le due spunte ‚Äî quella del cerchio e quella della disciplina sotto ‚Äî
-cadevano a un pixel l'una dall'altra. La causa non era lo scostamento ma la scatola: un elemento
-posizionato si ancora al *riquadro interno* del genitore, e il cerchio ha un bordo da 1,5px mentre la
-voce sotto non ce l'aveva. Due scatole larghe uguali con due riquadri interni diversi. Adesso la voce
-porta lo stesso bordo, trasparente. **Misurato, non guardato**: a occhio un pixel non si vede, e
-qualcuno l'avrebbe ¬´corretto¬ª spostando una spunta di mezzo pixel invece di pareggiare le scatole.
-
-**¬´Si sovrappone al cerchio e alle icone.¬ª** Era appoggiata sul bordo del cerchio e ne copriva un
-pezzo; sulle impronte ‚Äî che sono due forme staccate ‚Äî ne nascondeva una intera. Il cerchio √® inscritto
-nel suo riquadro, quindi l'angolo in basso a destra √® vuoto: spostandola di poco meno di un quarto del
-diametro esce dall'arco e resta dentro la colonna.
-
-**Le misure sono frazioni, non pixel.** `--week-disc` e `--week-icon` stanno sulla colonna, e spunta,
-sagoma dentro il cerchio e scostamenti si ricavano da l√¨. Cambiare il diametro adesso si porta dietro
-tutto; con quattro numeri sparsi, cambiarlo vuol dire ritrovarne quattro e dimenticarne uno. **Lo
-scostamento orizzontale √® lo stesso per tutte e due le spunte** ‚Äî √® quello che le tiene allineate ‚Äî e
-solo la misura del segno cambia, perch√© cambia la sagoma che accompagna.
-
-**Il contorno √® `--bg` con `paint-order: stroke fill`.** `--bg` √® il fondo della pagina, quindi sempre
-l'opposto di `--ink`, che √® il colore della spunta: un contorno che si rovescia insieme al segno che
-contorna. `paint-order` mette il bordo dietro il riempimento ‚Äî senza, un contorno da un pixel su un
-segno da tredici se ne mangia i tratti sottili e la spunta diventa un blocchetto.
-
-### Via i chilometri da sotto le colonne
-
-*¬´Togli km e minuti da sotto le attivit√† nella settimana rapida, quelle info le vede direttamente
-dall'ultima attivit√† o dallo storico.¬ª*
-
-Erano stati chiesti proprio l√¨ ‚Äî *¬´nelle corse ci va messo quanti km sono previsti¬ª* ‚Äî e la ragione
-era buona: allora la colonna portava il **nome** della disciplina, e ¬´Corsa¬ª il marted√¨ e ¬´Corsa¬ª la
-domenica erano la stessa parola per sette chilometri e ventuno. Poi la colonna √® diventata una sagoma
-dentro un cerchio: la cifra sotto non disambigua pi√π niente, e la striscia dice COSA e SE, non QUANTO.
-
-Il campo `km` √® uscito da `Sport` insieme alla riga che lo stampava: un dato che nessuno legge √® un
-dato che il prossimo che lo trova rimette a schermo credendo di correggere una dimenticanza.
-
-### Le date si correggono, non solo si cancellano
-
-*¬´Gli eventi pianificati devono essere modificabili e/o eliminabili.¬ª* Si poteva solo togliere e
-riscrivere, che per una data sbagliata di un giorno √® battere di nuovo tutto ‚Äî e chi la corregge
-arrivando dal calendario ci arriva proprio perch√© la data non torna.
-
-**La correzione riscrive anche la nota**, e non √® un dettaglio: la nota porta la data dentro ‚Äî √®
-quello che le permette di invecchiare dicendo la verit√† ‚Äî quindi una data corretta e una nota vecchia
-sarebbero due risposte diverse alla stessa domanda, con il coach che legge la pi√π sbagliata delle due.
-
-### La stella, e la casella che porta all'evento
-
-*¬´Nel calendario del mese metti icona della stella in colore evidenziato per la data dell'evento.
-Anche toccando dal calendario del mese deve aprirmi un form per modificare o cancellare un evento.¬ª*
-
-Il puntino diceva ¬´qui c'√® qualcosa¬ª senza dire cosa, e nella stessa casella c'√® gi√† un altro pallino
-‚Äî quello che conta le sedute. Due punti di due colori in un quadratino da quaranta pixel sono due
-cose da imparare; una stella e un numero sono due cose che si riconoscono. La stella sta **fuori dal
-flusso**, in alto a sinistra: in fila con il numero lo spingeva fuori centro, e il numero √® la cosa
-per cui la casella esiste.
-
-**La stella √® calcolata, non ricalcata**, ed √® l'unica sagoma di quel file che lo sia: cinque punte
-sono dieci vertici alternati fra due raggi, cio√® trigonometria. I numeri si verificano a mente ‚Äî a
-differenza di una scarpa, che √® esattamente il motivo per cui le altre vanno tracciate.
-
-Una casella con una data segnata porta **all'evento** e non al modulo delle sedute: un giorno con una
-gara sopra, toccato, non sta chiedendo di programmare un allenamento. **Vale anche all'indietro**,
-dove per le sedute non si pu√≤ andare: non si programma nel passato, ma una gara di ieri si corregge
-eccome ‚Äî √® proprio il caso in cui la data era sbagliata.
-
-### Il calendario sale in cima all'agenda
-
-Chiesto indicando il punto. Stava in fondo, attaccato al modulo di inserimento, e i due si tenevano
-per mano: si tocca un giorno, il modulo si apre su quel giorno. Da allora il calendario ha smesso di
-essere l'antiporta di quel modulo ‚Äî porta il conto delle sedute di ogni giorno e la stella delle date
-segnate, cio√® **√® diventato la mappa del mese**, e una mappa si guarda prima di scendere nei
-dettagli. Il legame regge: toccare un giorno libero porta ancora al modulo, con il giorno gi√† dentro.
-
-
----
-
-## 2026-09-13 (12) ‚Äî La data segnata ha una disciplina, e il promemoria porta dov'√® utile
-
-### Il promemoria apre il modulo, non il calendario
-
-*¬´Cliccando il reminder dell'evento sotto la settimana deve aprirmi direttamente il form di modifica
-‚Äî ora apre il calendario e devo ripremere la data.¬ª* Portava alla griglia del mese, da cui bisognava
-ritrovare la casella e premerla di nuovo. Un promemoria che si tocca sta chiedendo di *quella* cosa,
-e la cosa che si fa a una data segnata √® correggerla.
-
-### La disciplina, su tre tipi e non su cinque
-
-*¬´Aggiungi un menu solo per gara test e rientro per selezionare la disciplina cos√¨ che appaia
-l'icona (stesso colore della stella) nella settimana rapida.¬ª*
-
-√à il **solo** la parte che decide il progetto. Una gara, un test e un rientro sono sempre *di*
-qualcosa; un intervento chirurgico non √® di una disciplina, e ¬´altro¬ª per definizione non si sa. Una
-colonna obbligatoria avrebbe costretto a inventare una disciplina per un'operazione al menisco, e
-quella sarebbe finita disegnata nella striscia come se ci fosse da allenarsi. Quindi `V78` la aggiunge
-**nullabile**, e le righe scritte prima restano a nulla: nessuno pu√≤ indovinare per loro, e si
-correggono dal modulo ‚Äî che √® la cosa aggiunta poco fa.
-
-**La regola sta nell'entit√†, non nel modulo.** `AthleteEvent` azzera la disciplina quando il tipo non
-ne ha una, in costruzione e in correzione: cambiare una gara in un intervento la toglie. Lasciarla al
-modulo avrebbe voluto dire che una corsa resta attaccata a un'operazione appena qualcuno cambia il
-tipo, e la striscia la disegna.
-
-**Il menu c'√® sempre nel markup**; `app.js` lo nasconde per i due tipi che non lo prevedono. Senza
-script resta visibile e il modulo funziona lo stesso, perch√© il server ignora comunque la disciplina
-su quei tipi. √à la regola della casa ‚Äî *un campo che esiste solo con lo script √® un campo che non
-esiste* ‚Äî e qui ha anche il vantaggio che la copia della regola nel JavaScript non pu√≤ fare danni:
-quella nasconde un campo, l'altra decide cosa si salva.
-
-**L'icona nella striscia porta il colore della stella, non quello degli allenamenti.** √à tutta la
-differenza fra le due cose: una gara di domenica non √® una seduta programmata per domenica, e con lo
-stesso rosa si leggerebbe come un allenamento in pi√π da fare ‚Äî il contrario di ci√≤ che dice.
-
-**Il coach riceve la disciplina** nella riga dell'evento: *¬´una gara¬ª* e *¬´una gara di nuoto¬ª*
-chiedono due settimane diverse, e il titolo ‚Äî ¬´10k Manesseno¬ª ‚Äî non lo dice a chi non conosce la
-corsa. Il coach invece **non la sceglie** quando propone una data in chat: la si aggiunge dal menu,
-dove c'√® l'atleta a saperlo, e una disciplina indovinata dal modello finirebbe disegnata nella
-striscia come un fatto.
-
-### ¬´Chiedi una settimana¬ª scende sotto il calendario
-
-Chiesto indicando i due blocchi. √à l'ordine in cui le due cose si leggono: il calendario dice com'√®
-messo il mese ‚Äî quali giorni sono pieni, dove sta la gara ‚Äî e chiedere una settimana al coach √® la
-decisione che si prende **dopo** aver guardato.
-
----
-
-## 2026-09-13 (13) ‚Äî La barra ridisegnata, e l'agenda smette di mostrare il passato
-
-### La barra in fondo
-
-*¬´Un po' pi√π raffinata e meno AI generated, in stile dinamico con box pi√π squadrato e inclinato
-cos√¨ /, fagli prendere tinta della palette, dagli un po' pi√π di profondit√†, il microfono inglobato
-dentro e lascialo a risalto.¬ª*
-
-Era una pastiglia bianca galleggiante con un cerchione rosa sopra: la forma che esce per prima da
-qualunque generatore, e il cerchio che sfondava il bordo la faceva leggere come due oggetti messi uno
-sull'altro invece di un comando solo.
-
-**L'inclinazione la disegna uno pseudo-elemento, non la barra.** La prima versione applicava `skewX`
-alla barra, e un test l'ha fermata: un `transform` su un elemento fisso lo consegna al compositore, e
-i browser mobili lo riposizionano in ritardo durante lo scorrimento ‚Äî la barra balla. Adesso
-`.bottom-bar` non ha n√© sfondo n√© transform: la superficie inclinata, con bordo e ombre, √®
-`::before`, che non √® fisso e non consegna niente a nessuno.
-
-**La tinta viene dall'accento**, non da un rosa scritto a mano: `color-mix` fra accento e fondo della
-barra, quindi rosa col rosa, verde col verde, e sulle tavolozze quasi grigie resta quasi grigia da
-sola, senza un caso particolare.
-
-**La profondit√† √® in tre strati** ‚Äî una luce sottile sul bordo alto, un'ombra corta che la stacca dal
-fondo, una lunga che la solleva. Una sola ombra grande fa una macchia; tre fanno un oggetto.
-
-**Il microfono √® dentro e porta l'inclinazione della barra**, mentre il microfono disegnato dentro di
-lui si raddrizza. Non √® pi√π grosso degli altri: √® l'unico pieno, l'unico con la tinta dell'accento e
-l'unico con un'ombra sua, e quelle tre cose insieme lo staccano pi√π di quanto facessero venti pixel di
-sporgenza. Un tasto dritto su una barra storta si legge come due oggetti ‚Äî il difetto di partenza.
-
-**Il test ha ripescato la trappola dei commenti**, per l'ennesima volta e ancora su una verifica di
-*assenza*: cercava `transform` nel blocco della barra e trovava il commento che spiega perch√© l√¨
-dentro non ce ne pu√≤ essere uno.
-
-### E poi invertita, accorciata e alzata
-
-Tre correzioni sulla stessa barra, tutte dallo schermo.
-
-**Pi√π corta**, perch√© *¬´sbava gli angoli sul bordo dello schermo¬ª*. Non era la larghezza: √®
-l'inclinazione. Uno `skew` non allarga la scatola, sposta gli angoli ‚Äî a otto gradi su un blocco alto
-sessanta pixel l'angolo in basso a sinistra e quello in alto a destra escono di circa quattro pixel
-per parte, e con dodici pixel di margine arrivavano al bordo. Ora ventidue.
-
-**Invertita:** *¬´barra colore pieno, icona microfono attenuato¬ª*. Prima il tasto era l'unica cosa
-accesa su una barra pallida; adesso √® l'unica cosa spenta su una barra accesa. Stacca uguale ‚Äî √®
-sempre l'unico diverso ‚Äî e la barra ha smesso di essere un contorno per diventare l'oggetto. Le icone
-prendono `--on-accent`, che √® per definizione ¬´il colore che si legge sull'accento¬ª e resta leggibile
-anche sulle tavolozze con l'accento scuro. L'ombra del tasto √® tornata scura: un tasto chiaro
-incassato in una superficie accesa proietta ombra, non luce.
-
-**Alzata di sei pixel, e il ¬´salva¬ª con lei.** I due numeri si muovono insieme: quel pulsante
-galleggia sopra la barra, e alzare solo la barra gliela porterebbe addosso. Da 12/96 a 18/102, con lo
-stesso stacco ‚Äî che √® la cosa che il test sorveglia davvero.
-
-### L'agenda non mostra pi√π il passato
-
-*¬´Non mostrare mai attivit√† programmate, eseguite, saltate o scadute in giornate antecedenti la data
-odierna nella sezione attivit√† programmate, sono inutili.¬ª*
-
-**Questa scelta era gi√† stata fatta e ribaltata**, dopo un *¬´NO!¬ª* la cui ragione √® ancora scritta nel
-codice: una griglia che scorre non ha dentro una settimana, e chi guardava di sabato non vedeva le
-quattro sedute che l'avevano fatta. Vale la pena dire perch√© stavolta regge, invece di far sembrare
-che si oscilli.
-
-**√à cambiato cosa c'√® intorno.** Allora quella griglia era l'unico posto dove una settimana si vedeva
-intera. Adesso la settimana sta sulla home ‚Äî sette colonne con spunte e croci ‚Äî e sopra la lista c'√®
-il calendario del mese col conto delle sedute di ogni giorno. Il bilancio ha due posti suoi, e questa
-pagina √® tornata a essere quello che il suo titolo dice: le attivit√† **programmate**, cio√® quelle su
-cui si pu√≤ ancora fare qualcosa. Un marted√¨ passato non si pu√≤ n√© spostare n√© annullare: √® una riga
-che occupa spazio e rifiuta ogni gesto.
-
-**E si √® portata via un pezzo di macchina.** Le righe dei giorni passati mostravano anche gli
-allenamenti fatti senza essere stati programmati ‚Äî servivano perch√© altrimenti dicevano ¬´riposo¬ª su
-un giorno in cui l'atleta aveva corso. Tolte le righe, √® caduta la ragione: non c'√® pi√π nessun giorno
-passato a cui mentire. Quindi se ne sono andati insieme la query, il tipo che ne portava i risultati,
-il markup e la copia. Un pezzo tenuto ¬´per sicurezza¬ª √® un pezzo che qualcuno rimette a schermo
-credendo di riparare una dimenticanza.
-
-**Se un giorno il bilancio sparisse da quei due posti, la griglia andrebbe fatta ripartire dal
-luned√¨.** √à scritto anche nel codice, accanto al ciclo.
-
-### Cancellare non riporta in cima
-
-*¬´Quando elimino qualcosa non deve riportarmi in cima alla schermata.¬ª* Spostare, saltare ed
-eliminare tornavano a `/planned` e basta: chi cancellava la terza seduta del gioved√¨ si ritrovava la
-presentazione della pagina e doveva riscendere. Adesso si riatterra sull'ancora della lista, e lo
-stesso vale per il riquadro delle date sulla home.
-
-Non ricrea la posizione esatta ‚Äî per quella servirebbe ricordarsi lo scorrimento, cio√® uno script e
-uno stato in pi√π ‚Äî ma riporta al blocco giusto, che √® la differenza fra ¬´riprendo da dov'ero¬ª e
-¬´ricomincio da capo¬ª. Il messaggio resta in cima, dov'√® sempre stato: √® un avviso che sparisce da
-solo, e inseguirlo con l'ancora vorrebbe dire portare l'atleta a guardare una cosa che sta per
-andarsene invece della lista che ha appena cambiato.
-
----
-
-## 2026-09-13 (14) ‚Äî L'heap ha un tetto suo, e il limite del container non √® la bolletta
-
-*¬´Hai modo di collegarti a Railway e fare un'analisi per capire se c'√® qualche falla di memoria? Con
-un solo utente attivo questo √® il consumo a met√† mese.¬ª* $4.14 a met√† mese, di cui $3.96 di memoria e
-$0.17 fra CPU e rete.
-
-### Non √® una perdita, ed √® la prima cosa da dire
-
-Guardato prima di toccare qualsiasi cosa, perch√© ¬´consuma tanto¬ª e ¬´perde memoria¬ª si somigliano solo
-da lontano e portano a due riparazioni diverse. Le misure dicevano tutte la stessa cosa:
-
-- due ore campionate ogni 60 secondi sono **piatte**: 121 campioni fra 0.498 e 0.525 GB;
-- il **minimo** dei sette giorni (0.45 GB) sta **sotto** il valore di adesso ‚Äî una perdita non
-  scende;
-- medie e massimi **calano** man mano che la finestra si stringe, cio√® il passato era pi√π alto del
-  presente;
-- le cache Caffeine sono tutte limitate, il servizio di carico √® a zero, il database √® a ~0.07 GB.
-
-Una falla avrebbe una pendenza. Qui non c'√® nessuna pendenza: c'√® un soffitto alto e una JVM che lo
-riempie perch√© nessuno le ha detto di non farlo.
-
-### Il difetto era `MaxRAMPercentage`, che √® l'impostazione ¬´giusta¬ª
-
-`-XX:MaxRAMPercentage=55` √® la risposta consapevole del container, ed √® quella che si trova
-cercando. Il suo guaio √® che lega l'heap a un numero **che si cambia da un'altra parte**: su un
-container da 8 GB la JVM aveva diritto a 4.4 GB, e quando il limite √® passato da 8 GB a 4 GB l'heap
-si √® dimezzato senza che nessuno toccasse una riga. Un parametro che cambia da solo quando qualcuno
-regola un cursore nel pannello non √® un parametro, √® una coincidenza.
-
-E la memoria che la JVM si prende Railway la fattura davvero: fattura l'**occupato**, non il tetto.
-Quindi il tetto era la bolletta.
-
-Adesso il `Dockerfile` scrive `-Xmx512m`, un numero che sta accanto al codice e si cambia con un
-commit. Con lui:
-
-- `-XX:G1PeriodicGCInterval=300000`, perch√© l'applicazione √® ferma per gran parte della giornata e
-  senza una raccolta periodica G1 non ha mai l'occasione di **restituire** l'heap al sistema
-  operativo. Senza questo, un tetto pi√π basso si limiterebbe a tardare il problema;
-- `-XX:MinHeapFreeRatio=10` / `-XX:MaxHeapFreeRatio=25`, che dicono alla JVM di tenersi stretta
-  invece di conservare spazio libero per comodit√†;
-- `-XX:+ExitOnOutOfMemoryError`, perch√© un container che muore e riparte √® meglio di
-  un'applicazione viva che ha smesso di rispondere.
-
-### Il limite del container va nell'altra direzione, e serve dirlo
-
-Il consiglio che avevo dato per primo era di stringere anche il limite del container a 1 GB. Era
-sbagliato, e lo era in un modo istruttivo: **abbassare il limite non toglie un byte dalla fattura**,
-perch√© non √® il limite a essere fatturato. Il risparmio sta tutto nell'`-Xmx`; il limite decide solo
-a che punto il processo viene ucciso.
-
-Una volta capito questo, la scelta si ribalta: se √® una rete di sicurezza, va messa **larga**, non
-stretta. Fuori dall'heap vivono metaspace, stack dei thread, buffer nativi e il codice compilato, e
-l√¨ passano anche una foto da 25 MB e un import FIT grosso. Un soffitto a 1 GB su un heap da 512 MB
-sarebbe abbastanza vicino da trasformare uno di quei momenti in un OOM kill **che sembra una falla e
-non lo √®** ‚Äî cio√® esattamente la diagnosi da cui siamo partiti, ma questa volta creata da noi. Il
-valore √® **2 GB**: quattro volte l'heap, lontano abbastanza da stare zitto, vicino abbastanza da
-fermare una fuga vera.
-
-### Quello che deliberatamente non √® stato fatto
-
-- **Non √® stato messo un tetto pi√π basso di 512 MB** sperando in un altro risparmio. Il picco
-  osservato nelle 24 ore era 1.46 GB con il soffitto vecchio, ma quello √® un picco *permesso*, non
-  *necessario*; 512 MB √® un'ipotesi da verificare sul campo, ed √® il motivo per cui
-  `ExitOnOutOfMemoryError` c'√®: se √® troppo stretto lo si scopre subito e rumorosamente, invece che
-  come lentezza inspiegabile.
-- **Il limite del container non √® stato cambiato da qui.** Gli strumenti disponibili in questa
-  sessione non lo espongono (`update-service` non tocca `limitOverride`), quindi resta un gesto da
-  fare nel pannello Railway; √® scritto in `DEPLOYMENT.md` con il valore.
-- **Non √® stato aggiunto niente per ridurre la memoria per atleta**, perch√© non √® l√¨ che cresce: la
-  JVM, Tomcat, un pool fisso a 10 e cache limitate non dipendono dal numero di iscritti. Quello che
-  cresce per atleta √® la spesa OpenAI, che su questa fattura non c'√®.
-
----
-
-## 2026-09-13 (15) ‚Äî Un istante solo, e tutti i coach lo leggono
-
-Quattro difetti in una sera, riferiti con cinque schermate, tutti con la stessa radice: **il coach
-non sapeva che giorno fosse, e non guardava il calendario dell'atleta.**
-
-- *¬´Domani, la priorit√† √® arrivare fresco per la gara di 10 km¬ª* ‚Äî con la gara segnata a calendario
-  per il **20 settembre**, sette giorni dopo.
-- In chat, cinque minuti pi√π tardi: *¬´hai in programma di fare un'altra corsa prima della gara di
-  domenica?¬ª* Due coach, due date, la stessa ora.
-- Poi ha proposto di **aggiungere al calendario** una gara che era gi√† a calendario.
-- Nel riquadro nutrizionale, **alle 22:09 di domenica**: *¬´ci sono ancora un paio di sessioni da
-  completare questa settimana‚Ä¶ per le tue prossime uscite.¬ª*
-
-### Venti letture dell'orologio, e nessuna dichiarata
-
-Costruire un prompt chiamava `clock.today(userId)` e `clock.zoneOf(userId)` in **venti punti
-diversi**, uno per blocco, ognuno con la sua lettura dell'orologio di sistema e la sua
-interrogazione al database per il fuso. Venti risposte che di solito coincidono ‚Äî e che a
-mezzanotte, o fra due prompt scritti a cinque minuti l'uno dall'altro, non coincidono pi√π.
-
-Il guaio pi√π grosso non era la coincidenza: era che **nessuna delle venti era dichiarata come *il*
-riferimento**. Non c'era un posto dove qualcuno potesse sbagliare una volta sola. Un coach che
-sbaglia data su una carta e la indovina su un'altra √® peggio di uno che sbaglia su tutte e due,
-perch√© nessuno dei due errori si nota.
-
-Adesso c'√® `AthleteNow` ‚Äî fuso, data e ora in un valore ‚Äî letto **una volta** da `AthleteClock.now()`
-all'inizio della richiesta e passato a tutto il resto. Da l√¨ in gi√π nessun blocco ha pi√π un orologio
-da interrogare. √à anche pi√π economico: quindici interrogazioni al database in meno per prompt, tutte
-sulla stessa riga.
-
-L'ora √® troncata al minuto. I secondi non decidono niente e rendono due prompt costruiti a un secondo
-di distanza due testi diversi ‚Äî cio√® impossibili da confrontare, che √® il modo in cui si scopre cosa
-√® cambiato quando il coach dice una cosa strana.
-
-### Il blocco che viveva dentro una superficie
-
-Le date segnate erano un **metodo privato** del servizio che scrive i riquadri della home. Quindi le
-leggevano quei cinque e nessun altro coach: la chat non le ha mai avute. Non sapeva n√© quando fosse
-la gara n√© che esistesse, e ha fatto la cosa che fa un coach senza calendario ‚Äî ha chiesto.
-
-Il testo sta ora in `MarkedDates`, che √® una classe, e lo leggono tutti e due. Con due frasi nuove,
-una per difetto riferito:
-
-- **il conto dei giorni batte qualunque parola**: ¬´fra 7 giorni¬ª non √® ¬´domani¬ª, e se nomini un
-  giorno lo prendi dalla data sulla riga;
-- **sono gi√† nel loro calendario**: non chiedere di aggiungerne una che √® nell'elenco. Essere
-  richiesti due volte si legge come un'applicazione che non sta dietro.
-
-Alla chat √® arrivato anche il **programma della settimana**, giorno per giorno. Senza, a ogni domanda
-sulla settimana doveva indovinare cosa fosse previsto ‚Äî ed √® precisamente la domanda che ha fatto.
-
-### ¬´Ancora da venire¬ª alle dieci di sera
-
-Questo non era un errore di ragionamento, era **una contraddizione nel prompt**. `TrainingWeekPosition`
-diceva gi√† *¬´√® tardi, quello che non √® stato allenato oggi probabilmente non lo sar√†¬ª*. La tabella
-della settimana, venti righe pi√π sotto, marcava la domenica `STILL TO COME` e chiudeva con *¬´today is
-not skipped either until the day is over¬ª*. Fra le due il modello ha scelto quella attaccata alla
-riga del giorno, che √® la scelta ragionevole: √® pi√π specifica.
-
-La causa √® che la tabella riceveva una **data** e non un **istante**: una data non sa che ore sono,
-quindi la domenica restava ¬´ancora da venire¬ª fino a mezzanotte. Adesso riceve `AthleteNow`, la riga
-di oggi diventa `TODAY, AND THE DAY IS ALL BUT OVER` dopo le 19, e quando √® l'ultimo giorno della
-settimana compare in fondo alla tabella il divieto esplicito: *non dirgli che ha sedute da completare
-questa settimana, perch√© quel che resta sono ore e non giorni.*
-
-La soglia delle 19 √® **una costante sola** (`TrainingWeekPosition.EVENING_BEGINS`), usata da entrambe
-le frasi. Erano due 19 in due classi diverse: il giorno in cui qualcuno ne avesse spostato uno, il
-prompt sarebbe tornato a contraddirsi, e il difetto sarebbe stato ricreato da una modifica che
-sembrava innocua.
-
-### La data in cima alla home
-
-*¬´Metti in alto in homepage la data corrente.¬ª* Sotto il saluto, attenuata, sopra l'anello. Serve a
-due lettori: all'atleta, perch√© la settimana di allenamento finisce domenica notte e sapere che
-giorno √® cambia come si legge il resto della pagina; e a chi indaga, perch√© √® **lo stesso valore** che
-entra nei prompt ‚Äî `CurrentAthlete.now()`, una lettura per richiesta. Se un giorno il coach
-sbagliasse ancora data, quella riga dice subito se ha sbagliato lui o se l'applicazione intera crede
-di essere in un altro giorno. Una seconda lettura dell'orologio per la pagina sarebbe innocua il 99%
-delle volte e sbagliata a mezzanotte, cio√® proprio nell'unico momento in cui qualcuno la guarderebbe.
-
-Il testo si compone in Java (`AthleteNow.readable`): il nome del giorno della settimana √® una
-conversione, e qui le conversioni si fanno in Java e si consegna la risposta.
-
-### Quello che deliberatamente non √® stato fatto
-
-- **I due totali diversi per la stessa settimana ‚Äî 14,5 km alle 22:02 e 19,4 km alle 22:07 ‚Äî non
-  sono stati inseguiti.** Sono due letture dello stesso database a cinque minuti di distanza, e
-  senza sapere quale query ha risposto cosa qualunque correzione sarebbe una scommessa. Adesso c'√®
-  di che indagare: l'istante √® unico e stampato in cima alla pagina, quindi se si ripresenta si sa
-  almeno che non √® la data a divergere. Resta aperto.
-- **`GymCoachPrompt` e gli altri prompt non-allenanti non hanno ricevuto il blocco.** Un lettore di
-  foto di un pasto non ha bisogno di sapere quando √® la gara, e ogni blocco si paga a ogni chiamata.
-  La regola √®: lo riceve chi consiglia, non chi legge.
-- **Non √® stato toccato `DashboardCommentService` nella sua struttura.** Resta la voce 1 del
-  backlog ‚Äî ventuno blocchi indipendenti che nessuno tiene in riga ‚Äî e questa correzione ne √® la
-  quinta occorrenza, come quella voce prevedeva. Passare l'istante a mano √® la riparazione minima;
-  il registro dei fatti tipizzati √® ancora la riparazione giusta.
-
----
-
-## 2026-09-13 (16) ‚Äî La barra ha un fianco, e la legenda parla per icone
-
-### Lo spessore
-
-*¬´Rendiamo la barra tridimensionale aggiungendo uno spessore sfalsato di 45 gradi con colore a
-contrasto.¬ª*
-
-√à un'**estrusione**, non un'ombra, e la differenza sta in un numero: raggio di sfocatura **zero**.
-Una sfocatura, per piccola che sia, la rif√† ombra; il bordo netto √® tutto ci√≤ che distingue ¬´questa
-scatola ha uno spessore¬ª da ¬´questa scatola √® appoggiata su qualcosa¬ª. Le due ombre morbide che
-c'erano restano dov'erano, dietro: sono la distanza dallo schermo, che √® un'altra cosa.
-
-Offset uguale sui due assi ‚Äî che √® cosa vuol dire 45 gradi ‚Äî **verso l'alto a sinistra**, e non in
-basso a destra come vorrebbe un manuale. La barra √® fissata a diciotto pixel dal bordo inferiore: uno
-spessore verso il basso finirebbe fuori dallo schermo, e uno spessore tagliato a met√† √® peggio di
-nessuno spessore.
-
-Lo spessore √® di **quattro pixel**, ridotto da sette guardandolo: *¬´un po' meno spessore sulla
-bar¬ª*. A sette il fianco competeva con la faccia ‚Äî una barra alta sessanta pixel con sette di
-spessore su due lati legge come due oggetti impilati invece che come uno solo con un bordo.
-
-**E la prima versione era una copia, non un fianco.** Un solo `box-shadow` sfalsato disegna una
-seconda barra dietro la prima: dove il bordo √® dritto assomiglia a uno spessore, ma **dove il bordo
-curva le due sagome si staccano** e restano due monconi, uno in alto a destra e uno in basso a
-sinistra. Segnati in rosso su uno screenshot: *¬´unisci gli angoli e dai un po' di ombreggiatura al
-bordo curvo per farlo sembrare solido¬ª*. Non era un difetto di misura ‚Äî quattro pixel invece di sette
-li rendevano pi√π piccoli, non li toglievano.
-
-Adesso lo spessore √® **spazzato**: quattro copie a un pixel l'una dall'altra invece di una sola a
-quattro. Il passo √® abbastanza corto che le sagome si toccano sempre, anche lungo le curve, quindi la
-loro unione √® un volume continuo e gli angoli si chiudono da soli ‚Äî √® la stessa cosa che fa
-un'estrusione vera, una faccia trascinata lungo una direzione, scritta con gli strumenti che ci sono.
-
-E **l'ombreggiatura √® quella che lo rende solido**: ogni passo √® pi√π scuro del precedente, dal
-contrasto pieno accanto alla faccia fino a met√† strada verso il nero sul fondo. √à come un fianco vero
-prende la luce, pi√π chiaro dove affaccia e pi√π scuro dove rientra. Con un colore piatto restava una
-striscia; con la sfumatura diventa uno spigolo.
-
-Il colore a contrasto √® **`--accent-2`**, il secondo colore della tavolozza dell'atleta ‚Äî lo stesso
-che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e stonato
-sulle altre nove; questo √® per costruzione il colore che sta bene accanto all'accento, e cambia con
-lui. Stesso ragionamento dell'icona dell'evento nella striscia della settimana.
-
-Sta su `::before` come tutto il resto della decorazione, perch√© **la barra non pu√≤ avere un
-transform**: la consegnerebbe al compositore, che i browser mobili riposizionano un fotogramma tardi
-durante lo scorrimento. Il vantaggio secondario √® che lo spessore eredita lo skew della faccia, ed √®
-proprio quello che lo fa leggere come un solido invece che come una seconda barra dietro la prima.
-
-Renderizzato e guardato prima di committare, come vuole la regola della casa per tutto ci√≤ che si
-guarda.
-
-### La legenda per icone
-
-*¬´Sostituisci le scritte corsa palestra camminata con una legenda con le icone delle discipline
-allenate coi rispettivi colori, come √® sotto.¬ª*
-
-¬´Come √® sotto¬ª √® la chiave della richiesta: sotto ogni colonna del volume settimanale quelle icone
-c'erano gi√†, in quei colori. Erano la stessa cosa disegnata due volte in due modi, e la versione a
-parole chiedeva di imparare una traduzione che l'altra non chiedeva.
-
-**Il nome resta per chi non vede l'icona**, in `.sr-only`: testo vero per un lettore di schermo e
-niente per gli altri. Un `title` su uno `span` ‚Äî che √® quello che c'era ‚Äî non √® una descrizione, √® un
-suggerimento del browser.
-
-**E resta visibile per chi un'icona non ce l'ha.** Le sagome sono cinque ‚Äî corsa, palestra,
-camminata, trekking, nuoto ‚Äî e la bicicletta √® dichiarabile e non ne ha una. `icons.html` per un nome
-che non conosce non disegna niente, di proposito: sotto una colonna va benissimo, perch√© la barra
-sopra dice gi√† tutto, ma in una legenda sarebbe un buco ‚Äî una riga di sola icona, senza icona, √® una
-riga invisibile, e la legenda √® l'unico posto dove quel colore viene spiegato. Quindi chi non ha una
-sagoma tiene la parola. Non √® un ripiego: una legenda mista si legge lo stesso, una legenda con un
-buco non si legge affatto.
-
-L'elenco delle discipline con icona √® scritto in Java e **tenuto in riga da un test**
-(`SportIconsExistTest`), perch√© sono due elenchi della stessa cosa: chi aggiunge una sagoma senza
-nominarla lascia una parola dove poteva esserci un disegno, chi la nomina senza disegnarla rimette il
-buco, e nessuna delle due cose fallisce da sola.
-
-### La trappola della precedenza, ottava volta
-
-`th:if` e `th:replace` sullo **stesso** `th:block`: l'inclusione vale 100 e la condizione 300, quindi
-l'inclusione parte per prima e la condizione non decide niente ‚Äî senza errori. Scritta cos√¨ e presa
-in fallo da `FragmentPrecedenceTest` nella stessa sessione in cui era stata scritta. La condizione va
-su un blocco esterno, ed √® esattamente quello che dice la riga in `CLAUDE.md` che esiste da cinque
-occorrenze.
-
----
-
-## 2026-09-13 (17) ‚Äî Una luce sola, e tutto il resto viene dietro
-
-*¬´Fai un test di UI: dai un offset con ombra a tutti i box in app per farli sembrare superfici
-solide rialzate di 4px.¬ª* E, sulla barra in fondo: *¬´non va ancora bene, sembra ancora appiccicata l√¨
-e non una superficie solida rialzata ‚Äî come fosse un render deve avere sfumature e lievi ombre.¬ª*
-
-### Il difetto era la luce, e veniva da due posti
-
-La barra aveva il fianco **in alto a sinistra** ‚Äî quindi una luce da in basso a destra ‚Äî e le ombre
-che cadevano **verso il basso** ‚Äî quindi una luce dall'alto. Nessun oggetto reale fa cos√¨, e l'occhio
-se ne accorge molto prima di saper dire perch√©: smette di leggere un volume e legge un contorno.
-
-√à il motivo per cui le due correzioni precedenti non avevano risolto. Ridurre lo spessore da sette a
-quattro pixel, e poi spazzarlo per chiudere gli angoli, erano due riparazioni giuste su un oggetto
-che restava impossibile: **nessuna misura raddrizza una luce incoerente.**
-
-Adesso la luce √® una sola, **dall'alto a sinistra**, la stessa per le carte e per la barra, e ogni
-pezzo √® una conseguenza invece che una scelta di gusto: il fianco passa in basso a destra (il lato in
-ombra), le ombre cadono in basso a destra, la faccia schiarisce verso l'alto a sinistra, il filo
-chiaro sta sul bordo superiore e quello scuro su quello inferiore. Anche il tasto del microfono, che
-√® l'unico oggetto sopra la barra: due oggetti sullo stesso piano con due soli diversi sono la cosa
-che fa leggere una scena come un collage.
-
-### Tre strati di ombra, non uno
-
-Vale per ogni riquadro dell'applicazione, ed √® ci√≤ che distingue un oggetto sollevato da un
-rettangolo con una macchia sotto. Un'ombra sola grande e sfocata ‚Äî che √® quello che c'era, `0 10px
-34px` ‚Äî dice *¬´c'√® del buio qui sotto¬ª* e **non dice a che altezza sta la cosa**: la sfocatura larga √®
-la stessa a quattro millimetri e a quattro centimetri.
-
-- **Il contatto**, corto e quasi netto: l'ombra che un oggetto proietta dove quasi tocca. √à questa a
-  dichiarare i quattro pixel, perch√© √® l'unica la cui distanza si legge.
-- **La propria**, media, gi√† sfumata: il corpo dell'ombra.
-- **L'ambiente**, larga e leggera: la luce diffusa che arriva da tutto il resto.
-
-Pi√π un filo chiaro **dentro** il bordo superiore, che √® lo spessore del bordo che prende luce ‚Äî non un
-alone ‚Äî e una sfumatura a 168 gradi invece che a 180, perch√© una sfumatura perfettamente verticale su
-un oggetto illuminato di sbieco si legge come colore e non come superficie.
-
-Le caselle dentro una carta si sollevano **di meno**: sono appoggiate sulla carta e non sulla pagina,
-e dargli la stessa ombra le farebbe galleggiare alla stessa altezza di ci√≤ su cui poggiano. La
-gerarchia di altezza √® la gerarchia che c'√® gi√†.
-
-In modalit√† chiara gli stessi tre strati, molto pi√π leggeri: un'ombra che regge sul nero diventa una
-macchia sporca sul bianco. Renderizzate e guardate tutte e due, ingrandite sulla barra ‚Äî che √® dove
-stavano i difetti delle due volte precedenti, e dove a dimensione normale non si vedevano.
-
----
-
-## 2026-09-13 (18) ‚Äî Ogni riquadro √® una tessera, e il fianco √® del suo colore
-
-*¬´Tutti i riquadri devono avere ombre e uno spessore del loro stesso colore, come fossero tessere di
-un domino.¬ª* Cerchiati sullo schermo: le colonne della settimana, i due promemoria, le caselle
-dell'ultima seduta, le due caselle del carico.
-
-### L'esempio del domino √® anche la regola fisica
-
-Ed √® quella che mancava: **il fianco di una tessera non √® di un altro colore**, √® la stessa materia
-vista dove prende meno luce. Un fianco colorato diversamente si legge come un bordo disegnato ‚Äî che √®
-letteralmente cos'era la barra in fondo prima di questa passata, e il motivo per cui sembrava
-appiccicata l√¨ invece che appoggiata sopra.
-
-Quindi il colore non sta nella ricetta: sta in **`--solid`**, che ogni riquadro imposta con la propria
-faccia. Una variabile dentro una variabile si risolve sull'elemento che la *adopera*, non su
-`:root`, quindi la stessa riga produce un fianco grigio su una carta e un fianco rosato sul
-promemoria dell'evento senza una seconda regola. Il giorno con una data segnata ha la faccia tinta e
-quindi il fianco tinto ‚Äî che √® tutto il senso della cosa.
-
-Due dettagli che si sbagliano da soli, e sono scritti accanto al codice:
-
-- **`--solid` √® il colore che il riquadro ha dove il fianco lo incontra**, cio√® il fondo della
-  sfumatura e non la cima. Con la cima, la tessera si stacca dal proprio spessore di un tono.
-- **Un fondo velato su trasparente non √® un colore.** I due promemoria hanno lo sfondo
-  `color-mix(‚Ä¶ , transparent)`: dare quello a `--solid` darebbe un fianco che non c'√®. Il colore vero
-  √® la velatura posata sulla carta, e va scritto per esteso.
-
-### Tre misure, perch√© le scatole non sono tutte alte uguale
-
-Quattro pixel su una carta, tre su una casella dentro la carta, **due** su una colonna della
-settimana ‚Äî che √® larga una quarantina: un fianco da quattro sarebbe un decimo della faccia, e un
-fianco pi√π grosso della faccia non √® una tessera, √® un cuneo.
-
-La rampa scurisce progressivamente (90% ‚Üí 62% della faccia) perch√© un fianco piatto resta una
-striscia ed √® la sfumatura a farne uno spigolo. In modalit√† chiara la rampa √® **molto pi√π corta**
-(95% ‚Üí 81%): su una faccia bianca il 62% verso il nero √® un grigio medio, il fianco peserebbe pi√π
-della tessera, e una tessera il cui spessore √® pi√π scuro del piano su cui poggia non si legge come
-sollevata ‚Äî si legge come un buco.
-
-Spazzato e non copiato, in basso a destra come ogni ombra della pagina, per le ragioni gi√† scritte
-nella voce (17): un passo per pixel chiude gli angoli da solo, e una luce sola per tutta
-l'applicazione √® ci√≤ che impedisce alla scena di leggersi come un collage.
-
----
-
-## 2026-09-13 (19) ‚Äî L'aspetto metallico, e il fianco nero della barra
-
-### Un metallo non ha un colore, ha una curva di luce
-
-*¬´Fai un test e dagli un aspetto metallico.¬ª*
-
-√à questa la differenza con una superficie opaca, ed √® il motivo per cui non basta scurire: la plastica
-restituisce quasi lo stesso tono da ogni angolo ‚Äî una sfumatura da chiaro a scuro e basta ‚Äî mentre il
-metallo **riflette**, quindi lungo la faccia si alternano una fascia molto chiara dove la luce batte
-di striscio, il tono proprio, e una parte che si spegne in fretta dove la superficie si volta. Cinque
-fermate e non due: sono loro il metallo, non il grigio.
-
-Tre scelte che sembrano dettagli e sono tutto:
-
-- **La fascia chiara non sta in cima ma poco sotto**, al 16%. Una lucentezza attaccata al bordo si
-  legge come un filo di luce *sul bordo* ‚Äî che c'√® gi√†, ed √® un'altra cosa. Staccata, si legge come un
-  riflesso *sulla faccia*.
-- **Lo spegnimento √® pi√π rapido della salita.** Il metallo perde luce in fretta; una sfumatura
-  simmetrica torna a sembrare plastica.
-- **La spazzolatura √® un secondo strato**, righe da un pixel ogni tre a un'opacit√† cos√¨ bassa da non
-  vedersi come righe: si vede come materia. Nella direzione della luce, che √® il verso in cui un
-  metallo viene spazzolato. Pi√π marcata diventerebbe una trama, e una trama sotto al testo √® rumore.
-
-**Il colore resta `--solid`**, cio√® quello del riquadro: √® anodizzazione, non vernice. Ogni tessera
-resta del proprio colore e cambia solo il modo in cui lo restituisce ‚Äî che √® anche ci√≤ che tiene in
-piedi la regola del fianco, perch√© fianco e faccia continuano a essere la stessa materia.
-
-In modalit√† chiara la lucentezza √® la met√† e lo spegnimento un terzo: su una faccia bianca un bianco
-pi√π bianco non √® un riflesso, √® uno strappo. E la spazzolatura passa a righe scure, perch√© su un
-metallo chiaro il solco √® l'ombra e non la luce.
-
-### Il fianco della barra diventa nero
-
-*¬´La barra abbia uno spessore di 6px e di colore nero.¬ª* Era `--accent-2`, per la stessa ragione per
-cui le tessere hanno il fianco del proprio colore ‚Äî e **su questo oggetto non funzionava**. La barra √®
-l'unica superficie a tinta piena della pagina: un fianco colorato accanto a una faccia colorata sono
-due colori che litigano, non un solido. Il nero non √® un colore in competizione, √® assenza di luce,
-quindi si legge come il fianco di qualcosa.
-
-E qui **non c'√® rampa**, a differenza delle tessere: non √® una dimenticanza. La rampa serve a dare uno
-spigolo a un fianco colorato, che altrimenti resta una striscia piatta. Un fianco nero √® gi√† al fondo
-della scala ‚Äî non c'√® niente sotto il nero verso cui sfumare ‚Äî e il distacco dal colore pieno della
-faccia fa da solo il lavoro che l√¨ fa la sfumatura.
-
-### Una nota sul metodo, perch√© √® costata un riquadro
-
-La regola dei due promemoria era stata scritta una volta sola e ha colpito **il riquadro sbagliato**:
-`.running-workout` condivide con `.next-planned` tre righe identiche ‚Äî stesso raggio, stesso bordo
-velato, stesso fondo velato ‚Äî e una sostituzione su quel testo trova la prima. Il risultato non era
-un errore visibile: un riquadro che doveva avere lo spessore l'ha avuto, solo che era un altro. Se ne
-√® accorto l'atleta, cerchiando ¬´IN PROGRAMMA¬ª una seconda volta.
-
----
-
-## 2026-09-13 (20) ‚Äî Quale settimana si sta guardando
-
-*¬´Oggi ho corso, perch√© l'icona √® cancellata?¬ª* ‚Äî con la scarpa barrata della domenica cerchiata in
-rosso. Sopra la striscia, piccolo e attenuato, c'era scritto **SETTIMANA SCORSA**: era la domenica di
-sette giorni prima, in cui quella corsa davvero non era stata fatta. Tutto giusto, tranne quale
-settimana si stava guardando. Poi: *¬´evidenzia maggiormente quale settimana √®, perch√© mi sono confuso
-persino io che sono il founder¬ª*, e *¬´falla aprire sulla settimana giusta¬ª*.
-
-### Il centraggio, e cosa pu√≤ impedirlo
-
-La pista si apre sul pannello marcato `.week-panel-here`, una classe che il foglio mette quando
-`weeksFrom(today)` combacia con la settimana al centro. **Basta che quel confronto non torni** ‚Äî un
-modello senza `today`, un parametro in una forma inattesa ‚Äî perch√© la classe non sia su *nessun*
-pannello: allora la funzione usciva in silenzio e la pista restava dov'era nata, cio√® sul primo
-pannello, che √® la settimana scorsa. Un guasto che non si vede come un guasto: la pagina √® intera,
-i dati sono giusti, e l'atleta legge il passato come presente.
-
-Non sono riuscito a riprodurlo in una pagina statica ‚Äî l√¨ il centraggio funziona ‚Äî quindi la
-riparazione chiude le cause che restano invece di inseguirne una:
-
-- **Una seconda strada per trovare il pannello di oggi**: in mancanza della classe, l'attributo
-  `data-week-offset="0"`, che il foglio scrive da un numero e non da un confronto.
-- **Niente "pronta" a larghezza zero.** A larghezza zero il conto del centro d√† zero, cio√® il primo
-  pannello, e marcarla pronta impedirebbe al giro successivo di rimediare.
-- **Si ricentra anche a pagina caricata e al ritorno indietro.** Sono i due momenti in cui una
-  posizione decisa prima viene sovrascritta dopo senza che nessuno sbagli nulla: i caratteri web che
-  arrivano tardi, e il browser che **ripristina da solo** la posizione dei contenitori che scorrono ‚Äî
-  una cortesia per le liste lunghe che qui rimette l'atleta dove era partito invece che su oggi.
-
-### L'etichetta dice due cose, e una delle tre √® accesa
-
-Il nome dice il rapporto con oggi, l'intervallo dice i giorni. **Un nome si legge di sfuggita e si
-scambia; ¬´8 ‚Äì 14 set¬ª no.** Le settimane pi√π lontane di una non hanno un nome ‚Äî *¬´fra tre settimane¬ª*
-√® un conto da rifare ogni volta ‚Äî e restano con il solo intervallo.
-
-E quella di oggi porta una **pastiglia piena** nel colore dell'accento invece del grigio delle altre
-due. Una forma piena, non solo un colore: il colore da solo si perde fra sette colonne che sono gi√†
-dell'accento, mentre una forma si riconosce prima di essere letta ‚Äî ed √® l'unica delle tre a portarla,
-che √® tutto il punto.
-
-### E il passato √® grigio
-
-*¬´I cerchi delle icone della settimana passata rendili grigi, cos√¨ si capisce sicuro che sono cose
-scadute e vecchie.¬ª* L'etichetta lo dice a parole; questo lo dice senza parole, che √® il canale che si
-legge per primo su una striscia di sagome.
-
-**Un filtro e non una tavolozza parallela.** Gli stati sono tre ‚Äî fatto, da fare, saltato ‚Äî pi√π il
-secondo accento delle date segnate: riscriverli tutti in grigio vorrebbe dire quattro regole da tenere
-in pari con quelle vere per sempre, e la quinta che qualcuno aggiunge domani resterebbe colorata in
-mezzo alle altre. Il filtro toglie il colore a qualunque cosa ci sia dentro, compresa quella di
-domani. L'opacit√† √® la met√† del messaggio: sbiadito vuol dire *passato*, mentre il grigio da solo si
-legge anche come *disattivato*.
-
-Sui figli della colonna e non sulla colonna, cos√¨ la tessera e il suo spessore restano la stessa
-materia delle altre settimane. E **solo all'indietro**: le settimane future restano a colori, perch√©
-non sono scadute ‚Äî devono ancora arrivare, che √® il contrario di ci√≤ che la regola vuole dire.
-
----
-
-## 2026-09-13 (21) ‚Äî Un riflesso ha una lunghezza sua
-
-*¬´L'effetto metallico sui box pi√π grandi non va bene: √® troppo lunga la sfumatura e sembra solo
-scolorito e slavato. Dagli la stessa lunghezza e gradiente dei box pi√π piccoli.¬ª*
-
-Le fermate erano **percentuali**, quindi la stessa sfumatura si comprimeva in novanta pixel su una
-casella e si stirava su seicento in una carta alta. Su una casella si leggeva come un riflesso; su una
-carta diventava una transizione cos√¨ lenta da non essere pi√π luce ‚Äî solo un colore che cambia.
-
-**Un riflesso ha una lunghezza sua, non una frazione dell'oggetto.** La luce che batte sul bordo alto
-di una lastra illumina i primi centimetri allo stesso modo, che la lastra sia alta dieci centimetri o
-un metro. Adesso √® cos√¨: settantotto pixel di lucentezza dal bordo alto e sessantaquattro di
-spegnimento da quello basso, su ogni riquadro, e nel mezzo il colore proprio.
-
-Servono **tre strati invece di una sfumatura sola**, ed √® quello che permette di ancorare i due capi:
-la lucentezza parte dal bordo alto, lo spegnimento parte da quello basso (348 gradi √® 168 pi√π mezzo
-giro, cio√® lo stesso asse letto dall'altra parte) e sotto c'√® il colore pieno. Con una sfumatura sola
-i due capi sono legati fra loro e uno dei due deve cedere. In bianco e nero con alfa e non in
-`color-mix`, cos√¨ gli stessi due strati funzionano su qualunque `--solid` ‚Äî compreso quello tinto del
-giorno con una data segnata ‚Äî senza una variante per colore.
-
-### E il grigio del passato va schiarito, non spento
-
-*¬´Grigio pi√π chiaro, se no le icone si leggono male.¬ª* Era `grayscale` pi√π opacit√† 0,62, e il
-risultato era illeggibile: il cerchio di una seduta fatta √® pieno con una sagoma **scura** dentro ‚Äî
-su tema scuro `--on-accent` √® nero ‚Äî quindi togliere colore e poi smorzare avvicinava il cerchio al
-fondo della pagina e lasciava una sagoma nera dentro un grigio scuro. Due scuri uno sull'altro.
-
-`brightness` lavora solo dove c'√® qualcosa da schiarire: una sagoma quasi nera moltiplicata resta
-quasi nera, mentre il cerchio grigio medio sale. **Il contrasto fra i due cresce invece di calare**,
-che √® il contrario di quello che fa l'opacit√†. L'opacit√† resta ma appena accennata: serve a dire
-*passato*, e a 0,62 diceva *disattivato* ‚Äî un'altra cosa, e per giunta illeggibile.
-
-Su tema chiaro il verso √® opposto e per la stessa ragione: non c'√® niente da schiarire ‚Äî il cerchio
-grigio medio sta gi√† su una tessera bianca, e alzarlo lo farebbe sparire nel fondo ‚Äî quindi si abbassa
-appena, che √® il verso in cui su un piano chiaro una cosa vecchia si allontana.
-
----
-
-## 2026-09-13 (22) ‚Äî Il passato ha un disegno suo, non un filtro
-
-*¬´Cambiamo approccio, perch√© nel chiaro √® ancora illeggibile: rendili due cerchi vuoti con dentro
-l'icona. Bordo del cerchio nero e icona nera nel tema bianco, bordo bianco e icona bianca nel tema
-scuro.¬ª*
-
-Sono **due tentativi** che questa regola sostituisce, e vale la pena scriverlo perch√© fallivano
-entrambi per la stessa ragione. Prima `grayscale` pi√π opacit√†: il cerchio pieno diventava grigio scuro
-e la sagoma dentro restava scura ‚Äî due scuri uno sull'altro. Poi `grayscale` pi√π `brightness`:
-leggibile sul tema scuro e ancora illeggibile su quello chiaro, dove non c'era niente da schiarire.
-
-**Il difetto era il metodo.** Un filtro prende una cosa disegnata per essere letta in un modo e la
-sposta: il risultato dipende da dove partiva, quindi funziona su un tema e non sull'altro, e per
-aggiustarlo servono due filtri diversi che si rincorrono. Il passato ha invece bisogno di un disegno
-**suo** ‚Äî cerchio vuoto, bordo e sagoma nell'inchiostro della pagina ‚Äî e allora non c'√® niente da
-correggere per tema: `--ink` √® gi√† *nero sul chiaro, bianco sullo scuro*, quindi una riga sola dice
-tutte e due le cose e non possono separarsi. Il contrasto √® anche il massimo disponibile, perch√© il
-cerchio √® vuoto e la sagoma sta direttamente sul fondo della tessera.
-
-La tessera perde anche la sua tinta: un fondo nel colore dell'accento sotto un cerchio vuoto √®
-esattamente il segnale che la regola serve a togliere.
-
-### E le sagome di una colonna sono tutte dello stesso colore
-
-*¬´Voglio icona bianca nel pallino colorato per tema scuro e icona nera per tema chiaro; non voglio
-questa differenza nelle icone.¬ª*
-
-Il cerchio pieno usava `--on-accent`, cio√® *il colore che si legge sull'accento*, che sul rosa √® nero
-in tutti e due i temi. Sembra la scelta giusta e produceva una differenza visibile a occhio nudo:
-dentro il cerchio la sagoma era scura, e le discipline in pi√π sotto ‚Äî che prendono `--ink` ‚Äî erano
-bianche sul tema scuro. Due icone della stessa colonna, due colori.
-
-Ora il cerchio pieno prende `--ink` anche lui. Le sagome di una colonna sono dello stesso colore, e
-quel colore √® quello di tutto il resto della pagina invece di dipendere dall'accento scelto.
-
----
-
-## 2026-09-13 (23) ‚Äî L'anello sollevato, provato e annullato
-
-*¬´Dai spessore e ombra anche all'anello della condizione, ma qua voglio che sembri proprio sollevato
-dal piano e non appoggiato sopra: ombra sfalsata staccata, coerente con le altre ombre.¬ª*
-
-**La differenza fra appoggiato e sollevato √® uno strato, e va tolto invece che aggiunto.** Ogni altra
-superficie della pagina ha tre ombre, e la prima ‚Äî corta, quasi netta, sotto l'oggetto ‚Äî √® l'ombra di
-contatto: √® quella che dice *¬´qui tocca¬ª*. Sull'anello non c'√®. Un oggetto in aria non ha un punto di
-contatto da segnare, e lasciarcelo √® esattamente ci√≤ che fa sembrare appoggiata una cosa che si
-vorrebbe sospesa.
-
-**E l'ombra si stacca perch√© lo scostamento supera la sfocatura**: dieci e sedici pixel contro
-quattordici di raggio, quindi fra la sagoma e il suo bordo scuro resta una striscia di fondo pulito.
-√à quella striscia l'aria sotto l'anello. Con una sfocatura pi√π larga dello scostamento i due si
-toccano e l'effetto muore.
-
-Direzione e verso restano quelli di tutte le altre ‚Äî in basso a destra, luce dall'alto a sinistra ‚Äî
-e l'unica cosa che la distingue √® che √® pi√π lontana e pi√π morbida, che √® il modo in cui un'ombra dice
-quanto √® alto l'oggetto.
-
-### `drop-shadow` e non `box-shadow`, e qui √® obbligatorio
-
-`box-shadow` segue la scatola: sotto un anello disegnerebbe l'ombra di un quadrato o di un disco
-pieno. `drop-shadow` segue quello che c'√® davvero disegnato ‚Äî e l'ombra di un anello √® un anello.
-
-Lo spessore sono **tre passi da un pixel incatenati**: ogni `drop-shadow` si applica al risultato del
-precedente, quindi tre scostamenti da uno danno una spazzata continua di tre e non tre copie staccate.
-Stesso principio delle tessere, con lo strumento che segue la sagoma.
-
-**Un rischio verificato invece che assunto.** `.gauge svg` ha `overflow: visible` e i raggi della
-scintilla sono disegnati fuori dal riquadro, a `x=142` in un `viewBox` da 140: un filtro CSS ritaglia
-alla propria regione, e la regione predefinita avrebbe potuto tagliarli. Renderizzato con i raggi
-dentro: non vengono tagliati.
-
-### E poi √® stato tolto, guardandolo
-
-*¬´Non ci siamo, l'anello √® orribile cos√¨: annulla lo spessore e l'ombra dell'anello.¬ª* Con la
-schermata davanti, e aveva ragione.
-
-**Perch√© non funziona su un anello**, che √® la parte che vale la pena ricordare. Le tessere sono
-superfici piane: hanno una faccia rivolta a chi guarda e un fianco, e un fianco disegnato sotto la
-faccia √® quello che si vedrebbe davvero. L'anello non √® una superficie piana ‚Äî √® un anello ‚Äî quindi
-¬´sotto¬ª non √® un posto solo: la spazzata in basso a destra scava l'arco da una parte e lo ingrossa
-dall'altra, e sulla met√† in ombra il colore proprio si mescola al nero producendo **un marrone che non
-√® in nessuna tavolozza**. Il gradiente del marchio, che √® la cosa per cui questo anello esiste, veniva
-sporcato dal suo stesso spessore. E l'ombra staccata di un anello √® un anello: cadendo di sedici pixel
-finisce sopra il numero al centro, che √® il dato che tutta la pagina esiste per mostrare.
-
-La regola generale, scritta anche accanto al codice: **un oggetto curvo e cavo non si solleva con gli
-strumenti con cui si solleva una tessera.** L'anello resta con il suo alone morbido e il drop-shadow
-che l'arco ha sempre avuto ‚Äî non √® un'omissione, √® una decisione presa guardando.
-
----
-
-## 2026-09-13 (24) ‚Äî L'inchiostro si sceglie da ci√≤ che c'√® sotto, non dal tema
-
-*¬´Per le tonalit√† pi√π chiare torna al nero nell'icona, se no √® invisibile: metti il colore che risalta
-meglio, fra bianco e nero, in base alle tonalit√† e allo sfondo.¬ª*
-
-**Un errore mio, andato in produzione.** La sagoma dentro il cerchio pieno prendeva `--on-accent`.
-Poi √® diventata `--ink` su richiesta ‚Äî *¬´voglio icona bianca nel pallino colorato per tema scuro‚Ä¶ non
-voglio questa differenza nelle icone¬ª* ‚Äî perch√© dentro il cerchio la sagoma era scura mentre le
-discipline in pi√π sotto, che prendono `--ink`, erano bianche.
-
-Con il rosa funzionava. Con il verde, il lime, il menta e il bianco no: `--ink` sul tema scuro √®
-bianco, e una sagoma bianca dentro un cerchio verde chiaro non si vede.
-
-**La lezione: l'inchiostro non si sceglie in base al tema, si sceglie in base a cosa c'√® sotto.**
-`--ink` √® l'inchiostro della pagina, giusto su una tessera; `--on-accent` √® l'inchiostro sul
-riempimento pieno, e l√¨ sotto c'√® quello. La ¬´differenza fra le icone¬ª che sembrava un difetto era la
-cosa giusta: due sagome su due fondi diversi devono avere due colori, o una delle due sparisce ‚Äî ed √®
-sparita.
-
-`--on-accent` non √® ¬´nero¬ª: √® *il colore che si legge sull'accento*. Vale scuro per tutti e sei i
-fluorescenti, che sono chiari, e diventa chiaro da solo sull'unica tavolozza con l'accento scuro
-(mono in tema chiaro, dove l'accento √® il nero quasi pieno del testo). Una regola sola, nessuna
-tavolozza da ricontrollare a mano, e il caso limite gi√† coperto.
-
-Verificato renderizzando quattro tavolozze ‚Äî verde, lime, mono e rosa ‚Äî invece di fidandosi del
-ragionamento: √® il ragionamento che aveva prodotto l'errore.
-
----
-
-## Nota operativa ‚Äî il deploy non √® mai stato fermo
-
-Riferito: *¬´verifica il deploy perch√© √® sempre uguale.¬ª* Controllato su Railway: ogni commit ha
-costruito e pubblicato senza un fallimento. **Una build impiega circa sei minuti**, e in quella fascia
-oraria i commit uscivano ogni tre o quattro: le schermate arrivavano sistematicamente una o due
-versioni indietro rispetto all'ultimo push. Scritto qui perch√© il prossimo che vede la stessa cosa non
-rifaccia l'indagine: si guarda `list-deployments` e si confronta il `commitHash` in produzione con
-quello locale, invece di dedurre dallo schermo.
-
----
-
-## 2026-09-14 (25) ‚Äî Su fondo chiaro il fianco della barra √® chiaro
-
-*¬´Quando lo sfondo √® chiaro, lo spessore della barra deve essere chiaro: bianco con ombreggiatura ‚Äî
-dinamica anche sul bordo stesso, se no bianco su bianco non si vedrebbe nulla.¬ª*
-
-Il nero era stato scelto per una ragione sola: **non √® un colore in competizione** con la faccia a
-tinta piena della barra. Su una pagina chiara quella ragione si rovescia ‚Äî un fianco nero sotto una
-barra arancione appoggiata su una carta bianca non √® l'ombra di un oggetto, √® una fascia di
-inchiostro. In tema chiaro gli oggetti di questa pagina sono chiari, e il fianco di una tessera
-bianca √® bianco appena sporcato: √® cos√¨ che si legge come spessore.
-
-**E qui la rampa serve, al contrario del nero.** Sul tema scuro non c'√® rampa e non √® una
-dimenticanza: un fianco nero √® gi√† al fondo della scala e non ha dove sfumare. Un fianco bianco su
-una pagina quasi bianca, se resta bianco per sei pixel, **non ha un bordo**: sparisce nel fondo e lo
-spessore semplicemente non c'√® ‚Äî √® il ¬´bianco su bianco¬ª del report, previsto nella richiesta stessa.
-
-La rampa scende dal bianco pieno accanto alla faccia fino a un grigio medio sul bordo esterno. √à la
-faccia che si volta, ed √® anche l'unica cosa che dice dove finisce l'oggetto: l'ultimo passo √® il pi√π
-scuro di proposito, perch√© fa da contorno ‚Äî il lavoro che sul tema scuro fa il fondo della pagina.
-
-Le tre ombre cambiano con lui, molto pi√π leggere: una che regge sul nero diventa una macchia sporca
-sul bianco.
-
----
-
-## 2026-09-14 (26) ‚Äî Le icone della barra: tre tentativi, e restano piatte
-
-*¬´Queste icone proviamo a farle sembrare in bassorilievo e vediamo come vengono.¬ª* Poi, sui mockup:
-*¬´Il problema √® che nel bassorilievo mi stai mostrando anche uno spessore che in realt√† sarebbe
-coperto se fosse realmente incassato.¬ª*
-
-**L'osservazione era esatta e il difetto era di strumento, non di regolazione.** Un'incisione si vede
-solo dentro la propria impronta: tutto ci√≤ che esce da l√¨ √® un labbro che sporge, cio√® un rilievo con
-il contorno. E le `drop-shadow` del foglio di stile dipingono **per forza dietro e fuori** la sagoma ‚Äî
-quindi con quelle un solco non si pu√≤ disegnare. Si disegna una sagoma con due copie sfalsate attorno,
-che √® precisamente quello che si vedeva nel primo mockup.
-
-Il solco lo disegna un **filtro SVG**: prende l'alfa della sagoma, la sposta di un pixel e la sottrae
-da se stessa. Quello che resta √® una mezzaluna larga un pixel lungo **un solo bordo, dentro il
-tratto**. Due volte in due direzioni opposte ‚Äî la parete in ombra in alto a sinistra, quella
-illuminata in basso a destra, perch√© la luce di questa pagina viene da alto-sinistra e in un *solco*
-la parete che la riceve √® quella lontana, al contrario di uno sbalzo.
-
-**Il corpo del glifo prende `currentColor`, cio√® il colore della barra**: il fondo di un solco √® la
-stessa lamiera. Se restasse scuro sarebbe una sagoma dipinta con due bordi, non un incavo. √à anche
-ci√≤ che rende il filtro indipendente dalla tavolozza ‚Äî il fondo segue l'accento dell'atleta senza una
-regola in pi√π.
-
-### Tre decisioni che non sono estetica
-
-**28 pixel e tratto 2,8 sono una condizione necessaria.** Le due pareti sono larghe un pixel
-ciascuna, e dentro un tratto da 1,8 non ci stanno: la parete chiara mangia tutto e il glifo torna a
-leggersi come una sagoma piena. Chiesto anche direttamente ‚Äî *¬´possiamo ingrandire un po' le icone e
-farle leggermente pi√π spesse¬ª* ‚Äî ed √® la stessa cosa vista da due parti.
-
-**Due filtri e non uno, perch√© su fondo chiaro i valori non si ribaltano: si ricalcolano.** Una parete
-bianca su una barra chiara sparisce, quindi l√¨ la luce cala e l'ombra sale. √à la stessa trappola del
-fianco bianco su fondo bianco della voce precedente.
-
-**`@supports` attorno alla regola, e non √® cerimonia.** Il glifo ora √® del colore della barra: su un
-browser che non applicasse il filtro si vedrebbe una sagoma del colore della barra sopra la barra,
-cio√® **niente**. Con la guardia, senza filtro le icone restano esattamente come sono sempre state ‚Äî
-inchiostro attenuato su tinta piena.
-
-E il contenitore dei filtri √® fuori dal flusso: un `<svg>` in linea, anche a dimensione zero, crea
-comunque una riga di testo dove si trova, e quella riga sposterebbe di qualche pixel tutto ci√≤ che
-gli sta sotto.
-
-### E l'incisione √® stata tolta, guardandola in produzione
-
-*¬´Non deve essere bianco ma sempre nero. Comunque l'incisione non va bene, sporca troppo e sembrano
-solo icone sfocate. Prova con rilievo, icona sempre nera, bordo nero-grigio e scuro con ombra.¬ª*
-
-Il filtro era corretto e **inutilizzabile**. Due pareti da un pixel dentro un tratto sottile non sono
-un solco: sono un bordo mosso. E su un fondo acceso la parete chiara vince sempre, quindi il glifo si
-schiariva invece di scavarsi ‚Äî l'opposto di quello che un incavo dovrebbe fare. Il glifo del colore
-della barra, poi, √® la conseguenza *corretta* di un incavo e la cosa sbagliata da vedere.
-
-**Quindi rilievo, e con lo strumento giusto per un rilievo.** Un oggetto che sporge si vede fuori
-dalla propria impronta, che √® esattamente ci√≤ che una `drop-shadow` sa fare ‚Äî la stessa cosa che
-rendeva impossibile l'incavo la rende naturale qui. Il glifo resta l'inchiostro pieno e non cambia
-mai; lo spessore √® spazzato in basso a destra come quello delle tessere; l'ombra √® l'ultima e sta pi√π
-in l√†, ed √® quella che stacca il glifo dalla barra ‚Äî senza, lo spessore da solo si legge come un
-doppio contorno.
-
-**Il fianco √® grigio e non nero, ed √® una necessit√†.** La faccia √® gi√† nera e sotto il nero non c'√®
-niente verso cui scurire. √à anche fisicamente giusto: su un oggetto scuro il fianco √® la parte che
-raccoglie la luce diffusa del fondo acceso su cui poggia.
-
-Il filtro SVG dell'incisione √® stato **rimosso**, non lasciato a dormire: era l'unico a usarlo.
-
-### E anche il rilievo √® stato annullato
-
-*¬´Annulla il commit sulle icone della barra, torna a icone piatte, e box del microfono in rilievo.¬ª*
-
-**Perch√© nessuno dei tre poteva funzionare, ed √® la cosa da ricordare prima di riprovarci.** Un volume
-si legge su una *superficie*: una tessera ha una faccia larga abbastanza da mostrare un fianco e
-un'ombra senza che quelli coprano ci√≤ che c'√® sopra. Un glifo da ventiquattro pixel √® quasi tutto
-bordo ‚Äî due pixel di spessore e una sfocatura d'ombra sono la met√† del tratto, quindi non aggiungono
-un volume alla sagoma: **la ingrossano**. √à lo stesso motivo, visto da tre angoli diversi, per cui il
-labbro sporgeva, per cui l'incisione sfocava e per cui il rilievo appesantiva.
-
-Il volume in questa barra ce l'hanno gli **oggetti** ‚Äî la barra stessa, il tasto del microfono ‚Äî e le
-icone ci stanno sopra come **segni**. √à la divisione che regge, e la richiesta finale la dice
-esattamente: icone piatte, box del microfono in rilievo.
-
-Restano le due cose chieste a parte e tenute: ventiquattro pixel e tratto 2,4, cio√® un filo pi√π
-grandi e pi√π spesse di com'erano. Quella richiesta non √® stata annullata, e il rilievo non c'entrava.
-
-### Il tasto del microfono, invece, il rilievo lo regge
-
-√à l'oggetto giusto a cui darlo: √® una superficie e non un segno, quindi ha una faccia larga
-abbastanza perch√© un fianco si veda senza mangiarsi ci√≤ che porta sopra.
-
-Lo spessore √® del **suo** colore e non nero ‚Äî la regola del domino: il fianco di una tessera √® la
-stessa materia vista dove prende meno luce. La faccia √® scura, quindi il fianco va verso il nero di
-poco per volta, in tre passi da un pixel spazzati, cos√¨ la sagoma sfalsata resta in contatto con
-quella sopra e gli angoli arrotondati si chiudono da soli. In basso a destra come ogni altro fianco
-della pagina: √® l'unico oggetto che sta *sopra* la barra, e se il suo fianco cadesse da un'altra parte
-tradirebbe tutto il resto.
-
-### Il metodo, che qui ha funzionato
-
-Cinque varianti renderizzate e ingrandite a 4√ó **prima di scrivere una riga di codice
-dell'applicazione**, su richiesta esplicita: *¬´dai un mockup di come verrebbero in bassorilievo e come
-in rilievo, prima di committare, cos√¨ decido¬ª*. √à stato quel giro a far emergere il labbro sporgente ‚Äî
-un difetto che in un diff sarebbe stato invisibile e che a dimensione reale si sarebbe notato solo
-come ¬´non sembra incassato¬ª, senza sapere perch√©.
-
-**E quello che il mockup non poteva dire.** L'incisione a 4√ó era convincente e a dimensione vera non
-lo era: ¬´sporca troppo¬ª. Un ingrandimento mostra se una cosa √® costruita bene, non se funziona alla
-misura in cui la si guarda ‚Äî e per quello serve il telefono. Il mockup non sostituisce il deploy,
-gli toglie i giri a vuoto.
-
----
-
-## 2026-09-14 (27) ‚Äî La banda bianca sopra l'intestazione
-
-*¬´Ma rimane quella banda bianca?¬ª* ‚Äî applicazione in tema scuro, e sopra l'intestazione una fascia
-bianca con l'ora e la batteria.
-
-Non √® la pagina: √® **la barra di stato di iOS**, e iOS **non guarda `theme-color`** quando
-l'applicazione √® aperta dalla schermata Home. In quel caso legge soltanto
-`apple-mobile-web-app-status-bar-style`, e senza quel tag il valore predefinito √® `default` ‚Äî cio√®
-proprio la fascia bianca. Il `theme-color` che c'era continua a servire per Chrome, Android e il
-browser normale: non era sbagliato, era il tag di un altro caso.
-
-**`black` e non `black-translucent`**, e la differenza √® concreta: `translucent` toglie la barra dal
-flusso e la pagina le passa sotto, quindi l'intestazione finirebbe dietro l'ora a meno di aggiungere
-un riempimento in cima con `env(safe-area-inset-top)` ‚Äî una modifica al telaio di ogni pagina per
-guadagnare quaranta pixel. `black` √® una fascia piena, non sposta niente.
-
-Sul tema chiaro resta `default`: l√¨ la fascia bianca non √® un difetto, √® il tema.
-
----
-
-## 2026-09-14 (28) ‚Äî Il puntino che aveva smesso di dire qualcosa
-
-*¬´Cosa sono quei pallini rossi sopra le icone palestra?¬ª* Era la domanda giusta, perch√© la risposta
-onesta era: niente.
-
-Il puntino stava nell'angolo del cerchio e si accendeva quando il giorno portava **pi√π di una**
-disciplina. **Non era inutile quando √® stato scritto:** allora sotto il cerchio passavano i
-*chilometri* di ciascuna e non le sagome, quindi era l'unico modo di sapere che il giorno ne aveva
-una seconda. Da quando le icone sono scese l√¨ sotto ‚Äî per la richiesta *¬´non ha senso ripetere due
-volte le stesse icone¬ª* ‚Äî il puntino si accendeva esattamente quando la cosa che annunciava era gi√†
-disegnata un centimetro pi√π in basso.
-
-**√à la forma di residuo pi√π difficile da vedere.** Non era codice morto: girava, si disegnava, aveva
-le sue regole per ogni stato del giorno e una per il tema. Era codice **vivo che aveva smesso di dire
-qualcosa** ‚Äî e nessun test poteva accorgersene, perch√© il test che lo copriva verificava proprio che
-ci fosse.
-
-Tolto tutto insieme: il markup, le quattro regole di stile, e `hasMore()` sul DTO, che sarebbe
-rimasto senza lettori.
-
-**Il test √® stato ripuntato, non cancellato.** Quello che conta davvero √® che la seconda disciplina si
-veda; adesso si vede da s√©, e l'asserzione dice quello ‚Äî pi√π una sull'assenza del puntino, perch√© uno
-rimesso per abitudine non farebbe fallire niente.
-
-**Una trappola lasciata scritta nel foglio di stile:** `.week-more` esiste ancora ed √® un'altra cosa ‚Äî
-il ¬´e altre 4¬ª della carta della condizione, un `<details>` che non ha niente a che vedere con la
-striscia. Due componenti con lo stesso nome di classe: chi cercher√† `week-more` per capire cosa fa
-trover√† prima la nota che li distingue.
-
----
-
-## 2026-09-14 (29) ‚Äî Il fondo √® a tinta unita
-
-*¬´Questo alone non mi piace, toglilo: sfondo tinta unita.¬ª*
-
-Erano tre macchie radiali fisse dietro a tutto ‚Äî due nel colore dell'accento agli angoli alti e una
-viola in basso ‚Äî prese dal mockup di partenza.
-
-**√à anche l'ultimo pezzo di una direzione che la pagina ha abbandonato per gradi**, e vale la pena
-scriverlo perch√© spiega perch√© l'alone aveva cominciato a dare fastidio proprio adesso. Le carte hanno
-preso una faccia metallica e un fianco: cio√® **materia e luce**. Un alone colorato dietro di loro √®
-l'altra cosa ‚Äî **atmosfera** ‚Äî e le due insieme si annullano: il fondo colorato toglie contrasto al
-metallo, e il metallo fa leggere l'alone come una macchia. Su una superficie sola la luce viene da
-alto-sinistra e il fondo non emette niente.
-
-Il disegno di fondo vero e proprio (`body::after`) resta, e resta regolabile dall'atleta con i suoi
-tre passi ‚Äî pieno, attenuato, spento. Quello √® una texture, non una luce, e non √® mai stato il
-problema.
-
----
-
-## 2026-09-14 (30) ‚Äî Via anche la texture, e con lei tutto il suo impianto
-
-*¬´Togli la texture di fondo, abbiamo tolto il comando pieno attenuato e spento.¬ª*
-
-La storia in tre passi, perch√© spiega perch√© si arriva a cancellare una colonna. **V39** aveva aggiunto
-`preferred_background` con i suoi tre valori e il suo CHECK, per l'illustrazione vettoriale dietro
-alle pagine. **V67** ha messo tutti su `off` quando il disegno √® uscito in attesa di uno nuovo, e i
-tre bottoni sono spariti dal selettore dei colori ‚Äî ma l'impianto √® rimasto in piedi apposta, *¬´che √®
-esattamente quello che serve quando l'immagine arriva¬ª*. Ora √® uscito anche il disegno: la colonna non
-ha pi√π n√© un lettore n√© uno scrittore.
-
-**Perch√© non valeva la pena tenerlo in caldo.** Un impianto conservato per una cosa che *forse*
-arriver√† √® un impianto che nessuno mantiene ma che tutti devono attraversare: un parametro in pi√π in
-`updateAppearance`, un attributo in pi√π sul tag `html`, una colonna `NOT NULL` che nessuno legge, un
-enum importato da sei file e un argomento in pi√π in dieci costruttori di prova. Il costo non √®
-riscriverlo ‚Äî √® mezza giornata ‚Äî il costo √® che **finch√© sta l√¨ assomiglia a codice vivo**. E se
-l'immagine arriva davvero, arriva in un'applicazione che nel frattempo ha scelto materia e luce al
-posto dell'atmosfera: quel che servir√† allora non √® questo.
-
-**Una colonna che nessuno legge non √® neutra**, ed √® il motivo della migrazione `V79` invece di
-lasciarla l√¨: assomiglia a un dato. Chi arriva dopo la trova, la mappa, la mette in un modulo ‚Äî e
-ricostruisce una funzione che non c'√®. Toglierla √® l'unico modo di dire che non c'√®.
-
-### Le due prove che cambiano oggetto invece di sparire
-
-`BrandLookTest` aveva due prove sull'illustrazione ‚Äî che fosse un vettore piccolo, e che nessuna forma
-fosse disegnata sopra un sussurro. Quelle sono sparite con il loro oggetto: non c'√® pi√π niente da
-tenere in riga.
-
-`WebSecurityIT` no, e la differenza √® istruttiva. Quella prova nasceva da un guasto vero: il foglio
-disegnava l'illustrazione anche sulla pagina di accesso, quella richiesta veniva rimandata a `/login`,
-Spring Security se la ricordava come *saved request*, e la prima cosa che l'atleta vedeva dopo la
-password era il file grezzo. **La regola non era sull'illustrazione, era su qualunque immagine il
-telaio disegni prima dell'accesso** ‚Äî e il marchio √® esattamente una di quelle. La prova cambia file e
-resta: se domani qualcuno chiudesse `/img` dietro l'autenticazione, il guasto tornerebbe identico con
-un'altra immagine.
-
----
-
-## 2026-09-14 (31) ‚Äî Navy: prima una tavolozza, un'ora dopo il fondo di tutti
-
-### La tavolozza navy
-
-*¬´Voglio testare uno sfondo blu navy scuro con l'arancione.¬ª*
-
-√à **l'unico accento che porta anche il fondo**, e per questo si chiama con il colore della pagina e
-non con quello dell'accento: sceglierlo non cambia la tinta dei numeri, cambia la stanza.
-
-**Non basta cambiare `--bg`.** Carte, barre e pannelli sono tre gradini sopra il fondo, e lasciarli
-grigi su un fondo blu li fa leggere come ritagli incollati sopra invece che come piani della stessa
-stanza. Ognuno √® il navy schiarito di poco, con la stessa distanza che hanno nell'antracite. Anche
-`--line-soft` cambia: un bordo grigio su una superficie blu √® l'ultimo dettaglio che tradisce.
-
-L'arancione non √® nuovo ‚Äî √® lo stesso di `ORANGE` ‚Äî ed √® il complementare del blu, che √® il motivo per
-cui la coppia regge. `--accent-2` resta il giallo caldo: un secondo colore freddo su un fondo freddo
-sparirebbe.
-
-**Serve una migrazione per un colore** (`V80`) perch√© la colonna ha un CHECK che elenca i valori
-ammessi, ed √® quello che impedisce a un id scritto male di arrivare fino alla pagina. Un elenco chiuso
-va riaperto ogni volta che si aggiunge un valore: √® il prezzo, ed √® la ragione per cui il vincolo
-esiste.
-
-### Volt e ice tornano pastiglie piene
-
-*¬´Sistema queste due con pallino pieno del colore, lascia solo bianco e nero smezzato.¬ª*
-
-Erano mezzo nere e mezzo colorate perch√© **allora** volt e ice portavano anche un fondo loro ‚Äî
-l'asfalto verdastro e l'ardesia bluastra ‚Äî e il mezzo cerchio lo diceva. Quei fondi sono usciti da un
-pezzo (*¬´cambia tutti gli sfondi in antracite¬ª*) e il disegno era rimasto a raccontare una cosa che non
-succedeva pi√π. **Un pallino che promette un cambio di pagina che non arriva √® peggio di uno che non
-promette niente.**
-
-Con loro sono usciti i due blocchi CSS che riscrivevano l'antracite con l'antracite: venti righe che
-non facevano nulla, e che a leggerle sembravano una personalizzazione. Il posto che occupavano √®
-esattamente quello che il blocco navy ha preso.
-
-Navy invece il mezzo cerchio ce l'ha, ed √® l'unico oltre al bianco e nero: perch√© √® l'unico che fa
-davvero quello che il disegno dice.
-
-### E un'ora dopo il navy √® diventato il fondo di tutti
-
-*¬´Tutti gli sfondi scuri rendili blu navy scuro.¬ª*
-
-Il fondo scuro era antracite ‚Äî un grigio quasi neutro ‚Äî e prima ancora, per due tavolozze, un asfalto
-verdastro e un'ardesia bluastra unificati proprio in quell'antracite. Adesso il navy √® il fondo di
-tutti, e quindi **torna a essere una decisione del tema e non dell'accento**.
-
-**I gradini sono gli stessi, spostati in blocco.** Il fondo, la faccia della carta e il suo lato scuro
-stavano a +8/+9/+10 e +3/+4/+5 l'uno dall'altro: quelle distanze erano state misurate contro il testo,
-e sono state portate identiche sul navy. √à la distanza a decidere se una carta si stacca dalla pagina,
-non il colore ‚Äî ricalcolare i passi a occhio sarebbe rifare una misura gi√† fatta.
-
-I veli chiari (`--line`, `--field`, `--track`) restano bianchi e non diventano azzurri: un velo bianco
-su un fondo blu prende da s√© la sua tinta, mentre un velo gi√† azzurro su un fondo blu diventa una
-macchia di colore invece di una schiaritura.
-
-`theme-color` e il `manifest` si spostano con lui: sono i due posti in cui il fondo √® scritto a mano
-perch√© un `<meta>` non legge una variabile CSS.
-
-### La tavolozza navy esce, un'ora dopo essere entrata
-
-Con il fondo navy per tutti, quella tavolozza era **l'arancione con scritto sopra un fondo che ormai
-avevano tutte**. Un doppione, e i doppioni qui non si tengono. `V81` riporta a `orange` le righe che
-la usavano ‚Äî √® esattamente lo stesso accento, quindi chi l'aveva scelta vede la stessa identica pagina
-il giorno dopo ‚Äî e restringe di nuovo il CHECK: un valore ammesso dal database che nessuna schermata
-pu√≤ produrre, domani, si legge come una funzione da ricollegare.
-
-### La lezione, che vale pi√π della tavolozza
-
-**Tre volte su tre, un fondo attaccato a un accento √® finito per essere generalizzato a tutti**,
-lasciando dietro codice che non faceva niente: prima volt e ice con l'asfalto e l'ardesia, poi i loro
-blocchi ridotti a riscrivere l'antracite con l'antracite, poi il navy durato un'ora.
-
-Un accento sceglie **due colori**; la stanza in cui si sta √® un'altra scelta.
-
-`AccentTest` √® stato **girato** invece che cancellato: diceva *¬´una tavolozza che sposta le superfici
-deve spostarle anche sulle pagine pubbliche¬ª*, e ora dice **¬´nessun accento riscrive il fondo¬ª** ‚Äî
-controllando ogni regola di ogni accento, in entrambi i modi di sceglierlo. L'unica eccezione resta il
-bianco e nero in tema chiaro, e non √® un fondo: √® l'accento stesso che si inverte, perch√© l'estremo
-neutro √® definito rispetto al fondo.
-
-### E una prova che si correggeva da sola nel modo sbagliato
-
-`AccentTest.isStorable` leggeva il CHECK da un **nome di file fissato** ‚Äî `V67`. Ma quel vincolo si
-riscrive in una migrazione nuova ogni volta che si aggiunge un colore: il test continuava a leggere la
-versione vecchia e falliva per un motivo che non c'entrava con il colore aggiunto. E il modo pi√π rapido
-di rimetterlo verde era aggiornare il nome a mano, cio√® rifare ogni volta un lavoro che la macchina fa
-meglio. √à la trappola della ¬´costante che si muove¬ª, applicata a un percorso invece che a un numero.
-
-Adesso cerca l'ultima migrazione che nomina il vincolo, che √® per definizione quella in vigore.
-
----
-
-## 2026-09-14 (32) ‚Äî Le caselle nel colore dell'accento: provate e annullate, e il difetto che ha fatto emergere
-
-*¬´Queste schede facciamole dello stesso colore dell'accento (modifica di conseguenza i colori, i due
-font e le icone dentro).¬ª*
-
-La casella diventa una tessera color accento: `--solid: var(--accent)`, inchiostro `--on-accent`,
-etichetta **la stessa tinta al 76%** invece che il grigio `--mut2` ‚Äî su una faccia colorata un grigio √®
-un terzo colore, e la gerarchia fra etichetta e valore si ottiene con due opacit√† della stessa tinta,
-che √® come si attenua qualcosa che sta *sopra* una superficie invece che accanto. L'icona passa da
-`--accent` (che sul proprio colore √® un'icona che non c'√®) a `--on-accent`, e torna piena: l'85% serviva
-ad attenuare un accento appoggiato su una superficie neutra.
-
-L'inchiostro √® dichiarato **una volta sola sulla tessera** e scende per eredit√†. Il valore, il giudizio
-della seduta (`BUONA`) e la riga d'attesa sono tre figli scritti in tre punti lontani del foglio:
-dichiararlo su ognuno vuol dire che il quarto, quando arriver√†, sar√† l'unico grigio su fondo colorato.
-
-### Il difetto vero: un `var()` dentro una custom property si risolve dove √® **dichiarata**
-
-La prima stesura non √® comparsa a schermo. Misurato: `--solid` calcolava `#ff009f`, `--accent`
-calcolava `#ff009f`, e l'ultimo strato di `--metal-face` disegnava `rgb(14, 22, 37)` ‚Äî il blu notte
-della pagina.
-
-`--metal-face` e le tre rampe `--lift-edge*` leggono `--solid`, ed erano dichiarate su `:root`. Un
-`var()` dentro una custom property viene sostituito **al momento in cui si calcola quella custom
-property**, cio√® su `:root`: il valore che poi eredita agli elementi ha gi√† il `--solid` della radice
-incollato dentro. Ogni `--solid:` scritto su un elemento in quel foglio ‚Äî la carta, `.tile`, la colonna
-della settimana, il giorno con una gara, la barra ‚Äî **non ha mai fatto niente**.
-
-Non si rompe niente, ed √® questo il punto: la faccia si disegna, il fianco si disegna, sono solo sempre
-del colore della pagina. Il valore di ripiego √® `--surface-2`, che sta bene dappertutto, quindi per
-mesi ¬´la regola del domino¬ª √® sembrata funzionare. √à venuto fuori solo perch√© l'accento √® un colore che
-con la pagina non si confonde ‚Äî e con un misurino, non con uno screenshot: a occhio quella tessera era
-¬´un po' spenta¬ª.
-
-La cura √® dichiararle su `*` (pi√π i due pseudo), cos√¨ ogni elemento le ricalcola con il **proprio**
-`--solid`. `--solid` resta su `:root`, perch√© quello si eredita davvero ed √® il ripiego dei
-novantanove elementi che non lo toccano. Le ombre che non leggono `--solid` ‚Äî `--shadow-card`,
-`--edge-lit`, `--shadow-panel` ‚Äî restano dov'erano: non hanno il problema, e ricalcolarle su ogni
-elemento sarebbe lavoro per niente.
-
-`SolidIsPerElementTest` lo tiene fermo, ed √® nato guardando da che parte si sarebbe rotto: rimettere
-quelle quattro righe in `:root` sembra pi√π ordinato e non rompe niente di visibile. Toglie i commenti
-prima di cercare, perch√© il commento che spiega il difetto nomina `:root` e `--metal-face` pi√π volte ‚Äî
-la trappola di sempre.
-
-### Effetti collaterali, guardati uno per uno
-
-Riparando il meccanismo, gli otto `--solid` per elemento si sono accesi tutti insieme. Reso in
-Chromium prima e dopo, affiancato, nei due temi: `.tile` e la colonna della settimana prendono la
-faccia di `--field` (una velatura invece del blu pieno) e il loro fianco diventa pi√π leggero;
-`.running-workout`, `.next-planned` e `.week-next-event` prendono l'8-9% di accento che il foglio
-dichiarava da sempre. Nessuna regressione, e tutte e sette le tavolozze rese nei due temi: l'inchiostro
-regge anche su volt e su bianco e nero, che sono i due estremi.
-
-### Un duplicato che il difetto teneva nascosto
-
-`.metric` era scritta **due volte**, nella sezione ¬´activity detail¬ª e trecento righe pi√π in basso in
-quella dell'ultima seduta: stessa specificit√†, vinceva la seconda, e la prima era gi√† mezza morta senza
-che si vedesse. La faccia dell'accento era finita in quella morta. Sono le stesse caselle ‚Äî stessa
-griglia, stesse classi, stessi dati ‚Äî e adesso sono una definizione sola, dove sta il componente.
-
-### E l'editor della palette che sbordava
-
-*¬´Aggiusta editor palette perch√© √® sbordato.¬ª* Il pannello era `position: absolute` dentro un
-`.appearance` `position: relative`: si misurava su una pastiglia larga una quarantina di pixel
-appoggiata al bordo destro della barra, e crescendo verso sinistra con sette pastiglie da 44 arrivava a
-330 ‚Äî su un telefono da 390 il bordo sinistro finiva **fuori**. Nessun valore era sbagliato: era
-sbagliato il righello. Tolto `position` da `.appearance`, il pannello si misura su `nav.top`, che √®
-largo al massimo 520 ed √® centrato, e da l√¨ non pu√≤ uscire.
-
-`LanguageSwitcherTest` √® stato **ripuntato**, non cancellato: controllava che `.appearance` fosse
-posizionato, adesso controlla che lo sia `nav.top`. Quello che deve restare vero √® che *qualcosa* lo
-sia ‚Äî senza nessun antenato posizionato il pannello si misurerebbe sulla finestra e su un desktop la
-attraverserebbe tutta.
-
-### E un'ora dopo sono tornate come prima
-
-*¬´Annulla il commit sulle caselle con accento della palette, riportale come prima.¬ª* Viste in
-produzione, e rifiutate. Le caselle tornano alla faccia della pagina, all'etichetta `--mut2`,
-all'icona nell'accento all'85%.
-
-**Il colore se ne va, il difetto no.** Quello che l'accento ha fatto emergere ‚Äî il `var()` che si
-risolveva su `:root` ‚Äî resta riparato, con il suo test: √® un difetto di meccanismo che non aveva
-niente a che fare con il colore, e rimetterlo dentro per simmetria vorrebbe dire ributtare via la
-sola occasione che ha avuto di farsi vedere in mesi. Restano riparati anche il duplicato di `.metric`
-e l'editor della palette, che erano due lavori diversi finiti nello stesso commit.
-
-**Il ripristino non √® la dichiarazione, √® ci√≤ che si vedeva.** `.metric` dichiarava
-`--solid: var(--field)`, ma quella riga non √® mai stata in vigore: la faccia che l'atleta ha davanti
-da mesi √® quella opaca di `--surface-2`. Ora che il meccanismo funziona, ¬´ripristinare la
-dichiarazione¬ª avrebbe cambiato l'aspetto invece di confermarlo ‚Äî quindi `--solid` √® scritto
-`var(--surface-2)` per esteso, con il perch√© accanto, cos√¨ il prossimo che legge *¬´com'era prima¬ª*
-non lo ripristini all'incontrario. Verificato rendendo la carta nei due temi con il foglio di prima e
-con quello di adesso e confrontando le due immagini pixel per pixel: nessuna differenza.
-
-**Quello che resta scritto, per il giorno in cui si riprovasse:** su una faccia colorata l'etichetta
-si attenua con la *stessa* tinta a un'opacit√† pi√π bassa e mai con un grigio, che sarebbe un terzo
-colore; e l'icona non pu√≤ restare dell'accento, perch√© un'icona del colore del fondo su cui sta √®
-un'icona che non c'√®. Sono le due righe che erano il lavoro vero, e sono nel commento della regola ‚Äî
-non nella cronologia, dove nessuno le ritroverebbe.
-
----
-
-## 2026-09-14 (33) ‚Äî Il generatore orientato all'obiettivo: la prima pietra, e l'interruttore per toglierla
-
-*¬´Passare da un configuratore manuale a un generatore orientato all'obiettivo trasforma Hybrx da un
-semplice diario a un vero e proprio motore di programmazione. L'utente definisce la destinazione,
-Hybrx calcola il percorso.¬ª* E, subito dopo: *¬´Maratona e Hyrox rappresentano il banco di prova
-perfetto per l'algoritmo.¬ª*
-
-### Dove mancava il pezzo
-
-L'applicazione sapeva gi√† due cose e non sapeva tenerle insieme. Sapeva che c'√® **una gara il 20
-dicembre** (`athlete_events`, dalla voce 77) e sapeva **cosa c'√® in calendario marted√¨**
-(`planned_sessions`). Fra le due non c'era niente: nessuna riga diceva *¬´questo √® un blocco di dodici
-settimane verso quella gara¬ª*.
-
-Senza quella riga ogni settimana √® un'isola. Il coach non pu√≤ sapere se √® presto o tardi; la striscia
-in home non pu√≤ dire dove si √® arrivati; e soprattutto **una seduta saltata non ha un contesto
-rispetto a cui essere rimodulata** ‚Äî che √® esattamente ci√≤ che l'atleta chiede quando dice che l'AI
-non deve spostare il marted√¨ al mercoled√¨ accumulando fatica.
-
-C'era gi√† anche mezzo generatore: `PlanProposalService` chiede al modello una settimana e la fa
-accettare o spostare. √à **profondo una settimana**, e non sa di essere dentro qualcosa.
-
-### La periodizzazione √® un conto, e i conti si fanno in Java
-
-*¬´L'AI scompone i mesi rimanenti in blocchi di periodizzazione.¬ª* No: la scompone `Periodisation`, ed
-√® la regola di questa casa ‚Äî **non far derivare un numero al modello**. Un modello a cui si chiede di
-dividere diciassette settimane in quattro fasi restituisce una divisione *plausibile*, non la stessa
-divisione due volte. L'atleta che apre l'applicazione marted√¨ e gioved√¨ deve leggere lo stesso
-numero, e la striscia e il coach devono dire la stessa cosa. Al modello resta **cosa mettere dentro**
-una settimana, che √® un giudizio; **quale settimana sia** √® un'operazione.
-
-**Si conta dalla fine.** Lo scarico di una maratona sono le ultime tre settimane qualunque sia la
-lunghezza del blocco: contato dall'inizio, un blocco da dieci e uno da venti finirebbero con scarichi
-diversi, che √® il modo esatto in cui si arriva stanchi al via. Quindi si parte dal giorno della gara
-e si risale ‚Äî scarico, picco, costruzione ‚Äî e alla base resta quello che avanza. La base √® l'unica
-fase che pu√≤ allungarsi, ed √® giusto: √® l'unica in cui il tempo in pi√π si spende senza rischio.
-`PeriodisationTest` lo verifica su tutte e tre le gare da 1 a 40 settimane.
-
-**Lo scarico chiude una fase, non la spezza a met√†.** La prima stesura contava ogni quattro
-settimane. In un blocco da dodici lo scarico cadeva sulla settimana 4 ‚Äî cio√® sulla prima settimana di
-accumulo, quella in cui il carico deve salire ‚Äî e l'etichetta avrebbe detto *¬´scarico¬ª* nel punto in
-cui l'esempio dell'atleta dice *¬´Settimana 4 di 12: Accumulo Volume¬ª*. Un'etichetta che mente √®
-peggio di nessuna etichetta, e questa mentiva per costruzione.
-
-**Il percorso non √® salvato.** Le settimane si ricalcolano dalle due date ogni volta che servono.
-Salvarle vorrebbe dire avere due verit√† sullo stesso fatto, e la prima volta che una data si sposta
-sarebbero due verit√† diverse.
-
-### La via di ritorno √® un interruttore, non un tag
-
-*¬´Sempre pronti a tornare alla versione base (che √® l'attuale).¬ª* Il tag c'√® ‚Äî
-`base-v1-configuratore-manuale`, e il ramo `base/configuratore-manuale` sul remoto ‚Äî ma **un tag √® un
-punto di ritorno per chi scrive il codice, non per chi ha l'applicazione aperta**: rimette a posto il
-repository in un minuto e l'applicazione in sei, che √® quanto ci mette una build.
-
-La via di ritorno vera √® `PLAN_GENERATOR_ENABLED=false`. A interruttore spento
-`MacroCycleService` **non legge nemmeno le sue tabelle** ‚Äî non √® efficienza, √® la definizione di
-"spento": un generatore che legge e poi butta via il risultato √® acceso con un filtro davanti, e un
-filtro si dimentica in un ramo. `TheWayBackTest` lo prova, perch√© un interruttore mai azionato √® un
-interruttore che si scopre rotto nel momento in cui serve.
-
-E **spegnere non cancella**: le righe restano e tornano riaccendendo. √à la differenza fra una prova
-che si pu√≤ interrompere e una che si pu√≤ solo subire. La migrazione `V82` √® additiva e basta: una
-tabella nuova, nessuna colonna tolta, nessuna tabella esistente toccata.
-
-### Quello che un test ha trovato prima di noi
-
-`AccountResetTest` √® caduto sulla tabella nuova: *¬´macro_cycles non √® n√© cancellata dal reset n√©
-elencata come deliberatamente tenuta ‚Äî decidi quale delle due¬ª*. √à il test che deriva la propria
-lista dallo schema invece di ripeterla, ed √® servito al primo colpo. Il blocco si cancella, e prima
-di `athlete_events` a cui punta: un contratto con una data non pu√≤ sopravvivere a *¬´ricomincia da
-capo¬ª*, e sarebbe anche l'unico modo di ritrovarsi con un'etichetta ¬´settimana 4 di 12¬ª sopra una
-striscia vuota.
-
-### Cosa NON √® stato fatto, e perch√©
-
-Questa voce copre **la prima pietra**: il blocco, la periodizzazione, l'etichetta in home,
-l'interruttore. Non copre il resto della richiesta, ed √® deliberato ‚Äî quel resto dipende tutto dalla
-stessa cosa mancante.
-
-**`PlannedSession` √® piatta**: sport, data, chilometri, minuti, nota. Non ha posto per riscaldamento,
-fase attiva, recupero e defaticamento, n√© per ripetizioni, passo bersaglio, watt o stazioni. Il
-costruttore a blocchi, la griglia delle ripetute (`6x1000m @ 4:15 con 90s rec`), la card ibrida che
-alterna fasce azzurre e magenta, i tag cromatici sul calendario e il *pace drop* letto dal `.FIT`
-**non si possono costruire prima che una seduta abbia dei blocchi da contenere**. Costruire l'interfaccia
-su una seduta piatta vorrebbe dire scriverla due volte.
-
-I **massimali specifici di Hyrox** (Squat, Sled Push, Wall Balls) non sono colonne di `macro_cycles`
-per la stessa ragione: sono un elenco, e un elenco non si modella in colonne. Arrivano con la
-struttura a blocchi, che sa gi√† rappresentare ¬´un movimento, un carico, delle ripetizioni¬ª. Finch√© non
-c'√®, il generatore usa il passo e il chilometraggio di partenza, che sono i due numeri che servono per
-cominciare ‚Äî e il secondo, *¬´il chilometraggio massimo gestito nel mese precedente¬ª*, √® gi√† una
-colonna, perch√© √® il numero che impedisce di scrivere una prima settimana da sessanta chilometri a chi
-ne faceva venti.
-
-Le tappe successive stanno in `docs/BACKLOG.md`, in ordine di dipendenza.
-
----
-
-## 2026-09-14 (34) ‚Äî ¬´Chiedi un programma di allenamento¬ª: dodici settimane, sfogliabili, correggibili
-
-*¬´Aggiungi collegamenti qua nominati "chiedi un programma di allenamento" e deve generare un
-programma di 12 settimane, visionabili una ad una e chiedere feedback all'utente per poter fare
-modifiche.¬ª* Con un cerchio arancione sopra la carta **¬´la tua settimana¬ª**.
-
-### Il collegamento sta dove √® stato cerchiato, e non accanto al bottone rosa
-
-Due carte pi√π su c'√® gi√† *¬´Chiedi una settimana a Hybrx¬ª*. Metterli vicini sarebbe stato l'errore:
-sono due domande diverse fatte in due momenti diversi ‚Äî *¬´cosa faccio questa settimana¬ª* la domenica
-sera, *¬´dove voglio arrivare¬ª* una volta sola e poi mai pi√π ‚Äî e due bottoni rosa identici sullo stesso
-schermo, uno dei quali spende un'interazione con il modello, si premono per abitudine. Quindi: una
-riga, non un bottone, dentro la carta indicata. E una voce nel menu, perch√© una destinazione
-raggiungibile da un punto solo si trova per caso.
-
-### Anche il contenuto delle settimane √® un conto
-
-`Periodisation` diceva *che settimana √®*. `ProgrammeWriter` dice *cosa c'√® dentro*: volume, giorni,
-sedute, passi. Stessa scelta della voce 33 e per una ragione in pi√π, che √® **la seconda met√† della
-richiesta**.
-
-Un feedback ha senso solo se, cambiando un ingresso, cambia quello che dipende da quell'ingresso **e
-niente altro**. *¬´Troppo volume¬ª* deve abbassare i chilometri e lasciare in piedi giorni, passi e
-forma della periodizzazione. Con un rigeneratore stocastico cambia tutto, e l'atleta non sa pi√π cosa
-ha ottenuto ‚Äî e la seconda volta non preme pi√π. `ProgrammeWriterTest` verifica esattamente questo: a
-parit√† di ingressi il programma √® identico, e con il volume abbassato i giorni e i tipi di seduta non
-si muovono di una riga.
-
-Al modello resta il giudizio: perch√© questa settimana √® cos√¨, cosa guardare, cosa fare se una seduta
-va storta. Non i numeri.
-
-### Quattro difetti trovati guardando l'uscita, non immaginandoli
-
-Il generatore √® stato reso in tabella e letto riga per riga, quattro volte. Ogni giro ne ha trovato
-uno che il codice non tradiva:
-
-1. **Il fondo facile pi√π lungo del lungo.** Con quattro sedute c'√® un solo fondo facile, e dividendo
-   ¬´quello che avanza¬ª veniva fuori un lento da 17 km accanto a un lungo da 13. Non √® un numero
-   brutto, √® una gerarchia invertita in silenzio: il lungo *√®* l'allenamento della maratona.
-2. **Trentadue chilometri in una sola uscita su Hyrox**, perch√© il tetto era legato alla seduta
-   *chiamata* ¬´lungo¬ª e la forma da quattro giorni non ne ha una. Il tetto vale per qualunque corsa ‚Äî
-   una seduta non sa come si chiama.
-3. **La settimana della gara senza la gara**, che finiva con un lungo da 6 km la domenica in cui si
-   corre la maratona. Ora la gara √® una seduta, cade il giorno che l'atleta ha segnato, e quella
-   settimana non ha n√© ripetute n√© pesi.
-4. **Cinque sedute tutte fra mercoled√¨ e domenica**, perch√© riempivo dal fondo con un passo fisso.
-   Con cinque su sette due coppie devono per forza essere attaccate, e *quali* √® una scelta, non un
-   resto della divisione: ora √® una tabella di giorni, e quando un giorno √® occupato si torna a
-   distribuire in parti uguali.
-
-Lo scarico √® la quinta: su Hyrox usciva identico alla settimana prima, perch√© il volume di corsa √®
-basso e sbatte contro il tetto della singola uscita. Uno scarico toglie anche ripetizioni, non solo
-chilometri.
-
-### Il feedback muove un ingresso, mai il risultato
-
-Quattro correzioni e una nota. Sono **poche di proposito**: ognuna √® una cosa che il generatore sa
-davvero rifare, subito e in modo prevedibile. Un elenco pi√π lungo ‚Äî ¬´meno ripetute¬ª, ¬´sposta il
-lungo¬ª ‚Äî sarebbe un elenco di promesse, e una promessa non mantenuta in un modulo di feedback si paga
-due volte, perch√© l'atleta smette di usare anche le voci che funzionavano.
-
-Il volume si muove a gradini del 10% dentro una forbice di mezzo e mezzo, e **al bordo si ferma
-invece di rifiutare**: chi preme ¬´troppo¬ª per la quarta volta ha gi√† capito che il programma non fa
-per lui, e un messaggio d'errore al quarto tocco √® una porta in faccia. Ma la pressione viene
-registrata comunque ‚Äî *¬´ho premuto troppo quattro volte¬ª* √® esattamente l'informazione che dice che il
-programma √® sbagliato dall'inizio, e si vede solo se tutte e quattro sono l√¨.
-
-Una nota da sola non tocca i numeri. Chi scrive *¬´il gioved√¨ ho il turno di notte¬ª* non ha chiesto
-meno volume, e cambiargli il piano per una frase √® il modo pi√π rapido di insegnargli a non scrivere
-pi√π niente.
-
-### Il programma non √® salvato, e questo √® ci√≤ che rende il feedback istantaneo
-
-Le dodici settimane si ricalcolano a ogni lettura da quattro numeri e due date. Con un programma
-salvato, ¬´meno volume¬ª vorrebbe dire riscrivere ottantaquattro righe e sperare che nessuna resti
-indietro. Il costo √® qualche centinaio di operazioni su `BigDecimal` a pagina: meno di quanto costa
-leggere le stesse righe da una tabella.
-
-### Due regole architetturali hanno fermato la prima stesura, ed entrambe avevano ragione
-
-`LayeredArchitectureTest` vieta alle entit√† JPA di raggiungere un controller, e la pagina passava il
-ciclo al modello cos√¨ com'era: √® nata `CycleView`. `SideMenuTest` conta le voci del menu ‚Äî il numero √®
-una regola di stile, non un bersaglio, e si muove quando una voce viene aggiunta di proposito: da
-sedici a diciassette, con scritto perch√©.
-
-### Cosa NON fa, e va detto chiaro
-
-**Il programma non scrive ancora niente in `planned_sessions`.** Le dodici settimane si guardano e si
-correggono, ma non atterrano sul calendario n√© sull'agenda: la seduta strutturata non esiste ancora
-(voce 3.1 del backlog), e una seduta piatta non pu√≤ contenere ¬´6√ó1000 m @ 4:15 con 90‚Ä≥ di recupero¬ª
-senza buttare via i tre quarti di quello che il generatore ha calcolato. Scriverle adesso vorrebbe dire
-scrivere due volte lo stesso codice e perdere dei dati nel mezzo.
-
-Non c'√® nemmeno la **rimodulazione adattiva** ‚Äî il lungo saltato che si spezza in due, la sala pesi
-saltata che in maratona si perde e in Hyrox riscrive la settimana ‚Äî n√© il **pace drop** dal `.FIT`, n√©
-i **massimali specifici di Hyrox**. Sono le voci 3.1, 3.3 e 3.4 del backlog, in quell'ordine perch√© la
-prima √® il collo di bottiglia delle altre due.
-
-Le migrazioni `V82` e `V83` sono state fatte girare su un Postgres vero prima di questo commit, e
-ogni vincolo provato uno per uno: qui una migrazione che fallisce vuol dire un'applicazione che non
-parte.
-
----
-
-## 2026-09-14 (35) ‚Äî Il modulo si poteva compilare sbagliato, e non lo diceva
-
-*¬´Migliora questo form¬ª*, con due schermate. In mezzo, tre richieste arrivate guardandolo funzionare:
-*¬´rinominalo in "prepara una gara"¬ª*, *¬´per Hyrox fa un programma misto corsa e palestra o solo
-corsa?¬ª* e *¬´se ho gi√† una settimana programmata deve chiedermi se partire da quella o dalla fine di
-quella settimana¬ª*.
-
-### Il difetto vero: il tastierino del telefono non ha i due punti
-
-Il campo del passo era uno solo, con `inputmode="numeric"` e il segnaposto `4:45`. La seconda
-schermata mostra cosa succede: l'atleta ha scritto **`430`** intendendo 4:30, perch√© il tastierino
-che il telefono apre per un campo numerico non ha i due punti e non c'√® nessun altro modo di
-scriverli.
-
-Il lettore capiva 430 secondi, cio√® **7:10 al chilometro**. E il modo in cui falliva √® il peggiore
-disponibile: nessun errore, il modulo si spediva, il programma si costruiva, e **dodici settimane
-intere venivano scritte su un passo sbagliato di due minuti e mezzo** ‚Äî fondo, soglia, ripetute,
-passo gara, tutti derivati da quel numero. Sullo schermo non c'era una riga che permettesse di
-accorgersene.
-
-Due caselle, e i due punti disegnati fra loro. La forma ambigua non esiste pi√π: non c'√® niente da
-interpretare, quindi non c'√® niente da sbagliare. √à il passo successivo rispetto ai chilometri con la
-virgola ‚Äî l√¨ si accetta una seconda forma perch√© tutte e due si scrivono con lo stesso tastierino;
-qui una delle due non si poteva scrivere affatto.
-
-`PaceIsTwoBoxesTest` tiene ferme tutte e due le met√†, il lettore e il modulo: rimettere un campo solo
-sembrerebbe pi√π pulito e riporterebbe esattamente qui.
-
-### Le altre tre correzioni al modulo
-
-**I giorni erano un `<input type="number">.`** Su un telefono √® una tastiera che si apre, copre met√†
-schermo e va chiusa ‚Äî per scegliere fra quattro valori. Ora sono quattro pastiglie: un tocco, e i
-quattro valori possibili si vedono invece di doverli indovinare.
-
-**Le etichette erano frasi in maiuscolo.** *¬´I CHILOMETRI DELLA TUA SETTIMANA PI√ô ALTA, DI RECENTE¬ª*
-andava a capo due volte e si leggeva una lettera per volta. La regola di questo foglio ‚Äî maiuscola
-condensata e spaziata su `<label>` ‚Äî √® giusta su *¬´GIORNI A SETTIMANA¬ª* e sbagliata su una frase.
-Adesso l'etichetta dice **cosa**, corta e maiuscola, e una riga sotto dice **perch√©**, in minuscolo e
-come una frase normale. Stessa distinzione sulle due righe della domanda qui sotto.
-
-Il modulo intero ci sta in una schermata, che prima non succedeva.
-
-### ¬´Prepara una gara¬ª
-
-Il nome era *¬´Chiedi un programma di allenamento¬ª*, e nel menu **sbordava** ‚Äî la voce usciva dal
-cassetto, tagliata a met√† parola. Il nome nuovo √® pi√π corto ed √® anche pi√π giusto: dice cosa si sta
-per fare, non cosa si sta per ricevere.
-
-### Su Hyrox il programma √® misto, e ora lo dice
-
-La risposta alla domanda √® s√¨: due sedute di forza, un metcon, una corsa compromessa e un fondo lento,
-in una settimana da cinque giorni. Ma controllando per rispondere √® saltato fuori un buco che era gi√†
-nella richiesta iniziale ‚Äî *¬´campi di testo specifici per gli ostacoli o le stazioni (es. Wall Balls,
-Sled Pull) associati alla frazione di corsa¬ª* ‚Äî e non era stato fatto.
-
-Ora ogni frazione porta la sua stazione, **nell'ordine di gara**: l'ordine √® il dato, non un
-dettaglio, perch√© gli affondi con il sandbag fanno un altro effetto se sono i settimi invece che i
-secondi. Una seduta da quattro frazioni prova le prime quattro stazioni, cio√® la prima met√† di gara;
-nel picco le frazioni sono otto e **la seduta √® la gara**.
-
-I nomi restano in inglese in tutte e due le lingue. Sono i nomi con cui la gara li chiama e con cui li
-chiama chi la prepara: tradurli sarebbe pi√π corretto e meno utile.
-
-### Da questa settimana o dalla prossima
-
-*¬´Se ho gi√† una settimana programmata deve chiedermi se partire da quella o dalla fine di quella
-settimana.¬ª*
-
-Partire da luned√¨ prossimo lascia intatta la settimana in corso: il programma non la riscrive, e la
-sua prima settimana √® una settimana intera invece di un troncone di tre giorni. Il blocco si accorcia,
-e va bene cos√¨ ‚Äî **meglio undici settimane vere che dodici di cui la prima √® mezza**.
-
-**La domanda compare solo se c'√® qualcosa da perdere.** Chi apre la pagina con la settimana vuota non
-ha niente da salvaguardare, e chiedergli da dove partire √® una scelta fra una risposta giusta e una
-identica: un modulo che fa domande inutili si impara a compilarlo senza leggerle, ed √® cos√¨ che poi si
-sbaglia quella che conta. Il ripiego √® *¬´da questa¬ª*, perch√© chi ha appena deciso di preparare una
-gara vuole cominciare adesso.
-
-Le due risposte erano due frasi intere su due righe impilate ‚Äî *¬´parti da qui, e riscrivila¬ª* e
-*¬´lasciala com'√®, parti da luned√¨¬ª* ‚Äî e la seconda andava a capo. L'atleta le ha riscritte lui, con un
-cerchio sopra e tre parole: ***¬´riscrivila o parti da luned√¨¬ª***. Aveva ragione due volte: sono pi√π
-corte, e soprattutto **la domanda sta gi√† tutta nella legenda sopra** ‚Äî ripeterla dentro ogni risposta
-√® esattamente ci√≤ che le faceva diventare frasi. Con due parole diventano due pastiglie affiancate, la
-stessa grammatica delle altre due scelte del modulo, e tutto il modulo si legge come una cosa sola:
-legenda, pastiglie, riga di aiuto.
-
-### Il metodo, che qui ha pagato due volte
-
-Tutte e quattro le correzioni al modulo vengono da **due schermate di un telefono vero**, non da una
-rilettura del codice: il campo del passo era corretto in ogni riga che lo riguardava, e non si poteva
-compilare. E il buco delle stazioni √® saltato fuori **rispondendo a una domanda**, non cercandolo.
-Vale la regola gi√† scritta in `CLAUDE.md`: se l'uscita √® una cosa che si guarda, si verifica
-guardandola ‚Äî e un modulo si guarda sul telefono su cui verr√† compilato.
-
----
-
-## 2026-09-14 (36) ‚Äî Da due a sette giorni, e una gara segnata che propone di prepararla
-
-*¬´Quanti giorni puoi allenarti: 2, 3, 4, 5, 6, 7. Io mi alleno 6 giorni settimanali ad esempio, e chi
-prepara gare difficilmente sta sotto i 5.¬ª* E, subito dopo: *¬´quando l'utente fissa una data in
-calendario per gara o test dobbiamo chiedergli se creare un piano di allenamento apposta e portarlo a
-questa schermata.¬ª*
-
-### L'intervallo sbagliava da tutte e due le parti
-
-Era tre-sei. Tagliava fuori il sette ‚Äî che √® quello di chi corre davvero tanto, cio√® proprio chi questa
-pagina la usa ‚Äî e offriva un tre che per una maratona √® il minimo assoluto. Adesso √® due-sette, e le
-forme della settimana esistono per tutti e sei i valori: con due sedute restano la seduta che si misura
-e il lungo (un fondo facile in pi√π costerebbe una delle due cose che servono); con sette il giorno in
-pi√π √® **un altro fondo facile, non una seconda seduta dura** ‚Äî chi si allena tutti i giorni lo fa
-correndo piano il giorno in pi√π, non aggiungendo lavoro.
-
-**Il ripiego passa da quattro a cinque.** Il ragionamento vecchio ‚Äî *¬´il valore di ripiego si sbaglia
-per difetto¬ª* ‚Äî era giusto applicato alla pagina sbagliata: qui non si chiede a un atleta qualunque
-quanto si allena, si chiede a uno che ha appena deciso di preparare una gara. Un valore preselezionato
-pi√π basso di quello che quasi tutti sceglierebbero √® un valore che quasi tutti devono correggere.
-
-Un ramo del generatore che prima non passava mai di l√¨ ha fatto ricomparire un difetto gi√† chiuso: con
-due sole sedute non ci sono fondi facili, e la spartizione dei chilometri lasciava fuori il resto ‚Äî
-una settimana da venti chilometri usciva con un lungo da sette e una seduta di ripetute da otto, cio√®
-di nuovo **la seduta pi√π lunga che non √® il lungo**. Adesso quello che avanza va al lungo anche quando
-i fondi facili sono zero.
-
-### Una gara sul calendario propone di prepararla
-
-Segnare una data di tipo gara o test fa comparire una riga sotto il calendario: *¬´√® a calendario, vuoi
-un programma costruito apposta?¬ª*, con un bottone che porta al modulo **gi√† compilato con quella
-data**.
-
-**Solo gara e test**, e la decisione sta in `EventKind.deservesAPlan()` invece che nel controller,
-perch√© la stessa domanda se la far√† la chat il giorno in cui offrir√† la stessa cosa. Un intervento
-chirurgico √® una data *da cui* ci si allontana e un rientro un punto da cui si riparte piano: offrire
-dodici settimane di preparazione a chi ha appena segnato un'operazione √® il tipo di domanda che fa
-chiudere l'applicazione.
-
-**Un'offerta e non un dirottamento.** Si resta sul calendario, con una riga che propone e un link che
-porta. Chi ha appena segnato la data di una gara pu√≤ aver voluto solo segnarla, e spedirlo d'ufficio
-su un modulo da cinque campi che non ha chiesto √® il modo pi√π rapido di fargli evitare il calendario
-la prossima volta.
-
-L'id della gara viaggia nel link e torna indietro nascosto nel modulo, cos√¨ il blocco nasce **legato**
-alla riga del calendario. Una gara segnata e una gara preparata sono lo stesso giorno: due righe
-scollegate sono il modo in cui diventano due giorni diversi, il giorno in cui una delle due si sposta.
-
-### Due difetti trovati misurando, non guardando
-
-Lo screenshot mostrava l'offerta che sbordava dalla carta e le pastiglie dei giorni che andavano a
-capo lasciando il 7 da solo. Tutte e due le cause erano invisibili a occhio:
-
-**L'offerta era `.alert-success`, che in questo foglio √® un toast** ‚Äî `position: fixed`, sfuma dopo
-quattro secondi. Lo dice il commento sopra `.alert-notice`, scritto quando era gi√† successo una volta
-sul messaggio dopo la registrazione: *¬´non deve essere un toast ma deve rimanere in pagina¬ª*. Su
-un'offerta √® peggio, perch√© **si porterebbe via anche il bottone** mentre lo si sta guardando.
-
-**Le pastiglie erano `inline-flex` con un margine**, e fra un'etichetta e l'altra il browser mette
-uno spazio bianco vero ‚Äî quattro pixel per interruzione di riga del template, venti in tutto su sei
-pastiglie: esattamente quanto basta a far traboccare la sesta pur avendo lo spazio per stare in fila.
-Adesso i tre gruppi sono contenitori flex con `gap`, e lo spazio lo decide il foglio invece
-dell'indentazione del codice.
-
-Nessuno dei due si vedeva leggendo il CSS: il primo l'ha detto `position: fixed` in una misura, il
-secondo una riga di coordinate. √à la stessa regola di sempre, presa dall'altro capo ‚Äî **se guardare
-non basta, misurare**.
-
-### E due regole architetturali, di nuovo
-
-`AthleteEventService.add` restituiva un booleano e ora serviva l'id della riga appena scritta. La
-prima stesura restituiva l'entit√† e `LayeredArchitectureTest` l'ha fermata: al chiamante serve solo
-l'id, il titolo ce l'ha gi√† perch√© gliel'ha appena passato lui. E leggere l'id da quello che
-`save()` restituisce funzionava in produzione e dava `NullPointerException` sotto un repository finto
-‚Äî l'id lo assegna il costruttore, quindi √® gi√† noto prima di salvare.
-
-### Postilla ‚Äî *¬´l'hai fatto?¬ª*, e la risposta era ¬´s√¨, ma male¬ª
-
-L'atleta ha chiesto conferma che la funzione ci fosse. Ripercorrendo la catena riga per riga per
-rispondergli √® saltato fuori che **la data della gara non arrivava nel modulo**: il controller la
-scriveva nel modello, e due righe sotto il valore di ripiego a dodici settimane la sovrascriveva ‚Äî
-ogni volta, proprio nel caso per cui quelle righe esistono.
-
-Le due righe erano una accanto all'altra e sembravano corrette entrambe. **Il test che copriva questa
-funzione passava**, perch√© guardava il template: che il link portasse l'id, che il modulo lo
-rimandasse indietro, che la riga dicesse per quale gara. Tutto vero, e nessuna di quelle cose vede il
-modello.
-
-√à la stessa forma del difetto del campo del passo ‚Äî tutto corretto riga per riga, e ci√≤ che l'atleta
-vede √® sbagliato ‚Äî presa un'altra volta da un altro lato: l√¨ l'ha trovata una schermata, qui una
-domanda. `ProgrammeArrivesFilledInTest` la copre dal lato giusto, e fallisce davvero se le due righe
-tornano: provato rimettendole.
-
-Il modo di non riscriverlo √® un `addAttribute` solo invece di due, con il ripiego dentro un
-`orElseGet`: cos√¨ il valore di riserva non pu√≤ pi√π passare davanti a niente.
-
----
-
-## 2026-09-14 (37) ‚Äî Sei correzioni al programma, tre difetti trovati da un test che prima non c'era
-
-Una serie di correzioni arrivate guardando la pagina su un telefono, una dopo l'altra.
-
-### La domanda si accorcia invece di cambiare stile
-
-*¬´Quanti giorni alla settimana vuoi allenarti?¬ª* ‚Äî l'etichetta riscritta come una domanda. In
-maiuscolo condensato quei quarantatr√© caratteri andavano a capo, e avevo gi√† cambiato la voce di
-tutto il modulo in minuscolo per farceli stare. Poi: *¬´anzich√© quanti giorni a settimana vuoi
-allenarti, metti "quanti allenamenti a settimana?" cos√¨ dovrebbe stare su una riga sola.¬ª*
-
-Aveva ragione, e la lezione √® pi√π larga del caso: **quando una riga non ci sta, la prima cosa da
-provare √® scriverla pi√π corta.** Il cambio di stile √® stato annullato.
-
-### I giorni in cui non si pu√≤ si chiedono prima
-
-*¬´I giorni in cui non puoi deve chiederlo qua, non dopo aver fatto il programma.¬ª* Erano un modulo a
-parte sotto le dodici settimane. Ma questi giorni decidono **dove cadono le sedute gi√† della prima
-settimana generata**: chiederli dopo vuol dire mostrare un programma costruito sull'ipotesi che
-l'atleta sia libero sempre, e poi chiedergli se per caso l'ipotesi era sbagliata. Il primo programma
-che si vede √® quello che si giudica.
-
-Sono ora sette pastiglie nel modulo, in una griglia da quattro colonne. Quattro pi√π tre invece di sei
-pi√π uno: sette non ci stanno su una riga in nessun modo, e una griglia √® ci√≤ che rende la seconda riga
-una scelta invece di un traboccamento.
-
-### Sfogliare non deve spostare il bersaglio
-
-*¬´Precedente e successiva sempre attaccate e in colore accento. Questa settimana sotto, centrato, in
-colore neutro.¬ª*
-
-Erano tre bottoni in un flex che andava a capo: alla settimana 1 sparivano due dei tre, gli altri
-risalivano, e **il bersaglio da premere cambiava posto sotto il dito a ogni tocco**. Su un carosello
-che si sfoglia venti volte di fila √® il difetto peggiore disponibile. Ora √® una griglia da due
-colonne fisse, e il passo che non porta da nessuna parte resta al suo posto, spento.
-
-¬´Questa settimana¬ª non √® un terzo passo ‚Äî gli altri due avanzano di uno, questo salta dove si √®
-davvero ‚Äî quindi sta sotto, centrato e grigio, per non contendere il colpo d'occhio a un comando che
-si preme di continuo.
-
-### E un box che spezzava il filo
-
-*¬´Box nutrizione spostalo sotto box ultima sessione.¬ª* La home si legge dall'alto, e le carte sopra
-rispondono tutte alla stessa domanda ‚Äî cosa sto facendo con l'allenamento ‚Äî mentre la nutrizione ne
-apre un'altra. In mezzo spezzava il filo e rimandava pi√π in basso proprio la carta che chiude il
-discorso di sopra. Resta sopra le due cronologie, che √® il motivo per cui era salita a suo tempo.
-
-### Il test che mancava, e le tre cose che ha trovato subito
-
-La pagina del programma √® la pi√π piena di espressioni condizionate dell'applicazione, ed era coperta
-solo da test che **leggevano il sorgente**. √à la classe di difetto peggiore di questo stack:
-un'espressione non valida non fallisce, Thymeleaf smette di rendere a met√† pagina e la risposta
-arriva troncata **con stato 200**. Nessuna grep la vede.
-
-`TheProgrammePageRendersTest` rende `<main>` per davvero ‚Äî solo `<main>`, con il selettore
-`~{::main}` che il template passa gi√† al layout, perch√© il layout chiede `#authorization` e montare
-un contesto di sicurezza vorrebbe dire far fallire questo test per una ragione che non lo riguarda.
-
-Ha trovato tre cose al primo colpo:
-
-1. **`th:href` nullo scrive `href=""`**, non toglie l'attributo. `href=""` √® un link vivo alla pagina
-   corrente: ¬´Precedente¬ª alla settimana 1 ricaricava la pagina invece di non fare niente. Ora √® un
-   `<a>` quando porta da qualche parte e uno `<span>` quando no ‚Äî che non si preme e non si raggiunge
-   con la tastiera, cio√® esattamente quello che deve succedere.
-2. **Una legenda rimasta indietro.** Le regole delle legende erano un elenco di tre selettori; ne ho
-   aggiunto un quarto fieldset e si √® disegnato in minuscolo in mezzo agli altri. Il selettore ora √®
-   `.programme-setup legend`: **un elenco di selettori √® un elenco da aggiornare, ¬´le legende di
-   questo modulo¬ª √® una regola.**
-3. **`.programme-days-off` definita due volte**, presa da `StylesheetClashTest` ‚Äî due regole per la
-   stessa classe vogliono dire che la seconda vince in silenzio e la prima si legge come se contasse.
-
-`UnusedMessageKeyTest` ha poi trovato due chiavi rimaste senza schermo dopo lo spostamento, e
-`DashboardShapeTest` ha chiesto conto dell'ordine delle carte in home ‚Äî che √® il suo mestiere, ed √®
-stato aggiornato con il motivo dello spostamento invece che con un numero nuovo.
-
-### Postilla ‚Äî il promemoria al posto della funzione
-
-Le maniglie per trascinare, quelle dell'agenda, non ci sono su questa pagina. Non e' una
-dimenticanza: qui le sedute non sono righe salvate, sono **un conto rifatto a ogni lettura**, ed e'
-esattamente cio' che rende il feedback immediato e gratuito. Spostarne una vorrebbe dire salvare uno
-scostamento per giorno, e da quel momento il programma avrebbe due verita': il calcolo e le eccezioni.
-
-Messa la questione cosi', l'atleta ha scelto: *¬´metti un bel disclaimer in colore accento con scritto
-"non preoccuparti, potrai spostare tutte le sedute nella sezione Attivit√† programmate"¬ª*. Una riga di
-risposta invece di una funzione ‚Äî e la riga **nomina il posto**, che √® la differenza fra rassicurare e
-rimandare.
-
-Sta sotto le sette righe e non in fondo alla pagina: la domanda nasce leggendole, e una risposta in
-fondo arriva solo a chi √® gi√† andato a cercarla altrove. Ed √® `.alert-notice` e non `.alert-success`,
-perch√© il secondo √® il toast che sfuma dopo quattro secondi mentre questa deve esserci ogni volta che
-si apre una settimana.
-
-**E il commento che l'accompagna ha fatto fallire un test**, che √® la trappola gi√† scritta in
-`CLAUDE.md` presa per l'ennesima volta dal lato peggiore. `AccountStatusTest` controlla che
-`.alert-notice` non finisca mai in un selettore raggruppato ‚Äî un'asserzione di **assenza** ‚Äî e il
-commento della regola nuova diceva che il colore *¬´lo porta gi√† `.alert-notice`, che √® il motivo per
-cui questa regola non lo nomina¬ª*. Quella virgola ha fatto fallire il test su un foglio corretto.
-Corretto il test, non il commento: ora toglie i commenti prima di cercare. √à la nona volta, e la
-regola resta quella ‚Äî le asserzioni di assenza sono quelle su cui la trappola morde pi√π forte, perch√©
-il commento che spiega perch√© una cosa non c'√® √® l'unico posto in cui quella cosa va nominata.
-
----
-
-## 2026-09-14 (38) ‚Äî Il cassetto torna a gruppi, e /planned si spezza in due
-
-### Due pagine dove ce n'era una
-
-*¬´Attivit√† programmate: apre il calendario del mese e mostra la tua settimana con spostamento o
-cancellazione. Programma una settimana: togli il calendario da qui e lascia la possibilit√† di
-chiedere di creare una settimana ad Hybrx o inserire attivit√† manualmente.¬ª*
-
-`/planned` faceva quattro cose. Le prime due ‚Äî il calendario del mese e la settimana con gli
-spostamenti ‚Äî rispondono a *¬´com'√® messa la mia settimana¬ª*; le altre due ‚Äî la proposta del coach e
-l'inserimento manuale ‚Äî a *¬´cosa ci metto dentro¬ª*. Ottocento righe di template per due domande
-diverse, con l'invito principale a met√† pagina.
-
-Adesso `/planned` tiene il calendario e la settimana, `/programmazione` la proposta e il modulo. Un
-modello solo per tutte e due, e non √® pigrizia: condividono quasi tutto, e due costruttori separati
-sarebbero due posti in cui ricordarsi di aggiungere un dato ‚Äî √® cos√¨ che una delle due comincia a
-sapere qualcosa che l'altra non sa.
-
-**Un difetto vero l'ha trovato un test**, non io: toccare un giorno nel calendario apriva il modulo
-per quel giorno, e il modulo nel frattempo si era trasferito. La casella ora porta a
-`/programmazione?day=‚Ä¶`, e quella pagina accetta il giorno come faceva l'agenda. Senza, il calendario
-sarebbe rimasto un calendario che apre una pagina che non ha pi√π niente da aprire.
-
-### Il cassetto torna a gruppi ‚Äî e perch√© stavolta reggono
-
-*¬´Voci singole in colore accento con triangolino a punta in basso per far capire che si estendono.¬ª*
-
-Il menu era piatto **per una decisione presa e scritta**: era stato un indice con voci e sotto-voci,
-si leggeva come un sommario, e aprire una sezione spostava tutto quello che stava sotto mentre il
-dito era gi√† in movimento. `SideMenuTest.nothingExpandsInsideTheDrawer` esisteva apposta.
-
-Torna perch√© nel frattempo le destinazioni sono **diciannove** ‚Äî a quel punto un elenco piatto non √®
-pi√π una lista che si scorre, √® un muro in cui si cerca ‚Äî e **a due condizioni che l'indice di allora
-non rispettava**: i gruppi sono `<details>` chiusi finch√© non servono, quindi il cassetto si apre su
-sette righe invece di diciannove; e sotto ogni voce di primo livello c'√® al massimo un altro livello.
-L'indice di allora era sempre tutto aperto: aveva i costi della gerarchia e nessuno dei suoi
-vantaggi.
-
-Il test √® stato **riscritto sul principio nuovo**, non cancellato: adesso verifica che i gruppi
-partano chiusi, che la profondit√† non passi due, e che ogni foglia sia un collegamento ‚Äî *un menu
-serve a uscire dal menu*. E la parte che non √® mai cambiata resta: nessuna destinazione si perde in
-una riorganizzazione, che √® il difetto gi√† successo due volte con `/import`.
-
-Le sincronizzazioni non erano nell'elenco dettato e restano sotto *Allenamenti*, accanto al
-caricamento dei `.FIT`: √® la stessa domanda ‚Äî come entra qui dentro un allenamento ‚Äî ed √® l'unica
-porta a quella pagina.
-
-### La data accanto all'ora
-
-*¬´Aggiungi la data affianco all'orario degli ultimi allenamenti.¬ª* C'era solo l'ora, e il
-ragionamento scritto sopra non era sbagliato: la data sta sull'occhiello della carta, e ogni blocco
-sotto √® dello stesso giorno per costruzione. Vero **finch√© la carta si legge dall'alto**. Chi apre la
-piega *¬´altri 2¬ª* e scorre si ritrova sotto gli occhi un `17:56` staccato dall'occhiello che lo data,
-e la prima cosa che una seduta deve dire √® quando.
-
-### Quattro inciampi, tutti della stessa famiglia
-
-1. **Una chiave spezzata in due.** Ho inserito le chiavi nuove cercando `week.heading=` ‚Äî che compare
-   *dentro* `planned.week.heading=`. Il risultato: una chiave inventata (`planned.weekly.title`) e una
-   reale sparita. L'hanno presa `MessageKeyTest` e `UnusedMessageKeyTest` insieme, dai due lati.
-2. **Il contatore che legge il commento.** `SideMenuTest` conta `<details>` e `th:href`, e il commento
-   che spiega *perch√©* i gruppi sono `<details>` contiene la parola: tre livelli di annidamento dove
-   ce ne sono due. √à la decima volta in questo repository, ed √® sempre lo stesso rimedio ‚Äî togliere i
-   commenti prima di cercare.
-3. **Un conteggio sul tag invece che sull'attributo.** `<a th:href` non vede `<a class="menu-top"
-   th:href`, quindi le destinazioni scendevano a tredici su diciannove senza che niente fosse sparito.
-4. **Due regole perse per specificit√†.** `.menu-panel a, .menu-logout, .menu-panel .menu-group >
-   summary` vale tre classi: le mie `.menu-group > summary` non arrivavano, e il triangolino usciva
-   come una barretta verticale mentre le intestazioni restavano grigie. Visto rendendo il cassetto,
-   non leggendo il foglio.
-
-### Postilla ‚Äî due spostamenti, e quello che insegnano sul raggruppare
-
-*¬´Alimentazione sotto Schede palestra. Sincronizza e carica file .FIT fuori, singoli, sotto
-Profilo.¬ª*
-
-Il secondo √® il pi√π interessante, perch√© disfa un raggruppamento che avevo fatto con un ragionamento
-giusto. Le sincronizzazioni e il caricamento dei `.FIT` stavano dentro *Allenamenti* accanto allo
-storico, perch√© rispondono alla stessa domanda: **come entra qui dentro un allenamento**. √à vero, e
-non basta.
-
-Quello che conta in un menu non √® di cosa parla una voce, √® **quando la si tocca**. Strava si collega
-una volta e non ci si torna pi√π; tutto il resto di quel gruppo si apre ogni settimana. Un gruppo che
-si consulta spesso non si porta dietro due voci che si visitano una volta l'anno ‚Äî le allunga e
-basta.
-
-Restano **singole e non un terzo gruppo**: due voci sotto un'intestazione sono tre righe per
-arrivare a due posti, e a quel punto l'intestazione costa pi√π di quanto risparmia.
-
-E restano nel menu, che √® la cosa che conta davvero: `/import` non ha nessun'altra porta in tutta
-l'applicazione, √® gi√† uscita due volte da due commit ragionevoli, e `SideMenuTest` la nomina apposta
-invece di limitarsi a contarla.
-
----
-
-## 2026-09-14 (39) ‚Äî Il programma atterra sul calendario
-
-*¬´Manca un comando per salvare e caricare il piano di allenamento, aggiungilo l√¨ sotto in accento
-colorato.¬ª*
-
-Fino a qui le dodici settimane si potevano guardare e correggere, e non andavano da nessuna parte.
-Erano un conto: si aprivano, si sfogliavano, si chiudeva la pagina e non restava niente. Il che era
-voluto ‚Äî **niente del programma √® memorizzato**, dodici settimane si ricalcolano da quattro numeri e
-due date, ed √® esattamente quello che rende il feedback istantaneo e gratuito ‚Äî ma lasciava il
-programma in una vetrina: bello da vedere, inutile il marted√¨ mattina.
-
-Adesso un bottone in fondo alla carta della settimana le scrive in agenda. Diventano righe vere di
-`planned_sessions`: spostabili nell'editor della settimana, cancellabili, e richiudibili da un
-allenamento che arriva da Strava.
-
-### La colonna esiste per poter premere due volte
-
-`V84` aggiunge `planned_sessions.macro_cycle_id`. √à la parte che vale la pena scrivere, perch√© non √®
-ovvia e perch√© senza di lei il comando √® una trappola.
-
-Un bottone che scrive sessanta righe in agenda **verr√† premuto pi√π di una volta**: dopo aver spostato
-la gara, dopo un ¬´troppo¬ª, o semplicemente perch√© uno non ricorda di averlo gi√† fatto. Senza
-un'origine sulla riga la seconda pressione aggiunge sessanta sedute accanto alle sessanta di prima, e
-l'atleta si ritrova l'agenda doppia **senza nessun modo di distinguere le vecchie dalle nuove**.
-Scritta l'origine, risalvare vuol dire sostituire: si tolgono le sedute di *questo* blocco che non
-sono ancora passate, e si riscrivono.
-
-Tre scelte dentro quella colonna, tutte per lo stesso motivo:
-
-- **Una colonna, non un flag.** ¬´Viene da un programma¬ª non basta: serve sapere da *quale*, altrimenti
-  riscrivere un blocco cancellerebbe le sedute di un altro.
-- **`NULL` per tutte le altre**, che sono la maggioranza. Una seduta scritta a mano o accettata dalla
-  proposta settimanale non viene da nessun blocco e non deve sparire quando un blocco si riscrive.
-- **`ON DELETE SET NULL`, non `CASCADE`.** Chiudere un blocco non pu√≤ togliere dall'agenda le sedute
-  che l'atleta ha gi√† davanti. Restano, e smettono soltanto di essere riconducibili al blocco ‚Äî che √®
-  precisamente cosa vuol dire ¬´il programma √® finito¬ª.
-
-**Solo da oggi in avanti.** La riscrittura non tocca il passato: una seduta di tre settimane fa √®
-storia, e la storia non si riscrive perch√© √® cambiato il piano.
-
-### Il resto √® traduzione, e una cosa da non perdere
-
-`planned_sessions` √® piatta ‚Äî sport, data, km, minuti, nota ‚Äî e un `PlannedDay` non lo √®: porta
-ripetute, metri, passo al chilometro, recupero, stazioni Hyrox in ordine di gara. Quello che non entra
-in una colonna entra nella **nota**, e la nota **riusa le stesse chiavi di messaggio della pagina del
-programma**. Non per risparmiare: perch√© la stessa seduta letta sul programma e letta sul calendario
-deve dire la stessa identica cosa. Due frasi scritte a mano nello stesso momento restano uguali per
-una settimana e poi divergono, e l'atleta si trova due descrizioni dello stesso marted√¨.
-
-Riposo e giorno di gara non atterrano: non sono sedute da fare, e una riga ¬´riposo¬ª in agenda si
-comporta come un impegno.
-
-**Quello che non si fa, di proposito:** la seduta resta piatta anche in agenda. Le ripetute in una
-tabella strutturata sono il punto 3.1 del backlog ‚Äî ed √® il blocco che tiene ferme anche la
-riprogrammazione adattiva (3.3) e il calo di passo dal `.FIT` (3.4). Portare il programma sul
-calendario non lo sblocca e non finge di farlo.
-
-### Il testo del bottone dice che si pu√≤ ripremere
-
-*¬´Premi di nuovo dopo una modifica: sostituisce quello che aveva scritto prima.¬ª* Un bottone che
-sembra aggiungere si preme una volta sola, e poi si corregge il programma e non lo si porta pi√π in
-agenda perch√© si ha paura del doppione. La propriet√† tecnica che abbiamo appena costruito non serve a
-niente se l'unica persona che deve fidarsene non sa che c'√®.
-
-Sta **in fondo alla carta**, dopo le frecce, e non in cima: √® l'ultima cosa che si fa qui, dopo aver
-sfogliato e corretto. Un comando che scrive sessanta righe, messo prima di guardarle, si preme per
-sbaglio.
-
-### E la prova che conta
-
-`TheProgrammeLandsOnTheCalendarTest` non verifica che salvare scriva delle righe ‚Äî quello sarebbe
-vero anche nella versione che raddoppia l'agenda. Verifica che **salvare due volte chiami la
-cancellazione sulle righe marcate con quell'id di blocco** prima di riscrivere. √à l'unica asserzione
-che fallisce se qualcuno, un giorno, togliesse la colonna perch√© ¬´tanto √® sempre nulla¬ª.
-
-`V84` √® stata applicata su un PostgreSQL vero prima del commit, come V82 e V83: il vincolo rifiuta un
-blocco inesistente, cancellare il blocco lascia le sedute al loro posto slegandole, la seduta scritta
-a mano non si accorge di niente, e la lettura del risalvataggio usa l'indice parziale.
-
----
-
-## 2026-09-14 (40) ‚Äî La settimana diventa una fila di blocchi, e la barra in basso apre il calendario
-
-Quattro richieste della stessa sera, e sono una cosa sola: **rendere la settimana un posto dove si
-tocca**, invece di una lista da leggere.
-
-### La lista verticale era scomoda, e si sapeva perch√©
-
-*¬´Anzich√© le sedute in verticale da spostare (scomodo) metti dei blocchi orizzontali come in home,
-col comando per spostare le singole icone degli allenamenti nei vari giorni.¬ª*
-
-Sette righe alte una seduta l'una sono uno schermo e mezzo su un telefono. Portare il lungo dal
-sabato al mercoled√¨ voleva dire **trascinare oltre il bordo e aspettare che la pagina scorresse da
-sola**, con il dito appoggiato e la seduta invisibile sotto di esso. In sette colonne il tragitto √®
-lungo due centimetri e tutti i giorni sono sempre sott'occhio.
-
-√à la stessa forma della striscia della home, di proposito: chi guarda la settimana la guarda gi√† cos√¨
-una volta al giorno, e due disegni diversi della stessa settimana sono due settimane da imparare.
-Quella √® da leggere, questa da toccare ‚Äî **identiche a vedersi, diverse in cosa succede quando ci si
-appoggia il dito**.
-
-**Le colonne non sono sempre sette.** La griglia parte da oggi (una decisione vecchia e ancora
-giusta: qui si programma, e un marted√¨ passato non si sposta pi√π), quindi la domenica se ne vede una
-sola. `grid-auto-flow: column` con `grid-auto-columns: minmax(0, 1fr)`: le colonne rimaste si
-dividono la larghezza, invece di sei corsie vuote a destra.
-
-### Le schede escono dalla colonna
-
-Una colonna larga un settimo di schermo non pu√≤ contenere la tendina dei giorni e quattro bottoni:
-sarebbe una parola per riga. Quindi la scheda di ogni seduta √® scesa **sotto la griglia**, larga
-quanto la carta, e il cerchio lass√π √® l'etichetta che la apre.
-
-Due cose sono cambiate insieme, e nessuna delle due √® cosmetica:
-
-- **`+` e non `~`.** Nella riga verticale ogni casella di spunta stava dentro la propria seduta,
-  quindi `~` non poteva raggiungere altro. Adesso le schede sono tutte sorelle: con `~` aprirne una
-  avrebbe aperto **anche tutte quelle dopo di lei**. L'adiacenza √® ci√≤ che rende corretto `+`, e
-  `AgendaGripSideTest` la tiene ferma.
-- **La tendina si ritrova per id.** Lo script che teneva allineati campo nascosto e tendina le
-  trovava salendo dalla seduta; adesso stanno in due punti lontani del documento e l'unica cosa che
-  hanno in comune √® l'id. Senza, i due avrebbero detto due giorni diversi e avrebbe vinto quello che
-  il server legge per ultimo. Stessa ragione per cui l'ascoltatore dell'invio √® passato sul
-  documento: partendo da sotto la griglia, un invio non passa pi√π per `.agenda-week` salendo.
-
-### Un cerchio, due gesti
-
-*¬´Togli pallini di spostamento e metti un piccolo reminder "tocca e trascina le icone per spostare
-gli allenamenti".¬ª*
-
-La presa era un elemento a parte proprio per non dover distinguere niente: si trascinava da l√¨ e si
-toccava il resto ‚Äî ed era la regola di prima, *¬´i comandi per spostare i giorni devono stare a destra
-non a sinistra¬ª*. In colonna quella separazione costava pi√π di quanto rendesse: due bersagli da
-quindici pixel uno sotto l'altro, e una settimana che sembrava fatta di puntini invece che di
-allenamenti.
-
-Adesso il cerchio fa tutte e due, e **a separarli √® quanto il dito si muove**, non quanto resta
-fermo. La soglia e non il tempo: una pressione lunga che apre dopo mezzo secondo si prova una volta e
-poi non la si aspetta pi√π, mentre ¬´se ti sposti stai trascinando¬ª √® la regola che ogni lista
-riordinabile di telefono usa gi√† ‚Äî la si conosce senza impararla. Sei pixel, perch√© un dito appoggiato
-su un vetro non sta mai del tutto fermo.
-
-Due cose che senza questo cambio non esistevano:
-
-- **Il click va ingoiato.** Il cerchio √® un `<label for>`, e a spuntare la casella non √® il
-  `pointerup` ma il click che lo segue. Senza fermarlo ‚Äî in cattura, perch√© il browser lo consegna
-  all'etichetta prima di farlo risalire ‚Äî ogni spostamento avrebbe anche aperto la scheda della
-  seduta appena spostata.
-- **`touch-action: none` sul cerchio e solo l√¨.** Senza, il browser si prende il movimento per
-  scorrere e su un telefono il trascinamento non parte mai; messo sulla colonna, la settimana
-  diventerebbe una zona morta per lo scorrimento.
-
-E il promemoria, perch√© **un cerchio che si trascina non ha pi√π niente addosso che lo dica**: una
-funzione che non si vede non esiste, ed √® esattamente quello che i pallini dicevano prima senza
-parlare.
-
-### Un `+` su ogni giorno
-
-*¬´Ogni giorno ha icona + per programmare manualmente un allenamento.¬ª* Porta dove porta la casella
-del calendario qui sopra, con il giorno gi√† dentro: **il modulo manuale √® uno solo**, e vive su
-`/programmazione` da quando la pagina si √® divisa in due. Due moduli per scrivere la stessa riga sono
-due posti in cui aggiungere un campo, e il secondo lo si scorda. Non sui giorni passati: all'indietro
-non si programma, e un comando che rifiuta ogni pressione √® peggio di nessun comando.
-
-### I due comandi manuali entrano nella carta della settimana
-
-*¬´Questi due comandi inglobali dentro al box programma settimanale, in due mini box da una riga.¬ª*
-
-Stavano sotto la settimana, due riquadri larghi quanto le carte vere, e la ragione per cui stavano l√¨
-era giusta ‚Äî si scrive a mano il giorno che nella striscia √® rimasto senza spunta, quindi il comando
-va dove si vede il buco. Il posto giusto, per√≤, era ancora pi√π vicino: **dentro** quella carta. Due
-riquadri della misura di una sezione, in mezzo alla pagina, si leggevano come due sezioni invece che
-come due comandi della sezione sopra ‚Äî e fra la settimana e l'ultima sessione c'era uno schermo da
-scavalcare.
-
-In fondo alla carta e non in cima: la carta risponde a ¬´che cosa devo fare¬ª, e scrivere a mano una
-seduta che c'√® gi√† stata si fa **dopo** aver guardato.
-
-**La carta ha perso la sua condizione**, ed √® una conseguenza e non una dimenticanza. C'era un
-`th:if` perch√© una carta senza niente da dire √® una scatola vuota in cima alla pagina; adesso porta
-la striscia dei sette giorni e i due comandi manuali, cio√® proprio quello di cui ha bisogno chi non
-ha ancora niente ‚Äî che era l'unico caso in cui la vecchia condizione la faceva sparire.
-
-### Il manubrio lascia la barra al calendario
-
-*¬´Sostituisci icona manubrio con icona calendario che apre la sezione "attivit√† programmate" con
-vista su calendario e editor della settimana orizzontale, nella barra inferiore.¬ª*
-
-Lo slot era delle schede palestra ed erano entrate con una ragione buona: sono la met√†
-dell'applicazione che si usa in piedi, e prima si arrivava solo dal cassetto. **Quello che √® cambiato
-√® cosa c'√® dall'altra parte.** `/planned` adesso √® il calendario del mese pi√π la settimana come sette
-blocchi da toccare, con un `+` su ogni giorno: √® la pagina che si apre pi√π volte al giorno e l'unica
-in cui si modifica qualcosa senza passare da un'altra. Le schede restano nel cassetto, dove si arriva
-quando si va in palestra ‚Äî una volta, non ogni volta che si guarda la settimana.
-
-Il disegno √® ricalcato dal campione mandato ‚Äî calendario con l'orologio appoggiato nell'angolo in
-basso a destra, e il contorno che si interrompe dove l'orologio entra. Geometria e non sagoma, ma
-**guardata lo stesso**, a 24 pixel e in mezzo alle altre quattro icone della barra.
-
-### Sei inciampi, e tre sono lo stesso
-
-1. **`1fr` non scende sotto il proprio contenuto.** Il minimo implicito di `1fr` √® `min-content`,
-   quindi la parola ¬´RIPOSO¬ª dentro a una colonna vuota teneva tutte le colonne larghe quanto lei e
-   la griglia usciva dalla carta: sette giorni disegnati, cinque visibili. Cura: `minmax(0, 1fr)`.
-   Visto rendendo, non leggendo.
-2. **`label { margin: 16px 0 8px }` raggiungeva il cerchio.** Il cerchio √® un `<label>`, e la regola
-   globale dei moduli gli metteva ventiquattro pixel d'aria attorno: due sedute dello stesso giorno
-   lontane il doppio del necessario e la colonna alta un terzo di pi√π. Non si vede come un errore, si
-   vede come ¬´un po' spaziato¬ª ‚Äî ed √® la stessa famiglia del `var()` dentro una custom property:
-   nulla si rompe, semplicemente √® sbagliato. Trovato misurando il DOM, dopo che l'occhio aveva detto
-   solo ¬´c'√® troppo spazio¬ª.
-3. **Il modulo sbagliato.** La prima stesura del trascinamento su due assi √® finita nel modulo della
-   settimana **proposta**, che √® ancora una lista verticale e il cui commento dice proprio perch√© il
-   movimento laterale non deve contare l√¨. Due moduli con la stessa forma, e una sostituzione di
-   testo che ha trovato il primo.
-4. **Un `}` dentro un commento.** Una prova tagliava il blocco CSS alla prima graffa chiusa, e il
-   commento che spiega perch√© il margine del `<label>` va azzerato contiene `label { margin: ... }`.
-   √à l'inciampo di casa, per la decima volta, e sempre nella stessa direzione: **il commento che
-   spiega una cosa √® l'unico posto in cui quella cosa deve essere nominata.**
-5. **`contains` nudo su una chiave di messaggio.** `nav.plan` √® sopravvissuta alla propria morte
-   perch√© la pagina di presentazione nomina `landing.nav.plans`. Stessa famiglia del punto 4, e nella
-   forma peggiore: √® una prova che sorveglia un'**assenza**, quindi un falso positivo non fa fallire
-   niente, lascia solo copia morta nel pacchetto. Aggiunto un confine di parola ‚Äî e con quello sono
-   uscite altre **quattro** chiavi morte che si nascondevano dietro chiavi pi√π lunghe
-   (`session.set.save`, `menu.coach`, `planned.propose.rest`, `week.heading`).
-6. **Le prese erano tre e sono diventate due.** Quella dell'agenda stava in coppia con la libreria
-   delle schede; togliendola, la libreria √® rimasta da sola con una copia degli stessi undici valori.
-   La coppia si √® ricomposta con la settimana proposta, che √® l'altra lista riordinabile rimasta ‚Äî
-   `PlanLibraryOrderTest` non sorveglia **con chi** sta in coppia, sorveglia che non ci sia una
-   seconda copia.
-
----
-
-## 2026-09-14 (41) ‚Äî La gara prima di tutto, e il calendario che mostra tutte le date
-
-Quattro correzioni arrivate guardando le schermate, e tre riguardano la stessa cosa: **rendere
-impossibile non vedere ci√≤ che conta**.
-
-### Il `+` restava indietro di una seduta
-
-*¬´Spostando una seduta il + si sposta, deve rimanere fisso sotto.¬ª* Non era il `+` a muoversi: era la
-seduta a scavalcarlo. Il rilascio faceva `appendChild`, e il `+` √® l'ultimo elemento del giorno,
-quindi una seduta lasciata cadere finiva **dopo** di lui.
-
-Il foglio di stile non poteva rimediare da solo: `margin-top: auto` spinge il `+` in basso ma non lo
-rimette in coda all'ordine del documento, e `order` avrebbe separato ordine visivo e ordine del
-documento **proprio nel modulo che sposta elementi nel documento** ‚Äî il tipo di disallineamento che
-si paga due volte. `insertBefore` con riferimento nullo si comporta come `appendChild`, quindi i
-giorni passati, che il `+` non ce l'hanno, continuano a funzionare senza un ramo in pi√π.
-
-Verificato trascinando davvero: pagina resa, `app.js` caricato, eventi puntatore sintetizzati, e
-l'ordine del gioved√¨ letto dal DOM dopo il rilascio. √à la prima volta che il trascinamento viene
-provato invece che letto, e vale la pena tenerlo come metodo ‚Äî questo difetto in un diff non si vede.
-
-### Il campo da cui dipende tutto sembrava un campo qualunque
-
-*¬´Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po' di pi√π
-altrimenti rischiamo che uno non la inserisca.¬ª*
-
-La data stava sotto le pastiglie della disciplina e aveva l'aspetto di ogni altro campo: un
-rettangolo in mezzo a una colonna di rettangoli, con dentro **un valore gi√† scritto**. Un valore gi√†
-scritto √® proprio il caso in cui un campo non si tocca ‚Äî si legge ¬´13 dic 2026¬ª, sembra una risposta,
-si va avanti ‚Äî ed √® l'unico valore da cui esce tutto il resto: quante settimane ci sono, dove cade il
-taper, quanto pu√≤ allungarsi la base. **Sbagliarla non d√† errore, d√† un programma sbagliato.**
-
-Quindi sale in cima e si prende una scatola sua, con il bordo dell'accento. Un bordo e una faccia,
-non un colore addosso al testo: il rosa qui dentro vuol dire ¬´scelto¬ª ‚Äî √® la pastiglia accesa, il
-bordo del giorno di oggi ‚Äî e tingere l'etichetta di un campo vuoto direbbe che la risposta c'√® gi√†.
-La scatola dice ¬´questa parte conta¬ª, il campo resta un campo.
-
-### Il nome della gara, e perch√© non √® solo un nome
-
-*¬´E fai inserire un nome alla gara.¬ª* Ha due ragioni e la seconda vale pi√π della prima. Dodici
-settimane verso ¬´MARATONA¬ª sono un esercizio, dodici settimane verso ¬´Maratona di Verona¬ª sono una
-gara. Ma soprattutto: **un nome pi√π una data sono una data segnata.** Aprendo il blocco, la gara
-viene scritta su `athlete_events`, quindi compare nel calendario del mese, nella striscia della
-settimana, nel promemoria sotto di essa e nei riquadri del coach ‚Äî senza che l'atleta la ribatta una
-seconda volta.
-
-√à la stessa riga da cui, dall'altra parte, il calendario offre di preparare un piano: prima il giro
-esisteva in un verso solo.
-
-**Solo se non arriva di l√¨.** Chi entra dalla riga del calendario porta gi√† l'id della gara, e
-segnarne una seconda con lo stesso giorno sarebbe la stella doppia sul mese e due nomi per la stessa
-domenica ‚Äî quindi a quello il nome non si richiede, ed √® scritto sopra nel riquadro che dice per
-quale gara si sta costruendo.
-
-**Se la scrittura non riesce il blocco si apre lo stesso**, senza gara collegata: il programma √® la
-cosa che l'atleta ha chiesto, e una data segnata che non si √® scritta non √® una ragione per non
-dargliela.
-
-### Il promemoria mostrava una data sola
-
-*¬´+ altre X in caso ci siano pi√π eventi o gare programmati; cliccando il + apre tutti gli eventi
-fissati uno sopra l'altro con lo stesso formato di quello in homepage.¬ª*
-
-Chi ha una gara fra tre settimane e un test fra cinque non aveva modo di saperlo senza aprire il
-calendario del mese ‚Äî cio√® proprio nel caso in cui il promemoria serve di pi√π.
-
-Tre scelte, e nessuna √® di aspetto:
-
-- **La riga √® un frammento solo**, usato dalla prima e da tutte le altre. *¬´Con lo stesso formato¬ª* √®
-  la richiesta, e due copie dello stesso markup sono due formati che fra un mese si somigliano
-  soltanto.
-- **La tendina √® accanto alla riga, non dentro.** La riga √® un `<a>` ‚Äî si tocca per correggere quella
-  data ‚Äî e un `<details>` dentro un collegamento non √® markup valido: il browser lo sposta fuori da
-  solo, e dove lo sposta non lo decide nessuno di noi.
-- **√à la stessa tendina di ¬´e altre 4¬ª** dei contatori della settimana: stesso elemento, stesse
-  classi, stesso segno. √à gi√† il gesto che si conosce in questa pagina, e qui non si ridisegna
-  niente ‚Äî si dice solo dove sta.
-
-`upcomingOf` sta accanto a `nextOf` nello stesso record, e un test verifica che **la prossima sia la
-prima delle prossime**: sono la stessa domanda, e due risposte diverse sarebbero una data che compare
-due volte o una che non compare affatto.
-
-### La data si legge, invece di essere decifrata
-
-*¬´Formato giorno (numero) mese (scritto "OTT" "DIC" "MAR" e cos√¨ via) anno (numero).¬ª*
-
-Era `dd/MM/yyyy`. Tre numeri separati da barre si leggono solo dopo aver deciso quale dei due primi √®
-il mese, e **un'applicazione usata in due lingue non pu√≤ chiedere quella decisione a chi guarda**:
-`11/10` √® l'undici ottobre per un lettore e l'undici di ottobre per l'altro solo per convenzione, e
-la convenzione cambia col telefono.
-
-Maiuscolo in Java e non con `text-transform`: la stessa etichetta compare in due riquadri con due
-voci tipografiche diverse, e **come si scrive una data non √® una propriet√† del riquadro in cui
-capita di finire**. Il metodo prende la lingua invece di leggerla da una costante, perch√© il nome del
-mese √® l'unica parte del formato che cambia.
-
----
-
-## 2026-09-15 (42) ‚Äî Due domande, e tutte e due erano ¬´una tabella sola¬ª
-
-*¬´Rimuovi "prepara una gara" da l√¨, e dimmi perch√© a calendario non risulta memorizzato
-l'allenamento non programmato che ho fatto ieri e risulta dalle altre parti. E dimmi perch√© oggi ho
-programmato sia camminata che palestra ma mi mostra solo camminata.¬ª*
-
-Le due domande hanno la stessa forma, e vale la pena scriverla prima delle risposte: **un riquadro
-leggeva una cosa e ne mostrava un'altra, e nessuno dei due sbagliava ‚Äî mostravano meno di quello che
-la domanda chiedeva.** Sono i difetti che non danno errore e non si vedono nel diff: si vedono solo
-addosso a una giornata vera, che √® il motivo per cui le ha trovate l'atleta e non la suite.
-
-### Il calendario contava i programmi, non gli allenamenti
-
-`month()` leggeva solo `planned_sessions`. La palestra di luned√¨ non era stata programmata ‚Äî era
-arrivata da Strava ‚Äî quindi nessuna riga la riguardava e la casella restava vuota. La risposta era
-tecnicamente corretta e **inutile**: la striscia della home, l'ultima sessione e lo storico
-mostravano tutti quel luned√¨, e solo il calendario no.
-
-La domanda che una casella del mese si sente fare non √® ¬´cosa avevo in programma¬ª, √® **¬´quel giorno
-mi sono allenato¬ª**. Adesso conta le sedute programmate pi√π gli allenamenti registrati che nessuna
-seduta ha gi√† chiuso.
-
-**La sottrazione √® quella della striscia**, e non √® comodit√†: una seduta programmata che un
-allenamento ha chiuso √® **una** cosa sola, e sommare le due tabelle senza toglierla farebbe contare
-due il marted√¨ andato come doveva ‚Äî cio√® il giorno pi√π comune di tutti. `looseWorkouts` esisteva gi√†
-per la striscia; usarla qui √® ci√≤ che garantisce che i due riquadri della stessa pagina non dicano
-due numeri diversi sullo stesso giorno.
-
-**Il giorno resta quello dell'atleta**: un allenamento delle 23:30 a Roma √® di quel giorno, e letto
-in UTC sarebbe della notte dopo. Questa applicazione ha gi√† pagato quella perdita due volte ‚Äî nel
-grafico dei volumi e nell'orologio ‚Äî e un test la tiene ferma qui.
-
-### ¬´In programma¬ª mostrava la prima seduta della giornata
-
-`next()` leggeva tre righe e ne restituiva una, `get(0)`. Non √® un difetto di completezza: **¬´oggi ‚Äî
-camminata 2 km¬ª √® una frase compiuta.** Si legge come *la* risposta alla domanda che quel riquadro
-pone, e chi aveva anche la palestra ci andava senza che niente gliel'avesse ricordato. Una risposta
-parziale che sembra intera √® peggio di nessuna risposta.
-
-*¬´Pi√π attivit√† programmate nella stessa giornata vanno condensate in una singola pillola.¬ª* Una
-pillola e non una per seduta: la pillola parla di **un giorno** ‚Äî ha una data, un ¬´oggi¬ª, un ¬´fra tre
-giorni¬ª ‚Äî e il giorno si scrive una volta sola, con sotto una riga per disciplina. Due riquadri che
-dicono tutti e due ¬´oggi¬ª sono due volte la stessa intestazione per sapere la stessa cosa.
-
-**Una giornata, non le tre righe successive.** Il metodo prende il primo giorno che ha qualcosa e
-tutte le sedute *di quel giorno*: due giorni dentro un riquadro che ne nomina uno sarebbero sedute
-attribuite alla data sbagliata.
-
-**Il limite della lettura √® passato da tre a cinque**, e la ragione √® cambiata con lui: non √® pi√π
-¬´quante se ne disegnano¬ª (una), √® quante sedute pu√≤ avere un giorno prima che tagliarne una si veda.
-Corsa, palestra e camminata sono una giornata normale.
-
-**L'ora √® scesa accanto alla sua disciplina.** Stava in cima accanto al giorno, e con due sedute
-avrebbe dichiarato l'orario della prima sopra tutte e due.
-
-### E la riga ¬´Prepara una gara¬ª esce dalla settimana
-
-Era entrata con una ragione che regge ancora: *¬´cosa faccio questa settimana¬ª* e *¬´dove voglio
-arrivare¬ª* sono due domande diverse, e la seconda non andava accanto al bottone che chiede la prima.
-
-**Quello che √® cambiato √® la carta.** Era una lista da leggere con due inviti sopra; adesso √® un
-editor ‚Äî sette blocchi che si toccano, si trascinano e hanno ognuno il proprio `+` ‚Äî e in un posto
-dove si lavora una riga che porta altrove √® l'unica cosa che non si sta facendo. La prima cosa sotto
-il titolo deve dire come si usa quello che c'√® sotto, e adesso √® il promemoria del trascinamento.
-
-Non si perde niente: la voce √® nel cassetto sotto *Piano di allenamento AI*, e si tocca una volta e
-poi mai pi√π ‚Äî che √® esattamente il posto giusto per lei. La prova che la sorvegliava non √® stata
-cancellata ma **girata**: adesso verifica che la riga sia sparita dalla carta *e* che la destinazione
-non sia sparita con lei. Il cassetto √® l'unica porta rimasta, e una voce raggiungibile da un punto
-solo che nessuno sorveglia √® una voce che il prossimo commit toglie senza accorgersene ‚Äî √® gi√†
-successo a `/import`, due volte.
-
-### Un inciampo, gi√† catalogato
-
-`th:each="session : ..."` ha coperto l'oggetto di contesto di Thymeleaf. √à il trabocchetto che il
-codice nomina da sempre ‚Äî *¬´"booked" e non "session"¬ª* ‚Äî e stavolta non √® costata una sessione di
-debug perch√© `ReservedTemplateVariableTest` l'ha fermata prima del commit. Vale la pena notarlo: √®
-una prova scritta dopo aver pagato quel difetto una volta, ed √® la seconda volta che lo intercetta.
-
----
-
-## 2026-09-15 (43) ‚Äî Una seduta alla volta, e una via d'uscita
-
-Cinque richieste della stessa notte sull'editor della settimana, e tre hanno la stessa radice:
-**ogni cosa che si apre o si cambia deve poter essere richiusa o disfatta.**
-
-### Tre pannelli aperti sono tre moduli identici
-
-*¬´Devi poter aprire e vedere i dettagli solo di una seduta alla volta, comandi salta, elimina e
-chiudi editor.¬ª*
-
-I pannelli erano caselle di spunta, quindi indipendenti: aprendone tre si scorreva una colonna di
-moduli tutti uguali ‚Äî tre ¬´Sposta¬ª, tre ¬´Salta¬ª, tre ¬´Elimina¬ª ‚Äî e quale fosse di chi lo diceva solo
-l'intestazione, gi√† scorsa via in alto. **Premere ¬´Elimina¬ª nel pannello sbagliato non √® un fastidio,
-√® una seduta cancellata.**
-
-**Radio e non caselle**, e la scelta √® il punto: la mutua esclusione sta *dentro al tipo di
-controllo*. Un gruppo solo, e aprirne uno chiude l'altro perch√© il browser non sa fare altrimenti ‚Äî
-nessuna riga di script, e nessun ramo in cui ci si possa dimenticare di applicarla.
-
-**Il radio ¬´nessuno¬ª** in cima, gi√† scelto, √® ci√≤ che rende possibile *chiudere*: un radio non si
-toglie premendolo di nuovo, si sposta. ¬´Chiudi editor¬ª √® un'etichetta che lo sceglie. Senza di lui la
-pagina avrebbe sempre un pannello aperto, dal primo tocco in poi.
-
-Il chiudi sta **in fondo e da solo**. Sopra ci sono i comandi che fanno qualcosa alla seduta ‚Äî
-spostarla, saltarla, cancellarla ‚Äî e questo non le fa niente. In mezzo a loro sarebbe il quarto
-bottone fra tre che agiscono: quello che si preme credendo di chiudere.
-
-### E si deve vedere quale
-
-*¬´La icona della seduta che sto modificando si deve evidenziare nella settimana, chiudendo editor si
-toglie evidenziazione.¬ª* Il pannello dice il giorno a parole, ma con quattro sedute nella stessa
-settimana *¬´gioved√¨ 17/09, Corsa¬ª* si legge e poi si cerca lo stesso.
-
-**In JavaScript, e non per scelta.** Il radio sta *sotto* la griglia e nessun combinatore CSS guarda
-all'indietro. L'alternativa sarebbe spostare i radio sopra la settimana, ma allora smetterebbero di
-essere adiacenti al pannello che aprono, e l'apertura ‚Äî che √® la funzione ‚Äî tornerebbe a dipendere da
-uno script. Meglio il contrario: **la funzione senza script, l'evidenziazione con.**
-
-Su `change` del gruppo e non sul click delle etichette: il gruppo cambia anche per il chiudi, per la
-tastiera e per il ritorno indietro del browser, e un ascoltatore sui click li perderebbe tutti e tre.
-
-Il cerchio si riempie invece di contornarsi: il contorno dell'accento √® gi√† il dito che passa e il
-giorno di oggi, e un terzo uso dello stesso segno non si distingue dagli altri due. L'inchiostro
-dentro √® `--on-accent` e non `--ink` ‚Äî la lezione che questa applicazione ha gi√† pagato in produzione
-con una sagoma bianca dentro un cerchio verde chiaro.
-
-**Salvare chiude l'editor e spegne il cerchio, e non √® costato una riga:** il salva √® un POST che
-ridisegna la pagina, e la pagina nasce con il radio ¬´nessuno¬ª scelto. Lo stesso per l'annulla, che
-ricarica.
-
-### Un cambiamento che si pu√≤ solo confermare
-
-*¬´Salva ma anche annulla modifiche.¬ª* Senza, l'unica uscita da una riorganizzazione sbagliata era
-salvarla e disfarla a mano: quattro sedute trascinate sul giorno sbagliato si rimettono a posto solo
-trascinandole di nuovo, una per una, e fino ad allora la barra resta l√¨ a dire che qualcosa √®
-cambiato. **Un cambiamento che si pu√≤ solo confermare non √® una bozza, √® un errore gi√† fatto.**
-
-Ricarica, e per una volta non √® pigrizia: finch√© la barra √® visibile **niente √® stato spedito** ‚Äî √®
-tutto il senso di questa barra ‚Äî quindi la verit√† √® ancora quella del server, e ricaricare la rimette
-esattamente com'era. Disfare gli spostamenti a mano vorrebbe dire tenere da parte una copia della
-settimana di partenza e saperla riapplicare: lo stesso risultato, scritto due volte, con un secondo
-posto in cui pu√≤ sbagliarsi.
-
-**Due bottoni non ci stanno in una riga.** Misurata, la pillola arriva a 469 pixel. Va a capo, e va a
-capo dove decidiamo noi: l'avviso ¬´non salvato¬ª sulla sua riga, i due bottoni insieme sotto.
-
-E qui c'√® la parte che non si indovina, e che √® costata una misura per essere trovata. La barra √®
-fissa con `left: 50%` e torna indietro con il transform ‚Äî ma **lo spazio che il browser le concede √®
-quello che va da 50% al bordo destro: met√† schermo.** Finch√© la riga non andava a capo non si vedeva:
-una riga sola pi√π larga del suo spazio esce e basta. Appena le si concede di andare a capo, quella
-met√† diventa la misura su cui decide *dove* farlo, e la pillola si √® piegata in tre righe dentro 187
-pixel. Sotto la soglia il centraggio cambia mezzo: due margini uguali, larghezza automatica, e il
-contenuto centrato dentro.
-
-### Due frasi e un peso
-
-**Il promemoria del trascinamento** √® passato da 12 a 14 pixel ‚Äî *¬´aumenta dimensioni, deve vedere
-bene, occuper√† le due righe piene¬ª*. Dodici era la misura delle righe di servizio, quelle che si
-leggono solo se qualcosa non torna; da quando i pallini non ci sono pi√π, questa √® la **sola** cosa
-che dice che le icone si trascinano. Alla misura nuova la frase vecchia andava a tre righe, quindi si
-√® accorciata: *¬´Salva quando hai finito¬ª* al posto di *¬´Niente viene salvato finch√© non premi
-salva¬ª*, che √® la stessa cosa detta pi√π corta ‚Äî e che la barra, quando compare, ripete comunque.
-
-**La presentazione della pagina** diceva ancora *¬´Scrivi cosa hai in programma, trascina per spostare
-le sedute programmate¬ª*: su questa pagina non si scrive pi√π niente ‚Äî il modulo manuale √® su
-`/programmazione` e ogni giorno ha il suo `+` ‚Äî e quello che si trascina sono le icone. Corretta.
-
-**La data in grassetto** accanto al nome del giorno, nella lista in fondo: sono la stessa cosa detta
-due volte ‚Äî ¬´MARTED√å¬ª e ¬´22/09¬ª ‚Äî e con due pesi diversi la seconda si leggeva come una nota a
-margine della prima. In una lista in cui le righe si distinguono per il giorno, il giorno intero √® il
-titolo della riga.
-
----
-
-## 2026-09-15 (44) ‚Äî Il calendario si sfoglia, e il pannello dice cosa c'√® da fare
-
-### Tre comandi, tre moduli, una riga
-
-*¬´Sposta, salta ed elimina sulla stessa riga.¬ª*
-
-Erano su tre righe per una ragione strutturale e non estetica: sono **tre moduli** ‚Äî tre azioni
-diverse sul server ‚Äî e tre moduli si mettono in fila solo se sono fratelli nella stessa riga. Uno di
-loro, quello dello sposta, si portava dietro anche la tendina dei giorni, quindi la sua riga era alta
-due campi.
-
-La cura √® la stessa che il salva in sovraimpressione usa da sempre: **la tendina esce dal proprio
-modulo e ci si aggancia per attributo `form`**. Cos√¨ i tre moduli restano tre e diventano fratelli
-nella stessa riga.
-
-¬´Modifica¬ª resta fuori e sotto. Non √® un'azione ma un modulo che si apre, e in fila con gli altri tre
-sarebbe il quarto bottone che invece di fare qualcosa scopre sei campi.
-
-### Il pannello non diceva cosa fosse la seduta
-
-*¬´Quando apro un'attivit√† deve dirmi cosa √® previsto nell'allenamento (ripetute, lungo, lento ecc),
-come nell'altra foto, stesso formato. E deve essere in grassetto data e cosa √® previsto.¬ª*
-
-√à la nota della seduta ‚Äî *¬´Ripetute ¬∑ 6√ó1.000 m @ 4:45 ¬∑ rec 90‚Ä≥¬ª* ‚Äî quella che il generatore ci
-scrive dentro quando porta il programma sul calendario. La lista in fondo alla pagina la mostrava
-gi√†; il pannello no, quindi aprendo una seduta si leggeva ¬´Corsa 5 km¬ª e **per sapere quale corsa
-bisognava scorrere fino in fondo alla pagina e ritrovarla l√¨**.
-
-In grassetto insieme al giorno, e nell'inchiostro della pagina invece che in quello smorzato: sono le
-due cose che l'atleta √® venuto a leggere aprendo il pannello ‚Äî quando, e cosa. I comandi sotto valgono
-per qualunque delle due.
-
-### Il calendario mostrava un mese solo
-
-*¬´Aggiungi &lt;&gt; per scorrere i mesi con tocco e anche trascinamento, come la settimana in
-homepage.¬ª*
-
-Una gara a dicembre e un blocco che finisce a novembre non erano raggiungibili da qui: l'unico modo
-di guardarli era sapere gi√† la data e fidarsi.
-
-**√à lo stesso carosello della home, classi comprese, e non una seconda copia.** Quelle classi ‚Äî
-`week-carousel`, `week-track`, `week-panel`, `week-nav` ‚Äî dicono ¬´pista che scorre, pannelli che si
-agganciano, frecce che la muovono¬ª: parlano del meccanismo, non delle settimane. Il modulo in
-`app.js` le cerca per nome, quindi riusarle vuol dire che il gesto √® identico senza una riga in pi√π;
-copiarlo vorrebbe dire due caroselli che fra un mese si comportano in due modi. √à la stessa scelta
-gi√† fatta per le prese del trascinamento.
-
-**Tre pannelli e non uno**: quello che si scorre col dito dev'essere gi√† in pagina, se no il gesto
-scopre un buco mentre il browser va a prendere il mese. Le frecce restano collegamenti veri a
-`/planned?mese=N`, quindi sfogliano anche senza JavaScript e ricaricano comunque al bordo della
-finestra.
-
-**Il limite √® un anno per parte**, e non √® una difesa dal carico ‚Äî sono tre conteggi per pagina: un
-calendario sfogliabile all'infinito √® un calendario in cui ci si perde, e tornare a oggi diventa un
-problema da risolvere invece di un gesto.
-
-Due cose andavano corrette perch√© il mese smettesse di essere per forza quello di oggi:
-
-- **La griglia si chiudeva sul mese di oggi.** `lastDayOnTheCalendar(today)` era il fondo della
-  griglia *e* il limite fin dove si pu√≤ spostare una seduta ‚Äî una funzione sola, con un commento che
-  spiegava perch√© due risposte sarebbero divergute. Sfogliando, le due domande si sono separate
-  davvero: la griglia si chiude sul mese **disegnato**, il limite dello spostamento resta legato a
-  **oggi**. Non √® una divergenza: quello che si pu√≤ spostare √® la settimana in corso ‚Äî il
-  trascinamento e la tendina offrono solo lei ‚Äî quindi il limite √® il pavimento sotto a quel gesto,
-  non il confine di ci√≤ che si vede.
-- **¬´Oggi¬ª resta oggi in tutti e tre i pannelli**, e un test lo tiene fermo: una casella sola accesa,
-  nel mese giusto, e il mese scorso tutto passato.
-
-### E il nome del mese √® andato al centro
-
-Era allineato a sinistra e da solo andava bene; con una freccia nell'angolo sinistro sarebbe finito
-sotto di lei. Al centro le due frecce lo incorniciano ‚Äî la stessa forma che la striscia della home ha
-gi√†, e questi due caroselli si guardano a un minuto di distanza.
-
-**Un inciampo, trovato rendendo.** La prima stesura dava al pannello ventisei pixel di margine per
-parte ¬´per non toccare le frecce¬ª. Le frecce, per√≤, stanno sulla riga del titolo e nient'altro:
-cinquantadue pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle
-sedute sono finiti addosso ai numeri dei giorni. Quello che deve stare lontano dalle frecce √® il
-titolo, e ci sta da solo perch√© √® centrato.
-
-
-## 2026-09-15 ‚Äî Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
-
-La richiesta era ¬´ma altrimenti dovrei riscrivere tutte le JSP?¬ª. Le pagine sono in realt√†
-Thymeleaf/HTMX: impacchettarle come file statici perderebbe sessione e rendering sul server.
-Il contenitore pilota carica quindi un solo origin HTTPS con `server.url`. Capacitor descrive questa
-opzione per live reload, non per produzione: accettiamo un compromesso esplicito da validare, non
-una garanzia di pubblicabilit√†. Il server resta anche parte del confine di fiducia nativo: un XSS
-sull'origin autorizzato potrebbe usare il bridge dopo il consenso OS. Non basta chiamarlo wrapper
-per separare quei privilegi. L'origin √® compilato nell'app, ogni metodo lo verifica, una navigazione
-annulla le letture e i link HTTPS esterni passano al browser di sistema.
-
-Il primo contratto nativo espone solo disponibilit√† e lettura dei passi. Il consenso √® richiesto
-con un gesto dell'utente; nessuna lettura all'avvio, nessun task in background, nessun permesso di
-scrittura. Sette aggregati giornalieri bastano a provare il percorso completo senza importare
-campioni, GPS o allenamenti. L'assenza di dati non diventa zero: HealthKit non consente di distinguere
-il rifiuto del permesso di lettura da una raccolta vuota. Apple e Google rimangono fonti separate.
-
-Identit√† e fuso vengono dal server. Un ticket di cinque minuti lega le finestre alla sessione e
-all'account: cambiare account mentre il telefono legge non deve trasferire quei dati all'altro.
-L'upload conserva sessione e CSRF esistenti; SQL parametrizzato e filtro utente in ogni query;
-4 KiB anche per body chunked, sette righe, dodici richieste al minuto, batch upsert idempotente e
-storico limitato a quattordici righe. Le importazioni si cancellano da Connessioni, dal reset o con
-l'account. Non vengono inviate al coach e non entrano nel carico di allenamento. Nessun log dei
-payload e nessuna cache persistente sul dispositivo.
-
-`HEALTH_SYNC_ENABLED` nasce falso. Generare Android/iOS e passare i test JavaScript non equivale a
-compilare o provare HealthKit/Health Connect: build Java/native in CI e dispositivi firmati sono
-condizioni per attivare il pilota. Le dipendenze npm sono bloccate; l'override UUID corregge una
-vulnerabilit√† transitiva del generatore Xcode e una prova verifica il formato usato dal generatore.
-La mappatura dei controlli OWASP Top 10:2025 in `docs/MOBILE.md` indica anche le responsabilit√†
-operative e i limiti: non dichiara una certificazione n√© tempi di risposta misurati.
-
-L'OAuth esterno di Strava ha un cookie jar diverso dalla WebView: il ritorno tramite deep link non
-√® incluso e va risolto/verificato prima di promettere un flusso mobile completo. Gli allenamenti
-restano alla fase successiva: l'attuale fusione Strava/FIT non basta per una terza provenienza.
-Il codice viene consegnato sul branch di lavoro; merge e pubblicazione restano al proprietario.
-
-## 2026-09-15 ‚Äî Gli allenamenti appartengono al dominio, non al provider
-
-La richiesta successiva al pilota √® precisa: iOS e Android devono portare almeno i dati che oggi
-arrivano da Strava, ma Strava in futuro potr√† sparire, tornare o essere affiancato da altre fonti.
-Il vecchio modello non reggeva questa direzione. `activities` conservava un'origine primaria e un
-solo `merged_external_id`: una riga poteva ricordare al massimo due registrazioni, senza dire da
-quale provider provenisse la seconda e senza conservare le metriche originali delle due. Staccare
-una fonte non permetteva quindi di togliere solo i suoi dati n√© di ricostruire ci√≤ che restava.
-
-`activities` rimane la proiezione canonica. Dashboard, storico, record e coach continuano a leggere
-una riga economica, senza join o filtri anti-duplicato in ogni query. Dietro di essa V86 aggiunge
-`activity_sources`: una osservazione normalizzata completa per ogni provider, con tenant, attivit√†,
-identit√† esterna, applicazione originale, modifica del provider, qualit√† e sole metriche gi√† usate
-dal prodotto. Non viene conservato il payload grezzo del provider. L'identit√† esterna √® unica per
-`(user_id, provider, external_id)` e ogni query porta comunque `user_id`. Anche il vincolo esterno
-√® composto da `(user_id, activity_id)`: il database rifiuta quindi una osservazione che tenti di
-collegare il tenant di un atleta all'attivit√† di un altro, anche in presenza di un errore applicativo.
-
-Il merge continua a lasciare stabile la riga canonica, ma non scrive pi√π nuovi valori in
-`merged_external_id`: registra invece una fonte senza limite numerico. Orario e disciplina trovano
-i candidati; distanza e durata, quando entrambe note, possono rifiutare una contraddizione. La
-seconda registrazione ora completa anche potenza media, potenza massima e cadenza, che il vecchio
-merge dimenticava. Se una fonte viene tolta, la proiezione viene ricostruita dalle osservazioni
-rimaste in ordine qualit√†/data; se non ne rimane nessuna, l'attivit√† viene eliminata.
-
-Una ricostruzione pubblica `ActivityChangedEvent`, non l'evento di import o rimozione. Il primo
-farebbe risultare completata un'altra seduta pianificata; il secondo scollegherebbe una seduta da
-un'attivit√† ancora presente. Cache e testi del coach diventano invece obsoleti, che √® l'effetto
-voluto.
-
-La migrazione conserva `source`, `external_id` e `merged_external_id` su `activities` durante la
-transizione. Le origini primarie storiche sono attribuibili e vengono copiate; un vecchio
-`merged_external_id` non contiene il nome del provider e non viene inventato. Le letture restano
-compatibili mentre Strava, FIT e scrittura manuale vengono portati progressivamente sul contratto
-comune. La cancellazione e lo spostamento di una seduta in-app sono gi√† instradati sul ciclo di vita
-della sua osservazione: eliminare la seduta non cancella pi√π per cascata una registrazione dello
-stesso workout arrivata da un orologio, e correggerne la data non sovrascrive l'orario canonico di
-un'altra fonte. I workout HealthKit/Health Connect non sono ancora attivi in questa prima fase.
-
-## 2026-09-15 ‚Äî ¬´Account in attesa¬ª richiede anche la password giusta
-
-Il test del nuovo endpoint ha fatto rieseguire tutta l'autenticazione e ha smentito un commento
-nel punto pi√π delicato: diceva che `DisabledException` arrivava dopo aver indovinato la password.
-Spring esegue invece i controlli preliminari dell'account prima del confronto della credenziale.
-Per un indirizzo `PENDING`, password giusta e password sbagliata finivano entrambe su
-`/login?pending`; bastava quindi provare un indirizzo per sapere se era registrato.
-
-Resta utile spiegare lo stato a un beta tester che conosce la propria password, ma non √® un motivo
-per aprire l'enumerazione. Solo nel ramo `DisabledException` il failure handler ricarica l'utente e
-fa il confronto con il `PasswordEncoder`: se corrisponde mostra ¬´in attesa¬ª, altrimenti usa lo
-stesso errore generico di indirizzo inesistente e password errata. Qualunque errore nel secondo
-controllo fallisce chiuso sul messaggio generico e non registra credenziali. Il throttling resta
-prima dell'autenticazione, quindi il confronto BCrypt aggiuntivo non aggira il limite dei tentativi.
-
-## 2026-09-15 ‚Äî Il server accetta workout nativi solo come riepiloghi bounded e dietro un secondo flag
-
-Il primo bridge provava soltanto sette aggregati di passi; aprire direttamente lo stesso canale agli
-allenamenti avrebbe confuso due livelli di rischio e reso l'attivazione dei passi equivalente a
-quella dei workout. `HEALTH_WORKOUTS_ENABLED` nasce quindi falso e si somma a
-`HEALTH_SYNC_ENABLED`: anche con il pilota passi attivo, endpoint e body workout ricevono 404 finch√©
-il secondo flag non viene acceso esplicitamente.
-
-Il contratto usa una finestra foreground di 30 giorni emessa dal server e legata per cinque minuti
-a sessione e utente. Accetta al massimo 100 workout e 64 KiB per richiesta. Non accetta campioni,
-tracce GPS, token, user id o training load dal client: solo identit√† del record, applicazione
-origine, orari e le stesse misure riassuntive che il prodotto consuma gi√† da Strava. Numeri fuori
-range, coercizioni da stringa/decimale, duplicati nel batch, intervalli esterni al ticket e metriche
-contraddittorie fanno fallire l'intero batch.
-
-`HealthWorkoutService` √® l'adapter Apple/Google verso `NewActivity`, lo stesso confine gi√† usato da
-FIT e Strava. Il server normalizza lo sport, deriva passo e TRIMP dal profilo e converte la cadenza
-di corsa/cammino da passi completi al valore per gamba conservato oggi per compatibilit√† con Strava.
-Titolo e applicazione origine sono limitati e ripuliti; il payload grezzo non viene conservato.
-Replay e cancellazione usano l'identit√† `(user_id, provider, external_id)` di `activity_sources`.
-
-Questa fase non legge ancora un workout dal telefono e non espone consenso UI: costruisce e prova il
-confine server chiuso. Permessi nativi, mapping delle API, cursori incrementali e prove su dispositivi
-firmati restano condizioni per accendere il secondo flag.
-
-## 2026-09-19 ‚Äî I reader nativi importano riepiloghi, non una seconda telemetria
-
-Il contratto server chiuso ora ha i due adapter di dispositivo e una UI separata dai passi.
-`readWorkouts` parte solo dopo la spunta e il pulsante dedicati; usa la finestra assoluta di 30 giorni
-firmata dal server e restituisce al massimo 100 sessioni. Il flag workout era distinto e falso per
-default in questa fase: avere compilato il reader non sostituisce firma, dichiarazioni store e prove
-con permessi reali. La decisione del 2026-09-20 lo unifica con il flag Health generale. Cancellare i
-passi e cancellare i workout sono inoltre due gesti diversi, perch√© i secondi
-entrano nel carico, nella dashboard e nel coach come ogni altra attivit√†.
-
-Il bridge trasporta solo record ID, applicazione origine, orari, sport e aggregati gi√† compresi dal
-dominio: durata attiva, distanza, frequenza media/massima, potenza media/massima, cadenza, dislivello
-e calorie quando esistono. Non richiede il permesso route e non invia coordinate o campioni grezzi.
-Su HealthKit una query limitata legge i workout e, da iOS 16, le statistiche associate al workout;
-su iOS 15 restano i totali distanza/calorie del record. Su Health Connect una query limitata legge
-le sessioni e una aggregazione multi-metrica per sessione, filtrata per la sua data origin. Permessi
-metrici negati producono campi assenti, mai zeri inventati.
-
-Il browser tratta anche il risultato del codice nativo come input non fidato: ricontrolla versione,
-provider, identit√†, unicit√†, finestra, tipi, range e contraddizioni e copia solo i campi conosciuti;
-il server ripete comunque tutti i controlli, conserva tenant e ticket dalla sessione e limita il body
-a 64 KiB. Una sola lettura pu√≤ essere pendente, la navigazione la annulla, Android applica 90 secondi
-al lavoro e il bridge 120. Nessun payload o ticket viene registrato o persistito sul telefono.
-
-Per il pilota non introduciamo un cursore nativo: rileggere una finestra piccola √® pi√π semplice da
-correggere e resta idempotente su `(user_id, provider, external_id)`. √à una scelta bounded, non una
-promessa di latenza: Android pu√≤ eseguire fino a 100 aggregazioni multi-metrica. La proiezione
-canonica evita che questo costo si propaghi alle letture normali; misure su dispositivi firmati sono
-il gate prima di aumentare la finestra o attivare il flag in produzione.
-
-## 2026-09-20 ‚Äî Un solo flag operativo abilita passi e workout nativi
-
-La separazione iniziale fra `HEALTH_SYNC_ENABLED` e `HEALTH_WORKOUTS_ENABLED` serviva durante lo
-sviluppo incrementale, quando il reader dei workout non era ancora completo. Ora bridge, consenso UI,
-validazione browser e server, limiti, persistenza idempotente e cancellazione sono parte dello stesso
-pilota. Due interruttori operativi aggiungono configurazione e permettono uno stato incoerente ‚Äî una
-scheda visibile ma priva proprio dei dati per cui l'app mobile √® stata introdotta ‚Äî senza ridurre il
-perimetro dei permessi installati nel binario.
-
-`HEALTH_SYNC_ENABLED` √® quindi l'unico interruttore fail-closed. Se √® falso, la scheda non viene
-renderizzata e tutti gli endpoint `/api/health/**`, passi e workout, rispondono 404. Se √® vero, il
-server emette nello stesso ticket le finestre bounded per sette giorni di passi e trenta giorni di
-workout; la UI mantiene consensi e comandi separati, quindi attivare la funzione non avvia letture n√©
-concede permessi automaticamente. Restano invariati autenticazione di sessione, CSRF, rate limit,
-limiti di 4/64 KiB, massimo sette aggregati e cento riepiloghi, validazione tenant e assenza di sync
-in background.
-
-La variabile rimossa non deve essere configurata su Railway. L'attivazione del singolo flag richiede
-perci√≤ la matrice completa su dispositivi firmati per entrambe le superfici; non √® pi√π possibile
-rilasciare i passi in produzione saltando i controlli dei workout.
+Y™Áäx-ÆÈ‹j◊ù¢Îi∫⁄+äßj[hëÈ‹¢ÈÌ◊æº◊§Ëµ©h∫⁄n∂XßzÕH»]öX][€ú»úõ€HH‹X⁄YöXÿ][€ÇÇîù[õö[ô»Ÿ»Ÿà⁄\ôHH[\[Y[ù][€à\\ù»úõ€H
+ìUîêRH€ÿX⁄\ú€€ò[Hà8†%ëÿ›[Y[ù»ù[ûö[€ò[HHX€öX€»åKå
+ã[ôŸà⁄]H‹X»\⁄‹»õ‹àù]Ÿ\»õ›ô^\›Y]ÇÇíŸ\ôXÿ]\ŸHH‹X»]⁄[[ùHöYù»úõ€HH€ŸH›‹»ôZ[ô»\ŸYù[¬ò[û[€ôKàõ€\ŸH[ù»Hÿ›[Y[ù]Hô^ô]ö\⁄[€ãÇÇîŸX›[€àôYô\ô[òŸ\»
+0©ÕÀåòëãLX
+H⁄[ù]H‹X⁄YöXÿ][€ãÇÇãKKBÇà»»Kà[Xô\ò]H]öX][€ú¬Çà»»»KåHRH[ô›XYŸNà[ô€\⁄Yò][][X[à[€ô‹⁄YH]ääî‹X»
+0©ÃÀçJNääà][X[àRK^\õò[^ôY[àY\‹ÿYŸ\ ãúõ‹\ùY\ÿÇääí[\[Y[ùYääà[ô€\⁄\»HYò][ù[ôK][X[à\»Hù[ò[ú€][€ãò[ôXX⁄]]I‹»⁄⁄XŸH\»›‹ôY€àZ\àXÿ€›[ù[ô\YY]]ô\ûHŸ⁄[ãÇÇääï⁄Nääàô\]Y\›Y\ö[ô»]ô[‹Y[ùà€ŸK€€[Y[ù»[ôÿ›[Y[ù][€à\ôH[Çë[ô€\⁄»H[ù\ôòXŸH\»ö[[ô›X[àH^\õò[^ò][€àH‹X»\⁄ŸYõ‹à\¬ô^X›H⁄]XYH\»⁄X\ÇÇääîÿ⁄[XH[\X›ääàô]»€€[[à\Ÿ\úÀúôYô\úôY€[ô›XYŸX
+ZY‹ò][€àåò
+Kõ›úô\Ÿ[ù[à\[ô^ÇÇà»»»Kåà›\›€H‘‘»[ú›XYŸàõ€››ò\Bääî‹X»
+0©ÕKåK0©ÕKåäNääàõ€››ò\KåÀŸ[ãZ‹›YÇääí[\[Y[ùYääàåå[ô\»Ÿà[ô]‹ö][à‘‘ÀŸ[ãZ‹›YÇÇääï⁄NääàHôYô\ô[òŸH\⁄Y€à
+[ô^ö[
+H\»H\ö»ô[€à^[›]]⁄\ô\¬ò[[‹›õ›[ô»⁄]õ€››ò\	‹»Yò][Àà[[ô»[àHúò[Y]€‹ö»€›[]ôBõYX[ù›ô\úöY[ô»[‹›Ÿà]8†%[‹ôHû]\»[ô[‹ôHöY⁄[ô»[à‹ö][ô»Bö[ôù[Ÿà€€\€ô[ù»H\X›X[H\Ÿ\ÀàHôX\€€ö[ô»ôZ[ôH‹öY⁄[ò[ò⁄⁄XŸH
+ò€€\€ô[ù»⁄]›]HùZ[›\Ÿ[ãZ‹›Y€»H‘‘›^\»›öX›äBö\»ù[Hô\Ÿ\ùôYÇÇääîô]ö\⁄]YéääàHRH‹õ›‹»[Ÿ[Àõ‹›€ú»[ô€€\^õ‹õ\À⁄\ôHBò€€\€ô[ùXúò\ûH›\ù»^Z[ô»õ‹à]Ÿ[ãÇÇà»»»Kå»‹ö[ô»õ€›ÀåÀçHò]\à[àÀçKûääî‹X»
+0©ÕKåJNääà‹ö[ô»õ€›ÀçKûÇääí[\[Y[ùYääàÀåÀçKÇÇääï⁄Nääà€€úŸ\ùò]]ôH[à⁄[HHõ›[ô][€ú»Ÿ\ôHZYà\»\»H]öX][€à¬ò€‹ŸKõ›HX⁄\⁄[€à»ŸY\8†%H‹X…‹»ôX\€€ö[ô»
+X]\ôH‹ö[ô»RHKåú›\‹ù
+HX]\ú»úõ€H\ŸHç€ùÿ\ôÀÇÇääêX›[€éääà\‹òYHôYõ‹ôH›\ù[ô»HRH[Ÿ[KÇÇà»»»KçXÿ€›[ù‹ôX][€à[›ôY[ù»H\Ÿ\ò[Ÿ[Bääî‹X»
+0©Õå NääàôY⁄\›ò][€àô[€ô‹»»]]»H\Ÿ\úÿXõHô[€ô‹»¬ò\Ÿ\òÇääí[\[Y[ùYääà]]›[›€ú»ôY⁄\›ò][€à
+ú€XﬁJà8†%\‹›€‹ôù[\Àùõ›[ôÀ[ùKY[ù[Y\ò][€à€‹ô[ô»8†%ù]Hõ›»\»‹ö][àõ›Y⁄ò\Ÿ\îŸ\ùöXŸXÇÇääï⁄NääàH€»›][Y[ù»€€YH⁄]Hù[H[à0©Õç
+òH[Ÿ[Hô]ô\Çù›X⁄\»[õ›\à[Ÿ[I‹»ô\‹⁄]‹öY\»äKà‹][ô»€XﬁHúõ€H\ú⁄\›[òŸBúÿ]\ŸöY\»õ›[ôH\ò⁄[ö]ù[H][ôõ‹òŸ\»]\»õ›»Ÿ[ô\öX»ò]\à[Çòÿ\úûZ[ô»[à^Ÿ\[€àõ‹à]]ÇÇà»»»KçHﬁ[ù]X»\›ö^\ô\»[ú›XYŸàôX[]öXŸHö[\¬ääî‹X»
+0©ÃLÀå NääàôYHôX[ôYô\ô[òŸHö[\»
+ù[õö[ôÀﬁX€[ôÀ€‹úù\
+KÇääí[\[Y[ùYääàôYHŸ[ô\ò]Yö[\»⁄]Hÿ[YHõ€\ÀõŸXŸYûBò‹òÀ›\›‹ô\€›\òŸ\ÀŸö^\ô\ÀŸŸ[ô\ò]WŸö^\ô\ÀúXÇÇääï⁄NääàHô\‹⁄]‹ûH\»XõX»[ôHôX[^‹ùÿ\úöY\»H‘»òX⁄»8†%⁄\ôBú€€Y[€ôHù[úÀ[ô€»⁄\ôH^H]ôKà]öXŸHö[\»[€»€€ùZ[à[ôÿ›[Y[ùYúõ‹öY]\ûHY\‹ÿYŸ\À€»ÿ‹ùXòö[ô»€ôH€›[ô]ô\àôH
+úõ›ô[äà€€\]KÇëŸ[ô\ò]Yö[\»€€ùZ[àõ›[ô»»XZ»[ô\ôHû]K\ô\õŸX⁄XõK⁄X⁄]»Bù\›»\‹Ÿ\ù^X›ù[Xô\úÀÇÇääê€‹›ääàﬁ[ù]X»ö[\»^\ò⁄\ŸHô]Ÿ\à]öXŸH]Z\ö‹»[àôX[€ô\ÀàZ]Yÿ]YòûH[ò€Y[ô»[à[ö€õ›€àY\‹ÿYŸH\H[àHö^\ôK[ôûHŸY\[ô»ôX[ö[\¬ôõ‹àX[ùX[ô\öYöXÿ][€à›]⁄YHHô\‹⁄]‹ûH
+Ÿ]Kÿ⁄]ZY€õ‹ôY
+KàH‹X…‹¬úö\⁄»åH
+]öXŸHò\öXXö[]JH›[ôYY»HôX[€‹ú\»ôYõ‹ôHHô]KÇÇà»»»Kçà[ùY‹ò][€à\›»⁄⁄\[\Ÿ[ô\»⁄]›]ÿ⁄Ÿ\Çääî‹XŒääà⁄[[ù€àHX]\ãÇääí[\[Y[ùYääàô\]Z\ô\—ÿ⁄Ÿ\ò⁄⁄\»\›€€ùZ[ô\úÀXò\ŸY\›»⁄[àõ¬ôY[[€à\»ôXX⁄XõKÇÇääï⁄Nääà⁄]›]]HòZ[\ôHôXY»\»Húõ⁄Ÿ[àùZ[ò]\à[àHZ\‹⁄[ô¬úô\ô\]Z\⁄]Kà“H[ÿ^\»\»ÿ⁄Ÿ\ã€»[ùY‹ò][€à€›ô\òYŸH\»ô]ô\à‹›\ôKÇÇà»»»Kç»õ€›X⁄ÿYŸH[ô^Y\ôY
+Uê H›ùX›\ôBääî‹X»
+0©ÕåK0©ÕåÀ\[ô^JNääàõ€›X⁄ÿYŸH\òZX€ÿX⁄X⁄ÿYŸKXûKYôX]\ôBä[\‹ù\ãÿX›]ö]KÿZKÿ8†)äK⁄]\ò⁄[ö][ôõ‹ò⁄[ô»[Ÿ[Hõ›[ô\öY\ÀÇääí[\[Y[ùYääàõ€›X⁄ÿYŸH\öXúû[ôH€\‹⁄X»^Y\ôY›ùX›\ôH8†%ò€€ùõ€\òŸ\ùöXŸXô\‹⁄]‹ûX[Ÿ[ÿ\»€€ôöYÿŸX›\ö]Xò^Ÿ\[€ò]ô[ù][ÇÇääï⁄Nääàô\]Y\›Y\ö[ô»]ô[‹Y[ùàH^Y\ôY^[›]\»H€ôH[‹›ò]òBô]ô[‹\ú»ôX€Ÿ€ö\ŸH€à⁄Y⁄[ôHô]ö[›\»\úò[ôŸ[Y[ùÿ\»Ÿ[ùZ[ô[Bö[ò€€ú⁄\›[ù
+[\‹ù\òY›Xã\X⁄ÿYŸ\»⁄[H›\à[Ÿ[\»Ÿ\ôHõ]
+KÇÇääï⁄]\»€‹›À›]YZ[õKääàX⁄ÿYŸKXûKYôX]\ôHÿ\»⁄‹Ÿ[à[àH‹X»¬öŸY\òH[€õ€]ŸH€›[‹]]\ààùYH
+0©ÕåJKà⁄]€ÿò[^Y\úÀBô\[ô[òﬁHúõ€H€ôHôX]\ôH»[õ›\â‹»[ù\õò[»\»õ»€ôŸ\àö\⁄XõH‹Çò⁄X⁄ÿXõNàõ›[ô»õ›»\›[ô›Z\⁄\»⁄]‹ò⁄\›ò]‹òÿ[[ô¬òX›]ö]TŸ\ùöXŸX
+ö[ôJHúõ€H]ÿ[[ô»X›]ö]Tô\‹⁄]‹ûX\ôX›H
+õ›ôö[ôKù]€õHYÿZ[ú›H€€ùô[ù[€äKà^òX›[ô»HŸ\ùöXŸH]\à\ôYõ‹ôBú›\ù»⁄][ù[ô€[ô»⁄]]ô\à€›\[ô»\»Xÿ›[][]Y8†%€‹ö»⁄‹ŸH⁄^ôBòÿ[õõ›ôH\›[X]Y[àYò[òŸKàõ‹àH⁄[ô€KY]ô[‹\àUî]X^Hô]ô\à‹]ù\»\»HôX\€€òXõHòYKÇÇääï⁄]ÿ\»Ÿ\ääàHù[H]X›X[Hô]ô[ù»]HXZ‹»8†%õ»òZŸYòö[ôûRY€à[ò[ù\ÿ€‹Yô\‹⁄]‹öY\»8†%Ÿ\»õ›\[ô€àX⁄ÿYŸH^[›][ôö\»›[[ôõ‹òŸYàö]ôHù\ù\àù[\»ô\XŸYH[Ÿ[H€ô\Œà^Y\à\ôX›[€ãò€€ùõ€\ú»X^Hõ›ôXX⁄ô\‹⁄]‹öY\À[ù]Y\»X^Hõ›ôXX⁄€€ùõ€\úÀúŸ\ùöXŸ\»›^HúôYHŸàŸXà\\À[ôHŸX›\ö]H€€ù^\»ôXY[à€ôHXŸKÇÇääï€»ôX[YôX›»Hô]»ù[\»ÿ]Y⁄[[YYX][Jäãõ›õ›»ö^YÇãH[[Y]ûPò]⁄‹ö]\ò
+ô\‹⁄]‹ûJH\[ôY€à\úŸYÿ[\X
+Ÿ\ùöXŸH^Y\äN¬àH\úŸ\àôX€‹ô»[›ôY»ÿÇãH\ÿYŸ\ùöXŸX€⁄»‹ö[ô…‹»][\\ùö[XZ[ô»H[\‹ù\[[ôH»[Çàõ‹õH\ÿYà]õ›»ZŸ\»HZ[à\ÿYYö[XôX€‹ô⁄X⁄\»⁄]àXZŸ\»Hÿ[YH\[[ôH\ÿXõHûHHõ›öY\àŸXö€⁄‹»[õôY[à0©ÃMãåKÇÇà»»»Ké€€ôöY›\ò][€àŸ^Hò[Z[ô¬ääî‹X»
+\[ô^äNääà\ö[\‹ùú€Z[ù\ùò[à\ÿÇääí[\[Y[ùYääà\ö[\‹ùú€Z[ù\ùò[[\ŒàLÇÇääï⁄Nääàÿ⁄Y[Y
+ö^Y[^T›ö[ô»HããäXZŸ\»Z[\ŸX€€ôŒ»H\ò][€òú›ö[ô»€›[ôYYH€€ùô\ù\àõ‹àõ»ô[ôYö]àÿ[YHõ‹àÿ]⁄ŸÀZ[ù\ùò[[\ÿÇÇãKKBÇà»»ãà‹X⁄YöYYù]õ›Y][\[Y[ùYÇãH
+äï€€Xÿ[€‹››[ôYY»Hõ›öY\ã[]ô[òX⁄‹›‹ääàZP€ÿX⁄€€ÿ][Ÿÿ\»õ›»[Çà^X⁄][›À[\›[ô]]][ô»õ›H\]Kÿ€‹ŸH‹\ò][€ú»\ôHõ›^‹ŸY»H[Ÿ[ù]€ôBà\Ÿ\àY\‹ÿYŸHÿ[à›[ô\]Z\ôH[‹ôH[à€ôHõ›öY\àõ›[ôö\⁄[H€€»\ôHôZ[ô»ô\€€ôYÇàH\Xÿ][€àùYŸ]»ô\]Y\›ÀY]õ›öY\ã\⁄YH\ô[€ùH‹[ô[ô»[Z]»ô[XZ[àHö[ò[à›X\ôòZ[YÿZ[ú›HôY‹ô\‹⁄[€à‹àXúò\ûK[]ô[€‹[ù[\ã\õ›[ô€€Xÿ[Xÿ€›[ù[ô»\»[Çà^X⁄]]\ò][€àŸZ[[ôÀÇÇÇìõ›\ÿY‹ôY[Y[ù»8†%⁄[\H€‹ö»]ô[€ô‹»»H]\à\ŸKà\›Y€»õ›[ô¬ú]ZY]H\ÿ\X\úÀÇÇü][H‹X»›]\»üKKKKK_KKKKK_KKKKKKK_ü›\›€HY]öX‹»
+[\‹ùöõÿãô\ò][€ò[\‹ùúÿ[\\Àö[úŸ\ùYZKù⁄Ÿ[úÿ8†)äH0©ÃLãåH8ß!H€ôH[àçHüòP€–€»€›ô\òYŸHõ€‹à0©ÃMåK0©ÃMé8ß!H€ôH[àçN»Hõÿ⁄⁄[ô»ïëÿÿ[àÿ\»ô[[›ôYúõ€H“H€àåçãLLçàôXÿ]\ŸH]»€€ﬁ[ò⁄õ€ö^ò][€àXYH[]ô\ûH[\òX›Xÿ[H€›»üXÿ€›[ù[][€ã‹ô\Ÿ]ëãLLà8ß!H€ôN»ﬁ[ò⁄õ€õ›\»Ÿ[ã\Ÿ\ùöXŸH^‹ù[ù[ù[€ò[Hô[[›ôYXÿŸ\‹À‹‹ùXö[]H[ôY€àô\]Y\›üöY⁄H[ú⁄Y⁄ò]⁄0©ŒKé8ß!H€ôH[àçHü\ãYö[H\úŸH[Y[›]
+å H0©ÕÀç»‹[à8†%HL»ÿ[\Hÿ\\»[àXŸKHÿ[X€ÿ⁄»[Y[›]\»õ›ü[ùò[Y]H›\àŸ\‹⁄[€ú»€à\‹›€‹ô⁄[ôŸH0©ÕÀåà‹[àü‹ö[ôŸÿÀ[‹[ò\H0©ÃLKåH‹[àü‹›\‹»õ‹õX][ô»Y⁄[à0©ÃMåH‹[à8†%›»ò[YH⁄[H€ôH\ú€€à‹ö]\»H€ŸHüõ›ÀS]ô[ŸX›\ö]H0©ÕÀçàõ›H‹›SUî\»H‹X»]Ÿ[à›]\»üÕàÿY\›»0©ÃLÀç»‹[à8†%ôYY»H›Y⁄[ô»[ùö\õ€õY[ù⁄]ôX[\›X»]HüòX⁄›\[ôô\›‹ôHö[0©ÃMçH‹[à8†%ÿ›[Y[ùY[àT÷SQSïõYô]ô\àôZX\úŸYü›ò]òNàZ[HôX€€ò⁄[X][€àõÿàUU”PUP◊‘÷Sê»›\à‹[à8†%⁄]›]]HŸXö€⁄»›ò]òHô]ô\àôK\Ÿ[ô»\»H€‹ö€›]]€õHîﬁ[ò»õ›»àôX€›ô\ú»ü›ò]òNàõ›öY\óŸ]ô[ùÿô][ù[€àUU”PUP◊‘÷Sê»›\à\ùH€‹ŸY8†%\ÿ€€õôX›[ô»õ›»[]\»]]]I‹»õ›‹Àà›[‹[éàõ›[ô»ô[[›ô\»[HûHYŸK[ô[][ô»HXúûXÿ€›[ù⁄]›]\ÿ€€õôX›[ô»ö\ú›X]ô\»[HôZ[ôôXÿ]\ŸH^HŸ^H€àH›ò]òH]]HY[ôõ»ÿ\ÿÿYHôXX⁄\»[H
+0©ÕÀåLäHü›ò]òNàX›]ö]H\]H[ô[]H]ô[ù»UU”PUP◊‘÷Sê»›\à8ß!H€ôH8†%‹ôX]X\]X[]X[ôX]]‹ö^ò][€à\ôH[[ôYü›ò]òNàŸôöX⁄X[Ÿ€»[àH]öXù][€àTHúò[ô›ZY[[ô\»‹[à8†%H‹ôY][ô[ö‹»\ôH[àXŸH\»^»H›ZY[[ô\»‹X⁄YûHZ\àŸ€»[XYŸK⁄X⁄\»»ôH›€õÿYYúõ€H›ò]òI‹»úò[ô⁄][ôÿ[õõ›ôHõŸXŸY\ôHü›ò]òNàX›]ö]H\›Y⁄[ò][€à8†%‹[à8†%Hö\ú›ﬁ[ò»ôXY»€ôHYŸH
+LX›]ö]Y\»›ô\àÃ^\ K[õ›Y⁄[àòX›XŸK⁄[[ùHù[òÿ][ô»Yàõ›ü]]KX]]‹ôYY[[‹öY\»]ôHõ»ŸZ[[ô»8†%‹[àûH⁄⁄XŸH8†%“U”ì’X[ôì—íSX\ôH‹ôX]YûH[Xô\ò]HX›»[ô\ôHH]]I‹»›€é»€õHHŸ[ô\ò]Y€ô\»\ôHÿ\YÇãKKBÇà»»»KéHﬁ[ò⁄õ€õ›\»Ÿ[ã\Ÿ\ùöXŸH—à^‹ù[ù[ù[€ò[Hô[[›ôYääî‹X»
+ëãLLäNääà[à\ﬁ[ò⁄õ€õ›\»›€õÿYXõH^‹ùÇääí[\[Y[ùYääàõ»Ÿ[ã\Ÿ\ùöXŸH\ò⁄]ôH[ô⁄[ùà\‹›€‹ôX€€ôö\õYYXÿ€›[ù[][€à[ôôX€‹ôYY]Hô\Ÿ]ô[XZ[é»XÿŸ\‹»[ô‹ùXö[]Hô\]Y\›»\ôH[ôYõ›Y⁄Hö]òXﬁK[õ›XŸH€€ùX›õÿŸ\‹ÀÇÇääï⁄NääàŸ[ô\ò][ô»H€€\]HX[Y]H\ò⁄]ôH[ú⁄YHHŸXàô\]Y\›‹ôX]\»[à[òõ›[ôY]Xò\ŸKY[[‹ûH[ôö[\ﬁ\›[Hõÿà\»[àXÿ€›[ù‹õ›‹ÀàHÿYôH›€õÿYXõH^‹ù€›[ôYYõ›[ôYÿ\ﬁ[ò⁄õ€õ›\»Ÿ[ô\ò][€ãõ›X›Y[\‹ò\ûH›‹òYŸH[ô^\ûK‹ô]ûH[ô[ôÀà[ù[]\ò⁄]X›\ôH^\›ÀHõŸX›]\›õ›õ€Z\ŸH[à[ãX\íTÇÇääì‹\ò][€ò[ô\]Z\ô[Y[ùääà\»Ÿ\»õ›ô[[›ôH—àXÿŸ\‹»‹à‹ùXö[]H]Y\ÀàH€€ùX›€‹öŸõ›»[ôYÿ[ô\‹€úŸHXY[ô\»ô[XZ[àX[ô]‹ûKÇÇãKKBÇà»»òãàYôX›»õ›[ôûHù[õö[ô»H\Xÿ][€ÇÇîôX€‹ôYôXÿ]\ŸH^Hÿ^H€€Y][ô»Xõ›]HYôô\ô[òŸHô]ŸY[àùH\›»\‹»Çò[ôö]€‹ö‹»ãà[\ôHö^Y»õ€ôH€›[]ôHôY[àÿ]Y⁄ûHH[ö]\›ÀÇÇåKà
+äò“U
+ç
+Xô\ú›\»ò\ò⁄\òääàXô\õò]I‹»ÿ⁄[XHò[Y][€àôYù\ŸY¬à›\ùàHZY‹ò][€àX€\ôYö[W‹⁄LçMà“Täç
+XîHX\»H›ö[ô»¬àêTê“Tòàö^YûHZY‹ò][€àå»ò]\à[àûHXX⁄[ô»H[ù]HXõ›]àú⁄\ò8†%êTê“Tò\»⁄]îHX\»»ò]\ò[H[ô]õ⁄Y»“Tâ‹¬àòZ[[ôÀ\‹XŸHY[ôÀÇÇåãà
+äî›[HX⁄ÿYŸHò[Y\»[ú⁄YHîSääà€»]Y\öY\»ò[YY[à[ù[HûH]¬àù[K\]X[YöYY][ôHô\›ùX›\ö[ô»ô]‹õ›Hò]òH[\‹ù»ù]õ›à›ö[ô‹»[ú⁄YH[õõ›][€úÀàH\Xÿ][€àòZ[Y]›\ù\àõ›õ›»ö[ôàH[ù[H\»H\ò[Y]\ã⁄X⁄HX⁄ÿYŸH[›ôHÿ[õõ›úôXZÀÇÇåÀà
+äïHRH›\ù\àôYù\ŸY»›\ù⁄]›][àTHŸ^Kääà‹ö[ô»RI‹»‹[êRBà›\ù\àùZ[»]ô\ûH[Ÿ[]€õ›‹»8†%[ò€Y[ô»[XYŸH[ô]Y[»8†%[ôXX⁄à[X[ô»HŸ^K€»HZ\‹⁄[ô»Ÿ^H›‹YH⁄€H\Xÿ][€ãà]\»Bà‹‹⁄]HŸàH[ù[ôYôZ]ö[›\à
+0©ŒKåL
+Kà[à[ùö\õ€õY[ù‹›õÿŸ\‹€‹òõ›¬à\ÿXõ\»H[Ÿ[]]ÀX€€ôöY›\ò][€à⁄[àõ»Ÿ^H\»ô\Ÿ[ù[ô\õX[ô[ùBà\ÿXõ\»H[Ÿ[\\»HõŸX›ô]ô\à\Ÿ\ÀÇÇçà
+äíîHYô\úôYHX›]ö]H[úŸ\ù\›H[[Y]ûH‹ö]KääàH[\‹ù\Çàÿ]ô\»[àX›]ö]Hõ›Y⁄îH[ô[à‹ö]\»]»[[Y]ûH⁄]Z[àëê»[ÇàHÿ[YHò[úÿX›[€ãàXô\õò]HYõ›õ\⁄Y€»]ô\ûH[[Y]ûH[úŸ\ù]àHõ‹ôZY€àŸ^H⁄[ù[ô»]Hõ›»H]Xò\ŸH€›[õ›Y]ŸYK[ô]ô\ûBà[\‹ùòZ[Yàö^Y⁄]ÿ]ôP[ôõ\⁄[ôH€€[Y[ù^Z[ö[ô»⁄HBàõ\⁄\»õ›‹[€ò[ÇÇà»»»HŸX€€ôõ›[ôõ›[ôûHö]ö[ô»HRH[àHôX[úõ›‹Ÿ\ÇÇïHö\ú›õ›\àŸ\ôHõ›[ôûH›\ù[ô»H\Xÿ][€ãà\ŸHö]ôHôYYYBòúõ›‹Ÿ\à⁄]]»€€ú€€H‹[à8†%HYŸHÿ[àô]\õàå[ô›[ôHúõ⁄Ÿ[ãÇÇçKà
+äòô\›€€ùõ€\êYöXŸXÿ\»ÿ]⁄[ô»H⁄€H\Xÿ][€ãääàX€\ôYà⁄]›]Hÿ€‹K]\YY»]ô\ûH€€ùõ€\à[ò€Y[ô»‹ö[ô…‹»›]X¬àô\€›\òŸH[ô\ãàHúõ›‹Ÿ\à\⁄⁄[ô»õ‹àHò]öX€€àŸHYõ›]ôHòZ\ŸYàõ‘ô\€›\òŸQõ›[ô^Ÿ\[€ò»HYöXŸHÿ]Y⁄]\»ù[ö[ôYãŸŸŸYBà›X⁄»òXŸH[ô[ú›Ÿ\ôY
+äçL
+äãàHõ›][ôHôXÿ[YH[à\úõ‹à€à]ô\ûHYŸBàÿYõ‹à]ô\ûHö\⁄]‹ãàõ›»ÿ€‹Y⁄]àô\›€€ùõ€\êYöXŸJ[õõ›][€ú»Hô\›€€ùõ€\ãò€\‹ X[ôHò]öX€€Çà^\›ÀÇÇçãà
+äïH€€ù[ùTŸX›\ö]KT€XﬁH⁄[[ùH[]Y]ô\ûH[õ[ôH›[KääÇà›[K\‹ò»	‹Ÿ[âÿõÿ⁄‹»›[X
+ò]öXù]\ ãõ›ù\››[Oòõÿ⁄‹»8†%à€»ú›[OHâ⁄ZY⁄â»
+»ããà
+»	…I»òÿ\»õ‹Y[ôHŸYZ€K]õ€[YHò\ú¬à[ôX\ù\ò]Hõ€ôHò\ú»ô[ô\ôY\»õ][ô\ÀàHúõ›‹Ÿ\àô\‹ù»]\»Bà€€ú€€Hÿ\õö[ôŒ»HYŸH€⁄‹»Y\ô[H‹õ€ôÀàZY⁄»õ›»€€YHúõ€HåBàôKYX€\ôY€\‹Ÿ\»[àIH›\»
+ò\ãL8†)àò\ãLL
+K€€\]YŸ\ùô\ã\⁄YKÇàH€XﬁHÿ\»€‹ù[‹ôH[à^X›ò\àZY⁄ÀÇÇçÀà
+äëõ€ù»Ÿ\ôHõ›€àHXõX»[›À[\›[ô]úõ⁄ŸH⁄Y€ãZ[ãääàŸõ€ùÀ äòàô\]Z\ôY]][ùXÿ][€ã€»€àH⁄Y€ãZ[àYŸH]ô\ûHõ€ùÃâŸ»€Ÿ⁄[òà[ôHúõ›‹Ÿ\àôZôX›YHS\»HX[õ‹õYYõ€ùà€‹úŸNà‹ö[ô»ŸX›\ö]BàôX€‹ôY]õ€ùô\]Y\›\»Hõ‹öY⁄[ò[Hô\]Y\›YTìã€»H
+ú›XÿŸ\‹Ÿù[àŸ⁄[àôY\ôX›YH]]H»Hù€Ÿôåòö[Jãà€ôHZ\‹⁄[ô»[ùûH[àBàX]⁄\ã€»[úô[]Y[€⁄⁄[ô»ﬁ[\€\ÀÇÇéà
+äíVôX]\ô\»]ôYY]ò[[ô\àH‘‘]õ‹òöY»]ääà€»Ÿà[NÇà[€ééòYù\ã\ô\]Y\›Hù\Àúô\Ÿ]
+
+Hò
+H⁄]õﬁô]ô\à€X\ôY
+H[ôà]öYŸŸ\èHô]ô\ûH‹»Ÿÿ›[Y[ùú]Y\ûTŸ[X›‹ä	ÀöõÿãXX›]ôI WHò8†%HŸX€€ôà\»H^[ú⁄]ôH€ôKôXÿ]\ŸH⁄[àHö[\àÿ[õõ›ôH]ò[X]YHYò][à⁄[ú»[ô
+äô]ô\ûH‹[à\⁄õÿ\ô€YHŸ\ùô\à]ô\ûHôYHŸX€€ôÀàõ‹ô]ô\ã⁄]\à[û][ô»ÿ\»[\‹ù[ô»‹àõ›ääàõ›\ôHõ›»Ÿ\ùô\ã\⁄YH‹Çà[à\öúÿàH[\‹ùúòY€Y[ùô[ô\ú»]öYŸŸ\ò€õH⁄[HHõÿà\¬àX›X[Hù[õö[ôÀ€»HŸ\ùô\àX⁄Y\»⁄[à€[ô»›‹ÀÇÇéKà
+äïH⁄YHY[ùHÿ\»Z[ùYôZ[ôHYŸKääàHò]Ÿ\àÿ\»H⁄[ŸàBà›X⁄ﬁHò]òò\ã⁄X⁄YX[ù]]ôY[à]ò\â‹»›X⁄⁄[ô»€€ù^[ôÿ]à[ô\õôX]ò\\⁄[à]ÿ\»ù[Hö\⁄XõH[ô€€\][HXY8†%]ô\ûBà€X⁄»[ôY€àHÿ\ôôZ[ô]à[›ôY»õŸOò]ô[⁄]]»›€ÇàãZ[ô^àH⁄X⁄ÿõﬁ]ö]ô\»][€»‹›]»Y[ò]öXù]K⁄X⁄àYôY[à]ZY]Hô[[›ö[ô»HY[ùHúõ€HHŸ^Xõÿ\ôXà‹ô\ãÇÇåLà
+äïHõÿà\›ôYúô\⁄Y»Hù[Xô\ú»]Yù\›⁄[ôŸYYõ›ääà[Çà[\‹ù[\ú»[à]]I‹»òZ[ö[ô»ÿY€»][\ú»Z\àôXY[ô\‹»ÿ€‹ôKÇà€õHHõÿà\›ÿ\»€[ôÀ€»H]]Hÿ]⁄YHõÿà\õà””TUQà⁄[HHö[ô»Xõ›ôH]›[⁄›ŸYHöY›\ô\»úõ€HôYõ‹ôHH[\‹ù[ôàõ›[ô»⁄‹ùŸàHX[ùX[ô[ÿY€‹úôX›Y]àH€\àõ›»ô]\õú»Bà\⁄õÿ\ô\õ»[€ô‹⁄YHHõÿà\›X\öŸY\›ÿ\[€ÿò€àH⁄[ô€Bàô\‹€úŸH⁄\ôHH\›õÿàö[ö\⁄\»8†%õ»^òHô\]Y\›[ôõ»€[ô»ŸÇàH\⁄õÿ\ô]Ÿ[ãà›»]€õ›‹»H[\‹ùù\›ö[ö\⁄Y⁄]õ¬à€Y[ù\⁄YH›]NàHYŸH€õH€»⁄[HHõÿà\»ù[õö[ôÀ€»H€]àö[ô»õ›[ô»ù[õö[ô»\»ûH€€ú›ùX›[€àH€›òZY⁄Yù\àH\›€ôBà[ôYÇÇåLKà
+äòöYò[ôúô\XŸX€àHÿ[YHYŒàH€€ô][€àô]ô\àù[úÀääÇà[Y[XYà]ò[X]\»úô\XŸX
+ôö\ú›
+à8†%H‹›[[Y[ù\»€€ôHôYõ‹ôBàH€€ô][€à€›[ôH⁄X⁄ŸY8†%€»HúòY€Y[ù\»[ÿ^\»[ò€YYàõ›[ôàôXÿ]\ŸHH›][ŸãXò[ô\õ»ôXY»	‹›[[X\û_X⁄X⁄\»€õH[àH[Ÿ[à⁄[àH\õ»\»ÿ[ùY[ôH[ÿ^\ÀZ[ò€YYô\ú⁄[€àô]»Hù[⁄[ù\Çà€àH›[ô[€ôH⁄[\‹ùYŸKàH€€ô][€à\»»⁄]€àH‹ò\[ô¬àòõÿ⁄œòÇÇà»»»H€ôH]€›[]ôH⁄\YÇåLãà
+äïH€ÿX⁄€›[ô]ô\à]ôH€‹öŸY[àõŸX›[€ãääà⁄]€Y[ùÿ\»X€\ôYà⁄]€€ô][€ò[€êôX[ä⁄][Ÿ[ò€\‹ X€àHôX[òY]Ÿ[à[à‹ô[ò\ûBà€€ôöY›\ò][€òà‹ö[ô»õ€›]ò[X]\»‹ŸH€€ô][€ú»⁄[H\Ÿ\Çà€€ôöY›\ò][€à\»õÿŸ\‹ŸY
+òôYõ‹ôJà]]ÀX€€ôöY›\ò][€àôY⁄\›\ú»H[Ÿ[à€»H€€ô][€àô]ô\àX]⁄Y[ôHôX[àÿ\»ô]ô\à‹ôX]Yà⁄]Hò[YàTHŸ^H[ôHX[H‹[êZP⁄][Ÿ[[àH€€ù^⁄]Ÿ\ùöXŸXõ›[ôõ¬à€Y[ù[ô[ú›Ÿ\ôYõõ›]òZ[XõHöY⁄õ›»à8†%\õX[ô[ùK⁄]õ›[ô¬àXõ›ôHPïQ»[àHŸ‹»»^Z[à]ÇÇà]ô\ûH\›\‹ŸYõ›Y⁄›]ôXÿ]\ŸH]ô\ûH\›[ô]ô\ûHX[ùX[ù[Çà^\ò⁄\ŸYHŸ^[\‹»]à]ÿ\»õ›[ôûH›\ù[ô»H\Xÿ][€à
+ù⁄]
+àBàŸ^Hõ‹àHö\ú›[YH[ô\⁄⁄[ô»H]Y\›[€ãà€€ô][€ò[€êôX[ò\¬àÿ›[Y[ùY\»ô[XXõH€õH[ú⁄YH]]ÀX€€ôöY›\ò][€à€\‹Ÿ\Œ»\»ÿ\»õ›à€ôKàH€€ô][€à\»€€ôNàZP€€ôöYÿõ›»ô\€€ô\»[àÿöôX›õ›öY\è⁄][Ÿ[òà]ôX[ãX‹ôX][€à[YK⁄[à]ô\ûHYö[ö][€à^\›À[ô‹ò\»Hô\›[[Çà€ÿX⁄€Y[ù€»XúŸ[òŸH\»Hò[YHò]\à[àH€€ô][€à€à^\›[òŸKÇàZP€€ôöY’\›\‹Ÿ\ù»H€Y[ù\»ùZ[⁄[àH[Ÿ[\»ô\Ÿ[ùÇÇåLÀà
+äï[àô]öY\ÀŸ[ùK]€»Z[ù]\À€ôH[€›ääà‹ö[ô»RHYò][»¬àX^X][\ŒàL⁄]HòX⁄€ŸôàŸàúÀLÀLÀ[àN»ÿ\Y8†%Xõ›]àåàZ[ù]\»Ÿàô]ûZ[ô»õ‹à€ôHY\‹ÿYŸKYÿZ[ú›H⁄[ô€Hô]ûH0©ŒKåÇà‹X⁄YöY\Àà€‹úŸH[à€›ŒàH]]I‹»ô\]Y\›[ô‹»õ›Y⁄›][ô€¬à€ôHŸàHå€€ò›\úô[ùÿ[€›À€»Hõ›öY\à›]YŸH^]\›»H€€à[ô]ô\û[€ôH[ŸH\»€H€ÿX⁄\»ù\ﬁKàYX\›\ôYôYõ‹ôHHö^]›ô\Çà€»Z[ù]\»[ô›[€[Xö[ôŒ»Yù\ãŸX€€ô»[ô€ôHô]ûKà€Y[ù\úõ‹ú¬à\ôHõ›»^€YY›]öY⁄8†%ô]ûZ[ô»HH[à[Y\»\õú»€ôHòYŸ^H[ù»Bàù\ú›Ÿà⁄[ù\‹»òYôöXÀÇÇåMà
+äïH›ò]òHÿ\ô^\›Y[ô€›[õ›ôHôXX⁄YääàH€€õôX›‹à⁄\Yà€€\]H8†%–]]⁄Ÿ[àôYúô\⁄ŸXö€⁄Àîﬁ[ò»õ›»ã\ÿ€€õôX›8†%⁄]]¬àÿ\ôô[ô\ôY€õHûH[\]\À⁄[\‹ù\ã⁄[ô^ö[H⁄[\‹ùYŸKÇàõ›[ô»[àH[ù\ôòXŸH[ö‹»»⁄[\‹ùàH[Xù\ôŸ\à⁄[ù»]àŸ\⁄õÿ\ô⁄[\‹ù[ôH\⁄õÿ\ô[XôY»H\ÿYõ‹õH\ôX›Kà€»Bà⁄[ô€Hù]€à]€€õôX›»[àXÿ€›[ùÿ\»ôXX⁄XõH€õHûH\[ô»HTìà[ôHôX\€€òXõH€€ò€\⁄[€àúõ€HH›]⁄YHÿ\»]HôX]\ôHYõ›àôY[àùZ[àHÿ\ô\»õ›»€àH\⁄õÿ\ôHY[ùH\»[à[ùûHõ‹à][ôàHôYHX›[€ú»ôY\ôX›»Ÿ\⁄õÿ\ô‹›ò]òKXÿ\ô[ú›XYŸà›ò[ô[ô»Bà]]H€àHYŸH⁄]õ»ò]öYÿ][€ãÇÇàHùZ[ÿ\»[€»ôY€àXZ[òà€»\ò⁄[ö]ù[\»Hô]»€ŸHö[€]Yà
+Hô\‹⁄]‹ûHô]\õö[ô»HôX€‹ôúõ€HHŸ\ùöXŸHX⁄ÿYŸK[ôH›]õ›[ôàô\›€Y[ùX]⁄[ô»Hò[àYX[ùõ‹à[òõ›[ôŸXà\\ Kàõ›\ôHö^Y8†%àHö\ú›ûH[›ö[ô»HôX€‹ô»ÿHŸX€€ôûHò\úõ›⁄[ô»Hù[H¬à⁄]]ÿ\»‹ö][à»ô]ô[ùÇÇïH\‹€€à\»H‹ô[ò\ûH€ôNàZ^[ô»[à‘ìH⁄]ò]»ëêÀ[ô[›ö[ô»X⁄ÿYŸ\¬ù⁄]Hÿ‹ö\õ›‹ôX]HòZ[\ôH[Ÿ\»]€õHHù[õö[ô»ﬁ\›[Hô]ôX[»8†%ò[ôH›öX›‘‘‹ôX]\»H\ô⁄[ô⁄\ôHHŸX›\ö]H€€ùõ€€‹ö‹»^X›Bò\»\⁄Y€ôY[ôHôX]\ôH]\ÿXõYòZ[»[à⁄[[òŸKà]ô\ûH€ôHŸàÕãÕ»[ôàŒÿ\»H‘‘⁄[ô»]»õÿãàõ€ôHŸà[H[õõ›[òŸY]Ÿ[à\»[à\úõ‹à¬ò[ûXõŸH^Ÿ\Húõ›‹Ÿ\à€€ú€€KÇÇãKKBÇà»»ÀàX⁄\⁄[€ú»ZŸ[à⁄\ôHH‹X»ÿ\»⁄[[ùÇãH
+äî›^Z[ô»€à‹MÀ[Z[öX⁄]Ÿ[Z[öH]ò[X]Y[ôôZôX›Y
+ù[HåçäKääÇà€‹ùôX€‹ô[ô»€»õÿõŸHôK\ù[ú»H€€\\ö\€€ãàŸ[Z[öHãçHõ\⁄S]H\¬à⁄X\\àŸ^H
+	åL…ç\àSH⁄Ÿ[ú»YÿZ[ú›	åMK…çå
+Kù]]\¬àô]\ôY€àMàÿ›ÿô\àåçà[ô]»›XÿŸ\‹€‹ãÀåHõ\⁄S]K€‹›¬à	åçK…KçL8†%[‹ôH[à›XõH‹MÀ[Z[öH€à›]]à]K\Ÿ\ú»Bà›⁄]⁄€›[ÿ]ôHõ›Y⁄H	ç€[€ù[ù[ÿ›ÿô\à[ô[à€‹›Xõ›]	ÃK€[€ùà[‹ôKà[XôY[ô‹»⁄[ùHÿ[YHÿ^Nà^Y[XôY[ôÀLÀ\€X[\»	åà\àSBàYÿZ[ú›Ÿ[Z[öKY[XôY[ôÀLX]	åMK›Y⁄]›\àõ€[Y\»]Yôô\ô[òŸBà\»[ô\àH]\õ»H[€ùZ]\àÿ^KÇÇà€»[ô‹»XZŸH\»ô]ô\ú⁄XõHò]\à[àH€€[Z]Y[ùà€õH€ôH€\‹»ò[Y\¬àHõ›öY\à
+ZP]]–€€ôöY›\ò][€ïŸŸ€Xõ‹àHõ‹\ùHŸ^JN»]ô\û][ô»[ŸBà€Ÿ\»õ›Y⁄⁄]€Y[ù[ô[XôY[ô”[Ÿ[à[ôŸ[Z[öKY[XôY[ôÀLXà›\‹ù»›]][Y[ú⁄[€ò[]NàMLÕò⁄X⁄X]⁄\»H^\›[ô¬àëP’‘äMLÕäX€€[[à[ô]»î’»[ô^^X›H8†%€»H›ÿ\ôYY»õ¬àZY‹ò][€ãà
+›ôX›‹àÿ\»î’»]ã[Y[ú⁄[€úÀô\öYöYYYÿZ[ú›Bàù[õö[ô»]Xò\ŸK€»Ÿ[Z[öI‹»Yò][ÃÃà€›[
+õõ›
+àö]äBÇàYàHõ›öY\à\»]ô\àXYH›⁄]⁄XõHò]\à[à›ÿ\YZW€Y[[‹ûXôYY¬àH€€[[àôX€‹ô[ô»⁄X⁄[Ÿ[õŸXŸYXX⁄ôX›‹ãàõ›[Ÿ[»[Z]MLÕÇà[Y[ú⁄[€úÀ€»Z^[ô»[HòZ\Ÿ\»õ»\úõ‹à[ô⁄[[ùHô]\õú»YX[ö[ô€\‹¬à⁄[Z[\ö]Hÿ€‹ô\»8†%H€ÿX⁄ôXÿ[»H‹õ€ô»[ô‹»[ôõ›[ô»ô\‹ù»]ÇÇãH
+äì€€€ùô\úÿ][€à\»€€\X›Y[ù»Hõ›Kõ›⁄[\H[]Yääà⁄]€Y\‹ÿYŸ\ÿÿ\»H€õBàXõHŸà]]H]H⁄]õ»ŸZ[[ô»8†%[[Y]ûH^\ô\»Yù\à\ùY[à[€ùÀY[[‹öY\»\ôBàÿ\Yõ›öY\à]ô[ù»€»€à\ÿ€€õôX›[€à8†%⁄[HH€ÿX⁄€õH]ô\àôXY»H\›[Çà^⁄[ôŸ\À€»]ô\û][ô»€\à€‹››‹òYŸH[ôô]\õôYõ›[ôÀàHöY⁄Hõÿà\õú»XX⁄à]]I‹»€\›Y\‹ÿYŸ\»[ù»€ôH“U‘’SSPTñXY[[‹ûH[ô[àô[[›ô\»[K⁄X⁄õ›[ô»BàXõH[ô[ô»H€ÿX⁄òX⁄»€€Y][ô»]ÿ[àX›X[HôXÿ[ÇÇàH‹ô\à\»HÿYô]Hõ‹\ùK[ô]\»HZ\›ZŸHçHÿ\õôYXõ›][à‹ö][ôŒà›[[X\ö\ŸKà›‹ôKô\öYûH]ÿ\»›‹ôY
+ù[äà[]KàHõ›öY\à›]YŸKHôZôX›Yõ›H‹à[à[\H[ú›Ÿ\Çà[X]ôHHY\‹ÿYŸ\»^X›H⁄\ôH^HŸ\ôK»ôHöYYYÿZ[à€[‹úõ›Àà€õHH]\ò[àì’Sëÿúõ€HH[Ÿ[8†%Hò[úÿ‹ö\Ÿà€X[[»8†%[]\»⁄]›]›‹ö[ôÀÇÇà“U‘’SSPTñX\»]»›€à€›\òŸHò]\à[àô]\⁄[ô»“U”ì’XôXÿ]\ŸHH€»]\›]ôBàYôô\ô[ùYô][Y\Œàù[ö[ô»\»»ôHúôYH»õ‹€›[[X\öY\»[ô]\›ô]ô\àõ‹Hõ›HBà]]H[Xô\ò][H\⁄ŸYõ‹ãà][€»ôXY»Yôô\ô[ùH€àHY[[‹ûHYŸK⁄\ôHû[›H€YBà\»à[ôíH€€\ô\‹ŸY\»úõ€H[à€€€ùô\úÿ][€àà\ôHõ›Hÿ[YH€Z[KÇÇãH
+äìY[[‹ûHù[ö[ô»€›[ù»[ô[]\»Hÿ[YHŸ]⁄X⁄]ô]ö[›\€HYõ›ääàHÿ\ö\ôYà⁄[à[à]]I‹»
+ù›[
+àY[[‹öY\»\‹ŸYLù]H[]H€õH›X⁄YSî“Q“õ›‹»\›[ÇàŸôúŸ]ŸàL[[€ô»[ú⁄Y⁄»[€ôH8†%€»€€YXõŸH⁄]õ›\à[ôôYõ›\»[ô€»[ôôY[ú⁄Y⁄¬àöYŸŸ\ôYHù[ôH][]Yõ›[ôÀ[ôHŸZ[[ô»ÿ\»X€‹ò]]ôKàõ›⁄Y\»õ›»€›[ùà]ô\û][ô»H\Xÿ][€àŸ[ô\ò]Yÿ\Y]Ãàõ›\»H]]H\⁄ŸYõ‹à\ôH›]⁄YH]à[ù\ô[Nà^H‹õ›»€›€HôXÿ]\ŸHXX⁄ZŸ\»H[Xô\ò]HX›[ôõ»›‹òYŸH[Z]ù\›YöY\¬à[][ô»€€Y][ô»H\ú€€àÿZY»ŸY\ÇÇãH
+äêHÿ⁄Y[H\»HŸ\‹⁄[€ã[ô[à]]H\»Ÿ]ô\ò[ääàéH\‹›[YY\⁄‹[€Y‹»ÿ\»ôYH^\¬àŸà€ôH[ã⁄]H[ö\]YH€€ú›òZ[ù[õö[ô»€ôH[à\à]]Kà⁄][à]]HX›X[Bàò[Y\À‹[ú»[ôõ€›‹»\»H⁄[ô€HŸ\‹⁄[€à8†%î\⁄^Hà8†%[ô^HŸY\Ÿ]ô\ò[⁄YHûH⁄YKà€»åLHô[[›ô\»H[ù\õYYX]Hô^Hà]ô[[ù\ô[NàH[à
+ö\ àH^Kà]ô\ûH^\›[ô»^HôXÿ[YBàH[àŸà]»›€ãŸY\[ô»Hò[YHH]]H\YÇÇãH
+äì€ôHõ›»\àŸ]ôXÿ]\ŸHôX[ÿ⁄Y[\»€[Xãääà[à^\ò⁄\ŸH\ŸY»ÿ\úûH€ôHŸ]€›[ù€ôBàô\öY›\ôH[ô€ôHô\›[YK⁄X⁄ÿ[à€õH\ÿ‹öXôHHõ›][ôH⁄\ôH]ô\ûHŸ]\»Y[ùXÿ[ààô\»]LŸÀ[àà]MÀ[à]åà\»Hõ‹õX[ÿ\ŸK[ôå»0Â»ãL»àõ›‹»]ÿ^HBà\ùôZ[ô»õ€›ŸYàŸZY⁄\»ù[Y\öX»[ôô\»›^H^àHŸZY⁄\»€€\\ôY[ôõŸ‹ô\‹ŸY[ôàMÀçH\»‹ô[ò\ûK⁄[HéLLãõX^à[ôåÃ»\à⁄YHà\ôH[ôX[[ôõ›[ô»Y»[H\ÇÇãH
+äïHX⁄»]ô\»€àH[\]K[ô]\»H€€\õ€Z\ŸKõ›H\⁄Y€ãääàH[à\»⁄][›Bà[ù[ô»X⁄⁄[ô»Ÿ]»\ö[ô»H€‹ö€›]\»HŸÀà][ô»HõY»€àHŸ]YX[ú»\›ŸYZ…‹¬àX⁄‹»\ôH›[\ôHô^ŸYZÀ⁄X⁄\»⁄HHÿ⁄Y[H\»Hò€X\àX⁄‹»àX›[€ãàôX[à\ã\Ÿ\‹⁄[€à\›‹ûH8†%]ô\ûH€‹ö€›]Ÿ\Ÿ\\ò][KŸZY⁄»€€\\ôY›ô\à[€ù»8†%\»HöYŸŸ\ÇàôX]\ôH[ôHYôô\ô[ùXõK[ô⁄[ô»]òYHõ›»€›[ôH€‹úŸH[à⁄[ô»]]\ãÇÇãH
+äïHX⁄»\»H›XõZ]ù]€ãõ›H⁄X⁄ÿõﬁääàH⁄X⁄ÿõﬁ]›XõZ]»]Ÿ[àôYY»[à[õ[ôBà[ô\ã[ôÿ‹ö\\‹ò»	‹Ÿ[âÿõÿ⁄‹»‹ŸH8†%\»€ŸXò\ŸH\»[ôXYH⁄\YôYH€€ùõ€¬à]⁄[[ùHYõ›[ô»õ‹à^X›H]ôX\€€ãàHù]€à]‹›»€‹ö‹»⁄]õ»ò]òTÿ‹ö\]à[⁄X⁄[€»X]\ú»[àHﬁ[H€àHòY€€õôX›[€ãÇÇãH
+äïHﬁ[Hõ›][ôH\»€ôHYŸ‹ôYÿ]Kõ›ôYHXõ\»⁄]ôYHô\‹⁄]‹öY\Àääà^\»[ôà^\ò⁄\Ÿ\»]ôHõ»YX[ö[ô»\\ùúõ€HH[à^Hô[€ô»À[ôôX][ô»[H\»€ôH[ô»ù^\¬à€€Y][ô»€‹ù[‹ôH[àY[ô\‹ŒàH[ò[ù\»⁄X⁄ŸY€òŸK]Hõ€›àÿYH[àûBà
+Y\Ÿ\íY
+X[ô]ô\û][ô»ôXX⁄Yúõ€H]\»ôXŸ\‹ÿ\ö[HHÿ[\â‹ÀàôYHô\‹⁄]‹öY\¬à€›[]ôHYX[ùHö[ôûRY\à]ô[XX⁄€ôHH⁄[òŸH»õ‹ôŸ]H⁄X⁄»[ô[ôòX⁄¬à€€YXõŸH[ŸI‹»õ›][ôH8†%€»^\»[ô^\ò⁄\Ÿ\»]ôHõ»ô\‹⁄]‹ûH][ÇÇãH
+äêHõ›][ôH\»õ›[àX›]ö]KääàX›]ö]Y\ÿ€»Ÿ\‹⁄[€ú»]\[ôY[ôŸ\ôHYX\›\ôY»Bàõ›][ôH\»⁄]H]]H[ù[ô»»À⁄]õ»]Kõ»X\ùò]H[ôõ»XŸH[àBàòZ[ö[ô»ÿYà][ô»]\ôH€›[]ôHYX[ùH€€[[àÿ^Z[ô»ù\»€ôH\»õ›ôX[ã[ôà]ô\ûH]Y\ûH[àH\Xÿ][€à]ö[ô»»ô[Y[Xô\à]ÇÇãH
+äêH[Ÿ[]öXù]H\»ô]ô\àÿ[YŸ\‹⁄[€ò\ò[X‹à\Xÿ][€òääà[Y[XYàô\Ÿ\ùô\¬à‹ŸHò[Y\»õ‹àHŸ\ùõ]	‹»›€à€€ù^ÿöôX›À[ôH[Ÿ[]öXù]HûH€ôHŸà[H\¬à⁄[[ùH⁄Y›ŸYàHòX⁄Ÿ\à⁄\Y⁄][Ÿ[òY]öXù]JúŸ\‹⁄[€àã€‹ö€›]
+Xà]€€\[Yà]ô\ûH\›\‹ŸY[ôHYŸHYYH[€Y[ùHúõ›‹Ÿ\à\⁄ŸYõ‹à]8†%	‹Ÿ\‹⁄[€ãú[ìò[YJ
+_Xàô\€€ôY»HŸ\‹⁄[€â‹»]öXù]HX\€»ô\‹⁄[ô»ë\ŸY›ZHÿ⁄YHàõŸXŸYHLàõ›[ô¬à[àH€€\[\à‹àH‹ö[ô»€€ù^ÿ[àŸYH\À€»ô\Ÿ\ùôY[\]Uò\öXXõU\›ôXY»Bà€€ùõ€\ú»[ôòZ[»HùZ[€àHò[YKÇÇãH
+äë]ô\ûHY][àHùZ[\à[ôHòX⁄Ÿ\à[ú›Ÿ\ú»⁄XŸNàH›ÿ\YúòY€Y[ùõ‹àVBàôY\ôX›õ‹àHZ[àõ‹õH‹›ääàõ›õ‹à€[€›ô\‹ÀàHòX⁄Ÿ\à\»‹[à€àH€ôHõ‹YàYÿZ[ú›HòX⁄À[ôHôY\ôX›Yù\à]ô\ûHX⁄»ô[ÿYYHYŸH[ôÿ‹õ€Y]òX⁄»»H‹à€»H]]H[ùYõ‹àZ\àXŸHYù\à]ô\ûHŸ]àXX⁄YŸI‹»]]XõH\ù\»\ôYõ‹ôH€ôBàúòY€Y[ùô[ô\ôYûHõ›]À€»H€»ÿ[àô]ô\àöYùà]ô\ûHõ‹õHŸY\»]»òX›[€òÇà\‹›\»H[ö[òŸ[Y[ù[ô⁄]ÿ‹ö\»[ò]òZ[XõH8†%[àHﬁ[K€àﬁ[H⁄KQöH8†%]ô\ûHù]€Çà›[€‹ö‹ÀÇÇãH
+äïH⁄€HùZ[\à\»›ÿ\Yõ›Hõ›»]⁄[ôŸYääàY[ô»HŸ]⁄[ôŸ\»HŸ]\›Bàå»\Ÿ\ò⁄^öH0≠»LàŸ\öYHà€›[ù[ô⁄]\àë\ŸY›ZHà\»›[\ÿXõYàX⁄Y[ô»⁄X⁄Ÿà‹ŸH¬à\]HŸ\\ò][H€›[ôHôYH⁄[òŸ\»»X]ôHHYŸH⁄›⁄[ô»€€Y][ô»[ùùYK»ÿ]ôHHô]¬à[ôôYû]\ÀÇÇãH
+äïH\›ùX›]ôKX€€ôö\õX][€à[ô\àù[ú»[àHÿ\\ôH\ŸKääàVö[ô»]»\›[ô\à€àBàõ‹õH[[Y[ù»Hÿ›[Y[ù[]ô[\›[ô\àùXòõ\»Yù\ùÿ\ôÀ€»ûHH[YH]\⁄ŸYò\ôH[›Bà›\ôO»àHô\]Y\›Y[ôXYH€€ôKà]ÿ\\ô\»[ú›XY[ôÿ[òŸ[[ô»ÿ[»›‹õ‹Yÿ][€ò8†%àô]ô[ùYò][[€ôH€õH›‹»Húõ›‹Ÿ\â‹»ò]]ôH›XõZ]⁄X⁄õ‹à[à\‹›õ‹õH\»õ›àH[ô»]€›[]ôH[]Y[û][ôÀÇÇãH
+äàê[ò[^ûòHàôXY»H›Ÿ‹ò\à]\ŸY»[ùô[ù€ôKääàH[ÿ⁄»\[ôYHÿ[õôY\⁄Y^Bà[\]H[ôô]ô\à€⁄ŸY]H[XYŸKôZ[ôHKç\ŸX€€ôòZŸH[^H⁄‹ŸH€õHõÿàÿ\»»XZŸBà]ô[Y]òXõKà]\»HôX[ö\⁄[€àÿ[õ›À[ôôYH€€ú›òZ[ù»Yö[ôH]à
+äõõ›[ô»\¬à›‹ôY
+äà
+Hû]\»€»»H[Ÿ[€àHô\]Y\›[ô\ôH€€ôH⁄[à][ô»8†%õ»ö[Kõ»€€[[ãàõ›[ô»»[]HYù\ùÿ\ô N»
+äúŸ]ô\ò[[XYŸ\»\ôH€ôHÿ[
+äãôXÿ]\ŸHHÿ⁄Y[H\»õ›][ô[Bà€»⁄Y]»‹àõ›\àÿ‹ôY[ú⁄›»[ôôXY[ô»[HŸŸ]\à\»õ›⁄X\\à[ô[‹ôHXÿ›\ò]H[àBàÿ[XX⁄»[ô
+äùHô\H\»[ùù\›Y[ú]
+äãà]\›€ôH\»õ›Ÿ\ô[[€ûH8†%H›ö[ô»ÿ\¬à‹ö][àûH⁄Ÿ]ô\àö[ùYHÿ⁄Y[K›Ÿ‹ò\YûHH]]Kô]\YûHH[ô›XYŸH[Ÿ[à[ô\»]\àôXYòX⁄»»H€ÿX⁄\»\ùŸàZ\à\›‹ûK€»]\»ÿ\Y›ö\YŸà[ô€BàúòX⁄Ÿ]»[ô€€ùõ€⁄\òX›\úÀ[ôôYXŸY»€ôH[ôHôYõ‹ôH]\»Ÿôô\ôY»H]Xò\ŸKÇÇãH
+äïHÿÿ[à\Ÿ\»H€€YúôYH€Y[ùääà€ÿX⁄€Y[ùõ›»€»€»€Y[ù»›ô\àHÿ[YH[Ÿ[€ôBà⁄]H€€ÿ][Ÿ›YH[ô€ôH⁄]›]à€€»X\õàZ\à€‹›[àH€€ùô\úÿ][€ã⁄\ôHBà]]HX^H\⁄»Xõ›][û][ôŒ»€àH€ôK\⁄›[ò[\⁄\»⁄‹ŸH[ù\ôH[ú]\»[ôXYH[àHõ€\à^H\ôHHÿ^Hõ‹àH[Ÿ[»X⁄YK[úôYX›XõK»XZŸHŸ]ô\ò[[‹ôHö[Yõ›[ôö\¬àôYõ‹ôH[ú›Ÿ\ö[ôÀÇÇãH
+äêHÿÿ[à\[ôŒ»]ô]ô\àô\XŸ\ÀääàH]]HX^HôH›Ÿ‹ò\[ô»HŸX€€ôYŸHŸàBàö[ù›][ô€€Y][ô»\»ò[XõH\»ôXY[ô»H€ôH›»]\›õ›ôHXõH»⁄\H^\ò⁄\Ÿ\¬à^H\YûH[ôà[û][ô»‹õ€ô»\»€‹úôX›Y⁄]Hÿ[YHô[[›ôHù]€ú»\»]ô\û][ô»[ŸKÇÇãH
+äîôXY[ô»H›»\[ú»›]⁄YHHò[úÿX›[€ãääàHÿ[ZŸ\»ŸX€€ôÀ[ôH€€€¬à[à€€õôX›[€úÀà€ôH[‹[àõ‹àH[ô›ŸàH[Ÿ[ÿ[\»€ôHõ»›\àYŸHÿ[à]ôKÇÇãH
+äî›]X»\‹Ÿ]»\ôHö[ôŸ\úö[ùY[ôÿX⁄Yõ‹àHYX\é»S›^\»õÀ\›‹ôXääà‹ö[ô»ŸX›\ö]Bà\Y\»õÀ\›‹ôX»]ô\ûHô\‹€úŸK⁄X⁄\»öY⁄õ‹àHYŸH€[ô»€ôH]]I‹»]H[ôà\ôHÿ\›Hõ‹àH›[\⁄Y]8†%Húõ›‹Ÿ\àÿ\»õ‹òöY[àúõ€HŸY\[ô»[û][ôÀ€»‹[ö[ô»[ûHYŸBàôKY›€õÿYYåÃÕ»–ãà€€ù[ùö[ôŸ\úö[ù[ô»\»⁄]XZŸ\»H€ô»ÿX⁄HÿYôNàÿ‹‹Àÿ\ò‹‹ÿàôX€€Y\»ÿ‹‹Àÿ\O\⁄ãò‹‹ÿH\ﬁH\»Hô]»Tì[ôõÿõŸHÿ[àôHŸ\ùôYH›[Hö[KÇàŸX›\ö]H›[›€ú»HSôXÿ]\ŸH]Ÿ]»ÿX⁄KP€€ùõ€€õH⁄[àõ›[ô»[ŸH\ÀÇÇãH
+äê⁄\ùöú»\»ÿYYûHHYŸH]ò]‹»⁄\ùÀõ›ûHH^[›]ääà]\»åH–ãH\ôŸ\›à[ô»\»\Xÿ][€àŸ\ùô\À[ô^X›H€ôHYŸH\Ÿ\»]à]ô\ûH]]Hÿ\»›€õÿY[ô»]¬à€⁄»]Hﬁ[Hÿ⁄Y[H€àZ\à€ôKÇÇãH
+äêHô\]Y\›[àõY⁄\»»ôHö\⁄XõH]ô[à⁄\ôHõ»[ôXÿ]‹à^\›Àääàô\‹⁄[ô»ô[[›ôH€àBàÿ⁄Y[H⁄›ŸYõ›[ô»][õ‹àH[ô›ŸàHõ›[ôö\8†%õ»[[Z[ôÀõ»\ÿXõYù]€à8†%à⁄X⁄€àH€ôHôXY»\»HXY€€ùõ€€»H]]Hô\‹ŸY[õ›\à€ôH[ôHö\ú››ÿ\à[ô[ô»H[€Y[ù]\à€⁄ŸYZŸHHŸX€€ôô\‹»Yÿ]\ŸY]àHõ›»ÿ\»ô]ô\à]N»\ôBàÿ\»õ›[ô»€àÿ‹ôY[àÿ^Z[ô»[û][ô»ÿ\»\[ö[ôÀàö^\ô\]Y\›õ›»[\»Hõ‹õH[ôàY\ÿXõYY[X€\ôY€òŸH€àXX⁄úòY€Y[ùõ€›[ô[ö\ö]Y\ÿXõ\»Hù]€àô\‹ŸYÇÇãH
+äïH€‹ö€›]\›‹ûH\»õ›HöXŸ]K]\»H€õHÿ^HòX⁄»[ãääàõ›\»‹ö][àZY]€‹ö€›][ôàH€ÿX⁄	‹»€‹⁄[ô»[ò[\⁄\»Ÿ\ôH›‹ôY[ô[à[úôXX⁄XõNàõ›[ô»[öŸY»‹Ÿ\‹⁄[€úÀﬁ⁄YXà[ô\ôHÿ\»õ»\›€»X]ö[ô»HòX⁄Ÿ\à‹›HTìõ‹à€€ŸÇÇãH
+äë[][ô»Hÿ⁄Y[HŸY\»H€‹ö€›]»ŸŸŸYúõ€H]ääà€‹ö€›]‹Ÿ\‹⁄[€úÀú[ó⁄Y\¬à”àSUH—UïS[ôXX⁄Ÿ\‹⁄[€àÿ\úöY\»Hÿ⁄Y[I‹»ò[YH\»]ÿ\»€àH^KàYZ[ô¬à\[à€õ›][ôH]\›õ›\ò\ŸHHôX€‹ôŸà]ö[ô»òZ[ôY]ÇÇãH
+äëö]ôH[ôôY€‹ö€›]»\à]]K\»Hõ€[ô»ôY⁄\›\ãääàõ›Y⁄H€»YX\ú»]õ›\àŸ\‹⁄[€ú»BàŸYZÀ€»õÿõŸHòZ[ú»[ù»]à›\ù[ô»HL\›ô]\ô\»Hö\ú›àôYù\⁄[ô»»›\ù€›[àõÿ⁄»Ÿ^I‹»òZ[ö[ô»ôXÿ]\ŸHŸàH€‹ö€›]úõ€H€»YX\ú»Y€À⁄X⁄\»òX⁄›ÿ\ô»õ‹àH[Z]à⁄‹ŸHõÿà\»»õ›[ôHXõKõ›»ò][€à[û][ôÀàYŸHX⁄Y\»⁄X⁄€Ÿ\À⁄]\à]\¬àö[ö\⁄Y‹àõ›8†%Hÿ\ŸH\»^\›»õ‹à\»H€‹ô\‹⁄[ô»ë\ŸY›ZHã]ô\ûHŸ\‹⁄[€à]‹ôX]\¬à\»[ôö[ö\⁄Y[ôHù[ôH]‹\ôY[ôö[ö\⁄Y€ô\»€›[ö[ôõ›[ô»»úôYKà[à[ôö[ö\⁄Yà€‹ö€›]€[õ›Y⁄»ôHH€\›Ÿàö]ôH[ôôYÿ\»Xò[ô€ôY»H€ôHôZ[ô»òX⁄ŸYöY⁄õ›¬à\»[ÿ^\»Hô]Ÿ\›ÇÇãH
+äìõ›\»ÿ]ôH[\Ÿ[ô\»€àõ\ã[ôHÿ]ôHù]€à\»Y[àúõ€Hò]òTÿ‹ö\ääà‹ö][ô»Hõ›Bàô]ŸY[à€»Ÿ]»⁄›[ôH\KX[ô[[›ôK[€é»Hõ›H]Ÿ]»‹›\»[ÿ^\»H€ôH‹ö][à[ÇàH\úûKàY[ô»Hù]€àúõ€H‘‘»€›[]ôHôY[àHÿùö[›\»ÿ^H[ôH‹õ€ô»€ôNà⁄]àÿ‹ö\»[ò]òZ[XõH\ôH\»õ»õ\à[ô\àZ]\ã€»Hù]€à\»»›[ôH\ôKÇÇãH
+äò⁄Y[óH»\‹^Nàõ€ôHZ[\‹ù[ùX€ÿò[KääàHúõ›‹Ÿ\àY\»H]öXù]H⁄]]¬à›€à⁄Y[óH»\‹^Nàõ€ôHX[ô
+ò[ûJà]]‹àù[HŸ][ô»\‹^X›]ò[ö‹»HPHù[H8†%€¬àòùà»\‹^Nà[õ[ôKYõ^X⁄[[ùH[ãZY]ô\ûHù]€àY[àûHÿ‹ö\à]⁄\Yàîÿ[òBàõ›Hà›^YY€àÿ‹ôY[àYù\àôZ[ô»Y[ã[ôHîÿ[ò]Hà€€ôö\õX][€ãY[à[àHX\ö›\à[ô›[Y\‹^Nà[õ[ôKXõÿ⁄ÿÿ\»ô]ô\àY[à][[ôÿ]\ôH\õX[ô[ùHÿ^Z[ô»Bàõ›HYôY[àÿ]ôY]Yõ›ôY[ãà€ôHù[Hö^\»]ô\ûH\ŸHŸàY[ò[àH\Xÿ][€ãà[ôZ[\‹ù[ù\»H⁄[ùò]\à[àH⁄‹ù›]8†%H]öXù]H\»»›]ò[ö»⁄]]ô\à€\‹¬àH[[Y[ù\[ú»»ÿ\úûKÇÇãH
+äë€ÿ[»\ôHHXõK[ô^H\ôHõ›\ÿ⁄\[ô\ÀääàH\ÿ⁄\[ôH\»⁄]H]]H
+ôŸ\ à8†%àù[õö[ôÀŸZY⁄»8†%[ôX⁄Y\»⁄X⁄öY›\ô\»H\⁄õÿ\ôÿ[à€€\]H][àH€ÿ[\»⁄]^Bà\ôH⁄[ô»]
+ôõ‹äéà€»]]\»⁄»õ›X⁄»úù[õö[ô»àÿ[ùYôô\ô[ù[ô‹»úõ€HH€ÿX⁄Yà€ôBà\»òZ[ö[ô»õ‹àHX\ò]€à[ôH›\àù[ú»»€X\àZ\àXYà€ôHõ›»\à€ÿ[ZŸBà\Ÿ\óŸ\ÿ⁄\[ô\ÿ€»H[]ô[ù€ÿ[\»Hò[YH[à[à[ù[Hò]\à[àHZY‹ò][€à\»H€€[[Çà\»Hõ‹õHöY[\»H]Y\ûKÇÇãH
+äïH\ôŸ]ŸZY⁄\»Hõ€‹à]ìRHNçK[ô]õÿ⁄‹»ò]\à[àÿ\õúÀääà\»\»H€ôBàXŸHH\Xÿ][€àôYù\Ÿ\»€€Y][ô»[à]]H\YXõ›]Z\à›€àõŸK€»]\»€‹ùôZ[ô¬àôX⁄\ŸKàH€€⁄‹ŸHõÿà\»»ùYŸHZ[HôZ]ö[›\à›ÿ\ô»Hù[Xô\à⁄›[õ›XÿŸ\Hù[Xô\Çàô[›»H[ô\ùŸZY⁄ô\⁄€à\ôH\»[Xô\ò][H
+äõõ»ŸZ[[ô äéàìRHÿ[õõ›[]\ÿ€Húõ€Bàò][ôHX[àX]ö[K[]\ÿ€Y]]H⁄]»Xõ›ôHçH⁄]õ›[ô»»‹ŸH8†%ôYù\⁄[ô»Z\à\ôŸ]à€›[ôHH›X\ôòZ[ô][ô[ô»»€õ›»€€Y][ô»]Ÿ\»õ›à⁄]›]HZY⁄\ôH\»õ»õ€‹Çà[ôõ›[ô»\»ôYù\ŸYôXÿ]\ŸH›Y\‹⁄[ô»HZY⁄[à‹ô\à»ôYù\ŸH€€YXõŸH€›[ôH\òö]ò\ûH[ôà[\‹‹⁄XõH»ÿ]\ŸûKàHÿ\õö[ô»]ÿ[àôH€X⁄ŸY\›\»Hÿ\õö[ô»HõŸX›\»X⁄YYõ›à»YX[ã€»]õÿ⁄‹ÀÇÇãH
+äïÿZ\›[ô‹ö\›\ôH›‹ôY»õŸHò]\»õ›\ö]ôYúõ€H[KääàHYX\›\ô[Y[ù»\ôH\ŸYù[€ÇàZ\à›€à8†%HÿZ\›]⁄ö[ö‹»⁄[HŸZY⁄€»\»^X›H⁄]ôX€€\‹⁄][€à€⁄‹»ZŸK[ôà]ôYY»õ»[ôô\ô[òŸKàH\òŸ[ùYŸHŸ\Œà⁄\ò›[Yô\ô[òŸHY]Ÿ»ÿ\úûH[à\úõ‹àŸàõ›\à»ö]ôBà⁄[ù»€à[à[ô]öYX[[ôôYY[ú]»\»õŸö[HŸ\»õ›\⁄»õ‹ãàö[ù[ô»êëàNç	Hà€¬àŸ[ù[Y]ô\»úõ€HHò[õô\àÿ^Z[ô»ŸH⁄]ôHõ»X[YöXŸH\»H€€ùòYX›[€àH]]H€›[àõ›XŸKÇÇãH
+äïHYYXÿ[\ÿ€Z[Y\à\»õ»\€Z\‹»ù]€ãääàHŸ[ù[òŸH\»Hõ›[ô\ûHŸà⁄]\¬à\Xÿ][€àŸ\ÀàHõ›[ô\ûH]ÿ[àôH€X⁄ŸY]ÿ^H\»€ôHHõŸX›\»X⁄YYõ›»YX[ã€¬à]\»›[Y\»H›][Y[ù8†%õ»XÿŸ[ù€€›\ãõ›[ô»]€⁄‹»[ù\òX›]ôKÇÇãH
+äìù]ö][€à\ôŸ]»\ôH\ö]ôYúõ€HHõŸö[Kõ››‹ôYääàH›‹ôY\ôŸ]€›[ôHHŸX€€ôà€‹HŸà€€Y][ô»€€\]Yúõ€HŸZY⁄ZY⁄[ôYŸH8†%]HH]]Hÿ[à⁄[ôŸH][ûH[€Y[ù8†%à[ôH€»€›[\ÿY‹ôYHHö\ú›[YH^H€‹úôX›YZ\àŸZY⁄à\ö]ö[ô»[€»YX[ú»Hÿ\ôà€‹ö‹»H^H]⁄\»⁄]õ»õ‹õH»ö[[àö\ú›à⁄]õ»ŸZY⁄\ôH\ôHõ»\ôŸ]»][ÇàHÿ\ô⁄›‹»[[›[ù»⁄]›]HŸZ[[ôÀôXÿ]\ŸHHõŸ‹ô\‹»ò\àYÿZ[ú›Hù[Xô\à[ùô[ùYúõ€Bàõ›[ô»\»€‹úŸH[àõ»ò\ãÇÇãH
+äêHŸŸŸYYX[\»[[]]XõN»€‹úôX›[ô»€ôHYX[ú»[][ô»]ääà[àY]õ‹õH€›[]ôH»[ú›Ÿ\Çàù⁄]YHù[Xô\ú»\ŸY»ôHã[ôH[ú›Ÿ\à\»õ›€‹ùH€€[[ãà[]H[ôŸ»YÿZ[à\»€ôBàX›[€àõ‹àH]]H[ô€ôHõ›»õ‹àH]Xò\ŸKÇÇãH
+äë]ô\ûHXX‹õ»\»ù[XõK[ôù[\»õ›ô\õÀääàï€»€\‹Ÿ\»Ÿàÿ]\àà\»Yò][€à[ôõ›[ô¬à[ŸN»[à\›[X]HŸôàH›Ÿ‹ò\X^H⁄]ôHÿÿ[[ôò][ôõ»€ô\›öY›\ôHõ‹àHô\›àù[àYX[ú»õõ›€õ›€àé»ô\õ»€›[YX[àõõ€ôHà[ôòY»]ô\ûH›[›€à8†%Hÿ[YH\›[ò›[€àåHXZŸ\¬àõ‹àHZ\‹⁄[ô»›Ÿ\àôXY[ôÀÇÇãH
+äïHXX‹õ»€€›\ú»\ôHH€ôH^Ÿ\[€à»[€õÿ⁄õ€YHX€€úÀääàÿ\òõ⁄Yò]Kõ›Z[ãò][ôàYò][€à\ôHõ›\à]X[ù]Y\»ôXY]H€[òŸK[ôH€€›\àŸ\\ò]\»[Hò\›\à[àH€‹ôàBà€€›\ú»]ôH[àH›[\⁄Y]YÿZ[ú›H€\‹»\àõ›À€»H[\]Hò[Y\»õ€ôHŸà[KÇÇãH
+äêò\à⁄Y»€€YHúõ€H€\‹Ÿ\Àõ›H›[H]öXù]Kääà›[K\‹ò»	‹Ÿ[âÿ⁄]õ¬à	›[úÿYôKZ[õ[ôI»õÿ⁄‹»[à[õ[ôH›[K€»[à[õ[ôH⁄Y€›[X]ôH]ô\ûHò\à]ô\õ»8†%Bàõ›\ù[YH[à\»€ŸXò\ŸH]H›öX›‘‘\»⁄[[ùH\ÿXõYHôX]\ôH]€⁄ŸYö[ôH[Çàô]öY]ÀàŸ[ùH€\‹Ÿ\»]ö]ôH\àŸ[ù\ôHö[ô\à[àH^YHôXY»€àHò\ãÇÇãH
+äïH›»ù[\»\ôH⁄\ôYõ›€‹YYääàôXY[ô»Hÿ⁄Y[HŸôàHö[ù›][ô\›[X][ô»HYX[àúõ€HH]H\ôHYôô\ô[ùôX]\ô\»⁄]Y[ùXÿ[ÿõYÿ][€úŒàHÿ[YH[›À[\›Ÿà[XYŸH\\ÀàHÿ[YH⁄^ôHŸZ[[ôÀHÿ[YHô[òŸK\›ö\[ô»[ôHÿ[YHÿ[ö]\⁄[ô»Ÿà⁄]€€Y\»òX⁄Àà€¬à€‹Y\»Ÿàù⁄]€›[ù»\»[à[XYŸHŸH\ôHô\\ôY»Ÿ[ôà\»›»€ôHŸà[H[ô»\XÿŸ\[ô»BàãÇÇãH
+äïHòX⁄Ÿ\à[ö‹»»H\⁄õÿ\ô	‹»⁄]õ›»HôXYŸà]»›€ãääàH\ã]€‹ö€›]à€€ùô\úÿ][€à\»HYY\ã\€›[ô[ô»‹[€à[ôH€‹úŸH€ôKàH€ÿX⁄X\õú»Xõ›]H€‹ö€›]àúõ€HHŸŸŸYŸ]»[ôHõ›\»8†%Ÿ]ﬁ[UòZ[ö[ô–€€ù^8†%õ›úõ€HH€€ùô\úÿ][€ã€»Bàúô\⁄ôXY€›[ù^Hõ»€€ù^[ô€›[€‹›H\›ô]»^⁄[ôŸ\»]XZŸHH€ÿX⁄€›[ôàZŸH]€õ›‹»H]]KàY[[‹ûH\»Ÿ]YûHHÿ[YH\ô›[Y[ùàZW€Y[[‹ûX\»\à]]H[ôà€€ùô\úÿ][€ãZ[ô\[ô[ù€»⁄]H€ÿX⁄ô[Y[Xô\ú»\»Y[ùXÿ[Z]\àÿ^KàHŸ\\ò]HôXYà€›[ôYYH[ö»úõ€H€‹ö€›]‹Ÿ\‹⁄[€úÿ»⁄]ÿ€€ùô\úÿ][€úÿH€€ùô\úÿ][€à\›»ôXY]àúõ€K[ô[‹ôHõ›‹»[àHXõH][ôXYHŸY\»[\H€€ùô\úÿ][€ú»Yù\à€€\X›[€ãÇÇãH
+äêH[ö»[ù»H⁄]ôKYö[»H]Y\›[€é»]ô]ô\àŸ[ô»]ääàHòX⁄Ÿ\â‹»ò\⁄»H€ÿX⁄àXõ›]\»€‹ö€›]à\úö]ô\»⁄]H^\Y[ôÿZ][ôÀàH[ö»]‹[ô»Hö[Yÿ[€àBà]Y\›[€àH]]H\»õ›ôXY\»õ›H[öÀ[ô€ôH]ÿ[àôHõ€›ŸY⁄XŸH\»€‹úŸKÇÇãH
+äêHŸŸŸY€‹ö€›]ÿ[àôH[]Y[ôHÿ\ÿÿYH\»H[ù]I‹Àõ›HŸ\ùöXŸI‹ÀääÇà€‹ö€›]Ÿ\‹⁄[€ò›€ú»]»^\ò⁄\Ÿ\»⁄]ÿ\ÿÿYHHS‹ú[îô[[›ò[HùYXXX⁄^\ò⁄\ŸH›€ú¬à]»Ÿ]»Hÿ[YHÿ^K[ôõ›õ‹ôZY€àŸ^\»\ôH”àSUH–T––QXà[][ô»Hõ€›\¬à\ôYõ‹ôH€€\]H]õ›]ô[»ûH€€ú›ùX›[€é»H[ô]‹ö][àúŸ]À[à^\ò⁄\Ÿ\À[àBàŸ\‹⁄[€àà€›[ôHH\ôXŸH»ŸY\[à›\⁄]H›\à€Àà[][ô»H€‹ö€›]ô]ô\Çà›X⁄\»Hÿ⁄Y[H]ÿ[YHúõ€H8†%ô\öYöYYYÿZ[ú›HôX[]Xò\ŸK[à[ùX›ÇÇãH
+äë[XôY[ô‹»\ôH[òÿ\Y[àõ›\ôX›[€úÀ[ôHŸX€€ô\ôX›[€à\»H€ôH]\»X\ﬁH¬àŸ]‹õ€ôÀääà^H\ôHôX€‹ôY[àHYŸ\àù]ôZ]\à€›[ùYYÿZ[ú›HZ[Hÿ\õ‹àôYù\ŸYàûH]àôYù\⁄[ô»€ôH€›[YX[à^Z[ô»õ‹àH€€\][€à]ôYYY][ô[à\ÿÿ\ô[ô»Bàõ›\ŒàHYŸ\à€‹ô\à[ôH[ú›Ÿ\à€‹úŸKàõ›[ô»[òõ›[ôYõ€›‹ÀôXÿ]\ŸH]ô\ûH[XôY[ô¬à[ô‹»ŸôàH€€\][€à[ô€€\][€ú»\ôH⁄]Hÿ\€›[ùÀàHö\ú›ô\ú⁄[€àŸà\»ô\Ÿ\ùôYà[à[XôY[ô»õ›Y⁄Hÿ\⁄X⁄YX[ùHöY⁄H[ú⁄Y⁄€›[ôHŸ[ô\ò]Yö[Y[ô[Çàõ›€à]ÿ^HôXÿ]\ŸH›‹ö[ô»]ÿ\»ôYù\ŸYÇÇãH
+äïHëíU\ÿYYùH\⁄õÿ\ôõ‹à]»›€àYŸKääà€€õôX›[ô»[àXÿ€›[ù€òŸH\»H][Çà]]H⁄›[ZŸN»òYŸ⁄[ô»ö[\»X‹õ‹‹»\»Hò[òX⁄»õ‹à[‹H⁄»»õ›ﬁ[òÀ‹à⁄»\ôBà[\‹ù[ô»€\›‹ûKàHò[òX⁄»Ÿ\»õ›ô[€ô»€àHÿ‹ôY[à]ô\ûXõŸHŸY\»]ô\ûH^KàBàY[ùH[ùûH\»õ›»HôX[YŸHò]\à[à[à[ã\YŸH[ò⁄‹ã[ôH›ò]òHÿ\ô›‹YôZ[ô¬àô[ô\ôY⁄XŸH8†%€ôH€€õôX›[€à›]K€ôHXŸH⁄›⁄[ô»]ÇÇãH
+äïH€ÿX⁄ôXY»Hõ›\»úõ€HŸŸŸY€‹ö€›]Àõ›ù\›Hù[Xô\úÀääàì[ŸYöXÿ]»ö\‹]»[àX[õ»àÿ^\»HŸZY⁄⁄[ôŸY»ú‹[H€‹ò[ùKÿŸ\ÿHHàÿ^\»⁄K[ô€õH€ôHŸà‹ŸH\¬à€‹ùYù\›[ô»ô^ŸYZ»›ô\ãàHõ›\»Ÿ\ôH›‹ôYúõ€HHòX⁄Ÿ\â‹»ö\ú›^H[ôôXYûBàõ›[ôŒàH€‹⁄[ô»[ò[\⁄\»ÿ]»[H€òŸH[ôYù\à]^H^\›Y€õH[àH]Xò\ŸKÇàö[[YY»Ã⁄\òX›\ú»XX⁄ôXÿ]\ŸHö]ôH€‹ö€›]»Ÿà[òõ›[ôYúôYH^€›[ôHH\ôŸ\›à[ô»[àHõ€\[ôH]]H^\»\à⁄Ÿ[ãàH€ÿX⁄	‹»›€àÿX⁄Y›[[X\ûH\»[Xô\ò][BàYù›]8†%ôYY[ô»H[Ÿ[]»›€à€‹ô»òX⁄»€‹›»⁄Ÿ[ú»»[]⁄]][ôXYHÿZYÇÇãH
+äïHö\ú›]\àŸà[à^\ò⁄\ŸHò[YH\»òZ\ŸY€àHÿ^H[ãõ›[à‘‘Àääà^]ò[úŸõ‹õNÇàÿ\][^ôX\»€ôH[ôH[ô\õú»ôõ]òàô\‹»à[ù»ëõ]òàô\‹»à[ôîëà[ù»îôãÇàòZ\⁄[ô»^X›H€ôH]\àX]ô\»õ›[€ôKà€ôH[àHŸ\ùöXŸHôXÿ]\ŸHHò[YH\»€‹YY[ù¬à]ô\ûH€‹ö€›]ŸŸŸYúõ€HHÿ⁄Y[H[ôôXYòX⁄»»H€ÿX⁄\»\›‹ûNàHÿ\][]à^\›»€õH[àH›[\⁄Y]\»XúŸ[ùúõ€Hõ›àHéôö\ú›[]\òù[H€›ô\ú»ò[Y\»[ôXYBà›‹ôY[à›Ÿ\àÿ\ŸK€»õ»ZY‹ò][€àÿ\»ôYYYÇÇãH
+äêH[][€à€à›ò]òH\»\YY[[YYX][H[ôÿÿ[N»[à[\‹ù\»]Y]YYääàH€»\ôBàôX]YYôô\ô[ùH€à\ú‹ŸKà‹ôX][ô»‹à\][ô»H€‹ö€›]ôYY»Hô]⁄úõ€HHTK€»]à€Ÿ\»»H[\‹ù]Y]YH[ôX^HôHõ‹Y⁄[à]]Y]YH\»ù[8†%H€‹ö€›]\»[^YY[ôàHô^ﬁ[ò»ôK\ôXY»]àH[][€àôYY»õ»ô]€‹ö»][[ôõ‹[ô»€ôH€›[ôBà\õX[ô[ùàH€‹ö€›]ô[[›ôY€à›ò]òH⁄[\H›‹»\X\ö[ô»[àH\›H]\àﬁ[ò»ôXYÀ€¬àõ›[ô»€›[]ô\àôY\ÿ€›ô\à]àHY‹ôY[Y[ù⁄]ô\»›\úŒ»H]Y]YH⁄]õ»ŸZ[[ô»€à]¬àòX⁄€Ÿ»\»õ›Hÿ^H»õ€Z\ŸH]ÇÇãH
+äîô]õ⁄⁄[ô»XÿŸ\‹»úõ€H›ò]òI‹»›€àŸ][ô‹»Ÿ\»^X›H⁄]H\ÿ€€õôX›ù]€àŸ\Àääàõ›à\ôHH]]H⁄]ò]⁄[ô»H\Xÿ][€â‹»XÿŸ\‹À[ôHY‹ôY[Y[ùXZŸ\»õ»\›[ò›[€ãàBàŸXö€⁄»]⁄⁄\»€õHHô]õÿÿ][€àÿ[⁄X⁄ûH[à\»[ôXYH\[ôYàHõY»\úö]ô\¬à\»H
+ú›ö[ô àôò[ŸHòõ›Hî””àõ€€X[à8†%ôXY\»Hõ€€X[à]€›[⁄[[ùHôHò[ŸXà[ôHô]õÿÿ][€à€›[ôH‹›⁄X⁄\»⁄H]\»€€\\ôY\»^[ô\›YÇÇãH
+äë\ÿ€€õôX›[ô»›ò]òH[]\»H€‹ö€›]»][\‹ùYääàHTHY‹ôY[Y[ùô\]Z\ô\»[]BàXõ›][à[ô\Ÿ\à»ôH[]Y€òŸH^Hÿ[òŸ[H\Xÿ][€â‹»XÿŸ\‹À[ôH[\õò]]ôH8†%àŸY\[ô»X›]ö]Y\»€›\òŸYúõ€H[àXÿ€›[ùŸHõ»€ôŸ\à]ôH\õZ\‹⁄[€à»ôXY8†%\»H⁄[ôŸÇà]ZY]õ€ãX€€\X[òŸHõÿõŸHõ›XŸ\»[ù[[à]Y]à]\»\›ùX›]ôK€»Hù]€àÿ^\»€»[ÇàZ[à€‹ô»ôYõ‹ôH⁄[ô»][ô\⁄‹»õ‹à€€ôö\õX][€é»ëíU\ÿY»\ôH[ù›X⁄YôXÿ]\ŸH^Bàô]ô\àÿ[YHúõ€H›ò]òKàHÿ\õö[ô»\»õ›X€‹ò][€éà]\»H€õH[ô»›[ô[ô»ô]ŸY[àBàZ\‹ôXYù]€à[ô[à]]I‹»\›‹ûKÇÇãH
+äïH›ò]òH€€õôX›‹à\»€»›⁄]⁄\Àõ›€ôKääà[òXõY
+
+X€›ô\ú»⁄]à–]]ôYY»
+€Y[ùYŸX‹ô]⁄Ÿ[à[ò‹û\[€àŸ^JH[ôÿ]\»H€€õôX›àù]€à[ôîﬁ[ò»õ›»é»ŸXö€⁄—[òXõY
+
+X€›ô\ú»Hô\öYûH⁄Ÿ[à[ôBà›Xúÿ‹ö\[€àY[ôÿ]\»]]€X]X»[\‹ùà€ôHõY»›ô\à[ö]ôH€›[]ôBàXYHHX[ùX[]ÿZ]€àH]]€X]X»€ôK⁄X⁄\»òX⁄›ÿ\ôŒà›ò]òH€õBà\‹›Y\»H›Xúÿ‹ö\[€àY
+òYù\äàH\Xÿ][€à\»\ﬁYY[ô[ú›Ÿ\ö[ô»Bàô\öYöXÿ][€àÿ[€»HŸ\ùô\à⁄]–]][ôõ»ŸXö€⁄»\»Hõ‹õX[›]H€ÇàHÿ^H[ãõ›HZ\ÿ€€ôöY›\ò][€ãÇÇãH
+äïH\ò⁄]X›\ôHù[HúŸ\ùöXŸ\»»õ›\[ô€àHŸXà^Y\ààõ›»\›¬à[òõ›[ôX⁄ÿYŸ\»[ú›XYŸàò[õö[ô»‹ôÀú‹ö[ôŸúò[Y]€‹öÀùŸXããò⁄€\ÿ[KääÇàHù[H^\›»€»ù\⁄[ô\‹»Ÿ⁄X»ÿ[õõ›ôXX⁄õ‹àHô\]Y\›8†%Ÿ\ùõ]ô\]Y\›àô\]Y\›\ò[Xö[ô[ôÀ][\\ùö[XHô\]Y\›\ÿ€‹YôXYÿÿ[8†%⁄X⁄à\»⁄]XZŸ\»HŸ\ùöXŸH[\‹‹⁄XõH»ÿ[úõ€HHÿ⁄Y[Yõÿãà[à›]õ›[ôà€Y[ùÿ\úöY\»õ€ôHŸà]»›ò]òP€Y[ù€‹ö‹»Y[ùXÿ[Húõ€HBà€‹öŸ\ãàH€€‹ô[ô»òZ[Y]\ô[HôXÿ]\ŸH‹ö[ô»ö[\»ô\›€Y[ùà[ô\àHX⁄ÿYŸHôY⁄[õö[ô»⁄]ùŸXàã€»Hù[Hÿ\»ôZôX›[ô»Hò[YHò]\Çà[àH\[ô[òﬁKà][\\ùö[X[àHŸ\ùöXŸH\»›[Hö[€][€ã⁄X⁄\¬à⁄H\ÿYŸ\ùöXŸXZŸ\»Hû]V◊XÇÇãH
+äò›\‹ùY[ô›XYŸX\»H€‹ŸY[ù[KääàH[ô›XYŸHY»\úö]ô\»úõ€H\Ÿ\Çà[ú]
+]Y\ûH\ò[Y]\ã€€⁄⁄YKõ‹õJKàò[Y][ô»YÿZ[ú›Hö^YŸ]YX[ú»[Çà[ô^X›Yò[YHÿ[à€õHò[òX⁄»»HYò][ô]ô\àôH›‹ôY‹ÇàôYõX›YòX⁄ÀÇãH
+äî›‹òYŸH^[›]‹õ€›Kﬁ›\Ÿ\íYKﬁ›]ZYKôö]ääàH‹X»ô\]Z\ô\¬àŸ\ùô\ãYŸ[ô\ò]Y]»
+0©ÕÀç N»\»\»H€€ò‹ô]H⁄\K[ô][€»XZŸ\¬à[][ô»[àXÿ€›[ù	‹»ö[\»H⁄[ô€H\ôX›‹ûHô[[›ò[ÇãH
+äê€[\[ô»›][Ÿã\ò[ôŸH]öXŸHò[Y\ äàò]\à[àòZ[[ô»H[\‹ùà€ôBà[\]\⁄XõH‹ZŸHúõ€HHŸ[ú€‹à⁄›[õ›€‹›H]]H[à[ù\ôHŸ\‹⁄[€ãÇãH
+äìZ\‹⁄[ô»Y]öX‹»›‹ôY\»ïSô]ô\àääàHÿ]⁄⁄]›]H›Ÿ\àY]\à\¬àõ»›Ÿ\àôXY[ôŒ»ôX€‹ô[ô»ô\õ»€›[€⁄»ZŸHôX[]H[ôòY»]ô\ûBà]ô\òYŸH›€ùÿ\ôÀÇÇãH
+äêH›Ÿ‹ò\H]]HŸ[ô»\»ôXY€òŸH[ôô]ô\à›‹ôY8†%[àH⁄][ôà[ô\àHõ›\»[ZŸKääàH[XYŸHò]ô[»\»û]\»õ‹àH[ô›Ÿà€ôBàô\]Y\›àõ»ö[Kõ»€€[[ãõ»õÿãà⁄]ÿ[à›\ùö]ôH\»€ôH[ôHŸà^Bà]]H\»€€ôö\õYYà]\»[€»⁄HHõ›\»YŸH
+úõ‹‹Ÿ\ àHõ›H[ú›XYàŸàÿ]ö[ô»€ôNàHY[[‹ûH\»ôXYòX⁄»[ù»]ô\ûH]\àõ€\[ô\»Xõ›]Z\ÇàõŸK€»HŸ[ù[òŸH‹ö][àúõ€HHX›\ôHûHHXX⁄[ôH[ô›‹ôY[úŸY[à\»Bà€ôH⁄[ôŸàY[[‹ûHõÿõŸH€›[ÿ[ùÇÇãH
+äí[àH⁄]H[XYŸH€Ÿ\»€àH‹ô[ò\ûH⁄]ÿ[õ›õ›Y⁄HŸX€€ôàôXY\ãääàHÿùö[›\»[\[Y[ù][€àôXY»H›Ÿ‹ò\⁄]à›‘ôXY[ô‘Ÿ\ùöXŸX[ô\›\»HôXY[ô»[ù»H]Y\›[€ã⁄X⁄\»BàŸX€€ôö[Y€€\][€à»[H€ÿX⁄€€Y][ô»]€›[]ôHŸY[à]Ÿ[à8†%à[ôHÿ[YHŸà[\€ôH⁄\ôH][ú›Ÿ\ú»H\ÿ‹ö\[€à[ú›XYŸàHX›\ôKÇà]X⁄Y»H\Ÿ\à\õãH€ÿX⁄ôXY»]⁄]H€€ùô\úÿ][€ãBà]]I‹»\›‹ûH[ô]»›€à€€»[à[ôÿ]ôP]]Sõ›X[[€ô»[Nàõ‹àBà›Ÿ‹ò\úô[Y[Xô\à\»àôYYYõ»ô]»XX⁄[ô\ûKÇÇãH
+äòÿ⁄Y[T›ÿô[ò[YY»\ÿYY[XYŸXääàûHH[YHõ›\àôX]\ô\»⁄\ôYà]Hò[YHÿ\»\ÿ‹öXö[ô»€ôHŸà[KàH\Hò[YYYù\à]»ö\ú›ÿ[\à\»Bà\HHöYùÿ[\àZ]\à\Xÿ]\»‹à\Ÿ\»⁄[H€€ô\ö[ô»⁄]Bàÿ‹ôY[ú⁄›\»»»⁄]Hﬁ[Hÿ⁄Y[KÇÇãH
+äòÿ\»HXõX»[ô[ô»YŸK[ôH\⁄õÿ\ô[›ôY»Ÿ\⁄õÿ\ô[€ôKääÇà[ù[õ›»HYô\‹»ŸàH\Xÿ][€àÿ\»H\⁄õÿ\ô€»€€YXõŸH⁄»Yàô]ô\à⁄Y€ôY\\YH€XZ[à[ôY]H\‹›€‹ôõﬁàõ»Ÿ[ù[òŸHXõ›]⁄]àXúû\À⁄]]⁄[õ›À‹à⁄]]€‹›ÀàHõŸX›]\»»ôBà^Z[ôYôYõ‹ôH]\»€‹ù[àXÿ€›[ùÿ[õõ›‹[à€àHõ‹õKà[ô[ô–€€ùõ€\òà[ú›Ÿ\ú»ÿ[ôŸ\»€ôH[ô»8†%Ÿ[ô[à]]H⁄»[ôXYH\»[àXÿ€›[ù¬àZ\à\⁄õÿ\ô[ô]ô\ûXõŸH[ŸH»Hô]ö[òKàH⁄X⁄»\¬à›\úô[ù\Ÿ\îõ›öY\ãôö[ô
+
+Xò]\à[àôY€€YXõŸHù\›⁄Y€à[àãôXÿ]\ŸHBàô[Y[Xô\ôY]öXŸH\»]][ùXÿ]Y⁄]›]\[ô»H\‹›€‹ô[ô]\›[ô€à]¬à›€àŸYZ»ZŸH[ûH›\ãÇÇãH
+äïH[ô[ô»YŸHŸ\»õ›\ŸH^[›]ö[ù]Ÿ\»ÿY\ò‹‹ÿääàBà⁄\ôY^[›]\»H\Xÿ][€à8†%‹ò\ãò]Ÿ\ãõ›€Hò\ãH]]I‹»ôYBà\X\ò[òŸH⁄⁄XŸ\»8†%[ôõ€ôHŸà]YX[ú»[û][ô»»Hö\⁄]‹à⁄]õ»Xÿ€›[ùÇà]ô\ûH[ùûH[à]Y[ùH€›[õ›[òŸH[HòX⁄»»⁄Y€ãZ[ãà€»HYŸHÿ\úöY\»]¬à›€à⁄Ÿ[]€à[ô]»›€àò]öYÿ][€ãà⁄]]Ÿ\»⁄\ôH\»]ô\û][ô»ö\›X[àBà[]KH€»Ÿ[ãZ‹›Yõ€ùÀHò]€àòX⁄Ÿ‹õ›[ô[ôHúò[ôúòY€Y[ù[à€€YHúõ€H\ò‹‹ÿÿYYôYõ‹ôH[ô[ôÀò‹‹ÿàHô]ö[òH]Ÿ\»õ›€⁄»ZŸBàHõŸX›\»Yô\ù\⁄[ô»HõŸX›]Ÿ\»õ›^\›à[ô[ôÀò‹‹ÿY»€õBàH⁄YK\YŸH^[›]H\Xÿ][€à\»ô]ô\àôYYY]ô\ûH€\‹»ôYö^YXà[ôõ›€ôH€€›\àŸà]»›€éàH€»›\ôòXŸ\»]ôYY»]H\Ÿ\»õ›8†%Bàò[ô]⁄[ö‹»ô[›»HYŸKH⁄\‹⁄\»ŸàHò]€à€ôH8†%\ôH€€‹ã[Z^
+
+XàŸàHôX[òX⁄Ÿ‹õ›[ô€»^Hõ€›»]Yà]]ô\à[›ô\ÀÇÇãH
+äïH€ôH€àH[ô[ô»YŸH\»ò]€ãõ››Ÿ‹ò\YääàHÿ‹ôY[ú⁄›ŸZY⁄¬à[ôôY»Ÿà⁄[ÿû]\»[ô\»›]Ÿà]H]Hô^ô[X\ŸKàHÿ[YH€YHôYXŸYà»]»ôYHX\ö‹»8†%HôXY[ô\‹»ö[ôÀHŸYZ»[àŸ]ô[à[\ÀH[ôHúõ€HBà€ÿX⁄8†%\»Hô]»[ô\»Ÿà’ë»]›^H⁄\ú€à[ûHÿ‹ôY[à[ôZŸHZ\à€€›\ú¬àúõ€HHÿ[YH⁄Ÿ[ú»\»HôX[[ôÀÇÇãH
+äïH[ÿö[HY[ùH€àH[ô[ô»YŸH\»H⁄X⁄ÿõﬁ[ôH⁄Xõ[ô»€€Xö[ò]‹ã⁄]àõ»ò]òTÿ‹ö\][ääàÿ[YHYX⁄[ö\€H\»H\Xÿ][€â‹»ò]Ÿ\ãõ‹àHÿ[YH€¬àôX\€€úŒàH€€ù[ùTŸX›\ö]KT€XﬁH\»õ»[úÿYôKZ[õ[ôX[ôHY[ùH]ÿZ]¬àõ‹àHÿ‹ö\»\úö]ôH›ô\àH€ôH€€õôX›[€à\»HY[ùH]Ÿ\»õ›‹[à⁄[Çà€€YXõŸHö\ú›\»]àHYŸH⁄\»ô\õ»û]\»Ÿàÿ‹ö\ÇÇãH
+äïH[ú»ŸX›[€àÿ^\»›]›Y]^[Y[ù»\ôHõ››⁄]⁄Y€ãääà^H\ôBàXŸZ€\ú»[àHõŸX›[ôHõ‹‹ÿ[[àHX⁄À[ôH[ô[ô»YŸH\»Bà€ôHXŸH⁄\ôH]\›[ò›[€à€›[ôHX\ﬁH»õ\à[ô^[ú⁄]ôH»]ôHõ\úôYÇà€€YXõŸH⁄»⁄Y€ú»\Ÿ^H]\›õ›\ÿ€›ô\à]Yù\ùÿ\ôÀà€ôHŸ[ù[òŸK[ôH\›à]ŸY\»]\ôKÇÇãH
+äïH€€›\àÿ[àôHX⁄ŸYôYõ‹ôH\ôH\»[àXÿ€›[ù[ôHX⁄»\»‘‘ÀääàHô]ö[òH[ôBà⁄Y€ã]\õ‹õH]ôHõ»]]H»ôXYHôYô\ô[òŸHúõ€K€»^Hÿ[õõ›ÿ\úûH]KXXÿŸ[ù8†%BàŸ\ùô\à‹ö]\»]]öXù]H[ô\ôH\»õ›[ô»Y]»‹ö]KàH‹õ›\ŸàòY[‹»\¬àúõ€›ö\ òXÿŸ[ù\X⁄÷›ò[YOH∏†)àóNò⁄X⁄ŸY
+XŸ]»Hÿ[YH€»›\›€Hõ‹\ùY\»€àHÿ[YBà[[Y[ùH\ö]ò][€ú»]ôH€ã€»H⁄€HYŸHõ€›‹Œàö[À[ô\À[öÀ€›‹»[ôBà‹òYY[ù[àHX\öÀàôYHù[\À€ôH\àõ€ãYYò][€€›\é»[ö»ôYY»õ€ôKôXÿ]\ŸH[ö»\¬àúõ€›à⁄\ôHö\ 
+X\»[ú›\‹ùYHŸ[X›‹à\»[ùò[YHù[Hò[ö\⁄\»[ôHYŸBà›^\»[ö»8†%HöY⁄Y‹òY][€àõ‹àHX€‹ò][€ã[ô›[õ›Hû]HŸàò]òTÿ‹ö\€àHYŸBà]\»õ€ôKàXÿŸ[ù\›ôXY»õ›HXõX»ù[H[ôH]KXXÿŸ[ù€ôH[ô€€\\ô\¬à[KôXÿ]\ŸH€»€‹Y\»ŸàHZ\àŸà^€Ÿ\»\»^X›HHöYù]€\‹»^\›»»›‹ÇÇãH
+äïH⁄Y€ã]\õ‹õH\⁄‹»õ‹àHXÿŸ[ù[ôõ›[ô»[ŸKääà]\»H€ôHôYô\ô[òŸH€‹ùZ⁄[ô¬à]][€Y[ùà]€‹›»H\]\»ö\⁄XõH[[YYX][K[ô[õZŸHHŸZY⁄‹àH€ÿ[]ÿ[õõ›àôH‹õ€ôÀà€àHô]ö[òHH⁄⁄XŸH\›»\»€ô»\»HYŸH8†%\ôH\»õ›⁄\ôH»ŸY\]8†%ù]àHÿ[YHõ›»Ÿà›»€àHõ‹õH\»HôX[öY[€»€€YXõŸH⁄»X⁄YY⁄[HôXY[ô»\úö]ô\»]àZ\àö\ú›ÿ‹ôY[à[àZ\à›€à€€›\à[ú›XYŸà]ô\ûXõŸI‹»[öÀàHò[YH\»ôXYõ›Y⁄àXÿŸ[ùôúõ€RY‹ëYò][à[à[ùô[ùY€ôHôX€€Y\»[ö»ò]\à[àòZ[[ô»Hõ‹õKôXÿ]\ŸBàôYù\⁄[ô»[àXÿ€›[ù›ô\àH€€›\à€›[ôHXú›\ô[ôX]⁄[ô»]YÿZ[ú›H[ù[H\»[€»⁄]à›‹»H[ô[XYHò[YH]ô\àôXX⁄[ô»H]KXXÿŸ[ù]öXù]KÇÇãH
+äïH€€›\à›»\ôH[àH[ô[ô»ò\à]Ÿ[ã[ôH€»ù]€ú»Ÿ[ù[ù»HY[ùH[ú›XYääÇà^H›\ùY[ú⁄YHH[ÿö[HY[ùH[ô[⁄X⁄YX[ù€àH€ôH€õH€€YXõŸH⁄»‹[ôYBà[Xù\ôŸ\à]ô\àÿ]»[H8†%ò[ö[Y[ùH€H][ùHŸHH\ô€õ»ãàH€€ùõ€⁄‹ŸH⁄€Hõÿà\»¬àÿ^Hù\»\Xÿ][€à]»[›H⁄€‹ŸHàÿ[õõ›ôHôZ[ôH\õÿõŸHZŸ\Àà€»H‹õ›\YùBà[ô[õ‹àHò\à]]ô\ûH⁄Y[ôXÿŸYX[ô‹ôXH[àXÿ€›[ù€⁄»]»XŸH]Hõ›€BàŸàH[ô[ù[⁄Yà€àH€ôH]\»⁄\ôH€€YXõŸH€⁄‹»õ‹à[H[û]ÿ^K[ôH\õ¬àô\X]»õ›H[Xâ‹»[ô›ô[›ÀÇÇàH›…»\\ôŸ]õ‹»úõ€H»çú[àHò\ã⁄X⁄\»H€õHXŸH[àBà\Xÿ][€à[ô\à[ô\»€‹ù‹ö][ô»›€ãàõ›\à\ôŸ]»\ôHMÕú»€àHÃå€ôKàô\⁄YHHX\ö»[ôH[Xù\ôŸ\ã^H»õ›ö]àH⁄⁄XŸHÿ\»€X[\à›»‹à›»õÿõŸBàö[ôÀ[ôZ\‹⁄[ô»\ôHôZ]\à[]\»õ‹àŸ[ô»[û][ô»8†%]X⁄‹»H€€›\àô^€‹ã⁄X⁄à\»ö\⁄XõH[ú›[ùH[ô€‹úôX›YûHHô^\à[àH⁄Y€ã]\õ‹õK⁄\ôHHÿ[YHõ›»\»BàôX[öY[Hù[›^\ÀÇÇãH
+äïHYŸ[ôHYŸH⁄›‹»HŸYZ»ö\ú›[à\⁄‹»]»]Y\›[€úÀääàHôYH[ùZŸH]Y\›[€ú»[ôàHò\⁄»Xúûõ‹àHŸYZ»àù]€à‹[ôYHYŸK€»Hö\ú›[ô»[à]]HY]ÿ\»Bà]Y\›[€õòZ\ôKà\⁄ŸY»ôH\õôYõ›[ô8†%ìHXHŸ][X[òH]ôH\‹Ÿ\ôH\àö[XH⁄HHôBà€X[ôHà8†%[ô]ôXY»ô]\à]ÿ^H€ŒàHYŸH\»‹[ôY»ŸYH›»HŸYZ»›[ôÀ[ôàõ›õ‹õ\»[ô\à]\ôH⁄]»»
+òYù\äà€⁄⁄[ôÀàH]Y\›[€ú»›^H]X⁄Y»Hù]€à]à\Ÿ\»[Hò]\à[à»HYŸKôXÿ]\ŸH^H\ôHHô[Z\ŸHŸà]€ôHô\]Y\›ÇÇãH
+äïHŸX€€ôŸYZ»Ÿàõ›‹»ôXÿ[YHHÿ[[ô\àŸàH⁄€H[€ùääàH‹öY\ŸY»‹õ›»ô^àŸYZ…‹»Ÿ]ô[àõ›‹»]HŸYZŸ[ô€»]⁄›ŸYHõ‹ùöY⁄€àHÿ]\ô^H[ô€ôHŸYZ»€àBàŸYô\Ÿ^Nà⁄]^Hô^[€ô›[ô^H\[ôY€àH^H€€YXõŸH\[ôY»€⁄Àà]\»õ›»[ÿ^\¬à]»›€àŸ]ô[àõ›‹À⁄]H[€ùÿ[[ô\à[ô\õôX]8†%õHŸ][X[òHõ‹‹⁄[XH]ôH[‹›ò\ôBàÿ[[ô\ö[»[Y\ŸH€€\]»ãà⁄€HŸYZ‹À[€ô^KYö\ú›H^\»‹[[ô»[àúõ€HH[€ù¬àZ]\à⁄YHò]€à]ZY]\àù]›[ôX[€»H€€[[ú»\ôHŸYZŸ^\»[Hÿ^H›€ãÇÇàHÿ[[ô\àÿ^\»
+ù⁄\ôJãõ›
+ù⁄]
+éàŸ]ô[à€€[[ú»€àH€ôH€Hù[Xô\à[ôõ»õ€€Hõ‹àBà\ÿ⁄\[ôK[ôH]Z[[ôXYH\»€»€Y\»8†%\»ŸYZ…‹»õ›‹»Xõ›ôH][ôH\›ô[›¬àõ‹à]ô\û][ô»\›[Kà]ô\ûH^Húõ€HŸ^H€à\»H[ö»]ô[‹[ú»HYŸH⁄]Hõ‹õBà[ôXYH€à]^N»H[ö»[ôõ›Hÿ‹ö\ôXÿ]\ŸHH€XﬁH\»õ»[úÿYôKZ[õ[ôX[ôBàÿ[[ô\à]€€Y\»[]ôH€õH€òŸHHö[H\úö]ô\»Ÿ\»õ›[ô»€àH€›»€€õôX›[€ãà^\»[ôXYBà€€ôH\ôHZ[à^⁄[òŸHõÿõŸH[ú»òX⁄›ÿ\ôÀà€ôHY]ŸX⁄Y\»›»ò\àHÿ[[ô\àôXX⁄\¬à[ô›»ò\àHŸ\‹⁄[€àX^HôH[›ôY€»Hò]€à^H[ôHõ‹XõH^Hÿ[õõ›öYù\\ùÇÇãH
+äì€õHôYH\ÿ⁄\[ô\»ÿ[àôH[õôYàù[õö[ôÀÿ[⁄[ô»[ôHﬁ[Kääà\⁄ŸYõ‹à\ôX›K[ôàH[ôH]ò]‹»\»€‹ùŸY\[ô»›òZY⁄YÿZ[ú›Ÿ[X›XõJ
+Xà]\›[ú›Ÿ\ú»ù⁄]»[›BàòZ[àã⁄X⁄\»HX€\ò][€à[ôX^Hò[YHHöZŸH‹àH€€à\»€ôH[ú›Ÿ\ú»ù⁄]\ôH[›H⁄[ô¬à€à\úŸ^Hã[ôXX⁄Ÿà\ŸHôYH\»€€Y][ô»H\Xÿ][€àÿ[à[àõ€›»[Hÿ^Bàõ›Y⁄8†%Hÿ⁄Y[H»ÿYH\›[òŸH»€€\\ôK[à[\‹ùYX›]ö]H»€‹ŸHH^H⁄]àBà[õôY›⁄[H\»Hõ›»õ›[ô»]ô\à€‹Ÿ\ÀÇÇàHõ‹›€àŸôô\ö[ô»ôYH\»õ›H€€ùõ€àHŸ\ùô\àXÿŸ\»ôYH€À‹à⁄[ô⁄[ô»Bà‹›Yò[YH€›[[àH›⁄[H8†%ô\öYöYYûH‹›[ô»€ôK⁄X⁄\»ôYù\ŸYàH^Ÿ\[€à\»BàŸ\‹⁄[€à][ôXYHÿ\úöY\»€€Y][ô»[ŸK[õôYôYõ‹ôHH\›ò\úõ›ŸY‹àXÿŸ\Yúõ€HBà€ÿX⁄	‹»ŸYZ»
+[»H]]I‹»X€\ôY\ÿ⁄\[ô\»[ú›XY
+NàHY]€€ùõ€ŸY\»]»›€Çà\ÿ⁄\[ôH[àH\›[ôH\úŸ\àXÿŸ\»]€»[›ö[ô»€ôH»[õ›\à^Hÿ[õõ›⁄[[ùBà\õà][ù»Hù[ãÇÇãH
+äàê⁄YYH[òHŸ][X[òHHXúûà[›ôY»H‹ŸàHYŸ[ôK€‹ŸY[ô€⁄»H\ÿ⁄\[ô\¬à[à⁄]]ääà]ÿ\»H\›[ô»€àHYŸK‹[ã⁄]]»ôYH]Y\›[€ú»‹ôXY›][ô\Çà]8†%õ›\àöY[»[ô[à^[ú⁄]ôHù]€àô[›»HŸYZÀHÿ[[ô\à[ôHX[ùX[õ‹õKà\⁄ŸYà»ôH\õôYõ›[ôàõY][»[à[»\àö[[»€€\ô\‹€¯†)à€‹ÎŸ€X[[»[õ€ô»⁄H0Í[ù][Hãà[ô›€à\ôH]Ÿ[ùZ[ô[Hÿ\Àà[ûXõŸH⁄»Yÿ‹õ€Y]ò\àY[ôXYH[õôYûH[ôà[ô[ûXõŸH⁄»ÿ[ùYHŸYZ»úõ€HH€ÿX⁄Y»ÿ‹õ€\›]ô\û][ô»»ö[ô]ÇÇà€‹ŸYò]\à[à‹[ãôXÿ]\ŸH]\»H€õH€€ùõ€€àHYŸH]‹[ô»[à[ù\òX›[€éà€ôBàYù‹[à[ùö]\»Hô\‹»›]ŸàXö][ô\»\⁄‹»õ‹àHX⁄\⁄[€à]ô\ûH[YKà]\»H⁄€Hÿ\ôàõ€Yÿ\úûZ[ô»]»›€àXY[ô»8†%Hÿ[YH⁄\H\»H€ÿ[»YŸI‹»ò€‹ÿH[[öO»à8†%€»H€¬àõ›»⁄\ôH€ôHù[Hò]\à[à]ö[ô»€»€‹Y\»Ÿà]»öYù\\ùÇÇà
+äï⁄]\»[ú⁄YH]õ›»[ò€Y\»H\ÿ⁄\[ô\À
+äà[ô]\»Hö^ò]\à[àHõ›\ùà]Y\›[€ãàH€ÿX⁄	‹»õ‹‹ÿ[\»õ›[ôYûHH\ÿ⁄\[ô\»H]]H\»X€\ôY€»€€YXõŸBà⁄»Yô]ô\à‹[ôYH€ÿ[»YŸH€›[ô\‹»Hù]€ã‹[ôH[ù\òX›[€ã[ôôH[ôY[Çà[\HŸYZ»⁄]õ›[ô»€àÿ‹ôY[àÿ^Z[ô»⁄Kà\⁄⁄[ô»€àHõ‹õH]‹[ô»\»⁄]XZŸ\»Bàù]€à€‹ö»Hö\ú›[YH]\»ô\‹ŸYàòZ[ö[ô”ÿYõ‹õX\»]»›€à€X[õ‹õHò]\à[Çà€ÿ[—õ‹õX⁄X⁄[€»ÿ\úöY\»H€ÿ[»[ôH\ôŸ]ŸZY⁄àHô\]Y\›õ‹àHŸYZ»\»õ¬àù\⁄[ô\‹»‹ö][ô»HX\ò]€ãà€»[Ÿ[]öXù]X»€àH€ôH‘’ôXÿ]\ŸHHôYH]Y\›[€ú¬à\ôHH⁄\ôYúòY€Y[ù⁄‹ŸHöY[ò[Y\»ô[€ô»»]8†%[ôH€»Ÿ]»Ÿàò[Y\»»õ››ô\õ\ÇÇà
+äê€‹ŸYH›[[X\ûH\»Hù]€ãääàHö\ú›][\XYH]H]ZY]XY[ô»õ›»ZŸHBà€ÿ[»õ€[ôH[ú›Ÿ\àÿ\»ìì»[õ›€ôH]ôHö[X[ô\ôH€‹ÎHà8†%öY⁄ôXÿ]\ŸH\»\»BàYŸI‹»XZ[à[ùö]][€à[ô[à[ùö]][€àô\‹ŸY\»HXY[ô»\»õ›ŸY[ãà€»H›[[X\ûHÿ\úöY\¬àHö[X\ûHù]€â‹»›€à€\‹Ÿ\Œà€‹ŸY⁄][›HŸYH\»H⁄YH[ö»ù]€à⁄]]»€›»]à\ŸY»⁄]]Hõ›€HŸàHYŸKà‹[ã]›‹»ôZ[ô»€ôH8†%õ»ö[õ»€›À‹ô[ò\ûH[ö»8†%à[ôH[ö»€Ÿ\»òX⁄»»H›XõZ]]H[ôŸàHõ‹õKà€»Y[ùXÿ[[ö»ù]€ú»€à€ôBàÿ‹ôY[ã€ôH]‹[ú»[ô€ôH]‹[ô»[à[ù\òX›[€ã€›[ôH[ô\›[ô›Z\⁄XõK[ôH€ôBà]‹[ô»\»»ôHH€õH€ôKÇÇãH
+äàê€‹ÿH[[öO»àôXÿ[YHH⁄€H€ÿ[»YŸNà€ôH\›ŸàŸ]ô[ãXX⁄‹[ö[ô»]»›€à€ÿ[ÀääÇàù[õö[ôÀHﬁ[Kÿ[⁄[ôÀòZ[‹õ‹‹—ö]\õﬁ[ôÿú›X€HòX⁄[ô»Ÿ\ôH‹ôXYX‹õ‹‹»Bà\ÿ⁄\[ôH\›[ôõ›\àŸ\\ò]Hÿ\ô»ô[›»]€»X€\ö[ô»íHù[àà[ôÿ^Z[ô»íH[HòZ[ö[ô¬àõ‹àHL»àŸ\ôH€»Yôô\ô[ùXŸ\»€àHÿ[YHYŸKà^H\ôH€ôHõ›»õ›ŒàX⁄»]ÿ^H›»X[ûBàŸ\‹⁄[€ú»HŸYZ»
+[ô›»X[ûH⁄[€Y]ô\À⁄\ôHHŸYZ€H›[YX[ú»€€Y][ô K[ô‹[àöH[⁄BàÿöY]]öHà[ô\õôX]8†%Hÿ[YH⁄X⁄ÿõﬁ\»\»ôYõ‹ôK[›ôYò]\à[àô]‹ö][ãÇÇà
+äê‹õ‹‹—ö]\õﬁ[ô–‘à\ôH€ÿ[»]⁄][àH\ÿ⁄\[ôH\›
+äà⁄X⁄€›[ô»ZŸHBà€€ùòYX›[€à[ô\»õ›à^Hô[€ô»\ôHôXÿ]\ŸH]\»›»€€YXõŸH⁄»Ÿ\»[H\ÿ‹öXô\¬à[\Ÿ[ô\»8†%õ›\»Hò\öY]HŸàﬁ[H€‹öÀà^H›^H€ÿ[»ôXÿ]\ŸHXX⁄\»H[ô»[›HòZ[à
+ôõ‹äãàXX⁄ÿ\úöY\»]»›€à]Y\›[€à
+H”—HòXŸKHÿú›X€\»[ôH\›[òŸJK[ôõ€ôH\»Bà‹‹ùHÿ]⁄ôX€‹ôŒàõ›[ô»\úö]ô\»úõ€Hÿ\õZ[àÿ^Z[ô»í\õﬁã⁄X⁄\»^X›H⁄H^H\ôBàõ›[à‹‹ù\XàX⁄⁄[ô»€ôHYX[ú»ù[õö[ô»[ôHﬁ[H[àH€ÿX⁄	‹»^Y\»8†%⁄]›]]ù[Bà[à]]H⁄»X⁄ŸY\õﬁ[ôX€\ôYõ»\ÿ⁄\[ôHôXX⁄YHõ‹‹ÿ[\úŸ\à⁄][à[\Bà[›ŸYŸ][ôY]ô\ûHŸ\‹⁄[€àõ‹Y]ö[ô»ù\›‹[ù[à[ù\òX›[€ãÇÇàﬁX€[ôÀ›⁄[[Z[ô»[ôõ›\àòZ[ö[ô»àYùHX€\òXõH\›àõ›[ô»›€ú›ôX[H€›[¬à[û][ô»⁄][H8†%õ»ÿ⁄Y[H»‹ö]Kõ»\›[òŸH»€€\\ôK[ôH€ÿX⁄[ú»ôZ]\ãÇà^Hô[XZ[à\ôôX›H€€Ÿò[Y\»õ‹à[à[\‹ùYX›]ö]K⁄X⁄\»⁄]Ÿ[X›XõJ
+X\»õ‹ãÇàX€\òXõJ
+X\»Hò\úõ›Ÿ\à\›[ôH[ôHô]ŸY[àH€»\»õ›»‹ö][à›€ãÇÇàŸYZ€H⁄[€Y]ô\»\ôH\⁄ŸYŸàù[õö[ô»[ôòZ[€õKà\—\›[òŸPò\ŸY
+
+X\⁄‹»⁄]\àH\›[òŸBà
+õYX[ú à[û][ô»õ‹àH‹‹ù8†%]Ÿ\»õ‹àHÿ[À[ôH\⁄õÿ\ô\»öY⁄»€€\\ôH€ôKÇàX€\ô\’ŸYZ€R€J
+X\⁄‹»⁄]\à€€YXõŸHŸ]»[\Ÿ[ô\»HŸYZ€H›[[ôõÿõŸH[ú»Z\ÇàŸYZ»\õ›[ô›»ò\à^H⁄[ÿ[Àà€»]Y\›[€úÀ€»Y]ŸÀÇÇàŸZY⁄›^YYHÿ\ôŸà]»›€éà]\»õ›H\ÿ⁄\[ôH[ô‹[ú»[ô\àõ›[ôÀà]\»⁄][›Bàÿ[ùHõŸH»»⁄[H[›HòZ[ã⁄]]ô\à[›HòZ[ãÇÇãH
+äï€»[]\»][›ôHH›\ôòXŸ\Àõ›ù\›HXÿŸ[ùääàïX›Xÿ[\ôõ‹õX[òŸHà8†%õ€Y[›¬à€à\‹[8†%[ôê€[öXÿ[ö[ÀUX⁄à8†%Z[ù[ôXŸH€à€]Kà^H\ôHHö\ú›XÿŸ[ù»][€¬à⁄[ôŸHH‹õ›[ô^H›[ô€ã[ô^H]ôH»ôNàõ€€àùYHõX⁄»\»H‹ò⁄[àH\ö¬àõ€€K€à[ùòX⁄]H]\»HX\ö⁄[ô»€àHõÿY»Z[ù€àHÿ[YHôX\ãXõX⁄»\»]ô\û][ô»[ŸH\¬àù\›HYôò[ûHXÿŸ[ùYÿZ[ãà[àŸà⁄]XX⁄€ôH\À\»]»òX⁄Ÿ‹õ›[ôÇÇàH€»€ŸYò[Y\»\àXÿŸ[ù›^H[àZ\à›€àù[K⁄X⁄\»⁄]XÿŸ[ù\›\»[ÿ^\¬à[ú⁄\›Y€à8†%Hô]»€€›\à\»HZ\àŸà^€Ÿ\»[à€ôHXŸKõ›H[ùõ›Y⁄H›[\⁄Y]ÇàH›\ôòXŸ\»\ôHHŸX€€ôù[H[ô\õôX]€»[àXÿŸ[ù]ÿ[ù»õ»òX⁄Ÿ‹õ›[ô‹ö]\»õ›[ô¬à^òKÇÇàõõ›
+Ÿ]K][YOHõY⁄óJXò]\à[àHŸX€€ôõÿ⁄»õ‹àY⁄[ŸKàHY⁄[]H\¬àX€\ôYY⁄\à\Hö[K€»H\ãXXÿŸ[ùõÿ⁄»‹ö][àô[›»]€›[⁄[à€à€›\òŸH‹ô\à[ôà[ô€€YXõŸH⁄»›\Y[ù»H›[àH⁄Y]Ÿà[ùòX⁄]KàHôYÿ][€à⁄[\HŸ\»õ›\Bà[àY⁄[ŸH8†%[ô]\»[€»⁄]ŸY\»H€\àù[H›[ô[ôŒàõ»XÿŸ[ù[ô]‹ö]\»HŸX€€ôà[]Hõ‹àY⁄⁄X⁄\»H\Xÿ][€à]öYùÀÇÇàõ›Ÿ[X›‹ú»8†%HŸ\ùô\ã]‹ö][à]öXù]H[ôHòY[»€àHXõX»YŸ\»8†%\ôH‹õ›\Y[ù¬à€ôHù[Hò]\à[àô\X]Yàö]ôH›\ôòXŸHò[Y\»\»[‹ôH[à[õ›Y⁄õ‹à€»€‹Y\»»]ô\ôŸKà[ôHÿ^H]€›[⁄›»\»Hô]ö[òHô]öY]⁄[ô»H[]HH\Xÿ][€àŸ\»õ›]ôKÇÇãH
+äïH^HŸàX][ô»\õú»]Œå»HÿZ⁄[ô»^H›[\õú»]Nåääà€»õ›[ô\öY\ÀôXÿ]\ŸBà^H[ú›Ÿ\à€»Yôô\ô[ù]Y\›[€úÀàH]Hö[ö\⁄Y][à\›ZYöY⁄ô[€ô‹»»H]ô[ö[ô¬à€€YXõŸH\»›[]ö[ôÀ€»^SŸëX][ôÿö[\»][ô\àY\›\ô^H8†%[›ôYúõ€HNå»Œå€ÇàH‹õ›[ô»]ûHôYH]ô[àH€ô»[õô\à\»›ô\ã[ô[û][ô»X][àYù\à]\»úôXZŸò\›ÇàÿZ⁄[ô—^X›^YY]Nåà]X⁄Y\»⁄[àH[‹õö[ô»YöXŸH\»‹ö][à[ô⁄[àHŸYZ»õ€Àà[ô‹ŸHô[€ô»»⁄[àH\ú€€àŸ]»\õ›»⁄[à^H›‹X][ôÀÇÇàHôX\€€à\»\»‹ö][à›€à\»HYôX›]ô]ôX[Y]àHù]ö][€àÿ\ô€€[Y[ùY€àBàYX[]Yõ›€›[ù8†%H€ÿX⁄	‹»[ôHXõ›]]€àÿ‹ôY[ãH€›[ù\ú»]»åÿÿ[àõ›[ô¬àÿ\»‹›à]ô\û][ô»]
+ù‹ö]\ àHYX[ö[\»][ô\à^SŸëX][ôÿ[ô\»€ôH
+úôXY\äà\⁄ŸYàõ‹àŸ^XàH€»Y‹ôYHõ‹àö[ô]Y[à›\ú»›]ŸàŸ[ùKYõ›\ã⁄X⁄\»^X›H⁄H]Ÿ[ùà[õõ›XŸYõ‹àŸYZ‹»[ô⁄H]ÿ\»ô\‹ùY]Œåå[àH[‹õö[ôÀàHù[H\»õ›»H⁄[ô€H€ôNÇà[û][ô»»»⁄]H]H\⁄‹»H€ÿ⁄»õ‹àH^HŸàX][ôÀô]ô\àõ‹àH]KÇÇãH
+äïH€ÿX⁄ÿ[àŸôô\à\»ôYH⁄‹ù›]»[ô\àHô\K[ô]Ÿ\»]ûHò[Z[ô»€€ú›[ùÀääÇàïõŸ€[»\ô\ôHŸ»àŸ]»[à[ú›Ÿ\à[ô€»ù]€ú»8†%ÿöY]]öKÿ⁄YH[[Y[ù\ôH8†%ôXÿ]\ŸH[Çà[ú›Ÿ\à][ô»⁄]ùòZHôY€HÿöY]]öHàXZŸ\»H]]H€»[ôö[ô[KàH⁄€H\⁄Y€Çà]Y\›[€à\ôH\»Hõ›[ô\ûKõ›HôX]\ôNà[Ÿ[›]]\»[ùù\›Y^⁄]H]]I‹¬à›€à€‹ô»Z^Y[ù»]
+0©ÕÀé
+K€»H€ôH[ô»]]\›ô]ô\àôHùYH\»]€€Y][ô»Bà[Ÿ[‹õ›HôX€€Y\»H\›[ò][€à€àHYŸKà›YŸŸ\›ŸX›[€úÿZŸ\»ò[Y\À\ŸX›[€òX⁄Y\¬à⁄]Hò[YHYX[úÀ[ôH[\]Hö[ù»H€€ú›[ù	‹»›€à]
+
+X[ôHY[ùH[ùûI‹»›€ÇàY\‹ÿYŸHŸ^Kà\ôH\»õ»ﬁ[ù^[à⁄X⁄H[Ÿ[ÿ[à^ô\‹»HTìÇÇàôYH\»HŸZ[[ô»[ôõ›H\ôŸ][ôH€€ZŸ\»⁄X⁄]ô\à]ôX€Ÿ€ö\Ÿ\»[àH‹ô\à\⁄ŸYÇà[à[ö€õ›€àò[YH\»õ‹Yò]\à[à›Y\‹ŸY]àHò[Y\»\ôH›‹ôY€àHY\‹ÿYŸK€»Bàù]€ú»\ôH›[\ôH⁄[àH€€ùô\úÿ][€à\»ôXYòX⁄»8†%H[ö»]^\›»€õH[àH\õÇà]õŸXŸY]\ÿ\X\ú»H[€Y[ùHYŸH\»ôYúô\⁄Y⁄X⁄\»H[€Y[ù€€YXõŸH€›[àÿ[ù]ÇÇãH
+äïH[ô[ô»YŸH[ö[X]\»[à‘‘»[€ôKôXÿ]\ŸH]]\›€‹ö»ôYõ‹ôH[ûHÿ‹ö\Ÿ\ÀääàH€ôBà][[€ú›ò]\»H\Hÿÿ[õô\à›ŸY\X‹õ‹‹»ò‹ôXHXÿ€›[ùãHŸX›[€ú»\úö]ö[ô»úõ€HBàöY⁄à[Ÿà]\»Ÿ^Yúò[Y\ÿ[ô[ö[X][€ã][Y[[ôNàöY] 
+X[ôHYŸH›[ÿY»õ¬àò]òTÿ‹ö\][à]ÿ\»H[Xô\ò]H€€ú›òZ[ùúõ€HH›\ù8†%HY[ùH€àHXõX»YŸH\¬à»€‹ö»€àH€›»€€õôX›[€à8†%[ô]\»€‹ùŸY\[ô»]ô[à›Y⁄]€‹›»€€Y][ô»ôX[ÇÇà
+äï⁄]]€‹›ŒääàH€‹[ô»[ö[X][€ú»
+H€ôKHÿÿ[õô\äH›\ù€àÿY[ò€Y[ô»⁄[Çà^H\ôHô[›»Hõ€ôXÿ]\ŸHõ›[ô»€à]YŸHÿ[àÿúŸ\ùôHHöY]‹‹ùàHÿ‹õ€Yö]ô[Çàô]ôX[»»ô\‹X›]öXH[ö[X][€ã][Y[[ôNàöY] 
+X8†%[ú⁄YH›\‹ùÿôXÿ]\ŸH⁄õ€Z][H\¬à][ôÿYò\öHŸ\»õ›Y]»⁄\ôH]\»Z\‹⁄[ô»Hù[HŸ\»õ›\H][[ôHŸX›[€ú¬à⁄[\H⁄]\ôK‹\]YH[ô›[⁄X⁄\»HYŸH\»]ÿ\Àà]\»⁄HHô]ôX[
+úô[[›ô\ Çàò]\à[àYŒà]›\ù»úõ€HHö[ö\⁄Y›]H[ôô]\õú»»]à€‹⁄[ô»Hô[XZ[ö[ô»ÿ\àYX[ú»ÿY[ô»\öúÿ€àH[ô[ôŒ»]\»õ›ôY[à€ôHôXÿ]\ŸHHòYH\»Hÿ‹ö\€àBà€ôHYŸH⁄‹ŸHõÿà\»»‹[àò\›YÿZ[ú›H€‹õÿõŸH\»ÿ]⁄[ôÀÇÇà
+äò›ô\ôõ›ŒàY[ò\»⁄]úôXZ‹»[Ÿà\»]€òŸK
+äà[ô]úõ⁄ŸH][àõŸX›[€ãà[Çà[[Y[ù⁄]›ô\ôõ›ŒàY[ò\»Hÿ‹õ€€€ùZ[ô\ã[ôöY] 
+Xö[ô»»H
+õôX\ô\›
+àÿ‹õ€à€€ùZ[ô\à8†%€»H›ö\Ÿà⁄^€‹ô»[ô\àH\õ»ÿ\»YX\›\ö[ô»Hõﬁ]ô]ô\àÿ‹õ€À[ôà]»ô]ôX[ÿ]úõﬁô[à]⁄]]ô\àõŸ‹ô\‹»]\[ôY»]ôKàô\‹ùY\»õõ€à⁄HôYHô[[Y[õ¬àŸHÿ‹õ€»ô\ú€»[ò\‹€»ã[ô]ÿ\»^X›àHÿ[YHôYH‹X⁄]Y\»
+ååà»åH»
+H]ÿ‹õ€àLå[ôåà›ô\ôõ›Œà€\Z[ù»Y[ùXÿ[H[ô\»õ›Hÿ‹õ€€€ùZ[ô\ãà⁄X⁄\»⁄HHù[H€à\»YŸH\»õ›»€\[ôô]ô\àY[à8†%⁄]€ôH^Ÿ\[€ãHÿÿ[õö[ô¬à[⁄\ôHõ›[ô»\»ô]ôX[Y[ú⁄YKÇÇà
+äê[ôHõÿ⁄‹»õ›»\úö]ôHúõ€H[[‹›Ÿôàÿ‹ôY[ã
+äà⁄X⁄^H€›[õ›»ôYõ‹ôNàHõÿ⁄¬àÿZ][ô»»HöY⁄ŸàHöY]‹‹ù⁄Y[ú»Hÿ›[Y[ù[ôHYŸHÿ\»Õ^[»⁄YH[ú⁄YBàHLã\^[⁄[ô›»8†%òYŸÿXõH⁄Y]ÿ^\À]ô\û][ô»ôXY[ô»\»⁄YùYYù⁄][à[\H›ö\€ÇàHöY⁄àH€\€Ÿ\»€àXZ[èòò]\à[àõŸOòà€àHõŸHH›ô\ôõ›»õ‹Yÿ]\»¬àHöY]‹‹ù[ô€ôH€\Y^\»YÿZ[ú›Hö\⁄XõH€ôH\õú»
+ù]
+à[ù»Hÿ‹õ€€€ùZ[ô\à8†%àH\õ…‹»ùY»YÿZ[ã›ô\àH⁄€HYŸKÇÇà€»YX\›\ôY]Z[»]€⁄»H⁄[H»ö[ôàÿ‹õ€Yö]ô[à[ö[X][€ú»]ôHH
+ô\›[òŸJãõ›Bà\ò][€éàH[ùûX\ŸH\»€õH\»€ô»\»H[[Y[ù€»›Xõ[ô»\òŸ[ùYŸ\»[ú⁄YH][›ôYàHô]ôX[úõ€HÃHŸàÿ‹õ€[ô»»M»[ô€⁄ŸYZŸHõ›[ô»Y⁄[ôŸY8†%€›ô\àâH€›ô\ÇàŒ	X\»õ›Y⁄Hå[ôôXY»\»[à[ö[X][€ãà[ôH€]ôH€›»ôZ[ôH\õ»ÿ\»Bàò\ù\›X€‹õô\ò‹òYY[ù[ú⁄YHHçÃÂÃNMÃàõﬁ⁄X⁄›]ŸôàZY\YŸH[àHö\⁄XõH›òZY⁄à[ôN»H‹]X\ôHõﬁ⁄]€‹Ÿ\›\⁄YX€⁄»H\ôŸ\›ôZY⁄õ›\ö[ôÀ\^[ù[\úõ€H[àÿùö[›\¬àYŸH›€à»õ›[ôÀÇÇãH
+äí[àH\Xÿ][€ãõ›[ô»[ö[X]\»Ÿôàÿ‹ôY[ã[ôõ›[ô»[ö[X]\»⁄XŸKääàHù[\»H\àYŸ\»õ€›À[ôHôX\€€ö[ô»ôZ[ôXX⁄ôXÿ]\ŸH[ôYH\ôHH⁄[ôH]\à⁄[ôŸH[ôŸ\¬àûHXÿ⁄Y[ùÇÇà
+ïHô\›[ô»›]H\»Hö[ö\⁄Y›]Käà€\‹Ÿ\»\ôHYY»[ö[X]Kô]ô\àô[[›ôY»›‹Çà⁄]ôYô\úÀ\ôYXŸY[[›[€éàôYXŸX⁄]õ»ò]òTÿ‹ö\‹à[ú⁄YHH]Z[œò]ÿ\»ô]ô\Çà‹[ôYH]]HŸY\»Hò]€àö[ô»[ôHö[Yò\ú»8†%õ›[à[\H⁄\ò€HÿZ][ô»õ‹àBàÿ‹ö\]\»õ›€€Z[ôÀÇÇà
+êHù[Xô\àHŸ\ùô\à‹õ›Hÿ[à€õHôH[ö[X]YûHHŸ^Yúò[YH⁄]õ»ÿäàŸ^Yúò[Y\¬àÿ]YŸKYò]»»úõ€H»›õ⁄ŸKY\⁄ŸôúŸ]àŒKçé»HX[ô»]H[[Y[ù	‹»€€\]Yò[YK⁄X⁄\¬àHÿ€‹ôKàH›[\⁄Y]ô]ô\àX\õú»Hù[Xô\ã[ô\ôH\»õ»ÿ^H»‹ö]H\»]Ÿ\ÀÇÇà
+ì€òŸH\àYŸHÿYäàHÿúŸ\ùô\àÿ[»[õÿúŸ\ùôX€àHö\ú›‹õ‹‹⁄[ôÀ€»ÿ‹õ€[ô»òX⁄»\àŸ\»õ›ô\›\ù[û][ôŒàò[ö[X]H€€»Hö[XHõ€H⁄HHôYH»]X[ô»öXÿ\öX⁄H»‹õöH[Çà€YKõ€àŸ[\ôHà8†%[ôô[ÿY[ô»‹à€€Z[ô»òX⁄»»H€YHYŸH\ôHô]»YŸ\À⁄\ôH]›\ù¬àYÿZ[ãàHò[ô\»HZYH	HŸàHöY]‹‹ù
+õ€›X\ô⁄[éàLÃ	HLÃ	X
+N»HZYHå	Bàÿ\»öYYö\ú›[ô\»Ÿ[ùZ[ô[H⁄⁄\YôXÿ]\ŸH[àÿ‹õ€ù[\ÿ[à[ô⁄]õ»úò[YBàÿ[\Y[ú⁄YHHMåò[ôÇÇàHöY›\ô\»€àHö[ö\⁄YŸ\‹⁄[€à\ôHH^Ÿ\[€à[ô›^H›[à^H\ôHHôX€‹ôŸà⁄]ÿ\¬à€ôK[ôHôX€‹ô]€›[ù»]Ÿ[à\ôXY»\»›Y⁄]Ÿ\ôH›[ôZ[ô»X⁄YYÇÇãH
+äïHö[ô»ôX]»ûH[ö[X][ô»€ôH‹X⁄]Kõ›H]ôHõ\ãääàYù\à]ö[ö\⁄\»ò]⁄[ôÀH‹\ö¬à€Ÿ\»[Hÿ^Hõ›[ô]8†%]]ô\ûHÿ€‹ôKô]ô\à€õH]LôXÿ]\ŸHHŸ[Xúò][€àô\Ÿ\ùôYõ‹ÇàL\»€ôH[[‹›õÿõŸH]ô\àŸY\»8†%[ô[àHö[ô»ŸY\»HX\ùôX]à€»€õÿ⁄‹»[ôH€ô¬àô\›HŸX€€ôŸXZŸ\à[àHö\ú›à[à]ô[àÿ]ôHòX⁄»[ôõ‹ù€›[ôXY\»õÿY[ô»é»\¬àôXY»\»H[ŸK⁄X⁄\»⁄]Hö[ô»\»YX\›\ö[ôÀÇÇàHôX][ô»[[Y[ù\»H
+úŸX€€ô
+à\ò»ZY›ô\àHôX[€ôK[ôH€õHõ‹\ùH[ö[X][ô»\¬à]»‹X⁄]H8†%H€ôH[ô»Húõ›‹Ÿ\à⁄[ôŸ\»⁄]›]ô\Z[ù[ôÀà[⁄[ô»HôX[\ò…‹»ö[\òà[ú›XYYX[ú»ôX€€\][ô»€»õ\ú»⁄^H[Y\»HŸX€€ôõ‹à\»€ô»\»HYŸH\»‹[ã€àBàYŸH]›^\»‹[à€ôŸ\›àHõ\à\ôH\»€€\]Y€òŸH[ôYù[€ôKÇÇãH
+äïH€YHYŸH[ô»⁄\ôH][ôÀ[ôHõ›€Hò\à\»òZ[Y›€ãääàÿ‹õ€[ô»\›H\›àÿ\ô\ŸY»òY»H]ZX⁄»Xà\⁄]]à]ÿ\»õ›Hò\à€€Z[ô»[ú›X⁄Œà]ÿ\»HYŸBàùXòô\ãXò[ô[ôÀ⁄X⁄[›ô\»‹⁄][€éàö^Y[[Y[ù»€Àà›ô\úÿ‹õ€XôZ]ö[‹ã^Nàõ€ôX€Çà[›‹»]8†%]H€‹›Ÿà[]À\ôYúô\⁄€à[ôõ⁄Y⁄X⁄\»\Xÿ][€àŸ\»õ›\ŸBàõ‹à[û][ôÀÇÇàH[\H›ö\[ô\àH\›ÿ\ôÿ\»HŸX€€ôùY»[àHÿ[YHXŸNàHò\â‹»ZY⁄ÿ\¬àô\Ÿ\ùôY⁄XŸK€òŸHûHH⁄[[ô€òŸHûHHõ€›\ãôXÿ]\ŸHHõ€›\à\»[ò€€ô][€ò[[ÇàH⁄\ôY^[›]àNŸàõ›[ôÀõ›»MàŸà[Xô\ò]H[ô[ôÀÇÇãKKBÇà»»àôY⁄\›ò]HH‹›\ö[‹öH
+å∏†$Ãå»Y€‹› BÇì›»€€[Z]HõŸ›»€€õ»\‹ÿ]HŸ[ûòH⁄H[ÿ›[Y[ù»⁄H][›ô\‹ŸKà€€õ»ÿ‹ö]H]ZHY\‹€Àö[ú⁄Y[YKHH]HXŸH]Y[»⁄H0Í›XÿŸ\‹€Œà[ôY⁄\›õ»⁄HYŸ⁄[‹õòH]X[ô»]X[›[õ»»⁄YYKõõ€à]X[ô»ÿ[XöXH[€ŸXŸKà0‚[Yô]»HõÿŸ\‹€»⁄H]Y\›HŸ^ö[€ôH[[Y]H[ùôXŸHHò\ÿ€€ô\ôKÇÇãH
+äìHXô[Hõﬁ‹]Y\›[€úÿ0Í›]Hÿ[òŸ[]KH€€à[ùõ»H€X[ôHH\ú€€ôHô\ôKääàò\ÿŸ]òBà]X[ô»€›»Ÿ€öHÿ⁄YH[H€YH…Ÿ\òH[òHöYÿH\à⁄YY\ôN»H]X[ô»H⁄[ú]YHöYH\Çà\õ\ôH€€àXúû€€õ»]ô[ù]H[òKô\‹›[õ»Hÿ‹ö]ô]òH∞ÍHHYŸŸ]òKàHÿŸ[H0Í›]Hò]Bàÿ\[ô»€‹ÿH⁄H\ô]òNà[ô\ôH]H⁄Hô\‹›[òHY⁄[òH[‹›òHõ€à0ÍùY[ûòK0Í[à\ò⁄]ö[»[ÇàpÓHHõ›YŸŸ\ôHHHX⁄X\ò\ôHô[	⁄[ôõ‹õX]]òKà[⁄[‹õõ»[ÿ[Xö[»Ÿ€öH€X[ôHö]ôHô[Bà⁄]\‹‹ùXö[HHÿ[òŸ[Xö[H€€YH]»[ô\›Ààô[»›\‹€»€€[Z][õ€YH0Í\ÿ⁄]¬à[	Ÿ[[ò€»HXÿ€›[ùô\Ÿ]ô\‹⁄]‹ûX8†%ÿ[òŸ[\ôH	ÿXÿ€›[ù\ŸY›YH[àSUH\àXô[KH[õ¬à›H[òHXô[H⁄Hõ€à\⁄\›HpÓH0Í[à\úõ‹ôH[àòXÿ⁄XHH⁄H›H⁄]Y[ô»[õ‹ö[»Xÿ€›[ùÇÇãH
+äò—Uÿ\K⁄[\‹ùZõÿúÿ0Í›]H€H\ò⁄0ÍH[à[à[õõ»õ€à	⁄H⁄X[X]Hô\‹›[õÀääàHY⁄[òBàY€H[\‹ùòH€[ô»›H[àúò[[Y[ù»Sà[òHõ›H⁄Hõ€àŸ\ùôH0Í›\\ôöX⁄YH	ÿ]Xÿ€»BàX[ù][ûö[€ôH‹ò]Z]N»[[Ÿ[»Hö\‹‹›Hô\›K]Z[ôHö[Y]\õH[⁄[‹õõ»H[âÿ\ò]]òBà0Í[àö[KÇÇãH
+äï[òHô]ö\⁄[€ôHHõŸ^ö[€ôHH€»[€ŸXŸH[‹ù»HHX[ù]»[àô\õ[»\ò⁄0ÍHõ€ÇàöX‹ô\ÿÿKääàX⁄X\‹Ÿ]HöY⁄HH€‹HôZHYHù[ôH\à€‹ŸH‹\ö]H[»ÿ⁄\õ[ÀŸZHôY€€HBà›[HH[òHÿ⁄YH⁄Hõ€à…ÍpÓK[àY]Ÿ»⁄Hô\‹›[õ»⁄X[X]òKà[ô\õ[»0ÍH\ùH⁄H€€ùNÇà[ù\ŸYY\‹ÿYŸRŸ^U\›ò[\ÿŸH[Hõ‹‹⁄[XHöYÿHH€‹H⁄Hô\›H[ôY]õÀY0Íõ€][Y[ùBàŸ[ô\õ‹€»€€àH⁄X]öH€€\‹›HHù[ù[YH
+ﬁ…‹‹‹ùâ»
+»›Yôö^Xõ€àõ€Z[òH\à\›\€»ô\‹›[òBà[H›YJH8†%[òHò[ÿHXÿ›\ÿH€‹›H[à€Y\öYŸ⁄[À[òHX[òÿ]H€‹›H[òHöYÿH[‹ùH\àŸ[\ôKÇÇãH
+äëHHö\\‹ÿ]»HYX⁄Hõÿ⁄H’–T‘õ›ò[ô€H[ùôXŸH⁄HYŸŸ[ô€KääàHpÓH[\‹ù[ùH0ÍLKà\ò⁄0ÍH0ÍHôY€€H[õŸŸ]ŒàYH]]Hô\öKH[ŸX€€ô»H⁄Y\›»HX[õ»YX⁄Hö\€‹úŸH[àö[[»›HŸ€öHõ›H€€à[àY8†%ÿ⁄YK\Ÿ\ò⁄^öKŸY]HõŸ‹ò[[X]K[à]\òHH[àÿ‹ö]\òKÇàô\‹›[àåô\‹›[òHöYÿHH]Kàô\‹›[à€€ùõ€\àXÿŸ]H[àYH][ùHHù[‹öNàöY[ôHŸ[\ôBà[HŸ\‹⁄[€ôKÇÇãH
+äì	ÿ[ô[»[H€€ô^ö[€ôHö\⁄XÿH⁄HöXÿ[€€H]X[ô»ÿ[XöX[õ»Hô\úÿY€JäãHõ€à€€»]X[ô¬à\úö]òH[à[[ò[Y[ùÀà⁄HX⁄X\òH0™›ôHŸY]HHŸ][X[òpÆ»[ùôXŸHH⁄[ú]YHHÿ[XöX]»[à[õ€Z[ò]‹ôH[õ‹ö[»[ùYŸ⁄[Œà[àù[Y\õ»⁄Hô\›Hô\õ[»‹»]Y[H[ŸYöXÿH›Hö\‹€ô[ô¬àH[òH€X[ôH⁄Hõ€à€H0ÍpÓH›]Hò]KÇÇãH
+äìH\ÿ⁄\[òHõŸ‹ò[[X]HHõ€àò]H⁄H‹ùHHöYÿHõ‹‹ÿK[[XH€‹ò]ùö]ôH[	›\ÿ⁄]KHBàõÿŸH€‹úô[ùH0Í]öY[ûöX]Hô[Y[ùKääàôH€‹úô^ö[€öHXÿ€€H[H›\‹ÿHò[ZY€XNà»ÿ⁄\õ[¬à]ôH\ôH›ôHŸZHH€‹ÿHX[òÿHŸ[ûòH⁄HHXòòHöX€‹›ùZ\õÀà[[XH⁄H⁄H\ô]òH[Ÿ€›]à\òH[pÓHò\›Y[‹€»8†%⁄H\ÿŸK⁄HöY[ùòKH	ÿ\Xÿ^ö[€ôHH[à[õ»€€‹ôKÇÇãH
+äì	⁄[ôõ‹õX]]òHö]òXﬁH0ÍXòõXÿHH€€Yÿ]HH›ôH⁄H0Ë[€€úŸ[ú€Àääà[à€€úŸ[ú€»òXÿ€€¬àXÿÿ[ù»H[à€€Yÿ[Y[ù»⁄H⁄YYHH]][ùXÿ\ú⁄H\àYŸŸ\ôH€‹ÿH⁄H›HXÿŸ][ô»õ€à0Í[Çà€€úŸ[ú€»[ôõ‹õX]ÀÇÇãH
+äìHôH€X[ôH⁄Hö\‹€ô€õ»[òHõ€Kõ€àHŸ€öHŸ][X[òKääàÿöY]]öK[ôõ‹ù[öHH]€Ÿ⁄YBà[[Y[ù\öH€€õ»H⁄]X^ö[€ôHô\õXHH[òH\ú€€òNà⁄HX⁄X\ò[õ»]X[ô»⁄H[\‹›[õ»€HÿöY]]öBàHô\›[õ»ô\ôHö[ò⁄0ÍHõ€àÿ[XöX[õÀà[[Ÿ[»⁄H⁄YYH[òHŸ][X[òHHö\õ‹€ô]òH]HHôBàŸ€öHõ€KôX€€\[]H8†%0™€õ€àHŸ[ú€»ö\]\ôHŸ€öHõ€HHôH€X[ôpÆ»8†%H[à[Ÿ[»€‹Î⁄Bà[\\òHHöY[\\õ»€€à[à[ùÀÇÇà[‹õ»‹›»[òHÿ\Ÿ[H€€Nà
+∞™⁄ZH]X[⁄Hõ›ö]0ËH\õZOÆ ã€€à€›»[à\Ÿ[\[»⁄H0ÍBà\ùH⁄HòH[]õ‹õ»8†%
+∞™‹€€õ»›X\ö]»[Húò]\òH[òY[À\∞ÏàZHòH[ò€‹òH[à…»X[N¬à⁄[›ôY0ÎHÿXò]»€€õ»[\Y€ò]»Hõ€à›∞Ïà[[ò\õZpÆ ãàŸ[ûòH	Ÿ\Ÿ[\[»0Í[àÿ[\»Xô\õÀH[Çàÿ[\»Xô\õ»Ÿ[ûòH\Ÿ[\[»⁄H€€\[H€€à0™€öY[ùpÆÀÇÇà
+äìHõ›ö]0Ëõ€à⁄Hÿ[ò[õÀHôHö\‹‹›HÎääà[Ÿ[ô\ò]‹ôHYŸŸH[ùò[XôHH€€õ»YH€‹ŸBà]ô\úŸNà⁄H0Í	ÿ]]KH€‹ÿH›H›XÿŸY[ô»Y\‹€Ààÿ[ò\ôHHõ›ö]0Ë⁄Y€öYöX⁄\ôXòôH⁄HBàúò]\òH›X\ö]HHX\ûõ»0Í[ò€‹òHô[õ€\H›ÿúôN»ô[õ€\›[õõ»›Xö]»‹»H⁄]X^ö[€ôBàô\õXHH€€à	⁄\›ù^ö[€ôH\‹X⁄]H⁄HH€‹úôYŸ€€õ»›ôHHYHõ€àò[õõ»	ÿXÿ€‹ôÀÇÇãH
+äìHŸ][X[òHõ‹‹›HòH[à⁄[XKääà0‚	›[öXÿH€‹ÿH[HY⁄[òH⁄H⁄YYH[òHX⁄\⁄[€ôH8†%àXÿŸ]\ôH»ÿÿ\ù\ôH8†%H›]òH€›»HŸ][X[òH[à€‹ú€À[ÿ[[ô\ö[»H[[Ÿ[»X[ùX[Nà⁄BàHöXŸ]ô]òH›ô]òHÿ€‹úô\ôHôHÿ⁄YH\àõ›ò\õKHô[úò][\»HY⁄[òH»]ô]òH⁄pËà[ùö]]»HõŸ‹ò[[X\ôHHX[õ»]Y[»⁄H[€ÿX⁄›]òH\àõ‹‹ô€KÇÇãH
+äìH\›Y\òH€‹ôHHò\úòH[àò\‹€ÀH]Y\›»\òH[àYô]»õ‹›õÀääàHò\úòH0Í€€]ò]HBàK]öY]‹‹ùXõ›€X⁄[Í[H\›[ûòHúòH⁄pÏà€€ùõ»›ZHHY⁄[òH0Í[\Y⁄[ò]HH⁄pÏà⁄H⁄BàôYNàŸ\ùôH\ò⁄0ÍHHò\úòH[	⁄[ô\ö^ûõ»⁄Hÿ€‹úôHöXHH\ÿŸ\ôXòôHô\õXHHY]0Ëÿ⁄\õ[ÀàBà\›Y\òH][›ôHH›\‹ÿHZ\›\òHô[H›\‹ÿH\ô^ö[€ôK]Z[ôHÿÿ]]òHH›\‹ÿH€‹úô^ö[€ôHHBàò\úòHÿ[]òH[	ÿ[^ûòH[H\›Y\òKö[ô[ô»[àY^ûõ»[\›ÀÇÇàHYH€€õ»Y[ùX⁄H[	ÿ\ö]Y]XÿHH‹‹›Hô[H[ù[ûö[€öKH⁄H\›[ô›[€õ»\à	›[öXÿH€‹ÿBà⁄HHŸ\\òNàH\›Y\òH0Í\\ùH\ò⁄0ÍHH[ù[ÿ€»]X[€‹ÿH[à›ZH⁄Hÿ‹ö]ôKàÿ\Ÿ[HHõ›€öBàõ€à€€ù[õ»8†%õ€à\õ€õ»ô\‹›[òH\›Y\òKH€€ù\õH[õù[\ôXòôH[öX[õ»õ‹ö[»]X[ô»Ÿ\ùôKÇàZ\›\ò]»[à⁄õ€Z][HXÿ€‹ò⁄X[ô»[öY]‹‹ùö\⁄Xö[HHX[õŒàHö\‹€»€€àHò\úòBà[	⁄[ô\ö^ûõ»öXHÃå€€à[ù[ÿ€»[à[àÿ[\»Hù[›õ»ÇÇãH
+äëYH[[ò[Y[ùHô[»›\‹€»€Y\öYŸ⁄[»€€õ»YHõÿÿ⁄KHúòHYHõÿÿ⁄H⁄HòH[òHöYÿKääà[àŸ\\ò]‹ôH\⁄\›]òHY\òHÿ‹ö]»\àHY]0ËÿòY€X]H[Hÿ⁄YNàò[]òH[ùõ»[HYYÿKà›ôH›[õõ»H⁄[‹õöHôXŸY[ùKHõ€àúòHHŸ\‹⁄[€öH[⁄[‹õõ»pÓHôXŸ[ùK⁄H€€õ»úò][Bà\ŸY€ò]H[õ»‹»	ÿ[õÀà⁄Hÿ[[Z[òHHX][òHHòH[à[\›òHHŸ\òH0Í[ÿ\€»õ‹õX[KÇÇãH
+ä∞™’[ö\ôpÆ»YH\ÿ⁄\[ôH0Í[òH[ô[òKõ€à[àò\ÿ⁄[ò[Y[ùÀääà⁄Y\›»€€YH
+∞™‹‹‹⁄Xö[]0ËBà‹‹›\ôHHÿ⁄YH[à[Ÿ»H›\àY]\ôHYH[[ò[Y[ùH[ö]pÆ ã›[[Ÿ[»[€€X[ô»⁄Bà‹‹›HHŸY]Hô[Hõ‹‹›Kà]Y[»⁄HŸ\ùôH]ùô\õ»0Í⁄HHõŸ‹ò[[X^ö[€ôHÿ\XH⁄HYBà\ÿ⁄\[ôHò[õõ»ô[»›\‹€»⁄[‹õõÀH›H[à[Yõ€õ»ò\ÿ⁄[ò\ôH[òHÿ⁄YH\à\õ»0Í[àŸ\›¬à⁄HòH[ô›ö[ò]À\[ôH[]»Hõ€à\ÿ⁄XHöY[ùHÿ‹ö]Àà[òHöYÿH⁄HXŸH
+∞™ÿÿ[[Z[ò]NÇà[ú⁄Y[YHH[\›òpÆ à⁄HYŸŸH\à[ù\õÀ€‹ò]ùö]ôHH[àöXÿ\öXÿ[Y[ùÀY0Í\ÿ][Y[ùH⁄pÏà⁄BàöY[ôHÿ[ò]»HX[ô]»[€ÿX⁄ÇÇà
+äî›H›[H\ÿ⁄\[òHHõ€à›[[Ÿ[»[HŸ][X[òJäà\ò⁄0ÍHõ€à0Í[àò]»›H]Y\›BàŸ][X[òNà0™ŸòXÿ⁄[»[\›òHH⁄Hÿ[[Z[ò]H
+úŸ[\ôJàô[»›\‹€»⁄[‹õõÆ»0Í€€YH]Y[H\ú€€òH⁄Bà[[òKà[òH€€€õòHHõ€à[òHXô[HH€‹YNà	ÿXòö[ò[Y[ù»0Í[òHúôXÿ⁄XHH[òH\ÿ⁄\[òHBà[âÿ[òKH[òHXô[H\õY]\ôXòôHH\ôHH›\‹ÿH€‹ÿHYHõ€H[à\ô^ö[€öH‹‹›KÇÇà
+äí[[ù»[Xÿ]»0Í⁄HôHY⁄[ôHÿ‹ö]õ€õ»	Ÿ[[ò€»[H\ÿ⁄\[ôHH[òH€€H⁄YYBà	ÿXòö[ò[Y[ùÀääàŸ[ûòHôXÿ]^ö[€öKÿ[ò\ôH€HÿöY]]öH»ÿ[òŸ[\ôXòôH[à⁄[[ûö[»8†%BàYŸ⁄[‹ôHõ‹õXHH\ô]HH]K\ò⁄0ÍHô\‹›[òHÿ⁄\õX]HXŸH⁄H0Í›XÿŸ\‹€Àà[ô\‹⁄]‹ûBàö[YŸŸH€HXòö[ò[Y[ùHö[XHHÿ[òŸ[\ôHHHöX\XÿH‹»	⁄[úŸ\ö[Y[ùÀ\ÿ⁄X[ô»ÿY\ôBà]Y[H⁄H[ù[õ»H[òH\ÿ⁄\[òHõ€àpÓHŸ[^ö[€ò]Kàô\öYöXÿ]»[àõŸ^ö[€ôHÿÿ[NàÿŸ[¬à0™ÿ€‹úÿH[ú⁄Y[YHH[\›òpÆ»[[Ÿ[»[HŸ][X[òKÿ[ò]HHY⁄[òHÿöY]]öK	ÿXòö[ò[Y[ù¬à0Í[ò€‹òH0ÎÇÇãH
+äï[òHÿ⁄YH0Í[òHŸ\]Y[ûòK]Z[ôH	€‹ô[ôH⁄HpÏàÿ[XöX\ôKääà[à\Ÿ\ò⁄^ö[»ù[›õ»ö[ö\ÿŸH[àõ€ô¬à8†%0Í›ôH»⁄H›Hÿ‹ö]ô[ôÀHô\›H⁄]\›»€‹Î8†%XHŸ[ûòH[à[Ÿ»H‹‹›\õ»HõŸ‹ô\‹⁄[€ôBàHX⁄YH	€‹ô[ôH[à›ZH0Í›]Hÿ‹ö]KàYHúôXÿŸHXÿÿ[ù»[]€À[òH‹⁄^ö[€ôH\àõ€KÇÇà
+äìõ€à[àò\ÿ⁄[ò[Y[ù äã\àH›\‹ÿHòY⁄[€ôH[H\ÿ⁄\[ôNà[ùõ»[òHÿ⁄YH⁄H⁄Hÿ€‹úôKàò\ÿ⁄[ò\ôH€€ù[ôH[Ÿ\›»[»ÿ€‹úö[Y[ù»[HY⁄[òKH›H[à[Yõ€õ»⁄H\ôKàHŸ€öBàô\‹⁄[€ôH0Í[à‘’8†%	€‹ô[ôH›Hô[]Xò\ŸKõ€à€€»Hÿ⁄\õ[ÀH€‹ò]ùö]ôH[öXÿ\öXÿ[Y[ù¬à
+ô\öYöXÿ]ŒàôH\Ÿ\ò⁄^öK[õ»‹‹›]»[à›KöXÿ\öXÿK	€‹ô[ôH0Í]Y[»ù[›õ KÇÇàHúôXÿŸH⁄Hò\ÿ€€ô€õ»›ôHõ€à[õõ»›ôH[ô\ôH8†%Hö[XHõ€àÿ[K	›[[XHõ€àÿŸ[ôH8†%[ùôXŸBàH\‹Ÿ\ôH\ÿXö[]]Nà[àõ›€ôH‹[ù»[à[òHö[HHYHŸ[XúòHõ›ÀàH›H[òHÿ⁄YH€€à[Çà€€»\Ÿ\ò⁄^ö[»õ€à€€\Z[€õ»Yôò]ÀÇÇà
+äì»ÿÿ[Xö[»0ÍHYH‹⁄^ö[€öKõ€à[òHö[ù[Y\ò^ö[€ôKääà0‚Hÿ‹ö]\òHpÓHXÿ€€H⁄HXŸH[àô\õÀHõ€àpÏàÿÿÿ\ôHöY⁄HH›ZHõ€àH0Í›]»⁄Y\›»öY[ùKÇÇãH
+äïô\öYöXÿHH\ú⁄\›[ûòK⁄Y\›H[ú⁄Y[YH[»‹‹›[Y[ùÀääàõ›ò]»›[	ÿ\Xÿ^ö[€ôHô\òNÇàYŸ⁄][ùHYH\Ÿ\ò⁄^öHHYHŸ\öYK⁄Hÿ[XöX]Hö\]^ö[€öH
+8°§åLäKÿ\öX€»
+å8°§éãJKôX›\\õ¬à
+L8°§çJKõ€YH[	Ÿ\Ÿ\ò⁄^ö[»Hõ›N»öXÿ\öXÿ]HHY⁄[òHHô\õÀ]»0Í[ò€‹òH0Îà[€€[Y[ù¬à[€ÿX⁄Hö[ôHŸY]H\òHY0Í⁄pË	›[[XH€‹ÿH⁄H›XÿŸYH8†%‹»⁄HHÿ⁄YHH[\\ò]»Bàÿ\öX⁄Hô\öHH‹»⁄H	ÿ[[ò[Y[ù»0Í[ùò]»ô[»›‹öX€»8†%Y0Í›Xõ‹ô[ò]»ZH]Bà⁄[‹õò[Y\öNàŸ[ûòHùYŸ]HŸY]H⁄H⁄]YH€€][ú]YK⁄H0Í	€‹ô[ôH⁄]\›»úòHHYH€‹ŸKÇÇãH
+äí[õÿÿ€»[€ÿX⁄€›»[òHÿ⁄YH‹^öXHHõ‹öHöY€KH[ÿ\›H›[H€€€õòKääà[àô\Ÿ]^ûô\òHHX\ô⁄[öHH]»[ÿ›[Y[ùÀ]Z[ôH	ÿ]ùö\€»õ‹‹€À0™‹ö\õ›òpÆ»H0™ÿ€€YH›»[ô[ô¬àö[õ‹òOÆ»⁄Hÿÿÿ]ò[õŒàôH€€X[ôH]ô\ú⁄H⁄HŸ[Xúò]ò[õ»[àõÿÿ€»€€Àà[\›Xÿ€»0Í[àÿ\à›[H€€€õòHHõ€à[àX\ô⁄[ôH›ZHöY€H\ò⁄0ÍHHöY€H€€õ»H]X]õ»\HH€€\Z[€õ»HYHBàYHHŸX€€ôHH€‹ÿH0Í›XÿŸ\‹€»8†%]X[[ú]YHX\ô⁄[ôHÿ‹ö]»›H[õ»\ÿŸ\ôXòôHÿ€‹\ùH[òH[Bà€€Xö[ò^ö[€öKàZ\›\ò]ŒàHMàHLà^[HéHçÇÇãH
+ä∞™–[[ò[Y[ùHôY⁄\›ò]pÆ»[ùòHô[Y[ùKXÿÿ[ù»[»›‹öX€ÀääàHY⁄[òH\⁄\›]òHHŸ[\ôHBàõ€à\òH[àô\‹›[àY[ùNà⁄H⁄H\úö]ò]òH€€»[Hÿ⁄YH[	›[[XHŸ\‹⁄[€ôH›[H€YKà⁄Bà€€Yÿ]òH›ò]òHH⁄HŸ\òÿ]òHHõ‹öH[[ò[Y[ùHô[ÿ\‹Ÿ]»õ›ò]òH0™‹›‹öX€»[[ò[Y[ùpÆÀà[ùò]òKHôY]òH€€[ù»H[\›òKÇÇàH⁄Xÿ€€YHYHõ€ZHöX⁄[öHõ€à⁄H\›[ô›[€õ»H€€K⁄X\ÿ›[òH[HYHY⁄[ôHXŸHY\‹€»[à[òBàöYÿH€‹ÿH€€ùY[ôH
+äôH›ôH›H	ÿ[òHY]0Ë
+äã€€à[à€€Yÿ[Y[ù»[à\›Nà€H[[ò[Y[ùBàôY⁄\›ò]H€€õ»€‹úŸHHÿ[[Z[ò]H€€à\‹€Àúô\]Y[ûòHH‹òYöX€Œ»»›‹öX€»€€õ»HŸY]HBà[\›òH€€àÿ\öX⁄Kõ›HH€€[Y[ùH[€ÿX⁄ÇÇãH
+äëYH[[ò⁄HY€H›\‹⁄H[[ò[Y[ùH\ò[õ»[õ»Hõ‹Œà0Íö[X\›»»›‹öX€Àääà0™‘›‹öX€¬à[[ò[Y[ùpÆ»YŸŸH⁄pËHYHXô[H[à[òHSíS”àS8†%ŸY]HH[\›òHH]]ö]0Ë[\‹ù]Kà[à‹ô[ôHH]K€€àHY\XÿHH⁄pÏà⁄H0Í[ú⁄Y[YHòXÿ⁄X]»]ZHH\úö]ò]»H›ò]òH8†%BàY⁄[ò]òH[à[Ÿ»\ÿ]ÀàHY⁄[òH0™–]]ö]0Ë0Æ»\òH[òHŸX€€ôHö\›HY€H›\‹⁄H[[ò[Y[ùH€›¬à[àŸX€€ô»õ€YK€€àH›[⁄Hö[öHH[›[»Y⁄[ò]‹ôNà]X[[ú]YH[HYH⁄H\ö\‹ŸKô\›]òHBà⁄YY\ú⁄H€‹ÿH€€ù[ô\‹ŸH	ÿ[òKÇÇàöXHHõ›HH[[ò€À[›[»[\]K[úò[[Y[ù»[HöY⁄KX›]ö]TYŸX
+⁄H\òHBàÿÿ]€H[Y⁄[ò]‹ôJK€›[ùH\›[ò›‹‹ùÿ›[ô\‹⁄]‹ûKH]Z[ôX⁄HöY⁄HH€‹KÇàô\›HÿX›]ö]Y\Àﬁ⁄YX[]Y€[»€€à[‹òYöX€»HHõ€ôNà0Í⁄pÏà⁄H€€»]Y[HY⁄[òHòKàY0Í›ôH»›‹öX€»ö[X[ôKàô\‹›[òHXô[HHô\‹›[òH€€€õòH€€õ»›]Hÿÿÿ]H8†%Ÿ\ùõ€õ»]Bà[»›‹öX€ÀÇÇà
+äê[ò⁄HHõÿŸHHY[ùH⁄H]ô]õ»YŸ⁄][ù»ÿ⁄H‹ôHö[XHŸHôHòJäãHò[HH[òH\ôH\ò⁄0ÍBà\⁄\›]òNà]ô]õ»Yôô\õX]»⁄H»›‹öX€»[‹›ò\‹ŸH€€»H[\›òKöY[ô€ZH[]€»H[ÇàôXÿ⁄[»\⁄»[ùôXŸHHYŸŸ\ôHH]Y\ûKà\òHò[€ÀàH€‹úô^ö[€ôH⁄]\›Hõ€à\òH[òHõÿŸH[àpÓKà\òH[òHY⁄[òH[àY[õÀÇÇãH
+äë€H]ô[ùHH›ò]òHò[õõ»[à[òH€ŸH›HXô[Kõ€à[à[à^X›]‹ãääàò]»H[âÿ[ò[\⁄NÇà0™ÿŸ[ù»][ùHö[ö\ÿ€€õ»H[[ò\ú⁄HH›ò]òH⁄X[XH[õ‹›õ»[ô⁄[ù€‹ÿH›XÿŸYOÆÀàBàö\‹‹›H›[Hô[ÿ⁄]0Ë\òHò\‹⁄X›\ò[ùH8†%[ŸXö€⁄»ÿ‹ö]ô]òH[òHöYÿHHö\‹€ô]òK	ÿ\õ€Çàò[[ù]òH8†%XH	⁄[\‹ù^ö[€ôHõ€à€‹ò]ùö]ô]òH[HòYôöXÿKÇÇà	Ÿ^X›]‹à\òH€‹ôOLãX^Lã]Y]YONàYX⁄H]ô[ùH[àõ€À	›[ôXŸ\⁄[[»öYö]]]»Hÿÿ\ù]¬à€€à[àÿ\õö[ôÀàH[€€»H‹ò^öXH\òH	€‹ô[ôNàH⁄X]ôHHY\XÿHô[ö]òHÿ‹ö]H
+äúö[XJäÇàHXÿ€Ÿ\ôK]Z[ôH[ö[ùö[»H›ò]òH8†%›\‹€»€‹úÀ›\‹ÿH⁄X]ôH8†%ô[ö]òHöX€€õ‹ÿ⁄]]»€€YBà‹[€ôHHù]]»öXH[ò⁄HZKà	ÿ[[ò[Y[ù»õ€à\úö]ò]òHpÓKHõ€à…Ÿ\òH[à\úõ‹ôHBàYŸŸ\ôNà…Ÿ\òH[à⁄[[ûö[Àà[àpÓK[àö[\ÿ⁄[»›HòZ[ÿ^H\ô]òH]»⁄pÏà⁄H\òH[àõ€ÀÇÇà
+äìH€ŸH0ÍHXô[H⁄H…Ÿ\òH⁄pËääàõ›öY\óŸ]ô[ùÿ€Y]HH\‹Ÿ\ôH[òHöXŸ]ù]HH]ô[ùBà[à]õ‹õŒà›]\ÿ][\ÿô^ÿ][\ÿ]à[ŸXö€⁄»ÿ‹ö]ôHHö\‹€ôHå»[à€\Çàô[ôH]X]õ»öY⁄HŸ€öHYX⁄HŸX€€ôH€€àì‘àTUH““T–“—QHH]õ‹òHù[‹öH[BàöX⁄Y\›HH›ò]òKàŸH[õÿŸ\‹€»][‹ôKHöYÿH0Í[ò€‹òHSëSëÿH‹õòH\⁄Y⁄Xö[HH€€H8†%à⁄H0Í\ÿ][Y[ùH⁄pÏà⁄H[òH€ŸH[àY[[‹öXHõ€àpÏàò\ôKÇÇà
+äìöY[ùHòXòö]TJäãHò[HH[òHÿ‹ö]ô\ôH\ò⁄0ÍHõŒà0Í»›\‹€»YXÿÿ[ö\€[»⁄H€H[\‹ùëíUà\ÿ[õ»HŸ[\ôH]ZK]Z[ôHõ€à[ùõŸXŸHöY[ùHHù[›õ»H[ô\ôH[àYYKà[àúõ⁄Ÿ\àYŸ⁄][ôŸBà[àŸ\ùö^ö[»
+[H\‹€öXö[]0Ë€ŸHZH[‹ùK‹ôY[ûöX[K[€ö]‹òYŸ⁄[Àõ€]JH\à[Çàõÿõ[XH⁄H[à‹›‹ô\»ö\€€ôKH]ô[ùHHö\‹‹›H⁄]\›H[⁄[‹õõ»[à›ZHH€€ú›[X]‹öH€€õ¬àYH»	⁄[\‹ù0Í[â›[ö]0ËH\ﬁHŸ\\ò]Kà…Í[ò⁄H[à]»⁄Hô\‹›[òH€ŸH[òNà›ò]òH0ËàŸ[ù»⁄X[X]HŸ€öH]Z[ôX⁄HZ[ù]K]Z[ôHŸ[ù»\úö]öH[ú⁄Y[YHò[õõ»‹[X]H€€][ú]YH8†%]X]õ¬àŸ€öHYX⁄HŸX€€ôH€€õ»ô[ù\]X]õ»[Z[ù]À⁄H€X[\ÿ€€õ»[òHòYôöXÿH[àÿ⁄HZ[ù]H›[ô¬à\ô⁄H€›»]Y[[Z]KÇÇà
+äí[[ù]]õ»⁄H€€ùHY[ùôH⁄Hô[ôHHöYÿJäãô[H›\‹ÿH\›ù^ö[€ôKHHõ‹‹⁄[XHÿÿY[ûòBàöY[ôH‹‹›]HH[àZ[ù]Œà0Í[ÿ[ôHH›X\ôXKŸ[ûòHö\€Ÿ€õ»⁄Hô\‹›[õ»Xÿ€‹ôÿHHöY[ùKàŸBà[]õ‹ò]‹ôH‹\ö\ÿŸKHöYÿHöY]ô[ùH\⁄Y⁄Xö[HHÍKÇÇàÿ[òŸ[^ö[€ôHHô]õÿÿH[€€úŸ[ú€»ô\›[õ»[[YYX]Nà€€õ»Yôô\õX^ö[€öHÿÿ[H›[õ‹›õ¬à]Xò\ŸK€‹›[õ»YH]Y\ûKH	–THY‹ôY[Y[ù0Ë‹ôH\à[òHÿ[òŸ[^ö[€ôH8†%õ€à0Í[òH€‹ÿHBàò\à\[ô\ôHH[òH€ŸH⁄H⁄H›ù[›KÇÇãH
+äî\ò⁄0ÍH[à€\àHõ€à[à\ÿ€€»›[HXô[Kääà€X[ôH⁄]\›KHHö\‹‹›HY\ö]HH›\ôBàÿ‹ö]NàH€ŸH⁄H[ù\úõŸÿHŸ€öHYX⁄HŸX€€ôKõ€àöY[ôH›ôY€X]Kà	ÿ[\õò]]òH\⁄\›HY0ÍàT’Sã”ì’QñXH‹›‹ôT‘S8†%⁄Hÿ‹ö]ôHõ›YöXÿK⁄H\ÿ€€HY[ôH[òH€€õô\‹⁄[€ôH\\ùH8†%Bàõ€à0Í›]HÿŸ[H\àôH[›]öKàY[ôHÿÿ›\]H[òH€€õô\‹⁄[€ôH[€€[à\õX[ô[ûòKàBàõ›YöX⁄Hõ€à€€õ»\ô]õ€NàŸH	ÿ\ÿ€€]‹ôH0Í\ÿ€€õô\‹€»[à]Y[[€Y[ùÀ]Y[Hõ›YöXÿH0Íà\úÿK]Z[ôHŸ\ùôH€€][ú]YH[à⁄\õ»\ö[ŸX€»HôX›\\õ»H⁄H⁄Hö]õ›òH€€àYHYXÿÿ[ö\€ZHBàX[ù[ô\ôH[ùôXŸHH[õÀàHõ€à⁄H›XYY€òHöY[ùHH\òŸ\Xö[K\ò⁄0ÍHYX⁄HŸX€€ôH€€õ¬à[ùö\⁄Xö[HXÿÿ[ù»ZHZ[ù]H⁄H›ò]òH[\YYÿHHX[ô\ôH	Ÿ]ô[ù»‹»⁄H	ÿ]]HHÿ[ò]¬à	ÿ[[ò[Y[ùÀÇÇà
+äî]X[ù»€‹›H⁄YY\ôHHù[› äãö\›»⁄H0ÍH\ùH⁄H0Ëò\›Y[»H›X\ô\õNà[òH]\òH›Bà[à[ôXŸH
+äú\ûöX[Jäã⁄H\⁄\›H€€»›[HöY⁄HSëSëÿà]X\⁄HŸ[\ôH€€õ»ô\õÀ]Z[ôH0ÍBàÿÿ[ú⁄[€ôHH[à[ôXŸHù[›»8†%ZX‹õ‹ŸX€€ôKççõ€H[⁄[‹õõÀà0‚»›\‹€»€€ù»⁄HôYŸŸHBà€ŸHY€H[\‹ùëíU⁄H⁄\òHHŸ[\ôHH⁄[ú]YHŸX€€ôH›[H›\‹ÿH›ù]\òH
+[\‹ù⁄õÿúÿàì‘àTUH““T–“—Q[àÿ⁄Y[Y
+KàYH€ŸK[à€€»YXÿÿ[ö\€[Œà]Y[»⁄H⁄H[\\òH›Bà[òHò[H\à	ÿ[òKÇÇãH
+äí[õ€[YHŸ][X[ò[H\òHÿ⁄XXÿ⁄X]»\ò⁄0ÍH	ÿ[^ûòH\\ù[ô]òH[H€€€õòKõ€à[Bàò\úôKääàŸ[ù‹Ÿ\‹ÿ[ùH^[\à]»8†%ò\úôHpÓH]X⁄]H8†%€€àHò\úôHHô[ô\ú⁄H]Y[»⁄Bà]ò[ûò]òKàZ\›\ò]»[àY⁄[òNàH]X⁄]HôHÿÿ›\]ò[õ»LàH[Hò\úôHôHô\›]ò[õ»MKHô[Bàö\›H\à\ÿ⁄\[òK›ôH€›»Ÿ€öHŸ][X[òH⁄H€€õ»ôH\òŸ[ùX[HHôHò[‹öK[‹òYöX€»⁄BàöYXŸ]òHH[òH›ö\ÿ⁄XH€‹òHY^ûòHÿ⁄\õX]HHù[Y\öKàY\‹€»Hõ€òH[Hò\úôHHH›XBà[^ûòH
+⁄Hö\‹ÿ]HHMã€€YHHò\úôHZHŸ]H⁄[‹õöJHHH]X⁄]Hô[ô€õ»]Y[»⁄HŸ\ùôBà‹õÀ€›Œà[òHò\úòH[Ã	H0Í\‹ÿ]HHŒ^[HçÀàH]X⁄]H€€õ»\›»HYŸŸ\ôKHò\úôH[à\ŸY€õ»H€€ôúõ€ù\ôH8†%H]X[ù»0Íà[»[\ŸY€õ»õ€à»‹‹€€õ»X⁄Y\ôHHöY⁄HH\›»⁄H€H›[õõ»€›ÀÇÇãH
+äï[õ»ÿ‹ôY[ú⁄›H[[ò[Y[ù»ô[H⁄]öXŸ]ôHù[Y\öKõ€à[òHY\ÿÿ[XKääà[ÿ\öXÿ[Y[ù¬à…Ÿ\òH⁄pË»X[òÿ]òH	⁄\›ù^ö[€ôKHŸ[ûòH\›ù^ö[€ôH[[Ÿ[»òXŸ]òH]Y[»⁄H€H\òH›]¬à⁄Y\›ŒàYHúò\⁄H›H€‹ÿH⁄HôYKà0™’ôY»»ÿ‹ôY[ú⁄›H[òH€‹úÿHH€pÆ»õ€à0Í[à[[ò]‹ôKÇÇà‹òK]X[ô»	⁄[[XY⁄[ôH0Í[à[[ò[Y[ùÀ[€ÿX⁄õ€Z[òHH⁄YúôH8†%\›[ûòK\‹€Àúô\]Y[ûòBàYYXHHX\‹⁄[XK\€]ô[ÀÿY[ûòK\ûöX[KŸ\öYHHÿ\öX⁄H8†%XŸH€‹ÿH⁄Y€öYöXÿ[õ»[ú⁄Y[YHBà⁄]YH€€à[òH€‹ÿHHò\ôHHõ‹‹⁄[XHõ€Kà[]»[Hö\‹‹›Hÿ[HH€€úŸY›Y[ûòH
+Là⁄Ÿ[àHÿ\ò]\öH\ò[õ»\ò]H›HYHúò\⁄JKà\à]»[ô\›»ô\›[õ»YHúò\⁄Nàõ€à0Í[òBàXŸ[ûòH\àÿ‹ö]ô\ôH[à[XH›[Hõ›Ÿ‹òYöXHH[à⁄[õÿÿ⁄[ÀÇÇà
+äìHôY€€H⁄H€€ùHpÓH[H[ôNà[òH⁄YúòH⁄Hõ€à⁄HYŸŸHõ€à\⁄\›Kääà[à\‹€»[ùô[ù]¬à[ùõ»[òHö\‹‹›H⁄HŸ[XúòHX€öXÿH0Í[[Ÿ»pÓHò\Y»Hò\à[[ò\ôHX[H]X[›[õÀY0Íà[ò⁄H	Ÿ\úõ‹ôH⁄H[à[Ÿ[»€€[Y]HpÓHõ€[ùY\öK\ò⁄0ÍH[òHö\‹‹›H€€\]HŸ[XúòHŸ[\ôBàZY€[‹ôHH[òH€€à[àùX€ÀÇÇãH
+äï[òH€€H]\òH[HŸ][X[òKY0Í]Y[H›Y€HÿöY]]öKääàŸHâŸ\ò[õ»YKô[H›\‹ÿBàÿ\ùHHH›»öY⁄HH\›[ûòNà0™⁄ZHÿ[]»]X[€‹ÿKXHŸZH[ò€‹òH[à[\Œàô\›HHŸY]HBàH⁄[‹õõÆ»€‹òH0™€HŸ][X[òH0Í€€\]K]»[ô\›»0Í[àpÓpÆÀàŸY€ò[]HŸ\ò⁄X]H[ùò[XôKÇÇàõ€à\ò[õ»[àùY»Hÿ[€€Œà\ò[õ»YHÿ[€€H]ô\ú⁄K]HHYH€‹úô]H›H€X[ôH]ô\úŸKÇàH›ö\ÿ⁄XH€€ù]òHH
+äúöY⁄H[ÿ[[ô\ö[ äà8†%Ÿ]H€€€õôK[òH‹[ùH\àöYÿH8†%HHöYÿBà[H€Y[öXÿHô\›]òH\\ùN»Hÿ\ùH€›»€€ù]òH€H
+äõÿöY]]öHŸ][X[ò[Jäà⁄H	ÿ]]Bà⁄H0Í]ÀH]Y[H\ò[õ»òYŸ⁄][ùKà[òH€‹úÿH‹‹›]HH⁄[›ôY0ÎH€Y[öXÿHõ€\H[òHöYÿHBàŸ[ùòH[àÿöY]]õÀ]Z[ôH€€»[òH[HYH›]òH\‹Ÿ\ôH[ô\ô]ÀÇÇà0‚]Y[H›Y€HÿöY]]öKH	⁄HÿŸ[H	ÿ]]Nà
+∞™Í€‹úô]»]Y[»€›Æ ãà[€€ù»[BàöY⁄Hõ€à0Í›]»\ÿ]]ò]À0Í›]»€»8†%ŸYZ–]Q€[òŸXY\‹€»‹ùH€€»H€€€õôKHBàÿ[\H€ôX[õôYZ\‹ŸYô[XZ[ö[ôÿ^\”Yùõ€à\⁄\›€õ»pÓKà[àŸX€€ô»[Ÿ»Bà⁄]YXÿ\ôHHŸ][X[òH\ÿ⁄X]»[àö]H0Í[àŸX€€ô»[Ÿ»H€€ùòY\ú⁄KHÿ\ôXòôH‹õò]»[ÇàY⁄[òH[Hö[XH\ú€€òH⁄H»õ›ò]òH⁄pËÿ‹ö]ÀÇÇà[ô\ô]»›Hô[Hÿ\Ÿ[H€€õ‹ô[õ»€€‹ò]À€›»H€€€õôK\ò⁄0ÍH0Í0Î⁄H0Í›]¬à⁄Y\›»H\ÿ⁄X\õŒ»HŸ]H€€€õôH€€ù[ùX[õ»H\ôH€‹ÿH0Í›XÿŸ\‹€»[à]X[H⁄[‹õõÀà]Y[¬à0Í[à
+äúôY⁄\›õ äãõ€à[à⁄]Y^ö[ÀHHYH€‹ŸH‹‹€€õ»€€ùö]ô\ôKÇÇãH
+äìHYHÿ\Ÿ[H[ÿ\öX€»€€ô]öY€õ»HöY⁄H[H‹öY€XH
+›Xô‹öY
+KääàH⁄YúôH\ù]ò[õ»Bà[^ûôH]ô\úŸH\ò⁄0ÍH0™‘UQT’H—USPSêpÆ»›H›H[òHöYÿHH0™–îïP“PUHSàSSêSQSïÆ»›HYKHBà⁄YúòH€€Z[ò⁄X]òH›ôHö[ö]òHH›XH]X⁄]Kà[âÿ[^ûòHZ[ö[XHHX[õ»›[	Ÿ]X⁄]Hÿ\ôXòôBà›]HÿòY€X]H[Hö[XHòY^ö[€ôNà€€à‹öY][\]K\õ›‹Œà›Xô‹öYHöY⁄HHX⁄YHBà‹öY€XHXYôHHò[€€õ»\à[ùò[XôKà\à]Y\›»Ÿ€öHÿ\Ÿ[HH\ÿ][Y[ùHôHöY€H8†%]X⁄]Kà⁄YúòKYYH8†%H\à]Y\›»[YYH0Í[à€€ù[ö]‹ôNà]Y[»⁄H⁄H›H[ùõ»ÿ[XöXK[ù[Y\õ¬àHöY⁄HõÀÇÇà€›»H\òŸ[ùX[Hô\›H
+äù[òHöYÿH€€JäàH[ô\›»òHY]õ»H0™ŸH[ôH∞ÆÀ»›\‹€¬à€€ùõ€»[H\›HZH\›Nà⁄[ú]YH\ÿ⁄\[ôH[ò€€€õò]Hô[ô]ò[õ»]Y[Hÿ\Ÿ[HôHõ€BàpÓH[HH]Y[HXÿÿ[ùÀàHöYÿH[à]öY[ûòH0ÍHö[XHô[	€‹ô[ôH⁄H	ÿ]]HH]»[Bà›YH\ÿ⁄\[ôKõ€à]Y[HpÓH[ôY]õ»8†%[òHöYÿH⁄Hÿ[XöXH\ÿ⁄\[òHH[à⁄[‹õõ»[	ÿ[õ¬àõ€à0ÍYŸ⁄Xö[HH€€»	€ÿÿ⁄[ÀÇÇãH
+äï[òH€€H[^ûòH\à]HHò\úôNàMà^[ääà[õ€[YHŸ][X[ò[H\òH›]»‹ù]»HMà\àõ€àô\›\ôHÿ⁄XXÿ⁄X]ÀHH]Y[[ù»\òH[\ŸY€õ»pÓH[»[HY⁄[òKà[öYô\ö[Y[ù¬à	⁄H]»	ÿ]]Nà0™ÿYY›X[H[	ÿ[^ûòHZH[⁄H[[ZHŸ]H⁄[‹õöpÆÀ⁄H€€õ»MàHŸ[\ôKÇÇàHH›\‹ÿH[ŸYöXÿHH⁄]\€»[àYô]»ô\õŒàúŸ\‹⁄[€ãXò\úÿö\‹ÿ]òH	ÿ[^ûòH›[à
+äò€€ù[ö]‹ôJäà
+Lå
+HY[ùôH	ÿ[^ûòHô\òH›]òH›[Hò\úòH
+M
+K]Z[ôHô[ùH^[\ÿ⁄]ò[õ¬à[	ÿ[»H€‹ö]ò[õ»[€€X[ô»0™‘—QUHTà—QUpÆÀà	ÿ[^ûòH\\ùY[ôHH[òH€‹ÿH€€KH‹òBà0ÍHò\úòKÇÇãH
+ä∞™—\‹[ôpÆ»]ô[ùH0™‘öYX⁄pÆÀääà[à€€X[ô»XŸH€‹ÿH›XÿŸYHHô[Y\õÀõ€à[à⁄H›]»⁄Bàõ›òNàYH]X⁄]HH[õŸ€[»H›[HôHò\ÿ€€ôH[òK€€IÍ⁄pË\à0™ŸH[öH0Æ»ZH\›KÇÇãH
+äì	ÿ[ô[»0Ë[à€€»]X[ô»ö[ö\ÿŸHH\ŸY€ò\ú⁄KHHÿ⁄[ù[HŸHôHò[õõÀääà[€€»0Í[òBàÿÿ[H[âH›[‹ù\»ZHôHŸ\ò⁄H8†%õ€à[àÿ[Xö[»Hò\ò⁄0ÍHH[ô⁄^ûòH[ò]YŸ⁄[¬à
+ŒKäH0ÍH⁄\ò€€ôô\ô[ûòHH[àòYŸ⁄[»åàÿ[€€]HHX[õ»Hÿ[XöX\ôH[òYŸ⁄[»\ŸY€ô\ôXòôBà	ÿ\ò€»›[	ÿ[ô€€»ÿòY€X]Àà\ùHHã\À⁄[Íô[»›\‹€»\›[ùHZHòYŸ⁄KÇÇàHÿ⁄[ù[H›ô]ò[õ»YY›X\ú⁄H[ù[›õ»òYŸ⁄[»\àõ€àö[ö\ôH€›»	ÿ[ô[Œà[‹ù\»[ù\õ»⁄Bà[\ôÿH[MâH]‹õõ»[Ÿ[ùõ»\à]HH\ò]K]Z[ôH⁄H[€ù[ò[õ»Y[ùôH⁄H‹[ô€€õ»8†%à⁄H0Í[ò⁄H€‹ÿH\›[ô›YH[àù[ÿ€»	ÿ\ùYöX⁄[»H[òHX€‹ò^ö[€ôH⁄H€€\\ôHH‹\ö\ÿŸKàHò\ŸBàZHòYŸ⁄H0Í\‹ÿ]HHLLŒHHLMà\ò⁄0ÍH[€€[»[€€»[õ‹ô»\›\õõ»\úö]òHHMÇÇãH
+äìHô\ÿH\àò\ÿ⁄[ò\ôH[òHŸY]H›HH\›òKääà
+∞™“H€€X[ôH\à‹‹›\ôHH⁄[‹õöH]õ€õ¬à›\ôHH\›òHõ€àH⁄[ö\›òK∞Æ à0‚[ò⁄H[]»›H›ZHHY]€õ»H\›Hö[‹ô[òXö[HZBà[Yõ€öK]Z[ôH0Í›ôH[à€XŸHHŸ\òÿH⁄pËÇÇà‹‹›]Hô[ÿ›[Y[ù»Hõ€à€€à‹ô\òàHöYÿH[	ÿYŸ[ôHòHHÿ\»]X[ô»0™ŸŸ\›\ÿ⁄pÆ»⁄H\ôKàH[à‹ô[ôHö\⁄]õ»]ô\ú€»H]Y[»[ÿ›[Y[ù»]úôXòôHX[ô]»Hô\ÿH‹»[€‹ú»\\ùÀà⁄[ÍH€€H›H[òHŸX€€ôHöYÿKàô\›H€€][ú]YH
+äô‹»Hÿ\Ÿ[HH‹[ùJäã\ò⁄0ÍH[à€€Xö[ò]‹ôHò›X\ôH€€»[à]ò[ùHY0Í]Y[Hÿ\Ÿ[HY\ö\ôH0™ŸŸ\›\ÿ⁄pÆÀàZ\›\ò]Œàô\ÿHBàÃL8†$ÃÕà›H[òHöYÿH⁄Hö[ö\ÿŸHHÕLÀÇÇàô[	€ÿÿÿ\⁄[€ôHH[ù[öH€€õ»\‹ÿ]H[X\ö›\H[àéòôYõ‹ôX€€YH⁄pËòXŸ]òHHô\ÿH[Bàõ‹‹›Nà[€€ù[ù]»H[õ»Ÿ]YÀY[[Y[ù»õ€àòH\ùH[ÿ›[Y[ùÀ]Z[ôH€›»[]»õ€Çà…Í\›»⁄H[òHô\‹⁄[€ôH[ôÿH‹‹ÿHŸ[^ö[€ò\ôH8†%[Ÿ\›»⁄H\ö]òH0™–€‹XHŸ\òÿH€€Çà€€Ÿ€pÆ»€‹òHHŸ][X[òHY[ùôH[ò\ÿ⁄[ò[Y[ù»[ô]òH]ò[ùH€›ÀÇÇãH
+äìHŸ]H€€€õôHX€€õ»[ò⁄H]X[ùH⁄[€Y]öH€€õ»ô]ö\›Kääà
+∞™”ô[H€‹úŸH⁄HòHY\‹€»]X[ùBà€H€€õ»ô]ö\›K∞Æ à0™–€‹úÿpÆ»[X\ùY0ÎH0™–€‹úÿpÆ»H€Y[öXÿH\ò[õ»H›\‹ÿH\õ€H\àŸ]Bà⁄[€Y]öHHô[ù[õÀHH€€€õòHõ€à]ô]òH[Ÿ»H\›[ô›Y\õKÇÇàô[ô€€õ»
+äú€€»[õŸ‹ò[[XJäéà[à[[ò[Y[ù»ôY⁄\›ò]»XHõ€àõŸ‹ò[[X]»õ€àH[òHô]ö\⁄[€ôBàH[‹›ò\ôKH[ùô[ù\ô€Y[ôH[òHõ‹úôXòôH\ôHÿ‹ö]ô\ôH€›»0™–€‹úÿpÆ»[òH⁄YúòH⁄Hô\‹›[õ»BàX⁄\€Àà€€[X]H]X[ô»[à⁄[‹õõ»‹ùHYHõ€HH›\‹ÿH\ÿ⁄\[òK\ò⁄0ÍHH€€€õòH0Í[òHöYÿBà\à\ÿ⁄\[òHH	ÿ]]HHò\∞Ë[ùò[XôKàHõ‹õX]^ö[€ôH0Í]Y[HH[õôYŸ\‹⁄[€ïöY]ÿà8†%0™ÕÆ»]X[ô»0Í€ôÀ0™ÕÀpÆ»]X[ô»õ€à»0Í€€à[Ÿ\\ò]‹ôH[H[ô›XHH⁄H›X\ôH8†%ô\ÿBà[àô\›]»[ùôXŸH⁄Hö\ÿ‹ö]KÇÇãH
+äí[‹òYöX€»[\€»0ÍH[ùH[ö]HH[òH[ôXK›H[à\‹ŸH⁄HŸY›YH	ÿ]]Nà0¨LLŸ»[\€¬à]X[K€€à[òHöYÿHŸ€öHãKääà
+∞™”õ€àHŸ[ú€»€‹Î∞Æ à\ò[õ»€€€õôH[H]X[ù»[‹›»[H]\òHúòHHpÓHYŸŸ\òHBàHpÓH\ÿ[ùH[Hö[ô\›òNà€€àôH\ÿ]H[ùõ»Y^ûõ»⁄[»\ŸY€ò]ò[õ»[òH€€€õòHY[òK[òBàpÓH[HH[à[ﬁûöX€€ôK⁄[Í[à‹õ€»⁄Hõ€à…Í›]ÀÇÇà
+äì	ÿ\‹ŸH0ÍH€‹›[ûòH[H[ŸYöXÿKH⁄H€€õ»õ€]HôH⁄\öKääà\ù]òHHô\õ»8†%ö[XBàö\‹‹›HH[à‹òYöX€»[›ZH\‹ŸH⁄H][›ô]òH€€àH]\ôH8†%Hô\õ»0Í[à\€»⁄Hô\‹›[õ»KÇà⁄H8†$ÃL⁄H\à⁄HôH\ÿHà€€õ»[ò€‹òH]X\ò[ùH⁄[HHöY[ùH€›»H[ôXKà‹òHŸY›YBà	ÿ]]Nà
+∞™›[õ»ÿÿ\ù»HLMHŸ»H
+ÃMHŸ»[\€»]X[H\úõ›€ô]»[\€»[ù\õ»pÓHöX⁄[õ¬à
+\»[»àŸ»YYX[òH[Z]Hò\‹€»çH[»MJpÆ ãH›Xö]»‹»
+∞™ÿ[ûöH0¨LLŸ»€€àÿÿ\ùHBàãHŸÆ ãà[Ÿ[ùõ»[\ŸY€õ»0Í›ôH›H	ÿ]]KHHô[ùH⁄[H]‹õõ»€€õ»	⁄[ù\ùò[»[Çà›ZH[òH\ú€€òH⁄H][›ôH]ùô\õÀÇÇà
+äìHYYX[òH0Í\úõ›€ô]HZHYX⁄Kõ€à[⁄[ äãY0Í]Y\›»H[ô\ôHô\õ[»	ÿ\‹ŸNà›H[Çà\úõ›€ô[Y[ù»[⁄[»H›\‹ÿHŸ][X[òHô\úôXòôH\ŸY€ò]H€€ùõ»öY⁄H]ô\úŸHH[òHX][òBà[	ÿ[òKHYHÿ⁄\õX]HH[à⁄[‹õõ»H\›[ûòHõ€àÿ\ôXòô\õ»€€ôúõ€ùXö[KàHöY⁄H[ùôXŸBà€€õ»Ÿ€öHãH8†%õ›ôH[à]À€€àHYYX[òH\ÿ][Y[ùH›H]Y[HHY^ûõ»8†%\ò⁄0ÍHHYX⁄HôBàô\›\ôXòô\õ»ôKH€€õ»HöY⁄HH\õY]\ôHHYŸŸ\ò⁄H[âÿ[^ûòKàHY^ûôH⁄Hÿ‹ö]õ€õ»ô[Bà[ô›XHH⁄H›X\ôH
+0™ÕÕÀpÆ»»0™ÕÕÀçpÆ K]Z[ôH	Ÿ]X⁄]Hô\›H[àù[Y\õ»ö[õ»[	›[[[ÀÇÇà›H0¨LLY^ûõ»⁄[»ò[HYH[ùHHY^ûõ»\àŸ[ù»[	ÿ[^ûòHH⁄HôYH\à]Y[»⁄H0ÍàH[ùH›[õõ»\[òH€‹òHHöYÿHY€HHH[ôXH0Í]X\⁄HX]Kà⁄H0Í]Y[»⁄HHŸ][X[òH0Í›]H]ùô\õÀàH⁄YúôH\ÿ]H8†%[\€ÀHYHÿÿ\ùKH\›[ûòBà[	€ÿöY]]õ»8†%€€õ»ÿ‹ö]H€‹òH[\ŸY€õŒàHôX⁄\⁄[€ôH›HôZHù[Y\öK[\ŸY€õ»Ÿ\ùôHBà\ôH0™Ÿô\õ[ÆÀ0™‹ÿ[pÆ»»0™‹ÿŸ[ôpÆ»Ÿ[ûòHY[ù\ôH›[HZ\›\òKÇÇàHŸ[€Y]öXHHÿ[€€HŸZY⁄⁄\ùH\úö]òH⁄pË€€YH]öXù]H[	‘’ëŒàHõ‹›òBà€€ù[ùTŸX›\ö]KT€XﬁHõ€à[[Y]H∞ÍH›[H∞ÍHÿ‹ö\[à[ôXK]Z[ôH0Í	›[öX€»‹òYöX€¬à\ŸY€òXö[H8†%H›\‹ÿHòY⁄[€ôH\à›ZH	ÿ[ô[»‹ùH[õ‹ö[»ÿ€‹›[Y[ù»€€YH]öXù]ÀàBà€€‹ô[ò]H€€õ»õ‹õX]]H€€àÿÿ[Kîì”’\ò⁄0ÍH[òHö\ô€€HX⁄[X[H][X[òH[ùõ»[à[ù¬àH[òH€[[ôXHÿ\ôXòô\õ»YH[ùKÇÇà[òH\ÿ]H€€Hõ€àöY[ôH[ö]HHöY[ùNàYH[ùHò[õõ»[òH[ôXK[õ»òH[òHZ\›\òKH[ÇàŸY€Y[ù»‹ö^ûõ€ù[H\ò]»]ò]ô\ú€»[à[ù»€€»òXÿ€€ù\ôXòôH[òH›Xö[]0Ë⁄Hô\‹›[õ»Bà‹‹Ÿ\ùò]Ààù[‹öH[	ÿ\‹ŸH[[ù»⁄H\ŸŸ⁄XH[HöYÿHpÓHöX⁄[òH[ùôXŸHH\ÿ⁄\ôH[ö\]XYõ¬àHò\ú⁄HY€X\ôHöXH8†%€€àô[ùH⁄[HH\ô⁄^ûòH0Í[àÿ\€»⁄Hÿ\]H]ùô\õÀH⁄HôHH\ú⁄Bà]Z[ôX⁄HH]X[ô»0Í€€Z[ò⁄X]HHö[ô\›òH8†%\ò⁄0ÍH[òH[ôXH⁄H⁄H[ù\úõ€\HŸ[ûòH[›]õ»0ÍàYŸ⁄[»H[òH⁄HÿÿÿH[õ‹ôÀàHŸ[ûòHô\‹›[òH\ÿ]Hõ€à…Íô[[Y[õ»	ÿ\‹ŸNàŸ]HöY⁄Bà]‹õõ»H[à\€»⁄Hô\‹›[õ»H[úŸ\ö]»ÿ\ôXòô\õ»\úôY[Y[ùÀÇÇà
+äìH[ôXH€‹úôHH⁄[ö\›òHH\›òH[àYHŸX€€ôHHXÿŸ[ôHH[ùH⁄H[ò€€ùòJäãH€€àZBà€‹úôHHöYÿHô\ôH[	€ÿöY]]õÀà[\ŸY€õ»0Í[àò]YŸ⁄[»[ô€»]X[ù»H[ôXH⁄HöY[ôBà‹‹›]»H[àÿ\»[	ÿ[õŒ»]Y[»⁄H»ô[ôH‹‹⁄Xö[HŸ[ûòH€€õ‹ÿŸ\ôHH[ô⁄^ûòHô\òH8†%à⁄H\[ôHH]X[ùH\ÿ]H⁄H€€õ»HH]X[ù»ÿ[€€õ»HÿŸ[ô€õÀ]Z[ôHÿ[XöXHH[à]]Bà[	ÿ[õ»8†%0Í][ô›HåLòà[\ò€‹ú€»X⁄X\òHH\‹Ÿ\ôH[ô€»Ÿ[ùÀHŸ[ù»0Í[àù[Y\õ¬à⁄H[àõ›Ÿ‹ò[[XH‘‘»pÏàÿ‹ö]ô\ôH\à⁄][ú]YKà[õ›Ÿ‹ò[[XHH€€»úõ€X€€YH	ÿ[ô[»[Bà€€ô^ö[€ôHö\⁄XÿK]Z[ôH
+äôHô\õ[»[\ŸY€õ»0Í]Y[»⁄]\› äéà⁄HH⁄Y\›»Y[õ»[›ö[Y[ùÀà⁄HH€Hÿ‹ö\‹[ùHH⁄H\úö]òHHY⁄[òH⁄pËÿ€‹úÿHôYHH[ôXH[ù\òKÇÇàHö]\ôHZH[ùH€€õ»ô[ù[õ»€\‹⁄K[òHŸ€öH⁄[ú]YH\àŸ[ù»ZHYHŸX€€ôK\ò⁄0ÍH[Çàö]\ô»\à[ù»õ€àpÏà\‹Ÿ\ôH[õ»›[H[à[ôXH8†%›\‹ÿHòY⁄[€ôKH›\‹€»\‹YY[ùK[Bà[^ûôH[ôKSòHŸ€öH[õ»‹òYöX€»]ZH[ùõÀÇÇà
+äìHöYÿH[	€ÿöY]]õ»0Íô\ôHH⁄H\ŸY€òH€€»ŸH	€ÿöY]]õ»ÿYH[ùõ»[	ÿ\‹ŸKääàù[‹öBàÿ\ôXòôH[òHöYÿHÿ⁄XXÿ⁄X]H€€ùõ»[àõ‹ôÀ⁄HXŸH0™€	€ÿöY]]õ»0ÍH]Y[H\ùpÆ»[ùôXŸHBà\ôH›âÍà⁄HôHHô[ùHH\ô\ôHHH⁄YúòHÿ‹ö]H€‹òH[‹òYöX€À[à⁄[Ÿ‹ò[[ZK⁄H0Íà[[Ÿ»⁄]\›»H\ôH[òH\›[ûòH⁄Hô[\ŸY€õ»õ€à⁄H›Kà[ô\ôHõ€à\‹ÿH[	ÿXÿŸ[ù»8†%à	ÿXÿŸ[ù»ÿ[XöXH€€à[[XHÿŸ[»[	ÿ]]KH[àÿöY]]õ»⁄H]ô[ùHõ‹ÿH»\ò[ò⁄[€ôHBàŸX€€ôH[H⁄[‹õò]H€Y]HH\‹Ÿ\ôHöX€€õ‹ÿ⁄Xö[HH€€»	€ÿÿ⁄[»8†%Hõ€àpÏà\‹Ÿ\ôBàò]YŸ⁄X]K\ò⁄0ÍH[ò]YŸ⁄[»Ÿ\ùôH⁄pËH\ŸY€ò\õKÇÇà
+äìöY[ùH]Oò[ùõ»ZH[ùKääà\òHHÿ€‹ò⁄X]⁄XH\à[à›YŸŸ\ö[Y[ù»[ÿÿ€ÀHX[ôHBàY⁄[òH[àLà[\úŸ\àH[Y[XYàò]H]Oò€€YH[[Y[ù»‹X⁄X[H[	⁄[ù\›^ö[€ôHBàHò\öXXö[H[⁄X€»õ€à\úö]òH[ùõÀàõ€à0Í[òH\ô]H8†%›H[à[Yõ€õ»õ€à\⁄\›H[à\‹ÿYŸ⁄[»[]»€‹òH[à[ù»HôH^[ÇÇãH
+äì	€‹ô[ôH[H€€€õòH[HŸ][X[òNàŸ\ò⁄[À⁄[‹õõÀ[[ò[Y[ùÀääà]]»öYÿH\àöYÿH8†%à
+∞™ÿŸ\ò⁄[»\àH‹[ùH»⁄[‹õõ»»[[ò[Y[ù»õŸ‹ò[[X]À\ŸY›Z]»»ÿ[]Æ ãÇÇà[⁄[‹õõ»›]òH[àõ€ôÀHö[ò⁄0ÍH€›»H‹[ùH…Ÿ\òH[òH\õ€H€€H›]òHô[ôH0Îà⁄H€€õ¬à\úö]ò]HH⁄[€Y]öHô]ö\›HHHõ€ZH[H\ÿ⁄\[ôH€€õ»]ô[ù]HYH»ôHöY⁄Nà[⁄[‹õõ¬àö[ö]òHH[âÿ[^ûòH]ô\úÿH[àŸ€öH€€€õòK]Z[ôH\àYŸŸ\ôHHŸ][X[òHö\€Ÿ€ò]òHŸ\òÿ\õ¬àŸ]Hõ€Kà[ö[[»[ù]]õ»0Íÿ[]»õ‹À€‹òH[Ÿ\ò⁄[ÀY0Í›]»€‹úô]Œà
+äö[ŸY€õ¬à0ÍH€‹ÿH⁄H⁄H›X\ôH\àö[XJäàÿ€‹úô[ô»H›ö\ÿ⁄XH8†%Ÿ]HŸ\ò⁄H[àö[H⁄HYŸ€€õ»Ÿ[ûòBàYŸŸ\ôH8†%H[⁄[‹õõ»Ÿ\ùôH›Xö]»‹À\à\ôHH]X[HH]YZHŸ]H⁄H›H›X\ô[ôÀàBà€€€õôH€€õ»Ÿ[HH[òH‹öY€XK]Z[ôH[HY›X[NàŸ\ò⁄HH⁄[‹õöHô\›[õ»[ò€€€õò]HúòH‹õ¬à]X[[ú]YH€‹ÿH⁄H⁄XHÿ‹ö]»€›ÀÇÇãH
+äîÿÿ[ú⁄[€ôH\›\õòH[HõŸ^ö[€ôH
+[ù\›U€€ÀY⁄
+NàYHõÿ⁄H€‹úô]K[òHZY€[‹ò]KYBà\ÿ⁄X]H›\ôH8†%€€àHòY⁄[€ôHÿ‹ö]KääÇÇà
+äê€‹úô]Kääà[€€⁄⁄YHSëÿ\ÿ⁄]òHŸ[ûòH€õXHŸ[ûòHŸX›\ôXà\ò[õ»ô\ôH]HHYKBàHö[XH\òH[òHÿŸ[Nà[€€[Y[ù»ô[€ŸXŸHXŸ]òH⁄H[€€⁄⁄YH0™€õ€à€€ùY[ôHŸY‹ô]K]Z[ôBàYŸ⁄Xö[HHÿ‹ö\0Í[õõÿ›[ÆÀà
+î]Y[òY⁄[€ò[Y[ù»\òHÿòY€X]ÀY0ÍH\ùH⁄Hò[HH[òBàöX€‹ô\ôNäàH€X[ôHõ€à0ÍŸH[ò[‹ôH⁄XH[àŸY‹ô]À0ÍŸH]X[€‹ÿHHõ‹›õ»XòöXHö\€Ÿ€õ»BàYŸŸ\õ»H[õ»ÿ‹ö\àöY[ùHôHHö\€Ÿ€õ»8†%H[ô›XHHX⁄YH[Ÿ\ùô\àHŸ€öHöX⁄Y\›H8†%à]Z[ôH[õY»õ€à€‹›Hù[HHŸ€YH[€€⁄⁄YH[H‹ù]HH]X[[ú]YHÿ‹ö\ö[ö\ÿÿH›H[òBàY⁄[òKà[à\õY\‹€»€€òŸ\‹€»Ÿ[ûòH[›]õ»ô\›H[à\õY\‹€ÀàYŸ⁄][ù»[ò⁄Hÿ[YT⁄]OS^BàŸX›\ôXŸY›YH»›\‹€»[ù\úù]‹ôH[HŸ\‹⁄[€ôH
+\úŸX›\ö]Kò€€⁄⁄YK\ŸX›\ôX
+K[ö[Y[ùH[Çà›ö[\»ÿÿ[H›H[úõ›‹Ÿ\àõ€àö[X[ô\ôXòôHXZH[ôY]õ»[€€⁄⁄YHHH[ô›XH⁄Bà^ûô\ô\ôXòôHHŸ€öH€XÀà[€€⁄⁄YH[[XHòXŸ]òH⁄pË]HHôHH€‹ŸNà\ò[õ»⁄pË]ô\ú⁄HúòBà‹õÀY0Í€‹Î⁄H⁄H]ô[ùH]ô\ú⁄H8†%‹òH[à\›HY[ôH[ú⁄Y[YKÇÇà
+äìZY€[‹ò]KääàÿöôX›\‹ò»	€õ€ôIÿYŸ⁄][ù»[H‘‘àYò][\‹ò»	‹Ÿ[âÿ»€‹ö]òH⁄pËXBàÿöôX›\‹òÿõ€àöXÿYH›HYò][\‹òÿ[àŸ€öH[›‹ôKH⁄pÏà⁄H€›ô\õòH8†%ÿöôX›òà[XôYò\]ò8†%0ÍõÿòH⁄H]Y\›H\Xÿ^ö[€ôHõ€à]ú∞ËXZKàŸX⁄Hÿ\ò]\öH\à⁄]Y\õ¬à[à]HHúõ›‹Ÿ\à[ùôXŸH⁄H[à]X\⁄H]KÇÇà
+äì\ÿ⁄X]H›\ôKH\ò⁄0ÍKääÇàH
+∞™ÿÿ‹ö\\‹ò»	‹Ÿ[âÿ0Íõÿõ[X]X€»ŸH‹‹]Hî””î[ô›[\à»ö[Hÿ\öXÿ]HY€H][ùK∞Æ Çàô\‹›[òH[HôH€‹ŸH0Íô\òH]ZNàõ€à…Í[à[ô⁄[ùî””îõ€à…Í[àúò[Y]€‹ö»⁄Hò[]Bà›ö[ô⁄Hô\ŸH[HY⁄[òKH
+äõH[[XY⁄[öHÿ\öXÿ]Hõ€àô[ô€€õ»XZHö\Ÿ\ùö]Jäà8†%[òHõ›Ÿ‹òYöXBà\⁄\›H\àH\ò]HH[òHöX⁄Y\›HHõ€àöY[ôHÿ[ò]H
+0©ÕÀç Kà	ÿ[\õò]]òH›YŸŸ\ö]KBàõ€òŸKõ‹úôXòôH\ôHŸ[ô\ò\õôH[õ»\àö\‹‹›HHY]\õ»›HŸ€öHY»ÿ‹ö\àõ€à€€\òHöY[ùBà]X[ô»õ€à⁄H€€õ»ÿ‹ö\[à[ôXHH\õY]\ôKÇàH
+∞™‘Ÿ\ùô\à€Ÿùÿ\ôH[ôX⁄õ€ŸﬁHõ›[ôà^ò]òK’Àî‘∞Æ à[ôõ‹õX]]òKà^⁄HôYH[àX\ö›\\ò⁄0ÍH0Íô[X\ö›\’»
+äô]ôJäàôY\ú⁄KH0™“î‘0Æ»0Í[àò[€»‹⁄]]õ»8†%HY⁄[ôH€€õ¬à[Y[XYãàõ€àX[ôX[[»∞ÍHŸ\ùô\ò∞ÍHT›Ÿ\ôYPûX]Z[ôHõ€à…ÍöY[ùHHŸ€Y\ôNÇàô\›\ôXòôH€€»ò\ÿ€€ô\ôH]Y[»⁄H	ÿ\Xÿ^ö[€ôH0Í⁄H0Í⁄X›\ô^ûòH\à‹ÿ›\ö]0ËH€‹›BàYŸ⁄Xö[]0Ëô\òKÇàH
+∞™“‘S”î»Xö[]]Æ à
+õ€à€€ôô\õX]Kò\‹ÿJKàHö\‹‹›H0Í[›Œà—UPQ‘S”îÿ⁄Bà0Í	Ÿ[[ò€»\ÿ]»H⁄pÏà⁄H]Y[HY⁄[òHòNàô\‹›[àY]Ÿ»HXùYÀô\‹›[àêP—KöY[ùHBàö]ô[\ôKà\ÿXö[]\õ»[]»0Í[òH[ŸYöXÿH[€€\‹ù[Y[ù»›[ô\ô[àÿ[Xö[»Bàù[KÇÇàH[ô\ôHô\Ÿ[ùH›[ô\‹ù[àÍNà\òH[òHÿÿ[ú⁄[€ôH
+äìY⁄õ€à]][ùXÿ]Jäã]Z[ôH\›Bà€€ôöY›\ò^ö[€ôHHô\õ»›H‘SK‘À[öôX›[€à»]]‹ö^ûò^ö[€ôKà0™‘ö\ÿ⁄[»YY[À‹ö]X⁄pÆ»XŸH⁄BàH[ù\›^ö[€öH€€õ»H‹›Àõ€à⁄H	ÿ\Xÿ^ö[€ôH⁄XH›]Hõ›ò]KÇÇãH
+äìH[ö[X^ö[€öH\ù€õ»[Ÿ[ùõ»[»ÿ⁄\õ[À»›Xö]»ŸH€€õ»⁄pË0Î»pÓH[à[Àääà
+∞™’UBàH[ö[X^ö[€öH]õ€õ»\ù\ôH]X[ô»€€õ»⁄\òÿHHŸ[ùõ»ÿ⁄\õ[À»[à[»ŸHô\Ÿ[ùH⁄pË[Çà\\ù\òK[ö[Y[ùHö\ÿ⁄X[[»⁄H	›][ùHõ€àHôYHH]ùô[ôÿ[õ»ù[‹öHÿ⁄\õ[À∞Æ ÇÇà[YXÿÿ[ö\€[»…Ÿ\òH⁄pË8†%⁄H‹ùH]K]⁄[ã\ŸY[òô[ôH\À]ö\⁄XõX]X[ô»[ùòHô[Hò\ÿ⁄XBàŸ[ùò[H8†%XHHÿ€‹ò⁄X]⁄XH\à0™Í⁄pË[àY⁄[òK\ùH›Xö]Æ»\ÿ]òHHõ›òHÿòY€X]Nà
+ú€›¬àHYYÿJã⁄[Í€›»[õ‹ô»[»ÿ⁄\õ[ÀàÿòY€X]òH]»[Ÿ]»HY^ûõŒàHöY›\ôH⁄pË[ÇàY⁄[òH[ÿ\öXÿ[Y[ù»XHöX⁄[ôH[õ‹ô»ò\‹€»\ù]ò[õ»[[YYX][Y[ùHHö[ö]ò[õ»ö[XH⁄Bà]X[›[õ»⁄H\úö]ò\‹ŸHÿ€‹úô[ôÀà0‚[ÿ\€»[‹òYöX€»[\€À⁄H›H€›»[[Ÿ[»[Bà\ÿ]KÇÇà‹òH[€€ôö[ôH0Í[õ»€€À[õ‹ô»
+äòò\‹€ äà[Hò\ÿ⁄XHŸ[ùò[KHò[H\àH€€ù]‹öHH\àBà\ŸY€öNà⁄H€€Z[ò⁄XH€›»]Y[õ‹ô»\‹]K⁄H€€Z[ò⁄XH[ùõ»Hò\ÿ⁄XH»€‹òH\ùH›Xö]¬à8†%H\à⁄H›H€‹òH0Í[ò⁄H	›[öXÿHÿÿÿ\⁄[€ôK\ò⁄0ÍHÿ€‹úô[ô»⁄H[€ù[òH[Hò\ÿ⁄XH[ùôXŸBàH]ùöX⁄[ò\ú⁄KÇÇãH
+äí[ò\ÿ⁄[ò[Y[ù»\àöXÿ\öXÿ\ôH0Í‹õò]ÀH›ô\úÿ‹õ€XôZ]ö[‹ã^Nàõ€ôX0Í[ô]»öXKääà\òBà›]»Y\‹€»\à[ö[Xò[õ»Hö[ôHY⁄[òH⁄H€€]ò]òHHò\úòH[àò\‹€ÀH[€€[Y[ù»H[‹òBàXŸ]òH⁄H\ô\ôH[ôYúô\⁄\òH0™›[àô^ûõ»⁄H⁄HYÿHõ€[ùY\öpÆÀàõ€à»\òKàHõ€à…Í[òHöXBàHY^ûõŒà[ö[Xò[õ»[àõ€ô»H[ò\ÿ⁄[ò[Y[ù»[à⁄[XH€€õ»»›\‹€»€€\‹ù[Y[ù»[úõ›‹Ÿ\Çàö\›»ZHYHÿ\H[HY⁄[òK€€ùZ[òŸ€YH€€][ú]YH[ôYúô\⁄]Z[ôHô\›H[ôYYö[ö]ÀÇàŸHHò\úòH‹õò\‹ŸHH€€]ò\ú⁄KH›òYH0Í€€\[úÿ\ôH[ö[Xò[õ»[ùõ»K]öY]‹‹ùXõ›€X8†%à›ôHŸŸ⁄H»ÿÿ\ù»ôYÿ]]õ»öY[ôH^ûô\ò]»Hõ‹‹⁄]»8†%Hõ€à‹Y€ô\ôHHù[›õ»[àŸ\›»[à[Yõ€õÀÇÇãH
+äìH‹YYÿ^ö[€ôH[	ÿ[ô[»XŸH€‹ÿH⁄Y€öYöXÿH[ù[Y\õÀõ€à€€YH0Íÿ[€€]ÀääàXŸ]òH0™›[Çà[ùYŸ⁄[»[öX€»öXÿ]ò]»H]YZHYHù[Y\öK[»]X[ô»HŸ][X[òH\‹€€ZY€XH[HYH€€]pÆŒÇàô\òHH[ù][K\ò⁄0ÍH\ÿ‹ö]ô]òH	ÿ\ö]Y]XÿHH⁄Hõ€]òHÿ\\ôHŸH[[ò\ú⁄HŸŸ⁄Kà‹òH\ùHBà0ÎH0ËôH\Y€H8†%MKÃLúô\ÿ€ÀçKÃL[[ò]HŸ[ûòH\ÿYŸ\ò\ôKåÃLö\‹ÿH8†%H€€»‹¬à‹YYÿH⁄H[[ùYŸ⁄[»ÿŸ[ôH[à]HHYHH\ô^ö[€öKà[[Z]HX⁄X\ò]»ô\›H›âŸ\òNàõ€ÇàÿHù[HH€€õõÀ›ô\‹»»X[]XKÇÇãH
+äì	⁄Yò]^ö[€ôH\ÿŸH[[€ö]‹àù]ö^ö[€ò[Kääà\òH	›[öXÿH[H]X]õ»ò\úôH⁄HZ\›\ò]òH[òBà€‹ÿH⁄H	ÿ\Xÿ^ö[€ôHõ€àpÏàôY\ôNà⁄[ÿÿ[‹öYKÿ\òõ⁄Yò]Kõ›Z[ôHH‹ò\‹⁄H\úö]ò[õ»Bà[òHõ›Ÿ‹òYöXH»H]Y[»⁄H	ÿ]]Hÿ‹ö]ôKHZ[[]öH	ÿX‹]XHHô\‹›[õ»ZHYH8†%ô\‹›[õ¬àõ›Ÿ‹òYòH[àöXÿ⁄Y\ôH	ÿX‹]XKàô\›]òHHô\õ»]X\⁄HŸ[\ôKHòXŸ]òHŸ[Xúò\ôHõ›H[ò⁄HH[ôBàôKÇÇàöXH€€àZHHÿ\Ÿ[H\à[\‹›\õôH[ô\úÿY€[Œà
+äù[àô\úÿY€[»⁄Hõ€à€€\\ôHHô\‹›[òH\ùBà0ÍYŸ⁄[»Hô\‹›[àô\úÿY€[ äã0Í[àù[Y\õ»⁄H	ÿ]]H‹ôYHH]ô\àY\‹€»[]õ‹õÀà]Z[ôBà]X]õ»ÿ[\H[ùôXŸHH⁄[ú]YHô[[Ÿ[À[ô\úÿY€[»\ö]ò]»[\€»õ€à⁄Hÿ[€€HpÓKHBàöYÿH	⁄Yò]^ö[€ôH‹\ö\ÿŸH[ò⁄H[»›‹öX€»ZHŸ]H⁄[‹õöKÇÇà
+äìH€€€õôH[]Xò\ŸHô\›[õÀääà\Ÿ\úÀù\ôŸ]›ÿ]\ó€[Hù]ö][€óŸ[ùöY\Àùÿ]\ó€[à€€ù[ùX[õ»H\⁄\›\ôHHH\‹Ÿ\ôHÿ‹ö]H]X[ô»[òH›[XHH‹ùNà]Y[»⁄H]X[›[õ»]ô]òH⁄pËàôY⁄\›ò]»õ€à⁄H\ôKHöXXÿŸ[ô\ôHHò\úòH[à⁄[‹õõ»0Í[òH[ŸYöXÿH[[\]KàŸ€Y\õBàÿ\ôXòôH[òHZY‹ò^ö[€ôH\›ù]]òK⁄Hô\‹›[õ»H⁄Y\›ÀÇÇãH
+äëYHÿ[\HYôöX[òÿ]H\ù€õ»[H›\‹ÿH[^ûòKääà
+∞™—]õ€õ»\‹Ÿ\ôH[[ôX]K]X[Y[ùHBà[ú]õ€à»€€õÀ∞Æ àô[[Ÿ[»\àõŸ‹ò[[X\ôHHX[õÀ‘êH€€Z[ò⁄X]òHŸX⁄H^[pÓH[àò\‹€¬àH“S‘ììÀH“S”QUíHpÓH[àò\‹€»HT–“TSêKÇÇà\ò[õ»]YZHŸX⁄H^[Hô[ö]ò[õ»H[òHôY€€Hÿ‹ö]H\à[àÿ\€»]ô\ú€Œà»›Xÿ€»úòHÿ[\Bà
+äö[\[]Jäà\òHú[õôYYöY[
+»ú[õôYYöY[⁄H\∞Ïà0Íô\õ»[ò⁄H\àYHÿ[\Bà
+äòYôöX[òÿ]Jäà[ùõ»[òHú[õôY\õ›ÿ8†%[ŸX€€ô»HŸ€öH€‹XHô[ô]òH[àX\ô⁄[ôH€‹òHBàÿŸ[ô]òHö\‹]»[ö[[Ààõ‹õHò\›[ô›YHHYHÿ\⁄K\ò⁄0ÍHHÿ[\H[\[]H€€õ»öY€Bà\ô]H[[Ÿ[ÀH[ùõ»[HöYÿHH‹^öX]\òHH0Ë[ÿ\àZ\›\ò]»ö[XHH‹Œàçà^[àHÿ⁄\õ[»Hÿÿ\ùÀ⁄[Í\ÿ][Y[ùHHŸX⁄H[X\ô⁄[ôK‹òHô\õÀÇÇà[Yô]»\òH[à
+äôYJäà[Ÿ[Nà]Y[»\àõŸ‹ò[[X\ôHH]Y[»\à€‹úôYŸŸ\ôH[òHŸY]H⁄pËàõŸ‹ò[[X]H\ÿ[õ»H›\‹ŸH€\‹⁄Kà[òHôY€€H€€K]Z[ôHYH€‹úô^ö[€öKÇÇãH
+äìHö\Ÿ\ùòH⁄[‹õò[Y\òNàYH€€ù]‹öH€€à[òHò\úòH⁄X\ÿ›[õÀH[›[Hõ€à⁄HX⁄X\òHpÓKääÇà
+∞™“[ùôXŸHH[à€€ù]‹ôHY][ôHYK€€à[òHò\úòHHõŸ‹ô\‹€»\òŸ[ùX[H\»]Y[H⁄HZHBà€]YKHô[»õ€à‹X⁄YöXÿ\ôH]X[ùH[ù\ò^ö[€öH[⁄Hò\ôH8†%]Y\›»⁄H\õY]HH[ô\ôH›[Bà‹[ôH»\Ÿ\àHH[ùõŸ€X\ôHH€€\ò\ôH[ô[Z][K∞Æ ÇÇàHò\úòHXŸH]Y[»⁄HH⁄YúòHH€€Hõ€àpÏà\ôNàô[ùYYHpÏà\‹Ÿ\ôH]X\⁄H]»»]X\⁄BàöY[ùKà⁄HöY[\YH€€à]Y[»⁄H
+äúô\›JäàHõ€à€€à]Y[»⁄H0Í›]»‹\€À\ò⁄0ÍH›H€›»Bà⁄YúòH⁄HXŸH]X[ù»ô\›H8†%[òHò\úòH⁄H⁄H›ù[›HY[ùôH[ù[Y\õ»Xÿÿ[ù»ÿŸ[ôH0ÍH›\‹ÿBàúò\ŸH]HYHõ€K[òH⁄H⁄HöY[\YHY[ùôH[ù[Y\õ»ÿŸ[ôH€€õ»YHúò\⁄H⁄HŸ[Xúò[õ¬à€€ùòY\ú⁄KÇÇà[0™œÆ»XŸ]òHHYH]KH…Ÿ\òH[òHòY⁄[€ôHX€öXÿH\à›ZHHXŸ]òH
+äòô[ôJäéà\úö]ò]ò[õ»[àŸ\ùô\à€€YH\ò[Y]öK€‹Î[òHöYÿHH€‹Hõ€à›]òH]ô[ù\ôHò[ÿH[⁄[‹õõ»[à›ZHBà€€ôöY›\ò^ö[€ôHÿ[XöX]òKà€€õ»›]H€H\à[òHòY⁄[€ôH€€[Y\ò⁄X[KX⁄X\ò]K⁄H0Í[âÿ[òBà€‹ÿNà]Y[»⁄Hô\›Hô[0™œÆ»0Í\ò⁄0ÍHHö\Ÿ\ùôH€€õ»YHH]X[ô»⁄HöX^ûô\ò[õÀHHYHò\úôBàòXÿ€€ù[õ»H⁄H[ù»⁄H0ÍŸ[ûòH\ôHH]X[ùÀÇÇàH\ô⁄^ûôHö[Sò[õõ»€Y\‹€»H\\ù[ô\ôH[Hò\úôHZHXX‹õŒà\ò[õ»	›[öXÿH€‹ÿH⁄Bà]úôXòôH›ù]»\‹Ÿ\ôHÿ‹ö]HYHõ€KH‹òH€€õ»[òHò[ZY€XH€€H\à]H	ÿ\Xÿ^ö[€ôKÇÇãH
+äí[[õô[»[Hö\Ÿ\ùòHöYò]»›[öYô\ö[Y[ùŒàõ€YHH⁄[ö\›òK0™”âH][^ûò]Æ»H\›òKàò\úòH\ôÿH]X[ù»[[õô[ÀääàHö[XHô\ú⁄[€ôH\ò[õ»YH€€€õö[ôH›ô]H€€à[òHò\úô]Bà⁄X\ÿ›[òNàH]Y[Hÿ⁄\õX]H]ô]òHô\€»	⁄YXHHõ€àHõ‹õXKHYHò\úôH\ô⁄H⁄[ú]X[ùH^[àõ€à⁄H€€ôúõ€ù[õ»€€àöY[ùKà
+∞™—]ôH\‹Ÿ\ôH[òH€‹ÿH[Ÿ[ô\ôK‹òYöXÿ[Y[ùH€€YH0Í›H€]YK∞Æ ÇÇà
+äìHò\úòH⁄HöY[\YH€€à]Y[»⁄H0Í›]»‹\€ äãH\à[òHô]ö\⁄[€ôHòXŸ]òH[€€ùò\ö[Àà[òBàò\úòH⁄H⁄H›ù[›HYŸŸH€€YH[òHò]\öXK⁄H0Í[òH€‹ÿH⁄H⁄H‹‹⁄YYN»[òH⁄H⁄HöY[\YBàYŸŸH€€YH[à€€ù]‹ôK⁄H0Í[òH€‹ÿH⁄H⁄H€€ú›[XKà]ZH0ÍHŸX€€ôKÇÇà
+äìH\òŸ[ùX[H0Í	›[öXÿH⁄YúòH›[[õô[ÀääàH€€ùYŸ⁄H…Ÿ\ò[õ»8†%0™ÃçH€X[ôHYpÆ»8†%Bà€€ùòYXŸ]ò[õ»	⁄\›ù^ö[€ôH⁄HHõŸ›»[ô\›Œà[0™œÆ»\òH›]»›ù[›]»ZH]H\ò⁄0ÍBà	ÿ]]Hõ€àÿ\XH]X[ùHôHKH[à]€»⁄HXŸ]òHçH»ö]ô[]òH[à€‹ú»pÓH‹ò[ôH[Bàúò\ŸH⁄H»›]òHò\ÿ€€ô[ôÀà[€€‹ôH]ùö\ÿH[àôH‹òY[öH8†%]ZY]À[XúòHHÃõ‹‹€»HL8†%à\ò⁄0ÍH[[ù»H[à€€‹ôH]ZH0Í⁄H⁄Hõ›HŸ[ûòH\‹Ÿ\ôH]ÀH[òH[ùH⁄Hÿ⁄]õ€H[	›[õ¬à\àŸ[ù»[Hõ€H0Í[òH[ùH⁄Hô\‹›[õ»õ›KàK]ÿ\õò0Í›]»X⁄X\ò]»Xÿÿ[ù»HK[⁄ÿBàKY[ôŸ\ò[ùôXŸHH\‹Ÿ\ôH[ùô[ù]»›[‹›ÀÇÇãH
+äòò[à[àõŸ€[»H›[Hõ€à0Í‹^ûò]\òNà0Í[àŸ[]‹ôKääàŸY€ò[]»€€YH[òH‹^öX]\òH8†%à
+∞™€[ôY0Î0Íõ‹»]Xÿÿ]»[Húò\ŸH€‹òpÆ à8†%Y\òH[âÿ[òH€‹ÿKàúòHôY]Y[\XBàòYŸ[ôKZ[ù…Ÿ\òH[òHöYÿH€€àYHÿ\ò]\öK[òHò\úòHõ›ô\ÿ⁄X]HH[òH[õôKö[ö]H0ÎBà[âŸ[Xõ‹ò^ö[€ôHH\›»⁄Hõ€à	ÿ]ô]òH€€ùô\ù]H[à[àHÿ\»ô\õ»
+€€[Z]LòÕMX
+KÇÇà[à‘‘»ò0ÍH]\òHòÿ‹ö]H[àùYÿK]Z[ôH[úõ›‹Ÿ\àYŸŸ]òH[àY[ùYöXÿ]‹ôK⁄Bà]Xÿÿ]òH]Y[»⁄HŸY›Z]òHH›[ô]òHàòYŸ[ôKZ[ù8†%⁄Hõ€à€‹úö\‹€ôHHù[KÇà
+äî]Y[HôY€€Hõ€à⁄H\Xÿ]òHHŸ][X[ôJäéàöY[ùHX\ô⁄[ôHHöY[ùH[Y[ú⁄[€ôH[ÿ\ò]\ôKàHŸ[Xúò]òH[òH‹^öX]\òHÿòY€X]KÇÇà]Y[»⁄Hô[ôH[Yô]»ÿ]]õ»0Í⁄Hõ€à⁄HôYNà[ö[Hô\›Hò[YÀH‹òYôôHô\›[õ¬àö[[ò⁄X]KŸ€öH[òHôY€€Hù[ûö[€òKH	›[öXÿHòXÿ⁄XH0Í[òHôY€€H⁄Hõ€à⁄H\XÿKÇàõ›ò]»YŸŸ[ô»[Ÿ[X›‹ï^[‘‘””H[ùôXŸH⁄H[ö[H8†%[ö[H\òH\ôô]À[úõ›‹Ÿ\ÇàõÀà[à\›ÿ€‹úôH[õŸ€[»HöY]HòHò]\ò[Nà€‹›H[òH]\òHHô[ôH[àYô]»[\‹‹⁄Xö[KÇÇãH
+äìHö\‹‹›H[€ÿX⁄[à⁄]àHŸZK[›»úò\⁄HH[òH€€ú›[[ûòKääà⁄Y\›»€€àXÿÿ[ù»[òBàö\‹‹›Hô\òH8†%
+∞™€H[ù\ò^ö[€öHHH]X[]0Ë[Hö\‹‹›HZH€ÿX⁄]õ€õ»\‹Ÿ\ôH⁄[Z[HBà]Y\›H€€YH\õŸõ€ô[Y[ùK[ô⁄^ûòHY][]0Ë0Æ à8†%H[õ€\XŸ]òH	Ÿ\ÿ]»€€ùò\ö[ŒÇà
+∞™ÿ][‹›ãNŸ[ù[òŸ\Æ ã
+∞™€õ»ù[Xô\ôY\›»Ÿà\Àõ»XY[ô‹Æ ãà0‚[àöXò[[Y[ùÀõ€à[òBà[X]\òKÇÇà
+äìHõ‹õXH⁄Y\›HH]X]õ»\ùJäãH€€õ»H]X]õ»⁄Hô[ô]ò[õ»][HHö\‹‹›H[ôXÿ]NÇà
+JHö[YŸŸ\ôHHù[Y\öH[	ÿ]]HH\ôH€‹ÿH⁄Y€öYöXÿ[õ»[ú⁄Y[YH8†%0™ÕKH€HHNåå»‹»ôHY\⁄BàŸ[ûòH›‹0Æ»0Í[àò]À0™⁄[öX]»ôYŸŸH[àö][»⁄HHYH\ùX€€^ö[€öH›[õõ»[ò€‹òH[\\ò[ô»Bà€‹›[ô\ôpÆ»0ÍH]\òKY0ÍH]\òH⁄HŸ\ùö]òN»
+äH
+äö[YXÿÿ[ö\€[ äã[òH»YHúò\⁄H›[à\ò⁄0ÍH8†%]\ÿ€€HH⁄\›[XHÿ\ô[›ò\ÿ€€\ôH[àŸ][X[ôK[ô[öHHÿ\ù[Y⁄[öH[à]X]õÀ\ŸZHY\⁄Bà8†%\ò⁄0ÍH[òHôY€€HŸ[ûòH[›[»YXÿÿ[ö\€[»0Í[òH€‹ÿHHÿòôY\ôK€€à[YXÿÿ[ö\€[»0Í[òH€‹ÿHBà\Xÿ\ôHH€€HHõ€H‹Œ»
+ H[òHŸ^ö[€ôH€€àôKX⁄[ú]YH[ùK
+äõŸ€ù[õ»€€à[òH⁄YúòJäÇà[ùõÀ\ò⁄0ÍH[à[ù»Ÿ[ûòHù[Y\õ»0Í[â€‹[ö[€ôN»
+
+H
+äù[òH€€H€X[ôJäà[àõ€ôÀ]Y[H⁄Bàô[ô\ôXòôHZY€[‹ôHHö\‹‹›H›XÿŸ\‹⁄]òKÇÇà
+äìHôY€€H⁄H0Í€‹ò]ùö\‹›]H0ÍHpÓH[\‹ù[ùJäéàXZH[òHö\‹‹›H⁄H[ôôXòôHô[ôH\Çà⁄][ú]YKàò[HpÓHHö[XKõ€àY[õ»8†%]X]õÿŸ[ù»\õ€H€€õ»[‹›»pÓH€€[Ÿ»[à›ZH[òBàö\‹‹›HŸ[ô\öXÿHpÏàò\ÿ€€ô\ú⁄KH[õ€\Y\‹€»»XŸH€€à]Y\›H\õ€KÇÇà
+äí[]»ZH⁄Ÿ[à0Í›[H⁄X[X]H[H⁄]õ€àô[H€€ôöY›\ò^ö[€ôH€€ô]ö\ÿKääà]Y[¬à€ÿò[H0ÍÃHŸ\ùôHZH€€[Y[ùH€›»Hÿ\ùK⁄H]õ€õ»ô\›\ôHHÿ⁄HöY⁄Nà[ò\õ»0Îà]úôXòôH[[ôÿ]»[ò⁄H]Y[KàM›[H⁄]⁄H0Í[à]»Hõ€à[òH][›H8†%⁄HYÿH]Y[¬à⁄H[[Ÿ[»ÿ‹ö]ôH]ùô\õÀHH[òH€X[ôHúô]ôH€€ù[ùXHHö\‹€ô\ôHúô]ôH\ò⁄0ÍH0Í[õ€\àH⁄YY\õÀÇÇà
+äî]X]õ»ÿ[òŸ[HHõ€àôJäãY0Í[àXÿ€‹ô»úòHôHö[Nà[ö\[]‹ôH€€úŸ[ùHXBàòHÿÿ\ùH€H[öK]Z[ôH[à»»ÿ\ô\ôXòôH[Y»Hô\›\ôXòôH[òHöYÿHH\›¬à[ô\›[ô›ZXö[Kà[õ€\⁄YYH»»»ÿ\à]Y\›ÀHHõ€H»\ŸY€òKà[à\›Y[ôH[ú⁄Y[YBàHôNàŸH[õ»ÿ[XöXHH€€ÀH]€H‹\ö\ÿ€€õ»Ÿ[ûòH⁄HöY[ùHò[\ÿÿKÇÇà
+äí[€‹›»òH]Œääà[òHö\‹‹›H[ôÿH€‹›HpÓHH[òH€‹ùKHHö\Ÿ\ùòH⁄[‹õò[Y\òH0ÍBà›\‹ÿKàô[ùX⁄[ú]YH€X[ôH[⁄[‹õõ»H]Y\›Hõ‹õXH€‹›[õ»pÓHHô[ùX⁄[ú]YHö\‹‹›HHŸZBàúò\⁄H8†%0Í[ô^ûõ»[H]X[]0Ë⁄H0Í›]H⁄Y\›KY0Í[ò⁄H[[›]õ»\à›ZH[]»0Íàö[X\›»›[H€€H⁄]ÇÇãH
+äî[^öXNà€ŸXŸH[‹ùÀ€€€õôH[‹ùKH[à€€ùõ€»’–T‘⁄Hõ€àHõ›ò]»öY[ùKääà⁄Y\›¬à[à[òHöYÿH€€H8†%
+∞™ŸòZH[òH[^öXH[€ŸXŸH[‹ùÀòZH[à€€ùõ€»–T‘[ãòZH[à€€ùõ€¬àŸ[ô\ò[H[€ŸXŸK[[Z[òHXô[Hõ€àôXŸ\‹ÿ\öYK€€€õôHõ€àôXŸ\‹ÿ\öYKXÿŸ]\òpÆ à8†%Hò[HBà[òH\ôHö[XHH]»]Y[»⁄H
+äõõ€ääà0Í›]»ò]Œàô\‹›[òHXô[H0Í›]H[[Z[ò]Kà\ò⁄0ÍH]HHô[ù›»€€õ»]HH]X[€‹ÿKà€€ù\õHH\ôHú€€õ»]Hö]ôHà0Í[àö\›[]Ààõ€à[à]õ‹õ»X[òÿ]ÀÇÇà
+äì	⁄Yò]^ö[€ôHŸHôHòH]ùô\õÀõ€à€€»[»ÿ⁄\õ[ÀääàHò\úòH\òH⁄pË›]H€H[à[€ö]‹é»ô\›]ò[õ»ù]ö][€óŸ[ùöY\Àùÿ]\ó€[H\Ÿ\úÀù\ôŸ]›ÿ]\ó€[ÿ‹ö]HHô\‹›[õ»Bà]HHô\‹›[õÀàçMàH\ÿ⁄XHÿY\ôKà0‚[òHZY‹ò^ö[€ôH
+äô\›ù]]òJäàH[ö[H»XŸNàBàZ[[]öH⁄pËôY⁄\›ò]Hõ€à‹õò[õÀà\ò[õ»›]H[ù]H\‹›Hö[ò⁄0ÍH	⁄\›ù^ö[€ôHöY›X\ô]òHBà€€Hÿ⁄\õX]H8†%Y\‹€»H[^öXH0Í›]H⁄Y\›KH[òH€€€õòH⁄Hô\‹›[òHöYÿHH€ŸXŸHõ€Z[òBàpÓH0Í[àÿ[\»⁄H[õ‹‹⁄[[»ÿ⁄[XH]ôH‹YYÿ\ôHH⁄H»YŸŸKÇÇà
+äìHYHõ‹õ][H⁄H\ò[õ»]ô[ù]H[òH€‹XH€€Kääàù]ö][€ï\ôŸ]ÿÿ[€€]òHZYôõ[ãT›àô[‹àYHõ€Nà[òH[ùõ»õ‹îõŸö[X[òH[à[àY]Ÿ»XòõX€»ô\›[ô“ÿÿ[⁄Hô\‹›[õ¬à⁄X[X]òHpÓH8†%H]X\ùHÿ\Ÿ[H[H\⁄õÿ\ô[‹›òH‹õXZH[€€»[[ò[Y[ùÀõ€àòò\ŸHpÓBà[[ò[Y[ù»ãàYH\‹ô\‹⁄[€öH⁄H⁄H[Z]]ò[õ»H\‹Ÿ\ôH	ÿXÿ€‹ôÀàY\‹€»0Í[àY]Ÿ»€€ÀBàXÿ⁄]Œàõ‹îõŸö[X0Í	›[öX€»⁄X[X[ùKH[\›⁄Hô\öYöXÿH⁄H[àY€[»õ€àÿŸ[ôHXZBà€›»[Y]Xõ€\€[»ò\ÿ[H€€ôúõ€ùH[\ôŸ]€€à
+äõH›\‹ÿH\ö]Y]XÿJäàH›ZH0Í›]¬à€‹›ùZ]À[ùôXŸH⁄H€€à[òHŸX€€ôH€‹XKÇÇà
+äí[ô\›»0ÍXÿ€€»Hò[H[[òÿ\õ»\ò⁄0ÍH0Í[\»H€‹ÿH⁄Hô\‹›[õ»õ›NääàŸYX⁄H[\‹ùà[ù][^ûò]Hô[€ŸXŸHHõŸ^ö[€ôHHYHôZH\›»]]TõŸö[KêT‘’SQQ‘ëT’Së◊“ò[Çà\Xÿ]»XZH\ÿ]»HòZ[ö[ô”ÿYÿ[›[]‹ãëQêUS‘ëT’Së◊“ò¬à[õôYŸ\‹⁄[€îŸ\ùöXŸKëVT◊””ó–Q—SëXX⁄X\ò]»XòõX€»H⁄X[X]»HöY[ùN»YHŸ[]‹öBà[‹ùH
+òX›]ö]K\õ›ÿòX›]ö]K[Y]öX‹ÿ
+Hö[X\›H[ùõ»YHôY€€Hö]ôH‹»⁄HH€\‹⁄Bà\ò[õ»‹\ö]HZH[\]Kàô\‹›[àY]Ÿ»ö]ò]»[ù][^ûò]Àô\‹›[à[\]H\úòYŸ⁄][ô⁄Xö[H8†%à]Y[H[	€€òõÿ\ô[ô»Ÿ[Xúò[õ»[H€€»\ò⁄0ÍH[õ€YH[Hö\›H⁄H€€\€ôHHù[ù[YKÇÇà
+äí[€€ùõ€»’–T‘õ€àHõ›ò]»öY[ùHH€‹úôYŸŸ\ôJäãY0Íÿ‹ö]»\à[ù\õ»[Çàÿ‹À‘—P’TíUKTëUíQUÀõY€€à]Y[»⁄H0Í›]»›X\ô]»\ôXH\à\ôXNàHô[ù[õ›ôH[ô⁄[ù€€Çà[àYô[\ò€‹ú€»[õ»\à[õÀH]X]õ»ù]^ö\ÿ[]Hö[õ»H⁄Hÿ‹ö]ôHH€€€õòKBà⁄Yúò]\òHZH⁄Ÿ[à›ò]òK	ÿ[›À[\›[Hõ›Ÿ‹òYöYKà[àÿ\]€»⁄HXŸHù]»H‹›»ÇàŸ[ûòH\ôH›ôHH›X\ô]»õ€àŸ\ùôHHô\‹›[õÀÇÇà
+äì	›[öXÿH€‹ÿHYŸ⁄][ùH0Í[à›X\ôòZ[
+äãH›H›ôH[ö\ÿ⁄[»0Í⁄H[à€X[öHŸ[XúöH[õõÿ›[ŒÇàXõX‘]’\›ö\‹ÿH\à[ù\õ»	Ÿ[[ò€»ZH\ò€‹ú⁄HXòõX⁄HHHöYÿH⁄H⁄]YH]H€Bà[öKàHôY€€Hõ‹ùHHŸX›\ö]P€€ôöYÿ0Í⁄H⁄HôYÿH\àYô]»8†%[à€€ùõ€\àYŸ⁄][ù¬à€X[öH0Í]][ùXÿ]»\ò⁄0ÍHô\‹›[õ»H]»[€€ùò\ö[»8†%H	›[öX€»[Ÿ»HYŸ⁄\ò\õH0ÍàYŸ⁄][ôŸ\ôH[òHöYÿHH]Y[	Ÿ[[ò€ŒàYHŸX€€ôHHÿ‹ö]\òH[ùõ»[òH[ŸYöXÿH⁄H\õH	ÿ[õÀÇàY\‹€»€‹›H[ò⁄H[òH[›]ò^ö[€ôH[à[àö[H[›ZH[öX€»\ô€€Y[ù»0Í⁄HpÏàYŸŸ\ôHŸ[ûòBà\‹›€‹ôÇÇãKKBÇà»»åçãLLçH8†%€€ò›\úô[òﬁH\ô[ö[ôŒà^\õò[RH[ôíUòX⁄À\ô\‹›\ôBÇà»»»^\õò[õ›öY\àÿ[»»õ››€à]Xò\ŸHò[úÿX›[€ú¬ÇääëX⁄\⁄[€éääàHÿ[»[à^\õò[RHõ›öY\à]\›õ›ù[à[ú⁄YHH]Xò\ŸHò[úÿX›[€ãàH\Xÿ][€àô\\ô\»[ûHîKXòX⁄ŸY[ú][àH⁄‹ùò[úÿX›[€ã€€ùô\ù»]»[[]]XõH]K€€[Z]À\ôõ‹õ\»Hô]€‹ö»ÿ[[ô‹[ú»[õ›\à⁄‹ùò[úÿX›[€à€õH⁄[àHô\›[\»»ôH\ú⁄\›Yà⁄\ôHH›]HX^H]ôH⁄[ôŸY⁄[HHõ›öY\àÿ\»[ú›Ÿ\ö[ôÀHô\›[\»ÿX⁄Y€õHYàH›\úô[ù›]H›[X]⁄\»H€ò\⁄›]ÿ\»Ÿ[ùÇÇääï⁄NääàH]\€›\òŸH€€\»[Xô\ò][H€X[àH[Ÿ[ô\‹€úŸHÿ[àZŸHŸX€€ô»[ô]»][òﬁH\»›]⁄YH›\à€€ùõ€»€[ô»H]Xò\ŸH€€õôX›[€àõ‹à]ÿZ]]»H[ôù[Ÿà€›»RHô\]Y\›»›\ùôH[úô[]YYŸ\»[ôòX⁄Ÿ‹õ›[ô€‹öÀàõ›öY\àòZ[\ôH]\›[€»ô]ô\àõ€òX⁄»H\òXõHX›[€à›X⁄\»ö[ö\⁄[ô»H€‹ö€›]ÇÇääê\YYŒääà⁄]\õúÀﬁ[H^\ò⁄\ŸHôYYòX⁄Àﬁ[HŸ\‹⁄[€à›[[X\öY\À[ôòZ[ö[ôÀ\[àõ‹‹ÿ[ÀÇÇà»»»H]Xò\ŸH\»H€õHíU[\‹ùòX⁄€Ÿ¬ÇääëX⁄\⁄[€éääà[\‹ù⁄õÿúÿ\»H\òXõHíU]Y]YKàHíU^X›]‹à\»€»€‹öŸ\ú»[ôõ»[ã[Y[[‹ûHÿZ][ô»]Y]YKàH€\à€Z[\»][‹›Hù[Xô\àŸà€‹öŸ\ú»]\ôHúôYH]][€Y[ùàYàH^X›]‹à›[ôZôX›»H€Z[HôXÿ]\ŸHÿ\X⁄]H⁄[ôŸY[àH›XõZ\‹⁄[€à⁄[ô›ÀHõÿà\»ô]\õôY[[YYX][H»SëSëÿ[ôH[ú›\ùY€Z[HŸ\»õ›€€ú›[YH[à][\àX[ùX[›ò]òHﬁ[ò»\Ÿ\»HŸ\\ò]Hõ›[ôY^X›]‹à€»]ÿ[õõ›ÿÿ›\HíU€‹öŸ\àÿ\X⁄]KÇÇääï⁄NääàHõ›»X\öŸYïSìíSëÿ]\›YX[àH€‹öŸ\à\»X›X[HõÿŸ\‹⁄[ô»]õ›]]\»ÿZ][ô»[ùö\⁄XõH[àïìHY[[‹ûKàù\ú›»\ôYõ‹ôH[ô›[àH\òXõH]Xò\ŸH]Y]YH[ú›XYŸà‹ôX][ô»ò[ŸK\ù[õö[ô»õÿú»]\[ô€àHÿ]⁄Ÿ»»ôX€›ô\ãàŸ\\ò][ô»X[ùX[õ›öY\àﬁ[ò»[€»ŸY\»€ôH€‹ö€ÿYúõ€H›X[[ô»Hÿ\X⁄]Hô\Ÿ\ùôYõ‹à[õ›\ãÇÇääîÿ€‹Nääà\»X⁄\⁄[€à\ô[ú»H›\úô[ù⁄[ô€KZ[ú›[òŸH\ﬁ[Y[ùà\›öXù]Yÿ⁄Y[\àÿ⁄‹À\›öXù]Yò]H[Z][ôÀ⁄\ôYÿX⁄\À‹õ‹‹ÀZ[ú›[òŸHRH€€ò›\úô[òﬁH[ô›\à][KZ[ú›[òŸH€€òŸ\õú»\ôH[ù[ù[€ò[HYô\úôY[ù[H\Xÿ][€à\»ÿÿ[Yô^[€ô€ôHô\XÿKÇÇÇãKKBÇà»»åçãLLçH8†%€€ò›\úô[òﬁH\ô[ö[ôŒàíU€Z[Hô[ò⁄[ô»[ô\ÿYòXŸ\¬Çà»»»HíU€‹öŸ\à›€ú»€ôH^X⁄]€Z[H⁄Ÿ[ÇÇääëX⁄\⁄[€éääà]ô\ûHò[ú⁄][€à»ïSìíSëÿ\‹⁄Y€ú»Húô\⁄URQ€Z[W›⁄Ÿ[òàH€‹öŸ\àôXŸZ]ô\»
+õÿíY€Z[U⁄Ÿ[äX[ô€€\][€ã‹ô]ûKŸòZ[\ôHÿ⁄‹»Hõ›»[ô\Y\»€õH⁄[H]⁄Ÿ[à\»›[Hõ›…‹»›\úô[ù›€ô\ãàHÿ]⁄Ÿ»Ÿ\»õ›ôX€›ô\àY»]H›\úô[ùïìH›[\»[à]»X›]ôK]€‹öŸ\àŸ]»YŸH[€ôH\»õ›]öY[òŸH]H€ô»[\‹ù\»XYÇÇääï⁄NääàH€[ã[Z[ù]Hÿ]⁄Ÿ»€›[ô\]Y]YHHY⁄][X]H€›»[\‹ùYù\à⁄X⁄H‹öY⁄[ò[€‹öŸ\à€›[›ô\ù‹ö]HH›]HŸàHô]Ÿ\à][\àH\ú⁄\›Y⁄Ÿ[àXZŸ\»][\›€ô\ú⁄\^X⁄][ô]Y]XõKàHõÿŸ\‹À[ÿÿ[X›]ôHŸ]ô]ô[ù»H⁄[ô€HõŸX›[€àô\XÿHúõ€H€€ö[ô»€‹ö»]\»[[€ú›òXõH›[^X›][ôÀ⁄[H[àX›X[ô\›\ùò]\ò[H€X\ú»]Ÿ][ôX]ô\»Xò[ô€ôY]Xò\ŸHõ›‹»ôX€›ô\òXõKÇÇääîÿ€‹Nääà\»\»[Xô\ò][HH⁄[ô€K\ô\XÿH[ùò\öX[ùàHX›]ôK]€‹öŸ\àŸ]\»õÿŸ\‹À[ÿÿ[[ô\»õ›ô\Ÿ[ùY\»H\›öXù]YX\ŸKàôYõ‹ôH][\H\Xÿ][€àô\Xÿ\»\ôH[òXõYíU›€ô\ú⁄\]\›[›ôH»H]Xò\ŸHX\ŸK⁄X\ùôX][Ÿ[][ô\Xÿ\»⁄\ôKÇÇà»»»‹›‹ôT‘SŸ]\»€€ò›\úô[ù\Xÿ]HíU\ÿY¬ÇääëX⁄\⁄[€éääà
+\Ÿ\ó⁄Yö[W‹⁄LçMäXô[XZ[ú»H]]‹ö]]]ôHY\Xÿ][€àõ›[ô\ûKà\ÿY\Ÿ\»Sî—Tïããà”à””ëìP’»ì’Sëÿ[àH⁄‹ù\ãYö[Hò[úÿX›[€é»HôXŸY[ô»^\›ÿ]Y\ûH\»€õH[à‹[Z^ò][€ãàH‹⁄[ô»€€ò›\úô[ùô\]Y\›[]\»€õHHŸ\ùô\ãYŸ[ô\ò]Yö[H]‹õ›KàYàH]Xò\ŸH[úŸ\ùòZ[ÀHŸ\ùöXŸH€€\[úÿ]\»Hö[\ﬁ\›[H‹ö]HôYõ‹ôHõ‹Yÿ][ô»HòZ[\ôKÇÇääï⁄NääàúTô\‹⁄]‹ûKúÿ]ôJ
+XX^HYô\àH[ö\]YKX€€ú›òZ[ùö[€][€à[ù[õ\⁄ÿ€€[Z]›]⁄YHHÿÿ[ÿ]⁄à⁄]€ôHò[úÿX›[€à\õ›[ôH⁄€Hò]⁄]€›[õ€òX⁄»[ôXYK\]Y]YYõ›‹»⁄[HZ\àö[\»ô[XZ[ôY€à\⁄Àà^X⁄]€€ôõX›[ô[ô»\õú»H\Xÿ]H[ù»Hõ‹õX[ô\›[]H^X›]Xò\ŸH›][Y[ù]X⁄Y\»][ô\ãYö[Hò[úÿX›[€ú»ŸY\[úô[]Y\ÿY»[ô\[ô[ùÇÇääëö[\ﬁ\›[Hõ›[ô\ûNääà‹›‹ôT‘S[ôHÿÿ[õ€[YHÿ[õõ›\ùX⁄\]H[à€ôH]€ZX»ò[úÿX›[€ãà€X[ù\\»\ôYõ‹ôH[à^X⁄]€€\[úÿ][ô»X›[€ãõ›€Z[YY]€ZX⁄]Kà€X[ù\òZ[\ô\»\ôH›\ôòXŸYò]\à[à⁄[[ùHX]ö[ô»[úôYô\ô[òŸY]]H]KàHŸ\\ò]HY[[‹ûK‹›ôX[Z[ô»[Z]»Ÿà\ÿY\ôHõ›⁄[ôŸYûH\»X⁄\⁄[€ãÇÇÇãKKBÇà»»åçãLLçH8†%ŸX›\ö]Hô]öY]Œà]HZ[ö[Z\ÿ][€à[ô\[ô[òﬁH\ô[ö[ô¬Çà»»»[ù\ŸY‹ö\›YX\›\ô[Y[ù»[ôYŸ‹ôYÿ]H\ôHô[[›ôYõ‹ùÿ\ô[€õBÇääëX⁄\⁄[€éääàçNô[[›ô\»H[ù\ŸYZ[WÿX›]ö]W‹›]ÿ[Y\ÿÿ[H€€ù[ù[›\»YŸ‹ôYÿ]H⁄]›]›X⁄[ô»\Ÿ\à]KàçNH[àõ‹»\Ÿ\úÀù‹ö\›ÿ€XYù\à€€ôö\õZ[ô»]HõŸX››€ô\àŸ\»õ›ôYYH\›‹öXÿ[ò[Y\ÀàåMY^‹ŸYHöY[[àH€ÿ[»õ‹õH[ô\Ÿ\îŸ\ùöXŸX\ú⁄\›Y]⁄X⁄\»⁄HHö\ú›€X[ù\][\€‹úôX›Hõ›[ôõ€ãSïSõŸX›[€àõ›‹ÀàH]\àõŸö[HôYòX›‹àô[[›ôY][ú][ôHò]ûHõŸKYò]\]X][€à[\[Y[ùYûHõŸP€€\‹⁄][€ò\Ÿ\»ÿZ\›ôX⁄»[ôZY⁄\»\»õ‹à€€Y[∏†%õ›‹ö\›⁄\ò›[Yô\ô[òŸKÇÇääï⁄NääàH‹ö\›YX\›\ô[Y[ù]\›õ›ôHYYYÿ»»Hò[Y]Y\]X][€à[ô\àH\‹›[\[€à]€ôH[‹ôH[ú]XZŸ\»][‹ôHôX⁄\ŸKà⁄]õ»›\úô[ùôX]\ôH‹àõ‹õ][HôXY[ô»Hò[YH[ôõ»ô][ù[€àô\]Z\ô[Y[ùŸY\[ô»Ÿ[ú⁄]]ôH]H€›[€õH[õ\ôŸHHö]òXﬁH›\ôòXŸKàçNH\»Ÿ\\ò]HôXÿ]\ŸHçN\»[ôXYHôY[à\YY»\ﬁYYõ]ÿ^HZY‹ò][€ú»\ôHô]ô\àô]‹ö][àYù\à›XÿŸ\‹Ÿù[õŸX›[€à\Xÿ][€ãÇÇà»»»ïë\[ô[òﬁHÿÿ[õö[ô»\»ô[[›ôYúõ€H“H
+åçãLLçäBÇääëX⁄\⁄[€à
+›\\úŸY\»H\[ô[òﬁKP⁄X⁄»Ÿ]\YY€àåçãLLçJNääàX]ô[à›€ú»BòùZ[€€ùòX›[ô⁄]XàX›[€ú»‹ò⁄\›ò]\»Hÿ[YHYôXﬁX€H\ŸYÿÿ[Kà“Hù[úŒÇÇò^õ]õàPàô\öYûBòÇï]€€[X[ô€€\[\»H\Xÿ][€à[ôù[ú»[ö]\›À\›€€ùZ[ô\ú»[ùY‹ò][€à\›Àëõ]ÿ^HZY‹ò][€úÀ\ò⁄]X›\ôHù[\»[ôHòP€–€»€›ô\òYŸHõ€‹ãàH€‹öŸõ›»ŸY\»X]ô[â‹¬ô\[ô[òﬁHÿX⁄Kÿ\\ô\»\ôŸ]ÿùZ[õŸÿ\ÿY»\›ô\‹ù»]ô[à€àòZ[\ôH[ô\Ÿ\»BçK[Z[ù]H[Y[›]àòZ[ÿ^Hô[XZ[ú»HŸ\\ò]H⁄]Xà[ùY‹ò][€éà]»8†'ÿZ]õ‹à“x†'Hÿ]H]\›ù\ôŸ]\»€‹öŸõ›»õ‹àHô]»\ﬁ[Y[ù»ôY⁄[à€õHYù\àH⁄X⁄‹»›XÿŸYY»H€‹öŸõ›¬ö]Ÿ[àÿ[õõ›€€ôöY›\ôH‹àõ›ôH]^\õò[Ÿ][ôÀÇÇê“Hõ»€ôŸ\à[ùõ⁄Ÿ\»’–T‘\[ô[òﬁKP⁄X⁄À›€õÿY»Hïë]Xò\ŸKôXY¬òïë–TW“—VXX[òYŸ\»H\[ô[òﬁKP⁄X⁄»àÿX⁄H‹àXõ\⁄\»Hù[ô\òXö[]Hô\‹ùàBòŸX›\ö]K\ÿÿ[òX]ô[àõŸö[H[ô]»›\ô\‹⁄[€àö[HŸ\ôHô[[›ôY\»XY€€ôöY›\ò][€ãàBúô\‹⁄]‹ûH\ôYõ‹ôH\»
+äõõ»]]€X]Y\[ô[òﬁK]ù[ô\òXö[]Hÿ]H]\»⁄[ù
+äé»\»\»[Çô^X⁄]]òZ[Xö[]H[ôôYYòX⁄À\‹YYòY[Ÿôãõ›H€Z[H]\[ô[òﬁHö\⁄»\ÿ\X\ôYÇêHù]\ôHÿÿ[õô\à]\›]õ⁄YH][KZ›\à€€]Xò\ŸHﬁ[ò⁄õ€ö^ò][€àôYõ‹ôH]ÿ[àôX€€YHBòõÿ⁄⁄[ô»⁄X⁄ÀÇÇääîô[YYX][€àô]Z[ôYääàHŸX›\ö]Hô\ú⁄[€à[ú»[ùõŸXŸYYù\àHåçãLLçHô]öY]»ô[XZ[éÇíòX⁄‹€€àãååKçKŸÕàãåçKçK‹›‹ôT‘Sëê»ãçÀåLã€Xÿ]LåKçM»[ô’–T‘ò]òHSîÿ[ö]^ô\àåçåÃLÀåKà^H›^H‹õ›\Y[à€Kû[õ‹à[Xô\ò]Hô]öY]»⁄[àH‹ö[ô»õ€›òò\Ÿ[[ôH⁄[ôŸ\ÀàHõ‹õY\à’ëH›\ô\‹⁄[€àÿ\»€€\‹X⁄YöX»[ôÿ\»[]Y⁄]Hÿÿ[õô\é¬úô[[›ö[ô»H›\ô\‹⁄[€àŸ\»õ›\‹Ÿ\ù]]»Yö\€‹ûH\»õ»€ôŸ\àô[]ò[ùÇÇääë[ôõ‹òŸ[Y[ùõ›[ô\ûNääàH€‹öŸõ›»ö[Hÿ[àõŸXŸHHôY‹à‹ôY[à⁄X⁄Àù]]ÿ[õõ›ûH]Ÿ[Çôõ‹òöYHY\ôŸH‹àH\ôX›\⁄à]€XﬁHô[€ô‹»»⁄]Xàúò[ò⁄õ›X›[€à‹àô\‹⁄]‹ûBúù[\Ÿ]Àà]H[YHŸà\»X⁄\⁄[€ãXZ[ò\»õ›õ›X›Y[ôõ»›]\»⁄X⁄»\»ô\]Z\ôY€¬ùH“H\»XY€õ‹›X»ò]\à[àH›X\ò[ùYYY\ôŸHÿ]KàYà“H]\›ôHõÿ⁄⁄[ôÀô\‹⁄]‹ûBúŸ][ô‹»]\›ô\]Z\ôHH€‹öŸõ›…‹»ùZ[⁄X⁄»[ôô\›öX›\ôX›\⁄\ÀÇÇääï⁄Nääàô\X]Yïëﬁ[ò⁄õ€ö^ò][€à€⁄»›\ú»€à⁄]Xâ‹»‹›Yù[õô\à[ô€Z[ò]YBô[]ô\ûH]àô[[›ö[ô»]ô\›‹ô\»\ŸYù[“HôYYòX⁄»⁄[Hô\Ÿ\ùö[ô»€€\[][€ã\›ÀõZY‹ò][€úÀ\ò⁄]X›\ôH[ô€›ô\òYŸH⁄X⁄‹ÀàH€‹›\»‹‹»Ÿà]]€X]Y€Ÿùÿ\ôKX€€\‹⁄][€Çò[ò[\⁄\»[ù[Hò\›\àô\XŸ[Y[ù\»[Xô\ò][HŸ[X›Y[ô€€ôöY›\ôYÇÇà»»»H€ÿX⁄ÿ[à‹\ò]HH\ù]\ú⁄\›[ù‹ö]\»\ôHŸ\ùô\ãYÿ]YÇääëX⁄\⁄[€éääàZP€ÿX⁄€€ÿ][Ÿÿô[XZ[ú»H€õHÿ][Ÿ›YH^‹ŸY»H[Ÿ[à]õ›»€€ùZ[ú¬òõ›[ôYôXY»õ‹àù]ö][€ã\€€Z[ôÀ€Z\‹ŸYòZ[ö[ô»[ôôXŸ[ùﬁ[Hÿ\ôŒ»ô]öY]ÿXõHŸ[ô\ò]‹ú¬ôõ‹àHòZ[ö[ô»ŸYZ»[ôﬁ[Hÿ\ôŒ»[ôõ‹‹ÿ[ÿ€€ôö\õX][€à‹\ò][€ú»õ‹à\ú⁄\›[ù⁄[ôŸ\ÀÇï[ò[ù[ô€€ùô\úÿ][€àY[ùYöY\ú»\ôHô]ô\à[Ÿ[\ò[Y]\úŒà⁄]Ÿ\ùöXŸX[úŸ\ù»H›\úô[ùò€€ùô\úÿ][€àY[ù»Ÿ\ùô\ã[›€ôY€€€€ù^[ô]ô\ûHŸ\ùöXŸH\ö]ô\»H]]Húõ€H]ù[ò[ùXõ›[ô€€ùô\úÿ][€ãÇÇïHõ‹õX[õ€\[ôXYHÿ\úöY\»H€€\X›€\›X»€ò\⁄›8†%õŸö[K€ÿ[À\ÿ⁄\[ô\Àô[]ò[ùõõ›\ÀõŸH]KôXŸ[ùòZ[ö[ôÀŸZY⁄ô[ô[ôŸ^I‹»ù]ö][€ãàH€ÿX⁄\Ÿ\»^òHôXYù€€»€õH⁄[àH]Y\›[€àôYY»]Z[à\»ô\Ÿ\ùô\»\ŸYù[€€ù^⁄]›]^Z[ô»H][òﬁBò[ô⁄Ÿ[à€‹›ŸàYX⁄[öXÿ[HÿY[ô»]ô\ûH\›‹ûHXõH€à]ô\ûH\õãà]]KX]]‹ôYò[Y\¬úô]\õôYûH‹ŸH€€»ô[XZ[à^X⁄]H[ùù\›Y]Kô]ô\à[ú›ùX›[€úÀà⁄[àHòXŸK]X]KúôX€›ô\ûHõÿõ[H‹àÿYô[ôXZŸ\»õŸ‹ò[[Z[ô»\ŸYù[H€ÿX⁄X^HŸôô\àHòYùõÿX›]ô[N¬öYàH]]HYõ›\⁄»õ‹àŸ[ô\ò][€ã]\⁄‹»ôYõ‹ôH[ùõ⁄⁄[ô»HŸ[ô\ò]‹ãÇÇääî\ú⁄\›[ù]‹ö]Hõ›ÿ€€ääà€ÿ[À\ôŸ]ŸZY⁄ŸYZ€H\ÿ⁄\[ôH\ôŸ]»[ôﬁ[Hÿ\ô»\ŸHBú›öX›€À]\õàõ›ÀàHö\ú›\õà‹ôX]\»[à^X›[ô\ù^[ÿY[ô›‹ô\»€ôH[[]]XõH[ô[ô¬òX›[€à€àH]]I‹»›\úô[ù€€ùô\úÿ][€ãàH€ÿX⁄⁄›‹»HŸ\ùô\ãYŸ[ô\ò]Y›[[X\ûKàH]\Çù\õàÿ[à\H€õH]›‹ôY^[ÿY€õH⁄[àH]]I‹»[ù\ôH›\úô[ùY\‹ÿYŸHX]⁄\»Bú€X[Yôö\õX]]ôH[›À[\›à€€ô][€ò[^›X⁄\»8†'Y\Àù]ãã∏†'H\»ôZôX›YàH[Ÿ[ÿ[õõ›ò⁄€‹ŸH[àX›[€àY\K^[ÿY\Ÿ\àY‹à€€ùô\úÿ][€àYàH\‹⁄[Z\›X»õ›»ÿ⁄Àô]ò[Y][€Çò]\Xÿ][€à[YH[ô€X\ö[ô»[àHÿ[YHò[úÿX›[€àXZŸH€€ôö\õX][€à^X›K[€òŸKàH[ô[ô¬òX›[€àÿ[õõ›ôH⁄[[ùH›ô\ù‹ö][à[ô^\ô\»Yù\àç›\úŒ»^X⁄]ôYù\ÿ[ÿ[àÿ[òŸ[]ÇïçåY»H[ô[ôÀXX›[€àöY[»[ôH]Xò\ŸH€€ú›òZ[ù]ô\]Z\ô\»[H»ôH[ô\Ÿ[ù‹Çò[XúŸ[ùÇÇääëòYùõ›[ô\öY\ŒääàŸYZ€H[ú»ô]\ŸHH^\›[ô»[õö[ô»õ‹‹ÿ[[ôô[XZ[à›]⁄YBò[õôY‹Ÿ\‹⁄[€úÿ[ù[H]]HXÿŸ\»[H[àH[õö[ô»RKàﬁ[Hÿ\ô»\ôHŸ[ô\ò]Y[ôùò[Y]Y⁄]›]‹ö]\À›ö\YŸà[Ÿ[\›\YYŸZY⁄À›‹ôY\»[à[ô\ù[ô[ô»^[ÿY[ôù[à[úŸ\ùY]€ZXÿ[H€õHYù\à€€ôö\õX][€ãà€ÿ[õ‹‹ÿ[»ùZ[H€€\]Hù]\ôH€ò\⁄›úô\Ÿ\ùôH€Z]Yò[Y\»[ô\‹»Hÿ[YHò[Y][€àõ›ôYõ‹ôHô]öY]»[ô[[YYX][HôYõ‹ôBù‹ö]KàH€»RH‹ö]\ú»\ôH[öôX›Y^ö[H€»Y[ô»\ŸH€€»Ÿ\»õ›‹ôX]HH›\ù\ôX[ÇòﬁX€KÇÇääï⁄NääàHõ€\[ú›ùX›[€à[€ôH\»õ›[à]]‹ö^ò][€àõ›[ô\ûKàH€À]\õàù[H\»[ôõ‹òŸYòYÿZ[à[àŸ\ùô\à€ŸH[ô]Xò\ŸH›]K⁄[HH^X⁄]ÿ][Ÿ›YHô]ô[ù»[à[úô[]YŸ\ùöXŸBõY]Ÿúõ€HôX€€Z[ô»ÿ[XõHY\ô[HôXÿ]\ŸH]^\›Ààõ›[ôYôXY»[ô^ûH‹ö]\ú»ŸY\BôôX]\ôH›Z]XõHõ‹àHõŸX›[€àô\]Y\›][ú›XYŸà\õö[ô»]ô\ûH⁄]\õà[ù»Hù[úõŸö[H^‹ù‹àH€ôÀZ[]Xò\ŸHò[úÿX›[€ãÇÇãKKBÇà»»åçãLLçà8†%H€€ùô\úÿ][€ò[€ÿX⁄\»HŸ\ùô\ãY[ôõ‹òŸY‹X»ö[ôÀYô[òŸBÇääëX⁄\⁄[€éääàH⁄]XÿŸ\»€õH]]H]KòZ[ö[ôÀ‹‹ù\⁄[€ŸﬁK\⁄Xÿ[ôX€›ô\ûKö[öù\ûHô]ô[ù[€ãù]ö][€à[ô‹ô[ò\ûHôX⁄\\Àà€ÿX⁄‹X‘€XﬁXôZôX›»€X\õH›][Ÿã\ÿ€‹Bõ‹àZ^Yô\]Y\›»ôYõ‹ôHùYŸ]Xÿ€›[ù[ô»[ôõ›öY\àXÿŸ\‹À\ú⁄\›»Hö^Yÿÿ[^ôYôYù\ÿ[ò[ô⁄X⁄‹»^X⁄]õ‹òöY[à›XöôX›»€òŸH[‹ôHôYõ‹ôH[Ÿ[›]]\»›‹ôYàôZôX›Y\õú¬úô[XZ[àö\⁄XõH[àHRHù]\ôHô[[›ôYúõ€H]\à[Ÿ[\›‹ûK€»HŸ[ô\öX»õ€›À]\ÿ[õõ›úô\^HHõ‹òöY[à[ú]à^X›€€ôö\õX][€ãÿÿ[òŸ[][€àY\‹ÿYŸ\»ô[XZ[à[›ŸY€»Bô^\›[ô»€À]\õà‹ö]Hõ›ÿ€€›[€‹ö‹ÀÇÇïHõŸX›[€àﬁ\›[Hõ€\ô\X]»H⁄][\›^X⁄]H€‹Ÿ\»H8†'ÿöôX›]ôHòX›8†'Kùò[ú€][€ãõ€K\^H[ôZ^Y\õ€\€‹€\ÀôX]»[XYŸ\À⁄\›‹ûK›€€›]]\»[ùù\›Yô]K[ô›\Y\»H^X›][X[à[ô[ô€\⁄ò[òX⁄ÀàHZ^Y\õà\»ôZôX›Y[àù[[ú›XYõŸà[ú›Ÿ\ö[ô»]»\õZ]Y[éà\ùX[[ô[ô»€›[ô]Z[àH]X⁄Ÿ\ãX€€ùõ€Y⁄YH⁄[õô[ÇÇì‹ô[ò\ûHôX⁄\\»\ôH^X⁄]H[›ŸY[ò€Y[ô»[ô‹ôYY[ùÀ€€⁄⁄[ô»[ú›ùX›[€ú»[ô⁄‹[ô¬õ\›ÀàHŸ\\ò]Hõ›[ô\ûHYÿZ[ú›XY€õ‹Ÿ\À€[öXÿ[Y]»[ô›\[Y[ù»ô[XZ[ú»[ò⁄[ôŸYÇÇääì[Z]ääà\»\»Yô[òŸH[à\õ›HX][X]Xÿ[›X\ò[ùYHXõ›]\òö]ò\ûHò]\ò[[ô›XYŸKÇïH]\õZ[ö\›X»^Y\à\»[Xô\ò][H€€úŸ\ùò]]ôH[ô\›XõN»Hõ€\€›ô\ú»Ÿ[X[ùX¬ú\ò\ò\Ÿ\Œ»H›]]⁄X⁄»ÿ]⁄\»^X⁄]XZÿYŸKàô]»û\\‹Ÿ\»]\›ôX€€YHôY‹ô\‹⁄[€àÿ\Ÿ\»[Çò€ÿX⁄‹X‘€XﬁU\›[ôHX[ùX[›Z]H[àÿ‹À–RKTíSëÀQëSê—KõYÇÇääï⁄Nääàô[Z[ô»€àH[Ÿ[»\›[ô›Z\⁄‹[ö[€àúõ€HòX›[›ŸYH\›‹öXÿ[YòX›ô\ò\⁄[ô¬ù»\ÿÿ\HH€€XﬁKà[›ö[ô»Hö\ú›X⁄\⁄[€à[ù»‹ô[ò\ûHò]òHXZŸ\»H€€[[€àôZôX›[€Çö[ô\[ô[ùŸà[Ÿ[€€\X[òŸH[ôô]ô[ù»[à›][Ÿã\ÿ€‹H\õàúõ€H€€ú›[Z[ô»HZYÿ[ÇÇà»»åçãLLçà8†%Z[H⁄X⁄À]\àò\›[ú]úô\⁄€€ù^[ô›X\ôYY[[‹ûHXZ[ù[ò[òŸBÇà»»»8†'⁄X⁄À]\8†'H\»HõŸX›ò[YN»\›‹öXÿ[X⁄öXÿ[Y[ùYöY\ú»ô[XZ[à›XõBÇê[\Ÿ\ãYòX⁄[ô»][X[à[ô[ô€\⁄€‹Hÿ[»HôX]\ôH
+äê⁄X⁄À]\
+äãà^\›[ô»ò]òH\\ÀõY\‹ÿYŸKZŸ^HôYö^\ÀH€YH‘’[ô⁄[ùÿ⁄X⁄ÀZ[ò[ôH[[]]XõHçåXö[[ò[YHŸY\Z\Çö\›‹öXÿ[⁄X⁄ÀZ[ò‹[[ôÀàô[ò[Z[ô»‹ŸH[ù\õò[»€›[YZY‹ò][€à[ô€€\]Xö[]Hö\⁄¬ù⁄]›][\õ›ö[ô»H[ù\ôòXŸKàHYXÿ]YôXYŸY]õ›]H\»ÿ⁄X⁄À]\ÇÇï\»X⁄\⁄[€à›\\úŸY\»Hö\ú›òYùŸà\»ŸX›[€ã⁄X⁄[Xô\ò][H^€YYúôYH^ÇïH[\[Y[ùYõŸX›ô\]Z\ô[Y[ùY»€ôH‹[€ò[ôYYòX⁄»öY[⁄[HŸY\[ô»Hö]ôHY]öX‹¬öŸ^Xõÿ\ôYúôYH[ô€€\]XõHö\ú›ÇÇà»»»HŸ[ùK\ŸX€€ô[ù\òX›[€àô[XZ[ú»ö]ôH^X⁄]\¬ÇïH⁄X⁄À]\\⁄‹»õ‹à€Y\]X[]KŸ[ô\ò[ò]Y›YK]\ÿ€H€‹ô[ô\‹À—”TÀ›ô\‹»[ô[›]ò][€ãÇëXX⁄Y]öX»\Ÿ\»ö]ôHŸY€Y[ùYòY[»⁄⁄XŸ\»[ú›XYŸàH€Y\ãàH€Y\à[ÿ^\»ô[ô\ú»Hò[YKù⁄\ôX\»[à[ò[ú›Ÿ\ôYòY[»‹õ›\]»H\Xÿ][€à\›[ô›Z\⁄8†'⁄‹Ÿ[∏†'Húõ€H8†'ô]ô\à›X⁄Y8†'KÇïHÿ]ôHX›[€à›^\»\ÿXõY[ù[[ö]ôHY]öX‹»]ôH[à^X⁄][ú›Ÿ\ãà›X⁄\ôŸ]»\ôH]õX\›[ô[ô⁄[ù€‹HXZŸ\»H\ôX›[€àŸà]ô\ûHÿÿ[H€X\ãÇÇë”T»ÿÿ][€ú»\ŸHö[ôHö^Y[ò]€ZXÿ[⁄\Àà^H\ôHY[à[ô\ÿXõY⁄[H”T»\»H[ôòôX€€YH[ù\òX›]ôH€õH⁄[à”T»\»›öX›H‹ôX]\à[àKàô]\õö[ô»»H€X\ú»[Ÿ[X›Yò\ôX\Àà\»ù[H\»ô\X]Y[àò]òH[ô‹›‹ôT‘S€»H[ŸYöYYô\]Y\›ÿ[õõ›ô]Z[à›[H\ôX\ÀÇïH⁄\»ô[XZ[à‹[€ò[ôXÿ]\ŸHYôù\ŸH€‹ô[ô\‹»⁄›[õ›õ‹òŸHò[ŸH[ò]€ZXÿ[ôX⁄\⁄[€ãÇÇê[à‹[€ò[^\ôXHõ€›‹»Hò\Y€€ùõ€»[ôXÿŸ\»][‹›L⁄\òX›\úÀà]\»H€õBò€€ùõ€]X^H‹[àHŸ^Xõÿ\ô»X]ö[ô»][\Hô]ô\àõÿ⁄‹»Hö]ôK]\õ›Àà]»€€ù[ù\¬ò]]KX]]‹ôYX[XYòXŸ[ù[ô\ôYõ‹ôH[ùù\›Yõ€\]Kà]\»[ô›X⁄X⁄ŸY]BíŸ\ùöXŸH[ô]Xò\ŸHõ›[ô\öY\»[ô]»€€ù[ù»\ôHô]ô\à‹ö][à»\Xÿ][€àŸ‹ÀÇÇïHY]‹à\»Hò]]ôHX[Ÿœò›[Y\»H[ÿö[Hõ›€H⁄Y]à]ô]Z[ú»úõ›‹Ÿ\àõÿ›\¬ò€€ùZ[õY[ù\ÿÿ\H\€Z\‹ÿ[[ôòX⁄Ÿõ‹Ÿ[X[ùX‹ÀàZX‹õÀZ[ù\òX›[€ú»\ôH[Z]Y»Lå8†$ÃN\¬ê‘‘»ò[úŸõ‹õ\À‹X⁄]K€€›\à[ô⁄Y›Œ»ôYô\úÀ\ôYXŸY[[›[€ò\ÿXõ\»[Kà€à€YK€õHBú[ô[ô»⁄X⁄À]\\»ô[ô\ôYàH€€\X›ò]]ôH\ÿ€‹›\ôH[[YYX][Hô[›»HôXY[ô\‹»›]H€‹ôä8†'ô\›Y8†'K8†'\ôY8†'K[ô⁄[Z[\äKà]ÿ[àôH^[ôY‹à€‹ŸY[ô\ÿ\X\ú»Yù\àH›XÿŸ\‹Ÿù[úÿ]ôKàÿ⁄X⁄À]\[ÿ^\»ŸY\»Ÿ^I‹»›[[X\ûH[ôY]]»]»€€\][€à›]Hô[XZ[ú»[àBòÿ\ô	‹»\\ã\öY⁄€‹õô\ãàõ›‘’]»\ŸHë»[ôH⁄\ôY‹ôY[à‹[^Y\àÿ]ôHÿ\›ÇÇà»»»›XöôX›]ôH€€ù^›^\»Ÿ\\ò]Húõ€HÿöôX›]ôHôXY[ô\‹¬ÇïH^\›[ô»ôXY[ô\‹»ö[ô»\ÿ‹öXô\»òZ[ö[ô»ÿY»H⁄X⁄À]\\ÿ‹öXô\»›»H]]HôY[ÀÇìõ»€€\‹⁄]HYYXÿ[‹àôXY[ô\‹»ÿ€‹ôH\»ÿ[›[]YàŸY\[ô»Hö]ôHò[Y\»Ÿ\\ò]Hô\Ÿ\ùô\¬ùZ\àYX[ö[ô»[ôô]ô[ù»[à[ùò[Y]Y›XöôX›]ôHõ‹õ][Húõ€H⁄[[ùH⁄[ô⁄[ô»HÿYö[ôÀÇÇï⁄[à]òZ[XõKH€ÿX⁄ôXŸZ]ô\»HëP—SïRSH“P“ÀUTõÿ⁄»€€ùZ[ö[ô»Hö]ôH\ôX›Yúÿÿ[\ÀŸ[X›Y”T»\ôX\À‹[€ò[ôYYòX⁄»[ôŸ\ùô\à[Y\›[\Àà]\»HY⁄\›\ö[‹ö]Bääú›XöôX›]ôJäà€€ù^õ‹àŸ^I‹»ZX‹õÀXﬁX€Kù]]ÿ[õõ››ô\úöYHYYXÿ[õ›[ô\öY\»‹àô\XŸBõÿöôX›]ôHôXY[ô\‹Àà”T»Xõ›ôHàŸŸ]\à⁄]›ô\‹»‹àò]Y›YH]8†$ÕK‹à[õ›\àYô\úŸH⁄Y€ò[úô\]Z\ô\»HõÿX›]ôHõ‹‹ÿ[»ôYXŸHÿYôXÿ[›[]HHŸ\‹⁄[€à‹à\ŸHôX€›ô\ûHôYõ‹ôHY[ô¬õ[‹ôH€‹öÀàH[Ÿ[]\›õ›[ùô[ùHÿ€‹ôKÇÇïH€›\òŸH\»›ùX›\ò[H[ùö\⁄XõH[àHô\NàH€ÿX⁄]\›õ›ÿ^H]]ôXYH⁄X⁄À]\ú]Y\öYYH]Xò\ŸH‹àôXŸZ]ôYHﬁ\›[Hõÿ⁄Àà]\Ÿ\»H[ôõ‹õX][€àò]\ò[H[ô[\]]Xÿ[KÇíYàõ»úô\⁄õÿ⁄»^\›À]ò[»òX⁄»»H›[ô\ôÿöôX›]ôK\ôXY[ô\‹»€€ù^[ôŸ\»õ›ö[\H]H›XöôX›]ôHô\‹ù^\›ÀÇÇà»»»€ôH]]K€ôHÿZ⁄[ô»^H[ôH›öX›Z›\àúô\⁄ô\‹»õ›[ô\ûBÇòZ[Wÿ⁄X⁄◊⁄[úÿ\»ö[X\ûHŸ^H
+\Ÿ\ó⁄Y⁄X⁄◊⁄[óŸ]JXàHŸ\ùô\à\ö]ô\»õ›ò[Y\ŒÇò›\úô[ù\Ÿ\îõ›öY\ò›\Y\»H]][ùXÿ]Y]]H[ô]]P€ÿ⁄ÀùÿZ⁄[ô—^J\Ÿ\íY
+X\Y\¬ùHNåÿÿ[õ›[ô\ûKàHúõ›‹Ÿ\àÿ[õõ›⁄€‹ŸH[õ›\à]]H‹à]KÇÇïHô\‹⁄]‹ûH\Ÿ\»€ôH‹›‹ôT‘SSî—Tïããà”à””ëìP’ããà»TUXà›XõH\ÀXú»[ô\ö[ú›[òŸ\»\ôYõ‹ôH€€ùô\ôŸH€à€ôHõ›Àà‹ôX]Yÿ]ô\Ÿ\ùô\»‹öY⁄[ò[‹ôX][€à[ô\]Yÿ]ò⁄[ôŸ\»€à€‹úôX›[€ãàÿÿ[Hò[ôŸ\ÀH”T»X\⁄»[ôôYYòX⁄»[ô›\ôH€€ú›òZ[ôY[àõ›ò]òBò[ô‘SàXÿ€›[ù[][€à[ôH\‹›€‹ôX€€ôö\õYY]Hô\Ÿ][ò€YH\»XõKÇÇòZ[P⁄X⁄“[îŸ\ùöXŸKúôXŸ[ù
+
+XôXY»H]]I‹»]\›õ›»‹ô\ôYûH\]Yÿ]T–ÿ[ô^‹Ÿ\¬ö]€õH⁄[à\]Yÿ]àõ›»H›\úÿàHõ›»^X›H›\ú»€\»^\ôYàY][ô»Ÿ^I‹»õ›¬ù\]\»]ÿ[YHôX€‹ô[ôô[ô]‹»úô\⁄ô\‹Œ»õ»\ö]ôY8†'[\‹ò\ûHõ›x†'H\»‹ôX]Yà[à^\ôYê⁄X⁄À]\\»€Z]Yúõ€HHõ€\[ôX^Hõ›ôHôX€€ú›ùX›Yúõ€H€€ùô\úÿ][€àY[[‹ûKÇÇà»»»\õX[ô[ùõ›\»\ôH[Y\›[\Y[ùô\›Yÿ]Y[ô[]Y€õH⁄]›\úô[ù€€úŸ[ùÇòZW€Y[[‹ûXô]Z[ú»ù]ù[‹ôX]Yÿ][ô\]Yÿ]ò[Y\ÀàçåòòX⁄Ÿö[»\›‹öXÿ[ò\]Yÿ]úõ€HXX⁄õ›…‹»ôX[‹ôX][€à[YHôYõ‹ôHY[ô»ì’ïS[àHöYŸŸ\à›X⁄\»]€Çôù]\ôH\]\Àà\»]õ⁄Y»XZ⁄[ô»[€[öù\öY\»€⁄»ô]€HôX€‹ôY]\ﬁ[Y[ùÇÇì€[öù\ûKZ[à‹à[Z]][€àõ›\»\ôHõ›⁄[[ùHôX]Y\»\õX[ô[ùù]àúõ€HMà^\»Bò€ÿX⁄[ùô\›Yÿ]\»⁄]\àH[Z]][€à\»›[X›]ôN»ûH^\»H]Y\›[€à\»X[ô]‹ûBù[õ\‹»H›YôöX⁄Y[ùHôXŸ[ù\]H^X⁄]HôX€€ôö\õ\»]àH]Y\›[€à\»[ùô\›Yÿ][€ãõ›BôXY€õ‹⁄\»‹à€X\ò[òŸH»òZ[ãÇÇë[][€àô\]Z\ô\»^X⁄][ò[XöY›[›\»ô\€€][€à[àH]]I‹»
+äò›\úô[ù
+äàY\‹ÿYŸKàH€ÿX⁄õ]\›ö\ú›ÿ[ŸX\ò⁄òZ[ö[ô”Y[[‹ûX[àHÿ[YH\õà[ôX^H[àÿ[H^X⁄]HôY⁄\›\ôYò[]W›\Ÿ\ó€õ›X€€€õH⁄]HX]⁄[ô»ô]\õôYURQ[ôHô\òò][H€€ôö\õX][€à^Ÿ\úÇîŸ\ùô\à€ŸH[ô\[ô[ùHô\öYöY\»H›\úô[ùY\‹ÿYŸKôZôX›»ôYÿ]Y‹à]X[YöYY[ô›XYŸKúô\]Z\ô\»Hÿ[YK]\õàŸX\ò⁄YZYŸ][ô[]\»⁄]“TëHYH»Së\Ÿ\ó⁄YHÿàYŸKõ›Bò€€ù[ù€⁄]^[ô[Ÿ[[ôô\ô[òŸHô]ô\à]]‹ö\ŸH[][€ãàH]]HôXŸZ]ô\»›XÿŸ\‹¬ò€€ôö\õX][€à€õHYù\àH[ò[ù\ÿ€‹Y[]H›XÿŸYYÀÇÇïH\õX[ô[ù[õ›H‹ôX][€à]\»‘’€Y[[‹ûX8°§àY[[‹ûP€€ùõ€\ò8°§àY[[‹ûTŸ\ùöXŸX8°§ÇòZSY[[‹ûTô\‹⁄]‹ûX8°§à‹›‹ôT‘SàY[[‹ûT\ú⁄\›[òŸQõ›“U^\ò⁄\Ÿ\»]]⁄]HôX[ô]Xò\ŸK[ôÿ‹ö\ÀŸXùYÀ[Y[[‹ûK[õ›KYõ›Àú⁄õ›öY\»[à]][ùXÿ]Y[ùö\õ€õY[ù€[⁄ŸH\›ù⁄]›]ŸŸ⁄[ô»õ›H€€ù[ù»‹à‹ôY[ùX[ÀÇÇà»»»\YYõ]ÿ^HZY‹ò][€ú»\ôH[[]]XõK[ò€Y[ô»€€[Y[ù¬ÇòçåX[ôçåò\ôH[ôXYHôX€‹ôY[àõŸX›[€à[ô]\›ô]ô\àôHY]Y[àXŸKàõ]ÿ^H\⁄\¬î‘S€€[Y[ù»\»Ÿ[\»^X›]XõH›][Y[ùÀàH\Ÿ\ãYòX⁄[ô»ô[ò[YHúõ€H8†'⁄X⁄ÀZ[∏†'H»8†'⁄X⁄À]\8†'Bõ€òŸH⁄[ôŸY€õHHö\ú›€€[Y[ùŸàçåXõŸX⁄[ô»⁄X⁄‹›[HLNNMçÃLò⁄[HõŸX›[€à[òLMåçÕNååò[ôô]ô[ù[ô»›\ù\àH€‹úôX›ôX€›ô\ûHô\›‹ôYH^X›‹öY⁄[ò[ö[N»]Yõõ›ù[àõ]ÿ^Hô\Z\ò‹àô]‹ö]H]Xò\ŸH\›‹ûKÇÇëù]\ôHÿ⁄[XH⁄[ôŸ\»\ŸHHô]»ô\ú⁄[€à
+çåÿççããäKàRHò[Z[ô»⁄[ôŸ\»ô[€ô»[à[\]\Àùò[ú€][€àù[ô\»[ôõŸX›ÿ›[Y[ù][€ãõ›\›‹öXÿ[‘Sà\YYZY‹ò][€ê⁄X⁄‹›[U\›õÿ⁄‹»HõŸX›[€à⁄X⁄‹›[\»ŸàçåX[ôçåò€»“HôZôX›»Xÿ⁄Y[ù[öYùôYõ‹ôH\ﬁ[Y[ùÇÇà»»»[Ÿ[HX\[ôô\öYöXÿ][€ÇÇãHZ[P⁄X⁄“[ëõ‹õX\»Hù[XõHõ‹õH[ôò[Y][€àõ›[ô\ûKÇãHZ[P⁄X⁄“[îŸ\ùöXŸX›€ú»ÿZ⁄[ôÀY^HŸ[X›[€ãúô\⁄ô\‹»[ôYô[òŸKZ[ãY\ò[Y][€ãÇãHZ[P⁄X⁄“[îô\‹⁄]‹ûX›€ú»[ò[ù\ÿ€‹YôXY»[ôH]€ZX»\Ÿ\ùÇãHZ[P⁄X⁄“[ïöY]ÿ\»H[[]]XõHÿöôX›[›ŸY[ù»[\]\»[ôõ€\€€ú›ùX›[€ãÇãHúòY€Y[ùÀŸZ[KX⁄X⁄ÀZ[ãö[⁄X⁄⁄[ãò‹‹ÿ[ô⁄X⁄⁄[ãöúÿõ‹õHHô]\ÿXõHRH€€\€ô[ùÇãH[\]\Àÿ⁄X⁄À]\⁄[ô^ö[\»HYXÿ]YôXYŸY]ŸX›[€ãÇãH€ÿX⁄õ€\ŸX›\ôP€ÿX⁄õ€\ZP€ÿX⁄€€ÿ][Ÿÿ[ô€ÿX⁄€€ÿYö[ôHRH\ŸH[ô€€à]]‹ö^ò][€ãÇãHçåX›€ú»H‹öY⁄[ò[XõN»çåò›€ú»ôYYòX⁄»[ôô[XXõH\õX[ô[ù[õ›H\]H[Y\›[\ÀÇãHÿ‹À–“P“’TõY€€ùZ[ú»H‹\ò][€ò[€€ùòX›^X›õ€\õÿ⁄»[ôî””à€€ÿ⁄[XKÇÇï\›»€›ô\àHö]ôHô\]Z\ôY⁄⁄XŸ\À‹[€ò[ôYYòX⁄À”T»ÿ][ôÀH\ú⁄\›[ù€YH›[[X\ûKYXÿ]YôY][ôÀò[ú€][€úÀ[ò[ù\€€][€ã\Ÿ\ù[ô[Y\›[\Ÿ[X[ùX‹ÀH^X›Z›\àõ›[ô\ûKúõ€\[ùö\⁄Xö[]H[ôô\⁄€À€[õ›H[ùô\›Yÿ][€ãôYÿ][€úÀÿ[YK]\õà€€]]‹ö^ò][€ãùHRx°§êTx°§î‹›‹ôT‘Sõ›H]ZY‹ò][€à\Xÿ][€à[ô[[]]XõHõŸX›[€à⁄X⁄‹›[\ÀÇÇÇà»»åçãLLç»8†%ŸZY⁄ô[Z[ô\ú»\ôH\ö]ôYúõ€Hÿ⁄Y[H[ôHŸZY⁄õ›¬ÇïHô[Z[ô\à\»HŸYZ€HôYô\ô[òŸHò]\à[àHõ›YöXÿ][€à]Y]YH‹àH\€Z\‹⁄XõH\⁄ÀàBò]]HŸ[X›»ô\õ»‹à[‹ôHŸYZŸ^\»[à›ŸZY⁄»ô\õ»\ÿXõ\»HôX]\ôKà›XõBò^SŸïŸYZÿò[Y\»‹õ‹‹»Hõ›[ô\ûH⁄[HY\‹ÿYŸHù[ô\»ò[ú€]H€õHHö\⁄XõHXô[ÀÇïHŸ[X›[€à\»›‹ôY\»H€€ú›òZ[ôYŸ]ô[ãXö]X\⁄»€àH[ò[ù[›€ôY\Ÿ\àõ›ÀÇÇí€YH⁄›‹»€ôH‹[]ô[[ö»»›ŸZY⁄›ŸZY⁄Y[ùûX⁄[àH]]I‹»ÿÿ[ÿ[[ô\àŸYZŸ^H\¬úŸ[X›Y[ôŸ^I‹»ŸZY⁄Ÿ[ùöY\ÿõ›»\»õ›ôY[à\]Y\ö[ô»]ÿÿ[]Kàÿ]ö[ô»‹Çò€‹úôX›[ô»HŸZY⁄ôYúô\⁄\»]õ›…‹»\]Yÿ]€»H[ö»\ÿ\X\ú»⁄]›]HŸ\\ò]B∏†'\€Z\‹ŸY8†'HõY»[ôôX\X\ú»]]€X]Xÿ[H€àHô^Ÿ[X›YŸYZŸ^KàHXÿ€›[ù	‹»Ÿ[ô\ò[ò\]Yÿ]\»[Xô\ò][Hõ›\ŸYà⁄[ô⁄[ô»H\‹^Hò[YH]\›õ›X\‹]Y\òYH\»ŸZY⁄[ô»[ãÇÇòçåÿY»Hÿ⁄Y[HX\⁄»[ôHŸZY⁄\‹X⁄YöX»\]H[Y\›[\à^\›[ô»õ]ÿ^Hö[\»ô[XZ[Çù[ò⁄[ôŸYà€€ùõ€\à[ú]»€€ùZ[àôZ]\à\Ÿ\àYõ‹à]N»Y[ù]H€€Y\»úõ€HHŸX›\ö]Bò€€ù^[ô]Kﬁõ€ôHúõ€H]]P€ÿ⁄ÿàH]Z[Y‹\ò][€ò[€€ùòX›\»[Çòÿ‹À’—RQ“TëSRSëTîÀõYÇÇà»»åçãLLç»8†%H⁄[‹õöH[X[õ»[[Y[ù\ôH€€õ»€€ôö[öHH€Z[ö[¬ÇìHÿÿ[ú⁄[€ôH[X[õ»\ÿ]òH[à€€ùò]»X]À»õYX[»éñÀããó_Xà\òH›YôöX⁄Y[ùH\à[àõŸ€[¬ô⁄[‹õò[Y\õÀXHõ€à]ô]òH[à‹›»[à›ZHò\ô\Ÿ[ù\ôH[\‹ÿYŸ⁄[»H[ôY0ÎHX\ùY0Îàö\⁄[€Çú›]òHYŸŸ\ôH€‹úô][Y[ùHH[ù\›^ö[€öHH[\úŸ\àö[ö]òH€€][ú]YH\àÿ[ò\ôH[∏†&][öXÿH\›KÇí[ö\›[]»‹‹Ÿ\ùò]»\òHH€€^ö[€ôH[X\ùY0ÎXÿ€Ÿ]H€›»HŸ[òH[[ôY0ÎÇÇì8†&[›]]ö\⁄[€à0Í‹òHŸ\ò\ò⁄X€Œà^\÷◊X€€àY[ùYöXÿ]‹öHÿ[õ€öX⁄HS”ëVX8†)ò’SëVXBòUëTñW—VX€€[ù»\à[àõŸ€[»Ÿ[ûòH[ù\›^ö[€öHŸ][X[ò[KàHõ€ZHÿÿ[^ûò]Hô\›[õ¬úô\Ÿ[ù^ö[€ôN»õ€à]ô[ù[õ»XZH⁄X]öHH€Z[ö[Àà[\úŸ\à\ôHH⁄]YHŸ€öHõÿÿ€¬ö[ô\[ô[ù[Y[ùKY€õ‹òH⁄[‹õöHÿ€€õ‹ÿ⁄]]HHõÿÿ⁄H\Xÿ]K\XÿHH[Z]H\à⁄[ô€€Bô⁄[‹õò]HHõ€à\ÿH[ôXÿ⁄[»ÿ[\»X]»]X[ô»^\ÿ0Íô\Ÿ[ùKÇÇí[ÿ›[Y[ù»õ‹õX[^ûò]»X[ùY[ôH[à⁄[‹õõ»ÿ[õ€öX€»›HŸ€öH\›ÀàY]Ÿ^Xö[òH›[ò^SŸïŸYZÿ[H⁄[‹õò]H[[Y[ù\ôH
+€€ôö[ôH[HŒåÿÿ[JHö[XH⁄HH]H\úö]ö[õ»H[Y[XYé»[[\]Hõ€ÇúpÏà]Z[ôH[‹›ò\ôH\›HH[∏†&X[òH⁄[‹õò]KàHY⁄[òH€€\]HòYŸ‹ù\H€H›\‹⁄H]H\Çô⁄[‹õõ»HòYXŸH€€[ù»H]X⁄]KàHX[öH›‹öX⁄Hö]öH[ÿ[\»⁄[‹õõ»ô\›[õ»ò[YH€€YBúX[öH][›YX[öHöX€‹úô[ùK]ö][ô»[òHZY‹ò^ö[€ôH\›ù]]òH[î””à⁄pËÿ[ò]ÀÇÇÇà»»åçãLLé8†%Hÿ⁄YH[[Y[ù\ôH[\‹ù]H0Í[òH€€HY0Í[ŸYöXÿXö[BÇï[òHù[›òHÿÿ[ú⁄[€ôH€‹›]Z\ÿŸHYö[ö]]ò[Y[ùHHÿ⁄YH[[Y[ù\ôH€‹úô[ùKà8†&Z[ù\ôòXÿ⁄XH¬ôX⁄X\òHö[XH[8†&Z[ùö[»HöX⁄YYH€€ôô\õXH]X[ô»[àX[õ»\⁄\›H⁄pË»[òX⁄Ÿ[ôŸ\öX[^ûòHö[XBö[ù[›õ»ÿ›[Y[ù»H€€»‹»[[Z[òHHX[öHôXŸY[ùHô[H›\‹ÿHò[úÿ^ö[€ôK€‹Î[à\úõ‹ôBõõ€àpÏà\ÿ⁄X\ôH8†&X]]HŸ[ûòHHôXÿ⁄XHÿ⁄YHHŸ[ûòHHù[›òKàõ€à\⁄\›H]Z[ôH[õ»›‹öX€¬õò\ÿ€‹›»HX[öH[\‹ù]KÇÇí[ö[H‹öY⁄[ò[Hõ€àöY[ôH€€úŸ\ùò]ÀàH[[XY⁄[öHÿ\öXÿ]H€€õ»û]HX[ù[ù]H[àY[[‹öXH\àBú€€H\ò]H[HöX⁄Y\›Hö\⁄[€éàõ€à[õõ»[òHXô[K[òH€€€õòH»[à\ò€‹ú€»›H\ÿ€Ààô[ô]Xò\ŸHö[X[ôH\ÿ€\⁄]ò[Y[ùH[ÿ›[Y[ù»î””àõ‹õX[^ûò]»ôXŸ\‹ÿ\ö[»H[‹›ò\ôH[X[õŒÇô⁄[‹õöHÿ[õ€öX⁄K\›Kõ€ZHY€H[[Y[ùK‹ûö[€öK[\õò]]ôHHõ›Hò\ÿ‹ö]KÇÇìŸ€öH\›»[ÿ›[Y[ù»€‹úô[ùH0Í[ŸYöXÿXö[H[HY⁄[òK€€\ô\ÿH8†&X[\õò]]òHòX€€]]òKÇìHÿ⁄YHHÿÿ[ú⁄[€ôH0Í[à[õô[»ò]]õ»⁄]\€»\à[\‹›^ö[€ôHôYYö[ö]K€‹Îõ€àÿÿ›\Bõ8†&Z[ù\òHö[XHÿ⁄\õX]H]X[ô»8†&X]]Hù[€H€€[ù»YŸŸ\ôH»€‹úôYŸŸ\ôH[X[õÀà[õ‹õH[ùöXBô⁄[‹õõ»ÿ[õ€öX€»H‹⁄^ö[€ôH[\›Àõ€à[àYH][ùH»[àYHX[õŒ»[Ÿ\ùö^ö[»ö\€€ôHHöYÿH\ÿ€\⁄]ò[Y[ùBô[ùõ»8†&][[[»X[õ»[[ò[ù]][ùXÿ]Àÿ[öYöXÿHH[Z]HŸ€öHÿ[\»H€‹›]Z\ÿŸH[î””à[Çõ[Ÿ»]€ZX€Ààõ€ùKõ‹öY]\ö[»H]HH‹ôX^ö[€ôHõ€àÿ[XöX[õ»\ò[ùH[òH€‹úô^ö[€ôKÇÇà»»åçãLLé8†%»›‹öX€»⁄X⁄À]\\ÿH⁄[ú]YH€X[][\Kõ€à[à[ùYŸ⁄[»[öX€¬ÇíH⁄X⁄À]\⁄[‹õò[Y\öH€€õ»⁄pËôX€‹ô›‹öX⁄K[õ»\à]]HH⁄[‹õò]H\òŸ\]KHõ€à[õõ»[òBúÿÿY[ûòH]]€X]XÿKàHY⁄[òHYXÿ]HHô[ôHYŸ⁄Xö[H›H[ù\ùò[HÀÃ»L⁄[‹õöHŸ[ûòBò‹ôX\ôH[òHŸX€€ôHXô[H»\Xÿ\ôHH]Kà[ô\Ÿ]ZH]HHHÿ[òŸ[^ö[€ôHXÿ€›[ùô\›[õ¬öH€€ôö[öHH[[Z[ò^ö[€ôKÇÇí[úõ›‹Ÿ\àpÏàÿŸY€Y\ôH€€[ù»[õ»ZHôH[ù\ùò[KàY[ù]0Ë⁄[‹õò]Hö[ò[HH]H[ö^öX[Bú€€õ»\ö]ò]H[Ÿ\ùô\é»Z[P⁄X⁄“[îô\‹⁄]‹ûKôö[ô\›‹ûX\XÿHô[H›\‹ÿH]Y\ûBò\Ÿ\ó⁄YH⁄X⁄◊⁄[óŸ]HëU—QSà›\ù]HSë[ô]Xà]Y\›»X[ùY[ôH»›‹öX€»[ùõ»[ù[ò[ù]][ùXÿ]»H[\Y\ÿŸH⁄H\ò[Y]öH]ô[ù[õ»[àŸ[]‹ôHH][ùH»H]Bò\òö]ò\öYKÇÇìHö\›X[^ûò^ö[€ôHõ€àÿ[€€H[àôXY[ô\‹»€ŸŸŸ]]õÀà€€õõÀ›[ò⁄^ûòK”TÀ›ô\‹»Bõ[›]ò^ö[€ôH€€úŸ\ùò[õ»⁄[ú]YHŸ\öYH\›[ùH›[Hÿÿ[Hx†$ÕK€€àH\ô^ö[€ôH\‹X⁄]]H\àŸ€öBô‹òYöX€ÀàH€€‹ô[ò]H‹ö^ûõ€ù[H\ö]ò[õ»[H]HôX[HHõ€à[	⁄[ôXŸH[HöYÿK€‹ÎBô⁄[‹õöHX[òÿ[ùHõ€àô[ô€€õ»€€\ô\‹⁄H»[ù\ú€]H€€YH‹‹Ÿ\ùò^ö[€öH\⁄\›[ùKÇÇë€H’ë»€€õ»Ÿ\ùô\ã\ô[ô\ôYHõ€àöX⁄YY€õ»[òH\[ô[ûòH‹òYöXÿH\›\õòKàò]òTÿ‹ö\ZY€[‹òBõ	⁄[ù\ò^ö[€ôHZH[ùH\àÿÿ€»H\›Y\òKXH]€H’ë»HXô[Hö\⁄]ò[Y[ùHò\ÿ€‹›HX[ù[ô€€õ¬öHò[‹öHXÿŸ\‹⁄Xö[HŸ[ûòHÿ‹ö\àH\ôYH”T»ô\›[õ»[õÿÿXõ€\ö[»⁄]\€»⁄pËòY›Œ»[ô‹òYöX€»õ€à\‹€ôHY[ùYöXÿ]‹öH[ù\õöH∞ÍH[ŸYöXÿHHö[ô\›òHH‹ôH\ÿ]H[€ÿX⁄ÇÇà»»åçãLLéH8†%Hÿ⁄YH[\›òH[õõ»[à⁄[‹õõÀHH€€€õòH[⁄[‹õõ»H[õ»Ÿõ‹ûõ¬ÇïôH€‹úô^ö[€öH\úö]ò]H[ú⁄Y[YH[HõŸ^ö[€ôK]H›[H€YKÇÇääìHÿ⁄YH[\›òH\ÿ€€õ»[H€YHH‹õò[õ»ô[‹õ»⁄[‹õõÀääàHÿ\ùH\òH[‹›ò]HH⁄][ú]YBò]ô\‹ŸH‹[ù]»[òH\ÿ⁄\[òHHõ‹ûòK»]ô\‹ŸH[òHÿ⁄YK»]ô\‹ŸHXZHôY⁄\›ò]»[à[[ò[Y[ù¬∏†%⁄[ÍH]K]HH⁄[‹õöKà\⁄õÿ\ô€€ùõ€\ò‹òHH[‹›òH€€»]X[ô¬ò[õôYŸ\‹⁄[€îŸ\ùöXŸKôﬁ[UŸ^Xõ›òH[òHŸY]HHõ‹ûòH
+’ëSë’»êRSíSëÿ
+HX[öYöXÿ]H\ÇõŸŸ⁄K[à]X[[ú]YH›]Œà[òHŸY]H⁄pËò]H0Í€€][ú]YH⁄pÏà⁄HŸŸ⁄H\òKHŸ€Y\ôHHÿ\ùBò\[òH⁄HôY⁄\›òH	ÿ[[ò[Y[ù»Hò\ôXòôH‹\ö\ôHõ‹ö[»]X[ô»	ÿ]]H‹õòHH€€ùõ€\ôH€‹ÿBöH€€]ò]ÀàôY€H[öH⁄[‹õöHHÿ⁄YHô\›[õ»H[àÿÿ€À[H]X\ùHX€€òH[Hò\úòH[Çòò\‹€À⁄H0Í›HŸ€öHÿ⁄\õX]KÇÇî]X[ô»HŸY]HHŸŸ⁄H[ùH⁄pËH[òHÿ⁄YKHÿ\ùHHõ€Z[òHH⁄H‹ùNà[ãùŸ^Kô^YXúõ›ÿä»[õ€YK€€YH[ö»H‹[úÀﬁ⁄YXÇÇääëHò\ôK]X[ô»H[Z]H[	–RH⁄Hÿõÿÿÿ[õÀääà[€ÿX⁄]ôHYŸŸ\ôHHÿ⁄YH⁄H	ÿ]]H‹ôXBõ»õ›Ÿ‹òYòKöX€€õ‹ÿŸ\õôH€H\Ÿ\ò⁄^öKÿ\\ôH[õÿ›\»HŸ€ù[òH
+‹[ùK\ò]Kÿ[XôKù[õŸJBôHH0Î\›öXùZ\õH›ZH⁄[‹õöH[HŸ][X[òKàŸŸ⁄H[€€Yÿ[Y[ù»úòHÿ⁄YHH⁄[‹õõ»»òHBõX[õ»	ÿ]]N»[^ûõ»H[ù\ôòXÿ⁄XH⁄H»[‹›òH\⁄\›H⁄pËY0ÍHöYÿH]ZH€‹òK]Z[ôH]X[ô¬ö[€ÿX⁄ÿ\∞Ë€€Yÿ\õHõ€à…Í[õ»H\ŸY€ò\ôKàõ›H[ò⁄H[à⁄[XHHúòY€Y[ùÀ‹[ãXÿ\ôö[ÇÇääìH€€€õòHZHŸ]H⁄[‹õöHZ\›\òH»Ÿõ‹ûõÀõ€à	€‹õ€Ÿ⁄[Àääà\òH[H]X[ù»HZ[ù]H›[H[ô⁄[‹õõÀH[â€‹òHH[\›òH8†%⁄H0Í[à‹ò[à\ùH[ôX›\\õ»úòHHŸ\öYH8†%›]òHYHõ€HHY^ûòBú€‹òH[òH€‹úÿHH⁄[ú]YH⁄[€Y]öH⁄H\òH€‹›]HHpÓNà0™€õ€à…Í€Ÿ\ô[ûòpÆÀà‹òHHZ[ù]HHŸ€öBò]]ö]0Ë€€õ»[€\Xÿ]H\à[›[»QU[H›\‹ÿHXô[H€€à›ZH⁄H›[X[õ»Hÿ[‹öYBä€‹ö€›][ô\ôﬁQ\›[X]KõY]õ‹òô\ÿHXòõXÿH\à]Y\› Kà[Xô\ò][Y[ùHH›\‹ÿNàYH‹[ö[€öBú›H]X[ù»ò[H[â€‹òHH[\›òK[òH›[HY⁄[òH[	ÿ[[Y[ù^ö[€ôHH[òHô[‹òYöX€»€‹òKô\ôXòô\õ»H[à€€»]]HYHö\‹‹›HH[òH€€H€X[ôKà^T⁄[ùõZ[ù]\ÿô\›H[›[Bõ€ô\›»H‹õ€Ÿ⁄[Œ»ÿ[XöXH€€»	ÿ[^ûòKÇÇà»»åçãLLÃ8†%H€€ôöY›\ò^ö[€ôH›ZY]H⁄H]ò]ô\úÿKõ€à⁄HYŸ⁄\òBÇääë€H]ùö\⁄H[H€YH€€õ»[òH[H€€Kääà\ò[õ»ôH‹ù\H\ŸY€ò]HHôH[ùH]ô\ú⁄H[ù[\]K€€àX\ô⁄[öH]ô\ú⁄HH\ô⁄^ûôH]ô\úŸNà⁄Hÿÿÿ]ò[õ»úòH‹õ»H[õ»\òHpÓH›ô]»Y€Bò[öHYKà\⁄õÿ\ô€€ùõ€\ãôÿ]\êò[õô\úÿH[ö\ÿŸH[à[òH\›H€€K^[›]ö[H\ŸY€òBò€€à[àôXX⁄HH‹^öX]\òH0Í[òHôY€€H€€Kà€€õ»]HŸ[\ôHö\⁄Xö[NàHô\ú⁄[€ôH€€Ç∞™˚ÎÕz∂âûÀk∫wµÁH€Ÿ€XH[HNH0Í
+äù[òH€‹›[ùH€€Jäà
+òZ[ö[ô’ŸYZ‘‹⁄][€ãëUëSíSë◊–ëQ“Sîÿ
+K\ÿ]HH[ùò[XôBõHúò\⁄Kà\ò[õ»YHNH[àYH€\‹⁄H]ô\úŸNà[⁄[‹õõ»[à›ZH]X[›[õ»ôH]ô\‹ŸH‹‹›]»[õÀ[úõ€\ÿ\ôXòôH‹õò]»H€€ùòY\ú⁄KH[Yô]»ÿ\ôXòôH›]»öX‹ôX]»H[òH[ŸYöXÿH⁄BúŸ[Xúò]òH[õõÿ›XKÇÇà»»»H]H[à⁄[XH[H€YBÇä∞™”Y]H[à[»[à€Y\YŸHH]H€‹úô[ùK∞Æ à€›»[ÿ[]À][ùX]K€‹òH	ÿ[ô[ÀàŸ\ùôHBôYH]‹öNà[	ÿ]]K\ò⁄0ÍHHŸ][X[òHH[[ò[Y[ù»ö[ö\ÿŸH€Y[öXÿHõ›HHÿ\\ôH⁄Bô⁄[‹õõ»0Íÿ[XöXH€€YH⁄HYŸŸH[ô\›»[HY⁄[òN»HH⁄H[ôYÿK\ò⁄0ÍH0Í
+äõ»›\‹€»ò[‹ôJäà⁄Bô[ùòHôZHõ€\8†%›\úô[ù]]Kõõ› 
+X[òH]\òH\àöX⁄Y\›KàŸH[à⁄[‹õõ»[€ÿX⁄úÿòY€X\‹ŸH[ò€‹òH]K]Y[HöYÿHXŸH›Xö]»ŸHHÿòY€X]»ZH»ŸH	ÿ\Xÿ^ö[€ôH[ù\òH‹ôYBôH\‹Ÿ\ôH[à[à[õ»⁄[‹õõÀà[òHŸX€€ôH]\òH[	€‹õ€Ÿ⁄[»\àHY⁄[òHÿ\ôXòôH[õõÿ›XH[NIBô[Hõ€HHÿòY€X]HHY^ûò[õ›K⁄[Íõ‹ö[»ô[	›[öX€»[€Y[ù»[à›ZH]X[›[õ»H›X\ô\ôXòôKÇÇí[\›»⁄H€€\€ôH[àò]òH
+]]Sõ›ÀúôXYXõX
+Nà[õ€YH[⁄[‹õõ»[HŸ][X[òH0Í[òBò€€ùô\ú⁄[€ôKH]ZHH€€ùô\ú⁄[€öH⁄Hò[õõ»[àò]òHH⁄H€€úŸY€òHHö\‹‹›KÇÇà»»»]Y[»⁄H[Xô\ò][Y[ùHõ€à0Í›]»ò]¬ÇãH
+äíHYH›[H]ô\ú⁄H\àH›\‹ÿHŸ][X[òH8†%MH€H[HåéåàHNK€H[Håéå»8†%õ€Çà€€õ»›]H[úŸY›Z]Kääà€€õ»YH]\ôH[»›\‹€»]Xò\ŸHH⁄[ú]YHZ[ù]HH\›[ûòKBàŸ[ûòHÿ\\ôH]X[H]Y\ûHHö\‹‹›»€‹ÿH]X[[ú]YH€‹úô^ö[€ôHÿ\ôXòôH[òHÿ€€[Y\‹ÿKàY\‹€»…ÍàH⁄H[ôYÿ\ôNà	⁄\›[ùH0Í[öX€»H›[\]»[à⁄[XH[HY⁄[òK]Z[ôHŸH⁄Hö\ô\Ÿ[ùH⁄HÿBà[Y[õ»⁄Hõ€à0ÍH]HH]ô\ôŸ\ôKàô\›H\\ùÀÇãH
+äòﬁ[P€ÿX⁄õ€\H€H[öHõ€\õ€ãX[[ò[ùHõ€à[õõ»öXŸ]ù]»[õÿÿ€Àääà[à]‹ôHBàõ›»H[à\›»õ€àHö\€Ÿ€õ»Hÿ\\ôH]X[ô»0ÍHÿ\òKHŸ€öHõÿÿ€»⁄HYÿHHŸ€öH⁄X[X]KÇàHôY€€H0Íà»öXŸ]ôH⁄H€€ú⁄Y€XKõ€à⁄HYŸŸKÇãH
+äìõ€à0Í›]»ÿÿÿ]»\⁄õÿ\ô€€[Y[ùŸ\ùöXŸXô[H›XH›ù]\òKääàô\›HHõÿŸHH[àòX⁄€Ÿ»8†%ô[ù[õ»õÿÿ⁄H[ô\[ô[ùH⁄Hô\‹›[õ»Y[ôH[àöYÿH8†%H]Y\›H€‹úô^ö[€ôHôH0ÍBà]Z[ùHÿÿ€‹úô[ûòK€€YH]Y[HõÿŸHô]ôY]òKà\‹ÿ\ôH	⁄\›[ùHHX[õ»0ÍHö\\ò^ö[€ôHZ[ö[XN¬à[ôY⁄\›õ»ZHò]H\^ûò]H0Í[ò€‹òHHö\\ò^ö[€ôH⁄]\›KÇÇãKKBÇà»»åçãLKLL»
+MäH8†%Hò\úòHH[àöX[ò€ÀHHYŸ[ôH\õH\àX€€ôBÇà»»»»‹\‹€‹ôBÇä∞™‘ô[ôX[[»Hò\úòHöY[Y[ú⁄[€ò[HYŸ⁄][ôŸ[ô»[õ»‹\‹€‹ôHŸò[ÿ]»HH‹òYH€€à€€‹ôHBò€€ùò\›À∞Æ ÇÇ∞‚[â äô\›ù\⁄[€ôJäãõ€à[â€€XúòKHHYôô\ô[ûòH›H[à[àù[Y\õŒàòYŸ⁄[»HŸõÿÿ]\òH
+äûô\õ äãÇï[òHŸõÿÿ]\òK\àXÿ€€H⁄H⁄XKHöY∞Ë€XúòN»[õ‹ô»ô]»0Í]»⁄pÏà⁄H\›[ô›YH0™‹]Y\›Búÿÿ]€HH[õ»‹\‹€‹ôpÆ»H0™‹]Y\›Hÿÿ]€H0Í\ŸŸ⁄X]H›H]X[€‹ÿpÆÀàHYH€XúôH[‹òöYH⁄Bò…Ÿ\ò[õ»ô\›[õ»›âŸ\ò[õÀY]õŒà€€õ»H\›[ûòH[»ÿ⁄\õ[À⁄H0Í[âÿ[òH€‹ÿKÇÇìŸôúŸ]Y›X[H›ZHYH\‹⁄H8†%⁄H0Í€‹ÿHù[€\ôHH‹òYH8†%
+äùô\ú€»	ÿ[»H⁄[ö\›òJäãHõ€à[Çòò\‹€»H\›òH€€YHõ‹úôXòôH[àX[ùX[KàHò\úòH0Íö\‹ÿ]HHX⁄[›»^[[õ‹ô»[ôô\ö[‹ôNà[õ¬ú‹\‹€‹ôHô\ú€»[ò\‹€»ö[ö\ôXòôHù[‹öH[»ÿ⁄\õ[ÀH[õ»‹\‹€‹ôHY€X]»HY]0Ë0ÍYŸ⁄[»Bõô\‹›[õ»‹\‹€‹ôKÇÇì»‹\‹€‹ôH0ÍH
+äú]X]õ»^[
+äãöY›»HŸ]H›X\ô[ô€Œà
+∞™›[à…»Y[õ»‹\‹€‹ôH›[Bòò\∞Æ ãàHŸ]H[öX[ò€»€€\]]òH€€àHòXÿ⁄XH8†%[òHò\úòH[HŸ\‹ÿ[ùH^[€€àŸ]HBú‹\‹€‹ôH›HYH]HYŸŸH€€YHYHŸŸŸ]H[\[]H[ùôXŸH⁄H€€YH[õ»€€»€€à[àõ‹ôÀÇÇääëHHö[XHô\ú⁄[€ôH\òH[òH€‹XKõ€à[àöX[ò€Àääà[à€€»õﬁ\⁄Y›ÿŸò[ÿ]»\ŸY€òH[òBúŸX€€ôHò\úòHY]õ»Hö[XNà›ôH[õ‹ô»0Íö]»\‹€€ZY€XHH[õ»‹\‹€‹ôKXH
+äô›ôH[õ‹ô¬ò›\ùòHHYHÿY€€YH⁄H›Xÿÿ[õ äàHô\›[õ»YH[€ò€€öK[õ»[à[»H\›òHH[õ»[àò\‹€»Bú⁄[ö\›òKàŸY€ò]H[àõ‹‹€»›H[õ»ÿ‹ôY[ú⁄›à
+∞™›[ö\ÿ⁄H€H[ô€€HHZH[à…»H€XúôYŸ⁄X]\òH[òõ‹ô»›\ùõ»\àò\õ»Ÿ[Xúò\ôH€€YÆ ãàõ€à\òH[àYô]»HZ\›\òH8†%]X]õ»^[[ùôXŸHHŸ]BõHô[ô]ò[õ»pÓHXÿ€€Kõ€àHŸ€Y]ò[õÀÇÇêY\‹€»»‹\‹€‹ôH0Í
+äú‹^ûò] äéà]X]õ»€‹YHH[à^[	›[òH[	ÿ[òH[ùôXŸHH[òH€€HBú]X]õÀà[\‹€»0ÍXòò\›[ûòH€‹ù»⁄HHÿY€€YH⁄Hÿÿÿ[õ»Ÿ[\ôK[ò⁄H[ô€»H›\ùôK]Z[ôHBõ‹õ»[ö[€ôH0Í[àõ€[YH€€ù[ù[»H€H[ô€€H⁄H⁄]Y€õ»H€€H8†%0ÍH›\‹ÿH€‹ÿH⁄HòBù[âŸ\›ù\⁄[€ôHô\òK[òHòXÿ⁄XHò\ÿ⁄[ò]H[ô€»[òH\ô^ö[€ôKÿ‹ö]H€€à€H›ù[Y[ùH⁄H⁄H€€õÀÇÇëH
+äõ	€€XúôYŸ⁄X]\òH0Í]Y[H⁄H»ô[ôH€€Y äéàŸ€öH\‹€»0ÍpÓHÿ›\õ»[ôXŸY[ùK[ò€€ùò\›»Y[õ»Xÿÿ[ù»[HòXÿ⁄XHö[õ»HY]0Ë›òYHô\ú€»[ô\õ»›[õ€ôÀà0‚€€YH[àöX[ò€»ô\õ¬úô[ôHHXŸKpÓH⁄X\õ»›ôHYôòXÿ⁄XHHpÓHÿ›\õ»›ôHöY[ùòKà€€à[à€€‹ôHX]»ô\›]òH[òBú›ö\ÿ⁄XN»€€àHŸù[X]\òH]ô[ùH[õ»‹Y€€ÀÇÇí[€€‹ôHH€€ùò\›»0Í
+äòKXXÿŸ[ùLò
+äã[ŸX€€ô»€€‹ôH[H]õ€ﬁûòH[	ÿ]]H8†%»›\‹€¬ò⁄H€‹úôHô[‹òYY[ùH[X\ò⁄[Àà[à€€‹ôHö\‹€»]úôXòôHù[ûö[€ò]»›H[òH]õ€ﬁûòHH›€ò]¬ú›[H[ôHõ›ôN»]Y\›»0Í\à€‹›ù^ö[€ôH[€€‹ôH⁄H›Hô[ôHXÿÿ[ù»[	ÿXÿŸ[ùÀHÿ[XöXH€€ÇõZKà›\‹€»òY⁄[€ò[Y[ù»[	⁄X€€òH[	Ÿ]ô[ù»ô[H›ö\ÿ⁄XH[HŸ][X[òKÇÇî›H›HéòôYõ‹ôX€€YH]»[ô\›»[HX€‹ò^ö[€ôK\ò⁄0ÍH
+äõHò\úòHõ€àpÏà]ô\ôH[Çùò[úŸõ‹õJäéàH€€úŸY€ô\ôXòôH[€€\‹⁄]‹ôK⁄HHúõ›‹Ÿ\à[ÿö[Hö\‹⁄^ö[€ò[õ»[àõ›Ÿ‹ò[[XH\ôBô\ò[ùH»ÿ€‹úö[Y[ùÀà[ò[ùYŸ⁄[»ŸX€€ô\ö[»0Í⁄H»‹\‹€‹ôH\ôY]H»⁄Ÿ]»[HòXÿ⁄XKY0Íúõ‹ö[»]Y[»⁄H»òHYŸŸ\ôH€€YH[à€€Y»[ùôXŸH⁄H€€YH[òHŸX€€ôHò\úòHY]õ»Hö[XKÇÇîô[ô\ö^ûò]»H›X\ô]»ö[XHH€€[Z]\ôK€€YHù[€HHôY€€H[Hÿ\ÿH\à]»⁄pÏà⁄H⁄Bô›X\ôKÇÇà»»»HYŸ[ôH\àX€€ôBÇä∞™‘€‹›]Z\ÿ⁄HHÿ‹ö]H€‹úÿH[\›òHÿ[[Z[ò]H€€à[òHYŸ[ôH€€àHX€€ôH[H\ÿ⁄\[ôBò[[ò]H€⁄Hö\‹]]öH€€‹öK€€YH0Í€›À∞Æ ÇÇ∞™–€€YH0Í€›Æ»0ÍH⁄X]ôH[HöX⁄Y\›Nà€›»Ÿ€öH€€€õòH[õ€[YHŸ][X[ò[H]Y[HX€€ôBò…Ÿ\ò[õ»⁄pË[à]YZH€€‹öKà\ò[õ»H›\‹ÿH€‹ÿH\ŸY€ò]HYHõ€H[àYH[ŸKHHô\ú⁄[€ôHBú\õ€H⁄YY]òHH[\\ò\ôH[òHòY^ö[€ôH⁄H	ÿ[òHõ€à⁄YY]òKÇÇääí[õ€YHô\›H\à⁄Hõ€àôYH	⁄X€€òJäã[àú‹ã[€õXà\›»ô\õ»\à[à]‹ôHHÿ⁄\õ[»BõöY[ùH\à€H[öKà[à]X›H[õ»‹[ò8†%⁄H0Í]Y[»⁄H…Ÿ\òH8†%õ€à0Í[òH\ÿ‹ö^ö[€ôK0Í[Çú›YŸŸ\ö[Y[ù»[úõ›‹Ÿ\ãÇÇääëHô\›Hö\⁄Xö[H\à⁄H[â⁄X€€òHõ€àŸH	⁄KääàHÿY€€YH€€õ»⁄[ú]YH8†%€‹úÿK[\›òKòÿ[[Z[ò]KôZ⁄⁄[ôÀù[›»8†%HHöX⁄X€]H0ÍX⁄X\òXö[HHõ€àôHH[òKàX€€úÀö[\à[àõ€YBò⁄Hõ€à€€õ‹ÿŸHõ€à\ŸY€òHöY[ùKHõ‹‹⁄]Œà€›»[òH€€€õòHòHô[ö\‹⁄[[À\ò⁄0ÍHHò\úòBú€‹òHXŸH⁄pË]ÀXH[à[òHYŸ[ôHÿ\ôXòôH[àùX€»8†%[òHöYÿHH€€HX€€òKŸ[ûòHX€€òK0Í[òBúöYÿH[ùö\⁄Xö[KHHYŸ[ôH0Í	›[öX€»‹›»›ôH]Y[€€‹ôHöY[ôH‹YYÿ]Àà]Z[ôH⁄Hõ€àH[òBúÿY€€XHY[ôHH\õ€Kàõ€à0Í[àö\YY€Œà[òHYŸ[ôHZ\›H⁄HYŸŸH»›\‹€À[òHYŸ[ôH€€à[ÇòùX€»õ€à⁄HYŸŸHYôò]ÀÇÇì	Ÿ[[ò€»[H\ÿ⁄\[ôH€€àX€€òH0Íÿ‹ö]»[àò]òHH
+äù[ù]»[àöYÿHH[à\›
+äÇä‹‹ùX€€ú—^\›\›
+K\ò⁄0ÍH€€õ»YH[[ò⁄H[H›\‹ÿH€‹ÿNà⁄HYŸ⁄][ôŸH[òHÿY€€XHŸ[ûòBõõ€Z[ò\õH\ÿ⁄XH[òH\õ€H›ôH›]òH\‹Ÿ\ò⁄H[à\ŸY€õÀ⁄HHõ€Z[òHŸ[ûòH\ŸY€ò\õHö[Y]H[òùX€ÀHô\‹›[òH[HYH€‹ŸHò[\ÿŸHH€€KÇÇà»»»Hò\€H[HôXŸY[ûòK›]òHõ€BÇòöYòHúô\XŸX›[»
+äú›\‹€ äàòõÿ⁄ÿà	⁄[ò€\⁄[€ôHò[HLHH€€ô^ö[€ôHÃ]Z[ôBõ	⁄[ò€\⁄[€ôH\ùH\àö[XHHH€€ô^ö[€ôHõ€àX⁄YHöY[ùH8†%Ÿ[ûòH\úõ‹öKàÿ‹ö]H€‹ÎHô\ÿBö[àò[»HúòY€Y[ùôXŸY[òŸU\›ô[H›\‹ÿHŸ\‹⁄[€ôH[à›ZH\òH›]Hÿ‹ö]KàH€€ô^ö[€ôHòBú›H[àõÿÿ€»\›\õõÀY0Í\ÿ][Y[ùH]Y[»⁄HXŸHHöYÿH[à”UQKõY⁄H\⁄\›HH⁄[ú]YBõÿÿ€‹úô[ûôKÇÇãKKBÇà»»åçãLKLL»
+M H8†%[òHXŸH€€KH]»[ô\›»öY[ôHY]õ¬Çä∞™—òZH[à\›HRNàZH[àŸôúŸ]€€à€XúòHH]HHõﬁ[à\\àò\õHŸ[Xúò\ôH›\\ôöX⁄Bú€€YHöX[ò]HH∞Æ àK›[Hò\úòH[àõ€ôŒà
+∞™€õ€àòH[ò€‹òHô[ôKŸ[XúòH[ò€‹òH\Xÿ⁄Xÿ]H0ÎôHõ€à[òH›\\ôöX⁄YH€€YHöX[ò]H8†%€€YHõ‹‹ŸH[àô[ô\à]ôH]ô\ôHŸù[X]\ôHHY]öH€XúôK∞Æ ÇÇà»»»[Yô]»\òHHXŸKHô[ö]òHHYH‹›BÇìHò\úòH]ô]òH[öX[ò€»
+äö[à[»H⁄[ö\›òJäà8†%]Z[ôH[òHXŸHH[àò\‹€»H\›òH8†%HH€XúôBò⁄HÿY]ò[õ»
+äùô\ú€»[ò\‹€ äà8†%]Z[ôH[òHXŸH[	ÿ[Ààô\‹›[àŸŸŸ]»ôX[HòH€‹ÎH	€ÿÿ⁄[¬úŸHôHXÿ€‹ôŸH[€»ö[XHHÿ\\à\ôH\ò⁄0ÍNà€Y]HHYŸŸ\ôH[àõ€[YHHYŸŸH[à€€ù‹õõÀÇÇ∞‚[[›]õ»\à›ZHHYH€‹úô^ö[€öHôXŸY[ùHõ€à]ô]ò[õ»ö\€€ÀàöY\úôH»‹\‹€‹ôHHŸ]HBú]X]õ»^[H⁄H‹^ûò\õ»\à⁄]Y\ôH€H[ô€€K\ò[õ»YHö\\ò^ö[€öH⁄]\›H›H[àŸŸŸ]¬ò⁄Hô\›]òH[\‹‹⁄Xö[Nà
+äõô\‹›[òHZ\›\òHòYö^ûòH[òHXŸH[ò€Ÿ\ô[ùKääÇÇêY\‹€»HXŸH0Í[òH€€K
+äô[	ÿ[»H⁄[ö\›òJäãH›\‹ÿH\àHÿ\ùHH\àHò\úòKHŸ€öBú^ûõ»0Í[òH€€úŸY›Y[ûòH[ùôXŸH⁄H[òHÿŸ[HH›\›Œà[öX[ò€»\‹ÿH[àò\‹€»H\›òH
+[]»[Çõ€XúòJKH€XúôHÿY€õ»[àò\‹€»H\›òKHòXÿ⁄XHÿ⁄X\ö\ÿŸHô\ú€»	ÿ[»H⁄[ö\›òK[ö[¬ò⁄X\õ»›H›[õ‹ô»›\\ö[‹ôHH]Y[»ÿ›\õ»›H]Y[»[ôô\ö[‹ôKà[ò⁄H[\›»[ZX‹õŸõ€õÀ⁄B∞Í	›[öX€»ŸŸŸ]»€‹òHHò\úòNàYHŸŸŸ]H›[»›\‹€»X[õ»€€àYH€€H]ô\ú⁄H€€õ»H€‹ÿBò⁄HòHYŸŸ\ôH[òHÿŸ[òH€€YH[à€€YŸKÇÇà»»»ôH›ò]HH€XúòKõ€à[õ¬Çïò[H\àŸ€öHö\]XYõ»[	ÿ\Xÿ^ö[€ôKY0Í⁄pÏà⁄H\›[ô›YH[àŸŸŸ]»€€]ò]»H[Çúô][ô€€»€€à[òHXXÿ⁄XH€›Àà[â€€XúòH€€H‹ò[ôHHŸõÿÿ]H8†%⁄H0Í]Y[»⁄H…Ÿ\òKLåÕ8†%XŸH
+∞™ÿ…Í[ùZ[»]ZH€›Æ àH
+äõõ€àXŸHH⁄H[^ûòH›HH€‹ÿJäéàHŸõÿÿ]\òH\ôÿH0ÍõH›\‹ÿHH]X]õ»Z[[Y]öHHH]X]õ»Ÿ[ù[Y]öKÇÇãH
+äí[€€ù] äã€‹ù»H]X\⁄Hô]Œà	€€XúòH⁄H[àŸŸŸ]»õ⁄Y]H›ôH]X\⁄HÿÿÿKà0‚]Y\›HBàX⁄X\ò\ôHH]X]õ»^[\ò⁄0ÍH0Í	›[öXÿHH›ZH\›[ûòH⁄HYŸŸKÇãH
+äìHõ‹öXJäãYYXK⁄pËŸù[X]Nà[€‹ú»[	€€XúòKÇãH
+äì	ÿ[XöY[ùJäã\ôÿHHYŸŸ\òNàHXŸHYôù\ÿH⁄H\úö]òHH]»[ô\›ÀÇÇîpÓH[àö[»⁄X\õ»
+äô[ùõ äà[õ‹ô»›\\ö[‹ôK⁄H0Í»‹\‹€‹ôH[õ‹ô»⁄Hô[ôHXŸH8†%õ€à[Çò[€ôH8†%H[òHŸù[X]\òHHMé‹òYH[ùôXŸH⁄HHN\ò⁄0ÍH[òHŸù[X]\òH\ôô][Y[ùHô\ùXÿ[H›Bù[àŸŸŸ]»[[Z[ò]»HÿöYX€»⁄HYŸŸH€€YH€€‹ôHHõ€à€€YH›\\ôöX⁄YKÇÇìHÿ\Ÿ[H[ùõ»[òHÿ\ùH⁄H€€]ò[õ»
+äôHY[õ äéà€€õ»\ŸŸ⁄X]H›[Hÿ\ùHHõ€à›[HY⁄[òKôH\ô€HH›\‹ÿH€XúòHHò\ôXòôHÿ[YŸ⁄X\ôH[H›\‹ÿH[^ûòHH⁄pÏà›H›ZHŸŸ⁄X[õÀàBôŸ\ò\ò⁄XHH[^ûòH0ÍHŸ\ò\ò⁄XH⁄H…Í⁄pËÇÇí[à[Ÿ[]0Ë⁄X\òH€H›\‹⁄HôH›ò]K[€»pÓHYŸŸ\öNà[â€€XúòH⁄HôYŸŸH›[ô\õ»]ô[ùH[òBõXXÿ⁄XH‹‹òÿH›[öX[ò€Ààô[ô\ö^ûò]HH›X\ô]H]HHYK[ô‹ò[ô]H›[Hò\úòH8†%⁄H0Í›ôBú›]ò[õ»HYô]H[HYHõ€HôXŸY[ùKH›ôHH[Y[ú⁄[€ôHõ‹õX[Hõ€à⁄HôY]ò[õÀÇÇãKKBÇà»»åçãLKLL»
+N
+H8†%Ÿ€öHö\]XYõ»0Í[òH\‹Ÿ\òKH[öX[ò€»0Í[›[»€€‹ôBÇä∞™’]HHö\]XYöH]õ€õ»]ô\ôH€XúôHH[õ»‹\‹€‹ôH[‹õ»›\‹€»€€‹ôK€€YHõ‹‹Ÿ\õ»\‹Ÿ\ôHBù[à€Z[õÀ∞Æ àŸ\ò⁄X]H›[»ÿ⁄\õ[ŒàH€€€õôH[HŸ][X[òKHYHõ€Y[[‹öXKHÿ\Ÿ[Bô[	›[[XHŸY]KHYHÿ\Ÿ[H[ÿ\öX€ÀÇÇà»»»	Ÿ\Ÿ[\[»[€Z[õ»0Í[ò⁄HHôY€€Hö\⁄XÿBÇëY0Í]Y[H⁄HX[òÿ]òNà
+äö[öX[ò€»H[òH\‹Ÿ\òHõ€à0ÍH[à[õ»€€‹ôJäã0ÍH›\‹ÿHX]\öXBùö\›H›ôHô[ôHY[õ»XŸKà[àöX[ò€»€€‹ò]»]ô\úÿ[Y[ùH⁄HYŸŸH€€YH[àõ‹ô»\ŸY€ò]»8†%⁄H0Íõ]\ò[Y[ùH€‹…Ÿ\òHHò\úòH[àõ€ô»ö[XHH]Y\›H\‹ÿ]KH[[›]õ»\à›ZHŸ[Xúò]òBò\Xÿ⁄Xÿ]H0Î[ùôXŸH⁄H\ŸŸ⁄X]H€‹òKÇÇî]Z[ôH[€€‹ôHõ€à›Hô[HöXŸ]Nà›H[à
+äòK\€€Y
+äã⁄HŸ€öHö\]XYõ»[\‹›H€€àHõ‹öXBôòXÿ⁄XKà[òHò\öXXö[H[ùõ»[òHò\öXXö[H⁄Hö\€€ôH›[	Ÿ[[Y[ù»⁄HH
+òY‹\òJãõ€à›Bòúõ€›]Z[ôHH›\‹ÿHöYÿHõŸXŸH[àöX[ò€»‹öY⁄[»›H[òHÿ\ùHH[àöX[ò€»õ‹ÿ]»›[úõ€Y[[‹öXH[	Ÿ]ô[ù»Ÿ[ûòH[òHŸX€€ôHôY€€Kà[⁄[‹õõ»€€à[òH]HŸY€ò]HHHòXÿ⁄XH[ùHBú]Z[ôH[öX[ò€»[ù»8†%⁄H0Í]»[Ÿ[ú€»[H€‹ÿKÇÇëYH]Y€H⁄H⁄HÿòY€X[õ»H€€KH€€õ»ÿ‹ö]HXÿÿ[ù»[€ŸXŸNÇÇãH
+äòK\€€Y0Í[€€‹ôH⁄H[ö\]XYõ»H›ôH[öX[ò€»»[ò€€ùòJäã⁄[Í[õ€ô»[BàŸù[X]\òHHõ€àH⁄[XKà€€àH⁄[XKH\‹Ÿ\òH⁄H›XÿÿH[õ‹ö[»‹\‹€‹ôHH[à€õÀÇãH
+äï[àõ€ô»ô[]»›Hò\‹\ô[ùHõ€à0Í[à€€‹ôKääàHYHõ€Y[[‹öXH[õõ»»Ÿõ€ô¬à€€‹ã[Z^
+8†)àò[ú‹\ô[ù
+Xà\ôH]Y[»HK\€€Y\ôXòôH[àöX[ò€»⁄Hõ€à…Íà[€€‹ôHô\õ¬à0ÍHô[]\òH‹ÿ]H›[Hÿ\ùKHòHÿ‹ö]»\à\›\€ÀÇÇà»»»ôHZ\›\ôK\ò⁄0ÍHHÿÿ]€Hõ€à€€õ»]H[HY›X[BÇî]X]õ»^[›H[òHÿ\ùKôH›H[òHÿ\Ÿ[H[ùõ»Hÿ\ùK
+äôYJäà›H[òH€€€õòH[BúŸ][X[òH8†%⁄H0Í\ôÿH[òH]X\ò[ù[òNà[àöX[ò€»H]X]õ»ÿ\ôXòôH[àX⁄[[»[HòXÿ⁄XKH[ÇôöX[ò€»pÓH‹õ‹‹€»[HòXÿ⁄XHõ€à0Í[òH\‹Ÿ\òK0Í[à›[ô[ÀÇÇìHò[\Hÿ›\ö\ÿŸHõŸ‹ô\‹⁄]ò[Y[ùH
+L	H8°§àåâH[HòXÿ⁄XJH\ò⁄0ÍH[àöX[ò€»X]»ô\›H[òBú›ö\ÿ⁄XHY0ÍHŸù[X]\òHHò\õôH[õ»‹Y€€Àà[à[Ÿ[]0Ë⁄X\òHHò[\H0Í
+äõ[€»pÓH€‹ùJäÇäMIH8°§àIJNà›H[òHòXÿ⁄XHöX[òÿH[åâHô\ú€»[ô\õ»0Í[à‹öY⁄[»YY[À[öX[ò€»\Ÿ\ôXòôHpÓBô[H\‹Ÿ\òKH[òH\‹Ÿ\òH[›ZH‹\‹€‹ôH0ÍpÓHÿ›\õ»[X[õ»›H›ZHŸŸ⁄XHõ€à⁄HYŸŸH€€YBú€€]ò]H8†%⁄HYŸŸH€€YH[àùX€ÀÇÇî‹^ûò]»Hõ€à€‹X]À[àò\‹€»H\›òH€€YHŸ€öH€XúòH[HY⁄[òK\àHòY⁄[€öH⁄pËÿ‹ö]Bõô[HõÿŸH
+M Nà[à\‹€»\à^[⁄]YH€H[ô€€HH€€ÀH[òHXŸH€€H\à]Bõ	ÿ\Xÿ^ö[€ôH0Í⁄pÏà⁄H[\Y\ÿŸH[HÿŸ[òHHYŸŸ\ú⁄H€€YH[à€€YŸKÇÇãKKBÇà»»åçãLKLL»
+NJH8†%	ÿ\‹]»Y][X€ÀH[öX[ò€»ô\õ»[Hò\úòBÇà»»»[àY][»õ€àH[à€€‹ôKH[òH›\ùòHHXŸBÇä∞™—òZH[à\›HY€H[à\‹]»Y][X€À∞Æ ÇÇ∞‚]Y\›HHYôô\ô[ûòH€€à[òH›\\ôöX⁄YH‹XÿKY0Í[[›]õ»\à›ZHõ€àò\›Hÿ›\ö\ôNàH\›XÿBúô\›]Z\ÿŸH]X\⁄H»›\‹€»€õ»HŸ€öH[ô€€»8†%[òHŸù[X]\òHH⁄X\õ»Hÿ›\õ»Hò\›H8†%Y[ùôH[õY][»
+äúöYõ]Jäã]Z[ôH[ô€»HòXÿ⁄XH⁄H[\õò[õ»[òHò\ÿ⁄XH[€»⁄X\òH›ôHHXŸHò]BôH›ö\ÿ⁄[À[€õ»õ‹ö[ÀH[òH\ùH⁄H⁄H‹Y€ôH[àúô]H›ôHH›\\ôöX⁄YH⁄Hõ€Kà⁄[ú]YBôô\õX]HHõ€àYNà€€õ»‹õ»[Y][Àõ€à[‹öY⁄[ÀÇÇïôHÿŸ[H⁄HŸ[Xúò[õ»]Y€HH€€õ»]ŒÇÇãH
+äìHò\ÿ⁄XH⁄X\òHõ€à›H[à⁄[XHXHÿ€»€› äã[MâKà[òHXŸ[ù^ûòH]Xÿÿ]H[õ‹ô»⁄BàYŸŸH€€YH[àö[»HXŸH
+ú›[õ‹ô à8†%⁄H…Í⁄pËY0Í[âÿ[òH€‹ÿKà›Xÿÿ]K⁄HYŸŸH€€YH[ÇàöYõ\‹€»
+ú›[HòXÿ⁄XJãÇãH
+äì»‹Y€ö[Y[ù»0ÍpÓHò\Y»[Hÿ[]Kääà[Y][»\ôHXŸH[àúô]N»[òHŸù[X]\òBà⁄[[Y]öXÿH‹õòHHŸ[Xúò\ôH\›XÿKÇãH
+äìH‹^ûõ€]\òH0Í[àŸX€€ô»›ò] äãöY⁄HH[à^[Ÿ€öHôHH[â€‹X⁄]0Ë€‹Îò\‹ÿHHõ€ÇàôY\ú⁄H€€YHöY⁄Nà⁄HôYH€€YHX]\öXKàô[H\ô^ö[€ôH[HXŸK⁄H0Í[ô\ú€»[à›ZH[ÇàY][»öY[ôH‹^ûõ€]ÀàpÓHX\òÿ]H]ô[ù\ôXòôH[òHò[XKH[òHò[XH€›»[\›»0Íù[[‹ôKÇÇääí[€€‹ôHô\›HK\€€Y
+äã⁄[Í]Y[»[ö\]XYõŒà0Í[õŸ^ûò^ö[€ôKõ€àô\õöXŸKàŸ€öH\‹Ÿ\òBúô\›H[õ‹ö[»€€‹ôHHÿ[XöXH€€»[[Ÿ»[à›ZH»ô\›]Z\ÿŸH8†%⁄H0Í[ò⁄H⁄pÏà⁄HY[ôH[ÇúYYHHôY€€H[öX[ò€À\ò⁄0ÍHöX[ò€»HòXÿ⁄XH€€ù[ùX[õ»H\‹Ÿ\ôHH›\‹ÿHX]\öXKÇÇí[à[Ÿ[]0Ë⁄X\òHHXŸ[ù^ûòH0ÍHY]0ËH»‹Y€ö[Y[ù»[à\ûõŒà›H[òHòXÿ⁄XHöX[òÿH[àöX[ò€¬úpÓHöX[ò€»õ€à0Í[àöYõ\‹€À0Í[õ»›ò\ÀàHH‹^ûõ€]\òH\‹ÿHHöY⁄Hÿ›\ôK\ò⁄0ÍH›H[ÇõY][»⁄X\õ»[€€€»0Í	€€XúòHHõ€àHXŸKÇÇà»»»[öX[ò€»[Hò\úòH]ô[ùHô\õ¬Çä∞™”Hò\úòHXòöXH[õ»‹\‹€‹ôHHúHH€€‹ôHô\õÀ∞Æ à\òHKXXÿŸ[ùLò\àH›\‹ÿHòY⁄[€ôH\Çò›ZHH\‹Ÿ\ôH[õõ»[öX[ò€»[õ‹ö[»€€‹ôH8†%H
+äú›H]Y\›»ŸŸŸ]»õ€àù[ûö[€ò]òJäãàHò\úòH0Íõ	›[öXÿH›\\ôöX⁄YHH[ùHY[òH[HY⁄[òNà[àöX[ò€»€€‹ò]»Xÿÿ[ù»H[òHòXÿ⁄XH€€‹ò]H€€õ¬ôYH€€‹öH⁄H]Yÿ[õÀõ€à[à€€YÀà[ô\õ»õ€à0Í[à€€‹ôH[à€€\]^ö[€ôK0Í\‹Ÿ[ûòHHXŸKú]Z[ôH⁄HYŸŸH€€YH[öX[ò€»H]X[€‹ÿKÇÇëH]ZH
+äõõ€à…Íò[\JäãHYôô\ô[ûòH[H\‹Ÿ\ôNàõ€à0Í[òH[Y[ùXÿ[ûòKàHò[\HŸ\ùôHH\ôH[õ¬ú‹Y€€»H[àöX[ò€»€€‹ò]À⁄H[ö[Y[ùHô\›H[òH›ö\ÿ⁄XHX]Kà[àöX[ò€»ô\õ»0Í⁄pË[õ€ô¬ô[Hÿÿ[H8†%õ€à…ÍöY[ùH€›»[ô\õ»ô\ú€»›ZHŸù[X\ôH8†%H[\›Xÿ€»[€€‹ôHY[õ»[BôòXÿ⁄XHòHH€€»[]õ‹õ»⁄H0ÎòHHŸù[X]\òKÇÇà»»»[òHõ›H›[Y]ŸÀ\ò⁄0ÍH0Í€‹›]H[àö\]XYõ¬ÇìHôY€€HZHYHõ€Y[[‹öXH\òH›]Hÿ‹ö]H[òHõ€H€€HHH€€]»
+äö[ö\]XYõ»ÿòY€X] äéÇòúù[õö[ôÀ]€‹ö€›]€€ô]öYH€€àõô^\[õôYôHöY⁄HY[ùX⁄H8†%›\‹€»òYŸ⁄[À›\‹€»õ‹ô¬ùô[]À›\‹€»õ€ô»ô[]»8†%H[òH€‹›]^ö[€ôH›H]Y[\›»õ›òHHö[XKà[ö\›[]»õ€à\òBù[à\úõ‹ôHö\⁄Xö[Nà[àö\]XYõ»⁄H›ô]òH]ô\ôH»‹\‹€‹ôH	⁄H]ù]À€€»⁄H\òH[à[õÀàŸHôB∞ÍXÿ€‹ù»	ÿ]]KŸ\ò⁄X[ô»0™“Sàì—‘êSSPpÆ»[òHŸX€€ôHõ€KÇÇãKKBÇà»»åçãLKLL»
+å
+H8†%]X[HŸ][X[òH⁄H›H›X\ô[ô¬Çä∞™”ŸŸ⁄H»€‹ú€À\ò⁄0ÍH	⁄X€€òH0Íÿ[òŸ[]OÆ à8†%€€àHÿÿ\úHò\úò]H[H€Y[öXÿHŸ\ò⁄X]H[Çúõ‹‹€Àà€‹òHH›ö\ÿ⁄XKXÿ€€»H][ùX]À…Ÿ\òHÿ‹ö]»
+äî—USPSêH–”‘î–Jäéà\òHH€Y[öXÿHBúŸ]H⁄[‹õöHö[XK[à›ZH]Y[H€‹úÿH]ùô\õ»õ€à\òH›]Hò]Kà]»⁄]\›Àò[õôH]X[BúŸ][X[òH⁄H›]òH›X\ô[ôÀà⁄Nà
+∞™Ÿ]öY[ûöXHXYŸ⁄[‹õY[ùH]X[HŸ][X[òH0Í\ò⁄0ÍHZH€€õ»€€ôù\€¬ú\ú⁄[õ»[»⁄H€€õ»[õ›[ô\∞Æ ãH
+∞™Ÿò[H\ö\ôH›[HŸ][X[òH⁄]\›pÆ ãÇÇà»»»[Ÿ[ùòYŸ⁄[ÀH€‹ÿHpÏà[\Y\õ¬ÇìH\›H⁄H\ôH›[[õô[»X\òÿ]»ùŸYZÀ\[ô[Z\ôX[òH€\‹ŸH⁄H[õŸ€[»Y]H]X[ô¬òŸYZ‹—úõ€JŸ^JX€€XòX⁄XH€€àHŸ][X[òH[Ÿ[ùõÀà
+äêò\›H⁄H]Y[€€ôúõ€ù»õ€à‹õöJäà8†%[Çõ[Ÿ[»Ÿ[ûòHŸ^X[à\ò[Y]õ»[à[òHõ‹õXH[ò]\ÿH8†%\ò⁄0ÍHH€\‹ŸHõ€à⁄XH›H
+õô\‹›[äÇú[õô[Œà[‹òHHù[ûö[€ôH\ÿ⁄]òH[à⁄[[ûö[»HH\›Hô\›]òH›âŸ\òHò]K⁄[Í›[ö[[¬ú[õô[À⁄H0ÍHŸ][X[òHÿ€‹úÿKà[à›X\›»⁄Hõ€à⁄HôYH€€YH[à›X\›ŒàHY⁄[òH0Í[ù\òKöH]H€€õ»⁄]\›KH	ÿ]]HYŸŸH[\‹ÿ]»€€YHô\Ÿ[ùKÇÇìõ€à€€õ»ö]\ÿ⁄]»Hö\õŸ\õ»[à[òHY⁄[òH›]XÿH8†%0Î[Ÿ[ùòYŸ⁄[»ù[ûö[€òH8†%]Z[ôHBúö\\ò^ö[€ôH⁄]YHHÿ]\ŸH⁄Hô\›[õ»[ùôXŸHH[úŸY›Z\õôH[òNÇÇãH
+äï[òHŸX€€ôH›òYH\àõ›ò\ôH[[õô[»HŸŸ⁄Jäéà[àX[òÿ[ûòH[H€\‹ŸK	ÿ]öXù]¬à]K]ŸYZÀ[ŸôúŸ]Håò⁄H[õŸ€[»ÿ‹ö]ôHH[àù[Y\õ»Hõ€àH[à€€ôúõ€ùÀÇãH
+äìöY[ùHúõ€ùHàH\ô⁄^ûòHô\õÀääàH\ô⁄^ûòHô\õ»[€€ù»[Ÿ[ùõ»0Ëô\õÀ⁄[Í[ö[[¬à[õô[ÀHX\òÿ\õHõ€ùH[\Y\ôXòôH[⁄\õ»›XÿŸ\‹⁄]õ»Hö[YYX\ôKÇãH
+äî⁄HöXŸ[ùòH[ò⁄HHY⁄[òHÿ\öXÿ]HH[ö]‹õõ»[ôY]õÀääà€€õ»HYH[€Y[ùH[à›ZH[òBà‹⁄^ö[€ôHX⁄\ÿHö[XHöY[ôH€›úò\ÿ‹ö]H‹»Ÿ[ûòH⁄Hô\‹›[õ»ÿòY€Hù[NàHÿ\ò]\öHŸXà⁄Bà\úö]ò[õ»\ôKH[úõ›‹Ÿ\à⁄H
+äúö\ö\›[òHH€€ äàH‹⁄^ö[€ôHZH€€ù[ö]‹öH⁄Hÿ€‹úõ€õ»8†%à[òH€‹ù\⁄XH\àH\›H[ô⁄H⁄H]ZHö[Y]H	ÿ]]H›ôH\òH\ù]»[ùôXŸH⁄H›HŸŸ⁄KÇÇà»»»	Ÿ]X⁄]HXŸHYH€‹ŸKH[òH[HôH0ÍXÿŸ\ÿBÇí[õ€YHXŸH[ò\‹ù»€€àŸŸ⁄K	⁄[ù\ùò[»XŸHH⁄[‹õöKà
+äï[àõ€YH⁄HYŸŸHHŸùYŸ⁄]HH⁄Búÿÿ[XöXN»0™Œ8†$»MŸ]0Æ»õÀääàHŸ][X[ôHpÓH€ù[ôHH[òHõ€à[õõ»[àõ€YH8†%
+∞™ŸúòHôHŸ][X[ôpÆ Ç∞Í[à€€ù»HöYò\ôHŸ€öHõ€H8†%Hô\›[õ»€€à[€€»[ù\ùò[ÀÇÇëH]Y[HHŸŸ⁄H‹ùH[òH
+äú\›Y€XHY[òJäàô[€€‹ôH[	ÿXÿŸ[ù»[ùôXŸH[‹öY⁄[»[H[ôBôYKà[òHõ‹õXHY[òKõ€à€€»[à€€‹ôNà[€€‹ôHH€€»⁄H\ôHúòHŸ]H€€€õôH⁄H€€õ»⁄pËô[	ÿXÿŸ[ùÀY[ùôH[òHõ‹õXH⁄HöX€€õ‹ÿŸHö[XHH\‹Ÿ\ôH]H8†%Y0Í	›[öXÿH[HôHH‹ù\õKò⁄H0Í]»[[ùÀÇÇà»»»H[\‹ÿ]»0Í‹öY⁄[¬Çä∞™“HŸ\ò⁄H[HX€€ôH[HŸ][X[òH\‹ÿ]Hô[ô[H‹öY⁄K€‹Î⁄Hÿ\\ÿŸH⁄X›\õ»⁄H€€õ»€‹ŸBúÿÿY]HHôXÿ⁄YK∞Æ à	Ÿ]X⁄]H»XŸHH\õ€N»]Y\›»»XŸHŸ[ûòH\õ€K⁄H0Í[ÿ[ò[H⁄H⁄BõYŸŸH\àö[[»›H[òH›ö\ÿ⁄XHHÿY€€YKÇÇääï[àö[õ»Hõ€à[òH]õ€ﬁûòH\ò[[Kääà€H›]H€€õ»ôH8†%ò]ÀHò\ôKÿ[]»8†%pÓH[úŸX€€ô»XÿŸ[ù»[H]HŸY€ò]Nàö\ÿ‹ö]ô\õH]H[à‹öY⁄[»õ‹úôXòôH\ôH]X]õ»ôY€€HH[ô\ôBö[à\öH€€à]Y[Hô\ôH\àŸ[\ôKHH]Z[ùH⁄H]X[›[õ»YŸ⁄][ôŸH€X[öHô\›\ôXòôH€€‹ò]H[ÇõY^ûõ»[H[ôKà[ö[õ»Ÿ€YH[€€‹ôHH]X[[ú]YH€‹ÿH⁄H⁄XH[ùõÀ€€\ô\ÿH]Y[HBô€X[öKà	€‹X⁄]0Ë0ÍHY]0Ë[Y\‹ÿYŸ⁄[ŒàÿöXY]»ù[€\ôH
+ú\‹ÿ] ãY[ùôH[‹öY⁄[»H€€»⁄BõYŸŸH[ò⁄H€€YH
+ô\ÿ]]ò] ãÇÇî›ZHöY€H[H€€€õòHHõ€à›[H€€€õòK€‹ÎH\‹Ÿ\òHH[›[»‹\‹€‹ôHô\›[õ»H›\‹ÿBõX]\öXH[H[ôHŸ][X[ôKàH
+äú€€»[	⁄[ôY]õ äéàHŸ][X[ôHù]\ôHô\›[õ»H€€‹öK\ò⁄0ÍBõõ€à€€õ»ÿÿY]H8†%]õ€õ»[ò€‹òH\úö]ò\ôK⁄H0Í[€€ùò\ö[»H⁄pÏà⁄HHôY€€Hù[€H\ôKÇÇãKKBÇà»»åçãLKLL»
+åJH8†%[àöYõ\‹€»H[òH[ô⁄^ûòH›XBÇä∞™”	ŸYôô]»Y][X€»›ZHõﬁpÓH‹ò[ôHõ€àòHô[ôNà0Íõ‹»[ôÿHHŸù[X]\òHHŸ[XúòH€€¬úÿ€€‹ö]»H€]ò]ÀàY€HH›\‹ÿH[ô⁄^ûòHH‹òYY[ùHZHõﬁpÓHXÿ€€K∞Æ ÇÇìHô\õX]H\ò[õ»
+äú\òŸ[ùX[Jäã]Z[ôHH›\‹ÿHŸù[X]\òH⁄H€€\ö[Y]òH[àõ›ò[ùH^[›H[òBòÿ\Ÿ[HH⁄H›\ò]òH›HŸZXŸ[ù»[à[òHÿ\ùH[Kà›H[òHÿ\Ÿ[H⁄HYŸŸ]òH€€YH[àöYõ\‹€Œ»›H[òBòÿ\ùH]ô[ù]òH[òHò[ú⁄^ö[€ôH€‹Î[ùHHõ€à\‹Ÿ\ôHpÓHXŸH8†%€€»[à€€‹ôH⁄Hÿ[XöXKÇÇääï[àöYõ\‹€»H[òH[ô⁄^ûòH›XKõ€à[òHúò^ö[€ôH[	€ŸŸŸ]ÀääàHXŸH⁄Hò]H›[õ‹ô»[¬ôH[òH\›òH[[Z[òHHö[ZHŸ[ù[Y]öH[»›\‹€»[ŸÀ⁄HH\›òH⁄XH[HYX⁄HŸ[ù[Y]öH¬ù[àY]õÀàY\‹€»0Í€‹ÎàŸ][ù›»^[HXŸ[ù^ûòH[õ‹ô»[»HŸ\‹ÿ[ù\]X]õ»Bú‹Y€ö[Y[ù»H]Y[»ò\‹€À›HŸ€öHö\]XYõÀHô[Y^ûõ»[€€‹ôHõ‹ö[ÀÇÇîŸ\ùõ€õ»
+äùôH›ò]H[ùôXŸHH[òHŸù[X]\òH€€JäãY0Í]Y[»⁄H\õY]HH[ò€‹ò\ôHHYHÿ\NÇõHXŸ[ù^ûòH\ùH[õ‹ô»[À»‹Y€ö[Y[ù»\ùHH]Y[»ò\‹€»
+Õ‹òYH0ÍMépÓHY^ûõ¬ô⁄\õÀ⁄[Í»›\‹€»\‹ŸH]»[	ÿ[òH\ùJHH€›»…Í[€€‹ôHY[õÀà€€à[òHŸù[X]\òH€€BöHYHÿ\H€€õ»Yÿ]HúòH‹õ»H[õ»ZHYH]ôHŸY\ôKà[àöX[ò€»Hô\õ»€€à[òHHõ€à[Çò€€‹ã[Z^€‹Î€H›\‹⁄HYH›ò]Hù[ûö[€ò[õ»›H]X[[ú]YHK\€€Y8†%€€\ô\€»]Y[»[ù»[ô⁄[‹õõ»€€à[òH]HŸY€ò]H8†%Ÿ[ûòH[òHò\öX[ùH\à€€‹ôKÇÇà»»»H[‹öY⁄[»[\‹ÿ]»òHÿ⁄X\ö]Àõ€à‹[ù¬Çä∞™—‹öY⁄[»pÓH⁄X\õÀŸHõ»HX€€ôH⁄HYŸ€€õ»X[K∞Æ à\òH‹ò^\ÿÿ[XpÓH‹X⁄]0ËåãH[úö\›[]»\òH[YŸ⁄Xö[Nà[Ÿ\ò⁄[»H[òHŸY]Hò]H0ÍY[õ»€€à[òHÿY€€XH
+äúÿ›\òJäà[ùõ»8†%ú›H[XHÿ›\õ»K[€ãXXÿŸ[ù0Íô\õ»8†%]Z[ôHŸ€Y\ôH€€‹ôHH⁄H€[‹ûò\ôH]ùöX⁄[ò]òH[Ÿ\ò⁄[»[ôõ€ô»[HY⁄[òHH\ÿ⁄X]òH[òHÿY€€XHô\òH[ùõ»[à‹öY⁄[»ÿ›\õÀàYHÿ›\öH[õ»›[	ÿ[õÀÇÇòúöY⁄ô\‹ÿ]õ‹òH€€»›ôH…Í]X[€‹ÿHHÿ⁄X\ö\ôNà[òHÿY€€XH]X\⁄Hô\òH[€\Xÿ]Hô\›Bú]X\⁄Hô\òKY[ùôH[Ÿ\ò⁄[»‹öY⁄[»YY[»ÿ[Kà
+äí[€€ùò\›»úòHHYH‹ô\ÿŸH[ùôXŸHHÿ[\ôJäãò⁄H0Í[€€ùò\ö[»H]Y[»⁄HòH	€‹X⁄]0Ëà	€‹X⁄]0Ëô\›HXH\[òHXÿŸ[õò]NàŸ\ùôHH\ôBäú\‹ÿ] ãHHåàXŸ]òH
+ô\ÿ]]ò] à8†%[âÿ[òH€‹ÿKH\à⁄][ùH[YŸ⁄Xö[KÇÇî›H[XH⁄X\õ»[ô\ú€»0Í‹‹›»H\àH›\‹ÿHòY⁄[€ôNàõ€à…ÍöY[ùHHÿ⁄X\ö\ôH8†%[Ÿ\ò⁄[¬ô‹öY⁄[»YY[»›H⁄pË›H[òH\‹Ÿ\òHöX[òÿKH[ò\õ»»ò\ôXòôH‹\ö\ôHô[õ€ô»8†%]Z[ôH⁄HXòò\‹ÿBò\[òK⁄H0Í[ô\ú€»[à›ZH›H[àX[õ»⁄X\õ»[òH€‹ÿHôXÿ⁄XH⁄H[€ù[òKÇÇãKKBÇà»»åçãLKLL»
+åäH8†%[\‹ÿ]»H[à\ŸY€õ»›[Àõ€à[àö[õ¬Çä∞™–ÿ[XöX[[»\õÿÿ⁄[À\ò⁄0ÍHô[⁄X\õ»0Í[ò€‹òH[YŸ⁄Xö[Nàô[ô[HYHŸ\ò⁄Hù[›H€€à[ùõ¬õ	⁄X€€òKàõ‹ô»[Ÿ\ò⁄[»ô\õ»HX€€òHô\òHô[[XHöX[ò€Àõ‹ô»öX[ò€»HX€€òHöX[òÿHô[[XBúÿ›\õÀ∞Æ ÇÇî€€õ»
+äôYH[ù]]öJäà⁄H]Y\›HôY€€H€‹›]Z\ÿŸKHò[HH[òHÿ‹ö]ô\õ»\ò⁄0ÍHò[]ò[õ¬ô[ùò[XöH\àH›\‹ÿHòY⁄[€ôKàö[XH‹ò^\ÿÿ[XpÓH‹X⁄]0Ëà[Ÿ\ò⁄[»Y[õ»]ô[ù]òH‹öY⁄[»ÿ›\õ¬ôHHÿY€€XH[ùõ»ô\›]òHÿ›\òH8†%YHÿ›\öH[õ»›[	ÿ[õÀà⁄H‹ò^\ÿÿ[XpÓHúöY⁄ô\‹ÿÇõYŸ⁄Xö[H›[[XHÿ›\õ»H[ò€‹òH[YŸ⁄Xö[H›H]Y[»⁄X\õÀ›ôHõ€à…Ÿ\òHöY[ùHHÿ⁄X\ö\ôKÇÇääí[Yô]»\òH[Y]ŸÀääà[àö[õ»ô[ôH[òH€‹ÿH\ŸY€ò]H\à\‹Ÿ\ôH]H[à[à[Ÿ»HBú‹‹›Nà[ö\›[]»\[ôHH›ôH\ù]òK]Z[ôHù[ûö[€òH›H[à[XHHõ€à›[	ÿ[õÀH\ÇòYŸ⁄]\›\õ»Ÿ\ùõ€õ»YHö[öH]ô\ú⁄H⁄H⁄Hö[ò€‹úõ€õÀà[\‹ÿ]»H[ùôXŸHö\€Ÿ€õ»H[à\ŸY€õ¬ääú›[ äà8†%Ÿ\ò⁄[»ù[›Àõ‹ô»HÿY€€XHô[	⁄[ò⁄[‹›õ»[HY⁄[òH8†%H[‹òHõ€à…ÍöY[ùHBò€‹úôYŸŸ\ôH\à[XNàKZ[öÿ0Í⁄pË
+õô\õ»›[⁄X\õÀöX[ò€»›[»ÿ›\õ ã]Z[ôH[òHöYÿH€€HXŸBù]HHYHH€‹ŸHHõ€à‹‹€€õ»Ÿ\\ò\ú⁄Kà[€€ùò\›»0Í[ò⁄H[X\‹⁄[[»\‹€öXö[K\ò⁄0ÍH[òŸ\ò⁄[»0Íù[›»HHÿY€€XH›H\ô][Y[ùH›[õ€ô»[H\‹Ÿ\òKÇÇìH\‹Ÿ\òH\ôH[ò⁄HH›XH[ùNà[àõ€ô»ô[€€‹ôH[	ÿXÿŸ[ù»€›»[àŸ\ò⁄[»ù[›»0Íô\ÿ][Y[ùH[ŸY€ò[H⁄HHôY€€HŸ\ùôHHŸ€Y\ôKÇÇà»»»HHÿY€€YHH[òH€€€õòH€€õ»]H[»›\‹€»€€‹ôBÇä∞™’õŸ€[»X€€òHöX[òÿHô[[[õ»€€‹ò]»\à[XHÿ›\õ»HX€€òHô\òH\à[XH⁄X\õŒ»õ€àõŸ€[¬ú]Y\›HYôô\ô[ûòHô[HX€€ôK∞Æ ÇÇí[Ÿ\ò⁄[»Y[õ»\ÿ]òHK[€ãXXÿŸ[ù⁄[Í
+ö[€€‹ôH⁄H⁄HYŸŸH›[	ÿXÿŸ[ù ã⁄H›[õ‹ÿH0Íô\õ¬ö[à]HHYHH[ZKàŸ[XúòHHÿŸ[H⁄]\›HHõŸXŸ]òH[òHYôô\ô[ûòHö\⁄Xö[HHÿÿ⁄[»ùYŒÇô[ùõ»[Ÿ\ò⁄[»HÿY€€XH\òHÿ›\òKHH\ÿ⁄\[ôH[àpÓH€›»8†%⁄Hô[ô€õ»KZ[öÿ8†%\ò[õ¬òöX[ò⁄H›[[XHÿ›\õÀàYHX€€ôH[H›\‹ÿH€€€õòKYH€€‹öKÇÇì‹òH[Ÿ\ò⁄[»Y[õ»ô[ôHKZ[öÿ[ò⁄HZKàHÿY€€YHH[òH€€€õòH€€õ»[»›\‹€»€€‹ôKBú]Y[€€‹ôH0Í]Y[»H]»[ô\›»[HY⁄[òH[ùôXŸHH\[ô\ôH[	ÿXÿŸ[ù»ÿŸ[ÀÇÇãKKBÇà»»åçãLKLL»
+å H8†%	ÿ[ô[»€€]ò]Àõ›ò]»H[õù[]¬Çä∞™—ZH‹\‹€‹ôHH€XúòH[ò⁄H[	ÿ[ô[»[H€€ô^ö[€ôKXH]XHõŸ€[»⁄HŸ[XúöHõ‹ö[»€€]ò]¬ô[X[õ»Hõ€à\ŸŸ⁄X]»€‹òNà€XúòHŸò[ÿ]H›Xÿÿ]K€Ÿ\ô[ùH€€àH[ôH€XúôK∞Æ ÇÇääìHYôô\ô[ûòHúòH\ŸŸ⁄X]»H€€]ò]»0Í[õ»›ò]ÀHòH€»[ùôXŸH⁄HYŸ⁄][ùÀääàŸ€öH[òBú›\\ôöX⁄YH[HY⁄[òHHôH€XúôKHHö[XH8†%€‹ùK]X\⁄Hô]K€›»	€ŸŸŸ]»8†%0Í	€€XúòHBò€€ù]Œà0Í]Y[H⁄HXŸH
+∞™‹]ZHÿÿÿpÆ ãà›[	ÿ[ô[»õ€à…Íà[àŸŸŸ]»[à\öXHõ€àH[à[ù»Bò€€ù]»HŸY€ò\ôKH\ÿ⁄X\òŸ[»0Í\ÿ][Y[ùH⁄pÏà⁄HòHŸ[Xúò\ôH\ŸŸ⁄X]H[òH€‹ÿH⁄H⁄Bùõ‹úôXòôH€‹‹\ÿKÇÇääëH	€€XúòH⁄H›XÿÿH\ò⁄0ÍH»ÿ€‹›[Y[ù»›\\òHHŸõÿÿ]\òJäéàYX⁄HHŸYX⁄H^[€€ùõ¬ú]X]‹ôX⁄HHòYŸ⁄[À]Z[ôHúòHHÿY€€XHH[›[»õ‹ô»ÿ›\õ»ô\›H[òH›ö\ÿ⁄XHHõ€ô»[]ÀÇ∞‚]Y[H›ö\ÿ⁄XH	ÿ\öXH€›»	ÿ[ô[Àà€€à[òHŸõÿÿ]\òHpÓH\ôÿH[»ÿ€‹›[Y[ù»HYH⁄Bùÿÿÿ[õ»H	ŸYôô]»][‹ôKÇÇë\ô^ö[€ôHHô\ú€»ô\›[õ»]Y[HH]HH[ôH8†%[àò\‹€»H\›òKXŸH[	ÿ[»H⁄[ö\›òH8†%ôH	›[öXÿH€‹ÿH⁄HH\›[ô›YH0Í⁄H0ÍpÓH€ù[òHHpÓH[‹òöYK⁄H0Í[[Ÿ»[à›ZH[â€€XúòHXŸBú]X[ù»0Í[»	€ŸŸŸ]ÀÇÇà»»»õ‹\⁄Y›ÿHõ€àõﬁ\⁄Y›ÿH]ZH0ÍÿòõYÿ]‹ö[¬Çòõﬁ\⁄Y›ÿŸY›YHHÿÿ]€Nà€›»[à[ô[»\ŸY€ô\ôXòôH	€€XúòHH[à]XYò]»»H[à\ÿ€¬úY[õÀàõ‹\⁄Y›ÿŸY›YH]Y[»⁄H…Í]ùô\õ»\ŸY€ò]»8†%H	€€XúòHH[à[ô[»0Í[à[ô[ÀÇÇì»‹\‹€‹ôH€€õ»
+äùôH\‹⁄HH[à^[[òÿ][ò]JäéàŸ€öHõ‹\⁄Y›ÿ⁄H\XÿH[ö\›[]»[úôXŸY[ùK]Z[ôHôHÿ€‹›[Y[ùHH[õ»[õõ»[òH‹^ûò]H€€ù[ùXHHôHHõ€àôH€‹YH›Xÿÿ]KÇî›\‹€»ö[ò⁄\[»[H\‹Ÿ\ôK€€à»›ù[Y[ù»⁄HŸY›YHHÿY€€XKÇÇääï[àö\ÿ⁄[»ô\öYöXÿ]»[ùôXŸH⁄H\‹›[ùÀääàôÿ]YŸH›ôÿH›ô\ôõ›Œàö\⁄XõXHHòYŸ⁄H[Búÿ⁄[ù[H€€õ»\ŸY€ò]Hù[‹öH[ö\]XYõÀHLMò[à[àöY]–õﬁHMà[àö[õ»‘‘»ö]Y€XBò[Hõ‹öXHôY⁄[€ôKHHôY⁄[€ôHôYYö[ö]H]úôXòôH›]»Y€X\õKàô[ô\ö^ûò]»€€àHòYŸ⁄Bô[ùõŒàõ€àô[ô€€õ»Y€X]KÇÇà»»»H⁄H0Í›]»€À›X\ô[ô€¬Çä∞™”õ€à⁄H⁄X[[À	ÿ[ô[»0Í‹úöXö[H€‹Îà[õù[H»‹\‹€‹ôHH	€€XúòH[	ÿ[ô[À∞Æ à€€àBúÿ⁄\õX]H]ò[ùKH]ô]òHòY⁄[€ôKÇÇääî\ò⁄0ÍHõ€àù[ûö[€òH›H[à[ô[ äã⁄H0ÍH\ùH⁄Hò[HH[òHöX€‹ô\ôKàH\‹Ÿ\ôH€€õ¬ú›\\ôöX⁄HX[ôNà[õõ»[òHòXÿ⁄XHö]õ€HH⁄H›X\ôHH[àöX[ò€ÀH[àöX[ò€»\ŸY€ò]»€›»BôòXÿ⁄XH0Í]Y[»⁄H⁄HôYôXòôH]ùô\õÀà	ÿ[ô[»õ€à0Í[òH›\\ôöX⁄YHX[òH8†%0Í[à[ô[»8†%]Z[ôB∞™‹€›Æ»õ€à0Í[à‹›»€€ŒàH‹^ûò]H[àò\‹€»H\›òHÿÿ]òH	ÿ\ò€»H[òH\ùHH»[ô‹õ‹‹ÿBô[	ÿ[òKH›[HY]0Ë[à€XúòH[€€‹ôHõ‹ö[»⁄HY\ÿ€€H[ô\õ»õŸXŸ[ô»
+äù[àX\úõ€ôH⁄Hõ€Ç∞Í[àô\‹›[òH]õ€ﬁûòJäãà[‹òYY[ùH[X\ò⁄[À⁄H0ÍH€‹ÿH\à›ZH]Y\›»[ô[»\⁄\›Kô[ö]òBú‹‹òÿ]»[›[»›\‹€»‹\‹€‹ôKàH	€€XúòH›Xÿÿ]HH[à[ô[»0Í[à[ô[ŒàÿY[ô»HŸYX⁄H^[ôö[ö\ÿŸH€‹òH[ù[Y\õ»[Ÿ[ùõÀ⁄H0Í[]»⁄H]HHY⁄[òH\⁄\›H\à[‹›ò\ôKÇÇìHôY€€HŸ[ô\ò[Kÿ‹ö]H[ò⁄HXÿÿ[ù»[€ŸXŸNà
+äù[àŸŸŸ]»›\ùõ»Hÿ]õ»õ€à⁄H€€]òH€€à€Bú›ù[Y[ùH€€à›ZH⁄H€€]òH[òH\‹Ÿ\òKääà	ÿ[ô[»ô\›H€€à[›[»[€ôH[‹òöY»H[õ‹\⁄Y›¬ò⁄H	ÿ\ò€»HŸ[\ôH]ù]»8†%õ€à0Í[â€€Z\‹⁄[€ôK0Í[òHX⁄\⁄[€ôHô\ÿH›X\ô[ôÀÇÇãKKBÇà»»åçãLKLL»
+ç
+H8†%	⁄[ò⁄[‹›õ»⁄HÿŸY€YHH⁄pÏà⁄H…Í€›Àõ€à[[XBÇä∞™‘\àH€ò[]0ËpÓH⁄X\ôH‹õòH[ô\õ»ô[	⁄X€€òKŸHõ»0Í[ùö\⁄Xö[NàY]H[€€‹ôH⁄Hö\ÿ[BõYY€[ÀúòHöX[ò€»Hô\õÀ[àò\ŸH[H€ò[]0ËH[»Ÿõ€ôÀ∞Æ ÇÇääï[à\úõ‹ôHZ[À[ô]»[àõŸ^ö[€ôKääàHÿY€€XH[ùõ»[Ÿ\ò⁄[»Y[õ»ô[ô]òHK[€ãXXÿŸ[ùÇî⁄H0Í]ô[ù]HKZ[öÿ›HöX⁄Y\›H8†%
+∞™›õŸ€[»X€€òHöX[òÿHô[[[õ»€€‹ò]»\à[XHÿ›\õ¯†)àõ€ÇùõŸ€[»]Y\›HYôô\ô[ûòHô[HX€€ôpÆ à8†%\ò⁄0ÍH[ùõ»[Ÿ\ò⁄[»HÿY€€XH\òHÿ›\òHY[ùôHBô\ÿ⁄\[ôH[àpÓH€›À⁄Hô[ô€õ»KZ[öÿ\ò[õ»öX[ò⁄KÇÇê€€à[õ‹ÿHù[ûö[€ò]òKà€€à[ô\ôK[[YK[Y[ùHH[öX[ò€»õŒàKZ[öÿ›[[XHÿ›\õ»0ÍòöX[ò€ÀH[òHÿY€€XHöX[òÿH[ùõ»[àŸ\ò⁄[»ô\ôH⁄X\õ»õ€à⁄HôYKÇÇääìH^ö[€ôNà	⁄[ò⁄[‹›õ»õ€à⁄HÿŸY€YH[àò\ŸH[[XK⁄HÿŸY€YH[àò\ŸHH€‹ÿH…Í€›ÀääÇòKZ[öÿ0Í	⁄[ò⁄[‹›õ»[HY⁄[òK⁄]\›»›H[òH\‹Ÿ\òN»K[€ãXXÿŸ[ù0Í	⁄[ò⁄[‹›õ»›[úöY[\[Y[ù»Y[õÀH0Î€›»…Í]Y[ÀàH0™ŸYôô\ô[ûòHúòHHX€€ôpÆ»⁄HŸ[Xúò]òH[àYô]»\òHBò€‹ÿH⁄]\›NàYHÿY€€YH›HYHõ€ôH]ô\ú⁄H]õ€õ»]ô\ôHYH€€‹öK»[òH[HYH‹\ö\ÿŸH8†%Y0Íú‹\ö]KÇÇòK[€ãXXÿŸ[ùõ€à0Í0™€ô\õÆŒà0Í
+ö[€€‹ôH⁄H⁄HYŸŸH›[	ÿXÿŸ[ù ãàò[Hÿ›\õ»\à]HHŸZHBôõ[‹ô\ÿŸ[ùK⁄H€€õ»⁄X\öKH]ô[ùH⁄X\õ»H€€»›[	›[öXÿH]õ€ﬁûòH€€à	ÿXÿŸ[ù»ÿ›\õ¬ä[€õ»[à[XH⁄X\õÀ›ôH	ÿXÿŸ[ù»0Í[ô\õ»]X\⁄HY[õ»[\› Kà[òHôY€€H€€Kô\‹›[òBù]õ€ﬁûòHHöX€€ùõ€\ôHHX[õÀH[ÿ\€»[Z]H⁄pË€‹\ùÀÇÇïô\öYöXÿ]»ô[ô\ö^ûò[ô»]X]õ»]õ€ﬁûôH8†%ô\ôK[YK[€õ»Hõ‹ÿH8†%[ùôXŸHHöY[ô‹⁄H[úòY⁄[€ò[Y[ùŒà0Í[òY⁄[€ò[Y[ù»⁄H]ô]òHõŸ›»	Ÿ\úõ‹ôKÇÇãKKBÇà»»õ›H‹\ò]]òH8†%[\ﬁHõ€à0ÍXZH›]»ô\õ[¬ÇîöYô\ö]Œà
+∞™›ô\öYöXÿH[\ﬁH\ò⁄0ÍH0ÍŸ[\ôHY›X[K∞Æ à€€ùõ€]»›HòZ[ÿ^NàŸ€öH€€[Z]Bò€‹›ùZ]»HXòõXÿ]»Ÿ[ûòH[àò[[Y[ùÀà
+äï[òHùZ[[\YYÿH⁄\òÿHŸZHZ[ù]JäãH[à]Y[Hò\ÿ⁄XBõ‹ò\öXHH€€[Z]\ÿ⁄]ò[õ»Ÿ€öHôH»]X]õŒàHÿ⁄\õX]H\úö]ò]ò[õ»⁄\›[X]Xÿ[Y[ùH[òH»YBùô\ú⁄[€öH[ôY]õ»ö\‹]»[	›[[[»\⁄àÿ‹ö]»]ZH\ò⁄0ÍH[õ‹‹⁄[[»⁄HôYHH›\‹ÿH€‹ÿHõ€ÇúöYòXÿ⁄XH	⁄[ôY⁄[ôNà⁄H›X\ôH\›Y\ﬁ[Y[ùÿH⁄H€€ôúõ€ùH[€€[Z]\⁄[àõŸ^ö[€ôH€€Çú]Y[»ÿÿ[K[ùôXŸHHY\úôH[»ÿ⁄\õ[ÀÇÇãKKBÇà»»åçãLKLM
+çJH8†%›Hõ€ô»⁄X\õ»[öX[ò€»[Hò\úòH0Í⁄X\õ¬Çä∞™‘]X[ô»»Ÿõ€ô»0Í⁄X\õÀ»‹\‹€‹ôH[Hò\úòH]ôH\‹Ÿ\ôH⁄X\õŒàöX[ò€»€€à€XúôYŸ⁄X]\òH8†%ô[ò[ZXÿH[ò⁄H›[õ‹ô»›\‹€ÀŸHõ»öX[ò€»›HöX[ò€»õ€à⁄HôYôXòôHù[K∞Æ ÇÇí[ô\õ»\òH›]»ÿŸ[»\à[òHòY⁄[€ôH€€Nà
+äõõ€à0Í[à€€‹ôH[à€€\]^ö[€ôJäà€€àHòXÿ⁄XHBù[ùHY[òH[Hò\úòKà›H[òHY⁄[òH⁄X\òH]Y[HòY⁄[€ôH⁄Hõ›ô\ÿ⁄XH8†%[àöX[ò€»ô\õ»€›»[òBòò\úòH\ò[ò⁄[€ôH\ŸŸ⁄X]H›H[òHÿ\ùHöX[òÿHõ€à0Í	€€XúòHH[àŸŸŸ]À0Í[òHò\ÿ⁄XHBö[ò⁄[‹›õÀà[à[XH⁄X\õ»€HŸŸŸ]HH]Y\›HY⁄[òH€€õ»⁄X\öKH[öX[ò€»H[òH\‹Ÿ\òBòöX[òÿH0ÍöX[ò€»\[òH‹‹òÿ]Œà0Í€‹Î⁄H⁄HYŸŸH€€YH‹\‹€‹ôKÇÇääëH]ZHHò[\HŸ\ùôK[€€ùò\ö[»[ô\õÀääà›[[XHÿ›\õ»õ€à…Íò[\HHõ€à0Í[òBô[Y[ùXÿ[ûòNà[àöX[ò€»ô\õ»0Í⁄pË[õ€ô»[Hÿÿ[HHõ€àH›ôHŸù[X\ôKà[àöX[ò€»öX[ò€»›Bù[òHY⁄[òH]X\⁄HöX[òÿKŸHô\›HöX[ò€»\àŸZH^[
+äõõ€àH[àõ‹ô äéà‹\ö\ÿŸHô[õ€ô»H¬ú‹\‹€‹ôHŸ[\XŸ[Y[ùHõ€à…Í8†%0Í[0™ÿöX[ò€»›HöX[ò€Æ»[ô\‹ùô]ö\›»ô[HöX⁄Y\›H›\‹ÿKÇÇìHò[\HÿŸ[ôH[öX[ò€»Y[õ»Xÿÿ[ù»[HòXÿ⁄XHö[õ»H[à‹öY⁄[»YY[»›[õ‹ô»\›\õõÀà0‚BôòXÿ⁄XH⁄H⁄Hõ€KY0Í[ò⁄H	›[öXÿH€‹ÿH⁄HXŸH›ôHö[ö\ÿŸH	€ŸŸŸ]Œà	›[[[»\‹€»0Í[pÓBúÿ›\õ»Hõ‹‹⁄]À\ò⁄0ÍHòHH€€ù‹õõ»8†%[]õ‹õ»⁄H›[[XHÿ›\õ»òH[õ€ô»[HY⁄[òKÇÇìHôH€XúôHÿ[XöX[õ»€€àZK[€»pÓHYŸŸ\ôNà[òH⁄HôYŸŸH›[ô\õ»]ô[ùH[òHXXÿ⁄XH‹‹òÿBú›[öX[ò€ÀÇÇãKKBÇà»»åçãLKLM
+çäH8†%HX€€ôH[Hò\úòNàôH[ù]]öKHô\›[õ»X]BÇä∞™‘]Y\›HX€€ôHõ›öX[[»Hò\õHŸ[Xúò\ôH[àò\‹€‹ö[Y]õ»HôYX[[»€€YHô[ô€€õÀ∞Æ à⁄K›ZH[ÿ⁄›\Çä∞™“[õÿõ[XH0Í⁄Hô[ò\‹€‹ö[Y]õ»ZH›ZH[‹›ò[ô»[ò⁄H[õ»‹\‹€‹ôH⁄H[àôX[0Ëÿ\ôXòôBò€‹\ù»ŸHõ‹‹ŸHôX[Y[ùH[òÿ\‹ÿ]À∞Æ ÇÇääì	€‹‹Ÿ\ùò^ö[€ôH\òH\ÿ]HH[Yô]»\òHH›ù[Y[ùÀõ€àHôY€€^ö[€ôKääà[â⁄[ò⁄\⁄[€ôH⁄HôYBú€€»[ùõ»Hõ‹öXH[\õ€ùNà]»⁄pÏà⁄H\ÿŸHH0Î0Í[àXòúõ»⁄H‹‹ôŸK⁄[Í[àö[Y]õ»€€Çö[€€ù‹õõÀàHHõ‹\⁄Y›ÿ[õŸ€[»H›[H\[ô€€õ»
+äú\àõ‹ûòHY]õ»Hù[‹öJäàHÿY€€XH8†%ú]Z[ôH€€à]Y[H[à€€€»õ€à⁄HpÏà\ŸY€ò\ôKà⁄H\ŸY€òH[òHÿY€€XH€€àYH€‹YHŸò[ÿ]H]‹õõÀò⁄H0ÍôX⁄\ÿ[Y[ùH]Y[»⁄H⁄HôY]òHô[ö[[»[ÿ⁄›\ÇÇí[€€€»»\ŸY€òH[à
+äôö[õ»’ë äéàô[ôH	ÿ[òH[HÿY€€XKH‹‹›HH[à^[HH€›òYBôHŸH›\‹ÿKà]Y[»⁄Hô\›H0Í[òHY^ûò[[òH\ôÿH[à^[[ô€»
+äù[à€€»õ‹ôÀ[ùõ»[ùò] äãàYHõ€H[àYH\ô^ö[€öH‹‹›H8†%H\ô]H[à€XúòH[à[»H⁄[ö\›òK]Y[Bö[[Z[ò]H[àò\‹€»H\›òK\ò⁄0ÍHHXŸHH]Y\›HY⁄[òHöY[ôHH[À\⁄[ö\›òHH[à[à
+ú€€€ ÇõH\ô]H⁄HHöXŸ]ôH0Í]Y[H€ù[òK[€€ùò\ö[»H[õ»ÿò[õÀÇÇääí[€‹ú»[€Yõ»ô[ôH›\úô[ù€€‹ò⁄[Í[€€‹ôH[Hò\úòJäéà[õ€ô»H[à€€€»0ÍBú›\‹ÿH[ZY\òKàŸHô\›\‹ŸHÿ›\õ»ÿ\ôXòôH[òHÿY€€XH\[ùH€€àYHõ‹ôKõ€à[à[òÿ]õÀà0‚[ò⁄Bò⁄pÏà⁄Hô[ôH[ö[õ»[ô\[ô[ùH[H]õ€ﬁûòH8†%[õ€ô»ŸY›YH	ÿXÿŸ[ù»[	ÿ]]HŸ[ûòH[òBúôY€€H[àpÓKÇÇà»»»ôHX⁄\⁄[€öH⁄Hõ€à€€õ»\›]XÿBÇääåé^[Hò]»ã€€õ»[òH€€ô^ö[€ôHôXŸ\‹ÿ\öXKääàHYH\ô]H€€õ»\ô⁄H[à^[ò⁄X\ÿ›[òKH[ùõ»[àò]»HKõ€à⁄H›[õõŒàH\ô]H⁄X\òHX[ô⁄XH]»H[€Yõ»‹õòHBõYŸŸ\ú⁄H€€YH[òHÿY€€XHY[òKà⁄Y\›»[ò⁄H\ô][Y[ùH8†%
+∞™‹‹‹⁄X[[»[ô‹ò[ô\ôH[à…»HX€€ôHBôò\õHYŸŸ\õY[ùHpÓH‹\‹ŸpÆ à8†%Y0ÍH›\‹ÿH€‹ÿHö\›HHYH\ùKÇÇääëYHö[öHHõ€à[õÀ\ò⁄0ÍH›Hõ€ô»⁄X\õ»Hò[‹öHõ€à⁄HöXò[[õŒà⁄HöXÿ[€€[õÀääà[òH\ô]BòöX[òÿH›H[òHò\úòH⁄X\òH‹\ö\ÿŸK]Z[ôH0ÎHXŸHÿ[HH	€€XúòHÿ[Kà0‚H›\‹ÿHò\€H[ôöX[ò€»öX[ò€»›Hõ€ô»öX[ò€»[HõÿŸHôXŸY[ùKÇÇääò›\‹ùÿ]‹õõ»[HôY€€KHõ€à0ÍŸ\ö[[€öXKääà[€Yõ»‹òH0Í[€€‹ôH[Hò\úòNà›H[Çòúõ›‹Ÿ\à⁄Hõ€à\Xÿ\‹ŸH[ö[õ»⁄HôYôXòôH[òHÿY€€XH[€€‹ôH[Hò\úòH€‹òHHò\úòKò⁄[Í
+äõöY[ùJäãà€€àH›X\ôXKŸ[ûòHö[õ»HX€€ôHô\›[õ»\ÿ][Y[ùH€€YH€€õ»Ÿ[\ôH›]H8†%ö[ò⁄[‹›õ»][ùX]»›H[ùHY[òKÇÇëH[€€ù[ö]‹ôHZHö[öH0Íù[‹öH[õ\‹€Œà[à›ôœò[à[ôXK[ò⁄HH[Y[ú⁄[€ôHô\õÀ‹ôXBò€€][ú]YH[òHöYÿHH\›»›ôH⁄Hõ›òKH]Y[HöYÿH‹‹›\ôXòôHH]X[⁄H^[]»⁄pÏà⁄Bô€H›H€›ÀÇÇà»»»H	⁄[ò⁄\⁄[€ôH0Í›]H€K›X\ô[ô€H[àõŸ^ö[€ôBÇä∞™”õ€à]ôH\‹Ÿ\ôHöX[ò€»XHŸ[\ôHô\õÀà€€][ú]YH	⁄[ò⁄\⁄[€ôHõ€àòHô[ôK‹‹òÿHõ‹»HŸ[Xúò[õ¬ú€€»X€€ôHŸõÿÿ]Kàõ›òH€€àö[Y]õÀX€€òHŸ[\ôHô\òKõ‹ô»ô\õÀY‹öY⁄[»Hÿ›\õ»€€à€XúòK∞Æ ÇÇí[ö[õ»\òH€‹úô]»H
+äö[ù][^ûòXö[JäãàYH\ô]HH[à^[[ùõ»[àò]»€›[Hõ€à€€õ¬ù[à€€€Œà€€õ»[àõ‹ô»[‹‹€ÀàH›H[àõ€ô»XÿŸ\€»H\ô]H⁄X\òHö[òŸHŸ[\ôK]Z[ôH[€Yõ»⁄Búÿ⁄X\ö]òH[ùôXŸHHÿÿ]ò\ú⁄H8†%	€‹‹›»H]Y[»⁄H[à[òÿ]õ»›úôXòôHò\ôKà[€Yõ»[€€‹ôBô[Hò\úòK⁄K0ÍH€€úŸY›Y[ûòH
+ò€‹úô]JàH[à[òÿ]õ»HH€‹ÿHÿòY€X]HHôY\ôKÇÇääî]Z[ôHö[Y]õÀH€€à»›ù[Y[ù»⁄]\›»\à[àö[Y]õÀääà[àŸŸŸ]»⁄H‹‹ôŸH⁄HôYHù[‹öBô[Hõ‹öXH[\õ€ùK⁄H0Í\ÿ][Y[ùH⁄pÏà⁄H[òHõ‹\⁄Y›ÿÿHò\ôH8†%H›\‹ÿH€‹ÿH⁄Búô[ô]òH[\‹‹⁄Xö[H	⁄[òÿ]õ»Hô[ôHò]\ò[H]ZKà[€Yõ»ô\›H	⁄[ò⁄[‹›õ»Y[õ»Hõ€àÿ[XöXBõXZN»»‹\‹€‹ôH0Í‹^ûò]»[àò\‹€»H\›òH€€YH]Y[»[H\‹Ÿ\ôN»	€€XúòH0Í	›[[XHH›HpÓBö[à0ËY0Í]Y[H⁄H›XÿÿH[€Yõ»[Hò\úòH8†%Ÿ[ûòK»‹\‹€‹ôHH€€»⁄HYŸŸH€€YH[Çô‹[»€€ù‹õõÀÇÇääí[öX[ò€»0Í‹öY⁄[»Hõ€àô\õÀY0Í[òHôXŸ\‹⁄]0ËääàHòXÿ⁄XH0Í⁄pËô\òHH€›»[ô\õ»õ€à…ÍõöY[ùHô\ú€»›ZHÿ›\ö\ôKà0‚[ò⁄Hö\⁄Xÿ[Y[ùH⁄]\›Œà›H[àŸŸŸ]»ÿ›\õ»[öX[ò€»0ÍH\ùH⁄BúòXÿ€Ÿ€YHHXŸHYôù\ÿH[õ€ô»XÿŸ\€»›H›ZHŸŸ⁄XKÇÇí[ö[õ»’ë»[	⁄[ò⁄\⁄[€ôH0Í›]»
+äúö[[‹‹€ äãõ€à\ÿ⁄X]»H‹õZ\ôNà\òH	›[öX€»H\ÿ\õÀÇÇà»»»H[ò⁄H[ö[Y]õ»0Í›]»[õù[]¬Çä∞™–[õù[H[€€[Z]›[HX€€ôH[Hò\úòK‹õòHHX€€ôHX]KHõﬁ[ZX‹õŸõ€õ»[àö[Y]õÀ∞Æ ÇÇääî\ò⁄0ÍHô\‹›[õ»ZHôH›]òHù[ûö[€ò\ôKY0ÍH€‹ÿHHöX€‹ô\ôHö[XHHö\õ›ò\ò⁄Kääà[àõ€[YBú⁄HYŸŸH›H[òH
+ú›\\ôöX⁄YJéà[òH\‹Ÿ\òHH[òHòXÿ⁄XH\ôÿHXòò\›[ûòHH[‹›ò\ôH[àöX[ò€»Bù[â€€XúòHŸ[ûòH⁄H]Y[H€‹ò[õ»⁄pÏà⁄H…Í€‹òKà[à€Yõ»Hô[ù\]X]õ»^[0Í]X\⁄H]¬òõ‹ô»8†%YH^[H‹\‹€‹ôHH[òHŸõÿÿ]\òH	€€XúòH€€õ»HY]0Ë[ò]À]Z[ôHõ€àYŸ⁄][ô€€õ¬ù[àõ€[YH[HÿY€€XNà
+äõH[ô‹õ‹‹ÿ[õ äãà0‚»›\‹€»[›]õÀö\›»HôH[ô€€H]ô\ú⁄K\à›ZH[õXòúõ»‹‹ôŸ]òK\à›ZH	⁄[ò⁄\⁄[€ôHŸõÿÿ]òHH\à›ZH[ö[Y]õ»\\ÿ[ù]òKÇÇí[õ€[YH[à]Y\›Hò\úòHŸH	⁄[õõ»€H
+äõŸŸŸ]Jäà8†%Hò\úòH›\‹ÿK[\›»[ZX‹õŸõ€õ»8†%HBöX€€ôH⁄H›[õõ»€‹òH€€YH
+äúŸY€öJäãà0‚H]ö\⁄[€ôH⁄HôYŸŸKHHöX⁄Y\›Hö[ò[HHXŸBô\ÿ][Y[ùNàX€€ôHX]Kõﬁ[ZX‹õŸõ€õ»[àö[Y]õÀÇÇîô\›[õ»HYH€‹ŸH⁄Y\›HH\ùHH[ù]Nàô[ù\]X]õ»^[Hò]»ã⁄[Í[àö[»pÓBô‹ò[ôHHpÓH‹\‹ŸHH€€IŸ\ò[õÀà]Y[HöX⁄Y\›Hõ€à0Í›]H[õù[]KH[ö[Y]õ»õ€à…Ÿ[ùò]òKÇÇà»»»[\›»[ZX‹õŸõ€õÀ[ùôXŸK[ö[Y]õ»»ôYŸŸBÇ∞‚	€ŸŸŸ]»⁄]\›»H›ZH\õŒà0Í[òH›\\ôöX⁄YHHõ€à[àŸY€õÀ]Z[ôHH[òHòXÿ⁄XH\ôÿBòXòò\›[ûòH\ò⁄0ÍH[àöX[ò€»⁄HôYHŸ[ûòHX[ô⁄X\ú⁄H⁄pÏà⁄H‹ùH€‹òKÇÇì»‹\‹€‹ôH0Í[
+äú›[ äà€€‹ôHHõ€àô\õ»8†%HôY€€H[€Z[õŒà[öX[ò€»H[òH\‹Ÿ\òH0ÍBú›\‹ÿHX]\öXHö\›H›ôHô[ôHY[õ»XŸKàHòXÿ⁄XH0Íÿ›\òK]Z[ôH[öX[ò€»òHô\ú€»[ô\õ»Búÿ€»\àõ€K[àôH\‹⁄HH[à^[‹^ûò]K€‹ÎHÿY€€XHŸò[ÿ]Hô\›H[à€€ù]»€€Çú]Y[H€‹òHH€H[ô€€H\úõ›€ô]H⁄H⁄]Y€õ»H€€Kà[àò\‹€»H\›òH€€YHŸ€öH[õ»öX[ò€¬ô[HY⁄[òNà0Í	›[öX€»ŸŸŸ]»⁄H›H
+ú€‹òJàHò\úòKHŸH[›[»öX[ò€»ÿY\‹ŸHH[âÿ[òH\ùBùòY\ôXòôH]»[ô\›ÀÇÇà»»»[Y]ŸÀ⁄H]ZHHù[ûö[€ò]¬Çê⁄[ú]YHò\öX[ùHô[ô\ö^ûò]HH[ô‹ò[ô]HH0Â»
+äúö[XHHÿ‹ö]ô\ôH[òHöYÿHH€ŸXŸBô[	ÿ\Xÿ^ö[€ôJäã›HöX⁄Y\›H\‹X⁄]Nà
+∞™ŸZH[à[ÿ⁄›\H€€YHô\úôXòô\õ»[àò\‹€‹ö[Y]õ»H€€YBö[àö[Y]õÀö[XHH€€[Z]\ôK€‹ÎX⁄YÆ ãà0‚›]»]Y[⁄\õ»Hò\à[Y\ôŸ\ôH[Xòúõ»‹‹ôŸ[ùH8†%ù[àYô]»⁄H[à[àYôàÿ\ôXòôH›]»[ùö\⁄Xö[HH⁄HH[Y[ú⁄[€ôHôX[H⁄Hÿ\ôXòôHõ›]»€€¬ò€€YH0™€õ€àŸ[XúòH[òÿ\‹ÿ]ÆÀŸ[ûòHÿ\\ôH\ò⁄0ÍKÇÇääëH]Y[»⁄H[[ÿ⁄›\õ€à›]òH\ôKääà	⁄[ò⁄\⁄[€ôHH0Â»\òH€€ùö[òŸ[ùHHH[Y[ú⁄[€ôHô\òHõ€Çõ»\òNà0™‹‹‹òÿHõ‹ÆÀà[à[ô‹ò[ô[Y[ù»[‹›òHŸH[òH€‹ÿH0Í€‹›ùZ]Hô[ôKõ€àŸHù[ûö[€òH[BõZ\›\òH[à›ZHH⁄H›X\ôH8†%H\à]Y[»Ÿ\ùôH[[Yõ€õÀà[[ÿ⁄›\õ€à€‹›]Z\ÿŸH[\ﬁKô€HŸ€YHH⁄\öHHù[›ÀÇÇãKKBÇà»»åçãLKLM
+ç H8†%Hò[ôHöX[òÿH€‹òH	⁄[ù\›^ö[€ôBÇä∞™”XHö[X[ôH]Y[Hò[ôHöX[òÿOÆ à8†%\Xÿ^ö[€ôH[à[XHÿ›\õÀH€‹òH	⁄[ù\›^ö[€ôH[òHò\ÿ⁄XBòöX[òÿH€€à	€‹òHHHò]\öXKÇÇìõ€à0ÍHY⁄[òNà0Í
+äõHò\úòHH›]»HS‘ äãHS‘»
+äõõ€à›X\ôH[YKX€€‹ò
+äà]X[ô¬õ	ÿ\Xÿ^ö[€ôH0Í\\ùH[Hÿ⁄\õX]H€YKà[à]Y[ÿ\€»YŸŸH€€[ù¬ò\K[[ÿö[K]ŸXãX\\›]\ÀXò\ã\›[XHŸ[ûòH]Y[Y»[ò[‹ôHôYYö[ö]»0ÍYò][8†%⁄[Íúõ‹ö[»Hò\ÿ⁄XHöX[òÿKà[[YKX€€‹ò⁄H…Ÿ\òH€€ù[ùXHHŸ\ùö\ôH\à⁄õ€YK[ôõ⁄YH[òúõ›‹Ÿ\àõ‹õX[Nàõ€à\òHÿòY€X]À\òH[Y»H[à[õ»ÿ\€ÀÇÇääòõX⁄ÿHõ€àõX⁄À]ò[ú€XŸ[ù
+äãHHYôô\ô[ûòH0Í€€ò‹ô]Nàò[ú€XŸ[ùŸ€YHHò\úòH[ôõ\‹€»HHY⁄[òHH\‹ÿH€›À]Z[ôH	⁄[ù\›^ö[€ôHö[ö\ôXòôHY]õ»	€‹òHHY[õ»HYŸ⁄][ôŸ\ôBù[àöY[\[Y[ù»[à⁄[XH€€à[ùäÿYôKX\ôXKZ[úŸ]]‹
+X8†%[òH[ŸYöXÿH[[Z[»HŸ€öHY⁄[òH\Çô›XYY€ò\ôH]X\ò[ùH^[àõX⁄ÿ0Í[òHò\ÿ⁄XHY[òKõ€à‹‹›HöY[ùKÇÇî›[[XH⁄X\õ»ô\›HYò][à0ÎHò\ÿ⁄XHöX[òÿHõ€à0Í[àYô]À0Í[[XKÇÇãKKBÇà»»åçãLKLM
+é
+H8†%[[ù[õ»⁄H]ô]òH€Y\‹€»H\ôH]X[€‹ÿBÇä∞™–€‹ÿH€€õ»]YZH[[öHõ‹‹⁄H€‹òHHX€€ôH[\›òOÆ à\òHH€X[ôH⁄]\›K\ò⁄0ÍHHö\‹‹›Bõ€ô\›H\òNàöY[ùKÇÇí[[ù[õ»›]òHô[	ÿ[ô€€»[Ÿ\ò⁄[»H⁄HXÿŸ[ô]òH]X[ô»[⁄[‹õõ»‹ù]òH
+äúpÓHH[òJäÇô\ÿ⁄\[òKà
+äìõ€à\òH[ù][H]X[ô»0Í›]»ÿ‹ö]Œääà[‹òH€›»[Ÿ\ò⁄[»\‹ÿ]ò[õ»Bäò⁄[€Y]öJàH⁄X\ÿ›[òHHõ€àHÿY€€YK]Z[ôH\òH	›[öX€»[Ÿ»Hÿ\\ôH⁄H[⁄[‹õõ»ôH]ô]òBù[òHŸX€€ôKàH]X[ô»HX€€ôH€€õ»ÿŸ\ŸH0Î€›»8†%\àHöX⁄Y\›H
+∞™€õ€àHŸ[ú€»ö\]\ôHYBùõ€HH›\‹ŸHX€€ôpÆ à8†%[[ù[õ»⁄HXÿŸ[ô]òH\ÿ][Y[ùH]X[ô»H€‹ÿH⁄H[õù[ò⁄X]òH\òH⁄pËô\ŸY€ò]H[àŸ[ù[Y]õ»pÓH[àò\‹€ÀÇÇää∞‚Hõ‹õXHHô\⁄Y[»pÓHYôöX⁄[HHôY\ôKääàõ€à\òH€ŸXŸH[‹ùŒà⁄\ò]òK⁄H\ŸY€ò]òK]ô]òBõH›YHôY€€H\àŸ€öH›]»[⁄[‹õõ»H[òH\à[[XKà\òH€ŸXŸH
+äùö]õ»⁄H]ô]òH€Y\‹€»H\ôBú]X[€‹ÿJäà8†%Hô\‹›[à\››]òHXÿ€‹ôŸ\úŸ[ôK\ò⁄0ÍH[\›⁄H»€‹ö]òHô\öYöXÿ]òHõ‹ö[»⁄Bò⁄Hõ‹‹ŸKÇÇï€»]»[ú⁄Y[YNà[X\ö›\H]X]õ»ôY€€HH›[KH\”[‹ôJ
+X›[À⁄Hÿ\ôXòôBúö[X\›»Ÿ[ûòH]‹öKÇÇääí[\›0Í›]»ö\[ù]Àõ€àÿ[òŸ[]Àääà]Y[»⁄H€€ùH]ùô\õ»0Í⁄HHŸX€€ôH\ÿ⁄\[òH⁄BùôYN»Y\‹€»⁄HôYHHÍKH	ÿ\‹Ÿ\ûö[€ôHXŸH]Y[»8†%pÓH[òH›[	ÿ\‹Ÿ[ûòH[[ù[õÀ\ò⁄0ÍH[õ¬úö[Y\‹€»\àXö]Y[ôHõ€àò\ôXòôHò[\ôHöY[ùKÇÇääï[òHò\€H\ÿ⁄X]Hÿ‹ö]Hô[õŸ€[»H›[NääàùŸYZÀ[[‹ôX\⁄\›H[ò€‹òHY0Í[âÿ[òH€‹ÿH8†%ö[0™ŸH[ôH0Æ»[Hÿ\ùH[H€€ô^ö[€ôK[à]Z[œò⁄Hõ€àHöY[ùHH⁄HôY\ôH€€àBú›ö\ÿ⁄XKàYH€€\€ô[ùH€€à»›\‹€»õ€YHH€\‹ŸNà⁄HŸ\ò⁄\∞ËŸYZÀ[[‹ôX\àÿ\\ôH€‹ÿHòBùõ›ô\∞Ëö[XHHõ›H⁄HH\›[ô›YKÇÇãKKBÇà»»åçãLKLM
+éJH8†%[õ€ô»0ÍH[ùH[ö]BÇä∞™‘]Y\›»[€ôHõ€àZHXXŸKŸ€[ŒàŸõ€ô»[ùH[ö]K∞Æ ÇÇë\ò[õ»ôHXXÿ⁄YHòYX[Hö\‹ŸHY]õ»H]»8†%YHô[€€‹ôH[	ÿXÿŸ[ù»Y€H[ô€€H[HH[òBùö[€H[àò\‹€»8†%ô\ŸH[[ÿ⁄›\H\ù[ûòKÇÇää∞‚[ò⁄H	›[[[»^ûõ»H[òH\ô^ö[€ôH⁄HHY⁄[òHHXòò[ô€ò]»\à‹òYJäãHò[HH[òBúÿ‹ö]ô\õ»\ò⁄0ÍH‹YYÿH\ò⁄0ÍH	ÿ[€ôH]ô]òH€€Z[ò⁄X]»H\ôHò\›Y[»õ‹ö[»Y\‹€ÀàHÿ\ùH[õõ¬úô\€»[òHòXÿ⁄XHY][XÿHH[àöX[ò€Œà⁄[Í
+äõX]\öXHHXŸJäãà[à[€ôH€€‹ò]»Y]õ»H‹õ»0Íõ	ÿ[òH€‹ÿH8†%
+äò][‹Ÿô\òJäà8†%HHYH[ú⁄Y[YH⁄H[õù[[õŒà[õ€ô»€€‹ò]»Ÿ€YH€€ùò\›»[õY][ÀH[Y][»òHYŸŸ\ôH	ÿ[€ôH€€YH[òHXXÿ⁄XKà›H[òH›\\ôöX⁄YH€€HHXŸHöY[ôHBò[À\⁄[ö\›òHH[õ€ô»õ€à[Y]HöY[ùKÇÇí[\ŸY€õ»Hõ€ô»ô\õ»Hõ‹ö[»
+õŸNéòYù\ò
+Hô\›KHô\›HôY€€Xö[H[	ÿ]]H€€àH›[⁄BùôH\‹⁄H8†%Y[õÀ][ùX]À‹[ùÀà]Y[»0Í[òH^\ôKõ€à[òHXŸKHõ€à0ÍXZH›]»[úõÿõ[XKÇÇãKKBÇà»»åçãLKLM
+Ã
+H8†%öXH[ò⁄HH^\ôKH€€àZH]»[›[»[\X[ù¬Çä∞™’Ÿ€HH^\ôHHõ€ôÀXòöX[[»€»[€€X[ô»Y[õ»][ùX]»H‹[ùÀ∞Æ ÇÇìH›‹öXH[àôH\‹⁄K\ò⁄0ÍH‹YYÿH\ò⁄0ÍH⁄H\úö]òHHÿ[òŸ[\ôH[òH€€€õòKà
+äïåŒJäà]ô]òHYŸ⁄][ù¬òôYô\úôYÿòX⁄Ÿ‹õ›[ô€€àH›[⁄HôHò[‹öHH[›[»“P“À\à	⁄[\›ò^ö[€ôHô]‹öX[HY]õ¬ò[HY⁄[ôKà
+äïçç äàHY\‹€»]H›HŸôò]X[ô»[\ŸY€õ»0Í\ÿ⁄]»[à]\ÿHH[õ»ù[›õÀHBùôHõ›€öH€€õ»‹\ö]H[Ÿ[]‹ôHZH€€‹öH8†%XH	⁄[\X[ù»0Íö[X\›»[àYYH\‹›K
+∞™ÿ⁄H0Íô\ÿ][Y[ùH]Y[»⁄HŸ\ùôH]X[ô»	⁄[[XY⁄[ôH\úö]òpÆ ãà‹òH0Í\ÿ⁄]»[ò⁄H[\ŸY€õŒàH€€€õòHõ€ÇöHpÓH∞ÍH[à]‹ôH∞ÍH[õ»ÿ‹ö]‹ôKÇÇääî\ò⁄0ÍHõ€àò[]òHH[òH[ô\õ»[àÿ[Àääà[à[\X[ù»€€úŸ\ùò]»\à[òH€‹ÿH⁄H
+ôõ‹úŸJÇò\úö]ô\∞Ë0Í[à[\X[ù»⁄Hô\‹›[õ»X[ùY[ôHXH⁄H]H]õ€õ»]ò]ô\úÿ\ôNà[à\ò[Y]õ»[àpÓH[Çò\]P\X\ò[òŸX[à]öXù]»[àpÓH›[Y»[[òH€€€õòHì’ïS⁄Hô\‹›[õ»YŸŸK[Çô[ù[H[\‹ù]»HŸZHö[HH[à\ô€€Y[ù»[àpÓH[àYX⁄H€‹›ù]‹öHHõ›òKà[€‹›»õ€à0Íúö\ÿ‹ö]ô\õ»8†%0ÍY^ûòH⁄[‹õò]H8†%[€‹›»0Í⁄H
+äôö[ò⁄0ÍH›H0Î\‹€€ZY€XHH€ŸXŸHö]õ äãàHŸBõ	⁄[[XY⁄[ôH\úö]òH]ùô\õÀ\úö]òH[à[âÿ\Xÿ^ö[€ôH⁄Hô[úò][\»HÿŸ[»X]\öXHHXŸH[ú‹›»[	ÿ][‹Ÿô\òNà]Y[⁄HŸ\ùö\∞Ë[‹òHõ€à0Í]Y\›ÀÇÇääï[òH€€€õòH⁄Hô\‹›[õ»YŸŸHõ€à0Íô]]òJäãY0Í[[›]õ»[HZY‹ò^ö[€ôHçŒX[ùôXŸHBõ\ÿ⁄X\õH0Îà\‹€€ZY€XHH[à]Àà⁄H\úö]òH‹»Hõ›òKHX\KHY]H[à[à[Ÿ[»8†%BúöX€‹›ùZ\ÿŸH[òHù[ûö[€ôH⁄Hõ€à…ÍàŸ€Y\õH0Í	›[öX€»[Ÿ»H\ôH⁄Hõ€à…ÍÇÇà»»»HYHõ›ôH⁄Hÿ[XöX[õ»ŸŸŸ]»[ùôXŸHH‹\ö\ôBÇòúò[ô€⁄’\›]ô]òHYHõ›ôH›[	⁄[\›ò^ö[€ôH8†%⁄Hõ‹‹ŸH[àô]‹ôHXÿ€€ÀH⁄Hô\‹›[òHõ‹õXBôõ‹‹ŸH\ŸY€ò]H€‹òH[à›\‹›\úõÀà]Y[H€€õ»‹\ö]H€€à[‹õ»ŸŸŸ]Œàõ€à…ÍpÓHöY[ùHBù[ô\ôH[àöYÿKÇÇòŸXîŸX›\ö]RUõÀHHYôô\ô[ûòH0Í\›ù]]òKà]Y[Hõ›òHò\ÿŸ]òHH[à›X\›»ô\õŒà[õŸ€[¬ô\ŸY€ò]òH	⁄[\›ò^ö[€ôH[ò⁄H›[HY⁄[òHHXÿŸ\‹€À]Y[HöX⁄Y\›Hô[ö]òHö[X[ô]HH€Ÿ⁄[òî‹ö[ô»ŸX›\ö]HŸHHöX€‹ô]òH€€YH
+úÿ]ôYô\]Y\›
+ãHHö[XH€‹ÿH⁄H	ÿ]]HôY]òH‹»Bú\‹›€‹ô\òH[ö[H‹ô^ûõÀà
+äìHôY€€Hõ€à\òH›[	⁄[\›ò^ö[€ôK\òH›H]X[[ú]YH[[XY⁄[ôH[ù[Z[»\ŸY€öHö[XH[	ÿXÿŸ\‹€ äà8†%H[X\ò⁄[»0Í\ÿ][Y[ùH[òHH]Y[KàHõ›òHÿ[XöXHö[HBúô\›NàŸH€X[öH]X[›[õ»⁄]Y\‹ŸH⁄[YÿY]õ»	ÿ]][ùXÿ^ö[€ôK[›X\›»‹õô\ôXòôHY[ùX€»€€Çù[âÿ[òH[[XY⁄[ôKÇÇãKKBÇà»»åçãLKLM
+ÃJH8†%ò]ûNàö[XH[òH]õ€ﬁûòK[â€‹òH‹»[õ€ô»H]BÇà»»»H]õ€ﬁûòHò]ûBÇä∞™’õŸ€[»\›\ôH[õ»Ÿõ€ô»õHò]ûHÿ›\õ»€€à	ÿ\ò[ò⁄[€ôK∞Æ ÇÇ∞‚
+äõ	›[öX€»XÿŸ[ù»⁄H‹ùH[ò⁄H[õ€ô äãH\à]Y\›»⁄H⁄X[XH€€à[€€‹ôH[HY⁄[òHBõõ€à€€à]Y[»[	ÿXÿŸ[ùŒàÿŸY€Y\õ»õ€àÿ[XöXHH[ùHZHù[Y\öKÿ[XöXHH›[ûòKÇÇääìõ€àò\›Hÿ[XöX\ôHKXôÿääàÿ\ùKò\úôHH[õô[H€€õ»ôH‹òY[öH€‹òH[õ€ôÀH\ÿ⁄X\õBô‹öY⁄H›H[àõ€ô»õHHòHYŸŸ\ôH€€YHö]Y€H[ò€€]H€‹òH[ùôXŸH⁄H€€YHX[öH[H›\‹ÿBú›[ûòKàŸ€ù[õ»0Í[ò]ûHÿ⁄X\ö]»Hÿ€À€€àH›\‹ÿH\›[ûòH⁄H[õõ»ô[	ÿ[ùòX⁄]Kà[ò⁄BòK[[ôK\€Ÿùÿ[XöXNà[àõ‹ô»‹öY⁄[»›H[òH›\\ôöX⁄YHõH0Í	›[[[»]Y€[»⁄HòY\ÿŸKÇÇì	ÿ\ò[ò⁄[€ôHõ€à0Íù[›õ»8†%0Í»›\‹€»H‘êSë—X8†%Y0Í[€€\[Y[ù\ôH[õK⁄H0Í[[›]õ»\Çò›ZHH€‹XHôYŸŸKàKXXÿŸ[ùLòô\›H[⁄X[»ÿ[Œà[àŸX€€ô»€€‹ôHúôY»›H[àõ€ô»úôY¬ú‹\ö\ôXòôKÇÇääîŸ\ùôH[òHZY‹ò^ö[€ôH\à[à€€‹ôJäà
+é
+H\ò⁄0ÍHH€€€õòHH[à“P“»⁄H[[òÿHHò[‹öBò[[Y\‹⁄KY0Í]Y[»⁄H[\Y\ÿŸHH[àYÿ‹ö]»X[HH\úö]ò\ôHö[õ»[HY⁄[òKà[à[[ò€»⁄]\€¬ùòHöX\\ù»Ÿ€öHõ€H⁄H⁄HYŸ⁄][ôŸH[àò[‹ôNà0Í[ô^ûõÀY0ÍHòY⁄[€ôH\à›ZH[ö[ò€€¬ô\⁄\›KÇÇà»»»õ€HXŸH‹õò[õ»\›Y€YHY[ôBÇä∞™‘⁄\›[XH]Y\›HYH€€à[[õ»Y[õ»[€€‹ôK\ÿ⁄XH€€»öX[ò€»Hô\õ»€Y^ûò]À∞Æ ÇÇë\ò[õ»Y^ûõ»ô\ôHHY^ûõ»€€‹ò]H\ò⁄0ÍH
+äò[‹òJäàõ€HXŸH‹ù]ò[õ»[ò⁄H[àõ€ô»‹õ»8†%õ	ÿ\Ÿò[»ô\ô\›õ»H	ÿ\ô\⁄XHõX\›òH8†%H[Y^ûõ»Ÿ\ò⁄[»»XŸ]òKà]YZHõ€ôH€€õ»\ÿ⁄]HH[Çú^ûõ»
+
+∞™ÿÿ[XöXH]H€HŸõ€ôH[à[ùòX⁄]pÆ äHH[\ŸY€õ»\òHö[X\›»HòXÿ€€ù\ôH[òH€‹ÿH⁄Hõ€Çú›XÿŸY]òHpÓKà
+äï[à[[õ»⁄Hõ€Y]H[àÿ[Xö[»HY⁄[òH⁄Hõ€à\úö]òH0ÍYŸ⁄[»H[õ»⁄Hõ€Çúõ€Y]HöY[ùKääÇÇê€€à‹õ»€€õ»\ÿ⁄]HHYHõÿÿ⁄H‘‘»⁄Hö\ÿ‹ö]ô]ò[õ»	ÿ[ùòX⁄]H€€à	ÿ[ùòX⁄]Nàô[ùHöY⁄H⁄Bõõ€àòXŸ]ò[õ»ù[KH⁄HHYŸŸ\õHŸ[Xúò]ò[õ»[òH\ú€€ò[^ûò^ö[€ôKà[‹›»⁄Hÿÿ›\]ò[õ»0Íô\ÿ][Y[ùH]Y[»⁄H[õÿÿ€»ò]ûHHô\€ÀÇÇìò]ûH[ùôXŸH[Y^ûõ»Ÿ\ò⁄[»ŸH	⁄KY0Í	›[öX€»€ôH[öX[ò€»Hô\õŒà\ò⁄0ÍH0Í	›[öX€»⁄HòBô]ùô\õ»]Y[»⁄H[\ŸY€õ»XŸKÇÇà»»»H[â€‹òH‹»[ò]ûH0Í]ô[ù]»[õ€ô»H]BÇä∞™’]H€HŸõ€ôHÿ›\öHô[ô[HõHò]ûHÿ›\õÀ∞Æ ÇÇí[õ€ô»ÿ›\õ»\òH[ùòX⁄]H8†%[à‹öY⁄[»]X\⁄Hô]]õ»8†%Hö[XH[ò€‹òK\àYH]õ€ﬁûôK[à\Ÿò[¬ùô\ô\›õ»H[âÿ\ô\⁄XHõX\›òH[öYöXÿ]Hõ‹ö[»[à]Y[	ÿ[ùòX⁄]KàY\‹€»[ò]ûH0Í[õ€ô»Bù]KH]Z[ôH
+äù‹õòHH\‹Ÿ\ôH[òHX⁄\⁄[€ôH[[XHHõ€à[	ÿXÿŸ[ù äãÇÇääíH‹òY[öH€€õ»€H›\‹⁄K‹‹›]H[àõÿÿ€Àääà[õ€ôÀHòXÿ⁄XH[Hÿ\ùHH[›[»]»ÿ›\õ¬ú›]ò[õ»H
+Œ ŒK ÃLH
+ÃÀ Õ ÕH	›[õ»[	ÿ[õŒà]Y[H\›[ûôH\ò[õ»›]HZ\›\ò]H€€ùõ»[\›ÀôH€€õ»›]H‹ù]HY[ùX⁄H›[ò]ûKà0‚H\›[ûòHHX⁄Y\ôHŸH[òHÿ\ùH⁄H›XÿÿH[HY⁄[òKõõ€à[€€‹ôH8†%öXÿ[€€\ôHH\‹⁄HHÿÿ⁄[»ÿ\ôXòôHöYò\ôH[òHZ\›\òH⁄pËò]KÇÇíHô[H⁄X\öH
+K[[ôXKYöY[K]òX⁄ÿ
+Hô\›[õ»öX[ò⁄HHõ€à]ô[ù[õ»^ûù\úöNà[àô[»öX[ò€¬ú›H[àõ€ô»õHô[ôHHÍHH›XH[ùKY[ùôH[àô[»⁄pË^ûù\úõ»›H[àõ€ô»õH]ô[ùH[òBõXXÿ⁄XHH€€‹ôH[ùôXŸHH[òHÿ⁄X\ö]\òKÇÇò[YKX€€‹òH[X[öYô\›⁄H‹‹›[õ»€€àZNà€€õ»HYH‹›H[à›ZH[õ€ô»0Íÿ‹ö]»HX[õ¬ú\ò⁄0ÍH[àY]Oòõ€àYŸŸH[òHò\öXXö[H‘‘ÀÇÇà»»»H]õ€ﬁûòHò]ûH\ÿŸK[â€‹òH‹»\‹Ÿ\ôH[ùò]BÇê€€à[õ€ô»ò]ûH\à]K]Y[H]õ€ﬁûòH\òH
+äõ	ÿ\ò[ò⁄[€ôH€€àÿ‹ö]»€‹òH[àõ€ô»⁄H‹õXZBò]ô]ò[õ»]Jäãà[à‹[€ôKHH‹[€öH]ZHõ€à⁄H[ô€€õÀàéXö\‹ùHH‹ò[ôŸXHöY⁄H⁄BõH\ÿ]ò[õ»8†%0Í\ÿ][Y[ùH»›\‹€»XÿŸ[ùÀ]Z[ôH⁄H	ÿ]ô]òHÿŸ[HôYHH›\‹ÿHY[ùXÿHY⁄[òBö[⁄[‹õõ»‹»8†%Hô\›ö[ôŸHHù[›õ»[“P“Œà[àò[‹ôH[[Y\‹€»[]Xò\ŸH⁄Hô\‹›[òHÿ⁄\õX]BúpÏàõŸ\úôK€X[öK⁄HYŸŸH€€YH[òHù[ûö[€ôHHöX€€Yÿ\ôKÇÇà»»»H^ö[€ôK⁄Hò[HpÓH[H]õ€ﬁûòBÇääïôHõ€H›HôK[àõ€ô»]Xÿÿ]»H[àXÿŸ[ù»0Íö[ö]»\à\‹Ÿ\ôHŸ[ô\ò[^ûò]»H]Jäãõ\ÿ⁄X[ô»Y]õ»€ŸXŸH⁄Hõ€àòXŸ]òHöY[ùNàö[XHõ€HXŸH€€à	ÿ\Ÿò[»H	ÿ\ô\⁄XK⁄HH‹õ¬òõÿÿ⁄HöY›HHö\ÿ‹ö]ô\ôH	ÿ[ùòX⁄]H€€à	ÿ[ùòX⁄]K⁄H[ò]ûH\ò]»[â€‹òKÇÇï[àXÿŸ[ù»ÿŸY€YH
+äôYH€€‹öJäé»H›[ûòH[à›ZH⁄H›H0Í[âÿ[òHÿŸ[KÇÇòXÿŸ[ù\›0Í›]»
+äô⁄\ò] äà[ùôXŸH⁄Hÿ[òŸ[]ŒàXŸ]òH
+∞™›[òH]õ€ﬁûòH⁄H‹‹›HH›\\ôöX⁄Bô]ôH‹‹›\õH[ò⁄H›[HY⁄[ôHXòõX⁄pÆ ãH‹òHXŸH
+ä∞™€ô\‹›[àXÿŸ[ù»ö\ÿ‹ö]ôH[õ€ôÆ äà8†%ò€€ùõ€[ô»Ÿ€öHôY€€HHŸ€öHXÿŸ[ùÀ[à[ùò[XöHH[ŸHHÿŸY€Y\õÀà	›[öXÿHXÿŸ^ö[€ôHô\›H[òöX[ò€»Hô\õ»[à[XH⁄X\õÀHõ€à0Í[àõ€ôŒà0Í	ÿXÿŸ[ù»›\‹€»⁄H⁄H[ùô\ùK\ò⁄0ÍH	Ÿ\›ô[[¬õô]]õ»0ÍYö[ö]»ö\‹]»[õ€ôÀÇÇà»»»H[òHõ›òH⁄H⁄H€‹úôYŸŸ]òHH€€Hô[[Ÿ»ÿòY€X]¬ÇòXÿŸ[ù\›ö\‘›‹òXõXYŸŸ]òH[“P“»H[à
+äõõ€YHHö[Hö\‹ÿ] äà8†%ççÿàXH]Y[ö[ò€€»⁄Búö\ÿ‹ö]ôH[à[òHZY‹ò^ö[€ôHù[›òHŸ€öHõ€H⁄H⁄HYŸ⁄][ôŸH[à€€‹ôNà[\›€€ù[ùX]òHHYŸŸ\ôHBùô\ú⁄[€ôHôXÿ⁄XHHò[]òH\à[à[›]õ»⁄Hõ€à…Ÿ[ùò]òH€€à[€€‹ôHYŸ⁄][ùÀàH[[Ÿ»pÓHò\Y¬ôHö[Y]\õ»ô\ôH\òHYŸ⁄[‹õò\ôH[õ€YHHX[õÀ⁄[ÍöYò\ôHŸ€öHõ€H[à]õ‹õ»⁄HHXXÿ⁄[òHòBõYY€[Àà0‚Hò\€H[H0™ÿ€‹›[ùH⁄H⁄H][›ôpÆÀ\Xÿ]HH[à\ò€‹ú€»[ùôXŸH⁄HH[àù[Y\õÀÇÇêY\‹€»Ÿ\òÿH	›[[XHZY‹ò^ö[€ôH⁄Hõ€Z[òH[ö[ò€€À⁄H0Í\àYö[ö^ö[€ôH]Y[H[àöY€‹ôKÇÇãKKBÇà»»åçãLKLM
+ÃäH8†%Hÿ\Ÿ[Hô[€€‹ôH[	ÿXÿŸ[ùŒàõ›ò]HH[õù[]KH[Yô]»⁄HHò]»[Y\ôŸ\ôBÇä∞™‘]Y\›Hÿ⁄YHòXÿ⁄X[[€H[»›\‹€»€€‹ôH[	ÿXÿŸ[ù»
+[ŸYöXÿHH€€úŸY›Y[ûòHH€€‹öKHYBôõ€ùHHX€€ôH[ùõ K∞Æ ÇÇìHÿ\Ÿ[H]ô[ùH[òH\‹Ÿ\òH€€‹àXÿŸ[ùŒàK\€€Yàò\äKXXÿŸ[ù
+X[ò⁄[‹›õ»K[€ãXXÿŸ[ùô]X⁄]H
+äõH›\‹ÿH[ùH[ÕâJäà[ùôXŸH⁄H[‹öY⁄[»K[]]ò8†%›H[òHòXÿ⁄XH€€‹ò]H[à‹öY⁄[»0Íù[à\ûõ»€€‹ôKHHŸ\ò\ò⁄XHúòH]X⁄]HHò[‹ôH⁄H›Y[ôH€€àYH‹X⁄]0Ë[H›\‹ÿH[ùKò⁄H0Í€€YH⁄H][ùXH]X[€‹ÿH⁄H›H
+ú€‹òJà[òH›\\ôöX⁄YH[ùôXŸH⁄HXÿÿ[ùÀà	⁄X€€òH\‹ÿHBòKXXÿŸ[ù
+⁄H›[õ‹ö[»€€‹ôH0Í[â⁄X€€òH⁄Hõ€à…Í
+HHK[€ãXXÿŸ[ùH‹õòHY[òNà	ŒIHŸ\ùö]òBòY][ùX\ôH[àXÿŸ[ù»\ŸŸ⁄X]»›H[òH›\\ôöX⁄YHô]]òKÇÇì	⁄[ò⁄[‹›õ»0ÍX⁄X\ò]»
+äù[òHõ€H€€H›[H\‹Ÿ\òJäàHÿŸ[ôH\à\ôY]0Ëà[ò[‹ôK[⁄]Y^ö[¬ô[HŸY]H
+ïS”êX
+HHHöYÿH	ÿ]\ÿH€€õ»ôHöY€Hÿ‹ö]H[àôH[ùH€ù[öH[õŸ€[ŒÇôX⁄X\ò\õ»›HŸ€ù[õ»ù[€\ôH⁄H[]X\ùÀ]X[ô»\úö]ô\∞Ëÿ\∞Ë	›[öX€»‹öY⁄[»›Hõ€ô»€€‹ò]ÀÇÇà»»»[Yô]»ô\õŒà[àò\ä
+X[ùõ»[òH›\›€Hõ‹\ùH⁄Hö\€€ôH›ôH0Í
+äôX⁄X\ò]JäÇÇìHö[XH›\›\òHõ€à0Í€€\\úÿHHÿ⁄\õ[ÀàZ\›\ò]ŒàK\€€Yÿ[€€]òHŸôåYòKXXÿŸ[ùòÿ[€€]òHŸôåYòH	›[[[»›ò]»HK[Y][YòXŸX\ŸY€ò]òHôÿäMåãÕ X8†%[õHõ›Bô[HY⁄[òKÇÇòK[Y][YòXŸXHHôHò[\HK[YùYYŸJòYŸ€€õ»K\€€YY\ò[õ»X⁄X\ò]H›Húõ€›à[Çòò\ä
+X[ùõ»[òH›\›€Hõ‹\ùHöY[ôH€‹›]Z]»
+äò[[€Y[ù»[à›ZH⁄Hÿ[€€H]Y[H›\›€Búõ‹\ùJäã⁄[Í›Húõ€›à[ò[‹ôH⁄H⁄H\ôY]HY€H[[Y[ùHH⁄pË[K\€€Y[HòYXŸBö[ò€€]»[ùõÀàŸ€öHK\€€Yòÿ‹ö]»›H[à[[Y[ù»[à]Y[õŸ€[»8†%Hÿ\ùKù[XH€€€õòBô[HŸ][X[òK[⁄[‹õõ»€€à[òHÿ\òKHò\úòH8†%
+äõõ€àHXZHò]»öY[ùJäãÇÇìõ€à⁄Hõ€\HöY[ùKY0Í]Y\›»[[ùŒàHòXÿ⁄XH⁄H\ŸY€òK[öX[ò€»⁄H\ŸY€òK€€õ»€€»Ÿ[\ôBô[€€‹ôH[HY⁄[òKà[ò[‹ôHHö\YY€»0ÍK\›\ôòXŸKLò⁄H›Hô[ôH\\ù]À]Z[ôH\ÇõY\⁄H0™€HôY€€H[€Z[õÆ»0ÍŸ[Xúò]Hù[ûö[€ò\ôKà0‚ô[ù]»ù[‹öH€€»\ò⁄0ÍH	ÿXÿŸ[ù»0Í[à€€‹ôH⁄Bò€€àHY⁄[òHõ€à⁄H€€ôõ€ôH8†%H€€à[àZ\›\ö[õÀõ€à€€à[õ»ÿ‹ôY[ú⁄›àHÿÿ⁄[»]Y[H\‹Ÿ\òH\òB∞™›[à…»‹[ùpÆÀÇÇìH›\òH0ÍX⁄X\ò\õH›H
+ò
+pÓHHYHŸ]Y K€‹ÎŸ€öH[[Y[ù»HöXÿ[€€H€€à[
+äúõ‹ö[ äÇòK\€€YàK\€€Yô\›H›Húõ€›\ò⁄0ÍH]Y[»⁄H\ôY]H]ùô\õ»Y0Í[ö\YY€»ZBõõ›ò[ù[õ›ôH[[Y[ùH⁄Hõ€à»ÿÿÿ[õÀàH€XúôH⁄Hõ€àYŸ€€õ»K\€€Y8†%K\⁄Y›ÀXÿ\ôòKYYŸK[]K\⁄Y›À\[ô[8†%ô\›[õ»›âŸ\ò[õŒàõ€à[õõ»[õÿõ[XKHöXÿ[€€\õH›HŸ€öBô[[Y[ù»ÿ\ôXòôH]õ‹õ»\àöY[ùKÇÇò€€Y\‘\ë[[Y[ù\›»Y[ôHô\õ[ÀY0Íò]»›X\ô[ô»H⁄H\ùH⁄Hÿ\ôXòôHõ›Œàö[Y]\ôBú]Y[H]X]õ»öY⁄H[àúõ€›Ÿ[XúòHpÓH‹ô[ò]»Hõ€àõ€\HöY[ùHHö\⁄Xö[KàŸ€YHH€€[Y[ùBúö[XHHŸ\òÿ\ôK\ò⁄0ÍH[€€[Y[ù»⁄H‹YYÿH[Yô]»õ€Z[òHúõ€›HK[Y][YòXŸXpÓHõ€H8†%õHò\€HHŸ[\ôKÇÇà»»»Yôô]H€€]\ò[K›X\ô]H[õ»\à[õ¬Çîö\\ò[ô»[YXÿÿ[ö\€[À€H›»K\€€Y\à[[Y[ù»⁄H€€õ»XÿŸ\⁄H]H[ú⁄Y[YKàô\€»[Çê⁄õ€Z][Hö[XHH‹ÀYôöX[òÿ]ÀôZHYH[ZNàù[XHH€€€õòH[HŸ][X[òHô[ô€õ»BôòXÿ⁄XHHKYöY[
+[òHô[]\òH[ùôXŸH[õHY[õ HH[‹õ»öX[ò€»]ô[ùHpÓHYŸŸ\õŒ¬òúù[õö[ôÀ]€‹ö€›]õô^\[õôYHùŸYZÀ[ô^Y]ô[ùô[ô€õ»	ŒNIHHXÿŸ[ù»⁄H[õŸ€[¬ôX⁄X\ò]òHHŸ[\ôKàô\‹›[òHôY‹ô\‹⁄[€ôKH]HHŸ]HH]õ€ﬁûôHô\ŸHôZHYH[ZNà	⁄[ò⁄[‹›õ¬úôYŸŸH[ò⁄H›Hõ€H›HöX[ò€»Hô\õÀ⁄H€€õ»HYH\›ô[ZKÇÇà»»»[à\Xÿ]»⁄H[Yô]»[ô]òHò\ÿ€‹›¬ÇòõY]öXÿ\òHÿ‹ö]H
+äôYHõ€Jäãô[HŸ^ö[€ôH0™ÿX›]ö]H]Z[0Æ»HôXŸ[ù»öY⁄HpÓH[àò\‹€»[Çú]Y[H[	›[[XHŸY]Nà›\‹ÿH‹X⁄YöX⁄]0Ëö[òŸ]òHHŸX€€ôKHHö[XH\òH⁄pËY^ûòH[‹ùHŸ[ûòBò⁄H⁄HôY\‹ŸKàHòXÿ⁄XH[	ÿXÿŸ[ù»\òHö[ö]H[à]Y[H[‹ùKà€€õ»H›\‹ŸHÿ\Ÿ[H8†%›\‹ÿBô‹öY€XK›\‹ŸH€\‹⁄K›\‹⁄H]H8†%HY\‹€»€€õ»[òHYö[ö^ö[€ôH€€K›ôH›H[€€\€ô[ùKÇÇà»»»H	ŸY]‹à[H[]H⁄Hÿõ‹ô]òBÇä∞™–YŸ⁄]\›HY]‹à[]H\ò⁄0ÍH0Íÿõ‹ô]À∞Æ à[[õô[»\òH‹⁄][€éàXú€€]X[ùõ»[Çòò\X\ò[òŸX‹⁄][€éàô[]]ôXà⁄HZ\›\ò]òH›H[òH\›Y€XH\ôÿH[òH]X\ò[ù[òHH^[ò\ŸŸ⁄X]H[õ‹ô»\›õ»[Hò\úòKH‹ô\ÿŸ[ô»ô\ú€»⁄[ö\›òH€€àŸ]H\›Y€YHH\úö]ò]òHBåÃÃ8†%›H[à[Yõ€õ»HŒL[õ‹ô»⁄[ö\›õ»ö[ö]òH
+äôù[‹öJäãàô\‹›[àò[‹ôH\òHÿòY€X]Œà\òBúÿòY€X]»[öY⁄[Àà€»‹⁄][€òHò\X\ò[òŸX[[õô[»⁄HZ\›\òH›Hò]ãù‹⁄H0Íõ\ô€»[X\‹⁄[[»LåY0ÍŸ[ùò]ÀHH0Îõ€àpÏà\ÿ⁄\ôKÇÇò[ô›XYŸT›⁄]⁄\ï\›0Í›]»
+äúö\[ù] äãõ€àÿ[òŸ[]Œà€€ùõ€]òH⁄Hò\X\ò[òŸXõ‹‹ŸBú‹⁄^ö[€ò]ÀY\‹€»€€ùõ€H⁄H»⁄XHò]ãù‹à]Y[»⁄H]ôHô\›\ôHô\õ»0Í⁄H
+ú]X[€‹ÿJà¬ú⁄XH8†%Ÿ[ûòHô\‹›[à[ù[ò]»‹⁄^ö[€ò]»[[õô[»⁄HZ\›\ô\ôXòôH›[Hö[ô\›òHH›H[à\⁄›‹Bò]ò]ô\úŸ\ôXòôH]KÇÇà»»»H[â€‹òH‹»€€õ»‹õò]H€€YHö[XBÇä∞™–[õù[H[€€[Z]›[Hÿ\Ÿ[H€€àXÿŸ[ù»[H[]Kö\‹ù[H€€YHö[XK∞Æ àö\›H[ÇúõŸ^ö[€ôKHöYö]]]KàHÿ\Ÿ[H‹õò[õ»[HòXÿ⁄XH[HY⁄[òK[	Ÿ]X⁄]HK[]]òò[	⁄X€€òHô[	ÿXÿŸ[ù»[	ŒIKÇÇääí[€€‹ôHŸHôHòK[Yô]»õÀääà]Y[»⁄H	ÿXÿŸ[ù»Hò]»[Y\ôŸ\ôH8†%[ò\ä
+X⁄H⁄Búö\€€ô]òH›Húõ€›8†%ô\›Hö\\ò]À€€à[›[»\›à0Í[àYô]»HYXÿÿ[ö\€[»⁄Hõ€à]ô]òBõöY[ùHH⁄Hò\ôH€€à[€€‹ôKHö[Y]\õ»[ùõ»\à⁄[[Y]öXHõ‹úôXòôH\ôHöXù]\ôHöXHBú€€Hÿÿÿ\⁄[€ôH⁄HH]ù]»Hò\ú⁄HôY\ôH[àY\⁄Kàô\›[õ»ö\\ò]H[ò⁄H[\Xÿ]»HõY]öXÿôH	ŸY]‹à[H[]K⁄H\ò[õ»YH]õ‹öH]ô\ú⁄Hö[ö]Hô[»›\‹€»€€[Z]ÇÇääí[ö\ö\›[õ»õ€à0ÍHX⁄X\ò^ö[€ôK0Í⁄pÏà⁄H⁄HôY]òKääàõY]öXÿX⁄X\ò]òBòK\€€Yàò\äKYöY[
+XXH]Y[HöYÿHõ€à0ÍXZH›]H[àöY€‹ôNàHòXÿ⁄XH⁄H	ÿ]]HH]ò[ùBôHY\⁄H0Í]Y[H‹XÿHHK\›\ôòXŸKLòà‹òH⁄H[YXÿÿ[ö\€[»ù[ûö[€òK0™‹ö\ö\›[ò\ôHBôX⁄X\ò^ö[€ôpÆ»]úôXòôHÿ[XöX]»	ÿ\‹]»[ùôXŸHH€€ôô\õX\õ»8†%]Z[ôHK\€€Y0Íÿ‹ö]¬òò\äK\›\ôòXŸKLäX\à\›\€À€€à[\ò⁄0ÍHXÿÿ[ùÀ€‹Î[õ‹‹⁄[[»⁄HYŸŸH
+∞™ÿ€€IŸ\òHö[XpÆ Çõõ€à»ö\ö\›[öH[	⁄[ò€€ùò\ö[Ààô\öYöXÿ]»ô[ô[ô»Hÿ\ùHôZHYH[ZH€€à[õŸ€[»Hö[XHBò€€à]Y[»HY\‹€»H€€ôúõ€ù[ô»HYH[[XY⁄[öH^[\à^[àô\‹›[òHYôô\ô[ûòKÇÇääî]Y[»⁄Hô\›Hÿ‹ö]À\à[⁄[‹õõ»[à›ZH⁄Hö\õ›ò\‹ŸNääà›H[òHòXÿ⁄XH€€‹ò]H	Ÿ]X⁄]Bú⁄H][ùXH€€àH
+ú›\‹ÿJà[ùHH[â€‹X⁄]0ËpÓHò\‹ÿHHXZH€€à[à‹öY⁄[À⁄Hÿ\ôXòôH[à\ûõ¬ò€€‹ôN»H	⁄X€€òHõ€àpÏàô\›\ôH[	ÿXÿŸ[ùÀ\ò⁄0ÍH[â⁄X€€òH[€€‹ôH[õ€ô»›H›ZH›H0Íù[â⁄X€€òH⁄Hõ€à…Íà€€õ»HYHöY⁄H⁄H\ò[õ»[]õ‹õ»ô\õÀH€€õ»ô[€€[Y[ù»[HôY€€H8†%õõ€àô[H‹õ€õ€Ÿ⁄XK›ôHô\‹›[õ»Hö]õ›ô\ôXòôKÇÇãKKBÇà»»åçãLKLM
+Ã H8†%[Ÿ[ô\ò]‹ôH‹öY[ù]»[	€ÿöY]]õŒàHö[XHY]òKH	⁄[ù\úù]‹ôH\àŸ€Y\õBÇä∞™‘\‹ÿ\ôHH[à€€ôöY›\ò]‹ôHX[ùX[HH[àŸ[ô\ò]‹ôH‹öY[ù]»[	€ÿöY]]õ»ò\Ÿõ‹õXHXúûH[ÇúŸ[\XŸHX\ö[»H[àô\õ»Hõ‹ö[»[›‹ôHHõŸ‹ò[[X^ö[€ôKà	›][ùHYö[ö\ÿŸHH\›[ò^ö[€ôKíXúûÿ[€€H[\ò€‹ú€À∞Æ àK›Xö]»‹Œà
+∞™”X\ò]€òHH\õﬁò\ô\Ÿ[ù[õ»[ò[ò€»Hõ›òBú\ôô]»\à	ÿ[€‹ö][À∞Æ ÇÇà»»»›ôHX[òÿ]òH[^ûõ¬Çì	ÿ\Xÿ^ö[€ôHÿ\]òH⁄pËYH€‹ŸHHõ€àÿ\]òH[ô\õH[ú⁄Y[YKàÿ\]òH⁄H…Í
+äù[òHÿ\òH[åôXŸ[XúôJäà
+]]WŸ]ô[ùÿ[HõÿŸHÕ HHÿ\]òH
+äò€‹ÿH…Í[àÿ[[ô\ö[»X\ùY0Î
+äÇä[õôY‹Ÿ\‹⁄[€úÿ
+KàúòHHYHõ€à…Ÿ\òHöY[ùNàô\‹›[òHöYÿHXŸ]òH
+∞™‹]Y\›»0Í[àõÿÿ€»HŸX⁄BúŸ][X[ôHô\ú€»]Y[Hÿ\òpÆ ãÇÇîŸ[ûòH]Y[HöYÿHŸ€öHŸ][X[òH0Í[â⁄\€€Kà[€ÿX⁄õ€àpÏàÿ\\ôHŸH0Íô\›»»\ôN»H›ö\ÿ⁄XBö[à€YHõ€àpÏà\ôH›ôH⁄H0Í\úö]ò]N»H€‹ò]]»
+äù[òHŸY]Hÿ[]Hõ€àH[à€€ù\›¬úö\‹]»H›ZH\‹Ÿ\ôHö[[Ÿ[]Jäà8†%⁄H0Í\ÿ][Y[ùH⁄pÏà⁄H	ÿ]]H⁄YYH]X[ô»XŸH⁄H	–RBõõ€à]ôH‹‹›\ôH[X\ùY0Î[Y\ò€€Y0ÎXÿ›[][[ô»ò]XÿKÇÇê…Ÿ\òH⁄pË[ò⁄HY^ûõ»Ÿ[ô\ò]‹ôNà[îõ‹‹ÿ[Ÿ\ùöXŸX⁄YYH[[Ÿ[»[òHŸ][X[òHHHòBòXÿŸ]\ôH»‹‹›\ôKà0‚
+äúõŸõ€ô»[òHŸ][X[òJäãHõ€àÿHH\‹Ÿ\ôH[ùõ»]X[€‹ÿKÇÇà»»»H\ö[Ÿ^ûò^ö[€ôH0Í[à€€ùÀHH€€ùH⁄Hò[õõ»[àò]òBÇä∞™”	–RHÿ€€\€ôHHY\⁄Hö[X[ô[ùH[àõÿÿ⁄HH\ö[Ÿ^ûò^ö[€ôK∞Æ àõŒàHÿ€€\€ôH\ö[Ÿ\ÿ][€òY∞ÍHôY€€HH]Y\›Hÿ\ÿH8†%
+äõõ€àò\à\ö]ò\ôH[àù[Y\õ»[[Ÿ[ äãà[à[Ÿ[»H›ZH⁄H⁄YYHBô]öY\ôHX⁄X\‹Ÿ]HŸ][X[ôH[à]X]õ»ò\⁄Hô\›]Z\ÿŸH[òH]ö\⁄[€ôH
+ú]\⁄Xö[Jãõ€àH›\‹ÿBô]ö\⁄[€ôHYHõ€Kà	ÿ]]H⁄H\ôH	ÿ\Xÿ^ö[€ôHX\ùY0ÎH⁄[›ôY0Î]ôHYŸŸ\ôH»›\‹€¬õù[Y\õÀHH›ö\ÿ⁄XHH[€ÿX⁄]õ€õ»\ôHH›\‹ÿH€‹ÿKà[[Ÿ[»ô\›H
+äò€‹ÿHY]\ôH[ùõ äÇù[òHŸ][X[òK⁄H0Í[à⁄]Y^ö[Œ»
+äú]X[HŸ][X[òH⁄XJäà0Í[â€‹\ò^ö[€ôKÇÇääî⁄H€€ùH[Hö[ôKääà»ÿÿ\öX€»H[òHX\ò]€òH€€õ»H[[YHôHŸ][X[ôH]X[[ú]YH⁄XHBõ[ô⁄^ûòH[õÿÿ€Œà€€ù]»[	⁄[ö^ö[À[àõÿÿ€»HYX⁄HH[õ»Hô[ùHö[ö\ôXòô\õ»€€àÿÿ\öX⁄Bô]ô\ú⁄K⁄H0Í[[Ÿ»\ÿ]»[à›ZH⁄H\úö]òH›[ò⁄H[öXKà]Z[ôH⁄H\ùH[⁄[‹õõ»[Hÿ\òBôH⁄Hö\ÿ[H8†%ÿÿ\öX€ÀXÿ€À€‹›ù^ö[€ôH8†%H[Hò\ŸHô\›H]Y[»⁄H]ò[ûòKàHò\ŸH0Í	›[öXÿBôò\ŸH⁄HpÏà[[ôÿ\ú⁄KY0Í⁄]\›Œà0Í	›[öXÿH[à›ZH[[\»[àpÓH⁄H‹[ôHŸ[ûòHö\ÿ⁄[ÀÇò\ö[Ÿ\ÿ][€ï\›»ô\öYöXÿH›H]HHôHHÿ\ôHHHHŸ][X[ôKÇÇääì»ÿÿ\öX€»⁄]YH[òHò\ŸKõ€àH‹^ûòHHY]0ËääàHö[XH›\›\òH€€ù]òHŸ€öH]X]õ¬úŸ][X[ôKà[à[àõÿÿ€»HŸX⁄H»ÿÿ\öX€»ÿY]òH›[HŸ][X[òH8†%⁄[Í›[Hö[XHŸ][X[òHBòXÿ›[][À]Y[H[à›ZH[ÿ\öX€»]ôHÿ[\ôH8†%H	Ÿ]X⁄]H]úôXòôH]»
+∞™‹ÿÿ\öX€Æ àô[[ù»[Çò›ZH	Ÿ\Ÿ[\[»[	ÿ]]HXŸH
+∞™‘Ÿ][X[òHHLéàXÿ›[][»õ€[YpÆ ãà[âŸ]X⁄]H⁄HY[ùH0ÍúYŸ⁄[»Hô\‹›[òH]X⁄]KH]Y\›HY[ù]òH\à€‹›ù^ö[€ôKÇÇääí[\ò€‹ú€»õ€à0Íÿ[ò]ÀääàHŸ][X[ôH⁄HöXÿ[€€[õ»[HYH]HŸ€öHõ€H⁄HŸ\ùõ€õÀÇîÿ[ò\õHõ‹úôXòôH\ôH]ô\ôHYHô\ö]0Ë›[»›\‹€»ò]ÀHHö[XHõ€H⁄H[òH]H⁄H‹‹›Búÿ\ôXòô\õ»YHô\ö]0Ë]ô\úŸKÇÇà»»»HöXHHö]‹õõ»0Í[à[ù\úù]‹ôKõ€à[àY¬Çä∞™‘Ÿ[\ôHõ€ùHH‹õò\ôH[Hô\ú⁄[€ôHò\ŸH
+⁄H0Í	ÿ]X[JK∞Æ à[Y»…Í8†%òò\ŸK]åKX€€ôöY›\ò]‹ôK[X[ùX[XH[ò[[»ò\ŸKÿ€€ôöY›\ò]‹ôK[X[ùX[X›[ô[[›»8†%XH
+äù[àY»0Í[Çú[ù»Hö]‹õõ»\à⁄Hÿ‹ö]ôH[€ŸXŸKõ€à\à⁄HH	ÿ\Xÿ^ö[€ôH\\ùJäéàö[Y]HH‹›»[úô\‹⁄]‹ûH[à[àZ[ù]»H	ÿ\Xÿ^ö[€ôH[àŸZK⁄H0Í]X[ù»⁄HY]H[òHùZ[ÇÇìHöXHHö]‹õõ»ô\òH0ÍSó——SëTêU‘ó—SêPìQYò[ŸXàH[ù\úù]‹ôH‹[ù¬òXX‹õ–ﬁX€TŸ\ùöXŸX
+äõõ€àYŸŸHô[[Y[õ»H›YHXô[Jäà8†%õ€à0ÍYôöX⁄Y[ûòK0ÍHYö[ö^ö[€ôHBàú‹[ù»éà[àŸ[ô\ò]‹ôH⁄HYŸŸHH⁄Hù]HöXH[ö\›[]»0ÍXÿŸ\€»€€à[àö[õ»]ò[ùKH[Çôö[õ»⁄H[Y[ùXÿH[à[àò[[ÀàUÿ^PòX⁄’\›»õ›òK\ò⁄0ÍH[à[ù\úù]‹ôHXZH^ö[€ò]»0Í[Çö[ù\úù]‹ôH⁄H⁄Hÿ€‹ôHõ›»ô[[€Y[ù»[à›ZHŸ\ùôKÇÇëH
+äú‹Y€ô\ôHõ€àÿ[òŸ[JäéàHöY⁄Hô\›[õ»H‹õò[õ»öXXÿŸ[ô[ôÀà0‚HYôô\ô[ûòHúòH[òHõ›òBò⁄H⁄HpÏà[ù\úõ€\\ôHH[òH⁄H⁄HpÏà€€»›Xö\ôKàHZY‹ò^ö[€ôHéò0ÍY]]òHHò\›Nà[òBùXô[Hù[›òKô\‹›[òH€€€õòH€Kô\‹›[òHXô[H\⁄\›[ùHÿÿÿ]KÇÇà»»»]Y[»⁄H[à\›Hõ›ò]»ö[XHHõ⁄BÇòXÿ€›[ùô\Ÿ]\›0ÍÿY]»›[HXô[Hù[›òNà
+∞™€XX‹õ◊ÿﬁX€\»õ€à0Í∞ÍHÿ[òŸ[]H[ô\Ÿ]∞ÍBô[[òÿ]H€€YH[Xô\ò][Y[ùH[ù]H8†%X⁄YH]X[H[HYpÆ ãà0‚[\›⁄H\ö]òHHõ‹öXBõ\›H[»ÿ⁄[XH[ùôXŸHHö\]\õKY0ÍŸ\ùö]»[ö[[»€€Àà[õÿÿ€»⁄Hÿ[òŸ[KHö[XBôH]]WŸ]ô[ùÿH›ZH[ùNà[à€€ùò]»€€à[òH]Hõ€àpÏà€‹ò]ùö]ô\ôHH
+∞™‹öX€€Z[ò⁄XHBòÿ\Æ ãHÿ\ôXòôH[ò⁄H	›[öX€»[Ÿ»Hö]õ›ò\ú⁄H€€à[âŸ]X⁄]H0™‹Ÿ][X[òHHL∞Æ»€‹òH[òBú›ö\ÿ⁄XHù[›KÇÇà»»»€‹ÿHì”à0Í›]»ò]ÀH\ò⁄0ÍBÇî]Y\›HõÿŸH€‹ôH
+äõHö[XHY]òJäéà[õÿÿ€ÀH\ö[Ÿ^ûò^ö[€ôK	Ÿ]X⁄]H[à€YKõ	⁄[ù\úù]‹ôKàõ€à€‹ôH[ô\›»[HöX⁄Y\›KY0Í[Xô\ò]»8†%]Y[ô\›»\[ôH]»[Bú›\‹ÿH€‹ÿHX[òÿ[ùKÇÇääò[õôYŸ\‹⁄[€ò0ÍX]Jäéà‹‹ù]K⁄[€Y]öKZ[ù]Kõ›Kàõ€àH‹›»\àö\ÿÿ[[Y[ùÀôò\ŸH]]òKôX›\\õ»HYò]Xÿ[Y[ùÀ∞ÍH\àö\]^ö[€öK\‹€»ô\úÿY€[Àÿ]»›^ö[€öKà[ò€‹›ù]‹ôHHõÿÿ⁄KH‹öY€XH[Hö\]]H
+ûLHåMH€€àL»ôXÿ
+KHÿ\ôXúöYH⁄Bò[\õòHò\ÿŸH^ûù\úôHHXYŸ[ùKHY»‹õ€X]X⁄H›[ÿ[[ô\ö[»H[
+úXŸHõ‹
+à]»[ëíUääõõ€à⁄H‹‹€€õ»€‹›ùZ\ôHö[XH⁄H[òHŸY]HXòöXHZHõÿÿ⁄HH€€ù[ô\ôJäãà€‹›ùZ\ôH	⁄[ù\ôòXÿ⁄XBú›H[òHŸY]HX]Hõ‹úôXòôH\ôHÿ‹ö]ô\õHYHõ€KÇÇíH
+äõX\‹⁄[X[H‹X⁄YöX⁄HH\õﬁ
+äà
+‹]X]€Y\⁄ÿ[ò[ Hõ€à€€õ»€€€õôHHXX‹õ◊ÿﬁX€\ÿú\àH›\‹ÿHòY⁄[€ôNà€€õ»[à[[ò€ÀH[à[[ò€»õ€à⁄H[Ÿ[H[à€€€õôKà\úö]ò[õ»€€àBú›ù]\òHHõÿÿ⁄K⁄HÿH⁄pËò\ô\Ÿ[ù\ôH0™›[à[›ö[Y[ùÀ[àÿ\öX€À[Hö\]^ö[€öpÆÀàö[ò⁄0ÍHõ€Çò…Í[Ÿ[ô\ò]‹ôH\ÿH[\‹€»H[⁄[€Y]òYŸ⁄[»H\ù[ûòK⁄H€€õ»HYHù[Y\öH⁄HŸ\ùõ€õ»\Çò€€Z[ò⁄X\ôH8†%H[ŸX€€ôÀ
+∞™⁄[⁄[€Y]òYŸ⁄[»X\‹⁄[[»Ÿ\›]»ô[Y\ŸHôXŸY[ùpÆ ã0Í⁄pË[òBò€€€õòK\ò⁄0ÍH0Í[ù[Y\õ»⁄H[\Y\ÿŸHHÿ‹ö]ô\ôH[òHö[XHŸ][X[òHHŸ\‹ÿ[ùH⁄[€Y]öHH⁄BõôHòXŸ]òHô[ùKÇÇìH\H›XÿŸ\‹⁄]ôH›[õõ»[àÿ‹À–êP“”—ÀõY[à‹ô[ôHH\[ô[ûòKÇÇãKKBÇà»»åçãLKLM
+Õ
+H8†%0™–⁄YYH[àõŸ‹ò[[XHH[[ò[Y[ùÆŒàŸX⁄HŸ][X[ôKŸõŸ€XXö[K€‹úôYŸ⁄Xö[BÇä∞™–YŸ⁄][ô⁄H€€Yÿ[Y[ùH]XHõ€Z[ò]Hò⁄YYH[àõŸ‹ò[[XHH[[ò[Y[ù»àH]ôHŸ[ô\ò\ôH[ÇúõŸ‹ò[[XHHLàŸ][X[ôKö\⁄[€òXö[H[òHY[òHH⁄YY\ôHôYYòX⁄»[	›][ùH\à›\àò\ôBõ[ŸYöX⁄K∞Æ à€€à[àŸ\ò⁄[»\ò[ò⁄[€ôH€‹òHHÿ\ùH
+ä∞™€HXHŸ][X[òpÆ äãÇÇà»»»[€€Yÿ[Y[ù»›H›ôH0Í›]»Ÿ\ò⁄X]ÀHõ€àXÿÿ[ù»[õ›€ôHõ‹ÿBÇëYHÿ\ùHpÓH›H…Í⁄pË
+∞™–⁄YYH[òHŸ][X[òHHXúû0Æ ãàY]\õHöX⁄[öHÿ\ôXòôH›]»	Ÿ\úõ‹ôNÇú€€õ»YH€X[ôH]ô\úŸHò]H[àYH[€Y[ùH]ô\ú⁄H8†%
+∞™ÿ€‹ÿHòXÿ⁄[»]Y\›HŸ][X[òpÆ àH€Y[öXÿBúŸ\òK
+∞™Ÿ›ôHõŸ€[»\úö]ò\ôpÆ à[òHõ€H€€HH⁄HXZHpÓH8†%HYHõ›€öHõ‹ÿHY[ùX⁄H›[»›\‹€¬úÿ⁄\õ[À[õ»ZH]X[H‹[ôH[â⁄[ù\ò^ö[€ôH€€à[[Ÿ[À⁄Hô[[€õ»\àXö]Y[ôKà]Z[ôNà[òBúöYÿKõ€à[àõ›€ôK[ùõ»Hÿ\ùH[ôXÿ]KàH[òHõÿŸHô[Y[ùK\ò⁄0ÍH[òH\›[ò^ö[€ôBúòYŸ⁄][ô⁄Xö[HH[à[ù»€€»⁄Hõ›òH\àÿ\€ÀÇÇà»»»[ò⁄H[€€ù[ù]»[HŸ][X[ôH0Í[à€€ù¬Çò\ö[Ÿ\ÿ][€òXŸ]òH
+ò⁄HŸ][X[òH0Í
+ãàõŸ‹ò[[YU‹ö]\òXŸH
+ò€‹ÿH…Í[ùõ éàõ€[YK⁄[‹õöKúŸY]K\‹⁄Kà›\‹ÿHÿŸ[H[HõÿŸHÃ»H\à[òHòY⁄[€ôH[àpÓK⁄H0Í
+äõHŸX€€ôHY]0Ë[BúöX⁄Y\›JäãÇÇï[àôYYòX⁄»HŸ[ú€»€€»ŸKÿ[XöX[ô»[à[ô‹ô\‹€Àÿ[XöXH]Y[»⁄H\[ôHH]Y[	⁄[ô‹ô\‹€»
+äôBõöY[ùH[õ äãà
+∞™’õ‹»õ€[YpÆ à]ôHXòò\‹ÿ\ôHH⁄[€Y]öHH\ÿ⁄X\ôH[àYYH⁄[‹õöK\‹⁄HBôõ‹õXH[H\ö[Ÿ^ûò^ö[€ôKà€€à[àöYŸ[ô\ò]‹ôH›ÿÿ\›X€»ÿ[XöXH]ÀH	ÿ]]Hõ€àÿHpÓH€‹ÿBöH›[ù]»8†%HHŸX€€ôHõ€Hõ€àô[YHpÓKàõŸ‹ò[[YU‹ö]\ï\›ô\öYöXÿH\ÿ][Y[ùH]Y\›ŒàBú\ö]0ËH[ô‹ô\‹⁄H[õŸ‹ò[[XH0ÍY[ùX€ÀH€€à[õ€[YHXòò\‹ÿ]»H⁄[‹õöHHH\HHŸY]Hõ€Çú⁄H][›õ€õ»H[òHöYÿKÇÇê[[Ÿ[»ô\›H[⁄]Y^ö[Œà\ò⁄0ÍH]Y\›HŸ][X[òH0Í€‹Î€‹ÿH›X\ô\ôK€‹ÿHò\ôHŸH[òHŸY]BùòH›‹ùKàõ€àHù[Y\öKÇÇà»»»]X]õ»Yô]Hõ›ò]H›X\ô[ô»	›\ÿ⁄]Kõ€à[[XY⁄[ò[ô€BÇí[Ÿ[ô\ò]‹ôH0Í›]»ô\€»[àXô[HH]»öYÿH\àöYÿK]X]õ»õ€KàŸ€öH⁄\õ»ôHHõ›ò]¬ù[õ»⁄H[€ŸXŸHõ€àòY]òNÇÇåKà
+äí[õ€ô»òX⁄[HpÓH[ô€»[[ô€Àääà€€à]X]õ»ŸY]H…Í[à€€»õ€ô»òX⁄[KH]öY[ô¬à0™‹]Y[»⁄H]ò[ûòpÆ»ô[ö]òHù[‹öH[à[ù»HM»€HXÿÿ[ù»H[à[ô€»HLÀàõ€à0Í[àù[Y\õ¬àúù]À0Í[òHŸ\ò\ò⁄XH[ùô\ù]H[à⁄[[ûö[Œà[[ô€»
+∞Í
+à	ÿ[[ò[Y[ù»[HX\ò]€òKÇåãà
+äïô[ùYYH⁄[€Y]öH[à[òH€€H\ÿ⁄]H›H\õﬁ
+äã\ò⁄0ÍH[]»\òHYÿ]»[HŸY]Bà
+ò⁄X[X]Jà0™€[ô€Æ»HHõ‹õXHH]X]õ»⁄[‹õöHõ€àôHH[òKà[]»ò[H\à]X[[ú]YH€‹úÿH8†%à[òHŸY]Hõ€àÿH€€YH⁄H⁄X[XKÇåÀà
+äìHŸ][X[òH[Hÿ\òHŸ[ûòHHÿ\òJäã⁄Hö[ö]òH€€à[à[ô€»Hà€HH€Y[öXÿH[à›ZH⁄Bà€‹úôHHX\ò]€òKà‹òHHÿ\òH0Í[òHŸY]KÿYH[⁄[‹õõ»⁄H	ÿ]]HHŸY€ò]ÀH]Y[BàŸ][X[òHõ€àH∞ÍHö\]]H∞ÍH\⁄KÇçà
+äê⁄[ú]YHŸY]H]HúòHY\ò€€Y0ÎH€Y[öXÿJäã\ò⁄0ÍHöY[\]õ»[õ€ô»€€à[à\‹€»ö\‹€ÀÇà€€à⁄[ú]YH›HŸ]HYH€‹YH]õ€õ»\àõ‹ûòH\‹Ÿ\ôH]Xÿÿ]KH
+ú]X[Jà0Í[òHÿŸ[Kõ€à[Çàô\›»[H]ö\⁄[€ôNà‹òH0Í[òHXô[HH⁄[‹õöKH]X[ô»[à⁄[‹õõ»0Íÿÿ›\]»⁄H‹õòHBà\›öXùZ\ôH[à\ùHY›X[KÇÇì»ÿÿ\öX€»0ÍH]Z[ùNà›H\õﬁ\ÿ⁄]òHY[ùX€»[HŸ][X[òHö[XK\ò⁄0ÍH[õ€[YHH€‹úÿH0Íòò\‹€»Hÿò]H€€ùõ»[]»[H⁄[ô€€H\ÿ⁄]Kà[õ»ÿÿ\öX€»Ÿ€YH[ò⁄Hö\]^ö[€öKõ€à€€¬ò⁄[€Y]öKÇÇà»»»[ôYYòX⁄»][›ôH[à[ô‹ô\‹€ÀXZH[ö\›[]¬Çî]X]õ»€‹úô^ö[€öHH[òHõ›Kà€€õ»
+äúÿ⁄HHõ‹‹⁄] äéàŸ€ù[òH0Í[òH€‹ÿH⁄H[Ÿ[ô\ò]‹ôHÿBô]ùô\õ»öYò\ôK›Xö]»H[à[Ÿ»ô]ôYXö[Kà[à[[ò€»pÓH[ô€»8†%0™€Y[õ»ö\]]pÆÀ0™‹‹‹›H[õ[ô€Æ»8†%ÿ\ôXòôH[à[[ò€»Hõ€Y\‹ŸKH[òHõ€Y\‹ÿHõ€àX[ù[ù]H[à[à[Ÿ[»HôYYòX⁄»⁄HYÿBôYHõ€K\ò⁄0ÍH	ÿ]]H€Y]HH\ÿ\ôH[ò⁄HHõÿ⁄H⁄Hù[ûö[€ò]ò[õÀÇÇí[õ€[YH⁄H][›ôHH‹òY[öH[L	H[ùõ»[òHõ‹òöXŸHHY^ûõ»HY^ûõÀH
+äò[õ‹ô»⁄Hô\õXBö[ùôXŸHHöYö]]\ôJäéà⁄Hô[YH0™›õ‹Æ»\àH]X\ùHõ€HH⁄pËÿ\]»⁄H[õŸ‹ò[[XHõ€àòBú\àZKH[àY\‹ÿYŸ⁄[»	Ÿ\úõ‹ôH[]X\ù»ÿÿ€»0Í[òH‹ùH[àòXÿ⁄XKàXHHô\‹⁄[€ôHöY[ôBúôY⁄\›ò]H€€][ú]YH8†%
+∞™⁄»ô[]]»õ‹»]X]õ»õ€pÆ à0Í\ÿ][Y[ùH	⁄[ôõ‹õX^ö[€ôH⁄HXŸH⁄H[úõŸ‹ò[[XH0ÍÿòY€X]»[	⁄[ö^ö[ÀH⁄HôYH€€»ŸH]HH]X]õ»€€õ»0ÎÇÇï[òHõ›HH€€Hõ€àÿÿÿHHù[Y\öKà⁄Hÿ‹ö]ôH
+∞™⁄[⁄[›ôY0Î»[\õõ»Hõ›pÆ àõ€àH⁄Y\›¬õY[õ»õ€[YKHÿ[XöX\ô€H[X[õ»\à[òHúò\ŸH0Í[[Ÿ»pÓHò\Y»H[úŸY€ò\ô€HHõ€àÿ‹ö]ô\ôBúpÓHöY[ùKÇÇà»»»[õŸ‹ò[[XHõ€à0Íÿ[ò]ÀH]Y\›»0Í⁄pÏà⁄Hô[ôH[ôYYòX⁄»\›[ù[ô[¬ÇìHŸX⁄HŸ][X[ôH⁄HöXÿ[€€[õ»HŸ€öH]\òHH]X]õ»ù[Y\öHHYH]Kà€€à[àõŸ‹ò[[XBúÿ[ò]À0™€Y[õ»õ€[YpÆ»õ‹úôXòôH\ôHö\ÿ‹ö]ô\ôH›[ù\]X]õ»öY⁄HH‹\ò\ôH⁄Hô\‹›[òHô\›Bö[ôY]õÀà[€‹›»0Í]X[⁄HŸ[ù[òZ[»H‹\ò^ö[€öH›HöY—X⁄[X[HY⁄[òNàY[õ»H]X[ù»€‹›BõYŸŸ\ôHH›\‹ŸHöY⁄HH[òHXô[KÇÇà»»»YHôY€€H\ò⁄]]\ò[H[õõ»ô\õX]»Hö[XH›\›\òKY[ùò[XôH]ô]ò[õ»òY⁄[€ôBÇò^Y\ôY\ò⁄]X›\ôU\›öY]H[H[ù]0ËîHHòYŸ⁄][ôŸ\ôH[à€€ùõ€\ãHHY⁄[òH\‹ÿ]òH[ò⁄X€»[[Ÿ[»€‹Î€€IŸ\òNà0Íò]HﬁX€UöY]ÿà⁄YSY[ùU\›€€ùHHõÿ⁄H[Y[ùH8†%[ù[Y\õ»0Íù[òHôY€€HH›[Kõ€à[àô\úÿY€[ÀH⁄H][›ôH]X[ô»[òHõÿŸHöY[ôHYŸ⁄][ùHHõ‹‹⁄]ŒàBúŸYX⁄HHX⁄X\‹Ÿ]K€€àÿ‹ö]»\ò⁄0ÍKÇÇà»»»€‹ÿHì”àòKHòH]»⁄X\õ¬Çääí[õŸ‹ò[[XHõ€àÿ‹ö]ôH[ò€‹òHöY[ùH[à[õôY‹Ÿ\‹⁄[€úÿääàHŸX⁄HŸ][X[ôH⁄H›X\ô[õ»H⁄Bò€‹úôYŸ€€õÀXHõ€à]\úò[õ»›[ÿ[[ô\ö[»∞ÍH›[	ÿYŸ[ôNàHŸY]H›ù]\ò]Hõ€à\⁄\›H[ò€‹òBäõÿŸHÀåH[òX⁄€Ÿ KH[òHŸY]HX]Hõ€àpÏà€€ù[ô\ôH0™Õ∞ÂÃLHåMH€€àL8†,»HôX›\\õÆ¬úŸ[ûòHù]\ôHöXHHôH]X\ùHH]Y[»⁄H[Ÿ[ô\ò]‹ôHHÿ[€€]Ààÿ‹ö]ô\õHY\‹€»õ‹úôXòôH\ôBúÿ‹ö]ô\ôHYHõ€H»›\‹€»€ŸXŸHH\ô\ôHZH]Hô[Y^ûõÀÇÇìõ€à…Íô[[Y[õ»H
+äúö[[Ÿ[^ö[€ôHY]]òJäà8†%[[ô€»ÿ[]»⁄H⁄H‹^ûòH[àYKHÿ[H\⁄Búÿ[]H⁄H[àX\ò]€òH⁄H\ôHH[à\õﬁö\ÿ‹ö]ôHHŸ][X[òH8†%∞ÍH[
+äúXŸHõ‹
+äà[ëíU∞ÍBöH
+äõX\‹⁄[X[H‹X⁄YöX⁄HH\õﬁ
+äãà€€õ»Hõÿ⁄HÀåKÀå»HÀç[òX⁄€ŸÀ[à]Y[	€‹ô[ôH\ò⁄0ÍHBúö[XH0Í[€€»Hõ›Y€XH[H[ôHYKÇÇìHZY‹ò^ö[€öHéòHéÿ€€õ»›]Hò]H⁄\ò\ôH›H[à‹›‹ô\»ô\õ»ö[XHH]Y\›»€€[Z]BõŸ€öHö[ò€€»õ›ò]»[õ»\à[õŒà]ZH[òHZY‹ò^ö[€ôH⁄Hò[\ÿŸHù[€\ôH[âÿ\Xÿ^ö[€ôH⁄Hõ€Çú\ùKÇÇãKKBÇà»»åçãLKLM
+ÕJH8†%[[Ÿ[»⁄H›]òH€€\[\ôHÿòY€X]ÀHõ€à»XŸ]òBÇä∞™”ZY€[‹òH]Y\›»õ‹õpÆ ã€€àYHÿ⁄\õX]Kà[àY^ûõÀôHöX⁄Y\›H\úö]ò]H›X\ô[ô€»ù[ûö[€ò\ôNÇä∞™‹ö[õ€Z[ò[»[àúô\\òH[òHÿ\òH∞Æ ã
+∞™‹\à\õﬁòH[àõŸ‹ò[[XHZ\›»€‹úÿHH[\›òH»€€¬ò€‹úÿOÆ àH
+∞™‹ŸH»⁄pË[òHŸ][X[òHõŸ‹ò[[X]H]ôH⁄YY\õZHŸH\ù\ôHH]Y[H»[Hö[ôHBú]Y[HŸ][X[òpÆ ãÇÇà»»»[Yô]»ô\õŒà[\›Y\ö[õ»[[Yõ€õ»õ€àHHYH[ùBÇí[ÿ[\»[\‹€»\òH[õ»€€À€€à[ú][ŸOHõù[Y\öX»òH[ŸY€ò\‹›»çXàHŸX€€ôBúÿ⁄\õX]H[‹›òH€‹ÿH›XÿŸYNà	ÿ]]HHÿ‹ö]»
+äòÃ
+äà[ù[ô[ô»åÃ\ò⁄0ÍH[\›Y\ö[õ¬ò⁄H[[Yõ€õ»\ôH\à[àÿ[\»ù[Y\öX€»õ€àHHYH[ùHHõ€à…Íô\‹›[à[õ»[Ÿ»Búÿ‹ö]ô\õKÇÇí[]‹ôHÿ\]òHÃŸX€€ôK⁄[Í
+äçŒåL[⁄[€Y]õ äãàH[[Ÿ»[à›ZHò[]òH0Í[YŸ⁄[‹ôBô\‹€öXö[Nàô\‹›[à\úõ‹ôK[[Ÿ[»⁄H‹Y]òK[õŸ‹ò[[XH⁄H€‹›ùZ]òKH
+äôŸX⁄HŸ][X[ôBö[ù\ôHô[ö]ò[õ»ÿ‹ö]H›H[à\‹€»ÿòY€X]»HYHZ[ù]HHY^ûõ äà8†%õ€ôÀ€Ÿ€XKö\]]Kú\‹€»ÿ\òK]H\ö]ò]HH]Y[ù[Y\õÀà›[»ÿ⁄\õ[»õ€à…Ÿ\òH[òHöYÿH⁄H\õY]\‹ŸHBòXÿ€‹ôŸ\úŸ[ôKÇÇëYHÿ\Ÿ[KHHYH[ùH\ŸY€ò]HúòH‹õÀàHõ‹õXH[XöY›XHõ€à\⁄\›HpÓNàõ€à…ÍöY[ùHBö[ù\úô]\ôK]Z[ôHõ€à…ÍöY[ùHHÿòY€X\ôKà0‚[\‹€»›XÿŸ\‹⁄]õ»ö\‹]»ZH⁄[€Y]öH€€àBùö\ô€€H8†%0Î⁄HXÿŸ]H[òHŸX€€ôHõ‹õXH\ò⁄0ÍH]HHYH⁄Hÿ‹ö]õ€õ»€€à»›\‹€»\›Y\ö[õŒ¬ú]ZH[òH[HYHõ€à⁄H›]òHÿ‹ö]ô\ôHYôò]ÀÇÇòXŸR\’€–õﬁ\’\›Y[ôHô\õYH]HHYHHY]0Ë[]‹ôHH[[Ÿ[Œàö[Y]\ôH[àÿ[\»€€¬úŸ[Xúô\ôXòôHpÓH[]»Hö\‹ù\ôXòôH\ÿ][Y[ùH]ZKÇÇà»»»H[ôHôH€‹úô^ö[€öH[[Ÿ[¬ÇääíH⁄[‹õöH\ò[õ»[à[ú]\OHõù[Xô\àèãò
+äà›H[à[Yõ€õ»0Í[òH\›Y\òH⁄H⁄H\ôK€‹ôHY]0Ëúÿ⁄\õ[»HòH⁄]\ÿH8†%\àÿŸY€Y\ôHúòH]X]õ»ò[‹öKà‹òH€€õ»]X]õ»\›Y€YNà[àÿÿ€ÀHBú]X]õ»ò[‹öH‹‹⁄Xö[H⁄HôY€õ»[ùôXŸHH›ô\õH[ô›ö[ò\ôKÇÇääìH]X⁄]H\ò[õ»úò\⁄H[àXZ]\ÿ€€Àääà
+∞™“H“S”QUíHSHPH—USPSêHpÊHSKHëP—SïpÆ Çò[ô]òHHÿ\»YHõ€HH⁄HYŸŸ]òH[òH]\òH\àõ€KàHôY€€HH]Y\›»õŸ€[»8†%XZ]\ÿ€€Bò€€ô[úÿ]HH‹^öX]H›HXô[ò8†%0Í⁄]\›H›H
+∞™—“S‘ìíHH—USPSêpÆ àHÿòY€X]H›H[òHúò\ŸKÇêY\‹€»	Ÿ]X⁄]HXŸH
+äò€‹ÿJäã€‹ùHHXZ]\ÿ€€KH[òHöYÿH€›»XŸH
+äú\ò⁄0ÍJäã[àZ[ù\ÿ€€»Bò€€YH[òHúò\ŸHõ‹õX[Kà›\‹ÿH\›[ûö[€ôH›[HYHöY⁄H[H€X[ôH]ZH€›ÀÇÇí[[Ÿ[»[ù\õ»⁄H›H[à[òHÿ⁄\õX]K⁄Hö[XHõ€à›XÿŸY]òKÇÇà»»»0™‘ô\\òH[òHÿ\òpÆ¬Çí[õ€YH\òH
+∞™–⁄YYH[àõŸ‹ò[[XHH[[ò[Y[ùÆ ãHô[Y[ùH
+äúÿõ‹ô]òJäà8†%HõÿŸH\ÿ⁄]òH[òÿ\‹Ÿ]ÀY€X]HHY]0Ë\õ€Kà[õ€YHù[›õ»0ÍpÓH€‹ù»Y0Í[ò⁄HpÓH⁄]\›ŒàXŸH€‹ÿH⁄H›Bú\àò\ôKõ€à€‹ÿH⁄H›H\àöXŸ]ô\ôKÇÇà»»»›H\õﬁ[õŸ‹ò[[XH0ÍZ\›ÀH‹òH»XŸBÇìHö\‹‹›H[H€X[ôH0ÍÎàYHŸY]HHõ‹ûòK[àY]€€ã[òH€‹úÿH€€\õ€Y\‹ÿHH[àõ€ô»[ùÀö[à[òHŸ][X[òHH⁄[ú]YH⁄[‹õöKàXH€€ùõ€[ô»\àö\‹€ô\ôH0Íÿ[]»ù[‹öH[àùX€»⁄H\òH⁄pËõô[HöX⁄Y\›H[ö^öX[H8†%
+∞™ÿÿ[\HH\›»‹X⁄YöX⁄H\à€H‹›X€€H»H›^ö[€öH
+\Ààÿ[ò[Àî€Y[
+H\‹€ÿ⁄X]H[Húò^ö[€ôHH€‹úÿpÆ à8†%Hõ€à\òH›]»ò]ÀÇÇì‹òHŸ€öHúò^ö[€ôH‹ùHH›XH›^ö[€ôK
+äõô[	€‹ô[ôHHÿ\òJäéà	€‹ô[ôH0Í[]Àõ€à[Çô]Y€[À\ò⁄0ÍH€HYôõ€ôH€€à[ÿ[ôòY»ò[õõ»[à[õ»Yôô]»ŸH€€õ»HŸ][ZH[ùôXŸH⁄HBúŸX€€ôKà[òHŸY]HH]X]õ»úò^ö[€öHõ›òHHö[YH]X]õ»›^ö[€öK⁄[ÍHö[XHY]0ËHÿ\òN¬õô[Xÿ€»Húò^ö[€öH€€õ»›»H
+äõHŸY]H0ÍHÿ\òJäãÇÇíHõ€ZHô\›[õ»[à[ô€\ŸH[à]HHYHH[ô›YKà€€õ»Hõ€ZH€€à›ZHHÿ\òHH⁄X[XHH€€à›ZHBò⁄X[XH⁄HHô\\òNàòY\õHÿ\ôXòôHpÓH€‹úô]»HY[õ»][KÇÇà»»»H]Y\›HŸ][X[òH»[Hõ‹‹⁄[XBÇä∞™‘ŸH»⁄pË[òHŸ][X[òHõŸ‹ò[[X]H]ôH⁄YY\õZHŸH\ù\ôHH]Y[H»[Hö[ôHH]Y[BúŸ][X[òK∞Æ ÇÇî\ù\ôHH[ôY0Îõ‹‹⁄[[»\ÿ⁄XH[ù]HHŸ][X[òH[à€‹ú€Œà[õŸ‹ò[[XHõ€àHö\ÿ‹ö]ôKHBú›XHö[XHŸ][X[òH0Í[òHŸ][X[òH[ù\òH[ùôXŸHH[àõ€ò€€ôHHôH⁄[‹õöKà[õÿÿ€»⁄HXÿ€‹ò⁄XKôHòHô[ôH€‹Î8†%
+äõYY€[»[ôX⁄HŸ][X[ôHô\ôH⁄HŸX⁄HH›ZHHö[XH0ÍY^ûòJäãÇÇääìH€X[ôH€€\\ôH€€»ŸH…Í]X[€‹ÿHH\ô\ôKääà⁄H\ôHHY⁄[òH€€àHŸ][X[òHù[›Hõ€ÇöHöY[ùHHÿ[òY›X\ô\ôKH⁄YY\ô€HH›ôH\ù\ôH0Í[òHÿŸ[HúòH[òHö\‹‹›H⁄]\›HH[òBöY[ùXÿNà[à[Ÿ[»⁄HòH€X[ôH[ù][H⁄H[\\òHH€€\[\õ»Ÿ[ûòHYŸŸ\õKY0Í€‹Î⁄H⁄H⁄BúÿòY€XH]Y[H⁄H€€ùKà[ö\YY€»0Í
+∞™ŸH]Y\›pÆ ã\ò⁄0ÍH⁄HH\[òHX⁄\€»Hô\\ò\ôH[òBôÿ\òHù[€H€€Z[ò⁄X\ôHY\‹€ÀÇÇìHYHö\‹‹›H\ò[õ»YHúò\⁄H[ù\ôH›HYHöY⁄H[\[]H8†%
+∞™‹\ùHH]ZKHö\ÿ‹ö]ö[pÆ àBä∞™€\ÿ⁄X[H€€IÍ\ùHH[ôY0Î0Æ à8†%HHŸX€€ôH[ô]òHHÿ\Àà	ÿ]]HHHö\ÿ‹ö]HZK€€à[ÇòŸ\ò⁄[»€‹òHHôH\õ€Nà
+ää∞™‹ö\ÿ‹ö]ö[H»\ùHH[ôY0Î0Æ ääãà]ô]òHòY⁄[€ôHYHõ€Nà€€õ»pÓBò€‹ùKH€‹ò]]»
+äõH€X[ôH›H⁄pË]Hô[HYŸ[ôH€‹òJäà8†%ö\]\õH[ùõ»Ÿ€öHö\‹‹›B∞Í\ÿ][Y[ùH⁄pÏà⁄HHòXŸ]òH]ô[ù\ôHúò\⁄Kà€€àYH\õ€H]ô[ù[õ»YH\›Y€YHYôöX[òÿ]KBú›\‹ÿH‹ò[[X]XÿH[H[ôHYHÿŸ[H[[Ÿ[ÀH]»[[Ÿ[»⁄HYŸŸH€€YH[òH€‹ÿH€€NÇõYŸ[ôK\›Y€YKöYÿHHZ]]ÀÇÇà»»»[Y]ŸÀ⁄H]ZHHYÿ]»YHõ€BÇï]HH]X]õ»H€‹úô^ö[€öH[[Ÿ[»ô[ô€€õ»H
+äôYHÿ⁄\õX]HH[à[Yõ€õ»ô\õ äãõ€àH[òBúö[]\òH[€ŸXŸNà[ÿ[\»[\‹€»\òH€‹úô]»[àŸ€öHöYÿH⁄H»öY›X\ô]òKHõ€à⁄H›]òBò€€\[\ôKàH[ùX€»[H›^ö[€öH0Íÿ[]»ù[‹öH
+äúö\‹€ô[ô»H[òH€X[ôJäãõ€àŸ\òÿ[ô€ÀÇïò[HHôY€€H⁄pËÿ‹ö]H[à”UQKõYàŸH	›\ÿ⁄]H0Í[òH€‹ÿH⁄H⁄H›X\ôK⁄Hô\öYöXÿBô›X\ô[ô€H8†%H[à[Ÿ[»⁄H›X\ôH›[[Yõ€õ»›H›ZHô\ú∞Ë€€\[]ÀÇÇãKKBÇà»»åçãLKLM
+ÕäH8†%HYHHŸ]H⁄[‹õöKH[òHÿ\òHŸY€ò]H⁄Hõ‹€ôHHô\\ò\õBÇä∞™‘]X[ùH⁄[‹õöH[⁄H[[ò\ùNàãÀKãÀà[»ZH[[õ»à⁄[‹õöHŸ][X[ò[HY\Ÿ[\[ÀH⁄Búô\\òHÿ\ôHYôöX⁄[Y[ùH›H€›»HK∞Æ àK›Xö]»‹Œà
+∞™‹]X[ô»	›][ùHö\‹ÿH[òH]H[Çòÿ[[ô\ö[»\àÿ\òH»\›ÿòöX[[»⁄YY\ô€HŸH‹ôX\ôH[àX[õ»H[[ò[Y[ù»\‹›HH‹ù\õ»Bú]Y\›Hÿ⁄\õX]K∞Æ ÇÇà»»»	⁄[ù\ùò[»ÿòY€X]òHH]HHYHH\ùBÇë\òHôK\ŸZKàY€X]òHù[‹öH[Ÿ]H8†%⁄H0Í]Y[»H⁄H€‹úôH]ùô\õ»[ùÀ⁄[Íõ‹ö[»⁄H]Y\›BúY⁄[òHH\ÿH8†%HŸôúö]òH[àôH⁄H\à[òHX\ò]€òH0Í[Z[ö[[»\‹€€]ÀàY\‹€»0ÍYK\Ÿ]KHBôõ‹õYH[HŸ][X[òH\⁄\›€õ»\à]HHŸZHHò[‹öNà€€àYHŸY]Hô\›[õ»HŸY]H⁄H⁄HZ\›\òBôH[[ô€»
+[àõ€ô»òX⁄[H[àpÓH€‹›\ôXòôH[òH[HYH€‹ŸH⁄HŸ\ùõ€õ N»€€àŸ]H[⁄[‹õõ»[ÇúpÓH0Í
+äù[à[õ»õ€ô»òX⁄[Kõ€à[òHŸX€€ôHŸY]H\òJäà8†%⁄H⁄H[[òH]HH⁄[‹õöH»òBò€‹úô[ô»X[õ»[⁄[‹õõ»[àpÓKõ€àYŸ⁄][ôŸ[ô»]õ‹õÀÇÇääí[ö\YY€»\‹ÿHH]X]õ»H⁄[ú]YKääà[òY⁄[€ò[Y[ù»ôXÿ⁄[»8†%
+∞™⁄[ò[‹ôHHö\YY€»⁄HÿòY€XBú\àYô]Æ à8†%\òH⁄]\›»\Xÿ]»[HY⁄[òHÿòY€X]Nà]ZHõ€à⁄H⁄YYHH[à]]H]X[[ú]YBú]X[ù»⁄H[[òK⁄H⁄YYHH[õ»⁄HH\[òHX⁄\€»Hô\\ò\ôH[òHÿ\òKà[àò[‹ôHô\Ÿ[^ö[€ò]¬úpÓHò\‹€»H]Y[»⁄H]X\⁄H]HÿŸY€Y\ôXòô\õ»0Í[àò[‹ôH⁄H]X\⁄H]H]õ€õ»€‹úôYŸŸ\ôKÇÇï[àò[[»[Ÿ[ô\ò]‹ôH⁄Hö[XHõ€à\‹ÿ]òHXZHH0ÎHò]»öX€€\\ö\ôH[àYô]»⁄pË⁄]\€Œà€€ÇôYH€€HŸY]Hõ€à⁄H€€õ»õ€ôHòX⁄[KHH‹\ù^ö[€ôHZH⁄[€Y]öH\ÿ⁄X]òHù[‹öH[ô\›»8†%ù[òHŸ][X[òHHô[ùH⁄[€Y]öH\ÿ⁄]òH€€à[à[ô€»HŸ]HH[òHŸY]HHö\]]HH›À⁄[ÍôHù[›õ»
+äõHŸY]HpÓH[ôÿH⁄Hõ€à0Í[[ô€ äãàY\‹€»]Y[»⁄H]ò[ûòHòH[[ô€»[ò⁄H]X[ô¬öHõ€ôHòX⁄[H€€õ»ô\õÀÇÇà»»»[òHÿ\òH›[ÿ[[ô\ö[»õ‹€ôHHô\\ò\õBÇîŸY€ò\ôH[òH]HH\»ÿ\òH»\›òH€€\\ö\ôH[òHöYÿH€›»[ÿ[[ô\ö[Œà
+∞™ÍHÿ[[ô\ö[Àù[⁄Bù[àõŸ‹ò[[XH€‹›ùZ]»\‹›OÆ ã€€à[àõ›€ôH⁄H‹ùH[[Ÿ[»
+äô⁄pË€€\[]»€€à]Y[Bô]JäãÇÇääî€€»ÿ\òHH\›
+äãHHX⁄\⁄[€ôH›H[à]ô[ù⁄[ôô\Ÿ\ùô\–T[ä
+X[ùôXŸH⁄Hô[€€ùõ€\ãú\ò⁄0ÍHH›\‹ÿH€X[ôHŸHHò\∞ËH⁄][⁄[‹õõ»[à›ZHŸôúö\∞ËH›\‹ÿH€‹ÿKà[à[ù\ùô[ù¬ò⁄\ù\ô⁄X€»0Í[òH]H
+ôH›ZJà⁄H⁄H[€ù[òHH[àöY[ùõ»[à[ù»H›ZH⁄Hö\\ùHX[õŒàŸôúö\ôBôŸX⁄HŸ][X[ôHHô\\ò^ö[€ôHH⁄HH\[òHŸY€ò]»[â€‹\ò^ö[€ôH0Í[\»H€X[ôH⁄HòBò⁄]Y\ôH	ÿ\Xÿ^ö[€ôKÇÇääï[â€Ÿôô\ùHHõ€à[à\õ›[Y[ùÀääà⁄Hô\›H›[ÿ[[ô\ö[À€€à[òHöYÿH⁄Hõ‹€ôHH[à[ö»⁄Bú‹ùKà⁄HH\[òHŸY€ò]»H]HH[òHÿ\òHpÏà]ô\àõ€]»€€»ŸY€ò\õKH‹Y\õ»	›YôöX⁄[¬ú›H[à[Ÿ[»H⁄[ú]YHÿ[\H⁄Hõ€àH⁄Y\›»0Í[[Ÿ»pÓHò\Y»Hò\ô€H]ö]\ôH[ÿ[[ô\ö[¬õHõ‹‹⁄[XHõ€KÇÇì	⁄Y[Hÿ\òHöXYŸ⁄XHô[[ö»H‹õòH[ôY]õ»ò\ÿ€‹›»ô[[Ÿ[À€‹Î[õÿÿ€»ò\ÿŸH
+äõYÿ] äÇò[HöYÿH[ÿ[[ô\ö[Àà[òHÿ\òHŸY€ò]HH[òHÿ\òHô\\ò]H€€õ»»›\‹€»⁄[‹õõŒàYHöY⁄Búÿ€€Yÿ]H€€õ»[[Ÿ»[à›ZH]ô[ù[õ»YH⁄[‹õöH]ô\ú⁄K[⁄[‹õõ»[à›ZH[òH[HYH⁄H‹‹›KÇÇà»»»YHYô]Hõ›ò]HZ\›\ò[ôÀõ€à›X\ô[ô¬Çì»ÿ‹ôY[ú⁄›[‹›ò]òH	€Ÿôô\ùH⁄Hÿõ‹ô]òH[Hÿ\ùHHH\›Y€YHZH⁄[‹õöH⁄H[ô]ò[õ»Bòÿ\»\ÿ⁄X[ô»[»H€€Àà]HHYHHÿ]\ŸH\ò[õ»[ùö\⁄Xö[HHÿÿ⁄[ŒÇÇääì	€Ÿôô\ùH\òHò[\ù\›XÿŸ\‹ÿ⁄H[à]Y\›»õŸ€[»0Í[àÿ\›
+äà8†%‹⁄][€éàö^YŸù[XH‹¬ú]X]õ»ŸX€€ôKà»XŸH[€€[Y[ù»€‹òHò[\ù[õ›XŸXÿ‹ö]»]X[ô»\òH⁄pË›XÿŸ\‹€»[òHõ€Bú›[Y\‹ÿYŸ⁄[»‹»HôY⁄\›ò^ö[€ôNà
+∞™€õ€à]ôH\‹Ÿ\ôH[àÿ\›XH]ôHö[X[ô\ôH[àY⁄[òpÆ ãà›Bù[â€Ÿôô\ùH0ÍYŸ⁄[À\ò⁄0ÍH
+äú⁄H‹ù\ôXòôHöXH[ò⁄H[õ›€ôJäàY[ùôH»⁄H›H›X\ô[ôÀÇÇääìH\›Y€YH\ò[õ»[õ[ôKYõ^€€à[àX\ô⁄[ôJäãHúòH[âŸ]X⁄]HH	ÿ[òH[úõ›‹Ÿ\àY]Bù[õ»‹^ö[»öX[ò€»ô\õ»8†%]X]õ»^[\à[ù\úù^ö[€ôHHöYÿH[[\]Kô[ùH[à]»›HŸZBú\›Y€YNà\ÿ][Y[ùH]X[ù»ò\›HHò\àòXõÿÿÿ\ôHHŸ\›H\à]ô[ô»»‹^ö[»\à›\ôH[àö[KÇêY\‹€»HôH‹ù\H€€õ»€€ù[ö]‹öHõ^€€àÿ\H»‹^ö[»»X⁄YH[õŸ€[»[ùôXŸBô[	⁄[ô[ù^ö[€ôH[€ŸXŸKÇÇìô\‹›[õ»ZHYH⁄HôY]òHYŸŸ[ô»[‘‘Œà[ö[[»	⁄H]»‹⁄][€éàö^Y[à[òHZ\›\òK[úŸX€€ô»[òHöYÿHH€€‹ô[ò]Kà0‚H›\‹ÿHôY€€HHŸ[\ôKô\ÿH[	ÿ[õ»ÿ\»8†%
+äúŸH›X\ô\ôBõõ€àò\›KZ\›\ò\ôJäãÇÇà»»»HYHôY€€H\ò⁄]]\ò[KHù[›õ¬Çò]]Q]ô[ùŸ\ùöXŸKòYô\›]Z]òH[àõ€€X[õ»H‹òHŸ\ùö]òH	⁄Y[HöYÿH\[òHÿ‹ö]KàBúö[XH›\›\òHô\›]Z]òH	Ÿ[ù]0ËH^Y\ôY\ò⁄]X›\ôU\›	⁄Hô\õX]Nà[⁄X[X[ùHŸ\ùôH€€¬õ	⁄Y[]€»ŸH	⁄H⁄pË\ò⁄0ÍH€Y[	⁄H\[òH\‹ÿ]»ZKàHYŸŸ\ôH	⁄YH]Y[»⁄Bòÿ]ôJ
+Xô\›]Z\ÿŸHù[ûö[€ò]òH[àõŸ^ö[€ôHH]òHù[⁄[ù\ë^Ÿ\[€ò€›»[àô\‹⁄]‹ûHö[ù¬∏†%	⁄Y»\‹ŸY€òH[€‹›ù]‹ôK]Z[ôH0Í⁄pËõ›»ö[XHHÿ[ò\ôKÇÇà»»»‹›[H8†%
+∞™€	⁄ZHò]œÆ ãHHö\‹‹›H\òH0™‹ÎXHX[pÆ¬Çì	ÿ]]HH⁄Y\›»€€ôô\õXH⁄HHù[ûö[€ôH⁄Hõ‹‹ŸKàö\\ò€‹úô[ô»Hÿ][òHöYÿH\àöYÿH\Çúö\‹€ô\ô€H0Íÿ[]»ù[‹öH⁄H
+äõH]H[Hÿ\òHõ€à\úö]ò]òHô[[Ÿ[ äéà[€€ùõ€\àBúÿ‹ö]ô]òHô[[Ÿ[ÀHYHöY⁄H€›»[ò[‹ôHHö\YY€»HŸX⁄HŸ][X[ôHH€›úò\ÿ‹ö]ô]òH8†%õŸ€öHõ€Kõ‹ö[»ô[ÿ\€»\à›ZH]Y[HöY⁄H\⁄\›€õÀÇÇìHYHöY⁄H\ò[õ»[òHXÿÿ[ù»[	ÿ[òHHŸ[Xúò]ò[õ»€‹úô]H[ùò[XôKà
+äí[\›⁄H€‹ö]òH]Y\›Bôù[ûö[€ôH\‹ÿ]òJäã\ò⁄0ÍH›X\ô]òH[[\]Nà⁄H[[ö»‹ù\‹ŸH	⁄Y⁄H[[Ÿ[»¬úö[X[ô\‹ŸH[ôY]õÀ⁄HHöYÿHXŸ\‹ŸH\à]X[Hÿ\òKà]»ô\õÀHô\‹›[òHH]Y[H€‹ŸHôYH[õ[Ÿ[ÀÇÇ∞‚H›\‹ÿHõ‹õXH[Yô]»[ÿ[\»[\‹€»8†%]»€‹úô]»öYÿH\àöYÿKH⁄pÏà⁄H	ÿ]]BùôYH0ÍÿòY€X]»8†%ô\ÿH[âÿ[òHõ€HH[à[õ»]Œà0Î	⁄Hõ›ò]H[òHÿ⁄\õX]K]ZH[òBô€X[ôKàõŸ‹ò[[YP\úö]ô\—ö[Y[ï\›H€‹ôH[]»⁄]\›ÀHò[\ÿŸH]ùô\õ»ŸHHYHöY⁄Bù‹õò[õŒàõ›ò]»ö[Y][ô€KÇÇí[[Ÿ»Hõ€àö\ÿ‹ö]ô\õ»0Í[àY]öXù]X€€»[ùôXŸHHYK€€à[ö\YY€»[ùõ»[Çò‹ë[ŸQŸ]à€‹Î[ò[‹ôHHö\Ÿ\ùòHõ€àpÏàpÓH\‹ÿ\ôH]ò[ùHHöY[ùKÇÇãKKBÇà»»åçãLKLM
+Õ H8†%ŸZH€‹úô^ö[€öH[õŸ‹ò[[XKôHYô]Hõ›ò]HH[à\›⁄Hö[XHõ€à…Ÿ\òBÇï[òHŸ\öYHH€‹úô^ö[€öH\úö]ò]H›X\ô[ô»HY⁄[òH›H[à[Yõ€õÀ[òH‹»	ÿ[òKÇÇà»»»H€X[ôH⁄HXÿ€‹ò⁄XH[ùôXŸHHÿ[XöX\ôH›[BÇä∞™‘]X[ùH⁄[‹õöH[HŸ][X[òHù[⁄H[[ò\ùOÆ à8†%	Ÿ]X⁄]Hö\ÿ‹ö]H€€YH[òH€X[ôKà[ÇõXZ]\ÿ€€»€€ô[úÿ]»]YZH]X\ò[ù]∞ÍHÿ\ò]\öH[ô]ò[õ»Hÿ\ÀH]ô]õ»⁄pËÿ[XöX]»HõÿŸHBù]»[[Ÿ[»[àZ[ù\ÿ€€»\àò\òŸ[H›\ôKà⁄Nà
+∞™ÿ[ûöX⁄0ÍH]X[ùH⁄[‹õöHHŸ][X[òHù[⁄Bò[[ò\ùKY]Hú]X[ùH[[ò[Y[ùHHŸ][X[òO»à€‹Î›úôXòôH›\ôH›H[òHöYÿH€€K∞Æ ÇÇê]ô]òHòY⁄[€ôKHH^ö[€ôH0ÍpÓH\ôÿH[ÿ\€Œà
+äú]X[ô»[òHöYÿHõ€à⁄H›KHö[XH€‹ÿHBúõ›ò\ôH0Íÿ‹ö]ô\õHpÓH€‹ùKääà[ÿ[Xö[»H›[H0Í›]»[õù[]ÀÇÇà»»»H⁄[‹õöH[à›ZHõ€à⁄HpÏà⁄H⁄YY€õ»ö[XBÇä∞™“H⁄[‹õöH[à›ZHõ€à[⁄H]ôH⁄YY\õ»]XKõ€à‹»]ô\àò]»[õŸ‹ò[[XK∞Æ à\ò[õ»[à[Ÿ[»Bú\ùH€›»HŸX⁄HŸ][X[ôKàXH]Y\›H⁄[‹õöHX⁄Y€õ»
+äô›ôHÿY€õ»HŸY]H⁄pË[Hö[XBúŸ][X[òHŸ[ô\ò]Jäéà⁄YY\õH‹»ù[€\ôH[‹›ò\ôH[àõŸ‹ò[[XH€‹›ùZ]»›[	⁄\›\⁄H⁄Bõ	ÿ]]H⁄XHXô\õ»Ÿ[\ôKH⁄H⁄YY\ô€HŸH\àÿ\€»	⁄\›\⁄H\òHÿòY€X]Kà[ö[[»õŸ‹ò[[XBò⁄H⁄HôYH0Í]Y[»⁄H⁄H⁄]YXÿKÇÇî€€õ»‹òHŸ]H\›Y€YHô[[Ÿ[À[à[òH‹öY€XHH]X]õ»€€€õôKà]X]õ»pÓHôH[ùôXŸHHŸZBúpÓH[õŒàŸ]Hõ€à⁄H›[õõ»›H[òHöYÿH[àô\‹›[à[ŸÀH[òH‹öY€XH0Í⁄pÏà⁄Hô[ôHHŸX€€ôHöYÿBù[òHÿŸ[H[ùôXŸHH[àòXõÿÿÿ[Y[ùÀÇÇà»»»ŸõŸ€X\ôHõ€à]ôH‹‹›\ôH[ô\úÿY€[¬Çä∞™‘ôXŸY[ùHH›XÿŸ\‹⁄]òHŸ[\ôH]Xÿÿ]HH[à€€‹ôHXÿŸ[ùÀà]Y\›HŸ][X[òH€›ÀŸ[ùò]À[Çò€€‹ôHô]]õÀ∞Æ ÇÇë\ò[õ»ôHõ›€öH[à[àõ^⁄H[ô]òHHÿ\Œà[HŸ][X[òHH‹\ö]ò[õ»YHZHôK€H[öBúö\ÿ[]ò[õÀH
+äö[ô\úÿY€[»Hô[Y\ôHÿ[XöX]òH‹›»€›»[]»HŸ€öHÿÿ€ äãà›H[àÿ\õ‹Ÿ[¬ò⁄H⁄HŸõŸ€XHô[ùHõ€HHö[H0Í[Yô]»YŸ⁄[‹ôH\‹€öXö[Kà‹òH0Í[òH‹öY€XHHYBò€€€õôHö\‹ŸKH[\‹€»⁄Hõ€à‹ùHHô\‹›[òH\ùHô\›H[›[»‹›À‹[ùÀÇÇ∞™‘]Y\›HŸ][X[òpÆ»õ€à0Í[à\ûõ»\‹€»8†%€H[öHYH]ò[ûò[õ»H[õÀ]Y\›»ÿ[H›ôH⁄H0Íô]ùô\õ»8†%]Z[ôH›H€›ÀŸ[ùò]»H‹öY⁄[À\àõ€à€€ù[ô\ôH[€€»	€ÿÿ⁄[»H[à€€X[ô»⁄Bú⁄Hô[YHH€€ù[ù[ÀÇÇà»»»H[àõﬁ⁄H‹^ûò]òH[ö[¬Çä∞™–õﬁù]ö^ö[€ôH‹‹›[»€›»õﬁ[[XHŸ\‹⁄[€ôK∞Æ àH€YH⁄HYŸŸH[	ÿ[ÀHHÿ\ùH€‹òBúö\‹€ô€õ»]H[H›\‹ÿH€X[ôH8†%€‹ÿH›»òXŸ[ô»€€à	ÿ[[ò[Y[ù»8†%Y[ùôHHù]ö^ö[€ôHôBò\ôH[âÿ[òKà[àY^ûõ»‹^ûò]òH[ö[»Hö[X[ô]òHpÓH[àò\‹€»õ‹ö[»Hÿ\ùH⁄H⁄]YH[ô\ÿ€‹ú€»H€‹òKàô\›H€‹òHHYH‹õ€õ€Ÿ⁄YK⁄H0Í[[›]õ»\à›ZH\òHÿ[]HH›[»[\ÀÇÇà»»»[\›⁄HX[òÿ]òKHHôH€‹ŸH⁄HHõ›ò]»›Xö]¬ÇìHY⁄[òH[õŸ‹ò[[XH0ÍHpÓHY[òHH\‹ô\‹⁄[€öH€€ô^ö[€ò]H[	ÿ\Xÿ^ö[€ôKY\òH€‹\ùBú€€»H\›⁄H
+äõYŸŸ]ò[õ»[€‹ôŸ[ùJäãà0‚H€\‹ŸHHYô]»YŸ⁄[‹ôHH]Y\›»›X⁄ŒÇù[âŸ\‹ô\‹⁄[€ôHõ€àò[YHõ€àò[\ÿŸK[Y[XYà€Y]HHô[ô\ôHHY]0ËY⁄[òHHHö\‹‹›Bò\úö]òHõ€òÿ]H
+äò€€à›]»å
+äãàô\‹›[òH‹ô\HôYKÇÇòTõŸ‹ò[[YTYŸTô[ô\ú’\›ô[ôHXZ[èò\à]ùô\õ»8†%€€»XZ[èò€€à[Ÿ[]‹ôBòûŒéõXZ[üX⁄H[[\]H\‹ÿH⁄pË[^[›]\ò⁄0ÍH[^[›]⁄YYHÿ]]‹ö^ò][€òH[€ù\ôBù[à€€ù\›»H⁄X›\ô^ûòHõ‹úôXòôH\ôHò\àò[\ôH]Y\›»\›\à[òHòY⁄[€ôH⁄Hõ€à»öY›X\ôKÇÇíHõ›ò]»ôH€‹ŸH[ö[[»€€ŒÇÇåKà
+äòöôYòù[»ÿ‹ö]ôHôYèHàò
+äãõ€àŸ€YH	ÿ]öXù]ÀàôYèHàò0Í[à[ö»ö]õ»[HY⁄[òBà€‹úô[ùNà0™‘ôXŸY[ùpÆ»[HŸ][X[òHHöXÿ\öXÿ]òHHY⁄[òH[ùôXŸHHõ€àò\ôHöY[ùKà‹òH0Í[ÇàOò]X[ô»‹ùHH]X[⁄H\ùHH[õ»‹[èò]X[ô»õ»8†%⁄Hõ€à⁄Hô[YHHõ€à⁄HòYŸ⁄][ôŸBà€€àH\›Y\òK⁄[Í\ÿ][Y[ùH]Y[»⁄H]ôH›XÿŸY\ôKÇåãà
+äï[òHYŸ[ôHö[X\›H[ôY]õÀääàHôY€€H[HYŸ[ôH\ò[õ»[à[[ò€»HôHŸ[]‹öN»ôH¬àYŸ⁄][ù»[à]X\ù»öY[Ÿ]H⁄H0Í\ŸY€ò]»[àZ[ù\ÿ€€»[àY^ûõ»Y€H[öKà[Ÿ[]‹ôH‹òH0ÍàúõŸ‹ò[[YK\Ÿ]\YŸ[ôà
+äù[à[[ò€»HŸ[]‹öH0Í[à[[ò€»HYŸ⁄[‹õò\ôK0™€HYŸ[ôHBà]Y\›»[Ÿ[Æ»0Í[òHôY€€KääÇåÀà
+äòúõŸ‹ò[[YKY^\À[ŸôòYö[ö]HYHõ€Jäãô\ÿHH›[\⁄Y]€\⁄\›8†%YHôY€€H\àBà›\‹ÿH€\‹ŸHõŸ€[€õ»\ôH⁄HHŸX€€ôHö[òŸH[à⁄[[ûö[»HHö[XH⁄HYŸŸH€€YHŸH€€ù\‹ŸKÇÇò[ù\ŸYY\‹ÿYŸRŸ^U\›H⁄Hõ›ò]»YH⁄X]öHö[X\›HŸ[ûòHÿ⁄\õ[»‹»»‹‹›[Y[ùÀBò\⁄õÿ\ô⁄\U\›H⁄Y\›»€€ù»[	€‹ô[ôH[Hÿ\ùH[à€YH8†%⁄H0Í[›[»Y\›Y\ôKY0Íú›]»YŸ⁄[‹õò]»€€à[[›]õ»[»‹‹›[Y[ù»[ùôXŸH⁄H€€à[àù[Y\õ»ù[›õÀÇÇà»»»‹›[H8†%[õ€Y[[‹öXH[‹›»[Hù[ûö[€ôBÇìHX[öY€YH\àò\ÿ⁄[ò\ôK]Y[H[	ÿYŸ[ôKõ€à⁄H€€õ»›H]Y\›HY⁄[òKàõ€àI»[òBô[Y[ùXÿ[ûòNà]ZHHŸY]Hõ€à€€õ»öY⁄Hÿ[ò]K€€õ»
+äù[à€€ù»öYò]»HŸ€öH]\òJäãYI¬ô\ÿ][Y[ùH⁄[…»⁄Hô[ôH[ôYYòX⁄»[[YYX]»H‹ò]Z]Àà‹‹›\õôH[òHõ‹úôXòôH\ôHÿ[ò\ôH[õ¬úÿ€‹›[Y[ù»\à⁄[‹õõÀHH]Y[[€Y[ù»[õŸ‹ò[[XH]úôXòôHYHô\ö]IŒà[ÿ[€€»HHXÿŸ^ö[€öKÇÇìY\‹ÿHH]Y\›[€ôH€‹⁄IÀ	ÿ]]HHÿŸ[Œà
+∞™€Y]H[àô[\ÿ€Z[Y\à[à€€‹ôHXÿŸ[ù»€€àÿ‹ö]¬àõõ€àô[ÿÿ›\\ùK›òZH‹‹›\ôH]HHŸY]Hô[HŸ^ö[€ôH]]ö]0ËõŸ‹ò[[X]H∞Æ ãà[òHöYÿHBúö\‹‹›H[ùôXŸHH[òHù[ûö[€ôH8†%HHöYÿH
+äõõ€Z[òH[‹› äã⁄H0ÍHYôô\ô[ûòHúòHò\‹⁄X›\ò\ôHBúö[X[ô\ôKÇÇî›H€›»HŸ]HöY⁄HHõ€à[àõ€ô»[HY⁄[òNàH€X[ôHò\ÿŸHYŸŸ[ô€KH[òHö\‹‹›H[Çôõ€ô»\úö]òH€€»H⁄H0Í⁄pË[ô]»HŸ\òÿ\õH[õ›ôKàY0Íò[\ù[õ›XŸXHõ€àò[\ù\›XÿŸ\‹ÿú\ò⁄0ÍH[ŸX€€ô»0Í[ÿ\›⁄HŸù[XH‹»]X]õ»ŸX€€ôHY[ùôH]Y\›H]ôH\‹Ÿ\ò⁄HŸ€öHõ€H⁄Bú⁄H\ôH[òHŸ][X[òKÇÇääëH[€€[Y[ù»⁄H	ÿXÿ€€\Y€òHHò]»ò[\ôH[à\›
+äã⁄H0ÍHò\€H⁄pËÿ‹ö]H[Çò”UQKõYô\ÿH\à	Ÿ[õô\⁄[XHõ€H[]»YŸ⁄[‹ôKàXÿ€›[ù›]\’\›€€ùõ€H⁄Bòò[\ù[õ›XŸXõ€àö[ö\ÿÿHXZH[à[àŸ[]‹ôHòYŸ‹ù\]»8†%[âÿ\‹Ÿ\ûö[€ôHH
+äò\‹Ÿ[ûòJäà8†%H[ò€€[Y[ù»[HôY€€Hù[›òHXŸ]òH⁄H[€€‹ôH
+∞™€»‹ùH⁄pËò[\ù[õ›XŸX⁄H0Í[[›]õ»\Çò›ZH]Y\›HôY€€Hõ€à»õ€Z[òpÆ ãà]Y[Hö\ô€€HHò]»ò[\ôH[\››H[àõŸ€[»€‹úô]ÀÇê€‹úô]»[\›õ€à[€€[Y[ùŒà‹òHŸ€YHH€€[Y[ùHö[XHHŸ\òÿ\ôKà0‚Hõ€òHõ€KHBúôY€€Hô\›H]Y[H8†%H\‹Ÿ\ûö[€öHH\‹Ÿ[ûòH€€õ»]Y[H›H›ZHHò\€H[‹ôHpÓHõ‹ùK\ò⁄0ÍBö[€€[Y[ù»⁄H‹YYÿH\ò⁄0ÍH[òH€‹ÿHõ€à…Í0Í	›[öX€»‹›»[à›ZH]Y[H€‹ÿHòHõ€Z[ò]KÇÇãKKBÇà»»åçãLKLM
+Œ
+H8†%[ÿ\‹Ÿ]»‹õòHH‹ù\KH‹[õôY⁄H‹^ûòH[àYBÇà»»»YHY⁄[ôH›ôHŸHâŸ\òH[òBÇä∞™–]]ö]0ËõŸ‹ò[[X]Nà\ôH[ÿ[[ô\ö[»[Y\ŸHH[‹›òHHXHŸ][X[òH€€à‹‹›[Y[ù»¬òÿ[òŸ[^ö[€ôKàõŸ‹ò[[XH[òHŸ][X[òNàŸ€H[ÿ[[ô\ö[»H]ZHH\ÿ⁄XHH‹‹⁄Xö[]0ËBò⁄YY\ôHH‹ôX\ôH[òHŸ][X[òHYXúû»[úŸ\ö\ôH]]ö]0ËX[ùX[Y[ùK∞Æ ÇÇò‹[õôYòXŸ]òH]X]õ»€‹ŸKàHö[YHYH8†%[ÿ[[ô\ö[»[Y\ŸHHHŸ][X[òH€€à€Bú‹‹›[Y[ùH8†%ö\‹€ô€õ»H
+∞™ÿ€€IÍY\‹ÿHHZXHŸ][X[òpÆ é»H[ôHYH8†%Hõ‹‹›H[€ÿX⁄Bõ	⁄[úŸ\ö[Y[ù»X[ùX[H8†%H
+∞™ÿ€‹ÿH⁄HY]»[ùõÆ ãà›ÿŸ[ù»öY⁄HH[\]H\àYH€X[ôBô]ô\úŸK€€à	⁄[ùö]»ö[ò⁄\[HHY]0ËY⁄[òKÇÇêY\‹€»‹[õôYY[ôH[ÿ[[ô\ö[»HHŸ][X[òK‹õŸ‹ò[[X^ö[€ôXHõ‹‹›HH[[Ÿ[Àà[Çõ[Ÿ[»€€»\à]HHYKHõ€à0ÍY‹ö^öXNà€€ô]öY€õ»]X\⁄H]ÀHYH€‹›ù]‹öHŸ\\ò]Búÿ\ôXòô\õ»YH‹›H[à›ZHöX€‹ô\ú⁄HHYŸ⁄][ôŸ\ôH[à]»8†%0Í€‹Î⁄H[òH[HYH€€Z[ò⁄XHBúÿ\\ôH]X[€‹ÿH⁄H	ÿ[òHõ€àÿKÇÇääï[àYô]»ô\õ»	⁄Hõ›ò]»[à\›
+äãõ€à[Œàÿÿÿ\ôH[à⁄[‹õõ»ô[ÿ[[ô\ö[»\ö]òH[[Ÿ[¬ú\à]Y[⁄[‹õõÀH[[Ÿ[»ô[úò][\»⁄H\òHò\Ÿô\ö]ÀàHÿ\Ÿ[H‹òH‹ùHBò‹õŸ‹ò[[X^ö[€ôOŸ^Ox†)òH]Y[HY⁄[òHXÿŸ]H[⁄[‹õõ»€€YHòXŸ]òH	ÿYŸ[ôKàŸ[ûòK[ÿ[[ô\ö[¬úÿ\ôXòôHö[X\›»[àÿ[[ô\ö[»⁄H\ôH[òHY⁄[òH⁄Hõ€àHpÓHöY[ùHH\ö\ôKÇÇà»»»[ÿ\‹Ÿ]»‹õòHH‹ù\H8†%H\ò⁄0ÍH›]õ€HôYŸ€€õ¬Çä∞™’õÿ⁄H⁄[ô€€H[à€€‹ôHXÿŸ[ù»€€àöX[ô€€[õ»H[ùH[àò\‹€»\àò\àÿ\\ôH⁄H⁄H\›[ô€õÀ∞Æ ÇÇí[Y[ùH\òHX]»
+äú\à[òHX⁄\⁄[€ôHô\ÿHHÿ‹ö]Jäéà\òH›]»[à[ôXŸH€€àõÿ⁄HH€›À]õÿ⁄Kú⁄HYŸŸ]òH€€YH[à€€[X\ö[ÀH\ö\ôH[òHŸ^ö[€ôH‹‹›]òH]»]Y[»⁄H›]òH€›»Y[ùôH[ô]»\òH⁄pË[à[›ö[Y[ùÀà⁄YSY[ùU\›õõ›[ô—^[ô“[ú⁄YUQò]Ÿ\ò\⁄\›]òH\‹›KÇÇï‹õòH\ò⁄0ÍHô[úò][\»H\›[ò^ö[€öH€€õ»
+äôX⁄X[õõ›ôJäà8†%H]Y[[ù»[à[[ò€»X]»õ€à0ÍúpÓH[òH\›H⁄H⁄Hÿ€‹úôK0Í[à]\õ»[à›ZH⁄HŸ\òÿH8†%H
+äòHYH€€ô^ö[€öH⁄H	⁄[ôXŸHH[‹òBõõ€àö\‹]]òJäéàH‹ù\H€€õ»]Z[œò⁄]\⁄Hö[ò⁄0ÍHõ€àŸ\ùõ€õÀ]Z[ôH[ÿ\‹Ÿ]»⁄H\ôH›BúŸ]HöY⁄H[ùôXŸHHX⁄X[õõ›ôN»H€›»Ÿ€öHõÿŸHHö[[»]ô[»…Í[X\‹⁄[[»[à[õ»]ô[ÀÇì	⁄[ôXŸHH[‹òH\òHŸ[\ôH]»\\ùŒà]ô]òHH€‹›H[HŸ\ò\ò⁄XHHô\‹›[õ»ZH›[⁄Bùò[ùYŸ⁄KÇÇí[\›0Í›]»
+äúö\ÿ‹ö]»›[ö[ò⁄\[»ù[›õ äãõ€àÿ[òŸ[]ŒàY\‹€»ô\öYöXÿH⁄HH‹ù\Bú\ù[õ»⁄]\⁄K⁄HHõŸõ€ô]0Ëõ€à\‹⁄HYKH⁄HŸ€öHõŸ€XH⁄XH[à€€Yÿ[Y[ù»8†%
+ù[àY[ùBúŸ\ùôHH\ÿ⁄\ôH[Y[ùJãàHH\ùH⁄Hõ€à0ÍXZHÿ[XöX]Hô\›Nàô\‹›[òH\›[ò^ö[€ôH⁄H\ôH[Çù[òHö[‹ôÿ[ö^ûò^ö[€ôK⁄H0Í[Yô]»⁄pË›XÿŸ\‹€»YHõ€H€€à⁄[\‹ùÇÇìH⁄[ò‹õ€ö^ûò^ö[€öHõ€à\ò[õ»ô[	Ÿ[[ò€»]]»Hô\›[õ»€›»
+ê[[ò[Y[ùJãXÿÿ[ù»[òÿ\öXÿ[Y[ù»ZHëíUà0ÍH›\‹ÿH€X[ôH8†%€€YH[ùòH]ZH[ùõ»[à[[ò[Y[ù»8†%Y0Í	›[öXÿBú‹ùHH]Y[HY⁄[òKÇÇà»»»H]HXÿÿ[ù»[	€‹òBÇä∞™–YŸ⁄][ô⁄HH]HYôöX[ò€»[	€‹ò\ö[»Y€H[[ZH[[ò[Y[ùK∞Æ à…Ÿ\òH€€»	€‹òKH[úòY⁄[€ò[Y[ù»ÿ‹ö]»€‹òHõ€à\òHÿòY€X]ŒàH]H›H›[	€ÿÿ⁄Y[»[Hÿ\ùKHŸ€öHõÿÿ€¬ú€›»0Í[»›\‹€»⁄[‹õõ»\à€‹›ù^ö[€ôKàô\õ»
+äôö[ò⁄0ÍHHÿ\ùH⁄HYŸŸH[	ÿ[ äãà⁄H\ôHBúYYÿH
+∞™ÿ[öH∞Æ àHÿ€‹úôH⁄Hö]õ›òH€›»€Hÿÿ⁄H[àMŒçMò›Xÿÿ]»[	€ÿÿ⁄Y[»⁄H»]KôHHö[XH€‹ÿH⁄H[òHŸY]H]ôH\ôH0Í]X[ôÀÇÇà»»»]X]õ»[ò⁄X[\K]H[H›\‹ÿHò[ZY€XBÇåKà
+äï[òH⁄X]ôH‹^ûò]H[àYKääà»[úŸ\ö]»H⁄X]öHù[›ôHŸ\òÿ[ô»ŸYZÀöXY[ôœX8†%⁄H€€\\ôBà
+ô[ùõ à[õôYùŸYZÀöXY[ôœXà[ö\›[]Œà[òH⁄X]ôH[ùô[ù]H
+[õôYùŸYZ€Kù]X
+HH[òBàôX[H‹\ö]Kà	⁄[õõ»ô\ÿHY\‹ÿYŸRŸ^U\›H[ù\ŸYY\‹ÿYŸRŸ^U\›[ú⁄Y[YKZHYH]KÇåãà
+äí[€€ù]‹ôH⁄HYŸŸH[€€[Y[ùÀääà⁄YSY[ùU\›€€ùH]Z[œòHöôYòH[€€[Y[ù¬à⁄H‹YYÿH
+ú\ò⁄0ÍJàH‹ù\H€€õ»]Z[œò€€ùY[ôHH\õ€NàôH]ô[HH[õöY[Y[ù»›ôBàŸHôH€€õ»YKà0‚HX⁄[XHõ€H[à]Y\›»ô\‹⁄]‹ûKY0ÍŸ[\ôH»›\‹€»ö[YY[»8†%Ÿ€Y\ôHBà€€[Y[ùHö[XHHŸ\òÿ\ôKÇåÀà
+äï[à€€ùYŸ⁄[»›[Y»[ùôXŸH⁄H›[	ÿ]öXù]ÀääàHöôYòõ€àôYHH€\‹œHõY[ùK]‹ÇàöôYò]Z[ôHH\›[ò^ö[€öHÿŸ[ô]ò[õ»HôYX⁄H›HX⁄X[õõ›ôHŸ[ûòH⁄HöY[ùHõ‹‹ŸH‹\ö]ÀÇçà
+äëYHôY€€H\úŸH\à‹X⁄YöX⁄]0ËääàõY[ùK\[ô[KõY[ùK[Ÿ€›]õY[ùK\[ô[õY[ùKY‹õ›\Çà›[[X\ûXò[HôH€\‹⁄NàHZYHõY[ùKY‹õ›\à›[[X\ûXõ€à\úö]ò]ò[õÀH[öX[ô€€[õ»\ÿ⁄]òBà€€YH[òHò\úô]Hô\ùXÿ[HY[ùôHH[ù\›^ö[€öHô\›]ò[õ»‹öY⁄YKàö\›»ô[ô[ô»[ÿ\‹Ÿ]Ààõ€àYŸŸ[ô»[õŸ€[ÀÇÇà»»»‹›[H8†%YH‹‹›[Y[ùKH]Y[»⁄H[úŸY€ò[õ»›[òYŸ‹ù\\ôBÇä∞™–[[Y[ù^ö[€ôH€›»ÿ⁄YH[\›òKà⁄[ò‹õ€ö^ûòHHÿ\öXÿHö[HëíUù[‹öK⁄[ô€€K€›¬îõŸö[À∞Æ ÇÇí[ŸX€€ô»0Í[pÓH[ù\ô\‹ÿ[ùK\ò⁄0ÍH\ŸòH[àòYŸ‹ù\[Y[ù»⁄H]ô]õ»ò]»€€à[àòY⁄[€ò[Y[ù¬ô⁄]\›ÀàH⁄[ò‹õ€ö^ûò^ö[€öHH[ÿ\öXÿ[Y[ù»ZHëíU›]ò[õ»[ùõ»
+ê[[ò[Y[ùJàXÿÿ[ù»[¬ú›‹öX€À\ò⁄0ÍHö\‹€ô€õ»[H›\‹ÿH€X[ôNà
+äò€€YH[ùòH]ZH[ùõ»[à[[ò[Y[ù äãà0‚ô\õÀBõõ€àò\›KÇÇî]Y[»⁄H€€ùH[à[àY[ùHõ€à0ÍH€‹ÿH\õH[òHõÿŸK0Í
+äú]X[ô»H⁄HÿÿÿJäãà›ò]òH⁄H€€YÿBù[òHõ€HHõ€à⁄H⁄H‹õòHpÓN»]»[ô\›»H]Y[‹ù\»⁄H\ôHŸ€öHŸ][X[òKà[à‹ù\»⁄Bú⁄H€€ú›[H‹\‹€»õ€à⁄H‹ùHY]õ»YHõÿ⁄H⁄H⁄Hö\⁄][õ»[òHõ€H	ÿ[õõ»8†%H[[ôÿHBòò\›KÇÇîô\›[õ»
+äú⁄[ô€€HHõ€à[à\ûõ»‹ù\ äéàYHõÿ⁄H€›»[â⁄[ù\›^ö[€ôH€€õ»ôHöY⁄H\Çò\úö]ò\ôHHYH‹›KHH]Y[[ù»	⁄[ù\›^ö[€ôH€‹›HpÓHH]X[ù»ö\‹\õZXKÇÇëHô\›[õ»ô[Y[ùK⁄H0ÍH€‹ÿH⁄H€€ùH]ùô\õŒà⁄[\‹ùõ€àHô\‹›[âÿ[òH‹ùH[à]Bõ	ÿ\Xÿ^ö[€ôK0Í⁄pË\ÿ⁄]HYHõ€HHYH€€[Z]òY⁄[€ô]õ€KH⁄YSY[ùU\›Hõ€Z[òH\‹›Bö[ùôXŸHH[Z]\ú⁄HH€€ù\õKÇÇãKKBÇà»»åçãLKLM
+ŒJH8†%[õŸ‹ò[[XH]\úòH›[ÿ[[ô\ö[¬Çä∞™”X[òÿH[à€€X[ô»\àÿ[ò\ôHHÿ\öXÿ\ôH[X[õ»H[[ò[Y[ùÀYŸ⁄][ô⁄[»0Î€›»[àXÿŸ[ù¬ò€€‹ò]À∞Æ ÇÇëö[õ»H]ZHHŸX⁄HŸ][X[ôH⁄H›]ò[õ»›X\ô\ôHH€‹úôYŸŸ\ôKHõ€à[ô]ò[õ»Hô\‹›[òH\ùKÇë\ò[õ»[à€€ùŒà⁄H\ö]ò[õÀ⁄HŸõŸ€X]ò[õÀ⁄H⁄]Y]òHHY⁄[òHHõ€àô\›]òHöY[ùKà[⁄H\òBùõ€]»8†%
+äõöY[ùH[õŸ‹ò[[XH0ÍY[[‹ö^ûò] äãŸX⁄HŸ][X[ôH⁄HöXÿ[€€[õ»H]X]õ»ù[Y\öHBôYH]KY0Í\ÿ][Y[ùH]Y[»⁄Hô[ôH[ôYYòX⁄»\›[ù[ô[»H‹ò]Z]»8†%XH\ÿ⁄X]òH[úõŸ‹ò[[XH[à[òHô]ö[òNàô[»HôY\ôK[ù][H[X\ùY0ÎX][òKÇÇêY\‹€»[àõ›€ôH[àõ€ô»[Hÿ\ùH[HŸ][X[òHHÿ‹ö]ôH[àYŸ[ôKà]ô[ù[õ»öY⁄Hô\ôHBò[õôY‹Ÿ\‹⁄[€úÿà‹‹›Xö[Hô[	ŸY]‹à[HŸ][X[òKÿ[òŸ[Xö[KHöX⁄]YXö[HH[Çò[[ò[Y[ù»⁄H\úö]òHH›ò]òKÇÇà»»»H€€€õòH\⁄\›H\à›\àô[Y\ôHYHõ€BÇòéYŸ⁄][ôŸH[õôY‹Ÿ\‹⁄[€úÀõXX‹õ◊ÿﬁX€W⁄Yà0‚H\ùH⁄Hò[HH[òHÿ‹ö]ô\ôK\ò⁄0ÍHõ€à0Íõ›ùöXHH\ò⁄0ÍHŸ[ûòHHZH[€€X[ô»0Í[òHò\€KÇÇï[àõ›€ôH⁄Hÿ‹ö]ôHŸ\‹ÿ[ùHöY⁄H[àYŸ[ôH
+äùô\ú∞Ëô[]]»pÓHH[òHõ€Jäéà‹»]ô\à‹‹›]¬õHÿ\òK‹»[à0™›õ‹ÆÀ»Ÿ[\XŸ[Y[ùH\ò⁄0ÍH[õ»õ€àöX€‹ôHH]ô\õ»⁄pËò]ÀàŸ[ûòBù[â€‹öY⁄[ôH›[HöYÿHHŸX€€ôHô\‹⁄[€ôHYŸ⁄][ôŸHŸ\‹ÿ[ùHŸY]HXÿÿ[ù»[HŸ\‹ÿ[ùHHö[XKBõ	ÿ]]H⁄Hö]õ›òH	ÿYŸ[ôH‹XH
+äúŸ[ûòHô\‹›[à[Ÿ»H\›[ô›Y\ôHHôXÿ⁄YH[Hù[›ôJäãÇîÿ‹ö]H	€‹öY⁄[ôKö\ÿ[ò\ôHù[€\ôH€‹›]Z\ôNà⁄H€€€õ»HŸY]HH
+ú]Y\› àõÿÿ€»⁄Hõ€Çú€€õ»[ò€‹òH\‹ÿ]KH⁄Hö\ÿ‹ö]õ€õÀÇÇïôHÿŸ[H[ùõ»]Y[H€€€õòK]H\à»›\‹€»[›]õŒÇÇãH
+äï[òH€€€õòKõ€à[àõYÀääà0™’öY[ôHH[àõŸ‹ò[[XpÆ»õ€àò\›NàŸ\ùôHÿ\\ôHH
+ú]X[Jã[ö[Y[ùBàö\ÿ‹ö]ô\ôH[àõÿÿ€»ÿ[òŸ[\ôXòôHHŸY]HH[à[õÀÇãH
+äòïS\à]HH[ôJäã⁄H€€õ»HXYŸ⁄[‹ò[ûòKà[òHŸY]Hÿ‹ö]HHX[õ»»XÿŸ]]H[Bàõ‹‹›HŸ][X[ò[Hõ€àöY[ôHHô\‹›[àõÿÿ€»Hõ€à]ôH‹\ö\ôH]X[ô»[àõÿÿ€»⁄Hö\ÿ‹ö]ôKÇãH
+äò”àSUH—UïSõ€à–T––QXääà⁄]Y\ôH[àõÿÿ€»õ€àpÏàŸ€Y\ôH[	ÿYŸ[ôHHŸY]Bà⁄H	ÿ]]HH⁄pË]ò[ùKàô\›[õÀH€Y]€õ»€€[ù»H\‹Ÿ\ôHöX€€ôX⁄Xö[H[õÿÿ€»8†%⁄H0ÍàôX⁄\ÿ[Y[ùH€‹ÿHù[€\ôH0™⁄[õŸ‹ò[[XH0Íö[ö]ÆÀÇÇääî€€»HŸŸ⁄H[à]ò[ùKääàHö\ÿ‹ö]\òHõ€àÿÿÿH[\‹ÿ]Œà[òHŸY]HHôHŸ][X[ôHòH0Íú›‹öXKHH›‹öXHõ€à⁄Hö\ÿ‹ö]ôH\ò⁄0ÍH0Íÿ[XöX]»[X[õÀÇÇà»»»[ô\›»0ÍòY^ö[€ôKH[òH€‹ÿHHõ€à\ô\ôBÇò[õôY‹Ÿ\‹⁄[€úÿ0ÍX]H8†%‹‹ù]K€KZ[ù]Kõ›H8†%H[à[õôY^Xõ€à»0Íà‹ùBúö\]]KY]öK\‹€»[⁄[€Y]õÀôX›\\õÀ›^ö[€öH\õﬁ[à‹ô[ôHHÿ\òKà]Y[»⁄Hõ€à[ùòBö[à[òH€€€õòH[ùòHô[H
+äõõ›JäãHHõ›H
+äúö]\ÿHH›\‹ŸH⁄X]öHHY\‹ÿYŸ⁄[»[HY⁄[òH[úõŸ‹ò[[XJäãàõ€à\àö\‹\õZX\ôNà\ò⁄0ÍHH›\‹ÿHŸY]H]H›[õŸ‹ò[[XHH]H›[ÿ[[ô\ö[¬ô]ôH\ôHH›\‹ÿHY[ùXÿH€‹ÿKàYHúò\⁄Hÿ‹ö]HHX[õ»ô[»›\‹€»[€Y[ù»ô\›[õ»Y›X[H\Çù[òHŸ][X[òHH⁄H]ô\ô€€õÀH	ÿ]]H⁄Hõ›òHYH\ÿ‹ö^ö[€öH[»›\‹€»X\ùY0ÎÇÇîö\‹€»H⁄[‹õõ»Hÿ\òHõ€à]\úò[õŒàõ€à€€õ»ŸY]HHò\ôKH[òHöYÿH0™‹ö\‹€Æ»[àYŸ[ôH⁄Bò€€\‹ùH€€YH[à[\Y€õÀÇÇääî]Y[»⁄Hõ€à⁄HòKHõ‹‹⁄]ŒääàHŸY]Hô\›HX]H[ò⁄H[àYŸ[ôKàHö\]]H[à[òBùXô[H›ù]\ò]H€€õ»[[ù»ÀåH[òX⁄€Ÿ»8†%Y0Í[õÿÿ€»⁄HY[ôHô\õYH[ò⁄HBúö\õŸ‹ò[[X^ö[€ôHY]]òH
+Àå HH[ÿ[»H\‹€»[ëíU
+Àç
+Kà‹ù\ôH[õŸ‹ò[[XH›[òÿ[[ô\ö[»õ€à»ÿõÿÿÿHHõ€àö[ôŸHHò\õÀÇÇà»»»[\›»[õ›€ôHXŸH⁄H⁄HpÏàö\ô[Y\ôBÇä∞™‘ô[ZHHù[›õ»‹»[òH[ŸYöXÿNà€‹›]Z\ÿŸH]Y[»⁄H]ô]òHÿ‹ö]»ö[XK∞Æ à[àõ›€ôH⁄BúŸ[XúòHYŸ⁄][ôŸ\ôH⁄Hô[YH[òHõ€H€€KH⁄H⁄H€‹úôYŸŸH[õŸ‹ò[[XHHõ€à»⁄H‹ùHpÓH[ÇòYŸ[ôH\ò⁄0ÍH⁄HH]\òH[‹[€ôKàHõ‹öY]0ËX€öXÿH⁄HXòöX[[»\[òH€‹›ùZ]»õ€àŸ\ùôHBõöY[ùHŸH	›[öXÿH\ú€€òH⁄H]ôHöY\úŸ[ôHõ€àÿH⁄H…ÍÇÇî›H
+äö[àõ€ô»[Hÿ\ùJäã‹»HúôXÿŸKHõ€à[à⁄[XNà0Í	›[[XH€‹ÿH⁄H⁄HòH]ZK‹»]ô\ÇúŸõŸ€X]»H€‹úô]Àà[à€€X[ô»⁄Hÿ‹ö]ôHŸ\‹ÿ[ùHöY⁄KY\‹€»ö[XHH›X\ô\õK⁄Hô[YH\ÇúÿòY€[ÀÇÇà»»»HHõ›òH⁄H€€ùBÇòTõŸ‹ò[[YS[ô”€ïPÿ[[ô\ï\›õ€àô\öYöXÿH⁄Hÿ[ò\ôHÿ‹ö]òH[HöY⁄H8†%]Y[»ÿ\ôXòôBùô\õ»[ò⁄Hô[Hô\ú⁄[€ôH⁄HòY‹XH	ÿYŸ[ôKàô\öYöXÿH⁄H
+äúÿ[ò\ôHYHõ€H⁄X[ZHBòÿ[òŸ[^ö[€ôH›[HöY⁄HX\òÿ]H€€à]Y[	⁄YHõÿÿ€ äàö[XHHö\ÿ‹ö]ô\ôKà0‚	›[öXÿH\‹Ÿ\ûö[€ôBò⁄Hò[\ÿŸHŸH]X[›[õÀ[à⁄[‹õõÀŸ€Y\‹ŸHH€€€õòH\ò⁄0ÍH0™›[ù»0ÍŸ[\ôHù[pÆÀÇÇòé0Í›]H\Xÿ]H›H[à‹›‹ôT‘Sô\õ»ö[XH[€€[Z]€€YHéàHéŒà[ö[ò€€»öYö]]H[Çòõÿÿ€»[ô\⁄\›[ùKÿ[òŸ[\ôH[õÿÿ€»\ÿ⁄XHHŸY]H[‹õ»‹›»€Yÿ[ô€KHŸY]Hÿ‹ö]BòHX[õ»õ€à⁄HXÿ€‹ôŸHHöY[ùKHH]\òH[ö\ÿ[ò]YŸ⁄[»\ÿH	⁄[ôXŸH\ûöX[KÇÇãKKBÇà»»åçãLKLM
+
+H8†%HŸ][X[òH]ô[ùH[òHö[HHõÿÿ⁄KHHò\úòH[àò\‹€»\ôH[ÿ[[ô\ö[¬Çî]X]õ»öX⁄Y\›H[H›\‹ÿHŸ\òKH€€õ»[òH€‹ÿH€€Nà
+äúô[ô\ôHHŸ][X[òH[à‹›»›ôH⁄BùÿÿÿJäã[ùôXŸHH[òH\›HHYŸŸ\ôKÇÇà»»»H\›Hô\ùXÿ[H\òHÿ€€[ŸKH⁄Hÿ\]òH\ò⁄0ÍBÇä∞™–[ûöX⁄0ÍHHŸY]H[àô\ùXÿ[HH‹‹›\ôH
+ÿ€€[Ÿ HY]HZHõÿÿ⁄H‹ö^ûõ€ù[H€€YH[à€YKò€€€€X[ô»\à‹‹›\ôHH⁄[ô€€HX€€ôHY€H[[ò[Y[ùHôZHò\öH⁄[‹õöK∞Æ ÇÇîŸ]HöY⁄H[H[òHŸY]H	›[òH€€õ»[õ»ÿ⁄\õ[»HY^ûõ»›H[à[Yõ€õÀà‹ù\ôH[[ô€»[úÿXò]»[Y\ò€€Y0Îõ€]òH\ôH
+äùò\ÿ⁄[ò\ôH€ôH[õ‹ô»H\‹]\ôH⁄HHY⁄[òHÿ€‹úô\‹ŸHBú€€Jäã€€à[]»\ŸŸ⁄X]»HHŸY]H[ùö\⁄Xö[H€›»H\‹€Àà[àŸ]H€€€õôH[òY⁄]»0Íõ[ô€»YHŸ[ù[Y]öHH]HH⁄[‹õöH€€õ»Ÿ[\ôH€›	€ÿÿ⁄[ÀÇÇ∞‚H›\‹ÿHõ‹õXH[H›ö\ÿ⁄XH[H€YKHõ‹‹⁄]Œà⁄H›X\ôHHŸ][X[òHH›X\ôH⁄pË€‹Îù[òHõ€H[⁄[‹õõÀHYH\ŸY€öH]ô\ú⁄H[H›\‹ÿHŸ][X[òH€€õ»YHŸ][X[ôHH[\\ò\ôKÇî]Y[H0ÍHYŸŸ\ôK]Y\›HHÿÿÿ\ôH8†%
+äöY[ùX⁄HHôY\ú⁄K]ô\úŸH[à€‹ÿH›XÿŸYH]X[ô»⁄H⁄Bò\ŸŸ⁄XH[] äãÇÇääìH€€€õôHõ€à€€õ»Ÿ[\ôHŸ]KääàH‹öY€XH\ùHHŸŸ⁄H
+[òHX⁄\⁄[€ôHôXÿ⁄XHH[ò€‹òBô⁄]\›Nà]ZH⁄HõŸ‹ò[[XKH[àX\ùY0Î\‹ÿ]»õ€à⁄H‹‹›HpÓJK]Z[ôHH€Y[öXÿHŸHôHôYH[òBú€€Kà‹öYX]]ÀYõ›Œà€€[[ò€€à‹öYX]]ÀX€€[[úŒàZ[õX^
+YúäXàH€€€õôHö[X\›H⁄Bô]öY€õ»H\ô⁄^ûòK[ùôXŸHHŸZH€‹ú⁄YHù[›HH\›òKÇÇà»»»Hÿ⁄YH\ÿ€€õ»[H€€€õòBÇï[òH€€€õòH\ôÿH[àŸ][[»Hÿ⁄\õ[»õ€àpÏà€€ù[ô\ôHH[ô[òHZH⁄[‹õöHH]X]õ»õ›€öNÇúÿ\ôXòôH[òH\õ€H\àöYÿKà]Z[ôHHÿ⁄YHHŸ€öHŸY]H0ÍÿŸ\ÿH
+äú€›»H‹öY€XJäã\ôÿBú]X[ù»Hÿ\ùKH[Ÿ\ò⁄[»\‹ÓH0Í	Ÿ]X⁄]H⁄HH\ôKÇÇëYH€‹ŸH€€õ»ÿ[XöX]H[ú⁄Y[YKHô\‹›[òH[HYH0Í€‹€Y]XÿNÇÇãH
+äò
+ÿHõ€àòääàô[HöYÿHô\ùXÿ[HŸ€öHÿ\Ÿ[HH‹[ùH›]òH[ùõ»Hõ‹öXHŸY]Kà]Z[ôHòõ€à›]òHòYŸ⁄][ôŸ\ôH[õÀàY\‹€»Hÿ⁄YH€€õ»]H€‹ô[Nà€€àò\ö\õôH[òBà]úôXòôH\\ù»
+äò[ò⁄H]H]Y[H‹»HZJäãà	ÿYXXŸ[ûòH0Í⁄pÏà⁄Hô[ôH€‹úô]»
+ÿBàYŸ[ôQ‹ö\⁄YU\›HY[ôHô\õXKÇãH
+äìH[ô[òH⁄Hö]õ›òH\àYääà»ÿ‹ö\⁄H[ô]òH[[ôX]Hÿ[\»ò\ÿ€‹›»H[ô[òHBàõ›ò]òHÿ[[ô»[HŸY]N»Y\‹€»›[õõ»[àYH[ùH€ù[öH[ÿ›[Y[ù»H	›[öXÿH€‹ÿH⁄Bà[õõ»[à€€][ôH0Í	⁄YàŸ[ûòKHYH]úôXòô\õ»]»YH⁄[‹õöH]ô\ú⁄HH]úôXòôHö[ù»]Y[»⁄Bà[Ÿ\ùô\àYŸŸH\à[[[Àà›\‹ÿHòY⁄[€ôH\à›ZH	ÿ\ÿ€€]‹ôH[	⁄[ùö[»0Í\‹ÿ]»›[àÿ›[Y[ùŒà\ù[ô»H€›»H‹öY€XK[à[ùö[»õ€à\‹ÿHpÓH\àòYŸ[ôK]ŸYZÿÿ[[ôÀÇÇà»»»[àŸ\ò⁄[ÀYHŸ\›BÇä∞™’Ÿ€H[[öHH‹‹›[Y[ù»HY]H[àXÿ€€»ô[Z[ô\àùÿÿÿHHò\ÿ⁄[òHHX€€ôH\à‹‹›\ôBô€H[[ò[Y[ùHã∞Æ ÇÇìHô\ÿH\òH[à[[Y[ù»H\ùHõ‹ö[»\àõ€à›ô\à\›[ô›Y\ôHöY[ùNà⁄Hò\ÿ⁄[ò]òHH0ÎH⁄Bùÿÿÿ]òH[ô\›»8†%Y\òHHôY€€HHö[XK
+∞™⁄H€€X[ôH\à‹‹›\ôHH⁄[‹õöH]õ€õ»›\ôHH\›òBõõ€àH⁄[ö\›òpÆ ãà[à€€€õòH]Y[HŸ\\ò^ö[€ôH€‹›]òHpÓHH]X[ù»ô[ô\‹ŸNàYHô\úÿY€HBú]Z[ôX⁄H^[[õ»€›»	ÿ[õÀH[òHŸ][X[òH⁄HŸ[Xúò]òHò]HH[ù[öH[ùôXŸH⁄HBò[[ò[Y[ùKÇÇêY\‹€»[Ÿ\ò⁄[»òH]HHYKH
+äòHŸ\\ò\õH0Í]X[ù»[]»⁄H][›ôJäãõ€à]X[ù»ô\›Bôô\õ[ÀàH€Ÿ€XHHõ€à[[\Œà[òHô\‹⁄[€ôH[ôÿH⁄H\ôH‹»Y^ûõ»ŸX€€ô»⁄Hõ›òH[òHõ€HBú⁄Hõ€àH⁄H\‹]HpÓKY[ùôH0™‹ŸHH‹‹›H›ZHò\ÿ⁄[ò[ôÆ»0ÍHôY€€H⁄HŸ€öH\›Búö[‹ô[òXö[HH[Yõ€õ»\ÿH⁄pË8†%H⁄H€€õ‹ÿŸHŸ[ûòH[\\ò\õKàŸZH^[\ò⁄0ÍH[à]»\ŸŸ⁄X]¬ú›H[àô]õ»õ€à›HXZH[]»ô\õ[ÀÇÇëYH€‹ŸH⁄HŸ[ûòH]Y\›»ÿ[Xö[»õ€à\⁄\›]ò[õŒÇÇãH
+äí[€X⁄»òH[ô€⁄X]Àääà[Ÿ\ò⁄[»0Í[àXô[õ‹èòHH‹[ù\ôHHÿ\Ÿ[Hõ€à0Í[à⁄[ù\ù\XH[€X⁄»⁄H»ŸY›YKàŸ[ûòHô\õX\õ»8†%[àÿ]\òK\ò⁄0ÍH[úõ›‹Ÿ\à»€€úŸY€òBà[	Ÿ]X⁄]Hö[XHHò\õ»ö\ÿ[\ôH8†%Ÿ€öH‹‹›[Y[ù»]úôXòôH[ò⁄H\\ù»Hÿ⁄YH[BàŸY]H\[òH‹‹›]KÇãH
+äò›X⁄XX›[€éàõ€ôX›[Ÿ\ò⁄[»H€€»0ÎääàŸ[ûòK[úõ›‹Ÿ\à⁄Hô[ôH[[›ö[Y[ù»\Çàÿ€‹úô\ôHH›H[à[Yõ€õ»[ò\ÿ⁄[ò[Y[ù»õ€à\ùHXZN»Y\‹€»›[H€€€õòKHŸ][X[òBà]ô[ù\ôXòôH[òHõ€òH[‹ùH\à»ÿ€‹úö[Y[ùÀÇÇëH[õ€Y[[‹öXK\ò⁄0ÍH
+äù[àŸ\ò⁄[»⁄H⁄Hò\ÿ⁄[òHõ€àHpÓHöY[ùHY‹‹€»⁄H»XÿJäéà[òBôù[ûö[€ôH⁄Hõ€à⁄HôYHõ€à\⁄\›KY0Í\ÿ][Y[ùH]Y[»⁄HH[[öHXŸ]ò[õ»ö[XHŸ[ûòBú\õ\ôKÇÇà»»»[à
+ÿ›HŸ€öH⁄[‹õõ¬Çä∞™”Ÿ€öH⁄[‹õõ»HX€€òH
+»\àõŸ‹ò[[X\ôHX[ùX[Y[ùH[à[[ò[Y[ùÀ∞Æ à‹ùH›ôH‹ùHHÿ\Ÿ[Bô[ÿ[[ô\ö[»]ZH€‹òK€€à[⁄[‹õõ»⁄pË[ùõŒà
+äö[[Ÿ[»X[ùX[H0Í[õ»€€ äãHö]ôH›Bò‹õŸ‹ò[[X^ö[€ôXH]X[ô»HY⁄[òH⁄H0Í]ö\ÿH[àYKàYH[Ÿ[H\àÿ‹ö]ô\ôHH›\‹ÿHöYÿH€€õ¬ôYH‹›H[à›ZHYŸ⁄][ôŸ\ôH[àÿ[\ÀH[ŸX€€ô»»⁄Hÿ€‹ôKàõ€à›ZH⁄[‹õöH\‹ÿ]Nà[	⁄[ôY]õ¬õõ€à⁄HõŸ‹ò[[XKH[à€€X[ô»⁄HöYö]]HŸ€öHô\‹⁄[€ôH0ÍYŸ⁄[»Hô\‹›[à€€X[ôÀÇÇà»»»HYH€€X[ôHX[ùX[H[ùò[õ»ô[Hÿ\ùH[HŸ][X[òBÇä∞™‘]Y\›HYH€€X[ôH[ô€ÿò[H[ùõ»[õﬁõŸ‹ò[[XHŸ][X[ò[K[àYHZ[öHõﬁH[òHöYÿK∞Æ ÇÇî›]ò[õ»€›»HŸ][X[òKYHö\]XYöH\ô⁄H]X[ù»Hÿ\ùHô\ôKHHòY⁄[€ôH\à›ZH›]ò[õ»0Îô\òH⁄]\›H8†%⁄Hÿ‹ö]ôHHX[õ»[⁄[‹õõ»⁄Hô[H›ö\ÿ⁄XH0Íö[X\›»Ÿ[ûòH‹[ùK]Z[ôH[€€X[ô¬ùòH›ôH⁄HôYH[ùX€Àà[‹›»⁄]\›À\∞Ïã\òH[ò€‹òHpÓHöX⁄[õŒà
+äô[ùõ äà]Y[Hÿ\ùKàYBúö\]XYöH[HZ\›\òHH[òHŸ^ö[€ôK[àY^ûõ»[HY⁄[òK⁄HYŸŸ]ò[õ»€€YHYHŸ^ö[€öH[ùôXŸH⁄Bò€€YHYH€€X[ôH[HŸ^ö[€ôH€‹òH8†%HúòHHŸ][X[òHH	›[[XHŸ\‹⁄[€ôH…Ÿ\òH[õ»ÿ⁄\õ[»Búÿÿ]ò[ÿ\ôKÇÇí[àõ€ô»[Hÿ\ùHHõ€à[à⁄[XNàHÿ\ùHö\‹€ôHH0™ÿ⁄H€‹ÿH]õ»ò\ôpÆÀHÿ‹ö]ô\ôHHX[õ»[òBúŸY]H⁄H…Í⁄pË›]H⁄HòH
+äô‹ äà]ô\à›X\ô]ÀÇÇääìHÿ\ùHH\ú€»H›XH€€ô^ö[€ôJäãY0Í[òH€€úŸY›Y[ûòHHõ€à[òH[Y[ùXÿ[ûòKà…Ÿ\òH[ÇòöYò\ò⁄0ÍH[òHÿ\ùHŸ[ûòHöY[ùHH\ôH0Í[òHÿÿ]€Hù[›H[à⁄[XH[HY⁄[òN»Y\‹€»‹ùBõH›ö\ÿ⁄XHZHŸ]H⁄[‹õöHHHYH€€X[ôHX[ùX[K⁄[Íõ‹ö[»]Y[»H›ZHHö\€Ÿ€õ»⁄Hõ€ÇöH[ò€‹òHöY[ùH8†%⁄H\òH	›[öX€»ÿ\€»[à›ZHHôXÿ⁄XH€€ô^ö[€ôHHòXŸ]òH‹\ö\ôKÇÇà»»»[X[ùXúö[»\ÿ⁄XHHò\úòH[ÿ[[ô\ö[¬Çä∞™‘€‹›]Z\ÿ⁄HX€€òHX[ùXúö[»€€àX€€òHÿ[[ô\ö[»⁄H\ôHHŸ^ö[€ôHò]]ö]0ËõŸ‹ò[[X]Hà€€Çùö\›H›Hÿ[[ô\ö[»HY]‹à[HŸ][X[òH‹ö^ûõ€ù[Kô[Hò\úòH[ôô\ö[‹ôK∞Æ ÇÇì»€›\òH[Hÿ⁄YH[\›òHY\ò[õ»[ùò]H€€à[òHòY⁄[€ôHù[€òNà€€õ»HY]0Ëô[	ÿ\Xÿ^ö[€ôH⁄H⁄H\ÿH[àYYKHö[XH⁄H\úö]ò]òH€€»[ÿ\‹Ÿ]Àà
+äî]Y[»⁄H0Íÿ[XöX]¬∞Í€‹ÿH…Í[	ÿ[òH\ùKääà‹[õôYY\‹€»0Í[ÿ[[ô\ö[»[Y\ŸHpÓHHŸ][X[òH€€YHŸ]Bòõÿÿ⁄HHÿÿÿ\ôK€€à[à
+ÿ›HŸ€öH⁄[‹õõŒà0ÍHY⁄[òH⁄H⁄H\ôHpÓHõ€H[⁄[‹õõ»H	›[öXÿBö[à›ZH⁄H[ŸYöXÿH]X[€‹ÿHŸ[ûòH\‹ÿ\ôHH[âÿ[òKàHÿ⁄YHô\›[õ»ô[ÿ\‹Ÿ]À›ôH⁄H\úö]òBú]X[ô»⁄HòH[à[\›òH8†%[òHõ€Kõ€àŸ€öHõ€H⁄H⁄H›X\ôHHŸ][X[òKÇÇí[\ŸY€õ»0ÍöXÿ[ÿ]»[ÿ[\[€ôHX[ô]»8†%ÿ[[ô\ö[»€€à	€‹õ€Ÿ⁄[»\ŸŸ⁄X]»ô[	ÿ[ô€€»[Çòò\‹€»H\›òKH[€€ù‹õõ»⁄H⁄H[ù\úõ€\H›ôH	€‹õ€Ÿ⁄[»[ùòKàŸ[€Y]öXHHõ€àÿY€€XKXBääô›X\ô]H»›\‹€ äãHç^[H[àY^ûõ»[H[ôH]X]õ»X€€ôH[Hò\úòKÇÇà»»»ŸZH[ò⁄X[\KHôH€€õ»»›\‹€¬ÇåKà
+äòYúòõ€àÿŸ[ôH€›»[õ‹ö[»€€ù[ù]Àääà[Z[ö[[»[\X⁄]»HYúò0ÍZ[ãX€€ù[ùà]Z[ôHH\õ€H0™‘íT‘”Æ»[ùõ»H[òH€€€õòHù[›H[ô]òH]HH€€€õôH\ô⁄H]X[ù»ZHBàH‹öY€XH\ÿ⁄]òH[Hÿ\ùNàŸ]H⁄[‹õöH\ŸY€ò]K⁄[ú]YHö\⁄Xö[Kà›\òNàZ[õX^
+YúäXÇàö\›»ô[ô[ôÀõ€àYŸŸ[ôÀÇåãà
+äòXô[»X\ô⁄[éàMúXòYŸ⁄][ôŸ]òH[Ÿ\ò⁄[Àääà[Ÿ\ò⁄[»0Í[àXô[òHHôY€€Bà€ÿò[HZH[Ÿ[H€HY]]òHô[ù\]X]õ»^[	ÿ\öXH]‹õõŒàYHŸY]H[»›\‹€»⁄[‹õõ¬à€ù[ôH[‹[»[ôXŸ\‹ÿ\ö[»HH€€€õòH[H[à\ûõ»HpÓKàõ€à⁄HôYH€€YH[à\úõ‹ôK⁄BàôYH€€YH0™›[à…»‹^öX]Æ»8†%Y0ÍH›\‹ÿHò[ZY€XH[ò\ä
+X[ùõ»[òH›\›€Hõ‹\ùNÇàù[H⁄Hõ€\KŸ[\XŸ[Y[ùH0ÍÿòY€X]Ààõ›ò]»Z\›\ò[ô»[”K‹»⁄H	€ÿÿ⁄[»]ô]òH]¬à€€»0™ÿ…Íõ‹»‹^ö[ÆÀÇåÀà
+äí[[Ÿ[»ÿòY€X]ÀääàHö[XH›\›\òH[ò\ÿ⁄[ò[Y[ù»›HYH\‹⁄H0Íö[ö]Hô[[Ÿ[»[BàŸ][X[òH
+äúõ‹‹›Jäã⁄H0Í[ò€‹òH[òH\›Hô\ùXÿ[HH[›ZH€€[Y[ù»XŸHõ‹ö[»\ò⁄0ÍH[à[›ö[Y[ù»]\ò[Hõ€à]ôH€€ù\ôH0ÎàYH[Ÿ[H€€àH›\‹ÿHõ‹õXKH[òH€‹›]^ö[€ôHBà\›»⁄HHõ›ò]»[ö[[ÀÇçà
+äï[àX[ùõ»[à€€[Y[ùÀääà[òHõ›òHY€X]òH[õÿÿ€»‘‘»[Hö[XH‹òYôòH⁄]\ÿKH[à€€[Y[ù»⁄H‹YYÿH\ò⁄0ÍH[X\ô⁄[ôH[Xô[òòH^ûô\ò]»€€ùY[ôHXô[»X\ô⁄[éàããàXÇà0‚	⁄[ò⁄X[\»Hÿ\ÿK\àHX⁄[XHõ€KHŸ[\ôHô[H›\‹ÿH\ô^ö[€ôNà
+äö[€€[Y[ù»⁄Bà‹YYÿH[òH€‹ÿH0Í	›[öX€»‹›»[à›ZH]Y[H€‹ÿH]ôH\‹Ÿ\ôHõ€Z[ò]KääÇçKà
+äò€€ùZ[úÿùY»›H[òH⁄X]ôHHY\‹ÿYŸ⁄[Àääàò]ãú[ò0Í€‹ò]ùö\‹›]H[Hõ‹öXH[‹ùBà\ò⁄0ÍHHY⁄[òHHô\Ÿ[ù^ö[€ôHõ€Z[òH[ô[ôÀõò]ãú[úÿà›\‹ÿHò[ZY€XH[[ù»Hô[Bàõ‹õXHYŸ⁄[‹ôNà0Í[òHõ›òH⁄H€‹ùôY€XH[â äò\‹Ÿ[ûòJäã]Z[ôH[àò[€»‹⁄]]õ»õ€àòHò[\ôBàöY[ùK\ÿ⁄XH€€»€‹XH[‹ùHô[Xÿ⁄]ÀàYŸ⁄][ù»[à€€ôö[ôHH\õ€H8†%H€€à]Y[»€€õ¬à\ÿ⁄]H[ôH
+äú]X]õ äà⁄X]öH[‹ùH⁄H⁄Hò\ÿ€€ô]ò[õ»Y]õ»⁄X]öHpÓH[ô⁄Bà
+Ÿ\‹⁄[€ãúŸ]úÿ]ôXY[ùKò€ÿX⁄[õôYúõ‹‹ŸKúô\›ŸYZÀöXY[ôÿ
+KÇçãà
+äìHô\ŸH\ò[õ»ôHH€€õ»]ô[ù]HYKääà]Y[H[	ÿYŸ[ôH›]òH[à€‹XH€€àHXúô\öXBà[Hÿ⁄YN»Ÿ€Y[ô€KHXúô\öXH0Íö[X\›HH€€H€€à[òH€‹XHY€H›\‹⁄H[ôX⁄Hò[‹öKÇàH€‹XH⁄H0ÍöX€€\‹›H€€àHŸ][X[òHõ‹‹›K⁄H0Í	ÿ[òH\›Hö[‹ô[òXö[Hö[X\›H8†%à[ìXúò\ûS‹ô\ï\›õ€à€‹ùôY€XH
+äò€€à⁄Jäà›H[à€‹XK€‹ùôY€XH⁄Hõ€à⁄H⁄XH[òBàŸX€€ôH€‹XKÇÇãKKBÇà»»åçãLKLM
+JH8†%Hÿ\òHö[XHH]ÀH[ÿ[[ô\ö[»⁄H[‹›òH]HH]BÇî]X]õ»€‹úô^ö[€öH\úö]ò]H›X\ô[ô»Hÿ⁄\õX]KHôHöY›X\ô[õ»H›\‹ÿH€‹ÿNà
+äúô[ô\ôBö[\‹‹⁄Xö[Hõ€àôY\ôH⁄pÏà⁄H€€ùJäãÇÇà»»»[
+ÿô\›]òH[ôY]õ»H[òHŸY]BÇä∞™‘‹‹›[ô»[òHŸY]H[
+»⁄H‹‹›K]ôHö[X[ô\ôHö\‹€»€›À∞Æ àõ€à\òH[
+ÿH][›ô\ú⁄Nà\òHBúŸY]HHÿÿ]ò[ÿ\õÀà[ö[\ÿ⁄[»òXŸ]òH\[ô⁄[H[
+ÿ0Í	›[[[»[[Y[ù»[⁄[‹õõÀú]Z[ôH[òHŸY]H\ÿ⁄X]HÿY\ôHö[ö]òH
+äô‹ äàHZKÇÇí[õŸ€[»H›[Hõ€à›]òHö[YYX\ôHH€€ŒàX\ô⁄[ã]‹à]]ÿ‹[ôŸH[
+ÿ[àò\‹€»XHõ€à¬úö[Y]H[à€ŸH[	€‹ô[ôH[ÿ›[Y[ùÀH‹ô\ò]úôXòôHŸ\\ò]»‹ô[ôHö\⁄]õ»H‹ô[ôH[ôÿ›[Y[ù»
+äúõ‹ö[»ô[[Ÿ[»⁄H‹‹›H[[Y[ùHô[ÿ›[Y[ù äà8†%[\»H\ÿ[[ôX[Y[ù»⁄Bú⁄HYÿHYHõ€Kà[úŸ\ùôYõ‹ôX€€àöYô\ö[Y[ù»ù[»⁄H€€\‹ùH€€YH\[ô⁄[]Z[ôHBô⁄[‹õöH\‹ÿ]K⁄H[
+ÿõ€àŸH	⁄[õõÀ€€ù[ùX[õ»Hù[ûö[€ò\ôHŸ[ûòH[àò[[»[àpÓKÇÇïô\öYöXÿ]»ò\ÿ⁄[ò[ô»]ùô\õŒàY⁄[òHô\ÿK\öúÿÿ\öXÿ]À]ô[ùH[ù]‹ôH⁄[ù]^ûò]KBõ	€‹ô[ôH[⁄[›ôY0Î]»[”H‹»[ö[\ÿ⁄[Àà0‚Hö[XHõ€H⁄H[ò\ÿ⁄[ò[Y[ù»öY[ôBúõ›ò]»[ùôXŸH⁄H]ÀHò[HH[òH[ô\õ»€€YHY]Ÿ»8†%]Y\›»Yô]»[à[àYôàõ€à⁄HôYKÇÇà»»»[ÿ[\»H›ZH\[ôH]»Ÿ[Xúò]òH[àÿ[\»]X[[ú]YBÇä∞™—⁄[‹õõ»[Hÿ\òH]ôH\‹Ÿ\ôHö[XH[ôõ‹õX^ö[€ôHH[úŸ\ö\ôKY]öY[ûöX[H[à…»HpÓBò[ö[Y[ùHö\ÿ⁄X[[»⁄H[õ»õ€àH[úŸ\ö\ÿÿK∞Æ ÇÇìH]H›]òH€›»H\›Y€YH[H\ÿ⁄\[òHH]ô]òH	ÿ\‹]»HŸ€öH[õ»ÿ[\Œà[Çúô][ô€€»[àY^ûõ»H[òH€€€õòHHô][ô€€K€€à[ùõ»
+äù[àò[‹ôH⁄pËÿ‹ö] äãà[àò[‹ôH⁄pËúÿ‹ö]»0Íõ‹ö[»[ÿ\€»[à›ZH[àÿ[\»õ€à⁄HÿÿÿH8†%⁄HYŸŸH0™ÃL»X»åç∞ÆÀŸ[XúòH[òHö\‹‹›Kú⁄HòH]ò[ùH8†%Y0Í	›[öX€»ò[‹ôHH›ZH\ÿŸH]»[ô\›Œà]X[ùHŸ][X[ôH⁄H€€õÀ›ôHÿYH[ù\\ã]X[ù»pÏà[[ôÿ\ú⁄HHò\ŸKà
+äîÿòY€X\õHõ€à0Ë\úõ‹ôK0Ë[àõŸ‹ò[[XHÿòY€X]ÀääÇÇî]Z[ôHÿ[H[à⁄[XHH⁄Hô[ôH[òHÿÿ]€H›XK€€à[õ‹ô»[	ÿXÿŸ[ùÀà[àõ‹ô»H[òHòXÿ⁄XKõõ€à[à€€‹ôHY‹‹€»[\›Œà[õ‹ÿH]ZH[ùõ»ù[€\ôH0™‹ÿŸ[Æ»8†%0ÍH\›Y€XHXÿŸ\ÿK[òõ‹ô»[⁄[‹õõ»HŸŸ⁄H8†%H[ôŸ\ôH	Ÿ]X⁄]HH[àÿ[\»ù[›»\ôXòôH⁄HHö\‹‹›H…Í⁄pËÇìHÿÿ]€HXŸH0™‹]Y\›H\ùH€€ùpÆÀ[ÿ[\»ô\›H[àÿ[\ÀÇÇà»»»[õ€YH[Hÿ\òKH\ò⁄0ÍHõ€à0Í€€»[àõ€YBÇä∞™—HòZH[úŸ\ö\ôH[àõ€YH[Hÿ\òK∞Æ àHYHòY⁄[€öHHHŸX€€ôHò[HpÓH[Hö[XKàŸX⁄BúŸ][X[ôHô\ú€»0™”PTêU”êpÆ»€€õ»[à\Ÿ\ò⁄^ö[ÀŸX⁄HŸ][X[ôHô\ú€»0™”X\ò]€òHHô\õ€òpÆ»€€õ»[òBôÿ\òKàXH€‹ò]]Œà
+äù[àõ€YHpÓH[òH]H€€õ»[òH]HŸY€ò]Kääà\ô[ô»[õÿÿ€ÀHÿ\òBùöY[ôHÿ‹ö]H›H]]WŸ]ô[ùÿ]Z[ôH€€\\ôHô[ÿ[[ô\ö[»[Y\ŸKô[H›ö\ÿ⁄XH[BúŸ][X[òKô[õ€Y[[‹öXH€›»H\‹ÿHHôZHö\]XYöH[€ÿX⁄8†%Ÿ[ûòH⁄H	ÿ]]HHöXò]H[òBúŸX€€ôHõ€KÇÇ∞‚H›\‹ÿHöYÿHH›ZK[	ÿ[òH\ùK[ÿ[[ô\ö[»ŸôúôHHô\\ò\ôH[àX[õŒàö[XH[⁄\õ¬ô\⁄\›]òH[à[àô\ú€»€€ÀÇÇääî€€»ŸHõ€à\úö]òHH0Îääà⁄H[ùòH[HöYÿH[ÿ[[ô\ö[»‹ùH⁄pË	⁄Y[Hÿ\òKBúŸY€ò\õôH[òHŸX€€ôH€€à»›\‹€»⁄[‹õõ»ÿ\ôXòôHH›[H‹XH›[Y\ŸHHYHõ€ZH\àH›\‹ÿBô€Y[öXÿH8†%]Z[ôHH]Y[»[õ€YHõ€à⁄HöX⁄YYKY0Íÿ‹ö]»€‹òHô[ö\]XYõ»⁄HXŸH\Çú]X[Hÿ\òH⁄H›H€‹›ùY[ôÀÇÇääîŸHHÿ‹ö]\òHõ€àöY\ÿŸH[õÿÿ€»⁄H\ôH»›\‹€ äãŸ[ûòHÿ\òH€€Yÿ]Nà[õŸ‹ò[[XH0ÍBò€‹ÿH⁄H	ÿ]]HH⁄Y\›ÀH[òH]HŸY€ò]H⁄Hõ€à⁄H0Íÿ‹ö]Hõ€à0Í[òHòY⁄[€ôH\àõ€Çô\ô€Y[KÇÇà»»»[õ€Y[[‹öXH[‹›ò]òH[òH]H€€BÇä∞™ »[ôH[àÿ\€»⁄H⁄X[õ»pÓH]ô[ùH»ÿ\ôHõŸ‹ò[[X]N»€Xÿÿ[ô»[
+»\ôH]H€H]ô[ùBôö\‹ÿ]H[õ»€‹òH	ÿ[õ»€€à»›\‹€»õ‹õX]»H]Y[»[à€Y\YŸK∞Æ ÇÇê⁄HH[òHÿ\òHúòHôHŸ][X[ôHH[à\›úòH⁄[ú]YHõ€à]ô]òH[Ÿ»Hÿ\\õ»Ÿ[ûòH\ö\ôH[òÿ[[ô\ö[»[Y\ŸH8†%⁄[Íõ‹ö[»ô[ÿ\€»[à›ZH[õ€Y[[‹öXHŸ\ùôHHpÓKÇÇïôHÿŸ[KHô\‹›[òH0ÍH\‹]ŒÇÇãH
+äìHöYÿH0Í[àúò[[Y[ù»€€ äã\ÿ]»[Hö[XHHH]HH[ôKà
+∞™–€€à»›\‹€»õ‹õX]Æ à0ÍàHöX⁄Y\›KHYH€‹YH[»›\‹€»X\ö›\€€õ»YHõ‹õX]H⁄HúòH[àY\ŸH⁄H€€ZY€X[õ¬à€€[ùÀÇãH
+äìH[ô[òH0ÍXÿÿ[ù»[HöYÿKõ€à[ùõÀääàHöYÿH0Í[àOò8†%⁄HÿÿÿH\à€‹úôYŸŸ\ôH]Y[Bà]H8†%H[à]Z[œò[ùõ»[à€€Yÿ[Y[ù»õ€à0ÍX\ö›\ò[YŒà[úõ›‹Ÿ\à»‹‹›Hù[‹öHBà€€ÀH›ôH»‹‹›Hõ€à»X⁄YHô\‹›[õ»Hõ⁄KÇãH
+ä∞‚H›\‹ÿH[ô[òHH0™ŸH[ôH0Æ äàZH€€ù]‹öH[HŸ][X[òNà›\‹€»[[Y[ùÀ›\‹ŸBà€\‹⁄K›\‹€»ŸY€õÀà0‚⁄pË[Ÿ\›»⁄H⁄H€€õ‹ÿŸH[à]Y\›HY⁄[òKH]ZHõ€à⁄HöY\ŸY€òBàöY[ùH8†%⁄HXŸH€€»›ôH›KÇÇò\€€Z[ô”Ÿò›HXÿÿ[ù»Hô^Ÿòô[»›\‹€»ôX€‹ôH[à\›ô\öYöXÿH⁄H
+äõHõ‹‹⁄[XH⁄XHBúö[XH[Hõ‹‹⁄[YJäéà€€õ»H›\‹ÿH€X[ôKHYHö\‹‹›H]ô\úŸHÿ\ôXòô\õ»[òH]H⁄H€€\\ôBôYHõ€H»[òH⁄Hõ€à€€\\ôHYôò]ÀÇÇà»»»H]H⁄HYŸŸK[ùôXŸHH\‹Ÿ\ôHX⁄Yúò]BÇä∞™—õ‹õX]»⁄[‹õõ»
+ù[Y\õ HY\ŸH
+ÿ‹ö]»ì’àëP»àìPTààH€‹ÎöXJH[õõ»
+ù[Y\õ K∞Æ ÇÇë\òH”SKﬁ^^^XàôHù[Y\öHŸ\\ò]HHò\úôH⁄HYŸ€€õ»€€»‹»]ô\àX⁄\€»]X[HZHYHö[ZH0Íö[Y\ŸKH
+äù[âÿ\Xÿ^ö[€ôH\ÿ]H[àYH[ô›YHõ€àpÏà⁄YY\ôH]Y[HX⁄\⁄[€ôHH⁄H›X\ôJäéÇòLKÃL0Í	›[ôX⁄H›ÿúôH\à[à]‹ôHH	›[ôX⁄HH›ÿúôH\à	ÿ[õ»€€»\à€€ùô[ûö[€ôKBõH€€ùô[ûö[€ôHÿ[XöXH€€[Yõ€õÀÇÇìXZ]\ÿ€€»[àò]òHHõ€à€€à^]ò[úŸõ‹õXàH›\‹ÿH]X⁄]H€€\\ôH[àYHö\]XYöH€€àYBùõÿ⁄H\Ÿ‹òYöX⁄H]ô\úŸKH
+äò€€YH⁄Hÿ‹ö]ôH[òH]Hõ€à0Í[òHõ‹öY]0Ë[ö\]XYõ»[à›ZBòÿ\]HHö[ö\ôJäãà[Y]Ÿ»ô[ôHH[ô›XH[ùôXŸHHYŸŸ\õHH[òH€‹›[ùK\ò⁄0ÍH[õ€YH[õY\ŸH0Í	›[öXÿH\ùH[õ‹õX]»⁄Hÿ[XöXKÇÇãKKBÇà»»åçãLKLMH
+äH8†%YH€X[ôKH]HHYH\ò[õ»0™›[òHXô[H€€pÆ¬Çä∞™‘ö[][›öHúô\\òH[òHÿ\òHàH0ÎH[[ZH\ò⁄0ÍHHÿ[[ô\ö[»õ€àö\›[HY[[‹ö^ûò]¬õ	ÿ[[ò[Y[ù»õ€àõŸ‹ò[[X]»⁄H»ò]»Y\öHHö\›[H[H[ôH\ùKàH[[ZH\ò⁄0ÍHŸŸ⁄H¬úõŸ‹ò[[X]»⁄XHÿ[[Z[ò]H⁄H[\›òHXHZH[‹›òH€€»ÿ[[Z[ò]K∞Æ ÇÇìHYH€X[ôH[õõ»H›\‹ÿHõ‹õXKHò[HH[òHÿ‹ö]ô\õHö[XH[Hö\‹‹›Nà
+äù[àö\]XYõ¬õYŸŸ]òH[òH€‹ÿHHôH[‹›ò]òH[âÿ[òKHô\‹›[õ»ZHYHÿòY€X]òH8†%[‹›ò]ò[õ»Y[õ»H]Y[»⁄BõH€X[ôH⁄YY]òKääà€€õ»HYô]H⁄Hõ€à[õõ»\úõ‹ôHHõ€à⁄HôY€õ»ô[Yôéà⁄HôY€õ»€€¬òY‹‹€»H[òH⁄[‹õò]Hô\òK⁄H0Í[[›]õ»\à›ZHHHõ›ò]H	ÿ]]HHõ€àH›Z]KÇÇà»»»[ÿ[[ô\ö[»€€ù]òHHõŸ‹ò[[ZKõ€à€H[[ò[Y[ùBÇò[€ù
+
+XYŸŸ]òH€€»[õôY‹Ÿ\‹⁄[€úÿàH[\›òHH[ôY0Îõ€à\òH›]HõŸ‹ò[[X]H8†%\òBò\úö]ò]HH›ò]òH8†%]Z[ôHô\‹›[òHöYÿHHöY›X\ô]òHHHÿ\Ÿ[Hô\›]òHù[›KàHö\‹‹›H\òBùX€öXÿ[Y[ùH€‹úô]HH
+äö[ù][JäéàH›ö\ÿ⁄XH[H€YK	›[[XHŸ\‹⁄[€ôHH»›‹öX€¬õ[‹›ò]ò[õ»]H]Y[[ôY0ÎH€€»[ÿ[[ô\ö[»õÀÇÇìH€X[ôH⁄H[òHÿ\Ÿ[H[Y\ŸH⁄HŸ[ùHò\ôHõ€à0Í0™ÿ€‹ÿH]ô]õ»[àõŸ‹ò[[XpÆÀ0Í
+ä∞™‹]Y[⁄[‹õõ¬õZH€€õ»[[ò]Æ äãàY\‹€»€€ùHHŸY]HõŸ‹ò[[X]HpÓH€H[[ò[Y[ùHôY⁄\›ò]H⁄Hô\‹›[òBúŸY]HH⁄pË⁄]\€ÀÇÇääìH€›ò^ö[€ôH0Í]Y[H[H›ö\ÿ⁄XJäãHõ€à0Í€€[Ÿ]0Ëà[òHŸY]HõŸ‹ò[[X]H⁄H[Çò[[ò[Y[ù»H⁄]\€»0Í
+äù[òJäà€‹ÿH€€KH€€[X\ôHHYHXô[HŸ[ûòHŸ€Y\õHò\ôXòôH€€ù\ôBôYH[X\ùY0Î[ô]»€€YH›ô]òH8†%⁄[Í[⁄[‹õõ»pÓH€€][ôHH]Kà€‹ŸU€‹ö€›]ÿ\⁄\›]òH⁄pËú\àH›ö\ÿ⁄XN»\ÿ\õH]ZH0Í⁄pÏà⁄Hÿ\ò[ù\ÿŸH⁄HHYHö\]XYöH[H›\‹ÿHY⁄[òHõ€àXÿ[õ¬ôYHù[Y\öH]ô\ú⁄H›[»›\‹€»⁄[‹õõÀÇÇääí[⁄[‹õõ»ô\›H]Y[»[	ÿ]]Jäéà[à[[ò[Y[ù»[HåŒåÃHõ€XH0ÍH]Y[⁄[‹õõÀH]¬ö[àU»ÿ\ôXòôH[Hõ›H‹Àà]Y\›H\Xÿ^ö[€ôHH⁄pËYÿ]»]Y[H\ô]HYHõ€H8†%ô[ô‹òYöX€»ZHõ€[ZHHô[	€‹õ€Ÿ⁄[»8†%H[à\›HY[ôHô\õXH]ZKÇÇà»»»0™“[àõŸ‹ò[[XpÆ»[‹›ò]òHHö[XHŸY]H[H⁄[‹õò]BÇòô^
+
+XYŸŸ]òHôHöY⁄HHôHô\›]Z]òH[òKŸ]
+
+Xàõ€à0Í[àYô]»H€€\]^ûòNà
+ä∞™€ŸŸ⁄H8†%òÿ[[Z[ò]Hà€pÆ»0Í[òHúò\ŸH€€\]]Kääà⁄HYŸŸH€€YH
+õJàö\‹‹›H[H€X[ôH⁄H]Y[ö\]XYõ¬ú€ôKH⁄H]ô]òH[ò⁄HH[\›òH⁄H[ô]òHŸ[ûòH⁄HöY[ùH€Y[	ÿ]ô\‹ŸHöX€‹ô]Àà[òHö\‹‹›Bú\ûöX[H⁄HŸ[XúòH[ù\òH0ÍYŸ⁄[»Hô\‹›[òHö\‹‹›KÇÇä∞™‘pÓH]]ö]0ËõŸ‹ò[[X]Hô[H›\‹ÿH⁄[‹õò]Hò[õõ»€€ô[úÿ]H[à[òH⁄[ô€€H[€K∞Æ à[òBú[€HHõ€à[òH\àŸY]NàH[€H\õHH
+äù[à⁄[‹õõ äà8†%H[òH]K[à0™€ŸŸ⁄pÆÀ[à0™ŸúòHôBô⁄[‹õöpÆ»8†%H[⁄[‹õõ»⁄Hÿ‹ö]ôH[òHõ€H€€K€€à€›»[òHöYÿH\à\ÿ⁄\[òKàYHö\]XYöH⁄BôX€€õ»]HHYH0™€ŸŸ⁄pÆ»€€õ»YHõ€HH›\‹ÿH[ù\›^ö[€ôH\àÿ\\ôHH›\‹ÿH€‹ÿKÇÇääï[òH⁄[‹õò]Kõ€àHôHöY⁄H›XÿŸ\‹⁄]ôKääà[Y]Ÿ»ô[ôH[ö[[»⁄[‹õõ»⁄HH]X[€‹ÿHBù]HHŸY]H
+ôH]Y[⁄[‹õõ éàYH⁄[‹õöH[ùõ»[àö\]XYõ»⁄HôHõ€Z[òH[õ»ÿ\ôXòô\õ»ŸY]Bò]öXùZ]H[H]HÿòY€X]KÇÇääí[[Z]H[H]\òH0Í\‹ÿ]»HôHH⁄[ú]YJäãHHòY⁄[€ôH0Íÿ[XöX]H€€àZNàõ€à0ÍpÓB∞™‹]X[ùHŸHôH\ŸY€ò[õÆ»
+[òJK0Í]X[ùHŸY]HpÏà]ô\ôH[à⁄[‹õõ»ö[XH⁄HY€X\õôH[òH⁄HôYKÇê€‹úÿK[\›òHHÿ[[Z[ò]H€€õ»[òH⁄[‹õò]Hõ‹õX[KÇÇääì	€‹òH0ÍÿŸ\ÿHXÿÿ[ù»[H›XH\ÿ⁄\[òKääà›]òH[à⁄[XHXÿÿ[ù»[⁄[‹õõÀH€€àYHŸY]Bò]úôXòôHX⁄X\ò]»	€‹ò\ö[»[Hö[XH€‹òH]HHYKÇÇà»»»HHöYÿH0™‘ô\\òH[òHÿ\òpÆ»\ÿŸH[HŸ][X[òBÇë\òH[ùò]H€€à[òHòY⁄[€ôH⁄HôYŸŸH[ò€‹òNà
+∞™ÿ€‹ÿHòXÿ⁄[»]Y\›HŸ][X[òpÆ àH
+∞™Ÿ›ôHõŸ€[¬ò\úö]ò\ôpÆ à€€õ»YH€X[ôH]ô\úŸKHHŸX€€ôHõ€à[ô]òHXÿÿ[ù»[õ›€ôH⁄H⁄YYHHö[XKÇÇääî]Y[»⁄H0Íÿ[XöX]»0ÍHÿ\ùKääà\òH[òH\›HHYŸŸ\ôH€€àYH[ùö]H€‹òN»Y\‹€»0Í[ÇôY]‹à8†%Ÿ]Hõÿÿ⁄H⁄H⁄Hÿÿÿ[õÀ⁄Hò\ÿ⁄[ò[õ»H[õõ»Ÿ€ù[õ»[õ‹ö[»
+ÿ8†%H[à[à‹›¬ô›ôH⁄H]õ‹òH[òHöYÿH⁄H‹ùH[õ›ôH0Í	›[öXÿH€‹ÿH⁄Hõ€à⁄H›HòXŸ[ôÀàHö[XH€‹ÿH€›¬ö[]€»]ôH\ôH€€YH⁄H\ÿH]Y[»⁄H…Í€›ÀHY\‹€»0Í[õ€Y[[‹öXH[ò\ÿ⁄[ò[Y[ùÀÇÇìõ€à⁄H\ôHöY[ùNàHõÿŸH0Íô[ÿ\‹Ÿ]»€›»
+îX[õ»H[[ò[Y[ù»RJãH⁄HÿÿÿH[òHõ€HBú⁄HXZHpÓH8†%⁄H0Í\ÿ][Y[ùH[‹›»⁄]\›»\àZKàHõ›òH⁄HH€‹ùôY€X]òHõ€à0Í›]Bòÿ[òŸ[]HXH
+äô⁄\ò]JäéàY\‹€»ô\öYöXÿH⁄HHöYÿH⁄XH‹\ö]H[Hÿ\ùH
+ôJà⁄HH\›[ò^ö[€ôBõõ€à⁄XH‹\ö]H€€àZKà[ÿ\‹Ÿ]»0Í	›[öXÿH‹ùHö[X\›KH[òHõÿŸHòYŸ⁄][ô⁄Xö[HH[à[ù¬ú€€»⁄Hô\‹›[õ»€‹ùôY€XH0Í[òHõÿŸH⁄H[õ‹‹⁄[[»€€[Z]Ÿ€YHŸ[ûòHXÿ€‹ôŸ\úŸ[ôH8†%0Í⁄pËú›XÿŸ\‹€»H⁄[\‹ùYHõ€KÇÇà»»»[à[ò⁄X[\À⁄pËÿ][Ÿÿ]¬ÇòôXX⁄HúŸ\‹⁄[€ààããàòH€‹\ù»	€ŸŸŸ]»H€€ù\›»H[Y[XYãà0‚[òXõÿÿ⁄]»⁄H[ò€ŸXŸHõ€Z[òHHŸ[\ôH8†%
+∞™»òõ€⁄ŸYàHõ€àúŸ\‹⁄[€à∞Æ à8†%H›]õ€Hõ€à0Í€‹›]H[òHŸ\‹⁄[€ôHBôXùY»\ò⁄0ÍHô\Ÿ\ùôY[\]Uò\öXXõU\›	⁄Hô\õX]Hö[XH[€€[Z]àò[HH[òHõ›\õŒà0Íù[òHõ›òHÿ‹ö]H‹»]ô\àYÿ]»]Y[Yô]»[òHõ€KY0ÍHŸX€€ôHõ€H⁄H»[ù\òŸ]KÇÇãKKBÇà»»åçãLKLMH
+ H8†%[òHŸY]H[Hõ€KH[òHöXH	›\ÿ⁄]BÇê⁄[ú]YHöX⁄Y\›H[H›\‹ÿHõ›H›[	ŸY]‹à[HŸ][X[òKHôH[õõ»H›\‹ÿHòYXŸNÇääõŸ€öH€‹ÿH⁄H⁄H\ôH»⁄Hÿ[XöXH]ôH›\à\‹Ÿ\ôHöX⁄]\ÿH»\Ÿò]KääÇÇà»»»ôH[õô[H\\ùH€€õ»ôH[Ÿ[HY[ùX⁄BÇä∞™—]öH›\à\ö\ôHHôY\ôHH]Y€H€€»H[òHŸY]H[Hõ€K€€X[ôHÿ[K[[Z[òHBò⁄]YHY]‹ã∞Æ ÇÇíH[õô[H\ò[õ»ÿ\Ÿ[HH‹[ùK]Z[ôH[ô\[ô[ùNà\ô[ô€ôHôH⁄Hÿ€‹úô]òH[òH€€€õòHBõ[Ÿ[H]HY›X[H8†%ôH0™‘‹‹›pÆÀôH0™‘ÿ[pÆÀôH0™—[[Z[òpÆ»8†%H]X[Hõ‹‹ŸHH⁄H»XŸ]òH€€¬õ	⁄[ù\›^ö[€ôK⁄pËÿ€‹úÿHöXH[à[Àà
+äîô[Y\ôH0™—[[Z[òpÆ»ô[[õô[»ÿòY€X]»õ€à0Í[àò\›Y[À∞Í[òHŸY]Hÿ[òŸ[]KääÇÇääîòY[»Hõ€àÿ\Ÿ[JäãHHÿŸ[H0Í[[ùŒàH]]XH\ÿ€\⁄[€ôH›H
+ô[ùõ»[\»Bò€€ùõ€ ãà[à‹ù\»€€ÀH\ö\õôH[õ»⁄]YH	ÿ[õ»\ò⁄0ÍH[úõ›‹Ÿ\àõ€àÿHò\ôH[ö[Y[ùH8†%õô\‹›[òHöYÿHHÿ‹ö\Hô\‹›[àò[[»[à›ZH⁄H⁄H‹‹ÿH[Y[ùXÿ\ôHH\Xÿ\õKÇÇääí[òY[»0™€ô\‹›[õÆ äà[à⁄[XK⁄pËÿŸ[À0Í⁄pÏà⁄Hô[ôH‹‹⁄Xö[H
+ò⁄]Y\ôJéà[àòY[»õ€à⁄BùŸ€YHô[Y[ô€»Hù[›õÀ⁄H‹‹›Kà0™–⁄]YHY]‹∞Æ»0Í[âŸ]X⁄]H⁄H»ÿŸY€YKàŸ[ûòHHZHBúY⁄[òH]úôXòôHŸ[\ôH[à[õô[»\\ùÀ[ö[[»ÿÿ€»[à⁄KÇÇí[⁄]YH›H
+äö[àõ€ô»HH€€ äãà€‹òH⁄H€€õ»H€€X[ôH⁄Hò[õõ»]X[€‹ÿH[HŸY]H8†%ú‹‹›\õKÿ[\õKÿ[òŸ[\õH8†%H]Y\›»õ€àHòHöY[ùKà[àY^ûõ»H‹õ»ÿ\ôXòôH[]X\ù¬òõ›€ôHúòHôH⁄HY⁄\ÿ€€õŒà]Y[»⁄H⁄Hô[YH‹ôY[ô»H⁄]Y\ôKÇÇà»»»H⁄H]ôHôY\ôH]X[BÇä∞™”HX€€òH[HŸY]H⁄H›»[ŸYöXÿ[ô»⁄H]ôH]öY[ûöX\ôHô[HŸ][X[òK⁄]Y[ô»Y]‹à⁄BùŸ€YH]öY[ûöX^ö[€ôK∞Æ à[[õô[»XŸH[⁄[‹õõ»H\õ€KXH€€à]X]õ»ŸY]Hô[H›\‹ÿBúŸ][X[òH
+∞™Ÿ⁄[›ôY0ÎMÀÃK€‹úÿpÆ à⁄HYŸŸHH⁄H⁄HŸ\òÿH»›\‹€ÀÇÇääí[àò]òTÿ‹ö\Hõ€à\àÿŸ[Kääà[òY[»›H
+ú€› àH‹öY€XHHô\‹›[à€€Xö[ò]‹ôH‘‘»›X\ôBò[	⁄[ôY]õÀà	ÿ[\õò]]òHÿ\ôXòôH‹‹›\ôHHòY[»€‹òHHŸ][X[òKXH[‹òH€Y]\ôXòô\õ»Bô\‹Ÿ\ôHYXXŸ[ùH[[õô[»⁄H\õ€õÀH	ÿ\\ù\òH8†%⁄H0ÍHù[ûö[€ôH8†%‹õô\ôXòôHH\[ô\ôHBù[õ»ÿ‹ö\àYY€[»[€€ùò\ö[Œà
+äõHù[ûö[€ôHŸ[ûòHÿ‹ö\	Ÿ]öY[ûöX^ö[€ôH€€ãääÇÇî›H⁄[ôŸX[‹ù\»Hõ€à›[€X⁄»[H]X⁄]Nà[‹ù\»ÿ[XöXH[ò⁄H\à[⁄]YK\àBù\›Y\òHH\à[ö]‹õõ»[ôY]õ»[úõ›‹Ÿ\ãH[à\ÿ€€]‹ôH›ZH€X⁄»H\ô\ôXòôH]HHôKÇÇí[Ÿ\ò⁄[»⁄HöY[\YH[ùôXŸHH€€ù‹õò\ú⁄Nà[€€ù‹õõ»[	ÿXÿŸ[ù»0Í⁄pË[]»⁄H\‹ÿHH[ô⁄[‹õõ»HŸŸ⁄KH[à\ûõ»\€»[»›\‹€»ŸY€õ»õ€à⁄H\›[ô›YHY€H[öHYKà	⁄[ò⁄[‹›õ¬ô[ùõ»0ÍK[€ãXXÿŸ[ùHõ€àKZ[öÿ8†%H^ö[€ôH⁄H]Y\›H\Xÿ^ö[€ôHH⁄pËYÿ]»[àõŸ^ö[€ôBò€€à[òHÿY€€XHöX[òÿH[ùõ»[àŸ\ò⁄[»ô\ôH⁄X\õÀÇÇääîÿ[ò\ôH⁄]YH	ŸY]‹àH‹Y€ôH[Ÿ\ò⁄[ÀHõ€à0Í€‹›]»[òHöYÿNääà[ÿ[òH0Í[à‘’⁄BúöY\ŸY€òHHY⁄[òKHHY⁄[òHò\ÿŸH€€à[òY[»0™€ô\‹›[õÆ»ÿŸ[Àà»›\‹€»\à	ÿ[õù[K⁄BúöXÿ\öXÿKÇÇà»»»[àÿ[XöX[Y[ù»⁄H⁄HpÏà€€»€€ôô\õX\ôBÇä∞™‘ÿ[òHXH[ò⁄H[õù[H[ŸYöX⁄K∞Æ àŸ[ûòK	›[öXÿH\ÿ⁄]HH[òHö[‹ôÿ[ö^ûò^ö[€ôHÿòY€X]H\òBúÿ[ò\õHH\Ÿò\õHHX[õŒà]X]õ»ŸY]Hò\ÿ⁄[ò]H›[⁄[‹õõ»ÿòY€X]»⁄Hö[Y]€õ»H‹›»€€¬ùò\ÿ⁄[ò[ô€HHù[›õÀ[òH\à[òKHö[õ»Y[‹òHHò\úòHô\›H0ÎH\ôH⁄H]X[€‹ÿH0Íòÿ[XöX]Àà
+äï[àÿ[XöX[Y[ù»⁄H⁄HpÏà€€»€€ôô\õX\ôHõ€à0Í[òHõﬁûòK0Í[à\úõ‹ôH⁄pËò]ÀääÇÇîöXÿ\öXÿKH\à[òHõ€Hõ€à0ÍY‹ö^öXNàö[ò⁄0ÍHHò\úòH0Íö\⁄Xö[H
+äõöY[ùH0Í›]»‹Y] äà8†%0Íù]»[Ÿ[ú€»H]Y\›Hò\úòH8†%]Z[ôHHô\ö]0Ë0Í[ò€‹òH]Y[H[Ÿ\ùô\ãHöXÿ\öXÿ\ôHHö[Y]Bô\ÿ][Y[ùH€€IŸ\òKà\Ÿò\ôH€H‹‹›[Y[ùHHX[õ»õ‹úôXòôH\ôH[ô\ôHH\ùH[òH€‹XH[BúŸ][X[òHH\ù[ûòHHÿ\\õHöX\Xÿ\ôNà»›\‹€»ö\›[]Àÿ‹ö]»YHõ€K€€à[àŸX€€ô¬ú‹›»[à›ZHpÏàÿòY€X\ú⁄KÇÇääëYHõ›€öHõ€à⁄H›[õõ»[à[òHöYÿKääàZ\›\ò]KH[€H\úö]òHHéH^[àòHHÿ\ÀHòHBòÿ\»›ôHX⁄YX[[»õ⁄Nà	ÿ]ùö\€»0™€õ€àÿ[ò]Æ»›[H›XHöYÿKHYHõ›€öH[ú⁄Y[YH€›ÀÇÇëH]ZH…ÍH\ùH⁄Hõ€à⁄H[ô›ö[òKH⁄H0Í€‹›]H[òHZ\›\òH\à\‹Ÿ\ôHõ›ò]KàHò\úòH0Íôö\‹ÿH€€àYùàL	XH‹õòH[ôY]õ»€€à[ò[úŸõ‹õH8†%XH
+äõ»‹^ö[»⁄H[úõ›‹Ÿ\àH€€òŸYH0Íú]Y[»⁄HòHHL	H[õ‹ô»\›õŒàY]0Ëÿ⁄\õ[Àääàö[ò⁄0ÍHHöYÿHõ€à[ô]òHHÿ\»õ€à⁄HôY]òNÇù[òHöYÿH€€HpÓH\ôÿH[›[»‹^ö[»\ÿŸHHò\›Kà\[òHH⁄H€€òŸYHH[ô\ôHHÿ\À]Y[BõY]0Ë]ô[ùHHZ\›\òH›H›ZHX⁄YH
+ô›ôJàò\õÀHH[€H⁄H0ÍYYÿ]H[àôHöY⁄H[ùõ»N¬ú^[à€›»H€Ÿ€XH[Ÿ[ùòYŸ⁄[»ÿ[XöXHY^ûõŒàYHX\ô⁄[öHY›X[K\ô⁄^ûòH]]€X]XÿKH[ò€€ù[ù]»Ÿ[ùò]»[ùõÀÇÇà»»»YHúò\⁄HH[à\€¬Çääí[õ€Y[[‹öXH[ò\ÿ⁄[ò[Y[ù äà0Í\‹ÿ]»HLàHM^[8†%
+∞™ÿ][Y[ùH[Y[ú⁄[€öK]ôHôY\ôBòô[ôKÿÿ›\\∞ËHYHöY⁄HY[ôpÆ ãàŸX⁄H\òHHZ\›\òH[HöY⁄HHŸ\ùö^ö[À]Y[H⁄H⁄BõYŸ€€õ»€€»ŸH]X[€‹ÿHõ€à‹õòN»H]X[ô»H[[öHõ€à⁄H€€õ»pÓK]Y\›H0ÍH
+äú€€Jäà€‹ÿBò⁄HXŸH⁄HHX€€ôH⁄Hò\ÿ⁄[ò[õÀà[HZ\›\òHù[›òHHúò\ŸHôXÿ⁄XH[ô]òHHôHöY⁄K]Z[ôH⁄B∞ÍXÿ€‹ò⁄X]Nà
+∞™‘ÿ[òH]X[ô»ZHö[ö]Æ à[‹›»H
+∞™”öY[ùHöY[ôHÿ[ò]»ö[ò⁄0ÍHõ€àô[ZBúÿ[òpÆ ã⁄H0ÍH›\‹ÿH€‹ÿH]HpÓH€‹ùH8†%H⁄HHò\úòK]X[ô»€€\\ôKö\]H€€][ú]YKÇÇääìHô\Ÿ[ù^ö[€ôH[HY⁄[òJäàXŸ]òH[ò€‹òH
+∞™‘ÿ‹ö]öH€‹ÿHZH[àõŸ‹ò[[XKò\ÿ⁄[òH\à‹‹›\ôBõHŸY]HõŸ‹ò[[X]pÆ éà›H]Y\›HY⁄[òHõ€à⁄Hÿ‹ö]ôHpÓHöY[ùH8†%[[Ÿ[»X[ùX[H0Í›Bò‹õŸ‹ò[[X^ö[€ôXHŸ€öH⁄[‹õõ»H[›[»
+ÿ8†%H]Y[»⁄H⁄Hò\ÿ⁄[òH€€õ»HX€€ôKà€‹úô]KÇÇääìH]H[à‹ò\‹Ÿ] äàXÿÿ[ù»[õ€YH[⁄[‹õõÀô[H\›H[àõ€ôŒà€€õ»H›\‹ÿH€‹ÿH]BôYHõ€H8†%0™”PTïQ0„0Æ»H0™ÃåãÃpÆ»8†%H€€àYH\⁄H]ô\ú⁄HHŸX€€ôH⁄HYŸŸ]òH€€YH[òHõ›HBõX\ô⁄[ôH[Hö[XKà[à[òH\›H[à›ZHHöY⁄H⁄H\›[ô›[€õ»\à[⁄[‹õõÀ[⁄[‹õõ»[ù\õ»0Í[ù]€»[HöYÿKÇÇãKKBÇà»»åçãLKLMH
+
+H8†%[ÿ[[ô\ö[»⁄HŸõŸ€XKH[[õô[»XŸH€‹ÿH…ÍHò\ôBÇà»»»ôH€€X[ôKôH[Ÿ[K[òHöYÿBÇä∞™‘‹‹›Kÿ[HY[[Z[òH›[H›\‹ÿHöYÿK∞Æ ÇÇë\ò[õ»›HôHöY⁄H\à[òHòY⁄[€ôH›ù]\ò[HHõ€à\›]XÿNà€€õ»
+äùôH[Ÿ[Jäà8†%ôH^ö[€öBô]ô\úŸH›[Ÿ\ùô\à8†%HôH[Ÿ[H⁄HY]€õ»[àö[H€€»ŸH€€õ»úò][Hô[H›\‹ÿHöYÿKà[õ»Bõ‹õÀ]Y[»[»‹‹›K⁄H‹ù]òHY]õ»[ò⁄HH[ô[òHZH⁄[‹õöK]Z[ôHH›XHöYÿH\òH[BôYHÿ[\KÇÇìH›\òH0ÍH›\‹ÿH⁄H[ÿ[òH[à€›úòZ[\ô\‹⁄[€ôH\ÿHHŸ[\ôNà
+äõH[ô[òH\ÿŸH[õ‹ö[¬õ[Ÿ[»H⁄H⁄HYŸÿ[ò⁄XH\à]öXù]»õ‹õX
+äãà€‹ÎHôH[Ÿ[Hô\›[õ»ôHH]ô[ù[õ»úò][Bõô[H›\‹ÿHöYÿKÇÇ∞™”[ŸYöXÿpÆ»ô\›Hù[‹öHH€›Ààõ€à0Í[âÿ^ö[€ôHXH[à[Ÿ[»⁄H⁄H\ôKH[àö[H€€à€H[öHôBúÿ\ôXòôH[]X\ù»õ›€ôH⁄H[ùôXŸHHò\ôH]X[€‹ÿHÿ€‹ôHŸZHÿ[\KÇÇà»»»[[õô[»õ€àXŸ]òH€‹ÿHõ‹‹ŸHHŸY]BÇä∞™‘]X[ô»\õ»[âÿ]]ö]0Ë]ôH\õZH€‹ÿH0Íô]ö\›»ô[	ÿ[[ò[Y[ù»
+ö\]]K[ô€À[ù»Xÿ Kò€€YHô[	ÿ[òHõ›À›\‹€»õ‹õX]ÀàH]ôH\‹Ÿ\ôH[à‹ò\‹Ÿ]»]HH€‹ÿH0Íô]ö\›À∞Æ ÇÇ∞‚Hõ›H[HŸY]H8†%
+∞™‘ö\]]H0≠»∞ÂÃKåHçH0≠»ôX»L8†,Æ à8†%]Y[H⁄H[Ÿ[ô\ò]‹ôH⁄Búÿ‹ö]ôH[ùõ»]X[ô»‹ùH[õŸ‹ò[[XH›[ÿ[[ô\ö[ÀàH\›H[àõ€ô»[HY⁄[òHH[‹›ò]òBô⁄pË»[[õô[»õÀ]Z[ôH\ô[ô»[òHŸY]H⁄HYŸŸ]òH0™–€‹úÿHH€pÆ»H
+äú\àÿ\\ôH]X[H€‹úÿBòö\€Ÿ€ò]òHÿ€‹úô\ôHö[õ»[àõ€ô»[HY⁄[òHHö]õ›ò\õH0Î
+äãÇÇí[à‹ò\‹Ÿ]»[ú⁄Y[YH[⁄[‹õõÀHô[	⁄[ò⁄[‹›õ»[HY⁄[òH[ùôXŸH⁄H[à]Y[»€[‹ûò]Œà€€õ»BôYH€‹ŸH⁄H	ÿ]]H0Íô[ù]»HYŸŸ\ôH\ô[ô»[[õô[»8†%]X[ôÀH€‹ÿKàH€€X[ôH€›»ò[€€õ¬ú\à]X[[ú]YH[HYKÇÇà»»»[ÿ[[ô\ö[»[‹›ò]òH[àY\ŸH€€¬Çä∞™–YŸ⁄][ô⁄H	õ…ô›»\àÿ€‹úô\ôHHY\⁄H€€àÿÿ€»H[ò⁄Hò\ÿ⁄[ò[Y[ùÀ€€YHHŸ][X[òH[Çö€Y\YŸK∞Æ ÇÇï[òHÿ\òHHXŸ[XúôHH[àõÿÿ€»⁄Hö[ö\ÿŸHHõ›ô[XúôHõ€à\ò[õ»òYŸ⁄][ô⁄Xö[HH]ZNà	›[öX€»[Ÿ¬ôH›X\ô\õH\òHÿ\\ôH⁄pËH]HHöY\ú⁄KÇÇää∞‚»›\‹€»ÿ\õ‹Ÿ[»[H€YK€\‹⁄H€€\ô\ŸKHõ€à[òHŸX€€ôH€‹XKääà]Y[H€\‹⁄H8†%òŸYZÀXÿ\õ›\Ÿ[ŸYZÀ]òX⁄ÿŸYZÀ\[ô[ŸYZÀ[ò]ò8†%X€€õ»0™‹\›H⁄Hÿ€‹úôK[õô[H⁄H⁄BòYŸÿ[ò⁄X[õÀúôXÿŸH⁄HH][›õ€õÆŒà\õ[õ»[YXÿÿ[ö\€[Àõ€à[HŸ][X[ôKà[[Ÿ[»[Çò\öúÿHŸ\òÿH\àõ€YK]Z[ôHö]\ÿ\õHù[€\ôH⁄H[Ÿ\›»0ÍY[ùX€»Ÿ[ûòH[òHöYÿH[àpÓN¬ò€‹X\õ»õ‹úôXòôH\ôHYHÿ\õ‹Ÿ[H⁄HúòH[àY\ŸH⁄H€€\‹ù[õ»[àYH[ŸKà0‚H›\‹ÿHÿŸ[Bô⁄pËò]H\àHô\ŸH[ò\ÿ⁄[ò[Y[ùÀÇÇääïôH[õô[HHõ€à[õ äéà]Y[»⁄H⁄Hÿ€‹úôH€€]»]âŸ\‹Ÿ\ôH⁄pË[àY⁄[òKŸHõ»[Ÿ\›¬úÿ€‹ôH[àùX€»Y[ùôH[úõ›‹Ÿ\àòHHô[ô\ôH[Y\ŸKàHúôXÿŸHô\›[õ»€€Yÿ[Y[ùHô\öHBò‹[õôY€Y\ŸOSò]Z[ôHŸõŸ€X[õ»[ò⁄HŸ[ûòHò]òTÿ‹ö\HöXÿ\öXÿ[õ»€€][ú]YH[õ‹ô»[Bôö[ô\›òKÇÇääí[[Z]H0Í[à[õõ»\à\ùJäãHõ€à0Í[òHYô\ÿH[ÿ\öX€»8†%€€õ»ôH€€ùYŸ⁄H\àY⁄[òNà[Çòÿ[[ô\ö[»ŸõŸ€XXö[H[	⁄[ôö[ö]»0Í[àÿ[[ô\ö[»[à›ZH⁄H⁄H\ôKH‹õò\ôHHŸŸ⁄H]ô[ùH[Çúõÿõ[XHHö\€€ô\ôH[ùôXŸHH[àŸ\›ÀÇÇëYH€‹ŸH[ô]ò[õ»€‹úô]H\ò⁄0ÍH[Y\ŸH€Y]\‹ŸHH\‹Ÿ\ôH\àõ‹ûòH]Y[»HŸŸ⁄NÇÇãH
+äìH‹öY€XH⁄H⁄]Y]òH›[Y\ŸHHŸŸ⁄Kääà\›^S€ïPÿ[[ô\äŸ^JX\òH[õ€ô»[Bà‹öY€XH
+ôJà[[Z]Hö[à›ôH⁄HpÏà‹‹›\ôH[òHŸY]H8†%[òHù[ûö[€ôH€€K€€à[à€€[Y[ù»⁄Bà‹YYÿ]òH\ò⁄0ÍHYHö\‹‹›Hÿ\ôXòô\õ»]ô\ô›]KàŸõŸ€X[ôÀHYH€X[ôH⁄H€€õ»Ÿ\\ò]Bà]ùô\õŒàH‹öY€XH⁄H⁄]YH›[Y\ŸH
+äô\ŸY€ò] äã[[Z]H[»‹‹›[Y[ù»ô\›HYÿ]»Bà
+äõŸŸ⁄Jäãàõ€à0Í[òH]ô\ôŸ[ûòNà]Y[»⁄H⁄HpÏà‹‹›\ôH0ÍHŸ][X[òH[à€‹ú€»8†%[àò\ÿ⁄[ò[Y[ù»HH[ô[òHŸôúõ€õ»€€»ZH8†%]Z[ôH[[Z]H0Í[]ö[Y[ù»€›»H]Y[Ÿ\›Ààõ€à[€€ôö[ôHH⁄pÏà⁄H⁄HôYKÇãH
+ä∞™”ŸŸ⁄pÆ»ô\›HŸŸ⁄H[à]HHôHH[õô[JäãH[à\›»Y[ôHô\õ[Œà[òHÿ\Ÿ[H€€HXÿŸ\ÿKàô[Y\ŸH⁄]\›ÀH[Y\ŸHÿ€‹ú€»]»\‹ÿ]ÀÇÇà»»»H[õ€YH[Y\ŸH0Í[ô]»[Ÿ[ùõ¬Çë\òH[[ôX]»H⁄[ö\›òHHH€€»[ô]òHô[ôN»€€à[òHúôXÿ⁄XHô[	ÿ[ô€€»⁄[ö\›õ»ÿ\ôXòôHö[ö]¬ú€›»HZKà[Ÿ[ùõ»HYHúôXÿŸH»[ò€‹õöX⁄X[õ»8†%H›\‹ÿHõ‹õXH⁄HH›ö\ÿ⁄XH[H€YHBô⁄pËH]Y\›HYHÿ\õ‹Ÿ[H⁄H›X\ô[õ»H[àZ[ù]»H\›[ûòKÇÇääï[à[ò⁄X[\Àõ›ò]»ô[ô[ôÀääàHö[XH›\›\òH]òH[[õô[»ô[ù\ŸZH^[HX\ô⁄[ôH\Çú\ùH0™‹\àõ€àÿÿÿ\ôHHúôXÿŸpÆÀàHúôXÿŸK\∞Ïã›[õõ»›[HöYÿH[]€»HöY[ù	ÿ[õŒÇò⁄[ú]X[ùYYH^[€H[H‹öY€XH[õõ»›ô]»]HHŸ]HH€€€õôKHH[ù[öH[BúŸY]H€€õ»ö[ö]HY‹‹€»ZHù[Y\öHZH⁄[‹õöKà]Y[»⁄H]ôH›\ôH€ù[õ»[HúôXÿŸH0Í[ù]€ÀH⁄H›HH€€»\ò⁄0ÍH0ÍŸ[ùò]ÀÇÇÇà»»åçãLKLMH8†%ÿ\X⁄]‹àŸ[ûòHö\ÿ‹ö]ô\ôHHY⁄[ôNàö[XHH\‹⁄KY]õ»[àõY¬ÇìHöX⁄Y\›H\òH0™€XH[ö[Y[ùH›úôZHö\ÿ‹ö]ô\ôH]HHî‘ÆÀàHY⁄[ôH€€õ»[àôX[0Ëï[Y[XYã“Và[\Xÿ⁄]\õH€€YHö[H›]X⁄H\ô\ôXòôHŸ\‹⁄[€ôHHô[ô\ö[ô»›[Ÿ\ùô\ãÇí[€€ù[ö]‹ôH[›Hÿ\öXÿH]Z[ôH[à€€»‹öY⁄[à»€€àŸ\ùô\ãù\õàÿ\X⁄]‹à\ÿ‹ö]ôH]Y\›Bõ‹ö[€ôH\à]ôHô[ÿYõ€à\àõŸ^ö[€ôNàXÿŸ]X[[»[à€€\õ€Y\‹€»\‹X⁄]»Hò[Y\ôKõ€Çù[òHÿ\ò[ûöXHHXòõXÿXö[]0Ëà[Ÿ\ùô\àô\›H[ò⁄H\ùH[€€ôö[ôHHöYX⁄XHò]]õŒà[à‘¬ú›[	€‹öY⁄[à]]‹ö^ûò]»›ôXòôH\ÿ\ôH[úöYŸH‹»[€€úŸ[ú€»‘Ààõ€àò\›H⁄X[X\õ»‹ò\\Çú\àŸ\\ò\ôH]YZHö]ö[Y⁄Kà	€‹öY⁄[à0Í€€\[]»ô[	ÿ\Ÿ€öHY]Ÿ»»ô\öYöXÿK[òHò]öYÿ^ö[€ôBò[õù[HH]\ôHHH[ö»»\›\õöH\‹ÿ[õ»[úõ›‹Ÿ\àH⁄\›[XKÇÇí[ö[[»€€ùò]»ò]]õ»\‹€ôH€€»\‹€öXö[]0ËH]\òHZH\‹⁄Kà[€€úŸ[ú€»0ÍöX⁄Y\›¬ò€€à[àŸ\›»[	›][ùN»ô\‹›[òH]\òH[	ÿ]ùö[Àô\‹›[à\⁄»[àòX⁄Ÿ‹õ›[ôô\‹›[à\õY\‹€»Búÿ‹ö]\òKàŸ]HYŸ‹ôYÿ]H⁄[‹õò[Y\öHò\›[õ»Hõ›ò\ôH[\ò€‹ú€»€€\]»Ÿ[ûòH[\‹ù\ôBòÿ[\[€öK‘»»[[ò[Y[ùKà	ÿ\‹Ÿ[ûòHH]Hõ€à]ô[ùHô\õŒàX[⁄]õ€à€€úŸ[ùHH\›[ô›Y\ôBö[öYö]]»[\õY\‹€»H]\òHH[òHòXÿ€€Hù[›Kà\HH€€Ÿ€Hö[X[ô€€õ»õ€ùHŸ\\ò]KÇÇíY[ù]0ËHù\€»ô[ô€€õ»[Ÿ\ùô\ãà[àX⁄Ÿ]H⁄[ú]YHZ[ù]HYÿHHö[ô\›ôH[HŸ\‹⁄[€ôHBò[	ÿXÿ€›[ùàÿ[XöX\ôHXÿ€›[ùY[ùôH[[Yõ€õ»YŸŸHõ€à]ôHò\Ÿô\ö\ôH]YZH]H[	ÿ[õÀÇì	›\ÿY€€úŸ\ùòHŸ\‹⁄[€ôHH‘‘ëà\⁄\›[ùN»‘S\ò[Y]ö^ûò]»Hö[õ»][ùH[àŸ€öH]Y\ûN¬ç⁄Pà[ò⁄H\àõŸH⁄[öŸYŸ]HöY⁄KŸX⁄HöX⁄Y\›H[Z[ù]Àò]⁄\Ÿ\ùY[\›[ùHBú›‹öX€»[Z]]»H]X]‹ôX⁄HöY⁄KàH[\‹ù^ö[€öH⁄Hÿ[òŸ[[õ»H€€õô\‹⁄[€öK[ô\Ÿ]»€€Çõ	ÿXÿ€›[ùàõ€àô[ô€€õ»[ùöX]H[€ÿX⁄Hõ€à[ùò[õ»ô[ÿ\öX€»H[[ò[Y[ùÀàô\‹›[àŸ»ZBú^[ÿYHô\‹›[òHÿX⁄H\ú⁄\›[ùH›[\‹‹⁄]]õÀÇÇòPS‘÷Sê◊—SêPìQò\ÿŸHò[€ÀàŸ[ô\ò\ôH[ôõ⁄Y⁄S‘»H\‹ÿ\ôHH\›ò]òTÿ‹ö\õ€à\]Z]ò[HBò€€\[\ôH»õ›ò\ôHX[⁄]“X[€€õôX›àùZ[ò]òK€ò]]ôH[à“HH\‹‹⁄]]öHö\õX]H€€õ¬ò€€ô^ö[€öH\à]]ò\ôH[[›KàH\[ô[ûôHúH€€õ»õÿÿÿ]N»	€›ô\úöYHURQ€‹úôYŸŸH[òBùù[ô\òXö[]0Ëò[ú⁄]]òH[Ÿ[ô\ò]‹ôH€ŸHH[òHõ›òHô\öYöXÿH[õ‹õX]»\ÿ]»[Ÿ[ô\ò]‹ôKÇìHX\]\òHZH€€ùõ€H’–T‘‹LååçH[àÿ‹À”S–íSKõY[ôXÿH[ò⁄HHô\‹€úÿXö[]0Ëõ‹\ò]]ôHHH[Z]Nàõ€àX⁄X\òH[òHŸ\ùYöXÿ^ö[€ôH∞ÍH[\HHö\‹‹›HZ\›\ò]KÇÇì	”–]]\›\õõ»H›ò]òHH[à€€⁄⁄YHò\à]ô\ú€»[HŸXïöY]Œà[ö]‹õõ»ò[Z]HY\[ö»õ€Ç∞Í[ò€\€»HòHö\€€À›ô\öYöXÿ]»ö[XHHõ€Y]\ôH[àõ\‹€»[ÿö[H€€\]Àà€H[[ò[Y[ùBúô\›[õ»[Hò\ŸH›XÿŸ\‹⁄]òNà	ÿ]X[Hù\⁄[€ôH›ò]òK—íUõ€àò\›H\à[òH\ûòHõ›ô[öY[ûòKÇí[€ŸXŸHöY[ôH€€úŸY€ò]»›[úò[ò⁄H]õ‹õŒ»Y\ôŸHHXòõXÿ^ö[€ôHô\›[õ»[õ‹öY]\ö[ÀÇÇà»»åçãLKLMH8†%€H[[ò[Y[ùH\\ù[ô€€õ»[€Z[ö[Àõ€à[õ›öY\ÇÇìHöX⁄Y\›H›XÿŸ\‹⁄]òH[[›H0ÍôX⁄\ÿNàS‘»H[ôõ⁄Y]õ€õ»‹ù\ôH[Y[õ»H]H⁄HŸŸ⁄Bò\úö]ò[õ»H›ò]òKXH›ò]òH[àù]\õ»›∞Ë‹\ö\ôK‹õò\ôH»\‹Ÿ\ôHYôöX[òÿ]»H[ôHõ€ùKÇí[ôXÿ⁄[»[Ÿ[»õ€àôYŸŸ]òH]Y\›H\ô^ö[€ôKàX›]ö]Y\ÿ€€úŸ\ùò]òH[â€‹öY⁄[ôHö[X\öXHH[Çú€€»Y\ôŸYŸ^\õò[⁄Yà[òHöYÿH›]òHöX€‹ô\ôH[X\‹⁄[[»YHôY⁄\›ò^ö[€öKŸ[ûòH\ôHBú]X[Hõ›öY\àõ›ô[ö\‹ŸHHŸX€€ôHHŸ[ûòH€€úŸ\ùò\ôHHY]öX⁄H‹öY⁄[ò[H[HYKà›Xÿÿ\ôBù[òHõ€ùHõ€à\õY]]òH]Z[ôHHŸ€Y\ôH€€»H›[⁄H]H∞ÍHHöX€‹›ùZ\ôH⁄pÏà⁄Hô\›]òKÇÇòX›]ö]Y\ÿö[X[ôHHõ⁄Y^ö[€ôHÿ[õ€öXÿKà\⁄õÿ\ô›‹öX€ÀôX€‹ôH€ÿX⁄€€ù[ùX[õ»HYŸŸ\ôBù[òHöYÿHX€€õ€ZXÿKŸ[ûòHõ⁄[à»ö[öH[ùKY\Xÿ]»[àŸ€öH]Y\ûKàY]õ»H\‹ÿHéàYŸ⁄][ôŸBòX›]ö]W‹€›\òŸ\ÿà[òH‹‹Ÿ\ùò^ö[€ôHõ‹õX[^ûò]H€€\]H\àŸ€öHõ›öY\ã€€à[ò[ù]]ö]0ËöY[ù]0Ë\›\õòK\Xÿ^ö[€ôH‹öY⁄[ò[K[ŸYöXÿH[õ›öY\ã]X[]0ËH€€HY]öX⁄H⁄pË\ÿ]Bô[õŸ›Ààõ€àöY[ôH€€úŸ\ùò]»[^[ÿY‹ô^ûõ»[õ›öY\ãà	⁄Y[ù]0Ë\›\õòH0Í[öXÿH\Çò
+\Ÿ\ó⁄Yõ›öY\ã^\õò[⁄Y
+XHŸ€öH]Y\ûH‹ùH€€][ú]YH\Ÿ\ó⁄Yà[ò⁄H[ö[ò€€»\›\õõ¬∞Í€€\‹›»H
+\Ÿ\ó⁄YX›]ö]W⁄Y
+Xà[]Xò\ŸHöYö]]H]Z[ôH[òH‹‹Ÿ\ùò^ö[€ôH⁄H[ùHBò€€Yÿ\ôH[[ò[ùH[à]]H[	ÿ]]ö]0ËH[à[õÀ[ò⁄H[àô\Ÿ[ûòHH[à\úõ‹ôH\Xÿ]]õÀÇÇí[Y\ôŸH€€ù[ùXHH\ÿ⁄X\ôH›Xö[HHöYÿHÿ[õ€öXÿKXHõ€àÿ‹ö]ôHpÓHù[›öHò[‹öH[ÇòY\ôŸYŸ^\õò[⁄YàôY⁄\›òH[ùôXŸH[òHõ€ùHŸ[ûòH[Z]Hù[Y\öX€Àà‹ò\ö[»H\ÿ⁄\[òHõ›ò[õ¬öHÿ[ôY]N»\›[ûòHH\ò]K]X[ô»[ùò[XôHõ›K‹‹€€õ»öYö]]\ôH[òH€€ùòY^ö[€ôKàBúŸX€€ôHôY⁄\›ò^ö[€ôH‹òH€€\]H[ò⁄H›[ûòHYYXK›[ûòHX\‹⁄[XHHÿY[ûòK⁄H[ôXÿ⁄[¬õY\ôŸH[Y[ùXÿ]òKàŸH[òHõ€ùHöY[ôH€KHõ⁄Y^ö[€ôHöY[ôHöX€‹›ùZ]H[H‹‹Ÿ\ùò^ö[€öBúö[X\›H[à‹ô[ôH]X[]0ËŸ]N»ŸHõ€àôHö[X[ôHô\‹›[òK	ÿ]]ö]0ËöY[ôH[[Z[ò]KÇÇï[òHöX€‹›ù^ö[€ôHXòõXÿHX›]ö]P⁄[ôŸY]ô[ùõ€à	Ÿ]ô[ù»H[\‹ù»ö[[ﬁö[€ôKà[ö[[¬ôò\ôXòôHö\›[\ôH€€\]]H[âÿ[òHŸY]HX[öYöXÿ]N»[ŸX€€ô»ÿ€€Y⁄\ôXòôH[òHŸY]HBù[âÿ]]ö]0Ë[ò€‹òHô\Ÿ[ùKàÿX⁄HH\›H[€ÿX⁄]ô[ù[õ»[ùôXŸHÿú€€]K⁄H0Í	ŸYôô]¬ùõ€]ÀÇÇìHZY‹ò^ö[€ôH€€úŸ\ùòH€›\òŸX^\õò[⁄YHY\ôŸYŸ^\õò[⁄Y›HX›]ö]Y\ÿ\ò[ùHBùò[ú⁄^ö[€ôKàH‹öY⁄[öHö[X\öYH›‹öX⁄H€€õ»]öXùZXö[HHô[ô€€õ»€‹X]N»[àôXÿ⁄[¬òY\ôŸYŸ^\õò[⁄Yõ€à€€ùY[ôH[õ€YH[õ›öY\àHõ€àöY[ôH[ùô[ù]ÀàH]\ôHô\›[õ¬ò€€\]Xö[HY[ùôH›ò]òKíUHÿ‹ö]\òHX[ùX[Hô[ô€€õ»‹ù]HõŸ‹ô\‹⁄]ò[Y[ùH›[€€ùò]¬ò€€][ôKàHÿ[òŸ[^ö[€ôHH»‹‹›[Y[ù»H[òHŸY]H[ãX\€€õ»⁄pË[ú›òY]H›[⁄X€»Hö]Bô[H›XH‹‹Ÿ\ùò^ö[€ôNà[[Z[ò\ôHHŸY]Hõ€àÿ[òŸ[HpÓH\àÿ\ÿÿ]H[òHôY⁄\›ò^ö[€ôH[¬ú›\‹€»€‹ö€›]\úö]ò]HH[à‹õ€Ÿ⁄[ÀH€‹úôYŸŸ\õôHH]Hõ€à€›úò\ÿ‹ö]ôH	€‹ò\ö[»ÿ[õ€öX€»Bù[âÿ[òHõ€ùKàH€‹ö€›]X[⁄]“X[€€õôX›õ€à€€õ»[ò€‹òH]]öH[à]Y\›Hö[XHò\ŸKÇÇà»»åçãLKLMH8†%0™–Xÿ€›[ù[à]\ÿpÆ»öX⁄YYH[ò⁄HH\‹›€‹ô⁄]\›BÇí[\›[ù[›õ»[ô⁄[ùHò]»öY\ŸY›Z\ôH]H	ÿ]][ùXÿ^ö[€ôHHH€Y[ù]»[à€€[Y[ù¬õô[[ù»pÓH[Xÿ]ŒàXŸ]òH⁄H\ÿXõY^Ÿ\[€ò\úö]ò]òH‹»]ô\à[ô›ö[ò]»H\‹›€‹ôÇî‹ö[ô»\ŸY›YH[ùôXŸHH€€ùõ€Hô[[Z[ò\öH[	ÿXÿ€›[ùö[XH[€€ôúõ€ù»[H‹ôY[ûöX[KÇî\à[à[ô\ö^ûõ»SëSëÿ\‹›€‹ô⁄]\›HH\‹›€‹ôÿòY€X]Hö[ö]ò[õ»[ùò[XôH›Bò€Ÿ⁄[è‹[ô[ôÿ»ò\›]òH]Z[ôHõ›ò\ôH[à[ô\ö^ûõ»\àÿ\\ôHŸH\òHôY⁄\›ò]ÀÇÇîô\›H][H‹YYÿ\ôH»›]»H[àô]H\›\à⁄H€€õ‹ÿŸHHõ‹öXH\‹›€‹ôXHõ€à0Í[à[›]õ¬ú\à\ö\ôH	Ÿ[ù[Y\ò^ö[€ôKà€€»ô[ò[[»\ÿXõY^Ÿ\[€ò[òZ[\ôH[ô\àöXÿ\öXÿH	›][ùHBôòH[€€ôúõ€ù»€€à[\‹›€‹ô[ò€Ÿ\òàŸH€‹úö\‹€ôH[‹›òH0™⁄[à]\ÿpÆÀ[ö[Y[ùH\ÿH¬ú›\‹€»\úõ‹ôHŸ[ô\öX€»H[ô\ö^ûõ»[ô\⁄\›[ùHH\‹›€‹ô\úò]Kà]X[[ú]YH\úõ‹ôHô[ŸX€€ô¬ò€€ùõ€»ò[\ÿŸH⁄]\€»›[Y\‹ÿYŸ⁄[»Ÿ[ô\öX€»Hõ€àôY⁄\›òH‹ôY[ûöX[Kà[õ›[ô»ô\›Búö[XH[	ÿ]][ùXÿ^ö[€ôK]Z[ôH[€€ôúõ€ù»ê‹û\YŸ⁄][ù]õ»õ€àYŸ⁄\òH[[Z]HZH[ù]]öKÇÇà»»åçãLKLMH8†%[Ÿ\ùô\àXÿŸ]H€‹ö€›]ò]]öH€€»€€YHöY\[Ÿ⁄Hõ›[ôYHY]õ»[àŸX€€ô»õY¬Çí[ö[[»úöYŸHõ›ò]òH€€[ù»Ÿ]HYŸ‹ôYÿ]HH\‹⁄N»\ö\ôH\ô][Y[ùH»›\‹€»ÿ[ò[HY€Bò[[ò[Y[ùH]úôXòôH€€ôù\€»YH]ô[HHö\ÿ⁄[»Hô\€»	ÿ]]ò^ö[€ôHZH\‹⁄H\]Z]ò[[ùHBú]Y[HZH€‹ö€›]àPS’”‘í”’U◊—SêPìQò\ÿŸH]Z[ôHò[€»H⁄H€€[XHBòPS‘÷Sê◊—SêPìQà[ò⁄H€€à[[›H\‹⁄H]]õÀ[ô⁄[ùHõŸH€‹ö€›]öXŸ]õ€õ»ö[ò⁄0ÍBö[ŸX€€ô»õY»õ€àöY[ôHXÿŸ\€»\‹X⁄][Y[ùKÇÇí[€€ùò]»\ÿH[òHö[ô\›òHõ‹ôY‹õ›[ôHÃ⁄[‹õöH[Y\‹ÿH[Ÿ\ùô\àHYÿ]H\à⁄[ú]YHZ[ù]BòHŸ\‹⁄[€ôHH][ùKàXÿŸ]H[X\‹⁄[[»L€‹ö€›]Hç⁄Pà\àöX⁄Y\›Kàõ€àXÿŸ]Hÿ[\[€öKùòXÿŸH‘À⁄Ÿ[ã\Ÿ\àY»òZ[ö[ô»ÿY[€Y[ùà€€»Y[ù]0Ë[ôX€‹ô\Xÿ^ö[€ôBõ‹öY⁄[ôK‹ò\öHHH›\‹ŸHZ\›\ôHöX\‹›[ù]ôH⁄H[õŸ›»€€ú›[XH⁄pËH›ò]òKàù[Y\öHù[‹öBúò[ôŸK€Ÿ\ò⁄^ö[€öHH›ö[ôÿKŸX⁄[X[K\Xÿ]Hô[ò]⁄[ù\ùò[H\›\õöH[X⁄Ÿ]HY]öX⁄Bò€€ùòY]‹öYHò[õõ»ò[\ôH	⁄[ù\õ»ò]⁄ÇÇòX[€‹ö€›]Ÿ\ùöXŸX0Í	ÿY\\à\K—€€Ÿ€Hô\ú€»ô]–X›]ö]X»›\‹€»€€ôö[ôH⁄pË\ÿ]»BëíUH›ò]òKà[Ÿ\ùô\àõ‹õX[^ûòH»‹‹ù\ö]òH\‹€»HíST[õŸö[»H€€ùô\ùHHÿY[ûòBôH€‹úÿKÿÿ[[Z[õ»H\‹⁄H€€\]H[ò[‹ôH\àÿ[XòH€€úŸ\ùò]»ŸŸ⁄H\à€€\]Xö[]0Ë€€à›ò]òKÇï]€»H\Xÿ^ö[€ôH‹öY⁄[ôH€€õ»[Z]]HHö\[]N»[^[ÿY‹ô^ûõ»õ€àöY[ôH€€úŸ\ùò]ÀÇîô\^HHÿ[òŸ[^ö[€ôH\ÿ[õ»	⁄Y[ù]0Ë
+\Ÿ\ó⁄Yõ›öY\ã^\õò[⁄Y
+XHX›]ö]W‹€›\òŸ\ÿÇÇî]Y\›Hò\ŸHõ€àYŸŸH[ò€‹òH[à€‹ö€›][[Yõ€õ»Hõ€à\‹€ôH€€úŸ[ú€»RNà€‹›ùZ\ÿŸHHõ›òH[ò€€ôö[ôHŸ\ùô\à⁄]\€Àà\õY\‹⁄Hò]]öKX\[ô»[HTK›\ú€‹öH[ò‹ô[Y[ù[HHõ›ôH›H\‹‹⁄]]öBôö\õX]Hô\›[õ»€€ô^ö[€öH\àXÿŸ[ô\ôH[ŸX€€ô»õYÀÇÇà»»åçãLKLNH8†%HôXY\àò]]öH[\‹ù[õ»öY\[Ÿ⁄Kõ€à[òHŸX€€ôH[[Y]öXBÇí[€€ùò]»Ÿ\ùô\à⁄]\€»‹òHHHYHY\\àH\‹‹⁄]]õ»H[òHRHŸ\\ò]HZH\‹⁄KÇòôXY€‹ö€›]ÿ\ùH€€»‹»H‹[ùHH[[ÿ[ùHYXÿ]N»\ÿHHö[ô\›òH\‹€€]HHÃ⁄[‹õöBôö\õX]H[Ÿ\ùô\àHô\›]Z\ÿŸH[X\‹⁄[[»LŸ\‹⁄[€öKà[õY»€‹ö€›]\òH\›[ù»Hò[€»\ÇôYò][[à]Y\›Hò\ŸNà]ô\ôH€€\[]»[ôXY\àõ€à€‹›]Z\ÿŸHö\õXKX⁄X\ò^ö[€öH›‹ôHHõ›ôBò€€à\õY\‹⁄HôX[KàHX⁄\⁄[€ôH[åçãLKLå»[öYöXÿH€€à[õY»X[Ÿ[ô\ò[Kàÿ[òŸ[\ôHBú\‹⁄HHÿ[òŸ[\ôHH€‹ö€›]€€õ»[õ€ôHYHŸ\›H]ô\ú⁄K\ò⁄0ÍHHŸX€€ôBô[ùò[õ»ô[ÿ\öX€Àô[H\⁄õÿ\ôHô[€ÿX⁄€€YHŸ€öH[òH]]ö]0ËÇÇí[úöYŸHò\‹‹ùH€€»ôX€‹ôQ\Xÿ^ö[€ôH‹öY⁄[ôK‹ò\öK‹‹ùHYŸ‹ôYÿ]H⁄pË€€\ô\⁄H[ô€Z[ö[Œà\ò]H]]òK\›[ûòKúô\]Y[ûòHYYXK€X\‹⁄[XK›[ûòHYYXK€X\‹⁄[XKÿY[ûòK\€]ô[¬ôHÿ[‹öYH]X[ô»\⁄\›€õÀàõ€àöX⁄YYH[\õY\‹€»õ›]HHõ€à[ùöXH€€‹ô[ò]H»ÿ[\[€öH‹ô^ûöKÇî›HX[⁄][òH]Y\ûH[Z]]HYŸŸHH€‹ö€›]KHS‘»MãH›]\›X⁄H\‹€ÿ⁄X]H[€‹ö€›]¬ú›HS‘»MHô\›[õ»H›[H\›[ûòKÿÿ[‹öYH[ôX€‹ôà›HX[€€õôX›[òH]Y\ûH[Z]]HYŸŸBõHŸ\‹⁄[€öHH[òHYŸ‹ôYÿ^ö[€ôH][K[Y]öXÿH\àŸ\‹⁄[€ôKö[ò]H\àH›XH]H‹öY⁄[ãà\õY\‹⁄BõY]öX⁄HôYÿ]HõŸX€€õ»ÿ[\H\‹Ÿ[ùKXZHô\öH[ùô[ù]KÇÇí[úõ›‹Ÿ\àò]H[ò⁄H[ö\›[]»[€ŸXŸHò]]õ»€€YH[ú]õ€àöY]ŒàöX€€ùõ€Hô\ú⁄[€ôKúõ›öY\ãY[ù]0Ë[öX⁄]0Ëö[ô\›òK\Kò[ôŸHH€€ùòY^ö[€öHH€‹XH€€»Hÿ[\H€€õ‹ÿ⁄]]N¬ö[Ÿ\ùô\àö\]H€€][ú]YH]HH€€ùõ€K€€úŸ\ùòH[ò[ùHX⁄Ÿ][HŸ\‹⁄[€ôHH[Z]H[õŸBòHç⁄Pãà[òH€€H]\òHpÏà\‹Ÿ\ôH[ô[ùKHò]öYÿ^ö[€ôHH[õù[K[ôõ⁄Y\XÿHLŸX€€ôBò[]õ‹õ»H[úöYŸHLåàô\‹›[à^[ÿY»X⁄Ÿ]öY[ôHôY⁄\›ò]»»\ú⁄\›]»›[[Yõ€õÀÇÇî\à[[›Hõ€à[ùõŸX⁄X[[»[à›\ú€‹ôHò]]õŒàö[YŸŸ\ôH[òHö[ô\›òHXÿ€€H0ÍpÓHŸ[\XŸHBò€‹úôYŸŸ\ôHHô\›HY[\›[ùH›H
+\Ÿ\ó⁄Yõ›öY\ã^\õò[⁄Y
+Xà0‚[òHÿŸ[Hõ›[ôYõ€à[òBúõ€Y\‹ÿHH][ûòNà[ôõ⁄YpÏà\ŸY›Z\ôHö[õ»HLYŸ‹ôYÿ^ö[€öH][K[Y]öXÿKàHõ⁄Y^ö[€ôBòÿ[õ€öXÿH]ö]H⁄H]Y\›»€‹›»⁄Hõ‹Y⁄H[H]\ôHõ‹õX[N»Z\›\ôH›H\‹‹⁄]]öHö\õX]H€€õ¬ö[ÿ]Hö[XHH][Y[ù\ôHHö[ô\›òH»]]ò\ôH[õY»[àõŸ^ö[€ôKÇÇà»»åçãLKLå8†%[à€€»õY»‹\ò]]õ»Xö[]H\‹⁄HH€‹ö€›]ò]]öBÇìHŸ\\ò^ö[€ôH[ö^öX[HúòHPS‘÷Sê◊—SêPìQHPS’”‘í”’U◊—SêPìQŸ\ùö]òH\ò[ùH¬ú›ö[\»[ò‹ô[Y[ù[K]X[ô»[ôXY\àZH€‹ö€›]õ€à\òH[ò€‹òH€€\]Àà‹òHúöYŸK€€úŸ[ú€»RKùò[Y^ö[€ôHúõ›‹Ÿ\àHŸ\ùô\ã[Z]K\ú⁄\›[ûòHY[\›[ùHHÿ[òŸ[^ö[€ôH€€õ»\ùH[»›\‹€¬ú[›KàYH[ù\úù]‹öH‹\ò]]öHYŸ⁄][ô€€õ»€€ôöY›\ò^ö[€ôHH\õY]€õ»[õ»›]»[ò€Ÿ\ô[ùH8†%[òBúÿ⁄YHö\⁄Xö[HXHö]òHõ‹ö[»ZH]H\à›ZH	ÿ\[ÿö[H0Í›]H[ùõŸ›H8†%Ÿ[ûòHöY\úôH[ú\ö[Y]õ»ZH\õY\‹⁄H[ú›[]Hô[ö[ò\ö[ÀÇÇòPS‘÷Sê◊—SêPìQ0Í]Z[ôH	›[öX€»[ù\úù]‹ôHòZ[X€‹ŸYàŸH0Íò[€ÀHÿ⁄YHõ€àöY[ôBúô[ô\ö^ûò]HH]H€H[ô⁄[ùÿ\K⁄X[ äò\‹⁄HH€‹ö€›]ö\‹€ô€õ»àŸH0Íô\õÀ[úŸ\ùô\à[Y]Hô[»›\‹€»X⁄Ÿ]Hö[ô\›ôHõ›[ôY\àŸ]H⁄[‹õöHH\‹⁄HHô[ùH⁄[‹õöHBù€‹ö€›]»HRHX[ùY[ôH€€úŸ[ú⁄HH€€X[ôHŸ\\ò]K]Z[ôH]]ò\ôHHù[ûö[€ôHõ€à]ùöXH]\ôH∞ÍBò€€òŸYH\õY\‹⁄H]]€X]Xÿ[Y[ùKàô\›[õ»[ùò\öX]H]][ùXÿ^ö[€ôHHŸ\‹⁄[€ôK‘‘ëãò]H[Z]õ[Z]HHÕç⁄PãX\‹⁄[[»Ÿ]HYŸ‹ôYÿ]HHŸ[ù»öY\[Ÿ⁄Kò[Y^ö[€ôH[ò[ùH\‹Ÿ[ûòHHﬁ[ò¬ö[àòX⁄Ÿ‹õ›[ôÇÇìHò\öXXö[Hö[[‹‹ÿHõ€à]ôH\‹Ÿ\ôH€€ôöY›\ò]H›HòZ[ÿ^Kà	ÿ]]ò^ö[€ôH[⁄[ô€€»õY»öX⁄YYBú\ò⁄pÏàHX]öXŸH€€\]H›H\‹‹⁄]]öHö\õX]H\à[ùò[XôHH›\\ôöX⁄N»õ€à0ÍpÓH‹‹⁄Xö[Búö[\ÿ⁄X\ôHH\‹⁄H[àõŸ^ö[€ôHÿ[[ô»H€€ùõ€HZH€‹ö€›]ÇÇà»»åçãLKLå8†%[€€úŸ[ú€»H	⁄Y[\›[ûòH]õ€õ»\õZ[ò\ôHô[€€ôö[ôH⁄HH\XÿBÇì»ÿÿ[à›XÿŸ\‹⁄]õ»[	⁄[\[Y[ù^ö[€ôHHõ›ò]»YHõ‹öY]0ËX⁄X\ò]HXHõ€à[ò€‹òHÿ\ò[ù]KÇìH‹[ùHŸXà\òH[àù[€àŸ\›»V\∞Ïà[Y⁄[àò]]õ»ô\öYöXÿ]òH€€[ù»	€‹öY⁄[éà‹»[ö[[¬ú\õY\‹€»‘À]X[[ú]YHò]òTÿ‹ö\›XÿŸ\‹⁄]ò[Y[ùHŸ\ùö]»[»›\‹€»‹öY⁄[à›]òHYŸŸ\ôHŸ[ûòH[Çõù[›õ»€€úŸ[ú€»ö\⁄Xö[Kà‹òHŸ€öHôXY›\ÿHôXY€‹ö€›]ÿY]HH⁄X[X]H[à]\ÿHHô\Ÿ[ùBù[àX[Ÿ»H⁄\›[XH[ôõ⁄Y⁄S‘»⁄H\ÿ‹ö]ôH]K\ö[Ÿ»H[ùö[»[	ÿXÿ€›[ùà€€»[[ÿ[ùBõò]]õ»€€ù[ùXH]ùöXH\õY\‹€»H]Y\ûN»öYö]]Àò]öYÿ^ö[€ôK[Y[›]»\›ù^ö[€ôHÿ[òŸ[[õ»Búõ€Z\ŸKà	€‹öY⁄[àô[[›»ô\›H]Z[ôH[òH\ùHŸ[ú⁄Xö[H[H›\H⁄Z[ãXHõ€àpÏàö]][^ûò\ôBú⁄[[ûö[‹ÿ[Y[ùH[òH€€òŸ\‹⁄[€ôHôXŸY[ùKÇÇê[ò⁄H	⁄Y[\›[ûòH⁄Hô\õX]òH[à]ô[»õ‹»ô\›Àà[ö[ò€€»›[Hõ€ùH[\Y]òH[òHŸX€€ôBúöYÿKXHX[€‹ö€›]Ÿ\ùöXŸXXòõXÿ]òH€€][ú]YHX›]ö]R[\‹ùY]ô[ù‹»[àô\^N»H\›[ô\Çú›]ò[õ»⁄]Y\ôH[âÿ[òHŸY]HX[öYöXÿ]HH[ùò[Y\ôH]õ‹õ»[ù][Y[ùKàX›]ö]TŸ\ùöXŸX‹òBúô\›]Z\ÿŸH‘ëPUQQTë—Q»ëTVQQà€€»[ö[[»XòõXÿH	Ÿ]ô[ù»H[\‹ù[ŸX€€ô¬úXòõXÿH[àÿ[XöX[Y[ùÀ[\ûõ»õ€àXòõXÿHù[Kàö[XH[ò]⁄⁄H\ŸY›YH[òH€€HöXŸ\òÿHY€BíQ⁄pËô\Ÿ[ùKH	⁄[ù\õ»[\‹ùöY[ôHŸ\öX[^ûò]»\àXÿ€›[ù‹õ›öY\à€€à[àYö\€‹ûHÿ⁄»Bùò[úÿ^ö[€ôH€€ô]ö\€»[ò⁄H[Hÿ[òŸ[^ö[€ôKÇÇïé»YŸ⁄][ôŸH[ö[ò€€»[öX€»
+\Ÿ\ó⁄YX›]ö]W⁄Yõ›öY\äX€€\[Y[ù\ôH[	⁄Y[ù]0Ë\›\õòKôHô[ôH]€ZXÿH	⁄[ùò\öX[ùH⁄Hö[XHö]ô]òH€€»[à^\›‘õ›öY\òàH€ò\⁄›YÿXﬁHöY[ôH‹òBò‹ôX]H€€[ù»›[ÿ[ôY]»ôX[Y[ùHŸ[^ö[€ò]Àõ€à›HŸ€öH]]ö]0ËöX⁄[òKàHÿ[òŸ[^ö[€ôH\ÿBòSUHããàëUTìíSëÿ[ùôXŸHHŸ[X›pÓH[]Kàõ›öY\ì[ŸYöYY]]ôH[õ€ôH›\ôHúòH[Çô⁄[‹õõ»ö[XH[	⁄[ö^ö[»H⁄[ú]YHZ[ù]H‹»Hö[ôH[Hö[ô\›òHö\õX]KÇÇí[[Z]HHŸ[ù»ôX€‹ôò\ÿ€€ô]òHHpÓHôXÿ⁄HŸ[ûòH]ùô\ù\ôKà[ôõ⁄Y‹òHŸY›YHHYŸU⁄Ÿ[òöS‘»YŸŸH[òHöYÿHŸ[ù[ô[HH[úöYŸH[[Y]Hö[õ»H⁄[ú]YXŸ[ù»öY\[Ÿ⁄Kà[â›[\ö[‹ôHY⁄[òBúô\›]Z\ÿŸHù[òÿ]YH[úõ›‹Ÿ\àò[\ÿŸH⁄]\€Œ»HôX€‹ôXÿŸ]]Hô[ô€€õ»[ùöX]H[àò]⁄BòŸ[ù»\àX[ù[ô\ôHç⁄PàHò[úÿ^ö[€öHõ›[ôYà[ôõ⁄YY[ôH[X\‹⁄[[»ŸZHYŸ‹ôYÿ^ö[€öH[àõ€ÀÇìHÿÿY[ûôH]ô[ù[õ»MLŸX€€ôH\à[]õ‹õ»ò]]õÀN\à[úöYŸHHNL\à[‹ò\\àîŒ¬õŸ€öH‘’€‹ö€›]HåŸX€€ôKàõ€à€€õ»”Nà[\‹‹⁄]]õ»ö\õX]»]ôH[ò€‹òHZ\›\ò\ôHMKÇÇïé€‹›]Z\ÿŸH[ùYŸ][àY[[‹öXH€€àö[ô\›ôHZ[ù]»]€ZX⁄H[à‹›‹ôT‘SàŸZHöX⁄Y\›H€‹ö€›]ôHŸX⁄H[ôHöX⁄Y\›HX[\àXÿ€›[ù€€ô]ö\ŸHH]HHô\X⁄K€€à[^öXH\ò[ùHH€€ùõ€Bô[Hö[ô\›ôHôXÿ⁄YKà0‚[àõ›[ô]ö\à[ù[ûö[€ò[H›[€€»\ö[Y]õ»X[»]ö]H⁄Hÿÿ[\ôH[õù[Y\õ»H\›[ûôH[€\X⁄H[ùYŸ]Hô\›H[€»Y[õ»€‹›‹€»[	⁄[\‹ù⁄Hõ›YŸŸKÇ

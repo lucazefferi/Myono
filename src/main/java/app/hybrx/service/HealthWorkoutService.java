@@ -3,7 +3,9 @@ package app.hybrx.service;
 import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.dto.NewActivity;
+import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.service.ActivityService.WriteDisposition;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
 import java.time.Duration;
@@ -32,13 +34,22 @@ public class HealthWorkoutService {
     @Transactional
     public int save(UUID userId, HealthWorkoutUpload upload, HealthWorkoutWindow window) {
         var seen = new HashSet<String>();
-        Integer profileMaxHr = users.getProfile(userId).effectiveMaxHr();
         for (var workout : upload.workouts()) {
             validate(workout, window, seen);
+        }
+        activities.lockSource(userId, upload.provider());
+        var existingIds = activities.existingSourceIds(userId, upload.provider(), seen);
+        Integer profileMaxHr = users.getProfile(userId).effectiveMaxHr();
+        for (var workout : upload.workouts()) {
+            if (existingIds.contains(workout.externalId())) continue;
             NewActivity normalized = normalize(upload.provider(), workout, profileMaxHr);
-            UUID activityId = activities.create(userId, normalized, workout.title(),
+            var written = activities.createKnownNewWithResult(userId, normalized, workout.title(),
                     workout.originalAppId(), workout.providerModifiedAt());
-            events.publishEvent(new ActivityImportedEvent(userId, activityId));
+            if (written.disposition() == WriteDisposition.CREATED) {
+                events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
+            } else if (written.disposition() == WriteDisposition.MERGED) {
+                events.publishEvent(new ActivityChangedEvent(userId, written.activityId()));
+            }
         }
         return upload.workouts().size();
     }
@@ -58,6 +69,11 @@ public class HealthWorkoutService {
                 || workout.endTime().isAfter(window.end())
                 || !workout.endTime().isAfter(workout.startTime())) {
             throw new IllegalArgumentException("Invalid health workout window");
+        }
+        if (workout.providerModifiedAt() != null
+                && (workout.providerModifiedAt().isBefore(workout.startTime().minus(Duration.ofDays(1)))
+                    || workout.providerModifiedAt().isAfter(window.end().plus(Duration.ofMinutes(5))))) {
+            throw new IllegalArgumentException("Invalid provider modification time");
         }
         long elapsed = Duration.between(workout.startTime(), workout.endTime()).toSeconds();
         if (elapsed < 1 || elapsed > 604800

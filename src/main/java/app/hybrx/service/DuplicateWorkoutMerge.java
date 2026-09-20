@@ -103,9 +103,6 @@ public class DuplicateWorkoutMerge {
                 .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
                         start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))
                 .stream()
-                // Direct/manual writers predate activity_sources. Snapshot them lazily before a
-                // provider is attached, so removing that provider can restore exactly what was here.
-                .peek(sources::ensurePrimary)
                 .filter(candidate -> isSameWorkoutAs(userId, candidate, incoming))
                 .min(java.util.Comparator.comparingLong(candidate ->
                         Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds())))
@@ -113,6 +110,10 @@ public class DuplicateWorkoutMerge {
         if (existing == null) {
             return null;
         }
+
+        // Only the selected row needs a legacy primary snapshot. Doing this for every nearby
+        // candidate multiplied writes and introduced count-then-insert races on irrelevant rows.
+        sources.ensurePrimary(existing);
 
         enrich(existing, incoming);
         // The old merged_external_id remembered one extra recording and made a third impossible.

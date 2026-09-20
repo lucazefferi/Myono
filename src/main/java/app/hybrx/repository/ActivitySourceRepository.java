@@ -6,9 +6,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,6 +43,18 @@ public class ActivitySourceRepository {
         this.jdbc = jdbc;
     }
 
+    /**
+     * Serializes mutations for one tenant/provider for the lifetime of the surrounding transaction.
+     * PostgreSQL advisory locks work across replicas without adding a permanently growing lock table.
+     */
+    public void lockProvider(UUID userId, String provider) {
+        String key = "activity-source:" + userId + ":" + provider(provider);
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {
+            if (rs.next()) { /* Acquiring the lock is the result. */ }
+            return null;
+        }, key);
+    }
+
     /** Returns the canonical activity already owning an external provider record. */
     public Optional<UUID> findActivityId(UUID userId, String provider, String externalId) {
         if (externalId == null || externalId.isBlank()) {
@@ -49,6 +66,22 @@ public class ActivitySourceRepository {
                 """, (rs, row) -> rs.getObject(1, UUID.class),
                 userId, provider(provider), externalId);
         return ids.stream().findFirst();
+    }
+
+    /** One bounded query replaces an idempotency lookup for every workout in an upload batch. */
+    public Set<String> findExistingExternalIds(UUID userId, String provider,
+            Collection<String> externalIds) {
+        if (externalIds == null || externalIds.isEmpty()) return Set.of();
+        if (externalIds.size() > 100) throw new IllegalArgumentException("Too many provider ids");
+        String placeholders = String.join(",", Collections.nCopies(externalIds.size(), "?"));
+        var parameters = new ArrayList<Object>(externalIds.size() + 2);
+        parameters.add(userId);
+        parameters.add(provider(provider));
+        parameters.addAll(externalIds);
+        return new HashSet<>(jdbc.query("""
+                SELECT external_id FROM activity_sources
+                WHERE user_id = ? AND provider = ? AND external_id IN (
+                """ + placeholders + ")", (rs, row) -> rs.getString(1), parameters.toArray()));
     }
 
     /** Whether this canonical workout already contains an observation from the provider. */
@@ -124,10 +157,7 @@ public class ActivitySourceRepository {
 
     /** Creates the primary observation for a legacy/direct writer before it receives another one. */
     public void ensurePrimary(Activity activity) {
-        Integer count = jdbc.queryForObject("""
-                SELECT count(*) FROM activity_sources WHERE user_id = ? AND activity_id = ?
-                """, Integer.class, activity.getUserId(), activity.getId());
-        if (count != null && count > 0) {
+        if (hasAnySource(activity.getUserId(), activity.getId())) {
             return;
         }
         NewActivity source = new NewActivity(
@@ -139,7 +169,24 @@ public class ActivitySourceRepository {
                 number(activity.getElevationGainMeters()), activity.getCalories(),
                 number(activity.getTrainingLoad()), activity.getExternalId(), activity.getSource(),
                 activity.getFitFilePath());
-        record(activity.getUserId(), activity.getId(), source, activity.getTitle(), null, null);
+        try {
+            record(activity.getUserId(), activity.getId(), source, activity.getTitle(), null, null);
+        } catch (DataIntegrityViolationException concurrentInsert) {
+            // V87 makes the invariant atomic. Another transaction may have inserted the primary
+            // after our read; accept that winner, but never hide an unrelated integrity failure.
+            if (!hasAnySource(activity.getUserId(), activity.getId())) {
+                throw concurrentInsert;
+            }
+        }
+    }
+
+    private boolean hasAnySource(UUID userId, UUID activityId) {
+        Boolean exists = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM activity_sources WHERE user_id = ? AND activity_id = ?
+                )
+                """, Boolean.class, userId, activityId);
+        return Boolean.TRUE.equals(exists);
     }
 
     /** All observations for one canonical activity, best quality then oldest stable tie first. */
@@ -174,13 +221,12 @@ public class ActivitySourceRepository {
     /** Removes every observation from one provider and returns affected canonical activities. */
     public List<UUID> deleteProvider(UUID userId, String provider) {
         String normalized = provider(provider);
-        List<UUID> affected = jdbc.query("""
-                SELECT DISTINCT activity_id FROM activity_sources
+        return jdbc.query("""
+                DELETE FROM activity_sources
                 WHERE user_id = ? AND provider = ?
-                """, (rs, row) -> rs.getObject(1, UUID.class), userId, normalized);
-        jdbc.update("DELETE FROM activity_sources WHERE user_id = ? AND provider = ?",
-                userId, normalized);
-        return affected;
+                RETURNING activity_id
+                """, (rs, row) -> rs.getObject(1, UUID.class), userId, normalized)
+                .stream().distinct().toList();
     }
 
     private StoredSource map(ResultSet rs, int row) throws SQLException {

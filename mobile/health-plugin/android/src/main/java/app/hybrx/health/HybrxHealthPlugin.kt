@@ -1,5 +1,6 @@
 package app.hybrx.health
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.result.ActivityResultLauncher
@@ -29,6 +30,7 @@ import java.time.LocalDate
 /** Foreground summaries only. No route, write, raw-sample or background API crosses the bridge. */
 @CapacitorPlugin(name = "HybrxHealth")
 class HybrxHealthPlugin : Plugin() {
+    private companion object { const val MAX_WORKOUTS = 500 }
     private enum class ReadKind { STEPS, WORKOUTS }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -48,6 +50,7 @@ class HybrxHealthPlugin : Plugin() {
     private var pendingKind: ReadKind? = null
     private var deadline: Job? = null
     private var readJob: Job? = null
+    private var consentDialog: AlertDialog? = null
 
     override fun load() {
         launcher = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
@@ -95,6 +98,7 @@ class HybrxHealthPlugin : Plugin() {
 
     private data class Window(val date: String, val start: Instant, val end: Instant)
     private data class WorkoutWindow(val start: Instant, val end: Instant)
+    private data class WorkoutResult(val rows: JSArray, val truncated: Boolean)
 
     private fun windows(call: PluginCall): List<Window> {
         val input = call.getArray("windows") ?: error("Missing windows")
@@ -136,20 +140,47 @@ class HybrxHealthPlugin : Plugin() {
     }
 
     private fun beginRead(call: PluginCall, kind: ReadKind, requested: Set<String>) {
-        scope.launch {
-            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@launch }
-            if (pending != null) { call.reject("Read already active", "BUSY"); return@launch }
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            if (pending != null) { call.reject("Read already active", "BUSY"); return@runOnUiThread }
             if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
-                call.reject("Health unavailable", "UNAVAILABLE"); return@launch
+                call.reject("Health unavailable", "UNAVAILABLE"); return@runOnUiThread
             }
             pending = call
             pendingKind = kind
-            deadline = scope.launch { delay(120_000); cancel("TIMEOUT") }
+            deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
+            val label = if (kind == ReadKind.STEPS) "passi degli ultimi 7 giorni"
+                else "riepiloghi degli allenamenti degli ultimi 30 giorni"
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle("Conferma accesso ai dati salute")
+                .setMessage("Hybrx leggerà ora $label e li invierà al tuo account. Nessuna lettura avviene in background.")
+                .setNegativeButton("Annulla") { _, _ -> cancel("CONSENT") }
+                .setPositiveButton("Continua") { _, _ ->
+                    consentDialog = null
+                    authorizeRead(call, kind, requested)
+                }
+                .setOnCancelListener { if (pending === call) cancel("CONSENT") }
+                .create()
+            consentDialog = dialog
+            dialog.setCanceledOnTouchOutside(false)
+            dialog.show()
+        }
+    }
+
+    /** The web document cannot bypass this native, per-read confirmation. */
+    private fun authorizeRead(call: PluginCall, kind: ReadKind, requested: Set<String>) {
+        scope.launch {
+            if (pending !== call || pendingKind != kind || !trustedPage()) {
+                if (pending === call) cancel("ORIGIN")
+                return@launch
+            }
             try {
                 val granted = HealthConnectClient.getOrCreate(context)
                     .permissionController.getGrantedPermissions()
-                if (granted.containsAll(requested)) continueRead(call, granted)
-                else launcher.launch(requested)
+                val required = if (kind == ReadKind.STEPS) stepPermissions else setOf(
+                    HealthPermission.getReadPermission(ExerciseSessionRecord::class))
+                if (granted.containsAll(required)) continueRead(call, granted)
+                else launcher.launch(requested - granted)
             } catch (_: Exception) { cancel("READ_FAILED") }
         }
     }
@@ -200,78 +231,99 @@ class HybrxHealthPlugin : Plugin() {
         readJob = scope.launch {
             try {
                 val window = workoutWindow(call)
-                val rows = withTimeout(90_000) {
+                val result = withTimeout(150_000) {
                     withContext(Dispatchers.IO) {
                         val client = HealthConnectClient.getOrCreate(context)
-                        val response = client.readRecords(ReadRecordsRequest(
-                            recordType = ExerciseSessionRecord::class,
-                            timeRangeFilter = TimeRangeFilter.between(window.start, window.end),
-                            ascendingOrder = false,
-                            pageSize = 100
-                        ))
-                        val output = JSArray()
-                        for (session in response.records) {
-                            if (session.startTime < window.start || session.endTime > window.end ||
-                                session.endTime <= session.startTime ||
-                                Duration.between(session.startTime, session.endTime) > Duration.ofDays(7)) continue
-                            val id = session.metadata.id
-                            if (!id.matches(Regex("[A-Za-z0-9._:-]{1,120}"))) continue
-                            val aggregate = client.aggregate(AggregateRequest(
-                                metrics = workoutMetrics(granted),
-                                timeRangeFilter = TimeRangeFilter.between(session.startTime, session.endTime),
-                                dataOriginFilter = setOf(session.metadata.dataOrigin)
+                        val sessions = mutableListOf<ExerciseSessionRecord>()
+                        var pageToken: String? = null
+                        do {
+                            val response = client.readRecords(ReadRecordsRequest(
+                                recordType = ExerciseSessionRecord::class,
+                                timeRangeFilter = TimeRangeFilter.between(window.start, window.end),
+                                ascendingOrder = false,
+                                pageSize = minOf(100, MAX_WORKOUTS - sessions.size),
+                                pageToken = pageToken
                             ))
-                            val row = JSObject()
-                                .put("externalId", id)
-                                .put("startTime", session.startTime.toString())
-                                .put("endTime", session.endTime.toString())
-                                .put("sportType", sport(session.exerciseType))
-                            session.title?.take(120)?.let { row.put("title", it) }
-                            session.metadata.dataOrigin.packageName.takeIf {
-                                it.matches(Regex("[A-Za-z0-9._-]{1,200}"))
-                            }?.let { row.put("originalAppId", it) }
-                            session.metadata.lastModifiedTime.takeIf { it > Instant.EPOCH }
-                                ?.let { row.put("providerModifiedAt", it.toString()) }
-
-                            aggregate[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]?.seconds
-                                ?.takeIf { it in 1..Duration.between(session.startTime, session.endTime).seconds }
-                                ?.let { row.put("movingTimeSeconds", it.toInt()) }
-                            aggregate[DistanceRecord.DISTANCE_TOTAL]?.inMeters
-                                ?.takeIf { it.isFinite() && it > 0 && it <= 1_000_000 }
-                                ?.let { row.put("distanceMeters", it) }
-                            aggregate[HeartRateRecord.BPM_AVG]?.takeIf { it in 20L..300L }
-                                ?.let { row.put("averageHeartRate", it.toInt()) }
-                            aggregate[HeartRateRecord.BPM_MAX]?.takeIf { it in 20L..300L }
-                                ?.let { row.put("maxHeartRate", it.toInt()) }
-                            aggregate[PowerRecord.POWER_AVG]?.inWatts
-                                ?.takeIf { it.isFinite() && it in 1.0..5000.0 }
-                                ?.let { row.put("averagePowerWatts", it.toInt()) }
-                            aggregate[PowerRecord.POWER_MAX]?.inWatts
-                                ?.takeIf { it.isFinite() && it in 1.0..5000.0 }
-                                ?.let { row.put("maxPowerWatts", it.toInt()) }
-                            val cadence = if (sport(session.exerciseType) == "CYCLING")
-                                aggregate[CyclingPedalingCadenceRecord.RPM_AVG]
-                            else aggregate[StepsCadenceRecord.RATE_AVG]
-                            cadence?.takeIf { it.isFinite() && it > 0 && it <= 500 }
-                                ?.let { row.put("averageCadenceSpm", it) }
-                            aggregate[ElevationGainedRecord.ELEVATION_GAINED_TOTAL]?.inMeters
-                                ?.takeIf { it.isFinite() && it in 0.0..100_000.0 }
-                                ?.let { row.put("elevationGainMeters", it) }
-                            aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
-                                ?.takeIf { it.isFinite() && it in 1.0..50_000.0 }
-                                ?.let { row.put("calories", it.toInt()) }
-                            output.put(row)
+                            sessions.addAll(response.records)
+                            pageToken = response.pageToken
+                        } while (pageToken != null && sessions.size < MAX_WORKOUTS)
+                        val truncated = pageToken != null
+                        val output = JSArray()
+                        // Bound concurrency: materially faster than N sequential aggregates without
+                        // flooding Health Connect or holding hundreds of results at once.
+                        for (batch in sessions.chunked(6)) {
+                            val rows = coroutineScope {
+                                batch.map { session -> async { workoutRow(client, session, window, granted) } }
+                                    .awaitAll()
+                            }
+                            rows.filterNotNull().forEach { output.put(it) }
                         }
-                        output
+                        WorkoutResult(output, truncated)
                     }
                 }
                 finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
-                    .put("workouts", rows))
+                    .put("workouts", result.rows)
+                    .put("truncated", result.truncated))
             } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
               catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
               catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
               catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
         }
+    }
+
+    private suspend fun workoutRow(client: HealthConnectClient, session: ExerciseSessionRecord,
+        window: WorkoutWindow, granted: Set<String>): JSObject? {
+        if (session.startTime < window.start || session.endTime > window.end ||
+            session.endTime <= session.startTime ||
+            Duration.between(session.startTime, session.endTime) > Duration.ofDays(7)) return null
+        val id = session.metadata.id
+        if (!id.matches(Regex("[A-Za-z0-9._:-]{1,120}"))) return null
+        val aggregate = client.aggregate(AggregateRequest(
+            metrics = workoutMetrics(granted),
+            timeRangeFilter = TimeRangeFilter.between(session.startTime, session.endTime),
+            dataOriginFilter = setOf(session.metadata.dataOrigin)
+        ))
+        val row = JSObject()
+            .put("externalId", id)
+            .put("startTime", session.startTime.toString())
+            .put("endTime", session.endTime.toString())
+            .put("sportType", sport(session.exerciseType))
+        session.title?.take(120)?.let { row.put("title", it) }
+        session.metadata.dataOrigin.packageName.takeIf {
+            it.matches(Regex("[A-Za-z0-9._-]{1,200}"))
+        }?.let { row.put("originalAppId", it) }
+        session.metadata.lastModifiedTime.takeIf {
+            it >= session.startTime.minus(Duration.ofDays(1)) && it <= window.end.plusSeconds(300)
+        }?.let { row.put("providerModifiedAt", it.toString()) }
+
+        aggregate[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]?.seconds
+            ?.takeIf { it in 1..Duration.between(session.startTime, session.endTime).seconds }
+            ?.let { row.put("movingTimeSeconds", it.toInt()) }
+        aggregate[DistanceRecord.DISTANCE_TOTAL]?.inMeters
+            ?.takeIf { it.isFinite() && it > 0 && it <= 1_000_000 }
+            ?.let { row.put("distanceMeters", it) }
+        aggregate[HeartRateRecord.BPM_AVG]?.takeIf { it in 20L..300L }
+            ?.let { row.put("averageHeartRate", it.toInt()) }
+        aggregate[HeartRateRecord.BPM_MAX]?.takeIf { it in 20L..300L }
+            ?.let { row.put("maxHeartRate", it.toInt()) }
+        aggregate[PowerRecord.POWER_AVG]?.inWatts
+            ?.takeIf { it.isFinite() && it in 1.0..5000.0 }
+            ?.let { row.put("averagePowerWatts", it.toInt()) }
+        aggregate[PowerRecord.POWER_MAX]?.inWatts
+            ?.takeIf { it.isFinite() && it in 1.0..5000.0 }
+            ?.let { row.put("maxPowerWatts", it.toInt()) }
+        val cadence = if (sport(session.exerciseType) == "CYCLING")
+            aggregate[CyclingPedalingCadenceRecord.RPM_AVG]
+        else aggregate[StepsCadenceRecord.RATE_AVG]
+        cadence?.takeIf { it.isFinite() && it > 0 && it <= 500 }
+            ?.let { row.put("averageCadenceSpm", it) }
+        aggregate[ElevationGainedRecord.ELEVATION_GAINED_TOTAL]?.inMeters
+            ?.takeIf { it.isFinite() && it in 0.0..100_000.0 }
+            ?.let { row.put("elevationGainMeters", it) }
+        aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+            ?.takeIf { it.isFinite() && it in 1.0..50_000.0 }
+            ?.let { row.put("calories", it.toInt()) }
+        return row
     }
 
     private fun workoutMetrics(granted: Set<String>): Set<AggregateMetric<*>> = buildSet {
@@ -321,6 +373,8 @@ class HybrxHealthPlugin : Plugin() {
 
     private fun cancel(code: String) {
         val call = pending; pending = null; pendingKind = null
+        val dialog = consentDialog; consentDialog = null
+        dialog?.setOnCancelListener(null); dialog?.dismiss()
         deadline?.cancel(); deadline = null
         readJob?.cancel(); readJob = null
         call?.reject("Health read stopped", code)

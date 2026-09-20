@@ -526,6 +526,14 @@ informativo senza vendor lock-in.
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
 
+> **[v1.6] (2026-09-20)** Ogni chiamata nativa a passi o workout richiede anche una conferma di
+> sistema Android/iOS: il JavaScript remoto non può riusare in silenzio un permesso OS già concesso.
+> Android attraversa i `pageToken` di Health Connect e iOS usa una riga sentinella; il bridge accetta
+> fino a 500 riepiloghi, segnala esplicitamente il troncamento e il browser invia batch server da 100.
+> I replay non pubblicano `ActivityImportedEvent`; merge e nuove attività hanno esiti distinti. V87
+> impone una sola osservazione per `(user_id, activity_id, provider)` e V88 rende il rate limit
+> condiviso fra repliche tramite PostgreSQL. Import e cancellazione della stessa fonte sono serializzati.
+
 ### RF-20 — Il coach sulle schede della home
 
 - Ogni scheda della home può portare un commento scritto dal coach su quel dato, e ogni scheda ha la

@@ -16,6 +16,7 @@ import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
 import app.hybrx.repository.ActivitySourceRepository.StoredSource;
+import app.hybrx.service.ActivityService.WriteDisposition;
 import app.hybrx.util.IdGenerator;
 import java.time.Instant;
 import java.util.List;
@@ -56,7 +57,9 @@ class ActivityServiceSourcesTest {
         NewActivity input = workout("STRAVA", "991", 8_000.0);
         when(sources.findActivityId(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
 
-        assertThat(service.create(USER, input)).isEqualTo(ACTIVITY);
+        var result = service.createWithResult(USER, input, null, null, null);
+        assertThat(result.activityId()).isEqualTo(ACTIVITY);
+        assertThat(result.disposition()).isEqualTo(WriteDisposition.REPLAYED);
 
         verifyNoInteractions(merge);
         verifyNoInteractions(activities);
@@ -69,7 +72,9 @@ class ActivityServiceSourcesTest {
         NewActivity input = workout("HEALTHKIT", "apple-1", 5_000.0);
         when(sources.findActivityId(USER, "HEALTHKIT", "apple-1")).thenReturn(Optional.empty());
 
-        assertThat(service.create(USER, input)).isEqualTo(ACTIVITY);
+        var result = service.createWithResult(USER, input, null, null, null);
+        assertThat(result.activityId()).isEqualTo(ACTIVITY);
+        assertThat(result.disposition()).isEqualTo(WriteDisposition.CREATED);
 
         verify(activities).saveAndFlush(any(Activity.class));
         verify(sources).record(USER, ACTIVITY, input, null, null, null);

@@ -1,7 +1,6 @@
 package app.hybrx.config;
 
 import app.hybrx.security.CurrentUserProvider;
-import app.hybrx.util.RateLimiter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
@@ -9,7 +8,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -22,11 +20,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class HealthRequestFilter extends OncePerRequestFilter {
     public static final int MAX_BYTES = 4096;
     public static final int MAX_WORKOUT_BYTES = 65536;
-    private final RateLimiter limiter;
+    private final HealthRateLimiter limiter;
     private final CurrentUserProvider currentUser;
     private final boolean enabled;
 
-    public HealthRequestFilter(RateLimiter limiter, CurrentUserProvider currentUser,
+    public HealthRequestFilter(HealthRateLimiter limiter, CurrentUserProvider currentUser,
             @Value("${app.health.enabled:false}") boolean enabled) {
         this.limiter = limiter;
         this.currentUser = currentUser;
@@ -46,13 +44,14 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
         var user = currentUser.find();
         if (user.isEmpty()) { response.setStatus(401); return; }
-        if (!limiter.tryConsume("health:" + user.get().id(), 12, Duration.ofMinutes(1))) {
+        boolean workouts = path.endsWith("/workouts");
+        if (!limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
+                workouts ? 6 : 12)) {
             response.setHeader("Retry-After", "60");
             response.setStatus(429);
             return;
         }
         boolean steps = path.endsWith("/steps");
-        boolean workouts = path.endsWith("/workouts");
         if (!"POST".equals(request.getMethod()) || !steps && !workouts) {
             chain.doFilter(request, response);
             return;

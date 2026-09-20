@@ -758,8 +758,9 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 
 `HEALTH_SYNC_ENABLED` defaults to `false`. Enable only on staging after Java/native CI and signed
 device checks, then restart the server. V85 creates `health_daily_steps`; V86 adds
-`activity_sources` and backfills one normalized primary observation for every existing activity.
-Both migrations run even when the flag is off. V86 does not enable native workout reads and leaves
+`activity_sources` and backfills one normalized primary observation for every existing activity;
+V87 enforces one provider per canonical activity and V88 adds the small shared rate-limit table.
+All migrations run even when the flag is off. V86 does not enable native workout reads and leaves
 the canonical `activities` rows in place, so existing reporting queries do not change shape. Its
 three tenant/provider indexes are built during migration; on a very large activity table, observe
 the deploy rather than assuming the backfill is instantaneous. V86 also builds the composite
@@ -780,10 +781,10 @@ Generated native projects and configuration are ignored; the reproducible source
 The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
 the existing Java workflow remains required. A successful generation is not a native build.
 
-Step uploads are limited to 4 KiB and seven daily aggregates; workout uploads to 64 KiB and 100
-summaries. Step history queries return fourteen rows. The existing per-process rate limiter permits
-twelve health API requests/minute/account.
-A deployment with multiple instances needs a shared/edge budget. Keep request-body logging off,
+Step uploads are limited to 4 KiB and seven daily aggregates; each workout upload to 64 KiB and 100
+summaries. A native read may return 500 summaries and the browser divides them into those bounded
+requests. Step history queries return fourteen rows. PostgreSQL enforces a shared per-account budget
+of six workout requests and twelve other health requests per minute across all replicas. Keep request-body logging off,
 use HTTPS and the existing secure session/CSP configuration, and protect database/backups with
 access control and encryption. No health payload or ticket belongs in operational logs. Measure
 staging latency before increasing any limit; this change provides bounds, not a p95 benchmark.

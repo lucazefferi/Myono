@@ -17,6 +17,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private var pending: CAPPluginCall?
     private var queries: [HKQuery] = []
     private var timeout: DispatchWorkItem?
+    private weak var consentAlert: UIAlertController?
 
     private func trusted(_ url: URL?) -> Bool {
         guard let url = url, let origin = getConfig().getString("origin"),
@@ -99,29 +100,48 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         return WorkoutWindow(start: start, end: end)
     }
 
-    private func begin(_ call: CAPPluginCall) -> Bool {
+    private func begin(_ call: CAPPluginCall, message: String,
+                       confirmed: @escaping () -> Void) -> Bool {
         guard trusted(bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return false }
         guard pending == nil else { call.reject("Read already active", "BUSY"); return false }
         guard HKHealthStore.isHealthDataAvailable() else { call.reject("Health unavailable", "UNAVAILABLE"); return false }
+        guard let presenter = bridge?.viewController else { call.reject("Health unavailable", "UNAVAILABLE"); return false }
         pending = call
         let deadline = DispatchWorkItem { [weak self] in self?.cancelRead("TIMEOUT") }
         timeout = deadline
-        DispatchQueue.main.asyncAfter(deadline: .now() + 120, execute: deadline)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 180, execute: deadline)
+        let alert = UIAlertController(title: "Conferma accesso ai dati salute",
+                                      message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Annulla", style: .cancel) { [weak self] _ in
+            self?.consentAlert = nil
+            self?.cancelRead("CONSENT")
+        })
+        alert.addAction(UIAlertAction(title: "Continua", style: .default) { [weak self] _ in
+            guard let self = self, self.pending === call,
+                  self.trusted(self.bridge?.webView?.url) else {
+                self?.cancelRead("ORIGIN"); return
+            }
+            self.consentAlert = nil
+            confirmed()
+        })
+        consentAlert = alert
+        presenter.present(alert, animated: true)
         return true
     }
 
     private func startStepRead(_ call: CAPPluginCall) {
         guard let plan = windows(call), let type = HKQuantityType.quantityType(forIdentifier: .stepCount)
             else { call.reject("Invalid read window", "INVALID"); return }
-        guard begin(call) else { return }
-        store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
-            DispatchQueue.main.async {
-                guard let self = self, self.pending === call else { return }
-                guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
-                // HealthKit intentionally hides read permission status. An empty result is not zero.
-                self.readNext(plan, index: 0, type: type, rows: [], call: call)
+        guard begin(call, message: "Hybrx leggerà ora i passi degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.") { [weak self] in
+            self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    // HealthKit intentionally hides read permission status. An empty result is not zero.
+                    self.readNext(plan, index: 0, type: type, rows: [], call: call)
+                }
             }
-        }
+        } else { return }
     }
 
     /// Seven sequential aggregate queries bound memory and avoid exposing individual samples.
@@ -173,14 +193,16 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func startWorkoutRead(_ call: CAPPluginCall) {
         guard let window = workoutWindow(call) else { call.reject("Invalid read window", "INVALID"); return }
-        guard begin(call) else { return }
-        store.requestAuthorization(toShare: [], read: workoutTypes()) { [weak self] completed, error in
-            DispatchQueue.main.async {
-                guard let self = self, self.pending === call else { return }
-                guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
-                self.queryWorkouts(window, call: call)
+        guard begin(call, message: "Hybrx leggerà ora i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà al tuo account. Nessuna lettura avviene in background.") { [weak self] in
+            guard let self = self else { return }
+            self.store.requestAuthorization(toShare: [], read: self.workoutTypes()) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    self.queryWorkouts(window, call: call)
+                }
             }
-        }
+        } else { return }
     }
 
     private func queryWorkouts(_ window: WorkoutWindow, call: CAPPluginCall) {
@@ -188,14 +210,16 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                                                     options: .strictStartDate)
         let order = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
         let query = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate,
-                                  limit: 100, sortDescriptors: [order]) { [weak self] _, samples, error in
+                                  limit: 501, sortDescriptors: [order]) { [weak self] _, samples, error in
             DispatchQueue.main.async {
                 guard let self = self, self.pending === call else { return }
                 guard error == nil else { self.cancelRead("READ_FAILED"); return }
-                let workouts = (samples as? [HKWorkout] ?? []).compactMap {
+                let all = samples as? [HKWorkout] ?? []
+                let workouts = all.prefix(500).compactMap {
                     self.workoutRow($0, inside: window)
                 }
-                self.finish(call, ["version": 1, "provider": "HEALTHKIT", "workouts": workouts])
+                self.finish(call, ["version": 1, "provider": "HEALTHKIT",
+                                   "workouts": workouts, "truncated": all.count > 500])
             }
         }
         queries.append(query)
@@ -318,6 +342,8 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func cancelRead(_ code: String) {
         timeout?.cancel(); timeout = nil
+        let alert = consentAlert; consentAlert = nil
+        alert?.dismiss(animated: false)
         queries.forEach { store.stop($0) }; queries.removeAll()
         let call = pending; pending = nil
         call?.reject("Health read stopped", code)

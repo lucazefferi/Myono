@@ -32,7 +32,9 @@ Capacitor's platform minimums when choosing Xcode and deployment targets.
 
 For staging only, set `HEALTH_SYNC_ENABLED=true`, then restart. This exposes both step and workout
 controls so the complete device matrix must be run before production activation. V85 creates
-`health_daily_steps` and V86 creates the normalized `activity_sources`, independently of the flag.
+`health_daily_steps`, V86 creates the normalized `activity_sources`, V87 closes the
+activity/provider uniqueness invariant and V88 creates the shared health API budget, independently
+of the flag.
 Sign iOS with an App ID provisioned for HealthKit;
 select your team in Xcode. Configure release signing externally on Android. No signing credentials,
 keystores, provisioning profiles or generated configuration belong in the repository.
@@ -50,6 +52,9 @@ tags.
 Connections shows the card only when the main flag is enabled. The native app exposes a read-only
 bridge version 1. `status()` checks availability without prompting. `readSteps({windows})` and
 `readWorkouts({window})` have separate consent boxes and buttons; neither is invoked at page load.
+Every read also presents an Android/iOS system dialog after the web action. The plugin does not touch
+the health store until that native, per-read confirmation is accepted; an already granted OS
+permission therefore cannot be exercised silently by later JavaScript from the trusted origin.
 Browser users can inspect or erase existing imports, but cannot read a phone's health store.
 
 ### Steps
@@ -69,8 +74,10 @@ Steps stay on Connections and do not feed coach, readiness or training load.
 
 ### Workouts
 
-1. With the second flag on, the same context also returns an absolute 30-day workout window. The
-   native boundary revalidates that range and reads at most 100 newest sessions in the foreground.
+1. The same context also returns an absolute 30-day workout window. The native boundary revalidates
+   that range and reads at most 500 sessions in the foreground. Android consumes Health Connect
+   page tokens; iOS asks for one sentinel row beyond the cap. A further page fails closed as
+   `truncated` instead of silently presenting an incomplete import as success.
 2. HealthKit requests workout, energy, distance, heart-rate, step/stroke and supported running or
    cycling metric types. Health Connect requests exercise plus summary metric types. Neither platform
    requests routes, location, write or background permissions. Optional denials result in missing
@@ -79,13 +86,17 @@ Steps stay on Connections and do not feed coach, readiness or training load.
    the available summary metrics: active duration, distance, average/max heart rate, average/max
    power, cadence, elevation and calories. On iOS 15 the deprecated workout totals still provide
    distance/calories; associated statistics require iOS 16+, and cycling power/cadence iOS 17+.
-4. JavaScript validates provider/version, uniqueness, the ticket window, duration and every type/range,
-   then copies only known fields. `POST /api/health/workouts` repeats strict validation under a 64 KiB
-   cap. The server derives tenant, pace and TRIMP, normalizes sport/cadence and enters the same
-   provider-neutral activity path used by FIT/Strava.
+4. JavaScript validates provider/version, uniqueness, the ticket window, duration, modification time
+   and every type/range, then copies only known fields. It sends groups of at most 100;
+   `POST /api/health/workouts` repeats strict validation under a 64 KiB per-request cap. The server
+   derives tenant, pace and TRIMP, normalizes sport/cadence and enters the same provider-neutral
+   activity path used by FIT/Strava.
 5. Re-reading the bounded window is intentionally idempotent by `(user_id, provider, external_id)`;
-   no background cursor or native cache exists. `DELETE /api/health/workouts/{provider}` removes only
-   that provider's observations and rebuilds shared canonical activities from remaining sources.
+   replayed ids publish no business event, while a real merge publishes only `ActivityChangedEvent`.
+   Import and erase take a PostgreSQL transaction advisory lock for the account/provider, and the
+   database also enforces one provider observation per canonical activity. No background cursor or
+   native cache exists. `DELETE /api/health/workouts/{provider}` removes only that provider's
+   observations and rebuilds shared canonical activities from remaining sources.
 
 The native plugin keeps pending results in memory only and JS has no persistent health cache.
 Withdrawing OS permissions prevents future reads but does not erase imports. Account reset/deletion
@@ -104,21 +115,21 @@ whole application and native app (including MASVS). Existing authentication and 
 | A03 Supply chain | Exact Capacitor versions, npm lockfile/audit and scoped UUID override; native build/lint workflow. CI and dependency updates remain required. |
 | A04 Cryptography | HTTPS with normal OS certificate verification, existing server session cookie; no embedded credentials or native token store. Database/backups encryption is an operator responsibility. |
 | A05 Injection | Parameterised SQL, bean/domain validation and text-only DOM updates; external scripts/styles respect the existing CSP. |
-| A06 Insecure design | Read-only, separate explicit actions, bounded windows/counts, no routes/background worker. Steps have no AI use; workouts deliberately feed the existing activity domain. A compromised trusted origin can still invoke native APIs after OS permission: CSP does not remove that risk. |
+| A06 Insecure design | Read-only, separate explicit actions, native confirmation for every read, bounded windows/counts, no routes/background worker. A compromised trusted origin can provoke a native prompt but cannot silently reuse an existing OS grant; the origin remains trusted after the user confirms. |
 | A07 Authentication | Existing Spring session and CSRF, account-bound ticket and navigation cancellation. Actual login/logout/expiry on both WebViews is a release gate. |
 | A08 Integrity | Versioned native contract, server-owned windows, uniqueness and newer-observation upsert. This is not device attestation; these counts must not support rewards or medical decisions. |
 | A09 Logging | No health payloads, tickets or tokens are logged; malformed JSON has a bounded generic error. Existing infrastructure must exclude request bodies; alert on aggregate error/rate-limit counts without payloads. |
 | A10 Exceptional conditions | 4 KiB steps and 64 KiB workouts limits even without Content-Length, generic failures, one pending native read, native/HTTP timeouts and cancellation on navigation/destruction. |
 
-Each account has a shared budget of 12 health API requests/minute using the existing bounded
-in-memory rate limiter. Steps contain at most seven rows and use one JDBC batch; history uses a
-tenant/date index and LIMIT 14. Workouts contain at most 100 summaries. HealthKit performs one
-bounded workout query and reads associated statistics; Health Connect performs one bounded session
-query plus one multi-metric aggregate per accepted session, under a 90-second native timeout. The
-canonical activity remains the fast read projection. No polling, automatic retry or background sync
-is added. The limiter is per application instance: multi-instance deployment needs a shared limit
-or edge control. These are resource bounds, not measured latency claims; measure staging before
-raising them.
+Each account has a PostgreSQL-backed budget shared by all replicas: six workout requests and twelve
+other health requests per minute. Old minute buckets are cleaned during budget checks. Steps contain at
+most seven rows and use one JDBC batch; history uses a tenant/date index and LIMIT 14. Each workout
+upload contains at most 100 summaries. HealthKit performs one bounded workout query and reads
+associated statistics; Health Connect pages sessions and performs one multi-metric aggregate per
+accepted session with at most six in flight, under a 150-second work timeout and 180-second bridge
+deadline. Uploads remain batches of 100. The canonical activity remains the fast read projection.
+No polling, automatic retry or background sync is added. These are resource bounds, not measured
+latency claims; measure staging before raising them.
 
 ## Release gates and known limits
 
@@ -141,7 +152,8 @@ raising them.
   Shipping a remote web container does not guarantee acceptance by either store.
 - Workout readers, permissions and consent UI are implemented. Keep `HEALTH_SYNC_ENABLED` false
   until signed devices verify every available/missing metric, partial permission grants,
-  sessions from multiple recording apps, more than 100 sessions, replay/update/delete, 90-second
+  sessions from multiple recording apps, 101–500 sessions, the explicit truncation path,
+  replay/update/delete, 150-second
   timeout and account switching. The initial design deliberately re-reads the bounded 30-day window;
   an incremental cursor is an optional later optimisation, not a correctness prerequisite.
 

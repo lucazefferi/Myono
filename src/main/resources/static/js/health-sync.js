@@ -17,7 +17,8 @@
 
   function validateWorkoutResult(result, expectedProvider, window) {
     if (!result || result.version !== 1 || result.provider !== expectedProvider ||
-        !Array.isArray(result.workouts) || result.workouts.length > 100 || !window) throw new Error('INVALID');
+        result.truncated === true || !Array.isArray(result.workouts) ||
+        result.workouts.length > 500 || !window) throw new Error('INVALID');
     var lower = Date.parse(window.start);
     var upper = Date.parse(window.end);
     if (!Number.isFinite(lower) || !Number.isFinite(upper) || upper <= lower) throw new Error('INVALID');
@@ -46,7 +47,9 @@
           workout.originalAppId !== undefined && (typeof workout.originalAppId !== 'string' ||
             !/^[A-Za-z0-9._-]{1,200}$/.test(workout.originalAppId)) ||
           workout.providerModifiedAt !== undefined && (typeof workout.providerModifiedAt !== 'string' ||
-            !Number.isFinite(Date.parse(workout.providerModifiedAt))) ||
+            !Number.isFinite(Date.parse(workout.providerModifiedAt)) ||
+            Date.parse(workout.providerModifiedAt) < start - 86400000 ||
+            Date.parse(workout.providerModifiedAt) > upper + 300000) ||
           workout.movingTimeSeconds !== undefined && !integer(workout.movingTimeSeconds, 1, 604800) ||
           workout.movingTimeSeconds !== undefined && workout.movingTimeSeconds * 1000 > end - start ||
           workout.distanceMeters !== undefined && !decimal(workout.distanceMeters, 0, 1000000, true) ||
@@ -115,7 +118,7 @@
     card.setAttribute('aria-busy', String(value));
   }
 
-  async function api(path, method, payload) {
+  async function api(path, method, payload, timeoutMs) {
     var token = root.document.querySelector('meta[name="_csrf"]');
     var header = root.document.querySelector('meta[name="_csrf_header"]');
     var headers = { Accept: 'application/json' };
@@ -125,7 +128,7 @@
       headers['Content-Type'] = 'application/json';
     }
     var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 15000);
     try {
       var response = await root.fetch('/api/health/' + path, {
         method: method, headers: headers, credentials: 'same-origin', cache: 'no-store',
@@ -191,10 +194,14 @@
       var context = await api('context', 'POST', {});
       if (context.version !== 1 || !context.workoutWindow ||
           typeof native.readWorkouts !== 'function') throw new Error('UPDATE');
-      var result = await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 130000);
+      var result = await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 190000);
       var workouts = validateWorkoutResult(result, provider, context.workoutWindow);
       if (workouts.length === 0) { message('workoutEmpty'); return; }
-      await api('workouts', 'POST', { ticket: context.ticket, provider: provider, workouts: workouts });
+      for (var offset = 0; offset < workouts.length; offset += 100) {
+        await api('workouts', 'POST', {
+          ticket: context.ticket, provider: provider, workouts: workouts.slice(offset, offset + 100)
+        }, 60000);
+      }
       message('workoutSuccess');
     } catch (error) { failure(error); }
     finally { setBusy(false); }

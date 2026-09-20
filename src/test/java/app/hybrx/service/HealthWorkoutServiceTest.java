@@ -12,6 +12,10 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.dto.NewActivity;
+import app.hybrx.event.ActivityChangedEvent;
+import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.service.ActivityService.WriteDisposition;
+import app.hybrx.service.ActivityService.WriteResult;
 import app.hybrx.model.Accent;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
@@ -34,6 +38,7 @@ class HealthWorkoutServiceTest {
     private ActivityService activities;
     private TrainingLoadCalculator load;
     private HealthWorkoutService service;
+    private ApplicationEventPublisher events;
 
     @BeforeEach
     void setUp() {
@@ -42,10 +47,12 @@ class HealthWorkoutServiceTest {
         UserService users = mock(UserService.class);
         when(users.getProfile(USER)).thenReturn(profile());
         when(load.calculate(any(), any(), any(), any())).thenReturn(42.0);
-        when(activities.create(eq(USER), any(NewActivity.class), any(), any(), any()))
-                .thenReturn(ACTIVITY);
-        service = new HealthWorkoutService(
-                activities, load, users, mock(ApplicationEventPublisher.class));
+        when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))
+                .thenReturn(java.util.Set.of());
+        when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any(), any(), any()))
+                .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.CREATED));
+        events = mock(ApplicationEventPublisher.class);
+        service = new HealthWorkoutService(activities, load, users, events);
     }
 
     @Test
@@ -55,8 +62,10 @@ class HealthWorkoutServiceTest {
         assertThat(service.save(USER, upload, window())).isEqualTo(1);
 
         var captured = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activities).create(eq(USER), captured.capture(), eq("Morning Run"),
+        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), eq("Morning Run"),
                 eq("com.apple.health"), eq(NOW));
+        verify(activities).lockSource(USER, "HEALTHKIT");
+        verify(events).publishEvent(new ActivityImportedEvent(USER, ACTIVITY));
         NewActivity activity = captured.getValue();
         assertThat(activity.sportType()).isEqualTo("RUNNING");
         assertThat(activity.durationSeconds()).isEqualTo(3600);
@@ -68,6 +77,19 @@ class HealthWorkoutServiceTest {
         assertThat(activity.maxPowerWatts()).isEqualTo(510);
         assertThat(activity.trainingLoad()).isEqualTo(42d);
         assertThat(activity.source()).isEqualTo("HEALTHKIT");
+    }
+
+    @Test
+    void replayDoesNotPublishAnotherBusinessEventButMergePublishesAChange() {
+        when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))
+                .thenReturn(java.util.Set.of("replay"), java.util.Set.of());
+        service.save(USER, upload(List.of(workout("replay", NOW.minusSeconds(3600), NOW))), window());
+        verify(events, org.mockito.Mockito.never()).publishEvent(any());
+
+        when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any(), any(), any()))
+                .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.MERGED));
+        service.save(USER, upload(List.of(workout("merged", NOW.minusSeconds(3600), NOW))), window());
+        verify(events).publishEvent(new ActivityChangedEvent(USER, ACTIVITY));
     }
 
     @Test
@@ -91,6 +113,15 @@ class HealthWorkoutServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         service.delete(USER, "HEALTH_CONNECT");
         verify(activities).deleteAllFromSource(USER, "HEALTH_CONNECT");
+    }
+
+    @Test
+    void rejectsProviderModificationTimesOutsideTheBoundedRead() {
+        var invalid = new HealthWorkoutUpload.Workout("future", null, null,
+                NOW.minusSeconds(3600), NOW, "RUNNING", 3500, 10_000d, 145, 171,
+                245, 510, 176d, 52d, 620, NOW.plusSeconds(301));
+        assertThatThrownBy(() -> service.save(USER, upload(List.of(invalid)), window()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private HealthWorkoutUpload upload(List<HealthWorkoutUpload.Workout> workouts) {
