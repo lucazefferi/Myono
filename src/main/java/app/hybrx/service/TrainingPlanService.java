@@ -262,32 +262,45 @@ public class TrainingPlanService {
     }
 
     /**
-     * Adds an exercise and, when asked, its empty serie in the same write.
+     * Aggiunge un esercizio con le sue serie, già scritte.
      *
-     * <p>The count is clamped rather than refused. It arrives from a number field that a browser
-     * will happily let somebody type 900 into, and the honest answer to "900 serie" is the twelve
-     * this schedule allows, not an error page over a field nobody meant to abuse.
+     * <p><b>Prima arrivava un numero</b>, e il modulo che lo chiedeva era un passo a sé: «quante
+     * serie?», poi tre righe vuote da riempire una per una nella scheda. Adesso il modulo è lo
+     * stesso della creazione guidata — nome, note, e le serie con ripetizioni, carico e recupero
+     * dentro — quindi qui arrivano le righe e non il conteggio. <i>"Il widget aggiungi esercizio in
+     * una scheda già creata deve essere come aggiungi esercizio nel flusso di crea scheda"</i>.
      *
-     * <p>The serie are created completely blank — no reps, no load, and no rest either. The rest was
-     * filled in from the textbook here, and it is what made the first version of this useless: three
-     * rows reading "1  90s", "2  90s", "3  90s", with nothing to fill in and nothing that had been
-     * asked for. A blank set is drawn by the builder as its own three fields, which is the point of
-     * choosing a number in the first place — see {@link app.hybrx.dto.PlanSetView#isVirgin()}.
+     * <p>Le tre letture sono le stesse di {@link #createStarted}: «illeggibile» vuol dire vuoto e
+     * non errore. Una serie con i campi in bianco resta una serie — è quello che una scheda nuova
+     * contiene finché l'atleta non la riempie alla prima seduta — e il recupero mancante lo scrive
+     * comunque il salvataggio, leggendo le ripetizioni che per allora sono state digitate.
      *
-     * <p>The textbook rest still arrives, at the save: {@code saveAll} fills it in for any set left
-     * without one, reading the reps that have by then been typed. Which is the better moment for it
-     * — a rest guessed from reps nobody has written yet is a guess about nothing.
+     * <p>Il numero di serie è tagliato e non rifiutato: arriva da un modulo che qualcuno può
+     * gonfiare, e la risposta onesta a novecento serie sono le dodici che questa scheda ammette,
+     * non una pagina di errore.
      *
-     * @param sets how many blank serie to open, or null for none
+     * @param sets le serie da aprire, nell'ordine in cui stanno sulla pagina; null per nessuna
      */
     @Transactional
-    public void addExercise(UUID userId, UUID planId, String name, String notes, Integer sets) {
-        int wanted = sets == null ? 0 : Math.max(0, Math.min(sets, MAX_SETS_PER_EXERCISE));
+    public void addExercise(UUID userId, UUID planId, String name, String notes,
+            List<PlanSaveForm.SetRow> sets) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
             TrainingPlanExercise added = plan.addExercise(ids.newId(),
                     exerciseName(name), clean(notes, null, 300));
-            for (int i = 0; i < wanted; i++) {
-                added.addSet(ids.newId(), null, null, null);
+            if (sets == null) {
+                return;
+            }
+            int addedSets = 0;
+            for (PlanSaveForm.SetRow set : sets) {
+                if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
+                    continue;
+                }
+                // Le stesse tre letture di createStarted: "illeggibile" vuol dire vuoto, non
+                // errore. Una serie con i campi in bianco e' una serie che l'atleta riempira'
+                // alla prima seduta, ed e' esattamente cio' che una scheda nuova contiene.
+                added.addSet(ids.newId(), clean(set.getReps(), null, 20),
+                        decimalOrNull(set.getWeightKg()), shortOrNull(set.getRestSeconds()));
+                addedSets++;
             }
         });
     }

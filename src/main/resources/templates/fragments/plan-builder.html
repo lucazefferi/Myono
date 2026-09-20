@@ -231,9 +231,15 @@
                 <span class="plan-exercise-summary-meta" data-plan-set-count
                       th:text="#{plan.exercise.setCount(${exercise.sets().size()})}">3 sets</span>
             </span>
-            <span class="plan-exercise-fold-control">
-                <span class="card-fold-open" th:text="#{plan.expand}">Expand</span>
-                <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
+            <!--/*
+              Solo il segno, senza la parola: "togli espandi e lascia solo l'icona". Su una riga che
+              porta gia' il nome dell'esercizio, il numero di serie e la maniglia per spostarlo,
+              "ESPANDI" e' l'unica delle quattro cose che non dice niente dell'esercizio - e si
+              mangiava ottanta pixel al nome, che infatti arrivava troncato.
+
+              L'etichetta resta per chi non vede il segno: e' sul <summary>, che e' il comando vero.
+            */-->
+            <span class="plan-exercise-fold-control" th:attr="aria-label=#{plan.expand}">
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </span>
             <!--/*
@@ -246,11 +252,12 @@
               stato segnalato cosi': "e che l'ordine degli esercizi puo' essere cambiato".
 
               E' LA STESSA MANIGLIA DELLA LIBRERIA, .plan-grip: "usa il simbolo presente di fianco
-              a esegui scheda per spostare gli elementi". Stesso segno, stesso gesto, stesso posto
-              nella riga - la regola .plan-grip{order:9} la manda in fondo a destra, che e' dove
-              era gia' stato chiesto che stessero i comandi per spostare. I punti li disegna il
-              foglio con un ::before, cosi' sotto il dito non c'e' nessun testo a cui una pressione
-              lunga possa attaccarsi.
+              a esegui scheda per spostare gli elementi". Stesso segno e stesso gesto; qui pero'
+              sta A SINISTRA - "metti a sinistra l'icona per spostare le schede" - e il foglio la
+              porta li' con un order negativo, perche' nel markup viene dopo per essere l'ultima
+              cosa che un lettore di schermo incontra sulla riga. I punti li disegna il foglio con
+              un ::before, cosi' sotto il dito non c'e' nessun testo a cui una pressione lunga
+              possa attaccarsi.
 
               Un clic qui aprirebbe anche la piega, perche' siamo dentro al <summary>: app.js lo
               ferma sulla maniglia. Prendere per trascinare e aprire sono due gesti diversi che
@@ -286,12 +293,25 @@
                        th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
                        th:attr="aria-label=#{plan.field.exercise}">
             </label>
+            <!--/*
+              LA NOTA STA SOTTO AL NOME, e prima stavano affiancati - "anzi metti solo note sotto a
+              nome esercizio". Mezza carta a testa vuol dire una riga sola di nota larga centottanta
+              pixel, e da quando la scheda la scrive Hybrx la nota e' una spiegazione di come si
+              esegue l'esercizio: "Scapole addotte, gomiti a 45 gradi, il bilanciere tocca lo
+              sterno" arrivava troncata a "Scapole addo...".
+
+              Ed e' la forma che ha gia' il modulo con cui l'esercizio e' stato scritto: nome sopra,
+              nota sotto, in un'area di testo. Aprire un esercizio e scriverne uno nuovo mostrano
+              adesso la stessa cosa - "quando sono in modifica scheda e espandi un esercizio la
+              visualizzazione deve essere la stessa di quando sto creando gli esercizi".
+            */-->
             <label class="plan-edit-field plan-edit-field-notes">
                 <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
-                <input type="text" maxlength="300" form="plan-save"
-                       data-plan-field="exercise-notes"
-                       th:name="'exercises[' + ${ex.index} + '].notes'" th:value="${exercise.notes()}"
-                       th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+                <textarea maxlength="300" rows="3" form="plan-save"
+                          data-plan-field="exercise-notes"
+                          th:name="'exercises[' + ${ex.index} + '].notes'"
+                          th:text="${exercise.notes()}"
+                          th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}"></textarea>
             </label>
         </div>
 
@@ -466,82 +486,74 @@
                 th:text="#{plan.exercise.add}">Add exercise</h2>
             <span class="plan-add-open-chevron" aria-hidden="true"></span>
         </summary>
-        <form class="plan-add plan-add-multistep" data-plan-add-exercise
-              data-plan-add-multistep data-step="1"
+        <!--/*
+          LO STESSO MODULO DELLA CREAZIONE GUIDATA, e prima erano due cose diverse.
+
+          Qui c'era una procedura a tre passi - nome, poi "quante serie?", poi le note - che
+          apriva delle righe vuote da riempire una per una dentro alla scheda. Nella creazione
+          guidata invece l'esercizio si scrive tutto in una volta, con le sue serie dentro. Due
+          moduli per la stessa cosa, e quello piu' lungo era anche quello che si usa piu' spesso:
+          "il widget aggiungi esercizio in una scheda gia' creata deve essere come aggiungi
+          esercizio nel flusso di crea scheda".
+
+          Le classi sono quelle della creazione (.plan-create-set-row e compagne), non copie: il
+          disegno di una serie vive in un posto solo, e il giorno che cambia cambia in tutti e due
+          i moduli.
+
+          I NOMI DEI CAMPI SONO PIATTI - setReps, setWeightKg, setRestSeconds - e non
+          exercises[0].sets[0].reps. La stessa richiesta porta gia' tutto il costruttore come
+          PlanSaveForm (vedi hx-include), quindi dei campi annidati finirebbero nella stessa lista
+          della scheda aperta e la sovrascriverebbero. Tre nomi piatti non possono collidere, e non
+          c'e' niente da rinumerare quando una riga viene aggiunta o tolta.
+        */-->
+        <form class="plan-add" data-plan-add-exercise
               th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
               hx-target="#plan-builder" hx-swap="outerHTML"
               hx-include="#plan-save, [form='plan-save']"
+              data-plan-add-max-sets="12"
               aria-labelledby="plan-add-title">
-            <div class="plan-add-head">
-                <ol class="plan-add-progress">
-                    <li data-plan-add-progress-step="1">
-                        <span class="plan-add-progress-dot">1</span>
-                        <span class="plan-add-progress-label"
-                              th:text="#{plan.field.exercise}">Exercise</span>
-                    </li>
-                    <li data-plan-add-progress-step="2">
-                        <span class="plan-add-progress-dot">2</span>
-                        <span class="plan-add-progress-label"
-                              th:text="#{plan.field.sets}">Sets</span>
-                    </li>
-                    <li data-plan-add-progress-step="3">
-                        <span class="plan-add-progress-dot">3</span>
-                        <span class="plan-add-progress-label"
-                              th:text="#{plan.field.notes}">Notes</span>
-                    </li>
-                </ol>
+
+            <label class="plan-create-field plan-create-exercise-name">
+                <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                <input type="text" name="exerciseName" maxlength="120" required autocomplete="off"
+                       th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                aria-label=#{plan.field.exercise}">
+            </label>
+
+            <label class="plan-create-field plan-create-exercise-notes">
+                <span class="plan-field-label"
+                      th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                <textarea name="notes" maxlength="300" rows="4"
+                          th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
+                                   aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+            </label>
+
+            <div class="plan-create-set-block">
+                <span class="plan-create-section-label" th:text="#{plan.field.sets}">Sets</span>
+                <div class="plan-create-set-list" data-plan-add-set-list>
+                    <div class="plan-create-set-row" data-plan-add-set-row>
+                        <th:block th:replace="~{fragments/plan-builder :: addSetFields}"></th:block>
+                    </div>
+                </div>
+                <button class="btn btn-secondary plan-create-add-set" type="button"
+                        data-plan-add-set-add
+                        th:text="#{plan.createWizard.addSet}">+ Add set</button>
             </div>
 
-            <fieldset class="plan-add-step" data-plan-add-step="1">
-                <legend class="plan-add-step-title" th:text="#{plan.field.exercise}">Exercise</legend>
-                <label class="plan-add-field">
-                    <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                    <input type="text" name="exerciseName" maxlength="120" required autocomplete="off"
-                           th:attr="placeholder=#{plan.add.exercisePlaceholder},aria-label=#{plan.field.exercise}">
-                    <span class="plan-add-field-hint" th:text="#{plan.add.exerciseHint}">
-                        E.g. Squat, Bench press, Lat pulldown...
-                    </span>
-                </label>
-                <div class="plan-add-nav plan-add-nav-next">
-                    <button class="btn btn-primary" type="button" data-plan-add-next
-                            th:text="#{plan.add.next}">Next</button>
+            <!--/* Lo stampo che lo script clona per una riga in piu'. Un <template> non si disegna,
+                 quindi una prova che cerca una classe "in tutta la pagina" va ristretta a quello che
+                 disegna davvero. */-->
+            <template data-plan-add-set-template>
+                <div class="plan-create-set-row" data-plan-add-set-row>
+                    <th:block th:replace="~{fragments/plan-builder :: addSetFields}"></th:block>
                 </div>
-            </fieldset>
+            </template>
 
-            <fieldset class="plan-add-step" data-plan-add-step="2">
-                <legend class="plan-add-step-title" th:text="#{plan.field.sets}">Sets</legend>
-                <p class="plan-add-step-hint" id="plan-add-sets-hint"
-                   th:text="#{plan.add.setsHint}">Enter the number of sets.</p>
-                <label class="plan-add-field plan-add-sets">
-                    <span class="plan-field-label" th:text="#{plan.field.sets}">Sets</span>
-                    <input class="plan-add-sets-input" type="number" name="sets"
-                           min="0" max="12" step="1" value="3" inputmode="numeric" required
-                           aria-describedby="plan-add-sets-hint"
-                           th:attr="aria-label=#{plan.field.sets}">
-                </label>
-                <div class="plan-add-nav">
-                    <button class="btn btn-secondary" type="button" data-plan-add-back
-                            th:text="#{plan.add.back}">Back</button>
-                    <button class="btn btn-primary" type="button" data-plan-add-next
-                            th:text="#{plan.add.next}">Next</button>
-                </div>
-            </fieldset>
-
-            <fieldset class="plan-add-step" data-plan-add-step="3">
-                <legend class="plan-add-step-title" th:text="#{plan.field.notes}">Notes</legend>
-                <label class="plan-add-field">
-                    <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
-                    <textarea name="notes" maxlength="300" rows="3"
-                              th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}"></textarea>
-                </label>
-                <div class="plan-add-nav">
-                    <button class="btn btn-secondary" type="button" data-plan-add-back
-                            th:text="#{plan.add.back}">Back</button>
-                    <button class="btn btn-primary" type="submit"
-                            th:text="#{plan.exercise.add}">Add exercise</button>
-                </div>
-            </fieldset>
+            <div class="plan-add-nav">
+                <button class="btn btn-primary" type="submit"
+                        th:text="#{plan.exercise.add}">Add exercise</button>
+            </div>
         </form>
     </details>
 
@@ -569,6 +581,38 @@
           th:text="#{${savedKey}}">Schedule saved</span>
 
 </div>
+
+<!--/*
+  I tre campi di una serie del modulo "aggiungi esercizio", scritti una volta sola.
+
+  La riga viva e lo stampo che lo script clona sono lo stesso markup: due copie sarebbero due righe
+  che il giorno in cui si aggiunge un quarto campo smettono di somigliarsi - ed e' proprio lo stampo
+  quello che nessuno guarda.
+*/-->
+<th:block th:fragment="addSetFields">
+    <label class="plan-create-set-field">
+        <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
+        <input type="text" name="setReps" maxlength="20" autocomplete="off"
+               th:attr="aria-label=#{plan.field.reps}">
+    </label>
+    <label class="plan-create-set-field">
+        <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
+        <input type="number" name="setWeightKg" min="0" max="1000" step="0.5" inputmode="decimal"
+               th:attr="placeholder=#{plan.field.weight}, aria-label=#{plan.field.weight}">
+    </label>
+    <label class="plan-create-set-field">
+        <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
+        <input type="number" name="setRestSeconds" min="0" max="3600" step="1" inputmode="numeric"
+               th:attr="aria-label=#{plan.field.rest}">
+    </label>
+    <!--/* Nasce nascosta: con una serie sola non c'e' niente da togliere, e un bottone che non fa
+         niente e' peggio di un bottone che non c'e'. Lo script la scopre dalla seconda riga in
+         poi - e chi non ha lo script ha sempre e solo una riga, quindi non la vede mai. */-->
+    <button class="orb-x plan-create-remove-set" type="button" data-plan-add-set-remove hidden
+            th:attr="aria-label=#{plan.createWizard.removeSet}">
+        <span class="orb-x-mark" aria-hidden="true">&times;</span>
+    </button>
+</th:block>
 
 </body>
 </html>

@@ -2420,25 +2420,19 @@ input.plan-title-input:focus {
   letter-spacing: .8px;
   color: var(--mut2);
 }
-/* Lo stesso comando del box "Volume settimanale": parola in accento + freccia, con la parola
-   che cambia da Espandi a Riduci quando il details e' aperto. La riga dell'esercizio resta il
-   contenitore cliccabile; questo span e' solo la parte visiva del comando, allineata a destra. */
-.plan-builder-exercise .card-fold-close,
-.plan-builder-exercise[open] .card-fold-open { display: none; }
-.plan-builder-exercise[open] .card-fold-close { display: inline; }
+/* SOLO LA FRECCIA, senza la parola. Era il comando del box "Volume settimanale" - ESPANDI in
+   accento che diventava RIDUCI - e su questa riga era di troppo: il nome dell'esercizio, il numero
+   di serie e la maniglia dicono tutti qualcosa dell'esercizio, "ESPANDI" no, e si prendeva ottanta
+   pixel al nome, che infatti arrivava troncato. "Togli espandi e lascia solo l'icona".
+
+   La riga dell'esercizio resta il contenitore cliccabile e porta lei l'etichetta; questo span e'
+   la sola parte visiva del comando, allineata a destra. */
 .plan-exercise-fold-control {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
   color: var(--accent-text);
-  text-align: right;
-  white-space: nowrap;
 }
 .plan-exercise-summary:hover .plan-exercise-fold-control { color: var(--accent); }
 .plan-exercise-fold-control .session-detail-mark { color: currentColor; }
@@ -2488,25 +2482,37 @@ input.plan-title-input:focus {
 }
 /* La maniglia dell'esercizio e' quella della libreria, .plan-grip: "usa il simbolo presente di
    fianco a esegui scheda per spostare gli elementi". Il disegno, il cursore e i punti stanno tutti
-   li'; qui resta solo dove cade dentro alla riga chiusa - in fondo a destra, che e' gia' la regola
-   della libreria (.plan-grip{order:9}) e gia' cio' che era stato chiesto per i comandi che
-   spostano. Un bersaglio alto quanto la riga, non largo: a sinistra della piega i quarantaquattro
-   pixel pieni rubavano al nome dell'esercizio. */
-.plan-exercise-summary > .plan-grip { margin-right: -6px; }
+   li'; qui cambia solo dove cade.
+
+   A SINISTRA, e nella libreria resta a destra: "metti a sinistra l'icona per spostare le schede".
+   Non e' una contraddizione con la regola di la' - li' la maniglia sta in fondo a una riga che
+   finisce con "Esegui scheda", qui sta in testa a una riga che comincia con il nome. In tutti e
+   due i casi e' al margine, dalla parte in cui la riga non ha niente da dire. Serve order perche'
+   la regola della libreria la manda in fondo (.plan-grip{order:9}) e questa riga e' una flex. */
+/* A sinistra, prima del nome: "metti a sinistra l'icona per spostare le schede". Vince sul
+   .plan-grip{order:9} della libreria, dove la maniglia sta in fondo. Il margine negativo la
+   riallinea al bordo della carta: .plan-grip ha i suoi quarantaquattro pixel di bersaglio, che
+   senza questo spingerebbero il nome dentro di sei. */
+.plan-exercise-summary > .plan-grip { order: -1; margin-left: -6px; }
 .plan-builder-exercise.is-dragging {
   opacity: .82;
   border-color: var(--accent);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 
-/* Nome e nota: due colonne come nel mock, etichetta piccola sopra, pillola identica a prima. */
+/* Nome sopra, nota sotto, come nel modulo che ha scritto l'esercizio: una colonna sola. Erano due
+   affiancate, e mezza carta per una nota di trecento caratteri e' una riga da centottanta pixel -
+   cioe' tre parole e i puntini. La nota qui e' come si esegue l'esercizio, non un'etichetta. */
 .plan-edit-form {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 12px;
   margin: 0;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line-soft);
+}
+.plan-edit-field-notes > textarea {
+  min-height: 76px;
+  resize: vertical;
 }
 .plan-edit-field,
 .plan-set-field {
@@ -2689,21 +2695,19 @@ input.plan-title-input:focus {
   .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
   .plan-exercise-head-actions { right: 10px; gap: 5px; }
   .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
-  .plan-edit-form { grid-template-columns: 1fr; }
   .plan-set-edit { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr); gap: 7px; }
   .plan-field-label { font-size: 11px; }
 }
 
-/* The add row wraps on a phone instead of squeezing four controls onto one line. */
+/* Il modulo "aggiungi esercizio" e' impaginato come il corpo di un esercizio nella creazione
+   guidata - stessa griglia, stesso respiro - perche' e' lo stesso modulo: nome, note, le serie.
+   Era una fila flessibile di quattro controlli su una riga sola, di quando l'esercizio si
+   aggiungeva scrivendo solo il nome. */
 .plan-add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  gap: 16px;
   margin-top: 14px;
 }
-.plan-add input { margin: 0; flex: 1 1 120px; min-width: 0; }
-.plan-add input[type="number"] { flex: 0 0 96px; }
-.plan-add button { flex: 0 0 auto; }
 
 /* ---------- "Crea una nuova scheda" ----------
    Era un "+" in pastello di fianco al titolo, alto quanto una riga di testo: la cosa piu' piccola
@@ -2791,20 +2795,6 @@ input.plan-title-input:focus {
    Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; resta la riga che dice cosa
    fare. Eliminarla si fa dalla libreria, dove ogni scheda ha il suo comando rosso. */
 .plan-unborn { margin-top: 16px; }
-
-/* Quante serie, sull'atto di aggiungere l'esercizio. L'etichetta sta accanto al campo e non dentro:
-   un 3 gia' scritto in una casella vuota non dice "serie". */
-.plan-add-sets {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  margin: 0;
-  color: var(--mut);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.plan-add-sets input[type="number"] { flex: 0 0 68px; width: 68px; margin: 0; }
 
 /* ---------- Una serie vergine e' gia' aperta ----------
    Il numero scelto apre quelle righe li', coi campi vuoti, senza passare da "Modifica scheda".
@@ -12800,33 +12790,13 @@ button.orb-x:active {
 
 
 /*
-  ---------- aggiungi esercizio: form multi-step ----------
+  ---------- aggiungi esercizio ----------
 
-  Il modulo resta sotto l'elenco, quindi gli esercizi gia' presenti non spariscono mentre si
-  compila il prossimo. Titolo prima, progressione sotto, poi un solo passo alla volta. Il numero
-  di serie e' un normale input numerico: piccolo da capire, grande abbastanza da toccare.
+  La carta si apre e si chiude; dentro c'e' il modulo della creazione guidata. La progressione a
+  tre pallini qui sotto e' rimasta perche' la usa ancora il percorso "crea una nuova scheda"
+  (.plan-create-progress se la aggancia): le classi si chiamano plan-add-* per come sono nate.
 */
 .plan-add-card { padding: 18px; }
-
-.plan-add.plan-add-multistep {
-  display: block;
-  margin-top: 0;
-}
-
-.plan-add-multistep fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.plan-add-head {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
-  margin-bottom: 18px;
-}
 
 .plan-add-title {
   margin: 0;
@@ -12869,10 +12839,6 @@ button.orb-x:active {
   box-shadow: var(--glow-accent);
   transition: width .2s ease;
 }
-
-.plan-add-multistep[data-step="1"] .plan-add-progress { --plan-add-progress: 33.333%; }
-.plan-add-multistep[data-step="2"] .plan-add-progress { --plan-add-progress: 66.666%; }
-.plan-add-multistep[data-step="3"] .plan-add-progress { --plan-add-progress: 100%; }
 
 .plan-add-progress li {
   display: flex;
@@ -12920,93 +12886,16 @@ button.orb-x:active {
   color: var(--accent-ink);
 }
 
-.plan-add-step-title {
-  margin-bottom: 12px;
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.plan-add-step-hint {
-  margin: -4px 0 10px;
-  color: var(--mut);
-  font-size: 13px;
-}
-
-.plan-add-field {
-  display: block;
-  margin: 0;
-}
-.plan-add-field-hint {
-  display: block;
-  margin: 7px 4px 0;
-  color: var(--mut2);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-.plan-add-multistep .plan-add-field > input,
-.plan-add-multistep .plan-add-field > textarea {
-  display: block;
-  width: 100%;
-  margin: 6px 0 0;
-  min-width: 0;
-  flex: none;
-}
-
-.plan-add-multistep .plan-add-field > textarea {
-  min-height: 92px;
-  resize: vertical;
-}
-
-.plan-add-multistep .plan-add-sets {
-  display: block;
-  margin: 0;
-  color: inherit;
-  font-size: inherit;
-  white-space: normal;
-}
-
-.plan-add-multistep .plan-add-sets-input {
-  width: 100%;
-  min-height: 54px;
-  margin-top: 6px;
-  padding-inline: 16px;
-  flex: none;
-  font-size: 18px;
-  font-weight: 650;
-  text-align: left;
-}
-
 .plan-add-nav {
   display: flex;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 2px;
 }
 
 .plan-add-nav .btn {
   flex: 1 1 0;
   margin: 0;
 }
-.plan-add-multistep [data-plan-add-next]::after {
-  content: "›";
-  margin-left: 8px;
-  font-size: 21px;
-  font-weight: 500;
-  line-height: .8;
-}
-
-.plan-add-multistep [data-plan-add-next],
-.plan-add-multistep [data-plan-add-back] {
-  display: none;
-}
-
-.plan-add-multistep-ready [data-plan-add-next],
-.plan-add-multistep-ready [data-plan-add-back] {
-  display: inline-flex;
-}
-
-.plan-add-multistep-ready .plan-add-step[hidden] { display: none; }
 
 @media (max-width: 360px) {
   .plan-add-progress { gap: 4px; }

@@ -9521,3 +9521,57 @@ della libreria, e due disegni per lo stesso gesto sono un secondo vocabolario. L
 classe secca di `.plan-exercise-remove`, rimaste separate quando la maniglia ha lasciato il
 selettore condiviso, sono state fuse: due regole con lo stesso nome sono ciò che
 `StylesheetClashTest` vieta, perché la seconda vince in silenzio.
+
+---
+
+## 2026-09-20 (74) — Un esercizio si scrive in un modo solo, e la nota sta sotto il nome
+
+Due moduli facevano la stessa cosa in due modi. Nella creazione guidata un esercizio si scrive tutto
+in una volta — nome, note, e le serie con ripetizioni, carico e recupero dentro. Nella scheda già
+creata c'era invece una **procedura a tre passi**: il nome, poi «quante serie?», poi le note; e le
+serie che ne uscivano erano righe vuote da riempire una per una dentro alla scheda. Quello più lungo
+era anche quello che si usa più spesso. *"Il widget aggiungi esercizio in una scheda già creata deve
+essere come aggiungi esercizio nel flusso di crea scheda"*.
+
+Adesso è lo stesso modulo, e le classi sono le sue: `.plan-create-field`, `.plan-create-set-row`,
+`.plan-create-add-set`. Non copie con un altro nome — il disegno di una serie vive in un posto solo,
+e il giorno che cambia cambia in tutti e due i moduli. La riga viva e lo stampo che lo script clona
+escono a loro volta dallo **stesso frammento** (`addSetFields`): due copie sarebbero due righe che il
+giorno in cui si aggiunge un quarto campo smettono di somigliarsi, ed è proprio lo stampo quello che
+nessuno guarda.
+
+**I nomi dei campi sono piatti** — `setReps`, `setWeightKg`, `setRestSeconds` — e non
+`exercises[0].sets[0].reps`. La stessa richiesta porta già tutto il costruttore come `PlanSaveForm`
+(`hx-include`), quindi dei campi annidati finirebbero nella stessa lista della scheda aperta e la
+sovrascriverebbero. Tre nomi piatti non possono collidere, e non c'è niente da rinumerare quando una
+riga viene aggiunta o tolta: lo script clona e basta. Il numero di serie è **tagliato e non
+rifiutato** — arriva da un modulo che qualcuno può gonfiare, e la risposta onesta a novecento serie
+sono le dodici che una scheda ammette, non una pagina di errore.
+
+**La parola «Espandi» è stata tolta dalla riga dell'esercizio**, resta la sola freccia: *"togli
+espandi e lascia solo l'icona"*. Su una riga che porta già il nome, il numero di serie e la maniglia
+per spostare, «ESPANDI» era l'unica delle quattro cose che non diceva niente dell'esercizio, e si
+mangiava ottanta pixel al nome — che infatti arrivava troncato. L'etichetta non è sparita: è passata
+su `aria-label`, perché un segno senza testo non si legge da solo. E la maniglia è passata **a
+sinistra**, prima del nome (*"metti a sinistra l'icona per spostare le schede"*), con un `order`
+negativo che vince sul `order: 9` della libreria; nel markup resta in fondo, così per un lettore di
+schermo è l'ultima cosa della riga e non la prima.
+
+**La nota sta sotto il nome**, non di fianco: *"anzi metti solo note sotto a nome esercizio"*. Mezza
+carta a testa voleva dire una riga di nota larga centottanta pixel, e da quando la scheda la scrive
+Hybrx la nota è la spiegazione di come si esegue l'esercizio — *"Scapole addotte, gomiti a 45 gradi,
+il bilanciere tocca lo sterno"* arrivava come *"Scapole addo…"*. Ed è un'area di testo, come nel
+modulo con cui quell'esercizio è stato scritto.
+
+**Le prove che tenevano ferma la procedura a passi sono state riscritte, non cancellate.** Una regola
+che sparisce insieme al test che la guardava è una regola che nessuno ha deciso di togliere:
+`PlanAddMultiStepTest` è diventata `PlanAddExerciseTest` e tiene ferma la cosa che conta adesso — che
+i due moduli restino uno solo — e `QuickSetsOnNewExerciseTest`, che contava le righe vuote aperte da
+un numero, è diventata `SetsArriveWithTheExerciseTest`: esegue il metodo e guarda che i valori
+digitati arrivino davvero nelle serie, compreso il caso di un numero illeggibile, che vale come campo
+vuoto e non come errore.
+
+**Ripulito:** il vocabolario del modulo a passi — `.plan-add-multistep`, `.plan-add-step`,
+`.plan-add-field`, `.plan-add-sets-input` e i due bottoni Avanti/Indietro — e le due chiavi
+`plan.add.exerciseHint` e `plan.add.setsHint`. La barra a tre pallini resta: se la aggancia ancora
+il percorso «crea una nuova scheda», e si chiama `plan-add-progress` solo per come è nata.

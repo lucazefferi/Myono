@@ -121,15 +121,21 @@ class UnbornPlanTest {
         assertThat(markup).doesNotContain("plan-unborn");
     }
 
+    /**
+     * Era un contatore - "quante serie?" - e le righe vuote comparivano dopo, da riempire una per
+     * una. Adesso le serie si scrivono li', nello stesso modulo, come nella creazione guidata: la
+     * regola che resta e' che non si torna sulla scheda una seconda volta per finire l'esercizio.
+     */
     @Test
-    @DisplayName("il numero di serie si imposta insieme al nome dell'esercizio")
-    void theSetsCountIsOnTheAddRow() {
+    @DisplayName("le serie si scrivono insieme al nome dell'esercizio")
+    void theSetsAreOnTheAddForm() {
         String markup = render(empty());
 
         assertThat(markup)
-                .as("il campo viaggia con il modulo che aggiunge l'esercizio")
-                .contains("name=\"sets\"")
-                .contains("plan-add-sets");
+                .as("i campi di una serie viaggiano col modulo che aggiunge l'esercizio")
+                .contains("name=\"exerciseName\"")
+                .contains("name=\"setReps\"")
+                .contains("name=\"setRestSeconds\"");
     }
 
     /**

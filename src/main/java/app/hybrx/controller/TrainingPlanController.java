@@ -406,12 +406,42 @@ public class TrainingPlanController {
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @RequestParam("exerciseName") String name,
             @RequestParam(required = false) String notes,
-            @RequestParam(required = false) Integer sets, @ModelAttribute PlanSaveForm form,
+            @RequestParam(name = "setReps", required = false) List<String> reps,
+            @RequestParam(name = "setWeightKg", required = false) List<String> weights,
+            @RequestParam(name = "setRestSeconds", required = false) List<String> rests,
+            @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
-        plans.addExercise(currentUser.get().id(), planId, name, notes, sets);
+        plans.addExercise(currentUser.get().id(), planId, name, notes, setsIn(reps, weights, rests));
         model.addAttribute("savedKey", "saved.exercise");
         return answer(planId, null, htmx, model);
+    }
+
+    /**
+     * Le serie del modulo «aggiungi esercizio», che arrivano come tre elenchi paralleli.
+     *
+     * <p><b>Paralleli e non annidati</b>, e non è pigrizia: la stessa richiesta porta già tutto il
+     * costruttore come {@code PlanSaveForm}, quindi dei campi chiamati {@code exercises[0].sets[0]}
+     * finirebbero nella stessa lista della scheda aperta e la sovrascriverebbero. Tre nomi piatti
+     * non possono collidere con niente.
+     *
+     * <p>La lunghezza la detta il primo elenco: una riga a cui manca un campo lo legge come vuoto,
+     * che è già il significato di un campo lasciato in bianco su quel modulo.
+     */
+    private static List<PlanSaveForm.SetRow> setsIn(
+            List<String> reps, List<String> weights, List<String> rests) {
+        if (reps == null) {
+            return List.of();
+        }
+        List<PlanSaveForm.SetRow> rows = new java.util.ArrayList<>(reps.size());
+        for (int i = 0; i < reps.size(); i++) {
+            PlanSaveForm.SetRow row = new PlanSaveForm.SetRow();
+            row.setReps(reps.get(i));
+            row.setWeightKg(weights != null && i < weights.size() ? weights.get(i) : null);
+            row.setRestSeconds(rests != null && i < rests.size() ? rests.get(i) : null);
+            rows.add(row);
+        }
+        return rows;
     }
 
     /**

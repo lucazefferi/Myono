@@ -3270,80 +3270,70 @@
 
 
 /* ---------------------------------------------------------------------------
- * Aggiungi esercizio: tre passi, senza nascondere la lista della scheda.
+ * Aggiungi esercizio: una riga di serie in piu', e una in meno.
  *
- * Il markup e' un form normale e completo. Qui si fa solo progressive enhancement:
- * un fieldset alla volta e Avanti/Indietro. L'ultimo submit e' invece reale: HTMX
- * salva sul server e sostituisce il builder con la versione persistita.
+ * Il modulo e' lo stesso della creazione guidata - nome, note e le serie dentro - e il markup e'
+ * completo e funzionante anche senza di noi: nasce con una serie sola, e chi non ha lo script la
+ * compila e manda. Qui si aggiunge solo il poter averne due.
+ *
+ * NIENTE RINUMERAZIONE: i campi si chiamano setReps / setWeightKg / setRestSeconds, piatti e
+ * ripetuti, perche' la stessa richiesta porta gia' l'intera scheda come PlanSaveForm (hx-include)
+ * e dei nomi annidati si sovrapporrebbero a quella lista. Clonare una riga e' quindi solo clonare.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
 
-  function go(form, wanted, focus) {
-    var step = Math.max(1, Math.min(3, wanted));
-    form.dataset.step = String(step);
+  function rows(form) {
+    var list = form.querySelector('[data-plan-add-set-list]');
+    return list ? list.querySelectorAll('[data-plan-add-set-row]') : [];
+  }
 
-    form.querySelectorAll('[data-plan-add-step]').forEach(function (panel) {
-      panel.hidden = parseInt(panel.getAttribute('data-plan-add-step'), 10) !== step;
+  // La X sparisce quando resta una riga sola: toglierla lascerebbe un esercizio senza serie, e un
+  // bottone che non fa niente e' peggio di un bottone che non c'e'.
+  function sistema(form) {
+    var righe = rows(form);
+    righe.forEach(function (riga) {
+      var x = riga.querySelector('[data-plan-add-set-remove]');
+      if (x) x.hidden = righe.length < 2;
     });
-
-    form.querySelectorAll('[data-plan-add-progress-step]').forEach(function (item) {
-      var number = parseInt(item.getAttribute('data-plan-add-progress-step'), 10);
-      item.classList.toggle('is-done', number < step);
-      if (number === step) {
-        item.setAttribute('aria-current', 'step');
-      } else {
-        item.removeAttribute('aria-current');
-      }
-    });
-
-    if (focus) {
-      var active = form.querySelector('[data-plan-add-step="' + step + '"]');
-      var field = active && active.querySelector('input, textarea');
-      if (field) field.focus();
-    }
   }
 
-  function validStep(form) {
-    var step = parseInt(form.dataset.step || '1', 10);
-    var active = form.querySelector('[data-plan-add-step="' + step + '"]');
-    var invalid = active && active.querySelector(':invalid');
-    if (!invalid) return true;
-    if (typeof invalid.reportValidity === 'function') invalid.reportValidity();
-    invalid.focus();
-    return false;
-  }
+  function aggiungi(form) {
+    var list = form.querySelector('[data-plan-add-set-list]');
+    var stampo = form.querySelector('[data-plan-add-set-template]');
+    if (!list || !stampo) return;
 
-  function prepare(form) {
-    if (!form || form.dataset.planAddReady) return;
-    form.dataset.planAddReady = '1';
-    form.classList.add('plan-add-multistep-ready');
-    go(form, 1, false);
-  }
+    var max = parseInt(form.getAttribute('data-plan-add-max-sets') || '12', 10);
+    if (rows(form).length >= max) return;
 
-  function prepareAll() {
-    document.querySelectorAll('[data-plan-add-multistep]').forEach(prepare);
+    list.appendChild(stampo.content.cloneNode(true));
+    sistema(form);
+
+    var ultima = rows(form)[rows(form).length - 1];
+    var primo = ultima && ultima.querySelector('input');
+    if (primo) primo.focus();
   }
 
   document.addEventListener('click', function (event) {
-    var next = event.target.closest
-      ? event.target.closest('[data-plan-add-next]') : null;
-    var back = event.target.closest
-      ? event.target.closest('[data-plan-add-back]') : null;
-    var button = next || back;
-    if (!button) return;
+    if (!event.target.closest) return;
 
-    var form = button.closest('[data-plan-add-multistep]');
-    if (!form) return;
-    event.preventDefault();
-
-    var step = parseInt(form.dataset.step || '1', 10);
-    if (next) {
-      if (!validStep(form)) return;
-      go(form, step + 1, true);
-    } else {
-      go(form, step - 1, true);
+    var piu = event.target.closest('[data-plan-add-set-add]');
+    if (piu) {
+      var form = piu.closest('[data-plan-add-exercise]');
+      if (!form) return;
+      event.preventDefault();
+      aggiungi(form);
+      return;
     }
+
+    var meno = event.target.closest('[data-plan-add-set-remove]');
+    if (!meno) return;
+    var suo = meno.closest('[data-plan-add-exercise]');
+    var riga = meno.closest('[data-plan-add-set-row]');
+    if (!suo || !riga || rows(suo).length < 2) return;
+    event.preventDefault();
+    riga.remove();
+    sistema(suo);
   });
 
   document.body.addEventListener('htmx:afterRequest', function (event) {
@@ -3356,6 +3346,10 @@
     var bar = document.querySelector('.save-float[data-watch="plan-save"]');
     if (bar) bar.hidden = true;
   });
+
+  function prepareAll() {
+    document.querySelectorAll('[data-plan-add-exercise]').forEach(sistema);
+  }
 
   document.addEventListener('DOMContentLoaded', prepareAll);
   document.body.addEventListener('htmx:afterSwap', prepareAll);
