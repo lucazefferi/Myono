@@ -278,21 +278,22 @@
                    th:value="${exercise.id()}"
                    th:name="'exercises[' + ${ex.index} + '].id'">
             <!--/*
-              ---------- il nome e' il titolo del pannello, e la crocetta gli sta accanto ----------
+              ---------- nome e nota: due campi uguali, e la crocetta accanto al nome ----------
 
-              Erano due cose separate e tutte e due storte. La crocetta stava da sola su una riga
-              sua, allineata a destra, e a sinistra le restava mezza carta di niente: "a sinistra
-              della x c'e' dello spazio vuoto che non mi piace". E il nome era una pastiglia con
-              l'etichetta ESERCIZIO sopra, cioe' un campo da compilare che ripeteva parola per
-              parola quello che la riga diceva due centimetri piu' su: "il nome esercizio si ripete
-              due volte".
+              La crocetta stava da sola su una riga sua, allineata a destra, e a sinistra le restava
+              mezza carta di niente: "a sinistra della x c'e' dello spazio vuoto che non mi piace".
+              Adesso quella riga la divide con l'etichetta - "la x deve stare parallela
+              all'etichetta non di lato alla input" - quindi la riga dice qualcosa e il campo sotto
+              si prende tutta la larghezza, che e' quello che serve a un nome lungo.
 
-              Adesso e' un titolo - lo stesso effetto del nome della scheda in cima alla pagina, che
-              e' anche lui un campo che non sembra un campo: bordo e fondo compaiono passandoci
-              sopra e mentre ci si scrive, che e' esattamente il momento in cui la domanda e' "posso
-              cambiarlo?". Il nome compare ancora due volte, ma la seconda non chiede piu' di essere
-              riempita: dice che cosa hai aperto. E la crocetta divide la riga con lui, quindi la
-              banda vuota non esiste piu'.
+              Il nome e la nota sono la stessa cosa scritta due volte: un'etichetta piccola sopra e
+              un campo sotto, con lo stesso corpo di testo - "il font del nome esercizio deve essere
+              uguale e poi metti un'etichetta esercizio come per note". Per un giro il nome era un
+              titolo grande e senza etichetta, per non ripetere il nome che la riga chiusa dice gia'
+              due centimetri piu' su; ma un titolo grosso in un pannello che si apre per SCRIVERE
+              dice "leggimi", e la scritta ESERCIZIO costa una riga e toglie ogni dubbio su cosa sia
+              quel campo. Il doppione resta, e va bene cosi': la riga chiusa dice quale esercizio
+              stai guardando, il campo dice come si chiama e che lo puoi cambiare.
             */-->
             <!--/*
               UN <textarea> E NON UN <input>, e l'unica differenza che conta e' che va a capo. Un
@@ -308,12 +309,8 @@
               l'attributo rows, e non cresce da solo - senza, si torna a leggerne meta' con la
               barra di scorrimento al lato.
             */-->
-            <div class="plan-exercise-title-row">
-                <textarea class="plan-exercise-title" rows="1" maxlength="120" required
-                          form="plan-save" data-plan-field="exercise-name" data-plan-autogrow
-                          th:name="'exercises[' + ${ex.index} + '].name'"
-                          th:text="${exercise.name()}"
-                          th:attr="aria-label=#{plan.field.exercise}"></textarea>
+            <div class="plan-exercise-title-head">
+                <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
                 <form method="post" data-plan-draft-remove-exercise
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
                     <button class="plan-exercise-remove delete-x orb-x" type="submit"
@@ -322,6 +319,11 @@
                     </button>
                 </form>
             </div>
+            <textarea class="plan-exercise-title" rows="1" maxlength="120" required
+                      form="plan-save" data-plan-field="exercise-name" data-plan-autogrow
+                      th:name="'exercises[' + ${ex.index} + '].name'"
+                      th:text="${exercise.name()}"
+                      th:attr="aria-label=#{plan.field.exercise}"></textarea>
             <!--/*
               LA NOTA STA SOTTO AL NOME, e prima stavano affiancati - "anzi metti solo note sotto a
               nome esercizio". Mezza carta a testa vuol dire una riga sola di nota larga centottanta

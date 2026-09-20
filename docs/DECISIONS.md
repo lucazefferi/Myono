@@ -9965,3 +9965,33 @@ scrivere** è un campo. Con il bordo sempre acceso si legge comunque, e senza no
 `AFieldLooksLikeAFieldTest` non fissa dei numeri: guarda che i tre usino gli stessi token della
 scatola di riferimento, e che nessuno torni a nascondere il bordo dietro a `:hover` — che è il
 difetto da cui si è tornati, e l'unico modo perché non rientri è che qualcosa vada rosso.
+
+---
+
+## 2026-09-25 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
+
+Il nome dell'esercizio era diventato un titolo grande e senza etichetta, per non ripetere il nome
+che la riga chiusa dice già due centimetri più su. Ma un titolo grosso, in un pannello che si apre
+per **scrivere**, dice «leggimi»: *"il font del nome esercizio deve essere uguale e poi metti
+un'etichetta esercizio come per note"*. Adesso nome e nota sono la stessa cosa scritta due volte —
+etichetta piccola sopra, campo sotto, stesso corpo di testo — e il doppione con la riga chiusa
+resta, il che va bene: la riga dice quale esercizio stai guardando, il campo dice come si chiama e
+che lo puoi cambiare.
+
+**La crocetta sta sulla riga dell'etichetta**, non di lato al campo: *"la x deve stare parallela
+all'etichetta non di lato alla input"*. Ci guadagnano tutte e due. La riga della crocetta adesso
+dice qualcosa — il vuoto che le stava a sinistra era il difetto da cui si era partiti — e il campo
+sotto si prende tutta la larghezza, che è quello che serve a un nome che deve andare a capo: di
+fianco alla crocetta ne perdeva quarantaquattro pixel.
+
+**Il maiuscolo delle micro-etichette era un'eredità, non una regola.** `.plan-field-label` è uno
+`<span>`, e usciva maiuscolo soltanto perché stava **dentro** a una `<label>`, che il maiuscolo ce
+l'ha dalla regola globale del foglio. La prima etichetta messa fuori da una — questa, che divide la
+riga con la crocetta e quindi non può avvolgere il campo — è uscita in minuscolo accanto a «NOTE».
+Adesso il maiuscolo sta scritto sulla classe, dove appartiene: è un no-op per tutte quelle di prima
+e una regola vera per tutte quelle che verranno.
+
+**Nota di misura.** La riga dell'etichetta è alta quarantaquattro pixel perché lì dentro c'è il
+bersaglio della crocetta; l'etichetta si appoggia al **fondo** della riga e non al suo centro, se no
+lascia sedici pixel d'aria fra sé e il campo che nomina — il doppio di quanta ne lascia «NOTE», e le
+due coppie si leggerebbero come due cose diverse.

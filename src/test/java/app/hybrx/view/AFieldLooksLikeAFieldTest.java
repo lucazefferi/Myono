@@ -82,6 +82,21 @@ class AFieldLooksLikeAFieldTest {
         }
     }
 
+    /**
+     * Le micro-etichette sono maiuscole per regola, non per eredità.
+     *
+     * <p>Sono {@code <span>}, e finora uscivano maiuscole soltanto perché stavano dentro a una
+     * {@code <label>}, che il maiuscolo ce l'ha dalla regola globale. La prima messa fuori da una —
+     * quella dell'esercizio, che divide la riga con la crocetta e quindi non può avvolgere il campo
+     * — è uscita in minuscolo accanto a «NOTE».
+     */
+    @Test
+    @DisplayName("l'etichetta di un campo e' maiuscola per conto suo, anche fuori da una <label>")
+    void theLabelIsUppercaseOnItsOwn() throws IOException {
+        assertThat(rule(css(), ".plan-field-label"))
+                .contains("text-transform: uppercase");
+    }
+
     @Test
     @DisplayName("e tutti e tre si accendono in accento mentre ci si scrive")
     void theyLightUpWhileTyping() throws IOException {

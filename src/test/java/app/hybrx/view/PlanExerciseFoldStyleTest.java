@@ -128,27 +128,31 @@ class PlanExerciseFoldStyleTest {
     /**
      * La crocetta che elimina l'esercizio vive nel corpo aperto, non sopra il comando che lo
      * richiude: erano finite una sull'altra, e sbagliare mira voleva dire cancellare invece di
-     * chiudere. Adesso divide la riga con il titolo — prima stava su una riga sua, allineata a
-     * destra, con mezza carta di vuoto alla sua sinistra.
+     * chiudere. E sta sulla riga dell'etichetta, non di lato al campo: prima aveva una riga tutta
+     * sua con mezza carta di vuoto a sinistra, e accanto al campo gli toglieva quarantaquattro
+     * pixel di larghezza a un nome che deve andare a capo.
      */
     @Test
-    @DisplayName("la crocetta sta nel corpo, sulla riga del titolo, e non sopra la freccia")
+    @DisplayName("la crocetta sta nel corpo, sulla riga dell'etichetta, e non sopra la freccia")
     void editActionsLiveInTheOpenBody() throws IOException {
         String html = read(BUILDER);
         String css = read(CSS);
 
-        int row = html.indexOf("class=\"plan-exercise-title-row\"");
-        assertThat(row).as("la riga del titolo esiste").isGreaterThan(0);
-        assertThat(html.substring(row, html.indexOf("</div>", row)))
-                .as("il titolo e la crocetta, sulla stessa riga")
-                .contains("class=\"plan-exercise-title\"")
+        int head = html.indexOf("class=\"plan-exercise-title-head\"");
+        assertThat(head).as("la riga dell'etichetta esiste").isGreaterThan(0);
+        String block = html.substring(head, html.indexOf("</div>", head));
+        assertThat(block)
+                .as("l'etichetta e la crocetta, sulla stessa riga")
+                .contains("plan.field.exercise")
                 .contains("data-plan-draft-remove-exercise");
+        assertThat(block)
+                .as("il campo sta sotto, non dentro alla riga")
+                .doesNotContain("plan-exercise-title\"");
         assertThat(html)
                 .as("niente piu' fila di comandi tutta sua sopra al modulo")
                 .doesNotContain("plan-exercise-head-actions");
-        assertThat(rule(css, ".plan-exercise-title-row {"))
-                .doesNotContain("position: absolute")
-                .doesNotContain("justify-content: flex-end");
+        assertThat(rule(css, ".plan-exercise-title-head {"))
+                .doesNotContain("position: absolute");
         assertThat(css)
                 .doesNotContain(".plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark { display: none; }");
     }

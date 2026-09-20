@@ -44,11 +44,8 @@ class TheNameWrapsWhereItIsWrittenTest {
     @DisplayName("il titolo del pannello e' un textarea, che e' l'unico campo che va a capo")
     void theTitleIsATextarea() throws IOException {
         String markup = read(BUILDER);
-        int row = markup.indexOf("class=\"plan-exercise-title-row\"");
-        assertThat(row).isGreaterThan(0);
-        String block = markup.substring(row, markup.indexOf("</div>", row));
 
-        assertThat(block)
+        assertThat(markup)
                 .contains("<textarea class=\"plan-exercise-title\"")
                 .contains("data-plan-autogrow")
                 .as("un input non si spezza mai, per quanto lungo sia il nome")
