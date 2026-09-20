@@ -99,7 +99,7 @@
         <dependency>
             <groupId>com.garmin</groupId>
             <artifactId>fit</artifactId>
-            <version>21.205.0</version>
+            <version>21.214.0</version>
         </dependency>
 
         <!-- UUID v7 generation (§6.1): time-ordered ids keep B-tree indexes append-friendly -->
