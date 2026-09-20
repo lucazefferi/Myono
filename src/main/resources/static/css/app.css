@@ -2281,18 +2281,19 @@ input[type="file"] {
    Erano due cose: un <h1> con "Spinta" e, quattro righe sotto, un campo etichettato "NOME DELLA
    SCHEDA" che conteneva "Spinta". Adesso e' uno solo e ci si scrive dentro.
 
-   Il bordo si vede solo quando serve - passandoci sopra e mentre ci si scrive - perche' un campo
-   che sembra un campo in cima a una pagina di lettura la fa sembrare un modulo, e un campo che non
-   lo sembra mai non si sa che si puo' toccare. Il fondo e il bordo compaiono al passaggio, che e'
-   esattamente il momento in cui la domanda e' "posso cambiarlo?". */
+   E SI VEDE CHE E' UN CAMPO, sempre: bordo, fondo e raggio sono quelli delle scatole delle serie
+   (.set-field), come per il nome e la nota di un esercizio. Per un pezzo il bordo compariva solo
+   passandoci sopra, con l'idea che un campo in cima a una pagina di lettura la facesse sembrare un
+   modulo - ma su un telefono non si passa sopra a niente, quindi non compariva mai e il nome
+   sembrava un titolo e basta. "Stessa cosa per il titolo della scheda". */
 input.plan-title-input {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  padding: 4px 8px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
   color: var(--ink);
   font-family: inherit;
   font-size: 23px;
@@ -2300,10 +2301,9 @@ input.plan-title-input {
   letter-spacing: -.2px;
   line-height: 1.25;
 }
-input.plan-title-input:hover { border-color: var(--line-soft); background: var(--field); }
 input.plan-title-input:focus {
   border-color: var(--accent-line);
-  background: var(--field);
+  background: var(--accent-soft);
   outline: none;
 }
 .plan-overview-kind {
@@ -2491,19 +2491,24 @@ input.plan-title-input:focus {
   margin-bottom: 2px;
 }
 .plan-exercise-title-row form { margin: 0; flex: 0 0 auto; }
-/* Lo stesso effetto del nome della scheda (input.plan-title-input), un corpo piu' piccolo: un campo
-   che sembra un campo dentro a un pannello di lettura lo fa sembrare un modulo, e un campo che non
-   lo sembra mai non si sa che si puo' toccare. Il bordo e il fondo compaiono al passaggio e mentre
-   ci si scrive, cioe' quando la domanda e' "posso cambiarlo?". */
+/* LA STESSA SCATOLA DELLE SERIE (.set-field): bordo, fondo e raggio identici, e l'accento quando
+   ci si scrive dentro. Per un giro sono stati un testo con il bordo che compariva solo al
+   passaggio - l'effetto del nome della scheda - ed e' andata male dove conta: su un telefono non
+   si passa sopra a niente, quindi il bordo non compariva mai e i due campi sembravano due
+   paragrafi da leggere. "Sia il titolo che le note si deve capire che e' un input, devono avere
+   lo stesso stile delle input dove metti kg rip recupero".
+
+   Le misure del testo restano diverse - il nome e' un titolo, la nota un paragrafo - perche' la
+   richiesta e' che si capisca che sono campi, non che siano lo stesso campo. */
 textarea.plan-exercise-title {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: 5px 8px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
   color: var(--ink);
   font-family: inherit;
   font-size: 18px;
@@ -2515,10 +2520,9 @@ textarea.plan-exercise-title {
   resize: none;
   overflow: hidden;
 }
-textarea.plan-exercise-title:hover { border-color: var(--line-soft); background: var(--field); }
 textarea.plan-exercise-title:focus {
   border-color: var(--accent-line);
-  background: var(--field);
+  background: var(--accent-soft);
   outline: none;
 }
 
@@ -2582,35 +2586,29 @@ textarea.plan-exercise-title:focus {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line-soft);
 }
-/* La nota e' un testo, non una casella. Era una pastiglia alta tre righe con il bordo sempre
-   acceso, e su un esercizio scritto da Hybrx la nota e' un paragrafo da leggere: "le note sembrano
-   troppo input, mi piace di piu' l'effetto testo del titolo della scheda". Stesso patto del
-   titolo qui sopra - il bordo compare quando serve - e l'etichetta piccola resta sopra, perche'
-   senza, un paragrafo grigio sotto a un titolo sembra una descrizione e non una cosa che si
-   scrive: "metti note in piccolo sopra le note". */
+/* La nota: la stessa scatola del titolo qui sopra e delle serie. Ha fatto il giro completo - era
+   una pastiglia, e' diventata un testo con il bordo al passaggio ("le note sembrano troppo input"),
+   e con il bordo al passaggio su un telefono non si vedeva mai che era un campo. L'etichetta
+   piccola sopra resta comunque: "metti note in piccolo sopra le note". */
 .plan-edit-field-notes > textarea {
   min-height: 76px;
-  padding: 5px 8px;
-  border-color: transparent;
-  background: transparent;
-  color: var(--mut);
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
   /* Sedici e non quattordici: sotto i 16px iOS Safari ingrandisce la pagina appena il campo viene
      toccato, e il meta viewport non lo ferma. FixedZoomTest lo ha fermato qui. */
   font-size: 16px;
   line-height: 1.5;
   resize: vertical;
 }
-.plan-edit-field-notes > textarea:hover {
-  border-color: var(--line-soft);
-  background: var(--field);
-}
 .plan-edit-field-notes > textarea:focus {
   border-color: var(--accent-line);
-  background: var(--field);
-  color: var(--ink);
+  background: var(--accent-soft);
   outline: none;
 }
-.plan-edit-field-notes > .plan-field-label { padding-left: 8px; }
+.plan-edit-field-notes > .plan-field-label { padding-left: 4px; }
 .plan-edit-field {
   display: grid;
   min-width: 0;

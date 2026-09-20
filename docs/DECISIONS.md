@@ -9936,3 +9936,32 @@ sull'elemento e una volta sola, perché dopo ogni scambio HTMX si ripassa sugli 
 Tutto guidato per davvero con Playwright prima di committare: il titolo passa da 57 a 80 pixel
 mentre si scrive, l'Invio non lo allunga, e premendo il bottone la pagina scorre di 589 pixel
 lasciandolo a settantasette dal bordo, cioè appena sotto la barra.
+
+---
+
+## 2026-09-20 (84) — Un campo si vede che è un campo, e si vede sempre
+
+Il nome della scheda, il nome di un esercizio e la sua nota erano passati a un disegno in cui il
+bordo compariva **solo al passaggio del puntatore**. L'idea era scritta e aveva una sua logica: un
+campo che sembra un campo, in cima a una pagina che si apre per leggere, la fa sembrare un modulo;
+il bordo compare quando la domanda è *«posso cambiarlo?»*.
+
+Su un telefono quella domanda non si fa mai in quel modo, perché **non c'è nessun puntatore che
+passi**: la regola `:hover` non si accende, il bordo non compare, e i tre campi restano un titolo e
+due paragrafi. *"Sia il titolo che le note si deve capire che è un input, devono avere lo stesso
+stile delle input dove metti kg rip recupero"*, e subito dopo *"stessa cosa per il titolo della
+scheda"*.
+
+Adesso i tre portano la **scatola di una serie** — `.set-field`, cioè rip/kg/recupero: stesso bordo,
+stesso fondo, stesso raggio, e l'accento mentre ci si scrive. Le misure del testo restano diverse —
+il nome della scheda è un titolo grande, quello dell'esercizio un titolo piccolo, la nota un
+paragrafo — perché la richiesta è che si capisca che sono campi, non che diventino lo stesso campo.
+
+Vale la pena notare il giro completo che ha fatto la nota: pastiglia → testo con il bordo al
+passaggio (*"le note sembrano troppo input"*) → scatola. Non è indecisione, sono due cose diverse
+guardate in momenti diversi: la nota **scritta da Hybrx** è un paragrafo da leggere, la nota **da
+scrivere** è un campo. Con il bordo sempre acceso si legge comunque, e senza non si scrive mai.
+
+`AFieldLooksLikeAFieldTest` non fissa dei numeri: guarda che i tre usino gli stessi token della
+scatola di riferimento, e che nessuno torni a nascondere il bordo dietro a `:hover` — che è il
+difetto da cui si è tornati, e l'unico modo perché non rientri è che qualcosa vada rosso.
