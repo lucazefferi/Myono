@@ -28,6 +28,7 @@ class ThePlanIsReadUntilYouEditItTest {
             Path.of("src/main/resources/templates/fragments/plan-builder.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CHECKIN = Path.of("src/main/resources/templates/fragments/daily-check-in.html");
+    private static final Path FORM = Path.of("src/main/java/app/hybrx/dto/PlanSaveForm.java");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -128,6 +129,42 @@ class ThePlanIsReadUntilYouEditItTest {
         assertThat(js)
                 .contains("save.classList.add('is-saving')")
                 .contains("label.textContent = save.dataset.savingLabel");
+    }
+
+    /**
+     * <b>Un campo che non si vede non può mettere il veto al salvataggio.</b>
+     *
+     * <p>Segnalato così: <i>"il bottone aggiorna la scheda non funziona"</i>. Non funzionava
+     * davvero, e nel modo più silenzioso disponibile: <b>un solo</b> controllo non valido in tutto
+     * il modulo ferma l'invio, e qui i campi stanno quasi tutti dentro a un {@code <details>}
+     * chiuso — dove il browser non può nemmeno mettere a fuoco quello che rifiuta, quindi scrive
+     * <i>"An invalid form control is not focusable"</i> nella console e non fa altro. Nessuna
+     * richiesta, nessun messaggio, il bottone che non cambia nemmeno parola.
+     *
+     * <p>Bastava un recupero non multiplo di quindici — {@code step="15"} — o un nome di esercizio
+     * vuoto sotto a una piega chiusa. Riprodotto guidando il browser: con un {@code restSeconds} a
+     * 20 dentro a un esercizio chiuso, premere il salva non produceva nessuna POST.
+     *
+     * <p>Si può togliere la validazione del browser perché il server non si fida comunque di questi
+     * valori: in {@code PlanSaveForm} arriva tutto come stringa e «illeggibile» vuol già dire
+     * «lascia stare quel campo». Il {@code required} e il passo restano, e fanno il lavoro per cui
+     * servono davvero — dire cosa ci si aspetta e far muovere le frecce del campo.
+     */
+    @Test
+    @DisplayName("il salva non lo ferma un campo nascosto che il browser considera storto")
+    void aHiddenFieldCannotVetoTheSave() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        int save = markup.indexOf("data-plan-edit-save");
+        assertThat(save).as("il bottone del salva").isGreaterThan(0);
+        String button = markup.substring(markup.lastIndexOf("<button", save),
+                markup.indexOf('>', save));
+
+        assertThat(button)
+                .as("la validazione del browser non decide se la richiesta parte")
+                .contains("formnovalidate");
+        assertThat(read(FORM))
+                .as("e il server non si fida comunque: tutto stringa, illeggibile = lascia stare")
+                .contains("private String name;");
     }
 
     /**

@@ -97,11 +97,25 @@
  * L'INVIO NON VA A CAPO: e' un nome, non un paragrafo. Il server incolla comunque gli spazi bianchi
  * in uno solo - un nome incollato da fuori puo' portarsi dietro degli a capo - ma rifiutarlo qui
  * evita che il campo si allunghi sotto le dita mentre si scrive.
+ *
+ * UN CAMPO NASCOSTO NON SI MISURA. Segnalato cosi': "input nome esercizio e' troppo piccola" - e
+ * lo era, alta una fessura, con il nome tagliato a meta' riga. Un elemento che non e' disegnato ha
+ * scrollHeight zero, quindi misurarlo li' vuol dire scrivergli height: 0px addosso; e quando poi
+ * si apre non succede piu' niente, perche' l'unico momento in cui l'altezza veniva scritta era il
+ * caricamento della pagina. Qui i campi nascono TUTTI nascosti - stanno dentro a un <dialog>
+ * chiuso, e dentro a un <details> chiuso a sua volta - quindi era la regola, non il caso raro.
+ *
+ * Due meta': non si misura quello che non si vede, e si rimisura quando si apre. Il `toggle` di
+ * <details> NON RISALE, quindi si ascolta in cattura, che e' l'unico modo di sentirlo da qui.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
   function grow(field) {
+    // Non disegnato: scrollHeight sarebbe zero, e l'altezza che scriveremmo un campo alto niente.
+    // Meglio lasciare quella che ha - il minimo del foglio di stile vale una riga - e rifarla
+    // quando si apre.
+    if (!field.getClientRects().length) return;
     // Prima a zero: senza, l'altezza puo' solo salire, e cancellando una riga il campo resta alto.
     field.style.height = 'auto';
     field.style.height = field.scrollHeight + 'px';
@@ -120,6 +134,21 @@
     if (event.key !== 'Enter') return;
     var field = event.target;
     if (field && field.matches && field.matches('[data-plan-autogrow]')) event.preventDefault();
+  });
+
+  // Quando una piega si apre, i campi che c'erano dentro esistono per la prima volta: e' li' che
+  // vanno misurati. In cattura, perche' `toggle` non risale fino a document.
+  document.addEventListener('toggle', function (event) {
+    var piega = event.target;
+    if (piega && piega.open && piega.querySelectorAll) growAll(piega);
+  }, true);
+
+  // E quando si apre il foglio: dentro c'e' tutto il resto, e fino a un attimo prima era un
+  // <dialog> chiuso, cioe' niente di disegnato.
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest || !event.target.closest('[data-plan-edit-open]')) return;
+    var dialog = document.querySelector('[data-plan-edit-dialog]');
+    if (dialog) setTimeout(function () { growAll(dialog); }, 0);
   });
 
   document.addEventListener('DOMContentLoaded', function () { growAll(); });

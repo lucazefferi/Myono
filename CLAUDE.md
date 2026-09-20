@@ -181,6 +181,26 @@ On the *same tag* the inclusion runs first and the condition never decides anyth
 renders unconditionally and nothing errors. Wrap the condition on a `<th:block>` around the tag.
 This has bitten five times; `FragmentPrecedenceTest` guards it.
 
+**One invalid control anywhere refuses the whole form — and a hidden one refuses it silently.**
+Constraint validation is per *form*, not per visible field: a single `required`, `step`, `min` or
+`pattern` that fails stops the submit, and when the offender is inside a closed `<details>` or a
+closed `<dialog>` the browser cannot even focus it to say so. It writes *"An invalid form control
+with name='…' is not focusable"* to the console and does nothing else. No request, no message, the
+button does not even change word. Reported as *"il bottone aggiorna la scheda non funziona"*, and it
+was one rest of 20 seconds against a `step="15"`, four exercises down, behind a fold. Where the
+fields live inside folds — which on the plan builder is all of them — the submitter carries
+`formnovalidate` and the server does the validating, which it does anyway: `PlanSaveForm` takes every
+number as a `String` and "unreadable" already means "leave that field alone".
+
+**An element that is not rendered measures zero.** `scrollHeight`, `offsetHeight` and
+`getBoundingClientRect()` all return 0 inside a closed `<details>`, a closed `<dialog>` or anything
+`display: none` — so a script that sizes a field on its content writes `height: 0px` and leaves it a
+slit with half a letter showing. It then stays that way, because the one moment it measured was page
+load. Measure only what is drawn (`if (!field.getClientRects().length) return;`), measure again when
+it opens — and note that `toggle` **does not bubble**, so listening on `document` needs the capture
+phase — and give the element a floor in the stylesheet for the case where the script never ran at
+all.
+
 **Do not make the model derive a number.** Time zones, day differences, unit conversions, pace in
 seconds — compute them in Java and hand over the answer. A prompt that gave raw UTC instants
 produced a coach asking how the calves felt "after today's session" over a workout from the evening

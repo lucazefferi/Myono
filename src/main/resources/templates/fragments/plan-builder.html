@@ -769,8 +769,29 @@
             <!--/* Il salva del check-up, bottone compreso: dice "Salvataggio…" e scopre la spunta
                  appena premuto - "che se cliccato dice salvataggio...". Le classi sono le sue, non
                  copie: e' lo stesso comando in due schermate. */-->
+            <!--/*
+              ---------- formnovalidate: un campo che non si vede non puo' mettere il veto ----------
+
+              Segnalato cosi': "il bottone aggiorna la scheda non funziona". Non funzionava
+              davvero, e in silenzio: UN SOLO controllo non valido in TUTTO il modulo ferma
+              l'invio, e qui i campi stanno quasi tutti dentro a un <details> chiuso. Il browser
+              allora non puo' nemmeno mettere a fuoco quello che rifiuta - scrive "An invalid form
+              control is not focusable" nella console e basta. Niente richiesta, nessun messaggio,
+              il bottone non cambia nemmeno parola: la definizione di "non funziona".
+
+              Bastava un recupero non multiplo di quindici - step="15" - o un nome di esercizio
+              vuoto sotto a una piega chiusa, e la scheda non si salvava piu'. Il passo e il
+              required restano: fanno muovere le frecce del campo e dicono cosa ci si aspetta.
+              Quello che non fanno piu' e' decidere se la richiesta parte.
+
+              Si puo' togliere la validazione perche' il server non si fida comunque di questi
+              valori: in PlanSaveForm arriva tutto come stringa e "illeggibile" vuol gia' dire
+              "lascia stare quel campo" - un nome vuoto non sovrascrive quello che c'e', e un
+              numero storto non diventa un 400.
+            */-->
             <div class="checkin-save-row plan-edit-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" form="plan-save"
+                        formnovalidate
                         data-plan-edit-save th:attr="data-saving-label=#{plan.saving}">
                     <span data-plan-edit-save-label th:text="#{plan.updateSchedule}">
                         Aggiorna la scheda

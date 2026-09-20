@@ -75,6 +75,37 @@ class TheNameWrapsWhereItIsWrittenTest {
     }
 
     /**
+     * <b>Un campo nascosto non si misura, e si rimisura quando si apre.</b>
+     *
+     * <p>Segnalato così: <i>"input nome esercizio è troppo piccola"</i> — ed era alta una fessura,
+     * con il nome tagliato a metà riga. Un elemento che non è disegnato ha {@code scrollHeight}
+     * zero, quindi misurarlo lì vuol dire scrivergli {@code height: 0px} addosso; e poi non succede
+     * più niente, perché l'unico momento in cui l'altezza veniva scritta era il caricamento della
+     * pagina. Qui i campi nascono <b>tutti</b> nascosti — dentro a un {@code <dialog>} chiuso, e
+     * dentro a un {@code <details>} chiuso a sua volta — quindi era la regola, non il caso raro.
+     *
+     * <p>Tre cose, e servono tutte e tre: non misurare quello che non si vede, rimisurare quando si
+     * apre, e un pavimento nel foglio di stile per quando lo script non è arrivato affatto.
+     */
+    @Test
+    @DisplayName("un campo non disegnato non viene misurato, e si rimisura quando si apre")
+    void aHiddenFieldIsNotMeasured() throws IOException {
+        String js = read(JS);
+
+        assertThat(js)
+                .as("niente rettangoli vuol dire non disegnato: misurarlo darebbe zero")
+                .contains("if (!field.getClientRects().length) return;")
+                .as("il toggle di <details> non risale: si ascolta in cattura")
+                .contains("document.addEventListener('toggle'")
+                .contains("if (piega && piega.open && piega.querySelectorAll) growAll(piega);")
+                .as("e il foglio, che fino a un attimo prima era un <dialog> chiuso")
+                .contains("growAll(dialog);");
+        assertThat(rule(read(CSS), "textarea.plan-exercise-title"))
+                .as("il pavimento: una riga intera, non zero")
+                .contains("min-height: calc(1.4em + 20px)");
+    }
+
+    /**
      * Resta un nome su una riga sola nel senso che conta: niente a capo dentro al valore. Lo script
      * rifiuta l'Invio e il server incolla comunque gli spazi bianchi in uno solo, perché un nome
      * incollato da fuori può portarsene dietro qualunque campo lo raccolga.

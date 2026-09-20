@@ -2558,7 +2558,11 @@ input.plan-title-input:focus {
 textarea.plan-exercise-title {
   width: 100%;
   min-width: 0;
-  min-height: 0;
+  /* Una riga intera come pavimento, e non zero. L'altezza la scrive app.js sul testo che c'e', ma
+     quando non puo' - il campo non e' ancora stato disegnato, lo script non e' arrivato - deve
+     restare un campo alto una riga. Con zero era una fessura con dentro la meta' di una lettera:
+     "input nome esercizio e' troppo piccola". */
+  min-height: calc(1.4em + 20px);
   margin: 0;
   padding: 9px 12px;
   border: 1px solid var(--line);
@@ -6553,8 +6557,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    pixel dice "questa e' una riga di questa applicazione" e lascia il resto tranquillo. */
 .plan-read-item {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: 9px;
+  padding: 14px 16px;
   border: 1px solid var(--line-soft);
   border-left: 3px solid var(--accent-line);
   border-radius: var(--r-sm);
@@ -6571,20 +6575,20 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .plan-read-index {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent-text);
   font-family: var(--cond);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .plan-read-name {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--ink);
@@ -6602,10 +6606,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    dove si e' arrivati e non uno dei tre valori. */
 .plan-read-grid {
   display: grid;
-  grid-template-columns: 16px repeat(3, minmax(0, 1fr));
-  gap: 3px 8px;
-  padding-left: 31px;
-  font-size: 14px;
+  grid-template-columns: 18px repeat(3, minmax(0, 1fr));
+  gap: 5px 8px;
+  padding-left: 33px;
+  font-size: 15.5px;
   color: var(--ink);
 }
 /* L'icona accanto al nome della colonna: piccola, in accento, e mai da sola - la parola resta. */
@@ -6615,7 +6619,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   justify-content: center;
   gap: 4px;
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: .7px;
   text-transform: uppercase;
@@ -6642,21 +6646,21 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .plan-read-n {
   align-self: center;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--mut2);
 }
 .plan-read-value { text-align: center; font-variant-numeric: tabular-nums; }
-.plan-read-none { padding-left: 31px; color: var(--mut2); font-size: 13.5px; }
+.plan-read-none { padding-left: 33px; color: var(--mut2); font-size: 14px; }
 /* La nota, ripiegata: si legge una volta e poi occuperebbe meta' della riga per mesi. */
 .plan-read-how > summary {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-left: 31px;
+  padding-left: 33px;
   list-style: none;
   cursor: pointer;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: .6px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -6666,8 +6670,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .plan-read-how > summary::marker { content: ""; }
 .plan-read-how p {
   margin: 6px 0 0;
-  padding-left: 31px;
-  font-size: 13px;
+  padding-left: 33px;
+  font-size: 13.5px;
   line-height: 1.45;
   color: var(--mut2);
 }

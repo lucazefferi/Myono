@@ -10161,3 +10161,47 @@ cerchio, un punto e un'asta sono tre numeri che si verificano a mente — e le c
 carico sono state rese a dimensione vera e confrontate a schermo prima di sceglierne una: due delle
 cinque, disegnate a mano, a dodici pixel erano una macchia e un triangolino. È la regola di sempre:
 se il risultato è una cosa che si guarda, si verifica guardandola.
+
+---
+
+## 2026-09-25 (90) — Il salva che non salvava, e il campo alto una fessura
+
+Due difetti della stessa famiglia, segnalati a mezz'ora di distanza: **quello che non è disegnato**.
+
+**«Il bottone aggiorna la scheda non funziona».** Non funzionava davvero, e nel modo più silenzioso
+disponibile. La validazione del browser è **per modulo**, non per campo visibile: un solo controllo
+non valido ferma l'invio di tutto, e quando sta dentro a un `<details>` chiuso il browser non può
+nemmeno metterlo a fuoco per dire quale sia — scrive *"An invalid form control with name='…' is not
+focusable"* nella console e non fa altro. Nessuna richiesta, nessun messaggio, il bottone che non
+cambia nemmeno parola.
+
+Bastava un recupero di venti secondi contro uno `step="15"`, quattro esercizi più giù e dietro a una
+piega. Riprodotto guidando il browser sulla pagina vera prima di toccare niente: con quel valore il
+salva non produceva nessuna POST; con `formnovalidate` sul bottone la produce, con tutti i campi
+dentro.
+
+Si può togliere la validazione del browser perché **il server non si è mai fidato di questi valori**:
+`PlanSaveForm` prende ogni numero come stringa e «illeggibile» vuol già dire «lascia stare quel
+campo» — un nome vuoto non sovrascrive quello che c'è, un numero storto non diventa un 400. Il
+`required` e il passo restano dove sono: dicono cosa ci si aspetta e fanno muovere le frecce del
+campo. Quello che non fanno più è decidere se la richiesta parte.
+
+**«Input nome esercizio è troppo piccola».** Stessa causa, altro sintomo. Il nome dell'esercizio è un
+`<textarea>` la cui altezza la scrive `app.js` sul testo che contiene; un elemento non disegnato ha
+`scrollHeight` zero, quindi misurarlo lì vuol dire scrivergli `height: 0px` addosso. E poi non
+succedeva più niente, perché l'unico momento in cui l'altezza veniva scritta era il caricamento della
+pagina — mentre qui i campi nascono **tutti** nascosti: dentro a un `<dialog>` chiuso, e dentro a un
+`<details>` chiuso a sua volta. Era la regola, non il caso raro, ed è arrivato con la scheda in sola
+lettura: prima il modulo era la pagina e al caricamento si misurava benissimo.
+
+Tre pezzi, e servono tutti e tre: non si misura quello che non si vede, si rimisura quando si apre
+(il `toggle` di `<details>` **non risale**, quindi si ascolta in cattura) e il foglio di stile dà al
+campo un pavimento di una riga intera per il caso in cui lo script non sia arrivato affatto.
+
+**La sezione che mostra gli esercizi è un po' più grande**, chiesto insieme ai due difetti: nome
+16,5px, valori 15,5px, disco del numero 24px, righe un po' più alte. È la schermata che si guarda
+con il telefono appoggiato da qualche parte e le mani occupate, quindi mezzo punto di corpo in più
+vale più di una riga in meno da scorrere.
+
+Le due trappole sono finite in `CLAUDE.md`, perché nessuna delle due va in rosso da sola: una non
+manda nessuna richiesta, l'altra disegna un campo che c'è ed è alto niente.
