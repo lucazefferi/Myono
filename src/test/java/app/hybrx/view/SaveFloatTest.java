@@ -328,7 +328,9 @@ class SaveFloatTest {
                 .contains("exercise.remove();")
                 .contains("setRow.remove();")
                 .contains("addDraftSet(")
-                .contains("planDrag.changed")
+                // Il riordino trascinando avviene nel browser e si limita a sporcare la bozza:
+                // era `planDrag.changed`, da quando lo scambio avviene al rilascio e' questo.
+                .contains("over.parentNode.insertBefore(moving,")
                 .doesNotContain("target.appendChild(row)");
 
         assertThat(builder)

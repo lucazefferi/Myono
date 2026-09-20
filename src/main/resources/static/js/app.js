@@ -1,3 +1,33 @@
+/* ---------------------------------------------------------------------------
+ * Trascinare una riga: il sollevamento, scritto una volta sola.
+ *
+ * Due liste si riordinano trascinando - le schede nella libreria e gli esercizi dentro a una scheda
+ * - e per mesi si sono comportate in due modi diversi: la scheda seguiva il dito DOVUNQUE, fin
+ * fuori dalla sua carta e sopra al resto della pagina, e l'esercizio non si muoveva affatto, si
+ * limitava a schiarirsi mentre la lista si riordinava sotto. Segnalato guardandole una dopo
+ * l'altra: "quando cambio posizione delle schede riesco a trascinare ovunque, invece gli esercizi
+ * la card non sembra fluttuare".
+ *
+ * Quindi il gesto e' uno: la riga si solleva e segue il dito, ma NON ESCE dalla lista a cui
+ * appartiene. Il limite si calcola sulla posizione che la riga aveva quando e' stata presa, non su
+ * quella corrente: durante il trascinamento la riga e' gia' spostata dalla trasformazione, e
+ * misurarla di nuovo vorrebbe dire inseguire se stessa.
+ *
+ * Sta qui in cima, in un modulo suo, perche' i due trascinamenti vivono in due moduli lontani e
+ * questa e' la parte che deve restare uguale; LiftedRowStaysInItsListTest controlla che la chiamino
+ * tutti e due.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  window.hybrxLift = function (element, dy, listBox, startBox) {
+    var lowest = listBox.top - startBox.top;
+    var highest = listBox.bottom - startBox.bottom;
+    element.style.transform =
+        'translateY(' + Math.max(lowest, Math.min(highest, dy)) + 'px)';
+  };
+})();
+
 /*
  * Application JavaScript, served from this origin so the strict CSP
  * ("script-src 'self'", spec §7.5) needs no exception for inline code.
@@ -1403,6 +1433,8 @@
   // The drag in progress: the session being moved, and the pointer that owns it.
   var dragging = null;
   var pointerId = null;
+  var startBox = null;
+  var weekBox = null;
 
   /** The day row under a point on the screen, or null if the pointer is elsewhere. */
   function dayUnder(x, y) {
@@ -1486,6 +1518,9 @@
     grip.setPointerCapture(event.pointerId);
     dragging.classList.add('is-dragging');
     dragging.dataset.startY = String(event.clientY);
+    // Misurati ADESSO: da qui in poi la riga e' spostata dalla trasformazione.
+    startBox = dragging.getBoundingClientRect();
+    weekBox = week.getBoundingClientRect();
 
     // Two lines against the browser's own long-press gesture, reported from a phone:
     // it began selecting the card's text while the drag ran underneath, and offered
@@ -1506,9 +1541,10 @@
     }
     // The session follows the finger vertically only. Sideways movement means
     // nothing here - the week is a column of days - and allowing it would let a
-    // session be dropped outside the card.
-    var moved = event.clientY - Number(dragging.dataset.startY || 0);
-    dragging.style.transform = 'translateY(' + moved + 'px)';
+    // session be dropped outside the card. E nemmeno in verticale esce: lo stesso
+    // sollevamento della libreria e della scheda, con la settimana come limite.
+    window.hybrxLift(dragging, event.clientY - Number(dragging.dataset.startY || 0),
+        weekBox, startBox);
     highlight(dayUnder(event.clientX, event.clientY));
   });
 
@@ -1705,60 +1741,89 @@
 
   var planDrag = null;
 
-  function exerciseAt(y, dragged) {
-    var rows = exerciseRows().filter(function (row) { return row !== dragged; });
-    for (var i = 0; i < rows.length; i++) {
-      var rect = rows[i].getBoundingClientRect();
-      if (y < rect.top + rect.height / 2) return rows[i];
-    }
-    return null;
+  /*
+   * L'esercizio sotto al dito, e mai quello che si sta trascinando.
+   *
+   * elementFromPoint e non un confronto fra rettangoli, come nella libreria: la riga presa ha
+   * pointer-events: none finche' e' in aria, quindi il browser vede attraverso lei quello che c'e'
+   * sotto e non serve escluderla a mano.
+   *
+   * E CHIUDE FUORI "AGGIUNGI ESERCIZIO", che da quando e' una riga in fondo alla lista sta dentro
+   * alla stessa carta: closest('.plan-builder-exercise') non lo trova, quindi non diventa mai un
+   * bersaglio e un esercizio non puo' finirci sotto. "Il contenitore di aggiungi esercizio non deve
+   * poter essere scambiato".
+   */
+  function exerciseUnder(x, y, dragged) {
+    var element = document.elementFromPoint(x, y);
+    var row = element && element.closest ? element.closest('.plan-builder-exercise') : null;
+    return row && row !== dragged ? row : null;
+  }
+
+  function highlightExercise(row) {
+    exerciseRows().forEach(function (other) {
+      if (other !== row) other.classList.remove('is-target');
+    });
+    if (row) row.classList.add('is-target');
   }
 
   function startExerciseDrag(event, handle) {
     var exercise = handle.closest('.plan-builder-exercise');
     if (!exercise) return;
+    var root = list();
+    if (!root) return;
     event.preventDefault();
     planDrag = {
       pointerId: event.pointerId,
       handle: handle,
       exercise: exercise,
-      changed: false
+      startY: event.clientY,
+      // Misurati ADESSO: da qui in poi la riga e' spostata dalla trasformazione.
+      startBox: exercise.getBoundingClientRect(),
+      listBox: root.getBoundingClientRect()
     };
-    if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
     exercise.classList.add('is-dragging');
+    document.body.classList.add('is-dragging-session');
+    var selection = window.getSelection();
+    if (selection) selection.removeAllRanges();
   }
 
+  /*
+   * La riga si solleva e segue il dito; la lista sotto NON si riordina finche' non si lascia.
+   *
+   * Prima si riordinava a ogni movimento, e la riga trascinata non si muoveva affatto: si limitava
+   * a schiarirsi mentre le altre le saltavano intorno. "Gli esercizi la card non sembra fluttuare".
+   * Adesso e' lo stesso gesto della libreria - si alza, si illumina il vicino su cui si sta per
+   * lasciarla, e lo scambio avviene una volta sola, quando il dito si stacca.
+   */
   function moveExerciseDrag(event) {
     if (!planDrag || event.pointerId !== planDrag.pointerId) return;
     event.preventDefault();
-    var dragged = planDrag.exercise;
-    var target = exerciseAt(event.clientY, dragged);
-    var parent = dragged.parentNode;
-    var before = dragged.nextElementSibling;
-    if (target) {
-      parent.insertBefore(dragged, target);
-    } else {
-      parent.appendChild(dragged);
-    }
-    if (dragged.nextElementSibling !== before) {
-      planDrag.changed = true;
-      renumber();
-    }
+    window.hybrxLift(planDrag.exercise, event.clientY - planDrag.startY,
+        planDrag.listBox, planDrag.startBox);
+    highlightExercise(exerciseUnder(event.clientX, event.clientY, planDrag.exercise));
   }
 
   function finishExerciseDrag(event) {
     if (!planDrag || (event && event.pointerId !== planDrag.pointerId)) return;
     var state = planDrag;
     planDrag = null;
-    state.exercise.classList.remove('is-dragging');
-    if (state.handle.releasePointerCapture && state.handle.hasPointerCapture
-        && state.handle.hasPointerCapture(state.pointerId)) {
-      state.handle.releasePointerCapture(state.pointerId);
-    }
-    if (state.changed) {
-      renumber();
-      markDirty();
-    }
+    var moving = state.exercise;
+    moving.classList.remove('is-dragging');
+    moving.style.transform = '';
+    highlightExercise(null);
+    document.body.classList.remove('is-dragging-session');
+
+    var over = event ? exerciseUnder(event.clientX, event.clientY, moving) : null;
+    if (!over) return;
+
+    // Da che parte del vicino si e' lasciata: sopra la sua meta' va prima, sotto va dopo. Senza
+    // questo l'ultima posizione non si raggiunge. "Dopo l'ultimo esercizio" vuol dire comunque
+    // prima della riga "aggiungi esercizio", perche' nextSibling e' lei.
+    var box = over.getBoundingClientRect();
+    var before = event.clientY < box.top + box.height / 2;
+    over.parentNode.insertBefore(moving, before ? over : over.nextSibling);
+    renumber();
+    markDirty();
   }
 
   /*
@@ -2290,6 +2355,8 @@
 
   var dragging = null;
   var pointerId = null;
+  var startBox = null;
+  var listBox = null;
 
   function rowUnder(x, y) {
     var element = document.elementFromPoint(x, y);
@@ -2342,6 +2409,9 @@
     pointerId = event.pointerId;
     dragging.classList.add('is-dragging');
     dragging.dataset.startY = String(event.clientY);
+    // Misurate ADESSO: durante il trascinamento la riga e' gia' spostata dalla trasformazione.
+    startBox = dragging.getBoundingClientRect();
+    listBox = library.getBoundingClientRect();
     document.body.classList.add('is-dragging-session');
     var selection = window.getSelection();
     if (selection) {
@@ -2354,8 +2424,8 @@
     if (!dragging || event.pointerId !== pointerId) {
       return;
     }
-    dragging.style.transform =
-        'translateY(' + (event.clientY - Number(dragging.dataset.startY || 0)) + 'px)';
+    window.hybrxLift(dragging, event.clientY - Number(dragging.dataset.startY || 0),
+        listBox, startBox);
     highlight(rowUnder(event.clientX, event.clientY));
   });
 

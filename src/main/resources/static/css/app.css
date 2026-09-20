@@ -1947,10 +1947,15 @@ input[type="file"] {
 .plan-move { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 /* La riga che segue il dito: sollevata, e trasparente ai puntatori come le altre due, o
    elementFromPoint restituirebbe lei e ogni rilascio finirebbe dove era gia'. */
+/* Sollevata: sopra le altre e invisibile al puntatore, cosi' elementFromPoint vede la riga SOTTO di
+   lei e non lei stessa. E OPACA: era a .85, e la riga che si stava per scavalcare si leggeva
+   attraverso - due nomi sovrapposti nello stesso rettangolo, che e' esattamente cio' che una card
+   sollevata non deve sembrare. Che sia in aria lo dicono l'ombra e il bordo in accento; la
+   trasparenza diceva solo che era rotta. Misurato guardando, con il trascinamento pilotato da
+   Playwright e la schermata a meta' gesto. */
 .plan-card-row.is-dragging {
   position: relative;
   z-index: 2;
-  opacity: .85;
   pointer-events: none;
 }
 .plan-card-row.is-target > .plan-card-main > .plan-card-link { border-color: var(--accent); }
@@ -2185,6 +2190,9 @@ input[type="file"] {
 }
 .plan-library-cards > .plan-card-row.is-dragging {
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+  /* Pieno mentre e' in aria: --metal-face lascia passare la carta sotto, e va benissimo finche'
+     sotto c'e' lo sfondo - non quando sotto c'e' un'altra scheda con il suo nome. */
+  background: var(--surface-2);
 }
 .plan-library-cards > .plan-card-row.is-target {
   border-color: var(--accent);
@@ -2511,11 +2519,22 @@ input.plan-title-input:focus {
    riallinea al bordo della carta: .plan-grip ha i suoi quarantaquattro pixel di bersaglio, che
    senza questo spingerebbero il nome dentro di sei. */
 .plan-exercise-summary > .plan-grip { order: -1; margin-left: -6px; }
+/* In aria: sollevata, semitrasparente e invisibile al puntatore, cosi' elementFromPoint vede la
+   riga SOTTO di lei e non lei stessa. Le stesse tre proprieta' della scheda trascinata nella
+   libreria - e' lo stesso gesto, e prima era l'unica delle due che non si muoveva affatto. */
 .plan-builder-exercise.is-dragging {
-  opacity: .82;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
   border-color: var(--accent);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+  /* UNO SFONDO PIENO, e non e' un dettaglio estetico: a riposo la riga e' var(--field), cioe' tre
+     centesimi di bianco - si vede attraverso, e va benissimo finche' sotto c'e' la carta. In aria
+     sotto c'e' un'altra riga, e le due scritte si sovrapponevano al punto da non leggersi piu'. */
+  background: var(--surface-2);
 }
+/* Il vicino su cui si sta per lasciarla. */
+.plan-builder-exercise.is-target { border-color: var(--accent); }
 
 /* Nome sopra, nota sotto, come nel modulo che ha scritto l'esercizio: una colonna sola. Erano due
    affiancate, e mezza carta per una nota di trecento caratteri e' una riga da centottanta pixel -
@@ -8926,7 +8945,10 @@ button.history-share { color: var(--accent); }
   -webkit-touch-callout: none;
 }
 .proposal-grip { align-self: center; }
-/* In fondo alla riga: "i comandi per spostare devono stare a destra non a sinistra". */
+/* In fondo alla riga dove la riga e' una flex: "i comandi per spostare devono stare a destra non a
+   sinistra". Nella scheda e nella libreria e' stato chiesto il contrario - "metti a sinistra
+   l'icona per spostare" - e quelle due se lo riscrivono, una con un order negativo e l'altra con la
+   colonna della griglia. */
 .plan-grip { flex: 0 0 auto; order: 9; }
 /* The dots are drawn by the stylesheet rather than written in the markup: the content of a
    pseudo-element is not part of the document, so there is no text under the finger for a long press

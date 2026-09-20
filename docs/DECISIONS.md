@@ -9749,3 +9749,48 @@ il selettore distingue, e la simulazione sbagliata mostrava una card senza manig
 rotta appena l'unico superstite ha avuto due classi — è la trappola scritta in `CLAUDE.md`: un
 attributo confrontato tutto si rompe il giorno che l'elemento ne guadagna una seconda. Adesso cerca
 il nome della classe dentro l'attributo, e in più controlla che i nomi degli esercizi non tornino.
+
+---
+
+## 2026-09-20 (79) — Trascinare una riga è un gesto solo, e la riga non esce dalla sua lista
+
+Tre liste si riordinano trascinando — le schede nella libreria, gli esercizi dentro a una scheda, le
+sedute della settimana proposta — e facevano tre cose diverse. La scheda seguiva il dito
+**dovunque**: fin fuori dalla sua carta e sopra al resto della pagina, e si vede in uno screenshot
+con «Spinta» disegnata sul vuoto sotto la lista. L'esercizio invece non si muoveva affatto: si
+limitava a schiarirsi mentre la lista gli si riordinava intorno a ogni pixel. Segnalato guardandole
+una dopo l'altra: *"quando cambio posizione delle schede riesco a trascinare ovunque, invece gli
+esercizi la card non sembra fluttuare"*.
+
+Adesso il gesto è uno: la riga si solleva, segue il dito, illumina il vicino su cui sta per essere
+lasciata, e lo scambio avviene **una volta sola, quando il dito si stacca**. Il sollevamento è
+scritto in un posto solo (`window.hybrxLift`) e lo chiamano tutte e tre: il limite si calcola sui
+bordi della lista, quindi una riga non può uscirne. E si misura sul rettangolo che la riga aveva
+**quando è stata presa** — durante il trascinamento è già spostata dalla trasformazione, e
+rimisurarla vorrebbe dire inseguire se stessa.
+
+**Il riordino a ogni movimento è stato tolto di proposito.** Era la ragione per cui l'esercizio non
+poteva fluttuare: se la lista si riordina sotto, la riga trascinata cambia posto nel documento e la
+trasformazione riparte da un'altra origine, cioè salta. Un solo scambio al rilascio è anche meno
+lavoro per il browser durante il gesto, che è il momento in cui si nota.
+
+**«Aggiungi esercizio» non è mai un bersaglio.** Da quando è una riga in fondo alla stessa carta
+(voce 77) un esercizio poteva finirgli sotto: il vecchio codice, quando il dito era oltre l'ultimo
+esercizio, faceva `appendChild` sul contenitore — che adesso finisce *dopo* la piega. *"Il
+contenitore di aggiungi esercizio non deve poter essere scambiato"*. Il bersaglio si cerca risalendo
+a `.plan-builder-exercise`, che lui non è, e «dopo l'ultimo esercizio» vuol dire comunque prima di
+lui.
+
+**Due cose che si vedono solo muovendo il dito, e infatti le ho viste così.** Il gesto è stato
+pilotato per davvero con Playwright sul Chromium di questa macchina — presa la maniglia, trascinata
+oltre il fondo della lista, schermata a metà gesto — perché è la stessa regola delle icone: se il
+risultato è qualcosa che si guarda, si verifica guardandolo. Ne sono usciti: la riga in aria doveva
+essere `pointer-events: none`, altrimenti `elementFromPoint` restituisce lei e il vicino non si
+illumina mai; e doveva diventare **opaca**, perché a `opacity: .85` la riga che stava scavalcando si
+leggeva attraverso — due nomi sovrapposti nello stesso rettangolo, che è esattamente ciò che una
+card sollevata non deve sembrare. Che sia in aria lo dicono l'ombra e il bordo in accento.
+
+`LiftedRowStaysInItsListTest` non guarda *come* si solleva una riga: guarda che il calcolo sia uno
+solo e che lo chiamino tutte e tre — un pavimento, non un numero, così una quarta lista che si
+riordinasse trascinando deve chiamarlo anche lei. Una prova su *come* si solleva sarebbe verde anche
+con tre copie che il giorno dopo divergono di nuovo, che è lo stato da cui si torna.
