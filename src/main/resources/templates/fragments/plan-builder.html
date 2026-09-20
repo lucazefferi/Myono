@@ -71,12 +71,37 @@
       mentre la scheda si sta creando, e questa pagina e' tornata a essere la scheda e basta.
     */-->
     <div class="card plan-builder-overview">
+        <!--/*
+          ---------- il titolo E' il campo del nome ----------
+
+          Erano due cose: un <h1> con dentro "Spinta" e, quattro righe sotto, un'etichetta "NOME
+          DELLA SCHEDA" con un campo che conteneva "Spinta". Lo stesso nome due volte in novanta
+          pixel, e nessuno dei due che dicesse di essere quello buono da cambiare.
+
+          Adesso è uno solo, e si scrive dentro. L'etichetta resta per chi legge con uno screen
+          reader - un campo di testo senza nome non si può usare - ma non si disegna: il titolo
+          della pagina è il nome della scheda, e dirlo due volte era il modo di non dirlo.
+
+          form="plan-save" hands this field to the one form at the bottom of the page; it is not
+          inside that form in the markup because the add and remove buttons below have forms of
+          their own, and a form inside a form is not valid HTML - the browser drops the inner one
+          and its button stops working.
+        */-->
+        <!--/*
+          L'intestazione della pagina resta, e non si disegna.
+
+          Il nome si vede una volta sola - dentro al campo - ma una pagina senza <h1> e' una pagina
+          senza titolo per chi la ascolta invece di guardarla, e un campo di testo non fa da
+          intestazione: il suo contenuto e' un valore, non un titolo. Quindi il titolo c'e', dice il
+          nome della scheda, e sta solo nell'albero di accessibilita'. PageHeadingTest lo pretende,
+          ed e' la prova che ha trovato questa mancanza.
+        */-->
+        <h1 class="sr-only" th:text="${plan.name()}">Push Day</h1>
         <div class="plan-overview-head">
-            <span class="plan-overview-title">
-                <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
-                <span class="plan-overview-count"
-                      th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
-            </span>
+            <label class="sr-only" for="plan-name" th:text="#{plan.field.name}">Name</label>
+            <input class="plan-title-input" type="text" id="plan-name" name="name"
+                   maxlength="120" required form="plan-save" th:value="${plan.name()}"
+                   th:attr="aria-label=#{plan.field.name}">
             <span class="plan-overview-kind" th:text="#{plan.kind}">Gym schedule</span>
         </div>
 
@@ -89,22 +114,22 @@
           creazione: lì si legge mentre si corregge la proposta e poi sparisce, mentre la scheda si
           apre tre volte a settimana per mesi.
         */-->
-        <div class="plan-why" th:if="${plan.hasSummary()}">
-            <span class="plan-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
-            <p th:text="${plan.summary()}">Two or three sentences.</p>
-        </div>
-
         <!--/*
-          The name, with no button of its own. form="plan-save" hands this field to the one form at
-          the bottom of the page; it is not inside that form in the markup because the add and
-          remove buttons below have forms of their own, and a form inside a form is not valid HTML -
-          the browser drops the inner one and its button stops working.
+          Richiudibile, e nasce chiusa: chiesto così - "perché questa scheda deve essere espandibile
+          e chiudibile". Ha ragione: sono cinque righe che si leggono una volta, il giorno che la
+          scheda arriva, e poi stanno fra il nome e "Esegui scheda" ogni volta che si apre questa
+          pagina per andare ad allenarsi. Il perché resta a portata, non più sulla strada.
+
+          <details> è nativo: si apre senza JavaScript e non ha nessuno stato parallelo da tenere in
+          passo.
         */-->
-        <div class="plan-inline">
-            <label for="plan-name" th:text="#{plan.field.name}">Name</label>
-            <input type="text" id="plan-name" name="name" maxlength="120" required
-                   form="plan-save" th:value="${plan.name()}">
-        </div>
+        <details class="plan-why" th:if="${plan.hasSummary()}">
+            <summary class="plan-why-label">
+                <span th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+                <span class="plan-why-chevron" aria-hidden="true"></span>
+            </summary>
+            <p th:text="${plan.summary()}">Two or three sentences.</p>
+        </details>
 
         <!--/*
           ---------- Esegui, elimina, modifica: solo su una scheda che esiste ----------
@@ -178,6 +203,12 @@
                   data-set-zero=#{plan.exercise.setZero},
                   data-set-one=#{plan.exercise.setOne},
                   data-set-many=#{plan.exercise.setMany}">
+        <!--/*
+          Il conteggio sta QUI e non anche in cima alla pagina, dove c'era "4 esercizi · 13 serie"
+          duecento pixel sopra un'intestazione che dice "Esercizi" accanto a "4 esercizi". Questo è
+          quello che resta vero mentre si lavora: app.js lo riscrive appena una riga viene aggiunta
+          o tolta, anche prima di salvare. Le serie le dice ogni riga per conto suo.
+        */-->
         <div class="plan-exercise-list-head">
             <h2 th:text="#{plan.exercises.heading}">Exercises</h2>
             <span class="plan-exercise-count" data-plan-exercise-count
@@ -205,15 +236,31 @@
                 <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </span>
+            <!--/*
+              ---------- l'ordine si cambia da qui, dalla riga chiusa ----------
+
+              La maniglia stava DENTRO all'esercizio aperto, che e' il posto sbagliato per
+              definizione: l'ordine e' una proprieta' della lista, e la lista si vede solo da
+              chiusa - aperto un esercizio riempie lo schermo e degli altri non si vede piu'
+              niente. Da fuori non c'era nessun segno che l'ordine si potesse cambiare, ed e'
+              stato segnalato cosi': "e che l'ordine degli esercizi puo' essere cambiato".
+
+              E' LA STESSA MANIGLIA DELLA LIBRERIA, .plan-grip: "usa il simbolo presente di fianco
+              a esegui scheda per spostare gli elementi". Stesso segno, stesso gesto, stesso posto
+              nella riga - la regola .plan-grip{order:9} la manda in fondo a destra, che e' dove
+              era gia' stato chiesto che stessero i comandi per spostare. I punti li disegna il
+              foglio con un ::before, cosi' sotto il dito non c'e' nessun testo a cui una pressione
+              lunga possa attaccarsi.
+
+              Un clic qui aprirebbe anche la piega, perche' siamo dentro al <summary>: app.js lo
+              ferma sulla maniglia. Prendere per trascinare e aprire sono due gesti diversi che
+              partono dallo stesso punto.
+            */-->
+            <span class="plan-grip" data-plan-drag-handle aria-hidden="true"
+                  th:if="${plan.exercises().size() > 1}"></span>
         </summary>
         <div class="plan-exercise-body">
             <div class="plan-exercise-head-actions">
-                <button class="plan-exercise-drag" type="button" data-plan-drag-handle
-                        th:attr="aria-label=#{plan.exercise.reorder}">
-                    <span class="plan-drag-dots" aria-hidden="true">
-                        <i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                </button>
                 <form method="post" data-plan-draft-remove-exercise
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
                     <button class="plan-exercise-remove delete-x orb-x" type="submit"
@@ -404,7 +451,21 @@
       Senza JavaScript i tre fieldset restano tutti visibili e il form e' ancora utilizzabile.
       app.js li trasforma in tre passi solo come progressive enhancement.
     */-->
-    <div class="card plan-add-card">
+    <!--/*
+      Richiuso, e nasce chiuso su una scheda che ha gia' degli esercizi.
+
+      Era un modulo a tre passi sempre aperto in fondo alla pagina: su una scheda da quattro
+      esercizi occupava piu' schermo della scheda stessa, e chi apre questa pagina per allenarsi non
+      sta aggiungendo niente. Su una scheda VUOTA nasce aperto, perche' li' aggiungere il primo
+      esercizio e' l'unica cosa da fare e un modulo chiuso sarebbe un passaggio in piu' verso
+      l'unica strada che c'e'.
+    */-->
+    <details class="card plan-add-card" th:attr="open=${plan.isEmpty()} ? 'open' : null">
+        <summary class="plan-add-open">
+            <h2 class="plan-add-title" id="plan-add-title"
+                th:text="#{plan.exercise.add}">Add exercise</h2>
+            <span class="plan-add-open-chevron" aria-hidden="true"></span>
+        </summary>
         <form class="plan-add plan-add-multistep" data-plan-add-exercise
               data-plan-add-multistep data-step="1"
               th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
@@ -413,8 +474,6 @@
               hx-include="#plan-save, [form='plan-save']"
               aria-labelledby="plan-add-title">
             <div class="plan-add-head">
-                <h2 class="plan-add-title" id="plan-add-title"
-                    th:text="#{plan.exercise.add}">Add exercise</h2>
                 <ol class="plan-add-progress">
                     <li data-plan-add-progress-step="1">
                         <span class="plan-add-progress-dot">1</span>
@@ -484,7 +543,7 @@
                 </div>
             </fieldset>
         </form>
-    </div>
+    </details>
 
     <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post">
         <input type="hidden" name="snapshot" value="true">

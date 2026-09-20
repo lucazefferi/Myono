@@ -49,7 +49,7 @@ class ButtonDominoStyleTest {
     void compactControlsAreFlat() throws IOException {
         String sheet = css();
 
-        assertThat(rule(sheet, ".plan-exercise-drag,")).doesNotContain("var(--lift-edge");
+        assertThat(rule(sheet, ".plan-exercise-remove {")).doesNotContain("var(--lift-edge");
         assertThat(rule(sheet, ".programme-chip {")).doesNotContain("var(--lift-edge");
         assertThat(rule(sheet, ".programme-step {")).doesNotContain("var(--lift-edge");
     }

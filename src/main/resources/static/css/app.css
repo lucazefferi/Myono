@@ -2250,24 +2250,39 @@ input[type="file"] {
 /* ---------- testata della scheda, come nel mockup approvato ---------- */
 .plan-overview-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
-.plan-overview-title {
-  display: grid;
+/* ---------- il titolo e' il campo del nome ----------
+
+   Erano due cose: un <h1> con "Spinta" e, quattro righe sotto, un campo etichettato "NOME DELLA
+   SCHEDA" che conteneva "Spinta". Adesso e' uno solo e ci si scrive dentro.
+
+   Il bordo si vede solo quando serve - passandoci sopra e mentre ci si scrive - perche' un campo
+   che sembra un campo in cima a una pagina di lettura la fa sembrare un modulo, e un campo che non
+   lo sembra mai non si sa che si puo' toccare. Il fondo e il bordo compaiono al passaggio, che e'
+   esattamente il momento in cui la domanda e' "posso cambiarlo?". */
+input.plan-title-input {
+  flex: 1 1 auto;
   min-width: 0;
-  gap: 3px;
-}
-.plan-overview-title .page-title {
   margin: 0;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  line-height: 1.25;
 }
-.plan-overview-count {
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--mut2);
+input.plan-title-input:hover { border-color: var(--line-soft); background: var(--field); }
+input.plan-title-input:focus {
+  border-color: var(--accent-line);
+  background: var(--field);
+  outline: none;
 }
 .plan-overview-kind {
   flex: 0 0 auto;
@@ -2291,6 +2306,7 @@ input[type="file"] {
 /* ---------- intestazione della lista esercizi ---------- */
 .plan-exercise-list-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -2451,7 +2467,10 @@ input[type="file"] {
 .plan-builder-exercise[open] .plan-exercise-head-actions { display: flex; }
 .plan-exercise-head-actions form { margin: 0; }
 
-.plan-exercise-drag,
+/* La crocetta dell'esercizio. Una regola sola e non due: da quando la maniglia e' quella della
+   libreria questa classe e' rimasta da sola nel selettore, e le sue misure e il suo glifo stavano
+   in due blocchi separati - due regole a classe secca con lo stesso nome sono esattamente cio' che
+   StylesheetClashTest vieta, perche' la seconda vince in silenzio e chi legge la prima non lo sa. */
 .plan-exercise-remove {
   display: inline-flex;
   align-items: center;
@@ -2463,31 +2482,17 @@ input[type="file"] {
   border-radius: 50%;
   background: var(--field);
   box-shadow: var(--edge-lit), 0 6px 14px -8px rgba(0, 0, 0, .55);
-}
-.plan-exercise-drag {
-  border: 1px solid transparent;
-  color: var(--mut2);
-  cursor: grab;
-  touch-action: none;
-}
-.plan-exercise-drag:active { cursor: grabbing; }
-.plan-drag-dots {
-  display: grid;
-  grid-template-columns: repeat(2, 4px);
-  grid-template-rows: repeat(3, 4px);
-  gap: 4px;
-}
-.plan-drag-dots i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.plan-exercise-remove {
   font-size: 27px;
   font-weight: 400;
   line-height: 1;
 }
+/* La maniglia dell'esercizio e' quella della libreria, .plan-grip: "usa il simbolo presente di
+   fianco a esegui scheda per spostare gli elementi". Il disegno, il cursore e i punti stanno tutti
+   li'; qui resta solo dove cade dentro alla riga chiusa - in fondo a destra, che e' gia' la regola
+   della libreria (.plan-grip{order:9}) e gia' cio' che era stato chiesto per i comandi che
+   spostano. Un bersaglio alto quanto la riga, non largo: a sinistra della piega i quarantaquattro
+   pixel pieni rubavano al nome dell'esercizio. */
+.plan-exercise-summary > .plan-grip { margin-right: -6px; }
 .plan-builder-exercise.is-dragging {
   opacity: .82;
   border-color: var(--accent);
@@ -2683,7 +2688,6 @@ input[type="file"] {
 @media (max-width: 380px) {
   .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
   .plan-exercise-head-actions { right: 10px; gap: 5px; }
-  .plan-exercise-drag,
   .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
   .plan-edit-form { grid-template-columns: 1fr; }
   .plan-set-edit { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr); gap: 7px; }
@@ -13623,8 +13627,8 @@ button.session-share {
    nello stesso momento. */
 .plan-create-why,
 .plan-why {
-  margin: 0 0 16px;
-  padding: 12px 14px;
+  margin: 14px 0 16px;
+  padding: 10px 14px;
   border-left: 2px solid var(--accent-line);
   border-radius: 0 12px 12px 0;
   background: var(--accent-soft);
@@ -13640,6 +13644,40 @@ button.session-share {
   text-transform: uppercase;
   color: var(--accent-ink);
 }
+/* Sulla pagina della scheda il perche' si apre e si chiude, e nasce chiuso: sono cinque righe che
+   si leggono una volta e poi stanno fra il nome e "Esegui scheda" ogni volta che si apre questa
+   pagina per andare ad allenarsi. Nel modulo di creazione resta aperto - li' e' il momento in cui
+   si legge, ed e' la stessa ragione al contrario. */
+.plan-why > summary.plan-why-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.plan-why > summary::-webkit-details-marker { display: none; }
+.plan-why > summary::marker { content: ""; }
+.plan-why > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Il segno che dice "si apre": una punta disegnata con due bordi, che ruota. Niente icona da
+   caricare e niente carattere: e' decorazione, e sta accanto alla parola che la spiega. */
+.plan-why-chevron,
+.plan-add-open-chevron {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform .18s ease;
+}
+.plan-why[open] > summary .plan-why-chevron,
+.plan-add-card[open] > summary .plan-add-open-chevron {
+  transform: rotate(-135deg) translate(-3px, -3px);
+}
+.plan-why > p { margin-top: 8px; }
 .plan-create-why p,
 .plan-why p {
   margin: 0;
@@ -13647,3 +13685,25 @@ button.session-share {
   line-height: 1.5;
   color: var(--ink);
 }
+
+/* ---------- aggiungi esercizio: chiuso finche' non serve ----------
+
+   Era un modulo a tre passi sempre aperto in fondo alla pagina, e su una scheda da quattro esercizi
+   occupava piu' schermo della scheda stessa. Chi apre questa pagina per allenarsi non sta
+   aggiungendo niente. Su una scheda vuota nasce aperto: li' aggiungere il primo esercizio e'
+   l'unica cosa da fare. */
+.plan-add-card > summary.plan-add-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.plan-add-card > summary::-webkit-details-marker { display: none; }
+.plan-add-card > summary::marker { content: ""; }
+.plan-add-card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.plan-add-card > summary .plan-add-title { margin: 0; }
+.plan-add-card[open] > summary { margin-bottom: 14px; }

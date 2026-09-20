@@ -1772,6 +1772,15 @@
     var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
     if (handle) startExerciseDrag(event, handle);
   }, true);
+  /*
+    La maniglia sta dentro al <summary>, quindi un clic su di lei aprirebbe anche la piega: prendere
+    per trascinare e aprire l'esercizio sono due gesti diversi che partono dallo stesso punto, e chi
+    tocca i sei puntini non sta chiedendo di leggere le serie.
+  */
+  document.addEventListener('click', function (event) {
+    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
+    if (handle) event.preventDefault();
+  });
   document.addEventListener('pointermove', moveExerciseDrag, true);
   document.addEventListener('pointerup', finishExerciseDrag, true);
   document.addEventListener('pointercancel', finishExerciseDrag, true);

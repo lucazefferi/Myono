@@ -9436,3 +9436,69 @@ tetti di `AiBudgetGuard` non cambiano: la chiamata resta una, e una chiamata è 
 - **Una risposta senza spiegazione e senza note resta una risposta buona.** Il contratto le chiede, e
   un contratto non è una garanzia: buttare la scheda per un paragrafo mancante lascerebbe l'atleta
   senza scheda. Null, e `GymPlanWriterTest` tiene fermo anche questo.
+
+---
+
+## 2026-09-20 (73) — La pagina della scheda: una cosa detta una volta, e il resto ripiegato
+
+**Chiesto così:** *"rivedi questa schermata, non mi piace, rivedi layout UX UI, tieni in
+considerazione che: perché questa scheda deve essere espandibile e chiudibile"*. Poi, guardandola:
+*"e che l'ordine degli esercizi può essere cambiato"*, e infine *"usa il simbolo presente di fianco
+a esegui scheda per spostare gli elementi"*.
+
+**Cos'era.** Sopra la piega, prima di arrivare agli esercizi, la pagina diceva il nome della scheda
+**due volte** — un `<h1>` con «Spinta» e, quattro righe sotto, un campo etichettato «NOME DELLA
+SCHEDA» che conteneva «Spinta» — e il numero di esercizi **due volte**: «4 ESERCIZI · 13 SERIE» in
+cima, e duecento pixel più giù un'intestazione «Esercizi» con accanto «4 esercizi». In mezzo, cinque
+righe di spiegazione sempre aperte. In fondo, un modulo a tre passi per aggiungere un esercizio,
+anch'esso sempre aperto, che su una scheda da quattro esercizi occupava più schermo della scheda.
+
+### Quattro cose, e una regola sola dietro
+
+**Il titolo è il campo del nome.** Uno solo, e ci si scrive dentro. Il bordo compare al passaggio e
+mentre ci si scrive: un campo che sembra un campo in cima a una pagina di lettura la fa sembrare un
+modulo, e un campo che non lo sembra mai non si sa che si può toccare. L'`<h1>` resta, dice il nome
+della scheda e non si disegna — una pagina senza intestazione è una pagina senza titolo per chi la
+ascolta, e un campo di testo non fa da intestazione: il suo contenuto è un valore, non un titolo.
+`PageHeadingTest` è la prova che ha trovato quella mancanza.
+
+**Il perché si apre e si chiude**, e nasce chiuso. Sono cinque righe che si leggono una volta, il
+giorno che la scheda arriva, e poi stanno fra il nome e «Esegui scheda» ogni volta che si apre
+questa pagina per andare ad allenarsi. Nel modulo di creazione resta aperto: lì è il momento in cui
+si legge, ed è la stessa ragione al contrario.
+
+**«Aggiungi esercizio» nasce chiuso su una scheda che ha già degli esercizi**, e aperto su una
+vuota: lì aggiungere il primo è l'unica cosa da fare, e un modulo chiuso sarebbe un passaggio in più
+verso l'unica strada che c'è.
+
+**Il conteggio sta in un posto solo**, accanto agli esercizi — che è quello che resta vero mentre si
+lavora, perché `app.js` lo riscrive appena una riga viene aggiunta o tolta, anche prima di salvare.
+Le serie le dice ogni riga per conto suo.
+
+### L'ordine si cambia dalla riga chiusa, con la maniglia della libreria
+
+La maniglia c'era già, ma stava **dentro** all'esercizio aperto: il posto sbagliato per definizione,
+perché l'ordine è una proprietà della lista e la lista si vede solo da chiusa — aperto un esercizio
+riempie lo schermo e degli altri non si vede più niente. Da fuori non c'era nessun segno che
+l'ordine si potesse cambiare.
+
+Ed è la stessa maniglia della libreria, `.plan-grip`, non un disegno suo: stesso segno e stesso
+gesto nei due posti dove si riordina qualcosa. Arriva con la sua regola `order: 9`, che la manda in
+fondo a destra — dove era già stato chiesto che stessero i comandi per spostare — e con i punti
+disegnati da un `::before`, così sotto il dito non c'è nessun testo a cui una pressione lunga possa
+attaccarsi. Compare solo da due esercizi in su, come nella libreria.
+
+Sta dentro al `<summary>`, quindi un clic aprirebbe anche la piega: `app.js` lo ferma sulla
+maniglia. Prendere per trascinare e aprire sono due gesti diversi che partono dallo stesso punto.
+
+**Deliberatamente non toccato: «Esegui scheda» ed «Elimina».** Sono a tutta larghezza uno sopra
+l'altro, e sembrerebbe il posto da sistemare per primo — ma quella riga è stata messa così su
+richiesta esplicita (*"run it, edit it, delete it sono le tre cose che puoi fare a una scheda e
+vanno insieme"*), con la gerarchia affidata al colore e non alla misura. Rimetterla in discussione
+qui sarebbe disfare una decisione presa guardando, per una che non è stata chiesta.
+
+**Ripulito:** `.plan-exercise-drag` e `.plan-drag-dots` non esistono più — la maniglia è quella
+della libreria, e due disegni per lo stesso gesto sono un secondo vocabolario. Le due regole a
+classe secca di `.plan-exercise-remove`, rimaste separate quando la maniglia ha lasciato il
+selettore condiviso, sono state fuse: due regole con lo stesso nome sono ciò che
+`StylesheetClashTest` vieta, perché la seconda vince in silenzio.

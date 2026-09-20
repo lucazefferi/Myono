@@ -37,15 +37,22 @@ class PlanAddMultiStepTest {
                 .contains("data-plan-add-step=\"3\"");
     }
 
+    /**
+     * <p>L'ancora e' la CARTA e non il modulo: da quando "aggiungi esercizio" e' una piega, il
+     * titolo sta nel {@code <summary>} - cioe' prima del modulo, non dentro. La regola che questa
+     * prova tiene ferma non e' cambiata (prima il titolo, poi i tre passi), e cercare dal modulo
+     * la faceva fallire su un ordine giusto.
+     */
     @Test
     @DisplayName("il titolo viene prima della progress bar")
     void titleComesBeforeProgress() throws IOException {
         String markup = read(BUILDER);
-        int form = markup.indexOf("data-plan-add-multistep");
-        int title = markup.indexOf("id=\"plan-add-title\"", form);
-        int progress = markup.indexOf("class=\"plan-add-progress\"", form);
+        int card = markup.indexOf("plan-add-card");
+        int title = markup.indexOf("id=\"plan-add-title\"", card);
+        int progress = markup.indexOf("class=\"plan-add-progress\"", card);
 
-        assertThat(title).isGreaterThan(form);
+        assertThat(card).isGreaterThan(0);
+        assertThat(title).isGreaterThan(card);
         assertThat(progress).isGreaterThan(title);
     }
 

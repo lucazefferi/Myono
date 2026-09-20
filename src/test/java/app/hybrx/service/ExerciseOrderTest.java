@@ -84,7 +84,13 @@ class ExerciseOrderTest {
 
         assertThat(builder)
                 .contains("data-plan-drag-handle")
-                .contains("class=\"plan-drag-dots\"")
+                /*
+                  E' la maniglia della libreria, non una sua: "usa il simbolo presente di fianco a
+                  esegui scheda per spostare gli elementi". Stesso segno e stesso gesto in tutti e
+                  due i posti dove si riordina qualcosa, quindi qui si verifica proprio quella
+                  classe - un disegno suo sarebbe un secondo vocabolario per la stessa azione.
+                */
+                .containsPattern("class=\"[^\"]*\\bplan-grip\\b[^\"]*\"")
                 /*
                   La classe dentro all'attributo, non l'attributo intero: la crocetta adesso porta
                   anche delta-x e orb-x - "tutte le X sono solo una X" - e un confronto sull'attributo
