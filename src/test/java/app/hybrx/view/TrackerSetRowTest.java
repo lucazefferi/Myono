@@ -435,7 +435,23 @@ class TrackerSetRowTest {
                 .as("e lo stampo che lo script clona per una riga in piu'")
                 .contains("data-session-add-set-template")
                 .as("la scelta, che non spuntata vuol dire solo per oggi")
-                .contains("name=\"intoPlan\"");
+                .contains("name=\"intoPlan\"")
+                .as("e ha la forma che le caselle hanno gia' qui dentro: un <div> con il quadratino"
+                        + " e una <label for>. Avvolgendo tutto in una <label>, la frase prende lo"
+                        + " stile globale delle etichette - condensata, maiuscola - e si legge come"
+                        + " un'insegna invece che come una scelta")
+                .contains("<div class=\"checkbox-row session-add-keep\">")
+                .contains("<label for=\"add-into-plan\"");
+
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        assertThat(cssRule(css, ".session-add-form {"))
+                .as("un passo solo per tutto il modulo: i margini che i pezzi si portano da casa"
+                        + " sommati al passo sono quello che lo faceva sembrare una box a caso")
+                .contains("display: grid")
+                .contains("gap:");
+        assertThat(css)
+                .as("e quei margini si azzerano qui, invece di sommarsi")
+                .contains(".session-add-form > .checkbox-row { margin: 0;");
 
         // FUORI dal frammento della carta, e per un giro ci e' stato dentro: un th:fragment rende
         // tutto quello che ha dentro, quindi questi campi comparivano sotto a OGNI esercizio -

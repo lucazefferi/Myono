@@ -10525,3 +10525,15 @@ carta. Un `th:fragment` rende tutto quello che ha dentro, quindi quei campi comp
 *ogni* esercizio: «1 serie» e tre scatole vuote, ripetuti sei volte su una seduta da sei. Segnalato
 con due fotografie — *"ci sono dei campi fuori posto"* — e il frammento adesso sta dopo la fine della
 carta, con una prova che tiene ferma la posizione.
+
+**E il modulo è stato rimesso in riga.** *"Deve essere coerente con il resto della pagina... non deve
+sembrare una box messa a caso."* Era una fila di pezzi con i margini che ognuno si porta da casa — il
+campo del nome i suoi, la casella i quattordici pixel di `.checkbox-row`, il bottone quelli dei
+bottoni — sommati a quaranta pixel d'aria in un punto e otto in un altro. Adesso è una griglia con un
+passo solo, e i margini che i pezzi si portano dietro vengono azzerati lì: sommarli al passo era
+esattamente il disordine.
+
+La casella ha ripreso la forma che le caselle hanno già in questa applicazione — un `<div>` con il
+quadratino e una `<label for>` — e non una `<label>` che avvolge tutto: avvolgendo, la frase prendeva
+lo stile globale delle etichette (condensata, maiuscola, spaziata) e si leggeva come un'insegna
+invece che come una scelta. È la trappola già scritta in `CLAUDE.md`, pagata un'altra volta.

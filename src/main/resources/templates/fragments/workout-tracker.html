@@ -317,10 +317,18 @@
                 </div>
             </template>
 
-            <label class="checkbox-row session-add-keep">
-                <input type="checkbox" name="intoPlan" value="true">
-                <span th:text="#{session.exercise.alsoInPlan}">Keep it in the schedule too</span>
-            </label>
+            <!--/* La forma che le caselle hanno gia' in questa applicazione: un <div> con dentro
+                 il quadratino e una <label for>. Avvolgendo tutto in una <label> la frase prendeva
+                 lo stile globale delle etichette - condensata, maiuscola, spaziata - e si leggeva
+                 come un'insegna invece che come una scelta. E' la trappola scritta in CLAUDE.md:
+                 un elemento preso dal vocabolario dei moduli per un lavoro che non e' quello di un
+                 modulo deve rimettere a posto la regola globale, e .checkbox-row label lo fa
+                 gia'. */-->
+            <div class="checkbox-row session-add-keep">
+                <input type="checkbox" id="add-into-plan" name="intoPlan" value="true">
+                <label for="add-into-plan"
+                       th:text="#{session.exercise.alsoInPlan}">Keep it in the schedule too</label>
+            </div>
 
             <button class="btn btn-secondary" type="submit"
                     th:text="#{session.exercise.addSubmit}">Add</button>

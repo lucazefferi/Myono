@@ -3305,6 +3305,29 @@ input.session-box:focus {
 
 /* Adding a whole exercise: a folded card at the foot of the workout, styled by .card-fold already.
    Only the hint under it needs anything of its own. */
+/*
+  ---------- il modulo che aggiunge un esercizio, mentre ci si allena ----------
+
+  "Deve essere coerente con il resto della pagina... non deve sembrare una box messa a caso."
+
+  Era una fila di pezzi con i margini che ognuno si porta da casa: il campo del nome con i suoi, la
+  casella con i quattordici pixel di .checkbox-row, il bottone con quelli dei bottoni. Sommati
+  facevano quaranta pixel di aria in un punto e otto in un altro, e la casella - avvolta in una
+  <label> - si leggeva in maiuscolo condensato come un'insegna.
+
+  Una griglia con un passo solo mette tutti alla stessa distanza, e i margini che i pezzi si portano
+  dietro vanno azzerati qui: sommarli al passo e' esattamente quello che faceva il disordine.
+*/
+.session-add-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+.session-add-form > .checkbox-row { margin: 0; min-height: 0; padding: 0; align-items: center; }
+.session-add-form > .btn { width: 100%; margin: 0; }
+.session-add-form .plan-create-set-block { gap: 8px; }
+/* La prima riga di serie non ha niente sopra da cui staccarsi: il passo della griglia basta. */
+.session-add-form .plan-create-set-row:first-child { padding-top: 0; }
 .session-add-hint { margin: 10px 0 0; font-size: 12.5px; }
 
 /*
