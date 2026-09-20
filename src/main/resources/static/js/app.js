@@ -1,4 +1,88 @@
 /* ---------------------------------------------------------------------------
+ * La scheda si modifica in un foglio che si apre dal basso.
+ *
+ * La pagina della scheda e' in sola lettura; "Modifica scheda" apre un <dialog>, e dentro c'e'
+ * tutto quello che si puo' cambiare. E' il modo di fare del check-up giornaliero, chiesto per nome:
+ * "la scheda e' solo in visualizzazione poi clicco modifica scheda in basso ed entro in modifica
+ * come succede per check-up, poi posso fare salva".
+ *
+ * showModal() e non l'attributo open: la trappola del fuoco, l'Escape e lo sfondo inerte li fa il
+ * browser. Il ripiego sull'attributo c'e' comunque, perche' un <dialog> senza showModal non si
+ * disegna affatto e la pagina resterebbe senza modo di modificare niente.
+ *
+ * SI RIAPRE DA SOLO dopo uno scambio HTMX: aggiungere un esercizio rimpiazza tutto il costruttore,
+ * <dialog> compreso, e quello nuovo arriva chiuso - senza questo, premere "Aggiungi esercizio"
+ * sbatteva fuori dal foglio. Il segno e' sul documento e non sull'elemento, che e' appena stato
+ * buttato via.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var RIAPRI = 'planEditWasOpen';
+
+  function apri(dialog) {
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    document.body.dataset[RIAPRI] = '1';
+  }
+
+  function chiudi(dialog) {
+    delete document.body.dataset[RIAPRI];
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  function foglio() {
+    return document.querySelector('[data-plan-edit-dialog]');
+  }
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    var dialog = foglio();
+    if (!dialog) return;
+
+    if (event.target.closest('[data-plan-edit-open]')) {
+      event.preventDefault();
+      apri(dialog);
+      return;
+    }
+    if (event.target.closest('[data-plan-edit-close]')) {
+      event.preventDefault();
+      chiudi(dialog);
+    }
+  });
+
+  /*
+   * Premuto il salva: la parola cambia e la spunta compare, come nel check-up.
+   *
+   * Non si disabilita il bottone e non si ferma l'invio: e' un <form> vero che naviga, e
+   * disabilitarlo prima che parta e' il modo classico di non spedire niente.
+   */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || form.id !== 'plan-save') return;
+    var save = document.querySelector('[data-plan-edit-save]');
+    if (!save) return;
+    save.classList.add('is-saving');
+    save.setAttribute('aria-busy', 'true');
+    var label = save.querySelector('[data-plan-edit-save-label]');
+    if (label && save.dataset.savingLabel) label.textContent = save.dataset.savingLabel;
+  }, true);
+
+  function riapri() {
+    var dialog = foglio();
+    if (dialog && document.body.dataset[RIAPRI] === '1') apri(dialog);
+  }
+
+  document.addEventListener('DOMContentLoaded', riapri);
+  document.body.addEventListener('htmx:afterSwap', riapri);
+  riapri();
+})();
+
+/* ---------------------------------------------------------------------------
  * Un campo che cresce con quello che contiene.
  *
  * Il nome di un esercizio e' un <textarea> e non un <input> per una ragione sola: deve andare a

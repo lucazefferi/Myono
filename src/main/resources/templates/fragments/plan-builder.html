@@ -96,12 +96,15 @@
           nome della scheda, e sta solo nell'albero di accessibilita'. PageHeadingTest lo pretende,
           ed e' la prova che ha trovato questa mancanza.
         */-->
-        <h1 class="sr-only" th:text="${plan.name()}">Push Day</h1>
+        <!--/*
+          IL NOME SI LEGGE, e si cambia dal foglio di modifica come tutto il resto: la pagina si
+          apre per guardare la scheda - tre volte a settimana, per mesi - e si modifica quando lo si
+          chiede. E' il modo di fare del check-up giornaliero, chiesto per nome: "la scheda e' solo
+          in visualizzazione poi clicco modifica scheda in basso ed entro in modifica come succede
+          per check-up".
+        */-->
         <div class="plan-overview-head">
-            <label class="sr-only" for="plan-name" th:text="#{plan.field.name}">Name</label>
-            <input class="plan-title-input" type="text" id="plan-name" name="name"
-                   maxlength="120" required form="plan-save" th:value="${plan.name()}"
-                   th:attr="aria-label=#{plan.field.name}">
+            <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
             <span class="plan-overview-kind" th:text="#{plan.kind}">Gym schedule</span>
         </div>
 
@@ -197,6 +200,91 @@
       modificare. <details> e' nativo, quindi funziona senza JavaScript e senza stato parallelo da
       sincronizzare. Il titolo vive una volta sola, nel summary: niente intestazione ripetuta dentro.
     */-->
+    <!--/*
+      ---------- la scheda, in sola lettura ----------
+
+      Quello che si vede aprendo la pagina: i nomi, le serie, le note. Nessun campo, nessuna
+      crocetta, nessuna maniglia - "la scheda e' solo in visualizzazione". Tutto quello che
+      modifica sta nel foglio qui sotto, che si apre dal basso quando lo si chiede.
+
+      E' la stessa idea del check-up giornaliero, che e' la schermata da cui questa e' stata
+      copiata: la carta dice com'e' andata, un bottone apre il modulo, il modulo si salva e si
+      richiude.
+    */-->
+    <div class="card plan-read" id="plan-read">
+        <div class="plan-exercise-list-head">
+            <h2 th:text="#{plan.exercises.heading}">Esercizi</h2>
+            <span class="plan-exercise-count"
+                  th:text="#{plan.exerciseCount(${plan.exercises().size()})}">3 esercizi</span>
+        </div>
+
+        <div class="plan-exercise-empty" th:if="${plan.exercises().isEmpty()}">
+            <span class="plan-exercise-empty-icon" aria-hidden="true">
+                <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
+            </span>
+            <strong th:text="#{plan.exercise.emptyTitle}">No exercises yet</strong>
+            <span th:text="#{plan.exercise.emptyBody}">Add the first exercise.</span>
+        </div>
+
+        <ul class="plan-read-list" th:unless="${plan.exercises().isEmpty()}">
+            <li class="plan-read-item" th:each="exercise : ${plan.exercises()}">
+                <span class="plan-read-name" th:text="${exercise.name()}">Panca piana</span>
+                <span class="plan-read-sets">
+                    <span th:each="set, st : ${exercise.sets()}" class="plan-read-set">
+                        <span class="plan-read-set-index" th:text="${set.position()}">1</span>
+                        <span th:text="${set.describe()}">8 × 60 kg</span>
+                        <span class="plan-read-rest" th:if="${set.restSeconds() != null}"
+                              th:text="${set.restSeconds()} + 's'">90s</span>
+                    </span>
+                    <span class="plan-read-none" th:if="${exercise.sets().isEmpty()}"
+                          th:text="#{plan.exercise.setZero}">Nessuna serie</span>
+                </span>
+                <span class="plan-read-note" th:if="${exercise.notes() != null}"
+                      th:text="${exercise.notes()}">Scapole addotte.</span>
+            </li>
+        </ul>
+
+        <!--/* Il comando che apre il foglio. In fondo alla carta, pieno e a tutta larghezza, come
+             "Inizia il check-up" sulla sua. */-->
+        <button class="btn btn-primary plan-edit-open" type="button" data-plan-edit-open
+                th:text="#{plan.editSchedule}">Modifica scheda</button>
+    </div>
+
+    <!--/*
+      ---------- il foglio che si apre dal basso ----------
+
+      <dialog> nativo, aperto con showModal(): la trappola del fuoco, l'Escape e lo sfondo inerte
+      li fa il browser, e quello che avremmo scritto noi sarebbe stato un terzo di quel
+      comportamento con due bug. L'animazione, il raggio in alto e il fondo appoggiato al bordo
+      inferiore sono quelli del check-up, presi dalle sue classi: "anche l'animazione che apre dal
+      basso la schermata di modifica come avviene per check-up. Stesso stile stessi font".
+
+      Il modulo del salvataggio (#plan-save) resta FUORI dal foglio, dov'era: i campi gli sono
+      legati per attributo form, che funziona attraverso tutto il documento, e un modulo dentro a un
+      <dialog> dentro a una pagina piena di altri moduli e' la strada per annidarne uno per sbaglio.
+    */-->
+    <dialog class="plan-edit-dialog checkin-dialog" data-plan-edit-dialog
+            aria-labelledby="plan-edit-title">
+        <div class="plan-edit-sheet checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{plan.kind}">Scheda palestra</p>
+                    <h2 id="plan-edit-title" th:text="#{plan.editSchedule}">Modifica scheda</h2>
+                </div>
+                <button class="orb-x plan-edit-close" type="button" data-plan-edit-close
+                        th:attr="aria-label=#{plan.editClose}">
+                    <span class="orb-x-mark" aria-hidden="true">×</span>
+                </button>
+            </header>
+
+            <div class="plan-edit-body">
+                <label class="plan-edit-field plan-edit-field-name">
+                    <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
+                    <input class="plan-name-input" type="text" id="plan-name" name="name"
+                           maxlength="120" required form="plan-save" th:value="${plan.name()}"
+                           th:attr="aria-label=#{plan.field.name}">
+                </label>
+
     <div class="card plan-exercise-list" id="plan-exercise-list"
          th:attr="data-exercise-one=#{plan.exercise.one},
                   data-exercise-many=#{plan.exercise.many},
@@ -594,6 +682,23 @@
             </div>
         </li>
     </template>
+
+            </div>
+
+            <!--/* Il salva del check-up, bottone compreso: dice "Salvataggio…" e scopre la spunta
+                 appena premuto - "che se cliccato dice salvataggio...". Le classi sono le sue, non
+                 copie: e' lo stesso comando in due schermate. */-->
+            <div class="checkin-save-row plan-edit-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" form="plan-save"
+                        data-plan-edit-save th:attr="data-saving-label=#{plan.saving}">
+                    <span data-plan-edit-save-label th:text="#{plan.updateSchedule}">
+                        Aggiorna la scheda
+                    </span>
+                    <span class="checkin-save-mark" aria-hidden="true">✓</span>
+                </button>
+            </div>
+        </div>
+    </dialog>
 
     <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post">
         <input type="hidden" name="snapshot" value="true">

@@ -6520,6 +6520,100 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .story-plus::before { width: 17px; height: 2.4px; }
 .story-plus::after { width: 2.4px; height: 17px; }
 
+/* ---------------------------------------------------------------------------
+   La scheda in sola lettura, e il foglio che la modifica.
+
+   La pagina si apre per guardare la scheda - tre volte a settimana, per mesi - e si modifica
+   quando lo si chiede: "la scheda e' solo in visualizzazione poi clicco modifica scheda in basso
+   ed entro in modifica come succede per check-up". Il foglio riusa le classi del check-up
+   (.checkin-dialog, .checkin-form, .checkin-dialog-head, .checkin-save-row, .checkin-submit) e non
+   delle copie: "stesso stile stessi font" vuol dire lo stesso foglio di stile, o e' la stessa cosa
+   scritta due volte che il giorno dopo diverge.
+   --------------------------------------------------------------------------- */
+.plan-read-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-read-item {
+  display: grid;
+  gap: 4px;
+  padding: 13px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.plan-read-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+/* Le serie una dopo l'altra sulla stessa riga, che va a capo: su una scheda da quattro serie
+   uguali sono quattro gruppetti corti, e incolonnarli farebbe una carta lunga il doppio per
+   dire la stessa cosa. */
+.plan-read-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.plan-read-set {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.plan-read-set-index {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: .5px;
+  color: var(--mut2);
+}
+.plan-read-rest { color: var(--mut2); }
+.plan-read-none { color: var(--mut2); }
+.plan-read-note {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mut2);
+}
+.plan-edit-open {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Il foglio: fuori sta un <dialog> che porta anche le classi del check-up, quindi misura,
+   raggio, animazione e sfondo arrivano da li'. Qui dentro ci va solo cio' che il check-up non
+   poteva sapere: che il corpo e' fatto di carte, e dentro a un foglio una carta dentro a una
+   carta e' un bordo di troppo. */
+.plan-edit-body {
+  min-height: 0;
+  padding: 14px 20px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.plan-edit-body > .card {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.plan-edit-body > .card:first-child { margin-top: 0; }
+.plan-edit-field-name { display: grid; gap: 6px; }
+input.plan-name-input {
+  width: 100%;
+  margin: 0;
+}
+.plan-edit-close { color: var(--mut); }
+
+@media (max-width: 520px) {
+  .plan-edit-body { padding-left: 16px; padding-right: 16px; }
+}
+
 /* ---------- text must never overflow its card ---------- */
 /* clip, not hidden. The two look identical - neither shows the overflow, neither offers a
    sideways scrollbar - but `hidden` makes the element a scroll container, and a scroll container

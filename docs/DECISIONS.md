@@ -10025,3 +10025,49 @@ discipline il testo della piega è bianco perché è un titolo: la freccia lo er
 grigia. *"Il simbolo espandi deve essere sempre colorato come il colore del tema"*. Su questa
 interfaccia l'accento vuol dire «si può premere», e in quelle righe la freccia è la sola cosa
 premibile.
+
+---
+
+## 2026-09-25 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
+
+La pagina di una scheda era una pagina di campi: nome, note, serie, tutto scrivibile appena aperta.
+Ma quella pagina si apre per **guardare** la scheda — tre volte a settimana, per mesi — e si
+modifica ogni tanto. Chiesto copiando una schermata che già fa così: *"sarebbe bello avere anche la
+stessa logica di checkup, ovvero la scheda è solo in visualizzazione poi clicco modifica scheda in
+basso ed entro in modifica come succede per check-up, poi posso fare salva"*.
+
+Adesso: il nome è un titolo, gli esercizi sono righe da leggere — nome, serie, note — e in fondo un
+bottone pieno apre un `<dialog>` che sale dal basso con dentro tutto ciò che si può cambiare. Il
+salva è la riga fissa in fondo al foglio, dice **«Aggiorna la scheda»** e appena premuto diventa
+«Salvataggio…» scoprendo la spunta.
+
+**Le classi sono quelle del check-up, non delle copie.** *"Stesso stile stessi font"* vuol dire lo
+stesso foglio di stile: `.checkin-dialog`, `.checkin-form`, `.checkin-dialog-head`,
+`.checkin-save-row`, `.checkin-submit`, `.checkin-save-mark`. Misura, raggio in alto, animazione e
+fondo appoggiato al bordo inferiore arrivano da lì. Due copie sarebbero due fogli che divergono al
+primo che ne tocca uno, e `ThePlanIsReadUntilYouEditItTest` controlla proprio questo: che ogni
+classe usata qui esista nel check-up.
+
+**`showModal()` e non l'attributo `open`:** la trappola del fuoco, l'Escape e lo sfondo inerte li fa
+il browser, e quello che avremmo scritto noi sarebbe stato un terzo di quel comportamento con due
+bug. Il ripiego sull'attributo resta, perché un `<dialog>` senza `showModal` non si disegna affatto
+e la pagina resterebbe senza modo di modificare niente.
+
+**Il foglio si riapre da solo dopo uno scambio HTMX.** Aggiungere un esercizio rimpiazza tutto il
+costruttore, `<dialog>` compreso, e quello nuovo arriva chiuso: senza questo, premere «Aggiungi
+esercizio» sbatteva fuori dal foglio. Il segno sta sul `<body>` e non sull'elemento, che è appena
+stato buttato via.
+
+**Il modulo del salvataggio resta fuori dal foglio**, dov'era. I campi gli sono legati per
+attributo `form`, che funziona attraverso tutto il documento, e un modulo dentro a un `<dialog>`
+dentro a una pagina piena di altri moduli è la strada per annidarne uno per sbaglio — che il
+browser scarta in silenzio.
+
+**Via la barra flottante da questa pagina**, ed è una decisione e non una dimenticanza. La barra
+«Non salvato / Annulla / Salva modifiche» esiste perché su una pagina lunga il salva finisce sotto
+la tastiera; qui non c'è più una pagina lunga da salvare, il salva del foglio è già sotto il
+pollice, e una barra dietro a uno sfondo inerte non si potrebbe nemmeno premere.
+
+**Non fatto di proposito:** «Esegui scheda» ed «Elimina» restano fuori dal foglio, sulla carta in
+cima. Non sono modifiche alla scheda: sono le altre due cose che si fanno a una scheda, e stanno
+insieme da quando è stato chiesto che stessero insieme.

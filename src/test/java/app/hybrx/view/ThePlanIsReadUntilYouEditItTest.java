@@ -1,0 +1,121 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * La scheda si legge, e si modifica in un foglio che si apre dal basso.
+ *
+ * <p>Era una pagina di campi: nome, note, serie, tutto scrivibile appena aperta. Ma la pagina si
+ * apre per <b>guardare</b> la scheda — tre volte a settimana, per mesi — e si modifica ogni tanto.
+ * Chiesto copiando una schermata che già fa così: <i>"sarebbe bello avere anche la stessa logica di
+ * checkup, ovvero la scheda è solo in visualizzazione poi clicco modifica scheda in basso ed entro
+ * in modifica come succede per check-up, poi posso fare salva"</i>.
+ *
+ * <p>La prova guarda le due cose che rendono questo <i>lo stesso</i> flusso e non uno che gli
+ * somiglia: che il foglio usi le classi del check-up invece di copiarle, e che il salva si comporti
+ * come il suo — la parola che cambia e la spunta che compare.
+ */
+class ThePlanIsReadUntilYouEditItTest {
+
+    private static final Path BUILDER =
+            Path.of("src/main/resources/templates/fragments/plan-builder.html");
+    private static final Path JS = Path.of("src/main/resources/static/js/app.js");
+    private static final Path CHECKIN = Path.of("src/main/resources/templates/fragments/daily-check-in.html");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static String withoutComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    @Test
+    @DisplayName("la pagina mostra la scheda senza un campo, e un bottone apre il foglio")
+    void thePageIsReadOnly() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        int card = markup.indexOf("class=\"card plan-read\"");
+        int dialog = markup.indexOf("data-plan-edit-dialog");
+
+        assertThat(card).as("la carta in sola lettura esiste").isGreaterThan(0);
+        assertThat(dialog).as("e viene prima del foglio").isGreaterThan(card);
+
+        String readCard = markup.substring(card, dialog);
+        assertThat(readCard)
+                .as("nomi, serie e note si leggono")
+                .contains("class=\"plan-read-name\"")
+                .contains("class=\"plan-read-sets\"")
+                .contains("data-plan-edit-open");
+        assertThat(readCard)
+                .as("e nessuno di loro e' un campo: quelli stanno tutti nel foglio")
+                .doesNotContain("<input")
+                .doesNotContain("<textarea");
+    }
+
+    /**
+     * «Stesso stile stessi font» vuol dire lo stesso foglio di stile, non una copia: le classi del
+     * check-up portano la misura, il raggio in alto, l'animazione dal basso e il fondo appoggiato al
+     * bordo inferiore. Due copie sarebbero due fogli che divergono al primo che ne tocca uno.
+     */
+    @Test
+    @DisplayName("il foglio e' quello del check-up, per classi e non per somiglianza")
+    void theSheetIsTheCheckUpSheet() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        String checkUp = read(CHECKIN);
+
+        for (String shared : new String[] {
+                "checkin-dialog", "checkin-form", "checkin-dialog-head",
+                "checkin-save-row", "checkin-submit", "checkin-save-mark" }) {
+            assertThat(markup).as("la scheda usa ." + shared).contains(shared);
+            assertThat(checkUp).as("e il check-up e' dove quella classe e' nata").contains(shared);
+        }
+    }
+
+    @Test
+    @DisplayName("il salva dice «salvataggio…» e scopre la spunta, come quello del check-up")
+    void theSaveSaysItIsSaving() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        String js = read(JS);
+
+        assertThat(markup)
+                .contains("data-plan-edit-save")
+                .contains("data-saving-label=#{plan.saving}")
+                .as("il bottone manda il modulo che sta fuori dal foglio, per attributo")
+                .contains("form=\"plan-save\"");
+        assertThat(js)
+                .contains("save.classList.add('is-saving')")
+                .contains("label.textContent = save.dataset.savingLabel");
+    }
+
+    /**
+     * Aggiungere un esercizio rimpiazza tutto il costruttore, {@code <dialog>} compreso, e quello
+     * nuovo arriva chiuso: senza riaprirlo, premere «Aggiungi esercizio» sbatte fuori dal foglio.
+     * Il segno sta sul {@code <body>} e non sull'elemento, che è appena stato buttato via.
+     */
+    @Test
+    @DisplayName("dopo uno scambio HTMX il foglio si riapre da solo")
+    void theSheetSurvivesASwap() throws IOException {
+        String js = read(JS);
+
+        assertThat(js)
+                .contains("var RIAPRI = 'planEditWasOpen';")
+                .contains("document.body.dataset[RIAPRI] = '1';")
+                .contains("htmx:afterSwap");
+    }
+
+    @Test
+    @DisplayName("showModal, cosi' fuoco, Escape e sfondo inerte li fa il browser")
+    void theBrowserDoesTheHardPart() throws IOException {
+        assertThat(read(JS))
+                .contains("typeof dialog.showModal === 'function'")
+                .as("e un ripiego, se no un <dialog> senza showModal non si disegna affatto")
+                .contains("dialog.setAttribute('open', '')");
+    }
+}
