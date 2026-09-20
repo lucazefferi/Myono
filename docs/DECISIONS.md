@@ -9256,6 +9256,25 @@ scritte): si spegne soltanto in 560 e 820 px invece che in 344 e 566, che è l'u
 invisibile il bordo di un velo. Misurato sul reso: un livello di grigio su 255 fra due righe
 contigue.
 
+**E la maschera porta quel marchio, sempre, ed è una regola tenuta meccanicamente.** *"La maschera
+DEVE TASSATIVAMENTE avere questo logo SEMPRE"*, con il file allegato — che è risultato identico
+pixel per pixel a quello già in `static/img`. E allegandolo ha fatto trovare il difetto: il foglio
+puntava ancora a `hybrx-logo.svg`, cioè nell'applicazione la cartolina disegnava l'SVG del sito e
+non il marchio approvato. Il PNG era stato aggiunto e usato solo nel banco di prova.
+
+`TheMaskAlwaysCarriesTheLogoTest` chiude le tre strade che portavano altrove e che nessuna prova
+vedeva: il foglio deve puntare a `hybrx-story-logo.png` e non all'SVG; il file deve essere quello
+approvato, verificato con l'impronta SHA-256 dei suoi pixel — non del file, così ricomprimere il PNG
+non la muove e ridisegnarlo sì; e **senza marchio non si disegna niente**. Quest'ultima era una
+scelta gentile e sbagliata: disegnare lo stesso senza logo è il modo in cui un "sempre" diventa un
+"quasi sempre" senza che nessuno se ne accorga. Il marchio è una risorsa di questa origine, quindi
+se non arriva c'è un guasto: il foglio lo dice e tiene spenti salva e condividi, perché quello che
+uscirebbe sarebbe una foto con dei numeri sopra e nessun nome, pubblicata nella storia di qualcuno.
+
+L'impronta è un vincolo, non una costante che si muove: è esattamente la cosa che non deve cambiare.
+Sostituire il marchio resta possibile — si cambia il file e si riscrive l'impronta — ed è quello il
+punto: a quel momento qualcuno se n'è accorto.
+
 **Il marchio è un PNG suo, non l'SVG del sito.** *"Il logo è diverso"*, detto guardandoli accanto:
 l'SVG ha un margine attorno al disegno e un alone proprio, e sulla cartolina veniva un marchio che
 non è quello. Il PNG arriva già ritagliato al suo inchiostro, quindi il riquadro disegnato è il

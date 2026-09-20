@@ -107,6 +107,8 @@
   var canvas;
   var ctx;
   var logo = null;
+  /* Vero solo se il marchio non e' arrivato: allora la cartolina non si disegna affatto. */
+  var senzaMarchio = false;
   var photo = null;
   var posizione = "destra";
 
@@ -194,8 +196,20 @@
         logo = img;
         risolvi();
       });
-      // Senza marchio la cartolina si disegna lo stesso: meglio una foto con i numeri che niente.
-      img.addEventListener("error", risolvi);
+      /*
+       * SENZA MARCHIO NON SI DISEGNA NIENTE, e prima si disegnava lo stesso.
+       *
+       * Sembrava la scelta gentile - meglio una foto con i numeri che niente - ed era la scelta
+       * sbagliata: quella cartolina finisce nella storia di qualcun altro, ed e' l'unico posto in
+       * cui questa applicazione si presenta a chi non la conosce. "La maschera DEVE TASSATIVAMENTE
+       * avere questo logo SEMPRE". Un ripiego silenzioso e' esattamente il modo in cui un "sempre"
+       * diventa un "quasi sempre" senza che nessuno se ne accorga: il marchio e' una risorsa di
+       * questa origine, quindi se non arriva c'e' un guasto, e un guasto si dice.
+       */
+      img.addEventListener("error", function () {
+        senzaMarchio = true;
+        risolvi();
+      });
       img.src = sheet.dataset.logo;
     }));
     return Promise.all(attese);
@@ -228,6 +242,11 @@
   /* ---------------- il disegno ---------------- */
 
   function disegna() {
+    // Il marchio viene prima di tutto: una cartolina senza non esce da qui.
+    if (senzaMarchio) {
+      guasto();
+      return;
+    }
     ctx.clearRect(0, 0, G.W, G.H);
     sfondo();
     veli();
@@ -242,6 +261,22 @@
     if (photo && scelta.dataset.again) {
       scelta.textContent = scelta.dataset.again;
     }
+  }
+
+  /**
+   * Il marchio non e' arrivato: si dice, e non si offre di salvare niente.
+   *
+   * Salvare e condividere restano spenti perche' non c'e' niente di pubblicabile: quello che
+   * uscirebbe sarebbe una foto con dei numeri sopra e nessun nome, che e' peggio di un errore.
+   */
+  function guasto() {
+    var riquadro = sheet.querySelector("[data-story-empty]");
+    riquadro.hidden = false;
+    riquadro.querySelector(".story-empty-text").textContent = sheet.dataset.broken;
+    riquadro.querySelector(".story-plus").hidden = true;
+    sheet.querySelectorAll("[data-story-save], [data-story-share]").forEach(function (b) {
+      b.disabled = true;
+    });
   }
 
   /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
