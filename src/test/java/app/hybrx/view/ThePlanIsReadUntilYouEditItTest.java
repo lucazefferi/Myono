@@ -51,7 +51,9 @@ class ThePlanIsReadUntilYouEditItTest {
         assertThat(readCard)
                 .as("nomi, serie e note si leggono")
                 .contains("class=\"plan-read-name\"")
-                .contains("class=\"plan-read-sets\"")
+                .contains("class=\"plan-read-grid plan-read-grid-one\"")
+                .contains("class=\"plan-read-grid plan-read-grid-all\"")
+                .contains("class=\"plan-read-how\"")
                 .contains("data-plan-edit-open");
         assertThat(readCard)
                 .as("e nessuno di loro e' un campo: quelli stanno tutti nel foglio")

@@ -10071,3 +10071,46 @@ pollice, e una barra dietro a uno sfondo inerte non si potrebbe nemmeno premere.
 **Non fatto di proposito:** «Esegui scheda» ed «Elimina» restano fuori dal foglio, sulla carta in
 cima. Non sono modifiche alla scheda: sono le altre due cose che si fanno a una scheda, e stanno
 insieme da quando è stato chiesto che stessero insieme.
+
+---
+
+## 2026-09-25 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
+
+La scheda in lettura metteva i numeri di ogni serie in fila: *«1 8 90s 2 8 90s 3 8 90s 4 8 90s»*.
+Quattro volte le stesse tre cifre, e nessuna che dicesse di essere ripetizioni, carico o recupero.
+
+Scelta guardando tre alternative renderizzate — una riga riassunta, la tabella con le intestazioni,
+le pastiglie — e poi un ibrido delle ultime due, che è quello che è stato implementato:
+
+- **Le colonne hanno un nome** (RIP / KG / REC), che è la cosa che rendeva giusta la tabella.
+- **Quattro serie identiche sono una riga sola**, con davanti il moltiplicatore `4×` in accento.
+  È la forma normale di una scheda — nove su dieci sono ripetizioni e carico uguali — e stamparle
+  una per una vuol dire quattro righe che dicono la stessa cosa.
+- **Quando cambiano, la tabella si apre.** Una piramide ha davvero qualcosa da dire riga per riga,
+  e lì la colonna REC torna dentro.
+- **Il recupero uguale si dice una volta**, nella pastiglia accanto al titolo. Diverso, sparisce da
+  lì e torna colonna.
+- **La nota sta dietro a «Come si esegue»**: si legge una volta, il giorno che la scheda arriva, e
+  poi occuperebbe metà della riga per mesi.
+
+**Un pizzico di colore**, chiesto così: *"deve sembrare più app per cellulare"*. Il numero
+dell'esercizio in un disco in accento — dice l'ordine, che è l'unica cosa che la lista non diceva —,
+un filetto in accento sul fianco sinistro della riga, la pastiglia del recupero e il `4×`. Un bordo
+intero in accento avrebbe fatto quattro riquadri che gridano; un filetto da tre pixel dice «questa è
+una riga di questa applicazione» e lascia il resto tranquillo.
+
+**La regola del collasso sta in Java**, non in due `th:if` incrociati dentro al template: è la
+stessa domanda che si fanno già `describeSets` e `uniformRestSeconds`, e la terza copia sarebbe
+quella che un giorno risponde diverso. `hasUniformSets()` e `uniformWeightKg()` stanno accanto a
+loro, e `FourEqualSetsAreOneLineTest` le prova sul caso che le ha rese necessarie.
+
+**Il carico si confronta con `compareTo` e non con `equals`:** 60 e 60.0 sono lo stesso carico e due
+`BigDecimal` diversi, e la colonna arriva da un `NUMERIC(6,2)`. Con `equals` la riga che deve
+collassare resterebbe aperta per una cifra decimale che nessuno ha scritto.
+
+**Il corpo libero conta come uniforme**, e la colonna cambia nome: non è un carico mancante, è un
+carico che non c'è per tutte. Una cella vuota o uno zero direbbero un'altra cosa.
+
+**Non fatto:** le ripetizioni uguali con i carichi che salgono (8-8-8-8 a 50, 55, 60, 65) restano in
+tabella. Si potrebbero scrivere `4× · 8 · 50→65`, ma quella freccia è una convenzione da imparare, e
+una riga che va letta due volte non è più corta di quattro che si leggono a colpo d'occhio.

@@ -6536,45 +6536,116 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
+  counter-reset: none;
 }
+/* Il filetto in accento sul fianco sinistro: "un pizzico di colore, deve sembrare piu' app per
+   cellulare". Un bordo intero in accento farebbe quattro riquadri che gridano; un filetto da tre
+   pixel dice "questa e' una riga di questa applicazione" e lascia il resto tranquillo. */
 .plan-read-item {
   display: grid;
-  gap: 4px;
-  padding: 13px 14px;
+  gap: 8px;
+  padding: 12px 14px;
   border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent-line);
   border-radius: var(--r-sm);
   background: var(--field);
 }
+.plan-read-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+/* Il numero dell'esercizio in un disco: dice l'ordine, che e' l'unica cosa che la lista non
+   diceva, e da' alla riga il segno di partenza che una scheda su carta ha sempre. */
+.plan-read-index {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 700;
+}
 .plan-read-name {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 15.5px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--ink);
 }
-/* Le serie una dopo l'altra sulla stessa riga, che va a capo: su una scheda da quattro serie
-   uguali sono quattro gruppetti corti, e incolonnarli farebbe una carta lunga il doppio per
-   dire la stessa cosa. */
-.plan-read-sets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 13.5px;
-  color: var(--mut);
-}
-.plan-read-set {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-}
-.plan-read-set-index {
+/* Il recupero detto una volta, in una pastiglia: vale per tutte le serie, e ripeterlo quattro
+   volte era meta' della ripetizione che questa riga aveva. */
+.plan-read-rest {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent-text);
   font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: .5px;
+  font-size: 11px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Le colonne: strette quanto il loro contenuto e allineate a sinistra, non sparse sulla riga.
+   Quattro colonne a 1fr su un telefono mettono "8" e "60" a mezzo schermo di distanza, e l'occhio
+   deve attraversare il vuoto per mettere insieme una serie. */
+.plan-read-grid {
+  display: grid;
+  gap: 2px 16px;
+  justify-content: start;
+  padding-left: 31px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.plan-read-grid-one { grid-template-columns: auto auto auto; }
+.plan-read-grid-all { grid-template-columns: auto auto auto auto; }
+.plan-read-lbl {
+  font-family: var(--cond);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .7px;
+  text-transform: uppercase;
   color: var(--mut2);
 }
-.plan-read-rest { color: var(--mut2); }
-.plan-read-none { color: var(--mut2); }
-.plan-read-note {
-  margin-top: 2px;
+/* "4×": il numero che conta di piu' della riga, ed e' anche quello che dice perche' la riga e'
+   una sola. In accento, come tutto cio' che questa interfaccia vuole far notare. */
+.plan-read-times {
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 750;
+}
+.plan-read-n {
+  align-self: center;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  color: var(--mut2);
+}
+.plan-read-value { font-variant-numeric: tabular-nums; }
+.plan-read-none { padding-left: 31px; color: var(--mut2); font-size: 13.5px; }
+/* La nota, ripiegata: si legge una volta e poi occuperebbe meta' della riga per mesi. */
+.plan-read-how > summary {
+  padding-left: 31px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.plan-read-how > summary::-webkit-details-marker { display: none; }
+.plan-read-how > summary::marker { content: ""; }
+.plan-read-how p {
+  margin: 6px 0 0;
+  padding-left: 31px;
   font-size: 13px;
   line-height: 1.45;
   color: var(--mut2);

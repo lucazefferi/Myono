@@ -1,5 +1,6 @@
 package app.hybrx.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -38,5 +39,49 @@ public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetV
         Short first = sets.get(0).restSeconds();
         boolean uniform = sets.stream().allMatch(set -> Objects.equals(set.restSeconds(), first));
         return uniform ? first : null;
+    }
+
+    /**
+     * Il carico, quando è lo stesso su tutte le serie.
+     *
+     * <p>Stessa regola di {@link #describeSets()} e {@link #uniformRestSeconds()}: un numero solo si
+     * stampa soltanto quando è vero di tutte, perché il primo spacciato per tutti è una bugia su
+     * tre serie su quattro. Confronto con {@code compareTo} e non {@code equals}: 60 e 60.0 sono lo
+     * stesso carico e due {@code BigDecimal} diversi, e la colonna che dovrebbe collassare
+     * resterebbe aperta per una cifra decimale che nessuno ha scritto.
+     *
+     * @return il carico comune, o null se cambia (o se nessuna serie ne ha uno)
+     */
+    public BigDecimal uniformWeightKg() {
+        if (sets.isEmpty()) {
+            return null;
+        }
+        BigDecimal first = sets.get(0).weightKg();
+        if (first == null) {
+            return null;
+        }
+        boolean uniform = sets.stream()
+                .allMatch(set -> set.weightKg() != null && set.weightKg().compareTo(first) == 0);
+        return uniform ? first : null;
+    }
+
+    /**
+     * Quattro serie identiche si leggono come una riga sola con un «4×» davanti.
+     *
+     * <p>È la forma normale di una scheda — nove su dieci sono ripetizioni e carico uguali — e
+     * stamparle una per una vuol dire quattro righe che dicono la stessa cosa. Quando invece
+     * cambiano, e allora c'è davvero qualcosa da leggere riga per riga, la tabella si apre.
+     *
+     * <p>Il corpo libero conta come uniforme: non è un carico mancante, è un carico che non c'è per
+     * tutte.
+     */
+    public boolean hasUniformSets() {
+        if (sets.isEmpty()) {
+            return false;
+        }
+        String reps = sets.get(0).reps();
+        boolean sameReps = sets.stream().allMatch(set -> Objects.equals(set.reps(), reps));
+        boolean noWeight = sets.stream().allMatch(set -> set.weightKg() == null);
+        return sameReps && (noWeight || uniformWeightKg() != null);
     }
 }
