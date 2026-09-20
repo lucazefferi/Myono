@@ -29,6 +29,15 @@ public class PlanSaveForm {
     private String name;
 
     /**
+     * Perché questa scheda, quando l'ha scritta Hybrx.
+     *
+     * <p>Viaggia in un campo nascosto della creazione guidata e non si modifica: è quello che il
+     * coach ha detto, e un testo che l'atleta può riscrivere smette di essere quello. Vuoto su ogni
+     * altra strada, dove non c'è nessuna spiegazione da portare.
+     */
+    private String summary;
+
+    /**
      * True only for the complete builder form. Tiny fallback action forms are not an authoritative
      * picture of the whole schedule, so omissions in them must never mean deletion.
      */
@@ -45,6 +54,14 @@ public class PlanSaveForm {
 
     public String getName() {
         return name;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
     }
 
     public void setName(String name) {

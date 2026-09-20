@@ -1,0 +1,21 @@
+-- V85__plan_summary.sql
+--
+-- Perché questa scheda, quando l'ha scritta Hybrx.
+--
+-- CHIESTO COSI': "quando Hybrx crea la scheda sarebbe bello avere anche una breve spiegazione
+-- della scheda che ti ha creato".
+--
+-- UNA COLONNA E NON UN TESTO DA MOSTRARE UNA VOLTA SOLA. La spiegazione serviva anche solo nel
+-- modulo di creazione - si legge mentre si corregge la proposta - ma lì vive dieci secondi e poi
+-- l'atleta apre la scheda tre volte a settimana per mesi senza più sapere perché contiene proprio
+-- quegli esercizi in quell'ordine. Una scheda arrivata senza un perché è una scheda che si segue a
+-- memoria o non si segue.
+--
+-- NULLA PER TUTTE LE ALTRE, che sono la maggioranza: una scheda scritta a mano o fotografata dal
+-- foglio dell'istruttore non ha una spiegazione, e inventargliela sarebbe peggio che non averla.
+-- La pagina non disegna il blocco quando la colonna è vuota, invece di disegnarlo vuoto.
+--
+-- 500 caratteri: il contratto ne chiede meno di 400, e il margine è per il taglio - una frase
+-- mozzata a metà è la cosa che si nota.
+ALTER TABLE training_plans
+    ADD COLUMN summary VARCHAR(500);

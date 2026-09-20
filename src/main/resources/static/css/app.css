@@ -13609,3 +13609,41 @@ button.session-share {
    "Scegli file / Nessun file selezionato" non e' ne' tradotto ne' della stessa famiglia del resto. */
 .story-pick { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 .story-note { margin: 10px 0 0; font-size: 12px; }
+
+
+/* ---------- perché questa scheda ----------
+
+   Due o tre frasi del coach sulla scheda che ha appena scritto, nel modulo di creazione e poi sulla
+   pagina della scheda. Chiesto così: "quando Hybrx crea la scheda sarebbe bello avere anche una
+   breve spiegazione della scheda che ti ha creato".
+
+   Una carta dentro la carta, con la linea d'accento a sinistra: è una voce diversa da quelle
+   attorno - lì si compila, qui si legge - e senza un segno che lo dica il paragrafo si legge come
+   un'istruzione del modulo. Lo stesso blocco serve i due posti, perché sono la stessa cosa detta
+   nello stesso momento. */
+.plan-create-why,
+.plan-why {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--accent-line);
+  border-radius: 0 12px 12px 0;
+  background: var(--accent-soft);
+}
+.plan-create-why-label,
+.plan-why-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.plan-create-why p,
+.plan-why p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}

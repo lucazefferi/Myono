@@ -42,17 +42,17 @@ class UnbornPlanTest {
             "<th:block th:replace=\"~{fragments/plan-builder :: builder}\"></th:block>";
 
     private static TrainingPlanView empty() {
-        return new TrainingPlanView(UUID.randomUUID(), "Scheda", List.of(), 0, Instant.now());
+        return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0, Instant.now());
     }
 
     private static TrainingPlanView withSet(PlanSetView set) {
-        return new TrainingPlanView(UUID.randomUUID(), "Push Day",
+        return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set))),
                 1, Instant.now());
     }
 
     private static TrainingPlanView withOneExercise() {
-        return new TrainingPlanView(UUID.randomUUID(), "Push Day",
+        return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
                 0, Instant.now());
     }

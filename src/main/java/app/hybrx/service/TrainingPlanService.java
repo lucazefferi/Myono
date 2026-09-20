@@ -147,6 +147,9 @@ public class TrainingPlanService {
 
         TrainingPlan plan =
                 new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", 120));
+        // La spiegazione arriva solo dalla creazione guidata, quando e' stata Hybrx a scrivere la
+        // scheda: sulle altre strade il campo non esiste nemmeno nel modulo, e resta null.
+        plan.setSummary(clean(form.getSummary(), null, 500));
         int addedExercises = 0;
 
         for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
@@ -715,7 +718,7 @@ public class TrainingPlanService {
     }
 
     private static TrainingPlanView toView(TrainingPlan plan) {
-        return new TrainingPlanView(plan.getId(), plan.getName(),
+        return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
                 plan.totalSets(), plan.getUpdatedAt());
     }

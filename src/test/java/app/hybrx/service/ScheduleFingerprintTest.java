@@ -101,7 +101,7 @@ class ScheduleFingerprintTest {
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
     private static TrainingPlanView schedule(String name, int exercises, long sets) {
-        return new TrainingPlanView(UUID.randomUUID(), name,
+        return new TrainingPlanView(UUID.randomUUID(), name, null,
                 java.util.Collections.nCopies(exercises, null), sets, Instant.now());
     }
 

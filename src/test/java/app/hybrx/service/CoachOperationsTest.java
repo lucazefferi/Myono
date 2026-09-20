@@ -183,10 +183,11 @@ class CoachOperationsTest {
     @DisplayName("generated gym cards stay inert until confirmation")
     void gymDraftIsNotStoredBeforeConfirmation() {
         List<GymPlanWriter.Day> draft = List.of(new GymPlanWriter.Day(
-                "Gambe",
+                "Gambe", "Una seduta per le gambe.",
                 List.of(new ScannedExercise(
                         "Squat",
-                        List.of(new ScannedSet("5", null, (short) 120))))));
+                        List.of(new ScannedSet("5", null, (short) 120)),
+                        "Piedi larghi quanto le spalle, schiena neutra."))));
         when(gymWriter.draft(athlete, 1))
                 .thenReturn(new GymPlanWriter.Draft(draft, null));
         when(gymWriter.applyDraft(athlete, draft))

@@ -204,7 +204,7 @@ public class TrainingPlanController {
     /** Il primo giorno proposto, che e' l'unico chiesto. */
     private static PlanDraftView firstDayOf(GymPlanWriter.Draft proposal) {
         GymPlanWriter.Day day = proposal.days().get(0);
-        return new PlanDraftView(day.name(), day.exercises());
+        return new PlanDraftView(day.name(), day.summary(), day.exercises());
     }
 
     @PostMapping("/plans/new")

@@ -9389,3 +9389,50 @@ serie direbbe una cosa che non è vera di quella serie.
 
 **Chiave rimossa:** `plan.createWizard.restSuffix`, che esisteva solo per il suffisso dentro alla
 pastiglia.
+
+---
+
+## 2026-09-20 (72) — La scheda che Hybrx scrive arriva spiegata, e ogni esercizio dice come si fa
+
+**Chiesto così:** *"quando Hybrx crea la scheda sarebbe bello avere anche una breve spiegazione
+della scheda che ti ha creato, e ogni esercizio nel campo note deve avere una breve spiegazione di
+come eseguire l'esercizio"*.
+
+**Perché è più di un abbellimento.** Questa funzione esiste per chi una scheda non l'ha mai avuta —
+è scritto nel motivo per cui è nata: *"somebody who has never had a schedule"*. Per quella persona
+la prima volta che apre la scheda è anche la prima volta che fa quei movimenti, e un nome di
+esercizio con niente accanto la manda a cercare come si fa da qualche altra parte, che è l'unico
+punto di tutta l'applicazione in cui la si perde. Allo stesso modo una scheda arrivata senza un
+perché è una scheda che si segue a memoria o non si segue.
+
+**Le note non sono un campo nuovo.** Finiscono nella colonna `notes` che la scheda ha dalla V9, la
+stessa che l'atleta riscrive dal costruttore: non sono un testo a parte del coach, sono *le note di
+quella scheda*, scritte da qualcuno invece che lasciate vuote. `ScannedExercise` le porta, quindi le
+porta anche la strada della scheda fotografata — dove restano null, perché sul foglio dell'istruttore
+non c'è scritto come si fa una panca.
+
+**La spiegazione è una colonna e non un testo di passaggio** (`training_plans.summary`, V85). Nel
+solo modulo di creazione sarebbe vissuta dieci secondi: si legge mentre si corregge la proposta, poi
+l'atleta apre quella scheda tre volte a settimana per mesi senza più sapere perché contiene proprio
+quegli esercizi in quell'ordine. Un campo nascosto la porta dal modulo al salvataggio, e non è
+modificabile di proposito: è quello che il coach ha detto, e un testo che l'atleta può riscrivere
+smette di essere quello. Null su tutte le altre schede, e il blocco non si disegna invece di
+disegnarsi vuoto.
+
+**Costa di più, e si vede dove.** `MAX_REPLY_TOKENS` sale da 2500 a 4200: sei giorni da otto
+esercizi sono una cinquantina di note più sei spiegazioni, e una risposta tagliata a metà di una
+nota non si parsifica affatto. È un tetto per il caso peggiore, non un obiettivo — la creazione
+guidata chiede **un** giorno solo, e quella risposta resta di qualche centinaio di token. I quattro
+tetti di `AiBudgetGuard` non cambiano: la chiamata resta una, e una chiamata è una chiamata.
+
+**Deliberatamente non fatto:**
+
+- **Niente spiegazione sulle schede che esistono già.** Riempire a posteriori vorrebbe dire una
+  chiamata al modello per ognuna, cioè esattamente il lavoro che cammina su una lista di atleti
+  chiamando il modello per ciascuno. Le schede vecchie restano senza, e la pagina non mostra il
+  blocco.
+- **La spiegazione non si modifica.** Se un giorno dovrà essere riscrivibile, sarà un campo del
+  costruttore come il nome — non un riquadro in più in un modulo dove si sta già correggendo tutto.
+- **Una risposta senza spiegazione e senza note resta una risposta buona.** Il contratto le chiede, e
+  un contratto non è una garanzia: buttare la scheda per un paragrafo mancante lascerebbe l'atleta
+  senza scheda. Null, e `GymPlanWriterTest` tiene fermo anche questo.

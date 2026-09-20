@@ -19,7 +19,7 @@ import java.util.List;
  * una scheda fotografata e da {@code GymPlanWriter}. Un terzo tipo per dire le stesse tre cose
  * sarebbe il tipo che il giorno in cui le serie cambiano resta indietro.
  */
-public record PlanDraftView(String name, List<ScannedExercise> exercises) {
+public record PlanDraftView(String name, String summary, List<ScannedExercise> exercises) {
 
     public PlanDraftView {
         name = name == null ? "" : name;
@@ -30,15 +30,20 @@ public record PlanDraftView(String name, List<ScannedExercise> exercises) {
 
     /** Come nasceva la creazione guidata prima che Hybrx potesse riempirla: un esercizio, una serie. */
     public static PlanDraftView blank() {
-        return new PlanDraftView("", blankExercises());
+        return new PlanDraftView("", null, blankExercises());
     }
 
     private static List<ScannedExercise> blankExercises() {
-        return List.of(new ScannedExercise("", List.of(new ScannedSet(null, null, null))));
+        return List.of(new ScannedExercise("", List.of(new ScannedSet(null, null, null)), null));
     }
 
     /** Vero quando c'è una proposta dentro, e non il modulo vuoto. */
     public boolean isProposed() {
         return !name.isBlank();
+    }
+
+    /** Vero quando Hybrx ha anche spiegato la scheda: la risposta può non averlo fatto. */
+    public boolean hasSummary() {
+        return summary != null && !summary.isBlank();
     }
 }

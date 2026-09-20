@@ -292,14 +292,63 @@ class PlanFromHybrxTest {
 
     // ---------- gli aiutanti ----------
 
+    /**
+     * La proposta arriva spiegata: il perché della scheda in cima, e come si esegue ogni esercizio
+     * già scritto nel suo campo note.
+     *
+     * <p><b>Chiesto così:</b> <i>"quando Hybrx crea la scheda sarebbe bello avere anche una breve
+     * spiegazione della scheda che ti ha creato, e ogni esercizio nel campo note deve avere una
+     * breve spiegazione di come eseguire l'esercizio"</i>.
+     *
+     * <p><b>Reso, non letto</b>, e qui serve davvero: le note stanno in un {@code <textarea>}, che
+     * tiene il suo contenuto fra i tag e non in un attributo. Un {@code th:value} lì dentro non
+     * scrive niente e non dà nessun errore — il campo esce vuoto e il diff sembra a posto.
+     *
+     * <p>Il campo nascosto non è un doppione del paragrafo: quello si legge adesso, questo porta la
+     * spiegazione fino alla colonna e la rende rileggibile fra due mesi, aprendo la scheda.
+     */
+    @Test
+    @DisplayName("il perche' della scheda e le note di esecuzione arrivano nel modulo")
+    void theProposalArrivesExplained() {
+        String html = render(proposal());
+
+        assertThat(html)
+                .as("il perche', in cima al blocco che arriva con la proposta")
+                .contains("Spinge il torace e le spalle, con la panca per prima.")
+                .as("e portato fino al salvataggio da un campo nascosto")
+                .contains("<input type=\"hidden\" name=\"summary\"")
+                .as("le note dentro al textarea, che le tiene fra i tag")
+                .contains("Scapole strette, il bilanciere scende allo sterno.</textarea>")
+                .contains("In piedi, addome contratto, non inarcare la schiena.</textarea>");
+    }
+
+    /**
+     * <b>Il modulo vuoto non mostra niente di tutto questo.</b> Chi scrive la scheda da sé non ha
+     * nessuna spiegazione da leggere, e un riquadro vuoto in cima al passo del nome è peggio del
+     * riquadro che non c'è — è anche il caso in cui un campo nascosto vuoto manderebbe al
+     * salvataggio una stringa che poi qualcuno dovrebbe ripulire.
+     */
+    @Test
+    @DisplayName("sul modulo vuoto non c'e' ne' il perche' ne' il campo nascosto")
+    void theBlankFormCarriesNeither() {
+        String html = render(PlanDraftView.blank());
+
+        assertThat(html)
+                .doesNotContain("plan-create-why")
+                .doesNotContain("name=\"summary\"");
+    }
+
     /** Una giornata come la manda il coach: due esercizi, ripetizioni e recuperi, nessun carico. */
     private static PlanDraftView proposal() {
-        return new PlanDraftView("Spinta", List.of(
-                new ScannedExercise("Panca piana", List.of(
-                        new ScannedSet("8", null, (short) 90),
-                        new ScannedSet("6-8", null, (short) 120))),
-                new ScannedExercise("Military press", List.of(
-                        new ScannedSet("10", null, (short) 75)))));
+        return new PlanDraftView("Spinta", "Spinge il torace e le spalle, con la panca per prima.",
+                List.of(
+                        new ScannedExercise("Panca piana", List.of(
+                                new ScannedSet("8", null, (short) 90),
+                                new ScannedSet("6-8", null, (short) 120)),
+                                "Scapole strette, il bilanciere scende allo sterno."),
+                        new ScannedExercise("Military press", List.of(
+                                new ScannedSet("10", null, (short) 75)),
+                                "In piedi, addome contratto, non inarcare la schiena.")));
     }
 
     /**

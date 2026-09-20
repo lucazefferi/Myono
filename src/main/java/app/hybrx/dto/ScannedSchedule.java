@@ -33,8 +33,16 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
         return messageKey == null && !exercises.isEmpty();
     }
 
-    /** One exercise as it was printed on the page. */
-    public record ScannedExercise(String name, List<ScannedSet> sets) {
+    /**
+     * One exercise as it was printed on the page.
+     *
+     * @param notes come si esegue, in una riga o due, e vive nella colonna {@code notes} della
+     *     scheda — la stessa che l'atleta può riscrivere dal costruttore. Su una scheda
+     *     fotografata è quasi sempre null: sul foglio del suo istruttore non c'è scritto come si
+     *     fa una panca. Su una scritta da Hybrx c'è, ed è metà del motivo per cui serve: una
+     *     scheda per chi non ne ha mai avuta una è anche la prima volta che fa quei movimenti
+     */
+    public record ScannedExercise(String name, List<ScannedSet> sets, String notes) {
     }
 
     /**

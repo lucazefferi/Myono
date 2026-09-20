@@ -37,6 +37,23 @@
         Hybrx could not write it.
     </div>
 
+    <!--/*
+      Perché questa scheda. Sta qui e non nella pagina perché è questo blocco a essere rimpiazzato:
+      nella pagina resterebbe scritto anche sul modulo vuoto, dove non c'è nessuna proposta da
+      spiegare.
+
+      Il campo nascosto la porta fino al salvataggio, e non è un doppione del paragrafo: quello si
+      legge adesso, questo finisce nella colonna e si rilegge fra due mesi aprendo la scheda. Non è
+      modificabile di proposito - è quello che il coach ha detto, e un testo che l'atleta può
+      riscrivere smette di essere quello.
+    */-->
+    <div class="plan-create-why" th:if="${draft.hasSummary()}">
+        <span class="plan-create-why-label"
+              th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+        <p th:text="${draft.summary()}">Two or three sentences.</p>
+        <input type="hidden" name="summary" th:value="${draft.summary()}">
+    </div>
+
     <fieldset class="plan-create-step" data-plan-create-step="2">
         <legend class="plan-create-step-title" th:text="#{plan.createWizard.nameTitle}">
             Schedule name
@@ -109,8 +126,11 @@
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label"
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea maxlength="300" rows="2"
+                        <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
+                             tag, e th:value su un textarea non scrive niente senza dare errore. */-->
+                        <textarea maxlength="300" rows="4"
                                   th:name="'exercises[' + ${exRow.index} + '].notes'"
+                                  th:text="${ex.notes()}"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>
@@ -216,7 +236,7 @@
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label"
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea maxlength="300" rows="2"
+                        <textarea maxlength="300" rows="4"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>

@@ -81,6 +81,20 @@
         </div>
 
         <!--/*
+          Perché questa scheda, quando l'ha scritta Hybrx.
+
+          Solo su quelle sue: una scheda scritta a mano o fotografata dal foglio dell'istruttore non
+          ha una spiegazione, e il blocco non si disegna invece di disegnarsi vuoto. È la ragione
+          per cui la spiegazione è una colonna e non un testo mostrato una volta nel modulo di
+          creazione: lì si legge mentre si corregge la proposta e poi sparisce, mentre la scheda si
+          apre tre volte a settimana per mesi.
+        */-->
+        <div class="plan-why" th:if="${plan.hasSummary()}">
+            <span class="plan-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+            <p th:text="${plan.summary()}">Two or three sentences.</p>
+        </div>
+
+        <!--/*
           The name, with no button of its own. form="plan-save" hands this field to the one form at
           the bottom of the page; it is not inside that form in the markup because the add and
           remove buttons below have forms of their own, and a form inside a form is not valid HTML -
