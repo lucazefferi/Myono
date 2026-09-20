@@ -33,18 +33,15 @@ public class HealthSyncController {
     private final HealthStepsService health;
     private final HealthWorkoutService workouts;
     private final boolean enabled;
-    private final boolean workoutsEnabled;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
             HealthStepsService health, HealthWorkoutService workouts,
-            @Value("${app.health.enabled:false}") boolean enabled,
-            @Value("${app.health.workouts-enabled:false}") boolean workoutsEnabled) {
+            @Value("${app.health.enabled:false}") boolean enabled) {
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.health = health;
         this.workouts = workouts;
         this.enabled = enabled;
-        this.workoutsEnabled = workoutsEnabled;
     }
 
     /** A fresh context invalidates an older tab's read rather than importing into a changed account. */
@@ -54,7 +51,7 @@ public class HealthSyncController {
         var user = currentUser.get();
         var zone = athlete.now().zone();
         var now = Instant.now();
-        var workoutWindow = workoutsEnabled ? HealthReadPlan.workoutWindow(now) : null;
+        var workoutWindow = HealthReadPlan.workoutWindow(now);
         var ticket = new Ticket(UUID.randomUUID().toString(), user.id(), zone.getId(), now,
                 HealthReadPlan.windows(zone, now), workoutWindow);
         session.setAttribute(TICKET, ticket);
@@ -63,8 +60,7 @@ public class HealthSyncController {
         response.put("ticket", ticket.id());
         response.put("timeZone", ticket.zone());
         response.put("windows", ticket.windows());
-        response.put("workoutsEnabled", workoutsEnabled);
-        if (workoutWindow != null) response.put("workoutWindow", workoutWindow);
+        response.put("workoutWindow", workoutWindow);
         return ResponseEntity.ok(response);
     }
 
@@ -92,7 +88,7 @@ public class HealthSyncController {
     @PostMapping(value = "/workouts", consumes = "application/json")
     public ResponseEntity<?> syncWorkouts(@Valid @RequestBody HealthWorkoutUpload upload,
             HttpSession session) {
-        if (!enabled || !workoutsEnabled) return ResponseEntity.notFound().build();
+        if (!enabled) return ResponseEntity.notFound().build();
         var userId = currentUser.get().id();
         Object stored = session.getAttribute(TICKET);
         if (!(stored instanceof Ticket ticket) || !ticket.userId().equals(userId)
@@ -107,7 +103,7 @@ public class HealthSyncController {
     /** Removes only this provider's observations and rebuilds shared canonical workouts. */
     @DeleteMapping("/workouts/{provider:HEALTHKIT|HEALTH_CONNECT}")
     public ResponseEntity<?> deleteWorkouts(@PathVariable String provider, HttpSession session) {
-        if (!enabled || !workoutsEnabled) return ResponseEntity.notFound().build();
+        if (!enabled) return ResponseEntity.notFound().build();
         session.removeAttribute(TICKET);
         return ResponseEntity.ok(Map.of(
                 "removed", workouts.delete(currentUser.get().id(), provider)));

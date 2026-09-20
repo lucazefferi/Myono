@@ -25,15 +25,12 @@ public class HealthRequestFilter extends OncePerRequestFilter {
     private final RateLimiter limiter;
     private final CurrentUserProvider currentUser;
     private final boolean enabled;
-    private final boolean workoutsEnabled;
 
     public HealthRequestFilter(RateLimiter limiter, CurrentUserProvider currentUser,
-            @Value("${app.health.enabled:false}") boolean enabled,
-            @Value("${app.health.workouts-enabled:false}") boolean workoutsEnabled) {
+            @Value("${app.health.enabled:false}") boolean enabled) {
         this.limiter = limiter;
         this.currentUser = currentUser;
         this.enabled = enabled;
-        this.workoutsEnabled = workoutsEnabled;
     }
 
     @Override
@@ -47,10 +44,6 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         response.setHeader("Cache-Control", "no-store");
         if (!enabled) { response.setStatus(404); return; }
         String path = request.getServletPath();
-        if (path.startsWith("/api/health/workouts") && !workoutsEnabled) {
-            response.setStatus(404);
-            return;
-        }
         var user = currentUser.find();
         if (user.isEmpty()) { response.setStatus(401); return; }
         if (!limiter.tryConsume("health:" + user.get().id(), 12, Duration.ofMinutes(1))) {

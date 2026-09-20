@@ -17,7 +17,7 @@ class HealthRequestFilterTest {
     void chunkedBodyCannotBypassTheSizeLimit() throws Exception {
         var current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
-        var filter = new HealthRequestFilter(new RateLimiter(), current, true, false);
+        var filter = new HealthRequestFilter(new RateLimiter(), current, true);
         var request = new MockHttpServletRequest() {
             @Override public long getContentLengthLong() { return -1; }
             @Override public int getContentLength() { return -1; }
@@ -32,16 +32,16 @@ class HealthRequestFilterTest {
     }
 
     @Test
-    void workoutEndpointStaysClosedBehindItsOwnFlag() throws Exception {
+    void workoutEndpointStaysClosedBehindTheSharedHealthFlag() throws Exception {
         var current = mock(CurrentUserProvider.class);
-        var filter = new HealthRequestFilter(new RateLimiter(), current, true, false);
+        var filter = new HealthRequestFilter(new RateLimiter(), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
         request.setServletPath("/api/health/workouts");
         var response = new MockHttpServletResponse();
 
         filter.doFilter(request, response,
-                (req, res) -> { throw new AssertionError("Disabled endpoint must stay closed"); });
+                (req, res) -> { throw new AssertionError("Disabled health API must stay closed"); });
 
         assertThat(response.getStatus()).isEqualTo(404);
         verifyNoInteractions(current);
@@ -52,7 +52,7 @@ class HealthRequestFilterTest {
         var current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.of(new CurrentUser(
                 UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
-        var filter = new HealthRequestFilter(new RateLimiter(), current, true, true);
+        var filter = new HealthRequestFilter(new RateLimiter(), current, true);
         var request = new MockHttpServletRequest() {
             @Override public long getContentLengthLong() { return -1; }
             @Override public int getContentLength() { return -1; }

@@ -91,13 +91,8 @@ informativo senza vendor lock-in.
 | OB-1 | Un atleta può caricare il proprio storico di allenamenti (file .FIT) e consultarlo | Import di 20 file in un'unica operazione, senza errori bloccanti, con stato visibile |
 | OB-2 | L'atleta ottiene risposte AI fondate *esclusivamente* sui propri dati reali | 0 casi di accesso a dati di altri utenti; risposte che citano numeri effettivamente presenti a DB |
 | OB-3 | La dashboard restituisce una fotografia immediata del carico di allenamento | Rendering p95 < 300 ms lato server con cache calda |
-| OB-4 | Il sistema è operabile da un singolo sviluppatore | Deploy su Railway dal `Dockerfile`; backup e restore documentati e provati |
+| OB-4 | Il sistema è operabile da un singolo sviluppatore | Deploy con `docker compose up`; backup e restore documentati e provati |
 | OB-5 | Costi AI sotto controllo | Cap rigido per utente/giorno; costo medio < 0,50 €/utente attivo/mese |
-
-> **[v1.3] (2026-09-17)** OB-4 diceva «Deploy con `docker compose up`». I due file di compose sono
-> stati cancellati insieme al percorso VPS: restava un secondo modo di andare in produzione che
-> nessuno eseguiva, e due serie di istruzioni da tenere vere. Railway costruisce il `Dockerfile` — il
-> criterio (un solo sviluppatore lo sa operare) non cambia, il comando sì.
 
 ## 1.4 Perimetro: cosa è dentro, cosa è fuori
 
@@ -246,6 +241,11 @@ informativo senza vendor lock-in.
 
 > **[v1.1] Stato implementazione:** completo, con in più la scelta della lingua
 > applicata al login (§3.5).
+
+> **[v1.2] (2026-09-15)** Un account `PENDING` riceve la spiegazione dedicata solo dopo
+> che la password è stata verificata. Spring controlla `disabled` prima delle credenziali:
+> usare direttamente `DisabledException` permetteva a una password errata di distinguere
+> un indirizzo registrato. Ogni altro fallimento continua a usare l'errore generico.
 
 ### RF-03 — Profilo atleta e obiettivi
 
@@ -500,7 +500,7 @@ informativo senza vendor lock-in.
 > passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
 > `health_daily_steps` (V85). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
 > o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
-> prima dell'attivazione; il ritorno OAuth Strava dal browser esterno è aggiunto dal contratto v1.6.
+> prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
 
 > **[v1.3] (2026-09-15)** La predisposizione basata su un solo `merged_external_id` è sostituita da
 > `activity_sources` (V86): ogni registrazione normalizzata conserva provider, identità e metriche,
@@ -509,8 +509,8 @@ informativo senza vendor lock-in.
 > questa fase il modello e gli import esistenti sono resi compatibili; la lettura dei workout dal
 > telefono resta dietro il successivo contratto nativo v2.
 
-> **[v1.4] (2026-09-15)** Il contratto server v2 per i workout nativi è implementato ma resta
-> irraggiungibile con `HEALTH_WORKOUTS_ENABLED=false` (default). Un ticket di cinque minuti autorizza
+> **[v1.4] (2026-09-15, flag unificato il 2026-09-20)** Il contratto server v2 per i workout nativi
+> è implementato e resta irraggiungibile con `HEALTH_SYNC_ENABLED=false` (default). Un ticket di cinque minuti autorizza
 > una lettura foreground degli ultimi 30 giorni; `POST /api/health/workouts` accetta al massimo 100
 > riepiloghi e 64 KiB, senza campioni o GPS. Il dispositivo fornisce identità, applicazione origine,
 > orari e misure disponibili; il server normalizza sport e cadenza, deriva passo e TRIMP e usa lo
@@ -522,17 +522,9 @@ informativo senza vendor lock-in.
 > giorni e restituiscono solo riepiloghi: sport, orari, durata attiva, distanza, FC, potenza,
 > cadenza, dislivello, calorie e metadati sorgente disponibili. Percorsi e campioni grezzi non
 > attraversano il bridge e non viene richiesto il permesso route. Il browser valida e riduce il
-> risultato prima del contratto server v1.4; cancellazione e flag workout restano distinti dai
+> risultato prima del contratto server v1.4; cancellazione e consensi workout restano distinti dai
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
-> impostare `HEALTH_WORKOUTS_ENABLED=true`.
->
-> **[v1.6] (2026-09-19)** In Capacitor il collegamento Strava parte con un POST CSRF/no-store che
-> conserva lo `state` nella sessione WebView, apre l'endpoint mobile nel browser di sistema e accetta
-> il ritorno solo su `hybrx://<host>/connections/strava/callback`. Il client limita URL, host, path,
-> parametri e duplicati e ricostruisce la callback HTTPS; il server resta autoritativo, confronta lo
-> `state` in tempo costante e lo consuma solo quando corrisponde. Il link web originale resta il
-> fallback. Il flusso firmato su avvio caldo/freddo e l'eventuale passaggio a Universal/App Links
-> verificati restano gate di rilascio, non condizioni per il dominio provider-neutral.
+> impostare l'unico `HEALTH_SYNC_ENABLED=true`.
 
 ### RF-20 — Il coach sulle schede della home
 
@@ -754,7 +746,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 
 ```
                     Browser (Thymeleaf + HTMX)
-                              │ HTTPS (TLS all'edge)
+                              │ HTTPS (Caddy, TLS)
     ┌─────────────────────────▼──────────────────────────────────┐
     │ Monolite Spring Boot (Java 21)                             │
     │ ┌────────────────────────────────────────────────────────┐ │
@@ -871,7 +863,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | API docs | springdoc-openapi | 2.x | Contratti REST pronti per lo split |
 | Test | JUnit 5, Mockito, Testcontainers, ArchUnit, spring-security-test, Awaitility | — | §13 |
 | Build | Maven (wrapper) | 3.9 | Convenzioni note |
-| Runtime/Deploy | Docker (immagine), Railway | — | Deploy riproducibile, TLS gestito dalla piattaforma |
+| Runtime/Deploy | Docker + Docker Compose, Caddy | — | Deploy riproducibile, TLS automatico |
 
 ## 5.2 Le scelte discusse
 
@@ -960,7 +952,8 @@ Sintesi delle entità:
 | Tabella | Ruolo | Note |
 |---|---|---|
 | `users` | Account e profilo atleta | UNIQUE su `lower(email)`; `health_consent_at` traccia il consenso art. 9 |
-| `activities` | Riepilogo di una sessione | UNIQUE `(user_id, source, external_id)` per l'idempotenza; indice `(user_id, start_time DESC)` |
+| `activities` | Proiezione canonica di una sessione | Una riga economica per dashboard, storico e coach; indice `(user_id, start_time DESC)` |
+| `activity_sources` | Osservazioni normalizzate dei provider | UNIQUE parziale `(user_id, provider, external_id)`; più fonti possono alimentare una attività |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Memoria semantica (pgvector) | Indice HNSW, metrica coseno |
@@ -1098,7 +1091,7 @@ Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
 
-TLS terminato all'edge della piattaforma (Railway, certificati gestiti da lei); l'app
+TLS terminato dal reverse proxy (Caddy, certificati automatici Let's Encrypt); l'app
 riceve `X-Forwarded-*` (`server.forward-headers-strategy=framework`). La CSP senza
 `unsafe-inline` è resa possibile dagli asset self-hosted e dal divieto di script/stili
 inline nei template.
@@ -1819,44 +1812,27 @@ separati dal codice applicativo → rebuild e push incrementali da pochi MB. Ute
 non-root e JRE minimale riducono la superficie; `MaxRAMPercentage` rende la JVM
 container-aware. Vedi [`Dockerfile`](../Dockerfile).
 
-## 14.3 Topologia di deploy (Railway)
+## 14.3 Topologia di deploy (Docker Compose)
 
-Due servizi: l'applicazione, costruita dal [`Dockerfile`](../Dockerfile), e un PostgreSQL con
-TimescaleDB e pgvector. TLS e dominio li termina la piattaforma; la porta di management 9091 non è
-mai pubblicata. Vedi [`DEPLOYMENT.md §6`](../DEPLOYMENT.md).
+Tre servizi — `caddy`, `app`, `db` — di cui **solo Caddy pubblica porte**; app e DB
+vivono sulla rete interna del compose, e la porta di management 9091 non è mai
+pubblicata. Vedi [`compose.yml`](../compose.yml) e [`DEPLOYMENT.md`](../DEPLOYMENT.md).
 
-> **L'immagine del database.** `timescaledb-ha` è quella raccomandata da Timescale e include
-> pgvector: una sola immagine ufficiale per tutte le estensioni richieste, identica in sviluppo,
-> test e produzione. È ciò che fa sì che "funziona in locale" voglia dire qualcosa — `V1__init.sql`
-> chiede `timescaledb` e `vector`, e un Postgres che non li ha non arriva alla seconda migrazione.
-
-> **[v1.3] (2026-09-17)** Questo paragrafo descriveva tre servizi — `caddy`, `app`, `db` — su una
-> rete interna di Docker Compose, e rimandava a un `compose.yml` che non esiste più. Il percorso VPS
-> con Caddy è stato rimosso: era una seconda produzione che nessuno eseguiva, e il costo non era il
-> file ma le due serie di istruzioni da tenere entrambe vere. Caddy era stato scelto per il rinnovo
-> automatico dei certificati su un progetto operato da una persona; quella stessa ragione, oggi, è
-> l'argomento per lasciar fare alla piattaforma. Docker resta: Railway costruisce l'immagine, e i
-> test d'integrazione avviano quella del database via Testcontainers.
+> **Perché Caddy anziché nginx.** Rinnovo automatico dei certificati e configurazione
+> TLS moderna in 5 righe — su un progetto operato da una persona, i certificati che si
+> rinnovano da soli sono un incidente in meno per sempre. L'immagine `timescaledb-ha` è
+> quella raccomandata da Timescale e include pgvector: una sola immagine ufficiale per
+> tutte le estensioni richieste, identica in test e produzione.
 
 ## 14.4 Configurazione e profili
 
 | Profilo | Uso | Differenze |
 |---|---|---|
-| `local` | Sviluppo | Importa `.env`, logging leggibile, Thymeleaf cache off, cookie non-Secure (niente TLS in locale) |
+| `local` | Sviluppo | Logging leggibile, Thymeleaf cache off, cookie non-Secure (niente TLS in locale) |
 | `prod` | Produzione/staging | Log JSON, cache on, cookie Secure, actuator segregato |
 
 Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
-`OPENAI_API_KEY`, `APP_STORAGE_PATH`, le chiavi Strava.
-
-Le tre del database **non hanno default**: senza, l'applicazione si ferma durante l'avvio invece di
-partire contro un database che nessuno ha scelto. Sotto `local` arrivano da `.env`, che
-`application-local.properties` importa — ed è l'unico profilo che lo fa; su Railway sono variabili
-del servizio.
-
-> **[v1.3] (2026-09-17)** L'elenco citava `APP_AI_DAILY_BUDGET_EUR`, che non esiste in nessun file
-> del progetto: il tetto di spesa è a chiamate e non a euro, e si chiama `app.ai.daily-*-cap`. Ed è
-> qui che si vede il difetto di una variabile elencata e mai cablata — si legge come una manopola,
-> la si imposta, e non succede niente di visibile.
+`OPENAI_API_KEY`, `APP_STORAGE_PATH`, `APP_AI_DAILY_BUDGET_EUR`.
 
 ## 14.5 Backup e ripristino
 
@@ -1872,7 +1848,7 @@ del servizio.
 Flyway eseguito all'avvio; strategia **roll-forward**: mai modificare migrazioni
 pubblicate, i fix sono nuove versioni. Migrazioni distruttive in due passi (expand →
 contract) per consentire rollback dell'applicativo senza rollback dello schema.
-Rilascio: push su `main` → CI → Railway ricostruisce l'immagine e la sostituisce.
+Rilascio: tag → CI → immagine → `docker compose pull && up -d`.
 
 ## 14.7 Runbook essenziale
 
@@ -1922,8 +1898,9 @@ Integrazione tramite aggregatori (es. Terra API) o API ufficiali dei vendor in m
 **webhook**: il provider invia i dati alla piattaforma quando l'utente si allena; niente
 polling né credenziali utente da custodire.
 
-- **Già predisposto**: `activities.source` + UNIQUE `(user_id, source, external_id)` per
-  il dedup; pipeline di ingestione idempotente; separazione identità.
+- **Già predisposto [v1.3]**: `activity_sources` separa le identità dei provider dalla proiezione
+  canonica `activities`; l'indice parziale su `(user_id, provider, external_id)` rende l'ingestione
+  idempotente e più osservazioni possono descrivere lo stesso allenamento.
 - **Da aggiungere**: tabella `provider_connections` (token cifrati AES-GCM); endpoint
   `POST /api/webhooks/{provider}` pubblico ma verificato con firma HMAC, risposta 200
   immediata e accodamento su `import_jobs`; riconciliazione periodica per i webhook persi.

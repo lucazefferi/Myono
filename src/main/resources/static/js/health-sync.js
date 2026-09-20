@@ -189,7 +189,7 @@
     setBusy(true); message('workoutReading');
     try {
       var context = await api('context', 'POST', {});
-      if (context.version !== 1 || context.workoutsEnabled !== true || !context.workoutWindow ||
+      if (context.version !== 1 || !context.workoutWindow ||
           typeof native.readWorkouts !== 'function') throw new Error('UPDATE');
       var result = await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 130000);
       var workouts = validateWorkoutResult(result, provider, context.workoutWindow);

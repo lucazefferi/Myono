@@ -42,7 +42,7 @@
                 <label><input type="checkbox" data-health-consent> <span th:text="#{health.consent}">Send these totals to my account</span></label>
                 <button type="button" class="btn btn-primary" data-health-sync disabled th:text="#{health.sync}">Synchronise now</button>
             </div>
-            <div th:if="${healthWorkoutsEnabled}" data-health-workout-controls hidden>
+            <div data-health-workout-controls hidden>
                 <h3 th:text="#{health.workout.title}">Workout summaries</h3>
                 <p class="muted" th:text="#{health.workout.intro}">Read the last 30 days of workout summaries.</p>
                 <label><input type="checkbox" data-health-workout-consent>
@@ -80,7 +80,7 @@
                     </div>
                 </form>
             </dialog>
-            <dialog th:if="${healthWorkoutsEnabled}" class="confirm-dialog" data-health-workout-confirm>
+            <dialog class="confirm-dialog" data-health-workout-confirm>
                 <form method="dialog" class="confirm-form">
                     <p class="confirm-question" th:text="#{health.workout.eraseConfirm}">Delete workouts imported from this phone provider?</p>
                     <div class="confirm-actions">

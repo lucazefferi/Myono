@@ -30,9 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Real security filters + Flyway + PostgreSQL: no H2 substitute for isolation and upsert tests. */
-@SpringBootTest(properties = {
-        "app.health.enabled=true", "app.health.workouts-enabled=true"
-})
+@SpringBootTest(properties = "app.health.enabled=true")
 @AutoConfigureMockMvc
 @RequiresDocker
 class HealthSyncIT extends DatabaseIntegrationTestBase {
@@ -69,6 +67,8 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         var result = mvc.perform(post("/api/health/context").servletPath("/api/health/context")
                         .with(user(who)).with(csrf()))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.workoutWindow").exists())
+                .andExpect(jsonPath("$.workoutsEnabled").doesNotExist())
                 .andReturn();
         return new Read((MockHttpSession) result.getRequest().getSession(),
                 json.readTree(result.getResponse().getContentAsString()));
