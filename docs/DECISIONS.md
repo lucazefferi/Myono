@@ -9794,3 +9794,30 @@ card sollevata non deve sembrare. Che sia in aria lo dicono l'ombra e il bordo i
 solo e che lo chiamino tutte e tre — un pavimento, non un numero, così una quarta lista che si
 riordinasse trascinando deve chiamarlo anche lei. Una prova su *come* si solleva sarebbe verde anche
 con tre copie che il giorno dopo divergono di nuovo, che è lo stato da cui si torna.
+
+---
+
+## 2026-09-20 (80) — «Aggiungi esercizio» è il bottone pieno della libreria
+
+Era una riga tratteggiata con il cerchio in accento: la stessa di «aggiungi serie», un livello più
+giù, ed era la ragione per cui era stata scelta così (voce 77). *"Aggiungi esercizio metti bottone
+colorato come il tema"*. Adesso è `.plan-new`, il bottone pieno con cui la libreria crea una scheda:
+stesso comando un livello più giù — lì aggiunge una scheda all'elenco, qui un esercizio alla scheda —
+quindi stesso disegno, stesse classi, e l'accento è quello che l'atleta ha scelto.
+
+Il `+` è un **buco** nell'accento e non un cerchio pieno (`.plan-new-plus`, non `.plan-set-plus`):
+sopra un pieno, un secondo pieno dello stesso colore non si vedrebbe. Il cerchio pieno resta al `+`
+delle serie, che sta su una riga tratteggiata.
+
+**Da aperto il bottone dice «Riduci».** Senza, la stessa parola compariva due volte nella stessa
+schermata, su due pastiglie in accento identiche: la piega in cima e il salva in fondo. Quella in
+alto, premuta pensando di mandare l'esercizio, richiude il modulo e butta via quello che è stato
+scritto — un difetto che si vede solo aprendo, e infatti si è visto aprendo. L'`id` resta
+sull'etichetta chiusa, perché è lei a dare il nome al modulo (`aria-labelledby`): il nome del modulo
+è «aggiungi esercizio» anche mentre il bottone dice di richiuderlo.
+
+**Nota su una prova.** `PlanExerciseFoldStyleTest` diceva che `card-fold-open` e `card-fold-close`
+non compaiono più — la regola è che la riga di un esercizio ha la sola freccia, senza la parola — e
+cercava in **tutto** il file. Le due parole ora esistono di nuovo lì dentro, ma su un altro comando.
+Ristretta al `<summary>` dell'esercizio: è la trappola delle verifiche di assenza, che è già scritta
+in `CLAUDE.md` e morde ogni volta allo stesso modo.

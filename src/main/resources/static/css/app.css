@@ -13578,31 +13578,25 @@ button.session-share {
    Chiusa finche' non serve: chi apre questa pagina per allenarsi non sta aggiungendo niente. Su una
    scheda vuota nasce aperta, perche' li' e' l'unica cosa da fare. */
 .plan-add-fold { margin-top: 14px; }
+/* Il disegno e' quello di .plan-new, il bottone pieno che in libreria crea una scheda: qui la
+   <summary> se lo prende dal markup e questa regola aggiunge solo cio' che un <summary> richiede -
+   il segno di piega tolto, e il puntatore giusto. */
 .plan-add-fold > summary.plan-add-open {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  padding: 6px 10px 6px 6px;
-  border: 1px dashed var(--line);
-  border-radius: var(--r-sm);
   list-style: none;
-  color: var(--ink-2);
-  cursor: pointer;
 }
 .plan-add-fold > summary::-webkit-details-marker { display: none; }
 .plan-add-fold > summary::marker { content: ""; }
 .plan-add-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.plan-add-fold > summary .plan-add-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 650;
-}
+.plan-add-fold > summary .plan-add-title { margin: 0; }
+/* Le due parole del comando, una per stato: e' lo stesso interruttore di .card-fold, che pero'
+   qui non si puo' usare per nome - quella e' una carta ripiegata, questa e' un bottone pieno. */
+.plan-add-fold .card-fold-close,
+.plan-add-fold[open] .card-fold-open { display: none; }
+.plan-add-fold[open] .card-fold-close { display: inline; }
 /* Il "+" diventa una X quando il modulo e' aperto: e' lo stesso comando, e da aperto serve a
-   richiuderlo. Il cerchio non e' un bottone vero - il <summary> e' il comando - quindi porta solo
-   il disegno di .plan-set-plus. */
-.plan-add-fold > summary .plan-set-plus {
+   richiuderlo. */
+.plan-add-fold > summary .plan-new-plus {
   transition: transform .18s ease;
 }
-.plan-add-fold[open] > summary .plan-set-plus { transform: rotate(45deg); }
+.plan-add-fold[open] > summary .plan-new-plus { transform: rotate(45deg); }
 .plan-add-fold[open] > summary { margin-bottom: 14px; }

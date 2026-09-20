@@ -41,7 +41,13 @@ class PlanExerciseFoldStyleTest {
         assertThat(html).containsSubsequence(
                 "class=\"plan-exercise-fold-control\" th:attr=\"aria-label=#{plan.expand}\"",
                 "class=\"session-detail-mark\" aria-hidden=\"true\"");
-        assertThat(html)
+        // RISTRETTO ALLA RIGA DELL'ESERCIZIO. Le due parole che si alternano esistono ancora in
+        // questa pagina, ma su un altro comando: il bottone "aggiungi esercizio", che da aperto
+        // dice "Riduci". Cercarle in tutto il file direbbe che questa regola e' rotta mentre
+        // riguarda un elemento che non c'entra - e' la trappola delle verifiche di assenza.
+        int summary = html.indexOf("class=\"plan-exercise-summary\"");
+        assertThat(summary).isGreaterThan(0);
+        assertThat(html.substring(summary, html.indexOf("</summary>", summary)))
                 .as("la parola accanto alla freccia non c'e' piu'")
                 .doesNotContain("card-fold-open")
                 .doesNotContain("card-fold-close");

@@ -442,10 +442,31 @@
       galleggiante.
     */-->
     <details class="plan-add-fold" th:attr="open=${plan.isEmpty()} ? 'open' : null">
-        <summary class="plan-add-open">
-            <span class="plan-set-plus" aria-hidden="true">+</span>
-            <span class="plan-add-title" id="plan-add-title"
+        <!--/*
+          IL BOTTONE PIENO DELLA LIBRERIA, .plan-new: "aggiungi esercizio metti bottone colorato
+          come il tema". E' lo stesso comando un livello piu' giu' - in libreria aggiunge una scheda
+          all'elenco, qui aggiunge un esercizio alla scheda - quindi stesso disegno e stesse classi,
+          e l'accento e' quello che l'atleta ha scelto.
+
+          Il "+" qui e' un BUCO nell'accento e non un cerchio pieno (.plan-new-plus, non
+          .plan-set-plus): sopra un pieno, un secondo pieno dello stesso colore non si vedrebbe. Il
+          cerchio pieno resta al "+" delle serie, che sta su una riga tratteggiata.
+        */-->
+        <!--/*
+          DA APERTO IL BOTTONE DICE "RIDUCI". Con la stessa parola in cima e in fondo c'erano due
+          pastiglie in accento identiche nella stessa schermata - la piega e il salva - e quella in
+          alto, premuta pensando di mandare l'esercizio, richiudeva il modulo buttando via quello
+          che era stato scritto.
+
+          L'id resta sull'etichetta chiusa: e' lei a dare il nome al modulo (aria-labelledby), e il
+          nome del modulo e' "aggiungi esercizio" anche mentre il bottone dice di richiuderlo.
+        */-->
+        <summary class="plan-add-open plan-new">
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span class="plan-add-title card-fold-open" id="plan-add-title"
                   th:text="#{plan.exercise.add}">Add exercise</span>
+            <span class="plan-add-title card-fold-close"
+                  th:text="#{plan.collapse}">Collapse</span>
         </summary>
         <!--/*
           LO STESSO MODULO DELLA CREAZIONE GUIDATA, e prima erano due cose diverse.

@@ -65,14 +65,14 @@ class PlanAddExerciseTest {
     }
 
     /**
-     * La riga sta nel {@code <summary>}: da quando "aggiungi esercizio" e' una piega, e' lei il
+     * Il bottone sta nel {@code <summary>}: da quando "aggiungi esercizio" e' una piega, e' lui il
      * comando che la apre, quindi viene per forza prima del modulo.
      *
      * <p>E sta <b>dentro</b> alla carta degli esercizi, in fondo alla lista: era una carta a se',
      * sotto, grande quanto quella degli esercizi per un comando solo.
      */
     @Test
-    @DisplayName("la riga apre la piega, in fondo alla lista e dentro la sua carta")
+    @DisplayName("il bottone apre la piega, in fondo alla lista e dentro la sua carta")
     void theRowOpensTheFoldInsideTheList() throws IOException {
         String markup = read(BUILDER);
         int list = markup.indexOf("id=\"plan-exercise-list\"");
@@ -88,8 +88,10 @@ class PlanAddExerciseTest {
                 .as("non e' piu' una carta per conto suo")
                 .doesNotContain("plan-add-card");
         assertThat(markup)
-                .as("e' la riga di \"aggiungi serie\", un livello piu' su")
-                .contains("<span class=\"plan-set-plus\" aria-hidden=\"true\">+</span>");
+                .as("e' il bottone pieno della libreria, .plan-new, un livello piu' giu':"
+                        + " li' aggiunge una scheda all'elenco, qui un esercizio alla scheda")
+                .contains("class=\"plan-add-open plan-new\"")
+                .contains("<span class=\"plan-new-plus\" aria-hidden=\"true\">+</span>");
     }
 
     /**
