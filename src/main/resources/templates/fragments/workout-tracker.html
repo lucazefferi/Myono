@@ -369,24 +369,6 @@
         </form>
 
         <!--/*
-          Ending the workout: its own form, its own destination, no note field inside it.
-
-          The session note is saved by the form above before this is pressed - on blur with scripts,
-          by its own button without them - so nothing is lost by separating them.
-        */-->
-        <form class="plan-actions" th:unless="${workout.isFinished()}"
-              th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML"
-              hx-indicator="#session-wait">
-            <button class="btn btn-primary" type="submit"
-                    th:attr="data-confirm=#{session.finishConfirm}"
-                    th:text="#{session.finish}">Termina Allenamento</button>
-            <span class="htmx-indicator muted" id="session-wait"
-                  th:text="#{session.working}">One moment…</span>
-        </form>
-
-        <!--/*
           ---------- parlare con il coach di questo allenamento ----------
 
           ERA UN COLLEGAMENTO SOTTOLINEATO, e non si capiva cosa fosse: "box di testo qua per far
@@ -437,12 +419,18 @@
           stava il promemoria "in esecuzione": tornarci e' vedere che la cosa appena eliminata e'
           davvero sparita.
         */-->
-        <form class="mt-24" th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
-              th:attr="data-confirm=#{history.deleteConfirm}">
-            <input type="hidden" name="from" value="tracker">
-            <button class="btn btn-quiet" type="submit"
-                    th:text="#{history.delete}">Delete this workout</button>
-        </form>
+        <!--/* A seduta finita il comando resta qui, dov'era: la barra fissa c'e' solo mentre si
+             sta allenando, e un solo tasto distruttivo appiccicato in fondo allo schermo su un
+             allenamento gia' chiuso sarebbe una barra che esiste per eliminare. */-->
+        <!--/* La condizione sta su un blocco ATTORNO all'inclusione e non sullo stesso tag:
+             th:replace vale 100 e th:if 300, quindi sullo stesso elemento il frammento entra prima
+             che la condizione decida - e il modulo comparirebbe anche a seduta aperta, dove c'e'
+             gia' nella barra fissa. Preso da FragmentPrecedenceTest, che e' li' per questo. */-->
+        <th:block th:if="${workout.isFinished()}">
+            <th:block th:replace="~{fragments/workout-tracker ::
+                    deleteWorkout('mt-24', ${#messages.msg('history.delete')})}">
+            </th:block>
+        </th:block>
 
         <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
              session, so re-opening this page later never spends another call to show it again. */-->
@@ -457,7 +445,83 @@
         </div>
     </div>
 
+    <!--/*
+      ---------- i due comandi della seduta, fissi sopra la barra ----------
+
+      "E' possibile secondo te bloccare questi due tasti sotto, appena sopra alla barra, in modo che
+      anche scorrendo rimangano sempre a vista?"
+
+      Stavano in fondo alla carta delle note, cioe' in fondo a una pagina che su una scheda da otto
+      esercizi e' lunga quattro schermate: per chiudere la seduta si scorreva fino in fondo, e mentre lo
+      si faceva si passava davanti a tutto quello che si era appena finito di fare. Adesso stanno dove
+      stanno sempre.
+
+      E' LA FORMA DELLA PILLOLA DI "SALVA MODIFICHE" (.save-float), non un disegno nuovo: fissa, sopra
+      la barra rapida, larga quanto il contenuto. Dove il posto e' lo stesso, l'oggetto e' lo stesso.
+
+      I DUE NON HANNO LO STESSO PESO, e non e' un dettaglio estetico. "Termina" e' la conclusione della
+      seduta e prende il pieno; "elimina" e' un'uscita e resta quieta accanto, piccola. Due pastiglie
+      uguali sotto al pollice per tutta la durata dell'allenamento vorrebbero dire che prima o poi si
+      preme quella sbagliata - ed e' l'unica delle due che non si puo' disfare. La conferma la porta gia'
+      (data-confirm sul modulo), e quella resta.
+
+      SOLO MENTRE LA SEDUTA E' APERTA. Su un allenamento finito i due comandi non ci sono tutti e due -
+      "termina" non ha piu' senso - e una barra fissa con dentro il solo "elimina" sarebbe una barra che
+      esiste per eliminare.
+
+      DENTRO AL FRAMMENTO e non nella pagina: quando la seduta finisce la risposta rimpiazza
+      #workout-tracker, e la barra deve sparire con lui. Nella pagina resterebbe li' a offrire di
+      terminare un allenamento gia' terminato.
+
+      DUE MODULI AFFIANCATI, mai uno dentro l'altro: un <form> dentro a un <form> il browser lo butta
+      via in silenzio, e "elimina" diventerebbe un invio di "termina".
+    */-->
+    <div class="session-actions-float" th:unless="${workout.isFinished()}">
+        <form class="session-actions-finish"
+              th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
+              hx-target="#workout-tracker" hx-swap="outerHTML"
+              hx-indicator="#session-wait">
+            <button class="btn btn-primary" type="submit"
+                    th:attr="data-confirm=#{session.finishConfirm}"
+                    th:text="#{session.finish}">Termina Allenamento</button>
+            <span class="htmx-indicator muted" id="session-wait"
+                  th:text="#{session.working}">One moment…</span>
+        </form>
+        <th:block th:replace="~{fragments/workout-tracker ::
+                deleteWorkout('session-actions-delete',
+                              ${#messages.msg('session.delete.short')})}">
+        </th:block>
+    </div>
 </div>
+
+<!--/*
+  ---------- eliminare l'allenamento, scritto una volta ----------
+
+  Due posti lo disegnano - la barra fissa mentre ci si allena, la carta a seduta finita - e due copie
+  dello stesso modulo restano uguali solo finche' nessuno tocca la prima.
+
+  Niente hx-post: questo lascia la pagina su cui sta, che e' una navigazione e non uno scambio.
+
+  from=tracker manda in home invece che allo storico. Un allenamento cancellato da dentro
+  l'allenamento stesso lascia l'atleta su una pagina che non esiste piu', e la home e' dove stava il
+  promemoria "in esecuzione": tornarci e' vedere che la cosa appena eliminata e' davvero sparita.
+
+  La conferma sta sul MODULO e non sul bottone: la finestra la apre l'invio, e un data-confirm sul
+  modulo vale per qualunque cosa lo faccia partire - compreso l'invio da tastiera.
+*/-->
+<form th:fragment="deleteWorkout(extraClass, label)" th:class="${extraClass}"
+      th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
+      th:attr="data-confirm=#{history.deleteConfirm}">
+    <input type="hidden" name="from" value="tracker">
+    <!--/* La parola cambia con il posto e non il comando: nella pillola accanto a "termina
+         allenamento" ci sta "elimina", in fondo alla carta di una seduta finita c'e' spazio per
+         dire di cosa - "elimina questo allenamento". Quello che non cambia e' la domanda di
+         conferma, che nomina l'allenamento in tutti e due i casi. */-->
+    <button class="btn btn-quiet" type="submit"
+            th:text="${label}">Delete this workout</button>
+</form>
+
 
 <!--/*
   ---------- one exercise, on its own ----------

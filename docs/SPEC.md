@@ -455,6 +455,17 @@ informativo senza vendor lock-in.
   monotone, mai spezzate: *"tutti i grafici periodizzati in app devono avere andamento tangenziale
   curvo"*, e monotone perché una curva qualunque disegnerebbe fra due carichi un carico mai
   sollevato.
+- **[v1.5] (2026-09-25) «Termina allenamento» ed «elimina» sono fissi sopra la barra rapida**
+  mentre la seduta è aperta, e non più in fondo alla pagina: *"è possibile bloccare questi due tasti
+  appena sopra alla barra, in modo che anche scorrendo rimangano sempre a vista?"*. I due non hanno
+  lo stesso peso — «termina» prende la larghezza, «elimina» resta quieta accanto e chiede conferma —
+  e la barra c'è **solo a seduta aperta**: su un allenamento finito il comando per eliminarlo torna
+  in fondo alla carta. Sotto all'ultima carta c'è la riserva perché tutto si possa portare sopra la
+  barra scorrendo.
+- **[v1.5] (2026-09-25) In fondo alla seduta si scrive al coach in una casella**, non in un
+  collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
+  stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia
+  parte davvero invece di aprire la chat con le parole da inviare una seconda volta.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
   quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma

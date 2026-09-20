@@ -11107,3 +11107,49 @@ Il collegamento era un GET con la domanda nella query, quindi si arrivava in cha
 parole da inviare una seconda volta. Adesso è un POST a `/chat/ask` e la domanda parte davvero: un
 GET non deve mai spendere una chiamata a pagamento, perché un prefetch, uno scanner o una scheda
 ripristinata lo seguono da soli.
+
+### I due comandi della seduta stanno sotto il pollice, e la barra smette di coprirli
+
+*"È possibile secondo te bloccare questi due tasti sotto, appena sopra alla barra, in modo che anche
+scorrendo rimangano sempre a vista?"* — con cerchiati «termina allenamento» ed «elimina questo
+allenamento», e nel messaggio prima la fotografia della barra rapida appoggiata su una riga di serie:
+*"la barra continua a bloccare"*.
+
+Stavano in fondo alla carta delle note, cioè in fondo a una pagina che su una scheda da otto esercizi
+è lunga quattro schermate: per chiudere la seduta si scorreva fino in fondo, passando davanti a tutto
+quello che si era appena finito di fare. Adesso stanno dove stanno sempre, in una pillola fissa sopra
+la barra rapida.
+
+**È la forma di `.save-float`, non un disegno nuovo**, e i due numeri che contano vengono dalla stessa
+misura: la posizione parte da `--bar-h` come la sorella, perché due oggetti nello stesso posto
+calcolati in due modi prima o poi si sovrappongono. Nessun `transform` per posizionarla in verticale —
+la regola della barra rapida vale identica: un elemento fisso trasformato viene riposizionato un
+fotogramma in ritardo dai browser mobili, e si vede ballare.
+
+**I due pesi sono diversi di proposito.** «Termina» prende la larghezza che resta, «elimina» solo la
+sua, piccola e quieta. Due pastiglie uguali sotto al pollice per un'ora di allenamento vorrebbero dire
+premere prima o poi quella sbagliata, e una delle due non si disfa: la conferma c'era già e resta. Per
+la stessa ragione la barra **c'è solo a seduta aperta** — su un allenamento finito «termina» non ha
+senso, e una barra fissa con dentro il solo «elimina» sarebbe una barra che esiste per eliminare.
+
+**Sulla barra che copre**: un elemento fisso copre per definizione, e non c'è modo di renderlo falso
+tenendolo fisso. Quello che si può garantire è che *tutto* si possa portare sopra di lui scorrendo, e
+adesso è misurato invece che sperato: con la pagina scorsa fino in fondo l'ultimo contenuto finisce a
+1485 e la pillola comincia a 1678, quindi nessuna riga resta sotto. La riserva si applica solo dove la
+pillola c'è (`:has()`), e dove `:has()` non esiste la regola non si applica: il peggio che può
+succedere è la pagina di ieri.
+
+Due cose trovate misurando, e nessuna delle due si vedeva nel diff. La prima: «elimina questo
+allenamento» dentro la pillola sfonda a destra, quindi lì la parola è «elimina» e il nome
+dell'allenamento resta nella domanda di conferma — il comando è uno solo, un frammento con
+l'etichetta come parametro, perché due moduli copiati restano uguali solo finché nessuno tocca il
+primo. La seconda: «termina allenamento» vuole 185 px e sul telefono più stretto che esista ne ha 193,
+quindi ci sta ovunque senza un caso particolare da scrivere.
+
+E un errore fermato dalla suite: la barra era stata scritta **accanto** al frammento del tracker
+invece che dentro. `th:fragment` rende quell'elemento e nient'altro — la barra non sarebbe mai
+arrivata nella risposta — e, peggio, quando la seduta finisce la risposta rimpiazza `#workout-tracker`
+e la barra deve sparire con lui. Subito dopo, `FragmentPrecedenceTest` ha preso la seconda: `th:if` e
+`th:replace` sullo stesso tag, dove l'inclusione vale 100 e la condizione 300, quindi il comando per
+eliminare sarebbe comparso anche a seduta aperta, due volte. Sono le due trappole scritte in
+`CLAUDE.md`, prese tutte e due nello stesso quarto d'ora dalle prove che esistono per loro.
