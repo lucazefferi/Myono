@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Nothing here pushes, so the token has no business staying in .git/config for everything
           # that runs afterwards to read.
