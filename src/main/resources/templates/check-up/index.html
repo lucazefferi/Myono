@@ -74,8 +74,12 @@
                         <text class="checkin-chart-axis" x="3" y="18">5</text>
                         <text class="checkin-chart-axis" x="3" y="54">3</text>
                         <text class="checkin-chart-axis" x="3" y="90">1</text>
-                        <polyline class="checkin-chart-line"
-                                  th:attr="points=${series.polyline()}"></polyline>
+                        <!--/* Una CURVA e non una spezzata: "tutti i grafici periodizzati in app
+                             devono avere andamento tangenziale curvo, non a linee rette". <path>
+                             e non <polyline>; il disegno resta senza riempimento perche' lo dice
+                             il foglio di stile (fill: none), che e' anche il motivo per cui
+                             passare da uno all'altro non riempie di colore meta' grafico. */-->
+                        <path class="checkin-chart-line" th:attr="d=${series.path()}"></path>
                         <g class="checkin-chart-point"
                            th:each="point, pointState : ${series.points()}"
                            th:classappend="${pointState.last} ? ' is-selected'"

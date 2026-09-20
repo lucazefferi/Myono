@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.ToIntFunction;
-import java.util.stream.Collectors;
 
 import app.hybrx.model.SorenessArea;
 
@@ -96,14 +95,14 @@ public record DailyCheckInTrendView(
         List<Point> points = rows.stream()
                 .map(row -> point(row, value.applyAsInt(row), startDate, days))
                 .toList();
-        String polyline = points.stream()
-                .map(point -> String.format(
-                        Locale.ROOT,
-                        "%.2f,%.2f",
-                        point.x(),
-                        point.y()))
-                .collect(Collectors.joining(" "));
-        return new Series(metric, polyline, points);
+        // UNA CURVA E NON UNA SPEZZATA: "tutti i grafici periodizzati in app devono avere andamento
+        // tangenziale curvo, non a linee rette". Monotona, quindi fra due risposte non disegna un
+        // valore che nessuno ha dato - su una scala da uno a cinque una gobba a 5,3 non esiste
+        // proprio. Vedi SmoothPath.
+        String path = app.hybrx.util.SmoothPath.through(points.stream()
+                .map(point -> new app.hybrx.util.SmoothPath.Point(point.x(), point.y()))
+                .toList());
+        return new Series(metric, path, points);
     }
 
     private static Point point(
@@ -153,7 +152,10 @@ public record DailyCheckInTrendView(
         }
     }
 
-    public record Series(Metric metric, String polyline, List<Point> points) {
+    /**
+     * @param path il {@code d} della curva: una cubica per intervallo, non una spezzata
+     */
+    public record Series(Metric metric, String path, List<Point> points) {
 
         public Series {
             points = List.copyOf(points);

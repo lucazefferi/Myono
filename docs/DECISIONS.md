@@ -10839,3 +10839,27 @@ passo.
 **E l'asse porta i carichi veri**, non gli estremi della scala: la scala ha un margine sopra e sotto
 per non schiacciare la linea contro il bordo, e scriverlo sull'asse dava «71» e «59» accanto a una
 serie fatta di 60 e 70.
+
+### E anche il peso e il check-up sono curve
+
+*"Sì, fai anche gli altri grafici."* I due grafici periodizzati che restavano — l'andamento del peso
+e le cinque serie del check-up — erano `<polyline>`: segmenti dritti con un angolo su ogni punto.
+Adesso sono `<path>` con la stessa `SmoothPath` del trend carichi, quindi i tre grafici
+dell'applicazione si disegnano tutti nello stesso modo e con lo stesso codice.
+
+Tre cose che rendono innocuo il cambio, e che sarebbero state altrettanti difetti silenziosi:
+
+- **`fill: none` c'era già** in tutte e due le regole. Un `<path>` senza riempimento dichiarato si
+  riempie di nero fino a chiudere la figura: mezzo grafico pieno, e non un errore che qualcosa
+  segnala.
+- **`pathLength="100"` vale su un `<path>` come su una `<polyline>`**, quindi l'animazione del peso
+  — la linea che si disegna quando il grafico entra nello schermo — continua a funzionare senza
+  sapere quanto è lunga la curva.
+- **Monotona anche qui**, e sul check-up si vede meglio che altrove: la scala va da 1 a 5, e una
+  spline qualunque fra due risposte da 5 disegnerebbe una gobba a 5,3 — un valore che su quella
+  scala non esiste proprio.
+
+Le prove che leggevano una spezzata adesso leggono una curva, e quella che contava le coordinate
+separate da virgola conta le cubiche: le virgole nel percorso non ci sono più, ed è un bene che
+siano sparite anche da lì — una coordinata scritta con la virgola decimale italiana spezzava un
+numero in due.
