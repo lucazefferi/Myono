@@ -15,11 +15,18 @@
   I NOMI DEI CAMPI LI SCRIVE IL CICLO, non lo script: exercises[0].sets[1].reps esiste già nel
   markup che arriva dal server, quindi la scheda si crea anche con JavaScript spento. app.js li
   rinumera soltanto dopo che una riga è stata aggiunta o tolta a mano.
+
+  SENZA PARAMETRI, e ${draft} arriva dal modello. Era th:fragment="steps(draft)", che funziona
+  benissimo quando la pagina lo include e NON funziona quando il controller lo restituisce come
+  nome di vista: lì Thymeleaf pretende parametri con il nome («must be named (non-synthetic)») e
+  su uno posizionale solleva, cioè risponde 500. HTMX su un 500 non scambia niente, quindi la
+  pagina restava identica dopo l'attesa - segnalato come «non succede nulla». È anche la forma che
+  usano tutti gli altri tredici frammenti restituiti dai controller qui dentro.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="steps(draft)" id="plan-create-steps">
+<div th:fragment="steps" id="plan-create-steps">
 
     <!--/*
       L'errore di una proposta che non è arrivata: il tetto giornaliero, il provider giù, una
@@ -117,37 +124,37 @@
                                 <!--/* Le ripetizioni per prime: sono la cosa che si legge per sapere
                                      che serie è, e su una proposta di Hybrx sono l'unica delle tre
                                      che arriva già scritta - i carichi non li dà per scelta. */-->
-                                <div class="plan-create-set-pill plan-create-set-pill-reps">
+                                <label class="plan-create-set-field">
+                                    <span class="plan-field-label"
+                                          th:text="#{plan.field.reps}">Reps</span>
                                     <input type="text" maxlength="20" autocomplete="off"
                                            data-plan-create-field="reps"
                                            th:name="'exercises[' + ${exRow.index}
                                                     + '].sets[' + ${setRow.index} + '].reps'"
                                            th:value="${set.reps()}"
-                                           th:attr="placeholder=#{plan.field.reps},
-                                                    aria-label=#{plan.field.reps}">
-                                    <span class="plan-create-set-unit"
-                                          th:text="#{plan.field.repsShort}">Reps</span>
-                                </div>
-                                <div class="plan-create-set-pill plan-create-set-pill-weight">
+                                           th:attr="aria-label=#{plan.field.reps}">
+                                </label>
+                                <label class="plan-create-set-field">
+                                    <span class="plan-field-label"
+                                          th:text="#{plan.field.weight}">Kg</span>
                                     <input type="number" min="0" max="1000" step="0.5"
                                            inputmode="decimal" data-plan-create-field="weight"
                                            th:name="'exercises[' + ${exRow.index}
                                                     + '].sets[' + ${setRow.index} + '].weightKg'"
                                            th:value="${set.weightKg()}"
-                                           th:attr="aria-label=#{plan.field.weight}">
-                                    <span class="plan-create-set-unit"
-                                          th:text="#{plan.field.weight}">Kg</span>
-                                </div>
-                                <div class="plan-create-set-pill plan-create-set-pill-rest">
+                                           th:attr="placeholder=#{plan.field.weight},
+                                                    aria-label=#{plan.field.weight}">
+                                </label>
+                                <label class="plan-create-set-field">
+                                    <span class="plan-field-label"
+                                          th:text="#{plan.field.rest}">Rest (s)</span>
                                     <input type="number" min="0" max="3600" step="1"
                                            inputmode="numeric" data-plan-create-field="rest"
                                            th:name="'exercises[' + ${exRow.index}
                                                     + '].sets[' + ${setRow.index} + '].restSeconds'"
                                            th:value="${set.restSeconds()}"
                                            th:attr="aria-label=#{plan.field.rest}">
-                                    <span class="plan-create-set-unit"
-                                          th:text="#{plan.createWizard.restSuffix}">Rest</span>
-                                </div>
+                                </label>
                                 <button class="orb-x plan-create-remove-set" type="button"
                                         data-plan-create-remove-set
                                         th:attr="hidden=${#lists.size(ex.sets()) <= 1} ? 'hidden' : null,
@@ -219,28 +226,26 @@
                               th:text="#{plan.field.sets}">Sets</span>
                         <div class="plan-create-set-list" data-plan-create-set-list>
                             <div class="plan-create-set-row" data-plan-create-set-row>
-                                <div class="plan-create-set-pill plan-create-set-pill-reps">
+                                <label class="plan-create-set-field">
+                                    <span class="plan-field-label"
+                                          th:text="#{plan.field.reps}">Reps</span>
                                     <input type="text" maxlength="20" autocomplete="off"
                                            data-plan-create-field="reps"
-                                           th:attr="placeholder=#{plan.field.reps},
-                                                    aria-label=#{plan.field.reps}">
-                                    <span class="plan-create-set-unit"
-                                          th:text="#{plan.field.repsShort}">Reps</span>
-                                </div>
-                                <div class="plan-create-set-pill plan-create-set-pill-weight">
+                                           th:attr="aria-label=#{plan.field.reps}">
+                                </label>
+                                <label class="plan-create-set-field">
+                                    <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
                                     <input type="number" min="0" max="1000" step="0.5"
                                            inputmode="decimal" data-plan-create-field="weight"
-                                           th:attr="aria-label=#{plan.field.weight}">
-                                    <span class="plan-create-set-unit"
-                                          th:text="#{plan.field.weight}">Kg</span>
-                                </div>
-                                <div class="plan-create-set-pill plan-create-set-pill-rest">
+                                           th:attr="placeholder=#{plan.field.weight},
+                                                    aria-label=#{plan.field.weight}">
+                                </label>
+                                <label class="plan-create-set-field">
+                                    <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
                                     <input type="number" min="0" max="3600" step="1"
                                            inputmode="numeric" data-plan-create-field="rest"
                                            th:attr="aria-label=#{plan.field.rest}">
-                                    <span class="plan-create-set-unit"
-                                          th:text="#{plan.createWizard.restSuffix}">Rest</span>
-                                </div>
+                                </label>
                                 <button class="orb-x plan-create-remove-set" type="button"
                                         data-plan-create-remove-set hidden
                                         th:attr="aria-label=#{plan.createWizard.removeSet}">
@@ -267,26 +272,25 @@
 
         <template data-plan-create-set-template>
             <div class="plan-create-set-row" data-plan-create-set-row>
-                <div class="plan-create-set-pill plan-create-set-pill-reps">
+                <label class="plan-create-set-field">
+                    <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
                     <input type="text" maxlength="20" autocomplete="off"
                            data-plan-create-field="reps"
-                           th:attr="placeholder=#{plan.field.reps},
-                                    aria-label=#{plan.field.reps}">
-                    <span class="plan-create-set-unit" th:text="#{plan.field.repsShort}">Reps</span>
-                </div>
-                <div class="plan-create-set-pill plan-create-set-pill-weight">
+                           th:attr="aria-label=#{plan.field.reps}">
+                </label>
+                <label class="plan-create-set-field">
+                    <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
                     <input type="number" min="0" max="1000" step="0.5" inputmode="decimal"
                            data-plan-create-field="weight"
-                           th:attr="aria-label=#{plan.field.weight}">
-                    <span class="plan-create-set-unit" th:text="#{plan.field.weight}">Kg</span>
-                </div>
-                <div class="plan-create-set-pill plan-create-set-pill-rest">
+                           th:attr="placeholder=#{plan.field.weight},
+                                    aria-label=#{plan.field.weight}">
+                </label>
+                <label class="plan-create-set-field">
+                    <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
                     <input type="number" min="0" max="3600" step="1" inputmode="numeric"
                            data-plan-create-field="rest"
                            th:attr="aria-label=#{plan.field.rest}">
-                    <span class="plan-create-set-unit"
-                          th:text="#{plan.createWizard.restSuffix}">Rest</span>
-                </div>
+                </label>
                 <button class="orb-x plan-create-remove-set" type="button"
                         data-plan-create-remove-set
                         th:attr="aria-label=#{plan.createWizard.removeSet}">

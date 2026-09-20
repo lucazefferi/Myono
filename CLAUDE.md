@@ -308,6 +308,21 @@ bugs. Resolve the inner message into a variable with `th:with` first. `WhyDidYou
 the fragment rather than reading it, which is what catches this: a missing key is not the failure
 mode, an invalid expression is, and only rendering finds it.
 
+**A fragment returned as a view name cannot take positional parameters.** `th:replace="~{f ::
+steps(${draft})}"` inside a page is fine; `return "f :: steps(${draft})"` from a controller is not —
+Thymeleaf's view resolver rejects it with *"parameters in a view specification must be named
+(non-synthetic)"*, which means the response is a **500**. And a 500 to an HTMX request is the
+quietest failure this application has: HTMX does not swap on a non-2xx, so the page stays exactly as
+it was. The spinner runs, it stops, nothing moves, no error appears anywhere. Reported as *"parte
+l'animazione ma poi rimango sulla stessa pagina"*. Every other fragment a controller returns here is
+parameterless with the data in the model — do that.
+
+The second half of it is a lesson about tests. `PlanFromHybrxTest` renders that very fragment and
+was green the whole time, because it hands the parameter over by hand. **Rendering a fragment does
+not prove a controller can return it**: the piece that broke was the view *name*, and only resolving
+it finds that. `TheProposalReachesThePageTest` goes through `ThymeleafViewResolver`, and also
+asserts that no controller anywhere returns a view name with a `(` in it.
+
 **iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
 is the cause; the meta tag is not.
 

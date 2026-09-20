@@ -35,8 +35,11 @@ import app.hybrx.dto.StoryCard;
 /**
  * La cartolina da condividere, dal tasto sulla riga fino al foglio che si apre.
  *
- * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona, nei box degli
- * allenamenti sincronizzati / caricati"</i>.
+ * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona"</i>, poi, indicando il
+ * punto: <i>"deve stare qua l'icona condivisione"</i> — accanto al nome della disciplina, nella
+ * carta dell'ultima sessione — e infine <i>"rimetti l'icona anche nello storico allenamenti"</i>.
+ * Quindi in tutti e due i posti, e sono due posti che conoscono due nomi diversi dello stesso
+ * allenamento: vedi {@code StoryFactsRepository}.
  *
  * <p>Tre cose qui dentro non si vedono guardando il diff, e sono le tre che questa classe tiene
  * ferme.
@@ -55,9 +58,11 @@ import app.hybrx.dto.StoryCard;
  */
 class SharingAWorkoutTest {
 
-    private static final Path RIGHE =
+    private static final Path CARTA =
+            Path.of("src/main/resources/templates/fragments/last-session.html");
+    private static final Path PAGINA = Path.of("src/main/resources/templates/dashboard/index.html");
+    private static final Path STORICO =
             Path.of("src/main/resources/templates/fragments/workout-history.html");
-    private static final Path PAGINA = Path.of("src/main/resources/templates/session/list.html");
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
     private static final Path FOGLIO = Path.of("src/main/resources/templates/fragments/story.html");
@@ -171,19 +176,48 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * Il tasto c'è, porta al foglio giusto per la sua meta' dello storico, e non appare dove non
-     * avrebbe niente da scrivere.
+     * Il tasto sta accanto al nome della disciplina, e non appare dove non avrebbe niente da
+     * scrivere: un allenamento senza durata e senza distanza darebbe una cartolina con la sola
+     * cornice.
      */
     @Test
-    @DisplayName("il tasto sta nella riga, e sceglie da se' quale allenamento chiedere")
-    void theButtonIsInTheRowAndKnowsWhichKind() throws IOException {
-        String markup = withoutComments(read(RIGHE));
+    @DisplayName("il tasto sta nella carta dell'ultima sessione, accanto alla disciplina")
+    void theButtonSitsBesideTheDiscipline() throws IOException {
+        String markup = withoutComments(read(CARTA));
+
+        int titolo = markup.indexOf("<h3 th:text=\"#{'sport.'");
+        int badge = markup.indexOf("card-head-end session-source");
+        int tasto = markup.indexOf("fragments/icons :: icon('share')");
+        assertThat(titolo).isGreaterThan(0);
+        assertThat(tasto)
+                .as("dopo il nome della disciplina, e prima della colonna di destra")
+                .isGreaterThan(titolo).isLessThan(badge);
+        assertThat(markup)
+                .contains("hx-target=\"#story-slot\"")
+                .as("l'id e' sempre un id di attivita': anche la palestra ne ha uno")
+                .contains("@{'/story/' + ${block.activity().id()}}")
+                .as("senza durata e senza distanza non c'e' niente da scrivere")
+                .contains("block.activity().durationSeconds() != null")
+                .contains("block.activity().distanceMeters() != null");
+    }
+
+    /**
+     * <b>E c'è anche nello storico</b>, dove punta allo stesso indirizzo con l'altro nome dello
+     * stesso allenamento: una seduta di palestra ha la sua riga in {@code workout_sessions} e la
+     * riga compagna in {@code activities} che la fa contare nel volume settimanale, e le due pagine
+     * ne conoscono una ciascuna. È la query ad accettarli tutti e due, così non c'è nessun posto
+     * che debba sapere a quale tabella appartiene un id.
+     */
+    @Test
+    @DisplayName("c'e' anche nelle righe dello storico, e chiede lo stesso indirizzo")
+    void theHistoryRowsHaveOneToo() throws IOException {
+        String markup = withoutComments(read(STORICO));
 
         assertThat(markup)
                 .contains("fragments/icons :: icon('share')")
                 .contains("hx-target=\"#story-slot\"")
-                .as("una seduta di palestra e un'attivita' importata stanno in due tabelle")
-                .contains("${workout.isGym() ? 'session' : 'activity'}")
+                .as("stesso indirizzo della carta: l'id lo risolve la query")
+                .contains("@{'/story/' + ${workout.id()}}")
                 .as("un allenamento ancora aperto non ha una durata da scrivere")
                 .contains("!workout.inProgress()");
 
@@ -197,21 +231,22 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * <b>I due comandi stanno nello stesso contenitore, ed è il contenitore a essere posizionato.</b>
-     * La X era piazzata da sola nell'angolo quando era l'unica; due elementi in assoluto sullo
-     * stesso angolo finiscono uno sopra l'altro, e lo si scopre soltanto su una riga di palestra —
-     * l'unica che ha tutti e due.
+     * <b>I due comandi della riga stanno nello stesso contenitore, ed è il contenitore a essere
+     * posizionato.</b> La X si piazzava da sola nell'angolo quando era l'unica; due elementi in
+     * assoluto sullo stesso angolo finiscono uno sopra l'altro, e lo si scopre soltanto su una riga
+     * di palestra — l'unica che ha tutti e due.
      */
     @Test
     @DisplayName("i comandi della riga stanno in fila, non uno sopra l'altro")
     void theRowControlsSitSideBySide() throws IOException {
-        String markup = withoutComments(read(RIGHE));
+        String markup = withoutComments(read(STORICO));
         String css = read(Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
 
         int tools = markup.indexOf("<div class=\"history-tools\">");
         assertThat(tools).as("il contenitore dei comandi").isGreaterThan(0);
-        String dentro = markup.substring(tools, markup.indexOf("</div>", markup.indexOf("</form>", tools)));
+        String dentro = markup.substring(tools,
+                markup.indexOf("</div>", markup.indexOf("</form>", tools)));
         assertThat(dentro).contains("history-share").contains("history-delete");
 
         int regola = css.indexOf(".history-row .history-tools {");
@@ -227,21 +262,65 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * Il contenitore del foglio e lo script stanno sulla pagina che ha il tasto, e non nel layout.
+     * Il contenitore del foglio e lo script stanno sulla pagina che disegna la carta, e non nel
+     * layout.
      * Nel layout li scaricherebbe anche chi apre la chat o la dieta — è la stessa ragione per cui
      * Chart.js non sta lì.
      */
     @Test
-    @DisplayName("lo script sta sulla pagina che ha il tasto, non addosso a tutte")
-    void theScriptTravelsWithTheOnePageThatNeedsIt() throws IOException {
-        String pagina = withoutComments(read(PAGINA));
-
-        assertThat(pagina.split("id=\"story-slot\"", -1).length - 1)
-                .as("un solo posto dove il foglio atterra, per tutta la lista")
-                .isEqualTo(1);
-        assertThat(pagina).contains("@{/js/story.js}");
+    @DisplayName("lo script sta sulle due pagine che hanno il tasto, non addosso a tutte")
+    void theScriptTravelsWithThePagesThatNeedIt() throws IOException {
+        for (Path pagina : List.of(PAGINA, Path.of("src/main/resources/templates/session/list.html"))) {
+            String html = withoutComments(read(pagina));
+            assertThat(html.split("id=\"story-slot\"", -1).length - 1)
+                    .as("%s: un solo posto dove il foglio atterra, per tutta la pagina", pagina)
+                    .isEqualTo(1);
+            assertThat(html).as("%s", pagina).contains("@{/js/story.js}");
+        }
         assertThat(withoutComments(read(LAYOUT)))
                 .as("e non in fondo al layout, dove lo prenderebbero tutte le pagine")
                 .doesNotContain("story.js");
+    }
+
+    /**
+     * <b>Il riquadro che dice cosa manca sta SOPRA la tela, non dentro.</b> Quello che si disegna
+     * sulla tela finisce nell'immagine che l'atleta salva — un "carica una foto" dipinto lì
+     * uscirebbe stampato sulla cartolina. E il piu' apre lo stesso identico campo del tasto sotto:
+     * due campi file vorrebbero dire due stati da tenere in passo.
+     */
+    @Test
+    @DisplayName("il riquadro vuoto sta sopra la tela, e il piu' apre lo stesso campo")
+    void theEmptyBoxSitsOverTheCanvas() {
+        String html = render();
+
+        int tela = html.indexOf("<canvas");
+        int riquadro = html.indexOf("data-story-empty");
+        assertThat(tela).isGreaterThan(0);
+        assertThat(riquadro).as("dopo la tela, dentro la stessa cornice").isGreaterThan(tela);
+        assertThat(html)
+                .contains("class=\"story-frame\"")
+                .as("un campo solo, due etichette")
+                .contains("id=\"story-photo\"");
+        assertThat(html.split("for=\"story-photo\"", -1).length - 1).isEqualTo(2);
+        assertThat(html.split("type=\"file\"", -1).length - 1).isEqualTo(1);
+    }
+
+    /**
+     * <b>Il tasto cambia nome quando una foto c'è</b>, e il nome nuovo arriva dal markup: "scegli
+     * una foto" dopo che ne hai scelta una non è sbagliato, è la frase di prima rimasta lì. Lo
+     * script non conosce nessuna parola in nessuna lingua, quindi le due chiavi devono esserci
+     * tutte e due e il {@code dataset} che legge deve chiamarsi come l'attributo che il foglio
+     * scrive — che è la cosa che si rompe in silenzio.
+     */
+    @Test
+    @DisplayName("il tasto della foto si rinomina, e il nome nuovo viene dal fascio dei messaggi")
+    void thePickerRenamesItselfOnceThereIsAPhoto() throws IOException {
+        assertThat(render())
+                .as("la seconda parola viaggia con il markup, non dentro lo script")
+                .contains("data-again=");
+        assertThat(withoutJsComments(read(SCRIPT)))
+                .contains("dataset.again")
+                .as("e riguarda proprio quell'etichetta")
+                .contains(".story-pick");
     }
 }

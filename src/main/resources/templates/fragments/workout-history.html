@@ -84,10 +84,16 @@
             */-->
             <div class="history-tools">
                 <!--/*
-                  La cartolina da condividere. Solo dove c'e' qualcosa da scriverci sopra: un
-                  allenamento ancora aperto non ha una durata - e' il numero che sta salendo mentre
-                  lo si guarda - e una riga senza ne' distanza ne' durata darebbe una cartolina con
-                  la cornice e basta.
+                  La cartolina da condividere, la stessa che si apre dalla carta dell'ultima
+                  sessione. L'indirizzo e' lo stesso e l'id qui e' un altro: una seduta di palestra
+                  ha due nomi - la sua riga in workout_sessions e la riga compagna in activities che
+                  la fa contare nel volume settimanale - e la carta conosce il secondo mentre questa
+                  riga conosce il primo. La query li accetta tutti e due e risolve lei la compagna,
+                  cosi' non c'e' nessun posto che debba sapere a quale tabella appartiene un id.
+
+                  Solo dove c'e' qualcosa da scriverci sopra: un allenamento ancora aperto non ha
+                  una durata - e' il numero che sta salendo mentre lo si guarda - e una riga senza
+                  ne' distanza ne' durata darebbe una cartolina con la sola cornice.
 
                   Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo
                   alla pagina: venti righe con dentro venti tele sarebbero venti volte quel markup
@@ -96,7 +102,7 @@
                 <th:block th:if="${!workout.inProgress()
                                   and (workout.durationMin() != null or workout.distanceKm() != null)}">
                     <button class="rbtn orb-x history-share" type="button"
-                            th:hx-get="@{'/story/' + ${workout.isGym() ? 'session' : 'activity'} + '/' + ${workout.id()}}"
+                            th:hx-get="@{'/story/' + ${workout.id()}}"
                             hx-target="#story-slot" hx-swap="innerHTML"
                             th:attr="aria-label=#{story.share}">
                         <span th:replace="~{fragments/icons :: icon('share')}"></span>
@@ -122,7 +128,7 @@
                       hx-target="#workout-history" hx-swap="outerHTML">
                     <button class="rbtn delete-x orb-x" type="submit"
                             th:attr="aria-label=#{history.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">&times;</span>
+                        <span class="orb-x-mark" aria-hidden="true">×</span>
                     </button>
                 </form>
             </div>

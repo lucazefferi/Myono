@@ -152,6 +152,17 @@
          of them. */-->
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
 
+    <!--/*
+      Dove atterra il foglio della condivisione, una volta sola per tutta la pagina.
+
+      Lo script sta qui e non nel layout perche' questa e' l'unica pagina che ha il tasto: nel
+      layout lo scaricherebbe anche chi apre la chat o la dieta, ed e' la stessa ragione per cui
+      Chart.js non sta li'. Uno script di questa origine e' esattamente cio' che permette
+      script-src 'self', come i due tag in fondo al layout.
+    */-->
+    <div id="story-slot"></div>
+    <script th:src="@{/js/story.js}" defer></script>
+
     <!--/* ---------- nutrition ---------- */-->
     <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete

@@ -31,17 +31,21 @@
     H: 1920,
     MARGIN: 60,
 
-    // Il marchio: l'SVG ha del margine attorno al disegno, quindi queste frazioni dicono dove
-    // finisce davvero l'inchiostro dentro il riquadro. Misurate rendendolo, non lette dal
-    // tracciato - le coordinate di un path non si guardano a occhio.
-    LOGO_RATIO: 3060 / 9361,
-    LOGO_INK_X0: 0.0288,
-    LOGO_INK_X1: 0.9551,
-    LOGO_INK_Y0: 0.0882,
-    LOGO_INK_W: 344,
-    LOGO_INK_TOP: 104,
+    // Il marchio e' il PNG del marchio, gia' ritagliato al suo inchiostro: niente frazioni da
+    // misurare, il riquadro disegnato e' il disegno. Era l'SVG del sito, che ha un margine attorno
+    // e un alone suo - "il logo e' diverso", detto guardandolo.
+    LOGO_RATIO: 276 / 900,
+    LOGO_W: 344,
+    // Il blocco sta piu' vicino all'angolo di quanto stiano i numeri al loro: chiesto due volte,
+    // la seconda con una freccia verso il bordo. Quaranta e non sessanta - il margine della riga
+    // dei numeri - perche' un marchio appoggiato all'angolo e' una firma, e una firma al centro
+    // del margine sembra un elemento che non ha trovato posto.
+    LOGO_TOP: 40,
+    HEAD_MARGIN: 40,
 
-    CLAIM_BASE: 250,
+    // Il claim sta attaccato al marchio, non a mezza spanna: chiesto cosi', e ha ragione - due
+    // righe dello stesso blocco separate da quaranta pixel si leggono come due blocchi.
+    CLAIM_BASE: 196,
     CLAIM_SIZE: 15,
     CLAIM_TRACK: 4.8,
 
@@ -231,7 +235,13 @@
     marchio();
     numeri();
     piede();
-    canvas.classList.toggle("story-canvas-vuota", !photo);
+    sheet.querySelector("[data-story-empty]").hidden = !!photo;
+    // "Scegli una foto" dopo che ne hai scelta una non e' sbagliato, e' la frase di prima rimasta
+    // li'. Il nome nuovo arriva dal markup: qui dentro non c'e' nessuna parola in nessuna lingua.
+    var scelta = sheet.querySelector(".story-pick");
+    if (photo && scelta.dataset.again) {
+      scelta.textContent = scelta.dataset.again;
+    }
   }
 
   /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
@@ -295,46 +305,60 @@
 
   /** Il marchio in alto, e sotto il claim, allineati tutti e due come vuole la variante. */
   function marchio() {
-    var larghezza = G.LOGO_INK_W / (G.LOGO_INK_X1 - G.LOGO_INK_X0);
-    var altezza = larghezza * G.LOGO_RATIO;
-    var sinistra = bordoSinistro(G.LOGO_INK_W);
-    var x = sinistra - G.LOGO_INK_X0 * larghezza;
-    var y = G.LOGO_INK_TOP - G.LOGO_INK_Y0 * altezza;
+    var altezza = G.LOGO_W * G.LOGO_RATIO;
+    var x = bordoSinistro(G.LOGO_W, G.HEAD_MARGIN);
+
+    /*
+     * L'alone scuro sotto al blocco, e non solo il velo.
+     *
+     * Il velo alto e' una sfumatura orizzontale: sopra un cielo chiaro lascia il marchio a
+     * galleggiare, ed e' stato segnalato cosi' - "non ha abbastanza sfumatura scura dietro,
+     * diventa illeggibile". Questa e' un'ellisse morbida centrata sul blocco, quindi il buio sta
+     * dove serve invece che su tutta la larghezza: una fascia scura larga quanto la pagina si
+     * vedrebbe, questa no.
+     */
+    var centroX = x + G.LOGO_W / 2;
+    var centroY = (G.LOGO_TOP + G.CLAIM_BASE) / 2;
+    ctx.save();
+    ctx.translate(centroX, centroY);
+    ctx.scale(1, 0.46);
+    var buio = ctx.createRadialGradient(0, 0, 0, 0, 0, 360);
+    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]], VEIL);
+    ctx.fillStyle = buio;
+    ctx.fillRect(-360, -360, 720, 720);
+    ctx.restore();
 
     if (logo) {
       ctx.save();
-      ctx.shadowColor = "rgba(" + MAGENTA + ", 0.35)";
-      ctx.shadowBlur = 22;
-      ctx.drawImage(logo, x, y, larghezza, altezza);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 18;
+      ctx.drawImage(logo, x, G.LOGO_TOP, G.LOGO_W, altezza);
       ctx.restore();
     }
 
-    scritta(sheet.dataset.claim, ancora(), G.CLAIM_BASE, {
+    /*
+     * Il claim sta CENTRATO SOTTO IL MARCHIO, non allineato al suo stesso bordo.
+     *
+     * Allineato a sinistra o a destra come il marchio - che e' quello che faceva - la riga sotto
+     * risulta spostata, perche' il marchio e' largo il doppio di lei: "il sottotesto del logo deve
+     * essere esattamente cosi' identico, ora non e' centrato". Centrato sul marchio e non sulla
+     * pagina: i due sono un blocco solo, e il blocco si sposta con la variante scelta.
+     */
+    scritta(sheet.dataset.claim, x + G.LOGO_W / 2, G.CLAIM_BASE, {
       size: G.CLAIM_SIZE, weight: 500, track: G.CLAIM_TRACK,
-      colore: "rgba(255,255,255,.92)", allinea: verso()
+      colore: "rgba(255,255,255,.92)", allinea: "center"
     });
   }
 
   /** Dove comincia un blocco largo {@code larghezza}, secondo la variante scelta. */
-  function bordoSinistro(larghezza) {
+  function bordoSinistro(larghezza, margine) {
     if (posizione === "sinistra") {
-      return G.MARGIN;
+      return margine;
     }
     if (posizione === "centro") {
       return (G.W - larghezza) / 2;
     }
-    return G.W - G.MARGIN - larghezza;
-  }
-
-  function ancora() {
-    if (posizione === "sinistra") {
-      return G.MARGIN;
-    }
-    return posizione === "centro" ? G.W / 2 : G.W - G.MARGIN;
-  }
-
-  function verso() {
-    return posizione === "sinistra" ? "left" : (posizione === "centro" ? "center" : "right");
+    return G.W - margine - larghezza;
   }
 
   /*

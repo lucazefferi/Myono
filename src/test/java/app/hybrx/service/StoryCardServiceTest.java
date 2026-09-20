@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 
-import app.hybrx.dto.HistoryRow;
 import app.hybrx.dto.StoryCard;
 import app.hybrx.dto.StoryFacts;
 import app.hybrx.exception.NotFoundException;
@@ -70,20 +68,20 @@ class StoryCardServiceTest {
         return source;
     }
 
-    private void corsa(StoryFacts found) {
-        when(facts.activity(ALLENAMENTO, ATLETA)).thenReturn(Optional.of(found));
+    private void allenamento(StoryFacts found) {
+        when(facts.find(ALLENAMENTO, ATLETA)).thenReturn(Optional.of(found));
     }
 
-    private StoryCard cartolina(HistoryRow.Kind kind) {
-        return service.card(kind, ALLENAMENTO, ATLETA, Locale.ITALIAN);
+    private StoryCard cartolina() {
+        return service.card(ALLENAMENTO, ATLETA, Locale.ITALIAN);
     }
 
     @Test
     @DisplayName("una corsa: distanza, tempo, passo, e sotto la frequenza")
     void aRunShowsDistanceTimeAndPace() {
-        corsa(new StoryFacts(false, 10000.0, 2903, 290.0, 163, 712, null));
+        allenamento(new StoryFacts(false, 10000.0, 2903, 290.0, 163, 712, null));
 
-        StoryCard card = cartolina(HistoryRow.Kind.ACTIVITY);
+        StoryCard card = cartolina();
 
         assertThat(card.stats()).extracting(StoryCard.Stat::label)
                 .containsExactly("Distanza", "Tempo", "Passo medio");
@@ -101,9 +99,9 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("il passo non si ricava dividendo: e' quello misurato")
     void thePaceIsTheMeasuredOne() {
-        corsa(new StoryFacts(false, 10000.0, 2903, 285.0, null, null, null));
+        allenamento(new StoryFacts(false, 10000.0, 2903, 285.0, null, null, null));
 
-        assertThat(cartolina(HistoryRow.Kind.ACTIVITY).stats())
+        assertThat(cartolina().stats())
                 .extracting(StoryCard.Stat::value)
                 .contains("4:45/km")
                 .doesNotContain("4:50/km");
@@ -112,9 +110,9 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("una camminata senza passo misurato ha due colonne, non un trattino")
     void aWalkWithoutAPaceHasTwoColumns() {
-        corsa(new StoryFacts(false, 4200.0, 3120, null, null, null, null));
+        allenamento(new StoryFacts(false, 4200.0, 3120, null, null, null, null));
 
-        StoryCard card = cartolina(HistoryRow.Kind.ACTIVITY);
+        StoryCard card = cartolina();
 
         assertThat(card.stats()).extracting(StoryCard.Stat::label)
                 .containsExactly("Distanza", "Tempo");
@@ -126,10 +124,9 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("una seduta di palestra: tempo, serie, calorie")
     void aGymSessionShowsTimeSetsAndCalories() {
-        when(facts.gymSession(ALLENAMENTO, ATLETA))
-                .thenReturn(Optional.of(new StoryFacts(true, null, 4360, null, null, 412, 24)));
+        allenamento(new StoryFacts(true, null, 4360, null, null, 412, 24));
 
-        StoryCard card = cartolina(HistoryRow.Kind.GYM);
+        StoryCard card = cartolina();
 
         assertThat(card.stats()).extracting(StoryCard.Stat::label)
                 .containsExactly("Tempo", "Serie", "Calorie");
@@ -145,11 +142,11 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("il record accende la pastiglia, e solo per chi ce l'ha")
     void thePersonalBestLightsTheBadge() {
-        corsa(new StoryFacts(false, 10000.0, 2903, 290.0, 163, null, null));
-        assertThat(cartolina(HistoryRow.Kind.ACTIVITY).personalBest()).isFalse();
+        allenamento(new StoryFacts(false, 10000.0, 2903, 290.0, 163, null, null));
+        assertThat(cartolina().personalBest()).isFalse();
 
         when(activities.personalBests(ATLETA)).thenReturn(Map.of(ALLENAMENTO, "10k"));
-        assertThat(cartolina(HistoryRow.Kind.ACTIVITY).personalBest()).isTrue();
+        assertThat(cartolina().personalBest()).isTrue();
     }
 
     /**
@@ -159,11 +156,11 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("10,0 km in italiano, 10.0 km in inglese")
     void theSeparatorFollowsTheLanguage() {
-        corsa(new StoryFacts(false, 10000.0, 2903, 290.0, null, null, null));
+        allenamento(new StoryFacts(false, 10000.0, 2903, 290.0, null, null, null));
 
-        assertThat(service.card(HistoryRow.Kind.ACTIVITY, ALLENAMENTO, ATLETA, Locale.ENGLISH)
+        assertThat(service.card(ALLENAMENTO, ATLETA, Locale.ENGLISH)
                 .stats()).extracting(StoryCard.Stat::value).first().isEqualTo("10.0 km");
-        assertThat(service.card(HistoryRow.Kind.ACTIVITY, ALLENAMENTO, ATLETA, Locale.ITALIAN)
+        assertThat(service.card(ALLENAMENTO, ATLETA, Locale.ITALIAN)
                 .stats()).extracting(StoryCard.Stat::label).first().isEqualTo("Distanza");
     }
 
@@ -175,11 +172,8 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("quello di un altro atleta non c'e', ed e' la stessa risposta di uno inesistente")
     void somebodyElsesWorkoutIsSimplyNotThere() {
-        when(facts.activity(any(), any())).thenReturn(Optional.empty());
-        when(facts.gymSession(any(), any())).thenReturn(Optional.empty());
+        when(facts.find(any(), any())).thenReturn(Optional.empty());
 
-        for (HistoryRow.Kind kind : List.of(HistoryRow.Kind.ACTIVITY, HistoryRow.Kind.GYM)) {
-            assertThatThrownBy(() -> cartolina(kind)).isInstanceOf(NotFoundException.class);
-        }
+        assertThatThrownBy(this::cartolina).isInstanceOf(NotFoundException.class);
     }
 }

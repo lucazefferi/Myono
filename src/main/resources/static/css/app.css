@@ -7318,9 +7318,9 @@ input, select, textarea { color-scheme: inherit; }
 
 .history-row { position: relative; }
 /* I comandi della riga stanno in fila nell'angolo, e il contenitore e' l'unica cosa posizionata.
-   Erano piazzati uno per uno quando ce n'era uno solo; con due sullo stesso angolo il secondo
-   finisce sopra il primo, e non lo si scopre leggendo il foglio - lo si scopre su una riga di
-   palestra, che e' l'unica che ha tutti e due. */
+   La X si piazzava da sola quando era l'unica; con due elementi in assoluto sullo stesso angolo il
+   secondo finisce sopra il primo, e non lo si scopre leggendo il foglio - lo si scopre su una riga
+   di palestra, l'unica che ha tutti e due. */
 .history-row .history-tools {
   position: absolute;
   /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
@@ -7337,9 +7337,14 @@ input, select, textarea { color-scheme: inherit; }
   width: 44px;
   height: 44px;
 }
-/* Il glifo e' un <svg> in linea, e un <svg> in linea si siede sulla linea di base: la riga tiene
-   sotto di lui lo spazio per le pance delle lettere che non ci sono, quindi il segno risulta alto
-   nella sua cella. display:block toglie la riga - e' la trappola scritta in CLAUDE.md. */
+/* Un <svg> in linea si siede sulla linea di base, e la riga tiene sotto di lui lo spazio per le
+   pance delle lettere che non ci sono: il segno risulta alto nella sua cella. display:block toglie
+   la riga - e' la trappola scritta in CLAUDE.md. */
+/* L'accento del tema, come l'icona della disciplina in cima a ogni carta: e' un comando che offre
+   qualcosa, non uno che toglie, e accanto a una X che resta nell'inchiostro della pagina il colore
+   e' l'unica cosa che lo dice. Chiesto cosi': "falla dello stesso colore dell'accento scelto per
+   il tema". */
+button.history-share { color: var(--accent); }
 .history-share .ico { display: block; width: 20px; height: 20px; }
 /* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
    un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
@@ -13287,63 +13292,67 @@ button.orb-x:active {
   display: grid;
   gap: 8px;
 }
-/* ---------- la serie, adesso che i campi sono tre ----------
+/* ---------- la serie: tre campi in fila, l'etichetta sopra ----------
 
-   Le ripetizioni sono entrate nella creazione guidata quando Hybrx ha cominciato a proporre le
-   schede: la proposta e' fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da'
-   per scelta, e senza quel campo arrivava svuotata della sua meta' utile.
+   Le tre etichette stavano DENTRO alle pastiglie, come suffisso, e per questo tre campi in fila
+   non ci stavano: su una colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li
+   prendeva l'etichetta. Da lì venivano le due righe - ripetizioni sopra, carico e recupero sotto -
+   e il recupero che si prendeva anche la colonna della X per lasciare abbastanza testo leggibile.
 
-   TRE PASTIGLIE IN FILA NON CI STANNO. Su una colonna da 390 restano ottantotto pixel a pastiglia,
-   quaranta dei quali se li prende l'etichetta dentro - misurato, non stimato. Quindi le ripetizioni
-   si prendono la prima riga e carico e recupero restano quelli di prima, affiancati sotto: e'
-   anche l'ordine in cui si leggono, "otto ripetizioni, a questo peso, con questo recupero".
+   Spostare l'etichetta SOPRA toglie il problema invece di aggirarlo: il campo si tiene tutta la
+   sua larghezza per il valore, e i tre stanno in fila. È anche la forma che hanno già il nome
+   dell'esercizio e le note due righe più su, quindi la carta smette di avere due vocabolari.
 
-   IL RECUPERO SI PRENDE ANCHE LA COLONNA DELLA X. Era largo quanto il carico, e andava bene finche'
-   quel campo lo si riempiva a mano guardandolo: l'etichetta "Recupero" sta dentro alla pastiglia e
-   lascia diciotto pixel di testo, che bastano a scriverci ma non a rileggerci. Da quando Hybrx
-   propone le schede quei campi ARRIVANO scritti, e un valore che non si vede e' un valore che
-   l'atleta crede di non avere. Visto rendendo la proposta, non leggendo il foglio. */
+   Chiesto così, con una schermata: "quando sto inserendo gli esercizi le input devono essere
+   allineate in questo modo".
+
+   align-items: end perché le tre etichette non sono lunghe uguali: "Recupero (s)" va a capo dove
+   "Kg" non ci va, e allineando in alto le pastiglie finirebbero su tre quote diverse.
+
+   LA X NON STA SULLA RIGA. Quarantaquattro pixel su una colonna da 390 sono il 15% della riga, e
+   toglierli ai tre campi li riporta a settantadue - dove "42.5" si vede come "42." e l'etichetta
+   del recupero esce dalla sua colonna. Misurato rendendo, non stimato. Sotto, allineata a destra,
+   costa una riga sola e solo quando le serie sono più d'una: con una sola è già nascosta, e un
+   elemento nascosto non occupa la sua cella. */
 .plan-create-set-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
-  grid-template-areas:
-    "reps   reps  x"
-    "weight rest  rest";
-  align-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
   gap: 8px;
 }
-.plan-create-set-pill-reps { grid-area: reps; }
-.plan-create-set-pill-weight { grid-area: weight; }
-.plan-create-set-pill-rest { grid-area: rest; }
-.plan-create-set-row > .plan-create-remove-set { grid-area: x; }
-/* "Rip" e non "Ripetizioni": l'etichetta sta dentro al campo, e la parola intera si mangerebbe lo
-   spazio in cui si scrive "8-10". La chiave corta esiste gia' - la usa il costruttore. */
-.plan-create-set-pill-reps input { padding-right: 52px; }
-.plan-create-set-pill {
-  position: relative;
+.plan-create-set-row > .plan-create-remove-set {
+  grid-column: 1 / -1;
+  justify-self: end;
+  margin-top: -4px;
+}
+/* Il filetto separa una serie dall'altra: senza, tre serie di fila sono nove pastiglie e tre
+   etichette ripetute, e non si vede dove finisce una. */
+.plan-create-set-row + .plan-create-set-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+/* Una <label> che avvolge il suo campo: azzera il margine della regola globale delle etichette,
+   che qui aggiungerebbe ventiquattro pixel d'aria fra una serie e l'altra. */
+.plan-create-set-field {
+  display: grid;
+  gap: 5px;
+  margin: 0;
   min-width: 0;
 }
-.plan-create-set-pill input {
+/* Un filo più strette delle altre etichette della carta, e con meno spaziatura: "Recupero (s)" è
+   la più lunga delle tre e su una colonna da 390 andava a capo, lasciando quella colonna alta il
+   doppio delle altre. Misurato: novantacinque pixel in ottantanove. */
+.plan-create-set-field .plan-field-label {
+  padding-left: 2px;
+  font-size: 11px;
+  letter-spacing: .1px;
+}
+.plan-create-set-field input {
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding-right: 48px;
+  padding-inline: 16px;
   border-radius: 999px;
-}
-.plan-create-set-pill-rest input { padding-right: 78px; }
-.plan-create-set-unit {
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  max-width: 68px;
-  overflow: hidden;
-  color: var(--mut);
-  font-size: 12.5px;
-  line-height: 1;
-  pointer-events: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transform: translateY(-50%);
 }
 
 /* La stessa X del menu: .orb-x fornisce target 44x44 senza disegnare un bottone. */
@@ -13413,13 +13422,8 @@ button.plan-create-remove-exercise.badge-delete {
     padding-inline: 14px;
   }
   .plan-create-exercise-body { padding-inline: 14px; }
-  .plan-create-set-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
-    gap: 6px;
-  }
-  .plan-create-set-pill input { padding-inline: 14px 42px; }
-  .plan-create-set-pill-rest input { padding-right: 68px; }
-  .plan-create-set-unit { right: 13px; font-size: 12px; }
+  .plan-create-set-row { gap: 6px; }
+  .plan-create-set-field input { padding-inline: 13px; }
 }
 
 
@@ -13432,6 +13436,26 @@ button.plan-create-remove-exercise.badge-delete {
    La tela e' 1080x1920 nei suoi attributi - quella e' la dimensione dell'immagine che l'atleta si
    salva - e qui viene solo rimpicciolita per starci dentro. Le due misure sono cose diverse: la
    prima decide la qualita' del file, la seconda quanto spazio occupa sullo schermo. */
+/* ---------- il tasto della cartolina, accanto al nome della disciplina ----------
+
+   Non prende il posto del titolo: il titolo mantiene il suo min-width:0 e il tasto non si stira.
+   Quarantaquattro pixel sarebbero troppi in mezzo a una riga di testo alta trentaquattro, quindi
+   qui l'area tattile e' quella e il glifo resta piccolo - e' l'unico orb-x della pagina che non
+   sta in un angolo.
+
+   display:block sul glifo: un <svg> in linea si siede sulla linea di base e la riga tiene sotto
+   di lui lo spazio per le pance delle lettere che non ci sono, cosi' il segno risulta alto nella
+   sua cella. E' la trappola scritta in CLAUDE.md. */
+button.session-share {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  flex: 0 0 34px;
+  color: var(--accent);
+}
+.session-share .ico { display: block; width: 19px; height: 19px; }
+
 .story-dialog {
   /* Centrata a mano, per la stessa ragione della finestra di conferma: un <dialog> modale viene
      disposto dal browser come inset:0 con margin:auto, a meno che qualcosa nel foglio non gli abbia
@@ -13476,17 +13500,67 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .story-fact-value { font-weight: 700; }
 
+.story-frame { position: relative; margin: 12px 0; }
 .story-canvas {
   display: block;
   width: 100%;
   height: auto;
-  margin: 12px 0;
   border-radius: 14px;
   background: var(--surface-2);
 }
-/* Prima che una foto ci sia, la tela e' la cornice su un fondo scuro: alta quanto sara', cosi' il
-   foglio non salta di trecento pixel nel momento in cui l'atleta sceglie l'immagine. */
-.story-canvas-vuota { opacity: .85; }
+
+/* ---------- il riquadro che dice cosa manca ----------
+
+   Sopra la tela e non dentro: quello che sta sulla tela finisce nell'immagine che l'atleta salva.
+   Sta DOVE andra' la foto, perche' il vuoto era una tela scura con le scritte sospese e da fuori
+   non si capiva ne' che mancasse una foto ne' da dove metterla.
+
+   pointer-events: none sul riquadro e auto sul piu': il riquadro copre tutta la tela, e senza
+   questo sarebbe una lastra che intercetta ogni tocco per un solo bottone al centro. */
+.story-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 16px;
+  border: 1.5px dashed rgba(255, 255, 255, .5);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.story-empty[hidden] { display: none; }
+.story-empty-text {
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+}
+/* Una <label> che fa il mestiere di un bottone: azzera il margine e il maiuscoletto della regola
+   globale delle etichette, che altrimenti la fa alta e tutta in maiuscolo. */
+.story-plus {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 1.5px solid rgba(255, 255, 255, .6);
+  border-radius: 50%;
+  font-family: var(--sans);
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+  color: #fff;
+  background: rgba(0, 0, 0, .35);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.story-plus:hover { background: rgba(0, 0, 0, .55); }
 
 .story-masks {
   display: flex;

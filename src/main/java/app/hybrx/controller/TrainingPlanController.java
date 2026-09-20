@@ -54,7 +54,18 @@ public class TrainingPlanController {
     private static final String BUILDER = "fragments/plan-builder :: builder";
 
     /** I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco. */
-    private static final String PLAN_CREATE_STEPS = "fragments/plan-create :: steps(${draft})";
+    /**
+     * Il blocco dei due passi, come nome di vista.
+     *
+     * <p><b>Senza parametri, e non e' un dettaglio di stile.</b> Era {@code steps(${draft})}, che
+     * dentro una pagina funziona e come nome di vista no: li' Thymeleaf pretende parametri con il
+     * nome — <i>"parameters in a view specification must be named"</i> — e su uno posizionale
+     * solleva, cioe' questa risposta era un 500. HTMX su un 500 non scambia niente, quindi dopo
+     * l'attesa la pagina restava identica: segnalato come <i>"parte l'animazione ma poi rimango
+     * sulla stessa pagina"</i>. Il modello porta gia' {@code draft}, che e' come fanno gli altri
+     * tredici frammenti restituiti dai controller qui dentro.
+     */
+    static final String PLAN_CREATE_STEPS = "fragments/plan-create :: steps";
 
     /**
      * Quanti giorni chiedere a Hybrx dalla creazione guidata.

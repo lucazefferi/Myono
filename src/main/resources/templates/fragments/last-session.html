@@ -109,6 +109,33 @@
         <div class="card-title-row">
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
+
+            <!--/*
+              ---------- la cartolina da condividere ----------
+
+              Accanto al nome della disciplina, dove l'ha chiesta Davide indicando quel punto: e'
+              l'unico posto della carta che parla dell'allenamento e non di dove e' arrivato o di
+              come si toglie. Quei due stanno a destra, e mescolarci in mezzo un comando che non
+              modifica niente li confonderebbe.
+
+              Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata e senza
+              distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci passano
+              lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
+              anche qui l'id e' sempre un id di attivita'.
+
+              Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo
+              alla pagina: una giornata di tre allenamenti vorrebbe dire tre tele per l'unica che
+              forse verra' aperta.
+            */-->
+            <th:block th:if="${block.activity().durationSeconds() != null
+                              or block.activity().distanceMeters() != null}">
+                <button class="rbtn orb-x session-share" type="button"
+                        th:hx-get="@{'/story/' + ${block.activity().id()}}"
+                        hx-target="#story-slot" hx-swap="innerHTML"
+                        th:attr="aria-label=#{story.share}">
+                    <span th:replace="~{fragments/icons :: icon('share')}"></span>
+                </button>
+            </th:block>
             <!--/*
               ---------- where it came from, and the way to remove it ----------
 

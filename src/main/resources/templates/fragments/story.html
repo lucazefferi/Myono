@@ -48,8 +48,26 @@
         </li>
     </ul>
 
-    <canvas class="story-canvas story-canvas-vuota" width="1080" height="1920"
-            data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
+    <!--/*
+      La tela, e sopra il riquadro che dice cosa manca.
+
+      Il vuoto era una tela scura con le scritte sospese, e da fuori non si capiva che mancasse una
+      foto ne' da dove metterla: il selettore stava in fondo, insieme a "salva". Il riquadro sta
+      DOVE andra' la foto, e il piu' apre lo stesso identico campo del tasto sotto - stesso input,
+      due etichette, perche' due campi file vorrebbero dire due stati da tenere in passo.
+
+      Sopra la tela e non disegnato dentro: quello che sta sulla tela finisce nell'immagine salvata.
+    */-->
+    <div class="story-frame">
+        <canvas class="story-canvas" width="1080" height="1920"
+                data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
+        <div class="story-empty" data-story-empty>
+            <span class="story-empty-text" th:text="#{story.empty}">Add a photo</span>
+            <label class="story-plus" for="story-photo" th:attr="aria-label=#{story.pick}">
+                <span aria-hidden="true">+</span>
+            </label>
+        </div>
+    </div>
 
     <!--/* Tre maschere, che per ora cambiano solo dove sta il marchio. */-->
     <fieldset class="story-masks">
@@ -70,12 +88,23 @@
     </fieldset>
 
     <div class="story-actions">
-        <label class="btn btn-secondary story-pick">
-            <input type="file" accept="image/*" data-story-photo hidden>
-            <span th:text="#{story.pick}">Choose a photo</span>
-        </label>
+        <!--/*
+          Il campo file sta qui, uno solo, e due etichette lo aprono: questa e il piu' dentro al
+          riquadro vuoto. Due campi vorrebbero dire due stati da tenere in passo.
+
+          data-again e' come si chiama il tasto quando una foto c'e' gia': "scegli una foto" dopo
+          che ne hai scelta una non e' sbagliato, e' solo la frase di prima rimasta li'. La seconda
+          parola sta nel fascio dei messaggi come la prima, perche' lo script non conosce nessuna
+          lingua.
+        */-->
+        <input type="file" accept="image/*" id="story-photo" data-story-photo hidden>
+        <label class="btn btn-secondary story-pick" for="story-photo"
+               th:data-again="#{story.change}"
+               th:text="#{story.pick}">Choose a photo</label>
         <button class="btn" type="button" data-story-save th:text="#{story.save}">Save</button>
-        <button class="btn btn-secondary" type="button" data-story-share hidden
+        <!--/* Il riempimento d'accento sta su questo, che e' l'azione del foglio: il salvataggio
+             e' la via d'uscita per chi non ha la condivisione di sistema. */-->
+        <button class="btn btn-primary" type="button" data-story-share hidden
                 th:text="#{story.shareNative}">Share</button>
     </div>
 
