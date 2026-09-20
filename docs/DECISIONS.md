@@ -10611,3 +10611,22 @@ niente da commentare e la chiamata si pagherebbe lo stesso.
 Nel guardare è saltato fuori che `WorkoutExerciseLog.updateNote` non lo chiamava più nessuno —
 l'endpoint e il metodo di servizio se n'erano andati con il campo. Tolto: un metodo che scrive una
 colonna che nessuno scrive più è esattamente il pezzo che il prossimo ricollega per sbaglio.
+
+### E la domanda di fine allenamento stava dove non la si vede
+
+*"E a fine allenamento dove mi chiedi se tenere o meno l'esercizio?"*
+
+Il cartello c'era, e funzionava: era in cima al tracker, **sopra a tutte le carte degli esercizi**.
+Ma «Termina Allenamento» sta in coda alla pagina, e la risposta rimpiazza il tracker senza muovere
+lo scorrimento — quindi si finisce l'allenamento e davanti resta il riepilogo del coach, con la
+domanda fuori dallo schermo dietro a sei tabelle. Chiedere dove non si guarda è non chiedere.
+
+Adesso sta sotto agli esercizi, appena sopra alla carta del riepilogo: dove si è quando si finisce.
+E la prova **rende** il tracker invece di leggerlo — gli esercizi arrivano da un ciclo, quindi la
+posizione di un blocco nel sorgente non è la sua posizione nella pagina.
+
+Nel guardarla si è vista anche la stessa trappola di due giorni fa: la riga era una `<label>` che
+avvolgeva casella, nome e conteggio, e il nome prendeva la regola globale delle etichette —
+condensata, maiuscola, spaziata. «Prova» si leggeva PROVA, come un'insegna invece che come il nome
+di una cosa. Casella e `<label for>` affiancate, e il quadratino ha preso il colore
+dell'applicazione invece dell'azzurro del sistema.

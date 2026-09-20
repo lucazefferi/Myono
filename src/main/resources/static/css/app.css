@@ -3387,18 +3387,36 @@ input.session-box:focus {
   The whole row is the label, so the tap target is the row rather than the 20px box.
 */
 .adopt-list { list-style: none; margin: 12px 0 16px; padding: 0; }
-.adopt-row { border-top: 1px solid var(--line-soft); }
-.adopt-row:first-child { border-top: none; }
-.adopt-row label {
+.adopt-row {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
+  border-top: 1px solid var(--line-soft);
+}
+.adopt-row:first-child { border-top: none; }
+.adopt-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
   margin: 0;
+  /* La casella nel colore dell'applicazione, come ogni altra: senza, il quadratino e' quello
+     azzurro del sistema operativo in mezzo a una pagina che azzurra non e'. */
+  accent-color: var(--accent-text);
+}
+/* Il nome e' una <label for>, quindi va rimessa a posto la regola globale delle etichette - tutta:
+   condensata, maiuscola e spaziata, "Prova" si leggeva PROVA. Stessa medicina di .checkbox-row. */
+.adopt-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
   cursor: pointer;
 }
-.adopt-row input[type="checkbox"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; }
-.adopt-name { flex: 1 1 auto; min-width: 0; font-size: 15px; }
 .adopt-sets {
   flex: 0 0 auto;
   font-family: var(--cond);

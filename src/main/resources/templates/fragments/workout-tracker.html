@@ -173,52 +173,6 @@
         </ul>
     </section>
 
-    <!--/*
-      ---------- keep these in the schedule? ----------
-
-      Shown once, when a finished workout turns out to hold exercises the schedule does not: "alla
-      fine un messaggio deve chiedermi di spuntare gli esercizi nuovi che voglio salvare in quella
-      scheda".
-
-      Asked rather than assumed, because both answers are ordinary. A substitution because a rack was
-      taken belongs to this workout alone; a movement the athlete has decided to keep belongs in the
-      schedule. Ticked by default - somebody who added an exercise and trained it probably wants it -
-      and the second button is the honest way to say no to all of them.
-
-      It disappears once answered, either way: the answer is stored, because "none of these" that is
-      not recorded is a question asked again for ever.
-    */-->
-    <section class="card session-adopt" th:if="${workout.awaitingAdoption()}">
-        <h2 th:text="#{session.adopt.heading}">Keep these in the schedule?</h2>
-        <p class="muted" th:text="#{session.adopt.intro(${workout.planName()})}">
-            You added these during the workout. Which should stay in the schedule for next time?
-        </p>
-
-        <form th:action="@{'/sessions/' + ${workout.id()} + '/adopt'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/adopt'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML">
-            <ul class="adopt-list">
-                <li th:each="added : ${workout.addedExercises()}" class="adopt-row">
-                    <label>
-                        <input type="checkbox" name="keep" th:value="${added.id()}" checked>
-                        <span class="adopt-name" th:text="${added.exerciseName()}">Croci ai cavi</span>
-                        <span class="adopt-sets muted"
-                              th:text="#{session.adopt.sets(${#lists.size(added.setsDone())})}">3 sets</span>
-                    </label>
-                </li>
-            </ul>
-
-            <div class="plan-actions">
-                <button class="btn btn-primary" type="submit"
-                        th:text="#{session.adopt.keep}">Keep the ticked ones</button>
-                <!--/* Same endpoint, and the difference travels as a field the server reads rather
-                     than as a script clearing the boxes: with scripts off the ticks would still be
-                     in the payload, and "nessuno di questi" would keep all of them. */-->
-                <button class="btn btn-quiet" type="submit" name="none" value="1"
-                        th:text="#{session.adopt.none}">None of these</button>
-            </div>
-        </form>
-    </section>
 
     <!--/* One card per exercise: its logged sets, then the note and the coach's comment. */-->
     <!--/* One card per exercise. The card itself is a fragment, because every action on it swaps that
@@ -248,6 +202,64 @@
       Closed by default. Most workouts add nothing, and an open text field under the last exercise
       reads as an exercise with no name.
     */-->
+    <!--/*
+      ---------- keep these in the schedule? ----------
+
+      Shown once, when a finished workout turns out to hold exercises the schedule does not: "alla
+      fine un messaggio deve chiedermi di spuntare gli esercizi nuovi che voglio salvare in quella
+      scheda".
+
+      Asked rather than assumed, because both answers are ordinary. A substitution because a rack was
+      taken belongs to this workout alone; a movement the athlete has decided to keep belongs in the
+      schedule. Ticked by default - somebody who added an exercise and trained it probably wants it -
+      and the second button is the honest way to say no to all of them.
+
+      It disappears once answered, either way: the answer is stored, because "none of these" that is
+      not recorded is a question asked again for ever.
+
+      E STA QUI IN FONDO, sotto agli esercizi, perche' qui e' dove si e' quando si finisce: il
+      bottone "Termina Allenamento" e' in coda alla pagina, la risposta rimpiazza il tracker senza
+      muovere lo scorrimento, e la domanda stava sopra a tutte le carte degli esercizi - fuori dallo
+      schermo, dietro a sei tabelle. "E a fine allenamento dove mi chiedi se tenere o meno
+      l'esercizio?" Da nessuna parte che si vedesse.
+    */-->
+    <section class="card session-adopt" th:if="${workout.awaitingAdoption()}">
+        <h2 th:text="#{session.adopt.heading}">Keep these in the schedule?</h2>
+        <p class="muted" th:text="#{session.adopt.intro(${workout.planName()})}">
+            You added these during the workout. Which should stay in the schedule for next time?
+        </p>
+
+        <form th:action="@{'/sessions/' + ${workout.id()} + '/adopt'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/adopt'}"
+              hx-target="#workout-tracker" hx-swap="outerHTML">
+            <ul class="adopt-list">
+                <!--/* La casella e la sua <label for>, affiancate - e non una <label> che avvolge
+                     tutto: avvolgendo, il nome dell'esercizio prendeva la regola globale delle
+                     etichette (condensata, maiuscola, spaziata) e "Prova" si leggeva PROVA, come
+                     un'insegna invece che come il nome di una cosa. E' la trappola scritta in
+                     CLAUDE.md, ed e' la seconda volta che si paga su questa schermata. */-->
+                <li th:each="added : ${workout.addedExercises()}" class="adopt-row">
+                    <input type="checkbox" name="keep" th:id="'keep-' + ${added.id()}"
+                           th:value="${added.id()}" checked>
+                    <label class="adopt-name" th:for="'keep-' + ${added.id()}"
+                           th:text="${added.exerciseName()}">Croci ai cavi</label>
+                    <span class="adopt-sets muted"
+                          th:text="#{session.adopt.sets(${#lists.size(added.setsDone())})}">3 sets</span>
+                </li>
+            </ul>
+
+            <div class="plan-actions">
+                <button class="btn btn-primary" type="submit"
+                        th:text="#{session.adopt.keep}">Keep the ticked ones</button>
+                <!--/* Same endpoint, and the difference travels as a field the server reads rather
+                     than as a script clearing the boxes: with scripts off the ticks would still be
+                     in the payload, and "nessuno di questi" would keep all of them. */-->
+                <button class="btn btn-quiet" type="submit" name="none" value="1"
+                        th:text="#{session.adopt.none}">None of these</button>
+            </div>
+        </form>
+    </section>
+
     <details class="card card-fold session-add" th:unless="${workout.isFinished()}">
         <!--/* La scritta a sinistra e il segno a destra: "aggiungi l'esercizio sulla sinistra e
              simbolo destra". Erano tutti e due schiacciati sul bordo destro - un comando lungo
