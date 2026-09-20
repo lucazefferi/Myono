@@ -9,12 +9,16 @@ import java.util.UUID;
  * @param aiFeedback the coach's cached comment on this exercise's deviations, already rendered to
  *                   safe HTML — null until asked for, or when there is nothing to comment on
  * @param addedDuringSession true when the athlete added this exercise mid-workout rather than
- *                   inheriting it from the schedule. What follows from it: it carries no planned
- *                   figures to deviate from, it is not written back to the schedule at the end, and
- *                   it is what the "keep these?" prompt offers
+ *                   inheriting it from the schedule. È come è nato e non cambia più: lo dice anche
+ *                   nello storico di una seduta in cui poi l'esercizio è stato tenuto nella scheda
+ * @param alreadyInPlan true quando questa riga è collegata a una voce della scheda — perché ci è
+ *                   nata, o perché l'atleta l'ha tenuta. È l'altra domanda, e serve a non offrire
+ *                   una seconda volta di tenere qualcosa che è già lì: chi decide «aggiungila anche
+ *                   alla scheda» mentre si allena non se lo deve sentire richiedere alla fine
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
-        boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
+        boolean addedDuringSession, boolean alreadyInPlan,
+        java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets) {
 
     /** True when the coach raised this exercise's load — what draws the 💪+ badge. */

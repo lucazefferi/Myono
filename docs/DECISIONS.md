@@ -10451,3 +10451,69 @@ quello interno e il bottone diventa un submit di quello esterno — cioè premer
 **salvato** l'esercizio. E tutto quello che veniva dopo finiva fuori dal modulo. Trovato contando
 quanti bottoni lo script riusciva a nascondere: uno solo su due, perché in quella carta il salva non
 aveva più un modulo intorno. Sta in `CLAUDE.md`, perché non va in rosso da nessuna parte.
+
+---
+
+## 2026-09-25 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
+
+*"Quando aggiungo un nuovo esercizio in scheda già in corso non mi permette di aggiungere le serie,
+il meccanismo deve essere lo stesso dello step 3 del builder schede, devo poter decidere se
+aggiungerlo alla scheda o solo per questa volta, ovviamente nello storico devo vedere che era un
+esercizio aggiunto durante l'allenamento."*
+
+Tre cose in una frase, e la prima era un difetto che avevo appena introdotto io: l'esercizio nasceva
+con **zero serie**, e sulla carta non c'era più modo di aggiungerne da quando la schermata
+dell'allenamento ha smesso di offrirlo (voce 92). Restava una carta con le intestazioni delle colonne
+e nessuna riga — una carta su cui non si può segnare niente.
+
+**Il modulo è quello dello step 3**, con le sue classi (`.plan-create-set-row` e compagne) e non una
+copia: nome, una riga di serie che si moltiplica con il «+», e i tre campi con la didascalia sotto —
+lì servono, perché quel modulo sta staccato dalle tabelle e le loro colonne non le eredita. I nomi
+dei campi sono **piatti e ripetuti** (`setReps`, `setWeightKg`, `setRestSeconds`), quindi aggiungere
+o togliere una riga non rinumera niente.
+
+Le serie arrivano **non spuntate** e con le colonne del piano vuote: i numeri scritti sono quello che
+si sta per fare, la spunta la mette l'atleta quando la serie è andata, e un esercizio che la scheda
+non nomina non ha un piano da cui discostarsi — seminarlo con quello che si è appena fatto lo
+farebbe leggere come «eseguito alla lettera», che è l'opposto di vero.
+
+**La scelta è una casella, e non spuntata vuol dire «solo per oggi».** Un browser non manda una
+casella non spuntata, quindi l'assenza *è* la risposta, ed è quella conservativa: la domanda di fine
+allenamento — *"alla fine un messaggio deve chiedermi di spuntare gli esercizi nuovi che voglio
+salvare in quella scheda"* — lo offrirà comunque. Spuntata, la voce nasce subito nella scheda con le
+stesse serie e la riga di oggi le viene collegata, che è anche ciò che impedisce a quella domanda di
+richiederlo una seconda volta.
+
+### «Aggiunto durante l'allenamento» smette di essere una deduzione
+
+La terza richiesta ha scoperchiato un difetto che c'era già. Quel segno si leggeva da
+`plan_exercise_id`: nullo = aggiunto in palestra. Funziona finché le due cose coincidono, e smettono
+di coincidere **nel momento in cui l'atleta decide di tenere l'esercizio**: lì la riga viene
+collegata alla voce nuova del piano — è così che non le viene richiesto due volte — e da quel momento
+lo storico la rileggeva come un esercizio previsto. Il segno che si voleva vedere spariva proprio
+rispondendo «sì», e succedeva già da mesi con la domanda di fine seduta.
+
+Quindi due colonne, perché sono due domande diverse:
+
+| | domanda | chi la legge |
+|---|---|---|
+| `plan_exercise_id` | questa riga è collegata a una voce della scheda? | l'adozione, la riscrittura dei valori nel piano |
+| `added_during_session` | com'è nata? | il segno «AGGIUNTO», nello storico, per sempre |
+
+Il riempimento della migrazione guarda il passato com'era — per le righe già scritte la deduzione di
+prima è l'unica verità disponibile — quindi nessuno vede cambiare una seduta che ha già letto. E la
+domanda di fine allenamento adesso filtra su tutte e due: aggiunto in palestra **e** non già finito
+nella scheda.
+
+### E solo il primo esercizio è aperto
+
+*"Quando clicco esegui scheda solo il primo esercizio deve essere espanso, gli altri devono essere
+tutti chiusi."* Una seduta da sei esercizi aperta tutta è cinque tabelle da scorrere per arrivare a
+quella che si sta facendo.
+
+Due dettagli che sembrano vezzi e non lo sono. Il `th:with` sta sulla riga del **ciclo** e non su
+quella dell'inclusione: sullo stesso tag l'inclusione vale 100 e `th:with` 600, quindi la variabile
+arriverebbe dopo che il frammento è già stato reso, e il frammento non la vedrebbe mai. E il
+confronto è `cardOpen == false` e non `cardOpen == true`: la risposta a una spunta rimanda indietro
+**quella sola carta**, senza nessuna `cardOpen` nel modello, e lì assente deve voler dire «aperta
+com'era» — con `== true` ogni spunta richiuderebbe la carta su cui si sta lavorando.

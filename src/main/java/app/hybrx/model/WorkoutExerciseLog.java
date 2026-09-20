@@ -53,6 +53,19 @@ public class WorkoutExerciseLog {
     @Column(name = "plan_exercise_id")
     private UUID planExerciseId;
 
+    /**
+     * Com'è nata questa riga: aggiunta in palestra, o copiata dalla scheda quando la seduta è
+     * partita.
+     *
+     * <p><b>Un fatto suo e non più una deduzione.</b> Si leggeva da {@code planExerciseId == null},
+     * e le due cose coincidono solo finché l'atleta non decide di tenere l'esercizio anche nella
+     * scheda: lì la riga viene collegata alla voce nuova del piano — è così che non le viene
+     * richiesto una seconda volta — e da quel momento lo storico la rileggeva come un esercizio
+     * previsto. Il segno che si voleva vedere spariva proprio rispondendo «sì».
+     */
+    @Column(name = "added_during_session", nullable = false)
+    private boolean addedDuringSession;
+
     @Column(name = "position", nullable = false)
     private short position;
 
@@ -107,6 +120,9 @@ public class WorkoutExerciseLog {
         this.id = id;
         this.session = session;
         this.planExerciseId = planExerciseId;
+        // Nasce dal piano o nasce in palestra, e non cambia piu': quello che cambia e' il
+        // collegamento, il giorno che l'atleta decide di tenerla.
+        this.addedDuringSession = planExerciseId == null;
         this.position = position;
         this.exerciseName = exerciseName;
     }
@@ -149,14 +165,18 @@ public class WorkoutExerciseLog {
     }
 
     /**
-     * Whether this exercise was added during the workout rather than copied from the schedule.
+     * Se questo esercizio è stato aggiunto durante l'allenamento invece che copiato dalla scheda.
      *
-     * <p>The schedule link is the whole distinction: what came from the plan can be compared with the
-     * plan and written back to it, and what did not cannot. It is also what the prompt at the end
-     * reads — an added exercise is offered for keeping, a planned one is already kept.
+     * <p>È come si è nati, e non cambia più: lo storico lo dice anche su un esercizio che poi è
+     * stato tenuto nella scheda — <i>"ovviamente nello storico devo vedere che era un esercizio
+     * aggiunto durante l'allenamento"</i>.
+     *
+     * <p>Da non confondere con {@link #getPlanExerciseId()}, che è l'altra domanda: <b>questa riga
+     * è collegata a una voce della scheda?</b> Quella decide chi viene offerto per essere tenuto
+     * alla fine e di chi si riscrivono i valori nel piano; questa decide solo cosa si legge.
      */
     public boolean isAddedDuringSession() {
-        return planExerciseId == null;
+        return addedDuringSession;
     }
 
     public UUID getPlanExerciseId() {

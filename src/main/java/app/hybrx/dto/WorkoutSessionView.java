@@ -25,7 +25,12 @@ public record WorkoutSessionView(UUID id, UUID planId, String planName,
 
     /** The exercises added mid-workout, which the prompt at the end offers to keep. */
     public List<WorkoutExerciseLogView> addedExercises() {
-        return exercises.stream().filter(WorkoutExerciseLogView::addedDuringSession).toList();
+        // Aggiunto in palestra E non gia' finito nella scheda: chi ha scelto "aggiungila anche alla
+        // scheda" mentre si allenava non se lo deve sentire richiedere alla fine.
+        return exercises.stream()
+                .filter(WorkoutExerciseLogView::addedDuringSession)
+                .filter(exercise -> !exercise.alreadyInPlan())
+                .toList();
     }
 
     /**

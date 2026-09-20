@@ -174,10 +174,15 @@ class TrackerSetRowTest {
                 .as("una riga di testa per tabella, e le tabelle sono due: l'allenamento aperto e"
                         + " il riepilogo della seduta finita, che adesso si disegnano uguali")
                 .isEqualTo(10);
-        assertThat(html)
-                .as("e nessuna scatola con la didascalia sotto: i valori si scrivono tutti nella"
-                        + " tabella, anche quelli di una serie aggiunta")
-                .doesNotContain("class=\"set-field\"");
+        // Le uniche scatole con la didascalia sotto sono quelle del modulo che aggiunge un
+        // esercizio: sta staccato dalle tabelle e le loro colonne non le eredita, quindi senza
+        // didascalia sarebbero tre campi vuoti e nudi. Nelle tabelle il nome sta in testa.
+        int primaScatola = html.indexOf("class=\"set-field\"");
+        int frammentoDelModulo = html.indexOf("th:fragment=\"addedSetFields\"");
+        assertThat(frammentoDelModulo).as("il frammento dei campi del modulo").isGreaterThan(0);
+        assertThat(primaScatola)
+                .as("nessuna scatola con didascalia fuori da quel frammento")
+                .isGreaterThan(frammentoDelModulo);
         assertThat(html)
                 .as("nessun campo affida il proprio nome a un segnaposto: sparisce appena il campo"
                         + " ha un valore, e qui il valore c'e' sempre")
@@ -398,6 +403,67 @@ class TrackerSetRowTest {
                 .as("e testo quando no: \"8-10\" e \"cedimento\" sono ripetizioni valide")
                 .contains("scritto.trim() === piano.trim()");
         assertThat(js).contains("cella.classList.toggle('is-changed'");
+    }
+
+    /**
+     * <b>Un esercizio aggiunto in palestra si scrive come nello step 3 della creazione guidata</b>:
+     * nome, le sue serie, e la scelta di tenerlo.
+     *
+     * <p><i>"Quando aggiungo un nuovo esercizio in scheda già in corso non mi permette di aggiungere
+     * le serie."</i> Era il nome e basta: l'esercizio nasceva con zero serie e sulla carta non
+     * c'era più modo di aggiungerne, da quando la schermata dell'allenamento ha smesso di offrirlo —
+     * una carta su cui non si può segnare niente.
+     *
+     * <p>La scelta è una casella, e <b>non spuntata è la risposta «solo per oggi»</b>: un browser non
+     * manda una casella non spuntata, quindi l'assenza è il valore predefinito, ed è quello
+     * conservativo — la domanda di fine allenamento lo offrirà comunque.
+     */
+    @Test
+    @DisplayName("aggiungere un esercizio chiede nome, serie e cosa farne")
+    void addingAnExerciseAsksForItsSets() throws IOException {
+        String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
+        int form = html.indexOf("class=\"session-add-form\"");
+        assertThat(form).as("il modulo che aggiunge un esercizio").isGreaterThan(0);
+        String modulo = html.substring(form, html.indexOf("</form>", form));
+
+        assertThat(modulo)
+                .as("il nome")
+                .contains("name=\"name\"")
+                .as("le serie, con le classi della creazione guidata e non con copie")
+                .contains("class=\"plan-create-set-row\"")
+                .contains("fragments/workout-tracker :: addedSetFields")
+                .as("e lo stampo che lo script clona per una riga in piu'")
+                .contains("data-session-add-set-template")
+                .as("la scelta, che non spuntata vuol dire solo per oggi")
+                .contains("name=\"intoPlan\"");
+
+        String campi = html.substring(html.indexOf("th:fragment=\"addedSetFields\""));
+        assertThat(campi.substring(0, campi.indexOf("</th:block>")))
+                .as("tre nomi piatti: non c'e' niente da rinumerare quando una riga va o viene")
+                .contains("name=\"setReps\"")
+                .contains("name=\"setWeightKg\"")
+                .contains("name=\"setRestSeconds\"");
+    }
+
+    /**
+     * Solo il primo esercizio è aperto: <i>"quando clicco esegui scheda solo il primo esercizio deve
+     * essere espanso, gli altri devono essere tutti chiusi"</i>.
+     *
+     * <p>Il confronto è con {@code false} e non con {@code true}, e non è un vezzo: la risposta a una
+     * spunta rimanda indietro <b>quella sola carta</b>, senza nessuna {@code cardOpen} nel modello, e
+     * lì assente deve voler dire «aperta com'era» — con {@code == true} ogni spunta richiuderebbe la
+     * carta su cui si sta lavorando.
+     */
+    @Test
+    @DisplayName("nella lista si apre solo il primo, e una carta che torna da sola resta aperta")
+    void onlyTheFirstCardStartsOpen() throws IOException {
+        String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
+
+        assertThat(html)
+                .as("il primo della lista, deciso dove la lista si scrive")
+                .contains("th:with=\"cardOpen=${ex.first}\"")
+                .as("e la carta e' aperta a meno che non si dica di no")
+                .contains("th:attr=\"open=${cardOpen == false} ? null : 'open'\"");
     }
 
     /** Il corpo di una regola, dalla graffa aperta alla chiusa. */

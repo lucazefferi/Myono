@@ -194,13 +194,27 @@ public class WorkoutSessionController {
      * record it used to be to stop, edit the schedule and start again — losing everything ticked off.
      *
      * <p>The redirect lands on the new exercise rather than at the top, because the next thing the
-     * athlete does is add a set to it.
+     * athlete does is start filling it in.
+     *
+     * <p>Le serie arrivano come <b>tre elenchi paralleli</b> — setReps, setWeightKg, setRestSeconds
+     * — e non annidati: i nomi piatti non possono collidere con nient'altro che passi di qui, e non
+     * c'è niente da rinumerare quando una riga viene aggiunta o tolta dal modulo.
+     *
+     * <p>{@code intoPlan} è una casella: presente vuol dire «aggiungila anche alla scheda», assente
+     * «solo per oggi». Un browser non manda una casella non spuntata, quindi l'assenza <em>è</em>
+     * la risposta.
      */
     @PostMapping("/sessions/{sessionId}/exercises")
     public String addExercise(@PathVariable UUID sessionId,
             @RequestParam(required = false) String name,
+            @RequestParam(name = "setReps", required = false) List<String> reps,
+            @RequestParam(name = "setWeightKg", required = false) List<String> weights,
+            @RequestParam(name = "setRestSeconds", required = false) List<String> rests,
+            @RequestParam(name = "intoPlan", required = false) String intoPlan,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name).orElse(null);
+        UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name,
+                        SetFields.inParallel(reps, weights, rests), intoPlan != null)
+                .orElse(null);
         return answer(sessionId, added, null, htmx, model);
     }
 

@@ -3625,6 +3625,89 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Un esercizio aggiunto mentre ci si allena: una riga di serie in piu', e una in meno.
+ *
+ * "Quando aggiungo un nuovo esercizio in scheda gia' in corso non mi permette di aggiungere le
+ * serie, il meccanismo deve essere lo stesso dello step 3 del builder schede."
+ *
+ * Il markup e' completo e funzionante anche senza di noi: il modulo nasce con una serie sola, e chi
+ * non ha lo script la compila e manda. Qui si aggiunge solo il poter averne due.
+ *
+ * NIENTE RINUMERAZIONE DEI NOMI: i campi si chiamano setReps / setWeightKg / setRestSeconds, piatti
+ * e ripetuti, quindi clonare una riga e' soltanto clonare. Il numero scritto sulla riga si' che si
+ * rinumera, perche' quello si legge: senza, tolta la seconda di tre righe resterebbero "1 serie",
+ * "2 serie", "2 serie".
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  function righe(form) {
+    var lista = form.querySelector('[data-session-add-set-list]');
+    return lista ? lista.querySelectorAll('[data-session-add-set-row]') : [];
+  }
+
+  // La X sparisce quando resta una riga sola: toglierla lascerebbe un esercizio senza serie, e un
+  // bottone che non fa niente e' peggio di un bottone che non c'e'.
+  function sistema(form) {
+    var elenco = righe(form);
+    elenco.forEach(function (riga, i) {
+      var x = riga.querySelector('[data-session-add-set-remove]');
+      if (x) x.hidden = elenco.length < 2;
+      var numero = riga.querySelector('[data-session-add-set-index]');
+      if (numero) numero.textContent = String(i + 1);
+    });
+    var max = parseInt(form.getAttribute('data-session-add-max-sets') || '12', 10);
+    var piu = form.querySelector('[data-session-add-set-add]');
+    if (piu) piu.disabled = elenco.length >= max;
+  }
+
+  function aggiungi(form) {
+    var lista = form.querySelector('[data-session-add-set-list]');
+    var stampo = form.querySelector('[data-session-add-set-template]');
+    if (!lista || !stampo) return;
+    var max = parseInt(form.getAttribute('data-session-add-max-sets') || '12', 10);
+    if (righe(form).length >= max) return;
+
+    lista.appendChild(stampo.content.cloneNode(true));
+    sistema(form);
+
+    var elenco = righe(form);
+    var primo = elenco[elenco.length - 1] && elenco[elenco.length - 1].querySelector('input');
+    if (primo) primo.focus();
+  }
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+
+    var piu = event.target.closest('[data-session-add-set-add]');
+    if (piu) {
+      var form = piu.closest('[data-session-add-exercise]');
+      if (!form) return;
+      event.preventDefault();
+      aggiungi(form);
+      return;
+    }
+
+    var meno = event.target.closest('[data-session-add-set-remove]');
+    if (!meno) return;
+    var suo = meno.closest('[data-session-add-exercise]');
+    var riga = meno.closest('[data-session-add-set-row]');
+    if (!suo || !riga || righe(suo).length < 2) return;
+    event.preventDefault();
+    riga.remove();
+    sistema(suo);
+  });
+
+  function prepara() {
+    document.querySelectorAll('[data-session-add-exercise]').forEach(sistema);
+  }
+
+  document.addEventListener('DOMContentLoaded', prepara);
+  document.body.addEventListener('htmx:afterSwap', prepara);
+  prepara();
+})();
+
+/* ---------------------------------------------------------------------------
  * Rimosso: il modulo "aggiungi esercizio".
  *
  * Qui stavano le righe di serie da aggiungere e togliere nel modulo che il comando apriva, e lo

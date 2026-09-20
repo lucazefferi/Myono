@@ -409,14 +409,29 @@ public class WorkoutSessionService {
      * is what marks it as belonging to this session rather than to the schedule, and is what
      * {@link #adoptIntoPlan} later reads to offer it for keeping.
      *
-     * <p>No sets: the athlete adds them as they go, which is how an unplanned exercise actually
-     * happens — you do a set, then decide whether there is another one in you.
+     * <p><b>Con le sue serie, scritte nello stesso modulo</b>: <i>"quando aggiungo un nuovo esercizio
+     * in scheda già in corso non mi permette di aggiungere le serie, il meccanismo deve essere lo
+     * stesso dello step 3 del builder schede"</i>. Nascevano zero serie e sulla carta non c'era più
+     * modo di aggiungerne, da quando la schermata dell'allenamento ha smesso di offrirlo — un
+     * esercizio senza nemmeno una riga, cioè una carta che non serve a niente.
+     *
+     * <p>Le serie arrivano <b>non spuntate</b> e con le colonne del piano vuote: i numeri scritti qui
+     * sono quello che si sta per fare, e la spunta la mette l'atleta quando la serie è andata, come
+     * per ogni altra riga di quella schermata. Il piano resta vuoto perché un esercizio che la
+     * scheda non nomina non ha un piano da cui discostarsi.
+     *
+     * <p><b>E si decide subito se tenerlo</b>: <i>"devo poter decidere se aggiungerlo alla scheda o
+     * solo per questa volta"</i>. Con {@code intoPlan} la voce viene creata anche nella scheda di
+     * questa seduta e la riga ci viene collegata, che è anche ciò che impedisce alla domanda di
+     * fine allenamento di richiederlo una seconda volta. Senza, resta di questa seduta soltanto — e
+     * quella domanda lo offrirà comunque alla fine, che è la strada per chi decide dopo.
      *
      * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
      *         already holds as many exercises as one workout may
      */
     @Transactional
-    public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name) {
+    public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name,
+            List<SetFields> sets, boolean intoPlan) {
         String cleanName = clean(name, 120);
         if (cleanName == null) {
             return Optional.empty();
@@ -424,7 +439,50 @@ public class WorkoutSessionService {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .filter(session -> session.getExercises().size() < MAX_EXERCISES_PER_SESSION)
-                .map(session -> session.addExercise(ids.newId(), null, cleanName).getId());
+                .map(session -> {
+                    WorkoutExerciseLog added = session.addExercise(ids.newId(), null, cleanName);
+                    List<SetFields> rows = sets == null || sets.isEmpty()
+                            // Nessuna riga scritta: una serie vuota, perche' un esercizio senza
+                            // nemmeno una riga e' una carta su cui non si puo' segnare niente.
+                            ? List.of(new SetFields(null, null, null))
+                            : sets;
+                    for (SetFields row : rows) {
+                        if (added.getSets().size() >= MAX_SETS_PER_EXERCISE) {
+                            break;
+                        }
+                        added.addUnplannedSet(ids.newId(), clean(row.reps(), 20),
+                                row.weightKg(), row.restSeconds());
+                    }
+                    if (intoPlan) {
+                        keepInPlan(userId, session, added);
+                    }
+                    return added.getId();
+                });
+    }
+
+    /**
+     * Mette l'esercizio appena aggiunto anche nella scheda, e ci collega la riga della seduta.
+     *
+     * <p>Lo stesso lavoro che fa {@code adopt} alla fine dell'allenamento, chiesto all'inizio: la
+     * voce nuova nel piano, le stesse serie, e il collegamento — che è ciò per cui alla fine non
+     * viene richiesto di tenerlo una seconda volta. Se la seduta non nasce da una scheda non c'è
+     * niente a cui aggiungerlo, e l'esercizio resta di questa seduta.
+     */
+    private void keepInPlan(UUID userId, WorkoutSession session, WorkoutExerciseLog added) {
+        if (session.getPlanId() == null) {
+            return;
+        }
+        plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
+            var planExercise = plan.addExercise(ids.newId(), added.getExerciseName(), null);
+            for (WorkoutSetLog set : added.getSets()) {
+                planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
+                        set.getRestSeconds());
+            }
+            added.linkToPlanExercise(planExercise.getId());
+            plan.touch();
+            log.info("Exercise added during workout {} kept in schedule {}",
+                    session.getId(), plan.getId());
+        });
     }
 
 
@@ -847,6 +905,7 @@ public class WorkoutSessionService {
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {
         return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
                 exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
+                exercise.getPlanExerciseId() != null,
                 exercise.getCoachRaiseStepKg(), exercise.isRaisePending(),
                 exercise.getSets().stream().map(WorkoutSessionService::toView).toList());
     }
