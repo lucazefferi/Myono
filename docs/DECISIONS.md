@@ -9821,3 +9821,45 @@ non compaiono più — la regola è che la riga di un esercizio ha la sola frecc
 cercava in **tutto** il file. Le due parole ora esistono di nuovo lì dentro, ma su un altro comando.
 Ristretta al `<summary>` dell'esercizio: è la trappola delle verifiche di assenza, che è già scritta
 in `CLAUDE.md` e morde ogni volta allo stesso modo.
+
+---
+
+## 2026-09-20 (81) — L'esercizio aperto: un titolo, una nota, e niente aria sprecata
+
+Tre cose segnalate guardando la stessa schermata, e una sola causa: il corpo di un esercizio aperto
+era impaginato come un modulo da compilare, mentre quasi sempre lo si apre per **leggere** cos'è.
+
+**La crocetta stava su una riga tutta sua**, allineata a destra, e alla sua sinistra restava mezza
+carta di niente — *"a sinistra della x c'è dello spazio vuoto che non mi piace"*. Adesso divide la
+riga con il nome.
+
+**Il nome si ripeteva due volte**: una nella riga chiusa, una come pastiglia con sopra l'etichetta
+ESERCIZIO, cioè un campo da riempire che ripeteva parola per parola quello che si legge due
+centimetri più su. Adesso è il **titolo del pannello**, con lo stesso effetto del nome della scheda
+in cima alla pagina: un campo che non sembra un campo, dove bordo e fondo compaiono passandoci sopra
+e mentre ci si scrive — cioè esattamente quando la domanda è *"posso cambiarlo?"*. Il nome compare
+ancora due volte, ma la seconda non chiede più di essere riempita: dice che cosa hai aperto.
+Scelta guardando tre proposte renderizzate; le altre due toglievano il doppione svuotando
+l'intestazione della riga aperta, e quella è l'unica cosa che ancora dice *quale* esercizio stai
+leggendo mentre ne scorri uno lungo.
+
+**La nota era troppo una casella** — *"mi piace di più l'effetto testo del titolo della scheda"*. Ora
+è un paragrafo con lo stesso patto: il bordo compare quando serve. Sopra le resta l'etichetta
+piccola, chiesta esplicitamente (*"metti note in piccolo sopra le note"*), e serve: senza, un
+paragrafo grigio sotto a un titolo sembra una descrizione e non una cosa che si scrive.
+
+**Le serie non sono state toccate**, perché era la condizione della richiesta.
+
+**Il modulo «aggiungi esercizio» resta con le sue etichette e le sue pastiglie**, e non è una
+dimenticanza: lì i campi sono vuoti e vanno riempiti, quindi devono sembrare campi. Il patto «si
+vede che è un campo solo quando lo tocchi» vale dove c'è già qualcosa da leggere.
+
+**Trovato dalla suite, non da me.** La nota era finita a 14px: sotto i 16 iOS Safari ingrandisce la
+pagina appena il campo viene toccato, e nessun meta viewport lo ferma. `FixedZoomTest` l'ha fermata
+qui — è la stessa regola scritta in `CLAUDE.md`, e stavolta è servita.
+
+**Nota su una prova.** L'aiutante che estrae il corpo di una regola CSS cercava `.plan-field-label {`
+ovunque, e con l'arrivo di `.plan-edit-field-notes > .plan-field-label {` finiva a leggere il corpo
+del vicino — una dichiarazione sola, quindi prova rossa su una regola intatta. Adesso cerca a inizio
+riga. È la stessa famiglia di difetti delle verifiche di assenza: **il testo che si cerca va
+ristretto alla cosa di cui si parla**.

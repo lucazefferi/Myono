@@ -111,27 +111,44 @@ class PlanExerciseFoldStyleTest {
                 .contains("font-family: var(--cond)");
     }
 
-    /** Il corpo di una regola, dalla graffa aperta alla chiusa. */
+    /**
+     * Il corpo di una regola, dalla graffa aperta alla chiusa.
+     *
+     * <p>Cercata a inizio riga: {@code .plan-field-label {} compare anche dentro a
+     * {@code .plan-edit-field-notes > .plan-field-label {}, e senza l'a capo si finisce a leggere
+     * il corpo del vicino - che ha una dichiarazione sola e fa fallire la prova su una regola
+     * intatta.
+     */
     private static String rule(String css, String selector) {
-        int start = css.indexOf(selector);
+        int start = css.indexOf("\n" + selector);
         assertThat(start).as(selector + " esiste come regola sua").isGreaterThan(0);
         return css.substring(start, css.indexOf('}', start));
     }
 
+    /**
+     * La crocetta che elimina l'esercizio vive nel corpo aperto, non sopra il comando che lo
+     * richiude: erano finite una sull'altra, e sbagliare mira voleva dire cancellare invece di
+     * chiudere. Adesso divide la riga con il titolo — prima stava su una riga sua, allineata a
+     * destra, con mezza carta di vuoto alla sua sinistra.
+     */
     @Test
-    @DisplayName("edit actions no longer replace or cover the Collapse control")
+    @DisplayName("la crocetta sta nel corpo, sulla riga del titolo, e non sopra la freccia")
     void editActionsLiveInTheOpenBody() throws IOException {
         String html = read(BUILDER);
         String css = read(CSS);
 
+        int row = html.indexOf("class=\"plan-exercise-title-row\"");
+        assertThat(row).as("la riga del titolo esiste").isGreaterThan(0);
+        assertThat(html.substring(row, html.indexOf("</div>", row)))
+                .as("il titolo e la crocetta, sulla stessa riga")
+                .contains("class=\"plan-exercise-title\"")
+                .contains("data-plan-draft-remove-exercise");
         assertThat(html)
-                .contains("<div class=\"plan-exercise-body\">\n            <div class=\"plan-exercise-head-actions\">");
-        int actions = css.indexOf(".plan-exercise-head-actions {");
-        String block = css.substring(actions, css.indexOf('}', actions));
-        assertThat(block)
-                .contains("justify-content: flex-end;")
+                .as("niente piu' fila di comandi tutta sua sopra al modulo")
+                .doesNotContain("plan-exercise-head-actions");
+        assertThat(rule(css, ".plan-exercise-title-row {"))
                 .doesNotContain("position: absolute")
-                .doesNotContain("right:");
+                .doesNotContain("justify-content: flex-end");
         assertThat(css)
                 .doesNotContain(".plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark { display: none; }");
     }

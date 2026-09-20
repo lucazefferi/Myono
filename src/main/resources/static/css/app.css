@@ -2476,15 +2476,43 @@ input.plan-title-input:focus {
 
 /* Quando l'esercizio e' aperto, riordino e X vivono nel corpo, non sopra il comando Riduci.
    In questo modo il disclosure resta identico a Volume settimanale anche su un telefono stretto. */
-.plan-exercise-head-actions {
-  display: none;
+/* ---------- il titolo dell'esercizio aperto, e la crocetta accanto ----------
+
+   La crocetta stava su una riga tutta sua allineata a destra, e a sinistra le restava mezza carta
+   di niente - "a sinistra della x c'e' dello spazio vuoto che non mi piace". Adesso divide la riga
+   con il nome, che da etichetta + pastiglia e' diventato un titolo. */
+.plan-exercise-title-row {
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
-  margin: 0 0 14px;
+  margin-bottom: 2px;
 }
-.plan-builder-exercise[open] .plan-exercise-head-actions { display: flex; }
-.plan-exercise-head-actions form { margin: 0; }
+.plan-exercise-title-row form { margin: 0; flex: 0 0 auto; }
+/* Lo stesso effetto del nome della scheda (input.plan-title-input), un corpo piu' piccolo: un campo
+   che sembra un campo dentro a un pannello di lettura lo fa sembrare un modulo, e un campo che non
+   lo sembra mai non si sa che si puo' toccare. Il bordo e il fondo compaiono al passaggio e mentre
+   ci si scrive, cioe' quando la domanda e' "posso cambiarlo?". */
+input.plan-exercise-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.1px;
+  line-height: 1.3;
+}
+input.plan-exercise-title:hover { border-color: var(--line-soft); background: var(--field); }
+input.plan-exercise-title:focus {
+  border-color: var(--accent-line);
+  background: var(--field);
+  outline: none;
+}
 
 /* La crocetta dell'esercizio. Una regola sola e non due: da quando la maniglia e' quella della
    libreria questa classe e' rimasta da sola nel selettore, e le sue misure e il suo glifo stavano
@@ -2546,10 +2574,35 @@ input.plan-title-input:focus {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line-soft);
 }
+/* La nota e' un testo, non una casella. Era una pastiglia alta tre righe con il bordo sempre
+   acceso, e su un esercizio scritto da Hybrx la nota e' un paragrafo da leggere: "le note sembrano
+   troppo input, mi piace di piu' l'effetto testo del titolo della scheda". Stesso patto del
+   titolo qui sopra - il bordo compare quando serve - e l'etichetta piccola resta sopra, perche'
+   senza, un paragrafo grigio sotto a un titolo sembra una descrizione e non una cosa che si
+   scrive: "metti note in piccolo sopra le note". */
 .plan-edit-field-notes > textarea {
   min-height: 76px;
+  padding: 5px 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--mut);
+  /* Sedici e non quattordici: sotto i 16px iOS Safari ingrandisce la pagina appena il campo viene
+     toccato, e il meta viewport non lo ferma. FixedZoomTest lo ha fermato qui. */
+  font-size: 16px;
+  line-height: 1.5;
   resize: vertical;
 }
+.plan-edit-field-notes > textarea:hover {
+  border-color: var(--line-soft);
+  background: var(--field);
+}
+.plan-edit-field-notes > textarea:focus {
+  border-color: var(--accent-line);
+  background: var(--field);
+  color: var(--ink);
+  outline: none;
+}
+.plan-edit-field-notes > .plan-field-label { padding-left: 8px; }
 .plan-edit-field {
   display: grid;
   min-width: 0;
@@ -2731,7 +2784,6 @@ input.plan-title-input:focus {
 
 @media (max-width: 380px) {
   .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
-  .plan-exercise-head-actions { right: 10px; gap: 5px; }
   .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
   .plan-set-edit { gap: 6px; }
   .plan-field-label { font-size: 11px; }

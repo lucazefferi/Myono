@@ -267,15 +267,6 @@
                   th:if="${plan.exercises().size() > 1}"></span>
         </summary>
         <div class="plan-exercise-body">
-            <div class="plan-exercise-head-actions">
-                <form method="post" data-plan-draft-remove-exercise
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
-                    <button class="plan-exercise-remove delete-x orb-x" type="submit"
-                            th:attr="aria-label=#{plan.exercise.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">×</span>
-                    </button>
-                </form>
-            </div>
 
         <!--/*
           Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
@@ -286,13 +277,36 @@
             <input type="hidden" form="plan-save" data-plan-field="exercise-id"
                    th:value="${exercise.id()}"
                    th:name="'exercises[' + ${ex.index} + '].id'">
-            <label class="plan-edit-field plan-edit-field-name">
-                <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                <input type="text" maxlength="120" required form="plan-save"
-                       data-plan-field="exercise-name"
+            <!--/*
+              ---------- il nome e' il titolo del pannello, e la crocetta gli sta accanto ----------
+
+              Erano due cose separate e tutte e due storte. La crocetta stava da sola su una riga
+              sua, allineata a destra, e a sinistra le restava mezza carta di niente: "a sinistra
+              della x c'e' dello spazio vuoto che non mi piace". E il nome era una pastiglia con
+              l'etichetta ESERCIZIO sopra, cioe' un campo da compilare che ripeteva parola per
+              parola quello che la riga diceva due centimetri piu' su: "il nome esercizio si ripete
+              due volte".
+
+              Adesso e' un titolo - lo stesso effetto del nome della scheda in cima alla pagina, che
+              e' anche lui un campo che non sembra un campo: bordo e fondo compaiono passandoci
+              sopra e mentre ci si scrive, che e' esattamente il momento in cui la domanda e' "posso
+              cambiarlo?". Il nome compare ancora due volte, ma la seconda non chiede piu' di essere
+              riempita: dice che cosa hai aperto. E la crocetta divide la riga con lui, quindi la
+              banda vuota non esiste piu'.
+            */-->
+            <div class="plan-exercise-title-row">
+                <input class="plan-exercise-title" type="text" maxlength="120" required
+                       form="plan-save" data-plan-field="exercise-name"
                        th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
                        th:attr="aria-label=#{plan.field.exercise}">
-            </label>
+                <form method="post" data-plan-draft-remove-exercise
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
+                    <button class="plan-exercise-remove delete-x orb-x" type="submit"
+                            th:attr="aria-label=#{plan.exercise.delete}">
+                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                    </button>
+                </form>
+            </div>
             <!--/*
               LA NOTA STA SOTTO AL NOME, e prima stavano affiancati - "anzi metti solo note sotto a
               nome esercizio". Mezza carta a testa vuol dire una riga sola di nota larga centottanta
