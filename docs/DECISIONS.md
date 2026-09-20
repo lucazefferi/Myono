@@ -9995,3 +9995,33 @@ e una regola vera per tutte quelle che verranno.
 bersaglio della crocetta; l'etichetta si appoggia al **fondo** della riga e non al suo centro, se no
 lascia sedici pixel d'aria fra sé e il campo che nomina — il doppio di quanta ne lascia «NOTE», e le
 due coppie si leggerebbero come due cose diverse.
+
+---
+
+## 2026-09-25 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
+
+Le carte che si ripiegano — «Volume settimanale» sulla home, «Schede palestra» — avevano due
+etichette alternate, ESPANDI e RIDUCI, su una riga tutta loro sotto al titolo. *"Togli la scritta
+espandi e allinea il simbolo al titolo"*. La parola non diceva niente che la freccia non dicesse
+già, e la riga in mezzo alla carta faceva sembrare vuoto lo spazio attorno. Il nome resta su
+`aria-label`, perché una freccia senza testo non si legge da sola: è «espandi» e basta, dato che un
+`<summary>` annuncia da sé se è aperto o chiuso.
+
+**Portarla sulla riga del titolo non si può fare nel markup**, e questa è la parte che vale la pena
+scrivere: la piega avvolge il **corpo** della carta e non il titolo — il titolo resta fuori, così
+una carta chiusa dice comunque che cos'è e il suo «?» continua a spiegarlo — e l'intestazione è già
+una piega sua, quella del «?». Metterci dentro anche questa vorrebbe dire due `<details>` annidati
+con due comandi diversi nello stesso punto. Quindi il comando resta dov'è nel documento, dove un
+lettore di schermo lo trova insieme a ciò che apre, e il foglio lo porta in alto a destra della
+carta.
+
+**Solo le pieghe nude.** «Importa una scheda» e le discipline sono pieghe anche loro, ma il titolo
+ce l'hanno dentro al `<summary>`: spostarle in alto a destra della carta le stacca dal corpo che
+aprono. Provato, e infatti finivano a cavallo della carta sopra — da cui la classe
+`card-fold-bare`, che dice esattamente quali sono quelle senza testo.
+
+**La freccia è sempre in accento.** Prendeva `currentColor`, e su «Importa una scheda» e sulle
+discipline il testo della piega è bianco perché è un titolo: la freccia lo ereditava e usciva
+grigia. *"Il simbolo espandi deve essere sempre colorato come il colore del tema"*. Su questa
+interfaccia l'accento vuol dire «si può premere», e in quelle righe la freccia è la sola cosa
+premibile.

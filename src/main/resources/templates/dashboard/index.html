@@ -321,13 +321,15 @@
         </div>
 
         <!--/* Folded and remembered, for the same reason as the chart above it. */-->
-        <details class="card-fold" data-remember="volume">
-            <summary>
-                <!--/* Due etichette, una per stato. "Una volta espanso deve diventare riduci": un
-                comando che dice "espandi" su una carta gia' aperta descrive quello che e' appena
-                successo, non quello che succede a premerlo. Il CSS ne nasconde una delle due. */-->
-                <span class="card-fold-open" th:text="#{plan.expand}">Expand</span>
-                <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
+        <details class="card-fold card-fold-bare" data-remember="volume">
+            <summary th:attr="aria-label=#{plan.expand}">
+                <!--/* SOLO IL SEGNO, e sulla riga del titolo. C'erano due etichette, una per stato -
+                ESPANDI che diventava RIDUCI - su una riga tutta loro sotto al titolo: "togli la scritta
+                espandi e allinea il simbolo al titolo". La parola non diceva niente che la freccia non
+                dicesse gia', e la riga in mezzo alla carta faceva sembrare vuoto lo spazio attorno.
+
+                Il nome resta, su aria-label: una freccia senza testo non si legge da sola. E' "espandi"
+                e basta, perche' un <summary> annuncia da se' se e' aperto o chiuso. */-->
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </summary>
 

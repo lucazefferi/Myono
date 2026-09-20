@@ -35,16 +35,20 @@ class PlanCardFoldTest {
     void theCardOpensOnATap() throws IOException {
         String card = read(CARD);
 
-        assertThat(card).contains("<details class=\"card-fold\" data-remember=");
+        assertThat(card).contains("<details class=\"card-fold card-fold-bare\" data-remember=");
         assertThat(card)
                 .as("no open attribute: closed is the state the page loads in, unless the athlete"
                         + " left it open and the browser remembers")
                 .doesNotContain("data-remember=\"plans\" open");
-        assertThat(card).contains("#{plan.expand}");
         assertThat(card)
-                .as("\"una volta espanso deve diventare riduci\": un comando dice cosa succede a"
-                        + " premerlo, non in che stato si trova")
-                .contains("#{plan.collapse}");
+                .as("il comando ha un nome anche senza testo: e' una freccia sola")
+                .contains("<summary th:attr=\"aria-label=#{plan.expand}\">");
+        assertThat(card)
+                .as("le due parole ESPANDI/RIDUCI non ci sono piu': \"togli la scritta espandi e"
+                        + " allinea il simbolo al titolo\". Un <summary> dice da se' se e' aperto,"
+                        + " e la freccia gira")
+                .doesNotContain("card-fold-open")
+                .doesNotContain("card-fold-close");
     }
 
     /** The title and its "?" stay visible, so a closed card still says what it is. */
@@ -55,7 +59,7 @@ class PlanCardFoldTest {
 
         assertThat(card.indexOf("#{plan.heading}"))
                 .as("the heading is printed before the fold opens")
-                .isLessThan(card.indexOf("<details class=\"card-fold\""));
+                .isLessThan(card.indexOf("<details class=\"card-fold card-fold-bare\""));
     }
 
     /** Everything that made the card long is inside it, the coach's paragraph included. */
@@ -63,7 +67,7 @@ class PlanCardFoldTest {
     @DisplayName("the schedules and the comment are both folded away")
     void theLongPartsAreInside() throws IOException {
         String card = read(CARD);
-        int fold = card.indexOf("<details class=\"card-fold\"");
+        int fold = card.indexOf("<details class=\"card-fold card-fold-bare\"");
         int close = card.lastIndexOf("</details>");
 
         assertThat(card.indexOf("class=\"plan-list\"")).isBetween(fold, close);

@@ -1702,6 +1702,11 @@ input[type="file"] {
   flex: 0 0 auto;
   width: 9px;
   height: 9px;
+  /* L'accento e non currentColor: su "Importa una scheda" e sulle discipline il testo della piega
+     e' bianco perche' e' un titolo, e la freccia ereditandolo usciva grigia - "il simbolo espandi
+     deve essere sempre colorato come il colore del tema". Su questa interfaccia l'accento vuol
+     dire "si puo' premere", e questa e' la sola cosa premibile della riga. */
+  color: var(--accent-text);
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg) translateY(-3px);
@@ -1715,6 +1720,32 @@ input[type="file"] {
    Prima dell'etichetta, non spinto a destra: adesso e' la riga intera ad andare a destra, e un
    margin-left: auto qui dentro la riaprirebbe da un lato all'altro della carta. */
 .card-fold-count { order: -1; color: var(--mut); }
+
+/* ---------- il segno della piega sta sulla riga del titolo ----------
+
+   La piega avvolge il CORPO della carta e non il titolo - il titolo resta fuori, cosi' una carta
+   chiusa dice comunque che cos'e' e il suo "?" continua a spiegarlo. Il comando quindi nasceva
+   sulla riga sotto, e con l'etichetta tolta restava una freccia sola in mezzo a una fascia vuota:
+   "togli la scritta espandi e allinea il simbolo al titolo".
+
+   Portarla sulla riga del titolo vorrebbe dire metterla dentro all'intestazione, che pero' e' gia'
+   una piega sua (il "?"): due <details> annidati con due comandi diversi nello stesso punto. Quindi
+   resta dov'e' nel documento - dove un lettore di schermo la trova insieme a cio' che apre - e il
+   foglio la porta in alto a destra della carta, che e' dove la riga del titolo finisce.
+
+   L'altezza minima di 44 pixel resta: e' il bersaglio del dito, e da qui in poi e' anche l'unica
+   cosa che tiene la freccia lontana dal bordo. */
+/* Solo le pieghe NUDE, cioe' quelle il cui summary contiene il solo segno: "Importa una scheda" e
+   le discipline sono pieghe anche loro, ma il titolo ce l'hanno dentro, e spostarle in alto a
+   destra della carta le staccherebbe dal corpo che aprono - e infatti, provato, finivano a
+   cavallo della carta sopra. */
+.card:has(> .card-fold-bare) { position: relative; }
+.card-fold-bare > summary {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+}
 
 /*
   ---------- the last seven days ----------
