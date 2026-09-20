@@ -53,12 +53,35 @@ public class WorkoutExerciseLog {
     @Column(name = "plan_exercise_id")
     private UUID planExerciseId;
 
+    /**
+     * Com'è nata questa riga: aggiunta in palestra, o copiata dalla scheda quando la seduta è
+     * partita.
+     *
+     * <p><b>Un fatto suo e non più una deduzione.</b> Si leggeva da {@code planExerciseId == null},
+     * e le due cose coincidono solo finché l'atleta non decide di tenere l'esercizio anche nella
+     * scheda: lì la riga viene collegata alla voce nuova del piano — è così che non le viene
+     * richiesto una seconda volta — e da quel momento lo storico la rileggeva come un esercizio
+     * previsto. Il segno che si voleva vedere spariva proprio rispondendo «sì».
+     */
+    @Column(name = "added_during_session", nullable = false)
+    private boolean addedDuringSession;
+
     @Column(name = "position", nullable = false)
     private short position;
 
     @Column(name = "exercise_name", nullable = false, length = 120)
     private String exerciseName;
 
+    /**
+     * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
+     *
+     * <p>Il campo per scriverla è stato tolto dalla schermata dell'allenamento — <i>"togli la
+     * possibilità di aggiungere una serie mentre la scheda è in esecuzione e la nota"</i> — e con
+     * lui l'endpoint e il metodo che ci scriveva. La colonna resta, e resta piena: quello che era
+     * già stato scritto si continua a leggere nello storico e lo legge il coach
+     * ({@code GymCoachPrompt}, e il riassunto della seduta). Cancellarla perché non se ne scrivono
+     * di nuove vorrebbe dire far sparire quello che l'atleta aveva detto.
+     */
     @Column(name = "note", length = 500)
     private String note;
 
@@ -67,7 +90,7 @@ public class WorkoutExerciseLog {
 
     /**
      * How much the coach raised this exercise's load when the workout started, or null when it did
-     * not. Non-null is what draws the 💪+ badge; {@link #coachRaiseConfirmed} says whether the
+     * not. Non-null is what draws the "sali di carico" badge — la freccia accanto al nome; {@link #coachRaiseConfirmed} says whether the
      * athlete has answered the confirmation yet.
      */
     @Column(name = "coach_raise_step_kg", precision = 4, scale = 1)
@@ -107,6 +130,9 @@ public class WorkoutExerciseLog {
         this.id = id;
         this.session = session;
         this.planExerciseId = planExerciseId;
+        // Nasce dal piano o nasce in palestra, e non cambia piu': quello che cambia e' il
+        // collegamento, il giorno che l'atleta decide di tenerla.
+        this.addedDuringSession = planExerciseId == null;
         this.position = position;
         this.exerciseName = exerciseName;
     }
@@ -139,24 +165,36 @@ public class WorkoutExerciseLog {
         return sets.stream().filter(s -> s.getId().equals(setLogId)).findFirst();
     }
 
+    /**
+     * Scrive la nota dell'atleta su questo esercizio.
+     *
+     * <p>Il campo che la scriveva era stato tolto dalla schermata dell'allenamento, e la colonna
+     * era rimasta perché quello che c'era scritto si legge ancora — nello storico e in due prompt
+     * del coach. Una colonna che si legge e non si scrive è metà di una funzione: <i>"se adibisce
+     * la colonna per le note esercizio ci deve essere anche il campo a front-end"</i>.
+     */
+    public void updateNote(String note) {
+        this.note = note;
+    }
+
     /** Whether any set of this exercise was actually done differently from what was planned. */
     public boolean hasDeviation() {
         return sets.stream().anyMatch(WorkoutSetLog::isDeviated);
     }
 
-    public void updateNote(String note) {
-        this.note = note;
-    }
-
     /**
-     * Whether this exercise was added during the workout rather than copied from the schedule.
+     * Se questo esercizio è stato aggiunto durante l'allenamento invece che copiato dalla scheda.
      *
-     * <p>The schedule link is the whole distinction: what came from the plan can be compared with the
-     * plan and written back to it, and what did not cannot. It is also what the prompt at the end
-     * reads — an added exercise is offered for keeping, a planned one is already kept.
+     * <p>È come si è nati, e non cambia più: lo storico lo dice anche su un esercizio che poi è
+     * stato tenuto nella scheda — <i>"ovviamente nello storico devo vedere che era un esercizio
+     * aggiunto durante l'allenamento"</i>.
+     *
+     * <p>Da non confondere con {@link #getPlanExerciseId()}, che è l'altra domanda: <b>questa riga
+     * è collegata a una voce della scheda?</b> Quella decide chi viene offerto per essere tenuto
+     * alla fine e di chi si riscrivono i valori nel piano; questa decide solo cosa si legge.
      */
     public boolean isAddedDuringSession() {
-        return planExerciseId == null;
+        return addedDuringSession;
     }
 
     public UUID getPlanExerciseId() {

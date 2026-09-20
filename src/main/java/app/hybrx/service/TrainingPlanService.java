@@ -147,6 +147,9 @@ public class TrainingPlanService {
 
         TrainingPlan plan =
                 new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", 120));
+        // La spiegazione arriva solo dalla creazione guidata, quando e' stata Hybrx a scrivere la
+        // scheda: sulle altre strade il campo non esiste nemmeno nel modulo, e resta null.
+        plan.setSummary(clean(form.getSummary(), null, 500));
         int addedExercises = 0;
 
         for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
@@ -259,33 +262,41 @@ public class TrainingPlanService {
     }
 
     /**
-     * Adds an exercise and, when asked, its empty serie in the same write.
+     * Aggiunge un esercizio alla scheda: «Nuovo esercizio», con dentro una serie vuota.
      *
-     * <p>The count is clamped rather than refused. It arrives from a number field that a browser
-     * will happily let somebody type 900 into, and the honest answer to "900 serie" is the twelve
-     * this schedule allows, not an error page over a field nobody meant to abuse.
+     * <p>Prendeva nome, note e le serie gia' composte, perche' il comando apriva un modulo da
+     * compilare. Adesso crea e basta — <i>"aggiungi esercizio deve creare direttamente una nuova
+     * card con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i> — e tutto
+     * quello che c'era in quel modulo si scrive aprendo la carta, dove lo si corregge comunque.
      *
-     * <p>The serie are created completely blank — no reps, no load, and no rest either. The rest was
-     * filled in from the textbook here, and it is what made the first version of this useless: three
-     * rows reading "1  90s", "2  90s", "3  90s", with nothing to fill in and nothing that had been
-     * asked for. A blank set is drawn by the builder as its own three fields, which is the point of
-     * choosing a number in the first place — see {@link app.hybrx.dto.PlanSetView#isVirgin()}.
+     * <p><b>Restituisce l'id della carta creata</b>, che e' come la pagina sa quale aprire: "e la
+     * card deve essere aperta". Deciso dal server e non dallo script, quindi vale anche senza
+     * JavaScript - dove la risposta e' un redirect con l'ancora su quella stessa carta.
      *
-     * <p>The textbook rest still arrives, at the save: {@code saveAll} fills it in for any set left
-     * without one, reading the reps that have by then been typed. Which is the better moment for it
-     * — a rest guessed from reps nobody has written yet is a guess about nothing.
-     *
-     * @param sets how many blank serie to open, or null for none
+     * <p><b>Una serie vuota e non zero.</b> Un esercizio senza serie e' una carta che non dice
+     * niente e su cui il primo gesto e' sempre lo stesso: aggiungere la riga. Vuota perche' i numeri
+     * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
+     * scheda appena nata.
      */
+    /**
+     * Il nome con cui nasce una carta senza nome, qui e nella seduta in corso.
+     *
+     * <p>«Nuovo esercizio» e non «Esercizio»: non è più solo il ripiego di un nome lasciato in
+     * bianco, è il nome con cui una carta <b>nasce</b> — e una carta che si chiama «Esercizio» non
+     * dice a chi la guarda che tocca a lui darle un nome.
+     *
+     * <p>Pubblica perché la stessa carta si crea da due schermate, il costruttore e l'allenamento
+     * in corso, e da quando i due comandi fanno la stessa cosa devono anche dire la stessa cosa:
+     * due costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
+     */
+    public static final String NEW_EXERCISE_NAME = "Nuovo esercizio";
+
     @Transactional
-    public void addExercise(UUID userId, UUID planId, String name, String notes, Integer sets) {
-        int wanted = sets == null ? 0 : Math.max(0, Math.min(sets, MAX_SETS_PER_EXERCISE));
-        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
-            TrainingPlanExercise added = plan.addExercise(ids.newId(),
-                    exerciseName(name), clean(notes, null, 300));
-            for (int i = 0; i < wanted; i++) {
-                added.addSet(ids.newId(), null, null, null);
-            }
+    public java.util.Optional<UUID> addExercise(UUID userId, UUID planId) {
+        return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            TrainingPlanExercise added = plan.addExercise(ids.newId(), exerciseName(null), null);
+            added.addSet(ids.newId(), null, null, null);
+            return added.getId();
         });
     }
 
@@ -692,7 +703,11 @@ public class TrainingPlanService {
      * history. A capital that exists only in a stylesheet is absent from both.
      */
     private static String exerciseName(String value) {
-        String cleaned = clean(value, "Esercizio", 120);
+        // Gli spazi bianchi si incollano in uno solo, a capo compresi: il nome si scrive in un
+        // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
+        // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.
+        String oneLine = value == null ? null : value.replaceAll("\\s+", " ");
+        String cleaned = clean(oneLine, NEW_EXERCISE_NAME, 120);
         if (cleaned.isEmpty() || Character.isUpperCase(cleaned.charAt(0))) {
             return cleaned;
         }
@@ -715,7 +730,7 @@ public class TrainingPlanService {
     }
 
     private static TrainingPlanView toView(TrainingPlan plan) {
-        return new TrainingPlanView(plan.getId(), plan.getName(),
+        return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
                 plan.totalSets(), plan.getUpdatedAt());
     }

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/*
+  ---------- il foglio del trend carichi ----------
+
+  "Aggiungi per ogni esercizio una voce «trend carichi» che apre un grafico con l'andamento dei
+  carichi nelle sedute, per vedere incrementi nel tempo."
+
+  Arriva su richiesta dentro #trend-slot, che sta una volta sola in fondo alla pagina: una seduta da
+  otto esercizi vorrebbe dire otto fogli nel markup per l'unico che forse verra' aperto.
+
+  Il numero di ogni seduta e' la SERIE PIU' PESANTE, e le ripetizioni stanno accanto in elenco: 70
+  per 3 dopo 65 per 8 e' un punto piu' in alto e quasi mai un progresso, e senza le ripetizioni il
+  grafico lo racconterebbe come una salita.
+*/-->
+<dialog th:fragment="sheet" class="trend-dialog checkin-dialog" data-trend-sheet
+        th:attr="aria-label=#{trend.title}">
+    <div class="plan-edit-sheet checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="${trend.exerciseName()}">Panca piana</p>
+                <h2 th:text="#{trend.title}">Trend carichi</h2>
+            </div>
+            <button class="orb-x" type="button" data-trend-close
+                    th:attr="aria-label=#{plan.editClose}">
+                <span class="orb-x-mark" aria-hidden="true">&times;</span>
+            </button>
+        </header>
+
+        <!--/* Senza due sedute con un carico segnato non c'e' un andamento: si dice, invece di
+             aprire un foglio vuoto o di non aprirlo affatto. Una funzione che non compare e' una
+             funzione che non c'e'; una che dice cosa le manca e' una che aspetta. */-->
+        <p class="muted trend-empty" th:unless="${trend.hasTrend()}"
+           th:text="#{trend.empty}">Two sessions with a load are needed.</p>
+
+        <th:block th:if="${trend.hasTrend()}">
+        <p class="trend-head">
+            <span class="trend-now"
+                  th:text="#{trend.kg(${trend.latest().kgLabel(#locale)})}">70 kg</span>
+            <span class="trend-delta" th:if="${trend.isUp()}"
+                  th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">+10 kg</span>
+            <span class="trend-delta is-down" th:if="${trend.isDown()}"
+                  th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">-5 kg</span>
+            <span class="trend-since"
+                  th:text="#{trend.since(${trend.first().dayLabel(#locale)})}">dal 4 ago</span>
+        </p>
+
+        <!--/* Le righe dell'asse, la curva, i pallini. La geometria arriva gia' calcolata: una
+             vista che fa i conti nel template e' una vista che fa il lavoro del controller, e un
+             numero sbagliato li' dentro non lo vede nessuno finche' non si guarda il disegno. */-->
+        <svg class="trend-chart" viewBox="0 0 320 108" role="img"
+             th:attr="aria-label=#{trend.chartLabel(${trend.exerciseName()},
+                                                    ${trend.first().kgLabel(#locale)},
+                                                    ${trend.latest().kgLabel(#locale)})}">
+            <g th:each="rule : ${trend.grid(#locale)}">
+                <line class="trend-grid" x1="36" x2="300"
+                      th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
+                      th:attr="y=${rule.y()}" th:text="${rule.kgLabel()}">70</text>
+            </g>
+            <path class="trend-line" fill="none" th:attr="d=${trend.path()}"/>
+            <circle class="trend-dot" r="4" th:each="dot : ${trend.dots()}"
+                    th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+            <circle class="trend-dot is-last" r="4"
+                    th:attr="cx=${trend.lastDot().x()}, cy=${trend.lastDot().y()}"/>
+        </svg>
+        <p class="trend-span">
+            <span th:text="${trend.first().dayLabel(#locale)}">4 ago</span>
+            <span th:text="${trend.latest().dayLabel(#locale)}">20 set</span>
+        </p>
+
+        <p class="muted trend-what" th:text="#{trend.what}">
+            The heaviest set of each session, with its reps.
+        </p>
+
+        <ul class="trend-rows">
+            <li class="trend-row" th:each="seduta : ${trend.newestFirst()}">
+                <span class="trend-row-when" th:text="${seduta.dayLabel(#locale)}">20 set</span>
+                <span>
+                    <span class="trend-row-kg"
+                          th:text="#{trend.kg(${seduta.kgLabel(#locale)})}">70 kg</span>
+                    <span class="trend-row-reps" th:if="${seduta.reps() != null}"
+                          th:text="'&times; ' + ${seduta.reps()}">&times; 8</span>
+                </span>
+            </li>
+        </ul>
+        </th:block>
+    </div>
+</dialog>
+
+<!--/* Niente da mostrare: la scritta che apre il foglio compare solo dove un andamento c'e', quindi
+     questo e' il caso della pagina lasciata aperta mentre la seduta cambiava sotto. Uno slot vuoto
+     non apre niente, che e' meglio di un foglio che dice "niente". */-->
+<th:block th:fragment="nothing"></th:block>
+
+</body>
+</html>

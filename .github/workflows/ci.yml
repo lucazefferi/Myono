@@ -13,6 +13,12 @@ on:
   pull_request:
     branches: ["main"]
 
+# The token this workflow runs with can read the repository and nothing else. Without this block it
+# inherits the organisation default, which may be read-and-write - for the whole duration of a
+# build that executes third-party plugins and tests. Security audit of September 2026, M-11.
+permissions:
+  contents: read
+
 # Cancel superseded runs on the same branch instead of paying for both.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -25,6 +31,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Nothing here pushes, so the token has no business staying in .git/config for everything
+          # that runs afterwards to read.
+          persist-credentials: false
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -37,7 +47,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p target
-          mvn -B verify 2>&1 | tee target/build.log
+          # -C: a checksum mismatch on a downloaded artifact fails the build instead of warning.
+          mvn -B -C verify 2>&1 | tee target/build.log
 
       - name: Publish test reports
         if: always()

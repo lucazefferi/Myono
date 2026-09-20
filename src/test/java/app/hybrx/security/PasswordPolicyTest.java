@@ -56,6 +56,24 @@ class PasswordPolicyTest {
         assertThat(policy.validate(tooLong).messageKey()).isEqualTo("password.too-long");
     }
 
+    /**
+     * <b>The ceiling is 72 bytes, not 72 characters.</b> BCrypt hashes the first 72 bytes of UTF-8
+     * and ignores the rest; the old check counted characters, so a 72-character passphrase full of
+     * accents (~90 bytes) passed validation and then worked typed half-way. Security audit of
+     * September 2026, B-2.
+     */
+    @Test
+    @DisplayName("counts bytes like BCrypt does, so an accented passphrase cannot outrun the hash")
+    void countsBytesNotCharacters() {
+        String accented = "\u00e8".repeat(40); // 40 characters, 80 bytes in UTF-8
+
+        assertThat(accented.length()).isLessThan(72);
+        assertThat(policy.validate(accented).messageKey()).isEqualTo("password.too-long");
+        assertThat(policy.validate("\u00e8".repeat(36)).valid())
+                .as("36 accented characters are exactly 72 bytes, which BCrypt hashes whole")
+                .isTrue();
+    }
+
     @ParameterizedTest
     // All at least 10 characters, so they pass the length check and can only be caught by the
     // blocklist - otherwise the test would pass for the wrong reason.

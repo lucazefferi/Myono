@@ -128,6 +128,25 @@ public class StravaEventQueue {
                 Timestamp.from(cutoff));
     }
 
+    /**
+     * Drops the PENDING receipts of athletes who no longer have a connection.
+     *
+     * <p>A PENDING row is work, and work is never removed by age - but work for an athlete whose
+     * connection is gone can never be done: the poller finds no connection and leaves the row, so
+     * it stays for ever, carrying a public Strava id and the timestamps of when that person moved.
+     * Security audit of September 2026, M-3: the account-deletion path now forgets these rows too,
+     * and this is the sweep for whatever was left behind before it did.
+     */
+    public int purgeOrphanedPending() {
+        return jdbc.update("""
+                DELETE FROM provider_events e
+                 WHERE e.status = 'PENDING'
+                   AND NOT EXISTS (SELECT 1 FROM provider_connections c
+                                    WHERE c.provider = e.provider
+                                      AND c.provider_user_id = e.provider_user_id)
+                """);
+    }
+
     /** How many events are waiting, for the metric that says whether the queue is keeping up. */
     public long pending() {
         Long waiting = jdbc.queryForObject(

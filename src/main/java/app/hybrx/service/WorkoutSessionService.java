@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.LoadPoint;
+import app.hybrx.dto.LoadSet;
+import app.hybrx.dto.LoadTrendView;
 import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.SetFields;
@@ -80,6 +83,21 @@ public class WorkoutSessionService {
     private static final int PROGRESSION_WINDOW = 20;
 
     /**
+     * Quante sedute disegna un andamento: una dozzina e' cio' che si legge su una miniatura larga
+     * cento pixel e su un grafico da telefono. Il resto della storia non si perde - semplicemente
+     * non e' la domanda, che e' "per vedere incrementi nel tempo".
+     */
+    private static final int TREND_SESSIONS = 12;
+
+    /**
+     * Il tetto di righe che una lettura del trend porta a casa, ed e' un'altra cosa da
+     * {@link #TREND_SESSIONS}: una riga e' una coppia (esercizio, seduta), quindi una scheda da
+     * otto esercizi ne produce otto per seduta. Duecento coprono la finestra con abbondanza, e sono
+     * il motivo per cui una scheda usata per due anni non fa una lettura che cresce con gli anni.
+     */
+    private static final int TREND_ROWS = 200;
+
+    /**
      * How many exercises one workout may hold, planned and added together.
      *
      * <p>Thirty is a long session nobody trains past. Like the ceilings above it is not a product
@@ -102,6 +120,12 @@ public class WorkoutSessionService {
     private final TransactionTemplate transactions;
     private final LoadProgression progression;
     private final SelfReportNotes selfReports;
+    /**
+     * Il check-up dell'atleta, letto per una cosa sola: trattenere il consiglio di salire di
+     * carico quando ha dichiarato di essere stanco o indolenzito. Vedi
+     * {@link LoadProgression#tooTiredToProgress}.
+     */
+    private final DailyCheckInService checkIns;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -112,7 +136,8 @@ public class WorkoutSessionService {
             AthleteClock clock,
             TransactionTemplate transactions,
             LoadProgression progression,
-            SelfReportNotes selfReports) {
+            SelfReportNotes selfReports,
+            DailyCheckInService checkIns) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -122,6 +147,7 @@ public class WorkoutSessionService {
         this.transactions = transactions;
         this.progression = progression;
         this.selfReports = selfReports;
+        this.checkIns = checkIns;
     }
 
     /**
@@ -248,7 +274,7 @@ public class WorkoutSessionService {
             exercise.getSets().forEach(set ->
                     exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
-            // exercise so the tracker draws the 💪+ badge, and leave it awaiting the athlete's
+            // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
             // "Esegui" stays instant.
             exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
@@ -399,60 +425,45 @@ public class WorkoutSessionService {
         });
     }
 
-    /** Saves the athlete's free-text note for one exercise. No-op once the workout is finished. */
-    @Transactional
-    public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
-        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> exercise.updateNote(clean(note, 500)));
-    }
 
     /**
-     * Adds an exercise the schedule did not have, mid-workout.
+     * Aggiunge un esercizio alla seduta in corso: «Nuovo esercizio», con dentro una serie vuota.
      *
-     * <p>Asked for by Davide: the rack you wanted was taken, or you felt like one more, and until now
-     * the only way to record it was to stop, edit the schedule, and start the workout again — losing
-     * everything already ticked off. An exercise added here carries no {@code planExerciseId}, which
-     * is what marks it as belonging to this session rather than to the schedule, and is what
-     * {@link #adoptIntoPlan} later reads to offer it for keeping.
+     * <p>Chiesto da Davide: il rack era occupato, o ce n'era ancora uno dentro, e l'unico modo di
+     * segnarlo era fermarsi, modificare la scheda e ricominciare — perdendo tutto lo spuntato.
      *
-     * <p>No sets: the athlete adds them as they go, which is how an unplanned exercise actually
-     * happens — you do a set, then decide whether there is another one in you.
+     * <p><b>Lo stesso gesto del costruttore di schede</b>, e non una cosa che gli assomiglia:
+     * <i>"la funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio quando
+     * stai creando la scheda, identico"</i>. Qui si passava per un modulo — nome, le serie composte
+     * riga per riga, un invio — mentre lì il comando crea la carta e basta, e la si corregge dove
+     * si corregge tutto il resto. Due posti in cui si scrive un esercizio, diversi fra loro, erano
+     * due cose da imparare per fare la stessa cosa.
+     *
+     * <p>Il nome è {@link TrainingPlanService#NEW_EXERCISE_NAME}, condiviso e non ricopiato: una
+     * carta che nasce in palestra e una che nasce sulla scheda si devono chiamare uguale, e due
+     * costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
+     *
+     * <p>La serie arriva <b>non spuntata</b> e con le colonne del piano vuote: i numeri sono quello
+     * che si sta per fare, la spunta la mette l'atleta quando la serie è andata, e un esercizio che
+     * la scheda non nomina non ha un piano da cui discostarsi.
+     *
+     * <p>Se tenerlo nella scheda non si decide qui: lo chiede il cartello di fine allenamento, che
+     * li offre tutti insieme.
      *
      * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
      *         already holds as many exercises as one workout may
      */
     @Transactional
-    public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name) {
-        String cleanName = clean(name, 120);
-        if (cleanName == null) {
-            return Optional.empty();
-        }
+    public Optional<UUID> addExercise(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .filter(session -> session.getExercises().size() < MAX_EXERCISES_PER_SESSION)
-                .map(session -> session.addExercise(ids.newId(), null, cleanName).getId());
-    }
-
-    /**
-     * Adds one set under an exercise, mid-workout.
-     *
-     * <p>For the exercises added above, and for a planned one where the athlete got a fourth set out
-     * of themselves. Both cases are the same write.
-     *
-     * <p>The planned columns stay empty on purpose. They are what {@code isDeviated} compares
-     * against, and a set nobody planned cannot deviate from a plan — seeding them from what was just
-     * done would make every added set read as "exactly as planned", which is the opposite of true.
-     */
-    @Transactional
-    public void addSet(UUID userId, UUID sessionId, UUID exerciseLogId,
-            String reps, BigDecimal weightKg, Short restSeconds) {
-        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
-            if (exercise.getSets().size() >= MAX_SETS_PER_EXERCISE) {
-                return;
-            }
-            exercise.addUnplannedSet(ids.newId(), clean(reps, 20), weightKg, restSeconds)
-                    // Ticked by construction: it is being written down because it was done.
-                    .toggle();
-        });
+                .map(session -> {
+                    WorkoutExerciseLog added = session.addExercise(ids.newId(), null,
+                            TrainingPlanService.NEW_EXERCISE_NAME);
+                    added.addUnplannedSet(ids.newId(), null, null, null);
+                    return added.getId();
+                });
     }
 
     /**
@@ -482,6 +493,159 @@ public class WorkoutSessionService {
     }
 
     /**
+     * L'andamento dei carichi di ogni esercizio di una seduta: una lettura sola per tutta la
+     * schermata.
+     *
+     * <p><i>"Aggiungi per ogni esercizio una voce trend carichi... per vedere incrementi nel
+     * tempo."</i> Nella carta di ogni esercizio c'è una miniatura, e una miniatura per esercizio
+     * fatta con una lettura per esercizio è la forma che arriva in produzione e muore all'ottava
+     * carta. Il database raggruppa una volta per tutti.
+     *
+     * <p>La mappa è per id della riga della seduta e non per voce della scheda, perché è quello che
+     * la pagina ha in mano mentre disegna.
+     *
+     * @return una voce per ogni esercizio che ha almeno due sedute alle spalle; gli altri non
+     *         compaiono, perché un andamento con un punto solo non è un andamento
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, LoadTrendView> loadTrends(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getPlanId() != null)
+                .map(session -> {
+                    java.time.ZoneId zone = clock.zoneOf(userId);
+                    Map<UUID, List<LoadPoint>> perVoce = sessions
+                            .loadTrendOfPlan(userId, session.getPlanId(),
+                                    PageRequest.of(0, TREND_ROWS))
+                            .stream()
+                            .collect(java.util.stream.Collectors.groupingBy(LoadPoint::planExerciseId));
+                    Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
+                    for (WorkoutExerciseLog exercise : session.getExercises()) {
+                        List<LoadPoint> punti = perVoce.get(exercise.getPlanExerciseId());
+                        if (punti == null) {
+                            continue;
+                        }
+                        List<LoadTrendView.Session> sedute = punti.stream()
+                                // Dal database arrivano dalla piu' recente: il grafico legge
+                                // dall'inizio, e la finestra si taglia dalla parte vecchia.
+                                .sorted(java.util.Comparator.comparing(LoadPoint::when))
+                                .skip(Math.max(0, punti.size() - TREND_SESSIONS))
+                                .map(punto -> new LoadTrendView.Session(
+                                        java.time.LocalDate.ofInstant(punto.when(), zone),
+                                        punto.kg(), null))
+                                .toList();
+                        LoadTrendView trend = new LoadTrendView(exercise.getExerciseName(), sedute);
+                        if (trend.hasTrend()) {
+                            trends.put(exercise.getId(), trend);
+                        }
+                    }
+                    return trends;
+                })
+                .orElseGet(Map::of);
+    }
+
+    /**
+     * Gli andamenti di una scheda, per voce di scheda: quello che serve alla pagina della scheda e
+     * al foglio «Modifica scheda».
+     *
+     * <p><i>"Devo poter vedere il trend anche in modifica scheda e storico."</i> È la stessa
+     * lettura che fa la schermata dell'allenamento — un {@code GROUP BY} solo per tutti gli
+     * esercizi — cambia solo la chiave: lì la riga della seduta, qui la voce della scheda, perché è
+     * quello che le due pagine hanno in mano mentre disegnano.
+     *
+     * @return una voce per ogni esercizio con almeno due sedute alle spalle
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, LoadTrendView> loadTrendsOfPlan(UUID userId, UUID planId,
+            Map<UUID, String> nomiPerVoce) {
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        Map<UUID, List<LoadPoint>> perVoce = sessions
+                .loadTrendOfPlan(userId, planId, PageRequest.of(0, TREND_ROWS))
+                .stream()
+                .collect(java.util.stream.Collectors.groupingBy(LoadPoint::planExerciseId));
+
+        Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
+        perVoce.forEach((planExerciseId, punti) -> {
+            String nome = nomiPerVoce.get(planExerciseId);
+            if (nome == null) {
+                return;
+            }
+            List<LoadTrendView.Session> sedute = punti.stream()
+                    .sorted(java.util.Comparator.comparing(LoadPoint::when))
+                    .skip(Math.max(0, punti.size() - TREND_SESSIONS))
+                    .map(punto -> new LoadTrendView.Session(
+                            java.time.LocalDate.ofInstant(punto.when(), zone), punto.kg(), null))
+                    .toList();
+            LoadTrendView trend = new LoadTrendView(nome, sedute);
+            if (trend.hasTrend()) {
+                trends.put(planExerciseId, trend);
+            }
+        });
+        return trends;
+    }
+
+    /**
+     * L'andamento di una voce di scheda, con le ripetizioni: il foglio aperto dalla scheda.
+     *
+     * <p>Lo stesso di quello aperto dalla seduta, per lo stesso esercizio — è la stessa voce di
+     * scheda a identificarlo — ed è il motivo per cui il conto sta in un posto solo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LoadTrendView> loadTrendOfPlanExercise(UUID userId, UUID planId,
+            UUID planExerciseId) {
+        return plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.getExercises().stream()
+                        .filter(exercise -> exercise.getId().equals(planExerciseId))
+                        .findFirst())
+                .map(exercise -> conStorico(userId, exercise.getId(), exercise.getName()));
+    }
+
+    /**
+     * Lo stesso andamento per un esercizio solo, con le ripetizioni di ogni serie più pesante: è il
+     * foglio che si apre dalla scritta sotto la carta.
+     *
+     * <p>Qui le ripetizioni servono, quindi il massimo non lo può fare il database: la riga che
+     * conta è la serie più pesante <i>con le sue ripetizioni</i>, e quale sia si decide qui. Senza,
+     * il grafico racconterebbe salite che non ci sono state — 70 kg per 3 dopo 65 per 8 è un punto
+     * più in alto e quasi mai un progresso.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LoadTrendView> loadTrend(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .flatMap(session -> session.exercise(exerciseLogId))
+                .map(exercise -> {
+                    // Un esercizio aggiunto in palestra non ha una voce di scheda, quindi non ha un
+                    // prima con cui confrontarsi: il foglio si apre lo stesso e lo dice, invece di
+                    // non aprirsi - "falla comparire sempre con quel messaggio".
+                    if (exercise.getPlanExerciseId() == null) {
+                        return new LoadTrendView(exercise.getExerciseName(), List.of());
+                    }
+                    return conStorico(userId, exercise.getPlanExerciseId(),
+                            exercise.getExerciseName());
+                });
+    }
+
+    /** Le sedute di un esercizio che la scheda nomina, con la serie più pesante di ognuna. */
+    private LoadTrendView conStorico(UUID userId, UUID planExerciseId, String nome) {
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        Map<java.time.LocalDate, LoadSet> piuPesante = new java.util.LinkedHashMap<>();
+        for (LoadSet riga : sessions.loadHistoryOfExercise(userId,
+                planExerciseId, PageRequest.of(0, TREND_ROWS))) {
+            java.time.LocalDate giorno = java.time.LocalDate.ofInstant(riga.when(), zone);
+            LoadSet tenuta = piuPesante.get(giorno);
+            if (tenuta == null || riga.kg().compareTo(tenuta.kg()) > 0) {
+                piuPesante.put(giorno, riga);
+            }
+        }
+        List<LoadTrendView.Session> sedute = piuPesante.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .skip(Math.max(0, piuPesante.size() - TREND_SESSIONS))
+                .map(voce -> new LoadTrendView.Session(voce.getKey(),
+                        voce.getValue().kg(), voce.getValue().reps()))
+                .toList();
+        return new LoadTrendView(nome, sedute);
+    }
+
+    /**
      * Asks the coach to comment on one exercise's deviations, and caches the answer.
      *
      * <p>The entity is read and converted into an immutable prompt string inside a short transaction.
@@ -492,27 +656,24 @@ public class WorkoutSessionService {
      * @return the comment, or empty when the exercise does not belong to this session
      */
     public Optional<GymCoachReply> requestExerciseFeedback(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        ExerciseFeedbackSnapshot snapshot = transactions.execute(status ->
+        String context = transactions.execute(status ->
                 sessions.findByIdAndUserId(sessionId, userId)
                         .flatMap(session -> session.exercise(exerciseLogId))
-                        .map(exercise -> exercise.hasDeviation()
-                                ? new ExerciseFeedbackSnapshot(true, coach.exerciseContext(exercise))
-                                : new ExerciseFeedbackSnapshot(false, null))
+                        .map(coach::exerciseContext)
                         .orElse(null));
-        if (snapshot == null) {
+        if (context == null) {
             return Optional.empty();
         }
-        if (!snapshot.hasDeviation()) {
-            return Optional.of(GymCoachReply.unavailable("gym.error.noDeviation"));
-        }
 
-        GymCoachReply reply = coach.exerciseFeedback(userId, snapshot.context());
+        GymCoachReply reply = coach.exerciseFeedback(userId, context);
         if (reply.isAnswered()) {
+            // Riletto e riconfrontato: fra la fotografia e la risposta l'atleta puo' aver spuntato
+            // un'altra serie, e scrivere sotto un esercizio un commento su numeri che non sono piu'
+            // quelli e' peggio che non averlo.
             transactions.executeWithoutResult(status ->
                     sessions.findByIdAndUserId(sessionId, userId)
                             .flatMap(session -> session.exercise(exerciseLogId))
-                            .filter(WorkoutExerciseLog::hasDeviation)
-                            .filter(exercise -> snapshot.context().equals(coach.exerciseContext(exercise)))
+                            .filter(exercise -> context.equals(coach.exerciseContext(exercise)))
                             .ifPresent(exercise -> exercise.recordFeedback(reply.safeHtml())));
         }
         return Optional.of(reply);
@@ -616,8 +777,6 @@ public class WorkoutSessionService {
         return Optional.of(reply);
     }
 
-    private record ExerciseFeedbackSnapshot(boolean hasDeviation, String context) {}
-
     private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context) {
         static FinishSnapshot finished(String summary) {
             return new FinishSnapshot(true, summary, null);
@@ -711,10 +870,20 @@ public class WorkoutSessionService {
                     .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
                             userId, plan.getId(), PageRequest.of(0, PROGRESSION_WINDOW)));
             java.util.Collections.reverse(runs);
-            List<Map<UUID, BigDecimal>> loadsPerSession = runs.stream()
-                    .map(WorkoutSessionService::workingLoads)
+            List<Map<UUID, LoadProgression.Run>> storia = runs.stream()
+                    .map(WorkoutSessionService::comeEAndata)
                     .toList();
-            Map<UUID, BigDecimal> due = progression.suggestions(loadsPerSession);
+            // Il veto del check-up: il consiglio si trattiene quando l'atleta ha dichiarato di
+            // essere stanco o indolenzito. Il piu' recente entro due giorni, che e' la lettura
+            // vicina a questo allenamento - piu' vecchia di cosi' parla di un'altra settimana.
+            boolean trattenuto = checkIns.recent(userId)
+                    .map(oggi -> LoadProgression.tooTiredToProgress(
+                            oggi.fatigueLevel(), oggi.sorenessLevel()))
+                    // Nessun check-up recente non e' un veto: non sapere come sta l'atleta non e'
+                    // la stessa cosa che saperlo stanco, e trattenere per assenza vorrebbe dire
+                    // non consigliare mai a chi il check-up non lo compila.
+                    .orElse(false);
+            Map<UUID, BigDecimal> due = progression.suggestions(storia, trattenuto);
             // Every exercise gets the current verdict: a fresh step where one is due, and a cleared
             // step where the athlete has just caught up, so a stale "go heavier" never lingers.
             plan.getExercises().forEach(exercise ->
@@ -723,24 +892,84 @@ public class WorkoutSessionService {
     }
 
     /**
-     * The working load each exercise carried in one session, keyed by the schedule exercise it came
-     * from: the heaviest set actually ticked off, or the heaviest planned when nothing was ticked.
-     * Exercises added during the session, or with no weight, are left out — there is no schedule
-     * entry to progress and nothing to compare across runs.
+     * Com'è andato ogni esercizio in una seduta, per voce di scheda: il carico portato, e se le
+     * ripetizioni previste sono state chiuse tutte.
+     *
+     * <p>Gli esercizi aggiunti in palestra restano fuori — non c'è una voce di scheda da far
+     * progredire, e niente con cui confrontarli da una volta all'altra.
+     *
+     * <p>Il carico è la serie più pesante <b>spuntata</b>, o la più pesante prevista quando non è
+     * stato spuntato niente: serve solo a misurare i salti passati, e una seduta non eseguita non
+     * porta comunque nessun consiglio, perché le ripetizioni non sono state chiuse.
      */
-    private static Map<UUID, BigDecimal> workingLoads(WorkoutSession session) {
-        Map<UUID, BigDecimal> loads = new java.util.HashMap<>();
+    private static Map<UUID, LoadProgression.Run> comeEAndata(WorkoutSession session) {
+        Map<UUID, LoadProgression.Run> runs = new java.util.HashMap<>();
         for (WorkoutExerciseLog exercise : session.getExercises()) {
             if (exercise.getPlanExerciseId() == null) {
                 continue;
             }
             BigDecimal done = heaviest(exercise, true);
             BigDecimal load = done != null ? done : heaviest(exercise, false);
-            if (load != null) {
-                loads.merge(exercise.getPlanExerciseId(), load, BigDecimal::max);
+            if (load == null) {
+                continue;
+            }
+            LoadProgression.Run run =
+                    new LoadProgression.Run(load, tutteLeRipetizioniChiuse(exercise));
+            runs.merge(exercise.getPlanExerciseId(), run, (a, b) ->
+                    new LoadProgression.Run(a.load().max(b.load()),
+                            a.allPlannedRepsDone() && b.allPlannedRepsDone()));
+        }
+        return runs;
+    }
+
+    /**
+     * Se ogni serie prevista è stata spuntata e ha raggiunto le ripetizioni che la scheda chiedeva.
+     *
+     * <p>È la domanda della doppia progressione, e le risposte sono tre: sì, no, e «la scheda non
+     * lo chiede». Le ultime due valgono uguale — <b>falso</b> — perché senza un bersaglio scritto
+     * non si può dire di averlo centrato, e dopo la voce (100) non c'è più nessun ripiego che
+     * decida al posto suo.
+     *
+     * <p>Un esercizio senza nemmeno una serie non è una seduta chiusa bene: è una carta vuota.
+     */
+    private static boolean tutteLeRipetizioniChiuse(WorkoutExerciseLog exercise) {
+        if (exercise.getSets().isEmpty()) {
+            return false;
+        }
+        for (WorkoutSetLog set : exercise.getSets()) {
+            if (!set.isCompleted()) {
+                return false;
+            }
+            Integer previste = numeroIn(set.getPlannedReps());
+            Integer fatte = numeroIn(set.getReps());
+            if (previste == null || fatte == null || fatte < previste) {
+                return false;
             }
         }
-        return loads;
+        return true;
+    }
+
+    /**
+     * Il numero più alto scritto in un campo di ripetizioni, o null se non ce n'è nessuno.
+     *
+     * <p>Le ripetizioni sono testo libero e non un numero, perché la scheda può dire «8-10», «8+»
+     * o «max»: il più alto è il bersaglio giusto in tutti e tre i casi, perché la doppia
+     * progressione sale quando si chiude <b>la cima</b> della forbice. Dove non c'è nessuna cifra
+     * — «max», un campo vuoto — non c'è niente da confrontare, e si resta fermi.
+     */
+    private static Integer numeroIn(String value) {
+        if (value == null) {
+            return null;
+        }
+        java.util.regex.Matcher cifre = java.util.regex.Pattern.compile("\\d+").matcher(value);
+        Integer piuAlto = null;
+        while (cifre.find()) {
+            int numero = Integer.parseInt(cifre.group());
+            if (piuAlto == null || numero > piuAlto) {
+                piuAlto = numero;
+            }
+        }
+        return piuAlto;
     }
 
     /** The heaviest weight among a exercise's sets — completed ones when {@code done}, else planned. */
@@ -839,6 +1068,18 @@ public class WorkoutSessionService {
     public void declineAdoption(UUID userId, UUID sessionId) {
         sessions.findByIdAndUserId(sessionId, userId)
                 .ifPresent(WorkoutSession::adoptionAnswered);
+    }
+
+    /**
+     * Salva la nota dell'atleta su un esercizio. Non fa niente su una seduta finita.
+     *
+     * <p>Il limite è la colonna: cinquecento caratteri, tagliati qui e non lasciati arrivare al
+     * database, dove sforare vorrebbe dire una transazione che esplode invece di una nota accorciata.
+     */
+    @Transactional
+    public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
+        withOpenExercise(userId, sessionId, exerciseLogId,
+                exercise -> exercise.updateNote(clean(note, 500)));
     }
 
     private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,

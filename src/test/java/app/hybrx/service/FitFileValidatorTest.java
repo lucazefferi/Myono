@@ -15,6 +15,22 @@ class FitFileValidatorTest {
 
     private final FitFileValidator validator = new FitFileValidator();
 
+    /**
+     * <b>A file above four megabytes is refused before a byte is decoded.</b> A real workout is
+     * under one; the security audit of September 2026 (C-2) showed a ~7 MB one ending the process
+     * before the parser streamed. The parser no longer needs this to survive - it is the cheaper
+     * refusal of the two.
+     */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("a file above four megabytes is rejected as too large")
+    void rejectsAFileAboveFourMegabytes() {
+        byte[] huge = new byte[FitFileValidator.MAX_SIZE + 1];
+        System.arraycopy(".FIT".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, huge, 8, 4);
+
+        assertThat(validator.validate("long-ride.fit", huge))
+                .isEqualTo(FitFileValidator.Rejection.TOO_LARGE);
+    }
+
     @Test
     @DisplayName("accepts a genuine FIT file")
     void acceptsRealFitFile() throws IOException {

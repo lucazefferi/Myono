@@ -76,6 +76,54 @@ class GymPlanWriterTest {
         assertThat(days.get(1).name()).isEqualTo("Gambe");
     }
 
+    /**
+     * La scheda arriva con il suo perché, e ogni esercizio con come si esegue.
+     *
+     * <p><b>Chiesto così:</b> <i>"quando Hybrx crea la scheda sarebbe bello avere anche una breve
+     * spiegazione della scheda che ti ha creato, e ogni esercizio nel campo note deve avere una
+     * breve spiegazione di come eseguire l'esercizio"</i>.
+     *
+     * <p>Le note finiscono nella colonna {@code notes} della scheda, cioè nello stesso campo che
+     * l'atleta può riscrivere dal costruttore: non sono un testo a parte, sono le note di quella
+     * scheda, scritte da qualcuno invece che lasciate vuote. E la ragione per cui servono è la
+     * stessa per cui esiste tutta questa funzione — una scheda per chi non ne ha mai avuta una è
+     * anche la prima volta che fa quei movimenti, e un nome di esercizio da solo lo manda a
+     * cercare come si fa da qualche altra parte.
+     */
+    @Test
+    @DisplayName("la spiegazione della scheda e le note di esecuzione arrivano")
+    void theSummaryAndTheHowToNotesComeBack() {
+        List<GymPlanWriter.Day> days = writer.parse(reply("""
+                {"name":"Spinta","summary":"Spinge torace e spalle, la panca per prima.",
+                 "exercises":[{"name":"Panca piana","notes":"Scapole strette, il bilanciere scende allo sterno.",
+                   "sets":[{"reps":"8","weightKg":null,"restSeconds":90}]}]}
+                """), 1);
+
+        assertThat(days).hasSize(1);
+        assertThat(days.get(0).summary()).isEqualTo("Spinge torace e spalle, la panca per prima.");
+        assertThat(days.get(0).exercises().get(0).notes())
+                .isEqualTo("Scapole strette, il bilanciere scende allo sterno.");
+    }
+
+    /**
+     * <b>Una risposta che non li scrive resta una risposta buona.</b> Il contratto li chiede, e un
+     * contratto non è una garanzia: se il blocco mancasse e la scheda venisse buttata per questo,
+     * l'atleta resterebbe senza scheda per un paragrafo. Null, e la pagina non disegna il blocco
+     * invece di disegnarlo vuoto.
+     */
+    @Test
+    @DisplayName("senza spiegazione e senza note la scheda vale lo stesso")
+    void aReplyWithoutThemIsStillAGoodSchedule() {
+        List<GymPlanWriter.Day> days = writer.parse(reply("""
+                {"name":"Spinta","exercises":[
+                  {"name":"Panca piana","sets":[{"reps":"8","weightKg":null,"restSeconds":90}]}]}
+                """), 1);
+
+        assertThat(days).hasSize(1);
+        assertThat(days.get(0).summary()).isNull();
+        assertThat(days.get(0).exercises().get(0).notes()).isNull();
+    }
+
     /** The one that can hurt somebody. */
     @Test
     @DisplayName("a weight in the reply is stripped, whatever the reply says")

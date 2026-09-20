@@ -46,6 +46,14 @@ public class TrainingPlan {
     @Column(name = "name", nullable = false, length = 120)
     private String name;
 
+    /**
+     * Perché questa scheda, quando l'ha scritta Hybrx: due o tre frasi. Null su tutte le altre —
+     * una scheda scritta a mano o fotografata non ha una spiegazione, e inventargliela sarebbe
+     * peggio che non averla. V85.
+     */
+    @Column(name = "summary", length = 500)
+    private String summary;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -227,6 +235,14 @@ public class TrainingPlan {
 
     public String getName() {
         return name;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
     }
 
     public short getPosition() {

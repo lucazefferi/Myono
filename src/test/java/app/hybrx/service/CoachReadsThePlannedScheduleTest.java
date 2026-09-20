@@ -149,7 +149,7 @@ class CoachReadsThePlannedScheduleTest {
     /** Full body per costruzione: uno squat, una panca e dei dorsali. */
     private void aFullBodyScheduleOnFile() {
         when(plans.find(ATHLETE, PLAN)).thenReturn(Optional.of(new TrainingPlanView(
-                PLAN, "A-Forza",
+                PLAN, "A-Forza", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Squat", null, List.of()),
                         new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of()),
                         new PlanExerciseView(UUID.randomUUID(), "Trazioni", null, List.of())),

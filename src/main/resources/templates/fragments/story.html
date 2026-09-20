@@ -14,11 +14,12 @@
 <body>
 
 <dialog th:fragment="sheet" class="story-dialog" data-story
-        th:data-logo="@{/img/hybrx-logo.svg}"
+        th:data-logo="@{/img/hybrx-story-logo.png}"
         th:data-claim="#{story.claim}"
         th:data-foot="#{story.foot}"
         th:data-foot-brand="#{story.foot.brand}"
         th:data-hr-label="#{story.label.hr}"
+        th:data-broken="#{story.noLogo}"
         th:attr="data-hr=${card.heartRate()},
                  data-pb=${card.personalBest()} ? #{story.pb} : null,
                  aria-label=#{story.title}">

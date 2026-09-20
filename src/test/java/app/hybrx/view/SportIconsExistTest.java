@@ -72,16 +72,21 @@ class SportIconsExistTest {
     }
 
     /**
-     * E la bicicletta resta il caso che il ripiego serve a coprire.
+     * <b>La bicicletta adesso ha la sua sagoma</b>, ed era l'unica disciplina dichiarabile a non
+     * averla: <i>"per ogni attività usa l'icona appropriata, non solo quelle 3"</i>. Qui c'era
+     * l'asserzione opposta, scritta apposta perché fallisse il giorno in cui qualcuno l'avesse
+     * disegnata — che è il modo giusto di scoprire che un ripiego non serve più.
      *
-     * <p>Scritto come asserzione e non come commento perché è il motivo per cui {@code hasIcon()}
-     * esiste: il giorno in cui qualcuno disegnasse una bicicletta, questa riga fallisce e va tolta —
-     * che è il modo giusto di scoprire che il ripiego non serve più.
+     * <p>Il ripiego resta per «allenamento» e «altro», che non nominano nessuna disciplina.
      */
     @Test
-    @DisplayName("la bicicletta non ha una sagoma, quindi in legenda tiene la sua parola")
-    void cyclingKeepsItsWord() {
-        assertThat(new DashboardSummary.LegendEntry("cycling", "vol-c2").hasIcon()).isFalse();
-        assertThat(new DashboardSummary.LegendEntry("running", "vol-c1").hasIcon()).isTrue();
+    @DisplayName("ogni disciplina dichiarabile ha la sua sagoma, tranne il generico allenamento")
+    void everySelectableSportButTrainingHasOne() {
+        for (app.hybrx.model.SportType sport : app.hybrx.model.SportType.selectable()) {
+            String suffix = sport.name().toLowerCase(java.util.Locale.ROOT);
+            assertThat(new DashboardSummary.LegendEntry(suffix, "vol-c1").hasIcon())
+                    .as(sport + " ha una sagoma sua")
+                    .isEqualTo(sport != app.hybrx.model.SportType.TRAINING);
+        }
     }
 }

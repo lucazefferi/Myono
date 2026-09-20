@@ -40,12 +40,15 @@ class StravaConnectionControllerTest {
     private MockHttpSession session;
     private RedirectAttributesModelMap flash;
 
+    /** A key the cipher can use, now that enabled() checks its shape (B-5). */
+    private static final String KEY = java.util.Base64.getEncoder().encodeToString(new byte[32]);
+
     @BeforeEach
     void setUp() {
         when(currentUser.get()).thenReturn(new CurrentUser(USER, "a@b.c", "Athlete", Role.USER));
         controller = new StravaConnectionController(
-                new StravaProperties("id", "secret", "verify", "key", "https://www.strava.com"),
-                sync, currentUser);
+                new StravaProperties("id", "secret", "verify", KEY, "https://www.strava.com"),
+                sync, currentUser, "");
         session = new MockHttpSession();
         flash = new RedirectAttributesModelMap();
     }

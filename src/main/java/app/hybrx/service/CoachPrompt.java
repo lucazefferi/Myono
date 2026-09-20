@@ -269,7 +269,14 @@ public class CoachPrompt {
     public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories,
             List<AthleteDiscipline> disciplines, Object bmi, Object bodyFatPercent) {
         StringBuilder context = new StringBuilder("\nATHLETE\n");
-        context.append("- Name: ").append(profile.displayName()).append('\n');
+        // NO NAME. This block opened with "- Name: <displayName>" for months, nine lines under a
+        // javadoc saying "contains no identifiers" and against a privacy notice promising the name
+        // does not reach the provider. It went out in the same prompt as weight, BMI, body fat, sex
+        // and the notes - a sports medical record with a name on top, to a processor outside the
+        // EEA, on a consent given for the opposite. Security audit of September 2026, A-3. The code
+        // is aligned to the notice and not the notice to the code: the consent was given on the
+        // notice's words, and changing what is transferred under an article 9 consent means asking
+        // for it again. The coach loses the vocative and nothing else.
 
         if (profile.birthDate() != null) {
             context.append("- Age: ")

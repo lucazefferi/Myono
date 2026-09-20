@@ -481,7 +481,7 @@ class PlanProposalTest {
         String service = read(SERVICE);
 
         assertThat(service).contains("budget.checkAllowance(userId)");
-        assertThat(service).contains("budget.recordCall(userId, \"training-plan\")");
+        assertThat(service).contains("budget.reserve(userId, \"training-plan\")");
         assertThat(service)
                 .as("not the advice allowance, which is for work the athlete did not ask for")
                 .doesNotContain("adviceAllowance");

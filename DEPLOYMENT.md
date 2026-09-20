@@ -1,7 +1,7 @@
 # Deployment guide
 
 This is the authoritative guide for running Hybrx in production. It covers current product behaviour,
-privacy/account controls, infrastructure, backups, Railway/VPS configuration, verification and
+privacy/account controls, infrastructure, backups, Railway configuration, verification and
 provider integrations.
 
 Historical documents under `docs/` may describe features that existed earlier or design decisions
@@ -85,57 +85,27 @@ normal starting topology.
 
 ---
 
-## 3. VPS deployment with Docker Compose
+## 3. There is one deployment path, and it is Railway
 
-A small Linux VPS is the simplest deployment when you are comfortable operating PostgreSQL yourself.
-Keep PostgreSQL (5432) and the management port (9091) private; expose only SSH and HTTP/HTTPS.
+**Removed on 2026-09-17: the VPS topology and both Compose files.** `compose.yml` (Caddy, app, db),
+`compose.dev.yml` (the development database) and `deploy/Caddyfile` are gone, and so is this section's
+former content — server preparation, DNS, `git clone` into `/opt/hybrx`, `docker compose up -d --build`.
 
-### 3.1 Prepare the server
+The reason is not that it did not work. It is that it was a second production topology nobody was
+running: two sets of instructions to keep true, two places for a setting to be right in one and stale
+in the other, and a security finding (`M-12`, a development database published on `0.0.0.0` with
+credentials committed to the repository) that existed only because the unused half was there to
+contain it. On a project operated by one person, the guide that describes a deployment nobody performs
+is the guide that is wrong when somebody finally performs it.
 
-```bash
-apt update && apt upgrade -y
-curl -fsSL https://get.docker.com | sh
+**Docker did not go away, and could not.** Railway builds the `Dockerfile`; the integration tests need
+a daemon for the TimescaleDB image. What went away is Compose.
 
-ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw enable
-```
+Read **§6** for the deployment, and **§5** for running on your own machine. Section numbers below are
+unchanged on purpose — the cross-references into this file from `.env.example`, `docs/` and the audit
+all point at numbers, and renumbering would have broken every one of them silently.
 
-### 3.2 DNS
-
-Create an A/AAAA record for the application domain before starting the reverse proxy. Verify that the
-name resolves to the server before requesting a certificate.
-
-### 3.3 Clone and configure
-
-```bash
-git clone https://github.com/lucazefferi/hybrx.git /opt/hybrx
-cd /opt/hybrx
-cp .env.example .env
-nano .env
-```
-
-Never commit `.env` or real credentials. `.env.example` contains variable names and generation
-instructions only.
-
-For the Compose deployment, set at least the domain/certificate values and a strong database
-password. Add OpenAI/Strava variables only for the features you actually enable.
-
-### 3.4 Start/update
-
-```bash
-docker compose up -d --build
-docker compose logs -f app
-```
-
-For later releases:
-
-```bash
-cd /opt/hybrx
-git pull
-docker compose up -d --build
-```
+If the VPS path is ever wanted back, it is in the history rather than lost: `git show 7048b5e:compose.yml`.
 
 ## Memory, and why the JVM has an explicit -Xmx
 
@@ -207,44 +177,90 @@ and an empty table here is the healthy state, not a sign the feature is not work
 
 ---
 
+### Imports of `.fit` files, and the two limits that keep them inside the heap
+
+A `.fit` upload is refused over **4 MiB**, and the parser reads records in a stream, counting as it
+goes: past the sample ceiling it stops reading and the job ends `FAILED` with a message the athlete
+can act on. The ceiling in force is the smaller of `app.import.max-samples` (500,000) and what a
+quarter of the heap can hold at 192 bytes per sample — on `-Xmx512m` about 700,000 — and the
+application logs the reduction at start-up when the heap is what decides.
+
+Both exist because the cap used to be checked *after* the SDK had materialised every record: a 7 MB
+file needed 641 MB to get that far, so it killed the process instead of the job (security audit of
+September 2026, C-2). Which is also why **a RUNNING import left behind by a restart is now failed
+rather than retried**: if it took the process down once, retrying it takes the process down again,
+every time it comes back. The athlete is told to upload the file again if it should be retried.
+
+---
+
 ## 4. Backups and recovery
 
 A production deployment is not ready for real user data until backup **and restore** have been tested.
 Back up both the database and the original `.FIT` storage.
 
-Example database dump:
+Example database dump. The connection string is the Postgres service's own, read from Railway rather
+than typed here — it rotates, and a copy in a crontab is a credential nobody remembers having made:
 
 ```bash
-30 2 * * * cd /opt/hybrx && docker compose exec -T db \
-  pg_dump -U hybrx -Fc hybrx > /backups/hybrx-$(date +\%F).dump
+30 2 * * * pg_dump -Fc "$HYBRX_DATABASE_URL" > /backups/hybrx-$(date +\%F).dump
 ```
 
-Copy backups off the application host. A backup on the same disk as the database does not protect
-against disk/server loss.
+Copy backups off the machine that made them. A backup on the same disk as the database does not
+protect against disk or server loss, and one that only ever lived on the deploy host does not protect
+against losing the host.
 
 Test restoring regularly, for example into a disposable database:
 
 ```bash
-docker compose exec -T db pg_restore -U hybrx -d aicoach_test --clean < backup.dump
+pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < backup.dump
 ```
 
-Also back up the `fit_storage` volume (or the platform volume mounted at `/data/fit`). It contains the
-original uploaded `.FIT` source files; losing it can leave database summaries intact while removing
-the source material needed for reprocessing/recovery.
+Also back up the platform volume mounted at `/data/fit`. It contains the original uploaded `.FIT`
+source files; losing it can leave database summaries intact while removing the source material needed
+for reprocessing/recovery.
+
+> **2026-09-17.** These two commands used to run through `docker compose exec -T db` against a VPS
+> that no longer exists. A backup procedure that names a container nobody runs is worse than none: it
+> reads like a solved problem.
 
 ---
 
 ## 5. Local development and verification
 
 ```bash
-docker compose -f compose.dev.yml up -d
+cp .env.example .env
+
+docker run -d --name hybrx-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_DB=hybrx -e POSTGRES_USER=hybrx -e POSTGRES_PASSWORD=hybrx \
+  -v hybrx_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
+
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-The app is available at `http://localhost:8080`.
+The app is available at `http://localhost:8080`. Stop and start the database with
+`docker stop hybrx-db` / `docker start hybrx-db`; the data is in the named volume and survives both.
 
-`.env` is a Docker Compose feature and is not automatically read by a Maven-launched Spring Boot
-process. Export provider keys into the shell for local runs when needed.
+**`127.0.0.1:` in front of the port is not decoration.** `-p 5432:5432` binds every interface, and
+Docker writes its own iptables rules ahead of the host firewall, so the database would be reachable
+by anyone on the same network — a coffee-shop network included — with the credentials printed above.
+That was finding `M-12` of the September 2026 audit, against the Compose file this command replaced.
+
+**`.env` is read, and only under the `local` profile.** `application-local.properties` imports it
+with `spring.config.import=file:.env[.properties]`. This guide said the opposite until 2026-09-17
+("`.env` is a Docker Compose feature and is not automatically read by a Maven-launched Spring Boot
+process") and told you to export keys into the shell; that was true then and is false now.
+
+Two consequences worth knowing:
+
+- The import is **not** marked `optional:`, so a missing `.env` stops the application under an
+  `APPLICATION FAILED TO START` banner with `Config data resource 'file [.env]' via location
+  'file:.env[.properties]' does not exist` — which names the file. Left optional, the same mistake
+  surfaced as `'url' must start with "jdbc"` from Hikari, which names nothing: the binder leaves a
+  placeholder it cannot resolve as literal text rather than failing on it.
+- `DB_URL`, `DB_USER` and `DB_PASSWORD` have no defaults. Start any profile other than `local`
+  without them in the real environment and the application stops during start-up. That is deliberate:
+  the old default pointed at `localhost:5432`, which let a wrong profile come up against whatever
+  database happened to be there.
 
 Run verification with:
 
@@ -252,9 +268,13 @@ Run verification with:
 mvn verify
 ```
 
-Integration tests require Docker/Testcontainers; environments without Docker may skip them. Before a
-public production launch, run the complete integration suite against the real database extensions at
-least once.
+`mvn test` needs no Docker. `mvn verify` adds six integration classes — `SchemaMigrationIT`,
+`WebSecurityIT`, `ActivityIsolationIT`, `ImportPipelineIT`, `MemoryPersistenceFlowIT`,
+`RegistrationIT` — which start the TimescaleDB image through Testcontainers. **Without a running
+daemon they skip themselves silently**, and what goes with them is the only check that the migrations
+apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B verify` on every push,
+so the cover is not lost, only moved to after the push. With `ddl-auto=validate`, a migration that is
+wrong is not a red test — it is an application that will not boot.
 
 ---
 
@@ -294,13 +314,35 @@ Typical Railway application variables:
 | `SUPPORT_EMAIL` | reachable support address |
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
+| `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. See *A call is not a call* below before setting it. |
+| `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
-| `HEALTH_SYNC_ENABLED` | `false` by default. Enables the foreground mobile-health card and the step/workout APIs after signed-device validation. |
+| `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
 
 Railway does not read the repository `.env`; set these in the service Variables tab.
+
+#### Uploads never touch the disk, and the tmpfs has a size
+
+Every multipart upload — a meal, a body, a referto — used to be written by Tomcat to
+`java.io.tmpdir` before any code of ours ran, because Boot's in-memory threshold defaults to zero
+bytes. The rule of the house and the privacy notice both say photographs are read and thrown away,
+and that was true of the database and false of the filesystem (security audit of September 2026,
+M-6). The image now points `spring.servlet.multipart.location` at `/dev/shm/hybrx-uploads` through
+`UPLOAD_TMP_DIR`, and `UploadHygieneConfig` creates the directory at start-up — a tmpfs is empty at
+every start, so a `mkdir` in the Dockerfile would do nothing. It also switches off ImageIO's disk
+cache, which copied the original photograph — EXIF and GPS included — into a temporary file before
+the re-encoding that strips them.
+
+**Watch the size.** A container's `/dev/shm` is 64 MB by default and the largest request this
+application accepts is 64 MB (`spring.servlet.multipart.max-request-size`): two large uploads at the
+same moment can fill it, and a full tmpfs fails the upload with an I/O error rather than
+falling back to disk — which is the correct direction, but it will be reported as "the photo does
+not go through". If the platform lets you size the shared memory, give it a few hundred MB; if it
+does not, lower `max-request-size` to what one upload needs. Check on a running instance with
+`df -h /dev/shm`, and confirm the spool directory exists and is empty between requests.
 
 #### Turning the plan generator off without a deploy
 
@@ -373,11 +415,16 @@ Verify in this order:
 
 ## 7. Authentication/session production settings
 
-Production session cookies are intended to be Secure, HttpOnly and SameSite=Lax. Keep TLS enabled and
-do not disable the secure-cookie setting in production.
+Production session cookies are Secure, HttpOnly and SameSite=Lax — the session cookie through
+`server.servlet.session.cookie.*`, the remember-me cookie through its own customiser (it had no
+SameSite until 2026-09-20; security audit of September 2026, M-1). Keep TLS enabled and do not
+disable the secure-cookie setting in production.
 
 "Keep me signed in" uses Spring Security persistent login tokens stored in `persistent_logins`; it is
-not a username-only signed cookie. Password changes revoke remembered sessions for that athlete.
+not a username-only signed cookie. Password changes revoke remembered sessions for that athlete, and
+so does deleting the account (that table has no foreign key, so nothing else would have). A nightly
+job at 03:55 Europe/Rome removes rows not used within `REMEMBER_ME_DAYS`, so the table and the
+cookie agree on what thirty days means.
 
 `REMEMBER_ME_DAYS` controls remembered-device lifetime. `COOKIE_SECURE` should remain true in
 production.
@@ -438,6 +485,27 @@ day.
 
 The last row is not a forecast, it is what the caps *permit*. The gap between the second row and the
 fourth is the reason the caps exist: the bill is bounded by configuration rather than by hoping.
+
+#### A call is not a call, and `AI_DAILY_PLATFORM_TOKEN_CAP`
+
+The ceiling above counts ledger rows. A row is one athlete-facing call, but what it costs varies by
+more than an order of magnitude: a turn in which the coach uses three tools is four completions on
+one row, and a photograph is several thousand tokens in one. So the row cap bounds how often the
+provider is spoken to, not how much is said to it — and the arithmetic above assumes an average that
+nothing enforces.
+
+`AI_DAILY_PLATFORM_TOKEN_CAP` is the same ceiling counted in tokens, from the same ledger, across
+every athlete. It ships **off** (`0`) on purpose: the right number depends on the models in use and
+on what the month's bill is allowed to be, and a default guessed here would either do nothing or
+refuse a working deployment at three in the morning. To set it, read a week of
+`SELECT SUM(input_tokens + output_tokens) FROM ai_calls WHERE created_at > now() - interval '1 day'`
+and put the ceiling comfortably above the busiest day — it is a fuse, not a quota. When it bites, the
+`SECURITY` log says `AI platform daily token cap reached`, the athlete gets the ordinary "try again
+shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
+
+The token columns are filled for every caller, including the tool rounds of a chat turn (since
+2026-09-20; before that the ledger recorded only the last round of a turn, so the most expensive
+turns were the ones counted worst).
 
 **Railway is the small half and stays small.** After `-Xmx512m` the application sits near 0.3 GB;
 two replicas and a database with real history land around $60–80 a month at that size. It is mostly
@@ -622,6 +690,33 @@ The key encrypts stored Strava access/refresh tokens with AES-GCM. **Do not casu
 it**: existing ciphertext cannot be decrypted with a different key, so connected athletes would need
 to reconnect unless a deliberate key-migration mechanism is implemented.
 
+#### The Authorization Callback Domain, which is not a variable here and breaks the connection
+
+In the Strava API application (`https://www.strava.com/settings/api`), **Authorization Callback
+Domain** must be the **host** of the address we send as `redirect_uri`, with no scheme, no path and
+no trailing slash — today `www.hybrx.it`. Strava compares it to that host and nothing else:
+`hybrx.it` does not cover `www.hybrx.it`, and a domain left over from the Railway address covers
+neither.
+
+When it does not match, the athlete never reaches our code. Strava refuses on its own side and the
+browser is left on a page of raw JSON:
+
+```json
+{"message":"Bad Request","errors":[{"resource":"Application","field":"redirect_uri","code":"invalid"}]}
+```
+
+Which address we sent is in the deploy log, one line per attempt, and it is the first thing to read:
+
+```text
+Strava authorization starting, redirect_uri=https://www.hybrx.it/connections/strava/callback
+```
+
+That address comes from `APP_PUBLIC_BASE_URL` when it is set, and from the request when it is not —
+so a new custom domain means two changes, not one: the variable here and the callback domain there.
+Point them both at the host the athlete actually browses. Sending them to a different host of ours
+would also work as far as Strava is concerned and then fail at the return leg, because the session
+cookie that carries the OAuth `state` belongs to the host it was issued on.
+
 ### 9.2 Webhook variables
 
 ```text
@@ -640,14 +735,22 @@ If webhook setup is unavailable, manual `Sync now` remains a functional fallback
 
 ### 9.3 Current webhook trust model
 
-The current `main` design validates the subscription id and rate-limits incoming events, then fetches
-authoritative activity data from Strava for normal create/update processing. The webhook body itself
-is not treated as authoritative activity data.
+Strava does not sign webhook bodies, so the body is never treated as authoritative. The controller
+checks the subscription id, then rate-limits **per source address and per athlete id** (with a wide
+platform ceiling as the last line), and a servlet filter refuses bodies over 8 KB before anything
+parses them. Every event that passes is written to the queue; the poller reads what it needs from
+Strava's API with the athlete's own token.
 
-A known residual hardening item remains around destructive Strava webhook events (`delete` and
-`authorized=false`): they are not currently confirmed through a separate provider lookup before the
-local destructive action. This is an accepted residual risk for now and should be revisited before a
-higher-risk/public-scale launch.
+**Destructive events are confirmed before they act** (since 2026-09-20; security audit of September
+2026, A-1 and M-5). A `delete` removes our copy only after the API answers 404 for that activity; an
+`authorized=false` forgets the athlete only after the token no longer works. An event the API does
+not confirm is ignored and logged on the `SECURITY` logger as *not confirmed by the API*. The
+paragraph that used to sit here — "an accepted residual risk … to be revisited before a public
+launch" — no longer applies.
+
+What to watch: the `SECURITY` log for `not confirmed by the API` and `rate limit hit` lines. The
+first means somebody posted to the callback with the right subscription id and a wrong claim; the
+second, that a source or an athlete id exceeded its allowance.
 
 Do **not** introduce an undocumented `APP_STRAVA_WEBHOOK_SIGNING_SECRET` into production unless the
 provider's supported signing-secret lifecycle is verified and intentionally adopted.
@@ -665,9 +768,55 @@ Strava imports currently store activity summaries; this integration does not pro
 
 ---
 
+## 9bis. Native health pilot (Apple Salute / Health Connect)
+
+`HEALTH_SYNC_ENABLED` defaults to `false`. Enable only on staging after Java/native CI and signed
+device checks, then restart the server. V85 creates `health_daily_steps`; V86 adds
+`activity_sources` and backfills one normalized primary observation for every existing activity;
+V87 enforces one provider per canonical activity and V88 adds the small shared rate-limit table.
+All migrations run even when the flag is off. V86 does not enable native workout reads and leaves
+the canonical `activities` rows in place, so existing reporting queries do not change shape. Its
+three tenant/provider indexes are built during migration; on a very large activity table, observe
+the deploy rather than assuming the backfill is instantaneous. V86 also builds the composite
+`(user_id, id)` ownership constraint on `activities`, used by the source foreign key; include that
+index build in the maintenance-window estimate. Disabling the flag hides the card
+and disables its API, but does not delete existing rows. Re-enable to allow user erasure, or use
+account reset/deletion. Do not edit an applied migration.
+
+Build instructions, exact-origin configuration (`HYBRX_APP_URL`, `HYBRX_APP_ID`), signing, privacy
+requirements, device acceptance checks and the remote URL/OAuth limitations are in
+[docs/MOBILE.md](docs/MOBILE.md). These mobile variables are build inputs, not server secrets.
+The single fail-closed `HEALTH_SYNC_ENABLED` switch controls the card and every native-health API,
+including `/api/health/workouts`; when it is false they all return 404. The workout endpoint accepts
+at most 100 normalized summaries and 64 KiB inside a server-issued 30-day window; it
+does not accept samples, routes or a client-supplied user id. Native readers and separate consent UI
+are committed, but keep the shared switch off until the signed-device matrix in `docs/MOBILE.md` is complete.
+Generated native projects and configuration are ignored; the reproducible source is in `mobile/`.
+The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
+the existing Java workflow remains required. A successful generation is not a native build.
+
+Step uploads are limited to 4 KiB and seven daily aggregates; each workout upload to 64 KiB and 100
+summaries. A native read may return 500 summaries and the browser divides them into those bounded
+requests. Step history queries return fourteen rows. PostgreSQL enforces a shared per-account budget
+of six workout requests and twelve other health requests per minute across all replicas. Keep request-body logging off,
+use HTTPS and the existing secure session/CSP configuration, and protect database/backups with
+access control and encryption. No health payload or ticket belongs in operational logs. Measure
+staging latency before increasing any limit; this change provides bounds, not a p95 benchmark.
+
+---
+
 ## 10. Production security checks
 
 Before opening public registration, verify from the deployed environment rather than only from source:
+
+- **The login throttle cannot be sidestepped with a forwarded-address header.** The application
+  drops the RFC 7239 `Forwarded` header and keeps only the last hop of `X-Forwarded-For` (security
+  audit of September 2026, A-2). This assumes the edge proxy appends the client's address as the
+  last element, which Railway's does; confirm it on the deployed instance rather than trusting the
+  assumption: send seven sign-in attempts for one address, each with a different
+  `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
+  comes, the edge is not appending and the assumption is wrong — say so here before anything else.
+
 
 - TLS is valid and HTTP redirects to HTTPS where applicable;
 - session cookie is Secure + HttpOnly + SameSite as expected;
@@ -715,9 +864,23 @@ These are intentionally explicit so they are treated as work rather than surpris
   a distributed scheduler lock; do not scale horizontally without addressing duplicate execution.
 - **Full integration tests must be run in a Docker-capable environment** before treating a release as
   fully production-verified.
-- **Dependency/CVE scanning must remain part of release review**, including transitive Maven
-  dependencies and any suppression file.
-- **Strava destructive webhook hardening remains open** as described above.
+- **Dependency updates arrive through Dependabot** (`.github/dependabot.yml`: Maven, GitHub Actions
+  and the Docker base images, weekly). This line used to say CVE scanning "must remain part of
+  release review", a process that had been removed from CI in August 2026 and never mechanised — the
+  security audit of September 2026 (M-11) found three pinned libraries already behind and a fourth
+  never pinned. Dependabot proposes the update; the pins in `pom.xml` (Tomcat, Jackson, PostgreSQL,
+  Logback, kept by hand until Spring Boot 4) are what make it land. A full transitive scan
+  (`mvn dependency:tree -Dverbose`, or an SBOM) is still a release-review step, not automated.
+- **A second application instance needs a quota row in the database first.** The AI caps count and
+  record under a lock held inside one process, which is exactly enough for the single instance this
+  guide deploys and not enough for two: each would hand out the full daily allowance. Same shape as
+  the scheduler-lock line above, and the same answer — do not scale horizontally until it is done.
+- **Encryption at rest is not verified.** The database holds weight, check-ins, chat, notes,
+  measurements and sex in clear text, and `/data/fit` holds GPS traces. Volume encryption is a
+  property of the platform, not of this repository, and the provider's public documentation does not
+  state it for volumes or databases. Obtain it in writing and cite it in `docs/SPEC.md` §7.14 (A02),
+  or treat the data as unencrypted at rest when answering a privacy question. Security audit of
+  September 2026, B-11.
 - **Privacy-policy placeholders/real provider terms must be closed** before unrestricted public
   registration.
 
@@ -752,39 +915,3 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 | Strava stops importing | Check OAuth connection, public base URL, subscription reconciliation and logs |
 | `.FIT` files disappear after deploy | Verify the persistent `/data/fit` volume mount |
 | Restore needed | Restore database backup and matching `.FIT` storage backup, then verify application integrity |
-
-
-## Native health pilot (2026-09-15)
-
-`HEALTH_SYNC_ENABLED` defaults to `false`. Enable only on staging after Java/native CI and signed
-device checks, then restart the server. V85 creates `health_daily_steps`; V86 adds
-`activity_sources` and backfills one normalized primary observation for every existing activity;
-V87 enforces one provider per canonical activity and V88 adds the small shared rate-limit table.
-All migrations run even when the flag is off. V86 does not enable native workout reads and leaves
-the canonical `activities` rows in place, so existing reporting queries do not change shape. Its
-three tenant/provider indexes are built during migration; on a very large activity table, observe
-the deploy rather than assuming the backfill is instantaneous. V86 also builds the composite
-`(user_id, id)` ownership constraint on `activities`, used by the source foreign key; include that
-index build in the maintenance-window estimate. Disabling the flag hides the card
-and disables its API, but does not delete existing rows. Re-enable to allow user erasure, or use
-account reset/deletion. Do not edit an applied migration.
-
-Build instructions, exact-origin configuration (`HYBRX_APP_URL`, `HYBRX_APP_ID`), signing, privacy
-requirements, device acceptance checks and the remote URL/OAuth limitations are in
-[docs/MOBILE.md](docs/MOBILE.md). These mobile variables are build inputs, not server secrets.
-The single fail-closed `HEALTH_SYNC_ENABLED` switch controls the card and every native-health API,
-including `/api/health/workouts`; when it is false they all return 404. The workout endpoint accepts
-at most 100 normalized summaries and 64 KiB inside a server-issued 30-day window; it
-does not accept samples, routes or a client-supplied user id. Native readers and separate consent UI
-are committed, but keep the shared switch off until the signed-device matrix in `docs/MOBILE.md` is complete.
-Generated native projects and configuration are ignored; the reproducible source is in `mobile/`.
-The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
-the existing Java workflow remains required. A successful generation is not a native build.
-
-Step uploads are limited to 4 KiB and seven daily aggregates; each workout upload to 64 KiB and 100
-summaries. A native read may return 500 summaries and the browser divides them into those bounded
-requests. Step history queries return fourteen rows. PostgreSQL enforces a shared per-account budget
-of six workout requests and twelve other health requests per minute across all replicas. Keep request-body logging off,
-use HTTPS and the existing secure session/CSP configuration, and protect database/backups with
-access control and encryption. No health payload or ticket belongs in operational logs. Measure
-staging latency before increasing any limit; this change provides bounds, not a p95 benchmark.

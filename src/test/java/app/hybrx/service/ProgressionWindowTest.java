@@ -66,7 +66,8 @@ class ProgressionWindowTest {
 
         service = new WorkoutSessionService(sessions, plans, ids, coach,
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
-                new LoadProgression(), mock(SelfReportNotes.class));
+                new LoadProgression(), mock(SelfReportNotes.class),
+                mock(DailyCheckInService.class));
 
         WorkoutSession session = new WorkoutSession(sessionId, athlete, planId, "Push Day");
         session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana")

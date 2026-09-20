@@ -24,6 +24,26 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
         Integer completedSets) {
 
     /**
+     * L'icona di questo blocco: la sagoma della disciplina.
+     *
+     * <p><i>"Anche qui devi usare icone in base alla disciplina e devono essere colorate."</i> La
+     * carta disegnava una linea di battito per tutto, come faceva lo storico prima: corsa,
+     * camminata e nuotata si distinguevano solo leggendo la parola accanto.
+     *
+     * <p>La regola sta su {@link app.hybrx.model.SportType}, la stessa che legge lo storico: due
+     * copie restano uguali solo finché nessuno tocca la prima.
+     */
+    public String iconName() {
+        return app.hybrx.model.SportType.iconFor(activity.sportType());
+    }
+
+    /** La disciplina in minuscolo, che è anche il nome del colore con cui l'icona si accende. */
+    public String sportSuffix() {
+        return activity.sportType() == null ? ""
+                : activity.sportType().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /**
      * Whether to print the sets figure.
      *
      * <p>A gym session with nothing ticked off is a session that was started and abandoned, and "0

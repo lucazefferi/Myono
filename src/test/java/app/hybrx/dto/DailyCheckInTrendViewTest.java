@@ -34,7 +34,10 @@ class DailyCheckInTrendViewTest {
                 .containsExactly("sleep", "fatigue", "soreness", "stress", "motivation");
         assertThat(trend.series()).allSatisfy(series -> {
             assertThat(series.points()).hasSize(2);
-            assertThat(series.polyline()).isNotBlank();
+            // Una curva e non una spezzata: "tutti i grafici periodizzati in app devono avere
+            // andamento tangenziale curvo". Che non inventi valori fra due risposte lo tiene fermo
+            // SmoothPathTest; qui basta che il grafico la usi davvero.
+            assertThat(series.path()).startsWith("M ").contains(" C ");
             assertThat(series.points().get(0).x()).isLessThan(series.points().get(1).x());
         });
 

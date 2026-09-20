@@ -53,7 +53,7 @@ class AiBudgetGuardTest {
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2);
+                TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0);
     }
 
     @Test
@@ -230,7 +230,7 @@ class AiBudgetGuardTest {
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         AiBudgetGuard esente = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2);
+                TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0);
 
         AiBudgetGuard.Allowance left = esente.allowance(founder);
         assertThat(left.unlimited()).isTrue();
@@ -323,7 +323,7 @@ class AiBudgetGuardTest {
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                " founder@example.com , tester@example.com ", 3, 5, 4, 5, 5, 4, 5, 0, 2);
+                " founder@example.com , tester@example.com ", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0);
 
         assertThat(exempt.checkAllowance(founder))
                 .as("the address is matched case-insensitively and trimmed")
@@ -341,7 +341,7 @@ class AiBudgetGuardTest {
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 0, 2);
+                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
@@ -372,7 +372,7 @@ class AiBudgetGuardTest {
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2);
+                "founder@example.com", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0);
 
         // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
         // the bill however many accounts exist did not apply to the accounts allowed to call freely.
@@ -388,12 +388,108 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2);
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 5, 5, 4, 5, 0, 2, 0);
         when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString(), anyString())).thenReturn(0L);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();
         Mockito.verify(calls, Mockito.never())
                 .countCappedAcrossAllUsers(any(Instant.class), anyString());
+    }
+
+    /**
+     * Il tetto della piattaforma contato in token, e non solo in chiamate.
+     *
+     * <p>Una chiamata non è una chiamata: un turno in cui il coach usa tre strumenti sono quattro
+     * completamenti su una riga sola del registro, e una foto sono migliaia di token in una. Il
+     * tetto sulle righe limita quante volte si parla al provider e non quanto gli si dice, che è la
+     * metà della bolletta che non era limitata da niente. Audit di sicurezza del settembre 2026,
+     * M-8.
+     */
+    @Test
+    @DisplayName("il tetto in token della piattaforma rifiuta chi è dentro la propria quota")
+    void thePlatformTokenCeilingRefuses() {
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString(), anyString()))
+                .thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.sumTokensSince(any(Instant.class))).thenReturn(400_000L);
+
+        var capped = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
+                new AiMetrics(registry), TestClocks.utc(), accounts, "",
+                3, 5, 4, 5, 5, 4, 5, 50, 2, 400_000);
+
+        assertThat(capped.checkAllowance(athlete))
+                .as("dentro la propria quota, e la piattaforma ha comunque speso la giornata")
+                .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        assertThat(counter("platform_token_cap"))
+                .as("un limite senza un contatore dietro è una convinzione")
+                .isEqualTo(1);
+    }
+
+    /** E zero lo spegne, come per il tetto sulle chiamate: non è un default che sorprende. */
+    @Test
+    @DisplayName("un tetto in token di zero non viene nemmeno contato")
+    void zeroDisablesTheTokenCap() {
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString(), anyString()))
+                .thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+
+        assertThat(guard.checkAllowance(athlete)).isNull();
+        Mockito.verify(calls, Mockito.never()).sumTokensSince(any(Instant.class));
+    }
+
+    /**
+     * Contare e scrivere sono un passo solo.
+     *
+     * <p>Ogni tetto qui era leggi-confronta-scrivi con niente in mezzo: venti richieste simultanee
+     * leggevano tutte ventiquattro su venticinque e scrivevano tutte. Due schede aperte bastavano,
+     * e nel registro non si vedeva nulla di strano — solo un atleta che quel giorno aveva fatto
+     * qualche chiamata in più. Audit di sicurezza del settembre 2026, M-7.
+     *
+     * <p>Il registro è simulato da un contatore che {@code save} incrementa e che il conteggio
+     * legge, con una pausa in mezzo: è la finestra in cui la versione vecchia lasciava passare
+     * tutti. Con il lock per atleta il risultato è esatto, non probabile.
+     */
+    @Test
+    @DisplayName("venti prenotazioni simultanee non superano la quota di cinque")
+    void reservingIsOneStep() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger ledger =
+                new java.util.concurrent.atomic.AtomicInteger();
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString(), anyString()))
+                .thenAnswer(invocation -> (long) ledger.get());
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.save(any(AiCall.class))).thenAnswer(invocation -> {
+            Thread.sleep(2);
+            ledger.incrementAndGet();
+            return invocation.getArgument(0);
+        });
+
+        int attempts = 20;
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var done = new java.util.concurrent.CountDownLatch(attempts);
+        var granted = new java.util.concurrent.atomic.AtomicInteger();
+        for (int i = 0; i < attempts; i++) {
+            Thread.ofVirtual().start(() -> {
+                try {
+                    start.await();
+                    if (!guard.reserve(athlete, "chat").refused()) {
+                        granted.incrementAndGet();
+                    }
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    done.countDown();
+                }
+            });
+        }
+        start.countDown();
+        assertThat(done.await(30, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+
+        assertThat(granted.get())
+                .as("la quota giornaliera è cinque, e venti richieste insieme non ne fanno sei")
+                .isEqualTo(5);
+        assertThat(ledger.get())
+                .as("e nel registro finiscono cinque righe, non una per tentativo")
+                .isEqualTo(5);
     }
 }

@@ -32,6 +32,9 @@ import org.junit.jupiter.api.Test;
 class DailyInteractionCapTest {
 
     private static final Path CONFIG = Path.of("src/main/resources/application.properties");
+
+    /** What a ledger row costs the athlete, written the way the photo lane writes it. */
+    private static final String LEDGER_WRITE = "budget.reservePhoto(";
     private static final List<Path> VISION = List.of(
             Path.of("src/main/java/app/hybrx/service/ScheduleVisionService.java"),
             Path.of("src/main/java/app/hybrx/service/MealEstimateService.java"));
@@ -56,8 +59,11 @@ class DailyInteractionCapTest {
         for (Path service : VISION) {
             String source = read(service);
 
-            // Recorded once, at the top level of the method rather than inside anything.
-            assertThat(countOf("budget.recordCall", source))
+            // Recorded once, at the top level of the method rather than inside anything. The
+            // photo lane reserves rather than records since the September 2026 audit (M-7) - one
+            // step under the athlete's lock instead of a count and then a write - but what is
+            // being guarded is unchanged: one ledger row per upload.
+            assertThat(countOf(LEDGER_WRITE, source))
                     .as("%s must record exactly one interaction per upload", service)
                     .isEqualTo(1);
 
@@ -81,7 +87,7 @@ class DailyInteractionCapTest {
      * once per image.
      */
     private static boolean recordingIsInsideALoop(String source) {
-        int record = source.indexOf("budget.recordCall");
+        int record = source.indexOf(LEDGER_WRITE);
         int loop = source.lastIndexOf("for (", record);
         if (loop < 0) {
             return false;

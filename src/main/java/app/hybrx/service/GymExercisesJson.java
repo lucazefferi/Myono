@@ -35,6 +35,9 @@ final class GymExercisesJson {
     private static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
     private static final short MAX_REST_SECONDS = 3600;
 
+    /** Quanto sta nella colonna {@code training_plan_exercises.notes}. */
+    private static final int MAX_NOTES_LENGTH = 300;
+
     private GymExercisesJson() {
     }
 
@@ -51,7 +54,8 @@ final class GymExercisesJson {
             }
             String name = text(node.path("name"), MAX_NAME_LENGTH);
             if (name != null) {
-                read.add(new ScannedExercise(name, sets(node.path("sets"))));
+                read.add(new ScannedExercise(name, sets(node.path("sets")),
+                        text(node.path("notes"), MAX_NOTES_LENGTH)));
             }
         }
         return read;

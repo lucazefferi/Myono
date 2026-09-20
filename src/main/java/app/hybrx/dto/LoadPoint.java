@@ -1,0 +1,25 @@
+package app.hybrx.dto;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+/**
+ * Il carico più alto che un esercizio ha portato in una seduta.
+ *
+ * <p>Una riga per esercizio e per seduta, che è la forma in cui la domanda «come stanno andando i
+ * carichi» si legge: <i>"aggiungi per ogni esercizio una voce trend carichi che apre un grafico con
+ * l'andamento dei carichi nelle sedute, per vedere incrementi nel tempo"</i>.
+ *
+ * <p><b>Il massimo lo fa il database</b>, non uno stream su tutte le serie di tutte le sedute: una
+ * scheda usata per un anno sono centinaia di sedute, e il grafico ne mostra una dozzina.
+ *
+ * @param planExerciseId la voce della scheda, che è come lo stesso esercizio si riconosce da una
+ *                       seduta all'altra — la stessa regola che usa già la progressione dei carichi
+ * @param when           quando è cominciata la seduta
+ * @param kg             il carico più alto fra le serie <b>spuntate</b>: una serie non fatta non è
+ *                       un dato, e i campi nascono precompilati dal piano — leggerli tutti vorrebbe
+ *                       dire disegnare sedute perfette che non sono mai state eseguite
+ */
+public record LoadPoint(UUID planExerciseId, Instant when, BigDecimal kg) {
+}

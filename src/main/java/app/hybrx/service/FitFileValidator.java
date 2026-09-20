@@ -26,9 +26,22 @@ public class FitFileValidator {
     /** Smallest plausible file: a 14-byte header, a little data and a 2-byte CRC. */
     private static final int MIN_SIZE = 16;
 
+    /**
+     * Largest file worth parsing: four megabytes.
+     *
+     * <p>A real two-hour session is under one megabyte; a whole Ironman with every sensor stays
+     * well under four. The 25 MB the multipart layer accepts is the generic ceiling for photographs,
+     * not a judgement about this format - and the security audit of September 2026 (C-2) showed
+     * what parsing a large one cost before the parser streamed: a file of about seven megabytes
+     * ended the process. The parser no longer needs this to survive, but a limit that refuses
+     * before a byte is decoded is still the cheaper of the two.
+     */
+    static final int MAX_SIZE = 4 * 1024 * 1024;
+
     /** Why a file was rejected. The controller maps this to a message the athlete can act on. */
     public enum Rejection {
         EMPTY,
+        TOO_LARGE,
         WRONG_EXTENSION,
         NOT_A_FIT_FILE
     }
@@ -41,6 +54,9 @@ public class FitFileValidator {
     public Rejection validate(String filename, byte[] content) {
         if (content == null || content.length < MIN_SIZE) {
             return Rejection.EMPTY;
+        }
+        if (content.length > MAX_SIZE) {
+            return Rejection.TOO_LARGE;
         }
         if (filename == null || !filename.toLowerCase(Locale.ROOT).endsWith(".fit")) {
             return Rejection.WRONG_EXTENSION;

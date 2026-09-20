@@ -119,35 +119,38 @@
                             <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
                             <span class="plan-card-count"
                                   th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
-                            <span class="plan-card-preview" th:if="${!plan.exercises().isEmpty()}">
-                                <span class="plan-card-preview-name"
-                                      th:each="exercise, exerciseRow : ${plan.exercises()}"
-                                      th:if="${exerciseRow.index < 3}"
-                                      th:text="${exercise.name()}">Panca piana</span>
-                                <span class="plan-card-preview-more"
-                                      th:if="${plan.exercises().size() > 3}" aria-hidden="true">…</span>
-                            </span>
+                            <!--/*
+                              NIENTE ANTEPRIMA DEI NOMI, chiesto cosi': "togli le anteprime degli
+                              esercizi". Erano i primi tre nomi con i puntini, e su una card larga
+                              quanto un telefono uscivano tutti troncati - "Distensio... . Pie... .
+                              ... ..." - cioe' tre mezze parole che non bastano a riconoscere la
+                              scheda e le tolgono aria al nome, che invece la riconosce da solo.
+                              Il conteggio sopra dice gia' quanto e' grossa.
+
+                              Resta la riga di una scheda VUOTA: non e' un'anteprima, e' il motivo
+                              per cui "Esegui scheda" li' e' spento.
+                            */-->
                             <span class="plan-card-preview plan-card-preview-empty"
                                   th:if="${plan.exercises().isEmpty()}"
                                   th:text="#{plan.card.emptyHint}">Add exercises to get started</span>
                         </span>
                     </a>
                     <!--/*
-                      Le stesse due frecce degli esercizi dentro una scheda, un livello piu' in su.
-                      Chieste cosi': "metti tasto per spostare le schede anche qua, mi urta avere
-                      ordine sballato delle lettere" - la libreria era ordinata per ultima modifica,
-                      quindi A-Forza, B-Metabolico e C-Ipertrofia uscivano C, A, B.
-
-                      Con una scheda sola non compaiono, e la freccia che punta fuori dalla lista non
-                      viene disegnata: un comando che non puo' fare niente e' un comando da spiegare.
-                    */-->
-                    <!--/*
                       La stessa presa della programmazione settimanale, chiesta per nome: "la sezione
                       schede deve avere icona per spostare le schede uguale a quella nella
                       programmazione settimanale". Stesso disegno, stessa classe di regole, stesso
                       gesto - si trascina la scheda dove va e si salva una volta sola.
+
+                      C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche
+                      quando c'e' solo una scheda". Prima spariva - un comando che non puo' fare
+                      niente e' un comando da spiegare - ma il costo era peggiore del difetto che
+                      evitava: la colonna della presa resta comunque nella griglia, quindi con una
+                      scheda sola "Esegui scheda" si trovava quaranta pixel dal bordo con accanto un
+                      vuoto, e la riga si rimpaginava sotto appena ne nasceva una seconda. Una presa
+                      che non ha niente da riordinare non fa danni; una riga che cambia forma da sola
+                      si nota.
                     */-->
-                    <span class="plan-grip" aria-hidden="true" th:if="${plans.size() > 1}"></span>
+                    <span class="plan-grip" aria-hidden="true"></span>
                     <!--/*
                       Dove finira' questa scheda quando si salva, riscritta dal trascinamento. Come
                       nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
@@ -159,6 +162,10 @@
                       Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
                       trascinamento: app.js le nasconde quando la presa funziona. Stessa scelta - e
                       stessa ragione - dello spostamento a mano sotto la settimana proposta.
+
+                      Queste si' che restano condizionate: con una scheda sola non c'e' ne' un sopra
+                      ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un
+                      bottone che fa un giro sul server per non muovere niente.
                     */-->
                     <span class="plan-move" th:if="${plans.size() > 1}">
                         <form th:if="${!row.first}" method="post"

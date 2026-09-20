@@ -120,6 +120,13 @@ public class TrainingPlanController {
         return plans.find(userId, planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
+                    // Gli andamenti dei carichi, per voce di scheda: "devo poter vedere il trend
+                    // anche in modifica scheda". Una lettura sola per tutta la pagina, la stessa
+                    // che fa la schermata dell'allenamento.
+                    model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, planId,
+                            plan.exercises().stream().collect(java.util.stream.Collectors.toMap(
+                                    app.hybrx.dto.PlanExerciseView::id,
+                                    app.hybrx.dto.PlanExerciseView::name))));
                     model.addAttribute("scanAvailable", vision.isAvailable());
                     /*
                       NIENTE "FATTELA SCRIVERE DA HYBRX" QUI. Stava in cima a questa pagina, chiusa,
@@ -204,7 +211,7 @@ public class TrainingPlanController {
     /** Il primo giorno proposto, che e' l'unico chiesto. */
     private static PlanDraftView firstDayOf(GymPlanWriter.Draft proposal) {
         GymPlanWriter.Day day = proposal.days().get(0);
-        return new PlanDraftView(day.name(), day.exercises());
+        return new PlanDraftView(day.name(), day.summary(), day.exercises());
     }
 
     @PostMapping("/plans/new")
@@ -393,25 +400,48 @@ public class TrainingPlanController {
     }
 
     /**
-     * Adds one exercise, with its serie already in place.
+     * Crea un esercizio nuovo nella scheda: «Nuovo esercizio», con dentro una serie vuota.
      *
-     * <p>{@code sets} is the whole of the change asked for from production: <i>"quando inserisco un
-     * nuovo esercizio deve esserci un comando rapido per impostare immediatamente il numero di serie
-     * senza dover ogni volta cliccare aggiungi serie"</i>. Three sets used to be three presses and
-     * three round trips to create three identical empty rows.
+     * <p><b>Nessun campo</b>, ed e' tutta la richiesta: <i>"aggiungi esercizio deve creare
+     * direttamente una nuova card con nome Nuovo esercizio con una serie vuota, se la apri puoi
+     * modificarla"</i>. C'era un modulo - nome, note, un elenco di serie da comporre - cioe' un
+     * secondo posto in cui si scrive un esercizio, diverso da quello in cui lo si modifica dieci
+     * secondi dopo.
      *
-     * <p>Optional, and absent means none — which is what every caller that is not this form sends,
-     * and what the form itself did before the field existed.
+     * <p>{@code keepWhatWasTyped} prima di tutto, come ogni comando di questa pagina: la risposta
+     * rimpiazza il costruttore intero, quindi senza quella riga premere qui butterebbe via i numeri
+     * scritti e non ancora salvati.
      */
     @PostMapping("/plans/{planId}/exercises")
-    public String addExercise(@PathVariable UUID planId, @RequestParam("exerciseName") String name,
-            @RequestParam(required = false) String notes,
-            @RequestParam(required = false) Integer sets, @ModelAttribute PlanSaveForm form,
+    public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
-        plans.addExercise(currentUser.get().id(), planId, name, notes, sets);
+        UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
         model.addAttribute("savedKey", "saved.exercise");
-        return answer(planId, null, htmx, model);
+        // La carta appena creata arriva APERTA - "e la card deve essere aperta" - e senza script la
+        // risposta e' un redirect con l'ancora su di lei. Deciso qui e non dallo script, cosi' la
+        // regola e' una sola e vale su tutte e due le strade.
+        model.addAttribute("openExerciseId", added);
+        return answer(planId, added, null, htmx, model);
+    }
+
+    /**
+     * Il foglio con l'andamento dei carichi di un esercizio della scheda.
+     *
+     * <p><i>"Devo poter vedere il trend anche in modifica scheda."</i> È lo stesso foglio che si
+     * apre dalla schermata dell'allenamento, sullo stesso esercizio — a identificarlo è la voce di
+     * scheda in tutti e due i casi — quindi il conto sta in un posto solo e le due pagine non
+     * possono dire due cose diverse.
+     */
+    @GetMapping("/plans/{planId}/exercises/{exerciseId}/trend")
+    public String loadTrend(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            Model model) {
+        return sessions.loadTrendOfPlanExercise(currentUser.get().id(), planId, exerciseId)
+                .map(trend -> {
+                    model.addAttribute("trend", trend);
+                    return "fragments/load-trend :: sheet";
+                })
+                .orElse("fragments/load-trend :: nothing");
     }
 
     /**

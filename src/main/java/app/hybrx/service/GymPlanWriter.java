@@ -64,8 +64,17 @@ public class GymPlanWriter {
     /** What to ask for when the athlete has declared no weekly figure of their own. */
     public static final int DEFAULT_DAYS = 3;
 
-    /** Enough for six days of exercises in compact JSON; a truncated reply is unparseable. */
-    private static final int MAX_REPLY_TOKENS = 2500;
+    /**
+     * Enough for six days of exercises in compact JSON; a truncated reply is unparseable.
+     *
+     * <p>Raised from 2500 when the reply started carrying a summary per day and a how-to note per
+     * exercise: six days of eight exercises is about fifty notes, and a reply cut halfway through
+     * one of them parses as nothing at all. It is the one number here that turns into money —
+     * output tokens are what a long reply costs — so it is a ceiling for the worst case, not a
+     * target: a single-day request, which is what the creation wizard asks for, still answers in
+     * a few hundred.
+     */
+    private static final int MAX_REPLY_TOKENS = 4200;
 
     /** Matches {@code training_plans.name}. */
     private static final int MAX_DAY_NAME = 120;
@@ -152,7 +161,14 @@ public class GymPlanWriter {
         if (!budget.tryAcquireCallSlot()) {
             return Draft.problem("plan.write.error.busy");
         }
-        UUID callId = budget.recordCall(userId, "gym-plan");
+        // The gate that decides, as one step under the athlete's lock: the pre-check above is
+        // for the fast refusal and its message. Security audit of September 2026, M-7.
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "gym-plan");
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return Draft.problem("plan.write.error.busy");
+        }
+        UUID callId = reservation.callId();
 
         long start = System.currentTimeMillis();
         String reply;
@@ -247,8 +263,9 @@ public class GymPlanWriter {
 
                 ANSWER WITH JSON AND NOTHING ELSE. No prose before or after, no code fences.
 
-                {"days":[{"name":"Spinta","exercises":[
-                  {"name":"Panca piana","sets":[{"reps":"8","weightKg":null,"restSeconds":90}]}]}]}
+                {"days":[{"name":"Spinta","summary":"...","exercises":[
+                  {"name":"Panca piana","notes":"...",
+                   "sets":[{"reps":"8","weightKg":null,"restSeconds":90}]}]}]}
 
                 THE RULES.
 
@@ -267,7 +284,16 @@ public class GymPlanWriter {
                    split for four days a week is not the same schedule as one for two.
                 8. Only equipment an ordinary gym has. No specialist machine unless it is the only way
                    to train the movement.
-                9. Write the day names and the exercise names in the athlete's language.
+                9. "summary" is two or three sentences on the session you just wrote: what it
+                   trains, why these exercises and this order for THIS athlete, and what to watch
+                   for. Not a description of the sport - a reason for the card in front of them.
+                   Under 400 characters. Never name a weight here either.
+               10. "notes" is HOW TO PERFORM that exercise: the set-up, the movement, the one thing
+                   people get wrong. One or two sentences, under 260 characters, addressed to the
+                   athlete. This schedule is for somebody who has never had one, so it is also the
+                   first time they do these movements: an exercise name with nothing beside it
+                   sends them to look it up somewhere this application does not control.
+               11. Write everything - names, summary and notes - in the athlete's language.
                 """.formatted(days);
     }
 
@@ -354,7 +380,8 @@ public class GymPlanWriter {
                 if (exercises.isEmpty()) {
                     continue;
                 }
-                days.add(new Day(name(node.path("name")), exercises));
+                days.add(new Day(name(node.path("name")),
+                        summary(node.path("summary")), exercises));
             }
         } catch (Exception notJson) {
             log.info("The written schedule was not usable JSON: {}", notJson.toString());
@@ -382,9 +409,24 @@ public class GymPlanWriter {
             for (ScannedSet set : exercise.sets()) {
                 sets.add(new ScannedSet(set.reps(), null, set.restSeconds()));
             }
-            cleaned.add(new ScannedExercise(exercise.name(), sets));
+            cleaned.add(new ScannedExercise(exercise.name(), sets, exercise.notes()));
         }
         return cleaned;
+    }
+
+    /** Quanto può essere lunga la spiegazione di una scheda, in caratteri. */
+    private static final int MAX_SUMMARY = 500;
+
+    /** La spiegazione della scheda, ripulita e tagliata; null quando non c'e'. */
+    private static String summary(JsonNode node) {
+        if (!node.isTextual()) {
+            return null;
+        }
+        String value = AiPhotoRules.sanitize(node.asText());
+        if (value.isEmpty()) {
+            return null;
+        }
+        return value.length() <= MAX_SUMMARY ? value : value.substring(0, MAX_SUMMARY);
     }
 
     /** A day's name, sanitised and cut to the column; null lets the service name it. */
@@ -403,9 +445,14 @@ public class GymPlanWriter {
      * One training day the coach wrote.
      *
      * @param name      what it trains, or null when the reply did not say
+     * @param summary   perché questa scheda, per questo atleta: due o tre frasi. Chiesto così —
+     *                  <i>"sarebbe bello avere anche una breve spiegazione della scheda che ti ha
+     *                  creato"</i> — e la ragione è che una scheda arrivata senza un perché è una
+     *                  scheda che si segue a memoria o non si segue. Null quando la risposta non
+     *                  l'ha scritta: la pagina non mostra il blocco invece di mostrarlo vuoto
      * @param exercises in the order they should be done
      */
-    public record Day(String name, List<ScannedExercise> exercises) {
+    public record Day(String name, String summary, List<ScannedExercise> exercises) {
     }
 
     /** A validated but inert proposal. */

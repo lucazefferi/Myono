@@ -17,8 +17,13 @@ import java.util.UUID;
  *
  * @param totalSets how many sets this schedule holds in total, for the library card
  */
-public record TrainingPlanView(UUID id, String name, List<PlanExerciseView> exercises,
-        long totalSets, Instant updatedAt) {
+public record TrainingPlanView(UUID id, String name, String summary,
+        List<PlanExerciseView> exercises, long totalSets, Instant updatedAt) {
+
+    /** Vero quando Hybrx ha scritto anche il perché: sulle altre schede non c'è nessun perché. */
+    public boolean hasSummary() {
+        return summary != null && !summary.isBlank();
+    }
 
     /** True when the schedule exists but has nothing in it — the card says so instead of blank. */
     public boolean isEmpty() {

@@ -10,10 +10,12 @@ WORKDIR /app
 
 # Copy the POM first so the dependency layer is cached until the POM itself changes.
 COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+# -C on both: a downloaded artifact whose checksum does not match fails the build, instead of the
+# default warning that nobody reads. Security audit of September 2026, B-12.
+RUN mvn -q -B -C dependency:go-offline
 
 COPY src src
-RUN mvn -q -B package -DskipTests \
+RUN mvn -q -B -C package -DskipTests \
     && java -Djarmode=layertools -jar target/*.jar extract
 
 # ---------- runtime stage ----------
@@ -79,6 +81,13 @@ USER 1001
 # guardarlo, e il prezzo di sbagliare e' una JVM che parte con opzioni storte.
 ENV JAVA_TOOL_OPTIONS="-Xmx512m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25 -XX:+ExitOnOutOfMemoryError"
 ENV SPRING_PROFILES_ACTIVE=prod
+
+# Le fotografie caricate non toccano il disco: Tomcat le appoggia in questa directory prima che il
+# controller le veda, e /dev/shm e' memoria. La directory la crea l'applicazione all'avvio - un
+# tmpfs nasce vuoto a ogni partenza, quindi un mkdir qui non servirebbe a niente. Attenzione alla
+# misura: /dev/shm di default e' 64 MB, e la richiesta piu' grande ammessa e' 64 MB - vedi
+# DEPLOYMENT.md. Audit di sicurezza di settembre 2026, M-6.
+ENV UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads
 
 # 8080 = application, 9091 = management/actuator (never published by the proxy).
 EXPOSE 8080 9091

@@ -42,17 +42,17 @@ class UnbornPlanTest {
             "<th:block th:replace=\"~{fragments/plan-builder :: builder}\"></th:block>";
 
     private static TrainingPlanView empty() {
-        return new TrainingPlanView(UUID.randomUUID(), "Scheda", List.of(), 0, Instant.now());
+        return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0, Instant.now());
     }
 
     private static TrainingPlanView withSet(PlanSetView set) {
-        return new TrainingPlanView(UUID.randomUUID(), "Push Day",
+        return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set))),
                 1, Instant.now());
     }
 
     private static TrainingPlanView withOneExercise() {
-        return new TrainingPlanView(UUID.randomUUID(), "Push Day",
+        return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
                 0, Instant.now());
     }
@@ -121,15 +121,30 @@ class UnbornPlanTest {
         assertThat(markup).doesNotContain("plan-unborn");
     }
 
+    /**
+     * Su una scheda vuota il comando è uno solo, e non chiede niente.
+     *
+     * <p>Ha avuto tre forme. Un contatore — «quante serie?» — con le righe vuote da riempire una per
+     * una; poi un modulo intero come quello della creazione guidata, nome, note e serie dentro; e
+     * adesso nessun modulo affatto: <i>"aggiungi esercizio deve creare direttamente una nuova card
+     * con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i>.
+     *
+     * <p>La regola che è sopravvissuta a tutte e tre: <b>non si torna sulla scheda una seconda volta
+     * per finire l'esercizio</b>. Prima perché l'esercizio si scriveva tutto in una volta, adesso
+     * perché non c'è niente da scrivere prima — la carta esiste già e si corregge dove si corregge
+     * tutto il resto.
+     */
     @Test
-    @DisplayName("il numero di serie si imposta insieme al nome dell'esercizio")
-    void theSetsCountIsOnTheAddRow() {
+    @DisplayName("su una scheda vuota il comando crea e basta, senza campi da compilare")
+    void theCommandAsksForNothing() {
         String markup = render(empty());
 
         assertThat(markup)
-                .as("il campo viaggia con il modulo che aggiunge l'esercizio")
-                .contains("name=\"sets\"")
-                .contains("plan-add-sets");
+                .as("un bottone che manda, non un modulo da riempire")
+                .contains("class=\"plan-add-new\"")
+                .doesNotContain("name=\"exerciseName\"")
+                .doesNotContain("name=\"setReps\"")
+                .doesNotContain("name=\"setRestSeconds\"");
     }
 
     /**

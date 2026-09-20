@@ -82,6 +82,44 @@ class CookieFlagsTest {
         assertThat(cookie.isHttpOnly()).as("HttpOnly invece vale ovunque").isTrue();
     }
 
+    /**
+     * <b>E il cookie che e' davvero una credenziale</b> - "mantieni l'accesso", trenta giorni - esce
+     * con gli stessi tre attributi, verificati allo stesso modo: scrivendolo.
+     *
+     * <p>Era l'unico dei tre non coperto qui, e l'unico dei tre senza SameSite. Il javadoc di
+     * SecurityConfig diceva che il customiser lo impostava, il customiser non esisteva, e il test
+     * che portava il nome della proprieta' leggeva il sorgente come testo cercando tre stringhe,
+     * nessuna delle quali era "SameSite". Audit di sicurezza di settembre 2026, M-1: una proprieta'
+     * osservabile a runtime si verifica a runtime.
+     */
+    @Test
+    @DisplayName("il cookie \"mantieni l'accesso\" esce con HttpOnly, Secure e SameSite=Lax")
+    void theRememberMeCookieIsHardened() {
+        var users = org.mockito.Mockito.mock(
+                org.springframework.security.core.userdetails.UserDetailsService.class);
+        var services = SecurityConfig.rememberMeServices("chiave-di-prova", 30, IN_PRODUCTION, users,
+                new org.springframework.security.web.authentication.rememberme
+                        .InMemoryTokenRepositoryImpl());
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setParameter("remember-me", "true");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        var athlete = org.springframework.security.core.userdetails.User
+                .withUsername("atleta@example.com").password("x").roles("USER").build();
+        services.loginSuccess(request, response,
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+                        .authenticated(athlete, null, athlete.getAuthorities()));
+
+        var cookie = response.getCookie("hybrx-remember");
+        assertThat(cookie).as("il cookie e' stato scritto").isNotNull();
+        assertThat(cookie.isHttpOnly()).isTrue();
+        assertThat(cookie.getSecure()).isTrue();
+        assertThat(cookie.getAttribute("SameSite"))
+                .as("un altro sito non deve poterlo spendere per conto dell'atleta")
+                .isEqualTo("Lax");
+        assertThat(cookie.getMaxAge()).isEqualTo((int) Duration.ofDays(30).toSeconds());
+    }
+
     /** L'altro cookie che scriviamo, con gli stessi tre attributi e per le stesse ragioni. */
     @Test
     @DisplayName("anche il tema esce con gli stessi tre attributi")

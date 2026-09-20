@@ -56,6 +56,8 @@ class SelfReportNotesTest {
     void setUp() {
         when(coach.withoutTools()).thenReturn(Optional.of(client));
         when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.reserve(any(UUID.class), anyString()))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
         when(memory.rememberIfNew(any(), anyString(), any()))
                 .thenReturn(MemoryService.Remembered.STORED);
@@ -127,23 +129,38 @@ class SelfReportNotesTest {
     }
 
     /**
-     * Listening to the athlete must not cost them questions.
+     * <b>Listening to the athlete is a completion, and a completion is counted.</b>
      *
-     * <p>The daily allowance counts athlete-triggered calls, and this one happens behind every
-     * message they send. Charged against that allowance it would halve the number of questions
-     * they can ask as a side effect of the application paying attention to them, which is exactly
-     * backwards. Written to the ledger under the uncapped prefix instead: not capped is not the
-     * same as not measured.
+     * <p>This test used to assert the opposite — that the call went under the uncapped prefix so
+     * as not to "spend the athlete's questions". The security audit of September 2026 (C-1) showed
+     * what that bought: a billed completion invisible to the athlete's cap, to the platform cap and
+     * to every rate limiter, behind the check-up endpoint that nothing throttled. The uncapped
+     * prefix is for embeddings, which always ride inside a completion that has already passed the
+     * gate; this <em>is</em> the completion.
      */
     @Test
-    @DisplayName("the extraction is measured but does not spend the athlete's daily allowance")
-    void theCallIsUncapped() {
+    @DisplayName("the extraction is reserved against the caps like any other completion")
+    void theCallIsCounted() {
         modelAnswers("NOTHING");
 
         notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
 
-        verify(budget).recordCall(eq(ATHLETE), contains(AiBudgetGuard.UNCAPPED_PREFIX));
+        verify(budget).reserve(ATHLETE, "self-report");
+        verify(budget, never()).recordCall(any(), contains(AiBudgetGuard.UNCAPPED_PREFIX));
         verify(budget).releaseCallSlot();
+    }
+
+    /** And when the caps say no, nothing is called and no slot is held. */
+    @Test
+    @DisplayName("at the cap the extraction is skipped, and no slot is taken for it")
+    void atTheCapNothingIsCalled() {
+        when(budget.reserve(any(UUID.class), anyString())).thenReturn(
+                new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
+
+        notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
+
+        verify(budget, never()).tryAcquireCallSlot();
+        verify(memory, never()).rememberIfNew(any(), anyString(), any());
     }
 
     /** With no provider configured nothing happens, and nothing fails either. */

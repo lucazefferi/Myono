@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+
+import app.hybrx.util.SmoothPath;
 import java.util.Locale;
 
 /**
@@ -169,16 +171,13 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
         }
 
         List<Dot> dots = new ArrayList<>();
-        StringBuilder line = new StringBuilder();
+        List<SmoothPath.Point> punti = new ArrayList<>();
         for (int i = 0; i < days.size(); i++) {
             double x = xOf(i, days.size());
             double y = yOf(kilos.get(i).doubleValue(), bottom, top);
             dots.add(new Dot(coordinate(x), coordinate(y), DAY.format(days.get(i)),
                     kilos.get(i).toPlainString(), lightsAt(i, days.size())));
-            if (i > 0) {
-                line.append(' ');
-            }
-            line.append(coordinate(x)).append(',').append(coordinate(y));
+            punti.add(new SmoothPath.Point(x, y));
         }
         // La riga dell'obiettivo, verde, per tutta la larghezza - ma solo se l'obiettivo cade
         // dentro all'asse. Fuori, la si disegnerebbe schiacciata contro un bordo, dove direbbe
@@ -189,7 +188,10 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
             targetY = coordinate(yOf(targetKg.doubleValue(), bottom, top));
         }
 
-        return new WeightChart(List.copyOf(dots), dots.size() > 1 ? line.toString() : "",
+        // UNA CURVA E NON UNA SPEZZATA: "tutti i grafici periodizzati in app devono avere andamento
+        // tangenziale curvo, non a linee rette". Monotona, quindi fra due pesate non disegna un
+        // peso che non e' mai stato sulla bilancia - vedi SmoothPath.
+        return new WeightChart(List.copyOf(dots), SmoothPath.through(punti),
                 List.copyOf(grid), targetY);
     }
 

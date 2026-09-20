@@ -146,6 +146,13 @@ and are therefore exactly as forgeable as a form. Measured: a POST without a tok
 verifies that the event's athlete id belongs to the connection it claims, so an unsigned public
 callback cannot attach another athlete's activity to a Hybrx account.
 
+> **(2026-09-20, audit di settembre — A-1.)** Quella verifica regge per ciò che il webhook
+> *aggiunge*, e non reggeva per ciò che cancella: `delete` e `authorized=false` erano eseguiti sulla
+> parola dell'evento, cioè su un id di sottoscrizione che è un numero e non un segreto. Adesso i due
+> eventi distruttivi vengono confermati con l'API di Strava prima di agire — un 404 sull'attività,
+> un token che davvero non funziona più — e quello che l'API non conferma finisce sul log
+> `SECURITY`. Un corpo non firmato non è mai un'autorizzazione.
+
 ## A09 — Logging and monitoring → **one defect, fixed**
 
 No log line carries a credential or an email address. Checked twice: by reading every logging call in
@@ -178,6 +185,14 @@ The concern is not the average bill, it is the two situations that empty a budge
 feature, and a bug that loops. Four limits, and the interesting question about each is not whether the
 ledger records a refusal but **whether a refused request still cost money** — so every check below
 reads the stand-in provider's own call log.
+
+> **(2026-09-20, audit di settembre — M-7 e M-8.)** Tre cose sono cambiate da questa passata. I
+> tetti erano *leggi-confronta-scrivi* con niente in mezzo, quindi richieste simultanee dello stesso
+> atleta passavano tutte lo stesso numero: adesso contare e registrare sono un passo solo, sotto un
+> lock per atleta. I giri di tool di un turno sono limitati a cinque e il loro costo finisce nella
+> riga del registro, che prima portava solo l'ultimo giro. E accanto al tetto in chiamate c'è un
+> tetto in token per la piattaforma, spento per default: una riga del registro può valere mille
+> token o venticinquemila, e un tetto che conta righe non lo sa.
 
 | Limit | Value | Measured |
 | --- | --- | --- |
@@ -244,7 +259,7 @@ dice "tutto a posto" senza dire dove ha guardato non serve al prossimo che apre 
 | A04 | Registrazione e accesso hanno ceilings separati (`register:ip:` a ora, `login:ip:` e `login:ip-email:` al minuto); le due riserve AI restano quelle di sempre. | invariato |
 | A05 | `server.error.include-stacktrace=never`, actuator su una porta sua con quattro endpoint in sola lettura, CSP con `object-src 'none'`, devtools `optional` ed escluso dal jar. | invariato |
 | A06 | Boot 3.5.16, nessuna dipendenza pinnata a mano indietro rispetto al BOM. | invariato |
-| A07 | Rotazione della sessione all'accesso, `invalidSessionUrl`, tre sessioni per atleta, cookie `HttpOnly` + `Secure` + `SameSite=Lax` — sessione, remember-me e lingua. | invariato |
+| A07 | Rotazione della sessione all'accesso, `invalidSessionUrl`, tre sessioni per atleta, cookie `HttpOnly` + `Secure` + `SameSite=Lax` — sessione, remember-me e lingua. **Correzione 2026-09-20:** sul remember-me il `SameSite` era dichiarato e non impostato (audit di settembre, M-1); impostato tramite `setCookieCustomizer` e verificato scrivendo il cookie in `CookieFlagsTest`. | corretto |
 | A08 | Ogni fotografia passa da `AiPhotoRules.reject` prima di un solo byte verso il modello: tipo dichiarato contro allow-list, 10 MB, e tutto quello che torna dal modello passa da `sanitize`. Nessuna immagine viene mai riservita. | invariato |
 | A09 | Nessuna riga di log contiene una password o un token: le sole righe che le nominano dicono *che* un tentativo è fallito, con l'id dell'atleta. | invariato |
 | A10 | L'unica destinazione esterna è Strava, e viene dalla configurazione. | invariato |

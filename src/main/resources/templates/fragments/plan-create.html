@@ -37,32 +37,56 @@
         Hybrx could not write it.
     </div>
 
+    <!--/*
+      Perché questa scheda. Sta qui e non nella pagina perché è questo blocco a essere rimpiazzato:
+      nella pagina resterebbe scritto anche sul modulo vuoto, dove non c'è nessuna proposta da
+      spiegare.
+
+      Il campo nascosto la porta fino al salvataggio, e non è un doppione del paragrafo: quello si
+      legge adesso, questo finisce nella colonna e si rilegge fra due mesi aprendo la scheda. Non è
+      modificabile di proposito - è quello che il coach ha detto, e un testo che l'atleta può
+      riscrivere smette di essere quello.
+    */-->
+    <div class="plan-create-why" th:if="${draft.hasSummary()}">
+        <span class="plan-create-why-label"
+              th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+        <p th:text="${draft.summary()}">Two or three sentences.</p>
+        <input type="hidden" name="summary" th:value="${draft.summary()}">
+    </div>
+
+    <!--/*
+      ---------- il nome e gli esercizi, in una schermata sola ----------
+
+      "Step due e tre li unirei insieme, inutile avere una schermata intera solo per il titolo."
+      Ed era vero: un passo che chiede una riga di testo e ha un suo titolo, una sua spiegazione e
+      due bottoni costa tre tocchi e un caricamento per una cosa che sta in un campo. Adesso il nome
+      e' il primo campo della schermata che fa la scheda, sopra agli esercizi - dove si vede mentre
+      si scrivono, invece che su una schermata che si e' gia' lasciata.
+
+      IL PASSO 3 E' DIVENTATO IL 2, e il numero dei passi lo conta lo script dal markup
+      (lastStep) invece di tenerlo scritto: qui e' appena servito.
+    */-->
     <fieldset class="plan-create-step" data-plan-create-step="2">
-        <legend class="plan-create-step-title" th:text="#{plan.createWizard.nameTitle}">
-            Schedule name
+        <legend class="plan-create-step-title" th:text="#{plan.createWizard.planTitle}">
+            Name and exercises
         </legend>
-        <p class="plan-create-step-copy" th:text="#{plan.createWizard.nameCopy}">
-            Give this workout a name you will recognise in the library.
-        </p>
-        <label class="plan-create-field">
+
+        <!--/* Il nome, senza piu' una schermata per se'. La spiegazione resta, sotto al campo e
+             piccola: e' un suggerimento su cosa scriverci, non l'argomento della pagina. */-->
+        <label class="plan-create-field plan-create-name">
             <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
             <input type="text" name="name" maxlength="120" required autocomplete="off"
                    th:value="${draft.name()}"
                    th:attr="placeholder=#{plan.createWizard.namePlaceholder},
                             aria-label=#{plan.field.name}">
         </label>
-        <div class="plan-create-nav">
-            <button class="btn btn-secondary" type="button" data-plan-create-back
-                    th:text="#{plan.add.back}">Back</button>
-            <button class="btn btn-primary" type="button" data-plan-create-next
-                    th:text="#{plan.add.next}">Next</button>
-        </div>
-    </fieldset>
+        <p class="plan-create-field-hint" th:text="#{plan.createWizard.nameCopy}">
+            Give this workout a name you will recognise in the library.
+        </p>
 
-    <fieldset class="plan-create-step" data-plan-create-step="3">
-        <legend class="plan-create-step-title" th:text="#{plan.createWizard.exerciseTitle}">
+        <h2 class="plan-create-step-subtitle" th:text="#{plan.createWizard.exerciseTitle}">
             Exercises
-        </legend>
+        </h2>
         <!--/* Due frasi, perché questo passo fa due cose diverse: su una scheda scritta a mano si
              compila, su una proposta si CORREGGE - ed è l'unica riga che dice che quello che c'è
              scritto è modificabile, invece che una risposta già data. */-->
@@ -109,64 +133,57 @@
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label"
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea maxlength="300" rows="2"
+                        <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
+                             tag, e th:value su un textarea non scrive niente senza dare errore. */-->
+                        <textarea maxlength="300" rows="4"
                                   th:name="'exercises[' + ${exRow.index} + '].notes'"
+                                  th:text="${ex.notes()}"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>
 
                     <div class="plan-create-set-block">
-                        <span class="plan-create-section-label"
-                              th:text="#{plan.field.sets}">Sets</span>
                         <div class="plan-create-set-list" data-plan-create-set-list>
                             <div class="plan-create-set-row" data-plan-create-set-row
                                  th:each="set, setRow : ${ex.sets()}">
-                                <!--/* Le ripetizioni per prime: sono la cosa che si legge per sapere
-                                     che serie è, e su una proposta di Hybrx sono l'unica delle tre
-                                     che arriva già scritta - i carichi non li dà per scelta. */-->
-                                <label class="plan-create-set-field">
-                                    <span class="plan-field-label"
-                                          th:text="#{plan.field.reps}">Reps</span>
-                                    <input type="text" maxlength="20" autocomplete="off"
-                                           data-plan-create-field="reps"
-                                           th:name="'exercises[' + ${exRow.index}
-                                                    + '].sets[' + ${setRow.index} + '].reps'"
-                                           th:value="${set.reps()}"
-                                           th:attr="aria-label=#{plan.field.reps}">
-                                </label>
-                                <label class="plan-create-set-field">
-                                    <span class="plan-field-label"
-                                          th:text="#{plan.field.weight}">Kg</span>
-                                    <input type="number" min="0" max="1000" step="0.5"
-                                           inputmode="decimal" data-plan-create-field="weight"
-                                           th:name="'exercises[' + ${exRow.index}
-                                                    + '].sets[' + ${setRow.index} + '].weightKg'"
-                                           th:value="${set.weightKg()}"
-                                           th:attr="placeholder=#{plan.field.weight},
-                                                    aria-label=#{plan.field.weight}">
-                                </label>
-                                <label class="plan-create-set-field">
-                                    <span class="plan-field-label"
-                                          th:text="#{plan.field.rest}">Rest (s)</span>
-                                    <input type="number" min="0" max="3600" step="1"
-                                           inputmode="numeric" data-plan-create-field="rest"
-                                           th:name="'exercises[' + ${exRow.index}
-                                                    + '].sets[' + ${setRow.index} + '].restSeconds'"
-                                           th:value="${set.restSeconds()}"
-                                           th:attr="aria-label=#{plan.field.rest}">
-                                </label>
-                                <button class="orb-x plan-create-remove-set" type="button"
-                                        data-plan-create-remove-set
-                                        th:attr="hidden=${#lists.size(ex.sets()) <= 1} ? 'hidden' : null,
-                                                 aria-label=#{plan.createWizard.removeSet}">
-                                    <span class="orb-x-mark" aria-hidden="true">×</span>
-                                </button>
+                                <th:block th:replace="~{fragments/plan-create :: setRow(
+                                        'exercises[' + ${exRow.index} + '].sets['
+                                                     + ${setRow.index} + '].',
+                                        ${set}, ${setRow.count}, ${#lists.size(ex.sets())})}">
+                                </th:block>
                             </div>
                         </div>
 
-                        <button class="btn btn-secondary plan-create-add-set" type="button"
-                                data-plan-create-add-set
-                                th:text="#{plan.createWizard.addSet}">+ Add set</button>
+                        <div class="plan-set-more">
+                            <button class="plan-set-plus" type="button" data-plan-create-add-set
+                                    th:attr="aria-label=#{plan.set.add}">
+                                <span aria-hidden="true">+</span>
+                            </button>
+                            <span class="plan-set-more-label"
+                                  th:text="#{plan.set.add}">Add set</span>
+                        </div>
+                        <!--/*
+                          ---------- il carico si puo' mettere dopo ----------
+
+                          "Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire
+                          il carico ora oppure la prima volta che la esegui»."
+
+                          La scatola dei chili e' vuota e non dice perche': su una proposta di Hybrx
+                          e' vuota di proposito - nessuno sa quanto solleva questo atleta - e su una
+                          scheda scritta a mano e' vuota perche' il carico della prima volta spesso
+                          si scopre sotto il bilanciere. In tutti e due i casi il campo vuoto si
+                          legge come una cosa lasciata a meta', e la scheda si conferma con il
+                          dubbio di averla fatta male.
+
+                          SOTTO LE TRE SCATOLE e dentro alla carta dell'esercizio, non una riga sola
+                          in cima alla pagina: la domanda nasce guardando la scatola dei chili, e un
+                          avviso che sta dodici esercizi piu' su quando la si guarda e' un avviso
+                          che non c'e'.
+                        */-->
+                        <p class="plan-create-load-later"
+                           th:text="#{plan.createWizard.loadLater}">
+                            You can set the load now, or the first time you run it.
+                        </p>
                     </div>
 
                     <div class="plan-create-remove-exercise-wrap">
@@ -216,47 +233,33 @@
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label"
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea maxlength="300" rows="2"
+                        <textarea maxlength="300" rows="4"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>
 
                     <div class="plan-create-set-block">
-                        <span class="plan-create-section-label"
-                              th:text="#{plan.field.sets}">Sets</span>
                         <div class="plan-create-set-list" data-plan-create-set-list>
                             <div class="plan-create-set-row" data-plan-create-set-row>
-                                <label class="plan-create-set-field">
-                                    <span class="plan-field-label"
-                                          th:text="#{plan.field.reps}">Reps</span>
-                                    <input type="text" maxlength="20" autocomplete="off"
-                                           data-plan-create-field="reps"
-                                           th:attr="aria-label=#{plan.field.reps}">
-                                </label>
-                                <label class="plan-create-set-field">
-                                    <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                                    <input type="number" min="0" max="1000" step="0.5"
-                                           inputmode="decimal" data-plan-create-field="weight"
-                                           th:attr="placeholder=#{plan.field.weight},
-                                                    aria-label=#{plan.field.weight}">
-                                </label>
-                                <label class="plan-create-set-field">
-                                    <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
-                                    <input type="number" min="0" max="3600" step="1"
-                                           inputmode="numeric" data-plan-create-field="rest"
-                                           th:attr="aria-label=#{plan.field.rest}">
-                                </label>
-                                <button class="orb-x plan-create-remove-set" type="button"
-                                        data-plan-create-remove-set hidden
-                                        th:attr="aria-label=#{plan.createWizard.removeSet}">
-                                    <span class="orb-x-mark" aria-hidden="true">×</span>
-                                </button>
+                                <th:block th:replace="~{fragments/plan-create ::
+                                        setRow(null, null, 1, 1)}"></th:block>
                             </div>
                         </div>
 
-                        <button class="btn btn-secondary plan-create-add-set" type="button"
-                                data-plan-create-add-set
-                                th:text="#{plan.createWizard.addSet}">+ Add set</button>
+                        <div class="plan-set-more">
+                            <button class="plan-set-plus" type="button" data-plan-create-add-set
+                                    th:attr="aria-label=#{plan.set.add}">
+                                <span aria-hidden="true">+</span>
+                            </button>
+                            <span class="plan-set-more-label"
+                                  th:text="#{plan.set.add}">Add set</span>
+                        </div>
+                        <!--/* Lo stesso promemoria della carta viva: un esercizio aggiunto a
+                             mano ha la scatola dei chili vuota come tutti gli altri. */-->
+                        <p class="plan-create-load-later"
+                           th:text="#{plan.createWizard.loadLater}">
+                            You can set the load now, or the first time you run it.
+                        </p>
                     </div>
 
                     <div class="plan-create-remove-exercise-wrap">
@@ -272,30 +275,8 @@
 
         <template data-plan-create-set-template>
             <div class="plan-create-set-row" data-plan-create-set-row>
-                <label class="plan-create-set-field">
-                    <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
-                    <input type="text" maxlength="20" autocomplete="off"
-                           data-plan-create-field="reps"
-                           th:attr="aria-label=#{plan.field.reps}">
-                </label>
-                <label class="plan-create-set-field">
-                    <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                    <input type="number" min="0" max="1000" step="0.5" inputmode="decimal"
-                           data-plan-create-field="weight"
-                           th:attr="placeholder=#{plan.field.weight},
-                                    aria-label=#{plan.field.weight}">
-                </label>
-                <label class="plan-create-set-field">
-                    <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
-                    <input type="number" min="0" max="3600" step="1" inputmode="numeric"
-                           data-plan-create-field="rest"
-                           th:attr="aria-label=#{plan.field.rest}">
-                </label>
-                <button class="orb-x plan-create-remove-set" type="button"
-                        data-plan-create-remove-set
-                        th:attr="aria-label=#{plan.createWizard.removeSet}">
-                    <span class="orb-x-mark" aria-hidden="true">×</span>
-                </button>
+                <th:block th:replace="~{fragments/plan-create ::
+                        setRow(null, null, 1, 1)}"></th:block>
             </div>
         </template>
 
@@ -307,6 +288,71 @@
         </div>
     </fieldset>
 </div>
+
+<!--/*
+  ---------- una serie, scritta una volta sola ----------
+
+  Ce n'erano TRE COPIE: la riga viva, lo stampo di un esercizio in piu' e lo stampo di una serie in
+  piu'. Tre copie dello stesso disegno, e due delle tre nessuno le guarda mai - sono dentro a un
+  <template>, che non si disegna. E' esattamente la forma in cui due righe smettono di somigliarsi
+  senza che niente vada rosso.
+
+  La riga ha la stessa testa di una serie in una scheda gia' creata - "1 serie" e la crocetta - e
+  gli stessi tre campi sotto: <i>"quando aggiungo una scheda la visualizzazione degli esercizi deve
+  essere come quando sto visualizzando degli esercizi di una scheda gia' inserita"</i>. Le classi
+  sono quelle della scheda (.plan-set-head, .plan-set-title, .plan-set-index), non copie: dove il
+  disegno e' lo stesso, la regola e' una sola.
+
+  I PARAMETRI SONO NOMINALI e questo frammento viene incluso da dentro a una pagina, mai restituito
+  da un controller: un nome di vista con dei parametri e' un 500 (vedi CLAUDE.md). prefix a null
+  vuol dire "sei uno stampo": niente name, niente value, e i nomi glieli mette app.js rinumerando.
+*/-->
+<th:block th:fragment="setRow(prefix, set, number, total)">
+    <div class="plan-set-head">
+        <span class="plan-set-title">
+            <span class="plan-set-index" th:text="${number}">1</span>
+            <span class="plan-set-word" th:text="#{plan.field.sets}">sets</span>
+        </span>
+        <button class="orb-x plan-create-remove-set" type="button" data-plan-create-remove-set
+                th:attr="hidden=${total} le 1 ? 'hidden' : null,
+                         aria-label=#{plan.createWizard.removeSet}">
+            <span class="orb-x-mark" aria-hidden="true">×</span>
+        </button>
+    </div>
+    <!--/* Una scatola per valore, con la didascalia sotto: la stessa della seduta e della scheda
+         salvata (.set-field). "In visualizza e crea esercizi le input devono avere questa forma".
+         E niente segnaposto per il nome del campo - su una proposta di Hybrx le ripetizioni
+         arrivano gia' scritte, e un segnaposto sparisce appena il campo e' pieno. */-->
+    <div class="plan-create-set-fields">
+        <!--/* Le ripetizioni per prime: sono la cosa che si legge per sapere che serie e', e su una
+             proposta di Hybrx sono l'unica delle tre che arriva gia' scritta - i carichi non li da'
+             per scelta. */-->
+        <label class="set-field">
+            <input type="text" maxlength="20" autocomplete="off" inputmode="numeric"
+                   data-plan-create-field="reps"
+                   th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null,
+                            aria-label=#{plan.field.reps}"
+                   th:value="${set?.reps()}">
+            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
+        </label>
+        <label class="set-field">
+            <input type="number" min="0" max="1000" step="0.5" inputmode="decimal"
+                   data-plan-create-field="weight"
+                   th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null,
+                            aria-label=#{plan.field.weight}"
+                   th:value="${set?.weightKg()}">
+            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
+        </label>
+        <label class="set-field">
+            <input type="number" min="0" max="3600" step="1" inputmode="numeric"
+                   data-plan-create-field="rest"
+                   th:attr="name=${prefix} != null ? ${prefix} + 'restSeconds' : null,
+                            aria-label=#{plan.field.rest}"
+                   th:value="${set?.restSeconds()}">
+            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
+        </label>
+    </div>
+</th:block>
 
 </body>
 </html>

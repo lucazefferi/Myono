@@ -223,8 +223,11 @@ class SharingAWorkoutTest {
 
         // Lo scan e' ristretto al blocco del tasto: "durationMin() != null" compare anche nelle
         // righe che stampano i minuti, e una ricerca sul file intero direbbe di si' comunque.
-        String blocco = markup.substring(markup.indexOf("<th:block th:if="),
-                markup.indexOf("</th:block>"));
+        // La chiusura si cerca a partire dall'apertura e non dall'inizio del file: da quando
+        // l'icona della disciplina e' avvolta in un <th:block th:replace> piu' in alto, il primo
+        // </th:block> del file sta prima del blocco che interessa qui.
+        int apre = markup.indexOf("<th:block th:if=");
+        String blocco = markup.substring(apre, markup.indexOf("</th:block>", apre));
         assertThat(blocco)
                 .as("ne' distanza ne' durata vorrebbe dire una cartolina con la sola cornice")
                 .contains("workout.durationMin() != null or workout.distanceKm() != null");

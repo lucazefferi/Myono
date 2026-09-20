@@ -57,9 +57,9 @@ import app.hybrx.dto.ScannedSchedule.ScannedSet;
  */
 class TheProposalReachesThePageTest {
 
-    private static final PlanDraftView PROPOSTA = new PlanDraftView("Spinte verticali",
+    private static final PlanDraftView PROPOSTA = new PlanDraftView("Spinte verticali", null,
             List.of(new ScannedExercise("Military press",
-                    List.of(new ScannedSet("8", new BigDecimal("40"), (short) 90)))));
+                    List.of(new ScannedSet("8", new BigDecimal("40"), (short) 90)), null)));
 
     @Test
     @DisplayName("il nome della vista si risolve, e il frammento esce con dentro la proposta")

@@ -229,14 +229,31 @@ public class MealEstimateService {
             return MealEstimate.unavailable("nutrition.error.unavailable");
         }
 
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        // The photo lane, because this is a call with photographs: "una domanda con una foto e'
+        // una chiamata con una foto, qualunque schermata l'abbia mandata" (ChatService). This
+        // service built the media and then counted the call among the twenty-five generic
+        // interactions - the one screen that did not follow the rule, and the one where nearly
+        // every call carries an image. Twenty-five calls of two images a day instead of five, at
+        // several times the price of a sentence: a factor of ten on the very lane built to stop
+        // it, and invisible in the ledger because the rows looked like questions. Security audit
+        // of September 2026, M-4. EveryPhotoTakesThePhotoLaneTest keeps every builder of a Media
+        // on this lane.
+        AiBudgetGuard.Refusal refusal = budget.photoAllowance(userId);
         if (refusal != null) {
             return MealEstimate.unavailable(messageKeyFor(refusal));
         }
         if (!budget.tryAcquireCallSlot()) {
             return MealEstimate.unavailable("nutrition.error.busy");
         }
-        UUID callId = budget.recordCall(userId, "meal-estimate");
+        // The gate that decides, as one step under the athlete's lock: the pre-check above is
+        // for the fast refusal and its message. Security audit of September 2026, M-7.
+        AiBudgetGuard.Reservation reservation =
+                budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate");
+        if (reservation.refused()) {
+            budget.releaseCallSlot();
+            return MealEstimate.unavailable(messageKeyFor(reservation.refusal()));
+        }
+        UUID callId = reservation.callId();
 
         long start = System.currentTimeMillis();
         try {

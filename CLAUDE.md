@@ -181,6 +181,26 @@ On the *same tag* the inclusion runs first and the condition never decides anyth
 renders unconditionally and nothing errors. Wrap the condition on a `<th:block>` around the tag.
 This has bitten five times; `FragmentPrecedenceTest` guards it.
 
+**One invalid control anywhere refuses the whole form — and a hidden one refuses it silently.**
+Constraint validation is per *form*, not per visible field: a single `required`, `step`, `min` or
+`pattern` that fails stops the submit, and when the offender is inside a closed `<details>` or a
+closed `<dialog>` the browser cannot even focus it to say so. It writes *"An invalid form control
+with name='…' is not focusable"* to the console and does nothing else. No request, no message, the
+button does not even change word. Reported as *"il bottone aggiorna la scheda non funziona"*, and it
+was one rest of 20 seconds against a `step="15"`, four exercises down, behind a fold. Where the
+fields live inside folds — which on the plan builder is all of them — the submitter carries
+`formnovalidate` and the server does the validating, which it does anyway: `PlanSaveForm` takes every
+number as a `String` and "unreadable" already means "leave that field alone".
+
+**An element that is not rendered measures zero.** `scrollHeight`, `offsetHeight` and
+`getBoundingClientRect()` all return 0 inside a closed `<details>`, a closed `<dialog>` or anything
+`display: none` — so a script that sizes a field on its content writes `height: 0px` and leaves it a
+slit with half a letter showing. It then stays that way, because the one moment it measured was page
+load. Measure only what is drawn (`if (!field.getClientRects().length) return;`), measure again when
+it opens — and note that `toggle` **does not bubble**, so listening on `document` needs the capture
+phase — and give the element a floor in the stylesheet for the case where the script never ran at
+all.
+
 **Do not make the model derive a number.** Time zones, day differences, unit conversions, pace in
 seconds — compute them in Java and hand over the answer. A prompt that gave raw UTC instants
 produced a coach asking how the calves felt "after today's session" over a workout from the evening
@@ -211,6 +231,18 @@ that every coach calls it.
 `NullPointerException` rather than returning `false`. Any optional request parameter checked against
 one is a 500.
 
+**A property that is observable at runtime is verified at runtime.** A test that reads the source
+for it passes on the sentence that describes the behaviour, not on the behaviour — and it is green
+on the day the behaviour is missing. The remember-me cookie's `SameSite` was declared in a javadoc,
+never set, and the test named *"the cookie is HttpOnly, Secure and SameSite=Lax"* looked for three
+strings, none of which was `SameSite`; the same shape twice more in one audit. The fix is always a
+form this project already has somewhere else: `CookieFlagsTest` writes the cookie into a fake
+response and reads the attribute back, `TheClientIpCannotBeForgedTest` builds the real filter chain
+and sends forged headers through it, `EveryToolFailsClosedWithoutAnAthleteTest` calls each tool by
+reflection. A source scan is for facts about the source — a constant's value, a call that must not
+appear — and for nothing else. **And a test written for a fix is not finished until it has been seen
+to fail:** take the fix out, watch it go red, put it back. A test that has never failed is a hope.
+
 **A naive text scan trips over comments.** Tests that grep the source for a string will match the
 comment explaining why that string must not appear. Strip comments, or assert on the exact call.
 Seven separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
@@ -239,6 +271,41 @@ family as above and in its worst shape: a check that guards an **absence** fails
 red, dead copy just stays in the bundle. A word boundary on both sides fixed it and immediately
 turned up four more dead keys hiding behind longer ones. Any identifier searched for in text needs
 one.
+
+**A rule written for the only case that exists breaks the day a second one appears.** The
+autosave helper hid *every* submit button in a `data-autosave` form that had no `formaction` — fine
+while the note was the only such form, and the moment the tracker's exercise form became one it
+would have hidden the four set ticks and the add button with it: a workout screen with nothing to
+press. Hide what is *marked* (`data-autosave-fallback`), not what happens to fit the shape of the
+one case you can see.
+
+**A `<form>` inside a `<form>` is dropped, and the parser closes the outer one early.** Nested
+forms are invalid HTML: the browser throws the inner one away and its contents stay behind, attached
+to whatever is left — so a "remove" button written inside the exercise form became a submit of *that*
+form, i.e. pressing "rimuovi esercizio" would have saved the exercise. Worse, everything after it
+ended up outside the form, which is how it was found: the script that hides the save buttons could
+only hide one of the two, because in that card the button no longer had a form around it. Any
+control with its own action goes beside the form, never inside it.
+
+**`th:fragment` renders that element and nothing else.** An out-of-band sibling written next to it
+in the file — the classic `hx-swap-oob` companion — is simply not in the response, and nothing says
+so: the swap works, the companion never arrives. The tracker's sets counter sat under the card
+fragment for months and never updated; ticking a set left "0 / 20 serie" in the header until the
+next full page load. Put both inside a `<th:block th:fragment="...">` so the response carries the
+element *and* its out-of-band passengers.
+
+**A bare class does not beat the global field rule.** The text inputs are styled as
+`input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
+single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
+`18px` padding and `16px` size, and "62,5" came out as "62." in a box that looked fine in the diff.
+Write `input.session-box`, the way `textarea.plan-exercise-title` already does, and check the
+*computed* value rather than the rule you wrote. **The same trap has a button side**: `button[class]`
+gives every classed button the metal face, and it weighs exactly as much as `button.my-thing` — at a
+tie the later rule wins, and that one is a thousand lines further down. A control meant to look like
+a row of text needs an ancestor in the selector, not a longer class name. Same day, same trap twice more: `.card h3` (also a
+class and an element) kept the exercise titles at 17px against a `.session-exercise-name` asking for
+20, and `input[type="datetime-local"]` was missing from that global list entirely, so the one field
+in the application drawn by the operating system was the date one.
 
 **`1fr` does not shrink below its content.** The implicit minimum of `1fr` is `min-content`, so one
 long word in one grid cell keeps every column as wide as that word and the grid overflows its card —
@@ -354,6 +421,14 @@ in the HTML, invisible in the CSS, and looks exactly like a decoration somebody 
 compositor, which mobile browsers reposition a frame late during a scroll — the bar visibly lags.
 `BottomBarAndSavedTest` guards it, and it stopped a redesign that skewed the bar itself. Decoration
 that needs a transform goes on `.bottom-bar::before`, which is not fixed.
+
+**Deleting one selector from a grouped rule leaves its neighbour without a block.**
+`.plan-edit-field, .plan-set-field { ... }` — remove the second and the declarations go with it, so
+`.plan-edit-field,` stays dangling and swallows the *next* rule, which then belongs to both. The
+braces stay balanced, nothing errors, no test goes red, and the page renders: the name field simply
+loses its padding and the text sits outside the pill. Same for `.plan-edit-field input,
+.plan-set-field input`, one rule further down. When a class leaves a shared selector list, check
+what the list is attached to — and give what remains its own block.
 
 **A key that counts needs `choice`, not `{0}`.** "Restano 1 sedute" reached production; so nearly did
 "fra 1 giorni" on the home and "Corsa 1 sedute" in a coach summary. Any message whose argument is a

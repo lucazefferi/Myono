@@ -3,8 +3,10 @@ package app.hybrx.controller;
 import app.hybrx.service.strava.StravaProperties;
 import app.hybrx.service.strava.StravaSubscription;
 import app.hybrx.service.strava.StravaSyncService;
+import app.hybrx.util.ClientIpResolver;
 import app.hybrx.util.RateLimiter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -18,25 +20,45 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class StravaWebhookController {
 
+    private static final org.slf4j.Logger securityLog = org.slf4j.LoggerFactory.getLogger("SECURITY");
+
+    /** Events one source may send in a minute; Strava sends one per workout, retried a few times. */
+    static final long PER_SOURCE_PER_MINUTE = 60;
+    /** Events one athlete id may carry in a minute, whoever sends them. */
+    static final long PER_OWNER_PER_MINUTE = 30;
+    /** The ceiling for everybody together; wide, because the two above do the real work. */
+    static final long PLATFORM_PER_MINUTE = 3_000;
+
     private final StravaProperties properties;
     private final StravaSubscription subscription;
     private final StravaSyncService sync;
     private final RateLimiter rateLimiter;
+    private final ClientIpResolver ips;
 
     public StravaWebhookController(
             StravaProperties properties, StravaSubscription subscription,
-            StravaSyncService sync, RateLimiter rateLimiter) {
+            StravaSyncService sync, RateLimiter rateLimiter, ClientIpResolver ips) {
         this.properties = properties;
         this.subscription = subscription;
         this.sync = sync;
         this.rateLimiter = rateLimiter;
+        this.ips = ips;
     }
 
     @GetMapping("/webhooks/strava")
     public ResponseEntity<Map<String, String>> verify(
             @RequestParam("hub.mode") String mode,
             @RequestParam("hub.verify_token") String token,
-            @RequestParam("hub.challenge") String challenge) {
+            @RequestParam("hub.challenge") String challenge,
+            HttpServletRequest request) {
+        // Limited per source, like the POST: this is a 200/403 oracle on the verify token, and
+        // without a ceiling a hand-picked token falls to a dictionary. The comparison is constant
+        // time, so timing tells nothing; the count is what has to be bounded. Sixty a minute is
+        // sixty times what Strava ever sends. Security audit of September 2026, B-4.
+        if (!rateLimiter.tryConsume("webhook:strava:verify:" + ips.resolve(request), 60,
+                Duration.ofMinutes(1))) {
+            return ResponseEntity.status(429).build();
+        }
         // The subscription id is not required here, and must not be: this handshake is how the
         // subscription gets created in the first place, and Strava only returns its id afterwards.
         if (!"subscribe".equals(mode) || !properties.verifyTokenMatches(token)) {
@@ -46,11 +68,7 @@ public class StravaWebhookController {
     }
 
     @PostMapping("/webhooks/strava")
-    public ResponseEntity<Void> event(@RequestBody WebhookEvent event) {
-        // This is abuse control, not authentication: Strava publishes no request signature.
-        if (!rateLimiter.tryConsume("webhook:strava", 300, Duration.ofMinutes(1))) {
-            return ResponseEntity.status(429).build();
-        }
+    public ResponseEntity<Void> event(@RequestBody WebhookEvent event, HttpServletRequest request) {
         // Strava does not sign event bodies. Checking the subscription id is the strongest
         // documented routing check; the worker still fetches authoritative data with the token.
         //
@@ -66,6 +84,24 @@ public class StravaWebhookController {
         if (event.ownerId() <= 0 || event.objectId() <= 0
                 || event.objectType() == null || event.aspectType() == null) {
             return ResponseEntity.badRequest().build();
+        }
+        // Abuse control, not authentication, and it comes AFTER the checks above so that a refused
+        // request spends nothing. One bucket per source and one per athlete id, so that a burst
+        // from one place, or about one person, exhausts only its own; the platform bucket is wide
+        // and is the last line. It used to be a single deployment-wide bucket consumed before the
+        // subscription check, which let unrelated traffic starve Strava's own notifications
+        // (security audit of September 2026, M-5). Non-short-circuit '&', as in the login throttle:
+        // every bucket is charged for the attempt.
+        String source = ips.resolve(request);
+        boolean allowed = rateLimiter.tryConsume("webhook:strava:ip:" + source,
+                        PER_SOURCE_PER_MINUTE, Duration.ofMinutes(1))
+                & rateLimiter.tryConsume("webhook:strava:owner:" + event.ownerId(),
+                        PER_OWNER_PER_MINUTE, Duration.ofMinutes(1))
+                & rateLimiter.tryConsume("webhook:strava", PLATFORM_PER_MINUTE, Duration.ofMinutes(1));
+        if (!allowed) {
+            // Logged: a throttled webhook otherwise looks, from outside, like a week without workouts.
+            securityLog.warn("Strava webhook rate limit hit ip={} ownerId={}", source, event.ownerId());
+            return ResponseEntity.status(429).build();
         }
         sync.acceptWebhook(event.ownerId(), event.objectId(), event.objectType(),
                 event.aspectType(), event.eventTime(), event.authorizationWithdrawn());

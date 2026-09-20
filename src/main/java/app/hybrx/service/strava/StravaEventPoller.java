@@ -97,5 +97,10 @@ public class StravaEventPoller {
         if (gone > 0) {
             log.info("Purged {} settled Strava event receipts", gone);
         }
+        // And the PENDING rows nobody can ever work: their athlete has no connection any more.
+        int orphaned = queue.purgeOrphanedPending();
+        if (orphaned > 0) {
+            log.info("Purged {} pending Strava event receipts of athletes with no connection", orphaned);
+        }
     }
 }

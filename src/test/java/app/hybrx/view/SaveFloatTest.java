@@ -266,18 +266,26 @@ class SaveFloatTest {
                     .contains("id=\"" + page.formId() + "\"");
         }
 
+        // LA SCHEDA PALESTRA NON CE L'HA PIU', e questa e' la riga che lo dice a voce alta.
+        // La barra esiste perche' su una pagina lunga il salva finisce sotto la tastiera; da
+        // quando la scheda si modifica in un foglio modale, il suo salva e' la riga fissa in
+        // fondo al foglio - sempre sotto il pollice - e una barra dietro allo sfondo inerte non
+        // si potrebbe nemmeno premere.
         String planPage = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/plan/index.html")));
         String planBuilder = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/fragments/plan-builder.html")));
         assertThat(planPage)
-                .as("anche la scheda palestra usa la barra condivisa")
-                .contains("~{fragments/save-bar :: floating('plan-save')}");
+                .as("il salva della scheda sta nel foglio, non in sovraimpressione")
+                .doesNotContain("save-bar :: floating");
         assertThat(planBuilder)
-                .as("il modulo sorvegliato vive nel frammento che viene renderizzato nella pagina")
+                .as("il modulo salvato vive nel frammento che viene renderizzato nella pagina")
                 .contains("id=\"plan-save\"")
+                .as("e il bottone che lo manda e' quello del foglio, con la spunta del check-up")
+                .contains("data-plan-edit-save")
+                .contains("class=\"btn btn-primary checkin-submit\"")
                 .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
-                .doesNotContain("plan-edit-btn", "plan-save-bar", "#{plan.edit}", "#{plan.saveAll}");
+                .doesNotContain("plan-edit-btn", "plan-save-bar", "#{plan.saveAll}");
     }
 
     /**
@@ -328,7 +336,9 @@ class SaveFloatTest {
                 .contains("exercise.remove();")
                 .contains("setRow.remove();")
                 .contains("addDraftSet(")
-                .contains("planDrag.changed")
+                // Il riordino trascinando avviene nel browser e si limita a sporcare la bozza:
+                // era `planDrag.changed`, da quando lo scambio avviene al rilascio e' questo.
+                .contains("over.parentNode.insertBefore(moving,")
                 .doesNotContain("target.appendChild(row)");
 
         assertThat(builder)

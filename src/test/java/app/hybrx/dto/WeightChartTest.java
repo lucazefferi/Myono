@@ -148,14 +148,18 @@ class WeightChartTest {
         assertThat(uno.dots()).hasSize(1);
         assertThat(uno.line()).isEmpty();
         assertThat(of("82.6", "82.1").line())
-                .as("da due in su la spezzata c'e', ed e' una coppia per punto")
-                .contains(" ")
-                .contains(",");
+                .as("da due in su la linea c'e', ed e' una CURVA: \"tutti i grafici periodizzati"
+                        + " in app devono avere andamento tangenziale curvo, non a linee rette\"."
+                        + " Monotona, quindi fra due pesate non disegna un peso che non e' mai"
+                        + " stato sulla bilancia - quello lo tiene fermo SmoothPathTest")
+                .startsWith("M ")
+                .contains(" C ");
     }
 
     /**
      * Le coordinate finiscono dentro un attributo, e un attributo non sa cosa sia una virgola
-     * decimale: con la virgola italiana "82,60" dentro un punto della polilinea sarebbero due punti.
+     * decimale: con la virgola italiana "82,60" dentro un comando del percorso il disegno si
+     * spezzerebbe in due numeri dove ce n'era uno.
      */
     @Test
     @DisplayName("le coordinate usano il punto, qualunque sia la lingua di chi guarda")
@@ -166,7 +170,13 @@ class WeightChartTest {
             assertThat(dot.cx()).matches("-?\\d+\\.\\d\\d");
             assertThat(dot.cy()).matches("-?\\d+\\.\\d\\d");
         }
-        assertThat(chart.line().split(" ")).hasSize(3);
+        assertThat(chart.line())
+                .as("nessuna virgola nel percorso, e una cubica per intervallo: tre pesate,"
+                        + " due tratti")
+                .doesNotContain(",");
+        assertThat(chart.line().split("C", -1))
+                .as("due tratti")
+                .hasSize(3);
     }
 
     /**

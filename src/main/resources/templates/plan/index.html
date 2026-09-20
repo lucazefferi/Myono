@@ -12,7 +12,19 @@
       two can never show different things.
     */-->
     <div th:replace="~{fragments/plan-builder :: builder}">Builder.</div>
-    <div th:replace="~{fragments/save-bar :: floating('plan-save')}"></div>
+
+    <!--/* Il foglio del trend carichi arriva qui dentro su richiesta, una volta sola per la
+         pagina: lo stesso posto e lo stesso foglio della schermata dell'allenamento. */-->
+    <div id="trend-slot"></div>
+    <!--/*
+      NIENTE BARRA FLOTTANTE SU QUESTA PAGINA, e non e' una dimenticanza.
+
+      La barra "Non salvato / Annulla / Salva modifiche" esiste perche' su una pagina lunga il salva
+      sta in fondo, sotto la tastiera. Qui non c'e' piu' nessuna pagina lunga da salvare: quello che
+      si modifica sta dentro a un <dialog> modale, il suo salva e' la riga fissa in fondo al foglio
+      - sempre sotto il pollice, che e' il problema che la barra risolveva - e una barra dietro allo
+      sfondo inerte non si puo' nemmeno premere.
+    */-->
 </main>
 </body>
 </html>

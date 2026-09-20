@@ -53,12 +53,21 @@ public class StravaConnectionController {
     private final StravaSyncService sync;
     private final CurrentUserProvider currentUser;
     private final SecureRandom random = new SecureRandom();
+    private final String publicBaseUrl;
 
+    /**
+     * @param publicBaseUrl {@code app.public-base-url}, the origin the world reaches this
+     *     deployment at. When set it is where the athlete is sent back to; when empty (local
+     *     development) the request's own host is used, as before
+     */
     public StravaConnectionController(StravaProperties properties, StravaSyncService sync,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser,
+            @org.springframework.beans.factory.annotation.Value("${app.public-base-url:}")
+            String publicBaseUrl) {
         this.properties = properties;
         this.sync = sync;
         this.currentUser = currentUser;
+        this.publicBaseUrl = publicBaseUrl == null ? "" : publicBaseUrl.strip();
     }
 
     @GetMapping("/connections/strava/connect")
@@ -191,6 +200,18 @@ public class StravaConnectionController {
      * account, and dropping the redundant port costs nothing.
      */
     private String callbackUrl(HttpServletRequest request) {
+        // From the configured public origin when there is one, and from the request only when
+        // there is not. Scheme and host of a request are what the Forwarded header says they are,
+        // and two methods named callbackUrl in the same integration computed the same address from
+        // two sources - the webhook registrar from app.public-base-url, this one from the request.
+        // Security audit of September 2026, B-8. Not an account takeover (the endpoint is
+        // authenticated and Strava checks the domain), just the one source of truth that already
+        // existed, used.
+        if (!publicBaseUrl.isEmpty()) {
+            String base = publicBaseUrl.endsWith("/")
+                    ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+            return base + "/connections/strava/callback";
+        }
         UriComponentsBuilder url = UriComponentsBuilder.newInstance()
                 .scheme(request.getScheme()).host(request.getServerName());
         if (!isDefaultPort(request.getScheme(), request.getServerPort())) {

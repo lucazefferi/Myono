@@ -19,10 +19,23 @@ class PlanCreateWizardTest {
             Path.of("src/main/resources/templates/fragments/plan-create.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final Path MESSAGES =
+            Path.of("src/main/resources/messages_it.properties");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java");
     private static final Path SERVICE =
             Path.of("src/main/java/app/hybrx/service/TrainingPlanService.java");
+
+    /**
+     * Il markup senza i suoi commenti.
+     *
+     * <p>Una verifica di assenza inciampa sul commento che SPIEGA l'assenza: e' la trappola scritta
+     * in CLAUDE.md, e qui il commento sopra i campi nomina proprio i segnaposto per dire perche'
+     * non ci sono.
+     */
+    private static String withoutMarkupComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", "");
+    }
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -37,19 +50,64 @@ class PlanCreateWizardTest {
     }
 
     /**
-     * Tre passi: come la vuoi fare, il nome, la scheda. Il primo e' nuovo - fino a qui la strada era
-     * una sola - e gli altri due sono quelli di prima, spostati di uno.
+     * <b>Due passi: come la vuoi fare, e la scheda.</b> Erano tre, e quello di mezzo chiedeva una
+     * riga di testo — <i>"step due e tre li unirei insieme, inutile avere una schermata intera solo
+     * per il titolo"</i>. Il nome adesso è il primo campo della schermata degli esercizi, dove si
+     * vede mentre li si scrive invece che su una schermata già lasciata.
      */
     @Test
-    @DisplayName("il wizard ha scelta, nome ed esercizi")
-    void theWizardHasThreeSteps() throws IOException {
+    @DisplayName("il wizard ha due passi: la scelta, e la scheda con dentro il nome")
+    void theWizardHasTwoSteps() throws IOException {
         assertThat(read(WIZARD))
                 .contains("data-plan-create-step=\"1\"")
                 .doesNotContain("data-plan-create-step=\"2\"");
         assertThat(read(STEPS))
                 .contains("data-plan-create-step=\"2\"")
-                .contains("data-plan-create-step=\"3\"")
-                .doesNotContain("data-plan-create-step=\"4\"");
+                .as("il passo del solo nome non c'e' piu'")
+                .doesNotContain("data-plan-create-step=\"3\"");
+
+        // Il nome e gli esercizi nella stessa schermata: il campo sta dentro al passo che li fa,
+        // e non in uno suo. Ristretto al passo perche' "name" da solo si trova ovunque.
+        String passo = read(STEPS);
+        passo = passo.substring(passo.indexOf("data-plan-create-step=\"2\""));
+        assertThat(passo)
+                .contains("name=\"name\"")
+                .contains("data-plan-create-exercise-list");
+    }
+
+    /**
+     * <b>Sotto ogni esercizio, prima di confermare, c'è scritto che il carico può aspettare.</b>
+     * <i>"Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire il carico ora
+     * oppure la prima volta che la esegui»."</i>
+     *
+     * <p>La scatola dei chili è vuota e non dice perché: su una proposta di Hybrx è vuota di
+     * proposito — nessuno sa quanto solleva questo atleta — e su una scheda scritta a mano è vuota
+     * perché il carico della prima volta spesso si scopre sotto il bilanciere. In tutti e due i
+     * casi si legge come una cosa lasciata a metà.
+     *
+     * <p><b>Anche nello stampo</b>, che è la parte che si dimentica: un esercizio aggiunto a mano
+     * nasce da lì, e senza la riga sarebbe l'unico della scheda a non averla — una differenza che
+     * non si vede finché non si preme «aggiungi esercizio».
+     */
+    @Test
+    @DisplayName("ogni esercizio dice che il carico si puo' mettere anche dopo")
+    void everyExerciseSaysTheLoadCanWait() throws IOException {
+        String html = read(STEPS);
+
+        // Due volte: la carta viva e lo stampo che lo script clona.
+        assertThat(withoutMarkupComments(html).split("plan-create-load-later", -1).length - 1)
+                .as("la carta dell'esercizio e lo stampo, tutti e due")
+                .isEqualTo(2);
+
+        String stampo = html.substring(html.indexOf("<template data-plan-create-exercise-template>"));
+        assertThat(withoutMarkupComments(stampo))
+                .as("un esercizio aggiunto a mano ha la stessa riga")
+                .contains("plan-create-load-later");
+
+        assertThat(read(MESSAGES))
+                .as("e la frase dice le due strade, non una sola")
+                .contains("plan.createWizard.loadLater=Il carico puoi metterlo ora, "
+                        + "oppure la prima volta che esegui la scheda.");
     }
 
     @Test
@@ -61,13 +119,15 @@ class PlanCreateWizardTest {
         assertThat(html)
                 .contains("class=\"plan-add-progress plan-create-progress\"")
                 .contains("class=\"plan-add-progress-dot\"");
-        // Un valore per tappa, e tre tappe: la barra dice "a che punto sono", quindi il numero di
-        // valori e quello dei passi sono la stessa cosa e non due cose da tenere in pari a mano.
+        // Un valore per tappa, e le tappe sono DUE: la barra dice "a che punto sono", quindi il
+        // numero di valori e quello dei passi sono la stessa cosa e non due cose da tenere in pari
+        // a mano. Era tre, e unendo il nome agli esercizi sono diventate due.
         assertThat(css)
                 .contains(".plan-create-progress.plan-add-progress")
-                .contains("--plan-add-progress: 33%;")
-                .contains("--plan-add-progress: 66%;")
+                .contains("--plan-add-progress: 50%;")
                 .contains("--plan-add-progress: 100%;")
+                .as("la terza tappa non c'e' piu'")
+                .doesNotContain("--plan-add-progress: 66%;")
                 .doesNotContain(".plan-create-progress::before");
     }
 
@@ -99,9 +159,12 @@ class PlanCreateWizardTest {
         assertThat(html)
                 .contains("'exercises[' + ${exRow.index} + '].name'")
                 .contains("'exercises[' + ${exRow.index} + '].notes'")
-                .contains("+ '].sets[' + ${setRow.index} + '].reps'")
-                .contains("+ '].sets[' + ${setRow.index} + '].weightKg'")
-                .contains("+ '].sets[' + ${setRow.index} + '].restSeconds'")
+                .as("il prefisso di una serie lo compone la riga, i tre campi lo completano")
+                .contains("'exercises[' + ${exRow.index} + '].sets['")
+                .contains("+ ${setRow.index} + '].'")
+                .contains("${prefix} + 'reps'")
+                .contains("${prefix} + 'weightKg'")
+                .contains("${prefix} + 'restSeconds'")
                 .contains("data-plan-create-add-set")
                 .contains("data-plan-create-add-exercise");
     }
@@ -144,37 +207,49 @@ class PlanCreateWizardTest {
     }
 
     /**
-     * I tre campi di una serie stanno in fila, con l'etichetta sopra e la pastiglia sotto.
+     * I tre valori stanno su una riga sola, e ognuno dice il proprio nome.
      *
-     * <p><b>Chiesto così</b>, con una schermata: <i>"quando sto inserendo gli esercizi le input
-     * devono essere allineate in questo modo"</i>. Prima l'etichetta stava <em>dentro</em> alla
-     * pastiglia come suffisso, ed è per quello che i tre campi non ci stavano in fila: su una
-     * colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li prendeva l'etichetta,
-     * quindi le ripetizioni si prendevano una riga tutta loro e carico e recupero stavano sotto.
+     * <p>Il suffisso stava <b>dentro</b> alla pastiglia, e per questo tre campi in fila non ci
+     * stavano: su una colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li
+     * prendeva l'etichetta, quindi le ripetizioni si prendevano una riga tutta loro e carico e
+     * recupero stavano sotto. Poi l'etichetta è passata sopra al campo, e adesso è una didascalia
+     * <b>sotto</b> al valore, dentro a una scatola: <i>"in visualizza e crea esercizi le input
+     * devono avere questa forma"</i>, cioè quella della seduta.
      *
-     * <p>La prova guarda la <b>proprietà</b> e non i nomi vecchi: tre colonne uguali, la pastiglia
-     * arrotondata come ogni altro campo dell'applicazione, e nessun residuo del suffisso interno —
-     * che è la cosa che verrebbe rimessa per prima da chi non sa perché se n'è andato.
+     * <p>La prova guarda la <b>proprietà</b> e non i nomi vecchi: tre scatole che si dividono la
+     * riga in parti uguali, ognuna con il proprio nome scritto, e quel nome mai affidato a un
+     * segnaposto — che è la cosa che verrebbe rimessa per prima da chi non sa perché se n'è andata,
+     * e che sparisce appena il campo ha un valore. Qui il valore arriva scritto dalla proposta di
+     * Hybrx, quindi sparirebbe subito.
      */
     @Test
-    @DisplayName("tre campi in fila, etichetta sopra, e niente piu' suffisso dentro la pastiglia")
-    void theThreeSetFieldsSitInOneRowWithTheirLabelAbove() throws IOException {
+    @DisplayName("tre scatole in fila, ognuna col suo nome sotto e non nel segnaposto")
+    void theThreeSetFieldsSitInOneRowEachNamed() throws IOException {
         String html = read(STEPS);
         String css = read(CSS);
 
         assertThat(html)
-                .contains("class=\"plan-create-set-field\"")
-                .as("l'etichetta e' quella delle altre carte, sopra al campo")
-                .contains("<span class=\"plan-field-label\" th:text=\"#{plan.field.rest}\"");
+                .as("le scatole della seduta, non una copia con un altro nome")
+                .contains("class=\"set-field\"")
+                .contains("<span class=\"set-field-name\" th:text=\"#{plan.field.restShort}\"");
 
-        int regola = css.indexOf(".plan-create-set-row {");
+        // Il nome del campo non e' un segnaposto: su una proposta i campi arrivano pieni.
+        assertThat(withoutMarkupComments(html))
+                .doesNotContain("placeholder=#{plan.field.reps}")
+                .doesNotContain("placeholder=#{plan.field.weight}")
+                .doesNotContain("placeholder=#{plan.field.rest}");
+
+        // La fila e' una flex, e le tre parti uguali le fa .set-field con flex: 1 1 0.
+        int regola = css.indexOf(".plan-create-set-fields {");
         assertThat(regola).isGreaterThan(0);
         assertThat(css.substring(regola, css.indexOf('}', regola)))
-                .as("tre colonne uguali, e nessuna che si allarghi oltre il suo contenuto")
-                .contains("grid-template-columns: repeat(3, minmax(0, 1fr))");
-        assertThat(css)
-                .contains(".plan-create-set-field input {")
-                .contains("border-radius: 999px;");
+                .as("una fila, non una griglia di colonne di misure diverse")
+                .contains("display: flex");
+        int scatola = css.indexOf(".set-field {");
+        assertThat(css.substring(scatola, css.indexOf('}', scatola)))
+                .as("flex: 1 1 0 con min-width: 0 e' quello che le rende uguali")
+                .contains("flex: 1 1 0")
+                .contains("min-width: 0");
 
         // I commenti si tolgono: quello sopra la regola SPIEGA che il suffisso stava dentro, quindi
         // lo nomina. E' la trappola scritta in CLAUDE.md, e morde sulle verifiche di assenza.

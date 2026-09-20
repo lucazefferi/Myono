@@ -6,6 +6,23 @@ L'unico file creato è questo.
 Condotto su `main` a `7048b5e`, con il working tree che conteneva una sola modifica non committata
 (`GarminFitParser.java`, rimozione di una riga vuota — nessuna rilevanza di sicurezza).
 
+> **Stato al 2026-09-20 — remediation completata, due voci aperte per scelta.** Chiusi con codice,
+> prova e documentazione: **C-1**, **C-2**, **A-1**, **A-2**, **A-3** (codice allineato
+> all'informativa), **A-4**, **M-1**, **M-2**, **M-3**, **M-4**, **M-5**, **M-6**, **M-7**, **M-8**,
+> **M-9**, **M-10**, **M-11**, **M-13**, **B-1**…**B-10**, **B-12** (`.dockerignore` e checksum; le
+> immagini restano su tag, vedi B-12).
+>
+> **Aperti**, e nessuno dei due si chiude scrivendo codice: **B-11**, la cifratura a riposo, che
+> vuole una dichiarazione scritta del fornitore — nel frattempo la riga di `docs/SPEC.md` è stata
+> corretta e dice che non è verificata; e il residuo di **M-7** per una seconda istanza, che vuole
+> una riga di quota nel database e non serve finché l'istanza è una. Entrambi in
+> `docs/BACKLOG.md` §4, con cosa fare e cosa succede se non si fa.
+>
+> **M-9 va letto insieme alla sua nota**: la CVE resta aperta finché non si va a Spring AI 2.0.1
+> (cioè Spring Boot 4); quello che è chiuso è la sua raggiungibilità, perché ogni `@Tool` adesso
+> rifiuta un contesto senza atleta. Il dettaglio di ogni chiusura è in `docs/DECISIONS.md` («La
+> remediation dell'audit di sicurezza», primo e secondo lotto).
+
 **Rapporto con le revisioni precedenti.** `docs/SECURITY-REVIEW.md` contiene già tre passate, l'ultima
 sull'intero `main` a `7c90c32`. Da allora sono passati **111 commit**. Questo audit non ripete quelle
 passate: dove confermano, lo dico in una riga; il contributo sta in ciò che è cambiato nel frattempo,

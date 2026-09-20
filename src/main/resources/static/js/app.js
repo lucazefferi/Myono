@@ -1,3 +1,232 @@
+/* ---------------------------------------------------------------------------
+ * La scheda si modifica in un foglio che si apre dal basso.
+ *
+ * La pagina della scheda e' in sola lettura; "Modifica scheda" apre un <dialog>, e dentro c'e'
+ * tutto quello che si puo' cambiare. E' il modo di fare del check-up giornaliero, chiesto per nome:
+ * "la scheda e' solo in visualizzazione poi clicco modifica scheda in basso ed entro in modifica
+ * come succede per check-up, poi posso fare salva".
+ *
+ * showModal() e non l'attributo open: la trappola del fuoco, l'Escape e lo sfondo inerte li fa il
+ * browser. Il ripiego sull'attributo c'e' comunque, perche' un <dialog> senza showModal non si
+ * disegna affatto e la pagina resterebbe senza modo di modificare niente.
+ *
+ * SI RIAPRE DA SOLO dopo uno scambio HTMX: aggiungere un esercizio rimpiazza tutto il costruttore,
+ * <dialog> compreso, e quello nuovo arriva chiuso - senza questo, premere "Aggiungi esercizio"
+ * sbatteva fuori dal foglio. Il segno e' sul documento e non sull'elemento, che e' appena stato
+ * buttato via.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var RIAPRI = 'planEditWasOpen';
+
+  function apri(dialog) {
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    document.body.dataset[RIAPRI] = '1';
+  }
+
+  function chiudi(dialog) {
+    delete document.body.dataset[RIAPRI];
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+    // Il ripiego senza <dialog> nativo non fa partire l'evento 'close', quindi la bozza la si
+    // butta via qui: sotto c'e' la stessa chiamata per tutte le altre strade di chiusura.
+    if (typeof dialog.close !== 'function') scarta();
+  }
+
+  /*
+   * CHIUDERE BUTTA VIA LA BOZZA.
+   *
+   * "Quando chiudo la modale e la riapro devo perdere le modifiche fatte se non ho premuto
+   * aggiorna scheda."
+   *
+   * Il costruttore e' una bozza che vive nel DOM: una serie aggiunta col "+", un esercizio tolto,
+   * un numero riscritto non sono nel database finche' non si preme "Aggiorna la scheda". E il
+   * <dialog> non viene ridisegnato quando si riapre - e' lo stesso markup di prima - quindi si
+   * riapriva esattamente com'era: con addosso delle modifiche che la scheda non ha, e nessun modo
+   * di distinguerle da quelle salvate.
+   *
+   * Si ricarica dal server invece di rimettere a posto i campi uno per uno: form.reset() riporta i
+   * valori ma non toglie le righe aggiunte col "+" ne' rimette quelle cancellate, che sono
+   * modifiche esattamente quanto le altre. Il server e' l'unico posto che sa com'e' la scheda.
+   */
+  function scarta() {
+    if (!window.htmx || !document.getElementById('plan-builder')) return;
+    window.htmx.ajax('GET', window.location.href, {
+      target: '#plan-builder', swap: 'outerHTML', select: '#plan-builder'
+    });
+  }
+
+  /*
+   * L'evento 'close' e non il bottone: il foglio si chiude anche con Escape e con close() chiamata
+   * da altrove, e una bozza buttata via solo premendo la X sarebbe una regola vera per una strada
+   * su tre. NON RIMBALZA, quindi si ascolta in fase di cattura - la stessa ragione per cui 'toggle'
+   * si ascolta cosi'.
+   */
+  document.addEventListener('close', function (event) {
+    var dialog = event.target;
+    if (!dialog || !dialog.matches || !dialog.matches('[data-plan-edit-dialog]')) return;
+    delete document.body.dataset[RIAPRI];
+    scarta();
+  }, true);
+
+  function foglio() {
+    return document.querySelector('[data-plan-edit-dialog]');
+  }
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    var dialog = foglio();
+    if (!dialog) return;
+
+    if (event.target.closest('[data-plan-edit-open]')) {
+      event.preventDefault();
+      apri(dialog);
+      return;
+    }
+    if (event.target.closest('[data-plan-edit-close]')) {
+      event.preventDefault();
+      chiudi(dialog);
+    }
+  });
+
+  /*
+   * Premuto il salva: la parola cambia e la spunta compare, come nel check-up.
+   *
+   * Non si disabilita il bottone e non si ferma l'invio: e' un <form> vero che naviga, e
+   * disabilitarlo prima che parta e' il modo classico di non spedire niente.
+   */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || form.id !== 'plan-save') return;
+    var save = document.querySelector('[data-plan-edit-save]');
+    if (!save) return;
+    save.classList.add('is-saving');
+    save.setAttribute('aria-busy', 'true');
+    var label = save.querySelector('[data-plan-edit-save-label]');
+    if (label && save.dataset.savingLabel) label.textContent = save.dataset.savingLabel;
+  }, true);
+
+  function riapri() {
+    var dialog = foglio();
+    if (dialog && document.body.dataset[RIAPRI] === '1') apri(dialog);
+  }
+
+  document.addEventListener('DOMContentLoaded', riapri);
+  document.body.addEventListener('htmx:afterSwap', riapri);
+  riapri();
+})();
+
+/* ---------------------------------------------------------------------------
+ * Un campo che cresce con quello che contiene.
+ *
+ * Il nome di un esercizio e' un <textarea> e non un <input> per una ragione sola: deve andare a
+ * capo. "Distensioni sopra la testa con manubri" su una riga sola arrivava tagliato a meta' parola,
+ * e il resto si leggeva soltanto scorrendoci dentro con il dito.
+ *
+ * Un <textarea> pero' nasce alto quante righe dice `rows` e li' resta: quello che avanza finisce
+ * sotto una barra di scorrimento, cioe' di nuovo nascosto. Quindi l'altezza la scriviamo noi, sul
+ * testo che c'e' - e va rifatta a ogni tasto, quando la pagina arriva, e dopo ogni scambio HTMX,
+ * perche' un campo appena inserito nel documento non ha ancora ricevuto nessun evento.
+ *
+ * L'INVIO NON VA A CAPO: e' un nome, non un paragrafo. Il server incolla comunque gli spazi bianchi
+ * in uno solo - un nome incollato da fuori puo' portarsi dietro degli a capo - ma rifiutarlo qui
+ * evita che il campo si allunghi sotto le dita mentre si scrive.
+ *
+ * UN CAMPO NASCOSTO NON SI MISURA. Segnalato cosi': "input nome esercizio e' troppo piccola" - e
+ * lo era, alta una fessura, con il nome tagliato a meta' riga. Un elemento che non e' disegnato ha
+ * scrollHeight zero, quindi misurarlo li' vuol dire scrivergli height: 0px addosso; e quando poi
+ * si apre non succede piu' niente, perche' l'unico momento in cui l'altezza veniva scritta era il
+ * caricamento della pagina. Qui i campi nascono TUTTI nascosti - stanno dentro a un <dialog>
+ * chiuso, e dentro a un <details> chiuso a sua volta - quindi era la regola, non il caso raro.
+ *
+ * Due meta': non si misura quello che non si vede, e si rimisura quando si apre. Il `toggle` di
+ * <details> NON RISALE, quindi si ascolta in cattura, che e' l'unico modo di sentirlo da qui.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function grow(field) {
+    // Non disegnato: scrollHeight sarebbe zero, e l'altezza che scriveremmo un campo alto niente.
+    // Meglio lasciare quella che ha - il minimo del foglio di stile vale una riga - e rifarla
+    // quando si apre.
+    if (!field.getClientRects().length) return;
+    // Prima a zero: senza, l'altezza puo' solo salire, e cancellando una riga il campo resta alto.
+    field.style.height = 'auto';
+    field.style.height = field.scrollHeight + 'px';
+  }
+
+  function growAll(root) {
+    (root || document).querySelectorAll('[data-plan-autogrow]').forEach(grow);
+  }
+
+  document.addEventListener('input', function (event) {
+    var field = event.target;
+    if (field && field.matches && field.matches('[data-plan-autogrow]')) grow(field);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') return;
+    var field = event.target;
+    if (field && field.matches && field.matches('[data-plan-autogrow]')) event.preventDefault();
+  });
+
+  // Quando una piega si apre, i campi che c'erano dentro esistono per la prima volta: e' li' che
+  // vanno misurati. In cattura, perche' `toggle` non risale fino a document.
+  document.addEventListener('toggle', function (event) {
+    var piega = event.target;
+    if (piega && piega.open && piega.querySelectorAll) growAll(piega);
+  }, true);
+
+  // E quando si apre il foglio: dentro c'e' tutto il resto, e fino a un attimo prima era un
+  // <dialog> chiuso, cioe' niente di disegnato.
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest || !event.target.closest('[data-plan-edit-open]')) return;
+    var dialog = document.querySelector('[data-plan-edit-dialog]');
+    if (dialog) setTimeout(function () { growAll(dialog); }, 0);
+  });
+
+  document.addEventListener('DOMContentLoaded', function () { growAll(); });
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    growAll(event.target && event.target.querySelectorAll ? event.target : document);
+  });
+  growAll();
+})();
+
+/* ---------------------------------------------------------------------------
+ * Trascinare una riga: il sollevamento, scritto una volta sola.
+ *
+ * Due liste si riordinano trascinando - le schede nella libreria e gli esercizi dentro a una scheda
+ * - e per mesi si sono comportate in due modi diversi: la scheda seguiva il dito DOVUNQUE, fin
+ * fuori dalla sua carta e sopra al resto della pagina, e l'esercizio non si muoveva affatto, si
+ * limitava a schiarirsi mentre la lista si riordinava sotto. Segnalato guardandole una dopo
+ * l'altra: "quando cambio posizione delle schede riesco a trascinare ovunque, invece gli esercizi
+ * la card non sembra fluttuare".
+ *
+ * Quindi il gesto e' uno: la riga si solleva e segue il dito, ma NON ESCE dalla lista a cui
+ * appartiene. Il limite si calcola sulla posizione che la riga aveva quando e' stata presa, non su
+ * quella corrente: durante il trascinamento la riga e' gia' spostata dalla trasformazione, e
+ * misurarla di nuovo vorrebbe dire inseguire se stessa.
+ *
+ * Sta qui in cima, in un modulo suo, perche' i due trascinamenti vivono in due moduli lontani e
+ * questa e' la parte che deve restare uguale; LiftedRowStaysInItsListTest controlla che la chiamino
+ * tutti e due.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  window.hybrxLift = function (element, dy, listBox, startBox) {
+    var lowest = listBox.top - startBox.top;
+    var highest = listBox.bottom - startBox.bottom;
+    element.style.transform =
+        'translateY(' + Math.max(lowest, Math.min(highest, dy)) + 'px)';
+  };
+})();
+
 /*
  * Application JavaScript, served from this origin so the strict CSP
  * ("script-src 'self'", spec §7.5) needs no exception for inline code.
@@ -872,33 +1101,38 @@
  *
  *  - hides the now-redundant Save button. From JavaScript, never from CSS: with
  *    scripts unavailable there is no blur handler either, and a hidden button
- *    would leave a note with no way to save it at all. The one button that must
- *    survive is the one with a formaction - "Termina Allenamento" is a different
- *    action that happens to share the form.
- *  - says the note was saved, briefly, since the page does not otherwise change.
+ *    would leave a note with no way to save it at all.
+ *  - says it was saved, briefly, since the page does not otherwise change.
  *
- * Delegated and re-run after every swap, so notes arriving with a new fragment
- * behave the same.
+ * VALE ANCHE PER LE SERIE DELL'ALLENAMENTO, chiesto due volte lo stesso giorno: "se cambio il
+ * valore si deve aggiornare automaticamente" e "non serve il bottone salva nota, deve essere
+ * automatico quando esco dal campo". Sono la stessa cosa: un modulo con data-autosave si salva da
+ * solo campo per campo, e il suo bottone del salvataggio sparisce.
+ *
+ * SI NASCONDE SOLO CIO' CHE E' MARCATO, e non ogni submit del modulo. Il modulo dell'esercizio ne
+ * contiene altri due che devono restare: la spunta di ogni serie (name="toggle") e "Aggiungi" della
+ * serie nuova (name="addSet"). Nasconderli tutti perche' non hanno un formaction - come faceva
+ * questa funzione quando l'unico modulo con data-autosave era quello della nota - vorrebbe dire
+ * lasciare la schermata dell'allenamento senza spunte.
+ *
+ * Delegated and re-run after every swap, so fields arriving with a new fragment behave the same.
  * ------------------------------------------------------------------------ */
 (function () {
   function hideSaveButtons() {
-    document.querySelectorAll('form[data-autosave]').forEach(function (form) {
-      form.querySelectorAll('button[type="submit"]').forEach(function (button) {
-        if (!button.hasAttribute('formaction')) {
-          button.hidden = true;
-        }
-      });
-    });
+    document.querySelectorAll('form[data-autosave] button[data-autosave-fallback]')
+      .forEach(function (button) { button.hidden = true; });
   }
   hideSaveButtons();
   document.body.addEventListener('htmx:afterSwap', hideSaveButtons);
 
   document.body.addEventListener('htmx:afterRequest', function (event) {
     var field = event.target;
-    if (!field || !field.matches || !field.matches('form[data-autosave] textarea')) {
+    if (!field || !field.matches
+        || !field.matches('form[data-autosave] textarea, form[data-autosave] [data-autosave-field]')) {
       return;
     }
-    var flag = field.closest('form').querySelector('.note-saved');
+    var modulo = field.closest('form');
+    var flag = modulo.querySelector('.note-saved, [data-autosave-flag]');
     if (!flag || !event.detail.successful) {
       return;
     }
@@ -907,6 +1141,60 @@
     flag.dataset.timer = window.setTimeout(function () {
       flag.hidden = true;
     }, 2000);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il numero del piano si accende mentre si scrive.
+ *
+ * La scatola di una serie porta due numeri: sopra, piccolo, quello che la scheda chiede; sotto,
+ * grande, quello fatto. Quando sono diversi il primo si accende, e a deciderlo e' il server - che
+ * pero' adesso non ridisegna piu' niente: il salvataggio automatico parte con hx-swap="none"
+ * apposta, perche' rimpiazzare la carta mentre uno passa da un campo all'altro gli porta via sotto
+ * le dita quello in cui e' appena entrato.
+ *
+ * Quindi la stessa domanda se la fa anche il browser, che il confronto ce l'ha in casa: il valore
+ * del campo contro il numero scritto sopra. Confrontati come NUMERI quando lo sono tutti e due -
+ * "60" e "60.0" sono lo stesso carico e accendere li' sarebbe una bugia - e come testo negli altri
+ * casi, perche' le ripetizioni possono essere "8-10" o "cedimento".
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  function uguali(scritto, piano) {
+    var a = parseFloat(scritto.replace(',', '.'));
+    var b = parseFloat(piano.replace(',', '.'));
+    if (!isNaN(a) && !isNaN(b)) return a === b;
+    return scritto.trim() === piano.trim();
+  }
+
+  /*
+   * E il segno "modificato rispetto al piano", che e' la stessa domanda fatta all'esercizio intero.
+   *
+   * "Deve apparire anche se inserisci un valore differente al piano, non c'e' bisogno di usare la
+   * spunta." Il server lo sapeva gia' - hasDeviation() non ha mai guardato la spunta - ma lo diceva
+   * solo ridisegnando la carta, e la carta non viene piu' ridisegnata: il segno arrivava alla prima
+   * spunta premuta, cioe' sembrava che a farlo comparire fosse la spunta. La spunta dice un'altra
+   * cosa, e una sola: se quella serie e' stata fatta.
+   */
+  function segno(carta) {
+    var badge = carta.querySelector('.badge-deviated');
+    if (!badge) return;
+    badge.hidden = !carta.querySelector('.session-cell.is-changed');
+  }
+
+  document.addEventListener('input', function (event) {
+    var campo = event.target;
+    if (!campo || !campo.matches || !campo.matches('.session-box')) return;
+    var cella = campo.closest('.session-cell');
+    var piano = cella ? cella.querySelector('.session-plan') : null;
+    // Il trattino e' un segno, non un valore: dice che il piano per questa colonna non c'era.
+    // Confrontarci dentro quello che si scrive accenderebbe il piano - e con lui "modificato
+    // rispetto al piano" - su una colonna che un piano non ce l'ha mai avuto.
+    if (!piano || piano.classList.contains('is-none')) return;
+    cella.classList.toggle('is-changed', !uguali(campo.value, piano.textContent));
+    var carta = campo.closest('.session-exercise');
+    if (carta) segno(carta);
   });
 })();
 
@@ -1403,6 +1691,8 @@
   // The drag in progress: the session being moved, and the pointer that owns it.
   var dragging = null;
   var pointerId = null;
+  var startBox = null;
+  var weekBox = null;
 
   /** The day row under a point on the screen, or null if the pointer is elsewhere. */
   function dayUnder(x, y) {
@@ -1486,6 +1776,9 @@
     grip.setPointerCapture(event.pointerId);
     dragging.classList.add('is-dragging');
     dragging.dataset.startY = String(event.clientY);
+    // Misurati ADESSO: da qui in poi la riga e' spostata dalla trasformazione.
+    startBox = dragging.getBoundingClientRect();
+    weekBox = week.getBoundingClientRect();
 
     // Two lines against the browser's own long-press gesture, reported from a phone:
     // it began selecting the card's text while the drag ran underneath, and offered
@@ -1506,9 +1799,10 @@
     }
     // The session follows the finger vertically only. Sideways movement means
     // nothing here - the week is a column of days - and allowing it would let a
-    // session be dropped outside the card.
-    var moved = event.clientY - Number(dragging.dataset.startY || 0);
-    dragging.style.transform = 'translateY(' + moved + 'px)';
+    // session be dropped outside the card. E nemmeno in verticale esce: lo stesso
+    // sollevamento della libreria e della scheda, con la settimana come limite.
+    window.hybrxLift(dragging, event.clientY - Number(dragging.dataset.startY || 0),
+        weekBox, startBox);
     highlight(dayUnder(event.clientX, event.clientY));
   });
 
@@ -1705,60 +1999,89 @@
 
   var planDrag = null;
 
-  function exerciseAt(y, dragged) {
-    var rows = exerciseRows().filter(function (row) { return row !== dragged; });
-    for (var i = 0; i < rows.length; i++) {
-      var rect = rows[i].getBoundingClientRect();
-      if (y < rect.top + rect.height / 2) return rows[i];
-    }
-    return null;
+  /*
+   * L'esercizio sotto al dito, e mai quello che si sta trascinando.
+   *
+   * elementFromPoint e non un confronto fra rettangoli, come nella libreria: la riga presa ha
+   * pointer-events: none finche' e' in aria, quindi il browser vede attraverso lei quello che c'e'
+   * sotto e non serve escluderla a mano.
+   *
+   * E CHIUDE FUORI "AGGIUNGI ESERCIZIO", che da quando e' una riga in fondo alla lista sta dentro
+   * alla stessa carta: closest('.plan-builder-exercise') non lo trova, quindi non diventa mai un
+   * bersaglio e un esercizio non puo' finirci sotto. "Il contenitore di aggiungi esercizio non deve
+   * poter essere scambiato".
+   */
+  function exerciseUnder(x, y, dragged) {
+    var element = document.elementFromPoint(x, y);
+    var row = element && element.closest ? element.closest('.plan-builder-exercise') : null;
+    return row && row !== dragged ? row : null;
+  }
+
+  function highlightExercise(row) {
+    exerciseRows().forEach(function (other) {
+      if (other !== row) other.classList.remove('is-target');
+    });
+    if (row) row.classList.add('is-target');
   }
 
   function startExerciseDrag(event, handle) {
     var exercise = handle.closest('.plan-builder-exercise');
     if (!exercise) return;
+    var root = list();
+    if (!root) return;
     event.preventDefault();
     planDrag = {
       pointerId: event.pointerId,
       handle: handle,
       exercise: exercise,
-      changed: false
+      startY: event.clientY,
+      // Misurati ADESSO: da qui in poi la riga e' spostata dalla trasformazione.
+      startBox: exercise.getBoundingClientRect(),
+      listBox: root.getBoundingClientRect()
     };
-    if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
     exercise.classList.add('is-dragging');
+    document.body.classList.add('is-dragging-session');
+    var selection = window.getSelection();
+    if (selection) selection.removeAllRanges();
   }
 
+  /*
+   * La riga si solleva e segue il dito; la lista sotto NON si riordina finche' non si lascia.
+   *
+   * Prima si riordinava a ogni movimento, e la riga trascinata non si muoveva affatto: si limitava
+   * a schiarirsi mentre le altre le saltavano intorno. "Gli esercizi la card non sembra fluttuare".
+   * Adesso e' lo stesso gesto della libreria - si alza, si illumina il vicino su cui si sta per
+   * lasciarla, e lo scambio avviene una volta sola, quando il dito si stacca.
+   */
   function moveExerciseDrag(event) {
     if (!planDrag || event.pointerId !== planDrag.pointerId) return;
     event.preventDefault();
-    var dragged = planDrag.exercise;
-    var target = exerciseAt(event.clientY, dragged);
-    var parent = dragged.parentNode;
-    var before = dragged.nextElementSibling;
-    if (target) {
-      parent.insertBefore(dragged, target);
-    } else {
-      parent.appendChild(dragged);
-    }
-    if (dragged.nextElementSibling !== before) {
-      planDrag.changed = true;
-      renumber();
-    }
+    window.hybrxLift(planDrag.exercise, event.clientY - planDrag.startY,
+        planDrag.listBox, planDrag.startBox);
+    highlightExercise(exerciseUnder(event.clientX, event.clientY, planDrag.exercise));
   }
 
   function finishExerciseDrag(event) {
     if (!planDrag || (event && event.pointerId !== planDrag.pointerId)) return;
     var state = planDrag;
     planDrag = null;
-    state.exercise.classList.remove('is-dragging');
-    if (state.handle.releasePointerCapture && state.handle.hasPointerCapture
-        && state.handle.hasPointerCapture(state.pointerId)) {
-      state.handle.releasePointerCapture(state.pointerId);
-    }
-    if (state.changed) {
-      renumber();
-      markDirty();
-    }
+    var moving = state.exercise;
+    moving.classList.remove('is-dragging');
+    moving.style.transform = '';
+    highlightExercise(null);
+    document.body.classList.remove('is-dragging-session');
+
+    var over = event ? exerciseUnder(event.clientX, event.clientY, moving) : null;
+    if (!over) return;
+
+    // Da che parte del vicino si e' lasciata: sopra la sua meta' va prima, sotto va dopo. Senza
+    // questo l'ultima posizione non si raggiunge. "Dopo l'ultimo esercizio" vuol dire comunque
+    // prima della riga "aggiungi esercizio", perche' nextSibling e' lei.
+    var box = over.getBoundingClientRect();
+    var before = event.clientY < box.top + box.height / 2;
+    over.parentNode.insertBefore(moving, before ? over : over.nextSibling);
+    renumber();
+    markDirty();
   }
 
   /*
@@ -1772,6 +2095,15 @@
     var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
     if (handle) startExerciseDrag(event, handle);
   }, true);
+  /*
+    La maniglia sta dentro al <summary>, quindi un clic su di lei aprirebbe anche la piega: prendere
+    per trascinare e aprire l'esercizio sono due gesti diversi che partono dallo stesso punto, e chi
+    tocca i sei puntini non sta chiedendo di leggere le serie.
+  */
+  document.addEventListener('click', function (event) {
+    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
+    if (handle) event.preventDefault();
+  });
   document.addEventListener('pointermove', moveExerciseDrag, true);
   document.addEventListener('pointerup', finishExerciseDrag, true);
   document.addEventListener('pointercancel', finishExerciseDrag, true);
@@ -2281,6 +2613,8 @@
 
   var dragging = null;
   var pointerId = null;
+  var startBox = null;
+  var listBox = null;
 
   function rowUnder(x, y) {
     var element = document.elementFromPoint(x, y);
@@ -2333,6 +2667,9 @@
     pointerId = event.pointerId;
     dragging.classList.add('is-dragging');
     dragging.dataset.startY = String(event.clientY);
+    // Misurate ADESSO: durante il trascinamento la riga e' gia' spostata dalla trasformazione.
+    startBox = dragging.getBoundingClientRect();
+    listBox = library.getBoundingClientRect();
     document.body.classList.add('is-dragging-session');
     var selection = window.getSelection();
     if (selection) {
@@ -2345,8 +2682,8 @@
     if (!dragging || event.pointerId !== pointerId) {
       return;
     }
-    dragging.style.transform =
-        'translateY(' + (event.clientY - Number(dragging.dataset.startY || 0)) + 'px)';
+    window.hybrxLift(dragging, event.clientY - Number(dragging.dataset.startY || 0),
+        listBox, startBox);
     highlight(rowUnder(event.clientX, event.clientY));
   });
 
@@ -3261,98 +3598,90 @@
 
 
 /* ---------------------------------------------------------------------------
- * Aggiungi esercizio: tre passi, senza nascondere la lista della scheda.
+ * Aggiunto un esercizio: la pagina va a vedere dov'e' finito.
  *
- * Il markup e' un form normale e completo. Qui si fa solo progressive enhancement:
- * un fieldset alla volta e Avanti/Indietro. L'ultimo submit e' invece reale: HTMX
- * salva sul server e sostituisce il builder con la versione persistita.
- * ------------------------------------------------------------------------ */
+ * "Quando clicco aggiungi nuovo esercizio in modifica deve fare uno scroll verso la card
+ * dell'esercizio creato per enfatizzare dove sta."
+ *
+ * Il comando sta in fondo a una lista che su una scheda da sei esercizi e' piu' alta dello schermo,
+ * e la risposta rimpiazza tutto il costruttore: la carta nuova compare SOPRA al bottone che si e'
+ * appena premuto, cioe' appena fuori da dove si stava guardando. Premere e non vedere niente
+ * muoversi e' indistinguibile da premere e basta.
+ *
+ * IL SEGNO STA SUL DOCUMENTO e non sull'elemento: la risposta butta via il modulo che ha mandato la
+ * richiesta insieme a tutto il resto, quindi qualunque cosa avessimo appeso a lui sparirebbe prima
+ * di poterla leggere. E' lo stesso motivo per cui il foglio di modifica si ricorda di essere aperto.
+ *
+ * Si scorre il FOGLIO, non la finestra: quando il costruttore sta dentro al <dialog> e' lui ad avere
+ * la barra di scorrimento, e window.scrollTo non muoverebbe niente. La carta si accende per un
+ * secondo, che e' la parte "per enfatizzare dove sta" - senza, una lista tutta uguale che si e'
+ * spostata di poco non dice quale riga e' nuova.
+ * ------------------------------------------------------------------------- */
 (function () {
-  'use strict';
+  "use strict";
 
-  function go(form, wanted, focus) {
-    var step = Math.max(1, Math.min(3, wanted));
-    form.dataset.step = String(step);
+  var SEGNO = 'planScrollToNewExercise';
 
-    form.querySelectorAll('[data-plan-add-step]').forEach(function (panel) {
-      panel.hidden = parseInt(panel.getAttribute('data-plan-add-step'), 10) !== step;
-    });
-
-    form.querySelectorAll('[data-plan-add-progress-step]').forEach(function (item) {
-      var number = parseInt(item.getAttribute('data-plan-add-progress-step'), 10);
-      item.classList.toggle('is-done', number < step);
-      if (number === step) {
-        item.setAttribute('aria-current', 'step');
-      } else {
-        item.removeAttribute('aria-current');
-      }
-    });
-
-    if (focus) {
-      var active = form.querySelector('[data-plan-add-step="' + step + '"]');
-      var field = active && active.querySelector('input, textarea');
-      if (field) field.focus();
-    }
-  }
-
-  function validStep(form) {
-    var step = parseInt(form.dataset.step || '1', 10);
-    var active = form.querySelector('[data-plan-add-step="' + step + '"]');
-    var invalid = active && active.querySelector(':invalid');
-    if (!invalid) return true;
-    if (typeof invalid.reportValidity === 'function') invalid.reportValidity();
-    invalid.focus();
-    return false;
-  }
-
-  function prepare(form) {
-    if (!form || form.dataset.planAddReady) return;
-    form.dataset.planAddReady = '1';
-    form.classList.add('plan-add-multistep-ready');
-    go(form, 1, false);
-  }
-
-  function prepareAll() {
-    document.querySelectorAll('[data-plan-add-multistep]').forEach(prepare);
-  }
+  // Il segno porta con se' DOVE guardare: le carte del costruttore, o quelle della seduta in corso -
+  // "la funzionalita' aggiungi un esercizio deve funzionare come aggiungi un esercizio quando stai
+  // creando la scheda, identico". Due schermate, un comportamento, un pezzo di codice: copiarlo qui
+  // sotto cambiando un selettore vorrebbe dire due scorrimenti che si somigliano fino al giorno in
+  // cui uno dei due viene corretto.
+  var COSTRUTTORE = '#plan-exercise-list .plan-builder-exercise';
 
   document.addEventListener('click', function (event) {
-    var next = event.target.closest
-      ? event.target.closest('[data-plan-add-next]') : null;
-    var back = event.target.closest
-      ? event.target.closest('[data-plan-add-back]') : null;
-    var button = next || back;
-    if (!button) return;
+    if (!event.target.closest) return;
+    var comando = event.target.closest('[data-add-exercise-cards], [data-plan-add-exercise]');
+    if (!comando) return;
+    document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;
+  });
 
-    var form = button.closest('[data-plan-add-multistep]');
-    if (!form) return;
-    event.preventDefault();
-
-    var step = parseInt(form.dataset.step || '1', 10);
-    if (next) {
-      if (!validStep(form)) return;
-      go(form, step + 1, true);
-    } else {
-      go(form, step - 1, true);
+  function contenitore(carta) {
+    // Il primo antenato che scorre davvero: il corpo del foglio quando e' aperto, altrimenti niente
+    // e allora si muove la finestra.
+    var e = carta.parentElement;
+    while (e && e !== document.body) {
+      var y = window.getComputedStyle(e).overflowY;
+      if ((y === 'auto' || y === 'scroll') && e.scrollHeight > e.clientHeight) return e;
+      e = e.parentElement;
     }
-  });
+    return null;
+  }
 
-  document.body.addEventListener('htmx:afterRequest', function (event) {
-    var form = event.detail && event.detail.elt;
-    if (!form || !form.matches || !form.matches('[data-plan-add-exercise]')) return;
-    if (!event.detail.successful) return;
+  function vai() {
+    var dove = document.body.dataset[SEGNO];
+    if (!dove) return;
+    delete document.body.dataset[SEGNO];
 
-    // The request included the complete plan-save snapshot before adding the exercise,
-    // so the floating bar would now be lying: there is no unsaved draft left.
-    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
-    if (bar) bar.hidden = true;
-  });
+    var carte = document.querySelectorAll(dove);
+    if (!carte.length) return;
+    var nuova = carte[carte.length - 1];
 
-  document.addEventListener('DOMContentLoaded', prepareAll);
-  document.body.addEventListener('htmx:afterSwap', prepareAll);
-  prepareAll();
+    var scorre = contenitore(nuova);
+    var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (scorre) {
+      var quanto = nuova.getBoundingClientRect().top - scorre.getBoundingClientRect().top - 12;
+      scorre.scrollTo({ top: scorre.scrollTop + quanto, behavior: lento });
+    } else {
+      window.scrollTo({ top: window.scrollY + nuova.getBoundingClientRect().top - 70, behavior: lento });
+    }
+
+    nuova.classList.add('is-arrived');
+    window.setTimeout(function () { nuova.classList.remove('is-arrived'); }, 1400);
+  }
+
+  document.body.addEventListener('htmx:afterSwap', function () { window.setTimeout(vai, 0); });
 })();
 
+/* ---------------------------------------------------------------------------
+ * Rimosso: il modulo "aggiungi esercizio".
+ *
+ * Qui stavano le righe di serie da aggiungere e togliere nel modulo che il comando apriva, e lo
+ * scorrimento fino al modulo appena dispiegato ("quando clicco aggiungi esercizio deve fare scroll
+ * sulla sezione corretta"). Il modulo non c'e' piu': il comando crea direttamente la carta -
+ * "Nuovo esercizio" con una serie vuota - e la si apre dove si aprono tutte le altre. Non c'e'
+ * piu' niente da dispiegare, quindi niente a cui scorrere e nessuna riga da clonare.
+ * ------------------------------------------------------------------------ */
 
 /* ---------------------------------------------------------------------------
  * First schedule wizard.
@@ -3441,6 +3770,10 @@
           var input = set.querySelector('[data-plan-create-field="' + field.marker + '"]');
           if (input) input.name = prefix + field.property;
         });
+        // Il numero scritto nella testa della riga, che altrimenti direbbe 1, 2, 2 dopo che la
+        // seconda serie di tre e' stata tolta.
+        var number = set.querySelector('.plan-set-index');
+        if (number) number.textContent = String(setIndex + 1);
       });
 
       wireAccordion(form, exercise);
@@ -3710,4 +4043,52 @@
   document.addEventListener('DOMContentLoaded', prepareAll);
   document.body.addEventListener('htmx:afterSwap', prepareAll);
   prepareAll();
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * Il foglio del trend carichi: si apre quando arriva, e se ne va quando si chiude.
+ *
+ * Stessa strada della cartolina: il foglio non sta nel markup della pagina - otto esercizi
+ * vorrebbero dire otto fogli per l'unico che forse verra' aperto - ma arriva dentro #trend-slot e
+ * si apre da se'.
+ *
+ * SI TOGLIE DAL DOCUMENTO quando si chiude, e non basta close(): un <dialog> chiuso resta nel DOM,
+ * e la volta dopo lo slot ne conterrebbe due - il secondo sotto il primo, e i comandi agganciati a
+ * quello vecchio. Lo stesso motivo per cui lo fa la cartolina.
+ *
+ * L'evento 'close' non rimbalza, quindi si ascolta in fase di cattura: e' la stessa ragione per cui
+ * 'toggle' si ascolta cosi'.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function slot() {
+    return document.getElementById('trend-slot');
+  }
+
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    if (!event.target || event.target.id !== 'trend-slot') return;
+    var foglio = event.target.querySelector('[data-trend-sheet]');
+    if (!foglio) return;
+    if (typeof foglio.showModal === 'function') foglio.showModal();
+    else foglio.setAttribute('open', '');
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    var chiudi = event.target.closest('[data-trend-close]');
+    if (!chiudi) return;
+    var foglio = chiudi.closest('[data-trend-sheet]');
+    if (!foglio) return;
+    if (typeof foglio.close === 'function') foglio.close();
+    else foglio.removeAttribute('open');
+  });
+
+  document.addEventListener('close', function (event) {
+    var foglio = event.target;
+    if (!foglio || !foglio.matches || !foglio.matches('[data-trend-sheet]')) return;
+    var dove = slot();
+    if (dove) dove.innerHTML = '';
+  }, true);
 })();

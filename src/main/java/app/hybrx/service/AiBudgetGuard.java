@@ -78,7 +78,23 @@ public class AiBudgetGuard {
     private final Caps paid;
     private final Caps free;
     private final long platformCallsPerDay;
+    private final long platformTokensPerDay;
     private final Semaphore concurrentCalls;
+
+    /**
+     * One lock per athlete, so that "count, compare, record" runs as one step for that athlete.
+     *
+     * <p>Every cap here was check-then-act: a count, a comparison, and an insert, with nothing
+     * between them. Twenty concurrent requests all counted 24 of 25 and all recorded. Security
+     * audit of September 2026, M-7. The lock is in-process, which matches the deployment this
+     * application documents (one instance, DEPLOYMENT.md 12); a second instance would need the
+     * quota row the audit describes, and that is written in docs/BACKLOG.md.
+     */
+    private final Map<UUID, Object> athleteLocks = new ConcurrentHashMap<>();
+
+    private Object lockFor(UUID userId) {
+        return athleteLocks.computeIfAbsent(userId, id -> new Object());
+    }
 
     /**
      * How many of the shared slots unattended batch work may hold at once.
@@ -112,7 +128,8 @@ public class AiBudgetGuard {
             @Value("${app.ai.free.daily-photo-cap:${app.ai.daily-photo-cap:5}}")
                     long freePhotosPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
-            @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
+            @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls,
+            @Value("${app.ai.daily-platform-token-cap:0}") long platformTokensPerDay) {
         this.calls = calls;
         this.rateLimiter = rateLimiter;
         this.ids = ids;
@@ -131,6 +148,7 @@ public class AiBudgetGuard {
         this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay, paidPhotosPerDay);
         this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay);
         this.platformCallsPerDay = platformCallsPerDay;
+        this.platformTokensPerDay = platformTokensPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
 
@@ -287,13 +305,26 @@ public class AiBudgetGuard {
      * one midnight that is theirs.
      */
     private Refusal platformCeiling() {
+        Instant since = Instant.now().minus(Duration.ofDays(1));
         if (platformCallsPerDay > 0) {
-            long platformToday = calls.countCappedAcrossAllUsers(
-                    Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
+            long platformToday = calls.countCappedAcrossAllUsers(since, UNCAPPED_PREFIX + "%");
             if (platformToday >= platformCallsPerDay) {
                 securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
                         platformToday, platformCallsPerDay);
                 metrics.recordRefusal("platform_cap");
+                return Refusal.DAILY_CAP_REACHED;
+            }
+        }
+        // Tokens as well as calls, because a call is not a call: a turn with tools is several
+        // completions and one ledger row, and a photograph is thousands of tokens in one. The
+        // token columns recordSpend fills are what this reads. Security audit of September 2026,
+        // M-8. Zero switches it off.
+        if (platformTokensPerDay > 0) {
+            long tokensToday = calls.sumTokensSince(since);
+            if (tokensToday >= platformTokensPerDay) {
+                securityLog.warn("AI platform daily token cap reached: {} tokens in 24h, limit {}",
+                        tokensToday, platformTokensPerDay);
+                metrics.recordRefusal("platform_token_cap");
                 return Refusal.DAILY_CAP_REACHED;
             }
         }
@@ -469,8 +500,49 @@ public class AiBudgetGuard {
      * @return the reason to refuse, or null when the call may proceed and has been recorded
      */
     public Reservation reserve(UUID userId, String feature) {
-        Refusal refusal = dailyCap(userId);
-        return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        synchronized (lockFor(userId)) {
+            Refusal refusal = dailyCap(userId);
+            return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        }
+    }
+
+    /**
+     * The photo lane's reservation: the same check as {@link #photoAllowance} minus the per-minute
+     * limiter (already consumed by the pre-check), and the ledger row, as one step.
+     *
+     * <p>Callers keep the pre-check for its fast refusal and its message; this is the gate that
+     * decides. Between the two only a semaphore is taken, so nothing an athlete does can slip a
+     * second call through the same count.
+     */
+    public Reservation reservePhoto(UUID userId, String feature) {
+        synchronized (lockFor(userId)) {
+            Refusal refusal;
+            if (isUnlimited(userId)) {
+                refusal = platformCeiling();
+            } else {
+                long spent = calls.countWithPrefixFor(
+                        userId, clock.allowanceWindowStart(userId), PHOTO_PREFIX + "%");
+                refusal = spent >= capsFor(userId).photos()
+                        ? Refusal.PHOTO_CAP_REACHED : platformCeiling();
+            }
+            return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        }
+    }
+
+    /** The advice lane's reservation, same shape as {@link #reservePhoto}. */
+    public Reservation reserveAdvice(UUID userId, String feature) {
+        synchronized (lockFor(userId)) {
+            Refusal refusal;
+            if (isUnlimited(userId)) {
+                refusal = platformCeiling();
+            } else {
+                long spent = calls.countWithPrefixFor(
+                        userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
+                refusal = spent >= capsFor(userId).advice()
+                        ? Refusal.DAILY_CAP_REACHED : platformCeiling();
+            }
+            return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        }
     }
 
     /**
@@ -519,6 +591,19 @@ public class AiBudgetGuard {
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
     public void recordSpend(UUID callId, ChatResponse response) {
+        recordSpend(callId, response, 0, 0);
+    }
+
+    /**
+     * The same, plus what the intermediate tool rounds of the turn cost.
+     *
+     * <p>The final {@code ChatResponse} carries the usage of the last round only; a turn with
+     * three tool calls is four completions. The rounds are counted by {@code BoundedToolRounds}
+     * and handed over here, so the ledger's figure is the whole turn. Security audit of September
+     * 2026, M-8.
+     */
+    public void recordSpend(UUID callId, ChatResponse response, int extraPromptTokens,
+            int extraCompletionTokens) {
         if (callId == null || response == null || response.getMetadata() == null) {
             return;
         }
@@ -529,8 +614,8 @@ public class AiBudgetGuard {
         }
         try {
             calls.recordSpend(callId,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens(),
+                    usage == null ? null : usage.getPromptTokens() + extraPromptTokens,
+                    usage == null ? null : usage.getCompletionTokens() + extraCompletionTokens,
                     model == null || model.isBlank() ? null : model);
         } catch (RuntimeException e) {
             // The answer is already on its way to the athlete; only the accounting is lost.

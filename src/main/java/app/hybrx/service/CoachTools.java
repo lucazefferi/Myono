@@ -47,6 +47,16 @@ public class CoachTools {
     public static final String USER_ID_KEY = "userId";
 
     /**
+     * Key under which the server places an id for this single model turn.
+     *
+     * <p>Read by {@link BoundedToolRounds}, never by a tool: it is how the rounds of one turn are
+     * counted separately from everybody else's, on a service shared by every athlete talking at the
+     * same moment. A call that does not set it is simply not bounded and not counted, which is the
+     * right answer for the surfaces that call the model with no tools at all.
+     */
+    public static final String TURN_KEY = "turnId";
+
+    /**
      * The athlete's current message, supplied by the server and not by the model.
      *
      * <p>Write-capable tools use it as a deterministic evidence boundary: a stored memory or other

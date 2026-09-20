@@ -1,6 +1,5 @@
 package app.hybrx.controller;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -134,9 +133,11 @@ public class WorkoutSessionController {
 
     @GetMapping("/sessions/{sessionId}")
     public String open(@PathVariable UUID sessionId, Model model) {
-        return sessions.find(currentUser.get().id(), sessionId)
+        UUID userId = currentUser.get().id();
+        return sessions.find(userId, sessionId)
                 .map(workout -> {
                     model.addAttribute("workout", workout);
+                    model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     return "session/index";
                 })
                 .orElse("redirect:/plans");
@@ -167,13 +168,20 @@ public class WorkoutSessionController {
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
 
-        sessions.saveExercise(currentUser.get().id(), sessionId, exerciseId,
-                SetFields.parse(fields), toggle);
+        UUID userId = currentUser.get().id();
+        sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle);
+        // Qui c'era l'aggiunta di una serie, arrivata con lo stesso invio: "togli la possibilita'
+        // di aggiungere una serie mentre la scheda e' in esecuzione". La seduta esegue quello che
+        // la scheda dice, e una serie in piu' e' una modifica alla scheda - che si fa sulla scheda.
         // "Esercizio salvato", under the button that was pressed. Only for Salva: a tick answers
         // for itself by appearing, and a confirmation on every set ticked would be four of them
         // down one exercise. Carried by exercise id rather than as a bare flag because on a page
         // rendered whole - no scripting, so a redirect - the card is repeated once per exercise
         // and a flag would put the message under all of them.
+        // La conferma appare per il salvataggio esplicito - il bottone senza script, o "Aggiungi".
+        // Non per una spunta, che risponde da se' comparendo, e non per un campo lasciato: quello
+        // torna con hx-swap="none", quindi questa carta non viene nemmeno ridisegnata e la conferma
+        // la scopre app.js sul segnalino che e' gia' li'.
         if (toggle == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
@@ -182,31 +190,66 @@ public class WorkoutSessionController {
     }
 
     /**
-     * Adds an exercise the schedule did not have, mid-workout.
+     * Salva la nota dell'atleta su un esercizio.
      *
-     * <p>Asked for by Davide: the rack was taken, or there was one more in you, and the only way to
-     * record it used to be to stop, edit the schedule and start again — losing everything ticked off.
+     * <p>C'è stata, è stata tolta su richiesta, ed è tornata quando si è visto che la colonna era
+     * rimasta: <i>"se adibisce la colonna per le note esercizio ci deve essere anche il campo a
+     * front-end"</i>. Le note già scritte si leggono nello storico e finiscono in due prompt del
+     * coach, quindi la colonna serve — e allora serve anche il modo di scriverci.
      *
-     * <p>The redirect lands on the new exercise rather than at the top, because the next thing the
-     * athlete does is add a set to it.
+     * <p>Il modulo posta con {@code hx-swap="none"}, quindi la risposta non viene messa da nessuna
+     * parte: si risponde con la carta e non con tutto il tracker perché è a quella che la nota
+     * appartiene, e rispondere con il tracker intero vorrebbe dire costruire 150 KB che nessuno
+     * guarda a ogni campo lasciato.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
+    public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(required = false) String note,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
+    /**
+     * Il foglio con l'andamento dei carichi di un esercizio.
+     *
+     * <p>Arriva su richiesta dentro {@code #trend-slot}, che sta una volta sola in fondo alla
+     * pagina: una seduta da otto esercizi vorrebbe dire otto fogli nel markup per l'unico che forse
+     * verrà aperto. È la strada che fa già la cartolina da condividere.
+     *
+     * <p>Senza andamento non si risponde con un foglio che dice «niente»: la scritta che lo apre
+     * compare solo dove un andamento c'è, quindi questo è il caso della pagina lasciata aperta
+     * mentre la seduta cambiava sotto, e uno slot vuoto non apre nulla.
+     */
+    @GetMapping("/sessions/{sessionId}/exercises/{exerciseId}/trend")
+    public String loadTrend(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            Model model) {
+        return sessions.loadTrend(currentUser.get().id(), sessionId, exerciseId)
+                .map(trend -> {
+                    model.addAttribute("trend", trend);
+                    return "fragments/load-trend :: sheet";
+                })
+                .orElse("fragments/load-trend :: nothing");
+    }
+
+    /**
+     * Aggiunge un esercizio alla seduta in corso, e basta: «Nuovo esercizio» con una serie vuota.
+     *
+     * <p><b>Nessun parametro</b>, perché è lo stesso comando del costruttore di schede: <i>"la
+     * funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio quando stai
+     * creando la scheda, identico"</i>. Nome e serie si scrivono nella carta, dove si correggono
+     * comunque.
+     *
+     * <p>{@code openExerciseId} fa arrivare quella carta <b>aperta</b>, ed è deciso qui e non dallo
+     * script: senza JavaScript la risposta è un redirect con l'ancora sulla stessa carta, e la
+     * regola resta una sola per tutte e due le strade.
      */
     @PostMapping("/sessions/{sessionId}/exercises")
     public String addExercise(@PathVariable UUID sessionId,
-            @RequestParam(required = false) String name,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name).orElse(null);
+        UUID added = sessions.addExercise(currentUser.get().id(), sessionId).orElse(null);
+        model.addAttribute("openExerciseId", added);
         return answer(sessionId, added, null, htmx, model);
-    }
-
-    /** Adds one set under an exercise, ticked: it is being written down because it was done. */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/sets")
-    public String addSet(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String reps,
-            @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.addSet(currentUser.get().id(), sessionId, exerciseId, reps, weightKg, restSeconds);
-        return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
@@ -260,7 +303,18 @@ public class WorkoutSessionController {
     }
 
     /**
-     * The athlete keeps the previous load: the loads drop back by the step and the badge clears.
+     * L'atleta tiene il carico precedente: ogni serie torna giù del passo e il segno sparisce,
+     * perché nessun aumento è avvenuto.
+     *
+     * <p><b>Questo metodo non c'era, e il bottone lo chiamava lo stesso</b> — <i>"e il tasto tieni
+     * il precedente non funziona"</i>. Il modulo postava a {@code /raise/decline}, che non era
+     * mappato da nessuna parte: la richiesta tornava 404, e HTMX su una risposta che non è 2xx non
+     * scambia niente. Nessun errore, nessun movimento, la pagina identica a prima — la forma di
+     * guasto più silenziosa che questa applicazione abbia, già scritta in {@code CLAUDE.md}.
+     *
+     * <p>Il servizio invece c'era, completo e con la sua prova: {@code declineRaise} riportava giù
+     * le serie e cancellava il segno, e non lo chiamava nessuno. È la regola dei doppioni vista
+     * dall'altro lato — codice morto che sembra vivo perché la schermata lo nomina.
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/raise/decline")
     public String declineRaise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
@@ -269,15 +323,6 @@ public class WorkoutSessionController {
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
-    public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String note,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
-        // The note posts with hx-swap="none", so nothing is placed - but the card is what it belongs
-        // to, and answering with the whole tracker would build 150 KB nobody looks at.
-        return answerWithCard(sessionId, exerciseId, null, htmx, model);
-    }
 
     /**
      * "Chiedi al coach": one cached comment on this exercise's deviations.
@@ -373,9 +418,11 @@ public class WorkoutSessionController {
         if (htmx == null) {
             return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
         }
-        return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
+        UUID lettore = currentUser.get().id();
+        return sessions.find(lettore, sessionId).map(workout -> {
             model.addAttribute("workout", workout);
             model.addAttribute("gymError", errorKey);
+            model.addAttribute("trends", sessions.loadTrends(lettore, sessionId));
             var card = workout.exercises().stream()
                     .filter(e -> e.id().equals(exerciseId)).findFirst().orElse(null);
             if (card == null) {
@@ -401,9 +448,14 @@ public class WorkoutSessionController {
         if (htmx != null) {
             // A session that is not the caller's has no fragment to render. Ask the browser for
             // the library rather than swapping in an empty tracker.
-            return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
+            UUID userId = currentUser.get().id();
+            return sessions.find(userId, sessionId).map(workout -> {
                 model.addAttribute("workout", workout);
                 model.addAttribute("gymError", errorKey);
+                // Le miniature dei carichi viaggiano con la schermata: una lettura sola, la stessa
+                // che fa la pagina intera. Senza, una spunta rimanderebbe indietro carte senza
+                // curva - e l'andamento sparirebbe a meta' seduta senza che nessuno sappia perche'.
+                model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                 return TRACKER;
             }).orElse("redirect:/plans");
         }

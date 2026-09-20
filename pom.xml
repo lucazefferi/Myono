@@ -28,10 +28,13 @@
           that release are pinned here until the planned Boot 4 migration. Keep these overrides
           together and review them whenever the Spring Boot baseline changes.
         -->
-        <jackson-bom.version>2.21.5</jackson-bom.version>
+        <jackson-bom.version>2.21.6</jackson-bom.version>
         <log4j2.version>2.25.5</log4j2.version>
-        <postgresql.version>42.7.12</postgresql.version>
-        <tomcat.version>10.1.57</tomcat.version>
+        <!-- Not pinned until the audit of September 2026 (M-10): the parent BOM's 1.5.34 had two
+             advisories, and nothing here was raising it. Same rule as the others. -->
+        <logback.version>1.5.38</logback.version>
+        <postgresql.version>42.7.13</postgresql.version>
+        <tomcat.version>10.1.59</tomcat.version>
     </properties>
 
     <dependencies>
@@ -126,11 +129,18 @@
             <version>20260313.1</version>
         </dependency>
 
-        <!-- Rate limiting (Bucket4j - §7.9) -->
+        <!--
+            Rate limiting (Bucket4j - §7.9).
+
+            bucket4j_jdk17-core and not bucket4j-core: the latter was retired at 8.10.1 in April
+            2024 and will never get a fix. It carries no advisory today, and that is the point -
+            the day it does, there is nowhere to go. This is a security control, sitting in front
+            of BCrypt against brute force. Security audit of September 2026, B-10.
+        -->
         <dependency>
             <groupId>com.bucket4j</groupId>
-            <artifactId>bucket4j-core</artifactId>
-            <version>8.10.1</version>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>8.20.0</version>
         </dependency>
 
         <!-- Actuator / Observability -->

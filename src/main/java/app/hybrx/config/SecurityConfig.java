@@ -383,9 +383,18 @@ public class SecurityConfig {
      * http://127.0.0.1 — set it unconditionally there and nothing can be tested. In production the
      * property is true and the flag is on.
      *
-     * <p><b>SameSite=Lax</b>, set through the cookie customiser rather than left to the default. A
-     * remembered device should sign somebody in when they follow a link to the application, and never
-     * when another site makes a request on their behalf.
+     * <p><b>SameSite=Lax</b>, set through the cookie customiser. A remembered device should sign
+     * somebody in when they follow a link to the application, and never when another site makes a
+     * request on their behalf.
+     *
+     * <p>This paragraph said the same thing for months while the customiser did not exist: the
+     * javadoc described the intention, {@code JSESSIONID} got its SameSite from
+     * {@code server.servlet.session.cookie.same-site}, and the one cookie that is actually a
+     * credential went out without it. Found by the security audit of September 2026 (M-1), which
+     * also found why nobody had noticed — the test named for the property read this source as text
+     * and looked for three strings, none of them "SameSite". The property is now asserted the way
+     * {@code CookieFlagsTest} asserts it for the other two cookies: by writing the cookie into a
+     * response and reading the attribute back.
      *
      * <p><b>A name of our own.</b> The default is "remember-me", which says what it is to anybody
      * reading a cookie jar; "hybrx-remember" says whose it is, and the logout handler above clears
@@ -397,14 +406,58 @@ public class SecurityConfig {
             @Value("${app.security.cookie-secure:true}") boolean secure,
             UserDetailsService users,
             PersistentTokenRepository tokens) {
+        return rememberMeServices(rememberMeKey(), days, secure, users, tokens);
+    }
 
+    /**
+     * The same object the bean returns, reachable without a Spring context so a test can write the
+     * cookie it produces and look at it. Everything about the cookie is decided here and nowhere
+     * else.
+     */
+    static PersistentTokenBasedRememberMeServices rememberMeServices(String key, int days,
+            boolean secure, UserDetailsService users, PersistentTokenRepository tokens) {
         PersistentTokenBasedRememberMeServices services =
-                new PersistentTokenBasedRememberMeServices(rememberMeKey(), users, tokens);
+                new PersistentTokenBasedRememberMeServices(key, users, tokens);
         services.setParameter("remember-me");
         services.setCookieName("hybrx-remember");
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
         services.setUseSecureCookie(secure);
+        // Spring sets HttpOnly and Secure itself; SameSite is the one attribute it leaves to us.
+        services.setCookieCustomizer(cookie -> cookie.setAttribute("SameSite", "Lax"));
         return services;
+    }
+
+    /**
+     * The two forwarded-header filters, in an order that is certain.
+     *
+     * <p>Hygiene first, then the framework's own. With {@code server.forward-headers-strategy=none}
+     * Boot registers neither, so the order is ours: hygiene at the highest precedence, the framework
+     * one right after it. Security audit of September 2026, A-2.
+     */
+    @Bean
+    FilterRegistrationBean<ForwardedHeaderHygieneFilter> forwardedHeaderHygiene() {
+        FilterRegistrationBean<ForwardedHeaderHygieneFilter> registration =
+                new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter());
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
+        return registration;
+    }
+
+    @Bean
+    FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> forwardedHeaders() {
+        FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> registration =
+                new FilterRegistrationBean<>(new org.springframework.web.filter.ForwardedHeaderFilter());
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 1);
+        return registration;
+    }
+
+    /** The webhook body cap, ahead of everything else in the servlet chain. */
+    @Bean
+    FilterRegistrationBean<WebhookBodyLimitFilter> webhookBodyLimit() {
+        FilterRegistrationBean<WebhookBodyLimitFilter> registration =
+                new FilterRegistrationBean<>(new WebhookBodyLimitFilter());
+        registration.addUrlPatterns(WebhookBodyLimitFilter.PATH);
+        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
+        return registration;
     }
 
     @Bean
@@ -434,7 +487,11 @@ public class SecurityConfig {
      *
      * <p>Wrapped in a {@link DelegatingPasswordEncoder} so hashes carry a {@code {bcrypt}} prefix.
      * That prefix is what makes a future migration to another algorithm painless: both formats can
-     * coexist in the table while users are re-hashed on their next successful login.
+     * coexist in the table while users are re-hashed on their next successful login - which
+     * Spring only does because {@code DatabaseUserDetailsService} implements
+     * {@code UserDetailsPasswordService}. This sentence stood for months without that bean, which
+     * is to say it described a migration that would never have started (security audit of
+     * September 2026, B-9).
      */
     @Bean
     PasswordEncoder passwordEncoder() {

@@ -1,11 +1,23 @@
 package app.hybrx.config;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.ai.model.tool.ToolCallingManager;
+import org.springframework.ai.tool.execution.ToolExecutionExceptionProcessor;
+import org.springframework.ai.tool.resolution.ToolCallbackResolver;
+import org.springframework.beans.factory.annotation.Value;
+
+import app.hybrx.service.BoundedToolRounds;
 import app.hybrx.service.CoachClient;
 import app.hybrx.service.AiCoachToolCatalog;
 
@@ -18,6 +30,47 @@ import app.hybrx.service.AiCoachToolCatalog;
  */
 @Configuration
 public class AiConfig {
+
+    /** How long to wait for api.openai.com to accept the connection at all. */
+    static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+
+    /**
+     * How long to wait for bytes once connected. Sixty seconds fits the longest answer this
+     * application asks for - {@code DietVisionService} at six thousand tokens - with room, and it
+     * is the number that decides how long a hung provider can hold one of the twenty call permits.
+     */
+    static final Duration READ_TIMEOUT = Duration.ofSeconds(60);
+
+    /**
+     * Timeouts on the HTTP client the model is called through, which it had none of.
+     *
+     * <p>Strava's client has had explicit connect and read timeouts from the start; the OpenAI one
+     * was built by Spring AI on Boot's default {@code RestClient.Builder}, which sets neither.
+     * Security audit of September 2026 (A-4): a connection that is accepted and never answered -
+     * a blackhole, a middlebox, a degraded provider - blocks {@code call()} for ever, and the
+     * {@code finally} that releases the concurrency permit is never reached. Twenty of those and
+     * every AI feature answers "busy" until somebody restarts the process, with nothing in the log
+     * to say why. The retry policy cannot help: a hang is not a failure, so nothing is retried.
+     *
+     * <p>A customizer rather than {@code spring.http.client.*} properties, so the numbers sit
+     * beside the reasons and {@code TheCoachDoesNotHangTest} can build the same factory and read
+     * them back. Spring AI's {@code OpenAiChatAutoConfiguration} takes Boot's
+     * {@code RestClient.Builder} through an {@code ObjectProvider}, and Boot applies every
+     * {@code RestClientCustomizer} to that builder; Strava builds its own and is untouched.
+     */
+    @Bean
+    RestClientCustomizer aiHttpTimeouts() {
+        return builder -> builder.requestFactory(aiRequestFactory());
+    }
+
+    /** The factory the customizer installs, reachable without a context so a test can inspect it. */
+    static JdkClientHttpRequestFactory aiRequestFactory() {
+        // The JDK factory has no connect-timeout setter: that knob lives on the HttpClient.
+        HttpClient client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
+        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(client);
+        requests.setReadTimeout(READ_TIMEOUT);
+        return requests;
+    }
 
     /**
      * Builds the client the coach talks through.
@@ -48,5 +101,30 @@ public class AiConfig {
         return new CoachClient(
                 ChatClient.builder(model).defaultTools(toolCatalog).build(),
                 ChatClient.builder(model).build());
+    }
+
+    /**
+     * The loop that executes the model's tool calls, with a ceiling on how many rounds one turn may
+     * ask for. See {@link BoundedToolRounds} for the two things the framework's own loop does not do.
+     *
+     * <p>Declaring this bean is what puts it in the path: Spring AI's {@code ToolCallingManager}
+     * is auto-configured only when the context has none, so one of ours takes its place everywhere
+     * - the chat client, and any other model call that ever gains tools. The delegate is built from
+     * the same collaborators the auto-configuration would have given its own, so nothing about
+     * resolution, error handling or observation changes; only the ceiling and the counting are
+     * added. Each is optional so that a slice test holding nothing but this configuration still
+     * starts.
+     */
+    @Bean
+    BoundedToolRounds toolCallingManager(
+            ObjectProvider<ToolCallbackResolver> resolvers,
+            ObjectProvider<ToolExecutionExceptionProcessor> exceptions,
+            ObjectProvider<ObservationRegistry> observations,
+            @Value("${app.ai.max-tool-rounds:5}") int maxRounds) {
+        var delegate = ToolCallingManager.builder();
+        resolvers.ifAvailable(delegate::toolCallbackResolver);
+        exceptions.ifAvailable(delegate::toolExecutionExceptionProcessor);
+        observations.ifAvailable(delegate::observationRegistry);
+        return new BoundedToolRounds(delegate.build(), maxRounds);
     }
 }

@@ -237,9 +237,14 @@
               ha chiesto meno movimento, chi ha gli script spenti e chi arriva a pagina gia' scorsa
               vede la linea intera. L'animazione parte da 100 e arriva li'.
             */-->
-            <polyline class="weight-line" th:if="${!weightHistory.line().isEmpty()}"
-                      pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
-                      th:attr="points=${weightHistory.line()}"/>
+            <!--/* Una CURVA e non una spezzata: "tutti i grafici periodizzati in app devono
+                 avere andamento tangenziale curvo, non a linee rette". <path> e non <polyline>,
+                 quindi il disegno e' una cubica per intervallo; pathLength="100" continua a valere
+                 - e' cio' che rende animabile il tratteggio senza sapere quanto e' lunga la linea,
+                 e su un <path> funziona esattamente come prima. */-->
+            <path class="weight-line" th:if="${!weightHistory.line().isEmpty()}"
+                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                  th:attr="d=${weightHistory.line()}"/>
             <!--/* Ogni punto si accende quando la linea lo raggiunge. Il ritardo e' una classe e non
                  uno stile in linea: la nostra Content-Security-Policy non ammette il secondo, ed e'
                  lo stesso espediente delle altezze "line-N" di tutti gli altri grafici. */-->

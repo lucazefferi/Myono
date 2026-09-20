@@ -44,6 +44,7 @@ public record UploadResult(String filename, Outcome outcome, UUID jobId, String 
     private static String messageKeyFor(FitFileValidator.Rejection rejection) {
         return switch (rejection) {
             case EMPTY -> "import.upload.empty";
+            case TOO_LARGE -> "import.upload.too-large";
             case WRONG_EXTENSION -> "import.upload.wrong-extension";
             case NOT_A_FIT_FILE -> "import.upload.not-fit";
         };

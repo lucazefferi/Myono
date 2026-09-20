@@ -38,8 +38,57 @@ public record StravaProperties(
      * fail on the way back.
      */
     public boolean enabled() {
-        return present(clientId) && present(clientSecret) && present(tokenEncryptionKey);
+        return present(clientId) && present(clientSecret) && encryptionKeyWellFormed()
+                && baseUrlTrusted();
     }
+
+    /**
+     * Whether the encryption key is one {@link TokenCipher} can actually use: 32 bytes of base64.
+     *
+     * <p>{@code present()} alone let {@code STRAVA_TOKEN_ENCRYPTION_KEY=cambiami} switch the connect
+     * button on: the athlete went through Strava's consent screen and failed on the way back,
+     * having already granted the permission - exactly the outcome {@link #enabled()} says it
+     * exists to prevent. The real check lived in the cipher and fired at the first encryption.
+     * Security audit of September 2026, B-5.
+     */
+    public boolean encryptionKeyWellFormed() {
+        if (!present(tokenEncryptionKey)) {
+            return false;
+        }
+        try {
+            return java.util.Base64.getDecoder().decode(tokenEncryptionKey.strip()).length == 32;
+        } catch (IllegalArgumentException notBase64) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether the token exchange goes where the consent screen went.
+     *
+     * <p>Authorisation is hard-wired to {@code https://www.strava.com}; the token exchange followed
+     * this property. An altered {@code STRAVA_BASE_URL} - a compromised environment, an operator's
+     * slip - would have shown the athlete the genuine consent page and sent our client secret and
+     * their code somewhere else, over plain HTTP if it said so. Not reachable from a request, but
+     * a configuration weakness with no check behind it. Security audit of September 2026, B-7:
+     * https, and a host on the short list of Strava's own.
+     */
+    public boolean baseUrlTrusted() {
+        if (!present(baseUrl)) {
+            return false;
+        }
+        try {
+            var url = java.net.URI.create(baseUrl.strip());
+            return "https".equals(url.getScheme())
+                    && url.getHost() != null
+                    && TRUSTED_HOSTS.contains(url.getHost().toLowerCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException malformed) {
+            return false;
+        }
+    }
+
+    /** Strava's API host and its web host; nothing else may receive the client secret. */
+    private static final java.util.Set<String> TRUSTED_HOSTS =
+            java.util.Set.of("www.strava.com", "strava.com");
 
     /**
      * Whether a challenge from Strava carries our verify token.

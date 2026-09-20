@@ -1,0 +1,131 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.model.tool.ToolCallingManager;
+import org.springframework.ai.model.tool.ToolExecutionResult;
+
+/**
+ * Quanti giri di strumenti può chiedere una risposta, e quanto sono costati.
+ *
+ * <p>Le specifiche dicono «al massimo cinque invocazioni di strumenti per turno» dall'inizio, e
+ * fino all'audit di sicurezza del settembre 2026 (M-8) non lo faceva rispettare nulla: Spring AI
+ * ripete il giro finché il modello chiede strumenti, e ogni giro rimanda l'intero contesto più i
+ * quarantadue schemi. Due strumenti che si rimpallano sono un conto senza fondo su una domanda
+ * sola.
+ *
+ * <p>E la seconda metà: il {@code ChatResponse} finale porta l'uso dell'ultimo giro soltanto. Un
+ * turno con tre chiamate a strumenti sono quattro completamenti, e il registro ne scriveva uno —
+ * cioè proprio i turni più cari erano quelli contati peggio.
+ */
+class BoundedToolRoundsTest {
+
+    private final ToolCallingManager delegate = mock(ToolCallingManager.class);
+    private final BoundedToolRounds rounds = new BoundedToolRounds(delegate, 5);
+    private final UUID turn = UUID.randomUUID();
+
+    @Test
+    @DisplayName("i primi cinque giri passano, il sesto riceve una risposta e non parte")
+    void theSixthRoundIsAnsweredHere() {
+        when(delegate.executeToolCalls(any(), any())).thenReturn(
+                ToolExecutionResult.builder().conversationHistory(List.of()).build());
+
+        for (int round = 1; round <= 5; round++) {
+            rounds.executeToolCalls(promptFor(turn), responseAskingForATool(0, 0));
+        }
+        verify(delegate, times(5)).executeToolCalls(any(), any());
+
+        ToolExecutionResult refused =
+                rounds.executeToolCalls(promptFor(turn), responseAskingForATool(0, 0));
+
+        verify(delegate, times(5)).executeToolCalls(any(), any());
+        List<Message> history = refused.conversationHistory();
+        assertThat(history).last().isInstanceOf(ToolResponseMessage.class);
+        ToolResponseMessage answer = (ToolResponseMessage) history.get(history.size() - 1);
+        assertThat(answer.getResponses())
+                .as("ogni chiamata chiesta riceve una risposta, o il modello resta in attesa")
+                .hasSize(1)
+                .allSatisfy(response -> assertThat(response.responseData())
+                        .contains("budget")
+                        .contains("Answer with what you already have"));
+        assertThat(answer.getResponses().get(0).id()).isEqualTo("call-1");
+    }
+
+    @Test
+    @DisplayName("il costo di ogni giro è sommato, e letto una volta sola")
+    void theRoundsAreCounted() {
+        when(delegate.executeToolCalls(any(), any())).thenReturn(
+                ToolExecutionResult.builder().conversationHistory(List.of()).build());
+
+        rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1000, 120));
+        rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1400, 80));
+
+        BoundedToolRounds.Spent spent = rounds.spentBy(turn);
+        assertThat(spent.rounds()).isEqualTo(2);
+        assertThat(spent.promptTokens()).isEqualTo(2400);
+        assertThat(spent.completionTokens()).isEqualTo(200);
+
+        // Letto e dimenticato: la riga del registro è una, e un turno che non chiede mai il totale
+        // non deve restare in memoria a nome di nessuno.
+        assertThat(rounds.spentBy(turn).rounds()).isZero();
+    }
+
+    @Test
+    @DisplayName("una chiamata senza turno nel contesto passa intatta")
+    void aPromptWithoutATurnIsNotTouched() {
+        when(delegate.executeToolCalls(any(), any())).thenReturn(
+                ToolExecutionResult.builder().conversationHistory(List.of()).build());
+
+        // Le superfici che chiamano il modello senza strumenti non hanno un turno da limitare, e
+        // limitarle a zero le romperebbe in silenzio.
+        for (int round = 1; round <= 9; round++) {
+            rounds.executeToolCalls(promptFor(null), responseAskingForATool(0, 0));
+        }
+
+        verify(delegate, times(9)).executeToolCalls(any(), any());
+        verify(delegate, never()).resolveToolDefinitions(any());
+    }
+
+    private static Prompt promptFor(UUID turnId) {
+        ToolCallingChatOptions options = turnId == null
+                ? ToolCallingChatOptions.builder().build()
+                : ToolCallingChatOptions.builder()
+                        .toolContext(Map.of(CoachTools.TURN_KEY, turnId))
+                        .build();
+        return new Prompt(List.of(new UserMessage("come sto andando?")), options);
+    }
+
+    private static ChatResponse responseAskingForATool(int promptTokens, int completionTokens) {
+        AssistantMessage asking = AssistantMessage.builder()
+                .content("")
+                .toolCalls(List.of(new AssistantMessage.ToolCall(
+                        "call-1", "function", "getTodayWorkout", "{}")))
+                .build();
+        return new ChatResponse(List.of(new Generation(asking)),
+                ChatResponseMetadata.builder()
+                        .usage(new DefaultUsage(promptTokens, completionTokens))
+                        .build());
+    }
+}

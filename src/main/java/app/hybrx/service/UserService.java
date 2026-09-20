@@ -141,16 +141,43 @@ public class UserService {
     }
 
     /**
-     * Deletes an account and, through the schema's cascades, every row that belongs to it
-     * (RF-12).
+     * Deletes an account: the remembered devices by hand, then every row that belongs to it
+     * through the schema's cascades (RF-12).
      *
      * <p>Relying on {@code ON DELETE CASCADE} rather than deleting table by table is deliberate:
      * a new table added later inherits the behaviour from its foreign key, whereas a hand-written
      * deletion routine has to be remembered.
+     *
+     * <p><b>One table has no foreign key to inherit from.</b> {@code persistent_logins} is Spring's,
+     * keyed on the username as text, so no cascade reaches it — and this method's javadoc said
+     * "every row" for months while the athlete's email and last-used dates stayed behind, for ever,
+     * after a deletion the privacy notice promised was immediate. Worse than the leftover: a device
+     * still holding the cookie could sign into a <em>new</em> account registered under the same
+     * address within thirty days, because the series was still in the table and the username
+     * resolved to whoever owned it now. Security audit of September 2026, M-2. The email is read
+     * before the row goes, because afterwards there is nothing to read it from.
      */
     @Transactional
     public void deleteAccount(UUID userId) {
+        users.findById(userId).ifPresent(account ->
+                rememberedDevices.removeUserTokens(account.getEmail()));
         users.deleteById(userId);
+    }
+
+    /**
+     * Writes back a hash Spring Security recomputed after a successful login.
+     *
+     * <p>The hash only: the password was just verified against the old one, so this is a change of
+     * encoding and not of credential, and it must not revoke the remembered devices the way
+     * {@link #changePassword} does - the athlete did nothing. Called through
+     * {@code UserDetailsPasswordService}; see {@code DatabaseUserDetailsService}.
+     */
+    @Transactional
+    public void storeRehashedPassword(String email, String newHash) {
+        users.findByEmailIgnoreCase(email).ifPresent(account -> {
+            account.setPasswordHash(newHash);
+            users.save(account);
+        });
     }
 
     /** Looks up an account for sign-in. Case-insensitive, matching the unique index on the table. */
