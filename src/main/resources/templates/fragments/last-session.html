@@ -157,15 +157,29 @@
             <span class="card-head-end session-source">
                 <span class="badge-synced"
                       th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
-                <form class="session-delete" method="post"
-                      th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-                      th:attr="data-confirm=#{lastSession.deleteConfirm}">
-                    <input type="hidden" name="back" value="/dashboard">
-                    <button class="badge-delete" type="submit"
-                            th:text="#{lastSession.delete}">Delete</button>
-                </form>
             </span>
         </div>
+
+        <!--/*
+          L'ELIMINA STA SOTTO ALLA RIGA, non dentro.
+
+          I due segni erano impilati in una colonna sola, dentro alla riga del titolo: la colonna e'
+          alta quanto due pillole, la riga si adegua, e la riga centra i suoi figli - quindi il nome
+          della disciplina e la cartolina finivano a meta' strada fra i due segni, cioe' allineati a
+          niente. "Palestra e condividi deve essere allineato al tag Hybrx."
+
+          Adesso sulla riga c'e' solo il badge, che e' una pillola alta quanto il titolo: si
+          allineano da soli, perche' la riga li centra tutti e due sulla stessa altezza. L'allineamento
+          e' una conseguenza di come sono messi e non uno scostamento scritto a mano, che sarebbe da
+          ricalcolare il giorno che il titolo o la pillola cambiano corpo.
+        */-->
+        <form class="session-delete" method="post"
+              th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+              th:attr="data-confirm=#{lastSession.deleteConfirm}">
+            <input type="hidden" name="back" value="/dashboard">
+            <button class="badge-delete" type="submit"
+                    th:text="#{lastSession.delete}">Delete</button>
+        </form>
         <!--/*
           LA DATA ACCANTO ALL'ORA, e prima c'era solo l'ora.
 

@@ -10698,3 +10698,59 @@ margine superiore."* Era una riga di testo grigio appiccicata sotto all'ultima s
 che dicesse cosa fosse. Adesso è la stessa forma della nota della seduta — micro-etichetta sopra,
 testo sotto, aria a staccarla dalla tabella — e le due cose si assomigliano perché sono la stessa
 cosa a due scale.
+
+### Aggiungere un esercizio è un gesto solo, in tutte e due le schermate
+
+*"La funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio quando stai
+creando la scheda, identico."*
+
+Nel tracker c'era un modulo da compilare prima — nome, una riga di serie che si moltiplicava col
+«+», un invio — mentre sulla scheda lo stesso comando crea la carta e basta: «Nuovo esercizio» con
+dentro una serie vuota, aperta, da correggere dove si corregge tutto il resto (voce 92). Due posti
+in cui si scrive un esercizio, diversi fra loro, erano due cose da imparare per fare la stessa cosa
+— e quella del costruttore la si impara comunque, perché è da lì che passano tutte le schede.
+
+Adesso è lo stesso bottone, con le stesse classi e non con una copia che gli assomiglia: se il
+comando del costruttore cambia disegno, cambia anche questo. Il nome della carta nuova viene da una
+costante sola (`TrainingPlanService.NEW_EXERCISE_NAME`), perché due costanti con lo stesso testo
+restano uguali solo finché nessuno tocca la prima. E lo scorrimento che va a vedere dov'è finita la
+carta è lo stesso pezzo di JavaScript: adesso il segno che lascia sul documento porta con sé *dove*
+guardare, invece di avere il selettore del costruttore scritto dentro.
+
+Se ne vanno il modulo, lo stampo delle righe, il pezzo di script che le clonava, tre parametri del
+controller, il frammento `addedSetFields`, `SetFields.inParallel`, due chiavi e quattro regole di
+foglio di stile.
+
+### Il foglio «Modifica scheda» è una bozza, e chiuderlo la butta via
+
+*"Quando chiudo la modale e la riapro devo perdere le modifiche fatte se non ho premuto aggiorna
+scheda."*
+
+Il costruttore vive nel DOM: una serie aggiunta col «+», un esercizio tolto, un numero riscritto non
+sono nel database finché non si preme «Aggiorna la scheda». E il `<dialog>` non viene ridisegnato
+quando si riapre — è lo stesso markup di prima — quindi si riapriva esattamente com'era: con addosso
+modifiche che la scheda non ha, e nessun modo di distinguerle da quelle salvate. Il caso peggiore è
+silenzioso: si chiude per annullare, si riapre, si legge quello che si era scritto e lo si crede
+salvato.
+
+Si ricarica il costruttore dal server invece di rimettere a posto i campi: `form.reset()` riporta i
+valori ma non toglie le righe aggiunte col «+» né rimette quelle cancellate, che sono modifiche
+esattamente quanto le altre. Il server è l'unico posto che sa com'è la scheda.
+
+Sull'evento `close` e non sul bottone, perché il foglio si chiude anche con Escape — una bozza
+buttata via solo premendo la X sarebbe una regola vera per una strada su tre — e in fase di
+**cattura**, perché `close` non rimbalza. Verificato in Chromium sulle due strade.
+
+### «Palestra» e la cartolina, allineate al tag HYBRX
+
+*"Palestra e condividi deve essere allineato al tag Hybrx."*
+
+I due segni di destra — da dove arriva la seduta, e il comando che la elimina — erano impilati in
+una colonna dentro alla riga del titolo. La colonna è alta quanto due pillole, la riga si adegua, e
+la riga centra i suoi figli: il nome della disciplina e la cartolina finivano a metà strada fra i
+due segni, cioè allineati a niente. Misurato prima di toccare: centro del titolo a 94,4, centro del
+badge a 79,2.
+
+Sulla riga resta il badge, che è una pillola alta quanto il titolo, e l'elimina va sotto. Adesso i
+tre centri coincidono (84,0), e coincidono perché sono messi così — non per uno scostamento scritto
+a mano, che sarebbe da ricalcolare il giorno che il titolo o la pillola cambiano corpo.

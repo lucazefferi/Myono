@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import app.hybrx.dto.SetFields;
 import app.hybrx.model.TrainingPlan;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
@@ -70,33 +68,35 @@ class AnExerciseAddedAtTheGymTest {
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
     }
 
-    private static List<SetFields> sets(String... reps) {
-        return java.util.Arrays.stream(reps)
-                .map(r -> new SetFields(r, new BigDecimal("20"), (short) 60))
-                .toList();
-    }
-
     private WorkoutExerciseLog added() {
         assertThat(session.getExercises()).hasSize(1);
         return session.getExercises().get(0);
     }
 
     /**
-     * Le serie arrivano con l'esercizio, e arrivano <b>non spuntate</b>: i numeri scritti nel modulo
-     * sono quello che si sta per fare, e la spunta la mette l'atleta quando la serie è andata — come
-     * per ogni altra riga di quella schermata.
+     * <b>Nasce come nasce sulla scheda</b>: «Nuovo esercizio», una serie vuota, non spuntata.
+     *
+     * <p><i>"La funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio
+     * quando stai creando la scheda, identico."</i> Qui si passava per un modulo — nome, le serie
+     * riga per riga, un invio — e il nome è lo stesso di là perché è la stessa costante: due
+     * costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
+     *
+     * <p>Non spuntata: la serie è quello che si sta per fare, e la spunta la mette l'atleta quando
+     * è andata. Una serie e non zero: una carta senza righe è una carta su cui il primo gesto è
+     * sempre lo stesso.
      */
     @Test
-    @DisplayName("nasce con le serie scritte nel modulo, non spuntate")
-    void itIsBornWithTheSetsThatWereTypedIn() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10", "8"));
+    @DisplayName("nasce \"Nuovo esercizio\" con una serie vuota, come sulla scheda")
+    void itIsBornTheWayTheBuilderMakesOne() {
+        service.addExercise(athlete, sessionId);
 
         WorkoutExerciseLog exercise = added();
-        assertThat(exercise.getExerciseName()).isEqualTo("Lat machine");
-        assertThat(exercise.getSets()).hasSize(2);
-        assertThat(exercise.getSets().get(0).getReps()).isEqualTo("10");
+        assertThat(exercise.getExerciseName())
+                .as("lo stesso nome del costruttore, dalla stessa costante")
+                .isEqualTo(TrainingPlanService.NEW_EXERCISE_NAME);
+        assertThat(exercise.getSets()).hasSize(1);
+        assertThat(exercise.getSets().get(0).getReps()).isNull();
         assertThat(exercise.getSets().get(0).isCompleted()).isFalse();
-        assertThat(exercise.getSets().get(1).getReps()).isEqualTo("8");
     }
 
     /**
@@ -107,21 +107,11 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("e senza un piano da cui discostarsi")
     void itHasNoPlannedFiguresToDeviateFrom() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
+        service.addExercise(athlete, sessionId);
 
         assertThat(added().getSets().get(0).getPlannedReps()).isNull();
         assertThat(added().getSets().get(0).getPlannedWeightKg()).isNull();
         assertThat(added().getSets().get(0).getPlannedRestSeconds()).isNull();
-    }
-
-    /** Un modulo mandato senza righe non lascia una carta su cui non si può segnare niente. */
-    @Test
-    @DisplayName("senza nessuna riga scritta, una serie vuota")
-    void withoutRowsItStillGetsOne() {
-        service.addExercise(athlete, sessionId, "Lat machine", List.of());
-
-        assertThat(added().getSets()).hasSize(1);
-        assertThat(added().getSets().get(0).getReps()).isNull();
     }
 
     /**
@@ -138,7 +128,7 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("aggiungerlo non scrive niente nella scheda: quello lo chiede la fine")
     void addingItLeavesTheScheduleAlone() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
+        service.addExercise(athlete, sessionId);
 
         assertThat(plan.getExercises()).hasSize(1);
         assertThat(added().getPlanExerciseId())
@@ -153,7 +143,7 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("nello storico resta \"aggiunto durante l'allenamento\", anche se e' stato tenuto")
     void theHistoryKeepsSayingItWasAddedAtTheGym() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
+        service.addExercise(athlete, sessionId);
         session.finish();
         service.adoptIntoPlan(athlete, sessionId, List.of(added().getId()));
 
@@ -177,7 +167,7 @@ class AnExerciseAddedAtTheGymTest {
     @Test
     @DisplayName("il cartello di fine allenamento non compare mai sopra a un elenco vuoto")
     void theQuestionAndItsListAgree() {
-        service.addExercise(athlete, sessionId, "Lat machine", sets("10"));
+        service.addExercise(athlete, sessionId);
         session.finish();
 
         assertThat(session.awaitingAdoption())

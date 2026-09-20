@@ -151,10 +151,15 @@ class PlanAddExerciseTest {
                 .contains("open=${openExerciseId != null and openExerciseId == exercise.id()}");
 
         assertThat(js)
-                .as("il segno sta sul documento: il modulo che manda la richiesta viene buttato via")
-                .contains("document.body.dataset[SEGNO] = '1';")
+                .as("il segno sta sul documento - il modulo che manda la richiesta viene buttato"
+                        + " via - e porta con se' DOVE guardare, perche' lo stesso scorrimento"
+                        + " serve al costruttore e alla seduta in corso: \"aggiungi un esercizio"
+                        + " deve funzionare come aggiungi un esercizio quando stai creando la"
+                        + " scheda, identico\"")
+                .contains("document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;")
+                .contains("var COSTRUTTORE = '#plan-exercise-list .plan-builder-exercise';")
                 .as("si scorre il foglio quando e' lui ad avere la barra, la finestra altrimenti")
-                .contains("dove.scrollTo({ top: dove.scrollTop + quanto")
+                .contains("scorre.scrollTo({ top: scorre.scrollTop + quanto")
                 .as("e la carta si accende un attimo, che e' la parte \"per enfatizzare dove sta\"")
                 .contains("nuova.classList.add('is-arrived')");
     }

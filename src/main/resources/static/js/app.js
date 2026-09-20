@@ -33,7 +33,46 @@
     delete document.body.dataset[RIAPRI];
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
+    // Il ripiego senza <dialog> nativo non fa partire l'evento 'close', quindi la bozza la si
+    // butta via qui: sotto c'e' la stessa chiamata per tutte le altre strade di chiusura.
+    if (typeof dialog.close !== 'function') scarta();
   }
+
+  /*
+   * CHIUDERE BUTTA VIA LA BOZZA.
+   *
+   * "Quando chiudo la modale e la riapro devo perdere le modifiche fatte se non ho premuto
+   * aggiorna scheda."
+   *
+   * Il costruttore e' una bozza che vive nel DOM: una serie aggiunta col "+", un esercizio tolto,
+   * un numero riscritto non sono nel database finche' non si preme "Aggiorna la scheda". E il
+   * <dialog> non viene ridisegnato quando si riapre - e' lo stesso markup di prima - quindi si
+   * riapriva esattamente com'era: con addosso delle modifiche che la scheda non ha, e nessun modo
+   * di distinguerle da quelle salvate.
+   *
+   * Si ricarica dal server invece di rimettere a posto i campi uno per uno: form.reset() riporta i
+   * valori ma non toglie le righe aggiunte col "+" ne' rimette quelle cancellate, che sono
+   * modifiche esattamente quanto le altre. Il server e' l'unico posto che sa com'e' la scheda.
+   */
+  function scarta() {
+    if (!window.htmx || !document.getElementById('plan-builder')) return;
+    window.htmx.ajax('GET', window.location.href, {
+      target: '#plan-builder', swap: 'outerHTML', select: '#plan-builder'
+    });
+  }
+
+  /*
+   * L'evento 'close' e non il bottone: il foglio si chiude anche con Escape e con close() chiamata
+   * da altrove, e una bozza buttata via solo premendo la X sarebbe una regola vera per una strada
+   * su tre. NON RIMBALZA, quindi si ascolta in fase di cattura - la stessa ragione per cui 'toggle'
+   * si ascolta cosi'.
+   */
+  document.addEventListener('close', function (event) {
+    var dialog = event.target;
+    if (!dialog || !dialog.matches || !dialog.matches('[data-plan-edit-dialog]')) return;
+    delete document.body.dataset[RIAPRI];
+    scarta();
+  }, true);
 
   function foglio() {
     return document.querySelector('[data-plan-edit-dialog]');
@@ -3583,9 +3622,18 @@
 
   var SEGNO = 'planScrollToNewExercise';
 
+  // Il segno porta con se' DOVE guardare: le carte del costruttore, o quelle della seduta in corso -
+  // "la funzionalita' aggiungi un esercizio deve funzionare come aggiungi un esercizio quando stai
+  // creando la scheda, identico". Due schermate, un comportamento, un pezzo di codice: copiarlo qui
+  // sotto cambiando un selettore vorrebbe dire due scorrimenti che si somigliano fino al giorno in
+  // cui uno dei due viene corretto.
+  var COSTRUTTORE = '#plan-exercise-list .plan-builder-exercise';
+
   document.addEventListener('click', function (event) {
     if (!event.target.closest) return;
-    if (event.target.closest('[data-plan-add-exercise]')) document.body.dataset[SEGNO] = '1';
+    var comando = event.target.closest('[data-add-exercise-cards], [data-plan-add-exercise]');
+    if (!comando) return;
+    document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;
   });
 
   function contenitore(carta) {
@@ -3601,18 +3649,19 @@
   }
 
   function vai() {
-    if (document.body.dataset[SEGNO] !== '1') return;
+    var dove = document.body.dataset[SEGNO];
+    if (!dove) return;
     delete document.body.dataset[SEGNO];
 
-    var carte = document.querySelectorAll('#plan-exercise-list .plan-builder-exercise');
+    var carte = document.querySelectorAll(dove);
     if (!carte.length) return;
     var nuova = carte[carte.length - 1];
 
-    var dove = contenitore(nuova);
+    var scorre = contenitore(nuova);
     var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    if (dove) {
-      var quanto = nuova.getBoundingClientRect().top - dove.getBoundingClientRect().top - 12;
-      dove.scrollTo({ top: dove.scrollTop + quanto, behavior: lento });
+    if (scorre) {
+      var quanto = nuova.getBoundingClientRect().top - scorre.getBoundingClientRect().top - 12;
+      scorre.scrollTo({ top: scorre.scrollTop + quanto, behavior: lento });
     } else {
       window.scrollTo({ top: window.scrollY + nuova.getBoundingClientRect().top - 70, behavior: lento });
     }
@@ -3622,89 +3671,6 @@
   }
 
   document.body.addEventListener('htmx:afterSwap', function () { window.setTimeout(vai, 0); });
-})();
-
-/* ---------------------------------------------------------------------------
- * Un esercizio aggiunto mentre ci si allena: una riga di serie in piu', e una in meno.
- *
- * "Quando aggiungo un nuovo esercizio in scheda gia' in corso non mi permette di aggiungere le
- * serie, il meccanismo deve essere lo stesso dello step 3 del builder schede."
- *
- * Il markup e' completo e funzionante anche senza di noi: il modulo nasce con una serie sola, e chi
- * non ha lo script la compila e manda. Qui si aggiunge solo il poter averne due.
- *
- * NIENTE RINUMERAZIONE DEI NOMI: i campi si chiamano setReps / setWeightKg / setRestSeconds, piatti
- * e ripetuti, quindi clonare una riga e' soltanto clonare. Il numero scritto sulla riga si' che si
- * rinumera, perche' quello si legge: senza, tolta la seconda di tre righe resterebbero "1 serie",
- * "2 serie", "2 serie".
- * ------------------------------------------------------------------------- */
-(function () {
-  'use strict';
-
-  function righe(form) {
-    var lista = form.querySelector('[data-session-add-set-list]');
-    return lista ? lista.querySelectorAll('[data-session-add-set-row]') : [];
-  }
-
-  // La X sparisce quando resta una riga sola: toglierla lascerebbe un esercizio senza serie, e un
-  // bottone che non fa niente e' peggio di un bottone che non c'e'.
-  function sistema(form) {
-    var elenco = righe(form);
-    elenco.forEach(function (riga, i) {
-      var x = riga.querySelector('[data-session-add-set-remove]');
-      if (x) x.hidden = elenco.length < 2;
-      var numero = riga.querySelector('[data-session-add-set-index]');
-      if (numero) numero.textContent = String(i + 1);
-    });
-    var max = parseInt(form.getAttribute('data-session-add-max-sets') || '12', 10);
-    var piu = form.querySelector('[data-session-add-set-add]');
-    if (piu) piu.disabled = elenco.length >= max;
-  }
-
-  function aggiungi(form) {
-    var lista = form.querySelector('[data-session-add-set-list]');
-    var stampo = form.querySelector('[data-session-add-set-template]');
-    if (!lista || !stampo) return;
-    var max = parseInt(form.getAttribute('data-session-add-max-sets') || '12', 10);
-    if (righe(form).length >= max) return;
-
-    lista.appendChild(stampo.content.cloneNode(true));
-    sistema(form);
-
-    var elenco = righe(form);
-    var primo = elenco[elenco.length - 1] && elenco[elenco.length - 1].querySelector('input');
-    if (primo) primo.focus();
-  }
-
-  document.addEventListener('click', function (event) {
-    if (!event.target.closest) return;
-
-    var piu = event.target.closest('[data-session-add-set-add]');
-    if (piu) {
-      var form = piu.closest('[data-session-add-exercise]');
-      if (!form) return;
-      event.preventDefault();
-      aggiungi(form);
-      return;
-    }
-
-    var meno = event.target.closest('[data-session-add-set-remove]');
-    if (!meno) return;
-    var suo = meno.closest('[data-session-add-exercise]');
-    var riga = meno.closest('[data-session-add-set-row]');
-    if (!suo || !riga || righe(suo).length < 2) return;
-    event.preventDefault();
-    riga.remove();
-    sistema(suo);
-  });
-
-  function prepara() {
-    document.querySelectorAll('[data-session-add-exercise]').forEach(sistema);
-  }
-
-  document.addEventListener('DOMContentLoaded', prepara);
-  document.body.addEventListener('htmx:afterSwap', prepara);
-  prepara();
 })();
 
 /* ---------------------------------------------------------------------------

@@ -278,6 +278,19 @@ public class TrainingPlanService {
      * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
      * scheda appena nata.
      */
+    /**
+     * Il nome con cui nasce una carta senza nome, qui e nella seduta in corso.
+     *
+     * <p>«Nuovo esercizio» e non «Esercizio»: non è più solo il ripiego di un nome lasciato in
+     * bianco, è il nome con cui una carta <b>nasce</b> — e una carta che si chiama «Esercizio» non
+     * dice a chi la guarda che tocca a lui darle un nome.
+     *
+     * <p>Pubblica perché la stessa carta si crea da due schermate, il costruttore e l'allenamento
+     * in corso, e da quando i due comandi fanno la stessa cosa devono anche dire la stessa cosa:
+     * due costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
+     */
+    public static final String NEW_EXERCISE_NAME = "Nuovo esercizio";
+
     @Transactional
     public java.util.Optional<UUID> addExercise(UUID userId, UUID planId) {
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
@@ -694,10 +707,7 @@ public class TrainingPlanService {
         // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
         // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.
         String oneLine = value == null ? null : value.replaceAll("\\s+", " ");
-        // "Nuovo esercizio" e non "Esercizio": non e' piu' solo il ripiego di un nome lasciato in
-        // bianco, e' il nome con cui una carta NASCE - e una carta che si chiama "Esercizio" non
-        // dice a chi la guarda che tocca a lui darle un nome.
-        String cleaned = clean(oneLine, "Nuovo esercizio", 120);
+        String cleaned = clean(oneLine, NEW_EXERCISE_NAME, 120);
         if (cleaned.isEmpty() || Character.isUpperCase(cleaned.charAt(0))) {
             return cleaned;
         }

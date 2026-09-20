@@ -209,31 +209,22 @@ public class WorkoutSessionController {
     }
 
     /**
-     * Adds an exercise the schedule did not have, mid-workout.
+     * Aggiunge un esercizio alla seduta in corso, e basta: «Nuovo esercizio» con una serie vuota.
      *
-     * <p>Asked for by Davide: the rack was taken, or there was one more in you, and the only way to
-     * record it used to be to stop, edit the schedule and start again — losing everything ticked off.
+     * <p><b>Nessun parametro</b>, perché è lo stesso comando del costruttore di schede: <i>"la
+     * funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio quando stai
+     * creando la scheda, identico"</i>. Nome e serie si scrivono nella carta, dove si correggono
+     * comunque.
      *
-     * <p>The redirect lands on the new exercise rather than at the top, because the next thing the
-     * athlete does is start filling it in.
-     *
-     * <p>Le serie arrivano come <b>tre elenchi paralleli</b> — setReps, setWeightKg, setRestSeconds
-     * — e non annidati: i nomi piatti non possono collidere con nient'altro che passi di qui, e non
-     * c'è niente da rinumerare quando una riga viene aggiunta o tolta dal modulo.
-     *
-     * <p>Non si decide qui se tenerlo nella scheda: lo chiede la domanda di fine allenamento, che
-     * esiste già e li offre tutti insieme. Una casella qui sarebbe la stessa domanda due volte.
+     * <p>{@code openExerciseId} fa arrivare quella carta <b>aperta</b>, ed è deciso qui e non dallo
+     * script: senza JavaScript la risposta è un redirect con l'ancora sulla stessa carta, e la
+     * regola resta una sola per tutte e due le strade.
      */
     @PostMapping("/sessions/{sessionId}/exercises")
     public String addExercise(@PathVariable UUID sessionId,
-            @RequestParam(required = false) String name,
-            @RequestParam(name = "setReps", required = false) List<String> reps,
-            @RequestParam(name = "setWeightKg", required = false) List<String> weights,
-            @RequestParam(name = "setRestSeconds", required = false) List<String> rests,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name,
-                        SetFields.inParallel(reps, weights, rests))
-                .orElse(null);
+        UUID added = sessions.addExercise(currentUser.get().id(), sessionId).orElse(null);
+        model.addAttribute("openExerciseId", added);
         return answer(sessionId, added, null, htmx, model);
     }
 

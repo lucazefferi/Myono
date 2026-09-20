@@ -184,7 +184,11 @@
          th:with sulla riga del ciclo e non su quella dell'inclusione: sullo stesso tag l'inclusione
          vale 100 e th:with 600, quindi la variabile arriverebbe dopo che il frammento e' gia' stato
          reso - e il frammento non la vedrebbe mai. */-->
-    <th:block th:each="exercise, ex : ${workout.exercises()}" th:with="cardOpen=${ex.first}">
+    <!--/* Il primo esercizio, piu' quello appena creato: "e la card deve essere aperta". Quale sia
+         lo dice il server (openExerciseId), non lo script, quindi vale anche senza JavaScript -
+         dove la risposta e' un redirect con l'ancora su quella stessa carta. */-->
+    <th:block th:each="exercise, ex : ${workout.exercises()}"
+              th:with="cardOpen=${ex.first or (openExerciseId != null and openExerciseId == exercise.id())}">
         <th:block th:replace="~{fragments/workout-tracker :: exerciseCard}"></th:block>
     </th:block>
 
@@ -260,88 +264,41 @@
         </form>
     </section>
 
-    <details class="card card-fold session-add" th:unless="${workout.isFinished()}">
-        <!--/* La scritta a sinistra e il segno a destra: "aggiungi l'esercizio sulla sinistra e
-             simbolo destra". Erano tutti e due schiacciati sul bordo destro - un comando lungo
-             quanto la carta con dentro due centimetri di roba in un angolo - e per un giro sono
-             stati scambiati, segno a sinistra e scritta a destra. Cosi' invece e' come si legge il
-             resto: il nome dove comincia la riga, il comando della piega dove finisce, come su ogni
-             carta di questa schermata. */-->
-        <summary class="session-add-open">
-            <span th:text="#{session.exercise.addHeading}">Add an exercise</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <!--/*
-          ---------- il nome, le serie, e cosa farne ----------
+    <!--/*
+      ---------- aggiungere un esercizio in palestra ----------
 
-          "Quando aggiungo un nuovo esercizio in scheda gia' in corso non mi permette di aggiungere
-          le serie, il meccanismo deve essere lo stesso dello step 3 del builder schede."
+      LO STESSO GESTO DEL COSTRUTTORE, e non una cosa che gli assomiglia: "la funzionalita' aggiungi
+      un esercizio deve funzionare come aggiungi un esercizio quando stai creando la scheda,
+      identico". Qui c'era un modulo da compilare prima - nome, una riga di serie che si moltiplicava
+      col "+", e un invio - mentre sulla scheda lo stesso comando crea la carta e basta: "Nuovo
+      esercizio" con dentro una serie vuota, aperta, da correggere dove si corregge tutto il resto.
 
-          Era il nome e basta: l'esercizio nasceva con zero serie e sulla carta non c'era piu' modo
-          di aggiungerne, da quando la schermata dell'allenamento ha smesso di offrirlo. Una carta
-          su cui non si puo' segnare niente.
+      Due posti in cui si scrive un esercizio, diversi fra loro, erano due cose da imparare per fare
+      la stessa cosa - e quella del costruttore la si impara comunque. Se ne vanno con il modulo lo
+      stampo delle righe, il pezzo di JavaScript che le clonava, tre parametri del controller, il
+      frammento addedSetFields, due chiavi e quattro regole di foglio di stile.
 
-          Quindi lo stesso modulo della creazione guidata, con le sue classi - .plan-create-set-row
-          e compagne - e non una copia: il disegno di una serie vive in un posto solo. I nomi dei
-          campi sono piatti e ripetuti (setReps, setWeightKg, setRestSeconds), quindi aggiungere o
-          togliere una riga non rinumera niente.
+      Stesso disegno, stesse classi (.plan-add-new, .plan-new, .plan-new-plus): il "+" e' un buco
+      nell'accento e non un cerchio pieno, perche' sopra un pieno un secondo pieno dello stesso
+      colore non si vedrebbe.
 
-          E NESSUNA CASELLA "aggiungilo anche alla scheda". C'e' stata, per "devo poter decidere
-          se aggiungerlo alla scheda o solo per questa volta", e chiedeva esattamente la domanda che
-          la riga qui sotto promette per la fine: "alla fine ti chiederemo quali di questi tenere
-          nella scheda, che senso ha avere la checkbox se tanto lo scelgo dopo?". Nessuno. Chiesta
-          due volte, una domanda sola: l'atleta che sta per fare la serie non sa ancora se quella
-          sostituzione la terra', e a fine allenamento lo sa - percio' la scelta sta li', dove
-          .session-adopt le offre tutte insieme, gia' spuntate.
-
-          Era anche una risposta che si mangiava la domanda: la voce spuntata nasceva collegata alla
-          scheda, quindi spariva dall'elenco di fine allenamento mentre il cartello "tieni questi?"
-          restava - la domanda compariva sopra un elenco vuoto. Tolta la casella, i due conti sono
-          di nuovo lo stesso conto.
-        */-->
-        <form class="session-add-form" data-session-add-exercise
-              th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML"
-              data-session-add-max-sets="12">
-            <label class="plan-create-field">
-                <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                <input type="text" name="name" maxlength="120" required autocomplete="off"
-                       th:attr="placeholder=#{session.exercise.addPlaceholder},
-                                aria-label=#{plan.field.exercise}">
-            </label>
-
-            <div class="plan-create-set-block">
-                <div class="plan-create-set-list" data-session-add-set-list>
-                    <div class="plan-create-set-row" data-session-add-set-row>
-                        <th:block th:replace="~{fragments/workout-tracker :: addedSetFields}"></th:block>
-                    </div>
-                </div>
-                <div class="plan-set-more">
-                    <button class="plan-set-plus" type="button" data-session-add-set-add
-                            th:attr="aria-label=#{plan.set.add}">
-                        <span aria-hidden="true">+</span>
-                    </button>
-                    <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
-                </div>
-            </div>
-
-            <!--/* Lo stampo che lo script clona per una riga in piu'. Un <template> non si disegna,
-                 quindi una prova che cerca una classe "in tutta la pagina" va ristretta a quello che
-                 disegna davvero. */-->
-            <template data-session-add-set-template>
-                <div class="plan-create-set-row" data-session-add-set-row>
-                    <th:block th:replace="~{fragments/workout-tracker :: addedSetFields}"></th:block>
-                </div>
-            </template>
-
-            <button class="btn btn-secondary" type="submit"
-                    th:text="#{session.exercise.addSubmit}">Add</button>
-        </form>
-        <p class="muted session-add-hint" th:text="#{session.exercise.addHint}">
-            At the end you will be asked which of these to keep in the schedule.
-        </p>
-    </details>
+      data-add-exercise-cards dice allo script dove sono finite le carte, cosi' quella nuova si va a
+      vedere - lo stesso scorrimento del costruttore, con lo stesso codice invece che con una copia.
+    */-->
+    <form class="plan-add-new" th:unless="${workout.isFinished()}"
+          data-add-exercise-cards="#workout-tracker .session-exercise"
+          th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
+          th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
+          hx-target="#workout-tracker" hx-swap="outerHTML">
+        <button class="plan-new plan-add-open" type="submit">
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span class="plan-add-title" th:text="#{session.exercise.addHeading}">Add an exercise</span>
+        </button>
+    </form>
+    <p class="muted session-add-hint" th:unless="${workout.isFinished()}"
+       th:text="#{session.exercise.addHint}">
+        At the end you will be asked which of these to keep in the schedule.
+    </p>
 
     <div class="card">
         <!--/*
@@ -1044,49 +1001,6 @@
       th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
 </th:block>
 
-<!--/*
-  FUORI DAL FRAMMENTO DELLA CARTA, e per un giro ci e' stato dentro: un th:fragment rende tutto
-  quello che ha dentro, quindi questi campi comparivano sotto a OGNI esercizio - "1 serie" e tre
-  scatole vuote, ripetuti sei volte su una seduta da sei. Segnalato con due fotografie: "ci sono dei
-  campi fuori posto".
-
-  I campi di una serie nel modulo "aggiungi un esercizio", in un frammento solo perche' lo stesso
-  markup serve due volte: la riga viva e lo stampo che lo script clona. Due copie a dieci righe di
-  distanza sono due copie che divergono al primo che ne tocca una.
-
-  La crocetta nasce nascosta - con una riga sola non c'e' niente da togliere, e un bottone che non
-  fa niente e' peggio di un bottone che non c'e'. Lo script la scopre dalla seconda riga in poi, e
-  chi non ha lo script ha sempre e solo una riga.
-*/-->
-<th:block th:fragment="addedSetFields">
-    <div class="plan-set-head">
-        <span class="plan-set-title">
-            <span class="plan-set-index" data-session-add-set-index>1</span>
-            <span class="plan-set-word" th:text="#{plan.field.sets}">sets</span>
-        </span>
-        <button class="orb-x plan-create-remove-set" type="button" data-session-add-set-remove hidden
-                th:attr="aria-label=#{plan.createWizard.removeSet}">
-            <span class="orb-x-mark" aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <div class="plan-create-set-fields">
-        <label class="set-field">
-            <input type="text" name="setReps" maxlength="20" autocomplete="off" inputmode="numeric"
-                   th:attr="aria-label=#{plan.field.reps}">
-            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
-        </label>
-        <label class="set-field">
-            <input type="number" name="setWeightKg" min="0" max="1000" step="0.5"
-                   inputmode="decimal" th:attr="aria-label=#{plan.field.weight}">
-            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
-        </label>
-        <label class="set-field">
-            <input type="number" name="setRestSeconds" min="0" max="3600" step="1"
-                   inputmode="numeric" th:attr="aria-label=#{plan.field.rest}">
-            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
-        </label>
-    </div>
-</th:block>
 
 
 </body>

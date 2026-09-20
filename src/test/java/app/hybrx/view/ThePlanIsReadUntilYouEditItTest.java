@@ -183,6 +183,37 @@ class ThePlanIsReadUntilYouEditItTest {
                 .contains("htmx:afterSwap");
     }
 
+    /**
+     * <b>Chiudere il foglio butta via la bozza.</b>
+     *
+     * <p><i>"Quando chiudo la modale e la riapro devo perdere le modifiche fatte se non ho premuto
+     * aggiorna scheda."</i> Il costruttore è una bozza che vive nel DOM — una serie aggiunta col
+     * «+», un esercizio tolto, un numero riscritto non sono nel database finché non si preme
+     * «Aggiorna la scheda» — e il {@code <dialog>} non viene ridisegnato quando si riapre: si
+     * riapriva com'era, con addosso modifiche che la scheda non ha e nessun modo di distinguerle
+     * da quelle salvate.
+     *
+     * <p>Si ricarica dal server invece di rimettere a posto i campi: {@code form.reset()} riporta i
+     * valori ma non toglie le righe aggiunte col «+» né rimette quelle cancellate.
+     *
+     * <p>Sull'evento {@code close} e non sul bottone, perché il foglio si chiude anche con Escape —
+     * e in fase di <b>cattura</b>, perché {@code close} non rimbalza.
+     */
+    @Test
+    @DisplayName("chiudere il foglio ricarica la scheda dal server, comunque lo si chiuda")
+    void closingTheSheetThrowsTheDraftAway() throws IOException {
+        String js = read(JS);
+
+        assertThat(js)
+                .as("si ricarica il costruttore dal server, non si rimettono a posto i campi")
+                .contains("window.htmx.ajax('GET', window.location.href, {")
+                .contains("target: '#plan-builder', swap: 'outerHTML', select: '#plan-builder'")
+                .as("su 'close', che copre la X, Escape e una close() chiamata da altrove")
+                .contains("document.addEventListener('close', function (event) {")
+                .as("in cattura: 'close' non rimbalza")
+                .contains("}, true);");
+    }
+
     @Test
     @DisplayName("showModal, cosi' fuoco, Escape e sfondo inerte li fa il browser")
     void theBrowserDoesTheHardPart() throws IOException {

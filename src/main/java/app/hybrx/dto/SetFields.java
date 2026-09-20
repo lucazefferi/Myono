@@ -69,40 +69,6 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
         return byId;
     }
 
-    /**
-     * Le righe di un modulo che manda <b>tre elenchi paralleli</b>: setReps, setWeightKg,
-     * setRestSeconds.
-     *
-     * <p>È l'altra forma con cui le serie arrivano da una pagina, e ha una ragione diversa da quella
-     * sopra: qui le righe non esistono ancora, quindi non c'è nessun id con cui nominarle. Nomi
-     * piatti e ripetuti perché la stessa richiesta può portare altro — sulla scheda portava l'intero
-     * costruttore — e dei nomi annidati si sovrapporrebbero a quella lista.
-     *
-     * <p>La lunghezza la detta il primo elenco: una riga a cui manca un campo lo legge come vuoto,
-     * che è già il significato di un campo lasciato in bianco su quel modulo. Le righe del tutto
-     * vuote non si contano, perché un modulo che nasce con una riga sola e non viene toccato non
-     * deve creare una serie di niente.
-     */
-    public static List<SetFields> inParallel(List<String> reps, List<String> weights,
-            List<String> rests) {
-        if (reps == null) {
-            return List.of();
-        }
-        List<SetFields> rows = new java.util.ArrayList<>(reps.size());
-        for (int i = 0; i < reps.size(); i++) {
-            SetFields row = new SetFields(text(at(reps, i)), decimal(at(weights, i)),
-                    whole(at(rests, i)));
-            if (row.reps() != null || row.weightKg() != null || row.restSeconds() != null) {
-                rows.add(row);
-            }
-        }
-        return rows;
-    }
-
-    private static String at(List<String> values, int index) {
-        return values == null || index >= values.size() ? null : values.get(index);
-    }
-
     /** The set id in a field name, or null when the name is not one of ours. */
     private static UUID idIn(String name) {
         String suffix = null;

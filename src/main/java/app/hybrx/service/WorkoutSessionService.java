@@ -401,60 +401,41 @@ public class WorkoutSessionService {
 
 
     /**
-     * Adds an exercise the schedule did not have, mid-workout.
+     * Aggiunge un esercizio alla seduta in corso: «Nuovo esercizio», con dentro una serie vuota.
      *
-     * <p>Asked for by Davide: the rack you wanted was taken, or you felt like one more, and until now
-     * the only way to record it was to stop, edit the schedule, and start the workout again — losing
-     * everything already ticked off. An exercise added here carries no {@code planExerciseId}, which
-     * is what marks it as belonging to this session rather than to the schedule, and is what
-     * {@link #adoptIntoPlan} later reads to offer it for keeping.
+     * <p>Chiesto da Davide: il rack era occupato, o ce n'era ancora uno dentro, e l'unico modo di
+     * segnarlo era fermarsi, modificare la scheda e ricominciare — perdendo tutto lo spuntato.
      *
-     * <p><b>Con le sue serie, scritte nello stesso modulo</b>: <i>"quando aggiungo un nuovo esercizio
-     * in scheda già in corso non mi permette di aggiungere le serie, il meccanismo deve essere lo
-     * stesso dello step 3 del builder schede"</i>. Nascevano zero serie e sulla carta non c'era più
-     * modo di aggiungerne, da quando la schermata dell'allenamento ha smesso di offrirlo — un
-     * esercizio senza nemmeno una riga, cioè una carta che non serve a niente.
+     * <p><b>Lo stesso gesto del costruttore di schede</b>, e non una cosa che gli assomiglia:
+     * <i>"la funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio quando
+     * stai creando la scheda, identico"</i>. Qui si passava per un modulo — nome, le serie composte
+     * riga per riga, un invio — mentre lì il comando crea la carta e basta, e la si corregge dove
+     * si corregge tutto il resto. Due posti in cui si scrive un esercizio, diversi fra loro, erano
+     * due cose da imparare per fare la stessa cosa.
      *
-     * <p>Le serie arrivano <b>non spuntate</b> e con le colonne del piano vuote: i numeri scritti qui
-     * sono quello che si sta per fare, e la spunta la mette l'atleta quando la serie è andata, come
-     * per ogni altra riga di quella schermata. Il piano resta vuoto perché un esercizio che la
-     * scheda non nomina non ha un piano da cui discostarsi.
+     * <p>Il nome è {@link TrainingPlanService#NEW_EXERCISE_NAME}, condiviso e non ricopiato: una
+     * carta che nasce in palestra e una che nasce sulla scheda si devono chiamare uguale, e due
+     * costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
      *
-     * <p><b>Se tenerlo nella scheda non si decide qui</b>: lo chiede {@link #adoptIntoPlan} alla
-     * fine dell'allenamento, per tutti insieme. C'è stata una casella <i>"aggiungilo anche alla
-     * scheda"</i> in cima a questo modulo, e chiedeva la stessa identica domanda: <i>"alla fine ti
-     * chiederemo quali di questi tenere nella scheda, che senso ha avere la checkbox se tanto lo
-     * scelgo dopo?"</i>. Nessuno — e prima di essere inutile era sbagliata, perché la voce spuntata
-     * nasceva già collegata alla scheda e spariva dall'elenco di fine allenamento senza spegnere la
-     * domanda, che compariva sopra un elenco vuoto.
+     * <p>La serie arriva <b>non spuntata</b> e con le colonne del piano vuote: i numeri sono quello
+     * che si sta per fare, la spunta la mette l'atleta quando la serie è andata, e un esercizio che
+     * la scheda non nomina non ha un piano da cui discostarsi.
+     *
+     * <p>Se tenerlo nella scheda non si decide qui: lo chiede il cartello di fine allenamento, che
+     * li offre tutti insieme.
      *
      * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
      *         already holds as many exercises as one workout may
      */
     @Transactional
-    public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name,
-            List<SetFields> sets) {
-        String cleanName = clean(name, 120);
-        if (cleanName == null) {
-            return Optional.empty();
-        }
+    public Optional<UUID> addExercise(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .filter(session -> session.getExercises().size() < MAX_EXERCISES_PER_SESSION)
                 .map(session -> {
-                    WorkoutExerciseLog added = session.addExercise(ids.newId(), null, cleanName);
-                    List<SetFields> rows = sets == null || sets.isEmpty()
-                            // Nessuna riga scritta: una serie vuota, perche' un esercizio senza
-                            // nemmeno una riga e' una carta su cui non si puo' segnare niente.
-                            ? List.of(new SetFields(null, null, null))
-                            : sets;
-                    for (SetFields row : rows) {
-                        if (added.getSets().size() >= MAX_SETS_PER_EXERCISE) {
-                            break;
-                        }
-                        added.addUnplannedSet(ids.newId(), clean(row.reps(), 20),
-                                row.weightKg(), row.restSeconds());
-                    }
+                    WorkoutExerciseLog added = session.addExercise(ids.newId(), null,
+                            TrainingPlanService.NEW_EXERCISE_NAME);
+                    added.addUnplannedSet(ids.newId(), null, null, null);
                     return added.getId();
                 });
     }

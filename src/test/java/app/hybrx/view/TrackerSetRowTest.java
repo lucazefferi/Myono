@@ -174,15 +174,12 @@ class TrackerSetRowTest {
                 .as("una riga di testa per tabella, e le tabelle sono due: l'allenamento aperto e"
                         + " il riepilogo della seduta finita, che adesso si disegnano uguali")
                 .isEqualTo(10);
-        // Le uniche scatole con la didascalia sotto sono quelle del modulo che aggiunge un
-        // esercizio: sta staccato dalle tabelle e le loro colonne non le eredita, quindi senza
-        // didascalia sarebbero tre campi vuoti e nudi. Nelle tabelle il nome sta in testa.
-        int primaScatola = html.indexOf("class=\"set-field\"");
-        int frammentoDelModulo = html.indexOf("th:fragment=\"addedSetFields\"");
-        assertThat(frammentoDelModulo).as("il frammento dei campi del modulo").isGreaterThan(0);
-        assertThat(primaScatola)
-                .as("nessuna scatola con didascalia fuori da quel frammento")
-                .isGreaterThan(frammentoDelModulo);
+        // Nelle tabelle il nome della colonna sta in testa, una volta sola: nessuna scatola si
+        // porta la didascalia sotto. Ce n'erano - quelle del modulo che aggiungeva un esercizio -
+        // e sono sparite con il modulo, da quando il comando crea la carta e basta.
+        assertThat(html)
+                .as("nessuna scatola con la didascalia sotto, in tutta la schermata")
+                .doesNotContain("class=\"set-field\"");
         assertThat(html)
                 .as("nessun campo affida il proprio nome a un segnaposto: sparisce appena il campo"
                         + " ha un valore, e qui il valore c'e' sempre")
@@ -415,65 +412,43 @@ class TrackerSetRowTest {
     }
 
     /**
-     * <b>Un esercizio aggiunto in palestra si scrive come nello step 3 della creazione guidata</b>:
-     * nome, le sue serie, e la scelta di tenerlo.
+     * <b>Aggiungere un esercizio è lo stesso comando del costruttore di schede.</b>
      *
-     * <p><i>"Quando aggiungo un nuovo esercizio in scheda già in corso non mi permette di aggiungere
-     * le serie."</i> Era il nome e basta: l'esercizio nasceva con zero serie e sulla carta non
-     * c'era più modo di aggiungerne, da quando la schermata dell'allenamento ha smesso di offrirlo —
-     * una carta su cui non si può segnare niente.
+     * <p><i>"La funzionalità aggiungi un esercizio deve funzionare come aggiungi un esercizio
+     * quando stai creando la scheda, identico."</i> Qui c'era un modulo da compilare prima — nome,
+     * una riga di serie che si moltiplicava col «+», un invio — mentre là lo stesso comando crea la
+     * carta e basta: «Nuovo esercizio» con dentro una serie vuota, aperta, da correggere dove si
+     * corregge tutto il resto.
      *
-     * <p>La scelta è una casella, e <b>non spuntata è la risposta «solo per oggi»</b>: un browser non
-     * manda una casella non spuntata, quindi l'assenza è il valore predefinito, ed è quello
-     * conservativo — la domanda di fine allenamento lo offrirà comunque.
+     * <p>Due posti in cui si scrive un esercizio, diversi fra loro, erano due cose da imparare per
+     * fare la stessa cosa — e quella del costruttore la si impara comunque.
+     *
+     * <p>Stesse classi e non una copia che gli assomiglia: se il bottone del costruttore cambia
+     * disegno, questo cambia con lui.
      */
     @Test
-    @DisplayName("aggiungere un esercizio chiede nome, serie e cosa farne")
-    void addingAnExerciseAsksForItsSets() throws IOException {
+    @DisplayName("aggiungere un esercizio e' il bottone del costruttore, senza moduli da compilare")
+    void addingAnExerciseIsTheBuildersCommand() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
-        int form = html.indexOf("class=\"session-add-form\"");
-        assertThat(form).as("il modulo che aggiunge un esercizio").isGreaterThan(0);
-        String modulo = html.substring(form, html.indexOf("</form>", form));
+        int comando = html.indexOf("class=\"plan-add-new\"");
+        assertThat(comando).as("il comando che aggiunge un esercizio").isGreaterThan(0);
+        String modulo = html.substring(comando, html.indexOf("</form>", comando));
 
         assertThat(modulo)
-                .as("il nome")
-                .contains("name=\"name\"")
-                .as("le serie, con le classi della creazione guidata e non con copie")
-                .contains("class=\"plan-create-set-row\"")
-                .contains("fragments/workout-tracker :: addedSetFields")
-                .as("e lo stampo che lo script clona per una riga in piu'")
-                .contains("data-session-add-set-template")
-                // Assenza, e ristretta al modulo: piu' in la' nella pagina le caselle ci sono
-                // davvero, sono quelle di fine allenamento, ed e' esattamente il punto.
-                .as("e NESSUNA casella \"tienilo anche nella scheda\": quella domanda la fa il"
-                        + " cartello di fine allenamento, e farla due volte non serve a niente -"
-                        + " \"alla fine ti chiederemo quali di questi tenere nella scheda, che"
-                        + " senso ha avere la checkbox se tanto lo scelgo dopo?\"")
-                .doesNotContain("type=\"checkbox\"");
+                .as("lo stesso disegno del costruttore, per classe e non per copia")
+                .contains("class=\"plan-new plan-add-open\"")
+                .contains("class=\"plan-new-plus\"")
+                .as("e dice allo script dove sono finite le carte, per andare a vedere la nuova")
+                .contains("data-add-exercise-cards=\"#workout-tracker .session-exercise\"")
+                .as("niente da compilare prima: nessun nome, nessuna serie, nessun invio")
+                .doesNotContain("name=\"name\"")
+                .doesNotContain("name=\"setReps\"")
+                .doesNotContain("<template");
 
-        String css = Files.readString(CSS, StandardCharsets.UTF_8);
-        assertThat(cssRule(css, ".session-add-form {"))
-                .as("un passo solo per tutto il modulo: i margini che i pezzi si portano da casa"
-                        + " sommati al passo sono quello che lo faceva sembrare una box a caso")
-                .contains("display: grid")
-                .contains("gap:");
-
-
-        // FUORI dal frammento della carta, e per un giro ci e' stato dentro: un th:fragment rende
-        // tutto quello che ha dentro, quindi questi campi comparivano sotto a OGNI esercizio -
-        // "1 serie" e tre scatole vuote, ripetuti sei volte su una seduta da sei.
-        int card = html.indexOf("th:fragment=\"exerciseCard\"");
-        int campiDelModulo = html.indexOf("th:fragment=\"addedSetFields\"");
-        assertThat(campiDelModulo)
-                .as("i campi del modulo stanno dopo la fine della carta, non dentro")
-                .isGreaterThan(html.indexOf("</th:block>", html.indexOf("oobCounter", card)));
-
-        String campi = html.substring(campiDelModulo);
-        assertThat(campi.substring(0, campi.indexOf("</th:block>")))
-                .as("tre nomi piatti: non c'e' niente da rinumerare quando una riga va o viene")
-                .contains("name=\"setReps\"")
-                .contains("name=\"setWeightKg\"")
-                .contains("name=\"setRestSeconds\"");
+        assertThat(html)
+                .as("e nel resto della schermata non resta niente di quel modulo")
+                .doesNotContain("addedSetFields")
+                .doesNotContain("data-session-add");
     }
 
     /**
@@ -491,8 +466,10 @@ class TrackerSetRowTest {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
 
         assertThat(html)
-                .as("il primo della lista, deciso dove la lista si scrive")
-                .contains("th:with=\"cardOpen=${ex.first}\"")
+                .as("il primo della lista, piu' quella appena creata, deciso dove la lista si"
+                        + " scrive - e quale sia la nuova lo dice il server, non lo script")
+                .contains("cardOpen=${ex.first or (openExerciseId != null"
+                        + " and openExerciseId == exercise.id())}")
                 .as("e la carta e' aperta a meno che non si dica di no")
                 .contains("th:attr=\"open=${cardOpen == false} ? null : 'open'\"");
     }

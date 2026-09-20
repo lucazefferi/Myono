@@ -443,13 +443,21 @@ informativo senza vendor lock-in.
 > esercizio ci deve essere anche il campo a front-end"*. La serie in più resta tolta. Il campo sta
 > **accanto** al modulo delle serie e mai dentro, perché un `<form>` dentro a un `<form>` viene
 > buttato via in silenzio dal browser.
-- **[v1.4] (2026-09-25) Un esercizio aggiunto in palestra si tiene o no alla fine, non prima.** Il
-  modulo che lo aggiunge durante la seduta chiede il nome e le sue serie, e nient'altro: se debba
-  restare nella scheda lo chiede il cartello di fine allenamento, che li offre tutti insieme. C'è
-  stata una casella «aggiungilo anche alla scheda» su quel modulo, per mezza giornata — *"alla fine
-  ti chiederemo quali di questi tenere nella scheda, che senso ha avere la checkbox se tanto lo
-  scelgo dopo?"*. Nello storico l'esercizio resta segnato come aggiunto durante l'allenamento anche
-  dopo essere stato tenuto.
+- **[v1.4] (2026-09-25) «Aggiungi un esercizio» durante la seduta è lo stesso comando del
+  costruttore**: crea la carta e basta — «Nuovo esercizio» con dentro una serie vuota, aperta e
+  messa in vista — e nome e serie si scrivono lì, dove si correggono comunque. C'è stato un modulo
+  da compilare prima, con nome, serie e un invio: *"la funzionalità aggiungi un esercizio deve
+  funzionare come aggiungi un esercizio quando stai creando la scheda, identico"*. Se debba restare
+  nella scheda lo chiede il cartello di fine allenamento, che li offre tutti insieme; c'è stata
+  anche una casella «aggiungilo anche alla scheda», per mezza giornata — *"alla fine ti chiederemo
+  quali di questi tenere nella scheda, che senso ha avere la checkbox se tanto lo scelgo dopo?"*.
+  Nello storico l'esercizio resta segnato come aggiunto durante l'allenamento anche dopo essere
+  stato tenuto.
+- **[v1.4] (2026-09-25) Il foglio «Modifica scheda» è una bozza, e chiuderlo la butta via.** Quello
+  che si scrive lì dentro — un numero, una serie aggiunta, un esercizio tolto — vale solo dopo
+  «Aggiorna la scheda»: chiudendo il foglio, riaprendolo si trova la scheda com'è salvata, non
+  com'era stata lasciata. *"Quando chiudo la modale e la riapro devo perdere le modifiche fatte se
+  non ho premuto aggiorna scheda."*
 - **[v1.4] (2026-09-25) A seduta finita la nota della seduta è testo, non un campo**: si legge
   quello che era stato scritto prima di chiudere, e se non era stato scritto niente non compare
   niente — *"note della sessione non deve essere una input ma solo il testo che eventualmente ho

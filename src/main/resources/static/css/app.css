@@ -2758,7 +2758,8 @@ textarea.plan-exercise-title:focus {
    riempito nel colore dell'accento - un bottone - e non a un contorno che si accende, che e' la
    regola tenuta ferma da DashboardShapeTest. E niente che sposti il disegno: una riga che cresce
    farebbe saltare la lista proprio mentre la si sta guardando. */
-.plan-builder-exercise.is-arrived {
+.plan-builder-exercise.is-arrived,
+.session-exercise.is-arrived {
   border-color: var(--accent);
   animation: plan-arrived 1.4s ease-out;
 }
@@ -2770,7 +2771,8 @@ textarea.plan-exercise-title:focus {
   100% { border-color: var(--line-soft); background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .plan-builder-exercise.is-arrived { animation: none; }
+  .plan-builder-exercise.is-arrived,
+  .session-exercise.is-arrived { animation: none; }
 }
 
 /* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
@@ -3303,31 +3305,9 @@ input.session-box:focus {
 }
 .session-set-add .set-label { flex: 0 0 100%; align-self: center; }
 
-/* Adding a whole exercise: a folded card at the foot of the workout, styled by .card-fold already.
-   Only the hint under it needs anything of its own. */
-/*
-  ---------- il modulo che aggiunge un esercizio, mentre ci si allena ----------
-
-  "Deve essere coerente con il resto della pagina... non deve sembrare una box messa a caso."
-
-  Era una fila di pezzi con i margini che ognuno si porta da casa: il campo del nome con i suoi, la
-  casella con i quattordici pixel di .checkbox-row, il bottone con quelli dei bottoni. Sommati
-  facevano quaranta pixel di aria in un punto e otto in un altro, e la casella - avvolta in una
-  <label> - si leggeva in maiuscolo condensato come un'insegna.
-
-  Una griglia con un passo solo mette tutti alla stessa distanza, e i margini che i pezzi si portano
-  dietro vanno azzerati qui: sommarli al passo e' esattamente quello che faceva il disordine.
-*/
-.session-add-form {
-  display: grid;
-  gap: 14px;
-  margin-top: 12px;
-}
-.session-add-form > .btn { width: 100%; margin: 0; }
-.session-add-form .plan-create-set-block { gap: 8px; }
-/* La prima riga di serie non ha niente sopra da cui staccarsi: il passo della griglia basta. */
-.session-add-form .plan-create-set-row:first-child { padding-top: 0; }
-.session-add-hint { margin: 10px 0 0; font-size: 12.5px; }
+/* "Aggiungi un esercizio" e' il bottone pieno del costruttore, .plan-add-new: stesso comando,
+   stesso disegno. Qui sotto resta solo la riga che dice cosa ne sara' dell'esercizio aggiunto. */
+.session-add-hint { margin: 10px 4px 0; font-size: 12.5px; }
 
 /*
   ---------- what was actually done ----------
@@ -8016,13 +7996,13 @@ button.history-share { color: var(--accent); }
 }
 .badge-delete:hover { color: var(--danger); border-color: var(--danger); }
 /* The column itself: the badge, then the delete under it, both to the right edge. */
+/* Sulla riga del titolo resta il solo badge, alto quanto il titolo: si allineano da soli. */
 .session-source {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
 }
-.session-source .session-delete { margin: 0; display: block; }
+/* L'elimina sta sotto, a filo del badge sopra di lui. */
+.session-delete { margin: 6px 0 0; display: flex; justify-content: flex-end; }
 /* La data accanto all'ora, sotto il nome della disciplina.
 
    Prima c'era solo l'ora, e il ragionamento era buono finche' la carta si legge dall'alto: la data
@@ -12401,14 +12381,6 @@ h3.session-exercise-name {
 .session-exercise-remove form { margin: 0; }
 .session-exercise-remove .btn { width: 100%; margin: 0; }
 
-/* "Aggiungi un esercizio": la scritta a sinistra e il segno a destra, come si legge ogni altra
-   riga di questa schermata. */
-.session-add-open {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.session-add-open > .session-detail-mark { margin-left: auto; }
 .session-exercise > summary::-webkit-details-marker { display: none; }
 .session-exercise > summary::marker { content: ""; }
 .session-exercise > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
