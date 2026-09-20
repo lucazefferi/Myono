@@ -19,17 +19,20 @@ async function replace(path, before, after) {
   if (!source.includes(before)) throw new Error(`Native template changed: ${path}`);
   await writeFile(path, source.replace(before, after));
 }
-for (const platform of platforms) {
-  if (!await exists(platform)) cap('add', platform);
-  if (platform === 'android') {
-    await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
-    await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
-    const host = new URL(config.server.url).hostname;
-    const launcher = `            <intent-filter>
+async function configureAndroidOauth(path, host) {
+  let manifest = await readFile(path, 'utf8');
+  const launcher = `            <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>`;
-    const oauth = `${launcher}
+  if (!manifest.includes(launcher)) throw new Error(`Native template changed: ${path}`);
+
+  // The native folders are reused between builds. Remove the previously generated
+  // callback before inserting the callback for this build so a former host cannot
+  // remain registered as an accepted deep-link target.
+  const generatedOauth = /\n\s*<intent-filter>\s*\n\s*<action android:name="android\.intent\.action\.VIEW" \/>\s*\n\s*<category android:name="android\.intent\.category\.DEFAULT" \/>\s*\n\s*<category android:name="android\.intent\.category\.BROWSABLE" \/>\s*\n\s*<data android:scheme="hybrx" android:host="[^"]+"\s*\n\s*android:path="\/connections\/strava\/callback" \/>\s*\n\s*<\/intent-filter>/g;
+  manifest = manifest.replace(generatedOauth, '');
+  const oauth = `${launcher}
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -38,7 +41,15 @@ for (const platform of platforms) {
                 <data android:scheme="hybrx" android:host="${host}"
                       android:path="/connections/strava/callback" />
             </intent-filter>`;
-    await replace('android/app/src/main/AndroidManifest.xml', launcher, oauth);
+  await writeFile(path, manifest.replace(launcher, oauth));
+}
+for (const platform of platforms) {
+  if (!await exists(platform)) cap('add', platform);
+  if (platform === 'android') {
+    await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
+    await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
+    const host = new URL(config.server.url).hostname;
+    await configureAndroidOauth('android/app/src/main/AndroidManifest.xml', host);
   } else {
     const plistPath = 'ios/App/App/Info.plist';
     const info = plist.parse(await readFile(plistPath, 'utf8'));

@@ -9560,3 +9560,20 @@ impedisce di collegare l'account sbagliato, ma non impedisce un diniego di servi
 tentativo. Universal Links/App Links verificati richiedono domini di associazione e identità di firma
 finali; restano un hardening di release insieme alle prove cold/warm start. Il link HTTPS ordinario
 resta il fallback per il browser, così la funzione mobile non cambia il flusso web esistente.
+
+## 2026-09-20 — L’APK pilota punta a un solo origin e resta distinto dalla release store
+
+L’artefatto Android di prova viene compilato in CI con l’origin esatto
+`https://www.hybrx.it`, HTTPS obbligatorio, navigazioni aggiuntive vuote, contenuto misto e debug
+WebView disattivati. Il manifest registra un solo callback
+`hybrx://www.hybrx.it/connections/strava/callback`: la rigenerazione rimuove prima qualunque
+callback prodotto da una build precedente, così cambiare ambiente non accumula host autorizzati.
+Una prova legge la configurazione generata e verifica sia l’host sia l’unicità dello schema.
+
+GitHub Actions conserva per quattordici giorni l’APK debug prodotto dalla stessa compilazione che
+esegue audit npm, test, lint e build nativa. È un pacchetto installabile per collaudo, non una
+release distribuibile sul Play Store: usa la firma debug del runner, non offre aggiornamenti
+affidabili tra build e non sostituisce AAB, chiave di firma permanente, Play App Signing, scheda
+privacy e revisione store. Le modifiche alle pagine server diventano visibili senza un nuovo APK;
+un nuovo APK resta necessario quando cambiano plugin, permessi, configurazione Capacitor o codice
+nativo.

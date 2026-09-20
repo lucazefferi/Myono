@@ -25,8 +25,10 @@ test('generated Android application cannot back up the session or allow cleartex
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android:usesCleartextTraffic="false"/);
-    assert.match(manifest, /android:scheme="hybrx"/);
-    assert.match(manifest, /android:host="hybrx\.example\.com"/);
+    const config = JSON.parse(readFileSync('capacitor.config.json', 'utf8'));
+    const callbackHost = new URL(config.server.url).hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.equal((manifest.match(/android:scheme="hybrx"/g) || []).length, 1);
+    assert.match(manifest, new RegExp(`android:host="${callbackHost}"`));
     assert.match(manifest, /android:path="\/connections\/strava\/callback"/);
     const pluginManifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
     for (const permission of ['READ_EXERCISE', 'READ_DISTANCE', 'READ_HEART_RATE', 'READ_POWER',
