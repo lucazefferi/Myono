@@ -3143,6 +3143,15 @@ input.session-box {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+/* Via le frecce del campo numerico: su un telefono non compaiono, su un desktop compaiono appena
+   si entra nel campo e si mangiano la meta' destra di un numero centrato - "62,5" con le frecce
+   accanto torna a essere stretto come prima. */
+input.session-box::-webkit-outer-spin-button,
+input.session-box::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
 input.session-box:focus {
   border-color: var(--accent-line);
   background: var(--accent-soft);

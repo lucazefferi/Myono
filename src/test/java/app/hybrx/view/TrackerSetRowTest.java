@@ -218,15 +218,23 @@ class TrackerSetRowTest {
     }
 
     /**
-     * <b>Un salvataggio solo.</b> La riga che aggiunge una serie sta dentro al modulo
-     * dell'esercizio, quindi qualunque cosa si prema — la spunta o il salva — manda le correzioni e
-     * la serie nuova insieme.
+     * <b>Un modulo solo, e un salvataggio che parte da sé.</b>
      *
-     * <p>Chiesto così: <i>"non avrebbe più senso che invece che salva l'esercizio salva le nuove
-     * serie? e le già inserite?"</i>. E il modulo separato aveva anche un difetto: premere
-     * «Aggiungi» rimandava indietro la carta ridisegnata dal database, quindi i numeri scritti nelle
-     * righe di sopra e non ancora salvati sparivano — lo stesso difetto che sulla scheda era già
-     * stato chiuso da {@code keepWhatWasTyped}.
+     * <p>Chiesto in tre passaggi, lo stesso giorno: <i>"non avrebbe più senso che invece che salva
+     * l'esercizio salva le nuove serie? e le già inserite?"</i>, poi <i>"non mi piace, se cambio il
+     * valore si deve aggiornare automaticamente"</i>, poi <i>"anche salva nota, non serve il
+     * bottone"</i>.
+     *
+     * <p>Quindi: i campi delle serie si salvano da soli quando si esce dal campo, il bottone del
+     * salvataggio resta nel markup solo come ripiego senza script, e la riga che aggiunge una serie
+     * sta <b>dentro</b> al modulo dell'esercizio — aveva un modulo suo, e premerne il bottone
+     * rimandava indietro la carta ridisegnata dal database, buttando via i numeri scritti e non
+     * ancora salvati (lo stesso difetto che sulla scheda era già chiuso da
+     * {@code keepWhatWasTyped}).
+     *
+     * <p>L'aggiunta però resta <b>esplicita</b>: da quando ogni campo lasciato è una richiesta, senza
+     * {@code addSet} scrivere le ripetizioni della serie nuova e spostarsi sul carico farebbe nascere
+     * una serie a metà.
      */
     @Test
     @DisplayName("la serie nuova viaggia con il salvataggio dell'esercizio, non per conto suo")
@@ -250,10 +258,90 @@ class TrackerSetRowTest {
                 .contains("name = \"newReps\"")
                 .contains("name = \"newWeightKg\"")
                 .contains("name = \"newRestSeconds\"")
-                .as("e la aggiunge solo se c'e' scritto qualcosa")
-                .contains("if (hasSomething(newReps, newWeightKg, newRestSeconds))")
+                .as("e la aggiunge solo quando qualcuno l'ha chiesto, e c'e' scritto qualcosa")
+                .contains("if (addSet != null && hasSomething(newReps, newWeightKg, newRestSeconds))")
                 .as("niente piu' endpoint suo: era la strada che buttava via quello che c'era scritto")
                 .doesNotContain("/exercises/{exerciseId}/sets\")");
+    }
+
+    /**
+     * <b>Il valore si salva da solo quando si esce dal campo</b>, e il bottone sparisce.
+     *
+     * <p><i>"Non mi piace, se cambio il valore si deve aggiornare automaticamente."</i> Il modulo
+     * porta {@code data-autosave} come quello della nota, e ogni campo ha il suo {@code hx-post} su
+     * {@code blur changed}.
+     *
+     * <p>Tre dettagli che sembrano opzionali e non lo sono. {@code hx-swap="none"}: rimpiazzare la
+     * carta mentre l'atleta passa da un campo all'altro gli porta via sotto le dita quello in cui è
+     * appena entrato. {@code hx-include="closest form"}: il server riscrive i tre valori di una
+     * serie insieme, quindi mandarne uno solo azzererebbe gli altri due — htmx il modulo lo
+     * includerebbe anche da sé, ma da una regola implicita che se cambia svuota dei campi in
+     * silenzio. E il bottone si nasconde da JavaScript e mai dal foglio di stile — senza script non
+     * c'è nemmeno il gestore del blur, e una schermata di campi senza un modo di salvarli è un
+     * allenamento buttato via.
+     *
+     * <p>Verificato guidando il browser: cambiando le ripetizioni della quarta serie e passando al
+     * campo accanto parte <b>una</b> richiesta con tutti e quindici i campi dell'esercizio, senza
+     * {@code toggle} e senza {@code addSet} — nessuna serie girata, nessuna serie creata — e la
+     * carta non viene ridisegnata, quindi il fuoco resta dov'è andato.
+     */
+    @Test
+    @DisplayName("ogni campo si salva uscendo, senza ridisegnare la carta e senza perdere i vicini")
+    void everyFieldSavesItselfOnTheWayOut() throws IOException {
+        String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"),
+                StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+
+        assertThat(html)
+                .as("il modulo dell'esercizio si salva da solo, come quello della nota")
+                .contains("class=\"session-exercise-form\" data-autosave");
+        String grid = html.substring(html.indexOf("<div class=\"session-grid\""),
+                html.indexOf("class=\"session-set-add\""));
+        assertThat(count(grid, "hx-trigger=\"blur changed\""))
+                .as("uno per campo: ripetizioni, carico, recupero")
+                .isEqualTo(3);
+        assertThat(count(grid, "hx-swap=\"none\""))
+                .as("nessuno dei tre ridisegna la carta sotto le dita di chi scrive")
+                .isEqualTo(3);
+        assertThat(count(grid, "hx-include=\"closest form\""))
+                .as("e ognuno porta con se' tutto il modulo: il server riscrive i tre valori di una"
+                        + " serie insieme, quindi mandarne uno solo azzererebbe gli altri due -"
+                        + " scritto e non lasciato al comportamento implicito di htmx")
+                .isEqualTo(3);
+
+        assertThat(js)
+                .as("si nasconde solo cio' che e' marcato: nel modulo ci sono anche le spunte")
+                .contains("form[data-autosave] button[data-autosave-fallback]")
+                .contains("button.hidden = true;");
+        assertThat(html)
+                .as("il ripiego senza script: il bottone resta nel markup")
+                .contains("type=\"submit\" data-autosave-fallback");
+        assertThat(count(html, "data-autosave-fallback"))
+                .as("quello dell'esercizio e quello della nota")
+                .isEqualTo(2);
+    }
+
+    /**
+     * Il numero del piano si accende mentre si scrive, perché con {@code hx-swap="none"} il server
+     * non ridisegna niente: il confronto lo rifà il browser, sul valore contro il numero sopra.
+     *
+     * <p>Come numeri quando lo sono tutti e due — «60» e «60.0» sono lo stesso carico — e come testo
+     * altrimenti, perché le ripetizioni possono essere «8-10» o «cedimento».
+     */
+    @Test
+    @DisplayName("il piano si accende mentre si scrive, e 60 non e' diverso da 60.0")
+    void theGhostLightsUpWhileTyping() throws IOException {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"),
+                StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+        int start = js.indexOf("function uguali(");
+        assertThat(start).as("il confronto del browser").isGreaterThan(0);
+
+        assertThat(js.substring(start, js.indexOf("\n  }", start)))
+                .as("numeri quando lo sono tutti e due")
+                .contains("parseFloat")
+                .as("e testo quando no: \"8-10\" e \"cedimento\" sono ripetizioni valide")
+                .contains("scritto.trim() === piano.trim()");
+        assertThat(js).contains("cella.classList.toggle('is-changed'");
     }
 
     /** Il corpo di una regola, dalla graffa aperta alla chiusa. */

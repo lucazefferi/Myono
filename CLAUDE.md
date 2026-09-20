@@ -260,6 +260,13 @@ red, dead copy just stays in the bundle. A word boundary on both sides fixed it 
 turned up four more dead keys hiding behind longer ones. Any identifier searched for in text needs
 one.
 
+**A rule written for the only case that exists breaks the day a second one appears.** The
+autosave helper hid *every* submit button in a `data-autosave` form that had no `formaction` — fine
+while the note was the only such form, and the moment the tracker's exercise form became one it
+would have hidden the four set ticks and the add button with it: a workout screen with nothing to
+press. Hide what is *marked* (`data-autosave-fallback`), not what happens to fit the shape of the
+one case you can see.
+
 **A bare class does not beat the global field rule.** The text inputs are styled as
 `input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
 single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global

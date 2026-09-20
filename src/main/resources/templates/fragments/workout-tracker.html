@@ -461,7 +461,7 @@
           Nested forms are invalid HTML, which is why the tick cannot keep its own: a browser
           silently drops the inner one and the button stops working. It does not need one.
         */-->
-        <form th:if="${!workout.isFinished()}" class="session-exercise-form"
+        <form th:if="${!workout.isFinished()}" class="session-exercise-form" data-autosave
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
               method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
@@ -522,12 +522,16 @@
                         <input class="session-box" type="text" th:name="'reps-' + ${set.id()}"
                                maxlength="20" inputmode="numeric"
                                th:value="${set.reps()}"
-                               th:attr="aria-label=#{plan.field.reps}">
+                               th:attr="aria-label=#{plan.field.reps}" data-autosave-field
+                               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
+                               hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                               hx-include="closest form">
                     </span>
 
                     <!--/* weightForInput, non weightKg: la colonna e' NUMERIC(6,2) e il valore
                          grezzo si stampa "30,00", che in un campo stretto si taglia a "30,0(". */-->
                     <span class="session-cell" th:if="${exercise.usesWeight()}"
+                         
                           th:classappend="(${set.completed()} ? 'is-done ' : '')
                                           + (${set.weightDiffers()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
@@ -538,7 +542,10 @@
                         <input class="session-box" type="number" th:name="'weight-' + ${set.id()}"
                                min="0" max="1000" step="0.5" inputmode="decimal"
                                th:value="${set.weightForInput()}"
-                               th:attr="aria-label=#{plan.field.weight}">
+                               th:attr="aria-label=#{plan.field.weight}" data-autosave-field
+                               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
+                               hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                               hx-include="closest form">
                     </span>
 
                     <span class="session-cell"
@@ -552,7 +559,10 @@
                         <input class="session-box" type="number" th:name="'rest-' + ${set.id()}"
                                min="0" max="3600" step="15" inputmode="numeric"
                                th:value="${set.restSeconds()}"
-                               th:attr="aria-label=#{plan.field.rest}">
+                               th:attr="aria-label=#{plan.field.rest}" data-autosave-field
+                               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
+                               hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                               hx-include="closest form">
                     </span>
 
                     <!--/* Un submit e non una casella: una casella che si invia da sola vuole un
@@ -613,13 +623,39 @@
                            inputmode="numeric" th:attr="aria-label=#{plan.field.rest}">
                     <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
                 </label>
+                <!--/* QUESTO invece un bottone ce l'ha, ed e' l'unico rimasto che si preme per
+                     salvare qualcosa. I valori delle serie si salvano da soli quando si esce dal
+                     campo; aggiungere una serie no, perche' non si indovina da un campo lasciato a
+                     meta': si scrivono le ripetizioni, si passa al carico, e nel mezzo non deve
+                     comparire una serie con dentro solo le ripetizioni.
+
+                     Porta name="addSet", che e' come il server distingue questo invio da tutti gli
+                     altri che passano di qui - la spunta, il salvataggio automatico di un campo. */-->
+                <button class="btn btn-secondary btn-small session-set-add-go" type="submit"
+                        name="addSet" value="1"
+                        th:text="#{session.set.addSubmit}">Add</button>
             </div>
 
-            <!--/* Un bottone solo per l'esercizio: salva le correzioni e, se in fondo c'e'
-                 qualcosa scritto, aggiunge quella serie. */-->
+            <!--/*
+              ---------- il salva, che con lo script non si vede ----------
+
+              "Non mi piace, se cambio il valore si deve aggiornare automaticamente." Adesso ogni
+              campo si salva da solo appena lo si lascia, quindi questo bottone non ha piu' niente
+              da fare - e app.js lo nasconde, come fa da sempre con quello della nota.
+
+              RESTA NEL MARKUP, e nascosto dallo script e mai dal foglio di stile: senza script non
+              c'e' nemmeno il gestore del blur, e una schermata di campi senza un modo di salvarli
+              sarebbe un allenamento buttato via. E' il ripiego, ed e' anche il motivo per cui
+              questa resta una <form> vera che posta dove dice.
+            */-->
             <div class="session-exercise-save">
-                <button class="btn btn-secondary btn-small" type="submit"
+                <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
                         th:text="#{session.set.saveAll}">Save the exercise</button>
+                <!--/* "Salvato", per i due secondi dopo un salvataggio automatico: la pagina non
+                     cambia da sola - i numeri li ha scritti l'atleta - quindi senza questo non
+                     c'e' niente che dica che e' partito. */-->
+                <span class="saved-flash" data-autosave-flag hidden role="status"
+                      th:text="#{saved.exercise}">Exercise saved</span>
                 <!--/* "Esercizio salvato", and only under the exercise that was saved: the card
                      comes back from the server with the figures already in the fields, so without
                      this the athlete has no way to tell a press that landed from one that did not.
@@ -689,7 +725,7 @@
                       hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"></textarea>
             <!--/* Hidden by app.js, never by CSS. With scripts unavailable there is no blur handler
                  either, and a note with no way to save it is a note quietly thrown away. */-->
-            <button class="btn btn-secondary btn-small" type="submit"
+            <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
                     th:text="#{session.note.save}">Save note</button>
             <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
         </form>

@@ -411,8 +411,9 @@ informativo senza vendor lock-in.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e il coach può commentare cosa è cambiato. **Ogni serie mostra insieme il
   numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
-  previsto si accende quando i due sono diversi, colonna per colonna. **Una sola richiesta salva
-  tutto l'esercizio**: le correzioni, la spunta e la serie aggiunta in fondo.
+  previsto si accende quando i due sono diversi, colonna per colonna. **I valori si salvano da soli
+  quando si esce dal campo**, e ogni invio porta tutto l'esercizio: nessun bottone da premere per
+  non perdere quello che si è scritto. Aggiungere una serie in più resta un gesto dichiarato.
 
 > **[v1.4] (2026-09-25)** Questo punto diceva soltanto «spuntando le serie e correggendo i numeri».
 > A schermo la serie portava due righe — «PIANO 8» e «FATTO» — dove la seconda era la didascalia
@@ -421,6 +422,11 @@ informativo senza vendor lock-in.
 > serie** e non riassunto in cima all'esercizio, perché *"4x8 non è vero, potrei avere 4 serie con
 > ripetizioni diverse"*. E la serie in più non ha più un invio suo: ce l'aveva, e premerlo
 > ridisegnava la carta dal database buttando via i numeri scritti e non ancora salvati.
+>
+> Nella stessa giornata è sparito anche il bottone del salvataggio: *"non mi piace, se cambio il
+> valore si deve aggiornare automaticamente"*, e *"anche salva nota, non serve il bottone"*. I campi
+> si salvano uscendo, come già faceva la nota della seduta; i due bottoni restano nel markup come
+> ripiego per chi non ha JavaScript, nascosti dallo script e mai dal foglio di stile.
 - **[v1.1] L'ordine degli esercizi è modificabile.** Un esercizio nuovo si aggiunge in fondo — è dove
   lo si sta scrivendo — e due frecce lo portano dove va: una posizione per volta, su o giù. Una
   scheda è una sequenza, non un insieme, e la progressione (riscaldamento, fondamentale, isolamento)

@@ -10256,9 +10256,47 @@ qualunque cosa si prema — la spunta o il salva — parte tutto insieme, correz
 L'endpoint `POST /sessions/{id}/exercises/{id}/sets` è sparito con il modulo, perché era proprio la
 strada che buttava via quello che c'era scritto.
 
-Resta quindi un bottone solo, e alla domanda «cosa fa, allora?»: salva le correzioni scritte su
-serie che non si vogliono spuntare adesso, e aggiunge la serie in fondo se è stata scritta. Spuntare
-salva già tutto, e continua a farlo.
+**E poi il bottone non è rimasto nemmeno lui.** Alla domanda «cosa fa, allora, salva l'esercizio?»
+la risposta onesta era: quasi niente — spuntare salva già tutto, quindi gli restava solo il caso
+«correggo una serie che ho già spuntato», dove premere la spunta la toglierebbe. Risposta:
+*"non mi piace, se cambio il valore si deve aggiornare automaticamente"*. E subito dopo:
+*"anche salva nota, non serve il bottone salva nota ma deve essere automatico quando esco dal
+campo"*.
+
+Sono la stessa cosa, e il modo di farla c'era già in questa schermata: la nota porta `data-autosave`
+da mesi. Adesso ce l'ha anche il modulo dell'esercizio, e ogni campo ha il suo `hx-post` su
+`blur changed`. Quattro dettagli, tutti pagati:
+
+- **`hx-swap="none"`**: rimpiazzare la carta mentre l'atleta passa da un campo all'altro gli porta
+  via sotto le dita quello in cui è appena entrato.
+- **`hx-include="closest form"`**: il server riscrive i tre valori di una serie *insieme*, quindi
+  mandarne uno solo azzererebbe gli altri due. HTMX il modulo lo includerebbe anche da sé, ma per
+  una regola implicita che il giorno che cambia svuota dei campi in silenzio.
+- **Il numero del piano si accende mentre si scrive**, in JavaScript: con `hx-swap="none"` il server
+  non ridisegna niente, e la stessa domanda — «questo valore è diverso da quello previsto?» — il
+  browser ce l'ha in casa. Confrontati come numeri quando lo sono tutti e due, perché «60» e «60.0»
+  sono lo stesso carico, e come testo altrimenti, perché le ripetizioni possono essere «8-10».
+- **Si nasconde solo ciò che è marcato.** La funzione che nasconde i bottoni del salvataggio
+  nascondeva *ogni* submit senza `formaction`, il che andava bene finché l'unico modulo con
+  `data-autosave` era quello della nota. Nel modulo dell'esercizio ci sono anche le quattro spunte e
+  l'«Aggiungi»: la stessa regola avrebbe lasciato la schermata dell'allenamento senza spunte. Adesso
+  sparisce solo chi porta `data-autosave-fallback`.
+
+**L'aggiunta di una serie invece resta esplicita**, e cambia idea rispetto a mezz'ora prima: da
+quando ogni campo lasciato è una richiesta, senza un `addSet` dichiarato scrivere le ripetizioni
+della serie nuova e spostarsi sul carico farebbe nascere una serie con dentro solo le ripetizioni —
+a metà, mentre la si sta ancora scrivendo. Quindi un bottone «Aggiungi» c'è, ed è l'unico rimasto
+che si prema per salvare qualcosa.
+
+**I due bottoni restano nel markup**, nascosti dallo script e mai dal foglio di stile: senza script
+non c'è nemmeno il gestore del blur, e una schermata di campi senza un modo di salvarli sarebbe un
+allenamento buttato via.
+
+**Verificato guidando il browser**: cambiando le ripetizioni della quarta serie e passando al campo
+accanto parte **una** richiesta con tutti e quindici i campi dell'esercizio, senza `toggle` e senza
+`addSet` — nessuna serie girata, nessuna creata — la carta non viene ridisegnata, il fuoco resta
+dov'è andato, il numero del piano si accende e la conferma «Esercizio salvato» compare per due
+secondi. La nota si salva uscendo dal campo, e «Aggiungi» manda `addSet=1` con i suoi tre valori.
 
 **La colonna dei chili c'è solo dove un carico c'è** — previsto, già segnato, o un esercizio aggiunto
 in palestra, che un piano da cui dedurre non ce l'ha. **Deliberatamente non c'è** un modo di far
@@ -10266,7 +10304,6 @@ comparire quella colonna da un menù: la via di ritorno è il modulo che aggiung
 campi li offre sempre, e basta segnare un carico su una serie sola — la trazione con la cintura, il
 giorno che capita — perché la colonna torni per tutto l'esercizio.
 
-**Verificato guidando il browser**, non leggendo il diff: premendo la spunta della quarta serie
-parte **una** richiesta che porta la correzione appena scritta su quella serie, il toggle e i tre
-campi della serie nuova. E la scatola è stata misurata a schermo, non fidandosi della regola scritta:
-`.session-box` perdeva contro `input[type="number"]` del foglio globale, e «62,5» usciva «62.».
+**La scatola è stata misurata a schermo**, non fidandosi della regola scritta: `.session-box`
+perdeva contro `input[type="number"]` del foglio globale — classe+elemento batte una classe secca —
+e teneva i suoi diciotto pixel di imbottitura, così «62,5» usciva «62.».

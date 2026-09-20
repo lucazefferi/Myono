@@ -1062,33 +1062,38 @@
  *
  *  - hides the now-redundant Save button. From JavaScript, never from CSS: with
  *    scripts unavailable there is no blur handler either, and a hidden button
- *    would leave a note with no way to save it at all. The one button that must
- *    survive is the one with a formaction - "Termina Allenamento" is a different
- *    action that happens to share the form.
- *  - says the note was saved, briefly, since the page does not otherwise change.
+ *    would leave a note with no way to save it at all.
+ *  - says it was saved, briefly, since the page does not otherwise change.
  *
- * Delegated and re-run after every swap, so notes arriving with a new fragment
- * behave the same.
+ * VALE ANCHE PER LE SERIE DELL'ALLENAMENTO, chiesto due volte lo stesso giorno: "se cambio il
+ * valore si deve aggiornare automaticamente" e "non serve il bottone salva nota, deve essere
+ * automatico quando esco dal campo". Sono la stessa cosa: un modulo con data-autosave si salva da
+ * solo campo per campo, e il suo bottone del salvataggio sparisce.
+ *
+ * SI NASCONDE SOLO CIO' CHE E' MARCATO, e non ogni submit del modulo. Il modulo dell'esercizio ne
+ * contiene altri due che devono restare: la spunta di ogni serie (name="toggle") e "Aggiungi" della
+ * serie nuova (name="addSet"). Nasconderli tutti perche' non hanno un formaction - come faceva
+ * questa funzione quando l'unico modulo con data-autosave era quello della nota - vorrebbe dire
+ * lasciare la schermata dell'allenamento senza spunte.
+ *
+ * Delegated and re-run after every swap, so fields arriving with a new fragment behave the same.
  * ------------------------------------------------------------------------ */
 (function () {
   function hideSaveButtons() {
-    document.querySelectorAll('form[data-autosave]').forEach(function (form) {
-      form.querySelectorAll('button[type="submit"]').forEach(function (button) {
-        if (!button.hasAttribute('formaction')) {
-          button.hidden = true;
-        }
-      });
-    });
+    document.querySelectorAll('form[data-autosave] button[data-autosave-fallback]')
+      .forEach(function (button) { button.hidden = true; });
   }
   hideSaveButtons();
   document.body.addEventListener('htmx:afterSwap', hideSaveButtons);
 
   document.body.addEventListener('htmx:afterRequest', function (event) {
     var field = event.target;
-    if (!field || !field.matches || !field.matches('form[data-autosave] textarea')) {
+    if (!field || !field.matches
+        || !field.matches('form[data-autosave] textarea, form[data-autosave] [data-autosave-field]')) {
       return;
     }
-    var flag = field.closest('form').querySelector('.note-saved');
+    var modulo = field.closest('form');
+    var flag = modulo.querySelector('.note-saved, [data-autosave-flag]');
     if (!flag || !event.detail.successful) {
       return;
     }
@@ -1097,6 +1102,41 @@
     flag.dataset.timer = window.setTimeout(function () {
       flag.hidden = true;
     }, 2000);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il numero del piano si accende mentre si scrive.
+ *
+ * La scatola di una serie porta due numeri: sopra, piccolo, quello che la scheda chiede; sotto,
+ * grande, quello fatto. Quando sono diversi il primo si accende, e a deciderlo e' il server - che
+ * pero' adesso non ridisegna piu' niente: il salvataggio automatico parte con hx-swap="none"
+ * apposta, perche' rimpiazzare la carta mentre uno passa da un campo all'altro gli porta via sotto
+ * le dita quello in cui e' appena entrato.
+ *
+ * Quindi la stessa domanda se la fa anche il browser, che il confronto ce l'ha in casa: il valore
+ * del campo contro il numero scritto sopra. Confrontati come NUMERI quando lo sono tutti e due -
+ * "60" e "60.0" sono lo stesso carico e accendere li' sarebbe una bugia - e come testo negli altri
+ * casi, perche' le ripetizioni possono essere "8-10" o "cedimento".
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  function uguali(scritto, piano) {
+    var a = parseFloat(scritto.replace(',', '.'));
+    var b = parseFloat(piano.replace(',', '.'));
+    if (!isNaN(a) && !isNaN(b)) return a === b;
+    return scritto.trim() === piano.trim();
+  }
+
+  document.addEventListener('input', function (event) {
+    var campo = event.target;
+    if (!campo || !campo.matches || !campo.matches('.session-box')) return;
+    var cella = campo.closest('.session-cell');
+    var piano = cella ? cella.querySelector('.session-plan') : null;
+    // Nessun numero sopra vuol dire nessun piano per questa colonna: non c'e' niente da accendere.
+    if (!piano) return;
+    cella.classList.toggle('is-changed', !uguali(campo.value, piano.textContent));
   });
 })();
 

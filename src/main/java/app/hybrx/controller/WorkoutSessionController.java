@@ -163,6 +163,7 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/save")
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
+            @RequestParam(name = "addSet", required = false) String addSet,
             @RequestParam(name = "newReps", required = false) String newReps,
             @RequestParam(name = "newWeightKg", required = false) BigDecimal newWeightKg,
             @RequestParam(name = "newRestSeconds", required = false) Short newRestSeconds,
@@ -180,9 +181,12 @@ public class WorkoutSessionController {
         // che salva l'esercizio salva le nuove serie? e le gia' inserite?" - le une e le altre, con
         // un invio solo.
         //
-        // Vuota vuol dire che non c'e' nessuna serie da aggiungere: la riga in fondo sta li' sempre,
-        // e la stragrande maggioranza dei salvataggi la lascia com'e'.
-        if (hasSomething(newReps, newWeightKg, newRestSeconds)) {
+        // SOLO PERO' SE QUALCUNO L'HA CHIESTO, cioe' se e' arrivato addSet: da quando i campi si
+        // salvano da soli appena li si lascia, ogni passaggio da un campo all'altro e' una richiesta
+        // che passa di qui. Senza questa condizione, scrivere le ripetizioni della serie nuova e
+        // spostarsi sul carico farebbe nascere una serie con dentro solo le ripetizioni - a meta',
+        // mentre la si sta ancora scrivendo.
+        if (addSet != null && hasSomething(newReps, newWeightKg, newRestSeconds)) {
             sessions.addSet(userId, sessionId, exerciseId, newReps, newWeightKg, newRestSeconds);
         }
         // "Esercizio salvato", under the button that was pressed. Only for Salva: a tick answers
@@ -190,6 +194,10 @@ public class WorkoutSessionController {
         // down one exercise. Carried by exercise id rather than as a bare flag because on a page
         // rendered whole - no scripting, so a redirect - the card is repeated once per exercise
         // and a flag would put the message under all of them.
+        // La conferma appare per il salvataggio esplicito - il bottone senza script, o "Aggiungi".
+        // Non per una spunta, che risponde da se' comparendo, e non per un campo lasciato: quello
+        // torna con hx-swap="none", quindi questa carta non viene nemmeno ridisegnata e la conferma
+        // la scopre app.js sul segnalino che e' gia' li'.
         if (toggle == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
