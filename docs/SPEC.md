@@ -412,6 +412,13 @@ informativo senza vendor lock-in.
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
   «altro», che non nominano una disciplina, tengono il segno generico.
+- **[v1.4] (2026-09-25) Quando il coach consiglia di salire di carico: doppia progressione.** Il
+  consiglio arriva quando nell'ultima seduta di quell'esercizio sono state **chiuse tutte le
+  ripetizioni previste su tutte le serie previste**, e l'incremento è il passo abituale
+  dell'atleta (la mediana dei salti che ha già fatto, arrotondata a mezzo chilo; 2,5 kg quando non
+  ha ancora salti alle spalle). **Il check-up può trattenerlo**: affaticamento o indolenzimento a 4
+  o 5 su 5 e nessun consiglio, per nessun esercizio. Dove la scheda non prevede le ripetizioni non
+  si consiglia niente — non c'è un bersaglio da centrare — e non c'è nessun ripiego a cadenza.
 - **[v1.4] (2026-09-25) Trend carichi per esercizio.** Sulla riga del nome di ogni esercizio c'è
   una miniatura dell'andamento dei carichi con lo scarto dall'inizio, e una voce sotto le serie apre
   il foglio: il grafico per esteso e l'elenco seduta per seduta. **Il punto di ogni seduta è la

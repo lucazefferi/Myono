@@ -120,6 +120,12 @@ public class WorkoutSessionService {
     private final TransactionTemplate transactions;
     private final LoadProgression progression;
     private final SelfReportNotes selfReports;
+    /**
+     * Il check-up dell'atleta, letto per una cosa sola: trattenere il consiglio di salire di
+     * carico quando ha dichiarato di essere stanco o indolenzito. Vedi
+     * {@link LoadProgression#tooTiredToProgress}.
+     */
+    private final DailyCheckInService checkIns;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -130,7 +136,8 @@ public class WorkoutSessionService {
             AthleteClock clock,
             TransactionTemplate transactions,
             LoadProgression progression,
-            SelfReportNotes selfReports) {
+            SelfReportNotes selfReports,
+            DailyCheckInService checkIns) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -140,6 +147,7 @@ public class WorkoutSessionService {
         this.transactions = transactions;
         this.progression = progression;
         this.selfReports = selfReports;
+        this.checkIns = checkIns;
     }
 
     /**
@@ -805,10 +813,20 @@ public class WorkoutSessionService {
                     .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
                             userId, plan.getId(), PageRequest.of(0, PROGRESSION_WINDOW)));
             java.util.Collections.reverse(runs);
-            List<Map<UUID, BigDecimal>> loadsPerSession = runs.stream()
-                    .map(WorkoutSessionService::workingLoads)
+            List<Map<UUID, LoadProgression.Run>> storia = runs.stream()
+                    .map(WorkoutSessionService::comeEAndata)
                     .toList();
-            Map<UUID, BigDecimal> due = progression.suggestions(loadsPerSession);
+            // Il veto del check-up: il consiglio si trattiene quando l'atleta ha dichiarato di
+            // essere stanco o indolenzito. Il piu' recente entro due giorni, che e' la lettura
+            // vicina a questo allenamento - piu' vecchia di cosi' parla di un'altra settimana.
+            boolean trattenuto = checkIns.recent(userId)
+                    .map(oggi -> LoadProgression.tooTiredToProgress(
+                            oggi.fatigueLevel(), oggi.sorenessLevel()))
+                    // Nessun check-up recente non e' un veto: non sapere come sta l'atleta non e'
+                    // la stessa cosa che saperlo stanco, e trattenere per assenza vorrebbe dire
+                    // non consigliare mai a chi il check-up non lo compila.
+                    .orElse(false);
+            Map<UUID, BigDecimal> due = progression.suggestions(storia, trattenuto);
             // Every exercise gets the current verdict: a fresh step where one is due, and a cleared
             // step where the athlete has just caught up, so a stale "go heavier" never lingers.
             plan.getExercises().forEach(exercise ->
@@ -817,24 +835,84 @@ public class WorkoutSessionService {
     }
 
     /**
-     * The working load each exercise carried in one session, keyed by the schedule exercise it came
-     * from: the heaviest set actually ticked off, or the heaviest planned when nothing was ticked.
-     * Exercises added during the session, or with no weight, are left out — there is no schedule
-     * entry to progress and nothing to compare across runs.
+     * Com'è andato ogni esercizio in una seduta, per voce di scheda: il carico portato, e se le
+     * ripetizioni previste sono state chiuse tutte.
+     *
+     * <p>Gli esercizi aggiunti in palestra restano fuori — non c'è una voce di scheda da far
+     * progredire, e niente con cui confrontarli da una volta all'altra.
+     *
+     * <p>Il carico è la serie più pesante <b>spuntata</b>, o la più pesante prevista quando non è
+     * stato spuntato niente: serve solo a misurare i salti passati, e una seduta non eseguita non
+     * porta comunque nessun consiglio, perché le ripetizioni non sono state chiuse.
      */
-    private static Map<UUID, BigDecimal> workingLoads(WorkoutSession session) {
-        Map<UUID, BigDecimal> loads = new java.util.HashMap<>();
+    private static Map<UUID, LoadProgression.Run> comeEAndata(WorkoutSession session) {
+        Map<UUID, LoadProgression.Run> runs = new java.util.HashMap<>();
         for (WorkoutExerciseLog exercise : session.getExercises()) {
             if (exercise.getPlanExerciseId() == null) {
                 continue;
             }
             BigDecimal done = heaviest(exercise, true);
             BigDecimal load = done != null ? done : heaviest(exercise, false);
-            if (load != null) {
-                loads.merge(exercise.getPlanExerciseId(), load, BigDecimal::max);
+            if (load == null) {
+                continue;
+            }
+            LoadProgression.Run run =
+                    new LoadProgression.Run(load, tutteLeRipetizioniChiuse(exercise));
+            runs.merge(exercise.getPlanExerciseId(), run, (a, b) ->
+                    new LoadProgression.Run(a.load().max(b.load()),
+                            a.allPlannedRepsDone() && b.allPlannedRepsDone()));
+        }
+        return runs;
+    }
+
+    /**
+     * Se ogni serie prevista è stata spuntata e ha raggiunto le ripetizioni che la scheda chiedeva.
+     *
+     * <p>È la domanda della doppia progressione, e le risposte sono tre: sì, no, e «la scheda non
+     * lo chiede». Le ultime due valgono uguale — <b>falso</b> — perché senza un bersaglio scritto
+     * non si può dire di averlo centrato, e dopo la voce (100) non c'è più nessun ripiego che
+     * decida al posto suo.
+     *
+     * <p>Un esercizio senza nemmeno una serie non è una seduta chiusa bene: è una carta vuota.
+     */
+    private static boolean tutteLeRipetizioniChiuse(WorkoutExerciseLog exercise) {
+        if (exercise.getSets().isEmpty()) {
+            return false;
+        }
+        for (WorkoutSetLog set : exercise.getSets()) {
+            if (!set.isCompleted()) {
+                return false;
+            }
+            Integer previste = numeroIn(set.getPlannedReps());
+            Integer fatte = numeroIn(set.getReps());
+            if (previste == null || fatte == null || fatte < previste) {
+                return false;
             }
         }
-        return loads;
+        return true;
+    }
+
+    /**
+     * Il numero più alto scritto in un campo di ripetizioni, o null se non ce n'è nessuno.
+     *
+     * <p>Le ripetizioni sono testo libero e non un numero, perché la scheda può dire «8-10», «8+»
+     * o «max»: il più alto è il bersaglio giusto in tutti e tre i casi, perché la doppia
+     * progressione sale quando si chiude <b>la cima</b> della forbice. Dove non c'è nessuna cifra
+     * — «max», un campo vuoto — non c'è niente da confrontare, e si resta fermi.
+     */
+    private static Integer numeroIn(String value) {
+        if (value == null) {
+            return null;
+        }
+        java.util.regex.Matcher cifre = java.util.regex.Pattern.compile("\\d+").matcher(value);
+        Integer piuAlto = null;
+        while (cifre.find()) {
+            int numero = Integer.parseInt(cifre.group());
+            if (piuAlto == null || numero > piuAlto) {
+                piuAlto = numero;
+            }
+        }
+        return piuAlto;
     }
 
     /** The heaviest weight among a exercise's sets — completed ones when {@code done}, else planned. */

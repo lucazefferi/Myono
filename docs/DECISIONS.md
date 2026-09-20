@@ -10907,3 +10907,44 @@ Nello stesso giro: il passo consigliato adesso si scrive con la virgola dove si 
 La frase diceva *"il coach consiglia di salire di 2.5 kg"*, con il punto, in mezzo a una frase
 italiana; il resto dell'applicazione — i carichi nelle scatole, il trend, il peso — la virgola la
 mette già.
+
+### Si sale di carico quando si chiudono le ripetizioni, non quando scade il tempo
+
+*"E perché mi consiglia di aumentare? In base a cosa?"* — e la risposta ha fatto venire fuori che
+la regola era debole.
+
+Quella di prima leggeva **solo la cadenza degli aumenti passati**: se di solito sali ogni cinque
+sedute e sono passate cinque sedute, ti consiglia di salire. Era nata da una frase registrata in
+`LoadProgression` — *"nelle ultime 9 volte sono salito di carico in media ogni 5 volte, perciò
+questa che è la decima deve consigliarmi di salire"* — attribuita all'atleta in una sessione di
+settembre. Chiesto quando l'avesse detta, la risposta è stata un'altra domanda: *"c'è un modo
+migliore?"*.
+
+Sì, e la vecchia aveva tre buchi che si vedono solo guardando una seduta vera:
+
+| | cosa succedeva |
+|---|---|
+| non guardava le ripetizioni | otto pulite e cinque sofferte, stesso carico: stessa seduta |
+| non guardava se avevi finito | il carico è la serie più pesante spuntata, quindi 2 serie su 4 valevano quanto 4 su 4 |
+| consigliava per scadenza | «è passato abbastanza tempo» non è «sei pronto», e un consiglio così si impara a ignorare |
+
+**Adesso è doppia progressione**, che è il modo in cui si alza un carico in palestra: si sale quando
+si sono chiuse **tutte le ripetizioni previste su tutte le serie previste** al carico attuale.
+L'incremento resta quello dell'atleta — la mediana dei salti già fatti — perché quello la regola
+vecchia lo calcolava bene.
+
+**Con un veto dal check-up**: affaticamento o indolenzimento a 4 o 5 su 5, e nessun consiglio per
+nessun esercizio. La soglia è 4 e non 5 di proposito: a cinque lo sai da te che non è giornata, ed è
+a quattro che si carica un disco in più «perché lo dice l'applicazione». Un check-up assente non è
+un veto: non sapere come sta l'atleta non è la stessa cosa che saperlo stanco, e trattenere per
+assenza vorrebbe dire non consigliare mai a chi il check-up non lo compila.
+
+**E nessun ripiego** — *"non tenere la regola di fallback"*. Dove la scheda non prevede le
+ripetizioni non si consiglia niente: senza bersaglio scritto non si può dire di averlo centrato. Se
+ne va con la cadenza anche lo sblocco dello stallo (stesso carico per quattro sedute): sotto questa
+regola un carico fermo vuol dire che le ripetizioni non si chiudono, e consigliare lo stesso
+sarebbe dire il contrario di quello che i numeri dicono.
+
+Le ripetizioni sono testo libero — «8», «8-10», «max» — quindi il bersaglio è **il numero più alto**
+scritto nel campo: la doppia progressione sale quando si chiude la cima della forbice. Dove non c'è
+nessuna cifra non c'è niente da confrontare, e si resta fermi.

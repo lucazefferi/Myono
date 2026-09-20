@@ -57,7 +57,8 @@ class AnExerciseAddedAtTheGymTest {
 
         service = new WorkoutSessionService(sessions, plans, ids, mock(GymCoachService.class),
                 mock(InAppWorkoutHistory.class), clock, mock(TransactionTemplate.class),
-                new LoadProgression(), mock(SelfReportNotes.class));
+                new LoadProgression(), mock(SelfReportNotes.class),
+                mock(DailyCheckInService.class));
 
         plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)
