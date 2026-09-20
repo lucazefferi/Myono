@@ -1,4 +1,51 @@
 /* ---------------------------------------------------------------------------
+ * Un campo che cresce con quello che contiene.
+ *
+ * Il nome di un esercizio e' un <textarea> e non un <input> per una ragione sola: deve andare a
+ * capo. "Distensioni sopra la testa con manubri" su una riga sola arrivava tagliato a meta' parola,
+ * e il resto si leggeva soltanto scorrendoci dentro con il dito.
+ *
+ * Un <textarea> pero' nasce alto quante righe dice `rows` e li' resta: quello che avanza finisce
+ * sotto una barra di scorrimento, cioe' di nuovo nascosto. Quindi l'altezza la scriviamo noi, sul
+ * testo che c'e' - e va rifatta a ogni tasto, quando la pagina arriva, e dopo ogni scambio HTMX,
+ * perche' un campo appena inserito nel documento non ha ancora ricevuto nessun evento.
+ *
+ * L'INVIO NON VA A CAPO: e' un nome, non un paragrafo. Il server incolla comunque gli spazi bianchi
+ * in uno solo - un nome incollato da fuori puo' portarsi dietro degli a capo - ma rifiutarlo qui
+ * evita che il campo si allunghi sotto le dita mentre si scrive.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function grow(field) {
+    // Prima a zero: senza, l'altezza puo' solo salire, e cancellando una riga il campo resta alto.
+    field.style.height = 'auto';
+    field.style.height = field.scrollHeight + 'px';
+  }
+
+  function growAll(root) {
+    (root || document).querySelectorAll('[data-plan-autogrow]').forEach(grow);
+  }
+
+  document.addEventListener('input', function (event) {
+    var field = event.target;
+    if (field && field.matches && field.matches('[data-plan-autogrow]')) grow(field);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') return;
+    var field = event.target;
+    if (field && field.matches && field.matches('[data-plan-autogrow]')) event.preventDefault();
+  });
+
+  document.addEventListener('DOMContentLoaded', function () { growAll(); });
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    growAll(event.target && event.target.querySelectorAll ? event.target : document);
+  });
+  growAll();
+})();
+
+/* ---------------------------------------------------------------------------
  * Trascinare una riga: il sollevamento, scritto una volta sola.
  *
  * Due liste si riordinano trascinando - le schede nella libreria e gli esercizi dentro a una scheda
@@ -3425,8 +3472,46 @@
     if (bar) bar.hidden = true;
   });
 
+  /*
+   * Aprendolo, il modulo si porta sotto gli occhi.
+   *
+   * Il bottone sta in fondo alla lista degli esercizi: su una scheda da cinque, premerlo apre un
+   * modulo alto mezzo schermo SOTTO al bordo inferiore, e quello che si vede non cambia - sembra
+   * che non sia successo niente. "Quando clicco aggiungi esercizio deve fare scroll sulla sezione
+   * corretta".
+   *
+   * Il bottone va portato appena sotto alla barra in cima, che e' sticky e coprirebbe proprio la
+   * riga a cui si sta mirando: quindi non scrollIntoView, che lo incollerebbe al bordo e sotto la
+   * barra, ma la posizione calcolata meno l'altezza della barra.
+   *
+   * L'evento toggle NON RISALE: va ascoltato sull'elemento, non sul documento. E l'ascoltatore si
+   * mette una volta sola - il segno sul dataset - perche' dopo ogni scambio HTMX questa funzione
+   * ripassa sugli stessi elementi.
+   */
+  function scorriFinoAlModulo(fold) {
+    var bar = document.querySelector('nav.top');
+    var alto = bar ? bar.getBoundingClientRect().height : 0;
+    var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({
+      top: window.scrollY + fold.getBoundingClientRect().top - alto - 10,
+      behavior: lento
+    });
+  }
+
+  function apriti(form) {
+    var fold = form.closest('.plan-add-fold');
+    if (!fold || fold.dataset.planAddScrollReady) return;
+    fold.dataset.planAddScrollReady = '1';
+    fold.addEventListener('toggle', function () {
+      if (fold.open) scorriFinoAlModulo(fold);
+    });
+  }
+
   function prepareAll() {
-    document.querySelectorAll('[data-plan-add-exercise]').forEach(sistema);
+    document.querySelectorAll('[data-plan-add-exercise]').forEach(function (form) {
+      sistema(form);
+      apriti(form);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', prepareAll);

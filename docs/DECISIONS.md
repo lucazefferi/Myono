@@ -9900,3 +9900,39 @@ pixel, che centra il caso di oggi e rompe la misura di domani. `ThePlusIsDrawnNo
 ferme le due cose che contano: che nessuno dei cinque torni a scrivere il segno, e che le due barre
 siano una il contrario dell'altra — se le misure non si scambiano la croce ha un braccio più lungo
 dell'altro, che è il difetto di partenza visto da un'altra parte.
+
+---
+
+## 2026-09-20 (83) — Il nome va a capo dove lo si scrive, e il modulo si porta sotto gli occhi
+
+**Il titolo dell'esercizio aperto è un `<textarea>`**, e l'unica differenza che conta è che va a
+capo. Un campo su una riga sola non si spezza mai, per definizione: «Distensioni sopra la testa con
+manubri» arrivava tagliato a metà parola e il resto si leggeva soltanto trascinando il dito dentro
+al campo — *"deve andare a capo, devo leggere tutto il nome"*.
+
+Un `<textarea>` però nasce alto quante righe dice `rows` e lì resta: quello che avanza finisce sotto
+una barra di scorrimento, cioè di nuovo nascosto. Quindi **l'altezza la scrive `app.js` sul
+contenuto**, azzerandola prima — senza, può solo crescere, e cancellando una riga il campo resta
+alto — e rifacendola dopo ogni scambio HTMX, perché un campo appena inserito nel documento non ha
+ricevuto nessun evento.
+
+**Resta un nome su una riga sola nel senso che conta.** Lo script rifiuta l'Invio, e il server
+incolla gli spazi bianchi in uno solo, a capo compresi: un nome incollato da fuori se li porta
+dietro qualunque campo lo raccolga, e questo vale anche per la creazione guidata e per le schede
+lette da una foto, che passano dalla stessa `exerciseName`.
+
+**La riga chiusa resta a una riga sola, con i puntini.** Era stata allargata a due nello stesso giro,
+ed è stato chiesto di riportarla com'era: *"solo il titolo che sta nella input deve essere esteso,
+non della card"*. Il nome per intero si legge aprendo l'esercizio; la lista serve a colpo d'occhio.
+
+**Aprendo «Aggiungi esercizio», la pagina ci si porta sopra.** Il bottone sta in fondo alla lista:
+su una scheda da cinque esercizi, premerlo dispiega mezzo schermo di modulo **sotto** al bordo
+inferiore e quello che si vede non cambia — sembra che non sia successo niente. *"Quando clicco
+aggiungi esercizio deve fare scroll sulla sezione corretta"*. Non `scrollIntoView`, che lo
+incollerebbe al bordo e quindi **sotto la barra in cima**, che è sticky: la posizione si calcola
+togliendo l'altezza della barra. E l'evento `toggle` **non risale**, quindi si ascolta
+sull'elemento e una volta sola, perché dopo ogni scambio HTMX si ripassa sugli stessi elementi.
+
+Tutto guidato per davvero con Playwright prima di committare: il titolo passa da 57 a 80 pixel
+mentre si scrive, l'Invio non lo allunga, e premendo il bottone la pagina scorre di 589 pixel
+lasciandolo a settantasette dal bordo, cioè appena sotto la barra.

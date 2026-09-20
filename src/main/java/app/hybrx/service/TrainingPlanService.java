@@ -708,7 +708,11 @@ public class TrainingPlanService {
      * history. A capital that exists only in a stylesheet is absent from both.
      */
     private static String exerciseName(String value) {
-        String cleaned = clean(value, "Esercizio", 120);
+        // Gli spazi bianchi si incollano in uno solo, a capo compresi: il nome si scrive in un
+        // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
+        // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.
+        String oneLine = value == null ? null : value.replaceAll("\\s+", " ");
+        String cleaned = clean(oneLine, "Esercizio", 120);
         if (cleaned.isEmpty() || Character.isUpperCase(cleaned.charAt(0))) {
             return cleaned;
         }

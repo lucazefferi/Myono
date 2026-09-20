@@ -2428,6 +2428,9 @@ input.plan-title-input:focus {
   gap: 3px;
   min-width: 0;
 }
+/* Una riga e i puntini, e resta cosi': "solo il titolo che sta nella input deve essere esteso, non
+   della card". Il nome per intero si legge aprendo l'esercizio, dove il titolo va a capo; qui una
+   riga per riga tiene la lista leggibile a colpo d'occhio, che e' il lavoro di questa schermata. */
 .plan-exercise-summary-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2492,9 +2495,10 @@ input.plan-title-input:focus {
    che sembra un campo dentro a un pannello di lettura lo fa sembrare un modulo, e un campo che non
    lo sembra mai non si sa che si puo' toccare. Il bordo e il fondo compaiono al passaggio e mentre
    ci si scrive, cioe' quando la domanda e' "posso cambiarlo?". */
-input.plan-exercise-title {
+textarea.plan-exercise-title {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: 5px 8px;
   border: 1px solid transparent;
@@ -2506,9 +2510,13 @@ input.plan-exercise-title {
   font-weight: 750;
   letter-spacing: -.1px;
   line-height: 1.3;
+  /* Va a capo e non scorre: l'altezza la mette app.js sul testo che c'e'. La maniglia di
+     ridimensionamento non serve - il nome e' lungo quello che e'. */
+  resize: none;
+  overflow: hidden;
 }
-input.plan-exercise-title:hover { border-color: var(--line-soft); background: var(--field); }
-input.plan-exercise-title:focus {
+textarea.plan-exercise-title:hover { border-color: var(--line-soft); background: var(--field); }
+textarea.plan-exercise-title:focus {
   border-color: var(--accent-line);
   background: var(--field);
   outline: none;

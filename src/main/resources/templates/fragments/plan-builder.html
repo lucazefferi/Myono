@@ -294,11 +294,26 @@
               riempita: dice che cosa hai aperto. E la crocetta divide la riga con lui, quindi la
               banda vuota non esiste piu'.
             */-->
+            <!--/*
+              UN <textarea> E NON UN <input>, e l'unica differenza che conta e' che va a capo. Un
+              campo di testo su una riga sola non si spezza mai: "Distensioni sopra la testa con
+              manubri" arrivava tagliato a meta' parola e il resto si leggeva solo scorrendoci
+              dentro con il dito - "deve andare a capo, devo leggere tutto il nome".
+
+              Resta un nome su una riga sola nel senso che conta: lo script rifiuta l'Invio, e il
+              server incolla comunque gli spazi bianchi in uno solo, cosi' nemmeno un nome incollato
+              da fuori puo' portarsi dietro un a capo.
+
+              data-plan-autogrow: l'altezza segue il testo. Un textarea nasce alto quante righe dice
+              l'attributo rows, e non cresce da solo - senza, si torna a leggerne meta' con la
+              barra di scorrimento al lato.
+            */-->
             <div class="plan-exercise-title-row">
-                <input class="plan-exercise-title" type="text" maxlength="120" required
-                       form="plan-save" data-plan-field="exercise-name"
-                       th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
-                       th:attr="aria-label=#{plan.field.exercise}">
+                <textarea class="plan-exercise-title" rows="1" maxlength="120" required
+                          form="plan-save" data-plan-field="exercise-name" data-plan-autogrow
+                          th:name="'exercises[' + ${ex.index} + '].name'"
+                          th:text="${exercise.name()}"
+                          th:attr="aria-label=#{plan.field.exercise}"></textarea>
                 <form method="post" data-plan-draft-remove-exercise
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
                     <button class="plan-exercise-remove delete-x orb-x" type="submit"
