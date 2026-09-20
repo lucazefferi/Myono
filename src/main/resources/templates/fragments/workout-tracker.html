@@ -823,11 +823,19 @@
           <form> non e' HTML valido, il browser butta via quello interno in silenzio e quello che
           viene dopo finisce attaccato a cio' che resta.
 
-          Si salva uscendo dal campo (data-autosave + hx-trigger="blur changed"), e il bottone
-          resta visibile come quello della nota della seduta: una nota si scrive, si rilegge e si
-          corregge stando dentro al campo, e li' l'unico modo di sapere che e' al sicuro sarebbe
-          uscirne. hx-swap="none" perche' il testo e' gia' sullo schermo - l'ha scritto l'atleta -
-          e rimpiazzare la carta mentre scrive gli porterebbe via il campo da sotto le dita.
+          NESSUN BOTTONE DA PREMERE: "non mi piace il bottone salva nota". Si salva uscendo dal
+          campo (data-autosave + hx-trigger="blur changed") come ogni altro valore di questa
+          schermata, e a dirlo e' l'avviso che compare in alto - "gia' esce nota salvata come toast,
+          mantieni quello". E' lo <span class="note-saved"> qui sotto: sta dentro al modulo perche'
+          e' li' che app.js lo trova dopo la risposta, ma a schermo e' fisso in cima alla pagina,
+          che e' dove si guarda dopo aver fatto qualcosa.
+
+          Il bottone resta nel markup con data-autosave-fallback e lo nasconde app.js, mai il foglio
+          di stile: senza JavaScript non c'e' nemmeno il salvataggio automatico, e un campo senza
+          via d'uscita e' una nota buttata via in silenzio.
+
+          hx-swap="none" perche' il testo e' gia' sullo schermo e rimpiazzare la carta mentre si
+          scrive porterebbe via il campo da sotto le dita.
         */-->
         <form class="session-note session-exercise-note" data-autosave
               th:unless="${workout.isFinished()}"
@@ -841,7 +849,7 @@
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
                       hx-trigger="blur changed"></textarea>
             <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
-            <button class="btn btn-secondary btn-small" type="submit"
+            <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
                     th:text="#{session.notes.save}">Save note</button>
         </form>
 
@@ -973,16 +981,39 @@
           le legge anche il coach, e cancellarle dallo schermo perche' non se ne scrivono di nuove
           vorrebbe dire far sparire quello che era gia' stato detto.
         */-->
-        <p class="muted session-note-readonly" th:if="${workout.isFinished() and exercise.note() != null}"
-           th:text="${exercise.note()}">Felt strong today.</p>
+        <!--/* A seduta finita la nota si legge, e si legge come una nota: con la sua etichetta
+             sopra e un po' d'aria a staccarla dall'ultima serie. Era una riga di testo grigio
+             appiccicata sotto alla tabella, senza niente che dicesse cos'era - "c'e' un testo sotto
+             le due serie, se quella e' la nota deve essere formata meglio". Stessa forma della nota
+             della seduta, in fondo alla pagina: le due cose sono la stessa cosa a due scale. */-->
+        <div class="session-note session-note-done"
+             th:if="${workout.isFinished() and !#strings.isEmpty(exercise.note())}">
+            <span class="microlbl session-note-title"
+                  th:text="#{session.exercise.noteLabel}">Note</span>
+            <p class="session-note-text" th:text="${exercise.note()}">Felt strong today.</p>
+        </div>
 
-        <!--/* The AI comment: only worth asking for once something actually differs from the plan,
-             and only ever asked for once - the cached answer is shown from then on rather than
-             spending another call to say the same thing again. */-->
-        <div class="ai-feedback" th:if="${exercise.hasDeviation()}">
+        <!--/*
+          ---------- il commento del coach su questo esercizio ----------
+
+          SOTTO OGNI ESERCIZIO, e per un giro non e' stato cosi': compariva solo dove qualcosa si
+          era scostato dal piano. Cioe' su una scheda eseguita alla lettera - che e' il caso
+          normale, ed e' quello che si vede nelle fotografie - sotto la tabella non c'era niente e
+          il comando sembrava sparito: "perche' hai tolto chiedi a Hybrx sotto l'esercizio?".
+
+          La condizione era difendibile e sbagliata lo stesso: nasceva per non spendere una
+          chiamata dove "non c'e' niente da commentare", ma chi chiede non sta chiedendo cosa e'
+          cambiato - chiede se andava bene cosi', se il carico e' giusto, se la prossima volta si
+          sale. E il piano rispettato e' una risposta, non il silenzio. Il costo lo tiene
+          AiBudgetGuard, che e' il posto in cui si decide quante chiamate si pagano.
+
+          Chiesto una volta sola: la risposta resta scritta sull'esercizio e da li' in poi si
+          rilegge quella, invece di spendere un'altra chiamata per ridire la stessa cosa.
+        */-->
+        <div class="ai-feedback">
             <div class="ai-feedback-body" th:if="${exercise.aiFeedback() != null}"
                  th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
-            <form th:if="${exercise.aiFeedback() == null and !workout.isFinished()}"
+            <form th:if="${exercise.aiFeedback() == null}"
                   th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
                   method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"

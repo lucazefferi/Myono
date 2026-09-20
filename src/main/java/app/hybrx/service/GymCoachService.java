@@ -40,16 +40,16 @@ public class GymCoachService {
     }
 
     /**
-     * Comments on one exercise's deviations from its plan.
+     * Comments on one exercise: quello che era previsto contro quello che è stato fatto.
      *
-     * <p>Refuses to spend a call when there is nothing to comment on: the tracker only offers this
-     * button once a set has actually been logged differently from the template, and the service
-     * guards the same rule rather than trusting the caller to have checked it.
+     * <p>Rifiutava di spendere una chiamata quando niente si era scostato dal piano, e il tracker
+     * offriva il bottone solo lì. Su una scheda eseguita alla lettera — il caso normale — sotto la
+     * tabella non c'era più niente: <i>"perché hai tolto chiedi a Hybrx sotto l'esercizio?"</i>.
+     * Chi lo preme non sta chiedendo cosa è cambiato: chiede se andava bene così, e «il piano l'hai
+     * rispettato» è una risposta. Quante chiamate si pagano lo decide {@code AiBudgetGuard}, che è
+     * il posto in cui si decide, e non una condizione sparsa qui.
      */
     public GymCoachReply exerciseFeedback(UUID userId, WorkoutExerciseLog exercise) {
-        if (!exercise.hasDeviation()) {
-            return GymCoachReply.unavailable("gym.error.noDeviation");
-        }
         return exerciseFeedback(userId, exerciseContext(exercise));
     }
 

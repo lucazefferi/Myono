@@ -10657,3 +10657,44 @@ leggono bene uguale e niente va in rosso quando la forma è sbagliata.
 
 La serie aggiunta a metà allenamento resta tolta: quella non aveva una colonna orfana dietro, aveva
 una regola — la seduta esegue quello che la scheda dice.
+
+### Il salvataggio della nota, e il coach che era sparito sotto l'esercizio
+
+Tre cose in un giro solo, tutte sulla carta dell'esercizio.
+
+**Il bottone «Salva nota» se n'è andato.** *"Non mi piace il bottone salva nota, e poi deve stare a
+destra."* Tre varianti rese e guardate — la parola «salva» in accento sulla riga dell'etichetta, il
+bottone tolto del tutto, una pillola piccola in basso a destra — e la scelta è la seconda. La nota
+si salva uscendo dal campo, come ogni altro valore di questa schermata, e a dirlo è l'avviso che
+compare in cima alla pagina: *"già esce nota salvata come toast, mantieni quello"*. Il bottone
+resta nel markup con `data-autosave-fallback` e lo nasconde lo script, mai il foglio di stile:
+senza JavaScript non c'è nemmeno il salvataggio automatico, e un campo senza via d'uscita è una
+nota buttata via in silenzio.
+
+**E il toast adesso è una frase, non un'insegna.** *"I testi del toast non devono essere
+[maiuscoli], ma solo la prima lettera."* I tre avvisi a comparsa condividono un disegno solo, ma
+`.note-saved` portava da una regola più in su il condensato tutto maiuscolo — NOTA SALVATA — mentre
+gli altri due erano scritti in tondo: lo stesso avviso cambiava voce a seconda di chi lo mandava.
+Il tondo è scritto adesso nella regola condivisa e non lasciato all'assenza di una dichiarazione,
+perché l'assenza è precisamente ciò che non aveva funzionato; la regola vecchia, tutta riscritta
+da quella condivisa tranne quelle due righe, è sparita.
+
+**«Chiedi al coach» è tornato sotto ogni esercizio.** *"Perché hai tolto chiedi a Hybrx sotto
+l'esercizio? Rimettilo."* Non era stato tolto: compariva solo dove qualcosa si era scostato dal
+piano, e il servizio rifiutava la chiamata negli altri casi. Su una scheda eseguita alla lettera —
+il caso normale — sotto la tabella non c'era niente, che dall'altra parte dello schermo è
+indistinguibile da un comando sparito.
+
+La condizione era difendibile e sbagliata lo stesso: nasceva per non spendere una chiamata dove
+«non c'è niente da commentare», ma chi preme non sta chiedendo cosa è cambiato — chiede se andava
+bene così, se il carico è giusto, se la prossima volta si sale. Il piano rispettato è una risposta.
+Quante chiamate si pagano lo decide `AiBudgetGuard`, che è il posto in cui quella domanda si decide,
+e non una condizione sparsa in due classi. Se ne vanno il rifiuto `gym.error.noDeviation`, la sua
+chiave in tutte e due le lingue e il record che portava in giro il «c'è uno scostamento».
+
+**La nota di un esercizio finito ha ripreso la sua etichetta.** *"C'è un testo sotto le due serie,
+se quella è la nota deve essere formata meglio, con etichetta NOTA che deve avere un leggero
+margine superiore."* Era una riga di testo grigio appiccicata sotto all'ultima serie, senza niente
+che dicesse cosa fosse. Adesso è la stessa forma della nota della seduta — micro-etichetta sopra,
+testo sotto, aria a staccarla dalla tabella — e le due cose si assomigliano perché sono la stessa
+cosa a due scale.

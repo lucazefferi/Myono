@@ -62,9 +62,21 @@ class TheNoteSitsBesideTheSetsTest {
                 .isLessThan(nota);
     }
 
-    /** E la nota si salva come tutto il resto della schermata: uscendo dal campo. */
+    /**
+     * E la nota si salva come tutto il resto della schermata: uscendo dal campo, senza un bottone
+     * da premere — <i>"non mi piace il bottone salva nota, e poi deve stare a destra"</i>. Quello
+     * che la nota è partita lo dice l'avviso in cima alla pagina, perché sullo schermo non cambia
+     * nient'altro: il testo l'ha scritto l'atleta e resta lì dov'è.
+     *
+     * <p>Il bottone resta nel markup, marcato, e lo nasconde lo script: senza JavaScript non c'è
+     * nemmeno il salvataggio automatico, e un campo senza via d'uscita è una nota buttata via in
+     * silenzio.
+     *
+     * <p>La conferma è l'avviso che compare in cima alla pagina, che esisteva già — <i>"già esce
+     * nota salvata come toast, mantieni quello"</i>.
+     */
     @Test
-    @DisplayName("la nota si salva uscendo dal campo, e il bottone resta")
+    @DisplayName("la nota si salva uscendo dal campo, e il bottone lo nasconde lo script")
     void theNoteSavesOnBlur() {
         String html = render();
         String modulo = html.substring(html.indexOf("session-exercise-note"));
@@ -76,10 +88,14 @@ class TheNoteSitsBesideTheSetsTest {
                 .contains("hx-trigger=\"blur changed\"")
                 .as("senza ridisegnare la carta sotto le dita di chi scrive")
                 .contains("hx-swap=\"none\"")
-                .as("e il bottone resta, come sulla nota della seduta: una nota si rilegge e si"
-                        + " corregge stando dentro al campo")
-                .contains("type=\"submit\"")
-                .doesNotContain("data-autosave-fallback");
+                .as("il bottone resta nel markup, ma marcato: lo nasconde app.js e mai il foglio"
+                        + " di stile, perche' senza script non c'e' nemmeno il salvataggio"
+                        + " automatico")
+                .contains("type=\"submit\" data-autosave-fallback")
+                .as("e a dirlo e' l'avviso in cima alla pagina, quello che c'era gia': sta dentro"
+                        + " al modulo perche' e' li' che lo script lo trova dopo la risposta, ma a"
+                        + " schermo e' fisso in alto")
+                .contains("class=\"note-saved\" hidden");
     }
 
     private static String render() {

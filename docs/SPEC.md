@@ -409,7 +409,9 @@ informativo senza vendor lock-in.
 - **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
-  torna nella scheda, e il coach può commentare cosa è cambiato. **Ogni serie mostra insieme il
+  torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
+  quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma
+  se andava bene così; la risposta resta scritta sull'esercizio e non viene ricomprata. **Ogni serie mostra insieme il
   numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
   previsto si accende quando i due sono diversi, colonna per colonna. **I valori si salvano da soli
   quando si esce dal campo**, e ogni invio porta tutto l'esercizio: nessun bottone da premere per

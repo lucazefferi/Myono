@@ -67,15 +67,24 @@ class GymCoachServiceTest {
         return exercise;
     }
 
+    /**
+     * <b>Anche un esercizio eseguito alla lettera arriva al coach.</b>
+     *
+     * <p>Per un periodo veniva rifiutato qui, senza spendere niente, e il tracker offriva il
+     * bottone solo dove qualcosa si era scostato dal piano — cioè su una scheda fatta com'era
+     * scritta il comando spariva del tutto: <i>"perché hai tolto chiedi a Hybrx sotto
+     * l'esercizio?"</i>. Chi lo preme non chiede cosa è cambiato, chiede se andava bene così, e
+     * «il piano l'hai rispettato» è una risposta. Quante chiamate si pagano lo decide
+     * {@code AiBudgetGuard}, che resta l'unico posto in cui quella domanda si decide.
+     */
     @Test
-    @DisplayName("an exercise with nothing changed never reaches the model or the budget")
-    void refusesWhenNothingDeviated() {
-        GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithoutDeviation());
+    @DisplayName("anche un esercizio senza scostamenti arriva al coach, e passa dal budget")
+    void answersEvenWhenNothingDeviated() {
+        when(budget.checkAllowance(athlete)).thenReturn(null);
 
-        assertThat(reply.isAnswered()).isFalse();
-        assertThat(reply.messageKey()).isEqualTo("gym.error.noDeviation");
-        verify(budget, never()).checkAllowance(any());
-        verify(coach, never()).get();
+        service.exerciseFeedback(athlete, exerciseWithoutDeviation());
+
+        verify(budget).checkAllowance(athlete);
     }
 
     @Test

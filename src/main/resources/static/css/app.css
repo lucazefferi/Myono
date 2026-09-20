@@ -3687,7 +3687,9 @@ input.session-box:focus {
 .session-when-hint { margin: 8px 0 0; font-size: 12.5px; }
 
 .session-note { margin-top: 14px; }
-.session-note label, .session-note-title, .session-note-readonly { display: block; margin-bottom: 6px; font-size: 13px; color: var(--mut); }
+.session-note label, .session-note-title { display: block; margin-bottom: 6px; font-size: 13px; color: var(--mut); }
+/* La nota di un esercizio finito sta sotto all'ultima serie, e senza questo ci sta attaccata. */
+.session-note-done { margin-top: 18px; }
 /* La nota di una seduta finita: testo, non un campo. Il colore e' quello della pagina e non
    il grigio dell'etichetta sopra - sono due cose diverse e devono leggersi come tali. */
 .session-note-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
@@ -7747,17 +7749,10 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut2);
 }
 
-/* "Salvata", for the second or two after a note saves itself. Nothing else on the
-   page changes on blur, so without this the athlete has no way to know it worked. */
-.note-saved {
-  display: inline-block;
-  margin-top: 8px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
+/* "Nota salvata", per i due secondi dopo che una nota si e' salvata da sola: sulla pagina non
+   cambia nient'altro quando si esce dal campo, quindi senza questo non si saprebbe. Il disegno e'
+   quello dell'avviso in cima alla pagina, piu' sotto, insieme agli altri due: qui non resta niente,
+   perche' ogni riga che c'era la riscriveva quella. */
 
 /*
   ---------- "scheda salvata", "esercizio salvato" ----------
@@ -7817,6 +7812,14 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--ok);
   pointer-events: none;
   animation: saved-fade 4s ease-out forwards;
+  /* IN TONDO, con la sola iniziale maiuscola: "i testi del toast non devono essere [maiuscoli], ma
+     solo la prima lettera". Uno di questi tre arrivava da una regola piu' in su che lo faceva
+     condensato e tutto maiuscolo - NOTA SALVATA - mentre gli altri due erano una frase normale:
+     lo stesso avviso cambiava voce a seconda di chi lo mandava. Scritto qui e non lasciato
+     all'assenza di una regola, perche' l'assenza e' precisamente cio' che non aveva funzionato. */
+  font-family: var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
 }
 @keyframes saved-fade {
   0% { opacity: 0; transform: translateY(-8px); }

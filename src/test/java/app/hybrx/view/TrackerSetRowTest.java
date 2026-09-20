@@ -316,8 +316,11 @@ class TrackerSetRowTest {
                 .contains("name=\"note\"")
                 .contains("session-exercise-note")
                 .contains("data-autosave")
-                .as("la nota gia' scritta si continua a leggere, a seduta finita")
-                .contains("session-note-readonly");
+                .as("la nota gia' scritta si continua a leggere a seduta finita, e con la sua"
+                        + " etichetta sopra: nuda sotto alla tabella non si capiva cosa fosse")
+                .contains("session-note-done")
+                .contains("session-note-title")
+                .contains("session-note-text");
 
         assertThat(controller)
                 .as("l'endpoint della nota c'e', quello della serie no")
@@ -379,11 +382,13 @@ class TrackerSetRowTest {
                 .as("il ripiego senza script: il bottone resta nel markup")
                 .contains("type=\"submit\" data-autosave-fallback");
         assertThat(count(html, "data-autosave-fallback"))
-                .as("uno solo: quello dell'esercizio. Il salva della nota della seduta e' tornato"
-                        + " visibile - \"rimetti il tasto per salvare la nota\" - perche' una nota"
-                        + " si scrive, si rilegge e si corregge stando dentro al campo, e li'"
-                        + " l'unico modo di sapere che e' al sicuro sarebbe uscirne")
-                .isEqualTo(1);
+                .as("due: il salva delle serie e quello della nota dell'esercizio - \"non mi piace"
+                        + " il bottone salva nota\", quindi li' la conferma sta a destra"
+                        + " dell'etichetta e il bottone lo nasconde lo script. Il salva della nota"
+                        + " della SEDUTA resta invece visibile - \"rimetti il tasto per salvare la"
+                        + " nota\" - perche' quella si scrive, si rilegge e si corregge stando"
+                        + " dentro al campo")
+                .isEqualTo(2);
     }
 
     /**

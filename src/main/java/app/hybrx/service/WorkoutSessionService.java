@@ -496,27 +496,24 @@ public class WorkoutSessionService {
      * @return the comment, or empty when the exercise does not belong to this session
      */
     public Optional<GymCoachReply> requestExerciseFeedback(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        ExerciseFeedbackSnapshot snapshot = transactions.execute(status ->
+        String context = transactions.execute(status ->
                 sessions.findByIdAndUserId(sessionId, userId)
                         .flatMap(session -> session.exercise(exerciseLogId))
-                        .map(exercise -> exercise.hasDeviation()
-                                ? new ExerciseFeedbackSnapshot(true, coach.exerciseContext(exercise))
-                                : new ExerciseFeedbackSnapshot(false, null))
+                        .map(coach::exerciseContext)
                         .orElse(null));
-        if (snapshot == null) {
+        if (context == null) {
             return Optional.empty();
         }
-        if (!snapshot.hasDeviation()) {
-            return Optional.of(GymCoachReply.unavailable("gym.error.noDeviation"));
-        }
 
-        GymCoachReply reply = coach.exerciseFeedback(userId, snapshot.context());
+        GymCoachReply reply = coach.exerciseFeedback(userId, context);
         if (reply.isAnswered()) {
+            // Riletto e riconfrontato: fra la fotografia e la risposta l'atleta puo' aver spuntato
+            // un'altra serie, e scrivere sotto un esercizio un commento su numeri che non sono piu'
+            // quelli e' peggio che non averlo.
             transactions.executeWithoutResult(status ->
                     sessions.findByIdAndUserId(sessionId, userId)
                             .flatMap(session -> session.exercise(exerciseLogId))
-                            .filter(WorkoutExerciseLog::hasDeviation)
-                            .filter(exercise -> snapshot.context().equals(coach.exerciseContext(exercise)))
+                            .filter(exercise -> context.equals(coach.exerciseContext(exercise)))
                             .ifPresent(exercise -> exercise.recordFeedback(reply.safeHtml())));
         }
         return Optional.of(reply);
@@ -619,8 +616,6 @@ public class WorkoutSessionService {
         }
         return Optional.of(reply);
     }
-
-    private record ExerciseFeedbackSnapshot(boolean hasDeviation, String context) {}
 
     private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context) {
         static FinishSnapshot finished(String summary) {
