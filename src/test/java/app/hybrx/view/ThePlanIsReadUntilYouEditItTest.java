@@ -51,8 +51,7 @@ class ThePlanIsReadUntilYouEditItTest {
         assertThat(readCard)
                 .as("nomi, serie e note si leggono")
                 .contains("class=\"plan-read-name\"")
-                .contains("class=\"plan-read-grid plan-read-grid-one\"")
-                .contains("class=\"plan-read-grid plan-read-grid-all\"")
+                .contains("class=\"plan-read-grid\"")
                 .contains("class=\"plan-read-how\"")
                 .contains("data-plan-edit-open");
         assertThat(readCard)
@@ -62,26 +61,37 @@ class ThePlanIsReadUntilYouEditItTest {
     }
 
     /**
-     * Il recupero si legge sempre allo stesso modo, anche quando è uguale su tutte le serie.
+     * Ogni serie ha la sua riga, anche quando sono tutte uguali.
      *
-     * <p>Quando lo era, usciva dalla riga e diventava una pastiglia accanto al titolo — «REC 90S» —
-     * cioè un numero senza etichetta, in un posto diverso da quello dove si leggono gli altri due:
-     * <i>"quando hanno lo stesso recupero comunque deve essere esplicito"</i>. Adesso le due forme,
-     * la riga collassata e la tabella, hanno le stesse quattro colonne.
+     * <p>Per un giro le serie identiche si collassavano in una riga sola con davanti un «4×»: la
+     * forma normale di una scheda è quattro serie uguali, e stamparle una per una sembrava ripetere
+     * quattro volte la stessa cosa. Non lo è — <i>"ogni serie deve essere esplicita anche se sono
+     * uguali"</i>: una scheda si legge mentre la si esegue, e lì la quarta riga non è una
+     * ripetizione della prima, è la quarta serie, quella che manca da fare.
+     *
+     * <p>E il recupero ha la sua colonna come gli altri due. Era una pastiglia accanto al titolo
+     * quando valeva per tutte — un numero senza etichetta, in un posto diverso da quello dove si
+     * leggono gli altri: <i>"quando hanno lo stesso recupero comunque deve essere esplicito"</i>.
      */
     @Test
-    @DisplayName("il recupero ha la sua colonna in tutte e due le forme")
-    void theRestIsAlwaysAColumn() throws IOException {
+    @DisplayName("una riga per serie, con le quattro colonne, e nessun ramo che ne salta")
+    void everySetGetsItsOwnRow() throws IOException {
         String markup = withoutComments(read(BUILDER));
         int card = markup.indexOf("class=\"card plan-read\"");
         String readCard = markup.substring(card, markup.indexOf("data-plan-edit-dialog"));
 
-        assertThat(readCard.split("#\\{plan\\.read\\.restShort\\}", -1).length - 1)
-                .as("una volta nella riga collassata e una nella tabella")
-                .isEqualTo(2);
         assertThat(readCard)
-                .as("la pastiglia accanto al titolo non c'e' piu': direbbe lo stesso numero due"
-                        + " volte, ed e' l'unica delle due che non ha un'etichetta")
+                .as("una tabella sola, un ciclo su tutte le serie")
+                .contains("th:each=\"set : ${exercise.sets()}\"")
+                .contains("#{plan.field.repsShort}")
+                .contains("#{plan.field.weight}")
+                .contains("#{plan.read.restShort}");
+        assertThat(readCard)
+                .as("niente moltiplicatore e niente forma breve: erano il modo di NON dirle tutte")
+                .doesNotContain("plan-read-times")
+                .doesNotContain("hasUniformSets");
+        assertThat(readCard)
+                .as("e nessuna pastiglia del recupero accanto al titolo")
                 .doesNotContain("plan-read-rest");
     }
 

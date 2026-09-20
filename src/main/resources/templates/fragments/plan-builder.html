@@ -232,18 +232,13 @@
           Erano i numeri di ogni serie in fila: "1 8 90s 2 8 90s 3 8 90s 4 8 90s". Quattro volte le
           stesse tre cifre, nessuna delle quali diceva di essere ripetizioni, carico o recupero.
 
-          Adesso le colonne hanno un nome e la riga si collassa: quando ripetizioni e carico sono
-          uguali su tutte le serie - che e' la forma normale di una scheda - resta una riga con
-          davanti il moltiplicatore, "4x 8 60", e il recupero passa nella pastiglia accanto al
-          titolo perche' vale per tutte. Quando invece cambiano, e allora c'e' davvero qualcosa da
-          leggere serie per serie, la tabella si apre e il recupero torna a essere una colonna.
+          Adesso le colonne hanno un nome - ripetizioni, carico, recupero - e ogni serie ha la sua
+          riga, anche quando sono tutte uguali: "ogni serie deve essere esplicita anche se sono
+          uguali". Una scheda si legge mentre la si esegue, e li' la quarta riga non e' una
+          ripetizione della prima: e' la quarta serie, quella che manca da fare.
 
           La nota sta dietro a "come si esegue": si legge una volta, il giorno che la scheda arriva,
           e poi occuperebbe meta' della riga per mesi.
-
-          La regola sta in Java (PlanExerciseView.hasUniformSets) e non in due th:if incrociati qui
-          dentro: e' la stessa domanda che si fanno gia' describeSets e uniformRestSeconds, e la
-          terza copia sarebbe quella che un giorno risponde diverso.
         */-->
         <ol class="plan-read-list" th:unless="${plan.exercises().isEmpty()}">
             <li class="plan-read-item" th:each="exercise, ex : ${plan.exercises()}">
@@ -254,43 +249,25 @@
                 </span>
 
                 <!--/*
-                  Le serie uguali: una riga sola, con il moltiplicatore in accento.
+                  ---------- una riga per serie, sempre ----------
 
-                  IL RECUPERO C'E' ANCHE QUI, con la sua colonna: "quando hanno lo stesso recupero
-                  comunque deve essere esplicito". Prima, quando era uguale su tutte, usciva dalla
-                  riga e diventava una pastiglia accanto al titolo - "REC 90S" - cioe' un numero
-                  senza etichetta in un posto diverso da quello dove si leggono gli altri due. La
-                  pastiglia non c'e' piu': cosi' le due forme, la riga sola e la tabella, hanno le
-                  stesse quattro colonne e il recupero si legge sempre allo stesso modo.
+                  Per un giro le serie identiche si collassavano in una riga sola con davanti un
+                  "4×": la forma normale di una scheda e' quattro serie uguali, e stamparle una per
+                  una sembrava ripetere quattro volte la stessa cosa. Non lo e': "ogni serie deve
+                  essere esplicita anche se sono uguali". Una scheda si legge mentre la si esegue,
+                  e li' la quarta riga non e' una ripetizione - e' la quarta serie, quella che manca
+                  da fare.
+
+                  Quindi niente moltiplicatore e niente ramo alternativo: una tabella sola, con le
+                  sue quattro colonne, per qualunque esercizio.
                 */-->
-                <span class="plan-read-grid plan-read-grid-one"
-                      th:if="${exercise.hasUniformSets()}">
-                    <span class="plan-read-lbl"></span>
-                    <span class="plan-read-lbl" th:text="#{plan.field.repsShort}">Rip</span>
-                    <span class="plan-read-lbl"
-                          th:text="${exercise.uniformWeightKg() != null}
-                                   ? #{plan.field.weight} : #{plan.read.load}">Kg</span>
-                    <span class="plan-read-lbl" th:text="#{plan.read.restShort}">Rec</span>
-                    <span class="plan-read-times"
-                          th:text="${exercise.sets().size()} + '×'">4×</span>
-                    <span class="plan-read-value" th:text="${exercise.sets().get(0).reps()}">8</span>
-                    <span class="plan-read-value"
-                          th:text="${exercise.uniformWeightKg() != null}
-                                   ? ${exercise.uniformWeightKg()} : #{plan.read.bodyweight}">60</span>
-                    <!--/* Recupero uguale su tutte: il numero. Uguale a "non ce n'e' nessuno" non
-                         e' la stessa cosa, quindi li' resta il trattino. */-->
-                    <span class="plan-read-value"
-                          th:text="${exercise.uniformRestSeconds() != null}
-                                   ? ${exercise.uniformRestSeconds()} + 's' : '—'">90s</span>
-                </span>
-
-                <!--/* Le serie diverse: la tabella, recupero compreso. */-->
-                <span class="plan-read-grid plan-read-grid-all"
-                      th:unless="${exercise.hasUniformSets() or exercise.sets().isEmpty()}">
+                <span class="plan-read-grid" th:unless="${exercise.sets().isEmpty()}">
                     <span class="plan-read-lbl"></span>
                     <span class="plan-read-lbl" th:text="#{plan.field.repsShort}">Rip</span>
                     <span class="plan-read-lbl" th:text="#{plan.field.weight}">Kg</span>
                     <span class="plan-read-lbl" th:text="#{plan.read.restShort}">Rec</span>
+                    <!--/* Il trattino dove il valore non c'e': una cella vuota in una colonna di
+                         numeri si legge come un errore di disegno, non come "niente". */-->
                     <th:block th:each="set : ${exercise.sets()}">
                         <span class="plan-read-n" th:text="${set.position()}">1</span>
                         <span class="plan-read-value" th:text="${set.reps()} ?: '—'">8</span>

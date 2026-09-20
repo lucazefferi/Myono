@@ -10083,17 +10083,18 @@ Scelta guardando tre alternative renderizzate — una riga riassunta, la tabella
 le pastiglie — e poi un ibrido delle ultime due, che è quello che è stato implementato:
 
 - **Le colonne hanno un nome** (RIP / KG / REC), che è la cosa che rendeva giusta la tabella.
-- **Quattro serie identiche sono una riga sola**, con davanti il moltiplicatore `4×` in accento.
-  È la forma normale di una scheda — nove su dieci sono ripetizioni e carico uguali — e stamparle
-  una per una vuol dire quattro righe che dicono la stessa cosa.
-- **Quando cambiano, la tabella si apre.** Una piramide ha davvero qualcosa da dire riga per riga,
-  e lì la colonna REC torna dentro.
-- **Il recupero ha la sua colonna, sempre.** Per un giro, quando era uguale su tutte, usciva dalla
-  riga e diventava una pastiglia accanto al titolo — «REC 90S» — cioè un numero senza etichetta, in
-  un posto diverso da quello dove si leggono gli altri due: *"quando hanno lo stesso recupero
-  comunque deve essere esplicito"*. Adesso le due forme, la riga collassata e la tabella, hanno le
-  stesse quattro colonne, e la pastiglia non c'è più: direbbe lo stesso numero due volte, ed era
-  l'unica delle due volte senza etichetta.
+- **Ogni serie ha la sua riga, anche quando sono tutte uguali.** Per un giro si collassavano in una
+  riga sola con davanti un `4×`, perché la forma normale di una scheda è quattro serie identiche e
+  stamparle una per una sembrava ripetere quattro volte la stessa cosa. Non lo è: *"ogni serie deve
+  essere esplicita anche se sono uguali"*. Una scheda si legge **mentre la si esegue**, e lì la
+  quarta riga non è una ripetizione della prima — è la quarta serie, quella che manca da fare. La
+  forma breve era il modo di non dirle tutte.
+- **Il recupero ha la sua colonna come gli altri due.** Anche lui, quando valeva per tutte, era
+  uscito dalla riga per diventare una pastiglia accanto al titolo — «REC 90S» — cioè un numero senza
+  etichetta, in un posto diverso da quello dove si leggono gli altri: *"quando hanno lo stesso
+  recupero comunque deve essere esplicito"*.
+- **Il trattino dove il valore non c'è.** Una cella vuota in una colonna di numeri si legge come un
+  errore di disegno, non come «niente».
 - **La nota sta dietro a «Come si esegue»**: si legge una volta, il giorno che la scheda arriva, e
   poi occuperebbe metà della riga per mesi.
 
@@ -10103,18 +10104,10 @@ un filetto in accento sul fianco sinistro della riga e il `4×`. Un bordo intero
 fatto quattro riquadri che gridano; un filetto da tre pixel dice «questa è una riga di questa
 applicazione» e lascia il resto tranquillo.
 
-**La regola del collasso sta in Java**, non in due `th:if` incrociati dentro al template: è la
-stessa domanda che si fanno già `describeSets` e `uniformRestSeconds`, e la terza copia sarebbe
-quella che un giorno risponde diverso. `hasUniformSets()` e `uniformWeightKg()` stanno accanto a
-loro, e `FourEqualSetsAreOneLineTest` le prova sul caso che le ha rese necessarie.
-
-**Il carico si confronta con `compareTo` e non con `equals`:** 60 e 60.0 sono lo stesso carico e due
-`BigDecimal` diversi, e la colonna arriva da un `NUMERIC(6,2)`. Con `equals` la riga che deve
-collassare resterebbe aperta per una cifra decimale che nessuno ha scritto.
-
-**Il corpo libero conta come uniforme**, e la colonna cambia nome: non è un carico mancante, è un
-carico che non c'è per tutte. Una cella vuota o uno zero direbbero un'altra cosa.
-
-**Non fatto:** le ripetizioni uguali con i carichi che salgono (8-8-8-8 a 50, 55, 60, 65) restano in
-tabella. Si potrebbero scrivere `4× · 8 · 50→65`, ma quella freccia è una convenzione da imparare, e
-una riga che va letta due volte non è più corta di quattro che si leggono a colpo d'occhio.
+**Il collasso è stato scritto e poi tolto**, e vale la pena dire perché invece di far sparire il
+giro: `hasUniformSets()` e `uniformWeightKg()` erano due metodi giusti — confrontavano perfino i
+carichi con `compareTo` e non con `equals`, perché 60 e 60.0 sono lo stesso carico e due
+`BigDecimal` diversi su una colonna `NUMERIC(6,2)`. Erano giusti e rispondevano alla domanda
+sbagliata: «queste serie dicono la stessa cosa?» invece di «questa lista serve a leggere o a
+eseguire?». Sono usciti con il loro test, perché un metodo che non chiama nessuno è la prossima cosa
+che qualcuno riusa per sbaglio.

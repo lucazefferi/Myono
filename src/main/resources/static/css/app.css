@@ -6584,15 +6584,13 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    deve attraversare il vuoto per mettere insieme una serie. */
 .plan-read-grid {
   display: grid;
+  grid-template-columns: auto auto auto auto;
   gap: 2px 16px;
   justify-content: start;
   padding-left: 31px;
   font-size: 14px;
   color: var(--ink);
 }
-/* Quattro colonne come la tabella: la riga collassata dice le stesse cose, il recupero compreso. */
-.plan-read-grid-one { grid-template-columns: auto auto auto auto; }
-.plan-read-grid-all { grid-template-columns: auto auto auto auto; }
 .plan-read-lbl {
   font-family: var(--cond);
   font-size: 10.5px;
@@ -6600,13 +6598,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   letter-spacing: .7px;
   text-transform: uppercase;
   color: var(--mut2);
-}
-/* "4×": il numero che conta di piu' della riga, ed e' anche quello che dice perche' la riga e'
-   una sola. In accento, come tutto cio' che questa interfaccia vuole far notare. */
-.plan-read-times {
-  color: var(--accent-text);
-  font-size: 14px;
-  font-weight: 750;
 }
 .plan-read-n {
   align-self: center;
