@@ -81,14 +81,18 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
-     * <b>Sulla riga del nome c'è solo il numero.</b> <i>"Il trend nei titoli deve avere solo il
-     * numero tipo 8,5 kg, non la riga gialla, altrimenti i titoli lunghi vanno troppo a capo, e
-     * questa regola vale ovunque."</i> La miniatura era larga ottantaquattro pixel e li toglieva al
-     * nome; la curva sta nel foglio, dove si guarda davvero.
+     * <b>Sulla riga del nome non c'è niente del trend.</b> C'è stata una miniatura della curva, poi
+     * il solo scarto in cifre, e tutti e due mandavano a capo i titoli lunghi — <i>"togli il numero
+     * di fianco ai titoli e lascia solo trend, apribile e chiudibile, ovunque ci sia un riferimento
+     * all'esercizio: storico, modifica, esegui scheda"</i>. Riportato con «+138,5 KG» accanto a
+     * «Distensioni sopra la testa con manubri», su due righe lo stesso.
+     *
+     * <p>Una riga di titolo dice il nome dell'esercizio e nient'altro; l'andamento sta dietro alla
+     * voce in fondo alla carta, che si apre quando lo si vuole vedere.
      */
     @Test
-    @DisplayName("nel titolo c'e' lo scarto e basta, niente curva")
-    void onlyTheNumberSitsOnTheNameRow() {
+    @DisplayName("nel titolo non c'e' niente del trend: ne' curva ne' numero")
+    void theNameRowCarriesNothingOfTheTrend() {
         String html = card(true);
         // La testa della CARTA dell'esercizio: la pagina ne ha altre - la piega "quando si e'
         // svolto" e' un <summary> pure lei, e viene prima.
@@ -97,12 +101,16 @@ class TheLoadTrendOpensFromTheCardTest {
                 html.indexOf("</summary>", carta));
 
         assertThat(testa)
-                .as("lo scarto, sulla riga del nome")
-                .contains("class=\"session-trend\"")
-                .contains("+10 kg")
+                .as("niente cifra accanto al nome")
+                .doesNotContain("trend-delta")
+                .doesNotContain("+10 kg")
                 .as("e nessun disegno che rubi spazio al nome")
                 .doesNotContain("<svg")
                 .doesNotContain("trend-line");
+
+        assertThat(html)
+                .as("ma la voce che apre il foglio c'e', in fondo alla carta")
+                .contains("session-trend-entry");
     }
 
     /**
@@ -121,7 +129,7 @@ class TheLoadTrendOpensFromTheCardTest {
         assertThat(html)
                 .as("la voce c'e' comunque")
                 .contains("session-trend-entry")
-                .as("e senza andamento non c'e' nemmeno il numero")
+                .as("e il titolo non porta numeri in nessun caso")
                 .doesNotContain("trend-delta");
     }
 
@@ -225,24 +233,28 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
-     * <b>E nel titolo della scheda in lettura c'è lo scarto, non la curva.</b> <i>"Il trend nei
-     * titoli deve avere solo il numero tipo 8,5 kg, non la riga gialla, altrimenti i titoli lunghi
-     * vanno troppo a capo, e questa regola vale ovunque"</i> — quindi vale anche qui, dove i nomi
-     * degli esercizi sono gli stessi e lo spazio è lo stesso.
+     * <b>E la voce c'è anche nella scheda in lettura</b>, che è la terza delle schermate dove un
+     * esercizio compare: <i>"ovunque ci sia un riferimento all'esercizio, storico, modifica, in
+     * esegui scheda"</i>. Qui c'era il solo scarto accanto al nome, ed è andato via con gli altri.
      */
     @Test
-    @DisplayName("nel titolo della scheda c'e' lo scarto e basta, niente curva")
-    void onlyTheNumberSitsOnThePlanNameRow() {
+    @DisplayName("la scheda in lettura ha la voce, e il titolo non ha numeri")
+    void thePlanReadRowHasTheEntryAndNoNumber() {
         String html = scheda();
 
         int riga = html.indexOf("plan-read-name");
-        String testa = html.substring(riga, html.indexOf("</span>", html.indexOf("session-trend", riga)));
+        String testa = html.substring(riga, html.indexOf("plan-read-grid", riga));
         assertThat(testa)
-                .as("lo scarto, sulla riga del nome")
-                .contains("+10 kg")
-                .as("e nessun disegno che rubi spazio al nome")
-                .doesNotContain("<svg")
-                .doesNotContain("trend-line");
+                .as("niente cifra accanto al nome")
+                .doesNotContain("trend-delta")
+                .doesNotContain("+10 kg")
+                .doesNotContain("<svg");
+
+        int voce = html.indexOf("plan-read-trend");
+        assertThat(voce).as("e la voce che apre il foglio c'e'").isGreaterThan(0);
+        assertThat(html.substring(voce, html.indexOf("</button>", voce)))
+                .contains("/trend\"")
+                .contains("hx-target=\"#trend-slot\"");
     }
 
     private static String scheda() {
@@ -256,6 +268,42 @@ class TheLoadTrendOpensFromTheCardTest {
                     Instant.parse("2026-09-20T17:00:00Z")));
             ctx.setVariable("trends", Map.of(ESERCIZIO, trend(false)));
         });
+    }
+
+    /**
+     * <b>Il riquadro che consiglia di caricare dice anche di chi è la decisione.</b> <i>"Cosa
+     * importante: ci deve essere un disclaimer che non ci prendiamo la responsabilità se ti fai
+     * male aumentando di peso."</i>
+     *
+     * <p>Sotto i due bottoni e dentro al riquadro, non in fondo alla pagina né in una pagina di
+     * condizioni: è il momento in cui si sceglie se caricare, ed è l'unico posto in cui la frase
+     * cambia qualcosa. La prova è qui e non solo sul testo, perché un avviso che esiste nel fascicolo
+     * dei testi e non sullo schermo è esattamente il tipo di avviso che non c'è.
+     */
+    @Test
+    @DisplayName("il consiglio di salire porta l'avviso, dentro al riquadro")
+    void theRaiseCarriesItsDisclaimer() {
+        String tracker = leggi("src/main/resources/templates/fragments/workout-tracker.html")
+                .replaceAll("(?s)<!--.*?-->", "");
+
+        int riquadro = tracker.indexOf("class=\"coach-raise-ask\"");
+        assertThat(riquadro).as("il riquadro c'e'").isGreaterThan(0);
+        String box = tracker.substring(riquadro,
+                tracker.indexOf("</div>", tracker.indexOf("coach-raise-ask-buttons", riquadro)));
+
+        assertThat(tracker.substring(riquadro, riquadro + 2200))
+                .as("l'avviso sta dentro al riquadro, dopo i due bottoni")
+                .contains("coach-raise-disclaimer")
+                .contains("#{session.raise.disclaimer}");
+        assertThat(box)
+                .as("e i due bottoni restano quello che sono")
+                .contains("session.raise.confirm")
+                .contains("session.raise.decline");
+
+        assertThat(leggi("src/main/resources/messages_it.properties"))
+                .as("e dice che la responsabilita' non e' dell'applicazione")
+                .contains("session.raise.disclaimer=")
+                .contains("Hybrx non risponde di infortuni");
     }
 
     private static String leggi(String percorso) {

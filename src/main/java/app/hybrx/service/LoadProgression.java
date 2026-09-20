@@ -56,6 +56,35 @@ public class LoadProgression {
     /** Il suggerimento più piccolo che valga la pena fare; sotto, diventa questo. */
     private static final BigDecimal MIN_STEP = new BigDecimal("0.5");
 
+    /**
+     * Il salto più grande che questa regola possa suggerire, qualunque cosa dicano i numeri.
+     *
+     * <p><b>Segnalato in produzione:</b> <i>"come fa a consigliare di aumentare 138 kg... in base a
+     * cosa sceglie il peso?"</i>, con lo schermo che diceva <i>"il coach consiglia di salire di
+     * 138,5 kg qui, dalle tue volte precedenti"</i> su distensioni sopra la testa con manubri.
+     *
+     * <p>Il passo era la mediana dei salti già fatti <b>e nient'altro</b>: nessun tetto, in nessun
+     * punto. Bastava che due sedute dello stesso esercizio portassero carichi lontanissimi — un
+     * numero battuto male, una prova, un cambio di attrezzo — perché quella distanza diventasse «il
+     * passo abituale dell'atleta» e ci restasse, perché la mediana la ricalcola ogni volta sugli
+     * stessi dati.
+     *
+     * <p>Cinque chili e non di più: in una progressione lineare il salto più grande che abbia senso
+     * è cinque chili sulla parte bassa e due e mezzo sull'alta, ed è il numero che un allenatore
+     * scriverebbe. Sotto c'è anche il tetto relativo qui accanto, perché cinque chili su un carico
+     * da venti sono un quarto del bilanciere.
+     */
+    private static final BigDecimal MAX_STEP = new BigDecimal("5");
+
+    /**
+     * E mai più di un decimo del carico appena sollevato.
+     *
+     * <p>Il tetto assoluto da solo non basta: cinque chili sono un passo ragionevole su cento e un
+     * salto del venticinque per cento su venti. Il tetto che conta è sempre il più stretto dei due,
+     * perché un incremento è una frazione di quello che si sta già facendo.
+     */
+    private static final BigDecimal MAX_FRACTION = new BigDecimal("0.10");
+
     /** I suggerimenti si arrotondano a questo, il passo più piccolo che i dischi consentono. */
     private static final BigDecimal ROUND_TO = new BigDecimal("0.5");
 
@@ -138,35 +167,66 @@ public class LoadProgression {
         if (!last.allPlannedRepsDone()) {
             return null;
         }
-        return habitualJump(jumps(runs));
+        return capped(habitualJump(jumps(runs)), last.load());
     }
 
-    /** I salti di carico che l'atleta ha fatto davvero, nell'ordine in cui li ha fatti. */
+    /**
+     * Il salto più grande che si possa suggerire sopra un carico, e il consiglio ridotto a quello.
+     *
+     * <p>Il tetto è il <b>più stretto</b> fra i due: cinque chili, e un decimo del carico appena
+     * sollevato. Sotto resta il minimo, perché un consiglio di alzare meno di mezzo chilo non è un
+     * consiglio — mezzo chilo è il disco più piccolo che esista in palestra.
+     *
+     * <p>Sta qui e non nel servizio che chiama: il tetto <b>è</b> parte della regola, e un tetto
+     * scritto nel chiamante è un tetto che il secondo chiamante non avrà.
+     */
+    private static BigDecimal capped(BigDecimal step, BigDecimal load) {
+        BigDecimal ceiling = MAX_STEP.min(load.multiply(MAX_FRACTION));
+        BigDecimal allowed = step.min(ceiling);
+        BigDecimal rounded = allowed.divide(ROUND_TO, 0, RoundingMode.HALF_UP).multiply(ROUND_TO);
+        return rounded.compareTo(MIN_STEP) < 0 ? MIN_STEP : rounded;
+    }
+
+    /**
+     * I salti di carico che l'atleta ha fatto davvero, nell'ordine in cui li ha fatti.
+     *
+     * <p><b>Un salto oltre il tetto non è un salto</b> e non insegna niente alla mediana: è un
+     * numero battuto male, una prova, o l'esercizio che ha cambiato attrezzo sotto lo stesso nome.
+     * Contarlo vorrebbe dire lasciare che una riga sbagliata decida il passo di tutte le volte
+     * successive — che è esattamente come «salire di 138,5 kg» è finito su uno schermo.
+     */
     private static List<BigDecimal> jumps(List<Run> runs) {
         List<BigDecimal> jumps = new ArrayList<>();
         for (int i = 1; i < runs.size(); i++) {
             BigDecimal before = runs.get(i - 1).load();
             BigDecimal now = runs.get(i).load();
-            if (now.compareTo(before) > 0) {
-                jumps.add(now.subtract(before));
+            if (now.compareTo(before) <= 0) {
+                continue;
+            }
+            BigDecimal jump = now.subtract(before);
+            if (jump.compareTo(MAX_STEP.min(now.multiply(MAX_FRACTION))) <= 0) {
+                jumps.add(jump);
             }
         }
         return jumps;
     }
 
     /**
-     * Il passo abituale dell'atleta: la mediana dei salti che ha già fatto, arrotondata.
+     * Il passo abituale dell'atleta: la mediana dei salti che ha già fatto.
      *
      * <p>Senza nessun salto alle spalle — la prima volta che un esercizio chiude tutte le
-     * ripetizioni — si usa il passo predefinito: due chili e mezzo, che è il disco più comune.
+     * ripetizioni, o quando gli unici salti registrati erano fuori scala — si usa il passo
+     * predefinito: due chili e mezzo, che è il disco più comune.
+     *
+     * <p>Non arrotonda e non limita: lo fa {@link #capped}, che è l'unico punto da cui un numero
+     * esce verso l'atleta. Due posti che arrotondano sono due posti che possono smettere di essere
+     * d'accordo.
      */
     private BigDecimal habitualJump(List<BigDecimal> jumps) {
         if (jumps.isEmpty()) {
             return DEFAULT_STEP;
         }
         List<BigDecimal> sorted = jumps.stream().sorted().toList();
-        BigDecimal median = sorted.get(sorted.size() / 2);
-        BigDecimal rounded = median.divide(ROUND_TO, 0, RoundingMode.HALF_UP).multiply(ROUND_TO);
-        return rounded.compareTo(MIN_STEP) < 0 ? MIN_STEP : rounded;
+        return sorted.get(sorted.size() / 2);
     }
 }

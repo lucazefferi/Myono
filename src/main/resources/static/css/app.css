@@ -10664,6 +10664,15 @@ body.is-dragging-session * {
   border-radius: 0 0 14px 14px;
   background: var(--accent-soft);
 }
+/* La stessa riga in fondo all'allenamento, con la sua etichetta sopra.
+
+   L'etichetta c'e' perche' li' la riga non segue nessun consiglio: sulla home sta sotto al commento
+   della giornata e si capisce a cosa risponde, qui sta in fondo a una seduta finita e senza una
+   parola sarebbe una barra di ricerca. .microlbl e' l'etichetta di casa - maiuscoletto condensato -
+   la stessa che porta la nota della sessione due carte piu' su. */
+.session-ask { margin-top: 24px; }
+.session-ask .box-chat-ask { margin-top: 8px; }
+
 .box-chat-ask-input {
   flex: 1 1 auto;
   min-width: 0;
@@ -12367,13 +12376,6 @@ h3.session-exercise-name {
    quando serve, e con una cella che compare e sparisce l'automatico mette quello che resta dove
    capita. */
 .session-exercise > summary > h3 { grid-column: 1; grid-row: 1; }
-/* La miniatura dei carichi fra il nome e il segno della piega: "aggiungi per ogni esercizio una
-   voce trend carichi", sulla riga del nome, dove si vede scorrendo senza aprire niente. */
-.session-exercise > summary > .session-trend {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-}
 .session-exercise > summary > .session-detail-mark {
   grid-column: 3;
   grid-row: 1;
@@ -12450,14 +12452,10 @@ h3.session-exercise-name {
    distinguere due linee, e qui il titolo dice gia' cosa si sta guardando. Il verde e il rosso
    dello scarto sono gli stessi che l'applicazione usa per "bene" e "attenzione" dappertutto.
    ---------------------------------------------------------------------------- */
-/* Sulla riga del nome resta il solo numero: "il trend nei titoli deve avere solo il numero, non
-   la riga gialla, altrimenti i titoli lunghi vanno troppo a capo". La miniatura toglieva
-   ottantaquattro pixel al nome per dire meno della cifra che le stava accanto. */
-.session-trend {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-}
+/* NIENTE TREND SULLA RIGA DEL NOME. C'e' stata una miniatura, poi il solo scarto in cifre, e
+   tutti e due mandavano a capo i titoli lunghi: "togli il numero di fianco ai titoli e lascia solo
+   trend, apribile e chiudibile". Una riga di titolo dice il nome dell'esercizio e nient'altro;
+   l'andamento sta dietro alla voce in fondo alla carta, in tutte e tre le schermate. */
 /* La curva: due pixel, estremi e giunti arrotondati. La stessa su miniatura e grafico grande, cosi'
    il disegno piccolo e quello grande si riconoscono come la stessa cosa. */
 .trend-line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -12520,8 +12518,26 @@ h3.session-exercise-name {
   text-align: left;
 }
 .plan-builder-exercise button.plan-trend-entry .microlbl { margin: 0; }
-/* Nella scheda in lettura la miniatura sta in fondo alla riga del nome. */
-.plan-read-top > .session-trend { margin-left: auto; }
+/* La voce in fondo all'esercizio della scheda in lettura. Il selettore porta l'antenato e non solo
+   la classe: button[class] da' a ogni bottone con una classe la faccia metallica e vale 0-1-1,
+   tanto quanto button.plan-read-trend, e a parita' vince la regola che viene dopo - che e' quella,
+   mille righe piu' in giu'. */
+.plan-read-item button.plan-read-trend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 11px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+}
+.plan-read-item button.plan-read-trend .microlbl { margin: 0; }
 
 /* Il corpo del foglio prende i sedici pixel di lato che nel check-up ogni pezzo si mette da se':
    li' l'intestazione e la barra di avanzamento hanno la loro regola, e cio' che non ce l'ha resta
@@ -12628,6 +12644,17 @@ h3.session-exercise-name {
 .coach-raise-ask-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .coach-raise-ask-buttons form { flex: 1 1 auto; display: flex; }
 .coach-raise-ask-buttons .btn { width: 100%; }
+/* L'avviso sotto ai due bottoni: piccolo, perche' e' una condizione e non una seconda domanda -
+   un secondo blocco di testo grande quanto il primo farebbe leggere meno tutti e due. Resta dentro
+   al riquadro giallo, dove si decide se caricare: "ci deve essere un disclaimer che non ci
+   prendiamo la responsabilita' se ti fai male aumentando di peso", e un avviso fuori dal momento
+   della scelta e' un avviso che si legge dopo. */
+.coach-raise-disclaimer {
+  margin: 10px 0 0;
+  color: var(--mut);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; }
 
 /* ---------- inserimento manuale di un'attività ----------

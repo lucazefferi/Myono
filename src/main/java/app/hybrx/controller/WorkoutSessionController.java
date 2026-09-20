@@ -302,6 +302,27 @@ public class WorkoutSessionController {
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
+    /**
+     * L'atleta tiene il carico precedente: ogni serie torna giù del passo e il segno sparisce,
+     * perché nessun aumento è avvenuto.
+     *
+     * <p><b>Questo metodo non c'era, e il bottone lo chiamava lo stesso</b> — <i>"e il tasto tieni
+     * il precedente non funziona"</i>. Il modulo postava a {@code /raise/decline}, che non era
+     * mappato da nessuna parte: la richiesta tornava 404, e HTMX su una risposta che non è 2xx non
+     * scambia niente. Nessun errore, nessun movimento, la pagina identica a prima — la forma di
+     * guasto più silenziosa che questa applicazione abbia, già scritta in {@code CLAUDE.md}.
+     *
+     * <p>Il servizio invece c'era, completo e con la sua prova: {@code declineRaise} riportava giù
+     * le serie e cancellava il segno, e non lo chiamava nessuno. È la regola dei doppioni vista
+     * dall'altro lato — codice morto che sembra vivo perché la schermata lo nomina.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/raise/decline")
+    public String declineRaise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.declineRaise(currentUser.get().id(), sessionId, exerciseId);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
 
     /**
      * "Chiedi al coach": one cached comment on this exercise's deviations.

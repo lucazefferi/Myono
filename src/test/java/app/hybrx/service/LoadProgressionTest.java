@@ -109,6 +109,70 @@ class LoadProgressionTest {
     }
 
     /**
+     * <b>Il caso che è finito su uno schermo.</b> <i>"Come fa a consigliare di aumentare 138 kg...
+     * in base a cosa sceglie il peso?"</i> — sopra a distensioni con manubri, con scritto <i>"il
+     * coach consiglia di salire di 138,5 kg qui, dalle tue volte precedenti"</i>.
+     *
+     * <p>Il passo era la mediana dei salti già fatti e nient'altro: nessun tetto, in nessun punto.
+     * Due sedute con carichi lontanissimi — un numero battuto male, una prova, un cambio di attrezzo
+     * sotto lo stesso nome — e quella distanza diventava «il passo abituale dell'atleta», per
+     * sempre, perché la mediana la si ricalcola ogni volta sugli stessi dati.
+     */
+    @Test
+    @DisplayName("un salto assurdo nella storia non diventa il passo abituale")
+    void anAbsurdJumpInTheHistoryIsNotAHabit() {
+        var due = verdetto(run("9", true), run("147.5", true), run("288.5", true));
+
+        // Due e mezzo, non cinque: nessuno dei due salti e' in scala, quindi la mediana resta senza
+        // niente da cui imparare e si torna al passo predefinito. Il tetto poi non ha nemmeno da
+        // mordere - ed e' la risposta giusta, perche' di quella storia non si puo' dedurre nessuna
+        // abitudine.
+        assertThat(due.get(bench))
+                .as("mai 138,5: quei salti non sono passi, e non insegnano niente alla mediana")
+                .isEqualByComparingTo(LoadProgression.DEFAULT_STEP);
+    }
+
+    /**
+     * <b>Il tetto è il più stretto fra i due</b>, e su un carico piccolo quello che morde è il
+     * relativo: cinque chili sono un passo ragionevole su cento e un salto del venticinque per
+     * cento su venti.
+     */
+    @Test
+    @DisplayName("su un carico piccolo il tetto e' un decimo del carico, non i cinque chili")
+    void onALightLoadTheCapIsRelative() {
+        // Salti da 10 kg su carichi da 20: fuori scala per quel carico, quindi la mediana non li
+        // impara e resta il passo predefinito - che a sua volta passa sotto il tetto relativo.
+        var due = verdetto(run("20", true), run("20", true));
+
+        assertThat(due.get(bench))
+                .as("due chili: un decimo di venti, non i due e mezzo predefiniti")
+                .isEqualByComparingTo("2");
+    }
+
+    /**
+     * <b>E il minimo resta il minimo.</b> Un decimo di tre chili è trecento grammi, che non è un
+     * consiglio: mezzo chilo è il disco più piccolo che esista in palestra, e sotto quello non si
+     * può salire nemmeno volendo.
+     */
+    @Test
+    @DisplayName("sotto il mezzo chilo il consiglio resta mezzo chilo")
+    void theFloorHolds() {
+        assertThat(verdetto(run("3", true)).get(bench)).isEqualByComparingTo("0.5");
+    }
+
+    /**
+     * <b>Un salto normale resta quello dell'atleta.</b> Il tetto serve a fermare l'assurdo, non a
+     * sostituire l'abitudine: chi sale di un chilo alla volta continua a salire di un chilo.
+     */
+    @Test
+    @DisplayName("il tetto non tocca chi sale poco alla volta")
+    void theCapLeavesSmallStepsAlone() {
+        var due = verdetto(run("60", true), run("61", true), run("62", true));
+
+        assertThat(due.get(bench)).isEqualByComparingTo("1");
+    }
+
+    /**
      * <b>Il veto del check-up.</b> Stanco o indolenzito vuol dire nessun consiglio, per nessun
      * esercizio: è il caso in cui si carica un disco in più «perché lo dice l'applicazione».
      */

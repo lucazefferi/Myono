@@ -254,17 +254,6 @@
                     <span class="plan-read-index" aria-hidden="true"
                           th:text="${ex.count}">1</span>
                     <span class="plan-read-name" th:text="${exercise.name()}">Panca piana</span>
-                    <!--/* Solo il numero, non la curva: "il trend nei titoli deve avere solo
-                         il numero, non la riga gialla, altrimenti i titoli lunghi vanno troppo a
-                         capo". La curva sta nel foglio che si apre dalla carta. */-->
-                    <span class="session-trend" aria-hidden="true"
-                          th:if="${trends != null and trends[exercise.id()] != null}"
-                          th:with="trend=${trends[exercise.id()]}">
-                        <span class="trend-delta" th:if="${trend.isUp()}"
-                              th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">+10 kg</span>
-                        <span class="trend-delta is-down" th:if="${trend.isDown()}"
-                              th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">-5 kg</span>
-                    </span>
                 </span>
 
                 <!--/*
@@ -330,6 +319,23 @@
                     </summary>
                     <p th:text="${exercise.notes()}">Scapole addotte.</p>
                 </details>
+
+                <!--/* ---------- il trend, anche dalla scheda in lettura ----------
+
+                     "Ovunque ci sia un riferimento all'esercizio - storico, modifica, esegui
+                     scheda." Qui c'era il solo scarto in cifre accanto al nome, che mandava a capo
+                     i titoli lunghi come faceva la miniatura prima di lui: adesso e' una voce come
+                     nelle altre due schermate, e il numero si legge nel foglio che apre.
+
+                     Fuori da qualunque modulo e con type="button": questa pagina e' piena di
+                     moduli, e un bottone senza tipo dentro a uno di loro e' un invio. */-->
+                <button class="session-trend-entry plan-read-trend" type="button"
+                        th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/'
+                                     + ${exercise.id()} + '/trend'}"
+                        hx-target="#trend-slot" hx-swap="innerHTML">
+                    <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+                    <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+                </button>
             </li>
         </ol>
 

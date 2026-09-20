@@ -387,21 +387,43 @@
         </form>
 
         <!--/*
-          Straight to the chat with the question already typed, naming this schedule so "how did it
-          go" has something to mean.
+          ---------- parlare con il coach di questo allenamento ----------
 
-          To /chat, not to the dashboard: it pointed at /dashboard#coach, an anchor on a card that
-          no longer exists, so it landed at the top of the home with the question nowhere in sight.
-          /chat reads the same ask parameter and puts it in the input.
+          ERA UN COLLEGAMENTO SOTTOLINEATO, e non si capiva cosa fosse: "box di testo qua per far
+          capire che e' un posto di interazione con coach (pure io non lo avevo capito)". Una riga
+          di testo blu in fondo a una pagina si legge come una nota a pie' di pagina, non come un
+          posto dove si parla con qualcuno - e chi l'ha chiesta e' la stessa persona che l'aveva
+          disegnata, che e' il segno piu' chiaro che il disegno non diceva quello che faceva.
 
-          A link, not a request: nothing is sent until the athlete presses Send. Arriving on a page
-          that has already spent a billed call on a question you have not read is not something a
-          link should be able to do.
+          E' LA RIGA DELLA HOME, non un secondo disegno: .box-chat-ask, campo e freccia tonda, la
+          stessa con cui si risponde al consiglio della giornata. Dove il gesto e' lo stesso -
+          scrivi al coach e premi invio - la forma e' una sola.
+
+          LA DOMANDA ARRIVA GIA' SCRITTA e si puo' cancellare. Nomina la scheda, cosi' "com'e'
+          andato" ha qualcosa a cui riferirsi, e restano parole dell'atleta: e' il suo turno nella
+          conversazione, non una frase messa in bocca al coach. Quello che il browser non puo' fare
+          e' scrivere il turno del COACH - vedi askedBy in ChatController.
+
+          POST A /chat/ask, come la riga della home: la domanda parte e la chat si apre con la
+          risposta in arrivo, invece di aprirsi con le proprie parole da inviare una seconda volta.
+          Il collegamento di prima era un GET, e un GET non deve mai spendere una chiamata a
+          pagamento - un prefetch, uno scanner o una scheda ripristinata lo seguono da soli. Un POST
+          succede perche' qualcuno ha premuto qualcosa.
         */-->
-        <p class="plan-more" th:with="question=#{session.askCoach.question(${workout.planName()})}">
-            <a th:href="@{/chat(ask=${question})}"
-               th:text="#{session.askCoach.link}">Ask the coach about this workout</a>
-        </p>
+        <form class="session-ask" th:action="@{/chat/ask}" method="post"
+              th:with="question=#{session.askCoach.question(${workout.planName()})}">
+            <span class="microlbl" th:text="#{session.askCoach.label}">Ask the coach</span>
+            <div class="box-chat-ask">
+                <input class="box-chat-ask-input" type="text" name="ask" maxlength="500"
+                       th:value="${question}"
+                       th:attr="aria-label=#{session.askCoach.link},
+                                placeholder=#{session.askCoach.link}">
+                <button class="box-chat-ask-send" type="submit"
+                        th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
+                    <span aria-hidden="true">&#8593;</span>
+                </button>
+            </div>
+        </form>
 
         <!--/*
           Deleting the workout from the workout itself, as well as from the history list. Someone
@@ -507,37 +529,23 @@
                  righe piu' giu' e in mezzo alla carta. */-->
             <span class="session-detail-mark" aria-hidden="true"></span>
             <!--/*
-              LA MINIATURA DEI CARICHI, nella riga del nome: "aggiungi per ogni esercizio una voce
-              trend carichi... per vedere incrementi nel tempo". Sempre visibile, quindi scorrendo
-              la seduta si vede quali esercizi stanno salendo senza aprire niente.
+              ---------- NIENTE TREND SULLA RIGA DEL NOME ----------
 
-              Solo dove un andamento c'e' davvero - almeno due sedute alle spalle - perche' una
-              curva tirata attraverso un punto solo racconterebbe una stabilita' che nessuno ha
-              misurato. La stessa soglia del grafico del peso.
+              C'e' stata prima una miniatura della curva, poi il solo scarto in cifre, e tutte e due
+              stavano accanto al titolo: "togli il numero di fianco ai titoli e lascia solo trend,
+              apribile e chiudibile, ovunque ci sia un riferimento all'esercizio - storico,
+              modifica, esegui scheda".
 
-              La geometria arriva gia' calcolata dal servizio: una lettura sola per tutta la
-              schermata, non una per carta.
+              Il motivo e' lo stesso che aveva tolto la miniatura, e non era bastato toglierla:
+              "+138,5 KG" accanto a "Distensioni sopra la testa con manubri" manda il nome su due
+              righe comunque. Una riga di titolo ha una cosa sola da dire, e quella cosa e' il nome
+              dell'esercizio; l'andamento sta dietro alla voce qui sotto, che si apre quando lo si
+              vuole vedere e si chiude quando non serve piu'.
+
+              La voce c'e' in tutti e tre i posti dove un esercizio compare - la seduta, la scheda
+              in lettura, il costruttore - perche' "ovunque ci sia un riferimento all'esercizio" e'
+              una regola sul riferimento, non su una schermata.
             */-->
-            <!--/*
-              SOLO IL NUMERO sulla riga del nome: "il trend nei titoli deve avere solo il numero
-              tipo 8,5 kg, non la riga gialla, altrimenti i titoli lunghi vanno troppo a capo, e
-              questa regola vale ovunque".
-
-              La miniatura era larga ottantaquattro pixel e li toglieva al nome, che su
-              "Distensioni sopra la testa con manubri" vuol dire due righe in piu' per un disegno
-              che dice meno della cifra che ha accanto. La curva resta dove si guarda davvero: nel
-              foglio che si apre.
-
-              Solo dove un andamento c'e' - almeno due sedute - perche' uno scarto calcolato su una
-              seduta sola non e' uno scarto.
-            */-->
-            <span class="session-trend" th:if="${trends != null and trends[exercise.id()] != null}"
-                  th:with="trend=${trends[exercise.id()]}" aria-hidden="true">
-                <span class="trend-delta" th:if="${trend.isUp()}"
-                      th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">+10 kg</span>
-                <span class="trend-delta is-down" th:if="${trend.isDown()}"
-                      th:text="#{trend.kg(${trend.deltaLabel(#locale)})}">-5 kg</span>
-            </span>
             <span class="card-head-end session-source">
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
                      deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
@@ -593,6 +601,23 @@
                             th:text="#{session.raise.decline}">Keep the previous load</button>
                 </form>
             </div>
+            <!--/*
+              ---------- chi decide e' l'atleta ----------
+
+              "Cosa importante: ci deve essere un disclaimer che non ci prendiamo la responsabilita'
+              se ti fai male aumentando di peso."
+
+              SOTTO I DUE BOTTONI e dentro al riquadro, non in fondo alla pagina o in una pagina di
+              condizioni: e' il momento in cui si sceglie se caricare, ed e' l'unico posto in cui la
+              frase cambia qualcosa. Un avviso che sta altrove e' un avviso che si legge dopo.
+
+              Dice due cose e non una: da dove viene il numero - i numeri dell'atleta, calcolati, non
+              una prescrizione - e che la responsabilita' resta sua. La prima e' quella che fa
+              guardare il carico invece di premere; la seconda e' quella che e' stata chiesta.
+            */-->
+            <p class="coach-raise-disclaimer" th:text="#{session.raise.disclaimer}">
+                A suggestion from your own numbers, not a prescription.
+            </p>
         </div>
 
         <!--/*

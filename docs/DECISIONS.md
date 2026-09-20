@@ -11027,3 +11027,83 @@ pagina: la domanda nasce guardando la scatola dei chili, e un avviso che sta dod
 quando la si guarda è un avviso che non c'è. Ed è anche nello **stampo** che lo script clona, che è
 la metà che si dimentica: senza, un esercizio aggiunto a mano sarebbe l'unico della scheda a non
 averla, e la differenza non si vede finché non si preme «aggiungi esercizio».
+
+### «Come fa a consigliare di aumentare 138 kg?»
+
+Tre guasti nella stessa schermata, tutti e tre invisibili da dentro il codice e ovvi guardando uno
+schermo.
+
+**Il consiglio di salire non aveva nessun tetto.** Lo schermo diceva *"il coach consiglia di salire
+di 138,5 kg qui, dalle tue volte precedenti"*, su distensioni sopra la testa con manubri, e la
+domanda è arrivata nella forma giusta: *"in base a cosa sceglie il peso?"*.
+
+Il passo era la mediana dei salti già fatti **e nient'altro**. Nessun limite, in nessun punto: se
+due sedute dello stesso esercizio portavano carichi lontanissimi — un numero battuto male, una
+prova, un attrezzo cambiato sotto lo stesso nome — quella distanza diventava «il passo abituale
+dell'atleta» e ci restava, perché la mediana si ricalcola ogni volta sugli stessi dati. Una riga
+sbagliata decideva tutte le volte successive.
+
+Adesso ci sono due tetti e si applica il più stretto: **cinque chili**, che è il salto più grande
+che un allenatore scriverebbe in una progressione lineare, e **un decimo del carico appena
+sollevato**, perché cinque chili sono ragionevoli su cento e un quarto del bilanciere su venti. Il
+minimo resta mezzo chilo, che è il disco più piccolo che esista. E un salto oltre il tetto **non
+entra nella mediana**: contarlo sarebbe lasciare che l'errore si insegni da solo. Sui numeri
+segnalati la regola nuova non risponde «5» ma **2,5**, il passo predefinito — perché da quella
+storia non si può dedurre nessuna abitudine, ed è la risposta onesta.
+
+**E il riquadro adesso dice di chi è la decisione.** *"Cosa importante: ci deve essere un disclaimer
+che non ci prendiamo la responsabilità se ti fai male aumentando di peso."* Sta sotto i due bottoni
+e dentro al riquadro, non in fondo alla pagina né in una pagina di condizioni: è il momento in cui
+si sceglie se caricare, ed è l'unico posto in cui la frase cambia qualcosa. Dice due cose — da dove
+viene il numero, e che la responsabilità resta dell'atleta — perché la prima è quella che fa
+guardare il carico invece di premere.
+
+**Il tasto «tieni il precedente» non esisteva.** *"E il tasto tieni il precedente non funziona."* Il
+modulo postava a `/sessions/{id}/exercises/{id}/raise/decline`, e quel metodo nel controller **non
+c'era**: c'erano il modello (`declineRaise`, che riporta giù ogni serie e cancella il segno) e il
+servizio, completi e con la loro prova verde, e la porta no. La richiesta tornava 404, e HTMX su una
+risposta che non è 2xx non scambia niente — nessun errore, nessun movimento, la pagina identica a
+prima.
+
+Nessuna prova poteva accorgersene, ed è la parte che conta: il servizio aveva la sua ed era verde,
+il markup nominava l'indirizzo giusto, e i due non si incontravano da nessuna parte. Adesso c'è
+quel posto — `EveryFormHasADoorTest` prende ogni `th:action` e ogni `th:hx-post` dei template, ne
+riduce gli identificatori a un segnaposto, e pretende che qualcuno li riceva. Girata sul codice di
+oggi ha trovato un solo indirizzo senza porta, `/logout`, che lo serve Spring Security ed è scritto
+come eccezione dichiarata; rimettendo il guasto, lo vede.
+
+È anche la regola dei doppioni vista dall'altro lato: `declineRaise` era codice morto che sembrava
+vivo, perché una schermata lo nominava.
+
+### Nei titoli non va niente, e al coach si scrive in una casella
+
+Due richieste sulla stessa carta, tutte e due su cosa una riga di testo riesce a dire.
+
+**Il trend esce dai titoli, e resta solo la voce.** *"Togli il numero di fianco ai titoli e lascia
+solo trend, apribile e chiudibile, ovunque ci sia un riferimento all'esercizio: storico, modifica,
+in esegui scheda."* Ci era già passata una miniatura della curva, tolta perché mandava a capo i nomi
+lunghi; il solo numero al suo posto faceva **la stessa cosa** — «+138,5 KG» accanto a «Distensioni
+sopra la testa con manubri» sta su due righe comunque. La lezione è che il problema non era la
+larghezza del disegno: è che una riga di titolo ha una cosa sola da dire.
+
+Quindi l'andamento sta tutto dietro alla voce in fondo alla carta, e la voce c'è in **tutte e tre**
+le schermate dove un esercizio compare: la seduta (che è anche come si riapre una seduta dallo
+storico), la scheda in lettura e il costruttore. «Ovunque ci sia un riferimento all'esercizio» è una
+regola sul riferimento, non su una schermata, ed è scritta così anche nelle prove.
+
+**E «chiedi al coach di questo allenamento» è diventato una casella.** *"Box di testo qua per far
+capire che è un posto di interazione con coach (pure io non lo avevo capito)."* Era un collegamento
+sottolineato in fondo alla pagina, cioè qualcosa che si legge come una nota a piè di pagina; e a
+chiederlo è stata la stessa persona che l'aveva disegnato, che è il segno più chiaro possibile che
+il disegno non diceva quello che faceva.
+
+È la riga della home — `.box-chat-ask`, campo e freccia tonda — e non un secondo disegno: dove il
+gesto è lo stesso, la forma è una sola. La domanda arriva già scritta e nomina la scheda, così
+«com'è andato» ha qualcosa a cui riferirsi, e si può cancellare: restano parole dell'atleta, il suo
+turno nella conversazione. Quello che un browser non può fare resta quello che non poteva prima —
+scrivere il turno del *coach*, che si legge dai consigli salvati e mai dalla richiesta.
+
+Il collegamento era un GET con la domanda nella query, quindi si arrivava in chat con le proprie
+parole da inviare una seconda volta. Adesso è un POST a `/chat/ask` e la domanda parte davvero: un
+GET non deve mai spendere una chiamata a pagamento, perché un prefetch, uno scanner o una scheda
+ripristinata lo seguono da soli.

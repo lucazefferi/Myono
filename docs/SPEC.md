@@ -428,7 +428,15 @@ informativo senza vendor lock-in.
   consiglio arriva quando nell'ultima seduta di quell'esercizio sono state **chiuse tutte le
   ripetizioni previste su tutte le serie previste**, e l'incremento è il passo abituale
   dell'atleta (la mediana dei salti che ha già fatto, arrotondata a mezzo chilo; 2,5 kg quando non
-  ha ancora salti alle spalle). **Il check-up può trattenerlo**: affaticamento o indolenzimento a 4
+  ha ancora salti alle spalle).
+  > **[v1.5] (2026-09-25)** L'incremento ha due tetti, e non ne aveva nessuno: **mai più di 5 kg e
+  > mai più di un decimo del carico appena sollevato**, il più stretto dei due, con il minimo fermo
+  > a mezzo chilo. E un salto oltre quel tetto **non entra nella mediana**, perché non è un passo:
+  > è un numero battuto male, una prova o un cambio di attrezzo. Senza, bastavano due sedute con
+  > carichi lontani perché quella distanza diventasse «il passo abituale» per sempre — segnalato in
+  > produzione con *"come fa a consigliare di aumentare 138 kg?"*. Il riquadro che chiede se tenere
+  > il carico più alto porta adesso anche l'**avviso che la decisione è dell'atleta e che Hybrx non
+  > risponde di infortuni**, sotto i due bottoni: è lì che si sceglie se caricare. **Il check-up può trattenerlo**: affaticamento o indolenzimento a 4
   o 5 su 5 e nessun consiglio, per nessun esercizio. Dove la scheda non prevede le ripetizioni non
   si consiglia niente — non c'è un bersaglio da centrare — e non c'è nessun ripiego a cadenza.
 - **[v1.4] (2026-09-25) Trend carichi per esercizio.** Sulla riga del nome di ogni esercizio c'è
