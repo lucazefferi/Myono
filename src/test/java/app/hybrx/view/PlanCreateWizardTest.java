@@ -143,15 +143,44 @@ class PlanCreateWizardTest {
                 .contains("width: 100%;");
     }
 
+    /**
+     * I tre campi di una serie stanno in fila, con l'etichetta sopra e la pastiglia sotto.
+     *
+     * <p><b>Chiesto così</b>, con una schermata: <i>"quando sto inserendo gli esercizi le input
+     * devono essere allineate in questo modo"</i>. Prima l'etichetta stava <em>dentro</em> alla
+     * pastiglia come suffisso, ed è per quello che i tre campi non ci stavano in fila: su una
+     * colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li prendeva l'etichetta,
+     * quindi le ripetizioni si prendevano una riga tutta loro e carico e recupero stavano sotto.
+     *
+     * <p>La prova guarda la <b>proprietà</b> e non i nomi vecchi: tre colonne uguali, la pastiglia
+     * arrotondata come ogni altro campo dell'applicazione, e nessun residuo del suffisso interno —
+     * che è la cosa che verrebbe rimessa per prima da chi non sa perché se n'è andato.
+     */
     @Test
-    @DisplayName("kg e recupero restano pillole arrotondate")
-    void setInputsStayRoundedLikeTheRestOfTheApp() throws IOException {
+    @DisplayName("tre campi in fila, etichetta sopra, e niente piu' suffisso dentro la pastiglia")
+    void theThreeSetFieldsSitInOneRowWithTheirLabelAbove() throws IOException {
+        String html = read(STEPS);
         String css = read(CSS);
 
+        assertThat(html)
+                .contains("class=\"plan-create-set-field\"")
+                .as("l'etichetta e' quella delle altre carte, sopra al campo")
+                .contains("<span class=\"plan-field-label\" th:text=\"#{plan.field.rest}\"");
+
+        int regola = css.indexOf(".plan-create-set-row {");
+        assertThat(regola).isGreaterThan(0);
+        assertThat(css.substring(regola, css.indexOf('}', regola)))
+                .as("tre colonne uguali, e nessuna che si allarghi oltre il suo contenuto")
+                .contains("grid-template-columns: repeat(3, minmax(0, 1fr))");
         assertThat(css)
-                .contains(".plan-create-set-pill input {")
-                .contains("border-radius: 999px;")
-                .contains(".plan-create-set-pill-rest input");
+                .contains(".plan-create-set-field input {")
+                .contains("border-radius: 999px;");
+
+        // I commenti si tolgono: quello sopra la regola SPIEGA che il suffisso stava dentro, quindi
+        // lo nomina. E' la trappola scritta in CLAUDE.md, e morde sulle verifiche di assenza.
+        assertThat(css.replaceAll("(?s)/\\*.*?\\*/", ""))
+                .as("il suffisso dentro la pastiglia non c'e' piu'")
+                .doesNotContain("plan-create-set-unit");
     }
 
     @Test

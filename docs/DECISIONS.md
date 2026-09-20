@@ -9352,3 +9352,40 @@ non si vede.
 segnalazione — *"anche se esco non trovo nessuna scheda"* — descrive il comportamento voluto: finché
 non si preme «Crea scheda» non esiste niente in libreria, ed è la promessa che la pagina faceva già.
 Chi si ferma davanti alla proposta non si ritrova una scheda vuota da cancellare.
+
+---
+
+## 2026-09-20 (71) — Le tre misure di una serie stanno in fila, con l'etichetta sopra
+
+**Chiesto così**, con una schermata della riga voluta: *"quando sto creando una scheda e sto
+inserendo gli esercizi le input devono essere allineate in questo modo"* — RIPETIZIONI, KG,
+RECUPERO (S), tre campi affiancati con l'etichetta sopra ciascuno.
+
+**Perché prima non erano così.** L'etichetta stava **dentro** alla pastiglia, come suffisso a
+destra del valore. Da lì veniva tutto il resto: con quaranta pixel mangiati dal suffisso, su una
+colonna da 390 restavano ottantotto pixel a pastiglia e tre in fila non ci stavano — quindi le
+ripetizioni si prendevano una riga tutta loro e carico e recupero stavano affiancati sotto, e il
+recupero si prendeva anche la colonna della X perché «Recupero» dentro al campo lasciava diciotto
+pixel di testo leggibile.
+
+Spostare l'etichetta sopra **toglie il problema invece di aggirarlo**: il campo si tiene tutta la
+sua larghezza per il valore. È anche la forma che avevano già il nome dell'esercizio e le note due
+righe più su, quindi la carta ha smesso di avere due vocabolari.
+
+**La X è scesa sotto la riga**, allineata a destra. Quarantaquattro pixel su una colonna da 390
+sono il quindici per cento della riga: tenendoli lì i tre campi tornavano a settantadue, dove
+«42.5» si vede come «42.» e l'etichetta del recupero esce dalla sua colonna. Misurato rendendo la
+carta a 390, non stimato — e le prime due versioni di questa modifica sono state buttate proprio
+guardandole. Un filetto separa una serie dall'altra, che serviva comunque: tre serie di fila sono
+nove pastiglie e tre etichette ripetute, e senza non si vede dove finisce una.
+
+Le etichette di questa riga sono un filo più strette delle altre della carta (11px, spaziatura .1):
+«Recupero (s)» a 11,5 misura novantacinque pixel in una colonna da ottantanove, e andava a capo
+lasciando quella colonna alta il doppio delle altre.
+
+**Deliberatamente non fatto:** nessun contatore «N serie» accanto alla X. Nella schermata ce n'è
+uno, ma è il riepilogo dell'esercizio che sta già nel titolo richiudibile, e ripeterlo sotto ogni
+serie direbbe una cosa che non è vera di quella serie.
+
+**Chiave rimossa:** `plan.createWizard.restSuffix`, che esisteva solo per il suffisso dentro alla
+pastiglia.
