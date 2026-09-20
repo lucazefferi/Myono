@@ -9863,3 +9863,40 @@ ovunque, e con l'arrivo di `.plan-edit-field-notes > .plan-field-label {` finiva
 del vicino — una dichiarazione sola, quindi prova rossa su una regola intatta. Adesso cerca a inizio
 riga. È la stessa famiglia di difetti delle verifiche di assenza: **il testo che si cerca va
 ristretto alla cosa di cui si parla**.
+
+---
+
+## 2026-09-20 (82) — Il «+» dentro a un cerchio è disegnato, e il bottone pieno pesa come gli altri
+
+**«Aggiungi esercizio» era scritto più grande degli altri bottoni** — *"ha un font troppo grande
+rispetto agli altri due bottoni"* — e la causa era un residuo: `.plan-add-title` portava ancora i
+20px di quando era l'`<h2>` di una carta a sé, e se li è trascinati dentro al bottone. Adesso il
+testo del bottone è il testo del bottone. E già che c'era, `.plan-new` è passato da 15.5/600 a
+15/650, cioè alla misura di `.btn`: stanno uno accanto all'altro ovunque compaiano — in libreria
+sopra «Importa una scheda», nella scheda sotto «Esegui» ed «Elimina» — e mezzo pixel di differenza si
+legge come «un'altra famiglia» senza che si capisca perché.
+
+**I cinque «+» dentro a un cerchio erano il carattere del font**, centrati da una flex. Una flex
+centra la **riga di testo**, non l'inchiostro: il segno di questo font sta circa un terzo di pixel
+fuori dal centro in orizzontale e un terzo in verticale, e un cerchio da ventiquattro pixel è piccolo
+abbastanza perché si veda. Su quelli che **ruotano** — «aggiungi esercizio» e «aggiungi un'attività»
+diventano una X quando la piega si apre — lo scarto ruota con loro e si legge come una X storta:
+*"tutti i + del app che se cliccati diventano x con l'animazione non sono centrati rispetto il
+cerchio"*.
+
+Adesso il segno è due barre in posizione assoluta con `margin: auto`: **centrato per costruzione**, a
+qualunque misura, in qualunque font, e ruotando resta centrato perché ruota intorno al centro del
+cerchio. Il `+` nel markup resta (è `aria-hidden`) e sparisce con `font-size: 0`, così senza il
+foglio di stile c'è comunque un segno.
+
+**Corretti tutti e cinque, non i due che ruotano.** È lo stesso mark: lasciarne tre scritti vorrebbe
+dire due famiglie di «+» che differiscono di un terzo di pixel — esattamente la cosa che torna
+indietro come segnalazione. Sono `.plan-new-plus`, `.plan-set-plus`, `.manual-entry-plus`,
+`.agenda-add` e `.story-plus`.
+
+**Misurato, non aggiustato a occhio.** Lo scarto è stato letto contando i pixel dell'inchiostro su
+uno screenshot a 8×, non stimato guardando: «non è centrato» a occhio è l'invito a spingerlo di un
+pixel, che centra il caso di oggi e rompe la misura di domani. `ThePlusIsDrawnNotWrittenTest` tiene
+ferme le due cose che contano: che nessuno dei cinque torni a scrivere il segno, e che le due barre
+siano una il contrario dell'altra — se le misure non si scambiano la croce ha un braccio più lungo
+dell'altro, che è il difetto di partenza visto da un'altra parte.

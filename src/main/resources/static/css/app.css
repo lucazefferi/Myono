@@ -2831,8 +2831,12 @@ input.plan-exercise-title:focus {
   background: var(--accent);
   color: var(--on-accent);
   font: inherit;
-  font-size: 15.5px;
-  font-weight: 600;
+  /* La stessa misura di .btn, che e' quello che gli sta accanto ovunque compaia: in libreria sopra
+     "Importa una scheda", nella scheda sotto "Esegui" ed "Elimina". Era 15.5/600, cioe' mezzo
+     pixel piu' grande e un filo piu' leggero - abbastanza da farlo leggere come un'altra famiglia
+     senza che si capisca perche'. */
+  font-size: 15px;
+  font-weight: 650;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -6405,6 +6409,58 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   --ico-tint: var(--accent-3);
   color: var(--ico-tint);
 }
+
+/* ---------------------------------------------------------------------------
+   Il "+" dentro a un cerchio: disegnato, non scritto.
+
+   Erano cinque cerchi con dentro il carattere "+" del font, centrati da una flex. Una flex centra
+   la RIGA DI TESTO, non l'inchiostro: il segno "+" di questo font sta un terzo di pixel fuori dal
+   centro in orizzontale e un terzo in verticale, e il cerchio e' piccolo abbastanza perche' si
+   veda. Su quelli che RUOTANO - "aggiungi esercizio" e "aggiungi un'attivita'" diventano una X
+   quando la piega si apre - lo scarto ruota con loro e si legge come una X storta: "tutti i + del
+   app che se cliccati diventano x con l'animazione non sono centrati rispetto il cerchio".
+
+   Disegnato con due barre in posizione assoluta e `margin: auto`, il segno e' centrato per
+   costruzione: a qualunque misura, in qualunque font, e ruotando resta centrato perche' ruota
+   intorno al centro del cerchio. Il "+" nel markup resta (aria-hidden) e sparisce con font-size: 0,
+   cosi' senza il foglio di stile c'e' comunque un segno.
+
+   Misurato rendendo e contando i pixel dell'inchiostro, non a occhio - a occhio "non e' centrato"
+   e' l'invito a spostarlo di un pixel, che centra un caso e rompe il successivo.
+   --------------------------------------------------------------------------- */
+.plan-new-plus,
+.plan-set-plus,
+.manual-entry-plus,
+.agenda-add,
+.story-plus {
+  position: relative;
+  font-size: 0;
+}
+.plan-new-plus::before, .plan-new-plus::after,
+.plan-set-plus::before, .plan-set-plus::after,
+.manual-entry-plus::before, .manual-entry-plus::after,
+.agenda-add::before, .agenda-add::after,
+.story-plus::before, .story-plus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: currentColor;
+  border-radius: 999px;
+}
+/* Barra orizzontale e barra verticale: lunghezza e spessore per misura di cerchio. */
+.plan-new-plus::before { width: 11px; height: 2.2px; }
+.plan-new-plus::after { width: 2.2px; height: 11px; }
+.plan-set-plus::before { width: 15px; height: 2.6px; }
+.plan-set-plus::after { width: 2.6px; height: 15px; }
+.plan-set-more-empty .plan-set-plus::before { width: 13px; height: 2.4px; }
+.plan-set-more-empty .plan-set-plus::after { width: 2.4px; height: 13px; }
+.manual-entry-plus::before { width: 10px; height: 2.1px; }
+.manual-entry-plus::after { width: 2.1px; height: 10px; }
+.agenda-add::before { width: 10px; height: 1.8px; }
+.agenda-add::after { width: 1.8px; height: 10px; }
+.story-plus::before { width: 17px; height: 2.4px; }
+.story-plus::after { width: 2.4px; height: 17px; }
 
 /* ---------- text must never overflow its card ---------- */
 /* clip, not hidden. The two look identical - neither shows the overflow, neither offers a
@@ -13639,7 +13695,16 @@ button.session-share {
 .plan-add-fold > summary::-webkit-details-marker { display: none; }
 .plan-add-fold > summary::marker { content: ""; }
 .plan-add-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.plan-add-fold > summary .plan-add-title { margin: 0; }
+/* Dentro al bottone il titolo e' il testo del bottone: prende la sua misura e basta. Portava
+   ancora i 20px di quando era l'<h2> di una carta a se', ed e' cosi' che "Aggiungi esercizio"
+   finiva scritto piu' grande di "Esegui scheda" dieci centimetri piu' su - "ha un font troppo
+   grande rispetto agli altri due bottoni". */
+.plan-add-fold > summary .plan-add-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
 /* Le due parole del comando, una per stato: e' lo stesso interruttore di .card-fold, che pero'
    qui non si puo' usare per nome - quella e' una carta ripiegata, questa e' un bottone pieno. */
 .plan-add-fold .card-fold-close,
