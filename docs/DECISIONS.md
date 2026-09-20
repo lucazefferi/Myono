@@ -9575,3 +9575,54 @@ vuoto e non come errore.
 `.plan-add-field`, `.plan-add-sets-input` e i due bottoni Avanti/Indietro — e le due chiavi
 `plan.add.exerciseHint` e `plan.add.setsHint`. La barra a tre pallini resta: se la aggancia ancora
 il percorso «crea una nuova scheda», e si chiama `plan-add-progress` solo per come è nata.
+
+---
+
+## 2026-09-20 (75) — Una serie si disegna in un modo solo, e il modo è quello della scheda salvata
+
+Tre schermate mostrano una serie: la scheda già salvata aperta per modificarla, il modulo «aggiungi
+esercizio» in fondo a quella pagina, e la creazione guidata. La disegnavano in tre modi. Nella
+scheda una serie ha una **testa** — il numero, la parola, e la crocetta a destra — poi i tre campi;
+nella creazione i tre campi e basta, con la crocetta sotto a destra e un bottone pieno largo quanto
+la carta al posto del cerchio col «+». Segnalato due volte, una per verso — prima *"quando sono in
+modifica scheda e espandi un esercizio la visualizzazione deve essere la stessa di quando sto
+creando gli esercizi"*, poi *"è il contrario: quando aggiungo una scheda la visualizzazione degli
+esercizi deve essere come quando sto visualizzando degli esercizi di una scheda già inserita"*.
+
+Vince la scheda salvata, ed è la direzione giusta per una ragione che non è di gusto: quella è la
+schermata che si guarda tutte le volte, mentre la creazione si attraversa una volta per scheda. Le
+classi sono le sue — `.plan-set-head`, `.plan-set-title`, `.plan-set-index`, `.plan-set-word`,
+`.plan-set-more`, `.plan-set-plus` — e non copie con un altro nome: dove il disegno è lo stesso, la
+regola è una sola, e la colonna dei campi resta quella di `.plan-set-edit`.
+
+**La crocetta sta nella testa, non nella fila dei campi.** Nella griglia dei campi si porta via una
+colonna, e su una colonna da 390 i tre campi scendono a settantadue pixel — «42.5» si legge «42.».
+Era già stato misurato una volta, e il rimedio di allora (la crocetta sotto, a destra) è proprio il
+pezzo che rendeva le due schermate diverse.
+
+**La riga della creazione guidata esisteva in tre copie**: quella viva e due stampi dentro a dei
+`<template>`. Tre copie dello stesso disegno, e due delle tre nessuno le guarda mai — uno stampo non
+si disegna. È la forma esatta in cui due righe smettono di somigliarsi senza che niente vada rosso,
+ed è metà della ragione per cui le schermate erano diverse. Adesso escono tutte dal frammento
+`setRow(prefix, set, number, total)`: `prefix` a null vuol dire «sei uno stampo» — niente `name`,
+niente valore, e i nomi glieli mette `app.js` rinumerando. I parametri sono **nominali e il
+frammento è incluso da dentro a una pagina**, mai restituito da un controller: un nome di vista con
+dei parametri è un 500, ed è già successo (voce 70).
+
+**Il numero scritto nella testa si rinumera**, in tutti e due i moduli: senza, tolta la seconda di
+tre serie restano «1 serie», «2 serie», «2 serie». Nel modulo «aggiungi esercizio» è l'**unica** cosa
+da rinumerare, perché i nomi dei campi lì sono piatti (voce 74).
+
+`OneWayToDrawASetTest` non guarda com'è fatta una riga: guarda che le tre schermate usino le stesse
+classi e che gli stampi escano dallo stesso frammento. Una prova su com'è fatta sarebbe verde anche
+con tre disegni identici scritti tre volte — che è esattamente lo stato da cui si torna ogni volta.
+
+**Ripulito:** `.plan-create-add-set`, `.plan-create-section-label` (l'etichetta «SERIE» sopra le
+righe: la scheda salvata non ce l'ha, e con la testa su ogni riga non dice più niente) e la chiave
+`plan.createWizard.addSet`, che era «+ Aggiungi serie» — il «+» è il cerchio, e in un `aria-label`
+era rumore: adesso i due moduli dicono `plan.set.add` come la scheda.
+
+**Nota su una prova, non sul prodotto.** `PlanFromHybrxTest` affettava l'`<input>` del carico *a
+partire da* `name=`: `th:attr` scrive i suoi attributi in coda, quindi il `value` può benissimo
+stare prima del `name`, e la fetta non lo vedeva più. È la trappola delle verifiche di assenza vista
+dall'altro lato — la fetta va presa sulla cosa di cui si parla, che lì è l'`<input>` intero.

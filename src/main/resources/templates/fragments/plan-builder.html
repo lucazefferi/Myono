@@ -530,15 +530,18 @@
             </label>
 
             <div class="plan-create-set-block">
-                <span class="plan-create-section-label" th:text="#{plan.field.sets}">Sets</span>
                 <div class="plan-create-set-list" data-plan-add-set-list>
                     <div class="plan-create-set-row" data-plan-add-set-row>
                         <th:block th:replace="~{fragments/plan-builder :: addSetFields}"></th:block>
                     </div>
                 </div>
-                <button class="btn btn-secondary plan-create-add-set" type="button"
-                        data-plan-add-set-add
-                        th:text="#{plan.createWizard.addSet}">+ Add set</button>
+                <div class="plan-set-more">
+                    <button class="plan-set-plus" type="button" data-plan-add-set-add
+                            th:attr="aria-label=#{plan.set.add}">
+                        <span aria-hidden="true">+</span>
+                    </button>
+                    <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
+                </div>
             </div>
 
             <!--/* Lo stampo che lo script clona per una riga in piu'. Un <template> non si disegna,
@@ -590,28 +593,39 @@
   quello che nessuno guarda.
 */-->
 <th:block th:fragment="addSetFields">
-    <label class="plan-create-set-field">
-        <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
-        <input type="text" name="setReps" maxlength="20" autocomplete="off"
-               th:attr="aria-label=#{plan.field.reps}">
-    </label>
-    <label class="plan-create-set-field">
-        <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-        <input type="number" name="setWeightKg" min="0" max="1000" step="0.5" inputmode="decimal"
-               th:attr="placeholder=#{plan.field.weight}, aria-label=#{plan.field.weight}">
-    </label>
-    <label class="plan-create-set-field">
-        <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
-        <input type="number" name="setRestSeconds" min="0" max="3600" step="1" inputmode="numeric"
-               th:attr="aria-label=#{plan.field.rest}">
-    </label>
-    <!--/* Nasce nascosta: con una serie sola non c'e' niente da togliere, e un bottone che non fa
-         niente e' peggio di un bottone che non c'e'. Lo script la scopre dalla seconda riga in
-         poi - e chi non ha lo script ha sempre e solo una riga, quindi non la vede mai. */-->
-    <button class="orb-x plan-create-remove-set" type="button" data-plan-add-set-remove hidden
-            th:attr="aria-label=#{plan.createWizard.removeSet}">
-        <span class="orb-x-mark" aria-hidden="true">&times;</span>
-    </button>
+    <!--/* La stessa testa di una serie gia' salvata, due carte piu' su: il numero, la parola e la
+         crocetta a destra. La crocetta nasce nascosta - con una serie sola non c'e' niente da
+         togliere, e un bottone che non fa niente e' peggio di un bottone che non c'e'. Lo script la
+         scopre dalla seconda riga in poi, e chi non ha lo script ha sempre e solo una riga. */-->
+    <div class="plan-set-head">
+        <span class="plan-set-title">
+            <span class="plan-set-index" data-plan-add-set-index>1</span>
+            <span class="plan-set-word" th:text="#{plan.field.sets}">sets</span>
+        </span>
+        <button class="orb-x plan-create-remove-set" type="button" data-plan-add-set-remove hidden
+                th:attr="aria-label=#{plan.createWizard.removeSet}">
+            <span class="orb-x-mark" aria-hidden="true">×</span>
+        </button>
+    </div>
+    <div class="plan-create-set-fields">
+        <label class="plan-create-set-field">
+            <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
+            <input type="text" name="setReps" maxlength="20" autocomplete="off"
+                   th:attr="aria-label=#{plan.field.reps}">
+        </label>
+        <label class="plan-create-set-field">
+            <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
+            <input type="number" name="setWeightKg" min="0" max="1000" step="0.5"
+                   inputmode="decimal"
+                   th:attr="placeholder=#{plan.field.weight}, aria-label=#{plan.field.weight}">
+        </label>
+        <label class="plan-create-set-field">
+            <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
+            <input type="number" name="setRestSeconds" min="0" max="3600" step="1"
+                   inputmode="numeric"
+                   th:attr="aria-label=#{plan.field.rest}">
+        </label>
+    </div>
 </th:block>
 
 </body>

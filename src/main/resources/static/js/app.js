@@ -3292,10 +3292,18 @@
   // bottone che non fa niente e' peggio di un bottone che non c'e'.
   function sistema(form) {
     var righe = rows(form);
-    righe.forEach(function (riga) {
+    righe.forEach(function (riga, i) {
       var x = riga.querySelector('[data-plan-add-set-remove]');
       if (x) x.hidden = righe.length < 2;
+      // I nomi dei campi sono piatti e non si rinumerano; questo si', perche' e' scritto sulla
+      // pagina: senza, tolta la seconda di tre righe resterebbero "1 serie", "2 serie", "2 serie".
+      var numero = riga.querySelector('[data-plan-add-set-index]');
+      if (numero) numero.textContent = String(i + 1);
     });
+
+    var max = parseInt(form.getAttribute('data-plan-add-max-sets') || '12', 10);
+    var piu = form.querySelector('[data-plan-add-set-add]');
+    if (piu) piu.disabled = righe.length >= max;
   }
 
   function aggiungi(form) {
@@ -3444,6 +3452,10 @@
           var input = set.querySelector('[data-plan-create-field="' + field.marker + '"]');
           if (input) input.name = prefix + field.property;
         });
+        // Il numero scritto nella testa della riga, che altrimenti direbbe 1, 2, 2 dopo che la
+        // seconda serie di tre e' stata tolta.
+        var number = set.querySelector('.plan-set-index');
+        if (number) number.textContent = String(setIndex + 1);
       });
 
       wireAccordion(form, exercise);

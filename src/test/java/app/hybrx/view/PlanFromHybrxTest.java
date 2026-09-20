@@ -139,7 +139,11 @@ class PlanFromHybrxTest {
 
         int field = html.indexOf("name=\"exercises[0].sets[0].weightKg\"");
         assertThat(field).isGreaterThan(0);
-        String input = html.substring(field, html.indexOf('>', field));
+        // TUTTO il tag, non da name in poi: th:attr scrive i suoi attributi in fondo, quindi il
+        // value puo' benissimo stare PRIMA del name - e una fetta che parte dal name non lo vede
+        // e dice che il campo non c'e'. Stessa trappola delle verifiche di assenza: la fetta va
+        // presa sulla cosa di cui si parla, che qui e' l'<input>.
+        String input = html.substring(html.lastIndexOf("<input", field), html.indexOf('>', field));
         assertThat(input)
                 .as("il campo c'e' ed e' vuoto: il posto per il carico, non un carico")
                 .contains("value=\"\"");

@@ -99,9 +99,12 @@ class PlanCreateWizardTest {
         assertThat(html)
                 .contains("'exercises[' + ${exRow.index} + '].name'")
                 .contains("'exercises[' + ${exRow.index} + '].notes'")
-                .contains("+ '].sets[' + ${setRow.index} + '].reps'")
-                .contains("+ '].sets[' + ${setRow.index} + '].weightKg'")
-                .contains("+ '].sets[' + ${setRow.index} + '].restSeconds'")
+                .as("il prefisso di una serie lo compone la riga, i tre campi lo completano")
+                .contains("'exercises[' + ${exRow.index} + '].sets['")
+                .contains("+ ${setRow.index} + '].'")
+                .contains("${prefix} + 'reps'")
+                .contains("${prefix} + 'weightKg'")
+                .contains("${prefix} + 'restSeconds'")
                 .contains("data-plan-create-add-set")
                 .contains("data-plan-create-add-exercise");
     }
@@ -167,11 +170,14 @@ class PlanCreateWizardTest {
                 .as("l'etichetta e' quella delle altre carte, sopra al campo")
                 .contains("<span class=\"plan-field-label\" th:text=\"#{plan.field.rest}\"");
 
-        int regola = css.indexOf(".plan-create-set-row {");
+        // La regola e' passata sui campi, perche' la riga adesso porta anche la sua testa - il
+        // numero della serie e la crocetta - come una serie di una scheda salvata.
+        int regola = css.indexOf(".plan-create-set-fields {");
         assertThat(regola).isGreaterThan(0);
-        assertThat(css.substring(regola, css.indexOf('}', regola)))
-                .as("tre colonne uguali, e nessuna che si allarghi oltre il suo contenuto")
-                .contains("grid-template-columns: repeat(3, minmax(0, 1fr))");
+        String colonne = css.substring(regola, css.indexOf('}', regola));
+        assertThat(colonne.split("minmax\\(0,", -1).length - 1)
+                .as("tre colonne, e nessuna che si allarghi oltre il suo contenuto")
+                .isEqualTo(3);
         assertThat(css)
                 .contains(".plan-create-set-field input {")
                 .contains("border-radius: 999px;");

@@ -13172,20 +13172,11 @@ button.orb-x:active {
   display: grid;
   gap: 10px;
 }
-.plan-create-section-label {
-  padding-left: 4px;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .7px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.plan-create-set-list {
-  display: grid;
-  gap: 8px;
-}
-/* ---------- la serie: tre campi in fila, l'etichetta sopra ----------
+/* Il "+" porta gia' il suo respiro dalla scheda salvata; sommato al gap del blocco farebbe
+   ventidue pixel fra l'ultima serie e il comando. */
+.plan-create-set-block > .plan-set-more { margin-top: 0; }
+.plan-create-set-list { display: block; }
+/* ---------- la serie: la stessa di una scheda gia' creata ----------
 
    Le tre etichette stavano DENTRO alle pastiglie, come suffisso, e per questo tre campi in fila
    non ci stavano: su una colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li
@@ -13193,36 +13184,30 @@ button.orb-x:active {
    e il recupero che si prendeva anche la colonna della X per lasciare abbastanza testo leggibile.
 
    Spostare l'etichetta SOPRA toglie il problema invece di aggirarlo: il campo si tiene tutta la
-   sua larghezza per il valore, e i tre stanno in fila. È anche la forma che hanno già il nome
-   dell'esercizio e le note due righe più su, quindi la carta smette di avere due vocabolari.
+   sua larghezza per il valore, e i tre stanno in fila. Chiesto così, con una schermata: "quando
+   sto inserendo gli esercizi le input devono essere allineate in questo modo".
 
-   Chiesto così, con una schermata: "quando sto inserendo gli esercizi le input devono essere
-   allineate in questo modo".
+   E la riga ha la testa di una serie in una scheda salvata - "1 serie" e la crocetta a destra -
+   perché è la stessa cosa vista nello stesso momento: "quando aggiungo una scheda la
+   visualizzazione degli esercizi deve essere come quando sto visualizzando degli esercizi di una
+   scheda già inserita". Stessa misura (.plan-set), stesse colonne (.plan-set-edit), e la crocetta
+   sale nella testa: sotto, a destra, era l'unico posto dove le due schermate si somigliavano solo
+   per modo di dire.
 
    align-items: end perché le tre etichette non sono lunghe uguali: "Recupero (s)" va a capo dove
-   "Kg" non ci va, e allineando in alto le pastiglie finirebbero su tre quote diverse.
-
-   LA X NON STA SULLA RIGA. Quarantaquattro pixel su una colonna da 390 sono il 15% della riga, e
-   toglierli ai tre campi li riporta a settantadue - dove "42.5" si vede come "42." e l'etichetta
-   del recupero esce dalla sua colonna. Misurato rendendo, non stimato. Sotto, allineata a destra,
-   costa una riga sola e solo quando le serie sono più d'una: con una sola è già nascosta, e un
-   elemento nascosto non occupa la sua cella. */
+   "Kg" non ci va, e allineando in alto le pastiglie finirebbero su tre quote diverse. */
 .plan-create-set-row {
+  display: block;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-create-set-row:last-child { border-bottom: none; }
+.plan-create-set-row:first-child { padding-top: 4px; }
+.plan-create-set-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr);
   align-items: end;
-  gap: 8px;
-}
-.plan-create-set-row > .plan-create-remove-set {
-  grid-column: 1 / -1;
-  justify-self: end;
-  margin-top: -4px;
-}
-/* Il filetto separa una serie dall'altra: senza, tre serie di fila sono nove pastiglie e tre
-   etichette ripetute, e non si vede dove finisce una. */
-.plan-create-set-row + .plan-create-set-row {
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
+  gap: 10px;
 }
 /* Una <label> che avvolge il suo campo: azzera il margine della regola globale delle etichette,
    che qui aggiungerebbe ventiquattro pixel d'aria fra una serie e l'altra. */
@@ -13254,13 +13239,6 @@ button.plan-create-remove-set.orb-x {
   color: var(--ink);
 }
 
-.plan-create-add-set {
-  width: 100%;
-  min-height: 44px;
-  margin: 2px 0 0;
-  padding-block: 9px;
-  font-size: 13.5px;
-}
 
 .plan-create-remove-exercise-wrap {
   padding-top: 14px;
@@ -13315,7 +13293,7 @@ button.plan-create-remove-exercise.badge-delete {
     padding-inline: 14px;
   }
   .plan-create-exercise-body { padding-inline: 14px; }
-  .plan-create-set-row { gap: 6px; }
+  .plan-create-set-fields { gap: 7px; }
   .plan-create-set-field input { padding-inline: 13px; }
 }
 
