@@ -1,6 +1,5 @@
 package app.hybrx.controller;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -164,9 +163,6 @@ public class WorkoutSessionController {
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
             @RequestParam(name = "addSet", required = false) String addSet,
-            @RequestParam(name = "newReps", required = false) String newReps,
-            @RequestParam(name = "newWeightKg", required = false) BigDecimal newWeightKg,
-            @RequestParam(name = "newRestSeconds", required = false) Short newRestSeconds,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
@@ -181,13 +177,11 @@ public class WorkoutSessionController {
         // che salva l'esercizio salva le nuove serie? e le gia' inserite?" - le une e le altre, con
         // un invio solo.
         //
-        // SOLO PERO' SE QUALCUNO L'HA CHIESTO, cioe' se e' arrivato addSet: da quando i campi si
-        // salvano da soli appena li si lascia, ogni passaggio da un campo all'altro e' una richiesta
-        // che passa di qui. Senza questa condizione, scrivere le ripetizioni della serie nuova e
-        // spostarsi sul carico farebbe nascere una serie con dentro solo le ripetizioni - a meta',
-        // mentre la si sta ancora scrivendo.
-        if (addSet != null && hasSomething(newReps, newWeightKg, newRestSeconds)) {
-            sessions.addSet(userId, sessionId, exerciseId, newReps, newWeightKg, newRestSeconds);
+        // Aggiunge una RIGA VUOTA, che e' il gesto del "+" della scheda: i numeri si scrivono nella
+        // tabella insieme agli altri, e si salvano da soli come gli altri. "Aggiungi una serie deve
+        // essere coerente con gli altri aggiungi una serie."
+        if (addSet != null) {
+            sessions.addSet(userId, sessionId, exerciseId);
         }
         // "Esercizio salvato", under the button that was pressed. Only for Salva: a tick answers
         // for itself by appearing, and a confirmation on every set ticked would be four of them
@@ -203,11 +197,6 @@ public class WorkoutSessionController {
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
-    }
-
-    /** Se in fondo all'esercizio e' stato scritto qualcosa: basta uno dei tre. */
-    private static boolean hasSomething(String reps, BigDecimal weightKg, Short restSeconds) {
-        return (reps != null && !reps.isBlank()) || weightKg != null || restSeconds != null;
     }
 
     /**

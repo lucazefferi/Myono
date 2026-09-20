@@ -161,10 +161,10 @@ class TrackerSetRowTest {
             assertThat(html).as("il nome della colonna, scritto").contains(name);
         }
         assertThat(count(html, "class=\"session-grid-h\"")).as("una riga di testa sola").isEqualTo(5);
-        assertThat(count(html, "class=\"set-field\""))
-                .as("le tre scatole con la didascalia restano a chi sta staccato dalla tabella:"
-                        + " la riga che aggiunge una serie")
-                .isEqualTo(3);
+        assertThat(html)
+                .as("e nessuna scatola con la didascalia sotto: i valori si scrivono tutti nella"
+                        + " tabella, anche quelli di una serie aggiunta")
+                .doesNotContain("class=\"set-field\"");
         assertThat(html)
                 .as("nessun campo affida il proprio nome a un segnaposto: sparisce appena il campo"
                         + " ha un valore, e qui il valore c'e' sempre")
@@ -208,13 +208,13 @@ class TrackerSetRowTest {
                 .as("la colonna e la sua intestazione stanno insieme")
                 .contains("th:if=\"${exercise.usesWeight()}\"");
         assertThat(dto)
-                .as("un carico previsto, uno gia' segnato, o un esercizio senza piano da cui dedurre")
+                .as("un carico previsto, uno gia' segnato, un esercizio senza piano da cui dedurre")
                 .contains("addedDuringSession")
-                .contains("set.plannedWeightKg() != null || set.weightKg() != null");
-        String add = html.substring(html.indexOf("class=\"session-set-add\""));
-        assertThat(add.substring(0, add.indexOf("</div>\n\n")))
-                .as("la via di ritorno: qui il campo del carico c'e' sempre")
-                .contains("name=\"newWeightKg\"");
+                .contains("set.plannedWeightKg() != null")
+                .contains("set.weightKg() != null")
+                .as("o una riga aggiunta col '+', che e' la via di ritorno: nessun piano, quindi"
+                        + " puo' portare un carico anche dove la scheda non ne chiedeva")
+                .contains("set.isUnplanned()");
     }
 
     /**
@@ -245,21 +245,22 @@ class TrackerSetRowTest {
                 StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
 
         int form = html.indexOf("class=\"session-exercise-form\"");
-        int addRow = html.indexOf("class=\"session-set-add\"");
+        int addRow = html.indexOf("class=\"plan-set-more session-set-add\"");
         int save = html.indexOf("class=\"session-exercise-save\"");
         assertThat(addRow).as("la riga sta dentro al modulo dell'esercizio").isGreaterThan(form);
         assertThat(save).as("e il salva viene dopo di lei").isGreaterThan(addRow);
         assertThat(html.substring(form, save))
                 .as("un modulo solo: nessun secondo <form> fra la tabella e il salva")
                 .doesNotContain("<form");
+        assertThat(html.substring(addRow, save))
+                .as("il '+' e' un submit di QUESTO modulo, quindi porta con se' quello che e' stato"
+                        + " scritto e non ancora salvato")
+                .contains("type=\"submit\" name=\"addSet\"");
 
         assertThat(controller)
-                .as("il salvataggio prende anche i tre campi della serie nuova")
-                .contains("name = \"newReps\"")
-                .contains("name = \"newWeightKg\"")
-                .contains("name = \"newRestSeconds\"")
-                .as("e la aggiunge solo quando qualcuno l'ha chiesto, e c'e' scritto qualcosa")
-                .contains("if (addSet != null && hasSomething(newReps, newWeightKg, newRestSeconds))")
+                .as("il salvataggio aggiunge la riga solo quando qualcuno l'ha chiesta")
+                .contains("if (addSet != null)")
+                .contains("sessions.addSet(userId, sessionId, exerciseId);")
                 .as("niente piu' endpoint suo: era la strada che buttava via quello che c'era scritto")
                 .doesNotContain("/exercises/{exerciseId}/sets\")");
     }
@@ -296,7 +297,7 @@ class TrackerSetRowTest {
                 .as("il modulo dell'esercizio si salva da solo, come quello della nota")
                 .contains("class=\"session-exercise-form\" data-autosave");
         String grid = html.substring(html.indexOf("<div class=\"session-grid\""),
-                html.indexOf("class=\"session-set-add\""));
+                html.indexOf("class=\"plan-set-more session-set-add\""));
         assertThat(count(grid, "hx-trigger=\"blur changed\""))
                 .as("uno per campo: ripetizioni, carico, recupero")
                 .isEqualTo(3);

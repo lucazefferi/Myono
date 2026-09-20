@@ -10285,8 +10285,27 @@ da mesi. Adesso ce l'ha anche il modulo dell'esercizio, e ogni campo ha il suo `
 **L'aggiunta di una serie invece resta esplicita**, e cambia idea rispetto a mezz'ora prima: da
 quando ogni campo lasciato è una richiesta, senza un `addSet` dichiarato scrivere le ripetizioni
 della serie nuova e spostarsi sul carico farebbe nascere una serie con dentro solo le ripetizioni —
-a metà, mentre la si sta ancora scrivendo. Quindi un bottone «Aggiungi» c'è, ed è l'unico rimasto
-che si prema per salvare qualcosa.
+a metà, mentre la si sta ancora scrivendo. Quindi un comando c'è, ed è l'unico rimasto che si prema
+per salvare qualcosa.
+
+**E quel comando è il «+» della scheda**, non un disegno suo: *"aggiungi una serie deve essere
+coerente con gli altri aggiungi una serie"*. Stesse classi — `.plan-set-more`, `.plan-set-plus`: il
+cerchio in accento sulla riga tratteggiata — perché è lo stesso gesto in due schermate, e due
+disegni per la stessa idea divergono al primo che ne tocca uno. Era una fila di tre scatole con una
+pillola «Aggiungi» di fianco, che di quel gesto non aveva niente.
+
+Il cambio di forma si porta dietro un cambio di sostanza, ed è quello che lo rende giusto: il «+»
+aggiunge **una riga vuota** da riempire, come sulla scheda. I numeri della serie nuova si scrivono
+nella tabella insieme a tutti gli altri e si salvano da soli come tutti gli altri, invece che in tre
+campi a parte disegnati in un altro modo. Prima la serie nasceva già spuntata — la si scriveva
+altrove e poi la si annotava, quindi era già successa — e adesso non più: una riga vuota spuntata
+direbbe «fatta» di una serie che non c'è ancora, e il contatore della seduta conta proprio le
+spuntate.
+
+**La via di ritorno per la colonna dei chili cambia con lei**, e migliora: era «i tre campi del
+modulo di aggiunta ce l'hanno sempre», che con quei campi spariti non esisterebbe più. Adesso è il
+«+» stesso — una riga aggiunta in palestra non ha piano, quindi può portare un carico anche dove la
+scheda non ne chiedeva, e la colonna ricompare per tutto l'esercizio.
 
 **I due bottoni restano nel markup**, nascosti dallo script e mai dal foglio di stile: senza script
 non c'è nemmeno il gestore del blur, e una schermata di campi senza un modo di salvarli sarebbe un

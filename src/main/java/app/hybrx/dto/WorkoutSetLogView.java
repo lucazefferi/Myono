@@ -71,6 +71,18 @@ public record WorkoutSetLogView(UUID id, short position,
         return plannedRestSeconds != null && !Objects.equals(restSeconds, plannedRestSeconds);
     }
 
+    /**
+     * Una serie che la scheda non ha mai nominato: aggiunta in palestra, con il «+».
+     *
+     * <p>Serve a decidere se l'esercizio mostra la colonna dei chili — vedi
+     * {@code WorkoutExerciseLogView.usesWeight()}. Una riga senza piano può portare qualunque cosa,
+     * compreso un carico su un esercizio che a corpo libero non ne ha mai avuti: è la trazione con
+     * la cintura, il giorno che capita.
+     */
+    public boolean isUnplanned() {
+        return plannedReps == null && plannedWeightKg == null && plannedRestSeconds == null;
+    }
+
     /** Whether this set was actually done differently from what the template said. */
     public boolean isDeviated() {
         return !Objects.equals(reps, plannedReps)

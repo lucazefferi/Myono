@@ -583,57 +583,32 @@
               decidi se ce n'e' un'altra. E per un esercizio previsto dove la quarta serie e'
               successa.
 
-              STA DENTRO AL MODULO DELL'ESERCIZIO, e non piu' in uno suo con il suo bottone.
-              Chiesto cosi': "non avrebbe piu' senso che invece che salva l'esercizio salva le nuove
-              serie? e le gia' inserite?". Ha ragione, e il modulo separato aveva anche un difetto:
-              premere "Aggiungi" rimandava indietro la carta ridisegnata dal database, quindi i
-              numeri scritti nelle righe di sopra e non ancora salvati sparivano - lo stesso difetto
-              che sulla scheda era gia' stato chiuso da keepWhatWasTyped. Adesso c'e' un salvataggio
-              solo: qualunque cosa si prema - la spunta o il salva - parte tutto l'esercizio, le
-              correzioni e la serie nuova insieme.
+              E' LA RIGA DELLA SCHEDA, con le sue classi: .plan-set-more e .plan-set-plus, il
+              cerchio in accento sul tratteggio. "Aggiungi una serie deve essere coerente con gli
+              altri aggiungi una serie" - e' lo stesso gesto in due schermate, quindi e' lo stesso
+              disegno e lo stesso foglio di stile, non una copia che domani diverge. Era una fila di
+              tre scatole con una pillola "Aggiungi" di fianco, che di quel gesto non aveva niente.
 
-              Le didascalie sotto alle scatole QUI restano, mentre la tabella qui sopra le ha in
-              testa una volta sola: questa riga sta staccata e non eredita le colonne - senza
-              didascalia sarebbero tre campi vuoti e nudi. Il segnaposto non servirebbe comunque:
-              "Ripetizioni" in un campo stretto si taglia a "Ripetizio".
+              E fa la stessa cosa che fa li': aggiunge una RIGA VUOTA da riempire. I numeri si
+              scrivono nella tabella qui sopra, insieme a tutti gli altri e salvati come tutti gli
+              altri, invece che in tre campi a parte disegnati in un altro modo. Prima la serie
+              nasceva gia' spuntata, perche' la si scriveva altrove e poi la si annotava; una riga
+              vuota spuntata direbbe "fatta" di una serie che non c'e' ancora, e il contatore della
+              seduta conta proprio le spuntate.
 
-              E i campi sono sempre tre, anche dove la tabella la colonna dei chili non ce l'ha:
-              e' la via di ritorno di usesWeight() - segnato un carico su una serie sola, la colonna
-              ricompare per tutto l'esercizio.
+              Il bottone e' un submit di QUESTO modulo, quindi premerlo manda anche tutto quello che
+              e' stato scritto e non ancora salvato. name="addSet" e' come il server lo distingue da
+              una spunta e da un salvataggio automatico.
 
-              La serie nuova nasce spuntata, perche' la si scrive dopo averla fatta: una serie che
-              nessuno ha fatto non la digita nessuno. Le colonne del piano restano vuote, cosi' si
-              legge per quello che e' invece che come una serie eseguita alla lettera su un piano
-              che non l'ha mai nominata.
+              STA DENTRO AL MODULO DELL'ESERCIZIO e non in uno suo: quello di prima rimandava
+              indietro la carta ridisegnata dal database, e i numeri appena scritti sparivano.
             */-->
-            <div class="session-set-add">
-                <span class="set-label" th:text="#{session.set.add}">Add a set</span>
-                <label class="set-field">
-                    <input type="text" name="newReps" maxlength="20" inputmode="numeric"
-                           th:attr="aria-label=#{plan.field.reps}">
-                    <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
-                </label>
-                <label class="set-field">
-                    <input type="number" name="newWeightKg" min="0" max="1000" step="0.5"
-                           inputmode="decimal" th:attr="aria-label=#{plan.field.weight}">
-                    <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
-                </label>
-                <label class="set-field">
-                    <input type="number" name="newRestSeconds" min="0" max="3600" step="15"
-                           inputmode="numeric" th:attr="aria-label=#{plan.field.rest}">
-                    <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
-                </label>
-                <!--/* QUESTO invece un bottone ce l'ha, ed e' l'unico rimasto che si preme per
-                     salvare qualcosa. I valori delle serie si salvano da soli quando si esce dal
-                     campo; aggiungere una serie no, perche' non si indovina da un campo lasciato a
-                     meta': si scrivono le ripetizioni, si passa al carico, e nel mezzo non deve
-                     comparire una serie con dentro solo le ripetizioni.
-
-                     Porta name="addSet", che e' come il server distingue questo invio da tutti gli
-                     altri che passano di qui - la spunta, il salvataggio automatico di un campo. */-->
-                <button class="btn btn-secondary btn-small session-set-add-go" type="submit"
-                        name="addSet" value="1"
-                        th:text="#{session.set.addSubmit}">Add</button>
+            <div class="plan-set-more session-set-add">
+                <button class="plan-set-plus" type="submit" name="addSet" value="1"
+                        th:attr="aria-label=#{session.set.add}">
+                    <span aria-hidden="true">+</span>
+                </button>
+                <span class="plan-set-more-label" th:text="#{session.set.add}">Add a set</span>
             </div>
 
             <!--/*

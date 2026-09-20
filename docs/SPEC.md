@@ -413,7 +413,8 @@ informativo senza vendor lock-in.
   numero previsto e quello fatto** — il previsto piccolo sopra, il fatto grande sotto — e il
   previsto si accende quando i due sono diversi, colonna per colonna. **I valori si salvano da soli
   quando si esce dal campo**, e ogni invio porta tutto l'esercizio: nessun bottone da premere per
-  non perdere quello che si è scritto. Aggiungere una serie in più resta un gesto dichiarato.
+  non perdere quello che si è scritto. Aggiungere una serie in più resta un gesto dichiarato, ed è il
+  medesimo «+» della scheda: aggiunge una riga vuota, da riempire nella tabella come le altre.
 
 > **[v1.4] (2026-09-25)** Questo punto diceva soltanto «spuntando le serie e correggendo i numeri».
 > A schermo la serie portava due righe — «PIANO 8» e «FATTO» — dove la seconda era la didascalia
