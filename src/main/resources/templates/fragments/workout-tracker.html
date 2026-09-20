@@ -629,20 +629,25 @@
               numero, e un riassunto sbagliato e' peggio di nessun riassunto.
 
               I nomi delle colonne stanno in testa una volta sola, invece che sotto ognuna delle
-              dodici scatole. E la colonna dei chili c'e' solo se questo esercizio un carico ce
-              l'ha - vedi usesWeight(), che dice anche come si torna indietro.
+              dodici scatole.
+
+              LE TRE COLONNE CI SONO SEMPRE, anche dove la scheda non dice niente: "se creo una
+              scheda senza inserire kg, quando la seguo non posso inserire i carichi - devo vedere
+              semplicemente la input vuota, e questo vale per tutti i campi". La colonna dei chili
+              compariva solo dove un carico c'era gia' - e una scheda scritta senza chili non ne
+              aveva nessuno, quindi in palestra non c'era modo di scriverli: si doveva uscire,
+              modificare la scheda e rientrare. Una colonna che si nasconde da sola toglie un
+              campo proprio a chi lo deve riempire.
 
               I campi portano l'id della serie nel nome, e non sono tre liste parallele lette per
               posizione: il browser omette un controllo assente, le liste tornano di lunghezza
               diversa e i valori finiscono sulla serie sbagliata - in silenzio, scrivendo 90 kg su
               una serie che nessuno ha toccato.
             */-->
-            <div class="session-grid"
-                 th:classappend="${exercise.usesWeight()} ? 'session-grid-kg' : 'session-grid-plain'">
+            <div class="session-grid session-grid-kg">
                 <span class="session-grid-h" aria-hidden="true"></span>
                 <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
-                <span class="session-grid-h" th:if="${exercise.usesWeight()}"
-                      th:text="#{plan.field.weight}">Kg</span>
+                <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
                 <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
                 <span class="session-grid-h" aria-hidden="true"></span>
 
@@ -686,8 +691,7 @@
 
                     <!--/* weightForInput, non weightKg: la colonna e' NUMERIC(6,2) e il valore
                          grezzo si stampa "30,00", che in un campo stretto si taglia a "30,0(". */-->
-                    <span class="session-cell" th:if="${exercise.usesWeight()}"
-                         
+                    <span class="session-cell"
                           th:classappend="(${set.completed()} ? 'is-done ' : '')
                                           + (${set.weightDiffers()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
@@ -903,7 +907,10 @@
           disposizioni diverse per la stessa cosa si notano.
 
           Stessa griglia, stesse colonne, stessa scatola: qui pero' i valori sono testo e non campi,
-          perche' una seduta finita si legge e basta.
+          perche' una seduta finita si legge e basta. STESSE COLONNE vuol dire anche stesse tre,
+          sempre - "questo vale per tutti i campi, anche nello storico" - perche' lo storico e la
+          schermata viva sono la stessa tabella letta due volte, e una colonna che c'e' di la' e non
+          di qua le fa sembrare due tabelle diverse.
 
           IL TRATTINO DOVE LA SERIE NON E' STATA FATTA, e non il numero che c'e' nel database: le
           colonne del fatto vengono seminate dal piano quando l'allenamento comincia, quindi una
@@ -912,12 +919,11 @@
           lettera - e ha ingannato anche il coach, che e' la versione di questo difetto che e'
           arrivata segnalata.
         */-->
-        <div class="session-grid session-grid-read" th:if="${workout.isFinished()}"
-             th:classappend="${exercise.usesWeight()} ? 'session-grid-kg' : 'session-grid-plain'">
+        <div class="session-grid session-grid-read session-grid-kg"
+             th:if="${workout.isFinished()}">
             <span class="session-grid-h" aria-hidden="true"></span>
             <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
-            <span class="session-grid-h" th:if="${exercise.usesWeight()}"
-                  th:text="#{plan.field.weight}">Kg</span>
+            <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
             <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
             <span class="session-grid-h" aria-hidden="true"></span>
 
@@ -938,7 +944,7 @@
                           th:text="${set.completed()} ? (${set.reps()} ?: '—') : '—'">8</span>
                 </span>
 
-                <span class="session-cell" th:if="${exercise.usesWeight()}"
+                <span class="session-cell"
                       th:classappend="(${set.completed()} ? 'is-done ' : '')
                                       + (${set.completed() and set.weightDiffers()} ? 'is-changed' : '')">
                     <span class="session-plan" aria-hidden="true"

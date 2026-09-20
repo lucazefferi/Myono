@@ -3063,8 +3063,10 @@ textarea.plan-exercise-title:focus {
   un esercizio da quattro serie. minmax(0, 1fr) e non 1fr: il minimo implicito di 1fr e'
   min-content, e un carico a tre cifre terrebbe la colonna larga quanto lui su tutte le righe.
 
-  La colonna dei chili c'e' solo se l'esercizio un carico ce l'ha: vedi usesWeight(), che dice
-  anche come si torna indietro su una trazione con la cintura.
+  LE TRE COLONNE CI SONO SEMPRE. La colonna dei chili compariva solo dove un carico c'era gia', e
+  su una scheda scritta senza chili non ce n'era nessuno: in palestra non c'era modo di scriverli -
+  "se creo una scheda senza inserire kg, quando la seguo non posso inserire i carichi". Una colonna
+  che si nasconde da sola toglie un campo proprio a chi lo deve riempire.
 */
 .session-grid {
   display: grid;
@@ -3073,7 +3075,6 @@ textarea.plan-exercise-title:focus {
   margin-top: 12px;
 }
 .session-grid-kg { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 44px; }
-.session-grid-plain { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 44px; }
 .session-grid-h {
   font-family: var(--cond);
   font-size: 12px;

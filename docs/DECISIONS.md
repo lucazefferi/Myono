@@ -10863,3 +10863,25 @@ Le prove che leggevano una spezzata adesso leggono una curva, e quella che conta
 separate da virgola conta le cubiche: le virgole nel percorso non ci sono più, ed è un bene che
 siano sparite anche da lì — una coordinata scritta con la virgola decimale italiana spezzava un
 numero in due.
+
+### Le tre colonne ci sono sempre, anche dove la scheda non dice niente
+
+*"Se creo una scheda senza inserire kg, quando la seguo non posso inserire i carichi: sbaglio, devo
+vedere semplicemente la input vuota. Questo vale per tutti i campi, anche nello storico."*
+
+La colonna dei chili compariva solo dove un carico c'era già — previsto nella scheda, segnato in una
+seduta, o su una riga aggiunta in palestra (`usesWeight()`). Su una scheda scritta senza chili non
+ce n'era nessuno, quindi in palestra non c'era **modo** di scriverli: bisognava uscire, modificare
+la scheda e rientrare, che è esattamente la cosa che il tracker esiste per evitare.
+
+Il ragionamento di prima non era sbagliato — su un esercizio a corpo libero la scatola dei chili
+resta vuota per tutte le serie, e un terzo della riga occupato da un campo che non si compila mai è
+spazio buttato su uno schermo da telefono. Era **subordinato a un altro**: che un campo si possa
+riempire. Un campo assente non è un campo vuoto, e una colonna che si nasconde da sola lo toglie
+proprio a chi lo deve riempire per primo.
+
+Sopra al campo resta il trattino dove la scheda non prevedeva niente — «qui non era previsto» è
+un'informazione, e la regola era già quella. Nello storico le colonne sono le stesse tre, perché è
+la stessa tabella letta due volte: una che c'è di là e non di qua le farebbe sembrare due tabelle.
+
+Se ne vanno `usesWeight()` e la griglia stretta `.session-grid-plain`.

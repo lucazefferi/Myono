@@ -50,7 +50,7 @@ class TrackerSetRowTest {
     @DisplayName("ogni scatola porta il numero del piano e quello fatto, e il piano e' per serie")
     void bothNumbersAreInTheBox() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
-        String grid = html.substring(html.indexOf("<div class=\"session-grid\""),
+        String grid = html.substring(html.indexOf("<div class=\"session-grid session-grid-kg\""),
                 html.indexOf("</div>", html.indexOf("plan-tick")));
 
         for (String planned : new String[] {
@@ -142,12 +142,9 @@ class TrackerSetRowTest {
         assertThat(cssRule(css, ".plan-tick > span {"))
                 .as("spento vuol dire quasi trasparente, non assente")
                 .contains("opacity");
-        for (String colonne : new String[] {
-                cssRule(css, ".session-grid-kg {"), cssRule(css, ".session-grid-plain {") }) {
-            assertThat(colonne.trim())
-                    .as("l'ultima colonna della griglia e' quella della spunta")
-                    .endsWith("44px;");
-        }
+        assertThat(cssRule(css, ".session-grid-kg {").trim())
+                .as("l'ultima colonna della griglia e' quella della spunta")
+                .endsWith("44px;");
         assertThat(cssRule(css, ".session-grid {"))
                 .as("niente riordini: scollegherebbero lettura e tabulazione")
                 .doesNotContain("order:")
@@ -212,9 +209,9 @@ class TrackerSetRowTest {
         String tabella = html.substring(read, html.indexOf("</div>", html.indexOf("plan-tick-static")));
 
         assertThat(tabella)
-                .as("le stesse colonne e le stesse scatole della schermata viva")
+                .as("le stesse colonne e le stesse scatole della schermata viva - e le stesse"
+                        + " tre, sempre: \"questo vale per tutti i campi, anche nello storico\"")
                 .contains("session-grid-kg")
-                .contains("session-grid-plain")
                 .contains("class=\"session-box\"")
                 .as("ma in lettura: nessun campo da scrivere")
                 .doesNotContain("<input")
@@ -241,8 +238,9 @@ class TrackerSetRowTest {
     void theColumnsShareTheRowEvenly() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
 
-        assertThat(cssRule(css, ".session-grid-kg {")).contains("repeat(3, minmax(0, 1fr))");
-        assertThat(cssRule(css, ".session-grid-plain {")).contains("repeat(2, minmax(0, 1fr))");
+        assertThat(cssRule(css, ".session-grid-kg {"))
+                .as("tre colonne uguali, e sempre tre")
+                .contains("repeat(3, minmax(0, 1fr))");
         assertThat(cssRule(css, ".set-field {"))
                 .as("e nella riga che aggiunge una serie lo fa il flex, come ha sempre fatto")
                 .contains("flex: 1 1 0")
@@ -250,29 +248,37 @@ class TrackerSetRowTest {
     }
 
     /**
-     * <b>La colonna dei chili c'è solo dove un carico c'è</b>, e la via di ritorno è il modulo che
-     * aggiunge una serie, che i tre campi li offre sempre: segnato un carico anche su una sola
-     * serie — la trazione con la cintura — la colonna ricompare per tutto l'esercizio.
+     * <b>Le tre colonne ci sono sempre</b>, anche dove la scheda non chiede un carico.
+     *
+     * <p><i>"Se creo una scheda senza inserire kg, quando la seguo non posso inserire i carichi:
+     * sbaglio, devo vedere semplicemente la input vuota, e questo vale per tutti i campi, anche
+     * nello storico."</i>
+     *
+     * <p>La colonna dei chili compariva solo dove un carico c'era già — previsto, segnato, o su una
+     * riga senza piano — e su una scheda scritta senza chili non ce n'era nessuno: in palestra non
+     * c'era modo di scriverli, si doveva uscire, modificare la scheda e rientrare. Il ragionamento
+     * di prima (una colonna vuota su un esercizio a corpo libero è un terzo di riga sprecato) non
+     * era sbagliato: era subordinato a un altro, cioè che un campo si possa riempire.
+     *
+     * <p>E le stesse tre nello storico, perché è la stessa tabella letta due volte.
      */
     @Test
-    @DisplayName("niente colonna dei chili dove la scheda non chiede un carico, ma si torna indietro")
-    void theWeightColumnIsThereWhenThereIsAWeight() throws IOException {
+    @DisplayName("le tre colonne ci sono sempre, in esecuzione e nel riepilogo")
+    void everyColumnIsAlwaysThere() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
-        String dto = Files.readString(
-                Path.of("src/main/java/app/hybrx/dto/WorkoutExerciseLogView.java"),
-                StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
 
         assertThat(html)
-                .as("la colonna e la sua intestazione stanno insieme")
-                .contains("th:if=\"${exercise.usesWeight()}\"");
-        assertThat(dto)
-                .as("un carico previsto, uno gia' segnato, un esercizio senza piano da cui dedurre")
-                .contains("addedDuringSession")
-                .contains("set.plannedWeightKg() != null")
-                .contains("set.weightKg() != null")
-                .as("o una riga aggiunta col '+', che e' la via di ritorno: nessun piano, quindi"
-                        + " puo' portare un carico anche dove la scheda non ne chiedeva")
-                .contains("set.isUnplanned()");
+                .as("nessuna colonna che si nasconde da sola")
+                .doesNotContain("usesWeight")
+                .as("ne' la griglia a due colonne che le stava dietro")
+                .doesNotContain("session-grid-plain");
+        assertThat(count(html, "class=\"session-grid-h\""))
+                .as("cinque intestazioni per tabella - numero, rip, kg, sec, spunta - e le tabelle"
+                        + " sono due: l'allenamento aperto e il riepilogo")
+                .isEqualTo(10);
+        assertThat(Files.readString(CSS, StandardCharsets.UTF_8))
+                .as("e il foglio di stile non ha piu' la griglia stretta")
+                .doesNotContain(".session-grid-plain");
     }
 
     /**
@@ -357,7 +363,7 @@ class TrackerSetRowTest {
         assertThat(html)
                 .as("il modulo dell'esercizio si salva da solo, come quello della nota")
                 .contains("class=\"session-exercise-form\" data-autosave");
-        String grid = html.substring(html.indexOf("<div class=\"session-grid\""),
+        String grid = html.substring(html.indexOf("<div class=\"session-grid session-grid-kg\""),
                 html.indexOf("class=\"session-exercise-save\""));
         assertThat(count(grid, "hx-trigger=\"blur changed\""))
                 .as("uno per campo: ripetizioni, carico, recupero")
