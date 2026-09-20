@@ -15,11 +15,18 @@
   I NOMI DEI CAMPI LI SCRIVE IL CICLO, non lo script: exercises[0].sets[1].reps esiste già nel
   markup che arriva dal server, quindi la scheda si crea anche con JavaScript spento. app.js li
   rinumera soltanto dopo che una riga è stata aggiunta o tolta a mano.
+
+  SENZA PARAMETRI, e ${draft} arriva dal modello. Era th:fragment="steps(draft)", che funziona
+  benissimo quando la pagina lo include e NON funziona quando il controller lo restituisce come
+  nome di vista: lì Thymeleaf pretende parametri con il nome («must be named (non-synthetic)») e
+  su uno posizionale solleva, cioè risponde 500. HTMX su un 500 non scambia niente, quindi la
+  pagina restava identica dopo l'attesa - segnalato come «non succede nulla». È anche la forma che
+  usano tutti gli altri tredici frammenti restituiti dai controller qui dentro.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="steps(draft)" id="plan-create-steps">
+<div th:fragment="steps" id="plan-create-steps">
 
     <!--/*
       L'errore di una proposta che non è arrivata: il tetto giornaliero, il provider giù, una

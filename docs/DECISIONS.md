@@ -9312,3 +9312,43 @@ stretta del previsto dentro un'immagine già salvata.
   avrebbe bisogno di Chromium dentro la suite, e diventerebbe rossa al primo aggiornamento del
   carattere. Quello che è meccanico è che lo script e il foglio nominino gli stessi attributi
   (`SharingAWorkoutTest`), perché quello sì che si rompe in silenzio.
+
+---
+
+## 2026-09-20 (70) — «Me la scrive Hybrx» non faceva niente: un nome di vista con un parametro
+
+**Segnalato così:** *"quando clicco crea una nuova scheda e poi clicco «me la scrive Hybrx» non
+succede nulla, parte l'animazione ma poi rimango sulla stessa pagina, anche se esco non trovo
+nessuna scheda"*.
+
+**Cos'era.** `POST /plans/new/draft` rispondeva con il nome di vista
+`"fragments/plan-create :: steps(${draft})"`: un frammento con un parametro **posizionale**. Dentro
+una pagina quella forma funziona — ed è come `plan/new.html` includeva lo stesso blocco — ma come
+nome di vista no: Thymeleaf pretende parametri con il nome e su uno posizionale solleva
+`IllegalArgumentException: parameters in a view specification must be named (non-synthetic)`. Cioè
+la risposta era un **500**.
+
+E un 500 a una richiesta HTMX è il guasto più silenzioso che questa applicazione abbia: HTMX non
+scambia niente su una risposta che non è 2xx, quindi l'attesa parte, finisce, e la pagina resta
+identica. Nessun errore a schermo, nessun ramo di fallback, nessuna traccia dove l'atleta possa
+vederla — solo un bottone che sembra scollegato.
+
+**Cosa cambia.** Il frammento non ha più parametri (`th:fragment="steps"`) e legge `draft` dal
+modello, che è come fanno tutti e tredici gli altri frammenti restituiti dai controller qui dentro.
+Chi lo include dalla pagina ha smesso di passarglielo: il modello ce l'ha in tutte e due le strade.
+
+**Perché nessuna prova lo vedeva.** `PlanFromHybrxTest` rende esattamente quel frammento ed era
+verde per tutto il tempo, perché il parametro glielo passa a mano. **Rendere un frammento non prova
+che un controller possa restituirlo**: il pezzo che si spezzava era il *nome della vista*, e l'unico
+modo di scoprirlo è farlo risolvere. `TheProposalReachesThePageTest` adesso passa dal
+`ThymeleafViewResolver` — ed è così che il difetto è stato trovato, non leggendo il codice: due
+diagnosi sbagliate prima di questa sembravano entrambe ragionevoli sulla carta.
+
+La stessa prova tiene anche una regola generale: **nessun controller restituisce un nome di vista
+con dei parametri**, perché la forma sbagliata solleva ovunque la si scriva e il guasto che produce
+non si vede.
+
+**Deliberatamente non cambiato:** che la proposta **non crei nessuna scheda**. La seconda metà della
+segnalazione — *"anche se esco non trovo nessuna scheda"* — descrive il comportamento voluto: finché
+non si preme «Crea scheda» non esiste niente in libreria, ed è la promessa che la pagina faceva già.
+Chi si ferma davanti alla proposta non si ritrova una scheda vuota da cancellare.
