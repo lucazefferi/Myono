@@ -10409,3 +10409,45 @@ Il resto della passata, tutto chiesto guardando lo schermo:
 cifra e si passa oltre), ma una nota si scrive, si rilegge e si corregge stando dentro al campo, e lì
 l'unico modo di sapere che è al sicuro sarebbe uscirne. Il messaggio dice «Nota salvata» e non
 «Salvata», che accanto a una nota lunga tre righe sembrava riferirsi a qualunque cosa.
+
+
+### Poi, ancora la stessa giornata
+
+**Sulla scheda.** Il comando che crea un esercizio ha imparato tre cose, tutte chieste guardando lo
+schermo: la carta nuova **arriva aperta**, la pagina **ci scorre sopra** e la carta **si accende per
+un secondo**. Il comando sta in fondo a una lista più alta dello schermo e la risposta rimpiazza
+tutto il costruttore, quindi la carta nuova compare appena fuori da dove si stava guardando: premere
+e non vedere niente muoversi è indistinguibile da premere e basta.
+
+Aperta lo decide il **server** (`openExerciseId`), così vale anche senza JavaScript — lì la risposta
+è un redirect con l'ancora su quella carta. Lo scorrimento è per forza dello script, e il suo segno
+sta sul **documento**: la risposta butta via il modulo che ha mandato la richiesta insieme a tutto il
+resto, quindi qualunque cosa appesa a lui sparirebbe prima di poterla leggere. Si scorre il **foglio**
+e non la finestra, perché quando il costruttore sta dentro al `<dialog>` è lui ad avere la barra di
+scorrimento. L'accensione è bordo e fondo e **non un alone**: l'alone largo appartiene a ciò che è
+riempito nel colore dell'accento, che è la regola tenuta ferma da `DashboardShapeTest`.
+
+**Nel tracker**, tre aggiustamenti di posto: «Aggiungi un esercizio» ha la scritta a sinistra e il
+segno a destra (per un giro erano scambiati); il segno della piega è tornato **parallelo al nome**; e
+il comando che toglie un esercizio aggiunto è un **bottone in fondo alla carta, sotto le sue serie** —
+non più una X accanto al nome, dove divideva un angolo con la piega: due bersagli a un centimetro
+l'uno dall'altro, uno che apre e uno che cancella, con il telefono in mano fra una serie e l'altra.
+
+**E il riepilogo di una seduta finita è la stessa tabella.** *"Rendi coerente lo storico con la nuova
+visione che si ha quando si clicca esegui scheda"*, e poi *"anche le check devono essere coerenti"*.
+Erano due righe per serie — «1 PIANO 8» e sotto «NON FATTO» — cioè il disegno che la schermata aveva
+prima, rimasto lì mentre quella viva diventava una tabella; e la casella della spunta era di un'altra
+misura. Adesso: stesse colonne, stesse scatole (in lettura, non campi), stessa casella da
+quarantaquattro — accesa dove la serie è stata fatta, vuota dove no. **Il trattino dove la serie non
+è stata fatta**, e non il numero che c'è nel database: le colonne del fatto vengono seminate dal
+piano quando l'allenamento comincia, quindi una serie che nessuno ha toccato rileggerebbe come una
+copia perfetta di quello che era previsto — è il difetto che una volta ha ingannato anche il coach.
+Con la tabella se ne vanno `.session-set-head`, `.session-set-plan`, `.session-set-actual` e la
+coppia `.is-skipped`/`.set-skipped`, che dicevano a parole quello che adesso dice la riga.
+
+**Un difetto trovato per strada, e serio.** Il bottone «rimuovi esercizio» era stato messo *dentro*
+al modulo dell'esercizio: un `<form>` dentro a un `<form>` non è HTML valido, il browser butta via
+quello interno e il bottone diventa un submit di quello esterno — cioè premere «rimuovi» avrebbe
+**salvato** l'esercizio. E tutto quello che veniva dopo finiva fuori dal modulo. Trovato contando
+quanti bottoni lo script riusciva a nascondere: uno solo su due, perché in quella carta il salva non
+aveva più un modulo intorno. Sta in `CLAUDE.md`, perché non va in rosso da nessuna parte.

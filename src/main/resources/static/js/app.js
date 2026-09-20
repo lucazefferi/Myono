@@ -3559,6 +3559,72 @@
 
 
 /* ---------------------------------------------------------------------------
+ * Aggiunto un esercizio: la pagina va a vedere dov'e' finito.
+ *
+ * "Quando clicco aggiungi nuovo esercizio in modifica deve fare uno scroll verso la card
+ * dell'esercizio creato per enfatizzare dove sta."
+ *
+ * Il comando sta in fondo a una lista che su una scheda da sei esercizi e' piu' alta dello schermo,
+ * e la risposta rimpiazza tutto il costruttore: la carta nuova compare SOPRA al bottone che si e'
+ * appena premuto, cioe' appena fuori da dove si stava guardando. Premere e non vedere niente
+ * muoversi e' indistinguibile da premere e basta.
+ *
+ * IL SEGNO STA SUL DOCUMENTO e non sull'elemento: la risposta butta via il modulo che ha mandato la
+ * richiesta insieme a tutto il resto, quindi qualunque cosa avessimo appeso a lui sparirebbe prima
+ * di poterla leggere. E' lo stesso motivo per cui il foglio di modifica si ricorda di essere aperto.
+ *
+ * Si scorre il FOGLIO, non la finestra: quando il costruttore sta dentro al <dialog> e' lui ad avere
+ * la barra di scorrimento, e window.scrollTo non muoverebbe niente. La carta si accende per un
+ * secondo, che e' la parte "per enfatizzare dove sta" - senza, una lista tutta uguale che si e'
+ * spostata di poco non dice quale riga e' nuova.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var SEGNO = 'planScrollToNewExercise';
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    if (event.target.closest('[data-plan-add-exercise]')) document.body.dataset[SEGNO] = '1';
+  });
+
+  function contenitore(carta) {
+    // Il primo antenato che scorre davvero: il corpo del foglio quando e' aperto, altrimenti niente
+    // e allora si muove la finestra.
+    var e = carta.parentElement;
+    while (e && e !== document.body) {
+      var y = window.getComputedStyle(e).overflowY;
+      if ((y === 'auto' || y === 'scroll') && e.scrollHeight > e.clientHeight) return e;
+      e = e.parentElement;
+    }
+    return null;
+  }
+
+  function vai() {
+    if (document.body.dataset[SEGNO] !== '1') return;
+    delete document.body.dataset[SEGNO];
+
+    var carte = document.querySelectorAll('#plan-exercise-list .plan-builder-exercise');
+    if (!carte.length) return;
+    var nuova = carte[carte.length - 1];
+
+    var dove = contenitore(nuova);
+    var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (dove) {
+      var quanto = nuova.getBoundingClientRect().top - dove.getBoundingClientRect().top - 12;
+      dove.scrollTo({ top: dove.scrollTop + quanto, behavior: lento });
+    } else {
+      window.scrollTo({ top: window.scrollY + nuova.getBoundingClientRect().top - 70, behavior: lento });
+    }
+
+    nuova.classList.add('is-arrived');
+    window.setTimeout(function () { nuova.classList.remove('is-arrived'); }, 1400);
+  }
+
+  document.body.addEventListener('htmx:afterSwap', function () { window.setTimeout(vai, 0); });
+})();
+
+/* ---------------------------------------------------------------------------
  * Rimosso: il modulo "aggiungi esercizio".
  *
  * Qui stavano le righe di serie da aggiungere e togliere nel modulo che il comando apriva, e lo

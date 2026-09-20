@@ -390,9 +390,12 @@
             <strong th:text="#{plan.exercise.emptyTitle}">No exercises yet</strong>
             <span th:text="#{plan.exercise.emptyBody}">Add the first exercise to start building this schedule.</span>
         </div>
+    <!--/* Aperta solo quella appena creata: openExerciseId arriva dal controller che l'ha fatta
+         nascere, e su ogni altra risposta e' nullo - quindi la lista si riapre chiusa, com'era. */-->
     <details class="plan-builder-exercise"
              th:each="exercise, ex : ${plan.exercises()}"
-             th:id="'exercise-' + ${exercise.id()}">
+             th:id="'exercise-' + ${exercise.id()}"
+             th:attr="open=${openExerciseId != null and openExerciseId == exercise.id()} ? 'open' : null">
         <summary class="plan-exercise-summary">
             <span class="plan-exercise-summary-copy">
                 <span class="plan-exercise-summary-name"

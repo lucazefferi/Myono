@@ -242,13 +242,15 @@
       reads as an exercise with no name.
     */-->
     <details class="card card-fold session-add" th:unless="${workout.isFinished()}">
-        <!--/* Il segno a sinistra e la scritta a destra: "aggiungi un esercizio deve stare a
-             destra e il simbolo espandi a sinistra". Erano tutti e due schiacciati sul bordo
-             destro, cioe' un comando lungo quanto la carta con dentro due centimetri di roba in un
-             angolo. */-->
+        <!--/* La scritta a sinistra e il segno a destra: "aggiungi l'esercizio sulla sinistra e
+             simbolo destra". Erano tutti e due schiacciati sul bordo destro - un comando lungo
+             quanto la carta con dentro due centimetri di roba in un angolo - e per un giro sono
+             stati scambiati, segno a sinistra e scritta a destra. Cosi' invece e' come si legge il
+             resto: il nome dove comincia la riga, il comando della piega dove finisce, come su ogni
+             carta di questa schermata. */-->
         <summary class="session-add-open">
-            <span class="session-detail-mark" aria-hidden="true"></span>
             <span th:text="#{session.exercise.addHeading}">Add an exercise</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
@@ -432,32 +434,10 @@
                       th:title="#{session.raise.badgeTitle(${exercise.coachRaiseLabel()})}"
                       aria-hidden="true">💪<span class="coach-raise-plus">+</span></span>
             </h3>
-            <!--/*
-              LA CROCETTA STA SULLA RIGA DEL NOME: "il tasto rimuovi deve essere una x, parallela al
-              nome". Era una pastiglia rossa con scritto RIMUOVI, sotto al segno "aggiunto", cioe'
-              due righe di roba per un comando che si usa una volta su venti; ed e' la X di tutta
-              l'applicazione - stesse classi, nessun fondo, solo il glifo su un bersaglio da 44.
-
-              DENTRO alla <summary>, e va bene: un click su un bottone dentro a una summary attiva
-              il bottone e NON apre la piega, perche' il bersaglio dell'attivazione e' il bottone.
-              Verificato guidando il browser prima di scriverlo, perche' il contrario - la piega che
-              si apre insieme a un comando che cancella - sarebbe stato scoperto in produzione.
-            */-->
-            <form class="session-delete"
-                  th:if="${exercise.addedDuringSession() and !workout.isFinished()}"
-                  th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                  method="post"
-                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                  th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
-                  th:attr="data-confirm=#{session.exercise.deleteConfirm}">
-                <button class="rbtn delete-x orb-x" type="submit"
-                        th:attr="aria-label=#{session.exercise.delete}">
-                    <span class="orb-x-mark" aria-hidden="true">&times;</span>
-                </button>
-            </form>
-            <!--/* Il segno della piega sta sulla riga del titolo e non in fondo ai segni: con
-                 "MODIFICATO RISPETTO AL PIANO" accanto, i segni vanno a capo e se lo portavano
-                 dietro, tre righe piu' giu' e in mezzo alla carta. */-->
+            <!--/* Il segno della piega sta sulla riga del titolo - "i simboli espandi devono
+                 essere paralleli al nome esercizio" - e non in fondo ai segni: con "MODIFICATO
+                 RISPETTO AL PIANO" accanto, i segni vanno a capo e se lo portavano dietro, tre
+                 righe piu' giu' e in mezzo alla carta. */-->
             <span class="session-detail-mark" aria-hidden="true"></span>
             <span class="card-head-end session-source">
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
@@ -722,41 +702,120 @@
             </div>
         </form>
 
-        <!--/*
-          The same sets on a finished workout: read-only, and only the ones performed carry figures.
+            <!--/*
+          ---------- togliere un esercizio aggiunto ----------
 
-          This printed "Fatto 12 × 65 kg" under every set, ticked or not, because the logged columns
-          are seeded from the plan when the workout starts - so a set nobody touched reads back as a
-          perfect copy of what was planned. A session with six sets done out of thirty-one looked,
-          line by line, exactly like one done to the letter. It fooled the coach too, which is the
-          version of this bug that got reported.
+          "Metti un bottone rimuovi esercizio sotto le serie dell'esercizio inserito." Sta qui,
+          in fondo a quello che l'esercizio contiene, e non piu' in cima accanto al nome: e' il
+          comando che si usa meno di tutti in questa schermata, e in cima divideva la riga del
+          titolo con il segno della piega - due bersagli a un centimetro l'uno dall'altro, uno
+          che apre e uno che cancella, con il telefono in mano fra una serie e l'altra.
+
+          Solo su un esercizio aggiunto in palestra, e solo a seduta aperta: uno previsto resta
+          anche quando e' saltato, perche' "previsto e non fatto" e' cio' che il coach legge e
+          toglierlo farebbe sembrare completo un allenamento fatto a meta'.
+
+          Chiede conferma - data-confirm - perche' porta via con se' le serie che ha dentro.
+
+          FUORI DAL MODULO DELL'ESERCIZIO, e non e' un dettaglio: un <form> dentro a un altro
+          <form> non e' HTML valido e il browser butta via quello interno in silenzio. Messo
+          dentro, questo bottone diventava un submit del modulo che ha intorno - cioe' premere
+          "rimuovi esercizio" salvava l'esercizio. Trovato contando quanti bottoni lo script
+          riusciva a nascondere: uno solo su due, perche' il parser aveva gia' rimescolato la
+          carta.
         */-->
-        <ul class="plan-sets session-sets" th:if="${workout.isFinished()}">
-            <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
-                th:classappend="${set.completed()} ? 'is-done' : 'is-skipped'">
-                <!--/* Stessa riga di testa dell'allenamento aperto, spunta a destra compresa: le
-                     due liste si guardano una dopo l'altra - si finisce la seduta e si legge il
-                     riepilogo - e due disposizioni diverse per la stessa cosa si notano. */-->
-                <span class="session-set-head">
-                    <span class="plan-set-index" th:text="${set.position()}">1</span>
-                    <span class="session-set-plan muted" th:if="${set.describePlanned() != null}">
-                        <span class="set-label" th:text="#{session.set.planned}">Plan</span>
-                        <span th:text="${set.describePlanned()}">8 × 10 kg</span>
-                    </span>
-                    <span class="plan-tick plan-tick-static"
-                          th:text="${set.completed()} ? '✓' : ''" aria-hidden="true"></span>
-                </span>
-                <span class="session-set-actual">
-                    <th:block th:if="${set.completed()}">
-                        <span class="set-label" th:text="#{session.set.actual}">Done</span>
-                        <span th:text="${set.describeActual()}">8 × 10 kg</span>
-                    </th:block>
-                    <span class="set-skipped" th:unless="${set.completed()}"
-                          th:text="#{session.set.notDone}">Not done</span>
-                </span>
-            </li>
-        </ul>
+        <div class="session-exercise-remove"
+             th:if="${exercise.addedDuringSession() and !workout.isFinished()}">
+            <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  method="post"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
+                  th:attr="data-confirm=#{session.exercise.deleteConfirm}">
+                <button class="btn btn-danger btn-small" type="submit"
+                        th:text="#{session.exercise.delete}">Remove exercise</button>
+            </form>
+        </div>
 
+        <!--/*
+          ---------- la stessa tabella, a seduta finita ----------
+
+          "Rendi coerente lo storico con la nuova visione che si ha quando si clicca esegui scheda."
+
+          Erano due righe per serie - "1 PIANO 8" e sotto "NON FATTO" - cioe' il disegno che la
+          schermata aveva prima, rimasto qui mentre quella viva diventava una tabella. Le due si
+          guardano una dopo l'altra (si finisce la seduta e si legge il riepilogo), e due
+          disposizioni diverse per la stessa cosa si notano.
+
+          Stessa griglia, stesse colonne, stessa scatola: qui pero' i valori sono testo e non campi,
+          perche' una seduta finita si legge e basta.
+
+          IL TRATTINO DOVE LA SERIE NON E' STATA FATTA, e non il numero che c'e' nel database: le
+          colonne del fatto vengono seminate dal piano quando l'allenamento comincia, quindi una
+          serie che nessuno ha toccato rileggerebbe come una copia perfetta di quello che era
+          previsto. Una seduta con sei serie su trentuno sembrava, riga per riga, fatta alla
+          lettera - e ha ingannato anche il coach, che e' la versione di questo difetto che e'
+          arrivata segnalata.
+        */-->
+        <div class="session-grid session-grid-read" th:if="${workout.isFinished()}"
+             th:classappend="${exercise.usesWeight()} ? 'session-grid-kg' : 'session-grid-plain'">
+            <span class="session-grid-h" aria-hidden="true"></span>
+            <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
+            <span class="session-grid-h" th:if="${exercise.usesWeight()}"
+                  th:text="#{plan.field.weight}">Kg</span>
+            <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+            <span class="session-grid-h" aria-hidden="true"></span>
+
+            <th:block th:each="set : ${exercise.sets()}">
+                <span class="session-row-n"
+                      th:classappend="${set.completed()} ? 'is-done' : ''"
+                      th:text="${set.position()}">1</span>
+
+                <span class="session-cell"
+                      th:classappend="(${set.completed()} ? 'is-done ' : '')
+                                      + (${set.completed() and set.repsDiffer()} ? 'is-changed' : '')">
+                    <span class="session-plan" aria-hidden="true"
+                          th:if="${set.plannedReps() != null}"
+                          th:text="${set.plannedReps()}">8</span>
+                    <span class="session-plan is-none" aria-hidden="true"
+                          th:unless="${set.plannedReps() != null}">&mdash;</span>
+                    <span class="session-box"
+                          th:text="${set.completed()} ? (${set.reps()} ?: '—') : '—'">8</span>
+                </span>
+
+                <span class="session-cell" th:if="${exercise.usesWeight()}"
+                      th:classappend="(${set.completed()} ? 'is-done ' : '')
+                                      + (${set.completed() and set.weightDiffers()} ? 'is-changed' : '')">
+                    <span class="session-plan" aria-hidden="true"
+                          th:if="${set.plannedWeightForDisplay() != null}"
+                          th:text="${set.plannedWeightForDisplay()}">60</span>
+                    <span class="session-plan is-none" aria-hidden="true"
+                          th:unless="${set.plannedWeightForDisplay() != null}">&mdash;</span>
+                    <span class="session-box"
+                          th:text="${set.completed()} ? (${set.weightForInput()} ?: '—') : '—'">60</span>
+                </span>
+
+                <span class="session-cell"
+                      th:classappend="(${set.completed()} ? 'is-done ' : '')
+                                      + (${set.completed() and set.restDiffers()} ? 'is-changed' : '')">
+                    <span class="session-plan" aria-hidden="true"
+                          th:if="${set.plannedRestSeconds() != null}"
+                          th:text="${set.plannedRestSeconds()}">90</span>
+                    <span class="session-plan is-none" aria-hidden="true"
+                          th:unless="${set.plannedRestSeconds() != null}">&mdash;</span>
+                    <span class="session-box"
+                          th:text="${set.completed()} ? (${set.restSeconds()} ?: '—') : '—'">90</span>
+                </span>
+
+                <!--/* La stessa casella della schermata viva, spenta: qui non si preme, e il segno
+                     c'e' solo dove la serie e' stata fatta - la domanda che si legge in un
+                     riepilogo e' proprio quella. */-->
+                <span class="plan-tick plan-tick-static"
+                      th:attr="aria-label=${set.completed()}
+                               ? #{session.set.actual} : #{session.set.notDone}">
+                    <span aria-hidden="true" th:if="${set.completed()}">&#10003;</span>
+                </span>
+            </th:block>
+        </div>
 
         <!--/*
           ---------- rimossa: la nota dell'esercizio ----------

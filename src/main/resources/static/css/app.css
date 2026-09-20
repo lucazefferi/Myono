@@ -2753,6 +2753,25 @@ textarea.plan-exercise-title:focus {
 }
 .plan-set-remove { flex: 0 0 auto; margin: 0; }
 .plan-builder-exercise-draft { border-color: var(--accent-line); }
+/* La carta appena creata si accende per un secondo, dove lo scorrimento l'ha portata: "per
+   enfatizzare dove sta". Bordo e fondo, niente alone: l'alone largo appartiene a cio' che e'
+   riempito nel colore dell'accento - un bottone - e non a un contorno che si accende, che e' la
+   regola tenuta ferma da DashboardShapeTest. E niente che sposti il disegno: una riga che cresce
+   farebbe saltare la lista proprio mentre la si sta guardando. */
+.plan-builder-exercise.is-arrived {
+  border-color: var(--accent);
+  animation: plan-arrived 1.4s ease-out;
+}
+@keyframes plan-arrived {
+  0% {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  100% { border-color: var(--line-soft); background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-builder-exercise.is-arrived { animation: none; }
+}
 
 /* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
    Il simbolo e' CSS, quindi niente nuova icona o asset da mantenere. */
@@ -3020,36 +3039,13 @@ textarea.plan-exercise-title:focus {
 /* ---------- Tracker (workout sessions) ----------
    Reuses the builder's .plan-set row: same tick, same index, same rest. What is
    new is a second column for what was actually done, and the deviation state. */
-/*
-  Una serie sta su due righe e non su una: la testa - numero, piano, spunta - e sotto i tre valori.
+/* ---------- rimosso: la serie su due righe ----------
 
-  Su una riga sola i tre campi si dividevano quello che avanzava dopo il piano, quindi erano larghi
-  in modo diverso l'uno dall'altro e diverso da esercizio a esercizio, a seconda di quanto fosse
-  lungo "10 x 16 kg". Su due righe hanno tutta la larghezza e se la dividono in parti uguali.
-*/
-.session-set {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 12px 0;
-}
-
-/* La testa. La spunta va a destra: margin-left auto e non order, cosi' l'ordine con cui si legge e
-   quello con cui si arriva col tasto di tabulazione restano lo stesso. */
-.session-set-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-/* Solo la statica: la spunta viva adesso sta in fondo alla riga della tabella, dove la mette la
-   griglia. Questa riga di testa e' quella del riepilogo di una seduta finita. */
-.session-set-head .plan-tick-static { margin-left: auto; }
-.session-set-plan {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
+   Il riepilogo di una seduta finita disegnava ogni serie su due righe - la testa con numero, piano
+   e spunta, e sotto quello che era stato fatto - ed era il disegno che questa schermata aveva
+   prima. Adesso e' la stessa tabella della schermata viva, in lettura: "rendi coerente lo storico
+   con la nuova visione che si ha quando si clicca esegui scheda". Le due si guardano una dopo
+   l'altra, e due disposizioni diverse per la stessa cosa si notano. */
 
 /*
   ---------- la tabella delle serie: quante ne devi fare, quante ne hai fatte ----------
@@ -3117,10 +3113,22 @@ textarea.plan-exercise-title:focus {
 /* Il trattino dove il piano non diceva niente: piu' spento del numero che sostituisce, perche' non
    e' un valore da leggere ma l'assenza di uno. */
 .session-plan.is-none { color: var(--mut2); opacity: .55; }
+
+/* Il riepilogo di una seduta finita: la stessa tabella, in lettura. Le scatole non si premono,
+   quindi niente cursore da campo; e una serie non fatta e' tutta spenta, perche' la domanda che si
+   legge qui e' proprio "questa l'ho fatta?". */
+.session-grid-read .session-box { cursor: default; }
+.session-grid-read .session-cell:not(.is-done) .session-box { color: var(--mut2); }
+.session-grid-read .session-cell:not(.is-done) .session-plan { opacity: .7; }
 /* input.session-box e non .session-box: la regola globale dei campi di testo e' scritta
    `input[type="text"], ... input[type="number"]`, che come peso e' classe+elemento e batte una
    classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Stessa
    ragione per cui il nome dell'esercizio e' `textarea.plan-exercise-title`. */
+/* La stessa scatola, che a seduta finita e' testo e non un campo: "rendi coerente lo storico con
+   la nuova visione". Due selettori e una regola sola - .session-box per lo <span>, input.session-box
+   perche' la regola globale dei campi e' classe+elemento e batterebbe una classe secca. Due regole
+   con gli stessi dieci numeri sono due regole che divergono al primo che ne tocca una. */
+.session-box,
 input.session-box {
   display: block;
   box-sizing: border-box;
@@ -3155,6 +3163,7 @@ input.session-box:focus {
   outline: none;
 }
 /* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. */
+.session-cell.is-done .session-box,
 .session-cell.is-done input.session-box {
   border-color: var(--accent-line);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
@@ -3375,26 +3384,18 @@ input.session-box:focus {
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
-.session-set-actual { flex: 1 1 auto; font-variant-numeric: tabular-nums; }
-/* A changed set stays visible rather than flagged red: it is expected, not an
-   error - the whole point of the tracker is that reality may differ from plan. */
-.session-set.is-deviated .session-set-plan { text-decoration: line-through; color: var(--mut2); }
-/* La spunta del riepilogo: la stessa forma di quella viva, piu' piccola perche' non si preme -
-   una seduta finita si legge e basta. Qui pero' la casella vuota resta vuota: li' la domanda non e'
-   "dove si spunta" ma "questa serie e' stata fatta?", e un segno spento sarebbe una risposta in
-   piu' da interpretare accanto a un "non fatta" gia' scritto di fianco. */
-.plan-tick-static {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  color: var(--mut2);
-  font-size: 15px;
-}
+/* La spunta del riepilogo: la stessa casella di quella viva - stessa misura, stessa forma, stessa
+   colonna - ma spenta, perche' qui non si preme.
+
+   La misura e' quella e non una piu' piccola: la riga di una seduta finita e quella di una in corso
+   si guardano una dopo l'altra, e una casella di due misure diverse nella stessa colonna e' la
+   stessa cosa disegnata in due modi. (Con 28px su un .plan-tick che porta min-width: 44px veniva
+   anche una pastiglia 44x28, che non e' ne' l'una ne' l'altra.)
+
+   E dove il segno c'e', si vede: nella schermata viva il segno spento dice "qui si spunta", qui
+   dice "questa serie l'ho fatta" - una risposta, non un invito. */
+.plan-tick-static { border-color: var(--line-soft); cursor: default; }
+.plan-tick-static > span { opacity: 1; color: var(--accent-text); }
 
 .badge-deviated {
   flex: 0 0 auto;
@@ -4374,17 +4375,9 @@ input.session-box:focus {
   contenitore prende quello che serve.
 */
 
-/* A set that was never ticked, on a finished workout. Dimmed and labelled rather than carrying
-   figures: the logged columns are seeded from the plan, so printing them made an untouched set
-   look like one performed exactly to plan. */
-.session-set.is-skipped { opacity: .55; }
-.set-skipped {
-  font-family: var(--cond);
-  letter-spacing: 1.2px;
-  font-size: 12px;
-  color: var(--mut2);
-  text-transform: uppercase;
-}
+/* La serie mai spuntata, su una seduta finita, adesso la dice la tabella: un trattino in ogni
+   colonna e la casella vuota in fondo alla riga. Qui c'era la coppia .is-skipped/.set-skipped, che
+   la diceva a parole sotto ai numeri. */
 
 
 /* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
@@ -7710,8 +7703,6 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--mut2);
 }
-.session-set-plan { display: inline-flex; align-items: baseline; gap: 6px; }
-.session-set-actual { display: inline-flex; align-items: baseline; gap: 6px; }
 
 /* "Salvata", for the second or two after a note saves itself. Nothing else on the
    page changes on blur, so without this the athlete has no way to know it worked. */
@@ -12331,46 +12322,47 @@ h3.session-exercise-name {
 }
 /* Due righe, e ognuno al suo posto:
 
-     riga 1   il nome                          la crocetta
-     riga 2   i segni dell'esercizio           il segno della piega
+     riga 1   il nome                          il segno della piega
+     riga 2   i segni dell'esercizio
 
-   La crocetta sta sulla riga del nome - "il tasto rimuovi deve essere una x, parallela al nome" -
-   e il segno della piega NON le sta accanto: "la x e espandi non devono stare paralleli". Due
-   comandi affiancati in un angolo, uno che cancella e uno che apre, sono due bersagli a un
-   centimetro l'uno dall'altro con il telefono in mano fra una serie e l'altra.
+   Il segno della piega e' parallelo al nome - "i simboli espandi devono essere paralleli al nome
+   esercizio" - e la riga del titolo non ha altro: il comando che toglie un esercizio aggiunto sta
+   in fondo alla carta, sotto le sue serie, dove non divide un angolo con la piega.
 
    I segni dell'esercizio vanno sotto e a sinistra - "modificato rispetto al piano deve stare
    allineato a sinistra", "sotto il nome esercizio" - e .card-head-end li spingerebbe a destra con
    un margine automatico, che qui li lascerebbe appesi al bordo opposto del titolo.
 
-   Posizionati tutti e quattro a mano, non lasciati al riempimento automatico: la crocetta c'e' solo
-   su un esercizio aggiunto, il segno "modificato" solo quando serve, e con due celle che compaiono
-   e spariscono l'automatico mette quello che resta dove capita. */
+   Posizionati a mano e non lasciati al riempimento automatico: il segno "modificato" c'e' solo
+   quando serve, e con una cella che compare e sparisce l'automatico mette quello che resta dove
+   capita. */
 .session-exercise > summary > h3 { grid-column: 1; grid-row: 1; }
-.session-exercise > summary > .session-delete {
-  display: flex;
+.session-exercise > summary > .session-detail-mark {
   grid-column: 2;
   grid-row: 1;
+  justify-self: end;
 }
 .session-exercise > summary > .session-source {
-  grid-column: 1;
+  grid-column: 1 / -1;
   grid-row: 2;
   justify-self: start;
   margin-left: 0;
 }
-.session-exercise > summary > .session-detail-mark {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: end;
-}
 
-/* "Aggiungi un esercizio": il segno a sinistra, la scritta a destra. */
+/* Il comando che toglie un esercizio aggiunto: in fondo, sotto le sue serie, e discreto. E' il
+   comando che si usa meno di tutti in questa schermata e l'unico che cancella qualcosa. */
+.session-exercise-remove { margin-top: 14px; }
+.session-exercise-remove form { margin: 0; }
+.session-exercise-remove .btn { width: 100%; margin: 0; }
+
+/* "Aggiungi un esercizio": la scritta a sinistra e il segno a destra, come si legge ogni altra
+   riga di questa schermata. */
 .session-add-open {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.session-add-open > :last-child { margin-left: auto; }
+.session-add-open > .session-detail-mark { margin-left: auto; }
 .session-exercise > summary::-webkit-details-marker { display: none; }
 .session-exercise > summary::marker { content: ""; }
 .session-exercise > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

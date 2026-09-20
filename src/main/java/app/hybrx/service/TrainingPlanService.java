@@ -269,16 +269,22 @@ public class TrainingPlanService {
      * card con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i> — e tutto
      * quello che c'era in quel modulo si scrive aprendo la carta, dove lo si corregge comunque.
      *
+     * <p><b>Restituisce l'id della carta creata</b>, che e' come la pagina sa quale aprire: "e la
+     * card deve essere aperta". Deciso dal server e non dallo script, quindi vale anche senza
+     * JavaScript - dove la risposta e' un redirect con l'ancora su quella stessa carta.
+     *
      * <p><b>Una serie vuota e non zero.</b> Un esercizio senza serie e' una carta che non dice
      * niente e su cui il primo gesto e' sempre lo stesso: aggiungere la riga. Vuota perche' i numeri
      * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
      * scheda appena nata.
      */
     @Transactional
-    public void addExercise(UUID userId, UUID planId) {
-        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan
-                .addExercise(ids.newId(), exerciseName(null), null)
-                .addSet(ids.newId(), null, null, null));
+    public java.util.Optional<UUID> addExercise(UUID userId, UUID planId) {
+        return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            TrainingPlanExercise added = plan.addExercise(ids.newId(), exerciseName(null), null);
+            added.addSet(ids.newId(), null, null, null);
+            return added.getId();
+        });
     }
 
     /**

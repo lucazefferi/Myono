@@ -267,6 +267,14 @@ would have hidden the four set ticks and the add button with it: a workout scree
 press. Hide what is *marked* (`data-autosave-fallback`), not what happens to fit the shape of the
 one case you can see.
 
+**A `<form>` inside a `<form>` is dropped, and the parser closes the outer one early.** Nested
+forms are invalid HTML: the browser throws the inner one away and its contents stay behind, attached
+to whatever is left — so a "remove" button written inside the exercise form became a submit of *that*
+form, i.e. pressing "rimuovi esercizio" would have saved the exercise. Worse, everything after it
+ended up outside the form, which is how it was found: the script that hides the save buttons could
+only hide one of the two, because in that card the button no longer had a form around it. Any
+control with its own action goes beside the form, never inside it.
+
 **`th:fragment` renders that element and nothing else.** An out-of-band sibling written next to it
 in the file — the classic `hx-swap-oob` companion — is simply not in the response, and nothing says
 so: the swap works, the companion never arrives. The tracker's sets counter sat under the card

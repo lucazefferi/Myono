@@ -118,6 +118,47 @@ class PlanAddExerciseTest {
                 .contains(".plan-new");
     }
 
+    /**
+     * <b>La carta creata arriva aperta, e la pagina ci si porta sopra.</b>
+     *
+     * <p><i>"Quando clicco aggiungi nuovo esercizio in modifica deve fare uno scroll verso la card
+     * dell'esercizio creato per enfatizzare dove sta"</i>, e <i>"e la card deve essere aperta"</i>.
+     * Il comando sta in fondo a una lista più alta dello schermo e la risposta rimpiazza tutto il
+     * costruttore: la carta nuova compare appena fuori da dove si stava guardando, e premere senza
+     * vedere niente muoversi è indistinguibile da premere e basta.
+     *
+     * <p>Aperta la decide il <b>server</b> — {@code openExerciseId} — così vale anche senza
+     * JavaScript, dove la risposta è un redirect con l'ancora su quella stessa carta. Lo scorrimento
+     * invece è per forza dello script, e il suo segno sta sul <b>documento</b>: la risposta butta
+     * via il modulo che ha mandato la richiesta insieme a tutto il resto, quindi qualunque cosa
+     * appesa a lui sparirebbe prima di poterla leggere.
+     */
+    @Test
+    @DisplayName("la carta nuova arriva aperta, e la pagina ci scorre sopra")
+    void theNewCardArrivesOpenAndInView() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        String controller = read(CONTROLLER).replaceAll("(?s)/\\*.*?\\*/", "");
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"),
+                StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+
+        assertThat(controller)
+                .as("chi l'ha creata dice quale aprire")
+                .contains("model.addAttribute(\"openExerciseId\", added)")
+                .as("e senza script il redirect ci atterra sopra")
+                .contains("answer(planId, added, null, htmx, model)");
+        assertThat(markup)
+                .as("aperta solo quella, non tutte")
+                .contains("open=${openExerciseId != null and openExerciseId == exercise.id()}");
+
+        assertThat(js)
+                .as("il segno sta sul documento: il modulo che manda la richiesta viene buttato via")
+                .contains("document.body.dataset[SEGNO] = '1';")
+                .as("si scorre il foglio quando e' lui ad avere la barra, la finestra altrimenti")
+                .contains("dove.scrollTo({ top: dove.scrollTop + quanto")
+                .as("e la carta si accende un attimo, che e' la parte \"per enfatizzare dove sta\"")
+                .contains("nuova.classList.add('is-arrived')");
+    }
+
     /** Senza JavaScript resta un {@code <form>} vero che posta dove dice. */
     @Test
     @DisplayName("funziona anche senza script")

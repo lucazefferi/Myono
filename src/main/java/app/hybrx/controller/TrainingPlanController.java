@@ -409,9 +409,13 @@ public class TrainingPlanController {
     public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
-        plans.addExercise(currentUser.get().id(), planId);
+        UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
         model.addAttribute("savedKey", "saved.exercise");
-        return answer(planId, null, htmx, model);
+        // La carta appena creata arriva APERTA - "e la card deve essere aperta" - e senza script la
+        // risposta e' un redirect con l'ancora su di lei. Deciso qui e non dallo script, cosi' la
+        // regola e' una sola e vale su tutte e due le strade.
+        model.addAttribute("openExerciseId", added);
+        return answer(planId, added, null, htmx, model);
     }
 
     /**
