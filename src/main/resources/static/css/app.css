@@ -2429,6 +2429,9 @@ input.plan-title-input:focus {
    la sola parte visiva del comando, allineata a destra. */
 .plan-exercise-fold-control {
   margin-left: auto;
+  /* Un filo dentro il bordo: appoggiata ai quattordici pixel di padding sembrava tagliata via dal
+     lato della carta - "e' troppo attaccata al bordo di destra". */
+  margin-right: 6px;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -12798,7 +12801,6 @@ button.orb-x:active {
   tre pallini qui sotto e' rimasta perche' la usa ancora il percorso "crea una nuova scheda"
   (.plan-create-progress se la aggancia): le classi si chiamano plan-add-* per come sono nate.
 */
-.plan-add-card { padding: 18px; }
 
 .plan-add-title {
   margin: 0;
@@ -13510,8 +13512,7 @@ button.session-share {
 .plan-why > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Il segno che dice "si apre": una punta disegnata con due bordi, che ruota. Niente icona da
    caricare e niente carattere: e' decorazione, e sta accanto alla parola che la spiega. */
-.plan-why-chevron,
-.plan-add-open-chevron {
+.plan-why-chevron {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
@@ -13520,8 +13521,7 @@ button.session-share {
   transform: rotate(45deg) translate(-2px, -2px);
   transition: transform .18s ease;
 }
-.plan-why[open] > summary .plan-why-chevron,
-.plan-add-card[open] > summary .plan-add-open-chevron {
+.plan-why[open] > summary .plan-why-chevron {
   transform: rotate(-135deg) translate(-3px, -3px);
 }
 .plan-why > p { margin-top: 8px; }
@@ -13533,24 +13533,40 @@ button.session-share {
   color: var(--ink);
 }
 
-/* ---------- aggiungi esercizio: chiuso finche' non serve ----------
+/* ---------- aggiungi esercizio: una riga in fondo alla lista ----------
 
-   Era un modulo a tre passi sempre aperto in fondo alla pagina, e su una scheda da quattro esercizi
-   occupava piu' schermo della scheda stessa. Chi apre questa pagina per allenarsi non sta
-   aggiungendo niente. Su una scheda vuota nasce aperto: li' aggiungere il primo esercizio e'
-   l'unica cosa da fare. */
-.plan-add-card > summary.plan-add-open {
+   Era una carta a se', sotto a quella degli esercizi e grande quanto lei, per un comando. Adesso e'
+   la riga di "aggiungi serie" un livello piu' su - stesso cerchio, stesso tratteggio - e sta dentro
+   alla carta degli esercizi, in fondo, dove l'esercizio nuovo comparira'.
+
+   Chiusa finche' non serve: chi apre questa pagina per allenarsi non sta aggiungendo niente. Su una
+   scheda vuota nasce aperta, perche' li' e' l'unica cosa da fare. */
+.plan-add-fold { margin-top: 14px; }
+.plan-add-fold > summary.plan-add-open {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  min-height: 44px;
+  min-height: 58px;
+  padding: 6px 10px 6px 6px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
   list-style: none;
-  color: var(--accent-text);
+  color: var(--ink-2);
   cursor: pointer;
 }
-.plan-add-card > summary::-webkit-details-marker { display: none; }
-.plan-add-card > summary::marker { content: ""; }
-.plan-add-card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.plan-add-card > summary .plan-add-title { margin: 0; }
-.plan-add-card[open] > summary { margin-bottom: 14px; }
+.plan-add-fold > summary::-webkit-details-marker { display: none; }
+.plan-add-fold > summary::marker { content: ""; }
+.plan-add-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.plan-add-fold > summary .plan-add-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+/* Il "+" diventa una X quando il modulo e' aperto: e' lo stesso comando, e da aperto serve a
+   richiuderlo. Il cerchio non e' un bottone vero - il <summary> e' il comando - quindi porta solo
+   il disegno di .plan-set-plus. */
+.plan-add-fold > summary .plan-set-plus {
+  transition: transform .18s ease;
+}
+.plan-add-fold[open] > summary .plan-set-plus { transform: rotate(45deg); }
+.plan-add-fold[open] > summary { margin-bottom: 14px; }

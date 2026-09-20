@@ -9663,3 +9663,38 @@ loro.
 
 **Ripulito:** `.plan-set-field`, `.plan-create-set-field` e le sue due regole di contorno — la
 pastiglia arrotondata e l'etichetta stretta — che erano il disegno vecchio.
+
+---
+
+## 2026-09-20 (77) — «Aggiungi esercizio» è una riga in fondo alla lista, non una carta
+
+Era una carta tutta sua, sotto a quella degli esercizi, grande quanto lei, con dentro un titolo che
+diceva «Aggiungi esercizio» e sotto il modulo ripiegato. Due carte per una cosa sola, e la seconda
+pesava sullo schermo quanto la prima pur essendo un comando. *"Aggiungi esercizio lì in basso non mi
+piace molto"*.
+
+Scelta guardando: tre proposte renderizzate sulla pagina vera — il `+` nell'intestazione «Esercizi»,
+la riga in fondo alla lista, il comando insieme a «Esegui scheda» ed «Elimina» — e la scelta è
+caduta sulla seconda. È anche quella che non inventa niente: **è la riga di «Aggiungi serie» un
+livello più su**, stesso cerchio, stesso tratteggio, stesse classi (`.plan-set-more`,
+`.plan-set-plus`). Aggiungere una serie a un esercizio e aggiungere un esercizio a una scheda
+diventano lo stesso gesto a due livelli, invece di due disegni diversi per la stessa idea. E sta in
+fondo alla lista perché è lì che l'esercizio nuovo comparirà.
+
+Resta un `<details>`: si apre e si chiude senza JavaScript, e su una scheda **vuota** nasce aperta —
+lì aggiungere il primo esercizio è l'unica cosa da fare, e un modulo chiuso sarebbe un passaggio in
+più verso l'unica strada che c'è. Il `+` ruota di 45° ad aperta e diventa una `×`: è lo stesso
+comando, e da aperta serve a richiudere.
+
+**Deliberatamente non fatta la proposta 3** — il comando insieme a «Esegui scheda» ed «Elimina».
+Quella riga è già stata decisa guardando (*"run it, edit it, delete it sono le tre cose che puoi fare
+a una scheda e vanno insieme"*), con la gerarchia affidata al colore: infilarci dentro un quarto
+comando di un altro tipo indebolisce proprio il motivo per cui è fatta così.
+
+**E la freccia che apre un esercizio non sta più appiccicata al bordo.** Appoggiata ai quattordici
+pixel di padding della riga sembrava tagliata via dal lato della carta: *"è troppo attaccata al bordo
+di destra"*. Sei pixel più dentro.
+
+**Ripulito:** `.plan-add-card` e `.plan-add-open-chevron`, che era la punta condivisa con «Perché
+questa scheda» — qui il segno che dice «si apre» è il cerchio col `+`, e due segni per lo stesso
+comando sono uno di troppo.

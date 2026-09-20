@@ -418,54 +418,34 @@
         </form>
         </div>
     </details>
-    </div>
-
-    <template id="plan-set-draft-template">
-        <li class="plan-set plan-set-blank plan-set-draft" data-plan-set>
-            <div class="plan-set-head">
-                <span class="plan-set-title">
-                    <span class="plan-set-index">1</span>
-                    <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
-                </span>
-                <span class="plan-set-remove">
-                    <button class="rbtn delete-x orb-x" type="button" data-plan-draft-remove-set
-                            th:attr="aria-label=#{plan.set.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">×</span>
-                    </button>
-                </span>
-            </div>
-            <div class="plan-set-edit">
-                <th:block th:replace="~{fragments/plan-builder :: savedSetFields(null, null)}">
-                </th:block>
-            </div>
-        </li>
-    </template>
 
     <!--/*
-      ---------- aggiungi esercizio, in tre passi ma senza perdere la lista ----------
+      ---------- aggiungi esercizio: una riga in fondo alla lista ----------
 
-      La lista degli esercizi resta sopra e non viene sostituita dal modulo: mentre si aggiunge il
-      prossimo si continua a vedere cosa c'e' gia' nella scheda. Al terzo passo l'esercizio viene
-      salvato subito sul server insieme alle eventuali modifiche gia' aperte nella scheda: non serve
-      premere una seconda volta il "Salva modifiche" galleggiante.
+      ERA UNA CARTA A SE', sotto a quella degli esercizi, grande quanto lei e con dentro un titolo
+      che diceva "Aggiungi esercizio". Due carte per una cosa sola, e la seconda pesava sullo
+      schermo quanto la prima pur essendo un comando. Proposta e scelta guardando tre disegni
+      renderizzati: "una riga in fondo alla lista, dentro la stessa carta".
 
-      Senza JavaScript i tre fieldset restano tutti visibili e il form e' ancora utilizzabile.
-      app.js li trasforma in tre passi solo come progressive enhancement.
+      E' LA RIGA DI "AGGIUNGI SERIE", un livello piu' su: stesso cerchio, stesso tratteggio, stesse
+      classi (.plan-set-more, .plan-set-plus). Aggiungere una serie a un esercizio e aggiungere un
+      esercizio a una scheda diventano lo stesso gesto a due livelli, invece di due disegni diversi
+      per la stessa idea. Sta in fondo alla lista perche' e' li' che l'esercizio nuovo comparira'.
+
+      Nasce chiusa, e su una scheda VUOTA nasce aperta: li' aggiungere il primo esercizio e' l'unica
+      cosa da fare, e un modulo chiuso sarebbe un passaggio in piu' verso l'unica strada che c'e'.
+      Resta un <details>, quindi si apre e si chiude anche senza JavaScript.
+
+      La lista resta sopra e non viene sostituita dal modulo: mentre si aggiunge il prossimo si
+      continua a vedere cosa c'e' gia' nella scheda. Il salvataggio porta con se' anche le modifiche
+      gia' aperte nella scheda, quindi non serve premere una seconda volta il "Salva modifiche"
+      galleggiante.
     */-->
-    <!--/*
-      Richiuso, e nasce chiuso su una scheda che ha gia' degli esercizi.
-
-      Era un modulo a tre passi sempre aperto in fondo alla pagina: su una scheda da quattro
-      esercizi occupava piu' schermo della scheda stessa, e chi apre questa pagina per allenarsi non
-      sta aggiungendo niente. Su una scheda VUOTA nasce aperto, perche' li' aggiungere il primo
-      esercizio e' l'unica cosa da fare e un modulo chiuso sarebbe un passaggio in piu' verso
-      l'unica strada che c'e'.
-    */-->
-    <details class="card plan-add-card" th:attr="open=${plan.isEmpty()} ? 'open' : null">
+    <details class="plan-add-fold" th:attr="open=${plan.isEmpty()} ? 'open' : null">
         <summary class="plan-add-open">
-            <h2 class="plan-add-title" id="plan-add-title"
-                th:text="#{plan.exercise.add}">Add exercise</h2>
-            <span class="plan-add-open-chevron" aria-hidden="true"></span>
+            <span class="plan-set-plus" aria-hidden="true">+</span>
+            <span class="plan-add-title" id="plan-add-title"
+                  th:text="#{plan.exercise.add}">Add exercise</span>
         </summary>
         <!--/*
           LO STESSO MODULO DELLA CREAZIONE GUIDATA, e prima erano due cose diverse.
@@ -540,6 +520,28 @@
             </div>
         </form>
     </details>
+    </div>
+
+    <template id="plan-set-draft-template">
+        <li class="plan-set plan-set-blank plan-set-draft" data-plan-set>
+            <div class="plan-set-head">
+                <span class="plan-set-title">
+                    <span class="plan-set-index">1</span>
+                    <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
+                </span>
+                <span class="plan-set-remove">
+                    <button class="rbtn delete-x orb-x" type="button" data-plan-draft-remove-set
+                            th:attr="aria-label=#{plan.set.delete}">
+                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                    </button>
+                </span>
+            </div>
+            <div class="plan-set-edit">
+                <th:block th:replace="~{fragments/plan-builder :: savedSetFields(null, null)}">
+                </th:block>
+            </div>
+        </li>
+    </template>
 
     <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post">
         <input type="hidden" name="snapshot" value="true">

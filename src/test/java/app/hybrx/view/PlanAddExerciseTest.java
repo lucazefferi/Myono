@@ -65,20 +65,31 @@ class PlanAddExerciseTest {
     }
 
     /**
-     * Il titolo sta nel {@code <summary>}: da quando "aggiungi esercizio" e' una piega, e' lui il
+     * La riga sta nel {@code <summary>}: da quando "aggiungi esercizio" e' una piega, e' lei il
      * comando che la apre, quindi viene per forza prima del modulo.
+     *
+     * <p>E sta <b>dentro</b> alla carta degli esercizi, in fondo alla lista: era una carta a se',
+     * sotto, grande quanto quella degli esercizi per un comando solo.
      */
     @Test
-    @DisplayName("il titolo apre la piega, e viene prima del modulo")
-    void titleOpensTheFold() throws IOException {
+    @DisplayName("la riga apre la piega, in fondo alla lista e dentro la sua carta")
+    void theRowOpensTheFoldInsideTheList() throws IOException {
         String markup = read(BUILDER);
-        int card = markup.indexOf("plan-add-card");
-        int title = markup.indexOf("id=\"plan-add-title\"", card);
-        int form = markup.indexOf("data-plan-add-exercise", card);
+        int list = markup.indexOf("id=\"plan-exercise-list\"");
+        int fold = markup.indexOf("plan-add-fold", list);
+        int title = markup.indexOf("id=\"plan-add-title\"", fold);
+        int form = markup.indexOf("data-plan-add-exercise", fold);
 
-        assertThat(card).isGreaterThan(0);
-        assertThat(title).isGreaterThan(card);
+        assertThat(list).isGreaterThan(0);
+        assertThat(fold).isGreaterThan(list);
+        assertThat(title).isGreaterThan(fold);
         assertThat(form).isGreaterThan(title);
+        assertThat(markup)
+                .as("non e' piu' una carta per conto suo")
+                .doesNotContain("plan-add-card");
+        assertThat(markup)
+                .as("e' la riga di \"aggiungi serie\", un livello piu' su")
+                .contains("<span class=\"plan-set-plus\" aria-hidden=\"true\">+</span>");
     }
 
     /**
