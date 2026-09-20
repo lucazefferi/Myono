@@ -59,7 +59,7 @@ Browser users can inspect or erase existing imports, but cannot read a phone's h
 
 ### Steps
 
-1. `POST /api/health/context` uses the existing session and CSRF protection. It creates a five-minute
+1. `POST /api/health/context` uses the existing session and CSRF protection. It creates a ten-minute
    ticket bound to the account/session and seven calendar-day windows in the profile time zone.
 2. Native code requests only step-read access and reads at most seven platform aggregates. No raw
    sample crosses the bridge. HealthKit does not disclose read denial, so an absent aggregate stays

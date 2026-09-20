@@ -510,7 +510,7 @@ informativo senza vendor lock-in.
 > telefono resta dietro il successivo contratto nativo v2.
 
 > **[v1.4] (2026-09-15, flag unificato il 2026-09-20)** Il contratto server v2 per i workout nativi
-> è implementato e resta irraggiungibile con `HEALTH_SYNC_ENABLED=false` (default). Un ticket di cinque minuti autorizza
+> è implementato e resta irraggiungibile con `HEALTH_SYNC_ENABLED=false` (default). Un ticket di dieci minuti autorizza
 > una lettura foreground degli ultimi 30 giorni; `POST /api/health/workouts` accetta al massimo 100
 > riepiloghi e 64 KiB, senza campioni o GPS. Il dispositivo fornisce identità, applicazione origine,
 > orari e misure disponibili; il server normalizza sport e cadenza, deriva passo e TRIMP e usa lo

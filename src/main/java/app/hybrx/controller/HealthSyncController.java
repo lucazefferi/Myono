@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/health")
 public class HealthSyncController {
     private static final String TICKET = HealthSyncController.class.getName() + ".ticket";
+    private static final Duration TICKET_TTL = Duration.ofMinutes(10);
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final HealthStepsService health;
@@ -71,7 +72,7 @@ public class HealthSyncController {
         Object stored = session.getAttribute(TICKET);
         if (!(stored instanceof Ticket ticket) || !ticket.userId().equals(userId)
                 || !ticket.id().equals(upload.ticket())
-                || ticket.issuedAt().plus(Duration.ofMinutes(5)).isBefore(Instant.now())) {
+                || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
         health.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.windows());
@@ -93,7 +94,7 @@ public class HealthSyncController {
         Object stored = session.getAttribute(TICKET);
         if (!(stored instanceof Ticket ticket) || !ticket.userId().equals(userId)
                 || !ticket.id().equals(upload.ticket()) || ticket.workoutWindow() == null
-                || ticket.issuedAt().plus(Duration.ofMinutes(5)).isBefore(Instant.now())) {
+                || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
         int received = workouts.save(userId, upload, ticket.workoutWindow());
