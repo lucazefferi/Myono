@@ -46,6 +46,15 @@ with the keystore every Android SDK ships, the same one on every machine in the 
 never be upgraded by a store build. It is named `hybrx-android-debug-not-for-distribution` for that
 reason. Do not send it to testers; use an internal-testing track with a real signature.
 
+When a reading succeeds and finds no workouts at all, the card says so and explains the one thing
+nobody guesses: the app that records them keeps them to itself until it is allowed to write
+*Exercise* into Health Connect, which on Android 14 and later is a screen inside system settings
+rather than an app with an icon. The bridge's `openHealthSettings()` opens it directly
+(`HEALTH_HOME_SETTINGS`, falling back to the pre-14 `ACTION_HEALTH_CONNECT_SETTINGS`); the button
+appears only when the bridge has that method and hides itself if the screen cannot be opened, so the
+written instructions underneath are always the floor. It exists because *"lo user medio non sa
+collegare Health a Health Connect"* — and the spelled-out route is four screens deep.
+
 The card's row carries a status dot — green when the last reading is from the athlete's own today,
 amber when it is older, unlit when there has never been one — decided with `AthleteTimeFormat.isOn`
 rather than by comparing formatted dates, because between midnight and 02:00 in Rome the UTC day is

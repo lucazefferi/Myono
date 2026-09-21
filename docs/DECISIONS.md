@@ -12078,3 +12078,30 @@ un accordo da sbagliare.
 Il conteggio è aggiunto anche alla metà iOS, dove il predicato è già `.strictStartDate` e quindi
 l'inizio sta dentro per costruzione: resta da guardare solo la fine. Non è compilato qui — su questa
 macchina non c'è macOS — e a dirlo sarà il job iOS della CI, come l'altra volta.
+
+## 2026-09-21 — «Lo user medio non sa collegare Health a Health Connect»
+
+Detto guardando la schermata dei permessi, dopo aver dato tutti gli accessi e non aver comunque
+visto arrivare un allenamento. Ed è la frase giusta sul problema giusto: la carta diceva «nessun
+allenamento» e si fermava lì, come se fosse un fatto della natura.
+
+Non lo è. Health Connect è un magazzino, non un misuratore: l'app che registra gli allenamenti li
+tiene per sé finché non le si consente di scrivere «Esercizio». È una cosa che nessuno indovina, e
+la strada per farlo — *«Impostazioni, cerca Health Connect, App e dispositivi, tocca l'app, permessi
+di scrittura»* — è profonda quattro schermate, su Android 14 e successivi dentro alle impostazioni
+di sistema, perché lì Health Connect non è nemmeno un'app con un'icona.
+
+Quindi la carta, **dopo una lettura riuscita che non ha trovato niente**, lo spiega e offre un
+bottone che apre quella schermata: `openHealthSettings()` sul ponte, con l'indirizzo di Android 14 e
+quello dell'app separata di prima come ripiego. Solo dopo una lettura, perché prima sarebbe un
+consiglio dato a caso; e sparisce da solo il giorno in cui gli allenamenti arrivano.
+
+**Il bottone non è il piano, è la scorciatoia.** Compare solo se il ponte sa aprire quella
+schermata, e se poi non ci riesce si toglie di mezzo: sotto restano le istruzioni scritte, che
+valgono su qualunque telefono e non vanno da nessuna parte. Un bottone che non fa niente è peggio di
+una frase che si può seguire a mano.
+
+E una frase che è cambiata: con zero allenamenti lo stato diceva **«Passi e allenamenti
+aggiornati»**. Vera a metà, e quindi peggio di una falsa, perché la metà che manca non si vede — è
+esattamente il difetto da cui sono cominciati questi tre giri. Adesso dice «Passi aggiornati. Di
+allenamenti non ce n'erano», e il riquadro sotto dice cosa farci.

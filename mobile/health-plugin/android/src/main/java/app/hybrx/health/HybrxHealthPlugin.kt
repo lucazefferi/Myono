@@ -127,6 +127,40 @@ class HybrxHealthPlugin : Plugin() {
         return WorkoutWindow(start, end)
     }
 
+    /**
+     * Apre Health Connect, dove l'atleta puo' collegare l'app che registra gli allenamenti.
+     *
+     * <p>Esiste per una frase: *"lo user medio non sa collegare Health a Health Connect"*. Ed e'
+     * vero: su Android 14 e successivi Health Connect non e' un'app con un'icona, sta dentro alle
+     * impostazioni di sistema, e la strada a parole e' "Impostazioni, cerca Health Connect, App e
+     * dispositivi, tocca l'app, permessi di scrittura". Nessuno la fa leggendo una carta.
+     *
+     * <p>Non chiede permessi e non legge niente: apre una schermata. Due indirizzi perche' sono due
+     * epoche - dentro al sistema da Android 14, un'app separata prima - e se nessuno dei due
+     * risponde torna `opened: false` e la pagina rimette le istruzioni a parole, invece di lasciare
+     * un bottone che non fa niente.
+     *
+     * <p>Il controllo sull'origine c'e' lo stesso: e' comunque una finestra aperta da una pagina.
+     */
+    @PluginMethod
+    fun openHealthSettings(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val targets = listOf(
+                "android.health.connect.action.HEALTH_HOME_SETTINGS",
+                "androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"
+            )
+            for (action in targets) {
+                try {
+                    activity.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    call.resolve(JSObject().put("version", 1).put("opened", true))
+                    return@runOnUiThread
+                } catch (_: Exception) { /* La prossima, o nessuna. */ }
+            }
+            call.resolve(JSObject().put("version", 1).put("opened", false))
+        }
+    }
+
     @PluginMethod
     fun readSteps(call: PluginCall) {
         try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }

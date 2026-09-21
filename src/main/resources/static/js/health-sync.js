@@ -149,6 +149,8 @@
   var dot = card.querySelector('[data-health-dot]');
   var erase = card.querySelector('[data-health-erase]');
   var detailLine = card.querySelector('[data-health-detail]');
+  var hint = card.querySelector('[data-health-hint]');
+  var openSettings = card.querySelector('[data-health-open]');
   var body = card.querySelector('[data-health-history]');
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
@@ -345,10 +347,28 @@
       await history();
       touch(Date.now());
       detail(days.length, workouts, failed, unfinished);
-      message(failed ? messageKey(failed) : days.length || workouts ? 'success' : 'empty');
+      // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha
+      // trovato niente: prima di quella sarebbe un consiglio dato a caso, e dopo una che ha trovato
+      // qualcosa sarebbe rumore. Sparisce da solo il giorno in cui gli allenamenti arrivano.
+      if (hint) hint.hidden = !!failed || workouts > 0 || unfinished > 0;
+      // «Passi e allenamenti aggiornati» con zero allenamenti e' la frase da cui e' cominciato
+      // tutto questo: vera a meta' e quindi peggio di una falsa, perche' non si vede che manca.
+      message(failed ? messageKey(failed)
+        : workouts || unfinished ? 'success'
+        : days.length ? 'stepsOnly' : 'empty');
     } catch (error) { failure(error); }
     finally { setBusy(false); }
   }
+
+  // Apre Health Connect senza far attraversare le impostazioni di sistema a mano. Il bottone
+  // compare solo se il ponte sa aprirlo; se poi non ci riesce si toglie di mezzo, perche' un
+  // bottone che non fa niente e' peggio delle istruzioni scritte che ha sotto.
+  if (openSettings) openSettings.addEventListener('click', async function () {
+    try {
+      var result = await withTimeout(native.openHealthSettings(), 10000);
+      if (!result || result.opened !== true) openSettings.hidden = true;
+    } catch (error) { openSettings.hidden = true; }
+  });
 
   if (sync) sync.addEventListener('click', function () {
     if (busy || !provider) return;
@@ -421,6 +441,9 @@
       // qui - e lo era per chiunque avesse un APK anteriore al marcatore.
       if (nativeOnly) nativeOnly.hidden = true;
       if (controls) controls.hidden = false;
+      if (openSettings && typeof native.openHealthSettings === 'function') {
+        openSettings.hidden = false;
+      }
       message('ready');
       maybeAuto();
     }).catch(failure);

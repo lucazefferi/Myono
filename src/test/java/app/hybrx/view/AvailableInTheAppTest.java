@@ -254,6 +254,38 @@ class AvailableInTheAppTest {
         return matcher.group(1);
     }
 
+    /**
+     * Il consiglio su Health Connect e il suo bottone nascono chiusi.
+     *
+     * <p>Il riquadro dice «non c'è nessun allenamento da importare, ecco come condividerli»: detto
+     * prima di aver letto è un consiglio dato a caso, e detto a chi apre la pagina dal sito è un
+     * consiglio su un telefono che non c'è. Lo apre lo script, dopo una lettura riuscita che non ha
+     * trovato niente.
+     *
+     * <p>Il bottone che apre Health Connect nasce chiuso pure lui e dentro al riquadro: lo mostra
+     * solo un ponte che sa aprirla, e se poi non ci riesce si richiude. Sotto restano le istruzioni
+     * scritte, che valgono ovunque — <i>«lo user medio non sa collegare Health a Health Connect»</i>
+     * si risolve saltandogli la strada, non lasciandogli un bottone morto.
+     */
+    @Test
+    @DisplayName("il consiglio e il bottone per Health Connect nascono chiusi")
+    void theHintWaitsForAReading() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+        });
+
+        assertThat(page.substring(page.indexOf("data-health-hint")))
+                .as("il riquadro si apre dopo una lettura, non a pagina aperta")
+                .startsWith("data-health-hint hidden");
+        assertThat(page.substring(page.indexOf("data-health-open")))
+                .as("e il bottone solo se il ponte sa aprire quella schermata")
+                .startsWith("data-health-open hidden");
+        assertThat(page)
+                .as("le istruzioni a parole ci sono comunque: valgono anche senza bottone")
+                .contains("Esercizio");
+    }
+
     /** E senza niente da ritirare non c'è niente da premere. */
     @Test
     @DisplayName("senza consenso non c'è nessun comando per cancellare")

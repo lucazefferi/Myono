@@ -31,7 +31,7 @@
         <section class="card" data-health-card data-health-sync-root
                  th:attr="data-error=#{health.error},data-session=#{health.session},data-rate-limit=#{health.rateLimit},
                           data-permission=#{health.permission},data-unavailable=#{health.unavailable},
-                          data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},
+                          data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},data-steps-only=#{health.stepsOnly},
                           data-deleted=#{health.deleted},data-update=#{health.update},data-ready=#{health.ready},
                           data-auto-sync=#{health.autoSync},
                           data-workout-reading=#{health.workout.reading},
@@ -141,6 +141,28 @@
                     </div>
                 </form>
             </dialog>
+
+            <!--/*
+              Cosa fare quando Health Connect non ha allenamenti da dare.
+
+              Compare solo dopo una lettura riuscita che ne ha trovati zero, perche' prima di quella
+              e' un consiglio dato a caso. Dice la cosa che nessuno indovina: l'app che registra gli
+              allenamenti li tiene per se' finche' non la si collega, e su Android 14 e successivi
+              Health Connect non e' un'app con un'icona ma una schermata dentro alle impostazioni.
+
+              «Lo user medio non sa collegare Health a Health Connect», ed e' vero: a parole la
+              strada e' "Impostazioni, cerca, App e dispositivi, tocca l'app, permessi di
+              scrittura". Il bottone la salta. Se il ponte non riesce ad aprire quella schermata -
+              o se non e' nemmeno in grado di provarci - restano le istruzioni scritte, che sono li'
+              sotto e non vanno da nessuna parte.
+            */-->
+            <div class="health-hint" data-health-hint hidden>
+                <p th:text="#{health.noWorkouts}">Health Connect has no workouts yet.</p>
+                <p class="muted" th:text="#{health.noWorkouts.how}">Open Health Connect, tap the app
+                    that records your workouts, and allow it to write Exercise.</p>
+                <button type="button" class="btn btn-secondary" data-health-open hidden
+                        th:text="#{health.openSettings}">Open Health Connect</button>
+            </div>
 
             <div data-health-saved hidden>
                 <div class="table-wrap">
