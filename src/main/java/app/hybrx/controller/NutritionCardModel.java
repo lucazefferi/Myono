@@ -1,13 +1,12 @@
 package app.hybrx.controller;
 
-import java.time.format.TextStyle;
-import java.util.Locale;
 import java.util.UUID;
 
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
 
+import app.hybrx.dto.CalorieBalance;
+import app.hybrx.service.DailyEnergyService;
 import app.hybrx.service.NutritionService;
 import app.hybrx.service.UserService;
 
@@ -29,10 +28,15 @@ public class NutritionCardModel {
 
     private final NutritionService nutrition;
     private final UserService users;
+    private final DailyEnergyService dailyEnergy;
+    private final CurrentAthlete athlete;
 
-    public NutritionCardModel(NutritionService nutrition, UserService users) {
+    public NutritionCardModel(NutritionService nutrition, UserService users,
+            DailyEnergyService dailyEnergy, CurrentAthlete athlete) {
         this.nutrition = nutrition;
         this.users = users;
+        this.dailyEnergy = dailyEnergy;
+        this.athlete = athlete;
     }
 
     /**
@@ -61,18 +65,18 @@ public class NutritionCardModel {
         model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(userId));
         model.addAttribute("macroTargets", users.getMacroTargets(userId));
         model.addAttribute("nutritionHistory", nutrition.recentDays(userId));
-        // The name of the day the counter is about, in the athlete's language.
+        // Quanto è costato allenarsi oggi, perché la carta lo tolga da quello che ha mangiato.
         //
-        // Not decoration. A day of eating runs 03:00 to 03:00, so at one in the morning this card
-        // shows figures the athlete would call yesterday's, correctly — and without the day named
-        // above it that reads as a counter that failed to reset. The name is what makes the boundary
-        // explain itself, on the one screen where it could otherwise look like a fault.
+        // Letto qui e non nella pagina: la carta la disegnano due controller, e un attributo messo
+        // solo su uno è un pezzo che c'è al caricamento e sparisce al primo scambio — è esattamente
+        // come era sparito il bottone della foto, ed è il motivo per cui questa classe esiste.
         //
-        // The request's locale, not the server's default: the latter is how an application being read
-        // in Italian comes to print "Tuesday".
-        Locale locale = LocaleContextHolder.getLocale();
-        model.addAttribute("nutritionDayName",
-                today.day().getDayOfWeek().getDisplayName(TextStyle.FULL, locale));
+        // Il profilo e la connessione arrivano da CurrentAthlete, che li ha già letti per questa
+        // richiesta: la stessa riga di `users` la pagina la legge una volta sola.
+        model.addAttribute("nutritionBalance", new CalorieBalance(
+                today.totalKcal(),
+                dailyEnergy.today(userId, athlete.profile().orElse(null),
+                        athlete.stravaConnection() != null).trainedKcal()));
         model.addAttribute("nutritionError", errorKey);
         model.addAttribute("nutritionAdvice", advice);
     }

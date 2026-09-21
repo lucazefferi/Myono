@@ -98,16 +98,39 @@ class NutritionCardTest {
     }
 
     /**
-     * The day the figures belong to, named above them.
+     * The day boundary is still explained, now that the day's name has gone from the card.
      *
-     * <p>A day of eating runs 03:00 to 03:00, so at one in the morning this card correctly shows what
-     * the athlete would call yesterday. Without the day named, that is indistinguishable from a
-     * counter that failed to reset — and it would be reported as one.
+     * <p>A day of eating runs 03:00 to 03:00, so at one in the morning this card correctly shows
+     * what the athlete would call yesterday — and that is indistinguishable from a counter that
+     * failed to reset. It used to be answered by the weekday printed above the figures; that line
+     * was removed on request ("togli il giorno della settimana dal box"), so the fact lives in the
+     * "?" alone and this test moved onto it rather than being deleted with the line it guarded.
+     *
+     * <p>The explainer also had to stop saying "the day the figures belong to is named above the
+     * counter", which after the removal was a sentence stating something false — worse than one
+     * merely out of date, because the next person acts on it.
      */
     @Test
-    @DisplayName("the counter says which day it is counting")
-    void theDayIsNamed() throws IOException {
-        assertThat(read(CARD)).contains("${nutritionDayName}");
+    @DisplayName("the day a meal belongs to is still explained somewhere")
+    void theDayBoundaryIsExplained() throws IOException {
+        assertThat(read(CARD))
+                .as("the explainer that carries the 03:00 boundary is on the card")
+                .contains("#{explain.nutrition.day}");
+
+        for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
+            Properties messages = new Properties();
+            try (var in = Files.newBufferedReader(
+                    Path.of("src/main/resources/" + bundle), StandardCharsets.UTF_8)) {
+                messages.load(in);
+            }
+            assertThat(messages.getProperty("explain.nutrition.day"))
+                    .as("%s no longer says when the eating day starts", bundle)
+                    .contains("03:00");
+            assertThat(messages.getProperty("explain.nutrition.day"))
+                    .as("%s still points at a weekday line that is no longer drawn", bundle)
+                    .doesNotContain("above the counter")
+                    .doesNotContain("Sopra al contatore");
+        }
     }
 
     @Test

@@ -348,6 +348,11 @@ in the application drawn by the operating system was the date one.
 long word in one grid cell keeps every column as wide as that word and the grid overflows its card —
 seven days drawn, five visible. `minmax(0, 1fr)`. The same applies to a flex item's `min-width: auto`.
 
+And the overflow it produces is **invisible**, which is what makes it survive: `body { overflow-x:
+clip }` cuts what sticks out instead of letting the page scroll to it, so the figure simply is not
+there and the card looks tidy. The nutrition counter's own grid had `auto auto`, which on a 360-wide
+phone put "KCAL" past the right edge; nothing on the page said so.
+
 **`label { margin: 16px 0 8px }` reaches a `<label>` that is not a form field.** The agenda's
 discipline circle is a label — it opens its panel with `for` — and inherited twenty-four pixels of
 air, making every column a third taller. Nothing looks broken; it looks "a bit spaced out". Any
@@ -436,6 +441,17 @@ is the cause; the meta tag is not.
 **The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
 never appears.
+
+**"Does it fit" is answered inside a box of the right width, not on a page of the right width.**
+Rendering the whole screen to judge one card puts every other rule in the sheet between you and the
+answer: a stripped-down copy of the page overflowed its viewport in the harness for reasons that had
+nothing to do with the change, and two rounds went into chasing that instead of the thing under
+test. Put the piece in a `div` as wide as the real card is on the smallest phone — 390 minus the
+shell's 32 minus the card's 36 is **322**, and 292 at 360 — outline it, and render it on a canvas
+wider than that so nothing can be cut. Then "1900 / 2000 KCAL wraps" is a fact you can see rather
+than one you argue about. And give headless Chromium `--virtual-time-budget`: without it the
+screenshot can be taken before the page has finished laying out, which looks exactly like a layout
+bug.
 
 **Never hand-write SVG path data from a reference picture.** Two attempts produced a dumbbell that
 rendered as a bow tie and a shoe that rendered as a blob — and the diff looked entirely reasonable

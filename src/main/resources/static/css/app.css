@@ -8189,6 +8189,85 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: 1.3px;
   color: var(--mut2);
 }
+/*
+  Le tre righe dei giorni con un allenamento dentro: il netto grande e sopra, i due addendi sotto.
+
+  UNA GRIGLIA E NON TRE RIGHE FLESSIBILI, ed e' il motivo per cui si vede la sottrazione: "scritte
+  allineate a sx, numeri allineati a destra ma devono essere tutti allineati sul loro bordo
+  sinistro". Con tre righe indipendenti ogni etichetta e ogni numero trovano il proprio posto e le
+  cifre finiscono sfalsate - 1509, 1900 e 391 partono da tre punti diversi e non si leggono piu'
+  come una colonna. Due colonne condivise dalle tre righe fanno l'unica cosa che qui conta: le
+  etichette hanno tutte lo stesso margine sinistro, e i numeri pure.
+
+  Il blocco intero resta a destra (justify-content: end) perche' la riga che lo contiene ha la
+  spiegazione a sinistra; dentro, la colonna dei numeri e' allineata a sinistra.
+
+  align-items: baseline tiene l'etichetta sulla linea del numero anche dove i due corpi sono
+  diversi, che e' proprio la riga del netto.
+*/
+/* Il blocco a tre righe prende una riga sua sotto al titolo: affiancato, e' largo quanto la carta
+   e manda il titolo a capo con il "?" incastrato in mezzo. Resta appoggiato a destra, come il
+   numero solo dei giorni senza allenamento. */
+.nutrition-head-split { flex-wrap: wrap; }
+.nutrition-head-split .nutrition-kcal-split { flex: 1 1 100%; min-width: 0; margin-top: 6px; }
+.nutrition-kcal-split {
+  display: grid;
+  /*
+    minmax(0, 1fr) e non auto sulle etichette. Il minimo implicito di una colonna e' il suo
+    contenuto, quindi con `auto auto` le due colonne sommano la parola piu' lunga
+    ("CALORIE CONSUMATE") e la cifra piu' lunga ("1900 / 2000 KCAL"), e su un telefono da 360 il
+    totale e' piu' largo della carta. Non si vedrebbe nemmeno: `body { overflow-x: clip }` taglia
+    invece di far scorrere, quindi il numero sparirebbe fuori dal bordo destro e la carta
+    sembrerebbe a posto. E' la stessa trappola di `1fr` gia' scritta in CLAUDE.md, dall'altro lato.
+
+    La prima colonna e' META' DELLA CARTA ESATTA e la seconda comincia dove finisce lei: le
+    etichette partono dal bordo sinistro del riquadro, le cifre da una riga invisibile a meta' -
+    "le scritte devono essere allineate al bordo sx del box, i numeri immagina come ci fosse una
+    linea invisibile al centro del box, devono essere allineati a quella".
+
+    Una percentuale e non una colonna a contenuto, ed e' la differenza fra una riga di mezzo e una
+    che sembra tale: a contenuto il punto in cui cominciano le cifre lo deciderebbe la piu' lunga
+    fra loro, quindi si sposterebbe da un giorno all'altro - 391 e 1509 non mettono il confine
+    nello stesso posto.
+  */
+  /* 60% e non 50%: "i numeri allineati alla prima cifra ma piu' spostato verso bordo dx". La
+     colonna delle cifre comincia li' e arriva al bordo destro della carta. Piu' in la' non si
+     puo': su una carta larga 292 - un telefono da 360 - quello che resta a destra deve tenere
+     "1900 / 2000" senza mandarlo a capo, ed e' il motivo per cui la riga delle assunte non ripete
+     "KCAL". */
+  grid-template-columns: 60% minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 3px;
+}
+/* La riga non e' un contenitore: display: contents la scioglie e le sue due parti diventano celle
+   della griglia sopra, che e' cio' che le fa incolonnare con quelle delle altre righe. Il <span>
+   resta nel markup perche' e' li' che si legge cosa sta insieme a cosa. */
+.nutrition-kcal-row { display: contents; }
+/* Tutte e due le celle partono dal proprio bordo sinistro: e' cio' che incolonna le cifre fra
+   loro, e le etichette fra loro, invece di appoggiarle ognuna alla fine del proprio testo. */
+.nutrition-kcal-row > * { justify-self: start; }
+/* Il netto non ha etichetta - il titolo della carta e' la sua - quindi si mette da se' nella
+   seconda colonna, dove ci sono le altre cifre. Senza questo finirebbe in prima e la colonna dei
+   numeri avrebbe un buco proprio sulla riga che si legge per prima. */
+.nutrition-kcal-net { grid-column: 2; justify-self: start; }
+.nutrition-kcal-label {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* Gli addendi: l'inchiostro normale, non l'accento e non il grigio dei suggerimenti - chiesto
+   "nero non grassettato", cioe' nero o chiaro secondo il tema, che e' quello che fa --ink. Il
+   colore dell'accento resta al netto e basta: due numeri accesi accanto a uno acceso non dicono
+   piu' quale dei tre e' la risposta. */
+.nutrition-kcal-partvalue {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
 
 /* ---------- nutrition as an accordion ---------- */
@@ -8477,6 +8556,12 @@ input, select, textarea { color-scheme: inherit; }
   clip: rect(0 0 0 0);
 }
 .meal-form input[type="text"] { flex: 1 1 auto; min-width: 0; margin: 0; }
+/* Con una foto dentro, la casella smette di suggerire e dice cosa porta: il segnaposto passa
+   dal grigio dei suggerimenti all'inchiostro della pagina - nero su fondo chiaro, chiaro su fondo
+   scuro, che e' quello che fa --ink in tutti e due i temi. La classe la mette app.js quando il
+   file viene scelto, e la toglie quando viene levato; senza script il segnaposto resta quello che
+   era e il modulo funziona come prima. */
+.meal-form input.has-photo::placeholder { color: var(--ink); opacity: 1; }
 .meal-send {
   flex: 0 0 auto;
   display: inline-flex;
@@ -8646,18 +8731,6 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 12px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
-}
-
-/* The day the counter is about. Above the figures and in the conditional face, because it is a
-   label for everything under it rather than a line of prose - and because a day of eating that runs
-   05:00 to 05:00 needs naming, or at one in the morning the card looks stuck. */
-.nutrition-dayname {
-  margin: 12px 0 0;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--mut2);
 }
 
 /* A compact door from today's consumed totals to what the athlete planned to eat. The whole row is

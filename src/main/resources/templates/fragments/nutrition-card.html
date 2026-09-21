@@ -50,14 +50,19 @@
     </div>
 
     <!--/*
-      The day these figures belong to, named.
+      ---------- tolto: il nome del giorno sopra ai numeri ----------
 
-      A day of eating runs from 03:00 to 03:00, so somebody looking at this card at one in the
-      morning sees what they would call yesterday - correctly, because they are still finishing
-      yesterday's eating. Without the day named above the counter that is indistinguishable from a
-      counter that failed to reset, which is exactly how it would be reported.
+      C'era una riga "LUNEDI'" in cima alla carta, e la sua ragione era buona: la giornata alimentare
+      va dalle 03:00 alle 03:00, quindi all'una di notte questa carta mostra - correttamente - quello
+      che l'atleta chiamerebbe ieri, e senza il giorno scritto sopra e' indistinguibile da un
+      contatore che non si e' azzerato.
+
+      Tolta su richiesta: "togli il giorno della settimana dal box". Il fatto non si perde, si
+      sposta dentro al "?" qui sotto, dove explain.nutrition.day dice per esteso quando comincia e
+      quando finisce la giornata. E' una riga in meno in cima alla carta piu' alta della pagina, e
+      il caso che difendeva - qualcuno che apre l'applicazione fra mezzanotte e le tre - e' un'ora
+      sola su ventiquattro.
     */-->
-    <p class="nutrition-dayname" th:text="${nutritionDayName}">Tuesday</p>
 
     <a class="nutrition-plan-shortcut" th:href="@{/diet}">
         <span class="nutrition-plan-shortcut-title"
@@ -69,12 +74,31 @@
         <span class="nutrition-plan-shortcut-arrow" aria-hidden="true">→</span>
     </a>
 
-    <div class="nutrition-head">
+    <!--/* Con la sottrazione la riga va a capo: tre etichette e tre cifre sono larghe quanto la
+         carta, e accanto al titolo lo strizzavano su due righe con il "?" infilato in mezzo. Una
+         classe dalla pagina e non un :has() nel foglio di stile - la condizione e' gia' scritta
+         qui sotto una volta, e :has() e' una regola in piu' che decide da sola. */-->
+    <div class="nutrition-head" th:classappend="${nutritionBalance.hasBurn()} ? 'nutrition-head-split'">
         <!--/* The explainer keeps its "?" but drops its heading: the accordion's own summary already
              names the card, and two titles one under the other read as a rendering mistake. */-->
         <details class="explain nutrition-explain">
             <summary>
-                <span class="nutrition-title" th:text="#{nutrition.today}">Today's nutrition</span>
+                <!--/*
+                  IL TITOLO E' L'ETICHETTA DEL NUMERO GRANDE, e cambia con lui: "nutrizione di oggi
+                  sparisce e viene sostituito da «calorie effettive» se c'e' consumo o «calorie
+                  assunte» se non c'e' consumo".
+
+                  Diceva "Nutrizione di oggi", che e' il nome della carta - e il nome della carta e'
+                  gia' scritto due righe piu' su, nel sommario della fisarmonica. Adesso dice che
+                  cos'e' la cifra accanto, che e' l'unica cosa che da qui non si capiva: 1509 con
+                  sopra "Nutrizione di oggi" e' un numero senza unita' di misura.
+
+                  Per questo la riga delle effettive sotto non ha etichetta: ce l'ha qui, e la
+                  stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
+                  ha gia' avuto una volta, con l'occhiello che ripeteva il titolo.
+                */-->
+                <span class="nutrition-title" th:text="${nutritionBalance.hasBurn()}
+                        ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
             <!--/* Four paragraphs rather than one: this now explains a day that does not start at
@@ -85,15 +109,67 @@
             <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
             <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
         </details>
-        <!--/* The total in the accent colour, the target beside it in grey: the first is the number
-             the athlete came to see, the second is what it means. */-->
-        <span class="nutrition-kcal">
+        <!--/*
+          Due forme dello stesso riquadro, e a decidere e' se oggi l'allenamento e' costato
+          qualcosa.
+
+          SENZA SPESA resta esattamente quello di prima: il totale nel colore dell'accento e il
+          bersaglio accanto in grigio - il primo e' il numero per cui si apre la carta, il secondo
+          e' cosa vuol dire. Tre righe di cui due dicono zero spiegherebbero una sottrazione che
+          non e' avvenuta.
+
+          CON UNA SPESA il numero grande diventa il netto - assunte meno consumate - e sotto ci
+          sono i due addendi, piu' piccoli e nell'inchiostro normale, cosi' si vede da dove esce.
+          Chiesto cosi': "Calorie effettive NUM colore accento (assunte - consumate), Calorie
+          assunte NUM font piu' piccolo, Calorie consumate NUM font piu' piccolo".
+
+          IL BERSAGLIO STA SULLA RIGA DELLE ASSUNTE, e non accanto al netto. E' il tetto di quanto
+          mangiare, calcolato dal profilo e non dall'allenamento: messo di fianco a un numero da
+          cui e' gia' stata tolta la corsa di stamattina diventa "puoi mangiarne altre 491", che
+          non e' quello che dice. Vedi CalorieBalance, dove la sottrazione e' un metodo.
+        */-->
+        <span class="nutrition-kcal" th:unless="${nutritionBalance.hasBurn()}">
             <span class="nutrition-kcal-value" data-countup
                   th:text="${nutrition.totalKcal()}">0</span>
             <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
                   th:text="' / ' + ${nutrition.targets().kcal()} + ' KCAL'"> / 2400 KCAL</span>
             <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"
                   th:text="' ' + #{nutrition.kcal}"> KCAL</span>
+        </span>
+
+        <span class="nutrition-kcal nutrition-kcal-split" th:if="${nutritionBalance.hasBurn()}">
+            <!--/* Il netto senza etichetta e direttamente in seconda colonna: il titolo qui
+                 sopra dice gia' che cos'e'. */-->
+            <span class="nutrition-kcal-figure nutrition-kcal-net">
+                <span class="nutrition-kcal-value" data-countup
+                      th:text="${nutritionBalance.netKcal()}">0</span>
+            </span>
+            <!--/* DUE FIGLI PER RIGA, sempre: l'etichetta e la cifra. La riga si scioglie nella
+                 griglia (display: contents) e i suoi figli ne diventano celle, quindi un terzo
+                 figlio scalerebbe di una colonna tutto quello che viene dopo - il bersaglio sta
+                 dentro alla cifra, non accanto ad essa. */-->
+            <span class="nutrition-kcal-row">
+                <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.intake}">Eaten</span>
+                <span class="nutrition-kcal-figure">
+                    <span class="nutrition-kcal-partvalue"
+                          th:text="${nutritionBalance.intakeKcal()}">0</span>
+                    <!--/* SENZA "KCAL" qui, a differenza della forma senza allenamento: la riga ha
+                         gia' la sua etichetta a sinistra e il titolo sopra dice "Calorie", quindi
+                         l'unita' e' scritta due volte in quattro centimetri. Sono quaranta pixel,
+                         ed erano quelli che facevano andare a capo "KCAL" da solo su una carta
+                         larga 322 - misurato, non stimato. Niente riga quando un bersaglio non
+                         c'e': lo dice gia' per esteso il paragrafo qui sotto. */-->
+                    <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
+                          th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
+                </span>
+            </span>
+            <span class="nutrition-kcal-row">
+                <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.burned}">Burned</span>
+                <span class="nutrition-kcal-figure">
+                    <span class="nutrition-kcal-partvalue"
+                          th:text="${nutritionBalance.burnedKcal()}">0</span>
+                </span>
+            </span>
         </span>
     </div>
 
@@ -245,8 +321,27 @@
                 </svg>
             </label>
 
-            <input type="text" name="meal" maxlength="300" autocomplete="off"
-                   th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder}">
+            <!--/*
+              LA FOTO SCELTA SI VEDE QUI DENTRO, non su una riga sotto.
+
+              Chiesto cosi': "quando carico una foto questa deve apparire nel box di testo (es solo
+              codice IMG_2307)". Prima il nome del file compariva in un paragrafo sotto al modulo, e
+              a schermo erano due cose distanti: una riga vuota dove si scrive e, sotto, un nome di
+              file. Adesso la casella dice da se' che ha qualcosa dentro.
+
+              NEL SEGNAPOSTO E NON NEL VALORE, e la differenza non e' estetica: questo campo si
+              chiama "meal" e viaggia con la foto - "una riga di testo, una fotografia del piatto, o
+              tutti e due" - quindi un valore scritto qui finirebbe nel prompt del modello come se
+              l'atleta avesse detto di aver mangiato "IMG_2623". Un segnaposto si vede e non si
+              spedisce, e scrivendoci sopra sparisce, che e' esattamente il comportamento giusto per
+              chi la foto vuole anche descriverla.
+
+              data-chosen-name e' il marchio che app.js cerca: il modulo DICHIARA dove vuole che il
+              nome venga scritto, invece che lo script indovinarlo dalla forma dell'unico caso che
+              conosce. Gli altri moduli non lo portano e continuano a usare il paragrafo.
+            */-->
+            <input type="text" name="meal" maxlength="300" autocomplete="off" data-chosen-name
+                   th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
 
             <button class="meal-send" type="submit" th:attr="aria-label=#{nutrition.log.send}">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -271,7 +366,6 @@
             <button class="btn btn-primary meal-analyse" type="submit" hidden
                     th:text="#{nutrition.log.analyse}">Analyse photo</button>
         </form>
-        <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
         <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
             <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
         </p>

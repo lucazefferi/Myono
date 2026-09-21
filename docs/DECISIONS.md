@@ -12760,3 +12760,122 @@ in italiano, muto in inglese, il collegamento `/import` via dalla dashboard, il 
 **Non fatto, di proposito:** la beta chiusa resta com'è. Ci si registra, l'account nasce `PENDING` e
 qualcuno lo attiva a mano; `registration.pending`, `login.pending` e il README lo dicono tutti e tre
 con le stesse parole. Il giorno che la beta apre, sono tre posti da cambiare insieme.
+
+## 2026-09-21 — Il monitor nutrizionale sottrae l'allenamento, e la carta dice quale numero sta guardando
+
+*«Nelle giornate in cui c'è un consumo di calorie attive in allenamenti, il monitor nutrizionale
+deve essere composto: calorie effettive (assunte − consumate), calorie assunte, calorie consumate.
+Se non ci sono calorie consumate allora rimane esattamente come è ora.»*
+
+**Il numero c'era già, dall'altra parte della pagina.** «Bruciate in allenamento» è una casella
+dell'anello, e il monitor nutrizionale mostrava le assunte contro il bersaglio: due cifre che si
+riferiscono alla stessa giornata, a due schermate di distanza, con la sottrazione lasciata a chi
+legge. Adesso la fa la carta.
+
+**Perché non è un'espressione dentro alla pagina.** La sottrazione è un metodo — `CalorieBalance`,
+con `netKcal()` e `hasBurn()` — e non un `${a - b}` in un attributo Thymeleaf. Una sottrazione
+scritta lì non si interroga, non si può tenere con un test, e chi la legge non sa da dove vengono i
+due addendi. È lo stesso motivo per cui i numeri non li deriva il modello.
+
+**Zero speso non è una spesa da zero.** `hasBurn()` è falso a zero, e questo è quello che tiene la
+promessa «rimane esattamente come è ora»: senza allenamento la carta mostra il numero solo con il
+suo bersaglio, come prima. Tre righe di cui due dicono zero spiegherebbero una sottrazione che non
+è avvenuta.
+
+**Il netto negativo resta negativo.** Un'ora di corsa prima di colazione è meno 600, ed è un fatto
+vero della giornata. Azzerarlo sarebbe inventare un pasto. È la stessa regola per cui `DailyEnergy`
+non somma il metabolismo basale: un numero comodo messo accanto a quello che si è mangiato viene
+letto come un permesso.
+
+**Il bersaglio sta sulla riga delle assunte, non accanto al netto.** È il tetto di *quanto
+mangiare*, calcolato dal profilo e non dall'allenamento. Di fianco a un numero da cui la corsa di
+stamattina è già stata tolta diventa «puoi mangiarne altre 491», che non è quello che dice. Il test
+lo tiene, e ritaglia il blocco a tre righe invece di cercare nel file: la stessa chiave compare
+anche nella forma senza allenamento, venti righe più su.
+
+**Dove entra, e perché in un posto solo.** `NutritionCardModel`, che è la classe nata apposta
+perché questa carta la disegnano due controller — la home con la pagina, e ogni azione sulla carta
+che la riscambia da sola. Un attributo messo su uno e non sull'altro è un pezzo che c'è
+all'apertura e sparisce al primo tocco: è esattamente così che era sparito il bottone della foto.
+
+### Il riquadro, riscritto in tre passaggi con la persona davanti
+
+Tre richieste in fila, ognuna sulla precedente, e vale la pena scriverle tutte e tre perché la
+terza si capisce solo con le prime due.
+
+1. *«Numeri allineati a destra ma devono essere tutti allineati sul loro bordo sinistro.»*
+2. *«Le scritte allineate al bordo sx del box, i numeri immagina come ci fosse una linea invisibile
+   al centro del box, devono essere allineati a quella.»*
+3. *«I numeri allineati alla prima cifra ma più spostato verso bordo dx.»*
+
+Il risultato è **una griglia a due colonne condivisa da tutte le righe**, con la prima colonna al
+60% della carta. Tre righe indipendenti non lo sanno fare: ognuna trova il proprio posto e 1509,
+1900 e 391 partono da tre punti diversi. E la percentuale non è un dettaglio — a colonne
+dimensionate sul contenuto il punto in cui cominciano le cifre lo deciderebbe la più lunga di quel
+giorno, quindi la «linea invisibile» si sposterebbe da un giorno all'altro.
+
+**Più a destra di così non si può, ed è una misura.** Su un telefono da 360 la carta è larga 292:
+oltre il 60% quello che resta non tiene «1900 / 2000» e «KCAL» andava a capo da solo — visto
+renderizzando, non stimato. Per questo la riga delle assunte non ripete l'unità: l'etichetta a
+sinistra e il titolo sopra dicono già «Calorie», e sono quaranta pixel.
+
+**E la seconda colonna è `minmax(0, 1fr)` e non `auto`.** Il minimo implicito di una colonna è il
+suo contenuto, quindi con `auto` la carta esce dal bordo — e non si vedrebbe nemmeno, perché
+`body { overflow-x: clip }` taglia invece di far scorrere: il numero sparirebbe a destra e la carta
+sembrerebbe a posto. È la trappola di `1fr` già scritta in `CLAUDE.md`, vista dall'altro lato.
+
+### Il titolo adesso nomina il numero, e il giorno della settimana è uscito
+
+*«Togli il giorno della settimana dal box, "nutrizione di oggi" sparisce e viene sostituito da
+"calorie effettive" se c'è consumo o "calorie assunte" se non c'è consumo, grassettati.»*
+
+«Nutrizione di oggi» era il nome della carta, e il nome della carta è già scritto due righe più su
+nel sommario della fisarmonica — lo stesso difetto che questa carta aveva già avuto con l'occhiello
+che ripeteva il titolo. Adesso dice che cos'è la cifra accanto, che è l'unica cosa che da lì non si
+capiva: 1509 sotto a «Nutrizione di oggi» è un numero senza unità di misura. Per questo la riga
+delle effettive, sotto, non ha etichetta propria.
+
+**Quello che si perde togliendo il giorno, e dove è finito.** La giornata alimentare va dalle 03:00
+alle 03:00, quindi all'una di notte la carta mostra — correttamente — quello che l'atleta
+chiamerebbe ieri, e senza il giorno scritto sopra è indistinguibile da un contatore che non si è
+azzerato. Il fatto non sparisce: sta dentro al «?», dove `explain.nutrition.day` lo dice per esteso.
+Il caso difeso è un'ora su ventiquattro; la riga stava in cima alla carta più alta della pagina.
+
+**E la spiegazione ha dovuto smettere di dire il falso.** Finiva con *«Sopra al contatore c'è
+scritto il giorno a cui si riferiscono i numeri»*, che dopo la rimozione è una frase che descrive
+una riga che non esiste — peggio di una semplicemente vecchia, perché chi la legge va a cercarla.
+Tolta in tutti e due i pacchetti. Il test che sorvegliava il nome del giorno non è stato cancellato
+con la riga: si è spostato sulla spiegazione, e adesso controlla che il confine delle 03:00 sia
+detto da qualche parte **e** che non prometta più una riga che non c'è.
+
+### La foto scelta si vede dentro alla casella del testo
+
+*«Quando carico una foto questa deve apparire nel box di testo (es solo codice IMG_2307).»*
+
+Il nome del file compariva in un paragrafo sotto al modulo: a schermo erano due cose distanti, una
+riga vuota dove si scrive e, sotto, un nome di file. Adesso la casella dice da sé che ha qualcosa
+dentro, e senza l'estensione — è la metà del nome che non distingue una foto dall'altra, sono tutte
+`.jpeg`, e la casella è larga quanto un pollice.
+
+**Nel segnaposto e non nel valore**, e la differenza non è estetica: quel campo si chiama `meal` e
+viaggia insieme alla foto — l'endpoint prende *«una riga di testo, una fotografia del piatto, o
+tutti e due»* — quindi un valore scritto lì finirebbe nel prompt del modello come se l'atleta avesse
+dichiarato di aver mangiato «IMG_2623». Un segnaposto si vede, non si spedisce, e scrivendoci sopra
+sparisce, che è il comportamento giusto per chi la foto vuole anche descriverla. C'è un test che
+asserisce proprio questo, perché fra le due cose c'è una parola di differenza.
+
+**Marchiato, non dedotto.** Il modulo dichiara dove vuole il nome (`data-chosen-name`) invece di
+lasciare allo script il compito di riconoscerlo dalla forma: gli altri quattro moduli che prendono
+una foto non lo portano e continuano a usare il paragrafo. È la regola di casa — *quello che vale
+per l'unico caso che esiste si rompe il giorno che ne nasce un secondo* — e il test che sorvegliava
+«ogni modulo con una foto ha dove dirlo» è stato allargato alle due forme invece di restare
+attaccato a una sola: nominando solo il paragrafo sarebbe diventato rosso su un modulo che lo dice
+meglio.
+
+**Verificato guardandolo**, in tema scuro e in tema chiaro, dentro a un riquadro largo esattamente
+quanto la carta su un telefono da 360 — che è l'unico modo di sapere se «1900 / 2000» ci sta. E
+verificato togliendo la correzione otto volte, una per assunto: `hasBurn()` vero a zero, il netto
+che somma invece di sottrarre, la griglia che torna tre righe, le colonne a contenuto invece che a
+percentuale, il bersaglio spostato accanto al netto, il nome del file scritto nel valore,
+l'estensione lasciata attaccata, la spiegazione che torna a promettere la riga del giorno. Rosso
+tutte e otto.

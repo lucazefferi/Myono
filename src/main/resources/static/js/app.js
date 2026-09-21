@@ -1233,27 +1233,60 @@
      * third form added later gets the behaviour by writing the markup rather than by editing this.
      */
     var form = input.form || input.closest('form');
-    var chosen = form
-        ? (form.querySelector('.magic-fill-chosen')
+    /*
+     * Due modi di dirlo, e a scegliere e' il modulo.
+     *
+     * Un campo marcato `data-chosen-name` se lo scrive nel proprio SEGNAPOSTO - e' il riquadro del
+     * pasto, dove il nome del file su una riga a parte era lontano dalla casella in cui si scrive:
+     * "quando carico una foto questa deve apparire nel box di testo". Tutti gli altri continuano a
+     * usare il paragrafo sotto al modulo.
+     *
+     * Marcato, non dedotto. La regola di casa: quello che vale per l'unico caso che esiste si rompe
+     * il giorno che ne nasce un secondo, quindi la pagina dichiara dove vuole il nome invece di
+     * lasciare allo script il compito di riconoscere il modulo giusto dalla sua forma.
+     */
+    var into = form ? form.querySelector('[data-chosen-name]') : null;
+    var chosen = into || !form
+        ? null
+        : (form.querySelector('.magic-fill-chosen')
            || (form.nextElementSibling
                && form.nextElementSibling.classList.contains('magic-fill-chosen')
-                   ? form.nextElementSibling : null))
-        : null;
-    if (!chosen) {
+                   ? form.nextElementSibling : null));
+    if (!into && !chosen) {
       return;
     }
     var names = Array.prototype.map.call(input.files || [], function (file) {
-      return file.name;
+      /*
+       * Solo il codice: "IMG_2623.jpeg" diventa "IMG_2623". L'estensione e' la meta' del nome che
+       * non distingue una foto dall'altra - sono tutte .jpeg - e in una casella larga quanto un
+       * pollice e' spazio tolto alla parte che si legge.
+       */
+      var dot = file.name.lastIndexOf('.');
+      return dot > 0 ? file.name.slice(0, dot) : file.name;
     });
     // One name in full; several as a count, because ten filenames from a phone camera are ten
     // variations on IMG_20260801_094512.jpg and tell the athlete nothing they cannot see better as
     // a number. The word comes from the page so it is translated with everything else.
-    var many = chosen.getAttribute('data-many');
-    // textContent, never innerHTML: a filename is whatever the athlete's phone called it.
-    chosen.textContent = names.length > 1 && many
+    var many = (into || chosen).getAttribute('data-many');
+    var said = names.length > 1 && many
         ? many.replace('{0}', names.length)
         : names.join(', ');
-    chosen.hidden = names.length === 0;
+
+    if (into) {
+      // Il segnaposto vero si mette da parte alla prima scelta: e' l'unica copia che resta, e
+      // togliere la foto deve riportare la casella a dire cosa scriverci.
+      if (typeof into.dataset.placeholderWas !== 'string') {
+        into.dataset.placeholderWas = into.getAttribute('placeholder') || '';
+      }
+      into.setAttribute('placeholder', names.length ? said : into.dataset.placeholderWas);
+      // La classe e' quello che rende il segnaposto inchiostro invece che grigio da suggerimento:
+      // con una foto dentro quella riga non e' piu' un invito a scrivere, e' cosa c'e'.
+      into.classList.toggle('has-photo', names.length > 0);
+    } else {
+      // textContent, never innerHTML: a filename is whatever the athlete's phone called it.
+      chosen.textContent = said;
+      chosen.hidden = names.length === 0;
+    }
 
     /*
      * And the button that says what to do next.

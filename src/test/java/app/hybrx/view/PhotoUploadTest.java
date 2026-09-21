@@ -46,9 +46,17 @@ class PhotoUploadTest {
     }
 
     /**
-     * Both forms that accept a photograph carry the element that reports the choice. The meal form
-     * keeps it as a sibling and the schedule importer keeps it inside; either is fine, and the point
-     * is that neither is missing.
+     * Both forms that accept a photograph carry somewhere to report the choice — and "somewhere" is
+     * two shapes now, which is the point.
+     *
+     * <p>The schedule importer keeps a paragraph inside the form. The meal form has none: it marks
+     * its own text field with {@code data-chosen-name} and the name is written into that field's
+     * placeholder, because on that card a filename on a line of its own sat away from the box the
+     * athlete types in — <i>"quando carico una foto questa deve apparire nel box di testo"</i>.
+     *
+     * <p>So the assertion is on the rule and not on one of its mechanisms: whichever it is, a form
+     * that takes a photograph has a place to say which one was taken. Naming only the paragraph
+     * would have gone red on a form that reports its choice better.
      */
     @Test
     @DisplayName("every form that takes a photo has somewhere to say which one was chosen")
@@ -58,10 +66,63 @@ class PhotoUploadTest {
             assertThat(markup)
                     .as("%s has a file input", fragment.getFileName())
                     .contains("type=\"file\"");
-            assertThat(markup)
-                    .as("%s has no element to report the chosen file", fragment.getFileName())
-                    .contains("magic-fill-chosen");
+            assertThat(markup.contains("magic-fill-chosen") || markup.contains("data-chosen-name"))
+                    .as("%s has nowhere to report the chosen file: neither a magic-fill-chosen"
+                            + " element nor a field marked data-chosen-name", fragment.getFileName())
+                    .isTrue();
         }
+    }
+
+    /**
+     * The meal box says it in the field itself, and says it without submitting it.
+     *
+     * <p>The field is {@code name="meal"} and it travels with the photograph — the endpoint takes
+     * <i>"a line of text, a photograph of the plate, or both"</i> — so a filename written as the
+     * field's <b>value</b> would reach the model as a meal the athlete claims to have eaten, called
+     * "IMG_2623". A placeholder shows and is never sent, and typing replaces it.
+     *
+     * <p>Asserted on the script rather than read from the prose: the attribute it sets is the whole
+     * difference between the two, and it is one word.
+     */
+    @Test
+    @DisplayName("the chosen name goes into the field's placeholder, never into its value")
+    void theNameIsShownAndNotSubmitted() throws IOException {
+        String script = withoutComments(read(SCRIPT));
+
+        assertThat(script)
+                .as("the marked field is filled through its placeholder")
+                .contains("into.setAttribute('placeholder'");
+        assertThat(script)
+                .as("writing it into the value would send the filename to the model as a meal")
+                .doesNotContain("into.value =");
+
+        // Commenti via prima di cercare: il marchio compare anche nel commento che spiega perche'
+        // sta li', e un ritaglio che parte da quella riga prende il campo del file invece del
+        // campo del pasto. E' l'inciampo che questo progetto ha gia' fatto sette volte.
+        String markup = read(NUTRITION).replaceAll("(?s)<!--.*?-->", " ");
+        java.util.regex.Matcher marked = java.util.regex.Pattern
+                .compile("<input[^>]*data-chosen-name[^>]*>").matcher(markup);
+
+        assertThat(marked.find()).as("no field on the card is marked data-chosen-name").isTrue();
+        assertThat(marked.group())
+                .as("the marker belongs to the meal field, which is the one that travels as text")
+                .contains("name=\"meal\"");
+        assertThat(marked.group())
+                .as("the marker has to carry the translated wording for several files")
+                .contains("data-many=#{photo.chosen.many}");
+    }
+
+    /**
+     * Only the code: {@code IMG_2623.jpeg} reads as {@code IMG_2623}, asked for in those words
+     * (<i>"es solo codice IMG_2307"</i>). The extension is the half of the name that distinguishes
+     * nothing — every photograph from a phone is a .jpeg — and the box is as wide as a thumb.
+     */
+    @Test
+    @DisplayName("the extension is cut off the name that is shown")
+    void theExtensionIsCutOff() throws IOException {
+        assertThat(withoutComments(read(SCRIPT)))
+                .as("the name is cut at its last dot before being shown")
+                .contains("lastIndexOf('.')");
     }
 
     /**
