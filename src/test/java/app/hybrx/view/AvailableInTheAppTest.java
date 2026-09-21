@@ -309,6 +309,46 @@ class AvailableInTheAppTest {
                 .contains("Attivit\u00e0");
     }
 
+    /**
+     * La carta porta le parole di tutti e due i magazzini, e nessuna nomina l'altro.
+     *
+     * <p>Il server non sa che telefono sta guardando la pagina: lo User-Agent dice se è il
+     * contenitore, non cosa c'è dentro. Quindi manda entrambe le versioni e sceglie lo script,
+     * quando il ponte ha detto chi è. Prima ne mandava una sola, scritta per Health Connect, e su
+     * un iPhone avrebbe detto di aprire una schermata che non esiste — un'istruzione sbagliata
+     * costa più di un'istruzione assente, perché la si segue.
+     *
+     * <p>La prova che conta è l'ultima: la versione per Salute Apple non deve contenere «Health
+     * Connect», e viceversa. È un controllo su un'assenza, quindi ristretto all'attributo che si
+     * sta nominando e non a tutta la pagina.
+     */
+    @Test
+    @DisplayName("ogni magazzino ha le sue parole, e non nomina quello dell'altro telefono")
+    void eachStoreSpeaksItsOwnLanguage() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+        });
+
+        for (String pair : new String[] {"hint-how", "open-why", "open-label", "unavailable"}) {
+            String android = attribute(page, "data-" + pair + "-hc");
+            String apple = attribute(page, "data-" + pair + "-hk");
+            assertThat(android).as("%s: la versione Android c'è", pair).isNotBlank();
+            assertThat(apple).as("%s: e quella iPhone pure", pair).isNotBlank();
+            assertThat(apple).as("%s: due telefoni, due frasi", pair).isNotEqualTo(android);
+            assertThat(apple)
+                    .as("%s: su un iPhone non si nomina Health Connect", pair)
+                    .doesNotContain("Health Connect");
+        }
+    }
+
+    private static String attribute(String page, String name) {
+        var matcher = java.util.regex.Pattern
+                .compile(java.util.regex.Pattern.quote(name) + "=\"([^\"]*)\"").matcher(page);
+        assertThat(matcher.find()).as("%s c'è", name).isTrue();
+        return matcher.group(1);
+    }
+
     /** E senza niente da ritirare non c'è niente da premere. */
     @Test
     @DisplayName("senza consenso non c'è nessun comando per cancellare")

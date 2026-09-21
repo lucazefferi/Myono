@@ -11,7 +11,10 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readSteps", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "readSleep", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var pending: CAPPluginCall?
@@ -42,7 +45,17 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func status(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
-            call.resolve(["version": 1, "provider": "HEALTHKIT", "available": HKHealthStore.isHealthDataAvailable()])
+            // Cosa sa fare questo ponte, dichiarato invece che dedotto.
+            //
+            // La pagina lo chiedeva ai metodi che trovava addosso all'oggetto, il che risponde a
+            // "esiste una funzione con questo nome" e non a "questo telefono sa leggere il sonno".
+            // Sono due domande diverse dal giorno in cui i due magazzini non sanno fare le stesse
+            // cose - ed e' oggi. Un contenitore vecchio non manda questa lista, e la pagina ricade
+            // sui metodi: e' il motivo per cui la lista e' un campo in piu' e non un cambio.
+            call.resolve(["version": 1, "provider": "HEALTHKIT",
+                          "available": HKHealthStore.isHealthDataAvailable(),
+                          "reads": ["steps", "sleep", "workouts"],
+                          "canOpenSettings": true])
         }
     }
 
@@ -50,8 +63,60 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async { self.startStepRead(call) }
     }
 
+    @objc func readSleep(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.startSleepRead(call) }
+    }
+
     @objc func readWorkouts(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.startWorkoutRead(call) }
+    }
+
+    /// Chiede il permesso e basta: nessun dato attraversa il ponte, quindi nessuna conferma nostra.
+    ///
+    /// HealthKit **non dice** se un permesso di lettura e' stato concesso - e' una scelta di Apple,
+    /// perche' saperlo rivelerebbe che quel dato esiste. Quindi `granted` qui vuol dire "la domanda
+    /// e' stata posta e l'atleta ha risposto", non "ha detto di si'": la verita' la dice la lettura
+    /// successiva, che torna vuota invece di fallire. La pagina non deve credere a questo campo piu'
+    /// di quanto creda a un elenco vuoto.
+    @objc func requestWorkoutAccess(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else {
+                call.reject("Origin refused", "ORIGIN"); return
+            }
+            guard HKHealthStore.isHealthDataAvailable() else {
+                call.reject("Health unavailable", "UNAVAILABLE"); return
+            }
+            var wanted = self.workoutTypes()
+            if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
+                wanted.insert(sleep)
+            }
+            self.store.requestAuthorization(toShare: [], read: wanted) { completed, error in
+                DispatchQueue.main.async {
+                    call.resolve(["version": 1, "granted": completed && error == nil])
+                }
+            }
+        }
+    }
+
+    /// Apre le impostazioni di questa app, da cui si raggiunge la riga Salute.
+    ///
+    /// Su iOS non esiste un indirizzo pubblico per la schermata di Salute di un'altra app: quello
+    /// che si puo' aprire e' la propria pagina in Impostazioni, dove la riga "Salute" c'e' per ogni
+    /// app che ha accesso. La pagina dice cosa fare una volta arrivati, e il bottone si toglie di
+    /// mezzo se l'apertura non riesce.
+    @objc func openHealthSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else {
+                call.reject("Origin refused", "ORIGIN"); return
+            }
+            guard let url = URL(string: UIApplication.openSettingsURLString),
+                  UIApplication.shared.canOpenURL(url) else {
+                call.resolve(["version": 1, "opened": false]); return
+            }
+            UIApplication.shared.open(url, options: [:]) { opened in
+                call.resolve(["version": 1, "opened": opened])
+            }
+        }
     }
 
     private struct Window {
@@ -179,6 +244,107 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         queries.append(query)
         store.execute(query)
+    }
+
+    // MARK: - Il sonno
+
+    private func startSleepRead(_ call: CAPPluginCall) {
+        guard let plan = windows(call),
+              let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
+            else { call.reject("Invalid read window", "INVALID"); return }
+        // La chiusura passa per nome, non in coda: vedi la nota in startStepRead.
+        guard begin(call,
+                    message: "Hybrx leggerà ora il sonno delle ultime 7 notti e lo invierà al tuo account. Nessuna lettura avviene in background.",
+                    confirmed: { [weak self] in
+            self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    self.readNextNight(plan, index: 0, type: type, rows: [], call: call)
+                }
+            }
+        }) else { return }
+    }
+
+    /// Una notte per volta, in sequenza: sette query piccole invece di una grande.
+    private func readNextNight(_ windows: [Window], index: Int, type: HKCategoryType,
+                               rows: [JSObject], call: CAPPluginCall) {
+        guard pending === call else { return }
+        guard index < windows.count else {
+            finish(call, ["version": 1, "provider": "HEALTHKIT", "nights": rows])
+            return
+        }
+        let window = windows[index]
+        let predicate = HKQuery.predicateForSamples(withStart: window.start, end: window.end,
+                                                    options: [])
+        let query = HKSampleQuery(sampleType: type, predicate: predicate,
+                                  limit: HKObjectQueryNoLimit, sortDescriptors: nil) {
+            [weak self] _, samples, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                guard error == nil else { self.cancelRead("READ_FAILED"); return }
+                var next = rows
+                let minutes = self.minutesAsleep(samples as? [HKCategorySample] ?? [],
+                                                 within: window)
+                if minutes > 0 {
+                    var row = JSObject()
+                    row["date"] = window.date
+                    row["minutes"] = minutes
+                    next.append(row)
+                }
+                self.readNextNight(windows, index: index + 1, type: type, rows: next, call: call)
+            }
+        }
+        queries.append(query)
+        store.execute(query)
+    }
+
+    /// Quanto si è dormito in quella finestra, in minuti.
+    ///
+    /// Tre cose che Health Connect fa da solo e qui vanno fatte a mano, ed è tutta la differenza fra
+    /// le due metà:
+    ///
+    /// 1. **«A letto» non è «dormito».** HealthKit dà un campione per tratto, con un valore che dice
+    ///    cos'era quel tratto: `inBed` è essere a letto a leggere, `awake` è essersi svegliati nel
+    ///    mezzo. Solo i tre `asleep*` sono sonno. Sommare tutto gonfierebbe ogni notte.
+    /// 2. **Gli intervalli si sovrappongono.** Se l'orologio e il telefono scrivono la stessa notte,
+    ///    sommare le durate la conta due volte. Si uniscono prima gli intervalli che si toccano, poi
+    ///    si somma - è la differenza fra sette ore e quattordici.
+    /// 3. **I bordi si tagliano.** Un tratto che comincia prima della finestra o finisce dopo conta
+    ///    solo per la parte dentro, altrimenti una dormita lunga verrebbe attribuita per intero a
+    ///    due notti.
+    private func minutesAsleep(_ samples: [HKCategorySample], within window: Window) -> Int {
+        var asleep: [(start: Date, end: Date)] = []
+        for sample in samples {
+            guard isAsleep(sample) else { continue }
+            let start = max(sample.startDate, window.start)
+            let end = min(sample.endDate, window.end)
+            if end > start { asleep.append((start, end)) }
+        }
+        guard !asleep.isEmpty else { return 0 }
+        asleep.sort { $0.start < $1.start }
+        var merged: [(start: Date, end: Date)] = [asleep[0]]
+        for piece in asleep.dropFirst() {
+            let last = merged[merged.count - 1]
+            if piece.start <= last.end {
+                if piece.end > last.end { merged[merged.count - 1] = (last.start, piece.end) }
+            } else {
+                merged.append(piece)
+            }
+        }
+        let seconds = merged.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
+        return min(1200, max(0, Int(seconds / 60)))
+    }
+
+    /// I valori che significano «sta dormendo», con il gradino per iOS 16 dove si sono divisi.
+    private func isAsleep(_ sample: HKCategorySample) -> Bool {
+        if #available(iOS 16.0, *) {
+            return sample.value == HKCategoryValueSleepAnalysis.asleepCore.rawValue
+                || sample.value == HKCategoryValueSleepAnalysis.asleepDeep.rawValue
+                || sample.value == HKCategoryValueSleepAnalysis.asleepREM.rawValue
+                || sample.value == HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue
+        }
+        return sample.value == HKCategoryValueSleepAnalysis.asleep.rawValue
     }
 
     private func workoutTypes() -> Set<HKObjectType> {

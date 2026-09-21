@@ -12212,3 +12212,49 @@ Quello che l'ha smascherata è stato mettere accanto un cerchio: è venuto fuori
 falce che sembrava giusta è andata rossa su `SvgArcTest`, che rifiuta un arco il cui diametro non
 copre la corda, perché in quel caso il browser allarga il raggio da solo e disegna una cosa diversa
 da quella scritta. Due reti diverse, e sono servite tutte e due.
+
+## 2026-09-21 — Il sonno su iPhone, e un ponte che dice cosa sa fare
+
+Due cose che sono la stessa: *«fai sonno iOS e rendi il widget dinamico»*.
+
+**Il sonno su HealthKit è un lavoro diverso, non una traduzione.** Health Connect il sonno lo dà
+già sommato: chiedi una finestra, torna un numero. HealthKit dà un campione per ogni *tratto*, con
+un valore che dice cos'era quel tratto, e da lì bisogna fare a mano tre cose — ognuna delle quali,
+saltata, produce un numero sbagliato che sembra giusto:
+
+1. **«A letto» non è «dormito».** `inBed` è stare a letto a leggere, `awake` è essersi svegliati nel
+   mezzo. Solo i tre `asleep*` sono sonno. Sommare tutto gonfia ogni notte di mezz'ora.
+2. **Gli intervalli si sovrappongono.** Se l'orologio e il telefono scrivono la stessa notte,
+   sommare le durate la conta due volte: sette ore o quattordici. Si uniscono gli intervalli che si
+   toccano, *poi* si somma.
+3. **I bordi si tagliano.** Un tratto che comincia prima della finestra o finisce dopo conta solo
+   per la parte dentro, altrimenti una dormita lunga finisce intera su due notti.
+
+C'è anche una cosa che HealthKit **non dice**, di proposito: se un permesso di lettura è stato
+concesso. Saperlo rivelerebbe che quel dato esiste. Quindi `requestWorkoutAccess` su iPhone
+restituisce «la domanda è stata posta e l'atleta ha risposto», non «ha detto di sì» — ed è scritto
+nel codice, perché una pagina che credesse a quel campo direbbe «permesso concesso» a chi ha
+rifiutato. La verità la dice la lettura dopo, che torna vuota invece di fallire.
+
+**Il ponte adesso dichiara cosa sa fare.** `status()` restituisce `reads` — quali letture supporta —
+e `canOpenSettings`. Prima la pagina lo chiedeva ai metodi che trovava addosso all'oggetto, che
+risponde a *«esiste una funzione con questo nome»* e non a *«questo telefono sa leggere il sonno»*:
+due domande diverse dal giorno in cui i due magazzini hanno smesso di saper fare le stesse cose, cioè
+da oggi. Campo in più e non un cambio: un contenitore vecchio non lo manda e la pagina ricade sui
+metodi.
+
+**E le parole seguono il magazzino, non il server.** Il server non sa che telefono sta guardando la
+pagina — lo User-Agent dice se è il contenitore, non cosa c'è dentro — quindi manda entrambe le
+versioni e sceglie lo script quando il ponte si è presentato. «Apri Health Connect» su un iPhone
+indica una schermata che non esiste, e **un'istruzione sbagliata costa più di una assente, perché
+viene seguita**. Vale per tre frasi: come condividere gli allenamenti, cosa fa il secondo bottone, e
+il «dati non disponibili» — che diceva «verifica che Health Connect sia installato» a chiunque.
+
+Il test rende la carta e confronta le due versioni di ogni frase: devono esserci tutte e due, essere
+diverse, e quella per Salute Apple non deve contenere «Health Connect». È un controllo su un'assenza,
+quindi ristretto all'attributo di cui si parla e non a tutta la pagina — la trappola di casa.
+
+**Non verificato qui, e va detto:** su questa macchina non c'è macOS né `swiftc`. Il lettore del
+sonno iOS lo compila solo il job iOS della CI, ed è la seconda volta che questa metà del pilota viene
+scritta senza vederla eseguire. Il comportamento su un iPhone vero resta dietro alle prove su
+dispositivo firmato elencate in `docs/MOBILE.md`.

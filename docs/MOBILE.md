@@ -151,7 +151,19 @@ tags.
 ## User flow and data contracts
 
 Connections shows the card only when the main flag is enabled. The native app exposes a read-only
-bridge version 1. `status()` checks availability without prompting. `readSteps({windows})` and
+bridge version 1. `status()` checks availability without prompting and **declares what this bridge
+can do**: `reads` lists the readings it supports and `canOpenSettings` says whether it can open the
+store's own screen. The page used to ask the object which methods it had, which answers "does a
+function with this name exist" rather than "can this phone read sleep" — two different questions
+from the day the two stores stopped doing the same things. A container older than the field does not
+send it and the page falls back to method presence, which is why it is an extra field and not a
+change.
+
+The card's wording follows the store, not the server. The server cannot know which phone is looking
+at the page — the User-Agent says whether it is the container, not what is inside it — so it sends
+both versions and the script picks once the bridge has identified itself. "Open Health Connect" on an
+iPhone points at a screen that does not exist, and a wrong instruction costs more than a missing one
+because it gets followed. `readSteps({windows})` and
 `readWorkouts({window})` are driven by **one command**: the card carries a single row and a single
 button, which reads steps first and then workouts against the same ticket. The card reports the two
 readings separately — `Steps: 7 · Workouts: 0`, or `Workouts: not read (CODE)`, and for the
@@ -221,9 +233,12 @@ them.
    oversight, and the thing to weigh when it is made is that the daily check-in already asks the
    athlete how they slept: measured and declared are two answers to one question, and a score that
    added them could no longer say which it was reporting.
-4. **iOS has no sleep reader yet.** HealthKit exposes sleep as category samples that have to be
-   stitched into nights, which is a different piece of work from an aggregate; the browser treats a
-   missing `readSleep` as "nothing to read" and the rest of the sync is unaffected.
+4. **iOS does the same three things by hand**, because HealthKit has no aggregate for sleep: it
+   returns one category sample per stretch. The reader keeps only the `asleep*` values (`inBed` is
+   lying in bed reading and `awake` is having woken up — summing them inflates every night), merges
+   overlapping stretches before adding them up (a watch and a phone writing the same night would
+   otherwise count it twice: seven hours or fourteen), and clips each stretch to the window so a
+   long sleep is not attributed whole to two nights.
 
 ### Workouts
 

@@ -667,6 +667,16 @@ informativo senza vendor lock-in.
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
 
+> **[v2.1] (2026-09-21)** Il sonno si legge anche su iPhone: HealthKit non ha un aggregato, quindi
+> il lettore tiene solo i valori `asleep*` («a letto» e «sveglio» non sono sonno), unisce gli
+> intervalli sovrapposti prima di sommarli (orologio e telefono che scrivono la stessa notte la
+> conterebbero due volte) e taglia i bordi sulla finestra. `requestWorkoutAccess` su iPhone dice che
+> la domanda è stata posta, non che è stata concessa: HealthKit non rivela lo stato dei permessi di
+> lettura, di proposito. **Il ponte dichiara cosa sa fare** (`reads`, `canOpenSettings`) invece di
+> farlo dedurre dai metodi che espone, e la carta sceglie le parole del magazzino che ha risposto:
+> «Apri Health Connect» su un iPhone indica una schermata che non esiste. Campi in più e non un
+> cambio di contratto: un contenitore vecchio ricade sul comportamento precedente.
+
 > **[v2.0] (2026-09-21)** Il pilota legge anche il **sonno**: un totale per notte, mai le fasi e
 > mai i campioni, in `health_sleep_nights` (V93). Le finestre non sono quelle dei passi — una notte
 > va dalle 18:00 della sera prima alle 12:00 ed è etichettata con il giorno del risveglio, perché

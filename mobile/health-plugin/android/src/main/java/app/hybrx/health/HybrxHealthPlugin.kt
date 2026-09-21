@@ -92,8 +92,17 @@ class HybrxHealthPlugin : Plugin() {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
             val status = HealthConnectClient.getSdkStatus(context)
+            // Cosa sa fare questo ponte, dichiarato invece che dedotto.
+            //
+            // La pagina lo chiedeva ai metodi che trovava addosso all'oggetto, il che risponde a
+            // "esiste una funzione con questo nome" e non a "questo telefono sa leggere il sonno".
+            // Sono due domande diverse dal giorno in cui i due magazzini non sanno fare le stesse
+            // cose. Un contenitore vecchio non manda questa lista e la pagina ricade sui metodi:
+            // e' il motivo per cui e' un campo in piu' e non un cambio.
             call.resolve(JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                 .put("available", status == HealthConnectClient.SDK_AVAILABLE)
+                .put("reads", JSArray().apply { put("steps"); put("sleep"); put("workouts") })
+                .put("canOpenSettings", true)
                 .put("updateRequired", status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED))
         }
     }

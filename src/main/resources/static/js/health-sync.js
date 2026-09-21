@@ -180,6 +180,14 @@
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
   var providers = { HEALTHKIT: 'Apple Health', HEALTH_CONNECT: 'Health Connect' };
+  // Cosa il ponte dichiara di saper fare. Vuoto finche' non ha risposto; un contenitore vecchio
+  // non lo manda, e allora si ricade sui metodi che espone - che e' la domanda sbagliata ma e'
+  // l'unica che si poteva fare prima.
+  var reads = null;
+  var canOpenSettings = false;
+  function canRead(what, method) {
+    return reads ? reads.indexOf(what) >= 0 : typeof native[method] === 'function';
+  }
   var native = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.HybrxHealth;
   var provider;
   var busy = false;
@@ -371,7 +379,7 @@
       // Il sonno subito dopo i passi: sono sette numeri come quelli, e leggerlo prima degli
       // allenamenti - che sono fino a cento - tiene gli esiti brevi davanti a quello lungo.
       var nights = 0;
-      if (context.sleepWindows && typeof native.readSleep === 'function') {
+      if (context.sleepWindows && canRead('sleep', 'readSleep')) {
         try {
           var slept = validateSleepResult(
             await withTimeout(native.readSleep({ windows: context.sleepWindows }), 130000),
@@ -390,7 +398,7 @@
         // Il server non ha mandato la finestra: sarebbe un difetto nostro, e va distinto dal
         // contenitore vecchio - altrimenti si manda l'atleta ad aggiornare un'app che va bene.
         failed = 'NOWINDOW';
-      } else if (typeof native.readWorkouts !== 'function') {
+      } else if (!canRead('workouts', 'readWorkouts')) {
         failed = 'UPDATE';
       } else {
         try {
@@ -507,6 +515,30 @@
     if (step) step.hidden = true;
   }
 
+  /**
+   * Riscrive le frasi che nominano il magazzino, con quelle del magazzino che ha risposto.
+   *
+   * <p>Il server non sa quale telefono sta guardando la pagina - lo User-Agent dice se e' il
+   * contenitore, non cosa c'e' dentro - quindi manda tutte e due le versioni e sceglie qui, quando
+   * il ponte ha detto chi e'. Prima ne mandava una sola, scritta per Health Connect, e su un
+   * iPhone avrebbe detto di aprire una schermata che non esiste.
+   */
+  function speakFor(which) {
+    var suffix = which === 'HEALTHKIT' ? 'Hk' : 'Hc';
+    [['[data-health-hint-how]', 'hintHow'],
+     ['[data-health-open-why]', 'openWhy'],
+     ['[data-health-open]', 'openLabel']].forEach(function (pair) {
+      var element = card.querySelector(pair[0]);
+      var said = card.dataset[pair[1] + suffix];
+      if (element && said) element.textContent = said;
+    });
+    // Anche la frase di «non disponibile», che pero' non sta su un elemento: la legge `message`
+    // dal dataset, quindi si sostituisce li'.
+    if (card.dataset['unavailable' + suffix]) {
+      card.dataset.unavailable = card.dataset['unavailable' + suffix];
+    }
+  }
+
   function reveal(selector, can) {
     var step = card.querySelector(selector);
     if (step && can) step.hidden = false;
@@ -524,8 +556,20 @@
   if (native && typeof native.status === 'function' && typeof native.readSteps === 'function') {
     withTimeout(native.status(), 10000).then(function (result) {
       if (result.version !== 1) { message('update'); return; }
+      // Prima di dire "non disponibile": quella frase nomina il magazzino, e dirla con il nome
+      // sbagliato manda a cercare un'app che su quel telefono non esiste.
+      if (providers[result.provider]) speakFor(result.provider);
       if (!result.available || !providers[result.provider]) { message('unavailable'); return; }
       provider = result.provider;
+      if (Array.isArray(result.reads)) {
+        reads = result.reads.filter(function (one) { return /^[a-z]{1,16}$/.test(one); });
+      }
+      canOpenSettings = result.canOpenSettings === true ||
+        typeof native.openHealthSettings === 'function';
+      // Le parole che nominano un magazzino le sceglie il magazzino: «Apri Health Connect» su un
+      // iPhone e' un'istruzione verso una schermata che non esiste, e le istruzioni sbagliate
+      // costano piu' di quelle assenti.
+      speakFor(provider);
       var name = card.querySelector('[data-health-provider]');
       if (name) name.textContent = providers[provider];
       // Il bridge ha risposto: siamo davvero nel contenitore, qualunque cosa dica lo User-Agent.
@@ -539,7 +583,7 @@
       // Ogni collegamento rapido si apre con la sua spiegazione, non da solo: il bottone e la riga
       // che dice cosa fa sono la stessa cosa, e mostrarne uno senza l'altra e' mezza risposta.
       reveal('[data-health-quick-grant]', typeof native.requestWorkoutAccess === 'function');
-      reveal('[data-health-quick-open]', typeof native.openHealthSettings === 'function');
+      reveal('[data-health-quick-open]', canOpenSettings);
       message('ready');
       maybeAuto();
     }).catch(failure);

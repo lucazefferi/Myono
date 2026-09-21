@@ -41,6 +41,14 @@
                           data-label-workouts=#{health.label.workouts},
                           data-label-unread=#{health.label.unread},
                           data-label-unfinished=#{health.label.unfinished},
+                          data-hint-how-hc=#{health.noWorkouts.how},
+                          data-hint-how-hk=#{health.noWorkouts.how.ios},
+                          data-open-why-hc=#{health.openSettings.why},
+                          data-open-why-hk=#{health.openSettings.why.ios},
+                          data-open-label-hc=#{health.openSettings},
+                          data-open-label-hk=#{health.openSettings.ios},
+                          data-unavailable-hc=#{health.unavailable},
+                          data-unavailable-hk=#{health.unavailable.ios},
                           data-consented=${healthConsent.complete()} ? 'true' : null,
                           data-last-read=${healthConsent.lastReadMillis()},
                           data-last-read-text=#{health.row.last},
@@ -197,7 +205,8 @@
                                 th:text="#{health.grantAccess}">Allow Hybrx to read workouts</button>
                     </div>
                     <div class="health-quick" data-health-quick-open hidden>
-                        <p class="health-quick-why" th:text="#{health.openSettings.why}">Theirs to give.</p>
+                        <p class="health-quick-why" data-health-open-why
+                           th:text="#{health.openSettings.why}">Theirs to give.</p>
                         <button type="button" class="btn btn-primary" data-health-open
                                 th:text="#{health.openSettings}">Open Health Connect</button>
                     </div>
