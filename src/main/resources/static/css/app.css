@@ -10629,9 +10629,19 @@ body.is-dragging-session * {
    IN ALTO A SINISTRA E FUORI DAL FLUSSO. In fila con il numero lo spingeva fuori centro, e il
    numero e' la cosa per cui la casella esiste. L'angolo in basso a destra e' preso dal conto delle
    sedute, e i due possono capitare sullo stesso giorno. */
-.agenda-month-cell .ico {
+/* FIGLIO DIRETTO, e non un discendente qualunque: la stella e' scritta dentro alla casella, le
+   sagome delle discipline stanno tre livelli piu' in fondo. Con `.agenda-month-cell .ico` questa
+   regola le prendeva tutte e due, e delle due dichiarazioni in conflitto - misura e posizione -
+   la regola delle sagome piu' in giu' rifaceva solo la MISURA: il `position: absolute; left: 3px;
+   top: 3px` restava addosso a ogni disciplina, che finiva inchiodata all'angolo della sua cella
+   invece di stare al centro. Riferito cosi': "l'icona della disciplina deve essere centrata, cosi'
+   le icone sono compresse male". Non si vedeva come un errore di CSS: si vedeva come icone
+   piccole e storte.
+
+   IN ALTO A DESTRA, perche' l'angolo di sinistra adesso e' del numero del giorno. */
+.agenda-month-cell > * > .ico {
   position: absolute;
-  left: 3px;
+  right: 3px;
   top: 3px;
   width: 11px;
   height: 11px;
@@ -10663,15 +10673,31 @@ body.is-dragging-session * {
    Il numero prende il posto che era loro: in alto a sinistra, undici pixel invece di quattordici.
    Undici e non nove - "sempre leggibile" - e in alto a sinistra perche' e' dove si legge per primo
    e perche' l'angolo in alto a destra e' gia' della stella delle date segnate. */
-/* DUE RIGHE E NON DUE SOVRAPPOSIZIONI. Il numero in posizione assoluta e le sagome al centro si
-   incrociano appena la casella si stringe, e una casella si stringe su ogni telefono piu' piccolo
-   di quello su cui la si e' guardata. In colonna non si incontrano a nessuna misura: e' il
-   contenitore a tenerle separate, non due coordinate che devono restare d'accordo. */
-.agenda-month-cell > * { flex-direction: column; gap: 1px; padding: 2px 0; }
+/* ---------- il numero si fa da parte, la sagoma prende il centro ----------
+
+   "L'icona della disciplina deve essere centrata e il giorno del mese decentrato, cosi' le icone
+   sono compresse male."
+
+   Erano in colonna, una sopra l'altra: due righe dentro a un quadrato da trentasei pixel vuol dire
+   che nessuna delle due ne ha piu' di sedici, e la sagoma - che e' la cosa che si guarda - ne
+   prendeva quattordici. Il numero del giorno invece si legge anche piccolo e anche in un angolo,
+   perche' la sua posizione nella griglia lo dice gia' quasi tutto.
+
+   Quindi il numero esce dal flusso e va nell'angolo, e la sagoma resta sola al centro della
+   casella intera: da sedici pixel di altezza disponibile passa a trentasei, e ci sta a venti.
+
+   Si sfiorano? No, e la ragione e' la diagonale: il numero occupa l'angolo in alto a sinistra
+   (circa dieci pixel per dieci), la sagoma sta al centro. Fra i due c'e' sempre lo spazio che
+   separa un angolo dal centro di un quadrato, che alla peggio - sulla casella da ventotto di un
+   telefono da 320 - sono ancora quattro pixel. Guardato in rendering a 360 e a 390, che e' l'unico
+   modo di saperlo. */
+.agenda-month-cell > * { padding: 0; }
 .agenda-month-num {
-  align-self: flex-start;
-  margin-left: 6px;
-  font-size: 11px;
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 10px;
+  font-weight: 600;
   line-height: 1;
 }
 .agenda-month-sports {
@@ -10685,13 +10711,24 @@ body.is-dragging-session * {
   pointer-events: none;
 }
 .agenda-month-sport { flex: 0 0 auto; }
-/* Quattordici e non sedici: la casella su un telefono da 360 e' un quadrato da trentasei, e dentro
-   ci stanno il numero (11), lo stacco (1), la sagoma e il respiro sopra e sotto (4). Quattordici
-   lascia sei pixel di margine; sedici ne lasciava quattro, ed e' il genere di misura che sta finche'
-   qualcuno non apre l'applicazione su uno schermo un po' piu' stretto. */
-.agenda-month-sport .ico { display: block; width: 14px; height: 14px; }
-/* Con tre sagome lo spazio finisce, e diventano quelle di una casella che ne contiene tre. */
-.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .ico { width: 10px; height: 10px; }
+/* Venti e non quattordici: la sagoma non divide piu' la casella con il numero, quindi l'altezza
+   che ha a disposizione e' tutto il quadrato - trentasei su un telefono da 360 - invece della meta'.
+   `position: static` perche' la regola della stella qui sopra e' un figlio diretto e questa no, ma
+   la riga costa nulla e dice a chi legge che qui dentro non si sta appesi a un angolo.
+
+   display: block sull'svg: in linea si porterebbe dietro lo spazio dei discendenti che non ha, e
+   una sagoma da venti pixel starebbe in una riga da venticinque, centrata male dentro a un
+   contenitore che centra la riga e non lei. E' la trappola scritta in CLAUDE.md. */
+.agenda-month-sport .ico { display: block; position: static; width: 18px; height: 18px; }
+/* In due si stringono un po', in tre diventano un'indicazione piu' che un disegno.
+
+   I numeri li ha decisi la misura, non l'occhio: la casella su un telefono da 360 e' un quadrato
+   da 34, e tre sagome con due stacchi da due devono starci dentro. A undici facevano 37 e uscivano
+   dai bordi - misurate, non viste: escono nella zona dove il riquadro e' gia' finito, quindi a
+   occhio la casella sembra solo un po' piena. A nove fanno 31 e restano dentro con tre pixel di
+   margine. */
+.agenda-month-sports:has(.agenda-month-sport:nth-child(2)) .ico { width: 14px; height: 14px; }
+.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .ico { width: 9px; height: 9px; }
 /* Dalla quarta in poi non si disegna, si conta: "+2" accanto alle tre che ci stanno. */
 .agenda-month-sports[data-more]::after {
   content: "+" attr(data-more);

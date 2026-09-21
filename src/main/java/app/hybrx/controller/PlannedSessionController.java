@@ -628,8 +628,18 @@ public class PlannedSessionController {
         return "redirect:" + where;
     }
 
-    /** Dove si torna dopo aver toccato la settimana. */
-    private static final String AGENDA = "/planned#settimana";
+    /**
+     * Dove si torna dopo aver toccato la settimana.
+     *
+     * <p><b>Senza ancora</b>, ed e' il seguito di <i>"quando elimino qualcosa non deve riportarmi
+     * in cima alla schermata"</i>: l'ancora era la risposta a quella richiesta, e adesso c'e' di
+     * meglio. Il modulo che rimette la pagina dov'era - vedi {@code app.js} - riporta l'atleta al
+     * pixel da cui e' partito, mentre un'ancora lo porta al bordo di una carta, che e' un punto
+     * che non stava guardando. E averle tutte e due vuol dire vederle litigare: la pagina salta
+     * all'ancora, poi si corregge, e il movimento si vede - <i>"si sposta in alto e in basso e poi
+     * torna al punto iniziale"</i>.
+     */
+    private static final String AGENDA = "/planned";
 
     /** E dove si torna dopo aver chiesto o scritto qualcosa. */
     private static final String WEEKLY = "/programmazione";

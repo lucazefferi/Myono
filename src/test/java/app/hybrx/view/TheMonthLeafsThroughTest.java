@@ -172,19 +172,30 @@ class TheMonthLeafsThroughTest {
      *
      * <p>Portano anche {@code settimana}: cambiare mese rimetteva la settimana su oggi, cioè due
      * comandi per il prezzo di uno.
+     *
+     * <p><b>E non portano un'ancora.</b> Ce l'avevano, ed era l'unica cosa che teneva l'atleta
+     * vicino alla carta; da quando la pagina si rimette dov'era (vedi
+     * {@code ThePageComesBackWhereItWasTest}) l'ancora è diventata la sua rivale — il browser salta
+     * al bordo della carta, poi il ripristino corregge, e il movimento si vede: <i>«si sposta in
+     * alto e in basso e poi torna al punto iniziale»</i>. Un'ancora che atterra sulla pagina da cui
+     * si è partiti è sempre questo.
      */
     @Test
-    @DisplayName("le frecce sono collegamenti, e non perdono la settimana per strada")
+    @DisplayName("le frecce sono collegamenti, non perdono la settimana e non portano ancore")
     void theArrowsAreRealLinks() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
 
         assertThat(page)
-                .contains("@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})} + '#mese'")
-                .contains("@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})} + '#mese'");
+                .contains("@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})}")
+                .contains("@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})}");
         assertThat(page)
                 .as("e quelle della settimana non perdono il mese")
-                .contains("@{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})} + '#settimana'")
-                .contains("@{/planned(settimana=${agendaWeekOffset + 1},mese=${monthOffset})} + '#settimana'");
+                .contains("@{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})}")
+                .contains("@{/planned(settimana=${agendaWeekOffset + 1},mese=${monthOffset})}");
+        assertThat(page)
+                .as("nessuna ancora su un collegamento che ricarica questa stessa pagina")
+                .doesNotContain("+ '#mese'")
+                .doesNotContain("+ '#settimana'");
 
         assertThat(read(Path.of(
                         "src/main/java/app/hybrx/controller/PlannedSessionController.java")))

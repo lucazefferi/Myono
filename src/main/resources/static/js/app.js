@@ -1458,22 +1458,50 @@
     }
   }
 
+  /*
+    SI ARRIVA IN UN COLPO SOLO, e questa e' la seconda stesura.
+
+    La prima rimetteva la posizione e poi la RIMETTEVA ancora - a caratteri
+    pronti, a pagina caricata, e due volte a tempo. Il motivo era vero: finche' i
+    caratteri e le immagini non sono arrivati il documento e' piu' corto di quello
+    che sara', e una posizione oltre il suo fondo viene troncata dal browser senza
+    dire niente. Ma la cura si vedeva: la pagina arrivava a meta', poi cresceva,
+    poi faceva il secondo pezzo. Riferito cosi': "si sposta in alto e in basso e
+    poi torna al punto iniziale".
+
+    Allora invece di correggere dopo, si fa spazio prima: il documento si dichiara
+    alto almeno quanto serve per contenere la posizione voluta, ci si va, e lo
+    spazio in piu' si toglie appena il contenuto vero e' arrivato a coprirlo. Il
+    fondo della pagina puo' essere vuoto per un istante - meglio un pezzo di sfondo
+    in fondo, che nessuno sta guardando, di un salto in mezzo allo schermo.
+  */
   var era = leggi();
   if (era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
     meta = era.y;
+    var radice = document.documentElement;
+    radice.style.minHeight = (meta + window.innerHeight) + 'px';
     rimetti();
-    window.addEventListener('DOMContentLoaded', rimetti);
-    window.addEventListener('load', rimetti);
+
+    function liberaIlFondo() {
+      rimetti();
+      if (suo || radice.scrollHeight - radice.clientHeight >= meta) {
+        radice.style.minHeight = '';
+      }
+    }
+    window.addEventListener('DOMContentLoaded', liberaIlFondo);
+    window.addEventListener('load', function () {
+      liberaIlFondo();
+      /* E comunque via, a pagina finita: se il documento e' davvero piu' corto di
+         cosi', tenerlo alto per sempre sarebbe una pagina con la coda vuota. */
+      window.setTimeout(function () { radice.style.minHeight = ''; }, 0);
+    });
     try {
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(rimetti);
+        document.fonts.ready.then(liberaIlFondo);
       }
     } catch (senzaCaratteri) {
       /* Il carattere di sistema non sposta niente: non c'e' altezza da aspettare. */
     }
-    /* E una volta di piu' appena dopo, per quello che si assesta senza annunciarsi. */
-    window.setTimeout(rimetti, 60);
-    window.setTimeout(rimetti, 300);
   }
 
   /* Si segna mentre si scorre e non solo all'uscita: pagehide su iOS non e'

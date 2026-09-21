@@ -178,8 +178,77 @@ class ThePageComesBackWhereItWasTest {
                 .as("e da li' in poi non si tocca piu' niente")
                 .contains("if (meta === null || suo)");
         assertThat(modulo)
-                .as("si riprova quando l'altezza puo' essere cambiata, non una volta sola")
+                .as("e si guarda ancora quando l'altezza puo' essere cambiata")
                 .contains("document.fonts.ready")
-                .contains("addEventListener('load', rimetti)");
+                .contains("addEventListener('DOMContentLoaded', liberaIlFondo)");
+    }
+
+    /**
+     * <b>Si arriva in un colpo solo</b>, e questa è la seconda stesura del modulo.
+     *
+     * <p>La prima rimetteva la posizione e poi la rimetteva ancora, perché finché i caratteri e le
+     * immagini non sono arrivati il documento è più corto di quello che sarà e una posizione oltre
+     * il suo fondo viene troncata dal browser senza dire niente. Il motivo era vero e la cura si
+     * vedeva: la pagina arrivava a metà, poi cresceva, poi faceva il secondo pezzo — <i>«si sposta
+     * in alto e in basso e poi torna al punto iniziale»</i>.
+     *
+     * <p>Quindi invece di correggere dopo si fa spazio prima: il documento si dichiara alto almeno
+     * quanto serve, ci si va, e lo spazio in più si toglie appena il contenuto vero lo copre.
+     */
+    @Test
+    @DisplayName("fa spazio prima di andarci, invece di correggersi dopo")
+    void itMakesRoomBeforeMovingInsteadOfCorrectingAfterwards() throws IOException {
+        String modulo = modulo();
+
+        assertThat(modulo)
+                .as("senza questo la prima posizione viene troncata, e la seconda si vede arrivare")
+                .contains("style.minHeight = (meta + window.innerHeight)");
+        assertThat(modulo)
+                .as("e lo spazio in piu' si restituisce, o la pagina resta con la coda vuota")
+                .contains("style.minHeight = ''");
+    }
+
+    /**
+     * <b>Nessuna ancora su un collegamento che atterra sulla pagina da cui si è partiti.</b>
+     *
+     * <p>Le ancore erano la risposta vecchia alla stessa domanda — <i>«quando elimino qualcosa non
+     * deve riportarmi in cima alla schermata»</i> — e finché non c'era di meglio facevano il loro
+     * lavoro. Adesso sono la rivale del ripristino: il browser salta al bordo della carta, poi il
+     * ripristino corregge, e il movimento si vede.
+     *
+     * <p><b>Quelle che arrivano da un'altra schermata restano</b>, ed è la distinzione che conta:
+     * lì il ripristino non entra in gioco — è una schermata nuova — e l'ancora è l'unica cosa che
+     * posiziona l'atleta. La home che manda a {@code /planned#settimana} ne è l'esempio.
+     */
+    @Test
+    @DisplayName("nessuna ancora sui collegamenti che ricaricano la pagina su cui si e' gia'")
+    void noAnchorLandsOnThePageYouAreAlreadyOn() throws IOException {
+        String agenda = Files.readString(
+                        Path.of("src/main/resources/templates/training/planned.html"),
+                        StandardCharsets.UTF_8)
+                .replaceAll("(?s)<!--.*?-->", "");
+        assertThat(agenda)
+                .as("le frecce dell'agenda ricaricano /planned: niente ancora")
+                .doesNotContain("+ '#settimana'")
+                .doesNotContain("+ '#mese'");
+
+        String striscia = Files.readString(
+                        Path.of("src/main/resources/templates/fragments/week-strip.html"),
+                        StandardCharsets.UTF_8)
+                .replaceAll("(?s)<!--.*?-->", "");
+        assertThat(striscia)
+                .as("e le frecce della home ricaricano /dashboard, quindi nemmeno loro")
+                .doesNotContain("@{/dashboard(week=${weekOffset - 1})} + '#settimana'")
+                .doesNotContain("@{/dashboard(week=${weekOffset + 1})} + '#settimana'");
+        assertThat(striscia)
+                .as("mentre il collegamento che porta ALTROVE l'ancora la tiene: li' il ripristino"
+                        + " non entra in gioco, ed e' l'unica cosa che posiziona chi arriva")
+                .contains("@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'");
+
+        assertThat(Files.readString(Path.of(
+                        "src/main/java/app/hybrx/controller/PlannedSessionController.java"),
+                        StandardCharsets.UTF_8))
+                .as("e il ritorno dopo salta/elimina/sposta atterra su /planned senza ancora")
+                .contains("private static final String AGENDA = \"/planned\";");
     }
 }

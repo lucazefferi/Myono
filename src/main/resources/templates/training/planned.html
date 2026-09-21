@@ -252,7 +252,7 @@
             <a class="week-nav week-nav-prev"
                th:classappend="${agendaWeekOffset <= agendaWeekFirst} ? 'is-spent' : ''"
                th:href="${agendaWeekOffset <= agendaWeekFirst} ? null
-                        : @{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})} + '#settimana'"
+                        : @{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})}"
                th:attr="aria-label=#{week.previous},aria-disabled=${agendaWeekOffset <= agendaWeekFirst}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
 
             <p class="agenda-week-when"
@@ -271,7 +271,7 @@
             <a class="week-nav week-nav-next"
                th:classappend="${agendaWeekOffset >= agendaWeekLast} ? 'is-spent' : ''"
                th:href="${agendaWeekOffset >= agendaWeekLast} ? null
-                        : @{/planned(settimana=${agendaWeekOffset + 1},mese=${monthOffset})} + '#settimana'"
+                        : @{/planned(settimana=${agendaWeekOffset + 1},mese=${monthOffset})}"
                th:attr="aria-label=#{week.next},aria-disabled=${agendaWeekOffset >= agendaWeekLast}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
         </div>
 
@@ -819,11 +819,11 @@
                  scorre, qui sono tre elementi di una riga e basta. */-->
             <div class="agenda-month-nav">
                 <a class="week-nav week-nav-prev"
-                   th:href="@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})} + '#mese'"
+                   th:href="@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})}"
                    th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
                 <h3 class="agenda-month-h" th:text="${month.label(#locale)}">August 2026</h3>
                 <a class="week-nav week-nav-next"
-                   th:href="@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})} + '#mese'"
+                   th:href="@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})}"
                    th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
             </div>
 

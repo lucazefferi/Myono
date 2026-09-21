@@ -616,30 +616,50 @@
     </a>
 
     <!--/*
-      The coach, from wherever the athlete is. Without it the chat was reachable only from the
-      dashboard, so on the Tracker - the one page you are on with a question in your head - there
-      was no way to ask it.
+      ---------- il calendario a sinistra del microfono, il fumetto a destra ----------
 
-      Straight to /chat, not to the card on the dashboard that links to it. It used to point at
-      #coach, which landed on a box holding one line of the last reply and a button reading "open
-      the chat": a speech bubble in the bottom bar means the chat, and answering it with a link to
-      a link is one tap of ceremony on the page you were trying to leave.
+      "Inverti queste icone", cerchiate tutte e due sulla barra.
+
+      Erano nate nell'ordine in cui sono state aggiunte, che non e' un ordine: la chat era il
+      secondo posto perche' e' arrivata seconda. Le due destinazioni non pesano uguale - il
+      calendario si apre piu' volte al giorno e la chat quando c'e' una domanda - e la mano che
+      tiene il telefono arriva prima a sinistra del microfono che a destra.
+
+      Le etichette lette ad alta voce e gli indirizzi viaggiano con le icone: qui si scambiano
+      due destinazioni, non due disegni.
     */-->
-    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat}">
+    <!--/*
+      ---------- le attivita' programmate, come quarta destinazione ----------
+
+      "Sostituisci icona manubrio con icona calendario che apre la sezione «attivita' programmate»
+      con vista su calendario e editor della settimana orizzontale."
+
+      Il posto era delle schede palestra, ed erano entrate qui con una ragione buona: sono la meta'
+      dell'applicazione che si usa in piedi, e prima si arrivava solo dal cassetto. Quello che e'
+      cambiato e' cosa c'e' dall'altra parte. /planned adesso e' il calendario del mese piu' la
+      settimana come sette blocchi da toccare e trascinare, con un piu' su ogni giorno: e' la pagina
+      che si apre piu' volte al giorno e l'unica in cui si MODIFICA qualcosa senza passare da
+      un'altra. Le schede restano nel cassetto, dove si arriva quando si va in palestra - una volta,
+      non ogni volta che si guarda la settimana.
+
+      Due icone per lato del microfono, che e' la ragione per cui lo slot esiste: con tre icone il
+      microfono va fuori centro, e il microfono e' il solo comando che deve stare dove il pollice
+      arriva senza mirare.
+
+      IL DISEGNO E' RICALCATO dal campione mandato: un calendario con l'orologio appoggiato
+      nell'angolo in basso a destra, e il contorno del calendario che si interrompe dove l'orologio
+      entra. Geometria e non sagoma - rettangolo arrotondato, due linguette, una riga di testata, un
+      cerchio e due lancette - ma guardata lo stesso, a 24 pixel e in mezzo alle altre quattro della
+      barra: a quella misura l'orologio e' un segno, e la prova e' che si riconosca come tale.
+    */-->
+    <a class="bar-icon" th:href="@{/planned}" th:attr="aria-label=#{nav.agenda}">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <!--/* Il fumetto usciva dal riquadro a sinistra e veniva tagliato: "l'icona del
-                 messaggio a sinistra del microfono e' leggermente tagliata sulla parte sinistra".
-
-                 La causa era nel tracciato. L'ultimo arco andava da (4, 18.4) a (13, 4) con raggio
-                 8, ma la corda fra quei due punti e' 16,98 - piu' lunga del diametro. Quando questo
-                 succede la specifica SVG non rifiuta il tracciato: allarga il raggio finche' l'arco
-                 diventa possibile. L'arco allargato gonfia a sinistra e l'inchiostro finiva a
-                 x = -0,89, cioe' fuori dal viewBox, dove il browser lo taglia.
-
-                 Riscritto come un rettangolo arrotondato con la coda: nessun arco che possa
-                 riscalarsi, e la geometria si legge dai numeri. Misurato dopo, non supposto. */-->
-            <path d="M20 4.5H4A1.6 1.6 0 0 0 2.4 6.1v9.4A1.6 1.6 0 0 0 4 17.1h3.1v3.4l4-3.4H20a1.6 1.6 0 0 0 1.6-1.6V6.1A1.6 1.6 0 0 0 20 4.5z"/>
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.2v3M16 2.2v3"/>
+            <path d="M21 11.6V7.6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10.2a3 3 0 0 0 3 3h4.6"/>
+            <path d="M3 10.2h18"/>
+            <circle cx="17.4" cy="17.4" r="4.6"/>
+            <path d="M17.4 15.1v2.4h2.1"/>
         </svg>
     </a>
 
@@ -698,37 +718,30 @@
     </a>
 
     <!--/*
-      ---------- le attivita' programmate, come quarta destinazione ----------
+      The coach, from wherever the athlete is. Without it the chat was reachable only from the
+      dashboard, so on the Tracker - the one page you are on with a question in your head - there
+      was no way to ask it.
 
-      "Sostituisci icona manubrio con icona calendario che apre la sezione «attivita' programmate»
-      con vista su calendario e editor della settimana orizzontale."
-
-      Il posto era delle schede palestra, ed erano entrate qui con una ragione buona: sono la meta'
-      dell'applicazione che si usa in piedi, e prima si arrivava solo dal cassetto. Quello che e'
-      cambiato e' cosa c'e' dall'altra parte. /planned adesso e' il calendario del mese piu' la
-      settimana come sette blocchi da toccare e trascinare, con un piu' su ogni giorno: e' la pagina
-      che si apre piu' volte al giorno e l'unica in cui si MODIFICA qualcosa senza passare da
-      un'altra. Le schede restano nel cassetto, dove si arriva quando si va in palestra - una volta,
-      non ogni volta che si guarda la settimana.
-
-      Due icone per lato del microfono, che e' la ragione per cui lo slot esiste: con tre icone il
-      microfono va fuori centro, e il microfono e' il solo comando che deve stare dove il pollice
-      arriva senza mirare.
-
-      IL DISEGNO E' RICALCATO dal campione mandato: un calendario con l'orologio appoggiato
-      nell'angolo in basso a destra, e il contorno del calendario che si interrompe dove l'orologio
-      entra. Geometria e non sagoma - rettangolo arrotondato, due linguette, una riga di testata, un
-      cerchio e due lancette - ma guardata lo stesso, a 24 pixel e in mezzo alle altre quattro della
-      barra: a quella misura l'orologio e' un segno, e la prova e' che si riconosca come tale.
+      Straight to /chat, not to the card on the dashboard that links to it. It used to point at
+      #coach, which landed on a box holding one line of the last reply and a button reading "open
+      the chat": a speech bubble in the bottom bar means the chat, and answering it with a link to
+      a link is one tap of ceremony on the page you were trying to leave.
     */-->
-    <a class="bar-icon" th:href="@{/planned}" th:attr="aria-label=#{nav.agenda}">
+    <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat}">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 2.2v3M16 2.2v3"/>
-            <path d="M21 11.6V7.6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10.2a3 3 0 0 0 3 3h4.6"/>
-            <path d="M3 10.2h18"/>
-            <circle cx="17.4" cy="17.4" r="4.6"/>
-            <path d="M17.4 15.1v2.4h2.1"/>
+             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!--/* Il fumetto usciva dal riquadro a sinistra e veniva tagliato: "l'icona del
+                 messaggio a sinistra del microfono e' leggermente tagliata sulla parte sinistra".
+
+                 La causa era nel tracciato. L'ultimo arco andava da (4, 18.4) a (13, 4) con raggio
+                 8, ma la corda fra quei due punti e' 16,98 - piu' lunga del diametro. Quando questo
+                 succede la specifica SVG non rifiuta il tracciato: allarga il raggio finche' l'arco
+                 diventa possibile. L'arco allargato gonfia a sinistra e l'inchiostro finiva a
+                 x = -0,89, cioe' fuori dal viewBox, dove il browser lo taglia.
+
+                 Riscritto come un rettangolo arrotondato con la coda: nessun arco che possa
+                 riscalarsi, e la geometria si legge dai numeri. Misurato dopo, non supposto. */-->
+            <path d="M20 4.5H4A1.6 1.6 0 0 0 2.4 6.1v9.4A1.6 1.6 0 0 0 4 17.1h3.1v3.4l4-3.4H20a1.6 1.6 0 0 0 1.6-1.6V6.1A1.6 1.6 0 0 0 20 4.5z"/>
         </svg>
     </a>
 

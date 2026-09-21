@@ -13639,3 +13639,77 @@ Le ancore `#mese` e `#settimana` restano nei collegamenti delle frecce. Senza Ja
 cosa che tiene l'atleta vicino alla carta che sta sfogliando, e con JavaScript non fanno più danno:
 il ripristino arriva prima del disegno e vince. Toglierle sarebbe guadagnare niente e perdere il caso
 senza script.
+
+---
+
+## 2026-09-21 — Via le ancore, la sagoma al centro della casella, e due icone che si scambiano posto
+
+Tre cose in un giro, tutte e tre viste su uno schermo e non dedotte.
+
+### 1. Le ancore erano la rivale del ripristino
+
+*«Ora la pagina si sposta in alto e in basso e poi torna al punto iniziale. Risolvi, elimina l'ancora
+se quella è il problema.»*
+
+Era l'ancora, e due volte. Il collegamento della freccia portava `#mese`: il browser saltava al bordo
+della carta, il modulo del giro prima correggeva, e il movimento si vedeva. E c'era un secondo
+movimento tutto nostro — il ripristino si ripeteva a caratteri pronti e a pagina caricata, perché
+finché il documento è più corto di quello che sarà una posizione oltre il suo fondo viene troncata in
+silenzio. Il motivo era vero e la cura si vedeva lo stesso.
+
+**Le ancore che atterrano sulla pagina da cui sei partito sono state tolte** — le quattro frecce
+dell'agenda, le due della striscia della home, e il ritorno dopo «salta / elimina / sposta». **Quelle
+che arrivano da un'altra schermata restano**, ed è la distinzione che conta: lì il ripristino non
+entra in gioco, è una schermata nuova, e l'ancora è l'unica cosa che posiziona chi arriva. La home
+che manda a `/planned#settimana` ne è l'esempio.
+
+**E invece di correggere dopo, si fa spazio prima:** il documento si dichiara alto almeno quanto
+serve per contenere la posizione voluta, ci si va in un colpo, e lo spazio in più si restituisce
+appena il contenuto vero lo copre. Il fondo della pagina può restare vuoto per un istante — meglio un
+pezzo di sfondo in fondo, che nessuno sta guardando, di un salto in mezzo allo schermo.
+
+Misurato campionando la posizione ogni 25 millisecondi dal primo istante del caricamento:
+`posizioni attraversate: [900]`. **Una sola**, quindi non c'è niente da vedere muoversi.
+
+### 2. La sagoma al centro della casella, e il difetto che ci stava sotto
+
+*«L'icona della disciplina deve essere centrata e il giorno del mese decentrato, così le icone sono
+compresse male.»*
+
+Erano in colonna, numero sopra e sagoma sotto: due righe in un quadrato da trentaquattro pixel vuol
+dire che nessuna delle due ne ha più di sedici. Adesso il numero esce dal flusso e va nell'angolo in
+alto a sinistra, e la sagoma resta sola al centro della casella intera — da sedici pixel di altezza
+disponibile a trentaquattro.
+
+**Ma la compressione aveva una causa precisa**, e vale più della ridisposizione. La regola della
+stella delle date segnate era scritta `.agenda-month-cell .ico`, cioè su *qualunque* icona dentro
+alla casella, sagome delle discipline comprese. La regola delle sagome più in giù ha la stessa
+specificità e vince — ma **rifaceva solo la misura**: il `position: absolute; left: 3px; top: 3px`
+restava addosso a ogni disciplina, che finiva inchiodata all'angolo invece di stare al centro. Non si
+vedeva come un errore di CSS: si vedeva come icone piccole e storte. Adesso la stella è
+`.agenda-month-cell > * > .ico` — figlio diretto, che è lei sola — e la sagoma dichiara
+`position: static` per conto suo.
+
+Le misure le ha decise la resa: reso in Chromium dentro a un riquadro largo quanto la carta sul
+telefono più stretto, con una, due e tre discipline sulla stessa griglia. A undici pixel le tre in
+fila ne facevano trentasette contro i trentaquattro della casella e **uscivano dai bordi** — dove il
+riquadro è già finito, quindi a occhio la casella sembrava solo un po' piena. A nove fanno trentuno e
+restano dentro. Verdetto finale: **zero sagome fuori dalla propria casella**, a 360 e a 390.
+
+*Quello che resta e che dico perché si veda:* con la sagoma al centro e il numero nell'angolo i due
+riquadri si sfiorano sulla diagonale, e su una scarpa — che è l'unica disciplina il cui inchiostro
+arriva all'angolo in alto a sinistra del suo riquadro — il numero appoggia sulla punta. È il prezzo
+di «centrata» dentro a trentaquattro pixel, e l'alternativa sarebbe decentrare la sagoma, cioè la
+richiesta al contrario.
+
+### 3. Il calendario a sinistra del microfono, il fumetto a destra
+
+*«Inverti queste icone»*, cerchiate tutte e due sulla barra in basso.
+
+Erano nell'ordine in cui sono state aggiunte, che non è un ordine. Le due destinazioni non pesano
+uguale — il calendario si apre più volte al giorno, la chat quando c'è una domanda — e su un telefono
+tenuto in una mano si arriva prima a sinistra del microfono che a destra. Etichette lette ad alta
+voce e indirizzi hanno viaggiato con le icone: si scambiano due destinazioni, non due disegni.
+
+Nessun test ne fissa l'ordine, di proposito: è una disposizione, non un invariante, e un test che
+inchioda una disposizione va rosso il giorno che qualcuno la cambia apposta.

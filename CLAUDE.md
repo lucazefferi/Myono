@@ -351,6 +351,17 @@ fragment for months and never updated; ticking a set left "0 / 20 serie" in the 
 next full page load. Put both inside a `<th:block th:fragment="...">` so the response carries the
 element *and* its out-of-band passengers.
 
+**A rule that loses only loses the declarations the winner repeats.** Two rules of the same
+specificity on the same element: the later one wins, but only for the properties it actually names -
+everything else the earlier one set stays on. `.agenda-month-cell .ico` pinned the marked-date star
+with `position: absolute; left: 3px; top: 3px`, and it also matched every discipline icon in the
+cell; the later `.agenda-month-sport .ico` redeclared **only the size**, so every discipline kept the
+star's corner coordinates and sat nailed to the top-left instead of centred. It does not read as a CSS
+mistake - it reads as "the icons are small and squashed", which is how it was reported. When a rule is
+meant for one element, say so in the selector (`> * > .ico`, a direct child) rather than trusting a
+later rule to undo it, and when a later rule must undo one, have it **restate the properties it is
+taking back** - `position: static` costs a line and says what it is for.
+
 **A bare class does not beat the global field rule.** The text inputs are styled as
 `input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
 single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
