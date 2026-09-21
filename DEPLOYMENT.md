@@ -779,7 +779,18 @@ whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `ac
 backfills one normalised observation for every existing activity; V89 enforces one observation per
 activity and provider; V90 creates the shared rate-limit table; V91 gives that table a foreign key
 to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_consents`; V93
-creates `health_sleep_nights`.
+creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
+accept `'sleep'`.
+
+**V94 is the fix for a live 500 and needs no operator action beyond deploying it.** V91 wrote
+`CHECK (scope IN ('steps', 'workouts'))` when there were two sources; the single confirmation now
+writes three scopes in one transaction, so `POST /api/health/consent` failed on the third, no row
+survived, and the health card stayed on "never read" with every Sync ending in the generic
+connection message. V94 drops and re-adds that constraint with `'sleep'` in it — V91 is applied and
+therefore immutable, so the widening has to come from here. Two `ALTER TABLE` statements on a table
+that holds at most three rows per athlete; no backfill, no data touched. **Once deployed, the
+athletes who hit the 500 need nothing done for them**: they never got a consent row, so the next
+time they confirm on the card it is written normally.
 
 **V93 needs no operator action either.** One empty table with the same shape as
 `health_daily_steps` — a row per athlete, provider and night, cleared by the account reset and by

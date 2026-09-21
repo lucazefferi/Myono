@@ -667,6 +667,17 @@ informativo senza vendor lock-in.
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
 
+> **[v2.2] (2026-09-21)** Il terzo ambito di consenso descritto qui sopra **non è mai stato
+> scrivibile**: V91 aveva creato `health_consents` con `CHECK (scope IN ('steps', 'workouts'))`,
+> quando le sorgenti erano due, e la conferma unica scrive i tre ambiti nella stessa transazione —
+> quindi `POST /api/health/consent` rispondeva 500, nessuna riga restava, e la carta diceva «mai
+> letto» per sempre mentre ogni Sync finiva nel messaggio generico sulla connessione. **V94 allarga
+> il vincolo a `'sleep'`** (V91 è applicata e quindi immutabile). Nessuna azione per chi gestisce il
+> deploy oltre al deploy stesso. Il buco stava fra due lati d'accordo ciascuno con se stesso, quindi
+> il test che lo chiude confronta i due: `EveryConsentScopeIsAcceptedByTheDatabaseTest` chiede al
+> repository quali stringhe manda davvero (passandole per il suo validatore) e legge l'ultimo
+> vincolo scritto nelle migrazioni, in ordine numerico di versione.
+
 > **[v2.1] (2026-09-21)** Il sonno si legge anche su iPhone: HealthKit non ha un aggregato, quindi
 > il lettore tiene solo i valori `asleep*` («a letto» e «sveglio» non sono sonno), unisce gli
 > intervalli sovrapposti prima di sommarli (orologio e telefono che scrivono la stessa notte la

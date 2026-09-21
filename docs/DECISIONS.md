@@ -12258,3 +12258,39 @@ quindi ristretto all'attributo di cui si parla e non a tutta la pagina — la tr
 sonno iOS lo compila solo il job iOS della CI, ed è la seconda volta che questa metà del pilota viene
 scritta senza vederla eseguire. Il comportamento su un iPhone vero resta dietro alle prove su
 dispositivo firmato elencate in `docs/MOBILE.md`.
+
+## 2026-09-21 — Un vincolo scritto quando le sorgenti erano due, e l'errore che ne usciva
+
+*«Perché ricevo quell'errore?»*, con lo screenshot della carta salute che dice «Impossibile
+completare la sincronizzazione. Controlla la connessione e riprova.» La connessione non c'entrava
+niente.
+
+**Il consenso non era scrivibile.** V91 ha creato `health_consents` con
+`CHECK (scope IN ('steps', 'workouts'))` — corretto il giorno in cui le sorgenti erano due. Aggiunto
+il sonno, `grantAll()` scrive tre righe nella stessa transazione: la terza viola il vincolo, la
+transazione fallisce, **nessuna delle tre resta**. Quindi `POST /api/health/consent` rispondeva 500
+a ogni tentativo, la carta restava su «MAI LETTO» per sempre, e la Sync — che senza consenso non
+parte — finiva nel messaggio generico. Un errore di database, riferito come un problema di rete.
+V94 allarga il vincolo; V91 è applicata in produzione e quindi immutabile, e la modifica arriva
+dalla migrazione dopo.
+
+**Perché nessuno se n'è accorto prima del telefono.** La suite non apre un database: tutto quello
+che lo fa è `@RequiresDocker` e si salta da solo dove Docker non c'è, cioè qui. E in Java il sonno
+era un ambito legittimo — c'era la costante, c'era il validatore che la accettava, c'era il test che
+lo verificava. I due lati erano d'accordo ciascuno con se stesso, ed è la forma di bug che nessuna
+delle due metà può vedere da sola.
+
+Quindi il test che lo chiude non sta né di qua né di là: `EveryConsentScopeIsAcceptedByTheDatabaseTest`
+li mette uno contro l'altro. Da una parte chiede al repository quali stringhe manda *davvero* al
+database — un finto `JdbcTemplate` che registra gli argomenti, così ogni ambito passa per il
+validatore vero invece di essere letto come testo; dall'altra legge l'ultimo `chk_health_consent_scope`
+scritto nelle migrazioni, **in ordine numerico di versione** e non alfabetico, perché V9 viene prima
+di V90 solo in uno dei due ordini e sbagliarlo vorrebbe dire leggere un vincolo sostituito. Tolta
+V94, è rosso su `'sleep'` con il nome dell'ambito nel messaggio: visto fallire prima di essere
+tenuto.
+
+**E la riga sotto ai comandi era attaccata al bottone.** *«Gestisci l'accesso... è troppo attaccato
+al bottone.»* Un `<p>` porta il margine di default del browser — un `em` del proprio corpo, cioè
+quattordici pixel a `font-size: 14px` — e sotto a un bersaglio alto 44 non bastano a dire che
+comincia un'altra cosa: si legge come la didascalia del bottone. Classe propria e ventisei pixel.
+È la stessa aria chiesta due giorni fa per i collegamenti rapidi, nel punto che era rimasto fuori.

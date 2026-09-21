@@ -257,7 +257,11 @@
                 </div>
             </div>
 
-            <p class="muted" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
+            <!--/* Aria fra i comandi e questa riga: *"«Gestisci l'accesso...» è troppo attaccato
+                 al bottone"*. Un `p` porta il margine di default del browser - un `em` del proprio
+                 corpo, cioè quattordici pixel a `font-size: 14px` - e sotto a un bersaglio alto 44
+                 sembra la didascalia del bottone invece che la riga dopo. */-->
+            <p class="muted health-foot" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
             <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How your data is used</a>
             <dialog class="confirm-dialog" data-health-confirm>
                 <form method="dialog" class="confirm-form">
