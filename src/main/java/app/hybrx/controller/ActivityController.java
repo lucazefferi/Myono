@@ -93,9 +93,21 @@ public class ActivityController {
      * <p>An allow-list and not the parameter itself. "Send me back where I came from" written as a
      * redirect to whatever the request asked for is an open redirect: a link to
      * /activities/x/delete?back=https://elsewhere would bounce the athlete off this site with their
-     * session still warm. Two pages have this button, so two values are all this needs to know.
+     * session still warm. Three pages have this button now, so three values are all this needs to
+     * know — and an unknown value lands on the history, which is where a deleted workout used to be
+     * listed.
+     *
+     * <p>L'agenda e' la terza, ed e' entrata con il difetto che ha corretto: <i>"se in homepage
+     * inserisco un'attivita' manualmente, nella schermata del calendario non risulta e non posso
+     * eliminarla"</i>. Torna sull'ancora della settimana e non in cima alla pagina, per la stessa
+     * ragione per cui ci torna ogni altro comando di quella carta: <i>"quando elimino qualcosa non
+     * deve riportarmi in cima alla schermata"</i>.
      */
     private static String returnTo(String back) {
-        return "/dashboard".equals(back) ? "/dashboard#last-session" : "/sessions";
+        return switch (back == null ? "" : back) {
+            case "/dashboard" -> "/dashboard#last-session";
+            case "/planned" -> "/planned#settimana";
+            default -> "/sessions";
+        };
     }
 }

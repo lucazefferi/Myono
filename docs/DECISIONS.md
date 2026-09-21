@@ -13003,3 +13003,107 @@ casella per atleta dopo un rilascio che ha davvero cambiato le istruzioni. Quest
 dalle assunte invece che dal netto, la frase che non gira sopra il bersaglio, zero bruciate che
 producono comunque il blocco, la riga del limite caduta, la chat che smette di ricevere il blocco, i
 blocchi condivisi fuori dall'impronta, e uno solo dei due dentro. Rosso tutte e otto.
+
+## 2026-09-21 — L'agenda si sfoglia, si richiude, e sa di quello che nessuno aveva programmato
+
+Tre richieste su una schermata sola, e la prima è un difetto.
+
+### «Inserisco un'attività manualmente e nel calendario non risulta»
+
+*«Se in homepage inserisco un'attività manualmente, nella schermata del calendario non risulta e
+non posso eliminarla. Deve risultare anche lì.»* Vero, e la ragione è una distinzione che dal di
+fuori non si vede: un allenamento scritto a mano è una riga di `activities` — una cosa **successa**
+— mentre questa pagina conosceva solo `planned_sessions`, le cose **da fare**.
+
+Le colonne un consuntivo lo disegnavano già, ma **solo all'indietro**: sui giorni passati, come
+sagome senza nome e senza comandi. Quindi un allenamento inserito **oggi** non compariva da nessuna
+parte di questa pagina, e l'unico modo di cancellarlo era lo storico — che è una schermata diversa,
+raggiunta da un'altra strada.
+
+Adesso: le sagome ci sono anche sui giorni non passati, e sotto la griglia c'è la lista degli
+allenamenti che **nessuna seduta programmata rivendica**, ognuno con il giorno, la disciplina, i
+suoi numeri, un collegamento che lo apre per intero e il comando che lo elimina. Quelli che
+chiudono una seduta restano fuori: sono già disegnati dal cerchio della seduta, e mostrarli due
+volte vorrebbe dire due allenamenti dove ce n'è uno.
+
+**L'eliminazione è quella che c'era già**, con la sua conferma: due punti in cui si cancella un
+allenamento devono cancellarlo nello stesso modo. È cambiato solo `returnTo`, che adesso conosce
+tre destinazioni invece di due — resta un elenco chiuso, perché *«rimandami da dove sono venuto»*
+scritto come redirect a quello che chiede la richiesta è un redirect aperto.
+
+### La settimana è salita sopra al mese, ed è la seconda volta che l'ordine cambia
+
+*«Sposta "la tua settimana" sopra al calendario mensile e rendila richiudibile con apposita
+icona»*, indicato con una freccia sul rendering.
+
+Il calendario era salito in cima quando era ancora **la mappa** del mese e la settimana era una
+lista da leggere: una mappa si guarda prima di scendere nei dettagli, e anche quello fu chiesto
+indicando il punto. Quella ragione era giusta allora e non lo è più. La settimana adesso è un
+**editor** — sette colonne che si toccano, si trascinano, hanno ognuna il proprio più e si sfogliano
+— e questa pagina si apre per spostare qualcosa, non per guardare il mese. Quello che si fa sta
+sopra, quello che si controlla sta sotto.
+
+Il test che teneva fermo l'ordine precedente non è stato cancellato: è stato **girato**, con
+scritto accanto perché l'ordine era quello e perché adesso è l'altro. Una regola che cambia verso
+si racconta, o il prossimo che la trova la rigira senza sapere di rigirarla per la terza volta.
+
+La piega è un `<details>` come ogni altra: nessuno script, sopravvive alla nostra
+Content-Security-Policy, e `data-remember` la fa restare com'è stata lasciata. Nasce **aperta**,
+perché è la carta per cui la pagina si apre.
+
+### Sfogliare le settimane, e perché qui non è un carosello
+
+*«La tua settimana deve avere la stessa logica di scorrimento della homepage, permettendo di
+scorrere tra la settimana passata e le settimane seguenti — tutte quelle del piano di allenamento,
+quindi se sono 12 settimane devo poter scorrere di dodici settimane. Metti anche comandi <> ai lati
+e sopra il recap "settimana scorsa", "questa settimana" con accento, "settimana 05/12 ottobre".»*
+
+Era inchiodata al lunedì di oggi. Dodici settimane di piano esistevano nel database, comparivano
+nel calendario del mese e nella striscia della home, e **l'unico posto in cui una seduta si sposta
+o si elimina ne mostrava sette giorni**.
+
+**Una settimana per volta, dal server, e non tre pannelli da scorrere col dito.** È la differenza
+con la home, ed è deliberata: qui il trascinamento orizzontale **ha già un significato** — sposta
+una seduta di giorno — e una pista che scorre sotto lo stesso gesto sarebbe due comandi sullo stesso
+dito. Le frecce restano collegamenti veri a `?settimana=N`, quindi sfogliare funziona anche prima
+che lo script arrivi e ogni settimana ha un indirizzo che si può mandare a qualcuno: la stessa forma
+che il calendario del mese usa già qui sotto con `?mese=N`.
+
+**Fin dove.** Indietro una sola: la settimana scorsa è quella in cui c'è ancora qualcosa da chiudere,
+e più indietro non si programma, si legge lo storico. In avanti fino all'ultima settimana su cui
+c'è scritto qualcosa — il limite lo dicono le **sedute** e non il blocco di preparazione, perché
+l'agenda mostra anche quello che il blocco non ha scritto e perché un blocco può non esserci.
+Almeno una, sempre, per chi non ha ancora programmato niente: è la settimana in cui programmerà. E
+un anno di tetto, perché una pagina che si sfoglia all'infinito è una pagina in cui ci si perde.
+
+**Ai bordi la freccia si spegne, non sparisce.** Due frecce che compaiono e scompaiono sono una riga
+che cambia forma da sola — lo stesso errore già corretto una volta sui tre bottoni della pagina del
+programma.
+
+**Il nome quando c'è, le date sempre che servono.** «Questa settimana» e «settimana scorsa» si
+leggono senza pensarci; *«fra tre settimane»* è un conto da rifare ogni volta, quindi da lì in poi
+parlano solo le date. Sotto il nome le date ci sono comunque, perché un nome da solo si può leggere
+di sfuggita e scambiare — è successo a chi questa applicazione la costruisce, sulla striscia della
+home, ed è la correzione di allora. Il mese si nomina una volta quando i sette giorni ci stanno
+dentro («5 – 11 ottobre») e due quando la settimana scavalca («29 settembre – 5 ottobre»): senza
+quella distinzione una settimana a cavallo direbbe «29 – 5 ottobre», che è una data che non esiste.
+
+### Il test rende la carta invece di leggerla
+
+`TheAgendaWeekIsBrowsableTest` passa per il motore Thymeleaf, e non è pedanteria: un'espressione non
+valida non è un errore, è una pagina che **si ferma a metà** e arriva troncata **con stato 200** —
+lo script in fondo al layout non arriva, HTMX non parte, e sembrano quattro difetti scollegati.
+Leggere il sorgente non lo trova; solo renderlo lo trova.
+
+Per la stessa ragione la condizione della lista è stata tolta dalla pagina e calcolata nel
+controller: era una selezione SpEL con dentro una chiamata a metodo, cioè esattamente il genere di
+espressione che, se sbagliata, fallisce in quel modo. Una condizione che il controller sa già non ha
+ragione di correre quel rischio.
+
+**Verificato renderizzando** in tema scuro e chiaro dentro a un riquadro largo quanto la carta su un
+telefono da 360 — ed è lì che si è visto che «QUESTA SETTIMANA» nella sua pastiglia andava a capo in
+mezzo alla parola, fra le due frecce. E togliendo la correzione cinque volte: il `back` della
+cancellazione, la lista che compare anche vuota, le frecce che spariscono invece di spegnersi, la
+piega che non si ricorda, le sagome di nuovo solo sui giorni passati. Rosso tutte e cinque, più il
+rosso di `AgendaPageTest` sull'ordine delle due carte, che è come l'ordine è stato verificato
+davvero.

@@ -67,6 +67,21 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     List<PlannedSession> nextOpen(UUID userId, LocalDate from);
 
     /**
+     * L'ultimo giorno su cui questo atleta ha scritto qualcosa.
+     *
+     * <p>Serve a sapere fin dove ha senso sfogliare la settimana dell'agenda: <i>«tutte quelle del
+     * piano di allenamento, quindi se sono 12 settimane devo poter scorrere di dodici settimane»</i>.
+     * Il numero non si chiede al blocco di preparazione ma alle sedute stesse, perché l'agenda
+     * mostra anche quello che il blocco non ha scritto — una gara aggiunta a mano fra sei mesi, una
+     * seduta spostata oltre la fine del programma — e un limite preso dal blocco le taglierebbe
+     * fuori dalla pagina in cui si correggono.
+     *
+     * <p>Una riga e un {@code max} su una colonna indicizzata: costa quanto contare.
+     */
+    @Query("select max(p.plannedOn) from PlannedSession p where p.userId = :userId")
+    Optional<LocalDate> furthestPlanned(UUID userId);
+
+    /**
      * The sessions still open on a day and in a discipline: the candidates a landed workout fulfils.
      *
      * <p>Only {@code PLANNED} rows. A session the athlete deliberately skipped must not be revived by

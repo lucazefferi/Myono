@@ -1,0 +1,239 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.service.PlannedSessionService.AgendaDay;
+import app.hybrx.service.PlannedSessionService.RecordedActivity;
+
+/**
+ * La settimana dell'agenda: si sfoglia, si richiude, e mostra anche quello che nessuno aveva
+ * programmato.
+ *
+ * <p>Tre richieste in una schermata, e la prima è un difetto: <i>«se in homepage inserisco
+ * un'attività manualmente, nella schermata del calendario non risulta e non posso eliminarla. Deve
+ * risultare anche lì»</i>. Poi <i>«sposta "la tua settimana" sopra al calendario mensile e rendila
+ * richiudibile»</i>, e <i>«deve permettere di scorrere tra la settimana passata e le settimane
+ * seguenti, tutte quelle del piano»</i>.
+ *
+ * <p><b>Questo test RENDE la carta invece di leggerla</b>, ed è la ragione per cui esiste in questa
+ * forma. Un'espressione Thymeleaf non valida non è un errore: la pagina si ferma a metà, la
+ * risposta arriva troncata <b>con stato 200</b> e lo script in fondo al layout non arriva mai —
+ * quindi HTMX non parte e sembrano quattro difetti scollegati. Leggere il sorgente non lo trova;
+ * solo renderlo lo trova.
+ */
+class TheAgendaWeekIsBrowsableTest {
+
+    private static final Path PAGE =
+            Path.of("src/main/resources/templates/training/planned.html");
+
+    private static final LocalDate LUNEDI = LocalDate.of(2026, 10, 5);
+    private static final LocalDate OGGI = LocalDate.of(2026, 10, 7);
+
+    /**
+     * Sette colonne, con un allenamento scritto a mano nel mezzo.
+     *
+     * @param manualeIl giorno su cui cade l'attività che nessuna seduta rivendica
+     */
+    private static List<AgendaDay> settimana(LocalDate manualeIl) {
+        return java.util.stream.IntStream.range(0, 7)
+                .mapToObj(LUNEDI::plusDays)
+                .map(day -> new AgendaDay(day, List.of(), List.of(), List.of(),
+                        day.equals(manualeIl)
+                                ? List.of(new RecordedActivity(
+                                        UUID.randomUUID(), "running", 8200, 44, true))
+                                : List.of()))
+                .toList();
+    }
+
+    @Test
+    @DisplayName("un allenamento scritto a mano si vede nella settimana, e si può eliminare da lì")
+    void aHandWrittenWorkoutIsThereAndCanGo() {
+        String page = render(0, settimana(OGGI));
+
+        assertThat(page)
+                .as("la disciplina dell'allenamento registrato e' scritta nella pagina")
+                .contains("Corsa");
+        // La colonna del giorno, non solo la lista qui sotto: e' il pezzo che mancava del tutto.
+        // La griglia disegnava il consuntivo solo all'indietro, quindi un'attivita' inserita OGGI
+        // non compariva da nessuna parte di questa pagina - ed e' esattamente il caso riportato.
+        // La spunta la mette solo la colonna, quindi e' lei che questa riga sorveglia.
+        assertThat(page)
+                .as("e la sua sagoma sta nella colonna del giorno, anche se il giorno non e'"
+                        + " passato: un'attivita' inserita oggi deve vedersi oggi")
+                .contains("agenda-disc-tick");
+        assertThat(page)
+                .as("con i suoi numeri, presi dall'attivita' e non da una seduta programmata")
+                .contains("8,2 km")
+                .contains("44 min");
+        assertThat(page)
+                .as("e dice che l'ha scritto l'atleta, perche' un dato inventato da noi e uno"
+                        + " dichiarato da loro non si leggono allo stesso modo")
+                .contains("scritto a mano");
+        assertThat(page)
+                .as("il comando che lo elimina porta all'endpoint delle attivita', non a quello"
+                        + " delle sedute programmate: non e' una seduta, e' un allenamento fatto")
+                .contains("/activities/")
+                .contains("/delete");
+        assertThat(page)
+                .as("e torna sull'ancora della settimana - \"quando elimino qualcosa non deve"
+                        + " riportarmi in cima alla schermata\"")
+                .contains("value=\"/planned\"");
+    }
+
+    /**
+     * Niente lista quando non c'è niente da elencare.
+     *
+     * <p>Un'intestazione che compare sempre, vuota sotto, è una riga che si smette di leggere
+     * proprio nella settimana in cui avrebbe qualcosa da dire.
+     */
+    @Test
+    @DisplayName("senza allenamenti registrati la lista non c'e'")
+    void nothingRecordedIsNoList() {
+        String page = render(0, settimana(null));
+
+        assertThat(page).doesNotContain("Allenamenti registrati");
+    }
+
+    /**
+     * Le due frecce, e il nome della settimana che si sta guardando.
+     *
+     * <p>Il nome è quello che si legge senza pensarci finché la settimana è vicina; da lì in poi
+     * parlano le date, perché <i>«fra tre settimane»</i> è un conto da rifare ogni volta.
+     */
+    @Test
+    @DisplayName("la settimana si sfoglia, e dice quale settimana è")
+    void theWeekSaysWhichWeekItIs() {
+        assertThat(render(0, settimana(null)))
+                .as("questa settimana ha il suo nome")
+                .contains("Questa settimana")
+                .as("e le sue date sotto, perche' il nome da solo si puo' scambiare")
+                .contains("5 – 11 ottobre");
+
+        assertThat(render(-1, settimana(null)))
+                .contains("Settimana scorsa");
+
+        assertThat(render(4, settimana(null)))
+                .as("da lontano parlano solo le date")
+                .contains("5 – 11 ottobre")
+                .doesNotContain("Questa settimana");
+    }
+
+    /**
+     * Ai bordi della finestra la freccia resta dov'è, spenta.
+     *
+     * <p>Due frecce che compaiono e spariscono sono una riga che cambia forma da sola — lo stesso
+     * difetto già corretto una volta sui tre bottoni della pagina del programma.
+     */
+    @Test
+    @DisplayName("al bordo la freccia si spegne invece di sparire")
+    void theArrowGoesQuietRatherThanAway() {
+        String indietroTutta = render(-1, settimana(null));
+
+        assertThat(indietroTutta)
+                .as("la freccia indietro c'e' ancora")
+                .contains("week-nav-prev")
+                .as("ma e' spenta")
+                .contains("is-spent");
+    }
+
+    /** La carta si richiude, e chiusa resta chiusa. */
+    @Test
+    @DisplayName("la settimana e' una piega che si ricorda")
+    void theCardFolds() throws IOException {
+        String source = Files.readString(PAGE, StandardCharsets.UTF_8);
+
+        assertThat(source)
+                .as("una piega vera e non uno script: la nostra CSP non ammette il secondo")
+                .contains("<details class=\"card-fold agenda-week-fold\"")
+                .as("che si ricorda com'e' stata lasciata")
+                .contains("data-remember=\"agenda-week\"")
+                .as("e che nasce aperta, perche' e' la carta per cui la pagina si apre")
+                .contains("data-remember=\"agenda-week\" open");
+    }
+
+    /**
+     * Rende la carta della settimana con un modello minimo.
+     *
+     * <p>Solo il frammento della settimana e non la pagina intera: il resto di {@code planned.html}
+     * vuole il calendario del mese, i piani, la proposta del coach e mezzo profilo, e un modello di
+     * cinquanta righe verifica soprattutto sé stesso. Quello che qui conta è che le espressioni
+     * nuove si risolvano davvero.
+     */
+    private static String render(int offset, List<AgendaDay> week) {
+        return render(context -> {
+            context.setVariable("agendaWeek", week);
+            context.setVariable("agendaWeekOffset", offset);
+            context.setVariable("agendaWeekFirst", -1);
+            context.setVariable("agendaWeekLast", 12);
+            context.setVariable("agendaWeekRange", "5 – 11 ottobre");
+            context.setVariable("agendaHasRecorded",
+                    week.stream().anyMatch(AgendaDay::hasActivities));
+            context.setVariable("today", OGGI);
+            context.setVariable("openSession", null);
+        });
+    }
+
+    private static String render(Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        model.accept(context);
+        return ((TemplateEngine) engine)
+                .process("training/planned", java.util.Set.of("#settimana"), context);
+    }
+}

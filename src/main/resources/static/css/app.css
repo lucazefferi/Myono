@@ -10125,7 +10125,124 @@ body.is-dragging-session * {
    Due righe piene e non due righe e mezzo: alla misura giusta la frase riempie le due righe che
    occupa gia', invece di finire a meta' della seconda - che e' la forma in cui un paragrafo sembra
    un avanzo. */
+/* ---------- di quale settimana si tratta, e le due frecce per cambiarla ----------
+
+   "Metti anche comandi <> ai lati e sopra il recap «settimana scorsa», «questa settimana» con
+   accento, «settimana 05/12 ottobre» e cosi' via."
+
+   Le frecce sono le stesse della striscia della home - stessa classe, stesso disegno - ma qui NON
+   sono in posizione assoluta: la' galleggiano sopra a una pista che scorre, qui sono due elementi
+   della riga, uno per lato del nome. La regola generale le mette absolute, quindi qui si rimettono
+   static, o finirebbero tutte e due incollate all'angolo della carta. */
+.agenda-week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.agenda-week-nav .week-nav {
+  position: static;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  font-size: 20px;
+}
+/* Al bordo della finestra la freccia resta al suo posto, spenta: due frecce che compaiono e
+   spariscono sono una riga che cambia forma da sola. Senza href non e' nemmeno raggiungibile da
+   tastiera, quindi la sola cosa che manca e' dirlo a chi guarda. */
+.agenda-week-nav .week-nav.is-spent { opacity: .3; pointer-events: none; }
+.agenda-week-when {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+}
+/* Dodici pixel e una spaziatura stretta, e sono misure e non gusto: fra le due frecce, su una
+   carta larga 256 dentro - un telefono da 360 - "QUESTA SETTIMANA" nella sua pastiglia andava a
+   capo in mezzo alla parola. Visto renderizzando. */
+.agenda-week-name {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+/* Questa settimana e' accesa, le altre no: e' l'unica differenza che si legge senza leggere, ed e'
+   la stessa pastiglia della striscia della home - dove e' nata da un equivoco di chi costruisce
+   l'applicazione, che aveva scambiato la domenica scorsa per oggi. */
+.agenda-week-now .agenda-week-name {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #12000a;
+}
+.agenda-week-range { font-size: 12px; color: var(--mut2); }
+
+/* La piega della carta: il titolo a sinistra e il segno all'estremo destro, come in ogni altra
+   piega di questa applicazione. La riga del titolo si prende lo spazio (flex: 1), altrimenti
+   justify-content: space-between spinge il titolo verso il centro e la carta sembra intitolata
+   di sbieco. */
+.agenda-week-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.agenda-week-fold > summary > .card-title-row { flex: 1 1 auto; min-width: 0; }
+.agenda-week-fold > summary .session-detail-mark { flex: 0 0 auto; }
+.agenda-week-fold > summary::-webkit-details-marker { display: none; }
+
 .agenda-hint { margin: 0 0 22px; font-size: 14px; line-height: 1.55; }
+
+/* ---------- gli allenamenti gia' fatti, sotto la griglia ----------
+
+   La colonna li mostra come sagoma - in un settimo di telefono ci sta quello e non ci sta un
+   comando - e questa lista e' dove si aprono e si eliminano. Stessa divisione che la pagina fa
+   gia' per le sedute programmate: il cerchio sopra, i bottoni sotto. */
+.agenda-done-h {
+  margin: 24px 0 4px;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.agenda-done-hint { margin: 0 0 10px; font-size: 13px; }
+.agenda-done { list-style: none; margin: 0; padding: 0; }
+.agenda-done-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.agenda-done-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  color: inherit;
+}
+.agenda-done-day {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.agenda-done-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.agenda-done-manual { font-style: italic; }
+.agenda-done-delete { flex: 0 0 auto; width: auto; margin: 0; }
 /* ---------- la settimana come blocchi in fila ----------
 
    "Anziche' le sedute in verticale da spostare (scomodo) metti dei blocchi orizzontali come in home,

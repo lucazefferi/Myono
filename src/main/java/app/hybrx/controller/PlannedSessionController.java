@@ -86,6 +86,7 @@ public class PlannedSessionController {
     @GetMapping("/planned")
     public String agenda(@RequestParam(required = false) String day,
             @RequestParam(required = false) Integer mese,
+            @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) UUID seduta, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
@@ -147,9 +148,49 @@ public class PlannedSessionController {
         // La domenica della gara diceva RIPOSO, che e' la cosa piu' sbagliata che una colonna possa
         // dire di quel giorno. Lette una volta sola per pagina - vedi "marked" qui sotto - e passate
         // sia a questa griglia sia al calendario del mese.
-        model.addAttribute("agendaWeek", planned.week(user.id()).stream()
+        /*
+          ---------- la settimana si sfoglia ----------
+
+          "La tua settimana deve permettere di scorrere tra la settimana passata e le settimane
+          seguenti, tutte quelle del piano di allenamento: se sono 12 settimane devo poter scorrere
+          di dodici settimane."
+
+          Era inchiodata al lunedi' di oggi. Dodici settimane di piano esistevano nel database,
+          comparivano nel calendario del mese e nella striscia della home, e l'unico posto in cui una
+          seduta si sposta o si elimina ne mostrava sette giorni.
+
+          UNA SETTIMANA PER VOLTA, dal server, e non tre pannelli da scorrere col dito come sulla
+          home. Qui il trascinamento orizzontale ha gia' un significato - sposta una seduta di
+          giorno - e una pista che scorre sotto lo stesso gesto sarebbe due comandi sullo stesso
+          dito. Le frecce restano collegamenti veri, quindi funzionano anche senza JavaScript, ed e'
+          la stessa forma che il calendario del mese usa gia' qui sopra con ?mese=N.
+
+          INDIETRO SI ARRIVA A UNA SOLA: la settimana scorsa e' quella in cui c'e' ancora qualcosa
+          da chiudere - una seduta non fatta e non saltata - e piu' indietro di cosi' non si
+          programma e non si corregge, si legge lo storico.
+        */
+        int weeksAhead = planned.weeksAhead(user.id());
+        int week = Math.max(-1, Math.min(weeksAhead, settimana == null ? 0 : settimana));
+        model.addAttribute("agendaWeekOffset", week);
+        model.addAttribute("agendaWeekFirst", -1);
+        model.addAttribute("agendaWeekLast", weeksAhead);
+        var agendaWeek = planned.week(user.id(), week).stream()
                 .map(slot -> slot.withEvents(marked))
-                .toList());
+                .toList();
+        model.addAttribute("agendaWeek", agendaWeek);
+        // "Settimana 5 - 12 ottobre", nella lingua che si sta leggendo. Le settimane vicine hanno un
+        // nome - questa, scorsa, prossima - e quelle piu' in la' no: "fra tre settimane" e' un conto
+        // da rifare ogni volta, mentre due date non si sbagliano. Stessa divisione della striscia
+        // della home, perche' due modi di dire la stessa settimana sono due settimane da imparare.
+        // Se c'e' qualcosa nella lista degli allenamenti registrati. Calcolata qui e non nella
+        // pagina: una selezione SpEL con dentro una chiamata a metodo e' un'espressione che, se
+        // sbagliata, ferma Thymeleaf a meta' pagina con stato 200 - il difetto piu' silenzioso di
+        // questo progetto. Una condizione che il controller sa gia' non ha ragione di correre
+        // quel rischio.
+        model.addAttribute("agendaHasRecorded",
+                agendaWeek.stream().anyMatch(PlannedSessionService.AgendaDay::hasActivities));
+        model.addAttribute("agendaWeekRange",
+                weekRange(agendaWeek.get(0).day(), agendaWeek.get(6).day()));
         // Il mese come calendario, sotto la settimana. Ha preso il posto delle sette righe della
         // settimana prossima, che comparivano solo nel fine settimana: vedi PlannedSessionService.
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
@@ -202,6 +243,25 @@ public class PlannedSessionController {
     }
 
     /**
+     * Il lunedi' e la domenica di una settimana, scritti come si leggono.
+     *
+     * <p>Il mese si nomina una volta sola quando i sette giorni ci stanno dentro — <i>"5 - 12
+     * ottobre"</i> — e due volte quando la settimana scavalca — <i>"29 settembre - 5 ottobre"</i>.
+     * Senza quella distinzione una settimana a cavallo direbbe "29 - 5 ottobre", che e' una data
+     * che non esiste.
+     *
+     * <p>Dai nomi dei mesi di Java e non da dodici chiavi per lingua: i nomi dei mesi non sono una
+     * cosa di cui questa applicazione debba mantenere una traduzione.
+     */
+    private static String weekRange(java.time.LocalDate monday, java.time.LocalDate sunday) {
+        java.util.Locale locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        var withMonth = java.time.format.DateTimeFormatter.ofPattern("d MMMM", locale);
+        var dayOnly = java.time.format.DateTimeFormatter.ofPattern("d", locale);
+        return (monday.getMonth() == sunday.getMonth() ? dayOnly : withMonth).format(monday)
+                + " – " + withMonth.format(sunday);
+    }
+
+    /**
      * Programmare una settimana: chiederla a Hybrx, o scriverla a mano.
      *
      * <p>Nata spezzando questa pagina in due. Faceva quattro cose — il calendario del mese, la
@@ -221,7 +281,7 @@ public class PlannedSessionController {
         // casella porta qui perche' qui c'e' il modulo. Era un difetto vero della divisione - il
         // calendario apriva un modulo che nel frattempo si era spostato - e l'ha trovato un test che
         // cercava th:value="${chosenDay}" dove non c'era piu'.
-        agenda(day, null, null, model);
+        agenda(day, null, null, null, model);
         return "training/weekly";
     }
 

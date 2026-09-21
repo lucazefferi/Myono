@@ -111,23 +111,24 @@ class AgendaPageTest {
         assertThat(read(WEEKLY))
                 .as("and the form opens on the day that was tapped")
                 .contains("th:value=\"${chosenDay}\"");
-        // IL CALENDARIO E' SALITO IN CIMA, sopra tutto il resto: chiesto indicando il punto.
+        // ---------- l'ordine si e' rovesciato, ed e' la seconda volta ----------
         //
-        // Stava in fondo, attaccato al modulo di inserimento, e i due si tenevano per mano - si
-        // tocca un giorno, il modulo si apre su quel giorno. Da allora il calendario ha smesso di
-        // essere solo l'antiporta di quel modulo: porta il conto delle sedute di ogni giorno e la
-        // stella delle date segnate, cioe' e' diventato la mappa del mese, e una mappa si guarda
-        // prima di scendere nei dettagli.
+        // Il calendario era salito in cima quando era ancora la MAPPA del mese e la settimana era
+        // una lista da leggere: una mappa si guarda prima di scendere nei dettagli, e fu chiesto
+        // indicando il punto. Quella ragione era giusta allora e non lo e' piu'.
         //
-        // Il legame con il modulo regge lo stesso, ed e' quello che questo test continua a
-        // sorvegliare: toccare un giorno libero ci porta, con il giorno gia' dentro.
-        // La classe non e' piu' sola sul suo tag: il calendario e' diventato un carosello e porta
-        // anche quelle del meccanismo condiviso con la striscia della home. Quello che questa prova
-        // tiene fermo e' dove sta, non come e' scritto.
-        assertThat(page.indexOf("class=\"week-carousel agenda-month\""))
-                .as("il calendario apre la pagina, e sta sopra alla settimana")
+        // Adesso la settimana e' un EDITOR - sette colonne che si toccano, si trascinano, hanno
+        // ognuna il proprio piu' e si sfogliano avanti e indietro - e si apre questa pagina per
+        // spostare qualcosa, non per guardare il mese. Chiesto di nuovo indicando il punto, con una
+        // freccia sul rendering: "sposta «la tua settimana» sopra al calendario mensile".
+        //
+        // Quello che si fa sta sopra, quello che si controlla sta sotto. Il legame fra il
+        // calendario e il modulo regge comunque, ed e' quello che il resto di questa prova
+        // sorveglia: toccare un giorno libero ci porta, con il giorno gia' dentro.
+        assertThat(page.indexOf("class=\"card agenda-week-card\""))
+                .as("la settimana apre la pagina, e il calendario del mese sta sotto")
                 .isGreaterThan(0)
-                .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
+                .isLessThan(page.indexOf("class=\"week-carousel agenda-month\""));
         // Il modulo non e' piu' sotto il calendario: e' su /programmazione, dove la casella porta.
         // Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato di la'.
         assertThat(read(WEEKLY))

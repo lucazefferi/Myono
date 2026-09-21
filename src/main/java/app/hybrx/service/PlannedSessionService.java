@@ -157,8 +157,53 @@ public class PlannedSessionService {
      */
     @Transactional(readOnly = true)
     public List<AgendaDay> week(UUID userId) {
+        return week(userId, 0);
+    }
+
+    /**
+     * Fin dove ha senso sfogliare in avanti: l'ultima settimana su cui c'è scritto qualcosa.
+     *
+     * <p><i>«Se sono 12 settimane devo poter scorrere di dodici settimane.»</i> Il limite lo dicono
+     * le sedute e non il blocco di preparazione, perché l'agenda mostra anche quello che il blocco
+     * non ha scritto, e perché un blocco può anche non esserci.
+     *
+     * <p><b>Almeno una, sempre.</b> Chi non ha ancora programmato niente deve comunque poter
+     * guardare la settimana prossima: è la settimana in cui programmerà. E un tetto sopra, perché
+     * una pagina che si sfoglia all'infinito è una pagina in cui ci si perde — la stessa ragione
+     * per cui il calendario del mese si ferma a un anno per parte.
+     */
+    @Transactional(readOnly = true)
+    public int weeksAhead(UUID userId) {
         LocalDate today = clock.today(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
+        long weeks = sessions.furthestPlanned(userId)
+                .map(last -> java.time.temporal.ChronoUnit.WEEKS.between(
+                        TrainingWeek.containing(today).monday(),
+                        TrainingWeek.containing(last).monday()))
+                .orElse(0L);
+        return (int) Math.max(1, Math.min(FURTHEST_WEEK, weeks));
+    }
+
+    /** Un anno di settimane in avanti, e non di piu': vedi {@link #weeksAhead}. */
+    private static final int FURTHEST_WEEK = 52;
+
+    /**
+     * La stessa settimana, ma non per forza quella di adesso.
+     *
+     * <p><b>Perché l'agenda si sfoglia.</b> Era inchiodata al lunedì di oggi: dodici settimane di
+     * piano esistevano nel database, comparivano nel calendario del mese e nella striscia della
+     * home, e l'unico posto dove le sedute si spostano e si eliminano ne mostrava sette giorni.
+     * Chiesto così: <i>«permettendo di scorrere tra la settimana passata e le settimane seguenti,
+     * tutte quelle del piano di allenamento»</i>.
+     *
+     * <p>Costa quello che costava: una lettura delle sedute di quei sette giorni e una delle
+     * attività che ci sono cadute dentro. Sfogliare non allarga la finestra, la sposta.
+     *
+     * @param weekOffset quante settimane avanti (o indietro, negativo) rispetto a quella di oggi
+     */
+    @Transactional(readOnly = true)
+    public List<AgendaDay> week(UUID userId, int weekOffset) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today.plusWeeks(weekOffset));
         ZoneId zone = clock.zoneOf(userId);
 
         List<PlannedSession> booked = sessions.between(userId, week.monday(), week.sunday());
@@ -170,8 +215,15 @@ public class PlannedSessionService {
           per tutta la settimana perche' oneWeek e' scritta cosi': la settimana e' l'unita', e un
           allenamento del martedi' puo' chiudere una seduta del martedi' qualunque giorno sia oggi.
         */
-        WeekAtAGlance happened = oneWeek(week, today, zone, found,
-                looseWorkouts(userId, booked, week.monday(), week.sunday(), zone));
+        /*
+          Gli allenamenti di questa settimana che non chiudono nessuna seduta programmata: quelli
+          scritti a mano dalla home, e quelli arrivati da un orologio senza che nulla li aspettasse.
+          Letti una volta e usati due - per le sagome delle colonne e per le righe che si possono
+          eliminare - perche' due letture della stessa settimana nella stessa pagina sono due
+          risposte che un giorno non coincidono.
+        */
+        List<Activity> loose = looseWorkouts(userId, booked, week.monday(), week.sunday(), zone);
+        WeekAtAGlance happened = oneWeek(week, today, zone, found, loose);
 
         List<AgendaDay> days = new ArrayList<>();
         for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
@@ -180,11 +232,17 @@ public class PlannedSessionService {
                     found.stream()
                             .filter(session -> session.plannedOn().equals(dayOfRow))
                             .toList(),
+                    List.of(),
                     happened.days().stream()
                             .filter(column -> column.day().equals(dayOfRow))
                             .findFirst()
                             .map(WeekAtAGlance.Day::sports)
-                            .orElse(List.of())));
+                            .orElse(List.of()),
+                    loose.stream()
+                            .filter(activity -> activity.getStartTime()
+                                    .atZone(zone).toLocalDate().equals(dayOfRow))
+                            .map(RecordedActivity::of)
+                            .toList()));
         }
         return days;
     }
@@ -945,18 +1003,66 @@ public class PlannedSessionService {
      * @param sessions what is planned on it, which is empty for most days of most weeks and that is
      *                 the point of drawing them
      */
+    /**
+     * Un allenamento che c'è stato e che nessuna seduta programmata rivendica.
+     *
+     * <p><b>Il difetto che l'ha prodotta:</b> <i>«se in homepage inserisco un'attività manualmente,
+     * nella schermata del calendario non risulta e non posso eliminarla»</i>. Era vero e la ragione
+     * era che questa pagina conosceva solo le sedute <i>programmate</i>: un allenamento scritto a
+     * mano è una riga di {@code activities}, quindi la colonna del giorno ne disegnava la sagoma —
+     * e solo sui giorni passati — senza nome, senza identità e senza un comando. L'unico modo di
+     * cancellarlo era lo storico.
+     *
+     * <p>Porta l'id perché è quello che la rende eliminabile: il resto è quanto basta a
+     * riconoscerla fra due dello stesso giorno.
+     */
+    public record RecordedActivity(java.util.UUID id, String sport, Integer distanceM,
+            Integer durationMin, boolean manual) {
+
+        static RecordedActivity of(Activity activity) {
+            Integer metres = activity.getDistanceMeters() == null ? null
+                    : activity.getDistanceMeters().intValue();
+            Integer minutes = activity.getDurationSeconds() == null ? null
+                    : Math.round(activity.getDurationSeconds() / 60f);
+            return new RecordedActivity(activity.getId(),
+                    SportType.normalize(activity.getSportType()).name()
+                            .toLowerCase(java.util.Locale.ROOT),
+                    metres, minutes,
+                    "manual".equalsIgnoreCase(activity.getSource()));
+        }
+
+        public boolean hasDistance() {
+            return distanceM != null && distanceM > 0;
+        }
+
+        /** I chilometri con un decimale, nella virgola o nel punto della lingua che si sta leggendo. */
+        public String distanceLabel(java.util.Locale locale) {
+            return String.format(locale, "%.1f", distanceM / 1000.0);
+        }
+
+        public boolean hasDuration() {
+            return durationMin != null && durationMin > 0;
+        }
+    }
+
     public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
             List<app.hybrx.dto.AthleteEventView> events,
-            List<WeekAtAGlance.Sport> recorded) {
+            List<WeekAtAGlance.Sport> recorded,
+            List<RecordedActivity> activities) {
 
         /** Una colonna senza date segnate, che e' il caso normale. Le attacca {@link #withEvents}. */
         public AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
-            this(day, sessions, List.of(), List.of());
+            this(day, sessions, List.of(), List.of(), List.of());
         }
 
         public AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
                 List<WeekAtAGlance.Sport> recorded) {
-            this(day, sessions, List.of(), recorded);
+            this(day, sessions, List.of(), recorded, List.of());
+        }
+
+        /** Se su questo giorno c'è un allenamento registrato da poter aprire o cancellare. */
+        public boolean hasActivities() {
+            return !activities.isEmpty();
         }
 
         /**
@@ -977,7 +1083,7 @@ public class PlannedSessionService {
             }
             return new AgendaDay(day, sessions, marked.stream()
                     .filter(event -> event.eventOn().equals(day))
-                    .toList(), recorded);
+                    .toList(), recorded, activities);
         }
 
         /** Se su questa colonna c'e' una data segnata. */
@@ -1011,7 +1117,8 @@ public class PlannedSessionService {
          * prima che le date segnate entrassero in questo conto.
          */
         public boolean isFree() {
-            return sessions.isEmpty() && events.isEmpty() && recorded.isEmpty();
+            return sessions.isEmpty() && events.isEmpty() && recorded.isEmpty()
+                    && activities.isEmpty();
         }
 
         public boolean isToday(LocalDate today) {
