@@ -475,7 +475,9 @@ informativo senza vendor lock-in.
   > (`LoadSet` porta il suo id) e il raggruppamento sta in `LoadTrendView.fromSets`, accanto alla
   > vista che costruisce. **Due sedute dello stesso giorno portano anche l'ora** («21 set, 18:00»),
   > perché due righe con la stessa data si leggerebbero come una ripetizione; su giorni distinti
-  > l'etichetta resta la sola data.
+  > l'etichetta resta la sola data. **La voce che apre il foglio porta il verso dell'andamento**:
+  > freccia verde in salita, rossa in discesa, orizzontale blu se il carico è fermo, e nessun segno
+  > dove un andamento non c'è ancora — lì l'assenza significa già «non ci sono abbastanza sedute».
 
 - **[v1.5] (2026-09-25) «Termina allenamento» ed «elimina» sono fissi sopra la barra rapida**
   mentre la seduta è aperta, e non più in fondo alla pagina: *"è possibile bloccare questi due tasti

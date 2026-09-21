@@ -204,6 +204,70 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
+     * Il segno dell'andamento accanto alla voce: verde su, rosso giù, blu fermo.
+     *
+     * <p><i>"Metti delle piccole icone se il trend è positivo o negativo o stabile. Icona verde,
+     * rossa o blu."</i> È la risposta breve alla domanda a cui il foglio risponde per esteso, e
+     * dice se vale la pena aprirlo.
+     *
+     * <p>Reso e non letto, e per una ragione precisa: il nome dell'icona è un'espressione dentro a
+     * un {@code th:replace} proprio per <b>non</b> avere tre {@code th:if} sullo stesso tag —
+     * sullo stesso tag l'inclusione pesa 100 e la condizione 300, quindi uscirebbero tutte e tre
+     * le icone una dopo l'altra e niente andrebbe in rosso. Solo rendendo si vede.
+     *
+     * <p>Il colore non è asserito qui perché non sta nel markup: sta nella classe, ed è il foglio
+     * di stile a decidere. Qui si asserisce la classe, che è la cosa che il markup promette.
+     */
+    @Test
+    @DisplayName("l'andamento ha il suo segno: salita, discesa, fermo")
+    void theEntryCarriesTheDirection() {
+        record Caso(String verso, String classe, String tratto, String etichetta) { }
+        List<Caso> casi = List.of(
+                new Caso("60", "is-up", "M6 11l6-6 6 6", "carichi in salita"),
+                new Caso("80", "is-down", "M18 13l-6 6-6-6", "carichi in discesa"),
+                new Caso("70", "is-steady", "M13 6l6 6-6 6", "carichi fermi"));
+
+        for (Caso caso : casi) {
+            // Prima seduta variabile, seconda sempre a 70: sale, scende o resta.
+            LoadTrendView andamento = LoadTrendView.fromMoments("Panca piana", List.of(
+                    new LoadTrendView.Moment(LocalDate.of(2026, 9, 1).atTime(18, 0),
+                            new BigDecimal(caso.verso()), "8"),
+                    new LoadTrendView.Moment(LocalDate.of(2026, 9, 8).atTime(18, 0),
+                            new BigDecimal("70"), "8")));
+
+            String voce = dentroLaVoce(cardCon(andamento));
+            assertThat(voce)
+                    .as("%s: la classe che porta il colore", caso.classe())
+                    .contains("trend-badge")
+                    .contains(caso.classe())
+                    .as("%s: e il segno giusto, uno solo", caso.classe())
+                    .contains(caso.tratto())
+                    .as("%s: con il suo nome per chi non lo vede", caso.classe())
+                    .contains(caso.etichetta());
+            assertThat(voce.split("<svg", -1).length - 1)
+                    .as("%s: un'icona sola - con tre th:if sullo stesso tag ne uscirebbero tre",
+                            caso.classe())
+                    .isEqualTo(1);
+        }
+    }
+
+    /** E dove un andamento non c'è ancora, nessun segno: l'assenza significa già quello. */
+    @Test
+    @DisplayName("senza andamento la voce non porta nessun segno")
+    void noDirectionWithoutATrend() {
+        assertThat(dentroLaVoce(card(false)))
+                .as("un segno qui direbbe «fermo» a chi ha una seduta sola")
+                .doesNotContain("trend-badge");
+    }
+
+    /** La voce e nient'altro: fuori di qui ci sono altre icone, e la ricerca le troverebbe. */
+    private static String dentroLaVoce(String html) {
+        int voce = html.indexOf("session-trend-entry");
+        assertThat(voce).as("la voce c'e'").isGreaterThan(0);
+        return html.substring(voce, html.indexOf("</button>", voce));
+    }
+
+    /**
      * Il segno «sali di carico» è un'icona disegnata, non un'emoji.
      *
      * <p><i>"Cambia l'icona del braccio muscolo, quando mi consigli di salire."</i> Era 💪 con un
@@ -347,7 +411,16 @@ class TheLoadTrendOpensFromTheCardTest {
         }
     }
 
+    /** La stessa carta con un andamento deciso dal chiamante, per i tre versi. */
+    private static String cardCon(LoadTrendView andamento) {
+        return card(andamento, true);
+    }
+
     private static String card(boolean conAndamento) {
+        return card(trend(false), conAndamento);
+    }
+
+    private static String card(LoadTrendView andamento, boolean conAndamento) {
         return render("fragments/workout-tracker", "tracker", ctx -> {
             WorkoutSetLogView serie = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
                     "8", new BigDecimal("70"), (short) 90,
@@ -357,7 +430,7 @@ class TheLoadTrendOpensFromTheCardTest {
             ctx.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), UUID.randomUUID(),
                     "Push Day", Instant.parse("2026-09-20T17:00:00Z"), null, null, null, false,
                     List.of(esercizio)));
-            ctx.setVariable("trends", conAndamento ? Map.of(ESERCIZIO, trend(false)) : Map.of());
+            ctx.setVariable("trends", conAndamento ? Map.of(ESERCIZIO, andamento) : Map.of());
         });
     }
 

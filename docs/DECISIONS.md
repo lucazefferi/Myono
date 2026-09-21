@@ -12393,3 +12393,37 @@ della scheda, quattro salvataggi, `finish` alle 14:31:05; alle 14:31:19 un secon
 `raise/confirm`, altri salvataggi, `finish` alle 14:31:37; e alle 14:31:47 il `GET .../trend` che ha
 prodotto lo screenshot. Due sedute, tutte e due finite, tutte e due dentro allo stesso minuto — cioè
 esattamente il caso che il raggruppamento per giorno non sapeva contare.
+
+## 2026-09-21 — Il verso dell'andamento, accanto alla voce che lo apre
+
+*«Metti delle piccole icone se il trend è positivo o negativo o stabile. Icona verde, rossa o blu.
+In base al trend.»* Sta nella riga «TREND CARICHI», fra la parola e la freccia: è la risposta breve
+alla domanda a cui il foglio risponde per esteso, e dice se vale la pena aprirlo.
+
+**Tre stati e non due.** Senza il fermo, «fermo» sarebbe l'assenza di icona — e un'assenza non si
+distingue da un dato che non è ancora arrivato, che è il caso di ogni esercizio con una seduta sola.
+Lì l'assenza significa già quello, e una cosa sola non può rispondere a due domande. Il segno del
+fermo è una freccia orizzontale e non un trattino, perché in questo foglio il trattino significa
+«niente» mentre qui la risposta c'è ed è «sei lì».
+
+**Il blu è un colore suo, non `--accent-2`.** Quello segue il tema dell'accento e su «arancione»
+diventa giallo, cioè un terzo stato che cambia colore da un atleta all'altro — e per giunta verso
+l'ambra, che in questo foglio è già il gradino fra verde e rosso. `--steady` è dichiarato accanto a
+`--ok`, `--warn` e `--danger`, con il suo gemello più scuro per il tema chiaro: un colore semantico
+che vive in un solo punto del foglio è un colore che il prossimo reinventa leggermente diverso.
+
+**Il nome dell'icona è un'espressione dentro al `th:replace`, e non tre `th:if`.** Sullo stesso tag
+l'inclusione pesa 100 e la condizione 300: con tre `th:if` uscirebbero tutte e tre le icone, una
+dopo l'altra, e non andrebbe in rosso niente. È la trappola in cima a `CLAUDE.md`, ed è anche il
+motivo per cui il test *rende* invece di leggere il markup — e conta gli `<svg>` dentro alla voce,
+che è l'asserzione che quella trappola la vede.
+
+**Rivive del codice che era morto.** `loadTrends` e `loadTrendsOfPlan` finivano nel modello di
+quattro handler e **nessun template le leggeva**: da quando la miniatura è stata tolta dai titoli
+(v1.5) erano una query per pagina buttata via. Adesso sono quello che colora il segno, in tutte e
+tre le schermate che hanno la voce — tracker, scheda in lettura, costruttore — perché le tre pagine
+non possono dire cose diverse sullo stesso esercizio.
+
+Reso e guardato, in tutti e due i temi: freccia su verde, giù rossa, orizzontale blu. `display:
+block` sull'svg, altrimenti la scatola di riga tiene lo spazio dei discendenti che non ci sono e il
+flex centra quella invece dell'icona — su una riga alta 44 si vede.

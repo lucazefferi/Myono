@@ -254,6 +254,38 @@
     </svg>
 
     <!--/*
+      I tre segni di un andamento: salito, sceso, fermo.
+
+      Tre e non due: senza il terzo, «fermo» sarebbe l'assenza di icona, e un'assenza non si
+      distingue da un dato che non e' arrivato. Le due frecce sono la stessa di 'raise' ribaltata -
+      stesso spessore e stessa lunghezza, perche' due segni che significano il contrario l'uno
+      dell'altro devono pesare uguale, altrimenti uno dei due sembra piu' importante.
+
+      Il fermo e' una freccia orizzontale e non un trattino: il trattino in questo foglio significa
+      «niente», e qui la risposta c'e' ed e' «sei li'».
+
+      Geometria e non un ricalco: frecce e linee si disegnano, e la regola sul non scrivere a mano i
+      numeri di un <path> guardando una figura vale per le sagome.
+    */-->
+    <svg th:case="'trend-up'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5"/>
+        <path d="M6 11l6-6 6 6"/>
+    </svg>
+
+    <svg th:case="'trend-down'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14"/>
+        <path d="M18 13l-6 6-6-6"/>
+    </svg>
+
+    <svg th:case="'trend-steady'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/>
+        <path d="M13 6l6 6-6 6"/>
+    </svg>
+
+    <!--/*
       Bicicletta: due ruote, il telaio, il sellino e il manubrio.
 
       L'UNICA DI QUESTA FAMIGLIA A CONTORNO, e con una ragione. Le altre sono sagome ricalcate da

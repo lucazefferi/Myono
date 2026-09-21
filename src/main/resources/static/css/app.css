@@ -420,6 +420,11 @@
      altri due perche' un colore semantico che vive in un solo punto del foglio e' un colore che il
      prossimo reinventa leggermente diverso. */
   --warn: #f0b429;
+  /* Il terzo stato di un andamento: ne' salito ne' sceso. Blu e non grigio perche' e' una risposta
+     — "sei fermo li'" — e non un'assenza di risposta, e il grigio in questo foglio significa
+     "spento". Fisso e non `--accent-2`: quello segue il tema dell'accento, e su «arancione» sarebbe
+     giallo, cioe' un terzo stato che cambia colore da un atleta all'altro. */
+  --steady: #6ea8ff;
 
   /* Da 22 e 16 a 18 e 13: carte meno bombate. Con il bagliore ridotto e le etichette strette e'
      la terza cosa che stacca l'aria "generata" - un raggio molto largo su ogni riquadro fa sembrare
@@ -705,6 +710,8 @@
   --ok: #1a7f37;
   /* Piu' scuro del gemello notturno: su fondo chiaro un ambra brillante non si legge. */
   --warn: #a35c00;
+  /* Stessa ragione, stesso passo: l'azzurro notturno su bianco e' una macchia chiara. */
+  --steady: #1f5fbf;
 
 }
 
@@ -12592,6 +12599,22 @@ h3.session-exercise-name {
   text-align: left;
 }
 .session-exercise > button.session-trend-entry .microlbl { margin: 0; }
+/*
+  Il segno dell'andamento accanto alla voce: verde se e' salito, rosso se e' sceso, blu se e' fermo.
+
+  `display: block` sull'svg: un <svg> in linea si appoggia alla linea di base e il riquadro di riga
+  tiene lo spazio per le pancine delle lettere che non ci sono, quindi un'icona da 15 vive in una
+  scatola da 20 e il flex centra la scatola. E' la trappola gia' scritta in CLAUDE.md, e qui la
+  riga e' alta 44: sbagliata si vede.
+
+  Il colore sta sul contenitore e non sull'icona, perche' nessuna icona di questo progetto porta un
+  colore addosso: ereditano `currentColor` e chi le ospita decide.
+*/
+.trend-badge { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.trend-badge .ico { display: block; width: 15px; height: 15px; }
+.trend-badge.is-up { color: var(--ok); }
+.trend-badge.is-down { color: var(--danger); }
+.trend-badge.is-steady { color: var(--steady); }
 .session-trend-go { margin-left: auto; font-size: 17px; line-height: 1; color: var(--accent-text); }
 /* La stessa voce dentro alla carta del costruttore: li' la riga di separazione sopra c'e' gia',
    e il selettore e' lungo per lo stesso motivo dell'altra - button[class] pesa quanto una classe
