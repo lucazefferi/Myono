@@ -80,6 +80,7 @@ public class ProgrammeController {
     @GetMapping("/programma")
     public String page(@RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) java.util.UUID evento,
+            @RequestParam(required = false) String aggiungi,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         var user = currentUser.get();
         model.addAttribute("generatorOn", programme.isAvailable());
@@ -115,6 +116,17 @@ public class ProgrammeController {
           di preparazione parla di quello che c'e' da preparare. Una gara passata qui sarebbe una
           riga su cui non si puo' fare niente.
         */
+        /*
+          ARRIVATO PER AGGIUNGERE UNA DATA, e non per guardare.
+
+          "Aggiungi una gara, evento o obiettivo deve aprirmi la schermata «gare e obiettivi»." Il
+          comando sta sulla home e porta qui con ?aggiungi: senza questa riga si atterrerebbe sulla
+          pagina con il riquadro chiuso, cioe' a dover ripremere il comando appena premuto.
+
+          Un booleano e non il valore: quello che arriva dal browser decide solo se una piega nasce
+          aperta, e non c'e' niente da leggere dentro.
+        */
+        model.addAttribute("eventAdding", aggiungi != null ? Boolean.TRUE : null);
         model.addAttribute("races", events.forTheDashboard(user.id()).stream()
                 .filter(race -> race.daysAway() >= 0)
                 .toList());

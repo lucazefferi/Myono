@@ -13713,3 +13713,65 @@ voce e indirizzi hanno viaggiato con le icone: si scambiano due destinazioni, no
 
 Nessun test ne fissa l'ordine, di proposito: è una disposizione, non un invariante, e un test che
 inchioda una disposizione va rosso il giorno che qualcuno la cambia apposta.
+
+---
+
+## 2026-09-21 — Le date segnate hanno una casa sola: «Gare, eventi e obiettivi»
+
+*«Quando clicco modifica o aggiungi una gara o un evento (rinomina in "aggiungi una gara, evento o
+obiettivo") deve aprirmi la schermata "gare e obiettivi" (idem nel menu laterale rinominalo in
+"gare, eventi e obiettivi").»* E subito dopo, vedendo il primo tentativo: *«ora apre il form in
+homepage e non va bene, deve rimandare alla sezione dedicata»*.
+
+**La stessa gara si correggeva in due schermate diverse** a seconda di dove la si incontrava: sulla
+home dentro a un riquadro che si apriva in posto, e sulla pagina delle gare non si correggeva
+affatto. Una schermata dentro una schermata, e sulla home — dove quello che serve è *cosa faccio
+oggi* — un modulo da cinque campi che nessuno aveva chiesto di vedere.
+
+### Dove sta adesso
+
+- **Sulla home resta un collegamento**, con lo stesso disegno di prima — il cerchio col più e la
+  scritta — perché cambia dove porta, non cos'è. Porta `?aggiungi`, così di là il riquadro è già
+  aperto sul modulo: mandare qualcuno su una pagina dove deve ritrovare e ripremere il comando che
+  ha appena premuto è un tocco di cerimonia al posto di un'azione.
+- **«Modifica» porta il modulo con sé.** Il riquadro della gara è un collegamento a
+  `/events?edit=<id>`, che adesso atterra sulla pagina delle gare invece che sulla home; lì il
+  modulo non sta più dentro a un elenco, ce lo porta la riga stessa, attaccato alla gara di cui
+  parla. È anche il modo in cui non c'è da chiedersi quale dei tre *«COME LA CHIAMI?»* appartenga a
+  quale.
+- **Un frammento e non due copie:** il modulo di correzione è `eventEdit(event)`, e lo usa sia il
+  riquadro della home sia la riga della pagina delle gare. *«Il box deve essere identico»*, ed è
+  identico perché è lo stesso.
+- **La carta delle gare non ha più il `th:if`**: con zero gare segnate spariva, e con lei sparirebbe
+  adesso l'unico modo di aggiungerne una — cioè si toglierebbe di mezzo esattamente a chi ne ha
+  bisogno. La condizione è scesa sull'elenco.
+- **Tutti i ritorni** — salvataggio, correzione, eliminazione — atterrano sulla carta delle gare. Il
+  verso si è invertito: quella pagina è la regola e la home l'eccezione da nominare, perché la X
+  della riga è l'unico comando rimasto lì.
+
+### I nomi
+
+`event.open` diventa *«Aggiungi una gara, evento o obiettivo»* e la voce del cassetto *«Gare, eventi
+e obiettivi»*. **Ho rinominato anche il titolo della pagina**, che non era chiesto: una voce di menu
+e la pagina che apre devono dire la stessa cosa, o si leggono come due posti diversi.
+
+### La trappola in cui sono cascato, di nuovo
+
+La prova nuova rende la riga e controlla che il modulo ci sia quando si corregge e non ci sia
+altrimenti. La prima stesura cercava `event-edit`, e **`week-next-event-edit` — la voce «Modifica»
+della riga — contiene quella stessa stringa**: il controllo sulla presenza era verde senza modulo, e
+quello sull'assenza non poteva essere verde mai. Due asserzioni, tutte e due bugiarde, e la seconda
+è andata rossa sul codice giusto — che è l'unico motivo per cui me ne sono accorto. Adesso cercano
+`class="event-edit"` e `data-event-form`.
+
+È **la stessa trappola** del `nav.plan` dentro a `landing.nav.plans`, scritta in `CLAUDE.md` da
+prima di stasera. Un identificatore cercato dentro a del testo vuole un confine da tutte e due le
+parti, sempre.
+
+### Come l'ho verificato
+
+Rendendo, non leggendo: il pezzo nuovo è una chiamata a un frammento **con parametri** dentro a un
+`th:block` condizionale, e lì ci sono due modi di sbagliare che un `contains` non vede — un'
+espressione non valida tronca la pagina con stato 200, e un `th:if` messo sullo stesso tag del
+`th:replace` non decide niente, perché l'inserimento vale 100 e la condizione 300. La prova rende la
+riga nei due casi e guarda cosa esce.

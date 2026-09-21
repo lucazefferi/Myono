@@ -91,12 +91,16 @@ class MoreDatesOnTheCalendarTest {
         String strip = withoutMarkupComments(read(STRIP));
 
         assertThat(strip).contains("th:fragment=\"eventRow(event, from)\"");
+        // Il secondo parametro dice DA DOVE si sta premendo, cosi' togliendo una data si torna dove
+        // si era. Sulla home e' 'dashboard' - era null finche' la home era anche il posto in cui
+        // quelle date si scrivevano; adesso il modulo sta su "Gare, eventi e obiettivi" e la home
+        // e' diventata l'eccezione da nominare.
         assertThat(strip)
                 .as("la prima")
-                .contains("~{fragments/week-strip :: eventRow(${nextEvent}, null)}");
+                .contains("~{fragments/week-strip :: eventRow(${nextEvent}, 'dashboard')}");
         assertThat(strip)
                 .as("e tutte le altre")
-                .contains("~{fragments/week-strip :: eventRow(${event}, null)}");
+                .contains("~{fragments/week-strip :: eventRow(${event}, 'dashboard')}");
     }
 
     /**

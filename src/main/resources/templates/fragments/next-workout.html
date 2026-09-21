@@ -147,7 +147,27 @@
     */-->
     <div class="next-commands">
         <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
-        <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
+        <!--/*
+          ---------- un collegamento, non il modulo ----------
+
+          "Ora apre il form in homepage e non va bene, deve rimandare alla sezione dedicata."
+
+          Qui c'era il riquadro intero: si apriva in posto, con l'elenco delle date segnate e due
+          moduli dentro. Sulla home e' una schermata dentro una schermata - e la stessa cosa,
+          disegnata meglio, esiste gia' su "Gare, eventi e obiettivi", dove ci sono anche i piani
+          che da quelle date nascono.
+
+          Porta ?aggiungi, cosi' di la' il riquadro e' gia' aperto sul modulo: mandare qualcuno su
+          una pagina dove deve ritrovare e ripremere il comando che ha appena premuto e' un tocco
+          di cerimonia al posto di un'azione.
+
+          Stessa riga di prima a vedersi - il cerchio col piu' e la scritta - perche' cambia dove
+          porta, non cos'e'.
+        */-->
+        <a class="manual-entry manual-entry-open" th:href="@{/programma(aggiungi=true)} + '#evento'">
+            <span class="manual-entry-plus" aria-hidden="true">+</span>
+            <span th:text="#{event.open}">Add a race, an event or a goal</span>
+        </a>
     </div>
 </section>
 

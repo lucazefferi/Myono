@@ -25,7 +25,8 @@
 <!--/* Riaperto quando c'e' una risposta da leggere: il salvataggio appena fatto dentro a un riquadro
      chiuso e' un salvataggio che non e' successo, per chi guarda. */-->
 <details th:fragment="athleteEvents" id="evento" class="manual-entry event-entry"
-         th:attr="open=${eventSaved != null or eventError != null or eventEditing != null}
+         th:attr="open=${eventSaved != null or eventError != null or eventEditing != null
+                          or eventAdding != null}
                   ? 'open' : null">
     <summary class="manual-entry-open">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
@@ -117,78 +118,10 @@
                   evento" - e allora la riga da aprire e' quella che il controller ha messo nel
                   modello.
                 */-->
-                <details class="event-edit"
-                         th:attr="open=${eventEditing != null and eventEditing.toString() == event.id().toString()}
-                                  ? 'open' : null">
-                    <summary th:text="#{event.edit}">Change</summary>
-
-                    <form th:action="@{'/events/' + ${event.id()}}" method="post"
-                          class="manual-entry-form" data-event-form
-                          th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}">
-                        <label th:for="'edit-day-' + ${event.id()}"
-                               th:text="#{event.field.day}">The day</label>
-                        <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
-                               th:value="${event.eventOn()}" required>
-
-                        <label th:for="'edit-kind-' + ${event.id()}"
-                               th:text="#{event.field.kind}">What is it</label>
-                        <select name="kind" th:id="'edit-kind-' + ${event.id()}" required data-event-kind>
-                            <option th:each="kind : ${T(app.hybrx.model.EventKind).values()}"
-                                    th:value="${kind.name()}"
-                                    th:selected="${kind.name() == event.kind().name()}"
-                                    th:text="#{'event.kind.' + ${kind.messageSuffix()}}">Race</option>
-                        </select>
-
-
-                        <!--/*
-                          LA DISCIPLINA, e solo dove il tipo ne ha una. "Aggiungi un menu solo per gara test e
-                          rientro per selezionare la disciplina cosi' che appaia l'icona nella settimana rapida":
-                          e' il "solo" la parte che conta - obbligare una disciplina su un'operazione al menisco
-                          vorrebbe dire inventarne una, e quella finirebbe disegnata nella striscia come se ci
-                          fosse da allenarsi.
-
-                          SEMPRE NEL MARKUP, mai creata da uno script. app.js la nasconde quando il tipo scelto
-                          non ne ha una, ma senza script resta visibile e funziona: il server ignora la
-                          disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo' salvarsi.
-                          E' la stessa regola dei campi del modulo obiettivi - un campo che esiste solo con lo
-                          script e' un campo che non esiste.
-                        */-->
-                        <div data-event-sport>
-                            <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
-                            <select name="sport" th:id="${idPrefix} + 'sport'">
-                                <option value="" th:text="#{event.sport.none}">Not one in particular</option>
-                                <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
-                                                    th:value="${s.name()}"
-                                                    th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
-                                                    th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
-                            </select>
-                        </div>
-
-                        <label th:for="'edit-title-' + ${event.id()}"
-                               th:text="#{event.field.title}">What do you call it</label>
-                        <input name="title" type="text" maxlength="120" required autocomplete="off"
-                               th:id="'edit-title-' + ${event.id()}" th:value="${event.title()}">
-
-                        <label th:for="'edit-note-' + ${event.id()}"
-                               th:text="#{event.field.note}">Anything to add?</label>
-                        <textarea name="note" rows="2" maxlength="300"
-                                  th:id="'edit-note-' + ${event.id()}"
-                                  th:text="${event.note()}"></textarea>
-
-                        <button class="btn btn-secondary" type="submit"
-                                th:text="#{event.save}">Save</button>
-                    </form>
-
-                    <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data
-                         tolta per sbaglio si riscrive a mano, ma la si riscrive dopo essersi
-                         accorti, e di una riga sparita da un elenco ci si accorge tardi. */-->
-                    <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
-                          th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
-                          class="event-drop">
-                        <button class="link-button" type="submit"
-                                th:text="#{event.remove}">Remove</button>
-                    </form>
-                </details>
+                <!--/* Il modulo di correzione sta in fondo a questo file, come frammento: lo
+                     usa anche il riquadro della gara su "Gare, eventi e obiettivi", e due copie
+                     dello stesso modulo sono due punti in cui aggiungere un campo. */-->
+                <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event})}"></th:block>
             </li>
         </ul>
 
@@ -215,8 +148,11 @@
           niente. E non si apre correggendo una data (eventEditing): quel modulo e' un altro, ed e'
           gia' aperto piu' su.
         */-->
+        <!--/* Aperto anche quando si arriva dalla home con ?aggiungi: li' il comando e' stato gia'
+             premuto una volta, e chiedere di premerlo di nuovo qui e' cerimonia. */-->
         <details class="event-add card-fold"
-                 th:attr="open=${eventError != null and eventEditing == null} ? 'open' : null">
+                 th:attr="open=${(eventError != null and eventEditing == null) or eventAdding != null}
+                          ? 'open' : null">
             <summary>
                 <span th:text="#{event.add.open}">Add a goal</span>
                 <span class="session-detail-mark" aria-hidden="true"></span>
@@ -286,5 +222,93 @@
     </div>
 </details>
 
+
+<!--/*
+  ---------- il modulo che corregge una data segnata ----------
+
+  Un frammento e non due copie: lo apre il riquadro qui sopra e lo apre il riquadro della gara
+  sulla pagina "Gare, eventi e obiettivi" - "il box deve essere identico", ed e' identico
+  perche' e' lo stesso.
+
+  FUORI DA OGNI <main>: un th:fragment con parametri dentro al <main> che una pagina consegna al
+  layout viene reso li' dov'e' con i parametri nudi, e la pagina si tronca con stato 200. Qui
+  siamo in un file di frammenti e <main> non c'e', ma la regola e' la stessa e vale scriverla
+  dove qualcuno potrebbe spostarlo.
+
+  Si apre da se' quando si arriva dalla riga da correggere: "anche toccando dal calendario del
+  mese deve aprirmi un form per modificare o cancellare un evento".
+*/-->
+<details th:fragment="eventEdit(event)" class="event-edit"
+         th:attr="open=${eventEditing != null and eventEditing.toString() == event.id().toString()}
+                  ? 'open' : null">
+                    <summary th:text="#{event.edit}">Change</summary>
+
+                    <form th:action="@{'/events/' + ${event.id()}}" method="post"
+                          class="manual-entry-form" data-event-form
+                          th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}">
+                        <label th:for="'edit-day-' + ${event.id()}"
+                               th:text="#{event.field.day}">The day</label>
+                        <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
+                               th:value="${event.eventOn()}" required>
+
+                        <label th:for="'edit-kind-' + ${event.id()}"
+                               th:text="#{event.field.kind}">What is it</label>
+                        <select name="kind" th:id="'edit-kind-' + ${event.id()}" required data-event-kind>
+                            <option th:each="kind : ${T(app.hybrx.model.EventKind).values()}"
+                                    th:value="${kind.name()}"
+                                    th:selected="${kind.name() == event.kind().name()}"
+                                    th:text="#{'event.kind.' + ${kind.messageSuffix()}}">Race</option>
+                        </select>
+
+
+                        <!--/*
+                          LA DISCIPLINA, e solo dove il tipo ne ha una. "Aggiungi un menu solo per gara test e
+                          rientro per selezionare la disciplina cosi' che appaia l'icona nella settimana rapida":
+                          e' il "solo" la parte che conta - obbligare una disciplina su un'operazione al menisco
+                          vorrebbe dire inventarne una, e quella finirebbe disegnata nella striscia come se ci
+                          fosse da allenarsi.
+
+                          SEMPRE NEL MARKUP, mai creata da uno script. app.js la nasconde quando il tipo scelto
+                          non ne ha una, ma senza script resta visibile e funziona: il server ignora la
+                          disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo' salvarsi.
+                          E' la stessa regola dei campi del modulo obiettivi - un campo che esiste solo con lo
+                          script e' un campo che non esiste.
+                        */-->
+                        <div data-event-sport>
+                            <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
+                            <select name="sport" th:id="${idPrefix} + 'sport'">
+                                <option value="" th:text="#{event.sport.none}">Not one in particular</option>
+                                <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
+                                                    th:value="${s.name()}"
+                                                    th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
+                                                    th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
+                            </select>
+                        </div>
+
+                        <label th:for="'edit-title-' + ${event.id()}"
+                               th:text="#{event.field.title}">What do you call it</label>
+                        <input name="title" type="text" maxlength="120" required autocomplete="off"
+                               th:id="'edit-title-' + ${event.id()}" th:value="${event.title()}">
+
+                        <label th:for="'edit-note-' + ${event.id()}"
+                               th:text="#{event.field.note}">Anything to add?</label>
+                        <textarea name="note" rows="2" maxlength="300"
+                                  th:id="'edit-note-' + ${event.id()}"
+                                  th:text="${event.note()}"></textarea>
+
+                        <button class="btn btn-secondary" type="submit"
+                                th:text="#{event.save}">Save</button>
+                    </form>
+
+                    <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data
+                         tolta per sbaglio si riscrive a mano, ma la si riscrive dopo essersi
+                         accorti, e di una riga sparita da un elenco ci si accorge tardi. */-->
+                    <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
+                          th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
+                          class="event-drop">
+                        <button class="link-button" type="submit"
+                                th:text="#{event.remove}">Remove</button>
+                    </form>
+                </details>
 </body>
 </html>

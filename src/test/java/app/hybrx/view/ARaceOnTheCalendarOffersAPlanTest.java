@@ -75,11 +75,17 @@ class ARaceOnTheCalendarOffersAPlanTest {
         int adds = controller.indexOf("public String add(");
         String writing = controller.substring(adds, controller.indexOf("public String edit("));
 
+        // Il ritorno adesso e' la carta delle gare - "ora apre il form in homepage e non va bene,
+        // deve rimandare alla sezione dedicata" - cioe' il riquadro che si e' appena usato. Quello
+        // che questa prova sorveglia non e' cambiato: si torna DOVE SI ERA, e non si finisce sul
+        // costruttore del piano, che e' il dirottamento. A distinguerli e' il parametro: e'
+        // ?evento=<id> ad aprire il modulo del programma sulla gara appena segnata, ed e' l'offerta
+        // a portarlo, non il salvataggio.
         assertThat(writing)
-                .as("dopo aver segnato una data si torna al calendario, sempre")
-                .contains("return \"redirect:/dashboard#evento\";")
+                .as("dopo aver segnato una data si torna al riquadro che la elenca, sempre")
+                .contains("return \"redirect:/programma#gare\";")
                 .as("e non si viene spediti sul modulo del programma")
-                .doesNotContain("redirect:/programma");
+                .doesNotContain("evento=");
     }
 
     @Test

@@ -120,7 +120,7 @@ class TheDatesTheyMarkedTest {
 
         assertThat(html)
                 .as("il comando, con le parole con cui è stato chiesto")
-                .contains("Aggiungi una gara o un evento");
+                .contains("Aggiungi una gara, evento o obiettivo");
         assertThat(html)
                 .as("il calendario, che è il modo in cui si sceglie la data")
                 .contains("type=\"date\"");
@@ -162,29 +162,42 @@ class TheDatesTheyMarkedTest {
         String html = render(List.of());
 
         assertThat(html).doesNotContain("event-list");
-        assertThat(html).contains("Aggiungi una gara o un evento");
+        assertThat(html).contains("Aggiungi una gara, evento o obiettivo");
     }
 
     /**
-     * Sta dove è stato chiesto: sotto l'inserimento manuale.
+     * Sulla home resta <b>un collegamento</b>, e sta dove stava il riquadro: sotto l'inserimento
+     * manuale.
      *
      * <p>Tutti e due si sono spostati dentro la carta della settimana — <i>"questi due comandi
-     * inglobali dentro al box programma settimanale, in due mini box da una riga"</i> — quindi si
-     * guarda là. L'ordine fra loro è la cosa che non è cambiata, ed è quella che questa prova tiene
-     * ferma: uno riguarda un allenamento che c'è stato, l'altro una data verso cui l'allenamento
-     * punta, e il secondo è stato chiesto <i>"sotto a aggiungi allenamento manualmente"</i>.
+     * inglobali dentro al box programma settimanale, in due mini box da una riga"</i> — e l'ordine
+     * fra loro è la cosa che non cambia: uno riguarda un allenamento che c'è stato, l'altro una
+     * data verso cui l'allenamento punta, e il secondo è stato chiesto <i>"sotto a aggiungi
+     * allenamento manualmente"</i>.
+     *
+     * <p><b>Quello che è cambiato è cosa fa.</b> Apriva il modulo lì — <i>"ora apre il form in
+     * homepage e non va bene, deve rimandare alla sezione dedicata"</i> — e adesso porta su «Gare,
+     * eventi e obiettivi», con {@code ?aggiungi} perché di là il riquadro sia già aperto: mandare
+     * qualcuno su una pagina dove deve ripremere il comando appena premuto è cerimonia al posto di
+     * un'azione.
      */
     @Test
-    @DisplayName("il riquadro sta sotto \"inserisci attività manualmente\"")
-    void itSitsUnderTheManualEntry() throws IOException {
+    @DisplayName("sulla home c'e' un collegamento alla sezione dedicata, sotto l'inserimento manuale")
+    void theHomeLinksToTheDedicatedSection() throws IOException {
         String page = read(WEEK_CARD);
 
         int manual = page.indexOf("~{fragments/manual-activity :: manualActivity}");
-        int events = page.indexOf("~{fragments/athlete-events :: athleteEvents}");
+        int events = page.indexOf("@{/programma(aggiungi=true)}");
 
         assertThat(manual).as("l'inserimento manuale c'è").isGreaterThan(-1);
-        assertThat(events).as("e il riquadro delle date anche").isGreaterThan(-1);
+        assertThat(events).as("e il collegamento alle date anche").isGreaterThan(-1);
         assertThat(events).as("sotto, non sopra").isGreaterThan(manual);
+        assertThat(page)
+                .as("e il modulo NON si apre piu' qui: e' la richiesta, alla lettera")
+                .doesNotContain("~{fragments/athlete-events :: athleteEvents}");
+        assertThat(read(Path.of("src/main/resources/templates/training/programme.html")))
+                .as("sta sulla pagina che porta il suo nome")
+                .contains("~{fragments/athlete-events :: athleteEvents}");
     }
 
     /**
@@ -412,6 +425,54 @@ class TheDatesTheyMarkedTest {
                 .map(day -> new WeekAtAGlance.Day(day, List.of(), WeekAtAGlance.State.AHEAD))
                 .toList())
                 .withEvents(List.of(marked));
+    }
+
+
+    /**
+     * <b>«Modifica» porta il suo modulo con sé</b>, e questa prova lo <em>rende</em>.
+     *
+     * <p><i>«Quando clicco modifica deve aprirmi la schermata "gare e obiettivi".»</i> Il riquadro
+     * della gara è un collegamento a {@code /events?edit=<id>}, che adesso atterra sulla pagina
+     * delle gare: lì il modulo non sta più dentro a un elenco, ce lo porta la riga stessa.
+     *
+     * <p>Renderlo e non leggerlo, perché il pezzo nuovo è una <b>chiamata a un frammento con
+     * parametri</b> dentro a un {@code th:block} condizionale — e lì ci sono due modi di sbagliare
+     * che un {@code contains} non vede: un'espressione non valida tronca la pagina con stato 200, e
+     * il {@code th:if} messo sullo stesso tag del {@code th:replace} non decide niente, perché
+     * l'inserimento vale 100 e la condizione 300.
+     */
+    @Test
+    @DisplayName("la riga della gara porta il modulo di correzione, e si rende")
+    void theRaceRowCarriesItsEditForm() {
+        AthleteEventView race = event(TODAY.plusDays(23), EventKind.RACE, "Mezza di Verona");
+
+        String conCorrezione = render("fragments/week-strip", "eventRow", context -> {
+            context.setVariable("event", race);
+            context.setVariable("from", "programma");
+            context.setVariable("eventEditing", race.id());
+            context.setVariable("today", TODAY);
+        });
+        // La classe INTERA fra virgolette, e non il nome nudo: "event-edit" sta dentro a
+        // "week-next-event-edit", che e' la voce «Modifica» della riga - quindi un contains
+        // secco era verde anche senza modulo, e il controllo sull'assenza qui sotto era verde
+        // comunque. Preso in pieno scrivendo questo file, ed e' la trappola scritta in CLAUDE.md.
+        assertThat(conCorrezione)
+                .as("il modulo c'e', ed e' aperto sulla gara che si sta correggendo")
+                .contains("class=\"event-edit\"")
+                .contains("data-event-form")
+                .contains("type=\"date\"");
+
+        String senza = render("fragments/week-strip", "eventRow", context -> {
+            context.setVariable("event", race);
+            context.setVariable("from", "programma");
+            context.setVariable("eventEditing", null);
+            context.setVariable("today", TODAY);
+        });
+        assertThat(senza)
+                .as("e senza nessuna riga da correggere non c'e': e' la condizione a decidere,"
+                        + " che sullo stesso tag del th:replace non deciderebbe niente")
+                .doesNotContain("class=\"event-edit\"")
+                .doesNotContain("data-event-form");
     }
 
     /**

@@ -62,7 +62,23 @@
       E porta al modulo di correzione: e' anche il modo di togliere una gara doppia, che e' quello
       che succede aprendo due volte lo stesso piano con lo stesso nome.
     */-->
-    <section class="card programme-races" id="gare" th:if="${races != null and !races.isEmpty()}">
+    <!--/*
+      ---------- LA carta delle gare: si guardano, si correggono e se ne aggiunge una, tutto qui ----------
+
+      "Quando clicco modifica o aggiungi una gara o un evento deve aprirmi la schermata «gare e
+      obiettivi»."
+
+      Il modulo stava sulla home, dentro a un riquadro che si apriva in posto. Adesso e' qui, che e'
+      la pagina che porta il suo nome, e sulla home resta un collegamento. Una cosa sola in un posto
+      solo: prima la stessa gara si correggeva in due schermate diverse a seconda di dove la si era
+      incontrata.
+
+      SENZA th:if SULLA SEZIONE, e prima ce l'aveva: con zero gare segnate la carta spariva, e con
+      lei sparirebbe adesso anche l'unico modo di aggiungerne una - cioe' la carta si toglierebbe di
+      mezzo esattamente a chi ne ha bisogno. La condizione e' scesa sull'elenco, che e' la parte che
+      davvero puo' non avere niente da dire.
+    */-->
+    <section class="card programme-races" id="gare">
         <div class="card-head">
             <div class="card-title-row">
                 <h2 class="card-h" th:text="#{programme.races.heading}">Races you have marked</h2>
@@ -86,11 +102,16 @@
           Resta solo il "da dove": "programma" e non un indirizzo, cosi' chi sta facendo pulizia in
           questo elenco ci torna dentro invece di atterrare sulla home.
         */-->
-        <ul class="programme-race-list">
+        <ul class="programme-race-list" th:if="${races != null and !races.isEmpty()}">
             <li class="programme-race-row" th:each="race : ${races}">
                 <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'programma')}"></th:block>
             </li>
         </ul>
+
+        <!--/* Il riquadro che aggiunge una data, arrivato dalla home. L'elenco che porta dentro
+             resta vuoto qui - "athleteEvents" non sta nel modello di questa pagina - quindi non
+             raddoppia le righe qui sopra: di suo mostra il modulo e basta. */-->
+        <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
     </section>
 
     <!--/*

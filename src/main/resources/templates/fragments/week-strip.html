@@ -214,7 +214,7 @@
                           : #lists.size(upcomingEvents) > 1
                             ? upcomingEvents.subList(1, #lists.size(upcomingEvents)) : null}">
 
-    <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent}, null)}"></th:block>
+    <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent}, 'dashboard')}"></th:block>
 
     <!--/* th:if sul <details> e th:each su quello dentro, e il th:replace piu' in giu' ancora: un
          th:replace vale 100 e un th:each 200, quindi sullo stesso tag il frammento verrebbe incluso
@@ -228,7 +228,7 @@
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <th:block th:each="event : ${rest}">
-            <th:block th:replace="~{fragments/week-strip :: eventRow(${event}, null)}"></th:block>
+            <th:block th:replace="~{fragments/week-strip :: eventRow(${event}, 'dashboard')}"></th:block>
         </th:block>
     </details>
 
@@ -430,6 +430,24 @@
             <span class="orb-x-mark" aria-hidden="true">&times;</span>
         </button>
     </form>
+
+    <!--/*
+      ---------- e "Modifica" apre il modulo QUI SOTTO ----------
+
+      "Quando clicco modifica deve aprirmi la schermata «gare e obiettivi»."
+
+      Il riquadro e' un collegamento a /events?edit=<id>, che adesso atterra sulla pagina delle
+      gare invece che sulla home: li' il modulo non c'e' piu'. Quindi lo porta con se' la riga
+      stessa, attaccato alla gara di cui parla - che e' anche il modo in cui non c'e' da chiedersi
+      quale delle tre "COME LA CHIAMI?" appartenga a quale.
+
+      Il th:if sta su un th:block INTORNO e non sullo stesso tag del th:replace: sullo stesso tag
+      l'inserimento vale 100 e la condizione 300, quindi il frammento si renderebbe comunque e la
+      condizione non deciderebbe niente. E' la prima trappola scritta in CLAUDE.md.
+    */-->
+    <th:block th:if="${eventEditing != null and eventEditing.toString() == event.id().toString()}">
+        <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event})}"></th:block>
+    </th:block>
 </div>
 
 <ul class="week-strip" th:fragment="days(week)">

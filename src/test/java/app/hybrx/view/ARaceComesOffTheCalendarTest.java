@@ -159,10 +159,13 @@ class ARaceComesOffTheCalendarTest {
 
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
+        // Il verso si e' invertito, ed e' il seguito di "ora apre il form in homepage e non va bene,
+        // deve rimandare alla sezione dedicata": la pagina delle gare e' la regola e la home
+        // l'eccezione, perche' la X della home e' l'unico comando rimasto li'.
         assertThat(controller)
-                .contains("\"programma\".equals(from) ? \"redirect:/programma#gare\"")
-                .as("e il ripiego resta il riquadro in fondo alla home")
-                .contains(": \"redirect:/dashboard#evento\"");
+                .contains("\"dashboard\".equals(from) ? \"redirect:/dashboard\"")
+                .as("e il ripiego e' la pagina che quelle date le possiede")
+                .contains(": \"redirect:/programma#gare\"");
         assertThat(controller)
                 .as("mai un indirizzo preso dalla richiesta")
                 .doesNotContain("\"redirect:\" + from");

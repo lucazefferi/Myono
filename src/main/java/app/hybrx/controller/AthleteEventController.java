@@ -60,7 +60,7 @@ public class AthleteEventController {
 
         if (saved.isEmpty()) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
-            return "redirect:/dashboard#evento";
+            return "redirect:/programma#gare";
         }
 
         redirect.addFlashAttribute("eventSaved", true);
@@ -82,7 +82,7 @@ public class AthleteEventController {
             redirect.addFlashAttribute("programmeOffer", saved.get());
             redirect.addFlashAttribute("programmeOfferTitle", title.trim());
         }
-        return "redirect:/dashboard#evento";
+        return "redirect:/programma#gare";
     }
 
     /**
@@ -112,7 +112,7 @@ public class AthleteEventController {
         if (!saved) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
         }
-        return "redirect:/dashboard#evento";
+        return "redirect:/programma#gare";
     }
 
     /**
@@ -138,7 +138,7 @@ public class AthleteEventController {
           L'ancora e' quella dell'elenco, non la cima: "quando elimino qualcosa non deve riportarmi
           in cima alla schermata", e tutti e due gli elenchi stanno in fondo a una pagina lunga.
         */
-        return "programma".equals(from) ? "redirect:/programma#gare" : "redirect:/dashboard#evento";
+        return "dashboard".equals(from) ? "redirect:/dashboard" : "redirect:/programma#gare";
     }
 
     /**
@@ -162,8 +162,9 @@ public class AthleteEventController {
     /**
      * La home con una data aperta in correzione.
      *
-     * <p>Non una pagina sua: il riquadro che le elenca sta sulla home, e una data si corregge dov'è
-     * scritta. Ci si arriva da una casella del calendario del mese — <i>"anche toccando dal
+     * <p><b>Atterra su «Gare, eventi e obiettivi»</b>, che è la pagina dedicata. Atterrava sulla
+     * home, perché lì stava il modulo; è stato tolto di là — <i>"ora apre il form in homepage e non
+     * va bene, deve rimandare alla sezione dedicata"</i> — e adesso la riga si apre di qua. Ci si arriva da una casella del calendario del mese — <i>"anche toccando dal
      * calendario del mese deve aprirmi un form per modificare o cancellare un evento"</i> — e
      * l'unica cosa che serve è dire alla home quale riga aprire.
      *
@@ -175,6 +176,6 @@ public class AthleteEventController {
         if (edit != null) {
             redirect.addFlashAttribute("eventEditing", edit);
         }
-        return "redirect:/dashboard#evento";
+        return "redirect:/programma#gare";
     }
 }

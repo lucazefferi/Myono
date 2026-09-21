@@ -78,7 +78,7 @@ class ProgrammeArrivesFilledInTest {
 
         Model model = new ExtendedModelMap();
         new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, words)
-                .page(null, evento, null, model);
+                .page(null, evento, null, null, model);
         return model;
     }
 
