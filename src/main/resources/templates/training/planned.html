@@ -197,37 +197,6 @@
           leggono senza pensarci; "fra tre settimane" e' un conto da rifare ogni volta, quindi da li'
           in poi parlano le date - che non si sbagliano. Stessa divisione della striscia della home.
         */-->
-        <div class="agenda-week-nav">
-            <a class="week-nav week-nav-prev"
-               th:classappend="${agendaWeekOffset <= agendaWeekFirst} ? 'is-spent' : ''"
-               th:href="${agendaWeekOffset <= agendaWeekFirst} ? null
-                        : @{/planned(settimana=${agendaWeekOffset - 1})} + '#settimana'"
-               th:attr="aria-label=#{week.previous},aria-disabled=${agendaWeekOffset <= agendaWeekFirst}">&#8249;</a>
-
-            <p class="agenda-week-when"
-               th:classappend="${agendaWeekOffset == 0} ? 'agenda-week-now' : ''">
-                <span class="agenda-week-name" th:switch="${agendaWeekOffset}">
-                    <span th:case="0" th:text="#{week.when.this}">This week</span>
-                    <span th:case="-1" th:text="#{week.when.last}">Last week</span>
-                    <span th:case="1" th:text="#{week.when.next}">Next week</span>
-                    <span th:case="*" th:text="${agendaWeekRange}">5 – 12 ottobre</span>
-                </span>
-                <!--/* Le date anche quando c'e' il nome, perche' il nome da solo si puo' leggere di
-                     sfuggita e scambiare: e' successo a chi questa applicazione la costruisce, sulla
-                     striscia della home, e la seconda riga e' la correzione di allora. Non sulle
-                     settimane lontane, dove il nome E' gia' l'intervallo. */-->
-                <span class="agenda-week-range"
-                      th:if="${agendaWeekOffset >= -1 and agendaWeekOffset <= 1}"
-                      th:text="${agendaWeekRange}">5 – 12 ottobre</span>
-            </p>
-
-            <a class="week-nav week-nav-next"
-               th:classappend="${agendaWeekOffset >= agendaWeekLast} ? 'is-spent' : ''"
-               th:href="${agendaWeekOffset >= agendaWeekLast} ? null
-                        : @{/planned(settimana=${agendaWeekOffset + 1})} + '#settimana'"
-               th:attr="aria-label=#{week.next},aria-disabled=${agendaWeekOffset >= agendaWeekLast}">&#8250;</a>
-        </div>
-
         <p class="muted agenda-hint" th:text="#{planned.week.hint}">
             Touch and drag the icons to move a session to another day.
         </p>
@@ -255,13 +224,73 @@
           della settimana appena fatta. Adesso un giorno passato c'e' e non mostra il PROGRAMMA:
           mostra cosa e' successo, con le stesse sagome della home. Vedi PlannedSessionService.week.
         */-->
+        <!--/*
+          ---------- il carosello delle settimane ----------
+
+          "Ora scorrendo da una settimana all'altra si ricarica la pagina dall'inizio, non deve
+          essere cosi': deve scorrere la prossima settimana senza soluzione di continuita', con la
+          settimana che si muove animata come quando la sposti col dito."
+
+          IL GESTO LO FA IL BROWSER. La pista scorre in orizzontale con scroll-snap: il dito
+          trascina, la settimana segue, l'inerzia e il rimbalzo sono quelli del sistema. E' lo stesso
+          meccanismo della striscia della home e del calendario del mese qui sotto - una pista sola
+          in app.js per tutti e tre, quindi non ci sono tre scorrimenti da tenere d'accordo.
+
+          C'ERA UN'OBIEZIONE ED E' STATA DECISA. Su questa carta il trascinamento orizzontale ha gia'
+          un significato - sposta una seduta di giorno - quindi i due gesti condividono il dito. La
+          differenza la fa da dove parte: partendo da un cerchio si sposta la seduta (il
+          trascinamento se lo prende lui), partendo da qualunque altro punto scorre la settimana.
+
+          IL NOME DELLA SETTIMANA STA DENTRO AL PANNELLO, non sopra alla pista: cosi' scorre insieme
+          alle sue colonne e nessuno script deve tenerlo aggiornato. E' la stessa scelta della home,
+          dove fuori dal pannello resterebbe fermo su "questa settimana" mentre sotto scorrono altri
+          sette giorni.
+
+          TRE PANNELLI E NON DODICI: quello che si scorre col dito dev'essere gia' in pagina, e
+          dodici settimane di sedute sarebbero dodici letture per un'apertura di pagina. Le frecce
+          sono collegamenti veri e oltre il terzo pannello ricaricano - e' il confine dove lo
+          scorrimento continuo finisce, ed e' l'unico punto in cui si vede un caricamento.
+        */-->
+        <div class="week-carousel agenda-week-carousel">
+            <a class="week-nav week-nav-prev"
+               th:classappend="${agendaWeekOffset <= agendaWeekFirst} ? 'is-spent' : ''"
+               th:href="${agendaWeekOffset <= agendaWeekFirst} ? null
+                        : @{/planned(settimana=${agendaWeekOffset - 1})} + '#settimana'"
+               data-week-step="-1"
+               th:attr="aria-label=#{week.previous},aria-disabled=${agendaWeekOffset <= agendaWeekFirst}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
+
+        <div class="week-track agenda-week-track" data-week-track>
+        <!--/* "sette" e non "week": ${week} e' il nome di un parametro di frammento altrove in
+             questa pagina, e una variabile di ciclo che lo copre e' un'espressione che arriva
+             nulla - la pagina si fermerebbe a meta' con stato 200. */-->
+        <section class="week-panel agenda-week-panel" th:each="sette : ${agendaWeeks}"
+                 th:classappend="${sette.offset() == agendaWeekOffset} ? 'week-panel-here' : ''"
+                 th:attr="data-week-offset=${sette.offset()}">
+
+            <p class="agenda-week-when"
+               th:classappend="${sette.offset() == 0} ? 'agenda-week-now' : ''">
+                <span class="agenda-week-name" th:switch="${sette.offset()}">
+                    <span th:case="0" th:text="#{week.when.this}">This week</span>
+                    <span th:case="-1" th:text="#{week.when.last}">Last week</span>
+                    <span th:case="1" th:text="#{week.when.next}">Next week</span>
+                    <span th:case="*" th:text="${agendaWeekRanges.get(sette.offset())}">5 – 12 ottobre</span>
+                </span>
+                <!--/* Le date anche quando c'e' il nome, perche' il nome da solo si puo' leggere di
+                     sfuggita e scambiare: e' successo a chi questa applicazione la costruisce, sulla
+                     striscia della home, e la seconda riga e' la correzione di allora. Non sulle
+                     settimane lontane, dove il nome E' gia' l'intervallo. */-->
+                <span class="agenda-week-range"
+                      th:if="${sette.offset() >= -1 and sette.offset() <= 1}"
+                      th:text="${agendaWeekRanges.get(sette.offset())}">5 – 12 ottobre</span>
+            </p>
+
         <ul class="agenda-week">
             <!--/*
               Un th:block itera senza emettere un tag suo, quindi le <li> qui sotto restano figlie
               dirette della griglia - che con un tag di troppo in mezzo avrebbe una colonna che non
               e' un giorno.
             */-->
-            <th:block th:each="slot : ${agendaWeek}">
+            <th:block th:each="slot : ${sette.days()}">
 
             <li class="agenda-day"
                 th:classappend="(${slot.isFree()} ? 'agenda-day-free ' : '')
@@ -480,6 +509,16 @@
             </li>
             </th:block>
         </ul>
+        </section>
+        </div>
+
+            <a class="week-nav week-nav-next"
+               th:classappend="${agendaWeekOffset >= agendaWeekLast} ? 'is-spent' : ''"
+               th:href="${agendaWeekOffset >= agendaWeekLast} ? null
+                        : @{/planned(settimana=${agendaWeekOffset + 1})} + '#settimana'"
+               data-week-step="1"
+               th:attr="aria-label=#{week.next},aria-disabled=${agendaWeekOffset >= agendaWeekLast}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
+        </div>
 
         <!--/*
           ---------- gli allenamenti registrati di questa settimana ----------
@@ -583,7 +622,18 @@
             <!--/* Nessun pannello per i giorni passati: la loro colonna non ha piu' il cerchio che
                  lo apre - mostra il consuntivo - e una scheda senza etichetta e' markup che nessuno
                  puo' raggiungere. */-->
-            <th:block th:each="slot : ${agendaWeek}">
+            <!--/* Per tutte e tre le settimane in pagina e non solo per quella al centro:
+                 scorrendo col dito si arriva su un'altra settimana, e il cerchio che si tocca li'
+                 deve aprire la sua scheda. I radio hanno lo stesso nome in tutto il documento,
+                 quindi restano mutuamente esclusivi anche fra settimane diverse - se ne apre una
+                 sola, che e' la regola di prima e non cambia.
+
+                 La tendina "sposta a" prende i giorni della SUA settimana ("sette"), non di quella
+                 al centro: una seduta della settimana prossima spostata su un giorno di questa e'
+                 uno spostamento che il server rifiuta, e offrirlo sarebbe un difetto sullo
+                 schermo. */-->
+            <th:block th:each="sette : ${agendaWeeks}">
+            <th:block th:each="slot : ${sette.days()}">
             <th:block th:unless="${slot.isPast(today)}">
             <th:block th:each="booked : ${slot.sessions()}">
 
@@ -679,7 +729,7 @@
                             th:attr="form='move-' + ${booked.id()}">
                         <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
                              una scelta che non si puo' prendere e' un difetto sullo schermo. */-->
-                        <option th:each="choice : ${agendaWeek}"
+                        <option th:each="choice : ${sette.days()}"
                                 th:unless="${choice.isPast(today)}"
                                 th:value="${choice.day()}"
                                 th:selected="${choice.day().equals(booked.plannedOn())}"
@@ -735,6 +785,7 @@
             </th:block>
             </th:block>
             </th:block>
+            </th:block>
         </div>
 
         <form id="agenda-moves" th:action="@{/planned/move}" method="post"></form>
@@ -784,10 +835,10 @@
 
             <a class="week-nav week-nav-prev" data-week-step="-1"
                th:href="@{/planned(mese=${monthOffset - 1})} + '#mese'"
-               th:attr="aria-label=#{month.previous}">&#8249;</a>
+               th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
             <a class="week-nav week-nav-next" data-week-step="1"
                th:href="@{/planned(mese=${monthOffset + 1})} + '#mese'"
-               th:attr="aria-label=#{month.next}">&#8250;</a>
+               th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
 
             <div class="week-track" data-week-track>
             <!--/* La variabile del ciclo si chiama "mese" e non "month": dentro c'e' un th:each su
@@ -832,8 +883,7 @@
                        th:href="@{/events(edit=${cell.eventId()})} + '#evento'"
                        th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
                         <span th:text="${cell.number()}">22</span>
-                        <span class="agenda-month-dot" th:if="${cell.sessions() > 0}"
-                              th:text="${cell.sessions()}">1</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                         <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
                     </a>
 
@@ -842,14 +892,12 @@
                        th:attr="aria-label=${cell.isoDay()}
                                 + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
                         <span th:text="${cell.number()}">22</span>
-                        <span class="agenda-month-dot" th:if="${cell.sessions() > 0}"
-                              th:text="${cell.sessions()}">1</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                     </a>
 
                     <span th:if="${!cell.isPlannable() and !cell.hasEvent()}">
                         <span th:text="${cell.number()}">22</span>
-                        <span class="agenda-month-dot" th:if="${cell.sessions() > 0}"
-                              th:text="${cell.sessions()}">1</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                     </span>
                 </li>
             </ol>
@@ -942,6 +990,50 @@
             </li>
         </ul>
     </div>
+
+<!--/*
+  ---------- le discipline di una casella del mese ----------
+
+  "Nel calendario mensile non devono essere mostrati anonimi pallini con numeri dei quali, tra
+  l'altro, non conosco nemmeno io il significato, bensi' l'icona dell'allenamento previsto, coi
+  loro rispettivi colori."
+
+  Aveva ragione due volte. Il pallino portava un "2", e un numero da solo non dice se quel giorno
+  sono due corse o una corsa e la palestra - che e' l'unica cosa per cui si apre un calendario del
+  mese. E lo diceva in un linguaggio che questa applicazione non parla da nessun'altra parte: qui
+  dentro una disciplina si riconosce dalla sua sagoma, sulla striscia della home, nella settimana
+  dell'agenda, nello storico.
+
+  UN FRAMMENTO E NON TRE COPIE: la casella e' scritta tre volte - un giorno con una gara, un giorno
+  programmabile, un giorno passato - e tre copie delle stesse sei sagome sono tre posti in cui
+  aggiungere una disciplina, di cui il terzo si scorda.
+
+  IL COLORE VIENE DA .sport-ink, che e' la scala gia' scritta nel foglio con i suoi due passi per
+  tema. Non e' identita': la sagoma dice quale disciplina e', il colore viene dopo - sei tinte
+  distinguibili tutte a occhio sotto daltonismo non esistono, ed e' scritto li' sopra alla scala.
+
+  Il th:replace sta DENTRO l'elemento con th:case e non sopra: th:replace vale 100 e th:case 400,
+  quindi sullo stesso tag l'inserimento scatta prima della scelta e mette TUTTE le icone per ogni
+  disciplina. E' il difetto che la striscia della home ha gia' avuto.
+*/-->
+<th:block th:fragment="monthSports(cell)">
+    <span class="agenda-month-sports" th:if="${cell.sessions() > 0}"
+          th:attr="data-more=${cell.sessions() > 3} ? ${cell.sessions() - 3} : null">
+        <span class="sport-ink agenda-month-sport" th:each="disc : ${cell.shownSports()}"
+              th:attr="data-sport=${disc}">
+            <span th:switch="${disc}">
+                <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                <span th:case="'cycling'"><span th:replace="~{fragments/icons :: icon('sport-cycling')}"></span></span>
+                <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+            </span>
+        </span>
+    </span>
+</th:block>
+
 </main>
 </body>
 </html>

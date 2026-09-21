@@ -187,6 +187,55 @@ public class PlannedSessionService {
     private static final int FURTHEST_WEEK = 52;
 
     /**
+     * Una finestra di settimane dell'agenda, per il carosello.
+     *
+     * <p><b>Quello che si scorre col dito dev'essere già in pagina.</b> Un carosello che va a
+     * prendere il pannello mentre lo si trascina mostra un buco, e il buco si vede proprio nel
+     * momento in cui l'occhio è sul movimento. È la stessa scelta della striscia della home, per
+     * la stessa ragione.
+     *
+     * <p>Tre letture e non una: ogni settimana ha le sue sedute e le sue attività, e il metodo che
+     * le mette insieme è già scritto. Tre interrogazioni indicizzate su sette giorni ciascuna sono
+     * meno lavoro di una su ventuno più la fatica di ritagliarla in tre.
+     */
+    @Transactional(readOnly = true)
+    public List<AgendaWeek> weeks(UUID userId, int from, int to) {
+        List<AgendaWeek> window = new ArrayList<>();
+        for (int offset = from; offset <= to; offset++) {
+            window.add(new AgendaWeek(offset, week(userId, offset)));
+        }
+        return List.copyOf(window);
+    }
+
+    /**
+     * Una settimana dell'agenda con il suo scostamento da oggi.
+     *
+     * @param offset 0 è la settimana che si sta vivendo, -1 quella prima
+     */
+    public record AgendaWeek(int offset, List<AgendaDay> days) {
+
+        public LocalDate monday() {
+            return days.get(0).day();
+        }
+
+        public LocalDate sunday() {
+            return days.get(days.size() - 1).day();
+        }
+
+        /** Se c'è qualcosa da elencare sotto la griglia: vedi la lista degli allenamenti fatti. */
+        public boolean hasActivities() {
+            return days.stream().anyMatch(AgendaDay::hasActivities);
+        }
+
+        /** Le date segnate appoggiate sulle colonne, come per la settimana singola. */
+        public AgendaWeek withEvents(List<app.hybrx.dto.AthleteEventView> marked) {
+            return new AgendaWeek(offset, days.stream()
+                    .map(day -> day.withEvents(marked))
+                    .toList());
+        }
+    }
+
+    /**
      * La stessa settimana, ma non per forza quella di adesso.
      *
      * <p><b>Perché l'agenda si sfoglia.</b> Era inchiodata al lunedì di oggi: dodici settimane di
@@ -668,11 +717,32 @@ public class PlannedSessionService {
         // One read for the whole grid, counted by day. The cells only ever show a count, so the
         // views are never built: this is the one place on the page that touches six weeks of rows,
         // and turning each of them into a view to then discard it would be work nobody sees.
+        /*
+          ---------- non un conto, ma QUALI discipline ----------
+
+          "Nel calendario mensile non devono essere mostrati anonimi pallini con numeri dei quali,
+          tra l'altro, non conosco nemmeno io il significato, bensi' l'icona dell'allenamento
+          previsto, coi loro rispettivi colori."
+
+          Aveva ragione due volte. La casella portava un "2" in un pallino, e un numero da solo non
+          dice se quel giorno sono due corse o una corsa e la palestra - che e' l'unica cosa per cui
+          si apre un calendario del mese. E lo diceva in un linguaggio che questa applicazione non
+          usa da nessun'altra parte: ovunque una disciplina si riconosce dalla sua sagoma.
+
+          Una per disciplina e non una per seduta: due corse lo stesso giorno restano una scarpa, e
+          quante siano lo dice l'etichetta letta ad alta voce. In sette colonne su un telefono una
+          casella e' larga trentacinque pixel, e tre sagome ci stanno solo perche' sono piccole.
+
+          LinkedHashMap e LinkedHashSet: l'ordine e' quello in cui la giornata e' scritta, e due
+          caselle con le stesse due discipline devono disegnarle nello stesso ordine.
+        */
         List<PlannedSession> booked = sessions.between(userId, first, last);
-        java.util.Map<LocalDate, Integer> byDay = new java.util.HashMap<>();
+        java.util.Map<LocalDate, java.util.Set<String>> byDay = new java.util.LinkedHashMap<>();
         for (PlannedSession session : booked) {
             if (session.getStatus() != PlannedStatus.SKIPPED) {
-                byDay.merge(session.getPlannedOn(), 1, Integer::sum);
+                byDay.computeIfAbsent(session.getPlannedOn(),
+                                day -> new java.util.LinkedHashSet<>())
+                        .add(session.getSport().name().toLowerCase(java.util.Locale.ROOT));
             }
         }
 
@@ -688,7 +758,10 @@ public class PlannedSessionService {
         */
         ZoneId zone = clock.zoneOf(userId);
         for (Activity activity : looseWorkouts(userId, booked, first, last, zone)) {
-            byDay.merge(activity.getStartTime().atZone(zone).toLocalDate(), 1, Integer::sum);
+            byDay.computeIfAbsent(activity.getStartTime().atZone(zone).toLocalDate(),
+                            day -> new java.util.LinkedHashSet<>())
+                    .add(SportType.normalize(activity.getSportType()).name()
+                            .toLowerCase(java.util.Locale.ROOT));
         }
 
         List<MonthCell> cells = new ArrayList<>();
@@ -697,7 +770,7 @@ public class PlannedSessionService {
                     java.time.YearMonth.from(day).equals(month),
                     day.equals(today),
                     day.isBefore(today),
-                    byDay.getOrDefault(day, 0)));
+                    List.copyOf(byDay.getOrDefault(day, java.util.Set.of()))));
         }
         return new MonthGrid(month, cells, offset);
     }
@@ -745,7 +818,7 @@ public class PlannedSessionService {
             }
             return new MonthGrid(month, cells.stream()
                     .map(cell -> new MonthCell(cell.day(), cell.inMonth(), cell.isToday(),
-                            cell.isPast(), cell.sessions(),
+                            cell.isPast(), cell.sports(),
                             marked.stream()
                                     .filter(event -> event.eventOn().equals(cell.day()))
                                     .toList()))
@@ -769,8 +842,16 @@ public class PlannedSessionService {
     }
 
     /** One day on that calendar. */
+    /**
+     * Una casella del mese.
+     *
+     * @param sports le discipline di quel giorno, una per disciplina e non una per seduta: due
+     *     corse lo stesso giorno restano una scarpa. Portava un numero, e un numero da solo non
+     *     dice se quel giorno sono due corse o una corsa e la palestra — che è l'unica cosa per cui
+     *     si apre un calendario del mese.
+     */
     public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
-            int sessions, List<app.hybrx.dto.AthleteEventView> events) {
+            List<String> sports, List<app.hybrx.dto.AthleteEventView> events) {
 
         /**
          * Una casella senza date segnate, che e' il caso normale.
@@ -779,8 +860,31 @@ public class PlannedSessionService {
          * {@code month(...)}.
          */
         public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
-                int sessions) {
-            this(day, inMonth, isToday, isPast, sessions, List.of());
+                List<String> sports) {
+            this(day, inMonth, isToday, isPast, sports, List.of());
+        }
+
+        /**
+         * Quante sedute ci sono, per l'etichetta letta ad alta voce e per il grigio della casella
+         * piena.
+         *
+         * <p>Resta un conto perché è quello che serve a chi la casella non la vede: le sagome sono
+         * per l'occhio, e <i>"22 - 2"</i> è quello che un lettore di schermo può dire di un
+         * quadratino largo trentacinque pixel.
+         */
+        public int sessions() {
+            return sports.size();
+        }
+
+        /**
+         * Quante disegnarne: tre, e poi basta.
+         *
+         * <p>Una casella del mese è larga circa trentacinque pixel su un telefono. Tre sagome da
+         * dieci ci stanno; la quarta le schiaccerebbe tutte, e un giorno con quattro discipline
+         * diverse non esiste. Il conto completo resta nell'etichetta.
+         */
+        public List<String> shownSports() {
+            return sports.size() <= 3 ? sports : sports.subList(0, 3);
         }
 
         /** Se su questa casella c'e' una data segnata. */

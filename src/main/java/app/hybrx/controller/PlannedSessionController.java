@@ -174,9 +174,37 @@ public class PlannedSessionController {
         model.addAttribute("agendaWeekOffset", week);
         model.addAttribute("agendaWeekFirst", -1);
         model.addAttribute("agendaWeekLast", weeksAhead);
-        var agendaWeek = planned.week(user.id(), week).stream()
-                .map(slot -> slot.withEvents(marked))
+        /*
+          TRE SETTIMANE IN PAGINA, non una.
+
+          "Ora scorrendo da una settimana all'altra si ricarica la pagina dall'inizio, non deve
+          essere cosi': deve scorrere la prossima settimana senza soluzione di continuita', con la
+          settimana che si muove animata come quando la sposti col dito."
+
+          Avevo fatto una settimana per volta dal server, con un argomento che regge ancora - qui il
+          trascinamento orizzontale sposta gia' una seduta di giorno - ma la scelta era dell'atleta
+          e l'ha fatta. Quindi carosello, come sulla home: quello che si scorre col dito dev'essere
+          gia' in pagina, o il pannello arriva mentre lo si sta guardando.
+
+          La finestra e' ritagliata sui limiti: alla prima settimana non ne nasce una prima, e
+          all'ultima non ne nasce una dopo, quindi non c'e' un pannello vuoto da raggiungere
+          scorrendo. Le frecce restano collegamenti veri e oltre i tre pannelli ricaricano - e' la
+          stessa forma del calendario del mese qui sotto.
+        */
+        var agendaWeeks = planned.weeks(user.id(),
+                        Math.max(-1, week - 1), Math.min(weeksAhead, week + 1)).stream()
+                .map(one -> one.withEvents(marked))
                 .toList();
+        model.addAttribute("agendaWeeks", agendaWeeks);
+        // La settimana al centro, che e' quella su cui agiscono la lista degli allenamenti fatti e
+        // la tendina "sposta a". Presa dalla finestra e non letta una seconda volta: due letture
+        // della stessa settimana nella stessa pagina sono due risposte che un giorno non
+        // coincidono.
+        var agendaWeek = agendaWeeks.stream()
+                .filter(one -> one.offset() == week)
+                .findFirst()
+                .orElse(agendaWeeks.get(0))
+                .days();
         model.addAttribute("agendaWeek", agendaWeek);
         // "Settimana 5 - 12 ottobre", nella lingua che si sta leggendo. Le settimane vicine hanno un
         // nome - questa, scorsa, prossima - e quelle piu' in la' no: "fra tre settimane" e' un conto
@@ -191,6 +219,13 @@ public class PlannedSessionController {
                 agendaWeek.stream().anyMatch(PlannedSessionService.AgendaDay::hasActivities));
         model.addAttribute("agendaWeekRange",
                 weekRange(agendaWeek.get(0).day(), agendaWeek.get(6).day()));
+        // Un'etichetta per pannello, decisa qui: dentro alla pagina servirebbe una chiamata a un
+        // formattatore per ogni settimana, e l'intervallo di date e' un conto - i conti si fanno
+        // in Java e si consegna la risposta.
+        model.addAttribute("agendaWeekRanges", agendaWeeks.stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        PlannedSessionService.AgendaWeek::offset,
+                        one -> weekRange(one.monday(), one.sunday()))));
         // Il mese come calendario, sotto la settimana. Ha preso il posto delle sette righe della
         // settimana prossima, che comparivano solo nel fine settimana: vedi PlannedSessionService.
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un

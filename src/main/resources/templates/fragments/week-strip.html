@@ -54,7 +54,7 @@
 <div class="week-carousel" th:fragment="weeks" th:if="${weekWindow != null}">
 
     <a class="week-nav week-nav-prev" th:href="@{/dashboard(week=${weekOffset - 1})} + '#settimana'"
-       th:attr="aria-label=#{week.previous}" data-week-step="-1">&#8249;</a>
+       th:attr="aria-label=#{week.previous}" data-week-step="-1"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
 
     <!--/* Lo scorrimento parte dal pannello centrale, non dal primo: senza script si arriva sulla
          settimana scorsa e si scorre col dito, con lo script app.js centra quella di oggi. */-->
@@ -133,7 +133,7 @@
     </div>
 
     <a class="week-nav week-nav-next" th:href="@{/dashboard(week=${weekOffset + 1})} + '#settimana'"
-       th:attr="aria-label=#{week.next}" data-week-step="1">&#8250;</a>
+       th:attr="aria-label=#{week.next}" data-week-step="1"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
 </div>
 
 

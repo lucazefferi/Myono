@@ -10134,24 +10134,18 @@ body.is-dragging-session * {
    sono in posizione assoluta: la' galleggiano sopra a una pista che scorre, qui sono due elementi
    della riga, uno per lato del nome. La regola generale le mette absolute, quindi qui si rimettono
    static, o finirebbero tutte e due incollate all'angolo della carta. */
-.agenda-week-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 12px;
-}
-.agenda-week-nav .week-nav {
-  position: static;
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  font-size: 20px;
-}
+/* Le due frecce della settimana dell'agenda: sulla riga del nome, una per lato, sopra alla pista
+   che scorre. Assolute come sulla home - la pista occupa tutta la larghezza e le frecce ci
+   galleggiano sopra - ma piu' grandi, perche' qui erano state notate come "a rischio di passare
+   inosservate". */
+.agenda-week-carousel > .week-nav { top: 0; width: 32px; height: 32px; }
+.agenda-week-carousel > .week-nav .ico { width: 20px; height: 20px; }
 /* Al bordo della finestra la freccia resta al suo posto, spenta: due frecce che compaiono e
    spariscono sono una riga che cambia forma da sola. Senza href non e' nemmeno raggiungibile da
    tastiera, quindi la sola cosa che manca e' dirlo a chi guarda. */
-.agenda-week-nav .week-nav.is-spent { opacity: .3; pointer-events: none; }
+.week-nav.is-spent { opacity: .28; pointer-events: none; }
+/* Il nome della settimana lascia spazio alle due frecce ai lati, o la pastiglia ci finisce sotto. */
+.agenda-week-panel > .agenda-week-when { padding: 0 38px; margin-bottom: 12px; }
 .agenda-week-when {
   flex: 1 1 auto;
   min-width: 0;
@@ -10580,20 +10574,37 @@ body.is-dragging-session * {
   height: 11px;
   color: var(--accent-2);
 }
-.agenda-month-dot {
+/* ---------- le discipline in fondo alla casella, al posto del pallino col numero ----------
+
+   Il pallino portava un conto - "2" - e un conto non dice se quel giorno sono due corse o una
+   corsa e la palestra, che e' l'unica cosa per cui si apre un calendario del mese. Le sagome lo
+   dicono, e le dicono nella lingua che tutto il resto dell'applicazione parla gia'.
+
+   In fila sul fondo e non in un angolo: una sagoma sola sta dov'era il pallino, due stanno
+   affiancate, e la casella non cambia altezza in nessuno dei due casi.
+
+   Dieci pixel, che e' piccolo per un'icona: e' quanto ne resta in una casella larga trentacinque
+   su un telefono, ed e' il motivo per cui le sagome erano state ricalcate invece che disegnate a
+   mano - a questa misura una linea storta si vede. */
+.agenda-month-sports {
   position: absolute;
-  right: 3px;
+  left: 0;
+  right: 0;
   bottom: 2px;
-  min-width: 13px;
-  height: 13px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+.agenda-month-sport { flex: 0 0 auto; }
+.agenda-month-sport .ico { display: block; width: 10px; height: 10px; }
+/* Dalla quarta in poi non si disegna, si conta: "+2" accanto alle tre che ci stanno. */
+.agenda-month-sports[data-more]::after {
+  content: "+" attr(data-more);
   font-family: var(--cond);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 13px;
-  text-align: center;
+  font-size: 9px;
+  color: var(--mut);
 }
 /* Only on an empty row, and always rendered: a row emptied by dragging its session away has to be
    able to say "riposo" without the server drawing the page again. */
@@ -11471,12 +11482,23 @@ body.is-dragging-session * {
   align-items: center;
   justify-content: center;
   border-radius: 7px;
-  color: var(--mut);
+  /* L'accento e non il grigio: vedi il commento sotto, con la frase che l'ha chiesto. */
+  color: var(--accent-text);
   font-size: 18px;
   line-height: 1;
   text-decoration: none;
 }
-.week-nav:hover, .week-nav:focus-visible { color: var(--accent-text); }
+/* ---------- le frecce che sfogliano, nel colore dell'accento ----------
+
+   "Evidenzia maggiormente le frecce per scorrere settimane, ora rischiano di passare inosservate:
+   usa icona come in foto rivolta a dx e a sx, colore accento scelto, sia qua che in homepage."
+
+   Erano grigie e due caratteri tipografici: accanto a una pastiglia accesa non si leggevano come
+   comandi. Adesso sono il segno disegnato e prendono --accent-text, che sul tema chiaro e' l'accento
+   leggibile e sul tema scuro e' l'accento stesso - la stessa distinzione che i collegamenti fanno
+   gia' ovunque, e la ragione per cui --accent crudo non si usa per una cosa piccola. */
+.week-nav .ico { display: block; width: 18px; height: 18px; }
+.week-nav:hover, .week-nav:focus-visible { color: var(--accent-text); filter: brightness(1.15); }
 .week-nav-prev { left: 0; }
 .week-nav-next { right: 0; }
 

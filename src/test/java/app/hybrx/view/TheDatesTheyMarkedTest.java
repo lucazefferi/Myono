@@ -326,7 +326,7 @@ class TheDatesTheyMarkedTest {
                 java.time.YearMonth.from(TODAY),
                 List.of(TODAY, TODAY.plusDays(1), TODAY.plusDays(2)).stream()
                         .map(day -> new PlannedSessionService.MonthCell(
-                                day, true, day.equals(TODAY), false, 0))
+                                day, true, day.equals(TODAY), false, List.<String>of()))
                         .toList(), 0)
                 .withEvents(List.of(race));
 

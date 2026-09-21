@@ -13107,3 +13107,89 @@ cancellazione, la lista che compare anche vuota, le frecce che spariscono invece
 piega che non si ricorda, le sagome di nuovo solo sui giorni passati. Rosso tutte e cinque, più il
 rosso di `AgendaPageTest` sull'ordine delle due carte, che è come l'ordine è stato verificato
 davvero.
+
+## 2026-09-21 — Il mese dice quali allenamenti, la settimana scorre, e le frecce si vedono
+
+### «Anonimi pallini con numeri dei quali non conosco nemmeno io il significato»
+
+*«Nel calendario mensile non devono essere mostrati anonimi pallini con numeri […] bensì l'icona
+dell'allenamento previsto, coi loro rispettivi colori.»*
+
+Aveva ragione due volte. Il pallino portava un **conto** — «2» — e un conto non dice se quel giorno
+sono due corse o una corsa e la palestra, che è l'unica cosa per cui si apre un calendario del mese.
+E lo diceva in una lingua che questa applicazione non parla da nessun'altra parte: qui dentro una
+disciplina si riconosce dalla **sagoma**, sulla striscia della home, nella settimana dell'agenda,
+nello storico.
+
+Quindi `MonthCell` non porta più un `int`: porta le discipline del giorno, una per disciplina e non
+una per seduta — due corse lo stesso giorno restano una scarpa. Il conto resta come metodo derivato,
+perché serve a chi la casella non la vede: *«22 – 2»* è quello che un lettore di schermo può dire di
+un quadratino largo trentacinque pixel.
+
+**Tre sagome e poi un «+2».** Una casella è larga trentacinque pixel su un telefono; tre da dieci ci
+stanno, la quarta le schiaccerebbe tutte. Il colore viene da `.sport-ink`, la scala già scritta nel
+foglio con i suoi due passi per tema — e resta il **terzo** strato: la sagoma dice quale disciplina
+è, il colore viene dopo, perché sei tinte distinguibili tutte a occhio sotto daltonismo non esistono
+ed è scritto sopra alla scala da prima di oggi.
+
+Un frammento solo e non tre copie: la casella è scritta tre volte — un giorno con una gara, uno
+programmabile, uno passato — e tre copie delle stesse sagome sono tre posti in cui aggiungere una
+disciplina, di cui il terzo si scorda.
+
+### La settimana scorre invece di ricaricare, e qui cambio idea
+
+*«Ora scorrendo da una settimana all'altra si ricarica la pagina dall'inizio, non deve essere così:
+deve scorrere la prossima settimana senza soluzione di continuità, con la settimana che si muove
+animata come quando la sposti col dito.»*
+
+Nel giro precedente avevo fatto **una settimana per volta dal server**, con un argomento che regge
+ancora: su questa carta il trascinamento orizzontale ha già un significato — sposta una seduta di
+giorno — e una pista che scorre sotto lo stesso gesto sono due comandi sullo stesso dito. L'avevo
+detto e la scelta era dell'atleta, che l'ha fatta.
+
+**E il conflitto si risolve da sé, meglio di come temevo.** `.agenda-disc` ha già
+`touch-action: none` e solo lei: il cerchio si prende il gesto che parte da sopra di lui, la pista
+prende tutti gli altri. Partendo da un cerchio si sposta la seduta, partendo da qualunque altro
+punto scorre la settimana. Non c'è stato niente da arbitrare.
+
+**Tre pannelli in pagina e non dodici.** Quello che si scorre col dito dev'essere già nel documento:
+un carosello che va a prendere il pannello mentre lo si trascina mostra un buco, e il buco si vede
+proprio nel momento in cui l'occhio è sul movimento. Dodici settimane sarebbero dodici letture per
+un'apertura di pagina. Le frecce restano collegamenti veri e oltre il terzo pannello ricaricano: è
+il confine dove lo scorrimento continuo finisce, ed è l'unico punto in cui si vede un caricamento.
+
+**La pista è quella condivisa.** Stesso `data-week-track` della striscia della home e del calendario
+del mese, stesso script, stesso scroll-snap: tre scorrimenti scritti tre volte sono tre
+comportamenti che un giorno divergono.
+
+**Il nome della settimana è sceso dentro al pannello**, dove prima stava sopra alla barra. Così
+scorre insieme alle sue colonne e nessuno script deve tenerlo in pari — fuori dal pannello
+resterebbe fermo su «questa settimana» mentre sotto scorrono altri sette giorni, che è il modo più
+rapido di far dire a due righe della stessa carta due cose diverse. È la stessa scelta della home.
+
+**E i pannelli delle sedute valgono per tutte e tre le settimane.** Scorrendo col dito si arriva su
+un'altra settimana, e il cerchio che si tocca lì deve aprire la sua scheda. I radio hanno lo stesso
+nome in tutto il documento, quindi restano mutuamente esclusivi anche fra settimane diverse: se ne
+apre una sola, che era la regola di prima e non cambia. La tendina «sposta a» offre i giorni della
+**sua** settimana, non di quella al centro — spostare una seduta della prossima su un giorno di
+questa è uno spostamento che il server rifiuta, e offrirlo sarebbe un difetto sullo schermo.
+
+### Le frecce
+
+*«Evidenzia maggiormente le frecce per scorrere settimane, ora rischiano di passare inosservate:
+usa icona come in foto rivolta a dx e a sx, colore accento scelto, sia qua che in homepage.»*
+
+Erano `&#8249;` e `&#8250;`: due virgolette angolari grigie alte quanto il testo, che accanto a una
+pastiglia accesa non si leggevano come comandi. Adesso sono due segni disegnati — spessi, vertici
+arrotondati come nel campione — e prendono `--accent-text`, che sul tema chiaro è l'accento
+leggibile e sul tema scuro è l'accento stesso. Non `--accent` crudo: è la stessa distinzione che i
+collegamenti fanno già ovunque, e la ragione per cui esiste.
+
+Nell'insieme delle icone e non scritte nella pagina, perché le usano tre posti: la settimana
+dell'agenda, il calendario del mese e la striscia della home. È anche l'unico caso in cui scrivere
+un tracciato a mano è onesto — un chevron è due segmenti, non una figura — e comunque è stato
+guardato renderizzato, che è la regola di casa e non una formalità.
+
+**Verificato renderizzando** in tema scuro e chiaro dentro a un riquadro largo quanto la carta su un
+telefono da 360, e togliendo la correzione due volte: una settimana sola nella pista, e i marchi
+della pista condivisa via. Rosso tutte e due.

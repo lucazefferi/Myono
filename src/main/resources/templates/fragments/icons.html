@@ -335,6 +335,34 @@
       differenza di tutte le altre sagome di questo file, che vanno ricalcate proprio perche' a mente
       non si verificano.
     */-->
+    <!--/*
+      ---------- le due frecce che sfogliano ----------
+
+      "Evidenzia maggiormente le frecce per scorrere settimane, ora rischiano di passare
+      inosservate: usa icona come in foto rivolta a dx e a sx, colore accento scelto, sia qua che
+      in homepage."
+
+      Erano due caratteri tipografici - &#8249; e &#8250; - cioe' due virgolette angolari grigie
+      alte quanto il testo: a fianco di una pastiglia accesa non si leggevano come comandi. Qui
+      sono due segni disegnati, spessi e con i vertici arrotondati come nel campione mandato, e
+      prendono il colore dell'accento scelto dall'atleta perche' lo eredita da chi le contiene.
+
+      Due linee e non una sagoma piena: e' il solo caso in cui scrivere un tracciato a mano e' onesto
+      - un chevron e' due segmenti, non una figura - e comunque va guardato renderizzato, che e' la
+      regola di casa e non una formalita'.
+    */-->
+    <svg th:case="'chev-left'" class="ico" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <path d="M15 4.5 7.6 12l7.4 7.5"/>
+    </svg>
+
+    <svg th:case="'chev-right'" class="ico" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <path d="M9 4.5 16.4 12 9 19.5"/>
+    </svg>
+
     <svg th:case="'star'" class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2L14.7 8.68L21.89 9.19L16.37 13.82L18.11 20.81L12 17L5.89 20.81L7.63 13.82L2.11 9.19L9.3 8.68Z"/>
     </svg>
