@@ -21,6 +21,7 @@ import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.BoxAdvice;
+import app.hybrx.dto.CalorieBalance;
 import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.GymCoachReply;
@@ -546,12 +547,25 @@ public class DashboardCommentService {
      * facesse riscriverebbe a ogni visita, ed è la cosa che il test guarda per prima.
      *
      * <p><b>Copre le istruzioni, non tutto.</b> {@code COMMENT_RULES} è il prompt di sistema e
-     * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto: sono i due testi che
-     * dicono al modello come rispondere. Il tono, che è dell'atleta e non del codice, resta fuori —
-     * come prima di questo cambiamento.
+     * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto; a queste si aggiungono
+     * le istruzioni dei blocchi condivisi, che sono istruzioni a tutti gli effetti e stanno solo in
+     * un altro file. Il tono, che è dell'atleta e non del codice, resta fuori — come prima.
+     *
+     * <p><b>I blocchi condivisi ci sono entrati quando è servito, e il motivo vale la pena
+     * scriverlo.</b> {@code EnergyBalanceFacts} è nato perché il coach aveva le calorie bruciate
+     * davanti e continuava a dire «1900 delle 2000»: la correzione è una frase — <i>usa il
+     * netto</i> — e senza quella frase dentro all'impronta sarebbe arrivata solo a chi si fosse
+     * allenato o avesse mangiato dopo il rilascio. Esattamente il difetto che questa impronta esiste
+     * per chiudere, riportato allora come <i>«lo vedo sempre uguale»</i>. {@code RecoveryFacts} è
+     * entrato con lui, perché il suo blocco ha la stessa forma e la prossima riscrittura sarebbe
+     * stata la prossima dimenticanza.
+     *
+     * <p>Il costo non cambia: si calcola una volta all'avvio, non entra nel prompt, e provoca una
+     * riscrittura per casella per atleta dopo un rilascio che ha davvero cambiato le istruzioni.
      */
-    private static final String PROMPT_FINGERPRINT =
-            "p" + shortDigest(COMMENT_RULES + JUDGE_BY_EXERCISES);
+    private static final String PROMPT_FINGERPRINT = "p" + shortDigest(
+            COMMENT_RULES + JUDGE_BY_EXERCISES
+                    + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS);
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -905,17 +919,15 @@ public class DashboardCommentService {
                 if (summary.readiness() != null) {
                     text.append("- Readiness score: ").append(summary.readiness()).append("/100\n");
                 }
+                // Training only, and the prompt says so. It used to read "energy out today" over
+                // a figure that was mostly a resting-metabolism formula, so the coach reasoned
+                // about a daily total this application cannot see - no steps, no all-day heart
+                // rate, no biometrics at all. La frase che lo dice sta in EnergyBalanceFacts, in
+                // un punto solo: era scritta a mano qui e nel riquadro del cibo, e due frasi
+                // uguali in due posti sono due frasi che smettono di esserlo.
                 DailyEnergy today = energyToday(userId);
-                if (today != null && today.hasTraining()) {
-                    // Training only, and the prompt says so. It used to read "energy out today"
-                    // over a figure that was mostly a resting-metabolism formula, so the coach
-                    // reasoned about a daily total this application cannot see - no steps, no
-                    // all-day heart rate, no biometrics at all.
-                    text.append("- Burned in training today: ").append(today.trainedKcal())
-                            .append(" kcal")
-                            .append(today.isApproximate() ? " (our estimate)" : " (measured)")
-                            .append("\n- We cannot see resting or daily-life expenditure. Never")
-                            .append(" present this as the athlete's total for the day.\n");
+                if (today != null) {
+                    EnergyBalanceFacts.appendSpendOnly(text, today.trainedKcal(), today.measured());
                 }
             }
             case VOLUME -> {
@@ -1012,15 +1024,18 @@ public class DashboardCommentService {
                                 + " day that has not happened.\n"
                         : "- The day is under way. Say where they stand against the targets and what"
                                 + " is left to eat, not what they should have done.\n");
+                // Il bilancio di giornata, con la sottrazione gia' fatta.
+                //
+                // Il riquadro del cibo e' quello che ne ha piu' bisogno - una cifra accanto a
+                // quello che si e' mangiato viene letta come un permesso - ed e' anche quello dove
+                // il difetto si vedeva: le calorie bruciate gli arrivavano gia', e il consiglio
+                // diceva lo stesso "1900 delle 2000" come se l'ora di corsa non ci fosse stata.
+                // Adesso il netto e la distanza dal bersaglio arrivano fatti, non da ricavare.
                 DailyEnergy out = energyToday(userId);
-                if (out != null && out.hasTraining()) {
-                    // The nutrition box is the one that most needs this stated: a figure beside
-                    // what somebody has eaten is read as permission to eat it.
-                    text.append("- Burned in training today: ").append(out.trainedKcal())
-                            .append(" kcal")
-                            .append(out.isApproximate() ? " (our estimate)" : " (measured)")
-                            .append("\n- This is training only. Resting and daily-life expenditure")
-                            .append(" are not visible to us, so do not add them or imply a total.\n");
+                if (out != null) {
+                    EnergyBalanceFacts.appendTo(text,
+                            new CalorieBalance(today.totalKcal(), out.trainedKcal()),
+                            out.measured(), today.targets().kcal());
                 }
             }
             case PLANS -> {

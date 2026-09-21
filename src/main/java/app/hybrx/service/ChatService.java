@@ -95,6 +95,8 @@ public class ChatService {
     private final AthleteClock clock;
     private final WeightLogService weights;
     /** Le letture del telefono, per lo stesso blocco che ricevono le caselle. */
+    /** Quanto sono costati gli allenamenti di oggi: vedi {@link EnergyBalanceFacts}. */
+    private final DailyEnergyService energy;
     private final HealthSleepService sleepReadings;
     private final HealthStepsService stepReadings;
     private final DailyCheckInService checkIns;
@@ -131,6 +133,33 @@ public class ChatService {
         return text.toString();
     }
 
+    /**
+     * Quanto e' costato allenarsi oggi, e cosa resta da mangiare tolto quello.
+     *
+     * <p>Lo stesso blocco del riquadro nutrizionale, per la stessa ragione di {@link RecoveryFacts}:
+     * la chat non ne sapeva NIENTE. Alla domanda "quanto posso ancora mangiare?" rispondeva con un
+     * conto diverso da quello stampato sulla carta venti pixel piu' su - stessa applicazione, stesso
+     * minuto, due risposte.
+     *
+     * <p>Il profilo puo' mancare - un account appena nato non ha peso ne' altezza - e senza quello
+     * la stima di cosa e' costata una seduta non si fa. Una chat che non parte perche' non sa quante
+     * calorie sono state bruciate e' molto peggio di una chat che non lo sa, quindi qui si tace: e'
+     * la stessa scelta che {@code DashboardCommentService} fa per le caselle.
+     */
+    private String energyBalance(java.util.UUID userId) {
+        StringBuilder text = new StringBuilder();
+        try {
+            var day = nutrition.today(userId);
+            var spent = energy.today(userId, users.getProfile(userId), false);
+            EnergyBalanceFacts.appendTo(text,
+                    new app.hybrx.dto.CalorieBalance(day.totalKcal(), spent.trainedKcal()),
+                    spent.measured(), day.targets().kcal());
+        } catch (RuntimeException noProfile) {
+            return "";
+        }
+        return text.toString();
+    }
+
 
     public ChatService(
             CoachClient coach,
@@ -147,6 +176,7 @@ public class ChatService {
             IdGenerator idGenerator,
             AthleteLanguage language,
             CoachTopicPolicy topicPolicy,
+            DailyEnergyService energy,
             AthleteClock clock,
             WeightLogService weights,
             HealthSleepService sleepReadings,
@@ -160,6 +190,7 @@ public class ChatService {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.topicPolicy = topicPolicy;
+        this.energy = energy;
         this.clock = clock;
         this.weights = weights;
         this.sleepReadings = sleepReadings;
@@ -523,6 +554,7 @@ public class ChatService {
                         + language.registerFor(speaks)
                         + weightTrend(userId)
                         + measuredRecovery(userId, now.today())
+                        + energyBalance(userId)
                         + training
                         + speak)
                 .messages(modelHistory)

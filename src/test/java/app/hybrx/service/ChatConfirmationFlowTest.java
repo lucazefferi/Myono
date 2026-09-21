@@ -69,6 +69,7 @@ class ChatConfirmationFlowTest {
                 ids,
                 mock(AthleteLanguage.class),
                 topicPolicy,
+                mock(DailyEnergyService.class),
                 mock(AthleteClock.class),
                 mock(WeightLogService.class),
                 mock(HealthSleepService.class),

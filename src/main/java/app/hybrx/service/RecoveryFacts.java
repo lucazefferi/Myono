@@ -55,15 +55,25 @@ final class RecoveryFacts {
         if (steps != null) {
             text.append(steps);
         }
-        // La riga che impedisce di confondere due risposte alla stessa domanda. Il check-up chiede
-        // "come hai dormito" e riceve un giudizio; qui c'e' un numero misurato da un dispositivo, e
-        // i due possono divergere onestamente - una notte di sette ore vissuta male e' un dato, non
-        // una contraddizione da correggere.
-        text.append("  - These are measurements. Where a daily check-up also reports how the"
-                + " athlete FELT they slept, the two answer different questions: say what the"
-                + " measurement shows and take the feeling as its own fact, never as an error to"
-                + " be corrected.\n");
+        text.append(INSTRUCTIONS);
     }
+
+    /**
+     * La riga che impedisce di confondere due risposte alla stessa domanda.
+     *
+     * <p>Il check-up chiede «come hai dormito» e riceve un giudizio; qui c'è un numero misurato da
+     * un dispositivo, e i due possono divergere onestamente — una notte di sette ore vissuta male è
+     * un dato, non una contraddizione da correggere.
+     *
+     * <p><b>Una costante con un nome</b> perché è un'istruzione, non un fatto, e le istruzioni
+     * entrano nell'impronta che decide quando un consiglio in archivio va riscritto. Vedi
+     * {@code DashboardCommentService.PROMPT_FINGERPRINT}: riscritta questa frase, le frasi scritte
+     * contro quella vecchia si ritirano da sole, senza che nessuno debba ricordarsene.
+     */
+    static final String INSTRUCTIONS =
+            "  - These are measurements. Where a daily check-up also reports how the athlete FELT"
+            + " they slept, the two answer different questions: say what the measurement shows and"
+            + " take the feeling as its own fact, never as an error to be corrected.\n";
 
     /**
      * La notte più recente e la media della settimana.

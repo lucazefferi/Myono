@@ -12939,3 +12939,67 @@ scritto nel valore, l'estensione lasciata attaccata, la spiegazione che torna a 
 del giorno, la riga del pasto che non va più a capo, «Analizza foto» rimesso dentro alla riga, il
 campo a base automatica, la X trasformata in submit, la X sempre visibile, l'input del file non
 svuotato, l'evento non rilanciato. Rosso tutte quante.
+
+## 2026-09-21 — Il coach aveva le calorie bruciate davanti e continuava a dire «1900 delle 2000»
+
+*«Il coach deve considerare anche le calorie bruciate con allenamenti vari.»* Riportato con uno
+screenshot del riquadro nutrizionale: *«Hai consumato finora 1900 kcal, rimanendo a 100 kcal dal tuo
+obiettivo di 2000 kcal»* — con 391 kcal bruciate quel giorno e scritte sulla carta venti pixel più
+su.
+
+**Il dato non mancava.** La riga «Burned in training today: 391 kcal (measured)» arrivava al prompt
+del riquadro da mesi. Quello che mancava erano due cose, e sono la stessa cosa vista da due lati.
+
+**La prima: il prompt consegnava due numeri e lasciava la sottrazione al modello.** È la regola di
+`AthleteMoment` vista dal lato che costa di più — *non far ricavare un numero al modello* — e qui il
+prezzo non è un numero sbagliato ma un numero ignorato: davanti a 1900 e 391 il modello ha scritto
+1900, che è quello che gli era stato detto per primo. Adesso arrivano fatti **il netto** (1509) e
+**la distanza dal bersaglio** (491), con il segno giusto in tutte e due le direzioni: sopra il tetto
+la frase gira in «150 kcal oltre», perché «restano −150» non è un modo di parlare.
+
+**La seconda: mancava la frase che dice cosa farne.** Un fatto senza istruzione è un fatto che il
+modello legge e non usa — anzi, la riga subito dopo diceva *«do not add them»*, scritta contro un
+altro rischio (sommarci il metabolismo basale) e letta come «non combinare questi numeri». Adesso
+c'è, esplicita: *usa il NETTO quando dici a che punto sono o cosa resta da mangiare*.
+
+**E la chat non ne sapeva niente.** Zero. Alla domanda «quanto posso ancora mangiare?» rispondeva
+con un conto diverso da quello stampato sulla carta venti pixel più su — stessa applicazione, stesso
+minuto, due risposte. È la regola che questo progetto ha già pagato due volte: *un blocco scritto
+dentro a un servizio raggiunge quella superficie e nessun'altra*. Quindi `EnergyBalanceFacts` è una
+classe, la chiamano tutte e due i coach, e un test tiene che continuino a chiamarla.
+
+**Il limite resta scritto ogni volta, e adesso in un punto solo.** Questa applicazione vede
+l'allenamento e nient'altro: niente metabolismo basale, niente giornata fuori. Una spesa parziale
+presentata come totale, accanto a quello che si è mangiato, viene letta come un permesso — è la
+stessa ragione per cui `DailyEnergy` non somma il basale. La frase che lo dice era scritta a mano in
+due punti, nel riquadro del carico e in quello del cibo: due frasi uguali in due posti sono due
+frasi che prima o poi smettono di esserlo, e adesso è una costante che passano tutti e due.
+
+**Cosa non fa, di proposito:** il riquadro del carico riceve la sola spesa e non il netto. Lì la
+domanda è «quanto ha allenato», non «quanto può ancora mangiare», e il netto sarebbe una risposta a
+una domanda che nessuno ha fatto — più token su ogni chiamata, per sempre.
+
+### L'impronta del prompt ha dovuto imparare che le istruzioni stanno anche altrove
+
+Il difetto seguente era già armato. `PROMPT_FINGERPRINT` è otto cifre di `COMMENT_RULES +
+JUDGE_BY_EXERCISES` e serve a ritirare, dopo un rilascio, i consigli in archivio scritti contro le
+istruzioni vecchie — *«lo vedo sempre uguale»*, il difetto che l'ha prodotta. Ma **la correzione di
+oggi è una frase**, e quella frase sta in `EnergyBalanceFacts`, cioè fuori dai due testi. Senza
+toccare l'impronta, il coach avrebbe cominciato a contare le calorie bruciate solo per chi si fosse
+allenato o avesse mangiato dopo il rilascio: tutti gli altri avrebbero continuato a leggere la
+sentenza vecchia, per giorni.
+
+Quindi le istruzioni dei blocchi condivisi sono diventate costanti con un nome — `INSTRUCTIONS` —
+ed entrano nell'impronta insieme agli altri due testi. `RecoveryFacts` è entrato con loro, benché la
+sua frase non fosse cambiata: ha la stessa forma, e la prossima riscrittura sarebbe stata la
+prossima dimenticanza.
+
+**Il costo non cambia**, che era la condizione con cui l'impronta era nata: si calcola una volta
+all'avvio, non entra nel prompt, non legge né l'atleta né l'orologio — `ThePromptDecidesItsOwnGenerationTest`
+continua a chiedere la forma `^p[0-9a-f]{8}$` proprio per quello — e provoca una riscrittura per
+casella per atleta dopo un rilascio che ha davvero cambiato le istruzioni. Questo è uno di quelli.
+
+**Verificato togliendo la correzione otto volte:** il netto non consegnato, la distanza contata
+dalle assunte invece che dal netto, la frase che non gira sopra il bersaglio, zero bruciate che
+producono comunque il blocco, la riga del limite caduta, la chat che smette di ricevere il blocco, i
+blocchi condivisi fuori dall'impronta, e uno solo dei due dentro. Rosso tutte e otto.

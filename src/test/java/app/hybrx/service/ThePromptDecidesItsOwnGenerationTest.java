@@ -47,21 +47,48 @@ class ThePromptDecidesItsOwnGenerationTest {
     }
 
     /**
-     * L'impronta è quella delle due istruzioni, e di nient'altro.
+     * L'impronta è quella delle istruzioni, e di nient'altro.
      *
-     * <p>Ricalcolata qui dagli stessi due testi: se qualcuno scrivesse un valore a mano — tornando
-     * di fatto alla costante di prima — questo confronto non tornerebbe.
+     * <p>Ricalcolata qui dagli stessi testi: se qualcuno scrivesse un valore a mano — tornando di
+     * fatto alla costante di prima — questo confronto non tornerebbe.
+     *
+     * <p>I testi sono quattro e non più due, e i due in più sono le istruzioni dei blocchi
+     * condivisi. Non è un dettaglio di contabilità: la correzione che ha fatto contare al coach le
+     * calorie bruciate <b>è</b> una di quelle frasi, e lasciandola fuori sarebbe arrivata solo a
+     * chi si fosse allenato o avesse mangiato dopo il rilascio.
      */
     @Test
     @DisplayName("la generazione è calcolata dal testo del prompt, non scritta")
     void theGenerationIsDerivedFromThePrompt() throws Exception {
         String atteso = "p" + digest((String) read("COMMENT_RULES")
-                + (String) read("JUDGE_BY_EXERCISES"));
+                + (String) read("JUDGE_BY_EXERCISES")
+                + EnergyBalanceFacts.INSTRUCTIONS
+                + RecoveryFacts.INSTRUCTIONS);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"
                         + " che qualcuno deve ricordarsi di alzare")
                 .isEqualTo(atteso);
+    }
+
+    /**
+     * Un'istruzione di un blocco condiviso muove l'impronta come una del prompt principale.
+     *
+     * <p>Il controllo che conta davvero: la frase può stare in un altro file, ma se dice al modello
+     * come rispondere allora riscriverla deve ritirare le frasi scritte contro la versione
+     * precedente. Senza, la correzione resta invisibile finché non si muove un fatto — che è il
+     * difetto per cui questa impronta esiste.
+     */
+    @Test
+    @DisplayName("riscrivere un blocco condiviso ritira i consigli vecchi")
+    void aSharedBlockCountsAsAnInstruction() throws Exception {
+        String base = (String) read("COMMENT_RULES") + (String) read("JUDGE_BY_EXERCISES");
+
+        assertThat(digest(base + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS))
+                .as("le istruzioni dei blocchi condivisi devono pesare sull'impronta")
+                .isNotEqualTo(digest(base))
+                .isNotEqualTo(digest(base + RecoveryFacts.INSTRUCTIONS))
+                .isNotEqualTo(digest(base + EnergyBalanceFacts.INSTRUCTIONS));
     }
 
     /** Due testi diversi, due impronte diverse: è tutto quello che serve perché funzioni. */
