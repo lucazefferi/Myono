@@ -59,6 +59,17 @@ public class HealthSleepService {
     @Transactional(readOnly = true)
     public List<HealthSleepView> recent(UUID userId) { return repository.recent(userId); }
 
+    /**
+     * Le stesse letture per il coach, vuote a pilota spento.
+     *
+     * <p>La bandiera si legge qui e non da chi chiama, come in {@code latest()}: un atleta che ha
+     * sincronizzato prima che il pilota venisse chiuso ha ancora le sue righe, e un coach che ne
+     * parlasse citerebbe numeri che l'atleta sullo schermo non vede piu'.
+     */
+    public List<HealthSleepView> forThePrompt(UUID userId) {
+        return enabled ? repository.recent(userId) : List.of();
+    }
+
     /** L'ultima notte importata, per la casella sulla home. Vuota a pilota spento. */
     @Transactional(readOnly = true)
     public java.util.Optional<HealthSleepView> latest(UUID userId) {

@@ -53,6 +53,17 @@ public class HealthStepsService {
     public List<HealthStepsView> recent(UUID userId) { return repository.recent(userId); }
 
     /**
+     * Le stesse letture per il coach, vuote a pilota spento.
+     *
+     * <p>La bandiera si legge qui e non da chi chiama, come in {@code latest()}: un atleta che ha
+     * sincronizzato prima che il pilota venisse chiuso ha ancora le sue righe, e un coach che ne
+     * parlasse citerebbe numeri che l'atleta sullo schermo non vede piu'.
+     */
+    public List<HealthStepsView> forThePrompt(UUID userId) {
+        return enabled ? repository.recent(userId) : List.of();
+    }
+
+    /**
      * The last day of steps this athlete imported, for the home page.
      *
      * <p>The flag is read here rather than by each caller: the home and the importer's refresh both

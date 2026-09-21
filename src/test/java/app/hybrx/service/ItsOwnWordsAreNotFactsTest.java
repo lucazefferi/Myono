@@ -82,6 +82,8 @@ class ItsOwnWordsAreNotFactsTest {
                 mock(NextWorkoutService.class, RETURNS_DEEP_STUBS),
                 mock(PlannedSessionService.class, RETURNS_DEEP_STUBS),
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
+                mock(HealthSleepService.class),
+                mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 

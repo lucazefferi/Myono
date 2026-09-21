@@ -91,6 +91,8 @@ class TheSundayNightWeekTest {
                 mock(TrainingHistoryService.class, RETURNS_DEEP_STUBS),
                 mock(NextWorkoutService.class, RETURNS_DEEP_STUBS), planned,
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
+                mock(HealthSleepService.class),
+                mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
 
         StringBuilder text = new StringBuilder();

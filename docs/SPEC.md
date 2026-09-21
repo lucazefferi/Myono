@@ -689,6 +689,20 @@ informativo senza vendor lock-in.
 > carta nomina le impostazioni salute del telefono e quei due bottoni sono la strada che le
 > raggiunge. Con le parole del motivo per cui si aprono, e del magazzino che ha risposto.
 
+> **[v2.4] (2026-09-21)** **La decisione aperta è chiusa: sonno misurato e passi entrano nel
+> coach.** Non nella prontezza e non nel carico — quelli restano fuori — ma nel prompt sì, perché
+> sono i due fatti che nessun altro blocco può dedurre e che cambiano cosa dire su una settimana
+> carica. Il blocco è `RecoveryFacts`, una classe e non un metodo privato, e arriva sia alle caselle
+> della dashboard sia alla chat. Arriva con i conti già fatti: l'ultima notte in ore e minuti, la
+> media **con il numero di notti su cui è calcolata** (una media su due notti letta come una media
+> su sette è la differenza fra «dorme poco» e «ha dormito poco due volte»), i passi dell'ultimo
+> giorno **finito** — quello in corso no, perché alle nove del mattino sono tremila e un consiglio
+> costruito lì sopra legge un giorno a un terzo. Due sorgenti sullo stesso giorno si leggono come
+> **la più alta e non come la somma**. E una riga dice al coach che il sonno misurato e quello
+> dichiarato nel check-up **rispondono a domande diverse**: sette ore vissute male sono un dato, non
+> una contraddizione da correggere. Senza letture il blocco non compare affatto, nemmeno per dire
+> che non ci sono: sarebbe una riga pagata a ogni chiamata.
+
 > **[v2.2] (2026-09-21)** Il terzo ambito di consenso descritto qui sopra **non è mai stato
 > scrivibile**: V91 aveva creato `health_consents` con `CHECK (scope IN ('steps', 'workouts'))`,
 > quando le sorgenti erano due, e la conferma unica scrive i tre ambiti nella stessa transazione —

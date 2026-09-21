@@ -71,6 +71,8 @@ class StoredAdviceTest {
                 mock(TrainingHistoryService.class),
                 mock(NextWorkoutService.class),
                 mock(PlannedSessionService.class), mock(WeightLogService.class),
+                mock(HealthSleepService.class),
+                mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 

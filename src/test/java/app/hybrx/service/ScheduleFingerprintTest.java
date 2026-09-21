@@ -96,6 +96,8 @@ class ScheduleFingerprintTest {
                 mock(TrainingHistoryService.class),
                 mock(NextWorkoutService.class),
                 planned, mock(WeightLogService.class),
+                mock(HealthSleepService.class),
+                mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 

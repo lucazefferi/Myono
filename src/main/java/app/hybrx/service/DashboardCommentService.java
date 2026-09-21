@@ -379,6 +379,9 @@ public class DashboardCommentService {
     private final MemoryService memory;
     private final AthleteClock clock;
     private final WeightLogService weights;
+    /** Le letture del telefono, per il blocco condiviso: vedi {@link RecoveryFacts}. */
+    private final HealthSleepService sleepReadings;
+    private final HealthStepsService stepReadings;
     private final AthleteEventService athleteEvents;
     private final UserService users;
     private final TrainingHistoryService history;
@@ -390,7 +393,7 @@ public class DashboardCommentService {
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
             MemoryService memory, AthleteClock clock, UserService users,
             TrainingHistoryService history, NextWorkoutService nextWorkout,
-            PlannedSessionService planned, WeightLogService weights,
+            PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
             AthleteEventService athleteEvents) {
         this.comments = comments;
         this.oneShot = oneShot;
@@ -407,6 +410,8 @@ public class DashboardCommentService {
         this.nextWorkout = nextWorkout;
         this.planned = planned;
         this.weights = weights;
+        this.sleepReadings = sleepReadings;
+        this.stepReadings = stepReadings;
         this.athleteEvents = athleteEvents;
     }
 
@@ -2598,6 +2603,19 @@ public class DashboardCommentService {
             text.append("- Maximum heart rate: ").append(profile.effectiveMaxHr()).append(" bpm\n");
         }
         appendWeightTrend(text, userId);
+        appendMeasuredRecovery(text, userId, now);
+    }
+
+    /**
+     * Quanto ha dormito e quanto ha camminato, misurati dal telefono.
+     *
+     * <p>Nel blocco condiviso dell'atleta e non sotto a una casella: sono fatti su di lui e non su
+     * una sezione, e cambiano cosa dire sia sul carico sia sull'alimentazione. Le parole stanno in
+     * {@link RecoveryFacts}, dalla stessa penna della chat.
+     */
+    private void appendMeasuredRecovery(StringBuilder text, UUID userId, AthleteNow now) {
+        RecoveryFacts.appendTo(text, sleepReadings.forThePrompt(userId),
+                stepReadings.forThePrompt(userId), now.today());
     }
 
     /**

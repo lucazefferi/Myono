@@ -12604,3 +12604,54 @@ in silenzio è una regola che scompare. Con l'impronta calcolata dal testo, una 
 il prompt che ricavava il passo porta per costruzione un'impronta diversa, e l'unico modo di farla
 tornare valida è rimettere quel testo — cioè annullare la correzione che le altre due asserzioni di
 quella classe sorvegliano.
+
+## 2026-09-21 — Il coach sa quanto hanno dormito, e non gliel'ha detto l'atleta
+
+*«Come migliorerei i consigli?»* La risposta non era una diciassettesima regola nel prompt: quello
+ne ha già sedici, il divieto di frasi che andrebbero bene per chiunque, la separazione fra «i dati
+dicono cosa è successo» e «la conoscenza pubblica dice cosa significa», e persino la frase
+precedente data al modello con l'istruzione di non ripeterla. **Non manca istruzione. Mancavano
+fatti.**
+
+**Sonno misurato e passi erano mostrati e basta.** Una tabella in Connessioni, una casella sulla
+home, e niente che li portasse davanti a chi scrive i consigli. Era una decisione aperta e scritta
+— non una dimenticanza — e la ragione per chiuderla è che il coach conosceva il sonno
+**dichiarato** nel check-up e nient'altro: *«hai dormito 5h40 per tre notti e martedì hai spinto il
+ritmo»* era una lettura che non poteva fare.
+
+`RecoveryFacts` è una classe e non un metodo privato, per la regola che questo progetto ha già
+pagato: un blocco scritto dentro a un servizio raggiunge quella superficie e nessun'altra — è così
+che le caselle hanno avuto le date segnate e la chat no. Un test tiene che lo chiamino tutte e due.
+
+**I conti si fanno in Java**, e sono quattro decisioni, non una formattazione:
+
+- **La media dice su quante notti è calcolata.** Senza, una media su due notti si legge come una
+  media su sette: è la differenza fra «dorme poco» e «ha dormito poco due volte».
+- **Il giorno in corso non conta per i passi.** Alle nove del mattino sono tremila, e un consiglio
+  costruito lì sopra sta leggendo un giorno a un terzo. Il numero che cresce l'atleta lo vede sulla
+  home, dove non è una conclusione.
+- **Due sorgenti sullo stesso giorno sono la più alta, non la somma.** La tabella tiene una riga per
+  atleta, provider e giorno: telefono più orologio darebbero ventimila passi a chi ne ha fatti
+  diecimila. È lo stesso ragionamento per cui il lettore nativo unisce gli intervalli di sonno
+  sovrapposti invece di sommarli.
+- **Senza letture il blocco non c'è**, nemmeno per dire che non ci sono letture: sarebbe una riga
+  pagata a ogni chiamata per una cosa che il coach non può cambiare.
+
+**E una riga tiene separate due risposte alla stessa domanda.** Il check-up chiede *come* hai
+dormito e riceve un giudizio; qui c'è un numero misurato. Possono divergere onestamente, e il prompt
+lo dice: sette ore vissute male sono un dato, non un errore da correggere. È la trappola *«uno stato
+non può rispondere a due domande»* vista dal lato del prompt — e la ragione per cui le due cose non
+sono state fuse in un unico «sonno».
+
+**Deliberatamente fuori da questo cambiamento:** il sonno e i passi **non entrano nella prontezza né
+nel carico** — restano mostrati, e questo tocca solo cosa il coach *sa*, non cosa l'applicazione
+*calcola*. E il **trend dei carichi** non è nel prompt: è per esercizio, e quali esercizi mandare e
+quanti è una domanda di design che merita la sua decisione, non una riga infilata qui.
+
+Una nota su come è andata: il primo test l'ho scritto con la media sbagliata a mano — 6h20 invece di
+6h26 — ed è andato rosso sul mio errore, non sul codice. È il motivo per cui i conti stanno in Java e
+non nel prompt: se li sbaglio io con tre numeri davanti, un modello li sbaglia con sicurezza.
+
+**Il prompt è cambiato, quindi tutti i consigli in archivio si riscrivono** alla prima apertura
+della dashboard. Non c'è niente da alzare a mano: `PROMPT_FINGERPRINT` se n'è accorto da solo — è la
+prima volta che il meccanismo fatto un'ora fa paga.

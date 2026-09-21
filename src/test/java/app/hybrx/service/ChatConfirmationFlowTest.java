@@ -71,6 +71,8 @@ class ChatConfirmationFlowTest {
                 topicPolicy,
                 mock(AthleteClock.class),
                 mock(WeightLogService.class),
+                mock(HealthSleepService.class),
+                mock(HealthStepsService.class),
                 mock(DailyCheckInService.class),
                 actionTurns,
                 mock(SelfReportNotes.class),

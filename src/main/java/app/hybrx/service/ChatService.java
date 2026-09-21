@@ -94,6 +94,9 @@ public class ChatService {
     private final IdGenerator idGenerator;
     private final AthleteClock clock;
     private final WeightLogService weights;
+    /** Le letture del telefono, per lo stesso blocco che ricevono le caselle. */
+    private final HealthSleepService sleepReadings;
+    private final HealthStepsService stepReadings;
     private final DailyCheckInService checkIns;
     private final CoachActionTurns actionTurns;
     private final SelfReportNotes selfReports;
@@ -111,6 +114,20 @@ public class ChatService {
     private String weightTrend(java.util.UUID userId) {
         StringBuilder text = new StringBuilder();
         WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
+        return text.toString();
+    }
+
+    /**
+     * Sonno e passi misurati, per la chat.
+     *
+     * <p>Lo stesso blocco che ricevono le caselle della dashboard. Un blocco scritto dentro a un
+     * servizio raggiunge quella superficie e nessun'altra: e' cosi' che le caselle hanno avuto le
+     * date segnate e la chat no, ed e' la ragione per cui {@link RecoveryFacts} e' una classe.
+     */
+    private String measuredRecovery(java.util.UUID userId, java.time.LocalDate today) {
+        StringBuilder text = new StringBuilder();
+        RecoveryFacts.appendTo(text, sleepReadings.forThePrompt(userId),
+                stepReadings.forThePrompt(userId), today);
         return text.toString();
     }
 
@@ -132,6 +149,8 @@ public class ChatService {
             CoachTopicPolicy topicPolicy,
             AthleteClock clock,
             WeightLogService weights,
+            HealthSleepService sleepReadings,
+            HealthStepsService stepReadings,
             DailyCheckInService checkIns,
             CoachActionTurns actionTurns,
             SelfReportNotes selfReports,
@@ -143,6 +162,8 @@ public class ChatService {
         this.topicPolicy = topicPolicy;
         this.clock = clock;
         this.weights = weights;
+        this.sleepReadings = sleepReadings;
+        this.stepReadings = stepReadings;
         this.checkIns = checkIns;
         this.actionTurns = actionTurns;
         this.selfReports = selfReports;
@@ -501,6 +522,7 @@ public class ChatService {
                         + prompt.systemPrompt(users.getCoachTones(userId))
                         + language.registerFor(speaks)
                         + weightTrend(userId)
+                        + measuredRecovery(userId, now.today())
                         + training
                         + speak)
                 .messages(modelHistory)
