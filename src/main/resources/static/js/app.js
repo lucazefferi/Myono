@@ -2588,9 +2588,29 @@
     pointerId = event.pointerId;
     startX = event.clientX;
     startY = event.clientY;
+    /*
+      IL PUNTATORE SI CATTURA SUBITO.
+
+      Senza, il flusso di eventi appartiene a chi sta sotto il dito momento per momento: basta che
+      il dito esca dal blocco - e trascinando esce per definizione - perche' i pointermove vadano
+      altrove e il trascinamento muoia a meta'. Con la cattura restano tutti a questo elemento
+      finche' non si stacca il dito, che e' esattamente la durata del gesto.
+
+      In un try: catturare un puntatore gia' rilasciato lancia, e un'eccezione qui fermerebbe il
+      resto del file - tutti gli altri moduli stanno dopo.
+    */
+    try {
+      item.setPointerCapture(event.pointerId);
+    } catch (nonCatturabile) {
+      /* Il gesto funziona lo stesso finche' il dito resta dentro: meglio di nessun gesto. */
+    }
   });
 
-  document.addEventListener('pointermove', function (event) {
+  /* Sulla settimana e non sul documento: con il puntatore catturato gli eventi sono consegnati
+     all'elemento che l'ha catturato e risalgono da li', quindi passano di qui. Restando sul
+     documento arriverebbero comunque, ma solo finche' nessuno li cattura - ed e' proprio la
+     cattura che rende il gesto affidabile. */
+  week.addEventListener('pointermove', function (event) {
     if (event.pointerId !== pointerId) {
       return;
     }
@@ -2611,7 +2631,7 @@
     highlight(dayUnder(event.clientX, event.clientY));
   });
 
-  document.addEventListener('pointerup', function (event) {
+  week.addEventListener('pointerup', function (event) {
     if (event.pointerId !== pointerId) {
       return;
     }
@@ -2632,7 +2652,7 @@
     }
   });
 
-  document.addEventListener('pointercancel', function () {
+  week.addEventListener('pointercancel', function () {
     pending = null;
     reset();
   });
@@ -3567,6 +3587,28 @@
       centra(pista, true);
     });
   }
+
+  /*
+    E QUANDO UNA PIEGA SI APRE.
+
+    Una pista dentro a un <details> chiuso misura zero, e `prepara` esce senza fare niente: la
+    settimana resta dov'e' nata, cioe' sul PRIMO pannello - la settimana scorsa. E' il difetto
+    riportato come "ricarica la pagina sulla settimana scorsa", e si presenta a chiunque abbia
+    chiuso la carta una volta, perche' `data-remember` se lo ricorda al caricamento dopo.
+
+    `toggle` NON RISALE - e' scritto in CLAUDE.md fra le trappole - quindi va ascoltato in cattura
+    sul documento, o non arriva mai.
+  */
+  document.addEventListener('toggle', function (event) {
+    var aperta = event.target;
+    if (aperta && aperta.open && aperta.querySelector
+            && aperta.querySelector('[data-week-track]')) {
+      aperta.querySelectorAll('[data-week-track]').forEach(function (pista) {
+        prepara(pista);
+        centra(pista, true);
+      });
+    }
+  }, true);
 
   document.addEventListener('DOMContentLoaded', tutte);
   /*

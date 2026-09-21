@@ -187,6 +187,32 @@ public class PlannedSessionService {
     private static final int FURTHEST_WEEK = 52;
 
     /**
+     * Su quale settimana cade una seduta, contata da quella di adesso.
+     *
+     * <p><b>Perché serve.</b> Dalla home, «modifica, elimina o sposta attività» porta qui con l'id
+     * della seduta — <i>«deve aprirmi la tua settimana con l'attività di corsa giovedì aperta e
+     * modificabile»</i>. Da quando questa pagina si sfoglia, aprirla sulla settimana di oggi non
+     * basta: la seduta può essere fra tre settimane, e il pannello che la contiene non sarebbe
+     * nemmeno in pagina. Il collegamento porta l'id, l'id dice il giorno, il giorno dice la
+     * settimana.
+     *
+     * <p>Vuoto per una seduta che non c'è o che non è sua: l'ownership sta dentro alla query, come
+     * ovunque qui, e la pagina si apre semplicemente sulla settimana di oggi.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Integer> weekOffsetOf(UUID userId, UUID sessionId) {
+        if (sessionId == null) {
+            return java.util.Optional.empty();
+        }
+        LocalDate today = clock.today(userId);
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .map(PlannedSession::getPlannedOn)
+                .map(on -> (int) java.time.temporal.ChronoUnit.WEEKS.between(
+                        TrainingWeek.containing(today).monday(),
+                        TrainingWeek.containing(on).monday()));
+    }
+
+    /**
      * Una finestra di settimane dell'agenda, per il carosello.
      *
      * <p><b>Quello che si scorre col dito dev'essere già in pagina.</b> Un carosello che va a

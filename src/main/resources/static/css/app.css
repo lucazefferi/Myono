@@ -10181,6 +10181,26 @@ body.is-dragging-session * {
 .agenda-month-track {
   touch-action: pan-y;
 }
+/*
+  ---------- e il blocco della seduta si prende TUTTO il gesto ----------
+
+  "Lo spostamento degli allenamenti ancora non funziona, le icone proprio non si muovono."
+
+  `touch-action: none` stava sul solo cerchio (.agenda-disc). Bastava finche' sopra non c'era
+  niente che rivendicasse il gesto: il valore che vale per un dito e' l'INTERSEZIONE fra quello
+  dell'elemento toccato e quelli dei suoi antenati fino al contenitore che scorre. Toccando il
+  cerchio l'intersezione e' `none` e il trascinamento parte; toccando i quattro pixel di bordo
+  intorno - che sono .agenda-item e non il cerchio - l'intersezione con il `pan-y` della pista
+  diventa `pan-y`, il browser si prende il movimento verticale e manda `pointercancel`. Su un
+  cerchio da trentasei pixel preso di sbieco e' la maggior parte dei tentativi.
+
+  Quindi il blocco intero, e non solo il cerchio dentro. Un giorno passato torna a comportarsi come
+  la pagina: li' non c'e' niente da trascinare, e rubare il gesto a chi vuole solo scorrere sarebbe
+  un difetto al posto di un altro.
+*/
+/* La dichiarazione sta nella regola di .agenda-item piu' in giu', dove l'elemento e' disegnato:
+   dichiararla due volte fa vincere in silenzio la seconda, e StylesheetClashTest lo rifiuta. */
+.agenda-day-past .agenda-item { touch-action: auto; }
 
 /* Le due frecce della settimana dell'agenda: sulla riga del nome, una per lato, sopra alla pista
    che scorre. Assolute come sulla home - la pista occupa tutta la larghezza e le frecce ci
@@ -10704,6 +10724,9 @@ body.is-dragging-session * {
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  /* Tutto il blocco si prende il gesto, non il solo cerchio dentro: vedi il commento esteso sopra
+     alla pista della settimana - "le icone proprio non si muovono". */
+  touch-action: none;
 }
 .agenda-item.is-dragging {
   border-color: var(--tiffany);

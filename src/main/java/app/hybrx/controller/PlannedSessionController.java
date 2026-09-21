@@ -170,7 +170,25 @@ public class PlannedSessionController {
           programma e non si corregge, si legge lo storico.
         */
         int weeksAhead = planned.weeksAhead(user.id());
-        int week = Math.max(-1, Math.min(weeksAhead, settimana == null ? 0 : settimana));
+        /*
+          LA SETTIMANA DELLA SEDUTA DA CUI SI ARRIVA.
+
+          "Quando seleziono un allenamento e faccio «sposta, modifica o cancella» dalla home deve
+          portarmi qua aprendo la settimana che prevede quell'allenamento."
+
+          Il collegamento della home porta l'id della seduta e nient'altro, e per una pagina che
+          mostrava sempre e solo la settimana di adesso bastava. Da quando si sfoglia non basta
+          piu': una seduta fra tre settimane non e' nemmeno in pagina, quindi il pannello che la
+          contiene non c'e' e il radio che la apre non esiste - si arriva su sette colonne che non
+          la contengono.
+
+          Solo quando la settimana non e' stata chiesta per nome: se c'e' ?settimana=N e' perche'
+          si sta sfogliando, e la seduta aperta non deve riportare indietro a ogni freccia.
+        */
+        Integer fromSession = settimana != null ? null
+                : planned.weekOffsetOf(user.id(), seduta).orElse(null);
+        int wanted = settimana != null ? settimana : (fromSession == null ? 0 : fromSession);
+        int week = Math.max(-1, Math.min(weeksAhead, wanted));
         model.addAttribute("agendaWeekOffset", week);
         model.addAttribute("agendaWeekFirst", -1);
         model.addAttribute("agendaWeekLast", weeksAhead);

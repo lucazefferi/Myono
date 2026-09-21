@@ -203,6 +203,86 @@ class TheAgendaWeekIsBrowsableTest {
                 .contains("is-spent");
     }
 
+    /**
+     * Le tre cose che il carosello ha rotto, e che ora sono fatti sulla sorgente.
+     *
+     * <p>Tutte e tre riportate insieme: <i>«hai rotto tutto, lo spostamento degli allenamenti
+     * ancora non funziona, le icone proprio non si muovono, inoltre se seleziono un allenamento e
+     * clicco sposta ricarica la pagina sulla settimana scorsa»</i>.
+     *
+     * <p>Il trascinamento vero l'ho verificato renderizzando la carta in Chromium e simulando un
+     * dito: un test qui non puo' farlo, e dirlo e' meglio che fingerlo. Quello che questo test tiene
+     * sono le tre condizioni senza le quali quel gesto non parte proprio — ognuna e' una riga che
+     * qualcuno puo' togliere senza accorgersene, e nessuna delle tre fa rumore quando cade.
+     */
+    @Test
+    @DisplayName("le tre condizioni senza cui il trascinamento non parte")
+    void whatTheDragNeedsToExist() throws IOException {
+        String css = Files.readString(
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", " ");
+        String js = Files.readString(
+                Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("(?m)//[^\n]*", " ");
+
+        // 1. Il BLOCCO della seduta si prende il gesto, non il solo cerchio dentro: quello che vale
+        //    per un dito e' l'intersezione con gli antenati, e il pan-y della pista trasformava in
+        //    scorrimento ogni pressione che cadeva sul bordo invece che sul cerchio.
+        assertThat(css)
+                .as("senza questo, un dito che prende il cerchio di sbieco scorre invece di"
+                        + " trascinare - ed e' la maggior parte dei tentativi")
+                .containsPattern("\\.agenda-item\\s*\\{[^}]*touch-action:\\s*none");
+
+        // 2. Lo script guarda la CARTA e non una griglia: di griglie ce ne sono tre, e quella che
+        //    querySelector trova per prima e' la settimana scorsa.
+        assertThat(js)
+                .as("ancorato a una griglia sola, lo script ascolta la settimana sbagliata")
+                .contains("document.querySelector('.agenda-week-card')")
+                .doesNotContain("document.querySelector('.agenda-week')");
+
+        // 3. Il puntatore si cattura: senza, il flusso di eventi cambia padrone appena il dito esce
+        //    dal blocco - e trascinando esce per definizione.
+        // Ritagliato sul modulo dell'agenda e non sul file: setPointerCapture lo usano anche il
+        // trascinamento della libreria schede e quello della settimana proposta, quindi un
+        // contains sul file intero sarebbe verde anche togliendolo da qui. Provato: lo era.
+        // L'ULTIMA e non la prima: l'ancora compare due volte, perche' anche lo script che
+        // evidenzia la seduta aperta guarda la carta, ed e' scritto prima. Preso il primo, il
+        // ritaglio era il modulo sbagliato - e il test e' andato rosso sul codice giusto, che e'
+        // il modo in cui l'ho scoperto.
+        assertThat(count(js, "document.querySelector('.agenda-week-card')"))
+                .as("due moduli guardano la carta: se diventano tre, questo ritaglio va rivisto")
+                .isEqualTo(2);
+        int modulo = js.lastIndexOf("document.querySelector('.agenda-week-card')");
+        assertThat(js.substring(modulo, js.indexOf("})();", modulo)))
+                .as("senza la cattura il trascinamento muore a meta' strada")
+                .contains("setPointerCapture");
+    }
+
+    /**
+     * Dalla home si arriva sulla settimana che contiene quella seduta.
+     *
+     * <p><i>«Quando seleziono un allenamento e faccio "sposta, modifica o cancella" dalla home deve
+     * portarmi qua aprendo la settimana che prevede quell'allenamento.»</i> Il collegamento porta
+     * l'id e nient'altro; finche' la pagina mostrava sempre la settimana di adesso bastava, da
+     * quando si sfoglia no: una seduta fra tre settimane non e' nemmeno in pagina, quindi il radio
+     * che la apre non esiste.
+     */
+    @Test
+    @DisplayName("l'id della seduta decide su quale settimana si apre la pagina")
+    void arrivingFromTheHomeOpensItsWeek() throws IOException {
+        String controller = Files.readString(
+                Path.of("src/main/java/app/hybrx/controller/PlannedSessionController.java"),
+                StandardCharsets.UTF_8);
+
+        assertThat(controller)
+                .as("la settimana si ricava dalla seduta da cui si arriva")
+                .contains("planned.weekOffsetOf(user.id(), seduta)");
+        assertThat(controller)
+                .as("ma solo quando la settimana non e' stata chiesta per nome, o ogni freccia"
+                        + " riporterebbe indietro alla seduta aperta")
+                .contains("settimana != null ? null");
+    }
+
     /** La carta si richiude, e chiusa resta chiusa. */
     @Test
     @DisplayName("la settimana e' una piega che si ricorda")

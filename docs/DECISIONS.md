@@ -13257,3 +13257,78 @@ banco di prova disegna la griglia del mese con caselle più basse del dovuto per
 c'entrano con la modifica, e dopo tre giri a inseguirlo ho preferito dirlo che continuare — è la
 stessa trappola già scritta in `CLAUDE.md`, con la differenza che stavolta non sono riuscito a
 costruire il riquadro fedele.
+
+## 2026-09-21 — Il trascinamento: tre cause diverse dietro a un solo sintomo
+
+*«Hai rotto tutto, lo spostamento degli allenamenti ancora non funziona, le icone proprio non si
+muovono, inoltre se seleziono un allenamento e clicco sposta ricarica la pagina sulla settimana
+scorsa.»*
+
+Tre difetti distinti, tutti introdotti dal carosello, tutti con lo stesso aspetto da fuori. Il giro
+prima ne avevo corretto uno e dichiarato risolto il sintomo: sbagliato, e il modo in cui l'ho
+scoperto merita di essere scritto.
+
+**Ho smesso di ragionare e ho misurato.** Ho messo la carta vera in Chromium — CSS vero, `app.js`
+vero — e ho simulato un dito con eventi puntatore, scrivendo l'esito nel titolo della pagina e
+leggendolo con `--dump-dom`. Il primo verdetto diceva che il trascinamento funzionava e che
+«Sposta» era intercettato: **era un falso verde**, perché il banco misurava la cosa sbagliata (un
+ascoltatore sul modulo, che vede l'invio prima del gestore di `app.js`, e un `click` che il
+trascinamento aveva appena inghiottito). Corretto il banco, i verdetti sono diventati veri. Un
+banco di prova che si sbaglia è peggio di nessun banco: dice di sì con la stessa faccia.
+
+### 1. L'ancora dello script
+
+`document.querySelector('.agenda-week')` — **la** griglia. Di griglie ce ne sono tre, una per
+pannello, e quella riga prendeva la prima: la settimana scorsa. Corretto il giro prima puntando alla
+carta, che le contiene tutte.
+
+### 2. Il gesto se lo prendeva la pista
+
+`touch-action: none` stava sul solo cerchio. Il valore che vale per un dito è l'**intersezione** fra
+quello dell'elemento toccato e quelli dei suoi antenati: toccando il cerchio esatto l'intersezione è
+`none` e il trascinamento parte; toccando i quattro pixel di bordo intorno — che sono
+`.agenda-item`, non il cerchio — l'intersezione con il `pan-y` della pista diventa `pan-y`, il
+browser si prende il movimento e manda `pointercancel`. Su un cerchio da trentasei pixel preso di
+sbieco è la maggior parte dei tentativi. Adesso è il blocco intero a prendersi il gesto; un giorno
+passato torna a `auto`, perché lì non c'è niente da trascinare e rubare il gesto a chi vuole solo
+scorrere sarebbe un difetto al posto di un altro.
+
+### 3. Il puntatore non era catturato
+
+Senza `setPointerCapture` il flusso di eventi appartiene a chi sta sotto il dito momento per
+momento — e trascinando il dito esce dal blocco per definizione. Con la cattura gli eventi restano
+all'elemento finché il dito non si stacca, che è esattamente la durata del gesto. In un `try`:
+catturare un puntatore già rilasciato lancia, e un'eccezione lì fermerebbe l'esecuzione di tutto il
+resto del file.
+
+### 4. «Ricarica la pagina sulla settimana scorsa»
+
+Due cause anche qui. Il ricaricamento era la conseguenza di 1: senza il gestore, l'invio del modulo
+partiva davvero. La *settimana scorsa* è invece un difetto suo: una pista dentro a un `<details>`
+chiuso misura zero, `prepara` esce senza fare niente e il carosello resta dov'è nato — sul primo
+pannello. Capita a chiunque abbia chiuso la carta una volta, perché `data-remember` se lo ricorda al
+caricamento dopo. Adesso l'apertura della piega ricentra; `toggle` **non risale**, quindi si ascolta
+in cattura — è la trappola già scritta in `CLAUDE.md`.
+
+### 5. E dalla home si arriva sulla settimana giusta
+
+*«Quando seleziono un allenamento e faccio "sposta, modifica o cancella" dalla home deve portarmi
+qua aprendo la settimana che prevede quell'allenamento.»* Il collegamento porta l'id e nient'altro,
+e finché la pagina mostrava sempre la settimana di adesso bastava. Da quando si sfoglia no: una
+seduta fra tre settimane non è in pagina, quindi il pannello che la contiene non esiste e il radio
+che la apre nemmeno. Adesso l'id dice il giorno e il giorno dice la settimana — ma solo quando la
+settimana non è stata chiesta per nome, o ogni freccia riporterebbe indietro alla seduta aperta.
+
+### Cosa resta fuori dai test, e perché lo dico
+
+Il trascinamento vero è verificato **renderizzando e simulando un dito**, non da un test della
+suite: un test qui non può toccare uno schermo. Quello che la suite tiene sono le tre condizioni
+senza le quali quel gesto non parte proprio — il blocco che si prende il gesto, l'ancora sulla
+carta, la cattura del puntatore — perché sono tre righe che si possono togliere senza accorgersene
+e nessuna delle tre fa rumore quando cade. Verificate togliendole una per volta: rosso tutte e
+quattro, contando anche la settimana ricavata dalla seduta.
+
+E una nota sul test stesso: il ritaglio del modulo prendeva la **prima** occorrenza dell'ancora, che
+è l'altro script che guarda la carta. Il test è andato rosso sul codice giusto, ed è così che l'ho
+visto. Adesso prende l'ultima, e controlla che le occorrenze siano ancora due — se diventano tre, il
+ritaglio va rivisto invece di puntare in silenzio al modulo sbagliato.
