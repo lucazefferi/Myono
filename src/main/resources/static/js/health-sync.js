@@ -146,11 +146,13 @@
   var sync = card.querySelector('[data-health-sync]');
   var consentDialog = card.querySelector('[data-health-consent-dialog]');
   var whenLine = card.querySelector('[data-health-when]');
-  var dot = card.querySelector('[data-health-dot]');
+  var state = card.querySelector('[data-health-state]');
+  var stateText = card.querySelector('[data-health-state-text]');
   var erase = card.querySelector('[data-health-erase]');
   var detailLine = card.querySelector('[data-health-detail]');
   var hint = card.querySelector('[data-health-hint]');
   var openSettings = card.querySelector('[data-health-open]');
+  var grant = card.querySelector('[data-health-grant]');
   var body = card.querySelector('[data-health-history]');
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
@@ -287,7 +289,10 @@
     if (whenLine && card.dataset.lastReadText) {
       whenLine.textContent = card.dataset.lastReadText.replace('{0}', stamped(ms));
     }
-    if (dot) dot.className = 'health-dot health-dot-fresh';
+    if (state) {
+      state.className = 'status health-status is-ok';
+      if (stateText) stateText.textContent = card.dataset.stateFresh || stateText.textContent;
+    }
   }
 
   /**
@@ -370,6 +375,18 @@
     } catch (error) { openSettings.hidden = true; }
   });
 
+  // Il permesso di lettura e' l'unico dei due che possiamo concedere noi: lo chiede il sistema
+  // operativo, e un "no" e' una risposta, non un guasto. Se arriva un si', si legge subito -
+  // chiedere il permesso e poi far premere un secondo bottone sarebbe un passo di troppo.
+  if (grant) grant.addEventListener('click', async function () {
+    if (busy || !provider) return;
+    try {
+      var answer = await withTimeout(native.requestWorkoutAccess(), 180000);
+      if (answer && answer.granted === true) { message('grantDone'); run(false); }
+      else message('grantRefused');
+    } catch (error) { failure(error); }
+  });
+
   if (sync) sync.addEventListener('click', function () {
     if (busy || !provider) return;
     if (!consented && consentDialog) { consentDialog.showModal(); return; }
@@ -404,7 +421,10 @@
         consented = false;
         if (detailLine) detailLine.textContent = '';
         if (whenLine) whenLine.textContent = card.dataset.never || '';
-        if (dot) dot.className = 'health-dot health-dot-none';
+        if (state) {
+          state.className = 'status health-status is-idle';
+          if (stateText) stateText.textContent = card.dataset.stateNever || stateText.textContent;
+        }
         message('deleted');
       }
       catch (error) { failure(error); }
@@ -441,9 +461,13 @@
       // qui - e lo era per chiunque avesse un APK anteriore al marcatore.
       if (nativeOnly) nativeOnly.hidden = true;
       if (controls) controls.hidden = false;
+      // Lo stato della carta si riferisce solo dove c'e' un telefono da leggere: da un browser
+      // sarebbe un chip che parla di una lettura che non si puo' fare.
+      if (state) state.hidden = false;
       if (openSettings && typeof native.openHealthSettings === 'function') {
         openSettings.hidden = false;
       }
+      if (grant && typeof native.requestWorkoutAccess === 'function') grant.hidden = false;
       message('ready');
       maybeAuto();
     }).catch(failure);

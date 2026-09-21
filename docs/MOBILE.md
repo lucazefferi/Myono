@@ -49,17 +49,27 @@ reason. Do not send it to testers; use an internal-testing track with a real sig
 When a reading succeeds and finds no workouts at all, the card says so and explains the one thing
 nobody guesses: the app that records them keeps them to itself until it is allowed to write
 *Exercise* into Health Connect, which on Android 14 and later is a screen inside system settings
-rather than an app with an icon. The bridge's `openHealthSettings()` opens it directly
+rather than an app with an icon. Two quick links sit in that block, one per permission, in the order they have to be given: the
+first calls `requestWorkoutAccess()`, which asks the OS for the workout read permission and nothing
+else — no data crosses the bridge, so there is no in-app confirmation before it, the system dialog
+is the confirmation — and synchronises immediately on a yes. The second opens Health Connect, where
+the *other* permission lives: writing belongs to the app that records the workouts and Android lets
+nobody grant it on its behalf. The bridge's `openHealthSettings()` opens it directly
 (`HEALTH_HOME_SETTINGS`, falling back to the pre-14 `ACTION_HEALTH_CONNECT_SETTINGS`); the button
 appears only when the bridge has that method and hides itself if the screen cannot be opened, so the
 written instructions underneath are always the floor. It exists because *"lo user medio non sa
 collegare Health a Health Connect"* — and the spelled-out route is four screens deep.
 
-The card's row carries a status dot — green when the last reading is from the athlete's own today,
-amber when it is older, unlit when there has never been one — decided with `AthleteTimeFormat.isOn`
-rather than by comparing formatted dates, because between midnight and 02:00 in Rome the UTC day is
-still yesterday and a reading just made would have shown amber. The sync command is bordered rather
-than filled with the accent, and erasing wears the same `btn-danger` face as "delete my account".
+The card is laid out like the Strava card above it, because both answer the same question — is
+this source alive? — and two drawings of one answer read as two different things. Heading inside an
+`explain` disclosure with the `?`, the state as a chip beside it (green when the last reading is
+from the athlete's own today, amber when older, unlit when there has never been one, decided with
+`AthleteTimeFormat.isOn` rather than by comparing formatted dates, because between midnight and
+02:00 in Rome the UTC day is still yesterday and a reading just made would have shown amber), then
+the facts as muted lines, then both commands on one row — synchronising keeps the accent, erasing is
+quiet and sits at the far end, the same weighting as Strava's sync/disconnect pair. The sync command
+is bordered rather than filled: unlike Strava's card this one already carries a state, and the fill
+brings the wide glow with it.
 
 A manual run of the workflow (`workflow_dispatch`, never a pull request) also attaches that same
 APK to a fixed prerelease tagged `android-debug`, replacing the previous one. That is the only form

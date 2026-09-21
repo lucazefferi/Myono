@@ -12105,3 +12105,49 @@ E una frase che è cambiata: con zero allenamenti lo stato diceva **«Passi e al
 aggiornati»**. Vera a metà, e quindi peggio di una falsa, perché la metà che manca non si vede — è
 esattamente il difetto da cui sono cominciati questi tre giri. Adesso dice «Passi aggiornati. Di
 allenamenti non ce n'erano», e il riquadro sotto dice cosa farci.
+
+## 2026-09-21 — La carta salute parla come quella di Strava, e i permessi hanno due padroni
+
+Due richieste insieme: *«rivedi il widget health, deve prendere spunto grafico dal widget strava»* e
+*«voglio che ci siano i collegamenti rapidi per attivare tutti i permessi necessari per importare
+gli allenamenti»*.
+
+**La grammatica.** Le due carte rispondono alla stessa domanda — «questa sorgente è viva?» — e la
+dicevano in due modi diversi: Strava con un chip di stato accanto al titolo e una riga grigia con
+l'ultima sincronizzazione, la salute con un riquadro che conteneva nome, data e bottone. Cioè una
+carta dentro una carta, e due grammatiche da imparare al posto di una. Adesso è la stessa: titolo
+dentro a un `explain` con il «?», stato come chip a destra, fatti in grigio, e i due comandi su una
+riga con lo stesso peso relativo della coppia «Sincronizza / Disconnetti» — quello di tutti i giorni
+tiene il colore, quello che cancella per sempre è quieto e sta in fondo alla riga.
+
+Due scostamenti voluti. Il bottone di lettura resta **colorato del solo bordo** e non pieno come
+quello di Strava: lì è l'unica cosa premibile della carta, qui la carta porta già uno stato e il
+riempimento si trascina dietro il bagliore largo, che era stato riferito come troppo. E l'*Elimina*
+passa da `btn-danger` a `btn-quiet`, che è il trattamento che Strava dà a «Disconnetti»: con un Sync
+a bordo acceso, un Elimina pieno di rosso sarebbe diventato la cosa più forte della carta — esatta-
+mente il contrario di quello che si voleva. Se la faccia rossa serve, si torna indietro in una riga.
+
+Via anche `health.intro`: quello che diceva ora sta dietro al «?», dove sta la spiegazione di ogni
+altra sezione. Una carta che si spiega da sola in un paragrafo sempre aperto è una carta che occupa
+mezzo schermo per una cosa che si legge una volta sola.
+
+**I permessi, e perché i collegamenti sono due.** Per importare un allenamento servono due consensi,
+e appartengono a due padroni diversi: *leggere* è nostro, *scrivere* è dell'app che registra gli
+allenamenti — e Android non permette a nessuno di concederlo al posto suo, il che è giusto. Quindi:
+
+1. `requestWorkoutAccess()` sul ponte chiede il permesso di lettura e **basta**: nessun dato
+   attraversa il ponte, quindi non c'è nessuna conferma nostra prima — la finestra del sistema
+   operativo *è* la conferma. Prima quel permesso si otteneva solo provando a leggere, cioè bisognava
+   far fallire una sincronizzazione per vedersi chiedere il permesso. Se la risposta è sì si legge
+   subito: chiedere il permesso e poi far premere un secondo bottone è un passo di troppo.
+2. Il secondo collegamento apre Health Connect, dove si dà l'altro. Non possiamo darlo noi, e il
+   testo lo dice invece di lasciar credere che il bottone faccia tutto.
+
+Un «no» al primo non è un errore: è una risposta a una domanda che abbiamo fatto noi, e la pagina la
+riferisce senza allarmi.
+
+Una nota sulle prove. L'asserzione «il comando nasce chiuso» fissava l'ordine degli attributi
+(`startsWith("data-health-controls hidden")`) ed è andata rossa appena il bottone ne ha guadagnato un
+altro in mezzo — senza che fosse cambiato niente di quello che verificava. Adesso ritaglia il tag e
+ci cerca `hidden` dentro: **l'ordine degli attributi su un tag non significa niente**, e una prova che
+lo fissa si rompe da sola.

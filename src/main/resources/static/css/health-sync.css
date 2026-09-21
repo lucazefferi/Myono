@@ -6,109 +6,65 @@
 [data-health-card] [hidden] { display: none !important; }
 
 /*
-  ---------- la riga, che e' tutta l'interfaccia ----------
+  ---------- la carta parla come quella di Strava ----------
 
-  Un'icona, due righe di testo e un bottone: la stessa forma della riga Strava qui sopra, perche'
-  dice la stessa cosa - una sorgente, da quanto non si aggiorna, e come aggiornarla adesso.
+  Le due carte rispondono alla stessa domanda - «questa sorgente e' viva?» - e prima la dicevano in
+  due modi diversi: la' un chip di stato accanto al titolo e una riga grigia con l'ultima sync, qui
+  un riquadro con dentro nome, data e bottone. Cioe' una carta dentro una carta, e due grammatiche
+  da imparare invece di una.
 
-  Prima erano due caselle di consenso da tre righe l'una e due bottoni pieni larghi quanto la
-  carta. Nove blocchi verticali per due azioni che sono una: *"gli allenamenti servono per forza,
-  quindi tanto vale avere una sola Sync"*.
+  Adesso e' la stessa: stato in testa, fatti in grigio, comandi su una riga in fondo.
 */
-.health-row {
+.health-status .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.health-status.is-ok { color: var(--ok); }
+.health-status.is-ok .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+/* Ambra e non rosso: «da aggiornare» non e' un guasto, e' solo una lettura di ieri. */
+.health-status.is-stale { color: var(--warn); }
+.health-status.is-stale .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.health-status.is-idle { color: var(--mut); }
+.health-status.is-idle .dot { background: var(--mut); }
+.health-status[hidden] { display: none !important; }
+
+.health-body { margin-top: 14px; }
+.health-line { margin: 0; font-size: 13.5px; }
+
+/* Gli stessi due comandi in pari della carta Strava: si dividono la riga, vanno a capo insieme e
+   restano allineati, invece di finire uno in alto a sinistra e l'altro in basso a destra. */
+.health-actions {
   display: flex;
-  /* Non va a capo: con `wrap` una data lunga spingeva il bottone sulla riga sotto, appeso a destra
-     sotto al testo - due righe per una cosa sola, e proprio nello stato normale (l'ultima lettura
-     scritta per esteso), mentre «mai letto» stava comodo. Reso e guardato. Il testo ha una colonna
-     sua e ci va a capo dentro. */
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 12px;
-  margin: 16px 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: 16px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 16px;
 }
-/* `display: block` perche' un <svg> in linea si appoggia alla base e si porta dietro lo spazio dei
-   discendenti che non ci sono: dentro una flex che centra, quella che viene centrata e' la riga,
-   non l'icona. La trappola e' scritta in CLAUDE.md e costa due giri di ritocchi ogni volta. */
-.health-row .ico { display: block; flex: 0 0 auto; }
-/* `minmax(0, …)`, cioe' min-width: 0 su un figlio flex: senza, una data lunga tiene la colonna
-   larga quanto se' stessa e il bottone esce dalla carta. */
-.health-row-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.health-row-name { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
-.health-row-name .ico { width: 16px; height: 16px; color: var(--accent-2); }
-.health-row-when {
-  display: flex;
-  /* In testa e non al centro: se la riga va a capo su uno schermo stretto, un pallino centrato
-     verticalmente su due righe si legge come se appartenesse allo spazio fra le due. */
-  align-items: flex-start;
-  gap: 7px;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 0.5px;
-  color: var(--mut);
-}
+.health-actions .btn { flex: 1 1 130px; width: auto; margin-top: 0; }
+.health-actions [hidden] { display: none !important; }
 
 /*
-  Il pallino, e una cosa sola che dice.
+  Il comando di lettura: colorato del solo bordo, con il suo simbolo accanto alla parola.
 
-  Verde se l'ultima lettura e' di oggi, ambra se e' piu' vecchia, spento se non c'e' mai stata. La
-  riga accanto dice *quando*, che e' l'informazione esatta; questo dice *se va bene*, che e' quella
-  che si legge senza leggere. Due significati sullo stesso segnale sono la trappola di casa, quindi
-  questo ne ha uno.
-
-  L'alone e' un `box-shadow` senza sfocatura: occupa zero e non sposta niente, mentre un bordo
-  vero allargherebbe il pallino e romperebbe l'allineamento della riga.
-*/
-.health-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 4px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  background: var(--mut);
-}
-.health-dot-fresh { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
-.health-dot-stale { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent); }
-.health-dot-none { background: var(--mut); opacity: .55; }
-
-/*
-  Il comando: colorato del solo bordo, con il suo simbolo accanto alla parola.
-
-  Pieno d'accento era la cosa piu' luminosa dello schermo - il riempimento si porta dietro il
-  bagliore largo, e questa e' una riga che dice uno stato, non la chiamata all'azione della pagina.
-  Il bordo da' lo stesso colore senza la stessa voce.
+  Non il pieno d'accento della carta Strava, di proposito: li' il bottone e' l'unica cosa che si
+  puo' premere in quella carta, qui la riga dice gia' uno stato e il riempimento si porta dietro
+  il bagliore largo. Era stato riferito come troppo, e resta troppo.
 
   Il selettore ha un antenato e non una classe piu' lunga: `button[class]` da' a ogni bottone con
   una classe la faccia metallica e pesa esattamente quanto `button.health-sync-btn`; a parita'
   vince chi viene dopo, che e' mille righe piu' in giu' in app.css.
 */
-.health-row button.health-sync-btn {
+.health-actions button.health-sync-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  width: auto;
-  flex: 0 0 auto;
-  margin: 0;
-  min-height: 40px;
-  /* Minuscolo e senza spaziatura fra le lettere: in maiuscoletto la parola pesava una
-     sessantina di pixel in piu' e mangiava la colonna del testo, che a quel punto mandava
-     «ultima lettura 21/09 10:26» a capo su un telefono da 390. Reso e misurato. */
-  padding: 7px 14px;
+  min-height: 44px;
   border-radius: 999px;
   border: 1.5px solid var(--accent);
   background: transparent;
   box-shadow: none;
   color: var(--accent-ink);
-  font-family: var(--cond);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  cursor: pointer;
 }
-.health-row button.health-sync-btn .ico { width: 15px; height: 15px; }
-.health-row button.health-sync-btn:disabled { opacity: .5; cursor: default; }
+.health-actions button.health-sync-btn .ico { display: block; width: 16px; height: 16px; }
+.health-actions button.health-sync-btn:disabled { opacity: .5; cursor: default; }
 
 /* Cos'e' arrivato, una lettura per riga di testo: sotto allo stato, piu' piccolo, perche' e' il
    dettaglio di quella frase e non una seconda frase. Vuoto finche' non c'e' niente da dire. */
@@ -121,22 +77,6 @@
 }
 .health-detail:empty { display: none; }
 
-/*
-  Cancellare porta la faccia di «Elimina il mio account», che e' l'altro comando che cancella per
-  sempre: `btn-danger`, la stessa di la'. Ma stretto quanto la sua parola - largo quanto la carta
-  pesava come il comando che si usa tutti i giorni, e questo si usa una volta.
-
-  L'antenato nel selettore, di nuovo: `.btn` allarga al 100% e `button[class]` pareggia con una
-  classe sola.
-*/
-.health-erase { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
-.health-erase button.btn {
-  width: auto;
-  margin: 0;
-  min-height: 40px;
-  padding: 7px 16px;
-  font-size: 12.5px;
-}
 
 /* Il riquadro che spiega come collegare l'app che registra gli allenamenti. Chiuso finche' non
    c'e' niente da consigliare, e allora si apre da solo: vedi il commento nel template. */
@@ -150,9 +90,12 @@
 .health-hint p { margin: 0 0 8px; font-size: 13.5px; }
 .health-hint p:first-child { font-weight: 700; }
 .health-hint p + p { font-size: 13px; }
+/* I due collegamenti rapidi, uno sotto l'altro perche' sono due passi in ordine e non due
+   alternative: numerati nel testo, impilati nel disegno. */
+.health-hint-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 10px; }
 .health-hint button.btn {
   width: auto;
-  margin: 4px 0 0;
+  margin: 0;
   min-height: 40px;
   padding: 7px 16px;
   font-size: 12.5px;

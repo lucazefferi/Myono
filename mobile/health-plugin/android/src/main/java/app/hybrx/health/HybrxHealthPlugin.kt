@@ -31,7 +31,7 @@ import java.time.LocalDate
 @CapacitorPlugin(name = "HybrxHealth")
 class HybrxHealthPlugin : Plugin() {
     private companion object { const val MAX_WORKOUTS = 500 }
-    private enum class ReadKind { STEPS, WORKOUTS }
+    private enum class ReadKind { STEPS, WORKOUTS, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
@@ -161,6 +161,42 @@ class HybrxHealthPlugin : Plugin() {
         }
     }
 
+    /**
+     * Chiede il permesso di leggere gli allenamenti, e basta: nessun dato attraversa il ponte.
+     *
+     * <p>Esiste perche' i permessi necessari sono due e appartengono a due padroni diversi: quello
+     * di *scrivere* e' dell'app che registra gli allenamenti e nessuno puo' concederlo al posto suo,
+     * quello di *leggere* e' nostro e finora si otteneva solo provando a leggere. Un atleta che
+     * vuole sistemare i permessi prima, con calma, non aveva modo di farlo: doveva far fallire una
+     * sincronizzazione per vedersi chiedere il permesso.
+     *
+     * <p>Niente conferma nostra prima di questa: non si legge niente, e la finestra del sistema
+     * operativo *e'* la conferma. La conferma per ogni lettura resta dov'era, su {@code readSteps} e
+     * {@code readWorkouts}, che sono le due che toccano davvero il magazzino.
+     */
+    @PluginMethod
+    fun requestWorkoutAccess(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            if (pending != null) { call.reject("Read already active", "BUSY"); return@runOnUiThread }
+            if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
+                call.reject("Health unavailable", "UNAVAILABLE"); return@runOnUiThread
+            }
+            pending = call
+            pendingKind = ReadKind.GRANT
+            deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
+            scope.launch {
+                try {
+                    val granted = HealthConnectClient.getOrCreate(context)
+                        .permissionController.getGrantedPermissions()
+                    val required = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
+                    if (required in granted) continueRead(call, granted)
+                    else launcher.launch(workoutPermissions - granted)
+                } catch (_: Exception) { cancel("READ_FAILED") }
+            }
+        }
+    }
+
     @PluginMethod
     fun readSteps(call: PluginCall) {
         try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
@@ -227,6 +263,10 @@ class HybrxHealthPlugin : Plugin() {
                 val required = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
                 if (required in granted) readWorkoutsNow(call, granted) else cancel("PERMISSION")
             }
+            // Un rifiuto qui non e' un errore: l'atleta ha risposto "no" a una domanda che gli
+            // abbiamo fatto noi. Torna com'e' andata, e la pagina lo dice senza allarmi.
+            ReadKind.GRANT -> finish(call, JSObject().put("version", 1).put("granted",
+                HealthPermission.getReadPermission(ExerciseSessionRecord::class) in granted))
             null -> cancel("READ_FAILED")
         }
     }

@@ -52,6 +52,19 @@ class AvailableInTheAppTest {
      * esattamente il modo in cui questo progetto ha già tenuto in vita una chiave morta per un
      * commit.
      */
+    /**
+     * Il tag che porta quell'attributo, dall'attributo alla parentesi che lo chiude.
+     *
+     * <p>Invece di chiedere che l'HTML cominci con «attributo hidden»: l'ordine degli attributi su
+     * un tag non significa niente, e una prova che lo fissa si rompe il giorno in cui ne compare un
+     * altro in mezzo — senza che sia cambiato niente di quello che voleva verificare. È successo.
+     */
+    private static String openingTag(String page, String attribute) {
+        int start = page.indexOf(attribute);
+        assertThat(start).as("%s c'è", attribute).isNotNegative();
+        return page.substring(start, page.indexOf('>', start));
+    }
+
     private static int commands(String page) {
         return count(page, "data-health-sync");
     }
@@ -78,9 +91,9 @@ class AvailableInTheAppTest {
         assertThat(panelIsHidden(page))
                 .as("il pannello è la risposta giusta a un browser, quindi si vede")
                 .isFalse();
-        assertThat(page.substring(page.indexOf("data-health-controls")))
-                .as("i comandi nascono chiusi: un bottone che non raggiunge nessun bridge")
-                .startsWith("data-health-controls hidden");
+        assertThat(openingTag(page, "data-health-controls"))
+                .as("il comando di lettura nasce chiuso: un bottone che non raggiunge nessun bridge")
+                .contains("hidden");
         assertThat(page)
                 .as("ma quello che la sezione fa si legge lo stesso, passi e allenamenti insieme -"
                         + " «perché parla solo di passi? a me servono gli allenamenti anche»")
@@ -197,20 +210,20 @@ class AvailableInTheAppTest {
      * famiglia di difetti che in questo progetto sopravvive più a lungo — quelli che si disegnano.
      */
     @Test
-    @DisplayName("il pallino è verde per oggi, ambra per ieri, spento per mai")
-    void theDotSaysWhetherItIsFresh() {
+    @DisplayName("lo stato è verde per oggi, ambra per ieri, spento per mai")
+    void theChipSaysWhetherItIsFresh() {
         var today = java.time.LocalDate.of(2026, 9, 21);
         var rome = new Clock(java.time.ZoneId.of("Europe/Rome"));
 
-        assertThat(dotOf(render(card(today, rome,
+        assertThat(stateOf(render(card(today, rome,
                 java.time.Instant.parse("2026-09-21T08:26:00Z")))))
-                .isEqualTo("health-dot health-dot-fresh");
-        assertThat(dotOf(render(card(today, rome,
+                .isEqualTo("status health-status is-ok");
+        assertThat(stateOf(render(card(today, rome,
                 java.time.Instant.parse("2026-09-19T19:40:00Z")))))
-                .isEqualTo("health-dot health-dot-stale");
-        assertThat(dotOf(render(card(today, rome, null))))
+                .isEqualTo("status health-status is-stale");
+        assertThat(stateOf(render(card(today, rome, null))))
                 .as("consenso dato ma nessuna lettura ancora arrivata")
-                .isEqualTo("health-dot health-dot-none");
+                .isEqualTo("status health-status is-idle");
     }
 
     /**
@@ -247,10 +260,10 @@ class AvailableInTheAppTest {
         };
     }
 
-    private static String dotOf(String page) {
+    private static String stateOf(String page) {
         var matcher = java.util.regex.Pattern
-                .compile("class=\"([^\"]*health-dot[^\"]*)\"").matcher(page);
-        assertThat(matcher.find()).as("il pallino c'è").isTrue();
+                .compile("class=\"([^\"]*health-status[^\"]*)\"").matcher(page);
+        assertThat(matcher.find()).as("il chip di stato c'è").isTrue();
         return matcher.group(1);
     }
 
@@ -275,12 +288,14 @@ class AvailableInTheAppTest {
             context.setVariable("nativeApp", true);
         });
 
-        assertThat(page.substring(page.indexOf("data-health-hint")))
+        assertThat(openingTag(page, "data-health-hint"))
                 .as("il riquadro si apre dopo una lettura, non a pagina aperta")
-                .startsWith("data-health-hint hidden");
-        assertThat(page.substring(page.indexOf("data-health-open")))
-                .as("e il bottone solo se il ponte sa aprire quella schermata")
-                .startsWith("data-health-open hidden");
+                .contains("hidden");
+        for (String quickLink : new String[] {"data-health-grant", "data-health-open"}) {
+            assertThat(openingTag(page, quickLink))
+                    .as("%s: i collegamenti rapidi li apre solo un ponte che sa farlo", quickLink)
+                    .contains("hidden");
+        }
         // Ristretto al riquadro, non a tutta la pagina: «Health Connect» compare anche altrove
         // quando il ponte ha risposto, e una ricerca larga direbbe di sì anche a riquadro vuoto.
         String block = page.substring(page.indexOf("data-health-hint"),
