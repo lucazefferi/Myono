@@ -161,8 +161,8 @@ mistake removes them all.
 - **Send the smallest prompt that answers the question.** Tokens are the bill. Facts the athlete
   needs are computed in Java and handed over as answers (see `AthleteMoment`); history is compacted
   rather than resent; an answer that can be cached under a fingerprint of the athlete's facts is —
-  and changing the prompt then means raising `ADVICE_GENERATION`, which `ThePromptAndItsGenerationTest`
-  makes mechanical.
+  and the prompt's own text is part of that key (`PROMPT_FINGERPRINT`), so rewording an instruction
+  retires the sentences written against the old one without anybody having to remember.
 - **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
   belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
 

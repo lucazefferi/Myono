@@ -647,13 +647,18 @@ configure. Two operational facts:
 Migration `V72` widens the `ai_memory` source constraint to accept `SELF_REPORT`. Requires a restart
 to apply, like every migration here.
 
-### Forcing every dashboard card to be rewritten
+### Every dashboard card is rewritten after a prompt change, by itself
 
 Dashboard advice is not written by a job — the page writes it when the stored fingerprint no longer
-matches the athlete's facts. **A prompt change moves no fact**, so new prompts reach production and
-appear to do nothing: every card still matches. `DashboardCommentService.ADVICE_GENERATION` is the
-manual lever for that case; raising it (`g2` → `g3`) retires every sentence the previous prompts
-wrote, and each card is rewritten the next time its athlete opens the dashboard.
+matches the athlete's facts. **A prompt change moves no fact**, so new prompts used to reach
+production and appear to do nothing: every card still matched. There was a manual lever for that
+case, `ADVICE_GENERATION`, raised by hand; it was forgotten twice, so **there is nothing to raise
+any more.** The prompt's own text is part of the key (`PROMPT_FINGERPRINT`), so a deploy that
+rewords an instruction retires every sentence the previous one wrote, and each card is rewritten the
+next time its athlete opens the dashboard.
+
+Nothing to do, and nothing to remember. A deploy that does not touch the prompt text — a rename, a
+refactor, a comment — leaves the fingerprint where it was and rewrites nothing.
 
 Operationally: expect one completion per advice-writing card per athlete who visits after the
 deploy, and nothing at all for athletes who do not. The per-box daily write cap still applies, so an

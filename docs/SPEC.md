@@ -1838,12 +1838,16 @@ si introdurrà ShedLock.
 > tiene fissi i due presidi che lo rendono sicuro.
 >
 > Nota sui consigli delle schede, che sono un'altra cosa dagli insight e non hanno un job:
-> li scrive la pagina quando serve, e "serve" lo decide un'impronta dei fatti. Da
-> `DashboardCommentService.ADVICE_GENERATION` l'impronta comprende anche **la generazione
-> di coach** che ha scritto la frase: alzando a mano quella costante ogni frase in archivio
-> smette di combaciare e viene riscritta alla prima apertura della dashboard. Serve perché
-> un prompt nuovo, da solo, non muove nessun fatto — quindi senza quella costante le frasi
-> vecchie resterebbero valide a tempo indeterminato.
+> li scrive la pagina quando serve, e "serve" lo decide un'impronta dei fatti. L'impronta
+> comprende anche **il prompt che ha scritto la frase**: serve perché un prompt nuovo, da
+> solo, non muove nessun fatto, quindi senza di lui le frasi vecchie resterebbero valide a
+> tempo indeterminato.
+
+> **[v1.2] (2026-09-21)** Quella parte dell'impronta era `ADVICE_GENERATION`, una costante
+> alzata a mano, ed è stata dimenticata due volte — la seconda riferita dall'atleta con
+> *«lo vedo sempre uguale»* su una correzione live da ore. Adesso è
+> `PROMPT_FINGERPRINT`: otto cifre del testo delle istruzioni, calcolate all'avvio. Cambi una
+> parola e la chiave si muove nello stesso commit; rinomini un metodo e non si muove niente.
 
 ## 9.9 Controllo dei costi
 
