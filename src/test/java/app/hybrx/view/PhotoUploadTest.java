@@ -113,6 +113,77 @@ class PhotoUploadTest {
     }
 
     /**
+     * La X che toglie la foto: c'è, non spedisce, e svuota l'input invece di ripulire a mano.
+     *
+     * <p><i>"Quando carico una foto deve apparire una piccola X grigia affianco per permettermi di
+     * cancellarla nel caso cambiassi idea e volessi cambiare foto o scrivere anziché caricare foto.
+     * Se carico più foto le elimina tutte."</i> Senza, una foto scelta per sbaglio non si toglie:
+     * toccare il campo del file riapre la galleria, non lo svuota.
+     *
+     * <p>Tre assunti, e ognuno è un difetto diverso se cade. <b>{@code type="button"}</b>: dentro a
+     * un modulo un bottone senza tipo spedisce, e questo registrerebbe il pasto invece di
+     * cancellare la foto. <b>{@code value = ''} sull'input del file</b>: è ciò che le toglie tutte
+     * in un colpo, che è quello che è stato chiesto. <b>L'evento rilanciato a mano</b>: svuotare un
+     * input di tipo file non fa scattare {@code change}, e senza quello il segnaposto, il colore,
+     * "Analizza foto" e la X stessa resterebbero come se la foto ci fosse ancora — cioè la via
+     * d'uscita non uscirebbe da niente.
+     */
+    @Test
+    @DisplayName("a chosen photo can be taken back off, and taking it off resets everything")
+    void thePhotoCanBeTakenBackOff() throws IOException {
+        String markup = read(NUTRITION).replaceAll("(?s)<!--.*?-->", " ");
+        java.util.regex.Matcher clear = java.util.regex.Pattern
+                .compile("<button[^>]*data-chosen-clear[^>]*>").matcher(markup);
+
+        assertThat(clear.find()).as("no control on the card clears a chosen photo").isTrue();
+        assertThat(clear.group())
+                .as("a button with no type submits the form: this one would log the meal")
+                .contains("type=\"button\"")
+                .as("it is hidden until there is a photo to take off")
+                .contains("hidden");
+
+        String script = withoutComments(read(SCRIPT));
+        assertThat(script)
+                .as("clearing has to empty the file input, which is what removes all of them")
+                .contains("file.value = ''");
+        assertThat(script)
+                .as("emptying a file input fires no change event, so the reset must be re-triggered")
+                .contains("file.dispatchEvent(new Event('change'");
+    }
+
+    /**
+     * Il campo dove si scrive prende la riga, e "Analizza foto" ne prende una sua.
+     *
+     * <p><i>"Il box di scrittura deve essere largo quanto il box totale, meno un bordo a dx uguale
+     * al bordo che c'è a sx."</i> Con i quattro comandi su una riga sola il campo si stringeva a
+     * una settantina di pixel — nel segnaposto ci stava "IMG_" e poi basta — e l'ultimo bottone
+     * usciva dal bordo destro della carta, che con {@code overflow-x: clip} vuol dire tagliato e
+     * nemmeno raggiungibile scorrendo.
+     *
+     * <p>Tre cose insieme, e ognuna mancante rimette il difetto: il contenitore va a capo, il
+     * bottone occupa una riga intera, e il campo ha base zero — con base automatica parte largo
+     * quanto il proprio segnaposto e in un contenitore che va a capo manda giù anche la freccia,
+     * cioè tre comandi su tre righe.
+     */
+    @Test
+    @DisplayName("the writing box gets the width of the card, and the analyse button its own line")
+    void theWritingRowFitsTheCard() throws IOException {
+        String sheet = Files.readString(
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", " ");
+
+        assertThat(sheet)
+                .as("la riga del pasto deve poter andare a capo")
+                .containsPattern("\\.meal-form\\s*\\{[^}]*flex-wrap:\\s*wrap");
+        assertThat(sheet)
+                .as("«Analizza foto» prende una riga intera invece di stringere il campo")
+                .containsPattern("\\.meal-analyse\\s*\\{[^}]*flex:\\s*1\\s+0\\s+100%");
+        assertThat(sheet)
+                .as("il campo parte da zero, o e' lui a mandare a capo la freccia")
+                .containsPattern("\\.meal-form input\\[type=\"text\"\\]\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0");
+    }
+
+    /**
      * Only the code: {@code IMG_2623.jpeg} reads as {@code IMG_2623}, asked for in those words
      * (<i>"es solo codice IMG_2307"</i>). The extension is the half of the name that distinguishes
      * nothing — every photograph from a phone is a .jpeg — and the box is as wide as a thumb.

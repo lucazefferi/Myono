@@ -123,10 +123,17 @@
           Chiesto cosi': "Calorie effettive NUM colore accento (assunte - consumate), Calorie
           assunte NUM font piu' piccolo, Calorie consumate NUM font piu' piccolo".
 
-          IL BERSAGLIO STA SULLA RIGA DELLE ASSUNTE, e non accanto al netto. E' il tetto di quanto
-          mangiare, calcolato dal profilo e non dall'allenamento: messo di fianco a un numero da
-          cui e' gia' stata tolta la corsa di stamattina diventa "puoi mangiarne altre 491", che
-          non e' quello che dice. Vedi CalorieBalance, dove la sottrazione e' un metodo.
+          IL BERSAGLIO STA ACCANTO ALLA CIFRA GRANDE, in tutte e due le forme: "deve mostrare
+          NUM/valore obiettivo, come era gia' prima". Per un giro era finito sulla riga delle
+          assunte - l'obiettivo e' un tetto di quanto mangiare, calcolato dal profilo e non
+          dall'allenamento, quindi accanto a un numero da cui la corsa e' gia' stata tolta dice
+          una cosa diversa da quella che e' - ed e' stato rimesso qui su richiesta. Sulla riga
+          delle assunte non c'e' piu': scritto due volte era due volte lo stesso tetto.
+
+          LA CIFRA STA SULLA RIGA DEL TITOLO, non sotto. Per questo la griglia e' .nutrition-head
+          e non il blocco dentro: il titolo occupa la prima colonna della prima riga e la cifra la
+          seconda, quindi "Calorie effettive" e 1509 stanno sulla stessa linea di base e le tre
+          cifre restano incolonnate fra loro. Vedi CalorieBalance, dove la sottrazione e' un metodo.
         */-->
         <span class="nutrition-kcal" th:unless="${nutritionBalance.hasBurn()}">
             <span class="nutrition-kcal-value" data-countup
@@ -138,11 +145,13 @@
         </span>
 
         <span class="nutrition-kcal nutrition-kcal-split" th:if="${nutritionBalance.hasBurn()}">
-            <!--/* Il netto senza etichetta e direttamente in seconda colonna: il titolo qui
-                 sopra dice gia' che cos'e'. */-->
+            <!--/* Il netto senza etichetta: il titolo, che e' la cella alla sua sinistra, dice
+                 gia' che cos'e'. grid-row: 1 nel foglio di stile lo porta sulla riga del titolo. */-->
             <span class="nutrition-kcal-figure nutrition-kcal-net">
                 <span class="nutrition-kcal-value" data-countup
                       th:text="${nutritionBalance.netKcal()}">0</span>
+                <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
+                      th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
             </span>
             <!--/* DUE FIGLI PER RIGA, sempre: l'etichetta e la cifra. La riga si scioglie nella
                  griglia (display: contents) e i suoi figli ne diventano celle, quindi un terzo
@@ -151,16 +160,12 @@
             <span class="nutrition-kcal-row">
                 <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.intake}">Eaten</span>
                 <span class="nutrition-kcal-figure">
+                    <!--/* Solo la cifra: il tetto sta accanto al netto, sulla riga del titolo, e
+                         scriverlo anche qui vorrebbe dire lo stesso 2000 due volte in due
+                         centimetri. E' anche lo spazio che permette alla colonna delle cifre di
+                         stare piu' a destra. */-->
                     <span class="nutrition-kcal-partvalue"
                           th:text="${nutritionBalance.intakeKcal()}">0</span>
-                    <!--/* SENZA "KCAL" qui, a differenza della forma senza allenamento: la riga ha
-                         gia' la sua etichetta a sinistra e il titolo sopra dice "Calorie", quindi
-                         l'unita' e' scritta due volte in quattro centimetri. Sono quaranta pixel,
-                         ed erano quelli che facevano andare a capo "KCAL" da solo su una carta
-                         larga 322 - misurato, non stimato. Niente riga quando un bersaglio non
-                         c'e': lo dice gia' per esteso il paragrafo qui sotto. */-->
-                    <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
-                          th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
                 </span>
             </span>
             <span class="nutrition-kcal-row">
@@ -340,8 +345,37 @@
               nome venga scritto, invece che lo script indovinarlo dalla forma dell'unico caso che
               conosce. Gli altri moduli non lo portano e continuano a usare il paragrafo.
             */-->
-            <input type="text" name="meal" maxlength="300" autocomplete="off" data-chosen-name
-                   th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
+            <span class="meal-field">
+                <input type="text" name="meal" maxlength="300" autocomplete="off" data-chosen-name
+                       th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
+                <!--/*
+                  LA VIA D'USCITA DALLA FOTO, dentro alla casella che la nomina.
+
+                  "Quando carico una foto deve apparire una piccola X grigia affianco per
+                  permettermi di cancellarla nel caso cambiassi idea e volessi cambiare foto o
+                  scrivere anziche' caricare foto. Se carico piu' foto le elimina tutte."
+
+                  Senza, una foto scelta per sbaglio non si toglie: il campo del file non si
+                  svuota toccandolo - riapre la galleria - e l'unico modo di tornare a una casella
+                  vuota era ricaricare la pagina. Una X che svuota l'input le leva tutte insieme,
+                  che e' quello che fa `value = ''` su un input multiplo.
+
+                  type="button", non "submit": dentro a un modulo un bottone senza tipo spedisce,
+                  e questo spedirebbe il pasto invece di cancellare la foto.
+
+                  Nascosta finche' non c'e' niente da cancellare, e la scopre lo stesso punto di
+                  app.js che scrive il nome nel segnaposto - una sola cosa da cui dipendono tutti
+                  e tre gli effetti, invece di tre che devono restare d'accordo.
+                */-->
+                <button type="button" class="meal-photo-clear" data-chosen-clear hidden
+                        th:attr="aria-label=#{nutrition.log.photo.clear}">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none"
+                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                         aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                </button>
+            </span>
 
             <button class="meal-send" type="submit" th:attr="aria-label=#{nutrition.log.send}">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"

@@ -12787,11 +12787,15 @@ vero della giornata. Azzerarlo sarebbe inventare un pasto. È la stessa regola p
 non somma il metabolismo basale: un numero comodo messo accanto a quello che si è mangiato viene
 letto come un permesso.
 
-**Il bersaglio sta sulla riga delle assunte, non accanto al netto.** È il tetto di *quanto
-mangiare*, calcolato dal profilo e non dall'allenamento. Di fianco a un numero da cui la corsa di
-stamattina è già stata tolta diventa «puoi mangiarne altre 491», che non è quello che dice. Il test
-lo tiene, e ritaglia il blocco a tre righe invece di cercare nel file: la stessa chiave compare
-anche nella forma senza allenamento, venti righe più su.
+**Il tetto è scritto una volta sola, accanto alla cifra grande** — e ci è tornato dopo un giro
+dall'altra parte, che vale la pena raccontare perché la ragione per cui se n'era andato resta vera.
+L'obiettivo è il tetto di *quanto mangiare*, calcolato dal profilo e non dall'allenamento: accanto a
+un numero da cui la corsa di stamattina è già stata tolta si legge «puoi mangiarne altre 491», che
+non è quello che dice. L'ho quindi messo sulla riga delle assunte. Richiesta: *«deve mostrare
+NUM/valore obiettivo, come era già prima»* — è la carta di chi la legge, e quella è la sua scelta,
+non un difetto da correggere di nascosto. Quello che il test tiene adesso è che sia scritto **una
+volta**: su tutte e due le righe sarebbe lo stesso 2000 a due centimetri di distanza, ed è anche lo
+spazio che permette alla colonna delle cifre di stare dove è stata chiesta.
 
 **Dove entra, e perché in un posto solo.** `NutritionCardModel`, che è la classe nata apposta
 perché questa carta la disegnano due controller — la home con la pagina, e ogni azione sulla carta
@@ -12808,16 +12812,32 @@ terza si capisce solo con le prime due.
    al centro del box, devono essere allineati a quella.»*
 3. *«I numeri allineati alla prima cifra ma più spostato verso bordo dx.»*
 
-Il risultato è **una griglia a due colonne condivisa da tutte le righe**, con la prima colonna al
-60% della carta. Tre righe indipendenti non lo sanno fare: ognuna trova il proprio posto e 1509,
-1900 e 391 partono da tre punti diversi. E la percentuale non è un dettaglio — a colonne
-dimensionate sul contenuto il punto in cui cominciano le cifre lo deciderebbe la più lunga di quel
-giorno, quindi la «linea invisibile» si sposterebbe da un giorno all'altro.
+Poi una quarta, con il rendering cerchiato in rosso e in verde:
 
-**Più a destra di così non si può, ed è una misura.** Su un telefono da 360 la carta è larga 292:
-oltre il 60% quello che resta non tiene «1900 / 2000» e «KCAL» andava a capo da solo — visto
-renderizzando, non stimato. Per questo la riga delle assunte non ripete l'unità: l'etichetta a
-sinistra e il titolo sopra dicono già «Calorie», e sono quaranta pixel.
+4. *«La cifra deve essere allineata al titoletto, essere più grossa e mostrare NUM/valore obiettivo,
+   come era già prima»*, e *«i numeri devono stare più a destra»*.
+
+Il risultato è **una griglia a due colonne, e la griglia è la testata** — non un blocco sotto di
+lei. È il perno di tutto il disegno: il titolo occupa la prima cella, la cifra grande la seconda,
+quindi «Calorie effettive» e 1509 stanno sulla stessa linea di base; le due righe piccole si
+impaginano sotto, nelle stesse due colonne, e le tre cifre restano incolonnate fra loro. Con il
+blocco separato la cifra finiva una riga più in basso, con mezza carta vuota alla sua sinistra — ed
+è esattamente quello che è stato cerchiato.
+
+La spiegazione prende la riga intera, perché aperta sono quattro paragrafi e in una colonna larga
+il 58% della carta sarebbero quattro colonne di parole singole. Il `<summary>`, però, è largo quanto
+il suo contenuto: largo quanto la riga, il bersaglio del tocco starebbe anche sotto al numero, e
+toccare 1509 aprirebbe la spiegazione.
+
+**Tre righe indipendenti non lo saprebbero fare**: ognuna trova il proprio posto e 1509, 1900 e 391
+partono da tre punti diversi. E la percentuale non è un dettaglio — a colonne dimensionate sul
+contenuto il punto in cui cominciano le cifre lo deciderebbe la più lunga di quel giorno, quindi la
+«linea invisibile» si sposterebbe da un giorno all'altro.
+
+**Dove si ferma «più a destra», e perché.** Su un telefono da 360 la carta è larga 292, e quello che
+resta a destra della linea deve tenere «1509 / 2000» con la cifra a 24px. Provato al 64%: «/ 2000»
+andava a capo da solo sotto al numero. Al 58% ci sta, e la colonna comincia comunque ben oltre la
+metà del riquadro. Tutte misure viste renderizzando, non stimate.
 
 **E la seconda colonna è `minmax(0, 1fr)` e non `auto`.** Il minimo implicito di una colonna è il
 suo contenuto, quindi con `auto` la carta esce dal bordo — e non si vedrebbe nemmeno, perché
@@ -12864,6 +12884,43 @@ dichiarato di aver mangiato «IMG_2623». Un segnaposto si vede, non si spedisce
 sparisce, che è il comportamento giusto per chi la foto vuole anche descriverla. C'è un test che
 asserisce proprio questo, perché fra le due cose c'è una parola di differenza.
 
+**E la riga dove si scrive ha ripreso la sua larghezza.** *«Il box di scrittura deve essere largo
+quanto il box totale, meno un bordo a dx uguale al bordo che c'è a sx.»* Con i quattro comandi —
+macchina fotografica, campo, freccia, «Analizza foto» — su una riga sola, il campo scendeva a una
+settantina di pixel, nel segnaposto ci stava «IMG_» e poi basta, e l'ultimo bottone usciva dal bordo
+destro: con `overflow-x: clip` tagliato e nemmeno raggiungibile scorrendo.
+
+Due giri su quel bottone, e il secondo sembra il primo al contrario senza esserlo. Era partito a
+tutta larghezza **sulla stessa riga**, e lì schiacciava gli altri tre contro una lastra rosa; è
+stato quindi stretto alla larghezza della propria etichetta, *«un comando in più nella riga, non una
+riga nuova»* — giusto finché la riga era di tre. Di quattro non ci sta. Adesso la riga va a capo e
+il bottone prende **la riga di sotto tutta intera**: non schiaccia niente, perché sopra non c'è più
+nessuno. Le due richieste sembravano in conflitto solo finché i comandi stavano per forza sulla
+stessa riga.
+
+Il terzo pezzo, quello che non si vede: il campo ha `flex-basis: 0`. Con la base automatica parte
+largo quanto il proprio segnaposto, e in un contenitore che va a capo manda giù prima la freccia e
+poi se stesso — tre comandi su tre righe. Da zero si prende quello che resta, che è anche la
+larghezza chiesta.
+
+**E una X grigia per tornare indietro.** *«Quando carico una foto deve apparire una piccola X
+grigia affianco per permettermi di cancellarla nel caso cambiassi idea e volessi cambiare foto o
+scrivere anziché caricare foto. Se carico più foto le elimina tutte.»* Senza, una foto scelta per
+sbaglio non si toglieva: toccare il campo del file riapre la galleria, non lo svuota, e l'unico modo
+di tornare a una casella vuota era ricaricare la pagina.
+
+Tre dettagli, e ognuno è un difetto diverso se cade. `type="button"`: dentro a un modulo un bottone
+senza tipo **spedisce**, quindi la X avrebbe registrato il pasto invece di cancellare la foto.
+`value = ''` sull'input del file: è ciò che le toglie tutte in un colpo — un input multiplo non ha
+un modo di togliere il terzo file soltanto, e non servirebbe. E l'evento `change` **rilanciato a
+mano**, perché svuotare un input di tipo file non lo fa scattare da solo: senza, il segnaposto, il
+colore, «Analizza foto» e la X stessa resterebbero come se la foto ci fosse ancora, cioè la via
+d'uscita non uscirebbe da niente.
+
+La X svuota e basta, e lascia che a rimettere a posto sia il gestore che già scrive il nome. Rifare
+lì i quattro ripristini vorrebbe dire due elenchi da tenere d'accordo, e il secondo è quello che si
+dimentica.
+
 **Marchiato, non dedotto.** Il modulo dichiara dove vuole il nome (`data-chosen-name`) invece di
 lasciare allo script il compito di riconoscerlo dalla forma: gli altri quattro moduli che prendono
 una foto non lo portano e continuano a usare il paragrafo. È la regola di casa — *quello che vale
@@ -12874,8 +12931,11 @@ meglio.
 
 **Verificato guardandolo**, in tema scuro e in tema chiaro, dentro a un riquadro largo esattamente
 quanto la carta su un telefono da 360 — che è l'unico modo di sapere se «1900 / 2000» ci sta. E
-verificato togliendo la correzione otto volte, una per assunto: `hasBurn()` vero a zero, il netto
-che somma invece di sottrarre, la griglia che torna tre righe, le colonne a contenuto invece che a
-percentuale, il bersaglio spostato accanto al netto, il nome del file scritto nel valore,
-l'estensione lasciata attaccata, la spiegazione che torna a promettere la riga del giorno. Rosso
-tutte e otto.
+verificato togliendo la correzione diciannove volte, una per assunto: `hasBurn()` vero a zero, il
+netto che somma invece di sottrarre, la griglia sciolta in tre righe, le colonne a contenuto invece
+che a percentuale, il tetto scritto due volte, la testata che torna un contenitore flessibile, la
+cifra grande che scende sotto al titolo, il `<summary>` largo quanto la riga, il nome del file
+scritto nel valore, l'estensione lasciata attaccata, la spiegazione che torna a promettere la riga
+del giorno, la riga del pasto che non va più a capo, «Analizza foto» rimesso dentro alla riga, il
+campo a base automatica, la X trasformata in submit, la X sempre visibile, l'input del file non
+svuotato, l'evento non rilanciato. Rosso tutte quante.

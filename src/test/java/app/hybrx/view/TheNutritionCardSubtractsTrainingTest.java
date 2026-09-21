@@ -81,29 +81,75 @@ class TheNutritionCardSubtractsTrainingTest {
     }
 
     /**
-     * Il bersaglio sta sulla riga delle assunte, non accanto al netto.
+     * Il tetto giornaliero è scritto una volta sola, accanto alla cifra grande.
      *
-     * <p>È un tetto di quanto mangiare, calcolato dal profilo e non dall'allenamento: messo di
-     * fianco a un numero da cui la corsa è già stata tolta diventa "puoi mangiarne altre 491", che
-     * non è quello che dice.
+     * <p>Chiesto così — <i>"deve mostrare NUM/valore obiettivo, come era già prima"</i> — dopo un
+     * giro in cui era finito sulla riga delle assunte. Il motivo per cui ci era finito resta vero e
+     * vale la pena lasciarlo scritto: l'obiettivo è un tetto di <i>quanto mangiare</i>, calcolato
+     * dal profilo e non dall'allenamento, quindi accanto a un numero da cui la corsa di stamattina
+     * è già stata tolta dice qualcosa di diverso da quello che è. È una scelta di chi legge la
+     * propria carta, non un difetto da correggere di nascosto.
      *
-     * <p>Ritagliato sul blocco a tre righe: la carta nomina {@code targets().kcal()} anche nella
-     * forma senza spesa, venti righe più su, e un {@code contains} sul file sarebbe verde comunque.
+     * <p>Quello che il test difende è che sia scritto <b>una volta</b>: su tutte e due le righe
+     * sarebbe lo stesso 2000 due volte in due centimetri, ed è anche lo spazio che permette alla
+     * colonna delle cifre di stare dove è stata chiesta.
+     *
+     * <p>Ritagliato sul blocco: la carta nomina {@code targets().kcal()} anche nella forma senza
+     * spesa, venti righe più su, e un {@code contains} sul file sarebbe verde comunque.
      */
     @Test
-    @DisplayName("the eating target sits beside what was eaten, not beside the net")
-    void theTargetBelongsToTheIntake() throws IOException {
+    @DisplayName("the daily target is written once, beside the big figure")
+    void theTargetSitsBesideTheBigFigure() throws IOException {
         String split = region("<span class=\"nutrition-kcal nutrition-kcal-split\".*?</span>\\s*</div>");
 
+        assertThat(split.split("targets\\(\\)\\.kcal\\(\\)", -1).length - 1)
+                .as("il tetto e' scritto una volta sola nel blocco")
+                .isEqualTo(1);
+
+        int net = split.indexOf("nutritionBalance.netKcal()");
         int target = split.indexOf("targets().kcal()");
         int intake = split.indexOf("nutritionBalance.intakeKcal()");
-        int net = split.indexOf("nutritionBalance.netKcal()");
 
         assertThat(net).as("il netto e' nel blocco").isGreaterThan(-1);
         assertThat(intake).as("le assunte sono nel blocco").isGreaterThan(-1);
         assertThat(target)
-                .as("il bersaglio segue le assunte e non il netto")
-                .isGreaterThan(intake);
+                .as("il tetto segue il netto, e sta prima della riga delle assunte")
+                .isGreaterThan(net)
+                .isLessThan(intake);
+    }
+
+    /**
+     * La cifra grande sta sulla riga del titolo, e questo è ciò che decide dove vive la griglia.
+     *
+     * <p><i>"La cifra deve essere allineata al titoletto."</i> Con la griglia dentro al blocco, il
+     * titolo restava fuori e la cifra finiva una riga più in basso, con mezza carta vuota alla sua
+     * sinistra. La griglia è la testata: il titolo occupa la prima cella, la cifra la seconda, e le
+     * due righe piccole si impaginano sotto nelle stesse due colonne — che è l'unico modo perché le
+     * tre cifre restino incolonnate fra loro.
+     *
+     * <p>Il {@code <summary>} è largo quanto il suo contenuto di proposito: la spiegazione prende
+     * la riga intera per starci aperta, e un summary largo uguale metterebbe il bersaglio del tocco
+     * anche sotto al numero — toccare 1509 aprirebbe la spiegazione.
+     */
+    @Test
+    @DisplayName("the big figure shares the title's line")
+    void theFigureSitsOnTheTitleLine() throws IOException {
+        String head = cssRule(".nutrition-head-split");
+
+        assertThat(head)
+                .as("la testata e' la griglia, non un contenitore flessibile con un blocco sotto")
+                .contains("display: grid");
+        assertThat(head)
+                .as("e ha le stesse colonne del blocco, o le cifre non si incolonnano")
+                .contains("grid-template-columns");
+
+        String sheet = sheetWithoutComments();
+        assertThat(sheet)
+                .as("la cifra grande e' sulla prima riga, accanto al titolo")
+                .containsPattern("\\.nutrition-kcal-net\\s*\\{[^}]*grid-row:\\s*1");
+        assertThat(sheet)
+                .as("il summary non deve coprire la cifra col proprio bersaglio di tocco")
+                .containsPattern("\\.nutrition-explain\\s*>\\s*summary\\s*\\{[^}]*fit-content");
     }
 
     /**
@@ -130,6 +176,13 @@ class TheNutritionCardSubtractsTrainingTest {
                 .contains("minmax(0, 1fr)");
     }
 
+    /** Il foglio di stile senza commenti: vedi {@link #cssRule}. */
+    private static String sheetWithoutComments() throws IOException {
+        return Files.readString(
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", " ");
+    }
+
     private static String read() throws IOException {
         return Files.readString(CARD, StandardCharsets.UTF_8);
     }
@@ -152,9 +205,7 @@ class TheNutritionCardSubtractsTrainingTest {
      * "}" trovato dentro al proprio commento.
      */
     private static String cssRule(String selector) throws IOException {
-        String sheet = Files.readString(
-                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
-                .replaceAll("(?s)/\\*.*?\\*/", " ");
+        String sheet = sheetWithoutComments();
         // Il selettore da SOLO, a inizio riga: ".nutrition-kcal-split {" sta anche dentro a
         // ".nutrition-head-split .nutrition-kcal-split {", che e' un'altra regola e non dice
         // niente di quello che questo test controlla. E' l'inciampo di casa - un nome trovato

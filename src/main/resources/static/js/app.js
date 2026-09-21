@@ -1282,6 +1282,13 @@
       // La classe e' quello che rende il segnaposto inchiostro invece che grigio da suggerimento:
       // con una foto dentro quella riga non e' piu' un invito a scrivere, e' cosa c'e'.
       into.classList.toggle('has-photo', names.length > 0);
+      // E la X che la toglie, che esiste solo finche' c'e' qualcosa da togliere. Scoperta qui e
+      // non da un secondo ascoltatore: tre effetti della stessa scelta - il nome, il colore e la
+      // via d'uscita - decisi in un punto solo non possono trovarsi in disaccordo.
+      var clear = form ? form.querySelector('[data-chosen-clear]') : null;
+      if (clear) {
+        clear.hidden = names.length === 0;
+      }
     } else {
       // textContent, never innerHTML: a filename is whatever the athlete's phone called it.
       chosen.textContent = said;
@@ -1304,6 +1311,36 @@
     if (analyse) {
       analyse.hidden = names.length === 0;
     }
+  });
+
+  /*
+   * La X che toglie la foto.
+   *
+   * "Quando carico una foto deve apparire una piccola X grigia affianco per permettermi di
+   * cancellarla nel caso cambiassi idea e volessi cambiare foto o scrivere anziche' caricare foto.
+   * Se carico piu' foto le elimina tutte."
+   *
+   * SVUOTA L'INPUT E BASTA, poi lascia che sia il gestore qui sopra a rimettere a posto tutto il
+   * resto: il segnaposto, il colore, il bottone "Analizza foto" e la X stessa. Svuotare un input
+   * di tipo file non fa scattare "change" da solo, quindi lo si lancia a mano - ed e' l'unica riga
+   * di questa funzione che non sia gia' scritta altrove. Rifare qui i quattro ripristini vorrebbe
+   * dire due elenchi da tenere d'accordo, e il secondo e' quello che si dimentica.
+   *
+   * value = '' le toglie TUTTE, che e' quello che e' stato chiesto: un input multiplo non ha un
+   * modo di togliere il terzo file soltanto, e nemmeno servirebbe.
+   */
+  document.addEventListener('click', function (event) {
+    var clear = event.target.closest && event.target.closest('[data-chosen-clear]');
+    if (!clear) {
+      return;
+    }
+    var form = clear.form || clear.closest('form');
+    var file = form ? form.querySelector('input[type="file"]') : null;
+    if (!file) {
+      return;
+    }
+    file.value = '';
+    file.dispatchEvent(new Event('change', { bubbles: true }));
   });
 })();
 

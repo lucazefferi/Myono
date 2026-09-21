@@ -8205,11 +8205,33 @@ input, select, textarea { color-scheme: inherit; }
   align-items: baseline tiene l'etichetta sulla linea del numero anche dove i due corpi sono
   diversi, che e' proprio la riga del netto.
 */
-/* Il blocco a tre righe prende una riga sua sotto al titolo: affiancato, e' largo quanto la carta
-   e manda il titolo a capo con il "?" incastrato in mezzo. Resta appoggiato a destra, come il
-   numero solo dei giorni senza allenamento. */
-.nutrition-head-split { flex-wrap: wrap; }
-.nutrition-head-split .nutrition-kcal-split { flex: 1 1 100%; min-width: 0; margin-top: 6px; }
+/*
+  ---------- il riquadro dei giorni con un allenamento dentro ----------
+
+  LA GRIGLIA E' LA TESTATA, non un blocco sotto di lei, e questo e' il perno di tutto il disegno:
+  "la cifra deve essere allineata al titoletto". Il titolo occupa la prima cella e la cifra grande
+  la seconda, quindi "Calorie effettive" e 1509 stanno sulla stessa linea di base; le due righe
+  piccole si impaginano sotto, nelle stesse due colonne, e le tre cifre restano incolonnate fra
+  loro. Con il blocco separato sotto al titolo la cifra grande finiva una riga piu' in basso, con
+  mezza carta vuota alla sua sinistra.
+
+  La spiegazione occupa la riga intera (grid-column: 1 / -1) perche' aperta sono quattro paragrafi,
+  e dentro a una colonna larga il 60% della carta sarebbero quattro colonne di parole singole. La
+  cifra ci sta sopra, nella sua cella, e la copre: per questo il <summary> e' fit-content e non
+  tutta la riga - largo quanto la riga, il bersaglio del tocco starebbe anche sotto al numero, e
+  toccare 1509 aprirebbe la spiegazione.
+*/
+.nutrition-head-split {
+  display: grid;
+  grid-template-columns: 58% minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 3px;
+}
+.nutrition-head-split > .nutrition-explain { grid-column: 1 / -1; grid-row: 1; }
+.nutrition-head-split > .nutrition-explain > summary { width: fit-content; }
+/* Il blocco si scioglie nella griglia della testata: i suoi figli ne diventano celle. */
+.nutrition-head-split > .nutrition-kcal-split { display: contents; }
 .nutrition-kcal-split {
   display: grid;
   /*
@@ -8230,12 +8252,19 @@ input, select, textarea { color-scheme: inherit; }
     fra loro, quindi si sposterebbe da un giorno all'altro - 391 e 1509 non mettono il confine
     nello stesso posto.
   */
-  /* 60% e non 50%: "i numeri allineati alla prima cifra ma piu' spostato verso bordo dx". La
-     colonna delle cifre comincia li' e arriva al bordo destro della carta. Piu' in la' non si
-     puo': su una carta larga 292 - un telefono da 360 - quello che resta a destra deve tenere
-     "1900 / 2000" senza mandarlo a capo, ed e' il motivo per cui la riga delle assunte non ripete
-     "KCAL". */
-  grid-template-columns: 60% minmax(0, 1fr);
+  /*
+    Dove comincia la colonna delle cifre, e perche' proprio li'.
+
+    "I numeri allineati alla prima cifra ma piu' spostato verso bordo dx" - chiesto due volte, e il
+    limite non e' un gusto ma una misura: su una carta larga 292, cioe' un telefono da 360, quello
+    che resta a destra deve tenere "1509 / 2000" con la cifra a 24px. Provato al 64%: "/ 2000"
+    andava a capo da solo sotto al numero. Al 58% ci sta, e la colonna comincia comunque ben oltre
+    la meta' del riquadro.
+
+    E' anche il motivo per cui il tetto e' scritto una volta sola, accanto alla cifra grande: sulla
+    riga delle assunte erano altri quaranta pixel spesi per ripetere lo stesso 2000.
+  */
+  grid-template-columns: 58% minmax(0, 1fr);
   align-items: baseline;
   column-gap: 10px;
   row-gap: 3px;
@@ -8250,7 +8279,14 @@ input, select, textarea { color-scheme: inherit; }
 /* Il netto non ha etichetta - il titolo della carta e' la sua - quindi si mette da se' nella
    seconda colonna, dove ci sono le altre cifre. Senza questo finirebbe in prima e la colonna dei
    numeri avrebbe un buco proprio sulla riga che si legge per prima. */
-.nutrition-kcal-net { grid-column: 2; justify-self: start; }
+/* Sulla riga del titolo, seconda colonna: e' la cella accanto a "Calorie effettive". */
+.nutrition-kcal-net { grid-column: 2; grid-row: 1; justify-self: start; }
+/* Piu' grossa della cifra dei giorni senza allenamento, perche' qui e' l'unica cosa accesa in un
+   riquadro che ne ha tre: "essere piu' grossa". */
+.nutrition-kcal-split .nutrition-kcal-value { font-size: 24px; }
+/* La spaziatura del tetto si stringe: sono i pixel che decidono se "/ 2000" resta sulla riga del
+   numero o ci va sotto. */
+.nutrition-kcal-net .nutrition-kcal-target { letter-spacing: .6px; }
 .nutrition-kcal-label {
   font-family: var(--cond);
   font-size: 11px;
@@ -8526,8 +8562,19 @@ input, select, textarea { color-scheme: inherit; }
 }
 .meal-log[open] .meal-log-plus::after { content: "\2212"; }
 .meal-log:not([open]) .meal-log-plus::after { content: "+"; }
+/*
+  La riga che registra un pasto: macchina fotografica, campo, freccia - e, quando una foto e' stata
+  scelta, "Analizza foto" SOTTO, a tutta larghezza.
+
+  flex-wrap, ed e' quello che rende possibile la riga giusta: "il box di scrittura deve essere largo
+  quanto il box totale, meno un bordo a dx uguale al bordo che c'e' a sx". Con i quattro comandi su
+  una riga sola il campo si stringeva a settanta pixel - nel segnaposto ci stava "IMG_" e basta - e
+  la riga usciva dal bordo destro della carta, che con overflow-x: clip vuol dire tagliata e non
+  scorribile. Misurato in un riquadro largo 292, cioe' la carta su un telefono da 360.
+*/
 .meal-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 8px;
@@ -8555,7 +8602,45 @@ input, select, textarea { color-scheme: inherit; }
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-.meal-form input[type="text"] { flex: 1 1 auto; min-width: 0; margin: 0; }
+/* flex-basis 0 e non auto, ed e' quello che tiene i tre comandi sulla prima riga: con la base
+   automatica il campo parte largo quanto il proprio segnaposto, e in un contenitore che va a capo
+   quella larghezza manda a capo prima la freccia e poi il campo stesso - tre comandi, tre righe.
+   Da zero, il campo si prende quello che resta dopo la macchina fotografica e la freccia, che e'
+   anche la larghezza chiesta: tutto il riquadro meno un bordo per parte. */
+.meal-field { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: center; }
+.meal-form input[type="text"] { flex: 1 1 0; min-width: 0; margin: 0; }
+/* La X sta DENTRO alla casella, all'estremo destro, e il testo le lascia il posto invece di
+   passarci sotto. Il padding vale solo quando c'e' una foto: a casella vuota quei trenta pixel
+   sarebbero un rientro senza motivo. Due classi e un elemento, quindi batte la regola globale
+   input[type="text"], che e' una classe in meno - e' la trappola di casa sulla specificita', e
+   qui si vince nominando l'antenato invece di allungare il nome della classe. */
+.meal-field input.has-photo { padding-right: 32px; }
+/* Grigia e piccola, come chiesto: e' una via d'uscita, non un comando da premere per primo.
+   L'antenato nel selettore non e' un vezzo: button[class] da' a ogni bottone con una classe la
+   faccia metallica e pesa esattamente quanto .meal-photo-clear da solo, e a parita' vince quella
+   scritta dopo - che sta mille righe piu' in giu'. */
+.meal-field .meal-photo-clear {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  cursor: pointer;
+}
+.meal-field .meal-photo-clear:hover { color: var(--ink); }
+.meal-field .meal-photo-clear[hidden] { display: none; }
+/* display: block toglie lo spazio dei discendenti sotto all'icona: in linea, una svg da 14px vive
+   in una riga da ~19 e il centraggio del contenitore centra la riga, non il disegno. */
+.meal-field .meal-photo-clear svg { display: block; }
 /* Con una foto dentro, la casella smette di suggerire e dice cosa porta: il segnaposto passa
    dal grigio dei suggerimenti all'inchiostro della pagina - nero su fondo chiaro, chiaro su fondo
    scuro, che e' quello che fa --ink in tutti e due i temi. La classe la mette app.js quando il
@@ -8577,20 +8662,25 @@ input, select, textarea { color-scheme: inherit; }
 }
 .meal-send:hover { filter: brightness(1.08); }
 /*
-  "Analizza foto", the same size as the arrow beside it.
+  "Analizza foto", su una riga sua sotto al campo.
 
-  It shipped as a full-width primary button, which on a 390px row squeezed the camera, the text field
-  and the arrow into what was left - Davide's screenshot shows the three of them crushed against a
-  pink slab. Same height as the send button and only as wide as its label needs: it is one more
-  control in the row, not a new row.
+  Due giri su questo bottone, e vale la pena scriverli tutti e due perche' il secondo sembra il
+  primo al contrario e non lo e'.
+
+  E' partito a tutta larghezza SULLA STESSA RIGA (niente flex-wrap, width: 100%), e li' schiacciava
+  la macchina fotografica, il campo e la freccia contro una lastra rosa - lo screenshot che l'ha
+  fatto cambiare. E' stato quindi stretto alla larghezza della propria etichetta, "un comando in
+  piu' nella riga, non una riga nuova": giusto finche' la riga era di tre.
+
+  Di quattro non ci sta. Il campo scendeva a settanta pixel - "IMG_" e poi niente - e l'ultimo
+  bottone usciva dalla carta. Adesso la riga va a capo e il bottone prende la riga di sotto tutta
+  intera: non schiaccia niente, perche' sopra non c'e' piu' nessuno. Le due cose che sembravano in
+  conflitto lo erano solo finche' i comandi stavano per forza sulla stessa riga.
 */
 .meal-analyse {
-  flex: 0 0 auto;
-  /* width and margin restated, because .btn sets width: 100% and a top margin - written for the
-     full-width buttons that are most of them. Without these two the button kept the whole row and
-     the camera, the field and the arrow were crushed against it, which is the screenshot Davide
-     sent. */
-  width: auto;
+  flex: 1 0 100%;
+  /* margin restated, because .btn sets a top margin written for the full-width buttons that are
+     most of them; qui la distanza dalla riga sopra la da' il gap del contenitore. */
   margin: 0;
   height: 44px;
   min-height: 44px;
