@@ -12046,3 +12046,35 @@ una volta.
 
 Il messaggio di `UPDATE` adesso dice anche che **i passi sono stati salvati lo stesso**: prima era
 una frase che sembrava annullare tutto il giro.
+
+## 2026-09-21 — Passati vuol dire finiti, e quelli che non lo sono si contano
+
+Trovato guardando perché una camminata non arrivava: una sessione dalle 10:27 alle 10:57, con la
+lettura chiesta alle 10:42, veniva **scartata in silenzio** perché la finestra chiedeva che
+l'allenamento fosse cominciato *e finito* al suo interno.
+
+La prima correzione è stata far decidere all'inizio — «negli ultimi trenta giorni» è una domanda
+sull'inizio — e importare anche quello che finisce dopo. **Ed era sbagliata**, detto subito: *«devo
+prendere tutti gli allenamenti passati, ovviamente finiti. Quelli in corso verranno presi dopo.»*
+Giusto, e la ragione è concreta: un allenamento ancora in corso importato adesso entra con durata e
+distanza di metà lavoro, diventa un'attività con un carico sbagliato, e quella metà va poi corretta.
+Alla lettura successiva arriva intero. Meglio niente adesso che un numero falso da riparare.
+
+Quindi la regola resta «cominciato e finito dentro la finestra», scritta per esteso in tutti e tre i
+punti che la applicano — il lettore nativo, il validatore nel browser, il server — con anche il
+limite superiore sull'inizio, che prima era implicito nel fatto che una fine passata implica un
+inizio passato. Una regola che si legge per intero in un posto solo è una regola che il prossimo non
+deve ricostruire.
+
+**Quello che era davvero da correggere era il silenzio.** Il lettore adesso conta le sessioni
+cominciate dentro la finestra e non ancora finite, e la carta lo dice: «Allenamenti: 2 (non ancora
+finiti: 1)». Senza, «nessun allenamento» e «uno, ma non è ancora finito» sono la stessa frase, ed è
+esattamente la confusione che è costata tre giri di domande. Per poterle contare la query arriva un
+giorno oltre il fondo della finestra: **ciò che non si legge non si può nemmeno riferire.**
+
+Etichetta e numero invece di una frase, come per il resto della riga: «non ancora finiti: 1» non ha
+un accordo da sbagliare.
+
+Il conteggio è aggiunto anche alla metà iOS, dove il predicato è già `.strictStartDate` e quindi
+l'inizio sta dentro per costruzione: resta da guardare solo la fine. Non è compilato qui — su questa
+macchina non c'è macOS — e a dirlo sarà il job iOS della CI, come l'altra volta.

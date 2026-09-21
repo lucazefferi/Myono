@@ -41,8 +41,10 @@
       seen.add(workout.externalId);
       var start = Date.parse(workout.startTime);
       var end = Date.parse(workout.endTime);
-      if (!Number.isFinite(start) || !Number.isFinite(end) || start < lower || end > upper ||
-          end <= start || end - start > 604800000) throw new Error('INVALID');
+      // Cominciato e finito dentro la finestra: gli allenamenti passati sono quelli finiti, e uno
+      // ancora in corso arriva intero alla sincronizzazione dopo invece che a meta' adesso.
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start < lower || start > upper ||
+          end > upper || end <= start || end - start > 604800000) throw new Error('INVALID');
       if (workout.title !== undefined && (typeof workout.title !== 'string' || workout.title.length > 120) ||
           workout.originalAppId !== undefined && (typeof workout.originalAppId !== 'string' ||
             !/^[A-Za-z0-9._-]{1,200}$/.test(workout.originalAppId)) ||
@@ -223,11 +225,12 @@
    * <p>Etichette e non frasi: «Allenamenti: 1» non ha un plurale da sbagliare, e questo progetto ha
    * gia' mandato in produzione "Restano 1 sedute".
    */
-  function detail(stepDays, workoutCount, workoutCode) {
+  function detail(stepDays, workoutCount, workoutCode, unfinished) {
     if (!detailLine) return;
     var said = workoutCode
       ? card.dataset.labelUnread + ' (' + workoutCode + bridge(workoutCode) + ')'
-      : String(workoutCount);
+      : String(workoutCount) +
+        (unfinished ? ' (' + card.dataset.labelUnfinished + ': ' + unfinished + ')' : '');
     detailLine.textContent = card.dataset.labelSteps + ': ' + stepDays + ' \u00b7 ' +
       card.dataset.labelWorkouts + ': ' + said;
   }
@@ -312,6 +315,7 @@
       // l'esito dei passi, che erano gia' salvati. Meta' lavoro riuscito riferito come un errore
       // intero e' peggio di un errore - manda a cercare dove non c'e' niente da trovare.
       var workouts = 0;
+      var unfinished = 0;
       var failed = null;
       if (!context.workoutWindow) {
         // Il server non ha mandato la finestra: sarebbe un difetto nostro, e va distinto dal
@@ -322,9 +326,13 @@
       } else {
         try {
           if (!automatic) message('workoutReading');
-          var read = validateWorkoutResult(
-            await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 190000),
-            provider, context.workoutWindow);
+          var answer = await withTimeout(
+            native.readWorkouts({ window: context.workoutWindow }), 190000);
+          var read = validateWorkoutResult(answer, provider, context.workoutWindow);
+          // Quante ne ha lasciate indietro perche' non ancora finite. Validato come tutto il resto
+          // che arriva dal ponte: e' un numero che finisce sotto gli occhi dell'atleta.
+          unfinished = Number.isSafeInteger(answer.skipped) && answer.skipped > 0 &&
+            answer.skipped <= 500 ? answer.skipped : 0;
           for (var offset = 0; offset < read.length; offset += 100) {
             await api('workouts', 'POST', {
               ticket: context.ticket, consent: true, provider: provider,
@@ -336,7 +344,7 @@
       }
       await history();
       touch(Date.now());
-      detail(days.length, workouts, failed);
+      detail(days.length, workouts, failed, unfinished);
       message(failed ? messageKey(failed) : days.length || workouts ? 'success' : 'empty');
     } catch (error) { failure(error); }
     finally { setBusy(false); }

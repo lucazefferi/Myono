@@ -100,8 +100,17 @@ public class HealthWorkoutService {
 
     private void validate(HealthWorkoutUpload.Workout workout, HealthWorkoutWindow window,
             HashSet<String> seen) {
+        // Cominciato e finito dentro la finestra: *"devo prendere tutti gli allenamenti passati,
+        // ovviamente finiti. Quelli in corso verranno presi dopo"*.
+        //
+        // Quindi la fine dev'essere passata, e non e' una restrizione da togliere: un allenamento
+        // ancora in corso importato adesso entrerebbe con durata e distanza di meta' lavoro, e
+        // quella meta' andrebbe poi corretta. Arriva alla sincronizzazione successiva, intero. Il
+        // limite superiore sull'inizio e' esplicito perche' la regola si legga per intero qui,
+        // invece di dipendere dal fatto che una fine passata implica un inizio passato.
         if (!seen.add(workout.externalId())
                 || workout.startTime().isBefore(window.start())
+                || workout.startTime().isAfter(window.end())
                 || workout.endTime().isAfter(window.end())
                 || !workout.endTime().isAfter(workout.startTime())) {
             throw new IllegalArgumentException("Invalid health workout window");

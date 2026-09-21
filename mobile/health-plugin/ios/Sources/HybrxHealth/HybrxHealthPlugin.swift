@@ -225,11 +225,17 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let self = self, self.pending === call else { return }
                 guard error == nil else { self.cancelRead("READ_FAILED"); return }
                 let all = samples as? [HKWorkout] ?? []
-                let workouts = all.prefix(500).compactMap {
+                let considered = all.prefix(500)
+                let workouts = considered.compactMap {
                     self.workoutRow($0, inside: window)
                 }
+                // Cominciate dentro la finestra ma non ancora finite: si contano e non si
+                // importano, come su Android. Il predicato e' .strictStartDate, quindi l'inizio e'
+                // gia' dentro per costruzione e resta da guardare solo la fine.
+                let unfinished = considered.filter { $0.endDate > window.end }.count
                 self.finish(call, ["version": 1, "provider": "HEALTHKIT",
-                                   "workouts": workouts, "truncated": all.count > 500])
+                                   "workouts": workouts, "truncated": all.count > 500,
+                                   "skipped": unfinished])
             }
         }
         queries.append(query)

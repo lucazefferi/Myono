@@ -65,6 +65,32 @@ test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () =
 });
 
 // ---------------------------------------------------------------------------
+// Dentro la finestra ci sta l'inizio, non anche la fine.
+//
+// Riferito guardando Health Connect: una camminata dalle 10:27 alle 10:57, con la lettura chiesta
+// alle 10:42, veniva scartata in silenzio perché finiva dopo il fondo della finestra. Stessa sorte
+// per una sessione ancora in corso. La domanda che la finestra pone è «negli ultimi trenta
+// giorni», e a quella risponde l'inizio.
+
+test('un allenamento non ancora finito non entra: arriva intero alla lettura dopo', () => {
+  const bad = [
+    // Cominciato dentro la finestra ma finisce dopo il fondo: e' ancora in corso, oppure lo ha
+    // scritto un'app avanti con l'orologio. Importarlo adesso vorrebbe dire prendere durata e
+    // distanza di meta' lavoro, e poi doverle correggere.
+    { ...workout, startTime: '2026-09-15T11:50:00Z', endTime: '2026-09-15T12:20:00Z',
+      movingTimeSeconds: 1500 },
+    // Comincia dopo il fondo: non e' "negli ultimi trenta giorni", e' domani.
+    { ...workout, startTime: '2026-09-15T12:30:00Z', endTime: '2026-09-15T13:00:00Z' },
+    // Finito dentro la finestra ma lungo otto giorni: il tetto sulla durata resta.
+    { ...workout, startTime: '2026-09-07T11:00:00Z', endTime: '2026-09-15T11:00:00Z' }
+  ];
+  for (const one of bad) {
+    assert.throws(() => validateWorkoutResult(
+      { version: 1, provider: 'HEALTHKIT', workouts: [one] }, 'HEALTHKIT', workoutWindow));
+  }
+});
+
+// ---------------------------------------------------------------------------
 // La sincronizzazione all'apertura.
 //
 // Tre condizioni scritte una volta sola e provate eseguendole, perché la prima è una regola e non

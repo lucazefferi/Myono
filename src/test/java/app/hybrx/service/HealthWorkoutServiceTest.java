@@ -27,6 +27,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -136,6 +137,34 @@ class HealthWorkoutServiceTest {
                 NOW.minusSeconds(3600), NOW, "RUNNING", 3500, 10_000d, 145, 171,
                 245, 510, 176d, 52d, 620, NOW.plusSeconds(301));
         assertThatThrownBy(() -> service.save(USER, upload(List.of(invalid)), window()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
+     * Passati vuol dire finiti.
+     *
+     * <p><i>"Devo prendere tutti gli allenamenti passati, ovviamente finiti. Quelli in corso
+     * verranno presi dopo."</i> Un allenamento ancora in corso importato adesso entrerebbe con
+     * durata e distanza di metà lavoro, e quella metà andrebbe poi corretta; alla lettura
+     * successiva arriva intero. Il limite superiore sull'inizio è scritto per esteso perché la
+     * regola si legga tutta qui, invece di dipendere dal fatto che una fine passata implichi un
+     * inizio passato.
+     */
+    @Test
+    @DisplayName("finito dentro la finestra entra; ancora in corso no, e nemmeno domani")
+    void onlyFinishedWorkoutsAreImported() {
+        // Abbastanza lungo da reggere i 3500 secondi di movimento che il fixture mette in ogni riga.
+        var done = workout("finito", NOW.minusSeconds(5400), NOW.minusSeconds(600));
+        assertThat(service.save(USER, upload(List.of(done)), window())).isEqualTo(1);
+        verify(activities).createKnownNewWithResult(eq(USER), any(NewActivity.class),
+                any(), any(), any());
+
+        var running = workout("in-corso", NOW.minusSeconds(3600), NOW.plusSeconds(900));
+        assertThatThrownBy(() -> service.save(USER, upload(List.of(running)), window()))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        var tomorrow = workout("domani", NOW.plusSeconds(600), NOW.plusSeconds(5100));
+        assertThatThrownBy(() -> service.save(USER, upload(List.of(tomorrow)), window()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

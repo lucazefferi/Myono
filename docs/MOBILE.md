@@ -137,7 +137,9 @@ bridge version 1. `status()` checks availability without prompting. `readSteps({
 button, which reads steps first and then workouts against the same ticket. The card reports the two
 readings separately — `Steps: 7 · Workouts: 0`, or `Workouts: not read (CODE)`, and for the
 `UPDATE` code the method names the bridge actually exposes, which is the one question the server's
-request log cannot answer because the failing call never leaves the device — because a single
+request log cannot answer because the failing call never leaves the device; a workout that started
+inside the window but has not ended yet is counted, not imported, and shown as
+`Workouts: 2 (not finished yet: 1)` — because a single
 outcome said "updated" over zero workouts and gave the athlete no way to tell "the phone had none"
 from "we never asked": reported as *"gli allenamenti non vengono presi"*, and answering it needed the
 server's request log. A workouts failure no longer discards the steps result. Every read also presents
@@ -186,8 +188,14 @@ them.
 
 ### Workouts
 
-1. The same context also returns an absolute 30-day workout window. The native boundary revalidates
-   that range and reads at most 500 sessions in the foreground. Android consumes Health Connect
+1. The same context also returns an absolute 30-day workout window. **A session is imported only
+   once it has ended**: start and end both inside the window, enforced identically by the native
+   reader, the browser validator and the server. One still running would arrive with half its
+   duration and distance and would then have to be corrected; it comes whole at the next reading.
+   Sessions that started inside the window but have not ended are counted and reported to the
+   athlete rather than dropped in silence — the reader queries one day past the window end purely so
+   that they can be counted, since what is never read cannot be reported. The native boundary
+   revalidates that range and reads at most 500 sessions in the foreground. Android consumes Health Connect
    page tokens; iOS asks for one sentinel row beyond the cap. A further page fails closed as
    `truncated` instead of silently presenting an incomplete import as success.
 2. HealthKit requests workout, energy, distance, heart-rate, step/stroke and supported running or

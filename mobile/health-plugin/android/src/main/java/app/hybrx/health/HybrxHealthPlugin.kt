@@ -98,7 +98,7 @@ class HybrxHealthPlugin : Plugin() {
 
     private data class Window(val date: String, val start: Instant, val end: Instant)
     private data class WorkoutWindow(val start: Instant, val end: Instant)
-    private data class WorkoutResult(val rows: JSArray, val truncated: Boolean)
+    private data class WorkoutResult(val rows: JSArray, val truncated: Boolean, val unfinished: Int)
 
     private fun windows(call: PluginCall): List<Window> {
         val input = call.getArray("windows") ?: error("Missing windows")
@@ -239,7 +239,14 @@ class HybrxHealthPlugin : Plugin() {
                         do {
                             val response = client.readRecords(ReadRecordsRequest(
                                 recordType = ExerciseSessionRecord::class,
-                                timeRangeFilter = TimeRangeFilter.between(window.start, window.end),
+                                // Un giorno oltre il fondo della finestra: una sessione che finisce
+                                // dopo l'istante della lettura - perche' e' in corso, o perche'
+                                // l'app che l'ha scritta e' avanti con l'orologio - altrimenti non
+                                // verrebbe nemmeno letta, e cio' che non si legge non si puo'
+                                // nemmeno scartare con cognizione. Chi decide resta workoutRow, e
+                                // decide sull'inizio.
+                                timeRangeFilter = TimeRangeFilter.between(
+                                    window.start, window.end.plus(Duration.ofDays(1))),
                                 ascendingOrder = false,
                                 pageSize = minOf(100, MAX_WORKOUTS - sessions.size),
                                 pageToken = pageToken
@@ -248,6 +255,18 @@ class HybrxHealthPlugin : Plugin() {
                             pageToken = response.pageToken
                         } while (pageToken != null && sessions.size < MAX_WORKOUTS)
                         val truncated = pageToken != null
+                        // Cominciate dentro la finestra ma non ancora finite: si contano e non si
+                        // importano. Un allenamento a meta' entrerebbe con durata e distanza di
+                        // meta' lavoro; arriva intero alla lettura successiva.
+                        //
+                        // Ma si contano, e questa e' la parte che mancava: prima sparivano in
+                        // silenzio, e dalla pagina "nessun allenamento" non si distingueva da
+                        // "uno, ma non e' ancora finito". Per questo la query sopra arriva un
+                        // giorno oltre il fondo: cio' che non si legge non si puo' nemmeno contare.
+                        val unfinished = sessions.count {
+                            it.startTime >= window.start && it.startTime <= window.end &&
+                                it.endTime > window.end
+                        }
                         val output = JSArray()
                         // Bound concurrency: materially faster than N sequential aggregates without
                         // flooding Health Connect or holding hundreds of results at once.
@@ -258,12 +277,13 @@ class HybrxHealthPlugin : Plugin() {
                             }
                             rows.filterNotNull().forEach { output.put(it) }
                         }
-                        WorkoutResult(output, truncated)
+                        WorkoutResult(output, truncated, unfinished)
                     }
                 }
                 finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                     .put("workouts", result.rows)
-                    .put("truncated", result.truncated))
+                    .put("truncated", result.truncated)
+                    .put("skipped", result.unfinished))
             } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
               catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
               catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
