@@ -665,7 +665,9 @@ deploy, and nothing at all for athletes who do not. The per-box daily write cap 
 athlete who has already used up a card's rewrites today keeps the old sentence until tomorrow.
 
 Single instance only. With two, both would generate the same observations; that is the point at
-which a scheduler lock (ShedLock) becomes necessary.
+which a scheduler lock (ShedLock) becomes necessary. It is one of **three** independent reasons this
+deployment runs a single instance — the other two are the AI caps and the in-memory HTTP session,
+both in §12.
 
 ---
 
@@ -942,6 +944,16 @@ These are intentionally explicit so they are treated as work rather than surpris
   record under a lock held inside one process, which is exactly enough for the single instance this
   guide deploys and not enough for two: each would hand out the full daily allowance. Same shape as
   the scheduler-lock line above, and the same answer — do not scale horizontally until it is done.
+- **And the HTTP session lives in the container's memory, which is the third reason and the one
+  that bites first.** There is no `spring-session` dependency and no session store: a restart
+  empties every signed-in session, and a second instance would not recognise the first one's
+  cookies. The restart half is softened by "mantieni l'accesso" — a remembered device survives it,
+  because its proof is a row in `persistent_logins` — so what an athlete without that box ticked
+  sees after a deploy is a login page. **Moving the session into the database was considered and
+  refused**, and the reasoning is in `docs/DECISIONS.md` under the entry of 21/09/2026: it would put
+  a bearer credential at rest with neither of the two protections this project deliberately chose
+  for remember-me. Sticky sessions at the proxy, or a hashed session id written by hand, are the
+  answers for the day horizontal scale is actually needed.
 - **Encryption at rest is not verified.** The database holds weight, check-ins, chat, notes,
   measurements and sex in clear text, and `/data/fit` holds GPS traces. Volume encryption is a
   property of the platform, not of this repository, and the provider's public documentation does not

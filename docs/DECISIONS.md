@@ -12655,3 +12655,49 @@ non nel prompt: se li sbaglio io con tre numeri davanti, un modello li sbaglia c
 **Il prompt è cambiato, quindi tutti i consigli in archivio si riscrivono** alla prima apertura
 della dashboard. Non c'è niente da alzare a mano: `PROMPT_FINGERPRINT` se n'è accorto da solo — è la
 prima volta che il meccanismo fatto un'ora fa paga.
+
+## 2026-09-21 — La sessione resta in memoria, di proposito
+
+*«Sarebbe bello averlo ma ho paura possa compromettere la sicurezza.»* La paura era fondata e la
+proposta era mia: l'ho ritirata.
+
+**Il contesto.** La sessione HTTP vive nella memoria del container — nessun `spring-session`, nessun
+session store. Quindi ogni riavvio disconnette chi non ha spuntato «mantieni l'accesso», e una
+seconda istanza non riconoscerebbe i cookie della prima. Spostarla su database toglieva il primo
+fastidio; è stata respinta per quello che aggiungeva.
+
+**Il termine di paragone giusto è `persistent_logins`**, che nel database c'è già. Tiene il token in
+chiaro — è il contratto di Spring, non una scelta — ma con due protezioni prese apposta: **ruota a
+ogni uso**, quindi un cookie rubato smette di funzionare appena una delle due parti lo riusa, e
+**il furto è rilevabile**, perché una serie valida con un token vecchio fa invalidare l'intera serie.
+La migrazione `V49` lo dice per esteso, e spiega che lo schema a hash senza tabella era più semplice
+ed è stato scartato: *«su un'applicazione che tiene pesi, infortuni e frequenze cardiache, no»*.
+
+**Una sessione in `SPRING_SESSION` non ha nessuna delle due.** L'id sta in tabella in chiaro, non
+ruota mai, e usarlo non lascia traccia di conflitto. Il confronto, per intero:
+
+| | in memoria (oggi) | sessione su DB | `persistent_logins` |
+|---|---|---|---|
+| dove vive la credenziale | RAM | tabella | tabella |
+| ruota | — | no | a ogni uso |
+| furto rilevabile | — | no | sì |
+| revoca | riavvio | DELETE | DELETE |
+| vita utile se rubata | finché la sessione vive | 30 min di inattività | fino al primo uso legittimo |
+
+Quindi la mossa sarebbe stata **aggiungere al database una credenziale al portatore più debole di
+quella che ci era già stata messa dopo averci ragionato**, e allargare il bersaglio a un backup, un
+dump, una replica in lettura, un'iniezione SQL: chi legge quella tabella entra come chiunque, senza
+password.
+
+**E il beneficio sparisce nello scenario reale.** L'unico argomento a favore era il logout a ogni
+rilascio; con i rilasci che diventano rari, diventa raro anche quello. Il fastidio ha già la sua
+cura, ed è quella progettata meglio: «mantieni l'accesso».
+
+**Cosa resta vero.** Il lucchetto dell'istanza singola non si sarebbe mosso comunque — le altre due
+cause, i tetti AI nel processo e i job notturni senza scheduler, restano — quindi nemmeno facendolo
+si sarebbe potuto scalare. Il giorno che servisse davvero, la risposta non è una sessione JDBC nuda:
+o sticky session sul proxy, o un id di sessione **hashato** in tabella, che vuol dire scrivere il
+repository a mano ed è la stessa cura già scelta per il remember-me.
+
+**Scritto qui perché un buco non scritto è un difetto da riscoprire.** Fra sei mesi «le sessioni sono
+in memoria» sembrerà una dimenticanza a chiunque la trovi, e la prima reazione sarà spostarle.
