@@ -1345,6 +1345,161 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * La pagina torna esattamente dov'era.
+ *
+ * "Se cambio mese la pagina viene ricaricata qua, e' orribile. In qualsiasi punto
+ * sia visualizzata la pagina, QUALSIASI caricamento deve memorizzare come era la
+ * schermata e mostrarla nella stessa identica posizione. Sembra una roba da
+ * dilettanti se ogni caricamento scrolla la view."
+ *
+ * Qui dentro quasi tutto si fa con una navigazione vera: le frecce del calendario
+ * sono collegamenti, "salta" ed "elimina" sono moduli che rispondono con un
+ * redirect. Ogni volta il browser riparte dall'alto - o, se l'indirizzo porta
+ * un'ancora, dal bordo di quella carta, che e' un punto che nessuno stava
+ * guardando. Su una pagina lunga come l'agenda e' un salto di mezzo schermo a
+ * ogni tocco.
+ *
+ * LE ANCORE NON BASTANO, ed e' il motivo per cui questo modulo esiste invece di
+ * aggiungerne altre: un'ancora ti porta dove sta un elemento, non dove stavi tu.
+ * Sono due cose diverse appena la pagina e' piu' alta dello schermo.
+ *
+ * COSA SI RICORDA: una riga sola - il percorso che si sta lasciando e a che
+ * altezza era. Al caricamento dopo si rimette solo se il percorso e' LO STESSO:
+ * ?mese=11 che diventa ?mese=12 e' la stessa schermata e si riprende dov'era;
+ * arrivare qui dalla barra e' una schermata nuova e comincia dall'inizio, come
+ * ci si aspetta. La query fuori dalla chiave apposta, perche' e' proprio quella
+ * che cambia quando si sfoglia.
+ *
+ * AVANTI E INDIETRO NO: quello lo fa gia' il browser, e lo fa meglio - ha la
+ * posizione di ogni voce della cronologia, noi una sola. Si riconosce dal tipo
+ * di navigazione, e in quel caso questo modulo si toglie di mezzo. Per la stessa
+ * ragione history.scrollRestoration resta com'e': metterlo a "manual" spegne il
+ * ripristino del browser su TUTTA la cronologia per sostituirlo con uno peggiore.
+ *
+ * SI RIMETTE PIU' DI UNA VOLTA, e non e' pigrizia: a script eseguito la pagina
+ * non ha ancora la sua altezza definitiva - mancano i caratteri web e le
+ * immagini - e una posizione piu' in basso del documento di quel momento viene
+ * troncata dal browser senza dire niente. Quindi si riprova quando i caratteri
+ * sono pronti e a pagina caricata. Basta pero' che l'atleta tocchi lo schermo
+ * perche' si smetta: da quel momento la posizione e' sua, e correggerla sarebbe
+ * la pagina che gli scappa di mano.
+ *
+ * sessionStorage e non localStorage: e' una cosa di questa visita, non una
+ * preferenza. E ogni accesso in un try, come per le pieghe qui sotto - in
+ * navigazione privata leggere puo' lanciare, e una pagina che non si ricorda
+ * dov'era e' un fastidio, una pagina che non parte e' un guasto.
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  var CHIAVE = 'hybrx.dove';
+  var qui = window.location.pathname;
+
+  function leggi() {
+    try {
+      return JSON.parse(window.sessionStorage.getItem(CHIAVE) || 'null');
+    } catch (senzaMemoria) {
+      return null;
+    }
+  }
+
+  function scrivi() {
+    try {
+      window.sessionStorage.setItem(CHIAVE, JSON.stringify({
+        p: qui, y: Math.round(window.scrollY)
+      }));
+    } catch (senzaMemoria) {
+      /* Niente da fare e niente da dire: la pagina funziona, si dimentica. */
+    }
+  }
+
+  /* Com'e' arrivato qui chi legge. "back_forward" e' l'unico caso che non ci
+     riguarda, e in mancanza della misura si assume di si': meglio non ripristinare
+     che ripristinare sopra al browser. */
+  function tornatoIndietro() {
+    try {
+      var voci = window.performance.getEntriesByType('navigation');
+      return !voci.length || voci[0].type === 'back_forward';
+    } catch (senzaMisura) {
+      return true;
+    }
+  }
+
+  var meta = null;
+  var suo = false;
+
+  /* Dal primo gesto in poi la posizione e' dell'atleta. Un solo ascolto per tipo:
+     serve sapere SE ha toccato, non quante volte. */
+  ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (gesto) {
+    window.addEventListener(gesto, function () { suo = true; }, {
+      passive: true, once: true, capture: true
+    });
+  });
+
+  /*
+    behavior: 'instant', e non e' un dettaglio: il foglio di stile mette
+    `html { scroll-behavior: smooth }`, quindi un window.scrollTo(0, y) normale
+    ANIMA - la pagina parte dall'alto e ci scivola sopra in mezzo secondo. Cioe'
+    esattamente lo scorrimento che qui si sta togliendo, solo con una curva piu'
+    elegante. Rimettersi a posto non e' un movimento da guardare: e' il punto di
+    partenza, e deve esserci gia' al primo fotogramma.
+
+    Trovato misurando: scrollTo(0, 900) e a duecento millisecondi la pagina era a
+    299, cioe' a meta' strada. Un'animazione in corso si legge come una posizione
+    sbagliata, ed e' il modo in cui questo difetto puo' tornare senza che niente
+    vada rosso.
+  */
+  function rimetti() {
+    if (meta === null || suo) {
+      return;
+    }
+    if (Math.abs(window.scrollY - meta) > 1) {
+      window.scrollTo({ top: meta, left: 0, behavior: 'instant' });
+    }
+  }
+
+  var era = leggi();
+  if (era && era.p === qui && era.y > 0 && !tornatoIndietro()) {
+    meta = era.y;
+    rimetti();
+    window.addEventListener('DOMContentLoaded', rimetti);
+    window.addEventListener('load', rimetti);
+    try {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(rimetti);
+      }
+    } catch (senzaCaratteri) {
+      /* Il carattere di sistema non sposta niente: non c'e' altezza da aspettare. */
+    }
+    /* E una volta di piu' appena dopo, per quello che si assesta senza annunciarsi. */
+    window.setTimeout(rimetti, 60);
+    window.setTimeout(rimetti, 300);
+  }
+
+  /* Si segna mentre si scorre e non solo all'uscita: pagehide su iOS non e'
+     garantito, e una posizione persa vale come non averla mai avuta. Una volta per
+     fotogramma, perche' scroll arriva a decine al secondo. */
+  var inCoda = false;
+  window.addEventListener('scroll', function () {
+    if (inCoda) {
+      return;
+    }
+    inCoda = true;
+    window.requestAnimationFrame(function () {
+      inCoda = false;
+      scrivi();
+    });
+  }, { passive: true });
+
+  window.addEventListener('pagehide', scrivi);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      scrivi();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Cards stay how the athlete left them.
  *
  * Every fold in this application is a <details>, which means it forgets: close

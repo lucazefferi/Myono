@@ -13564,3 +13564,78 @@ rimettendoci `setPointerCapture` e il `touch-action` di troppo.
 Il frammento `monthSports` sta adesso **dopo** `</main>`, nello stesso file, e continua a risolversi
 per nome. Non l'ho spostato in `fragments/`: appartiene a questa pagina e a nessun'altra, e un file
 in più per un frammento solo è un posto in più in cui cercarlo.
+
+---
+
+## 2026-09-21 — Qualunque caricamento rimette la pagina esattamente dov'era
+
+*«Se cambio mese la pagina viene ricaricata qua, è orribile. In qualsiasi punto sia visualizzata la
+pagina, QUALSIASI caricamento deve memorizzare com'era la schermata e mostrarla nella stessa identica
+posizione. Sembra una roba da dilettanti se ogni caricamento scrolla la view.»*
+
+Detto guardando l'agenda scrollata in basso, sulla lista delle sedute: toccata la freccia del mese, la
+pagina si ricarica e riparte dal bordo del calendario.
+
+**Le ancore non bastano, ed è il motivo per cui questo è un modulo e non una `#quarta-ancora`:**
+un'ancora ti porta dove sta un *elemento*, non dove stavi *tu*. Sono due cose diverse appena la pagina
+è più alta dello schermo, e qui dentro quasi tutto si fa con una navigazione vera — le frecce sono
+collegamenti, «salta» ed «elimina» rispondono con un redirect.
+
+### Come funziona
+
+Una riga sola in `sessionStorage`: il percorso che si sta lasciando e a che altezza era. Al
+caricamento dopo si rimette **solo se il percorso è lo stesso**, con la query fuori dal confronto —
+perché è proprio la query che cambia quando si sfoglia. Quindi `?mese=11` → `?mese=12` è la stessa
+schermata e riprende dov'era; arrivare dalla barra è una schermata nuova e comincia dall'inizio.
+
+Si segna mentre si scorre e non solo all'uscita, perché su iOS `pagehide` non è garantito. Si rimette
+più di una volta — a caratteri pronti, a pagina caricata — perché finché la pagina non ha la sua
+altezza definitiva una posizione più in basso viene troncata dal browser senza dire niente. E dal
+**primo gesto** dell'atleta in poi si smette: da lì la posizione è sua, e una pagina che continua a
+correggersi sotto il dito è peggio del difetto che cura.
+
+**Avanti e indietro non li tocchiamo**, e `history.scrollRestoration` resta com'è. Il browser ha la
+posizione di *ogni* voce della cronologia, questo modulo una sola: metterlo a `'manual'` sarebbe
+spegnere il ripristino buono per sostituirlo con uno peggiore. Il caso si riconosce dal tipo di
+navigazione, e lì il modulo si toglie di mezzo.
+
+### La riga che l'avrebbe reso inutile
+
+`html { scroll-behavior: smooth }` è nel foglio di stile. Quindi un `window.scrollTo(0, y)` normale
+**anima**: la pagina parte dall'alto e ci scivola sopra in mezzo secondo — cioè esattamente lo
+scorrimento che si sta togliendo, solo con una curva più elegante. Trovato misurando, non
+ragionandoci: `scrollTo(0, 900)`, e a duecento millisecondi la pagina era a **299**, a metà strada.
+Un'animazione in corso si legge come una posizione sbagliata. Si ripristina con
+`behavior: 'instant'`.
+
+### Come l'ho verificato
+
+In un browser, che è l'unico posto in cui una posizione di scorrimento è un fatto — iPhone emulato,
+quattro casi:
+
+```
+1. l'atleta guarda le sedute:        scrollY = 900
+2. tocca la freccia del mese:        scrollY = 900   (stesso percorso, ?mese=1#mese)
+3. arriva da un'altra schermata:     scrollY = 0     (schermata nuova, si riparte dall'alto)
+4. tasto indietro del browser:       scrollY = 700   (lo fa il browser, non noi)
+```
+
+E la posizione era già giusta a `DOMContentLoaded`, cioè **prima del primo disegno**: non si vede
+nessuno scatto, che era metà della richiesta.
+
+### La trappola in cui sono cascato scrivendo il test
+
+La prima stesura di `ThePageComesBackWhereItWasTest` cercava `behavior: 'instant'` nel testo del
+modulo **così com'è** — e restava verde anche togliendo la riga dal codice, perché quella frase
+compare anche nel commento che spiega perché serve. **Un controllo che passa sulla spiegazione invece
+che sul comportamento è un controllo che non c'è.** È scritto in `CLAUDE.md` da dieci occorrenze e ci
+sono cascato lo stesso; l'ho scoperto solo perché tolgo sempre la correzione per guardare il test
+diventare rosso, e quella volta non lo è diventato. Il test adesso spoglia i commenti prima di
+leggere, e le tre asserzioni che contano sono state viste fallire.
+
+### Cosa resta deliberatamente non fatto
+
+Le ancore `#mese` e `#settimana` restano nei collegamenti delle frecce. Senza JavaScript sono l'unica
+cosa che tiene l'atleta vicino alla carta che sta sfogliando, e con JavaScript non fanno più danno:
+il ripristino arriva prima del disegno e vince. Toglierle sarebbe guadagnare niente e perdere il caso
+senza script.

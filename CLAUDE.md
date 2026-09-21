@@ -474,6 +474,17 @@ not prove a controller can return it**: the piece that broke was the view *name*
 it finds that. `TheProposalReachesThePageTest` goes through `ThymeleafViewResolver`, and also
 asserts that no controller anywhere returns a view name with a `(` in it.
 
+**`html { scroll-behavior: smooth }` turns every programmatic `scrollTo` into an animation.** A page
+putting itself back where it was does not scroll there - it is *already* there at the first frame, or
+the fix is the defect with a nicer curve. Measured while it happened: `scrollTo(0, 900)`, and at 200ms
+the page was at 299, half way. An animation in flight reads exactly like a wrong position, so the
+symptom points at the arithmetic rather than at the one word missing. Pass `behavior: 'instant'`
+whenever a scroll is a starting point rather than a movement. And restoring a position is not one
+call: until the web fonts and images have landed the document is shorter than it will be, and a
+target below its current height is silently clamped - so re-apply on `load` and on `fonts.ready`, and
+stop at the reader's first gesture, because a page that keeps correcting itself under a finger is
+worse than the defect.
+
 **iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
 is the cause; the meta tag is not.
 
