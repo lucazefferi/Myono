@@ -281,9 +281,16 @@ class AvailableInTheAppTest {
         assertThat(page.substring(page.indexOf("data-health-open")))
                 .as("e il bottone solo se il ponte sa aprire quella schermata")
                 .startsWith("data-health-open hidden");
-        assertThat(page)
+        // Ristretto al riquadro, non a tutta la pagina: «Health Connect» compare anche altrove
+        // quando il ponte ha risposto, e una ricerca larga direbbe di sì anche a riquadro vuoto.
+        String block = page.substring(page.indexOf("data-health-hint"),
+                page.indexOf("data-health-saved"));
+        assertThat(block)
                 .as("le istruzioni a parole ci sono comunque: valgono anche senza bottone")
-                .contains("Esercizio");
+                .contains("Health Connect")
+                .as("e nominano la categoria con il nome che porta sul telefono: l'interruttore si"
+                        + " chiama «Attività», e «Esercizio» è una voce dentro di essa")
+                .contains("Attivit\u00e0");
     }
 
     /** E senza niente da ritirare non c'è niente da premere. */
