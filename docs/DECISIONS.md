@@ -12427,3 +12427,40 @@ non possono dire cose diverse sullo stesso esercizio.
 Reso e guardato, in tutti e due i temi: freccia su verde, giù rossa, orizzontale blu. `display:
 block` sull'svg, altrimenti la scatola di riga tiene lo spazio dei discendenti che non ci sono e il
 flex centra quella invece dell'icona — su una riga alta 44 si vede.
+
+## 2026-09-21 — L'icona condividi è sempre colorata, e la regola che lo dice vince davvero
+
+*«L'icona condividi deve essere sempre colorata.»* Non lo era: nello storico usciva
+nell'inchiostro della pagina, sulla carta dell'ultima seduta nell'accento. Lo stesso comando di due
+colori a due schermate di distanza, e nessuna delle due era una decisione.
+
+**Misurato prima di toccare niente**, con un browser e `getComputedStyle`: `rgb(242,243,247)` sulla
+prima, `rgb(255,0,159)` sulla seconda. È la regola di casa — *il valore che conta è quello
+calcolato, non la regola che hai scritto* — e qui era l'unico modo di vedere il difetto, perché nel
+foglio di stile le due regole giuste c'erano tutte e due.
+
+**La causa è la trappola della specificità, vista dai bottoni.** `button.history-share` pesa 0-1-1.
+`button.orb-x`, che dà alla X il colore dell'inchiostro, pesa 0-1-1. A parità vince chi viene dopo,
+e l'orb-x sta seimila righe più in giù: il colore dello storico spariva. `button.session-share`
+sopravviveva solo perché sta ancora più sotto — cioè una delle due era giusta per caso, decisa dalla
+riga in cui era scritta e non da quello che diceva. E `.orb-x:hover` pesa 0-2-0, più di tutte e due:
+sotto al dito perdevano il colore anche quando ce l'avevano, e su un telefono lo stato `:hover`
+resta appiccicato dopo il tocco.
+
+Adesso è **una regola sola**, dopo l'orb-x, con un antenato nel selettore e non un nome di classe
+più lungo: `button.orb-x.history-share` pesa 0-2-1 e batte `button.orb-x`, e la variante `:hover`
+pesa 0-3-1 e batte `.orb-x:hover`. Le due regole di prima tengono le loro misure e non parlano più
+di colore — un colore deciso in due posti è un colore che prima o poi ne dice due.
+
+**Il test calcola la cascata invece di cercare una frase.** Un controllo che cercasse
+`color: var(--accent)` accanto a `.history-share` sarebbe stato verde per tutto il tempo in cui il
+difetto è esistito: la regola c'era, semplicemente perdeva. `ShareIsAlwaysColouredTest` raccoglie
+dal foglio vero tutte le regole che assegnano `color` e che si applicano davvero a quel bottone, le
+ordina per specificità e poi per posizione, e guarda chi vince — da fermo e sotto al dito, che sono
+due domande diverse. Un selettore con un antenato che nomina uno dei due bottoni **fa fallire il
+test** invece di essere saltato in silenzio: saltarlo lo renderebbe verde su un colore sbagliato,
+che è esattamente il modo in cui questo controllo potrebbe marcire. Rimessa la forma di prima, è
+rosso dicendo quale regola vince — e dice `button.orb-x`, cioè il difetto vero.
+
+Reso e guardato: le due icone nell'accento, la X accanto nell'inchiostro. E il conto del test dà la
+stessa risposta del browser, che è la seconda prova che serviva.

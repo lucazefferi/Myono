@@ -7950,11 +7950,10 @@ input, select, textarea { color-scheme: inherit; }
 /* Un <svg> in linea si siede sulla linea di base, e la riga tiene sotto di lui lo spazio per le
    pance delle lettere che non ci sono: il segno risulta alto nella sua cella. display:block toglie
    la riga - e' la trappola scritta in CLAUDE.md. */
-/* L'accento del tema, come l'icona della disciplina in cima a ogni carta: e' un comando che offre
-   qualcosa, non uno che toglie, e accanto a una X che resta nell'inchiostro della pagina il colore
-   e' l'unica cosa che lo dice. Chiesto cosi': "falla dello stesso colore dell'accento scelto per
-   il tema". */
-button.history-share { color: var(--accent); }
+/* Il colore non sta qui: lo dava `button.history-share { color: var(--accent) }`, che pesa 0-1-1
+   esattamente quanto `button.orb-x` - e quella arriva seimila righe piu' giu' e vince a parita'.
+   L'icona usciva nell'inchiostro della pagina. Adesso lo decide una regola sola, dopo l'orb-x:
+   cerca «l'icona condividi e' sempre colorata». */
 .history-share .ico { display: block; width: 20px; height: 20px; }
 /* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
    un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
@@ -13795,6 +13794,36 @@ button.orb-x:active {
   background: transparent;
   box-shadow: none;
 }
+/*
+  ---------- l'icona condividi e' sempre colorata ----------
+
+  «L'icona condividi deve essere sempre colorata.» Non lo era: nello storico usciva
+  nell'inchiostro della pagina e sulla carta dell'ultima seduta nell'accento, cioe' lo stesso
+  comando di due colori diversi a due schermate di distanza.
+
+  MISURATO, non dedotto: `getComputedStyle` dava rgb(242,243,247) sulla prima e rgb(255,0,159)
+  sulla seconda. La causa e' la trappola gia' scritta in CLAUDE.md, vista dai bottoni:
+  `button.history-share` pesa 0-1-1 e `button.orb-x` pesa 0-1-1, e a parita' vince chi viene dopo -
+  l'orb-x sta seimila righe piu' in giu'. `button.session-share` sopravviveva solo perche' sta
+  ancora piu' sotto. Una regola giusta e una sbagliata per caso, decise dalla riga in cui sono
+  scritte.
+
+  E `.orb-x:hover` pesa 0-2-0, cioe' piu' di tutte e due: sotto al dito perdevano il colore anche
+  quando ce l'avevano - e su un telefono lo stato hover resta appiccicato dopo il tocco.
+
+  Quindi una regola sola, dopo l'orb-x, con un antenato nel selettore e non un nome di classe piu'
+  lungo: 0-2-1 batte `button.orb-x`, e 0-3-1 batte `.orb-x:hover`. E' un comando che offre
+  qualcosa, non uno che toglie, e accanto a una X che resta nell'inchiostro il colore e' l'unica
+  cosa che lo dice - chiesto cosi' la prima volta: «falla dello stesso colore dell'accento scelto
+  per il tema».
+*/
+button.orb-x.history-share,
+button.orb-x.session-share,
+button.orb-x.history-share:hover,
+button.orb-x.session-share:hover {
+  color: var(--accent);
+}
+
 .orb-x:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -14334,7 +14363,6 @@ button.session-share {
   min-width: 34px;
   min-height: 34px;
   flex: 0 0 34px;
-  color: var(--accent);
 }
 .session-share .ico { display: block; width: 19px; height: 19px; }
 
