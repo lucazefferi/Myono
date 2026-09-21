@@ -120,22 +120,27 @@ public class HealthSyncController {
         return ResponseEntity.ok(Map.of("received", received));
     }
 
-    /** Removes only this provider's observations and rebuilds shared canonical workouts. */
-    @DeleteMapping("/workouts/{provider:HEALTHKIT|HEALTH_CONNECT}")
-    public ResponseEntity<?> deleteWorkouts(@PathVariable String provider, HttpSession session) {
+    /**
+     * Tutto quello che e' arrivato dal telefono, in un colpo solo: passi e allenamenti.
+     *
+     * <p>Erano due comandi, uno per ambito, e il secondo prendeva il provider dall'URL. Due
+     * problemi: *"perche' due bottoni, se tanto la Sync e' una?"* - e il provider lo conosce solo il
+     * ponte nativo, quindi da un browser la cancellazione degli allenamenti era irraggiungibile.
+     * Una lettura sola merita una cancellazione sola, e la revoca dev'essere raggiungibile da dove
+     * si guarda, non da dove si e' letto.
+     *
+     * <p>Cancellare ritira anche i due consensi, quindi la prossima lettura torna a chiederli.
+     * Non tocca i permessi del sistema operativo, e nessun lavoro in background puo' rimetterli:
+     * le letture le chiede l'atleta.
+     */
+    @DeleteMapping("/imports")
+    public ResponseEntity<?> deleteImports(HttpSession session) {
         if (!enabled) return ResponseEntity.notFound().build();
         session.removeAttribute(TICKET);
-        return ResponseEntity.ok(Map.of(
-                "removed", workouts.delete(currentUser.get().id(), provider)));
-    }
-
-    /** Erasing imports does not revoke OS permissions. No background job can restore them. */
-    @DeleteMapping("/steps")
-    public ResponseEntity<Void> delete(HttpSession session) {
-        if (!enabled) return ResponseEntity.notFound().build();
-        session.removeAttribute(TICKET);
-        health.delete(currentUser.get().id());
-        return ResponseEntity.noContent().build();
+        var userId = currentUser.get().id();
+        long removed = workouts.deleteAll(userId);
+        health.delete(userId);
+        return ResponseEntity.ok(Map.of("removed", removed));
     }
 
     /**

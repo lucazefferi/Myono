@@ -80,13 +80,22 @@ public class HealthWorkoutService {
         return upload.workouts().size();
     }
 
+    /**
+     * Ogni osservazione arrivata da un telefono, di qualunque dei due provider.
+     *
+     * <p>Per provider non si poteva piu' chiedere: il comando e' uno solo, e il provider lo sa il
+     * ponte nativo - cioe' proprio quello che da un browser non c'e'. Chi apriva la pagina dal sito
+     * non aveva modo di cancellare niente, che e' il contrario di *"ritirare il consenso dev'essere
+     * facile quanto darlo"*. Nominarli tutti e due e' anche la risposta giusta a chi cambia
+     * telefono: le importazioni non sono la stessa cosa del telefono da cui sono venute.
+     *
+     * <p>Il consenso si ritira una volta: e' uno per ambito, non per provider.
+     */
     @Transactional
-    public long delete(UUID userId, String provider) {
-        if (!"HEALTHKIT".equals(provider) && !"HEALTH_CONNECT".equals(provider)) {
-            throw new IllegalArgumentException("Invalid health workout provider");
-        }
+    public long deleteAll(UUID userId) {
         consents.revoke(userId, HealthConsentRepository.WORKOUTS);
-        return activities.deleteAllFromSource(userId, provider);
+        return activities.deleteAllFromSource(userId, "HEALTHKIT")
+                + activities.deleteAllFromSource(userId, "HEALTH_CONNECT");
     }
 
     private void validate(HealthWorkoutUpload.Workout workout, HealthWorkoutWindow window,

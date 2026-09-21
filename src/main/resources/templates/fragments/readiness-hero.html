@@ -470,36 +470,27 @@
                 </span>
             </div>
 
-            <!--/*
-              I passi, quando il telefono ne ha portati.
-
-              Chiesti sulla home dopo che stavano solo in Connessioni. Una casella e non una carta:
-              e' un numero, e i numeri di questa pagina stanno qui, accanto a quello che
-              l'allenamento e' costato. Non entra in quel conto e non entra nella prontezza - vedi
-              il commento sopra - e la sorgente e' scritta, perche' Salute Apple e Health Connect
-              restano due letture distinte e non si sommano mai.
-
-              La riga e' l'ultimo giorno importato, che non e' detto sia oggi: le letture le chiede
-              l'atleta, non un lavoro in background. Quando non e' oggi la casella lo dice con la
-              data, invece di far passare per oggi un numero di ieri.
-            */-->
-            <div class="tile" th:if="${todaySteps != null}">
-                <span class="tile-label">
-                    <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
-                    <span th:text="#{dashboard.steps}">Steps</span>
-                </span>
-                <span class="tile-value">
-                    <b data-countup th:text="${todaySteps.steps()}">8432</b>
-                    <em th:text="#{dashboard.steps.unit}">steps</em>
-                </span>
-                <span class="tile-foot">
-                    <span class="tile-hint" th:if="${todaySteps.date().equals(today)}"
-                          th:text="#{dashboard.steps.today}">today, from your phone</span>
-                    <span class="tile-hint" th:unless="${todaySteps.date().equals(today)}"
-                          th:text="#{dashboard.steps.on(${todaySteps.dayLabel()})}">on 20/09</span>
-                </span>
-            </div>
+            <!--/* La casella dei passi sta in un frammento perche' la disegnano due posti: qui,
+                 in fila con le altre, e sotto al blocco quando il blocco non c'e'. Vedi il
+                 commento del frammento. `th:replace` pesa 100 e `th:if` 300: sullo stesso tag la
+                 condizione non deciderebbe niente, quindi la condizione sta nel frammento. */-->
+            <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
         </div>
+        </div>
+
+        <!--/*
+          E di nuovo, da sola, quando il blocco qui sopra non c'e'.
+
+          `load-block` compare solo con `summary.hasData()`, cioe' solo per chi ha gia' allenamenti
+          registrati - e i passi vengono dal telefono, non dagli allenamenti. Chi li importava senza
+          avere ancora niente di allenamento non vedeva nessuna casella: «in home non vedo i passi»,
+          con i passi regolarmente importati e visibili in Connessioni.
+
+          Il markup e' uno solo, nel frammento: due copie sarebbero due punti da tenere in passo, e
+          il secondo e' quello che nessuno guarda.
+        */-->
+        <div class="tiles" th:if="${todaySteps != null and !summary.hasData()}">
+            <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
         </div>
 
         <!--/*
@@ -531,6 +522,49 @@
   Written out in two places it would be two message expressions to keep in step, and the day they
   drifted the hidden rows would be formatted differently from the visible one.
 */-->
+<!--/*
+  ---------- la casella dei passi ----------
+
+  Disegnata due volte e scritta una: dentro alla griglia del blocco carico, in fila con le altre, e
+  da sola subito sotto quando quel blocco non c'e'.
+
+  La seconda esiste per un difetto vero. La casella era stata messa dentro alla griglia e basta, e
+  la griglia vive dentro a `load-block`, che compare solo se `summary.hasData()` - cioe' solo se
+  l'atleta ha gia' allenamenti registrati. Quindi chi importava i passi dal telefono e non aveva
+  ancora niente di allenamento non vedeva nessuna casella: riferito come *"in home non vedo i
+  passi"*, con i passi regolarmente importati e visibili in Connessioni. I passi vengono dal
+  telefono e non dagli allenamenti: non hanno ragione di dipendere da quel blocco.
+*/-->
+<th:block th:fragment="stepsTile">
+    <!--/*
+      I passi, quando il telefono ne ha portati.
+
+      Una casella e non una carta: e' un numero, e i numeri di questa pagina stanno qui, accanto a
+      quello che l'allenamento e' costato. Non entra in quel conto e non entra nella prontezza, e la
+      sorgente e' scritta, perche' Salute Apple e Health Connect restano due letture distinte e non
+      si sommano mai.
+
+      La riga e' l'ultimo giorno importato, che non e' detto sia oggi: quando non e' oggi la casella
+      lo dice con la data, invece di far passare per oggi un numero di ieri.
+    */-->
+    <div class="tile" th:if="${todaySteps != null}">
+        <span class="tile-label">
+            <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
+            <span th:text="#{dashboard.steps}">Steps</span>
+        </span>
+        <span class="tile-value">
+            <b data-countup th:text="${todaySteps.steps()}">8432</b>
+            <em th:text="#{dashboard.steps.unit}">steps</em>
+        </span>
+        <span class="tile-foot">
+            <span class="tile-hint" th:if="${todaySteps.date().equals(today)}"
+                  th:text="#{dashboard.steps.today}">today, from your phone</span>
+            <span class="tile-hint" th:unless="${todaySteps.date().equals(today)}"
+                  th:text="#{dashboard.steps.on(${todaySteps.dayLabel()})}">on 20/09</span>
+        </span>
+    </div>
+</th:block>
+
 <th:block th:fragment="counterRow(row)">
     <span class="week-counter"
           th:text="#{'dashboard.load.counter.' + ${row.unitSuffix()}(

@@ -35,8 +35,10 @@
                           data-deleted=#{health.deleted},data-update=#{health.update},data-ready=#{health.ready},
                           data-auto-sync=#{health.autoSync},
                           data-workout-reading=#{health.workout.reading},
-                          data-workout-deleted=#{health.workout.deleted},
                           data-stored-limit=#{health.storedLimit},
+                          data-label-steps=#{health.label.steps},
+                          data-label-workouts=#{health.label.workouts},
+                          data-label-unread=#{health.label.unread},
                           data-consented=${healthConsent.complete()} ? 'true' : null,
                           data-last-read=${healthConsent.lastReadMillis()},
                           data-last-read-text=#{health.row.last}">
@@ -66,6 +68,11 @@
             <!--/* Vuota finché non c'è uno stato da riferire. Portava una frase per il browser che
                  diceva la stessa cosa del pannello due righe sopra, parola per parola. */-->
             <p role="status" aria-live="polite" data-health-status></p>
+            <!--/* E, sotto, cos'e' arrivato per ciascuna delle due letture. Un esito solo diceva
+                 «aggiornati» anche con zero allenamenti, e dalla pagina non si distingueva «il
+                 telefono non ne ha» da «non li abbiamo nemmeno chiesti»: riferito come «gli
+                 allenamenti non vengono presi», e per rispondere sono serviti i log del server. */-->
+            <p class="health-detail" data-health-detail></p>
 
             <!--/*
               Una riga sola, e un comando solo.
@@ -91,7 +98,10 @@
                                    ? #{health.row.last(${when.format(healthConsent.lastRead(), 'dd/MM HH:mm')})}
                                    : #{health.row.never}">never read</span>
                 </span>
-                <button type="button" class="btn btn-primary health-row-btn" data-health-sync
+                <!--/* Secondario e non pieno d'accento: la riga e' una riga di stato, non la
+                     chiamata all'azione della pagina, e il riempimento si porta dietro il bagliore
+                     largo - «non mi piace lo stile del bottone». */-->
+                <button type="button" class="btn btn-secondary health-row-btn" data-health-sync
                         th:text="#{health.sync}">Synchronise</button>
             </div>
 
@@ -120,41 +130,37 @@
                         <tbody data-health-history></tbody>
                     </table>
                 </div>
+                <!--/* Perche' questa tabella ha solo i passi. Chiesto cosi': «la tabella sopra
+                     riporta anche gli allenamenti recenti?». No, e non e' una dimenticanza: un
+                     allenamento importato diventa un'attivita' come una da FIT o da Strava, quindi
+                     vive dove vivono le attivita'. Una seconda lista qui vorrebbe dire la stessa
+                     riga in due posti, e prima o poi due posti che non concordano. */-->
+                <p class="muted" th:text="#{health.workoutsGo}">Imported workouts become activities.</p>
             </div>
 
             <!--/*
-              Ritirare il consenso non può dipendere dal telefono.
+              Un comando solo, come la lettura.
 
-              I due bottoni stavano dove li metteva lo script: dentro il blocco che compare quando
-              ci sono righe di passi, e dentro i comandi che compaiono quando il ponte risponde. Chi
-              aveva importato solo allenamenti non vedeva il proprio, e da un browser non si vedeva
-              nessuno dei due - cioè la revoca era raggiungibile solo dal dispositivo che aveva
-              dato il consenso, che è esattamente il contrario di «ritirarlo dev'essere facile
-              quanto darlo». Li disegna il server, uno per ambito acconsentito, e da qualunque
+              Erano due bottoni, uno per ambito, e la domanda e' stata la piu' semplice possibile:
+              «perché due bottoni, se tanto la Sync è una?». Non c'era una risposta: il consenso
+              resta distinto nel database, ma per chi guarda la pagina cancellare i dati del
+              telefono è una cosa sola.
+
+              E il secondo era peggio di ridondante. Prendeva il provider dal ponte nativo, che da
+              un browser non c'è: la revoca era raggiungibile solo dal dispositivo che aveva dato il
+              consenso, che è esattamente il contrario di «ritirarlo dev'essere facile quanto
+              darlo». Adesso lo disegna il server, quando c'è qualcosa da ritirare, e da qualunque
               schermo.
             */-->
             <div class="health-erase" th:unless="${healthConsent.granted().isEmpty()}">
                 <button type="button" class="btn btn-secondary" data-health-erase
-                        th:if="${healthConsent.has('steps')}"
-                        th:text="#{health.erase}">Delete imported steps</button>
-                <button type="button" class="btn btn-secondary" data-health-workout-erase
-                        th:if="${healthConsent.has('workouts')}"
-                        th:text="#{health.workout.erase}">Delete imported workouts</button>
+                        th:text="#{health.erase}">Delete imported data</button>
             </div>
             <p class="muted" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
             <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How your data is used</a>
             <dialog class="confirm-dialog" data-health-confirm>
                 <form method="dialog" class="confirm-form">
-                    <p class="confirm-question" th:text="#{health.eraseConfirm}">Delete all imported steps from this account?</p>
-                    <div class="confirm-actions">
-                        <button class="btn btn-secondary" value="cancel" th:text="#{confirm.cancel}">Cancel</button>
-                        <button class="btn btn-danger" value="erase" th:text="#{confirm.ok}">Confirm</button>
-                    </div>
-                </form>
-            </dialog>
-            <dialog class="confirm-dialog" data-health-workout-confirm>
-                <form method="dialog" class="confirm-form">
-                    <p class="confirm-question" th:text="#{health.workout.eraseConfirm}">Delete workouts imported from this phone provider?</p>
+                    <p class="confirm-question" th:text="#{health.eraseConfirm}">Delete everything imported from your phone?</p>
                     <div class="confirm-actions">
                         <button class="btn btn-secondary" value="cancel" th:text="#{confirm.cancel}">Cancel</button>
                         <button class="btn btn-danger" value="erase" th:text="#{confirm.ok}">Confirm</button>

@@ -53,7 +53,12 @@ class AvailableInTheAppTest {
      * commit.
      */
     private static int commands(String page) {
-        var matcher = java.util.regex.Pattern.compile("data-health-sync(?![-\\w])").matcher(page);
+        return count(page, "data-health-sync");
+    }
+
+    private static int count(String page, String attribute) {
+        var matcher = java.util.regex.Pattern
+                .compile(java.util.regex.Pattern.quote(attribute) + "(?![-\\w])").matcher(page);
         int found = 0;
         while (matcher.find()) {
             found++;
@@ -156,6 +161,43 @@ class AvailableInTheAppTest {
                 .contains("{0}")
                 .isNotEqualTo("health.row.last")
                 .doesNotContain("??");
+    }
+
+    /**
+     * Cancellare è un comando solo, come leggere, e si raggiunge anche da un browser.
+     *
+     * <p>Erano due bottoni — <i>"perché due bottoni, se tanto la Sync è una?"</i> — e il secondo
+     * prendeva il provider dal ponte nativo, che da un browser non c'è: la revoca era raggiungibile
+     * solo dal dispositivo che aveva dato il consenso. Qui la pagina è resa <b>senza</b> contenitore,
+     * che è esattamente il caso che non funzionava.
+     */
+    @Test
+    @DisplayName("un solo comando per cancellare, e c'è anche dal sito")
+    void oneWayToErase() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+            context.setVariable("healthConsent", new app.hybrx.repository.HealthConsentRepository
+                    .State(java.util.Set.of("steps", "workouts"), java.util.Map.of()));
+        });
+
+        assertThat(count(page, "data-health-erase")).isEqualTo(1);
+        assertThat(count(page, "data-health-confirm"))
+                .as("e una conferma sola, che nomina tutte e due le letture")
+                .isEqualTo(1);
+        assertThat(page).doesNotContain("data-health-workout-erase");
+    }
+
+    /** E senza niente da ritirare non c'è niente da premere. */
+    @Test
+    @DisplayName("senza consenso non c'è nessun comando per cancellare")
+    void nothingToWithdrawNothingToPress() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+        });
+
+        assertThat(count(page, "data-health-erase")).isZero();
     }
 
     /** E con il flag spento non c'è né l'una né l'altra: una sola manopola, nessuno stato a metà. */

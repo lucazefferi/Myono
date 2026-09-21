@@ -55,7 +55,18 @@
   font-size: 13px;
 }
 
-/* I due modi di ritirare il consenso, affiancati e discreti: si cancella una sorgente, non si
-   spegne la funzione. Larghezza automatica per la stessa ragione della riga qui sopra. */
+/* Cos'e' arrivato, una lettura per riga di testo: sotto allo stato, piu' piccolo, perche' e' il
+   dettaglio di quella frase e non una seconda frase. Vuoto finche' non c'e' niente da dire. */
+.health-detail {
+  margin: 4px 0 0;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 0.6px;
+  color: var(--mut);
+}
+.health-detail:empty { display: none; }
+
+/* Il modo di ritirare, discreto: si cancella quello che e' stato importato, non si spegne la
+   funzione. Larghezza automatica per la stessa ragione della riga qui sopra. */
 .health-erase { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
 .health-erase button.btn { width: auto; margin: 0; }

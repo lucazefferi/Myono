@@ -145,7 +145,7 @@
   var consentDialog = card.querySelector('[data-health-consent-dialog]');
   var whenLine = card.querySelector('[data-health-when]');
   var erase = card.querySelector('[data-health-erase]');
-  var workoutErase = card.querySelector('[data-health-workout-erase]');
+  var detailLine = card.querySelector('[data-health-detail]');
   var body = card.querySelector('[data-health-history]');
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
@@ -170,7 +170,6 @@
     busy = value;
     if (sync) sync.disabled = value;
     if (erase) erase.disabled = value;
-    if (workoutErase) workoutErase.disabled = value;
     card.setAttribute('aria-busy', String(value));
   }
 
@@ -199,11 +198,35 @@
     } finally { clearTimeout(timer); }
   }
 
-  function failure(error) {
-    var code = error.code || error.message;
-    message(code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
+  /** Il codice cosi' com'e' arrivato, ridotto a qualcosa che si puo' mostrare e confrontare. */
+  function codeOf(error) {
+    var raw = String(error && (error.code || error.message) || '');
+    return /^[A-Z_]{1,24}$/.test(raw) ? raw : 'ERROR';
+  }
+  function messageKey(code) {
+    return code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
-      code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' : 'error');
+      code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' : 'error';
+  }
+  function failure(error) { message(messageKey(codeOf(error))); }
+
+  /**
+   * Cos'e' arrivato, una lettura per volta.
+   *
+   * <p>Esisteva un esito solo per tutte e due, e diceva «aggiornati» anche quando gli allenamenti
+   * erano zero: riferito come *"gli allenamenti non vengono presi"*, e dalla pagina non c'era modo
+   * di sapere se fossero zero perche' il telefono non ne aveva o perche' non li avevamo nemmeno
+   * chiesti. Le due cose vanno dette separate, con il numero, e il codice quando non si e' potuto
+   * leggere - altrimenti l'unica diagnosi possibile sono i log del server, che l'atleta non ha.
+   *
+   * <p>Etichette e non frasi: «Allenamenti: 1» non ha un plurale da sbagliare, e questo progetto ha
+   * gia' mandato in produzione "Restano 1 sedute".
+   */
+  function detail(stepDays, workoutCount, workoutCode) {
+    if (!detailLine) return;
+    detailLine.textContent = card.dataset.labelSteps + ': ' + stepDays + ' \u00b7 ' +
+      card.dataset.labelWorkouts + ': ' +
+      (workoutCode ? card.dataset.labelUnread + ' (' + workoutCode + ')' : workoutCount);
   }
 
   async function history() {
@@ -255,25 +278,32 @@
         await api('steps', 'POST', { ticket: context.ticket, consent: true,
           provider: provider, days: days });
       }
-      var workouts = [];
-      var readable = context.workoutWindow && typeof native.readWorkouts === 'function';
-      if (readable) {
-        if (!automatic) message('workoutReading');
-        workouts = validateWorkoutResult(
-          await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 190000),
-          provider, context.workoutWindow);
-        for (var offset = 0; offset < workouts.length; offset += 100) {
-          await api('workouts', 'POST', {
-            ticket: context.ticket, consent: true, provider: provider,
-            workouts: workouts.slice(offset, offset + 100)
-          }, 60000);
-        }
+      // Gli allenamenti hanno il loro try, e non e' pignoleria: quando fallivano si perdeva anche
+      // l'esito dei passi, che erano gia' salvati. Meta' lavoro riuscito riferito come un errore
+      // intero e' peggio di un errore - manda a cercare dove non c'e' niente da trovare.
+      var workouts = 0;
+      var failed = null;
+      if (!context.workoutWindow || typeof native.readWorkouts !== 'function') {
+        failed = 'UPDATE';
+      } else {
+        try {
+          if (!automatic) message('workoutReading');
+          var read = validateWorkoutResult(
+            await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 190000),
+            provider, context.workoutWindow);
+          for (var offset = 0; offset < read.length; offset += 100) {
+            await api('workouts', 'POST', {
+              ticket: context.ticket, consent: true, provider: provider,
+              workouts: read.slice(offset, offset + 100)
+            }, 60000);
+          }
+          workouts = read.length;
+        } catch (error) { failed = codeOf(error); }
       }
       await history();
       touch(Date.now());
-      // Un contenitore piu' vecchio del ponte per gli allenamenti ha comunque salvato i passi:
-      // dirgli «aggiorna l'app» e' l'unica cosa che lo fa uscire da meta' funzione.
-      message(!readable ? 'update' : days.length || workouts.length ? 'success' : 'empty');
+      detail(days.length, workouts, failed);
+      message(failed ? messageKey(failed) : days.length || workouts ? 'success' : 'empty');
     } catch (error) { failure(error); }
     finally { setBusy(false); }
   }
@@ -294,6 +324,10 @@
     run(false);
   });
 
+  // Un comando solo, come la lettura: cancella i passi e gli allenamenti di tutti e due i
+  // provider e ritira i due consensi. Erano due bottoni, e il secondo prendeva il provider dal
+  // ponte nativo - cioe' era irraggiungibile da un browser, che e' il posto da cui uno si aspetta
+  // di poter cancellare i propri dati.
   var dialog = card.querySelector('[data-health-confirm]');
   if (erase && dialog) {
     erase.addEventListener('click', function () { if (!busy) dialog.showModal(); });
@@ -301,28 +335,13 @@
       if (dialog.returnValue !== 'erase' || busy) return;
       setBusy(true);
       try {
-        await api('steps', 'DELETE');
+        await api('imports', 'DELETE');
         await history();
-        // Cancellare ritira il consenso di quella sorgente: la prossima sincronizzazione torna a
-        // chiedere, altrimenti il bottone leggerebbe di nuovo cio' che e' appena stato ritirato.
+        // Cancellare ritira il consenso: la prossima sincronizzazione torna a chiedere, altrimenti
+        // il bottone rileggerebbe cio' che e' appena stato ritirato.
         consented = false;
+        if (detailLine) detailLine.textContent = '';
         message('deleted');
-      }
-      catch (error) { failure(error); }
-      finally { setBusy(false); }
-    });
-  }
-
-  var workoutDialog = card.querySelector('[data-health-workout-confirm]');
-  if (workoutErase && workoutDialog) {
-    workoutErase.addEventListener('click', function () { if (!busy) workoutDialog.showModal(); });
-    workoutDialog.addEventListener('close', async function () {
-      if (workoutDialog.returnValue !== 'erase' || busy || !provider) return;
-      setBusy(true);
-      try {
-        await api('workouts/' + provider, 'DELETE');
-        consented = false;
-        message('workoutDeleted');
       }
       catch (error) { failure(error); }
       finally { setBusy(false); }

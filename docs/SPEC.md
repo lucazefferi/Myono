@@ -631,8 +631,8 @@ informativo senza vendor lock-in.
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
   cancella la relativa sorgente. La lettura riparte da sé all'apertura dell'applicazione se l'ultima
   è più vecchia di quindici minuti, sempre in primo piano; il comando manuale non guarda l'orologio.
-  Storico per fonte e cancellazione dei dati importati, una per ambito e raggiungibile anche dal
-  browser.
+  Storico dei passi per fonte; **una sola cancellazione** — passi e allenamenti, tutti e due i
+  provider — resa dal server e quindi raggiungibile anche dal browser.
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
@@ -663,6 +663,21 @@ informativo senza vendor lock-in.
 > risultato prima del contratto server v1.4; cancellazione e consensi workout restano distinti dai
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
+
+> **[v1.9] (2026-09-21)** Tre correzioni dopo la prima prova sul telefono. **La cancellazione è un
+> comando solo**: `DELETE /api/health/imports` toglie passi e allenamenti di entrambi i provider,
+> ricostruisce le attività condivise e ritira i due consensi — i due endpoint precedenti sono
+> rimossi, e quello dei workout prendeva il provider dal percorso, cioè da una cosa che solo il
+> ponte nativo conosce, quindi la revoca era irraggiungibile da un browser. **La carta riferisce le
+> due letture separate** (`Passi: 7 · Allenamenti: 0`, oppure `Allenamenti: non letti (CODICE)`) e
+> un fallimento degli allenamenti non cancella più l'esito dei passi: un esito unico diceva
+> «aggiornati» anche con zero allenamenti, e dalla pagina non si distingueva «il telefono non ne
+> ha» da «non li abbiamo chiesti». **La casella dei passi sulla home non dipende più dagli
+> allenamenti**: stava dentro alla griglia di `load-block`, che compare solo con
+> `summary.hasData()`, quindi spariva proprio per chi aveva appena importato i passi senza avere
+> attività — è un frammento incluso in due punti, il secondo negando quella condizione. La tabella
+> di Connessioni resta solo dei passi, e adesso lo dice: un allenamento importato è un'attività e
+> vive dove vivono le attività.
 
 > **[v1.8] (2026-09-21)** Le due metà della carta salute — due consensi, due bottoni, due esiti —
 > sono sostituite da **un comando solo**, che legge prima i passi e poi gli allenamenti con lo stesso

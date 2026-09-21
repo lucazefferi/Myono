@@ -108,7 +108,7 @@ class HealthConsentAndCeilingTest {
     @Test
     @DisplayName("e lo stesso vale per gli allenamenti, che hanno il loro ambito")
     void workoutsHaveTheirOwnScope() {
-        workoutService(0).delete(USER, "HEALTHKIT");
+        workoutService(0).deleteAll(USER);
 
         verify(consents).revoke(USER, HealthConsentRepository.WORKOUTS);
         verify(consents, never()).revoke(USER, HealthConsentRepository.STEPS);

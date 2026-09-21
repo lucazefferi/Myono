@@ -11921,3 +11921,54 @@ del prodotto scaricabile da chiunque - e non la prende chi scrive il workflow.
 
 Il permesso `contents: write` sta sul job e non in testa al file: il resto del workflow legge e
 basta, ed era stato ristretto apposta (audit M-11).
+
+## 2026-09-21 — La prima prova sul telefono, e le quattro cose che ha trovato
+
+Riferite insieme, con due schermate: *«perché due bottoni? Se tanto la Sync è una? Poi non mi piace
+lo stile del bottone, inoltre, la tabella sopra riporta anche gli allenamenti recenti? In home non
+vedo i passi, gli allenamenti non vengono presi.»* Quattro cose, e tre erano difetti veri.
+
+**Due bottoni per cancellare, e il secondo irraggiungibile da un browser.** La domanda si risponde
+da sé: se la lettura è una, la cancellazione è una. Ma il difetto era più grosso della ridondanza —
+il bottone degli allenamenti chiamava `DELETE /api/health/workouts/{provider}`, e il provider lo sa
+solo il ponte nativo. Da un browser non c'era modo di costruire quella richiesta, quindi **ritirare
+il consenso era possibile solo dal dispositivo che lo aveva dato**, che è l'esatto contrario della
+regola. Adesso c'è `DELETE /api/health/imports`: passi e allenamenti, tutti e due i provider, i due
+consensi ritirati, il biglietto buttato. Un bottone, reso dal server quando c'è qualcosa da ritirare.
+
+**Il bottone era pieno d'accento**, e il riempimento si porta dietro il bagliore largo: su una riga
+che dice uno stato («dal telefono, ultima lettura alle 14:32») quella è la cosa più luminosa dello
+schermo. Adesso è secondario, come gli altri comandi di riga.
+
+**«La tabella sopra riporta anche gli allenamenti recenti?»** No, e non è una dimenticanza — ma il
+fatto che la domanda nasca è il difetto. Un allenamento importato diventa un'attività come una da
+FIT o da Strava, quindi vive dove vivono le attività; una seconda lista qui sarebbe la stessa riga
+in due posti, e prima o poi due posti che non concordano. La carta adesso lo dice, sotto la tabella,
+invece di lasciare che una tabella intitolata «totali giornalieri recenti» si legga come «tutto
+quello che è stato importato».
+
+**I passi non si vedevano sulla home.** Difetto mio, di poche ore prima: la casella era stata messa
+dentro alla griglia delle tile, e quella griglia vive dentro `load-block`, che si disegna solo se
+`summary.hasData()` — cioè solo per chi ha già attività registrate. Quindi spariva **esattamente per
+chi aveva appena importato i passi e non aveva ancora allenamenti**, che è il primo caso in
+assoluto. I passi vengono dal telefono, non dagli allenamenti, e non hanno ragione di dipendere da
+quel blocco: adesso la casella è un frammento incluso in due punti, e il secondo nega
+`summary.hasData()` così non si disegna due volte per chi si allena.
+
+**«Gli allenamenti non vengono presi.»** Questo non l'ho risolto: l'ho reso diagnosticabile, ed è
+una distinzione che vale la pena scrivere. I log delle richieste in produzione dicono una cosa
+netta — in cinque sincronizzazioni, `POST /api/health/workouts` **non è mai partito**, e fra il
+caricamento dei passi e la rilettura dello storico è passato un secondo, cioè non c'è stato spazio
+per la conferma di sistema che il ponte mostra prima di ogni lettura. Quindi o il ponte non espone
+`readWorkouts` su quel contenitore, o la lettura è tornata vuota. Dalla pagina **non si poteva
+sapere quale**: l'esito era uno solo per tutte e due le letture e diceva «aggiornati» anche con zero
+allenamenti.
+
+Questo è il difetto da correggere, e non è il ponte: è che **l'unica diagnosi possibile erano i log
+del server, che l'atleta non ha**. Adesso la carta scrive le due letture separate — `Passi: 7 ·
+Allenamenti: 0`, e `Allenamenti: non letti (PERMISSION)` con il codice quando il ponte rifiuta — e
+un fallimento degli allenamenti non butta più via l'esito dei passi, che erano già salvati. Mezzo
+lavoro riuscito riferito come un errore intero manda a cercare dove non c'è niente da trovare.
+
+Etichette e non frasi, di proposito: «Allenamenti: 1» non ha un plurale da sbagliare, e qui è già
+andato in produzione *"Restano 1 sedute"*.

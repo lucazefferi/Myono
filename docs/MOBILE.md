@@ -128,7 +128,11 @@ tags.
 Connections shows the card only when the main flag is enabled. The native app exposes a read-only
 bridge version 1. `status()` checks availability without prompting. `readSteps({windows})` and
 `readWorkouts({window})` are driven by **one command**: the card carries a single row and a single
-button, which reads steps first and then workouts against the same ticket. Every read also presents
+button, which reads steps first and then workouts against the same ticket. The card reports the two
+readings separately — `Steps: 7 · Workouts: 0`, or `Workouts: not read (CODE)` — because a single
+outcome said "updated" over zero workouts and gave the athlete no way to tell "the phone had none"
+from "we never asked": reported as *"gli allenamenti non vengono presi"*, and answering it needed the
+server's request log. A workouts failure no longer discards the steps result. Every read also presents
 an Android/iOS system dialog after the web action. The plugin does not touch the health store until
 that native, per-read confirmation is accepted; an already granted OS permission therefore cannot be
 exercised silently by later JavaScript from the trusted origin. Browser users can inspect or erase
@@ -160,10 +164,17 @@ button ignores the window. **Nothing is read while the application is closed**: 
 3. `POST /api/health/steps` accepts at most seven unique ticket dates and strict integers from 0 to
    200,000. The server owns tenant, zone, periods and observation time. Batch upsert is idempotent by
    `(user_id, provider, day)` and rejects older observations; Apple and Google rows are never summed.
-4. `GET /api/health/steps` returns at most fourteen recent rows. `DELETE /api/health/steps` erases
-   step imports and the current ticket.
+4. `GET /api/health/steps` returns at most fourteen recent rows. `DELETE /api/health/imports`
+   erases both readings and the current ticket — see **Erasure** below.
 
-Steps are shown on Connections and, since 2026-09-21, as a tile beside the readiness ring on the home — the most recent imported day, with its source named and its date when it is not today. They are **shown** and nothing more: they do not feed the coach, readiness or training load, and they are never added to the training-spend figure beside them.
+Steps are shown on Connections and, since 2026-09-21, as a tile beside the readiness ring on the
+home — the most recent imported day, with its source named and its date when it is not today. The
+tile is a fragment included in two places: inside the load grid, and again on its own when that grid
+is absent. The grid only renders with training data (`summary.hasData()`), and steps come from the
+phone, not from training — drawing the tile only inside it hid it from exactly the athlete who had
+just imported steps and had no workouts yet. They are **shown** and nothing more: they do not feed
+the coach, readiness or training load, and they are never added to the training-spend figure beside
+them.
 
 ### Workouts
 
@@ -188,12 +199,20 @@ Steps are shown on Connections and, since 2026-09-21, as a tile beside the readi
    replayed ids publish no business event, while a real merge publishes only `ActivityChangedEvent`.
    Import and erase take a PostgreSQL transaction advisory lock for the account/provider, and the
    database also enforces one provider observation per canonical activity. No background cursor or
-   native cache exists. `DELETE /api/health/workouts/{provider}` removes only that provider's
-   observations and rebuilds shared canonical activities from remaining sources.
+   native cache exists. Imported workouts become ordinary activities, so they appear with the
+   athlete's other activities and not in the steps table on Connections; the card says so, because
+   a table headed "recent daily totals" was read as "everything that was imported".
+
+**Erasure is one command.** `DELETE /api/health/imports` removes the step rows and every workout
+observation from both phone providers, rebuilds shared canonical activities from the sources that
+remain, revokes both consents and drops the ticket. It used to be two endpoints, and the workout one
+took the provider in its path — which only the native bridge knows, so erasure was reachable only
+from the device that had granted consent. That is the opposite of withdrawal being as easy as
+consent, so the page now draws one button, server-side, whenever there is any consent to withdraw.
 
 The native plugin keeps pending results in memory only and JS has no persistent health cache.
 Withdrawing OS permissions prevents future reads but does not erase imports. Account reset/deletion
-also erases them. Each consent checkbox is a foreground UI prerequisite, not device attestation or
+also erases them. The consent confirmation is a foreground UI prerequisite, not device attestation or
 proof of provenance; these values must not support rewards or medical decisions.
 
 ## Security and bounded work

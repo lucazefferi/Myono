@@ -109,12 +109,25 @@ class HealthWorkoutServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * La cancellazione nomina i due provider del telefono, e nessun altro.
+     *
+     * <p>Prima il provider arrivava dall'URL e il metodo rifiutava qualunque altra stringa. Adesso
+     * non c'e' piu' un parametro da rifiutare - il comando e' uno solo perche' lo e' anche la
+     * lettura - quindi la garanzia da verificare e' cambiata: che tocchi tutte e due le sorgenti
+     * del telefono (senza, chi cambia telefono si porta dietro le importazioni del precedente) e
+     * che non tocchi Strava o i file FIT, che non sono roba sua.
+     */
     @Test
-    void deletionAcceptsOnlyNativeHealthProviders() {
-        assertThatThrownBy(() -> service.delete(USER, "STRAVA"))
-                .isInstanceOf(IllegalArgumentException.class);
-        service.delete(USER, "HEALTH_CONNECT");
+    void deletionCoversBothPhoneProvidersAndNothingElse() {
+        service.deleteAll(USER);
+
+        verify(activities).deleteAllFromSource(USER, "HEALTHKIT");
         verify(activities).deleteAllFromSource(USER, "HEALTH_CONNECT");
+        verify(activities, org.mockito.Mockito.never())
+                .deleteAllFromSource(org.mockito.ArgumentMatchers.eq(USER),
+                        org.mockito.ArgumentMatchers.argThat(provider ->
+                                !"HEALTHKIT".equals(provider) && !"HEALTH_CONNECT".equals(provider)));
     }
 
     @Test
