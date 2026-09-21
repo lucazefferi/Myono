@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <!-- READ_SLEEP mancava, e Health Connect non concede un permesso che l'app non dichiara:
+         la richiesta tornava senza, la lettura del sonno finiva sempre in PERMISSION e la pagina
+         la ingoia perche' il sonno non deve bloccare il resto. Cioe' il sonno su Android non ha
+         mai potuto funzionare, in silenzio. Il test lo ricava dal plugin invece di elencarlo. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />

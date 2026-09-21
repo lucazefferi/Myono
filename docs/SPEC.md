@@ -667,6 +667,16 @@ informativo senza vendor lock-in.
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
 
+> **[v2.3] (2026-09-21)** Il sonno su Android **non era leggibile**: il plugin chiedeva il permesso
+> su `SleepSessionRecord` e il manifest non dichiarava `READ_SLEEP`, che Health Connect non concede
+> mai a un'app che non lo dichiara — quindi ogni lettura del sonno finiva in `PERMISSION`, e la
+> pagina quel fallimento lo ingoia di proposito perché il sonno non deve bloccare passi e
+> allenamenti. Dichiarato; serve un APK nuovo, perché è una riga del contenitore e non del server.
+> E i **collegamenti rapidi si aprono anche quando il permesso è negato o revocato**, non solo dopo
+> una lettura riuscita che non ha trovato allenamenti: è il caso in cui servono di più, perché la
+> carta nomina le impostazioni salute del telefono e quei due bottoni sono la strada che le
+> raggiunge. Con le parole del motivo per cui si aprono, e del magazzino che ha risposto.
+
 > **[v2.2] (2026-09-21)** Il terzo ambito di consenso descritto qui sopra **non è mai stato
 > scrivibile**: V91 aveva creato `health_consents` con `CHECK (scope IN ('steps', 'workouts'))`,
 > quando le sorgenti erano due, e la conferma unica scrive i tre ambiti nella stessa transazione —

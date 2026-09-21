@@ -782,6 +782,14 @@ to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_con
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
 
+**The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
+the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
+sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps
+and workouts still land. It is a container change, not a server one: deploying this repository does
+nothing for it, and the currently installed APK will keep returning no nights however many times the
+athlete presses Sync. Publish a new debug APK (the `mobile` workflow, on `workflow_dispatch`) before
+telling anyone sleep is available on Android.
+
 **V94 is the fix for a live 500 and needs no operator action beyond deploying it.** V91 wrote
 `CHECK (scope IN ('steps', 'workouts'))` when there were two sources; the single confirmation now
 writes three scopes in one transaction, so `POST /api/health/consent` failed on the third, no row

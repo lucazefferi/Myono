@@ -41,8 +41,12 @@
                           data-label-workouts=#{health.label.workouts},
                           data-label-unread=#{health.label.unread},
                           data-label-unfinished=#{health.label.unfinished},
+                          data-hint-title=#{health.noWorkouts},
+                          data-hint-title-denied=#{health.denied.title},
                           data-hint-how-hc=#{health.noWorkouts.how},
                           data-hint-how-hk=#{health.noWorkouts.how.ios},
+                          data-denied-how-hc=#{health.denied.how},
+                          data-denied-how-hk=#{health.denied.how.ios},
                           data-open-why-hc=#{health.openSettings.why},
                           data-open-why-hk=#{health.openSettings.why.ios},
                           data-open-label-hc=#{health.openSettings},
@@ -184,8 +188,13 @@
               sotto e non vanno da nessuna parte.
             */-->
             <div class="health-hint" data-health-hint hidden>
-                <p th:text="#{health.noWorkouts}">Health Connect has no workouts yet.</p>
-                <p class="muted" th:text="#{health.noWorkouts.how}">Open Health Connect, tap the app
+                <!--/* Le due righe hanno un aggancio ciascuna perché non dicono sempre la stessa
+                     cosa: il riquadro ha due motivi per aprirsi — «non ci sono allenamenti» e «il
+                     permesso è stato negato o revocato» — e i collegamenti rapidi servono in
+                     tutti e due. La seconda riga lo aveva già nello script e non nel markup,
+                     quindi la versione per Salute Apple non arrivava a nessuno. */-->
+                <p data-health-hint-title th:text="#{health.noWorkouts}">Health Connect has no workouts yet.</p>
+                <p class="muted" data-health-hint-how th:text="#{health.noWorkouts.how}">Open Health Connect, tap the app
                     that records your workouts, and allow it to write Activity.</p>
                 <!--/*
                   I collegamenti rapidi, uno per permesso, nell'ordine in cui vanno dati.

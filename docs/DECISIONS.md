@@ -12294,3 +12294,50 @@ al bottone.»* Un `<p>` porta il margine di default del browser — un `em` del 
 quattordici pixel a `font-size: 14px` — e sotto a un bersaglio alto 44 non bastano a dire che
 comincia un'altra cosa: si legge come la didascalia del bottone. Classe propria e ventisei pixel.
 È la stessa aria chiesta due giorni fa per i collegamenti rapidi, nel punto che era rimasto fuori.
+
+## 2026-09-21 — I collegamenti rapidi servono soprattutto quando il permesso è negato
+
+*«Ma i collegamenti possono essere utili anche in caso di permessi negati come in quel caso?»* Sì, e
+in quel caso più che nell'altro. Guardandoci, il riquadro aveva un difetto e il ponte ne aveva un
+altro: tre cose in una.
+
+**Il riquadro si apriva per un motivo solo.** Era nato per *«non ci sono allenamenti»* — una lettura
+riuscita che ha trovato zero — e restava chiuso su tutto il resto, incluso il permesso negato.
+Eppure è lì che i due bottoni sono la risposta: la carta dice «Accesso non autorizzato o revocato.
+Controlla i permessi salute del telefono» e poi lascia l'atleta a cercarsi da solo una schermata che
+su Android 14 non è nemmeno un'app. Un messaggio che nomina un posto senza portarci è metà
+istruzione. Adesso il riquadro si apre anche lì — sia quando sono gli allenamenti a essere rifiutati
+(`failed === 'PERMISSION'`), sia quando è tutta la lettura a cadere prima, che è il caso in cui non
+si vedeva niente del tutto.
+
+E con parole diverse, perché «nessun allenamento trovato sul telefono» sopra a un permesso negato
+manda a sistemare la cosa sbagliata: due righe, una per motivo, e per ciascuna la versione del
+magazzino che ha risposto. Le due assegnazioni stanno nello stesso ramo — `openHint(true)` e
+`openHint(false)` scrivono tutte e due — che è la regola già scritta per la finestra di conferma: chi
+rinomina rimette a posto, altrimenti la prossima volta si legge la frase della volta prima.
+
+**Una delle due righe non arrivava a nessuno.** Lo script riscriveva `[data-health-hint-how]` con le
+parole del magazzino giusto, e quell'attributo nel markup non c'è mai stato: `querySelector` tornava
+`null`, la sostituzione non faceva niente, non falliva, e su un iPhone si leggevano le istruzioni per
+Health Connect — cioè esattamente *«un'istruzione sbagliata costa più di una assente»*, la cosa che
+quella riga era stata scritta per evitare. I due lati erano d'accordo ciascuno con se stesso: il
+markup aveva le sue frasi, lo script il suo elenco di selettori, e nessun test li metteva uno contro
+l'altro. Adesso uno lo fa: ricava i selettori dal sorgente dello script e chiede che ognuno esista
+nella pagina resa.
+
+**E il sonno su Android non ha mai potuto funzionare.** `READ_SLEEP` non era dichiarato nel manifest
+del plugin. Health Connect non concede un permesso che l'app non dichiara, quindi la richiesta
+tornava senza, `readSleep` finiva sempre in `PERMISSION` — e la pagina quel fallimento lo ingoia di
+proposito, perché il sonno non deve bloccare passi e allenamenti. Nessun errore da nessuna parte,
+solo una tabella delle notti sempre vuota, che è indistinguibile da un telefono che non registra il
+sonno.
+
+L'elenco dei permessi nel test era scritto a mano, ed è la forma di regola che questo progetto ha già
+visto rompersi: copre i casi che esistevano quando è stata scritta. Adesso i permessi si ricavano dal
+plugin — è lui a decidere cosa chiede — e il manifest deve contenerli tutti; `READ_EXERCISE_ROUTES`
+resta l'unica assenza asserita a mano, perché è il permesso che non vogliamo. Tolto `READ_SLEEP` il
+test va rosso nominandolo: visto fallire prima di essere tenuto.
+
+**Non verificato qui:** che con il permesso dichiarato Health Connect lo conceda davvero, e che le
+notti arrivino. Si vede solo su un telefono, con un APK nuovo — quello installato adesso non dichiara
+`READ_SLEEP` e per il sonno continuerà a non funzionare comunque lo si prema.

@@ -185,6 +185,10 @@
   // l'unica che si poteva fare prima.
   var reads = null;
   var canOpenSettings = false;
+  // Quale magazzino ha risposto, come suffisso delle frasi che lo nominano. Parte da Health
+  // Connect perche' e' la versione che il server ha gia' reso nella pagina: se il ponte non
+  // risponde, quello che si legge resta quello che c'era, invece di diventare un vuoto.
+  var spoken = 'Hc';
   function canRead(what, method) {
     return reads ? reads.indexOf(what) >= 0 : typeof native[method] === 'function';
   }
@@ -246,7 +250,14 @@
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
       code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' : 'error';
   }
-  function failure(error) { message(messageKey(codeOf(error))); }
+  function failure(error) {
+    var code = codeOf(error);
+    message(messageKey(code));
+    // Il permesso negato e' il caso in cui i collegamenti rapidi servono di piu': la frase dice
+    // «controlla i permessi salute del telefono» e fino a ieri non dava nessun modo di arrivarci.
+    // Chiesto cosi': *"i collegamenti possono essere utili anche in caso di permessi negati?"*.
+    if (code === 'PERMISSION') openHint(true);
+  }
 
   /**
    * Cos'e' arrivato, una lettura per volta.
@@ -425,7 +436,9 @@
       // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha
       // trovato niente: prima di quella sarebbe un consiglio dato a caso, e dopo una che ha trovato
       // qualcosa sarebbe rumore. Sparisce da solo il giorno in cui gli allenamenti arrivano.
-      if (hint) hint.hidden = !!failed || workouts > 0 || unfinished > 0;
+      if (failed === 'PERMISSION') openHint(true);
+      else if (!failed && !workouts && !unfinished) openHint(false);
+      else if (hint) hint.hidden = true;
       // «Passi e allenamenti aggiornati» con zero allenamenti e' la frase da cui e' cominciato
       // tutto questo: vera a meta' e quindi peggio di una falsa, perche' non si vede che manca.
       message(failed ? messageKey(failed)
@@ -524,7 +537,8 @@
    * iPhone avrebbe detto di aprire una schermata che non esiste.
    */
   function speakFor(which) {
-    var suffix = which === 'HEALTHKIT' ? 'Hk' : 'Hc';
+    spoken = which === 'HEALTHKIT' ? 'Hk' : 'Hc';
+    var suffix = spoken;
     [['[data-health-hint-how]', 'hintHow'],
      ['[data-health-open-why]', 'openWhy'],
      ['[data-health-open]', 'openLabel']].forEach(function (pair) {
@@ -542,6 +556,30 @@
   function reveal(selector, can) {
     var step = card.querySelector(selector);
     if (step && can) step.hidden = false;
+  }
+
+  /**
+   * Apre il riquadro dei collegamenti rapidi, con le parole del motivo per cui si apre.
+   *
+   * <p>I motivi sono due e non uno. Il primo e' quello per cui era nato: una lettura riuscita che
+   * non ha trovato allenamenti, cioe' l'app che li registra non li condivide. Il secondo e' il
+   * permesso negato o revocato, ed e' quello in cui i due bottoni servono *di piu'* - li' la carta
+   * dice «controlla i permessi salute del telefono» e mandava a cercare una schermata a mano, che
+   * e' esattamente la strada che questi bottoni saltano.
+   *
+   * <p>Le parole cambiano con il motivo, perche' «nessun allenamento trovato» sopra a un permesso
+   * negato manda a sistemare la cosa sbagliata. E cambiano anche con il magazzino: la riga la
+   * sceglie il suffisso che ha lasciato `speakFor`, che e' l'unico posto che sa chi ha risposto.
+   */
+  function openHint(denied) {
+    if (!hint) return;
+    var title = card.querySelector('[data-health-hint-title]');
+    var how = card.querySelector('[data-health-hint-how]');
+    var titleSaid = card.dataset[denied ? 'hintTitleDenied' : 'hintTitle'];
+    var howSaid = card.dataset[(denied ? 'deniedHow' : 'hintHow') + spoken];
+    if (title && titleSaid) title.textContent = titleSaid;
+    if (how && howSaid) how.textContent = howSaid;
+    hint.hidden = false;
   }
 
   function maybeAuto() {

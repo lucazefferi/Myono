@@ -330,7 +330,8 @@ class AvailableInTheAppTest {
             context.setVariable("nativeApp", true);
         });
 
-        for (String pair : new String[] {"hint-how", "open-why", "open-label", "unavailable"}) {
+        for (String pair : new String[] {"hint-how", "denied-how", "open-why", "open-label",
+                "unavailable"}) {
             String android = attribute(page, "data-" + pair + "-hc");
             String apple = attribute(page, "data-" + pair + "-hk");
             assertThat(android).as("%s: la versione Android c'è", pair).isNotBlank();
@@ -340,6 +341,48 @@ class AvailableInTheAppTest {
                     .as("%s: su un iPhone non si nomina Health Connect", pair)
                     .doesNotContain("Health Connect");
         }
+    }
+
+    /**
+     * Ogni gancio che lo script cerca nella pagina esiste nella pagina.
+     *
+     * <p>Scritto perché uno non c'era. Lo script riscriveva la riga del riquadro con le parole del
+     * magazzino che aveva risposto cercando {@code [data-health-hint-how]}, e quell'attributo nel
+     * markup non c'era mai stato: la sostituzione non trovava niente, non falliva, e su un iPhone
+     * si leggevano le istruzioni per Health Connect. Nessun test lo vedeva perché i due lati erano
+     * d'accordo ciascuno con se stesso — il markup aveva le sue frasi, lo script il suo elenco.
+     *
+     * <p>Quindi il confronto è fra i due: i selettori si ricavano dal sorgente dello script, uno
+     * per uno, e ognuno deve comparire nella pagina resa. È un fatto sulla sorgente da una parte —
+     * quali selettori esistono — e la pagina vera dall'altra.
+     */
+    @Test
+    @DisplayName("ogni [data-health-...] che lo script cerca esiste nella pagina")
+    void everyHookTheScriptLooksForIsOnThePage() throws java.io.IOException {
+        String script = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/static/js/health-sync.js"));
+        // Con il consenso dato, perche' un gancio condizionato dal server - il comando di
+        // cancellazione - esiste solo se c'e' qualcosa da ritirare, e renderlo senza vorrebbe dire
+        // chiedere allo script di non cercarlo mai.
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+            context.setVariable("healthConsent", new app.hybrx.repository.HealthConsentRepository
+                    .State(java.util.Set.of("steps", "workouts", "sleep"), java.util.Map.of()));
+        });
+
+        var hooks = new java.util.LinkedHashSet<String>();
+        var matcher = java.util.regex.Pattern
+                .compile("querySelector\\('\\[(data-health-[a-z-]+)\\]'\\)").matcher(script);
+        while (matcher.find()) {
+            hooks.add(matcher.group(1));
+        }
+
+        assertThat(hooks).as("i selettori si ricavano dallo script, e ce ne sono").isNotEmpty();
+        assertThat(hooks).allSatisfy(hook -> assertThat(page)
+                .as("lo script cerca [%s] e la pagina non ce l'ha: la sostituzione non trova"
+                        + " niente e non fallisce", hook)
+                .contains(hook));
     }
 
     private static String attribute(String page, String name) {

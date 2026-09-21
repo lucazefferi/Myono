@@ -58,3 +58,41 @@ test('generated Android application cannot back up the session or allow cleartex
       'app.hybrx.health.HybrxHealthPlugin'
     ]);
   });
+
+/**
+ * Ogni permesso di lettura che il plugin chiede deve essere dichiarato nel suo manifest.
+ *
+ * Scritto perché non lo era. `READ_SLEEP` non c'era: il plugin chiedeva il permesso di leggere
+ * `SleepSessionRecord`, Health Connect non concede un permesso che l'app non dichiara, quindi la
+ * richiesta tornava senza — e la pagina ingoia il fallimento del sonno di proposito, perché il
+ * sonno non deve bloccare passi e allenamenti. Cioè: il sonno su Android non ha mai potuto
+ * funzionare, e non si vedeva da nessuna parte.
+ *
+ * L'elenco qui sotto era scritto a mano, ed è la forma di regola che si rompe al caso successivo:
+ * un tipo di dato aggiunto al Kotlin non compariva qui e il test restava verde. Adesso i permessi
+ * si ricavano dal plugin — è lui a decidere cosa chiede — e il manifest deve contenerli tutti.
+ */
+test('every read permission the plugin asks for is declared in its manifest', () => {
+  const plugin = readFileSync(
+    'health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8');
+  const manifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
+
+  // `SleepSessionRecord` è `READ_SLEEP` e `ExerciseSessionRecord` è `READ_EXERCISE`: la parola
+  // "Session" sta nel nome della classe e non in quello del permesso. Per tutti gli altri il nome
+  // del permesso è il nome della classe in maiuscolo con gli underscore.
+  const required = [...plugin.matchAll(/getReadPermission\((\w+)::class\)/g)]
+    .map(match => 'READ_' + match[1]
+      .replace(/Record$/, '').replace(/Session$/, '')
+      .replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase());
+
+  assert.ok(required.length >= 10, `il plugin chiede solo ${required.length} permessi: sospetto`);
+  for (const permission of new Set(required)) {
+    assert.match(manifest,
+      new RegExp(`android:name="android\\.permission\\.health\\.${permission}"`),
+      `il plugin chiede ${permission} e il manifest non lo dichiara: ` +
+      'Health Connect non lo concede mai e la lettura fallisce sempre');
+  }
+  // I percorsi non si chiedono e non si dichiarano: è la riga che tiene fuori il permesso più
+  // invasivo, e sta qui perché è un'assenza, che è la cosa che nessun altro controllo vede.
+  assert.doesNotMatch(manifest, /READ_EXERCISE_ROUTES/);
+});

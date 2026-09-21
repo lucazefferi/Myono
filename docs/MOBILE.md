@@ -233,7 +233,14 @@ them.
    oversight, and the thing to weigh when it is made is that the daily check-in already asks the
    athlete how they slept: measured and declared are two answers to one question, and a score that
    added them could no longer say which it was reporting.
-4. **iOS does the same three things by hand**, because HealthKit has no aggregate for sleep: it
+4. **The permission has to be declared, or none of this runs.** `READ_SLEEP` was missing from the
+   plugin's `AndroidManifest.xml`: Health Connect never grants a permission an app has not declared,
+   so the request came back without it, every `readSleep` ended in `PERMISSION`, and the page
+   swallows that on purpose — sleep must not block steps and workouts. Nothing failed anywhere
+   visible; the nights table was simply always empty, which looks exactly like a phone that records
+   no sleep. The test now derives the required permissions from the plugin source instead of listing
+   them, so a record type added to the Kotlin cannot go undeclared again.
+5. **iOS does the same three things by hand**, because HealthKit has no aggregate for sleep: it
    returns one category sample per stretch. The reader keeps only the `asleep*` values (`inBed` is
    lying in bed reading and `awake` is having woken up — summing them inflates every night), merges
    overlapping stretches before adding them up (a watch and a phone writing the same night would
