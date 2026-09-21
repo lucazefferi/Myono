@@ -108,6 +108,17 @@ e sono due frasi diverse.
 ma i numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**,
 in tema scuro e in tema chiaro, perche' su fondo bianco una rampa che regge sul nero diventa un buco.
 
+**Una schermata vuota dice cosa fare, e lo rende raggiungibile.** Non si ferma sull'assenza: o
+nomina l'azione, o dice come lo spazio si riempie. E se l'azione non e' su quello schermo, e' un
+collegamento — nominarla e basta lascia in piedi il vicolo cieco. Le due peggiori erano le due che
+incontra per prime chi si e' appena registrato: `plan.empty=Nessuna scheda.`, una frase che finisce e
+non porta da nessuna parte, e una dashboard vuota che nominava UNA delle tre vie d'ingresso (i file
+.FIT, cioe' quella che richiede un orologio) senza portarla a portata di dito. Quelle scritte bene —
+`history.empty`, `memory.empty`, `trend.empty` — le vede solo chi si allena qui da mesi.
+`AnEmptyStateSaysWhatToDoTest` legge tutte e due i pacchetti e tiene il pavimento; l'elenco degli
+imperativi che conosce si allunga di una riga quando ne serve uno nuovo, ed e' il prezzo di un
+controllo che non ha opinioni.
+
 **Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
 failure that produced the code. That is the house style; match it.
 

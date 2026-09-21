@@ -93,8 +93,17 @@
         <a th:href="@{/sessions}" th:text="#{history.link(${workoutCount})}">Workout history (12)</a>
     </p>
 
-    <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">
+    <!--/*
+      La chiave e' plan.empty.home e non plan.empty perche' qui NON c'e' un "qui sopra": sulla
+      pagina delle schede il vuoto sta sotto al bottone che le crea, sulla home sta dentro a una
+      carta che, senza schede, non ha nessun collegamento - "Vedi tutte" compare solo quando ce ne
+      sono piu' di tre. Era una carta che diceva "Nessuna scheda." e finiva li'.
+    */-->
+    <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty.home}">
         No schedules yet.
+    </p>
+    <p class="plan-more" th:if="${#lists.isEmpty(plans)}">
+        <a th:href="@{/plans/new}" th:text="#{plan.createNew}">Create a new schedule</a>
     </p>
 
     <!--/*

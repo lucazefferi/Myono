@@ -12701,3 +12701,62 @@ repository a mano ed è la stessa cura già scelta per il remember-me.
 
 **Scritto qui perché un buco non scritto è un difetto da riscoprire.** Fra sei mesi «le sessioni sono
 in memoria» sembrerà una dimenticanza a chiunque la trovi, e la prima reazione sarà spostarle.
+
+## 2026-09-21 — Una schermata vuota che dice solo che è vuota
+
+Il giro da utente nuovo si è fermato due volte sulla stessa cosa, e sono le **prime due schermate**
+che si incontrano dopo la registrazione.
+
+**`plan.empty=Nessuna scheda.`** Tre parole, un punto, e niente. Sulla pagina delle schede il «+»
+sta venti pixel più su, quindi il danno è piccolo; sulla **home** la stessa chiave finisce dentro la
+carta delle schede, che senza schede non ha nemmeno un collegamento — «Vedi tutte» compare solo
+quando ce ne sono più di tre. Lì era un vicolo cieco con l'aria di una risposta.
+
+**`dashboard.empty.body=Importa i tuoi file .FIT e la dashboard si popolerà.`** Peggio, perché
+*sembra* utile. Le vie per cui un allenamento entra qui dentro sono tre — eseguire una scheda (che
+scrive la riga di attività a «Termina Allenamento»), l'importazione di un file, Strava o la salute
+del telefono — e la frase nominava **l'unica che richiede un orologio e un file esportato**, cioè la
+più lontana da chi si è appena registrato. Senza collegamento: `/import` si raggiunge dal menu, che
+è dietro a un bottone in fondo allo schermo, su una pagina che sta dicendo di non sapere cosa fare.
+
+**La regola, scritta in `CLAUDE.md`:** una schermata vuota non si ferma sull'assenza — o nomina
+l'azione, o dice come lo spazio si riempie — e se l'azione non è su quello schermo, è un
+collegamento.
+
+**Cosa dicono adesso.** La dashboard vuota dice cosa comparirà e che la via più corta non richiede
+niente («eseguire una scheda in palestra»), e porta tutte e tre le vie come collegamenti — `/plans`,
+`/import`, `/connections`. La carta delle schede sulla home ha la sua chiave separata,
+`plan.empty.home`, perché lì «qui sopra» non esiste, e sotto ha il collegamento a `/plans/new`.
+
+**Due chiavi in più sono state sistemate perché il test le ha trovate**, non perché fossero nel
+giro: `planned.empty` («Non hai ancora programmato nulla.») e `weight.empty` («Non hai ancora
+registrato nessun peso.»). Erano lo stesso difetto, e un test con l'eccezione ritagliata sui due
+casi che avevo già in mano sarebbe stato la trappola di casa — *una regola scritta per l'unico caso
+che esiste si rompe il giorno che ne compare un secondo*. Adesso nominano il calendario qui sopra e
+il modulo qui sopra.
+
+**Il test, e quanto vale davvero.** `AnEmptyStateSaysWhatToDoTest` legge i due pacchetti, prende
+ogni chiave il cui ultimo segmento comincia per `empty`, e chiede **o** un imperativo del suo
+vocabolario **o** una seconda frase. L'una *o* l'altra, e non una sola delle due, perché le due
+schermate vuote migliori dell'applicazione fanno cose diverse: `history.empty` dice «Premi «Esegui
+scheda»», `memory.empty` dice che le note «compaiono man mano che ti alleni». Un criterio solo ne
+boccerebbe una.
+
+Due eccezioni, con il motivo accanto: `plan.exercise.emptyTitle` è l'intestazione e non il corpo,
+`import.upload.empty` è il rifiuto di un file caricato vuoto. Un secondo controllo ritaglia i due
+elementi di cui si parla — la `<section class="card dashboard-empty">` e i paragrafi della carta
+schede che portano `th:if="${#lists.isEmpty(plans)}"` — e chiede i collegamenti lì dentro e non nel
+file: un `contains` su tutta la pagina della dashboard troverebbe `@{/import}` nel menu e resterebbe
+verde il giorno che sparisce da qui.
+
+**Quello che il test non sa fare, e non finge di sapere.** Nessuna scansione di testo giudica se una
+frase è *utile*; sa dire se è una negazione secca, che è la forma in cui il difetto si è presentato
+tutte e quattro le volte. È un pavimento. Il prezzo è che un imperativo nuovo non in elenco fa
+diventare rosso il test su una frase corretta: si aggiunge la parola, una riga, ed è il costo di un
+controllo che non ha opinioni. Verificato togliendo la correzione quattro volte — `plan.empty` muto
+in italiano, muto in inglese, il collegamento `/import` via dalla dashboard, il collegamento
+`/plans/new` via dalla carta — e guardandolo diventare rosso ogni volta.
+
+**Non fatto, di proposito:** la beta chiusa resta com'è. Ci si registra, l'account nasce `PENDING` e
+qualcuno lo attiva a mano; `registration.pending`, `login.pending` e il README lo dicono tutti e tre
+con le stesse parole. Il giorno che la beta apre, sono tre posti da cambiare insieme.

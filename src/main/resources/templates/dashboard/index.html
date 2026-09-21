@@ -101,9 +101,25 @@
 
 
 
-    <section class="card" th:unless="${summary.hasData()}">
+    <!--/*
+      La prima schermata di chi si e' appena registrato, e per mesi e' stata un vicolo cieco:
+      "Importa i tuoi file .FIT e la dashboard si popolera'". Una frase che nominava UNA delle vie
+      d'ingresso - quella che richiede un file esportato da un orologio - e non la portava nemmeno a
+      portata di dito: nessun collegamento, e il menu da cui trovare /import e' dietro a un bottone
+      in fondo allo schermo.
+
+      Le vie sono tre e la piu' corta non chiede niente a nessuno: esegui una scheda e l'allenamento
+      nasce qui dentro. Quindi la frase nomina quella per prima, e tutte e tre sono collegamenti.
+      Vedi AnEmptyStateSaysWhatToDoTest: una schermata vuota dice cosa fare e lo rende raggiungibile.
+    */-->
+    <section class="card dashboard-empty" th:unless="${summary.hasData()}">
         <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
         <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
+        <p class="dashboard-empty-ways">
+            <a th:href="@{/plans}" th:text="#{dashboard.empty.toPlans}">Go to your schedules</a>
+            <a th:href="@{/import}" th:text="#{dashboard.empty.toImport}">Import a .FIT file</a>
+            <a th:href="@{/connections}" th:text="#{dashboard.empty.toConnections}">Connect Strava</a>
+        </p>
     </section>
 
 

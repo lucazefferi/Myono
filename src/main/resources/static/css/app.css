@@ -2350,6 +2350,19 @@ input[type="file"] {
 }
 .plan-more { margin-top: 14px; font-size: 13px; }
 
+/* Le vie d'ingresso sotto alla dashboard vuota: una per riga, perche' sono alternative e non una
+   frase sola - tre collegamenti in fila si leggono come un elenco di navigazione, e qui sono tre
+   risposte diverse alla stessa domanda. Le regole del riquadro le disegna .card; qui c'e' solo
+   l'impaginazione. */
+.dashboard-empty-ways {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
 /* ---------- testata della scheda, come nel mockup approvato ---------- */
 .plan-overview-head {
   display: flex;
