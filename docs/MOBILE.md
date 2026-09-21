@@ -135,7 +135,9 @@ Connections shows the card only when the main flag is enabled. The native app ex
 bridge version 1. `status()` checks availability without prompting. `readSteps({windows})` and
 `readWorkouts({window})` are driven by **one command**: the card carries a single row and a single
 button, which reads steps first and then workouts against the same ticket. The card reports the two
-readings separately — `Steps: 7 · Workouts: 0`, or `Workouts: not read (CODE)` — because a single
+readings separately — `Steps: 7 · Workouts: 0`, or `Workouts: not read (CODE)`, and for the
+`UPDATE` code the method names the bridge actually exposes, which is the one question the server's
+request log cannot answer because the failing call never leaves the device — because a single
 outcome said "updated" over zero workouts and gave the athlete no way to tell "the phone had none"
 from "we never asked": reported as *"gli allenamenti non vengono presi"*, and answering it needed the
 server's request log. A workouts failure no longer discards the steps result. Every read also presents

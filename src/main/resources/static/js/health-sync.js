@@ -225,9 +225,31 @@
    */
   function detail(stepDays, workoutCount, workoutCode) {
     if (!detailLine) return;
+    var said = workoutCode
+      ? card.dataset.labelUnread + ' (' + workoutCode + bridge(workoutCode) + ')'
+      : String(workoutCount);
     detailLine.textContent = card.dataset.labelSteps + ': ' + stepDays + ' \u00b7 ' +
-      card.dataset.labelWorkouts + ': ' +
-      (workoutCode ? card.dataset.labelUnread + ' (' + workoutCode + ')' : workoutCount);
+      card.dataset.labelWorkouts + ': ' + said;
+  }
+
+  /**
+   * Cosa sa fare il ponte, quando dice di non saper leggere gli allenamenti.
+   *
+   * <p>Serve a rispondere all'unica domanda che resta aperta da tre giri: *"gli allenamenti non
+   * vengono presi"*, con il metodo presente nell'APK e mai chiamato. Da qui non si vede la console
+   * del telefono, e i log del server vedono solo le richieste che partono - cioe' non questa.
+   * Elencare i nomi che il contenitore espone distingue in una riga un APK vecchio da un ponte che
+   * c'e' e rifiuta.
+   *
+   * <p>Solo su questo codice, e solo nomi di metodo: niente di personale attraversa questa riga.
+   */
+  function bridge(code) {
+    if (code !== 'UPDATE' || !native) return '';
+    var names = [];
+    for (var key in native) {
+      if (typeof native[key] === 'function' && /^[A-Za-z]{1,24}$/.test(key)) names.push(key);
+    }
+    return names.length ? ': ' + names.sort().join(' ') : '';
   }
 
   async function history() {
@@ -291,7 +313,11 @@
       // intero e' peggio di un errore - manda a cercare dove non c'e' niente da trovare.
       var workouts = 0;
       var failed = null;
-      if (!context.workoutWindow || typeof native.readWorkouts !== 'function') {
+      if (!context.workoutWindow) {
+        // Il server non ha mandato la finestra: sarebbe un difetto nostro, e va distinto dal
+        // contenitore vecchio - altrimenti si manda l'atleta ad aggiornare un'app che va bene.
+        failed = 'NOWINDOW';
+      } else if (typeof native.readWorkouts !== 'function') {
         failed = 'UPDATE';
       } else {
         try {

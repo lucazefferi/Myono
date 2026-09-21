@@ -12010,3 +12010,39 @@ tenuto come costante passa il primo e fallisce il secondo. `AvailableInTheAppTes
 tre stati e legge la classe del pallino: l'espressione a tre rami sta nel template, e una condizione
 sbagliata lì non rompe niente — la pagina si disegna lo stesso, con il colore che racconta un'altra
 cosa. Vista fallire invertendo i due rami.
+
+## 2026-09-21 — Il ponte dice cosa sa fare, perché da qui non si vede
+
+Terzo giro sulla stessa domanda: *«perché non importa le attività?»*. Health Connect ha due
+camminate di oggi, i passi arrivano, gli allenamenti no.
+
+Quello che si sa per certo, dal log delle richieste in produzione, su tre build diverse: **`POST
+/api/health/workouts` non parte mai**, e fra il caricamento dei passi e la rilettura dello storico
+passa **un secondo**. Un secondo non basta: il ponte mostra una conferma di sistema prima di *ogni*
+lettura, e una conferma non si risponde in un secondo. Quindi `readWorkouts` non viene chiamato, o
+viene rifiutato prima di disegnare qualcosa.
+
+E l'APK pubblicato quel metodo ce l'ha: scaricato, aperto, `readWorkouts` è in `classes2.dex` e
+`capacitor.plugins.json` registra `@hybrx/health`. Quindi le due ipotesi che restano — il ponte non
+espone il metodo al JavaScript, oppure lo espone e rifiuta — **non si distinguono da nessuno dei due
+posti da cui guardiamo**: il log del server vede solo le richieste che partono, e questa non parte;
+la console del telefono non la vediamo.
+
+Allora la dice la pagina. Quando il codice è `UPDATE` — cioè «il ponte non ha `readWorkouts`» — la
+riga di dettaglio elenca **i nomi dei metodi che il contenitore espone davvero**. Una riga, e la
+prossima sincronizzazione risponde: se `readWorkouts` compare nell'elenco, il problema è altrove e
+il messaggio «aggiorna l'app» era la risposta sbagliata; se non compare, quel contenitore è più
+vecchio del ponte e aggiornare è esattamente la risposta giusta.
+
+Distinto anche l'altro caso che prima era lo stesso: se la finestra dei 30 giorni non arriva dal
+server il codice è `NOWINDOW`, perché quello sarebbe un difetto nostro e mandare l'atleta ad
+aggiornare un'app che va bene è mandarlo a sbattere.
+
+**Perché non è una console di debug travestita.** Passano solo nomi di metodo, filtrati a lettere,
+solo su quel codice, e solo sulla carta dell'atleta che ha appena premuto il bottone. Non c'è niente
+di personale in un elenco di nomi di funzione, e la riga resta utile quando toccherà a qualcun altro:
+«aggiorna l'app» è un consiglio che si dà volentieri e che finora non era stato verificato nemmeno
+una volta.
+
+Il messaggio di `UPDATE` adesso dice anche che **i passi sono stati salvati lo stesso**: prima era
+una frase che sembrava annullare tutto il giro.
