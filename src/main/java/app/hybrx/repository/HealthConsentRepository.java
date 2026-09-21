@@ -1,6 +1,8 @@
 package app.hybrx.repository;
 
 import java.time.Instant;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,25 +29,105 @@ public class HealthConsentRepository {
     public static final String STEPS = "steps";
     public static final String WORKOUTS = "workouts";
 
+    /**
+     * What this athlete has agreed to, and when each reading last landed.
+     *
+     * <p>Two answers from one query because the card asks them together: the row is drawn only if
+     * there is consent to draw it for, and it says how long ago in the same breath. Reading them
+     * separately was two round trips for one line of text.
+     *
+     * <p>A granted scope with no read time is the ordinary state between agreeing and the first
+     * reading that actually returned something — which is why "never read" is a sentence the page
+     * has to be able to say, rather than an impossible one.
+     */
+    public record State(Set<String> granted, Map<String, Instant> lastReads) {
+
+        /** Nothing agreed to: what the pilot flag being off looks like, and a new account. */
+        public static final State NONE = new State(Set.of(), Map.of());
+
+        /** Both readings agreed to, which is what the one button on the card asks for. */
+        public boolean complete() {
+            return granted.contains(STEPS) && granted.contains(WORKOUTS);
+        }
+
+        public boolean has(String scope) {
+            return granted.contains(scope);
+        }
+
+        /** The most recent of the two, because the row speaks for the pair. Null means never. */
+        public Instant lastRead() {
+            return lastReads.values().stream().max(Instant::compareTo).orElse(null);
+        }
+
+        /**
+         * The same moment as epoch milliseconds, or null.
+         *
+         * <p>For the one attribute the browser reads: the sync on opening compares it against the
+         * device clock to decide whether to read again, and a formatted date would have to be
+         * parsed back. Null so {@code th:attr} leaves the attribute off entirely rather than
+         * writing an empty string the script would have to tell apart from a zero.
+         */
+        public Long lastReadMillis() {
+            Instant last = lastRead();
+            return last == null ? null : last.toEpochMilli();
+        }
+    }
+
     private final JdbcTemplate jdbc;
 
     public HealthConsentRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /** Records the consent, or refreshes the moment it was last confirmed. */
-    public void record(UUID userId, String scope, Instant when) {
+    /**
+     * The moment the athlete agreed, recorded when they agreed rather than when data first arrives.
+     *
+     * <p>It used to be written only by an upload, which made consent unprovable in exactly the case
+     * where it matters: an athlete confirms, the phone returns nothing for that scope, and the
+     * application has read their health data on the strength of an agreement it kept no record of.
+     * It also made the card ask again at every visit, because "did they agree" was being answered
+     * with "did anything arrive".
+     *
+     * <p>Existing consent is left as it stands — the first agreement is the one to be able to
+     * produce, and this call is a no-op for a scope already granted.
+     */
+    public void grant(UUID userId, String scope, Instant when) {
         jdbc.update("""
-                INSERT INTO health_consents (user_id, scope, granted_at) VALUES (?, ?, ?)
-                ON CONFLICT (user_id, scope) DO UPDATE SET granted_at = EXCLUDED.granted_at
+                INSERT INTO health_consents (user_id, scope, granted_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT (user_id, scope) DO NOTHING
                 """, userId, scope(scope), java.sql.Timestamp.from(when));
     }
 
-    public boolean has(UUID userId, String scope) {
-        Boolean exists = jdbc.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM health_consents WHERE user_id = ? AND scope = ?)",
-                Boolean.class, userId, scope(scope));
-        return Boolean.TRUE.equals(exists);
+    /**
+     * Records the moment of this read, and the consent under it if it is somehow not there already.
+     *
+     * <p>The assertion travels with every upload and the server refuses without it, so a row that
+     * is missing here is a row that should exist: writing it is the safe half of the answer. The
+     * read time is what the card shows and what the sync on opening compares against.
+     */
+    public void record(UUID userId, String scope, Instant when) {
+        jdbc.update("""
+                INSERT INTO health_consents (user_id, scope, granted_at, last_read_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT (user_id, scope) DO UPDATE SET last_read_at = EXCLUDED.last_read_at
+                """, userId, scope(scope), java.sql.Timestamp.from(when),
+                java.sql.Timestamp.from(when));
+    }
+
+    /** Both answers the card needs, in one query. */
+    public State state(UUID userId) {
+        var granted = new java.util.HashSet<String>();
+        var reads = new java.util.HashMap<String, Instant>();
+        jdbc.query("SELECT scope, last_read_at FROM health_consents WHERE user_id = ?", row -> {
+            String scope = row.getString("scope");
+            granted.add(scope);
+            java.sql.Timestamp at = row.getTimestamp("last_read_at");
+            if (at != null) {
+                reads.put(scope, at.toInstant());
+            }
+        }, userId);
+        return new State(Set.copyOf(granted), Map.copyOf(reads));
     }
 
     /** Withdrawal. Called by the same request that erases the data read under it. */

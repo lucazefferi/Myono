@@ -84,23 +84,68 @@
     })]).finally(function () { clearTimeout(timer); });
   }
 
+  /**
+   * Quanto deve essere vecchia l'ultima lettura perche' aprire ne faccia partire un'altra.
+   *
+   * Una finestra sola per tutte e due le letture, perche' ormai il comando e' uno: *"gli
+   * allenamenti servono per forza, quindi tanto vale avere una sola Sync"*. Quindici minuti e non
+   * meno perche' qui "apertura" e' ogni navigazione e ogni ritorno in primo piano - senza, andare
+   * e tornare da una pagina rileggerebbe il telefono ogni volta.
+   */
+  var AUTO_WINDOW_MS = 15 * 60 * 1000;
+
+  /**
+   * Se aprire l'app debba far partire una lettura da solo.
+   *
+   * Tre condizioni, e la prima non e' negoziabile: senza consenso registrato non si legge in
+   * silenzio - qui non c'e' nessuna conferma da mostrare e nessuno che la guardi. Le altre due
+   * sono un risparmio: rileggere cio' che e' stato letto dieci minuti fa costa niente a noi e
+   * batteria a chi ci sta davanti.
+   *
+   * Funzione a parte, e non tre condizioni dentro a un gestore di eventi, perche' e' l'unica parte
+   * di questa pagina che decide qualcosa e va provata eseguendola. Il bottone non la chiama: chi
+   * tocca vuole adesso, qualunque cosa dica l'orologio.
+   */
+  function dueForAutoSync(consented, lastRead, now) {
+    if (!consented) return false;
+    if (!Number.isFinite(lastRead) || lastRead <= 0) return true;
+    return now - lastRead > AUTO_WINDOW_MS;
+  }
+
+  /**
+   * Un istante scritto come lo scrive il server nella stessa riga: 21/09 14:32.
+   *
+   * L'ora e' quella del telefono, che e' esattamente il posto da cui i passi vengono. La frase che
+   * lo contiene arriva dal bundle con il suo segnaposto intatto: tradurla qui vorrebbe dire tenere
+   * una copia in inglese dentro a uno script.
+   */
+  function stamped(ms) {
+    var when = new Date(ms);
+    function two(value) { return String(value).padStart(2, '0'); }
+    return two(when.getDate()) + '/' + two(when.getMonth() + 1) + ' ' +
+      two(when.getHours()) + ':' + two(when.getMinutes());
+  }
+
   // Export the protocol validator for executable tests, without introducing a frontend build step.
   if (typeof module === 'object' && module.exports) {
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
-      withTimeout: withTimeout };
+      withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped,
+      AUTO_WINDOW_MS: AUTO_WINDOW_MS };
     return;
   }
-  var card = root.document.querySelector('[data-health-card]');
+  // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
+  // vuoto sulla home, che non ne ha. E' lo stesso lavoro - leggi, valida, carica - e la differenza
+  // e' solo se c'e' qualcuno che guarda. Tutto cio' che disegna e' facoltativo piu' sotto, perche'
+  // la seconda pagina lo trova assente.
+  var card = root.document.querySelector('[data-health-sync-root]');
   if (!card || card.dataset.initialised) return;
   card.dataset.initialised = 'true';
   var status = card.querySelector('[data-health-status]');
-  var consent = card.querySelector('[data-health-consent]');
   var sync = card.querySelector('[data-health-sync]');
-  var workoutConsent = card.querySelector('[data-health-workout-consent]');
-  var workoutSync = card.querySelector('[data-health-workout-sync]');
-  var workoutControls = card.querySelector('[data-health-workout-controls]');
-  var workoutErase = card.querySelector('[data-health-workout-erase]');
+  var consentDialog = card.querySelector('[data-health-consent-dialog]');
+  var whenLine = card.querySelector('[data-health-when]');
   var erase = card.querySelector('[data-health-erase]');
+  var workoutErase = card.querySelector('[data-health-workout-erase]');
   var body = card.querySelector('[data-health-history]');
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
@@ -108,13 +153,23 @@
   var native = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.HybrxHealth;
   var provider;
   var busy = false;
+  // Il consenso e' quello registrato sul server, non una casella qui: il primo tocco apre la
+  // conferma, i successivi no. Cancellare una sorgente lo ritira, e allora la conferma torna.
+  var consented = card.dataset.consented === 'true';
+  var lastRead = Number(card.dataset.lastRead);
+  // Quando e' stata *tentata* l'ultima lettura automatica, che non e' quando ne e' riuscita una.
+  // Senza, un permesso negato o un provider assente farebbero ripartire la lettura a ogni ritorno
+  // in primo piano, per sempre: l'ultima lettura riuscita resterebbe vecchia comunque. Il tetto
+  // per minuto risponderebbe con un rifiuto, che e' il posto sbagliato dove accorgersene.
+  var lastAttempt = 0;
 
-  function message(key) { status.textContent = card.dataset[key] || card.dataset.error; }
+  function message(key) {
+    if (status) status.textContent = card.dataset[key] || card.dataset.error;
+  }
   function setBusy(value) {
     busy = value;
-    sync.disabled = value || !consent.checked;
-    if (workoutSync) workoutSync.disabled = value || !workoutConsent.checked;
-    erase.disabled = value;
+    if (sync) sync.disabled = value;
+    if (erase) erase.disabled = value;
     if (workoutErase) workoutErase.disabled = value;
     card.setAttribute('aria-busy', String(value));
   }
@@ -152,6 +207,7 @@
   }
 
   async function history() {
+    if (!body) return;
     var rows = await api('steps', 'GET');
     if (!Array.isArray(rows)) throw new Error('INVALID');
     body.replaceChildren();
@@ -166,60 +222,96 @@
       body.appendChild(tr);
     });
     card.querySelector('[data-health-saved]').hidden = rows.length === 0;
-    var latest = rows.map(function (row) { return Date.parse(row.observedAt); }).filter(Number.isFinite);
-    card.querySelector('[data-health-last]').textContent = latest.length ?
-      new Date(Math.max.apply(null, latest)).toLocaleString(root.document.documentElement.lang) : '—';
   }
 
-  consent.addEventListener('change', function () { setBusy(busy); });
-  if (workoutConsent) workoutConsent.addEventListener('change', function () { setBusy(busy); });
-  sync.addEventListener('click', async function () {
-    if (busy || !consent.checked || !provider) return;
-    setBusy(true); message('reading');
+  /** La riga «ultima lettura 21/09 14:32», riscritta senza ricaricare la pagina. */
+  function touch(ms) {
+    lastRead = ms;
+    if (whenLine && card.dataset.lastReadText) {
+      whenLine.textContent = card.dataset.lastReadText.replace('{0}', stamped(ms));
+    }
+  }
+
+  /**
+   * Una lettura sola: prima i passi, poi gli allenamenti, con lo stesso biglietto.
+   *
+   * In quest'ordine perche' i passi sono sette righe e gli allenamenti fino a cento: il primo esito
+   * arriva subito. E in una sola funzione perche' erano due bottoni e la separazione non serviva a
+   * nessuno - chi importa gli allenamenti vuole anche i passi, e chi vuole i passi non ha motivo di
+   * lasciare indietro gli allenamenti.
+   */
+  async function run(automatic) {
+    if (busy || !provider) return;
+    if (automatic) lastAttempt = Date.now();
+    setBusy(true);
+    message(automatic ? 'autoSync' : 'reading');
     try {
       var context = await api('context', 'POST', {});
       if (context.version !== 1) throw new Error('INVALID');
-      var result = await withTimeout(native.readSteps({ windows: context.windows }), 130000);
-      var days = validateResult(result, provider, context.windows);
-      if (days.length === 0) { message('empty'); return; }
-      await api('steps', 'POST', { ticket: context.ticket, consent: true,
-        provider: provider, days: days });
+      var days = validateResult(
+        await withTimeout(native.readSteps({ windows: context.windows }), 130000),
+        provider, context.windows);
+      if (days.length) {
+        await api('steps', 'POST', { ticket: context.ticket, consent: true,
+          provider: provider, days: days });
+      }
+      var workouts = [];
+      var readable = context.workoutWindow && typeof native.readWorkouts === 'function';
+      if (readable) {
+        if (!automatic) message('workoutReading');
+        workouts = validateWorkoutResult(
+          await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 190000),
+          provider, context.workoutWindow);
+        for (var offset = 0; offset < workouts.length; offset += 100) {
+          await api('workouts', 'POST', {
+            ticket: context.ticket, consent: true, provider: provider,
+            workouts: workouts.slice(offset, offset + 100)
+          }, 60000);
+        }
+      }
       await history();
-      message('success');
+      touch(Date.now());
+      // Un contenitore piu' vecchio del ponte per gli allenamenti ha comunque salvato i passi:
+      // dirgli «aggiorna l'app» e' l'unica cosa che lo fa uscire da meta' funzione.
+      message(!readable ? 'update' : days.length || workouts.length ? 'success' : 'empty');
     } catch (error) { failure(error); }
     finally { setBusy(false); }
+  }
+
+  if (sync) sync.addEventListener('click', function () {
+    if (busy || !provider) return;
+    if (!consented && consentDialog) { consentDialog.showModal(); return; }
+    run(false);
   });
 
-  if (workoutSync) workoutSync.addEventListener('click', async function () {
-    if (busy || !workoutConsent.checked || !provider) return;
-    setBusy(true); message('workoutReading');
-    try {
-      var context = await api('context', 'POST', {});
-      if (context.version !== 1 || !context.workoutWindow ||
-          typeof native.readWorkouts !== 'function') throw new Error('UPDATE');
-      var result = await withTimeout(native.readWorkouts({ window: context.workoutWindow }), 190000);
-      var workouts = validateWorkoutResult(result, provider, context.workoutWindow);
-      if (workouts.length === 0) { message('workoutEmpty'); return; }
-      for (var offset = 0; offset < workouts.length; offset += 100) {
-        await api('workouts', 'POST', {
-          ticket: context.ticket, consent: true, provider: provider,
-          workouts: workouts.slice(offset, offset + 100)
-        }, 60000);
-      }
-      message('workoutSuccess');
-    } catch (error) { failure(error); }
-    finally { setBusy(false); }
+  // Il si' e' il consenso, e viene scritto qui e non quando arrivano i dati: l'atleta il cui
+  // telefono non restituisce niente ha acconsentito lo stesso, e la lettura e' avvenuta comunque.
+  if (consentDialog) consentDialog.addEventListener('close', async function () {
+    if (consentDialog.returnValue !== 'ok' || busy || !provider) return;
+    try { await api('consent', 'POST', {}); }
+    catch (error) { failure(error); return; }
+    consented = true;
+    run(false);
   });
 
   var dialog = card.querySelector('[data-health-confirm]');
-  erase.addEventListener('click', function () { if (!busy) dialog.showModal(); });
-  dialog.addEventListener('close', async function () {
-    if (dialog.returnValue !== 'erase' || busy) return;
-    setBusy(true);
-    try { await api('steps', 'DELETE'); await history(); message('deleted'); }
-    catch (error) { failure(error); }
-    finally { setBusy(false); }
-  });
+  if (erase && dialog) {
+    erase.addEventListener('click', function () { if (!busy) dialog.showModal(); });
+    dialog.addEventListener('close', async function () {
+      if (dialog.returnValue !== 'erase' || busy) return;
+      setBusy(true);
+      try {
+        await api('steps', 'DELETE');
+        await history();
+        // Cancellare ritira il consenso di quella sorgente: la prossima sincronizzazione torna a
+        // chiedere, altrimenti il bottone leggerebbe di nuovo cio' che e' appena stato ritirato.
+        consented = false;
+        message('deleted');
+      }
+      catch (error) { failure(error); }
+      finally { setBusy(false); }
+    });
+  }
 
   var workoutDialog = card.querySelector('[data-health-workout-confirm]');
   if (workoutErase && workoutDialog) {
@@ -227,11 +319,30 @@
     workoutDialog.addEventListener('close', async function () {
       if (workoutDialog.returnValue !== 'erase' || busy || !provider) return;
       setBusy(true);
-      try { await api('workouts/' + provider, 'DELETE'); message('workoutDeleted'); }
+      try {
+        await api('workouts/' + provider, 'DELETE');
+        consented = false;
+        message('workoutDeleted');
+      }
       catch (error) { failure(error); }
       finally { setBusy(false); }
     });
   }
+
+  /**
+   * La sincronizzazione all'apertura.
+   *
+   * Parte solo dove c'e' il ponte, solo se il consenso e' gia' stato dato e solo se l'ultima
+   * lettura e' piu' vecchia della finestra: aprire l'app non e' una richiesta di rileggere, e'
+   * un'occasione per farlo se e' il momento. Il bottone invece non guarda l'orologio - chi lo tocca
+   * vuole adesso.
+   */
+  function maybeAuto() {
+    var now = Date.now();
+    if (provider && !busy && !root.document.hidden && now - lastAttempt > AUTO_WINDOW_MS &&
+        dueForAutoSync(consented, lastRead, now)) run(true);
+  }
+  root.document.addEventListener('visibilitychange', maybeAuto);
 
   // Exactly one bounded history request; no polling and no permission request during page load.
   history().catch(failure);
@@ -240,14 +351,15 @@
       if (result.version !== 1) { message('update'); return; }
       if (!result.available || !providers[result.provider]) { message('unavailable'); return; }
       provider = result.provider;
-      card.querySelector('[data-health-provider]').textContent = providers[provider];
+      var name = card.querySelector('[data-health-provider]');
+      if (name) name.textContent = providers[provider];
       // Il bridge ha risposto: siamo davvero nel contenitore, qualunque cosa dica lo User-Agent.
       // Il pannello "disponibile nell'app" e' la risposta giusta a un browser e quella sbagliata
       // qui - e lo era per chiunque avesse un APK anteriore al marcatore.
       if (nativeOnly) nativeOnly.hidden = true;
-      controls.hidden = false;
-      if (workoutControls && typeof native.readWorkouts === 'function') workoutControls.hidden = false;
-      message(workoutControls && typeof native.readWorkouts !== 'function' ? 'update' : 'ready');
+      if (controls) controls.hidden = false;
+      message('ready');
+      maybeAuto();
     }).catch(failure);
   }
 })(typeof window === 'undefined' ? globalThis : window);

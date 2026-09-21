@@ -116,18 +116,28 @@ tags.
 
 Connections shows the card only when the main flag is enabled. The native app exposes a read-only
 bridge version 1. `status()` checks availability without prompting. `readSteps({windows})` and
-`readWorkouts({window})` have separate consent boxes and buttons; neither is invoked at page load.
-Every read also presents an Android/iOS system dialog after the web action. The plugin does not touch
-the health store until that native, per-read confirmation is accepted; an already granted OS
-permission therefore cannot be exercised silently by later JavaScript from the trusted origin.
-Browser users can inspect or erase existing imports, but cannot read a phone's health store: the
-page says so instead of showing them a button, and says it from the server rather than after a
-script has run.
+`readWorkouts({window})` are driven by **one command**: the card carries a single row and a single
+button, which reads steps first and then workouts against the same ticket. Every read also presents
+an Android/iOS system dialog after the web action. The plugin does not touch the health store until
+that native, per-read confirmation is accepted; an already granted OS permission therefore cannot be
+exercised silently by later JavaScript from the trusted origin. Browser users can inspect or erase
+existing imports, but cannot read a phone's health store: the page says so instead of showing them a
+button, and says it from the server rather than after a script has run.
 
-Both reads assert the athlete's consent in the request body, and the server refuses an upload
-without it. The assertion is recorded per scope with the moment it was made (`health_consents`) and
-deleted by the same button that erases the data, because a checkbox that only enables a button is
-evidence of nothing and article 7(1) asks the controller to be able to demonstrate consent.
+Consent is a single explicit answer covering both readings, recorded when it is given rather than
+when data arrives: the first tap opens a confirmation that names both, and `POST /api/health/consent`
+writes `health_consents` for both scopes without reading anything. Both uploads still assert consent
+in the request body and the server still refuses without it. Erasing a source revokes that scope, so
+the next reading asks again. A checkbox that only enables a button is evidence of nothing, and
+article 7(1) asks the controller to be able to demonstrate consent.
+
+The reading also starts on its own when the application is opened. That lives on the home page, not
+on Connections — nobody opens the app to visit Connections — as a hidden root plus the same script.
+It runs only inside the container, only when consent is already recorded, and only when the most
+recent read (`health_consents.last_read_at`, V92) is older than fifteen minutes; it also re-checks on
+`visibilitychange`, which is what returning from the background looks like to a WebView. The manual
+button ignores the window. **Nothing is read while the application is closed**: no `WorkManager`, no
+`BGTaskScheduler`, no silent notification, no polling.
 
 ### Steps
 
@@ -204,7 +214,10 @@ upload contains at most 100 summaries. HealthKit performs one bounded workout qu
 associated statistics; Health Connect pages sessions and performs one multi-metric aggregate per
 accepted session with at most six in flight, under a 150-second work timeout and 180-second bridge
 deadline. Uploads remain batches of 100. The canonical activity remains the fast read projection.
-No polling, automatic retry or background sync is added. These are resource bounds, not measured
+No polling, automatic retry or background sync is added: the only unattended read is the
+foreground one described above, and it is bounded by one *attempt* per fifteen minutes per device —
+counted whether or not it succeeds, so a denied permission cannot make every return to the
+foreground read again. These are resource bounds, not measured
 latency claims; measure staging before raising them.
 
 ## Release gates and known limits

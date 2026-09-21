@@ -43,6 +43,24 @@ class AvailableInTheAppTest {
 
     private static final String PANEL = "native-only";
 
+    /**
+     * Quanti comandi di sincronizzazione porta la pagina.
+     *
+     * <p>Con un confine di parola a destra, perché {@code data-health-sync-root} — la radice che lo
+     * script cerca, e che sulla home è tutto quello che c'è — contiene {@code data-health-sync} per
+     * intero. Un {@code contains} nudo qui direbbe «due comandi» su una pagina che ne ha uno, ed è
+     * esattamente il modo in cui questo progetto ha già tenuto in vita una chiave morta per un
+     * commit.
+     */
+    private static int commands(String page) {
+        var matcher = java.util.regex.Pattern.compile("data-health-sync(?![-\\w])").matcher(page);
+        int found = 0;
+        while (matcher.find()) {
+            found++;
+        }
+        return found;
+    }
+
     @Test
     @DisplayName("dal browser la carta salute dice «disponibile nell'app» e i comandi restano chiusi")
     void theBrowserIsToldWhereTheFeatureLives() {
@@ -55,16 +73,17 @@ class AvailableInTheAppTest {
         assertThat(panelIsHidden(page))
                 .as("il pannello è la risposta giusta a un browser, quindi si vede")
                 .isFalse();
-        for (String control : new String[] {"data-health-controls", "data-health-workout-controls"}) {
-            assertThat(page.substring(page.indexOf(control)))
-                    .as("%s deve nascere chiuso: un bottone che non raggiunge nessun bridge", control)
-                    .startsWith(control + " hidden");
-        }
+        assertThat(page.substring(page.indexOf("data-health-controls")))
+                .as("i comandi nascono chiusi: un bottone che non raggiunge nessun bridge")
+                .startsWith("data-health-controls hidden");
         assertThat(page)
                 .as("ma quello che la sezione fa si legge lo stesso, passi e allenamenti insieme -"
                         + " «perché parla solo di passi? a me servono gli allenamenti anche»")
-                .contains("passi e allenamenti")
-                .contains("Riepiloghi allenamento");
+                .contains("passi e allenamenti");
+        assertThat(commands(page))
+                .as("e il comando è uno solo: «gli allenamenti servono per forza, quindi tanto vale"
+                        + " avere una sola Sync»")
+                .isEqualTo(1);
         assertThat(page)
                 .as("e quello che è già stato importato resta leggibile anche dal sito")
                 .contains("data-health-saved");
@@ -78,7 +97,7 @@ class AvailableInTheAppTest {
             context.setVariable("nativeApp", true);
         });
 
-        assertThat(page).contains("data-health-sync").contains("data-health-workout-sync");
+        assertThat(commands(page)).isEqualTo(1);
         assertThat(panelIsHidden(page))
                 .as("il marcatore dello User-Agent serve a questo: niente lampo prima che lo script"
                         + " confermi il bridge")
@@ -109,6 +128,34 @@ class AvailableInTheAppTest {
                 .as("e lo script lo chiude quando il bridge ha risposto, non prima")
                 .contains("if (nativeOnly) nativeOnly.hidden = true;")
                 .contains("card.querySelector('[data-health-native-only]')");
+    }
+
+    /**
+     * La frase dell'ultima lettura arriva allo script con il segnaposto ancora dentro.
+     *
+     * <p>Lo script riscrive quella riga dopo una sincronizzazione senza ricaricare la pagina, e per
+     * farlo ha bisogno della frase tradotta ma non ancora riempita: la traduzione sta nel bundle,
+     * non in una copia inglese dentro a un file .js. Si ottiene passando {@code '{0}'} come
+     * argomento del messaggio, e {@code MessageFormat} non rilegge gli argomenti — ma è
+     * esattamente il genere di cosa che smette di funzionare in silenzio, perché una graffa mangiata
+     * lascia una riga che si vede lo stesso e non si aggiorna più. Quindi si rende e si guarda.
+     */
+    @Test
+    @DisplayName("il segnaposto dell'ultima lettura sopravvive al bundle")
+    void theSentenceReachesTheScriptUnfilled() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+        });
+
+        var attribute = java.util.regex.Pattern
+                .compile("data-last-read-text=\"([^\"]*)\"").matcher(page);
+        assertThat(attribute.find()).as("l'attributo c'è").isTrue();
+        assertThat(attribute.group(1))
+                .as("tradotto, e con il segnaposto intatto perché lo riempie il telefono")
+                .contains("{0}")
+                .isNotEqualTo("health.row.last")
+                .doesNotContain("??");
     }
 
     /** E con il flag spento non c'è né l'una né l'altra: una sola manopola, nessuno stato a metà. */
@@ -205,6 +252,9 @@ class AvailableInTheAppTest {
         context.setVariable("stravaEnabled", false);
         context.setVariable("stravaConnection", null);
         context.setVariable("stravaPushActive", false);
+        // Nessun consenso ancora dato: e' quello che vede chi apre la pagina per la prima volta,
+        // che e' anche l'unico stato in cui questo test ha qualcosa da dire.
+        context.setVariable("healthConsent", app.hybrx.repository.HealthConsentRepository.State.NONE);
         model.accept(context);
         return ((TemplateEngine) engine).process("connections/index", Set.of("main"), context);
     }

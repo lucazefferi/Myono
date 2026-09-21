@@ -6,6 +6,7 @@ import app.hybrx.dto.HealthStepsView;
 import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.HealthConsentService;
 import app.hybrx.service.HealthReadPlan;
 import app.hybrx.service.HealthStepsService;
 import app.hybrx.service.HealthWorkoutService;
@@ -33,16 +34,34 @@ public class HealthSyncController {
     private final CurrentAthlete athlete;
     private final HealthStepsService health;
     private final HealthWorkoutService workouts;
+    private final HealthConsentService consent;
     private final boolean enabled;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
-            HealthStepsService health, HealthWorkoutService workouts,
+            HealthStepsService health, HealthWorkoutService workouts, HealthConsentService consent,
             @Value("${app.health.enabled:false}") boolean enabled) {
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.health = health;
         this.workouts = workouts;
+        this.consent = consent;
         this.enabled = enabled;
+    }
+
+    /**
+     * The athlete answered the dialogue that names both readings. Nothing is read by this call.
+     *
+     * <p>Separate from the uploads because consent is given by the answer, not by the arrival of
+     * data: the athlete whose phone returns no workouts agreed to the reading just the same, and
+     * before this existed the application had no record of it. It is also what lets the card stop
+     * asking — "have they agreed" had been answered with "did anything ever arrive", so an empty
+     * phone was asked again at every visit.
+     */
+    @PostMapping("/consent")
+    public ResponseEntity<Void> consent() {
+        if (!enabled) return ResponseEntity.notFound().build();
+        consent.grantAll(currentUser.get().id(), Instant.now());
+        return ResponseEntity.noContent().build();
     }
 
     /** A fresh context invalidates an older tab's read rather than importing into a changed account. */

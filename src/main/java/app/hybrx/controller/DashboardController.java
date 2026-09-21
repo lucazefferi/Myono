@@ -59,6 +59,7 @@ public class DashboardController {
     private final PlannedSessionService planned;
     private final DailyEnergyService dailyEnergy;
     private final app.hybrx.service.HealthStepsService healthSteps;
+    private final app.hybrx.service.HealthConsentService healthConsent;
     private final DailyCheckInService checkIns;
     private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
@@ -99,6 +100,7 @@ public class DashboardController {
             PlannedSessionService planned,
             DailyEnergyService dailyEnergy,
             app.hybrx.service.HealthStepsService healthSteps,
+            app.hybrx.service.HealthConsentService healthConsent,
             DailyCheckInService checkIns,
             LastSessionsService lastSessions,
             DashboardCommentService boxComments,
@@ -119,6 +121,7 @@ public class DashboardController {
         this.planned = planned;
         this.dailyEnergy = dailyEnergy;
         this.healthSteps = healthSteps;
+        this.healthConsent = healthConsent;
         this.checkIns = checkIns;
         this.lastSessions = lastSessions;
         this.boxComments = boxComments;
@@ -351,6 +354,9 @@ public class DashboardController {
         // non si distingue piu' da lui. Vuoto quando il pilota e' spento o quando non ne sono stati
         // importati - e allora la casella non c'e', invece di esserci vuota.
         model.addAttribute("todaySteps", healthSteps.latest(user.id()).orElse(null));
+        // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
+        // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
+        model.addAttribute("healthConsent", healthConsent.state(user.id()));
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same

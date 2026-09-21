@@ -3,15 +3,59 @@
 [data-health-card] table { width: 100%; border-collapse: collapse; margin: 16px 0; }
 [data-health-card] th, [data-health-card] td { padding: 8px; text-align: left; }
 [data-health-card] caption { text-align: left; padding: 8px 0; }
-[data-health-card] [data-health-controls],
-[data-health-card] [data-health-workout-controls] { margin: 16px 0; }
-[data-health-card] [data-health-workout-controls] { padding-top: 16px; border-top: 1px solid var(--line); }
-[data-health-card] [data-health-controls] label,
-[data-health-card] [data-health-workout-controls] label { display: block; margin: 0 0 16px; }
-[data-health-card] [data-health-controls] input,
-[data-health-card] [data-health-workout-controls] input { width: auto; }
 [data-health-card] [hidden] { display: none !important; }
-/* Il titolo degli allenamenti sta fuori dai comandi, quindi si legge sempre: senza aria sopra
-   arrivava appiccicato alla riga di stato. Qui e non in app.css perche' pesa quanto `.card h3` -
-   classe piu' elemento - e a parita' vince chi viene dopo, e questo foglio viene dopo. */
-[data-health-card] h3 { margin-top: 20px; }
+
+/*
+  ---------- la riga, che e' tutta l'interfaccia ----------
+
+  Un'icona, due righe di testo e un bottone: la stessa forma della riga Strava qui sopra, perche'
+  dice la stessa cosa - una sorgente, da quanto non si aggiorna, e come aggiornarla adesso.
+
+  Prima erano due caselle di consenso da tre righe l'una e due bottoni pieni larghi quanto la
+  carta. Nove blocchi verticali per due azioni che sono una: *"gli allenamenti servono per forza,
+  quindi tanto vale avere una sola Sync"*.
+*/
+.health-row {
+  display: flex;
+  /* Non va a capo: con `wrap` una data lunga spingeva il bottone sulla riga sotto, appeso a destra
+     sotto al testo - due righe per una cosa sola, e proprio nello stato normale (l'ultima lettura
+     scritta per esteso), mentre «mai letto» stava comodo. Reso e guardato. Il testo ha una colonna
+     sua e ci va a capo dentro. */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+}
+/* `display: block` perche' un <svg> in linea si appoggia alla base e si porta dietro lo spazio dei
+   discendenti che non ci sono: dentro una flex che centra, quella che viene centrata e' la riga,
+   non l'icona. La trappola e' scritta in CLAUDE.md e costa due giri di ritocchi ogni volta. */
+.health-row .ico { display: block; flex: 0 0 auto; color: var(--accent-2); }
+/* `minmax(0, …)`, cioe' min-width: 0 su un figlio flex: senza, una data lunga tiene la colonna
+   larga quanto se' stessa e il bottone esce dalla carta. */
+.health-row-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.health-row-name { font-weight: 700; font-size: 14px; }
+.health-row-when {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: var(--mut);
+}
+/* Un discendente nel selettore e non una classe piu' lunga: `.btn` allarga al 100% e `button[class]`
+   pesa esattamente quanto `button.health-row-btn`, e a parita' vince chi viene dopo - che e' mille
+   righe piu' in giu' in app.css. Con l'antenato non c'e' pareggio da perdere. */
+.health-row button.health-row-btn {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+/* I due modi di ritirare il consenso, affiancati e discreti: si cancella una sorgente, non si
+   spegne la funzione. Larghezza automatica per la stessa ragione della riga qui sopra. */
+.health-erase { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.health-erase button.btn { width: auto; margin: 0; }

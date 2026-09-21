@@ -625,9 +625,14 @@ informativo senza vendor lock-in.
   riga, così un processo che muore a metà non lascia un lavoro riprovabile per sempre. Le ricevute
   chiuse si cancellano dopo sette giorni; una `PENDING` non si cancella mai per età.
 - Garmin: prevista, non implementata (vedi DECISIONS §2).
-- Apple HealthKit e Android Health Connect: pilota Capacitor per importare manualmente i passi
-  degli ultimi sette giorni, con sessione e CSRF, disponibile in Connessioni solo quando
-  `HEALTH_SYNC_ENABLED=true` (default falso). Storico per fonte e cancellazione dei dati importati.
+- Apple HealthKit e Android Health Connect: pilota Capacitor che legge passi degli ultimi sette
+  giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,
+  disponibile in Connessioni solo quando `HEALTH_SYNC_ENABLED=true` (default falso). Il consenso si
+  dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
+  cancella la relativa sorgente. La lettura riparte da sé all'apertura dell'applicazione se l'ultima
+  è più vecchia di quindici minuti, sempre in primo piano; il comando manuale non guarda l'orologio.
+  Storico per fonte e cancellazione dei dati importati, una per ambito e raggiungibile anche dal
+  browser.
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
@@ -658,6 +663,19 @@ informativo senza vendor lock-in.
 > risultato prima del contratto server v1.4; cancellazione e consensi workout restano distinti dai
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
+
+> **[v1.8] (2026-09-21)** Le due metà della carta salute — due consensi, due bottoni, due esiti —
+> sono sostituite da **un comando solo**, che legge prima i passi e poi gli allenamenti con lo stesso
+> biglietto. Il consenso resta distinto per ambito nel database ma si dà una volta, con una conferma
+> che nomina entrambe le letture, ed è registrato **quando l'atleta risponde** e non quando arrivano
+> dei dati: `POST /api/health/consent` non legge niente, e V92 aggiunge `last_read_at` accanto a
+> `granted_at`. La lettura riparte da sé all'apertura dell'applicazione — dalla home, non da
+> Connessioni — solo dentro al contenitore, solo con il consenso già dato e solo se l'ultima è più
+> vecchia di quindici minuti. Resta tutto in primo piano: **nessuna lettura a applicazione chiusa**,
+> nessun job di sistema, nessun polling; la frase dell'informativa «nessuna sincronizzazione
+> automatica o in background» è corretta di conseguenza. I comandi di cancellazione sono resi dal
+> server, uno per ambito acconsentito, e quindi raggiungibili anche da un browser: prima erano
+> nascosti dietro allo script e la revoca dipendeva dal dispositivo che aveva dato il consenso.
 
 > **[v1.7bis] (2026-09-21)** I passi si vedono anche sulla home, in una casella accanto all'anello:
 > l'ultimo giorno importato, con la sorgente scritta e la data quando non è oggi. Sono **mostrati** e

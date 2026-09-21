@@ -538,6 +538,26 @@
     </a>
 
     <!--/*
+      ---------- la sincronizzazione all'apertura ----------
+
+      Niente da vedere: un elemento vuoto e lo script che legge dal telefono, gli stessi che sulla
+      pagina Connessioni hanno intorno una carta. Sta qui perché «apertura» vuol dire questa
+      pagina - nessuno apre l'app per andare su Connessioni, e una sincronizzazione che parte solo
+      dove nessuno passa è una sincronizzazione che non parte.
+
+      Parte solo dentro al contenitore (fuori non c'è nessun ponte da interrogare, e lo script
+      sarebbe scaricato per niente), solo se il consenso è già stato dato - qui non c'è nessuna
+      conferma da mostrare, e leggere senza averla avuta non è una cosa che si fa in silenzio - e
+      solo se l'ultima lettura è più vecchia della finestra.
+    */-->
+    <th:block th:if="${nativeApp and healthConsent != null and healthConsent.complete()}">
+        <div hidden data-health-sync-root
+             th:attr="data-last-read=${healthConsent.lastReadMillis()}"
+             data-consented="true"></div>
+        <script th:src="@{/js/health-sync.js}" defer></script>
+    </th:block>
+
+    <!--/*
       Uploading .FIT files by hand used to be a card here. It has moved to its own page, reachable
       from the menu: connecting an account once is the path an athlete should take, and dragging
       files across is the fallback for people who do not use Strava or who are importing history.

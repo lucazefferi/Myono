@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { validateResult, validateWorkoutResult, withTimeout } =
-  require('../../src/main/resources/static/js/health-sync.js');
+const { validateResult, validateWorkoutResult, withTimeout, dueForAutoSync, stamped,
+  AUTO_WINDOW_MS } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -62,4 +62,41 @@ test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () =
   ];
   for (const value of bad) assert.throws(() =>
     validateWorkoutResult(value, 'HEALTH_CONNECT', workoutWindow));
+});
+
+// ---------------------------------------------------------------------------
+// La sincronizzazione all'apertura.
+//
+// Tre condizioni scritte una volta sola e provate eseguendole, perché la prima è una regola e non
+// un risparmio: senza consenso registrato l'app non legge di nascosto. Sulla home non c'è nessuna
+// conferma da mostrare e nessuno che la guardi, quindi «non è ancora il momento» e «non me l'hanno
+// permesso» devono avere la stessa risposta e ragioni diverse.
+
+test('senza consenso registrato aprire l\'app non legge niente', () => {
+  const now = Date.parse('2026-09-21T10:00:00Z');
+  assert.equal(dueForAutoSync(false, NaN, now), false);
+  assert.equal(dueForAutoSync(false, now - 10 * AUTO_WINDOW_MS, now), false);
+});
+
+test('con il consenso e nessuna lettura mai fatta, aprire legge', () => {
+  const now = Date.parse('2026-09-21T10:00:00Z');
+  for (const never of [NaN, 0, undefined, null]) {
+    assert.equal(dueForAutoSync(true, Number(never), now), true);
+  }
+});
+
+test('una lettura dentro la finestra non ne fa partire un\'altra, appena fuori sì', () => {
+  const now = Date.parse('2026-09-21T10:00:00Z');
+  assert.equal(dueForAutoSync(true, now, now), false);
+  assert.equal(dueForAutoSync(true, now - AUTO_WINDOW_MS, now), false);
+  assert.equal(dueForAutoSync(true, now - AUTO_WINDOW_MS - 1, now), true);
+});
+
+test('la finestra è un quarto d\'ora e non un minuto', () => {
+  assert.ok(AUTO_WINDOW_MS >= 15 * 60 * 1000);
+});
+
+test('l\'ultima lettura si scrive con due cifre, anche a gennaio e a mezzanotte', () => {
+  assert.equal(stamped(new Date(2026, 0, 5, 0, 7).getTime()), '05/01 00:07');
+  assert.equal(stamped(new Date(2026, 11, 31, 23, 59).getTime()), '31/12 23:59');
 });

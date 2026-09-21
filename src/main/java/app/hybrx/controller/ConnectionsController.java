@@ -31,17 +31,28 @@ public class ConnectionsController {
     private final StravaProperties stravaProperties;
     private final StravaSubscription stravaSubscription;
     private final CurrentAthlete athlete;
+    private final app.hybrx.service.HealthConsentService healthConsent;
+    private final app.hybrx.security.CurrentUserProvider currentUser;
 
     public ConnectionsController(StravaProperties stravaProperties,
-            StravaSubscription stravaSubscription, CurrentAthlete athlete) {
+            StravaSubscription stravaSubscription, CurrentAthlete athlete,
+            app.hybrx.service.HealthConsentService healthConsent,
+            app.hybrx.security.CurrentUserProvider currentUser) {
         this.stravaProperties = stravaProperties;
         this.stravaSubscription = stravaSubscription;
         this.athlete = athlete;
+        this.healthConsent = healthConsent;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/connections")
     public String connections(Model model) {
         model.addAttribute("healthEnabled", healthEnabled);
+        // A cosa ha acconsentito e quando ognuna delle due letture e' arrivata l'ultima volta. Il
+        // primo decide se il prossimo tocco deve passare dalla conferma; il secondo e' la riga che
+        // lo dice e il paragone che fa la sincronizzazione all'apertura - senza, rileggerebbe a
+        // ogni apertura: gratis per noi, non per la batteria di chi ci sta davanti.
+        model.addAttribute("healthConsent", healthConsent.state(currentUser.get().id()));
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
         // Whether Strava is pushing, which otherwise only the server log knows. An athlete whose

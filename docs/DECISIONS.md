@@ -11829,3 +11829,69 @@ il controllo è aver ricontrollato le parentesi a mano e il job iOS della CI. È
 questa sessione ha scritto codice senza vederlo eseguire — il resto del pilota iOS resta comunque
 dietro alle prove su dispositivo firmato che `docs/MOBILE.md` elenca.
 
+
+## 2026-09-21 — Una Sync sola, e che parta anche da sé
+
+Detto così: *«ma gli allenamenti servono per forza quindi tanti vale avere una sola Sync, ok Sync
+apertura, cambia icona Sync»*. Tre cose, e la prima le spiega tutte.
+
+La carta salute aveva due metà uguali: una casella di consenso in maiuscoletto da tre righe e un
+bottone pieno largo quanto la carta, per i passi; le stesse due cose, di nuovo, per gli allenamenti;
+e due bottoni per cancellare. Nove blocchi verticali per un'azione sola — perché **la separazione
+non serviva a nessuno**: chi importa gli allenamenti vuole anche i passi, e chi vuole i passi non ha
+ragione di lasciare indietro gli allenamenti. Adesso è una riga: l'icona della sincronizzazione, il
+nome, da quanto non si aggiorna, un bottone. La stessa forma della riga Strava dieci pixel più su,
+che dice la stessa cosa.
+
+Legge prima i passi e poi gli allenamenti, con lo stesso biglietto: sette righe contro cento, quindi
+il primo esito arriva subito. Il consenso nel database resta uno per ambito — cancellare i passi
+ritira il consenso dei passi e non quello degli allenamenti — ma **si dà una volta, con una conferma
+che li nomina tutti e due**.
+
+**Il consenso lo dà la risposta, non l'arrivo dei dati.** Era scritto solo da un caricamento
+riuscito, e quindi mancava esattamente dove serve: l'atleta conferma, il telefono non restituisce
+niente per quell'ambito, e abbiamo letto i suoi dati sanitari sulla base di un accordo di cui non
+teniamo traccia. L'art. 7(1) chiede al titolare di poterlo dimostrare e questi sono dati dell'art. 9.
+Lo stesso buco si vedeva dall'altra parte: *«ha acconsentito?»* veniva risposto con *«è mai arrivato
+qualcosa?»*, quindi un telefono senza allenamenti si sentiva richiedere la conferma a ogni visita.
+Adesso c'è `POST /api/health/consent`, che non legge niente e scrive i due ambiti; `grant` non
+sovrascrive un consenso già dato, e V92 aggiunge `last_read_at` accanto a `granted_at` sulla riga che
+c'era già — «ha acconsentito il giorno X, ha letto l'ultima volta il giorno Y» è una frase sola sullo
+stesso rapporto, e una tabella il cui unico lavoro è due timestamp è una tabella che qualcuno dovrà
+ricordarsi di cancellare con l'account.
+
+**La sincronizzazione all'apertura sta sulla home, non su Connessioni.** Nessuno apre l'applicazione
+per andare su Connessioni, e una sincronizzazione che parte solo dove nessuno passa è una
+sincronizzazione che non parte. Quindi la home porta un elemento vuoto e lo stesso script, che lì non
+ha niente da disegnare: tutto ciò che nello script tocca la pagina è facoltativo, perché la seconda
+pagina lo trova assente. Parte solo dentro al contenitore, **solo se il consenso è già stato dato** —
+sulla home non c'è nessuna conferma da mostrare, e leggere senza averla avuta non è una cosa che si
+fa in silenzio — e solo se l'ultima lettura è più vecchia di **un quarto d'ora**. Quindici minuti e
+non uno perché qui «apertura» è ogni navigazione e ogni ritorno in primo piano: senza finestra,
+andare e tornare da una pagina rileggerebbe il telefono ogni volta. Gratis per noi, non per la
+batteria di chi ci sta davanti. Il bottone invece non guarda l'orologio: chi tocca vuole adesso.
+
+**Quello che resta deliberatamente non fatto**: niente lettura a applicazione chiusa. Nessun
+`WorkManager`, nessun `BGTaskScheduler`, nessuna notifica silenziosa. È sempre e solo primo piano, e
+l'informativa lo dice adesso con parole diverse da prima — la frase *«non avviene alcuna
+sincronizzazione automatica o in background»* era diventata falsa per metà, ed era la metà che conta.
+
+**Un difetto trovato per strada, che non c'entrava con la richiesta.** I due bottoni per cancellare
+stavano dove li metteva lo script: uno dentro al blocco che compare quando ci sono righe di passi,
+l'altro dentro ai comandi che compaiono quando il ponte risponde. Quindi chi aveva importato solo
+allenamenti non vedeva il proprio, e **dal browser non si vedeva nessuno dei due** — cioè la revoca
+era raggiungibile solo dal dispositivo che aveva dato il consenso, che è esattamente il contrario di
+«ritirarlo dev'essere facile quanto darlo». Adesso li disegna il server, uno per ambito acconsentito,
+da qualunque schermo.
+
+Sulle prove, due note. La decisione di partire da soli è una funzione pura esportata come i
+validatori — `dueForAutoSync(consented, lastRead, now)` — e i test `node` la eseguono: senza consenso
+è `false` comunque, mai letto è `true`, dentro la finestra è `false`, un millisecondo fuori è `true`.
+Vista fallire togliendo la riga del consenso. E l'asserzione «il comando è uno solo» conta le
+occorrenze con un confine di parola a destra, perché `data-health-sync-root` contiene
+`data-health-sync` per intero: un `contains` nudo avrebbe detto «due» su una pagina che ne ha uno. È
+la trappola di casa, di nuovo, nella sua forma peggiore — una ricerca che riguarda un'assenza.
+
+Chiavi rimosse dal bundle perché non le dice più nessuno: `health.consent`, `health.workout.consent`,
+`health.workout.title`, `health.workout.intro`, `health.workout.sync`, `health.workout.empty`,
+`health.workout.success`, `health.last`.

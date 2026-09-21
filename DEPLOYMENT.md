@@ -778,7 +778,13 @@ and the signed-device checks in [docs/MOBILE.md](docs/MOBILE.md), then restart. 
 whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `activity_sources` and
 backfills one normalised observation for every existing activity; V89 enforces one observation per
 activity and provider; V90 creates the shared rate-limit table; V91 gives that table a foreign key
-to `users` and creates `health_consents`.
+to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_consents`.
+
+**V92 needs no operator action and adds no configuration.** It is one nullable column on a table
+that holds at most two rows per athlete. The column is what the card prints ("last read 21/09
+14:32") and what the sync-on-open compares against, so a null there simply means the next time the
+athlete opens the application inside the container it reads once. No backfill: never-read is exactly
+what an existing consent row without it means.
 
 > **These were V85–V89 on the feature branch and are V87–V91 on `main`.** The branch was cut before
 > `V85__plan_summary.sql` and `V86__exercise_added_during_the_session.sql` existed, so merging put

@@ -28,14 +28,23 @@
 
     <th:block th:if="${healthEnabled}">
         <link rel="stylesheet" th:href="@{/css/health-sync.css}">
-        <section class="card" data-health-card
+        <section class="card" data-health-card data-health-sync-root
                  th:attr="data-error=#{health.error},data-session=#{health.session},data-rate-limit=#{health.rateLimit},
                           data-permission=#{health.permission},data-unavailable=#{health.unavailable},
                           data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},
                           data-deleted=#{health.deleted},data-update=#{health.update},data-ready=#{health.ready},
-                          data-workout-reading=#{health.workout.reading},data-workout-empty=#{health.workout.empty},
-                          data-workout-success=#{health.workout.success},data-workout-deleted=#{health.workout.deleted},
-                          data-stored-limit=#{health.storedLimit}">
+                          data-auto-sync=#{health.autoSync},
+                          data-workout-reading=#{health.workout.reading},
+                          data-workout-deleted=#{health.workout.deleted},
+                          data-stored-limit=#{health.storedLimit},
+                          data-consented=${healthConsent.complete()} ? 'true' : null,
+                          data-last-read=${healthConsent.lastReadMillis()},
+                          data-last-read-text=#{health.row.last}">
+            <!--/* `#{health.row.last}` senza argomenti, cioè la frase con il suo segnaposto ancora
+                 dentro: lo script la riempie con l'ora del telefono dopo una sincronizzazione, senza
+                 ricaricare la pagina e senza tenere una copia inglese dentro a un file .js.
+                 `TheSentenceReachesTheScriptUnfilled` la rende e ci guarda dentro, perché una graffa
+                 mangiata lascia una riga che si vede lo stesso e non si aggiorna più. */-->
             <h2 data-health-provider th:text="#{health.title}">Daily steps</h2>
             <p class="muted" th:text="#{health.intro}">Import daily steps from your phone.</p>
             <!--/*
@@ -57,27 +66,48 @@
             <!--/* Vuota finché non c'è uno stato da riferire. Portava una frase per il browser che
                  diceva la stessa cosa del pannello due righe sopra, parola per parola. */-->
             <p role="status" aria-live="polite" data-health-status></p>
-            <div data-health-controls hidden>
-                <label><input type="checkbox" data-health-consent> <span th:text="#{health.consent}">Send these totals to my account</span></label>
-                <button type="button" class="btn btn-primary" data-health-sync disabled th:text="#{health.sync}">Synchronise now</button>
+
+            <!--/*
+              Una riga sola, e un comando solo.
+
+              Erano due: due caselle di consenso in maiuscoletto da tre righe l'una, due bottoni
+              pieni e un terzo per cancellare - nove blocchi verticali per due azioni. E la
+              separazione non serviva a niente: *«gli allenamenti servono per forza, quindi tanto
+              vale avere una sola Sync»*. Legge i passi e poi gli allenamenti, in quest'ordine,
+              perché i passi sono sette righe e gli allenamenti fino a cento: il primo esito arriva
+              subito.
+
+              Il consenso resta uno per ambito nel database - cancellare una sorgente ritira il suo
+              e non l'altro - ma si dà una volta, con una conferma che li nomina tutti e due.
+              L'icona è quella della sincronizzazione, la stessa che su questa pagina significa già
+              «porta dentro quello che sta fuori».
+            */-->
+            <div class="health-row" data-health-controls hidden>
+                <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+                <span class="health-row-text">
+                    <span class="health-row-name" th:text="#{health.row.title}">From your phone</span>
+                    <span class="health-row-when" data-health-when
+                          th:text="${healthConsent.lastRead() != null}
+                                   ? #{health.row.last(${when.format(healthConsent.lastRead(), 'dd/MM HH:mm')})}
+                                   : #{health.row.never}">never read</span>
+                </span>
+                <button type="button" class="btn btn-primary health-row-btn" data-health-sync
+                        th:text="#{health.sync}">Synchronise</button>
             </div>
-            <!--/* Il titolo e l'introduzione degli allenamenti stanno fuori dai comandi: erano
-                 dentro, e da un browser la carta parlava soltanto di passi - "perché parla solo di
-                 passi? a me servono gli allenamenti anche". Quello che la sezione fa si legge
-                 sempre; a essere nell'app è il farlo. */-->
-            <h3 th:text="#{health.workout.title}">Workout summaries</h3>
-            <p class="muted" th:text="#{health.workout.intro}">Read the last 30 days of workout summaries.</p>
-            <div data-health-workout-controls hidden>
-                <label><input type="checkbox" data-health-workout-consent>
-                    <span th:text="#{health.workout.consent}">Send workout summaries to my account</span>
-                </label>
-                <button type="button" class="btn btn-primary" data-health-workout-sync disabled
-                        th:text="#{health.workout.sync}">Import workouts</button>
-                <button type="button" class="btn btn-secondary" data-health-workout-erase
-                        th:text="#{health.workout.erase}">Delete imported workouts</button>
-            </div>
+
+            <!--/* La conferma che vale per consenso: nomina tutte e due le letture, e il primo
+                 tocco è quello che la fa comparire. Dopo, il bottone è solo un bottone. */-->
+            <dialog class="confirm-dialog" data-health-consent-dialog>
+                <form method="dialog" class="confirm-form">
+                    <p class="confirm-question" th:text="#{health.consent.both}">Read steps and workouts?</p>
+                    <div class="confirm-actions">
+                        <button class="btn btn-secondary" value="cancel" th:text="#{confirm.cancel}">Cancel</button>
+                        <button class="btn btn-primary" value="ok" th:text="#{confirm.ok}">Confirm</button>
+                    </div>
+                </form>
+            </dialog>
+
             <div data-health-saved hidden>
-                <p><span th:text="#{health.last}">Last read</span>: <span data-health-last></span></p>
                 <div class="table-wrap">
                     <table>
                         <caption th:text="#{health.history}">Recent daily totals, separated by source</caption>
@@ -90,7 +120,26 @@
                         <tbody data-health-history></tbody>
                     </table>
                 </div>
-                <button type="button" class="btn btn-secondary" data-health-erase th:text="#{health.erase}">Delete imported steps</button>
+            </div>
+
+            <!--/*
+              Ritirare il consenso non può dipendere dal telefono.
+
+              I due bottoni stavano dove li metteva lo script: dentro il blocco che compare quando
+              ci sono righe di passi, e dentro i comandi che compaiono quando il ponte risponde. Chi
+              aveva importato solo allenamenti non vedeva il proprio, e da un browser non si vedeva
+              nessuno dei due - cioè la revoca era raggiungibile solo dal dispositivo che aveva
+              dato il consenso, che è esattamente il contrario di «ritirarlo dev'essere facile
+              quanto darlo». Li disegna il server, uno per ambito acconsentito, e da qualunque
+              schermo.
+            */-->
+            <div class="health-erase" th:unless="${healthConsent.granted().isEmpty()}">
+                <button type="button" class="btn btn-secondary" data-health-erase
+                        th:if="${healthConsent.has('steps')}"
+                        th:text="#{health.erase}">Delete imported steps</button>
+                <button type="button" class="btn btn-secondary" data-health-workout-erase
+                        th:if="${healthConsent.has('workouts')}"
+                        th:text="#{health.workout.erase}">Delete imported workouts</button>
             </div>
             <p class="muted" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
             <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How your data is used</a>
