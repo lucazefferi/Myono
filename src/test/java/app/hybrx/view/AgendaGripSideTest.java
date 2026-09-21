@@ -85,7 +85,11 @@ class AgendaGripSideTest {
     void theTwoGesturesAreToldApartByDistance() throws IOException {
         String js = withoutCodeComments(read(JS));
 
-        int module = js.indexOf("document.querySelector('.agenda-week')");
+        // L'ancora e' la carta e non la griglia, e il cambio ha un motivo che vale la pena
+        // lasciare scritto: da quando la settimana e' un carosello le griglie sono TRE, una per
+        // pannello, e lo script che ne prendeva una prendeva quella della settimana scorsa - il
+        // trascinamento smetteva di funzionare sulla settimana che si ha davanti.
+        int module = js.indexOf("document.querySelector('.agenda-week-card')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
         String block = js.substring(module);
 
@@ -151,7 +155,12 @@ class AgendaGripSideTest {
                 .contains("class=\"muted agenda-hint\" th:text=\"#{planned.week.hint}\"");
         assertThat(Files.readString(
                         Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8))
-                .contains("planned.week.hint=Tocca e trascina le icone");
+                .as("l'avviso deve nominare TUTTI E DUE i gesti: il dito sposta un allenamento,"
+                        + " le frecce cambiano settimana - e da quando lo scorrimento col dito e'"
+                        + " stato tolto da questa pagina, dire solo il primo lascia le frecce senza"
+                        + " nessuno che le annunci")
+                .contains("planned.week.hint=Tocca e sposta")
+                .contains("premi le frecce per scorrere le settimane");
     }
 
     /**

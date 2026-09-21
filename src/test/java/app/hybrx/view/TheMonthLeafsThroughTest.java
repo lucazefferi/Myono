@@ -133,7 +133,12 @@ class TheMonthLeafsThroughTest {
         String page = withoutMarkupComments(read(PAGE));
 
         assertThat(page).contains("class=\"week-carousel agenda-month\"");
-        assertThat(page).contains("<div class=\"week-track\" data-week-track>");
+        // La classe non e' piu' sola sul suo tag: la pista del mese ne porta una seconda, che e'
+        // quella con cui il foglio le toglie lo scorrimento col dito - "settimana e mese nella
+        // sezione attivita' programmate devono scorrere SOLO tramite frecce". Il nome dentro
+        // all'attributo e non l'attributo per intero, che e' l'inciampo di casa: un confronto
+        // sull'attributo completo si rompe il giorno che l'elemento prende una classe in piu'.
+        assertThat(page).containsPattern("class=\"[^\"]*\\bweek-track\\b[^\"]*\" data-week-track>");
         assertThat(page)
                 .contains("<section class=\"week-panel\" th:each=\"mese : ${monthWindow}\"")
                 .contains("th:attr=\"data-week-offset=${mese.offset()}\"");

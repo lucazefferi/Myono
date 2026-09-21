@@ -2351,7 +2351,9 @@
  * ------------------------------------------------------------------------- */
 (function () {
   var panels = document.querySelector('.agenda-panels');
-  var week = document.querySelector('.agenda-week');
+  /* La carta e non la griglia: da quando la settimana e' un carosello le griglie sono tre, e
+     questa riga ne prendeva la prima. Vedi il commento nello script del trascinamento. */
+  var week = document.querySelector('.agenda-week-card');
   if (!panels || !week) {
     return;
   }
@@ -2403,8 +2405,23 @@
  * not fire on touch at all, and this application is used on a phone.
  * ------------------------------------------------------------------------- */
 (function () {
-  var week = document.querySelector('.agenda-week');
-  if (!week) {
+  /*
+    LA CARTA E NON LA GRIGLIA, ed e' la correzione di un difetto che ho introdotto io.
+
+    Era document.querySelector('.agenda-week'), cioe' LA griglia - giusto finche' di griglia ce
+    n'era una. Da quando la settimana e' un carosello ce ne sono tre, una per pannello, e questa
+    riga ne prendeva la prima: quella della settimana SCORSA, che sta prima nel documento. Risultato
+    riportato subito: "ora non va piu' lo spostamento delle icone per spostare allenamenti" - il
+    dito trascinava e non succedeva niente, perche' lo script stava ascoltando una settimana che
+    nessuno aveva davanti.
+
+    E' la trappola scritta in CLAUDE.md: una regola scritta per l'unico caso che esiste si rompe il
+    giorno che ne nasce un secondo. Qui la carta contiene tutte e tre le griglie, quindi i
+    querySelector qui sotto le coprono tutte - e i giorni hanno date diverse in settimane diverse,
+    quindi non c'e' ambiguita' su chi e' chi.
+  */
+  var week = document.querySelector('.agenda-week-card');
+  if (!week || !week.querySelector('.agenda-week')) {
     return;
   }
 

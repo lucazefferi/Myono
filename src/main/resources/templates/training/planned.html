@@ -840,7 +840,7 @@
                th:href="@{/planned(mese=${monthOffset + 1})} + '#mese'"
                th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
 
-            <div class="week-track" data-week-track>
+            <div class="week-track agenda-month-track" data-week-track>
             <!--/* La variabile del ciclo si chiama "mese" e non "month": dentro c'e' un th:each su
                  "cell" e un altro su "name", e un nome corto e generico qui e' il modo in cui due
                  cicli annidati finiscono per leggersi addosso. */-->
@@ -882,7 +882,7 @@
                     <a th:if="${cell.hasEvent()}"
                        th:href="@{/events(edit=${cell.eventId()})} + '#evento'"
                        th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
-                        <span th:text="${cell.number()}">22</span>
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                         <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
                     </a>
@@ -891,12 +891,12 @@
                        th:href="@{/programmazione(day=${cell.isoDay()})} + '#programma'"
                        th:attr="aria-label=${cell.isoDay()}
                                 + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
-                        <span th:text="${cell.number()}">22</span>
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                     </a>
 
                     <span th:if="${!cell.isPlannable() and !cell.hasEvent()}">
-                        <span th:text="${cell.number()}">22</span>
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                     </span>
                 </li>

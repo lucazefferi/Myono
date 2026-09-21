@@ -10134,6 +10134,54 @@ body.is-dragging-session * {
    sono in posizione assoluta: la' galleggiano sopra a una pista che scorre, qui sono due elementi
    della riga, uno per lato del nome. La regola generale le mette absolute, quindi qui si rimettono
    static, o finirebbero tutte e due incollate all'angolo della carta. */
+/*
+  ---------- QUI LE SETTIMANE LE SPOSTANO SOLO LE FRECCE ----------
+
+  "Ora non va piu' lo spostamento delle icone per spostare allenamenti! Lo scorrimento delle
+  settimane col dito deve essere abilitato solo nella homepage, dove non e' attivo lo spostamento
+  delle icone; in questa pagina le settimane devono scorrere solo premendo le frecce."
+
+  Avevo scritto che il conflitto fra i due gesti si risolveva da se', perche' `.agenda-disc` ha
+  `touch-action: none` e quindi il cerchio si prende il trascinamento che parte da sopra di lui. Era
+  vero in teoria e non basta in mano: il cerchio e' largo trentasei pixel, il dito lo prende di
+  sbieco, e quello che parte due pixel fuori non sposta la seduta - fa scorrere la settimana. Su
+  sette colonne strette e' la maggior parte dei tentativi.
+
+  overflow-x: hidden toglie il gesto e lascia lo scorrimento da script: scrollLeft e scrollTo
+  funzionano lo stesso su un contenitore nascosto, quindi le frecce continuano a far scivolare la
+  settimana con la sua animazione. La home resta com'e' - li' non c'e' niente da trascinare, e il
+  dito e' il modo piu' veloce di sfogliare.
+*/
+/*
+  ---------- QUI LE SETTIMANE E I MESI LI SPOSTANO SOLO LE FRECCE ----------
+
+  "Lo scorrimento a dito deve essere attivo SOLO nella settimana in homepage; settimana e mese
+  nella sezione attivita' programmate devono scorrere SOLO tramite frecce."
+
+  La ragione e' il gesto che c'era prima: su questa pagina il dito trascina una seduta da un giorno
+  all'altro. Avevo scritto che i due convivevano perche' `.agenda-disc` ha `touch-action: none` e
+  quindi il cerchio si prende il trascinamento che parte da sopra di lui. Era vero in teoria e non
+  basta in mano: il cerchio e' largo trentasei pixel, il dito lo prende di sbieco, e quello che
+  parte due pixel fuori non sposta la seduta - fa scorrere la settimana. Su sette colonne strette
+  e' la maggior parte dei tentativi. Riportato: "ora non va piu' lo spostamento delle icone".
+
+  touch-action: pan-y E NON overflow: hidden, e la differenza e' costata un giro.
+
+  Nascondere l'oltrelimite toglie il gesto, ma cambia anche cos'e' l'elemento: un contenitore
+  nascosto su un asse diventa un contenitore di SCORRIMENTO sull'altro - e' scritto nel foglio a
+  proposito di html e body, ed e' esattamente quello che e' successo: "ora il mese scorre male e
+  anche in verticale oltre che orizzontale", con il pannello sbagliato a fuoco.
+
+  pan-y dice al browser che di questo elemento puo' prendersi solo il movimento verticale, cioe' lo
+  scorrimento della pagina. Il trascinamento orizzontale non arriva alla pista; scrollLeft e
+  scrollTo dallo script continuano a funzionare, quindi le frecce fanno scivolare il pannello con
+  la sua animazione. L'elemento resta quello che era, e con lui il centraggio all'apertura.
+*/
+.agenda-week-track,
+.agenda-month-track {
+  touch-action: pan-y;
+}
+
 /* Le due frecce della settimana dell'agenda: sulla riga del nome, una per lato, sopra alla pista
    che scorre. Assolute come sulla home - la pista occupa tutta la larghezza e le frecce ci
    galleggiano sopra - ma piu' grandi, perche' qui erano state notate come "a rischio di passare
@@ -10586,19 +10634,46 @@ body.is-dragging-session * {
    Dieci pixel, che e' piccolo per un'icona: e' quanto ne resta in una casella larga trentacinque
    su un telefono, ed e' il motivo per cui le sagome erano state ricalcate invece che disegnate a
    mano - a questa misura una linea storta si vede. */
+/* ---------- il numero in un angolo, le sagome al centro ----------
+
+   "Le icone non stanno bene messe cosi': devono essere piu' grandi, col colore rispettivo e piu'
+   centrate nei quadratini; piuttosto sposta in alto a sinistra il numero del giorno e fallo
+   leggermente piu' piccolo ma sempre leggibile."
+
+   E' anche la correzione di un difetto: le sagome erano appoggiate al fondo della casella in
+   posizione assoluta, e nell'ultima riga finivano FUORI dalla griglia - "le icone del mese
+   seguente non devono essere mostrate fuori dal box in basso". Al centro e nel flusso normale non
+   possono uscire da nessuna parte: e' il contenitore a contenerle, non una coordinata.
+
+   Il numero prende il posto che era loro: in alto a sinistra, undici pixel invece di quattordici.
+   Undici e non nove - "sempre leggibile" - e in alto a sinistra perche' e' dove si legge per primo
+   e perche' l'angolo in alto a destra e' gia' della stella delle date segnate. */
+/* DUE RIGHE E NON DUE SOVRAPPOSIZIONI. Il numero in posizione assoluta e le sagome al centro si
+   incrociano appena la casella si stringe, e una casella si stringe su ogni telefono piu' piccolo
+   di quello su cui la si e' guardata. In colonna non si incontrano a nessuna misura: e' il
+   contenitore a tenerle separate, non due coordinate che devono restare d'accordo. */
+.agenda-month-cell > * { flex-direction: column; gap: 1px; padding: 2px 0; }
+.agenda-month-num {
+  align-self: flex-start;
+  margin-left: 6px;
+  font-size: 11px;
+  line-height: 1;
+}
 .agenda-month-sports {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   pointer-events: none;
 }
 .agenda-month-sport { flex: 0 0 auto; }
-.agenda-month-sport .ico { display: block; width: 10px; height: 10px; }
+/* Quattordici e non sedici: la casella su un telefono da 360 e' un quadrato da trentasei, e dentro
+   ci stanno il numero (11), lo stacco (1), la sagoma e il respiro sopra e sotto (4). Quattordici
+   lascia sei pixel di margine; sedici ne lasciava quattro, ed e' il genere di misura che sta finche'
+   qualcuno non apre l'applicazione su uno schermo un po' piu' stretto. */
+.agenda-month-sport .ico { display: block; width: 14px; height: 14px; }
+/* Con tre sagome lo spazio finisce, e diventano quelle di una casella che ne contiene tre. */
+.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .ico { width: 11px; height: 11px; }
 /* Dalla quarta in poi non si disegna, si conta: "+2" accanto alle tre che ci stanno. */
 .agenda-month-sports[data-more]::after {
   content: "+" attr(data-more);

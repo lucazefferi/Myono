@@ -731,7 +731,7 @@ class PlanProposalTest {
         // existed.
         String proposalModule = script.substring(
                 script.indexOf("var week = document.querySelector('.proposal-week');"),
-                script.indexOf("var week = document.querySelector('.agenda-week');"));
+                script.indexOf("var week = document.querySelector('.agenda-week-card');"));
         assertThat(proposalModule)
                 .as("and submits nothing: no form is posted from the proposal's drag at all")
                 .doesNotContain("form.submit()")

@@ -130,7 +130,11 @@ class SaveFloatTest {
     void theDropDoesNotSubmit() throws IOException {
         String js = withoutCodeComments(read(JS));
 
-        int module = js.indexOf("document.querySelector('.agenda-week')");
+        // L'ancora e' la carta e non la griglia, e il cambio ha un motivo che vale la pena
+        // lasciare scritto: da quando la settimana e' un carosello le griglie sono TRE, una per
+        // pannello, e lo script che ne prendeva una prendeva quella della settimana scorsa - il
+        // trascinamento smetteva di funzionare sulla settimana che si ha davanti.
+        int module = js.indexOf("document.querySelector('.agenda-week-card')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
         String block = js.substring(module);
 

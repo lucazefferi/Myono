@@ -13193,3 +13193,67 @@ guardato renderizzato, che è la regola di casa e non una formalità.
 **Verificato renderizzando** in tema scuro e chiaro dentro a un riquadro largo quanto la carta su un
 telefono da 360, e togliendo la correzione due volte: una settimana sola nella pista, e i marchi
 della pista condivisa via. Rosso tutte e due.
+
+## 2026-09-21 — Il trascinamento rotto da me, e lo scorrimento col dito tolto da dove dava fastidio
+
+### Il difetto che ho introdotto io
+
+*«Ora non va più lo spostamento delle icone per spostare allenamenti!»*
+
+Lo script del trascinamento cominciava con `document.querySelector('.agenda-week')` — **la** griglia.
+Giusto finché di griglia ce n'era una. Da quando la settimana è un carosello ce ne sono tre, una per
+pannello, e quella riga ne prendeva la prima: la settimana **scorsa**, che sta prima nel documento.
+Il dito trascinava e non succedeva niente, perché lo script stava ascoltando una settimana che
+nessuno aveva davanti.
+
+È la trappola scritta in `CLAUDE.md` — *una regola scritta per l'unico caso che esiste si rompe il
+giorno che ne nasce un secondo* — e l'ho scritta io il giro prima. L'ancora adesso è la **carta**,
+che contiene tutte e tre le griglie; i giorni hanno date diverse in settimane diverse, quindi i
+`querySelector` non hanno ambiguità su chi è chi. Lo stesso valeva per lo script che evidenzia la
+seduta aperta.
+
+### Il dito scorre solo dove non c'è niente da trascinare
+
+*«Lo scorrimento a dito deve essere attivo SOLO nella settimana in homepage; settimana e mese nella
+sezione attività programmate devono scorrere SOLO tramite frecce.»*
+
+Avevo scritto, il giro prima, che i due gesti convivevano perché `.agenda-disc` ha
+`touch-action: none` e il cerchio si prende il trascinamento che parte da sopra di lui. **Era vero
+in teoria e non basta in mano:** il cerchio è largo trentasei pixel, il dito lo prende di sbieco, e
+quello che parte due pixel fuori non sposta la seduta — fa scorrere la settimana. Su sette colonne
+strette è la maggior parte dei tentativi.
+
+**`touch-action: pan-y` e non `overflow: hidden`,** e la differenza è costata un giro. Nascondere
+l'oltrelimite toglie il gesto ma cambia anche cos'è l'elemento: un contenitore nascosto su un asse
+diventa un contenitore di **scorrimento** sull'altro — è scritto nel foglio a proposito di `html` e
+`body`, ed è esattamente quello che è successo: *«ora il mese scorre male e anche in verticale oltre
+che orizzontale»*, con il pannello sbagliato a fuoco. `pan-y` dice al browser che di quell'elemento
+può prendersi solo il movimento verticale, cioè lo scorrimento della pagina; `scrollTo` dallo script
+continua a funzionare, quindi le frecce fanno scivolare il pannello con la sua animazione, e
+l'elemento resta quello che era — con lui il centraggio all'apertura.
+
+L'avviso sopra la griglia adesso nomina **tutti e due** i gesti: da quando il dito non sfoglia più,
+dire solo «trascina le icone» lasciava le frecce senza nessuno che le annunciasse.
+
+### La casella del mese: due righe, non due sovrapposizioni
+
+*«Le icone non stanno bene messe così: devono essere più grandi, col colore rispettivo e più
+centrate nei quadratini; piuttosto sposta in alto a sinistra il numero del giorno e fallo
+leggermente più piccolo ma sempre leggibile.»* E poi: *«le icone del mese seguente non devono essere
+mostrate fuori dal box in basso.»*
+
+Le sagome erano appoggiate al fondo della casella in **posizione assoluta**, e nell'ultima riga
+finivano fuori dalla griglia. Adesso la casella è una colonna: il numero in alto a sinistra a undici
+pixel — undici e non nove, *«sempre leggibile»* — e sotto le sagome, centrate, nel flusso normale.
+In colonna non si incontrano a nessuna misura, e non possono uscire da nessuna parte: è il
+contenitore a tenerle dentro, non due coordinate che devono restare d'accordo.
+
+Quattordici pixel di sagoma, e il conto è questo: la casella su un telefono da 360 è un quadrato da
+trentasei, dentro ci stanno il numero (11), lo stacco (1), la sagoma e il respiro sopra e sotto (4).
+Con tre discipline scendono a undici, perché a quel punto lo spazio orizzontale è finito.
+
+**Un limite onesto:** questa misura è aritmetica sul quadrato vero, non un rendering guardato. Il
+banco di prova disegna la griglia del mese con caselle più basse del dovuto per ragioni che non
+c'entrano con la modifica, e dopo tre giri a inseguirlo ho preferito dirlo che continuare — è la
+stessa trappola già scritta in `CLAUDE.md`, con la differenza che stavolta non sono riuscito a
+costruire il riquadro fedele.
