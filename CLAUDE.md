@@ -437,6 +437,28 @@ bugs. Resolve the inner message into a variable with `th:with` first. `WhyDidYou
 the fragment rather than reading it, which is what catches this: a missing key is not the failure
 mode, an invalid expression is, and only rendering finds it.
 
+**A parameterised `th:fragment` declared inside the `<main>` that the page hands to the layout is a
+truncated page.** `th:replace="~{layout :: page(~{::title}, ~{::main})}"` *selects `<main>` and
+renders it*, and a `th:fragment` inside that selection is not skipped: it is processed where it
+stands, with its parameters **unbound**. `${cell.sessions()}` on a null `cell` is `EL1011E`, and from
+there Thymeleaf **stops mid-page** - response truncated **with status 200**, the layout's closing
+`<script>` never arrives, so `app.js` never runs and nothing on the page works: a drag that does not
+drag, a button that reloads instead of being intercepted, HTMX that never starts. Three unrelated
+defects, one cause, and **above the break the page looks fine** - which is why it survived six
+rounds of looking at the drag. A fragment *without* parameters is fine there and is used on purpose
+(the HTMX swap target on `training/programme.html`): it is the parenthesis that decides, not the
+fragment. Put a parameterised one **after `</main>`** - it still resolves by name.
+`TheWholePageRendersTest` renders `<main>` whole, because **rendering a fragment does not prove the
+page renders**, and also refuses the shape across every template.
+
+**And a bench that cannot reproduce the fault is not a confirmation.** `PointerEvent`s built by hand
+and delivered with `dispatchEvent` **do not go through the browser's gesture engine**, so
+`touch-action` is never consulted: such a bench can never see a stolen gesture, and it reported green
+on the very build that was dead on the phone. A real finger is
+`Input.dispatchTouchEvent` over CDP (Playwright is installed: `/opt/node22/lib/node_modules/playwright`).
+Before trusting any harness, **run it against the broken version first** - if it does not go red
+there, it is measuring something else.
+
 **A fragment returned as a view name cannot take positional parameters.** `th:replace="~{f ::
 steps(${draft})}"` inside a page is fine; `return "f :: steps(${draft})"` from a controller is not —
 Thymeleaf's view resolver rejects it with *"parameters in a view specification must be named

@@ -2351,9 +2351,7 @@
  * ------------------------------------------------------------------------- */
 (function () {
   var panels = document.querySelector('.agenda-panels');
-  /* La carta e non la griglia: da quando la settimana e' un carosello le griglie sono tre, e
-     questa riga ne prendeva la prima. Vedi il commento nello script del trascinamento. */
-  var week = document.querySelector('.agenda-week-card');
+  var week = document.querySelector('.agenda-week');
   if (!panels || !week) {
     return;
   }
@@ -2405,23 +2403,8 @@
  * not fire on touch at all, and this application is used on a phone.
  * ------------------------------------------------------------------------- */
 (function () {
-  /*
-    LA CARTA E NON LA GRIGLIA, ed e' la correzione di un difetto che ho introdotto io.
-
-    Era document.querySelector('.agenda-week'), cioe' LA griglia - giusto finche' di griglia ce
-    n'era una. Per due commit la settimana e' stata un carosello a tre pannelli e questa riga ne
-    prendeva la prima: quella della settimana SCORSA, che sta prima nel documento. Riportato
-    subito: "ora non va piu' lo spostamento delle icone per spostare allenamenti" - il dito
-    trascinava e non succedeva niente, perche' lo script ascoltava una settimana che nessuno aveva
-    davanti.
-
-    Il carosello non c'e' piu' - qui il dito sposta gli allenamenti, e sfogliare e' compito delle
-    frecce - quindi di griglie e' tornata a essercene una. La riga resta sulla CARTA lo stesso: e'
-    la trappola scritta in CLAUDE.md, una regola scritta per l'unico caso che esiste si rompe il
-    giorno che ne nasce un secondo, e questa ha gia' pagato una volta.
-  */
-  var week = document.querySelector('.agenda-week-card');
-  if (!week || !week.querySelector('.agenda-week')) {
+  var week = document.querySelector('.agenda-week');
+  if (!week) {
     return;
   }
 
@@ -2588,29 +2571,9 @@
     pointerId = event.pointerId;
     startX = event.clientX;
     startY = event.clientY;
-    /*
-      IL PUNTATORE SI CATTURA SUBITO.
-
-      Senza, il flusso di eventi appartiene a chi sta sotto il dito momento per momento: basta che
-      il dito esca dal blocco - e trascinando esce per definizione - perche' i pointermove vadano
-      altrove e il trascinamento muoia a meta'. Con la cattura restano tutti a questo elemento
-      finche' non si stacca il dito, che e' esattamente la durata del gesto.
-
-      In un try: catturare un puntatore gia' rilasciato lancia, e un'eccezione qui fermerebbe il
-      resto del file - tutti gli altri moduli stanno dopo.
-    */
-    try {
-      item.setPointerCapture(event.pointerId);
-    } catch (nonCatturabile) {
-      /* Il gesto funziona lo stesso finche' il dito resta dentro: meglio di nessun gesto. */
-    }
   });
 
-  /* Sulla settimana e non sul documento: con il puntatore catturato gli eventi sono consegnati
-     all'elemento che l'ha catturato e risalgono da li', quindi passano di qui. Restando sul
-     documento arriverebbero comunque, ma solo finche' nessuno li cattura - ed e' proprio la
-     cattura che rende il gesto affidabile. */
-  week.addEventListener('pointermove', function (event) {
+  document.addEventListener('pointermove', function (event) {
     if (event.pointerId !== pointerId) {
       return;
     }
@@ -2631,7 +2594,7 @@
     highlight(dayUnder(event.clientX, event.clientY));
   });
 
-  week.addEventListener('pointerup', function (event) {
+  document.addEventListener('pointerup', function (event) {
     if (event.pointerId !== pointerId) {
       return;
     }
@@ -2652,7 +2615,7 @@
     }
   });
 
-  week.addEventListener('pointercancel', function () {
+  document.addEventListener('pointercancel', function () {
     pending = null;
     reset();
   });

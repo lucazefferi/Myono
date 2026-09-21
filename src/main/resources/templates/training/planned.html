@@ -966,6 +966,29 @@
         </ul>
     </div>
 
+
+</main>
+
+<!--/*
+  ---------- QUESTO FRAMMENTO STA FUORI DA <main>, E NON E' UN DETTAGLIO ----------
+
+  La pagina si consegna al layout come ~{::main}, cioe' selezionando <main> e RENDENDOLO. Un
+  th:fragment dentro a quella selezione non viene saltato: viene processato li' dov'e', con i
+  suoi parametri non legati. Qui dentro "cell" sarebbe null e ${cell.sessions()} diventa
+  EL1011E - "Attempted to call method sessions() on null context object".
+
+  E il guasto ha la forma peggiore che questa applicazione conosca, quella scritta in CLAUDE.md:
+  Thymeleaf si ferma A META' PAGINA, la risposta arriva troncata CON STATO 200, e il tag
+  <script> in fondo al layout non arriva mai. Quindi app.js non parte, e con lui non parte
+  NIENTE: le icone non si trascinano, il bottone "Sposta" ricarica la pagina invece di essere
+  intercettato, HTMX non si avvia. Sullo schermo sembrano tre difetti scollegati, e sopra al
+  punto di rottura la pagina sembra normale - la settimana e il mese stanno prima.
+
+  Vissuto per sei cicli, dal commit che ha introdotto questo frammento: "ora non va piu' lo
+  spostamento delle icone per spostare allenamenti". Nessun test lo vedeva perche' ogni prova
+  di resa usava un selettore (#settimana, #mese) che questo pezzo di file non lo conteneva.
+  TheWholePageRendersTest rende <main> per intero, che e' l'unica cosa che lo trova.
+*/-->
 <!--/*
   ---------- le discipline di una casella del mese ----------
 
@@ -1008,7 +1031,5 @@
         </span>
     </span>
 </th:block>
-
-</main>
 </body>
 </html>

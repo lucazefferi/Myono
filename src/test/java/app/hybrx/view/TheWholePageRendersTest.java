@@ -1,0 +1,228 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.service.AthleteClock;
+import app.hybrx.service.DashboardService;
+import app.hybrx.service.MemoryService;
+import app.hybrx.service.PlannedSessionService;
+import app.hybrx.service.PlannedSessionService.AgendaDay;
+import app.hybrx.service.TrainingPlanService;
+
+/**
+ * <b>La pagina si rende TUTTA, non un pezzo per volta.</b>
+ *
+ * <p>Questo test è nato da sei cicli buttati. Il sintomo riportato era <i>«lo spostamento delle
+ * icone non funziona»</i>, e insieme <i>«se seleziono un allenamento e clicco sposta, ricarica la
+ * pagina»</i>. Ho cercato per sei volte nel trascinamento, e il trascinamento non c'entrava niente:
+ * <b>{@code app.js} non arrivava proprio.</b>
+ *
+ * <p>La causa era un {@code th:fragment} dichiarato <b>dentro</b> a {@code <main>}. La pagina si
+ * consegna al layout come {@code ~{::main}} — cioè selezionando {@code <main>} e rendendolo — e un
+ * frammento dentro a quella selezione non viene saltato: viene processato lì dov'è, con i parametri
+ * non legati. {@code ${cell.sessions()}} su un {@code cell} nullo è {@code EL1011E}, e da lì in giù
+ * <b>Thymeleaf si ferma</b>: risposta troncata <b>con stato 200</b>, e il {@code <script>} in fondo
+ * al layout non arriva mai. Sullo schermo sembrano tre difetti scollegati, e sopra al punto di
+ * rottura la pagina sembra a posto — la settimana e il mese stanno prima.
+ *
+ * <p><b>Perché nessun test lo vedeva:</b> ogni prova di resa su questa pagina usava un selettore —
+ * {@code #settimana}, {@code #mese} — e il pezzo rotto stava fuori da tutti e due. Rendere un
+ * frammento non dimostra che la pagina si renda: è la stessa lezione di
+ * {@code TheProposalReachesThePageTest}, un giro più in là.
+ */
+class TheWholePageRendersTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate LUNEDI = LocalDate.of(2026, 10, 5);
+    private static final LocalDate OGGI = LUNEDI.plusDays(2);
+
+    /**
+     * <b>Il cuore del file.</b> Rende {@code <main>} per intero, che è esattamente ciò che il layout
+     * riceve, e pretende che arrivi fino in fondo.
+     */
+    @Test
+    @DisplayName("l'agenda si rende tutta: nessun frammento a parametri nudi dentro a <main>")
+    void theAgendaRendersToTheEnd() {
+        String main = render(context -> {
+            context.setVariable("agendaWeek", settimana());
+            context.setVariable("agendaWeekOffset", 0);
+            context.setVariable("agendaWeekFirst", -1);
+            context.setVariable("agendaWeekLast", 12);
+            context.setVariable("agendaWeekRange", "5 - 11 ottobre");
+            context.setVariable("agendaHasRecorded", false);
+            context.setVariable("today", OGGI);
+            context.setVariable("openSession", null);
+            context.setVariable("monthOffset", 0);
+            context.setVariable("month", mese());
+            context.setVariable("sports", SportType.plannable());
+            context.setVariable("plans", List.of());
+            context.setVariable("planned", List.of(seduta(LUNEDI.plusDays(20))));
+            context.setVariable("plansInAgenda", 0L);
+            context.setVariable("chosenDay", null);
+            context.setVariable("proposal", null);
+            context.setVariable("canPropose", false);
+            context.setVariable("intake", null);
+            context.setVariable("load", null);
+        });
+
+        // Il taglio non è un errore: è una risposta che finisce prima. Quindi si guarda la FINE.
+        assertThat(main.trim())
+                .as("la pagina arriva in fondo: una resa troncata non chiude <main>, e nessuno"
+                        + " se ne accorge perché lo stato resta 200")
+                .endsWith("</main>");
+        // E le tre carte nell'ordine in cui stanno nel file. La terza conta piu' delle altre: e'
+        // quella che sta DOPO il punto in cui la pagina si spezzava, quindi e' la sola che una resa
+        // troncata perderebbe mentre le prime due arrivano intatte - che e' il motivo per cui a
+        // schermo il difetto non si vedeva.
+        assertThat(main.indexOf("agenda-week-card")).isGreaterThanOrEqualTo(0);
+        assertThat(main.indexOf("agenda-month-grid"))
+                .isGreaterThan(main.indexOf("agenda-week-card"));
+        assertThat(main.indexOf("planned-list"))
+                .as("la carta che sta dopo il punto di rottura")
+                .isGreaterThan(main.indexOf("agenda-month-grid"));
+    }
+
+    /**
+     * E la regola in forma di fatto sul sorgente, che è l'unica cosa per cui una lettura del testo
+     * è lo strumento giusto: <b>nessuna pagina dichiara un {@code th:fragment} dentro al
+     * {@code <main>} che poi consegna al layout.</b>
+     *
+     * <p>Renderlo una volta prova che oggi sta bene; questa riga lo tiene per tutte le pagine e per
+     * tutte le volte, e costa una lettura di cartella.
+     *
+     * <p><b>Solo quelli con i parametri</b>, ed è la prima cosa che questo test mi ha insegnato:
+     * {@code training/programme.html} dichiara {@code th:fragment="week"} dentro al suo
+     * {@code <main>} e sta benissimo, perché un frammento senza parametri reso lì dov'è trova il
+     * modello vero della pagina e non ha niente di nudo da valutare. È la parentesi che fa la
+     * differenza, non il frammento.
+     */
+    @Test
+    @DisplayName("nessun th:fragment vive dentro al <main> che la pagina consegna al layout")
+    void noFragmentIsDeclaredInsideTheMainThatIsHandedOver() throws IOException {
+        Path templates = Path.of("src/main/resources/templates");
+        try (var files = Files.walk(templates)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".html")).toList()) {
+                String source = Files.readString(file, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)<!--.*?-->", "");
+                if (!source.contains("~{::main}")) {
+                    continue;
+                }
+                Matcher apre = Pattern.compile("<main[\\s>]").matcher(source);
+                if (!apre.find()) {
+                    continue;
+                }
+                int chiude = source.indexOf("</main>", apre.end());
+                assertThat(source.substring(apre.start(), chiude < 0 ? source.length() : chiude))
+                        .as(file + ": un th:fragment qui dentro viene reso con i parametri nudi,"
+                                + " e la pagina si tronca con stato 200")
+                        .doesNotContainPattern("th:fragment=\"[^\"]*\\(");
+            }
+        }
+    }
+
+    private static PlannedSessionView seduta(LocalDate day) {
+        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null,
+                new BigDecimal("8.0"), (short) 45, null, null, null,
+                PlannedStatus.PLANNED, null, null);
+    }
+
+    private static List<AgendaDay> settimana() {
+        return java.util.stream.IntStream.range(0, 7)
+                .mapToObj(LUNEDI::plusDays)
+                .map(day -> new AgendaDay(day, day.equals(LUNEDI.plusDays(3))
+                        ? List.of(seduta(day)) : List.of()))
+                .toList();
+    }
+
+    private static PlannedSessionService.MonthGrid mese() {
+        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        ActivityRepository activities = mock(ActivityRepository.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(OGGI);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
+        when(sessions.between(eq(ATHLETE), any(), any())).thenReturn(List.of());
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                eq(ATHLETE), any(Instant.class), any(Instant.class))).thenReturn(List.of());
+        return new PlannedSessionService(sessions, activities, mock(TrainingPlanService.class),
+                clock, mock(DashboardService.class), mock(MemoryService.class))
+                .month(ATHLETE, 0);
+    }
+
+    private static String render(Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        model.accept(context);
+        return ((TemplateEngine) engine)
+                .process("training/planned", java.util.Set.of("main"), context);
+    }
+}

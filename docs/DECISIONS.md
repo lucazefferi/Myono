@@ -13470,3 +13470,97 @@ funziona ancora sul telefono, la causa non è più in questa pagina e il prossim
   prima di essere lasciate verdi.
 - `AgendaPageTest` non cerca più il carosello nel mese, e `TheDatesTheyMarkedTest` costruisce la
   `MonthGrid` senza l'offset.
+
+---
+
+## 2026-09-21 — Non era il trascinamento: la pagina si spezzava a metà, e con lei `app.js`
+
+*«Il trascinamento dell'icona continua a non funzionare, ripristina la stessa identica logica di
+trascinamento dell'icona che funzionava stamattina, IDENTICA. Verifica se lo spostamento della
+settimana in alto non abbia causato qualche problema. Siamo fermi su sto problema da 5/6 cicli.»*
+
+**Sei cicli cercati nel posto sbagliato.** Il difetto non era nel gesto, nel `touch-action`, nel
+carosello né nella posizione della carta: era un `th:fragment` con parametri dichiarato **dentro** a
+`<main>`.
+
+### La catena
+
+La pagina si consegna al layout come `~{::main}` — cioè **selezionando `<main>` e rendendolo**. Un
+`th:fragment` dentro a quella selezione non viene saltato: viene processato lì dov'è, con i suoi
+parametri **non legati**. In `training/planned.html` quel frammento era `monthSports(cell)`, e
+`${cell.sessions()}` su un `cell` nullo è `EL1011E: Attempted to call method sessions() on null
+context object`.
+
+Da lì in giù **Thymeleaf si ferma**. È la trappola scritta in `CLAUDE.md` da prima di stasera:
+risposta **troncata con stato 200**, e il `<script>` in fondo al layout **non arriva mai**. Quindi
+`app.js` non parte, e senza `app.js` non parte niente:
+
+- le icone non si trascinano — *«le icone proprio non si muovono»*;
+- il bottone «Sposta» non viene intercettato e **ricarica la pagina** — *«se seleziono un
+  allenamento e clicco sposta, ricarica la pagina»*;
+- HTMX non si avvia.
+
+Tre sintomi scollegati, una causa sola. E **sopra al punto di rottura la pagina sembra a posto**: la
+settimana e il mese stanno prima del frammento, quindi a schermo mancava solo l'ultima carta — che
+nessuno guarda.
+
+**Introdotto in `34ed565`** (21:42, *«Il mese dice quali allenamenti…»*), il commit dopo il quale è
+arrivato *«ora non va più lo spostamento delle icone»*. Ogni correzione successiva ha lavorato su un
+sintomo.
+
+### Perché nessun test lo vedeva
+
+Ogni prova di resa su questa pagina usava un **selettore** — `#settimana`, `#mese` — e il pezzo rotto
+stava fuori da tutti e due. **Rendere un frammento non dimostra che la pagina si renda**: è la stessa
+lezione di `TheProposalReachesThePageTest`, un giro più in là, e non l'avevo portata fino in fondo.
+
+Peggio: anche il banco in Chromium mentiva, per una ragione diversa e istruttiva. I `PointerEvent`
+costruiti a mano e consegnati con `dispatchEvent` **non passano dal motore dei gesti**, quindi
+`touch-action` non viene mai consultato: quel banco non può, per costruzione, vedere un gesto rubato.
+Ho rifatto la prova con un dito vero — `Input.dispatchTouchEvent` via CDP, su un iPhone emulato — e
+passava su **tutte** le versioni di stasera, compresa quella che sul telefono era morta. Un banco che
+non riproduce il guasto non è una conferma: è rumore verde.
+
+### Cosa è tornato com'era
+
+Su richiesta esplicita, il modulo del trascinamento è **byte per byte** quello della mattina del
+21/09/2026 — verificato con `md5sum` contro ogni commit della giornata fino a `bfc68e0`. Erano tre le
+cose che avevo cambiato credendo di aggiustarlo, e nessuna delle tre era il guasto:
+
+1. l'ancora dello script, da `.agenda-week` a `.agenda-week-card`;
+2. `setPointerCapture` sul `pointerdown`;
+3. `pointermove` / `pointerup` / `pointercancel` spostati da `document` alla carta.
+
+Tolte tutte e tre. Tolto anche `touch-action: none` da `.agenda-item`: `none` sta di nuovo **solo sul
+cerchio**, come la mattina. Allargarlo non risolveva niente e toglieva lo scorrimento a tutto il
+blocco.
+
+**E lo spostamento della settimana in alto non c'entrava**, misurato e non dedotto: la catena del
+tocco dall'icona in su — `LABEL.agenda-disc ta=none >> DIV.agenda-item >> LI.agenda-day >>
+UL.agenda-week >> DETAILS.card-fold >> SECTION.card >> MAIN >> BODY` — non ha **nessun contenitore
+che scorre**, `<details>` compreso. Con la pagina intera resa e caricata in un browser, un dito vero
+sposta la seduta: `TRASCINANDO=true ATTERRATO=2026-10-07 CAMPO=2026-10-07`.
+
+### I test, e il secondo difetto che hanno trovato da soli
+
+`TheWholePageRendersTest`, nuovo, fa due cose:
+
+1. **rende `<main>` per intero** — quello che il layout riceve davvero — e pretende che finisca con
+   `</main>` e che ci sia la carta che sta *dopo* il punto di rottura. Una resa troncata non è un
+   errore: è una risposta che finisce prima, quindi si guarda la fine.
+2. legge tutti i template e rifiuta un `th:fragment` **con parametri** dentro al `<main>` che la
+   pagina consegna. È un fatto sulla sorgente, l'unica cosa per cui leggere il testo è lo strumento
+   giusto.
+
+La seconda ha subito trovato `training/programme.html`, che dichiara `th:fragment="week"` dentro al
+suo `<main>` — e **sta benissimo**, perché è senza parametri: reso lì dov'è trova il modello vero
+della pagina e non ha niente di nudo da valutare. **È la parentesi che fa la differenza, non il
+frammento**, e la regola è stata ristretta a quella. Il test è stato visto fallire rimettendo il
+frammento dentro a `<main>`, e le due asserzioni sul modulo ripristinato sono state viste fallire
+rimettendoci `setPointerCapture` e il `touch-action` di troppo.
+
+### Cosa resta deliberatamente non fatto
+
+Il frammento `monthSports` sta adesso **dopo** `</main>`, nello stesso file, e continua a risolversi
+per nome. Non l'ho spostato in `fragments/`: appartiene a questa pagina e a nessun'altra, e un file
+in più per un frammento solo è un posto in più in cui cercarlo.

@@ -10164,18 +10164,16 @@ body.is-dragging-session * {
   home tiene il dito e il suo carosello, perche' li' non c'e' niente da trascinare.
 */
 /*
-  ---------- e il blocco della seduta si prende TUTTO il gesto, non il solo cerchio ----------
+  ---------- il gesto lo prende IL CERCHIO, e nient'altro ----------
 
-  `touch-action: none` stava sul solo cerchio (.agenda-disc), e non bastava: la pagina scorre in
-  verticale, quindi toccando i quattro pixel di bordo intorno al cerchio - che sono .agenda-item -
-  il browser si prende il movimento e manda `pointercancel` prima che il trascinamento cominci.
+  `touch-action: none` sta su .agenda-disc e su nient'altro. Ci ho messo sopra anche .agenda-item,
+  ragionando che i quattro pixel di bordo intorno al cerchio si perdevano; non ha risolto niente e
+  ha allargato a tutto il blocco un'eccezione che la pagina paga in scorrimento. Rimesso com'era la
+  mattina del 21/09, che e' l'ultima forma di cui si sa per certo che il trascinamento funzionava.
 
-  Un giorno passato torna a comportarsi come la pagina: li' non c'e' niente da trascinare, e rubare
-  il gesto a chi vuole solo scorrere sarebbe un difetto al posto di un altro.
+  Vedi .agenda-disc piu' in giu', dove l'elemento e' disegnato: dichiararla due volte fa vincere in
+  silenzio la seconda, e StylesheetClashTest lo rifiuta.
 */
-/* La dichiarazione sta nella regola di .agenda-item piu' in giu', dove l'elemento e' disegnato:
-   dichiararla due volte fa vincere in silenzio la seconda, e StylesheetClashTest lo rifiuta. */
-.agenda-day-past .agenda-item { touch-action: auto; }
 
 /* Le due frecce della settimana dell'agenda: sulla riga del nome, una per lato. NON assolute come
    quelle della home - la' galleggiano sopra a una pista che scorre, qui sono due elementi della
@@ -10724,9 +10722,6 @@ body.is-dragging-session * {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  /* Tutto il blocco si prende il gesto, non il solo cerchio dentro: vedi il commento esteso sopra
-     a .agenda-day-past .agenda-item - "le icone proprio non si muovono". */
-  touch-action: none;
 }
 .agenda-item.is-dragging {
   border-color: var(--tiffany);

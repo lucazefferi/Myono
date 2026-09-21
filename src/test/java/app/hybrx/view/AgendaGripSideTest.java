@@ -85,11 +85,10 @@ class AgendaGripSideTest {
     void theTwoGesturesAreToldApartByDistance() throws IOException {
         String js = withoutCodeComments(read(JS));
 
-        // L'ancora e' la carta e non la griglia, e il cambio ha un motivo che vale la pena
-        // lasciare scritto: da quando la settimana e' un carosello le griglie sono TRE, una per
-        // pannello, e lo script che ne prendeva una prendeva quella della settimana scorsa - il
-        // trascinamento smetteva di funzionare sulla settimana che si ha davanti.
-        int module = js.indexOf("document.querySelector('.agenda-week-card')");
+        // Il modulo del trascinamento e' il SECONDO che si ancora alla griglia: il primo e' quello
+        // che accende il cerchio quando la scheda si apre. lastIndexOf, non indexOf - vedi la stessa
+        // trappola in PlanProposalTest.
+        int module = js.lastIndexOf("document.querySelector('.agenda-week')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
         String block = js.substring(module);
 

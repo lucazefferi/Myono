@@ -204,20 +204,23 @@ class TheAgendaWeekIsBrowsableTest {
     }
 
     /**
-     * Le tre cose che il carosello ha rotto, e che ora sono fatti sulla sorgente.
+     * Le condizioni senza cui il trascinamento non parte — <b>rimesse com'erano la mattina del
+     * 21/09/2026</b>, che è l'ultima forma di cui si sa per certo che funzionava sul telefono.
      *
-     * <p>Tutte e tre riportate insieme: <i>«hai rotto tutto, lo spostamento degli allenamenti
-     * ancora non funziona, le icone proprio non si muovono, inoltre se seleziono un allenamento e
-     * clicco sposta ricarica la pagina sulla settimana scorsa»</i>.
+     * <p><b>Chiesto così:</b> <i>«ripristina la stessa identica logica di trascinamento dell'icona
+     * che funzionava stamattina, IDENTICA»</i>. Ne avevo cambiate tre cose credendo di aggiustarlo:
+     * l'ancora dello script (dalla griglia alla carta), {@code setPointerCapture} sul pointerdown,
+     * e gli ascoltatori spostati da {@code document} alla carta. Nessuna delle tre era il guasto —
+     * quello era una pagina che si troncava, vedi {@code TheWholePageRendersTest} — e tenerle
+     * sarebbe stato tenere tre modifiche non richieste sopra a un difetto risolto altrove.
      *
-     * <p>Il trascinamento vero l'ho verificato renderizzando la carta in Chromium e simulando un
-     * dito: un test qui non puo' farlo, e dirlo e' meglio che fingerlo. Quello che questo test tiene
-     * sono le tre condizioni senza le quali quel gesto non parte proprio — ognuna e' una riga che
-     * qualcuno puo' togliere senza accorgersene, e nessuna delle tre fa rumore quando cade.
+     * <p>Quindi questo test non difende più le <i>mie</i> tre condizioni: difende che il modulo sia
+     * tornato quello. La forma è un fatto sulla sorgente, che è l'unica cosa per cui leggere il
+     * testo è lo strumento giusto.
      */
     @Test
-    @DisplayName("le tre condizioni senza cui il trascinamento non parte")
-    void whatTheDragNeedsToExist() throws IOException {
+    @DisplayName("il trascinamento e' quello di stamattina: ancora, ascoltatori e soglia")
+    void theDragIsTheOneThatWorked() throws IOException {
         String css = Files.readString(
                 Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", " ");
@@ -225,37 +228,38 @@ class TheAgendaWeekIsBrowsableTest {
                 Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("(?m)//[^\n]*", " ");
 
-        // 1. Il BLOCCO della seduta si prende il gesto, non il solo cerchio dentro: quello che vale
-        //    per un dito e' l'intersezione con gli antenati, e il pan-y della pista trasformava in
-        //    scorrimento ogni pressione che cadeva sul bordo invece che sul cerchio.
+        // 1. Il gesto se lo prende IL CERCHIO, e nient'altro. Allargarlo a .agenda-item non ha
+        //    risolto niente e toglie alla pagina lo scorrimento su tutto il blocco.
         assertThat(css)
-                .as("senza questo, un dito che prende il cerchio di sbieco scorre invece di"
-                        + " trascinare - ed e' la maggior parte dei tentativi")
-                .containsPattern("\\.agenda-item\\s*\\{[^}]*touch-action:\\s*none");
+                .as("senza questo il browser si prende il movimento e il trascinamento non parte")
+                .containsPattern("\\.agenda-disc\\s*\\{[^}]*touch-action:\\s*none");
+        assertThat(css)
+                .as("e non sul blocco intorno: e' la riga che avevo aggiunto io, ed e' tornata via")
+                .doesNotContainPattern("\\.agenda-item\\s*\\{[^}]*touch-action");
 
-        // 2. Lo script guarda la CARTA e non una griglia: di griglie ce ne sono tre, e quella che
-        //    querySelector trova per prima e' la settimana scorsa.
-        assertThat(js)
-                .as("ancorato a una griglia sola, lo script ascolta la settimana sbagliata")
-                .contains("document.querySelector('.agenda-week-card')")
-                .doesNotContain("document.querySelector('.agenda-week')");
-
-        // 3. Il puntatore si cattura: senza, il flusso di eventi cambia padrone appena il dito esce
-        //    dal blocco - e trascinando esce per definizione.
-        // Ritagliato sul modulo dell'agenda e non sul file: setPointerCapture lo usano anche il
-        // trascinamento della libreria schede e quello della settimana proposta, quindi un
-        // contains sul file intero sarebbe verde anche togliendolo da qui. Provato: lo era.
-        // L'ULTIMA e non la prima: l'ancora compare due volte, perche' anche lo script che
-        // evidenzia la seduta aperta guarda la carta, ed e' scritto prima. Preso il primo, il
-        // ritaglio era il modulo sbagliato - e il test e' andato rosso sul codice giusto, che e'
-        // il modo in cui l'ho scoperto.
-        assertThat(count(js, "document.querySelector('.agenda-week-card')"))
-                .as("due moduli guardano la carta: se diventano tre, questo ritaglio va rivisto")
+        // 2. L'ancora e' la griglia, e i moduli che la cercano sono due: questo e quello che
+        //    accende il cerchio quando la scheda si apre. Se diventano tre, il ritaglio qui sotto
+        //    va rivisto - e' la trappola di casa, una regola scritta per i casi che esistono.
+        assertThat(count(js, "document.querySelector('.agenda-week')"))
+                .as("due moduli guardano la griglia")
                 .isEqualTo(2);
-        int modulo = js.lastIndexOf("document.querySelector('.agenda-week-card')");
-        assertThat(js.substring(modulo, js.indexOf("})();", modulo)))
-                .as("senza la cattura il trascinamento muore a meta' strada")
-                .contains("setPointerCapture");
+
+        // 3. Gli ascoltatori del movimento stanno sul DOCUMENTO. Spostarli sulla carta li lega a
+        //    un elemento che il trascinamento attraversa, e non era cosi' stamattina.
+        int modulo = js.lastIndexOf("document.querySelector('.agenda-week')");
+        String blocco = js.substring(modulo, js.indexOf("})();", modulo));
+        assertThat(blocco)
+                .as("il pointerdown parte dalla griglia, il resto del gesto dal documento")
+                .contains("week.addEventListener('pointerdown'")
+                .contains("document.addEventListener('pointermove'")
+                .contains("document.addEventListener('pointerup'")
+                .contains("document.addEventListener('pointercancel'");
+        assertThat(blocco)
+                .as("e nessuna cattura del puntatore: stamattina non c'era")
+                .doesNotContain("setPointerCapture");
+        assertThat(blocco)
+                .as("a separare il tocco dal trascinamento e' una soglia in pixel")
+                .contains("var TO_DRAG =");
     }
 
     /**
