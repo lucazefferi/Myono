@@ -35,6 +35,37 @@ class AthleteTimeFormatTest {
                 .isEqualTo("02/08/2026 23:36");
     }
 
+    /**
+     * "Was this read today" is a question about the athlete's day, not the server's.
+     *
+     * <p>The health card's status dot is green when the last reading is from today and amber when
+     * it is older. Between midnight and two in the morning in Rome the UTC day is still yesterday,
+     * so a reading the athlete just made would have shown amber — and amber is a sentence: it says
+     * <i>this is stale, press the button</i>, to somebody who has just pressed it.
+     *
+     * <p>The same shape as everything else in this class: a moment is nowhere until a zone places
+     * it, and the zone a container would supply is the wrong one.
+     */
+    @Test
+    @DisplayName("today is the athlete's today, including the hours when UTC still says yesterday")
+    void placesADayWhereTheAthleteIs() {
+        AthleteTimeFormat when = new AthleteTimeFormat(ROME);
+
+        // 22:30 UTC on 20 September is 00:30 on the 21st in Rome: the athlete's today, not UTC's.
+        assertThat(when.isOn(Instant.parse("2026-09-20T22:30:00Z"), java.time.LocalDate.of(2026, 9, 21)))
+                .isTrue();
+        assertThat(when.isOn(Instant.parse("2026-09-20T22:30:00Z"), java.time.LocalDate.of(2026, 9, 20)))
+                .isFalse();
+        // And the same instant in winter, when the offset is one hour instead of two: 23:30 on the
+        // 20th, so still the 20th. An offset kept as a constant passes the case above and fails this.
+        assertThat(when.isOn(Instant.parse("2026-12-20T22:30:00Z"), java.time.LocalDate.of(2026, 12, 20)))
+                .isTrue();
+        assertThat(when.isOn(null, java.time.LocalDate.of(2026, 9, 21)))
+                .as("mai letto non e' ne' oggi ne' un altro giorno")
+                .isFalse();
+        assertThat(when.isOn(Instant.parse("2026-09-21T08:00:00Z"), null)).isFalse();
+    }
+
     @Test
     @DisplayName("summer time is a zone, not a constant offset")
     void followsDaylightSaving() {

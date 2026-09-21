@@ -46,6 +46,12 @@ with the keystore every Android SDK ships, the same one on every machine in the 
 never be upgraded by a store build. It is named `hybrx-android-debug-not-for-distribution` for that
 reason. Do not send it to testers; use an internal-testing track with a real signature.
 
+The card's row carries a status dot — green when the last reading is from the athlete's own today,
+amber when it is older, unlit when there has never been one — decided with `AthleteTimeFormat.isOn`
+rather than by comparing formatted dates, because between midnight and 02:00 in Rome the UTC day is
+still yesterday and a reading just made would have shown amber. The sync command is bordered rather
+than filled with the accent, and erasing wears the same `btn-danger` face as "delete my account".
+
 A manual run of the workflow (`workflow_dispatch`, never a pull request) also attaches that same
 APK to a fixed prerelease tagged `android-debug`, replacing the previous one. That is the only form
 a phone can actually install: an artifact downloads as a `.zip` from the run page, and Android does

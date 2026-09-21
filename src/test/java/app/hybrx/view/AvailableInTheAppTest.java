@@ -188,6 +188,72 @@ class AvailableInTheAppTest {
         assertThat(page).doesNotContain("data-health-workout-erase");
     }
 
+    /**
+     * Il pallino dice se quello che si vede è di oggi, e dice solo quello.
+     *
+     * <p>Verde per una lettura di oggi, ambra per una più vecchia, spento per nessuna. Reso, perché
+     * la classe la decide un'espressione a tre rami nel template e una condizione sbagliata lì non
+     * rompe niente: la pagina si disegna lo stesso, con il colore che racconta un'altra cosa. È la
+     * famiglia di difetti che in questo progetto sopravvive più a lungo — quelli che si disegnano.
+     */
+    @Test
+    @DisplayName("il pallino è verde per oggi, ambra per ieri, spento per mai")
+    void theDotSaysWhetherItIsFresh() {
+        var today = java.time.LocalDate.of(2026, 9, 21);
+        var rome = new Clock(java.time.ZoneId.of("Europe/Rome"));
+
+        assertThat(dotOf(render(card(today, rome,
+                java.time.Instant.parse("2026-09-21T08:26:00Z")))))
+                .isEqualTo("health-dot health-dot-fresh");
+        assertThat(dotOf(render(card(today, rome,
+                java.time.Instant.parse("2026-09-19T19:40:00Z")))))
+                .isEqualTo("health-dot health-dot-stale");
+        assertThat(dotOf(render(card(today, rome, null))))
+                .as("consenso dato ma nessuna lettura ancora arrivata")
+                .isEqualTo("health-dot health-dot-none");
+    }
+
+    /**
+     * Il minimo che il template chiede a {@code when}: formattare e collocare un istante.
+     *
+     * <p>Non è {@code AthleteTimeFormat} perché il suo costruttore è deliberatamente
+     * package-private, e allargarlo per un test sarebbe pagare in visibilità una comodità. Qui non
+     * si sta verificando il fuso orario — quello ha il suo test, con l'istante notturno in cui UTC
+     * dice ancora ieri — ma l'espressione a tre rami del template, che è l'unica cosa che questo
+     * test può rompere.
+     */
+    public record Clock(java.time.ZoneId zone) {
+        public String format(java.time.Instant moment, String pattern) {
+            return moment == null ? "" : java.time.format.DateTimeFormatter
+                    .ofPattern(pattern, java.util.Locale.ROOT).withZone(zone).format(moment);
+        }
+
+        public boolean isOn(java.time.Instant moment, java.time.LocalDate day) {
+            return moment != null && day != null && moment.atZone(zone).toLocalDate().equals(day);
+        }
+    }
+
+    /** La carta con il consenso dato e una certa ultima lettura, o nessuna. */
+    private static java.util.function.Consumer<WebContext> card(java.time.LocalDate today,
+            Clock when, java.time.Instant lastRead) {
+        return context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+            context.setVariable("today", today);
+            context.setVariable("when", when);
+            context.setVariable("healthConsent", new app.hybrx.repository.HealthConsentRepository
+                    .State(java.util.Set.of("steps", "workouts"),
+                            lastRead == null ? java.util.Map.of() : java.util.Map.of("steps", lastRead)));
+        };
+    }
+
+    private static String dotOf(String page) {
+        var matcher = java.util.regex.Pattern
+                .compile("class=\"([^\"]*health-dot[^\"]*)\"").matcher(page);
+        assertThat(matcher.find()).as("il pallino c'è").isTrue();
+        return matcher.group(1);
+    }
+
     /** E senza niente da ritirare non c'è niente da premere. */
     @Test
     @DisplayName("senza consenso non c'è nessun comando per cancellare")

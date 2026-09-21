@@ -32,28 +32,83 @@
 /* `display: block` perche' un <svg> in linea si appoggia alla base e si porta dietro lo spazio dei
    discendenti che non ci sono: dentro una flex che centra, quella che viene centrata e' la riga,
    non l'icona. La trappola e' scritta in CLAUDE.md e costa due giri di ritocchi ogni volta. */
-.health-row .ico { display: block; flex: 0 0 auto; color: var(--accent-2); }
+.health-row .ico { display: block; flex: 0 0 auto; }
 /* `minmax(0, …)`, cioe' min-width: 0 su un figlio flex: senza, una data lunga tiene la colonna
    larga quanto se' stessa e il bottone esce dalla carta. */
 .health-row-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.health-row-name { font-weight: 700; font-size: 14px; }
+.health-row-name { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
+.health-row-name .ico { width: 16px; height: 16px; color: var(--accent-2); }
 .health-row-when {
+  display: flex;
+  /* In testa e non al centro: se la riga va a capo su uno schermo stretto, un pallino centrato
+     verticalmente su due righe si legge come se appartenesse allo spazio fra le due. */
+  align-items: flex-start;
+  gap: 7px;
   font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 0.6px;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
   color: var(--mut);
 }
-/* Un discendente nel selettore e non una classe piu' lunga: `.btn` allarga al 100% e `button[class]`
-   pesa esattamente quanto `button.health-row-btn`, e a parita' vince chi viene dopo - che e' mille
-   righe piu' in giu' in app.css. Con l'antenato non c'e' pareggio da perdere. */
-.health-row button.health-row-btn {
+
+/*
+  Il pallino, e una cosa sola che dice.
+
+  Verde se l'ultima lettura e' di oggi, ambra se e' piu' vecchia, spento se non c'e' mai stata. La
+  riga accanto dice *quando*, che e' l'informazione esatta; questo dice *se va bene*, che e' quella
+  che si legge senza leggere. Due significati sullo stesso segnale sono la trappola di casa, quindi
+  questo ne ha uno.
+
+  L'alone e' un `box-shadow` senza sfocatura: occupa zero e non sposta niente, mentre un bordo
+  vero allargherebbe il pallino e romperebbe l'allineamento della riga.
+*/
+.health-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--mut);
+}
+.health-dot-fresh { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.health-dot-stale { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent); }
+.health-dot-none { background: var(--mut); opacity: .55; }
+
+/*
+  Il comando: colorato del solo bordo, con il suo simbolo accanto alla parola.
+
+  Pieno d'accento era la cosa piu' luminosa dello schermo - il riempimento si porta dietro il
+  bagliore largo, e questa e' una riga che dice uno stato, non la chiamata all'azione della pagina.
+  Il bordo da' lo stesso colore senza la stessa voce.
+
+  Il selettore ha un antenato e non una classe piu' lunga: `button[class]` da' a ogni bottone con
+  una classe la faccia metallica e pesa esattamente quanto `button.health-sync-btn`; a parita'
+  vince chi viene dopo, che e' mille righe piu' in giu' in app.css.
+*/
+.health-row button.health-sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   width: auto;
   flex: 0 0 auto;
-  margin: 0 0 0 auto;
-  min-height: 44px;
-  padding: 8px 16px;
+  margin: 0;
+  min-height: 40px;
+  /* Minuscolo e senza spaziatura fra le lettere: in maiuscoletto la parola pesava una
+     sessantina di pixel in piu' e mangiava la colonna del testo, che a quel punto mandava
+     «ultima lettura 21/09 10:26» a capo su un telefono da 390. Reso e misurato. */
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-ink);
+  font-family: var(--cond);
   font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
 }
+.health-row button.health-sync-btn .ico { width: 15px; height: 15px; }
+.health-row button.health-sync-btn:disabled { opacity: .5; cursor: default; }
 
 /* Cos'e' arrivato, una lettura per riga di testo: sotto allo stato, piu' piccolo, perche' e' il
    dettaglio di quella frase e non una seconda frase. Vuoto finche' non c'e' niente da dire. */
@@ -66,7 +121,19 @@
 }
 .health-detail:empty { display: none; }
 
-/* Il modo di ritirare, discreto: si cancella quello che e' stato importato, non si spegne la
-   funzione. Larghezza automatica per la stessa ragione della riga qui sopra. */
+/*
+  Cancellare porta la faccia di «Elimina il mio account», che e' l'altro comando che cancella per
+  sempre: `btn-danger`, la stessa di la'. Ma stretto quanto la sua parola - largo quanto la carta
+  pesava come il comando che si usa tutti i giorni, e questo si usa una volta.
+
+  L'antenato nel selettore, di nuovo: `.btn` allarga al 100% e `button[class]` pareggia con una
+  classe sola.
+*/
 .health-erase { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
-.health-erase button.btn { width: auto; margin: 0; }
+.health-erase button.btn {
+  width: auto;
+  margin: 0;
+  min-height: 40px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+}

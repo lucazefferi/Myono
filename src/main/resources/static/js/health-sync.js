@@ -144,6 +144,7 @@
   var sync = card.querySelector('[data-health-sync]');
   var consentDialog = card.querySelector('[data-health-consent-dialog]');
   var whenLine = card.querySelector('[data-health-when]');
+  var dot = card.querySelector('[data-health-dot]');
   var erase = card.querySelector('[data-health-erase]');
   var detailLine = card.querySelector('[data-health-detail]');
   var body = card.querySelector('[data-health-history]');
@@ -247,12 +248,19 @@
     card.querySelector('[data-health-saved]').hidden = rows.length === 0;
   }
 
-  /** La riga «ultima lettura 21/09 14:32», riscritta senza ricaricare la pagina. */
+  /**
+   * La riga «ultima lettura 21/09 14:32» e il pallino accanto, senza ricaricare la pagina.
+   *
+   * Il pallino lo disegna il server con il suo stato iniziale, ma dopo una lettura quello stato e'
+   * vecchio di un secondo: verde vuol dire «e' di oggi», e adesso lo e'. La classe si riscrive
+   * intera invece di togliere le altre due, perche' le tre sono esclusive per definizione.
+   */
   function touch(ms) {
     lastRead = ms;
     if (whenLine && card.dataset.lastReadText) {
       whenLine.textContent = card.dataset.lastReadText.replace('{0}', stamped(ms));
     }
+    if (dot) dot.className = 'health-dot health-dot-fresh';
   }
 
   /**
@@ -341,6 +349,8 @@
         // il bottone rileggerebbe cio' che e' appena stato ritirato.
         consented = false;
         if (detailLine) detailLine.textContent = '';
+        if (whenLine) whenLine.textContent = card.dataset.never || '';
+        if (dot) dot.className = 'health-dot health-dot-none';
         message('deleted');
       }
       catch (error) { failure(error); }

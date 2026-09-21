@@ -41,7 +41,8 @@
                           data-label-unread=#{health.label.unread},
                           data-consented=${healthConsent.complete()} ? 'true' : null,
                           data-last-read=${healthConsent.lastReadMillis()},
-                          data-last-read-text=#{health.row.last}">
+                          data-last-read-text=#{health.row.last},
+                          data-never=#{health.row.never}">
             <!--/* `#{health.row.last}` senza argomenti, cioè la frase con il suo segnaposto ancora
                  dentro: lo script la riempie con l'ora del telefono dopo una sincronizzazione, senza
                  ricaricare la pagina e senza tenere una copia inglese dentro a un file .js.
@@ -90,19 +91,42 @@
               «porta dentro quello che sta fuori».
             */-->
             <div class="health-row" data-health-controls hidden>
-                <span th:replace="~{fragments/icons :: icon('sync')}"></span>
                 <span class="health-row-text">
-                    <span class="health-row-name" th:text="#{health.row.title}">From your phone</span>
-                    <span class="health-row-when" data-health-when
-                          th:text="${healthConsent.lastRead() != null}
-                                   ? #{health.row.last(${when.format(healthConsent.lastRead(), 'dd/MM HH:mm')})}
-                                   : #{health.row.never}">never read</span>
+                    <span class="health-row-name">
+                        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+                        <span th:text="#{health.row.title}">From your phone</span>
+                    </span>
+                    <!--/*
+                      Il pallino dice una cosa sola: se quello che si vede e' di oggi.
+
+                      Verde quando l'ultima lettura e' di oggi, ambra quando e' piu' vecchia,
+                      spento quando non ce n'e' mai stata una. Non e' decorazione: la riga dice
+                      gia' *quando*, e una data si legge; un colore si vede. E dice una cosa sola -
+                      la trappola di casa e' il segnale che risponde a due domande.
+
+                      `when.isOn` e non due date formattate messe a confronto: il giorno di un
+                      istante dipende da dove sta l'atleta, e in un container "dove" e' UTC.
+                    */-->
+                    <span class="health-row-when">
+                        <span class="health-dot" data-health-dot aria-hidden="true"
+                              th:classappend="${healthConsent.lastRead() == null}
+                                              ? 'health-dot-none'
+                                              : (${when.isOn(healthConsent.lastRead(), today)}
+                                                 ? 'health-dot-fresh' : 'health-dot-stale')"></span>
+                        <span data-health-when
+                              th:text="${healthConsent.lastRead() != null}
+                                       ? #{health.row.last(${when.format(healthConsent.lastRead(), 'dd/MM HH:mm')})}
+                                       : #{health.row.never}">never read</span>
+                    </span>
                 </span>
-                <!--/* Secondario e non pieno d'accento: la riga e' una riga di stato, non la
-                     chiamata all'azione della pagina, e il riempimento si porta dietro il bagliore
-                     largo - «non mi piace lo stile del bottone». */-->
-                <button type="button" class="btn btn-secondary health-row-btn" data-health-sync
-                        th:text="#{health.sync}">Synchronise</button>
+                <!--/* Colorato, ma del solo bordo: il riempimento d'accento si porta dietro il
+                     bagliore largo, ed era la cosa piu' luminosa dello schermo su una riga che
+                     dice uno stato. E con il suo simbolo, che e' quello che il comando significa
+                     anche senza leggere la parola. */-->
+                <button type="button" class="health-sync-btn" data-health-sync>
+                    <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+                    <span th:text="#{health.sync}">Sync</span>
+                </button>
             </div>
 
             <!--/* La conferma che vale per consenso: nomina tutte e due le letture, e il primo
@@ -152,8 +176,12 @@
               darlo». Adesso lo disegna il server, quando c'è qualcosa da ritirare, e da qualunque
               schermo.
             */-->
+            <!--/* Lo stile di «Elimina il mio account», che e' l'altro comando di questa
+                 applicazione che cancella per sempre: stessa faccia, stessa promessa. Stretto
+                 quanto la sua parola, perche' non e' l'azione che si fa spesso e non deve pesare
+                 come quella che si fa sempre. */-->
             <div class="health-erase" th:unless="${healthConsent.granted().isEmpty()}">
-                <button type="button" class="btn btn-secondary" data-health-erase
+                <button type="button" class="btn btn-danger" data-health-erase
                         th:text="#{health.erase}">Delete imported data</button>
             </div>
             <p class="muted" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>

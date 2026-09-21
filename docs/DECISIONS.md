@@ -11972,3 +11972,41 @@ lavoro riuscito riferito come un errore intero manda a cercare dove non c'è nie
 
 Etichette e non frasi, di proposito: «Allenamenti: 1» non ha un plurale da sbagliare, e qui è già
 andato in produzione *"Restano 1 sedute"*.
+
+## 2026-09-21 — La riga salute prende la sua forma: un pallino, un comando colorato, una faccia sola per cancellare
+
+Scelta fra tre proposte rese e guardate: *«fai A con il bottone colorato e il simbolo Sync, ma usa
+il bottone del 2 con lo stile del bottone elimina il mio account, ma senza icona secchio»*.
+
+**Il comando è colorato del solo bordo, con il suo simbolo.** Pieno d'accento era già stato
+rifiutato una volta — il riempimento si porta dietro il bagliore largo, ed era la cosa più luminosa
+dello schermo su una riga che dice uno stato, non su una chiamata all'azione. Il bordo dà lo stesso
+colore senza la stessa voce. La parola è minuscola e non in maiuscoletto, e non è un gusto: in
+maiuscoletto il bottone pesava una sessantina di pixel in più e mangiava la colonna del testo, che a
+quel punto mandava «ultima lettura 21/09 10:26» a capo su un telefono da 390. Misurato rendendolo.
+
+**Cancellare porta la faccia di «Elimina il mio account»** — `btn-danger`, la stessa classe — perché
+è l'altro comando di questa applicazione che cancella per sempre, e due promesse uguali meritano due
+facce uguali. Ma stretto quanto la sua parola: largo quanto la carta pesava come il comando che si
+usa tutti i giorni, e questo si usa una volta. Senza cestino: l'icona accanto a una parola che dice
+già «elimina» non aggiunge niente.
+
+**Il pallino dice una cosa sola.** Verde se l'ultima lettura è di oggi, ambra se è più vecchia,
+spento se non ce n'è mai stata. La riga accanto dice *quando*, che è l'informazione esatta; il
+pallino dice *se va bene*, che è quella che si legge senza leggere. Un solo significato di proposito:
+la trappola di casa è il segnale che risponde a due domande, e qui il colore non dice anche quale
+sorgente è, né se il consenso c'è.
+
+**«Di oggi» è il giorno dell'atleta, non quello del server.** `AthleteTimeFormat.isOn` e non due
+date formattate messe a confronto: fra mezzanotte e le due di notte a Roma il giorno UTC è ancora
+ieri, quindi una lettura appena fatta sarebbe stata ambra — e ambra è una frase, dice *è vecchia,
+premi il bottone*, a chi il bottone l'ha appena premuto. Stessa forma di tutto il resto di quella
+classe: un istante non sta da nessuna parte finché un fuso non lo colloca, e quello che un container
+fornirebbe è sbagliato.
+
+Due prove nuove, tutte e due sulla metà che si disegna e non si rompe. `AthleteTimeFormatTest`
+prende l'istante notturno in cui UTC dice ancora ieri, e anche quello invernale, perché un offset
+tenuto come costante passa il primo e fallisce il secondo. `AvailableInTheAppTest` rende la carta nei
+tre stati e legge la classe del pallino: l'espressione a tre rami sta nel template, e una condizione
+sbagliata lì non rompe niente — la pagina si disegna lo stesso, con il colore che racconta un'altra
+cosa. Vista fallire invertendo i due rami.

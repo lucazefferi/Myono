@@ -52,6 +52,22 @@ public final class AthleteTimeFormat {
     }
 
     /**
+     * Whether that instant falls on the given day, where the athlete is.
+     *
+     * <p>Here for the same reason as {@link #format}: an {@code Instant} has no day until somewhere
+     * supplies one, and the somewhere Thymeleaf would supply is the container's UTC. The card's
+     * status dot asks exactly this question — was this read today — and asking it in the template
+     * would have meant comparing two formatted strings, which is a comparison that works until the
+     * day somebody changes one of the two patterns.
+     *
+     * @param moment the instant to place, or null when there is nothing to place
+     * @param day    the athlete's own day, as the model already carries it
+     */
+    public boolean isOn(Instant moment, java.time.LocalDate day) {
+        return moment != null && day != null && moment.atZone(zone).toLocalDate().equals(day);
+    }
+
+    /**
      * The value an {@code <input type="datetime-local">} expects: {@code 2026-08-07T18:30}.
      *
      * <p>Its own method rather than a pattern passed in from the template, because the pattern
