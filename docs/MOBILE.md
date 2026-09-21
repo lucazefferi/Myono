@@ -210,6 +210,10 @@ latency claims; measure staging before raising them.
 ## Release gates and known limits
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.
+- **Both CI legs must be green, not just the one you looked at.** The iOS leg was red from the day
+  it was added until 2026-09-21 — `HybrxHealthPlugin.swift` did not compile at all — while the
+  Android leg passed and the JavaScript tests passed. Nothing else in this repository can say
+  whether the Swift half builds.
 - On signed iPhone and Android devices verify login, logout, session expiry, account switching,
   explicit permission grant/denial/revocation, missing provider, no records vs explicit zero,
   DST/time zones, repeated sync, erasure and offline/reconnect behaviour.

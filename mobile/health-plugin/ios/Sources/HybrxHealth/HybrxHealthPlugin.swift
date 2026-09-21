@@ -132,7 +132,14 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private func startStepRead(_ call: CAPPluginCall) {
         guard let plan = windows(call), let type = HKQuantityType.quantityType(forIdentifier: .stepCount)
             else { call.reject("Invalid read window", "INVALID"); return }
-        guard begin(call, message: "Hybrx leggerà ora i passi degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.") { [weak self] in
+        // La chiusura passa per nome e non in coda: dentro alla condizione di un `guard` una
+        // trailing closure non si puo' scrivere, perche' la graffa che apre il blocco e quella che
+        // apre l'`else` sono la stessa cosa per il parser. Scritta in coda, questo file non
+        // compilava affatto - "missing argument for parameter 'confirmed'", "cannot find 'weak' in
+        // scope" - e l'unico posto dove si vedeva era il job iOS della CI.
+        guard begin(call,
+                    message: "Hybrx leggerà ora i passi degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
+                    confirmed: { [weak self] in
             self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
@@ -141,7 +148,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                     self.readNext(plan, index: 0, type: type, rows: [], call: call)
                 }
             }
-        } else { return }
+        }) else { return }
     }
 
     /// Seven sequential aggregate queries bound memory and avoid exposing individual samples.
@@ -193,7 +200,10 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func startWorkoutRead(_ call: CAPPluginCall) {
         guard let window = workoutWindow(call) else { call.reject("Invalid read window", "INVALID"); return }
-        guard begin(call, message: "Hybrx leggerà ora i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà al tuo account. Nessuna lettura avviene in background.") { [weak self] in
+        // Per nome, come sopra.
+        guard begin(call,
+                    message: "Hybrx leggerà ora i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
+                    confirmed: { [weak self] in
             guard let self = self else { return }
             self.store.requestAuthorization(toShare: [], read: self.workoutTypes()) { [weak self] completed, error in
                 DispatchQueue.main.async {
@@ -202,7 +212,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                     self.queryWorkouts(window, call: call)
                 }
             }
-        } else { return }
+        }) else { return }
     }
 
     private func queryWorkouts(_ window: WorkoutWindow, call: CAPPluginCall) {

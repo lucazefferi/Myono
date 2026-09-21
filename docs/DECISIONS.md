@@ -11749,3 +11749,30 @@ legittima — una versione vecchia, una rete lenta, uno script bloccato — la p
 entrambe le risposte e lasciare che la migliore arrivi dopo.** Disegnarne una sola vuol dire fidarsi
 del segnale peggiore.
 
+## 2026-09-21 — La metà iOS del pilota non ha mai compilato
+
+Lanciando la build dell'APK si vede il resto della tavola: il job Android della CI era verde e
+quello iOS rosso, e lo era **da sempre**. `HybrxHealthPlugin.swift` non compila:
+
+```swift
+guard begin(call, message: "…") { [weak self] in …  } else { return }
+```
+
+Dentro alla condizione di un `guard` una trailing closure non si può scrivere: la graffa che apre il
+blocco e quella che apre l'`else` sono la stessa cosa per il parser, quindi Swift legge una chiamata
+senza l'argomento `confirmed:` e poi non riconosce più niente — *"missing argument for parameter
+'confirmed'"*, *"cannot find 'weak' in scope"*, *"expected expression"*. Due occorrenze, i passi e
+gli allenamenti. La chiusura passa per nome e il file torna a essere Swift.
+
+**Quello che vale la pena ricordare non è la sintassi.** Nessuna prova in questa repository poteva
+accorgersene: i test mobile sono JavaScript, quelli Java non sanno che esiste, e il Kotlin lo compila
+il job Android. L'unico posto al mondo che lo diceva era un job della CI su `macos-15`, e lo stava
+dicendo da giorni con nessuno a guardarlo. **Una metà di un progetto che nessuno compila non è
+scritta a metà: non è scritta.** Il gate non è "la CI esiste", è "la CI è verde", ed è la stessa
+distinzione fra una suite che gira e una suite che nessuno legge.
+
+Correzione non verificata qui, e va detto: su questa macchina non c'è né macOS né `swiftc`, quindi
+il controllo è aver ricontrollato le parentesi a mano e il job iOS della CI. È l'unico caso in cui
+questa sessione ha scritto codice senza vederlo eseguire — il resto del pilota iOS resta comunque
+dietro alle prove su dispositivo firmato che `docs/MOBILE.md` elenca.
+
