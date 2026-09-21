@@ -142,7 +142,7 @@ evidence of nothing and article 7(1) asks the controller to be able to demonstra
 4. `GET /api/health/steps` returns at most fourteen recent rows. `DELETE /api/health/steps` erases
    step imports and the current ticket.
 
-Steps stay on Connections and do not feed coach, readiness or training load.
+Steps are shown on Connections and, since 2026-09-21, as a tile beside the readiness ring on the home — the most recent imported day, with its source named and its date when it is not today. They are **shown** and nothing more: they do not feed the coach, readiness or training load, and they are never added to the training-spend figure beside them.
 
 ### Workouts
 

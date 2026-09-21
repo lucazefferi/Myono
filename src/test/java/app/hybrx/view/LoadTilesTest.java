@@ -102,8 +102,14 @@ class LoadTilesTest {
         assertThat(css).contains("@supports (grid-template-rows: subgrid)");
         assertThat(css).contains("grid-template-rows: subgrid;");
         assertThat(css).contains("grid-row: span 3;");
+        // Una per casella, non "due in tutto": il numero delle caselle e' cambiato il giorno che i
+        // passi dal telefono ne hanno aggiunta una, e un test che fissa un conteggio fallisce
+        // sull'aggiunta invece che sulla regola. La regola e' che la terza riga sia un elemento
+        // solo in OGNI casella, altrimenti le basi non si allineano.
+        int tiles = hero.split("class=\"tile\"", -1).length - 1;
         assertThat(hero.split("class=\"tile-foot\"", -1).length - 1)
-                .as("three rows each, so the third has to be one element in both tiles")
-                .isEqualTo(2);
+                .as("three rows each, so every tile carries exactly one foot")
+                .isEqualTo(tiles);
+        assertThat(tiles).as("and there are tiles to share the rows").isGreaterThanOrEqualTo(2);
     }
 }

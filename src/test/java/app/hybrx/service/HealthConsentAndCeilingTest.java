@@ -84,7 +84,7 @@ class HealthConsentAndCeilingTest {
     @DisplayName("i passi salvati lasciano dietro il momento in cui l'atleta ha acconsentito")
     void savingStepsRecordsTheConsent() {
         var repository = mock(HealthStepsRepository.class);
-        var service = new HealthStepsService(repository, consents);
+        var service = new HealthStepsService(repository, consents, true);
         var plan = HealthReadPlan.windows(ZoneId.of("UTC"), NOW);
         var day = new HealthStepsUpload.Day(plan.get(plan.size() - 1).date(), 4200);
 
@@ -99,7 +99,7 @@ class HealthConsentAndCeilingTest {
     @DisplayName("cancellare quello che e' stato importato ritira anche il consenso")
     void erasingWithdrawsTheConsent() {
         var repository = mock(HealthStepsRepository.class);
-        new HealthStepsService(repository, consents).delete(USER);
+        new HealthStepsService(repository, consents, true).delete(USER);
 
         verify(repository).deleteForUser(USER);
         verify(consents).revoke(USER, HealthConsentRepository.STEPS);

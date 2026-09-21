@@ -437,11 +437,16 @@
               And the constant was wrong for them. Their Garmin puts their basal at 2200-2300; the
               formula said 1789, a quarter under - which is what a formula that cannot see body
               composition does to a muscular person. Real daily expenditure also needs everything
-              they do away from training, and we have no step count, no all-day heart rate, no
-              biometrics at all.
+              they do away from training, and we have no all-day heart rate and no biometrics at
+              all.
 
               So: training only, which is the part we can honestly account for. Zero before the
               first session is true, and it moves the moment one lands.
+
+              Since 2026-09-21 there IS a step count, when the athlete imports one from their
+              phone - and it is the tile BESIDE this one, deliberately, not a term inside it. A
+              measured figure and an estimate added together stop being distinguishable, and this
+              one sits next to what they have eaten, where it reads as permission.
             */-->
             <div class="tile">
                 <span class="tile-label">
@@ -462,6 +467,36 @@
                          something to qualify - marking a zero as an estimate is noise. */-->
                     <span class="tile-flag" th:if="${energy.isApproximate()}"
                           th:text="#{dashboard.load.spendEstimated}">Estimate</span>
+                </span>
+            </div>
+
+            <!--/*
+              I passi, quando il telefono ne ha portati.
+
+              Chiesti sulla home dopo che stavano solo in Connessioni. Una casella e non una carta:
+              e' un numero, e i numeri di questa pagina stanno qui, accanto a quello che
+              l'allenamento e' costato. Non entra in quel conto e non entra nella prontezza - vedi
+              il commento sopra - e la sorgente e' scritta, perche' Salute Apple e Health Connect
+              restano due letture distinte e non si sommano mai.
+
+              La riga e' l'ultimo giorno importato, che non e' detto sia oggi: le letture le chiede
+              l'atleta, non un lavoro in background. Quando non e' oggi la casella lo dice con la
+              data, invece di far passare per oggi un numero di ieri.
+            */-->
+            <div class="tile" th:if="${todaySteps != null}">
+                <span class="tile-label">
+                    <span th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
+                    <span th:text="#{dashboard.steps}">Steps</span>
+                </span>
+                <span class="tile-value">
+                    <b data-countup th:text="${todaySteps.steps()}">8432</b>
+                    <em th:text="#{dashboard.steps.unit}">steps</em>
+                </span>
+                <span class="tile-foot">
+                    <span class="tile-hint" th:if="${todaySteps.date().equals(today)}"
+                          th:text="#{dashboard.steps.today}">today, from your phone</span>
+                    <span class="tile-hint" th:unless="${todaySteps.date().equals(today)}"
+                          th:text="#{dashboard.steps.on(${todaySteps.dayLabel()})}">on 20/09</span>
                 </span>
             </div>
         </div>

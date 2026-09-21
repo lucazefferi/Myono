@@ -53,6 +53,25 @@ public class HealthStepsRepository {
                         row.getInt("steps"), row.getTimestamp("observed_at").toInstant()), userId);
     }
 
+    /**
+     * The freshest day this athlete has, for the home.
+     *
+     * <p>One row, on the index the table was created with: the home is the page opened several
+     * times a day, and a figure on it that costs a scan is a figure that costs it for ever. Ordered
+     * by day and then by when it was read, so a day observed from two phones shows the reading the
+     * athlete asked for last - never a sum, which would count the same walk twice.
+     */
+    public java.util.Optional<HealthStepsView> latest(UUID userId) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, steps, observed_at
+                FROM health_daily_steps WHERE user_id = ?
+                ORDER BY day DESC, observed_at DESC LIMIT 1
+                """, (row, index) -> new HealthStepsView(row.getString("provider"),
+                        row.getObject("day", LocalDate.class), row.getString("time_zone"),
+                        row.getInt("steps"), row.getTimestamp("observed_at").toInstant()), userId)
+                .stream().findFirst();
+    }
+
     public void deleteForUser(UUID userId) {
         jdbc.update("DELETE FROM health_daily_steps WHERE user_id = ?", userId);
     }

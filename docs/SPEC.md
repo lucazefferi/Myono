@@ -659,6 +659,12 @@ informativo senza vendor lock-in.
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
 
+> **[v1.7bis] (2026-09-21)** I passi si vedono anche sulla home, in una casella accanto all'anello:
+> l'ultimo giorno importato, con la sorgente scritta e la data quando non è oggi. Sono **mostrati** e
+> nient'altro — non entrano nel coach, nella prontezza né nel carico, e non si sommano alla spesa
+> dell'allenamento che sta nella casella accanto. Una riga di database sull'indice della tabella,
+> solo a pilota acceso.
+
 > **[v1.7] (2026-09-21)** Tre regole che mancavano, e una cosa che il sito non diceva.
 > **Il consenso è registrato**: viaggia con ogni upload, il server rifiuta senza, e `health_consents`
 > (V91) tiene un atleta, un ambito e il momento — la casella nella pagina decideva se un bottone era

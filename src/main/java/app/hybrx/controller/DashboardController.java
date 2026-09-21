@@ -58,6 +58,7 @@ public class DashboardController {
     private final NextWorkoutService nextWorkout;
     private final PlannedSessionService planned;
     private final DailyEnergyService dailyEnergy;
+    private final app.hybrx.service.HealthStepsService healthSteps;
     private final DailyCheckInService checkIns;
     private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
@@ -97,6 +98,7 @@ public class DashboardController {
             NextWorkoutService nextWorkout,
             PlannedSessionService planned,
             DailyEnergyService dailyEnergy,
+            app.hybrx.service.HealthStepsService healthSteps,
             DailyCheckInService checkIns,
             LastSessionsService lastSessions,
             DashboardCommentService boxComments,
@@ -116,6 +118,7 @@ public class DashboardController {
         this.nextWorkout = nextWorkout;
         this.planned = planned;
         this.dailyEnergy = dailyEnergy;
+        this.healthSteps = healthSteps;
         this.checkIns = checkIns;
         this.lastSessions = lastSessions;
         this.boxComments = boxComments;
@@ -341,6 +344,13 @@ public class DashboardController {
         DailyEnergy energy = dailyEnergy.today(
                 user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null);
         model.addAttribute("energy", energy);
+        // I passi dal telefono, quando ce ne sono: una riga sola, dall'indice con cui la tabella
+        // e' nata. Stanno accanto a "bruciato allenandoti" e non dentro: la spesa della giornata
+        // resta quello che l'allenamento e' costato, e i passi restano quello che la giornata ha
+        // avuto fuori. Sommarli sarebbe una stima, e una stima messa dove c'era un numero misurato
+        // non si distingue piu' da lui. Vuoto quando il pilota e' spento o quando non ne sono stati
+        // importati - e allora la casella non c'e', invece di esserci vuota.
+        model.addAttribute("todaySteps", healthSteps.latest(user.id()).orElse(null));
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same

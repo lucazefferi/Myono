@@ -17,7 +17,7 @@ class HealthStepsServiceTest {
     void rejectsRepeatedOrUnrequestedDaysBeforeWritingAnyData() {
         var repository = mock(HealthStepsRepository.class);
         var consents = mock(HealthConsentRepository.class);
-        var service = new HealthStepsService(repository, consents);
+        var service = new HealthStepsService(repository, consents, true);
         var now = Instant.parse("2026-09-15T12:00:00Z");
         var plan = HealthReadPlan.windows(ZoneId.of("UTC"), now);
         var day = new HealthStepsUpload.Day(LocalDate.of(2026, 9, 15), 100);

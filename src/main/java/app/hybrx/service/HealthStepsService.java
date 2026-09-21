@@ -21,10 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class HealthStepsService {
     private final HealthStepsRepository repository;
     private final HealthConsentRepository consents;
+    private final boolean enabled;
 
-    public HealthStepsService(HealthStepsRepository repository, HealthConsentRepository consents) {
+    public HealthStepsService(HealthStepsRepository repository, HealthConsentRepository consents,
+            @org.springframework.beans.factory.annotation.Value("${app.health.enabled:false}")
+            boolean enabled) {
         this.repository = repository;
         this.consents = consents;
+        this.enabled = enabled;
     }
 
     @Transactional
@@ -47,6 +51,18 @@ public class HealthStepsService {
 
     @Transactional(readOnly = true)
     public List<HealthStepsView> recent(UUID userId) { return repository.recent(userId); }
+
+    /**
+     * The last day of steps this athlete imported, for the home page.
+     *
+     * <p>The flag is read here rather than by each caller: the home and the importer's refresh both
+     * draw the same tile, and a switch consulted in two places is a switch that ends up meaning two
+     * things. Empty when the pilot is off, which makes the tile disappear rather than appear empty.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<HealthStepsView> latest(UUID userId) {
+        return enabled ? repository.latest(userId) : java.util.Optional.empty();
+    }
 
     /** Erasing the imports withdraws the consent with them: one button, both meanings. */
     @Transactional

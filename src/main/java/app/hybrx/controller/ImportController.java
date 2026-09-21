@@ -51,6 +51,7 @@ public class ImportController {
     private final long uploadsPerHour;
     private final CurrentAthlete athlete;
     private final DailyEnergyService dailyEnergy;
+    private final app.hybrx.service.HealthStepsService healthSteps;
     private final DashboardCommentService boxComments;
 
     public ImportController(
@@ -61,6 +62,7 @@ public class ImportController {
             RateLimiter rateLimiter,
             CurrentAthlete athlete,
             DailyEnergyService dailyEnergy,
+            app.hybrx.service.HealthStepsService healthSteps,
             DashboardCommentService boxComments,
             @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
         this.uploadService = uploadService;
@@ -71,6 +73,7 @@ public class ImportController {
         this.uploadsPerHour = uploadsPerHour;
         this.athlete = athlete;
         this.dailyEnergy = dailyEnergy;
+        this.healthSteps = healthSteps;
         this.boxComments = boxComments;
     }
 
@@ -177,6 +180,10 @@ public class ImportController {
             // at the exact moment an import made it wrong.
             model.addAttribute("energy", dailyEnergy.today(
                     user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null));
+            // E i passi, per la ragione scritta due righe sopra: un attributo che il frammento
+            // legge e che una sola delle due strade prepara e' una casella che sparisce quando
+            // l'importazione scambia l'anello - il difetto che questo commento descrive gia'.
+            model.addAttribute("todaySteps", healthSteps.latest(user.id()).orElse(null));
             model.addAttribute("boxComments", boxComments.stored(user.id()));
             // The import just changed the figures the advice was written about, so LOAD comes back
             // on this list and the swapped-in fragment asks for a rewrite itself - which is the

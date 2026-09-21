@@ -11749,6 +11749,41 @@ legittima — una versione vecchia, una rete lenta, uno script bloccato — la p
 entrambe le risposte e lasciare che la migliore arrivi dopo.** Disegnarne una sola vuol dire fidarsi
 del segnale peggiore.
 
+## 2026-09-21 — I passi anche sulla home, accanto alla spesa e non dentro
+
+Stavano in un posto solo, la carta in Connessioni, ed era una scelta scritta in tre documenti:
+*«i passi non modificano la prontezza all'allenamento»*. Chiesti anche sulla home.
+
+**Una casella, non una carta.** È un numero, e i numeri di quella pagina stanno nell'anello con le
+altre due caselle — quella del carico settimanale e quella di cosa è costato allenarsi oggi. Una
+carta in più su una home che poche ore fa ne ha persa mezza sarebbe stata una contraddizione.
+
+**Accanto a «bruciato allenandoti», mai dentro.** Il commento di quella casella diceva che una spesa
+giornaliera vera richiede anche tutto quello che si fa fuori dall'allenamento, *«e non abbiamo un
+conteggio dei passi»* — adesso ce l'abbiamo, e la tentazione è sommarlo. Non si fa: quella casella
+sta accanto a quanto l'atleta ha mangiato e si legge come permesso, e un numero misurato sommato a
+una stima smette di distinguersi da lei. Il commento è stato aggiornato perché diceva una cosa non
+più vera.
+
+**L'ultimo giorno importato, non «oggi».** Le letture le chiede l'atleta, quindi il giorno più
+recente può essere ieri: quando non è oggi la casella lo dice con la data invece di far passare per
+odierno un numero vecchio. E la sorgente è scritta, perché Salute Apple e Health Connect restano due
+letture distinte — se lo stesso giorno ne ha due si mostra quella letta per ultima, mai la somma,
+che conterebbe la stessa camminata due volte.
+
+**Una riga sola di database**, sull'indice con cui la tabella è nata, e solo quando il pilota è
+acceso — il flag lo legge il servizio, non i due controller, perché un interruttore consultato in
+due posti finisce per voler dire due cose. Ed è preparato da **entrambe** le strade che disegnano
+l'anello: la home e il rinfresco dell'importatore. Il commento dell'importatore descriveva già
+questo difetto per gli altri attributi, ed era lì da leggere.
+
+**Due prove di casa hanno preso me.** `TemplateTimeZoneTest` ha rifiutato `#temporals.format` sulla
+data — la mia era una `LocalDate` e sarebbe sopravvissuta, ma la regola non guarda il tipo e ha
+ragione: la formattazione sta nella vista, come in `PlannedSessionView`. E `LoadTilesTest` fissava
+*«due `tile-foot`»* per dire *«tre righe per casella»*: è la trappola scritta in `CLAUDE.md` — un
+test che fissa un conteggio fallisce sull'aggiunta invece che sulla regola. Adesso dice la regola:
+un piede per ogni casella, quante che siano.
+
 ## 2026-09-21 — La scheda di oggi è nominata una volta sola
 
 Seguito della carta ridotta a collegamenti, chiesto con una croce sulla riga e una freccia che la
