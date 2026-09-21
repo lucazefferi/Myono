@@ -3,9 +3,11 @@ package app.hybrx.dto;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import app.hybrx.util.SmoothPath;
 
@@ -46,6 +48,44 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
         public String dayLabel(Locale locale) {
             return DateTimeFormatter.ofPattern("d MMM", locale).format(day);
         }
+    }
+
+    /**
+     * L'andamento costruito dalle serie spuntate, una per seduta: la serie più pesante di ognuna.
+     *
+     * <p><b>Per seduta, e non per giorno.</b> Raggruppava per data solare, e due sedute nello
+     * stesso giorno diventavano un punto solo: chi ne faceva due — <i>"ho fatto due sedute, nella
+     * seconda ho aumentato i carichi ma non vedo nulla in trend carichi"</i> — si sentiva dire che
+     * ne servono almeno due. Due le aveva fatte; era il conto a vederne una. E le altre due viste
+     * sullo stesso dato, la miniatura nella carta e il grafico della scheda, raggruppano
+     * {@code BY s.startedAt} nel database, cioè per seduta: il foglio era l'unico che contava in un
+     * altro modo, e i tre non potevano che dire cose diverse.
+     *
+     * <p>Il giorno resta l'etichetta, perché è quello che si legge su un asse. Due sedute dello
+     * stesso giorno portano la stessa data due volte, e va bene: quello che le distingue è il
+     * carico, che è la cosa di cui parla il foglio.
+     *
+     * @param keep quante sedute tenere, dalla più recente all'indietro
+     */
+    public static LoadTrendView fromSets(String exerciseName, List<LoadSet> rows,
+            ZoneId zone, int keep) {
+        java.util.Map<UUID, LoadSet> heaviest =
+                new java.util.LinkedHashMap<>();
+        for (LoadSet row : rows) {
+            LoadSet held = heaviest.get(row.sessionId());
+            if (held == null || row.kg().compareTo(held.kg()) > 0) {
+                heaviest.put(row.sessionId(), row);
+            }
+        }
+        List<Session> sessions = heaviest.values().stream()
+                // Dal database arrivano dalla più recente: il grafico legge dall'inizio, e la
+                // finestra si taglia dalla parte vecchia.
+                .sorted(java.util.Comparator.comparing(LoadSet::when))
+                .skip(Math.max(0, heaviest.size() - keep))
+                .map(row -> new Session(LocalDate.ofInstant(row.when(), zone),
+                        row.kg(), row.reps()))
+                .toList();
+        return new LoadTrendView(exerciseName, sessions);
     }
 
     /** Una riga dell'asse: dove cade e che carico segna. */

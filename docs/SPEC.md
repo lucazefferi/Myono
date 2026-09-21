@@ -468,6 +468,14 @@ informativo senza vendor lock-in.
   monotone, mai spezzate: *"tutti i grafici periodizzati in app devono avere andamento tangenziale
   curvo"*, e monotone perché una curva qualunque disegnerebbe fra due carichi un carico mai
   sollevato.
+  > **[v1.6] (2026-09-21)** «Il conto è uno solo» qui sopra **non era vero**: il foglio raggruppava
+  > le serie per **data solare** e le altre due viste per **seduta**, quindi due allenamenti nello
+  > stesso giorno erano due punti nella miniatura e uno solo nel foglio — che rispondeva *«servono
+  > almeno due sedute»* a chi ne aveva appena finite due. Adesso la chiave è la seduta ovunque
+  > (`LoadSet` porta il suo id) e il raggruppamento sta in `LoadTrendView.fromSets`, accanto alla
+  > vista che costruisce. Il giorno resta l'etichetta, quindi due sedute dello stesso giorno portano
+  > la stessa data due volte: a distinguerle è il carico.
+
 - **[v1.5] (2026-09-25) «Termina allenamento» ed «elimina» sono fissi sopra la barra rapida**
   mentre la seduta è aperta, e non più in fondo alla pagina: *"è possibile bloccare questi due tasti
   appena sopra alla barra, in modo che anche scorrendo rimangano sempre a vista?"*. I due non hanno

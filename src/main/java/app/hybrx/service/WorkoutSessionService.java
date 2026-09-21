@@ -624,25 +624,17 @@ public class WorkoutSessionService {
                 });
     }
 
-    /** Le sedute di un esercizio che la scheda nomina, con la serie più pesante di ognuna. */
+    /**
+     * Le sedute di un esercizio che la scheda nomina, con la serie più pesante di ognuna.
+     *
+     * <p>Il raggruppamento sta in {@link LoadTrendView#fromSets}, con il perché: qui c'era una
+     * mappa per data solare, e due sedute nello stesso giorno diventavano un punto solo.
+     */
     private LoadTrendView conStorico(UUID userId, UUID planExerciseId, String nome) {
-        java.time.ZoneId zone = clock.zoneOf(userId);
-        Map<java.time.LocalDate, LoadSet> piuPesante = new java.util.LinkedHashMap<>();
-        for (LoadSet riga : sessions.loadHistoryOfExercise(userId,
-                planExerciseId, PageRequest.of(0, TREND_ROWS))) {
-            java.time.LocalDate giorno = java.time.LocalDate.ofInstant(riga.when(), zone);
-            LoadSet tenuta = piuPesante.get(giorno);
-            if (tenuta == null || riga.kg().compareTo(tenuta.kg()) > 0) {
-                piuPesante.put(giorno, riga);
-            }
-        }
-        List<LoadTrendView.Session> sedute = piuPesante.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .skip(Math.max(0, piuPesante.size() - TREND_SESSIONS))
-                .map(voce -> new LoadTrendView.Session(voce.getKey(),
-                        voce.getValue().kg(), voce.getValue().reps()))
-                .toList();
-        return new LoadTrendView(nome, sedute);
+        return LoadTrendView.fromSets(nome,
+                sessions.loadHistoryOfExercise(userId, planExerciseId,
+                        PageRequest.of(0, TREND_ROWS)),
+                clock.zoneOf(userId), TREND_SESSIONS);
     }
 
     /**

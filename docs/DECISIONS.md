@@ -12341,3 +12341,39 @@ test va rosso nominandolo: visto fallire prima di essere tenuto.
 **Non verificato qui:** che con il permesso dichiarato Health Connect lo conceda davvero, e che le
 notti arrivino. Si vede solo su un telefono, con un APK nuovo — quello installato adesso non dichiara
 `READ_SLEEP` e per il sonno continuerà a non funzionare comunque lo si prema.
+
+## 2026-09-21 — Due sedute nello stesso giorno erano un punto solo
+
+*«Ho fatto due sedute, nella seconda ho aumentato i carichi ma non vedo nulla in trend carichi.»*
+Il foglio rispondeva *«servono almeno due sedute con un carico segnato»* a chi ne aveva appena fatte
+due, con i carichi segnati, e le aveva pure finite tutte e due.
+
+**Il conto raggruppava per data solare.** `conStorico` teneva una mappa per `LocalDate` e ci metteva
+la serie più pesante del giorno: due sedute dello stesso giorno finivano nello stesso mucchio e
+diventavano un punto. Con un punto solo non c'è un andamento — la soglia è giusta, è il conto che
+vedeva una seduta dove ce n'erano due.
+
+Quello che lo rende un difetto e non una scelta è che **le altre due viste sullo stesso dato
+contano già per seduta**: la miniatura nella carta dell'esercizio e il grafico della scheda leggono
+`loadTrendOfPlan`, che nel database fa `GROUP BY e.planExerciseId, s.startedAt`. Il foglio era
+l'unico a contare in un altro modo, quindi i tre non potevano che dire cose diverse sullo stesso
+esercizio — e il foglio, che è quello con le ripetizioni e il dettaglio, era quello sbagliato.
+
+Adesso la chiave è la seduta, per id e non per istante: `LoadSet` porta anche
+`sessionId`, e il raggruppamento sta in `LoadTrendView.fromSets`, cioè accanto alla vista che
+costruisce invece che dentro al servizio. Il giorno resta l'etichetta, perché è quello che si legge
+su un asse; **due sedute dello stesso giorno portano la stessa data due volte**, e va bene così: a
+distinguerle è il carico, che è la cosa di cui parla il foglio. Metterci anche l'ora sarebbe
+precisione comprata dove nessuno l'ha chiesta.
+
+Il raggruppamento era dentro al servizio e quindi raggiungibile solo con un database — cioè, qui,
+non raggiungibile: tutto quello che apre un database è `@RequiresDocker` e si salta da solo. Spostato
+nel DTO si prova con quattro righe finte e nessuna infrastruttura, ed è il motivo per cui è stato
+spostato. Rimesso il raggruppamento per giorno, il test va rosso sulla frase esatta del difetto:
+visto fallire prima di essere tenuto.
+
+**Come è stato trovato:** dai log HTTP di produzione, non indovinando. Alle 14:30:37 un `execute`
+della scheda, quattro salvataggi, `finish` alle 14:31:05; alle 14:31:19 un secondo `execute`, un
+`raise/confirm`, altri salvataggi, `finish` alle 14:31:37; e alle 14:31:47 il `GET .../trend` che ha
+prodotto lo screenshot. Due sedute, tutte e due finite, tutte e due dentro allo stesso minuto — cioè
+esattamente il caso che il raggruppamento per giorno non sapeva contare.

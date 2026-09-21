@@ -121,7 +121,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * il servizio su queste righe. Sono poche e limitate dalla finestra.
      */
     @Query("""
-            SELECT new app.hybrx.dto.LoadSet(s.startedAt, l.weightKg, l.reps)
+            SELECT new app.hybrx.dto.LoadSet(s.id, s.startedAt, l.weightKg, l.reps)
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
               JOIN e.session s

@@ -31,6 +31,68 @@ class LoadTrendViewTest {
         return new LoadTrendView("Panca piana", sedute);
     }
 
+    /**
+     * Due sedute nello stesso giorno sono due sedute.
+     *
+     * <p>Scritto dopo che non lo erano: <i>"ho fatto due sedute, nella seconda ho aumentato i
+     * carichi ma non vedo nulla in trend carichi"</i>. Il conto raggruppava per data solare, le due
+     * sedute finivano nello stesso mucchio e il foglio diceva che ne servono almeno due — a chi ne
+     * aveva appena fatte due. E le altre due viste sullo stesso dato, la miniatura nella carta e il
+     * grafico della scheda, raggruppano per seduta nel database: il foglio era l'unico a contare in
+     * un altro modo.
+     *
+     * <p>Il resto dell'invariante nello stesso test, perche' e' un pezzo solo: di ogni seduta si
+     * tiene <b>la serie piu' pesante</b> con le sue ripetizioni, e l'ordine e' cronologico anche se
+     * dal database le righe arrivano dalla piu' recente.
+     */
+    @Test
+    @DisplayName("due sedute nello stesso giorno sono due punti, non uno")
+    void twoSessionsInOneDayAreTwoSessions() {
+        java.time.Instant mattina = java.time.Instant.parse("2026-09-21T08:00:00Z");
+        java.time.Instant pomeriggio = java.time.Instant.parse("2026-09-21T16:00:00Z");
+        java.util.UUID prima = java.util.UUID.randomUUID();
+        java.util.UUID seconda = java.util.UUID.randomUUID();
+
+        // Dalla piu' recente, come le manda il database, e con piu' serie per seduta.
+        LoadTrendView trend = LoadTrendView.fromSets("Panca piana", List.of(
+                new LoadSet(seconda, pomeriggio, new BigDecimal("80.00"), "4"),
+                new LoadSet(seconda, pomeriggio, new BigDecimal("75.00"), "6"),
+                new LoadSet(prima, mattina, new BigDecimal("72.50"), "4"),
+                new LoadSet(prima, mattina, new BigDecimal("62.50"), "10")),
+                java.time.ZoneId.of("Europe/Rome"), 8);
+
+        assertThat(trend.hasTrend())
+                .as("due sedute nello stesso giorno: il foglio ha un andamento da disegnare")
+                .isTrue();
+        assertThat(trend.sessions()).hasSize(2);
+        assertThat(trend.first().kg()).as("la serie piu' pesante della prima").isEqualByComparingTo("72.50");
+        assertThat(trend.first().reps()).as("con le ripetizioni di quella serie").isEqualTo("4");
+        assertThat(trend.latest().kg()).as("e quella della seconda, che viene dopo").isEqualByComparingTo("80.00");
+        assertThat(trend.deltaLabel(Locale.ITALIAN)).isEqualTo("+7,5");
+        assertThat(trend.first().dayLabel(Locale.ITALIAN))
+                .as("stesso giorno, e l'etichetta lo dice due volte: a distinguerle e' il carico")
+                .isEqualTo(trend.latest().dayLabel(Locale.ITALIAN));
+    }
+
+    /** E la finestra si taglia dalla parte vecchia: le ultime, non le prime. */
+    @Test
+    @DisplayName("oltre la finestra si tengono le sedute piu' recenti")
+    void theWindowKeepsTheRecentOnes() {
+        List<LoadSet> righe = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            righe.add(new LoadSet(java.util.UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-01T08:00:00Z").plusSeconds(i * 86400L),
+                    new BigDecimal(String.valueOf(60 + i)), "8"));
+        }
+
+        LoadTrendView trend = LoadTrendView.fromSets("Panca piana", righe,
+                java.time.ZoneId.of("Europe/Rome"), 3);
+
+        assertThat(trend.sessions()).hasSize(3);
+        assertThat(trend.first().kg()).isEqualByComparingTo("62");
+        assertThat(trend.latest().kg()).isEqualByComparingTo("64");
+    }
+
     @Test
     @DisplayName("sotto due sedute non c'e' un andamento da disegnare")
     void oneSessionIsNotATrend() {
