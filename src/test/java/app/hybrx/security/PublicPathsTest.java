@@ -58,13 +58,22 @@ class PublicPathsTest {
      * <p>Two entries were added with the installable-app work and this list was not: it is the test
      * doing its job. Both are things a browser has to be able to read before there is anyone to
      * authenticate, and neither says anything about an athlete.
+     *
+     * <p>Two more came with the native container, and they are the same kind of thing again:
+     * {@code /.well-known/assetlinks.json} and {@code /apple-app-site-association} are what Android
+     * and iOS fetch — without credentials, by specification — to decide whether an https link to
+     * this site may be opened by the installed app instead of by the browser. They carry a package
+     * name, a team id and a certificate fingerprint, all of which are printed on any copy of the
+     * app, and they are what stops a custom scheme any application can register from being the way
+     * the Strava authorization comes back. Both answer 404 until there is a signed build to name.
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
             "/webhooks/strava",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**");
+            "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
+            "/.well-known/assetlinks.json", "/apple-app-site-association");
 
     @Test
     @DisplayName("nothing is public that is not on the list")

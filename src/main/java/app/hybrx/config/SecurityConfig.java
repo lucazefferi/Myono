@@ -214,7 +214,13 @@ public class SecurityConfig {
                                 // rimandato a /login, e il browser scartava dell'HTML consegnato al
                                 // posto di un'immagine. Lo stesso guaio dei caratteri e di /img/**
                                 // qui sopra, sulla riga accanto a "/favicon.ico".
-                                "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**")
+                                "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
+                                // The two app-association files. A phone fetches them before
+                                // anybody has signed in - that is the whole point of them - and
+                                // they carry only what is printed on any copy of the app: a
+                                // package name, a team id, a certificate fingerprint. See
+                                // AppAssociationController.
+                                "/.well-known/assetlinks.json", "/apple-app-site-association")
                         .permitAll()
                         .anyRequest().authenticated())
                 // Strava cannot know our session CSRF token. This exception is deliberately

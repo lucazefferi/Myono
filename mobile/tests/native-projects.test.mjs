@@ -16,6 +16,16 @@ test('generated iOS project contains root-level read consent and entitlements fo
     const entitlements = plist.parse(readFileSync('ios/App/App/App.entitlements', 'utf8'));
     assert.equal(entitlements['com.apple.developer.healthkit'], true);
     assert.equal(entitlements['com.apple.developer.healthkit.background-delivery'], undefined);
+    // Apple refuses a submission without a privacy manifest, and a manifest the project does not
+    // bundle is a file nobody reads - so both halves are checked, the content and the membership.
+    const privacy = plist.parse(readFileSync('ios/App/App/PrivacyInfo.xcprivacy', 'utf8'));
+    assert.equal(privacy.NSPrivacyTracking, false);
+    assert.deepEqual(privacy.NSPrivacyCollectedDataTypes.map(t => t.NSPrivacyCollectedDataType),
+      ['NSPrivacyCollectedDataTypeHealth', 'NSPrivacyCollectedDataTypeFitness']);
+    assert.ok(privacy.NSPrivacyCollectedDataTypes.every(t => t.NSPrivacyCollectedDataTypeTracking === false));
+    const pbx = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    assert.match(pbx, /PrivacyInfo\.xcprivacy in Resources/);
+    assert.equal(info.ITSAppUsesNonExemptEncryption, false);
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((project.match(/CODE_SIGN_ENTITLEMENTS = App\/App.entitlements/g) || []).length, 2);
   });
@@ -35,6 +45,12 @@ test('generated Android application cannot back up the session or allow cleartex
       'READ_STEPS_CADENCE', 'READ_CYCLING_PEDALING_CADENCE', 'READ_ELEVATION_GAINED',
       'READ_ACTIVE_CALORIES_BURNED']) assert.match(pluginManifest, new RegExp(permission));
     assert.doesNotMatch(pluginManifest, /READ_EXERCISE_ROUTES/);
+    // The release build must not be able to go out signed with the debug key every Android SDK
+    // ships, and it must not carry Capacitor's placeholder version either.
+    const gradle = readFileSync('android/app/build.gradle', 'utf8');
+    assert.match(gradle, /signingConfig System\.getenv\("HYBRX_KEYSTORE_PATH"\)/);
+    assert.match(gradle, /storeFile file\(store\)/);
+    assert.doesNotMatch(gradle, /versionName "1\.0"/);
     const plugins = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8'));
     assert.deepEqual(plugins.map(p => p.classpath), [
       'com.capacitorjs.plugins.app.AppPlugin',

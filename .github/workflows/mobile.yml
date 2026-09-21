@@ -48,11 +48,16 @@ jobs:
       - name: Android compile and lint
         if: matrix.platform == 'android'
         run: cd android && ./gradlew :app:assembleDebug :app:lintDebug --no-daemon
-      - name: Upload Android debug APK
+      # A build check, not a release. A debug APK is debuggable - its WebView storage, session
+      # cookie included, can be read over ADB - and it is signed with the keystore every Android
+      # SDK ships, so it can never be upgraded by a store build. The name says so, because an
+      # artifact called "hybrx-android-debug" is one somebody eventually sends to a tester.
+      # Release builds are signed from HYBRX_KEYSTORE_* and are made deliberately: docs/MOBILE.md.
+      - name: Upload Android debug APK (build check only, never for distribution)
         if: matrix.platform == 'android'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: hybrx-android-debug
+          name: hybrx-android-debug-not-for-distribution
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
