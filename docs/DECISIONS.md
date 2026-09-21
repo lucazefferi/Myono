@@ -12511,3 +12511,45 @@ dicendo *«la faccia (--surface-2) deve staccarsi dal fondo»* — cioè il dife
 
 Ma i numeri giusti li ha decisi il rendering, non il test: due giri, in tema scuro e in tema chiaro,
 perché è una regola che si verifica solo guardandola.
+
+## 2026-09-21 — Un pacchetto iOS non firmato, e la correzione di una cosa che avevo detto sbagliata
+
+*«Riesci a mandarmi la build per iOS?»* → *«Mi serve solo per test»* → *«Non devo mettere su
+store»* → *«Non ci credo che serve per forza un Mac»* → *«Per ora non voglio pagare»* →
+*«Proviamo side»*.
+
+**La cosa detta sbagliata, prima di tutto.** Avevo risposto *«senza un Mac non c'è modo»*. È falso,
+e in un modo che avrei dovuto vedere: serve macOS **da qualche parte nella catena**, non una
+macchina di proprietà — e questo repository un Mac lo affitta già a ogni esecuzione, il runner
+`macos-15` su cui gira il job iOS. Anche il materiale di firma si produce senza: la CSR con
+`openssl`, il resto dal portale web. Quello che davvero non si aggira è **la firma di Apple**, che è
+una regola di Apple e non un limite tecnico.
+
+**Quindi il workflow produce un `.ipa` non firmato.** Compilato per il dispositivo — non per il
+simulatore, che è quello che c'era e che non gira su nessun telefono perché è un'altra architettura
+— impacchettato in un `Payload/` dentro a uno zip, e pubblicato sulla release fissa `ios-unsigned`.
+Non firmato **è il punto e non una mancanza**: lo rifirma chi lo installa, sul proprio computer, con
+un Apple ID gratuito, e l'app dura sette giorni.
+
+Come l'APK Android, si pubblica **solo su `workflow_dispatch`**: una pull request non sostituisce il
+pacchetto che qualcuno sta provando in quel momento. Il test lo ricava dai passi che cominciano per
+`Publish` invece di elencarli, così un passo aggiunto domani senza quella condizione lo fa fallire
+invece di sfuggirgli — e non conta quanti sono, perché un conto fissato si rompe proprio sul
+cambiamento che dovrebbe lasciar passare.
+
+**L'attesa su HealthKit, scritta come attesa.** Le capability di un "personal team" gratuito sono un
+sottoinsieme e il permesso salute non è fra quelle: `App.entitlements` chiede
+`com.apple.developer.healthkit`, un profilo gratuito non lo concede, e lo strumento di firma quasi
+certamente lo toglie per riuscire a firmare. L'app dovrebbe installarsi con la carta salute che dice
+«dati non disponibili su questo dispositivo». **Non è un fatto misurato**: nessuno l'ha eseguito. Se
+va diversamente va scritto qui, perché cambierebbe quello che `docs/MOBILE.md` dice al prossimo.
+
+**E la strada che non costa niente resta un'altra**, ed è quella giusta per quasi tutto: aggiungere
+il sito alla schermata Home. Il manifest dichiara già `display: standalone` e i tre meta
+`apple-mobile-web-app-*` sono su ogni pagina, quindi si apre a schermo pieno con la sua icona. Tutto
+funziona tranne il ponte salute, che in Safari non esiste — e la carta lo dice invece di lasciare un
+bottone morto. Il sideload serve a provare **il contenitore**, che è una cosa più stretta.
+
+Il gate iOS vero resta aperto e la sua condizione non cambia: il lettore del sonno HealthKit l'ha
+visto solo un compilatore, e per chiuderlo servono un iPhone **e** il Developer Program, non l'uno
+senza l'altro.

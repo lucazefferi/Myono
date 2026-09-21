@@ -110,6 +110,47 @@ binary before each submission: it changes when a plugin is added. `ITSAppUsesNon
 is declared false in `Info.plist` so the export-compliance question is answered once, in code,
 rather than by hand at every upload.
 
+## Testing on an iPhone without paying Apple
+
+There is no iOS equivalent of the debug APK: **every app that runs on an iPhone is signed**, and
+only Apple issues the certificate. That is a policy wall, not a technical one, and it has exactly
+two ways around it.
+
+**The free one, for everything except Apple Health: add the site to the Home screen.** Safari →
+`www.hybrx.it` → Share → *Add to Home Screen*. The manifest declares `display: standalone` and the
+three `apple-mobile-web-app-*` meta tags are on every page, so it opens full screen with its own
+icon and starts at `/dashboard`. Everything works except the health bridge, which does not exist in
+Safari — and the card says *available in the app* rather than leaving a dead button. **For most
+testing this is the answer**, and it costs nothing and expires never.
+
+**The free one for the container itself: sideload an unsigned package.** Run the mobile workflow
+manually and it publishes `hybrx-unsigned-needs-your-own-signature.ipa` to the fixed `ios-unsigned`
+prerelease, built for the device with `CODE_SIGNING_ALLOWED=NO`. As it stands it installs nowhere:
+it has to be re-signed on your own computer with a free Apple ID.
+
+1. Download the `.ipa` on a Windows or Linux machine (the repository is private, so you need to be
+   signed in to GitHub).
+2. Install **Sideloadly** or **AltStore**. Both run on Windows; both sign with a free Apple ID.
+3. Connect the iPhone by cable, drop the `.ipa` in, enter the Apple ID. The app installs.
+4. On the phone, *Settings → General → VPN & Device Management*, and trust the developer.
+5. **It lasts seven days.** A free personal team's provisioning profile expires; re-sign to renew.
+
+**Expect HealthKit not to work on that route, and here is why.** The capabilities a free personal
+team can request are a subset, and the health entitlement is not in it — the App ID in
+`App.entitlements` asks for `com.apple.developer.healthkit`, and a free profile cannot grant it.
+The tool will most likely strip the entitlement to sign at all, and the app will install with the
+health card reporting that data is unavailable on this device. **This is an expectation, not a
+measured fact**: nobody here has run it. If it turns out otherwise, say so in `docs/DECISIONS.md`,
+because it would change what this section tells the next person.
+
+**What actually closes the iOS gate is the Developer Program** (99 €/year): a real certificate, a
+profile with HealthKit enabled, and TestFlight — which is not the App Store, just an emailed
+invitation. The signing material can be produced **without owning a Mac**: generate the CSR with
+`openssl`, upload it in the browser at developer.apple.com, convert the resulting `.cer` to a
+`.p12`, and let the workflow's `macos-15` runner do `xcodebuild archive` and `-exportArchive`. The
+runner is the Mac. No signing credential belongs in this repository — they go in GitHub secrets, by
+the rule in the section above.
+
 ## Verified links, instead of a scheme anybody can claim
 
 Strava's authorization returns to `hybrx://<host>/connections/strava/callback`. A custom scheme is

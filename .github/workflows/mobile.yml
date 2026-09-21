@@ -106,3 +106,61 @@ jobs:
       - name: iOS simulator compile
         if: matrix.platform == 'ios'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
+      # ---------- il pacchetto non firmato, per il sideload ----------
+      #
+      # Quello sopra compila per il SIMULATORE: prova che il codice Swift sta in piedi, e non
+      # produce niente che giri su un telefono - e' compilato per un'altra architettura. Questo
+      # compila per il dispositivo e impacchetta, senza firmare.
+      #
+      # NON FIRMATO E' IL PUNTO, non una mancanza: firmarlo richiederebbe un certificato Apple,
+      # cioe' i 99 euro l'anno del Developer Program. Un .ipa non firmato non si installa da solo -
+      # lo rifirma Sideloadly (o AltStore) sul PC dell'atleta con il suo Apple ID gratuito, e
+      # l'app dura sette giorni prima di dover essere rinfrescata. La procedura e' in
+      # docs/MOBILE.md.
+      #
+      # ATTESA ONESTA: con un Apple ID gratuito il permesso HealthKit quasi certamente NON viene
+      # concesso - le capability dei "personal team" sono un sottoinsieme, e il permesso salute non
+      # e' fra quelle. L'app dovrebbe installarsi lo stesso, e la carta salute dire che i dati non
+      # sono disponibili su questo dispositivo. Serve a provare tutto il resto su un iPhone vero,
+      # che e' piu' di quanto si possa fare adesso.
+      - name: iOS device build, unsigned
+        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+      # Un .ipa e' uno zip con dentro una cartella Payload e l'app: niente di piu'.
+      - name: Package the unsigned .ipa
+        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch'
+        run: |
+          app=$(find "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphoneos" \
+                -maxdepth 1 -name '*.app' | head -1)
+          test -n "$app" || { echo "nessuna .app compilata"; exit 1; }
+          rm -rf "$RUNNER_TEMP/Payload" && mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$app" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP" && zip -qry hybrx-unsigned-needs-your-own-signature.ipa Payload
+      - name: Publish the unsigned .ipa to its fixed release
+        if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-unsigned --cleanup-tag --yes || true
+          gh release create ios-unsigned \
+            "$RUNNER_TEMP/hybrx-unsigned-needs-your-own-signature.ipa" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Pilota iOS (non firmato) - $(echo "$GITHUB_SHA" | cut -c1-7)" \
+            --notes "Pacchetto NON FIRMATO. Cosi' com'e' non si installa su nessun iPhone.
+
+          Va rifirmato sul proprio computer con Sideloadly o AltStore e un Apple ID gratuito;
+          l'app dura sette giorni e poi va rinfrescata. La procedura sta in docs/MOBILE.md.
+
+          Con un Apple ID gratuito il permesso HealthKit quasi certamente non viene concesso:
+          l'app dovrebbe installarsi e la carta salute dire che i dati non sono disponibili su
+          questo dispositivo. Serve a provare tutto il resto su un iPhone vero.
+
+          Commit: $GITHUB_SHA"

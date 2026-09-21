@@ -96,3 +96,36 @@ test('every read permission the plugin asks for is declared in its manifest', ()
   // invasivo, e sta qui perché è un'assenza, che è la cosa che nessun altro controllo vede.
   assert.doesNotMatch(manifest, /READ_EXERCISE_ROUTES/);
 });
+
+/**
+ * Il pacchetto iOS esce NON firmato, e solo quando qualcuno lo chiede.
+ *
+ * Due proprietà, e la seconda è quella che conta. La prima: non è firmato, perché firmarlo
+ * richiederebbe un certificato Apple e qui non c'è — chi lo installa lo rifirma con il proprio
+ * Apple ID. La seconda: si pubblica **solo** su `workflow_dispatch`, come l'APK Android. Una pull
+ * request non pubblica niente, altrimenti ogni proposta di modifica sostituirebbe il pacchetto che
+ * qualcuno sta provando in quel momento.
+ *
+ * È un fatto sulla sorgente — cosa dice il workflow — che è l'unico tipo di cosa per cui leggere
+ * il testo è lo strumento giusto.
+ */
+test('the iOS package is built unsigned and published only on demand', () => {
+  const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
+
+  // Il passo si cerca per nome e non per posizione, e non si conta quanti sono: un conto fissato
+  // si rompe il giorno in cui se ne aggiunge uno, cioe' sul cambiamento che dovrebbe lasciar
+  // passare. E' la regola di casa sulle costanti che si muovono.
+  const passi = workflow.split('- name: ');
+  const build = passi.find(p => p.startsWith('iOS device build'));
+  assert.ok(build, 'il passo che compila per il dispositivo');
+  assert.match(build, /CODE_SIGNING_ALLOWED=NO/);
+  assert.match(build, /CODE_SIGNING_REQUIRED=NO/);
+  assert.match(build, /-sdk iphoneos/, 'per il dispositivo, non per il simulatore');
+
+  // Ogni passo che pubblica chiede il dispatch. Ricavato dai passi, non elencato a mano: un passo
+  // aggiunto domani senza quella condizione deve far fallire questo, non sfuggirgli.
+  for (const passo of workflow.split('- name: ').filter(p => /^Publish /.test(p))) {
+    assert.match(passo, /github\.event_name == 'workflow_dispatch'/,
+      `«${passo.split('\n')[0]}» pubblica anche fuori da una esecuzione manuale`);
+  }
+});
