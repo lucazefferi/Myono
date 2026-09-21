@@ -12366,11 +12366,27 @@ su un asse; **due sedute dello stesso giorno portano la stessa data due volte**,
 distinguerle è il carico, che è la cosa di cui parla il foglio. Metterci anche l'ora sarebbe
 precisione comprata dove nessuno l'ha chiesta.
 
+**E l'ora, quando il giorno non basta.** *«Metti anche l'ora quando è lo stesso giorno.»* Due righe
+con la stessa data in un elenco di date si leggono come una ripetizione, non come due sedute. L'ora
+compare **solo lì**: su giorni distinti sarebbe rumore sotto a ogni pallino. La decisione è una
+proprietà dell'*elenco* e non della singola riga — una seduta non può sapere da sola se un'altra le
+sta accanto — quindi si prende una volta in `LoadTrendView.fromMoments`, che è anche il posto dove
+sono confluite le due copie identiche del taglio della finestra: la seconda era nata copiando la
+prima, e due conti uguali scritti due volte sono due conti che prima o poi divergono. Che è
+esattamente quello che era successo al terzo.
+
 Il raggruppamento era dentro al servizio e quindi raggiungibile solo con un database — cioè, qui,
 non raggiungibile: tutto quello che apre un database è `@RequiresDocker` e si salta da solo. Spostato
 nel DTO si prova con quattro righe finte e nessuna infrastruttura, ed è il motivo per cui è stato
 spostato. Rimesso il raggruppamento per giorno, il test va rosso sulla frase esatta del difetto:
 visto fallire prima di essere tenuto.
+
+**Una prova che passava aperta, per la decima volta o giù di lì.** La prima versione del controllo
+sull'ora cercava «21 set, 10:00» in tutta la pagina resa, ed era verde anche con le righe
+dell'elenco ancora senza ora: le due date compaiono anche sotto al grafico. Vista passare su un
+template mutato, poi ristretta all'elenco di cui parla. È la regola di casa — *restringi il testo che
+cerchi alla cosa di cui stai parlando* — e vale anche per le asserzioni su una presenza, non solo su
+un'assenza.
 
 **Come è stato trovato:** dai log HTTP di produzione, non indovinando. Alle 14:30:37 un `execute`
 della scheda, quattro salvataggi, `finish` alle 14:31:05; alle 14:31:19 un secondo `execute`, un

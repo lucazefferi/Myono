@@ -47,14 +47,14 @@ class TheLoadTrendOpensFromTheCardTest {
     private static final UUID ESERCIZIO = UUID.randomUUID();
 
     private static LoadTrendView trend(boolean conRipetizioni) {
-        List<LoadTrendView.Session> sedute = List.of(
-                new LoadTrendView.Session(LocalDate.of(2026, 8, 4), new BigDecimal("60"),
-                        conRipetizioni ? "8" : null),
-                new LoadTrendView.Session(LocalDate.of(2026, 9, 1), new BigDecimal("65"),
-                        conRipetizioni ? "6" : null),
-                new LoadTrendView.Session(LocalDate.of(2026, 9, 20), new BigDecimal("70"),
-                        conRipetizioni ? "8" : null));
-        return new LoadTrendView("Panca piana", sedute);
+        List<LoadTrendView.Moment> sedute = List.of(
+                new LoadTrendView.Moment(LocalDate.of(2026, 8, 4).atTime(18, 0),
+                        new BigDecimal("60"), conRipetizioni ? "8" : null),
+                new LoadTrendView.Moment(LocalDate.of(2026, 9, 1).atTime(18, 0),
+                        new BigDecimal("65"), conRipetizioni ? "6" : null),
+                new LoadTrendView.Moment(LocalDate.of(2026, 9, 20).atTime(18, 0),
+                        new BigDecimal("70"), conRipetizioni ? "8" : null));
+        return LoadTrendView.fromMoments("Panca piana", sedute);
     }
 
     /**
@@ -169,6 +169,38 @@ class TheLoadTrendOpensFromTheCardTest {
                 .as("e ogni seduta le sue ripetizioni: 65 per 6 dopo 60 per 8 non e' una salita")
                 .contains("\u00d7 6")
                 .contains("La serie più pesante di ogni seduta");
+    }
+
+    /**
+     * Due sedute nello stesso giorno portano l'ora, e il foglio la stampa.
+     *
+     * <p><i>"Sì, metti anche l'ora quando è lo stesso giorno."</i> Senza, l'elenco mostrava due
+     * righe con la stessa data e si leggeva come una ripetizione invece che come due sedute.
+     *
+     * <p>Reso e non letto dal DTO: la regola sta nella vista, ma è il template a chiamare
+     * {@code dayLabel}, e una vista che calcola l'etichetta giusta per un template che non la
+     * stampa è una correzione che non arriva a nessuno.
+     */
+    @Test
+    @DisplayName("due sedute nello stesso giorno: il foglio scrive anche l'ora")
+    void twoSessionsInOneDayCarryTheHour() {
+        LoadTrendView stessoGiorno = LoadTrendView.fromMoments("Panca piana", List.of(
+                new LoadTrendView.Moment(LocalDate.of(2026, 9, 21).atTime(10, 0),
+                        new BigDecimal("72.5"), "4"),
+                new LoadTrendView.Moment(LocalDate.of(2026, 9, 21).atTime(18, 0),
+                        new BigDecimal("80"), "4")));
+
+        String html = render("fragments/load-trend", "sheet",
+                ctx -> ctx.setVariable("trend", stessoGiorno));
+
+        // Ristretto all'elenco e non a tutta la pagina: le due date compaiono anche sotto al
+        // grafico, quindi una ricerca larga passerebbe con le righe ancora senza ora - provato,
+        // e passava. E' la regola di casa sui controlli di testo, vista di nuovo all'opera.
+        String righe = html.substring(html.indexOf("trend-rows"));
+        assertThat(righe)
+                .as("l'ora distingue le due righe che porterebbero la stessa data")
+                .contains("21 set, 10:00")
+                .contains("21 set, 18:00");
     }
 
     /**

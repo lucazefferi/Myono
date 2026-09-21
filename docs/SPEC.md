@@ -473,8 +473,9 @@ informativo senza vendor lock-in.
   > stesso giorno erano due punti nella miniatura e uno solo nel foglio — che rispondeva *«servono
   > almeno due sedute»* a chi ne aveva appena finite due. Adesso la chiave è la seduta ovunque
   > (`LoadSet` porta il suo id) e il raggruppamento sta in `LoadTrendView.fromSets`, accanto alla
-  > vista che costruisce. Il giorno resta l'etichetta, quindi due sedute dello stesso giorno portano
-  > la stessa data due volte: a distinguerle è il carico.
+  > vista che costruisce. **Due sedute dello stesso giorno portano anche l'ora** («21 set, 18:00»),
+  > perché due righe con la stessa data si leggerebbero come una ripetizione; su giorni distinti
+  > l'etichetta resta la sola data.
 
 - **[v1.5] (2026-09-25) «Termina allenamento» ed «elimina» sono fissi sopra la barra rapida**
   mentre la seduta è aperta, e non più in fondo alla pagina: *"è possibile bloccare questi due tasti

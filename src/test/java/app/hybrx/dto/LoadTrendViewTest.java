@@ -23,12 +23,13 @@ import org.junit.jupiter.api.Test;
 class LoadTrendViewTest {
 
     private static LoadTrendView trend(String... kg) {
-        List<LoadTrendView.Session> sedute = new java.util.ArrayList<>();
+        List<LoadTrendView.Moment> sedute = new java.util.ArrayList<>();
         for (int i = 0; i < kg.length; i++) {
-            sedute.add(new LoadTrendView.Session(
-                    LocalDate.of(2026, 9, 1).plusDays(i * 3L), new BigDecimal(kg[i]), "8"));
+            sedute.add(new LoadTrendView.Moment(
+                    LocalDate.of(2026, 9, 1).plusDays(i * 3L).atTime(18, 30),
+                    new BigDecimal(kg[i]), "8"));
         }
-        return new LoadTrendView("Panca piana", sedute);
+        return LoadTrendView.fromMoments("Panca piana", sedute);
     }
 
     /**
@@ -69,9 +70,22 @@ class LoadTrendViewTest {
         assertThat(trend.first().reps()).as("con le ripetizioni di quella serie").isEqualTo("4");
         assertThat(trend.latest().kg()).as("e quella della seconda, che viene dopo").isEqualByComparingTo("80.00");
         assertThat(trend.deltaLabel(Locale.ITALIAN)).isEqualTo("+7,5");
-        assertThat(trend.first().dayLabel(Locale.ITALIAN))
-                .as("stesso giorno, e l'etichetta lo dice due volte: a distinguerle e' il carico")
-                .isEqualTo(trend.latest().dayLabel(Locale.ITALIAN));
+        // *"Metti anche l'ora quando e' lo stesso giorno."* Due righe con la stessa data si
+        // leggono come una ripetizione e non come due sedute.
+        assertThat(trend.first().dayLabel(Locale.ITALIAN)).isEqualTo("21 set, 10:00");
+        assertThat(trend.latest().dayLabel(Locale.ITALIAN)).isEqualTo("21 set, 18:00");
+    }
+
+    /** E su giorni diversi l'ora non c'e': sotto a un pallino sarebbe rumore. */
+    @Test
+    @DisplayName("su giorni diversi l'etichetta e' la sola data")
+    void differentDaysCarryNoTime() {
+        LoadTrendView trend = trend("60", "62.5");
+
+        assertThat(trend.first().dayLabel(Locale.ITALIAN)).isEqualTo("1 set");
+        assertThat(trend.latest().dayLabel(Locale.ITALIAN)).isEqualTo("4 set");
+        assertThat(trend.sessions()).allSatisfy(seduta ->
+                assertThat(seduta.withTime()).isFalse());
     }
 
     /** E la finestra si taglia dalla parte vecchia: le ultime, non le prime. */

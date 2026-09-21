@@ -524,16 +524,8 @@ public class WorkoutSessionService {
                         if (punti == null) {
                             continue;
                         }
-                        List<LoadTrendView.Session> sedute = punti.stream()
-                                // Dal database arrivano dalla piu' recente: il grafico legge
-                                // dall'inizio, e la finestra si taglia dalla parte vecchia.
-                                .sorted(java.util.Comparator.comparing(LoadPoint::when))
-                                .skip(Math.max(0, punti.size() - TREND_SESSIONS))
-                                .map(punto -> new LoadTrendView.Session(
-                                        java.time.LocalDate.ofInstant(punto.when(), zone),
-                                        punto.kg(), null))
-                                .toList();
-                        LoadTrendView trend = new LoadTrendView(exercise.getExerciseName(), sedute);
+                        LoadTrendView trend = LoadTrendView.fromMoments(
+                                exercise.getExerciseName(), momenti(punti, zone));
                         if (trend.hasTrend()) {
                             trends.put(exercise.getId(), trend);
                         }
@@ -569,13 +561,7 @@ public class WorkoutSessionService {
             if (nome == null) {
                 return;
             }
-            List<LoadTrendView.Session> sedute = punti.stream()
-                    .sorted(java.util.Comparator.comparing(LoadPoint::when))
-                    .skip(Math.max(0, punti.size() - TREND_SESSIONS))
-                    .map(punto -> new LoadTrendView.Session(
-                            java.time.LocalDate.ofInstant(punto.when(), zone), punto.kg(), null))
-                    .toList();
-            LoadTrendView trend = new LoadTrendView(nome, sedute);
+            LoadTrendView trend = LoadTrendView.fromMoments(nome, momenti(punti, zone));
             if (trend.hasTrend()) {
                 trends.put(planExerciseId, trend);
             }
@@ -622,6 +608,29 @@ public class WorkoutSessionService {
                     return conStorico(userId, exercise.getPlanExerciseId(),
                             exercise.getExerciseName());
                 });
+    }
+
+    /**
+     * I punti del database in ordine di lettura, tagliati dalla parte vecchia.
+     *
+     * <p>Erano due copie identiche, una per ciascuna delle due mappe qui sopra: la seconda è nata
+     * copiando la prima, e due conti uguali scritti due volte sono due conti che prima o poi
+     * divergono — che è esattamente quello che era successo al terzo, il foglio, rimasto a
+     * raggruppare per giorno mentre questi due contavano per seduta.
+     *
+     * <p>Senza ripetizioni: il grafico piccolo non le mostra, e il database qui dà un {@code max}
+     * e basta.
+     */
+    private static List<LoadTrendView.Moment> momenti(List<LoadPoint> punti,
+            java.time.ZoneId zone) {
+        return punti.stream()
+                // Dal database arrivano dalla piu' recente: il grafico legge dall'inizio, e la
+                // finestra si taglia dalla parte vecchia.
+                .sorted(java.util.Comparator.comparing(LoadPoint::when))
+                .skip(Math.max(0, punti.size() - TREND_SESSIONS))
+                .map(punto -> new LoadTrendView.Moment(
+                        java.time.LocalDateTime.ofInstant(punto.when(), zone), punto.kg(), null))
+                .toList();
     }
 
     /**

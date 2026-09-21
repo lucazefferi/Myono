@@ -3,6 +3,7 @@ package app.hybrx.dto;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -36,8 +37,15 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
     private static final double TOP = 18;
     private static final double BOTTOM = 92;
 
-    /** Una seduta: il giorno, il carico più alto e le ripetizioni di quella serie. */
-    public record Session(LocalDate day, BigDecimal kg, String reps) {
+    /**
+     * Una seduta: quando, il carico più alto e le ripetizioni di quella serie.
+     *
+     * <p>{@code withTime} lo decide chi costruisce l'elenco, non chi lo legge: è vero solo quando
+     * un'altra seduta dello stesso elenco cade nello stesso giorno, e allora la data da sola non le
+     * distingue più. Fuori da quel caso l'ora non aggiunge niente e toglie spazio a un'etichetta che
+     * sta sotto a un pallino.
+     */
+    public record Session(LocalDateTime when, BigDecimal kg, String reps, boolean withTime) {
 
         /** «62,5» e non «62.5» né «62,50»: il numero come lo scrive l'atleta. */
         public String kgLabel(Locale locale) {
@@ -45,8 +53,14 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
                     .replace('.', decimalSeparator(locale));
         }
 
+        /** Il giorno della seduta, per chi deve confrontarli. */
+        public LocalDate day() {
+            return when.toLocalDate();
+        }
+
         public String dayLabel(Locale locale) {
-            return DateTimeFormatter.ofPattern("d MMM", locale).format(day);
+            return DateTimeFormatter.ofPattern(withTime ? "d MMM, HH:mm" : "d MMM", locale)
+                    .format(when);
         }
     }
 
@@ -77,15 +91,40 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
                 heaviest.put(row.sessionId(), row);
             }
         }
-        List<Session> sessions = heaviest.values().stream()
+        return fromMoments(exerciseName, heaviest.values().stream()
                 // Dal database arrivano dalla più recente: il grafico legge dall'inizio, e la
                 // finestra si taglia dalla parte vecchia.
                 .sorted(java.util.Comparator.comparing(LoadSet::when))
                 .skip(Math.max(0, heaviest.size() - keep))
-                .map(row -> new Session(LocalDate.ofInstant(row.when(), zone),
+                .map(row -> new Moment(LocalDateTime.ofInstant(row.when(), zone),
                         row.kg(), row.reps()))
-                .toList();
-        return new LoadTrendView(exerciseName, sessions);
+                .toList());
+    }
+
+    /** Una seduta prima di sapere se la sua data basta a distinguerla. */
+    public record Moment(LocalDateTime when, BigDecimal kg, String reps) {
+    }
+
+    /**
+     * L'elenco definitivo, con l'ora sulle sedute che condividono il giorno con un'altra.
+     *
+     * <p>*«Metti anche l'ora quando è lo stesso giorno.»* Due allenamenti dello stesso giorno
+     * portavano la stessa etichetta due volte, e due righe identiche in un elenco di date si
+     * leggono come una ripetizione, non come due sedute. L'ora compare **solo lì**: su un elenco di
+     * date distinte sarebbe rumore sotto a ogni pallino.
+     *
+     * <p>Decisa una volta qui e non nel template, perché è una proprietà dell'<i>elenco</i> e non
+     * della singola seduta: una riga non può sapere da sola se un'altra le sta accanto.
+     */
+    public static LoadTrendView fromMoments(String exerciseName, List<Moment> moments) {
+        java.util.Map<LocalDate, Long> perGiorno = moments.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        moment -> moment.when().toLocalDate(),
+                        java.util.stream.Collectors.counting()));
+        return new LoadTrendView(exerciseName, moments.stream()
+                .map(moment -> new Session(moment.when(), moment.kg(), moment.reps(),
+                        perGiorno.get(moment.when().toLocalDate()) > 1))
+                .toList());
     }
 
     /** Una riga dell'asse: dove cade e che carico segna. */
