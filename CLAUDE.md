@@ -238,6 +238,26 @@ it opens — and note that `toggle` **does not bubble**, so listening on `docume
 phase — and give the element a floor in the stylesheet for the case where the script never ran at
 all.
 
+**Due gesti su un dito solo: il browser sceglie, e sceglie male.** Una superficie su cui si
+trascina qualcosa non puo' stare dentro - o accanto, sulla stessa pagina - a qualcosa che si sfoglia
+trascinando. Chi prende un bersaglio da trentasei pixel lo prende di sbieco, e i due pixel fuori
+decidono quale dei due comandi parte. Costato tre giri sull'agenda, riportato ogni volta come *"le
+icone proprio non si muovono"*: prima con `overflow-x: hidden` sulla pista (che toglie il gesto ma
+rende l'elemento un contenitore di scorrimento sull'*altro* asse - *"ora il mese scorre male e anche
+in verticale"*), poi con `touch-action: pan-y` (che risale addosso alla seduta, perche' il valore che
+vale per un dito e' l'**intersezione** lungo la catena degli antenati fino al primo contenitore che
+scorre, e il trascinamento muore con un `pointercancel`). Nessuna delle due tiene: la pista va tolta.
+La cosa da misurare non e' il gesto, e' la catena - dall'elemento che si trascina in su, `touch-action`
+e `overflow` di ogni antenato, e **nessuno di loro deve essere un contenitore che scorre**.
+
+**Un contenitore che scorre nasce sul primo figlio, e a rimetterlo al posto giusto e' uno script che
+misura.** Tre pannelli in ordine - scorso, questo, prossimo - vuol dire che la pagina si apre sul
+mese *scorso* finche' quello script non interviene; e lui misura, quindi sbaglia ogni volta che
+arriva prima dei caratteri web o che la carta e' dentro a una piega chiusa, dove tutto misura zero.
+Non si vede come un guasto, si vede come dati sbagliati: *"oggi ho corso, perche' l'icona e'
+cancellata?"* sotto l'etichetta SETTIMANA SCORSA. **Quello che deve essere giusto all'apertura lo
+scrive il server**, non un centraggio fatto dopo.
+
 **Do not make the model derive a number.** Time zones, day differences, unit conversions, pace in
 seconds — compute them in Java and hand over the answer. A prompt that gave raw UTC instants
 produced a coach asking how the calves felt "after today's session" over a workout from the evening

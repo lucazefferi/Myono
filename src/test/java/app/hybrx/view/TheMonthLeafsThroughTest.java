@@ -25,20 +25,40 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 /**
- * Il calendario del mese si sfoglia, con le frecce e col dito.
+ * Il calendario del mese si sfoglia, e <b>solo con le frecce</b>.
  *
- * <p><b>Chiesto così:</b> <i>"Aggiungi &lt;&gt; per scorrere i mesi con tocco e anche trascinamento,
- * come la settimana in homepage."</i>
+ * <p><b>Chiesto così:</b> <i>"Elimina la possibilità di scorrere sia la settimana che il mese in
+ * attività programmate col dito. Scorreranno solo con le frecce. La pagina deve SEMPRE mostrare il
+ * mese corrente."</i>
  *
- * <p>Mostrava un mese solo, quello di oggi: una gara a dicembre e un blocco che finisce a novembre
- * non erano raggiungibili da qui, e l'unico modo di guardarli era sapere già la data.
+ * <p>C'è stato un carosello a tre pannelli, lo stesso della striscia della home. Su questa pagina il
+ * dito ha già un significato — trascina una seduta da un giorno all'altro — e due comandi sullo
+ * stesso gesto li decide il browser guardando i primi pixel: <i>"le icone proprio non si muovono"</i>.
+ * Portava anche un difetto suo, perché un contenitore che scorre nasce sul <b>primo</b> pannello,
+ * cioè sul mese scorso, e a rimetterlo al centro era uno script che poteva arrivare tardi o misurare
+ * una carta ancora chiusa: <i>"apre la pagina su settimana e mese scorso"</i>.
  */
 class TheMonthLeafsThroughTest {
 
@@ -70,15 +90,16 @@ class TheMonthLeafsThroughTest {
         return template.replaceAll("(?s)<!--.*?-->", "");
     }
 
+    /** Un mese per richiesta, e il passo è il mese: -1 è agosto, 0 settembre, +1 ottobre. */
     @Test
-    @DisplayName("la finestra è tre mesi, e ognuno sa a che distanza sta da oggi")
-    void theWindowIsThreeMonthsThatKnowTheirDistance() {
-        List<MonthGrid> window = service.monthsAround(ATHLETE, -1, 1);
-
-        assertThat(window).hasSize(3);
-        assertThat(window).extracting(MonthGrid::offset).containsExactly(-1, 0, 1);
-        assertThat(window).extracting(MonthGrid::month)
-                .containsExactly(YearMonth.of(2026, 8), YearMonth.of(2026, 9), YearMonth.of(2026, 10));
+    @DisplayName("il passo è un mese, e senza offset è quello di oggi")
+    void oneMonthAtATime() {
+        assertThat(service.month(ATHLETE, -1).month()).isEqualTo(YearMonth.of(2026, 8));
+        assertThat(service.month(ATHLETE, 0).month()).isEqualTo(YearMonth.of(2026, 9));
+        assertThat(service.month(ATHLETE, 1).month()).isEqualTo(YearMonth.of(2026, 10));
+        assertThat(service.month(ATHLETE).month())
+                .as("senza offset: il mese che si sta vivendo")
+                .isEqualTo(YearMonth.of(2026, 9));
     }
 
     /**
@@ -90,7 +111,8 @@ class TheMonthLeafsThroughTest {
     @Test
     @DisplayName("ogni mese è fatto di settimane intere, non solo quello di oggi")
     void everyMonthIsWholeWeeks() {
-        for (MonthGrid grid : service.monthsAround(ATHLETE, -1, 1)) {
+        for (int offset = -1; offset <= 1; offset++) {
+            MonthGrid grid = service.month(ATHLETE, offset);
             assertThat(grid.cells().size() % 7)
                     .as(grid.month() + " ha righe da sette")
                     .isZero();
@@ -104,71 +126,142 @@ class TheMonthLeafsThroughTest {
         }
     }
 
-    /** «Oggi» resta oggi in tutti e tre, non il primo giorno del mese che si sta guardando. */
+    /** «Oggi» resta oggi sfogliando, non il primo giorno del mese che si sta guardando. */
     @Test
     @DisplayName("oggi è oggi anche sfogliando")
     void todayStaysTodayWhileLeafing() {
-        List<MonthGrid> window = service.monthsAround(ATHLETE, -1, 1);
-
-        assertThat(window.get(1).cells())
+        assertThat(service.month(ATHLETE, 0).cells())
                 .filteredOn(cell -> cell.isToday())
                 .as("una casella sola, e nel mese di oggi")
                 .hasSize(1);
-        assertThat(window.get(0).cells()).noneMatch(cell -> cell.isToday());
-        assertThat(window.get(2).cells()).noneMatch(cell -> cell.isToday());
-        assertThat(window.get(0).cells())
+        assertThat(service.month(ATHLETE, -1).cells()).noneMatch(cell -> cell.isToday());
+        assertThat(service.month(ATHLETE, 1).cells()).noneMatch(cell -> cell.isToday());
+        assertThat(service.month(ATHLETE, -1).cells())
                 .as("il mese scorso è tutto passato")
                 .allMatch(cell -> cell.isPast() || !cell.inMonth());
     }
 
     /**
-     * È lo <b>stesso</b> carosello della home, classi comprese, e non una seconda copia: quelle
-     * classi dicono «pista che scorre, pannelli che si agganciano, frecce che la muovono» — parlano
-     * del meccanismo, non delle settimane. Il modulo in {@code app.js} le cerca per nome, quindi
-     * riusarle vuol dire che il gesto è identico senza una riga in più.
+     * <b>Il cuore di questo file.</b> Su questa pagina niente scorre col dito: le classi del
+     * carosello — la pista, i pannelli — non ci sono, e il modulo in {@code app.js} cerca le piste
+     * per attributo, quindi senza {@code data-week-track} qui non si attacca a niente.
+     *
+     * <p>Sulla striscia della home restano, ed è voluto: lì non c'è niente da trascinare e il dito è
+     * il modo più veloce di sfogliare.
      */
     @Test
-    @DisplayName("il calendario usa il carosello della home, non una copia")
-    void itReusesTheCarouselFromTheHome() throws IOException {
+    @DisplayName("niente pista e niente pannelli: su questa pagina il dito non sfoglia")
+    void nothingOnThisPageScrollsUnderAFinger() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
 
-        assertThat(page).contains("class=\"week-carousel agenda-month\"");
-        // La classe non e' piu' sola sul suo tag: la pista del mese ne porta una seconda, che e'
-        // quella con cui il foglio le toglie lo scorrimento col dito - "settimana e mese nella
-        // sezione attivita' programmate devono scorrere SOLO tramite frecce". Il nome dentro
-        // all'attributo e non l'attributo per intero, che e' l'inciampo di casa: un confronto
-        // sull'attributo completo si rompe il giorno che l'elemento prende una classe in piu'.
-        assertThat(page).containsPattern("class=\"[^\"]*\\bweek-track\\b[^\"]*\" data-week-track>");
         assertThat(page)
-                .contains("<section class=\"week-panel\" th:each=\"mese : ${monthWindow}\"")
-                .contains("th:attr=\"data-week-offset=${mese.offset()}\"");
+                .doesNotContain("week-track")
+                .doesNotContain("week-carousel")
+                .doesNotContain("week-panel")
+                .doesNotContain("data-week-step");
 
-        String js = read(Path.of("src/main/resources/static/js/app.js"));
-        assertThat(js)
-                .as("un modulo solo: cerca le piste per attributo, non per pagina")
-                .contains("document.querySelectorAll('[data-week-track]')");
+        assertThat(withoutMarkupComments(read(Path.of(
+                        "src/main/resources/templates/fragments/week-strip.html"))))
+                .as("la striscia della home il carosello lo tiene: lì non c'è niente da trascinare")
+                .contains("data-week-track");
     }
 
     /**
-     * Le frecce sono collegamenti veri: senza JavaScript sfogliano ricaricando, e al bordo della
-     * finestra ricaricano comunque — oltre i tre pannelli in pagina non c'è niente da far scorrere.
+     * Le frecce sono collegamenti veri: senza JavaScript sfogliano lo stesso, ed è tutto quello che
+     * fanno da quando la pista non c'è più.
+     *
+     * <p>Portano anche {@code settimana}: cambiare mese rimetteva la settimana su oggi, cioè due
+     * comandi per il prezzo di uno.
      */
     @Test
-    @DisplayName("le frecce restano collegamenti, così sfogliano anche senza script")
+    @DisplayName("le frecce sono collegamenti, e non perdono la settimana per strada")
     void theArrowsAreRealLinks() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
 
         assertThat(page)
-                .contains("th:href=\"@{/planned(mese=${monthOffset - 1})} + '#mese'\"")
-                .contains("th:href=\"@{/planned(mese=${monthOffset + 1})} + '#mese'\"");
+                .contains("@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})} + '#mese'")
+                .contains("@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})} + '#mese'");
         assertThat(page)
-                .as("e portano il passo che lo script usa per far scorrere invece di ricaricare")
-                .contains("data-week-step=\"-1\"")
-                .contains("data-week-step=\"1\"");
+                .as("e quelle della settimana non perdono il mese")
+                .contains("@{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})} + '#settimana'")
+                .contains("@{/planned(settimana=${agendaWeekOffset + 1},mese=${monthOffset})} + '#settimana'");
 
         assertThat(read(Path.of(
                         "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
                 .as("il parametro è limitato: un calendario infinito è un calendario in cui ci si perde")
                 .contains("Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese))");
+    }
+
+    /**
+     * <b>Il calendario viene RESO, non letto.</b> Un'espressione Thymeleaf non valida non è un
+     * errore: la pagina si ferma a metà, la risposta arriva troncata <b>con stato 200</b> e lo
+     * script in fondo al layout non arriva mai — quindi HTMX non parte e sembrano quattro difetti
+     * scollegati. È la trappola di casa, ed è quella che un test che legge il sorgente non vede.
+     *
+     * <p>Qui conta perché il blocco è stato riscritto: dove c'era un {@code th:each} su tre mesi
+     * adesso c'è un {@code ${month}} solo, e ogni espressione dentro è nuova.
+     */
+    @Test
+    @DisplayName("il blocco del mese si rende davvero, con un mese solo nel modello")
+    void theMonthBlockActuallyRenders() {
+        MonthGrid grid = service.month(ATHLETE, 0);
+
+        String block = render(context -> {
+            context.setVariable("month", grid);
+            context.setVariable("monthOffset", 0);
+            context.setVariable("agendaWeekOffset", 0);
+        });
+
+        assertThat(block)
+                .as("il nome del mese, le sette iniziali e le caselle")
+                .contains("settembre 2026")
+                .contains("agenda-month-grid")
+                .contains("agenda-month-num");
+        assertThat(block)
+                .as("e le due frecce, con la settimana appresso")
+                .contains("/planned?mese=-1&amp;settimana=0")
+                .contains("/planned?mese=1&amp;settimana=0");
+        assertThat(block)
+                .as("la casella di oggi e' una sola, e il mese si e' reso per intero")
+                .contains("agenda-month-today")
+                .endsWith("</div>");
+    }
+
+    /** Lo stesso motore del resto delle prove di resa: una pagina, un selettore, niente Spring. */
+    private static String render(java.util.function.Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        model.accept(context);
+        return ((TemplateEngine) engine)
+                .process("training/planned", java.util.Set.of("#mese"), context);
     }
 }

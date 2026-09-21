@@ -213,55 +213,6 @@ public class PlannedSessionService {
     }
 
     /**
-     * Una finestra di settimane dell'agenda, per il carosello.
-     *
-     * <p><b>Quello che si scorre col dito dev'essere già in pagina.</b> Un carosello che va a
-     * prendere il pannello mentre lo si trascina mostra un buco, e il buco si vede proprio nel
-     * momento in cui l'occhio è sul movimento. È la stessa scelta della striscia della home, per
-     * la stessa ragione.
-     *
-     * <p>Tre letture e non una: ogni settimana ha le sue sedute e le sue attività, e il metodo che
-     * le mette insieme è già scritto. Tre interrogazioni indicizzate su sette giorni ciascuna sono
-     * meno lavoro di una su ventuno più la fatica di ritagliarla in tre.
-     */
-    @Transactional(readOnly = true)
-    public List<AgendaWeek> weeks(UUID userId, int from, int to) {
-        List<AgendaWeek> window = new ArrayList<>();
-        for (int offset = from; offset <= to; offset++) {
-            window.add(new AgendaWeek(offset, week(userId, offset)));
-        }
-        return List.copyOf(window);
-    }
-
-    /**
-     * Una settimana dell'agenda con il suo scostamento da oggi.
-     *
-     * @param offset 0 è la settimana che si sta vivendo, -1 quella prima
-     */
-    public record AgendaWeek(int offset, List<AgendaDay> days) {
-
-        public LocalDate monday() {
-            return days.get(0).day();
-        }
-
-        public LocalDate sunday() {
-            return days.get(days.size() - 1).day();
-        }
-
-        /** Se c'è qualcosa da elencare sotto la griglia: vedi la lista degli allenamenti fatti. */
-        public boolean hasActivities() {
-            return days.stream().anyMatch(AgendaDay::hasActivities);
-        }
-
-        /** Le date segnate appoggiate sulle colonne, come per la settimana singola. */
-        public AgendaWeek withEvents(List<app.hybrx.dto.AthleteEventView> marked) {
-            return new AgendaWeek(offset, days.stream()
-                    .map(day -> day.withEvents(marked))
-                    .toList());
-        }
-    }
-
-    /**
      * La stessa settimana, ma non per forza quella di adesso.
      *
      * <p><b>Perché l'agenda si sfoglia.</b> Era inchiodata al lunedì di oggi: dodici settimane di
@@ -703,30 +654,6 @@ public class PlannedSessionService {
     }
 
     /**
-     * Una finestra di mesi attorno a quello chiesto, per il carosello.
-     *
-     * <p><b>Chiesto così:</b> <i>"Aggiungi &lt;&gt; per scorrere i mesi con tocco e anche
-     * trascinamento, come la settimana in homepage."</i> Il calendario mostrava un mese solo, quello
-     * di oggi: una gara a dicembre e un blocco che finisce a novembre non erano raggiungibili da
-     * qui, e l'unico modo di guardarli era sapere già la data.
-     *
-     * <p>Tre pannelli e non uno: quello che si scorre col dito dev'essere <b>già in pagina</b>, se no
-     * il gesto scopre un buco mentre il browser va a prendere il mese. È la stessa forma - e lo
-     * stesso script - della striscia della home, per la stessa ragione.
-     *
-     * <p>Il costo è tre letture invece di una. Sono tre conteggi su intervalli chiusi, la stessa
-     * forma della lettura che c'era già, e il calendario è la ragione per cui si apre questa pagina.
-     */
-    @Transactional(readOnly = true)
-    public List<MonthGrid> monthsAround(UUID userId, int from, int to) {
-        List<MonthGrid> window = new ArrayList<>();
-        for (int offset = from; offset <= to; offset++) {
-            window.add(month(userId, offset));
-        }
-        return List.copyOf(window);
-    }
-
-    /**
      * Il mese a {@code offset} mesi da quello di oggi.
      *
      * @param offset 0 è il mese che si sta vivendo, -1 quello prima, +1 quello dopo
@@ -798,7 +725,7 @@ public class PlannedSessionService {
                     day.isBefore(today),
                     List.copyOf(byDay.getOrDefault(day, java.util.Set.of()))));
         }
-        return new MonthGrid(month, cells, offset);
+        return new MonthGrid(month, cells);
     }
 
     /**
@@ -814,7 +741,7 @@ public class PlannedSessionService {
     }
 
     /** The month as a calendar: the month it is, and its cells in whole weeks of seven. */
-    public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells, int offset) {
+    public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells) {
 
         /** The month's name, for the heading over the grid. */
         public String label(java.util.Locale locale) {
@@ -848,7 +775,7 @@ public class PlannedSessionService {
                             marked.stream()
                                     .filter(event -> event.eventOn().equals(cell.day()))
                                     .toList()))
-                    .toList(), offset);
+                    .toList());
         }
 
         /**

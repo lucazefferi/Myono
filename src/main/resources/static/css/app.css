@@ -10135,67 +10135,43 @@ body.is-dragging-session * {
    della riga, uno per lato del nome. La regola generale le mette absolute, quindi qui si rimettono
    static, o finirebbero tutte e due incollate all'angolo della carta. */
 /*
-  ---------- QUI LE SETTIMANE LE SPOSTANO SOLO LE FRECCE ----------
+  ---------- QUI IL DITO FA UNA COSA SOLA: SPOSTA UN ALLENAMENTO ----------
 
-  "Ora non va piu' lo spostamento delle icone per spostare allenamenti! Lo scorrimento delle
-  settimane col dito deve essere abilitato solo nella homepage, dove non e' attivo lo spostamento
-  delle icone; in questa pagina le settimane devono scorrere solo premendo le frecce."
+  "Elimina la possibilita' di scorrere sia la settimana che il mese in attivita' programmate col
+  dito. Scorreranno solo con le frecce. Elimina qualsiasi interazione di scorrimento da qualsiasi
+  elemento che non siano le icone nella programmazione settimanale."
 
-  Avevo scritto che il conflitto fra i due gesti si risolveva da se', perche' `.agenda-disc` ha
-  `touch-action: none` e quindi il cerchio si prende il trascinamento che parte da sopra di lui. Era
-  vero in teoria e non basta in mano: il cerchio e' largo trentasei pixel, il dito lo prende di
-  sbieco, e quello che parte due pixel fuori non sposta la seduta - fa scorrere la settimana. Su
-  sette colonne strette e' la maggior parte dei tentativi.
+  Su questa pagina il trascinamento orizzontale ha gia' un significato: porta una seduta da un
+  giorno all'altro. Averne un secondo - una pista che sfoglia sotto lo stesso gesto - vuol dire che
+  il browser deve indovinare quale dei due si intendeva, e indovina guardando i primi pixel. Il
+  cerchio e' largo trentasei pixel, il dito lo prende di sbieco, e quello che parte due pixel fuori
+  sfogliava la settimana invece di spostare la seduta: su sette colonne strette era la maggior
+  parte dei tentativi. Riportato tre volte, l'ultima cosi': "le icone proprio non si muovono".
 
-  overflow-x: hidden toglie il gesto e lascia lo scorrimento da script: scrollLeft e scrollTo
-  funzionano lo stesso su un contenitore nascosto, quindi le frecce continuano a far scivolare la
-  settimana con la sua animazione. La home resta com'e' - li' non c'e' niente da trascinare, e il
-  dito e' il modo piu' veloce di sfogliare.
+  Ci sono stati due tentativi di farli convivere e nessuno dei due ha tenuto. `overflow-x: hidden`
+  sulla pista toglie il gesto, ma un contenitore nascosto su un asse diventa un contenitore di
+  SCORRIMENTO sull'altro - "ora il mese scorre male e anche in verticale". `touch-action: pan-y`
+  non ha quel difetto e ne ha uno peggiore: il valore che vale per un dito e' l'INTERSEZIONE fra
+  quello dell'elemento toccato e quelli dei suoi antenati, quindi il `pan-y` della pista risaliva
+  addosso alla seduta e il trascinamento moriva con un `pointercancel`.
+
+  Quindi le piste non ci sono piu', ne' per la settimana ne' per il mese: un pannello solo, servito
+  dal server, e le frecce sono collegamenti. Niente da intersecare, niente da indovinare. Resta il
+  gesto che l'atleta ha chiesto di salvare.
+
+  Il costo e' l'animazione: sfogliare ricarica la pagina invece di far scivolare il pannello. E'
+  stato deciso cosi' - "sacrifichiamo l'eleganza per mantenere la funzionalita'". La striscia della
+  home tiene il dito e il suo carosello, perche' li' non c'e' niente da trascinare.
 */
 /*
-  ---------- QUI LE SETTIMANE E I MESI LI SPOSTANO SOLO LE FRECCE ----------
+  ---------- e il blocco della seduta si prende TUTTO il gesto, non il solo cerchio ----------
 
-  "Lo scorrimento a dito deve essere attivo SOLO nella settimana in homepage; settimana e mese
-  nella sezione attivita' programmate devono scorrere SOLO tramite frecce."
+  `touch-action: none` stava sul solo cerchio (.agenda-disc), e non bastava: la pagina scorre in
+  verticale, quindi toccando i quattro pixel di bordo intorno al cerchio - che sono .agenda-item -
+  il browser si prende il movimento e manda `pointercancel` prima che il trascinamento cominci.
 
-  La ragione e' il gesto che c'era prima: su questa pagina il dito trascina una seduta da un giorno
-  all'altro. Avevo scritto che i due convivevano perche' `.agenda-disc` ha `touch-action: none` e
-  quindi il cerchio si prende il trascinamento che parte da sopra di lui. Era vero in teoria e non
-  basta in mano: il cerchio e' largo trentasei pixel, il dito lo prende di sbieco, e quello che
-  parte due pixel fuori non sposta la seduta - fa scorrere la settimana. Su sette colonne strette
-  e' la maggior parte dei tentativi. Riportato: "ora non va piu' lo spostamento delle icone".
-
-  touch-action: pan-y E NON overflow: hidden, e la differenza e' costata un giro.
-
-  Nascondere l'oltrelimite toglie il gesto, ma cambia anche cos'e' l'elemento: un contenitore
-  nascosto su un asse diventa un contenitore di SCORRIMENTO sull'altro - e' scritto nel foglio a
-  proposito di html e body, ed e' esattamente quello che e' successo: "ora il mese scorre male e
-  anche in verticale oltre che orizzontale", con il pannello sbagliato a fuoco.
-
-  pan-y dice al browser che di questo elemento puo' prendersi solo il movimento verticale, cioe' lo
-  scorrimento della pagina. Il trascinamento orizzontale non arriva alla pista; scrollLeft e
-  scrollTo dallo script continuano a funzionare, quindi le frecce fanno scivolare il pannello con
-  la sua animazione. L'elemento resta quello che era, e con lui il centraggio all'apertura.
-*/
-/* Il mese resta com'era, con il suo carosello e il suo dito: li' non c'e' niente da trascinare.
-   La settimana non e' piu' un carosello - vedi il commento nella pagina - quindi non ha una pista
-   a cui togliere niente. */
-/*
-  ---------- e il blocco della seduta si prende TUTTO il gesto ----------
-
-  "Lo spostamento degli allenamenti ancora non funziona, le icone proprio non si muovono."
-
-  `touch-action: none` stava sul solo cerchio (.agenda-disc). Bastava finche' sopra non c'era
-  niente che rivendicasse il gesto: il valore che vale per un dito e' l'INTERSEZIONE fra quello
-  dell'elemento toccato e quelli dei suoi antenati fino al contenitore che scorre. Toccando il
-  cerchio l'intersezione e' `none` e il trascinamento parte; toccando i quattro pixel di bordo
-  intorno - che sono .agenda-item e non il cerchio - l'intersezione con il `pan-y` della pista
-  diventa `pan-y`, il browser si prende il movimento verticale e manda `pointercancel`. Su un
-  cerchio da trentasei pixel preso di sbieco e' la maggior parte dei tentativi.
-
-  Quindi il blocco intero, e non solo il cerchio dentro. Un giorno passato torna a comportarsi come
-  la pagina: li' non c'e' niente da trascinare, e rubare il gesto a chi vuole solo scorrere sarebbe
-  un difetto al posto di un altro.
+  Un giorno passato torna a comportarsi come la pagina: li' non c'e' niente da trascinare, e rubare
+  il gesto a chi vuole solo scorrere sarebbe un difetto al posto di un altro.
 */
 /* La dichiarazione sta nella regola di .agenda-item piu' in giu', dove l'elemento e' disegnato:
    dichiararla due volte fa vincere in silenzio la seconda, e StylesheetClashTest lo rifiuta. */
@@ -10540,26 +10516,30 @@ body.is-dragging-session * {
   riga, ed e' l'unica cosa che un flex non fa da solo.
 */
 .agenda-month { margin-top: 14px; }
-/* ---------- il calendario che si sfoglia ----------
+/* ---------- il calendario che si sfoglia, SOLO con le frecce ----------
 
-   "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in homepage."
+   "Settimana e mese nella sezione attivita' programmate devono scorrere SOLO tramite frecce."
 
-   La pista, i pannelli e le frecce sono quelli della striscia della home - stesse classi, stesso
-   modulo in app.js - quindi qui non si ridisegna il meccanismo: si sistema solo cosa cambia fra le
-   due carte.
+   La stessa riga di .agenda-week-nav qui sopra: freccia, nome del mese, freccia. Non le frecce
+   assolute della striscia della home - li' galleggiano sopra a una pista che scorre e devono stare
+   fuori dal flusso; qui la pista non c'e' piu' e sono tre elementi di una riga.
 
-   IL NOME DEL MESE VA AL CENTRO. Era allineato a sinistra, e da solo andava bene; con una freccia
-   nell'angolo sinistro finirebbe sotto di lei. Al centro le due frecce lo incorniciano, che e'
-   anche la forma che la striscia della home ha gia' - e questi due caroselli si guardano a un
-   minuto di distanza. */
-.agenda-month .agenda-month-h { text-align: center; }
-/* Niente margine laterale sul pannello, e la prima stesura ne aveva ventisei per parte "per non
-   toccare le frecce". Le frecce, pero', stanno sulla riga del titolo e nient'altro: cinquantadue
-   pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle sedute sono
-   finiti addosso ai numeri dei giorni. Visto rendendo.
+   IL NOME DEL MESE STA IN MEZZO e non a sinistra: e' l'unica cosa fra le due frecce, e un titolo a
+   sinistra finirebbe sotto quella di prima. E' anche la forma che la settimana ha gia'.
 
-   Quello che deve stare lontano dalle frecce e' il titolo, e ci sta da solo perche' e' centrato. */
-.agenda-month .week-panel { padding: 0; }
+   Niente margine laterale: le frecce stanno su questa riga e nient'altro, quindi la griglia sotto
+   e' larga quanto la carta. La prima stesura tolse ventisei pixel per parte "per non toccare le
+   frecce" e strinse tutte e sette le colonne - i segni delle sedute finirono addosso ai numeri. */
+.agenda-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.agenda-month-nav .week-nav { position: static; flex: 0 0 auto; width: 32px; height: 32px; }
+.agenda-month-nav .week-nav .ico { width: 20px; height: 20px; }
+.agenda-month-nav .agenda-month-h { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; }
 /* Il modulo viene subito dopo il calendario, ed erano attaccati: misurati, zero pixel fra l'ultima
    riga di caselle e la prima etichetta. Lo stesso passo delle altre sezioni della pagina. */
 .agenda-month + .planned-form { margin-top: 18px; }
@@ -10745,7 +10725,7 @@ body.is-dragging-session * {
   align-items: center;
   gap: 2px;
   /* Tutto il blocco si prende il gesto, non il solo cerchio dentro: vedi il commento esteso sopra
-     alla pista della settimana - "le icone proprio non si muovono". */
+     a .agenda-day-past .agenda-item - "le icone proprio non si muovono". */
   touch-action: none;
 }
 .agenda-item.is-dragging {

@@ -63,17 +63,13 @@ class AgendaPageTest {
                         + " day it happens to be read on decides nothing about where it starts")
                 .contains("for (LocalDate day = week.monday(); !day.isAfter(week.sunday());");
 
-        // Il calendario e' diventato tre pannelli che si sfogliano - "aggiungi <> per scorrere i
-        // mesi, come la settimana in homepage" - quindi le caselle vengono dal mese del ciclo e non
-        // da un unico "agendaMonth". Quello che resta fermo e' che sia una griglia di caselle.
+        // Un mese solo, servito dal server: il carosello a tre pannelli e' stato tolto perche' su
+        // questa pagina il dito trascina gli allenamenti, e nasceva per giunta sul mese SCORSO.
+        // Vedi TheMonthLeafsThroughTest, che tiene l'assenza della pista.
         assertThat(page)
                 .as("and the month is drawn as a calendar under it")
-                .contains("${mese.cells()}")
+                .contains("${month.cells()}")
                 .contains("agenda-month-grid");
-        assertThat(page)
-                .as("e sono tre, perche' quello che si scorre col dito dev'essere gia' in pagina")
-                .contains("th:each=\"mese : ${monthWindow}\"")
-                .contains("data-week-track");
         assertThat(read(SERVICE))
                 .as("whole weeks, so the columns are weekdays all the way down")
                 .contains("previousOrSame(java.time.DayOfWeek.MONDAY)");
@@ -128,7 +124,7 @@ class AgendaPageTest {
         assertThat(page.indexOf("class=\"card agenda-week-card\""))
                 .as("la settimana apre la pagina, e il calendario del mese sta sotto")
                 .isGreaterThan(0)
-                .isLessThan(page.indexOf("class=\"week-carousel agenda-month\""));
+                .isLessThan(page.indexOf("class=\"agenda-month\""));
         // Il modulo non e' piu' sotto il calendario: e' su /programmazione, dove la casella porta.
         // Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato di la'.
         assertThat(read(WEEKLY))

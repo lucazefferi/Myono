@@ -317,6 +317,9 @@ class TheAgendaWeekIsBrowsableTest {
                     week.stream().anyMatch(AgendaDay::hasActivities));
             context.setVariable("today", OGGI);
             context.setVariable("openSession", null);
+            // Le frecce della settimana portano con se' il mese che si sta guardando, o cambiare
+            // settimana rimetterebbe il calendario su oggi.
+            context.setVariable("monthOffset", 0);
         });
     }
 

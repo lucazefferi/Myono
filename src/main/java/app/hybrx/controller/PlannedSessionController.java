@@ -217,30 +217,29 @@ public class PlannedSessionController {
         // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
         // apre.
         /*
-          TRE MESI E NON UNO, perche' il calendario si sfoglia.
+          UN MESE SOLO, e senza parametro e' SEMPRE quello di oggi.
 
-          "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in
-          homepage." Quello che si scorre col dito dev'essere gia' in pagina: un carosello che va a
-          prendere il pannello mentre lo si trascina mostra un buco. E' la stessa forma - e lo stesso
-          script - della striscia della home.
+          "La pagina deve SEMPRE mostrare il mese corrente. Se l'utente arriva qua tramite la barra
+          mostrare SEMPRE settimana e mese corrente."
 
-          Le frecce restano collegamenti veri a /planned?mese=N: senza JavaScript sfogliano
-          ricaricando, e al bordo della finestra ricaricano comunque, perche' oltre i tre pannelli in
-          pagina non c'e' niente da far scorrere.
+          C'e' stata una finestra di tre mesi, perche' il calendario si sfogliava anche col dito e
+          quello che si scorre dev'essere gia' in pagina. Il gesto e' stato tolto - qui il dito
+          sposta gli allenamenti, vedi il commento sulla settimana qui sopra - e con lui l'unica
+          ragione di averne tre. Ne restano due difetti in meno: un carosello nasce sul primo
+          pannello, cioe' sul mese SCORSO, e ci resta ogni volta che lo script che lo centra arriva
+          tardi o misura una carta ancora chiusa.
 
-          Il limite e' un anno per parte. Non e' una difesa dal carico - sono tre conteggi per
-          pagina, non trecento - e' che un calendario che si puo' sfogliare all'infinito e' un
-          calendario in cui ci si perde, e tornare a oggi diventa un problema.
+          Le frecce sono collegamenti veri a /planned?mese=N, quindi sfogliare funziona anche senza
+          JavaScript, e il limite e' un anno per parte: non e' una difesa dal carico - e' un
+          conteggio per pagina - e' che un calendario sfogliabile all'infinito e' un calendario in
+          cui ci si perde, e tornare a oggi diventa un problema invece di un gesto.
         */
         int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
         model.addAttribute("monthOffset", centre);
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
         // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
-        // apre. Lette una volta per tutti e tre i pannelli.
-        model.addAttribute("monthWindow",
-                planned.monthsAround(user.id(), centre - 1, centre + 1).stream()
-                        .map(grid -> grid.withEvents(marked))
-                        .toList());
+        // apre.
+        model.addAttribute("month", planned.month(user.id(), centre).withEvents(marked));
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.

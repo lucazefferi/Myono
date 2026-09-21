@@ -13384,3 +13384,89 @@ E una nota sul test stesso: il ritaglio del modulo prendeva la **prima** occorre
 è l'altro script che guarda la carta. Il test è andato rosso sul codice giusto, ed è così che l'ho
 visto. Adesso prende l'ultima, e controlla che le occorrenze siano ancora due — se diventano tre, il
 ritaglio va rivisto invece di puntare in silenzio al modulo sbagliato.
+
+---
+
+## 2026-09-21 — Anche il mese perde il carosello: sulla pagina dell'agenda il dito fa una cosa sola
+
+*«Ho capito cosa dà problemi: il calendario del mese ha ancora l'animazione carosello per scorrere i
+mesi. Sacrifichiamo l'eleganza per mantenere la funzionalità: elimina la possibilità di scorrere sia
+la settimana che il mese in "attività programmate" col dito. Scorreranno solo con le frecce. La
+pagina deve SEMPRE mostrare il mese corrente e la settimana relativa all'allenamento che l'utente ha
+selezionato in homepage. Se l'utente arriva qua tramite la barra, mostrare SEMPRE settimana e mese
+corrente. Elimina qualsiasi interazione di scorrimento da qualsiasi elemento che non siano le icone
+nella programmazione settimanale.»*
+
+**Il giro prima avevo tolto il carosello alla settimana e lasciato quello al mese**, scrivendo che
+«lì il dito non ha rivali». Era una distinzione mia, non una cosa vera per chi ha la pagina in mano:
+il dito è uno solo e la pagina è una sola, e su una superficie in cui trascinare *significa qualcosa*
+non ci può essere niente che si sfogli trascinando. Questa è la correzione.
+
+### Cosa è stato tolto
+
+- La pista e i tre pannelli del mese (`week-carousel`, `week-track`, `week-panel`). Resta **un mese
+  solo**, servito dal server, con le frecce come collegamenti veri a `/planned?mese=N`.
+- `PlannedSessionService.monthsAround(...)`, che esisteva solo per riempire quei tre pannelli, e il
+  campo `offset` di `MonthGrid`, che lo leggeva solo il pannello per sapere se era quello al centro.
+- `PlannedSessionService.weeks(...)` e il record `AgendaWeek`, rimasti orfani dal carosello della
+  settimana tolto il giro prima. Codice morto che nessun test toccava.
+- Il modulo del carosello in `app.js` **non è stato toccato**: cerca le piste per attributo
+  (`[data-week-track]`), quindi senza attributo in pagina semplicemente non si attacca a niente. La
+  striscia della home lo tiene, ed è voluto — lì non c'è niente da trascinare e il dito è il modo
+  più veloce di sfogliare.
+
+### E il secondo difetto se n'è andato con lui
+
+*«Apre la pagina su settimana e mese scorso.»* Un contenitore che scorre **nasce sul primo
+pannello**, e i tre mesi arrivano in ordine: scorso, questo, prossimo. A rimetterlo al centro era uno
+script, *dopo* — e quello script misura, quindi sbaglia ogni volta che arriva prima dei caratteri
+web, o che la carta è dentro a una piega chiusa (dove tutto misura zero). Senza pista non c'è niente
+da centrare: il mese giusto è quello che il server ha scritto.
+
+Adesso la regola è esplicita nelle due direzioni: **senza parametri la pagina è sempre il mese di
+oggi e la settimana di oggi**; con `?seduta=` dalla home è il mese di oggi e la settimana che
+contiene quella seduta. Le frecce si portano dietro anche l'altro parametro — `?mese=N&settimana=M` —
+altrimenti cambiare mese rimetteva la settimana su oggi, che è un secondo comando che nessuno ha
+premuto.
+
+### Il costo, deciso
+
+**L'animazione.** Sfogliare ricarica la pagina invece di far scivolare il pannello, e su questa
+pagina è così per entrambe le carte. È stato deciso con queste parole — *«sacrifichiamo l'eleganza
+per mantenere la funzionalità»* — e se un giorno la si rivuole la strada non è un carosello accanto a
+una superficie che si trascina: è sostituire *solo* la carta con HTMX, che lascia un elemento solo
+nel documento e nessun contenitore che scorre.
+
+### Come l'ho verificato
+
+Tre misure, non tre opinioni, tutte su markup vero reso da Thymeleaf e caricato in Chromium con
+`app.css` e `app.js` veri:
+
+1. **La catena del tocco**, dall'icona in su:
+   `LABEL.agenda-disc ta=none >> DIV.agenda-item ta=none >> LI.agenda-day >> UL.agenda-week >>
+   DETAILS >> SECTION.card >> MAIN >> BODY`. **Nessun contenitore che scorre**, da nessuna parte
+   sopra all'icona. È la condizione che serve perché un telefono lasci partire il trascinamento
+   invece di prendersi il gesto.
+2. **Un dito simulato**, con veri `PointerEvent` di tipo `touch`:
+   `DA=2026-10-08 A=2026-10-07 | TRASCINATO=true | ATTERRATO=2026-10-07 | CAMPO=2026-10-07` — la
+   seduta si muove *e* il campo nascosto che la salverà viene riscritto.
+3. **Il mese, guardandolo**, dentro a un riquadro largo quanto la carta sul telefono più stretto:
+   freccia, nome centrato, freccia su una riga; sette colonne uguali; oggi cerchiato; niente che
+   esca dal bordo.
+
+**Quello che queste misure non dimostrano**, e vale scriverlo perché è la terza volta che il difetto
+torna: Chromium senza schermo non è un iPhone in mano. Provano che la logica e la catena del tocco
+sono giuste; non provano come il sistema operativo arbitra un dito vero. Se il trascinamento non
+funziona ancora sul telefono, la causa non è più in questa pagina e il prossimo passo è guardare
+`pointercancel` sul dispositivo, non riscrivere un'altra volta il calendario.
+
+### I test
+
+- `TheMonthLeafsThroughTest` è stato riscritto: adesso tiene l'**assenza** della pista su questa
+  pagina e la sua **presenza** sulla striscia della home, le frecce come collegamenti che non
+  perdono la settimana per strada, e — la parte che conta — **rende davvero il blocco del mese**
+  invece di leggerlo. Un'espressione Thymeleaf non valida non è un errore: tronca la pagina con
+  stato 200, e solo rendendola si vede. Tutte e tre le asserzioni nuove sono state viste fallire
+  prima di essere lasciate verdi.
+- `AgendaPageTest` non cerca più il carosello nel mese, e `TheDatesTheyMarkedTest` costruisce la
+  `MonthGrid` senza l'offset.

@@ -2409,16 +2409,16 @@
     LA CARTA E NON LA GRIGLIA, ed e' la correzione di un difetto che ho introdotto io.
 
     Era document.querySelector('.agenda-week'), cioe' LA griglia - giusto finche' di griglia ce
-    n'era una. Da quando la settimana e' un carosello ce ne sono tre, una per pannello, e questa
-    riga ne prendeva la prima: quella della settimana SCORSA, che sta prima nel documento. Risultato
-    riportato subito: "ora non va piu' lo spostamento delle icone per spostare allenamenti" - il
-    dito trascinava e non succedeva niente, perche' lo script stava ascoltando una settimana che
-    nessuno aveva davanti.
+    n'era una. Per due commit la settimana e' stata un carosello a tre pannelli e questa riga ne
+    prendeva la prima: quella della settimana SCORSA, che sta prima nel documento. Riportato
+    subito: "ora non va piu' lo spostamento delle icone per spostare allenamenti" - il dito
+    trascinava e non succedeva niente, perche' lo script ascoltava una settimana che nessuno aveva
+    davanti.
 
-    E' la trappola scritta in CLAUDE.md: una regola scritta per l'unico caso che esiste si rompe il
-    giorno che ne nasce un secondo. Qui la carta contiene tutte e tre le griglie, quindi i
-    querySelector qui sotto le coprono tutte - e i giorni hanno date diverse in settimane diverse,
-    quindi non c'e' ambiguita' su chi e' chi.
+    Il carosello non c'e' piu' - qui il dito sposta gli allenamenti, e sfogliare e' compito delle
+    frecce - quindi di griglie e' tornata a essercene una. La riga resta sulla CARTA lo stesso: e'
+    la trappola scritta in CLAUDE.md, una regola scritta per l'unico caso che esiste si rompe il
+    giorno che ne nasce un secondo, e questa ha gia' pagato una volta.
   */
   var week = document.querySelector('.agenda-week-card');
   if (!week || !week.querySelector('.agenda-week')) {

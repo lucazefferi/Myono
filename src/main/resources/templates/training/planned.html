@@ -252,7 +252,7 @@
             <a class="week-nav week-nav-prev"
                th:classappend="${agendaWeekOffset <= agendaWeekFirst} ? 'is-spent' : ''"
                th:href="${agendaWeekOffset <= agendaWeekFirst} ? null
-                        : @{/planned(settimana=${agendaWeekOffset - 1})} + '#settimana'"
+                        : @{/planned(settimana=${agendaWeekOffset - 1},mese=${monthOffset})} + '#settimana'"
                th:attr="aria-label=#{week.previous},aria-disabled=${agendaWeekOffset <= agendaWeekFirst}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
 
             <p class="agenda-week-when"
@@ -271,7 +271,7 @@
             <a class="week-nav week-nav-next"
                th:classappend="${agendaWeekOffset >= agendaWeekLast} ? 'is-spent' : ''"
                th:href="${agendaWeekOffset >= agendaWeekLast} ? null
-                        : @{/planned(settimana=${agendaWeekOffset + 1})} + '#settimana'"
+                        : @{/planned(settimana=${agendaWeekOffset + 1},mese=${monthOffset})} + '#settimana'"
                th:attr="aria-label=#{week.next},aria-disabled=${agendaWeekOffset >= agendaWeekLast}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
         </div>
 
@@ -603,16 +603,13 @@
             <!--/* Nessun pannello per i giorni passati: la loro colonna non ha piu' il cerchio che
                  lo apre - mostra il consuntivo - e una scheda senza etichetta e' markup che nessuno
                  puo' raggiungere. */-->
-            <!--/* Per tutte e tre le settimane in pagina e non solo per quella al centro:
-                 scorrendo col dito si arriva su un'altra settimana, e il cerchio che si tocca li'
-                 deve aprire la sua scheda. I radio hanno lo stesso nome in tutto il documento,
-                 quindi restano mutuamente esclusivi anche fra settimane diverse - se ne apre una
-                 sola, che e' la regola di prima e non cambia.
+            <!--/* Un pannello per ogni seduta della settimana in pagina - che e' una sola, da
+                 quando le settimane si sfogliano con le frecce e non col dito. I radio hanno lo
+                 stesso nome in tutto il documento, quindi se ne apre uno alla volta.
 
-                 La tendina "sposta a" prende i giorni della SUA settimana ("sette"), non di quella
-                 al centro: una seduta della settimana prossima spostata su un giorno di questa e'
-                 uno spostamento che il server rifiuta, e offrirlo sarebbe un difetto sullo
-                 schermo. */-->
+                 La tendina "sposta a" prende i giorni di QUESTA settimana: una seduta spostata su
+                 un giorno che non e' in pagina e' uno spostamento che il server rifiuta, e
+                 offrirlo sarebbe un difetto sullo schermo. */-->
             <th:block th:each="slot : ${agendaWeek}">
             <th:block th:unless="${slot.isPast(today)}">
             <th:block th:each="booked : ${slot.sessions()}">
@@ -791,47 +788,48 @@
              chi apriva la pagina di mercoledi' non vedeva niente oltre domenica. Chiesto cosi': "la
              settimana prossima deve mostrare calendario del mese completo". */-->
         <!--/*
-          ---------- il calendario si sfoglia ----------
+          ---------- il calendario si sfoglia, e SOLO con le frecce ----------
 
-          "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in
-          homepage."
+          "Elimina la possibilita' di scorrere sia la settimana che il mese in attivita' programmate
+          col dito. Scorreranno solo con le frecce. La pagina deve SEMPRE mostrare il mese corrente."
 
-          Mostrava un mese solo, quello di oggi: una gara a dicembre e un blocco che finisce a
-          novembre non erano raggiungibili da qui, e l'unico modo di guardarli era sapere gia' la
-          data.
+          Qui c'e' stato un carosello: tre mesi in pagina dentro a un contenitore che scorre, lo
+          stesso della striscia della home. Ha portato via tre cose insieme.
 
-          E' LO STESSO CAROSELLO DELLA HOME, classi comprese, e non una seconda copia: quelle classi
-          dicono "pista che scorre, pannelli che si agganciano, frecce che la muovono" - parlano del
-          meccanismo, non delle settimane. Il modulo in app.js le cerca per nome, quindi riusarle
-          vuol dire che il gesto e' identico senza una riga in piu'; copiarlo vorrebbe dire due
-          caroselli che fra un mese si comportano in due modi.
+          IL DITO AVEVA DUE SIGNIFICATI. Su questa pagina il trascinamento sposta un allenamento di
+          giorno; una pista che scorre sotto lo stesso gesto e' un secondo comando sullo stesso dito,
+          e chi prendeva il cerchio di sbieco faceva scorrere il mese invece di spostare la seduta.
 
-          LE FRECCE SONO COLLEGAMENTI VERI a /planned?mese=N. Senza JavaScript sfogliano ricaricando,
-          e al bordo della finestra ricaricano comunque - oltre i tre pannelli in pagina non c'e'
-          niente da far scorrere.
+          E LA PAGINA SI APRIVA SUL MESE SCORSO. I tre pannelli arrivano in ordine - scorso, questo,
+          prossimo - quindi un contenitore che scorre nasce sul PRIMO. Lo rimetteva al centro uno
+          script, dopo; se quello script non arrivava in tempo, o misurava una carta ancora chiusa
+          (dentro a un <details> chiuso tutto misura zero), l'atleta si trovava a guardare il mese
+          sbagliato senza che niente lo dicesse. Riferito cosi': "apre la pagina su settimana e mese
+          scorso".
+
+          UN MESE SOLO, dal server, e le frecce sono collegamenti veri a /planned?mese=N. Niente da
+          centrare, niente da misurare, niente che possa nascere nel posto sbagliato: senza
+          JavaScript si sfoglia uguale. Portano con se' anche ?settimana=N, altrimenti cambiare mese
+          rimetterebbe la settimana su oggi - due comandi per il prezzo di uno.
         */-->
-        <div class="week-carousel agenda-month" id="mese">
+        <div class="agenda-month" id="mese">
 
-            <a class="week-nav week-nav-prev" data-week-step="-1"
-               th:href="@{/planned(mese=${monthOffset - 1})} + '#mese'"
-               th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
-            <a class="week-nav week-nav-next" data-week-step="1"
-               th:href="@{/planned(mese=${monthOffset + 1})} + '#mese'"
-               th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
+            <!--/* La stessa riga della settimana qui sopra: freccia, nome, freccia. Non frecce
+                 assolute sopra a una pista come nella home - li' galleggiano su qualcosa che
+                 scorre, qui sono tre elementi di una riga e basta. */-->
+            <div class="agenda-month-nav">
+                <a class="week-nav week-nav-prev"
+                   th:href="@{/planned(mese=${monthOffset - 1},settimana=${agendaWeekOffset})} + '#mese'"
+                   th:attr="aria-label=#{month.previous}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
+                <h3 class="agenda-month-h" th:text="${month.label(#locale)}">August 2026</h3>
+                <a class="week-nav week-nav-next"
+                   th:href="@{/planned(mese=${monthOffset + 1},settimana=${agendaWeekOffset})} + '#mese'"
+                   th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
+            </div>
 
-            <div class="week-track" data-week-track>
-            <!--/* La variabile del ciclo si chiama "mese" e non "month": dentro c'e' un th:each su
-                 "cell" e un altro su "name", e un nome corto e generico qui e' il modo in cui due
-                 cicli annidati finiscono per leggersi addosso. */-->
-            <section class="week-panel" th:each="mese : ${monthWindow}"
-                     th:classappend="${mese.offset() == monthOffset} ? 'week-panel-here' : ''"
-                     th:attr="data-week-offset=${mese.offset()}">
-
-            <h3 class="agenda-month-h" th:text="${mese.label(#locale)}">August 2026</h3>
-
-            <ol class="agenda-month-grid" th:attr="aria-label=${mese.label(#locale)}">
+            <ol class="agenda-month-grid" th:attr="aria-label=${month.label(#locale)}">
                 <li class="agenda-month-weekday" aria-hidden="true"
-                    th:each="name : ${mese.weekdays(#locale)}" th:text="${name}">M</li>
+                    th:each="name : ${month.weekdays(#locale)}" th:text="${name}">M</li>
 
                 <!--/* LA CASELLA CON UNA DATA SEGNATA si accende: "anche li' evidenzia dove ho
                      fissato un evento". Un calendario del mese senza la gara e' un calendario a cui
@@ -839,7 +837,7 @@
                      sta la gara", che e' scritto nel commento sopra il metodo che lo costruisce da
                      prima che le gare esistessero come dato. Il titolo entra nell'etichetta letta
                      ad alta voce: un puntino colorato, da solo, non dice niente. */-->
-                <li th:each="cell : ${mese.cells()}" class="agenda-month-cell"
+                <li th:each="cell : ${month.cells()}" class="agenda-month-cell"
                     th:classappend="(${cell.inMonth()} ? '' : 'agenda-month-out ')
                             + (${cell.isToday()} ? 'agenda-month-today ' : '')
                             + (${cell.isPast()} ? 'agenda-month-past ' : '')
@@ -881,8 +879,6 @@
                 </li>
             </ol>
 
-            </section>
-            </div>
         </div>
 
     </section>
