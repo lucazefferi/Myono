@@ -35,9 +35,74 @@ controls so the complete device matrix must be run before production activation.
 `health_daily_steps`, V86 creates the normalized `activity_sources`, V87 closes the
 activity/provider uniqueness invariant and V88 creates the shared health API budget, independently
 of the flag.
-Sign iOS with an App ID provisioned for HealthKit;
-select your team in Xcode. Configure release signing externally on Android. No signing credentials,
-keystores, provisioning profiles or generated configuration belong in the repository.
+Sign iOS with an App ID provisioned for HealthKit; select your team in Xcode. No signing
+credentials, keystores, provisioning profiles or generated configuration belong in the repository.
+
+## Release build and signing
+
+**The APK the mobile workflow uploads is a build check, not a release.** A debug build is
+debuggable — its WebView storage, session cookie included, can be read over ADB — and it is signed
+with the keystore every Android SDK ships, the same one on every machine in the world, so it can
+never be upgraded by a store build. It is named `hybrx-android-debug-not-for-distribution` for that
+reason. Do not send it to testers; use an internal-testing track with a real signature.
+
+A release build takes its version and its key from the environment, so neither is in the repository
+and neither is a number somebody forgets to change:
+
+```sh
+cd mobile
+export HYBRX_APP_URL=https://www.your-origin.example
+export HYBRX_VERSION_CODE=2            # monotonic, Play rejects a repeat
+export HYBRX_VERSION_NAME=0.2.0
+export HYBRX_KEYSTORE_PATH=/secure/path/hybrx-release.jks
+export HYBRX_KEYSTORE_PASSWORD=…       # from a secret store, never a shell history
+export HYBRX_KEY_ALIAS=hybrx
+export HYBRX_KEY_PASSWORD=…
+npm run native:prepare -- android
+cd android && ./gradlew :app:bundleRelease
+```
+
+With `HYBRX_KEYSTORE_PATH` unset the release build is simply **unsigned**: it fails at upload
+rather than quietly shipping a debug key. Keep the keystore and its passwords wherever the rest of
+the deployment's secrets live; losing it means the listing can never be updated again.
+
+On iOS, `npm run native:prepare -- ios` writes `PrivacyInfo.xcprivacy` **and adds it to the Xcode
+target** — Apple rejects a submission without one, and a manifest the project does not bundle is a
+file nobody reads. It declares health and fitness data, linked to the account, never used for
+tracking, plus the one required-reason API this container uses. Check that list against the built
+binary before each submission: it changes when a plugin is added. `ITSAppUsesNonExemptEncryption`
+is declared false in `Info.plist` so the export-compliance question is answered once, in code,
+rather than by hand at every upload.
+
+## Verified links, instead of a scheme anybody can claim
+
+Strava's authorization returns to `hybrx://<host>/connections/strava/callback`. A custom scheme is
+first come, first served: any installed application may register the same one and receive the
+authorization code. Redeeming it still needs the client secret and the session that opened the
+flow, so the damage is bounded — but the operating systems will verify the claim if we let them.
+
+Set these on the **server** (see `DEPLOYMENT.md`), from the signed build:
+
+```text
+MOBILE_ANDROID_PACKAGE=app.hybrx.mobile
+MOBILE_ANDROID_FINGERPRINTS=AA:BB:…      # SHA-256 of the release signing certificate
+MOBILE_APPLE_APP_ID=TEAMID.app.hybrx.mobile
+```
+
+and these when generating the projects:
+
+```text
+HYBRX_ANDROID_FINGERPRINT=AA:BB:…        # adds the autoVerify intent filter
+HYBRX_IOS_TEAM_ID=TEAMID                 # adds the associated-domains entitlement
+```
+
+Until both sides are configured the server answers 404 on `/.well-known/assetlinks.json` and
+`/apple-app-site-association` — an association naming a fingerprint nobody holds is an invitation to
+guess at it — and the app falls back to the custom scheme, which still works. Verify on a signed
+device that the return leg opens the app without the browser's "open in" prompt; that prompt is how
+an unverified link looks.
+
+`adb shell pm get-app-links app.hybrx.mobile` reports the verification state on Android.
 
 The new mobile workflow installs the locked npm tree, audits it, generates each platform, runs JS
 tests, compiles Android with lint and compiles iOS for the simulator without signing. The existing
@@ -55,7 +120,14 @@ bridge version 1. `status()` checks availability without prompting. `readSteps({
 Every read also presents an Android/iOS system dialog after the web action. The plugin does not touch
 the health store until that native, per-read confirmation is accepted; an already granted OS
 permission therefore cannot be exercised silently by later JavaScript from the trusted origin.
-Browser users can inspect or erase existing imports, but cannot read a phone's health store.
+Browser users can inspect or erase existing imports, but cannot read a phone's health store: the
+page says so instead of showing them a button, and says it from the server rather than after a
+script has run.
+
+Both reads assert the athlete's consent in the request body, and the server refuses an upload
+without it. The assertion is recorded per scope with the moment it was made (`health_consents`) and
+deleted by the same button that erases the data, because a checkbox that only enables a button is
+evidence of nothing and article 7(1) asks the controller to be able to demonstrate consent.
 
 ### Steps
 
@@ -110,19 +182,23 @@ whole application and native app (including MASVS). Existing authentication and 
 
 | Risk | Implemented control and remaining boundary |
 | --- | --- |
-| A01 Access control | Current account inside every SQL query; account-bound read ticket; CSRF on all writes; no user ID accepted from a client. |
-| A02 Misconfiguration | Feature off by default; exact HTTPS origin; no wildcard navigation, cleartext, mixed content, WebView debugging or Android backup. Signing and production headers must be checked on the real deployment. |
+| A01 Access control | Current account inside every SQL query; account-bound read ticket; CSRF on all writes; no user ID accepted from a client. The path the request filter matches on is the path within the application, not `getServletPath()`, so the body limit and the budget cannot stop applying silently. |
+| A02 Misconfiguration | Feature off by default; exact HTTPS origin; no wildcard navigation, cleartext, mixed content, WebView debugging or Android backup. Release signing comes from the environment and its absence leaves the build unsigned rather than debug-signed. Production headers must still be checked on the real deployment. |
 | A03 Supply chain | Exact Capacitor versions, npm lockfile/audit and scoped UUID override; native build/lint workflow. CI and dependency updates remain required. |
 | A04 Cryptography | HTTPS with normal OS certificate verification, existing server session cookie; no embedded credentials or native token store. Database/backups encryption is an operator responsibility. |
 | A05 Injection | Parameterised SQL, bean/domain validation and text-only DOM updates; external scripts/styles respect the existing CSP. |
 | A06 Insecure design | Read-only, separate explicit actions, native confirmation for every read, bounded windows/counts, no routes/background worker. A compromised trusted origin can provoke a native prompt but cannot silently reuse an existing OS grant; the origin remains trusted after the user confirms. |
-| A07 Authentication | Existing Spring session and CSRF, account-bound ticket and navigation cancellation. Actual login/logout/expiry on both WebViews is a release gate. |
+| A07 Authentication | Existing Spring session and CSRF, account-bound ticket and navigation cancellation. The OAuth return is a verified App Link where the signing fingerprint is published, and a custom scheme otherwise; the code it carries is useless without the client secret and the session that started the flow. Actual login/logout/expiry on both WebViews is a release gate. |
 | A08 Integrity | Versioned native contract, server-owned windows, uniqueness and newer-observation upsert. This is not device attestation; these counts must not support rewards or medical decisions. |
 | A09 Logging | No health payloads, tickets or tokens are logged; malformed JSON has a bounded generic error. Existing infrastructure must exclude request bodies; alert on aggregate error/rate-limit counts without payloads. |
 | A10 Exceptional conditions | 4 KiB steps and 64 KiB workouts limits even without Content-Length, generic failures, one pending native read, native/HTTP timeouts and cancellation on navigation/destruction. |
 
 Each account has a PostgreSQL-backed budget shared by all replicas: six workout requests and twelve
-other health requests per minute. Old minute buckets are cleaned during budget checks. Steps contain at
+other health requests per minute. Old minute buckets are dropped by a nightly job rather than during
+the check, which used to put a write in front of every health request. An account keeps at most
+5,000 workout summaries per phone provider — roughly seven years of training twice a day, which a
+30-day window cannot produce, so the ceiling only ever answers a client that is not the app; the
+page says so in words rather than reporting an error. Steps contain at
 most seven rows and use one JDBC batch; history uses a tenant/date index and LIMIT 14. Each workout
 upload contains at most 100 summaries. HealthKit performs one bounded workout query and reads
 associated statistics; Health Connect pages sessions and performs one multi-metric aggregate per
@@ -140,16 +216,28 @@ latency claims; measure staging before raising them.
 - Try untrusted HTTPS links, redirects and non-HTTPS navigation. They must not obtain bridge
   access. External HTTPS pages open in the system browser; native health calls require the exact
   configured web origin and pending results are cancelled when navigating.
-- Verify OAuth separately: Strava opens in the external browser, whose cookie jar differs from the
-  WebView. This change does not implement a deep-link return/session handoff. For the pilot connect
-  Strava in the normal browser first; a seamless in-app OAuth round trip is an outstanding gate.
+- Verify OAuth on a device: Strava opens in the system browser, whose cookie jar differs from the
+  WebView, and returns through a deep link that only transports the one-time response back to the
+  existing session — the code is never stored and the state is checked against the session that
+  started the flow. With the fingerprint configured the return is a verified App Link; without it,
+  the custom scheme. Check both a granted and a refused authorization, and a return after the
+  session has expired.
 - Capacitor documents `server.url` as intended for live reload, not production. This pilot accepts
   the remote-code/trusted-origin and network-availability tradeoff to reuse server templates.
   The local offline page offers a retry only; there is no offline web application or health upload
   queue. Never broaden the origin allowlist to make an external login work.
 - Check store privacy disclosures, Apple HealthKit entitlement and App Review, Android Health
   Connect permissions declaration and privacy-policy activity on the actual signed release.
-  Shipping a remote web container does not guarantee acceptance by either store.
+  Shipping a remote web container does not guarantee acceptance by either store. Play's Data Safety
+  form and Apple's privacy questionnaire have to agree with `PrivacyInfo.xcprivacy` and with the
+  privacy notice: health and fitness data, linked to the account, app functionality only, no
+  tracking, no advertising, deletable in the app.
+- **The same pages opened in an ordinary browser** show the phone-only sections as *available in the
+  app* rather than hiding them or offering controls that reach no bridge. The server decides this
+  from the container's User-Agent marker (`HybrxApp/1`, set in `mobile/scripts/configure.mjs`), so
+  it is right before the first paint and right with scripts blocked. If the marker is ever dropped
+  from one platform, that platform's athletes are told to open the app they are already inside —
+  `configuration.test.mjs` asserts it on both.
 - Workout readers, permissions and consent UI are implemented. Keep `HEALTH_SYNC_ENABLED` false
   until signed devices verify every available/missing metric, partial permission grants,
   sessions from multiple recording apps, 101–500 sessions, the explicit truncation path,

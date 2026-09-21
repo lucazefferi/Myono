@@ -192,3 +192,42 @@ sbagliare in fretta un venerdì sera, i tetti valgono la metà di quello che dic
 dice.
 
 **Stima:** mezza giornata, più una migrazione.
+
+### 4.3 La pubblicazione sugli store, che non è codice
+
+**Stato:** il codice è pronto, il resto dipende da account e da prove su dispositivi veri.
+
+**Perché.** Tutto quello che si poteva fare dalla repository è fatto: build di release firmata
+dall'ambiente, manifesto privacy di Apple dentro al progetto, associazione dei link verificata dai
+due sistemi operativi, informativa allineata a quello che il codice manda davvero. Quello che manca
+non si scrive qui: gli account sviluppatore Apple e Google, un keystore Android **che deve esistere
+e restare** — perderlo significa non poter più aggiornare la scheda dello store, mai —, la
+dichiarazione Data Safety di Play e il questionario privacy di Apple, che devono concordare parola
+per parola con `PrivacyInfo.xcprivacy` e con l'informativa, e la matrice di prove su dispositivi
+firmati elencata in `docs/MOBILE.md`.
+
+**Cosa fare.** Nell'ordine: generare il keystore e metterlo dove stanno gli altri segreti del
+deploy; fare una release firmata e leggerne l'impronta SHA-256; metterla in
+`MOBILE_ANDROID_FINGERPRINTS` insieme a `MOBILE_ANDROID_PACKAGE` e `MOBILE_APPLE_APP_ID`, così i
+due file di associazione smettono di rispondere 404; provare il ritorno OAuth su un dispositivo
+firmato e verificare che non compaia più la scelta «apri con»; poi la matrice salute, poi
+`HEALTH_SYNC_ENABLED=true` su staging, poi la sottomissione.
+
+**Se non si fa.** Il pilota resta quello che è: un contenitore che funziona, con la manopola spenta
+e nessuno che possa installarlo se non compilandolo. Non è uno stato pericoloso — è solo uno stato
+in cui il lavoro fatto non serve a nessuno.
+
+### 4.4 Le prove end-to-end del pilota girano solo dove c'è Docker
+
+**Stato:** aperto, e lo stesso vale per le altre sette `IT` del progetto.
+
+**Perché.** `HealthSyncIT` è l'unica prova che attraversa filtri, sicurezza, Flyway e PostgreSQL
+veri: isolamento fra due atleti, ticket scaduto, upsert idempotente, limiti. È `@RequiresDocker`,
+quindi dove Docker non c'è si salta — e si salta in silenzio, che è la parte da sapere: una suite
+verde su una macchina senza Docker non dice niente su quelle righe.
+
+**Cosa fare.** Far girare `mvn verify` con Docker prima di ogni attivazione del flag, e dirlo nella
+lista di controllo di `docs/MOBILE.md` invece di fidarsi del verde locale.
+
+**Se non si fa.** Il giorno che una di quelle proprietà si rompe, a trovarlo è un atleta.
+

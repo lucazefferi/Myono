@@ -11581,3 +11581,99 @@ affidabili tra build e non sostituisce AAB, chiave di firma permanente, Play App
 privacy e revisione store. Le modifiche alle pagine server diventano visibili senza un nuovo APK;
 un nuovo APK resta necessario quando cambiano plugin, permessi, configurazione Capacitor o codice
 nativo.
+
+## 2026-09-21 — Il pilota mobile rimesso in piedi: dove abita, chi ha acconsentito, chi firma
+
+Il branch `feature/capacitor-health-sync` doveva essere portato a «production ready, senza falle di
+sicurezza, pronto per gli store». Il lavoro che c'era sopra era buono. Lo stato del branch no.
+
+**Prima i file rotti, perché erano la cosa più cara.** `docs/DECISIONS.md` non era più testo: 300 KB
+di dati binari, che decodificati sono il testo originale shiftato di sei bit e troncato a metà — 928
+righe illeggibili al posto di 9391. `application.properties` era una copia vecchia di un mese:
+tornavano i default su `localhost` per `DB_URL`, `DB_USER` e `DB_PASSWORD`, tolti il 17 settembre
+perché fanno partire il profilo sbagliato contro il Postgres del portatile, e sparivano
+`app.ai.insight-cron` e `app.slow-request-ms`, che il codice legge **senza default**: l'applicazione
+partiva solo dove quelle variabili d'ambiente esistono già, cioè su Railway e da nessuna altra parte.
+`DEPLOYMENT.md`, `docs/SPEC.md` e `README.md` avevano perso contenuto nello stesso modo, e la guida
+di deploy si era ripresa la sezione VPS/compose cancellata a settembre.
+
+Nessuno dei tre è stato «riparato»: sono stati ripresi da `main` e sopra ci sono state rimesse le
+parti del pilota. La lezione che vale la pena scrivere è sulla forma del danno, non sul rimedio: **un
+merge che perde contenuto non fallisce**, e un file che diventa illeggibile non rompe nessun test
+finché nessuno lo apre. Il branch era anche indietro di 49 commit, cioè senza tutta la remediation di
+sicurezza di settembre; il merge è stato fatto prima di qualunque altra cosa.
+
+**«Disponibile nell'app».** Chiesto così: *"mi interessa che se sto usando l'app dal sito le sezioni
+che richiedono app nativa mi dicano disponibile in app"*. La carta salute mostrava titolo,
+introduzione e una riga di stato, e i comandi comparivano solo se uno script trovava il bridge: da un
+browser restava una sezione che non faceva niente e non diceva perché. Adesso la decisione è del
+server — `NativeAppAdvice` legge il marcatore `HybrxApp/1` che il contenitore aggiunge allo
+User-Agent — quindi la metà giusta della pagina c'è dal primo pixel e c'è anche con gli script
+bloccati.
+
+Tre scelte dentro a questa. Il pannello è un **frammento condiviso** e non una frase dentro alla
+carta: la prossima sezione nativa non è questa, ed è la stessa regola dei blocchi di prompt scritti
+come metodi privati, che raggiungono una superficie sola. **Non nasconde niente**: chi non vede una
+funzione non può chiederla, e «dov'è finito» è il tipo di domanda di supporto che costa. E il
+marcatore **decide cosa si disegna, mai cosa si può fare**: lo User-Agent lo scrive il client, e
+chiunque può dichiararsi l'app — quello che ci guadagna è un bottone senza niente dietro, perché ogni
+endpoint continua a controllare sessione, CSRF, proprietà nella query e ticket.
+
+**Il consenso non era una prova.** Era una casella che abilitava un bottone e non arrivava da nessuna
+parte: il server accettava l'upload che fosse stata spuntata o no, e dopo nessuno poteva dire quando
+l'atleta avesse acconsentito. Su dati dell'art. 9 non è una formalità: l'art. 7(1) chiede al titolare
+di essere **in grado di dimostrarlo**. Adesso l'affermazione viaggia con l'upload, l'upload senza è
+rifiutato dalla validazione, e `health_consents` (V89) tiene un atleta, un ambito e un momento.
+Cancellare i dati importati ritira il consenso, con lo stesso bottone: ritirare deve costare quanto
+dare.
+
+**Un tetto a quanto se ne tiene.** I limiti per richiesta limitano una raffica e non dicono niente di
+una storia: sei richieste al minuto da cento riepiloghi sono trentaseimila righe l'ora, e ognuna è un
+allenamento nello storico e una riga che leggono le interrogazioni della dashboard. Cinquemila per
+provider è circa sette anni di due allenamenti al giorno; il telefono non ci arriva perché la
+finestra è di trenta giorni, quindi il tetto risponde solo a un client che non è l'app. La pagina lo
+dice con parole sue invece di «errore», perché un rifiuto che non si sa come sbloccare è un difetto.
+
+**Due difetti trovati leggendo, non provando.** Il filtro delle richieste salute decideva se
+intervenire con `getServletPath()`: è la trappola che aveva già preso `LoginThrottleFilter` — vuoto
+sotto MockMvc, vuoto di nuovo il giorno che il dispatcher non sta su `/` — e qui sotto ci stanno il
+tetto sul corpo e il rate limit, cioè due controlli che smettono di applicarsi **in silenzio**. Il
+segnale era che ogni test doveva passare `.servletPath(...)` a mano. E `health_request_limits` non
+aveva la chiave esterna su `users`: le righe di un account cancellato restavano finché una richiesta
+successiva non ripuliva l'ora.
+
+**Gli store, e cosa vuol dire davvero.** L'APK che la CI pubblicava era una build di **debug**:
+debuggabile, quindi la memoria della WebView — cookie di sessione compreso — si legge via ADB, e
+firmata con il keystore che ha ogni SDK Android, lo stesso su tutte le macchine del mondo, quindi non
+aggiornabile da una build di store. Si chiamava `hybrx-android-debug`, ed è il nome di una cosa che
+prima o poi si manda a un tester. Adesso si chiama `not-for-distribution`, la release prende versione
+e keystore dall'ambiente, e **senza keystore resta non firmata**: fallisce al caricamento invece di
+partire con una chiave di debug. Su iOS c'è il manifesto privacy senza il quale Apple rifiuta —
+aggiunto anche al progetto Xcode, perché un manifesto che non viene impacchettato è un file che non
+legge nessuno — e `ITSAppUsesNonExemptEncryption` dichiarato una volta nel codice invece che a mano a
+ogni caricamento.
+
+**E i link.** Il ritorno dell'autorizzazione Strava passava per `hybrx://`, e uno schema inventato è
+di chi lo registra per primo: qualunque app può dichiararlo e ricevere il codice. Spenderlo richiede
+comunque il nostro client secret e la sessione che ha aperto il giro — il danno era limitato — ma
+«limitato» non è una proprietà su cui appoggiarsi quando il sistema operativo sa verificare la cosa.
+`/.well-known/assetlinks.json` e `/apple-app-site-association` sono serviti dalla configurazione, il
+filtro Android è `autoVerify` e quello Apple nomina **solo** il percorso del callback: un jolly
+manderebbe nell'app ogni pagina di questo sito per chi ce l'ha installata, comprese quelle aperte da
+un risultato di ricerca. Finché non c'è una build firmata da nominare rispondono 404, perché
+pubblicare un'associazione che nomina un'impronta che nessuno possiede è un invito a indovinarla. Lo
+schema resta come riserva: la verifica ha bisogno della rete, e un ritorno che non arriva è un atleta
+fermo su una pagina di Strava.
+
+**Una scrittura tolta dal percorso della richiesta.** Il limitatore cancellava i minuti scaduti
+dentro alla propria istruzione, cioè metteva una `DELETE` davanti a ogni richiesta salute — WAL e
+autovacuum addebitati a chi sta aspettando una risposta, per tenere in ordine una tabella di poche
+righe. Adesso lo fa un lavoro notturno, e le righe nel frattempo non costano niente perché non le
+legge nessuno: la chiave porta il minuto.
+
+**Quello che resta, e non è codice.** La pubblicazione vuole gli account sviluppatore, un keystore
+che deve esistere e restare (perderlo vuol dire non poter più aggiornare la scheda), le dichiarazioni
+Data Safety di Play e il questionario privacy di Apple — che devono concordare con il manifesto e con
+l'informativa — e la matrice di prove su dispositivi firmati che `docs/MOBILE.md` elenca. Il flag
+`HEALTH_SYNC_ENABLED` resta falso finché quella matrice non è verde: è una manopola sola, e
+accenderla è una decisione, non una conseguenza.
