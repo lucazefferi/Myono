@@ -129,8 +129,19 @@ public class HealthSyncController {
         return ResponseEntity.unprocessableEntity().body(Map.of("code", "STORED_LIMIT"));
     }
 
-    /** Malformed JSON must not reach the generic exception logger with health payload fragments. */
-    @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})
+    /**
+     * Malformed JSON must not reach the generic exception logger with health payload fragments.
+     *
+     * <p>{@code MethodArgumentNotValidException} belongs here too, and its absence was a real
+     * defect: a body that fails bean validation - a missing consent, a step count that is not an
+     * integer, a date outside the window - was caught by the application-wide advice's
+     * {@code Exception} handler, which answers with the 500 page and writes a stack trace. A
+     * request this endpoint is built to refuse was being reported as a fault of ours, on the one
+     * counter that is supposed to mean something is broken.
+     */
+    @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class,
+            org.springframework.web.bind.MethodArgumentNotValidException.class,
+            org.springframework.web.method.annotation.HandlerMethodValidationException.class})
     public ResponseEntity<?> invalid() {
         return ResponseEntity.badRequest().body(Map.of("code", "INVALID_HEALTH_DATA"));
     }

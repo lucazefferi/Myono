@@ -11665,6 +11665,16 @@ pubblicare un'associazione che nomina un'impronta che nessuno possiede è un inv
 schema resta come riserva: la verifica ha bisogno della rete, e un ritorno che non arriva è un atleta
 fermo su una pagina di Strava.
 
+**E un terzo difetto, trovato scrivendo la prova del secondo.** Un corpo che non passa la
+validazione — un consenso assente, un numero di passi fuori scala, un riepilogo che si contraddice —
+non finiva nel gestore del controller ma in quello applicativo generale, cioè nella pagina 500 con
+uno stack trace nel log. Una richiesta che questo endpoint **è fatto per rifiutare** veniva contata
+sul tasso di errore che serve ad accorgersi che qualcosa si è rotto: esattamente ciò di cui si
+lamenta il javadoc di quel gestore. L'unico test che lo avrebbe visto è `HealthSyncIT`, che chiede
+Docker e quindi non gira dappertutto; la prova nuova monta il controller, il validatore vero e lo
+stesso `@ControllerAdvice` della produzione, perché quello che si verifica è proprio chi dei due
+risponde per primo.
+
 **Una scrittura tolta dal percorso della richiesta.** Il limitatore cancellava i minuti scaduti
 dentro alla propria istruzione, cioè metteva una `DELETE` davanti a ogni richiesta salute — WAL e
 autovacuum addebitati a chi sta aspettando una risposta, per tenere in ordine una tabella di poche
