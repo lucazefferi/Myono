@@ -25,9 +25,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class HealthConsentRepository {
 
-    /** The two kinds of reading an athlete can agree to, separately. */
+    /** The kinds of reading an athlete can agree to, separately. */
     public static final String STEPS = "steps";
     public static final String WORKOUTS = "workouts";
+    public static final String SLEEP = "sleep";
 
     /**
      * What this athlete has agreed to, and when each reading last landed.
@@ -45,16 +46,16 @@ public class HealthConsentRepository {
         /** Nothing agreed to: what the pilot flag being off looks like, and a new account. */
         public static final State NONE = new State(Set.of(), Map.of());
 
-        /** Both readings agreed to, which is what the one button on the card asks for. */
+        /** Every reading agreed to, which is what the one button on the card asks for. */
         public boolean complete() {
-            return granted.contains(STEPS) && granted.contains(WORKOUTS);
+            return granted.contains(STEPS) && granted.contains(WORKOUTS) && granted.contains(SLEEP);
         }
 
         public boolean has(String scope) {
             return granted.contains(scope);
         }
 
-        /** The most recent of the two, because the row speaks for the pair. Null means never. */
+        /** The most recent of them, because the line speaks for the whole reading. Null: never. */
         public Instant lastRead() {
             return lastReads.values().stream().max(Instant::compareTo).orElse(null);
         }
@@ -137,7 +138,7 @@ public class HealthConsentRepository {
     }
 
     private static String scope(String raw) {
-        if (!STEPS.equals(raw) && !WORKOUTS.equals(raw)) {
+        if (!STEPS.equals(raw) && !WORKOUTS.equals(raw) && !SLEEP.equals(raw)) {
             throw new IllegalArgumentException("Unknown health consent scope");
         }
         return raw;

@@ -1,6 +1,8 @@
 package app.hybrx.controller;
 
 import app.hybrx.dto.HealthReadWindow;
+import app.hybrx.dto.HealthSleepUpload;
+import app.hybrx.dto.HealthSleepView;
 import app.hybrx.dto.HealthStepsUpload;
 import app.hybrx.dto.HealthStepsView;
 import app.hybrx.dto.HealthWorkoutUpload;
@@ -8,6 +10,7 @@ import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.HealthConsentService;
 import app.hybrx.service.HealthReadPlan;
+import app.hybrx.service.HealthSleepService;
 import app.hybrx.service.HealthStepsService;
 import app.hybrx.service.HealthWorkoutService;
 import jakarta.servlet.http.HttpSession;
@@ -34,16 +37,19 @@ public class HealthSyncController {
     private final CurrentAthlete athlete;
     private final HealthStepsService health;
     private final HealthWorkoutService workouts;
+    private final HealthSleepService sleep;
     private final HealthConsentService consent;
     private final boolean enabled;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
-            HealthStepsService health, HealthWorkoutService workouts, HealthConsentService consent,
+            HealthStepsService health, HealthWorkoutService workouts, HealthSleepService sleep,
+            HealthConsentService consent,
             @Value("${app.health.enabled:false}") boolean enabled) {
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.health = health;
         this.workouts = workouts;
+        this.sleep = sleep;
         this.consent = consent;
         this.enabled = enabled;
     }
@@ -73,13 +79,15 @@ public class HealthSyncController {
         var now = Instant.now();
         var workoutWindow = HealthReadPlan.workoutWindow(now);
         var ticket = new Ticket(UUID.randomUUID().toString(), user.id(), zone.getId(), now,
-                HealthReadPlan.windows(zone, now), workoutWindow);
+                HealthReadPlan.windows(zone, now), HealthReadPlan.sleepWindows(zone, now),
+                workoutWindow);
         session.setAttribute(TICKET, ticket);
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("version", 1);
         response.put("ticket", ticket.id());
         response.put("timeZone", ticket.zone());
         response.put("windows", ticket.windows());
+        response.put("sleepWindows", ticket.sleepWindows());
         response.put("workoutWindow", workoutWindow);
         return ResponseEntity.ok(response);
     }
@@ -97,6 +105,28 @@ public class HealthSyncController {
         health.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.windows());
         // The same ticket may be retried after a lost response; the database upsert is idempotent.
         return ResponseEntity.ok(Map.of("received", upload.days().size()));
+    }
+
+    /** Le notti, con le finestre del sonno del biglietto: una notte non e' un giorno solare. */
+    @PostMapping(value = "/sleep", consumes = "application/json")
+    public ResponseEntity<?> syncSleep(@Valid @RequestBody HealthSleepUpload upload,
+            HttpSession session) {
+        if (!enabled) return ResponseEntity.notFound().build();
+        var userId = currentUser.get().id();
+        Object stored = session.getAttribute(TICKET);
+        if (!(stored instanceof Ticket ticket) || !ticket.userId().equals(userId)
+                || !ticket.id().equals(upload.ticket())
+                || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
+        }
+        sleep.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.sleepWindows());
+        return ResponseEntity.ok(Map.of("received", upload.nights().size()));
+    }
+
+    @GetMapping("/sleep")
+    public ResponseEntity<List<HealthSleepView>> recentSleep() {
+        if (!enabled) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(sleep.recent(currentUser.get().id()));
     }
 
     @GetMapping("/steps")
@@ -140,6 +170,7 @@ public class HealthSyncController {
         var userId = currentUser.get().id();
         long removed = workouts.deleteAll(userId);
         health.delete(userId);
+        sleep.delete(userId);
         return ResponseEntity.ok(Map.of("removed", removed));
     }
 
@@ -171,5 +202,6 @@ public class HealthSyncController {
     }
 
     private record Ticket(String id, UUID userId, String zone, Instant issuedAt,
-            List<HealthReadWindow> windows, HealthWorkoutWindow workoutWindow) {}
+            List<HealthReadWindow> windows, List<HealthReadWindow> sleepWindows,
+            HealthWorkoutWindow workoutWindow) {}
 }

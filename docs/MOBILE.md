@@ -205,6 +205,26 @@ just imported steps and had no workouts yet. They are **shown** and nothing more
 the coach, readiness or training load, and they are never added to the training-spend figure beside
 them.
 
+### Sleep
+
+1. The same context returns seven **night** windows, which are not the step windows: a night runs
+   from 18:00 the evening before to 12:00 and is labelled with the day the athlete woke up. Read
+   inside a calendar day instead, every ordinary night would be split at midnight — three hours
+   yesterday and four today, and neither row is anybody's sleep. Eighteen hours is under the 26-hour
+   ceiling the native reader accepts, so the same window parser reads them.
+2. `readSleep({windows})` asks Health Connect for `SLEEP_DURATION_TOTAL` per window: **one number
+   per night**, never stages and never samples. `POST /api/health/sleep` takes at most seven nights
+   of 0–1200 minutes, upserted by `(user_id, provider, day)` like steps; `GET /api/health/sleep`
+   returns at most fourteen rows.
+3. Sleep is **shown and nothing more** — a table on Connections, a tile on the home — exactly like
+   steps: it does not feed the coach, readiness or training load. That is an open decision, not an
+   oversight, and the thing to weigh when it is made is that the daily check-in already asks the
+   athlete how they slept: measured and declared are two answers to one question, and a score that
+   added them could no longer say which it was reporting.
+4. **iOS has no sleep reader yet.** HealthKit exposes sleep as category samples that have to be
+   stitched into nights, which is a different piece of work from an aggregate; the browser treats a
+   missing `readSleep` as "nothing to read" and the rest of the sync is unaffected.
+
 ### Workouts
 
 1. The same context also returns an absolute 30-day workout window. **A session is imported only

@@ -66,7 +66,8 @@ public class HealthRequestFilter extends OncePerRequestFilter {
             response.setStatus(429);
             return;
         }
-        boolean steps = path.endsWith("/steps");
+        // Il sonno ha lo stesso tetto dei passi: sette numeri, non cento riepiloghi.
+        boolean steps = path.endsWith("/steps") || path.endsWith("/sleep");
         if (!"POST".equals(request.getMethod()) || !steps && !workouts) {
             chain.doFilter(request, response);
             return;

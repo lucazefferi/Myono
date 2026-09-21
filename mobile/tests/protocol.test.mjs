@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { validateResult, validateWorkoutResult, withTimeout, dueForAutoSync, stamped,
-  AUTO_WINDOW_MS } = require('../../src/main/resources/static/js/health-sync.js');
+const { validateResult, validateWorkoutResult, validateSleepResult, withTimeout, dueForAutoSync,
+  stamped, AUTO_WINDOW_MS } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -125,4 +125,36 @@ test('la finestra è un quarto d\'ora e non un minuto', () => {
 test('l\'ultima lettura si scrive con due cifre, anche a gennaio e a mezzanotte', () => {
   assert.equal(stamped(new Date(2026, 0, 5, 0, 7).getTime()), '05/01 00:07');
   assert.equal(stamped(new Date(2026, 11, 31, 23, 59).getTime()), '31/12 23:59');
+});
+
+// ---------------------------------------------------------------------------
+// Le notti: stesso contratto dei passi, e le date sono quelle delle finestre del sonno.
+
+const nightWindows = [{ date: '2026-09-20' }, { date: '2026-09-21' }];
+
+test('accetta le notti chieste e butta via i campi che non ha chiesto', () => {
+  const input = { version: 1, provider: 'HEALTH_CONNECT',
+    nights: [{ date: '2026-09-21', minutes: 440, stages: ['deep'], userId: 'x' }] };
+  assert.deepEqual(validateSleepResult(input, 'HEALTH_CONNECT', nightWindows),
+    [{ date: '2026-09-21', minutes: 440 }]);
+});
+
+test('zero minuti e una notte assente sono due cose diverse, e nessuna e un errore', () => {
+  assert.deepEqual(validateSleepResult(
+    { version: 1, provider: 'HEALTHKIT', nights: [] }, 'HEALTHKIT', nightWindows), []);
+  assert.deepEqual(validateSleepResult(
+    { version: 1, provider: 'HEALTHKIT', nights: [{ date: '2026-09-21', minutes: 0 }] },
+    'HEALTHKIT', nightWindows), [{ date: '2026-09-21', minutes: 0 }]);
+});
+
+test('rifiuta versioni, sorgenti, notti ripetute, date non chieste e durate impossibili', () => {
+  const good = { version: 1, provider: 'HEALTHKIT', nights: [{ date: '2026-09-21', minutes: 440 }] };
+  const bad = [null, { ...good, version: 2 }, { ...good, provider: 'HEALTH_CONNECT' },
+    { ...good, nights: [...good.nights, ...good.nights] },
+    { ...good, nights: [{ date: '2026-01-01', minutes: 440 }] },
+    ...[-1, 1201, 7.5, '440', null, NaN].map(minutes =>
+      ({ ...good, nights: [{ date: '2026-09-21', minutes }] }))];
+  for (const value of bad) {
+    assert.throws(() => validateSleepResult(value, 'HEALTHKIT', nightWindows));
+  }
 });

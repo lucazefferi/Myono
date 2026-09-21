@@ -37,6 +37,7 @@
                           data-workout-reading=#{health.workout.reading},
                           data-stored-limit=#{health.storedLimit},
                           data-label-steps=#{health.label.steps},
+                          data-label-sleep=#{health.label.sleep},
                           data-label-workouts=#{health.label.workouts},
                           data-label-unread=#{health.label.unread},
                           data-label-unfinished=#{health.label.unfinished},
@@ -187,10 +188,16 @@
                   che non fa niente e' peggio delle istruzioni scritte che ha sopra.
                 */-->
                 <div class="health-hint-actions">
-                    <button type="button" class="btn btn-secondary" data-health-grant hidden
-                            th:text="#{health.grantAccess}">Allow Hybrx to read workouts</button>
-                    <button type="button" class="btn btn-secondary" data-health-open hidden
-                            th:text="#{health.openSettings}">Open Health Connect</button>
+                    <div class="health-quick" data-health-quick-grant hidden>
+                        <p class="health-quick-why" th:text="#{health.grantAccess.why}">Ours to give.</p>
+                        <button type="button" class="btn" data-health-grant
+                                th:text="#{health.grantAccess}">Allow Hybrx to read workouts</button>
+                    </div>
+                    <div class="health-quick" data-health-quick-open hidden>
+                        <p class="health-quick-why" th:text="#{health.openSettings.why}">Theirs to give.</p>
+                        <button type="button" class="btn" data-health-open
+                                th:text="#{health.openSettings}">Open Health Connect</button>
+                    </div>
                 </div>
             </div>
 
@@ -213,6 +220,29 @@
                      vive dove vivono le attivita'. Una seconda lista qui vorrebbe dire la stessa
                      riga in due posti, e prima o poi due posti che non concordano. */-->
                 <p class="muted" th:text="#{health.workoutsGo}">Imported workouts become activities.</p>
+            </div>
+
+            <!--/*
+              Le notti, nella loro tabella.
+
+              Non una colonna in quella dei passi: una notte non è un giorno solare - comincia la
+              sera prima e finisce al risveglio - e infilarla nella riga del giorno vorrebbe dire
+              spezzare ogni notte normale a mezzanotte. Mostrata e basta, come i passi: non entra
+              nella prontezza, nel carico né nel coach, ed è una decisione, non una dimenticanza.
+            */-->
+            <div data-health-sleep-saved hidden>
+                <div class="table-wrap">
+                    <table>
+                        <caption th:text="#{health.sleep.history}">Recent nights, separated by source</caption>
+                        <thead><tr>
+                            <th scope="col" th:text="#{health.sleep.day}">Woke up</th>
+                            <th scope="col" th:text="#{health.source}">Source</th>
+                            <th scope="col" th:text="#{health.sleep.asleep}">Asleep</th>
+                            <th scope="col" th:text="#{health.zone}">Time zone</th>
+                        </tr></thead>
+                        <tbody data-health-sleep-history></tbody>
+                    </table>
+                </div>
             </div>
 
             <p class="muted" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>

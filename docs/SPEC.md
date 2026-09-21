@@ -631,7 +631,10 @@ informativo senza vendor lock-in.
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
   cancella la relativa sorgente. La lettura riparte da sé all'apertura dell'applicazione se l'ultima
   è più vecchia di quindici minuti, sempre in primo piano; il comando manuale non guarda l'orologio.
-  Storico dei passi per fonte; **una sola cancellazione** — passi e allenamenti, tutti e due i
+  Legge anche il **sonno**, un numero per notte, nella finestra 18:00–12:00 etichettata con il
+  giorno del risveglio. Passi e sonno sono **mostrati e basta**: non entrano nel coach, nella
+  prontezza né nel carico, e se debbano entrarci è una decisione aperta.
+  Storico dei passi e delle notti per fonte; **una sola cancellazione** — passi e allenamenti, tutti e due i
   provider — resa dal server e quindi raggiungibile anche dal browser.
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
@@ -663,6 +666,16 @@ informativo senza vendor lock-in.
 > risultato prima del contratto server v1.4; cancellazione e consensi workout restano distinti dai
 > passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
 > impostare l'unico `HEALTH_SYNC_ENABLED=true`.
+
+> **[v2.0] (2026-09-21)** Il pilota legge anche il **sonno**: un totale per notte, mai le fasi e
+> mai i campioni, in `health_sleep_nights` (V93). Le finestre non sono quelle dei passi — una notte
+> va dalle 18:00 della sera prima alle 12:00 ed è etichettata con il giorno del risveglio, perché
+> dentro al giorno solare ogni notte normale si spezzerebbe a mezzanotte. Terzo ambito di consenso
+> (`sleep`), concesso dalla stessa conferma unica e ritirato dalla stessa cancellazione. È
+> **mostrato e basta**, come i passi: tabella in Connessioni, casella sulla home, e nessun effetto
+> su coach, prontezza o carico — decisione aperta e non dimenticanza, da prendere sapendo che il
+> check-in giornaliero chiede già all'atleta quanto ha dormito, e che misurato e dichiarato sono due
+> risposte alla stessa domanda. Su iOS il lettore del sonno non c'è ancora (`docs/BACKLOG.md`).
 
 > **[v1.9] (2026-09-21)** Tre correzioni dopo la prima prova sul telefono. **La cancellazione è un
 > comando solo**: `DELETE /api/health/imports` toglie passi e allenamenti di entrambi i provider,

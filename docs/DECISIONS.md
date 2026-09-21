@@ -12151,3 +12151,50 @@ Una nota sulle prove. L'asserzione «il comando nasce chiuso» fissava l'ordine 
 altro in mezzo — senza che fosse cambiato niente di quello che verificava. Adesso ritaglia il tag e
 ci cerca `hidden` dentro: **l'ordine degli attributi su un tag non significa niente**, e una prova che
 lo fissa si rompe da sola.
+
+## 2026-09-21 — Il sonno, mostrato e basta; e i bottoni impilati
+
+*«Io voglio anche il sonno se possibile»*, e subito dopo la riga che decide come: *«poi si deciderà
+se includere passi e sonno nella prontezza»*. Quindi il sonno entra come sono entrati i passi —
+letto, salvato, mostrato — e non tocca nient'altro.
+
+**Perché una notte non è un giorno.** Le finestre del sonno non sono quelle dei passi, e non per
+pignoleria: una dormita normale attraversa la mezzanotte, quindi letta dentro al giorno solare si
+spezza in due — tre ore ieri e quattro oggi, su ogni singola notte, e nessuna delle due righe è il
+sonno di qualcuno. La finestra va dalle 18:00 della sera prima alle 12:00 del giorno, copre sia chi
+va a letto presto sia chi si alza tardi, ed è etichettata con il **risveglio**, che è come una
+dormita viene raccontata. Diciotto ore stanno sotto il tetto di ventisei che il lettore nativo
+accetta per una finestra, quindi il ponte le legge con lo stesso codice dei passi — e questo è il
+motivo per cui quel tetto era scritto largo.
+
+Tabella sua e non una colonna in quella dei passi, per la stessa ragione: sono righe di cose
+diverse, e infilarne una nell'altra avrebbe richiesto di scegliere a quale giorno appartiene la
+notte proprio dove la scelta si nasconde.
+
+**Quello che deliberatamente non fa.** Non entra nella prontezza, nel carico né nel coach. La
+spiegazione della prontezza dice ancora, a ragione, che di sonno non sa niente. Quando si deciderà,
+la cosa da pesare è già scritta qui: **il check-in giornaliero chiede all'atleta quanto ha dormito**.
+Misurato e dichiarato sono due risposte alla stessa domanda, e un punteggio che le sommasse non
+saprebbe più dire quale delle due sta riportando — è la trappola dello stato che risponde a due
+domande, applicata a un numero.
+
+E non lo legge ancora su iPhone: HealthKit dà campioni da cucire in notti, non un aggregato, ed è un
+lavoro diverso. Scritto in `docs/BACKLOG.md` invece che lasciato implicito, con la nota che il ponte
+dovrebbe dire quali letture sa fare invece di farlo dedurre dai metodi che espone.
+
+**Due correzioni ai comandi, riferite mentre si costruiva.** *Sync* ed *Elimina* vanno uno sopra
+l'altro: affiancati alla maniera di Strava funzionano con due parole corte, ma «Elimina i dati
+importati» andava a capo dentro al proprio bottone e due bottoni alti in modo diverso sulla stessa
+riga si leggono come un disallineamento. E i collegamenti rapidi perdono il «1.» e il «2.»: un
+numero dentro a un bottone dice cosa fare prima, non cosa fa, e la domanda vera è la seconda.
+L'ordine adesso è solo quello in cui stanno scritti, ognuno ha sopra una riga che dice a cosa serve,
+e sono larghi uguale perché sono due passi dello stesso compito e non due alternative.
+
+**Una nota sull'icona, perché il modo in cui è andata vale più del risultato.** La mezzaluna
+sembrava disegnarsi come un uncino, per tre tentativi, e il path non c'entrava niente: la finestra di
+Chromium era alta 150 pixel e il fondo dell'icona finiva sotto al taglio. È la trappola scritta in
+`CLAUDE.md` — *«`--window-size` è la finestra, non la pagina»* — e ci si casca anche conoscendola.
+Quello che l'ha smascherata è stato mettere accanto un cerchio: è venuto fuori mezzo. Poi la prima
+falce che sembrava giusta è andata rossa su `SvgArcTest`, che rifiuta un arco il cui diametro non
+copre la corda, perché in quel caso il browser allarga il raggio da solo e disegna una cosa diversa
+da quella scritta. Due reti diverse, e sono servite tutte e due.

@@ -29,6 +29,29 @@
         <path d="M20 4.5H4A1.6 1.6 0 0 0 2.4 6.1v9.4A1.6 1.6 0 0 0 4 17.1h3.1v3.4l4-3.4H20a1.6 1.6 0 0 0 1.6-1.6V6.1A1.6 1.6 0 0 0 20 4.5z"/>
     </svg>
 
+    <!--/*
+      Il sonno: una falce, disegnata come differenza fra due cerchi.
+
+      Un solo `path` con due archi, non un cerchio con sopra un cerchio del colore dello sfondo:
+      queste icone sono `stroke` e non riempimento, quindi il secondo cerchio si vedrebbe. Gli archi
+      hanno lo stesso raggio e centri diversi, che e' cosa e' una falce.
+
+      Resa e guardata, a 96px e a 18px. E una nota su come: i primi tre giri sembravano disegnare un
+      uncino, e il path non c'entrava niente - la finestra di Chromium era alta 150 e il fondo
+      dell'icona finiva sotto al taglio. E' la trappola scritta in CLAUDE.md, `--window-size` e' la
+      finestra e non la pagina, e ci si casca anche sapendola: il controllo che l'ha smascherata e'
+      stato mettere accanto un cerchio, che e' venuto fuori mezzo.
+
+      E i raggi non sono scelti a occhio: `SvgArcTest` rifiuta un arco il cui diametro non copre la
+      corda, perche' il browser in quel caso ingrandisce il raggio da solo e disegna una cosa che
+      non e' quella scritta. La prima falce provata aveva 6.6 di raggio su una corda di 13.29 ed e'
+      andata rossa - resa, sembrava giusta.
+    */-->
+    <svg th:case="'moon'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+
     <!--/* A connected account, bringing workouts in by itself: two arrows going round. */-->
     <svg th:case="'sync'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

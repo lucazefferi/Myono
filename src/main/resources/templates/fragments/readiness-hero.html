@@ -475,6 +475,7 @@
                  commento del frammento. `th:replace` pesa 100 e `th:if` 300: sullo stesso tag la
                  condizione non deciderebbe niente, quindi la condizione sta nel frammento. */-->
             <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
+            <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
         </div>
         </div>
 
@@ -489,8 +490,10 @@
           Il markup e' uno solo, nel frammento: due copie sarebbero due punti da tenere in passo, e
           il secondo e' quello che nessuno guarda.
         */-->
-        <div class="tiles" th:if="${todaySteps != null and !summary.hasData()}">
+        <div class="tiles"
+             th:if="${!summary.hasData() and (todaySteps != null or lastNight != null)}">
             <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
+            <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
         </div>
 
         <!--/*
@@ -561,6 +564,36 @@
                   th:text="#{dashboard.steps.today}">today, from your phone</span>
             <span class="tile-hint" th:unless="${todaySteps.date().equals(today)}"
                   th:text="#{dashboard.steps.on(${todaySteps.dayLabel()})}">on 20/09</span>
+        </span>
+    </div>
+</th:block>
+
+<!--/*
+  ---------- la casella del sonno ----------
+
+  Accanto a quella dei passi e per la stessa ragione: e' un numero misurato, e i numeri di questa
+  pagina stanno qui. **Mostrato e basta**: non entra nella prontezza, nel carico ne' nel coach - la
+  spiegazione della prontezza dice ancora, a ragione, che di sonno non sa niente. E' una decisione
+  aperta, non una dimenticanza: *"poi si decidera' se includere passi e sonno nella prontezza"*.
+
+  Da tenere presente il giorno in cui si decidera': il check-in giornaliero chiede gia' all'atleta
+  quanto ha dormito. Due risposte alla stessa domanda, una dichiarata e una misurata, e un punteggio
+  che le sommasse non saprebbe piu' dire quale delle due sta riportando.
+*/-->
+<th:block th:fragment="sleepTile">
+    <div class="tile" th:if="${lastNight != null}">
+        <span class="tile-label">
+            <span th:replace="~{fragments/icons :: icon('moon')}"></span>
+            <span th:text="#{dashboard.sleep}">Sleep</span>
+        </span>
+        <span class="tile-value">
+            <b th:text="${lastNight.asHoursAndMinutes()}">7h 20m</b>
+        </span>
+        <span class="tile-foot">
+            <span class="tile-hint" th:if="${lastNight.date().equals(today)}"
+                  th:text="#{dashboard.sleep.today}">last night, from your phone</span>
+            <span class="tile-hint" th:unless="${lastNight.date().equals(today)}"
+                  th:text="#{dashboard.sleep.on(${lastNight.dayLabel()})}">on 20/09</span>
         </span>
     </div>
 </th:block>

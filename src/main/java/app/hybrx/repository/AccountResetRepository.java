@@ -81,6 +81,7 @@ public class AccountResetRepository {
         "weight_entries",
         "daily_check_ins",
         "health_daily_steps",
+        "health_sleep_nights",
         "health_consents",
         "chat_messages",
         "chat_conversations",

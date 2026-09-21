@@ -25,6 +25,7 @@ import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.HealthConsentService;
+import app.hybrx.service.HealthSleepService;
 import app.hybrx.service.HealthStepsService;
 import app.hybrx.service.HealthWorkoutService;
 
@@ -48,7 +49,7 @@ class ConsentIsGivenByTheAnswerTest {
     private final HealthConsentRepository consents = mock(HealthConsentRepository.class);
 
     @Test
-    @DisplayName("un sì solo registra tutti e due gli ambiti, nello stesso momento")
+    @DisplayName("un sì solo registra tutti gli ambiti, nello stesso momento")
     void oneAnswerGrantsBoth() {
         var service = new HealthConsentService(consents, true);
         Instant when = Instant.parse("2026-09-21T09:30:00Z");
@@ -57,6 +58,7 @@ class ConsentIsGivenByTheAnswerTest {
 
         verify(consents).grant(USER, HealthConsentRepository.STEPS, when);
         verify(consents).grant(USER, HealthConsentRepository.WORKOUTS, when);
+        verify(consents).grant(USER, HealthConsentRepository.SLEEP, when);
     }
 
     @Test
@@ -72,7 +74,8 @@ class ConsentIsGivenByTheAnswerTest {
     @DisplayName("la carta torna a chiedere finché uno dei due ambiti manca")
     void aHalfConsentIsNotAConsent() {
         var both = new HealthConsentRepository.State(
-                Set.of(HealthConsentRepository.STEPS, HealthConsentRepository.WORKOUTS), Map.of());
+                Set.of(HealthConsentRepository.STEPS, HealthConsentRepository.WORKOUTS,
+                        HealthConsentRepository.SLEEP), Map.of());
         var half = new HealthConsentRepository.State(
                 Set.of(HealthConsentRepository.WORKOUTS), Map.of());
 
@@ -111,7 +114,8 @@ class ConsentIsGivenByTheAnswerTest {
         when(currentUser.get()).thenReturn(new CurrentUser(USER, "a@b.c", "Athlete", Role.USER));
 
         MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
-                        mock(CurrentAthlete.class), steps, workouts, consent, true))
+                        mock(CurrentAthlete.class), steps, workouts,
+                        mock(HealthSleepService.class), consent, true))
                 .build()
                 .perform(post("/api/health/consent"))
                 .andExpect(status().isNoContent());
@@ -119,7 +123,8 @@ class ConsentIsGivenByTheAnswerTest {
         verifyNoInteractions(steps, workouts);
 
         MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
-                        mock(CurrentAthlete.class), steps, workouts, consent, false))
+                        mock(CurrentAthlete.class), steps, workouts,
+                        mock(HealthSleepService.class), consent, false))
                 .build()
                 .perform(post("/api/health/consent"))
                 .andExpect(status().isNotFound());

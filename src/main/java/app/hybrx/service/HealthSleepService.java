@@ -1,0 +1,74 @@
+package app.hybrx.service;
+
+import app.hybrx.dto.HealthReadWindow;
+import app.hybrx.dto.HealthSleepUpload;
+import app.hybrx.dto.HealthSleepView;
+import app.hybrx.repository.HealthConsentRepository;
+import app.hybrx.repository.HealthSleepRepository;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Le notti importate dal telefono.
+ *
+ * <p>Sono <b>mostrate e basta</b>, esattamente come i passi: non entrano nella prontezza, non
+ * entrano nel carico e non arrivano al coach. È una decisione, non una dimenticanza — *"poi si
+ * deciderà se includere passi e sonno nella prontezza"* — e finché resta aperta il numero misurato
+ * non deve mescolarsi con il sonno che l'atleta dichiara nel check-in giornaliero: sono due
+ * risposte alla stessa domanda, e un punteggio che le sommasse non saprebbe più dire quale delle
+ * due sta riportando.
+ */
+@Service
+public class HealthSleepService {
+    private final HealthSleepRepository repository;
+    private final HealthConsentRepository consents;
+    private final boolean enabled;
+
+    public HealthSleepService(HealthSleepRepository repository, HealthConsentRepository consents,
+            @Value("${app.health.enabled:false}") boolean enabled) {
+        this.repository = repository;
+        this.consents = consents;
+        this.enabled = enabled;
+    }
+
+    @Transactional
+    public void save(UUID userId, HealthSleepUpload upload, String zone, Instant observedAt,
+            List<HealthReadWindow> plan) {
+        Map<LocalDate, HealthReadWindow> windows = plan.stream().collect(
+                Collectors.toMap(HealthReadWindow::date, Function.identity()));
+        var seen = new HashSet<LocalDate>();
+        // Notti ripetute o fuori dal piano emesso: rifiutate tutte insieme, come per i passi.
+        for (var night : upload.nights()) {
+            if (!windows.containsKey(night.date()) || !seen.add(night.date())) {
+                throw new IllegalArgumentException("Invalid health read window");
+            }
+        }
+        consents.record(userId, HealthConsentRepository.SLEEP, observedAt);
+        repository.save(userId, upload.provider(), zone, observedAt, upload.nights(), windows);
+    }
+
+    @Transactional(readOnly = true)
+    public List<HealthSleepView> recent(UUID userId) { return repository.recent(userId); }
+
+    /** L'ultima notte importata, per la casella sulla home. Vuota a pilota spento. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<HealthSleepView> latest(UUID userId) {
+        return enabled ? repository.latest(userId) : java.util.Optional.empty();
+    }
+
+    /** Cancellare ritira il consenso del sonno, e solo quello. */
+    @Transactional
+    public void delete(UUID userId) {
+        repository.deleteForUser(userId);
+        consents.revoke(userId, HealthConsentRepository.SLEEP);
+    }
+}

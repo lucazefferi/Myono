@@ -43,7 +43,7 @@ public class HealthConsentService {
     }
 
     /**
-     * The athlete said yes, to both readings, in the dialogue that names them both.
+     * The athlete said yes, to every reading, in the dialogue that names them all.
      *
      * <p>Written at the moment of the answer rather than at the first upload. An agreement that is
      * only recorded when data happens to arrive is an agreement that cannot be produced for the
@@ -53,5 +53,6 @@ public class HealthConsentService {
     public void grantAll(UUID userId, Instant when) {
         consents.grant(userId, HealthConsentRepository.STEPS, when);
         consents.grant(userId, HealthConsentRepository.WORKOUTS, when);
+        consents.grant(userId, HealthConsentRepository.SLEEP, when);
     }
 }

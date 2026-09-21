@@ -22,6 +22,7 @@ import app.hybrx.exception.GlobalMvcExceptionHandler;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.model.Role;
+import app.hybrx.service.HealthSleepService;
 import app.hybrx.service.HealthStepsService;
 import app.hybrx.service.HealthWorkoutService;
 
@@ -56,6 +57,7 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
         mvc = MockMvcBuilders
                 .standaloneSetup(new HealthSyncController(
                         currentUser, mock(CurrentAthlete.class), steps, workouts,
+                        mock(app.hybrx.service.HealthSleepService.class),
                         mock(app.hybrx.service.HealthConsentService.class), true))
                 .setControllerAdvice(new GlobalMvcExceptionHandler())
                 .setValidator(new LocalValidatorFactoryBean() {{ afterPropertiesSet(); }})

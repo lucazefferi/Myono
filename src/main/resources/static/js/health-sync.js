@@ -15,6 +15,27 @@
     });
   }
 
+  /**
+   * Le notti, validate come i passi: stesso contratto, stessa diffidenza.
+   *
+   * <p>Le date ammesse sono quelle delle finestre del sonno, che non sono quelle dei passi: una
+   * notte e' etichettata con il mattino che la chiude, e chiedere al telefono giorni solari
+   * vorrebbe dire farsi spezzare ogni notte a mezzanotte.
+   */
+  function validateSleepResult(result, expectedProvider, windows) {
+    if (!result || result.version !== 1 || result.provider !== expectedProvider ||
+        !Array.isArray(result.nights) || result.nights.length > 7) throw new Error('INVALID');
+    var allowed = new Set(windows.map(function (window) { return window.date; }));
+    var seen = new Set();
+    return result.nights.map(function (night) {
+      if (!night || !allowed.has(night.date) || seen.has(night.date) ||
+          !Number.isSafeInteger(night.minutes) || night.minutes < 0 ||
+          night.minutes > 1200) throw new Error('INVALID');
+      seen.add(night.date);
+      return { date: night.date, minutes: night.minutes };
+    });
+  }
+
   function validateWorkoutResult(result, expectedProvider, window) {
     if (!result || result.version !== 1 || result.provider !== expectedProvider ||
         result.truncated === true || !Array.isArray(result.workouts) ||
@@ -131,6 +152,7 @@
   // Export the protocol validator for executable tests, without introducing a frontend build step.
   if (typeof module === 'object' && module.exports) {
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
+      validateSleepResult: validateSleepResult,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped,
       AUTO_WINDOW_MS: AUTO_WINDOW_MS };
     return;
@@ -154,6 +176,7 @@
   var openSettings = card.querySelector('[data-health-open]');
   var grant = card.querySelector('[data-health-grant]');
   var body = card.querySelector('[data-health-history]');
+  var sleepBody = card.querySelector('[data-health-sleep-history]');
   var controls = card.querySelector('[data-health-controls]');
   var nativeOnly = card.querySelector('[data-health-native-only]');
   var providers = { HEALTHKIT: 'Apple Health', HEALTH_CONNECT: 'Health Connect' };
@@ -229,13 +252,14 @@
    * <p>Etichette e non frasi: «Allenamenti: 1» non ha un plurale da sbagliare, e questo progetto ha
    * gia' mandato in produzione "Restano 1 sedute".
    */
-  function detail(stepDays, workoutCount, workoutCode, unfinished) {
+  function detail(stepDays, nights, workoutCount, workoutCode, unfinished) {
     if (!detailLine) return;
     var said = workoutCode
       ? card.dataset.labelUnread + ' (' + workoutCode + bridge(workoutCode) + ')'
       : String(workoutCount) +
         (unfinished ? ' (' + card.dataset.labelUnfinished + ': ' + unfinished + ')' : '');
     detailLine.textContent = card.dataset.labelSteps + ': ' + stepDays + ' \u00b7 ' +
+      card.dataset.labelSleep + ': ' + nights + ' \u00b7 ' +
       card.dataset.labelWorkouts + ': ' + said;
   }
 
@@ -275,6 +299,29 @@
       body.appendChild(tr);
     });
     card.querySelector('[data-health-saved]').hidden = rows.length === 0;
+    await sleepHistory();
+  }
+
+  /** Le notti, nella loro tabella: una notte non e' una riga di un giorno solare. */
+  async function sleepHistory() {
+    if (!sleepBody) return;
+    var rows = await api('sleep', 'GET');
+    if (!Array.isArray(rows)) throw new Error('INVALID');
+    sleepBody.replaceChildren();
+    rows.slice(0, 14).forEach(function (row) {
+      if (!providers[row.provider] || !Number.isSafeInteger(row.minutes)) return;
+      var tr = root.document.createElement('tr');
+      [row.date, providers[row.provider],
+        Math.floor(row.minutes / 60) + 'h ' + ('0' + (row.minutes % 60)).slice(-2) + 'm',
+        row.timeZone].forEach(function (value) {
+        var td = root.document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      sleepBody.appendChild(tr);
+    });
+    var wrap = card.querySelector('[data-health-sleep-saved]');
+    if (wrap) wrap.hidden = rows.length === 0;
   }
 
   /**
@@ -321,6 +368,21 @@
       // Gli allenamenti hanno il loro try, e non e' pignoleria: quando fallivano si perdeva anche
       // l'esito dei passi, che erano gia' salvati. Meta' lavoro riuscito riferito come un errore
       // intero e' peggio di un errore - manda a cercare dove non c'e' niente da trovare.
+      // Il sonno subito dopo i passi: sono sette numeri come quelli, e leggerlo prima degli
+      // allenamenti - che sono fino a cento - tiene gli esiti brevi davanti a quello lungo.
+      var nights = 0;
+      if (context.sleepWindows && typeof native.readSleep === 'function') {
+        try {
+          var slept = validateSleepResult(
+            await withTimeout(native.readSleep({ windows: context.sleepWindows }), 130000),
+            provider, context.sleepWindows);
+          if (slept.length) {
+            await api('sleep', 'POST', { ticket: context.ticket, consent: true,
+              provider: provider, nights: slept });
+          }
+          nights = slept.length;
+        } catch (error) { /* Il sonno non blocca il resto: e' la lettura piu' facoltativa. */ }
+      }
       var workouts = 0;
       var unfinished = 0;
       var failed = null;
@@ -351,7 +413,7 @@
       }
       await history();
       touch(Date.now());
-      detail(days.length, workouts, failed, unfinished);
+      detail(days.length, nights, workouts, failed, unfinished);
       // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha
       // trovato niente: prima di quella sarebbe un consiglio dato a caso, e dopo una che ha trovato
       // qualcosa sarebbe rumore. Sparisce da solo il giorno in cui gli allenamenti arrivano.
@@ -360,7 +422,7 @@
       // tutto questo: vera a meta' e quindi peggio di una falsa, perche' non si vede che manca.
       message(failed ? messageKey(failed)
         : workouts || unfinished ? 'success'
-        : days.length ? 'stepsOnly' : 'empty');
+        : days.length || nights ? 'stepsOnly' : 'empty');
     } catch (error) { failure(error); }
     finally { setBusy(false); }
   }
@@ -371,8 +433,8 @@
   if (openSettings) openSettings.addEventListener('click', async function () {
     try {
       var result = await withTimeout(native.openHealthSettings(), 10000);
-      if (!result || result.opened !== true) openSettings.hidden = true;
-    } catch (error) { openSettings.hidden = true; }
+      if (!result || result.opened !== true) hide('[data-health-quick-open]');
+    } catch (error) { hide('[data-health-quick-open]'); }
   });
 
   // Il permesso di lettura e' l'unico dei due che possiamo concedere noi: lo chiede il sistema
@@ -440,6 +502,16 @@
    * un'occasione per farlo se e' il momento. Il bottone invece non guarda l'orologio - chi lo tocca
    * vuole adesso.
    */
+  function hide(selector) {
+    var step = card.querySelector(selector);
+    if (step) step.hidden = true;
+  }
+
+  function reveal(selector, can) {
+    var step = card.querySelector(selector);
+    if (step && can) step.hidden = false;
+  }
+
   function maybeAuto() {
     var now = Date.now();
     if (provider && !busy && !root.document.hidden && now - lastAttempt > AUTO_WINDOW_MS &&
@@ -464,10 +536,10 @@
       // Lo stato della carta si riferisce solo dove c'e' un telefono da leggere: da un browser
       // sarebbe un chip che parla di una lettura che non si puo' fare.
       if (state) state.hidden = false;
-      if (openSettings && typeof native.openHealthSettings === 'function') {
-        openSettings.hidden = false;
-      }
-      if (grant && typeof native.requestWorkoutAccess === 'function') grant.hidden = false;
+      // Ogni collegamento rapido si apre con la sua spiegazione, non da solo: il bottone e la riga
+      // che dice cosa fa sono la stessa cosa, e mostrarne uno senza l'altra e' mezza risposta.
+      reveal('[data-health-quick-grant]', typeof native.requestWorkoutAccess === 'function');
+      reveal('[data-health-quick-open]', typeof native.openHealthSettings === 'function');
       message('ready');
       maybeAuto();
     }).catch(failure);

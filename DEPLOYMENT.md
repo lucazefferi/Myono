@@ -778,7 +778,13 @@ and the signed-device checks in [docs/MOBILE.md](docs/MOBILE.md), then restart. 
 whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `activity_sources` and
 backfills one normalised observation for every existing activity; V89 enforces one observation per
 activity and provider; V90 creates the shared rate-limit table; V91 gives that table a foreign key
-to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_consents`.
+to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_consents`; V93
+creates `health_sleep_nights`.
+
+**V93 needs no operator action either.** One empty table with the same shape as
+`health_daily_steps` — a row per athlete, provider and night, cleared by the account reset and by
+the card's own delete button. Nothing backfills it: sleep arrives only when an athlete asks for a
+reading.
 
 **V92 needs no operator action and adds no configuration.** It is one nullable column on a table
 that holds at most two rows per athlete. The column is what the card prints ("last read 21/09

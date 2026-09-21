@@ -15,6 +15,7 @@ import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.PowerRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsCadenceRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateRequest
@@ -31,10 +32,11 @@ import java.time.LocalDate
 @CapacitorPlugin(name = "HybrxHealth")
 class HybrxHealthPlugin : Plugin() {
     private companion object { const val MAX_WORKOUTS = 500 }
-    private enum class ReadKind { STEPS, WORKOUTS, GRANT }
+    private enum class ReadKind { STEPS, SLEEP, WORKOUTS, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
+    private val sleepPermissions = setOf(HealthPermission.getReadPermission(SleepSessionRecord::class))
     private val workoutPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class),
@@ -189,9 +191,11 @@ class HybrxHealthPlugin : Plugin() {
                 try {
                     val granted = HealthConnectClient.getOrCreate(context)
                         .permissionController.getGrantedPermissions()
-                    val required = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
-                    if (required in granted) continueRead(call, granted)
-                    else launcher.launch(workoutPermissions - granted)
+                    // Il sonno viaggia con gli allenamenti: sono i due permessi che si scoprono
+                    // mancanti dopo, e chiederli in due finestre separate e' una domanda in piu'.
+                    val wanted = workoutPermissions + sleepPermissions
+                    if (granted.containsAll(wanted)) continueRead(call, granted)
+                    else launcher.launch(wanted - granted)
                 } catch (_: Exception) { cancel("READ_FAILED") }
             }
         }
@@ -201,6 +205,19 @@ class HybrxHealthPlugin : Plugin() {
     fun readSteps(call: PluginCall) {
         try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
         beginRead(call, ReadKind.STEPS, stepPermissions)
+    }
+
+    /**
+     * Le sette notti, con le finestre che il server ha calcolato per il sonno.
+     *
+     * <p>Non quelle dei passi: una notte attraversa la mezzanotte, e dentro a un giorno solare si
+     * spezzerebbe in due. Le finestre arrivano dal biglietto, durano diciotto ore e stanno sotto il
+     * tetto di ventisei che {@code windows} accetta, quindi si leggono con lo stesso codice.
+     */
+    @PluginMethod
+    fun readSleep(call: PluginCall) {
+        try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
+        beginRead(call, ReadKind.SLEEP, sleepPermissions)
     }
 
     @PluginMethod
@@ -219,8 +236,11 @@ class HybrxHealthPlugin : Plugin() {
             pending = call
             pendingKind = kind
             deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
-            val label = if (kind == ReadKind.STEPS) "passi degli ultimi 7 giorni"
-                else "riepiloghi degli allenamenti degli ultimi 30 giorni"
+            val label = when (kind) {
+                ReadKind.STEPS -> "passi degli ultimi 7 giorni"
+                ReadKind.SLEEP -> "sonno delle ultime 7 notti"
+                else -> "riepiloghi degli allenamenti degli ultimi 30 giorni"
+            }
             val dialog = AlertDialog.Builder(activity)
                 .setTitle("Conferma accesso ai dati salute")
                 .setMessage("Hybrx leggerà ora $label e li invierà al tuo account. Nessuna lettura avviene in background.")
@@ -247,8 +267,11 @@ class HybrxHealthPlugin : Plugin() {
             try {
                 val granted = HealthConnectClient.getOrCreate(context)
                     .permissionController.getGrantedPermissions()
-                val required = if (kind == ReadKind.STEPS) stepPermissions else setOf(
-                    HealthPermission.getReadPermission(ExerciseSessionRecord::class))
+                val required = when (kind) {
+                    ReadKind.STEPS -> stepPermissions
+                    ReadKind.SLEEP -> sleepPermissions
+                    else -> setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
+                }
                 if (granted.containsAll(required)) continueRead(call, granted)
                 else launcher.launch(requested - granted)
             } catch (_: Exception) { cancel("READ_FAILED") }
@@ -258,6 +281,8 @@ class HybrxHealthPlugin : Plugin() {
     private fun continueRead(call: PluginCall, granted: Set<String>) {
         when (pendingKind) {
             ReadKind.STEPS -> if (granted.containsAll(stepPermissions)) readStepsNow(call)
+                else cancel("PERMISSION")
+            ReadKind.SLEEP -> if (granted.containsAll(sleepPermissions)) readSleepNow(call)
                 else cancel("PERMISSION")
             ReadKind.WORKOUTS -> {
                 val required = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
@@ -294,6 +319,41 @@ class HybrxHealthPlugin : Plugin() {
                 }
                 finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                     .put("days", rows))
+            } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
+              catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
+              catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
+              catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
+        }
+    }
+
+    /** Un totale per notte, dall'aggregato della piattaforma: nessuna fase, nessun campione. */
+    private fun readSleepNow(call: PluginCall) {
+        readJob = scope.launch {
+            try {
+                val plan = windows(call)
+                val rows = withTimeout(30_000) {
+                    withContext(Dispatchers.IO) {
+                        val client = HealthConnectClient.getOrCreate(context)
+                        check(client.permissionController.getGrantedPermissions()
+                            .containsAll(sleepPermissions))
+                        val result = JSArray()
+                        for (window in plan) {
+                            val total = client.aggregate(AggregateRequest(
+                                setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),
+                                TimeRangeFilter.between(window.start, window.end)
+                            ))[SleepSessionRecord.SLEEP_DURATION_TOTAL]
+                            if (total != null) {
+                                val minutes = total.toMinutes()
+                                require(minutes in 0..1200)
+                                result.put(JSObject().put("date", window.date)
+                                    .put("minutes", minutes.toInt()))
+                            }
+                        }
+                        result
+                    }
+                }
+                finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
+                    .put("nights", rows))
             } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
               catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
               catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }

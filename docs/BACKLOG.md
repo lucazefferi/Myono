@@ -231,3 +231,18 @@ lista di controllo di `docs/MOBILE.md` invece di fidarsi del verde locale.
 
 **Se non si fa.** Il giorno che una di quelle proprietà si rompe, a trovarlo è un atleta.
 
+
+## Il sonno su iPhone
+
+**Stato:** proposto il 21/09, non avviato. Android legge il sonno da oggi; iOS no.
+
+**Perché.** Health Connect dà il sonno come aggregato — un totale per finestra, una chiamata — e su
+quello il lettore Android è tre righe. HealthKit no: espone campioni di categoria (`sleepAnalysis`)
+con un valore per tratto, che vanno cuciti in notti tenendo conto delle sovrapposizioni fra sorgenti
+e dei tratti «a letto ma sveglio», che non sono sonno. È un pezzo di lavoro diverso, non la
+traduzione dello stesso.
+
+**Cosa succede se non si fa.** Un atleta su iPhone vede passi e allenamenti e non il sonno, senza
+che niente glielo dica: il browser tratta `readSleep` assente come «niente da leggere», quindi la
+riga di esito dice zero notti e non distingue «non ho dormito» da «questo telefono non lo sa fare».
+Quando si farà, vale la pena far dire al ponte quali letture sa fare, invece di dedurlo dai metodi.

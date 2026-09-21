@@ -60,6 +60,7 @@ public class DashboardController {
     private final DailyEnergyService dailyEnergy;
     private final app.hybrx.service.HealthStepsService healthSteps;
     private final app.hybrx.service.HealthConsentService healthConsent;
+    private final app.hybrx.service.HealthSleepService healthSleep;
     private final DailyCheckInService checkIns;
     private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
@@ -101,6 +102,7 @@ public class DashboardController {
             DailyEnergyService dailyEnergy,
             app.hybrx.service.HealthStepsService healthSteps,
             app.hybrx.service.HealthConsentService healthConsent,
+            app.hybrx.service.HealthSleepService healthSleep,
             DailyCheckInService checkIns,
             LastSessionsService lastSessions,
             DashboardCommentService boxComments,
@@ -122,6 +124,7 @@ public class DashboardController {
         this.dailyEnergy = dailyEnergy;
         this.healthSteps = healthSteps;
         this.healthConsent = healthConsent;
+        this.healthSleep = healthSleep;
         this.checkIns = checkIns;
         this.lastSessions = lastSessions;
         this.boxComments = boxComments;
@@ -354,6 +357,8 @@ public class DashboardController {
         // non si distingue piu' da lui. Vuoto quando il pilota e' spento o quando non ne sono stati
         // importati - e allora la casella non c'e', invece di esserci vuota.
         model.addAttribute("todaySteps", healthSteps.latest(user.id()).orElse(null));
+        // L'ultima notte importata, accanto ai passi e con la stessa regola: mostrata e basta.
+        model.addAttribute("lastNight", healthSleep.latest(user.id()).orElse(null));
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));

@@ -291,9 +291,10 @@ class AvailableInTheAppTest {
         assertThat(openingTag(page, "data-health-hint"))
                 .as("il riquadro si apre dopo una lettura, non a pagina aperta")
                 .contains("hidden");
-        for (String quickLink : new String[] {"data-health-grant", "data-health-open"}) {
+        for (String quickLink : new String[] {"data-health-quick-grant", "data-health-quick-open"}) {
             assertThat(openingTag(page, quickLink))
-                    .as("%s: i collegamenti rapidi li apre solo un ponte che sa farlo", quickLink)
+                    .as("%s: il collegamento rapido e la riga che lo spiega si aprono insieme,"
+                            + " e solo su un ponte che sa farlo", quickLink)
                     .contains("hidden");
         }
         // Ristretto al riquadro, non a tutta la pagina: «Health Connect» compare anche altrove
