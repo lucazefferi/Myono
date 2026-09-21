@@ -225,64 +225,55 @@
           mostra cosa e' successo, con le stesse sagome della home. Vedi PlannedSessionService.week.
         */-->
         <!--/*
-          ---------- il carosello delle settimane ----------
+          ---------- di quale settimana si tratta, e come si cambia ----------
 
-          "Ora scorrendo da una settimana all'altra si ricarica la pagina dall'inizio, non deve
-          essere cosi': deve scorrere la prossima settimana senza soluzione di continuita', con la
-          settimana che si muove animata come quando la sposti col dito."
+          UNA SETTIMANA IN PAGINA, e le frecce sono collegamenti veri a ?settimana=N.
 
-          IL GESTO LO FA IL BROWSER. La pista scorre in orizzontale con scroll-snap: il dito
-          trascina, la settimana segue, l'inerzia e il rimbalzo sono quelli del sistema. E' lo stesso
-          meccanismo della striscia della home e del calendario del mese qui sotto - una pista sola
-          in app.js per tutti e tre, quindi non ci sono tre scorrimenti da tenere d'accordo.
+          C'e' stato un carosello a tre pannelli, per la richiesta di far scorrere le settimane col
+          dito. E' durato due commit e ha rotto tre cose insieme: il trascinamento smetteva di
+          funzionare (lo script guardava una griglia e di griglie ce n'erano tre), "Sposta"
+          ricaricava la pagina, e sia la settimana sia il mese si aprivano sul pannello di prima -
+          perche' con tre pannelli in una pista che scorre, il posto giusto non e' dove nasce ma
+          dove uno script lo mette, e quello script dipende da larghezze che al caricamento non ci
+          sono ancora.
 
-          C'ERA UN'OBIEZIONE ED E' STATA DECISA. Su questa carta il trascinamento orizzontale ha gia'
-          un significato - sposta una seduta di giorno - quindi i due gesti condividono il dito. La
-          differenza la fa da dove parte: partendo da un cerchio si sposta la seduta (il
-          trascinamento se lo prende lui), partendo da qualunque altro punto scorre la settimana.
+          Poi lo scorrimento col dito e' stato tolto da questa pagina - qui il dito sposta gli
+          allenamenti - e a quel punto il carosello non serviva piu' a niente: tre pannelli in
+          pagina per un movimento che parte solo da due frecce sono tre volte il lavoro e tre volte
+          i modi di sbagliare. Un pannello solo, servito dal server, e' la forma che funzionava.
 
-          IL NOME DELLA SETTIMANA STA DENTRO AL PANNELLO, non sopra alla pista: cosi' scorre insieme
-          alle sue colonne e nessuno script deve tenerlo aggiornato. E' la stessa scelta della home,
-          dove fuori dal pannello resterebbe fermo su "questa settimana" mentre sotto scorrono altri
-          sette giorni.
+          NON SPARISCONO AI BORDI. Alla prima settimana "indietro" non porta da nessuna parte e
+          all'ultima nemmeno "avanti": restano al loro posto, spente e non premibili.
 
-          TRE PANNELLI E NON DODICI: quello che si scorre col dito dev'essere gia' in pagina, e
-          dodici settimane di sedute sarebbero dodici letture per un'apertura di pagina. Le frecce
-          sono collegamenti veri e oltre il terzo pannello ricaricano - e' il confine dove lo
-          scorrimento continuo finisce, ed e' l'unico punto in cui si vede un caricamento.
+          IL NOME QUANDO C'E', altrimenti le date: "questa settimana" e "settimana scorsa" si
+          leggono senza pensarci, "fra tre settimane" e' un conto da rifare ogni volta.
         */-->
-        <div class="week-carousel agenda-week-carousel">
+        <div class="agenda-week-nav">
             <a class="week-nav week-nav-prev"
                th:classappend="${agendaWeekOffset <= agendaWeekFirst} ? 'is-spent' : ''"
                th:href="${agendaWeekOffset <= agendaWeekFirst} ? null
                         : @{/planned(settimana=${agendaWeekOffset - 1})} + '#settimana'"
-               data-week-step="-1"
                th:attr="aria-label=#{week.previous},aria-disabled=${agendaWeekOffset <= agendaWeekFirst}"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>
 
-        <div class="week-track agenda-week-track" data-week-track>
-        <!--/* "sette" e non "week": ${week} e' il nome di un parametro di frammento altrove in
-             questa pagina, e una variabile di ciclo che lo copre e' un'espressione che arriva
-             nulla - la pagina si fermerebbe a meta' con stato 200. */-->
-        <section class="week-panel agenda-week-panel" th:each="sette : ${agendaWeeks}"
-                 th:classappend="${sette.offset() == agendaWeekOffset} ? 'week-panel-here' : ''"
-                 th:attr="data-week-offset=${sette.offset()}">
-
             <p class="agenda-week-when"
-               th:classappend="${sette.offset() == 0} ? 'agenda-week-now' : ''">
-                <span class="agenda-week-name" th:switch="${sette.offset()}">
+               th:classappend="${agendaWeekOffset == 0} ? 'agenda-week-now' : ''">
+                <span class="agenda-week-name" th:switch="${agendaWeekOffset}">
                     <span th:case="0" th:text="#{week.when.this}">This week</span>
                     <span th:case="-1" th:text="#{week.when.last}">Last week</span>
                     <span th:case="1" th:text="#{week.when.next}">Next week</span>
-                    <span th:case="*" th:text="${agendaWeekRanges.get(sette.offset())}">5 – 12 ottobre</span>
+                    <span th:case="*" th:text="${agendaWeekRange}">5 – 12 ottobre</span>
                 </span>
-                <!--/* Le date anche quando c'e' il nome, perche' il nome da solo si puo' leggere di
-                     sfuggita e scambiare: e' successo a chi questa applicazione la costruisce, sulla
-                     striscia della home, e la seconda riga e' la correzione di allora. Non sulle
-                     settimane lontane, dove il nome E' gia' l'intervallo. */-->
                 <span class="agenda-week-range"
-                      th:if="${sette.offset() >= -1 and sette.offset() <= 1}"
-                      th:text="${agendaWeekRanges.get(sette.offset())}">5 – 12 ottobre</span>
+                      th:if="${agendaWeekOffset >= -1 and agendaWeekOffset <= 1}"
+                      th:text="${agendaWeekRange}">5 – 12 ottobre</span>
             </p>
+
+            <a class="week-nav week-nav-next"
+               th:classappend="${agendaWeekOffset >= agendaWeekLast} ? 'is-spent' : ''"
+               th:href="${agendaWeekOffset >= agendaWeekLast} ? null
+                        : @{/planned(settimana=${agendaWeekOffset + 1})} + '#settimana'"
+               th:attr="aria-label=#{week.next},aria-disabled=${agendaWeekOffset >= agendaWeekLast}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
+        </div>
 
         <ul class="agenda-week">
             <!--/*
@@ -290,7 +281,7 @@
               dirette della griglia - che con un tag di troppo in mezzo avrebbe una colonna che non
               e' un giorno.
             */-->
-            <th:block th:each="slot : ${sette.days()}">
+            <th:block th:each="slot : ${agendaWeek}">
 
             <li class="agenda-day"
                 th:classappend="(${slot.isFree()} ? 'agenda-day-free ' : '')
@@ -509,16 +500,6 @@
             </li>
             </th:block>
         </ul>
-        </section>
-        </div>
-
-            <a class="week-nav week-nav-next"
-               th:classappend="${agendaWeekOffset >= agendaWeekLast} ? 'is-spent' : ''"
-               th:href="${agendaWeekOffset >= agendaWeekLast} ? null
-                        : @{/planned(settimana=${agendaWeekOffset + 1})} + '#settimana'"
-               data-week-step="1"
-               th:attr="aria-label=#{week.next},aria-disabled=${agendaWeekOffset >= agendaWeekLast}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
-        </div>
 
         <!--/*
           ---------- gli allenamenti registrati di questa settimana ----------
@@ -632,8 +613,7 @@
                  al centro: una seduta della settimana prossima spostata su un giorno di questa e'
                  uno spostamento che il server rifiuta, e offrirlo sarebbe un difetto sullo
                  schermo. */-->
-            <th:block th:each="sette : ${agendaWeeks}">
-            <th:block th:each="slot : ${sette.days()}">
+            <th:block th:each="slot : ${agendaWeek}">
             <th:block th:unless="${slot.isPast(today)}">
             <th:block th:each="booked : ${slot.sessions()}">
 
@@ -729,7 +709,7 @@
                             th:attr="form='move-' + ${booked.id()}">
                         <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
                              una scelta che non si puo' prendere e' un difetto sullo schermo. */-->
-                        <option th:each="choice : ${sette.days()}"
+                        <option th:each="choice : ${agendaWeek}"
                                 th:unless="${choice.isPast(today)}"
                                 th:value="${choice.day()}"
                                 th:selected="${choice.day().equals(booked.plannedOn())}"
@@ -782,7 +762,6 @@
                            th:text="#{planned.session.close}">Close</label>
                 </div>
 
-            </th:block>
             </th:block>
             </th:block>
             </th:block>
@@ -840,7 +819,7 @@
                th:href="@{/planned(mese=${monthOffset + 1})} + '#mese'"
                th:attr="aria-label=#{month.next}"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
 
-            <div class="week-track agenda-month-track" data-week-track>
+            <div class="week-track" data-week-track>
             <!--/* La variabile del ciclo si chiama "mese" e non "month": dentro c'e' un th:each su
                  "cell" e un altro su "name", e un nome corto e generico qui e' il modo in cui due
                  cicli annidati finiscono per leggersi addosso. */-->

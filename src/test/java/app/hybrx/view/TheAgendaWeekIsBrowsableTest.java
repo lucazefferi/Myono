@@ -29,7 +29,6 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.thymeleaf.web.IWebExchange;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
-import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.PlannedSessionService.AgendaDay;
 import app.hybrx.service.PlannedSessionService.RecordedActivity;
 
@@ -147,42 +146,43 @@ class TheAgendaWeekIsBrowsableTest {
     }
 
     /**
-     * Tre settimane in pagina: è quello che rende continuo lo scorrimento col dito.
+     * Una settimana in pagina, servita dal server, e le frecce sono collegamenti.
      *
-     * <p><i>«Ora scorrendo da una settimana all'altra si ricarica la pagina dall'inizio, non deve
-     * essere così: deve scorrere la prossima settimana senza soluzione di continuità, con la
-     * settimana che si muove animata come quando la sposti col dito.»</i>
+     * <p><b>C'è stato un carosello a tre pannelli e non c'è più</b>, e la storia merita di restare
+     * scritta qui perché è il motivo per cui questo test dice il contrario di quello che diceva.
      *
-     * <p>Quello che si scorre col dito dev'essere già nel documento: un carosello che va a prendere
-     * il pannello mentre lo si trascina mostra un buco, e il buco si vede proprio nel momento in
-     * cui l'occhio è sul movimento. Un pannello solo renderebbe la pagina senza renderla
-     * scorrevole, quindi questa riga conta i pannelli.
+     * <p>Era nato per far scorrere le settimane col dito. È durato due commit e ha rotto tre cose
+     * insieme: il trascinamento degli allenamenti (lo script guardava <i>una</i> griglia e di
+     * griglie ce n'erano tre), il bottone «Sposta» (che tornava a ricaricare la pagina), e il
+     * pannello a fuoco — settimana <i>e</i> mese si aprivano su quello di prima, perché con tre
+     * pannelli in una pista che scorre il posto giusto non è dove la pagina nasce ma dove uno
+     * script la mette, e quello script dipende da larghezze che al caricamento non ci sono ancora.
      *
-     * <p>Ai bordi ce ne sono due e non tre, ed è giusto: oltre la settimana scorsa non c'è niente
-     * da far scorrere, e un pannello vuoto raggiungibile col dito sarebbe peggio di una freccia
-     * spenta.
+     * <p>Poi lo scorrimento col dito è stato tolto da questa pagina — qui il dito sposta gli
+     * allenamenti — e a quel punto il carosello non serviva più a niente: tre pannelli per un
+     * movimento che parte solo da due frecce sono tre volte il lavoro e tre volte i modi di
+     * sbagliare.
+     *
+     * <p>Quindi quello che questo test tiene adesso è l'assenza: <b>una griglia sola</b>, perché è
+     * la condizione da cui dipende il trascinamento.
      */
     @Test
-    @DisplayName("la pista porta le settimane vicine, non una sola")
-    void theTrackCarriesItsNeighbours() {
-        // Sul nome della classe e non sull'attributo intero: il pannello al centro ne porta una
-        // terza - week-panel-here - e un confronto sull'attributo completo ne perderebbe uno.
-        // E' l'inciampo di casa, un attributo confrontato per intero che si rompe il giorno che
-        // l'elemento prende una classe in piu'.
-        assertThat(count(render(3, settimana(null)), "agenda-week-panel"))
-                .as("in mezzo al piano la pista ha la settimana prima, quella mostrata e quella dopo")
-                .isEqualTo(3);
+    @DisplayName("una settimana in pagina, e le frecce sono collegamenti veri")
+    void oneWeekAtATime() {
+        String page = render(0, settimana(null));
 
-        assertThat(count(render(-1, settimana(null)), "agenda-week-panel"))
-                .as("al bordo indietro non nasce un pannello prima della prima")
-                .isEqualTo(2);
-
-        assertThat(render(0, settimana(null)))
-                .as("ed e' la pista condivisa con la home e con il calendario del mese, non una"
-                        + " terza scritta apposta")
-                .contains("data-week-track")
-                .contains("data-week-step=\"-1\"")
-                .contains("data-week-step=\"1\"");
+        assertThat(count(page, "class=\"agenda-week\""))
+                .as("una griglia sola: con piu' di una, lo script del trascinamento ne guarda una"
+                        + " e l'atleta ne ha davanti un'altra")
+                .isEqualTo(1);
+        assertThat(page)
+                .as("le frecce portano alla stessa pagina con un'altra settimana, quindi sfogliare"
+                        + " funziona anche prima che lo script arrivi")
+                .contains("/planned?settimana=");
+        assertThat(page)
+                .as("e non sono piu' i comandi di un carosello")
+                .doesNotContain("data-week-step")
+                .doesNotContain("data-week-track");
     }
 
     /**
@@ -307,24 +307,12 @@ class TheAgendaWeekIsBrowsableTest {
      * nuove si risolvano davvero.
      */
     private static String render(int offset, List<AgendaDay> week) {
-        // La finestra che il controller costruisce: la settimana chiesta piu' le due vicine, dentro
-        // ai limiti. Tre pannelli in pagina sono cio' che rende continuo lo scorrimento col dito, e
-        // un test che ne desse uno solo direbbe che la pagina rende senza dire che scorre.
-        List<PlannedSessionService.AgendaWeek> finestra = new java.util.ArrayList<>();
-        for (int n = Math.max(-1, offset - 1); n <= Math.min(12, offset + 1); n++) {
-            finestra.add(new PlannedSessionService.AgendaWeek(n, n == offset ? week : vuota()));
-        }
-        java.util.Map<Integer, String> intervalli = new java.util.HashMap<>();
-        finestra.forEach(una -> intervalli.put(una.offset(), "5 – 11 ottobre"));
-
         return render(context -> {
-            context.setVariable("agendaWeeks", finestra);
             context.setVariable("agendaWeek", week);
             context.setVariable("agendaWeekOffset", offset);
             context.setVariable("agendaWeekFirst", -1);
             context.setVariable("agendaWeekLast", 12);
             context.setVariable("agendaWeekRange", "5 – 11 ottobre");
-            context.setVariable("agendaWeekRanges", intervalli);
             context.setVariable("agendaHasRecorded",
                     week.stream().anyMatch(AgendaDay::hasActivities));
             context.setVariable("today", OGGI);
@@ -334,11 +322,6 @@ class TheAgendaWeekIsBrowsableTest {
 
     private static int count(String page, String needle) {
         return page.split(java.util.regex.Pattern.quote(needle), -1).length - 1;
-    }
-
-    /** Sette colonne senza niente sopra, per i pannelli vicini. */
-    private static List<AgendaDay> vuota() {
-        return settimana(null);
     }
 
     private static String render(Consumer<WebContext> model) {

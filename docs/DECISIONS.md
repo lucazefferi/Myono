@@ -13258,6 +13258,58 @@ c'entrano con la modifica, e dopo tre giri a inseguirlo ho preferito dirlo che c
 stessa trappola già scritta in `CLAUDE.md`, con la differenza che stavolta non sono riuscito a
 costruire il riquadro fedele.
 
+## 2026-09-21 — Il carosello dell'agenda è stato tolto, ed è la conclusione giusta
+
+*«È uguale a prima, apre la pagina su settimana e mese scorso. Lo spostamento delle icone non
+funziona. Fai un audit, prima funzionava bene e dopo le ultime modifiche hai rotto.»*
+
+**L'audit dice che la causa è una sola, ed è il carosello.** Tre pannelli in una pista che scorre
+hanno rotto tre cose che prima funzionavano:
+
+1. **Il trascinamento**, perché lo script guardava *una* griglia e di griglie ce n'erano tre — e
+   `querySelector` prende la prima, che è la settimana scorsa.
+2. **Il bottone «Sposta»**, che dipende dallo stesso script: senza, l'invio del modulo parte davvero
+   e la pagina si ricarica.
+3. **Il pannello a fuoco**, settimana *e* mese: con tre pannelli, il posto giusto non è dove la
+   pagina nasce — è il primo pannello, cioè quello *prima* — ma dove uno script lo mette, e quello
+   script dipende da larghezze che al caricamento non sempre ci sono. Da qui *«apre su settimana e
+   mese scorso»*, che è la stessa frase per due carte diverse.
+
+Ho corretto (1) e (2) uno alla volta, ciascuno con una causa vera, e ogni volta il sintomo è tornato
+da un'altra porta. **Il punto non era nessuna delle correzioni: era che il carosello si portava
+dietro una famiglia di difetti.**
+
+**E non serviva più a niente.** Era nato per far scorrere le settimane col dito; poi lo scorrimento
+col dito è stato tolto da questa pagina — *«in questa pagina le settimane devono scorrere solo
+tramite frecce»* — perché qui il dito sposta gli allenamenti. Senza quel gesto, tre pannelli per un
+movimento che parte da due frecce sono tre volte il lavoro e tre volte i modi di sbagliare.
+
+**Quindi: una settimana in pagina, servita dal server, frecce come collegamenti a `?settimana=N`.**
+È la forma che c'era due commit prima e che funzionava. Restano tutte le cose buone di mezzo: le
+icone delle discipline nel calendario del mese, la carta richiudibile, l'avviso che nomina i due
+gesti, le frecce disegnate nel colore dell'accento, gli allenamenti registrati con il loro comando
+di eliminazione, e la settimana ricavata dalla seduta quando si arriva dalla home. **Il mese torna
+esattamente com'era**, carosello compreso: lì il dito non ha rivali e quel carosello non ha mai
+dato problemi finché non gli ho messo accanto l'altro.
+
+**Come l'ho verificato, stavolta davvero.** Ho reso la carta vera — Thymeleaf, CSS vero, `app.js`
+vero — l'ho caricata in Chromium e ho misurato tre cose: che il mese sia centrato sul pannello
+giusto, che nessun elemento esca dalla sua carta, e che un dito simulato sposti davvero un
+allenamento da un giorno all'altro. Ultimo verdetto: mese centrato, zero elementi fuori,
+`TRASCINA da=2026-10-08 a=2026-10-07`.
+
+**E una lezione sul banco di prova**, che mi è costata due giri: la prima versione diceva che tutto
+funzionava e mentiva — misurava l'invio del modulo con un ascoltatore che scatta *prima* del gestore
+di `app.js`, e leggeva come «trascinamento riuscito» un caso in cui il bersaglio era lo stesso
+giorno di partenza. **Un banco che si sbaglia è peggio di nessun banco: dice di sì con la stessa
+faccia.** La regola di casa — *se l'esito è qualcosa che si guarda, verificalo guardandolo* — vale
+anche per lo strumento con cui si guarda.
+
+**Cosa resta deliberatamente non fatto:** l'animazione dello scorrimento fra una settimana e l'altra.
+Con le frecce che ricaricano la pagina non c'è, e il costo per riaverla è quello appena pagato. Se
+un giorno la si rivuole, la strada non è un carosello di pannelli accanto a una superficie che si
+trascina: è sostituire *solo* la carta con HTMX, che lascia una griglia sola nel documento.
+
 ## 2026-09-21 — Il trascinamento: tre cause diverse dietro a un solo sintomo
 
 *«Hai rotto tutto, lo spostamento degli allenamenti ancora non funziona, le icone proprio non si

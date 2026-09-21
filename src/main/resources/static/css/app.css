@@ -10177,10 +10177,9 @@ body.is-dragging-session * {
   scrollTo dallo script continuano a funzionare, quindi le frecce fanno scivolare il pannello con
   la sua animazione. L'elemento resta quello che era, e con lui il centraggio all'apertura.
 */
-.agenda-week-track,
-.agenda-month-track {
-  touch-action: pan-y;
-}
+/* Il mese resta com'era, con il suo carosello e il suo dito: li' non c'e' niente da trascinare.
+   La settimana non e' piu' un carosello - vedi il commento nella pagina - quindi non ha una pista
+   a cui togliere niente. */
 /*
   ---------- e il blocco della seduta si prende TUTTO il gesto ----------
 
@@ -10202,18 +10201,23 @@ body.is-dragging-session * {
    dichiararla due volte fa vincere in silenzio la seconda, e StylesheetClashTest lo rifiuta. */
 .agenda-day-past .agenda-item { touch-action: auto; }
 
-/* Le due frecce della settimana dell'agenda: sulla riga del nome, una per lato, sopra alla pista
-   che scorre. Assolute come sulla home - la pista occupa tutta la larghezza e le frecce ci
-   galleggiano sopra - ma piu' grandi, perche' qui erano state notate come "a rischio di passare
+/* Le due frecce della settimana dell'agenda: sulla riga del nome, una per lato. NON assolute come
+   quelle della home - la' galleggiano sopra a una pista che scorre, qui sono due elementi della
+   riga - e piu' grandi delle sue, perche' erano state notate come "a rischio di passare
    inosservate". */
-.agenda-week-carousel > .week-nav { top: 0; width: 32px; height: 32px; }
-.agenda-week-carousel > .week-nav .ico { width: 20px; height: 20px; }
+.agenda-week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.agenda-week-nav .week-nav { position: static; flex: 0 0 auto; width: 32px; height: 32px; }
+.agenda-week-nav .week-nav .ico { width: 20px; height: 20px; }
 /* Al bordo della finestra la freccia resta al suo posto, spenta: due frecce che compaiono e
    spariscono sono una riga che cambia forma da sola. Senza href non e' nemmeno raggiungibile da
    tastiera, quindi la sola cosa che manca e' dirlo a chi guarda. */
 .week-nav.is-spent { opacity: .28; pointer-events: none; }
-/* Il nome della settimana lascia spazio alle due frecce ai lati, o la pastiglia ci finisce sotto. */
-.agenda-week-panel > .agenda-week-when { padding: 0 38px; margin-bottom: 12px; }
 .agenda-week-when {
   flex: 1 1 auto;
   min-width: 0;
@@ -10570,7 +10574,20 @@ body.is-dragging-session * {
 }
 .agenda-month-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /*
+    minmax(0, 1fr) E NON 1fr, ed e' la trappola scritta in CLAUDE.md nella sua forma esatta.
+
+    Il minimo implicito di `1fr` e' il contenuto, quindi da quando la casella porta le sagome delle
+    discipline - fino a tre, con i loro stacchi - la colonna non poteva piu' stringersi sotto quella
+    larghezza: la griglia misurava 453 pixel su uno schermo da 390. Misurato, renderizzando la
+    carta vera in un browser.
+
+    E NON SI VEDEVA COME UN TRABOCCAMENTO: `body { overflow-x: clip }` taglia invece di far
+    scorrere, quindi il mese usciva dalla carta a destra e quello che restava sullo schermo era la
+    sua parte sinistra - cioe' le colonne sbagliate, che e' come si e' presentato ("apre la pagina
+    su settimana e mese scorso").
+  */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 3px;
   margin: 0;
   padding: 0;
@@ -10683,7 +10700,10 @@ body.is-dragging-session * {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
+  /* Si puo' stringere: senza, e' questa riga a decidere quanto e' larga la colonna, ed e' il modo
+     in cui il minimo implicito della griglia torna a essere il contenuto da un'altra porta. */
+  min-width: 0;
   pointer-events: none;
 }
 .agenda-month-sport { flex: 0 0 auto; }
@@ -10693,7 +10713,7 @@ body.is-dragging-session * {
    qualcuno non apre l'applicazione su uno schermo un po' piu' stretto. */
 .agenda-month-sport .ico { display: block; width: 14px; height: 14px; }
 /* Con tre sagome lo spazio finisce, e diventano quelle di una casella che ne contiene tre. */
-.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .ico { width: 11px; height: 11px; }
+.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .ico { width: 10px; height: 10px; }
 /* Dalla quarta in poi non si disegna, si conta: "+2" accanto alle tre che ci stanno. */
 .agenda-month-sports[data-more]::after {
   content: "+" attr(data-more);
