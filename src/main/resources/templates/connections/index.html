@@ -135,6 +135,9 @@
                                    : #{health.row.never}">never read</span>
                 </p>
                 <div class="health-actions">
+                    <!--/* Lo stesso bottone di «Sincronizza ora» nella carta Strava: pieno, non
+                         un bordo vuoto. Con il suo simbolo accanto, che dice cosa fa anche senza
+                         leggere la parola. */-->
                     <button type="button" class="btn btn-primary health-sync-btn"
                             data-health-controls data-health-sync hidden>
                         <span th:replace="~{fragments/icons :: icon('sync')}"></span>
@@ -190,12 +193,12 @@
                 <div class="health-hint-actions">
                     <div class="health-quick" data-health-quick-grant hidden>
                         <p class="health-quick-why" th:text="#{health.grantAccess.why}">Ours to give.</p>
-                        <button type="button" class="btn" data-health-grant
+                        <button type="button" class="btn btn-primary" data-health-grant
                                 th:text="#{health.grantAccess}">Allow Hybrx to read workouts</button>
                     </div>
                     <div class="health-quick" data-health-quick-open hidden>
                         <p class="health-quick-why" th:text="#{health.openSettings.why}">Theirs to give.</p>
-                        <button type="button" class="btn" data-health-open
+                        <button type="button" class="btn btn-primary" data-health-open
                                 th:text="#{health.openSettings}">Open Health Connect</button>
                     </div>
                 </div>

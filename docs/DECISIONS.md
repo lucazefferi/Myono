@@ -12182,13 +12182,27 @@ E non lo legge ancora su iPhone: HealthKit dà campioni da cucire in notti, non 
 lavoro diverso. Scritto in `docs/BACKLOG.md` invece che lasciato implicito, con la nota che il ponte
 dovrebbe dire quali letture sa fare invece di farlo dedurre dai metodi che espone.
 
-**Due correzioni ai comandi, riferite mentre si costruiva.** *Sync* ed *Elimina* vanno uno sopra
+**Tre correzioni ai comandi, riferite mentre si costruiva.** Prima: i bottoni **non hanno lo sfondo
+trasparente**. Erano stati fatti a bordo acceso per non portarsi dietro il bagliore del riempimento,
+ed è stato respinto senza mezzi termini — *«i bottoni non devono fare sfondo trasparente, devono
+prendere spunto dal bottone strava»*. Il bottone di Strava è pieno, e questi sono pieni: la
+coerenza fra due carte che stanno una sopra l'altra conta più di un bagliore in meno.
+
+Seconda: *Sync* ed *Elimina* vanno uno sopra
 l'altro: affiancati alla maniera di Strava funzionano con due parole corte, ma «Elimina i dati
 importati» andava a capo dentro al proprio bottone e due bottoni alti in modo diverso sulla stessa
 riga si leggono come un disallineamento. E i collegamenti rapidi perdono il «1.» e il «2.»: un
 numero dentro a un bottone dice cosa fare prima, non cosa fa, e la domanda vera è la seconda.
 L'ordine adesso è solo quello in cui stanno scritti, ognuno ha sopra una riga che dice a cosa serve,
 e sono larghi uguale perché sono due passi dello stesso compito e non due alternative.
+
+Terza: **le istruzioni parlano come parlerebbe una persona.** Dicevano «il permesso che tocca a noi»
+e «consenti la scrittura delle Attività», cioè descrivevano un modello di permessi a chi voleva solo
+vedere i propri allenamenti. Adesso dicono che gli allenamenti li registra un'altra app e per ora se
+li tiene, che i permessi sono due e c'è un bottone per ciascuno, e sopra ogni bottone cosa fa quel
+bottone: «Primo: lascia che Hybrx li legga», «Secondo: di' all'app che li registra di condividerli».
+E hanno aria intorno, perché sei righe attaccate a un bottone non si leggono come istruzioni ma come
+un avviso legale.
 
 **Una nota sull'icona, perché il modo in cui è andata vale più del risultato.** La mezzaluna
 sembrava disegnarsi come un uncino, per tre tentativi, e il path non c'entrava niente: la finestra di

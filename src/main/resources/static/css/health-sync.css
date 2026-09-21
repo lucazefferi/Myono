@@ -36,18 +36,15 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 20px;
 }
 .health-actions .btn { width: 100%; margin-top: 0; }
 .health-actions [hidden] { display: none !important; }
-
 /*
-  Il comando di lettura: colorato del solo bordo, con il suo simbolo accanto alla parola.
-
-  Non il pieno d'accento della carta Strava, di proposito: li' il bottone e' l'unica cosa che si
-  puo' premere in quella carta, qui la riga dice gia' uno stato e il riempimento si porta dietro
-  il bagliore largo. Era stato riferito come troppo, e resta troppo.
+  Il comando di lettura e' il bottone pieno della carta Strava, non un bordo vuoto: *"i bottoni non
+  devono fare sfondo trasparente, devono prendere spunto dal bottone strava"*. Qui resta solo la
+  geometria - il simbolo accanto alla parola, centrati - e niente che tocchi il riempimento.
 
   Il selettore ha un antenato e non una classe piu' lunga: `button[class]` da' a ogni bottone con
   una classe la faccia metallica e pesa esattamente quanto `button.health-sync-btn`; a parita'
@@ -59,11 +56,6 @@
   justify-content: center;
   gap: 7px;
   min-height: 44px;
-  border-radius: 999px;
-  border: 1.5px solid var(--accent);
-  background: transparent;
-  box-shadow: none;
-  color: var(--accent-ink);
 }
 .health-actions button.health-sync-btn .ico { display: block; width: 16px; height: 16px; }
 .health-actions button.health-sync-btn:disabled { opacity: .5; cursor: default; }
@@ -106,8 +98,10 @@
   Stessa larghezza tutti e due, perche' sono due passi dello stesso compito e non due alternative
   fra cui scegliere; larghi quanto il riquadro cosi' nessuno dei due sembra quello importante.
 */
-.health-hint-actions { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
-.health-quick { display: flex; flex-direction: column; gap: 6px; }
+/* Aria fra i due passi e sopra ogni bottone: *"non deve sembrare tutto attaccato"*. Il `gap` del
+   blocco separa i due passi fra loro, quello del passo separa la spiegazione dal suo bottone. */
+.health-hint-actions { display: flex; flex-direction: column; gap: 22px; margin-top: 16px; }
+.health-quick { display: flex; flex-direction: column; gap: 10px; }
 .health-quick[hidden] { display: none !important; }
 .health-quick-why {
   margin: 0;
@@ -116,16 +110,5 @@
   letter-spacing: 0.4px;
   color: var(--mut);
 }
-.health-quick button.btn {
-  width: 100%;
-  margin: 0;
-  min-height: 42px;
-  padding: 8px 16px;
-  font-size: 12.5px;
-  border-radius: 999px;
-  border: 1.5px solid var(--accent);
-  background: transparent;
-  box-shadow: none;
-  color: var(--accent-ink);
-}
+.health-quick button.btn { width: 100%; margin: 2px 0 0; min-height: 42px; }
 .health-hint [hidden] { display: none !important; }
