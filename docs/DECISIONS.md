@@ -11895,3 +11895,29 @@ la trappola di casa, di nuovo, nella sua forma peggiore — una ricerca che rigu
 Chiavi rimosse dal bundle perché non le dice più nessuno: `health.consent`, `health.workout.consent`,
 `health.workout.title`, `health.workout.intro`, `health.workout.sync`, `health.workout.empty`,
 `health.workout.success`, `health.last`.
+
+## 2026-09-21 — L'APK di debug sta anche su una release, perche' uno zip non si installa
+
+*«Mandami il link che scarica.»* L'artifact della CI non e' quello: si scarica come `.zip` dalla
+pagina del run, dietro alla sessione di GitHub, e su Android uno zip non si installa - va aperto su
+un computer, estratto, e il file passato al telefono. Per provare il pilota sul proprio telefono
+questo e' il passo che non si fa.
+
+Quindi la stessa build va anche su una release fissa (`android-debug`, prerelease), rifatta a ogni
+esecuzione manuale del workflow e mai da una pull request. Il link punta direttamente a un `.apk`
+con il suo nome, quindi si apre dal telefono e parte l'installazione.
+
+**Non e' un cambio di idea su cosa sia quella build.** Il commento nel workflow diceva - e dice
+ancora - che un artifact chiamato «hybrx-android-debug» e' uno che qualcuno prima o poi manda a un
+tester: resta debug, resta ispezionabile via ADB con dentro il cookie di sessione, e resta firmata
+con il keystore che ogni SDK Android porta con se', quindi non potra' mai essere aggiornata da una
+build di store. Quello che e' cambiato e' solo dove si prende. Il nome del file, il tag, il titolo e
+le note della release lo dicono tutti e quattro, ed e' marcata prerelease.
+
+**Quello che non e' stato fatto, e perche'.** Il repository e' privato, quindi anche questo link
+chiede di essere autenticati su GitHub: non esiste un collegamento senza autenticazione ai file di
+un repository privato. Renderlo pubblico sarebbe una decisione di distribuzione - un APK di debug
+del prodotto scaricabile da chiunque - e non la prende chi scrive il workflow.
+
+Il permesso `contents: write` sta sul job e non in testa al file: il resto del workflow legge e
+basta, ed era stato ristretto apposta (audit M-11).

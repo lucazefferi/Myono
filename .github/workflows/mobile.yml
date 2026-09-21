@@ -23,6 +23,12 @@ jobs:
             runner: macos-15
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    # Solo qui, e non in testa al file: il resto del workflow legge e basta. Serve al passo che
+    # pubblica l'APK di debug sulla release fissa, che e' l'unico modo perche' un telefono possa
+    # scaricarlo con un tocco - un artifact e' uno zip dietro alla sessione di GitHub, e su Android
+    # uno zip non si installa.
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mobile
@@ -62,6 +68,41 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+      # E lo stesso file dove un telefono puo' prenderlo: una release fissa, sostituita a ogni giro.
+      #
+      # L'artifact resta (e' la prova che la build esiste), ma si scarica come .zip e solo dalla
+      # pagina del run: su Android non si installa e il link non si passa. Qui l'APK e' un file solo
+      # con il suo nome, quindi il link si apre dal telefono e parte l'installazione.
+      #
+      # Resta quello che era: debug, quindi ispezionabile via ADB - cookie di sessione compreso - e
+      # firmato con il keystore che ogni SDK Android porta con se', quindi non aggiornabile da una
+      # build di store. Il nome lo dice, la release e' marcata come prerelease e il repository e'
+      # privato: si scarica solo da chi ha accesso. Le build di release si firmano da
+      # HYBRX_KEYSTORE_* e si fanno apposta (docs/MOBILE.md).
+      #
+      # Solo su workflow_dispatch: una pull request non pubblica niente.
+      - name: Publish the debug APK to the fixed pilot release
+        if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+             "$RUNNER_TEMP/hybrx-debug-not-for-distribution.apk"
+          gh release delete android-debug --cleanup-tag --yes || true
+          gh release create android-debug \
+            "$RUNNER_TEMP/hybrx-debug-not-for-distribution.apk" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Pilota Android (debug) - $(echo "$GITHUB_SHA" | cut -c1-7)" \
+            --notes "Build di debug del contenitore, per provare il pilota su un telefono.
+
+          Non e' una release: e' firmata con il keystore di debug, quindi non potra' mai essere
+          aggiornata da una build di store, ed e' ispezionabile via ADB - cookie di sessione
+          compreso. Si rifa' a ogni esecuzione manuale di questo workflow e sostituisce la
+          precedente.
+
+          Commit: $GITHUB_SHA"
+
       - name: iOS simulator compile
         if: matrix.platform == 'ios'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

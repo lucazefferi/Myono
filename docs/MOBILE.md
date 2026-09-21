@@ -46,6 +46,17 @@ with the keystore every Android SDK ships, the same one on every machine in the 
 never be upgraded by a store build. It is named `hybrx-android-debug-not-for-distribution` for that
 reason. Do not send it to testers; use an internal-testing track with a real signature.
 
+A manual run of the workflow (`workflow_dispatch`, never a pull request) also attaches that same
+APK to a fixed prerelease tagged `android-debug`, replacing the previous one. That is the only form
+a phone can actually install: an artifact downloads as a `.zip` from the run page, and Android does
+not install a zip. The link is
+`https://github.com/<owner>/<repo>/releases/download/android-debug/hybrx-debug-not-for-distribution.apk`
+— and on a private repository it still asks the browser to be signed in to GitHub, because there is
+no unauthenticated link to a private repository's files. Everything in the paragraph above still
+holds: it is the same debug build with the same debug key, which is why the tag, the file name and
+the release notes all say so and the release is marked prerelease. The job asks for
+`contents: write` at the job level only; the workflow stays `contents: read`.
+
 A release build takes its version and its key from the environment, so neither is in the repository
 and neither is a number somebody forgets to change:
 
