@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { configuration } from '../scripts/configure.mjs';
+import { configuration, NATIVE_MARKER } from '../scripts/configure.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
@@ -18,6 +18,17 @@ test('only an exact HTTPS origin can be built into the app', () => {
   assert.equal(config.server.cleartext, false);
   assert.equal(config.loggingBehavior, 'none');
   assert.deepEqual(config.includePlugins, ['@capacitor/app', '@capacitor/browser', '@hybrx/health']);
+});
+
+test('the container tells the server it is the container', () => {
+  // The server draws "available in the app" for anything else, so a marker that goes missing on one
+  // platform is a phone that is shown a page telling it to open the app it is already inside.
+  const config = configuration({ HYBRX_APP_URL: 'https://hybrx.example.com' });
+  assert.match(NATIVE_MARKER, /^HybrxApp\/\d+$/);
+  for (const value of [config.appendUserAgent, config.android.appendUserAgent,
+    config.ios.appendUserAgent]) {
+    assert.equal(value, NATIVE_MARKER);
+  }
 });
 
 test('an invalid application identity cannot enter generated native project files', () => {

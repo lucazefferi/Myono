@@ -4,6 +4,7 @@ import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.event.ActivityChangedEvent;
+import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.service.ActivityService.WriteDisposition;
 import app.hybrx.model.Activity;
@@ -18,17 +19,36 @@ import org.springframework.transaction.annotation.Transactional;
 /** Maps Apple/Google summaries onto the same provider-neutral contract used by FIT and Strava. */
 @Service
 public class HealthWorkoutService {
+
+    /**
+     * Most summaries one athlete may keep from one phone provider.
+     *
+     * <p>Five thousand is about seven years of training twice a day: no athlete reaches it and no
+     * honest client can, because the read window is thirty days. It exists for the one that is not
+     * the app - the request limits bound a burst and say nothing about a history, and rows here are
+     * rows on the history page, in the dashboard's queries and in the coach's prompt.
+     */
+    static final long MAX_STORED_PER_PROVIDER = 5000;
+
+    /** Refusal an athlete can act on, rather than a validation failure that says "invalid data". */
+    public static class TooManyStored extends RuntimeException {
+        TooManyStored() {
+            super("Stored native workouts per provider exceeded");
+        }
+    }
     private final ActivityService activities;
     private final TrainingLoadCalculator trainingLoad;
     private final UserService users;
     private final ApplicationEventPublisher events;
+    private final HealthConsentRepository consents;
 
     public HealthWorkoutService(ActivityService activities, TrainingLoadCalculator trainingLoad,
-            UserService users, ApplicationEventPublisher events) {
+            UserService users, ApplicationEventPublisher events, HealthConsentRepository consents) {
         this.activities = activities;
         this.trainingLoad = trainingLoad;
         this.users = users;
         this.events = events;
+        this.consents = consents;
     }
 
     @Transactional
@@ -37,7 +57,13 @@ public class HealthWorkoutService {
         for (var workout : upload.workouts()) {
             validate(workout, window, seen);
         }
+        // See HealthStepsService: the consent is recorded with the data it was given for.
+        consents.record(userId, HealthConsentRepository.WORKOUTS, java.time.Instant.now());
         activities.lockSource(userId, upload.provider());
+        if (activities.countFromSource(userId, upload.provider()) + upload.workouts().size()
+                > MAX_STORED_PER_PROVIDER) {
+            throw new TooManyStored();
+        }
         var existingIds = activities.existingSourceIds(userId, upload.provider(), seen);
         Integer profileMaxHr = users.getProfile(userId).effectiveMaxHr();
         for (var workout : upload.workouts()) {
@@ -59,6 +85,7 @@ public class HealthWorkoutService {
         if (!"HEALTHKIT".equals(provider) && !"HEALTH_CONNECT".equals(provider)) {
             throw new IllegalArgumentException("Invalid health workout provider");
         }
+        consents.revoke(userId, HealthConsentRepository.WORKOUTS);
         return activities.deleteAllFromSource(userId, provider);
     }
 

@@ -2,6 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
+/** The token appended to the WebView's User-Agent; the server reads it (NativeAppAdvice). */
+export const NATIVE_MARKER = 'HybrxApp/1';
+
 /** URL and app identity are build inputs, never arguments accepted from a web page or deep link. */
 export function configuration(env) {
   const url = new URL(env.HYBRX_APP_URL || '');
@@ -16,8 +19,17 @@ export function configuration(env) {
     appId, appName: 'Hybrx', webDir: 'www', loggingBehavior: 'none',
     includePlugins: ['@capacitor/app', '@capacitor/browser', '@hybrx/health'],
     server: { url: url.origin, cleartext: false, allowNavigation: [], errorPath: 'offline.html' },
-    android: { allowMixedContent: false, webContentsDebuggingEnabled: false },
-    ios: { webContentsDebuggingEnabled: false, preferredContentMode: 'mobile' },
+    // How the server knows it is drawing for the container. The same pages are served to both, and
+    // the sections that need the phone's health store say "available in the app" to a browser
+    // rather than offering buttons that reach no bridge. The number is the bridge contract, not
+    // the app version: raise it when the pages must be able to tell an old container from a new
+    // one. It decides what is drawn and never what is allowed - anybody can send this string, and
+    // all it buys them is a button with nothing behind it.
+    appendUserAgent: NATIVE_MARKER,
+    android: { allowMixedContent: false, webContentsDebuggingEnabled: false,
+      appendUserAgent: NATIVE_MARKER },
+    ios: { webContentsDebuggingEnabled: false, preferredContentMode: 'mobile',
+      appendUserAgent: NATIVE_MARKER },
     plugins: { HybrxHealth: { origin: url.origin }, CapacitorHttp: { enabled: false } }
   };
 }

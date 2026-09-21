@@ -39,6 +39,7 @@ class HealthWorkoutServiceTest {
     private TrainingLoadCalculator load;
     private HealthWorkoutService service;
     private ApplicationEventPublisher events;
+    private app.hybrx.repository.HealthConsentRepository consents;
 
     @BeforeEach
     void setUp() {
@@ -52,7 +53,8 @@ class HealthWorkoutServiceTest {
         when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any(), any(), any()))
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.CREATED));
         events = mock(ApplicationEventPublisher.class);
-        service = new HealthWorkoutService(activities, load, users, events);
+        consents = mock(app.hybrx.repository.HealthConsentRepository.class);
+        service = new HealthWorkoutService(activities, load, users, events, consents);
     }
 
     @Test
@@ -125,7 +127,7 @@ class HealthWorkoutServiceTest {
     }
 
     private HealthWorkoutUpload upload(List<HealthWorkoutUpload.Workout> workouts) {
-        return new HealthWorkoutUpload("ticket", "HEALTHKIT", workouts);
+        return new HealthWorkoutUpload("ticket", true, "HEALTHKIT", workouts);
     }
 
     private HealthWorkoutWindow window() {

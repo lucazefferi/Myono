@@ -64,7 +64,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     private record Read(MockHttpSession session, JsonNode context) {}
 
     private Read context(CurrentUserPrincipal who) throws Exception {
-        var result = mvc.perform(post("/api/health/context").servletPath("/api/health/context")
+        var result = mvc.perform(post("/api/health/context")
                         .with(user(who)).with(csrf()))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.workoutWindow").exists())
@@ -77,11 +77,12 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     private String body(Read read, Object count) throws Exception {
         String date = read.context().get("windows").get(0).get("date").asText();
         return json.writeValueAsString(Map.of("ticket", read.context().get("ticket").asText(),
+                "consent", true,
                 "provider", "HEALTHKIT", "days", List.of(Map.of("date", date, "steps", count))));
     }
 
     private MockHttpServletRequestBuilder upload(Read read, CurrentUserPrincipal who, String body) {
-        return post("/api/health/steps").servletPath("/api/health/steps").session(read.session())
+        return post("/api/health/steps").session(read.session())
                 .with(user(who)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
@@ -107,13 +108,14 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 Map.entry("calories", 620));
         return json.writeValueAsString(Map.of(
                 "ticket", read.context().get("ticket").asText(),
+                "consent", true,
                 "provider", provider,
                 "workouts", List.of(workout)));
     }
 
     private MockHttpServletRequestBuilder uploadWorkouts(
             Read read, CurrentUserPrincipal who, String body) {
-        return post("/api/health/workouts").servletPath("/api/health/workouts")
+        return post("/api/health/workouts")
                 .session(read.session()).with(user(who)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body);
     }
@@ -137,11 +139,11 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         mvc.perform(upload(read, first, payload)).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM health_daily_steps WHERE user_id = ?",
                 Integer.class, first.userId())).isEqualTo(1);
-        mvc.perform(get("/api/health/steps").servletPath("/api/health/steps").with(user(second)))
+        mvc.perform(get("/api/health/steps").with(user(second)))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
-        mvc.perform(delete("/api/health/steps").servletPath("/api/health/steps").with(user(second)).with(csrf()))
+        mvc.perform(delete("/api/health/steps").with(user(second)).with(csrf()))
                 .andExpect(status().isNoContent());
-        mvc.perform(get("/api/health/steps").servletPath("/api/health/steps").with(user(first)))
+        mvc.perform(get("/api/health/steps").with(user(first)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].steps").value(1234));
     }
 
@@ -199,7 +201,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 .andExpect(status().isOk());
 
         mvc.perform(delete("/api/health/workouts/HEALTH_CONNECT")
-                        .servletPath("/api/health/workouts/HEALTH_CONNECT")
+                        
                         .session(read.session()).with(user(first)).with(csrf()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(1));
 
@@ -210,9 +212,9 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
 
     @Test
     void requiresAuthenticationAndCsrf() throws Exception {
-        mvc.perform(get("/api/health/steps").servletPath("/api/health/steps"))
+        mvc.perform(get("/api/health/steps"))
                 .andExpect(status().is3xxRedirection());
-        mvc.perform(post("/api/health/context").servletPath("/api/health/context").with(user(first)))
+        mvc.perform(post("/api/health/context").with(user(first)))
                 // The application's anonymous CSRF handler returns a fresh login instead of a dead-end 403.
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
     }
@@ -237,7 +239,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     @Test
     void deletingDataAlsoInvalidatesThePendingRead() throws Exception {
         var read = context(first);
-        mvc.perform(delete("/api/health/steps").servletPath("/api/health/steps")
+        mvc.perform(delete("/api/health/steps")
                 .session(read.session()).with(user(first)).with(csrf())).andExpect(status().isNoContent());
         mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isConflict());
     }
@@ -245,10 +247,10 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     @Test
     void excessiveRequestsStopBeforeDatabaseWork() throws Exception {
         for (int i = 0; i < 12; i++) {
-            mvc.perform(get("/api/health/steps").servletPath("/api/health/steps").with(user(first)))
+            mvc.perform(get("/api/health/steps").with(user(first)))
                     .andExpect(status().isOk());
         }
-        mvc.perform(get("/api/health/steps").servletPath("/api/health/steps").with(user(first)))
+        mvc.perform(get("/api/health/steps").with(user(first)))
                 .andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "60"));
     }
 }

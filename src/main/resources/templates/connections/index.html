@@ -34,9 +34,19 @@
                           data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},
                           data-deleted=#{health.deleted},data-update=#{health.update},data-ready=#{health.ready},
                           data-workout-reading=#{health.workout.reading},data-workout-empty=#{health.workout.empty},
-                          data-workout-success=#{health.workout.success},data-workout-deleted=#{health.workout.deleted}">
+                          data-workout-success=#{health.workout.success},data-workout-deleted=#{health.workout.deleted},
+                          data-stored-limit=#{health.storedLimit}">
             <h2 data-health-provider th:text="#{health.title}">Daily steps</h2>
             <p class="muted" th:text="#{health.intro}">Import daily steps from your phone.</p>
+            <!--/* The browser is told where the feature lives instead of being shown controls that
+                   cannot reach a health store. Decided on the server (NativeAppAdvice), so it is
+                   right before the first paint and right with scripts blocked; inside the app the
+                   status line takes over and the script reveals the controls once the bridge
+                   answers. */-->
+            <th:block th:unless="${nativeApp}">
+                <div th:replace="~{fragments/native-only :: inApp}"></div>
+            </th:block>
+            <th:block th:if="${nativeApp}">
             <p role="status" aria-live="polite" data-health-status th:text="#{health.browser}">Open the mobile app to synchronise.</p>
             <div data-health-controls hidden>
                 <label><input type="checkbox" data-health-consent> <span th:text="#{health.consent}">Send these totals to my account</span></label>
@@ -53,6 +63,7 @@
                 <button type="button" class="btn btn-secondary" data-health-workout-erase
                         th:text="#{health.workout.erase}">Delete imported workouts</button>
             </div>
+            </th:block>
             <div data-health-saved hidden>
                 <p><span th:text="#{health.last}">Last read</span>: <span data-health-last></span></p>
                 <div class="table-wrap">

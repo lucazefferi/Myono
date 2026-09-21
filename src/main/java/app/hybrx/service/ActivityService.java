@@ -155,6 +155,12 @@ public class ActivityService {
         sources.lockProvider(userId, source);
     }
 
+    /** How many observations this athlete keeps from one provider. See the health import. */
+    @Transactional(readOnly = true)
+    public long countFromSource(UUID userId, String source) {
+        return sources.countFrom(userId, source);
+    }
+
     @Transactional(readOnly = true)
     public Set<String> existingSourceIds(UUID userId, String source, Collection<String> externalIds) {
         return sources.findExistingExternalIds(userId, source, externalIds);

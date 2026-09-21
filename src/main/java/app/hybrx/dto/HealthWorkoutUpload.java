@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
@@ -21,6 +22,8 @@ import java.util.List;
 /** Summary-only native workouts. Device input is untrusted and never supplies the owner or load. */
 public record HealthWorkoutUpload(
         @NotBlank @Size(max = 36) String ticket,
+        // See HealthStepsUpload: consent is asserted per upload and recorded per scope.
+        @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Workout> workouts) {
 

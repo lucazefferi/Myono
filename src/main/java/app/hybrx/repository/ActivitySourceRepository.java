@@ -84,6 +84,22 @@ public class ActivitySourceRepository {
                 """ + placeholders + ")", (rs, row) -> rs.getString(1), parameters.toArray()));
     }
 
+    /**
+     * How many observations this athlete already keeps from one provider.
+     *
+     * <p>Read before an import is accepted, because the limits above bound a <em>request</em> and
+     * not a history: six requests a minute of a hundred summaries each is thirty-six thousand rows
+     * an hour, and every one of them is a workout on somebody's history page and a row the
+     * dashboard queries read. The phone cannot produce that - a thirty-day window holds what it
+     * holds - so the ceiling only ever refuses a client that is not the app.
+     */
+    public long countFrom(UUID userId, String provider) {
+        Long count = jdbc.queryForObject("""
+                SELECT count(*) FROM activity_sources WHERE user_id = ? AND provider = ?
+                """, Long.class, userId, provider(provider));
+        return count == null ? 0 : count;
+    }
+
     /** Whether this canonical workout already contains an observation from the provider. */
     public boolean existsProvider(UUID userId, UUID activityId, String provider) {
         Boolean exists = jdbc.queryForObject("""

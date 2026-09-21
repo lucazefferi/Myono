@@ -13,6 +13,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 /** Runs after Spring Security: reject abusive bodies before JSON parsing, with no payload logging. */
 @Component
@@ -31,9 +32,23 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         this.enabled = enabled;
     }
 
+    /**
+     * The path within the application, not {@code getServletPath()}.
+     *
+     * <p>Same correction as {@code LoginThrottleFilter}, and for the same reason: the servlet path
+     * is empty under MockMvc, and empty again the day the dispatcher is mapped anywhere but "/".
+     * This filter is what bounds the request body and charges the rate limit, so a path expression
+     * that quietly stops matching makes both fail open, in silence. It also stops the tests having
+     * to hand the path over by hand, which proved the filter could read a field and not that it
+     * runs where it must.
+     */
+    static String pathOf(HttpServletRequest request) {
+        return UrlPathHelper.defaultInstance.getPathWithinApplication(request);
+    }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getServletPath().startsWith("/api/health/");
+        return !pathOf(request).startsWith("/api/health/");
     }
 
     @Override
@@ -41,7 +56,7 @@ public class HealthRequestFilter extends OncePerRequestFilter {
             FilterChain chain) throws IOException, ServletException {
         response.setHeader("Cache-Control", "no-store");
         if (!enabled) { response.setStatus(404); return; }
-        String path = request.getServletPath();
+        String path = pathOf(request);
         var user = currentUser.find();
         if (user.isEmpty()) { response.setStatus(401); return; }
         boolean workouts = path.endsWith("/workouts");

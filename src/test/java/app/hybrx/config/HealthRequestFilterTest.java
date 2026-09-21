@@ -24,7 +24,7 @@ class HealthRequestFilterTest {
             @Override public int getContentLength() { return -1; }
         };
         request.setMethod("POST");
-        request.setServletPath("/api/health/steps");
+        request.setRequestURI("/api/health/steps");
         request.setContent(new byte[4097]);
         var response = new MockHttpServletResponse();
         filter.doFilter(request, response, (req, res) -> { throw new AssertionError("Must reject before parsing"); });
@@ -38,7 +38,7 @@ class HealthRequestFilterTest {
         var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
         var request = new MockHttpServletRequest();
         request.setMethod("POST");
-        request.setServletPath("/api/health/workouts");
+        request.setRequestURI("/api/health/workouts");
         var response = new MockHttpServletResponse();
 
         filter.doFilter(request, response,
@@ -61,7 +61,7 @@ class HealthRequestFilterTest {
             @Override public int getContentLength() { return -1; }
         };
         request.setMethod("POST");
-        request.setServletPath("/api/health/workouts");
+        request.setRequestURI("/api/health/workouts");
         request.setContent(new byte[HealthRequestFilter.MAX_WORKOUT_BYTES + 1]);
         var response = new MockHttpServletResponse();
 
@@ -69,5 +69,47 @@ class HealthRequestFilterTest {
                 (req, res) -> { throw new AssertionError("Must reject before parsing"); });
 
         assertThat(response.getStatus()).isEqualTo(413);
+    }
+
+    /**
+     * The path is read the way the application routes, not the way a container happens to split it.
+     *
+     * <p>Every test here used to call {@code setServletPath}, which is the shape that let
+     * {@code LoginThrottleFilter} pass its tests for months while protecting nothing under MockMvc.
+     * A request that carries only a URI - which is every request a test builds, and every request
+     * at all once the dispatcher is mapped anywhere but "/" - must still be filtered, because this
+     * filter is the body limit and the rate limit.
+     */
+    @Test
+    void aRequestWithNoServletPathIsStillFiltered() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
+        var request = new MockHttpServletRequest();
+        request.setMethod("POST");
+        request.setRequestURI("/api/health/workouts");
+        request.setServletPath("");
+        var response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response,
+                (req, res) -> { throw new AssertionError("the filter must not be skipped"); });
+
+        assertThat(response.getStatus()).isEqualTo(404);
+    }
+
+    /** And a context path does not smuggle a request past it either. */
+    @Test
+    void aContextPathDoesNotHideTheEndpoint() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), current, false);
+        var request = new MockHttpServletRequest();
+        request.setMethod("POST");
+        request.setContextPath("/hybrx");
+        request.setRequestURI("/hybrx/api/health/steps");
+        var response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response,
+                (req, res) -> { throw new AssertionError("the filter must not be skipped"); });
+
+        assertThat(response.getStatus()).isEqualTo(404);
     }
 }

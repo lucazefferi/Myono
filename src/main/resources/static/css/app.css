@@ -1353,6 +1353,35 @@ input[type="file"] {
   width: 100%;
 }
 .muted { color: var(--mut); font-size: 14px; }
+
+/*
+  ---------- "disponibile nell'app" ----------
+
+  Il riquadro che una sezione nativa mostra a un browser. Un pannello e non un avviso rosso: non e'
+  un errore, e' un posto diverso in cui sta la stessa cosa. Sta dentro la carta che lo ospita,
+  quindi niente ombra ne' bordo proprio - solo un fondo appena piu' chiaro e il filo di separazione
+  che usano le altre sezioni interne.
+
+  L'icona e' block: una <svg> in linea si appoggia alla base e la riga tiene lo spazio dei
+  discendenti che non ci sono, quindi dentro un flex centrato verrebbe alta due pixel e mezzo.
+*/
+.native-only {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--mut) 8%, transparent);
+}
+.native-only-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--accent-2);
+}
+.native-only-badge .ico { display: block; flex: 0 0 auto; }
+.native-only .muted:last-child { margin-bottom: 0; }
 /* Provider credit and the link back to it, side by side and quiet: required by the
    Strava API Agreement, but it is their credit, not our headline. */
 .attribution {

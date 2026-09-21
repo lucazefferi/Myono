@@ -3,6 +3,7 @@ package app.hybrx.service;
 import app.hybrx.dto.HealthReadWindow;
 import app.hybrx.dto.HealthStepsUpload;
 import app.hybrx.dto.HealthStepsView;
+import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.repository.HealthStepsRepository;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -19,8 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class HealthStepsService {
     private final HealthStepsRepository repository;
+    private final HealthConsentRepository consents;
 
-    public HealthStepsService(HealthStepsRepository repository) { this.repository = repository; }
+    public HealthStepsService(HealthStepsRepository repository, HealthConsentRepository consents) {
+        this.repository = repository;
+        this.consents = consents;
+    }
 
     @Transactional
     public void save(UUID userId, HealthStepsUpload upload, String zone, Instant observedAt,
@@ -34,12 +39,19 @@ public class HealthStepsService {
                 throw new IllegalArgumentException("Invalid health read window");
             }
         }
+        // The moment they agreed, written in the same transaction as the data read under it: a
+        // consent nobody can produce afterwards is a consent that was never demonstrated.
+        consents.record(userId, HealthConsentRepository.STEPS, observedAt);
         repository.save(userId, upload.provider(), zone, observedAt, upload.days(), windows);
     }
 
     @Transactional(readOnly = true)
     public List<HealthStepsView> recent(UUID userId) { return repository.recent(userId); }
 
+    /** Erasing the imports withdraws the consent with them: one button, both meanings. */
     @Transactional
-    public void delete(UUID userId) { repository.deleteForUser(userId); }
+    public void delete(UUID userId) {
+        repository.deleteForUser(userId);
+        consents.revoke(userId, HealthConsentRepository.STEPS);
+    }
 }

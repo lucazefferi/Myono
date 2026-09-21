@@ -137,6 +137,7 @@
       });
       if (response.type === 'opaqueredirect' || [401, 403, 409].includes(response.status)) throw new Error('SESSION');
       if (response.status === 429) throw new Error('RATE_LIMIT');
+      if (response.status === 422) throw new Error('STORED_LIMIT');
       if (!response.ok) throw new Error('REQUEST_FAILED');
       return response.status === 204 ? null : await response.json();
     } finally { clearTimeout(timer); }
@@ -146,7 +147,7 @@
     var code = error.code || error.message;
     message(code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
-      code === 'UPDATE' ? 'update' : 'error');
+      code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' : 'error');
   }
 
   async function history() {
@@ -180,7 +181,8 @@
       var result = await withTimeout(native.readSteps({ windows: context.windows }), 130000);
       var days = validateResult(result, provider, context.windows);
       if (days.length === 0) { message('empty'); return; }
-      await api('steps', 'POST', { ticket: context.ticket, provider: provider, days: days });
+      await api('steps', 'POST', { ticket: context.ticket, consent: true,
+        provider: provider, days: days });
       await history();
       message('success');
     } catch (error) { failure(error); }
@@ -199,7 +201,8 @@
       if (workouts.length === 0) { message('workoutEmpty'); return; }
       for (var offset = 0; offset < workouts.length; offset += 100) {
         await api('workouts', 'POST', {
-          ticket: context.ticket, provider: provider, workouts: workouts.slice(offset, offset + 100)
+          ticket: context.ticket, consent: true, provider: provider,
+          workouts: workouts.slice(offset, offset + 100)
         }, 60000);
       }
       message('workoutSuccess');

@@ -1,0 +1,157 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.controller.NativeAppAdvice;
+
+/**
+ * Una sezione che ha bisogno del telefono, aperta dal sito, dice dove abita.
+ *
+ * <p>Chiesto così: <i>"mi interessa che se sto usando l'app dal sito le sezioni che richiedono app
+ * nativa mi dicano disponibile in app"</i>. Prima la carta mostrava il titolo, l'introduzione e una
+ * riga di stato, e i comandi comparivano solo se uno script trovava il bridge: da un browser
+ * restava una sezione che non faceva niente e non diceva perché.
+ *
+ * <p>La decisione è del server (`NativeAppAdvice`), non dello script, e questo test la rende
+ * davvero invece di leggere il sorgente — è la regola di `CLAUDE.md`: una proprietà osservabile a
+ * runtime si verifica a runtime. Qui in particolare rende, perché la trappola che stava per
+ * prendermi è di quelle che non si vedono nel diff: `th:replace` pesa 100 e `th:if` 300, quindi
+ * sullo stesso tag il frammento entra comunque e la condizione non decide niente.
+ */
+class AvailableInTheAppTest {
+
+    private static final String PANEL = "native-only";
+
+    @Test
+    @DisplayName("dal browser la carta salute dice «disponibile nell'app» e non offre i comandi")
+    void theBrowserIsToldWhereTheFeatureLives() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+        });
+
+        assertThat(page).contains(PANEL).contains("Disponibile nell");
+        assertThat(page)
+                .as("un bottone che non può raggiungere nessun archivio salute non si disegna")
+                .doesNotContain("data-health-sync")
+                .doesNotContain("data-health-workout-sync")
+                .doesNotContain("data-health-consent");
+        assertThat(page)
+                .as("quello che è già stato importato resta leggibile anche dal sito")
+                .contains("data-health-saved");
+    }
+
+    @Test
+    @DisplayName("dentro l'app i comandi ci sono e il pannello no")
+    void theContainerGetsTheControls() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+        });
+
+        assertThat(page).contains("data-health-sync").contains("data-health-workout-sync");
+        assertThat(page).doesNotContain(PANEL);
+    }
+
+    /** E con il flag spento non c'è né l'una né l'altra: una sola manopola, nessuno stato a metà. */
+    @Test
+    @DisplayName("con HEALTH_SYNC_ENABLED falso la carta non esiste per nessuno dei due")
+    void theFlagClosesBothHalves() {
+        for (boolean insideTheApp : new boolean[] {false, true}) {
+            String page = render(context -> {
+                context.setVariable("healthEnabled", false);
+                context.setVariable("nativeApp", insideTheApp);
+            });
+            assertThat(page).doesNotContain(PANEL).doesNotContain("data-health-card");
+        }
+    }
+
+    /**
+     * Il riconoscimento del contenitore, sulla stringa che il contenitore manda davvero.
+     *
+     * <p>Con il confine di parola, perché un `contains` nudo trova un nome dentro un nome più lungo
+     * — `UnusedMessageKeyTest` ci è già cascato — e questa volta la frase sbagliata comparirebbe a
+     * chi ha il telefono in mano.
+     */
+    @Test
+    @DisplayName("il contenitore si riconosce dal proprio marcatore, non da qualcosa che gli somiglia")
+    void theContainerIsRecognisedByItsOwnMarker() {
+        assertThat(insideTheApp(
+                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile HybrxApp/1"))
+                .isTrue();
+        assertThat(insideTheApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) HybrxApp/2")).isTrue();
+        assertThat(insideTheApp("Mozilla/5.0 (Macintosh) Safari/605.1.15")).isFalse();
+        assertThat(insideTheApp("HybrxAppleFanSite/1")).isFalse();
+        assertThat(insideTheApp("HybrxApp/")).isFalse();
+        assertThat(insideTheApp(null)).isFalse();
+    }
+
+    /** Through the model attribute the pages actually read, not through an internal helper. */
+    private static boolean insideTheApp(String userAgent) {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        if (userAgent != null) {
+            request.addHeader("User-Agent", userAgent);
+        }
+        return new NativeAppAdvice("").insideTheApp(request);
+    }
+
+    private static String render(Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        context.setVariable("nativeAppUrl", "");
+        context.setVariable("stravaEnabled", false);
+        context.setVariable("stravaConnection", null);
+        context.setVariable("stravaPushActive", false);
+        model.accept(context);
+        return ((TemplateEngine) engine).process("connections/index", Set.of("main"), context);
+    }
+}

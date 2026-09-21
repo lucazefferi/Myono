@@ -119,6 +119,16 @@ public class HealthSyncController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * The one refusal that is not a malformed request: this account already keeps as much as it may
+     * from that phone. Its own status so the page can say something true about it, and not 409,
+     * which the script reads as "your session went".
+     */
+    @ExceptionHandler(HealthWorkoutService.TooManyStored.class)
+    public ResponseEntity<?> tooManyStored() {
+        return ResponseEntity.unprocessableEntity().body(Map.of("code", "STORED_LIMIT"));
+    }
+
     /** Malformed JSON must not reach the generic exception logger with health payload fragments. */
     @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})
     public ResponseEntity<?> invalid() {
