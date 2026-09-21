@@ -11749,6 +11749,24 @@ legittima — una versione vecchia, una rete lenta, uno script bloccato — la p
 entrambe le risposte e lasciare che la migliore arrivi dopo.** Disegnarne una sola vuol dire fidarsi
 del segnale peggiore.
 
+## 2026-09-21 — La scheda di oggi è nominata una volta sola
+
+Seguito della carta ridotta a collegamenti, chiesto con una croce sulla riga e una freccia che la
+manda dentro al riquadro: *«Scheda prevista oggi / Scheda»* e subito sotto *«Scheda … 8 esercizi»* —
+lo stesso nome due volte di fila, e la seconda riga non aggiungeva altro che il numero.
+
+Adesso il numero sta sul riquadro, e la lista sotto salta la scheda che il riquadro ha già nominato.
+Il conteggio lo trova il controller nella lista che ha già in mano, quindi non costa una query; e
+**quando la scheda di oggi non è fra le tre recenti non c'è numero da dire**, quindi il riquadro non
+lo dice e la lista non toglie niente. Un numero indovinato sarebbe stato peggio di nessun numero, e
+una riga tolta per una corrispondenza non trovata sarebbe stata una scheda sparita.
+
+Il test rende la carta per davvero nei tre casi, perché la regola è «quante volte compare questo
+nome» e quello si vede solo nell'HTML. Visto fallire togliendo la condizione. Una nota su come è
+scritto: l'asserzione che il riquadro *non* dica un numero è ristretta al riquadro, perché prima
+della lista c'è anche la spiegazione della carta e la parola «esercizi» ce l'ha per conto suo — la
+trappola di casa, una ricerca di un'assenza che trova il nome dove non c'è l'uso.
+
 ## 2026-09-21 — La metà iOS del pilota non ha mai compilato
 
 Lanciando la build dell'APK si vede il resto della tavola: il job Android della CI era verde e

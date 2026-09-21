@@ -49,8 +49,16 @@
     */-->
     <a class="plan-today" th:if="${gymToday != null and gymToday.hasPlan()}"
        th:href="@{/plans/{id}(id=${gymToday.planId()})}">
-        <span class="plan-today-eyebrow" th:text="#{plan.today.eyebrow}">Planned today</span>
-        <span class="plan-today-name" th:text="${gymToday.planName()}">Push Day</span>
+        <span class="plan-today-text">
+            <span class="plan-today-eyebrow" th:text="#{plan.today.eyebrow}">Planned today</span>
+            <span class="plan-today-name" th:text="${gymToday.planName()}">Push Day</span>
+        </span>
+        <!--/* Il conteggio sta qui e non piu' su una riga sotto: la scheda di oggi era nominata due
+             volte di fila, una nel riquadro e una nella lista, e la seconda portava solo il numero.
+             Assente quando la scheda di oggi non e' fra le tre recenti - allora non lo sappiamo, e
+             un numero inventato sarebbe peggio di nessun numero. */-->
+        <span class="plan-entry-count" th:if="${gymTodayExercises != null}"
+              th:text="#{plan.exerciseCount(${gymTodayExercises})}">8 exercises</span>
     </a>
 
     <!--/*
@@ -102,8 +110,12 @@
       modifiche, sulla pagina fatta per quello. La home torna a dire quali schede esistono e quale
       tocca oggi - che e' la domanda per cui la carta e' comparsa.
     */-->
+    <!--/* Senza la scheda di oggi, che e' gia' qui sopra con il suo conteggio. th:unless sul <li>
+         e non un filtro nella lista, cosi' resta una riga sola a decidere e si legge dove si
+         ripete. */-->
     <ul class="plan-list" th:unless="${#lists.isEmpty(plans)}">
-        <li th:each="plan : ${plans}" class="plan-entry-row">
+        <li th:each="plan : ${plans}" class="plan-entry-row"
+            th:unless="${gymToday != null and gymToday.hasPlan() and gymToday.planId().equals(plan.id())}">
             <a class="plan-entry-link" th:href="@{'/plans/' + ${plan.id()}}">
                 <span class="plan-entry-main">
                     <span class="plan-entry-name" th:text="${plan.name()}">Hypertrophy</span>

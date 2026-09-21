@@ -409,7 +409,20 @@ public class DashboardController {
         // by that card and by nothing else on this page, so on the five days a week it is not a gym
         // day they were four queries for markup nobody renders.
         if (showPlan) {
-            model.addAttribute("plans", plans.recent(user.id()));
+            var recent = plans.recent(user.id());
+            model.addAttribute("plans", recent);
+            // Quanti esercizi ha la scheda di oggi, presa dalla lista che c'e' gia': la riga di
+            // oggi porta il conteggio, e la lista sotto non ripete la stessa scheda due volte -
+            // il nome compariva due volte di fila, una nel riquadro e una subito sotto.
+            //
+            // Null quando la scheda di oggi non e' fra le tre recenti: allora il riquadro non dice
+            // il numero e la lista non toglie niente, che e' meglio di un numero inventato.
+            model.addAttribute("gymTodayExercises", gymToday == null || gymToday.planId() == null
+                    ? null
+                    : recent.stream()
+                            .filter(plan -> plan.id().equals(gymToday.planId()))
+                            .map(plan -> plan.exercises().size())
+                            .findFirst().orElse(null));
             // Which one they did last, so the list can mark it. On a three-day split nobody remembers
             // whether Tuesday was Push or Pull, and that is the one thing the list can say that
             // decides what comes next.

@@ -9041,7 +9041,8 @@ button.history-share { color: var(--accent); }
 /* Un segno che dice "si va di la'". Girava, quando la riga si apriva sul posto; adesso non gira
    piu' perche' non c'e' niente da aprire, e le regole della rotazione se ne sono andate con la
    fisarmonica. */
-.plan-entry-link .plan-entry-count::after {
+.plan-entry-link .plan-entry-count::after,
+.plan-today .plan-entry-count::after {
   content: " \203A";
   display: inline-block;
   color: var(--accent-text);
@@ -9345,8 +9346,15 @@ button.history-share { color: var(--accent); }
   nome grosso - perche' e' la stessa cosa detta nella carta accanto: e' il collegamento fra il giorno
   e quello che c'e' da fare. Un'altra forma per la stessa idea sarebbe solo un'altra cosa da imparare.
 */
+/* Il riquadro porta anche il conteggio della scheda di oggi, a destra: prima la stessa scheda era
+   nominata due volte di fila, qui e nella prima riga della lista, e quella riga non aggiungeva
+   altro che il numero. Allineati sulla linea di base invece che al centro, perche' a destra c'e'
+   una maiuscoletta di dodici punti e a sinistra due righe: centrandoli, il numero galleggia. */
 .plan-today {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   text-decoration: none;
   margin-top: 12px;
   padding: 10px 12px;
@@ -9354,6 +9362,8 @@ button.history-share { color: var(--accent); }
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
+.plan-today:hover { text-decoration: none; }
+.plan-today-text { min-width: 0; }
 .plan-today-eyebrow {
   display: block;
   font-family: var(--cond);
