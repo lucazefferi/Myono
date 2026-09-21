@@ -247,6 +247,11 @@ informativo senza vendor lock-in.
 > **[v1.1] Stato implementazione:** completo, con in più la scelta della lingua
 > applicata al login (§3.5).
 
+> **[v1.2] (2026-09-15)** Un account `PENDING` riceve la spiegazione dedicata solo dopo
+> che la password è stata verificata. Spring controlla `disabled` prima delle credenziali:
+> usare direttamente `DisabledException` permetteva a una password errata di distinguere
+> un indirizzo registrato. Ogni altro fallimento continua a usare l'errore generico.
+
 ### RF-03 — Profilo atleta e obiettivi
 
 - Dati gestibili: nome visualizzato, peso (kg), altezza (cm), data di nascita, sport
@@ -619,7 +624,61 @@ informativo senza vendor lock-in.
   tentativi; poi la riga resta `FAILED` con il motivo. Il tentativo si conta *mentre* si prende la
   riga, così un processo che muore a metà non lascia un lavoro riprovabile per sempre. Le ricevute
   chiuse si cancellano dopo sette giorni; una `PENDING` non si cancella mai per età.
-- Garmin, Apple e Google: previste, non implementate (vedi DECISIONS §2).
+- Garmin: prevista, non implementata (vedi DECISIONS §2).
+- Apple HealthKit e Android Health Connect: pilota Capacitor per importare manualmente i passi
+  degli ultimi sette giorni, con sessione e CSRF, disponibile in Connessioni solo quando
+  `HEALTH_SYNC_ENABLED=true` (default falso). Storico per fonte e cancellazione dei dati importati.
+
+> **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
+> passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
+> `health_daily_steps` (V85). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
+> o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
+> prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
+
+> **[v1.3] (2026-09-15)** La predisposizione basata su un solo `merged_external_id` è sostituita da
+> `activity_sources` (V86): ogni registrazione normalizzata conserva provider, identità e metriche,
+> mentre `activities` resta la proiezione canonica letta dal prodotto. La rimozione di una fonte
+> ricostruisce la riga dalle osservazioni rimaste e una terza fonte non richiede nuove colonne. In
+> questa fase il modello e gli import esistenti sono resi compatibili; la lettura dei workout dal
+> telefono resta dietro il successivo contratto nativo v2.
+
+> **[v1.4] (2026-09-15, flag unificato il 2026-09-20)** Il contratto server v2 per i workout nativi
+> è implementato e resta irraggiungibile con `HEALTH_SYNC_ENABLED=false` (default). Un ticket di dieci minuti autorizza
+> una lettura foreground degli ultimi 30 giorni; `POST /api/health/workouts` accetta al massimo 100
+> riepiloghi e 64 KiB, senza campioni o GPS. Il dispositivo fornisce identità, applicazione origine,
+> orari e misure disponibili; il server normalizza sport e cadenza, deriva passo e TRIMP e usa lo
+> stesso `ActivityService` di FIT/Strava. Replay idempotente per provider; cancellazione separata di
+> HealthKit e Health Connect. La lettura nei plugin nativi e la UI restano il gate successivo.
+
+> **[v1.5] (2026-09-19)** Il bridge nativo v1 espone anche `readWorkouts` dietro consenso e comando
+> separati. HealthKit e Health Connect leggono al massimo 100 sessioni nella finestra server di 30
+> giorni e restituiscono solo riepiloghi: sport, orari, durata attiva, distanza, FC, potenza,
+> cadenza, dislivello, calorie e metadati sorgente disponibili. Percorsi e campioni grezzi non
+> attraversano il bridge e non viene richiesto il permesso route. Il browser valida e riduce il
+> risultato prima del contratto server v1.4; cancellazione e consensi workout restano distinti dai
+> passi. Build automatizzate sono obbligatorie, mentre firma e prove reali restano gate per
+> impostare l'unico `HEALTH_SYNC_ENABLED=true`.
+
+> **[v1.7] (2026-09-21)** Tre regole che mancavano, e una cosa che il sito non diceva.
+> **Il consenso è registrato**: viaggia con ogni upload, il server rifiuta senza, e `health_consents`
+> (V89) tiene un atleta, un ambito e il momento — la casella nella pagina decideva se un bottone era
+> attivo e non arrivava da nessuna parte, mentre l'art. 7(1) chiede al titolare di poterlo
+> dimostrare. Cancellare i dati importati ritira il consenso. **C'è un tetto per provider** di 5.000
+> riepiloghi: sei richieste al minuto da cento sono trentaseimila righe l'ora, e il telefono non ci
+> arriva perché la finestra è di trenta giorni, quindi rifiuta solo un client che non è l'app.
+> **Le sezioni che hanno bisogno del telefono, aperte dal sito, dicono «disponibile nell'app»** —
+> deciso dal server sul marcatore che il contenitore aggiunge allo User-Agent, quindi giusto dal
+> primo pixel e giusto anche con gli script bloccati; quello che è già stato importato resta
+> leggibile e cancellabile dal browser. E `health_request_limits` ha la chiave esterna su `users`
+> che non aveva.
+
+> **[v1.6] (2026-09-20)** Ogni chiamata nativa a passi o workout richiede anche una conferma di
+> sistema Android/iOS: il JavaScript remoto non può riusare in silenzio un permesso OS già concesso.
+> Android attraversa i `pageToken` di Health Connect e iOS usa una riga sentinella; il bridge accetta
+> fino a 500 riepiloghi, segnala esplicitamente il troncamento e il browser invia batch server da 100.
+> I replay non pubblicano `ActivityImportedEvent`; merge e nuove attività hanno esiti distinti. V87
+> impone una sola osservazione per `(user_id, activity_id, provider)` e V88 rende il rate limit
+> condiviso fra repliche tramite PostgreSQL. Import e cancellazione della stessa fonte sono serializzati.
 
 ### RF-20 — Il coach sulle schede della home
 
@@ -1145,6 +1204,13 @@ insider infrastrutturale.
 - **Hashing**: `BCryptPasswordEncoder(12)`, incapsulato in `DelegatingPasswordEncoder`.
 - **Form login** Spring Security con messaggi di errore indistinguibili tra "utente
   inesistente" e "password errata".
+> **[v1.7] (2026-09-21)** Due file pubblici nuovi: `/.well-known/assetlinks.json` e
+> `/apple-app-site-association`, che Android e iOS leggono senza credenziali — è il loro scopo — per
+> verificare che un link https a questo sito appartenga alla nostra app invece che a chi ha
+> registrato lo stesso schema inventato. Portano un nome di pacchetto, un team id e un'impronta del
+> certificato, cioè quello che è stampato su qualunque copia dell'app, e rispondono 404 finché non
+> c'è una build firmata da nominare. `PublicPathsTest` li ha nell'elenco.
+
 - **Throttling login**: filtro Bucket4j *prima* dell'autenticazione — 5 tentativi/min
   per chiave IP+email e 30/min per solo IP; superata la soglia, risposta 429.
 - Niente remember-me nell'MVP.
@@ -1316,6 +1382,7 @@ Interagisce solo con tool Java tipizzati.
 | Check-up salvato | 12/ora | userId | Messaggio di cortesia |
 | Handshake webhook Strava (GET) | 60/min | IP | 429 |
 | Eventi webhook Strava (POST) | 60/min per sorgente, 30/min per atleta, 3000/min piattaforma | IP e `owner_id` | 429 |
+| API salute native | 6/min per gli allenamenti, 12/min per il resto | userId (in PostgreSQL, condiviso fra repliche) | 429 |
 
 > **[v1.5] (2026-09-25)** Le ultime due righe sono nuove (audit di settembre 2026, C-1 e B-4):
 > il salvataggio del check-up può far partire una chiamata al modello e non aveva alcun limite;

@@ -317,6 +317,9 @@ Typical Railway application variables:
 | `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. See *A call is not a call* below before setting it. |
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
+| `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
+| `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
+| `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/MOBILE.md`. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
@@ -765,6 +768,48 @@ Before public use with real athletes:
 
 Strava imports currently store activity summaries; this integration does not provide the original
 `.FIT` file or per-second streams. Manual `.FIT` upload remains the higher-fidelity path.
+
+---
+
+## 9bis. Native health pilot (Apple Salute / Health Connect)
+
+`HEALTH_SYNC_ENABLED` defaults to `false`. Enable it only on staging after the Java and native CI
+and the signed-device checks in [docs/MOBILE.md](docs/MOBILE.md), then restart. The migrations run
+whether or not the flag is on: V85 creates `health_daily_steps`; V86 creates `activity_sources` and
+backfills one normalised observation for every existing activity; V87 enforces one observation per
+activity and provider; V88 creates the shared rate-limit table; V89 gives that table a foreign key
+to `users` and creates `health_consents`.
+
+**Watch V86 on a populated database.** It backfills a row per existing activity and builds three
+tenant/provider indexes plus a `(user_id, id)` constraint on `activities`. Nothing about it is
+clever; it is simply proportional to the history already stored, so put it in the maintenance
+window estimate rather than assuming it is instant. It does not enable native reads and does not
+change the shape of any existing query: `activities` stays the projection everything reads.
+
+Turning the flag off hides the card and closes the API; it does not delete anything already
+imported. Erasure stays with the athlete (the card's own buttons), with the data reset and with
+account deletion. Do not edit an applied migration.
+
+**What the athlete sees on the web.** The same pages are served to the browser and to the
+container. Sections that need the phone's health store say *available in the app* rather than
+offering controls that reach no bridge, decided on the server from the container's User-Agent
+marker. Imports already made stay readable and erasable from the browser.
+
+**Consent is recorded, not just ticked.** Each upload asserts it, the server refuses without it,
+and `health_consents` keeps one row per athlete and scope with the moment it was given — article
+7(1) asks the controller to be able to demonstrate consent, and these are article 9 data. Erasing
+that source deletes the row.
+
+**Bounds, and what they cost.** Step uploads: 4 KiB and seven daily aggregates. Workout uploads:
+64 KiB and 100 summaries inside a server-issued 30-day window; a native read may return 500 and the
+browser splits them. History reads return fourteen rows. PostgreSQL holds a per-account budget
+shared by every replica: six workout requests and twelve other health requests a minute. An account
+keeps at most **5,000 workout summaries per provider** — a ceiling a phone cannot reach, there for a
+client that is not the app. Expired rate-limit windows are dropped nightly at 03:45
+(`app.health.limits-purge-cron`) rather than during each request.
+
+Keep request-body logging off: no health payload and no ticket belongs in an operational log. The
+`SECURITY` log and the ordinary counters carry everything needed to see abuse without them.
 
 ---
 

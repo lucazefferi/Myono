@@ -11393,3 +11393,297 @@ l'IP, il `.fit` vero per l'interruzione della lettura, la riflessione sul catalo
 venti thread veri per il lock) e due volte ha fatto il passo in più che la rende una prova: **togliere
 la correzione e guardare il test diventare rosso**. Un test che non è mai stato visto fallire è una
 speranza.
+
+## 2026-09-15 — Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
+
+La richiesta era «ma altrimenti dovrei riscrivere tutte le JSP?». Le pagine sono in realtà
+Thymeleaf/HTMX: impacchettarle come file statici perderebbe sessione e rendering sul server.
+Il contenitore pilota carica quindi un solo origin HTTPS con `server.url`. Capacitor descrive questa
+opzione per live reload, non per produzione: accettiamo un compromesso esplicito da validare, non
+una garanzia di pubblicabilità. Il server resta anche parte del confine di fiducia nativo: un XSS
+sull'origin autorizzato potrebbe usare il bridge dopo il consenso OS. Non basta chiamarlo wrapper
+per separare quei privilegi. L'origin è compilato nell'app, ogni metodo lo verifica, una navigazione
+annulla le letture e i link HTTPS esterni passano al browser di sistema.
+
+Il primo contratto nativo espone solo disponibilità e lettura dei passi. Il consenso è richiesto
+con un gesto dell'utente; nessuna lettura all'avvio, nessun task in background, nessun permesso di
+scrittura. Sette aggregati giornalieri bastano a provare il percorso completo senza importare
+campioni, GPS o allenamenti. L'assenza di dati non diventa zero: HealthKit non consente di distinguere
+il rifiuto del permesso di lettura da una raccolta vuota. Apple e Google rimangono fonti separate.
+
+Identità e fuso vengono dal server. Un ticket di cinque minuti lega le finestre alla sessione e
+all'account: cambiare account mentre il telefono legge non deve trasferire quei dati all'altro.
+L'upload conserva sessione e CSRF esistenti; SQL parametrizzato e filtro utente in ogni query;
+4 KiB anche per body chunked, sette righe, dodici richieste al minuto, batch upsert idempotente e
+storico limitato a quattordici righe. Le importazioni si cancellano da Connessioni, dal reset o con
+l'account. Non vengono inviate al coach e non entrano nel carico di allenamento. Nessun log dei
+payload e nessuna cache persistente sul dispositivo.
+
+`HEALTH_SYNC_ENABLED` nasce falso. Generare Android/iOS e passare i test JavaScript non equivale a
+compilare o provare HealthKit/Health Connect: build Java/native in CI e dispositivi firmati sono
+condizioni per attivare il pilota. Le dipendenze npm sono bloccate; l'override UUID corregge una
+vulnerabilità transitiva del generatore Xcode e una prova verifica il formato usato dal generatore.
+La mappatura dei controlli OWASP Top 10:2025 in `docs/MOBILE.md` indica anche le responsabilità
+operative e i limiti: non dichiara una certificazione né tempi di risposta misurati.
+
+L'OAuth esterno di Strava ha un cookie jar diverso dalla WebView: il ritorno tramite deep link non
+è incluso e va risolto/verificato prima di promettere un flusso mobile completo. Gli allenamenti
+restano alla fase successiva: l'attuale fusione Strava/FIT non basta per una terza provenienza.
+Il codice viene consegnato sul branch di lavoro; merge e pubblicazione restano al proprietario.
+
+## 2026-09-15 — Gli allenamenti appartengono al dominio, non al provider
+
+La richiesta successiva al pilota è precisa: iOS e Android devono portare almeno i dati che oggi
+arrivano da Strava, ma Strava in futuro potrà sparire, tornare o essere affiancato da altre fonti.
+Il vecchio modello non reggeva questa direzione. `activities` conservava un'origine primaria e un
+solo `merged_external_id`: una riga poteva ricordare al massimo due registrazioni, senza dire da
+quale provider provenisse la seconda e senza conservare le metriche originali delle due. Staccare
+una fonte non permetteva quindi di togliere solo i suoi dati né di ricostruire ciò che restava.
+
+`activities` rimane la proiezione canonica. Dashboard, storico, record e coach continuano a leggere
+una riga economica, senza join o filtri anti-duplicato in ogni query. Dietro di essa V86 aggiunge
+`activity_sources`: una osservazione normalizzata completa per ogni provider, con tenant, attività,
+identità esterna, applicazione originale, modifica del provider, qualità e sole metriche già usate
+dal prodotto. Non viene conservato il payload grezzo del provider. L'identità esterna è unica per
+`(user_id, provider, external_id)` e ogni query porta comunque `user_id`. Anche il vincolo esterno
+è composto da `(user_id, activity_id)`: il database rifiuta quindi una osservazione che tenti di
+collegare il tenant di un atleta all'attività di un altro, anche in presenza di un errore applicativo.
+Gli istanti entrano nel JDBC come `Timestamp` espliciti: il driver PostgreSQL non inferisce il tipo
+SQL di `java.time.Instant`. È solo un adattamento del protocollo di persistenza, non una conversione
+di fuso; l'istante UTC rimane invariato.
+
+Il merge continua a lasciare stabile la riga canonica, ma non scrive più nuovi valori in
+`merged_external_id`: registra invece una fonte senza limite numerico. Orario e disciplina trovano
+i candidati; distanza e durata, quando entrambe note, possono rifiutare una contraddizione. La
+seconda registrazione ora completa anche potenza media, potenza massima e cadenza, che il vecchio
+merge dimenticava. Se una fonte viene tolta, la proiezione viene ricostruita dalle osservazioni
+rimaste in ordine qualità/data; se non ne rimane nessuna, l'attività viene eliminata.
+
+Una ricostruzione pubblica `ActivityChangedEvent`, non l'evento di import o rimozione. Il primo
+farebbe risultare completata un'altra seduta pianificata; il secondo scollegherebbe una seduta da
+un'attività ancora presente. Cache e testi del coach diventano invece obsoleti, che è l'effetto
+voluto.
+
+La migrazione conserva `source`, `external_id` e `merged_external_id` su `activities` durante la
+transizione. Le origini primarie storiche sono attribuibili e vengono copiate; un vecchio
+`merged_external_id` non contiene il nome del provider e non viene inventato. Le letture restano
+compatibili mentre Strava, FIT e scrittura manuale vengono portati progressivamente sul contratto
+comune. La cancellazione e lo spostamento di una seduta in-app sono già instradati sul ciclo di vita
+della sua osservazione: eliminare la seduta non cancella più per cascata una registrazione dello
+stesso workout arrivata da un orologio, e correggerne la data non sovrascrive l'orario canonico di
+un'altra fonte. I workout HealthKit/Health Connect non sono ancora attivi in questa prima fase.
+
+## 2026-09-15 — «Account in attesa» richiede anche la password giusta
+
+Il test del nuovo endpoint ha fatto rieseguire tutta l'autenticazione e ha smentito un commento
+nel punto più delicato: diceva che `DisabledException` arrivava dopo aver indovinato la password.
+Spring esegue invece i controlli preliminari dell'account prima del confronto della credenziale.
+Per un indirizzo `PENDING`, password giusta e password sbagliata finivano entrambe su
+`/login?pending`; bastava quindi provare un indirizzo per sapere se era registrato.
+
+Resta utile spiegare lo stato a un beta tester che conosce la propria password, ma non è un motivo
+per aprire l'enumerazione. Solo nel ramo `DisabledException` il failure handler ricarica l'utente e
+fa il confronto con il `PasswordEncoder`: se corrisponde mostra «in attesa», altrimenti usa lo
+stesso errore generico di indirizzo inesistente e password errata. Qualunque errore nel secondo
+controllo fallisce chiuso sul messaggio generico e non registra credenziali. Il throttling resta
+prima dell'autenticazione, quindi il confronto BCrypt aggiuntivo non aggira il limite dei tentativi.
+
+## 2026-09-15 — Il server accetta workout nativi solo come riepiloghi bounded e dietro un secondo flag
+
+Il primo bridge provava soltanto sette aggregati di passi; aprire direttamente lo stesso canale agli
+allenamenti avrebbe confuso due livelli di rischio e reso l'attivazione dei passi equivalente a
+quella dei workout. `HEALTH_WORKOUTS_ENABLED` nasce quindi falso e si somma a
+`HEALTH_SYNC_ENABLED`: anche con il pilota passi attivo, endpoint e body workout ricevono 404 finché
+il secondo flag non viene acceso esplicitamente.
+
+Il contratto usa una finestra foreground di 30 giorni emessa dal server e legata per cinque minuti
+a sessione e utente. Accetta al massimo 100 workout e 64 KiB per richiesta. Non accetta campioni,
+tracce GPS, token, user id o training load dal client: solo identità del record, applicazione
+origine, orari e le stesse misure riassuntive che il prodotto consuma già da Strava. Numeri fuori
+range, coercizioni da stringa/decimale, duplicati nel batch, intervalli esterni al ticket e metriche
+contraddittorie fanno fallire l'intero batch.
+
+`HealthWorkoutService` è l'adapter Apple/Google verso `NewActivity`, lo stesso confine già usato da
+FIT e Strava. Il server normalizza lo sport, deriva passo e TRIMP dal profilo e converte la cadenza
+di corsa/cammino da passi completi al valore per gamba conservato oggi per compatibilità con Strava.
+Titolo e applicazione origine sono limitati e ripuliti; il payload grezzo non viene conservato.
+Replay e cancellazione usano l'identità `(user_id, provider, external_id)` di `activity_sources`.
+
+Questa fase non legge ancora un workout dal telefono e non espone consenso UI: costruisce e prova il
+confine server chiuso. Permessi nativi, mapping delle API, cursori incrementali e prove su dispositivi
+firmati restano condizioni per accendere il secondo flag.
+
+## 2026-09-19 — I reader nativi importano riepiloghi, non una seconda telemetria
+
+Il contratto server chiuso ora ha i due adapter di dispositivo e una UI separata dai passi.
+`readWorkouts` parte solo dopo la spunta e il pulsante dedicati; usa la finestra assoluta di 30 giorni
+firmata dal server e restituisce al massimo 100 sessioni. Il flag workout resta distinto e falso per
+default: avere compilato il reader non sostituisce firma, dichiarazioni store e prove con permessi
+reali. Cancellare i passi e cancellare i workout sono inoltre due gesti diversi, perché i secondi
+entrano nel carico, nella dashboard e nel coach come ogni altra attività.
+
+Il bridge trasporta solo record ID, applicazione origine, orari, sport e aggregati già compresi dal
+dominio: durata attiva, distanza, frequenza media/massima, potenza media/massima, cadenza, dislivello
+e calorie quando esistono. Non richiede il permesso route e non invia coordinate o campioni grezzi.
+Su HealthKit una query limitata legge i workout e, da iOS 16, le statistiche associate al workout;
+su iOS 15 restano i totali distanza/calorie del record. Su Health Connect una query limitata legge
+le sessioni e una aggregazione multi-metrica per sessione, filtrata per la sua data origin. Permessi
+metrici negati producono campi assenti, mai zeri inventati.
+
+Il browser tratta anche il risultato del codice nativo come input non fidato: ricontrolla versione,
+provider, identità, unicità, finestra, tipi, range e contraddizioni e copia solo i campi conosciuti;
+il server ripete comunque tutti i controlli, conserva tenant e ticket dalla sessione e limita il body
+a 64 KiB. Una sola lettura può essere pendente, la navigazione la annulla, Android applica 90 secondi
+al lavoro e il bridge 120. Nessun payload o ticket viene registrato o persistito sul telefono.
+
+Per il pilota non introduciamo un cursore nativo: rileggere una finestra piccola è più semplice da
+correggere e resta idempotente su `(user_id, provider, external_id)`. È una scelta bounded, non una
+promessa di latenza: Android può eseguire fino a 100 aggregazioni multi-metrica. La proiezione
+canonica evita che questo costo si propaghi alle letture normali; misure su dispositivi firmati sono
+il gate prima di aumentare la finestra o attivare il flag in produzione.
+
+## 2026-09-19 — OAuth Strava torna alla sessione, non si trasferisce al browser
+
+Il login Strava non può restare nella WebView: l'autenticazione Google non funziona negli embedded
+user agent e il browser esterno non condivide il cookie della sessione Hybrx. Aprire direttamente
+`/connections/strava/connect` fuori dall'app creerebbe quindi lo `state` nella sessione sbagliata.
+Il nuovo percorso crea l'autorizzazione dentro la WebView con un POST autenticato e protetto da CSRF,
+restituisce una sola URL `no-store` e solo allora apre il browser di sistema. Nessun client secret,
+token o authorization code entra nella configurazione nativa.
+
+Il ritorno usa `hybrx://<host>/connections/strava/callback`. Il codice browser non usa quella URL
+come destinazione: ne limita dimensione, schema, host e path esatti, rifiuta parametri sconosciuti o
+duplicati, copia solo `code`, `scope`, `error` e `state` e ricostruisce una callback HTTPS sotto
+l'origin compilato. Android restringe anche l'intent filter a host e path; iOS può registrare solo lo
+schema. Il server decide comunque: confronto costante dello `state`, scope completo prima di salvare
+token e consumo monouso solo dopo una corrispondenza. Un deep link forgiato non può più cancellare lo
+`state` di un'autorizzazione vera.
+
+Lo schema personalizzato può essere intercettato da un'altra app. Lo `state` legato alla sessione
+impedisce di collegare l'account sbagliato, ma non impedisce un diniego di servizio sul singolo
+tentativo. Universal Links/App Links verificati richiedono domini di associazione e identità di firma
+finali; restano un hardening di release insieme alle prove cold/warm start. Il link HTTPS ordinario
+resta il fallback per il browser, così la funzione mobile non cambia il flusso web esistente.
+
+## 2026-09-20 — L’APK pilota punta a un solo origin e resta distinto dalla release store
+
+L’artefatto Android di prova viene compilato in CI con l’origin esatto
+`https://www.hybrx.it`, HTTPS obbligatorio, navigazioni aggiuntive vuote, contenuto misto e debug
+WebView disattivati. Il manifest registra un solo callback
+`hybrx://www.hybrx.it/connections/strava/callback`: la rigenerazione rimuove prima qualunque
+callback prodotto da una build precedente, così cambiare ambiente non accumula host autorizzati.
+Una prova legge la configurazione generata e verifica sia l’host sia l’unicità dello schema.
+
+GitHub Actions conserva per quattordici giorni l’APK debug prodotto dalla stessa compilazione che
+esegue audit npm, test, lint e build nativa. È un pacchetto installabile per collaudo, non una
+release distribuibile sul Play Store: usa la firma debug del runner, non offre aggiornamenti
+affidabili tra build e non sostituisce AAB, chiave di firma permanente, Play App Signing, scheda
+privacy e revisione store. Le modifiche alle pagine server diventano visibili senza un nuovo APK;
+un nuovo APK resta necessario quando cambiano plugin, permessi, configurazione Capacitor o codice
+nativo.
+
+## 2026-09-21 — Il pilota mobile rimesso in piedi: dove abita, chi ha acconsentito, chi firma
+
+Il branch `feature/capacitor-health-sync` doveva essere portato a «production ready, senza falle di
+sicurezza, pronto per gli store». Il lavoro che c'era sopra era buono. Lo stato del branch no.
+
+**Prima i file rotti, perché erano la cosa più cara.** `docs/DECISIONS.md` non era più testo: 300 KB
+di dati binari, che decodificati sono il testo originale shiftato di sei bit e troncato a metà — 928
+righe illeggibili al posto di 9391. `application.properties` era una copia vecchia di un mese:
+tornavano i default su `localhost` per `DB_URL`, `DB_USER` e `DB_PASSWORD`, tolti il 17 settembre
+perché fanno partire il profilo sbagliato contro il Postgres del portatile, e sparivano
+`app.ai.insight-cron` e `app.slow-request-ms`, che il codice legge **senza default**: l'applicazione
+partiva solo dove quelle variabili d'ambiente esistono già, cioè su Railway e da nessuna altra parte.
+`DEPLOYMENT.md`, `docs/SPEC.md` e `README.md` avevano perso contenuto nello stesso modo, e la guida
+di deploy si era ripresa la sezione VPS/compose cancellata a settembre.
+
+Nessuno dei tre è stato «riparato»: sono stati ripresi da `main` e sopra ci sono state rimesse le
+parti del pilota. La lezione che vale la pena scrivere è sulla forma del danno, non sul rimedio: **un
+merge che perde contenuto non fallisce**, e un file che diventa illeggibile non rompe nessun test
+finché nessuno lo apre. Il branch era anche indietro di 49 commit, cioè senza tutta la remediation di
+sicurezza di settembre; il merge è stato fatto prima di qualunque altra cosa.
+
+**«Disponibile nell'app».** Chiesto così: *"mi interessa che se sto usando l'app dal sito le sezioni
+che richiedono app nativa mi dicano disponibile in app"*. La carta salute mostrava titolo,
+introduzione e una riga di stato, e i comandi comparivano solo se uno script trovava il bridge: da un
+browser restava una sezione che non faceva niente e non diceva perché. Adesso la decisione è del
+server — `NativeAppAdvice` legge il marcatore `HybrxApp/1` che il contenitore aggiunge allo
+User-Agent — quindi la metà giusta della pagina c'è dal primo pixel e c'è anche con gli script
+bloccati.
+
+Tre scelte dentro a questa. Il pannello è un **frammento condiviso** e non una frase dentro alla
+carta: la prossima sezione nativa non è questa, ed è la stessa regola dei blocchi di prompt scritti
+come metodi privati, che raggiungono una superficie sola. **Non nasconde niente**: chi non vede una
+funzione non può chiederla, e «dov'è finito» è il tipo di domanda di supporto che costa. E il
+marcatore **decide cosa si disegna, mai cosa si può fare**: lo User-Agent lo scrive il client, e
+chiunque può dichiararsi l'app — quello che ci guadagna è un bottone senza niente dietro, perché ogni
+endpoint continua a controllare sessione, CSRF, proprietà nella query e ticket.
+
+**Il consenso non era una prova.** Era una casella che abilitava un bottone e non arrivava da nessuna
+parte: il server accettava l'upload che fosse stata spuntata o no, e dopo nessuno poteva dire quando
+l'atleta avesse acconsentito. Su dati dell'art. 9 non è una formalità: l'art. 7(1) chiede al titolare
+di essere **in grado di dimostrarlo**. Adesso l'affermazione viaggia con l'upload, l'upload senza è
+rifiutato dalla validazione, e `health_consents` (V89) tiene un atleta, un ambito e un momento.
+Cancellare i dati importati ritira il consenso, con lo stesso bottone: ritirare deve costare quanto
+dare.
+
+**Un tetto a quanto se ne tiene.** I limiti per richiesta limitano una raffica e non dicono niente di
+una storia: sei richieste al minuto da cento riepiloghi sono trentaseimila righe l'ora, e ognuna è un
+allenamento nello storico e una riga che leggono le interrogazioni della dashboard. Cinquemila per
+provider è circa sette anni di due allenamenti al giorno; il telefono non ci arriva perché la
+finestra è di trenta giorni, quindi il tetto risponde solo a un client che non è l'app. La pagina lo
+dice con parole sue invece di «errore», perché un rifiuto che non si sa come sbloccare è un difetto.
+
+**Due difetti trovati leggendo, non provando.** Il filtro delle richieste salute decideva se
+intervenire con `getServletPath()`: è la trappola che aveva già preso `LoginThrottleFilter` — vuoto
+sotto MockMvc, vuoto di nuovo il giorno che il dispatcher non sta su `/` — e qui sotto ci stanno il
+tetto sul corpo e il rate limit, cioè due controlli che smettono di applicarsi **in silenzio**. Il
+segnale era che ogni test doveva passare `.servletPath(...)` a mano. E `health_request_limits` non
+aveva la chiave esterna su `users`: le righe di un account cancellato restavano finché una richiesta
+successiva non ripuliva l'ora.
+
+**Gli store, e cosa vuol dire davvero.** L'APK che la CI pubblicava era una build di **debug**:
+debuggabile, quindi la memoria della WebView — cookie di sessione compreso — si legge via ADB, e
+firmata con il keystore che ha ogni SDK Android, lo stesso su tutte le macchine del mondo, quindi non
+aggiornabile da una build di store. Si chiamava `hybrx-android-debug`, ed è il nome di una cosa che
+prima o poi si manda a un tester. Adesso si chiama `not-for-distribution`, la release prende versione
+e keystore dall'ambiente, e **senza keystore resta non firmata**: fallisce al caricamento invece di
+partire con una chiave di debug. Su iOS c'è il manifesto privacy senza il quale Apple rifiuta —
+aggiunto anche al progetto Xcode, perché un manifesto che non viene impacchettato è un file che non
+legge nessuno — e `ITSAppUsesNonExemptEncryption` dichiarato una volta nel codice invece che a mano a
+ogni caricamento.
+
+**E i link.** Il ritorno dell'autorizzazione Strava passava per `hybrx://`, e uno schema inventato è
+di chi lo registra per primo: qualunque app può dichiararlo e ricevere il codice. Spenderlo richiede
+comunque il nostro client secret e la sessione che ha aperto il giro — il danno era limitato — ma
+«limitato» non è una proprietà su cui appoggiarsi quando il sistema operativo sa verificare la cosa.
+`/.well-known/assetlinks.json` e `/apple-app-site-association` sono serviti dalla configurazione, il
+filtro Android è `autoVerify` e quello Apple nomina **solo** il percorso del callback: un jolly
+manderebbe nell'app ogni pagina di questo sito per chi ce l'ha installata, comprese quelle aperte da
+un risultato di ricerca. Finché non c'è una build firmata da nominare rispondono 404, perché
+pubblicare un'associazione che nomina un'impronta che nessuno possiede è un invito a indovinarla. Lo
+schema resta come riserva: la verifica ha bisogno della rete, e un ritorno che non arriva è un atleta
+fermo su una pagina di Strava.
+
+**E un terzo difetto, trovato scrivendo la prova del secondo.** Un corpo che non passa la
+validazione — un consenso assente, un numero di passi fuori scala, un riepilogo che si contraddice —
+non finiva nel gestore del controller ma in quello applicativo generale, cioè nella pagina 500 con
+uno stack trace nel log. Una richiesta che questo endpoint **è fatto per rifiutare** veniva contata
+sul tasso di errore che serve ad accorgersi che qualcosa si è rotto: esattamente ciò di cui si
+lamenta il javadoc di quel gestore. L'unico test che lo avrebbe visto è `HealthSyncIT`, che chiede
+Docker e quindi non gira dappertutto; la prova nuova monta il controller, il validatore vero e lo
+stesso `@ControllerAdvice` della produzione, perché quello che si verifica è proprio chi dei due
+risponde per primo.
+
+**Una scrittura tolta dal percorso della richiesta.** Il limitatore cancellava i minuti scaduti
+dentro alla propria istruzione, cioè metteva una `DELETE` davanti a ogni richiesta salute — WAL e
+autovacuum addebitati a chi sta aspettando una risposta, per tenere in ordine una tabella di poche
+righe. Adesso lo fa un lavoro notturno, e le righe nel frattempo non costano niente perché non le
+legge nessuno: la chiave porta il minuto.
+
+**Quello che resta, e non è codice.** La pubblicazione vuole gli account sviluppatore, un keystore
+che deve esistere e restare (perderlo vuol dire non poter più aggiornare la scheda), le dichiarazioni
+Data Safety di Play e il questionario privacy di Apple — che devono concordare con il manifesto e con
+l'informativa — e la matrice di prove su dispositivi firmati che `docs/MOBILE.md` elenca. Il flag
+`HEALTH_SYNC_ENABLED` resta falso finché quella matrice non è verde: è una manopola sola, e
+accenderla è una decisione, non una conseguenza.

@@ -6,6 +6,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.model.DashboardBox;
 
 /**
@@ -73,6 +74,14 @@ public class BoxAdviceFreshness {
     public void onActivityImported(ActivityImportedEvent event) {
         advice.markStale(event.userId(), INVALIDATED_BY_A_WORKOUT);
         log.debug("Box advice marked stale for user {} after activity {}",
+                event.userId(), event.activityId());
+    }
+
+    /** A rebuilt workout changes the same figures, but must not fulfil a planned session again. */
+    @EventListener
+    public void onActivityChanged(ActivityChangedEvent event) {
+        advice.markStale(event.userId(), INVALIDATED_BY_A_WORKOUT);
+        log.debug("Box advice marked stale for user {} after activity {} was rebuilt",
                 event.userId(), event.activityId());
     }
 }

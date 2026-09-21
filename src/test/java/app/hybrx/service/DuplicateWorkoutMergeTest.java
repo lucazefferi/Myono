@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -20,6 +21,7 @@ import app.hybrx.dto.NewActivity;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.ActivitySourceRepository;
 
 /**
  * When two recordings are one workout, and — more importantly — when they are not.
@@ -42,12 +44,14 @@ class DuplicateWorkoutMergeTest {
     private static final Instant TYPED_AT_HALF_TEN = Instant.parse("2026-08-04T21:29:00Z");
 
     private ActivityRepository activities;
+    private ActivitySourceRepository sources;
     private DuplicateWorkoutMerge merge;
 
     @BeforeEach
     void setUp() {
         activities = mock(ActivityRepository.class);
-        merge = new DuplicateWorkoutMerge(activities);
+        sources = mock(ActivitySourceRepository.class);
+        merge = new DuplicateWorkoutMerge(activities, sources);
     }
 
     // ---------- what is one workout ----------
@@ -85,9 +89,8 @@ class DuplicateWorkoutMergeTest {
         assertThat(fromTheApp.getExternalId())
                 .as("the session id, which is how the sets are found")
                 .isEqualTo("the-session-id");
-        assertThat(fromTheApp.getMergedExternalId())
-                .as("and the provider's id, so the next sync knows this workout is already here")
-                .isEqualTo("strava-991");
+        assertThat(fromTheApp.getMergedExternalId()).isNull();
+        verify(sources).record(eq(ATHLETE), eq(fromTheApp.getId()), any(NewActivity.class));
     }
 
     @Test
@@ -100,6 +103,9 @@ class DuplicateWorkoutMergeTest {
         merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM));
 
         assertThat(fromTheApp.getAvgHr()).as("no heart rate in the app; the strap had one").isEqualTo((short) 132);
+        assertThat(fromTheApp.getAvgPowerWatts()).isEqualTo((short) 210);
+        assertThat(fromTheApp.getMaxPowerWatts()).isEqualTo((short) 480);
+        assertThat(fromTheApp.getAvgCadence()).isEqualTo((short) 88);
         assertThat(fromTheApp.getCalories())
                 .as("a measured figure replaces our own MET estimate, which is the point for a gym session")
                 .isEqualTo(455);
@@ -186,20 +192,31 @@ class DuplicateWorkoutMergeTest {
     }
 
     /**
-     * A row accounts for one other recording and no more.
+     * A canonical row can now account for any number of provider observations.
      *
-     * <p>Without this a row could go on absorbing every workout of its sport that came near it, and
-     * two sessions the athlete really did would end up as one - which is worse than a duplicate,
-     * because nothing on screen says anything is missing.
+     * <p>Provider count no longer decides identity. Sport, time, duration and distance still stop
+     * two real sessions from becoming one, which would be worse than showing a duplicate because
+     * nothing on screen could say what disappeared.
      */
     @Test
-    @DisplayName("a row that has already absorbed one recording absorbs no others")
-    void aRowAbsorbsOnlyOneOtherRecording() {
+    @DisplayName("a row that already has a legacy merge can accept a third provider")
+    void aRowCanContainMoreThanTwoRecordings() {
         Activity typed = manual(EIGHT_AM, 8_000);
         typed.setMergedExternalId("strava-first-run");
         onFile(typed);
 
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(EIGHT_AM.plusSeconds(300), 8_400))).isNull();
+        assertThat(merge.mergeInto(ATHLETE, stravaRun(EIGHT_AM.plusSeconds(300), 8_400)))
+                .isEqualTo(typed.getId());
+        verify(sources).record(eq(ATHLETE), eq(typed.getId()), any(NewActivity.class));
+    }
+
+    @Test
+    @DisplayName("contradictory distance prevents a time-only false merge")
+    void contradictoryDistanceDoesNotMerge() {
+        onFile(strava(EIGHT_AM, 1_000));
+
+        assertThat(merge.mergeInto(ATHLETE, stravaRun(EIGHT_AM.plusSeconds(60), 10_000))).isNull();
+        verify(activities, never()).save(any());
     }
 
     /**
@@ -238,7 +255,7 @@ class DuplicateWorkoutMergeTest {
     /** A gym session as a provider reports it: a heart rate and measured calories, no session id. */
     private static NewActivity fromStrava(Instant start) {
         return new NewActivity(start, SportType.STRENGTH.id(), 3600, 3400, null, 132, 158, null,
-                null, null, null, null, 455, null, "strava-991", "strava", null);
+                210, 480, 88, null, 455, null, "strava-991", "strava", null);
     }
 
     /** A run as a provider recorded it: a real clock, and a distance. */

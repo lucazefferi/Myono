@@ -1,0 +1,9 @@
+{
+  "name": "@hybrx/health",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bounded foreground step and workout-summary reads for Hybrx",
+  "license": "UNLICENSED",
+  "capacitor": {"ios": {"src": "ios"}, "android": {"src": "android"}},
+  "peerDependencies": {"@capacitor/core": "8.5.2"}
+}

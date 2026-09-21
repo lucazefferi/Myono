@@ -13,11 +13,13 @@ import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.strava.StravaProperties;
 import app.hybrx.service.strava.StravaSyncService;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
@@ -108,6 +110,37 @@ class StravaConnectionControllerTest {
         assertThat(flash.getFlashAttributes().get("stravaSuccessKey")).isEqualTo("strava.connected");
         verify(sync).connect(USER, "code-123");
         verify(sync).requestManualSync(USER);
+    }
+
+    @Test
+    @DisplayName("mobile OAuth keeps state in the WebView session and returns a no-store URL")
+    void mobileAuthorizationUsesThePinnedDeepLink() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(session);
+        request.setScheme("https");
+        request.setServerName("hybrx.example.app");
+        request.setServerPort(443);
+
+        ResponseEntity<Map<String, String>> response = controller.mobileAuthorization(request);
+
+        assertThat(response.getHeaders().getCacheControl()).isEqualTo("no-store");
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().get("authorizationUrl"))
+                .startsWith("https://www.strava.com/oauth/mobile/authorize")
+                .contains("redirect_uri=hybrx://hybrx.example.app/connections/strava/callback");
+        assertThat(session.getAttribute("strava.oauth.state")).isInstanceOf(String.class);
+    }
+
+    @Test
+    @DisplayName("a forged refusal cannot consume a legitimate OAuth state")
+    void wrongStateDoesNotCancelThePendingAuthorization() {
+        String state = startFlowAndReturnState();
+
+        controller.callback(null, null, "access_denied", "forged", session, flash);
+
+        assertThat(flash.getFlashAttributes().get("stravaErrorKey")).isEqualTo("strava.oauth.invalid");
+        assertThat(session.getAttribute("strava.oauth.state")).isEqualTo(state);
+        verify(sync, never()).connect(any(), anyString());
     }
 
     /** A forged callback must not be rescued by a correct scope. */

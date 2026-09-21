@@ -28,6 +28,15 @@ access/portability requests are handled through the contact channel described in
 useful context, but a historical statement that a feature was implemented does not override current
 code or `DEPLOYMENT.md`.
 
+### Mobile health pilot
+
+`mobile/` adds a Capacitor container that reuses this same server-rendered application and reads
+daily steps plus summary-only workouts from Apple HealthKit or Android Health Connect, on separate
+explicit requests. It is off by default (`HEALTH_SYNC_ENABLED=false`) pending signed-device
+validation: there is no background sync and no route import. **The same pages open in an ordinary
+browser show those sections as available in the app rather than hiding them**, because a feature
+that simply is not there reads as a bug. See [mobile setup and release gates](docs/MOBILE.md).
+
 ## Running locally
 
 Requirements: JDK 21, Maven and Docker.

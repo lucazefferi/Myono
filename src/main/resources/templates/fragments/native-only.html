@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* The panel a native-only section shows to a browser.
+
+       One fragment rather than a paragraph per page: the health import is the first section to need
+       this and it will not be the last, and a sentence written inside one card reaches one card -
+       the same failure this project has already had with prompt blocks written as private methods.
+
+       Parameterless, and it repeats neither the heading nor the intro: the section it sits in has
+       already said what it is. It only answers the question that section cannot - where the thing
+       lives - and it does not hide anything, because an athlete who cannot see a feature at all
+       cannot ask for it, and "where did it go" is the expensive kind of support question. */-->
+<th:block th:fragment="inApp">
+    <div class="native-only">
+        <p class="native-only-badge">
+            <span th:replace="~{fragments/icons :: icon('info')}"></span>
+            <span th:text="#{native.only.badge}">Available in the app</span>
+        </p>
+        <p class="muted" th:text="#{native.only.why}">This reads what the phone keeps, so it works inside the Hybrx app.</p>
+        <!--/* Only when there is somewhere to send them. The pilot has no public listing yet, and a
+               link to a page that does not exist is worse than no link. */-->
+        <th:block th:if="${not #strings.isEmpty(nativeAppUrl)}">
+            <p class="muted"><a th:href="${nativeAppUrl}" th:text="#{native.only.how}">How to get the app</a></p>
+        </th:block>
+    </div>
+</th:block>
+
+</body>
+</html>

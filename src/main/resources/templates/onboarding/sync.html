@@ -39,7 +39,8 @@
                      not there is worse than not mentioning it: the athlete cannot fix an operator's
                      missing environment variable, and would be left thinking the app is broken. */-->
                 <li th:if="${stravaEnabled and !stravaConnected}">
-                    <a class="onboarding-route" th:href="@{/connections/strava/connect}">
+                    <a class="onboarding-route" th:href="@{/connections/strava/connect}"
+                       data-native-strava-connect>
                         <span th:replace="~{fragments/icons :: icon('sync')}"></span>
                         <span class="onboarding-route-text">
                             <span class="onboarding-route-name" th:text="#{onboarding.sync.strava}">Connect Strava</span>
