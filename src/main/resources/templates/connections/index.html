@@ -38,23 +38,36 @@
                           data-stored-limit=#{health.storedLimit}">
             <h2 data-health-provider th:text="#{health.title}">Daily steps</h2>
             <p class="muted" th:text="#{health.intro}">Import daily steps from your phone.</p>
-            <!--/* The browser is told where the feature lives instead of being shown controls that
-                   cannot reach a health store. Decided on the server (NativeAppAdvice), so it is
-                   right before the first paint and right with scripts blocked; inside the app the
-                   status line takes over and the script reveals the controls once the bridge
-                   answers. */-->
-            <th:block th:unless="${nativeApp}">
+            <!--/*
+              Due metà, e una sola visibile per volta.
+
+              Il pannello «disponibile nell'app» è la risposta giusta a un browser, e il server la
+              decide dal marcatore che il contenitore aggiunge allo User-Agent: così è giusta prima
+              del primo pixel e giusta anche con gli script bloccati.
+
+              Ma il marcatore esiste solo nelle build fatte dopo il 21 settembre 2026, e chi ha un
+              APK più vecchio è dentro all'app e si sente dire di aprirla. Quindi le due metà sono
+              entrambe nel markup e lo script corregge il server quando il bridge risponde davvero -
+              il bridge è la prova che vale, il marcatore è solo quella che arriva prima. Da un
+              browser il bridge non c'è e non si corregge niente.
+            */-->
+            <div class="native-only-wrap" data-health-native-only th:attr="hidden=${nativeApp} ? 'hidden' : null">
                 <div th:replace="~{fragments/native-only :: inApp}"></div>
-            </th:block>
-            <th:block th:if="${nativeApp}">
-            <p role="status" aria-live="polite" data-health-status th:text="#{health.browser}">Open the mobile app to synchronise.</p>
+            </div>
+            <!--/* Vuota finché non c'è uno stato da riferire. Portava una frase per il browser che
+                 diceva la stessa cosa del pannello due righe sopra, parola per parola. */-->
+            <p role="status" aria-live="polite" data-health-status></p>
             <div data-health-controls hidden>
                 <label><input type="checkbox" data-health-consent> <span th:text="#{health.consent}">Send these totals to my account</span></label>
                 <button type="button" class="btn btn-primary" data-health-sync disabled th:text="#{health.sync}">Synchronise now</button>
             </div>
+            <!--/* Il titolo e l'introduzione degli allenamenti stanno fuori dai comandi: erano
+                 dentro, e da un browser la carta parlava soltanto di passi - "perché parla solo di
+                 passi? a me servono gli allenamenti anche". Quello che la sezione fa si legge
+                 sempre; a essere nell'app è il farlo. */-->
+            <h3 th:text="#{health.workout.title}">Workout summaries</h3>
+            <p class="muted" th:text="#{health.workout.intro}">Read the last 30 days of workout summaries.</p>
             <div data-health-workout-controls hidden>
-                <h3 th:text="#{health.workout.title}">Workout summaries</h3>
-                <p class="muted" th:text="#{health.workout.intro}">Read the last 30 days of workout summaries.</p>
                 <label><input type="checkbox" data-health-workout-consent>
                     <span th:text="#{health.workout.consent}">Send workout summaries to my account</span>
                 </label>
@@ -63,7 +76,6 @@
                 <button type="button" class="btn btn-secondary" data-health-workout-erase
                         th:text="#{health.workout.erase}">Delete imported workouts</button>
             </div>
-            </th:block>
             <div data-health-saved hidden>
                 <p><span th:text="#{health.last}">Last read</span>: <span data-health-last></span></p>
                 <div class="table-wrap">

@@ -11,3 +11,7 @@
 [data-health-card] [data-health-controls] input,
 [data-health-card] [data-health-workout-controls] input { width: auto; }
 [data-health-card] [hidden] { display: none !important; }
+/* Il titolo degli allenamenti sta fuori dai comandi, quindi si legge sempre: senza aria sopra
+   arrivava appiccicato alla riga di stato. Qui e non in app.css perche' pesa quanto `.card h3` -
+   classe piu' elemento - e a parita' vince chi viene dopo, e questo foglio viene dopo. */
+[data-health-card] h3 { margin-top: 20px; }

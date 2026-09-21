@@ -90,68 +90,32 @@
     </p>
 
     <!--/*
-      ---------- the library, as a list of titles ----------
+      ---------- the library, as a list of links ----------
 
-      Names and a count, and nothing else until asked. It used to print the first four exercises of
-      every schedule with their reps and rests, which on three schedules was thirty lines of a
-      dashboard that already has six other cards - the athlete scrolled past their whole training
-      week to reach what they had eaten.
+      Un nome e un conteggio, e il resto sta nella scheda. Qui dentro c'era la scheda intera aperta
+      a fisarmonica - tutti gli esercizi con serie e recuperi, "Esegui scheda" e "Modifica scheda" -
+      e chiuso valeva una riga, aperto valeva mezza pagina in mezzo alla home: sotto c'erano ancora
+      la settimana, il cibo, il peso e il coach. Chiesto di toglierla e di lasciare solo il
+      collegamento.
 
-      A title is enough to choose by. Tapping one opens that schedule's exercises and the button
-      that starts it, so the detail is one tap away and costs nothing to anybody who did not want
-      it. A <details> per row, like every other disclosure here: no script, and it survives one
-      failing to load.
-
-      The one the athlete ran most recently is marked. On a three-day split nobody remembers whether
-      Tuesday was Push or Pull, and that single fact is what decides which one is next.
+      Non si perde niente: la riga porta alla scheda, e li' ci sono gli esercizi, "Esegui" e le
+      modifiche, sulla pagina fatta per quello. La home torna a dire quali schede esistono e quale
+      tocca oggi - che e' la domanda per cui la carta e' comparsa.
     */-->
     <ul class="plan-list" th:unless="${#lists.isEmpty(plans)}">
         <li th:each="plan : ${plans}" class="plan-entry-row">
-            <details class="plan-entry" th:id="'plan-' + ${plan.id()}">
-                <summary>
-                    <span class="plan-entry-main">
-                        <span class="plan-entry-name" th:text="${plan.name()}">Hypertrophy</span>
-                        <!--/* Not a colour alone: the word is the marker, the accent only emphasises
-                             it, so it still reads for somebody who cannot tell the two apart. */-->
-                        <span class="plan-entry-last"
-                              th:if="${lastRunPlanId != null and lastRunPlanId.equals(plan.id())}"
-                              th:text="#{plan.lastRun}">last done</span>
-                    </span>
-                    <span class="plan-entry-count"
-                          th:text="#{plan.exerciseCount(${plan.exercises().size()})}">10 exercises</span>
-                </summary>
-
-                <p class="muted plan-entry-empty" th:if="${plan.exercises().isEmpty()}"
-                   th:text="#{plan.set.empty}">Nothing in it yet.</p>
-
-                <!--/* The whole schedule, not the first four: this is the panel somebody opened on
-                     purpose, and a list that stops at four is a list you have to leave to finish
-                     reading. */-->
-                <ul class="plan-entry-exercises" th:unless="${plan.exercises().isEmpty()}">
-                    <li th:each="exercise : ${plan.exercises()}" class="plan-entry-exercise">
-                        <span class="plan-entry-exercise-name" th:text="${exercise.name()}">Bench</span>
-                        <span class="plan-entry-exercise-sets">
-                            <span class="plan-entry-reps" th:if="${exercise.describeSets() != null}"
-                                  th:text="${exercise.describeSets()}">4x8</span>
-                            <span class="plan-entry-rest muted"
-                                  th:if="${exercise.uniformRestSeconds() != null}"
-                                  th:text="#{plan.card.rest(${exercise.uniformRestSeconds()})}">90s rest</span>
-                        </span>
-                    </li>
-                </ul>
-
-                <!--/* Same endpoint the library and the "next workout" card use, so there is one way
-                     to begin a workout and it always lands on the Tracker. */-->
-                <div class="plan-entry-actions">
-                    <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
-                        <button class="btn btn-primary" type="submit"
-                                th:disabled="${plan.isEmpty()}"
-                                th:text="#{plan.execute}">Run this schedule</button>
-                    </form>
-                    <a class="link-more" th:href="@{'/plans/' + ${plan.id()}}"
-                       th:text="#{plan.edit}">Edit</a>
-                </div>
-            </details>
+            <a class="plan-entry-link" th:href="@{'/plans/' + ${plan.id()}}">
+                <span class="plan-entry-main">
+                    <span class="plan-entry-name" th:text="${plan.name()}">Hypertrophy</span>
+                    <!--/* Not a colour alone: the word is the marker, the accent only emphasises
+                         it, so it still reads for somebody who cannot tell the two apart. */-->
+                    <span class="plan-entry-last"
+                          th:if="${lastRunPlanId != null and lastRunPlanId.equals(plan.id())}"
+                          th:text="#{plan.lastRun}">last done</span>
+                </span>
+                <span class="plan-entry-count"
+                      th:text="#{plan.exerciseCount(${plan.exercises().size()})}">10 exercises</span>
+            </a>
         </li>
     </ul>
 

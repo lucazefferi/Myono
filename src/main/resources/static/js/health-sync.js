@@ -103,6 +103,7 @@
   var erase = card.querySelector('[data-health-erase]');
   var body = card.querySelector('[data-health-history]');
   var controls = card.querySelector('[data-health-controls]');
+  var nativeOnly = card.querySelector('[data-health-native-only]');
   var providers = { HEALTHKIT: 'Apple Health', HEALTH_CONNECT: 'Health Connect' };
   var native = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.HybrxHealth;
   var provider;
@@ -240,6 +241,10 @@
       if (!result.available || !providers[result.provider]) { message('unavailable'); return; }
       provider = result.provider;
       card.querySelector('[data-health-provider]').textContent = providers[provider];
+      // Il bridge ha risposto: siamo davvero nel contenitore, qualunque cosa dica lo User-Agent.
+      // Il pannello "disponibile nell'app" e' la risposta giusta a un browser e quella sbagliata
+      // qui - e lo era per chiunque avesse un APK anteriore al marcatore.
+      if (nativeOnly) nativeOnly.hidden = true;
       controls.hidden = false;
       if (workoutControls && typeof native.readWorkouts === 'function') workoutControls.hidden = false;
       message(workoutControls && typeof native.readWorkouts !== 'function' ? 'update' : 'ready');

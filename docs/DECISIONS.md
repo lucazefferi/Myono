@@ -11703,3 +11703,49 @@ Data Safety di Play e il questionario privacy di Apple — che devono concordare
 l'informativa — e la matrice di prove su dispositivi firmati che `docs/MOBILE.md` elenca. Il flag
 `HEALTH_SYNC_ENABLED` resta falso finché quella matrice non è verde: è una manopola sola, e
 accenderla è una decisione, non una conseguenza.
+
+## 2026-09-21 — La home dice quali schede ci sono, non cosa c'è dentro
+
+*"Elimina dalla home la sezione evidenziata, lascia solo il collegamento alla scheda"*, con la
+scheda aperta a fisarmonica cerchiata in blu. Dentro alla carta ogni riga era un `<details>`: chiusa
+valeva una riga, aperta valeva tutti gli esercizi con serie e recuperi, «Esegui scheda» e «Modifica
+scheda» — mezza pagina in mezzo alla home, con sotto ancora la settimana, il cibo, il peso e il
+coach.
+
+Adesso la riga è un collegamento e basta: nome, eventuale «fatta per ultima», numero di esercizi, e
+il segno che dice che si va di là. Non si perde niente, perché di là c'è la pagina fatta per quello
+— gli esercizi, «Esegui», le modifiche — e la carta torna a rispondere alla domanda per cui è
+comparsa: quali schede ho, e quale tocca oggi. Il riquadro «scheda prevista oggi» resta dov'era,
+sopra, che è l'unico collegamento che serviva davvero.
+
+Se ne va con la fisarmonica anche `plan.edit`, che non lo diceva più nessuno. `UnusedMessageKeyTest`
+non l'ha vista: la sua euristica accetta una chiave raggiungibile come metà di una che il codice
+compone, e `"plan."` compare in venti punti. È il limite noto di quella scansione — un falso
+positivo lì non fa fallire niente, lascia solo copia morta nel pacchetto — e per questo la chiave va
+tolta a mano insieme al codice che smette di nominarla.
+
+## 2026-09-21 — La carta salute parlava solo di passi, e non riconosceva l'app vecchia
+
+Due segnalazioni sullo stesso schermo. *"Perché parla solo di passi? A me servono gli allenamenti
+anche"*: il titolo diceva «Passi giornalieri» e l'introduzione parlava di passi, perché titolo e
+introduzione degli allenamenti stavano **dentro** al blocco dei comandi, che da un browser non si
+vede. Quello che la sezione fa adesso si legge sempre — due letture distinte, passi e riepiloghi —
+e a stare nell'app è il farlo, non il saperlo.
+
+*"Lo screenshot proviene dall'app ma comunque sembra non riconoscerla, sto usando il vecchio apk"*:
+ed è esatto. Il marcatore nello User-Agent esiste solo nelle build fatte dopo che l'ho aggiunto, e
+il server vedeva un browser — l'unica cosa che poteva vedere. L'errore era il mio, e stava nel
+disegnare **una sola** delle due metà: il pannello «disponibile nell'app» era l'unica cosa nel
+markup, quindi nessuno script poteva correggerlo.
+
+Adesso ci sono tutte e due, e a decidere sono in due momenti diversi. Il server sceglie il default
+dal marcatore, che è quello che arriva per primo e che rende giusta la pagina prima del primo pixel
+e con gli script bloccati. Poi, se il bridge nativo risponde, lo script chiude il pannello e apre i
+comandi: **il bridge è la prova che vale**, perché risponde solo dentro al contenitore, vecchio o
+nuovo che sia. Da un browser non risponde mai e non si corregge niente.
+
+La regola generale, che vale oltre a questo: **quando un segnale può mancare per una ragione
+legittima — una versione vecchia, una rete lenta, uno script bloccato — la pagina deve contenere
+entrambe le risposte e lasciare che la migliore arrivi dopo.** Disegnarne una sola vuol dire fidarsi
+del segnale peggiore.
+

@@ -44,7 +44,7 @@ class AvailableInTheAppTest {
     private static final String PANEL = "native-only";
 
     @Test
-    @DisplayName("dal browser la carta salute dice «disponibile nell'app» e non offre i comandi")
+    @DisplayName("dal browser la carta salute dice «disponibile nell'app» e i comandi restano chiusi")
     void theBrowserIsToldWhereTheFeatureLives() {
         String page = render(context -> {
             context.setVariable("healthEnabled", true);
@@ -52,26 +52,63 @@ class AvailableInTheAppTest {
         });
 
         assertThat(page).contains(PANEL).contains("Disponibile nell");
+        assertThat(panelIsHidden(page))
+                .as("il pannello è la risposta giusta a un browser, quindi si vede")
+                .isFalse();
+        for (String control : new String[] {"data-health-controls", "data-health-workout-controls"}) {
+            assertThat(page.substring(page.indexOf(control)))
+                    .as("%s deve nascere chiuso: un bottone che non raggiunge nessun bridge", control)
+                    .startsWith(control + " hidden");
+        }
         assertThat(page)
-                .as("un bottone che non può raggiungere nessun archivio salute non si disegna")
-                .doesNotContain("data-health-sync")
-                .doesNotContain("data-health-workout-sync")
-                .doesNotContain("data-health-consent");
+                .as("ma quello che la sezione fa si legge lo stesso, passi e allenamenti insieme -"
+                        + " «perché parla solo di passi? a me servono gli allenamenti anche»")
+                .contains("passi e allenamenti")
+                .contains("Riepiloghi allenamento");
         assertThat(page)
-                .as("quello che è già stato importato resta leggibile anche dal sito")
+                .as("e quello che è già stato importato resta leggibile anche dal sito")
                 .contains("data-health-saved");
     }
 
     @Test
-    @DisplayName("dentro l'app i comandi ci sono e il pannello no")
-    void theContainerGetsTheControls() {
+    @DisplayName("dentro l'app il pannello nasce già chiuso, senza un lampo di «apri l'app»")
+    void theContainerDoesNotSeeThePanel() {
         String page = render(context -> {
             context.setVariable("healthEnabled", true);
             context.setVariable("nativeApp", true);
         });
 
         assertThat(page).contains("data-health-sync").contains("data-health-workout-sync");
-        assertThat(page).doesNotContain(PANEL);
+        assertThat(panelIsHidden(page))
+                .as("il marcatore dello User-Agent serve a questo: niente lampo prima che lo script"
+                        + " confermi il bridge")
+                .isTrue();
+    }
+
+    /**
+     * E il contenitore vecchio, che il marcatore non ce l'ha.
+     *
+     * <p>Riferito così: <i>"lo screenshot proviene dall'app ma comunque sembra non riconoscerla,
+     * sto usando il vecchio apk"</i>. Il marcatore esiste solo nelle build fatte dopo, quindi il
+     * server vede un browser e disegna il pannello — ed è giusto che lo disegni, perché è tutto
+     * quello che sa. Quello che non deve succedere è che resti: il bridge è la prova che vale, e lo
+     * script lo chiude quando il bridge risponde. Per questo le due metà sono entrambe nel markup.
+     */
+    @Test
+    @DisplayName("con un APK vecchio il pannello c'è, ma lo script ha come chiuderlo")
+    void anOlderContainerCanStillCorrectTheServer() {
+        String page = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+        });
+
+        assertThat(page)
+                .as("il pannello porta il gancio che lo script cerca")
+                .contains("data-health-native-only");
+        assertThat(script())
+                .as("e lo script lo chiude quando il bridge ha risposto, non prima")
+                .contains("if (nativeOnly) nativeOnly.hidden = true;")
+                .contains("card.querySelector('[data-health-native-only]')");
     }
 
     /** E con il flag spento non c'è né l'una né l'altra: una sola manopola, nessuno stato a metà. */
@@ -114,6 +151,23 @@ class AvailableInTheAppTest {
             request.addHeader("User-Agent", userAgent);
         }
         return new NativeAppAdvice("").insideTheApp(request);
+    }
+
+    /** Whether the panel was rendered already closed. */
+    private static boolean panelIsHidden(String page) {
+        int at = page.indexOf("data-health-native-only");
+        assertThat(at).as("il pannello è nel markup in tutti e due i casi").isPositive();
+        return page.substring(at, page.indexOf('>', at)).contains("hidden");
+    }
+
+    private static String script() {
+        try {
+            return java.nio.file.Files.readString(
+                    java.nio.file.Path.of("src/main/resources/static/js/health-sync.js"),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private static String render(Consumer<WebContext> model) {

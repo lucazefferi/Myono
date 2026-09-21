@@ -9000,17 +9000,20 @@ button.history-share { color: var(--accent); }
 */
 .plan-list { list-style: none; margin: 12px 0 0; padding: 0; }
 .plan-entry-row + .plan-entry-row { border-top: 1px solid var(--line-soft); }
-.plan-entry > summary {
+/* La riga e' un collegamento alla scheda: dentro alla carta c'era la scheda intera aperta a
+   fisarmonica, e mezza home era quella. Il colore lo mettono i figli (--ink il nome, --mut2 il
+   conteggio), quindi qui serve solo spegnere quello dei link; e la sottolineatura al passaggio va
+   tolta con un peso maggiore di `a:hover`, altrimenti si sottolinea tutta la riga. */
+.plan-entry-link {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
   padding: 12px 0;
-  cursor: pointer;
-  list-style: none;
+  color: inherit;
 }
-.plan-entry > summary::-webkit-details-marker { display: none; }
+.plan-entry-link:hover { text-decoration: none; }
 .plan-entry-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
 .plan-entry-name { font-size: 16.5px; font-weight: 700; color: var(--ink); }
 /* The word carries the meaning and the accent only emphasises it, so this still
@@ -9035,36 +9038,14 @@ button.history-share { color: var(--accent); }
   color: var(--mut2);
   white-space: nowrap;
 }
-/* A chevron that turns, so the row reads as openable before it is opened. */
-.plan-entry > summary .plan-entry-count::after {
+/* Un segno che dice "si va di la'". Girava, quando la riga si apriva sul posto; adesso non gira
+   piu' perche' non c'e' niente da aprire, e le regole della rotazione se ne sono andate con la
+   fisarmonica. */
+.plan-entry-link .plan-entry-count::after {
   content: " \203A";
   display: inline-block;
   color: var(--accent-text);
-  transition: transform .15s ease;
 }
-.plan-entry[open] > summary .plan-entry-count::after { transform: rotate(90deg); }
-@media (prefers-reduced-motion: reduce) {
-  .plan-entry > summary .plan-entry-count::after { transition: none; }
-}
-
-.plan-entry-exercises { list-style: none; margin: 4px 0 0; padding: 0 0 4px; }
-.plan-entry-exercise {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0 8px 12px;
-  border-left: 2px solid var(--line);
-}
-.plan-entry-exercise-name { min-width: 0; font-size: 15px; color: var(--ink-2); }
-.plan-entry-exercise-sets { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; }
-.plan-entry-reps { font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
-.plan-entry-rest { font-size: 12.5px; }
-.plan-entry-empty { margin: 0 0 8px; }
-
-.plan-entry-actions { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
-.plan-entry-actions form { flex: 1 1 auto; margin: 0; }
-.plan-entry-actions .btn { margin-top: 0; }
 
 /* Two tiles now, not four, so they share the row the way the four used to share
    two. Full width for the percentage was tried and rejected: it pushed the
@@ -12139,7 +12120,6 @@ details.meal-edit[open],
 details.diet-alt[open],
 details.danger-zone[open],
 details.session-when[open],
-details.plan-entry[open],
 details.goal-fold[open],
 details.proposal-move-by-hand[open] {
   padding-left: 14px;
@@ -12160,7 +12140,6 @@ details.meal-edit[open] > summary,
 details.diet-alt[open] > summary,
 details.danger-zone[open] > summary,
 details.session-when[open] > summary,
-details.plan-entry[open] > summary,
 details.goal-fold[open] > summary,
 details.proposal-move-by-hand[open] > summary {
   /*
