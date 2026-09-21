@@ -472,6 +472,18 @@ constant's own javadoc and was skipped anyway, so it is now mechanical:
 `ThePromptAndItsGenerationTest` fingerprints the class's string literals — comments and renames do
 not move it, a reworded sentence does — and fails asking for both the bump and the new fingerprint.
 
+**Two migrations with the same number and nothing boots at all.** Not a wrong table: Flyway refuses
+to start — *"Found more than one migration with version 85"* — so the deploy comes up dead and
+`ddl-auto=validate` never gets as far as complaining. The way to produce it is a branch: one opened
+when the last migration was V84, two more added to main while it was open, and a merge that puts
+them side by side. Git says nothing, because neither side edited the other's file. The suite says
+nothing, because everything that opens a database is `@RequiresDocker` and skips itself where there
+is none. The deploy says it. `TwoMigrationsCannotShareANumberTest` reads the file names — a fact
+about the source, which is the one kind of thing a text scan is right for — and also refuses a hole
+in the sequence, because a hole means a migration was renamed after being applied somewhere, and an
+applied migration is immutable. **When it fires, renumber the one that has not reached production**;
+the other is immutable and stays where it is.
+
 **A failed migration means the application will not boot.** `ddl-auto=validate`, and migrations run
 at start-up after the deploy — pushing alone changes nothing, and an applied migration is immutable,
 comments included.

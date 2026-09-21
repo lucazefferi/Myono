@@ -31,10 +31,10 @@ API 28+ and an available Health Connect provider; iOS requires HealthKit availab
 Capacitor's platform minimums when choosing Xcode and deployment targets.
 
 For staging only, set `HEALTH_SYNC_ENABLED=true`, then restart. This exposes both step and workout
-controls so the complete device matrix must be run before production activation. V85 creates
-`health_daily_steps`, V86 creates the normalized `activity_sources`, V87 closes the
-activity/provider uniqueness invariant and V88 creates the shared health API budget, independently
-of the flag.
+controls so the complete device matrix must be run before production activation. V87 creates
+`health_daily_steps`, V88 creates the normalized `activity_sources`, V89 closes the
+activity/provider uniqueness invariant, V90 creates the shared health API budget and V91 adds its
+foreign key and `health_consents`, independently of the flag.
 Sign iOS with an App ID provisioned for HealthKit; select your team in Xcode. No signing
 credentials, keystores, provisioning profiles or generated configuration belong in the repository.
 

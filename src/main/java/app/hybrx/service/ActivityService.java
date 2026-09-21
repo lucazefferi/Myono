@@ -213,7 +213,7 @@ public class ActivityService {
         sources.lockProvider(userId, source);
         List<UUID> affected = sources.deleteProvider(userId, source);
         affected.forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
-        // Compatibility for a row created by an old/direct writer before V86 and never observed by
+        // Compatibility for a row created by an old/direct writer before V88 and never observed by
         // another provider. Normal operation records every new provider-backed row above.
         long legacy = activities.deleteByUserIdAndSource(userId, source);
         long removed = affected.size() + legacy;
@@ -275,7 +275,7 @@ public class ActivityService {
             return true;
         }
 
-        // A direct writer may create a row between the V86 backfill and its migration to the common
+        // A direct writer may create a row between the V88 backfill and its migration to the common
         // contract. Bring it under the source lifecycle after applying the requested correction.
         var legacy = activities.findByUserIdAndSourceAndExternalId(userId, source, externalId);
         if (legacy.isEmpty()) {

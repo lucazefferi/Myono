@@ -11441,7 +11441,7 @@ quale provider provenisse la seconda e senza conservare le metriche originali de
 una fonte non permetteva quindi di togliere solo i suoi dati né di ricostruire ciò che restava.
 
 `activities` rimane la proiezione canonica. Dashboard, storico, record e coach continuano a leggere
-una riga economica, senza join o filtri anti-duplicato in ogni query. Dietro di essa V86 aggiunge
+una riga economica, senza join o filtri anti-duplicato in ogni query. Dietro di essa V88 aggiunge
 `activity_sources`: una osservazione normalizzata completa per ogni provider, con tenant, attività,
 identità esterna, applicazione originale, modifica del provider, qualità e sole metriche già usate
 dal prodotto. Non viene conservato il payload grezzo del provider. L'identità esterna è unica per
@@ -11623,7 +11623,7 @@ endpoint continua a controllare sessione, CSRF, proprietà nella query e ticket.
 parte: il server accettava l'upload che fosse stata spuntata o no, e dopo nessuno poteva dire quando
 l'atleta avesse acconsentito. Su dati dell'art. 9 non è una formalità: l'art. 7(1) chiede al titolare
 di essere **in grado di dimostrarlo**. Adesso l'affermazione viaggia con l'upload, l'upload senza è
-rifiutato dalla validazione, e `health_consents` (V89) tiene un atleta, un ambito e un momento.
+rifiutato dalla validazione, e `health_consents` (V91) tiene un atleta, un ambito e un momento.
 Cancellare i dati importati ritira il consenso, con lo stesso bottone: ritirare deve costare quanto
 dare.
 
@@ -11680,6 +11680,22 @@ dentro alla propria istruzione, cioè metteva una `DELETE` davanti a ogni richie
 autovacuum addebitati a chi sta aspettando una risposta, per tenere in ordine una tabella di poche
 righe. Adesso lo fa un lavoro notturno, e le righe nel frattempo non costano niente perché non le
 legge nessuno: la chiave porta il minuto.
+
+**E il merge su `main` ha trovato l'ultima.** Due migrazioni con lo stesso numero, due volte: il
+branch era stato aperto quando l'ultima era la V84, e nel frattempo su `main` erano arrivate
+`V85__plan_summary` e `V86__exercise_added_during_the_session`. Non è una tabella sbagliata — Flyway
+**non parte affatto** quando trova un numero doppio, quindi sarebbe stato un deploy che viene su
+morto. Git non dice niente, perché nessuno dei due lati ha toccato il file dell'altro; i test non
+dicono niente, perché tutto quello che apre un database chiede Docker e si salta dove non c'è. Lo
+avrebbe detto il deploy.
+
+Rinumerata la catena salute a V87–V91: quelle di `main` erano già applicate in produzione e una
+migrazione applicata è immutabile, quindi sono loro a restare. Contigue e senza buchi, perché un
+buco è il segno che qualcosa è stato rinominato *dopo* essere stato applicato da qualche parte.
+`TwoMigrationsCannotShareANumberTest` legge i nomi dei file e rifiuta entrambe le cose; è una
+scansione del testo, ed è uno dei rari casi in cui è lo strumento giusto, perché il fatto da
+verificare **è** un numero scritto in un nome. Chi avesse girato i vecchi numeri su un database
+locale deve ricostruirlo: `DEPLOYMENT.md` §9bis dice come. La produzione non li ha mai visti.
 
 **Quello che resta, e non è codice.** La pubblicazione vuole gli account sviluppatore, un keystore
 che deve esistere e restare (perderlo vuol dire non poter più aggiornare la scheda), le dichiarazioni

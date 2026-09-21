@@ -775,12 +775,22 @@ Strava imports currently store activity summaries; this integration does not pro
 
 `HEALTH_SYNC_ENABLED` defaults to `false`. Enable it only on staging after the Java and native CI
 and the signed-device checks in [docs/MOBILE.md](docs/MOBILE.md), then restart. The migrations run
-whether or not the flag is on: V85 creates `health_daily_steps`; V86 creates `activity_sources` and
-backfills one normalised observation for every existing activity; V87 enforces one observation per
-activity and provider; V88 creates the shared rate-limit table; V89 gives that table a foreign key
+whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `activity_sources` and
+backfills one normalised observation for every existing activity; V89 enforces one observation per
+activity and provider; V90 creates the shared rate-limit table; V91 gives that table a foreign key
 to `users` and creates `health_consents`.
 
-**Watch V86 on a populated database.** It backfills a row per existing activity and builds three
+> **These were V85–V89 on the feature branch and are V87–V91 on `main`.** The branch was cut before
+> `V85__plan_summary.sql` and `V86__exercise_added_during_the_session.sql` existed, so merging put
+> two files at each of those two numbers — and Flyway refuses to start at all when it finds a
+> duplicate version, which makes it a deploy that comes up dead rather than a deploy with a bad
+> table. Renumbered on the way in; the two `main` migrations were already applied in production and
+> an applied migration is immutable, so they are the ones that stay. **If you ran the old numbers on
+> a local database**, that database now has V85/V86 rows belonging to the health tables: drop it and
+> let it rebuild, or delete those two rows from `flyway_schema_history` along with the tables they
+> created. Production never saw them.
+
+**Watch V88 on a populated database.** It backfills a row per existing activity and builds three
 tenant/provider indexes plus a `(user_id, id)` constraint on `activities`. Nothing about it is
 clever; it is simply proportional to the history already stored, so put it in the maintenance
 window estimate rather than assuming it is instant. It does not enable native reads and does not

@@ -631,12 +631,12 @@ informativo senza vendor lock-in.
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
-> `health_daily_steps` (V85). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
+> `health_daily_steps` (V87). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
 > o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
 > prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
 
 > **[v1.3] (2026-09-15)** La predisposizione basata su un solo `merged_external_id` è sostituita da
-> `activity_sources` (V86): ogni registrazione normalizzata conserva provider, identità e metriche,
+> `activity_sources` (V88): ogni registrazione normalizzata conserva provider, identità e metriche,
 > mentre `activities` resta la proiezione canonica letta dal prodotto. La rimozione di una fonte
 > ricostruisce la riga dalle osservazioni rimaste e una terza fonte non richiede nuove colonne. In
 > questa fase il modello e gli import esistenti sono resi compatibili; la lettura dei workout dal
@@ -661,7 +661,7 @@ informativo senza vendor lock-in.
 
 > **[v1.7] (2026-09-21)** Tre regole che mancavano, e una cosa che il sito non diceva.
 > **Il consenso è registrato**: viaggia con ogni upload, il server rifiuta senza, e `health_consents`
-> (V89) tiene un atleta, un ambito e il momento — la casella nella pagina decideva se un bottone era
+> (V91) tiene un atleta, un ambito e il momento — la casella nella pagina decideva se un bottone era
 > attivo e non arrivava da nessuna parte, mentre l'art. 7(1) chiede al titolare di poterlo
 > dimostrare. Cancellare i dati importati ritira il consenso. **C'è un tetto per provider** di 5.000
 > riepiloghi: sei richieste al minuto da cento sono trentaseimila righe l'ora, e il telefono non ci
@@ -676,8 +676,8 @@ informativo senza vendor lock-in.
 > sistema Android/iOS: il JavaScript remoto non può riusare in silenzio un permesso OS già concesso.
 > Android attraversa i `pageToken` di Health Connect e iOS usa una riga sentinella; il bridge accetta
 > fino a 500 riepiloghi, segnala esplicitamente il troncamento e il browser invia batch server da 100.
-> I replay non pubblicano `ActivityImportedEvent`; merge e nuove attività hanno esiti distinti. V87
-> impone una sola osservazione per `(user_id, activity_id, provider)` e V88 rende il rate limit
+> I replay non pubblicano `ActivityImportedEvent`; merge e nuove attività hanno esiti distinti. V89
+> impone una sola osservazione per `(user_id, activity_id, provider)` e V90 rende il rate limit
 > condiviso fra repliche tramite PostgreSQL. Import e cancellazione della stessa fonte sono serializzati.
 
 ### RF-20 — Il coach sulle schede della home

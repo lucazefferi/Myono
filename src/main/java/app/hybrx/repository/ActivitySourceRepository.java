@@ -188,7 +188,7 @@ public class ActivitySourceRepository {
         try {
             record(activity.getUserId(), activity.getId(), source, activity.getTitle(), null, null);
         } catch (DataIntegrityViolationException concurrentInsert) {
-            // V87 makes the invariant atomic. Another transaction may have inserted the primary
+            // V89 makes the invariant atomic. Another transaction may have inserted the primary
             // after our read; accept that winner, but never hide an unrelated integrity failure.
             if (!hasAnySource(activity.getUserId(), activity.getId())) {
                 throw concurrentInsert;
