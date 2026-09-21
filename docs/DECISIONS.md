@@ -12468,3 +12468,46 @@ rosso dicendo quale regola vince — e dice `button.orb-x`, cioè il difetto ver
 
 Reso e guardato: le due icone nell'accento, la X accanto nell'inchiostro. E il conto del test dà la
 stessa risposta del browser, che è la seconda prova che serviva.
+
+## 2026-09-21 — Ogni riquadro è una tessera, e adesso si vede
+
+*«Dai ai box un effetto metallico, sopraelevato come tessere di un domino, 4px di spessore,
+illuminazione e ombre realistiche, le card devono essere tutte così, mettilo come regola.»*
+
+**La macchina c'era già tutta.** `--metal-face` (tre strati: la spazzolatura, la lucentezza ancorata
+al bordo alto, lo spegnimento ancorato a quello basso), `--lift-edge` (quattro gradini da un pixel,
+cioè i quattro pixel di spessore), `--edge-lit`, `--shadow-card`. E `.card` li usava tutti e
+quattro. Semplicemente **non si vedeva**, ed è il modo in cui un difetto di questo tipo sopravvive
+per mesi: non rompe niente, non va in rosso, la pagina si disegna. Reso e guardato, la tessera c'era
+— schiacciata.
+
+**Il motivo è uno solo: la faccia era del colore della pagina.** `--solid: var(--surface-2)`, cioè
+`#0e1625`, su un fondo `#0b1220`: due scuri che a occhio sono lo stesso. Un fianco scuro fra due cose
+scure non è uno spessore, è niente. La faccia adesso è `--surface` (`#131b2a`), che dal fondo si
+stacca — e da lì in poi i quattro gradini hanno qualcosa da cui scendere.
+
+Le altre due cose che mancavano, trovate guardando:
+
+- **Una tessera sopra a un'altra tessera** aveva la stessa faccia di quella sotto, quindi spariva
+  dentro. È il caso di ogni esercizio dentro alla scheda, cioè la schermata da cui è arrivata la
+  segnalazione. `.card .card` prende un gradino di chiaro, come si impilano gli oggetti veri.
+- **La rampa partiva troppo in alto.** Il primo gradino era a 90% verso il nero mentre il fondo
+  della faccia è già sceso del 17%: il fianco cominciava *più chiaro* della faccia che lo sovrasta,
+  cioè un filo di luce dove doveva esserci uno spigolo in ombra. Adesso parte a 80 e arriva a 44.
+
+Nel tema chiaro la stessa rampa, ma corta — 93 a 75. Su una faccia bianca il 44% verso il nero è un
+grigio medio, e una tessera il cui spessore è più scuro del piano su cui poggia non si legge come
+sollevata: si legge come un buco.
+
+**I bottoni restano fuori, e non è una dimenticanza.** Un comando è una superficie sola — faccia e
+ombra, nessun gradino — e `ButtonDominoStyleTest` lo tiene già. La tessera dice «questo è un
+oggetto», un bottone dice «premimi», e sono due frasi diverse.
+
+**La regola sta in `CLAUDE.md`** perché è stata chiesta come regola, e ha la sua metà meccanica in
+`DominoTileStyleTest`: quattro gradini, l'ultimo a `4px 4px`, in tutt'e due i temi, la faccia più
+chiara del fondo (confrontando le luminosità vere dei due esadecimali, non la frase che li descrive)
+e la tessera annidata con una faccia sua. Rimesso `--surface-2` sulla carta, il test è rosso
+dicendo *«la faccia (--surface-2) deve staccarsi dal fondo»* — cioè il difetto vero, con il suo nome.
+
+Ma i numeri giusti li ha decisi il rendering, non il test: due giri, in tema scuro e in tema chiaro,
+perché è una regola che si verifica solo guardandola.

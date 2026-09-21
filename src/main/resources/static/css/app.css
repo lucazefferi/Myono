@@ -315,7 +315,7 @@
     0 1px 2px rgba(0, 0, 0, .34),
     0 4px 8px -2px rgba(0, 0, 0, .38),
     0 12px 26px -8px rgba(0, 0, 0, .34);
-  --edge-lit: inset 0 1px 0 rgba(255, 255, 255, .055);
+  --edge-lit: inset 0 1px 0 rgba(255, 255, 255, .10);
   --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
   /*
@@ -529,11 +529,15 @@
       rgba(0, 0, 0, 0) 64px),
     linear-gradient(var(--solid), var(--solid));
 
+  /* I quattro pixel di spessore. Partono a 80 e non a 90 perche' il fondo della faccia e' gia'
+     sceso del 17% verso il nero: un primo gradino piu' chiaro di li' e' un filo di luce fra la
+     tessera e il proprio fianco, cioe' il contrario di uno spessore. Da li' in giu' ogni gradino
+     e' una faccia che riceve meno luce dell'altra. */
   --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 70%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--solid) 62%, #000);
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 66%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 54%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 44%, #000);
   --lift-edge-sm:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 77%, #000),
@@ -583,11 +587,15 @@
       rgba(16, 16, 28, .045) 0,
       rgba(16, 16, 28, 0) 64px),
     linear-gradient(var(--solid), var(--solid));
+  /* I quattro pixel anche qui, ma la rampa resta corta: su una faccia bianca il 44% verso il nero
+     sarebbe un grigio medio, e una tessera il cui spessore e' piu' scuro del piano su cui poggia
+     non si legge come sollevata, si legge come un buco. Abbastanza da vedersi, non tanto da
+     pesare. */
   --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 95%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 85%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--solid) 81%, #000);
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 86%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 75%, #000);
   --lift-edge-sm:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 94%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
@@ -1051,11 +1059,20 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
      cosa che si legge come "colore" invece che come "superficie". */
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
-  /* --surface-2 e non --surface: il fianco incontra la carta in basso a destra, dove la sfumatura e'
-     arrivata al suo tono piu' scuro. Con la cima, la tessera si staccherebbe dal proprio spessore. */
-  --solid: var(--surface-2);
+  /* La faccia e' PIU' CHIARA DELLA PAGINA, ed e' la condizione perche' ci sia una tessera: con
+     --surface-2 (#0e1625 contro un fondo #0b1220) la faccia e il piano erano lo stesso colore a
+     occhio, e il fianco scuro cadeva fra due cose scure - il rilievo c'era nel foglio di stile e
+     non nel disegno. La cima della rampa parte sotto al punto piu' scuro della faccia, quindi il
+     fianco non si stacca dalla sua tessera. */
+  --solid: var(--surface);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
+
+/* Una tessera sopra a un'altra tessera. Senza, le due facce sono lo stesso colore e la carta
+   interna sparisce dentro a quella che la contiene: e' il caso di ogni esercizio dentro alla
+   scheda, che e' la schermata in cui si passa piu' tempo. Un gradino di chiaro per ogni livello,
+   che e' come si impilano gli oggetti veri. */
+.card .card { --solid: color-mix(in srgb, var(--surface) 88%, #ffffff); }
 /*
   A page's own title, and it is an h1 because it is the page's heading.
 

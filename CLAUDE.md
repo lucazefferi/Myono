@@ -82,6 +82,32 @@ password, a token, or anything close to one.
 
 **Payments and subscriptions are placeholders.** They must not be presented as working.
 
+**Ogni riquadro e' una tessera di domino.** Faccia metallica, quattro pixel di spessore sul fianco
+destro e basso, un filo di luce sul bordo alto e un'ombra sotto: `--metal-face`, `--lift-edge`,
+`--edge-lit`, `--shadow-card`, in quest'ordine. Non e' decorazione di una schermata, e' *la*
+superficie dell'applicazione — chiesto cosi': *"le card devono essere tutte cosi', mettilo come
+regola"*. Un riquadro nuovo si scrive `class="card"` e ha finito; una classe nuova che disegna una
+scatola per conto suo e' una superficie che il resto dell'applicazione non ha.
+
+Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
+
+- **La faccia e' piu' chiara del piano su cui poggia.** Senza, il fianco scuro cade fra due cose
+  dello stesso colore e il rilievo resta nel foglio di stile invece che nel disegno — era cosi' per
+  mesi, con `--solid: var(--surface-2)` su un fondo `--bg` che a occhio e' lo stesso scuro.
+- **Una tessera sopra a un'altra prende un gradino di chiaro** (`.card .card`), altrimenti quella
+  dentro sparisce in quella fuori: e' il caso di ogni esercizio dentro alla scheda.
+- **Il fianco parte sotto al punto piu' scuro della faccia.** La faccia si spegne del 17% verso il
+  basso; un primo gradino piu' chiaro di li' e' un filo di luce fra la tessera e il proprio
+  spessore, cioe' il contrario di uno spessore.
+
+**I bottoni no.** Un comando e' una superficie sola: faccia metallica e ombra, nessun gradino
+(`ButtonDominoStyleTest` lo tiene). La tessera dice "questo e' un oggetto"; un bottone dice "premimi",
+e sono due frasi diverse.
+
+`DominoTileStyleTest` tiene i numeri — quattro gradini, l'ultimo a `4px 4px`, in tutti e due i temi —
+ma i numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**,
+in tema scuro e in tema chiaro, perche' su fondo bianco una rampa che regge sul nero diventa un buco.
+
 **Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
 failure that produced the code. That is the house style; match it.
 
