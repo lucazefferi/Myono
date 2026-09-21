@@ -237,34 +237,17 @@ class ThePaceIsGivenNotDerivedTest {
                 .contains("contradiction");
     }
 
-    /**
-     * Il prompt è cambiato, quindi le frasi già scritte vanno in pensione.
+    /*
+     * QUI C'ERA UN TERZO CONTROLLO, ED È STATO TOLTO PERCHÉ NON HA PIÙ NIENTE DA SORVEGLIARE.
      *
-     * <p>Una modifica al prompt non muove nessun fatto, quindi senza alzare la generazione le
-     * risposte salvate restano — compresa quella con il 5:11 dentro.
+     * Diceva: la generazione dev'essere almeno g12, lo scatto in cui il passo ha smesso di essere
+     * ricavato — sotto, le frasi salvate con il 5:11 dentro tornerebbero buone. Serviva finché la
+     * generazione era un numero che qualcuno poteva abbassare, dimenticare o non alzare.
      *
-     * <p><b>Il numero non è fissato, è un minimo.</b> Scritto come {@code contains("g12")} questo
-     * test falliva al primo scatto successivo, su una modifica che con il passo non c'entrava
-     * niente: è un test che si rompe da solo e che si aggiusta cancellando l'assenso, cioè
-     * esattamente il modo in cui una regola scritta una volta sparisce. Quello che deve restare
-     * vero è che la generazione sia <em>almeno</em> quella in cui il passo ha smesso di essere
-     * ricavato; da lì in avanti sale e basta.
+     * Adesso la generazione È il testo del prompt, ridotto a otto cifre. Una frase scritta contro
+     * il prompt che ricavava il passo porta per costruzione un'impronta diversa da quella di oggi,
+     * e l'unico modo di farla tornare buona è rimettere quel testo — cioè annullare la correzione
+     * che i due controlli qui sopra sorvegliano. La garanzia non è sparita: si è spostata dove non
+     * si può aggirare per distrazione.
      */
-    @Test
-    @DisplayName("la generazione è stata alzata, o le frasi col passo sbagliato restano")
-    void theGenerationWasRaised() throws IOException {
-        String source = Files.readString(
-                Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java"),
-                StandardCharsets.UTF_8);
-
-        java.util.regex.Matcher declared = java.util.regex.Pattern
-                .compile("ADVICE_GENERATION = \"g(\\d+)\"")
-                .matcher(source);
-
-        assertThat(declared.find()).as("la costante c'è, e si chiama ancora così").isTrue();
-        assertThat(Integer.parseInt(declared.group(1)))
-                .as("g12 è lo scatto in cui il passo ha smesso di essere ricavato: sotto,"
-                        + " le frasi con il 5:11 dentro tornerebbero buone")
-                .isGreaterThanOrEqualTo(12);
-    }
 }

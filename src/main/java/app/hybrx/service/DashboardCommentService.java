@@ -513,78 +513,40 @@ public class DashboardCommentService {
     }
 
     /**
-     * The generation of coach the advice on file was written by. <b>Bumped by hand.</b>
+     * L'impronta del testo del prompt, e quindi la generazione del consiglio. <b>Si calcola da sé.</b>
      *
-     * <p>The fingerprint answers one question — "have the facts moved since this sentence was
-     * written?" — and it answers it well. What it cannot see is the other half of what makes a
-     * sentence: the prompt. Change the prompt and every card in the database is still a perfect
-     * match for facts that have not moved, so the new coach never gets to speak until something
-     * happens to the athlete. That is how a day of prompt work reaches production and appears to
-     * have done nothing: <i>"i consigli non sono aggiornati"</i>, on an application where the
-     * freshness rules were all working exactly as written.
+     * <p>L'impronta dei fatti risponde a una domanda sola — <i>«i fatti si sono mossi da quando
+     * questa frase è stata scritta?»</i> — e la risponde bene. Quello che non può vedere è l'altra
+     * metà di ciò che fa una frase: il prompt. Cambia il prompt e ogni riga nel database combacia
+     * ancora perfettamente con fatti che non si sono mossi, quindi il coach nuovo non parla finché
+     * all'atleta non succede qualcosa. È così che una giornata di lavoro sul prompt arriva in
+     * produzione e sembra non aver fatto niente: <i>«i consigli non sono aggiornati»</i>, su
+     * un'applicazione in cui le regole di freschezza funzionavano esattamente come scritte.
      *
-     * <p>So the generation goes into the fingerprint, and raising it retires every sentence the
-     * previous coach wrote, in one deploy, for everybody. It costs one rewrite per card per
-     * athlete who opens the dashboard — nothing for anyone who does not, since the page pays for
-     * the rewrite and no job goes looking.
+     * <p>Per quattordici generazioni questa è stata una costante alzata a mano — {@code "g14"} — con
+     * un test che ricordava di alzarla. <b>Ed è stata dimenticata lo stesso</b>, almeno due volte,
+     * e la seconda l'ha riferita l'atleta: <i>«lo vedo sempre uguale»</i>, su una correzione che era
+     * live da ore. Un passo umano difeso da un promemoria è un passo umano: il promemoria è la prova
+     * che il passo non doveva esserci.
      *
-     * <p><b>Raise it when the prompts change, and only then.</b> Not on a whim: every athlete's
-     * cards are rewritten, and a rewrite is a completion. Not with a timestamp or a build number
-     * either, which would rewrite everything on every deploy and turn a deliberate act into a tax.
+     * <p>Adesso la generazione <b>è</b> il prompt, ridotto a otto cifre. Cambi una parola nelle
+     * istruzioni e l'impronta cambia da sola, nello stesso commit, senza che nessuno debba
+     * ricordarsi niente; non cambi le parole e non cambia, quindi un refactoring, una rinomina o un
+     * commento non fanno riscrivere niente a nessuno.
      *
-     * <ul>
-     *   <li>{@code g1} — the fingerprint as it was, with no generation in it.
-     *   <li>{@code g2} — 2026-09-03. Local time and the (TODAY)/(N days ago) markers reached every
-     *       prompt ({@link AthleteMoment}), the nutrition card started being told what training was
-     *       actually done, exercise notes reached every card, and note ageing began putting a
-     *       question in front of an old constraint. Four changes to what the coach knows, none of
-     *       which moved a single fact — so the sentences on file were all written by a coach that
-     *       no longer exists.
-     *   <li>{@code g3} — 2026-09-09. La scheda del carico ha adesso gli esercizi davvero contenuti
-     *       in una seduta di palestra invece del solo nome della scheda ({@code appendWhatWasLifted}
-     *       - il coach chiamava "corpo inferiore" una scheda full body, e non aveva modo di sapere
-     *       altro), l'istruzione di aprire con un consiglio concreto quando ce n'e' uno, e la regola
-     *       di leggere la seduta di ieri dentro l'allenamento di oggi. Nessuna di queste muove un
-     *       fatto, quindi senza alzare la generazione le frasi gia' scritte sarebbero rimaste
-     *       perfettamente combacianti e il coach nuovo non avrebbe mai parlato.
-     *   <li>{@code g4} — 2026-09-09, poche ore dopo g3, perche' g3 non aveva funzionato. Gli
-     *       esercizi erano finiti nella scheda dell'ultima seduta e non nel contesto condiviso, e
-     *       l'abbinamento fra attivita' e seduta confrontava istanti invece dell'id: non combaciava
-     *       mai. Adesso li leggono tutte le schede, la lettura dei giorni intorno guarda anche
-     *       avanti (una gara sabato cambia il mercoledi'), e la frase sotto l'anello torna a
-     *       commentare la settimana invece di ridursi a un ordine.
-     *   <li>{@code g5} — 2026-09-09, terza volta nello stesso giorno. Le prime due non erano mai
-     *       arrivate al prompt: la prima nella scheda sbagliata, la seconda con un aggancio che
-     *       falliva in silenzio. Adesso le sedute si chiedono al servizio delle sedute, e
-     *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
-     *   <li>{@code g6}&ndash;{@code g12} — 2026-09-11/12. Sette scatti in due giorni, ciascuno
-     *       raccontato per esteso in {@code docs/DECISIONS.md} invece che qui: il passo dato e non
-     *       ricavato, i totali della settimana da non risommare, la settimana prossima separata da
-     *       questa, la profondita' del consiglio, le due fonti, la settimana che non e' un debito.
-     *       Elencarli uno per uno qui avrebbe duplicato il registro delle decisioni, che e' il posto
-     *       dove quella storia si legge intera.
-     *   <li>{@code g13} — 2026-09-13. Le date segnate entrano nel prompt
-     *       ({@code appendTheDatesTheyMarked}), con il verso del tempo scritto in lettere. Il coach
-     *       aveva parlato della <i>"gara di 5 km in arrivo"</i> il giorno <b>dopo</b> la gara,
-     *       leggendo una nota che diceva "oggi". Nessun fatto si muove per chi non ha segnato
-     *       niente, quindi senza alzare la generazione le frasi gia' scritte sarebbero rimaste
-     *       combacianti e chi una data l'ha segnata non avrebbe visto cambiare nulla.
-     *   <li>{@code g14} — 2026-09-15. Ogni seduta programmata dice adesso <b>com'è finita</b>
-     *       ({@code appendPlannedLine}: fatta, saltata, ancora aperta) e il blocco di oggi si chiude
-     *       dicendo che non resta niente da fare quando non resta niente da fare.
-     *       <p><b>Ed è stata alzata al secondo tentativo, che è la ragione per cui vale la pena
-     *       raccontarla.</b> La correzione era andata in produzione senza toccare questa costante, e
-     *       l'atleta ha riferito <i>"lo vedo sempre uguale"</i>: giustamente, perché niente nei suoi
-     *       fatti si era mosso dopo il rilascio, quindi l'impronta combaciava e la frase restituita
-     *       era quella scritta ore prima <b>contro il prompt vecchio</b>.
-     *       <p>La regola, che era già scritta due voci più su e non è stata seguita: <b>un cambiamento
-     *       al testo del prompt non si vede finché non cambia l'impronta.</b> L'impronta copre i
-     *       fatti dell'atleta, e il prompt non è un fatto dell'atleta — questa costante è l'unica
-     *       cosa che lo rappresenta. Chi cambia una parola qui dentro la alza, sempre, o ha scritto
-     *       una correzione che nessuno vedrà finché non si allena.
-     * </ul>
+     * <p><b>Costa quanto costava</b>, che era la condizione: si calcola una volta all'avvio, non
+     * entra nel prompt (zero token), e provoca esattamente le stesse riscritture di una
+     * generazione alzata a mano — una per casella per atleta che apre la dashboard, e solo dopo un
+     * rilascio che ha davvero cambiato le istruzioni. Non legge l'atleta né l'orologio: se lo
+     * facesse riscriverebbe a ogni visita, ed è la cosa che il test guarda per prima.
+     *
+     * <p><b>Copre le istruzioni, non tutto.</b> {@code COMMENT_RULES} è il prompt di sistema e
+     * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto: sono i due testi che
+     * dicono al modello come rispondere. Il tono, che è dell'atleta e non del codice, resta fuori —
+     * come prima di questo cambiamento.
      */
-    private static final String ADVICE_GENERATION = "g14";
+    private static final String PROMPT_FINGERPRINT =
+            "p" + shortDigest(COMMENT_RULES + JUDGE_BY_EXERCISES);
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -632,7 +594,7 @@ public class DashboardCommentService {
         // un allenamento, cioe' spesso tutto il giorno. Tre fasce e non l'ora esatta: la pagina
         // paga ogni riscrittura, e un consiglio legato al minuto verrebbe riscritto a ogni visita.
         //
-        String shared = ADVICE_GENERATION + "-" + summaryFacts + "-" + plannedFacts
+        String shared = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
         if (box != DashboardBox.PLANS) {

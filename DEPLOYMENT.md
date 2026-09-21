@@ -771,6 +771,19 @@ Strava imports currently store activity summaries; this integration does not pro
 
 ---
 
+## 9ter. The coach's advice rewrites itself once after a prompt change
+
+The dashboard advice is stored in `dashboard_comments` and keyed, among other things, by a
+fingerprint of the prompt text (`PROMPT_FINGERPRINT`). A deploy that changes the coach's
+instructions changes that fingerprint, so every stored sentence stops matching and is rewritten —
+**one model call per box per athlete, and only for athletes who open the dashboard.** Five boxes, so
+an active athlete costs five completions once, then nothing until their own facts move.
+
+Nothing to do about it; it is the intended effect and the same cost the old hand-raised constant
+had. It is written down because the shape of the spend after such a deploy is a burst and not a
+leak, and `AiMetrics` will show it. A deploy that does *not* touch the prompt text costs nothing:
+renames, refactors and comments leave the fingerprint where it was.
+
 ## 9bis. Native health pilot (Apple Salute / Health Connect)
 
 `HEALTH_SYNC_ENABLED` defaults to `false`. Enable it only on staging after the Java and native CI

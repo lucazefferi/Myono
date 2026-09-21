@@ -253,16 +253,16 @@ class ScheduleFingerprintTest {
                 + digest("none") + "-" + digest("") + "-" + stretch;
     }
 
-    /** La costante {@code ADVICE_GENERATION} del servizio, letta dal servizio. */
+    /** L'impronta del prompt, letta dal servizio: non piu' una costante, un calcolo. */
     private static String generation() {
         try {
             java.lang.reflect.Field field =
-                    DashboardCommentService.class.getDeclaredField("ADVICE_GENERATION");
+                    DashboardCommentService.class.getDeclaredField("PROMPT_FINGERPRINT");
             field.setAccessible(true);
             return (String) field.get(null);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(
-                    "ADVICE_GENERATION must stay in DashboardCommentService", e);
+                    "PROMPT_FINGERPRINT must stay in DashboardCommentService", e);
         }
     }
 

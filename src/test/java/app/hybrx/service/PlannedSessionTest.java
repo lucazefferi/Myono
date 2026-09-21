@@ -304,9 +304,9 @@ class PlannedSessionTest {
                 .as("and folded into the shared half, before the per-box branch, so no box "
                         + "can be left out of it")
                 .contains("+ \"-\" + summaryFacts + \"-\" + plannedFacts")
-                .as("behind the generation of coach that wrote it, so raising that retires every"
-                        + " sentence the previous prompts produced")
-                .contains("String shared = ADVICE_GENERATION")
+                .as("behind the fingerprint of the prompt that wrote it, so rewording the coach"
+                        + " retires every sentence the previous one produced")
+                .contains("String shared = PROMPT_FINGERPRINT")
                 .as("beside the two that were added with it: a note the athlete wrote and the third"
                         + " of the day, which make a morning's sentence stale just as surely as a"
                         + " session landing does")

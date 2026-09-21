@@ -489,14 +489,24 @@ these came in with one merge: "nineteen destinations in the drawer", which faile
 glow", which failed on two new controls that are accent-filled exactly like the first. The rule there
 was never "one": it is that **the glow belongs to the fill**, and that is what the test asserts now.
 
-**A change to the coach's prompt is invisible until `ADVICE_GENERATION` is raised.** The advice is
-cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked dates. The
-prompt is not one of those facts, so a reworded block reaches only the people who train after the
-deploy; everyone else keeps the sentence written against the old prompt, for days. Reported as "lo
-vedo sempre uguale" about a fix that had been live for hours. The rule was already written in the
-constant's own javadoc and was skipped anyway, so it is now mechanical:
-`ThePromptAndItsGenerationTest` fingerprints the class's string literals — comments and renames do
-not move it, a reworded sentence does — and fails asking for both the bump and the new fingerprint.
+**A change to the coach's prompt used to be invisible until somebody bumped a constant.** The
+advice is cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked
+dates. The prompt is not one of those facts, so a reworded block reached only the people who trained
+after the deploy; everyone else kept the sentence written against the old prompt, for days. Reported
+as "lo vedo sempre uguale" about a fix that had been live for hours.
+
+For fourteen generations the answer was `ADVICE_GENERATION = "g14"`, raised by hand, with a test to
+remind you. It was forgotten anyway, twice — **a manual step defended by a reminder is still a
+manual step, and the reminder is the proof it should not exist.** The generation is now the prompt
+itself: `PROMPT_FINGERPRINT` is eight hex digits of `COMMENT_RULES + JUDGE_BY_EXERCISES`, computed
+once at start-up. Reword an instruction and the key moves in the same commit; rename a method or
+write a comment and nothing moves, so nobody's advice is rewritten for nothing.
+
+The thing to protect now is the other direction: **the fingerprint must not depend on anything that
+moves.** A date or an athlete id in there and every dashboard visit finds a key that does not match,
+rewrites all five boxes, and the defect is a bill rather than a wrong sentence — invisible on
+screen. `ThePromptDecidesItsOwnGenerationTest` asserts the shape `^p[0-9a-f]{8}$` for exactly that
+reason, and that the value is derived from the two texts rather than written down.
 
 **Two migrations with the same number and nothing boots at all.** Not a wrong table: Flyway refuses
 to start — *"Found more than one migration with version 85"* — so the deploy comes up dead and

@@ -12553,3 +12553,54 @@ bottone morto. Il sideload serve a provare **il contenitore**, che è una cosa p
 Il gate iOS vero resta aperto e la sua condizione non cambia: il lettore del sonno HealthKit l'ha
 visto solo un compilatore, e per chiuderlo servono un iPhone **e** il Developer Program, non l'uno
 senza l'altro.
+
+## 2026-09-21 — La generazione del consiglio è il prompt, non un numero da ricordarsi
+
+*«Ma a cosa mi serve se tanto lo posso fare soltanto da codice?»* → *«Ma è così necessario?»* →
+*«Sì, fallo automatico, l'importante è che non incida sui costi.»*
+
+**La domanda era giusta, e una delle obiezioni era fondata a metà.** «Al deploy la cache si
+invalida comunque» sarebbe vero se fosse una cache in memoria: non lo è. I consigli stanno in
+`dashboard_comments`, una tabella, perché il consiglio è dell'atleta e deve essere lo stesso
+stamattina sul telefono e stasera dal browser — non può cambiare perché il container si è
+riavviato. Una cosa che sopravvive ai riavvii per scelta ha bisogno di un modo esplicito per dire
+«questa è vecchia».
+
+**Quel modo era un numero alzato a mano**, `ADVICE_GENERATION = "g14"`, difeso da un test che
+ricordava di alzarlo. È stato dimenticato lo stesso, almeno due volte, e la seconda l'ha riferita
+l'atleta: *«lo vedo sempre uguale»*, su una correzione live da ore. **Un passo umano difeso da un
+promemoria resta un passo umano, e il promemoria è la prova che il passo non doveva esserci.** È la
+stessa forma di difetto che questo progetto ha già chiuso altrove rendendo meccanico ciò che era
+scritto.
+
+Adesso la generazione **è** il prompt: otto cifre di `COMMENT_RULES + JUDGE_BY_EXERCISES`, calcolate
+una volta all'avvio. Cambi una parola nelle istruzioni e la chiave si muove nello stesso commit;
+rinomini un metodo o scrivi un commento e non si muove niente, quindi a nessuno viene riscritto un
+consiglio per nulla.
+
+**La condizione posta era «non deve incidere sui costi», e il rischio è l'opposto di quello che
+sembra.** L'impronta non entra nel prompt, quindi zero token, e provoca le stesse riscritture di una
+generazione alzata a mano — una per casella per atleta che apre la dashboard, dopo un rilascio che
+ha davvero cambiato le istruzioni. Il pericolo vero è che ci finisca dentro qualcosa che **si
+muove**: una data, un id dell'atleta, un numero casuale. Allora ogni visita troverebbe una chiave
+diversa da quella salvata e riscriverebbe tutte e cinque le caselle — cinque chiamate per apertura,
+contro un tetto di venticinque interazioni al giorno. Sarebbe una bolletta, non una frase sbagliata,
+e guardando lo schermo non si vedrebbe niente. Per questo il test asserisce la forma `^p[0-9a-f]{8}$`
+prima ancora del resto, ed è la prova che ho visto fallire per prima mettendoci dentro una
+`LocalDate.now()`.
+
+**Cosa copre e cosa no.** `COMMENT_RULES` è il prompt di sistema e `JUDGE_BY_EXERCISES` è la regola
+che viaggia dentro al contesto: sono i due testi che dicono al modello *come* rispondere. Il tono
+resta fuori, perché è una scelta dell'atleta e non del codice — **ed è un buco che c'era già**: oggi
+cambiare tono non fa riscrivere il consiglio. Scritto qui invece che sistemato in silenzio, perché
+non è quello che era stato chiesto.
+
+**Tre prove hanno dovuto seguire, e una è stata tolta.** `ThePromptAndItsGenerationTest` è sparito
+con la costante che sorvegliava: non aveva più niente da ricordare. `ScheduleFingerprintTest` e
+`PlannedSessionTest` leggono il nome nuovo. E in `ThePaceIsGivenNotDerivedTest` è caduto il
+controllo «la generazione è almeno g12, altrimenti le frasi con il 5:11 dentro tornano buone»: al
+suo posto c'è il commento che spiega **dove è andata a finire la garanzia**, perché una prova tolta
+in silenzio è una regola che scompare. Con l'impronta calcolata dal testo, una frase scritta contro
+il prompt che ricavava il passo porta per costruzione un'impronta diversa, e l'unico modo di farla
+tornare valida è rimettere quel testo — cioè annullare la correzione che le altre due asserzioni di
+quella classe sorvegliano.
