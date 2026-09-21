@@ -207,25 +207,24 @@ class TheLoadTrendOpensFromTheCardTest {
      * Il segno dell'andamento accanto alla voce: verde su, rosso giù, blu fermo.
      *
      * <p><i>"Metti delle piccole icone se il trend è positivo o negativo o stabile. Icona verde,
-     * rossa o blu."</i> È la risposta breve alla domanda a cui il foglio risponde per esteso, e
-     * dice se vale la pena aprirlo.
+     * rossa o blu."</i> E poi: <i>"anzi per quelle stabili non metterei nessuna icona"</i>. Quindi
+     * due segni, e la riga parla solo quando ha qualcosa da dire.
      *
      * <p>Reso e non letto, e per una ragione precisa: il nome dell'icona è un'espressione dentro a
-     * un {@code th:replace} proprio per <b>non</b> avere tre {@code th:if} sullo stesso tag —
-     * sullo stesso tag l'inclusione pesa 100 e la condizione 300, quindi uscirebbero tutte e tre
+     * un {@code th:replace} proprio per <b>non</b> avere due {@code th:if} sullo stesso tag —
+     * sullo stesso tag l'inclusione pesa 100 e la condizione 300, quindi uscirebbero tutte e due
      * le icone una dopo l'altra e niente andrebbe in rosso. Solo rendendo si vede.
      *
      * <p>Il colore non è asserito qui perché non sta nel markup: sta nella classe, ed è il foglio
      * di stile a decidere. Qui si asserisce la classe, che è la cosa che il markup promette.
      */
     @Test
-    @DisplayName("l'andamento ha il suo segno: salita, discesa, fermo")
+    @DisplayName("l'andamento ha il suo segno: salita e discesa")
     void theEntryCarriesTheDirection() {
         record Caso(String verso, String classe, String tratto, String etichetta) { }
         List<Caso> casi = List.of(
                 new Caso("60", "is-up", "M6 11l6-6 6 6", "carichi in salita"),
-                new Caso("80", "is-down", "M18 13l-6 6-6-6", "carichi in discesa"),
-                new Caso("70", "is-steady", "M13 6l6 6-6 6", "carichi fermi"));
+                new Caso("80", "is-down", "M18 13l-6 6-6-6", "carichi in discesa"));
 
         for (Caso caso : casi) {
             // Prima seduta variabile, seconda sempre a 70: sale, scende o resta.
@@ -245,18 +244,34 @@ class TheLoadTrendOpensFromTheCardTest {
                     .as("%s: con il suo nome per chi non lo vede", caso.classe())
                     .contains(caso.etichetta());
             assertThat(voce.split("<svg", -1).length - 1)
-                    .as("%s: un'icona sola - con tre th:if sullo stesso tag ne uscirebbero tre",
+                    .as("%s: un'icona sola - con due th:if sullo stesso tag ne uscirebbero due",
                             caso.classe())
                     .isEqualTo(1);
         }
     }
 
-    /** E dove un andamento non c'è ancora, nessun segno: l'assenza significa già quello. */
+    /**
+     * Nessun segno dove non c'è niente da segnalare, e sono due casi.
+     *
+     * <p>Il carico fermo — <i>"anzi per quelle stabili non metterei nessuna icona"</i> — e
+     * l'esercizio che non ha ancora due sedute. <b>La conseguenza è voluta e va detta:</b> i due
+     * casi diventano la stessa assenza, e a distinguerli è il foglio che si apre. La riga risponde
+     * a una domanda sola, «c'è un cambiamento da guardare?», e a quella l'assenza risponde bene.
+     */
     @Test
-    @DisplayName("senza andamento la voce non porta nessun segno")
-    void noDirectionWithoutATrend() {
+    @DisplayName("nessun segno con il carico fermo, e nessuno senza andamento")
+    void noSignWhenThereIsNothingToSignal() {
+        LoadTrendView fermo = LoadTrendView.fromMoments("Panca piana", List.of(
+                new LoadTrendView.Moment(LocalDate.of(2026, 9, 1).atTime(18, 0),
+                        new BigDecimal("70"), "8"),
+                new LoadTrendView.Moment(LocalDate.of(2026, 9, 8).atTime(18, 0),
+                        new BigDecimal("70"), "8")));
+
+        assertThat(dentroLaVoce(cardCon(fermo)))
+                .as("il carico non e' cambiato: la riga resta pulita")
+                .doesNotContain("trend-badge");
         assertThat(dentroLaVoce(card(false)))
-                .as("un segno qui direbbe «fermo» a chi ha una seduta sola")
+                .as("e senza due sedute non c'e' niente da riassumere")
                 .doesNotContain("trend-badge");
     }
 

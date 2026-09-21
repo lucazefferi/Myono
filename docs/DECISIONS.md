@@ -12400,21 +12400,25 @@ esattamente il caso che il raggruppamento per giorno non sapeva contare.
 In base al trend.»* Sta nella riga «TREND CARICHI», fra la parola e la freccia: è la risposta breve
 alla domanda a cui il foglio risponde per esteso, e dice se vale la pena aprirlo.
 
-**Tre stati e non due.** Senza il fermo, «fermo» sarebbe l'assenza di icona — e un'assenza non si
-distingue da un dato che non è ancora arrivato, che è il caso di ogni esercizio con una seduta sola.
-Lì l'assenza significa già quello, e una cosa sola non può rispondere a due domande. Il segno del
-fermo è una freccia orizzontale e non un trattino, perché in questo foglio il trattino significa
-«niente» mentre qui la risposta c'è ed è «sei lì».
+**Due segni e non tre, ed è un cambio di idea dentro alla stessa giornata.** Il primo giro ne aveva
+tre — verde, rosso e un blu per il carico fermo — e l'argomento era che senza il terzo «fermo»
+sarebbe stato l'assenza di icona, indistinguibile da «non ci sono ancora due sedute». Respinto:
+*«anzi per quelle stabili non metterei nessuna icona»*. Quindi il segno compare **solo dove c'è un
+cambiamento da guardare**, e la riga resta pulita quando non è successo niente.
 
-**Il blu è un colore suo, non `--accent-2`.** Quello segue il tema dell'accento e su «arancione»
-diventa giallo, cioè un terzo stato che cambia colore da un atleta all'altro — e per giunta verso
-l'ambra, che in questo foglio è già il gradino fra verde e rosso. `--steady` è dichiarato accanto a
-`--ok`, `--warn` e `--danger`, con il suo gemello più scuro per il tema chiaro: un colore semantico
-che vive in un solo punto del foglio è un colore che il prossimo reinventa leggermente diverso.
+**La conseguenza è voluta e va scritta**, perché è la stessa cosa che l'argomento di prima diceva di
+evitare: il carico fermo e l'esercizio con una seduta sola diventano la stessa assenza, e a
+distinguerli è il foglio che si apre. La riga adesso risponde a una domanda sola — «c'è un
+cambiamento da guardare?» — e a quella l'assenza risponde bene. Il blu (`--steady`) è stato tolto
+con l'icona: un token semantico che non colora più niente è un colore che il prossimo trova e
+reinventa leggermente diverso.
 
-**Il nome dell'icona è un'espressione dentro al `th:replace`, e non tre `th:if`.** Sullo stesso tag
-l'inclusione pesa 100 e la condizione 300: con tre `th:if` uscirebbero tutte e tre le icone, una
-dopo l'altra, e non andrebbe in rosso niente. È la trappola in cima a `CLAUDE.md`, ed è anche il
+**Il nome dell'icona è un'espressione dentro al `th:replace`, e non due `th:if`.** Sullo stesso tag
+l'inclusione pesa 100 e la condizione 300: con due `th:if` uscirebbero tutte e due le icone, una
+dopo l'altra, e non andrebbe in rosso niente. E la condizione che decide *se* il segno esiste sta
+nel frammento e non nei tre punti che lo chiamano: tre condizioni uguali scritte in tre posti sono
+tre condizioni che prima o poi divergono — è la stessa ragione per cui il taglio della finestra è
+finito in un posto solo due commit fa. È la trappola in cima a `CLAUDE.md`, ed è anche il
 motivo per cui il test *rende* invece di leggere il markup — e conta gli `<svg>` dentro alla voce,
 che è l'asserzione che quella trappola la vede.
 
@@ -12424,8 +12428,8 @@ quattro handler e **nessun template le leggeva**: da quando la miniatura è stat
 tre le schermate che hanno la voce — tracker, scheda in lettura, costruttore — perché le tre pagine
 non possono dire cose diverse sullo stesso esercizio.
 
-Reso e guardato, in tutti e due i temi: freccia su verde, giù rossa, orizzontale blu. `display:
-block` sull'svg, altrimenti la scatola di riga tiene lo spazio dei discendenti che non ci sono e il
+Reso e guardato, in tutti e due i temi e anche con la riga senza segno: freccia su verde, giù
+rossa, e niente dove il carico non si è mosso. `display: block` sull'svg, altrimenti la scatola di riga tiene lo spazio dei discendenti che non ci sono e il
 flex centra quella invece dell'icona — su una riga alta 44 si vede.
 
 ## 2026-09-21 — L'icona condividi è sempre colorata, e la regola che lo dice vince davvero

@@ -919,17 +919,12 @@
                              + ${exercise.id()} + '/trend'}"
                 hx-target="#trend-slot" hx-swap="innerHTML">
             <span class="microlbl" th:text="#{trend.open}">Load trend</span>
-            <!--/* Il segno dell'andamento, se ce n'e' uno: verde in salita, rosso in discesa,
-                 blu fermo. Assente dove l'esercizio non ha ancora due sedute - li' non c'e' un
-                 andamento da riassumere, e la voce resta comunque perche' e' il foglio a dire
-                 cosa manca.
-
-                 Due th:block annidati e non un th:if sullo stesso tag del th:replace: 100 contro
-                 300, l'inclusione vince e la condizione non decide niente. */-->
+            <!--/* Il segno dell'andamento, se c'e' un cambiamento da segnalare: verde in
+                 salita, rosso in discesa, niente se il carico e' fermo o se l'esercizio non ha
+                 ancora due sedute. A decidere e' il frammento, che e' l'unico posto in cui quella
+                 condizione e' scritta. */-->
             <th:block th:with="andamento=${trends?.get(exercise.id())}">
-                <th:block th:if="${andamento != null}">
-                    <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
-                </th:block>
+                <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
             </th:block>
             <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
         </button>

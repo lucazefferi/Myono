@@ -476,8 +476,9 @@ informativo senza vendor lock-in.
   > vista che costruisce. **Due sedute dello stesso giorno portano anche l'ora** («21 set, 18:00»),
   > perché due righe con la stessa data si leggerebbero come una ripetizione; su giorni distinti
   > l'etichetta resta la sola data. **La voce che apre il foglio porta il verso dell'andamento**:
-  > freccia verde in salita, rossa in discesa, orizzontale blu se il carico è fermo, e nessun segno
-  > dove un andamento non c'è ancora — lì l'assenza significa già «non ci sono abbastanza sedute».
+  > freccia verde in salita, rossa in discesa, e **nessun segno** dove il carico è fermo o dove non
+  > ci sono ancora due sedute. I due casi sono deliberatamente la stessa assenza: la riga risponde a
+  > «c'è un cambiamento da guardare?», e a distinguerli è il foglio che si apre.
 
 - **[v1.5] (2026-09-25) «Termina allenamento» ed «elimina» sono fissi sopra la barra rapida**
   mentre la seduta è aperta, e non più in fondo alla pagina: *"è possibile bloccare questi due tasti

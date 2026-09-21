@@ -254,17 +254,17 @@
     </svg>
 
     <!--/*
-      I tre segni di un andamento: salito, sceso, fermo.
+      I due segni di un andamento: salito e sceso.
 
-      Tre e non due: senza il terzo, «fermo» sarebbe l'assenza di icona, e un'assenza non si
-      distingue da un dato che non e' arrivato. Le due frecce sono la stessa di 'raise' ribaltata -
-      stesso spessore e stessa lunghezza, perche' due segni che significano il contrario l'uno
-      dell'altro devono pesare uguale, altrimenti uno dei due sembra piu' importante.
+      Due e non tre. Ce n'era un terzo per il carico fermo - una freccia orizzontale - e non c'e'
+      piu': *"anzi per quelle stabili non metterei nessuna icona"*. Il segno compare dove c'e'
+      qualcosa da dire, e dove non e' cambiato niente la riga resta pulita.
 
-      Il fermo e' una freccia orizzontale e non un trattino: il trattino in questo foglio significa
-      «niente», e qui la risposta c'e' ed e' «sei li'».
+      Sono la stessa freccia di 'raise', una ribaltata: stesso spessore e stessa lunghezza, perche'
+      due segni che significano il contrario l'uno dell'altro devono pesare uguale, altrimenti uno
+      dei due sembra piu' importante.
 
-      Geometria e non un ricalco: frecce e linee si disegnano, e la regola sul non scrivere a mano i
+      Geometria e non un ricalco: le frecce si disegnano, e la regola sul non scrivere a mano i
       numeri di un <path> guardando una figura vale per le sagome.
     */-->
     <svg th:case="'trend-up'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -277,12 +277,6 @@
          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 5v14"/>
         <path d="M18 13l-6 6-6-6"/>
-    </svg>
-
-    <svg th:case="'trend-steady'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 12h14"/>
-        <path d="M13 6l6 6-6 6"/>
     </svg>
 
     <!--/*

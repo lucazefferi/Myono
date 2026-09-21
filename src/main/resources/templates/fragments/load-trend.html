@@ -94,27 +94,30 @@
   ---------- il segno dell'andamento, accanto alla voce ----------
 
   "Metti delle piccole icone se il trend e' positivo o negativo o stabile. Icona verde, rossa o
-  blu." Sta nella riga che apre il foglio, fra la parola e la freccia: e' la riposta breve alla
-  domanda che il foglio risponde per esteso, e dice se vale la pena aprirlo.
+  blu. In base al trend." Poi: *"anzi per quelle stabili non metterei nessuna icona"*.
 
-  TRE STATI E NON DUE. Senza il fermo, "fermo" sarebbe l'assenza di icona - e un'assenza non si
-  distingue da un dato che non e' ancora arrivato, che e' il caso di ogni esercizio con una seduta
-  sola. Qui l'assenza significa gia' quello, e una cosa sola non puo' rispondere a due domande.
+  QUINDI DUE SEGNI E NON TRE. Il segno compare dove c'e' qualcosa da dire - il carico e' salito, il
+  carico e' sceso - e dove non e' cambiato niente la riga resta pulita. La conseguenza e' voluta e
+  va scritta: "fermo" e "non ci sono ancora due sedute" diventano la stessa assenza, e a
+  distinguerle e' il foglio che si apre, non la riga. La riga risponde a una domanda sola: c'e' un
+  cambiamento da guardare?
 
-  IL NOME DELL'ICONA E' UN'ESPRESSIONE, non tre blocchi con un th:if. Sullo stesso tag th:replace
-  pesa 100 e th:if 300: la condizione non deciderebbe niente e le tre icone uscirebbero tutte e
-  tre, una dopo l'altra, senza che niente vada in rosso. E' la trappola in cima a CLAUDE.md, ed e'
-  il motivo per cui qui non c'e' nessun th:if.
+  La condizione sta qui e non nei tre punti che chiamano: chi chiama passa quello che ha - anche
+  niente - e questo decide se c'e' un segno. Tre condizioni uguali scritte in tre posti sono tre
+  condizioni che prima o poi divergono.
+
+  IL NOME DELL'ICONA E' UN'ESPRESSIONE, non due blocchi con un th:if. Sullo stesso tag th:replace
+  pesa 100 e th:if 300: la condizione non deciderebbe niente e le due icone uscirebbero tutte e
+  due, una dopo l'altra, senza che vada in rosso niente. E' la trappola in cima a CLAUDE.md.
 
   Il colore lo mette la classe sul contenitore: nessuna icona di questo progetto ne porta uno
   addosso, ereditano currentColor e chi le ospita decide.
 */-->
 <span th:fragment="badge(andamento)" class="trend-badge" role="img"
-      th:classappend="${andamento.isUp()} ? 'is-up' : (${andamento.isDown()} ? 'is-down' : 'is-steady')"
-      th:attr="aria-label=${andamento.isUp()} ? #{trend.dir.up}
-                          : (${andamento.isDown()} ? #{trend.dir.down} : #{trend.dir.steady})">
-    <span th:replace="~{fragments/icons :: icon(${andamento.isUp()} ? 'trend-up'
-                        : (${andamento.isDown()} ? 'trend-down' : 'trend-steady'))}"></span>
+      th:if="${andamento != null and (andamento.isUp() or andamento.isDown())}"
+      th:classappend="${andamento.isUp()} ? 'is-up' : 'is-down'"
+      th:attr="aria-label=${andamento.isUp()} ? #{trend.dir.up} : #{trend.dir.down}">
+    <span th:replace="~{fragments/icons :: icon(${andamento.isUp()} ? 'trend-up' : 'trend-down')}"></span>
 </span>
 
 <!--/* Niente da mostrare: la scritta che apre il foglio compare solo dove un andamento c'e', quindi
