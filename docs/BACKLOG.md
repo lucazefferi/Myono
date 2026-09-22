@@ -407,37 +407,55 @@ privato, che è già stato pagato una volta.
 Tutte e due passano da `AiBudgetGuard`. Una funzione che chiama il modello e non ci passa è un
 buco, non un'ottimizzazione.
 
-**S6 — Anelli e livelli.** Dipende da S1 e S2. Tre commit, e tre logiche da correggere prima di
-scrivere una riga:
+**S6 — Due anelli, non tre.** Dipende da S1 e S2. *Ipotesi del 22/09, accettata con tre
+correzioni.*
 
-1. l'anello di aderenza **non si accende prima di due settimane**, e lo dice («si accende fra 9
-   giorni»); *aderenza* sono le sedute **risolte** (fatte, o spostate con un motivo) contro quelle
-   abbandonate — se conta solo «fatte», punisce l'atleta per gli spostamenti che il coach stesso ha
-   proposto;
-2. l'anello della condizione atletica: **sale e scende**, è la forma di adesso;
-3. i livelli: **un cricchetto, non scendono mai**. «Si sale al 100% della performance attuale» è
-   circolare — se il bersaglio è quello che fai adesso, sei sempre al 100%. Serve un indice
-   normalizzato e delle fasce: si sale quando il miglior indice su 30 giorni supera la fascia dopo.
+Sopra la home vanno **due** anelli — non tre:
 
-E quando l'anello arriva, **il verdetto della settimana in home o sparisce o diventa la frase che
-spiega l'anello.** Non tutti e due.
+1. **Condizione**, come si comporta oggi: sale e scende, è la forma di adesso;
+2. **Prestazione**, e per ora **solo il livello**, stimato da quello che l'atleta dichiara in
+   onboarding secondo le tabelle note delle discipline.
+
+L'**aderenza alla settimana non diventa un terzo anello**: diventa l'anello della tile *«questa
+settimana»* che esiste già — percentuale dentro, e sotto restano i contatori per disciplina («0 / 3
+Corsa», «e altre 3») esattamente come stanno. Non è una carta nuova, è un anello dietro a
+`.tile-value` in `fragments/readiness-hero.html`: la tile **è già** quel dato
+(`summary.weekPercent()`, con `isAgainstPlan()` che decide il denominatore e lo dichiara).
+
+**Correzione 1 — il livello si stima da una prestazione, non da un volume.** Oggi
+`DisciplineChoice` porta `weeklyKm` e `weeklySessions`: quanto ti alleni, non quanto vai forte.
+Cinquanta chilometri a settimana non dicono se li corri a 4:30 o a 6:30, quindi da lì un livello
+**non si ricava**. Perché S6 sia possibile, **S1 deve chiedere almeno una prestazione per
+disciplina** — un tempo recente su una distanza nota, un carico su uno o due fondamentali. È un
+vincolo su S1, e va saputo prima di costruirla, non dopo.
+
+**Correzione 2 — un livello dichiarato non è un livello dimostrato, e si dice.** Le tabelle
+(fasce di passo per distanza, carichi relativi al peso, tempi Hyrox) sono un **dizionario in
+Java**: deterministico, verificabile, e soprattutto non chiesto al modello — è la regola che qui è
+già costata un difetto («non far derivare un numero al modello»). Ma il numero che esce è una
+**stima di ciò che l'atleta ha detto**, e va etichettata così finché non c'è una misura. Il
+cricchetto — *il livello non scende mai* — vale sul **dimostrato**: parte dalla prima prestazione
+misurata. Quello dichiarato resta provvisorio e **può scendere una volta**, quando i dati veri lo
+smentiscono. Senza questa distinzione, chi dichiara 4:00/km e poi non scende mai sotto 5:30 si
+tiene una bugia inchiodata sulla home per sempre, e il cricchetto la protegge.
+
+**Correzione 3 — l'anello dell'aderenza deve distinguere «non ancora dovuto» da «saltato».**
+La schermata da cui nasce l'ipotesi è un **lunedì mattina, settimana 1 di 13**, e dice `0%`: è
+vero, e non è una colpa. Oggi è un numero piccolo in un angolo; dentro a un anello diventa la cosa
+più grande della home, cioè un rimprovero alle 10:32 di lunedì. Servono **due archi** — quello
+pieno per le sedute fatte, uno più spento per quelle già dovute e non fatte — così un anello vuoto
+di lunedì legge «la settimana deve ancora cominciare» e non «sei a zero». È anche l'unica cosa che
+l'anello aggiunge a una percentuale: *in ritardo* contro *in orario*, che il numero piatto non sa
+dire. E resta la regola di prima: **non si accende prima di due settimane**, e lo dice («si accende
+fra 9 giorni»).
+
+**E una cosa da guardare prima di disegnare.** Due anelli in cima spingono giù *«Hybrx dice»*, che
+oggi è la prima cosa della home. È lo spazio più caro dell'applicazione: la scelta va fatta
+guardandola resa su un telefono, non decisa qui.
 
 **S7 — Contatori beta.** Aggregati pseudonimi con un tetto, non una traccia per persona; «per cosa
 lo usano» si ricava da `AppSection`, che esiste. Serve una voce nell'informativa, quindi non è una
 sessione di solo codice.
-
-### Fuori dalle sessioni, e non per dimenticanza
-
-- **Maschere con miglioramento AI: bloccato, e non dal codice.** *«Payments and subscriptions are
-  placeholders. They must not be presented as working»* — una leva Pro non si può usare come leva
-  di conversione finché l'abbonamento non esiste. E mandare la foto dell'atleta a un terzo
-  fornitore è un trattamento nuovo: consenso esplicito, informativa, e la foto resta «letta e
-  buttata». **Aprire una sessione su questa voce costa quanto una che consegna, e finisce in "non
-  si può".**
-- **Mappa GPS: rimandata di un trimestre.** Oggi le coordinate non si salvano affatto
-  (`TelemetryMetric` ha FC, passo, potenza, cadenza, quota, distanza — non lat/lon). Da un mese di
-  corse si ricava dove abita l'atleta: serve una regola di conservazione, un consenso separato e la
-  certezza che non raggiunga mai il modello. Spesa alta, leva bassa.
 
 ### Cosa sposta, invece di affiancare
 
@@ -449,3 +467,72 @@ casino, ripete le stesse cose»*. Stessa regola per il rimescolamento adattivo, 
 **Se non si fa questa divisione.** Si lavora a voci sparse, ogni sessione ricarica un'area diversa
 e paga il contesto da capo, e le due migrazioni della S2 finiscono in rami diversi con lo stesso
 numero — che è l'unico difetto di questa lista capace di lasciare il deploy morto.
+
+---
+
+## 7. Promemoria — tutto quello che resta, in una tabella
+
+**Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
+da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra.
+
+| | Sessione | Voci | Dipende da | Stato |
+|---|---|---|---|---|
+| **S1** | L'onboarding, dall'inizio alla fine | bottone scheda palestra *(difetto)* · profilo atleta · scheda palestra N giorni + split · *«tue considerazioni»* come frammento | — | **in corso** |
+| **S2** | Le fondamenta dei dati | tabella prestazioni · ora e durata sulla gara + avviso risultato · record calcolati | — | da fare |
+| **S3** | Il piano, senza modello | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
+| **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
+| **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3) | S3, S4 | da fare |
+| **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
+| **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
+
+E fuori da ogni sessione, ferme per una ragione che non è il codice:
+
+| | Voce | Perché è ferma | Si sblocca quando |
+|---|---|---|---|
+| **7.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
+| **7.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+
+### Le due voci ferme, per esteso
+
+Non sono state dimenticate e non sono state scartate, e stanno qui sotto e non in mezzo al piano
+perché una voce ferma in mezzo a un piano di lavoro viene letta come "prossima" ogni volta che
+qualcuno riapre il file.
+
+Nessuna delle due va aperta come sessione finché la sua condizione non cambia. **Una sessione che
+finisce in "non si può" costa quanto una che consegna.**
+
+### 7.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
+
+**Cosa sarebbe.** Le maschere da condividere esistono; l'aggiunta è un miglioramento
+dell'immagine fatto dal modello, offerto come funzione Pro.
+
+**Perché è ferma, e non dipende da noi.** Due cose, tutte e due fuori dal codice:
+
+- *«Payments and subscriptions are placeholders. They must not be presented as working»* — è una
+  regola scritta del progetto. Finché l'abbonamento non esiste davvero, una leva Pro non si può
+  usare come leva di conversione: sarebbe una funzione presentata come disponibile quando non lo è.
+- Mandare la foto di un atleta a un fornitore terzo è un **trattamento nuovo**: serve un consenso
+  esplicito e separato, una voce nell'informativa, e la foto deve restare «letta e buttata» come
+  ogni altra qui dentro. È un secondo fornitore, quindi anche un **secondo tetto di spesa**, non
+  lo stesso.
+
+**Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
+fornitore. Prima di allora, niente codice.
+
+### 7.2 Mappa del percorso GPS — *rimandata di un trimestre*
+
+**Cosa sarebbe.** La traccia di una corsa disegnata sulla mappa, nel dettaglio dell'attività.
+
+**Perché è ferma.** Oggi le coordinate **non si salvano affatto**: `TelemetryMetric` porta
+frequenza cardiaca, passo, potenza, cadenza, quota e distanza — non latitudine e longitudine.
+Quindi non è "disegnare un dato che abbiamo", è cominciare a conservarne uno nuovo.
+
+E quel dato è **il più sensibile dell'applicazione**: da un mese di corse si ricava dove abita
+l'atleta, a che ora esce e quando la casa è vuota. Prima del codice servono una regola di
+conservazione, un consenso separato, e la certezza che non raggiunga mai il modello.
+
+**Perché proprio ultima.** Spesa alta — conservazione, consenso, informativa, una mappa che la CSP
+stretta non lascia prendere da una CDN — e leva bassa: nessuno si iscrive per la mappa.
+
+**Si sblocca quando:** qualcuno decide che vale quel prezzo. Non prima.
