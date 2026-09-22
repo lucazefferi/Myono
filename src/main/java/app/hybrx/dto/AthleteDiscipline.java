@@ -41,33 +41,44 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
      * <p>Tutte facoltative. Un atleta che non sa il proprio massimale il giorno dell'iscrizione non
      * e' un atleta con un massimale di zero.
      *
-     * @param yearsTraining    da quanti anni si allena in questa disciplina
-     * @param paceSecondsPerKm il passo che dichiara di tenere, in secondi al chilometro
-     * @param bestSquatKg      massimale di squat, solo per la forza
-     * @param bestBenchKg      massimale di panca piana, solo per la forza
+     * @param yearsTraining da quanti anni si allena in questa disciplina
+     * @param paceOneKm     il passo sul chilometro secco, in secondi. E' quello che chiunque corra
+     *     sa piu' o meno dire, quindi e' la domanda principale
+     * @param paceFiveKm    il passo sui cinque chilometri, in secondi. Lo sa chi l'ha misurato:
+     *     facoltativo dichiarato, e la distanza fra i due dice se e' veloce o resistente
+     * @param bestSquatKg   massimale di squat, solo per la forza
+     * @param bestBenchKg   massimale di panca piana, solo per la forza
      */
-    public record Level(Integer yearsTraining, Integer paceSecondsPerKm,
+    public record Level(Integer yearsTraining, Integer paceOneKm, Integer paceFiveKm,
             BigDecimal bestSquatKg, BigDecimal bestBenchKg) {
 
         /** Chi non ha risposto. Non e' zero: e' che non lo sappiamo. */
-        public static final Level NOTHING_DECLARED = new Level(null, null, null, null);
+        public static final Level NOTHING_DECLARED = new Level(null, null, null, null, null);
 
         /** Vero quando c'e' almeno una risposta da cui si possa stimare qualcosa. */
         public boolean saysAnything() {
-            return yearsTraining != null || paceSecondsPerKm != null
+            return yearsTraining != null || paceOneKm != null || paceFiveKm != null
                     || bestSquatKg != null || bestBenchKg != null;
         }
 
         /**
-         * Il passo come lo si scrive, {@code 5:30}, o null.
+         * Un passo come lo si scrive, {@code 5:30}, o null.
          *
          * <p>Qui e non nel template: un'operazione su minuti e secondi scritta in una vista e' un
          * calcolo che vive nella vista, e questo progetto ha gia' pagato per averne fatti fare uno
          * al modello.
          */
-        public String paceAsWritten() {
-            return paceSecondsPerKm == null ? null
-                    : paceSecondsPerKm / 60 + ":" + String.format("%02d", paceSecondsPerKm % 60);
+        public static String asWritten(Integer seconds) {
+            return seconds == null ? null
+                    : seconds / 60 + ":" + String.format("%02d", seconds % 60);
+        }
+
+        public String oneKmAsWritten() {
+            return asWritten(paceOneKm);
+        }
+
+        public String fiveKmAsWritten() {
+            return asWritten(paceFiveKm);
         }
     }
 

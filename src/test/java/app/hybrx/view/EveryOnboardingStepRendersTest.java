@@ -91,7 +91,10 @@ class EveryOnboardingStepRendersTest {
                         .as("le divisioni si disegnano, e la prima è quella che non sceglie")
                         .contains("Decidi tu, Hybrx")
                         .contains("Spinta / trazione / gambe")
-                        .contains("name=\"days\"");
+                        .contains("name=\"days\"")
+                        .as("e che tipo di scheda vuole ottenere, che è un'altra domanda")
+                        .contains("Mettere massa")
+                        .contains("name=\"focus\"");
             }
             if (step == OnboardingStep.SPORTS) {
                 // Il banco passava un modulo vuoto, quindi l'elenco delle discipline non si
@@ -101,7 +104,11 @@ class EveryOnboardingStepRendersTest {
                         .as("le discipline si disegnano, e con loro i campi del livello")
                         .contains("discipline-pick")
                         .contains("discipline-level")
-                        .contains("5:15")
+                        .as("il titolo che rende il livello una sezione invece di due caselle")
+                        .contains("Il tuo livello")
+                        .as("i due passi, che sono due domande diverse")
+                        .contains("3:40")
+                        .contains("4:15")
                         .contains("110");
             }
 
@@ -211,16 +218,17 @@ class EveryOnboardingStepRendersTest {
         model.put("gymWriteAvailable", true);
         model.put("gymWriteDays", 3);
         model.put("gymSplits", app.hybrx.model.GymSplit.values());
+        model.put("gymFocuses", app.hybrx.model.GymFocus.values());
         model.put("gymMostDays", 6);
         model.put("goalTextMax", 500);
         model.put("bodyForm", ProfileForm.from(profile));
         model.put("goalsForm", GoalsForm.of(List.of(), new java.math.BigDecimal("74"), List.of(
                 new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING,
                         new BigDecimal("35"), 4, null,
-                        new app.hybrx.dto.AthleteDiscipline.Level(6, 315, null, null)),
+                        new app.hybrx.dto.AthleteDiscipline.Level(6, 220, 255, null, null)),
                 new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.STRENGTH,
                         null, 3, null,
-                        new app.hybrx.dto.AthleteDiscipline.Level(2, null,
+                        new app.hybrx.dto.AthleteDiscipline.Level(2, null, null,
                                 new BigDecimal("110"), new BigDecimal("80"))))));
         model.put("sexes", Sex.values());
         model.put("lifestyles", Lifestyle.values());

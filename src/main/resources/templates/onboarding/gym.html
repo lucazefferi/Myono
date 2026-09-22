@@ -105,6 +105,20 @@
                         <label class="discipline-unit" for="gymSplit"
                                th:text="#{onboarding.gym.split}">how to split it</label>
                     </span>
+                    <!--/* A cosa serve la scheda, che e' una domanda DIVERSA da come sono divisi
+                         i giorni: quattro giorni sopra/sotto per mettere massa e quattro giorni
+                         sopra/sotto per tornare in forma hanno la stessa forma e non le stesse
+                         ripetizioni ne' gli stessi recuperi - i due numeri che l'atleta non si
+                         corregge da solo dopo. Mancava, ed e' stato riferito: "dove chiedere che
+                         tipo di scheda vuole ottenere". */-->
+                    <span class="discipline-target">
+                        <select id="gymFocus" name="focus">
+                            <option th:each="choice : ${gymFocuses}" th:value="${choice.id()}"
+                                    th:text="#{'gym.focus.' + ${choice.id()}}">Coach decides</option>
+                        </select>
+                        <label class="discipline-unit" for="gymFocus"
+                               th:text="#{onboarding.gym.focus}">what you want from it</label>
+                    </span>
                 </div>
 
                 <button class="btn btn-primary btn-block" type="submit"

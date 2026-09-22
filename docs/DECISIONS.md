@@ -14260,3 +14260,76 @@ passava un `GoalsForm` vuoto, quindi **l'elenco delle discipline non si disegnav
 prova era verde su una schermata senza niente dentro. Idem per le divisioni di palestra, dove il
 `<select>` usciva senza una sola opzione. Un banco che non può vedere il guasto non è una conferma:
 adesso semina discipline vere con un livello dentro, e controlla che i campi e le opzioni escano.
+
+---
+
+## 2026-09-22 — Le tre domande che c'erano e non si vedevano, e una INSERT che non tornava
+
+*«Non vedo dove chiedere passo su km secco, passo di 5km (facoltativo), dove chiedere che tipo di
+scheda vuole ottenere, e una sezione dove chiede da quanto si allena alle due discipline e i
+massimali.»*
+
+Aveva ragione su tutte e tre, e su una in un modo che vale la pena scrivere.
+
+### Il passo sono due numeri, non uno
+
+`V96` aveva una colonna sola, chiamata *«il passo che tieni di solito»* — e **quella domanda non ha
+una risposta**: il passo che tieni dipende da quanto corri. Un 3:40 sul chilometro secco e un 3:40
+sui cinque chilometri sono due atleti diversi, e la distanza fra i due numeri è esattamente ciò che
+dice se uno è veloce o se è resistente. Con un numero solo si può collocare l'atleta su una
+tabella; con due si può capire su **quale** tabella collocarlo.
+
+`V97` rinomina la colonna in `pace_1k_s_km` e ne aggiunge una per i cinque. La `V96` è applicata in
+produzione e non si tocca — le migrazioni applicate sono immutabili — quindi il nome che dice la
+verità arriva da una migrazione nuova.
+
+Il km secco è la domanda principale perché chiunque corra sa più o meno a che passo fa un
+chilometro tirato; i cinque li sa chi li ha misurati, e la schermata lo dice — *«passo sui 5 km (se
+lo sai)»* — invece di lasciarlo capire dal fatto che si può saltare.
+
+### «Che tipo di scheda» è una domanda diversa da «come dividerla»
+
+`GymSplit` dice **come** spartire i giorni, `GymFocus` dice **a cosa serve** la scheda, e si
+leggevano come una sola cosa perché ce n'era una sola. Quattro giorni sopra/sotto per mettere massa
+e quattro giorni sopra/sotto per rientrare dopo una pausa hanno la stessa *forma* e non gli stessi
+esercizi, non le stesse ripetizioni e non gli stessi recuperi.
+
+È la domanda che sposta di più **ripetizioni e recuperi**, cioè i due numeri che l'atleta non si
+corregge da solo dopo: il nome di un esercizio si cambia in due secondi, uno schema di serie
+sbagliato si tiene per dodici settimane.
+
+### Una domanda che non si vede è una domanda che non è stata fatta
+
+Gli anni, il passo e i massimali **c'erano già**, appesi in coda ai bersagli settimanali — e si
+leggevano come «altri due numeri», cioè non si leggevano. Adesso sono una sezione con un titolo
+suo, *«Il tuo livello — corsa»*, staccata dalla riga della disciplina da un filo.
+
+Vale come regola: un campo aggiunto alla fine di una fila di campi esistenti eredita il loro peso
+visivo, che è «un dettaglio di quello sopra». Se è una domanda nuova, deve sembrare una domanda
+nuova.
+
+### E una INSERT con dieci colonne e nove segnaposto
+
+Aggiungendo le due colonne del passo: dieci nomi, nove `?`, dieci argomenti. **Il compilatore non
+lo vede** — è una stringa. **La suite non lo vede** — tutto ciò che apre un database è
+`@RequiresDocker` e si salta dove Docker non c'è. Lo vede l'atleta, la prima volta che salva, sotto
+forma di una schermata che non salva niente. Il diff sembrava a posto, e lo sembra sempre: le tre
+liste stanno su righe diverse e nessuno le conta a mano.
+
+`EveryInsertCountsItsPlaceholdersTest` le conta. Due cose imparate scrivendolo, e sono entrambe
+sulla prova e non sul codice:
+
+- **La prima versione contava i `?` e si fermava alla prima parentesi annidata**, quindi dichiarava
+  rotte due `INSERT` sane: una che usa parametri con il nome (`:userId`) e una che fra i valori ha
+  `now()` e due costanti. Quello che deve tornare non sono i segnaposto: sono i **valori**, comunque
+  siano scritti, contati alle virgole di primo livello.
+- **La seconda versione era verde su tutto perché saltava ogni `INSERT`**: un indice sbagliato di
+  uno faceva cominciare la ricerca del `VALUES` *sulla* parentesi chiusa invece che dopo. È
+  esattamente il modo in cui un controllo che sorveglia un'assenza fallisce aperto — nessun rosso,
+  nessun sospetto. Adesso il numero di confronti fatti è a sua volta un'asserzione.
+
+### E una regola scritta due volte
+
+`.discipline-level` è finita definita in due punti, e la seconda vinceva **solo per le dichiarazioni
+che ripeteva**: avrebbe tolto il `display: flex` senza dirlo. `StylesheetClashTest` l'ha presa prima
+del rendering — è il caso per cui esiste.

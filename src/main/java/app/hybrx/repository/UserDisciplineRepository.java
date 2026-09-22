@@ -35,7 +35,7 @@ public class UserDisciplineRepository {
     public List<AthleteDiscipline> findFor(UUID userId) {
         return jdbc.query("""
                 SELECT discipline, weekly_km, weekly_sessions, same_day_as,
-                       years_training, typical_pace_s_km, best_squat_kg, best_bench_kg
+                       years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg
                 FROM user_disciplines
                 WHERE user_id = ?
                 """, this::map, userId).stream()
@@ -100,12 +100,12 @@ public class UserDisciplineRepository {
             jdbc.update("""
                     INSERT INTO user_disciplines
                         (user_id, discipline, weekly_km, weekly_sessions, same_day_as,
-                         years_training, typical_pace_s_km, best_squat_kg, best_bench_kg)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, userId, discipline.sport().id(),
                     discipline.weeklyKm(), discipline.weeklySessions(),
                     partner == null ? null : partner.id(),
-                    level.yearsTraining(), level.paceSecondsPerKm(),
+                    level.yearsTraining(), level.paceOneKm(), level.paceFiveKm(),
                     level.bestSquatKg(), level.bestBenchKg());
         }
     }
@@ -222,7 +222,8 @@ public class UserDisciplineRepository {
                 partner == null ? null : SportType.normalize(partner),
                 new AthleteDiscipline.Level(
                         rs.getObject("years_training", Integer.class),
-                        rs.getObject("typical_pace_s_km", Integer.class),
+                        rs.getObject("pace_1k_s_km", Integer.class),
+                        rs.getObject("pace_5k_s_km", Integer.class),
                         rs.getBigDecimal("best_squat_kg"),
                         rs.getBigDecimal("best_bench_kg")));
     }

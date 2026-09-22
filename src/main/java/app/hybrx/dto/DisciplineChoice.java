@@ -54,8 +54,19 @@ public class DisciplineChoice {
     @Max(value = 80, message = "{validation.yearsTraining.range}")
     private Integer yearsTraining;
 
-    /** Come si scrive un passo: {@code 5:30}. Convertito in secondi qui, mai nel template. */
-    private String pace;
+    /**
+     * Il passo sul chilometro secco, come si scrive: {@code 4:05}. In secondi qui, mai nel
+     * template.
+     *
+     * <p>Due passi e non uno, perche' <i>"il passo che tieni di solito"</i> non ha una risposta: il
+     * passo che si tiene dipende da quanto si corre. Un 3:40 sul chilometro e un 3:40 sui cinque
+     * sono due atleti diversi, e la distanza fra i due numeri e' esattamente cio' che dice se uno
+     * e' veloce o se e' resistente.
+     */
+    private String paceOneKm;
+
+    /** Il passo sui cinque chilometri. Lo sa chi l'ha misurato: facoltativo dichiarato. */
+    private String paceFiveKm;
 
     private String bestSquatKg;
 
@@ -103,7 +114,8 @@ public class DisciplineChoice {
     private AthleteDiscipline.Level level(SportType type) {
         return new AthleteDiscipline.Level(
                 yearsTraining,
-                type.isDistanceBased() ? paceInSeconds() : null,
+                type.isDistanceBased() ? paceInSeconds(paceOneKm) : null,
+                type.isDistanceBased() ? paceInSeconds(paceFiveKm) : null,
                 type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,
                 type == SportType.STRENGTH ? decimal(bestBenchKg, 400) : null);
     }
@@ -114,12 +126,12 @@ public class DisciplineChoice {
      * <p>Illeggibile vuol dire "non l'ha detto", non "e' un errore": un campo facoltativo battuto
      * a meta' non puo' rifiutare una schermata che l'atleta ha per il resto compilato.
      */
-    Integer paceInSeconds() {
-        if (pace == null || pace.isBlank()) {
+    static Integer paceInSeconds(String typed) {
+        if (typed == null || typed.isBlank()) {
             return null;
         }
         java.util.regex.Matcher written =
-                java.util.regex.Pattern.compile("^\\s*(\\d{1,2})[:.'](\\d{1,2})\\s*$").matcher(pace);
+                java.util.regex.Pattern.compile("^\\s*(\\d{1,2})[:.'](\\d{1,2})\\s*$").matcher(typed);
         if (!written.matches()) {
             return null;
         }
@@ -156,12 +168,20 @@ public class DisciplineChoice {
         this.yearsTraining = yearsTraining;
     }
 
-    public String getPace() {
-        return pace;
+    public String getPaceOneKm() {
+        return paceOneKm;
     }
 
-    public void setPace(String pace) {
-        this.pace = pace;
+    public void setPaceOneKm(String paceOneKm) {
+        this.paceOneKm = paceOneKm;
+    }
+
+    public String getPaceFiveKm() {
+        return paceFiveKm;
+    }
+
+    public void setPaceFiveKm(String paceFiveKm) {
+        this.paceFiveKm = paceFiveKm;
     }
 
     public String getBestSquatKg() {

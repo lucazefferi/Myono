@@ -34,27 +34,28 @@ class WhatTheAthleteSaysAboutTheirLevelTest {
     @Test
     @DisplayName("il passo si scrive 5:30 e si tiene in secondi")
     void paceIsReadAsMinutesAndSeconds() {
-        assertThat(running("5:30").level().paceSecondsPerKm()).isEqualTo(330);
-        assertThat(running("4:05").level().paceSecondsPerKm()).isEqualTo(245);
+        assertThat(running("5:30").level().paceOneKm()).isEqualTo(330);
+        assertThat(running("4:05").level().paceOneKm()).isEqualTo(245);
         // Come lo si batte davvero: con l'apostrofo, con il punto, con uno spazio intorno.
-        assertThat(running("4'05").level().paceSecondsPerKm()).isEqualTo(245);
-        assertThat(running("4.05").level().paceSecondsPerKm()).isEqualTo(245);
-        assertThat(running(" 5:30 ").level().paceSecondsPerKm()).isEqualTo(330);
+        assertThat(running("4'05").level().paceOneKm()).isEqualTo(245);
+        assertThat(running("4.05").level().paceOneKm()).isEqualTo(245);
+        assertThat(running(" 5:30 ").level().paceOneKm()).isEqualTo(330);
     }
 
     @Test
     @DisplayName("e torna a schermo come lo si è scritto, con lo zero davanti ai secondi")
     void paceComesBackTheWayItIsWritten() {
-        assertThat(running("4:05").level().paceAsWritten()).isEqualTo("4:05");
-        assertThat(running("5:30").level().paceAsWritten()).isEqualTo("5:30");
-        assertThat(AthleteDiscipline.Level.NOTHING_DECLARED.paceAsWritten()).isNull();
+        assertThat(running("4:05").level().oneKmAsWritten()).isEqualTo("4:05");
+        assertThat(running("5:30").level().oneKmAsWritten()).isEqualTo("5:30");
+        assertThat(AthleteDiscipline.Level.NOTHING_DECLARED.oneKmAsWritten()).isNull();
+        assertThat(AthleteDiscipline.Level.NOTHING_DECLARED.fiveKmAsWritten()).isNull();
     }
 
     @Test
     @DisplayName("un passo illeggibile o impossibile è un passo non dichiarato, non un errore")
     void anUnreadablePaceIsSilence() {
         for (String typed : new String[] {"5:", "cinque e mezzo", "", "   ", "1:30", "20:00", "99"}) {
-            assertThat(running(typed).level().paceSecondsPerKm())
+            assertThat(running(typed).level().paceOneKm())
                     .as("«" + typed + "» non è un passo, e non deve rifiutare la schermata")
                     .isNull();
         }
@@ -67,13 +68,13 @@ class WhatTheAthleteSaysAboutTheirLevelTest {
         gym.setSelected(true);
         gym.setBestSquatKg("110");
         gym.setBestBenchKg("82,5");
-        gym.setPace("5:30");
+        gym.setPaceOneKm("5:30");
 
         AthleteDiscipline.Level level = gym.toDiscipline().level();
         assertThat(level.bestSquatKg()).isEqualByComparingTo("110.0");
         // La virgola come la batte chi scrive in italiano.
         assertThat(level.bestBenchKg()).isEqualByComparingTo("82.5");
-        assertThat(level.paceSecondsPerKm())
+        assertThat(level.paceOneKm())
                 .as("una seduta di palestra non ha un passo")
                 .isNull();
 
@@ -106,15 +107,36 @@ class WhatTheAthleteSaysAboutTheirLevelTest {
 
         assertThat(bare.toDiscipline().level().saysAnything()).isFalse();
         assertThat(bare.toDiscipline().level().yearsTraining()).isNull();
-        assertThat(new AthleteDiscipline.Level(0, null, null, null).saysAnything())
+        assertThat(new AthleteDiscipline.Level(0, null, null, null, null).saysAnything())
                 .as("zero anni è una risposta: è «ho cominciato adesso»")
                 .isTrue();
+    }
+
+    @Test
+    @DisplayName("il km secco e i cinque chilometri sono due domande, e viaggiano separate")
+    void theTwoPacesAreTwoQuestions() {
+        DisciplineChoice row = new DisciplineChoice(SportType.RUNNING);
+        row.setSelected(true);
+        row.setPaceOneKm("3:40");
+        row.setPaceFiveKm("4:15");
+
+        AthleteDiscipline.Level level = row.toDiscipline().level();
+        assertThat(level.paceOneKm()).isEqualTo(220);
+        assertThat(level.paceFiveKm()).isEqualTo(255);
+
+        // Il km secco senza i cinque e' il caso normale: lo sanno tutti, l'altro lo sa chi l'ha
+        // misurato.
+        DisciplineChoice onlyOne = new DisciplineChoice(SportType.RUNNING);
+        onlyOne.setSelected(true);
+        onlyOne.setPaceOneKm("3:40");
+        assertThat(onlyOne.toDiscipline().level().paceFiveKm()).isNull();
+        assertThat(onlyOne.toDiscipline().level().saysAnything()).isTrue();
     }
 
     private static AthleteDiscipline running(String pace) {
         DisciplineChoice row = new DisciplineChoice(SportType.RUNNING);
         row.setSelected(true);
-        row.setPace(pace);
+        row.setPaceOneKm(pace);
         return row.toDiscipline();
     }
 }

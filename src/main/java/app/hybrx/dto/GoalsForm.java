@@ -71,7 +71,8 @@ public class GoalsForm {
                 // cancellerebbe: e' la stessa perdita silenziosa che gli abbinamenti hanno gia'
                 // avuto una volta - nessuna schermata direbbe che e' successo.
                 row.setYearsTraining(stored.level().yearsTraining());
-                row.setPace(stored.level().paceAsWritten());
+                row.setPaceOneKm(stored.level().oneKmAsWritten());
+                row.setPaceFiveKm(stored.level().fiveKmAsWritten());
                 row.setBestSquatKg(text(stored.level().bestSquatKg()));
                 row.setBestBenchKg(text(stored.level().bestBenchKg()));
             }

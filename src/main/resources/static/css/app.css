@@ -14979,15 +14979,25 @@ button.session-share {
   line-height: inherit;
 }
 
-/* ---------- il livello dichiarato, sotto ai bersagli della disciplina ----------
-   Una riga sua che va a capo da sola: su un telefono stretto "anni", "passo" e i due massimali non
-   ci stanno affiancati, e un `wrap` costa meno di una media query che qualcuno dovra' mantenere.
-   Piu' spenta dei bersagli perche' e' facoltativa, e si deve leggere come un'aggiunta. */
+/* ---------- il livello dichiarato, come sezione della disciplina ----------
+   Va a capo da solo: su un telefono stretto "anni", i due passi e i due massimali non ci stanno
+   affiancati, e un `wrap` costa meno di una media query che qualcuno dovra' mantenere. Piu' spento
+   dei bersagli perche' e' facoltativo, e si deve leggere come un'aggiunta.
+
+   E con un titolo sopra e uno stacco sotto alla riga della disciplina: appesi in coda ai bersagli
+   questi campi si leggevano come "altri due numeri", cioe' non si leggevano - riferito come "non
+   vedo dove chiedere". Una domanda che non si vede e' una domanda che non e' stata fatta.
+
+   UN BLOCCO SOLO, e non due: erano due, ed e' esattamente la regola che vince solo per le
+   dichiarazioni che ripete - la seconda avrebbe tolto il flex senza dirlo. L'ha presa
+   StylesheetClashTest. */
 .discipline-level {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
-  margin-top: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   opacity: .82;
 }
 .discipline-level .discipline-target { margin: 0; }
@@ -15032,3 +15042,16 @@ button.session-share {
 /* <details> non distanzia i figli con gap - il contenuto sta in una scatola anonima - quindi
    l'aria la mette il margine del primo elemento dentro. */
 .your-take-text { margin-top: 12px; }
+
+/* Il titolo prende la riga per se': e' un figlio del flex, quindi senza `flex: 1 0 100%` si
+   metterebbe in fila con i campi invece che sopra. */
+.discipline-level-head {
+  flex: 1 0 100%;
+  margin: 0 0 8px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}

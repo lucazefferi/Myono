@@ -22,6 +22,7 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 import app.hybrx.model.AthleteGoal;
+import app.hybrx.model.GymFocus;
 import app.hybrx.model.GymSplit;
 import app.hybrx.model.SportType;
 
@@ -137,7 +138,12 @@ public class GymPlanWriter {
 
     /** La stessa, con la divisione che l'atleta ha scelto. */
     public Written write(UUID userId, UUID intoPlan, int days, GymSplit split) {
-        Draft draft = draft(userId, days, split);
+        return write(userId, intoPlan, days, split, GymFocus.COACH_DECIDES);
+    }
+
+    /** La stessa, con anche il tipo di scheda che vuole ottenere. */
+    public Written write(UUID userId, UUID intoPlan, int days, GymSplit split, GymFocus focus) {
+        Draft draft = draft(userId, days, split, focus);
         return draft.failed() ? Written.problem(draft.errorKey())
                 : store(userId, intoPlan, draft.days());
     }
@@ -155,6 +161,11 @@ public class GymPlanWriter {
 
     /** La stessa, con la divisione che l'atleta ha scelto. */
     public Draft draft(UUID userId, int days, GymSplit split) {
+        return draft(userId, days, split, GymFocus.COACH_DECIDES);
+    }
+
+    /** La stessa, con anche il tipo di scheda. */
+    public Draft draft(UUID userId, int days, GymSplit split, GymFocus focus) {
         int wanted = Math.max(1, Math.min(MOST_DAYS, days));
         // Prima di ogni altra cosa, e non dentro al prompt: una divisione che i giorni non
         // reggono non e' quella divisione, e chiederla al modello vuol dire farsi inventare
@@ -191,7 +202,7 @@ public class GymPlanWriter {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                     .system(language.instructionFor(userId) + instructions(wanted))
-                    .user(contextFor(userId, wanted, asked))
+                    .user(contextFor(userId, wanted, asked, focus))
                     .call()
                     .chatResponse();
 
@@ -313,7 +324,7 @@ public class GymPlanWriter {
     }
 
     /** What the coach needs to know about this athlete to write them a schedule. */
-    private String contextFor(UUID userId, int days, GymSplit split) {
+    private String contextFor(UUID userId, int days, GymSplit split, GymFocus focus) {
         StringBuilder text = new StringBuilder();
         AthleteProfile profile = users.getProfile(userId);
 
@@ -344,6 +355,13 @@ public class GymPlanWriter {
         // gambe sono due schede diverse a parita' di tutto il resto.
         if (split != null && split.instruction() != null) {
             text.append("HOW THEY WANT THE DAYS SPLIT: ").append(split.instruction()).append('\n');
+        }
+        // A cosa serve la scheda, che e' una domanda diversa da come sono divisi i giorni: quattro
+        // giorni sopra/sotto per mettere massa e quattro giorni sopra/sotto per tornare in forma
+        // hanno la stessa forma e non le stesse ripetizioni ne' gli stessi recuperi - i due numeri
+        // che l'atleta non si corregge da solo dopo.
+        if (focus != null && focus.instruction() != null) {
+            text.append("WHAT THEY WANT FROM IT: ").append(focus.instruction()).append('\n');
         }
 
         List<AthleteGoal> goals = users.getGoals(userId);
