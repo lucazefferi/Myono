@@ -565,7 +565,28 @@
          th:id="'session-exercise-' + ${exercise.id()}">
         <summary class="card-top session-exercise-head">
             <h3 class="session-exercise-name">
-                <span th:text="${exercise.exerciseName()}">Panca piana</span>
+                <!--/* IL NOME E IL SEGNO SONO UN PEZZO SOLO. Questa testata e' un contenitore
+                     flessibile che manda a capo, quindi due figli separati sono due righe appena il
+                     nome e' lungo: misurato, il segno finiva da solo su una terza riga sotto a
+                     "Distensioni sopra la testa con manubri", 76 pixel di testata invece di 24. Qui
+                     dentro invece il testo scorre come testo, e lo spazio unificatore (&#160;)
+                     tiene il segno attaccato all'ultima parola. */-->
+                <span class="session-exercise-title"><span
+                      th:text="${exercise.exerciseName()}">Panca piana</span><th:block
+                      th:if="${exercise.allSetsDone()}"><span aria-hidden="true">&#160;</span><!--/*
+                     TUTTE LE SERIE SPUNTATE: "quando ho spuntato tutte le serie deve esserci
+                     un'icona vicino al nome esercizio per far capire fatto". Con le carte chiuse -
+                     e in esecuzione lo sono tutte tranne quella su cui si sta lavorando - del nome
+                     non si vede altro, e un esercizio finito era identico a uno nemmeno cominciato.
+
+                     E' LA STESSA SPUNTA che si preme sulle righe, nel colore dell'accento e senza
+                     niente dietro: il segno che dice "fatto" sull'esercizio e' quello che si e'
+                     premuto sulle serie, non un secondo simbolo da imparare.
+
+                     La carta intera si fa rimpiazzare a ogni spunta (#session-exercise-<id>),
+                     quindi il segno compare da se' alla serie che chiude l'esercizio. */--><span
+                      class="session-done-badge"><span aria-hidden="true">&#10003;</span><span
+                      class="sr-only" th:text="#{session.exercise.done}">Esercizio completato</span></span></th:block></span>
                 <!--/* Il segno che il coach ha alzato il carico qui, e solo qui: braccio piu' un
                      "+". Resta finche' l'aumento resta, confermato o ancora da confermare; sparisce
                      solo se l'atleta tiene il carico precedente, perche' allora nessun aumento e'

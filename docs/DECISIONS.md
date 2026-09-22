@@ -15577,3 +15577,35 @@ spaziatura fra le lettere dell'occhiello da .85 a .2, il passo fra le tre colonn
 banco che misura il font sbagliato dà numeri che sembrano giusti. Con Jost, a 390 pixel «Panca
 inclinata manubri» ci sta intero (140 su 146 disponibili); a 360, e per i nomi lunghi, si taglia con
 i puntini, che è la regola di questa famiglia: **il nome intero è sulla carta due dita più su**.
+
+---
+
+## 2026-09-22 — Un esercizio finito lo dice accanto al proprio nome
+
+*«Quando ho spuntato tutte le serie deve esserci un'icona vicino al nome esercizio per far capire
+fatto.»*
+
+**Con le carte chiuse, di un esercizio si vede il nome e basta.** In esecuzione sono chiuse tutte
+tranne quella su cui si sta lavorando — è la ragione per cui si chiudono — e finito o nemmeno
+cominciato erano identici: per saperlo bisognava aprire. Su una scheda da otto esercizi vuol dire
+aprirne sette per ritrovare quello a cui si era rimasti.
+
+**È la stessa spunta delle righe**, nell'accento e senza niente dietro: la regola dei segni dice mai
+un bollo pieno, perché accanto a una parola un cerchio pieno pesa più della parola. Il segno che
+dice «fatto» sull'esercizio è quello che si è premuto sulle serie, non un secondo simbolo da
+imparare. La carta si fa rimpiazzare intera a ogni spunta, quindi compare da sé sulla serie che
+chiude l'esercizio.
+
+**«Tutte spuntate» su nessuna serie è falso**, e il metodo lo dice: `allMatch` su una lista vuota
+risponde `true`, e il segno sarebbe finito accanto a un esercizio che di serie non ne ha. È il caso
+che la prova controlla per primo, ed è anche l'unico che una scansione del sorgente non potrebbe
+nemmeno formulare.
+
+**E il segno è finito su una riga tutta sua**, la prima volta. La testata è un contenitore
+flessibile che manda a capo, quindi nome e segno scritti come due figli sono due righe appena il
+nome è lungo: misurato, 76 pixel di testata invece di 24 su «Distensioni sopra la testa con
+manubri», con la spunta sola sotto al titolo. Adesso sono **un pezzo solo** — dentro a quel pezzo il
+testo scorre come testo — e uno **spazio unificatore** tiene il segno attaccato all'ultima parola.
+Lo stacco lo fa quello spazio e non un margine, perché un margine non impedisce l'a capo. È la
+stessa trappola che questo file già conosce: *«+138,5 KG» accanto a un nome lungo manda il titolo su
+due righe comunque*.

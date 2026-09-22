@@ -10862,6 +10862,30 @@ body.is-dragging-session * {
   dell'autore come le altre e perde contro il display:flex qui sotto. Senza questa riga la pillola
   e' sullo schermo dal primo istante, con "1:30" fermo dentro.
 */
+/*
+  ---------- "fatto", accanto al nome dell'esercizio ----------
+
+  "Quando ho spuntato tutte le serie deve esserci un'icona vicino al nome esercizio per far capire
+  fatto." In esecuzione le carte sono chiuse tranne quella su cui si sta lavorando, quindi di un
+  esercizio si vede il nome e basta: finito e non cominciato erano identici.
+
+  E' LA STESSA SPUNTA delle righe, nell'accento e senza niente dietro - la regola dei segni: mai un
+  bollo pieno, perche' accanto a una parola un cerchio pieno pesa piu' della parola. Il segno che
+  dice "fatto" sull'esercizio e' quello che si e' premuto sulle serie, non un secondo simbolo.
+
+  display: inline-block e una linea di base sua: dentro a un <h3> un segno alto quanto il testo
+  alza la riga di due pixel e il titolo balla quando compare.
+*/
+.session-done-badge {
+  display: inline-block;
+  /* Nessun margine a sinistra: lo stacco lo fa lo spazio unificatore nel markup, che e' anche cio'
+     che impedisce al segno di andare a capo da solo sotto a un nome lungo. */
+  color: var(--accent-text);
+  font-size: 20px;
+  line-height: 1;
+  vertical-align: -1px;
+}
+
 .rest-timer {
   position: fixed;
   left: 50%;
@@ -12959,6 +12983,11 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 
    h3.session-exercise-name e non .session-exercise-name: `.card h3` e' classe+elemento, quindi
    batte una classe secca e i suoi 17px restavano. Stessa trappola gia' pagata due volte oggi. */
+/* Il nome e il segno "fatto" sono un pezzo solo dentro alla testata flessibile: separati sono due
+   figli, e due figli con flex-wrap sono due righe appena il nome e' lungo. min-width: 0 perche' la
+   base auto di un elemento flessibile e' la larghezza del contenuto, e un nome lungo spingerebbe
+   fuori il segno della piega. */
+.session-exercise-title { min-width: 0; }
 h3.session-exercise-name {
   display: flex;
   align-items: center;

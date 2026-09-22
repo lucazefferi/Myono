@@ -48,6 +48,21 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
         return sets.stream().filter(WorkoutSetLogView::completed).toList();
     }
 
+    /**
+     * Tutte le serie spuntate: è il segno accanto al nome che dice «questo è fatto».
+     *
+     * <p><i>«Quando ho spuntato tutte le serie deve esserci un'icona vicino al nome esercizio per
+     * far capire fatto.»</i> Con le carte chiuse - e in esecuzione lo sono tutte tranne quella su
+     * cui si sta lavorando - l'unica cosa che si vede di un esercizio è il suo nome, e non c'era
+     * nulla che distinguesse quello finito da quello nemmeno cominciato.
+     *
+     * <p>Un esercizio senza serie non è fatto: sarebbe vero per definizione su una lista vuota, e
+     * un segno di conferma su qualcosa che non esiste è la forma peggiore di questa risposta.
+     */
+    public boolean allSetsDone() {
+        return !sets.isEmpty() && sets.stream().allMatch(WorkoutSetLogView::completed);
+    }
+
     /** Whether anything at all was done here, so the recap can leave a skipped exercise out. */
     public boolean wasTrained() {
         return sets.stream().anyMatch(WorkoutSetLogView::completed);

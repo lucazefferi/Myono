@@ -501,6 +501,10 @@ informativo senza vendor lock-in.
   collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
   stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia
   parte davvero invece di aprire la chat con le parole da inviare una seconda volta.
+- **[v3.5] (2026-09-22) Un esercizio con tutte le serie spuntate porta la spunta accanto al nome**,
+  attaccata all'ultima parola. In esecuzione le carte sono chiuse tranne quella in corso, quindi di
+  un esercizio si vede il nome e basta: senza il segno, finito e non cominciato erano identici. Un
+  esercizio senza serie non è «tutte fatte».
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
   quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma
