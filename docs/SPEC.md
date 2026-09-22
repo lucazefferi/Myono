@@ -511,12 +511,14 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
-- **[v3.10] (2026-09-22) La cartolina ha tre scelte: dove sta il marchio, il carattere (pulito o
-  pennello) e il colore delle scritte (bianco, nero, gradiente magenta-ciano).** Nessuna cambia le
-  informazioni. Col pennello (cifre assottigliate sulla tela, perché il carattere ha un peso solo)
-  cambia anche il marchio, nello stesso inchiostro delle scritte; col nero
-  i veli diventano chiari. Il marchio è un po' più piccolo, e la riga dei numeri si restringe se non
-  sta nei margini.
+- **[v3.10] (2026-09-22) La cartolina ha quattro scelte: dove sta il marchio, il carattere (pulito
+  o pennello), il colore delle scritte e il colore del marchio (bianco, nero, gradiente
+  magenta-ciano).** Nessuna cambia le informazioni. Col pennello (cifre assottigliate sulla tela,
+  perché il carattere ha un peso solo) cambia anche il marchio; col nero i veli diventano chiari. Il
+  marchio è un po' più piccolo, e la riga dei numeri si restringe se non sta nei margini.
+  > **[v3.11]** (2026-09-22) il colore del marchio era legato a quello delle scritte (e il marchio
+  > pulito era sempre sfumato); ora è una scelta a sé, il claim lo segue, e il gradiente delle
+  > scritte ha gli stessi colori del marchio del carattere scelto, misurati sui PNG.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

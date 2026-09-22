@@ -120,6 +120,21 @@
    */
   var VEIL_CHIARO = "242, 243, 248";
   var NERO = "11, 12, 20";
+
+  /*
+   * IL GRADIENTE DELLE SCRITTE E' QUELLO DEL MARCHIO, colore per colore.
+   *
+   * "I colori del font in magenta-ciano devono essere identici a quelli del logo, stesso codice
+   * colore." Erano due tappe, MAGENTA e CIANO, e il marchio non e' fatto cosi': passa per un magenta
+   * piu' freddo, poi per un viola e un azzurro prima di arrivare al ciano - e i due marchi non
+   * passano per gli stessi. Quindi cinque tappe per marchio, misurate sui file: la mediana dei pixel
+   * pieni della parola "Hybrx" (senza l'anello, che ha una sfumatura sua, e senza il sottolineato)
+   * a 0, 1/4, 1/2, 3/4 e alla fine della sua larghezza. Le scritte prendono quelle del marchio che
+   * hanno accanto. TheStoryTextWearsTheLogoColoursTest le rimisura sui PNG e le confronta con queste:
+   * se il marchio cambia file, questi numeri devono cambiare con lui.
+   */
+  var GRADIENTE_PULITO = ["255, 3, 159", "255, 32, 197", "240, 62, 255", "163, 117, 255", "72, 225, 255"];
+  var GRADIENTE_PENNELLO = ["255, 1, 188", "255, 6, 253", "171, 112, 255", "3, 224, 255", "4, 252, 255"];
   var MAGENTA = "245, 59, 240";
   var CIANO = "43, 217, 240";
 
@@ -154,6 +169,12 @@
    */
   var carattereScelto = "pulito";
   var inchiostro = "bianco";
+  /*
+   * E il colore del marchio, separato da quello delle scritte: "sdoppia la selezione del colore,
+   * una sceglie il colore delle scritte, l'altra il colore del logo". Parte dal gradiente, che e' il
+   * marchio com'e'; bianco e nero sono tinte fatte qui, per tutti e due i marchi.
+   */
+  var inchiostroMarchio = "gradiente";
 
   /*
    * Il foglio arriva da HTMX, quindi si aggancia a ogni scambio dentro il suo contenitore e non
@@ -184,6 +205,8 @@
     carattereScelto = font ? font.value : "pulito";
     var tinta = sheet.querySelector("[data-story-ink]:checked");
     inchiostro = tinta ? tinta.value : "bianco";
+    var tintaMarchio = sheet.querySelector("[data-story-logo-ink]:checked");
+    inchiostroMarchio = tintaMarchio ? tintaMarchio.value : "gradiente";
 
     sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
       input.addEventListener("change", function () {
@@ -200,6 +223,12 @@
     sheet.querySelectorAll("[data-story-ink]").forEach(function (input) {
       input.addEventListener("change", function () {
         inchiostro = input.value;
+        disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-logo-ink]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        inchiostroMarchio = input.value;
         disegna();
       });
     });
@@ -306,24 +335,27 @@
   }
 
   /*
-   * Il marchio da disegnare, secondo le due scelte.
+   * Il marchio da disegnare: quale lo dice il carattere, di che colore lo dice la sua scelta.
    *
-   * Con il carattere pulito resta quello approvato, in qualunque inchiostro: e' il marchio
-   * dell'applicazione, e i suoi colori non sono una variante. Con il pennello, il marchio a
-   * pennello nell'inchiostro scelto.
+   * Il carattere pulito ha il marchio approvato, il pennello il marchio a pennello. Il colore e' una
+   * scelta a parte da quello delle scritte, e vale per tutti e due: col gradiente il marchio e'
+   * com'e', con bianco e nero e' tinto. Le tinte si fanno una volta e si tengono per coppia.
    */
   function marchioScelto() {
-    if (carattereScelto !== "pennello") {
-      return logo;
+    var pennello = carattereScelto === "pennello";
+    var base = pennello ? logoPennello : logo;
+    if (!base || inchiostroMarchio === "gradiente") {
+      return base;
     }
-    if (inchiostro === "gradiente") {
-      return logoPennello;
+    var chiave = (pennello ? "pennello-" : "pulito-") + inchiostroMarchio;
+    if (!tinteLogo[chiave]) {
+      // L'alone si toglie solo al pennello in nero: e' luce su fondo nero, e un alone scuro attorno
+      // a lettere scure si legge come sbavatura. Il marchio pulito un alone non ce l'ha, e una
+      // soglia sull'opacita' gli mangerebbe l'antialiasing dei bordi.
+      tinteLogo[chiave] = tingi(base, inchiostroMarchio === "nero" ? NERO : "255, 255, 255",
+                                pennello && inchiostroMarchio === "nero");
     }
-    if (!tinteLogo[inchiostro]) {
-      tinteLogo[inchiostro] = tingi(logoPennello, inchiostro === "nero" ? NERO : "255, 255, 255",
-                                    inchiostro === "nero");
-    }
-    return tinteLogo[inchiostro];
+    return tinteLogo[chiave];
   }
 
   /*
@@ -510,20 +542,32 @@
      * vedrebbe, questa no.
      */
     var centroX = x + G.LOGO_W / 2;
+    /*
+     * L'ALONE DIETRO AL MARCHIO SEGUE IL COLORE DEL MARCHIO, non quello delle scritte.
+     *
+     * Con il colore del marchio separato da quello delle scritte, un marchio nero con le scritte
+     * bianche finiva su un alone scuro, cioe' spariva - misurato guardandolo, non ipotizzato. Il
+     * velo in alto resta delle scritte (serve al claim); l'alone e' del marchio: chiaro sotto un
+     * marchio nero, scuro sotto uno bianco o sfumato. E sta a meta' fra il marchio e il claim,
+     * perche' il claim porta lo stesso inchiostro del marchio: centrato sul solo marchio, un claim
+     * nero finiva dove l'alone chiaro gia' sfumava nel buio del velo.
+     */
     var centroY = (G.LOGO_TOP + baseClaim) / 2;
     ctx.save();
     ctx.translate(centroX, centroY);
     ctx.scale(1, 0.46);
     var buio = ctx.createRadialGradient(0, 0, 0, 0, 0, 360);
-    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]], velo());
+    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]],
+          inchiostroMarchio === "nero" ? VEIL_CHIARO : VEIL);
     ctx.fillStyle = buio;
     ctx.fillRect(-360, -360, 720, 720);
     ctx.restore();
 
     if (disegno) {
       ctx.save();
-      // Su un velo chiaro un'ombra scura sotto al marchio si legge come sporco, non come rilievo.
-      ctx.shadowColor = inchiostro === "nero" ? "rgba(255, 255, 255, 0.6)" : "rgba(0, 0, 0, 0.55)";
+      // Su un fondo chiaro un'ombra scura sotto al marchio si legge come sporco, non come rilievo: e
+      // il fondo del marchio e' il suo alone, che segue il colore del marchio.
+      ctx.shadowColor = inchiostroMarchio === "nero" ? "rgba(255, 255, 255, 0.6)" : "rgba(0, 0, 0, 0.55)";
       ctx.shadowBlur = 18;
       ctx.drawImage(disegno, x, G.LOGO_TOP, G.LOGO_W, altezza);
       ctx.restore();
@@ -537,9 +581,16 @@
      * essere esattamente cosi' identico, ora non e' centrato". Centrato sul marchio e non sulla
      * pagina: i due sono un blocco solo, e il blocco si sposta con la variante scelta.
      */
+    /*
+     * E il claim porta l'inchiostro del MARCHIO, non quello delle scritte: "il claim segue colore
+     * del logo". Sono un blocco solo - la riga sotto al nome - e un marchio sfumato con sotto una
+     * riga bianca, o un marchio nero con sotto una riga sfumata, erano due voci in una firma.
+     * Sfumato si', ma senza il bagliore dei numeri: a quindici pixel il neon impasta le lettere.
+     */
     scritta(sheet.dataset.claim, x + G.LOGO_W / 2, baseClaim, {
       size: G.CLAIM_SIZE, weight: 500, track: G.CLAIM_TRACK,
-      colore: "rgba(255,255,255,.92)", allinea: "center"
+      colore: "rgba(255,255,255,.92)", allinea: "center",
+      inchiostro: inchiostroMarchio, sfuma: true, bagliore: false
     });
   }
 
@@ -759,12 +810,16 @@
     ctx.fillStyle = colore(opzioni, inizio, larghezza, ctx);
     // L'ombra segue l'inchiostro: scura sotto il chiaro, chiara sotto il nero. Un'ombra nera
     // sotto una scritta nera la ingrossa invece di staccarla dalla foto.
-    ctx.shadowColor = inchiostro === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
+    // L'inchiostro e' quello delle scritte, tranne dove la scritta dice il suo: il claim porta
+    // quello del marchio.
+    var tinta = opzioni.inchiostro || inchiostro;
+    ctx.shadowColor = tinta === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
     // E il neon: con il gradiente i numeri hanno il loro bagliore, come sul riferimento. Solo su
-    // quelli sfumati - un claim che brilla come i numeri toglie ai numeri l'unica cosa che li
-    // distingue - e al posto dell'ombra scura, che sotto un colore acceso lo spegne.
-    if (inchiostro === "gradiente" && opzioni.sfuma) {
-      ctx.shadowColor = "rgba(" + MAGENTA + ", 0.55)";
+    // quelli sfumati, non sul claim - un claim che brilla come i numeri toglie ai numeri l'unica
+    // cosa che li distingue - e al posto dell'ombra scura, che sotto un colore acceso lo spegne.
+    if (tinta === "gradiente" && opzioni.sfuma && opzioni.bagliore !== false) {
+      var primo = carattereScelto === "pennello" ? GRADIENTE_PENNELLO[0] : GRADIENTE_PULITO[0];
+      ctx.shadowColor = "rgba(" + primo + ", 0.55)";
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 0;
     }
@@ -787,19 +842,22 @@
    * Nero: lo stesso nero ovunque, con l'opacita' che la scritta aveva in bianco - il piede e le
    * etichette restano un gradino sotto ai numeri anche in nero. Gradiente: solo sui NUMERI
    * DELL'ATLETA (le colonne e la frequenza, quelle con sfuma), da magenta a ciano lungo la
-   * larghezza di ogni scritta, come sul riferimento; il claim e il piede restano chiari, perche'
-   * un marchio e una riga di servizio sfumati come i numeri tolgono ai numeri l'unica cosa che li
-   * distingue.
+   * larghezza di ogni scritta, come sul riferimento; il piede resta chiaro, perche' una riga di
+   * servizio sfumata come i numeri toglie ai numeri l'unica cosa che li distingue. Il claim passa
+   * il suo inchiostro, che e' quello del marchio.
    */
   function colore(opzioni, inizio, larghezza, c) {
-    if (inchiostro === "nero") {
+    var tinta = opzioni.inchiostro || inchiostro;
+    if (tinta === "nero") {
       var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
       return "rgba(" + NERO + ", " + (alfa ? alfa[1] : "1") + ")";
     }
-    if (inchiostro === "gradiente" && opzioni.sfuma) {
+    if (tinta === "gradiente" && opzioni.sfuma) {
       var sfumatura = c.createLinearGradient(inizio, 0, inizio + larghezza, 0);
-      sfumatura.addColorStop(0, "rgb(" + MAGENTA + ")");
-      sfumatura.addColorStop(1, "rgb(" + CIANO + ")");
+      var tappe = carattereScelto === "pennello" ? GRADIENTE_PENNELLO : GRADIENTE_PULITO;
+      tappe.forEach(function (rgb, i) {
+        sfumatura.addColorStop(i / (tappe.length - 1), "rgb(" + rgb + ")");
+      });
       return sfumatura;
     }
     return opzioni.colore;

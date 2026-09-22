@@ -1,25 +1,29 @@
 # Le maschere della cartolina, senza foto
 
-Queste tre immagini sono la **maschera vergine**: tutto quello che la cartolina disegna sopra alla
+Queste immagini sono la **maschera vergine**: tutto quello che la cartolina disegna sopra alla
 fotografia dell'atleta — gli aloni d'angolo, i veli, il marchio, il claim, la riga dei numeri, la
 pastiglia del record, il piede — e niente altro. Servono per guardare il disegno da solo, per
 passarlo a qualcuno, o per confrontare una modifica con com'era prima.
 
-Tre scelte, e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
+Quattro scelte, e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
 si dipinge:
 
 - **dove sta il marchio**: sinistra, centro, destra;
 - **il carattere**: *pulito* (Poppins, il marchio approvato) o *pennello* (Knewave per le cifre,
   Kanit corsivo per le etichette, e il marchio a pennello);
-- **il colore delle scritte**: bianco, nero, gradiente magenta-ciano. Con il pennello anche il
-  marchio prende lo stesso inchiostro; con il nero i veli diventano chiari, o sarebbe nero su nero.
+- **il colore delle scritte**: bianco, nero, gradiente magenta-ciano — lo stesso gradiente del
+  marchio del carattere scelto, misurato sul PNG. Con il nero i veli diventano chiari, o sarebbe
+  nero su nero;
+- **il colore del marchio**: gradiente, bianco, nero, per tutti e due i marchi. Il claim sotto al
+  marchio lo segue, e l'alone dietro al blocco è chiaro sotto un marchio nero.
 
 | File | Cosa mostra |
 |---|---|
-| `maschera-palestra-pulito-bianco.png` | la cartolina com'era: Poppins, bianco, marchio approvato |
+| `maschera-palestra-pulito-bianco.png` | Poppins, scritte bianche, marchio approvato sfumato col suo claim |
 | `maschera-palestra-pennello-gradiente.png` | il riferimento: cifre a pennello sfumate, col loro bagliore |
-| `maschera-palestra-pennello-bianco.png` | pennello in bianco, marchio tinto di bianco |
-| `maschera-palestra-pennello-nero.png` | pennello in nero, veli chiari, marchio nero senza alone |
+| `maschera-palestra-pennello-bianco-logo-bianco.png` | pennello, scritte e marchio bianchi |
+| `maschera-palestra-pennello-nero-logo-nero.png` | pennello in nero, veli chiari, marchio nero senza alone |
+| `maschera-palestra-pulito-bianco-logo-nero.png` | i due colori separati: scritte bianche, marchio e claim neri su un alone chiaro |
 | `maschera-corsa-pennello-gradiente.png` | una corsa: distanza, tempo, passo, la FC piccola e il primato |
 
 **Le colonne le sceglie il server, non il disegno.** `StoryCardService` decide quali figure ha
@@ -45,8 +49,9 @@ rigenerano e la differenza si vede.
 # 2. il banco ha bisogno di stare nella stessa origine, per i caratteri e il marchio
 cp docs/maschere/banco.html src/main/resources/static/banco.html
 # 3. rendi (Playwright e Chromium sono installati nell'ambiente di sviluppo); COMBO sceglie le
-#    combinazioni "disciplina,carattere,inchiostro" separate da ';' - senza, le rende tutte
-cd docs/maschere && COMBO='palestra,pennello,gradiente;maratona,pennello,bianco' node rendi.mjs
+#    combinazioni "disciplina,carattere,inchiostro[,inchiostro del marchio]" separate da ';' -
+#    senza il quarto il marchio e' sfumato, e senza COMBO le rende tutte
+cd docs/maschere && COMBO='palestra,pennello,gradiente;palestra,pulito,bianco,nero' node rendi.mjs
 # 4. e togli il banco dalle risorse
 rm src/main/resources/static/banco.html
 ```

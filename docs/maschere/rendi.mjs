@@ -12,6 +12,7 @@ const DISCIPLINE = {
     stats: [['Distanza','42,2 km'], ['Tempo','4:32:45'], ['Passo medio','6:28/km']] }
 };
 // Quali combinazioni rendere: [disciplina, carattere, inchiostro]
+// [disciplina, carattere, inchiostro scritte, inchiostro marchio (facoltativo: gradiente)]
 const COMBO = (process.env.COMBO || [
   'palestra,pulito,bianco', 'palestra,pennello,gradiente', 'palestra,pennello,bianco',
   'palestra,pulito,gradiente', 'palestra,pennello,nero', 'corsa,pennello,gradiente',
@@ -23,9 +24,9 @@ const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
 p.on('pageerror', e => console.log('ERRORE', String(e)));
 await p.goto('http://localhost:8791/banco.html');
 
-for (const [disc, font, ink] of COMBO) {
+for (const [disc, font, ink, logoInk = 'gradiente'] of COMBO) {
   const m = DISCIPLINE[disc];
-  await p.evaluate(({ m, font, ink }) => {
+  await p.evaluate(({ m, font, ink, logoInk }) => {
     const sheet = document.querySelector('[data-story]');
     if (m.hr) { sheet.dataset.hr = m.hr; } else { delete sheet.dataset.hr; }
     if (m.pb) { sheet.dataset.pb = m.pb; } else { delete sheet.dataset.pb; }
@@ -33,10 +34,11 @@ for (const [disc, font, ink] of COMBO) {
       '<li data-story-stat data-label="' + s[0] + '" data-value="' + s[1] + '"></li>').join('');
     document.querySelector('[data-story-font][value="' + font + '"]').checked = true;
     document.querySelector('[data-story-ink][value="' + ink + '"]').checked = true;
+    document.querySelector('[data-story-logo-ink][value="' + logoInk + '"]').checked = true;
     const ev = new Event('htmx:afterSwap');
     Object.defineProperty(ev, 'target', { value: document.getElementById('story-slot') });
     document.body.dispatchEvent(ev);
-  }, { m, font, ink });
+  }, { m, font, ink, logoInk });
   await p.waitForTimeout(900);
   if (FOTO) {
     await p.setInputFiles('[data-story-photo]', FOTO);
@@ -56,7 +58,7 @@ for (const [disc, font, ink] of COMBO) {
     return [min, max];
   });
   console.log('   riga dei numeri da', bordi[0], 'a', bordi[1]);
-  const nome = `maschera-${disc}-${font}-${ink}${FOTO ? '-foto' : ''}.png`;
+  const nome = `maschera-${disc}-${font}-${ink}${logoInk === 'gradiente' ? '' : '-logo-' + logoInk}${FOTO ? '-foto' : ''}.png`;
   fs.writeFileSync(nome, Buffer.from(dati.split(',')[1], 'base64'));
   console.log('scritta', nome);
 }

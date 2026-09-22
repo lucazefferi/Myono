@@ -123,6 +123,21 @@
         </th:block>
     </fieldset>
 
+    <!--/* Il colore del marchio, a parte da quello delle scritte: "una sceglie il colore delle
+         scritte, l'altra il colore del logo". Le stesse tre parole e gli stessi campioni, perche'
+         sono gli stessi tre colori; parte dal gradiente, che e' il marchio com'e'. */-->
+    <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.logoInks}">Logo colour</legend>
+        <th:block th:each="tinta : ${ {'gradiente', 'bianco', 'nero'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-logo-ink" data-story-logo-ink
+                       th:value="${tinta}" th:checked="${tinta == 'gradiente'}">
+                <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
+                <span th:text="#{'story.ink.' + ${tinta}}">Magenta-cyan</span>
+            </label>
+        </th:block>
+    </fieldset>
+
     <div class="story-actions">
         <!--/*
           Il campo file sta qui, uno solo, e due etichette lo aprono: questa e il piu' dentro al

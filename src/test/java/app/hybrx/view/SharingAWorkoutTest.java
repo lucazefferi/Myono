@@ -143,7 +143,7 @@ class SharingAWorkoutTest {
         // che colore - e ognuna deve arrivare con una risposta, o lo script ne disegna una e il
         // pallino ne mostra un'altra. Si conta dentro a ogni gruppo, per nome: contare i
         // checked="checked" di tutto il foglio andava bene finche' il gruppo era uno solo.
-        for (String gruppo : List.of("story-mask", "story-font", "story-ink")) {
+        for (String gruppo : List.of("story-mask", "story-font", "story-ink", "story-logo-ink")) {
             java.util.regex.Matcher accesi = java.util.regex.Pattern.compile(
                     "<input[^>]*name=\"" + gruppo + "\"[^>]*checked=\"checked\"[^>]*>").matcher(html);
             int quanti = 0;
@@ -370,11 +370,27 @@ class SharingAWorkoutTest {
                 StandardCharsets.UTF_8);
         assertThat(script)
                 .contains("[data-story-font]:checked").contains("[data-story-ink]:checked")
+                .contains("[data-story-logo-ink]:checked").contains("inchiostroMarchio === \"nero\"")
                 .contains("carattereScelto === \"pennello\"")
                 .contains("inchiostro === \"nero\"")
-                .contains("inchiostro === \"gradiente\"");
+                .contains("tinta === \"gradiente\"");
+
+        // "Il claim segue colore del logo": la riga sotto al marchio passa l'inchiostro del
+        // marchio, e il colore di una scritta prende quello che la scritta porta prima di quello
+        // delle scritte. Tolto uno dei due, il claim torna bianco sotto a un marchio nero senza che
+        // niente si rompa.
+        String senzaCommenti = withoutJsComments(script);
+        int claim = senzaCommenti.indexOf("scritta(sheet.dataset.claim");
+        assertThat(claim).as("il claim si scrive").isPositive();
+        assertThat(senzaCommenti.substring(claim, senzaCommenti.indexOf("});", claim)))
+                .as("con l'inchiostro del marchio, sfumato come lui")
+                .contains("inchiostro: inchiostroMarchio")
+                .contains("sfuma: true");
+        assertThat(senzaCommenti)
+                .as("e il colore e l'ombra di una scritta leggono quello")
+                .contains("var tinta = opzioni.inchiostro || inchiostro;");
         assertThat(render())
-                .contains("data-story-font").contains("data-story-ink")
+                .contains("data-story-font").contains("data-story-ink").contains("data-story-logo-ink")
                 .contains("value=\"pennello\"").contains("value=\"nero\"")
                 .contains("value=\"gradiente\"");
 

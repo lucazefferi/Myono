@@ -15778,7 +15778,10 @@ oltre alla posizione del logo, io possa cambiare anche il font, ma mostrando le 
 informazioni. Il logo in alto diminuisce un pelo. Le maschere devono poter essere scelte sia coi
 due font che coi colori delle scritte: bianco, nero, gradiente magenta-ciano.»* E poi: *«se cambio
 stile di font deve cambiare anche il logo, e usare questo con le varianti uguali di colore del
-font»*.
+font»*. E il giorno stesso: *«i colori del font in magenta-ciano devono essere identici a quello
+del logo, stesso codice colore. Sdoppia in due la selezione del colore: uno sceglie il colore delle
+scritte, l'altro il colore del logo — fai il logo corsivo anche in versione bianca e nera»*, e poi
+*«il claim segue il colore del logo»*.
 
 **Il carattere si è trovato mettendolo accanto al riferimento, non a occhio.** Le cifre del
 riferimento sono un pennello corsivo; Kanit, Exo 2, Saira, Titillium e Barlow in corsivo davano
@@ -15804,8 +15807,18 @@ alla stessa grandezza, la scelta è stata fatta guardandoli: *«erosione 1,8, 72
 da ogni lato. Lo 0, l'8 e il 9 riaprono il loro buco, che era ciò che le rendeva difficili da
 leggere, e il pennello resta pieno.
 
-**Il gradiente ha il suo bagliore**, magenta, solo sui numeri — un claim che brilla come i numeri
-toglie ai numeri l'unica cosa che li distingue. **Il nero cambia i veli**: nero su un velo scuro è
+**Il gradiente delle scritte è quello del marchio, colore per colore.** Erano due tappe scritte a
+mano, magenta e ciano, e il marchio non è fatto così: passa per un magenta più freddo, un viola e un
+azzurro prima del ciano — e i due marchi non passano per gli stessi. Le tappe sono state misurate
+sui PNG (la mediana dei pixel pieni della parola a cinque punti della sua larghezza, senza l'anello,
+che ha una sfumatura sua, e senza il sottolineato del pennello): pulito `#FF039F #FF20C5 #F03EFF
+#A375FF #48E1FF`, pennello `#FF01BC #FF06FD #AB70FF #03E0FF #04FCFF`, e le scritte prendono quelle
+del marchio del carattere scelto. `TheStoryTextWearsTheLogoColoursTest` **le rimisura sui PNG** a
+ogni giro invece di fidarsi dei numeri nello script: se un marchio cambia file, il gradiente va
+rosso invece di restare quello di prima in silenzio.
+
+**Il gradiente ha il suo bagliore**, del primo colore, solo sui numeri — un claim che brilla come i
+numeri toglie ai numeri l'unica cosa che li distingue. **Il nero cambia i veli**: nero su un velo scuro è
 una cartolina senza numeri, quindi con le scritte nere i veli diventano chiari e le ombre sotto le
 scritte si schiariscono con loro.
 
@@ -15817,11 +15830,25 @@ scala è 1.
 
 **Il marchio a pennello è luce su nero**, e così è stato estratto: l'opacità è il canale più
 acceso e il colore è diviso per lei, quindi il bagliore resta luce semitrasparente e si posa su
-qualunque foto invece di portarsi dietro un rettangolo nero. Col pennello il marchio prende lo
-stesso inchiostro delle scritte: com'è col gradiente, tinto di bianco o di nero con gli altri due —
-e il nero perde l'alone, perché un alone scuro attorno a lettere scure su un velo chiaro si legge
-come una sbavatura. Le tinte si fanno nel browser una volta sola: due tele, non altri due file da
-tenere uguali al primo. Col carattere pulito resta il marchio approvato in qualunque inchiostro.
+qualunque foto invece di portarsi dietro un rettangolo nero.
+
+**Il colore del marchio è una scelta sua**, separata da quella delle scritte: gradiente (com'è),
+bianco o nero, per tutti e due i marchi. All'inizio il marchio a pennello seguiva l'inchiostro
+delle scritte e quello pulito restava sempre sfumato; sdoppiata la scelta, le combinazioni sono
+nove e ognuna va letta. Le tinte si fanno nel browser una volta sola per marchio e colore (tele, non
+altri file da tenere uguali al primo); il pennello in nero perde anche l'alone di luce del disegno,
+con una soglia sull'opacità, perché attorno a lettere scure quell'alone si legge come una sbavatura.
+
+**Il claim porta il colore del marchio**, non quello delle scritte: sono un blocco solo, e un
+marchio sfumato con sotto una riga bianca erano due voci nella stessa firma. Sfumato come il
+marchio quando il marchio è sfumato, ma senza il bagliore dei numeri — a quindici pixel il neon
+impasta le lettere.
+
+**E l'alone dietro al blocco segue il marchio.** Sdoppiata la scelta, un marchio nero con le
+scritte bianche finiva su un alone scuro, cioè spariva — trovato rendendo tutte le combinazioni, non
+ipotizzato. L'alone è chiaro sotto un marchio nero e scuro sotto uno bianco o sfumato; il velo in
+alto resta delle scritte. È centrato fra marchio e claim, perché hanno lo stesso inchiostro: sul solo
+marchio, un claim nero cadeva dove l'alone chiaro già sfumava nel buio.
 
 **Il marchio diminuisce un pelo** (300 invece di 344), e il blocco marchio-claim si posiziona sulla
 sua parte più larga: con il marchio più stretto, il claim centrato su di lui usciva dal margine
