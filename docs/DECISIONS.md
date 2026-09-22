@@ -15681,3 +15681,19 @@ degli UUID. La prova lo tiene con un caso apposta, e senza quel controllo va ros
 **Quello che NON è stato fatto:** unire le due tabelle. Rispondono a due domande diverse — «com'è
 andata questa scheda» e «quanto ti sei allenato» — e la seconda la fanno anche gli allenamenti che
 una scheda non ce l'hanno mai avuta.
+
+---
+
+## 2026-09-22 — I nomi degli esercizi restano quelli che scrive l'atleta
+
+Discusso e **deliberatamente non fatto**: raggruppare i nomi che si somigliano — «push down con
+sbarra» e «pushdown corda» — né con i trigrammi né con gli embedding.
+
+*«Se l'atleta chiama l'esercizio in quel modo c'è un motivo.»* Il nome non è rumore da normalizzare:
+è come quella persona distingue due cose che per un dizionario sono la stessa, e accorparle vuol
+dire decidere al suo posto che la corda e la sbarra sono lo stesso esercizio.
+
+**Quello che costa, scritto qui perché non venga riscoperto come un difetto:** i record e il trend
+raggruppano per `lower(btrim(exercise_name))`, quindi due grafie dello stesso movimento sono due
+curve di carico e due massimali. Chi scrive il nome in modo diverso ogni volta vede una storia
+spezzata — ed è una conseguenza accettata, non una svista.
