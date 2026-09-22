@@ -694,7 +694,13 @@
           Nested forms are invalid HTML, which is why the tick cannot keep its own: a browser
           silently drops the inner one and the button stops working. It does not need one.
         */-->
+        <!--/* data-exercise-name e' per la pillola del recupero, che scrive di quale esercizio e'
+             il recupero che sta scorrendo: "il timer deve riportare il nome esercizio". Sul
+             MODULO e non sulla spunta - una volta per esercizio invece di una per serie - e lo
+             scrive il server, invece di far leggere allo script il titolo della carta: un nome
+             ricavato risalendo il markup e' un nome che sbaglia il giorno che il markup cambia. */-->
         <form th:if="${!workout.isFinished()}" class="session-exercise-form" data-autosave
+              th:attr="data-exercise-name=${exercise.exerciseName()}"
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
               method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"

@@ -42,12 +42,22 @@
                   data-rest-done=#{session.rest.done}">
         <span class="rest-timer-ring" data-rest-ring aria-hidden="true"><span></span></span>
         <span class="rest-timer-text">
+            <!--/* L'occhiello porta il NOME DELL'ESERCIZIO - "il timer deve riportare il nome
+                 esercizio" - perche' su una scheda da otto esercizi "serie 2" da solo non dice di
+                 cosa e' il recupero che sta scorrendo. Lo scrive lo script leggendolo dal modulo
+                 dell'esercizio spuntato; qui dentro c'e' la parola che si vede prima che parta. */-->
             <span class="rest-timer-eyebrow" data-rest-what
                   th:text="#{session.rest.label}">Recupero</span>
-            <!--/* aria-live="off": un conto alla rovescia letto ad alta voce a ogni secondo e'
-                 inutilizzabile con uno screen reader. Il tempo si legge quando si tocca la
-                 pillola, non da solo. */-->
-            <span class="rest-timer-n" data-rest-left aria-live="off">1:30</span>
+            <span class="rest-timer-line">
+                <!--/* aria-live="off": un conto alla rovescia letto ad alta voce a ogni secondo e'
+                     inutilizzabile con uno screen reader. Il tempo si legge quando si tocca la
+                     pillola, non da solo. */-->
+                <span class="rest-timer-n" data-rest-left aria-live="off">1:30</span>
+                <!--/* E la serie accanto al tempo, non piu' nell'occhiello: il posto
+                     dell'occhiello l'ha preso il nome, e i due insieme su una riga sola si
+                     tagliavano a vicenda. */-->
+                <span class="rest-timer-set" data-rest-set></span>
+            </span>
         </span>
         <span class="rest-timer-cmd">
             <button class="btn btn-quiet" type="button" data-rest-add

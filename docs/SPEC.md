@@ -490,9 +490,9 @@ informativo senza vendor lock-in.
   > stati finché sopra la barra c'era una cosa sola; con il recupero che parte da solo erano tre
   > oggetti impilati nello stesso angolo — *"non mi piace molto che si sovrappongono timer e chiudi
   > allenamento / fine"* — e la riserva è sparita con loro.
-- **[v3.3] (2026-09-22) Il recupero parte da solo quando si spunta una serie.** Una pillola sopra i
-  due comandi della seduta, con l'anello che si svuota, la serie a cui appartiene e il tempo che
-  resta; `+30s` lo allunga, `Salta` la chiude, e alla fine dice «Vai» e se ne va da sola. **Il
+- **[v3.3] (2026-09-22) Il recupero parte da solo quando si spunta una serie.** Una pillola fissa
+  sopra la barra rapida, con l'anello che si svuota, **il nome dell'esercizio**, la serie a cui
+  appartiene e il tempo che resta; `+30s` lo allunga, `Salta` la chiude, e alla fine dice «Vai» e se ne va da sola. **Il
   numero è quello della riga** — il recupero di quella serie è già nella scheda — e dove la riga non
   ne ha uno non parte niente. Quattro secondi di grazia prima di cominciare a scalare, perché fra la
   spunta e il posare il bilanciere passa quel tanto. Vive **fuori da ogni bersaglio di scambio

@@ -110,12 +110,30 @@ class TheRestStartsByItselfTest {
     }
 
     @Test
-    @DisplayName("la spunta si porta dietro il numero della serie, che l'occhiello scrive")
-    void theTickCarriesTheSetNumber() throws IOException {
-        // "Recupero · serie 2": il numero ce l'ha solo la riga, e l'aria-label non si legge con
+    @DisplayName("la pillola dice di quale esercizio e' il recupero, e di quale serie")
+    void theTickCarriesTheNameAndTheSet() throws IOException {
+        String tracker = read(TRACKER);
+        String js = read(JS);
+
+        // "Il timer deve riportare il nome esercizio": su una scheda da otto esercizi "serie 2" da
+        // solo non dice di cosa e' il recupero che sta scorrendo. Il nome sta sul MODULO - una
+        // volta per esercizio invece di una per serie - e lo scrive il server: un nome ricavato
+        // risalendo il markup sbaglia il giorno che il markup cambia.
+        assertThat(tracker).contains("data-exercise-name=${exercise.exerciseName()}");
+        assertThat(js).contains("modulo ? modulo.dataset.exerciseName : null");
+
+        // Il numero della serie ce l'ha solo la riga, e l'aria-label non si legge con
         // un'espressione regolare per ricavarlo.
-        assertThat(read(TRACKER)).contains("data-set-n=${set.position()}");
-        assertThat(read(JS)).contains("premuto.dataset.setN");
+        assertThat(tracker).contains("data-set-n=${set.position()}");
+        assertThat(js).contains("premuto.dataset.setN");
+
+        // E i due stanno in due posti diversi della pillola: il nome nell'occhiello, la serie
+        // accanto al tempo. Su una riga sola si taglierebbero a vicenda.
+        String pagina = withoutComments(read(PAGE));
+        assertThat(pagina).contains("data-rest-what");
+        assertThat(pagina).contains("data-rest-set");
+        assertThat(pagina.indexOf("data-rest-what")).isLessThan(pagina.indexOf("data-rest-left"));
+        assertThat(pagina.indexOf("data-rest-left")).isLessThan(pagina.indexOf("data-rest-set"));
     }
 
     @Test

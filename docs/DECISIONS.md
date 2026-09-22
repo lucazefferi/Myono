@@ -15545,3 +15545,35 @@ dopo. Il banco è in `scratchpad/barra/banco.mjs`.
 **`BottomBarTest` tiene il tetto e la rimisurata**, e la prova che c'era per il segno meno è stata
 aggiornata invece che cancellata: la riga che citava per intero era proprio quella che questo
 commit riscrive, ed è il modo classico in cui una regola sparisce.
+
+---
+
+## 2026-09-22 — La pillola del recupero dice di quale esercizio è
+
+*«Il timer deve riportare il nome esercizio, e lo renderei leggermente più grande.»*
+
+**«Serie 2» da solo non dice niente.** Su una scheda da otto esercizi il recupero che sta scorrendo
+può essere di uno qualunque, e chi guarda la pillola dopo trenta secondi di pausa non sta ricordando
+cosa ha appena spuntato: sta decidendo se è ora di tornare sotto al bilanciere di *quello*.
+
+**Il nome lo scrive il server sul MODULO dell'esercizio** (`data-exercise-name`), non lo script
+risalendo il markup fino al titolo della carta: un nome ricavato per parentela sbaglia il giorno che
+la carta cambia forma, e sbaglia in silenzio. Sul modulo e non sulla spunta, così è una volta per
+esercizio invece di una per serie.
+
+**E la serie si è spostata accanto al tempo.** Nell'occhiello i due insieme si tagliavano a vicenda,
+e il primo a sparire sarebbe stato proprio il numero. Adesso l'occhiello è il nome — una riga,
+tagliata con i puntini — e la riga sotto è «1:30 SERIE 2». A fine recupero «Vai» prende il posto
+della serie e non quello del nome: quale esercizio fosse è l'unica cosa che a quel punto si può
+ancora voler sapere.
+
+**Un gradino più grande, non una scatola nuova:** numero da 19 a 22, anello da 36 a 40, l'aria che
+serve a tenerli. Per far entrare il nome sono stati recuperati sedici pixel dove non si vedono — i
+due comandi da 72 a 64 di larghezza minima (il bersaglio resta sopra i quaranta pixel), la
+spaziatura fra le lettere dell'occhiello da .85 a .2, il passo fra le tre colonne da 10 a 8.
+
+**Misurato con i caratteri veri**, servendo la pagina invece di aprirla da file: `@font-face` punta a
+`/fonts/...`, che da `file://` non risolve, e con il carattere di ripiego la misura è un'altra — un
+banco che misura il font sbagliato dà numeri che sembrano giusti. Con Jost, a 390 pixel «Panca
+inclinata manubri» ci sta intero (140 su 146 disponibili); a 360, e per i nomi lunghi, si taglia con
+i puntini, che è la regola di questa famiglia: **il nome intero è sulla carta due dita più su**.

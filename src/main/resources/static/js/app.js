@@ -4617,6 +4617,7 @@
   var anello = pillola.querySelector('[data-rest-ring]');
   var quale = pillola.querySelector('[data-rest-what]');
   var quanto = pillola.querySelector('[data-rest-left]');
+  var serie = pillola.querySelector('[data-rest-set]');
   var schema = pillola.dataset.restPattern || '';
   var finita = pillola.dataset.restDone || '';
   var etichetta = quale ? quale.textContent : '';
@@ -4659,8 +4660,10 @@
         battito = null;
       }
       pillola.classList.add('is-done');
-      if (quale && finita) {
-        quale.textContent = finita;
+      // "Vai" va al posto della serie, non del nome: quale esercizio fosse resta l'unica cosa che
+      // a recupero finito si puo' ancora voler sapere.
+      if (serie && finita) {
+        serie.textContent = finita;
       }
       // Una vibrazione corta dove c'e': in palestra il telefono sta sul pavimento e la pillola non
       // la guarda nessuno. Dove non c'e' non succede niente, ed e' tutto quello che serve.
@@ -4677,7 +4680,7 @@
     }
   }
 
-  function parti(secondi, serie) {
+  function parti(secondi, quantesima, nome) {
     if (!(secondi > 0)) {
       return;
     }
@@ -4687,8 +4690,13 @@
     totale = secondi;
     finisceA = Date.now() + GRAZIA + secondi * 1000;
     pillola.classList.remove('is-done');
+    // Il nome dell'esercizio nell'occhiello, la serie accanto al tempo. Dove il nome non c'e'
+    // resta la parola generica: una pillola con l'occhiello vuoto si legge come un difetto.
     if (quale) {
-      quale.textContent = (serie && schema) ? schema.replace('{0}', serie) : etichetta;
+      quale.textContent = nome || etichetta;
+    }
+    if (serie) {
+      serie.textContent = (quantesima && schema) ? schema.replace('{0}', quantesima) : '';
     }
     pillola.hidden = false;
     disegna();
@@ -4717,7 +4725,7 @@
     if (isNaN(secondi)) {
       return;
     }
-    parti(secondi, premuto.dataset.setN);
+    parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null);
   }, true);
 
   document.addEventListener('click', function (event) {

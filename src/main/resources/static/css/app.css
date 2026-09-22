@@ -10870,10 +10870,13 @@ body.is-dragging-session * {
   z-index: 7;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: min(430px, calc(100vw - 32px));
   box-sizing: border-box;
-  padding: 7px 8px 7px 10px;
+  /* "Lo renderei leggermente piu' grande": un gradino, non una scatola nuova - il numero da 19 a
+     22, l'anello da 36 a 40, e l'aria che serve a tenerli. Piu' di cosi' e la pillola comincia a
+     contendere lo spazio alla carta che sta leggendo. */
+  padding: 9px 9px 9px 11px;
   border-radius: 999px;
   border: 1px solid var(--accent-line);
   background: var(--panel);
@@ -10891,8 +10894,8 @@ body.is-dragging-session * {
    spento, che si vede da subito e dice dove arrivera' il vuoto. */
 .rest-timer-ring {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -10902,8 +10905,8 @@ body.is-dragging-session * {
 /* Il buco prende il fondo della pillola, non un colore scritto a mano: la pillola e' --panel e
    l'anello ci sta sopra. */
 .rest-timer-ring > span {
-  width: 26px;
-  height: 26px;
+  width: 29px;
+  height: 29px;
   border-radius: 50%;
   background: var(--panel);
 }
@@ -10914,13 +10917,17 @@ body.is-dragging-session * {
   flex-direction: column;
   gap: 2px;
 }
-/* Occhiello e numero: la riga di sopra dice di che serie si tratta, quella di sotto il tempo. Una
-   riga sola per parte e tagliata con i puntini - nella pillola niente va a capo, o la pillola
-   cambia altezza mentre la si guarda. */
+/* Occhiello e numero: la riga di sopra dice di quale esercizio e' il recupero, quella di sotto il
+   tempo e la serie. Una riga sola per parte e tagliata con i puntini - nella pillola niente va a
+   capo, o la pillola cambia altezza mentre la si guarda. */
 .rest-timer-eyebrow {
   font-family: var(--cond);
-  font-size: 10px;
-  letter-spacing: .85px;
+  font-size: 10.5px;
+  /* Spaziatura corta: e' un nome, non un'etichetta di due parole, e ogni decimo di pixel per
+     lettera su venticinque lettere sono due caratteri in piu' prima dei puntini. "Panca inclinata
+     manubri" ci sta intero a 390; da li' in su si taglia, e si taglia perche' il nome intero e'
+     sulla carta due dita piu' su. */
+  letter-spacing: .2px;
   line-height: 1;
   text-transform: uppercase;
   color: var(--mut2);
@@ -10928,14 +10935,33 @@ body.is-dragging-session * {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* La riga del tempo: il numero grande e, accanto, di che serie e'. Allineati sulla base, o il
+   numero piccolo galleggia a meta' di quello grande. */
+.rest-timer-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
 /* tabular-nums: senza, "1:11" e "1:00" sono larghi diverso e il numero balla a ogni secondo. */
 .rest-timer-n {
   font-family: var(--sans);
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+}
+/* La serie, piccola accanto al tempo. Non cede: e' due parole, e se cedesse il primo taglio
+   sarebbe proprio il numero. */
+.rest-timer-set {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  white-space: nowrap;
 }
 .rest-timer-cmd {
   flex: 0 0 auto;
@@ -10950,20 +10976,25 @@ body.is-dragging-session * {
   /* I DUE COMANDI SONO LARGHI UGUALE - "il +30 deve essere stessa grandezza del bottone di fianco".
      Due pastiglie appaiate di larghezza diversa si leggono come una principale e una secondaria, e
      qui non lo sono: una allunga il recupero, l'altra lo chiude. Un minimo e non una larghezza
-     fissa, cosi' la parola piu' lunga delle due decide per tutte e due invece di uscire. */
+     fissa, cosi' la parola piu' lunga delle due decide per tutte e due invece di uscire.
+
+     Sessantaquattro e non settantadue: quello che si toglie qui e' larghezza che va al nome
+     dell'esercizio, e il bersaglio resta sopra i quaranta pixel per lato. */
   width: auto;
-  min-width: 72px;
-  min-height: 34px;
+  min-width: 64px;
+  min-height: 36px;
   margin-top: 0;
-  padding: 0 12px;
+  padding: 0 10px;
   font-size: 12.5px;
   letter-spacing: .4px;
   white-space: nowrap;
 }
-/* Finita: l'anello si spegne e il numero prende l'accento. Nessun lampeggio - una pillola che
-   pulsa sopra a una seduta di un'ora e' un difetto, non un avviso. */
+/* Finita: l'anello si spegne e il numero prende l'accento, insieme alla parola che sta al posto
+   della serie. Nessun lampeggio - una pillola che pulsa sopra a una seduta di un'ora e' un
+   difetto, non un avviso. */
 .rest-timer.is-done { border-color: var(--accent); }
-.rest-timer.is-done .rest-timer-n { color: var(--accent-text); }
+.rest-timer.is-done .rest-timer-n,
+.rest-timer.is-done .rest-timer-set { color: var(--accent-text); }
 .save-float .btn {
   width: 100%;
   min-width: 0;
