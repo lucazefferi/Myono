@@ -162,6 +162,11 @@ class SharingAWorkoutTest {
                 .as("il colore del marchio si sceglie nello stesso ordine di quello delle scritte")
                 .containsExactlyElementsOf(valoriDel(html, "story-ink"))
                 .containsExactly("bianco", "nero", "gradiente");
+        // "Sopra il logo e sotto le info": le due righe nello stesso verso della cartolina.
+        assertThat(html.indexOf("name=\"story-logo-ink\""))
+                .as("il colore del marchio si sceglie prima di quello delle scritte")
+                .isPositive()
+                .isLessThan(html.indexOf("name=\"story-ink\""));
         assertThat(html)
                 .as("e si chiamano chiaro, scuro, retro80")
                 .contains(">Chiaro<").contains(">Scuro<").contains(">Retro80<")

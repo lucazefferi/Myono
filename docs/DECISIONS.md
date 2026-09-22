@@ -15843,7 +15843,9 @@ con una soglia sull'opacità, perché attorno a lettere scure quell'alone si leg
 dei colori tra sopra e sotto, e chiamalo chiaro, scuro e retro80.»* Il colore del marchio era
 elencato partendo dal gradiente, che è quello acceso di partenza: sotto il colore delle scritte, lo
 stesso posto voleva dire due colori diversi. L'ordine ora è lo stesso, e quello acceso resta il
-gradiente. I valori del modulo (`bianco`, `nero`, `gradiente`) non cambiano: sono parole fra il
+gradiente. E il colore del marchio si sceglie **sopra** a quello delle scritte: *«sopra il logo e
+sotto le info»*, cioè nello stesso verso della cartolina, dove il marchio è in cima e i numeri in
+fondo. I valori del modulo (`bianco`, `nero`, `gradiente`) non cambiano: sono parole fra il
 foglio e lo script, e rinominarle avrebbe voluto dire toccare due file per un'etichetta.
 
 **Il claim porta il colore del marchio**, non quello delle scritte: sono un blocco solo, e un

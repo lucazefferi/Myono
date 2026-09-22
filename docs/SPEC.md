@@ -519,7 +519,8 @@ informativo senza vendor lock-in.
   > **[v3.11]** (2026-09-22) il colore del marchio era legato a quello delle scritte (e il marchio
   > pulito era sempre sfumato); ora è una scelta a sé, il claim lo segue, e il gradiente delle
   > scritte ha gli stessi colori del marchio del carattere scelto, misurati sui PNG. I tre colori
-  > si chiamano Chiaro, Scuro e Retro80, nello stesso ordine nelle due righe.
+  > si chiamano Chiaro, Scuro e Retro80, nello stesso ordine nelle due righe, e il colore del
+  > marchio si sceglie sopra a quello delle scritte.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
