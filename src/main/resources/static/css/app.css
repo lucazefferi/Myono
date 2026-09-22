@@ -101,6 +101,32 @@
 }
 
 /*
+  Knewave e Kanit corsivo: il secondo carattere della cartolina, e sta soltanto li'.
+
+  "Usa lo stesso font della foto che ti ho mandato." Il riferimento scrive i numeri con un pennello
+  corsivo e le etichette con un bastoncino corsivo pesante: nessuno dei due e' un carattere di
+  sistema, e nessun geometrico li somiglia - messi accanto al riferimento, Kanit, Exo 2, Saira,
+  Titillium e Barlow in corsivo davano tutti lo stesso "1:23:02" ordinato che il riferimento non e'.
+  Knewave ha lo stesso 7 e lo stesso 2, e Kanit 700 corsivo e' la stessa etichetta.
+
+  Un peso ciascuno, sottoinsieme del latino, 38 KB in tutto, licenza SIL OFL come gli altri. Come
+  Poppins, il browser li scarica solo quando la cartolina li disegna.
+*/
+@font-face {
+  font-family: 'Knewave';
+  src: url('/fonts/knewave-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Kanit';
+  src: url('/fonts/kanit-latin-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/*
   Jost: un geometrico simile a Futura, auto-hostato.
 
   Chiesto un font come Futura ma presente sia su Android che su Apple. Futura di sistema c'e' su
@@ -15100,6 +15126,23 @@ button.session-share {
 }
 .story-mask input { position: absolute; opacity: 0; pointer-events: none; }
 .story-mask-glyph { display: block; width: 24px; height: 14px; }
+/* Tre gruppi di scelte, uno sotto l'altro: lo stesso spazio fra i gruppi che c'e' fra un gruppo e i
+   bottoni sotto. */
+.story-masks + .story-masks { margin-top: 12px; }
+/* Il nome del carattere scritto nel carattere: il campione e' la risposta. */
+.story-font-pulito { font-family: 'Poppins', var(--sans); font-weight: 600; }
+.story-font-pennello { font-family: 'Knewave', var(--sans); font-size: 15px; letter-spacing: .3px; }
+/* Il campione di colore: un pallino pieno, e il bianco con il suo filo, o su fondo chiaro sparisce. */
+.story-ink-swatch {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.story-ink-bianco { background: #fff; }
+.story-ink-nero { background: #0b0c14; }
+.story-ink-gradiente { background: linear-gradient(90deg, rgb(245, 59, 240), rgb(43, 217, 240)); }
 
 .story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .story-actions .btn { flex: 1 1 auto; }

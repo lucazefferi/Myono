@@ -139,11 +139,23 @@ class SharingAWorkoutTest {
                 .as("le tre varianti, e una sola accesa")
                 .contains("value=\"sinistra\"").contains("value=\"centro\"")
                 .contains("value=\"destra\"");
-        // checked="checked" contiene la parola due volte: si conta l'attributo intero, non il
-        // nome. E' la stessa trappola del nome dentro un nome piu' lungo, in miniatura.
-        assertThat(html.split(java.util.regex.Pattern.quote("checked=\"checked\""), -1).length - 1)
-                .as("una sola maschera accesa, o lo script ne disegnerebbe una e il pallino un'altra")
-                .isEqualTo(1);
+        // Una sola accesa PER GRUPPO: sono tre domande - dove sta il marchio, quale carattere,
+        // che colore - e ognuna deve arrivare con una risposta, o lo script ne disegna una e il
+        // pallino ne mostra un'altra. Si conta dentro a ogni gruppo, per nome: contare i
+        // checked="checked" di tutto il foglio andava bene finche' il gruppo era uno solo.
+        for (String gruppo : List.of("story-mask", "story-font", "story-ink")) {
+            java.util.regex.Matcher accesi = java.util.regex.Pattern.compile(
+                    "<input[^>]*name=\"" + gruppo + "\"[^>]*checked=\"checked\"[^>]*>").matcher(html);
+            int quanti = 0;
+            while (accesi.find()) {
+                quanti++;
+            }
+            assertThat(quanti).as("una sola scelta accesa nel gruppo " + gruppo).isEqualTo(1);
+        }
+        assertThat(html)
+                .as("i due caratteri e i tre inchiostri che lo script conosce")
+                .contains("value=\"pulito\"").contains("value=\"pennello\"")
+                .contains("value=\"bianco\"").contains("value=\"nero\"").contains("value=\"gradiente\"");
         assertThat(html)
                 .as("la chiusura e' la fine del documento: una resa troncata non ce l'ha")
                 .endsWith("</dialog>");
@@ -338,5 +350,36 @@ class SharingAWorkoutTest {
                 .contains("dataset.again")
                 .as("e riguarda proprio quell'etichetta")
                 .contains(".story-pick");
+    }
+
+    /**
+     * <b>Le parole delle scelte sono le stesse nei due file.</b> Il foglio scrive
+     * {@code value="pennello"}, lo script confronta {@code "pennello"}: rinominarne uno solo non
+     * rompe niente e non va in rosso — la cartolina torna in silenzio al carattere pulito e al
+     * bianco, e se ne accorge solo chi guarda l'immagine.
+     *
+     * <p>E la riga dei numeri sta nei margini qualunque cosa ci sia scritto: misurata sulla
+     * maratona lenta, col pennello un quinto più grande arrivava a 37 px dal bordo contro i 60 del
+     * margine. La misura è stata fatta rendendo la tela; qui resta il fatto sul sorgente, che la
+     * riga si restringe invece di uscire.
+     */
+    @Test
+    @DisplayName("il carattere e l'inchiostro si chiamano allo stesso modo nel foglio e nello script")
+    void theChoicesAgree() throws IOException {
+        String script = Files.readString(Path.of("src/main/resources/static/js/story.js"),
+                StandardCharsets.UTF_8);
+        assertThat(script)
+                .contains("[data-story-font]:checked").contains("[data-story-ink]:checked")
+                .contains("carattereScelto === \"pennello\"")
+                .contains("inchiostro === \"nero\"")
+                .contains("inchiostro === \"gradiente\"");
+        assertThat(render())
+                .contains("data-story-font").contains("data-story-ink")
+                .contains("value=\"pennello\"").contains("value=\"nero\"")
+                .contains("value=\"gradiente\"");
+
+        assertThat(script)
+                .as("la riga si restringe fino a stare nei margini")
+                .contains("Math.min(1, (G.W - 2 * G.MARGIN - gap) / somma(larghezze))");
     }
 }

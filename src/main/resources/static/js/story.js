@@ -35,7 +35,9 @@
     // misurare, il riquadro disegnato e' il disegno. Era l'SVG del sito, che ha un margine attorno
     // e un alone suo - "il logo e' diverso", detto guardandolo.
     LOGO_RATIO: 276 / 900,
-    LOGO_W: 344,
+    // 300 e non 344: "il logo in alto diminuisce un pelo". Un pelo e' un ottavo: abbastanza da
+    // lasciare piu' foto, abbastanza poco da restare la firma della cartolina.
+    LOGO_W: 300,
     // Il blocco sta piu' vicino all'angolo di quanto stiano i numeri al loro: chiesto due volte,
     // la seconda con una freccia verso il bordo. Quaranta e non sessanta - il margine della riga
     // dei numeri - perche' un marchio appoggiato all'angolo e' una firma, e una firma al centro
@@ -45,7 +47,12 @@
 
     // Il claim sta attaccato al marchio, non a mezza spanna: chiesto cosi', e ha ragione - due
     // righe dello stesso blocco separate da quaranta pixel si leggono come due blocchi.
-    CLAIM_BASE: 196,
+    // La distanza fra il fondo del marchio e la riga del claim, e non la riga stessa: i marchi sono
+    // due e alti diversi, e un claim fermo a una y sarebbe attaccato a uno e staccato dall'altro.
+    // 25 e non 50: "avvicinalo di piu' al logo, dimezza la distanza". Misurato sulla resa, lo spazio
+    // che si VEDE fra l'inchiostro del marchio e la cima delle lettere era 50 px col marchio pulito
+    // e 48 col pennello; con 25 e' 25 e 23.
+    CLAIM_GAP: 25,
     CLAIM_SIZE: 15,
     CLAIM_TRACK: 4.8,
 
@@ -97,6 +104,13 @@
   };
 
   var VEIL = "4, 7, 20";
+  /*
+   * Con le scritte nere il velo diventa chiaro, e non e' un dettaglio: nero su un velo scuro e'
+   * nero su nero, cioe' una cartolina senza numeri. Il velo esiste per rendere leggibili le
+   * scritte su QUALSIASI foto, e quale velo lo decide il colore delle scritte, non la foto.
+   */
+  var VEIL_CHIARO = "242, 243, 248";
+  var NERO = "11, 12, 20";
   var MAGENTA = "245, 59, 240";
   var CIANO = "43, 217, 240";
 
@@ -107,10 +121,30 @@
   var canvas;
   var ctx;
   var logo = null;
+  /*
+   * Il marchio a pennello, e le sue tinte.
+   *
+   * "Se cambio stile di font deve cambiare anche il logo, e usare questo con le varianti uguali di
+   * colore del font." Il pennello ha il suo marchio - lo stesso gesto delle cifre - e prende lo
+   * stesso inchiostro delle scritte: com'e' con il gradiente, tinto di bianco o di nero con gli
+   * altri due. Le tinte si fanno qui una volta sola e si tengono: sono due tele da 760 px, non
+   * altri due file da scaricare e da tenere uguali al primo.
+   */
+  var logoPennello = null;
+  var tinteLogo = {};
   /* Vero solo se il marchio non e' arrivato: allora la cartolina non si disegna affatto. */
   var senzaMarchio = false;
   var photo = null;
   var posizione = "destra";
+  /*
+   * Le altre due scelte della cartolina: il carattere e il colore delle scritte.
+   *
+   * "Le maschere devono poter essere scelte sia coi due font che con colori delle scritte:
+   * bianco, nero, gradiente magenta-ciano" - e "mostrando stesse informazioni". Quindi nessuna
+   * delle due tocca COSA c'e' scritto, che resta deciso dal server: cambiano solo come si dipinge.
+   */
+  var carattereScelto = "pulito";
+  var inchiostro = "bianco";
 
   /*
    * Il foglio arriva da HTMX, quindi si aggancia a ogni scambio dentro il suo contenitore e non
@@ -137,10 +171,26 @@
     // quella che ha il pallino - cosa che si vede solo guardando l'immagine.
     var acceso = sheet.querySelector("[data-story-mask]:checked");
     posizione = acceso ? acceso.value : "destra";
+    var font = sheet.querySelector("[data-story-font]:checked");
+    carattereScelto = font ? font.value : "pulito";
+    var tinta = sheet.querySelector("[data-story-ink]:checked");
+    inchiostro = tinta ? tinta.value : "bianco";
 
     sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
       input.addEventListener("change", function () {
         posizione = input.value;
+        disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-font]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        carattereScelto = input.value;
+        disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-ink]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        inchiostro = input.value;
         disegna();
       });
     });
@@ -182,10 +232,16 @@
    * segnali l'errore.
    */
   function pronti() {
-    var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins", "700 60px Poppins"];
+    // Anche i due del pennello, sempre e non solo quando sono scelti: si cambia carattere dopo
+    // aver aperto il foglio, e un ridisegno che trova il carattere non ancora arrivato dipinge con
+    // quello di sistema senza dirlo.
+    var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins", "700 60px Poppins",
+                     "400 60px Knewave", "italic 700 20px Kanit"];
     var attese = caratteri.map(function (f) {
       return document.fonts ? document.fonts.load(f) : Promise.resolve();
     });
+    attese.push(carica(sheet.dataset.logoBrush, function (img) { logoPennello = img; },
+                       function () { return logoPennello; }));
     attese.push(new Promise(function (risolvi) {
       if (logo) {
         risolvi();
@@ -213,6 +269,80 @@
       img.src = sheet.dataset.logo;
     }));
     return Promise.all(attese);
+  }
+
+  /*
+   * Un marchio, con la stessa regola dell'altro: se non arriva la cartolina non si disegna. Tutti e
+   * due si aspettano sempre, anche quello non scelto - si cambia carattere dopo aver aperto il
+   * foglio, e scoprire allora che il secondo marchio non c'e' vorrebbe dire una cartolina gia'
+   * disegnata che all'improvviso non ha piu' il nome.
+   */
+  function carica(indirizzo, tieni, gia) {
+    return new Promise(function (risolvi) {
+      if (gia()) {
+        risolvi();
+        return;
+      }
+      var img = new Image();
+      img.addEventListener("load", function () {
+        tieni(img);
+        risolvi();
+      });
+      img.addEventListener("error", function () {
+        senzaMarchio = true;
+        risolvi();
+      });
+      img.src = indirizzo;
+    });
+  }
+
+  /*
+   * Il marchio da disegnare, secondo le due scelte.
+   *
+   * Con il carattere pulito resta quello approvato, in qualunque inchiostro: e' il marchio
+   * dell'applicazione, e i suoi colori non sono una variante. Con il pennello, il marchio a
+   * pennello nell'inchiostro scelto.
+   */
+  function marchioScelto() {
+    if (carattereScelto !== "pennello") {
+      return logo;
+    }
+    if (inchiostro === "gradiente") {
+      return logoPennello;
+    }
+    if (!tinteLogo[inchiostro]) {
+      tinteLogo[inchiostro] = tingi(logoPennello, inchiostro === "nero" ? NERO : "255, 255, 255",
+                                    inchiostro === "nero");
+    }
+    return tinteLogo[inchiostro];
+  }
+
+  /*
+   * Il marchio tinto di un colore solo, con la sua trasparenza.
+   *
+   * source-in tiene la forma e cambia il colore. Il nero in piu' perde il bagliore: il marchio a
+   * pennello e' luce su fondo nero, e un alone scuro attorno a lettere scure su un velo chiaro si
+   * legge come sbavatura, non come neon. La soglia sull'opacita' tiene il tratto e lascia cadere
+   * l'alone.
+   */
+  function tingi(img, colore, senzaAlone) {
+    var tela = document.createElement("canvas");
+    tela.width = img.naturalWidth;
+    tela.height = img.naturalHeight;
+    var c = tela.getContext("2d");
+    c.drawImage(img, 0, 0);
+    if (senzaAlone) {
+      var dati = c.getImageData(0, 0, tela.width, tela.height);
+      for (var i = 3; i < dati.data.length; i += 4) {
+        var a = dati.data[i] / 255;
+        dati.data[i] = Math.round(Math.max(0, Math.min(1, (a - 0.35) / 0.4)) * 255);
+      }
+      c.putImageData(dati, 0, 0);
+    }
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = "rgb(" + colore + ")";
+    c.fillRect(0, 0, tela.width, tela.height);
+    return tela;
   }
 
   /*
@@ -282,7 +412,7 @@
   /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
   function sfondo() {
     if (!photo) {
-      ctx.fillStyle = "#0b0f1d";
+      ctx.fillStyle = inchiostro === "nero" ? "#e9ebf2" : "#0b0f1d";
       ctx.fillRect(0, 0, G.W, G.H);
       return;
     }
@@ -295,15 +425,19 @@
   function veli() {
     var alto = ctx.createLinearGradient(0, 0, 0, G.VEIL_TOP_H);
     tappe(alto, [[0, 0.62], [0.21, 0.44], [0.38, 0.22], [0.52, 0.10], [0.66, 0.045],
-                 [0.82, 0.015], [1, 0]], VEIL);
+                 [0.82, 0.015], [1, 0]], velo());
     ctx.fillStyle = alto;
     ctx.fillRect(0, 0, G.W, G.VEIL_TOP_H);
 
     var basso = ctx.createLinearGradient(0, G.H, 0, G.H - G.VEIL_BOTTOM_H);
     tappe(basso, [[0, 0.90], [0.25, 0.88], [0.38, 0.72], [0.51, 0.42], [0.62, 0.22],
-                  [0.72, 0.10], [0.85, 0.035], [1, 0]], VEIL);
+                  [0.72, 0.10], [0.85, 0.035], [1, 0]], velo());
     ctx.fillStyle = basso;
     ctx.fillRect(0, G.H - G.VEIL_BOTTOM_H, G.W, G.VEIL_BOTTOM_H);
+  }
+
+  function velo() {
+    return inchiostro === "nero" ? VEIL_CHIARO : VEIL;
   }
 
   /** Quattro aloni d'angolo: magenta a sinistra, ciano a destra. */
@@ -340,8 +474,22 @@
 
   /** Il marchio in alto, e sotto il claim, allineati tutti e due come vuole la variante. */
   function marchio() {
-    var altezza = G.LOGO_W * G.LOGO_RATIO;
-    var x = bordoSinistro(G.LOGO_W, G.HEAD_MARGIN);
+    var disegno = marchioScelto();
+    // L'altezza dal disegno vero: il marchio approvato ha il rapporto misurato, quello a pennello il
+    // suo, e un rapporto unico schiaccerebbe uno dei due.
+    var altezza = disegno === logo || !disegno ? G.LOGO_W * G.LOGO_RATIO
+      : G.LOGO_W * (disegno.height / disegno.width);
+    var baseClaim = G.LOGO_TOP + altezza + G.CLAIM_GAP;
+    /*
+     * Il blocco e' largo quanto la sua parte piu' larga, e si posiziona quello.
+     *
+     * Con il marchio a 300 il claim sotto e' piu' largo di lui, e centrato su di lui usciva dal
+     * margine: a destra arrivava a 5 px dal bordo della foto. Il marchio e il claim si centrano
+     * dentro al blocco, e il blocco sta nel margine in tutte e tre le varianti.
+     */
+    var largoClaim = misura(sheet.dataset.claim, G.CLAIM_SIZE, 500, G.CLAIM_TRACK);
+    var blocco = Math.max(G.LOGO_W, largoClaim);
+    var x = bordoSinistro(blocco, G.HEAD_MARGIN) + (blocco - G.LOGO_W) / 2;
 
     /*
      * L'alone scuro sotto al blocco, e non solo il velo.
@@ -353,21 +501,22 @@
      * vedrebbe, questa no.
      */
     var centroX = x + G.LOGO_W / 2;
-    var centroY = (G.LOGO_TOP + G.CLAIM_BASE) / 2;
+    var centroY = (G.LOGO_TOP + baseClaim) / 2;
     ctx.save();
     ctx.translate(centroX, centroY);
     ctx.scale(1, 0.46);
     var buio = ctx.createRadialGradient(0, 0, 0, 0, 0, 360);
-    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]], VEIL);
+    tappe(buio, [[0, 0.62], [0.45, 0.42], [0.72, 0.16], [1, 0]], velo());
     ctx.fillStyle = buio;
     ctx.fillRect(-360, -360, 720, 720);
     ctx.restore();
 
-    if (logo) {
+    if (disegno) {
       ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      // Su un velo chiaro un'ombra scura sotto al marchio si legge come sporco, non come rilievo.
+      ctx.shadowColor = inchiostro === "nero" ? "rgba(255, 255, 255, 0.6)" : "rgba(0, 0, 0, 0.55)";
       ctx.shadowBlur = 18;
-      ctx.drawImage(logo, x, G.LOGO_TOP, G.LOGO_W, altezza);
+      ctx.drawImage(disegno, x, G.LOGO_TOP, G.LOGO_W, altezza);
       ctx.restore();
     }
 
@@ -379,7 +528,7 @@
      * essere esattamente cosi' identico, ora non e' centrato". Centrato sul marchio e non sulla
      * pagina: i due sono un blocco solo, e il blocco si sposta con la variante scelta.
      */
-    scritta(sheet.dataset.claim, x + G.LOGO_W / 2, G.CLAIM_BASE, {
+    scritta(sheet.dataset.claim, x + G.LOGO_W / 2, baseClaim, {
       size: G.CLAIM_SIZE, weight: 500, track: G.CLAIM_TRACK,
       colore: "rgba(255,255,255,.92)", allinea: "center"
     });
@@ -411,23 +560,42 @@
       return;
     }
 
-    var larghezze = voci.map(function (v) {
-      return Math.max(
-        misura(v.label, G.LABEL_SIZE, 500, G.LABEL_TRACK),
-        misura(v.value, G.VALUE_SIZE, 700, 0));
-    });
-    var totale = larghezze.reduce(function (a, b) { return a + b; }, 0)
-      + G.COL_GAP * (voci.length - 1);
+    /*
+     * LA RIGA STA NEI MARGINI, qualunque cosa ci sia scritto.
+     *
+     * Misurata sul caso piu' largo che esista - una maratona lenta, "42,2 km  4:32:45  6:28/km" -
+     * con il pennello un quinto piu' grande la riga arrivava a 37 px dal bordo, contro i 60 del
+     * margine: la palestra ci stava e la maratona no, cioe' la forma di regola scritta per il solo
+     * caso che si vede. Se la riga e' troppo larga si rimpicciolisce tutta insieme - etichette e
+     * cifre nella stessa proporzione, gli spazi fra le colonne no - finche' ci sta. Sul caso
+     * comune la scala e' 1 e non cambia niente.
+     */
+    var gap = G.COL_GAP * (voci.length - 1);
+    function larghe(scala) {
+      return voci.map(function (v) {
+        return Math.max(
+          misura(v.label, G.LABEL_SIZE * scala, 500, G.LABEL_TRACK, "etichetta"),
+          misura(v.value, G.VALUE_SIZE * scala, 700, 0, "numero"));
+      });
+    }
+    function somma(l) { return l.reduce(function (a, b) { return a + b; }, 0); }
+    var larghezze = larghe(1);
+    var scala = Math.min(1, (G.W - 2 * G.MARGIN - gap) / somma(larghezze));
+    if (scala < 1) {
+      larghezze = larghe(scala);
+    }
+    var totale = somma(larghezze) + gap;
 
     var x = (G.W - totale) / 2;
     voci.forEach(function (v, i) {
       var centro = x + larghezze[i] / 2;
       scritta(v.label, centro, G.LABEL_BASE, {
-        size: G.LABEL_SIZE, weight: 500, track: G.LABEL_TRACK,
-        colore: "rgba(255,255,255,.82)", allinea: "center"
+        size: G.LABEL_SIZE * scala, weight: 500, track: G.LABEL_TRACK,
+        colore: "rgba(255,255,255,.82)", allinea: "center", ruolo: "etichetta", sfuma: true
       });
       scritta(v.value, centro, G.VALUE_BASE, {
-        size: G.VALUE_SIZE, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18
+        size: G.VALUE_SIZE * scala, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
+        ruolo: "numero", sfuma: true
       });
       x += larghezze[i] + G.COL_GAP;
     });
@@ -442,16 +610,17 @@
 
   function frequenza() {
     var etichetta = sheet.dataset.hrLabel.toUpperCase();
-    var largaEtichetta = misura(etichetta, G.HR_LABEL_SIZE, 500, G.HR_LABEL_TRACK);
-    var largoValore = misura(sheet.dataset.hr, G.HR_VALUE_SIZE, 700, 0);
+    var largaEtichetta = misura(etichetta, G.HR_LABEL_SIZE, 500, G.HR_LABEL_TRACK, "etichetta");
+    var largoValore = misura(sheet.dataset.hr, G.HR_VALUE_SIZE, 700, 0, "numero");
     var x = (G.W - (largaEtichetta + G.HR_GAP + largoValore)) / 2;
 
     scritta(etichetta, x, G.HR_BASE, {
       size: G.HR_LABEL_SIZE, weight: 500, track: G.HR_LABEL_TRACK,
-      colore: "rgba(255,255,255,.72)", allinea: "left"
+      colore: "rgba(255,255,255,.72)", allinea: "left", ruolo: "etichetta", sfuma: true
     });
     scritta(sheet.dataset.hr, x + largaEtichetta + G.HR_GAP, G.HR_BASE, {
-      size: G.HR_VALUE_SIZE, weight: 700, track: 0, colore: "#fff", allinea: "left"
+      size: G.HR_VALUE_SIZE, weight: 700, track: 0, colore: "#fff", allinea: "left",
+      ruolo: "numero", sfuma: true
     });
   }
 
@@ -517,9 +686,10 @@
   }
 
   function filetto(x, y, larghezza, versoSinistra) {
+    var tinta = inchiostro === "nero" ? NERO : "255,255,255";
     var sfumatura = ctx.createLinearGradient(x, 0, x + larghezza, 0);
-    sfumatura.addColorStop(0, versoSinistra ? "rgba(255,255,255,.42)" : "rgba(255,255,255,0)");
-    sfumatura.addColorStop(1, versoSinistra ? "rgba(255,255,255,0)" : "rgba(255,255,255,.42)");
+    sfumatura.addColorStop(0, "rgba(" + tinta + "," + (versoSinistra ? ".42" : "0") + ")");
+    sfumatura.addColorStop(1, "rgba(" + tinta + "," + (versoSinistra ? "0" : ".42") + ")");
     ctx.fillStyle = sfumatura;
     ctx.fillRect(x, y, larghezza, 1.5);
   }
@@ -533,12 +703,29 @@
    * manca non da' errore: assegna e ignora. Il risultato sarebbe una scritta piu' stretta del
    * previsto dentro un'immagine gia' salvata, cioe' un difetto che si scopre guardando.
    */
-  function carattere(size, weight) {
+  /*
+   * Il carattere dipende da cosa si scrive, non solo da quanto e' grande.
+   *
+   * Con il pennello i NUMERI prendono Knewave e le ETICHETTE Kanit corsivo, come sul riferimento;
+   * il claim, il piede e la pastiglia restano Poppins in tutte e due le scelte, perche' sono la
+   * voce del marchio e non i numeri dell'atleta. Knewave ha un peso solo, quindi il peso chiesto
+   * si ignora - chiedergliene un altro farebbe inventare al browser un grassetto finto.
+   */
+  function carattere(size, weight, ruolo) {
+    if (carattereScelto === "pennello" && ruolo === "numero") {
+      // Un quinto piu' grande: il pennello ha le cifre piu' basse di Poppins alla stessa misura,
+      // e sul riferimento i numeri sono la cosa piu' grande della cartolina dopo la foto. Misurato
+      // accanto al riferimento, non a occhio: allo stesso corpo le cifre venivano i quattro quinti.
+      return "400 " + Math.round(size * 1.2) + "px Knewave, Poppins, sans-serif";
+    }
+    if (carattereScelto === "pennello" && ruolo === "etichetta") {
+      return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
+    }
     return weight + " " + size + "px Poppins, sans-serif";
   }
 
-  function misura(testo, size, weight, track) {
-    ctx.font = carattere(size, weight);
+  function misura(testo, size, weight, track, ruolo) {
+    ctx.font = carattere(size, weight, ruolo);
     if (!track) {
       return ctx.measureText(testo).width;
     }
@@ -551,18 +738,27 @@
 
   function scritta(testo, x, base, opzioni) {
     ctx.save();
-    ctx.font = carattere(opzioni.size, opzioni.weight);
-    ctx.fillStyle = opzioni.colore;
     ctx.textBaseline = "alphabetic";
-    ctx.shadowColor = "rgba(0,0,0,.85)";
     ctx.shadowBlur = opzioni.ombra || 12;
     ctx.shadowOffsetY = 2;
 
-    var larghezza = misura(testo, opzioni.size, opzioni.weight, opzioni.track);
+    var larghezza = misura(testo, opzioni.size, opzioni.weight, opzioni.track, opzioni.ruolo);
     var inizio = opzioni.allinea === "center" ? x - larghezza / 2
       : (opzioni.allinea === "right" ? x - larghezza : x);
 
-    ctx.font = carattere(opzioni.size, opzioni.weight);
+    ctx.font = carattere(opzioni.size, opzioni.weight, opzioni.ruolo);
+    ctx.fillStyle = colore(opzioni, inizio, larghezza);
+    // L'ombra segue l'inchiostro: scura sotto il chiaro, chiara sotto il nero. Un'ombra nera
+    // sotto una scritta nera la ingrossa invece di staccarla dalla foto.
+    ctx.shadowColor = inchiostro === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
+    // E il neon: con il gradiente i numeri hanno il loro bagliore, come sul riferimento. Solo su
+    // quelli sfumati - un claim che brilla come i numeri toglie ai numeri l'unica cosa che li
+    // distingue - e al posto dell'ombra scura, che sotto un colore acceso lo spegne.
+    if (inchiostro === "gradiente" && opzioni.sfuma) {
+      ctx.shadowColor = "rgba(" + MAGENTA + ", 0.55)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 0;
+    }
     if (!opzioni.track) {
       ctx.fillText(testo, inizio, base);
     } else {
@@ -572,6 +768,30 @@
       }
     }
     ctx.restore();
+  }
+
+  /*
+   * Il colore di una scritta secondo l'inchiostro scelto.
+   *
+   * Nero: lo stesso nero ovunque, con l'opacita' che la scritta aveva in bianco - il piede e le
+   * etichette restano un gradino sotto ai numeri anche in nero. Gradiente: solo sui NUMERI
+   * DELL'ATLETA (le colonne e la frequenza, quelle con sfuma), da magenta a ciano lungo la
+   * larghezza di ogni scritta, come sul riferimento; il claim e il piede restano chiari, perche'
+   * un marchio e una riga di servizio sfumati come i numeri tolgono ai numeri l'unica cosa che li
+   * distingue.
+   */
+  function colore(opzioni, inizio, larghezza) {
+    if (inchiostro === "nero") {
+      var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
+      return "rgba(" + NERO + ", " + (alfa ? alfa[1] : "1") + ")";
+    }
+    if (inchiostro === "gradiente" && opzioni.sfuma) {
+      var sfumatura = ctx.createLinearGradient(inizio, 0, inizio + larghezza, 0);
+      sfumatura.addColorStop(0, "rgb(" + MAGENTA + ")");
+      sfumatura.addColorStop(1, "rgb(" + CIANO + ")");
+      return sfumatura;
+    }
+    return opzioni.colore;
   }
 
   /* ---------------- uscita ---------------- */

@@ -15,6 +15,7 @@
 
 <dialog th:fragment="sheet" class="story-dialog" data-story
         th:data-logo="@{/img/hybrx-story-logo.png}"
+        th:data-logo-brush="@{/img/hybrx-story-logo-brush.png}"
         th:data-claim="#{story.claim}"
         th:data-foot="#{story.foot}"
         th:data-foot-brand="#{story.foot.brand}"
@@ -70,7 +71,15 @@
         </div>
     </div>
 
-    <!--/* Tre maschere, che per ora cambiano solo dove sta il marchio. */-->
+    <!--/*
+      Tre scelte, e nessuna cambia COSA c'e' scritto: dove sta il marchio, con quale carattere si
+      scrivono i numeri, e di che colore. "Le maschere devono poter essere scelte sia coi due font
+      che con colori delle scritte... mostrando stesse informazioni." Le cifre le decide il server;
+      qui si decide soltanto come si dipingono.
+
+      Stesso disegno per i tre gruppi - la stessa pastiglia con il pallino - perche' sono tre
+      domande dello stesso tipo, e tre controlli diversi si imparerebbero tre volte.
+    */-->
     <fieldset class="story-masks">
         <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
         <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
@@ -84,6 +93,32 @@
                             th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
                 </svg>
                 <span th:text="#{'story.mask.' + ${posto}}">Right</span>
+            </label>
+        </th:block>
+    </fieldset>
+
+    <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
+        <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
+             "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
+        <th:block th:each="font : ${ {'pulito', 'pennello'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-font" data-story-font
+                       th:value="${font}" th:checked="${font == 'pulito'}">
+                <span th:class="'story-font-sample story-font-' + ${font}"
+                      th:text="#{'story.font.' + ${font}}">Clean</span>
+            </label>
+        </th:block>
+    </fieldset>
+
+    <fieldset class="story-masks">
+        <legend class="story-legend" th:text="#{story.inks}">Text colour</legend>
+        <th:block th:each="tinta : ${ {'bianco', 'nero', 'gradiente'} }">
+            <label class="story-mask">
+                <input type="radio" name="story-ink" data-story-ink
+                       th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
+                <span th:text="#{'story.ink.' + ${tinta}}">White</span>
             </label>
         </th:block>
     </fieldset>

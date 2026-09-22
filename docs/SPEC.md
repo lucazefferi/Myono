@@ -511,6 +511,11 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+- **[v3.10] (2026-09-22) La cartolina ha tre scelte: dove sta il marchio, il carattere (pulito o
+  pennello) e il colore delle scritte (bianco, nero, gradiente magenta-ciano).** Nessuna cambia le
+  informazioni. Col pennello cambia anche il marchio, nello stesso inchiostro delle scritte; col nero
+  i veli diventano chiari. Il marchio è un po' più piccolo, e la riga dei numeri si restringe se non
+  sta nei margini.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

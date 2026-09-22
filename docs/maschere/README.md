@@ -5,11 +5,22 @@ fotografia dell'atleta — gli aloni d'angolo, i veli, il marchio, il claim, la 
 pastiglia del record, il piede — e niente altro. Servono per guardare il disegno da solo, per
 passarlo a qualcuno, o per confrontare una modifica con com'era prima.
 
-| File | Quando esce |
+Tre scelte, e nessuna cambia **cosa** c'è scritto — le cifre le decide il server — ma solo come
+si dipinge:
+
+- **dove sta il marchio**: sinistra, centro, destra;
+- **il carattere**: *pulito* (Poppins, il marchio approvato) o *pennello* (Knewave per le cifre,
+  Kanit corsivo per le etichette, e il marchio a pennello);
+- **il colore delle scritte**: bianco, nero, gradiente magenta-ciano. Con il pennello anche il
+  marchio prende lo stesso inchiostro; con il nero i veli diventano chiari, o sarebbe nero su nero.
+
+| File | Cosa mostra |
 |---|---|
-| `maschera-palestra.png` | una seduta tracciata qui: **TEMPO · SERIE · TONNELLAGGIO** |
-| `maschera-corsa.png` | una corsa: **DISTANZA · TEMPO · PASSO MEDIO**, più la riga piccola della FC media |
-| `maschera-corsa-record.png` | la stessa, quando quella corsa è il primato dell'atleta su una distanza classica |
+| `maschera-palestra-pulito-bianco.png` | la cartolina com'era: Poppins, bianco, marchio approvato |
+| `maschera-palestra-pennello-gradiente.png` | il riferimento: cifre a pennello sfumate, col loro bagliore |
+| `maschera-palestra-pennello-bianco.png` | pennello in bianco, marchio tinto di bianco |
+| `maschera-palestra-pennello-nero.png` | pennello in nero, veli chiari, marchio nero senza alone |
+| `maschera-corsa-pennello-gradiente.png` | una corsa: distanza, tempo, passo, la FC piccola e il primato |
 
 **Le colonne le sceglie il server, non il disegno.** `StoryCardService` decide quali figure ha
 quell'allenamento e le manda già formattate; la tela dipinge quello che riceve e non calcola niente
@@ -33,12 +44,17 @@ rigenerano e la differenza si vede.
 (cd src/main/resources/static && python3 -m http.server 8791 &)
 # 2. il banco ha bisogno di stare nella stessa origine, per i caratteri e il marchio
 cp docs/maschere/banco.html src/main/resources/static/banco.html
-# 3. rendi (Playwright e Chromium sono installati nell'ambiente di sviluppo)
-cd docs/maschere && node rendi.mjs
+# 3. rendi (Playwright e Chromium sono installati nell'ambiente di sviluppo); COMBO sceglie le
+#    combinazioni "disciplina,carattere,inchiostro" separate da ';' - senza, le rende tutte
+cd docs/maschere && COMBO='palestra,pennello,gradiente;maratona,pennello,bianco' node rendi.mjs
 # 4. e togli il banco dalle risorse
 rm src/main/resources/static/banco.html
 ```
 
 `banco.html` riproduce il markup del foglio (`fragments/story.html`) con i dati scritti a mano, e
 `rendi.mjs` fa partire il disegno con lo stesso evento con cui HTMX consegna il foglio, poi esporta
-la tela. I numeri dentro alle immagini sono di esempio.
+la tela. I numeri dentro alle immagini sono di esempio. Per ogni resa stampa anche dove comincia e
+dove finisce la riga dei numeri: è la misura che ha trovato la maratona a 37 px dal bordo.
+
+**Nessuna foto va in questa cartella.** Le immagini si rendono senza foto apposta: le fotografie
+degli atleti qui dentro si leggono e si buttano, e la storia di un repository è per sempre.

@@ -15768,3 +15768,66 @@ colonna è un `VARCHAR`. `TheVolumeLiftedIsRealSqlIT` adesso le esegue tutte e d
 vero, con una riga «8-10» apposta: provarne una sola avrebbe lasciato l'altra senza nessuno che la
 esegue prima della produzione, che è il modo in cui una query nativa sbagliata arriva in fondo.
 Girano in CI, dove Docker c'è; qui si saltano.
+
+---
+
+## 2026-09-22 — La cartolina sceglie carattere e colore, e il pennello ha il suo marchio
+
+*«Usa lo stesso font della foto che ti ho mandato, e fai in modo che nelle maschere selezionabili,
+oltre alla posizione del logo, io possa cambiare anche il font, ma mostrando le stesse
+informazioni. Il logo in alto diminuisce un pelo. Le maschere devono poter essere scelte sia coi
+due font che coi colori delle scritte: bianco, nero, gradiente magenta-ciano.»* E poi: *«se cambio
+stile di font deve cambiare anche il logo, e usare questo con le varianti uguali di colore del
+font»*.
+
+**Il carattere si è trovato mettendolo accanto al riferimento, non a occhio.** Le cifre del
+riferimento sono un pennello corsivo; Kanit, Exo 2, Saira, Titillium e Barlow in corsivo davano
+tutti lo stesso «1:23:02» ordinato che il riferimento non è. **Knewave** ha lo stesso 7 e lo stesso
+2, **Kanit 700 corsivo** è la stessa etichetta. Tutti e due auto-ospitati (la CSP non lascia
+prendere niente da una CDN), SIL OFL, 38 KB, scaricati solo quando la cartolina li disegna. Era
+stato proposto anche di disegnare a mano le cifre e le etichette: non è servito, e non sarebbe
+bastato — le etichette cambiano con la disciplina (DISTANZA, PASSO MEDIO, CALORIE) e con la lingua,
+e le unità (km, /km, kg, bpm) sono lettere anche loro.
+
+**Il carattere dipende da cosa si scrive.** Col pennello le *cifre* sono Knewave e le *etichette*
+Kanit; il claim, il piede e la pastiglia del record restano Poppins in tutte e due le scelte,
+perché sono la voce del marchio e non i numeri dell'atleta. Le cifre a pennello sono **un quinto
+più grandi**: allo stesso corpo venivano i quattro quinti del riferimento, misurato accanto.
+
+**Il gradiente ha il suo bagliore**, magenta, solo sui numeri — un claim che brilla come i numeri
+toglie ai numeri l'unica cosa che li distingue. **Il nero cambia i veli**: nero su un velo scuro è
+una cartolina senza numeri, quindi con le scritte nere i veli diventano chiari e le ombre sotto le
+scritte si schiariscono con loro.
+
+**La riga dei numeri si restringe invece di uscire.** Misurata sul caso più largo che esista — una
+maratona lenta, «42,2 km 4:32:45 6:28/km» — col pennello più grande arrivava a 37 px dal bordo
+contro i 60 del margine. La palestra ci stava e la maratona no: era una regola scritta per il solo
+caso che si vede. Se la riga è troppo larga si rimpicciolisce tutta insieme, e sul caso comune la
+scala è 1.
+
+**Il marchio a pennello è luce su nero**, e così è stato estratto: l'opacità è il canale più
+acceso e il colore è diviso per lei, quindi il bagliore resta luce semitrasparente e si posa su
+qualunque foto invece di portarsi dietro un rettangolo nero. Col pennello il marchio prende lo
+stesso inchiostro delle scritte: com'è col gradiente, tinto di bianco o di nero con gli altri due —
+e il nero perde l'alone, perché un alone scuro attorno a lettere scure su un velo chiaro si legge
+come una sbavatura. Le tinte si fanno nel browser una volta sola: due tele, non altri due file da
+tenere uguali al primo. Col carattere pulito resta il marchio approvato in qualunque inchiostro.
+
+**Il marchio diminuisce un pelo** (300 invece di 344), e il blocco marchio-claim si posiziona sulla
+sua parte più larga: con il marchio più stretto, il claim centrato su di lui usciva dal margine
+destro. La distanza fra marchio e claim è ora una distanza e non una riga fissa, perché i marchi
+sono due e alti diversi — e poi dimezzata: *«avvicinalo di più al logo, dimezza la distanza»*.
+Misurato sulla resa, lo spazio che si vede fra l'inchiostro del marchio e la cima delle lettere del
+claim era 50 px col marchio pulito e 48 col pennello; adesso è 25 e 23.
+
+**Tutti e due i marchi si aspettano sempre**, anche quello non scelto, e se uno non arriva la
+cartolina non si disegna — la stessa regola del «logo SEMPRE»: si cambia carattere dopo aver aperto
+il foglio, e scoprire allora che il secondo marchio non c'è vorrebbe dire una cartolina che
+all'improvviso non ha più il nome. `TheMaskAlwaysCarriesTheLogoTest` ferma anche il secondo con la
+sua impronta.
+
+**Quello che non è stato fatto.** Il riferimento con il marchio a pennello non ha il claim sotto;
+qui è rimasto, perché è parte del disegno approvato e toglierlo non è stato chiesto. E il «kg» più
+piccolo delle cifre e i filetti verticali fra le colonne del riferimento non ci sono: il primo
+vorrebbe dire che la tela spezza una stringa che il server ha scritto intera, e la tela dipinge,
+non interpreta.

@@ -607,9 +607,10 @@ ricavarlo scorrendo le proprie serie sulla pagina.
 
 ## 10. La maschera condivisibile con il tonnellaggio
 
-**Stato:** deciso il 22/09 come direzione, con il riferimento grafico. **La cartolina che c'è già
-mostra il tonnellaggio** dallo stesso giorno (vedi `docs/DECISIONS.md`): quello che resta qui è la
-maschera nuova, cioè il disegno.
+**Stato:** in gran parte fatto il 22/09. La cartolina mostra il tonnellaggio, e ha il carattere a
+pennello, il marchio a pennello e i tre inchiostri del riferimento (vedi `docs/DECISIONS.md` e
+`docs/maschere/`). Quello che resta sono i dettagli del riferimento non ancora riprodotti: il «kg»
+più piccolo delle cifre e i filetti verticali fra le colonne.
 
 **Perché.** Il tonnellaggio adesso c'è ed è misurato (ripetizioni × carico sulle serie spuntate):
 è il numero che un palestrato posta, come un runner posta il passo. *«Le informazioni devono essere
@@ -732,7 +733,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
-| **§10** | La maschera con il tonnellaggio | resta il disegno della maschera nuova: le colonne sono gia' tempo, serie, tonnellaggio sulla cartolina di oggi | il tonnellaggio (fatto) | da fare |
+| **§10** | La maschera con il tonnellaggio | quasi fatta: restano il "kg" piccolo e i filetti fra le colonne | — | quasi fatta |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 

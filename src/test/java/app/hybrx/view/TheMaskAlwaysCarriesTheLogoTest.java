@@ -48,6 +48,15 @@ class TheMaskAlwaysCarriesTheLogoTest {
     /** I pixel del marchio approvato, RGBA, in SHA-256. */
     private static final String IMPRONTA = "deb5e181604976b9335de0eb24b40e39";
 
+    /**
+     * Il marchio a pennello: <i>«se cambio stile di font deve cambiare anche il logo, e usare
+     * questo»</i>, con il file allegato. Stesse regole dell'altro — trasparente, ritagliato, e
+     * un'impronta che ferma il disegno — perché è lo stesso nome, scritto con un altro gesto.
+     */
+    private static final Path PENNELLO =
+            Path.of("src/main/resources/static/img/hybrx-story-logo-brush.png");
+    private static final String IMPRONTA_PENNELLO = "e407c0f4812f7390dca61a0da8a47c65";
+
     @Test
     @DisplayName("il foglio punta al marchio della cartolina, non all'SVG del sito")
     void theSheetPointsAtTheStoryMark() throws IOException {
@@ -101,6 +110,47 @@ class TheMaskAlwaysCarriesTheLogoTest {
         assertThat(script.indexOf("if (senzaMarchio) {"))
                 .as("il controllo viene prima di qualunque cosa venga dipinta")
                 .isLessThan(script.indexOf("ctx.clearRect"));
+    }
+
+    @Test
+    @DisplayName("anche il marchio a pennello: il foglio lo nomina, ed e' quello approvato")
+    void theBrushMarkIsTheApprovedOne() throws Exception {
+        String html = Files.readString(FOGLIO, StandardCharsets.UTF_8)
+                .replaceAll("(?s)<!--.*?-->", "");
+        assertThat(html).contains("th:data-logo-brush=\"@{/img/hybrx-story-logo-brush.png}\"");
+
+        assertThat(PENNELLO).exists();
+        BufferedImage marchio = ImageIO.read(PENNELLO.toFile());
+        assertThat(marchio.getColorModel().hasAlpha())
+                .as("e' luce su nero: estratto con la sua trasparenza, o su una foto e' un rettangolo nero")
+                .isTrue();
+        assertThat(trasparenteAgliAngoli(marchio)).as("ritagliato al suo inchiostro").isTrue();
+        assertThat(impronta(marchio))
+                .as("e' un altro marchio: sostituirlo e' una decisione, non un ritocco")
+                .isEqualTo(IMPRONTA_PENNELLO);
+    }
+
+    /**
+     * <b>E senza il secondo marchio la cartolina non si disegna comunque.</b> Tutti e due si
+     * aspettano sempre, anche quello non scelto: si cambia carattere dopo aver aperto il foglio, e
+     * scoprire allora che il marchio a pennello non c'è vorrebbe dire una cartolina già disegnata
+     * che all'improvviso non ha più il nome.
+     */
+    @Test
+    @DisplayName("il marchio a pennello passa dalla stessa porta dell'altro")
+    void theBrushMarkFollowsTheSameRule() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)//.*$", "");
+
+        int carica = script.indexOf("function carica(");
+        assertThat(carica).as("un caricatore solo per i marchi").isGreaterThan(0);
+        assertThat(script.substring(carica, script.indexOf("\n  }\n", carica)))
+                .as("se non arriva, e' un guasto come per l'altro")
+                .contains("senzaMarchio = true");
+        assertThat(script)
+                .as("e si aspetta sempre, non solo quando e' scelto")
+                .contains("carica(sheet.dataset.logoBrush");
     }
 
     private static boolean trasparenteAgliAngoli(BufferedImage image) {
