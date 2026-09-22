@@ -114,7 +114,18 @@
             <span class="sport-ink" th:attr="data-sport=${block.sportSuffix()}">
                 <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
             </span>
-            <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
+            <!--/* IL NOME PORTA AL DETTAGLIO: "il nome deve essere un link che porta al dettaglio
+                 allenamento". La carta diceva com'e' andata e non aveva nessuna porta verso
+                 l'allenamento di cui parlava: per aprirlo si passava dallo storico, cioe' da una
+                 schermata che l'atleta apre per cercare, non per continuare quello che sta
+                 guardando.
+
+                 /activities/{id} anche per una seduta di palestra: finire un allenamento scrive
+                 una riga compagna in activities, quindi qui l'id e' sempre un id di attivita' - e'
+                 lo stesso id con cui la cartolina e l'elimina qui accanto gia' lavorano. */-->
+            <h3><a class="session-title-link"
+                   th:href="@{'/activities/' + ${block.activity().id()}}"
+                   th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</a></h3>
 
             <!--/*
               ---------- la cartolina da condividere ----------

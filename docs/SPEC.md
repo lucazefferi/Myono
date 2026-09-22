@@ -501,10 +501,16 @@ informativo senza vendor lock-in.
   collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
   stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia
   parte davvero invece di aprire la chat con le parole da inviare una seconda volta.
-- **[v3.5] (2026-09-22) Un esercizio con tutte le serie spuntate porta la spunta accanto al nome**,
-  attaccata all'ultima parola. In esecuzione le carte sono chiuse tranne quella in corso, quindi di
-  un esercizio si vede il nome e basta: senza il segno, finito e non cominciato erano identici. Un
-  esercizio senza serie non è «tutte fatte».
+- **[v3.5] (2026-09-22) Un esercizio con tutte le serie spuntate si spegne**: testata a tono più
+  basso e un filo d'accento sul fianco della carta, così l'unica cosa accesa è quello che resta da
+  fare. In esecuzione le carte sono chiuse tranne quella in corso, quindi di un esercizio si vede il
+  nome e basta: senza il segno, finito e non cominciato erano identici. Un esercizio senza serie non
+  è «tutte fatte», e la parola resta per chi non vede il tono.
+  > **[v3.5]** è nata come una spunta accanto al nome ed è stata cambiata lo stesso giorno: *«non mi
+  > piace tanto»*. Il tono non aggiunge un simbolo da imparare e non è un oggetto in più nella riga
+  > del titolo.
+- **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
+  `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
   quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma

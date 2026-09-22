@@ -202,4 +202,41 @@ class LastSessionLayoutTest {
                         + "  border-top: 1px solid var(--line-soft);\n"
                         + "}");
     }
+
+    /**
+     * <b>Il nome della disciplina porta al dettaglio dell'allenamento.</b>
+     *
+     * <p><i>«Il nome deve essere un link che porta al dettaglio allenamento.»</i> La carta diceva
+     * com'è andata e non aveva nessuna porta verso l'allenamento di cui parlava: per aprirlo si
+     * passava dallo storico, cioè da una schermata che si apre per cercare, non per continuare
+     * quello che si sta già guardando.
+     *
+     * <p>Lo stesso id con cui la cartolina e l'elimina lavorano già: finire un allenamento scrive
+     * una riga compagna in {@code activities}, quindi anche una seduta di palestra ha il suo
+     * {@code /activities/{id}}.
+     */
+    @Test
+    @DisplayName("il nome della disciplina e' un link al dettaglio")
+    void theNameOpensTheWorkout() throws IOException {
+        String card = read(CARD).replaceAll("(?s)<!--.*?-->", "");
+
+        int titolo = card.indexOf("#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}");
+        assertThat(titolo).as("il nome della disciplina c'e'").isGreaterThan(0);
+
+        // Il collegamento avvolge PROPRIO quel nome: un <a> altrove nella carta non renderebbe
+        // toccabile la parola di cui si sta parlando.
+        int apertura = card.lastIndexOf("<a ", titolo);
+        assertThat(apertura).as("il nome sta dentro a un collegamento").isGreaterThan(0);
+        assertThat(card.substring(apertura, titolo))
+                .contains("th:href=\"@{'/activities/' + ${block.activity().id()}}\"")
+                .as("e dentro alla riga del titolo, non da un'altra parte")
+                .doesNotContain("</h3>");
+
+        // E si vede come il titolo che era, non come l'unica parola colorata della pagina: il
+        // colore lo prende sotto al dito.
+        String css = read(STYLESHEET);
+        int regola = css.indexOf("a.session-title-link {");
+        assertThat(regola).as("la regola del collegamento c'e'").isGreaterThan(0);
+        assertThat(css.substring(regola, css.indexOf('}', regola))).contains("color: inherit");
+    }
 }

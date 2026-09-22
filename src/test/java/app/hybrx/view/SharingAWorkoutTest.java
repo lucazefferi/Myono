@@ -185,7 +185,10 @@ class SharingAWorkoutTest {
     void theButtonSitsBesideTheDiscipline() throws IOException {
         String markup = withoutComments(read(CARTA));
 
-        int titolo = markup.indexOf("<h3 th:text=\"#{'sport.'");
+        // Il nome della disciplina, comunque sia avvolto: da quando porta al dettaglio
+        // dell'allenamento e' un <a> dentro all'<h3>, e ancorarsi al tag invece che alla parola
+        // faceva fallire questa prova su un cambiamento che non la riguarda.
+        int titolo = markup.indexOf("#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}");
         int badge = markup.indexOf("card-head-end session-source");
         int tasto = markup.indexOf("fragments/icons :: icon('share')");
         assertThat(titolo).isGreaterThan(0);

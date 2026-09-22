@@ -10862,28 +10862,52 @@ body.is-dragging-session * {
   dell'autore come le altre e perde contro il display:flex qui sotto. Senza questa riga la pillola
   e' sullo schermo dal primo istante, con "1:30" fermo dentro.
 */
+/* Il nome della disciplina sulla carta dell'ultima sessione porta al dettaglio dell'allenamento.
+   Prende il colore e il corpo del titolo che era prima - un link che si vede come un link in mezzo
+   a una carta di titoli sarebbe l'unica parola blu della pagina - e lo dice toccandolo:
+   sottolineatura nell'accento sotto al dito, che e' quello che fa gia' ogni altro collegamento
+   dentro a una carta. */
+a.session-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+a.session-title-link:hover,
+a.session-title-link:focus-visible {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
 /*
-  ---------- "fatto", accanto al nome dell'esercizio ----------
+  ---------- l'esercizio finito si spegne ----------
 
   "Quando ho spuntato tutte le serie deve esserci un'icona vicino al nome esercizio per far capire
-  fatto." In esecuzione le carte sono chiuse tranne quella su cui si sta lavorando, quindi di un
-  esercizio si vede il nome e basta: finito e non cominciato erano identici.
+  fatto" - e poi, sulla spunta che ne era uscita: "non mi piace tanto". Aveva ragione due volte: era
+  un simbolo in piu' da imparare, ed era la stessa cosa che ogni riga dentro alla carta dice gia'.
 
-  E' LA STESSA SPUNTA delle righe, nell'accento e senza niente dietro - la regola dei segni: mai un
-  bollo pieno, perche' accanto a una parola un cerchio pieno pesa piu' della parola. Il segno che
-  dice "fatto" sull'esercizio e' quello che si e' premuto sulle serie, non un secondo simbolo.
+  QUELLO CHE E' FATTO SI ABBASSA DI TONO, cosi' l'unica cosa accesa nella pagina e' quello che resta
+  da fare - che e' l'informazione che si cerca scorrendo una scheda da otto esercizi.
 
-  display: inline-block e una linea di base sua: dentro a un <h3> un segno alto quanto il testo
-  alza la riga di due pixel e il titolo balla quando compare.
+  IL TONO DA SOLO NON BASTA, ed e' il motivo del filo sul fianco: il grigio in questa applicazione
+  vuol dire anche "non disponibile", e uno stato non puo' rispondere a due domande. Il filo e'
+  nell'accento, cioe' il colore di tutto cio' che e' stato fatto qui dentro, e dice che quel grigio
+  e' un grigio soddisfatto. (Per chi non vede nessuno dei due, la parola c'e' comunque: sr-only
+  accanto al nome.)
+
+  SOLO LA TESTATA si spegne, non la carta intera: aperta, una tabella di serie al 60% si legge come
+  disabilitata, e quelle righe restano modificabili fino alla fine della seduta.
 */
-.session-done-badge {
-  display: inline-block;
-  /* Nessun margine a sinistra: lo stacco lo fa lo spazio unificatore nel markup, che e' anche cio'
-     che impedisce al segno di andare a capo da solo sotto a un nome lungo. */
-  color: var(--accent-text);
-  font-size: 20px;
-  line-height: 1;
-  vertical-align: -1px;
+.session-exercise.is-done > .session-exercise-head { opacity: .6; }
+.session-exercise.is-done::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
 }
 
 .rest-timer {
@@ -12983,11 +13007,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 
    h3.session-exercise-name e non .session-exercise-name: `.card h3` e' classe+elemento, quindi
    batte una classe secca e i suoi 17px restavano. Stessa trappola gia' pagata due volte oggi. */
-/* Il nome e il segno "fatto" sono un pezzo solo dentro alla testata flessibile: separati sono due
-   figli, e due figli con flex-wrap sono due righe appena il nome e' lungo. min-width: 0 perche' la
-   base auto di un elemento flessibile e' la larghezza del contenuto, e un nome lungo spingerebbe
-   fuori il segno della piega. */
-.session-exercise-title { min-width: 0; }
 h3.session-exercise-name {
   display: flex;
   align-items: center;

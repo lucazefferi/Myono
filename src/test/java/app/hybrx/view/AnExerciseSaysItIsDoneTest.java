@@ -22,12 +22,18 @@ import org.junit.jupiter.api.Test;
  *
  * <p>La risposta è un metodo, quindi si prova chiamandolo — è l'unica forma che vede anche il caso
  * che una scansione del sorgente non può nemmeno formulare: una lista vuota, dove
- * «tutte spuntate» è vero per definizione e il segno direbbe «fatto» su un esercizio senza serie.
+ * «tutte spuntate» è vero per definizione e la carta direbbe «fatto» su un esercizio senza serie.
+ *
+ * <p><b>Prima era una spunta accanto al nome, e non è piaciuta:</b> <i>«non mi piace tanto»</i>. Era
+ * anche la stessa cosa detta due volte, visto che ogni riga dentro alla carta la spunta ce l'ha
+ * già. Adesso <b>l'esercizio finito si spegne</b> e prende un filo d'accento sul fianco, così
+ * l'unica cosa accesa nella pagina è quello che resta da fare.
  */
 class AnExerciseSaysItIsDoneTest {
 
     private static final Path TRACKER =
             Path.of("src/main/resources/templates/fragments/workout-tracker.html");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
     private static WorkoutSetLogView set(boolean completed) {
         return new WorkoutSetLogView(UUID.randomUUID(), (short) 1, "8", null, (short) 90,
@@ -55,38 +61,54 @@ class AnExerciseSaysItIsDoneTest {
     }
 
     @Test
-    @DisplayName("il segno sta attaccato al nome, e solo quando l'esercizio e' finito")
-    void theMarkSitsOnTheNameRow() throws IOException {
+    @DisplayName("la carta finita si spegne, e lo dice anche a chi non vede il tono")
+    void theFinishedCardGoesQuiet() throws IOException {
         String markup = Files.readString(TRACKER, StandardCharsets.UTF_8)
                 .replaceAll("(?s)<!--.*?-->", "");
 
-        int titolo = markup.indexOf("<h3 class=\"session-exercise-name\">");
-        int pezzo = markup.indexOf("class=\"session-exercise-title\"");
-        int segno = markup.indexOf("class=\"session-done-badge\"");
-        assertThat(titolo).as("la riga del nome c'e'").isGreaterThan(0);
-        int nome = markup.indexOf("th:text=\"${exercise.exerciseName()}\"", titolo);
-        assertThat(pezzo).as("nome e segno sono un pezzo solo").isGreaterThan(titolo);
-        // Il NOME dentro al pezzo, non solo il segno: un pezzo che comincia dopo il nome lascia i
-        // due figli separati esattamente come prima, ed e' la forma che questa prova deve vedere.
-        assertThat(nome).as("il nome sta dentro al pezzo").isGreaterThan(pezzo);
-        assertThat(segno).as("e il segno viene dopo di lui, nello stesso pezzo").isGreaterThan(nome);
-        assertThat(segno).isLessThan(markup.indexOf("</h3>", titolo));
+        // Lo dice la carta, non il titolo: quello che si abbassa di tono e' tutta la testata
+        // chiusa, e il filo sta sul bordo della carta.
+        int carta = markup.indexOf("<details class=\"card session-exercise\"");
+        assertThat(carta).as("la carta dell'esercizio c'e'").isGreaterThan(0);
+        assertThat(markup.substring(carta, markup.indexOf('>', carta)))
+                .contains("th:classappend=\"${exercise.allSetsDone()} ? 'is-done' : ''\"");
 
-        // La testata e' un contenitore flessibile che manda a capo: un segno scritto come figlio
-        // suo, accanto al nome, finisce da solo su una riga sotto appena il nome e' lungo. Dentro
-        // al pezzo il testo scorre come testo, e lo spazio unificatore lo tiene attaccato.
-        String dentro = markup.substring(pezzo, markup.indexOf("</h3>", titolo));
-        assertThat(dentro)
-                .as("e non c'e' spazio fra il nome e il segno che permetta di spezzarli")
-                .contains("&#160;")
-                .doesNotContainPattern("</span>\\s+<span\\s+class=\"session-done-badge\"");
+        // Un tono piu' basso non si sente: la parola resta, invisibile, accanto al nome.
+        // Ancorata alla TESTATA DELLA CARTA: exerciseName() compare anche nel riepilogo della
+        // seduta finita, piu' in alto nel file, e cercarlo da solo trova quello.
+        int testa = markup.indexOf("<h3 class=\"session-exercise-name\">", carta);
+        assertThat(testa).as("la riga del nome c'e'").isGreaterThan(carta);
+        String testata = markup.substring(testa, markup.indexOf("</h3>", testa));
+        assertThat(testata).contains("th:text=\"${exercise.exerciseName()}\"");
+        assertThat(testata)
+                .contains("class=\"sr-only\"")
+                .contains("th:if=\"${exercise.allSetsDone()}\"")
+                .contains("#{session.exercise.done}");
 
-        assertThat(dentro)
-                .as("solo a tutte le serie spuntate")
-                .contains("th:if=\"${exercise.allSetsDone()}\"");
+        // E la spunta di prima non e' rimasta in giro: due modi di dire la stessa cosa sono due
+        // modi che divergono.
+        assertThat(markup).doesNotContain("session-done-badge");
+    }
 
-        // Un segno e basta non dice niente a chi non lo vede: la parola c'e', per chi legge con uno
-        // screen reader, e il glifo sta fuori dall'albero di accessibilita'.
-        assertThat(dentro).contains("aria-hidden=\"true\"").contains("#{session.exercise.done}");
+    @Test
+    @DisplayName("si spegne la testata, non la carta aperta, e il filo dice che e' un grigio soddisfatto")
+    void onlyTheHeadDimsAndTheEdgeIsAccented() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+
+        // Aperta, una tabella di serie al 60% si legge come disabilitata, e quelle righe restano
+        // modificabili fino alla fine della seduta: si spegne la testata chiusa, non il contenuto.
+        assertThat(css).contains(".session-exercise.is-done > .session-exercise-head { opacity:");
+
+        // Il grigio in questa applicazione vuol dire anche "non disponibile", e uno stato non puo'
+        // rispondere a due domande: il filo e' nell'accento, cioe' il colore di cio' che e' fatto.
+        int filo = css.indexOf(".session-exercise.is-done::after {");
+        assertThat(filo).as("il filo sul fianco c'e'").isGreaterThan(0);
+        assertThat(css.substring(filo, css.indexOf('}', filo)))
+                .contains("position: absolute")
+                .contains("left: 0")
+                .contains("background: var(--accent)");
+
+        assertThat(css).doesNotContain("session-done-badge");
     }
 }

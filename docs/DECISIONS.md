@@ -15580,7 +15580,7 @@ i puntini, che è la regola di questa famiglia: **il nome intero è sulla carta 
 
 ---
 
-## 2026-09-22 — Un esercizio finito lo dice accanto al proprio nome
+## 2026-09-22 — Un esercizio finito si spegne
 
 *«Quando ho spuntato tutte le serie deve esserci un'icona vicino al nome esercizio per far capire
 fatto.»*
@@ -15590,22 +15590,55 @@ tranne quella su cui si sta lavorando — è la ragione per cui si chiudono — 
 cominciato erano identici: per saperlo bisognava aprire. Su una scheda da otto esercizi vuol dire
 aprirne sette per ritrovare quello a cui si era rimasti.
 
-**È la stessa spunta delle righe**, nell'accento e senza niente dietro: la regola dei segni dice mai
-un bollo pieno, perché accanto a una parola un cerchio pieno pesa più della parola. Il segno che
-dice «fatto» sull'esercizio è quello che si è premuto sulle serie, non un secondo simbolo da
-imparare. La carta si fa rimpiazzare intera a ogni spunta, quindi compare da sé sulla serie che
-chiude l'esercizio.
+**Prima è stata una spunta accanto al nome, ed è durata un commit:** *«non mi piace tanto»*. Aveva
+ragione due volte — era un simbolo in più da imparare, ed era la stessa cosa che ogni riga dentro
+alla carta dice già, visto che la spunta è esattamente ciò che si preme sulle serie.
+
+**Adesso quello che è fatto si abbassa di tono**, così l'unica cosa accesa nella pagina è quello che
+resta da fare: scorrendo una scheda da otto esercizi è quella l'informazione che si cerca. La carta
+si fa rimpiazzare intera a ogni spunta, quindi si spegne da sé sulla serie che chiude l'esercizio.
+
+**Il tono da solo non basta, ed è il motivo del filo d'accento sul fianco.** Il grigio qui dentro
+vuol dire anche «non disponibile», e *uno stato non può rispondere a due domande*: il filo è
+nell'accento, cioè il colore di tutto ciò che è stato fatto, e dice che quel grigio è un grigio
+soddisfatto. Per chi non vede né l'uno né l'altro la parola c'è comunque, invisibile, accanto al
+nome — è la stessa frase che portava la spunta.
+
+**Si spegne la testata, non la carta aperta.** Una tabella di serie al 60% si legge come
+disabilitata, e quelle righe restano modificabili fino alla fine della seduta.
 
 **«Tutte spuntate» su nessuna serie è falso**, e il metodo lo dice: `allMatch` su una lista vuota
 risponde `true`, e il segno sarebbe finito accanto a un esercizio che di serie non ne ha. È il caso
 che la prova controlla per primo, ed è anche l'unico che una scansione del sorgente non potrebbe
 nemmeno formulare.
 
-**E il segno è finito su una riga tutta sua**, la prima volta. La testata è un contenitore
-flessibile che manda a capo, quindi nome e segno scritti come due figli sono due righe appena il
-nome è lungo: misurato, 76 pixel di testata invece di 24 su «Distensioni sopra la testa con
-manubri», con la spunta sola sotto al titolo. Adesso sono **un pezzo solo** — dentro a quel pezzo il
-testo scorre come testo — e uno **spazio unificatore** tiene il segno attaccato all'ultima parola.
-Lo stacco lo fa quello spazio e non un margine, perché un margine non impedisce l'a capo. È la
-stessa trappola che questo file già conosce: *«+138,5 KG» accanto a un nome lungo manda il titolo su
-due righe comunque*.
+**E la spunta, finché è esistita, ha pagato una trappola che questo file già conosce.** La testata è
+un contenitore flessibile che manda a capo, quindi nome e segno scritti come due figli erano due
+righe appena il nome si allungava: misurato, 76 pixel di testata invece di 24 su «Distensioni sopra
+la testa con manubri», con la spunta sola sotto al titolo. Era la stessa forma di *«+138,5 KG»
+accanto a un nome lungo manda il titolo su due righe comunque*. Il tono non ha questo problema —
+non è un oggetto in più nella riga — ed è un argomento in più per averlo scelto.
+
+---
+
+## 2026-09-22 — Il nome dell'allenamento porta al suo dettaglio
+
+*«Il nome deve essere un link che porta al dettaglio allenamento.»*
+
+**La carta dell'ultima sessione diceva com'è andata e non aveva nessuna porta verso l'allenamento di
+cui parlava.** Per aprirlo si passava dallo storico: una schermata che si apre per *cercare*
+qualcosa, non per continuare quello che si sta già guardando. Tre figure, un voto e un tag della
+sorgente, e l'unica cosa cliccabile erano «condividi» ed «elimina».
+
+**`/activities/{id}` anche per una seduta di palestra**, ed è lo stesso id con cui la cartolina e
+l'elimina di quella carta già lavorano: finire un allenamento scrive una riga compagna in
+`activities`, quindi qui l'id è sempre un id di attività e non c'è nessun posto che debba sapere a
+quale tabella appartiene.
+
+**Si vede come il titolo che era**, e il colore lo prende sotto al dito: un link blu in mezzo a una
+carta di titoli sarebbe l'unica parola colorata della pagina, e questa famiglia di schermate non ne
+ha nessuna.
+
+**E una prova è stata spostata, non aggiustata.** `SharingAWorkoutTest` cercava il nome della
+disciplina come `<h3 th:text=...`, cioè si era ancorata al *tag*: è diventata rossa su un
+cambiamento che non la riguarda. Adesso cerca la parola, che è la cosa di cui quella prova parla.
