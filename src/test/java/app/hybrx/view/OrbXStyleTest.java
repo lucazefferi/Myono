@@ -38,7 +38,10 @@ class OrbXStyleTest {
     void everyCrossUsesTheSharedComponent() throws IOException {
         assertThat(read(LAYOUT))
                 .contains("class=\"rbtn menu-close orb-x\"")
-                .contains("class=\"orb-x-mark\" aria-hidden=\"true\">×</span>");
+                // Il segno e' diventato un disegno: "icone modifica e cancella cosi' in tutta la
+                // app". La garanzia e' la stessa di prima - una X sola per tutta l'applicazione -
+                // quindi l'asserzione si sposta sul componente nuovo invece di sparire.
+                .contains("icon('remove')");
         assertThat(read(PLAN))
                 .contains("class=\"plan-exercise-remove delete-x orb-x\"")
                 .contains("class=\"rbtn delete-x orb-x\"");
@@ -87,7 +90,7 @@ class OrbXStyleTest {
         String rules = rulesMentioning(css, "orb-x");
 
         assertThat(rules)
-                .contains(".orb-x-mark {")
+                .contains(".orb-x .ico {")
                 .contains("transform: none;")
                 .contains("button.orb-x:active {")
                 .contains("background: transparent;")

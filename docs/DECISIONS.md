@@ -14603,3 +14603,104 @@ E una che è andata rossa per conto suo, sulla stessa corsa: `TheDatesTheyMarked
 casuale della gara (`85a80c66-23a4-…`). Verde o rossa a seconda del numero uscito quel giro. È la
 trappola scritta in `CLAUDE.md` sui controlli di assenza: si restringe il testo alla cosa di cui si
 sta parlando.
+
+---
+
+### E poi, guardandola sul telefono: leggerli e correggerli
+
+Sette segnalazioni in mezz'ora, tutte sulla stessa schermata. Stanno qui sotto perché sono un tema
+solo — **un elenco di record si legge a colpo d'occhio e si corregge con due dita** — e non sette
+righe di changelog.
+
+**Il campo che non si poteva scrivere, ed era il velo.** *«Se clicco qua non mi fa scrivere, non
+succede nulla»*, con la nota della gara cerchiata in rosso. Non era il modulo:
+`.week-next-event-open::after` è `inset: 0` su una riga `position: relative`, quindi il velo che
+rende toccabile tutto il riquadro copriva **tutta** la riga — e con la correzione aperta la riga è
+alta ottocento pixel invece di sessanta. Il dito arrivava sul collegamento, che riapre la stessa
+pagina: da fuori, «non succede niente». La X lo sapeva già (`z-index: 2`, con il commento che
+spiega perché) e nessuno si era chiesto cos'altro finisse sotto quel velo il giorno in cui il
+riquadro si sarebbe aperto in posto.
+
+Riprodotto prima di toccare qualsiasi cosa, con `elementFromPoint` sotto al centro della casella:
+rispondeva `A.week-next-event-open`. Dopo la correzione risponde `TEXTAREA`, e un dito vero ci
+scrive dentro. **Un banco che non vede il guasto non è una conferma**, ed è la regola di questo
+repository che costa di più quando la si salta.
+
+**Il rilevato sostituisce lo scritto a mano.** *«Se faccio un nuovo record devo poterlo scrivere; se
+rilevato da app deve sostituirsi automaticamente.»* Un massimale battuto a mano e poi sollevato
+davvero in una seduta è **lo stesso record**, e due righe per lo stesso esercizio — 110 in una carta
+e 140 in un'altra — sono una pagina che si contraddice da sola. Adesso è una riga: vince il numero
+migliore e la riga dice da dove viene.
+
+**Ma quello scritto a mano non sparisce.** La riga se lo porta dietro, quindi la matita lo corregge e
+la X lo toglie anche quando a vincere è l'altro, e sotto c'è scritto *«il tuo, scritto a mano:
+110»*. Nasconderlo sarebbe stata una pagina da cui non si può più cancellare quello che ci si è
+messo dentro.
+
+**L'accoppiamento è esatto o non è.** In palestra la chiave è il nome dell'esercizio senza maiuscole
+e senza spazi — la stessa che usa la query dei massimali, quindi combaciano per costruzione. Per la
+corsa **non c'è**, ed è deliberato: lì il nome è testo dell'atleta, e indovinare che «10k Manesseno»
+sia la distanza di dieci chilometri vuol dire, il giorno che si sbaglia, nascondere un record dietro
+un altro. I tempi di corsa si sostituiscono già fra loro dentro alla query.
+
+**I numeri in colonna.** Riferito con una riga rossa tirata verticalmente lungo l'elenco: erano un
+flex, quindi ogni numero cominciava dove finiva il suo nome. Adesso il nome cede e le altre due
+colonne hanno una larghezza loro. Misurato dopo: 275, 275, **220** — la riga col cartellino «a mano»
+accanto alla data restringeva il nome e portava il numero cinquanta pixel più a sinistra. Il
+cartellino è andato **dentro** alla colonna della data, sotto. 275, 275, 275.
+
+**I nomi vanno a capo, non si tagliano.** Prima stesura: puntini e stesura al tocco, con dieci righe
+di JavaScript. Poi, guardandola: *«non troncare i nomi ma mandali a capo su due righe, e lascia
+numero e data allineati alla prima riga»*. È gratis — `align-items: baseline` su un elemento flex a
+più righe usa **la prima** — e le dieci righe di script sono tornate indietro. Vale la pena
+scriverlo nel foglio di stile, perché `center` o `flex-start` lo romperebbero senza che nulla vada
+rosso.
+
+**Le carte sono chiuse.** Con diciotto esercizi in elenco la pagina era un muro di numeri, e quello
+che si cerca aprendola è una cosa sola: quale area guardare. Ogni carta dice quanti ne ha dentro,
+che è l'unica cosa che una carta chiusa può dire di sé oltre al nome — ed è anche quella che dice se
+vale la pena aprirla.
+
+**Due icone, e le stesse in tutta l'applicazione.** Chiesto con due immagini: la matita sul foglio e
+la X spessa, *«sempre del colore dell'accento scelto»*. La X era il **carattere** `×`: cambiava forma
+col font e a diciotto pixel veniva una crocetta. Adesso sono due disegni in `fragments/icons`, e il
+colore lo prendono da `currentColor` — quindi l'accento non è scritto in quattordici posti, è scritto
+in uno. Calcolate e non ricalcate: la X sono due segmenti fra quattro punti, la matita un
+parallelogramma lungo la diagonale con la punta sul prolungamento; sono numeri che si verificano a
+mente, che è la condizione scritta in `CLAUDE.md` per non doverle ricalcare da una fotografia. Rese e
+guardate a 96 e a 18 pixel.
+
+**Il «+» dove si sta guardando.** Ogni carta ne porta uno, e porta al modulo con **l'area già
+scelta**: chi ha appena toccato «Palestra» non deve rispondere una seconda volta alla stessa domanda.
+Un collegamento e non un comando che apre lì: dentro a un `<summary>` un secondo comando che apre
+qualcos'altro sono due gesti nello stesso punto, ed è la trappola già pagata sull'agenda.
+
+**E le stesse tre cose sulle altre due schermate**, perché *«stesse logiche»* vuol dire lo stesso
+componente e non uno uguale: lo storico allenamenti ha adesso il riquadro «aggiungi a mano» che era
+solo in home, e la penna su ogni riga; lo storico gare ha lo stesso riquadro della pagina del
+programma, aperto da sé quando non c'è ancora niente — che è anche la risposta alla schermata vuota,
+al posto di un collegamento che portava altrove.
+
+**La gara mostra il risultato.** *«Storico gare deve mostrare risultato — o permettermi di
+inserirlo.»* Il tempo c'era, ma soltanto **dentro** alla piega «com'è andata?», cioè dentro al modulo
+che serve a scriverlo: per rileggere il proprio tempo bisognava aprire il modulo con cui lo si era
+scritto. Adesso è sulla riga, e la piega cambia parola quando il risultato c'è già — da «com'è
+andata?» a «correggi il risultato».
+
+**E una piega che era rimasta senza regole**: `com'è andata?` portava il triangolino del browser
+*accanto* alla freccina dell'applicazione. Due segni per lo stesso comando. Non si vede nel diff: si
+vede rendendolo.
+
+**Il conto finale, misurato invece che discusso.** «Penna e X non a capo» e «numeri in colonna» si
+escludono a vicenda se la colonna dei comandi è della riga: in coda alla prima riga restringono
+*quel* nome, e allora *quel* numero cade cinquanta pixel più a sinistra di tutti gli altri — 275,
+275, **207**. La colonna dei comandi è quindi riservata a **tutta la lista** quando almeno una riga
+ne ha bisogno, e non alla riga: 275 nella carta senza comandi, 213 nelle due che li hanno, e dentro
+a ogni carta i numeri cadono nello stesso punto. Riservarla in ogni carta costerebbe sessanta pixel
+di nome anche dove non serve, che è il contrario di «ottimizzare gli spazi».
+
+E un dettaglio che vale una riga perché sbaglia **in silenzio**: la selezione che decide quella
+classe chiama il metodo, `?[hasMine()]`, non la proprietà. `?[mine != null]` su questi record non
+filtrava niente e non sollevava niente — tutte e tre le liste si prendevano la classe, compresa
+quella senza comandi. Dentro a un `th:classappend` un'espressione così non ha nessun modo di farsi
+notare se non guardando il reso.

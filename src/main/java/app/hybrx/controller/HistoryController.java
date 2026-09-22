@@ -71,13 +71,38 @@ public class HistoryController {
 
     /** I record: calcolati dove si può, dichiarati dove l'applicazione non ha visto niente. */
     @GetMapping("/storico/record")
-    public String records(Model model) {
-        UUID userId = currentUser.get().id();
-        model.addAttribute("running", history.running(userId));
-        model.addAttribute("lifts", history.lifts(userId));
-        model.addAttribute("declared", history.declared(userId));
+    public String records(@RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false) UUID correggi, Model model) {
+        model.addAttribute("records", history.records(currentUser.get().id()));
         model.addAttribute("areas", app.hybrx.model.RecordArea.values());
+        // Da quale "+" si e' arrivati: il modulo si apre con quell'area gia' scelta. Un valore
+        // che non e' un'area non apre niente e non rompe niente - e non finisce nel modulo, che
+        // ricava la propria scelta dall'elenco delle aree vere.
+        model.addAttribute("adding", app.hybrx.model.RecordArea.from(aggiungi).id()
+                .equals(aggiungi) ? aggiungi : null);
+        // Quale riga apre il proprio modulo di correzione: e' la penna che l'ha detto, ed e' la
+        // stessa forma con cui si corregge una gara. Un id che non e' di questo atleta non apre
+        // niente, perche' nessuna riga porta quell'id.
+        model.addAttribute("editing", correggi);
         return "history/records";
+    }
+
+    /**
+     * Ne corregge uno scritto a mano.
+     *
+     * <p>Chiesto così: <i>«pennina per modificarlo, se faccio un nuovo record devo poterlo
+     * scrivere»</i>. Nessun campo può rifiutare il modulo: ogni numero arriva come testo e
+     * «illeggibile» vuol dire «non l'ha detto», esattamente come nel modulo che lo crea.
+     */
+    @PostMapping("/storico/record/{recordId}")
+    public String rewrite(@PathVariable UUID recordId,
+            @RequestParam(required = false) String label,
+            @RequestParam(required = false) String value,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
+            @RequestParam(required = false) String note) {
+        history.rewrite(currentUser.get().id(), recordId, label, value, achievedOn, note);
+        return "redirect:/storico/record";
     }
 
     @PostMapping("/storico/record")

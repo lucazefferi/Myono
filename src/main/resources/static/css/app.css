@@ -12313,7 +12313,7 @@ body.is-dragging-session * {
 }
 /* Una X piu' piccola del solito: qui non chiude una schermata, sta in un angolo di un riquadro alto
    tre righe. Cambia il glifo, non il bersaglio. */
-.week-next-event-x { font-size: 18px; }
+.week-next-event-x .ico { width: 15px; height: 15px; }
 
 /* ---------- le date segnate dietro la prima ----------
 
@@ -13377,6 +13377,23 @@ h3.session-exercise-name {
 }
 /* Chiuso sta a destra del giorno; aperto si prende una riga sua da un bordo all'altro - vedi il
    commento sulla riga, e' la meta' che fa reggere tutto il resto. */
+/*
+  ---------- e i moduli stanno SOPRA il velo del collegamento esteso ----------
+
+  Riferito cosi', con il campo cerchiato in rosso: *"se clicco qua non mi fa scrivere, non succede
+  nulla"*. La nota della gara non prendeva il fuoco, e nemmeno nessun altro campo dei due moduli.
+
+  La causa non e' nel modulo: `.week-next-event-open::after` e' `inset: 0` su una riga che e'
+  `position: relative`, quindi il velo che rende toccabile tutto il riquadro copre **tutta** la
+  riga - e con la correzione aperta la riga e' alta ottocento pixel invece di sessanta. Il dito
+  arrivava sul collegamento, che riapre la stessa pagina: da fuori, "non succede niente".
+
+  La X lo sapeva gia' (`z-index: 2`, con il commento che spiega perche'), e nessuno si era chiesto
+  cos'altro finisse sotto quel velo il giorno che il riquadro si sarebbe aperto in posto. Adesso
+  ci salgono anche i due moduli, che e' anche il verso giusto: dentro a un modulo il tocco
+  appartiene al campo, non al riquadro che lo contiene.
+*/
+.event-edit, .result-entry { position: relative; z-index: 2; }
 .event-edit { grid-area: 2 / 4; justify-self: end; }
 .event-edit[open] { grid-area: 4 / 1 / 4 / -1; justify-self: stretch; margin-top: 6px; }
 .event-drop { margin-top: 6px; }
@@ -14146,8 +14163,12 @@ button:not([class]):active,
    Chiudere o cancellare non deve sembrare un altro bottone: il target resta 44x44 per essere
    comodo da toccare, ma visivamente c'e' soltanto il glifo. Nessun fondo, bordo, rilievo, glow,
    cerchio o animazione; anche lo stato active annulla la materia metallica globale dei button. */
+/* E anche un <summary>, dove la X o la matita sono il comando che apre una piega: e' un comando
+   come gli altri, e disegnarlo in un secondo modo vorrebbe dire due X diverse nella stessa riga. */
 button.orb-x,
-label.orb-x {
+label.orb-x,
+summary.orb-x,
+a.orb-x {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -14162,20 +14183,27 @@ label.orb-x {
   color: var(--ink);
   background: transparent;
   box-shadow: none;
-  font-size: 23px;
-  font-weight: 400;
+  /* Il colore dell'accento scelto, e non l'inchiostro della pagina: "icone modifica e cancella
+     cosi' in tutta la app, sempre del colore dell'accento scelto". Da `currentColor` la prende il
+     disegno, quindi qui si decide una volta per tutte e per tutte e due. */
+  color: var(--accent-text);
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: none;
 }
-.orb-x-mark {
+/* Il segno e' un disegno, non piu' il carattere "×".
+   Era il glifo della tipografia: cambiava forma con il carattere e a diciotto pixel veniva una
+   crocetta sottile. Adesso e' `icon('remove')`, due segmenti a capo tondo - la sagoma della
+   fotografia con cui e' stato chiesto. `transform: none` resta: dice che questo segno non gira. */
+.orb-x .ico {
   display: block;
-  line-height: 1;
+  width: 17px;
+  height: 17px;
   transform: none;
 }
 .orb-x:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 button.orb-x:active {
   background: transparent;
@@ -15082,67 +15110,183 @@ button.session-share {
 
 /* ---------- i record ----------
 
-   UNA RIGA PER RECORD, e due solo dove non ci sta. "Font piu' piccoli, info tutte su una riga per
-   ogni record (dove possibile sennò massimo due), ottimizzare spazio verticale, il nome del record
-   in grassetto." Erano due righe sempre: il giorno stava su `flex: 1 0 100%`, cioe' andava a capo
-   d'ufficio anche quando avanzava mezza carta. Adesso va a capo solo quando serve davvero, che e'
-   quello che il flex sa gia' fare da se'.
+   TRE COLONNE FISSE, E I NUMERI IN COLONNA. Riferito con una riga rossa tirata verticalmente lungo
+   l'elenco: i numeri in grassetto cadevano ognuno in un punto diverso, perche' la riga era un flex
+   e il numero cominciava dove finiva il nome. Adesso il nome cede e le altre due colonne hanno una
+   larghezza loro, quindi i numeri si incolonnano da se'. Allineati a destra: e' cosi' che si legge
+   una colonna di numeri, e "140 kg" sopra "85 kg" con le unita' incolonnate si confronta a occhio.
 
-   E IL NOME E' LA COSA CHE SI CERCA. Era grigio e leggero perche' in cima allo storico la riga la
-   apriva il tempo; in una schermata che fa SOLO record quello che si scorre con l'occhio e' "panca
-   piana", "10 km", "Hyrox Milano". Il tempo resta il numero piu' grande della riga - due grassetti
-   si distinguono per corpo, non per peso. */
+   IL NOME STA SU UNA RIGA SOLA. "Se un nome e' troppo lungo metti ... e taglialo per far stare
+   tutto in una riga, se utente tocca si espande tutto." Il taglio e' del foglio di stile, lo
+   stendere e' di app.js: senza script il nome resta tagliato con i puntini, che e' comunque
+   leggibile - un campo che esiste solo con lo script e' un campo che non esiste.
+
+   IL NOME E' LA COSA CHE SI CERCA, quindi e' lui a stare in grassetto nell'inchiostro della pagina:
+   in una schermata che fa SOLO record quello che si scorre con l'occhio e' "panca piana", "10 km",
+   "Hyrox Milano". Il numero resta il piu' grande della riga - due grassetti si distinguono per
+   corpo, non per peso. */
 .record-list { list-style: none; margin: 0; padding: 0; }
 .record {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 10px;
-  /* A destra lo spazio della X, dove c'e': un titolo lungo che le finisce sotto e' il difetto gia'
-     visto sulle righe dello storico. Il rientro c'e' anche sulle righe che la X non ce l'hanno,
-     perche' un elenco in cui le righe cominciano e finiscono in punti diversi si legge storto. */
-  padding: 7px 38px 7px 0;
+  gap: 0 8px;
+  padding: 5px 0;
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
 /* Il filo sta FRA una riga e l'altra: sulla prima sarebbe un bordo in cima alla carta. */
 .record:first-child { border-top: none; }
-/* `min-width: 0` e non solo `1 1 auto`: il minimo implicito di un elemento flex e' la sua parola
-   piu' lunga, quindi un nome lungo terrebbe la riga larga quanto se stesso e spingerebbe il tempo
-   a capo - la stessa trappola di `1fr` scritta in CLAUDE.md, dall'altro lato. */
+/* IL NOME VA A CAPO, non si taglia: "non troncare i nomi ma mandali a capo su due righe, e lascia
+   numero e data allineati alla prima riga, come gli altri". Un nome tagliato con i puntini fa
+   sparire proprio la parte che distingue due esercizi che cominciano uguale - "Rematore con barra
+   lat - busto eretto" da "Rematore con barra lat - busto inclinato".
+
+   E il numero resta sulla PRIMA riga da se': `align-items: baseline` su un elemento flex che ha piu'
+   righe usa la prima, non l'ultima. E' la ragione per cui questa riga e' allineata alla base e non
+   in cima, e vale la pena scriverla perche' `center` o `flex-start` la romperebbero senza che nulla
+   vada rosso.
+
+   `min-width: 0`: il minimo implicito di un elemento flex e' la sua parola piu' lunga, quindi un
+   nome con dentro una parola lunghissima terrebbe la riga larga quanto quella e spingerebbe il
+   numero fuori colonna - la stessa trappola di `1fr` scritta in CLAUDE.md, dall'altro lato. */
 .record-what {
   flex: 1 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
   color: var(--fg);
   font-weight: 700;
 }
-.record-time { flex: 0 0 auto; font-weight: 650; font-size: 17px; }
-/* Il giorno in coda, non a capo: va a capo da se' se non ci sta, ed e' il solo caso in cui la riga
-   diventa due. */
-.record-when { flex: 0 0 auto; font-size: 12px; color: var(--mut); }
+/* Le due colonne che devono incolonnarsi. La larghezza e' quella del caso peggiore che questi
+   elenchi hanno davvero: "1:12:40" e "140 kg" per il numero, "27 AGO 2026" per il giorno. */
+.record-time {
+  flex: 0 0 70px;
+  text-align: right;
+  font-weight: 650;
+  font-size: 17px;
+}
+.record-when {
+  flex: 0 0 72px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--mut);
+}
+/* Dentro alla colonna del giorno, su una riga sua: accanto restringerebbe il nome e porterebbe il
+   numero di quella riga fuori colonna. */
 .record-declared {
-  margin-left: 5px;
+  display: block;
   font-family: var(--cond);
   font-size: 10.5px;
   letter-spacing: .8px;
   text-transform: uppercase;
   color: var(--accent-text);
 }
-/* La X nell'angolo, come su ogni altra riga che si puo' togliere: sopra a tutto perche' il
-   bersaglio da 44x44 di .orb-x non si tocca - un comando che cancella preso di sbieco e' il modo
-   in cui si cancella per sbaglio. Il glifo e' piu' piccolo del solito: qui non chiude una
-   schermata, sta in un angolo di una riga alta una. */
-.record-drop {
-  position: absolute;
-  z-index: 2;
-  /* Agganciata alla PRIMA riga, non centrata: su un infortunio con la piega aperta la riga e'
-     alta quattro volte, e una X a meta' galleggia in mezzo al modulo invece di stare accanto al
-     nome di cio' che toglie. */
-  top: -8px;
-  right: -12px;
+/* Quello scritto a mano che un numero rilevato ha superato: a tutta riga, sotto, e in grigio. Non
+   e' il record - e' la ragione per cui la matita sta li' anche su una riga che l'atleta non ha
+   scritto. */
+.record-passed {
+  flex: 1 0 100%;
+  margin-top: -2px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--mut);
 }
-.record-drop .orb-x { font-size: 17px; }
+
+/* ---------- i due comandi della riga: correggi e togli ----------
+
+   NELL'ANGOLO, MAI A CAPO: "disponi meglio penna e X per non metterle a capo". Una riga in piu' per
+   due icone costa trenta pixel per ogni record scritto a mano.
+
+   E LA LORO COLONNA E' RISERVATA A TUTTA LA LISTA, non alla riga: in coda alla prima riga
+   restringerebbero QUEL nome, e allora QUEL numero cadrebbe fuori dalla colonna di tutti gli altri
+   - il difetto appena corretto, per un'altra strada. Misurato: 275, 275, 207. Il rientro lo mette
+   la lista (`record-list-tools`, che il template aggiunge quando almeno una riga ne ha bisogno),
+   quindi tutte le righe di quella carta cominciano e finiscono nello stesso punto.
+
+   In un contenitore e non piazzati uno per uno: sono due, e due elementi posizionati in assoluto
+   sullo stesso angolo finirebbero uno sopra l'altro. */
+.record-list-tools .record { padding-right: 62px; }
+.record-tools {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.record-drop { flex: 0 0 auto; }
+/* Il modulo che corregge, a tutta riga sotto a quella di cui parla. */
+.record-edit-open { flex: 1 0 100%; margin: 4px 0 8px; }
+.record .orb-x {
+  width: 30px;
+  height: 26px;
+  min-width: 30px;
+  min-height: 26px;
+  flex: 0 0 30px;
+}
+.record .orb-x .ico { width: 15px; height: 15px; }
+
+/* ---------- la carta di un'area, chiusa ----------
+
+   "Tutte le card dei record devono essere compresse di default con icona per espanderle e vedere i
+   dettagli." Con diciotto esercizi in elenco la pagina era un muro di numeri, e quello che si cerca
+   aprendola e' una cosa sola: quale area guardare.
+
+   Il riassunto e' la testata della carta piu' il segno delle pieghe - lo stesso di ogni altra piega
+   dell'applicazione - quindi qui non si disegna un comando nuovo, si dice solo come si impagina. */
+.record-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  list-style: none;
+  cursor: pointer;
+  /* Il riassunto di una piega e' scritto in condensato maiuscolo nell'accento, e va bene per una
+     riga che dice "leggi tutto". Qui il riassunto e' la TESTATA della carta, e una testata in
+     maiuscolo accentato e' un muro di titoli colorati - il colore in questa applicazione sta sulla
+     sagoma e non sulle parole, che e' scritto nella regola di .card-title-row. Quindi si rimette
+     quello che la piega aveva tolto, e lo si rimette per NOME: una regola che vince e non ridichiara
+     cio' che si riprende lascia in piedi tutto il resto, ed e' la trappola gia' pagata con la
+     stella del calendario. */
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  color: inherit;
+}
+.record-card > summary::-webkit-details-marker { display: none; }
+.record-card > summary > .card-title-row { flex: 1 1 auto; min-width: 0; }
+/* Quanti ce ne sono dentro: e' l'unica cosa che una carta chiusa puo' dire di se' oltre al nome, ed
+   e' anche quella che dice se vale la pena aprirla. */
+.record-card-count {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--mut);
+}
+.record-card[open] > summary { margin-bottom: 6px; }
+/* Il "+" di quest'area. Lo stesso segno del riquadro che aggiunge a mano - tondo, pieno
+   dell'accento, il glifo nel colore che ci sta sopra - perche' fa la stessa cosa: apre quel
+   modulo, con l'area gia' scelta. */
+.record-card-add {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+.record-card-add:hover { text-decoration: none; opacity: .88; }
 
 /* ---------- lo storico degli infortuni ----------
 

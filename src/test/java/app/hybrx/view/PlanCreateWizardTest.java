@@ -188,7 +188,7 @@ class PlanCreateWizardTest {
 
         assertThat(html)
                 .contains("class=\"orb-x plan-create-remove-set\"")
-                .contains("class=\"orb-x-mark\" aria-hidden=\"true\">×</span>");
+                .contains("icon('remove')");
     }
 
     @Test

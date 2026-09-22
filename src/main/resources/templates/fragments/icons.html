@@ -400,6 +400,36 @@
     </svg>
 
     <!--/*
+      ---------- i due comandi di ogni riga: correggi e togli ----------
+
+      Chiesto con due immagini: la matita sul foglio e la X spessa. *"Icone modifica e cancella cosi'
+      in tutta la app, sempre del colore dell'accento scelto."* Sono due, sempre le stesse, e il
+      colore lo prendono da `currentColor` come tutte quelle di questo file - quindi l'accento non e'
+      scritto qui, e cambiare accento le cambia senza toccare una riga.
+
+      CALCOLATE, non ricalcate: la X sono due segmenti fra gli stessi quattro punti, il riquadro e'
+      un rettangolo con un angolo aperto e la matita un parallelogramma lungo la diagonale con la
+      punta sul prolungamento. Sono numeri che si verificano a mente, che e' la condizione scritta in
+      CLAUDE.md per non doverle ricalcare da una fotografia. Rese e guardate a 96px e a 18px.
+    */-->
+    <!--/* Togli. Tratto piu' spesso delle altre e capo tondo: e' il disegno della fotografia, ed e'
+         anche l'unico modo in cui una X a diciotto pixel resta una X invece di una crocetta. */-->
+    <svg th:case="'remove'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5.8 5.8 18.2 18.2"/>
+        <path d="M18.2 5.8 5.8 18.2"/>
+    </svg>
+
+    <!--/* Correggi: la matita sul foglio. L'angolo del foglio resta aperto, dove entra la matita:
+         chiuderlo darebbe un riquadro con dentro una matita, che a diciotto pixel e' una macchia. */-->
+    <svg th:case="'edit'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 13v5.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2H11"/>
+        <path d="M18.4 3.2 20.8 5.6 11.5 14.9 8.6 15.4 9.1 12.5Z"/>
+        <path d="M9.1 12.5 11.5 14.9"/>
+    </svg>
+
+    <!--/*
       Nothing matched. Renders no element at all rather than a placeholder box: a name this file
       does not know is a typo in a template, and an empty space is a quieter way to be wrong than a
       grey square repeated down a column.

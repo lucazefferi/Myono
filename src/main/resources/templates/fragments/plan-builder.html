@@ -375,7 +375,7 @@
                 </div>
                 <button class="orb-x plan-edit-close" type="button" data-plan-edit-close
                         th:attr="aria-label=#{plan.editClose}">
-                    <span class="orb-x-mark" aria-hidden="true">×</span>
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </button>
             </header>
 
@@ -511,7 +511,7 @@
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
                     <button class="plan-exercise-remove delete-x orb-x" type="submit"
                             th:attr="aria-label=#{plan.exercise.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
                 </form>
             </div>
@@ -578,7 +578,7 @@
                                        + '/sets/' + ${set.id()} + '/delete'}" method="post">
                         <button class="rbtn delete-x orb-x" type="submit"
                                 th:attr="aria-label=#{plan.set.delete}">
-                            <span class="orb-x-mark" aria-hidden="true">×</span>
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                         </button>
                     </form>
                 </div>
@@ -736,7 +736,7 @@
                 <span class="plan-set-remove">
                     <button class="rbtn delete-x orb-x" type="button" data-plan-draft-remove-set
                             th:attr="aria-label=#{plan.set.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
                 </span>
             </div>

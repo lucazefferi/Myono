@@ -9,38 +9,16 @@
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
     <!--/*
-      ---------- i record, in cima allo storico ----------
+      ---------- i record non stanno piu' qui ----------
 
-      QUI E NON IN UNA SCHERMATA LORO. Lo storico e' gia' questa pagina, e un secondo elenco delle
-      stesse sedute sotto un nome diverso e' il difetto gia' riferito una volta come "questa
-      schermata e' un casino, ripete le stesse cose". I record sono la testa dello storico, non un
-      posto dove andare.
+      Ci stavano, e la ragione scritta allora era buona: "lo storico e' gia' questa pagina, e un
+      secondo elenco delle stesse sedute sotto un nome diverso e' il difetto gia' riferito come
+      questa schermata e' un casino". Quello che e' cambiato e' che adesso i record sono una
+      schermata loro - "Record personali", nel gruppo "Storico e record" - e la ragione vale al
+      contrario: la stessa carta in due posti e' la stessa forma di difetto.
 
-      CALCOLATI E NON COPIATI: nessuna tabella dei record da tenere in pari: una query sulle
-      attivita' e sui risultati dichiarati, e il conto lo fanno le finestre di PostgreSQL. Vedi
-      ActivityQueryRepository.records.
-
-      LA RIGA DICE DA DOVE VIENE. Un tempo dichiarato in gara e uno registrato dall'orologio non
-      coincidono quasi mai - il chip parte quando si taglia il tappeto, l'orologio quando si preme
-      il tasto - e un record che non lo dice e' un record che qualcuno contestera'.
-
-      Non si disegna quando non ce n'e' nessuno, invece di disegnarsi vuoto: chi non ha ancora
-      corso una distanza canonica non ha bisogno di sapere che esiste una casella vuota.
+      Qui resta lo storico, che e' quello che questa pagina e'.
     */-->
-    <div class="card" th:if="${records != null and !#lists.isEmpty(records)}">
-        <h2 class="card-title" th:text="#{records.heading}">Your records</h2>
-        <ul class="record-list">
-            <li class="record" th:each="best : ${records}">
-                <span class="record-what" th:text="#{'records.' + ${best.distance()}}">5 km</span>
-                <span class="record-time" th:text="${best.timeAsWritten()}">21:40</span>
-                <span class="record-when">
-                    <span th:text="${best.dayLabel(#locale)}">4 MAG 2026</span>
-                    <span class="record-declared" th:if="${best.declared()}"
-                          th:text="#{records.declared}">race time</span>
-                </span>
-            </li>
-        </ul>
-    </div>
 
     <div class="card">
         <div class="card-top">
@@ -55,6 +33,11 @@
     <div class="card">
         <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
     </div>
+
+    <!--/* E il "+" per scriverne uno a mano, lo stesso riquadro della home: "stesse logiche di
+         penna X e + anche in storico allenamenti". Un allenamento fatto senza orologio si scrive
+         dove stanno gli altri, non in una schermata che bisogna sapere che esiste. */-->
+    <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
 
     <!--/*
       Dove atterra il foglio della condivisione, una volta sola per tutta la lista. Lo script sta

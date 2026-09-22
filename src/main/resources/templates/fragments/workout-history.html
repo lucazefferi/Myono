@@ -116,6 +116,15 @@
                     </button>
                 </th:block>
 
+                <!--/* La penna: apre l'allenamento, che e' dove lo si corregge. "Stesse logiche di
+                     penna X e + anche in storico allenamenti." E' la stessa destinazione del tocco
+                     sulla riga, detta con un segno: il tocco sulla riga non lo dichiara da nessuna
+                     parte, e una riga che si apre senza dirlo e' un comando che va scoperto. */-->
+                <a class="rbtn orb-x" th:href="@{${workout.href()}}"
+                   th:attr="aria-label=#{history.edit}">
+                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                </a>
+
                 <!--/*
                   Removing a workout started by mistake, or a schedule pressed twice. Destructive and
                   irreversible, so data-confirm says what goes with it: the sets, the notes and the
@@ -135,7 +144,7 @@
                       hx-target="#workout-history" hx-swap="outerHTML">
                     <button class="rbtn delete-x orb-x" type="submit"
                             th:attr="aria-label=#{history.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
                 </form>
             </div>

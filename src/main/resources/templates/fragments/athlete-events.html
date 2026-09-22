@@ -328,8 +328,12 @@
 <details th:fragment="resultForm(event, result, from)" class="card card-fold result-entry"
          th:attr="open=${resultOpen != null and resultOpen.toString() == event.id().toString()}
                   ? 'open' : null">
+    <!--/* La parola cambia con lo stato: la prima volta e' una domanda a cui rispondere, dopo e'
+         una correzione. "O permettermi di inserirlo" - dirlo e' meta' del permetterlo. */-->
     <summary>
-        <span th:text="#{result.open}">How did it go?</span>
+        <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+        <span th:text="${result != null and result.saysAnything()}
+                       ? #{result.fix} : #{result.open}">How did it go?</span>
         <span class="session-detail-mark" aria-hidden="true"></span>
     </summary>
 

@@ -90,7 +90,7 @@
                 </div>
                 <button class="checkin-close orb-x" type="button" data-checkin-close
                         th:attr="aria-label=#{checkin.close}">
-                    <span class="orb-x-mark" aria-hidden="true">×</span>
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </button>
             </header>
 

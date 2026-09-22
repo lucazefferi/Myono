@@ -1956,6 +1956,11 @@ modifica di dipendenza+config, non di codice.
 > conclusi, storico allenamenti (la pagina di prima, spostata e non duplicata), record personali,
 > storico infortuni. Le tre nuove tabelle sono `athlete_injuries` (V100) e `athlete_records` (V101);
 > i record di corsa e di palestra **non** hanno una tabella, si calcolano.
+>
+> Un record scritto a mano si corregge (`POST /storico/record/{id}`) e si toglie; dove una sorgente
+> rilevata parla della stessa cosa — stesso esercizio, confrontato senza maiuscole né spazi — la riga
+> è **una sola** e mostra il numero migliore, dicendo da dove viene. Quello scritto a mano resta
+> attaccato alla riga anche quando è stato superato, perché resta dell'atleta.
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,

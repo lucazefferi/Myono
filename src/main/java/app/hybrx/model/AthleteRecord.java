@@ -73,6 +73,31 @@ public class AthleteRecord {
         this.createdAt = Instant.now();
     }
 
+    /**
+     * Lo riscrive: un record battuto è lo stesso record con un numero nuovo.
+     *
+     * <p><b>Un campo nullo lascia stare quel campo</b>, non lo svuota. Il modulo manda quello che
+     * riesce a leggere e «illeggibile vuol dire non l'ha detto»: correggere la data e sbagliare a
+     * ribattere il numero deve salvare la data, non azzerare il record. L'unico campo che si può
+     * davvero svuotare è la nota, e si svuota scrivendoci dentro uno spazio — cosa che nessuno fa
+     * per sbaglio.
+     *
+     * <p>L'area non si tocca ed è per questo che non è un parametro: è lei a decidere la misura, e
+     * spostare un tempo in palestra vorrebbe dire un carico di 4360 kg.
+     */
+    public void rewrite(String label, BigDecimal value, LocalDate achievedOn, String note) {
+        if (label != null) {
+            this.label = label;
+        }
+        if (value != null) {
+            this.value = value;
+        }
+        if (achievedOn != null) {
+            this.achievedOn = achievedOn;
+        }
+        this.note = note;
+    }
+
     /** Il numero come si legge: {@code 1:42:07}, {@code 110 kg}, {@code 1500 m}. */
     public String valueAsWritten() {
         return measure.format(value);

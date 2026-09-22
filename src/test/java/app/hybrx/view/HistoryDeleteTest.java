@@ -96,10 +96,10 @@ class HistoryDeleteTest {
 
         assertThat(fragment)
                 .contains("class=\"rbtn delete-x orb-x\"")
-                .contains("class=\"orb-x-mark\"");
+                .contains("icon('remove')");
         assertThat(css)
                 .contains("button.orb-x,")
-                .contains("label.orb-x {")
+                .contains("label.orb-x,")
                 .contains("width: 44px;")
                 .contains("height: 44px;")
                 .contains("border: 0;")

@@ -37,14 +37,21 @@
         </th:block>
     </div>
 
-    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile - la pagina dove si segna una data. */-->
+    <!--/* Vuoto: dice cosa fare, e la cosa da fare e' il riquadro qui sotto, che si apre da se'. */-->
     <div class="card" th:if="${#lists.isEmpty(races)}">
         <p class="muted" th:text="#{races.empty}">
             Nothing finished yet.
         </p>
-        <a class="btn btn-secondary mt-24" th:href="@{/programma(aggiungi='1')} + '#evento'"
-           th:text="#{races.empty.go}">Mark a race or a test</a>
     </div>
+
+    <!--/* Il "+" che ne segna una, ed e' lo STESSO riquadro della pagina del programma - stesso
+         frammento, stessi campi, stesso indirizzo. "Stesse logiche di penna X e + anche in storico
+         allenamenti, gare e test": stesse logiche vuol dire lo stesso componente, non uno uguale.
+         Si apre da se' quando non c'e' ancora niente, che e' l'unico momento in cui e' anche la
+         risposta alla schermata vuota. */-->
+    <th:block th:with="eventAdding=${#lists.isEmpty(races)} ? true : ${eventAdding}">
+        <div class="card" th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
+    </th:block>
 </main>
 </body>
 </html>

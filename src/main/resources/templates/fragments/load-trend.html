@@ -25,7 +25,7 @@
             </div>
             <button class="orb-x" type="button" data-trend-close
                     th:attr="aria-label=#{plan.editClose}">
-                <span class="orb-x-mark" aria-hidden="true">&times;</span>
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </button>
         </header>
 

@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.GymRecord;
 import app.hybrx.dto.PersonalRecord;
+import app.hybrx.dto.RecordMine;
+import app.hybrx.dto.RecordRow;
 import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.AthleteRecord;
 import app.hybrx.model.RecordArea;
@@ -51,24 +53,125 @@ public class HistoryAndRecordsService {
 
     // ---------------------------------------------------------------- i record
 
-    /** I record di corsa, calcolati: 1 km, 5, 10, mezza, maratona. */
+    /**
+     * Tutti i record dell'atleta, area per area, con una riga per cosa.
+     *
+     * <p><b>Il rilevato sostituisce lo scritto a mano</b>, che è la regola chiesta: <i>«se rilevato
+     * da app deve sostituirsi automaticamente»</i>. Un massimale battuto a mano e poi visto davvero
+     * in una seduta è <b>lo stesso record</b>, e due righe per lo stesso esercizio — una con 110 e
+     * una con 140 — sono una pagina che si contraddice da sola.
+     *
+     * <p><b>Ma quello scritto a mano non sparisce.</b> La riga se lo porta dietro
+     * ({@code mine}), quindi la matita lo corregge e la X lo toglie anche quando a vincere è
+     * l'altro: un record superato resta una cosa che l'atleta ha scritto, e una pagina che la
+     * nasconde è una pagina da cui non si può più cancellare.
+     *
+     * <p><b>L'accoppiamento è esatto o non è.</b> In palestra la chiave è il nome dell'esercizio
+     * senza maiuscole e senza spazi ai bordi — la stessa che usa la query dei massimali, quindi
+     * combaciano per costruzione. Per la corsa non c'è accoppiamento fra un tempo calcolato e uno
+     * scritto a mano, ed è <b>deliberato</b>: il nome lì è testo dell'atleta, e indovinare che
+     * «10k Manesseno» sia la distanza di dieci chilometri vuol dire, il giorno che si sbaglia,
+     * nascondere un record dietro un altro. I tempi di corsa si sostituiscono già fra loro, dentro
+     * alla query: attività e tempi di gara dichiarati finiscono nelle stesse cinque distanze e
+     * vince il più basso.
+     *
+     * <p>Quattro query in tutto, nessuna per riga.
+     */
     @Transactional(readOnly = true)
-    public List<PersonalRecord> running(UUID userId) {
-        return activities.records(userId);
-    }
-
-    /** Il carico più alto per esercizio, calcolato dalle serie spuntate. */
-    @Transactional(readOnly = true)
-    public List<GymRecord> lifts(UUID userId) {
-        return lifts.bestLifts(userId);
-    }
-
-    /** Quelli scritti a mano, raggruppati per area come li mostra la pagina. */
-    @Transactional(readOnly = true)
-    public Map<RecordArea, List<AthleteRecord>> declared(UUID userId) {
-        return declared.findByUserIdOrderByAreaAscLabelAsc(userId).stream()
+    public Map<RecordArea, List<RecordRow>> records(UUID userId) {
+        Map<RecordArea, List<AthleteRecord>> byHand = declared
+                .findByUserIdOrderByAreaAscLabelAsc(userId).stream()
                 .collect(Collectors.groupingBy(AthleteRecord::getArea,
                         java.util.LinkedHashMap::new, Collectors.toList()));
+
+        Map<RecordArea, List<RecordRow>> everything = new java.util.LinkedHashMap<>();
+        for (RecordArea area : RecordArea.values()) {
+            List<RecordRow> rows = switch (area) {
+                case RUN -> runRows(activities.records(userId), byHand.get(area));
+                case GYM -> gymRows(lifts.bestLifts(userId), byHand.get(area));
+                default -> handRows(byHand.get(area));
+            };
+            if (!rows.isEmpty()) {
+                everything.put(area, rows);
+            }
+        }
+        return everything;
+    }
+
+    /** I tempi calcolati per primi, e sotto quelli scritti a mano: non si accoppiano, vedi sopra. */
+    private static List<RecordRow> runRows(List<PersonalRecord> calculated,
+            List<AthleteRecord> byHand) {
+        List<RecordRow> rows = new java.util.ArrayList<>();
+        for (PersonalRecord best : calculated) {
+            rows.add(new RecordRow("records." + best.distance(), null, best.timeAsWritten(),
+                    best.when(), best.declared() ? "race" : "detected", null));
+        }
+        rows.addAll(handRows(byHand));
+        return rows;
+    }
+
+    /**
+     * Un esercizio, una riga: il carico più alto fra quello spuntato e quello dichiarato.
+     *
+     * <p>L'ordine è per carico, il più pesante in cima, come già faceva la query — un elenco di
+     * massimali si legge dall'alto.
+     */
+    private static List<RecordRow> gymRows(List<GymRecord> lifted, List<AthleteRecord> byHand) {
+        Map<String, RecordMine> mine = new java.util.LinkedHashMap<>();
+        Map<String, AthleteRecord> rawMine = new java.util.LinkedHashMap<>();
+        for (AthleteRecord written : byHand == null ? List.<AthleteRecord>of() : byHand) {
+            mine.put(key(written.getLabel()), mineOf(written));
+            rawMine.put(key(written.getLabel()), written);
+        }
+
+        List<RecordRow> rows = new java.util.ArrayList<>();
+        java.util.Set<String> paired = new java.util.HashSet<>();
+        for (GymRecord lift : lifted) {
+            String key = key(lift.exercise());
+            AthleteRecord written = rawMine.get(key);
+            paired.add(key);
+            boolean handWins = written != null
+                    && written.getValue().compareTo(lift.weightKg()) > 0;
+            rows.add(new RecordRow(null, lift.exercise(),
+                    handWins ? RecordArea.GYM.measure().format(written.getValue())
+                            : lift.loadAsWritten(),
+                    handWins ? written.getAchievedOn() : lift.when(),
+                    handWins ? "hand" : "detected",
+                    mine.get(key)));
+        }
+        // Quelli che l'applicazione non ha mai visto restano righe loro.
+        for (var entry : rawMine.entrySet()) {
+            if (!paired.contains(entry.getKey())) {
+                rows.add(rowOf(entry.getValue()));
+            }
+        }
+        rows.sort(java.util.Comparator.comparing(RecordRow::label,
+                String.CASE_INSENSITIVE_ORDER));
+        return rows;
+    }
+
+    private static List<RecordRow> handRows(List<AthleteRecord> byHand) {
+        if (byHand == null) {
+            return List.of();
+        }
+        return byHand.stream().map(HistoryAndRecordsService::rowOf).toList();
+    }
+
+    private static RecordRow rowOf(AthleteRecord written) {
+        return new RecordRow(null, written.getLabel(),
+                written.getMeasure().format(written.getValue()),
+                written.getAchievedOn(), "hand", mineOf(written));
+    }
+
+    private static RecordMine mineOf(AthleteRecord written) {
+        return new RecordMine(written.getId(), written.getLabel(),
+                written.getMeasure().asTyped(written.getValue()),
+                written.getAchievedOn(), written.getNote());
+    }
+
+    /** La stessa chiave della query dei massimali: senza maiuscole e senza spazi ai bordi. */
+    private static String key(String name) {
+        return name == null ? "" : name.strip().toLowerCase(java.util.Locale.ROOT);
     }
 
     /**
@@ -87,14 +190,7 @@ public class HistoryAndRecordsService {
             return java.util.Optional.empty();
         }
         RecordArea where = RecordArea.from(area);
-        BigDecimal number = switch (where.measure()) {
-            case TIME -> {
-                Integer seconds = Durations.secondsFrom(value);
-                yield seconds == null ? null : BigDecimal.valueOf(seconds);
-            }
-            case LOAD -> positive(value, 1000);
-            case DISTANCE -> positive(value, 1000000);
-        };
+        BigDecimal number = numberFor(where, value);
         if (number == null) {
             return java.util.Optional.empty();
         }
@@ -102,6 +198,34 @@ public class HistoryAndRecordsService {
                 note == null || note.isBlank() ? null : note.trim());
         declared.save(record);
         return java.util.Optional.of(record.getId());
+    }
+
+    /**
+     * Ne corregge uno scritto a mano.
+     *
+     * <p>Chiesto così: <i>«pennina per modificarlo, se faccio un nuovo record devo poterlo
+     * scrivere»</i>. Un record si batte, e ribatterlo non deve voler dire cancellare la riga e
+     * riscriverla da capo con la data e la nota.
+     *
+     * <p><b>Un campo illeggibile lascia stare quel campo</b>, non rifiuta il modulo: è la stessa
+     * regola del modulo che lo crea e di quello del risultato di una gara. Correggere la data e
+     * sbagliare a ribattere il numero deve salvare la data, non perdere tutto.
+     *
+     * <p>L'area non si cambia: è lei a decidere la misura, e spostare un tempo di Hyrox in palestra
+     * vorrebbe dire un carico di 4360 kg. Chi ha sbagliato area toglie e riscrive — due gesti per
+     * una cosa che si fa una volta.
+     *
+     * @return falso quando quel record non è di questo atleta, o non esiste
+     */
+    @Transactional
+    public boolean rewrite(UUID userId, UUID recordId, String label, String value,
+            LocalDate achievedOn, String note) {
+        return declared.findByIdAndUserId(recordId, userId).map(record -> {
+            BigDecimal number = numberFor(record.getArea(), value);
+            record.rewrite(label == null || label.isBlank() ? null : label.trim(), number,
+                    achievedOn, note == null || note.isBlank() ? null : note.trim());
+            return true;
+        }).orElse(false);
     }
 
     /** Ne toglie uno. Per id e per atleta, come ogni cosa qui dentro. */
@@ -153,6 +277,24 @@ public class HistoryAndRecordsService {
     @Transactional
     public void forgetInjury(UUID userId, UUID injuryId) {
         injuries.deleteByIdAndUserId(injuryId, userId);
+    }
+
+    /**
+     * Il numero di quest'area, letto dal testo — o {@code null}, che vuol dire «non l'ha detto».
+     *
+     * <p>In un posto solo perché lo chiedono in due, chi scrive e chi corregge: due letture dello
+     * stesso campo divergono al primo formato aggiunto da una parte sola, e il formato di questi
+     * campi è l'unica cosa che decide se un record entra o sparisce.
+     */
+    private static BigDecimal numberFor(RecordArea area, String value) {
+        return switch (area.measure()) {
+            case TIME -> {
+                Integer seconds = Durations.secondsFrom(value);
+                yield seconds == null ? null : BigDecimal.valueOf(seconds);
+            }
+            case LOAD -> positive(value, 1000);
+            case DISTANCE -> positive(value, 1000000);
+        };
     }
 
     private static BigDecimal positive(String typed, int most) {

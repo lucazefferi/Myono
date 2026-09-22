@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <!--
-  I record: calcolati dove si puo', dichiarati dove l'applicazione non ha visto niente.
+  I record: una riga per cosa, da qualunque parte venga il numero.
 
-  TRE SORGENTI E NESSUNA COPIA. La corsa si legge dalle attivita' e dai tempi di gara dichiarati; i
-  massimali di palestra dalle serie spuntate; e a mano ci va solo cio' che non e' mai passato di
-  qui - il 10 km corso prima di installare l'applicazione, il tempo di un Hyrox, il massimale fatto
-  in una palestra dove non si e' aperto il telefono.
+  TRE SORGENTI E UNA RIGA SOLA. La corsa si legge dalle attivita' e dai tempi di gara; i massimali
+  dalle serie spuntate; a mano ci va solo cio' che non e' mai passato di qui. E quando due sorgenti
+  parlano della stessa cosa - un massimale scritto a mano e poi sollevato davvero - vince quello
+  rilevato: *"se rilevato da app deve sostituirsi automaticamente"*. Due righe per lo stesso
+  esercizio sono una pagina che si contraddice da sola.
 
-  OGNI RIGA DICE DA DOVE VIENE. Un tempo di gara e uno del GPS non coincidono quasi mai, e un
-  massimale dichiarato non e' un massimale visto: un record che non lo dice e' un record che
-  qualcuno contestera'.
+  OGNI RIGA DICE DA DOVE VIENE, dove c'e' qualcosa da distinguere. Un tempo di gara e uno del GPS
+  non coincidono quasi mai, e un massimale dichiarato non e' un massimale visto.
+
+  LE CARTE SONO CHIUSE. *"Tutte le card dei record devono essere compresse di default con icona per
+  espanderle e vedere i dettagli."* Con diciotto esercizi in elenco la pagina era un muro, e la cosa
+  che si cerca aprendola e' una sola: quale area guardare.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -27,73 +31,157 @@
         </p>
     </div>
 
-    <!--/* La corsa, calcolata. Non si disegna quando non c'e' niente: chi non ha ancora corso una
-         distanza canonica non ha bisogno di sapere che esiste una casella vuota. */-->
-    <div class="card" th:if="${!#lists.isEmpty(running)}">
-        <div class="card-title-row">
-            <span th:replace="~{fragments/icons :: icon('sport-running')}"></span>
-            <h2 class="card-h" th:text="#{records.run}">Running</h2>
-        </div>
-        <ul class="record-list">
-            <li class="record" th:each="best : ${running}">
-                <span class="record-what" th:text="#{'records.' + ${best.distance()}}">5 km</span>
-                <span class="record-time" th:text="${best.timeAsWritten()}">21:40</span>
-                <span class="record-when">
-                    <span th:text="${best.dayLabel(#locale)}">4 MAG 2026</span>
-                    <span class="record-declared" th:if="${best.declared()}"
-                          th:text="#{records.declared}">race time</span>
-                </span>
-            </li>
-        </ul>
-    </div>
+    <!--/*
+      Un riquadro per area, e dentro le righe.
 
-    <!--/* La palestra: il carico piu' alto per esercizio, dalle serie SPUNTATE. Un carico scritto
-         nel campo e mai eseguito e' un'intenzione, non un massimale. */-->
-    <div class="card" th:if="${!#lists.isEmpty(lifts)}">
-        <div class="card-title-row">
-            <span th:replace="~{fragments/icons :: icon('sport-strength')}"></span>
-            <h2 class="card-h" th:text="#{records.gym}">Gym</h2>
-        </div>
-        <p class="muted" th:text="#{records.gym.hint}">The heaviest set you actually ticked.</p>
-        <ul class="record-list">
-            <li class="record" th:each="lift : ${lifts}">
-                <span class="record-what" th:text="${lift.exercise()}">Panca piana</span>
-                <span class="record-time" th:text="${lift.loadAsWritten()}">110 kg</span>
-                <span class="record-when" th:text="${lift.dayLabel(#locale)}">4 MAG 2026</span>
-            </li>
-        </ul>
-    </div>
-
-    <!--/* Quelli scritti a mano, un riquadro per area. */-->
+      Si apre da se' quando l'atleta sta correggendo una riga di quest'area: si torna qui dopo il
+      salvataggio, e una carta che si richiude portandosi dentro la correzione appena fatta e' un
+      salvataggio che, per chi guarda, non e' successo.
+    */-->
     <th:block th:each="area : ${areas}">
-        <div class="card" th:if="${declared.containsKey(area)}">
-            <div class="card-title-row">
-                <span th:replace="~{fragments/icons :: icon(${area.iconName()})}"></span>
-                <h2 class="card-h" th:text="#{'records.area.' + ${area.id()}}">Hyrox</h2>
-            </div>
-            <ul class="record-list">
-                <li class="record" th:each="mine : ${declared.get(area)}">
-                    <span class="record-what" th:text="${mine.getLabel()}">Hyrox Milano</span>
-                    <span class="record-time" th:text="${mine.valueAsWritten()}">1:12:40</span>
+        <details class="card card-fold record-card" th:if="${records.containsKey(area)}">
+            <summary class="record-card-open">
+                <span class="card-title-row">
+                    <span th:replace="~{fragments/icons :: icon(${area.iconName()})}"></span>
+                    <h2 class="card-h" th:text="#{'records.area.' + ${area.id()}}">Running</h2>
+                </span>
+                <span class="record-card-count"
+                      th:text="#{records.count(${#lists.size(records.get(area))})}">18</span>
+                <!--/* Il + di quest'area: porta al modulo in fondo con l'area gia' scelta, che e'
+                     la domanda a cui non ha senso far rispondere due volte chi ha appena toccato
+                     "Palestra". Un collegamento e non un comando che apre qui: dentro a un
+                     <summary> un secondo comando che apre qualcos'altro sono due gesti nello
+                     stesso punto, ed e' la trappola gia' pagata sull'agenda. */-->
+                <a class="record-card-add" th:href="@{/storico/record(aggiungi=${area.id()})}
+                                                     + '#aggiungi'"
+                   th:attr="aria-label=#{records.add.here}">+</a>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
+            <!--/* La colonna dei comandi e' riservata a TUTTA la lista quando almeno una riga ne
+                 ha bisogno, e non alla singola riga: la penna su una riga sola restringerebbe quel
+                 nome e porterebbe QUEL numero fuori dalla colonna di tutti gli altri - cioe' il
+                 difetto che la colonna fissa e' li' per non avere, per un'altra strada. Misurato:
+                 275, 275, 207.
+
+                 E la selezione chiama il METODO, `?[hasMine()]`, non la proprieta': `?[mine != null]`
+                 su questi record non filtrava niente e non sollevava niente - tutte e tre le liste
+                 si prendevano la classe, compresa quella che non ha nessun comando. Un'espressione
+                 che sbaglia in silenzio dentro a un th:classappend non ha nessun modo di farsi
+                 notare se non guardando il reso. */-->
+            <ul class="record-list"
+                th:classappend="${!#lists.isEmpty(records.get(area).?[hasMine()])}
+                                ? 'record-list-tools' : ''">
+                <li class="record" th:each="row : ${records.get(area)}">
+
+                    <!--/* Il nome per intero, a capo dove serve: "non troncare i nomi ma mandali
+                         a capo". Numero e data restano sulla prima riga - lo fa l'allineamento alla
+                         base, vedi il foglio di stile. */-->
+                    <span class="record-what"
+                          th:text="${row.labelKey() != null} ? #{${row.labelKey()}} : ${row.label()}">Panca piana</span>
+
+                    <span class="record-time" th:text="${row.value()}">110 kg</span>
+
+                    <!--/* Il giorno, e sotto da dove viene il numero - dentro alla stessa colonna
+                         e non accanto: un'etichetta in piu' sulla prima riga restringe il nome, e
+                         allora il numero di QUELLA riga cade cinquanta pixel piu' a sinistra di
+                         tutti gli altri. E' esattamente il difetto che la colonna fissa e' li' per
+                         non avere. Misurato: 275, 275, 220.
+
+                         "Da dove viene" solo dove c'e' qualcosa da distinguere: un tempo calcolato
+                         dalle attivita' non porta etichetta, perche' e' il caso normale. */-->
                     <span class="record-when">
-                        <span th:if="${mine.getAchievedOn() != null}"
-                              th:text="${T(app.hybrx.dto.Days).label(mine.getAchievedOn(), #locale)}">4 MAG 2026</span>
-                        <span class="record-declared" th:text="#{records.byHand}">by hand</span>
+                        <span th:if="${row.when() != null}"
+                              th:text="${row.dayLabel(#locale)}">4 MAG 2026</span>
+                        <span class="record-declared" th:unless="${row.source() == 'detected'}"
+                              th:text="#{'records.from.' + ${row.source()}}">by hand</span>
                     </span>
-                    <!--/* Il comando che la toglie sta ACCANTO al modulo e mai dentro: un <form>
-                         dentro a un <form> il browser lo butta via, e quello che viene dopo finisce
-                         attaccato a cio' che resta. */-->
-                    <form class="record-drop" method="post"
-                          th:action="@{'/storico/record/' + ${mine.getId()} + '/delete'}">
-                        <button class="orb-x" type="submit"
-                                th:attr="data-confirm=#{records.drop.confirm(${mine.getLabel()})},
-                                         aria-label=#{records.drop}">
-                            <span class="orb-x-mark" aria-hidden="true">&times;</span>
-                        </button>
-                    </form>
+
+                    <!--/* I due comandi, e solo sulle righe che l'atleta ha scritto: un massimale
+                         calcolato dalle serie non si corregge qui, si corregge allenandosi. */-->
+                    <th:block th:if="${row.hasMine()}">
+                        <!--/* Superato da uno rilevato: la riga lo dice invece di nasconderlo.
+                             L'atleta ha scritto 110 e ne vede 140, e senza una parola quella e' una
+                             pagina che ha perso quello che lui aveva battuto a mano. */-->
+                        <span class="record-passed" th:if="${row.minePassed()}"
+                              th:text="#{records.passed(${row.mine().typed()})}">
+                            yours: 110
+                        </span>
+
+                        <!--/*
+                          I due comandi, nell'angolo della riga.
+
+                          LA MATITA E' IL RIASSUNTO DELLA PIEGA, non un collegamento: aprire il
+                          modulo in posto non ricarica niente e non porta da nessuna parte. Un
+                          collegamento che riapre la stessa pagina per mostrare un modulo e' un giro
+                          di rete e uno scorrimento perso, e in questa applicazione e' anche il modo
+                          in cui un riquadro si riapre chiuso.
+
+                          La X e' un modulo suo, ACCANTO e mai dentro: un <form> dentro a un <form>
+                          il browser lo butta via, e quello che viene dopo finisce attaccato a cio'
+                          che resta.
+                        */-->
+                        <div class="record-tools">
+                            <a class="orb-x"
+                               th:href="@{/storico/record(correggi=${row.mine().id()})}
+                                        + '#r-' + ${row.mine().id()}"
+                               th:attr="aria-label=#{records.edit}">
+                                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                            </a>
+
+                            <form class="record-drop" method="post"
+                                  th:action="@{'/storico/record/' + ${row.mine().id()} + '/delete'}">
+                                <button class="orb-x" type="submit"
+                                        th:attr="data-confirm=#{records.drop.confirm(${row.mine().label()})},
+                                                 aria-label=#{records.drop}">
+                                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!--/* Il modulo, a tutta riga e solo sulla riga che lo ha chiesto. Un
+                             <details> qui vorrebbe dire che i due comandi non possono stare in un
+                             angolo assoluto - il modulo che si apre dentro a quell'angolo ci
+                             starebbe largo due caratteri - ed e' lo stesso motivo per cui la
+                             correzione di una gara e' fatta cosi': si arriva con l'indirizzo, e il
+                             modulo e' gia' aperto dove serve. */-->
+                        <div class="record-edit-open" th:id="'r-' + ${row.mine().id()}"
+                             th:if="${editing != null
+                                     and editing.toString() == row.mine().id().toString()}">
+                            <form class="manual-entry-form" method="post"
+                                  th:action="@{'/storico/record/' + ${row.mine().id()}}">
+                                <label th:for="'e-l-' + ${row.mine().id()}"
+                                       th:text="#{records.field.label}">What</label>
+                                <input type="text" name="label" maxlength="120" autocomplete="off"
+                                       th:id="'e-l-' + ${row.mine().id()}"
+                                       th:value="${row.mine().label()}">
+
+                                <label th:for="'e-v-' + ${row.mine().id()}"
+                                       th:text="#{records.field.value}">The number</label>
+                                <input type="text" name="value" maxlength="12" inputmode="decimal"
+                                       th:id="'e-v-' + ${row.mine().id()}"
+                                       th:value="${row.mine().typed()}">
+
+                                <label th:for="'e-d-' + ${row.mine().id()}"
+                                       th:text="#{records.field.day}">When</label>
+                                <input type="date" name="achievedOn"
+                                       th:id="'e-d-' + ${row.mine().id()}"
+                                       th:value="${row.mine().achievedOn()}">
+
+                                <label th:for="'e-n-' + ${row.mine().id()}"
+                                       th:text="#{records.field.note}">Anything to add?</label>
+                                <textarea name="note" rows="2" maxlength="1000"
+                                          th:id="'e-n-' + ${row.mine().id()}"
+                                          th:text="${row.mine().note()}"></textarea>
+
+                                <button class="btn btn-primary" type="submit"
+                                        th:text="#{records.edit.submit}">Save it</button>
+                            </form>
+                        </div>
+                    </th:block>
                 </li>
             </ul>
-        </div>
+        </details>
     </th:block>
 
     <!--/*
@@ -107,7 +195,8 @@
       Nessun vincolo del browser sui numeri: un tempo si scrive 1:42:07 e un carico 82,5, e a
       leggerli e' il server. Un pattern qui rifiuterebbe meta' dei modi di scrivere la stessa cosa.
     */-->
-    <details class="card manual-entry">
+    <details class="card manual-entry" id="aggiungi"
+             th:attr="open=${records.isEmpty() or adding != null} ? 'open' : null">
         <summary class="manual-entry-open">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
             <span th:text="#{records.add.open}">Add a record by hand</span>
@@ -120,6 +209,7 @@
                 <label for="rec-area" th:text="#{records.field.area}">Where</label>
                 <select id="rec-area" name="area" required>
                     <option th:each="a : ${areas}" th:value="${a.id()}"
+                            th:selected="${adding != null and adding == a.id()}"
                             th:text="#{'records.area.' + ${a.id()}}">Running</option>
                 </select>
 
@@ -140,9 +230,8 @@
         </div>
     </details>
 
-    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile. */-->
-    <div class="card" th:if="${#lists.isEmpty(running) and #lists.isEmpty(lifts)
-            and declared.isEmpty()}">
+    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile - il riquadro qui sopra e' gia' aperto. */-->
+    <div class="card" th:if="${records.isEmpty()}">
         <p class="muted" th:text="#{records.empty}">
             No records yet. They appear as you train, or add one by hand above.
         </p>

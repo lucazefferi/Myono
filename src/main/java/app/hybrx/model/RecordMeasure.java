@@ -52,6 +52,21 @@ public enum RecordMeasure {
         };
     }
 
+    /**
+     * Il numero <b>come si ribatte</b>, senza unità: quello che il modulo di correzione rimette nel
+     * campo. Un tempo torna tempo («1:42:07»), un carico torna numero («110»).
+     *
+     * <p>Diverso da {@link #format}, e la differenza conta: «110 kg» rimesso in un campo che vuole
+     * un numero è un campo che al primo salvataggio diventa illeggibile, cioè un record che sparisce
+     * correggendo la data.
+     */
+    public String asTyped(java.math.BigDecimal value) {
+        if (value == null) {
+            return null;
+        }
+        return this == TIME ? Durations.asWritten(value.intValue()) : trimmed(value);
+    }
+
     private static String trimmed(java.math.BigDecimal value) {
         return value.stripTrailingZeros().toPlainString();
     }

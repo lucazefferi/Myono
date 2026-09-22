@@ -1,0 +1,53 @@
+package app.hybrx.dto;
+
+import java.time.LocalDate;
+
+/**
+ * Una riga dell'elenco dei record, da qualunque parte venga il numero.
+ *
+ * <p><b>Una forma sola per tre sorgenti.</b> La schermata mostrava tre elenchi — i tempi calcolati,
+ * i massimali calcolati, quelli scritti a mano — e quindi lo stesso esercizio compariva due volte
+ * se l'atleta ne aveva scritto uno a mano e poi l'applicazione lo aveva visto davvero. Chiesto
+ * così: <i>«se rilevato da app deve sostituirsi automaticamente»</i>. Una riga per cosa, e la
+ * sorgente è un'etichetta sulla riga, non un riquadro diverso.
+ *
+ * @param labelKey la chiave del messaggio, dove il nome è una distanza canonica e non testo
+ *     dell'atleta ({@code records.10k}); {@code null} altrimenti
+ * @param label il nome come si legge, quando non c'è una chiave
+ * @param value il numero <b>già scritto</b> — «21:40», «140 kg». La conversione sta in
+ *     {@code RecordMeasure.format}, mai nel template
+ * @param when il giorno
+ * @param source {@code detected}, {@code race} o {@code hand}: da dove viene il numero mostrato.
+ *     È il suffisso di una chiave di messaggio
+ * @param mine il record scritto a mano che questa riga rappresenta, quando c'è — anche quando il
+ *     numero mostrato è un altro. <b>È quello che la matita corregge e la X toglie:</b> un record
+ *     superato da uno rilevato resta dell'atleta, e deve restare correggibile
+ */
+public record RecordRow(String labelKey, String label, String value, LocalDate when,
+        String source, RecordMine mine) {
+
+    /** Vero quando il numero mostrato è quello scritto a mano, e non uno rilevato. */
+    public boolean isMine() {
+        return "hand".equals(source);
+    }
+
+    /** Vero quando l'atleta ne ha scritto uno a mano, anche se a vincere è un altro. */
+    public boolean hasMine() {
+        return mine != null;
+    }
+
+    /**
+     * Vero quando quello scritto a mano è stato <b>superato</b> da un numero rilevato.
+     *
+     * <p>La riga lo dice invece di nasconderlo: l'atleta ha scritto 110 e vede 140, e senza una
+     * parola quella è una pagina che ha perso quello che lui aveva battuto a mano.
+     */
+    public boolean minePassed() {
+        return mine != null && !isMine();
+    }
+
+    /** «4 MAG 2026», nella lingua dell'atleta — mai {@code #temporals}, che stampa nel fuso del server. */
+    public String dayLabel(java.util.Locale locale) {
+        return when == null ? null : Days.label(when, locale);
+    }
+}

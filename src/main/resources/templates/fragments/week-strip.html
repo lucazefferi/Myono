@@ -453,8 +453,40 @@
                       th:if="${!event.isPast() and !event.isToday()}"
                       th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
             </span>
-            <span class="week-next-event-edit" th:text="#{event.edit}">Change</span>
+            <span class="week-next-event-edit">
+                <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+                <span th:text="#{event.edit}">Change</span>
+            </span>
         </span>
+
+        <!--/*
+          ---------- e il risultato, sulla riga ----------
+
+          "Storico gare deve mostrare risultato - o permettermi di inserirlo." Il tempo c'era, ma
+          soltanto DENTRO alla piega "com'e' andata?", cioe' dentro al modulo che serve a scriverlo:
+          per rileggere il proprio tempo bisognava aprire il modulo con cui lo si era scritto. Una
+          riga di storico che non porta il numero e' una riga che non dice come e' andata.
+
+          Il th:with sta su un blocco INTORNO e non sullo stesso tag della condizione: th:if vale
+          300 e th:with 500, quindi sullo stesso tag la condizione verrebbe valutata prima che la
+          variabile esista, e sarebbe sempre falsa. E' la stessa famiglia della prima trappola
+          scritta in CLAUDE.md.
+
+          Dentro al collegamento, che qui e' il riquadro intero: il numero appartiene alla gara di
+          cui parla, non e' una riga che si aggiunge sotto.
+        */-->
+        <th:block th:with="done=${results != null} ? ${results.get(event.id())} : null">
+            <span class="week-next-event-result" th:if="${done != null and done.saysAnything()}">
+                <span th:if="${done.durationAsWritten() != null}"
+                      th:text="${done.durationAsWritten()}">1:42:07</span>
+                <span th:if="${done.distanceKm() != null}"
+                      th:text="${done.distanceKm()} + ' km'">21,1 km</span>
+                <span th:if="${done.averageHeartRate() != null}"
+                      th:text="${done.averageHeartRate()} + ' bpm'">164 bpm</span>
+                <span th:if="${done.elevationMetres() != null}"
+                      th:text="${done.elevationMetres()} + ' m'">320 m</span>
+            </span>
+        </th:block>
     </a>
 
     <!--/* Chiede prima, come ogni comando che cancella qualcosa, e con le parole dell'azione: il
@@ -469,7 +501,7 @@
                          data-confirm-yes=#{event.drop.confirm.yes},
                          data-confirm-no=#{event.drop.confirm.no},
                          aria-label=#{event.remove}">
-            <span class="orb-x-mark" aria-hidden="true">&times;</span>
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
         </button>
     </form>
 

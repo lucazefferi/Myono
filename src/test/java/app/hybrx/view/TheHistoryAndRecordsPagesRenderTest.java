@@ -37,11 +37,10 @@ import org.thymeleaf.web.IWebExchange;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import app.hybrx.dto.AthleteEventView;
-import app.hybrx.dto.GymRecord;
-import app.hybrx.dto.PersonalRecord;
+import app.hybrx.dto.RecordMine;
+import app.hybrx.dto.RecordRow;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.AthleteInjury;
-import app.hybrx.model.AthleteRecord;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.RecordArea;
 
@@ -98,23 +97,20 @@ class TheHistoryAndRecordsPagesRenderTest {
         });
 
         finishes(main);
-        // Il collegamento apre il modulo, non atterra su una pagina in cui cercarlo: "?aggiungi"
-        // e' lo stesso parametro con cui ci arriva il comando della home.
-        assertThat(main).contains("/programma?aggiungi=1#evento");
+        // La cosa da fare e' sulla schermata, aperta: non un collegamento verso un'altra pagina
+        // dove poi cercare il modulo. E' lo stesso riquadro della pagina del programma.
+        assertThat(main)
+                .contains("id=\"evento\"")
+                .contains("manual-entry-plus")
+                .as("aperto, perche' qui e' anche la risposta alla schermata vuota")
+                .containsPattern("id=\"evento\"[^>]*open");
     }
 
     @Test
     @DisplayName("i record si rendono tutti: calcolati, di palestra e scritti a mano")
     void theRecordsPageRenders() {
         String main = render("history/records", context -> {
-            context.setVariable("running",
-                    List.of(new PersonalRecord("5k", 1300, OGGI.minusDays(20), false)));
-            context.setVariable("lifts",
-                    List.of(new GymRecord("panca piana", new BigDecimal("110.0"), OGGI)));
-            context.setVariable("declared",
-                    Map.of(RecordArea.HYROX, List.of(new AthleteRecord(UUID.randomUUID(),
-                            RecordArea.HYROX, "Hyrox Milano", new BigDecimal("4360"),
-                            OGGI.minusDays(60), null))));
+            context.setVariable("records", recordsModel());
             context.setVariable("areas", RecordArea.values());
         });
 
@@ -122,10 +118,23 @@ class TheHistoryAndRecordsPagesRenderTest {
         assertThat(main)
                 .as("le tre sorgenti, ognuna nella sua carta")
                 .contains("21:40")
-                .contains("110 kg")
+                .contains("140 kg")
                 .contains("1:12:40")
                 .as("e ognuna con la testata delle carte dell'applicazione, icona compresa")
-                .contains("card-title-row");
+                .contains("card-title-row")
+                .as("le carte sono chiuse: nessuna porta l'attributo open")
+                .doesNotContain("<details class=\"card card-fold record-card\" open")
+                .as("il rilevato sostituisce lo scritto a mano, e la riga lo dice")
+                .doesNotContain("110 kg")
+                .contains("Il tuo, scritto a mano: 110")
+                // Sul reso e non sul sorgente: l'inclusione di un'icona qui e' gia' risolta, e
+                // cercare "icon('edit')" vorrebbe dire cercare il testo del template dentro alla
+                // pagina - verde solo finche' nessuno rende davvero.
+                .as("e i due comandi ci sono solo dove c'e' qualcosa di scritto a mano")
+                .contains("aria-label=\"Correggi questo record\"")
+                .contains("aria-label=\"Togli questo record\"")
+                .as("e il + di ogni area, con l'area gia' scelta")
+                .contains("/storico/record?aggiungi=gym#aggiungi");
     }
 
     @Test
@@ -200,15 +209,18 @@ class TheHistoryAndRecordsPagesRenderTest {
                     model.addAttribute("resultOpen", null);
                     model.addAttribute("today", OGGI);
                 },
+                // La stessa pagina con la correzione aperta: e' li' che si scrive, ed e' li' che il
+                // velo del collegamento esteso copriva i campi.
+                "history/races#correzione", model -> {
+                    var race = gara();
+                    model.addAttribute("races", List.of(race));
+                    model.addAttribute("results", Map.of());
+                    model.addAttribute("resultOpen", null);
+                    model.addAttribute("eventEditing", race.id());
+                    model.addAttribute("today", OGGI);
+                },
                 "history/records", model -> {
-                    model.addAttribute("running",
-                            List.of(new PersonalRecord("5k", 1300, OGGI.minusDays(20), false)));
-                    model.addAttribute("lifts", List.of(
-                            new GymRecord("panca piana", new BigDecimal("110.0"), OGGI)));
-                    model.addAttribute("declared", Map.of(RecordArea.HYROX,
-                            List.of(new AthleteRecord(UUID.randomUUID(), RecordArea.HYROX,
-                                    "Hyrox Milano", new BigDecimal("4360"),
-                                    OGGI.minusDays(60), null))));
+                    model.addAttribute("records", recordsModel());
                     model.addAttribute("areas", RecordArea.values());
                 },
                 "history/injuries", model -> {
@@ -221,7 +233,8 @@ class TheHistoryAndRecordsPagesRenderTest {
                 });
 
         for (var page : pages.entrySet()) {
-            String html = renderWhole(page.getKey(), page.getValue());
+            String view = page.getKey().split("#")[0];
+            String html = renderWhole(view, page.getValue());
 
             assertThat(html.trim())
                     .as(page.getKey() + ": una resa troncata non chiude </html>, e lo stato resta 200")
@@ -232,7 +245,8 @@ class TheHistoryAndRecordsPagesRenderTest {
                     .as("e la voce nuova del cassetto, sotto «Il tuo coach»")
                     .contains("Storico e record");
 
-            Files.writeString(OUT.resolve(page.getKey().replace('/', '-') + ".html"),
+            Files.writeString(OUT.resolve(page.getKey().replace('/', '-').replace('#', '-')
+                            + ".html"),
                     withTheStylesheetInline(html));
         }
     }
@@ -299,6 +313,25 @@ class TheHistoryAndRecordsPagesRenderTest {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
         return html.replaceFirst("<link[^>]*href=\"[^\"]*app\\.css[^\"]*\"[^>]*>",
                 java.util.regex.Matcher.quoteReplacement("<style>" + css + "</style>"));
+    }
+
+    /**
+     * Il modello che la pagina riceve, con dentro il caso che conta: un massimale scritto a mano
+     * (110) e poi <b>superato</b> da uno spuntato davvero (140). È la riga su cui si vede se la
+     * sostituzione funziona e se lo scritto a mano resta correggibile.
+     */
+    private static Map<RecordArea, List<RecordRow>> recordsModel() {
+        RecordMine mio = new RecordMine(UUID.randomUUID(), "Panca piana", "110",
+                OGGI.minusDays(90), null);
+        return new java.util.LinkedHashMap<>(Map.of(
+                RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
+                        OGGI.minusDays(20), "detected", null)),
+                RecordArea.GYM, List.of(new RecordRow(null, "Panca piana", "140 kg",
+                        OGGI, "detected", mio)),
+                RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
+                        OGGI.minusDays(60), "hand",
+                        new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40",
+                                OGGI.minusDays(60), null)))));
     }
 
     /** Una gara di tre settimane fa, che e\u0027 il caso per cui questa pagina esiste. */

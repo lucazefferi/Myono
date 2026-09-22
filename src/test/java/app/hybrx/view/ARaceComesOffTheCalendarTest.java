@@ -65,7 +65,7 @@ class ARaceComesOffTheCalendarTest {
                 .as("il comando che toglie la data, dentro al riquadro")
                 .contains("th:action=\"@{'/events/' + ${event.id()} + '/delete'}\"")
                 .as("e la voce che nomina il tocco che apre la correzione")
-                .contains("class=\"week-next-event-edit\" th:text=\"#{event.edit}\"");
+                .contains("class=\"week-next-event-edit\"");
 
         String list = read(PAGE);
         int start = list.indexOf("programme-race-list");
@@ -129,6 +129,39 @@ class ARaceComesOffTheCalendarTest {
         assertThat(zIndexIn(dropRule))
                 .as("la X sopra il velo, altrimenti apre la correzione invece di togliere")
                 .isGreaterThan(zIndexIn(veilRule));
+    }
+
+    /**
+     * <b>E i due moduli stanno sopra al velo, come la X.</b>
+     *
+     * <p>Riferito così, con il campo cerchiato in rosso: <i>«se clicco qua non mi fa scrivere, non
+     * succede nulla»</i>. Il velo che rende toccabile tutto il riquadro è {@code inset: 0} su una
+     * riga {@code position: relative}, quindi con la correzione aperta copriva ottocento pixel di
+     * modulo: il dito arrivava sul collegamento, che riapre la stessa pagina. Da fuori, «non
+     * succede niente».
+     *
+     * <p>Misurato in un browser vero prima e dopo — {@code elementFromPoint} sotto al centro della
+     * casella rispondeva {@code A.week-next-event-open} e adesso risponde {@code TEXTAREA} — e qui
+     * resta il fatto che lo tiene: <b>l'impilamento è una proprietà di due regole</b>, e due numeri
+     * confrontati sono esattamente ciò per cui una lettura del foglio è lo strumento giusto.
+     */
+    @Test
+    @DisplayName("i moduli della riga stanno sopra al velo del collegamento esteso")
+    void theFormsSitAboveTheVeil() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+
+        int veil = css.indexOf(".week-next-event-open::after {");
+        assertThat(veil).as("il velo").isGreaterThan(0);
+        int forms = css.indexOf(".event-edit, .result-entry {");
+        assertThat(forms).as("i due moduli, in una regola sola").isGreaterThan(0);
+
+        String formsRule = css.substring(forms, css.indexOf('}', forms));
+        assertThat(formsRule)
+                .as("z-index non fa niente su un elemento statico")
+                .contains("position: relative");
+        assertThat(zIndexIn(formsRule))
+                .as("sotto al velo, i campi del modulo non prendono il dito")
+                .isGreaterThan(zIndexIn(css.substring(veil, css.indexOf('}', veil))));
     }
 
     private static int zIndexIn(String rule) {
