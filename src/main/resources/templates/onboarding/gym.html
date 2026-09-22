@@ -69,8 +69,46 @@
             */-->
             <form th:if="${gymWriteAvailable}" method="post" th:action="@{/welcome/gym/ai}"
                   class="onboarding-gym-ai" data-waiting="gym-write-wait">
+
+                <!--/*
+                  Quanti giorni e come divisi, prima di chiedere.
+
+                  I giorni arrivano gia' compilati con quelli che l'atleta ha dichiarato alla
+                  domanda prima: e' la stessa cifra su cui viene costruita la settimana proposta,
+                  quindi le due non possono dire cose diverse. Resta modificabile perche' "quante
+                  volte vado in palestra" e "su quante schede voglio dividerla" non sono sempre lo
+                  stesso numero.
+
+                  LA DIVISIONE E' UN ELENCO E NON UNA FRASE. E' la decisione che cambia di piu' il
+                  risultato - quattro giorni full body e quattro giorni di spinta/trazione/gambe
+                  sono due schede diverse a parita' di tutto il resto - ed e' anche quella che un
+                  atleta sa nominare. "Decide il coach" e' la prima voce e il valore di partenza:
+                  chi non sa cosa sia una divisione non deve sceglierne una.
+
+                  Una divisione che i giorni non reggono torna a "decide il coach" nel server, non
+                  qui: nascondere le voci mentre si cambia il numero vuol dire uno script, e il
+                  controllo dovrebbe esserci lo stesso dietro.
+                */-->
+                <div class="onboarding-gym-shape">
+                    <span class="discipline-target">
+                        <input type="number" id="gymDays" name="days" inputmode="numeric"
+                               th:value="${gymWriteDays}" th:attr="max=${gymMostDays}"
+                               min="1" step="1">
+                        <label class="discipline-unit" for="gymDays"
+                               th:text="#{onboarding.gym.days}">days a week</label>
+                    </span>
+                    <span class="discipline-target">
+                        <select id="gymSplit" name="split">
+                            <option th:each="choice : ${gymSplits}" th:value="${choice.id()}"
+                                    th:text="#{'gym.split.' + ${choice.id()}}">Coach decides</option>
+                        </select>
+                        <label class="discipline-unit" for="gymSplit"
+                               th:text="#{onboarding.gym.split}">how to split it</label>
+                    </span>
+                </div>
+
                 <button class="btn btn-primary btn-block" type="submit"
-                        th:text="#{onboarding.gym.write(${gymWriteDays})}">
+                        th:text="#{onboarding.gym.writeNow}">
                     Have Hybrx write it
                 </button>
                 <p class="waiting-wrap" id="gym-write-wait" hidden>

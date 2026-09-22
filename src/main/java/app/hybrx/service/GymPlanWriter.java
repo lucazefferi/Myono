@@ -22,6 +22,7 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 import app.hybrx.model.AthleteGoal;
+import app.hybrx.model.GymSplit;
 import app.hybrx.model.SportType;
 
 /**
@@ -131,7 +132,12 @@ public class GymPlanWriter {
      * @param days     how many training days, clamped to 1..{@link #MOST_DAYS}
      */
     public Written write(UUID userId, UUID intoPlan, int days) {
-        Draft draft = draft(userId, days);
+        return write(userId, intoPlan, days, GymSplit.COACH_DECIDES);
+    }
+
+    /** La stessa, con la divisione che l'atleta ha scelto. */
+    public Written write(UUID userId, UUID intoPlan, int days, GymSplit split) {
+        Draft draft = draft(userId, days, split);
         return draft.failed() ? Written.problem(draft.errorKey())
                 : store(userId, intoPlan, draft.days());
     }
@@ -144,7 +150,16 @@ public class GymPlanWriter {
      * {@link #applyDraft}. The external provider wait deliberately happens outside a transaction.
      */
     public Draft draft(UUID userId, int days) {
+        return draft(userId, days, GymSplit.COACH_DECIDES);
+    }
+
+    /** La stessa, con la divisione che l'atleta ha scelto. */
+    public Draft draft(UUID userId, int days, GymSplit split) {
         int wanted = Math.max(1, Math.min(MOST_DAYS, days));
+        // Prima di ogni altra cosa, e non dentro al prompt: una divisione che i giorni non
+        // reggono non e' quella divisione, e chiederla al modello vuol dire farsi inventare
+        // qualcosa. Spinta/trazione/gambe in due giorni e' full body con un nome sbagliato.
+        GymSplit asked = (split == null ? GymSplit.COACH_DECIDES : split).orSomethingThatFits(wanted);
 
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
@@ -176,7 +191,7 @@ public class GymPlanWriter {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                     .system(language.instructionFor(userId) + instructions(wanted))
-                    .user(contextFor(userId, wanted))
+                    .user(contextFor(userId, wanted, asked))
                     .call()
                     .chatResponse();
 
@@ -298,7 +313,7 @@ public class GymPlanWriter {
     }
 
     /** What the coach needs to know about this athlete to write them a schedule. */
-    private String contextFor(UUID userId, int days) {
+    private String contextFor(UUID userId, int days, GymSplit split) {
         StringBuilder text = new StringBuilder();
         AthleteProfile profile = users.getProfile(userId);
 
@@ -323,6 +338,13 @@ public class GymPlanWriter {
         }
 
         text.append("\nDAYS IN THE GYM PER WEEK: ").append(days).append('\n');
+
+        // La divisione che l'atleta ha chiesto, quando ne ha chiesta una. Sotto ai giorni perche'
+        // si legge insieme a loro: quattro giorni full body e quattro giorni di spinta/trazione/
+        // gambe sono due schede diverse a parita' di tutto il resto.
+        if (split != null && split.instruction() != null) {
+            text.append("HOW THEY WANT THE DAYS SPLIT: ").append(split.instruction()).append('\n');
+        }
 
         List<AthleteGoal> goals = users.getGoals(userId);
         text.append("\nWHAT THEY ARE TRAINING FOR: ");

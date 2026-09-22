@@ -83,6 +83,16 @@ class EveryOnboardingStepRendersTest {
             assertThat(main)
                     .as(step.id() + ": la barra in basso non ha niente da fare qui")
                     .doesNotContain("class=\"bottom-bar\"");
+            if (step == OnboardingStep.GYM) {
+                // Stessa lezione della schermata delle discipline: un banco che non semina
+                // l'elenco rende un <select> vuoto ed è verde su un controllo senza scelte
+                // dentro. La prima voce è "decide il coach", che è anche il valore di partenza.
+                assertThat(main)
+                        .as("le divisioni si disegnano, e la prima è quella che non sceglie")
+                        .contains("Decidi tu, Hybrx")
+                        .contains("Spinta / trazione / gambe")
+                        .contains("name=\"days\"");
+            }
             if (step == OnboardingStep.SPORTS) {
                 // Il banco passava un modulo vuoto, quindi l'elenco delle discipline non si
                 // disegnava affatto e la prova era verde su una schermata senza niente dentro.
@@ -200,6 +210,8 @@ class EveryOnboardingStepRendersTest {
         model.put("goalTextAvailable", true);
         model.put("gymWriteAvailable", true);
         model.put("gymWriteDays", 3);
+        model.put("gymSplits", app.hybrx.model.GymSplit.values());
+        model.put("gymMostDays", 6);
         model.put("goalTextMax", 500);
         model.put("bodyForm", ProfileForm.from(profile));
         model.put("goalsForm", GoalsForm.of(List.of(), new java.math.BigDecimal("74"), List.of(

@@ -35,6 +35,7 @@ import app.hybrx.model.Sex;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.GoalTextReader;
+import app.hybrx.model.GymSplit;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.MemoryService;
 import app.hybrx.service.OnboardingService;
@@ -404,9 +405,16 @@ public class OnboardingController {
      * <p>On success the walk goes on: the step is answered, because the account now holds schedules.
      */
     @PostMapping("/welcome/gym/ai")
-    public String writeGymPlan(Model model) {
+    public String writeGymPlan(
+            @RequestParam(name = "days", required = false) Integer days,
+            @RequestParam(name = "split", required = false) String split, Model model) {
         UUID userId = currentUser.get().id();
-        GymPlanWriter.Written written = gymWriter.write(userId, null, gymWriter.suggestedDays(userId));
+        // Quello che l'atleta ha scelto, o quello che aveva dichiarato. Nessuno dei due si fida
+        // del modulo: i giorni li stringe il writer fra 1 e il suo massimo, e una divisione che
+        // non esiste torna "decide il coach" invece di sollevare - e' un parametro facoltativo,
+        // e un valore inventato non puo' essere un 500.
+        GymPlanWriter.Written written = gymWriter.write(userId, null,
+                days == null ? gymWriter.suggestedDays(userId) : days, GymSplit.fromId(split));
         if (written.failed()) {
             model.addAttribute("errorKey", written.errorKey());
             return render(OnboardingStep.GYM, model);
@@ -606,6 +614,8 @@ public class OnboardingController {
         model.addAttribute("goalTextAvailable", goalReader.isAvailable());
         model.addAttribute("gymWriteAvailable", gymWriter.isAvailable());
         model.addAttribute("gymWriteDays", gymWriter.suggestedDays(userId));
+        model.addAttribute("gymSplits", GymSplit.values());
+        model.addAttribute("gymMostDays", GymPlanWriter.MOST_DAYS);
         if (step == OnboardingStep.GOALS) {
             model.addAttribute("openCategories", openCategories(model));
             model.addAttribute("chosenPerArea", chosenPerArea(model));

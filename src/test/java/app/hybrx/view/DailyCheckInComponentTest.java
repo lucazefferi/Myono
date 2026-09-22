@@ -33,8 +33,15 @@ class DailyCheckInComponentTest {
         assertThat(occurrences(html, "<fieldset class=\"checkin-metric")).isEqualTo(5);
         assertThat(html).contains("type=\"radio\"").contains("required")
                 .contains("th:disabled=\"${!checkInForm.complete}\"")
-                .contains("type=\"checkbox\"").contains("<textarea")
-                .contains("maxlength=\"500\"").doesNotContain("type=\"number\"");
+                .contains("type=\"checkbox\"").doesNotContain("type=\"number\"");
+        // Il campo libero non e' piu' scritto qui: e' il frammento "tue considerazioni", che lo
+        // disegna uguale ovunque l'atleta abbia qualcosa da aggiungere. Il tetto di 500 caratteri
+        // pero' resta una decisione DI QUESTA schermata - e' lei che lo passa - quindi
+        // l'asserzione lo segue dove la decisione e' andata invece di sparire con il markup.
+        assertThat(html)
+                .as("le considerazioni dell'atleta, con il tetto che questa schermata sceglie")
+                .contains("fragments/your-take :: take(")
+                .contains("*{feedback}, 500");
     }
 
     @Test

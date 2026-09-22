@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/*
+  "Tue considerazioni": quello che l'atleta ha da dire su una cosa, chiuso di default.
+
+  CHIESTO COSI': "Tutti devono indicare anche le considerazioni dell'utente, 'tue considerazioni',
+  chiuso di default ed espandibile". Il "tutti" sono le voci dello storico - record, gare, test,
+  allenamenti, infortuni - piu' ogni posto in cui oggi l'atleta scrive di suo pugno.
+
+  UN FRAMMENTO E NON CINQUE CAMPI UGUALI. Cinque copie sono cinque cose da tenere in pari, e la
+  prima che si sposta senza le altre e' la stessa domanda con due facce nella stessa applicazione.
+
+  CHIUSO DI DEFAULT, e questa e' la ragione per cui e' un <details>: quasi nessuno scrive qualcosa
+  quasi sempre, e un'area di testo aperta su ogni riga di uno storico e' una pagina che sembra
+  chiedere di compilarla. Chi ha qualcosa da dire la apre.
+
+  NIENTE VINCOLI DEL BROWSER QUI DENTRO. Un controllo dentro a un <details> chiuso che il browser
+  vuole rifiutare non lo puo' nemmeno mettere a fuoco per dirlo: scrive in console e l'invio non
+  parte, senza un messaggio da nessuna parte. E' costato una volta, su un riposo di 20 secondi
+  contro uno step="15" quattro esercizi piu' in basso. maxlength non rifiuta niente - taglia - ed
+  e' l'unico che puo' stare qui.
+
+  Usage: <div th:replace="~{fragments/your-take :: take('feedback', ${valore}, 500, 'id-unico')}">
+*/-->
+<details th:fragment="take(field, value, max, id)" class="card your-take">
+    <summary>
+        <span th:text="#{yourTake.label}">Your take</span>
+        <span class="session-detail-mark" aria-hidden="true"></span>
+    </summary>
+    <!--/* th:field non si puo' usare: il nome del campo arriva come parametro, e th:field lo vuole
+         letterale. name + value fanno la stessa cosa, e il modulo intorno lo lega comunque. */-->
+    <textarea class="your-take-text" rows="3" th:id="${id}" th:name="${field}"
+              th:maxlength="${max}" th:text="${value}"
+              th:attr="placeholder=#{yourTake.placeholder},
+                       aria-describedby=${id} + '-hint'"></textarea>
+    <small th:id="${id} + '-hint'" th:text="#{yourTake.hint}">
+        Optional. The coach reads it.
+    </small>
+</details>
+</body>
+</html>

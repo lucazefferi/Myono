@@ -14173,3 +14173,90 @@ pressione muta esattamente come prima.
 era verde — controlla il markup, non il pacchetto — e sulla schermata c'era scritto
 `??onboarding.gym.writing_it??`, con la coda della chiave rovesciata dentro alla frase sotto. Un
 file `.properties` con le continuazioni non si modifica con una regex che guarda una riga sola.
+
+---
+
+## 2026-09-22 — S1: l'iscrizione chiede da dove parti, e smette di offrire vie d'uscita
+
+Quattro voci, e una richiesta arrivata in mezzo.
+
+### Il livello è della disciplina, non dell'atleta
+
+*«Chiedere livello atleta (passo km, km tot in media, numero di sedute a settimana, da quanto ti
+alleni)(da quanto ti alleni, numero di giorni in palestra, massimale squat e panca piana
+facoltativo).»*
+
+`V96` mette quattro colonne nullable su `user_disciplines`: anni, passo in secondi al chilometro, i
+due massimali. **Sulla disciplina e non sul profilo**, perché si può correre da dieci anni e aver
+messo mano a un bilanciere sei mesi fa, e un numero solo per tutte e due direbbe una cosa falsa di
+entrambe.
+
+E servono davvero, non sono una curiosità: **i km a settimana dicono quanto ti alleni, non quanto
+vai forte.** Cinquanta chilometri non dicono se li corri a 4:30 o a 6:30, quindi senza almeno una
+prestazione dichiarata un livello non si stima affatto — ed è il motivo per cui questa migrazione
+viene prima dei due anelli in cima alla home.
+
+**Tutto facoltativo e niente vincoli del browser.** Il passo è un campo di testo (`5:30`), i
+massimali pure: *illeggibile* vuol dire «non l'ha detto» e lo decide il server. La convalida del
+browser vale per **modulo**, e con dieci campi su una schermata un campo rifiutato mentre la sua
+disciplina è chiusa non si può nemmeno mettere a fuoco per segnalarlo — scrive in console e il
+bottone non fa niente. È la trappola che ha già reso muto il salvataggio di una scheda intera.
+
+I campi compaiono solo per la disciplina spuntata, e lo decide `:has()` nel foglio di stile invece
+di uno script: cinque discipline per quattro campi sono venti scatole in colonna, e una schermata
+che chiede venti numeri è una schermata che si chiude.
+
+**E il livello non si perde quando lo salva un'altra pagina.** Delle tre schermate che scrivono le
+discipline solo il primo accesso chiede il livello, quindi `replaceAll` lo riporta da quello che
+c'era — esattamente come fa già con gli abbinamenti, e per la stessa ragione: sarebbe una perdita di
+dati che nessuna schermata dice.
+
+### La divisione è un elenco, e una divisione ha un minimo di giorni
+
+*«La creazione schede in base a split, giorni ecc va anche in onboarding.»*
+
+`GymSplit` è un vocabolario — decide il coach, full body, sopra/sotto, spinta/trazione/gambe, un
+gruppo al giorno — e non una frase libera: è la decisione che cambia di più il risultato (quattro
+giorni full body e quattro giorni di spinta/trazione/gambe sono due schede diverse a parità di tutto
+il resto) ed è anche quella che un atleta sa nominare.
+
+**Ogni divisione dichiara il suo minimo di giorni, e questo è il pezzo che conta.**
+Spinta/trazione/gambe in due giorni non è spinta/trazione/gambe: è full body con un nome sbagliato.
+Il controllo sta in Java prima della chiamata, perché un modello a cui si chiede una cosa che non
+esiste **inventa qualcosa** invece di rifiutare. E ripiega su «decide il coach», non sulla divisione
+più vicina che entra: scegliere al posto dell'atleta una cosa che non ha chiesto è peggio che
+lasciar decidere chi ha davanti anche gli obiettivi e gli infortuni.
+
+### «Tue considerazioni», un campo solo
+
+*«Tutti devono indicare anche le considerazioni dell'utente, "tue considerazioni", chiuso di default
+ed espandibile.»* Il *tutti* sono le voci dello storico che verranno; il frammento nasce ora perché
+un posto che ne aveva già uno c'era — il check-up — e lo aveva scritto a mano.
+
+Chiuso di default, con il segno di piega di tutte le altre. E **niente vincoli lì dentro**: è una
+piega chiusa, e un controllo rifiutato dentro a una piega chiusa non si può mettere a fuoco per
+dirlo. `maxlength` è l'unico ammesso perché non rifiuta, taglia.
+
+Spostando il campo tre chiavi sono rimaste senza schermata e una prova è diventata rossa. **È il
+momento "sposta o cancella"**: le chiavi si cancellano, l'asserzione si sposta. Il tetto di 500
+caratteri resta una decisione *del check-up* — è lui che lo passa — quindi la prova ora guarda lì,
+invece di sparire insieme al markup.
+
+### La barra in basso non c'è durante l'iscrizione
+
+*«La bar centrale deve apparire solo dopo onboarding, non ha senso ci sia anche durante
+onboarding.»* Non è estetica: le undici schermate sono **una strada sola** — avanti, indietro, «lo
+inserisco dopo» — e cinque destinazioni in mezzo allo schermo sono un invito ad abbandonarla proprio
+mentre si raccolgono le risposte senza le quali il resto dell'applicazione non può dire niente.
+
+`duringSetup`, un attributo esplicito messo da `render()`, e non «esiste la variabile `step`»: un
+nome generico letto dal guscio è una condizione che si accende il giorno che una pagina qualunque
+mette nel modello una variabile chiamata allo stesso modo.
+
+### Il banco di prova rendeva schermate vuote
+
+Due volte, e vale la pena scriverlo perché è la stessa forma: `EveryOnboardingStepRendersTest`
+passava un `GoalsForm` vuoto, quindi **l'elenco delle discipline non si disegnava affatto** — la
+prova era verde su una schermata senza niente dentro. Idem per le divisioni di palestra, dove il
+`<select>` usciva senza una sola opzione. Un banco che non può vedere il guasto non è una conferma:
+adesso semina discipline vere con un livello dentro, e controlla che i campi e le opzioni escano.

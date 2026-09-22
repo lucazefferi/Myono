@@ -14999,3 +14999,36 @@ button.session-share {
    un vincolo del browser: un controllo rifiutato mentre non si vede non si puo' mettere a fuoco
    per segnalarlo. */
 .discipline:not(:has(.discipline-pick input:checked)) .discipline-level { display: none; }
+
+/* Quanti giorni e come divisa, sopra al bottone che scrive la scheda: due controlli affiancati che
+   vanno a capo da soli sul telefono stretto, con la stessa aria dei bersagli di una disciplina. */
+.onboarding-gym-shape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+.onboarding-gym-shape .discipline-target { margin: 0; }
+.onboarding-gym-shape select { min-width: 190px; }
+
+/* ---------- "tue considerazioni", chiuso di default ----------
+   Una tessera dentro a un'altra, quindi prende il gradino di chiaro che ogni tessera annidata
+   prende. Il segno della piega e' quello di tutte le altre, e gira all'apertura: e' la stessa
+   regola scritta per il monitor nutrizionale, e una piega con un segno suo e' una piega che
+   qualcuno deve imparare due volte. */
+.your-take > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.your-take > summary .session-detail-mark { margin-left: auto; }
+/* <details> non distanzia i figli con gap - il contenuto sta in una scatola anonima - quindi
+   l'aria la mette il margine del primo elemento dentro. */
+.your-take-text { margin-top: 12px; }

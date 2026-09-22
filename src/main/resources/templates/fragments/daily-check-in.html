@@ -212,14 +212,11 @@
                     </div>
                 </fieldset>
 
-                <div class="checkin-feedback">
-                    <label for="checkup-feedback" th:text="#{checkin.feedback.label}">Anything else?</label>
-                    <textarea id="checkup-feedback" th:field="*{feedback}" maxlength="500" rows="3"
-                              th:attr="placeholder=#{checkin.feedback.placeholder},aria-describedby='checkup-feedback-hint'"></textarea>
-                    <small id="checkup-feedback-hint" th:text="#{checkin.feedback.hint}">
-                        Optional context for your coach.
-                    </small>
-                </div>
+                <!--/* Le considerazioni dell'atleta, con il frammento che le disegna ovunque:
+                     era l'unico posto che ne aveva gia' uno, ed era scritto a mano. Chiuso di
+                     default come tutti gli altri - chi ha qualcosa da dire lo apre. */-->
+                <div th:replace="~{fragments/your-take :: take(
+                        'feedback', *{feedback}, 500, 'checkup-feedback')}">Your take.</div>
             </div>
 
             <p class="checkin-boundary" th:text="#{checkin.boundary}">
