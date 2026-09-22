@@ -10783,60 +10783,50 @@ body.is-dragging-session * {
   box-shadow: var(--shadow-panel);
 }
 /*
-  ---------- i due comandi della seduta, fissi sopra la barra rapida ----------
+  ---------- i due comandi della seduta, nella carta in alto ----------
 
-  "E' possibile secondo te bloccare questi due tasti sotto, appena sopra alla barra, in modo che
-  anche scorrendo rimangano sempre a vista?"
+  "Non mi piace molto che si sovrappongono timer e chiudi allenamento / fine: sposta fine
+  allenamento o termina in alto, sotto a quando si e' svolto."
 
-  STESSO POSTO E STESSA IDEA DI .save-float qui sopra: fissa, centrata, appoggiata sopra la barra
-  rapida con lo stesso calcolo - l'altezza della barra, l'aria, la tastiera (--viewport-bottom) e
-  l'inserto di sicurezza di iOS. Due oggetti nello stesso posto misurati in due modi sono due
-  oggetti che prima o poi si sovrappongono.
+  ERANO FISSI SOPRA LA BARRA, e ci sono stati finche' sopra la barra c'era una cosa sola. Con il
+  recupero che parte da solo diventavano tre oggetti impilati sullo stesso angolo - recupero,
+  comandi, barra rapida - e insieme coprivano mezzo schermo: la carta "come e' andata" stava sotto a
+  tutti e tre. Il motivo per cui erano saliti li' resta valido (in fondo alla pagina si arrivava
+  scorrendo davanti a tutto l'allenamento appena fatto) e la carta in cima lo soddisfa uguale: e'
+  l'inizio della pagina, cioe' l'altro posto che si raggiunge senza attraversare niente.
 
-  NIENTE transform PER POSIZIONARLA IN VERTICALE. La regola sulla barra rapida - nessun transform su
-  un elemento fisso, perche' i browser mobili lo riposizionano un fotogramma in ritardo e si vede
-  ballare - vale identica qui. Il translateX c'e' perche' centra e basta: e' l'asse su cui nessuno
-  scorre.
+  NIENTE PANNELLO INTORNO. Qui sono dentro a una carta, e una pastiglia con bordo, fondo e ombra
+  dentro a una carta e' una superficie dove non ce n'e' bisogno: la carta ce l'ha gia'.
 
   I DUE PESI SONO DIVERSI di proposito: "termina" prende quello che resta, "elimina" solo la sua
-  larghezza. Due pastiglie uguali sotto al pollice per un'ora di allenamento vorrebbero dire premere
-  prima o poi quella sbagliata, e una delle due non si disfa.
+  larghezza. Due pastiglie uguali per un'ora di allenamento vorrebbero dire premere prima o poi
+  quella sbagliata, e una delle due non si disfa.
 */
-.session-actions-float {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--bar-h) + 30px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
-  z-index: 6;
+.session-actions-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  width: min(430px, calc(100vw - 32px));
-  box-sizing: border-box;
-  padding: 6px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  box-shadow: var(--shadow-panel);
+  margin-top: 14px;
 }
-.session-actions-float .session-actions-finish { flex: 1 1 auto; min-width: 0; }
-.session-actions-float .btn {
+.session-actions-head .session-actions-finish { flex: 1 1 auto; min-width: 0; }
+.session-actions-head .btn {
   width: 100%;
   min-width: 0;
   min-height: 44px;
   margin-top: 0;
   white-space: nowrap;
 }
-.session-actions-float .session-actions-delete { flex: 0 0 auto; }
-.session-actions-float .session-actions-delete .btn {
+.session-actions-head .session-actions-delete { flex: 0 0 auto; }
+.session-actions-head .session-actions-delete .btn {
   padding-inline: 14px;
   font-size: 12px;
   letter-spacing: .55px;
 }
 /* L'attesa mentre il coach scrive il riepilogo non sta dentro alla pillola: la allargherebbe a
    meta' pressione. Sta sopra, dove c'e' posto. */
-.session-actions-float .htmx-indicator { display: none; }
-.session-actions-float .htmx-indicator.htmx-request {
+.session-actions-head .htmx-indicator { display: none; }
+.session-actions-head .htmx-indicator.htmx-request {
   display: block;
   position: absolute;
   left: 0;
@@ -10847,19 +10837,10 @@ body.is-dragging-session * {
 }
 
 /*
-  E la riserva sotto all'ultima carta, perche' un elemento fisso copre quello che ci passa sotto.
-
-  "La barra continua a bloccare", con la fotografia della barra rapida appoggiata su una riga di
-  serie. Un elemento fisso copre per definizione; quello che si puo' garantire e' che TUTTO si possa
-  portare sopra di lui scorrendo, e per questo il contenuto deve poter finire piu' in alto di dove
-  comincia la barra. Il pie' di pagina la riserva ce l'ha gia' per la barra rapida (--bar-h + 28);
-  qui se ne aggiunge una seconda, alta quanto la pillola, e solo dove la pillola c'e'.
-
-  :has() e non una classe scritta dal server: la pillola c'e' solo a seduta aperta, e la condizione
-  e' esattamente "c'e' la pillola". Dove :has() non esiste la regola non si applica e si torna a
-  com'era: il peggio che puo' succedere e' la pagina di ieri.
+  E la riserva sotto all'ultima carta se n'e' andata con la pillola fissa: i comandi adesso stanno
+  nella carta in cima e scorrono con la pagina, quindi non coprono niente. Quello che resta fisso
+  sopra la barra e' solo il recupero, che dura il tempo di un recupero e si chiude da se'.
 */
-#workout-tracker:has(.session-actions-float) { padding-bottom: 68px; }
 
 /*
   ---------- il recupero, che parte da solo ----------
@@ -10868,13 +10849,14 @@ body.is-dragging-session * {
   segnato per quella riga - ovviamente puoi stoppare. Perche' altrimenti devo vedere timer sopra,
   scomodo, o usare altro."
 
-  SOPRA I DUE COMANDI DELLA SEDUTA, non al posto loro: stessa larghezza, stesso raggio, stesso
-  calcolo del fondo piu' l'altezza della pillola sotto (58 di comandi piu' l'aria). Due oggetti
-  fissi nello stesso angolo misurati in due modi si sovrappongono il giorno che uno dei due cresce.
+  L'UNICA COSA FISSA SOPRA LA BARRA, e prende il posto che era dei due comandi della seduta: quelli
+  sono saliti nella carta in cima, perche' tre oggetti impilati nello stesso angolo - recupero,
+  comandi, barra - coprivano mezzo schermo. Stesso calcolo del fondo della barra: due oggetti nello
+  stesso angolo misurati in due modi si sovrappongono il giorno che uno dei due cresce.
 
-  NIENTE transform PER IL VERTICALE, come la barra e come .session-actions-float: un elemento fisso
-  composto viene riposizionato un fotogramma tardi durante lo scorrimento e si vede ballare. Il
-  translateX centra e basta, ed e' l'asse su cui nessuno scorre.
+  NIENTE transform PER IL VERTICALE, come la barra: un elemento fisso composto viene riposizionato
+  un fotogramma tardi durante lo scorrimento e si vede ballare. Il translateX centra e basta, ed e'
+  l'asse su cui nessuno scorre.
 
   [hidden] HA BISOGNO DELLA SUA REGOLA: l'attributo vale display:none, che e' una dichiarazione
   dell'autore come le altre e perde contro il display:flex qui sotto. Senza questa riga la pillola
@@ -10884,7 +10866,7 @@ body.is-dragging-session * {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(var(--bar-h) + 96px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--bar-h) + 30px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 7;
   display: flex;
   align-items: center;

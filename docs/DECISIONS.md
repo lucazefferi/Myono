@@ -15469,3 +15469,39 @@ uguale e in modi opposti: scrivere codice su un'idea appena nominata vuol dire b
 l'idea cambia, e archiviarla in silenzio vuol dire mettere a dormire una cosa che serviva oggi
 senza che nessuno lo abbia detto. L'elenco in fondo alla risposta è l'unico punto in cui il lettore
 può dire «questa non era quello che intendevo» mentre costa ancora poco.
+
+---
+
+## 2026-09-22 — I comandi della seduta salgono nella carta in cima
+
+*«Non mi piace molto che si sovrappongono timer e chiudi allenamento / fine: sposta fine
+allenamento o termina in alto, sotto a quando si è svolto.»*
+
+**Tre elementi fissi nello stesso angolo.** Recupero, «termina/elimina» e la barra rapida: presi
+uno per uno ognuno sta dove deve, messi insieme occupavano centottanta pixel sopra il pollice e la
+carta «come è andata» stava sotto a tutti e tre. Non è un difetto che si vede nel foglio di stile —
+si vede solo sulla fotografia di una seduta vera, che è come è arrivato.
+
+**Quello che i comandi dovevano garantire non cambia, cambia da quale capo.** Erano saliti sopra la
+barra perché in fondo alla carta delle note si arrivava scorrendo davanti a tutto l'allenamento
+appena fatto (una scheda da otto esercizi è lunga quattro schermate). La carta in cima soddisfa la
+stessa cosa dall'altra parte: è l'inizio della pagina, cioè l'altro punto che non si attraversa, ed
+è già la carta che dice da quanto stai andando e quante serie hai chiuso. Il comando di chiusura
+accanto al cronometro della seduta è anche il posto dove lo si cerca.
+
+**Niente pannello intorno.** Dentro a una carta, una pastiglia con bordo, fondo e ombra sarebbe una
+seconda superficie dove ce n'è già una. La riga prende i due pesi di prima — «termina» quello che
+resta, «elimina» la sua larghezza soltanto — perché due pastiglie uguali per un'ora di allenamento
+vogliono dire premere prima o poi quella sbagliata, e una delle due non si disfa.
+
+**Due cose sono state cancellate insieme a loro**, ed è la parte che si dimentica: la riserva
+`#workout-tracker:has(.session-actions-float) { padding-bottom: 68px }`, che esisteva solo perché
+un elemento fisso copre quello che ci passa sotto, e i 58 pixel che la pillola del recupero sommava
+per stargli sopra. Adesso sopra la barra c'è una cosa sola e si misura come la barra.
+
+**Il test è stato spostato, non cancellato.** `TheSessionCommandsStayInViewTest` verificava «fissi,
+sopra la barra, con la riserva»: la garanzia vera non era quella: era *si raggiungono senza
+attraversare l'allenamento*, e adesso la prova dice che la riga sta dopo la piega della data e prima
+della prima carta di esercizio — più il rovescio, che non c'è più niente di fisso lì e che la vecchia
+classe non è rimasta da nessuna parte. Le tre prove che non c'entravano con la posizione (due moduli
+affiancati, un solo «termina», la conferma sull'eliminazione) sono intatte.

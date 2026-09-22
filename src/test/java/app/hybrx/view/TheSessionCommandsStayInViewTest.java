@@ -18,6 +18,12 @@ import org.junit.jupiter.api.Test;
  * carta delle note, cioè in fondo a una pagina che su una scheda da otto esercizi è lunga quattro
  * schermate: per chiudere la seduta bisognava scorrere davanti a tutto quello che si era appena
  * finito di fare.
+ *
+ * <p><b>E poi sono saliti nella carta in cima:</b> <i>"non mi piace molto che si sovrappongono
+ * timer e chiudi allenamento / fine: sposta fine allenamento o termina in alto, sotto a quando si
+ * è svolto"</i>. Con il recupero che parte da solo erano diventati tre oggetti fissi impilati nello
+ * stesso angolo. La garanzia non cambia — <b>si raggiungono senza attraversare l'allenamento</b> —
+ * cambia da quale capo della pagina: prima il fondo, adesso l'inizio.
  */
 class TheSessionCommandsStayInViewTest {
 
@@ -35,17 +41,17 @@ class TheSessionCommandsStayInViewTest {
 
     /**
      * <b>Dentro al frammento, non accanto.</b> {@code th:fragment} rende quell'elemento e nient'altro:
-     * una barra scritta come sorella del tracker semplicemente non sarebbe nella risposta, e — peggio
-     * — quando la seduta finisce la risposta rimpiazza {@code #workout-tracker} e la barra deve
-     * sparire con lui. Fuori resterebbe lì a offrire di terminare un allenamento già terminato.
+     * una riga scritta come sorella del tracker semplicemente non sarebbe nella risposta, e — peggio
+     * — quando la seduta finisce la risposta rimpiazza {@code #workout-tracker} e i comandi devono
+     * sparire con lui. Fuori resterebbero lì a offrire di terminare un allenamento già terminato.
      */
     @Test
-    @DisplayName("la barra sta dentro al frammento del tracker, e solo a seduta aperta")
+    @DisplayName("i comandi stanno dentro al frammento del tracker, e solo a seduta aperta")
     void theBarLivesInsideTheFragment() throws IOException {
         String markup = senzaCommenti(TRACKER);
 
         int frammento = markup.indexOf("th:fragment=\"tracker\"");
-        int barra = markup.indexOf("class=\"session-actions-float\"");
+        int barra = markup.indexOf("class=\"session-actions-head\"");
         assertThat(frammento).as("il frammento c'e'").isGreaterThan(0);
         assertThat(barra).as("e la barra viene dopo la sua apertura").isGreaterThan(frammento);
 
@@ -71,7 +77,7 @@ class TheSessionCommandsStayInViewTest {
     @DisplayName("due moduli affiancati, mai uno dentro l'altro")
     void theTwoFormsAreSiblings() throws IOException {
         String markup = senzaCommenti(TRACKER);
-        int barra = markup.indexOf("class=\"session-actions-float\"");
+        int barra = markup.indexOf("class=\"session-actions-head\"");
         String dentro = markup.substring(barra, markup.indexOf("</div>", barra));
 
         assertThat(dentro)
@@ -84,9 +90,9 @@ class TheSessionCommandsStayInViewTest {
     }
 
     /**
-     * <b>«Termina» sta in un posto solo.</b> Era in fondo alla carta ed è salito nella barra: se
-     * restasse in tutti e due, la stessa seduta si chiuderebbe da due bottoni diversi — e il secondo
-     * è quello che nessuno aggiorna.
+     * <b>«Termina» sta in un posto solo.</b> Era in fondo alla carta delle note, poi nella barra
+     * fissa, adesso nella carta in cima: se restasse in due posti, la stessa seduta si chiuderebbe
+     * da due bottoni diversi — e il secondo è quello che nessuno aggiorna.
      */
     @Test
     @DisplayName("termina allenamento non e' rimasto anche in fondo alla carta")
@@ -100,7 +106,7 @@ class TheSessionCommandsStayInViewTest {
 
     /**
      * <b>Eliminare chiede conferma</b>, ed è la stessa domanda nei due posti in cui il comando
-     * compare — la barra mentre ci si allena, la carta a seduta finita. La conferma sta sul
+     * compare — la carta in cima mentre ci si allena, la carta a seduta finita. La conferma sta sul
      * <i>modulo</i> e non sul bottone, così vale per qualunque cosa lo faccia partire.
      */
     @Test
@@ -121,34 +127,52 @@ class TheSessionCommandsStayInViewTest {
     }
 
     /**
-     * <b>Non può sovrapporsi alla barra rapida, e il contenuto le passa sopra.</b>
+     * <b>Sotto a «quando si è svolto», e prima del primo esercizio.</b>
      *
-     * <p>Due cose misurate e non guardate. La prima: la posizione parte da {@code --bar-h}, la stessa
-     * misura da cui parte la pillola di «salva modifiche» — due oggetti nello stesso posto calcolati
-     * in due modi prima o poi si sovrappongono. La seconda: <i>"la barra continua a bloccare"</i>, e
-     * un elemento fisso copre per definizione, quindi l'unica cosa garantibile è che tutto si possa
-     * portare sopra di lui scorrendo — cioè che sotto all'ultima carta ci sia la riserva.
+     * <p>È quello che rende vera la garanzia: i due comandi si raggiungono senza attraversare
+     * l'allenamento. In fondo alla carta in cima ci sono, in mezzo agli esercizi no — e la
+     * differenza è invisibile in un diff, perché in tutti e due i casi sono «dentro al tracker».
      */
     @Test
-    @DisplayName("sta sopra la barra rapida e lascia la riserva per scorrerle sopra")
-    void itSitsAboveTheBarAndLeavesRoom() throws IOException {
+    @DisplayName("i comandi stanno nella carta in cima, sotto la piega della data")
+    void theyLiveOnTheHeadCard() throws IOException {
+        String markup = senzaCommenti(TRACKER);
+
+        int data = markup.indexOf("class=\"session-when\"");
+        int comandi = markup.indexOf("class=\"session-actions-head\"");
+        int esercizi = markup.indexOf("th:fragment=\"exerciseCard\"");
+
+        assertThat(data).as("la piega della data c'e'").isGreaterThan(0);
+        assertThat(comandi).as("i comandi vengono dopo di lei").isGreaterThan(data);
+        assertThat(comandi).as("e prima della carta di un esercizio").isLessThan(esercizi);
+    }
+
+    /**
+     * <b>E non sono più fissi.</b> <i>"Non mi piace molto che si sovrappongono timer e chiudi
+     * allenamento / fine."</i> Tre elementi fissi nello stesso angolo — recupero, comandi, barra
+     * rapida — coprivano mezzo schermo, e la carta «come è andata» stava sotto a tutti e tre.
+     * Quello che resta fisso sopra la barra è il solo recupero, che dura il tempo di un recupero.
+     *
+     * <p>La riserva sotto all'ultima carta se n'è andata con loro: serviva perché un elemento fisso
+     * copre per definizione, e adesso questi scorrono con la pagina.
+     */
+    @Test
+    @DisplayName("non sono fissi, e sopra la barra resta solo il recupero")
+    void theyNoLongerFloat() throws IOException {
         String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
 
-        int regola = css.indexOf(".session-actions-float {");
+        int regola = css.indexOf(".session-actions-head {");
         assertThat(regola).as("la regola c'e'").isGreaterThan(0);
-        String blocco = css.substring(regola, css.indexOf('}', regola));
-
-        assertThat(blocco)
-                .as("fissa, e alta quanto la barra rapida piu' l'aria")
-                .contains("position: fixed")
-                .contains("var(--bar-h)")
-                .as("e tiene conto della tastiera e dell'inserto di sicurezza, come la sorella")
-                .contains("var(--viewport-bottom, 0px)")
-                .contains("env(safe-area-inset-bottom, 0px)");
+        assertThat(css.substring(regola, css.indexOf('}', regola)))
+                .as("una riga dentro a una carta, non una pastiglia che galleggia")
+                .doesNotContain("position: fixed")
+                .doesNotContain("box-shadow");
 
         assertThat(css)
-                .as("e sotto all'ultima carta c'e' la riserva, solo dove la barra c'e'")
-                .contains("#workout-tracker:has(.session-actions-float)")
-                .contains("padding-bottom: 68px");
+                .as("la vecchia classe non e' rimasta da nessuna parte")
+                .doesNotContain("session-actions-float");
+        assertThat(css)
+                .as("e nemmeno la riserva che le faceva posto")
+                .doesNotContain("padding-bottom: 68px");
     }
 }

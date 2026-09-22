@@ -125,6 +125,44 @@
                 Correcting the day moves the whole session; it does not change how long it lasted.
             </p>
         </details>
+        <!--/*
+          ---------- i due comandi della seduta, sotto a "quando si e' svolto" ----------
+
+          "Non mi piace molto che si sovrappongono timer e chiudi allenamento / fine: sposta fine
+          allenamento o termina in alto, sotto a quando si e' svolto."
+
+          ERANO FISSI SOPRA LA BARRA RAPIDA, e ci sono stati finche' sopra la barra c'era una cosa
+          sola. Con il recupero che parte da solo diventavano tre oggetti impilati nello stesso
+          angolo - recupero, comandi, barra - e insieme coprivano mezzo schermo.
+
+          Il motivo per cui erano saliti li' resta valido: in fondo alla carta delle note si
+          arrivava scorrendo davanti a tutto l'allenamento appena fatto. La carta in cima lo
+          soddisfa uguale ed e' l'altro posto che non si attraversa - e' l'inizio della pagina, la
+          stessa carta che dice da quanto stai andando e quante serie hai chiuso.
+
+          SOLO MENTRE LA SEDUTA E' APERTA. Su un allenamento finito "termina" non vuol dire piu'
+          niente, ed "elimina" torna in fondo alla carta dove sta per ogni allenamento passato.
+
+          DUE MODULI AFFIANCATI, mai uno dentro l'altro: un <form> dentro a un <form> il browser lo
+          butta via in silenzio, e "elimina" diventerebbe un invio di "termina".
+        */-->
+        <div class="session-actions-head" th:unless="${workout.isFinished()}">
+            <form class="session-actions-finish"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
+                  hx-target="#workout-tracker" hx-swap="outerHTML"
+                  hx-indicator="#session-wait">
+                <button class="btn btn-primary" type="submit"
+                        th:attr="data-confirm=#{session.finishConfirm}"
+                        th:text="#{session.finish}">Termina Allenamento</button>
+                <span class="htmx-indicator muted" id="session-wait"
+                      th:text="#{session.working}">One moment…</span>
+            </form>
+            <th:block th:replace="~{fragments/workout-tracker ::
+                    deleteWorkout('session-actions-delete',
+                                  ${#messages.msg('session.delete.short')})}">
+            </th:block>
+        </div>
     </div>
 
     <!--/*
@@ -445,61 +483,13 @@
         </div>
     </div>
 
-    <!--/*
-      ---------- i due comandi della seduta, fissi sopra la barra ----------
-
-      "E' possibile secondo te bloccare questi due tasti sotto, appena sopra alla barra, in modo che
-      anche scorrendo rimangano sempre a vista?"
-
-      Stavano in fondo alla carta delle note, cioe' in fondo a una pagina che su una scheda da otto
-      esercizi e' lunga quattro schermate: per chiudere la seduta si scorreva fino in fondo, e mentre lo
-      si faceva si passava davanti a tutto quello che si era appena finito di fare. Adesso stanno dove
-      stanno sempre.
-
-      E' LA FORMA DELLA PILLOLA DI "SALVA MODIFICHE" (.save-float), non un disegno nuovo: fissa, sopra
-      la barra rapida, larga quanto il contenuto. Dove il posto e' lo stesso, l'oggetto e' lo stesso.
-
-      I DUE NON HANNO LO STESSO PESO, e non e' un dettaglio estetico. "Termina" e' la conclusione della
-      seduta e prende il pieno; "elimina" e' un'uscita e resta quieta accanto, piccola. Due pastiglie
-      uguali sotto al pollice per tutta la durata dell'allenamento vorrebbero dire che prima o poi si
-      preme quella sbagliata - ed e' l'unica delle due che non si puo' disfare. La conferma la porta gia'
-      (data-confirm sul modulo), e quella resta.
-
-      SOLO MENTRE LA SEDUTA E' APERTA. Su un allenamento finito i due comandi non ci sono tutti e due -
-      "termina" non ha piu' senso - e una barra fissa con dentro il solo "elimina" sarebbe una barra che
-      esiste per eliminare.
-
-      DENTRO AL FRAMMENTO e non nella pagina: quando la seduta finisce la risposta rimpiazza
-      #workout-tracker, e la barra deve sparire con lui. Nella pagina resterebbe li' a offrire di
-      terminare un allenamento gia' terminato.
-
-      DUE MODULI AFFIANCATI, mai uno dentro l'altro: un <form> dentro a un <form> il browser lo butta
-      via in silenzio, e "elimina" diventerebbe un invio di "termina".
-    */-->
-    <div class="session-actions-float" th:unless="${workout.isFinished()}">
-        <form class="session-actions-finish"
-              th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML"
-              hx-indicator="#session-wait">
-            <button class="btn btn-primary" type="submit"
-                    th:attr="data-confirm=#{session.finishConfirm}"
-                    th:text="#{session.finish}">Termina Allenamento</button>
-            <span class="htmx-indicator muted" id="session-wait"
-                  th:text="#{session.working}">One moment…</span>
-        </form>
-        <th:block th:replace="~{fragments/workout-tracker ::
-                deleteWorkout('session-actions-delete',
-                              ${#messages.msg('session.delete.short')})}">
-        </th:block>
-    </div>
 </div>
 
 <!--/*
   ---------- eliminare l'allenamento, scritto una volta ----------
 
-  Due posti lo disegnano - la barra fissa mentre ci si allena, la carta a seduta finita - e due copie
-  dello stesso modulo restano uguali solo finche' nessuno tocca la prima.
+  Due posti lo disegnano - la carta in cima mentre ci si allena, la carta a seduta finita - e due
+  copie dello stesso modulo restano uguali solo finche' nessuno tocca la prima.
 
   Niente hx-post: questo lascia la pagina su cui sta, che e' una navigazione e non uno scambio.
 

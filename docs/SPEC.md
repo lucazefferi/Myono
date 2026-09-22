@@ -480,13 +480,16 @@ informativo senza vendor lock-in.
   > ci sono ancora due sedute. I due casi sono deliberatamente la stessa assenza: la riga risponde a
   > «c'è un cambiamento da guardare?», e a distinguerli è il foglio che si apre.
 
-- **[v1.5] (2026-09-25) «Termina allenamento» ed «elimina» sono fissi sopra la barra rapida**
-  mentre la seduta è aperta, e non più in fondo alla pagina: *"è possibile bloccare questi due tasti
-  appena sopra alla barra, in modo che anche scorrendo rimangano sempre a vista?"*. I due non hanno
-  lo stesso peso — «termina» prende la larghezza, «elimina» resta quieta accanto e chiede conferma —
-  e la barra c'è **solo a seduta aperta**: su un allenamento finito il comando per eliminarlo torna
-  in fondo alla carta. Sotto all'ultima carta c'è la riserva perché tutto si possa portare sopra la
-  barra scorrendo.
+- **[v3.4] (2026-09-22) «Termina allenamento» ed «elimina» stanno nella carta in cima, sotto
+  «quando si è svolto»** — non più in fondo alla pagina e non più fissi sopra la barra rapida. I due
+  non hanno lo stesso peso — «termina» prende la larghezza, «elimina» resta quieta accanto e chiede
+  conferma — e ci sono **solo a seduta aperta**: su un allenamento finito il comando per eliminarlo
+  torna in fondo alla carta. Sopra la barra resta fissa **solo** la pillola del recupero.
+  > **[v1.5] (2026-09-25)** diceva che i due comandi erano *fissi sopra la barra rapida*, con la
+  > riserva sotto all'ultima carta perché tutto si potesse portare sopra di loro scorrendo. Lo sono
+  > stati finché sopra la barra c'era una cosa sola; con il recupero che parte da solo erano tre
+  > oggetti impilati nello stesso angolo — *"non mi piace molto che si sovrappongono timer e chiudi
+  > allenamento / fine"* — e la riserva è sparita con loro.
 - **[v3.3] (2026-09-22) Il recupero parte da solo quando si spunta una serie.** Una pillola sopra i
   due comandi della seduta, con l'anello che si svuota, la serie a cui appartiene e il tempo che
   resta; `+30s` lo allunga, `Salta` la chiude, e alla fine dice «Vai» e se ne va da sola. **Il

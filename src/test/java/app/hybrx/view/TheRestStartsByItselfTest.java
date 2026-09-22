@@ -69,27 +69,28 @@ class TheRestStartsByItselfTest {
     }
 
     @Test
-    @DisplayName("la pillola si misura come i due comandi sotto, e non si mette sopra di loro")
-    void theTwoFixedThingsAreMeasuredTheSameWay() throws IOException {
+    @DisplayName("la pillola si misura come la barra, ed e' l'unica cosa fissa sopra di lei")
+    void thePillIsMeasuredLikeTheBar() throws IOException {
         String css = read(CSS);
         String pillola = rule(css, "\n.rest-timer {");
-        String comandi = rule(css, "\n.session-actions-float {");
 
-        // Due oggetti fissi nello stesso angolo misurati in due modi si sovrappongono il giorno che
-        // uno dei due cresce: stessa formula, e la pillola in più ci somma l'altezza dei comandi.
+        // Stessa formula della barra rapida: la sua altezza, la tastiera e l'inserto di sicurezza
+        // di iOS. Due oggetti nello stesso angolo misurati in due modi si sovrappongono il giorno
+        // che uno dei due cresce.
         for (String pezzo : new String[] {"var(--bar-h)", "var(--viewport-bottom, 0px)",
                                           "env(safe-area-inset-bottom, 0px)"}) {
             assertThat(pillola).as("il fondo della pillola tiene conto di " + pezzo).contains(pezzo);
-            assertThat(comandi).as("il fondo dei comandi tiene conto di " + pezzo).contains(pezzo);
         }
-        assertThat(alzata(pillola))
-                .as("la pillola sta più in alto dei due comandi, che sono alti 58")
-                .isGreaterThanOrEqualTo(alzata(comandi) + 58);
 
         // Nessun transform verticale: un elemento fisso composto viene riposizionato un fotogramma
-        // tardi durante lo scorrimento, ed è la regola che vale per la barra e per i comandi.
+        // tardi durante lo scorrimento, ed e' la regola che vale per la barra.
         assertThat(pillola).contains("transform: translateX(-50%);");
         assertThat(pillola).doesNotContain("translateY");
+
+        // Ed e' rimasta sola lassu': "non mi piace molto che si sovrappongono timer e chiudi
+        // allenamento / fine". I due comandi della seduta sono saliti nella carta in cima
+        // (TheSessionCommandsStayInViewTest), quindi sopra la barra c'e' questa e basta.
+        assertThat(rule(css, "\n.session-actions-head {")).doesNotContain("position: fixed");
     }
 
     @Test
@@ -133,12 +134,5 @@ class TheRestStartsByItselfTest {
         int from = css.indexOf(header);
         assertThat(from).as("la regola " + header.trim() + " esiste").isNotNegative();
         return css.substring(from, css.indexOf('}', from) + 1);
-    }
-
-    /** I pixel che una regola fissa somma a --bar-h per staccarsi dalla barra. */
-    private static int alzata(String regola) {
-        var m = java.util.regex.Pattern.compile("var\\(--bar-h\\) \\+ (\\d+)px").matcher(regola);
-        assertThat(m.find()).as("la regola alza il suo fondo di un numero di pixel").isTrue();
-        return Integer.parseInt(m.group(1));
     }
 }
