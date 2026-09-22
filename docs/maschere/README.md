@@ -11,11 +11,12 @@ si dipinge:
 - **dove sta il marchio**: sinistra, centro, destra;
 - **il carattere**: *pulito* (Poppins, il marchio approvato) o *pennello* (Knewave per le cifre,
   Kanit corsivo per le etichette, e il marchio a pennello);
-- **il colore delle scritte**: bianco, nero, gradiente magenta-ciano — lo stesso gradiente del
-  marchio del carattere scelto, misurato sul PNG. Con il nero i veli diventano chiari, o sarebbe
-  nero su nero;
-- **il colore del marchio**: gradiente, bianco, nero, per tutti e due i marchi. Il claim sotto al
-  marchio lo segue, e l'alone dietro al blocco è chiaro sotto un marchio nero.
+- **il colore delle scritte**: Chiaro, Scuro, Retro80 (bianco, nero, gradiente magenta-ciano) —
+  il gradiente è quello del marchio del carattere scelto, misurato sul PNG. Con lo scuro i veli
+  diventano chiari, o sarebbe nero su nero;
+- **il colore del marchio**: gli stessi tre, nello stesso ordine, per tutti e due i marchi; parte
+  da Retro80. Il claim sotto al marchio lo segue, e l'alone dietro al blocco è chiaro sotto un
+  marchio nero.
 
 | File | Cosa mostra |
 |---|---|

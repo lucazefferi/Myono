@@ -156,9 +156,29 @@ class SharingAWorkoutTest {
                 .as("i due caratteri e i tre inchiostri che lo script conosce")
                 .contains("value=\"pulito\"").contains("value=\"pennello\"")
                 .contains("value=\"bianco\"").contains("value=\"nero\"").contains("value=\"gradiente\"");
+        // "Stesso ordine dei colori tra sopra e sotto": sono gli stessi tre colori, e in ordine
+        // diverso lo stesso posto nelle due righe voleva dire due colori diversi.
+        assertThat(valoriDel(html, "story-logo-ink"))
+                .as("il colore del marchio si sceglie nello stesso ordine di quello delle scritte")
+                .containsExactlyElementsOf(valoriDel(html, "story-ink"))
+                .containsExactly("bianco", "nero", "gradiente");
+        assertThat(html)
+                .as("e si chiamano chiaro, scuro, retro80")
+                .contains(">Chiaro<").contains(">Scuro<").contains(">Retro80<")
+                .doesNotContain("Magenta-ciano");
         assertThat(html)
                 .as("la chiusura e' la fine del documento: una resa troncata non ce l'ha")
                 .endsWith("</dialog>");
+    }
+
+    private static List<String> valoriDel(String html, String gruppo) {
+        java.util.regex.Matcher valori = java.util.regex.Pattern.compile(
+                "<input[^>]*name=\"" + gruppo + "\"[^>]*value=\"([a-z]+)\"").matcher(html);
+        List<String> trovati = new java.util.ArrayList<>();
+        while (valori.find()) {
+            trovati.add(valori.group(1));
+        }
+        return trovati;
     }
 
     /**

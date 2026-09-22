@@ -15839,6 +15839,13 @@ nove e ognuna va letta. Le tinte si fanno nel browser una volta sola per marchio
 altri file da tenere uguali al primo); il pennello in nero perde anche l'alone di luce del disegno,
 con una soglia sull'opacità, perché attorno a lettere scure quell'alone si legge come una sbavatura.
 
+**Le due righe hanno lo stesso ordine e gli stessi nomi: Chiaro, Scuro, Retro80.** *«Stesso ordine
+dei colori tra sopra e sotto, e chiamalo chiaro, scuro e retro80.»* Il colore del marchio era
+elencato partendo dal gradiente, che è quello acceso di partenza: sotto il colore delle scritte, lo
+stesso posto voleva dire due colori diversi. L'ordine ora è lo stesso, e quello acceso resta il
+gradiente. I valori del modulo (`bianco`, `nero`, `gradiente`) non cambiano: sono parole fra il
+foglio e lo script, e rinominarle avrebbe voluto dire toccare due file per un'etichetta.
+
 **Il claim porta il colore del marchio**, non quello delle scritte: sono un blocco solo, e un
 marchio sfumato con sotto una riga bianca erano due voci nella stessa firma. Sfumato come il
 marchio quando il marchio è sfumato, ma senza il bagliore dei numeri — a quindici pixel il neon
@@ -15868,3 +15875,37 @@ qui è rimasto, perché è parte del disegno approvato e toglierlo non è stato 
 piccolo delle cifre e i filetti verticali fra le colonne del riferimento non ci sono: il primo
 vorrebbe dire che la tela spezza una stringa che il server ha scritto intera, e la tela dipinge,
 non interpreta.
+
+## 2026-09-22 — Un errore sta sotto alla riga, e un modulo fermato non dice «Salvataggio…»
+
+*«Correggi, l'errore non deve far collassare la input, mettili sotto»*, con due fotografie del foglio
+di un record di corsa. Il tempo si scrive in tre caselle h/m/s affiancate. Con 60 nei minuti, il
+messaggio «Il valore deve essere inferiore o uguale a 59» veniva inserito **dentro** alla riga,
+subito dopo la casella, e diventava una colonna in più: le caselle si stringevano a fessure, e con
+l'errore delle ore sparivano del tutto. Il foglio di stile aveva già una difesa, `flex: 0 0 100%`
+sul messaggio, ma vale solo in una riga che va a capo: in una che non va a capo, un elemento largo
+il 100% schiaccia gli altri a zero. Era una regola scritta per le righe che c'erano.
+
+**Il messaggio esce dalla riga prima di inserirsi.** Lo script sale dal campo finché il contenitore
+dispone i figli in orizzontale (flex in riga, o griglia a più colonne, letto dallo stile calcolato)
+e si mette sotto a quello, fermandosi al modulo. Vale per ogni riga, anche quella che qualcuno
+scriverà domani senza `flex-wrap`. Due errori nella stessa riga si leggono nell'ordine delle
+caselle.
+
+**E sotto, lo stesso foglio diceva «Salvataggio… ✓»** per una richiesta che la validazione aveva
+appena fermato. Gli ascoltatori che accendono il salva sono registrati prima di quello che valida, e
+sullo stesso nodo vengono chiamati nell'ordine in cui sono stati registrati: quando la validazione
+fermava l'invio, il bottone aveva già cambiato parola. Adesso la domanda «questo invio verrà
+fermato?» è una funzione sola (`hybrxRefuses`), che la validazione usa per decidere e che il salva
+dei fogli, il salva della scheda e la rotella di `data-waiting` fanno prima di accendersi. Una sola
+definizione, perché la domanda e la risposta non possano andare fuori passo.
+
+La stessa funzione **rispetta `formnovalidate`** sul bottone premuto, come fa il browser. La
+validazione nella pagina lo ignorava: il modulo prendeva `noValidate` da noi e poi controllava tutto
+comunque, e il salva della scheda è proprio quello che porta `formnovalidate`, perché i suoi campi
+stanno in pieghe chiuse.
+
+Misurato nel browser, con il markup del foglio e i file veri, prima e dopo: prima caselle da 38 px,
+i due messaggi dentro alla riga e il bottone in «Salvataggio…»; dopo, caselle da 77 px, messaggi
+sotto e bottone fermo. `AnErrorSitsUnderItsRowTest` tiene i fatti sul sorgente, e va in rosso
+togliendo l'una o l'altra correzione.

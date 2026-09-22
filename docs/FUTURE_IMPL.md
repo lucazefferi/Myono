@@ -714,11 +714,50 @@ E niente paragoni con il peso di persone, né frasi che giudichino chi ha sollev
 
 ---
 
+## 14. Sette temi, per l'applicazione e per le foto condivise
+
+**Stato:** chiesto il 23/09 come direzione, non avviato. *«7 temi app, 7 temi wrapper foto, stessi
+colori, stessa maschera, cambia solo colore»* — e sono una cosa sola: *«fanno riferimento alla
+stessa cosa, temi foto condivise»*.
+
+**L'idea.** Sette temi di colore per l'applicazione, e gli stessi sette per la cartolina da
+condividere. Un tema è una tavolozza e nient'altro: la maschera resta quella (marchio, claim, riga
+dei numeri, piede, veli), cambiano solo i colori. Chi usa l'applicazione in un tema pubblica foto
+dello stesso tema.
+
+**Da dove si parte.** Oggi l'applicazione ha due temi, scuro e chiaro, scritti come variabili CSS
+(`data-theme`); la cartolina ha le sue tre scelte di colore, Chiaro, Scuro e Retro80, disegnate su
+una tela da `story.js` con colori scritti nello script. Sono due tavolozze che oggi non si
+conoscono.
+
+**La cosa da non sbagliare: una sorgente sola.** «Stessi colori» vuol dire che un tema è scritto una
+volta, e l'applicazione e la tela lo leggono dallo stesso posto. Due copie, una nel foglio di stile
+e una nello script, vanno fuori passo al primo ritocco, e nessuno se ne accorge finché qualcuno non
+mette una foto accanto allo schermo. La tela non legge le variabili CSS gratis: il server può
+scriverle sul foglio come attributi (come fa già con le stringhe della cartolina), oppure lo script
+può leggere lo stile calcolato. Qualunque sia la strada, serve una prova che tenga le due in passo.
+
+**Da decidere prima.**
+
+- **Quali sette**, e se Chiaro, Scuro e Retro80 sono tre di quei sette o una scelta che resta a
+  parte. Il gradiente Retro80 è misurato sui PNG del marchio: un tema che cambia i colori del
+  marchio vuol dire un marchio tinto, e il marchio approvato ha la sua impronta
+  (`TheMaskAlwaysCarriesTheLogoTest`).
+- **Se la cartolina parte dal tema dell'applicazione** e si può cambiare lì, o lo segue sempre.
+- **Le superfici.** La tessera di domino (`--metal-face`, `--lift-edge`, `--edge-lit`,
+  `--shadow-card`) è stata tarata guardandola in due temi, e *«su fondo bianco una rampa che regge
+  sul nero diventa un buco»*. Sette temi sono sette controlli a occhio, non uno.
+
+**Se non si fa.** Restano due temi nell'applicazione e tre colori sulla cartolina, che non si
+parlano.
+
+---
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quella del 23/09 è la §14.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -736,6 +775,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§10** | La maschera con il tonnellaggio | quasi fatta: restano il "kg" piccolo e i filetti fra le colonne | — | quasi fatta |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
+| **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

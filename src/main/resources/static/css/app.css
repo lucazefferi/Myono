@@ -1410,10 +1410,12 @@ input[type="file"] {
   border: 1px solid var(--accent-line);
   color: var(--accent-ink);
 }
-/* Always under the field, never beside it. The margin does that in a normal block form;
-   flex-basis is what does it inside .plan-inline and .plan-add, where a message inserted
-   as a sibling would otherwise become another column of the row and push the inputs
-   sideways. width: 100% keeps long messages from stretching the row. */
+/* Always under the field, never beside it. The margin does that in a normal block form.
+   A message written by the script leaves any row of side-by-side controls before it is
+   inserted (app.js, show()); flex-basis is the fallback for a message already inside a
+   WRAPPING row - .plan-inline, .plan-add, or one the server rendered there. In a row that
+   does not wrap it would squeeze the inputs to nothing, which is how the h/m/s boxes of a
+   record were reported. width: 100% keeps long messages from stretching the row. */
 .field-error {
   color: var(--danger);
   font-size: 13px;

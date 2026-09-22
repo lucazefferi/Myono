@@ -103,6 +103,7 @@
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!form || form.id !== 'plan-save') return;
+    if (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter)) return;
     var save = document.querySelector('[data-plan-edit-save]');
     if (!save) return;
     save.classList.add('is-saving');
@@ -204,6 +205,8 @@
     // sono due - "segna risolto" e "no, e' ancora aperto" - e far dire "Salvataggio…" a quello che
     // non e' stato toccato e' peggio di non dire niente.
     var premuto = event.submitter;
+    // Un modulo che la validazione sta per fermare non sta salvando niente.
+    if (window.hybrxRefuses && window.hybrxRefuses(form, premuto)) return;
     if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')) return;
     var salva = premuto && premuto.matches && premuto.matches('[data-sheet-save]')
         ? premuto
@@ -1050,13 +1053,27 @@
     document.querySelectorAll('form').forEach(guard);
   });
 
+  /*
+   * Will this submit be stopped here? Asked by everything else that reacts to a submit - the save
+   * buttons that say "Salvataggio…", the waiting spinner - because those listeners are registered
+   * before this one and run first: without asking, a form refused by validation showed
+   * "Salvataggio… ✓" under an error, for a request nobody sent. One definition, so the question
+   * and the answer cannot drift apart.
+   *
+   * `formnovalidate` on the pressed button is honoured, as the browser would: the plan builder
+   * relies on it, because its fields sit in closed folds where a refusal cannot even be shown.
+   */
+  window.hybrxRefuses = function (form, submitter) {
+    return form.noValidate && !(submitter && submitter.formNoValidate) && !form.checkValidity();
+  };
+
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.noValidate) {
       return;
     }
     clear(form);
-    if (form.checkValidity()) {
+    if (!window.hybrxRefuses(form, event.submitter)) {
       return;
     }
     event.preventDefault();
@@ -1097,7 +1114,7 @@
     }
     // Only once the browser is actually submitting: a form stopped by validation
     // above would otherwise be left showing a spinner for a request nobody sent.
-    if (form.noValidate && !form.checkValidity()) {
+    if (window.hybrxRefuses(form, event.submitter)) {
       return;
     }
     var waiting = document.getElementById(form.getAttribute('data-waiting'));
@@ -1185,7 +1202,31 @@
     // After the field, or after its wrapper when the field is inside one - so the
     // message lands under the control the athlete is looking at.
     var anchor = field.closest('.checkbox-row') || field;
+    // And after the whole ROW when the field is one of several side by side. Inserted inside a
+    // row, the message becomes one more column of it: reported on the record time, three boxes
+    // h/m/s, where "Il valore deve essere inferiore o uguale a 59" took the row and squeezed the
+    // boxes to slits - or to nothing. The stylesheet's flex-basis only helps a row that wraps;
+    // this helps every row, including the next one somebody writes without flex-wrap.
+    while (anchor.parentNode && anchor.parentNode !== field.form && sideBySide(anchor.parentNode)) {
+      anchor = anchor.parentNode;
+    }
+    // Two complaints about the same row read in the order of its fields, not reversed.
+    while (anchor.nextElementSibling && anchor.nextElementSibling.classList.contains('field-error-live')) {
+      anchor = anchor.nextElementSibling;
+    }
     anchor.parentNode.insertBefore(note, anchor.nextSibling);
+  }
+
+  /** A container that lays its children out horizontally: a flex row, or a grid of columns. */
+  function sideBySide(element) {
+    var style = window.getComputedStyle(element);
+    if (style.display.indexOf('flex') !== -1) {
+      return style.flexDirection.indexOf('row') === 0;
+    }
+    if (style.display.indexOf('grid') !== -1) {
+      return style.gridTemplateColumns.trim().split(/\s+/).length > 1;
+    }
+    return false;
   }
 })();
 
