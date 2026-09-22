@@ -513,7 +513,8 @@ informativo senza vendor lock-in.
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
 - **[v3.10] (2026-09-22) La cartolina ha tre scelte: dove sta il marchio, il carattere (pulito o
   pennello) e il colore delle scritte (bianco, nero, gradiente magenta-ciano).** Nessuna cambia le
-  informazioni. Col pennello cambia anche il marchio, nello stesso inchiostro delle scritte; col nero
+  informazioni. Col pennello (cifre assottigliate sulla tela, perché il carattere ha un peso solo)
+  cambia anche il marchio, nello stesso inchiostro delle scritte; col nero
   i veli diventano chiari. Il marchio è un po' più piccolo, e la riga dei numeri si restringe se non
   sta nei margini.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·

@@ -15794,6 +15794,16 @@ Kanit; il claim, il piede e la pastiglia del record restano Poppins in tutte e d
 perché sono la voce del marchio e non i numeri dell'atleta. Le cifre a pennello sono **un quinto
 più grandi**: allo stesso corpo venivano i quattro quinti del riferimento, misurato accanto.
 
+**E poi più sottili.** *«Puoi fare Knewave ma un pelo più sottile? Così è molto spesso, pesante e
+ingombrante, oltre che poco leggibile.»* Knewave ha un peso solo, e un peso che il carattere non ha
+il browser non lo sa fare più sottile — lo sa fare solo più grasso, inventandolo. Quindi il bordo si
+toglie sulla tela: le cifre si scrivono a parte e si ripassano con un tratto in `destination-out`
+largo il doppio dell'erosione, che cancella quel tanto da ogni lato di ogni tratto, e quello che
+resta si posa sulla cartolina con il suo bagliore. Messi in fila 0 — 1,8 — 2,8 — 3,2% del corpo
+alla stessa grandezza, la scelta è stata fatta guardandoli: *«erosione 1,8, 72 px»* — 1,3 px tolti
+da ogni lato. Lo 0, l'8 e il 9 riaprono il loro buco, che era ciò che le rendeva difficili da
+leggere, e il pennello resta pieno.
+
 **Il gradiente ha il suo bagliore**, magenta, solo sui numeri — un claim che brilla come i numeri
 toglie ai numeri l'unica cosa che li distingue. **Il nero cambia i veli**: nero su un velo scuro è
 una cartolina senza numeri, quindi con le scritte nere i veli diventano chiari e le ombre sotto le

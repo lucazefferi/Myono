@@ -381,5 +381,24 @@ class SharingAWorkoutTest {
         assertThat(script)
                 .as("la riga si restringe fino a stare nei margini")
                 .contains("Math.min(1, (G.W - 2 * G.MARGIN - gap) / somma(larghezze))");
+
+        // "Un pelo piu' sottile": Knewave ha un peso solo, quindi il bordo si toglie sulla tela -
+        // la scritta ripassata in destination-out con un tratto largo il doppio dell'erosione. Un
+        // valore a zero, o un ramo che non ci passa piu', riporta le cifre grasse senza che niente
+        // si rompa: e' la forma dei difetti che rendono.
+        java.util.regex.Matcher erosione = java.util.regex.Pattern
+                .compile("PENNELLO_EROSIONE: (0\\.\\d+)").matcher(script);
+        assertThat(erosione.find()).as("l'erosione e' scritta").isTrue();
+        assertThat(Double.parseDouble(erosione.group(1))).as("e non e' zero").isPositive();
+        int sottile = script.indexOf("function sottile(");
+        assertThat(sottile).as("la funzione che assottiglia c'e'").isPositive();
+        assertThat(script.substring(sottile, script.indexOf("\n  }\n", sottile)))
+                .contains("globalCompositeOperation = \"destination-out\"")
+                .contains("lineWidth = 2 * G.PENNELLO_EROSIONE * corpo")
+                .contains("strokeText(");
+        assertThat(script)
+                .as("e le cifre a pennello passano davvero di li'")
+                .contains("if (carattereScelto === \"pennello\" && opzioni.ruolo === \"numero\") {\n"
+                        + "      sottile(");
     }
 }

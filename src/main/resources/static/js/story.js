@@ -98,6 +98,15 @@
     // Il neon sta NEGLI ANGOLI, non sui fianchi: sul riferimento il bordo sinistro e' magenta a
     // y=0 e a y=1620 e non ha nessuna tinta in mezzo. Ellissi molto piu' alte che larghe -
     // orizzontalmente il valore si dimezza in ~45 px, verticalmente in ~110.
+    // Le cifre a pennello: un quinto piu' grandi di quelle pulite, e assottigliate. Knewave ha un
+    // peso solo, e allo stesso corpo le sue cifre venivano i quattro quinti del riferimento.
+    PENNELLO_SCALA: 1.2,
+    // "Un pelo piu' sottile: cosi' e' molto spesso, pesante, ingombrante e poco leggibile." Il
+    // bordo che si toglie a ogni tratto, in frazione del corpo: 1,8% e' 1,3 px su 72. Messi in fila
+    // 0 - 1,8 - 2,8 - 3,2%, la scelta e' stata dell'atleta guardandoli: "erosione 1,8, 72 px". Lo
+    // 0, l'8 e il 9 riaprono il loro buco e il pennello resta pieno.
+    PENNELLO_EROSIONE: 0.018,
+
     GLOW_W: 300,
     GLOW_TOP_H: 680,
     GLOW_BOTTOM_H: 560
@@ -716,7 +725,7 @@
       // Un quinto piu' grande: il pennello ha le cifre piu' basse di Poppins alla stessa misura,
       // e sul riferimento i numeri sono la cosa piu' grande della cartolina dopo la foto. Misurato
       // accanto al riferimento, non a occhio: allo stesso corpo le cifre venivano i quattro quinti.
-      return "400 " + Math.round(size * 1.2) + "px Knewave, Poppins, sans-serif";
+      return "400 " + Math.round(size * G.PENNELLO_SCALA) + "px Knewave, Poppins, sans-serif";
     }
     if (carattereScelto === "pennello" && ruolo === "etichetta") {
       return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
@@ -747,7 +756,7 @@
       : (opzioni.allinea === "right" ? x - larghezza : x);
 
     ctx.font = carattere(opzioni.size, opzioni.weight, opzioni.ruolo);
-    ctx.fillStyle = colore(opzioni, inizio, larghezza);
+    ctx.fillStyle = colore(opzioni, inizio, larghezza, ctx);
     // L'ombra segue l'inchiostro: scura sotto il chiaro, chiara sotto il nero. Un'ombra nera
     // sotto una scritta nera la ingrossa invece di staccarla dalla foto.
     ctx.shadowColor = inchiostro === "nero" ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.85)";
@@ -759,7 +768,9 @@
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 0;
     }
-    if (!opzioni.track) {
+    if (carattereScelto === "pennello" && opzioni.ruolo === "numero") {
+      sottile(testo, inizio, base, opzioni, larghezza);
+    } else if (!opzioni.track) {
       ctx.fillText(testo, inizio, base);
     } else {
       for (var i = 0; i < testo.length; i++) {
@@ -780,18 +791,55 @@
    * un marchio e una riga di servizio sfumati come i numeri tolgono ai numeri l'unica cosa che li
    * distingue.
    */
-  function colore(opzioni, inizio, larghezza) {
+  function colore(opzioni, inizio, larghezza, c) {
     if (inchiostro === "nero") {
       var alfa = /rgba\([^)]*,\s*([\d.]+)\)/.exec(opzioni.colore);
       return "rgba(" + NERO + ", " + (alfa ? alfa[1] : "1") + ")";
     }
     if (inchiostro === "gradiente" && opzioni.sfuma) {
-      var sfumatura = ctx.createLinearGradient(inizio, 0, inizio + larghezza, 0);
+      var sfumatura = c.createLinearGradient(inizio, 0, inizio + larghezza, 0);
       sfumatura.addColorStop(0, "rgb(" + MAGENTA + ")");
       sfumatura.addColorStop(1, "rgb(" + CIANO + ")");
       return sfumatura;
     }
     return opzioni.colore;
+  }
+
+  /*
+   * Le cifre a pennello, assottigliate.
+   *
+   * Knewave ha un peso solo, e un peso che il carattere non ha il browser non lo sa fare piu'
+   * sottile - lo sa fare solo piu' grasso, inventandolo. Quindi si toglie il bordo a mano: le cifre
+   * si scrivono su una tela a parte, poi la stessa scritta si ripassa con un tratto largo il
+   * doppio dell'erosione in "destination-out", che cancella quel tanto da ogni lato di ogni
+   * tratto. Quello che resta si posa sulla cartolina con l'ombra o il bagliore gia' impostati, che
+   * cosi' seguono la forma sottile e non quella grassa.
+   *
+   * Il colore si ricalcola per la tela a parte: un gradiente vive nelle coordinate della tela su
+   * cui e' stato creato, e quello della cartolina qui sarebbe spostato di tutta la x della scritta.
+   */
+  function sottile(testo, inizio, base, opzioni, larghezza) {
+    var corpo = Math.round(opzioni.size * G.PENNELLO_SCALA);
+    var misure = ctx.measureText(testo);
+    var sopra = Math.ceil(misure.actualBoundingBoxAscent) + 4;
+    var sotto = Math.ceil(misure.actualBoundingBoxDescent) + 4;
+    var margine = Math.ceil(corpo * 0.4);
+
+    var tela = document.createElement("canvas");
+    tela.width = Math.ceil(larghezza) + 2 * margine;
+    tela.height = sopra + sotto + 2 * margine;
+    var c = tela.getContext("2d");
+    c.font = ctx.font;
+    c.textBaseline = "alphabetic";
+    c.fillStyle = colore(opzioni, margine, larghezza, c);
+    c.fillText(testo, margine, margine + sopra);
+
+    c.globalCompositeOperation = "destination-out";
+    c.lineJoin = "round";
+    c.lineWidth = 2 * G.PENNELLO_EROSIONE * corpo;
+    c.strokeText(testo, margine, margine + sopra);
+
+    ctx.drawImage(tela, inizio - margine, base - sopra - margine);
   }
 
   /* ---------------- uscita ---------------- */
