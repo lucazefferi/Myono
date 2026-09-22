@@ -641,11 +641,54 @@ contrario di quello per cui esiste una maschera.
 
 ---
 
-## 11. Promemoria — tutto quello che resta, in una tabella
+## 11. La frase del giorno
+
+**Stato:** chiesto il 22/09 come direzione, non avviato.
+
+**Perché.** Una riga che accoglie chi apre l'applicazione la mattina, prima dei numeri. È la cosa
+che fa tornare qualcuno il martedì quando non ne ha voglia — la stessa ragione dei trofei della §8 —
+e costa molto meno di loro.
+
+**Le tre cose da decidere prima**, e la prima decide le altre due.
+
+- **Chi la scrive: un elenco o il modello.** Un elenco di frasi nei due pacchetti di messaggi costa
+  zero, non sbaglia mai e si ripete; il modello scrive una frase nuova ogni giorno e **costa una
+  chiamata per atleta per giorno**, che è esattamente la forma contro cui esiste il tetto di
+  piattaforma: *«un limite per atleta non fa niente contro un difetto che scorre una lista di
+  atleti chiamando il modello per ognuno, che è la forma di ogni lavoro notturno qui dentro»*. Se è
+  il modello, passa da `AiBudgetGuard` come tutto il resto e la frase si calcola **una volta al
+  giorno e si tiene**, non a ogni visita della home.
+- **Se sa o non sa come stai.** Una frase generica («non mollare!») accanto a numeri veri stona: è
+  l'unica cosa sulla schermata che non guarda l'atleta. Ma una che guarda i dati è più pericolosa,
+  non meno — *«dai, oggi si spacca»* a chi ha un infortunio aperto o ha saltato la settimana si
+  legge come una presa in giro. Se legge i fatti, deve leggerli **tutti**, compresi gli infortuni
+  aperti e il fatto che la settimana sia andata male; se non li legge, deve restare neutra per
+  costruzione.
+- **Dove sta, e cosa spinge in basso.** La home è già piena, e quello che si mette in cima sposta in
+  giù le tre cose che uno apre l'applicazione per vedere. Una riga sola, sopra o sotto la barra del
+  saluto, e non una carta.
+
+**Quello che NON va fatto.**
+
+- **Una tabella con una riga per atleta per giorno.** Cresce con gli atleti moltiplicato per il
+  tempo e non la legge più nessuno dal giorno dopo: se la frase si genera, si tiene **una riga per
+  atleta** sovrascritta, con la data — non uno storico di frasi motivazionali.
+- **La stessa frase per tutti nello stesso giorno.** Con un elenco basta scegliere l'indice dalla
+  data *e* dall'id dell'atleta: costa una riga e toglie l'effetto «messaggio di sistema».
+- **Farla dire al coach.** Il coach ha già cinque riquadri che parlano dei dati, e sono la cosa
+  buona che questa applicazione fa: una frase motivazionale che prova a essere anche un consiglio
+  diventa il sesto riquadro, più debole.
+
+**Se non si fa.** Niente si rompe: è l'unica voce di questo file che non ripara niente. Va fatta se
+e quando si decide che serve un motivo in più per aprire l'applicazione un giorno di riposo.
+
+---
+
+## 12. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono la §7, la §8, la §9 e la §10.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono la §7, la §8, la §9, la §10 e la §11.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -661,14 +704,15 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
 | **§10** | La maschera con il tonnellaggio | resta il disegno della maschera nuova: le colonne sono gia' tempo, serie, tonnellaggio sulla cartolina di oggi | il tonnellaggio (fatto) | da fare |
+| **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
 | | Voce | Perché è ferma | Si sblocca quando |
 |---|---|---|---|
-| **11.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
-| **11.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **11.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §11.3 |
+| **12.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
+| **12.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **12.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §12.3 |
 
 ### Le due voci ferme, per esteso
 
@@ -679,7 +723,7 @@ qualcuno riapre il file.
 Nessuna delle due va aperta come sessione finché la sua condizione non cambia. **Una sessione che
 finisce in "non si può" costa quanto una che consegna.**
 
-### 11.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
+### 12.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
 
 **Cosa sarebbe.** Le maschere da condividere esistono; l'aggiunta è un miglioramento
 dell'immagine fatto dal modello, offerto come funzione Pro.
@@ -697,7 +741,7 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
 
-### 11.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
+### 12.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
 
 **Stato:** lacuna trovata il 22/09 scrivendo la regola di retention in `CLAUDE.md`. Non è un difetto
 e non è urgente: è una decisione che costa soldi in un verso e dati nell'altro, e non è mia.
@@ -736,7 +780,7 @@ schermata» non vuol dire «non ci si appoggia nessuno».
 **Se non si decide.** Il volume cresce senza che niente lo dica, finché non lo dice la fattura o un
 deploy che non parte per disco pieno.
 
-### 11.2 Mappa del percorso GPS — *rimandata di un trimestre*
+### 12.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
 **Cosa sarebbe.** La traccia di una corsa disegnata sulla mappa, nel dettaglio dell'attività.
 
