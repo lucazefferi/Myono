@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/app.css"><title>maschera vergine</title>
+<style>body{margin:0;background:#000} dialog{border:0;background:none;padding:0;max-width:none;max-height:none}</style>
+</head><body>
+<div id="story-slot">
+  <dialog class="story-dialog" data-story
+          data-logo="/img/hybrx-story-logo.png"
+          data-claim="AI PERFORMANCE DATA ANALYST"
+          data-foot="Allenamento adattivo AI  •  Scopri di più su"
+          data-foot-brand="hybrx.it"
+          data-hr-label="FC MEDIA"
+          data-broken="Marchio non disponibile">
+    <div class="story-head"><h2 class="story-title">Condividi</h2>
+      <button class="rbtn orb-x" type="button" data-story-close>×</button></div>
+    <ul class="story-facts" id="facts"></ul>
+    <div class="story-stage">
+      <canvas class="story-canvas" width="1080" height="1920" data-story-canvas></canvas>
+      <div class="story-empty" data-story-empty><span class="story-empty-text">Scegli una foto</span>
+        <span class="story-plus">+</span></div>
+    </div>
+    <label><input type="radio" name="story-mask" data-story-mask value="sinistra"></label>
+    <label><input type="radio" name="story-mask" data-story-mask value="centro"></label>
+    <label><input type="radio" name="story-mask" data-story-mask value="destra" checked></label>
+    <input type="file" id="story-photo" data-story-photo hidden>
+    <button class="btn story-pick" type="button">Scegli</button>
+    <button class="btn" type="button" data-story-save>Salva</button>
+    <button class="btn btn-primary" type="button" data-story-share hidden>Condividi</button>
+  </dialog>
+</div>
+<script src="/js/story.js"></script>
+</body></html>
