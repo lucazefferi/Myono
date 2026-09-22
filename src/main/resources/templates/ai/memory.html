@@ -6,6 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
     <div class="card">
         <h1 class="page-title" th:text="#{memory.heading}">What your coach remembers</h1>
         <p class="muted" th:text="#{memory.intro}">These notes shape the coach's answers.</p>

@@ -14063,3 +14063,57 @@ E la migrazione **non** usa `CREATE INDEX CONCURRENTLY`: Flyway esegue ogni migr
 transazione, e `CONCURRENTLY` non ci può stare. Il prezzo è il lock in scrittura durante la
 costruzione, che su queste tabelle a oggi è millisecondi — e in `DEPLOYMENT.md` c'è scritto quando
 smetterà di esserlo.
+
+---
+
+## 2026-09-22 — Da ogni schermata si torna indietro, e si torna indietro nello stesso modo
+
+*«Le varie pagine devono avere torna indietro come (stile torna alle schede), il messaggio può
+essere anche generico Indietro.»*
+
+La procedura guidata della scheda nuova era l'**unica** schermata dell'applicazione con un modo di
+tornare da dove si era arrivati. Da tutte le altre si usciva aprendo il cassetto o la barra in
+basso, cioè **scegliendo una destinazione invece di tornare indietro** — che sono due gesti diversi,
+e il secondo non c'era.
+
+Adesso ce l'hanno tutte e diciotto, con lo stesso disegno: un `<a class="back-link">` con la chevron
+disegnata da un `::before` nel foglio di stile, non nel markup.
+
+### Un collegamento, non `history.back()`
+
+Una schermata si raggiunge anche da un segnalibro, da una notifica, o dopo l'invio di un modulo — e
+in tutti e tre i casi la storia del browser porta altrove, a volte sulla stessa pagina prima del
+POST, cioè da nessuna parte. Quindi la destinazione è il **padre della schermata**, che è sempre lo
+stesso da qualunque parte si sia arrivati: `/sessions` per un allenamento e per il dettaglio di
+un'attività, `/plans` per una scheda, `/planned` per il programma e la settimana, la home per tutto
+il resto. E costa zero script, che su questa CSP è anche l'unica via.
+
+### Una parola sola
+
+Ogni schermata potrebbe nominare la propria destinazione — *«Torna alle schede»* lo faceva, ed era
+più informativo. Ma allora ogni schermata nuova deve inventarsi la propria frase, e la seconda che
+se ne dimentica lascia due forme della stessa cosa sulla stessa applicazione. `nav.back=Indietro`,
+uguale ovunque; `plan.createWizard.back` è stato ritirato con la sua frase.
+
+### Chi non ce l'ha, e perché
+
+Le tre destinazioni della barra in basso — home, agenda, chat — perché sono *loro* il posto in cui
+si torna. L'ingresso, che sta fuori dal guscio. Le pagine di errore, che hanno già la loro via
+d'uscita con le parole del caso. E i passi dell'iscrizione, che hanno un indietro loro: quello torna
+al **passo** precedente, non al padre, ed è una cosa diversa che si chiama uguale.
+
+L'elenco delle eccezioni è scritto a mano dentro alla prova, una riga per decisione: una pagina
+nuova non ci finisce per sbaglio, ci finisce perché qualcuno ha scritto perché.
+
+### La prova, e la parte che solo il rendering dice
+
+`EveryPageHasAWayBackTest` fa il pavimento — ogni pagina che consegna il proprio `<main>` al guscio
+e non è nell'elenco porta il collegamento — ma il controllo che conta è l'altro: il frammento
+**prende un parametro**, e un'espressione di collegamento passata come argomento è esattamente la
+cosa che o funziona o tronca la pagina con stato 200. Leggerla nel sorgente non lo dice; renderla
+sì. E la regola del foglio di stile è sorvegliata sul carattere della chevron, non sulla frase che
+la descrive.
+
+Viste fallire tutte e tre, una mutazione per assertione. E guardata in rendering a 390 px nelle due
+posizioni in cui compare: dentro a una carta (la scheda nuova, dov'era prima) e sopra alla prima
+carta (tutte le altre).

@@ -6,6 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/sessions})}">Back.</div>
+
     <!--/*
       The model attribute is "workout", not "session". Thymeleaf reserves "session" for the servlet
       session's attribute map, so ${session.planName()} resolves to that map and the page dies at

@@ -19,6 +19,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
     <h1 class="page-title" th:text="#{diet.title}">Eating plan</h1>
 
     <div class="alert alert-error" th:if="${dietError}" th:text="#{${dietError}}">

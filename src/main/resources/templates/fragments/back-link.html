@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/*
+  Il modo di tornare indietro, uno per tutta l'applicazione.
+
+  CHIESTO COSI': "le varie pagine devono avere torna indietro come (stile torna alle schede), il
+  messaggio puo' essere anche generico Indietro". Il modello era la procedura guidata della scheda
+  nuova, che era l'unica schermata ad averlo.
+
+  UN COLLEGAMENTO, NON history.back(). Una schermata si raggiunge anche da un segnalibro, da una
+  notifica o dopo l'invio di un modulo, e in tutti e tre i casi la storia del browser porta
+  altrove - a volte sulla stessa pagina prima del POST, cioe' da nessuna parte. Qui la
+  destinazione e' il padre della schermata, che e' sempre lo stesso da qualunque parte si sia
+  arrivati. E costa zero script, il che su questa CSP e' anche l'unica via.
+
+  IL TESTO E' UNO SOLO. Ogni schermata potrebbe nominare la propria destinazione - "Torna alle
+  schede" lo faceva - ma allora ogni schermata nuova deve inventarsi la propria frase, e la
+  seconda che se ne dimentica lascia due forme della stessa cosa. Una parola sola, uguale ovunque.
+*/-->
+<a th:fragment="back(destination)" class="back-link" th:href="${destination}" th:text="#{nav.back}">
+    Back
+</a>
+</body>
+</html>

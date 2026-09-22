@@ -6,6 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/sessions})}">Back.</div>
+
     <div class="card">
         <div class="detail-head">
             <h1 class="page-title" th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h1>

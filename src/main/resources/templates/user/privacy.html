@@ -6,6 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
     <div class="card">
         <h1 class="page-title" th:text="#{privacy.title}">Your data</h1>
         <p class="consent-link">

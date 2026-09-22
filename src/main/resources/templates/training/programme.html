@@ -24,6 +24,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
+
 
     <div class="card">
         <h1 class="page-title" th:text="#{programme.heading}">Training programme</h1>

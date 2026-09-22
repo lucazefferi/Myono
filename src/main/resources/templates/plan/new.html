@@ -19,9 +19,7 @@
       compilati dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
     */-->
     <section class="card plan-create-card">
-        <a class="plan-create-back" th:href="@{/plans}" th:text="#{plan.createWizard.back}">
-            Back to schedules
-        </a>
+        <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
 
         <div class="plan-create-heading">
             <span class="plan-create-kicker" th:text="#{plan.createWizard.kicker}">New schedule</span>

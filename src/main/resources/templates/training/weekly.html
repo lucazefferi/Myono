@@ -23,6 +23,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
+
     <div class="card">
         <h1 class="page-title" th:text="#{weekly.heading}">Plan a week</h1>
         <p class="muted" th:text="#{weekly.intro}">

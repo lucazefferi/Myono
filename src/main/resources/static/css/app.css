@@ -1048,6 +1048,31 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- tornare indietro ----------
+   Un collegamento, non un bottone, e uguale su ogni schermata che non sia una destinazione della
+   barra in basso: la chevron e' disegnata qui con un ::before, cosi' il markup e' un <a> e basta.
+   Stava dentro alla sezione della scheda nuova, che era l'unica pagina ad averlo; e' salito qui
+   il giorno che lo hanno preso tutte. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+  text-decoration: none;
+}
+.back-link::before {
+  content: "‹";
+  margin-right: 7px;
+  font-size: 22px;
+  line-height: .8;
+}
+.back-link:hover {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
 /* ---------- cards ---------- */
 .card {
   position: relative;
@@ -14313,26 +14338,6 @@ button.orb-x.session-share:hover {
 .plan-new-link:hover { text-decoration: none; }
 
 .plan-create-card { padding: 20px; }
-
-.plan-create-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  margin: -4px 0 10px;
-  color: var(--mut);
-  font-size: 13px;
-  text-decoration: none;
-}
-.plan-create-back::before {
-  content: "‹";
-  margin-right: 7px;
-  font-size: 22px;
-  line-height: .8;
-}
-.plan-create-back:hover {
-  color: var(--accent-text);
-  text-decoration: none;
-}
 
 .plan-create-heading {
   display: grid;

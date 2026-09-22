@@ -6,6 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
 
     <!--/*
       "Hai gia' un allenamento in corso": il rifiuto di "Esegui" quando ce n'e' uno aperto.
