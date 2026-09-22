@@ -3202,12 +3202,18 @@ input.session-box:focus {
   border: 1.5px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface-2);
-  color: var(--mut2);
+  color: var(--mut);
   font-size: 21px;
   line-height: 1;
 }
-/* Spenta ma presente: il segno si vede appena, quanto basta a dire che quello e' il suo posto. */
-.plan-tick > span { opacity: .3; }
+/* Spenta ma presente: il segno dice "qui si spunta" prima ancora di provarci.
+   PIU' CHIARA DI PRIMA - "schiarisci un po' le checkbox non attive, che servono a spuntare esercizio
+   fatto", con le due spente cerchiate. Erano `--mut2` al 30%, cioe' un segno che a braccio teso, in
+   palestra, si indovinava: il bersaglio si vedeva, il fatto che fosse una spunta no. Adesso `--mut`
+   al 55%, che e' un passo e non un salto: deve restare evidente che NON e' spuntata, se no la
+   risposta alla domanda "quali ho fatto" diventa un'altra domanda. Guardata in tutti e due i temi:
+   su fondo bianco il segno regge, e la spuntata resta l'unica accesa. */
+.plan-tick > span { opacity: .55; }
 .plan-tick[aria-pressed="true"] > span { opacity: 1; }
 .plan-tick[aria-pressed="true"] {
   border-color: var(--accent);

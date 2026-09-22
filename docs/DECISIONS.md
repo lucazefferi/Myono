@@ -15326,3 +15326,23 @@ voglia di fare.
 nell'ordine in cui Flyway le applica, tiene conto di quelle cancellate per strada, e chiede a ognuna
 le due colonne **e il trigger**. La colonna senza il trigger è peggio che niente: resta ferma al
 giorno dell'inserimento e sembra una data vera.
+
+---
+
+## 2026-09-22 — La spunta spenta si vede
+
+*«Schiarisci un po' le checkbox non attive, che servono a spuntare esercizio fatto»*, con le due
+spente cerchiate sulla schermata dell'allenamento.
+
+Erano `--mut2` al 30%: il bersaglio si vedeva, il fatto che dentro ci fosse una spunta no — e quello
+è il punto per cui il segno c'è anche da vuoto, *«dice qui si spunta prima ancora di provarci»*. A
+braccio teso, in piedi fra una serie e l'altra, si indovinava. Adesso `--mut` al 55%.
+
+**Un passo e non un salto**, perché la spunta spenta ha due lavori opposti: farsi vedere, e restare
+evidentemente *non* spuntata. Al 70% o a pieno la domanda «quali ho fatto?» smette di avere una
+risposta a colpo d'occhio. Guardata in tutti e due i temi, con la spuntata accanto: su fondo bianco
+il segno regge e l'unica accesa resta quella vera.
+
+La prova fissa la **proprietà** e non il numero — almeno mezzo, sotto il pieno: un `0.55` scritto in
+un test va rosso al prossimo ritocco, su una modifica che non lo riguarda, e il modo più rapido di
+farlo tornare verde è cancellarlo.

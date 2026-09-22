@@ -134,6 +134,25 @@ class TrackerSetRowTest {
         assertThat(cssRule(css, ".plan-tick[aria-pressed=\"true\"] {"))
                 .as("e accesa quando la serie e' fatta")
                 .contains("background: var(--accent)");
+
+        // Il segno spento si deve VEDERE. "Schiarisci un po' le checkbox non attive, che servono a
+        // spuntare esercizio fatto", con le due spente cerchiate: erano al 30%, cioe' un segno che a
+        // braccio teso, in palestra, si indovinava.
+        //
+        // La PROPRIETA' e non il numero - una prova che fissa 0.55 va rossa al prossimo ritocco, su
+        // una modifica che non la riguarda, e il modo piu' rapido di farla tornare verde e'
+        // cancellarla. Quello che deve restare vero e' che si veda (mezzo passo sopra il niente) e
+        // che resti spenta (sotto al pieno), o "quali ho fatto" diventa una domanda.
+        java.util.regex.Matcher quanto = java.util.regex.Pattern
+                .compile("opacity:\\s*([0-9.]+)")
+                .matcher(cssRule(css, ".plan-tick > span {"));
+        assertThat(quanto.find()).as("il segno spento ha un'opacita' dichiarata").isTrue();
+        double spento = Double.parseDouble(quanto.group(1));
+        assertThat(spento)
+                .as("si vede: sotto a mezzo e' un segno da indovinare")
+                .isGreaterThanOrEqualTo(0.5)
+                .as("ma non e' accesa: a pieno direbbe che la serie e' fatta")
+                .isLessThan(0.9);
         assertThat(html.substring(html.indexOf("class=\"plan-tick\""),
                         html.indexOf("</button>", html.indexOf("class=\"plan-tick\""))))
                 .as("il segno c'e' anche da vuota, spento: dice dove si spunta prima di provarci")
