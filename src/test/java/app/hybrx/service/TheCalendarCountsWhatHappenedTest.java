@@ -73,7 +73,7 @@ class TheCalendarCountsWhatHappenedTest {
     }
 
     private MonthCell cellFor(LocalDate day) {
-        return service.month(ATHLETE).cells().stream()
+        return service.month(ATHLETE, 0).cells().stream()
                 .filter(cell -> cell.day().equals(day))
                 .findFirst()
                 .orElseThrow();

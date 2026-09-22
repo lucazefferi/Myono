@@ -70,18 +70,6 @@ public record DailyCheckInTrendView(
                 series);
     }
 
-    public String startLabel() {
-        return SHORT_DATE.format(startDate);
-    }
-
-    public String middleLabel() {
-        return SHORT_DATE.format(middleDate);
-    }
-
-    public String endLabel() {
-        return SHORT_DATE.format(endDate);
-    }
-
     public boolean hasData() {
         return !series.isEmpty() && !series.get(0).points().isEmpty();
     }

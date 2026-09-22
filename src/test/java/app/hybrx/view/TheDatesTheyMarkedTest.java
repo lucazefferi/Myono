@@ -127,32 +127,14 @@ class TheDatesTheyMarkedTest {
         assertThat(html)
                 .as("e i cinque tipi, presi dall'enum e non scritti nel template")
                 .contains("Gara").contains("Test").contains("Rientro").contains("Intervento");
-        assertThat(html)
-                .as("la gara di ieri si legge come di ieri, e al singolare: \"1 giorni fa\" non e'"
-                        + " italiano, ed e' la riga che si legge il giorno dopo la gara")
-                .contains("1 giorno fa")
-                .doesNotContain("1 giorni")
-                .contains("Gara 5 km");
-        assertThat(html)
-                .as("e quella fra tre settimane come in arrivo")
-                .contains("fra 23 giorni");
+        // Il verso del tempo non si controlla piu' qui: questo riquadro non elenca piu' niente -
+        // l'elenco lo fa la carta delle gare, con la riga del frammento - e le tre frasi sono
+        // passate a theTimeOfADateReadsRight, che rende quella riga. Vedi CLAUDE.md: quando la
+        // frase che un controllo sorveglia si sposta, si sposta il controllo, non si cancella.
         assertThat(html)
                 .as("nessuna chiave rimasta senza testo: Thymeleaf stampa ??chiave_it?? e l'atleta"
                         + " lo legge")
                 .doesNotContain("??");
-    }
-
-    /** Quello che è passato resta in elenco ma spento: si ricorda, non ci si punta. */
-    @Test
-    @DisplayName("il passato resta in elenco, marcato come passato")
-    void whatIsPastIsMarkedPast() {
-        String html = render(List.of(event(TODAY.minusDays(2), EventKind.RACE, "Gara 5 km")));
-
-        assertThat(html)
-                .as("una gara di domenica spiega le gambe di lunedì: toglierla dall'elenco la"
-                        + " toglierebbe proprio il giorno in cui serve")
-                .contains("Gara 5 km")
-                .contains("is-past");
     }
 
     /** Senza niente di segnato l'elenco non c'è, e il modulo sì: è il primo uso del riquadro. */
@@ -475,6 +457,48 @@ class TheDatesTheyMarkedTest {
                 .doesNotContain("data-event-form");
     }
 
+
+    /**
+     * <b>Le tre frasi del tempo, sulla riga che adesso le disegna.</b>
+     *
+     * <p>Stavano sull'elenco dentro al riquadro delle date; quell'elenco non si rendeva più e se
+     * n'è andato, e queste sono <b>venute qui</b> invece di andarsene con lui — è la regola scritta
+     * in {@code CLAUDE.md} per le chiavi contate: quando la frase che un controllo sorveglia si
+     * sposta, si sposta il controllo.
+     *
+     * <p>La più importante è il singolare. <i>«1 giorni fa»</i> non è italiano, e quella riga si
+     * legge <b>il giorno dopo la gara</b>, cioè quando la si guarda di più: l'accordo sta nel
+     * pacchetto con un {@code choice}, e un {@code choice} malformato esplode al momento della resa
+     * e in un diff sembra a posto.
+     */
+    @Test
+    @DisplayName("oggi, ieri e fra tre settimane: tre frasi, e il singolare che regge")
+    void theTimeOfADateReadsRight() {
+        java.util.function.BiFunction<Integer, String, String> riga = (giorni, nome) ->
+                render("fragments/week-strip", "eventRow", context -> {
+                    context.setVariable("event", event(TODAY.plusDays(giorni), EventKind.RACE, nome));
+                    context.setVariable("from", "programma");
+                    context.setVariable("eventEditing", null);
+                    context.setVariable("today", TODAY);
+                });
+
+        assertThat(riga.apply(-1, "Gara di ieri"))
+                .as("il giorno dopo la gara, ed e' la riga che si legge di piu'")
+                .contains("1 giorno fa")
+                .doesNotContain("1 giorni");
+        assertThat(riga.apply(0, "Gara di oggi"))
+                .as("oggi non e' un conto, e' una parola")
+                .contains("oggi");
+        assertThat(riga.apply(23, "Mezza di Verona"))
+                .contains("fra 23 giorni");
+        assertThat(riga.apply(1, "Domani"))
+                .as("e anche in avanti il singolare regge")
+                .contains("fra 1 giorno")
+                .doesNotContain("fra 1 giorni");
+        assertThat(riga.apply(-1, "Gara di ieri") + riga.apply(23, "Mezza"))
+                .as("nessuna chiave rimasta senza testo: Thymeleaf stampa ??chiave_it?? e si legge")
+                .doesNotContain("??");
+    }
 
     /**
      * <b>Una data già passata si vede e si corregge.</b>

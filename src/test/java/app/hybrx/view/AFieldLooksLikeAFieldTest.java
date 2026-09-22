@@ -30,8 +30,15 @@ class AFieldLooksLikeAFieldTest {
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
     /** I tre campi di testo che si scrivono guardando una scheda. */
+    /**
+     * I campi che devono vedersi come campi.
+     *
+     * <p>Erano tre: il primo era {@code input.plan-title-input}, e nessun elemento lo portava piu'.
+     * La regola e' stata tolta con il resto del foglio morto, e questa riga con lei — <b>era questo
+     * test a tenerla in vita</b>, che e' il modo in cui una regola per un elemento che non esiste
+     * sopravvive a un giro di pulizia.
+     */
     private static final List<String> FIELDS = List.of(
-            "input.plan-title-input",
             "textarea.plan-exercise-title",
             ".plan-edit-field-notes > textarea");
 

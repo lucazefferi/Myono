@@ -129,11 +129,6 @@ public record PlannedDay(
                 + " " + day.getDayOfMonth();
     }
 
-    /** Solo il nome del giorno, per le caselle "non posso il...". */
-    public String weekdayName(java.util.Locale locale) {
-        return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, locale);
-    }
-
     public static String mmss(int seconds) {
         return (seconds / 60) + ":" + String.format("%02d", seconds % 60);
     }

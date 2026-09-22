@@ -24,11 +24,6 @@ public interface DietPlanRepository extends JpaRepository<DietPlan, UUID> {
     /** Newest first, paged: the older plans, and the ceiling's view of what to retire. */
     List<DietPlan> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable page);
 
-    /** Oldest first, for retiring the excess when a new one is written. */
-    List<DietPlan> findByUserIdOrderByCreatedAtAsc(UUID userId, Pageable page);
-
-    long countByUserId(UUID userId);
-
     /** Permanent replacement on a new import, scoped to the authenticated tenant. */
     void deleteAllByUserId(UUID userId);
 }

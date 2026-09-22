@@ -14,11 +14,6 @@ public record WorkoutSetLogView(UUID id, short position,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
         String reps, BigDecimal weightKg, Short restSeconds, boolean completed) {
 
-    /** "8 × 10 kg" for the plan column. */
-    public String describePlanned() {
-        return SetDescription.of(plannedReps, plannedWeightKg);
-    }
-
     /** "8 × 10 kg" for what was actually logged. */
     public String describeActual() {
         return SetDescription.of(reps, weightKg);
@@ -69,18 +64,6 @@ public record WorkoutSetLogView(UUID id, short position,
 
     public boolean restDiffers() {
         return plannedRestSeconds != null && !Objects.equals(restSeconds, plannedRestSeconds);
-    }
-
-    /**
-     * Una serie che la scheda non ha mai nominato: aggiunta in palestra.
-     *
-     * <p>Serviva anche a far comparire la colonna dei chili su un esercizio che non ne aveva. Le
-     * colonne adesso ci sono sempre — <i>"se creo una scheda senza inserire kg, quando la seguo non
-     * posso inserire i carichi"</i> — e quello che resta è la domanda a cui questo metodo risponde
-     * davvero: da un piano che non c'è non ci si può discostare.
-     */
-    public boolean isUnplanned() {
-        return plannedReps == null && plannedWeightKg == null && plannedRestSeconds == null;
     }
 
     /** Whether this set was actually done differently from what the template said. */

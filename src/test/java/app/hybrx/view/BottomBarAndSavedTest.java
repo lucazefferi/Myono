@@ -57,12 +57,18 @@ class BottomBarAndSavedTest {
 
         assertThat(css).contains(
                 "bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));");
-        // I due numeri si muovono INSIEME: il salva galleggia sopra la barra, e alzare solo la barra
-        // gliela porterebbe addosso. Da 12/96 a 18/102 - "alza un po' la barra, non troppo" - con lo
-        // stesso stacco fra le due, che e' la cosa che questo test sorveglia davvero.
+        // I due si muovono INSIEME: il salva galleggia sopra la barra, e alzare solo la barra
+        // gliela porterebbe addosso. E' la cosa che questo test sorveglia davvero.
+        //
+        // Sorvegliata meglio di prima, per caso. C'era un secondo salva - .plan-save-bar - che
+        // ripeteva il numero della barra sommandoci il proprio stacco, quindi i due si muovevano
+        // insieme solo finche' qualcuno si ricordava di cambiarli tutti e due; e' stato tolto con
+        // il resto del foglio morto, perche' nessun elemento lo portava piu'. Quello vivo -
+        // .save-float - non ripete niente: LEGGE --bar-h, cioe' l'altezza della barra, e ci somma
+        // il suo stacco. Si muovono insieme per costruzione e non per memoria.
         assertThat(css)
-                .as("the schedule's Save floats above the same bar and moves with it")
-                .contains("bottom: calc(102px + var(--viewport-bottom, 0px) "
+                .as("the Save floats above the same bar and moves with it")
+                .contains("bottom: calc(var(--bar-h) + 44px + var(--viewport-bottom, 0px) "
                         + "+ env(safe-area-inset-bottom, 0px));");
     }
 

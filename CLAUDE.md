@@ -326,6 +326,29 @@ six, a seventh: `doesNotContain("redirect:/programma")` over a whole controller,
 a date must not send you to the plan form — red as soon as *deleting* a race from the plan page got
 its own redirect back. Scope it to the method you mean.
 
+**Per dire che un metodo Java e' morto servono tre ricerche, non una.** La chiamata `nome(`,
+l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **riferimento a metodo**
+`::nome`, che non ha parentesi. Un setaccio che cerca le parentesi dichiara morti quattro metodi vivi
+- `AthleteGoal::impliesRunningAndGym` e compagni - e se ne accorge il compilatore, cioe' dopo averli
+tolti. E il complementare vale per il foglio di stile: una classe che non compare in nessun template
+puo' essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
+`'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il **prefisso**.
+
+**Una prova puo' tenere in vita cio' che dovrebbe seppellire.** `AFieldLooksLikeAFieldTest` chiedeva
+che tre campi si vedessero come campi, e il primo era una regola per un elemento che non esisteva
+piu': la regola stava li' perche' il test la chiedeva. Codice morto con una prova addosso sopravvive
+a qualunque pulizia, perche' la pulizia guarda il rosso e il rosso non arriva. Il rovescio e' peggio
+e va cercato insieme: **una garanzia vera appoggiata a markup morto**. La regola delle chiavi contate
+- *"1 giorni fa" non e' italiano* - era sorvegliata su un elenco che non si rendeva piu'. Quando si
+toglie qualcosa, per ogni prova che diventa rossa si decide **sposta o cancella**, e la risposta e'
+quasi sempre sposta.
+
+**Una potatura e' sottrattiva: se il diff AGGIUNGE righe, sta riscrivendo qualcosa.** E' il controllo
+da fare, perche' quello ovvio mente: un contatore di regole preso dal parser del browser diceva verde
+mentre la potatura spezzava i commenti a meta', dato che **un parser CSS i commenti non li vede**.
+Vale anche per il compilatore: con la compilazione incrementale `mvn test-compile` e' passato mentre
+due prove chiamavano un metodo appena tolto. Dopo una rimozione si compila **pulito**.
+
 **A bare `contains` finds a name inside a longer name.** `UnusedMessageKeyTest` kept `nav.plan` alive
 for a commit after it left every screen, because the landing page says `landing.nav.plans`. Same
 family as above and in its worst shape: a check that guards an **absence** fails open — nothing goes

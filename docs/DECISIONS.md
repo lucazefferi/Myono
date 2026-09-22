@@ -13854,3 +13854,85 @@ frammento invece di leggerlo, perché *«fra -23 giorni»* è una cosa che si ve
 E guardata: resa in Chromium dentro a un riquadro largo quanto la carta sul telefono più stretto, la
 riga futura accesa in accento e quella passata spenta, con «Modifica» e la X leggibili in tutte e
 due — sono la ragione per cui la riga passata è ancora lì.
+
+---
+
+## 2026-09-22 — La pulizia del codice morto, e le quattro prove che sono andate rosse
+
+Il punto dell'audit tenuto fuori dal commit della correzione — *«se il 2 puoi farlo subito fallo,
+altrimenti tienilo per un commit a parte, valuta te»* — fatto subito, ma **in un commit suo**: quello
+prima correggeva un difetto che l'atleta vede, e deve restare piccolo abbastanza da leggerlo e da
+tornarci indietro sopra. Una pulizia da una dozzina di file mescolata a una correzione vuol dire che,
+se qualcosa va storto, non si sa quale delle due metà è stata.
+
+### Cosa è uscito
+
+Dodici metodi Java (fra cui `DietPlanStore.keep`, un **percorso di scrittura** che nessuno invocava
+più da quando `replace` ha preso il suo posto, con la costante e le due query del repository che
+teneva in piedi), 29 regole di foglio di stile su 2171, e 38 righe di markup che non si rendevano
+mai. Il contatore delle regole lo dà il parser del browser, non un `grep`: 2171 → 2146, con zero
+regole superstiti fra quelle dichiarate morte.
+
+### Le quattro prove rosse, che sono la parte che conta
+
+Nessuna delle quattro si poteva prevedere leggendo, e ognuna dice qualcosa che vale più della riga
+che ha tolto.
+
+**1. Un test teneva in vita una regola.** `AFieldLooksLikeAFieldTest` sorvegliava che *tre* campi si
+vedessero come campi; il primo era `input.plan-title-input`, e nessun elemento lo portava più. La
+regola esisteva perché il test la chiedeva. È l'anello che chiude: codice morto con una prova addosso
+sopravvive a qualunque giro di pulizia, perché il giro di pulizia guarda il rosso e il rosso non
+arriva.
+
+**2. Una garanzia vera stava su markup morto.** `TheDatesTheyMarkedTest` sorvegliava che una gara di
+ieri si leggesse *«1 giorno fa»* e non *«1 giorni fa»* — la regola delle chiavi contate, scritta in
+`CLAUDE.md`, sulla riga che si legge **il giorno dopo la gara**. La sorvegliava sull'elenco dentro al
+riquadro, cioè su markup che non si rendeva più. **La garanzia è stata spostata, non cancellata**:
+adesso rende la riga della gara, e controlla anche il singolare in avanti (*«fra 1 giorno»*), che
+prima non guardava nessuno.
+
+**3. Ho preso in pieno la trappola dell'elenco condiviso.** Togliere `.magic-write > summary` da
+
+```
+.discipline-card > summary,
+.plan-import > summary,
+.magic-write > summary { … }
+```
+
+per riga lascia le prime due **penzolanti**, e la regola successiva finisce a loro. Le graffe restano
+in pari, niente va in errore, la pagina si rende — è scritto in `CLAUDE.md` da prima, e ci sono
+andato dentro lo stesso perché il mio setaccio guardava solo i selettori sulla riga della graffa.
+A trovarlo è stato `PlanCardFoldTest`. La versione buona risale le righe finché la precedente finisce
+con una virgola, e per gli elenchi misti toglie **solo** le righe morte.
+
+**4. Il migliore: un secondo salva che si muoveva a memoria.** `BottomBarAndSavedTest` sorvegliava
+che il salva galleggiasse sopra la barra e si alzasse con lei, e lo faceva su `.plan-save-bar`, che
+**ripeteva** il numero della barra sommandoci il proprio stacco: i due si muovevano insieme finché
+qualcuno si ricordava di cambiarli tutti e due. Quello vivo, `.save-float`, non ripete niente — legge
+`--bar-h`. Togliendo il morto la prova è finita sul vivo, e adesso sorveglia una cosa che è vera **per
+costruzione** invece che per memoria.
+
+### E il setaccio che aveva sbagliato
+
+Quattro metodi dell'elenco erano **vivi**: usati come riferimento a metodo
+(`AthleteGoal::impliesRunningAndGym`), che non ha parentesi — e il setaccio cercava le parentesi. Se
+n'è accorto il compilatore. Per dire che un metodo Java è morto servono tre ricerche e non una: la
+chiamata `nome(`, l'accesso per proprietà di Thymeleaf `${x.nome}`, e il riferimento `::nome`.
+
+### E un parser che diceva verde mentre tagliavo i commenti
+
+La prima stesura della potatura lavorava per indici di carattere e risaliva a cercare l'inizio del
+selettore: risaliva **dentro ai commenti**, e ne ha spezzati tre a metà. Il contatore delle regole
+diceva 2142 e zero superstiti, cioè verde — perché **un parser CSS i commenti non li vede**. Il
+controllo giusto era un'altra cosa, e costa una riga: *il diff aggiunge righe?* Una potatura è
+sottrattiva; se aggiunge, sta riscrivendo qualcosa. Zero righe aggiunte, salvo le otto degli elenchi
+misti riscritti a mano.
+
+### Come ho verificato che non si sia rotto niente
+
+Suite verde su build **pulito** — 2319, e il pulito non è pedanteria: con la compilazione incrementale
+`test-compile` era passato mentre due test chiamavano un metodo che avevo appena tolto. Poi, a
+runtime: il dito vero via CDP sposta ancora un allenamento (`ATTERRATO=2026-10-07`), la pagina torna
+dov'era attraversando **una sola posizione**, il foglio ha 2146 regole e nessuna superstite, e la
+carta delle gare resa a larghezza di telefono mostra la futura accesa, la passata spenta con *«9
+giorni fa»*, e il riquadro che ne aggiunge una in fondo.

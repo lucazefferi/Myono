@@ -615,45 +615,6 @@ public class PlannedSessionService {
     // ---------- il mese, come calendario ----------
 
     /**
-     * The month the page draws under the week, as whole weeks of seven days.
-     *
-     * <p>It replaces the second block of day rows that used to appear at the weekend. Those rows
-     * were seven days chosen by the day somebody happened to look — on a Saturday you saw next week,
-     * on a Wednesday you saw nothing at all — and what an athlete planning ahead actually wants is
-     * the shape of the month: which weekends are free, where the race is, how far the block runs.
-     * Asked for in those words: "la settimana prossima deve mostrare calendario del mese completo".
-     *
-     * <p>Whole weeks rather than the month's own days, because a calendar with a ragged first row is
-     * not a calendar: the grid starts on the Monday on or before the first, and ends on the Sunday
-     * on or after the last, so every row is seven cells and the columns are weekdays all the way
-     * down. The days that spill in from the months either side are drawn quieter and are still real
-     * days — something planned on one of them is shown, because hiding it would make the calendar
-     * lie about the week it is part of.
-     *
-     * <p>Marks, not contents. A cell says how many sessions are on that day and nothing else: at
-     * seven columns on a phone there is room for a number and no room for a discipline, and the
-     * detail already has two places to live — this week's rows above, and the list below for
-     * everything beyond them.
-     *
-     * <p><b>Il programmato E il fatto.</b> Contava solo {@code planned_sessions}, e segnalato
-     * cerchiando un lunedì vuoto: <i>"perché a calendario non risulta memorizzato l'allenamento non
-     * programmato che ho fatto ieri e risulta dalle altre parti"</i>. Era vero e la risposta era
-     * tecnicamente corretta — quella palestra nessuno l'aveva programmata, quindi nessuna riga la
-     * riguardava — ma una risposta corretta che nessuno cerca è una casella che sembra rotta: la
-     * striscia della home, l'ultima sessione e lo storico mostravano tutti quel lunedì, e solo il
-     * calendario no.
-     *
-     * <p>La domanda che una casella del mese si sente fare non è «cosa avevo in programma», è
-     * <b>«quel giorno mi sono allenato»</b>. Quindi conta le sedute programmate più gli allenamenti
-     * registrati che nessuna seduta ha già chiuso — la stessa sottrazione della striscia
-     * ({@link #looseWorkouts}), così un allenamento è un segno solo e mai due.
-     */
-    @Transactional(readOnly = true)
-    public MonthGrid month(UUID userId) {
-        return month(userId, 0);
-    }
-
-    /**
      * Il mese a {@code offset} mesi da quello di oggi.
      *
      * @param offset 0 è il mese che si sta vivendo, -1 quello prima, +1 quello dopo

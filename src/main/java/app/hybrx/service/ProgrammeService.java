@@ -399,13 +399,6 @@ public class ProgrammeService {
         });
     }
 
-    @Transactional(readOnly = true)
-    public List<ProgrammeFeedback> feedbackFor(UUID userId) {
-        return cycles.current(userId)
-                .map(cycle -> feedback.findByCycleIdOrderByCreatedAtDesc(cycle.getId()))
-                .orElse(List.of());
-    }
-
     /**
      * I numeri con cui si scrive il programma, presi dal ciclo.
      *

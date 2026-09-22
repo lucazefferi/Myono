@@ -235,7 +235,13 @@ lista di controllo di `docs/MOBILE.md` invece di fidarsi del verde locale.
 
 ---
 
-## 5. Quello che resta dell'audit del 22/09/2026
+## 5. ~~Quello che resta dell'audit del 22/09/2026~~ — fatto il 22/09, nel commit dopo
+
+**Chiuso.** Era stato tenuto fuori dal commit della correzione di proposito, e ci è rimasto il tempo
+di un commit: metodi, regole e markup tolti, suite verde su build pulito. Quello che segue resta
+scritto perché è il resoconto di cosa c'era e di cosa ha insegnato toglierlo — in particolare le
+**quattro prove che erano rosse dopo**, che sono la parte che non si poteva prevedere leggendo.
+Vedi `docs/DECISIONS.md`, voce del 22/09.
 
 L'audit di quella notte ha trovato cinque cose. Quattro sono state corrette nello stesso giro — la
 regressione sulle date passate, sei attributi di modello calcolati e letti da nessuno, una frase di
@@ -244,10 +250,18 @@ morto**, tenuto fuori di proposito: è una pulizia che tocca una dozzina di file
 stile e markup, e mescolarla alla correzione di un difetto avrebbe reso impossibile dire quale delle
 due metà ha rotto qualcosa, se qualcosa si rompe. Va in un commit suo, con il suo giro di prove.
 
-### 5.1 Metodi Java che nessuno chiama
+### ~~5.1 Metodi Java che nessuno chiama~~ — fatto
 
-**Stato:** aperto. Contati con un setaccio che tiene conto anche dell'accesso per proprietà di
-Thymeleaf (`${x.titolo}` per `getTitolo()`), quindi non sono falsi positivi da getter.
+**Stato:** chiuso — ma **quattro di quelli elencati qui sotto erano vivi**, e il setaccio non li
+vedeva: `WorkoutExerciseLogView.wasTrained`, `AthleteGoal.impliesRunningAndGym`,
+`ImportJob.releaseUnstartedClaim` e `WorkoutSession.adoptionAnswered` sono usati come **riferimento
+a metodo** (`AthleteGoal::impliesRunningAndGym`), che non ha parentesi — e il setaccio cercava le
+parentesi. Se ne è accorto il compilatore, non io. Sono rimasti; gli altri sono stati tolti, più
+`PlanExerciseView.uniformRestSeconds` e `BoxAdvice.changeSuggested` che nel primo elenco mancavano.
+
+La lezione vale più dell'elenco: **un setaccio che cerca una forma sola trova una forma sola.** Per
+dire che un metodo Java è morto servono tre ricerche, non una — la chiamata `nome(`, l'accesso per
+proprietà di Thymeleaf `${x.nome}`, e il riferimento a metodo `::nome`.
 
 | Dove | Cosa |
 |---|---|
@@ -272,9 +286,9 @@ diverso da un getter morto, perché qualcuno l'aveva progettato.
 **Se non si fa.** Niente si rompe. Costa il tempo di chi legge, e ogni tanto un'ora a qualcuno che
 prova a capire perché un piano alimentare non viene mai salvato.
 
-### 5.2 Regole di foglio di stile che nessun elemento porta
+### ~~5.2 Regole di foglio di stile che nessun elemento porta~~ — fatto
 
-**Stato:** aperto. 35 regole, ~152 righe sulle 15.068 del foglio (l'1%).
+**Stato:** chiuso. 29 regole, ~152 righe sulle 15.068 del foglio (l'1%).
 
 `.week-km`, `.magic-write` + `.magic-write-form`, `.plan-inline`, `.plan-save-bar`,
 `.plan-title-input`, `.plan-new-form`, `.session-set-add`, `.plan-card-delete` + `-btn`,
@@ -290,9 +304,9 @@ pagina si rende lo stesso. Controllare a cosa è attaccato ogni elenco toccato.
 `.vol-c*`. Non compaiono in nessun template perché il nome della classe si costruisce a runtime
 (`"day-" + state.name()`, `'programme-' + intensityClass()`). Sono vive.
 
-### 5.3 Markup irraggiungibile e un nome che nessuno chiama
+### ~~5.3 Markup irraggiungibile e un nome che nessuno chiama~~ — fatto
 
-**Stato:** aperto.
+**Stato:** chiuso, tutti e due.
 
 - In `fragments/athlete-events.html`, le righe che disegnano l'elenco delle date dipendono da
   `${athleteEvents}`, che nessun controller mette più nel modello della pagina che rende quel

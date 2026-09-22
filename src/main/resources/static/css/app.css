@@ -1930,9 +1930,6 @@ input[type="file"] {
 }
 .intake .checkbox-row label { text-transform: none; letter-spacing: 0; font-size: 13px; }
 
-.magic-write-form { display: grid; gap: 8px; margin-top: 12px; }
-.magic-write-form select { max-width: 120px; }
-.magic-write-form .muted { font-size: 13px; }
 
 .onboarding-plan-form { margin-top: 18px; }
 .onboarding-plan-form .muted { margin-top: 8px; font-size: 13px; text-align: center; }
@@ -2094,33 +2091,6 @@ input[type="file"] {
    forma, altezza e tipografia. Resta distruttivo nel colore, con bordo e testo rossi, senza diventare
    un bottone pieno che competerebbe con l'azione principale. La conferma la chiede data-confirm sul
    modulo. */
-.plan-card-delete { flex: 0 0 auto; align-self: center; margin: 0; }
-.plan-card-delete-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  padding: 11px 18px;
-  border: 1px solid var(--danger);
-  border-radius: 999px;
-  background: var(--field);
-  font-family: var(--sans);
-  font-weight: 650;
-  font-size: 15px;
-  letter-spacing: 0;
-  text-transform: none;
-  text-decoration: none;
-  color: var(--danger);
-  cursor: pointer;
-}
-.plan-card-delete-btn:hover {
-  border-color: var(--danger-ink);
-  color: var(--danger-ink);
-}
-.plan-card-delete-btn:active { transform: scale(.985); }
 
 /*
   On a phone the row stacks.
@@ -2135,7 +2105,6 @@ input[type="file"] {
   /* Le nuove card della libreria hanno un layout dedicato; le altre famiglie mantengono il fallback. */
   .plan-card-row:not(.plan-library-card) > form { width: 100%; }
   .plan-card-row:not(.plan-library-card) .btn-run { width: 100%; align-self: stretch; }
-  .plan-card-row:not(.plan-library-card) > form.plan-card-delete { width: 100%; align-self: stretch; }
 }
 
 
@@ -2380,26 +2349,6 @@ input[type="file"] {
    passandoci sopra, con l'idea che un campo in cima a una pagina di lettura la facesse sembrare un
    modulo - ma su un telefono non si passa sopra a niente, quindi non compariva mai e il nome
    sembrava un titolo e basta. "Stessa cosa per il titolo della scheda". */
-input.plan-title-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -.2px;
-  line-height: 1.25;
-}
-input.plan-title-input:focus {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  outline: none;
-}
 .plan-overview-kind {
   flex: 0 0 auto;
   margin-top: 2px;
@@ -2811,7 +2760,6 @@ textarea.plan-exercise-title:focus {
   margin: 0;
 }
 .plan-set-remove { flex: 0 0 auto; margin: 0; }
-.plan-builder-exercise-draft { border-color: var(--accent-line); }
 /* La carta appena creata si accende per un secondo, dove lo scorrimento l'ha portata: "per
    enfatizzare dove sta". Bordo e fondo, niente alone: l'alone largo appartiene a cio' che e'
    riempito nel colore dell'accento - un bottone - e non a un contorno che si accende, che e' la
@@ -2962,7 +2910,6 @@ textarea.plan-exercise-title:focus {
 }
 .plan-head-text { min-width: 0; }
 .plan-head-text .page-title { margin-top: 0; }
-.plan-new-form { margin: 0; }
 .plan-new {
   display: flex;
   width: 100%;
@@ -3042,17 +2989,8 @@ textarea.plan-exercise-title:focus {
    sparisce perche' non c'e' ancora niente da leggere. */
 .plan-set-blank .plan-set-read { display: none; }
 
-.plan-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-.plan-inline input { margin: 0; flex: 1 1 180px; min-width: 0; }
 /* Full width, so it takes the whole first line and the input follows underneath
    rather than sharing the row with it. */
-.plan-inline label { margin: 0 0 2px; flex: 0 0 100%; }
 
 /* ---------- Schedule scan ----------
    Reads photos of an existing schedule - see ScheduleVisionService. The drop area
@@ -3354,16 +3292,6 @@ input.session-box:focus {
   declarations rather than restating them - two rules with the same three numbers is two rules that
   drift the first time either is touched.
 */
-.session-set-add {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line-soft);
-}
-.session-set-add .set-label { flex: 0 0 100%; align-self: center; }
 
 /* "Aggiungi un esercizio" e' il bottone pieno del costruttore, .plan-add-new: stesso comando,
    stesso disegno. Qui sotto resta solo la riga che dice cosa ne sara' dell'esercizio aggiunto. */
@@ -9039,32 +8967,10 @@ input, select, textarea { color-scheme: inherit; }
   bottom is the floating bar's height plus its gap, so the two never overlap; the safe-area inset
   keeps it clear of the home indicator on a phone without one.
 */
-.plan-save-bar {
-  position: sticky;
-  bottom: calc(102px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
-  z-index: 5;
-  margin-top: 18px;
-  padding: 10px 0;
-}
 /* Il bottone da solo occupa la riga: la conferma se n'e' andata in cima, e cio' che resta accanto
    e' il "sto salvando", che c'e' solo mentre la richiesta e' in volo. */
-.plan-save-bar form {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 999px;
-  /* Opaque, for the same reason the cards are: content scrolls underneath this. */
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-panel);
-}
 /* Largo quanto la barra: era stretto perche' doveva dividere la riga con la conferma, e la
    conferma adesso e' in cima. */
-.plan-save-bar .btn { margin-top: 0; flex: 1 1 auto; }
-.plan-save-bar .muted { font-size: 13px; }
 
 /* =========================================================================
    Card heads, from the Emergent prototype.
@@ -11397,8 +11303,7 @@ body.is-dragging-session * {
   maiuscoletto sembravano un "espandi" appeso a una carta vuota invece che il titolo della sezione.
 */
 .discipline-card > summary,
-.plan-import > summary,
-.magic-write > summary {
+.plan-import > summary {
   justify-content: flex-start;
   text-align: left;
   font-size: 16.5px;
@@ -11409,17 +11314,15 @@ body.is-dragging-session * {
   color: var(--ink);
 }
 .discipline-card > summary .session-detail-mark,
-.plan-import > summary .session-detail-mark,
-.magic-write > summary .session-detail-mark {
+.plan-import > summary .session-detail-mark {
   order: 2;
 }
-/* Le due porte non hanno il conteggio che sulle discipline spinge la freccia in fondo, quindi se
-   la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due e lo
-   spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del conteggio. */
-.plan-import > summary .session-detail-mark,
-.magic-write > summary .session-detail-mark { margin-left: auto; }
-.plan-import:not([open]) > summary,
-.magic-write:not([open]) > summary {
+/* La porta dell'importazione non ha il conteggio che sulle discipline spinge la freccia in fondo,
+   quindi se la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due
+   e lo spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del
+   conteggio. (Le porte erano due: la seconda, .magic-write, non esiste piu'.) */
+.plan-import > summary .session-detail-mark { margin-left: auto; }
+.plan-import:not([open]) > summary {
   min-height: 54px;
 }
 .discipline-card > summary .card-fold-count {
@@ -12224,10 +12127,8 @@ body.is-dragging-session * {
 }
 /* Una disciplina senza icona propria tiene il nome breve, condensato come prima. */
 .week-sport-name { display: block; font-family: var(--cond); font-size: 12px; }
-.week-km { display: block; font-size: 10.5px; letter-spacing: 0; color: var(--mut); }
 /* "Riposo" e' una parola sola e non deve spezzarsi in "Ripos-o": la colonna eredita overflow-wrap
    dalle discipline, che ora sono icone e non ne hanno piu' bisogno. */
-.week-rest-word { white-space: nowrap; font-family: var(--cond); font-size: 11.5px; }
 /*
   La disciplina programmata e non fatta, barrata di rosso.
 
@@ -12655,16 +12556,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   due volte su un telefono, e una casella centrata su due righe di testo non si capisce a cosa
   appartenga. Un po' d'aria sopra la separa dalla domanda dei giorni, che e' un'altra domanda.
 */
-.write-confirm {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 14px;
-  font-size: 14.5px;
-  line-height: 1.45;
-  cursor: pointer;
-}
-.write-confirm input { flex: 0 0 auto; margin-top: 2px; }
 
 /* Il collegamento all'informativa. Nella pagina dei propri dati parte dal filo del titolo; nel
    modulo di registrazione, quando segue la spunta, rientra quanto il testo della casella e si legge
@@ -14198,7 +14089,6 @@ button.chat-jump {
    solo una tinta della stessa famiglia, cosi' il rilievo si vede senza invitare alla pressione. */
 button.btn-danger,
 .btn.btn-danger,
-button.plan-card-delete-btn,
 button.badge-delete {
   --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
 }

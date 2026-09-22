@@ -97,8 +97,10 @@ class TheMonthLeafsThroughTest {
         assertThat(service.month(ATHLETE, -1).month()).isEqualTo(YearMonth.of(2026, 8));
         assertThat(service.month(ATHLETE, 0).month()).isEqualTo(YearMonth.of(2026, 9));
         assertThat(service.month(ATHLETE, 1).month()).isEqualTo(YearMonth.of(2026, 10));
-        assertThat(service.month(ATHLETE).month())
-                .as("senza offset: il mese che si sta vivendo")
+        // La comodita' senza offset non c'e' piu': la chiamava solo questo test, e un metodo che
+        // vive per essere provato e' codice morto con una prova addosso.
+        assertThat(service.month(ATHLETE, 0).month())
+                .as("zero: il mese che si sta vivendo")
                 .isEqualTo(YearMonth.of(2026, 9));
     }
 

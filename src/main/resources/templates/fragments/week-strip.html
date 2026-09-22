@@ -51,7 +51,12 @@
   con un'altra settimana al centro, quindi funzionano anche senza JavaScript, e con lo script
   addosso app.js le intercetta e fa scorrere la pista invece di ricaricare.
 */-->
-<div class="week-carousel" th:fragment="weeks" th:if="${weekWindow != null}">
+<!--/* Senza nome: questo blocco si rende perche' sta DENTRO a "strip", non perche' qualcuno lo
+     includa per nome - e infatti nessuno lo includeva. Un th:fragment che non ha chiamanti e' un
+     nome che un giorno qualcuno chiama credendo che sia previsto, ed e' la stessa forma che ha
+     troncato /planned per sei cicli. Se un giorno servira' da solo, il nome si rimette: ma allora
+     sara' perche' c'e' un chiamante. */-->
+<div class="week-carousel" th:if="${weekWindow != null}">
 
     <a class="week-nav week-nav-prev" th:href="@{/dashboard(week=${weekOffset - 1})}"
        th:attr="aria-label=#{week.previous}" data-week-step="-1"><th:block th:replace="~{fragments/icons :: icon('chev-left')}"></th:block></a>

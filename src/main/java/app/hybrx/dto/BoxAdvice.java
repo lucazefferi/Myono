@@ -132,32 +132,6 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
     private static final String CHANGE_MARKER = "CHANGE_SUGGESTED:";
 
     /**
-     * La modifica che il coach consiglia, quando ne consiglia una.
-     *
-     * <p>Chiesta guardando la schermata: <i>"solo quando ha senso una modifica deve apparire un box
-     * che si chiama proprio 'modifica consigliata' e spiegare il contenuto e le motivazioni"</i>.
-     *
-     * <p>Ricavata dal testo invece che da una colonna sua, e la ragione e' che non e' una cosa
-     * diversa: e' l'ultimo paragrafo di quello che il coach ha gia' scritto, nella stessa chiamata.
-     * Una colonna in piu' vorrebbe dire una migrazione e un secondo campo da tenere in accordo con
-     * il primo; e le righe scritte prima che questo esistesse semplicemente non hanno il marcatore,
-     * quindi non hanno il riquadro, che e' il comportamento giusto senza doverlo programmare.
-     *
-     * @return il testo della modifica, gia' senza marcatore, oppure null quando non ce n'e' una
-     */
-    public String changeSuggested() {
-        if (html == null) {
-            return null;
-        }
-        int at = html.indexOf(CHANGE_MARKER);
-        if (at < 0) {
-            return null;
-        }
-        String change = CoachReplyRenderer.toPlainText(html.substring(at + CHANGE_MARKER.length()));
-        return change.isBlank() ? null : change;
-    }
-
-    /**
      * Il consiglio senza la modifica, che e' quello che resta nel riquadro rosa.
      *
      * <p>Tagliato all'inizio del paragrafo che contiene il marcatore e non al marcatore stesso:

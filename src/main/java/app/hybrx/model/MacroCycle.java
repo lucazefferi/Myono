@@ -115,12 +115,6 @@ public class MacroCycle {
         touch();
     }
 
-    /** La gara si è spostata: succede, e sposta ogni confine di fase con sé. */
-    public void raceMovedTo(LocalDate day) {
-        this.raceOn = day;
-        touch();
-    }
-
     public void linkTo(UUID eventId) {
         this.eventId = eventId;
         touch();
@@ -202,10 +196,6 @@ public class MacroCycle {
 
     public Short getDaysPerWeek() {
         return daysPerWeek;
-    }
-
-    public Integer getTargetTimeSeconds() {
-        return targetTimeSeconds;
     }
 
     public BigDecimal getBaselineKmPerWeek() {

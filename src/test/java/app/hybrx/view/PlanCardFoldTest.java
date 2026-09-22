@@ -132,10 +132,12 @@ class PlanCardFoldTest {
 
         // L'ordine e' dichiarato: nel markup la freccia viene per prima, come serve a tutte le
         // altre pieghe, e qui invece va in fondo.
+        // La porta era due: .plan-import e .magic-write. La seconda non esiste piu' - nessun
+        // elemento la portava - e con lei e' uscita dall'elenco condiviso. Quello che questo
+        // controllo dice non cambia: la porta CONDIVIDE la regola del titolo invece di copiarsela.
         assertThat(css.substring(rule, css.indexOf('{', rule)))
-                .as("the schedule's two doors share the rule rather than copying it")
-                .contains(".plan-import > summary")
-                .contains(".magic-write > summary");
+                .as("the schedule's door shares the rule rather than copying it")
+                .contains(".plan-import > summary");
 
         assertThat(css).contains(".discipline-card > summary .session-detail-mark,");
         assertThat(css).contains(".discipline-card > summary .card-fold-count {");

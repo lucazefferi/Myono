@@ -77,53 +77,19 @@
         </div>
 
         <!--/*
-          Quello che e' gia' segnato, con il verso del tempo scritto a parole.
+          ---------- qui non c'e' piu' un elenco, e non e' una dimenticanza ----------
 
-          "Fra 23 giorni" e "23 giorni fa" sono la stessa sottrazione con il segno opposto, ed e' il
-          segno la cosa che era andata persa. Il conto lo fa AthleteEventView: qui si sceglie solo
-          quale delle tre frasi - oggi, fra, fa - e nessuna delle tre e' un numero da ricavare.
+          C'era: le date gia' segnate, ognuna con il suo modulo di correzione dentro. Dipendeva da
+          ${athleteEvents}, che nel modello lo metteva solo la home - e questo riquadro dalla home
+          e' andato via, perche' "deve rimandare alla sezione dedicata". Sulla pagina dove vive
+          adesso quella variabile non c'e', quindi l'elenco non si rendeva mai: trentotto righe di
+          markup che qualcuno avrebbe letto come se disegnassero qualcosa.
 
-          Il passato resta in elenco e non sparisce: una gara di domenica spiega le gambe di lunedi',
-          ed e' esattamente il giorno in cui serve leggerla.
+          L'elenco delle date lo fa la carta che sta sopra a questo riquadro, con la riga della gara
+          - stesso disegno per tutte, passate comprese - e il modulo di correzione se lo porta lei,
+          attaccato alla gara di cui parla. Qui resta quello che questo riquadro e' davvero: il
+          posto in cui se ne segna una nuova.
         */-->
-        <ul class="event-list" th:if="${not #lists.isEmpty(athleteEvents)}">
-            <li th:each="event : ${athleteEvents}" class="event-row"
-                th:id="'evento-' + ${event.id()}"
-                th:classappend="${event.isPast()} ? 'is-past' : ''">
-                <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
-                <span class="event-title" th:text="${event.title()}">Mezza di Verona</span>
-                <span class="event-kind" th:text="#{'event.kind.' + ${event.kindSuffix()}}">Race</span>
-                <span class="event-when">
-                    <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
-                    <span class="event-away" th:if="${event.isToday()}"
-                          th:text="#{event.away.today}">today</span>
-                    <span class="event-away" th:if="${event.isPast()}"
-                          th:text="#{event.away.past(${event.days()})}">23 days ago</span>
-                    <span class="event-away"
-                          th:if="${!event.isPast() and !event.isToday()}"
-                          th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
-                </span>
-                <span class="event-note" th:if="${event.hasNote()}" th:text="${event.note()}">
-                    Voglio stare sui 5:10.
-                </span>
-
-                <!--/*
-                  CORREGGERE, non solo togliere. "Gli eventi pianificati devono essere modificabili
-                  e/o eliminabili": si poteva solo cancellare e riscrivere, che per una data sbagliata
-                  di un giorno e' battere di nuovo tutto.
-
-                  Un <details> come il resto della scheda, quindi si apre dov'e' senza script. Si apre
-                  GIA' APERTO quando si arriva da una casella del calendario del mese - "anche
-                  toccando dal calendario del mese deve aprirmi un form per modificare o cancellare un
-                  evento" - e allora la riga da aprire e' quella che il controller ha messo nel
-                  modello.
-                */-->
-                <!--/* Il modulo di correzione sta in fondo a questo file, come frammento: lo
-                     usa anche il riquadro della gara su "Gare, eventi e obiettivi", e due copie
-                     dello stesso modulo sono due punti in cui aggiungere un campo. */-->
-                <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event})}"></th:block>
-            </li>
-        </ul>
 
         <!--/*
           ---------- e sotto, piegato, il modulo per segnarne una nuova ----------

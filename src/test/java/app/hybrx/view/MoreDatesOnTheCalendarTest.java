@@ -163,8 +163,11 @@ class MoreDatesOnTheCalendarTest {
     @Test
     @DisplayName("tutti e due i riquadri scrivono la data nella stessa lingua")
     void bothBoxesAskForTheLocale() throws IOException {
-        for (Path page : new Path[] { STRIP,
-                Path.of("src/main/resources/templates/fragments/athlete-events.html") }) {
+        // Una pagina sola, e prima erano due: il riquadro delle date non disegna piu' un elenco -
+        // lo disegna la carta delle gare, con la riga che sta qui dentro - quindi una data da
+        // scrivere con il nome del mese esiste in un posto solo. Cercare il divieto anche dove non
+        // c'e' niente da vietare e' un controllo che non puo' andare rosso.
+        for (Path page : new Path[] { STRIP }) {
             // Sulla data segnata, e su quella soltanto: nella striscia c'e' anche il dayLabel() di
             // DayPlan, che e' un "dd/MM" senza nomi di mese e quindi senza lingua da chiedere. Un
             // divieto scritto sul nome del metodo invece che su chi lo chiama vieta anche quello.

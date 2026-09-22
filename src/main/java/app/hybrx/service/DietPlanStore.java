@@ -23,24 +23,19 @@ import app.hybrx.util.IdGenerator;
 /**
  * Keeps the athlete's eating plans, whoever wrote them.
  *
- * <p>Every source is read through the same normalized JSON parser. A newly imported professional
- * sheet deliberately replaces every older plan, while the legacy writer path may retain its bounded
- * history. Keeping both policies here makes the retention boundary explicit instead of hiding it in
- * controllers or model callbacks.
+ * <p>Every source is read through the same normalized JSON parser, and a newly imported plan
+ * deliberately replaces every older one: an athlete has one eating plan, and the previous one is
+ * what the new one corrects.
+ *
+ * <p>There used to be a second policy beside it — a writer that kept a bounded history of ten
+ * plans per account — and this class existed partly to make the boundary between the two explicit.
+ * That writer lost its last caller and has been removed; the retention it described is gone with
+ * it, and so is the ceiling it counted against.
  */
 @Service
 public class DietPlanStore {
 
     private static final Logger log = LoggerFactory.getLogger(DietPlanStore.class);
-
-    /**
-     * How many plans an account keeps.
-     *
-     * <p>Producing one costs an interaction, so the previous plan is kept rather than overwritten —
-     * somebody who prefers last week's should not have lost it by asking for another. Past this many
-     * the oldest goes, the same rolling register the workouts use.
-     */
-    static final int MOST_PLANS_PER_USER = 10;
 
     private final DietPlanRepository plans;
     private final IdGenerator ids;
@@ -67,32 +62,6 @@ public class DietPlanStore {
                 return null;
             }
         }).orElse(null);
-    }
-
-    /**
-     * Keeps a plan, and retires the oldest when the account is at its ceiling.
-     *
-     * <p>What is stored is the normalised document rather than the model's raw reply, so the page can
-     * never render something the parser rejected.
-     */
-    @Transactional
-    public void keep(UUID userId, WrittenDiet written, DietPlanSource source) {
-        long held = plans.countByUserId(userId);
-        if (held >= MOST_PLANS_PER_USER) {
-            plans.deleteAll(plans.findByUserIdOrderByCreatedAtAsc(
-                    userId, PageRequest.of(0, (int) (held - MOST_PLANS_PER_USER + 1))));
-        }
-        String document;
-        try {
-            document = json.writeValueAsString(written);
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-            log.warn("Could not serialise the diet plan for user {}: {}", userId, e.toString());
-            return;
-        }
-        plans.save(new DietPlan(ids.newId(), userId, document, written.kcal(), written.proteinG(),
-                written.carbsG(), written.fatG(), source));
-        log.info("Kept a {} eating plan of {} meal(s) for user {}",
-                source, written.meals().size(), userId);
     }
 
     /**
