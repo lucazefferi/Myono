@@ -511,6 +511,9 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+- **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
+  TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
+  corpo libero (nessun chilo sollevato) tornano le calorie.
 - **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il TONNELLAGGIO al posto della zona
   di battito**, per gli allenamenti che ne hanno uno: somma di ripetizioni × carico sulle sole serie
   spuntate. Un'ora di palestra sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa

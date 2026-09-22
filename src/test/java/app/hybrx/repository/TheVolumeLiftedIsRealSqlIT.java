@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
+import app.hybrx.dto.StoryFacts;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -33,6 +34,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private WorkoutSessionRepository sessions;
+    @Autowired private StoryFactsRepository story;
 
     private UUID athlete;
     private UUID session;
@@ -87,6 +89,32 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
 
         assertThat(sessions.volumeLifted(session, athlete))
                 .isEqualByComparingTo(new BigDecimal("600.0"));
+    }
+
+    /**
+     * La stessa somma, nella query della cartolina.
+     *
+     * <p>Sono due SQL diversi — uno conta per la carta della home, l'altro per la maschera da
+     * condividere — e tutte e due parsificano {@code reps} con lo stesso filtro. Provarne uno sola
+     * lascerebbe l'altro senza nessuno che lo esegue prima della produzione, che è esattamente il
+     * modo in cui una query nativa sbagliata arriva in fondo.
+     */
+    @Test
+    @DisplayName("e la cartolina legge lo stesso tonnellaggio")
+    void theShareCardReadsTheSameVolume() {
+        set(1, "10", "84", true);      // 840
+        set(2, "8-10", "84", true);    // fuori
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
+                                        duration_s, calories)
+                VALUES (?, ?, 'IN_APP', ?, now(), 'STRENGTH', 3600, 412)
+                """, UUID.randomUUID(), athlete, session.toString());
+
+        StoryFacts facts = story.find(session, athlete).orElseThrow();
+
+        assertThat(facts.gym()).isTrue();
+        assertThat(facts.volumeKg()).isEqualTo(840);
+        assertThat(facts.setsDone()).isEqualTo(2);
     }
 
     @Test

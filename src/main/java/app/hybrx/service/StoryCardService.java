@@ -37,6 +37,7 @@ public class StoryCardService {
     /** The units are written the same way in every language the application speaks. */
     private static final String KM = " km";
     private static final String PER_KM = "/km";
+    private static final String KG = " kg";
     private static final String KCAL = " kcal";
     private static final String BPM = " bpm";
 
@@ -69,7 +70,19 @@ public class StoryCardService {
                 !found.gym() && isPersonalBest(id, userId));
     }
 
-    /** Time, sets, calories: what a gym session actually knows about itself. */
+    /**
+     * Tempo, serie, tonnellaggio: quello che una seduta di palestra sa davvero di sé.
+     *
+     * <p><b>Il tonnellaggio prende il posto delle calorie</b>, e le calorie restano solo dove un
+     * tonnellaggio non c'è. Le colonne sono al massimo tre, quindi è una che cede il posto
+     * all'altra: le calorie di una seduta sono una stima da durata e peso corporeo — lo stesso
+     * numero per un'ora leggera e per un'ora pesante — mentre il tonnellaggio è misurato serie per
+     * serie. È anche il numero che un palestrato posta, come un runner posta il passo.
+     *
+     * <p>Una seduta a corpo libero non ha chili da sommare: lì il tonnellaggio è zero, che non è
+     * una colonna, e tornano le calorie. Zero non si stampa mai — una cartolina con «0 kg» sopra
+     * dice una cosa falsa a chi la guarda.
+     */
     private List<StoryCard.Stat> gymStats(StoryFacts found, Locale locale) {
         List<StoryCard.Stat> stats = new ArrayList<>(3);
         if (found.durationSeconds() != null && found.durationSeconds() > 0) {
@@ -78,10 +91,23 @@ public class StoryCardService {
         if (found.setsDone() != null && found.setsDone() > 0) {
             stats.add(stat("story.label.sets", String.valueOf(found.setsDone()), locale));
         }
-        if (found.calories() != null && found.calories() > 0) {
+        if (found.volumeKg() != null && found.volumeKg() > 0) {
+            stats.add(stat("story.label.volume", kilos(found.volumeKg(), locale), locale));
+        } else if (found.calories() != null && found.calories() > 0) {
             stats.add(stat("story.label.calories", found.calories() + KCAL, locale));
         }
         return List.copyOf(stats);
+    }
+
+    /**
+     * «7.082 kg» in italiano e «7,082 kg» in inglese.
+     *
+     * <p>Il separatore segue la lingua dell'atleta, come già fanno i chilometri qui sotto: una
+     * cartolina che scrive il numero all'altro modo sembra di qualcun altro. E senza decimali — i
+     * mezzi chili dei manubri contano nella somma e non si leggono su una fotografia.
+     */
+    private static String kilos(int kg, Locale locale) {
+        return NumberFormat.getIntegerInstance(locale).format(kg) + KG;
     }
 
     /** Distance, time, pace: what a run, a ride or a swim arrives with. */

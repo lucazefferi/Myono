@@ -15739,3 +15739,32 @@ riquadro un giorno è vuoto.
 **Il seguito è in `docs/FUTURE_IMPL.md` §10**: la maschera condivisibile con TEMPO · SERIE ·
 TONNELLAGGIO, con le tre cose da decidere prima — quale colonna cede il posto, cosa fa una seduta a
 corpo libero, e che la foto resta letta e buttata.
+
+---
+
+## 2026-09-22 — Il tonnellaggio anche sulla cartolina
+
+*«Inserisci tonnellaggio nelle maschere già presenti.»*
+
+**Le calorie cedono il posto.** Le colonne di una cartolina sono al massimo tre, quindi non è
+un'aggiunta: è una sostituzione. Le calorie di una seduta di palestra sono una stima da durata e
+peso corporeo — lo stesso numero per un'ora leggera e per un'ora pesante — mentre il tonnellaggio è
+misurato serie per serie. Ed è il numero che un palestrato posta, come un runner posta il passo:
+TEMPO · SERIE · TONNELLAGGIO è esattamente il riferimento grafico che era stato allegato.
+
+**A corpo libero tornano le calorie.** Zero chili non è una colonna, e «0 kg» su una fotografia che
+qualcuno sta per pubblicare direbbe una cosa falsa: lì la terza colonna torna a essere l'unica cosa
+che quella seduta sa dire oltre al tempo e alle serie. La cartolina sa già reggere due colonne
+invece di tre, quindi non c'era niente da inventare.
+
+**Il separatore segue la lingua** — «7.082 kg» in italiano, «7,082 kg» in inglese — come i
+chilometri accanto, e senza decimali: i mezzi chili dei manubri contano nella somma e non si
+leggono su una fotografia. Il numero lo formatta il server, perché il canvas dipinge e non calcola:
+è la stessa regola per cui la cartolina riceve stringhe già fatte.
+
+**Due SQL, non uno.** La somma esiste in due query native diverse — quella della carta della home e
+quella della cartolina — e tutte e due parsificano `reps` con lo stesso filtro, perché quella
+colonna è un `VARCHAR`. `TheVolumeLiftedIsRealSqlIT` adesso le esegue tutte e due contro Postgres
+vero, con una riga «8-10» apposta: provarne una sola avrebbe lasciato l'altra senza nessuno che la
+esegue prima della produzione, che è il modo in cui una query nativa sbagliata arriva in fondo.
+Girano in CI, dove Docker c'è; qui si saltano.

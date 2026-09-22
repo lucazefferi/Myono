@@ -13,8 +13,8 @@ package app.hybrx.dto;
  * rate, and the card draws the columns it actually has.
  *
  * @param gym              which of the two kinds this is, and therefore which figures the card
- *                         shows — a gym session gets time, sets and calories, everything else gets
- *                         distance, time and pace
+ *                         shows — a gym session gets time, sets and the tonnage it lifted,
+ *                         everything else gets distance, time and pace
  * @param distanceMeters   distance, where the workout has one
  * @param durationSeconds  elapsed seconds, pauses included: the figure the athlete watched climb
  * @param paceSecondsPerKm the <b>measured</b> average pace, never distance divided by duration. The
@@ -26,6 +26,10 @@ package app.hybrx.dto;
  *                         in the application writes a companion activity row carrying an estimate
  *                         (see {@code InAppWorkoutHistory})
  * @param setsDone         sets actually completed, gym only
+ * @param volumeKg         il tonnellaggio: ripetizioni × carico sulle sole serie spuntate,
+ *                         arrotondato al chilo. Zero per una seduta a corpo libero e per tutto
+ *                         quello che non è una seduta — e zero non è una colonna, vedi
+ *                         {@code StoryCardService}
  */
 public record StoryFacts(
         boolean gym,
@@ -34,5 +38,6 @@ public record StoryFacts(
         Double paceSecondsPerKm,
         Integer avgHeartRate,
         Integer calories,
-        Integer setsDone) {
+        Integer setsDone,
+        Integer volumeKg) {
 }

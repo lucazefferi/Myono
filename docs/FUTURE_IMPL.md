@@ -607,7 +607,9 @@ ricavarlo scorrendo le proprie serie sulla pagina.
 
 ## 10. La maschera condivisibile con il tonnellaggio
 
-**Stato:** deciso il 22/09 come direzione, con il riferimento grafico. Non avviato.
+**Stato:** deciso il 22/09 come direzione, con il riferimento grafico. **La cartolina che c'è già
+mostra il tonnellaggio** dallo stesso giorno (vedi `docs/DECISIONS.md`): quello che resta qui è la
+maschera nuova, cioè il disegno.
 
 **Perché.** Il tonnellaggio adesso c'è ed è misurato (ripetizioni × carico sulle serie spuntate):
 è il numero che un palestrato posta, come un runner posta il passo. *«Le informazioni devono essere
@@ -625,13 +627,10 @@ che era il fondo mancante).
 
 **Le tre cose da decidere prima.**
 
-- **Quale colonna cede il posto.** Oggi una seduta di palestra stampa TEMPO · SERIE · CALORIE, e le
-  colonne sono al massimo tre. Le calorie di una seduta sono una stima da durata e peso corporeo; il
-  tonnellaggio è misurato. Delle due, quella da togliere sembra chiara — ma è una decisione, non un
-  dettaglio.
-- **Cosa fa una seduta a corpo libero.** Tonnellaggio zero non è un tonnellaggio: la colonna sparisce
-  e si torna a due (la cartolina lo sa già fare), oppure rientrano le calorie. Va scelto, o il primo
-  a fare un allenamento a corpo libero trova una maschera con un buco.
+- ~~**Quale colonna cede il posto.**~~ Deciso e fatto: le calorie, perché sono una stima da durata e
+  peso corporeo mentre il tonnellaggio è misurato.
+- ~~**Cosa fa una seduta a corpo libero.**~~ Deciso e fatto: zero chili non è una colonna, e lì
+  tornano le calorie.
 - **La foto.** Quella del riferimento è dell'atleta, e qui dentro *le fotografie si leggono e si
   buttano*: la maschera si compone nel browser sull'immagine che l'atleta sceglie, e non si carica
   da nessuna parte. È la regola che vale già per la cartolina di oggi, e va tenuta esattamente
@@ -661,7 +660,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
-| **§10** | La maschera con il tonnellaggio | tre colonne: tempo, serie, tonnellaggio. Da decidere: quale colonna cede, e il corpo libero | il tonnellaggio (fatto) | da fare |
+| **§10** | La maschera con il tonnellaggio | resta il disegno della maschera nuova: le colonne sono gia' tempo, serie, tonnellaggio sulla cartolina di oggi | il tonnellaggio (fatto) | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

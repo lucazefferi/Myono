@@ -49,6 +49,13 @@ public class StoryFactsRepository {
      * nothing about the workout — a gym card is time, sets and calories. Nulling it here is what
      * makes that true everywhere, instead of in whichever caller remembers.
      *
+     * <p>Il <b>tonnellaggio</b> è contato qui come le serie, e con lo stesso giro di tabelle:
+     * ripetizioni × carico sulle serie spuntate. {@code reps} è un {@code VARCHAR}, quindi il
+     * filtro {@code ~ '^[0-9]{1,4}$'} tiene fuori «8-10» e «max» — quella serie resta fuori dal
+     * totale invece di far fallire l'intera query. Per un'attività che non è una seduta la
+     * sottoquery non trova righe e risponde zero, che è la stessa cosa che dice una seduta a corpo
+     * libero: nessun chilo sollevato, nessuna colonna.
+     *
      * <p>The <b>calories</b> are read, never recomputed: the estimate is written once when the
      * workout is finished, so the card and the history cannot disagree. A session finished before
      * that estimate existed simply has none, and the card shows two figures instead of three.
@@ -70,7 +77,17 @@ public class StoryFactsRepository {
                      WHERE a.source = 'IN_APP'
                        AND s.user_id = a.user_id
                        AND s.id::text = a.external_id
-                       AND l.completed)::int AS sets_done
+                       AND l.completed)::int AS sets_done,
+                   (SELECT COALESCE(round(SUM(CAST(l.reps AS integer) * l.weight_kg)), 0)
+                      FROM workout_set_logs l
+                      JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
+                      JOIN workout_sessions s ON s.id = n.session_id
+                     WHERE a.source = 'IN_APP'
+                       AND s.user_id = a.user_id
+                       AND s.id::text = a.external_id
+                       AND l.completed
+                       AND l.weight_kg IS NOT NULL
+                       AND l.reps ~ '^[0-9]{1,4}$')::int AS volume_kg
               FROM activities a
              WHERE a.user_id = ?
                AND (a.id = ? OR (a.source = 'IN_APP' AND a.external_id = ?))
@@ -94,7 +111,8 @@ public class StoryFactsRepository {
                 nullableDouble(rs, "avg_pace_s_km"),
                 nullableInt(rs, "avg_hr"),
                 nullableInt(rs, "calories"),
-                nullableInt(rs, "sets_done")),
+                nullableInt(rs, "sets_done"),
+                nullableInt(rs, "volume_kg")),
                 userId, id, id.toString());
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
     }
