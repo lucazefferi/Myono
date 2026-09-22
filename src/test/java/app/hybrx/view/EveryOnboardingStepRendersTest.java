@@ -78,6 +78,22 @@ class EveryOnboardingStepRendersTest {
             assertThat(main)
                     .as(step.id() + ": il guscio della procedura non c'è")
                     .contains("onboarding-card");
+            // La barra in basso non si disegna durante la configurazione: è una strada sola, e
+            // cinque destinazioni in mezzo allo schermo sono un invito ad abbandonarla.
+            assertThat(main)
+                    .as(step.id() + ": la barra in basso non ha niente da fare qui")
+                    .doesNotContain("class=\"bottom-bar\"");
+            if (step == OnboardingStep.SPORTS) {
+                // Il banco passava un modulo vuoto, quindi l'elenco delle discipline non si
+                // disegnava affatto e la prova era verde su una schermata senza niente dentro.
+                // Un banco che non puo' vedere il guasto non e' una conferma.
+                assertThat(main)
+                        .as("le discipline si disegnano, e con loro i campi del livello")
+                        .contains("discipline-pick")
+                        .contains("discipline-level")
+                        .contains("5:15")
+                        .contains("110");
+            }
 
             Files.writeString(OUT.resolve(step.id() + ".html"),
                     withTheStylesheetInline(main));
@@ -186,7 +202,14 @@ class EveryOnboardingStepRendersTest {
         model.put("gymWriteDays", 3);
         model.put("goalTextMax", 500);
         model.put("bodyForm", ProfileForm.from(profile));
-        model.put("goalsForm", new GoalsForm());
+        model.put("goalsForm", GoalsForm.of(List.of(), new java.math.BigDecimal("74"), List.of(
+                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING,
+                        new BigDecimal("35"), 4, null,
+                        new app.hybrx.dto.AthleteDiscipline.Level(6, 315, null, null)),
+                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.STRENGTH,
+                        null, 3, null,
+                        new app.hybrx.dto.AthleteDiscipline.Level(2, null,
+                                new BigDecimal("110"), new BigDecimal("80"))))));
         model.put("sexes", Sex.values());
         model.put("lifestyles", Lifestyle.values());
         model.put("categories", AthleteGoal.Category.values());
@@ -194,6 +217,7 @@ class EveryOnboardingStepRendersTest {
         model.put("chosenPerArea", Map.of());
         model.put("hasProposal", true);
         model.put("healthEnabled", false);
+        model.put("duringSetup", true);
         return model;
     }
 

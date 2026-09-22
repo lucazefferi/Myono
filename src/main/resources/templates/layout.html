@@ -606,8 +606,20 @@
   reaches for mid-session, placed where a thumb naturally lands.
 
   Only for signed-in athletes; the login page has nothing to navigate.
+
+  E NON DURANTE LA CONFIGURAZIONE GUIDATA. Chiesto cosi': "la bar centrale deve apparire solo dopo
+  onboarding, non ha senso ci sia anche durante onboarding". Ha ragione, e non e' solo estetica: le
+  undici schermate dell'iscrizione sono una strada sola, con avanti, indietro e "lo inserisco dopo",
+  e una barra che offre cinque destinazioni in mezzo allo schermo e' un invito ad abbandonarla -
+  proprio mentre si stanno raccogliendo le risposte senza le quali il resto dell'applicazione non
+  puo' dire niente. La configurazione si attraversa, che e' come la si e' voluta: "lo user deve
+  attraversare tutto, al massimo skippa le parti non obbligatorie".
+
+  duringSetup lo mette OnboardingController.render(), ed e' un attributo esplicito e non "esiste la
+  variabile step": un nome generico letto dal guscio e' una condizione che si accende il giorno che
+  una pagina qualunque mette nel modello una variabile chiamata allo stesso modo.
 */-->
-<nav class="bottom-bar" th:if="${#authorization.expression('isAuthenticated()')}">
+<nav class="bottom-bar" th:if="${#authorization.expression('isAuthenticated()') and duringSetup == null}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home}">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

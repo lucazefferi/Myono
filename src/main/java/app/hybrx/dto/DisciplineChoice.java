@@ -44,6 +44,23 @@ public class DisciplineChoice {
      */
     private String sameDayAs;
 
+    /*
+     * Quello che l'atleta dichiara del proprio livello. Tutto facoltativo, e tutto STRINGA tranne
+     * gli anni: "leggibile" e' gia' la validazione - un passo battuto a meta' ("5:") o un
+     * massimale con la virgola non devono trasformare l'invio in un errore di binding che rifiuta
+     * la schermata intera. E' la stessa scelta di PlanSaveForm, per lo stesso motivo.
+     */
+    @Min(value = 0, message = "{validation.yearsTraining.range}")
+    @Max(value = 80, message = "{validation.yearsTraining.range}")
+    private Integer yearsTraining;
+
+    /** Come si scrive un passo: {@code 5:30}. Convertito in secondi qui, mai nel template. */
+    private String pace;
+
+    private String bestSquatKg;
+
+    private String bestBenchKg;
+
     public DisciplineChoice() {
         // Spring instantiates one per indexed field during binding.
     }
@@ -72,7 +89,95 @@ public class DisciplineChoice {
         // runner or a cyclist can add, and dropping it for a gym session is right because there
         // is no distance to drop.
         return new AthleteDiscipline(type, type.isDistanceBased() ? weeklyKm : null, weeklySessions,
-                partner(type));
+                partner(type), level(type));
+    }
+
+    /**
+     * Il livello dichiarato, ripulito e tenuto solo dove vuol dire qualcosa.
+     *
+     * <p>Il passo solo a una disciplina che si misura in chilometri, i massimali solo alla forza:
+     * un massimale di panca appeso al nuoto non e' un dato, e' un campo che qualcuno ha compilato
+     * perche' era li'. Tenerli fuori qui - e non in chi legge - e' quello che rende la regola vera
+     * ovunque invece che in chi se la ricorda.
+     */
+    private AthleteDiscipline.Level level(SportType type) {
+        return new AthleteDiscipline.Level(
+                yearsTraining,
+                type.isDistanceBased() ? paceInSeconds() : null,
+                type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,
+                type == SportType.STRENGTH ? decimal(bestBenchKg, 400) : null);
+    }
+
+    /**
+     * {@code 5:30} in 330, oppure null.
+     *
+     * <p>Illeggibile vuol dire "non l'ha detto", non "e' un errore": un campo facoltativo battuto
+     * a meta' non puo' rifiutare una schermata che l'atleta ha per il resto compilato.
+     */
+    Integer paceInSeconds() {
+        if (pace == null || pace.isBlank()) {
+            return null;
+        }
+        java.util.regex.Matcher written =
+                java.util.regex.Pattern.compile("^\\s*(\\d{1,2})[:.'](\\d{1,2})\\s*$").matcher(pace);
+        if (!written.matches()) {
+            return null;
+        }
+        int seconds = Integer.parseInt(written.group(1)) * 60 + Integer.parseInt(written.group(2));
+        // Gli stessi estremi del vincolo sulla colonna, perche' un valore fuori intervallo non
+        // deve arrivare al database e tornare indietro come un errore che nessuna schermata sa
+        // spiegare: sotto i 2:00 c'e' il record del mondo, sopra i 15:00 si cammina.
+        return seconds >= 120 && seconds <= 900 ? seconds : null;
+    }
+
+    private static BigDecimal decimal(String typed, int most) {
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        try {
+            BigDecimal value = new BigDecimal(typed.trim().replace(',', '.'));
+            return value.signum() >= 0 && value.compareTo(BigDecimal.valueOf(most)) <= 0
+                    ? value.setScale(1, java.math.RoundingMode.HALF_UP) : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
+
+    /** Vero solo per la forza: e' li' che i due massimali vogliono dire qualcosa. */
+    public boolean isMaximalsAsked() {
+        return SportType.normalize(sport) == SportType.STRENGTH;
+    }
+
+    public Integer getYearsTraining() {
+        return yearsTraining;
+    }
+
+    public void setYearsTraining(Integer yearsTraining) {
+        this.yearsTraining = yearsTraining;
+    }
+
+    public String getPace() {
+        return pace;
+    }
+
+    public void setPace(String pace) {
+        this.pace = pace;
+    }
+
+    public String getBestSquatKg() {
+        return bestSquatKg;
+    }
+
+    public void setBestSquatKg(String bestSquatKg) {
+        this.bestSquatKg = bestSquatKg;
+    }
+
+    public String getBestBenchKg() {
+        return bestBenchKg;
+    }
+
+    public void setBestBenchKg(String bestBenchKg) {
+        this.bestBenchKg = bestBenchKg;
     }
 
     /**

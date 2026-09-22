@@ -24,6 +24,12 @@
             <p class="muted" th:text="#{onboarding.sports.intro}">
                 Pick what applies and say how much you are aiming for each week.
             </p>
+            <!--/* Detto una volta sopra all'elenco invece che sotto a ogni campo: dieci
+                 "facoltativo" sono dieci volte la stessa parola, e nessuno la legge dalla
+                 seconda in poi. */-->
+            <p class="muted" th:text="#{onboarding.sports.levelHint}">
+                The rest is optional: how long you have been training, and how fast or strong you are.
+            </p>
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
 
@@ -78,6 +84,63 @@
                                    th:field="*{disciplines[__${i.index}__].weeklyKm}"
                                    th:attr="aria-label=#{field.weeklyKm}">
                             <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
+                        </span>
+
+                        <!--/*
+                          Il livello, dichiarato: da quanto ti alleni, a che passo vai, e per la
+                          forza i due massimali.
+
+                          TUTTO FACOLTATIVO, e non per prudenza. I massimali il giorno
+                          dell'iscrizione non li sa nessuno a memoria, e un campo obbligatorio che
+                          non si sa compilare e' una procedura che si chiude: un livello stimato su
+                          quello che c'e' vale piu' di un iscritto in meno.
+
+                          NIENTE min/max SUL PASSO. E' un campo di testo (5:30) proprio per questo:
+                          una convalida del browser su un formato che si batte a meta' rifiuterebbe
+                          l'INTERO modulo - la validazione e' per modulo e non per campo - e con
+                          dieci campi su questa schermata sarebbe un "avanti" che non fa niente
+                          senza dire perche'. Illeggibile qui vuol dire "non l'ha detto", e lo
+                          decide il server.
+
+                          VISIBILI SEMPRE, non dentro a una piega: un controllo dentro a un
+                          <details> chiuso che il browser vuole segnalare non lo puo' nemmeno
+                          mettere a fuoco, e scrive in console invece che sullo schermo.
+                        */-->
+                        <span class="discipline-level">
+                            <span class="discipline-target">
+                                <!--/* Senza min/max/step, come gli altri tre di questa riga: la
+                                     convalida del browser vale per MODULO, e un campo rifiutato
+                                     mentre la sua disciplina e' chiusa non si puo' nemmeno mettere
+                                     a fuoco per dirlo - scrive in console e il bottone non fa
+                                     niente. Qui decide il server, che lo fa comunque. */-->
+                                <input type="number" inputmode="numeric" maxlength="2"
+                                       th:field="*{disciplines[__${i.index}__].yearsTraining}"
+                                       th:attr="aria-label=#{field.yearsTraining}">
+                                <span class="discipline-unit"
+                                      th:text="#{unit.yearsTraining}">years</span>
+                            </span>
+                            <span class="discipline-target" th:if="${row.distanceBased}">
+                                <input type="text" inputmode="numeric" maxlength="5"
+                                       th:field="*{disciplines[__${i.index}__].pace}"
+                                       th:attr="placeholder=#{field.pace.placeholder},
+                                                aria-label=#{field.pace}">
+                                <span class="discipline-unit"
+                                      th:text="#{unit.perKm}">min / km</span>
+                            </span>
+                            <span class="discipline-target" th:if="${row.maximalsAsked}">
+                                <input type="text" inputmode="decimal" maxlength="5"
+                                       th:field="*{disciplines[__${i.index}__].bestSquatKg}"
+                                       th:attr="aria-label=#{field.bestSquat}">
+                                <span class="discipline-unit"
+                                      th:text="#{unit.squatKg}">kg squat</span>
+                            </span>
+                            <span class="discipline-target" th:if="${row.maximalsAsked}">
+                                <input type="text" inputmode="decimal" maxlength="5"
+                                       th:field="*{disciplines[__${i.index}__].bestBenchKg}"
+                                       th:attr="aria-label=#{field.bestBench}">
+                                <span class="discipline-unit"
+                                      th:text="#{unit.benchKg}">kg bench</span>
+                            </span>
                         </span>
                     </li>
                 </ul>

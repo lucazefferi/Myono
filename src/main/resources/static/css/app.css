@@ -14978,3 +14978,24 @@ button.session-share {
   font-weight: inherit;
   line-height: inherit;
 }
+
+/* ---------- il livello dichiarato, sotto ai bersagli della disciplina ----------
+   Una riga sua che va a capo da sola: su un telefono stretto "anni", "passo" e i due massimali non
+   ci stanno affiancati, e un `wrap` costa meno di una media query che qualcuno dovra' mantenere.
+   Piu' spenta dei bersagli perche' e' facoltativa, e si deve leggere come un'aggiunta. */
+.discipline-level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  opacity: .82;
+}
+.discipline-level .discipline-target { margin: 0; }
+
+/* Il livello si mostra solo per la disciplina spuntata, e lo decide il foglio di stile con :has()
+   invece di uno script: cinque discipline per quattro campi sono venti scatole in colonna, e una
+   schermata che chiede venti numeri e' una schermata che si chiude. I campi restano nel modulo
+   anche da nascosti - display:none si invia lo stesso - e proprio per questo nessuno di loro porta
+   un vincolo del browser: un controllo rifiutato mentre non si vede non si puo' mettere a fuoco
+   per segnalarlo. */
+.discipline:not(:has(.discipline-pick input:checked)) .discipline-level { display: none; }

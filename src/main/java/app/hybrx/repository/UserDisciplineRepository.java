@@ -34,7 +34,8 @@ public class UserDisciplineRepository {
      */
     public List<AthleteDiscipline> findFor(UUID userId) {
         return jdbc.query("""
-                SELECT discipline, weekly_km, weekly_sessions, same_day_as
+                SELECT discipline, weekly_km, weekly_sessions, same_day_as,
+                       years_training, typical_pace_s_km, best_squat_kg, best_bench_kg
                 FROM user_disciplines
                 WHERE user_id = ?
                 """, this::map, userId).stream()
@@ -67,9 +68,13 @@ public class UserDisciplineRepository {
           filtrata sulle discipline che restano.
         */
         Map<SportType, SportType> pairing = new EnumMap<>(SportType.class);
+        Map<SportType, AthleteDiscipline.Level> declared = new EnumMap<>(SportType.class);
         for (AthleteDiscipline stored : findFor(userId)) {
             if (stored.sameDayAs() != null) {
                 pairing.put(stored.sport(), stored.sameDayAs());
+            }
+            if (stored.level().saysAnything()) {
+                declared.put(stored.sport(), stored.level());
             }
         }
         Set<SportType> keeping = disciplines.stream()
@@ -85,13 +90,23 @@ public class UserDisciplineRepository {
             if (partner == null || !keeping.contains(partner) || partner == discipline.sport()) {
                 partner = null;
             }
+            // Stessa ragione dell'abbinamento, e vale la pena dirla due volte: delle tre pagine
+            // che scrivono le discipline solo il primo accesso chiede il livello, quindi senza
+            // questa riga salvare gli obiettivi cancellerebbe in silenzio gli anni, il passo e i
+            // massimali dichiarati altrove.
+            AthleteDiscipline.Level level = discipline.level().saysAnything()
+                    ? discipline.level()
+                    : declared.getOrDefault(discipline.sport(), AthleteDiscipline.Level.NOTHING_DECLARED);
             jdbc.update("""
                     INSERT INTO user_disciplines
-                        (user_id, discipline, weekly_km, weekly_sessions, same_day_as)
-                    VALUES (?, ?, ?, ?, ?)
+                        (user_id, discipline, weekly_km, weekly_sessions, same_day_as,
+                         years_training, typical_pace_s_km, best_squat_kg, best_bench_kg)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, userId, discipline.sport().id(),
                     discipline.weeklyKm(), discipline.weeklySessions(),
-                    partner == null ? null : partner.id());
+                    partner == null ? null : partner.id(),
+                    level.yearsTraining(), level.paceSecondsPerKm(),
+                    level.bestSquatKg(), level.bestBenchKg());
         }
     }
 
@@ -204,6 +219,11 @@ public class UserDisciplineRepository {
                 SportType.normalize(rs.getString("discipline")),
                 rs.getBigDecimal("weekly_km"),
                 rs.getObject("weekly_sessions", Integer.class),
-                partner == null ? null : SportType.normalize(partner));
+                partner == null ? null : SportType.normalize(partner),
+                new AthleteDiscipline.Level(
+                        rs.getObject("years_training", Integer.class),
+                        rs.getObject("typical_pace_s_km", Integer.class),
+                        rs.getBigDecimal("best_squat_kg"),
+                        rs.getBigDecimal("best_bench_kg")));
     }
 }

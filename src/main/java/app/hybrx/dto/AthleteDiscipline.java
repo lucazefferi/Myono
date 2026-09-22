@@ -24,13 +24,62 @@ import java.math.BigDecimal;
  * @param weeklyKm       weekly distance target, for distance sports only
  * @param weeklySessions weekly session target, for the others
  * @param sameDayAs      the discipline this one shares a day with, or null
+ * @param level          what the athlete says about how long they have trained this and how fast
+ *     or strong they are. Never null; {@link Level#NOTHING_DECLARED} when they said nothing.
  */
 public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions,
-        SportType sameDayAs) {
+        SportType sameDayAs, Level level) {
+
+    /**
+     * Quello che l'atleta dichiara di se' in questa disciplina, e nient'altro.
+     *
+     * <p>Un oggetto suo e non quattro campi in piu' sulla riga, per una ragione sola: queste
+     * quattro cose sono <b>dichiarate</b>, e i bersagli settimanali sono <b>concordati</b>. Tenerle
+     * separate e' quello che permette di dire "stimato da quello che hai detto" invece di
+     * confonderle con una misura - che e' la distinzione su cui poggia tutto il livello.
+     *
+     * <p>Tutte facoltative. Un atleta che non sa il proprio massimale il giorno dell'iscrizione non
+     * e' un atleta con un massimale di zero.
+     *
+     * @param yearsTraining    da quanti anni si allena in questa disciplina
+     * @param paceSecondsPerKm il passo che dichiara di tenere, in secondi al chilometro
+     * @param bestSquatKg      massimale di squat, solo per la forza
+     * @param bestBenchKg      massimale di panca piana, solo per la forza
+     */
+    public record Level(Integer yearsTraining, Integer paceSecondsPerKm,
+            BigDecimal bestSquatKg, BigDecimal bestBenchKg) {
+
+        /** Chi non ha risposto. Non e' zero: e' che non lo sappiamo. */
+        public static final Level NOTHING_DECLARED = new Level(null, null, null, null);
+
+        /** Vero quando c'e' almeno una risposta da cui si possa stimare qualcosa. */
+        public boolean saysAnything() {
+            return yearsTraining != null || paceSecondsPerKm != null
+                    || bestSquatKg != null || bestBenchKg != null;
+        }
+
+        /**
+         * Il passo come lo si scrive, {@code 5:30}, o null.
+         *
+         * <p>Qui e non nel template: un'operazione su minuti e secondi scritta in una vista e' un
+         * calcolo che vive nella vista, e questo progetto ha gia' pagato per averne fatti fare uno
+         * al modello.
+         */
+        public String paceAsWritten() {
+            return paceSecondsPerKm == null ? null
+                    : paceSecondsPerKm / 60 + ":" + String.format("%02d", paceSecondsPerKm % 60);
+        }
+    }
 
     /** Without a partner, which is every caller that has nothing to say about pairing. */
     public AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions) {
         this(sport, weeklyKm, weeklySessions, null);
+    }
+
+    /** Senza niente di dichiarato, che e' ogni chiamante che del livello non sa nulla. */
+    public AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions,
+            SportType sameDayAs) {
+        this(sport, weeklyKm, weeklySessions, sameDayAs, Level.NOTHING_DECLARED);
     }
 
     /** True when the athlete set a target at all, in whichever unit fits this sport. */

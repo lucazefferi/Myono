@@ -67,10 +67,22 @@ public class GoalsForm {
                 row.setSelected(true);
                 row.setWeeklyKm(stored.weeklyKm());
                 row.setWeeklySessions(stored.weeklySessions());
+                // Anche il livello torna nel modulo, o riaprire la schermata e salvare lo
+                // cancellerebbe: e' la stessa perdita silenziosa che gli abbinamenti hanno gia'
+                // avuto una volta - nessuna schermata direbbe che e' successo.
+                row.setYearsTraining(stored.level().yearsTraining());
+                row.setPace(stored.level().paceAsWritten());
+                row.setBestSquatKg(text(stored.level().bestSquatKg()));
+                row.setBestBenchKg(text(stored.level().bestBenchKg()));
             }
             form.disciplines.add(row);
         }
         return form;
+    }
+
+    /** Un decimale come lo si batte: senza gli zeri di coda che la colonna porta con se'. */
+    private static String text(BigDecimal value) {
+        return value == null ? null : value.stripTrailingZeros().toPlainString();
     }
 
     /** The disciplines the athlete ticked, ready to store. */

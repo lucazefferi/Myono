@@ -570,6 +570,9 @@ public class OnboardingController {
 
         model.addAttribute("step", step);
         model.addAttribute("stepId", step.id());
+        // Il guscio lo legge per non disegnare la barra in basso: la configurazione e' una strada
+        // sola, e cinque destinazioni in mezzo allo schermo sono un invito ad abbandonarla.
+        model.addAttribute("duringSetup", true);
         var progress = onboarding.progress(userId, step);
         model.addAttribute("progress", progress);
         // The unanswered ones, picked out here rather than with a selection expression in the
