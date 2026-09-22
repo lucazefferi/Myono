@@ -192,7 +192,11 @@ class ARecordOpensInASheetTest {
     void nothingInsideATileWraps() throws IOException {
         String css = read(CSS);
 
-        for (String parte : new String[] { ".record-tile .record-what {", ".record-sub {" }) {
+        // La regola dal PRINCIPIO DI RIGA: ".record-sub {" si trova anche dentro a
+        // ".history-tile .record-sub {", che e' un ritocco della spaziatura e non dice niente sul
+        // ritorno a capo - la prova leggeva quella e andava rossa su un foglio giusto. E' la
+        // trappola del nome dentro a un nome piu' lungo, vista dal lato dei selettori.
+        for (String parte : new String[] { ".record-tile .record-what {", "\n.record-sub {" }) {
             String regola = css.substring(css.indexOf(parte), css.indexOf("}", css.indexOf(parte)));
             assertThat(regola)
                     .as(parte + " sta su una riga sola")

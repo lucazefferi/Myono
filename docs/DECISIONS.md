@@ -15167,3 +15167,59 @@ separazione ora chiede che il modulo stia dentro al `<dialog>` e che il salva si
 check-up; quella sull'apertura automatica chiede le due condizioni giuste e che sia lo script ad
 aprirlo modale. `TheTwoPlusesAreSheetsTest` li rende tutti e due, perché un frammento che non si
 rende lo fa in silenzio dentro alla pagina che lo include.
+
+---
+
+## 2026-09-22 — Lo storico allenamenti prende la tessera, e la targhetta che diceva «??»
+
+*«Le card non rispettano le regole.»* Era vero: lo storico allenamenti era rimasto
+`.plan-card-row` — nome con la sagoma, data sotto, i fatti su una terza riga e tre icone
+nell'angolo in assoluto — cioè l'unica delle quattro voci del gruppo con un disegno suo. Adesso è la
+tessera di tutte le altre.
+
+**Tre cose sono cambiate oltre alla forma.**
+
+- **La penna non c'è più.** Portava dove porta il tocco sulla riga: era un secondo comando per la
+  stessa destinazione, e la regola è che il bersaglio è la tessera intera.
+- **Il tocco apre una pagina, non un foglio**, ed è l'unica differenza con gli altri tre storici:
+  un allenamento ha dentro le serie, i carichi, le note e il commento del coach — una pagina intera,
+  con un indirizzo suo e il tasto indietro. Il foglio serve a modificare una cosa, non a leggerne
+  una.
+- **Nella colonna di destra c'è una cifra sola**: i chilometri dove ci sono, se no le serie fatte su
+  quelle previste (di una seduta di palestra è quello che dice se è stata finita, mentre la durata
+  dice solo quanto si è stati lì dentro), se no la durata. Un allenamento ancora aperto non ha una
+  durata — è il numero che sta salendo mentre lo si guarda — quindi al suo posto c'è lo stato,
+  «IN CORSO», come l'infortunio ancora aperto.
+
+### Tre misure, e ognuna era la stessa regola da una porta nuova
+
+**I comandi sono uno o due**, perché una seduta di palestra si può cancellare e un'attività
+importata no. Senza un contenitore largo uguale su ogni riga, la cifra di quella riga cadeva
+trentaquattro pixel più a sinistra di tutte le altre: **252 contro 296**. È la regola della colonna,
+e questa è la quarta porta da cui rientra.
+
+**Il bollo del record personale alzava la sua riga di due pixel** — 67, **69**, 67, 67 — perché una
+scatola in linea alta quanto la riga si appoggia alla linea di base e sporge sotto. `line-height: 1`
+e `vertical-align: middle`, e il bordo con il fondo se ne vanno: dentro alla riga piccola un bollo
+non può essere un bollo. Resta la corona con la parola accanto, nell'accento — *«mai la coppa da
+sola»*.
+
+**La data era di sedici caratteri e la riga ne tiene undici**, su uno schermo da 360. Quello che
+usciva con i puntini erano i **minuti**, cioè l'unica cosa che distingue due sedute dello stesso
+giorno — che è il caso per cui l'ora c'è. Via l'anno: l'elenco è in ordine di data e si sfoglia una
+pagina per volta, e l'anno si legge aprendo l'allenamento.
+
+### `??SOURCE.HEALTH_CONNECT_IT??`
+
+Sulla carta dell'ultima sessione, al posto della targhetta che dice da dove arriva l'attività, e
+larga il doppio del titolo: ci passava sopra. Le attività importate dal telefono portano
+`HEALTH_CONNECT` o `HEALTHKIT` come sorgente e **nessuna delle due aveva una riga nei pacchetti**.
+
+La chiave si costruisce a runtime dal dato (`#{'source.' + source}`), quindi nessun controllo che
+legga i template può accorgersene, e `UnusedMessageKeyTest` guarda l'altra direzione. La prova nuova
+— `EverySourceHasANameTest` — le sorgenti **se le fa dire dal codice**: le costanti di `Activity`,
+i due provider letti dal `@Pattern` che li valida sul DTO (dal campo e non dal componente del
+record, perché `@Pattern` non dichiara `RECORD_COMPONENT` fra i propri bersagli), e quella di
+Strava. Una terza piattaforma senza la sua riga manda rossa la prova invece di mandare un punto
+interrogativo sullo schermo di qualcuno. E c'è un tetto di venti caratteri: quella targhetta sta
+accanto al titolo, non al posto suo.

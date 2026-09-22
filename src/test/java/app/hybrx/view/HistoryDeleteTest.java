@@ -35,53 +35,58 @@ class HistoryDeleteTest {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 
-    /** The row is marked, so the corner treatment belongs to the history and to nothing else. */
+    /**
+     * La riga dello storico è la tessera di ogni altro storico.
+     *
+     * <p>Era {@code .plan-card-row} con i comandi nell'angolo, in assoluto: l'ultima schermata del
+     * gruppo con un disegno suo — <i>«le card non rispettano le regole»</i>. Adesso è
+     * {@code .record-tile}, come i record, le gare e gli infortuni.
+     */
     @Test
-    @DisplayName("only the history rows are positioned, not every card in the application")
-    void theRuleIsScopedToTheHistory() throws IOException {
+    @DisplayName("la riga dello storico e' la tessera degli altri storici")
+    void theRowIsTheSharedTile() throws IOException {
         assertThat(read(FRAGMENT))
-                .as("plan-card-row is shared with the schedule library, which keeps its own layout")
-                .contains("class=\"plan-card-row history-row\"");
+                .contains("<li class=\"record-tile history-tile\"")
+                .as("il bersaglio e' la tessera intera, e porta alla pagina dell'allenamento")
+                .contains("class=\"record-open\"")
+                .as("e la penna non c'e' piu': portava dove porta il tocco sulla riga")
+                .doesNotContain("icon('edit')");
         assertThat(read(STYLESHEET))
-                .contains(".history-row { position: relative; }")
-                .contains(".history-row .history-delete {");
+                .as("niente piu' angolo assoluto da riservare")
+                .doesNotContain(".history-row {");
     }
 
     /**
-     * The corner, and the room the title needs to stay out of it.
+     * Il titolo non finisce sotto ai comandi, e non perché qualcuno gli ha riservato del padding.
      *
-     * <p>Two halves of one decision: a button in the corner with no padding beside it is a button
-     * with a schedule name printed underneath it.
+     * <p>È la stessa garanzia di prima, ottenuta in un modo che non si può sbagliare: il nome, la
+     * cifra e i comandi sono elementi in fila dentro a un contenitore flex, e il nome cede
+     * ({@code flex: 1 1 0}) invece di passare sotto. Il caso che era costato un giro — la X larga
+     * quanto la carta, disegnata sopra al titolo — qui non è rappresentabile.
      */
     @Test
-    @DisplayName("the button is in the top right and the title is kept clear of it")
-    void theButtonSitsInTheCorner() throws IOException {
+    @DisplayName("il nome cede, e i comandi hanno una larghezza loro")
+    void theNameGivesWayAndTheControlsDoNot() throws IOException {
         String css = read(STYLESHEET);
 
-        assertThat(css)
-                .as("the X keeps a fixed inset from the card edge")
-                .contains("top: 8px;\n  right: 8px;");
-        assertThat(css)
-                .as("room on the card's right, or a long name runs under the button")
-                .contains(".history-row .plan-card-link { padding-right: 60px; }");
-    }
+        int tessera = css.indexOf(".record-tile {");
+        assertThat(css.substring(tessera, css.indexOf('}', tessera)))
+                .as("una riga sola, in fila")
+                .contains("display: flex")
+                .contains("align-items: center");
 
-    /**
-     * The size is stated rather than left to shrink-to-fit.
-     *
-     * <p>This is the one that cost a round of debugging: absolutely positioned, the form should hug
-     * its 44px button, and it came out as wide as the card — so the × was drawn over the title while
-     * "position: absolute; right: 2px" was true and looked correct in review. Two numbers cannot be
-     * argued with.
-     */
-    @Test
-    @DisplayName("the button's box is 44px by 44px, said out loud")
-    void theBoxIsGivenASize() throws IOException {
-        String css = read(STYLESHEET);
-        int start = css.indexOf(".history-row .history-delete {");
-        String rule = css.substring(start, css.indexOf('}', start));
+        int apre = css.indexOf(".record-tile > .record-open {");
+        assertThat(css.substring(apre, css.indexOf('}', apre)))
+                .as("il nome cede: con la base `auto` sarebbe il contenuto a decidere la larghezza")
+                .contains("flex: 1 1 0")
+                .contains("min-width: 0");
 
-        assertThat(rule).contains("width: 44px").contains("height: 44px");
+        int orb = css.indexOf(".record-tile .orb-x {");
+        assertThat(css.substring(orb, css.indexOf('}', orb)))
+                .as("e il comando ha una misura detta, non lasciata al contenuto: e' cio' che"
+                        + " manteneva la X fuori dal titolo quando l'angolo era assoluto")
+                .contains("width: 34px")
+                .contains("height: 30px");
     }
 
     /**

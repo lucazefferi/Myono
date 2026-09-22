@@ -26,127 +26,157 @@
       facts, and whether it can be deleted here - and shares everything else. The alternative,
       two loops one after the other, would put this week's runs below last month's gym sessions.
     */-->
-    <ul class="plan-cards" th:unless="${#lists.isEmpty(workouts)}">
-        <li th:each="workout : ${workouts}" class="plan-card-row history-row">
-            <a class="plan-card-link" th:href="@{${workout.href()}}">
-                <span class="plan-card-head">
-                    <span class="plan-card-name">
-                        <!--/* La sagoma della disciplina, la stessa che si vede dove le
-                             discipline si scelgono: quale sia lo dice la riga, perche' e' una
-                             regola sui dati - "fagli mettere queste icone nello storico". Accesa
-                             nel colore della disciplina, che e' il terzo strato dopo la sagoma e
-                             la parola: "devono essere colorate". */-->
-                        <span class="sport-ink" th:attr="data-sport=${workout.sportSuffix()}">
-                            <th:block th:replace="~{fragments/icons :: icon(${workout.iconName()})}"></th:block>
-                        </span>
-                        <!--/* The athlete's own title for the activity when they gave it one, and
-                             the sport's name when they did not. Lower-cased for the key, because
-                             the column stores RUNNING and the bundle is keyed sport.running. */-->
-                        <span th:text="${workout.label()}
-                                       ?: #{'sport.' + ${#strings.toLowerCase(workout.sport())}}">Push Day</span>
-                    </span>
-                    <span class="plan-card-count"
-                          th:text="${when.format(workout.when(), 'dd/MM/yyyy HH:mm')}">01/01/2026 18:30</span>
-                </span>
-                <!--/*
-                  The athlete's fastest time at a classic distance, marked where they will meet it -
-                  in the list of everything they have done. The distance is named, because "record"
-                  without one raises the question it is meant to answer.
+    <ul class="record-list" th:unless="${#lists.isEmpty(workouts)}">
+        <li class="record-tile history-tile" th:each="workout : ${workouts}">
 
-                  It appears only from the second attempt at a distance onwards: with one 10 km run in
-                  the account that run is trivially the best, and a badge on it would mean nothing. The
-                  crown carries the word beside it rather than standing alone, so nothing here depends
-                  on recognising an icon.
+            <!--/*
+              La tessera dello storico: la stessa di record, gare e infortuni - nome su una riga,
+              la data sotto a sinistra, un numero a destra, i comandi in fondo. "Le card non
+              rispettano le regole": erano tre righe e tre icone nell'angolo, cioe' l'ultima
+              schermata del gruppo con un disegno suo.
+
+              QUI IL TOCCO APRE UNA PAGINA e non un foglio, ed e' l'unica differenza: un
+              allenamento ha dentro le serie, i carichi, le note e il commento del coach - una
+              pagina intera, con un indirizzo suo e il tasto indietro. Il foglio serve a
+              modificare una cosa, non a leggerne una.
+
+              LA PENNA NON C'E' PIU': portava dove porta il tocco sulla riga, cioe' era un secondo
+              comando per la stessa destinazione - e la regola e' che il bersaglio e' la tessera
+              intera.
+            */-->
+            <a class="record-open" th:href="@{${workout.href()}}">
+                <!--/* La sagoma della disciplina, la stessa che si vede dove le discipline si
+                     scelgono: quale sia lo dice la riga, perche' e' una regola sui dati - "fagli
+                     mettere queste icone nello storico". Accesa nel colore della disciplina, che e'
+                     il terzo strato dopo la sagoma e la parola: "devono essere colorate". */-->
+                <span class="history-tile-ico sport-ink"
+                      th:attr="data-sport=${workout.sportSuffix()}">
+                    <th:block th:replace="~{fragments/icons :: icon(${workout.iconName()})}"></th:block>
+                </span>
+
+                <span class="record-head">
+                    <!--/* The athlete's own title for the activity when they gave it one, and the
+                         sport's name when they did not. Lower-cased for the key, because the column
+                         stores RUNNING and the bundle is keyed sport.running. */-->
+                    <span class="record-what"
+                          th:text="${workout.label()}
+                                   ?: #{'sport.' + ${#strings.toLowerCase(workout.sport())}}">Push Day</span>
+
+                    <!--/*
+                      Quando, e la cifra che non sta a destra.
+
+                      UNA RIGA SOLA, come su ogni altra tessera: sotto al nome ci sta quello, e una
+                      riga che ne occupa due fa una tessera piu' alta delle altre. Il record
+                      personale sta qui e non e' piu' un bollo con il bordo: un bollo alza la riga,
+                      e alzarla su UNA tessera e' esattamente lo scalino che la regola vieta. Resta
+                      la corona con la parola accanto - "mai la coppa da sola" - nel colore
+                      dell'accento.
+                    */-->
+                    <span class="record-sub">
+                        <span class="history-pb" th:if="${workout.isPersonalBest()}"
+                              th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
+                            <span th:replace="~{fragments/icons :: icon('record')}"></span>
+                            <span th:text="#{'pb.' + ${workout.personalBest()}}">10K</span>
+                        </span>
+                        <!--/* Il giorno e l'ora, senza l'anno. "22/09/2026 19:07" sono sedici
+                             caratteri e su uno schermo da 360 la riga ne tiene undici: misurato, e
+                             quello che usciva con i puntini erano i MINUTI - cioe' l'unica cosa
+                             che distingue due sedute dello stesso giorno, che e' il caso per cui
+                             l'ora c'e'. L'anno si legge aprendo l'allenamento; qui l'elenco e' in
+                             ordine di data e si sfoglia una pagina per volta. */-->
+                        <span th:text="${when.format(workout.when(), 'dd/MM HH:mm')}">01/01 18:30</span>
+                    </span>
+                </span>
+
+                <!--/*
+                  A destra la cifra della riga: i chilometri dove ci sono, se no la durata. Una
+                  sola, e sempre nello stesso posto, perche' e' la colonna che deve incolonnarsi.
+
+                  UN ALLENAMENTO APERTO NON HA UNA DURATA - e' il numero che sta salendo mentre lo
+                  si guarda - quindi al suo posto c'e' lo stato, che e' cio' che quella riga ha da
+                  dire. E' la stessa scelta dell'infortunio ancora aperto.
                 */-->
-                <span class="history-pb" th:if="${workout.isPersonalBest()}"
-                      th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
-                    <span th:replace="~{fragments/icons :: icon('record')}"></span>
-                    <span th:text="#{'pb.' + ${workout.personalBest()}}">10K</span>
-                </span>
-                <span class="history-facts">
-                    <!--/* Gym: sets. Everything else: distance and duration, which is what the row
-                         has. Neither kind gets a placeholder for a figure it cannot have. */-->
-                    <span class="history-fact" th:if="${workout.isGym() and workout.setsTotal() != null}"
-                          th:text="#{plan.setsDone(${workout.setsDone()}, ${workout.setsTotal()})}">3 / 12</span>
-                    <span class="history-fact" th:if="${workout.distanceKm() != null}"
+                <th:block th:unless="${workout.inProgress()}">
+                    <span class="record-time" th:if="${workout.distanceKm() != null}"
                           th:text="${#numbers.formatDecimal(workout.distanceKm(), 1, 1)} + ' km'">8,0 km</span>
-                    <span class="history-fact" th:if="${workout.durationMin() != null}"
+                    <!--/* Di una seduta di palestra la cifra sono le serie: la durata dice quanto
+                         si e' stati li' dentro, le serie dicono se e' stata finita. Senza la
+                         parola, che in quella colonna non ci sta - la riga qui sotto e la pagina
+                         che si apre toccando dicono di cosa si parla. */-->
+                    <span class="record-time"
+                          th:if="${workout.distanceKm() == null
+                                   and workout.isGym() and workout.setsTotal() != null}"
+                          th:text="${workout.setsDone()} + ' / ' + ${workout.setsTotal()}">4 / 26</span>
+                    <span class="record-time"
+                          th:if="${workout.distanceKm() == null and workout.durationMin() != null
+                                   and !(workout.isGym() and workout.setsTotal() != null)}"
                           th:text="${workout.durationMin()} + ' min'">44 min</span>
-                    <span class="history-open" th:if="${workout.inProgress()}"
-                          th:text="#{history.inProgress}">In progress</span>
-                </span>
+                </th:block>
+                <span class="record-state history-open" th:if="${workout.inProgress()}"
+                      th:text="#{history.inProgress}">In progress</span>
             </a>
 
             <!--/*
-              I comandi della riga, nell'angolo in alto a destra della carta.
+              I comandi della riga, accanto alla cifra e fuori dal collegamento: un modulo dentro a
+              un'ancora non e' markup valido, e due elementi posizionati nello stesso angolo
+              finiscono uno sopra l'altro - il difetto che l'angolo assoluto e' costato una volta.
+              In fila, non si sovrappongono per costruzione.
 
-              In un contenitore e non piazzati uno per uno: sono uno o due a seconda della riga -
-              una seduta di palestra si puo' eliminare, un'attivita' importata no - e due elementi
-              posizionati in assoluto sullo stesso angolo finirebbero uno sopra l'altro il giorno
-              che ci sono tutti e due. Il contenitore e' l'unica cosa posizionata; dentro stanno
-              in fila.
-
-              Restano fratelli del link e non figli, perche' un form dentro un'ancora non e' markup
-              valido, e il link tiene spazio a destra perche' un titolo lungo non ci finisca sotto.
+              IN UN CONTENITORE LARGO UGUALE SU OGNI RIGA, e non due elementi affiancati: una seduta
+              di palestra ha due comandi e un'attivita' importata uno solo, quindi senza il
+              contenitore la cifra di QUELLA riga cade trentaquattro pixel piu' a sinistra di tutte
+              le altre. Misurato: 252 contro 296. E' la regola della colonna, che qui si e'
+              ripresentata da una porta nuova.
             */-->
             <div class="history-tools">
-                <!--/*
-                  La cartolina da condividere, la stessa che si apre dalla carta dell'ultima
-                  sessione. L'indirizzo e' lo stesso e l'id qui e' un altro: una seduta di palestra
-                  ha due nomi - la sua riga in workout_sessions e la riga compagna in activities che
-                  la fa contare nel volume settimanale - e la carta conosce il secondo mentre questa
-                  riga conosce il primo. La query li accetta tutti e due e risolve lei la compagna,
-                  cosi' non c'e' nessun posto che debba sapere a quale tabella appartiene un id.
+            <!--/*
+              La cartolina da condividere, la stessa che si apre dalla carta dell'ultima sessione.
+              L'indirizzo e' lo stesso e l'id qui e' un altro: una seduta di palestra ha due nomi -
+              la sua riga in workout_sessions e la riga compagna in activities che la fa contare nel
+              volume settimanale - e la carta conosce il secondo mentre questa riga conosce il primo.
+              La query li accetta tutti e due e risolve lei la compagna, cosi' non c'e' nessun posto
+              che debba sapere a quale tabella appartiene un id.
 
-                  Solo dove c'e' qualcosa da scriverci sopra: un allenamento ancora aperto non ha
-                  una durata - e' il numero che sta salendo mentre lo si guarda - e una riga senza
-                  ne' distanza ne' durata darebbe una cartolina con la sola cornice.
+              Solo dove c'e' qualcosa da scriverci sopra: un allenamento ancora aperto non ha una
+              durata, e una riga senza ne' distanza ne' durata darebbe una cartolina con la sola
+              cornice.
 
-                  Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo
-                  alla pagina: venti righe con dentro venti tele sarebbero venti volte quel markup
-                  per l'unica che forse verra' aperta.
-                */-->
-                <th:block th:if="${!workout.inProgress()
-                                  and (workout.durationMin() != null or workout.distanceKm() != null)}">
-                    <button class="rbtn orb-x history-share" type="button"
-                            th:hx-get="@{'/story/' + ${workout.id()}}"
-                            hx-target="#story-slot" hx-swap="innerHTML"
-                            th:attr="aria-label=#{story.share}">
-                        <span th:replace="~{fragments/icons :: icon('share')}"></span>
-                    </button>
-                </th:block>
+              Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo alla
+              pagina: venti righe con dentro venti tele sarebbero venti volte quel markup per
+              l'unica che forse verra' aperta.
+            */-->
+            <th:block th:if="${!workout.inProgress()
+                              and (workout.durationMin() != null or workout.distanceKm() != null)}">
+                <button class="rbtn orb-x history-share" type="button"
+                        th:hx-get="@{'/story/' + ${workout.id()}}"
+                        hx-target="#story-slot" hx-swap="innerHTML"
+                        th:attr="aria-label=#{story.share}">
+                    <span th:replace="~{fragments/icons :: icon('share')}"></span>
+                </button>
+            </th:block>
 
-                <!--/* La penna: apre l'allenamento, che e' dove lo si corregge. "Stesse logiche di
-                     penna X e + anche in storico allenamenti." E' la stessa destinazione del tocco
-                     sulla riga, detta con un segno: il tocco sulla riga non lo dichiara da nessuna
-                     parte, e una riga che si apre senza dirlo e' un comando che va scoperto. */-->
-                <a class="rbtn orb-x" th:href="@{${workout.href()}}"
-                   th:attr="aria-label=#{history.edit}">
-                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-                </a>
+            <!--/*
+              Removing a workout started by mistake, or a schedule pressed twice. Destructive and
+              irreversible, so data-confirm says what goes with it: the sets, the notes and the
+              coach's analysis, not just the row.
 
-                <!--/*
-                  Removing a workout started by mistake, or a schedule pressed twice. Destructive and
-                  irreversible, so data-confirm says what goes with it: the sets, the notes and the
-                  coach's analysis, not just the row.
+              Gym sessions only. An imported activity is deleted where it was imported - deleting it
+              here would leave the import job that produced it pointing at nothing, and the next sync
+              would bring it straight back.
 
-                  Gym sessions only. An imported activity is deleted where it was imported - deleting
-                  it here would leave the import job that produced it pointing at nothing, and the next
-                  sync would bring it straight back.
-
-                  The page number rides along so the swap comes back showing the page the athlete was
-                  reading rather than the first one.
-                */-->
-                <form class="history-delete" th:if="${workout.isGym()}"
-                      th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
-                      th:attr="data-confirm=#{history.deleteConfirm}"
-                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
-                      hx-target="#workout-history" hx-swap="outerHTML">
-                    <button class="rbtn delete-x orb-x" type="submit"
-                            th:attr="aria-label=#{history.delete}">
-                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                    </button>
-                </form>
+              The page number rides along so the swap comes back showing the page the athlete was
+              reading rather than the first one.
+            */-->
+            <form class="history-delete" th:if="${workout.isGym()}"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
+                  th:attr="data-confirm=#{history.deleteConfirm}"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
+                  hx-target="#workout-history" hx-swap="outerHTML">
+                <button class="rbtn delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{history.delete}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </form>
             </div>
         </li>
     </ul>

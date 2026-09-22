@@ -1990,6 +1990,16 @@ modifica di dipendenza+config, non di codice.
 > salvataggio (le cifre dell'attività, l'offerta del programma) resta fuori dal foglio; il foglio si
 > riapre da sé solo su un invio rifiutato o arrivando con `?aggiungi`.
 
+> **[v2.9] (2026-09-22)** **Anche lo storico allenamenti è fatto di tessere.** Le righe
+> `.plan-card-*` con i comandi nell'angolo sono diventate la tessera degli altri storici: sagoma
+> della disciplina, nome, data e ora sotto, una cifra a destra (km, serie fatte su previste, o la
+> durata; «IN CORSO» su un allenamento aperto) e i due comandi — condividi ed elimina — in un
+> contenitore largo uguale su ogni riga. La penna non c'è più: portava dove porta il tocco sulla
+> riga. Toccare una riga apre l'allenamento, che resta una pagina e non un foglio.
+>
+> Le attività importate dal telefono hanno una targhetta: `source.healthkit` e
+> `source.health_connect` non esistevano e a schermo usciva `??SOURCE.HEALTH_CONNECT_IT??`.
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno

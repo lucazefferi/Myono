@@ -43,7 +43,8 @@ class FigureStyleTest {
         String group = css.substring(rule, css.indexOf('}', rule));
 
         assertThat(group).contains("font-variant-numeric: tabular-nums");
-        for (String figure : new String[] {"history-fact", "plan-card-count", "tile-value",
+        for (String figure : new String[] {"record-time", "record-sub", "plan-card-count",
+                "tile-value",
                 "volume-value", "planned-figure", "nutrition-kcal-value", "macro-amount"}) {
             assertThat(group).as("%s is a figure", figure).contains("." + figure);
         }

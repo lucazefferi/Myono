@@ -104,14 +104,20 @@ class TheDisciplineWearsItsColourTest {
     @Test
     @DisplayName("storico e carta dell'ultima sessione accendono l'icona allo stesso modo")
     void bothScreensLightTheIcon() throws IOException {
+        // Il nome DENTRO all'attributo e con uno spazio qualunque prima di th:attr: l'involucro
+        // dello storico ha preso una seconda classe (la sagoma in testa alla tessera) e il template
+        // va a capo dove ci sta. Un attributo confrontato intero va rosso su un markup giusto - e'
+        // la trappola scritta in CLAUDE.md, e questa e' la terza volta che morde.
         assertThat(senzaCommenti(STORICO))
                 .as("lo storico")
-                .contains("class=\"sport-ink\" th:attr=\"data-sport=${workout.sportSuffix()}\"")
+                .containsPattern("class=\"[^\"]*\\bsport-ink\\b[^\"]*\"\\s+"
+                        + "th:attr=\"data-sport=\\$\\{workout\\.sportSuffix\\(\\)\\}")
                 .contains("icon(${workout.iconName()})");
 
         assertThat(senzaCommenti(ULTIMA))
                 .as("la carta dell'ultima sessione")
-                .contains("class=\"sport-ink\" th:attr=\"data-sport=${block.sportSuffix()}\"")
+                .containsPattern("class=\"[^\"]*\\bsport-ink\\b[^\"]*\"\\s+"
+                        + "th:attr=\"data-sport=\\$\\{block\\.sportSuffix\\(\\)\\}")
                 .contains("icon(${block.iconName()})");
     }
 
@@ -127,8 +133,10 @@ class TheDisciplineWearsItsColourTest {
     void theWrapperSurvivesTheInclusion() throws IOException {
         for (Path pagina : java.util.List.of(STORICO, ULTIMA)) {
             String markup = senzaCommenti(pagina);
-            int apre = markup.indexOf("class=\"sport-ink\"");
-            assertThat(apre).as(pagina + " ha l'involucro").isGreaterThan(0);
+            var dove = java.util.regex.Pattern
+                    .compile("class=\"[^\"]*\\bsport-ink\\b").matcher(markup);
+            assertThat(dove.find()).as(pagina + " ha l'involucro").isTrue();
+            int apre = dove.start();
             assertThat(markup.substring(apre, markup.indexOf("</span>", apre)))
                     .as(pagina + ": il frammento arriva dentro l'involucro, non al suo posto")
                     .contains("<th:block th:replace=");

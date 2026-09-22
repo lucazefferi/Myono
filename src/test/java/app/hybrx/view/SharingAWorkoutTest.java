@@ -234,33 +234,43 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * <b>I due comandi della riga stanno nello stesso contenitore, ed è il contenitore a essere
-     * posizionato.</b> La X si piazzava da sola nell'angolo quando era l'unica; due elementi in
-     * assoluto sullo stesso angolo finiscono uno sopra l'altro, e lo si scopre soltanto su una riga
-     * di palestra — l'unica che ha tutti e due.
+     * <b>I due comandi della riga stanno in fila, e non si sovrappongono per costruzione.</b>
+     *
+     * <p>Erano nell'angolo, posizionati in assoluto: la X si piazzava da sola quando era l'unica, e
+     * due elementi in assoluto sullo stesso angolo finiscono uno sopra l'altro — lo si scopre
+     * soltanto su una riga di palestra, l'unica che ha tutti e due.
+     *
+     * <p>Adesso la riga è la tessera di tutti gli storici, e i comandi sono <b>fratelli del
+     * collegamento</b> dentro a un contenitore flex: non c'è niente da posizionare, quindi non c'è
+     * niente che possa sovrapporsi. Il titolo non ci finisce sotto per la stessa ragione — non
+     * perché qualcuno gli ha riservato sessanta pixel di padding.
      */
     @Test
-    @DisplayName("i comandi della riga stanno in fila, non uno sopra l'altro")
+    @DisplayName("i comandi della riga stanno in fila, fuori dal collegamento")
     void theRowControlsSitSideBySide() throws IOException {
         String markup = withoutComments(read(STORICO));
         String css = read(Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
 
-        int tools = markup.indexOf("<div class=\"history-tools\">");
-        assertThat(tools).as("il contenitore dei comandi").isGreaterThan(0);
-        String dentro = markup.substring(tools,
-                markup.indexOf("</div>", markup.indexOf("</form>", tools)));
-        assertThat(dentro).contains("history-share").contains("history-delete");
+        int tessera = markup.indexOf("<li class=\"record-tile history-tile\"");
+        int collegamento = markup.indexOf("</a>", tessera);
+        assertThat(tessera).as("la tessera dello storico").isGreaterThan(0);
 
-        int regola = css.indexOf(".history-row .history-tools {");
+        String comandi = markup.substring(collegamento, markup.indexOf("</li>", collegamento));
+        assertThat(comandi)
+                .as("tutti e due FUORI dal collegamento: un modulo dentro a un'ancora non e'"
+                        + " markup valido")
+                .contains("history-share")
+                .contains("history-delete");
+
+        int regola = css.indexOf(".record-tile {");
         assertThat(regola).isGreaterThan(0);
         assertThat(css.substring(regola, css.indexOf('}', regola)))
-                .contains("position: absolute")
                 .as("in fila: e' questo che impedisce la sovrapposizione")
                 .contains("display: flex");
-        assertThat(css.substring(css.indexOf(".history-row .history-delete {"),
-                css.indexOf('}', css.indexOf(".history-row .history-delete {"))))
-                .as("la X non si posiziona piu' da sola")
+        int quellaCheCancella = css.indexOf(".history-delete {");
+        assertThat(css.substring(quellaCheCancella, css.indexOf('}', quellaCheCancella)))
+                .as("e niente si posiziona piu' da solo")
                 .doesNotContain("position: absolute");
     }
 

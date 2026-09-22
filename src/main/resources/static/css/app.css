@@ -1136,7 +1136,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   Only figures. Body text keeps proportional numerals, where they read better inside a sentence.
 */
 .gauge-score,
-.history-fact,
+.record-sub,
+.record-time,
 .macro-amount,
 .metric-value,
 .nutrition-history-kcal,
@@ -2309,31 +2310,12 @@ input[type="file"] {
   }
 }
 
-/* ---------- workout history ----------
-   Reuses .plan-cards: a logged workout reads like a schedule card with facts under it. */
-.history-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-.history-fact {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-/* An unfinished workout is a normal thing to see in a list, not an error - so it is
-   marked, in the accent colour, rather than hidden or flagged red. */
-.history-open {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
+
+/* ---------- workout history ---------- */
+/* Un allenamento non finito e' una cosa normale da vedere in un elenco, non un errore: sta nella
+   colonna dello stato - dove sulle altre righe c'e' la cifra - e nell'accento invece che in rosso.
+   Un allenamento aperto non ha una durata: e' il numero che sta salendo mentre lo si guarda. */
+.history-open { color: var(--accent-text); }
 .history-pager {
   display: flex;
   align-items: center;
@@ -7871,7 +7853,17 @@ input, select, textarea { color-scheme: inherit; }
   Absolutely positioned rather than moved into the card, because the card is a link and a form inside
   an anchor is not valid markup. The link gets room on its right so a long title never runs under it.
 */
-.history-delete { flex: 0 0 auto; margin: 0; align-self: center; }
+.history-delete { flex: 0 0 auto; margin: 0; display: flex; align-items: center; }
+/* La sagoma della disciplina, in testa alla tessera: larghezza sua come tutto quello che sta in
+   colonna, e display:block sul segno - un <svg> in linea si siede sulla linea di base e si porta
+   dietro lo spazio delle pance che non ci sono. */
+.history-tile-ico {
+  flex: 0 0 22px;
+  display: inline-grid;
+  place-items: center;
+}
+.history-tile-ico .ico { display: block; width: 20px; height: 20px; }
+
 /*
   ---------- a record, marked ----------
 
@@ -7899,28 +7891,41 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: 1.1px;
 }
 .history-pb .ico { width: 14px; height: 14px; }
+/* Dentro alla riga sotto al nome il bollo non puo' essere un bollo: un bordo e un fondo alzano
+   quella riga, e alzarla su UNA tessera vuol dire una tessera piu' alta delle altre - lo scalino
+   che la regola vieta. Resta la corona con la parola accanto, nell'accento: "mai la coppa da
+   sola". */
+.record-sub .history-pb {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 3px;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: var(--accent-text);
+}
+.record-sub .history-pb .ico { display: block; width: 12px; height: 12px; }
+/* `line-height: 1` e `vertical-align: middle`, e sono la differenza fra tessere alte uguale e no:
+   una scatola in linea alta quanto la riga si appoggia alla linea di base e sporge sotto, quindi la
+   riga cresce di due pixel - su UNA tessera, quella con il record. Misurato: 67, 69, 67, 67. */
+.record-sub .history-pb { line-height: 1; vertical-align: middle; }
 
-.history-row { position: relative; }
-/* I comandi della riga stanno in fila nell'angolo, e il contenitore e' l'unica cosa posizionata.
-   La X si piazzava da sola quando era l'unica; con due elementi in assoluto sullo stesso angolo il
-   secondo finisce sopra il primo, e non lo si scopre leggendo il foglio - lo si scopre su una riga
-   di palestra, l'unica che ha tutti e due. */
-.history-row .history-tools {
-  position: absolute;
-  /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
-     focus outline finish before the card edge instead of painting across it. */
-  top: 8px;
-  right: 8px;
+/* La data dello storico e' la riga piccola piu' lunga dell'applicazione - giorno e ora, undici
+   caratteri - e su uno schermo da 360 arrivava con i puntini addosso ai minuti. Sei pixel di
+   spaziatura in meno su undici caratteri bastano: misurato, e li' si ferma. */
+.history-tile .record-sub { letter-spacing: .8px; }
+
+/* I due comandi della riga, in un contenitore largo uguale su ogni riga: una seduta di palestra ne
+   ha due e un'attivita' importata uno solo, e senza questo la cifra di quella riga cade dove le
+   altre hanno il bianco. 34 pixel l'uno, come ogni X di questa applicazione. */
+.history-tools {
+  flex: 0 0 68px;
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: flex-end;
 }
-.history-row .history-delete {
-  /* The size is stated, not shrink-wrapped. It once came out as wide as the card, putting the ×
-     over the title. Two numbers cost nothing and cannot be argued with. */
-  width: 44px;
-  height: 44px;
-}
+
 /* Un <svg> in linea si siede sulla linea di base, e la riga tiene sotto di lui lo spazio per le
    pance delle lettere che non ci sono: il segno risulta alto nella sua cella. display:block toglie
    la riga - e' la trappola scritta in CLAUDE.md. */
@@ -7929,11 +7934,6 @@ input, select, textarea { color-scheme: inherit; }
    L'icona usciva nell'inchiostro della pagina. Adesso lo decide una regola sola, dopo l'orb-x:
    cerca «l'icona condividi e' sempre colorata». */
 .history-share .ico { display: block; width: 20px; height: 20px; }
-/* Lo spazio a destra del link dipende da quanti comandi ci sono: una seduta di palestra ne ha due,
-   un'attivita' importata uno solo, e sessanta pixel su una riga che ne usa quarantaquattro sono un
-   titolo troncato per niente. */
-.history-row .plan-card-link { padding-right: 60px; }
-.history-row:has(.history-delete):has(.history-share) .plan-card-link { padding-right: 104px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
