@@ -561,11 +561,55 @@ metà) costano poco e sono la parte che si vede.
 
 ---
 
-## 9. Promemoria — tutto quello che resta, in una tabella
+## 9. L'andamento del carico non vede la seduta che stai facendo
+
+**Stato:** domanda del 22/09 — *«il trend è in tempo reale o devo chiudere la scheda per farlo
+entrare nel pool?»* — e la risposta è la seconda. Messo in lista, non avviato.
+
+**Com'è oggi.** Le due query dell'andamento (`WorkoutSessionRepository.loadTrendOfPlan` e
+`loadHistoryOfExercise`) hanno `AND s.finishedAt IS NOT NULL`: la seduta aperta è fuori dal pool
+qualunque cosa si spunti o si scriva. Premendo «termina allenamento» entra subito — nessuna cache,
+il foglio arriva con un `hx-get` a ogni apertura — ma non un minuto prima.
+
+**Perché cambiarlo.** Il confronto con la volta scorsa serve **mentre si è sotto il bilanciere**
+(«l'altra volta 60, oggi?»), ed è esattamente lì che il foglio risponde ignorando le due serie
+appena spuntate. Chi apre l'andamento durante la seduta non sta guardando uno storico: sta
+decidendo il carico della serie dopo.
+
+**Cosa sarebbe.** La seduta in corso compare come **ultimo punto, marcato come in corso** — non
+confuso con i giorni finiti — e si aggiorna alla spunta. Il foglio è già dentro a `#trend-slot`
+fuori da ogni bersaglio di scambio, quindi il pezzo da decidere non è il markup.
+
+**Le tre cose da decidere prima di scriverlo**, e sono la ragione per cui la voce sta qui:
+
+- **Cosa fare di una seduta abbandonata a metà.** Oggi non sporca niente proprio perché non ha
+  `finished_at`: chi apre il tracker, spunta una serie e chiude l'applicazione lascia una riga che
+  il pool non vede. Includere le sedute aperte vuol dire decidere quando una seduta aperta smette
+  di essere «in corso» — e un massimale preso da una seduta mai finita è un massimale che l'atleta
+  non riconosce.
+- **Quanti posti leggono lo stesso pool.** `finishedAt IS NOT NULL` non è solo nel foglio: il
+  verdetto di fine seduta, il suggerimento di aumento e quello che finisce nel prompt del coach
+  leggono le stesse serie. Un punto «in corso» che entrasse anche lì farebbe dire al coach cosa hai
+  sollevato in un allenamento che stai ancora facendo. **Va deciso dove vale e dove no**, non
+  cambiato in un posto solo.
+- **Il punto in corso si vede come diverso, o è peggio di non averlo.** Un giorno che cambia valore
+  a ogni spunta, disegnato come gli altri, si legge come un dato sbagliato — è la stessa forma del
+  calendario che diceva «oggi ho corso, perché l'icona è cancellata?».
+
+**Cosa NON va fatto:** togliere il filtro e basta. È una riga in due query, ed è anche il motivo
+per cui oggi nessuna schermata mostra numeri che cambiano sotto gli occhi.
+
+**Se non si fa.** Chi vuole sapere quanto ha caricato la volta scorsa ce l'ha (il pool precedente è
+giusto); quello che non ha è il confronto con quello che sta facendo adesso, e continuerà a
+ricavarlo scorrendo le proprie serie sulla pagina.
+
+---
+
+## 10. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le due voci nuove del 22/09 sono la §7 e la §8.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le tre voci nuove del 22/09 sono la §7, la §8 e la §9.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -579,14 +623,15 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
+| **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
 | | Voce | Perché è ferma | Si sblocca quando |
 |---|---|---|---|
-| **9.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
-| **9.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **9.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §9.3 |
+| **10.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
+| **10.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **10.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §10.3 |
 
 ### Le due voci ferme, per esteso
 
@@ -597,7 +642,7 @@ qualcuno riapre il file.
 Nessuna delle due va aperta come sessione finché la sua condizione non cambia. **Una sessione che
 finisce in "non si può" costa quanto una che consegna.**
 
-### 7.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
+### 10.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
 
 **Cosa sarebbe.** Le maschere da condividere esistono; l'aggiunta è un miglioramento
 dell'immagine fatto dal modello, offerto come funzione Pro.
@@ -615,7 +660,7 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
 
-### 7.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
+### 10.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
 
 **Stato:** lacuna trovata il 22/09 scrivendo la regola di retention in `CLAUDE.md`. Non è un difetto
 e non è urgente: è una decisione che costa soldi in un verso e dati nell'altro, e non è mia.
@@ -654,7 +699,7 @@ schermata» non vuol dire «non ci si appoggia nessuno».
 **Se non si decide.** Il volume cresce senza che niente lo dica, finché non lo dice la fattura o un
 deploy che non parte per disco pieno.
 
-### 7.2 Mappa del percorso GPS — *rimandata di un trimestre*
+### 10.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
 **Cosa sarebbe.** La traccia di una corsa disegnata sulla mappa, nel dettaglio dell'attività.
 
