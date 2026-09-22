@@ -14703,4 +14703,47 @@ E un dettaglio che vale una riga perché sbaglia **in silenzio**: la selezione c
 classe chiama il metodo, `?[hasMine()]`, non la proprietà. `?[mine != null]` su questi record non
 filtrava niente e non sollevava niente — tutte e tre le liste si prendevano la classe, compresa
 quella senza comandi. Dentro a un `th:classappend` un'espressione così non ha nessun modo di farsi
-notare se non guardando il reso.
+notare se non guardando il reso. *(Poi la colonna è diventata di ogni lista, perché la penna è
+finita su ogni riga: la selezione non serve più, la trappola sì.)*
+
+### E l'ultimo giro, sempre sulla stessa schermata
+
+**«Quel risolto scritto lì non ha senso.»** Vero: sulla riga di un infortunio ancora aperto la
+parola «RISOLTO» si legge come un'affermazione, cioè dice il contrario di quello che è. Era il
+riassunto di una piega, e un riassunto si chiama come la cosa che c'è dentro, non come il gesto. La
+riga dell'infortunio è adesso quella dei record — nome, data, i due comandi — e la parola sta dentro
+al modulo, dove è un bottone.
+
+**Le date non vanno a capo, e non è il font.** Misurato: la data più lunga («27 AGO 2026») occupa
+**68 px** a 11 px, in una colonna da 78. Andava a capo perché la colonna era 72 a 12 px. La misura
+vale quanto il numero: la prima volta l'ho presa clonando lo `span` dentro al `body`, dove il clone
+ha perso il font della colonna e rispondeva **100 px** — un numero plausibile, e sbagliato del
+cinquanta per cento. Un clone si misura dove vive. `white-space: nowrap` è la metà che lo
+garantisce: senza, la larghezza giusta oggi non è la larghezza giusta in un'altra lingua.
+
+**La penna su ogni riga.** C'era solo dove l'atleta aveva scritto qualcosa, e su venti massimali
+calcolati voleva dire venti righe senza comandi. Adesso fa la stessa cosa nei due casi — apre il
+numero dell'atleta per quella cosa: dove c'è lo corregge, dove non c'è apre il modulo con l'area e
+il nome già scritti. **La X no**, e deliberatamente: un massimale calcolato dalle serie non si
+cancella da lì, è il risultato di un allenamento registrato. Una X che sembra togliere e non toglie
+è peggio di una X che non c'è.
+
+**«Il numero» non vuol dire niente.** Il campo si chiamava così per tutte e cinque le aree. Adesso
+lo decide la misura: un tempo chiede *«il tuo tempo»* in **tre caselle h : m : s**, la palestra *«il
+carico (kg)»*, il nuoto *«la distanza (m)»*. Tre caselle non hanno un formato da indovinare — in una
+sola, `42:07` e `1:42` sono due cose diverse a seconda di come le si legge, e chi le scrive non sa
+quale delle due il server capirà.
+
+**Quale campo lo dice l'opzione, non lo script.** Ogni `<option>` porta `data-measure`, scritto dal
+server da `RecordArea.measure()`: la regola — Hyrox è un tempo perché le stazioni sono statiche —
+sta in un posto solo, e un elenco dentro `app.js` sarebbe il secondo, cioè quello che diverge. I tre
+gruppi restano tutti nel markup e senza script si vedono tutti e tre: il modulo funziona lo stesso,
+perché il server prende solo quello che l'area prevede. Verificato in un browser vero, cambiando
+l'area e guardando quale gruppo resta: corsa → tempo, palestra → carico, nuoto → distanza.
+
+**E la stessa cosa sull'attività scritta a mano**, dove il campo chiedeva «durata (minuti)»: per
+un'uscita di due ore e un quarto bisognava fare una moltiplicazione a mente, e «2,15» battuto lì
+dentro è una durata sbagliata che nessuno rifiuta. Adesso sono **ore e minuti**, due caselle come i
+chilometri e i metri della distanza due righe sopra. I secondi no: l'attività si registra in minuti
+interi, e aggiungerli vorrebbe dire toccare il modello di ciò che una seduta è — è una cosa da fare
+di proposito, non di passaggio.

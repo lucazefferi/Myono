@@ -166,6 +166,8 @@ public class HistoryAndRecordsService {
     private static RecordMine mineOf(AthleteRecord written) {
         return new RecordMine(written.getId(), written.getLabel(),
                 written.getMeasure().asTyped(written.getValue()),
+                written.getMeasure() == app.hybrx.model.RecordMeasure.TIME
+                        ? written.getValue().intValue() : null,
                 written.getAchievedOn(), written.getNote());
     }
 
@@ -185,12 +187,16 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public java.util.Optional<UUID> declare(UUID userId, String area, String label, String value,
-            LocalDate achievedOn, String note) {
+            String hours, String minutes, String seconds, LocalDate achievedOn, String note) {
         if (label == null || label.isBlank()) {
             return java.util.Optional.empty();
         }
         RecordArea where = RecordArea.from(area);
-        BigDecimal number = numberFor(where, value);
+        Integer fromParts = secondsFromParts(hours, minutes, seconds);
+        BigDecimal number = where.measure() == app.hybrx.model.RecordMeasure.TIME
+                && fromParts != null
+                ? BigDecimal.valueOf(fromParts)
+                : numberFor(where, value);
         if (number == null) {
             return java.util.Optional.empty();
         }
@@ -219,9 +225,13 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public boolean rewrite(UUID userId, UUID recordId, String label, String value,
-            LocalDate achievedOn, String note) {
+            String hours, String minutes, String seconds, LocalDate achievedOn, String note) {
         return declared.findByIdAndUserId(recordId, userId).map(record -> {
-            BigDecimal number = numberFor(record.getArea(), value);
+            Integer fromParts = secondsFromParts(hours, minutes, seconds);
+            BigDecimal number = record.getMeasure() == app.hybrx.model.RecordMeasure.TIME
+                    && fromParts != null
+                    ? BigDecimal.valueOf(fromParts)
+                    : numberFor(record.getArea(), value);
             record.rewrite(label == null || label.isBlank() ? null : label.trim(), number,
                     achievedOn, note == null || note.isBlank() ? null : note.trim());
             return true;
@@ -295,6 +305,45 @@ public class HistoryAndRecordsService {
             case LOAD -> positive(value, 1000);
             case DISTANCE -> positive(value, 1000000);
         };
+    }
+
+    /**
+     * Il tempo battuto in tre caselle: ore, minuti, secondi.
+     *
+     * <p><i>«"Il numero" non vuol dire niente; con discipline di velocità deve chiedere "il tuo
+     * tempo" e tre sezioni apposite h:m:s.»</i> Tre caselle non hanno un formato da indovinare — non
+     * c'è differenza fra {@code 42:07} e {@code 1:42}, e non c'è modo di scrivere un tempo che il
+     * server legga come un altro.
+     *
+     * <p><b>Tutte e tre vuote vuol dire «non l'ha detto»</b>, e si torna al campo unico: il modulo
+     * che corregge un carico manda un numero solo, e questo metodo deve poter dire «qui non c'è un
+     * tempo» senza inventarne uno da zero.
+     *
+     * <p>Nessun vincolo sui minuti e sui secondi: chi scrive «90» nei minuti intende un'ora e
+     * mezza, e rifiutarlo vorrebbe dire rimandarlo a fare una divisione a mano.
+     */
+    private static Integer secondsFromParts(String hours, String minutes, String seconds) {
+        Integer h = digits(hours);
+        Integer m = digits(minutes);
+        Integer s = digits(seconds);
+        if (h == null && m == null && s == null) {
+            return null;
+        }
+        long total = (h == null ? 0L : h) * 3600L + (m == null ? 0L : m) * 60L
+                + (s == null ? 0L : s);
+        return total > 0 && total <= 24 * 3600L ? (int) total : null;
+    }
+
+    private static Integer digits(String typed) {
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        try {
+            int value = Integer.parseInt(typed.strip());
+            return value >= 0 && value <= 86400 ? value : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
     }
 
     private static BigDecimal positive(String typed, int most) {

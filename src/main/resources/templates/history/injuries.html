@@ -28,75 +28,84 @@
     </div>
 
     <div class="card" th:if="${!#lists.isEmpty(injuries)}">
-        <ul class="record-list">
-            <!--/* La stessa riga dei record - stessa lista, stesso filo fra una e l'altra, stessa X
-                 nell'angolo - perche' e' la stessa cosa: una voce di uno storico. Quello che cambia
-                 e' cosa c'e' scritto dentro. */-->
+        <!--/* La colonna dei comandi e' riservata a tutta la lista: qui ogni riga ce li ha, ma la
+             regola e' la stessa dei record e vale la pena che sia la stessa classe. */-->
+        <ul class="record-list record-list-tools">
+            <!--/* La stessa riga dei record - stessa lista, stesso filo fra una e l'altra, stessi
+                 due comandi nell'angolo - perche' e' la stessa cosa: una voce di uno storico. */-->
             <li class="record injury" th:each="hurt : ${injuries}"
                 th:classappend="${hurt.isResolved()} ? 'injury-healed' : ''">
 
                 <span class="record-what injury-name" th:text="${hurt.getName()}">Soleo destro</span>
 
                 <span class="record-when">
-                    <span th:text="${T(app.hybrx.dto.Days).label(hurt.getStartedOn(), #locale)}">
-                        4 MAG 2026
-                    </span>
+                    <span th:text="${T(app.hybrx.dto.Days).label(hurt.getStartedOn(), #locale)}">4 MAG 2026</span>
                     <span class="record-declared" th:if="${hurt.isResolved()}"
                           th:text="#{injuries.healedOn(${T(app.hybrx.dto.Days)
-                                    .label(hurt.getResolvedOn(), #locale)})}">
-                        healed 20 MAG 2026
-                    </span>
+                                    .label(hurt.getResolvedOn(), #locale)})}">healed 20 MAG</span>
                     <span class="record-declared injury-open" th:unless="${hurt.isResolved()}"
                           th:text="#{injuries.stillOpen}">still open</span>
                 </span>
+
+                <!--/*
+                  I DUE COMANDI, GLI STESSI DI OGNI ALTRA RIGA.
+
+                  Qui c'era la parola "RISOLTO" con una freccina: *"quel risolto scritto li' non ha
+                  senso"*, ed e' giusto - su un infortunio ancora aperto quella parola si legge come
+                  un'affermazione, cioe' dice il contrario di quello che e'. Un comando si chiama
+                  come il gesto o si disegna; questo si disegna, con la penna che apre il modulo e
+                  la X che toglie la riga, come dappertutto.
+                */-->
+                <div class="record-tools">
+                    <a class="orb-x"
+                       th:href="@{/storico/infortuni(correggi=${hurt.getId()})}
+                                + '#i-' + ${hurt.getId()}"
+                       th:attr="aria-label=#{injuries.edit}">
+                        <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                    </a>
+
+                    <form class="record-drop" method="post"
+                          th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/delete'}">
+                        <button class="orb-x" type="submit"
+                                th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
+                                         aria-label=#{injuries.drop}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </form>
+                </div>
 
                 <p class="injury-note muted" th:if="${hurt.getNote() != null}"
                    th:text="${hurt.getNote()}">Note.</p>
 
                 <!--/*
-                  RISOLTO E' UNA DATA, E LA SCRIVE UN MODULO come ogni altra cosa qui dentro.
+                  Il modulo, a tutta riga e solo sulla riga che lo ha chiesto.
 
-                  Era una casella con `onchange="this.form.requestSubmit()"` addosso: un gestore
-                  in linea, che la CSP di questa applicazione blocca in silenzio - la spunta si
-                  sarebbe messa e non sarebbe successo niente, senza un errore da nessuna parte.
-                  Qui i comandi sono bottoni che inviano un modulo, e questo lo e'.
+                  RISOLTO E' UNA DATA. La spunta direbbe "adesso sta bene" e perderebbe QUANDO e'
+                  guarito, che e' il numero da cui si ricava quanto e' durato. Senza data si mette
+                  oggi - il giorno dell'atleta, non quello del server.
 
-                  DUE BOTTONI E UN MODULO SOLO: "risolto" manda anche il parametro che lo dice,
-                  "riapri" manda solo la data e quindi lo toglie. La data vuota vuol dire oggi -
-                  il giorno dell'atleta, non quello del server.
+                  DUE BOTTONI E UN MODULO SOLO: "segna risolto" manda anche il parametro che lo
+                  dice, "e' ancora aperto" manda solo la data e quindi lo toglie. Ed e' la seconda
+                  meta' che conta: una spunta messa con il pollice su un infortunio che non e'
+                  passato e' un errore normale, e un'applicazione che non lo lascia disfare
+                  costringe a cancellare e riscrivere tutto.
                 */-->
-                <!--/* Aperto finche' non e' passato: con l'infortunio in corso la cosa da fare
-                     e' segnarlo risolto, e un comando piegato su una riga sola e' un comando che
-                     non si vede. Chiuso dopo, dove serve solo a correggere la data. */-->
-                <details class="card-fold injury-fold"
-                         th:attr="open=${!hurt.isResolved()} ? 'open' : null">
-                    <summary>
-                        <span th:text="#{injuries.resolved}">Resolved</span>
-                        <span class="session-detail-mark" aria-hidden="true"></span>
-                    </summary>
-                    <form class="injury-resolve" method="post"
+                <div class="record-edit-open" th:id="'i-' + ${hurt.getId()}"
+                     th:if="${editing != null
+                             and editing.toString() == hurt.getId().toString()}">
+                    <form class="manual-entry-form injury-resolve" method="post"
                           th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/resolved'}">
-                        <input type="date" name="resolvedOn" th:value="${hurt.getResolvedOn()}"
-                               th:attr="aria-label=#{injuries.field.resolvedOn}">
-                        <button class="btn btn-primary btn-small" type="submit"
-                                name="resolved" value="on"
+                        <label th:for="'i-d-' + ${hurt.getId()}"
+                               th:text="#{injuries.field.resolvedOn}">Healed on</label>
+                        <input type="date" name="resolvedOn" th:id="'i-d-' + ${hurt.getId()}"
+                               th:value="${hurt.getResolvedOn()}">
+
+                        <button class="btn btn-primary" type="submit" name="resolved" value="on"
                                 th:text="#{injuries.resolve}">Mark it resolved</button>
                         <button class="link-button" type="submit" th:if="${hurt.isResolved()}"
                                 th:text="#{injuries.reopen}">Still open</button>
                     </form>
-                </details>
-
-                <!--/* La X sta ACCANTO al modulo e mai dentro: un <form> dentro a un <form> il
-                     browser lo butta via, e quello che viene dopo finisce attaccato a cio' che
-                     resta. Chiede prima, come ogni comando che cancella. */-->
-                <form class="record-drop" method="post"
-                      th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/delete'}">
-                    <button class="orb-x" type="submit"
-                            th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
-                                     aria-label=#{injuries.drop}">
-                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                    </button>
-                </form>
+                </div>
             </li>
         </ul>
     </div>

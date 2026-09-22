@@ -151,15 +151,44 @@ class TheHistoryAndRecordsPagesRenderTest {
 
         finishes(main);
         assertThat(main)
-                .as("la riga e' quella dei record, e la X sta nell'angolo come ovunque")
+                .as("la riga e' quella dei record, con gli stessi due comandi nell'angolo")
                 .contains("record-list")
-                .contains("orb-x")
-                .as("la piega e' quella di tutte le pieghe")
-                .contains("card-fold")
-                .as("aperta finche' l'infortunio non e' passato: li' la cosa da fare e' segnarlo")
-                .contains("<details class=\"card-fold injury-fold\" open=\"open\">")
-                .as("e chiusa dopo, dove serve solo a correggere la data")
-                .contains("<details class=\"card-fold injury-fold\">");
+                .contains("record-tools")
+                .contains("aria-label=\"Correggi questo infortunio\"")
+                .contains("aria-label=\"Togli questo infortunio\"")
+                // "Quel risolto scritto li' non ha senso": su un infortunio ancora aperto la
+                // parola si leggeva come un'affermazione, cioe' diceva il contrario di quello che
+                // e'. Adesso il comando si disegna, e la parola compare dentro al modulo.
+                .as("e nessuna parola che affermi cio' che la riga nega")
+                .doesNotContain("injury-fold")
+                .as("il modulo si apre solo sulla riga che lo ha chiesto")
+                .doesNotContain("record-edit-open");
+    }
+
+    @Test
+    @DisplayName("la penna apre il modulo dell'infortunio che l'ha chiesta, e di nessun altro")
+    void thePencilOpensOneInjury() {
+        AthleteInjury primo = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
+                OGGI.minusDays(10), null);
+        AthleteInjury secondo = new AthleteInjury(UUID.randomUUID(), "Spalla",
+                OGGI.minusDays(200), null);
+
+        String main = render("history/injuries", context -> {
+            context.setVariable("injuries", List.of(primo, secondo));
+            context.setVariable("editing", primo.getId());
+        });
+
+        finishes(main);
+        // Sull'ATTRIBUTO e non sul testo: "i-<id>" compare anche nel collegamento della penna di
+        // ogni riga, quindi cercarlo nudo trova sempre tutte e due. E' la trappola dei controlli
+        // di assenza scritta in CLAUDE.md - si restringe alla cosa di cui si parla.
+        assertThat(main)
+                .as("uno solo, e proprio quello")
+                .containsOnlyOnce("record-edit-open")
+                .contains("id=\"i-" + primo.getId() + "\"")
+                .doesNotContain("id=\"i-" + secondo.getId() + "\"")
+                .as("e dentro c'e' il gesto, scritto come gesto")
+                .contains("Segna risolto");
     }
 
     /**
@@ -321,7 +350,7 @@ class TheHistoryAndRecordsPagesRenderTest {
      * sostituzione funziona e se lo scritto a mano resta correggibile.
      */
     private static Map<RecordArea, List<RecordRow>> recordsModel() {
-        RecordMine mio = new RecordMine(UUID.randomUUID(), "Panca piana", "110",
+        RecordMine mio = new RecordMine(UUID.randomUUID(), "Panca piana", "110", null,
                 OGGI.minusDays(90), null);
         return new java.util.LinkedHashMap<>(Map.of(
                 RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
@@ -330,7 +359,7 @@ class TheHistoryAndRecordsPagesRenderTest {
                         OGGI, "detected", mio)),
                 RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
                         OGGI.minusDays(60), "hand",
-                        new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40",
+                        new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40", 4360,
                                 OGGI.minusDays(60), null)))));
     }
 

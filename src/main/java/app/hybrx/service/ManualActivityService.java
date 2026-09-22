@@ -92,7 +92,7 @@ public class ManualActivityService {
             return Recorded.refused("manual.error.sport");
         }
 
-        Integer minutes = wholeNumber(form.durationMin());
+        Integer minutes = form.totalMinutes();
         if (minutes == null || minutes <= 0 || minutes > MAX_MINUTES) {
             return Recorded.refused("manual.error.duration");
         }

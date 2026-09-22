@@ -43,13 +43,15 @@ public class ManualActivityController {
             @RequestParam(required = false) String sport,
             @RequestParam(required = false) String distanceKm,
             @RequestParam(required = false) String distanceM,
+            @RequestParam(required = false) String durationH,
             @RequestParam(required = false) String durationMin,
             @RequestParam(required = false) List<String> areas,
             @RequestParam(required = false) String description,
             RedirectAttributes redirect) {
 
         ManualActivityService.Recorded recorded = manual.record(currentUser.get().id(),
-                new ManualActivityForm(sport, distanceKm, distanceM, durationMin, areas, description));
+                new ManualActivityForm(sport, distanceKm, distanceM, durationH, durationMin,
+                        areas, description));
 
         if (!recorded.isSaved()) {
             redirect.addFlashAttribute("manualError", recorded.errorKey());

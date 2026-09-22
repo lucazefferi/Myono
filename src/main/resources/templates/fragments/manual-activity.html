@@ -138,12 +138,34 @@
             </div>
 
             <!--/*
-              La durata la chiedono tutte, e si digita: e' la cifra da cui si stima l'energia spesa,
-              e per la palestra - dove non c'e' distanza - e' l'unica insieme ai distretti scelti.
+              La durata la chiedono tutte: e' la cifra da cui si stima l'energia spesa, e per la
+              palestra - dove non c'e' distanza - e' l'unica insieme ai distretti scelti.
+
+              DUE CASELLE, ore e minuti, come la distanza qui sopra. Era una casella sola che
+              chiedeva "DURATA (MINUTI)": per un'uscita di due ore e un quarto bisognava fare una
+              moltiplicazione a mente, e "2,15" battuto li' dentro e' una durata sbagliata che
+              nessuno rifiuta. Stessa forma della distanza, che e' gia' due caselle per la stessa
+              ragione.
+
+              Nessun `required` sulle due: a rifiutare un modulo vuoto e' il server, che sa gia'
+              dirlo ("manual.error.duration"), e un vincolo del browser dentro a una piega chiusa e'
+              un modulo che non parte e non dice perche' - la trappola scritta in CLAUDE.md.
             */-->
-            <label for="manual-min" th:text="#{manual.field.minutes}">Duration (minutes)</label>
-            <input id="manual-min" name="durationMin" type="number" min="1" max="720"
-                   inputmode="numeric" autocomplete="off" placeholder="45" required>
+            <p class="manual-field-label" th:text="#{manual.field.duration}">Duration</p>
+            <div class="manual-distance">
+                <span class="manual-wheel">
+                    <input id="manual-h" name="durationH" type="number" min="0" max="12"
+                           inputmode="numeric" autocomplete="off" placeholder="0"
+                           th:attr="aria-label=#{manual.field.duration.hours}">
+                    <span class="manual-wheel-unit" th:text="#{unit.hours}">h</span>
+                </span>
+                <span class="manual-wheel">
+                    <input id="manual-min" name="durationMin" type="number" min="0" max="720"
+                           inputmode="numeric" autocomplete="off" placeholder="45"
+                           th:attr="aria-label=#{manual.field.duration.minutes}">
+                    <span class="manual-wheel-unit" th:text="#{unit.minutes}">min</span>
+                </span>
+            </div>
 
             <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">
                 One activity at a time.

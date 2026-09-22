@@ -15167,10 +15167,16 @@ button.session-share {
   font-weight: 650;
   font-size: 17px;
 }
+/* LA DATA STA SU UNA RIGA, SEMPRE: "le date devono stare tutte su una riga, mai a capo, piuttosto
+   diminuisci font". Andava a capo - "27 AGO / 2026" - perche' la colonna era stretta quanto la
+   data piu' corta. `nowrap` e' la meta' che lo garantisce: senza, basta un giorno a due cifre in
+   un mese lungo per riaprire il difetto, e la larghezza giusta oggi non e' la larghezza giusta in
+   un'altra lingua. La misura e' presa rendendola, non a occhio. */
 .record-when {
-  flex: 0 0 72px;
+  flex: 0 0 78px;
   text-align: right;
-  font-size: 12px;
+  font-size: 11px;
+  white-space: nowrap;
   color: var(--mut);
 }
 /* Dentro alla colonna del giorno, su una riga sua: accanto restringerebbe il nome e porterebbe il
@@ -15269,6 +15275,27 @@ button.session-share {
   color: var(--mut);
 }
 .record-card[open] > summary { margin-bottom: 6px; }
+
+/* ---------- un tempo si batte in tre caselle ----------
+   "Con discipline di velocita' deve chiedere il tuo tempo e tre sezioni apposite h:m:s." Tre
+   caselle non hanno un formato da indovinare: in una sola, "42:07" e "1:42" sono due cose diverse
+   a seconda di come le si legge, e chi le scrive non sa quale delle due il server capira'.
+   Le lettere fra una e l'altra sono decorazione - l'etichetta vera di ogni casella e' il suo
+   aria-label, perche' una "h" letta ad alta voce non dice "ore". */
+.record-hms {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.record-hms input { flex: 1 1 0; min-width: 0; text-align: center; }
+.record-hms > span {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
 /* Il "+" di quest'area. Lo stesso segno del riquadro che aggiunge a mano - tondo, pieno
    dell'accento, il glifo nel colore che ci sta sopra - perche' fa la stessa cosa: apre quel
    modulo, con l'area gia' scelta. */

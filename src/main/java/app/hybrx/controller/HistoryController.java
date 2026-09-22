@@ -72,6 +72,7 @@ public class HistoryController {
     /** I record: calcolati dove si può, dichiarati dove l'applicazione non ha visto niente. */
     @GetMapping("/storico/record")
     public String records(@RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false) String nome,
             @RequestParam(required = false) UUID correggi, Model model) {
         model.addAttribute("records", history.records(currentUser.get().id()));
         model.addAttribute("areas", app.hybrx.model.RecordArea.values());
@@ -84,6 +85,9 @@ public class HistoryController {
         // stessa forma con cui si corregge una gara. Un id che non e' di questo atleta non apre
         // niente, perche' nessuna riga porta quell'id.
         model.addAttribute("editing", correggi);
+        // Il nome con cui il modulo si apre, quando ci si arriva dalla penna di una riga calcolata:
+        // scrivere il proprio numero per "panca piana" non deve voler dire ribattere "panca piana".
+        model.addAttribute("addingName", nome);
         return "history/records";
     }
 
@@ -98,10 +102,14 @@ public class HistoryController {
     public String rewrite(@PathVariable UUID recordId,
             @RequestParam(required = false) String label,
             @RequestParam(required = false) String value,
+            @RequestParam(required = false) String hours,
+            @RequestParam(required = false) String minutes,
+            @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
             @RequestParam(required = false) String note) {
-        history.rewrite(currentUser.get().id(), recordId, label, value, achievedOn, note);
+        history.rewrite(currentUser.get().id(), recordId, label, value,
+                hours, minutes, seconds, achievedOn, note);
         return "redirect:/storico/record";
     }
 
@@ -109,10 +117,14 @@ public class HistoryController {
     public String declare(@RequestParam(required = false) String area,
             @RequestParam(required = false) String label,
             @RequestParam(required = false) String value,
+            @RequestParam(required = false) String hours,
+            @RequestParam(required = false) String minutes,
+            @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
             @RequestParam(required = false) String note) {
-        history.declare(currentUser.get().id(), area, label, value, achievedOn, note);
+        history.declare(currentUser.get().id(), area, label, value,
+                hours, minutes, seconds, achievedOn, note);
         return "redirect:/storico/record";
     }
 
@@ -125,8 +137,11 @@ public class HistoryController {
     // ------------------------------------------------------------- gli infortuni
 
     @GetMapping("/storico/infortuni")
-    public String injuries(Model model) {
+    public String injuries(@RequestParam(required = false) UUID correggi, Model model) {
         model.addAttribute("injuries", history.injuries(currentUser.get().id()));
+        // Quale riga apre il proprio modulo: e' la penna che l'ha detto. Un id che non e' di
+        // questo atleta non apre niente, perche' nessuna riga porta quell'id.
+        model.addAttribute("editing", correggi);
         return "history/injuries";
     }
 

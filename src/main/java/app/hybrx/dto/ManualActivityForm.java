@@ -19,6 +19,36 @@ import java.util.List;
  * @param distanceM  the remainder in metres, in steps of one hundred
  */
 public record ManualActivityForm(
-        String sport, String distanceKm, String distanceM, String durationMin,
+        String sport, String distanceKm, String distanceM,
+        /** Le ore, dove ce ne sono: la durata si batte in due caselle come la distanza. */
+        String durationH, String durationMin,
         List<String> areas, String description) {
+
+    /**
+     * I minuti in tutto: ore per sessanta piu' i minuti.
+     *
+     * <p>Qui e non nel servizio perche' e' la forma del modulo, non una regola: due caselle sono
+     * una durata sola, esattamente come i chilometri e i metri della casella sopra sono una
+     * distanza sola. E «illeggibile vuol dire non l'ha detto» vale per tutte e due: quello che non
+     * si legge conta zero, e il totale a zero e' quello che il servizio rifiuta.
+     */
+    public Integer totalMinutes() {
+        Integer hours = whole(durationH);
+        Integer minutes = whole(durationMin);
+        if (hours == null && minutes == null) {
+            return null;
+        }
+        return (hours == null ? 0 : hours) * 60 + (minutes == null ? 0 : minutes);
+    }
+
+    private static Integer whole(String typed) {
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(typed.strip());
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
 }

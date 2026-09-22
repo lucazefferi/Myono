@@ -4367,3 +4367,57 @@
     if (dove) dove.innerHTML = '';
   }, true);
 })();
+
+/* ---------------------------------------------------------------------------
+ * Il campo del numero cambia con l'area del record.
+ *
+ * "Selezionando corsa deve esserci un form apposta: 'il numero' non vuol dire niente, con
+ * discipline di velocita' deve chiedere 'il tuo tempo' e tre sezioni apposite h:m:s." E per la
+ * palestra, "il numero deve essere il carico".
+ *
+ * QUALE CAMPO LO DICE L'OPZIONE, non questo script: ogni <option> si porta dietro
+ * data-measure, scritto dal server da RecordArea.measure(). La regola - Hyrox e' un tempo perche'
+ * le stazioni sono statiche, la palestra un carico, il nuoto una distanza - sta in un posto solo,
+ * e un elenco qui dentro sarebbe il secondo, cioe' quello che diverge.
+ *
+ * NASCONDE, NON TOGLIE. I tre gruppi restano nel markup: senza script si vedono tutti e tre e il
+ * modulo funziona lo stesso, perche' il server prende solo quello che l'area prevede. Un campo che
+ * esiste solo con lo script e' un campo che non esiste.
+ *
+ * E svuota quello che nasconde: un carico battuto, poi l'area cambiata in "corsa", sarebbe un
+ * numero che parte insieme a un tempo e che il server dovrebbe decidere di ignorare. Meglio che non
+ * parta.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  function mostra(select) {
+    var scelta = select.options[select.selectedIndex];
+    var misura = scelta ? scelta.dataset.measure : null;
+    var modulo = select.closest('form');
+    if (!modulo || !misura) {
+      return;
+    }
+    modulo.querySelectorAll('[data-record-measure]').forEach(function (gruppo) {
+      var suo = gruppo.dataset.recordMeasure === misura;
+      gruppo.hidden = !suo;
+      if (!suo) {
+        gruppo.querySelectorAll('input').forEach(function (campo) { campo.value = ''; });
+      }
+    });
+  }
+
+  function accendi() {
+    document.querySelectorAll('select[data-record-area]').forEach(function (select) {
+      mostra(select);
+    });
+  }
+
+  accendi();
+  document.body.addEventListener('htmx:afterSwap', accendi);
+  document.addEventListener('change', function (event) {
+    if (event.target.matches && event.target.matches('select[data-record-area]')) {
+      mostra(event.target);
+    }
+  });
+})();
