@@ -554,6 +554,32 @@
     </a>
 
     <!--/*
+      ---------- e la stessa riga per la salute del telefono ----------
+
+      Stessa forma, stesso punto, stessa pagina di destinazione: sono due collegamenti allo stesso
+      account, e due disegni diversi per la stessa cosa sarebbero due cose da imparare. La riga dice
+      solo se e' acceso; il resto - cosa si legge, quando, e come si revoca - sta su /connections,
+      dove il menu gia' porta.
+
+      SOLO QUANDO IL PILOTA E' ACCESO. Con HEALTH_SYNC_ENABLED spento la lettura dal telefono non
+      esiste per quel deploy, e una riga che invita a collegarla sarebbe una funzione presentata
+      come disponibile quando non lo e'. Niente riga, che e' la stessa regola degli abbonamenti.
+
+      E il consenso non basta guardarlo "dato o no": complete() vuol dire tutti e tre i permessi -
+      passi, sonno, allenamenti - che e' quello che il bottone della carta chiede in una volta.
+    */-->
+    <a class="sync-line" id="sync-health" th:if="${healthEnabled}" th:href="@{/connections#salute}">
+        <span class="sync-dot" aria-hidden="true"
+              th:classappend="${healthConsent != null and healthConsent.complete()}
+                              ? 'sync-on' : 'sync-off'"></span>
+        <span th:text="${healthConsent != null and healthConsent.complete()}
+                       ? #{dashboard.health.on} : #{dashboard.health.off}">
+            Health connected
+        </span>
+        <span class="sync-go" aria-hidden="true">&#8250;</span>
+    </a>
+
+    <!--/*
       ---------- la sincronizzazione all'apertura ----------
 
       Niente da vedere: un elemento vuoto e lo script che legge dal telefono, gli stessi che sulla

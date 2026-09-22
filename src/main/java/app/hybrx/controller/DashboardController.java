@@ -55,6 +55,16 @@ public class DashboardController {
     private final DashboardService dashboard;
     private final MemoryService memory;
     private final NutritionCardModel cardModel;
+    /**
+     * Se la lettura dal telefono esiste per questo deploy.
+     *
+     * <p>Lo stesso valore che legge la pagina Connessioni, e per la stessa ragione: con il pilota
+     * spento quella lettura non c'è, e una riga in fondo alla home che invita a collegarla sarebbe
+     * una funzione presentata come disponibile quando non lo è.
+     */
+    @org.springframework.beans.factory.annotation.Value("${app.health.enabled:false}")
+    private boolean healthEnabled;
+
     private final NextWorkoutService nextWorkout;
     private final PlannedSessionService planned;
     private final DailyEnergyService dailyEnergy;
@@ -350,6 +360,8 @@ public class DashboardController {
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));
+        // E se quella lettura esiste, per la riga in fondo alla pagina.
+        model.addAttribute("healthEnabled", healthEnabled);
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same

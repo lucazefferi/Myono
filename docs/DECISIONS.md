@@ -13936,3 +13936,43 @@ runtime: il dito vero via CDP sposta ancora un allenamento (`ATTERRATO=2026-10-0
 dov'era attraversando **una sola posizione**, il foglio ha 2146 regole e nessuna superstite, e la
 carta delle gare resa a larghezza di telefono mostra la futura accesa, la passata spenta con *«9
 giorni fa»*, e il riquadro che ne aggiunge una in fondo.
+
+---
+
+## 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
+
+Due richieste, una regola sola: **la stessa cosa si disegna nello stesso modo.**
+
+### La riga della salute
+
+*«Metti lo stesso widget anche per health, stessa grafica sotto strava.»*
+
+Stesse classi e non una copia somigliante — `.sync-line`, `.sync-dot`, `.sync-go` — perché le classi
+*sono* il disegno: copiarlo a mano vuol dire due pastiglie che fra un mese non si somigliano più.
+Stessa destinazione, `/connections`, dove la carta della salute ha preso un `id="salute"` su cui
+atterrare (un'ancora che arriva da un'altra schermata è l'unica cosa che posiziona chi arriva — vedi
+la voce del 21/09).
+
+**Non compare con il pilota spento.** `HEALTH_SYNC_ENABLED` a false vuol dire che la lettura dal
+telefono non esiste per quel deploy, e una riga che invita a collegarla sarebbe una funzione
+presentata come disponibile quando non lo è — la stessa regola scritta per gli abbonamenti. Il flag
+è quello che legge già la pagina Connessioni, non un secondo.
+
+E «collegata» vuol dire `complete()`, cioè tutti e tre i permessi: passi, sonno e allenamenti. Un
+puntino acceso con due permessi su tre direbbe una cosa che non è vera per la lettura che manca.
+
+### Il segno che apre il monitor nutrizionale
+
+*«L'icona che espande il monitor nutrizionale deve essere come tutte le altre, ovvero a destra e con
+lo stesso simbolo.»*
+
+Era l'unica piega dell'applicazione con un segno suo: un **triangolo pieno** che il foglio di stile
+disegnava con un `::after` attaccato all'`<h3>`. Da cui le due cose che si vedevano — stava a
+sinistra (appeso alla scritta, non in fondo alla riga) ed era un'altra forma. Adesso porta
+`.session-detail-mark` nel markup, come ogni altra, e gira all'apertura.
+
+Una riga di foglio che vale la pena di spiegare: il segno prende `margin-left: auto`, **tranne**
+quando è preceduto dalla cifra di oggi, che quel margine ce l'ha già. Due margini automatici sulla
+stessa riga si dividono lo spazio, e la cifra finirebbe a metà strada invece che a destra — cioè un
+difetto nuovo al posto di quello tolto. Guardato in rendering nei tre casi: chiuso con la cifra,
+aperto con la cifra, e chiuso senza (chi non ha ancora mangiato niente).

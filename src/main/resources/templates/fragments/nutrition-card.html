@@ -40,6 +40,13 @@
                     <span class="card-head-end nutrition-collapsed"
                           th:if="${nutrition.totalKcal() > 0}"
                           th:text="${nutrition.totalKcal()} + ' kcal'">1 800 kcal</span>
+                    <!--/* Lo stesso segno di ogni altra piega dell'applicazione, in fondo alla riga.
+                         Qui era un triangolo pieno disegnato dal foglio subito dopo il titolo -
+                         quindi a SINISTRA, attaccato alla scritta, e di un'altra forma: due
+                         disegni per la stessa azione sono due cose da imparare. Chiesto cosi':
+                         "l'icona che espande il monitor nutrizionale deve essere come tutte le
+                         altre, a destra e con lo stesso simbolo". */-->
+                    <span class="session-detail-mark" aria-hidden="true"></span>
                 </span>
             </span>
         </summary>

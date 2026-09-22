@@ -8247,19 +8247,20 @@ input, select, textarea { color-scheme: inherit; }
   list-style: none;
 }
 .nutrition-accordion > summary::-webkit-details-marker { display: none; }
-/* A triangle drawn in CSS rather than the UA marker, so it can sit after the heading and rotate. */
-.nutrition-accordion > summary h3::after {
-  content: '';
-  display: inline-block;
-  margin-left: 8px;
-  border: 5px solid transparent;
-  border-top-color: var(--mut);
-  transform: translateY(3px);
+/* Il segno della piega e' quello di tutte le altre - .session-detail-mark, nel markup - e sta in
+   fondo alla riga. Qui il foglio ne disegnava uno suo: un triangolo pieno appeso al titolo con un
+   ::after, quindi a sinistra e di un'altra forma. La riga sotto e' l'unica cosa che serve: la
+   rotazione all'apertura, che per le carte con .card-fold arriva da quella classe e qui no. */
+.nutrition-accordion[open] > summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
 }
-.nutrition-accordion[open] > summary h3::after {
-  border-top-color: var(--accent-text);
-  transform: translateY(-1px) rotate(180deg);
-}
+/* In fondo alla riga anche quando la riga non ha altro. La cifra di oggi porta .card-head-end, che
+   ha gia' il margine automatico e spinge tutti e due a destra; ma quando non si e' mangiato niente
+   quella cifra non c'e', e senza questa riga il segno resterebbe appiccicato al titolo. */
+.nutrition-accordion > summary .session-detail-mark { margin-left: auto; }
+/* E quando la cifra c'e', il margine automatico e' il suo: due margini automatici sulla stessa riga
+   si dividono lo spazio, e la cifra finirebbe a meta' strada invece che a destra. */
+.nutrition-accordion > summary .card-head-end + .session-detail-mark { margin-left: 10px; }
 .nutrition-collapsed {
   font-family: var(--cond);
   font-size: 15px;
