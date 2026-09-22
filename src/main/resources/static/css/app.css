@@ -5639,6 +5639,8 @@ nav.top {
 }
 /* L'anello e' il gradiente del tema in un bordo trasparente, come il filo del pannello. */
 .menu-ring {
+  position: relative;
+  overflow: hidden;
   flex: 0 0 auto;
   width: 60px;
   height: 60px;
@@ -5654,6 +5656,17 @@ nav.top {
   font-size: 24px;
   font-weight: 700;
 }
+/* La foto copre l'iniziale, dentro al filo dell'anello: il figlio assoluto si misura sul riquadro
+   interno al bordo, quindi inset: 0 e' esattamente il cerchio dentro al gradiente. */
+.menu-ring-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.menu-ring-photo[hidden] { display: none; }
 .menu-who-text { display: flex; flex-direction: column; min-width: 0; }
 .menu-who-name, .menu-who-kind {
   white-space: nowrap;

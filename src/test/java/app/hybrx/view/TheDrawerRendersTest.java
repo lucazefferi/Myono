@@ -85,6 +85,41 @@ class TheDrawerRendersTest {
                 .contains("</html>");
     }
 
+    /**
+     * <b>La foto del profilo nell'anello</b>, e chiesta solo quando il cassetto si apre.
+     *
+     * <p>Misurato nel browser, perché è lì che si vede: con {@code src} e {@code loading="lazy"}
+     * Chrome la chiedeva a ogni pagina — il cassetto chiuso sta a 340 px dallo schermo, dentro al
+     * margine con cui carica le immagini pigre — e per chi non ha una foto voleva dire un 404 a ogni
+     * pagina. Con {@code data-src} e lo script: zero richieste a cassetto chiuso, una quando si
+     * apre; senza foto resta l'iniziale, con la foto la foto. Qui restano i fatti che lo reggono.
+     */
+    @Test
+    @DisplayName("la foto del profilo sta nell'anello, e si chiede solo aprendo il cassetto")
+    void thePhotoIsAskedForOnlyWhenTheDrawerOpens() throws Exception {
+        String html = render(AthleteType.HYBRID, "/dashboard");
+        java.util.regex.Matcher foto = java.util.regex.Pattern
+                .compile("<img[^>]*class=\"menu-ring-photo\"[^>]*>").matcher(html);
+        assertThat(foto.find()).as("la foto sta nell'anello").isTrue();
+        assertThat(foto.group())
+                .contains("data-src=\"/profile/photo\"")
+                .contains("data-hide-on-error")
+                .as("nascosta finche' non e' arrivata")
+                .containsPattern("\\shidden[\\s>]")
+                .as("e nessun src nella pagina: sarebbe una richiesta a ogni pagina")
+                .doesNotContainPattern("\\ssrc=");
+
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(js)
+                .as("l'immagine che non arriva si toglie, e l'evento si ascolta in cattura")
+                .contains("img.matches('img[data-hide-on-error]')")
+                .contains("img.hidden = true;\n    }\n  }, true);")
+                .as("e la foto si chiede aprendo il cassetto")
+                .contains("event.target.id !== 'menu-toggle'")
+                .contains("img.src = img.getAttribute('data-src');");
+    }
+
     @Test
     @DisplayName("chi non ha detto che atleta e', o ha detto «altro», ha solo il nome")
     void noKindNoSecondLine() throws Exception {

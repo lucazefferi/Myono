@@ -255,15 +255,25 @@
       ---------- la testata: chi sei, prima di dove vai ----------
 
       Il nome e come l'atleta si definisce, dentro all'anello del tema: la testata del disegno
-      chiesto per il menu, e un collegamento al profilo, che e' la pagina di cui parla. L'iniziale e
-      non la foto: la foto e' una seconda lettura del database per ogni pagina, e questa testata sta
-      su tutte. Niente distintivo "Premium": gli abbonamenti sono ancora un segnaposto, e un
-      distintivo direbbe che funzionano.
+      chiesto per il menu, e un collegamento al profilo, che e' la pagina di cui parla. L'iniziale,
+      e sopra la foto quando c'e' (vedi sotto: si chiede solo aprendo il cassetto). Niente
+      distintivo "Premium": gli abbonamenti sono ancora un segnaposto, e un distintivo direbbe che
+      funzionano.
     */-->
     <div class="menu-head">
         <a class="menu-who" th:if="${athlete != null}" th:href="@{/profile}">
+            <!--/* La foto del profilo sopra all'iniziale: "qua mostra l'immagine del profilo".
+                 La chiede app.js QUANDO IL CASSETTO SI APRE (data-src diventa src), e non la
+                 pagina: loading="lazy" non bastava, Chrome carica le immagini a meno di un paio di
+                 schermi di distanza e il cassetto chiuso sta a 340 px - misurato, una richiesta a
+                 ogni pagina, e per chi non ha una foto un 404 a ogni pagina. Se non esiste,
+                 /profile/photo risponde 404, app.js toglie l'immagine e resta l'iniziale: e' la
+                 ragione per cui quella rotta risponde 404 invece di un segnaposto. Senza script,
+                 l'iniziale. */-->
             <span class="menu-ring" aria-hidden="true"><span
-                  th:text="${#strings.isEmpty(athlete.displayName())} ? '' : ${#strings.toUpperCase(#strings.substring(athlete.displayName(), 0, 1))}">A</span></span>
+                  th:text="${#strings.isEmpty(athlete.displayName())} ? '' : ${#strings.toUpperCase(#strings.substring(athlete.displayName(), 0, 1))}">A</span><img
+                  class="menu-ring-photo" th:attr="data-src=@{/profile/photo}" alt="" hidden
+                  decoding="async" data-hide-on-error></span>
             <span class="menu-who-text">
                 <span class="menu-who-name" th:text="${athlete.displayName()}">Name</span>
                 <span class="menu-who-kind"

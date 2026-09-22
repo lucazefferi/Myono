@@ -15948,9 +15948,16 @@ faceva sulla sottovoce, portandola al bianco pieno delle voci di primo livello: 
 
 **Nella testata** ci sono il nome dell'atleta e come si definisce, in due parole
 (`athleteType.short.*`: la versione lunga, «Atleta ibrido (forza e resistenza)», non ci sta).
-«Altro» non si scrive. Dentro all'anello c'è l'iniziale e non la foto, perché la foto è una seconda
-lettura del database su ogni pagina e la testata sta su tutte. Niente distintivo «Premium»: gli
-abbonamenti sono ancora un segnaposto.
+«Altro» non si scrive. Niente distintivo «Premium»: gli abbonamenti sono ancora un segnaposto.
+
+**Nell'anello c'è la foto del profilo, e sotto l'iniziale** (*«qua mostra l'immagine del
+profilo»*). La foto non si chiede con la pagina: sapere se esiste sarebbe una lettura in più su ogni
+pagina, e `loading="lazy"` non bastava — misurato nel browser, Chrome la chiedeva comunque, perché
+il cassetto chiuso sta a 340 px dallo schermo, dentro al margine con cui carica le immagini pigre;
+per chi non ha una foto voleva dire un 404 a ogni pagina. Quindi l'immagine porta `data-src`, e
+app.js la chiede quando il cassetto si apre: zero richieste a cassetto chiuso, una all'apertura. Se
+non c'è, `/profile/photo` risponde 404 (è scritto sulla rotta che lo fa apposta), lo script la
+toglie e resta l'iniziale; senza script, l'iniziale.
 
 **Misurato, non guardato.** Le frecce delle sottovoci stavano 8 px più a sinistra di quelle delle
 voci, perché il riquadro del gruppo è rientrato; poi a 1 px, per il filo del riquadro. Ora ogni riga
