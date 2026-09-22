@@ -1,6 +1,5 @@
 package app.hybrx.service;
 
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.UUID;
 
@@ -70,7 +69,12 @@ public class InAppWorkoutHistory {
                 session.getStartedAt(), session.getFinishedAt()).toSeconds();
         if (durationSeconds > 0) {
             activity.setDurationSeconds(durationSeconds);
-            activity.setCalories(energy.estimateKcal(durationSeconds, bodyMassOf(userId)));
+            // Dal lavoro fatto e non dai minuti d'orologio: serie spuntate, carichi, e il battito
+            // stimato, perche' una seduta fatta qui non ne ha uno misurato. Se poi arriva lo stesso
+            // allenamento da un orologio con le sue calorie, quelle prendono il posto di queste
+            // (DuplicateWorkoutMerge): misurato batte stimato.
+            activity.setCalories(energy.estimateGymKcal(session, durationSeconds, null,
+                    athleteOf(userId, session)));
         }
 
         activities.save(activity);
@@ -104,9 +108,16 @@ public class InAppWorkoutHistory {
         }
     }
 
-    private BigDecimal bodyMassOf(UUID userId) {
+    /** Peso, eta', sesso e massimo: quello che la stima usa, e nient'altro del profilo. */
+    private WorkoutEnergyEstimate.Athlete athleteOf(UUID userId, WorkoutSession session) {
         try {
-            return users.getProfile(userId).weightKg();
+            app.hybrx.dto.AthleteProfile profile = users.getProfile(userId);
+            Integer age = profile.birthDate() == null ? null
+                    : java.time.Period.between(profile.birthDate(),
+                            session.getStartedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate())
+                            .getYears();
+            return new WorkoutEnergyEstimate.Athlete(profile.weightKg(), age, profile.sex(),
+                    profile.effectiveMaxHr());
         } catch (RuntimeException e) {
             // A missing profile is not a reason to lose the workout. Without a weight there is no
             // calorie estimate, which is the honest outcome anyway.

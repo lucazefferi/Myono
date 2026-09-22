@@ -3,6 +3,8 @@ package app.hybrx.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+
+import app.hybrx.model.SportType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -26,11 +28,11 @@ class WorkoutEnergyEstimateTest {
     @Test
     @DisplayName("the MET equation, worked through by hand")
     void followsTheMetEquation() {
-        assertThat(estimate.estimateKcal(45 * 60, new BigDecimal("80"))).isEqualTo(221);
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 45 * 60, new BigDecimal("80"))).isEqualTo(221);
 
         // Half the time is half the energy; the equation is linear in both inputs.
-        assertThat(estimate.estimateKcal(45 * 60, new BigDecimal("40"))).isEqualTo(110);
-        assertThat(estimate.estimateKcal(90 * 60, new BigDecimal("80"))).isEqualTo(441);
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 45 * 60, new BigDecimal("40"))).isEqualTo(110);
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 90 * 60, new BigDecimal("80"))).isEqualTo(441);
     }
 
     /**
@@ -41,7 +43,7 @@ class WorkoutEnergyEstimateTest {
     @Test
     @DisplayName("an hour of lifting is a couple of hundred calories, not several hundred")
     void doesNotOverstateAGymSession() {
-        Integer hour = estimate.estimateKcal(60 * 60, new BigDecimal("80"));
+        Integer hour = estimate.estimateKcal(SportType.STRENGTH, 60 * 60, new BigDecimal("80"));
 
         assertThat(hour).isBetween(250, 320);
     }
@@ -49,17 +51,17 @@ class WorkoutEnergyEstimateTest {
     @Test
     @DisplayName("no weight on the profile, no estimate")
     void refusesWithoutABodyMass() {
-        assertThat(estimate.estimateKcal(45 * 60, null)).isNull();
-        assertThat(estimate.estimateKcal(45 * 60, BigDecimal.ZERO)).isNull();
-        assertThat(estimate.estimateKcal(45 * 60, new BigDecimal("-70"))).isNull();
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 45 * 60, null)).isNull();
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 45 * 60, BigDecimal.ZERO)).isNull();
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 45 * 60, new BigDecimal("-70"))).isNull();
     }
 
     @Test
     @DisplayName("no duration, no estimate")
     void refusesWithoutADuration() {
-        assertThat(estimate.estimateKcal(null, new BigDecimal("80"))).isNull();
-        assertThat(estimate.estimateKcal(0, new BigDecimal("80"))).isNull();
-        assertThat(estimate.estimateKcal(-60, new BigDecimal("80"))).isNull();
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, null, new BigDecimal("80"))).isNull();
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 0, new BigDecimal("80"))).isNull();
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, -60, new BigDecimal("80"))).isNull();
     }
 
     /**
@@ -70,8 +72,8 @@ class WorkoutEnergyEstimateTest {
     @Test
     @DisplayName("an abandoned session stops earning calories after three hours")
     void stopsCreditingAfterThreeHours() {
-        Integer threeHours = estimate.estimateKcal(3 * 3600, new BigDecimal("80"));
-        Integer nineHours = estimate.estimateKcal(9 * 3600, new BigDecimal("80"));
+        Integer threeHours = estimate.estimateKcal(SportType.STRENGTH, 3 * 3600, new BigDecimal("80"));
+        Integer nineHours = estimate.estimateKcal(SportType.STRENGTH, 9 * 3600, new BigDecimal("80"));
 
         assertThat(threeHours).isEqualTo(882);
         assertThat(nineHours).isEqualTo(threeHours);
@@ -81,6 +83,6 @@ class WorkoutEnergyEstimateTest {
     @Test
     @DisplayName("a very short workout still costs something")
     void neverRoundsDownToNothing() {
-        assertThat(estimate.estimateKcal(5, new BigDecimal("40"))).isGreaterThanOrEqualTo(1);
+        assertThat(estimate.estimateKcal(SportType.STRENGTH, 5, new BigDecimal("40"))).isGreaterThanOrEqualTo(1);
     }
 }

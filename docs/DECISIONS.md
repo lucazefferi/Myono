@@ -15963,3 +15963,65 @@ metallici per regola.
 sbagliato non rende niente, e la prova va in rosso. `SideMenuTest` ha spostato le due prove del
 cassetto di prima (il colore del livello, l'albero) sul disegno nuovo.
 
+## 2026-09-23 — La carta di palestra ha quattro riquadri fissi, e le sue calorie vengono dal lavoro
+
+*«Il box dell'ultimo allenamento di palestra deve mostrare SEMPRE durata in alto a sinistra, calorie
+bruciate in alto a destra, tonnellaggio in basso a sinistra e qualità in basso a destra. Le altre
+info vanno in storie e devono rimanere a disposizione dei coach.»* Con la foto di una seduta di
+dieci minuti che mostrava due riquadri, e di una di un'ora e mezza che ne mostrava quattro diversi.
+
+**Sempre vuol dire anche quando manca un valore.** La regola di prima, un riquadro senza lettura si
+toglie, era giusta per una griglia che si ricompone da sola, ed è proprio quello che qui non si
+voleva: senza calorie la qualità saliva in alto a destra, e lo stesso angolo diceva una cosa diversa
+da una seduta all'altra. Adesso il riquadro resta e dice cosa manca: «Non registrata», «Non
+stimate», «Corpo libero», «Non registrato» (pesi arrivati da un orologio), «Dopo qualche seduta» (un
+voto che non ci sarà finché non c'è storico). La palestra si riconosce dalla disciplina, non
+dall'essere tracciata qui: anche i pesi registrati dall'orologio hanno la stessa griglia. Le corse
+tengono la griglia di prima.
+
+**Serie e battito escono dalla carta, non dai dati.** La cartolina da condividere mostra le serie.
+Il coach della home legge serie fatte su previste ed esercizi, quello della palestra serie per
+serie, e il battito è nella riga di ogni allenamento del prompt: nessuno dei due passava dalla carta,
+e nessun prompt è cambiato. Tolto il riquadro delle serie, il loro conteggio per blocco era codice
+morto e **una query per ogni allenamento sulla home**: via tutti e due (`completedSets`,
+`countCompletedSets`).
+
+**Poi le calorie.** *«Dovrebbero essere calcolate in base alle serie effettive completate e al peso,
+non solo al tempo: fatto un test, 10 minuti senza serie confermate, 50 kcal — ma ero fermo immobile e
+Garmin stima 1 kcal.»* E: *«non eliminare serie e battito dal calcolo; il battito va inserito solo se
+arriva da app o wearable esterno, altrimenti stimato al 45% del battito massimo dell'utente».*
+
+Aveva ragione due volte. La stima era MET 3,5 per i minuti d'orologio, quindi dieci minuti col
+telefono in mano valevano quanto dieci di squat. E il MET è **lordo**, perché un MET è il metabolismo
+a riposo, mentre il riquadro dell'energia di oggi conta già la base a parte: il riposo dentro alla
+seduta si contava due volte. Garmin mostra le calorie attive, cioè nette, e da lì l'1 contro 50.
+
+Adesso, per una seduta fatta nell'app (`WorkoutEnergyEstimate.estimateGymKcal`):
+
+- **si conta solo il tempo delle serie spuntate**: per ognuna 15 s di preparazione più 4 s a
+  ripetizione (40 s se le ripetizioni non sono un numero), e il suo recupero (scritto, della scheda,
+  o 90 s; al massimo 180). Mai più della durata vera;
+- **l'intensità viene dal battito**: misurato se arriva da un orologio o da un'app, altrimenti il 45%
+  del massimo. Si passa alle calorie con Keytel (2005), che usa peso, età e sesso, **al netto del
+  metabolismo a riposo**. Senza età o sesso si torna al MET netto (5 durante la serie, 1,5 nel
+  recupero);
+- **il carico conta**: il lavoro meccanico del tonnellaggio (mezzo metro di corsa, rendimento del
+  muscolo al 20%), piccolo accanto al resto, e la parte che distingue una seduta pesante da una
+  leggera della stessa durata.
+
+Con 80 kg, 36 anni e massimo 185: 10 minuti senza serie danno **1 kcal** (prima 49); 19 serie da 10
+in 83 minuti ne danno **201** (prima 407 lorde), e **527** con 130 bpm misurati. Le ripetizioni che
+contano sono quelle del tonnellaggio (`^[0-9]{1,4}$`), e `GymEnergyFromTheWorkTest` tiene la regola
+uguale nei due posti.
+
+**Il battito stimato non si scrive sull'allenamento.** Un battito inventato nella storia finirebbe
+nelle zone e nei prompt dei coach come se fosse stato misurato.
+
+**Cosa non è stato fatto.** Le sedute già registrate tengono le calorie di prima: la stima si fa
+quando la seduta si chiude, e ricalcolare quelle vecchie vorrebbe dire usare il peso di oggi per un
+allenamento di un mese fa. Se lo stesso allenamento arriva poi da un orologio **con** le sue
+calorie, quelle vincono come prima (`DuplicateWorkoutMerge`); se arriva con il battito ma senza
+calorie (il riassunto di Strava), la stima resta quella fatta col battito stimato, e ricalcolarla col
+battito vero è ancora da fare. Gli altri sport sono ancora MET lordo per minuti: la stessa questione
+del riposo contato due volte, non toccata qui.
+

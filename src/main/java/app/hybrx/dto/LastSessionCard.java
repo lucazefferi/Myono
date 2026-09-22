@@ -7,7 +7,7 @@ package app.hybrx.dto;
  * both lifts and runs that answers half the question. The morning after a gym session, the run their
  * weekly kilometres are judged against was not on the dashboard at all. So the card draws one of
  * these per discipline, and this record is what one block needs: the workout, the two things derived
- * from the athlete's own profile and history, and the sets, which only a gym session has.
+ * from the athlete's own profile and history, and the tonnage, which only a gym session has.
  *
  * <p>Assembled once per render rather than looked up from the template. A view that asks four
  * services for four figures per block is a view doing the controller's job, and it is how a page ends
@@ -17,14 +17,12 @@ package app.hybrx.dto;
  * @param zone          which heart-rate zone the average sat in, or null when the athlete has no
  *                      maximum on file and for a session that recorded no heart rate at all
  * @param rating        the coach's grade for it, or the fact that it is worth asking for one
- * @param completedSets how many sets were ticked off, for a workout tracked in the application;
- *                      null for anything that arrived from a watch, which has no sets to count
  * @param volumeKg      il tonnellaggio: ripetizioni per carico, sulle sole serie spuntate. Null
  *                      per un allenamento che non è una seduta di palestra, e zero per una seduta
  *                      fatta a corpo libero — che è un numero da non stampare, vedi hasVolume()
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer completedSets, Integer volumeKg) {
+        Integer volumeKg) {
 
     /**
      * L'icona di questo blocco: la sagoma della disciplina.
@@ -47,14 +45,38 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
     }
 
     /**
-     * Whether to print the sets figure.
+     * Una seduta di palestra, che ha la sua griglia fissa.
      *
-     * <p>A gym session with nothing ticked off is a session that was started and abandoned, and "0
-     * serie" on the dashboard is worse than the tile not being there: the card's rule everywhere else
-     * is that a figure with no reading behind it is left out rather than shown as a zero.
+     * <p><i>«Il box dell'ultimo allenamento di palestra deve mostrare SEMPRE durata in alto a
+     * sinistra, calorie bruciate in alto a destra, tonnellaggio in basso a sinistra e qualità in
+     * basso a destra.»</i> Sempre: una seduta a cui manca un valore mostra il riquadro con scritto
+     * cosa manca, invece di far scorrere gli altri al suo posto — con la griglia che si ricompone
+     * ogni volta, lo stesso angolo diceva una cosa diversa da una seduta all'altra.
+     *
+     * <p>Dalla disciplina e non dall'essere tracciata qui: una seduta di pesi registrata
+     * dall'orologio è palestra anche lei, e prende la stessa griglia con il tonnellaggio che dice di
+     * non essere stato registrato.
      */
-    public boolean hasSets() {
-        return completedSets != null && completedSets > 0;
+    public boolean isGym() {
+        return app.hybrx.model.SportType.normalize(activity.sportType())
+                == app.hybrx.model.SportType.STRENGTH;
+    }
+
+    /**
+     * Se stampare le calorie: la stima dell'applicazione per una seduta fatta qui, quella
+     * dell'orologio per una che arriva da li'. Zero non si stampa — nessuna seduta ne brucia zero, e
+     * una stima a zero vuol dire che non si poteva fare.
+     */
+    public boolean hasCalories() {
+        return activity.calories() != null && activity.calories() > 0;
+    }
+
+    /**
+     * Una seduta tracciata qui senza un chilo sollevato: corpo libero. Il tonnellaggio e' zero perche'
+     * non si misura in chili, non perche' la seduta non ci sia stata, e il riquadro lo dice.
+     */
+    public boolean isBodyweight() {
+        return volumeKg != null && volumeKg == 0;
     }
 
     /**

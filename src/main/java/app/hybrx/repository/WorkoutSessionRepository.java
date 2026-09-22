@@ -135,14 +135,6 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     List<app.hybrx.dto.LoadSet> loadHistoryOfExercise(@Param("userId") UUID userId,
             @Param("planExerciseId") UUID planExerciseId, Pageable window);
 
-    @Query("""
-            SELECT count(l) FROM WorkoutSetLog l
-            WHERE l.exerciseLog.session.id = :sessionId
-              AND l.exerciseLog.session.userId = :userId
-              AND l.completed = true
-            """)
-    long countCompletedSets(@Param("sessionId") UUID sessionId, @Param("userId") UUID userId);
-
     /**
      * Il tonnellaggio di una seduta: la somma di ripetizioni x carico sulle serie spuntate.
      *
@@ -151,8 +143,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * bassa.»</i> Ed è vero: un'ora di bilanciere sta quasi sempre in zona 1, quindi quel numero
      * non distingue una seduta pesante da una leggera — il tonnellaggio sì.
      *
-     * <p><b>Solo le serie spuntate</b>, come il conteggio qui sopra: una riga scritta e non fatta è
-     * un piano, non un carico sollevato.
+     * <p><b>Solo le serie spuntate</b>: una riga scritta e non fatta è un piano, non un carico
+     * sollevato. La regola delle ripetizioni che contano è la stessa della stima delle calorie
+     * ({@code WorkoutEnergyEstimate.COUNTED_REPS}), e una prova le tiene uguali.
      *
      * <p><b>Nativa e non JPQL, per via delle ripetizioni.</b> {@code reps} è un
      * {@code VARCHAR(20)}: l'atleta ci scrive «10», ma anche «8-10» o «max», e JPQL non sa

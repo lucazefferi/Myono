@@ -532,6 +532,21 @@ informativo senza vendor lock-in.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
+- **[v3.13] (2026-09-23) La carta dell'ultima seduta di palestra ha sempre quattro riquadri, fissi:**
+  durata in alto a sinistra, calorie in alto a destra, tonnellaggio in basso a sinistra, qualità in
+  basso a destra. Un valore che manca non toglie il riquadro: scrive cosa manca («Non stimate»,
+  «Corpo libero», «Dopo qualche seduta»). Serie e battito escono dalla carta: restano nella
+  cartolina da condividere (le serie) e nei dati dei coach. Le corse tengono la griglia di prima.
+  > **[v3.13]** prima una seduta di palestra mostrava serie, durata, tonnellaggio (o zona) e qualità,
+  > e un riquadro senza valore si toglieva, facendo scorrere gli altri.
+- **[v3.14] (2026-09-23) Le calorie di una seduta di palestra fatta nell'app vengono dal lavoro
+  fatto**: il tempo delle sole serie spuntate (preparazione + ripetizioni a ritmo fisso, più il
+  recupero di ognuna, entro la durata vera), l'intensità dal battito — misurato se arriva da un
+  orologio o da un'app, altrimenti il 45% del massimo — con l'equazione di Keytel al netto del
+  metabolismo a riposo, e il lavoro meccanico del tonnellaggio. Senza serie spuntate la stima è 1
+  kcal. Il battito stimato non si scrive sull'allenamento.
+  > **[v3.14]** prima era MET 3,5 lordo per i minuti d'orologio: dieci minuti senza serie valevano
+  > circa 50 kcal.
 - **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il TONNELLAGGIO al posto della zona
   di battito**, per gli allenamenti che ne hanno uno: somma di ripetizioni × carico sulle sole serie
   spuntate. Un'ora di palestra sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa

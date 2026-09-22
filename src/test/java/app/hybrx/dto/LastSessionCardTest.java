@@ -14,28 +14,45 @@ import app.hybrx.model.WorkoutEffectiveness;
 /**
  * Which four figures the last-session card prints, and in what order.
  *
- * <p>The athlete asked for a specific grid when a gym schedule is completed: sets and duration on the
- * top row, heart-rate zone and session quality on the bottom one. A run keeps distance and pace in
- * those first two places. So duration and distance are alternatives rather than additions — that is
- * the rule being tested, and getting it wrong shows up as a five-tile card with the grade pushed onto
- * a third row.
+ * <p>A gym session has a fixed grid: <i>«deve mostrare SEMPRE durata in alto a sinistra, calorie
+ * bruciate in alto a destra, tonnellaggio in basso a sinistra e qualità in basso a destra»</i>. A
+ * run keeps distance and pace in the first two places, and there duration and distance are
+ * alternatives rather than additions — getting that wrong shows up as a five-tile card with the
+ * grade pushed onto a third row.
  */
 class LastSessionCardTest {
 
     @Test
-    @DisplayName("a finished gym session reads sets, duration, zone and quality")
-    void aGymSessionShowsSetsAndDuration() {
-        LastSessionCard gym = card(inAppGym(3600), 2, 18);
-
-        assertThat(gym.hasSets()).isTrue();
-        assertThat(gym.completedSets()).isEqualTo(18);
-        assertThat(gym.showsDuration())
-                .as("no distance, so how long it took is the only measure of how much there was")
+    @DisplayName("una seduta di palestra e' palestra, tracciata qui o arrivata dall'orologio")
+    void aGymSessionIsRecognisedBySport() {
+        assertThat(card(inAppGym(3600), 2, 9480).isGym()).isTrue();
+        ActivitySummary fromWatch = new ActivitySummary(UUID.randomUUID(), Instant.now(),
+                "WeightTraining", null, 3000, null, null, 120, 150, null, null, null, 380,
+                "STRAVA", null, null);
+        assertThat(card(fromWatch, null, null).isGym())
+                .as("i pesi registrati dall'orologio prendono la stessa griglia")
                 .isTrue();
-        assertThat(gym.describeDuration()).isEqualTo("1h 0min");
-        // The other two tiles are the zone and the grade, both carried on the record.
-        assertThat(gym.zone()).isEqualTo(2);
-        assertThat(gym.rating().exists()).isTrue();
+        assertThat(card(syncedRun(), 4, null).isGym()).isFalse();
+    }
+
+    @Test
+    @DisplayName("le calorie si stampano se c'e' una stima, e zero non e' una stima")
+    void caloriesArePrintedWhenThereIsAnEstimate() {
+        assertThat(card(inAppGym(3600, 420), null, 9480).hasCalories()).isTrue();
+        assertThat(card(inAppGym(3600, 0), null, 9480).hasCalories()).isFalse();
+        assertThat(card(inAppGym(3600), null, 9480).hasCalories())
+                .as("senza il peso dell'atleta la stima non si fa, e il riquadro lo dice")
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("a corpo libero il tonnellaggio e' uno stato, non un numero; dall'orologio manca")
+    void bodyweightIsAStateNotAZero() {
+        assertThat(card(inAppGym(3600), null, 0).isBodyweight()).isTrue();
+        assertThat(card(inAppGym(3600), null, 0).hasVolume()).isFalse();
+        assertThat(card(inAppGym(3600), null, null).isBodyweight())
+                .as("null e' una seduta non tracciata qui, non una a corpo libero")
+                .isFalse();
     }
 
     @Test
@@ -47,16 +64,6 @@ class LastSessionCardTest {
                 .as("a run's duration is its distance divided by its pace: printing all three is "
                         + "printing the same fact twice and pushes the grade onto a third row")
                 .isFalse();
-        assertThat(run.hasSets()).isFalse();
-    }
-
-    @Test
-    @DisplayName("a gym session with nothing ticked off shows no sets tile at all")
-    void anAbandonedSessionShowsNoSets() {
-        // Started and walked away from. "0 serie" on the dashboard is worse than the tile not being
-        // there, and the card's rule everywhere else is to leave a figure out rather than print a zero.
-        assertThat(card(inAppGym(1200), null, 0).hasSets()).isFalse();
-        assertThat(card(syncedRun(), 4, null).hasSets()).isFalse();
     }
 
     @Test
@@ -89,14 +96,9 @@ class LastSessionCardTest {
         assertThat(card(noDuration, null, 8).showsDuration()).isFalse();
     }
 
-    private static LastSessionCard card(ActivitySummary activity, Integer zone, Integer sets) {
-        return card(activity, zone, sets, null);
-    }
-
-    private static LastSessionCard card(ActivitySummary activity, Integer zone, Integer sets,
-            Integer volumeKg) {
+    private static LastSessionCard card(ActivitySummary activity, Integer zone, Integer volumeKg) {
         return new LastSessionCard(activity, zone,
-                WorkoutRating.of(WorkoutEffectiveness.GOOD), sets, volumeKg);
+                WorkoutRating.of(WorkoutEffectiveness.GOOD), volumeKg);
     }
 
     /**
@@ -107,17 +109,21 @@ class LastSessionCardTest {
     @Test
     @DisplayName("il tonnellaggio si stampa se c'e', e zero non e' un tonnellaggio")
     void volumeIsPrintedOnlyWhenThereIsOne() {
-        assertThat(card(inAppGym(3600), null, 18, 9480).hasVolume()).isTrue();
-        assertThat(card(inAppGym(3600), null, 18, 0).hasVolume())
+        assertThat(card(inAppGym(3600), null, 9480).hasVolume()).isTrue();
+        assertThat(card(inAppGym(3600), null, 0).hasVolume())
                 .as("a corpo libero: nessun chilo, non zero chili").isFalse();
-        assertThat(card(inAppGym(3600), null, 18, null).hasVolume())
+        assertThat(card(inAppGym(3600), null, null).hasVolume())
                 .as("non e' una seduta tracciata qui").isFalse();
     }
 
     /** A workout tracked in the application: a duration, no distance, no pace. */
     private static ActivitySummary inAppGym(int seconds) {
+        return inAppGym(seconds, null);
+    }
+
+    private static ActivitySummary inAppGym(int seconds, Integer kcal) {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), SportType.STRENGTH.id(),
-                "Push day", seconds, null, null, null, null, null, null, null, null,
+                "Push day", seconds, null, null, null, null, null, null, null, kcal,
                 "IN_APP", UUID.randomUUID(), null);
     }
 

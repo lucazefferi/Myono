@@ -111,7 +111,6 @@ public class LastSessionsService {
                     workout,
                     zoneBounds == null ? null : workout.zoneOf(zoneBounds),
                     effectiveness.ratingFor(userId, workout),
-                    setsIn(userId, workout),
                     volumeIn(userId, workout)));
         }
 
@@ -128,14 +127,6 @@ public class LastSessionsService {
         } catch (RuntimeException noProfile) {
             return null;
         }
-    }
-
-    /** The sets ticked off, for a workout tracked here; null for one that arrived from a watch. */
-    private Integer setsIn(UUID userId, ActivitySummary workout) {
-        if (workout.inAppSessionId() == null) {
-            return null;
-        }
-        return (int) sessions.countCompletedSets(workout.inAppSessionId(), userId);
     }
 
     /**

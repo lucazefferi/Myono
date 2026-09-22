@@ -90,15 +90,157 @@ public class WorkoutEnergyEstimate {
      */
     static final int MAX_CREDITED_MINUTES = 180;
 
-    /**
-     * A gym session, which is what the in-app tracker records.
+    /*
+     * ---------- una seduta di palestra fatta qui: dal lavoro, non dall'orologio ----------
      *
-     * @param durationSeconds wall-clock length of the session
-     * @param bodyMassKg      the athlete's weight, or null when they have not entered one
-     * @return the estimate in kilocalories, or null when it cannot honestly be made
+     * Segnalato cosi': "le calorie dovrebbero essere calcolate in base alle serie effettive
+     * completate e al peso, non solo al tempo: fatto un test, 10 minuti di allenamento senza serie
+     * confermate, 50 kcal - ma ero fermo immobile e Garmin stima 1 kcal". E poi: "non eliminare
+     * serie e battito dal calcolo; il battito va inserito solo se arriva da app o wearable esterno,
+     * altrimenti stimato al 45% del battito massimo dell'utente".
+     *
+     * Aveva ragione due volte. La stima era MET 3,5 per i minuti d'orologio: dieci minuti col
+     * telefono in mano valevano quanto dieci di squat. E il MET e' LORDO - un MET e' il metabolismo
+     * a riposo - mentre il riquadro dell'energia di oggi conta gia' la base a parte: il riposo dentro
+     * alla seduta si contava due volte. Garmin mostra le calorie attive, cioe' nette, e da li'
+     * l'1 contro 50.
+     *
+     * Adesso si conta:
+     *  - IL TEMPO DELLE SERIE SPUNTATE, e nient'altro: per ogni serie la preparazione piu' le
+     *    ripetizioni a un ritmo fisso, e dopo di lei il suo recupero (quello scritto, o quello della
+     *    scheda, o novanta secondi), con un tetto. Una seduta senza serie spuntate non ha tempo da
+     *    contare. Il totale non supera mai la durata vera;
+     *  - L'INTENSITA' DAL BATTITO: quello misurato quando arriva da un orologio o da un'app, se no il
+     *    45% del massimo dell'atleta. Dal battito alle calorie con l'equazione di Keytel (2005), che
+     *    usa peso, eta' e sesso, e a cui si toglie il metabolismo a riposo: le calorie di una seduta
+     *    sono quelle IN PIU'. Senza eta' o sesso Keytel non si puo' usare, e si torna al MET netto;
+     *  - IL CARICO: il lavoro meccanico del tonnellaggio (chili per ripetizioni, mezzo metro di
+     *    corsa, rendimento del muscolo al 20%). Piccolo accanto al resto, ed e' la parte che fa
+     *    valere di piu' una seduta pesante di una leggera della stessa durata.
+     *
+     * Il battito stimato serve solo qui dentro: non si scrive sull'allenamento. Un battito inventato
+     * nella storia finirebbe nelle zone e nei prompt dei coach come se fosse stato misurato.
      */
-    public Integer estimateKcal(Integer durationSeconds, BigDecimal bodyMassKg) {
-        return estimateKcal(SportType.STRENGTH, durationSeconds, bodyMassKg);
+
+    /** Il ritmo di una ripetizione, discesa e salita, e la preparazione di ogni serie. */
+    static final int SECONDS_PER_REP = 4;
+    static final int SETUP_SECONDS_PER_SET = 15;
+    /** Una serie che non dice quante ripetizioni («max», «8-10», a tempo): una serie media. */
+    static final int SECONDS_FOR_UNCOUNTED_SET = 40;
+    /** Il recupero di una serie quando non e' scritto da nessuna parte, e il suo tetto. */
+    static final int DEFAULT_REST_SECONDS = 90;
+    static final int MAX_REST_SECONDS = 180;
+    /** Il battito stimato quando nessuno l'ha misurato: il 45% del massimo dell'atleta. */
+    static final BigDecimal ESTIMATED_HR_SHARE = new BigDecimal("0.45");
+    /**
+     * Le ripetizioni che contano: un numero e basta. La stessa regola del tonnellaggio in
+     * WorkoutSessionRepository.volumeLifted, e una prova le tiene uguali.
+     */
+    static final String COUNTED_REPS = "^[0-9]{1,4}$";
+    /** Senza Keytel: MET netti (lordi meno uno) durante la serie e durante il recupero. */
+    private static final BigDecimal NET_MET_EFFORT = new BigDecimal("5.0");
+    private static final BigDecimal NET_MET_REST = new BigDecimal("1.5");
+    /** Chili per metro per g, diviso il rendimento, in chilocalorie: 0,5 m × 9,81 / 0,20 / 4184. */
+    private static final BigDecimal KCAL_PER_KG_LIFTED = new BigDecimal("0.005862");
+
+    /** Chi si allena, per quel tanto che serve alla stima. */
+    public record Athlete(BigDecimal bodyMassKg, Integer ageYears, app.hybrx.model.Sex sex,
+            Integer maxHr) {
+    }
+
+    /**
+     * Le calorie in piu' di una seduta di palestra fatta nell'applicazione.
+     *
+     * @param session         la seduta, con le sue serie
+     * @param durationSeconds quanto e' durata davvero: il tempo contato non la supera
+     * @param measuredHr      il battito medio misurato da un orologio o da un'app, o null
+     * @param who             peso, eta', sesso e massimo dell'atleta
+     * @return le chilocalorie, o null quando manca il peso e la stima non si puo' fare onestamente
+     */
+    public Integer estimateGymKcal(app.hybrx.model.WorkoutSession session, Integer durationSeconds,
+            Integer measuredHr, Athlete who) {
+        if (who == null || who.bodyMassKg() == null || who.bodyMassKg().signum() <= 0
+                || durationSeconds == null || durationSeconds <= 0) {
+            return null;
+        }
+        int effort = 0;
+        int rest = 0;
+        BigDecimal tonnage = BigDecimal.ZERO;
+        for (app.hybrx.model.WorkoutExerciseLog exercise : session.getExercises()) {
+            for (app.hybrx.model.WorkoutSetLog set : exercise.getSets()) {
+                if (!set.isCompleted()) {
+                    continue;
+                }
+                Integer reps = countedReps(set.getReps());
+                effort += SETUP_SECONDS_PER_SET
+                        + (reps == null ? SECONDS_FOR_UNCOUNTED_SET : reps * SECONDS_PER_REP);
+                Short written = set.getRestSeconds() != null ? set.getRestSeconds()
+                        : set.getPlannedRestSeconds();
+                rest += Math.min(written == null ? DEFAULT_REST_SECONDS : Math.max(written, 0),
+                        MAX_REST_SECONDS);
+                if (reps != null && set.getWeightKg() != null && set.getWeightKg().signum() > 0) {
+                    tonnage = tonnage.add(set.getWeightKg().multiply(BigDecimal.valueOf(reps)));
+                }
+            }
+        }
+        int limit = Math.min(durationSeconds, MAX_CREDITED_MINUTES * 60);
+        effort = Math.min(effort, limit);
+        rest = Math.min(rest, limit - effort);
+
+        BigDecimal mass = who.bodyMassKg();
+        BigDecimal perMinuteAtRest = ML_OXYGEN_PER_KG_MINUTE.multiply(mass)
+                .divide(KCAL_DIVISOR, 6, RoundingMode.HALF_UP);
+        Integer hr = measuredHr != null && measuredHr > 0 ? measuredHr
+                : who.maxHr() == null ? null
+                : ESTIMATED_HR_SHARE.multiply(BigDecimal.valueOf(who.maxHr()))
+                        .setScale(0, RoundingMode.HALF_UP).intValue();
+
+        BigDecimal kcal;
+        BigDecimal keytel = keytelPerMinute(hr, mass, who.ageYears(), who.sex());
+        if (keytel != null) {
+            // Un battito solo per la seduta: vale per le serie e per i recuperi fra una e l'altra.
+            BigDecimal net = keytel.subtract(perMinuteAtRest).max(BigDecimal.ZERO);
+            kcal = net.multiply(minutes(effort + rest));
+        } else {
+            kcal = NET_MET_EFFORT.multiply(perMinuteAtRest).multiply(minutes(effort))
+                    .add(NET_MET_REST.multiply(perMinuteAtRest).multiply(minutes(rest)));
+        }
+        kcal = kcal.add(tonnage.multiply(KCAL_PER_KG_LIFTED));
+
+        // Mai zero, come ogni altra stima qui: una seduta che c'e' stata non e' costata niente solo
+        // a chi legge uno zero come un guasto. Senza serie resta l'1 dell'orologio.
+        return Math.max(kcal.setScale(0, RoundingMode.HALF_UP).intValue(), 1);
+    }
+
+    /** Le ripetizioni di una serie, quando sono un numero; null per «max», «8-10» e simili. */
+    static Integer countedReps(String reps) {
+        if (reps == null || !reps.strip().matches(COUNTED_REPS)) {
+            return null;
+        }
+        return Integer.valueOf(reps.strip());
+    }
+
+    /**
+     * Keytel et al. (2005), chilocalorie al minuto dal battito, lorde.
+     *
+     * <p>Null quando manca uno dei quattro ingressi: la formula ha due rami per sesso, e un'eta'
+     * inventata sposterebbe il risultato quanto il battito.
+     */
+    static BigDecimal keytelPerMinute(Integer hr, BigDecimal massKg, Integer age,
+            app.hybrx.model.Sex sex) {
+        if (hr == null || hr <= 0 || massKg == null || age == null || sex == null) {
+            return null;
+        }
+        double h = hr;
+        double w = massKg.doubleValue();
+        double kj = sex == app.hybrx.model.Sex.MALE
+                ? -55.0969 + 0.6309 * h + 0.1988 * w + 0.2017 * age
+                : -20.4022 + 0.4472 * h - 0.1263 * w + 0.074 * age;
+        return BigDecimal.valueOf(kj / 4.184).setScale(6, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal minutes(int seconds) {
+        return BigDecimal.valueOf(seconds).divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
     }
 
     /**

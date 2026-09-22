@@ -222,27 +222,70 @@
     <!--/*
       Four tiles, two by two, and which four depends on what was done.
 
-      A run reads distance, pace, zone, quality. A session in the weights room has no distance and
-      no pace at all, so it reads sets, duration, zone, quality - the athlete's own order, top left
-      to bottom right. The sets come first because that is the question somebody asks about a gym
-      workout: not how far, how many sets did I get through.
+      ---------- la palestra: sempre gli stessi quattro, sempre allo stesso posto ----------
 
-      Duration and distance are alternatives rather than additions, which is what keeps the grid at
-      four for both kinds: a run's duration is its distance divided by its pace, and printing all
-      three would be printing the same fact twice and pushing the grade onto a third row.
+      "Il box dell'ultimo allenamento di palestra deve mostrare SEMPRE durata in alto a sinistra,
+      calorie bruciate in alto a destra, tonnellaggio in basso a sinistra e qualita' in basso a
+      destra. Le altre info vanno in storie e devono rimanere a disposizione dei coach."
 
-      A metric with no reading behind it is left out rather than shown as a dash: a treadmill
-      session has no pace, and a watch worn without a strap has no heart rate.
+      SEMPRE vuol dire anche quando un valore manca: il riquadro resta, e dice che cosa manca. La
+      regola di prima - un riquadro senza lettura si toglie - era giusta per una griglia che si
+      ricompone da se', ed e' proprio quello che qui non si voleva: senza calorie la qualita' saliva
+      in alto a destra, e lo stesso angolo diceva una cosa diversa da una seduta all'altra.
+
+      Le serie e il battito non sono persi: la cartolina da condividere mostra le serie, e i coach le
+      leggono dai loro dati (serie fatte su previste ed esercizi il coach della home, serie per serie
+      quello della palestra, il battito nella riga di ogni allenamento). Qui non passava nessuno dei
+      due: il riquadro e' per l'atleta.
+
+      ---------- tutto il resto ----------
+
+      A run reads distance, pace, zone, quality. Duration and distance are alternatives rather than
+      additions, which is what keeps the grid at four: a run's duration is its distance divided by
+      its pace. A metric with no reading behind it is left out rather than shown as a dash: a
+      treadmill session has no pace, and a watch worn without a strap has no heart rate.
 
       NOT FOLDED, in either place this is drawn. The newest workout's figures are what the card is
       for, and the older ones are already inside a fold - a second one within it would be two taps
       to read a number.
     */-->
-    <ul class="metric-grid">
-        <li class="metric" th:if="${block.hasSets()}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.sets}">Sets</span></span>
-            <span class="metric-value" th:text="${block.completedSets()}">18</span>
+    <ul class="metric-grid" th:if="${block.isGym()}">
+        <li class="metric">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
+            <span class="metric-value" th:if="${block.showsDuration()}"
+                  th:text="${block.describeDuration()}">1h 12min</span>
+            <span class="metric-value metric-missing" th:unless="${block.showsDuration()}"
+                  th:text="#{lastSession.missing.duration}">Not recorded</span>
         </li>
+        <li class="metric">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
+            <span class="metric-value" th:if="${block.hasCalories()}"
+                  th:text="${block.activity().calories()} + ' kcal'">420 kcal</span>
+            <span class="metric-value metric-missing" th:unless="${block.hasCalories()}"
+                  th:text="#{lastSession.missing.calories}">Not estimated</span>
+        </li>
+        <li class="metric">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
+            <span class="metric-value" th:if="${block.hasVolume()}"
+                  th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>
+            <span class="metric-value metric-missing" th:if="${block.isBodyweight()}"
+                  th:text="#{lastSession.bodyweight}">Bodyweight</span>
+            <span class="metric-value metric-missing" th:if="${block.volumeKg() == null}"
+                  th:text="#{lastSession.missing.volume}">Not recorded</span>
+        </li>
+        <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
+            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
+        </th:block>
+        <!--/* E quando un voto non ci sara' ancora: troppo poco storico per paragonarla. Il riquadro
+             resta, e dice come si riempie. */-->
+        <li class="metric"
+            th:if="${block.rating() == null or (!block.rating().exists() and !block.rating().pending())}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('ai')}"></span><span th:text="#{lastSession.effectiveness}">Session quality</span></span>
+            <span class="metric-value metric-missing" th:text="#{lastSession.effectiveness.later}">After a few sessions</span>
+        </li>
+    </ul>
+
+    <ul class="metric-grid" th:unless="${block.isGym()}">
         <li class="metric" th:if="${block.activity().distanceMeters() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
             <span class="metric-value"
@@ -256,25 +299,7 @@
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
             <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
         </li>
-        <!--/*
-          IL TONNELLAGGIO AL POSTO DELLA ZONA DI BATTITO, e solo dove c'e'.
-
-          "Deve mostrare il tonnellaggio calcolato in base ai carichi, rep e serie concluse e
-          spuntate, e mostrarlo al posto di FC media: i palestrati se ne fregano della FC media,
-          tanto e' sempre bassa." Ed e' vero: un'ora di bilanciere sta quasi sempre in zona 1,
-          quindi quel riquadro diceva la stessa identica cosa su ogni seduta di palestra, mentre il
-          tonnellaggio distingue una seduta pesante da una leggera.
-
-          AL POSTO e non in piu': la griglia sta a quattro riquadri, ed e' quello che le impedisce
-          di mandare il voto su una terza riga. Dove il tonnellaggio c'e', il battito non si stampa;
-          su una corsa non c'e' nessun tonnellaggio e il battito resta dov'era.
-        */-->
-        <li class="metric" th:if="${block.hasVolume()}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
-            <span class="metric-value"
-                  th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>
-        </li>
-        <li class="metric" th:if="${block.activity().avgHeartRate() != null and !block.hasVolume()}">
+        <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
             <!--/* The zone only when the athlete's maximum is known; without it, the bpm alone. */-->
             <span class="metric-value" th:if="${block.zone() != null}"

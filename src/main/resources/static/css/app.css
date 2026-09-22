@@ -8219,6 +8219,14 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: -.3px;
   font-variant-numeric: tabular-nums;
 }
+/* Il riquadro che c'e' anche senza un valore: la griglia della palestra ha sempre quattro riquadri
+   allo stesso posto, e dove manca un numero scrive che manca. Tenue, e non in grassetto: e' uno
+   stato, non una misura, e letto accanto a tre cifre non deve sembrare la quarta. */
+.metric-value.metric-missing {
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mut);
+}
 
 /*
   The one figure on this card that is an opinion: BUONA, OTTIMA, SCARSA.

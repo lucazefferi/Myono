@@ -13,10 +13,12 @@ import org.junit.jupiter.api.Test;
 /**
  * Two rules about the last-session card that live in the template and the stylesheet.
  *
- * <p>The first is the order of the four tiles. The athlete asked for a specific grid when a gym
- * schedule is completed — sets and duration on the top row, zone and quality on the bottom — and in a
- * CSS grid the order on screen <em>is</em> the order in the markup. Nothing else enforces it: moving a
- * tile up while editing something else renders perfectly and silently answers a different question.
+ * <p>The first is the order of the four tiles. For a gym session the athlete fixed it: <i>«durata in
+ * alto a sinistra, calorie in alto a destra, tonnellaggio in basso a sinistra, qualità in basso a
+ * destra»</i> — and in a CSS grid the order on screen <em>is</em> the order in the markup. Nothing
+ * else enforces it: moving a tile up while editing something else renders perfectly and silently
+ * answers a different question. (That the four are there <em>always</em> is rendered, not read:
+ * {@code TheGymCardAlwaysHasFourTilesTest}.)
  *
  * <p>The second is that the fold holding the older sessions has to look like a fold. It was an
  * uppercase line in muted type with no marker, and the athlete read it as a heading — fair, since
@@ -29,29 +31,36 @@ class LastSessionLayoutTest {
     private static final Path STYLESHEET = Path.of("src/main/resources/static/css/app.css");
 
     @Test
-    @DisplayName("the tiles are in the athlete's order: sets, duration, zone, then quality")
+    @DisplayName("the gym tiles are in the athlete's order: duration, calories, tonnage, quality")
     void theGridIsInTheOrderTheAthleteAskedFor() throws IOException {
         String card = read(CARD);
+        int gym = card.indexOf("<ul class=\"metric-grid\" th:if=\"${block.isGym()}\">");
+        int rest = card.indexOf("<ul class=\"metric-grid\" th:unless=\"${block.isGym()}\">");
+        assertThat(gym).as("a grid of its own for a gym session").isPositive();
+        assertThat(rest).as("and the old one for everything else").isGreaterThan(gym);
+        String gymGrid = card.substring(gym, rest);
 
-        int sets = card.indexOf("#{lastSession.sets}");
-        int distance = card.indexOf("#{lastSession.distance}");
-        int duration = card.indexOf("#{lastSession.duration}");
-        int pace = card.indexOf("#{lastSession.pace}");
-        int zone = card.indexOf("#{lastSession.hrZone}");
-        int quality = card.indexOf("fragments/effectiveness :: tile");
+        int duration = gymGrid.indexOf("#{lastSession.duration}");
+        int calories = gymGrid.indexOf("#{lastSession.calories}");
+        int volume = gymGrid.indexOf("#{lastSession.volume}");
+        int quality = gymGrid.indexOf("fragments/effectiveness :: tile");
+        assertThat(duration).as("top left").isPositive();
+        assertThat(duration).isLessThan(calories);
+        assertThat(calories).as("then tonnage, bottom left").isLessThan(volume);
+        assertThat(volume).as("and the grade, bottom right").isLessThan(quality);
+        assertThat(gymGrid)
+                .as("the sets and the heart rate have left the gym card: the story and the coaches keep them")
+                .doesNotContain("lastSession.sets")
+                .doesNotContain("lastSession.hrZone");
 
-        assertThat(sets).isGreaterThan(0);
-        assertThat(sets)
-                .as("a gym workout is asked about in sets before anything else")
-                .isLessThan(duration);
-        assertThat(duration).isLessThan(zone);
-        assertThat(zone)
-                .as("the grade is the last tile, bottom right, whatever the sport")
-                .isLessThan(quality);
-        // A run's two figures sit in the same first two places, so the same markup gives distance and
-        // pace to a run and sets and duration to a gym session without a branch per sport.
-        assertThat(distance).isLessThan(zone);
-        assertThat(pace).isLessThan(zone);
+        // A run's two figures sit in the first two places and the grade stays last.
+        String runGrid = card.substring(rest, card.indexOf("</ul>", rest));
+        assertThat(runGrid.indexOf("#{lastSession.distance}"))
+                .isLessThan(runGrid.indexOf("#{lastSession.hrZone}"));
+        assertThat(runGrid.indexOf("#{lastSession.pace}"))
+                .isLessThan(runGrid.indexOf("#{lastSession.hrZone}"));
+        assertThat(runGrid.indexOf("#{lastSession.hrZone}"))
+                .isLessThan(runGrid.indexOf("fragments/effectiveness :: tile"));
     }
 
     @Test
