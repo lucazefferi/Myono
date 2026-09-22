@@ -2010,6 +2010,12 @@ modifica di dipendenza+config, non di codice.
 > **Quello che va nel prompt non è paginato** e non lo sarà: `openInjuries` legge tutti gli
 > infortuni aperti e `forThePrompt` decide da sé la propria finestra.
 
+> **[v3.1] (2026-09-22)** **Ogni riga dice quando è nata e quando è stata toccata.** `created_at` e
+> `updated_at` su tutte le tabelle (V104), con un trigger `BEFORE UPDATE` che tiene la seconda al
+> passo da qualunque parte arrivi la scrittura — JPA, `JdbcTemplate` o psql: `@PreUpdate` varrebbe
+> solo per metà delle strade. Unica esclusa, dichiarata: `telemetry_samples`, la hypertable dei
+> campioni. Le righe che esistevano prima della migrazione hanno `NULL`, che vuol dire «prima».
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno

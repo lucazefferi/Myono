@@ -15288,3 +15288,41 @@ recenti» / «più vecchi», le più recenti in alto come chiesto); sui record s
 **Una pagina oltre la fine riporta alla prima**, su tutti e quattro: succede da solo — si apre la
 seconda pagina, si cancella una riga, la seconda non esiste più — e un elenco vuoto con un pager che
 offre «precedenti» è una schermata che sembra rotta.
+
+---
+
+## 2026-09-22 — Ogni riga dice quando è nata e quando è stata toccata
+
+*«Ogni record a db e ogni tabella deve avere createdate e modified date che si deve aggiornare ad
+ogni modifica.»* Ne mancavano diciassette e trentuno su quarantadue: la domanda «quando è cambiata
+questa riga?» aveva una risposta diversa a seconda della tabella, e nessuno sapeva quale.
+
+**Un trigger, non `@PreUpdate`.** Metà delle scritture di questa applicazione non passano da JPA —
+le serie spuntate, i contatori, i purge notturni, gli aggiornamenti in blocco degli import — e una
+regola che vale per metà delle strade non è una regola: sarebbe un `updated_at` vero su alcune
+tabelle e fermo su altre, indistinguibili guardandole. Il database lo sa comunque, e lo saprà anche
+per il writer che qualcuno aggiungerà il mese prossimo. Una funzione sola, `set_updated_at()`, e
+quarantuno trigger.
+
+**Niente rewrite, e non è un dettaglio.** La migrazione gira all'avvio e finché non finisce
+l'applicazione non risponde. `ADD COLUMN` senza default è una modifica al catalogo; il default si
+mette dopo, con `ALTER COLUMN ... SET DEFAULT now()`, che vale per le righe nuove e non tocca quelle
+che ci sono. Una colonna `NOT NULL DEFAULT now()` avrebbe riscritto `activities` e `chat_messages`
+riga per riga, con il lock preso per tutto il tempo.
+
+**Le righe vecchie restano `NULL`, e vuol dire «prima di questa migrazione».** Riempirle con `now()`
+direbbe che sono tutte nate oggi: una data sbagliata la si legge e ci si crede, mentre un vuoto si
+riconosce.
+
+**`telemetry_samples` è fuori, di proposito.** È la hypertable dei campioni: righe immutabili che
+hanno già la colonna `time`, inserite a migliaia per ogni file importato e buttate da TimescaleDB
+dopo tredici mesi. `created_at` sarebbe una copia di `time`, `updated_at` una colonna che non cambia
+mai, e sedici byte per riga su centinaia di milioni di righe sono disco e backup pagati ogni mese
+per un dato che non si leggerebbe. È scritto nella migrazione e nell'elenco delle eccezioni della
+prova, con il motivo: un'eccezione senza motivo diventa il posto dove si mette quello che non si ha
+voglia di fare.
+
+**E la prossima tabella non può dimenticarsene:** `EveryTableSaysWhenTest` legge le migrazioni
+nell'ordine in cui Flyway le applica, tiene conto di quelle cancellate per strada, e chiede a ognuna
+le due colonne **e il trigger**. La colonna senza il trigger è peggio che niente: resta ferma al
+giorno dell'inserimento e sembra una data vera.

@@ -171,6 +171,22 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V104__every_row_says_when.sql`** adds `created_at` and `updated_at` where they were missing —
+seventeen tables and thirty-one respectively — plus one `set_updated_at()` function and a
+`BEFORE UPDATE` trigger on all forty-one. **No table rewrite:** the columns are added without a
+default (a catalog change) and the default is set afterwards with `ALTER COLUMN ... SET DEFAULT`,
+which only applies to new rows. A `NOT NULL DEFAULT now()` would have rewritten `activities` and
+`chat_messages` row by row, holding the lock for the whole time — and the migration runs at boot,
+so the application would not answer until it finished. Watch the boot log once on the first deploy;
+on a populated database it should still be seconds, not minutes.
+
+**Rows that existed before keep `NULL`**, which means "before this migration". They are not filled
+in: writing `now()` would claim every row was created today, and a wrong date gets read and
+believed. **`telemetry_samples` is deliberately out** — the hypertable's rows are immutable samples
+that already carry `time`, inserted thousands at a time; sixteen bytes a row on hundreds of millions
+of rows is disk and backup paid monthly for a column nothing reads. `EveryTableSaysWhenTest` refuses
+the next table that arrives without the two columns and the trigger.
+
 **`V103__when_a_record_was_written.sql`** adds one nullable column, `athlete_records.updated_at`.
 `ADD COLUMN` with no default and no `NOT NULL` is metadata only on PostgreSQL 11+ — no table
 rewrite, no lock worth the name, on a table that holds a few rows per athlete anyway. Nothing to
