@@ -111,7 +111,8 @@ public class LastSessionsService {
                     workout,
                     zoneBounds == null ? null : workout.zoneOf(zoneBounds),
                     effectiveness.ratingFor(userId, workout),
-                    setsIn(userId, workout)));
+                    setsIn(userId, workout),
+                    volumeIn(userId, workout)));
         }
 
         return byDay.entrySet().stream()
@@ -135,5 +136,23 @@ public class LastSessionsService {
             return null;
         }
         return (int) sessions.countCompletedSets(workout.inAppSessionId(), userId);
+    }
+
+    /**
+     * Il tonnellaggio della seduta, arrotondato al chilo.
+     *
+     * <p>Al chilo perché e' quello che si legge: «9.480 kg» e non «9.480,25». I mezzi chili dei
+     * manubri contano nella somma e spariscono solo quando la si stampa.
+     *
+     * <p>Null per un allenamento che non e' una seduta tracciata qui: un'ora di corsa non ha un
+     * tonnellaggio, e zero direbbe che ne ha uno pari a zero.
+     */
+    private Integer volumeIn(UUID userId, ActivitySummary workout) {
+        if (workout.inAppSessionId() == null) {
+            return null;
+        }
+        java.math.BigDecimal lifted = sessions.volumeLifted(workout.inAppSessionId(), userId);
+        return lifted == null ? 0
+                : lifted.setScale(0, java.math.RoundingMode.HALF_UP).intValue();
     }
 }

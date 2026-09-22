@@ -605,11 +605,48 @@ ricavarlo scorrendo le proprie serie sulla pagina.
 
 ---
 
-## 10. Promemoria — tutto quello che resta, in una tabella
+## 10. La maschera condivisibile con il tonnellaggio
+
+**Stato:** deciso il 22/09 come direzione, con il riferimento grafico. Non avviato.
+
+**Perché.** Il tonnellaggio adesso c'è ed è misurato (ripetizioni × carico sulle serie spuntate):
+è il numero che un palestrato posta, come un runner posta il passo. *«Le informazioni devono essere
+mostrate in una nuova maschera condivisibile che aggiungeremo dopo, basata su questa che ti
+allego.»* Il riferimento è una verticale da storia: logo in alto a destra, la foto dell'atleta, e in
+basso tre colonne — **TEMPO · SERIE · TONNELLAGGIO** — su una fascia scura, con sotto la riga
+«Allenamento adattivo AI — Scopri di più su hybrx.it».
+
+**Cosa c'è già, e che va riusato invece di rifatto.** La cartolina esiste: `/story/{id}` apre il
+foglio dentro `#story-slot`, `StoryCardService` prepara le colonne **già formattate dal server** —
+il canvas dipinge e non calcola, che è la stessa regola del prompt — e le maschere si generano con
+`scratchpad/maschera/genera.py`, che ritaglia l'altezza vera perché `--window-size` è la finestra e
+non la pagina (e quel taglio è già costato una segnalazione: *«elimina questa riga dalla maschera»*,
+che era il fondo mancante).
+
+**Le tre cose da decidere prima.**
+
+- **Quale colonna cede il posto.** Oggi una seduta di palestra stampa TEMPO · SERIE · CALORIE, e le
+  colonne sono al massimo tre. Le calorie di una seduta sono una stima da durata e peso corporeo; il
+  tonnellaggio è misurato. Delle due, quella da togliere sembra chiara — ma è una decisione, non un
+  dettaglio.
+- **Cosa fa una seduta a corpo libero.** Tonnellaggio zero non è un tonnellaggio: la colonna sparisce
+  e si torna a due (la cartolina lo sa già fare), oppure rientrano le calorie. Va scelto, o il primo
+  a fare un allenamento a corpo libero trova una maschera con un buco.
+- **La foto.** Quella del riferimento è dell'atleta, e qui dentro *le fotografie si leggono e si
+  buttano*: la maschera si compone nel browser sull'immagine che l'atleta sceglie, e non si carica
+  da nessuna parte. È la regola che vale già per la cartolina di oggi, e va tenuta esattamente
+  com'è.
+
+**Se non si fa.** Il tonnellaggio resta un numero che si vede solo aprendo l'applicazione, cioè il
+contrario di quello per cui esiste una maschera.
+
+---
+
+## 11. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le tre voci nuove del 22/09 sono la §7, la §8 e la §9.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono la §7, la §8, la §9 e la §10.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -624,14 +661,15 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
 | **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
+| **§10** | La maschera con il tonnellaggio | tre colonne: tempo, serie, tonnellaggio. Da decidere: quale colonna cede, e il corpo libero | il tonnellaggio (fatto) | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
 | | Voce | Perché è ferma | Si sblocca quando |
 |---|---|---|---|
-| **10.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
-| **10.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **10.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §10.3 |
+| **11.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
+| **11.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **11.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §11.3 |
 
 ### Le due voci ferme, per esteso
 
@@ -642,7 +680,7 @@ qualcuno riapre il file.
 Nessuna delle due va aperta come sessione finché la sua condizione non cambia. **Una sessione che
 finisce in "non si può" costa quanto una che consegna.**
 
-### 10.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
+### 11.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
 
 **Cosa sarebbe.** Le maschere da condividere esistono; l'aggiunta è un miglioramento
 dell'immagine fatto dal modello, offerto come funzione Pro.
@@ -660,7 +698,7 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
 
-### 10.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
+### 11.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
 
 **Stato:** lacuna trovata il 22/09 scrivendo la regola di retention in `CLAUDE.md`. Non è un difetto
 e non è urgente: è una decisione che costa soldi in un verso e dati nell'altro, e non è mia.
@@ -699,7 +737,7 @@ schermata» non vuol dire «non ci si appoggia nessuno».
 **Se non si decide.** Il volume cresce senza che niente lo dica, finché non lo dice la fattura o un
 deploy che non parte per disco pieno.
 
-### 10.2 Mappa del percorso GPS — *rimandata di un trimestre*
+### 11.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
 **Cosa sarebbe.** La traccia di una corsa disegnata sulla mappa, nel dettaglio dell'attività.
 

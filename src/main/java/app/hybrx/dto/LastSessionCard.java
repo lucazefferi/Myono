@@ -19,9 +19,12 @@ package app.hybrx.dto;
  * @param rating        the coach's grade for it, or the fact that it is worth asking for one
  * @param completedSets how many sets were ticked off, for a workout tracked in the application;
  *                      null for anything that arrived from a watch, which has no sets to count
+ * @param volumeKg      il tonnellaggio: ripetizioni per carico, sulle sole serie spuntate. Null
+ *                      per un allenamento che non è una seduta di palestra, e zero per una seduta
+ *                      fatta a corpo libero — che è un numero da non stampare, vedi hasVolume()
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer completedSets) {
+        Integer completedSets, Integer volumeKg) {
 
     /**
      * L'icona di questo blocco: la sagoma della disciplina.
@@ -52,6 +55,23 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
      */
     public boolean hasSets() {
         return completedSets != null && completedSets > 0;
+    }
+
+    /**
+     * Se stampare il tonnellaggio, che prende il posto della zona di battito.
+     *
+     * <p><i>«I palestrati se ne fregano della FC media, tanto è sempre bassa»</i> — ed è vero: un'ora
+     * di bilanciere sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa cosa su ogni
+     * seduta di palestra. Il tonnellaggio distingue una seduta pesante da una leggera, che è
+     * esattamente la domanda che quel riquadro non rispondeva.
+     *
+     * <p>Zero non si stampa: una seduta a corpo libero ha un tonnellaggio di zero perché non si
+     * misura in chili, non perché non sia stata fatta. È la stessa regola delle serie a zero e del
+     * passo che manca — un riquadro senza una lettura dietro si lascia fuori invece di scriverlo a
+     * zero.
+     */
+    public boolean hasVolume() {
+        return volumeKg != null && volumeKg > 0;
     }
 
     /**

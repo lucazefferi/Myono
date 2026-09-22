@@ -256,7 +256,25 @@
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
             <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
         </li>
-        <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
+        <!--/*
+          IL TONNELLAGGIO AL POSTO DELLA ZONA DI BATTITO, e solo dove c'e'.
+
+          "Deve mostrare il tonnellaggio calcolato in base ai carichi, rep e serie concluse e
+          spuntate, e mostrarlo al posto di FC media: i palestrati se ne fregano della FC media,
+          tanto e' sempre bassa." Ed e' vero: un'ora di bilanciere sta quasi sempre in zona 1,
+          quindi quel riquadro diceva la stessa identica cosa su ogni seduta di palestra, mentre il
+          tonnellaggio distingue una seduta pesante da una leggera.
+
+          AL POSTO e non in piu': la griglia sta a quattro riquadri, ed e' quello che le impedisce
+          di mandare il voto su una terza riga. Dove il tonnellaggio c'e', il battito non si stampa;
+          su una corsa non c'e' nessun tonnellaggio e il battito resta dov'era.
+        */-->
+        <li class="metric" th:if="${block.hasVolume()}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
+            <span class="metric-value"
+                  th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>
+        </li>
+        <li class="metric" th:if="${block.activity().avgHeartRate() != null and !block.hasVolume()}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
             <!--/* The zone only when the athlete's maximum is known; without it, the bpm alone. */-->
             <span class="metric-value" th:if="${block.zone() != null}"

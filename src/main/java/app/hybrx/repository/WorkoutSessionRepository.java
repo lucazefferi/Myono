@@ -142,4 +142,38 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND l.completed = true
             """)
     long countCompletedSets(@Param("sessionId") UUID sessionId, @Param("userId") UUID userId);
+
+    /**
+     * Il tonnellaggio di una seduta: la somma di ripetizioni x carico sulle serie spuntate.
+     *
+     * <p><i>«Deve mostrare il tonnellaggio calcolato in base ai carichi, rep e serie concluse e
+     * spuntate... al posto di FC media: i palestrati se ne fregano della FC media, tanto è sempre
+     * bassa.»</i> Ed è vero: un'ora di bilanciere sta quasi sempre in zona 1, quindi quel numero
+     * non distingue una seduta pesante da una leggera — il tonnellaggio sì.
+     *
+     * <p><b>Solo le serie spuntate</b>, come il conteggio qui sopra: una riga scritta e non fatta è
+     * un piano, non un carico sollevato.
+     *
+     * <p><b>Nativa e non JPQL, per via delle ripetizioni.</b> {@code reps} è un
+     * {@code VARCHAR(20)}: l'atleta ci scrive «10», ma anche «8-10» o «max», e JPQL non sa
+     * guardare una stringa prima di sommarla. Il filtro {@code ~ '^[0-9]{1,4}$'} tiene fuori tutto
+     * quello che non è un numero — quella serie non entra nel totale invece di farlo esplodere — e
+     * {@code CAST} invece di {@code ::int}, che in una query nativa Hibernate leggerebbe come un
+     * parametro.
+     *
+     * <p>La proprietà è dentro la query: si passa dalla seduta e dal suo {@code user_id}.
+     */
+    @Query(value = """
+            SELECT COALESCE(SUM(CAST(l.reps AS integer) * l.weight_kg), 0)
+              FROM workout_set_logs l
+              JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
+              JOIN workout_sessions s ON s.id = n.session_id
+             WHERE s.id = :sessionId
+               AND s.user_id = :userId
+               AND l.completed
+               AND l.weight_kg IS NOT NULL
+               AND l.reps ~ '^[0-9]{1,4}$'
+            """, nativeQuery = true)
+    java.math.BigDecimal volumeLifted(@Param("sessionId") UUID sessionId,
+            @Param("userId") UUID userId);
 }

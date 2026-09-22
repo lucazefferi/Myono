@@ -511,6 +511,10 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+- **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il TONNELLAGGIO al posto della zona
+  di battito**, per gli allenamenti che ne hanno uno: somma di ripetizioni × carico sulle sole serie
+  spuntate. Un'ora di palestra sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa
+  cosa su ogni seduta. Zero non si stampa (corpo libero), e su una corsa il battito resta.
 - **[v3.7] (2026-09-22) Cancellare un allenamento dalla home lo toglie anche dallo storico.** Una
   seduta di palestra vive in `workout_sessions` e ha una riga compagna in `activities` (quella che
   la fa contare nel volume e nel carico): la cancellazione dalla home toglieva solo la compagna e

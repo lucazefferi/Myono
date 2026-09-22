@@ -90,8 +90,28 @@ class LastSessionCardTest {
     }
 
     private static LastSessionCard card(ActivitySummary activity, Integer zone, Integer sets) {
+        return card(activity, zone, sets, null);
+    }
+
+    private static LastSessionCard card(ActivitySummary activity, Integer zone, Integer sets,
+            Integer volumeKg) {
         return new LastSessionCard(activity, zone,
-                WorkoutRating.of(WorkoutEffectiveness.GOOD), sets);
+                WorkoutRating.of(WorkoutEffectiveness.GOOD), sets, volumeKg);
+    }
+
+    /**
+     * Il tonnellaggio si stampa solo quando c'è: <i>«i palestrati se ne fregano della FC media,
+     * tanto è sempre bassa»</i>, ma una seduta a corpo libero non ha un tonnellaggio pari a zero —
+     * non si misura in chili, e un riquadro a zero direbbe una cosa falsa.
+     */
+    @Test
+    @DisplayName("il tonnellaggio si stampa se c'e', e zero non e' un tonnellaggio")
+    void volumeIsPrintedOnlyWhenThereIsOne() {
+        assertThat(card(inAppGym(3600), null, 18, 9480).hasVolume()).isTrue();
+        assertThat(card(inAppGym(3600), null, 18, 0).hasVolume())
+                .as("a corpo libero: nessun chilo, non zero chili").isFalse();
+        assertThat(card(inAppGym(3600), null, 18, null).hasVolume())
+                .as("non e' una seduta tracciata qui").isFalse();
     }
 
     /** A workout tracked in the application: a duration, no distance, no pace. */

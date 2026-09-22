@@ -15697,3 +15697,45 @@ dire decidere al suo posto che la corda e la sbarra sono lo stesso esercizio.
 raggruppano per `lower(btrim(exercise_name))`, quindi due grafie dello stesso movimento sono due
 curve di carico e due massimali. Chi scrive il nome in modo diverso ogni volta vede una storia
 spezzata — ed è una conseguenza accettata, non una svista.
+
+---
+
+## 2026-09-22 — Il tonnellaggio al posto della frequenza cardiaca
+
+*«Il box allenamento palestra deve mostrare il tonnellaggio calcolato in base ai carichi, rep e
+serie concluse e spuntate, e mostrarlo al posto di FC media: i palestrati se ne fregano della FC
+media, tanto è sempre bassa.»*
+
+**Ed è vero, e si vede nei dati.** Un'ora di bilanciere sta quasi sempre in zona 1 — «Zona 1 · 83
+bpm» era la fotografia — quindi quel riquadro diceva la stessa cosa su ogni seduta di palestra:
+occupava un quarto della griglia per un numero che non distingue una seduta pesante da una leggera.
+Il tonnellaggio quella domanda la risponde.
+
+**Somma solo le serie spuntate**, come il conteggio delle serie accanto: una riga scritta e non
+fatta è un piano, non un carico sollevato.
+
+**Nativa e non JPQL, per via delle ripetizioni.** `reps` è un `VARCHAR(20)` perché l'atleta ci
+scrive «10», ma anche «8-10» o «max», e JPQL non sa guardare una stringa prima di sommarla. Il
+filtro `~ '^[0-9]{1,4}$'` tiene fuori quello che non è un numero — quella serie resta fuori dal
+totale invece di far esplodere l'intera somma — e `CAST(... AS integer)` invece di `::int`, che in
+una query nativa Hibernate leggerebbe come un parametro.
+
+**Zero non si stampa.** Una seduta a corpo libero ha un tonnellaggio di zero perché non si misura in
+chili, non perché non sia stata fatta: il riquadro sparisce e la griglia resta a quattro. È la
+stessa regola delle serie a zero e del passo che manca.
+
+**Al posto, non in più.** Quattro riquadri sono quello che tiene il voto sulla seconda riga: dove
+c'è il tonnellaggio il battito non si stampa, e su una corsa — che un tonnellaggio non ce l'ha — il
+battito resta dov'era.
+
+**E una prova che qui non può girare, scritta lo stesso.** Una query *nativa* non la valida nessuno:
+Hibernate controlla il JPQL all'avvio e le native no, quindi un errore di sintassi arriverebbe in
+produzione come un 500 su una pagina che prima funzionava. `TheVolumeLiftedIsRealSqlIT` la esegue
+contro Postgres vero — con una riga «8-10» apposta, che è il caso per cui la query è scritta così —
+e gira in CI, dove Docker c'è; in questa sessione non c'è e il test si salta. **È l'unico pezzo di
+questo commit che non ho visto passare**, ed è scritto qui perché si sappia dove guardare se il
+riquadro un giorno è vuoto.
+
+**Il seguito è in `docs/FUTURE_IMPL.md` §10**: la maschera condivisibile con TEMPO · SERIE ·
+TONNELLAGGIO, con le tre cose da decidere prima — quale colonna cede il posto, cosa fa una seduta a
+corpo libero, e che la foto resta letta e buttata.
