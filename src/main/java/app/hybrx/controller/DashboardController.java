@@ -187,10 +187,7 @@ public class DashboardController {
                 .readable(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
-        // A selected local weekday produces one top-level reminder until the weight row itself was
-        // updated today. It is derived on every render, so there is no stale dismissed flag.
         trace.mark("summary");
-        model.addAttribute("weightReminderDue", weights.reminderDue(user.id()));
 
         // Five subjective signals for the athlete's current waking day. A flashed form wins after
         // invalid input, otherwise today's existing answers prefill the editor. The separate model
@@ -257,7 +254,6 @@ public class DashboardController {
           tre risposte che un giorno non coincidono.
         */
         List<AthleteEventView> marked = athleteEvents.forTheDashboard(user.id());
-        model.addAttribute("athleteEvents", marked);
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
         // e' il giorno in cui il promemoria serve di piu'.
         model.addAttribute("nextEvent", AthleteEventView.nextOf(marked));
@@ -288,9 +284,6 @@ public class DashboardController {
                 .toList();
         model.addAttribute("weekOffset", centre);
         model.addAttribute("weekWindow", window);
-        // La settimana al centro: e' quella che il resto della carta commenta, e a cui si riferisce
-        // "isEmpty" quando non c'e' niente da disegnare.
-        model.addAttribute("weekGlance", window.get(1));
         /*
           ---------- e cosa c'e' in programma, giorno per giorno ----------
 
@@ -321,11 +314,6 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList());
         trace.mark("planned");
-        // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
-        // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
-        // The service decides; the page only draws what it is given.
-        model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
-
         model.addAttribute("lastSession", last);
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
         // twice - the card drew the newest workout of all, then the newest workout in each sport,
@@ -421,11 +409,6 @@ public class DashboardController {
                 .map(AthleteGoal::category)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
         boolean nothingChosenYet = chosen.isEmpty();
-        // Said on the page as well as acted on. It decides which cards are drawn - everything, because
-        // they have not chosen - and it is the one answer the coach cannot work around, so the page
-        // says so rather than quietly showing a busier dashboard than the athlete will ever want.
-        model.addAttribute("nothingChosenYet", nothingChosenYet);
-
         // Everything the schedules card reads, and only on the day it is drawn. These four are read
         // by that card and by nothing else on this page, so on the five days a week it is not a gym
         // day they were four queries for markup nobody renders.

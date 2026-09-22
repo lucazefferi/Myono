@@ -97,7 +97,6 @@ public class GoalsController {
         // Le carte per categoria non ci sono piu' - resta solo il peso, che non e' una disciplina.
         model.addAttribute("ownDisciplineGoals", AthleteGoal.ownDiscipline());
         model.addAttribute("minimumSafeWeightKg", guardrail.minimumSafeWeightKg(profile.heightCm()));
-        model.addAttribute("currentWeightKg", profile.weightKg());
         // Drives the discreet reminder: the goals only mean something next to these three.
         model.addAttribute("profileIncomplete", profile.heightCm() == null
                 || profile.weightKg() == null || profile.birthDate() == null);

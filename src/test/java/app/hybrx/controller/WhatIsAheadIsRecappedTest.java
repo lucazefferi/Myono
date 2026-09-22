@@ -85,14 +85,25 @@ class WhatIsAheadIsRecappedTest {
     }
 
     /**
-     * <b>Solo quelle davanti.</b> La finestra delle date segnate guarda anche due mesi indietro —
-     * serve al coach, che di una gara corsa la settimana scorsa ha molto da dire — ma un recap di
-     * <i>preparazione</i> parla di quello che c'è da preparare. Una gara passata qui sarebbe una riga
-     * su cui non si può fare niente.
+     * <b>Anche quelle già passate, e prima no.</b>
+     *
+     * <p>Il filtro c'era, e la ragione era buona finché questa carta era solo un riepilogo: un recap
+     * di <i>preparazione</i> parla di quello che c'è da preparare, e una gara passata sarebbe stata
+     * una riga su cui non si può fare niente.
+     *
+     * <p>Da quando è anche <b>il posto in cui le date si scrivono e si correggono</b>, una gara
+     * passata è esattamente una riga su cui c'è da fare: correggerla o toglierla. Senza, non si
+     * vedeva e non si correggeva da nessuna parte — e «Modifica» da una casella del calendario del
+     * mese atterrava qui su una pagina che quella riga non ce l'aveva. Proprio il caso per cui la
+     * correzione esiste: <i>«una gara di ieri si corregge eccome, è il caso in cui il nome o la data
+     * erano sbagliati»</i>.
+     *
+     * <p>Quello che non cambia è la finestra, che resta quella di {@code forTheDashboard}: indietro
+     * non all'infinito, perché una lista che cresce per sempre è una lista che nessuno guarda più.
      */
     @Test
-    @DisplayName("il recap porta le gare segnate, e solo quelle ancora davanti")
-    void onlyTheRacesStillAheadAreRecapped() {
+    @DisplayName("il recap porta le gare segnate, anche quelle gia' passate")
+    void pastRacesAreRecappedToo() {
         when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(
                 race("Corsa di due settimane fa", -14),
                 race("10k Milano", 8),
@@ -102,10 +113,11 @@ class WhatIsAheadIsRecappedTest {
         List<AthleteEventView> recap = (List<AthleteEventView>) open().getAttribute("races");
 
         assertThat(recap).extracting(AthleteEventView::title)
-                .containsExactly("10k Milano", "HYROX Milano");
+                .as("nessuna scartata: e' l'unico elenco da cui una data si corregge")
+                .containsExactly("Corsa di due settimane fa", "10k Milano", "HYROX Milano");
     }
 
-    /** Oggi è ancora una gara da preparare: si corre fra dodici ore, non ieri. */
+    /** E una di oggi non è né passata né lontana: c'è, come tutte le altre. */
     @Test
     @DisplayName("una gara di oggi resta nel recap")
     void aRaceTodayIsStillAhead() {

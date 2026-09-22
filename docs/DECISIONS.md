@@ -13775,3 +13775,82 @@ Rendendo, non leggendo: il pezzo nuovo è una chiamata a un frammento **con para
 espressione non valida tronca la pagina con stato 200, e un `th:if` messo sullo stesso tag del
 `th:replace` non decide niente, perché l'inserimento vale 100 e la condizione 300. La prova rende la
 riga nei due casi e guarda cosa esce.
+
+---
+
+## 2026-09-22 — L'audit, e la regressione che aveva trovato
+
+Chiesto un audit su logiche in conflitto, scadute o ripetute, codice morto e ottimizzabile. Ha
+trovato cinque cose; quattro sono corrette qui, la quinta è in `docs/BACKLOG.md` §5 con il perché.
+
+### La regressione: una data passata non si vedeva più da nessuna parte
+
+E l'avevo introdotta io un'ora prima, spostando il riquadro delle date dalla home a «Gare, eventi e
+obiettivi». La catena, che nessuno dei due passaggi da solo mostrava:
+
+- l'elenco **dentro** al riquadro dipende da `${athleteEvents}`, che lo mette solo
+  `DashboardController` — e la home quel frammento non lo rende più;
+- l'elenco su `/programma` è l'altro, e filtrava `daysAway() >= 0`.
+
+Risultato: **una gara di ieri non compariva e non si correggeva in nessuna schermata**, e «Modifica»
+da una casella del calendario del mese atterrava su una pagina che quella riga non ce l'aveva. Cioè
+proprio il caso per cui la correzione esiste — *«vale anche per i giorni passati: una gara di ieri si
+corregge eccome, è il caso in cui il nome o la data erano sbagliati»*, scritto nei commenti del
+calendario da prima.
+
+**Il filtro è caduto.** La ragione per cui c'era era buona finché quella carta era solo un riepilogo
+di preparazione: *«una gara passata sarebbe una riga su cui non si può fare niente»*. Da quando è
+anche il posto in cui le date si scrivono e si correggono, è esattamente una riga su cui c'è da
+fare. La finestra resta quella di `forTheDashboard` — indietro non all'infinito, perché una lista che
+cresce per sempre è una lista che nessuno guarda più.
+
+**E la riga ha imparato il passato.** `eventRow` aveva due rami — oggi, e fra N giorni — e non era
+una svista: su quella striscia le date arrivavano già filtrate alle future (`nextOf`, `upcomingOf`),
+quindi il verso del tempo era sempre lo stesso. Adesso ne ha tre, come l'elenco che c'era prima.
+Senza il ramo di mezzo una gara passata avrebbe detto **«fra -23 giorni»**: la sottrazione il segno
+ce l'ha, la frase no. La riga passata resta, spenta — bordo senza accento e opacità — perché è una
+cosa da ricordare e non una verso cui puntare, ed è la stessa scelta che faceva l'elenco tolto.
+
+### Sei attributi calcolati a ogni caricamento e letti da nessuno
+
+`weekWrapUp` e `weightReminderDue` erano **due letture al database per ogni apertura della home** —
+la pagina più aperta dell'applicazione — per un valore che non arrivava sullo schermo. Gli altri
+quattro (`athleteEvents`, `weekGlance`, `nothingChosenYet`, `currentWeightKg`) costavano niente ed
+erano solo rumore nel modello. Tolti tutti e sei.
+
+Il setaccio che li ha trovati è una riga sola: tutti gli `addAttribute("...")` dei controller contro
+il nome cercato **con i confini di parola** nei template. Senza i confini la prima passata ne aveva
+dichiarati morti quindici, dieci dei quali erano vivi in mezzo a un'espressione più lunga — la
+trappola di casa, e qui in un setaccio invece che in un test.
+
+### Una frase di `CLAUDE.md` diventata falsa
+
+*«There are 43 repository queries written that way (`findByIdAndUserId`)»*, in due punti. **Sono
+66.** È lo stesso difetto che il file descrive per i test — *un test che inchioda una costante che si
+muove si rompe da sé* — solo che in prosa non si rompe niente: la frase diventa falsa in silenzio e
+la legge chi arriva dopo. Riscritta come proprietà: *decine, e il numero sale*.
+
+### Una chiave senza traduzione
+
+`plan.scan.error.couldNotCreate` esisteva solo in inglese, e la usa `TrainingPlanController`: un
+atleta italiano che sbaglia la scansione di una scheda leggeva un messaggio in inglese. Aggiunta.
+Adesso i due pacchetti hanno lo stesso numero di chiavi.
+
+### Cosa resta fuori, e perché
+
+Il codice morto — metodi Java, 35 regole di foglio, 38 righe di markup irraggiungibile — sta in
+`docs/BACKLOG.md` §5. Non è prudenza: è che questo commit corregge un difetto che l'atleta vede, e
+deve restare piccolo abbastanza da poterlo leggere e da poterlo tornare indietro da solo. Una pulizia
+che tocca una dozzina di file mescolata a una correzione vuol dire che, se qualcosa va storto, non si
+sa quale delle due metà è stata.
+
+### Le prove
+
+Due, e tutte e due viste fallire prima di essere lasciate verdi: che il recap porti anche le gare
+passate (rimettendo il filtro va rossa), e che la riga passata si **renda** con la frase giusta e con
+il modulo che si apre anche su di lei (togliendo il ramo del passato va rossa). La seconda rende il
+frammento invece di leggerlo, perché *«fra -23 giorni»* è una cosa che si vede solo rendendo.
+
+E guardata: resa in Chromium dentro a un riquadro largo quanto la carta sul telefono più stretto, la
+riga futura accesa in accento e quella passata spenta, con «Modifica» e la X leggibili in tutte e
+due — sono la ragione per cui la riga passata è ancora lì.

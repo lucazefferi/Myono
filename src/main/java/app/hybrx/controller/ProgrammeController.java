@@ -127,9 +127,22 @@ public class ProgrammeController {
           aperta, e non c'e' niente da leggere dentro.
         */
         model.addAttribute("eventAdding", aggiungi != null ? Boolean.TRUE : null);
-        model.addAttribute("races", events.forTheDashboard(user.id()).stream()
-                .filter(race -> race.daysAway() >= 0)
-                .toList());
+        /*
+          ANCHE QUELLE GIA' PASSATE, e prima no.
+
+          Il filtro c'era per una ragione scritta qui sopra: un recap di preparazione parla di quello
+          che c'e' da preparare, e una gara passata sarebbe stata una riga su cui non si puo' fare
+          niente. Era vero finche' questa carta era solo un riepilogo.
+
+          Da quando e' anche il posto in cui le date si scrivono e si correggono, una gara passata e'
+          esattamente una riga su cui c'e' da fare: correggerla o toglierla. Senza, una gara di ieri
+          non si vedeva e non si correggeva da nessuna parte - e "Modifica" da una casella del
+          calendario atterrava qui su una pagina che quella riga non ce l'aveva, cioe' su niente.
+
+          La finestra resta quella di forTheDashboard: indietro non all'infinito, perche' una lista
+          che cresce per sempre e' una lista che nessuno guarda piu'.
+        */
+        model.addAttribute("races", events.forTheDashboard(user.id()));
 
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());

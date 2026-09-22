@@ -67,8 +67,8 @@ These are the ones that are expensive to relearn. They come from the athlete's o
 from defects that reached production.
 
 **Every athlete sees only their own data.** Ownership is inside the query —
-`findByIdAndUserId(...)` — not in a separate authorisation layer. There are 43 repository queries
-written that way. A cache key must name the athlete too: `CacheKeyTenantTest` enforces it
+`findByIdAndUserId(...)` — not in a separate authorisation layer. Dozens of repository queries are
+written that way, and the number only goes up. A cache key must name the athlete too: `CacheKeyTenantTest` enforces it
 mechanically, because a cache hit does not run the method, so an ownership check on the first line
 of a `@Cacheable` method never executes.
 
@@ -141,8 +141,12 @@ after a year.
 
 - **A query per row is the default failure.** A list page that loads a collection per item is the
   shape that reaches production looking fine and dies at the hundredth row. Fetch what the page
-  needs in one query — the repositories here already do it, and there are 43 of them written as
+  needs in one query — the repositories here already do it, and every one of them is written as
   `findByIdAndUserId(...)` for a reason.
+
+  *(Both places used to say "there are 43 of them". There are 66, and the sentence had been false
+  for a while without anything going red — a count in prose is a constant pinned where no test can
+  reach it. Say the property, not the number.)*
 - **Give the database the work.** Counting, summing, ordering and slicing belong in SQL with an
   index behind them, not in a stream over everything the table holds. Anything that grows without
   bound — sessions, activities, chat messages — is read with a limit or a window, never whole.

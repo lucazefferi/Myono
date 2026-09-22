@@ -395,7 +395,25 @@
   traduzione in indirizzo la fa AthleteEventController; un indirizzo preso dalla richiesta sarebbe
   un redirect aperto.
 */-->
-<div class="week-next-event" th:fragment="eventRow(event, from)">
+<!--/*
+  ---------- e adesso disegna anche una data GIA' PASSATA ----------
+
+  Non lo faceva, e non era una svista: su questa striscia le date arrivano gia' filtrate a quelle
+  che devono ancora venire (AthleteEventView.nextOf e upcomingOf), quindi il verso del tempo era
+  sempre lo stesso e due rami bastavano.
+
+  Poi il riquadro che elencava anche il passato e' stato tolto dalla home, e la pagina delle gare -
+  che e' dove le date si correggono - mostrava solo le future. Risultato: una gara di ieri non si
+  vedeva e non si correggeva da nessuna parte, e "Modifica" da una casella del calendario atterrava
+  su una pagina che quella riga non ce l'aveva. Proprio il caso per cui la correzione esiste: "una
+  gara di ieri si corregge eccome, e' il caso in cui il nome o la data erano sbagliati".
+
+  Quindi tre rami e non due - oggi, gia' passata, ancora da venire - che sono gli stessi tre
+  dell'elenco che c'era prima. Senza il ramo di mezzo una gara passata direbbe "fra -3 giorni",
+  perche' la sottrazione il segno ce l'ha e la frase no.
+*/-->
+<div class="week-next-event" th:fragment="eventRow(event, from)"
+     th:classappend="${event.isPast()} ? 'week-next-event-gone' : ''">
     <a class="week-next-event-open"
        th:href="@{/events(edit=${event.id()})} + '#evento'">
         <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
@@ -408,7 +426,10 @@
                 <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
                 <span class="week-next-event-away" th:if="${event.isToday()}"
                       th:text="#{event.away.today}">today</span>
-                <span class="week-next-event-away" th:unless="${event.isToday()}"
+                <span class="week-next-event-away" th:if="${event.isPast()}"
+                      th:text="#{event.away.past(${event.days()})}">23 days ago</span>
+                <span class="week-next-event-away"
+                      th:if="${!event.isPast() and !event.isToday()}"
                       th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
             </span>
             <span class="week-next-event-edit" th:text="#{event.edit}">Change</span>

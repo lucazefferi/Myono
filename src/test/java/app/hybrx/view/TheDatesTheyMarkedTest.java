@@ -475,6 +475,52 @@ class TheDatesTheyMarkedTest {
                 .doesNotContain("data-event-form");
     }
 
+
+    /**
+     * <b>Una data già passata si vede e si corregge.</b>
+     *
+     * <p>Ha smesso di essere vero per un'ora: il riquadro che elencava anche il passato è stato
+     * tolto dalla home, e la pagina delle gare — dove le date si correggono — mostrava solo quelle
+     * ancora davanti. Una gara di ieri non compariva da nessuna parte, e «Modifica» da una casella
+     * del calendario del mese atterrava su una pagina che quella riga non ce l'aveva.
+     *
+     * <p>Due cose insieme, e la seconda è quella che un occhio distratto non vede: la riga <b>c'è</b>,
+     * e dice <i>«23 giorni fa»</i> e non <i>«fra -23 giorni»</i>. La sottrazione il segno ce l'ha, la
+     * frase no — su questa striscia i due rami bastavano perché le date arrivavano già filtrate a
+     * quelle future.
+     */
+    @Test
+    @DisplayName("una gara passata si rende, e il verso del tempo e' scritto giusto")
+    void aPastRaceStillRendersAndReadsRight() {
+        AthleteEventView passata = event(TODAY.minusDays(23), EventKind.RACE, "Gara di tre settimane fa");
+
+        String html = render("fragments/week-strip", "eventRow", context -> {
+            context.setVariable("event", passata);
+            context.setVariable("from", "programma");
+            context.setVariable("eventEditing", null);
+            context.setVariable("today", TODAY);
+        });
+
+        assertThat(html)
+                .as("la riga c'e', ed e' spenta: una cosa da ricordare, non verso cui puntare")
+                .contains("Gara di tre settimane fa")
+                .contains("week-next-event-gone");
+        assertThat(html)
+                .as("e il verso del tempo e' quello giusto")
+                .contains("23 giorni fa")
+                .doesNotContain("-23");
+
+        // E il modulo si apre anche su di lei: e' il caso per cui la correzione esiste, "una gara
+        // di ieri si corregge eccome, e' il caso in cui il nome o la data erano sbagliati".
+        String conCorrezione = render("fragments/week-strip", "eventRow", context -> {
+            context.setVariable("event", passata);
+            context.setVariable("from", "programma");
+            context.setVariable("eventEditing", passata.id());
+            context.setVariable("today", TODAY);
+        });
+        assertThat(conCorrezione).contains("class=\"event-edit\"").contains("data-event-form");
+    }
+
     /**
      * La carta intera: il carosello con dentro la settimana, e il promemoria sotto.
      *

@@ -12311,6 +12311,22 @@ body.is-dragging-session * {
   box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 .week-next-event .next-planned-eyebrow { color: var(--accent-2); }
+/* ---------- e una data gia' passata resta, spenta ----------
+
+   La stessa scelta dell'elenco che c'era prima sulla home: quello che e' gia' successo non sparisce
+   - una gara di domenica spiega le gambe di lunedi', ed e' anche l'unica riga da cui la si corregge
+   se il nome o la data erano sbagliati - ma smette di essere una cosa verso cui puntare.
+
+   Il bordo perde l'accento e il riquadro si spegne: non e' decorazione, e' la differenza fra "ti
+   aspetta" e "ce l'hai alle spalle" detta senza una parola in piu'. Il comando per correggerla e la
+   X restano leggibili, perche' sono la ragione per cui la riga e' ancora li'. */
+.week-next-event-gone {
+  border-color: var(--line);
+  background: var(--field);
+  --solid: var(--field);
+  opacity: .62;
+}
+.week-next-event-gone .next-planned-eyebrow { color: var(--mut); }
 
 /* ---------- il riquadro si tocca tutto, e la X sta sopra ----------
 

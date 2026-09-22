@@ -232,3 +232,76 @@ lista di controllo di `docs/MOBILE.md` invece di fidarsi del verde locale.
 **Se non si fa.** Il giorno che una di quelle proprietà si rompe, a trovarlo è un atleta.
 
 
+
+---
+
+## 5. Quello che resta dell'audit del 22/09/2026
+
+L'audit di quella notte ha trovato cinque cose. Quattro sono state corrette nello stesso giro — la
+regressione sulle date passate, sei attributi di modello calcolati e letti da nessuno, una frase di
+`CLAUDE.md` diventata falsa, una chiave di messaggio senza traduzione italiana. **Resta il codice
+morto**, tenuto fuori di proposito: è una pulizia che tocca una dozzina di file fra Java, foglio di
+stile e markup, e mescolarla alla correzione di un difetto avrebbe reso impossibile dire quale delle
+due metà ha rotto qualcosa, se qualcosa si rompe. Va in un commit suo, con il suo giro di prove.
+
+### 5.1 Metodi Java che nessuno chiama
+
+**Stato:** aperto. Contati con un setaccio che tiene conto anche dell'accesso per proprietà di
+Thymeleaf (`${x.titolo}` per `getTitolo()`), quindi non sono falsi positivi da getter.
+
+| Dove | Cosa |
+|---|---|
+| `DietPlanStore.keep(...)` | un percorso di **scrittura** mai invocato: salva un piano alimentare che nessuno salva |
+| `ProgrammeService.feedbackFor(userId)` | legge una tabella e butta il risultato |
+| `MacroCycle.raceMovedTo`, `getTargetTimeSeconds` | |
+| `ImportJob.releaseUnstartedClaim` | rilascia una prenotazione che nessuno rilascia |
+| `PlanExerciseView.describeSets`, `uniformRestSeconds` | |
+| `WorkoutSetLogView.describePlanned`, `isUnplanned` | |
+| `WorkoutExerciseLogView.wasTrained` | |
+| `WorkoutSession.adoptionAnswered` | |
+| `PlannedDay.weekdayName` | |
+| `AthleteGoal.impliesRunningAndGym` | |
+| `BoxAdvice.changeSuggested` | |
+| `DailyCheckInTrendView.startLabel`, `middleLabel`, `endLabel` | |
+| `PlannedSessionService.month(UUID)` | la versione senza offset: in produzione non la chiama più nessuno, la tiene in vita un test soltanto |
+
+**Cosa fare.** Toglierli, e per i due che leggono o scrivono il database (`keep`, `feedbackFor`)
+guardare prima se erano il residuo di una funzione mai finita: un percorso di scrittura morto è
+diverso da un getter morto, perché qualcuno l'aveva progettato.
+
+**Se non si fa.** Niente si rompe. Costa il tempo di chi legge, e ogni tanto un'ora a qualcuno che
+prova a capire perché un piano alimentare non viene mai salvato.
+
+### 5.2 Regole di foglio di stile che nessun elemento porta
+
+**Stato:** aperto. 35 regole, ~152 righe sulle 15.068 del foglio (l'1%).
+
+`.week-km`, `.magic-write` + `.magic-write-form`, `.plan-inline`, `.plan-save-bar`,
+`.plan-title-input`, `.plan-new-form`, `.session-set-add`, `.plan-card-delete` + `-btn`,
+`.write-confirm`, `.week-rest-word`, `.plan-builder-exercise-draft`.
+
+**Cosa fare.** Toglierle. E **attenzione a una sola cosa**, che in questo foglio è già costata:
+togliere un selettore da un elenco condiviso lascia il vicino senza blocco — `.a, .b { ... }` meno
+`.b` diventa `.a,` penzolante che si mangia la regola successiva, le graffe restano in pari e la
+pagina si rende lo stesso. Controllare a cosa è attaccato ogni elenco toccato.
+
+**Quello che NON va toccato**, perché sembra morto e non lo è: `.day-ahead/-done/-missed`,
+`.programme-easy/-hard/-moderate/-rest`, `.bar-*`, `.fill-*`, `.line-*`, `.lights-*`, `.swatch-*`,
+`.vol-c*`. Non compaiono in nessun template perché il nome della classe si costruisce a runtime
+(`"day-" + state.name()`, `'programme-' + intensityClass()`). Sono vive.
+
+### 5.3 Markup irraggiungibile e un nome che nessuno chiama
+
+**Stato:** aperto.
+
+- In `fragments/athlete-events.html`, le righe che disegnano l'elenco delle date dipendono da
+  `${athleteEvents}`, che nessun controller mette più nel modello della pagina che rende quel
+  frammento: **38 righe che non si rendono mai**, e dentro c'è anche la chiamata a `eventEdit` —
+  che invece è viva, perché la usa la riga della gara. Vanno tolte le righe, non il frammento.
+- `th:fragment="weeks"` in `fragments/week-strip.html` è un **nome che nessuno chiama**: il blocco
+  si rende perché sta dentro a `strip`, non perché qualcuno lo includa. È senza parametri, quindi
+  innocuo — ma è la stessa forma che il 21/09 ha troncato `/planned` per sei cicli, e un nome che
+  non ha chiamanti è un nome che qualcuno un giorno chiama credendo che sia previsto.
+
+**Se non si fa.** Il primo è markup che qualcuno leggerà come se disegnasse qualcosa. Il secondo è
+un invito.
