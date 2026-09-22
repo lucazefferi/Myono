@@ -166,6 +166,43 @@ after a year.
 - **The work an athlete waits for is not the work an athlete asked for.** Imports and anything that
   walks a provider's history run on the import executor, not on the request thread.
 
+### What does it keep, and for how long?
+
+**Tutto quello che si scrive qui dentro cresce con il numero di atleti moltiplicato per il tempo**,
+e il disco e il backup si pagano ogni mese per sempre. Quindi una tabella nuova, o una colonna che
+si riempie a ogni gesto, risponde a una domanda sola: **chi cancella da qui, e quando?** Ci sono
+due risposte buone e nessuna terza.
+
+- **«È la storia dell'atleta, e resta finché resta l'account.»** Gli allenamenti, i pesi, i pasti,
+  le note. Non si tocca: è il prodotto. Cancellare l'account la porta via, e i `ON DELETE CASCADE`
+  sono quello che lo rende vero.
+- **«Serve per N giorni, e dopo la butta un lavoro notturno.»** Il modello c'è già e si copia:
+  `NightlyJobs.purgeAiLedger` (il registro delle chiamate al modello, letto solo entro la
+  giornata), `StravaEventPoller` (le ricevute, dopo la finestra in cui Strava rimanda lo stesso
+  evento), `HealthRateLimiter.purgeExpiredWindows`, i dispositivi ricordati, e i campioni di
+  telemetria che TimescaleDB lascia cadere a tredici mesi. Si cancella **a fette** (`LIMIT`), o una
+  notte di ritardo diventa una transazione che blocca la tabella.
+
+Una risposta a una di queste due si scrive **nella migrazione**, dove chi legge la tabella la
+trova. «Ci pensiamo poi» vuol dire che ci pensa chi paga la fattura del disco.
+
+**«Non lo legge nessuno» non è il criterio: il criterio è «non ci si appoggia nessuno».**
+`import_jobs` sembra un registro operativo — una riga per file caricato, e nessuna schermata guarda
+quelle vecchie — ma porta `UNIQUE (user_id, file_sha256)`, che è ciò che impedisce allo stesso file
+di essere importato due volte. Cancellarle vorrebbe dire riaprire la porta ai doppioni. **Un
+vincolo è una dipendenza**, e va cercato prima di scrivere un purge.
+
+**E il database non è l'unica cosa che cresce.** I file `.FIT` stanno su un volume e ci restano
+finché l'account esiste: nessun lavoro li tocca. È una decisione ancora da prendere, ed è scritta
+in `docs/BACKLOG.md` con il costo da una parte e cosa si perde dall'altra — non un dettaglio da
+sistemare di nascosto, perché buttare l'originale vuol dire non poterlo rileggere mai più.
+
+**Quello che NON va fatto**, perché è il modo classico di rispondere a questa domanda spendendo
+molto e guadagnando poco: partizionare una tabella da diecimila righe, mettere una cache davanti a
+una query che costa mezzo millisecondo, o scrivere un archiviatore che sposta righe in una tabella
+«storica» che nessuno leggerà. La domanda è «chi cancella e quando», e la risposta giusta è quasi
+sempre dieci righe in un lavoro notturno che esiste già.
+
 ### What does it cost when the model is involved?
 
 The expected bill is a few euros a month, and it stays there because four independent limits say

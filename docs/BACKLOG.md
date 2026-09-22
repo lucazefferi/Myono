@@ -494,6 +494,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 |---|---|---|---|
 | **7.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **7.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **7.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §7.3 |
 
 ### Le due voci ferme, per esteso
 
@@ -521,6 +522,45 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
+
+### 7.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
+
+**Stato:** lacuna trovata il 22/09 scrivendo la regola di retention in `CLAUDE.md`. Non è un difetto
+e non è urgente: è una decisione che costa soldi in un verso e dati nell'altro, e non è mia.
+
+**Cosa succede oggi.** Ogni `.FIT` caricato viene scritto su un volume persistente e ci resta
+**finché esiste l'account**. `FitFileStorage.deleteAllFor` li toglie tutti quando l'account viene
+cancellato — che è quello che l'informativa promette — ma non c'è nessun lavoro che tocchi un file
+dopo che è stato importato.
+
+**Cosa costa.** Cresce con gli atleti moltiplicato per il tempo, e non scende mai. Un atleta che
+carica una seduta al giorno fa qualche decina di MB l'anno; il conto vero arriva con il numero di
+iscritti, e il volume si paga ogni mese anche per i file di chi non apre l'applicazione da un anno.
+È la stessa forma degli indici mancanti: invisibile finché è piccolo, e poi è una voce fissa.
+
+**Cosa si perde a cancellarli.** Il file è l'originale. La telemetria è già nel database e
+l'attività è scritta, quindi nessuna schermata di oggi lo rilegge — ma **un parser migliore domani
+non potrà tornare indietro** su ciò che è stato buttato, e il *pace drop* della §3.4 è esattamente
+il genere di cosa che si ricava rileggendo. Buttare l'originale è irreversibile per definizione.
+
+**Le tre vie, in ordine di quanto costano da scrivere.**
+
+1. **Cancellare dopo l'importazione riuscita.** Dieci righe. Massimo risparmio, e si rinuncia a
+   rileggere per sempre.
+2. **Tenerli N mesi e poi cancellarli**, come i campioni di telemetria che TimescaleDB lascia
+   cadere a tredici mesi. È il compromesso che il progetto ha già scelto una volta, per lo stesso
+   tipo di dato.
+3. **Spostarli su uno storage a oggetti** e tenerli a lungo per pochissimo. Costa un fornitore in
+   più, credenziali in più e un percorso di lettura in più: è la via giusta solo se la risposta a
+   «vale la pena rileggerli» è sì.
+
+**Attenzione a non confondere questo con `import_jobs`.** Le righe restano comunque: portano
+`UNIQUE (user_id, file_sha256)`, che è ciò che impedisce allo stesso file di essere importato due
+volte. Cancellare le righe vecchie riaprirebbe la porta ai doppioni — «non le legge nessuna
+schermata» non vuol dire «non ci si appoggia nessuno».
+
+**Se non si decide.** Il volume cresce senza che niente lo dica, finché non lo dice la fattura o un
+deploy che non parte per disco pieno.
 
 ### 7.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
