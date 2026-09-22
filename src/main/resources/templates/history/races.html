@@ -154,11 +154,12 @@
     <!--/* Il "+" che ne segna una, ed e' lo STESSO riquadro della pagina del programma - stesso
          frammento, stessi campi, stesso indirizzo. "Stesse logiche di penna X e + anche in storico
          allenamenti, gare e test": stesse logiche vuol dire lo stesso componente, non uno uguale.
-         Si apre da se' quando non c'e' ancora niente, che e' l'unico momento in cui e' anche la
-         risposta alla schermata vuota. */-->
-    <th:block th:with="eventAdding=${#lists.isEmpty(races)} ? true : ${eventAdding}">
-        <div class="card" th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
-    </th:block>
+
+         Non si apre piu' da se' sulla schermata vuota, e non e' una perdita: adesso quel modulo e'
+         un foglio modale, e un foglio che si spalanca da solo su chi arriva e' un'altra cosa
+         rispetto a una piega gia' aperta. La schermata vuota dice cosa fare e il comando e' subito
+         sotto - che e' quello che la regola chiede. */-->
+    <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
 </main>
 </body>
 </html>

@@ -715,66 +715,77 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * <b>Segnare una data nuova sta in una scatola sua, piegata.</b>
+     * <b>Segnare una data nuova sta in un foglio suo.</b>
      *
-     * <p><i>"Crea una separazione netta, e la parte di sotto mettila sotto una voce «aggiungi un
-     * obiettivo» con icona di espansione."</i>
+     * <p>Era una piega dentro al riquadro, e la ragione per cui esisteva è ancora valida: i due
+     * moduli sono <b>identici</b> — giorno, tipo, disciplina, nome, nota — e uno sotto l'altro si
+     * leggevano come un modulo solo lungo il doppio, senza modo di sapere a quale delle due date
+     * appartenesse il secondo «come la chiami?».
      *
-     * <p>Il difetto era che i due moduli sono <b>identici</b> — giorno, tipo, disciplina, nome, nota
-     * — e uno sotto l'altro si leggevano come un modulo solo lungo il doppio: non c'era modo di
-     * sapere a quale delle due date appartenesse il secondo «come la chiami?». Chiuso, la differenza
-     * è scritta.
-     *
-     * <p>La separazione è un <b>filo</b>, non dell'aria: fra due blocchi uguali l'aria si legge come
-     * respiro e non come confine. È la stessa scatola di «Importa una scheda» nella libreria, quindi
-     * il gesto si conosce già.
+     * <p>Quello che è cambiato è cosa li separa: non più un filo dentro alla stessa schermata, ma
+     * il foglio che si apre dal basso, con in testata il nome di quello che si sta facendo. La
+     * separazione è la stessa, ed è più forte.
      */
     @Test
-    @DisplayName("il modulo per segnare una data nuova e' piegato, e separato da un filo")
-    void addingANewDateIsFoldedAndSeparated() throws IOException {
+    @DisplayName("il modulo che segna una data nuova sta nel foglio, e il salva e' quello del check-up")
+    void addingANewDateLivesInItsOwnSheet() throws IOException {
         String markup = read(FRAGMENT).replaceAll("(?s)<!--.*?-->", "");
 
-        int fold = markup.indexOf("<details class=\"event-add card-fold\"");
-        assertThat(fold).as("la scatola che si apre").isGreaterThan(0);
+        int foglio = markup.indexOf("<dialog class=\"checkin-dialog\" id=\"event-sheet\"");
+        assertThat(foglio).as("il foglio che si apre dal basso").isGreaterThan(0);
 
-        assertThat(markup.substring(fold, markup.indexOf("</summary>", fold)))
-                .contains("#{event.add.open}")
-                .as("l'icona di espansione e' quella di casa, non un segno nuovo")
-                .contains("class=\"session-detail-mark\"");
-        assertThat(markup.indexOf("th:action=\"@{/events}\""))
-                .as("e il modulo sta DENTRO, se no la piega non piega niente")
-                .isGreaterThan(fold);
+        int modulo = markup.indexOf("th:action=\"@{/events}\"");
+        assertThat(modulo).as("e il modulo sta DENTRO, se no il foglio non separa niente")
+                .isGreaterThan(foglio);
+        assertThat(markup.indexOf("</dialog>", foglio))
+                .as("dentro davvero: prima della chiusura del foglio")
+                .isGreaterThan(modulo);
 
-        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
-                        StandardCharsets.UTF_8)
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        int rule = css.indexOf(".event-add {");
-        assertThat(rule).isGreaterThan(0);
-        assertThat(css.substring(rule, css.indexOf('}', rule)))
-                .as("un bordo, non dell'aria")
-                .contains("border: 1px solid var(--line)");
+        assertThat(markup.substring(foglio))
+                .as("il salva e' quello del check-up, animazione compresa")
+                .contains("checkin-save-row")
+                .contains("checkin-submit")
+                .contains("data-sheet-save")
+                .as("e manda il modulo per attributo, perche' la barra sta fuori dal modulo")
+                .contains("form=\"event-sheet-form\"");
+        assertThat(markup)
+                .as("il riquadro che apre e' un bottone, non una piega")
+                .contains("data-sheet-open=\"event-sheet\"")
+                .as("e la piega che c'era non e' rimasta a meta'")
+                .doesNotContain("event-add");
     }
 
     /**
-     * <b>Si apre da sola quando l'aggiunta e' stata rifiutata.</b> L'errore sta appena sopra, e
-     * lasciarlo accanto a un modulo chiuso vuol dire dire «manca qualcosa» senza mostrare dove.
+     * <b>Si apre da solo quando l'aggiunta è stata rifiutata</b>, e quando ci si arriva dalla home
+     * con {@code ?aggiungi} — cioè nei due casi in cui l'atleta quel modulo l'ha già chiesto.
      *
-     * <p>E <b>non</b> dopo un salvataggio andato bene: lì la conferma è la riga nuova nell'elenco
-     * sopra, e riaprire un modulo vuoto direbbe che non è successo niente. Né correggendo una data,
-     * perché quel modulo è un altro ed è già aperto più su.
+     * <p>L'errore sta dentro al foglio, e un errore dentro a un foglio chiuso non lo legge nessuno.
+     *
+     * <p>E <b>non</b> dopo un salvataggio andato bene: lì la conferma è la riga nuova nell'elenco,
+     * e riaprire un modulo vuoto direbbe che non è successo niente. Un foglio modale che si spalanca
+     * da solo è aggressivo: questi due casi sono l'eccezione, non la regola.
      */
     @Test
-    @DisplayName("si apre da sola solo quando l'aggiunta e' stata rifiutata")
-    void itOpensItselfOnlyWhenTheAddWasRefused() throws IOException {
+    @DisplayName("il foglio si apre da se' solo dove l'atleta l'ha gia' chiesto")
+    void theSheetOpensItselfOnlyWhereItWasAsked() throws IOException {
         String markup = read(FRAGMENT).replaceAll("(?s)<!--.*?-->", "");
-        int fold = markup.indexOf("<details class=\"event-add card-fold\"");
-        String open = markup.substring(fold, markup.indexOf(">", markup.indexOf("th:attr", fold)));
+        int foglio = markup.indexOf("<dialog class=\"checkin-dialog\" id=\"event-sheet\"");
+        String apre = markup.substring(foglio, markup.indexOf(">", markup.indexOf("th:attr", foglio)));
 
-        assertThat(open)
+        assertThat(apre)
+                .contains("data-sheet-autoopen")
                 .contains("eventError != null")
-                .as("non correggendo una data: quel modulo e' un altro")
-                .contains("eventEditing == null")
-                .as("e non dopo un salvataggio riuscito, dove la conferma e' la riga nuova")
+                .as("e arrivando dalla home con ?aggiungi, dove il comando e' gia' stato premuto")
+                .contains("eventAdding != null")
+                .as("non dopo un salvataggio riuscito, dove la conferma e' la riga nuova")
                 .doesNotContain("eventSaved");
+
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"),
+                StandardCharsets.UTF_8);
+        assertThat(js)
+                .as("ed e' lo script ad aprirlo modale: l'attributo open da solo disegnerebbe un"
+                        + " foglio in mezzo alla pagina, senza sfondo e senza trappola del fuoco")
+                .contains("querySelector('[data-sheet-autoopen]')")
+                .contains("marcato.showModal()");
     }
 }

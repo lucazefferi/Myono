@@ -13244,37 +13244,6 @@ h3.session-exercise-name {
 .manual-entry[open] .manual-entry-plus { transform: rotate(45deg); }
 .manual-entry-body { padding: 0 14px 14px; }
 
-/* ---------- segnare una data nuova, piegato e dentro a una scatola sua ----------
-
-   "Crea una separazione netta, e la parte di sotto mettila sotto una voce «aggiungi un obiettivo»
-   con icona di espansione."
-
-   I due moduli sono identici - giorno, tipo, disciplina, nome, nota - e uno sotto l'altro si
-   leggevano come un modulo solo lungo il doppio, senza modo di sapere a quale delle due date
-   appartenesse il secondo "come la chiami?". Chiuso, la differenza e' scritta.
-
-   E' la stessa scatola di "Importa una scheda" nella libreria: un bordo, un fondo appena piu' chiaro
-   e il triangolo a destra. Il bordo e' la separazione - l'aria fra due blocchi uguali si legge come
-   respiro, non come confine - e riusarla vuol dire che il gesto si conosce gia'. */
-.event-add {
-  margin-top: 18px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
-}
-/* L'etichetta a sinistra e il triangolo a destra: .card-fold spinge tutto a destra, che e' giusto
-   per una voce in un angolo di carta e sbagliato per il titolo di una sezione. */
-.event-add > summary {
-  justify-content: space-between;
-  text-align: left;
-}
-.event-add[open] { padding-bottom: 14px; }
-.event-add[open] > summary {
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.event-add .manual-entry-hint { margin-bottom: 0; }
 .manual-entry-hint { margin: 0 0 12px; font-size: 13px; color: var(--mut); }
 .manual-entry-form label,
 .manual-field-label {
@@ -13425,8 +13394,7 @@ h3.session-exercise-name {
   border-top: 1px solid var(--line);
 }
 /* L'etichetta a sinistra e il segno a destra: `.card-fold` spinge tutto a destra, che e' giusto per
-   una voce in un angolo di carta e sbagliato per il titolo di una sezione - la stessa correzione
-   che ha gia' `.event-add`. */
+   una voce in un angolo di carta e sbagliato per il titolo di una sezione. */
 .record-sheet-body > .event-edit > summary {
   justify-content: space-between;
   text-align: left;

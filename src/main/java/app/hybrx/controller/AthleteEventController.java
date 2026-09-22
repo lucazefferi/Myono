@@ -74,7 +74,9 @@ public class AthleteEventController {
             return "redirect:/programma#gare";
         }
 
-        redirect.addFlashAttribute("eventSaved", true);
+        // Niente "eventSaved": nessuno lo leggeva piu'. Riapriva il riquadro dopo il salvataggio,
+        // e il riquadro adesso e' un foglio - riaprirlo vuoto direbbe che non e' successo niente,
+        // mentre la conferma e' la riga nuova nell'elenco (e l'offerta qui sotto, quando c'e').
         /*
           "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare
           un piano di allenamento apposta e portarlo a questa schermata."

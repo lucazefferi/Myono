@@ -168,6 +168,28 @@
   });
 
   /*
+   * Il foglio che deve essere gia' aperto quando la pagina arriva.
+   *
+   * Due casi, e tutti e due li decide il SERVER: un invio rifiutato - l'errore sta dentro al
+   * foglio, e un errore dentro a un foglio chiuso non lo legge nessuno - e un comando premuto
+   * sull'altra schermata (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia.
+   *
+   * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi due casi soltanto: sono
+   * i due in cui l'atleta ha gia' chiesto quel modulo. Una schermata vuota NON lo apre - la si
+   * guarda, e il comando e' li'.
+   */
+  function apriQuelloMarcato() {
+    var marcato = document.querySelector('[data-sheet-autoopen]');
+    if (marcato && typeof marcato.showModal === 'function' && !marcato.open) marcato.showModal();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', apriQuelloMarcato);
+  } else {
+    apriQuelloMarcato();
+  }
+
+  /*
    * Premuto il salva: la parola cambia e la spunta compare, come nel check-up e in "aggiorna la
    * scheda" - "quando salvi il bottone salva deve avere la stessa animazione salvataggio e poi
    * spunta".

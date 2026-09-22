@@ -1982,6 +1982,14 @@ modifica di dipendenza+config, non di codice.
 > e dal foglio. `GET /storico/infortuni` non prende più `correggi`: ogni tessera porta il proprio
 > foglio.
 
+> **[v2.8] (2026-09-22)** **Tutti i «+» aprono il foglio dal basso.** «Inserisci attività
+> manualmente» e «Aggiungi una gara, evento o obiettivo» erano pieghe dentro alla pagina: ora sono
+> un bottone che apre il `<dialog>` del check-up, sulla home, sullo storico allenamenti, sullo
+> storico gare e sulla pagina del programma. Dentro al foglio delle gare non c'è più la piega
+> «aggiungi un obiettivo» — nel foglio il modulo è uno solo. Quello che si legge dopo il
+> salvataggio (le cifre dell'attività, l'offerta del programma) resta fuori dal foglio; il foglio si
+> riapre da sé solo su un invio rifiutato o arrivando con `?aggiungi`.
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno

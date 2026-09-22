@@ -11,10 +11,10 @@
   giorno DOPO la gara: "con la gara di 5 km in arrivo". Una data invece si sottrae, e i giorni che
   mancano si contano in Java come tutto il resto qui dentro.
 
-  STESSA FORMA DEL RIQUADRO SOPRA, di proposito: un <details> che si apre in posto, nessuna pagina
-  nuova e nessuna riga di JavaScript per aprirlo. I due riquadri fanno la stessa cosa - scrivere a
-  mano qualcosa che nessun dispositivo ha registrato - e due comandi vicini che si comportano in modo
-  diverso sono due comandi da imparare invece di uno.
+  STESSA FORMA DEL RIQUADRO SOPRA, di proposito: un bottone che apre il foglio dal basso, quello del
+  check-up. I due riquadri fanno la stessa cosa - scrivere a mano qualcosa che nessun dispositivo ha
+  registrato - e due comandi vicini che si comportano in modo diverso sono due comandi da imparare
+  invece di uno.
 
   L'ELENCO STA SOPRA IL MODULO. Quello che c'e' gia' e' la ragione per cui si apre il riquadro la
   seconda volta, e una data segnata due volte e' la cosa piu' facile da fare se non si vede la prima.
@@ -22,113 +22,94 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!--/* Riaperto quando c'e' una risposta da leggere: il salvataggio appena fatto dentro a un riquadro
-     chiuso e' un salvataggio che non e' successo, per chi guarda. */-->
-<details th:fragment="athleteEvents" id="evento" class="manual-entry event-entry"
-         th:attr="open=${eventSaved != null or eventError != null or eventEditing != null
-                          or eventAdding != null}
-                  ? 'open' : null">
-    <summary class="manual-entry-open">
+<th:block th:fragment="athleteEvents">
+
+<div class="manual-entry event-entry" id="evento">
+    <button class="manual-entry-open" type="button" data-sheet-open="event-sheet">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
         <span th:text="#{event.open}">Add a race or an event</span>
-    </summary>
+    </button>
 
-    <div class="manual-entry-body">
+    <!--/*
+      ---------- l'offerta, dopo aver segnato una gara o un test ----------
 
-        <p class="manual-entry-hint" th:text="#{event.hint}">
-            A date the training should point at.
+      "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare un
+      piano di allenamento apposta e portarlo a questa schermata."
+
+      UN'OFFERTA E NON UN DIROTTAMENTO. Si resta dov'era, con una riga che propone e un link che
+      porta: chi ha appena segnato la data di una gara puo' aver voluto solo segnarla. Spedirlo
+      d'ufficio su un modulo da cinque campi che non ha chiesto e' il modo piu' rapido di fargli
+      evitare il calendario la prossima volta.
+
+      SOLO DOPO GARA E TEST: davanti a un intervento o a un rientro non si costruisce una
+      preparazione, e la decisione sta in EventKind.deservesAPlan() invece che in questo file,
+      perche' la stessa domanda se la fara' la chat il giorno in cui offrira' la stessa cosa.
+
+      L'evento viaggia nel link, quindi la pagina si apre gia' con la data giusta e il blocco nasce
+      legato alla riga del calendario: una gara segnata e una gara preparata sono lo stesso giorno,
+      e chiederne due volte la data e' il modo in cui diventano due giorni diversi.
+
+      FUORI DAL FOGLIO, ed e' la ragione per cui questo riquadro esiste ancora: l'offerta arriva
+      DOPO il salvataggio, cioe' quando il foglio si e' appena chiuso. Dentro non la leggerebbe
+      nessuno.
+    */-->
+    <!--/* alert-NOTICE e non alert-success: in questo foglio .alert-success e' un avviso a
+         comparsa, fisso in cima e sfumato dopo quattro secondi. E' la forma giusta per "salvato" e
+         quella sbagliata per un'offerta con dentro un bottone - il bottone sparirebbe mentre lo si
+         sta guardando. Costava gia' una volta, sul messaggio dopo la registrazione. */-->
+    <div class="alert alert-notice event-offer" th:if="${programmeOffer}">
+        <p th:text="#{event.offerProgramme(${programmeOfferTitle})}">
+            Do you want a programme for it?
         </p>
+        <a class="btn btn-primary btn-small"
+           th:href="@{/programma(evento=${programmeOffer})}"
+           th:text="#{event.offerProgramme.yes}">Build one</a>
+    </div>
+</div>
 
-        <p class="alert alert-error" th:if="${eventError}" th:text="#{${eventError}}">
-            Something needs changing.
-        </p>
+<!--/*
+  ---------- il foglio: una data nuova ----------
 
-        <!--/*
-          ---------- l'offerta, dopo aver segnato una gara o un test ----------
+  QUI NON C'E' PIU' UN ELENCO, e non e' una dimenticanza. C'era: le date gia' segnate, ognuna con il
+  suo modulo di correzione dentro. Dipendeva da ${athleteEvents}, che nel modello lo metteva solo la
+  home - e questo riquadro dalla home e' andato via. L'elenco lo fa la carta che sta sopra, con la
+  riga (o la tessera) di ogni gara, e il modulo di correzione se lo porta lei.
 
-          "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare
-          un piano di allenamento apposta e portarlo a questa schermata."
+  E NON C'E' PIU' NEMMENO LA PIEGA "aggiungi un obiettivo" che stava qui dentro. Esisteva per una
+  ragione precisa - i due moduli sono identici, e uno sotto l'altro sulla stessa schermata non si
+  capiva quale "COME LA CHIAMI?" appartenesse a quale - ma nel foglio il modulo e' uno solo, con il
+  nome della cosa scritto in testata. La separazione la fa il foglio.
 
-          UN'OFFERTA E NON UN DIROTTAMENTO. Si resta dov'era, con una riga che propone e un link che
-          porta: chi ha appena segnato la data di una gara puo' aver voluto solo segnarla. Spedirlo
-          d'ufficio su un modulo da cinque campi che non ha chiesto e' il modo piu' rapido di fargli
-          evitare il calendario la prossima volta.
+  SI APRE DA SOLO in due casi: quando l'invio e' stato rifiutato (l'errore sta dentro, e un errore
+  dentro a un foglio chiuso non lo legge nessuno) e quando si arriva dalla home con ?aggiungi, dove
+  il comando e' gia' stato premuto una volta e chiedere di premerlo di nuovo qui e' cerimonia. NON
+  dopo un salvataggio riuscito: li' la conferma e' la riga nuova nell'elenco, e un modulo vuoto che
+  si riapre direbbe che non e' successo niente.
+*/-->
+<dialog class="checkin-dialog" id="event-sheet"
+        th:attr="data-sheet-autoopen=${eventError != null or eventAdding != null} ? '1' : null,
+                 aria-label=#{event.open}">
+    <div class="checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <h2 th:text="#{event.open}">Add a race or an event</h2>
+            </div>
+            <button class="orb-x" type="button" data-sheet-close
+                    th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </header>
 
-          SOLO DOPO GARA E TEST: davanti a un intervento o a un rientro non si costruisce una
-          preparazione, e la decisione sta in EventKind.deservesAPlan() invece che in questo file,
-          perche' la stessa domanda se la fara' la chat il giorno in cui offrira' la stessa cosa.
-
-          L'evento viaggia nel link, quindi la pagina si apre gia' con la data giusta e il blocco
-          nasce legato alla riga del calendario: una gara segnata e una gara preparata sono lo stesso
-          giorno, e chiederne due volte la data e' il modo in cui diventano due giorni diversi.
-        */-->
-        <!--/* alert-NOTICE e non alert-success: in questo foglio .alert-success e' un avviso a
-             comparsa, fisso in cima e sfumato dopo quattro secondi. E' la forma giusta per
-             "salvato" e quella sbagliata per un'offerta con dentro un bottone - il bottone
-             sparirebbe mentre lo si sta guardando. Costava gia' una volta, sul messaggio dopo la
-             registrazione. */-->
-        <div class="alert alert-notice event-offer" th:if="${programmeOffer}">
-            <p th:text="#{event.offerProgramme(${programmeOfferTitle})}">
-                Do you want a programme for it?
-            </p>
-            <a class="btn btn-primary btn-small"
-               th:href="@{/programma(evento=${programmeOffer})}"
-               th:text="#{event.offerProgramme.yes}">Build one</a>
-        </div>
-
-        <!--/*
-          ---------- qui non c'e' piu' un elenco, e non e' una dimenticanza ----------
-
-          C'era: le date gia' segnate, ognuna con il suo modulo di correzione dentro. Dipendeva da
-          ${athleteEvents}, che nel modello lo metteva solo la home - e questo riquadro dalla home
-          e' andato via, perche' "deve rimandare alla sezione dedicata". Sulla pagina dove vive
-          adesso quella variabile non c'e', quindi l'elenco non si rendeva mai: trentotto righe di
-          markup che qualcuno avrebbe letto come se disegnassero qualcosa.
-
-          L'elenco delle date lo fa la carta che sta sopra a questo riquadro, con la riga della gara
-          - stesso disegno per tutte, passate comprese - e il modulo di correzione se lo porta lei,
-          attaccato alla gara di cui parla. Qui resta quello che questo riquadro e' davvero: il
-          posto in cui se ne segna una nuova.
-        */-->
-
-        <!--/*
-          ---------- e sotto, piegato, il modulo per segnarne una nuova ----------
-
-          "Crea una separazione netta, e la parte di sotto mettila sotto una voce «aggiungi un
-          obiettivo» con icona di espansione."
-
-          IL DIFETTO ERA CHE I DUE MODULI SONO IDENTICI. Correggere una data segnata apre un modulo
-          con il giorno, il tipo, la disciplina, il nome e la nota; segnarne una nuova apre un modulo
-          con il giorno, il tipo, la disciplina, il nome e la nota. Uno sotto l'altro, senza niente
-          in mezzo, si leggono come un modulo solo lungo il doppio - e non c'e' modo di sapere quale
-          dei due "COME LA CHIAMI?" appartiene alla gara che si sta correggendo.
-
-          Chiuso, la differenza e' scritta: sopra c'e' quello che hai, sotto una riga che dice cosa
-          fa il modulo che apre. E la separazione e' un filo vero, non dell'aria: l'aria fra due
-          blocchi uguali si legge come respiro, non come confine.
-
-          SI APRE DA SOLO QUANDO L'AGGIUNTA E' STATA RIFIUTATA, e solo allora: l'errore sta appena
-          sopra, e lasciarlo accanto a un modulo chiuso vorrebbe dire dire "manca qualcosa" senza
-          mostrare dove. Non si apre dopo un salvataggio andato bene, perche' li' la conferma e' la
-          riga nuova nell'elenco qui sopra - riaprire il modulo vuoto direbbe che non e' successo
-          niente. E non si apre correggendo una data (eventEditing): quel modulo e' un altro, ed e'
-          gia' aperto piu' su.
-        */-->
-        <!--/* Aperto anche quando si arriva dalla home con ?aggiungi: li' il comando e' stato gia'
-             premuto una volta, e chiedere di premerlo di nuovo qui e' cerimonia. */-->
-        <details class="event-add card-fold"
-                 th:attr="open=${(eventError != null and eventEditing == null) or eventAdding != null}
-                          ? 'open' : null">
-            <summary>
-                <span th:text="#{event.add.open}">Add a goal</span>
-                <span class="session-detail-mark" aria-hidden="true"></span>
-            </summary>
-
-            <p class="manual-entry-hint" th:text="#{event.add.hint}">
-                A date to train towards, or to start again from.
+        <div class="record-sheet-body">
+            <p class="manual-entry-hint" th:text="#{event.hint}">
+                A date the training should point at.
             </p>
 
-        <form th:action="@{/events}" method="post" class="manual-entry-form"
+            <p class="alert alert-error" th:if="${eventError}" th:text="#{${eventError}}">
+                Something needs changing.
+            </p>
+
+        <form id="event-sheet-form" th:action="@{/events}" method="post" class="manual-entry-form"
               th:with="idPrefix='event-', chosenSport=null" data-event-form>
 
             <!--/*
@@ -213,12 +194,22 @@
 
             <label for="event-note" th:text="#{event.field.note}">Anything to add? Optional.</label>
             <textarea id="event-note" name="note" rows="2" maxlength="300"></textarea>
-
-            <button class="btn btn-primary" type="submit" th:text="#{event.submit}">Save the date</button>
         </form>
-        </details>
+        </div>
+
+        <!--/* Il salva manda il modulo PER ATTRIBUTO: la barra sta sotto al corpo che scorre, cioe'
+             fuori dal modulo. E' la stessa forma con cui "Aggiorna la scheda" manda il suo. */-->
+        <div class="checkin-save-row">
+            <button class="btn btn-primary checkin-submit" type="submit" form="event-sheet-form"
+                    data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                <span data-sheet-save-label th:text="#{event.submit}">Save the date</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </div>
     </div>
-</details>
+</dialog>
+
+</th:block>
 
 
 <!--/*

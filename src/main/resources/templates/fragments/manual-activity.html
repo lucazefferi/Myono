@@ -3,9 +3,12 @@
   "Inserisci attività manualmente": una seduta che nessuno ha registrato.
 
   Sta sotto la striscia della settimana perche' e' li' che si vede il buco: il giorno senza spunta
-  e' quello in cui l'atleta ha camminato mezz'ora o ha fatto pesi senza aprire il tracker. Il
-  bottone e' un <details>, quindi si apre in posto senza una pagina nuova e senza una riga di
-  JavaScript per aprirlo - il foglio di stile lo disegna come un comando e il browser fa il resto.
+  e' quello in cui l'atleta ha camminato mezz'ora o ha fatto pesi senza aprire il tracker.
+
+  SI APRE DAL BASSO, come tutto quello che si scrive in questa applicazione: il foglio del check-up,
+  con la testata ferma, il corpo che scorre e il salva in fondo. Era un <details> che si apriva in
+  posto - la forma giusta finche' i fogli non c'erano, e due comandi vicini che si comportano in modo
+  diverso sono due comandi da imparare invece di uno.
 
   UNA DISCIPLINA ALLA VOLTA, e la forma del modulo e' cio' che lo garantisce: c'e' un solo menu a
   tendina, quindi "corsa e poi pesi" non puo' arrivare come una cosa sola. Il promemoria in fondo lo
@@ -19,16 +22,19 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!--/* Riaperto quando c'e' una risposta da leggere: la cifra appena calcolata dentro a un riquadro
-     chiuso e' una cifra che non esiste. */-->
-<details th:fragment="manualActivity" class="manual-entry" data-manual-entry
-         th:attr="open=${manualSaved != null or manualError != null} ? 'open' : null">
-    <summary class="manual-entry-open">
+<th:block th:fragment="manualActivity">
+
+<div class="manual-entry">
+    <button class="manual-entry-open" type="button" data-sheet-open="manual-sheet">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
         <span th:text="#{manual.open}">Add an activity by hand</span>
-    </summary>
+    </button>
 
-    <div class="manual-entry-body">
+    <!--/* QUELLO CHE SI LEGGE STA FUORI DAL FOGLIO. La cifra appena calcolata dentro a un foglio
+         che si e' appena chiuso e' una cifra che non esiste: dopo il salvataggio la pagina torna
+         qui, il foglio non si riapre - riaprire un modulo vuoto direbbe che non e' successo niente
+         - e il risultato e' la conferma, sulla carta, dove si legge. */-->
+    <div class="manual-entry-body" th:if="${manualSaved != null}">
         <!--/*
           Che cosa e' venuto fuori dalla seduta appena scritta.
 
@@ -42,7 +48,7 @@
           quando manca lo dice invece di tacere: un campo vuoto si legge come un guasto, una frase si
           legge come una condizione da sistemare.
         */-->
-        <div class="manual-result" th:if="${manualSaved != null}">
+        <div class="manual-result">
             <span class="manual-result-said" th:text="#{manual.saved}">Activity recorded.</span>
             <span class="manual-result-figures">
                 <span th:if="${manualSaved.hasPace()}"
@@ -55,7 +61,27 @@
             <span class="manual-result-note" th:if="${manualSaved.kcal() == null}"
                   th:text="#{manual.saved.noKcal}">No calorie estimate.</span>
         </div>
+    </div>
+</div>
 
+<!--/* Il foglio. Si riapre da solo quando l'invio e' stato rifiutato - l'errore sta dentro, e un
+     errore dentro a un foglio chiuso non lo legge nessuno - e non dopo un salvataggio riuscito,
+     dove la conferma e' il riquadro qui sopra. */-->
+<dialog class="checkin-dialog" id="manual-sheet" data-manual-entry
+        th:attr="data-sheet-autoopen=${manualError != null} ? '1' : null,
+                 aria-label=#{manual.open}">
+    <form th:action="@{/activities/manual}" method="post" class="manual-entry-form checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <h2 th:text="#{manual.open}">Add an activity by hand</h2>
+            </div>
+            <button class="orb-x" type="button" data-sheet-close
+                    th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </header>
+
+        <div class="record-sheet-body">
         <p class="manual-entry-hint" th:text="#{manual.hint}">
             For training nothing recorded.
         </p>
@@ -63,8 +89,6 @@
         <p class="alert alert-error" th:if="${manualError}" th:text="#{${manualError}}">
             Something needs changing.
         </p>
-
-        <form th:action="@{/activities/manual}" method="post" class="manual-entry-form">
 
             <label for="manual-sport" th:text="#{manual.field.sport}">Discipline</label>
             <select id="manual-sport" name="sport" data-manual-sport required>
@@ -170,11 +194,19 @@
             <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">
                 One activity at a time.
             </p>
+        </div>
 
-            <button class="btn btn-primary" type="submit" th:text="#{manual.submit}">Save</button>
-        </form>
-    </div>
-</details>
+        <div class="checkin-save-row">
+            <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                    th:attr="data-saving-label=#{records.saving}">
+                <span data-sheet-save-label th:text="#{manual.submit}">Save</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+</th:block>
 
 </body>
 </html>

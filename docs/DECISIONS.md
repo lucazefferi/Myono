@@ -15123,3 +15123,47 @@ la piega passata a due classi sarebbe stato verde **su un difetto**. La correzio
 pattern si accende dentro a `week-next-event-edit` esattamente come il `contains` secco che il
 commento sopra diceva di aver già corretto una volta. Il confine giusto è «niente che faccia parte
 di un nome di classe», trattino compreso: `(?<![-\w])event-edit(?![-\w])`.
+
+---
+
+## 2026-09-22 — Gli ultimi due «+» aprono il foglio, e con loro se ne va una piega
+
+*«Sicuramente storico allenamenti e storico gara.»* I due riquadri che restavano — «Inserisci
+attività manualmente» e «Aggiungi una gara, evento o obiettivo» — erano `<details>` che si aprivano
+dentro alla pagina. Era la forma giusta finché i fogli non c'erano; adesso è la sola cosa
+dell'applicazione che, premuta, fa una cosa diversa da tutte le altre. Sono due frammenti condivisi,
+quindi cambiano anche la home e la pagina del programma: **è lo stesso gesto, e un gesto solo.**
+
+**Quello che si legge DOPO sta fuori dal foglio.** Le due schermate hanno qualcosa che arriva a
+salvataggio fatto, cioè a foglio appena chiuso: le cifre dell'attività scritta a mano (passo,
+velocità, calorie) e l'offerta di costruire un programma per la gara appena segnata. Dentro al
+foglio non le leggerebbe nessuno — e infatti prima il riquadro si **riapriva** apposta per mostrarle.
+Adesso stanno sulla carta, dove restano.
+
+**Il foglio si riapre da solo in due casi soli**, e tutti e due li decide il server: un invio
+rifiutato (l'errore sta dentro, e un errore dentro a un foglio chiuso non lo legge nessuno) e
+l'arrivo dalla home con `?aggiungi`, dove il comando è già stato premuto una volta. Lo marca il
+server con `data-sheet-autoopen` e lo apre lo script con `showModal()`, perché l'attributo `open` da
+solo disegna un foglio in mezzo alla pagina, senza sfondo e senza trappola del fuoco.
+
+**Non si apre più sulla schermata vuota**, e la differenza conta: una piega già aperta è un invito,
+un foglio modale che si spalanca addosso a chi arriva è un'altra cosa. La frase della schermata
+vuota nomina l'azione e il comando è subito sotto — che è quello che la regola chiede.
+
+### Una piega in meno, e la ragione per cui c'era
+
+Dentro al riquadro delle gare c'era una seconda piega, «aggiungi un obiettivo». Esisteva per un
+motivo vero: il modulo che **segna** una data e quello che la **corregge** sono identici — giorno,
+tipo, disciplina, nome, nota — e uno sotto l'altro sulla stessa schermata si leggevano come un modulo
+solo lungo il doppio, senza modo di sapere quale «COME LA CHIAMI?» appartenesse a quale.
+
+Nel foglio il modulo è uno solo, con in testata il nome di quello che si sta facendo: **la
+separazione la fa il foglio**, ed è più forte di un filo. Se ne vanno con lei la regola `.event-add`,
+le chiavi `event.add.open` e `event.add.hint`, e il flash `eventSaved` che riapriva il riquadro dopo
+il salvataggio e che adesso non legge nessuno.
+
+Le due prove che sorvegliavano la piega non sono state cancellate: **spostate**. Quella sulla
+separazione ora chiede che il modulo stia dentro al `<dialog>` e che il salva sia quello del
+check-up; quella sull'apertura automatica chiede le due condizioni giuste e che sia lo script ad
+aprirlo modale. `TheTwoPlusesAreSheetsTest` li rende tutti e due, perché un frammento che non si
+rende lo fa in silenzio dentro alla pagina che lo include.

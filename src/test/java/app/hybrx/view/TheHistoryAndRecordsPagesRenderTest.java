@@ -108,13 +108,20 @@ class TheHistoryAndRecordsPagesRenderTest {
         });
 
         finishes(main);
-        // La cosa da fare e' sulla schermata, aperta: non un collegamento verso un'altra pagina
-        // dove poi cercare il modulo. E' lo stesso riquadro della pagina del programma.
+        // La cosa da fare e' sulla schermata: non un collegamento verso un'altra pagina dove poi
+        // cercare il modulo. E' lo stesso riquadro della pagina del programma.
+        //
+        // NON si apre da se'. Era una piega e si apriva, che su una schermata vuota era la risposta
+        // giusta; adesso e' un foglio modale, e uno che si spalanca addosso a chi arriva e' un'altra
+        // cosa. La frase dice cosa fare e il comando e' subito sotto - la regola chiede questo.
         assertThat(main)
                 .contains("id=\"evento\"")
                 .contains("manual-entry-plus")
-                .as("aperto, perche' qui e' anche la risposta alla schermata vuota")
-                .containsPattern("id=\"evento\"[^>]*open");
+                .contains("data-sheet-open=\"event-sheet\"")
+                .as("la frase nomina l'azione")
+                .contains("segnane uno sul calendario")
+                .as("e il foglio non si apre da solo")
+                .doesNotContain("data-sheet-autoopen");
     }
 
     @Test
