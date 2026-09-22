@@ -480,8 +480,8 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
-| **S1** | L'onboarding, dall'inizio alla fine | ~~bottone scheda palestra *(difetto)*~~ · profilo atleta · scheda palestra N giorni + split **(anche in onboarding)** · *«tue considerazioni»* come frammento | — | **in corso** — 1 di 4 |
-| **S2** | Le fondamenta dei dati | tabella prestazioni · ora e durata sulla gara + avviso risultato · record calcolati | — | da fare |
+| ~~**S1**~~ | ~~L'onboarding, dall'inizio alla fine~~ | tutte e quattro fatte il 22/09, più la barra che sparisce dall'iscrizione | — | **fatta** |
+| **S2** | Le fondamenta dei dati *(la prossima)* | tabella prestazioni · ora e durata sulla gara + avviso risultato · record calcolati | — | da fare |
 | **S3** | Il piano, senza modello | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
 | **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3) | S3, S4 | da fare |
