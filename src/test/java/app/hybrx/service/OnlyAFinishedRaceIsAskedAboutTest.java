@@ -1,0 +1,91 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.model.AthleteEvent;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.AthleteResultRepository;
+
+/**
+ * Si chiede il risultato solo quando la gara è finita, e per tre giorni.
+ *
+ * <p>Due regole, e ognuna ha un modo di rompersi che non si vede in un diff.
+ *
+ * <ul>
+ *   <li><b>Prende il momento, non la data.</b> È la trappola che questo progetto ha già pagato una
+ *       volta — la tabella della settimana diceva «ancora da fare» alle 22:09 di domenica — e qui
+ *       sarebbe peggio: una maratona che parte alle 9 «è oggi» dalla mezzanotte, quindi con la sola
+ *       data l'applicazione chiederebbe come è andata a chi è ancora in griglia di partenza.</li>
+ *   <li><b>La finestra si chiude.</b> Un avviso che resta per sempre diventa arredamento, e la home
+ *       ha perso una riga. Il giorno lo filtra il database, e questa prova verifica che gli venga
+ *       chiesta proprio la finestra di tre giorni.</li>
+ * </ul>
+ */
+class OnlyAFinishedRaceIsAskedAboutTest {
+
+    private static final UUID ATLETA = UUID.randomUUID();
+    private static final LocalDate DOMENICA = LocalDate.of(2026, 10, 11);
+    private static final ZoneId ROMA = ZoneId.of("Europe/Rome");
+
+    @Test
+    @DisplayName("la mattina della gara non si chiede niente, la sera sì")
+    void theMorningOfTheRaceIsNotTheTimeToAsk() {
+        AthleteEvent maratona = race();
+        maratona.planTiming(LocalTime.of(9, 0), (short) 240);
+        RacesWaitingForAResult waiting = serviceReturning(maratona);
+
+        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(9, 30))))
+                .as("alle 9:30 è in gara: è la cosa più fuori luogo che si possa chiedere")
+                .isEmpty();
+        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(12, 59))))
+                .as("un minuto prima della fine prevista, ancora no")
+                .isEmpty();
+        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(13, 0))))
+                .as("finita")
+                .containsExactly(maratona);
+    }
+
+    @Test
+    @DisplayName("e la finestra chiesta al database è di tre giorni, non di sempre")
+    void theWindowClosesAfterThreeDays() {
+        AthleteResultRepository results = mock(AthleteResultRepository.class);
+        when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of());
+
+        new RacesWaitingForAResult(results)
+                .waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(21, 0)));
+
+        verify(results).finishedWithoutAResult(
+                eq(ATLETA), eq(DOMENICA.minusDays(RacesWaitingForAResult.DAYS_TO_ASK)),
+                eq(DOMENICA));
+        assertThat(RacesWaitingForAResult.DAYS_TO_ASK)
+                .as("una finestra che non si chiude è un avviso che nessuno legge più")
+                .isBetween(1, 7);
+    }
+
+    private static RacesWaitingForAResult serviceReturning(AthleteEvent... events) {
+        AthleteResultRepository results = mock(AthleteResultRepository.class);
+        when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of(events));
+        return new RacesWaitingForAResult(results);
+    }
+
+    private static AthleteEvent race() {
+        return new AthleteEvent(ATLETA, DOMENICA, EventKind.RACE,
+                "Maratona di Venezia", null, SportType.RUNNING);
+    }
+}

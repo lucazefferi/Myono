@@ -54,6 +54,26 @@ public class AthleteEvent {
     @Column(name = "sport", length = 20)
     private SportType sport;
 
+    /**
+     * L'ora di partenza dichiarata, nel fuso dell'atleta. Nulla quando non la sa ancora.
+     *
+     * <p>Serve a una cosa sola: sapere quando la gara e' <b>finita</b>, per chiedere il risultato
+     * dopo e non prima. Chiederlo alle nove del mattino a chi ha davanti quattro ore di maratona
+     * e' la cosa piu' fuori luogo che l'applicazione possa fare.
+     */
+    @Column(name = "starts_at")
+    private java.time.LocalTime startsAt;
+
+    /**
+     * Quanto l'atleta prevede che duri, in minuti.
+     *
+     * <p>Una durata e non un'ora di arrivo: un'ora di arrivo scritta il giorno dell'iscrizione e'
+     * una previsione travestita da fatto, e andrebbe corretta ogni volta che la partenza slitta.
+     * "Tre ore e mezza" no.
+     */
+    @Column(name = "expected_minutes")
+    private Short expectedMinutes;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -80,6 +100,43 @@ public class AthleteEvent {
      * data segnata si corregge come una cosa sola - chi apre il modulo ha davanti tutti e quattro i
      * campi - e quattro setter sarebbero quattro modi di lasciarla a meta'.
      */
+    /** L'ora e la durata, che si aggiungono e si correggono senza toccare il resto. */
+    public void planTiming(java.time.LocalTime start, Short minutes) {
+        this.startsAt = start;
+        this.expectedMinutes = minutes;
+    }
+
+    /**
+     * Il momento in cui questa data e' finita, nel fuso dell'atleta, o null se non e' una cosa che
+     * finisce.
+     *
+     * <p>In Java e non in SQL ne' nel prompt, che e' la regola di questo progetto: una somma fra
+     * una data, un'ora e dei minuti e' esattamente il genere di conto che al modello non si fa
+     * fare, e che in una query si riscriverebbe a ogni chiamante.
+     *
+     * <p><b>Senza l'ora si parte da mezzanotte</b>, quindi la fine cade il giorno dopo: l'avviso
+     * arriva in ritardo invece che sbagliato, ed e' la scelta giusta fra le due. Senza la durata,
+     * la giornata finisce a mezzanotte, che e' quello che direbbe chiunque guardando solo la data.
+     */
+    public java.time.LocalDateTime endsAt() {
+        if (!kind.canHaveAResult()) {
+            return null;
+        }
+        java.time.LocalDateTime start = eventOn.atTime(
+                startsAt == null ? java.time.LocalTime.MIDNIGHT : startsAt);
+        return expectedMinutes == null
+                ? eventOn.plusDays(1).atStartOfDay()
+                : start.plusMinutes(expectedMinutes);
+    }
+
+    public java.time.LocalTime getStartsAt() {
+        return startsAt;
+    }
+
+    public Short getExpectedMinutes() {
+        return expectedMinutes;
+    }
+
     public void correct(LocalDate when, EventKind what, String name, String extra,
             SportType discipline) {
         this.eventOn = when;

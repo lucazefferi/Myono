@@ -93,6 +93,12 @@ public class AccountResetRepository {
         // Le discipline correnti restano - sono una preferenza, non un dato registrato - ed e' la
         // ragione per cui quelle due tabelle stanno da due parti diverse di questo elenco.
         "week_targets",
+        // I risultati delle gare e dei test, PRIMA delle date a cui appartengono. Non per il
+        // vincolo - quello e' ON DELETE SET NULL e non si lamenterebbe - ma per cio' che lascerebbe
+        // indietro: righe con il tempo di una gara e nessuna gara dietro, cioe' lo storico di una
+        // stagione che l'atleta ha appena dichiarato di voler dimenticare. Se se ne va il
+        // calendario se ne vanno i tempi che ci stavano sopra.
+        "athlete_results",
         // Le date che l'atleta ha segnato: una gara, un test, un rientro, un intervento. Cancellate
         // e non tenute, per la stessa ragione dei bersagli congelati - sono cose che sono successe,
         // non chi e' l'atleta, e "ricomincia da capo" non puo' lasciare in piedi il calendario di

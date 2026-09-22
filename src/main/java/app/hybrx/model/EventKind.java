@@ -64,6 +64,20 @@ public enum EventKind {
         return this == RACE || this == TEST || this == RETURN;
     }
 
+    /**
+     * Se ha senso chiederne il risultato quando e' passata.
+     *
+     * <p>Una gara e un test sono cose che finiscono con un numero; un rientro, un intervento e
+     * "altro" no. Chiedere <i>«com'e' andata?»</i> il giorno dopo un'operazione e' il genere di
+     * cosa che fa chiudere un'applicazione.
+     *
+     * <p>Il rientro e' il caso di confine, e resta fuori di proposito: e' un giorno che si segna
+     * per ricordarselo, non una prova da cronometrare.
+     */
+    public boolean canHaveAResult() {
+        return this == RACE || this == TEST;
+    }
+
     /** Il suffisso della chiave nei messaggi, così nessun template scrive un tipo di suo. */
     public String messageSuffix() {
         return name().toLowerCase(java.util.Locale.ROOT);
