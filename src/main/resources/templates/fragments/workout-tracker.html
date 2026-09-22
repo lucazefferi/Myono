@@ -840,8 +840,12 @@
                          cerchio e basta, cioe' un bersaglio che non diceva cosa fa premerlo; il
                          segno spento dice "qui si spunta" prima ancora di provarci. Il colore lo
                          decide aria-pressed, che e' anche cio' che uno screen reader legge. */-->
+                    <!--/* data-set-n e' per la pillola del recupero, che scrive "serie 2" nel
+                         suo occhiello: il numero ce l'ha solo la riga, e l'aria-label non si legge
+                         con un'espressione regolare per ricavarlo. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
                             th:attr="aria-pressed=${set.completed()},
+                                     data-set-n=${set.position()},
                                      aria-label=#{plan.set.toggle(${set.position()})}">
                         <span aria-hidden="true">&#10003;</span>
                     </button>

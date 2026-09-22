@@ -4546,7 +4546,7 @@ filtrare. Si ricordava un lettore su quattro. Adesso chiede che quel punto doman
 nome, e vieta `all()` lì: dimenticarsi di dividere non compila più, e riaprire la strada sbagliata
 fallisce il test.
 
-**Le altre due mosse sono in `docs/BACKLOG.md`**, con il perché e cosa succede se non si fanno — non
+**Le altre due mosse sono in `docs/FUTURE_IMPL.md`**, con il perché e cosa succede se non si fanno — non
 in questo file, che è un registro di decisioni prese e non di lavoro da fare.
 
 ---
@@ -6612,7 +6612,7 @@ cominciare — e il secondo, *«il chilometraggio massimo gestito nel mese prece
 colonna, perché è il numero che impedisce di scrivere una prima settimana da sessanta chilometri a chi
 ne faceva venti.
 
-Le tappe successive stanno in `docs/BACKLOG.md`, in ordine di dipendenza.
+Le tappe successive stanno in `docs/FUTURE_IMPL.md`, in ordine di dipendenza.
 
 ---
 
@@ -11160,7 +11160,7 @@ eliminare sarebbe comparso anche a seduta aperta, due volte. Sono le due trappol
 tre giorni prima: due critici, quattro alti, tredici medi, dodici bassi, e dieci voci stimate «una
 riga» che tre giorni dopo erano tutte ancora lì. Questo lotto chiude le dieci, più i bassi e i medi
 che non richiedono una modifica di struttura. Quello che resta — il parser FIT in streaming, il
-webhook, l'header `Forwarded`, i tetti atomici — è nel lotto dopo e in `docs/BACKLOG.md`.
+webhook, l'header `Forwarded`, i tetti atomici — è nel lotto dopo e in `docs/FUTURE_IMPL.md`.
 
 **La decisione che non era tecnica: A-3, il nome dell'atleta verso OpenAI.** L'informativa promette
 *«non gli mandiamo il tuo nome»*; il prompt lo mandava, nella stessa richiesta di peso, BMI, sesso e
@@ -11270,7 +11270,7 @@ Il seguito della sezione qui sopra: quello che non era «una riga», cioè i fin
 cambiare la forma di qualcosa. Il report è sempre `docs/SECURITY-AUDIT-2026-09.md`, e alla fine di
 questo lotto restano aperti soltanto due punti, per motivi che non sono tecnici: la cifratura a
 riposo, che dipende da una dichiarazione del fornitore, e la seconda istanza, che dipende dal
-decidere di averne una. Sono in `docs/BACKLOG.md`.
+decidere di averne una. Sono in `docs/FUTURE_IMPL.md`.
 
 **C-2, il tetto che non si poteva raggiungere.** Il parser `.fit` dichiarava «cap sui record letti
 (500.000 sample)» e lo valutava *dopo* che l'SDK Garmin aveva materializzato tutti i record in heap.
@@ -11333,7 +11333,7 @@ perché serve al rifiuto veloce e al messaggio giusto, ma **non è più lui a de
 
 Il lock è in-processo, e questa è una decisione, non una svista: il deploy documentato è a istanza
 singola, come già lo sono i job notturni senza scheduler distribuito. Una seconda istanza vuole la
-riga di quota nel database, ed è scritta in `docs/BACKLOG.md` accanto all'altra. Il test fa partire
+riga di quota nel database, ed è scritta in `docs/FUTURE_IMPL.md` accanto all'altra. Il test fa partire
 venti prenotazioni simultanee su un registro simulato e pretende cinque: senza il lock diventa
 rosso, provato togliendolo.
 
@@ -12179,7 +12179,7 @@ saprebbe più dire quale delle due sta riportando — è la trappola dello stato
 domande, applicata a un numero.
 
 E non lo legge ancora su iPhone: HealthKit dà campioni da cucire in notti, non un aggregato, ed è un
-lavoro diverso. Scritto in `docs/BACKLOG.md` invece che lasciato implicito, con la nota che il ponte
+lavoro diverso. Scritto in `docs/FUTURE_IMPL.md` invece che lasciato implicito, con la nota che il ponte
 dovrebbe dire quali letture sa fare invece di farlo dedurre dai metodi che espone.
 
 **Tre correzioni ai comandi, riferite mentre si costruiva.** Prima: i bottoni **non hanno lo sfondo
@@ -13781,7 +13781,7 @@ riga nei due casi e guarda cosa esce.
 ## 2026-09-22 — L'audit, e la regressione che aveva trovato
 
 Chiesto un audit su logiche in conflitto, scadute o ripetute, codice morto e ottimizzabile. Ha
-trovato cinque cose; quattro sono corrette qui, la quinta è in `docs/BACKLOG.md` §5 con il perché.
+trovato cinque cose; quattro sono corrette qui, la quinta è in `docs/FUTURE_IMPL.md` §5 con il perché.
 
 ### La regressione: una data passata non si vedeva più da nessuna parte
 
@@ -13839,7 +13839,7 @@ Adesso i due pacchetti hanno lo stesso numero di chiavi.
 ### Cosa resta fuori, e perché
 
 Il codice morto — metodi Java, 35 regole di foglio, 38 righe di markup irraggiungibile — sta in
-`docs/BACKLOG.md` §5. Non è prudenza: è che questo commit corregge un difetto che l'atleta vede, e
+`docs/FUTURE_IMPL.md` §5. Non è prudenza: è che questo commit corregge un difetto che l'atleta vede, e
 deve restare piccolo abbastanza da poterlo leggere e da poterlo tornare indietro da solo. Una pulizia
 che tocca una dozzina di file mescolata a una correzione vuol dire che, se qualcosa va storto, non si
 sa quale delle due metà è stata.
@@ -15384,3 +15384,88 @@ che misurando.
 migrazione e i due menu — che è la forma di `EveryConsentScopeIsAcceptedByTheDatabaseTest` e per la
 stessa ragione: là codice e vincolo erano d'accordo ciascuno con se stesso, e il disaccordo è uscito
 come un 500 in produzione su una schermata che poteva solo dire «controlla la connessione».
+
+---
+
+## 2026-09-22 — Il recupero parte da solo, e la pillola sopravvive alla spunta dopo
+
+*«Farei partire un mini timer quando spunti la check, dopo 3/5 secondi, con tempo di recupero
+segnato per quella riga — ovviamente puoi stoppare. Perché altrimenti devo vedere timer sopra,
+scomodo, o usare altro.»*
+
+**Il numero non si batte.** Il recupero di quella serie è già scritto sulla riga della scheda: la
+spunta sa già quanti secondi partono, e non c'è niente da impostare. Dove la riga non ha un recupero
+non parte niente — un timer su un valore di ripiego direbbe una cosa che nessuno ha deciso, e la
+direbbe con l'aria di un dato.
+
+**La pillola sta FUORI da ogni bersaglio di scambio HTMX**, in `session/index.html` dopo
+`#trend-slot`, e questa è la cosa che la fa funzionare. Spuntare una serie fa rimpiazzare a HTMX la
+carta di quell'esercizio (`#session-exercise-<id>`); un timer che vivesse lì dentro si azzererebbe
+da solo alla serie dopo, cioè esattamente quando serve. È lo stesso motivo per cui il foglio del
+trend carichi ha un contenitore suo. `TheRestStartsByItselfTest` rifiuta un `data-rest-timer` dentro
+al frammento del tracker.
+
+**Si conta da un istante, mai a scalare.** `finisceA` è un momento nel futuro e a ogni giro si
+guarda quanto manca. Uno schermo bloccato, una scheda in secondo piano e un `setInterval` strozzato
+dal browser sono tutti e tre la norma su un telefono appoggiato per terra in palestra, e con un
+contatore che si decrementa da solo il recupero finirebbe tardi di quanto è durata la pausa — un
+timer che sbaglia in silenzio è peggio di nessun timer.
+
+**Quattro secondi di grazia prima di cominciare a scalare**, perché fra la spunta e il posare il
+bilanciere passa quel tanto: la pillola compare subito con il tempo intero, e il tempo intero resta
+finché la grazia non è passata. Il tempo mostrato si ferma al totale, o si aprirebbe su un numero
+più alto di quello scritto sulla riga.
+
+**Sopra i due comandi della seduta, e la barra non si muove.** Stesso calcolo del fondo di
+`.session-actions-float` più l'altezza di quella pillola: due oggetti fissi nello stesso angolo
+misurati in due modi si sovrappongono il giorno che uno dei due cresce. Nessun `transform` verticale
+— vale qui la regola della barra, un elemento fisso composto viene riposizionato un fotogramma tardi
+durante lo scorrimento e si vede ballare.
+
+**`[hidden]` ha avuto bisogno della sua regola.** L'attributo vale `display: none`, che è una
+dichiarazione dell'autore come le altre e perde contro il `display: flex` della classe: senza
+`.rest-timer[hidden] { display: none; }` la pillola è sullo schermo dal primo istante, ferma sul
+tempo di nessuno. Renderizza, quindi non va rosso niente.
+
+**Due cose sono arrivate guardandolo, ed è il motivo per cui si guarda.** *«Il +30 deve essere
+stessa grandezza del bottone di fianco»* e *«deve essere +30s»*: due pastiglie appaiate di larghezza
+diversa si leggono come una principale e una secondaria, e qui non lo sono — una allunga il
+recupero, l'altra lo chiude. Un minimo di 72px per tutte e due, non una larghezza fissa, così la
+parola più lunga decide per entrambe invece di uscire. E *«il cerchio deve svuotarsi mano mano, e
+deve leggersi che serie è»*: la pista dietro all'arco era `--line-soft`, sei centesimi di bianco sul
+tema scuro, quindi l'anello sembrava pieno per metà recupero e poi finiva di colpo; adesso è
+l'accento spento e il vuoto si vede da subito. L'occhiello dice **«SERIE 2»** e basta — con
+«RECUPERO · SERIE 2» a 360 pixel il numero della serie era la parte che finiva nei puntini, cioè
+l'unica informazione che quella riga porta.
+
+**Misurato in Chromium**, perché è una cosa che si verifica guardandola: pillola nascosta all'avvio,
+`1:30` fermo per i primi quattro secondi, `1:28` al sesto, `+30s` che porta a `1:58` facendo crescere
+anche il denominatore dell'anello, `Salta` che la chiude, e la fine che scrive «Vai» e se ne va da
+sola dopo dieci secondi. Fondo della pillola a 614 con i comandi a 622: otto pixel, nessuna
+sovrapposizione, in tema scuro e in tema chiaro.
+
+**Quello che NON è stato fatto**, ed è la parte grossa della proposta: la stima della durata della
+scheda, il confronto fra stimato ed effettivo e la riapertura di un allenamento chiuso. Stanno in
+`docs/FUTURE_IMPL.md` §7 con le tre cose da decidere prima — la stima è un intervallo e non un
+numero, il margine si impara invece di scriverlo, e lo scarto ha tre cause che vanno separate o il
+recap diventa una pagella.
+
+---
+
+## 2026-09-22 — `docs/BACKLOG.md` si chiama `docs/FUTURE_IMPL.md`, e ogni risposta finisce con cosa resta
+
+*«Il file chiamalo future impl, e nella regola MD metti alla fine di ogni prompt il riepilogo delle
+cose da fare; ogni volta che facciamo brainstorming chiedi se vuoi implementare subito o mettere nel
+future_impl.md.»*
+
+**Il nome.** «Backlog» è una parola da strumento di ticket, e questo file non è una coda: è
+l'elenco di quello che è stato deciso insieme e non è ancora partito. I riferimenti sono stati
+cambiati tutti, compresi quelli dentro alle voci vecchie di questo registro — un percorso è un
+fatto, non un ricordo, e una voce che manda a un file che non c'è più manda nel vuoto.
+
+**Le due regole nuove in `CLAUDE.md`.** Ogni risposta finisce con cosa resta aperto, e un
+brainstorming finisce con la domanda «adesso o in lista?». Le due direzioni sbagliate costano
+uguale e in modi opposti: scrivere codice su un'idea appena nominata vuol dire buttarlo quando
+l'idea cambia, e archiviarla in silenzio vuol dire mettere a dormire una cosa che serviva oggi
+senza che nessuno lo abbia detto. L'elenco in fondo alla risposta è l'unico punto in cui il lettore
+può dire «questa non era quello che intendevo» mentre costa ancora poco.

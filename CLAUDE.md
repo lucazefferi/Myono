@@ -27,7 +27,7 @@ documentation that states something false is worse than none, because the next p
 | Anything an operator must do or know: env vars, migrations to watch, manual steps, limits | `DEPLOYMENT.md` |
 | What the product is, or a first-contact fact ("why can I register but not sign in?") | `README.md` |
 | A behaviour a future session would otherwise re-derive or get wrong | this file |
-| Lavoro deciso e approvato come direzione, ma non ancora avviato | `docs/BACKLOG.md` |
+| Lavoro deciso e approvato come direzione, ma non ancora avviato | `docs/FUTURE_IMPL.md` |
 
 Nothing to say? Then there was nothing to document, and that is a fine outcome. The test is whether
 somebody reading the docs a month from now would be misled — not whether an entry was written.
@@ -45,6 +45,29 @@ about the wrong thing — which is the only moment that check is cheap.
 
 If nothing was documented because nothing needed documenting, say that instead, in one line. The
 silence and the "nothing to say" look identical from outside, and only one of them is fine.
+
+### E il riepilogo di cosa resta da fare, in fondo a ogni risposta
+
+**Ogni risposta finisce con l'elenco di cosa resta aperto.** Dopo la riga sulla documentazione, due
+o tre righe: cosa e' rimasto fuori da questo giro, cosa e' stato messo in `docs/FUTURE_IMPL.md`, e
+cosa aspetta una decisione. Se non resta niente, si scrive che non resta niente — una riga.
+
+Serve perche' il lavoro qui arriva a ondate e quello che non si fa subito sparisce: una cosa decisa
+a voce in mezzo a un giro, e non ripetuta in fondo, e' una cosa che nessuno rivede piu'. L'elenco in
+fondo e' l'unico punto in cui il lettore puo' dire "questa non era quello che intendevo" mentre
+costa ancora poco.
+
+### Brainstorming: si chiede sempre "adesso o in lista?"
+
+**Quando si ragiona su una funzionalita' nuova — un mock, una proposta, un parere chiesto — la
+risposta finisce con la domanda: la implemento subito, o la metto in `docs/FUTURE_IMPL.md`?** Non si
+decide per conto proprio, in nessuna delle due direzioni.
+
+Le due direzioni sbagliate costano uguale e in modi opposti: partire a scrivere codice su un'idea
+appena nominata vuol dire buttare via il codice quando l'idea cambia; archiviarla in silenzio in un
+file vuol dire che una cosa che serviva oggi e' stata messa a dormire senza che nessuno lo dicesse.
+Una voce in `docs/FUTURE_IMPL.md` e' una decisione presa insieme, con il perche' e cosa succede se
+non si fa — e questo vale solo se chi decide sa che sta decidendo.
 
 ### What a good entry looks like
 
@@ -284,7 +307,7 @@ vincolo è una dipendenza**, e va cercato prima di scrivere un purge.
 
 **E il database non è l'unica cosa che cresce.** I file `.FIT` stanno su un volume e ci restano
 finché l'account esiste: nessun lavoro li tocca. È una decisione ancora da prendere, ed è scritta
-in `docs/BACKLOG.md` con il costo da una parte e cosa si perde dall'altra — non un dettaglio da
+in `docs/FUTURE_IMPL.md` con il costo da una parte e cosa si perde dall'altra — non un dettaglio da
 sistemare di nascosto, perché buttare l'originale vuol dire non poterlo rileggere mai più.
 
 **Quello che NON va fatto**, perché è il modo classico di rispondere a questa domanda spendendo
@@ -513,6 +536,20 @@ so: the swap works, the companion never arrives. The tracker's sets counter sat 
 fragment for months and never updated; ticking a set left "0 / 20 serie" in the header until the
 next full page load. Put both inside a `<th:block th:fragment="...">` so the response carries the
 element *and* its out-of-band passengers.
+
+**Quello che deve sopravvivere a uno scambio HTMX vive FUORI dal bersaglio.** Spuntare una serie
+fa rimpiazzare la carta di quell'esercizio; un timer del recupero scritto dentro a quella carta si
+azzererebbe da solo alla serie dopo, cioe' esattamente quando serve. Non si vede come un guasto - si
+vede come un timer che "ogni tanto riparte". La pagina della seduta ha due contenitori apposta fuori
+da ogni bersaglio (`#trend-slot`, la pillola del recupero), e `TheRestStartsByItselfTest` rifiuta il
+marcatore dentro al frammento scambiato. La domanda da farsi prima di scrivere un elemento con uno
+stato suo e' sempre la stessa: **chi lo rimpiazza, e quando?**
+
+**`hidden` perde contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
+`display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vince e
+l'elemento e' sullo schermo dal primo istante, fermo su un contenuto che non vuol dire niente.
+Qualunque classe che imposta un `display` e che sta su un elemento nascosto dal server si porta la
+sua `[hidden] { display: none }`. Renderizza, quindi non va rosso niente.
 
 **A rule that loses only loses the declarations the winner repeats.** Two rules of the same
 specificity on the same element: the later one wins, but only for the properties it actually names -

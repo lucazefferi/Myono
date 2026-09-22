@@ -10860,6 +10860,128 @@ body.is-dragging-session * {
   com'era: il peggio che puo' succedere e' la pagina di ieri.
 */
 #workout-tracker:has(.session-actions-float) { padding-bottom: 68px; }
+
+/*
+  ---------- il recupero, che parte da solo ----------
+
+  "Farei partire un mini timer quando spunti la check, dopo 3/5 secondi, con tempo di recupero
+  segnato per quella riga - ovviamente puoi stoppare. Perche' altrimenti devo vedere timer sopra,
+  scomodo, o usare altro."
+
+  SOPRA I DUE COMANDI DELLA SEDUTA, non al posto loro: stessa larghezza, stesso raggio, stesso
+  calcolo del fondo piu' l'altezza della pillola sotto (58 di comandi piu' l'aria). Due oggetti
+  fissi nello stesso angolo misurati in due modi si sovrappongono il giorno che uno dei due cresce.
+
+  NIENTE transform PER IL VERTICALE, come la barra e come .session-actions-float: un elemento fisso
+  composto viene riposizionato un fotogramma tardi durante lo scorrimento e si vede ballare. Il
+  translateX centra e basta, ed e' l'asse su cui nessuno scorre.
+
+  [hidden] HA BISOGNO DELLA SUA REGOLA: l'attributo vale display:none, che e' una dichiarazione
+  dell'autore come le altre e perde contro il display:flex qui sotto. Senza questa riga la pillola
+  e' sullo schermo dal primo istante, con "1:30" fermo dentro.
+*/
+.rest-timer {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--bar-h) + 96px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(430px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 7px 8px 7px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+.rest-timer[hidden] { display: none; }
+
+/* L'anello e' il tempo che resta, e lo disegna un conic-gradient su una variabile che lo script
+   riscrive: --rest-progress va da 1 a 0. Un secondo elemento interno fa il buco, perche' un anello
+   fatto con un bordo non si puo' riempire per gradi.
+
+   IL VUOTO SI DEVE VEDERE - "il cerchio deve svuotarsi mano mano". La pista dietro era
+   --line-soft, che su fondo scuro e' sei centesimi di bianco: l'anello sembrava pieno per meta'
+   recupero e poi finiva di colpo, cioe' il contrario di uno che si svuota. La pista e' l'accento
+   spento, che si vede da subito e dice dove arrivera' il vuoto. */
+.rest-timer-ring {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--rest-progress, 1) * 360deg),
+                             color-mix(in srgb, var(--accent) 26%, transparent) 0);
+}
+/* Il buco prende il fondo della pillola, non un colore scritto a mano: la pillola e' --panel e
+   l'anello ci sta sopra. */
+.rest-timer-ring > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.rest-timer-text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* Occhiello e numero: la riga di sopra dice di che serie si tratta, quella di sotto il tempo. Una
+   riga sola per parte e tagliata con i puntini - nella pillola niente va a capo, o la pillola
+   cambia altezza mentre la si guarda. */
+.rest-timer-eyebrow {
+  font-family: var(--cond);
+  font-size: 10px;
+  letter-spacing: .85px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--mut2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* tabular-nums: senza, "1:11" e "1:00" sono larghi diverso e il numero balla a ogni secondo. */
+.rest-timer-n {
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.rest-timer-cmd {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* .rest-timer .btn e non .rest-timer-cmd .btn scritto piu' corto: due classi battono il
+   button[class] che da' la faccia metallica a ogni bottone con una classe, che vale quanto una
+   classe piu' un elemento e vincerebbe per ordine, mille righe piu' in giu'. */
+.rest-timer .btn {
+  /* I DUE COMANDI SONO LARGHI UGUALE - "il +30 deve essere stessa grandezza del bottone di fianco".
+     Due pastiglie appaiate di larghezza diversa si leggono come una principale e una secondaria, e
+     qui non lo sono: una allunga il recupero, l'altra lo chiude. Un minimo e non una larghezza
+     fissa, cosi' la parola piu' lunga delle due decide per tutte e due invece di uscire. */
+  width: auto;
+  min-width: 72px;
+  min-height: 34px;
+  margin-top: 0;
+  padding: 0 12px;
+  font-size: 12.5px;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+/* Finita: l'anello si spegne e il numero prende l'accento. Nessun lampeggio - una pillola che
+   pulsa sopra a una seduta di un'ora e' un difetto, non un avviso. */
+.rest-timer.is-done { border-color: var(--accent); }
+.rest-timer.is-done .rest-timer-n { color: var(--accent-text); }
 .save-float .btn {
   width: 100%;
   min-width: 0;

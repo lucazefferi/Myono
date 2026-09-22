@@ -4536,3 +4536,162 @@
     }
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Il recupero parte da solo quando spunti la serie.
+ *
+ * "Farei partire un mini timer quando spunti la check, dopo 3/5 secondi, con tempo di recupero
+ * segnato per quella riga - ovviamente puoi stoppare. Perche' altrimenti devo vedere timer sopra,
+ * scomodo, o usare altro."
+ *
+ * IL NUMERO NON SI BATTE: il recupero di quella serie e' gia' scritto sulla riga, quindi la spunta
+ * sa gia' quanti secondi partono. Dove la riga non ha un recupero non parte niente - un timer da un
+ * valore inventato e' peggio di nessun timer.
+ *
+ * QUATTRO SECONDI DI GRAZIA prima di cominciare a scalare, perche' fra la spunta e il posare il
+ * bilanciere passa quel tanto: la pillola compare subito con il tempo intero, e il tempo intero
+ * resta finche' la grazia non e' passata.
+ *
+ * SI CONTA DA UN ISTANTE, MAI A SCALARE. finishAt e' un momento nel futuro e a ogni giro si guarda
+ * quanto manca: uno schermo bloccato, una scheda in secondo piano o un setInterval strozzato dal
+ * browser - e sono tutti e tre la norma su un telefono in palestra - farebbero perdere secondi a un
+ * contatore che si decrementa da solo, e il recupero finirebbe tardi di quanto e' durata la pausa.
+ *
+ * La pillola sta FUORI da ogni bersaglio di scambio HTMX (vedi session/index.html): spuntare fa
+ * rimpiazzare la carta dell'esercizio, e un timer che vivesse li' dentro si azzererebbe da solo
+ * alla serie dopo, cioe' proprio quando serve.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  var pillola = document.querySelector('[data-rest-timer]');
+  if (!pillola) {
+    return;
+  }
+
+  var GRAZIA = 4000;
+  var anello = pillola.querySelector('[data-rest-ring]');
+  var quale = pillola.querySelector('[data-rest-what]');
+  var quanto = pillola.querySelector('[data-rest-left]');
+  var schema = pillola.dataset.restPattern || '';
+  var finita = pillola.dataset.restDone || '';
+  var etichetta = quale ? quale.textContent : '';
+
+  var battito = null;   // il setInterval, uno solo
+  var finisceA = 0;     // l'istante in cui il recupero e' finito
+  var totale = 0;       // secondi di recupero, che il +30 fa crescere
+
+  // m:ss. Sopra i dieci minuti non si va - il campo del recupero ha max="3600" - ma se ci si va il
+  // formato regge lo stesso.
+  function orologio(secondi) {
+    var m = Math.floor(secondi / 60);
+    var s = Math.floor(secondi % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function spegni() {
+    if (battito) {
+      window.clearInterval(battito);
+      battito = null;
+    }
+    pillola.hidden = true;
+    pillola.classList.remove('is-done');
+  }
+
+  function disegna() {
+    var restano = Math.max(0, finisceA - Date.now()) / 1000;
+    // Durante la grazia ne resterebbero piu' del totale: il tempo mostrato si ferma al totale,
+    // altrimenti la pillola si apre su un numero piu' alto di quello scritto sulla riga.
+    var mostrati = Math.min(totale, restano);
+    if (quanto) {
+      quanto.textContent = orologio(Math.ceil(mostrati));
+    }
+    if (anello) {
+      anello.style.setProperty('--rest-progress', totale > 0 ? (mostrati / totale) : 0);
+    }
+    if (restano <= 0) {
+      if (battito) {
+        window.clearInterval(battito);
+        battito = null;
+      }
+      pillola.classList.add('is-done');
+      if (quale && finita) {
+        quale.textContent = finita;
+      }
+      // Una vibrazione corta dove c'e': in palestra il telefono sta sul pavimento e la pillola non
+      // la guarda nessuno. Dove non c'e' non succede niente, ed e' tutto quello che serve.
+      if (navigator.vibrate) {
+        navigator.vibrate(120);
+      }
+      // E poi se ne va da sola: una pillola ferma su "Vai" per il resto della seduta copre una riga
+      // di serie senza piu' dire niente.
+      window.setTimeout(function () {
+        if (pillola.classList.contains('is-done')) {
+          spegni();
+        }
+      }, 10000);
+    }
+  }
+
+  function parti(secondi, serie) {
+    if (!(secondi > 0)) {
+      return;
+    }
+    if (battito) {
+      window.clearInterval(battito);
+    }
+    totale = secondi;
+    finisceA = Date.now() + GRAZIA + secondi * 1000;
+    pillola.classList.remove('is-done');
+    if (quale) {
+      quale.textContent = (serie && schema) ? schema.replace('{0}', serie) : etichetta;
+    }
+    pillola.hidden = false;
+    disegna();
+    // Un quarto di secondo: con un secondo tondo il numero salta di due a ogni tanto, perche' il
+    // giro e l'istante non sono in fase.
+    battito = window.setInterval(disegna, 250);
+  }
+
+  // In CATTURA e senza fermare niente: l'invio e' quello che HTMX intercetta per spuntare la serie,
+  // e questo listener deve solo guardarlo passare.
+  document.addEventListener('submit', function (event) {
+    var premuto = event.submitter;
+    if (!premuto || !premuto.matches || !premuto.matches('button[name="toggle"]')) {
+      return;
+    }
+    // aria-pressed e' lo stato PRIMA della spunta: "false" vuol dire che la si sta accendendo. Chi
+    // toglie una spunta sta correggendo un errore, e il recupero di una serie che non ha fatto non
+    // ha ragione di scorrere.
+    if (premuto.getAttribute('aria-pressed') === 'true') {
+      spegni();
+      return;
+    }
+    var modulo = premuto.form;
+    var campo = modulo ? modulo.querySelector('[name="rest-' + premuto.value + '"]') : null;
+    var secondi = campo ? parseInt(campo.value, 10) : NaN;
+    if (isNaN(secondi)) {
+      return;
+    }
+    parti(secondi, premuto.dataset.setN);
+  }, true);
+
+  document.addEventListener('click', function (event) {
+    var piu = event.target.closest ? event.target.closest('[data-rest-add]') : null;
+    if (piu) {
+      // Il totale cresce insieme alla scadenza, o l'anello si troverebbe a disegnare piu' di un
+      // giro e resterebbe pieno finche' il sovrappiu' non e' passato.
+      finisceA += 30000;
+      totale += 30;
+      pillola.classList.remove('is-done');
+      if (!battito) {
+        battito = window.setInterval(disegna, 250);
+      }
+      disegna();
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-rest-stop]')) {
+      spegni();
+    }
+  });
+})();

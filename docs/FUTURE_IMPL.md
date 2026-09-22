@@ -472,11 +472,100 @@ numero — che è l'unico difetto di questa lista capace di lasciare il deploy m
 
 ---
 
-## 7. Promemoria — tutto quello che resta, in una tabella
+## 7. La seduta cronometrata: stima, confronto, riapertura
+
+**Stato:** proposto il 22/09 in chat. **Il timer del recupero è fatto** (stessa giornata, vedi
+`docs/DECISIONS.md`); il resto è qui.
+
+**Perché.** *«Stima del tempo della scheda sommando tempo per i vari esercizi, recupero + x margine.
+Utile per capire se tempo stimato e tempo effettivo sono simili: se c'è troppo scarto significa che
+cazzeggi troppo o devi alzare i recuperi.»* La domanda vera che risolve non è la curiosità sulla
+singola seduta: è che **una scheda da settanta minuti proposta a chi ne ha quarantacinque è una
+scheda che non verrà fatta**, e oggi né l'atleta né il coach hanno modo di saperlo prima.
+
+**Cosa sarebbe.**
+
+1. **Stima prima di cominciare**, sulla carta della scheda: serie × ripetizioni × secondi per
+   ripetizione, più i recuperi (che sono una colonna, quindi non si stimano: si sommano), più il
+   margine fra un esercizio e l'altro.
+2. **Confronto a fine seduta**, con la scomposizione: quanto sotto il bilanciere, quanto di
+   recupero, quanto fermo.
+3. **Riapertura di un allenamento chiuso**, per correggere o aggiungere una serie.
+
+**Tre cose da decidere prima di scriverlo**, e sono la ragione per cui la voce sta qui e non è già
+fatta:
+
+- **La stima è un intervallo, non un numero.** Metà è misurata (i recuperi) e metà è indovinata: i
+  secondi per ripetizione non li sa nessuno — dieci di panca stanno fra i 25 e i 45 secondi a
+  seconda del tempo di esecuzione. Su ~52 minuti, ~31 sono dato e ~21 sono ipotesi al ±40%. Un
+  numero solo è sbagliato per costruzione e fa sembrare colpa dell'atleta uno scarto che è per metà
+  dello stimatore.
+- **Il margine va imparato, non scritto.** Il tempo fra un esercizio e l'altro cambia fra la stessa
+  scheda alle 7:00 e alle 19:00. Dopo tre o quattro sedute l'applicazione sa il margine di
+  *quell'atleta*; una percentuale fissa è una costante messa dove nessuna misura la raggiunge. Il
+  dato per impararlo c'è già: ogni spunta di serie ha un `created_at` (V104).
+- **Lo scarto ha tre cause e vanno separate, o il verdetto è un giudizio.** «Cazzeggi troppo»,
+  «recuperi lunghi» e «serie lente perché il carico è alto» sono tre cose diverse, e i timestamp
+  delle spunte le distinguono: recupero reale fra due spunte dello stesso esercizio, tempo morto fra
+  un esercizio e l'altro, tempo dentro la serie. Il recap deve mostrare la scomposizione e dire cosa
+  ha misurato — non dare una pagella.
+
+**Cosa NON va fatto:** un conto alla rovescia della seduta intera in cima alla schermata. Mettere
+fretta a chi è sotto un bilanciere fa tagliare i recuperi, cioè peggiora l'allenamento per far
+tornare una stima. E **uno scarto negativo è più sospetto di uno positivo**: finire molto prima
+quasi sempre vuol dire serie saltate.
+
+**Sulla riapertura, una decisione da prendere:** se riaprendo il cronometro riparte, un allenamento
+riaperto la mattina dopo segna quattordici ore — e quella riga poi inquina la statistica su cui si
+misura la stima. Proposta: **riaprire per correggere non tocca la durata registrata**; solo un
+«riprendi» esplicito rimette in moto il tempo.
+
+**Se non si fa.** Il coach continua a proporre settimane senza sapere quanto durano davvero, e
+l'atleta scopre che la seduta era troppo lunga mentre è in palestra.
+
+---
+
+## 8. Obiettivi da sbloccare, e il percentile
+
+**Stato:** proposto il 22/09 in chat, non avviato. **La seconda metà ha un problema che va risolto
+prima di scriverne una riga** (sotto).
+
+**Perché.** *«Magari metterei degli obiettivi da sbloccare: "tipo hai sollevato 1000 kg!!!", "corri
+10 km", "corri 1000 km", ecc. Con trofei tipo PlayStation.»* È la cosa che fa tornare qualcuno il
+martedì quando non ne ha voglia, e i dati per farla ci sono già tutti: il volume sollevato sta nelle
+serie spuntate, i chilometri nelle attività. **Nessuna tabella nuova per i numeri**, solo una per
+ricordare cosa è già stato sbloccato e quando.
+
+**Cosa sarebbe.** Una manciata di traguardi cumulativi (volume totale, chilometri totali, sedute
+consecutive, primo 10 km, primo massimale…), ognuno con la sua soglia, calcolati da quello che c'è.
+Si sbloccano una volta sola e restano; la notifica è una riga sulla home, non un popup.
+
+**Il problema della seconda metà.** *«Percentuale come si gioca online: "sei nel top 14% globale in
+questo esercizio, aggiungi 3 kg per salire nel 13%"»* — e la risposta nella chat stessa: *«non
+teoria, c'è vincolo sui dati degli utenti»*, *«sì, fittizio»*.
+
+**Un percentile fittizio è un numero falso presentato come un fatto**, e l'atleta ci agisce sopra:
+«aggiungi 3 kg per salire al 13%» è un'istruzione di allenamento. Se il 14% è inventato, quella è
+una bugia che cambia cosa fa una persona in palestra. Le tre vie, in ordine di onestà:
+
+1. **Tabelle di riferimento pubbliche** (standard di forza per peso corporeo, sesso ed età: esistono
+   e sono citabili). Il confronto è vero, la fonte è dichiarata, e funziona **dal primo utente**.
+   È la via consigliata.
+2. **Percentile sugli utenti veri, solo quando sono abbastanza**, con una soglia minima sotto la
+   quale non si mostra niente — e comunque sono aggregati, mai una riga di un altro atleta. Da
+   incrociare con §7 (contatori beta) e con l'informativa.
+3. **Fittizio.** Da non fare.
+
+**Se non si fa.** Niente si rompe: è la voce più rimandabile dell'elenco. Ma i traguardi (la prima
+metà) costano poco e sono la parte che si vede.
+
+---
+
+## 9. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le due voci nuove del 22/09 sono la §7 e la §8.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -488,14 +577,16 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3) | S3, S4 | da fare |
 | **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
 | **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
+| **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |
+| **§8** | Obiettivi da sbloccare | traguardi cumulativi dai dati che ci sono. Il percentile solo su tabelle pubbliche | — | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
 | | Voce | Perché è ferma | Si sblocca quando |
 |---|---|---|---|
-| **7.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
-| **7.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **7.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §7.3 |
+| **9.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
+| **9.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **9.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §9.3 |
 
 ### Le due voci ferme, per esteso
 

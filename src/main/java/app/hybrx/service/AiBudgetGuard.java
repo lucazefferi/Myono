@@ -88,7 +88,7 @@ public class AiBudgetGuard {
      * between them. Twenty concurrent requests all counted 24 of 25 and all recorded. Security
      * audit of September 2026, M-7. The lock is in-process, which matches the deployment this
      * application documents (one instance, DEPLOYMENT.md 12); a second instance would need the
-     * quota row the audit describes, and that is written in docs/BACKLOG.md.
+     * quota row the audit describes, and that is written in docs/FUTURE_IMPL.md.
      */
     private final Map<UUID, Object> athleteLocks = new ConcurrentHashMap<>();
 

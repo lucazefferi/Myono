@@ -19,6 +19,44 @@
     <!--/* Il foglio del trend carichi arriva qui dentro su richiesta: una volta sola per la pagina,
          invece di uno per esercizio. */-->
     <div id="trend-slot"></div>
+
+    <!--/*
+      ---------- il recupero, che parte da solo ----------
+
+      Chiesto cosi': *"farei partire un mini timer quando spunti la check, dopo 3/5 secondi, con
+      tempo di recupero segnato per quella riga - ovviamente puoi stoppare. Perche' altrimenti devo
+      vedere timer sopra, scomodo, o usare altro."* Il numero non si batte: il recupero e' gia'
+      scritto sulla riga, quindi la spunta sa gia' quanti secondi partono.
+
+      QUI E NON DENTRO AL TRACKER, ed e' la cosa che lo fa funzionare: spuntare una serie fa
+      rimpiazzare a HTMX la carta di quell'esercizio (`#session-exercise-<id>`), e un timer che
+      vivesse li' dentro si azzererebbe da solo alla spunta dopo - cioe' proprio quando serve. Fuori
+      da ogni bersaglio di scambio, come #trend-slot: la pagina lo rende una volta e resta.
+
+      SOPRA LA BARRA, che non si muove mai. La pillola e' fissa e si mette al di sopra; la barra
+      resta dov'e' - e' la regola scritta in CLAUDE.md, e il motivo per cui il timer non sta in cima
+      alla pagina: "altrimenti devo vedere timer sopra, scomodo".
+    */-->
+    <div class="rest-timer" data-rest-timer hidden
+         th:attr="data-rest-pattern=#{session.rest.set},
+                  data-rest-done=#{session.rest.done}">
+        <span class="rest-timer-ring" data-rest-ring aria-hidden="true"><span></span></span>
+        <span class="rest-timer-text">
+            <span class="rest-timer-eyebrow" data-rest-what
+                  th:text="#{session.rest.label}">Recupero</span>
+            <!--/* aria-live="off": un conto alla rovescia letto ad alta voce a ogni secondo e'
+                 inutilizzabile con uno screen reader. Il tempo si legge quando si tocca la
+                 pillola, non da solo. */-->
+            <span class="rest-timer-n" data-rest-left aria-live="off">1:30</span>
+        </span>
+        <span class="rest-timer-cmd">
+            <button class="btn btn-quiet" type="button" data-rest-add
+                    th:attr="aria-label=#{session.rest.more.long}"
+                    th:text="#{session.rest.more}">+30</button>
+            <button class="btn" type="button" data-rest-stop
+                    th:text="#{session.rest.stop}">Salta</button>
+        </span>
+    </div>
 </main>
 </body>
 </html>

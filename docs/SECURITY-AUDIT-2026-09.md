@@ -16,7 +16,7 @@ Condotto su `main` a `7048b5e`, con il working tree che conteneva una sola modif
 > vuole una dichiarazione scritta del fornitore — nel frattempo la riga di `docs/SPEC.md` è stata
 > corretta e dice che non è verificata; e il residuo di **M-7** per una seconda istanza, che vuole
 > una riga di quota nel database e non serve finché l'istanza è una. Entrambi in
-> `docs/BACKLOG.md` §4, con cosa fare e cosa succede se non si fa.
+> `docs/FUTURE_IMPL.md` §4, con cosa fare e cosa succede se non si fa.
 >
 > **M-9 va letto insieme alla sua nota**: la CVE resta aperta finché non si va a Spring AI 2.0.1
 > (cioè Spring Boot 4); quello che è chiuso è la sua raggiungibilità, perché ogni `@Tool` adesso

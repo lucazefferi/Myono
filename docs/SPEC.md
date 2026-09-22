@@ -487,6 +487,13 @@ informativo senza vendor lock-in.
   e la barra c'è **solo a seduta aperta**: su un allenamento finito il comando per eliminarlo torna
   in fondo alla carta. Sotto all'ultima carta c'è la riserva perché tutto si possa portare sopra la
   barra scorrendo.
+- **[v3.3] (2026-09-22) Il recupero parte da solo quando si spunta una serie.** Una pillola sopra i
+  due comandi della seduta, con l'anello che si svuota, la serie a cui appartiene e il tempo che
+  resta; `+30s` lo allunga, `Salta` la chiude, e alla fine dice «Vai» e se ne va da sola. **Il
+  numero è quello della riga** — il recupero di quella serie è già nella scheda — e dove la riga non
+  ne ha uno non parte niente. Quattro secondi di grazia prima di cominciare a scalare, perché fra la
+  spunta e il posare il bilanciere passa quel tanto. Vive **fuori da ogni bersaglio di scambio
+  HTMX**, o si azzererebbe da solo alla serie dopo.
 - **[v1.5] (2026-09-25) In fondo alla seduta si scrive al coach in una casella**, non in un
   collegamento: *"box di testo qua per far capire che è un posto di interazione con coach"*. È la
   stessa riga della home, la domanda arriva già scritta e nomina la scheda, e premendo la freccia
@@ -732,7 +739,7 @@ informativo senza vendor lock-in.
 > **mostrato e basta**, come i passi: tabella in Connessioni, casella sulla home, e nessun effetto
 > su coach, prontezza o carico — decisione aperta e non dimenticanza, da prendere sapendo che il
 > check-in giornaliero chiede già all'atleta quanto ha dormito, e che misurato e dichiarato sono due
-> risposte alla stessa domanda. Su iOS il lettore del sonno non c'è ancora (`docs/BACKLOG.md`).
+> risposte alla stessa domanda. Su iOS il lettore del sonno non c'è ancora (`docs/FUTURE_IMPL.md`).
 
 > **[v1.9] (2026-09-21)** Tre correzioni dopo la prima prova sul telefono. **La cancellazione è un
 > comando solo**: `DELETE /api/health/imports` toglie passi e allenamenti di entrambi i provider,
@@ -1463,7 +1470,7 @@ Interagisce solo con tool Java tipizzati.
   > a passare due volte lo stesso numero. Adesso ogni corsia ha la sua prenotazione
   > (`reserve`, `reservePhoto`, `reserveAdvice`) sotto un lock per atleta. Il lock è in-processo,
   > coerente con il deploy a istanza singola documentato in `DEPLOYMENT.md`; una seconda istanza
-  > richiede la riga di quota nel database, ed è in `docs/BACKLOG.md`.
+  > richiede la riga di quota nel database, ed è in `docs/FUTURE_IMPL.md`.
   > **[v1.5] (2026-09-25)** **Ogni completion è contata, compresa la lettura del testo libero
   > per estrarne note** (`SelfReportNotes`): era registrata come embedding, cioè fuori da ogni
   > tetto, dietro al check-up che non aveva limite — la sola chiamata a pagamento invisibile a
@@ -1555,7 +1562,7 @@ messaggio neutro e `correlationId` per il supporto.
 > (solo per le credenziali dei registry privati), e una contromisura non verificata scritta come se
 > lo fosse è peggio di una casella vuota. Audit di settembre 2026, B-11. La riga torna a dire che
 > c'è quando esisterà la dichiarazione scritta del fornitore da citare qui accanto: è in
-> `docs/BACKLOG.md`.
+> `docs/FUTURE_IMPL.md`.
 | A03 Injection | JPA/JdbcTemplate solo con bind parameter; AI senza accesso SQL; escaping Thymeleaf + sanitizer HTML |
 | A04 Insecure Design | Threat model §7.1; idempotenza import; rate limiting; cap costi AI |
 | A05 Security Misconfiguration | CSP severa; Actuator segregato; error page pulite |
@@ -2022,6 +2029,13 @@ modifica di dipendenza+config, non di codice.
 > sostituisce le discipline:** quelle dicono cosa allena e si leggono dal calendario, questa dice
 > come si considera, e arriva al coach come tono («their own words, never contradict it»). NULL
 > vuol dire che non l'ha detto, e il coach in quel caso non dice niente.
+
+> **[v3.3] (2026-09-22)** **Il recupero si cronometra da solo.** Spuntare una serie apre una
+> pillola fissa sopra «termina allenamento», con i secondi scritti su quella riga della scheda. Si
+> conta da un istante e non a scalare, quindi uno schermo bloccato non le fa perdere secondi. La
+> stima della durata della scheda, il confronto fra stimato ed effettivo e la riapertura di un
+> allenamento chiuso **non ci sono**: sono in `docs/FUTURE_IMPL.md` §7 con le tre cose da decidere
+> prima.
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
