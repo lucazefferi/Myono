@@ -686,65 +686,30 @@ e quando si decide che serve un motivo in più per aprire l'applicazione un gior
 
 ## 12. Il paragone sotto al tonnellaggio
 
-**Stato:** chiesto il 22/09, con la direzione tecnica già decisa. Non avviato.
+**Stato:** spunto del 22/09, non avviato. Il come si decide quando si fa.
 
-**Perché.** *«7.082 kg» non dice niente a nessuno finché non gli si mette accanto una cosa che si
-può immaginare.* Chiesto così: *«un piccolo commento sotto — "un piccolo aereo", "l'equivalente di
-un elefante adulto", cazzate del genere, anche divertenti»*. È la riga che fa venire voglia di
-mandare la cartolina a qualcuno, che è esattamente il motivo per cui la cartolina esiste.
+**L'idea.** «7.082 kg» non dice niente finché non gli si mette accanto una cosa che si può
+immaginare: *«un piccolo commento sotto — "un piccolo aereo", "l'equivalente di un elefante
+adulto", cazzate del genere, anche divertenti»*. Sotto al tonnellaggio, sulla cartolina.
 
-**La decisione tecnica è già presa, e va tenuta:** *«non farei fare ad AI, farei un set enorme
-predefinito — 500 frasi — in base al tonnellaggio ne pesca una. È un'interazione inutile.»* Ed è
-giusto per tre ragioni che vale la pena scrivere: una chiamata al modello per una battuta è una
-chiamata per atleta per allenamento su una cosa che non ha bisogno di sapere niente; una frase
-generata può uscire sbagliata o fuori tono proprio sulla schermata che l'atleta sta per pubblicare;
-e un elenco scritto una volta si legge, si corregge e si traduce, mentre una generata no.
+**La direzione decisa:** *«non farei fare ad AI, farei un set enorme predefinito — 500 frasi, o
+10k divise in fasce — in base al tonnellaggio ne pesca una»*. Un elenco scritto una volta (anche
+generato una volta e riletto, purché non a runtime): la frase si mostra sempre uguale e non costa
+niente. Una generata al momento cambierebbe a ogni riapertura e uscirebbe non verificata proprio
+sull'immagine che l'atleta sta per pubblicare.
 
-**Le cose da decidere prima.**
+**Le due cose da non sbagliare**, perché si scoprono tardi:
 
-- **La scelta deve essere stabile.** Lo stesso allenamento deve dare sempre la stessa frase: una
-  battuta che cambia riaprendo la carta si legge come un difetto. L'indice si prende dalla fascia di
-  tonnellaggio più un seme fisso dell'allenamento (il suo id), mai dal momento in cui si guarda.
-- **I paragoni devono essere veri.** Un elefante adulto sta sulle cinque o sei tonnellate, un
-  piccolo aereo sulle due o tre: se la frase dichiara un'equivalenza, il numero dietro deve
-  reggere, o è l'applicazione che dice una cosa falsa con una faccia simpatica. Serve una fascia per
-  frase, e la fascia va scritta accanto alla frase.
-- **Quante, e dove vive l'elenco.** *«500 era un esempio, possono essere anche 10k divise in
-  fasce.»* Tecnicamente è gratis: diecimila righe sono mezzo megabyte, lette una volta all'avvio o
-  tenute in una tabella e pescate con un indice — il costo a runtime è lo stesso di cento. **Il
-  numero che conta però non è il totale: è quante ce ne sono nella fascia in cui quell'atleta si
-  allena.** Chi fa sette tonnellate a seduta vede solo la fascia dei sette, quindi diecimila
-  distribuite su dieci fasce per lui sono mille — e mille battute sulla stessa fascia nessuno le
-  scrive bene. Con quattro allenamenti a settimana, trenta frasi per fascia si ripetono dopo due
-  mesi: è lì che va messa la misura, e si cresce solo se qualcuno se ne accorge.
+- **La scelta deve essere stabile** — stesso allenamento, stessa frase: l'indice dal tonnellaggio
+  più l'id dell'allenamento, mai dal momento in cui si guarda.
+- **I paragoni devono reggere**: un elefante adulto sta sulle cinque o sei tonnellate. Un'equivalenza
+  sbagliata è l'applicazione che dice una cosa falsa con la faccia simpatica. *(Un modo di averlo
+  giusto per costruzione: una tabella di oggetti con il loro peso, e la frase composta sul più
+  vicino — «sette pianoforti a coda». Da valutare allora, non adesso.)*
 
-  **E se l'elenco è grande lo scrive il modello UNA VOLTA, non a runtime.** Le due cose non si
-  contraddicono: *«non farei fare ad AI»* vale per il momento in cui la frase si mostra, che deve
-  essere deterministico e gratuito; generarne diecimila una volta sola, rileggerle e tenerle in un
-  file è un'altra attività — e la rilettura è il vero costo, perché una battuta debole in mezzo a
-  novecento si nota e fa sembrare generato tutto il resto.
+E niente paragoni con il peso di persone, né frasi che giudichino chi ha sollevato poco.
 
-  Non nei pacchetti dei messaggi, che gonfierebbero e finirebbero sotto i controlli sulle chiavi: un
-  file di risorse per lingua. E le frasi divertenti non si traducono — si riscrivono, perché una
-  battuta tradotta alla lettera non fa ridere in nessuna delle due lingue.
-- **Dove si vede.** Sotto al tonnellaggio: sulla cartolina di sicuro, sulla carta della home da
-  decidere — lì lo spazio è quello dei quattro riquadri, e una riga in più sotto uno solo di loro
-  rompe la griglia.
-
-**Un'alternativa alla forma, se le frasi a mano diventano troppe da rileggere:** una tabella di
-**oggetti con il loro peso vero** — `elefante adulto, 5400 kg`, `utilitaria, 950 kg`, `pianoforte a
-coda, 480 kg` — e la frase composta scegliendo l'oggetto più vicino, con il moltiplicatore dove
-serve («un elefante adulto e mezzo», «sette pianoforti a coda»). Duecento oggetti coprono da mezza
-tonnellata a trenta in modo continuo, **il numero è giusto per costruzione** invece che per
-controllo a mano, e si traduce oggetto per oggetto. Le frasi scritte restano per il colore, come
-strato sopra, invece di essere il meccanismo. Da decidere insieme all'altra: non è un'obiezione
-all'elenco, è un modo di non doverlo rileggere tutto.
-
-**Quello che NON va fatto:** paragoni con il peso di persone o animali domestici («tre volte tuo
-fratello»), e nessuna frase che giudichi chi ha sollevato poco. Il tonnellaggio di una seduta
-leggera è comunque una seduta fatta.
-
-**Se non si fa.** Il numero resta un numero: giusto, e muto.
+**Se non si fa.** Il numero resta giusto e muto.
 
 ---
 
