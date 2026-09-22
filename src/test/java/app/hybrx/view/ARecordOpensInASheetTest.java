@@ -31,6 +31,12 @@ import org.junit.jupiter.api.Test;
 class ARecordOpensInASheetTest {
 
     private static final Path PAGE = Path.of("src/main/resources/templates/history/records.html");
+    /** Le tre schermate del gruppo che sono fatte di tessere. Vedi {@link #theWholeGroupIsOneStyle}. */
+    private static final Path[] GROUP = {
+        Path.of("src/main/resources/templates/history/records.html"),
+        Path.of("src/main/resources/templates/history/races.html"),
+        Path.of("src/main/resources/templates/history/injuries.html"),
+    };
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path CHECKIN =
@@ -43,6 +49,40 @@ class ARecordOpensInASheetTest {
     /** I commenti via: spiegano perché una cosa NON c'è, e un `doesNotContain` li trova. */
     private static String withoutComments(String markup) {
         return markup.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    /**
+     * <i>«Tutte le sezioni sotto storico e record devono avere quello stile.»</i>
+     *
+     * <p>Tre delle quattro voci del gruppo sono elenchi di cose finite — record, gare e test,
+     * infortuni — e sono la stessa cosa vista tre volte: una tessera per riga, con il nome, la
+     * riga piccola sotto, un valore a destra e la X; toccarla apre il foglio dal basso.
+     *
+     * <p><b>La quarta non è qui, ed è voluto:</b> lo storico allenamenti ({@code session/list})
+     * porta le righe {@code .plan-card-*}, che sono il disegno da cui questa tessera è stata
+     * copiata — <i>«prendi spunto da questa»</i>, con quella riga cerchiata. E toccarne una apre
+     * l'allenamento, che è una pagina intera e non sta in un foglio.
+     */
+    @Test
+    @DisplayName("le tre schermate del gruppo sono fatte della stessa tessera e dello stesso foglio")
+    void theWholeGroupIsOneStyle() throws IOException {
+        for (Path page : GROUP) {
+            String markup = withoutComments(read(page));
+            assertThat(markup)
+                    .as("%s: l'elenco e la tessera", page.getFileName())
+                    .contains("class=\"record-list\"")
+                    .containsPattern("<li class=\"record-tile[^\"]*\"")
+                    .as("%s: il bersaglio e' la tessera, e la X e' fuori dal bottone che apre",
+                            page.getFileName())
+                    .contains("class=\"record-open\"")
+                    .contains("class=\"record-erase\"")
+                    .as("%s: il foglio e' quello del check-up, salva compreso", page.getFileName())
+                    .contains("checkin-dialog")
+                    .contains("checkin-save-row")
+                    .contains("data-sheet-open")
+                    .contains("data-sheet-close")
+                    .contains("data-sheet-save");
+        }
     }
 
     @Test

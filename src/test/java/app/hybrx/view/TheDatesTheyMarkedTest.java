@@ -434,13 +434,17 @@ class TheDatesTheyMarkedTest {
             context.setVariable("eventEditing", race.id());
             context.setVariable("today", TODAY);
         });
-        // La classe INTERA fra virgolette, e non il nome nudo: "event-edit" sta dentro a
-        // "week-next-event-edit", che e' la voce «Modifica» della riga - quindi un contains
-        // secco era verde anche senza modulo, e il controllo sull'assenza qui sotto era verde
-        // comunque. Preso in pieno scrivendo questo file, ed e' la trappola scritta in CLAUDE.md.
+        // Il nome DENTRO all'attributo, con un confine che conta il trattino: "event-edit" sta in
+        // "week-next-event-edit", che e' la voce «Modifica» della riga - quindi un contains secco
+        // era verde anche senza modulo. Preso in pieno scrivendo questo file, ed e' la trappola
+        // scritta in CLAUDE.md. L'attributo intero fra virgolette la chiudeva, ma va rosso il
+        // giorno che la piega prende una seconda classe - ed e' successo. E `\b` non basta: fra il
+        // trattino e la "e" un confine di parola c'e', quindi \bevent-edit\b si accende dentro a
+        // week-next-event-edit esattamente come il contains secco. Il confine giusto e' "niente
+        // che faccia parte di un nome di classe", trattino compreso.
         assertThat(conCorrezione)
                 .as("il modulo c'e', ed e' aperto sulla gara che si sta correggendo")
-                .contains("class=\"event-edit\"")
+                .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
                 .contains("data-event-form")
                 .contains("type=\"date\"");
 
@@ -453,7 +457,10 @@ class TheDatesTheyMarkedTest {
         assertThat(senza)
                 .as("e senza nessuna riga da correggere non c'e': e' la condizione a decidere,"
                         + " che sullo stesso tag del th:replace non deciderebbe niente")
-                .doesNotContain("class=\"event-edit\"")
+                // Lo stesso confine di parola del controllo qui sopra, e qui pesa il doppio: un
+                // controllo di ASSENZA scritto sull'attributo intero sarebbe verde il giorno che
+                // la piega prende una seconda classe - cioe' verde su un difetto.
+                .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
                 .doesNotContain("data-event-form");
     }
 
@@ -547,7 +554,9 @@ class TheDatesTheyMarkedTest {
             context.setVariable("eventEditing", passata.id());
             context.setVariable("today", TODAY);
         });
-        assertThat(conCorrezione).contains("class=\"event-edit\"").contains("data-event-form");
+        assertThat(conCorrezione)
+                .containsPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])")
+                .contains("data-event-form");
     }
 
     /**

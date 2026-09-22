@@ -1972,6 +1972,16 @@ modifica di dipendenza+config, non di codice.
 > **inserimento o modifica** — `athlete_records.updated_at` è la colonna nuova (V103), e non va
 > confusa con `achieved_on`, che è il giorno della prestazione e resta un campo del foglio.
 
+> **[v2.7] (2026-09-22)** **Le tre schermate «storico» sono lo stesso pezzo.** Gare e test,
+> record personali e storico infortuni sono elenchi di tessere identiche — nome, riga piccola
+> sotto, un valore a destra, la X — e ognuna apre dal basso il foglio del check-up con i propri
+> campi e il salva in fondo. Lo storico allenamenti resta com'era: le sue righe sono il disegno da
+> cui la tessera viene, e toccarne una apre una pagina. Sulle gare la riga `week-strip :: eventRow`
+> non si usa più (è il riquadro che annuncia ciò che arriva, non uno storico); i campi del
+> risultato sono un frammento solo, `athlete-events :: resultFields`, usato dalla piega della riga
+> e dal foglio. `GET /storico/infortuni` non prende più `correggi`: ogni tessera porta il proprio
+> foglio.
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno

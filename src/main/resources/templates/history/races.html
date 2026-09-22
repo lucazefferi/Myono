@@ -6,9 +6,14 @@
   programma, che e' dove si guarda cosa c'e' davanti: uno storico che mostra anche il futuro non e'
   uno storico.
 
-  LA RIGA E' LA STESSA di quella sulla pagina delle gare - lo stesso frammento - e si porta dietro
-  il modulo che corregge la data e quello che registra il risultato. "Il box deve essere identico",
-  ed e' identico perche' e' lo stesso.
+  LA TESSERA E' QUELLA DEI RECORD: nome, sotto il tipo e il giorno, a destra il tempo, la X in
+  fondo - e toccandola si apre dal basso il foglio, con dentro il risultato da scrivere o da
+  correggere. *"Tutte le sezioni sotto storico e record devono avere quello stile."*
+
+  QUI LA RIGA DELLE GARE NON C'E' PIU', ed e' voluto: quella (`week-strip :: eventRow`) e' il
+  riquadro con cui la home e il programma dicono COSA ARRIVA - occhiello, quanto manca, la piega
+  che corregge - e su uno storico "fra 23 giorni" non ha niente da dire. I campi del risultato
+  invece sono gli stessi, per frammento: `athlete-events :: resultFields`.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -27,14 +32,116 @@
     </div>
 
     <div class="card" th:if="${!#lists.isEmpty(races)}">
-        <!--/* Il cartellino "gara" o "test" e' l'occhiello della riga, non una scritta in piu'
-             sopra di essa: la riga ne ha gia' uno - "IN CALENDARIO" - che qui non direbbe niente,
-             perche' su questa pagina sono tutte passate e sono tutte in calendario. Stessa
-             posizione, stesso corpo, stesso colore; cambia la parola, che e' l'unica cosa che qui
-             serve sapere a colpo d'occhio. */-->
-        <th:block th:each="race : ${races}">
-            <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'storico')}"></th:block>
-        </th:block>
+        <ul class="record-list">
+            <li class="record-tile" th:each="race, st : ${races}"
+                th:with="foglio='race-' + ${st.index},
+                         done=${results != null} ? ${results.get(race.id())} : null">
+
+                <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
+                    <span class="record-head">
+                        <span class="record-what" th:text="${race.title()}">Mezza di Verona</span>
+                        <!--/* Che cos'era e quando: su questa pagina sono tutte passate e tutte in
+                             calendario, quindi "IN CALENDARIO" non distinguerebbe niente, mentre
+                             "GARA" e "TEST" sono le due cose che l'elenco mescola. Chiesto cosi':
+                             "tag sopra gara o test in piccolo". */-->
+                        <span class="record-sub">
+                            <span th:if="${race.kind() != null}"
+                                  th:text="#{'event.kind.' + ${race.kind().messageSuffix()}}
+                                           + ' · '">Gara · </span>
+                            <span th:text="${race.dayLabel(#locale)}">1 SET 2026</span>
+                        </span>
+                    </span>
+
+                    <!--/* Il risultato dove sugli altri storici sta il numero, perche' e' il
+                         numero: *"storico gare deve mostrare risultato"*. Il tempo quando c'e', se
+                         no la distanza - su un test di soli chilometri il tempo puo' non esserci -
+                         e dove non c'e' niente lo dice, che e' la meta' *"o permettermi di
+                         inserirlo"*: la tessera si tocca e il foglio e' li'. */-->
+                    <th:block th:if="${done != null and done.saysAnything()}">
+                        <span class="record-time" th:if="${done.durationAsWritten() != null}"
+                              th:text="${done.durationAsWritten()}">1:42:07</span>
+                        <span class="record-time" th:unless="${done.durationAsWritten() != null}"
+                              th:text="${done.distanceKm() != null}
+                                       ? ${done.distanceAsWritten()} + ' km' : ''">21,1 km</span>
+                    </th:block>
+                    <span class="record-state" th:unless="${done != null and done.saysAnything()}"
+                          th:text="#{races.noResult}">no time yet</span>
+                </button>
+
+                <!--/* Chiede prima, come ogni comando che cancella qualcosa, e con le parole
+                     dell'azione: il dialogo dell'applicazione e' uno solo e le prende dal bottone
+                     premuto. Una data tolta per sbaglio si riscrive a mano, ma la si riscrive dopo
+                     essersene accorti - e di una riga sparita da un elenco ci si accorge tardi. */-->
+                <form class="record-erase" method="post"
+                      th:action="@{'/events/' + ${race.id()} + '/delete'}">
+                    <input type="hidden" name="from" value="storico">
+                    <button class="orb-x" type="submit"
+                            th:attr="data-confirm=#{event.drop.confirm(${race.title()})},
+                                     data-confirm-yes=#{event.drop.confirm.yes},
+                                     data-confirm-no=#{event.drop.confirm.no},
+                                     aria-label=#{event.remove}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
+                </form>
+
+                <!--/*
+                  Il foglio: com'e' andata, e - piegata sotto - la gara stessa.
+
+                  DUE MODULI FRATELLI e non annidati: un <form> dentro a un altro <form> il browser
+                  lo butta via, e quello che ci sta dentro finisce attaccato a quello che resta.
+                  Sono anche due domande diverse - il risultato si scrive spesso, la data si
+                  corregge quasi mai - quindi una e' aperta e l'altra e' una piega.
+
+                  IL SALVA IN FONDO manda il modulo del risultato PER ATTRIBUTO, dalla barra ferma
+                  del check-up: e' fuori dal modulo perche' la barra sta sotto al corpo che scorre,
+                  ed e' la stessa forma con cui "Aggiorna la scheda" manda il suo.
+                */-->
+                <dialog class="checkin-dialog" th:id="${foglio}"
+                        th:attr="aria-label=${race.title()}">
+                    <div class="checkin-form">
+                        <header class="checkin-dialog-head">
+                            <div>
+                                <p class="eyebrow" th:if="${race.kind() != null}"
+                                   th:text="#{'event.kind.' + ${race.kind().messageSuffix()}}">Gara</p>
+                                <h2 th:text="${race.title()}">Mezza di Verona</h2>
+                            </div>
+                            <button class="orb-x" type="button" data-sheet-close
+                                    th:attr="aria-label=#{records.edit.close}">
+                                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                            </button>
+                        </header>
+
+                        <div class="record-sheet-body">
+                            <form th:id="${foglio} + '-res'" method="post"
+                                  class="manual-entry-form"
+                                  th:action="@{'/events/' + ${race.id()} + '/result'}"
+                                  data-result-form>
+                                <!--/* Da quale pagina si sta scrivendo: si torna qui. Un valore
+                                     noto e non un indirizzo - il server traduce - perche' un
+                                     indirizzo che arriva dal modulo e' un redirect aperto. */-->
+                                <input type="hidden" name="from" value="storico">
+                                <th:block th:replace="~{fragments/athlete-events :: resultFields(
+                                        ${race}, ${done})}"></th:block>
+                            </form>
+
+                            <th:block th:replace="~{fragments/athlete-events :: eventEdit(
+                                    ${race}, 'storico')}"></th:block>
+                        </div>
+
+                        <div class="checkin-save-row">
+                            <button class="btn btn-primary checkin-submit" type="submit"
+                                    th:attr="form=${foglio} + '-res',
+                                             data-saving-label=#{records.saving}"
+                                    data-sheet-save>
+                                <span data-sheet-save-label
+                                      th:text="#{result.submit}">Save how it went</span>
+                                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                            </button>
+                        </div>
+                    </div>
+                </dialog>
+            </li>
+        </ul>
     </div>
 
     <!--/* Vuoto: dice cosa fare, e la cosa da fare e' il riquadro qui sotto, che si apre da se'. */-->

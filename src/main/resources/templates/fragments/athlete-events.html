@@ -236,10 +236,19 @@
   Si apre da se' quando si arriva dalla riga da correggere: "anche toccando dal calendario del
   mese deve aprirmi un form per modificare o cancellare un evento".
 */-->
-<details th:fragment="eventEdit(event, from)" class="event-edit"
+<!--/* La piega con dentro la gara: giorno, tipo, disciplina, nome, nota.
+
+     `card-fold` e il segno della piega perche' adesso si vede anche CHIUSA. Sulla riga delle gare
+     ci arriva gia' aperta - la apre "Modifica", ed e' l'unico modo in cui ci si arriva - ma nel
+     foglio dello storico e' il secondo dei due moduli, quello che si tocca di rado, e una piega
+     chiusa senza il segno di tutte le altre e' un triangolino di sistema in mezzo alle nostre. */-->
+<details th:fragment="eventEdit(event, from)" class="event-edit card-fold"
          th:attr="open=${eventEditing != null and eventEditing.toString() == event.id().toString()}
                   ? 'open' : null">
-                    <summary th:text="#{event.edit}">Change</summary>
+                    <summary>
+                        <span th:text="#{event.edit}">Change</span>
+                        <span class="session-detail-mark" aria-hidden="true"></span>
+                    </summary>
 
                     <form th:action="@{'/events/' + ${event.id()}}" method="post"
                           class="manual-entry-form" data-event-form
@@ -360,51 +369,68 @@
              che arriva dal modulo e' un redirect aperto. */-->
         <input type="hidden" name="from" th:value="${from}">
 
-        <!--/* Il tempo in tre caselle: "in tutte le sezioni in cui va inserito un tempo deve
-             essere h:m:s". Era una casella sola, e una casella sola non ha un formato da
-             indovinare solo per chi lo conosce: "42:07" e "1:42" sono due cose diverse a seconda
-             di come le si legge, e chi le scrive non sa quale delle due il server capira'. E
-             questo modulo si compila la sera di una gara - chi viene respinto non riprova. */-->
-        <label th:for="'res-h-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
-        <div class="record-hms">
-            <input name="hours" type="number" min="0" max="24" inputmode="numeric"
-                   th:id="'res-h-' + ${event.id()}"
-                   th:value="${result != null} ? ${result.hours()} : null"
-                   th:attr="aria-label=#{records.field.hours}">
-            <span aria-hidden="true">h</span>
-            <input name="minutes" type="number" min="0" max="59" inputmode="numeric"
-                   th:value="${result != null} ? ${result.minutes()} : null"
-                   th:attr="aria-label=#{records.field.minutes}">
-            <span aria-hidden="true">m</span>
-            <input name="seconds" type="number" min="0" max="59" inputmode="numeric"
-                   th:value="${result != null} ? ${result.seconds()} : null"
-                   th:attr="aria-label=#{records.field.seconds}">
-            <span aria-hidden="true">s</span>
-        </div>
-
-        <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
-        <input type="text" name="distanceKm" maxlength="7" inputmode="decimal"
-               th:id="'res-km-' + ${event.id()}"
-               th:value="${result != null} ? ${result.distanceAsWritten()} : null">
-
-        <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
-        <input type="text" name="heartRate" maxlength="3" inputmode="numeric"
-               th:id="'res-hr-' + ${event.id()}"
-               th:value="${result != null} ? ${result.averageHeartRate()} : null">
-
-        <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. */-->
-        <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
-            <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
-            <input type="text" name="elevation" maxlength="6" inputmode="numeric"
-                   th:id="'res-up-' + ${event.id()}"
-                   th:value="${result != null} ? ${result.elevationAsWritten()} : null">
+        <th:block th:replace="~{fragments/athlete-events :: resultFields(${event}, ${result})}">
         </th:block>
-
-        <div th:replace="~{fragments/your-take :: take(
-                'note', ${result != null} ? ${result.note()} : null, 1000,
-                'res-note-' + ${event.id()})}">Your take.</div>
 
         <button class="btn btn-primary mt-24" type="submit"
                 th:text="#{result.submit}">Save how it went</button>
     </form>
 </details>
+
+<!--/*
+  ---------- i campi del risultato, una volta sola ----------
+
+  Li chiedono in due posti: la piega "com'e' andata?" sulla riga di una gara (qui sopra), e il
+  foglio che si apre dal basso sullo storico. Sono la stessa domanda, quindi sono lo stesso markup:
+  una seconda copia diverge alla prima aggiunta, e la prima aggiunta e' gia' successa una volta -
+  il tempo in tre caselle era arrivato solo in uno dei due moduli.
+
+  Senza <form> e senza bottone: chi li usa decide dove manda e dove sta il salva. Il modulo del
+  foglio ha il suo in fondo, nella barra ferma del check-up.
+*/-->
+<th:block th:fragment="resultFields(event, result)">
+<!--/* Il tempo in tre caselle: "in tutte le sezioni in cui va inserito un tempo deve
+         essere h:m:s". Era una casella sola, e una casella sola non ha un formato da
+         indovinare solo per chi lo conosce: "42:07" e "1:42" sono due cose diverse a seconda
+         di come le si legge, e chi le scrive non sa quale delle due il server capira'. E
+         questo modulo si compila la sera di una gara - chi viene respinto non riprova. */-->
+    <label th:for="'res-h-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
+    <div class="record-hms">
+        <input name="hours" type="number" min="0" max="24" inputmode="numeric"
+               th:id="'res-h-' + ${event.id()}"
+               th:value="${result != null} ? ${result.hours()} : null"
+               th:attr="aria-label=#{records.field.hours}">
+        <span aria-hidden="true">h</span>
+        <input name="minutes" type="number" min="0" max="59" inputmode="numeric"
+               th:value="${result != null} ? ${result.minutes()} : null"
+               th:attr="aria-label=#{records.field.minutes}">
+        <span aria-hidden="true">m</span>
+        <input name="seconds" type="number" min="0" max="59" inputmode="numeric"
+               th:value="${result != null} ? ${result.seconds()} : null"
+               th:attr="aria-label=#{records.field.seconds}">
+        <span aria-hidden="true">s</span>
+    </div>
+
+    <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
+    <input type="text" name="distanceKm" maxlength="7" inputmode="decimal"
+           th:id="'res-km-' + ${event.id()}"
+           th:value="${result != null} ? ${result.distanceAsWritten()} : null">
+
+    <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
+    <input type="text" name="heartRate" maxlength="3" inputmode="numeric"
+           th:id="'res-hr-' + ${event.id()}"
+           th:value="${result != null} ? ${result.averageHeartRate()} : null">
+
+    <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. */-->
+    <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
+        <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
+        <input type="text" name="elevation" maxlength="6" inputmode="numeric"
+               th:id="'res-up-' + ${event.id()}"
+               th:value="${result != null} ? ${result.elevationAsWritten()} : null">
+    </th:block>
+
+    <div th:replace="~{fragments/your-take :: take(
+            'note', ${result != null} ? ${result.note()} : null, 1000,
+            'res-note-' + ${event.id()})}">Your take.</div>
+</th:block>
+

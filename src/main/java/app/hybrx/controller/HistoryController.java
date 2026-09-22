@@ -160,11 +160,8 @@ public class HistoryController {
     // ------------------------------------------------------------- gli infortuni
 
     @GetMapping("/storico/infortuni")
-    public String injuries(@RequestParam(required = false) UUID correggi, Model model) {
+    public String injuries(Model model) {
         model.addAttribute("injuries", history.injuries(currentUser.get().id()));
-        // Quale riga apre il proprio modulo: e' la penna che l'ha detto. Un id che non e' di
-        // questo atleta non apre niente, perche' nessuna riga porta quell'id.
-        model.addAttribute("editing", correggi);
         return "history/injuries";
     }
 

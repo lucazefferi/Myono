@@ -2,6 +2,11 @@
 <!--
   Lo storico degli infortuni: cosa, da quando, e da quando e' passato.
 
+  LA STESSA TESSERA DEI RECORD, perche' e' la stessa cosa: una voce di uno storico. Nome su una
+  riga, la data sotto a sinistra, lo stato a destra, la X in fondo - e toccandola si apre dal basso
+  il foglio del check-up, con dentro quello che si puo' cambiare. *"Tutte le sezioni sotto storico e
+  record devono avere quello stile."*
+
   RISOLTO E' UNA DATA E NON UNA SPUNTA. La spunta direbbe "adesso sta bene" e perderebbe QUANDO e'
   guarito, che e' esattamente il numero che serve per sapere quanto e' durato e quanto tempo e'
   passato da allora. La spunta si vede lo stesso - e' quello che si preme - ma cio' che si scrive e'
@@ -28,61 +33,42 @@
     </div>
 
     <div class="card" th:if="${!#lists.isEmpty(injuries)}">
-        <!--/* La colonna dei comandi e' riservata a tutta la lista: qui ogni riga ce li ha, ma la
-             regola e' la stessa dei record e vale la pena che sia la stessa classe. */-->
         <ul class="record-list">
-            <!--/* La stessa riga dei record - stessa lista, stesso filo fra una e l'altra, stessi
-                 due comandi nell'angolo - perche' e' la stessa cosa: una voce di uno storico. */-->
-            <li class="record injury" th:each="hurt : ${injuries}"
-                th:classappend="${hurt.isResolved()} ? 'injury-healed' : ''">
+            <li class="record-tile injury" th:each="hurt, st : ${injuries}"
+                th:classappend="${hurt.isResolved()} ? 'injury-healed' : ''"
+                th:with="foglio='inj-' + ${st.index}">
 
-                <span class="record-what injury-name" th:text="${hurt.getName()}">Soleo destro</span>
-
-                <span class="record-when">
-                    <span th:text="${T(app.hybrx.dto.Days).label(hurt.getStartedOn(), #locale)}">4 MAG 2026</span>
-                    <span class="record-declared" th:if="${hurt.isResolved()}"
-                          th:text="#{injuries.healedOn(${T(app.hybrx.dto.Days)
-                                    .label(hurt.getResolvedOn(), #locale)})}">healed 20 MAG</span>
-                    <span class="record-declared injury-open" th:unless="${hurt.isResolved()}"
+                <!--/* Il bersaglio e' la tessera intera, come sui record: un'icona da venti pixel
+                     e' il modo di mancare il comando. */-->
+                <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
+                    <span class="record-head">
+                        <span class="record-what injury-name"
+                              th:text="${hurt.getName()}">Soleo destro</span>
+                        <span class="record-sub"
+                              th:text="#{injuries.since(${T(app.hybrx.dto.Days)
+                                        .label(hurt.getStartedOn(), #locale)})}">da 4 MAG 2026</span>
+                    </span>
+                    <!--/* Lo stato dove sugli altri storici sta il numero: e' l'unica cosa che
+                         questa riga ha da dire in elenco, ed e' quella che il coach guarda. Su una
+                         riga sola, come tutto il resto della tessera: la data della guarigione sta
+                         nel foglio, dove c'e' anche il campo che la corregge. */-->
+                    <span class="record-state injury-open" th:unless="${hurt.isResolved()}"
                           th:text="#{injuries.stillOpen}">still open</span>
-                </span>
+                    <span class="record-state" th:if="${hurt.isResolved()}"
+                          th:text="#{injuries.healed}">healed</span>
+                </button>
+
+                <form class="record-erase" method="post"
+                      th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/delete'}">
+                    <button class="orb-x" type="submit"
+                            th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
+                                     aria-label=#{injuries.drop}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
+                </form>
 
                 <!--/*
-                  I DUE COMANDI, GLI STESSI DI OGNI ALTRA RIGA.
-
-                  Qui c'era la parola "RISOLTO" con una freccina: *"quel risolto scritto li' non ha
-                  senso"*, ed e' giusto - su un infortunio ancora aperto quella parola si legge come
-                  un'affermazione, cioe' dice il contrario di quello che e'. Un comando si chiama
-                  come il gesto o si disegna; questo si disegna, con la penna che apre il modulo e
-                  la X che toglie la riga, come dappertutto.
-                */-->
-                <div class="record-tools">
-                    <a class="orb-x"
-                       th:href="@{/storico/infortuni(correggi=${hurt.getId()})}
-                                + '#i-' + ${hurt.getId()}"
-                       th:attr="aria-label=#{injuries.edit}">
-                        <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-                    </a>
-
-                    <form class="record-drop" method="post"
-                          th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/delete'}">
-                        <button class="orb-x" type="submit"
-                                th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
-                                         aria-label=#{injuries.drop}">
-                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                        </button>
-                    </form>
-                </div>
-
-                <p class="injury-note muted" th:if="${hurt.getNote() != null}"
-                   th:text="${hurt.getNote()}">Note.</p>
-
-                <!--/*
-                  Il modulo, a tutta riga e solo sulla riga che lo ha chiesto.
-
-                  RISOLTO E' UNA DATA. La spunta direbbe "adesso sta bene" e perderebbe QUANDO e'
-                  guarito, che e' il numero da cui si ricava quanto e' durato. Senza data si mette
-                  oggi - il giorno dell'atleta, non quello del server.
+                  Il foglio: la nota, la data della guarigione e i due gesti.
 
                   DUE BOTTONI E UN MODULO SOLO: "segna risolto" manda anche il parametro che lo
                   dice, "e' ancora aperto" manda solo la data e quindi lo toglie. Ed e' la seconda
@@ -90,36 +76,89 @@
                   passato e' un errore normale, e un'applicazione che non lo lascia disfare
                   costringe a cancellare e riscrivere tutto.
                 */-->
-                <div class="record-edit-open" th:id="'i-' + ${hurt.getId()}"
-                     th:if="${editing != null
-                             and editing.toString() == hurt.getId().toString()}">
-                    <form class="manual-entry-form injury-resolve" method="post"
+                <dialog class="checkin-dialog" th:id="${foglio}"
+                        th:attr="aria-label=${hurt.getName()}">
+                    <form class="injury-resolve checkin-form" method="post"
                           th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/resolved'}">
-                        <label th:for="'i-d-' + ${hurt.getId()}"
-                               th:text="#{injuries.field.resolvedOn}">Healed on</label>
-                        <input type="date" name="resolvedOn" th:id="'i-d-' + ${hurt.getId()}"
-                               th:value="${hurt.getResolvedOn()}">
+                        <header class="checkin-dialog-head">
+                            <div>
+                                <p class="eyebrow" th:text="#{injuries.page.title}">Injuries</p>
+                                <h2 th:text="${hurt.getName()}">Soleo destro</h2>
+                            </div>
+                            <button class="orb-x" type="button" data-sheet-close
+                                    th:attr="aria-label=#{records.edit.close}">
+                                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                            </button>
+                        </header>
 
-                        <button class="btn btn-primary" type="submit" name="resolved" value="on"
-                                th:text="#{injuries.resolve}">Mark it resolved</button>
-                        <button class="link-button" type="submit" th:if="${hurt.isResolved()}"
-                                th:text="#{injuries.reopen}">Still open</button>
+                        <div class="record-sheet-body">
+                            <label th:for="${foglio} + '-d'"
+                                   th:text="#{injuries.field.resolvedOn}">Healed on</label>
+                            <input type="date" name="resolvedOn" th:id="${foglio} + '-d'"
+                                   th:value="${hurt.getResolvedOn()}">
+
+                            <p class="record-note">
+                                <span th:text="#{injuries.since(${T(app.hybrx.dto.Days)
+                                               .label(hurt.getStartedOn(), #locale)})}">da 4 MAG</span>
+                                <span class="record-declared injury-open"
+                                      th:unless="${hurt.isResolved()}"
+                                      th:text="#{injuries.stillOpen}">still open</span>
+                                <span class="record-declared" th:if="${hurt.isResolved()}"
+                                      th:text="#{injuries.healedOn(${T(app.hybrx.dto.Days)
+                                                .label(hurt.getResolvedOn(), #locale)})}">healed</span>
+                            </p>
+
+                            <!--/* Quello che l'atleta aveva scritto: e' una frase, e qui c'e' lo
+                                 spazio per leggerla intera - in elenco stava su due righe e faceva
+                                 una tessera piu' alta delle altre. */-->
+                            <p class="injury-note muted" th:if="${hurt.getNote() != null}"
+                               th:text="${hurt.getNote()}">Note.</p>
+                        </div>
+
+                        <div class="checkin-save-row">
+                            <button class="btn btn-primary checkin-submit" type="submit"
+                                    name="resolved" value="on" data-sheet-save
+                                    th:attr="data-saving-label=#{records.saving}">
+                                <span data-sheet-save-label
+                                      th:text="#{injuries.resolve}">Mark it resolved</span>
+                                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                            </button>
+                            <button class="link-button" type="submit" th:if="${hurt.isResolved()}"
+                                    th:text="#{injuries.reopen}">Still open</button>
+                        </div>
                     </form>
-                </div>
+                </dialog>
             </li>
         </ul>
     </div>
 
-    <details class="card manual-entry" th:attr="open=${#lists.isEmpty(injuries)} ? 'open' : null">
-        <summary class="manual-entry-open">
+    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. */-->
+    <div class="card manual-entry">
+        <button class="manual-entry-open" type="button" data-sheet-open="inj-add">
             <span class="manual-entry-plus" aria-hidden="true">+</span>
             <span th:text="#{injuries.add.open}">Add an injury</span>
-        </summary>
-        <div class="manual-entry-body">
-            <p class="manual-entry-hint" th:text="#{injuries.add.hint}">
-                The coach takes it into account while it is open.
-            </p>
-            <form th:action="@{/storico/infortuni}" method="post" class="manual-entry-form">
+        </button>
+    </div>
+
+    <dialog class="checkin-dialog" id="inj-add" th:attr="aria-label=#{injuries.add.open}">
+        <form th:action="@{/storico/infortuni}" method="post"
+              class="manual-entry-form checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{injuries.page.title}">Injuries</p>
+                    <h2 th:text="#{injuries.add.open}">Add an injury</h2>
+                </div>
+                <button class="orb-x" type="button" data-sheet-close
+                        th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+
+            <div class="record-sheet-body">
+                <p class="manual-entry-hint" th:text="#{injuries.add.hint}">
+                    The coach takes it into account while it is open.
+                </p>
+
                 <label for="inj-name" th:text="#{injuries.field.name}">What</label>
                 <input id="inj-name" name="name" type="text" maxlength="120" required
                        autocomplete="off" th:attr="placeholder=#{injuries.field.name.hint}">
@@ -129,12 +168,21 @@
 
                 <label for="inj-note" th:text="#{injuries.field.note}">Anything to add?</label>
                 <textarea id="inj-note" name="note" rows="2" maxlength="1000"></textarea>
+            </div>
 
-                <button class="btn btn-primary" type="submit"
-                        th:text="#{injuries.add.submit}">Save it</button>
-            </form>
-        </div>
-    </details>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{injuries.add.submit}">Save it</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* Vuoto: la cosa da fare e' il riquadro qui sopra, che apre il foglio. */-->
+    <p class="card muted" th:if="${#lists.isEmpty(injuries)}"
+       th:text="#{injuries.empty}">Nothing here yet.</p>
 </main>
 </body>
 </html>

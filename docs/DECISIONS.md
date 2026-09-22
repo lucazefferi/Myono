@@ -15062,3 +15062,64 @@ scriverne uno, correggerne uno, toglierne uno — tornano tutte a `?aperta=<area
 
 L'area arriva da un campo nascosto, cioè da fuori: non viene interpolata in niente e passa da
 `RecordArea.from(...)`, quindi solo ciò che è davvero un'area riapre qualcosa.
+
+---
+
+## 2026-09-22 — Lo stesso storico tre volte: una tessera, un foglio, una X
+
+*«Tutte le sezioni sotto storico e record devono avere quello stile.»*
+
+Tre delle quattro voci del gruppo sono la stessa cosa vista tre volte — una riga per qualcosa che
+è già successo — e da oggi sono fatte dello stesso pezzo: tessera con il nome su una riga, la riga
+piccola sotto a sinistra, un valore a destra, la X in fondo; toccandola si apre dal basso il foglio
+del check-up con quello che si può cambiare e il salva in fondo, «Salvataggio…» e spunta compresi.
+`ARecordOpensInASheetTest.theWholeGroupIsOneStyle` legge tutte e tre e tiene il pavimento: una
+schermata che torna a essere un elenco di righe va rossa.
+
+**Cosa sta nella colonna di destra, quando la riga non ha un numero.** Sui record è il carico o il
+tempo. Su un infortunio è lo stato — «ANCORA APERTO» nel colore dell'avviso, «GUARITO» in grigio —
+perché è l'unica cosa che quella riga ha da dire in elenco ed è quella che il coach guarda. Su una
+gara è il tempo, e dove non c'è ancora è scritto **«SENZA TEMPO»** invece di lasciare la colonna
+vuota: *«storico gare deve mostrare risultato — o permettermi di inserirlo»*, e dirlo è metà del
+permetterlo. Una colonna vuota accanto a una colonna di numeri non si legge come «manca», si legge
+come un difetto di allineamento.
+
+**La quarta voce non è cambiata, ed è voluto.** Lo storico allenamenti porta già le righe
+`.plan-card-*`: sono il disegno da cui questa tessera è stata copiata — *«prendi spunto da questa»*,
+con quella riga cerchiata — e toccarne una apre l'allenamento, che è una pagina intera e non sta in
+un foglio.
+
+### Le gare perdono la riga che le annunciava
+
+`week-strip :: eventRow` è il riquadro con cui la home e il programma dicono **cosa arriva**:
+occhiello, quanto manca, la piega che corregge, la piega del risultato. Su uno storico «fra 23
+giorni» non ha niente da dire, e infatti quella riga aveva già un'eccezione scritta dentro — se la
+pagina è lo storico, l'occhiello dice «GARA» invece di «IN CALENDARIO». L'eccezione se n'è andata
+con l'uso: un ramo che nessuno percorre è un ramo che il giorno che si rompe non se ne accorge
+nessuno.
+
+Quello che **non** si è duplicato sono i campi del risultato: `athlete-events :: resultFields` è
+nuovo e li tiene una volta sola, letti dalla piega «com'è andata?» della riga e dal foglio dello
+storico. Erano già divergiuti una volta — il tempo in tre caselle era arrivato in uno solo dei due
+moduli.
+
+**Due moduli fratelli dentro allo stesso foglio**, e non annidati: il risultato aperto, e sotto una
+piega la gara stessa (giorno, tipo, disciplina, nome). Un `<form>` dentro a un altro il browser lo
+butta via e quello che ci stava dentro finisce attaccato a quello che resta — è la trappola già
+pagata con «rimuovi esercizio» che salvava l'esercizio. Il salva in fondo manda il modulo del
+risultato **per attributo** (`form="…"`), perché la barra ferma sta sotto al corpo che scorre: è la
+stessa forma con cui «Aggiorna la scheda» manda il suo, e lo script adesso cerca il bottone anche
+lì — prima lo cercava solo dentro al modulo.
+
+E cerca **quale** bottone è stato premuto (`event.submitter`): nel foglio di un infortunio ce ne
+sono due — «Segna risolto» e «No, è ancora aperto» — e far dire «Salvataggio…» a quello che non è
+stato toccato è peggio che non dire niente.
+
+### Un controllo di assenza che il trattino apriva
+
+Rendendo verde la suite ne è uscito uno vecchio: `doesNotContain("class=\"event-edit\"")`, che con
+la piega passata a due classi sarebbe stato verde **su un difetto**. La correzione ovvia —
+`\bevent-edit\b` — non basta: fra il trattino e la «e» un confine di parola c'è, quindi quel
+pattern si accende dentro a `week-next-event-edit` esattamente come il `contains` secco che il
+commento sopra diceva di aver già corretto una volta. Il confine giusto è «niente che faccia parte
+di un nome di classe», trattino compreso: `(?<![-\w])event-edit(?![-\w])`.

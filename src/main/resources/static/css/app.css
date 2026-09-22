@@ -13414,6 +13414,23 @@ h3.session-exercise-name {
 */
 .event-edit, .result-entry { position: relative; z-index: 2; }
 .event-edit { grid-area: 2 / 4; justify-self: end; }
+/* Dentro al foglio di una gara non c'e' nessuna griglia da occupare: e' il secondo modulo, sotto al
+   primo, a tutta larghezza e con un filo sopra che dice dove finisce il risultato e comincia la
+   gara. La collocazione qui sopra e' quella della riga sulla home, e senza rimetterla a posto la
+   piega si incolonnerebbe da sola in un punto che qui non esiste. */
+.record-sheet-body > .event-edit {
+  grid-area: auto;
+  justify-self: stretch;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+/* L'etichetta a sinistra e il segno a destra: `.card-fold` spinge tutto a destra, che e' giusto per
+   una voce in un angolo di carta e sbagliato per il titolo di una sezione - la stessa correzione
+   che ha gia' `.event-add`. */
+.record-sheet-body > .event-edit > summary {
+  justify-content: space-between;
+  text-align: left;
+}
 .event-edit[open] { grid-area: 4 / 1 / 4 / -1; justify-self: stretch; margin-top: 6px; }
 .event-drop { margin-top: 6px; }
 .event-drop .link-button { font-size: 12px; }
@@ -15154,18 +15171,6 @@ button.session-share {
    sarebbe una perdita - un nome tagliato fa sparire proprio la parte che distingue due esercizi
    che cominciano uguale - e infatti prima andava a capo. */
 .record-list { list-style: none; margin: 0; padding: 0; }
-.record {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0 8px;
-  padding: 5px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-}
-/* Il filo sta FRA una riga e l'altra: sulla prima sarebbe un bordo in cima alla carta. */
-.record:first-child { border-top: none; }
 .record-tile {
   display: flex;
   align-items: center;
@@ -15253,6 +15258,24 @@ button.session-share {
   font-weight: 700;
   letter-spacing: -.2px;
 }
+/* Dove sta il numero, quando la riga non ha un numero: lo stato di un infortunio. Stessa colonna,
+   stesso bordo destro, stessa riga sola - in condensato maiuscolo perche' e' un'etichetta e non una
+   misura, e nel colore che le spetta (l'avviso finche' e' aperto). */
+.record-state {
+  flex: 0 0 auto;
+  min-width: 62px;
+  text-align: right;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* La X sta accanto al numero e non dentro al bottone che apre: un bottone dentro a un bottone non
    e' markup valido, e un <form> dentro a un elemento interattivo e' la trappola gia' pagata con il
    "rimuovi esercizio" che salvava l'esercizio. */
@@ -15264,17 +15287,6 @@ button.session-share {
   line-height: 1.4;
   color: var(--mut);
 }
-/* Il giorno, dove e' il contenuto e non un di piu': su un infortunio "da quando" e' meta' di cosa
-   la riga dice, quindi resta in chiaro invece di aprirsi. Colonna sua, nowrap, undici pixel - la
-   data piu' lunga misura 68, ed e' una misura presa rendendola. */
-.record-when {
-  flex: 0 0 78px;
-  text-align: right;
-  font-size: 11px;
-  white-space: nowrap;
-  color: var(--mut);
-}
-.record-when .record-declared { display: block; margin-left: 0; }
 .record-declared {
   margin-left: 5px;
   font-family: var(--cond);
@@ -15284,28 +15296,9 @@ button.session-share {
   color: var(--accent-text);
 }
 
-/* ---------- i comandi della riga di un infortunio ----------
-
-   NELL'ANGOLO, MAI A CAPO: "disponi meglio penna e X per non metterle a capo". Una riga in piu' per
-   due icone costa trenta pixel per ogni riga.
-
-   In un contenitore e non piazzati uno per uno: sono due, e due elementi posizionati in assoluto
-   sullo stesso angolo finirebbero uno sopra l'altro. LARGHEZZA FISSA, come tutto quello che sta a
-   destra del nome: su una riga il comando c'e' e su un'altra no, e due larghezze diverse vogliono
-   dire il numero di QUELLA riga fuori dalla colonna di tutte le altre. */
-.record-tools {
-  flex: 0 0 34px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-.record-drop { flex: 0 0 auto; }
-/* Il modulo che corregge, a tutta riga sotto a quella di cui parla. */
-.record-edit-open { flex: 1 0 100%; margin: 4px 0 8px; }
 /* Un bersaglio comodo ma non alto quanto un comando isolato: qui i due stanno in fila dentro a una
    riga di elenco, e 44 pixel per due farebbero righe alte il doppio del loro contenuto. A quindici
    pixel l'icona era un segno che si indovinava; a venti si vede. */
-.record .orb-x,
 .record-tile .orb-x {
   width: 34px;
   height: 30px;
@@ -15313,7 +15306,6 @@ button.session-share {
   min-height: 30px;
   flex: 0 0 34px;
 }
-.record .orb-x .ico,
 .record-tile .orb-x .ico { width: 20px; height: 20px; }
 
 /* ---------- la carta di un'area, chiusa ----------
@@ -15409,32 +15401,17 @@ button.session-share {
 
 /* ---------- lo storico degli infortuni ----------
 
-   E' la riga dei record con dentro un'altra cosa: stessa lista, stesso filo fra una riga e l'altra,
-   stessa X nell'angolo, stesso nome in grassetto in testa. Quello che cambia sono quattro
-   dettagli. */
+   E' la tessera dei record con dentro un'altra cosa: stessa lista, stessa tessera, stessa X, stesso
+   foglio che si apre dal basso. Quello che cambia sono tre dettagli. */
 
 /* "Ancora aperto" nel colore dell'avviso e non dell'accento: e' lo stato che il coach guarda, non
    una decorazione. Guarito torna al grigio di tutto il resto, perche' un infortunio passato non ha
    piu' niente da dire. */
 .injury-open { color: var(--warn); }
 .injury-healed .injury-name { color: var(--mut); }
-/* La nota sotto, a tutta riga: e' una frase, non un dato accanto agli altri - ed e' la seconda
-   riga, quando c'e'. */
-.injury-note { flex: 1 0 100%; margin: 1px 0 0; font-size: 12.5px; line-height: 1.4; }
-/* La piega "risolto" e' quella di tutte le pieghe, e sta IN FONDO ALLA RIGA finche' e' chiusa:
-   un comando che si prende una riga sua triplica l'altezza di un elenco di sei infortuni, e
-   quell'elenco e' fatto per essere scorso. Aperta si prende la larghezza intera, perche' dentro
-   c'e' un campo data e due bottoni. */
-.injury-fold { flex: 0 0 auto; margin-left: auto; }
-.injury-fold[open] { flex: 1 0 100%; margin-left: 0; }
-/* Il riassunto alto quanto la riga e non quanto un bersaglio a se': i 44 pixel di .card-fold sono
-   il minimo di un comando isolato, e qui il comando sta in fila con il resto. Resta comodo da
-   toccare perche' la riga intorno e' sua. */
-.injury-fold > summary { min-height: 26px; font-size: 11.5px; }
-.injury-resolve {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 6px;
-}
+/* La nota: una frase, e nel foglio c'e' lo spazio per leggerla intera. In elenco stava su due
+   righe e faceva una tessera piu' alta delle altre. */
+.injury-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.4; }
+/* I due gesti nella barra del salva: "segna risolto" pieno, e sotto di lui - quando c'e' qualcosa
+   da disfare - il collegamento che lo riapre. */
+.injury-resolve .checkin-save-row { display: grid; gap: 6px; justify-items: center; }

@@ -178,7 +178,20 @@
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!form || !form.querySelector) return;
-    var salva = form.querySelector('[data-sheet-save]');
+    // QUALE bottone e' stato premuto, dove il browser lo dice: nel foglio di un infortunio ce ne
+    // sono due - "segna risolto" e "no, e' ancora aperto" - e far dire "Salvataggio…" a quello che
+    // non e' stato toccato e' peggio di non dire niente.
+    var premuto = event.submitter;
+    if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')) return;
+    var salva = premuto && premuto.matches && premuto.matches('[data-sheet-save]')
+        ? premuto
+        // Dentro al modulo, o fuori e legato per attributo: il salva del foglio di una gara sta
+        // nella barra ferma in fondo, che e' sorella del modulo e non figlia. E' la stessa forma
+        // di "Aggiorna la scheda", ed e' anche il caso in cui `submitter` non basta - i browser
+        // che non lo danno esistono ancora.
+        : form.querySelector('[data-sheet-save]')
+            || (form.id && document.querySelector(
+                '[data-sheet-save][form="' + form.id + '"]'));
     if (!salva) return;
     salva.classList.add('is-saving');
     salva.setAttribute('aria-busy', 'true');

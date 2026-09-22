@@ -426,18 +426,17 @@
       finiva sulla pagina del programma - un'altra schermata, per correggere una riga che si aveva
       gia' sotto il dito.
 
-      E L'OCCHIELLO DICE COS'E' quando la pagina e' lo storico: li' sono tutte passate e tutte in
-      calendario, quindi "IN CALENDARIO" e' una parola che non distingue niente, mentre "GARA" e
-      "TEST" sono le due cose che l'elenco mescola. Chiesto cosi': "tag sopra gara o test in
-      piccolo". Stesso posto, stesso corpo, stesso colore.
+      L'OCCHIELLO DICE "IN CALENDARIO", e non piu' "gara" o "test": questa riga la usano la home e la
+      pagina del programma, cioe' i due posti che dicono COSA ARRIVA. Lo storico aveva la sua
+      eccezione qui dentro - li' sono tutte passate e tutte in calendario, quindi quella parola non
+      distingueva niente - ma lo storico adesso e' fatto di tessere e questa riga non ci passa piu':
+      il ramo e' rimasto vivo zero secondi dopo il cambio, ed e' il genere di ramo che il giorno che
+      si rompe non lo prova nessuno.
     */-->
     <a class="week-next-event-open"
        th:href="@{/events(edit=${event.id()}, from=${from})} + '#evento'">
         <span class="next-planned-eyebrow"
-              th:with="eyebrow=${from == 'storico' and event.kind() != null
-                      ? 'event.kind.' + event.kind().messageSuffix()
-                      : 'week.nextEvent.eyebrow'}"
-              th:text="#{${eyebrow}}">Coming up</span>
+              th:text="#{week.nextEvent.eyebrow}">Coming up</span>
         <span class="week-next-event-what">
             <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
             <span class="week-next-event-title" th:text="${event.title()}">Mezza di Verona</span>

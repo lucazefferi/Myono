@@ -63,7 +63,7 @@ class TheHistoryAndRecordsPagesRenderTest {
     private static final LocalDate OGGI = LocalDate.of(2026, 9, 22);
 
     @Test
-    @DisplayName("lo storico delle gare si rende tutto, e la riga e' quella di sempre")
+    @DisplayName("le gare sono le tessere dei record, con il risultato a destra")
     void theRacesPageRenders() {
         String main = render("history/races", context -> {
             context.setVariable("races", List.of(gara()));
@@ -74,16 +74,27 @@ class TheHistoryAndRecordsPagesRenderTest {
 
         finishes(main);
         assertThat(main)
-                .as("la riga e' il frammento gia' in uso sulla home e sul programma")
-                .contains("week-next-event")
+                .as("la tessera e' quella dei record")
+                .contains("<li class=\"record-tile\"")
+                .contains("class=\"record-open\"")
+                .contains("class=\"record-erase\"")
                 .as("il cartellino dice cos'e': su questa pagina sono tutte passate e tutte in"
                         + " calendario, quindi \"in calendario\" non distinguerebbe niente")
-                .contains(">Gara<")
+                .contains("Gara")
                 .doesNotContain("In calendario")
-                .as("e il modulo del risultato e' li', perche' la gara e' passata")
-                .contains("result-entry")
-                .as("e quello che si scrive torna qui, non su un'altra schermata")
-                .contains("name=\"from\" value=\"storico\"");
+                .as("il risultato non c'e' ancora, e la tessera lo dice invece di lasciare"
+                        + " la colonna vuota")
+                .contains("senza tempo")
+                .as("e il foglio porta i campi del risultato, gli stessi della piega")
+                .contains("checkin-dialog")
+                .contains("data-result-form")
+                .contains("record-hms")
+                .as("quello che si scrive torna qui, non su un'altra schermata")
+                .contains("name=\"from\" value=\"storico\"")
+                .as("il salva e' quello del check-up e manda il modulo per attributo, perche' la"
+                        + " barra sta fuori dal modulo")
+                .contains("data-sheet-save")
+                .containsPattern("form=\"race-0-res\"");
     }
 
     @Test
@@ -204,7 +215,7 @@ class TheHistoryAndRecordsPagesRenderTest {
     }
 
     @Test
-    @DisplayName("gli infortuni si rendono, e la spunta e' un bottone come ogni altro comando")
+    @DisplayName("gli infortuni sono le tessere dei record, foglio compreso")
     void theInjuriesPageRenders() {
         AthleteInjury aperto = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
                 OGGI.minusDays(10), "Fastidio in salita.");
@@ -217,44 +228,47 @@ class TheHistoryAndRecordsPagesRenderTest {
 
         finishes(main);
         assertThat(main)
-                .as("la riga e' quella dei record, con gli stessi due comandi nell'angolo")
+                .as("la tessera e' quella dei record, con le stesse classi")
                 .contains("record-list")
-                .contains("record-tools")
-                .contains("aria-label=\"Correggi questo infortunio\"")
-                .contains("aria-label=\"Togli questo infortunio\"")
-                // "Quel risolto scritto li' non ha senso": su un infortunio ancora aperto la
-                // parola si leggeva come un'affermazione, cioe' diceva il contrario di quello che
-                // e'. Adesso il comando si disegna, e la parola compare dentro al modulo.
-                .as("e nessuna parola che affermi cio' che la riga nega")
-                .doesNotContain("injury-fold")
-                .as("il modulo si apre solo sulla riga che lo ha chiesto")
-                .doesNotContain("record-edit-open");
+                .contains("<li class=\"record-tile injury\"")
+                .contains("class=\"record-open\"")
+                .contains("class=\"record-erase\"")
+                .as("lo stato sta dove sugli altri storici sta il numero")
+                .contains("record-state")
+                .contains("ancora aperto")
+                .contains(">guarito<")
+                .as("e ogni tessera ha il suo foglio, con dentro i dati di QUELLA riga")
+                .contains("checkin-dialog")
+                .contains("aria-label=\"Soleo destro\"")
+                .contains("aria-label=\"Spalla\"")
+                .as("il salva e' quello del check-up, animazione compresa")
+                .contains("data-sheet-save")
+                .contains("checkin-save-mark")
+                .as("e nessuna parola che affermi cio' che la riga nega: il comando si disegna")
+                .doesNotContain("injury-fold");
+
+        // Un foglio per riga, e nessuno di piu': con due infortuni sono due, piu' quello vuoto che
+        // ne aggiunge uno.
+        assertThat(main.split("<dialog", -1).length - 1)
+                .as("i fogli resi")
+                .isEqualTo(3);
+        // La nota sta DENTRO al foglio: in elenco faceva una tessera piu' alta delle altre.
+        String tessere = main.substring(main.indexOf("<li class=\"record-tile"),
+                main.indexOf("<dialog"));
+        assertThat(tessere).doesNotContain("Fastidio in salita");
     }
 
     @Test
-    @DisplayName("la penna apre il modulo dell'infortunio che l'ha chiesta, e di nessun altro")
-    void thePencilOpensOneInjury() {
-        AthleteInjury primo = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
-                OGGI.minusDays(10), null);
-        AthleteInjury secondo = new AthleteInjury(UUID.randomUUID(), "Spalla",
-                OGGI.minusDays(200), null);
-
-        String main = render("history/injuries", context -> {
-            context.setVariable("injuries", List.of(primo, secondo));
-            context.setVariable("editing", primo.getId());
-        });
+    @DisplayName("lo storico infortuni vuoto dice cosa fare, e il comando e' li'")
+    void theEmptyInjuriesPageSaysWhatToDo() {
+        String main = render("history/injuries",
+                context -> context.setVariable("injuries", List.of()));
 
         finishes(main);
-        // Sull'ATTRIBUTO e non sul testo: "i-<id>" compare anche nel collegamento della penna di
-        // ogni riga, quindi cercarlo nudo trova sempre tutte e due. E' la trappola dei controlli
-        // di assenza scritta in CLAUDE.md - si restringe alla cosa di cui si parla.
         assertThat(main)
-                .as("uno solo, e proprio quello")
-                .containsOnlyOnce("record-edit-open")
-                .contains("id=\"i-" + primo.getId() + "\"")
-                .doesNotContain("id=\"i-" + secondo.getId() + "\"")
-                .as("e dentro c'e' il gesto, scritto come gesto")
-                .contains("Segna risolto");
+                .contains("Aggiungine uno")
+                .as("e il comando che apre il foglio e' sulla schermata")
+                .contains("data-sheet-open=\"inj-add\"");
     }
 
     /**
