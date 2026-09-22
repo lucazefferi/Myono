@@ -709,13 +709,36 @@ e un elenco scritto una volta si legge, si corregge e si traduce, mentre una gen
   piccolo aereo sulle due o tre: se la frase dichiara un'equivalenza, il numero dietro deve
   reggere, o è l'applicazione che dice una cosa falsa con una faccia simpatica. Serve una fascia per
   frase, e la fascia va scritta accanto alla frase.
-- **Dove vive l'elenco.** Cinquecento frasi non stanno nei pacchetti dei messaggi: li gonfiano e
-  finiscono sotto i controlli sulle chiavi. Un file di risorse per lingua, letto una volta
-  all'avvio, e le frasi divertenti non si traducono — si riscrivono, perché una battuta tradotta
-  alla lettera non fa ridere in nessuna delle due lingue.
+- **Quante, e dove vive l'elenco.** *«500 era un esempio, possono essere anche 10k divise in
+  fasce.»* Tecnicamente è gratis: diecimila righe sono mezzo megabyte, lette una volta all'avvio o
+  tenute in una tabella e pescate con un indice — il costo a runtime è lo stesso di cento. **Il
+  numero che conta però non è il totale: è quante ce ne sono nella fascia in cui quell'atleta si
+  allena.** Chi fa sette tonnellate a seduta vede solo la fascia dei sette, quindi diecimila
+  distribuite su dieci fasce per lui sono mille — e mille battute sulla stessa fascia nessuno le
+  scrive bene. Con quattro allenamenti a settimana, trenta frasi per fascia si ripetono dopo due
+  mesi: è lì che va messa la misura, e si cresce solo se qualcuno se ne accorge.
+
+  **E se l'elenco è grande lo scrive il modello UNA VOLTA, non a runtime.** Le due cose non si
+  contraddicono: *«non farei fare ad AI»* vale per il momento in cui la frase si mostra, che deve
+  essere deterministico e gratuito; generarne diecimila una volta sola, rileggerle e tenerle in un
+  file è un'altra attività — e la rilettura è il vero costo, perché una battuta debole in mezzo a
+  novecento si nota e fa sembrare generato tutto il resto.
+
+  Non nei pacchetti dei messaggi, che gonfierebbero e finirebbero sotto i controlli sulle chiavi: un
+  file di risorse per lingua. E le frasi divertenti non si traducono — si riscrivono, perché una
+  battuta tradotta alla lettera non fa ridere in nessuna delle due lingue.
 - **Dove si vede.** Sotto al tonnellaggio: sulla cartolina di sicuro, sulla carta della home da
   decidere — lì lo spazio è quello dei quattro riquadri, e una riga in più sotto uno solo di loro
   rompe la griglia.
+
+**Un'alternativa alla forma, se le frasi a mano diventano troppe da rileggere:** una tabella di
+**oggetti con il loro peso vero** — `elefante adulto, 5400 kg`, `utilitaria, 950 kg`, `pianoforte a
+coda, 480 kg` — e la frase composta scegliendo l'oggetto più vicino, con il moltiplicatore dove
+serve («un elefante adulto e mezzo», «sette pianoforti a coda»). Duecento oggetti coprono da mezza
+tonnellata a trenta in modo continuo, **il numero è giusto per costruzione** invece che per
+controllo a mano, e si traduce oggetto per oggetto. Le frasi scritte restano per il colore, come
+strato sopra, invece di essere il meccanismo. Da decidere insieme all'altra: non è un'obiezione
+all'elenco, è un modo di non doverlo rileggere tutto.
 
 **Quello che NON va fatto:** paragoni con il peso di persone o animali domestici («tre volte tuo
 fratello»), e nessuna frase che giudichi chi ha sollevato poco. Il tonnellaggio di una seduta
@@ -746,7 +769,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
 | **§10** | La maschera con il tonnellaggio | resta il disegno della maschera nuova: le colonne sono gia' tempo, serie, tonnellaggio sulla cartolina di oggi | il tonnellaggio (fatto) | da fare |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
-| **§12** | Il paragone sotto al tonnellaggio | elenco di 500 frasi per fascia, mai il modello. Scelta stabile e paragoni veri | il tonnellaggio (fatto) | da fare |
+| **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
