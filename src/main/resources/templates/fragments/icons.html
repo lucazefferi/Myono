@@ -23,6 +23,22 @@
 
     <!--/* ---------- sections ---------- */-->
 
+    <!--/*
+      La casa e la persona, per il menu laterale: ogni voce di primo livello ha la sua icona, e queste
+      due destinazioni erano le sole senza una qui dentro. Lo stesso disegno dei due glifi che le
+      aprono gia' - la casa nella barra in basso, la persona in testata - con il tratto delle icone
+      di questo file: la stessa cosa detta con la stessa forma in tutti e tre i posti.
+      SameGlyphEverywhereTest tiene i tracciati uguali.
+    */-->
+    <svg th:case="'home'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>
+    </svg>
+    <svg th:case="'person'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+    </svg>
+
     <!--/* The coach: a speech bubble. */-->
     <svg th:case="'chat'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

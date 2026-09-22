@@ -298,90 +298,79 @@ class SideMenuTest {
     }
 
     /**
-     * <b>Il colore dice il livello, il fondo dice «sei qui».</b>
+     * <b>Il fondo dice «sei qui», e il colore del testo non lo dice.</b>
      *
-     * <p><b>Segnalato così:</b> <i>"Attività programmate è sotto Allenamenti, perché è rossa? Non è
-     * coerente."</i>
+     * <p><b>Segnalato così</b>, sul cassetto di prima: <i>"Attività programmate è sotto Allenamenti,
+     * perché è rossa? Non è coerente."</i> Una sottovoce accesa si leggeva come una voce di primo
+     * livello: l'albero diceva una cosa e il colore un'altra.
      *
-     * <p>È un difetto di grammatica e non di gusto. In questo cassetto l'accento vuol dire un solo
-     * livello — le voci di primo livello sono tutte accese, le sottovoci tutte spente — e la pagina
-     * corrente prendeva l'accento qualunque fosse il suo livello: una sottovoce accesa si legge come
-     * una voce di primo livello, cioè l'albero dice una cosa e il colore un'altra.
-     *
-     * <p>Quello che questa prova tiene fermo è la divisione dei compiti: <b>uno stato non può
-     * rispondere a due domande</b>. Dove sei lo dicono il fondo e il pallino acceso sul ramo; a che
-     * altezza sei lo dice il colore del testo, e nient'altro.
+     * <p>Il cassetto è stato ridisegnato — <i>«fammi un'anteprima del menu con questo design, ogni
+     * tema col suo gradiente»</i>, poi <i>«fallo»</i> — e la regola è sopravvissuta al disegno:
+     * <b>uno stato non risponde a due domande</b>. Il livello lo dicono l'icona (le voci di primo
+     * livello ce l'hanno, le sottovoci no), il riquadro del gruppo e il tono del testo; «sei qui» lo
+     * dice il fondo, e per una sottovoce anche la barretta col gradiente sul fianco. Quindi nessuna
+     * delle due regole della voce corrente scrive un {@code color:}: la prima stesura del disegno
+     * nuovo lo faceva sulla sottovoce, ed era il vecchio difetto in un colore più discreto.
      */
     @Test
-    @DisplayName("la pagina corrente non si accende come se fosse di primo livello")
-    void theCurrentPageDoesNotBorrowTheTopLevelColour() throws IOException {
+    @DisplayName("la pagina corrente cambia il fondo, non il colore del testo")
+    void theCurrentPageChangesTheBackgroundNotTheText() throws IOException {
         String css = stylesheet();
 
-        String current = rule(css, ".menu-panel a:hover, .menu-logout:hover,");
-        assertThat(current)
-                .as("il fondo dice «sei qui»")
-                .contains("background: var(--accent-soft)")
-                .as("e il testo resta di un livello, non dell'accento")
-                .contains("color: var(--ink)")
-                .doesNotContain("color: var(--accent-text)");
+        String top = rule(css, ".menu-panel .menu-top[aria-current=\"page\"] {");
+        assertThat(top)
+                .as("la voce di primo livello: il gradiente del tema come fondo")
+                .contains("background: linear-gradient(90deg, color-mix(in srgb, var(--accent)")
+                .as("e il testo resta del suo livello - la proprieta' color, non border-color")
+                .doesNotContainPattern("(?m)^\\s*color:");
 
+        String sub = lastRule(css, ".menu-panel .menu-group > a[aria-current=\"page\"] {");
+        assertThat(sub)
+                .as("la sottovoce: un fondo chiaro")
+                .contains("background:")
+                .as("e il tono delle sottovoci, non quello del primo livello")
+                .doesNotContainPattern("(?m)^\\s*color:");
         assertThat(css)
-                .as("l'accento resta a chi e' davvero di primo livello, anche da corrente")
-                .contains(".menu-panel .menu-top[aria-current=\"page\"] { color: var(--accent-text); }");
-        assertThat(css)
-                .as("e niente filo sul fianco: dentro una pastiglia con gli angoli tondi si leggeva"
-                        + " come una parentesi aperta - \"togli quella parentesi e lascia solo il"
-                        + " pallino colorato\". Quel filo era nato quando il cassetto non aveva un"
-                        + " albero, cioe' quando nessun altro segno diceva dove si era.")
-                .doesNotContain("box-shadow: inset 3px 0 0 var(--accent)");
+                .as("le sottovoci hanno un tono loro, un gradino sotto al testo pieno")
+                .contains("color: color-mix(in srgb, var(--ink) 82%, transparent);");
     }
 
     /**
-     * <b>L'albero.</b> <i>"Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con
-     * le voci che le aprono"</i>, con il disegno accanto.
+     * <b>Un gruppo aperto è un riquadro col filo del tema.</b> È il riquadro, adesso, a dire «queste
+     * voci stanno sotto quella», che era il lavoro dell'albero di fili e pallini del cassetto di
+     * prima: il rientro da solo non basta, perché con due gruppi aperti di fila l'ultima voce
+     * rientrata e l'intestazione successiva si leggono come una lista sola.
      *
-     * <p>Il rientro da solo non basta: diciotto pixel dicono «più dentro» a chi sa già che c'è un
-     * dentro, e con due gruppi aperti di fila l'ultima voce rientrata e l'intestazione successiva
-     * stanno a sei pixel l'una dall'altra.
+     * <p>Tre cose si possono perdere in silenzio: che il filo sia il gradiente <b>del tema</b> (due
+     * variabili, non due colori scritti — un colore scritto è un tema solo); che il gruppo dentro al
+     * gruppo <b>non</b> disegni un secondo riquadro, perché un riquadro nel riquadro nel pannello è
+     * una matrioska; e che la sottovoce corrente abbia la sua barretta.
      *
-     * <p>Tre cose si possono perdere in silenzio e sono queste: che il filo ci sia, che l'ultima voce
-     * lo <b>chiuda</b> invece di lasciarlo proseguire nel vuoto, e che il ramo dentro il ramo abbia
-     * il suo — spostato quanto il suo rientro, se no i due livelli condividono una riga verticale e
-     * l'albero dice il contrario di quello che è.
+     * <p>Che le frecce di voci e sottovoci stiano in una colonna sola è una misura, fatta nel
+     * browser riga per riga: qui c'è il conto che la tiene, non la misura.
      */
     @Test
-    @DisplayName("un gruppo aperto disegna il filo che tiene le sue voci")
-    void anOpenGroupDrawsItsBranch() throws IOException {
+    @DisplayName("un gruppo aperto e' un riquadro col gradiente del tema")
+    void anOpenGroupIsABoxInTheThemeGradient() throws IOException {
         String css = stylesheet();
 
-        String branch = rule(css, ".menu-group[open] > a::before,");
-        assertThat(branch)
-                .as("il filo e il pallino stanno nello stesso strato: ::after e' gia' del"
-                        + " triangolino dei gruppi")
-                .contains("radial-gradient")
-                .contains("linear-gradient")
-                .contains("position: absolute");
-
-        assertThat(branch)
-                .as("filo e pallini dello stesso colore: una fila di pallini piu' accesi del filo"
-                        + " diventa un secondo elenco accanto all'elenco - \"cosi' sono troppo"
-                        + " ingombranti, distraggono e sporcano la UI\"")
-                .contains("var(--line) 3px")
-                .doesNotContain("var(--mut")
-                .doesNotContain("var(--ink");
-
-        assertThat(rule(css, ".menu-group[open] > a:last-child::before {"))
-                .as("l'ultima voce chiude il ramo: la barra e' alta la meta' e finisce nel suo"
-                        + " pallino, invece di proseguire sotto")
-                .contains("2px 50%");
-
-        assertThat(css)
-                .as("il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro")
-                .contains(".menu-group-inner[open] > a::before { left: 19px; }");
-
-        assertThat(rule(css, ".menu-panel .menu-group[open] > a[aria-current=\"page\"]::before {"))
-                .as("e il pallino della pagina in cui si e' e' acceso: e' il segno che dice dove si"
-                        + " e' DENTRO l'albero")
-                .contains("var(--accent)");
+        assertThat(rule(css, ".menu-panel .menu-group[open] {"))
+                .contains("linear-gradient(160deg, var(--accent), var(--accent-2)) border-box");
+        assertThat(rule(css, ".menu-panel .menu-group-inner[open] {"))
+                .as("il gruppo dentro al gruppo non ha un secondo riquadro")
+                .contains("border: 0")
+                .contains("background: none");
+        assertThat(rule(css, ".menu-panel .menu-group > a[aria-current=\"page\"]::before {"))
+                .as("la barretta della sottovoce in cui si e', nel gradiente del tema")
+                .contains("linear-gradient(180deg, var(--accent), var(--accent-2))");
+        assertThat(rule(css, ".menu-panel {\n  position: fixed;"))
+                .as("e il pannello porta lo stesso filo")
+                .contains("linear-gradient(160deg, var(--accent), var(--accent-2)) border-box")
+                .as("attaccato a destra, tondo solo a sinistra: \"deve essere arrotondato solo a"
+                        + " sinistra\", \"e essere 100% alto\"")
+                .contains("border-radius: 26px 0 0 26px")
+                .contains("top: 0;")
+                .contains("bottom: 0;")
+                .contains("right: 0;");
     }
 }

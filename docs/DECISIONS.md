@@ -15911,3 +15911,55 @@ Misurato nel browser, con il markup del foglio e i file veri, prima e dopo: prim
 i due messaggi dentro alla riga e il bottone in «Salvataggio…»; dopo, caselle da 77 px, messaggi
 sotto e bottone fermo. `AnErrorSitsUnderItsRowTest` tiene i fatti sul sorgente, e va in rosso
 togliendo l'una o l'altra correzione.
+
+## 2026-09-23 — Il menu laterale, ridisegnato nei colori di ogni tema
+
+*«Fammi un'anteprima di come uscirebbe il menu con questo design — ovviamente ogni tema deve avere
+il suo gradiente — e riusa le icone che abbiamo nell'app, devono essere coerenti.»* Vista
+l'anteprima nei sette temi: *«fallo»*, da destra; poi *«deve essere arrotondato solo a sinistra»* e
+*«100% alto»*.
+
+**Il gradiente è quello del tema, non uno scritto per il menu.** Il filo del pannello, l'anello
+dell'iniziale, il fondo della voce corrente, il riquadro del gruppo aperto e la barretta della
+sottovoce corrente leggono `--accent` e `--accent-2`, le due tinte che ogni accento ha già. Sette
+temi sono sette cassetti senza una riga in più nel foglio di stile, e un ottavo accento arriverà col
+suo. Il filo è un bordo trasparente con due fondi (`padding-box` / `border-box`), non una maschera,
+che su Safari ha un nome suo.
+
+**Le icone sono quelle dell'applicazione.** Dal frammento delle icone, una per ogni voce di primo
+livello: il manubrio per le schede, il battito per gli allenamenti, il trofeo per lo storico, il
+fumetto per il coach. Mancavano la casa e la persona, e sono state aggiunte con lo stesso tracciato
+dei due glifi che aprono le stesse pagine dalla barra in basso e dalla testata:
+`SameGlyphEverywhereTest` tiene i tre posti uguali. Nel menu le icone sono del colore del testo; si
+accende solo quella della voce in cui sei, e quella del gruppo aperto, **del colore della sua
+famiglia** (`--ico-tint`): manubrio e battito restano del secondo colore anche qui, come chiede
+`BrandLookTest`.
+
+**Le sottovoci non hanno icona**, e non per risparmio. Nell'anteprima ce l'avevano, e a scegliere le
+icone per «Tono del coach», «Peso» o «Crea una scheda» uscivano metafore forzate, o doppioni della
+voce che le apre. Senza icona, e allineate alla colonna del nome della voce sopra, dicono il loro
+livello da sole, e il riquadro del gruppo fa il lavoro che prima faceva l'albero di fili e pallini.
+
+**La regola sopravvissuta al disegno: uno stato non risponde a due domande.** Il livello lo dicono
+l'icona, il riquadro e il tono del testo; «sei qui» lo dice il fondo (e sulla sottovoce la
+barretta). Nessuna delle due regole della voce corrente scrive un `color`. La prima stesura lo
+faceva sulla sottovoce, portandola al bianco pieno delle voci di primo livello: era il vecchio «perché
+è rossa?» in un colore più discreto, trovato rileggendo la regola prima che arrivasse sullo schermo.
+
+**Nella testata** ci sono il nome dell'atleta e come si definisce, in due parole
+(`athleteType.short.*`: la versione lunga, «Atleta ibrido (forza e resistenza)», non ci sta).
+«Altro» non si scrive. Dentro all'anello c'è l'iniziale e non la foto, perché la foto è una seconda
+lettura del database su ogni pagina e la testata sta su tutte. Niente distintivo «Premium»: gli
+abbonamenti sono ancora un segnaposto.
+
+**Misurato, non guardato.** Le frecce delle sottovoci stavano 8 px più a sinistra di quelle delle
+voci, perché il riquadro del gruppo è rientrato; poi a 1 px, per il filo del riquadro. Ora ogni riga
+finisce allo stesso pixel, misurato nel browser riga per riga. «Esci» resta un bottone metallico come
+tutti gli altri, com'era: la vecchia regola perdeva già contro `button[class]`, e i bottoni sono
+metallici per regola.
+
+`TheDrawerRendersTest` rende il cassetto dentro al layout vero (una pagina vuota in
+`src/test/resources/templates/banco/`): nome, tipo, un'icona per ogni voce — un nome d'icona
+sbagliato non rende niente, e la prova va in rosso. `SideMenuTest` ha spostato le due prove del
+cassetto di prima (il colore del livello, l'albero) sul disegno nuovo.
+

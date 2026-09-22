@@ -511,6 +511,14 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+- **[v3.12] (2026-09-23) Il menu laterale ha il disegno nuovo, nei colori del tema.** Entra da
+  destra, a tutta altezza, tondo solo a sinistra, con il filo nel gradiente dell'accento scelto. In
+  cima il nome dell'atleta e come si definisce (se l'ha detto), dentro a un anello con l'iniziale.
+  Ogni voce di primo livello ha un'icona dell'applicazione; un gruppo aperto è un riquadro col
+  gradiente del tema, con le sottovoci dentro senza icona. Le voci, i gruppi e l'ordine sono quelli
+  di prima.
+  > **[v3.12]** prima le voci erano in maiuscolo condensato nel colore dell'accento, e i gruppi aperti
+  > disegnavano un albero di fili e pallini.
 - **[v3.10] (2026-09-22) La cartolina ha quattro scelte: dove sta il marchio, il carattere (pulito
   o pennello), il colore delle scritte e il colore del marchio (bianco, nero, gradiente
   magenta-ciano).** Nessuna cambia le informazioni. Col pennello (cifre assottigliate sulla tela,

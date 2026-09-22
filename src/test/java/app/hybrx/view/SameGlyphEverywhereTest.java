@@ -1,0 +1,51 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * La casa e la persona sono disegnate in tre posti, e il disegno è lo stesso.
+ *
+ * <p>Il menu laterale ha un'icona per ogni voce, e per la home e il profilo le prende dal frammento
+ * delle icone. Gli stessi due glifi aprono le stesse due pagine dalla barra in basso e dalla
+ * testata, dove sono scritti in linea con un tratto più spesso, perché stanno su un tasto più
+ * grande. Tre copie di un tracciato sono tre copie che prima o poi divergono — la casa del menu
+ * col tetto a punta e quella della barra col tetto piatto — quindi il tracciato si confronta, e
+ * lo spessore del tratto no.
+ */
+class SameGlyphEverywhereTest {
+
+    private static final Path ICONE = Path.of("src/main/resources/templates/fragments/icons.html");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+
+    private static final String CASA = "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5.5 9.5V20h13V9.5\"/>";
+    private static final String PERSONA =
+            "<circle cx=\"12\" cy=\"8\" r=\"3.4\"/><path d=\"M4.5 20a7.5 7.5 0 0 1 15 0\"/>";
+
+    @Test
+    @DisplayName("la casa e la persona del menu sono quelle della barra e della testata")
+    void theSameGlyphInEveryPlace() throws IOException {
+        String icone = Files.readString(ICONE, StandardCharsets.UTF_8);
+        String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
+
+        assertThat(caso(icone, "home")).as("la casa del menu").contains(CASA);
+        assertThat(caso(icone, "person")).as("la persona del menu").contains(PERSONA);
+        assertThat(layout)
+                .as("la casa della barra in basso e la persona della testata")
+                .contains(CASA)
+                .contains(PERSONA);
+    }
+
+    private static String caso(String icone, String nome) {
+        int at = icone.indexOf("th:case=\"'" + nome + "'\"");
+        assertThat(at).as("l'icona " + nome + " esiste").isPositive();
+        return icone.substring(at, icone.indexOf("</svg>", at));
+    }
+}

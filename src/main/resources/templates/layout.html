@@ -251,8 +251,27 @@
        th:if="${#authorization.expression('isAuthenticated()')}"></label>
 
 <aside class="menu-panel" th:if="${#authorization.expression('isAuthenticated()')}">
+    <!--/*
+      ---------- la testata: chi sei, prima di dove vai ----------
+
+      Il nome e come l'atleta si definisce, dentro all'anello del tema: la testata del disegno
+      chiesto per il menu, e un collegamento al profilo, che e' la pagina di cui parla. L'iniziale e
+      non la foto: la foto e' una seconda lettura del database per ogni pagina, e questa testata sta
+      su tutte. Niente distintivo "Premium": gli abbonamenti sono ancora un segnaposto, e un
+      distintivo direbbe che funzionano.
+    */-->
     <div class="menu-head">
-        <span class="menu-title" th:text="#{nav.menu}">Menu</span>
+        <a class="menu-who" th:if="${athlete != null}" th:href="@{/profile}">
+            <span class="menu-ring" aria-hidden="true"><span
+                  th:text="${#strings.isEmpty(athlete.displayName())} ? '' : ${#strings.toUpperCase(#strings.substring(athlete.displayName(), 0, 1))}">A</span></span>
+            <span class="menu-who-text">
+                <span class="menu-who-name" th:text="${athlete.displayName()}">Name</span>
+                <span class="menu-who-kind"
+                      th:if="${athlete.athleteType() != null and athlete.athleteType().name() != 'OTHER'}"
+                      th:text="#{'athleteType.short.' + ${athlete.athleteType().id()}}">Hybrid athlete</span>
+            </span>
+        </a>
+        <span class="menu-title" th:if="${athlete == null}" th:text="#{nav.menu}">Menu</span>
         <label for="menu-toggle" class="rbtn menu-close orb-x" th:attr="aria-label=#{nav.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
         </label>
@@ -359,20 +378,30 @@
       sei righe invece di diciannove, e aperti mostrano solo il ramo che serve. L'indice di allora
       era sempre tutto aperto: aveva i costi della gerarchia e nessuno dei suoi vantaggi.
 
-      Il triangolino e' disegnato e non quello del sistema: il marcatore predefinito di <summary>
+      La freccia e' disegnata e non quella del sistema: il marcatore predefinito di <summary>
       cambia forma da un browser all'altro, e in un cassetto scuro su iOS e' un triangolino nero su
       nero.
+
+      IL DISEGNO E' CAMBIATO, la struttura no. "Fammi un'anteprima del menu con questo design, ogni
+      tema col suo gradiente, e riusa le icone dell'app", poi "fallo": ogni voce di primo livello ha
+      l'icona sua dal frammento delle icone e il nome scritto normale, non piu' in maiuscolo
+      d'accento; un gruppo aperto e' un riquadro col gradiente del tema, e le sottovoci stanno dentro
+      senza icona. Le voci, i gruppi, l'ordine e gli indirizzi sono quelli di prima.
 
       Ogni gruppo si apre da solo quando si e' dentro a una delle sue voci, cosi' chi ci arriva vede
       dov'e' invece di trovare una riga chiusa che non sembra riguardarlo.
     */-->
     <a class="menu-top" th:href="@{/dashboard}"
-       th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null"
-       th:text="#{nav.home}">Home</a>
+       th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('home')}"></span>
+        <span class="menu-label" th:text="#{nav.home}">Home</span>
+    </a>
 
     <a class="menu-top" th:href="@{/check-up}"
-       th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
-       th:text="#{menu.checkIn}">Daily check-up</a>
+       th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('heart')}"></span>
+        <span class="menu-label" th:text="#{menu.checkIn}">Daily check-up</span>
+    </a>
 
     <!--/*
       ---------- allenamenti ----------
@@ -393,24 +422,23 @@
              th:attr="open=${currentPath == '/goals' or currentPath == '/planned'
                       or currentPath == '/programma' or currentPath == '/programmazione'
                       } ? 'open' : null">
-        <summary class="menu-top" th:text="#{menu.group.training}">Training</summary>
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('session')}"></span>
+            <span class="menu-label" th:text="#{menu.group.training}">Training</span>
+        </summary>
         <a th:href="@{/goals}"
-           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
-           th:text="#{menu.goals}">Goals</a>
+           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"><span class="menu-label" th:text="#{menu.goals}">Goals</span></a>
         <a th:href="@{/planned}"
-           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
-           th:text="#{menu.scheduled}">Scheduled sessions</a>
+           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"><span class="menu-label" th:text="#{menu.scheduled}">Scheduled sessions</span></a>
 
         <details class="menu-group menu-group-inner"
                  th:attr="open=${currentPath == '/programma'
                           or currentPath == '/programmazione'} ? 'open' : null">
-            <summary th:text="#{menu.aiPlan}">AI training plan</summary>
+            <summary><span class="menu-label" th:text="#{menu.aiPlan}">AI training plan</span></summary>
             <a th:href="@{/programma}"
-               th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
-               th:text="#{programme.link}">Prepare for a race</a>
+               th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"><span class="menu-label" th:text="#{programme.link}">Prepare for a race</span></a>
             <a th:href="@{/programmazione}"
-               th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"
-               th:text="#{weekly.link}">Plan a week</a>
+               th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"><span class="menu-label" th:text="#{weekly.link}">Plan a week</span></a>
         </details>
 
     </details>
@@ -423,32 +451,37 @@
     */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/plans'} ? 'open' : null">
-        <summary class="menu-top" th:text="#{menu.group.gym}">Gym schedules</summary>
-        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
-        <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
-        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('gym')}"></span>
+            <span class="menu-label" th:text="#{menu.group.gym}">Gym schedules</span>
+        </summary>
+        <a th:href="@{/plans} + '#schede'"><span class="menu-label" th:text="#{menu.plan.mine}">Your schedules</span></a>
+        <a th:href="@{/plans} + '#nuova'"><span class="menu-label" th:text="#{menu.plan.create}">Create a schedule</span></a>
+        <a th:href="@{/plans} + '#schede'"><span class="menu-label" th:text="#{menu.plan.start}">Start a workout</span></a>
     </details>
 
     <details class="menu-group"
              th:attr="open=${currentPath == '/diet' or currentPath == '/weight'} ? 'open' : null">
-        <summary class="menu-top" th:text="#{menu.group.eating}">Eating</summary>
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+            <span class="menu-label" th:text="#{menu.group.eating}">Eating</span>
+        </summary>
         <a th:href="@{/diet}"
-           th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
-           th:text="#{menu.diet}">Eating plan</a>
+           th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"><span class="menu-label" th:text="#{menu.diet}">Eating plan</span></a>
         <a th:href="@{/weight}"
-           th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null"
-           th:text="#{menu.weight}">Weight</a>
+           th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null"><span class="menu-label" th:text="#{menu.weight}">Weight</span></a>
     </details>
 
     <details class="menu-group"
              th:attr="open=${currentPath == '/coach' or currentPath == '/chat'} ? 'open' : null">
-        <summary class="menu-top" th:text="#{menu.group.coach}">Your coach</summary>
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('chat')}"></span>
+            <span class="menu-label" th:text="#{menu.group.coach}">Your coach</span>
+        </summary>
         <a th:href="@{/coach}"
-           th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"
-           th:text="#{menu.coach.tone}">Coach tone</a>
+           th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"><span class="menu-label" th:text="#{menu.coach.tone}">Coach tone</span></a>
         <a th:href="@{/chat}"
-           th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
-           th:text="#{menu.chat}">Talk to Hybrx</a>
+           th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"><span class="menu-label" th:text="#{menu.chat}">Talk to Hybrx</span></a>
     </details>
 
     <!--/*
@@ -466,29 +499,32 @@
     <details class="menu-group"
              th:attr="open=${currentPath != null and (currentPath == '/sessions'
                       or #strings.startsWith(currentPath, '/storico'))} ? 'open' : null">
-        <summary class="menu-top" th:text="#{menu.group.history}">History and records</summary>
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('record')}"></span>
+            <span class="menu-label" th:text="#{menu.group.history}">History and records</span>
+        </summary>
         <a th:href="@{/storico/gare}"
-           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"
-           th:text="#{menu.history.races}">Races and tests</a>
+           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"><span class="menu-label" th:text="#{menu.history.races}">Races and tests</span></a>
         <a th:href="@{/sessions}"
-           th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
-           th:text="#{menu.history}">Workout history</a>
+           th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"><span class="menu-label" th:text="#{menu.history}">Workout history</span></a>
         <a th:href="@{/storico/record}"
-           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"
-           th:text="#{menu.history.records}">Personal records</a>
+           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"><span class="menu-label" th:text="#{menu.history.records}">Personal records</span></a>
         <a th:href="@{/storico/infortuni}"
-           th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
-           th:text="#{menu.history.injuries}">Injuries</a>
+           th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"><span class="menu-label" th:text="#{menu.history.injuries}">Injuries</span></a>
     </details>
 
     <a class="menu-top" th:href="@{/memory}"
-       th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null"
-       th:text="#{menu.memory}">AI notes</a>
+       th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+        <span class="menu-label" th:text="#{menu.memory}">AI notes</span>
+    </a>
 
 
     <a class="menu-top" th:href="@{/profile}"
-       th:attr="aria-current=${currentPath == '/profile'} ? 'page' : null"
-       th:text="#{nav.profile}">Profile</a>
+       th:attr="aria-current=${currentPath == '/profile'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('person')}"></span>
+        <span class="menu-label" th:text="#{nav.profile}">Profile</span>
+    </a>
 
     <!--/*
       ---------- le due che si impostano e basta ----------
@@ -508,14 +544,20 @@
       apposta.
     */-->
     <a class="menu-top" th:href="@{/connections}"
-       th:attr="aria-current=${currentPath == '/connections'} ? 'page' : null"
-       th:text="#{menu.sync}">Connections</a>
+       th:attr="aria-current=${currentPath == '/connections'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+        <span class="menu-label" th:text="#{menu.sync}">Connections</span>
+    </a>
     <a class="menu-top" th:href="@{/import}"
-       th:attr="aria-current=${currentPath == '/import'} ? 'page' : null"
-       th:text="#{menu.import}">Upload .FIT files</a>
+       th:attr="aria-current=${currentPath == '/import'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
+        <span class="menu-label" th:text="#{menu.import}">Upload .FIT files</span>
+    </a>
     <a class="menu-top" th:href="@{/privacy}"
-       th:attr="aria-current=${currentPath == '/privacy'} ? 'page' : null"
-       th:text="#{menu.account}">Your data</a>
+       th:attr="aria-current=${currentPath == '/privacy'} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('info')}"></span>
+        <span class="menu-label" th:text="#{menu.account}">Your data</span>
+    </a>
 
     <span class="menu-sep"></span>
 
