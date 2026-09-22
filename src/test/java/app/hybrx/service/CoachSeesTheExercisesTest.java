@@ -63,7 +63,7 @@ class CoachSeesTheExercisesTest {
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Davide", "davide@example.com", null, null, null, null,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK,
-                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, false));
+                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, false));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(any(UUID.class))).thenReturn(TODAY);
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneId.from(ZoneOffset.UTC));

@@ -2016,6 +2016,13 @@ modifica di dipendenza+config, non di codice.
 > solo per metà delle strade. Unica esclusa, dichiarata: `telemetry_samples`, la hypertable dei
 > campioni. Le righe che esistevano prima della migrazione hanno `NULL`, che vuol dire «prima».
 
+> **[v3.2] (2026-09-22)** **Il profilo dice anche che atleta sei.** `users.athlete_type` (V105):
+> ibrido, corridore, Hyrox, CrossFit, powerlifter, bodybuilder, triatleta, fitness, altro — uno
+> solo, facoltativo, scelto nel profilo e nella schermata del corpo dell'onboarding. **Non
+> sostituisce le discipline:** quelle dicono cosa allena e si leggono dal calendario, questa dice
+> come si considera, e arriva al coach come tono («their own words, never contradict it»). NULL
+> vuol dire che non l'ha detto, e il coach in quel caso non dice niente.
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno

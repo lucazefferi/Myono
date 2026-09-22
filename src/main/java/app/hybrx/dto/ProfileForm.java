@@ -95,6 +95,14 @@ public class ProfileForm {
 
     private String lifestyle;
 
+    /**
+     * Come si definisce: ibrido, corridore, powerlifter…
+     *
+     * <p>Facoltativo, a differenza dei due qui sopra: nessuna stima lo legge. Lo legge il coach, e
+     * "non l'ha detto" e' una risposta che sa gestire — inventargli un'etichetta no.
+     */
+    private String athleteType;
+
     /** The three circumferences the Navy body-fat estimate needs. All optional. */
     private BigDecimal waistCm;
 
@@ -120,6 +128,7 @@ public class ProfileForm {
         form.preferredTheme = profile.preferredTheme().id();
         form.sex = profile.sex() == null ? null : profile.sex().id();
         form.lifestyle = profile.lifestyle() == null ? null : profile.lifestyle().id();
+        form.athleteType = profile.athleteType() == null ? null : profile.athleteType().id();
         form.waistCm = profile.waistCm();
         form.neckCm = profile.neckCm();
         form.hipCm = profile.hipCm();
@@ -196,6 +205,14 @@ public class ProfileForm {
 
     public void setLifestyle(String lifestyle) {
         this.lifestyle = lifestyle;
+    }
+
+    public String getAthleteType() {
+        return athleteType;
+    }
+
+    public void setAthleteType(String athleteType) {
+        this.athleteType = athleteType;
     }
 
     public BigDecimal getWaistCm() {

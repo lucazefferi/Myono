@@ -89,6 +89,7 @@ public class ProfileController {
     private void addBiometrics(Model model, AthleteProfile profile) {
         model.addAttribute("sexes", Sex.values());
         model.addAttribute("lifestyles", Lifestyle.values());
+        model.addAttribute("athleteTypes", app.hybrx.model.AthleteType.values());
         model.addAttribute("bmi", body.bmi(profile));
         model.addAttribute("bodyFat", body.bodyFatPercent(profile));
         model.addAttribute("bodyFatMargin", BodyComposition.BODY_FAT_ERROR_POINTS);

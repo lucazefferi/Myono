@@ -171,6 +171,12 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V105__what_kind_of_athlete.sql`** adds `users.athlete_type`, nullable, with a `CHECK` against a
+closed list. Nothing to backfill and nothing to watch: NULL means "they have not said", which is a
+legitimate answer the coach handles by saying nothing. `WhatKindOfAthleteTest` keeps the enum and
+the constraint in step — the same guard as the consent scopes, written after a mismatch there
+answered 500 on a screen that could only say "check your connection".
+
 **`V104__every_row_says_when.sql`** adds `created_at` and `updated_at` where they were missing —
 seventeen tables and thirty-one respectively — plus one `set_updated_at()` function and a
 `BEFORE UPDATE` trigger on all forty-one. **No table rewrite:** the columns are added without a

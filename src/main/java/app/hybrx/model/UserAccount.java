@@ -93,6 +93,10 @@ public class UserAccount {
     @Column(name = "lifestyle", length = 16)
     private String lifestyle;
 
+    /** Come si definisce: ibrido, corridore, powerlifter... Null: non l'ha detto. */
+    @Column(name = "athlete_type", length = 16)
+    private String athleteType;
+
     /** Neck and hip, for the Navy body-fat estimate. Optional, like the waist they go with. */
     @Column(name = "neck_cm", precision = 4, scale = 1)
     private BigDecimal neckCm;
@@ -370,6 +374,15 @@ public class UserAccount {
 
     public void setLifestyle(Lifestyle value) {
         this.lifestyle = value == null ? null : value.id();
+    }
+
+    /** Null quando non l'ha detto, e nessuno sceglie per lui: vedi {@link AthleteType}. */
+    public AthleteType getAthleteType() {
+        return AthleteType.fromId(athleteType).orElse(null);
+    }
+
+    public void setAthleteType(AthleteType value) {
+        this.athleteType = value == null ? null : value.id();
     }
 
     public BigDecimal getNeckCm() {

@@ -230,6 +230,11 @@ public class UserService {
         // unrecognised value becomes "unset", never a stored string the formulas would trip over.
         account.setSex(Sex.fromId(form.getSex()).orElse(null));
         account.setLifestyle(Lifestyle.fromId(form.getLifestyle()).orElse(null));
+        // Un valore che non e' dell'elenco diventa "non l'ha detto", non un errore: l'elenco chiuso
+        // sta nel menu, e quello che arriva da una richiesta fatta a mano non deve poter scrivere
+        // un'etichetta che il coach poi legge come se fosse dell'atleta.
+        account.setAthleteType(
+                app.hybrx.model.AthleteType.fromId(form.getAthleteType()).orElse(null));
         account.setWaistCm(form.getWaistCm());
         account.setNeckCm(form.getNeckCm());
         account.setHipCm(form.getHipCm());

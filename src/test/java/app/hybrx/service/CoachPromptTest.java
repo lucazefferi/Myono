@@ -51,7 +51,7 @@ class CoachPromptTest {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
                 maxHr == null ? null : maxHr.shortValue(),
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null, null, false);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null, null, null, false);
     }
 
     @Test
@@ -107,6 +107,37 @@ class CoachPromptTest {
         assertThat(context).contains("35");
         assertThat(context).doesNotContain("Luca");
         assertThat(context).doesNotContain("athlete@example.com");
+    }
+
+    /**
+     * Come si definisce l'atleta arriva al coach, e quando non l'ha detto non arriva niente.
+     *
+     * <p><i>«Se si definisce un atleta ibrido, se si definisce un powerlifter…»</i> — il campo
+     * esiste per questo: senza, due atleti con lo stesso calendario si sentono dire la stessa cosa,
+     * e al powerlifter che corre per il fiato «bene, aumentiamo il chilometraggio» è l'esatto
+     * contrario di quello che vuole.
+     *
+     * <p>Reso davvero e non letto nel sorgente: qui la cosa che conta è cosa c'è nella stringa che
+     * parte.
+     */
+    @Test
+    @DisplayName("il coach sa come si definisce l'atleta, e tace quando non l'ha detto")
+    void carriesTheAthleteType() {
+        AthleteProfile powerlifter = new AthleteProfile(
+                "Luca", "athlete@example.com", null, null, null, null,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null,
+                app.hybrx.model.AthleteType.POWERLIFTER, null, null, null, null, false);
+
+        String context = prompt.athleteContext(powerlifter, List.of());
+
+        assertThat(context)
+                .contains("powerlifter")
+                .as("e dice che l'ha scelto lui: non e' una diagnosi, e non va contraddetto")
+                .contains("their own words");
+
+        assertThat(prompt.athleteContext(profile("Sam", null, null), List.of()))
+                .as("chi non l'ha detto non si vede assegnare un'etichetta")
+                .doesNotContain("Calls themselves");
     }
 
     @Test

@@ -33,7 +33,7 @@ class BodyCompositionTest {
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
                 null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex,
-                Lifestyle.ACTIVE,
+                Lifestyle.ACTIVE, null,
                 waistCm == null ? null : new BigDecimal(waistCm),
                 neckCm == null ? null : new BigDecimal(neckCm),
                 hipCm == null ? null : new BigDecimal(hipCm), null, false);

@@ -309,6 +309,16 @@ public class CoachPrompt {
                     .append(" (activity factor ").append(profile.lifestyle().activityFactor())
                     .append(")\n");
         }
+        // Come si definisce, quando l'ha detto. Non e' l'elenco delle discipline qui sotto - quelle
+        // dicono cosa allena, questa dice cosa si considera - e senza, due atleti con lo stesso
+        // calendario si sentono dire la stessa cosa: al powerlifter che corre per il fiato "bene,
+        // aumentiamo il chilometraggio", che e' l'esatto contrario di quello che vuole. La frase
+        // dice anche che l'ha scelto lui, perche' il modello non deve leggerla come una diagnosi.
+        if (profile.athleteType() != null) {
+            context.append("- Calls themselves a: ").append(profile.athleteType().id())
+                    .append(" (their own words, from their profile - let it set the tone and the"
+                            + " priorities, never contradict it)\n");
+        }
         if (bmi != null) {
             context.append("- BMI: ").append(bmi).append('\n');
         }

@@ -636,6 +636,7 @@ public class OnboardingController {
         // read: the wizard asks the same questions in fewer words, never different ones.
         model.addAttribute("sexes", Sex.values());
         model.addAttribute("lifestyles", Lifestyle.values());
+        model.addAttribute("athleteTypes", app.hybrx.model.AthleteType.values());
         model.addAttribute("categories", AthleteGoal.Category.values());
         return "onboarding/" + step.id();
     }

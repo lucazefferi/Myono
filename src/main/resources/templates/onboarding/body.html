@@ -100,6 +100,23 @@
                 <div class="field-error" th:if="${#fields.hasErrors('sex')}" th:errors="*{sex}"></div>
                 <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
 
+                <!--/* Che atleta e'. Qui e non su una schermata sua: e' una domanda sola con un
+                     menu, e una schermata in piu' nella procedura e' una schermata in piu' da cui
+                     uscire. Sta accanto allo stile di vita perche' sono le due domande di questa
+                     pagina a cui si risponde scegliendo invece che misurando. */-->
+                <label for="athleteType">
+                    <span th:text="#{field.athleteType}">What kind of athlete</span>
+                    <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
+                </label>
+                <select id="athleteType" th:field="*{athleteType}">
+                    <option value="" th:text="#{field.athleteType.unset}">Not stated</option>
+                    <option th:each="option : ${athleteTypes}" th:value="${option.id()}"
+                            th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</option>
+                </select>
+                <p class="muted" th:text="#{profile.athleteTypeHint}">
+                    It sets the tone of what the coach tells you.
+                </p>
+
                 <label for="lifestyle">
                     <span th:text="#{field.lifestyle}">Lifestyle</span>
                     <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>

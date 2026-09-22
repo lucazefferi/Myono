@@ -136,6 +136,32 @@
             </div>
             <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
 
+            <!--/*
+              ---------- che atleta sei ----------
+
+              "L'utente nel profilo deve poter selezionare anche il tipo di atleta che e': se si
+              definisce un atleta ibrido, se si definisce un powerlifter, se si definisce un
+              bodybuilder, se si definisce un corridore, eccetera."
+
+              NON E' LA STESSA COSA DELLE DISCIPLINE, che stanno sulla pagina degli obiettivi:
+              quelle dicono cosa fa - corsa il martedi', palestra il giovedi' - e questa dice come
+              si considera. Due atleti con lo stesso calendario vogliono sentirsi dire cose diverse
+              se uno e' un powerlifter che corre per il fiato e l'altro un maratoneta che fa pesi
+              per non rompersi, ed e' l'unica cosa che lo distingue.
+
+              Facoltativo, e con la voce "non l'ho deciso" davanti a tutte: chi non si riconosce in
+              nessuna non deve inventarsi un'etichetta per salvare il profilo.
+            */-->
+            <label for="athleteType" th:text="#{field.athleteType}">What kind of athlete</label>
+            <select id="athleteType" th:field="*{athleteType}">
+                <option value="" th:text="#{field.athleteType.unset}">Not stated</option>
+                <option th:each="option : ${athleteTypes}" th:value="${option.id()}"
+                        th:text="#{'athleteType.' + ${option.messageSuffix()}}">Hybrid</option>
+            </select>
+            <p class="muted" th:text="#{profile.athleteTypeHint}">
+                It sets the tone of what the coach tells you.
+            </p>
+
             <label for="lifestyle" th:text="#{field.lifestyle}">Lifestyle</label>
             <select id="lifestyle" th:field="*{lifestyle}">
                 <option value="" th:text="#{field.lifestyle.unset}">Not stated</option>

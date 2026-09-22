@@ -15346,3 +15346,41 @@ il segno regge e l'unica accesa resta quella vera.
 La prova fissa la **proprietà** e non il numero — almeno mezzo, sotto il pieno: un `0.55` scritto in
 un test va rosso al prossimo ritocco, su una modifica che non lo riguarda, e il modo più rapido di
 farlo tornare verde è cancellarlo.
+
+---
+
+## 2026-09-22 — Che atleta sei, detto da te
+
+*«L'utente nel profilo deve poter selezionare anche il tipo di atleta che è: se si definisce un
+atleta ibrido, se si definisce un powerlifter, se si definisce un bodybuilder, se si definisce un
+corridore, eccetera»*, e subito dopo *«ovviamente aggiungi anche il campo all'onboarding»*.
+
+**Non è l'elenco delle discipline, ed è per questo che è un campo in più e non uno al loro posto.**
+Le discipline dicono *cosa fa* — corsa il martedì, palestra il giovedì — e si leggono anche dal
+calendario. Questa dice *come si considera*, ed è la cosa che decide il tono: due atleti con lo
+stesso identico calendario vogliono sentirsi dire cose diverse se uno è un powerlifter che corre per
+il fiato e l'altro un maratoneta che fa pesi per non rompersi. Al primo, «bene, aumentiamo il
+chilometraggio» è l'esatto contrario di quello che vuole.
+
+**Uno solo e non una lista di caselle.** Spuntare «powerlifter» e «maratoneta» insieme è un modo di
+non rispondere; chi fa davvero tutte e due è un ibrido, e quella voce c'è ed è la prima — è anche il
+tipo di atleta per cui questa applicazione è nata.
+
+**Facoltativo, e NULL vuol dire «non l'ha detto».** Nessun valore di ripiego: un tipo scelto dal
+server finirebbe nel prompt indistinguibile da uno scelto dall'atleta, e il coach lo userebbe per
+impostare il tono di un'identità che nessuno ha dichiarato. Quando manca, la riga nel prompt non
+c'è affatto.
+
+**Arriva al coach come tono, non come diagnosi.** La riga dice *«their own words, from their
+profile — let it set the tone and the priorities, never contradict it»*: il modello deve sapere che
+è l'atleta ad aver scelto quella parola, o la tratta come una valutazione e comincia a discuterla.
+
+**Nell'onboarding sta sulla schermata del corpo**, accanto all'attività settimanale, e non su una
+schermata sua: è una domanda sola con un menu, e una schermata in più nella procedura è una
+schermata in più da cui uscire — le due lì sono già le domande a cui si risponde scegliendo invece
+che misurando.
+
+`WhatKindOfAthleteTest` tiene insieme i tre posti in cui l'elenco esiste — l'enum, il `CHECK` della
+migrazione e i due menu — che è la forma di `EveryConsentScopeIsAcceptedByTheDatabaseTest` e per la
+stessa ragione: là codice e vincolo erano d'accordo ciascuno con se stesso, e il disaccordo è uscito
+come un 500 in produzione su una schermata che poteva solo dire «controlla la connessione».

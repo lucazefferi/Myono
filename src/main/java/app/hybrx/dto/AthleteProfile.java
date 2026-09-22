@@ -3,6 +3,7 @@ package app.hybrx.dto;
 
 
 import app.hybrx.model.Accent;
+import app.hybrx.model.AthleteType;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
@@ -33,6 +34,14 @@ public record AthleteProfile(
         Accent preferredAccent,
         Sex sex,
         Lifestyle lifestyle,
+        /**
+         * Come l'atleta si definisce: ibrido, corridore, powerlifter… Null quando non l'ha detto.
+         *
+         * <p>Qui dentro e non letto a parte per la stessa ragione di tutto il resto: ogni pagina
+         * legge gia' questa riga una volta, e una seconda query per una parola disferebbe il lavoro
+         * che ha portato una resa a una lettura sola della tabella users.
+         */
+        AthleteType athleteType,
         BigDecimal waistCm,
         BigDecimal neckCm,
         BigDecimal hipCm,
@@ -69,6 +78,7 @@ public record AthleteProfile(
                 account.getPreferredAccent(),
                 account.getSex(),
                 account.getLifestyle(),
+                account.getAthleteType(),
                 account.getWaistCm(),
                 account.getNeckCm(),
                 account.getHipCm(),
