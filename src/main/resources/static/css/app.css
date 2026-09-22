@@ -15147,7 +15147,17 @@ button.session-share {
 /* La riga che si apre. Un <details> e non uno script: il browser sa gia' farlo, si tocca da
    tastiera, e senza JavaScript funziona lo stesso. Niente triangolino - il segno qui sarebbe un
    terzo elemento su una riga che ne ha gia' due, e la riga intera e' il bersaglio. */
-.record-line { flex: 1 1 auto; min-width: 0; }
+/* `1 1 0` e non `1 1 auto`, ed e' tutta la differenza fra una riga che regge e una che si spezza.
+   Con la base `auto` la misura di partenza di questo elemento e' la LARGHEZZA DEL SUO CONTENUTO: con
+   un nome lungo diventa piu' larga di quello che resta, e una riga che va a capo non la stringe -
+   manda a capo l'altro elemento, cioe' i comandi. E' quello che si vedeva: la penna sotto, da sola,
+   e il numero di QUELLA riga piu' a destra di tutti gli altri perche' il riassunto si era preso la
+   carta intera.
+
+   Con la base `0` la misura di partenza e' zero: prende quello che resta dopo i comandi, sempre gli
+   stessi sessanta pixel, e il nome va a capo dentro. "Se il nome e' molto lungo scrivilo su due
+   righe e lascia l'icona e il numero allineati bene a destra." */
+.record-line { flex: 1 1 0; min-width: 0; }
 .record-line > summary {
   display: flex;
   align-items: baseline;

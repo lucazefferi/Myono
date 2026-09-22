@@ -355,8 +355,15 @@ class TheHistoryAndRecordsPagesRenderTest {
         return new java.util.LinkedHashMap<>(Map.of(
                 RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
                         OGGI.minusDays(20), "detected", null, new BigDecimal("5000"))),
-                RecordArea.GYM, List.of(new RecordRow(null, "Panca piana", "140 kg",
-                        OGGI, "detected", mio, new BigDecimal("140"))),
+                RecordArea.GYM, List.of(
+                        // Il nome piu' lungo che questo elenco ha davvero: e' quello su cui la
+                        // riga si spezzava, mandando a capo la penna e portando il numero fuori
+                        // colonna. Un banco che non contiene il caso peggiore non puo' vederlo.
+                        new RecordRow(null, "Flessioni delle braccia con bilanciere kambered",
+                                "30 kg", OGGI.minusDays(3), "detected", null,
+                                new BigDecimal("30")),
+                        new RecordRow(null, "Panca piana", "140 kg",
+                                OGGI, "detected", mio, new BigDecimal("140"))),
                 RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
                         OGGI.minusDays(60), "hand",
                         new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40", 4360,

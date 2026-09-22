@@ -14867,3 +14867,23 @@ toccava qualcos'altro. Misurato con il dito sopra: titolo `rgb(242,243,247)`, ic
 `rgb(255,0,159)` — che è la regola di questa applicazione, il colore sta sulla sagoma e non sulle
 parole.
 
+### `flex: 1 1 auto` contro `flex: 1 1 0`, e la riga che si spezzava
+
+*«Quando il nome dell'esercizio è molto lungo si sputtana tutto: manda a capo la penna e disallinea
+i numeri. Scrivilo piuttosto su due righe e lascia l'icona e il numero allineati bene a destra.»*
+
+La riga è un flex che va a capo, con dentro due cose: il riassunto (nome + numero) e i due comandi.
+Il riassunto aveva base `auto`, cioè **la sua misura di partenza era la larghezza del proprio
+contenuto**: con un nome lungo diventava più larga di quello che restava, e a quel punto la riga non
+lo stringe — manda a capo l'altro elemento. Quindi la penna finiva sotto, da sola, e il riassunto si
+prendeva la carta intera, portando il numero di *quella* riga più a destra di tutti gli altri.
+
+Con base `0` la misura di partenza è zero: il riassunto prende quello che resta dopo i comandi —
+sempre gli stessi sessanta pixel — e il nome va a capo dentro. Tre caratteri di differenza, e la
+riga regge.
+
+**E il banco adesso contiene il caso peggiore vero.** Il nome su cui si spezzava —
+«Flessioni delle braccia con bilanciere kambered» — è nel modello che la prova rende: un banco che
+non contiene il caso peggiore non può vedere il guasto, ed è la regola che in questo progetto è già
+costata sei giri. Misurato dopo: numeri tutti a 287, comandi tutti a 355, nessuno a capo.
+
