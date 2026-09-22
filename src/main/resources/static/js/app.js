@@ -3331,9 +3331,16 @@
     e' esattamente quello che si vede nella segnalazione.
 
     "Quando si apre la tastiera deve coprire il tab rapido, non spostarlo sopra la
-    tastiera": senza il sollevamento la barra resta attaccata al fondo del viewport
-    di impaginazione, che la tastiera copre. E' anche il comportamento che iOS ha da
-    solo - quello di cui di solito ci si lamenta - e qui e' quello giusto.
+    tastiera." Non bastava non sollevarla: iOS sposta DA SOLO gli elementi fissi
+    insieme al viewport visivo quando la tastiera si apre, quindi con zero la barra
+    saliva lo stesso - riportato una seconda volta, con la barra in mezzo allo schermo
+    sopra la tastiera. Per rimetterla dov'era bisogna scendere di quanto il browser
+    l'ha alzata, cioe' dello stesso scarto col segno meno.
+
+    Sui browser che non la alzano lo scarto e' zero e non cambia niente; su quelli
+    che ridimensionano il viewport di impaginazione - Android - lo scarto e' zero
+    per costruzione. Dove invece la alzano, la barra torna attaccata al fondo del
+    viewport di impaginazione, che e' quello che la tastiera copre.
   */
   var SCRIVIBILI = 'input:not([type=checkbox]):not([type=radio]):not([type=submit])'
       + ':not([type=button]):not([type=file]), textarea, select, [contenteditable=""]'
@@ -3371,7 +3378,8 @@
     be a full restyle per frame for no reason at all.
   */
   function place() {
-    var below = tastieraAperta() ? 0 : gap();
+    // Col segno meno mentre si scrive: vedi sopra, il browser l'ha gia' alzata di tanto.
+    var below = tastieraAperta() ? -gap() : gap();
     if (below !== published) {
       published = below;
       document.documentElement.style.setProperty('--viewport-bottom', below + 'px');

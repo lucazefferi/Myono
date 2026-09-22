@@ -227,17 +227,26 @@ class BottomBarTest {
      *
      * <p>The two look identical to arithmetic and are opposites in intent, so they are told apart by
      * the only thing that distinguishes them: the keyboard is open because something you can type
-     * into has focus. With focus in a field the lift is zero, and the bar stays at the bottom of the
-     * layout viewport — which is exactly where the keyboard covers it.
+     * into has focus.
+     *
+     * <p><b>E non basta non sollevarla: bisogna riportarla giù.</b> Riferito una seconda volta, con
+     * la stessa fotografia — <i>«quando si apre la tastiera deve coprire la barra, e la barra
+     * rimanere ancorata al fondo della schermata, non deve mai muoversi in alto o in basso»</i>.
+     * Con lo scarto a zero la barra saliva lo stesso, perché <b>iOS sposta da solo gli elementi
+     * fissi</b> insieme al viewport visivo quando la tastiera si apre. Per rimetterla dov'era
+     * bisogna scendere di quanto il browser l'ha alzata: lo stesso scarto, col segno meno.
+     *
+     * <p>Il segno è tutta la correzione, ed è una riga: senza, la seconda versione è
+     * indistinguibile dalla prima.
      */
     @Test
-    @DisplayName("with focus in a text field the bar is not lifted, so the keyboard covers it")
+    @DisplayName("con la tastiera aperta la barra scende, invece di salire")
     void theKeyboardCoversTheBarInsteadOfMovingIt() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
 
         assertThat(script)
-                .as("the lift is skipped while something you can type into has focus")
-                .contains("var below = tastieraAperta() ? 0 : gap();");
+                .as("col segno meno: il browser l'ha gia' alzata, e questo la riporta giu'")
+                .contains("var below = tastieraAperta() ? -gap() : gap();");
 
         // Le caselle e i bottoni non aprono nessuna tastiera: se contassero, il rialzo verrebbe
         // annullato mentre la barra dell'indirizzo scorre via, cioe' il difetto di prima.

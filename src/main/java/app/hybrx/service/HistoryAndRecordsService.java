@@ -23,6 +23,7 @@ import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.AthleteInjuryRepository;
 import app.hybrx.repository.AthleteRecordRepository;
 import app.hybrx.repository.GymRecordRepository;
+import app.hybrx.repository.HiddenRecordRepository;
 
 /**
  * Lo storico e i record: quello che è già successo, letto da dove già sta.
@@ -43,13 +44,16 @@ public class HistoryAndRecordsService {
     private final GymRecordRepository lifts;
     private final AthleteRecordRepository declared;
     private final AthleteInjuryRepository injuries;
+    private final HiddenRecordRepository hidden;
 
     public HistoryAndRecordsService(ActivityQueryRepository activities, GymRecordRepository lifts,
-            AthleteRecordRepository declared, AthleteInjuryRepository injuries) {
+            AthleteRecordRepository declared, AthleteInjuryRepository injuries,
+            HiddenRecordRepository hidden) {
         this.activities = activities;
         this.lifts = lifts;
         this.declared = declared;
         this.injuries = injuries;
+        this.hidden = hidden;
     }
 
     // ---------------------------------------------------------------- i record
@@ -85,6 +89,13 @@ public class HistoryAndRecordsService {
                 .collect(Collectors.groupingBy(AthleteRecord::getArea,
                         java.util.LinkedHashMap::new, Collectors.toList()));
 
+        // Quello che l'atleta ha tolto, letto una volta: una query, non una per riga.
+        Map<RecordArea, java.util.Set<String>> tolti = new java.util.EnumMap<>(RecordArea.class);
+        for (var gone : hidden.findByUserId(userId)) {
+            tolti.computeIfAbsent(gone.getArea(), a -> new java.util.HashSet<>())
+                    .add(key(gone.getLabel()));
+        }
+
         Map<RecordArea, List<RecordRow>> everything = new java.util.LinkedHashMap<>();
         for (RecordArea area : RecordArea.values()) {
             List<RecordRow> rows = switch (area) {
@@ -92,6 +103,13 @@ public class HistoryAndRecordsService {
                 case GYM -> gymRows(lifts.bestLifts(userId), byHand.get(area));
                 default -> handRows(byHand.get(area));
             };
+            // Il nascondiglio vale solo su ciò che è CALCOLATO: una riga scritta a mano si toglie
+            // togliendola, e se l'atleta la riscrive deve ricomparire. Altrimenti "elimina" su un
+            // record scritto a mano diventerebbe un divieto a scriverlo di nuovo.
+            java.util.Set<String> gone = tolti.getOrDefault(area, java.util.Set.of());
+            rows = rows.stream()
+                    .filter(row -> row.isMine() || !gone.contains(key(row.name())))
+                    .toList();
             if (!rows.isEmpty()) {
                 everything.put(area, rows);
             }
@@ -305,10 +323,34 @@ public class HistoryAndRecordsService {
         }).orElse(false);
     }
 
-    /** Ne toglie uno. Per id e per atleta, come ogni cosa qui dentro. */
+    /**
+     * Toglie un record, scritto a mano o calcolato.
+     *
+     * <p>Chiesto così: <i>«inserisci bottone "elimina record" da tutti i record»</i>. I due casi
+     * sono due cose diverse e il bottone è uno solo, che è come deve essere — chi lo preme vuole
+     * che quella riga non ci sia più, e non gli interessa da dove veniva:
+     *
+     * <ul>
+     *   <li><b>Scritto a mano:</b> si cancella la riga. Se domani lo riscrive, ricompare.</li>
+     *   <li><b>Calcolato:</b> non c'è nessuna riga da cancellare — è il risultato di una query
+     *       sulle attività e sulle serie spuntate. Cancellarlo vorrebbe dire buttare
+     *       l'allenamento per togliere un numero sbagliato. Si registra invece la decisione, che
+     *       è quello che l'atleta ha davvero espresso.</li>
+     * </ul>
+     *
+     * <p>Le due cose insieme e non in alternativa: su una riga dove il calcolato e lo scritto a mano
+     * parlano della stessa cosa, toglierne uno solo la lascerebbe lì con l'altro numero.
+     */
     @Transactional
-    public void forget(UUID userId, UUID recordId) {
-        declared.deleteByIdAndUserId(recordId, userId);
+    public void forget(UUID userId, UUID recordId, String area, String label) {
+        if (recordId != null) {
+            declared.deleteByIdAndUserId(recordId, userId);
+        }
+        RecordArea where = RecordArea.from(area);
+        if (label != null && !label.isBlank()
+                && !hidden.existsByUserIdAndAreaAndLabelIgnoreCase(userId, where, label.strip())) {
+            hidden.save(new app.hybrx.model.HiddenRecord(userId, where, label.strip()));
+        }
     }
 
     // ------------------------------------------------------------- gli infortuni

@@ -2890,6 +2890,8 @@ textarea.plan-exercise-title:focus {
   color: inherit;
   font-weight: 650;
 }
+/* Il bersaglio resta quarantaquattro, il bollo pieno no: "icone + X e penna sempre senza sfondo di
+   nessun tipo". E' la stessa regola delle X, che qui dentro sono solo un glifo da un pezzo. */
 .plan-set-plus {
   display: inline-flex;
   align-items: center;
@@ -2899,15 +2901,14 @@ textarea.plan-exercise-title:focus {
   flex: 0 0 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-text);
   font: inherit;
-  font-size: 28px;
-  font-weight: 600;
   line-height: 1;
   cursor: pointer;
 }
+.plan-set-plus:active { background: transparent; box-shadow: none; }
 .plan-set-plus:hover { filter: brightness(1.06); }
 .plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -2961,17 +2962,14 @@ textarea.plan-exercise-title:focus {
 .plan-new:hover { filter: brightness(1.06); }
 /* Il cerchio non e' piu' l'accento su fondo trasparente ma un buco nell'accento: sopra il pieno
    un secondo pieno dello stesso colore sarebbe invisibile. */
+/* Il segno e basta, senza niente dietro: "icone + X e penna sempre senza sfondo di nessun tipo". */
 .plan-new-plus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 25px;
   height: 25px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.16);
   color: inherit;
-  font-size: 22px;
-  font-weight: 700;
   line-height: 1;
 }
 
@@ -6728,8 +6726,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .plan-set-plus::after { width: 2.6px; height: 15px; }
 .plan-set-more-empty .plan-set-plus::before { width: 13px; height: 2.4px; }
 .plan-set-more-empty .plan-set-plus::after { width: 2.4px; height: 13px; }
-.manual-entry-plus::before { width: 10px; height: 2.1px; }
-.manual-entry-plus::after { width: 2.1px; height: 10px; }
+.manual-entry-plus::before { width: 13px; height: 2.6px; }
+.manual-entry-plus::after { width: 2.6px; height: 13px; }
 .agenda-add::before { width: 10px; height: 1.8px; }
 .agenda-add::after { width: 1.8px; height: 10px; }
 .story-plus::before { width: 17px; height: 2.4px; }
@@ -12930,14 +12928,26 @@ h3.session-exercise-name {
     --sport-walking: #a21caf;
   }
 }
-.sport-ink { display: inline-flex; align-items: center; }
+.sport-ink { display: inline-flex; align-items: center; color: var(--accent-text); }
 .sport-ink .ico { display: block; }
-.sport-ink[data-sport="running"] { color: var(--sport-running); }
-.sport-ink[data-sport="strength"] { color: var(--sport-strength); }
-.sport-ink[data-sport="cycling"] { color: var(--sport-cycling); }
-.sport-ink[data-sport="swimming"] { color: var(--sport-swimming); }
-.sport-ink[data-sport="hiking"] { color: var(--sport-hiking); }
-.sport-ink[data-sport="walking"] { color: var(--sport-walking); }
+/* ---------- la sagoma della disciplina, nel colore dell'accento ----------
+
+   "Le icone delle discipline devono avere il colore dell'accento ovunque, TRANNE nel calendario
+   mensile dove mantengono i loro colori distintivi per migliorare la lettura."
+
+   E' la stessa regola che questa applicazione ha gia' scritto altrove, vista da vicino: il colore
+   marca cio' su cui si puo' agire, e sei colori diversi in un elenco di allenamenti sono sei
+   categorie che nessuno ha chiesto di distinguere - li' la disciplina e' gia' scritta accanto.
+
+   Nel mese no: li' la sagoma e' sola dentro a una casella da quaranta pixel, senza una parola
+   accanto, e sei caselle di seguito dello stesso colore non si leggono. Il colore e' l'unica cosa
+   che le distingue, quindi li' resta. */
+.agenda-month-sport[data-sport="running"] { color: var(--sport-running); }
+.agenda-month-sport[data-sport="strength"] { color: var(--sport-strength); }
+.agenda-month-sport[data-sport="cycling"] { color: var(--sport-cycling); }
+.agenda-month-sport[data-sport="swimming"] { color: var(--sport-swimming); }
+.agenda-month-sport[data-sport="hiking"] { color: var(--sport-hiking); }
+.agenda-month-sport[data-sport="walking"] { color: var(--sport-walking); }
 
 /* ----------------------------------------------------------------------------
    TREND CARICHI
@@ -13214,18 +13224,21 @@ h3.session-exercise-name {
 /* Il triangolino nativo se ne va: il "+" dice già che cosa fa il comando. */
 .manual-entry-open::-webkit-details-marker { display: none; }
 .manual-entry-open::marker { content: ""; }
+/* Il segno e basta, nel colore dell'accento: "sostituisci tutte le icone + e x di questo tipo con
+   le icone pulite e color accento". Era un cerchio pieno di accento con dentro il glifo scuro - un
+   bollo, che accanto a una parola pesa quanto la parola. Il disegno non cambia: le due barre sono
+   gia' quelle, con i capi tondi. Cambia che non c'e' piu' niente dietro.
+
+   Aperto ruota di 45 gradi ed e' una X - lo stesso segno che toglie, che e' anche quello che fa:
+   chiude il riquadro che il + ha aperto. */
 .manual-entry-plus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 19px;
-  font-weight: 700;
+  color: var(--accent-text);
   line-height: 1;
 }
 .manual-entry[open] .manual-entry-plus { transform: rotate(45deg); }
@@ -15323,24 +15336,32 @@ button.session-share {
   text-transform: uppercase;
   color: var(--mut);
 }
-/* Il "+" di quest'area. Lo stesso segno del riquadro che aggiunge a mano - tondo, pieno
-   dell'accento, il glifo nel colore che ci sta sopra - perche' fa la stessa cosa: apre quel
-   modulo, con l'area gia' scelta. */
+/* Il "+" di quest'area: lo stesso segno del riquadro che aggiunge a mano, perche' fa la stessa
+   cosa - apre quel modulo, con l'area gia' scelta. Pulito e nel colore dell'accento, senza il bollo
+   pieno che aveva: accanto a "3 record" un cerchio pieno pesa piu' di quello che dice. */
 .record-card-add {
   flex: 0 0 auto;
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-text);
+  font-size: 0;
   text-decoration: none;
 }
-.record-card-add:hover { text-decoration: none; opacity: .88; }
+.record-card-add::before,
+.record-card-add::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: currentColor;
+  border-radius: 999px;
+}
+.record-card-add::before { width: 13px; height: 2.6px; }
+.record-card-add::after { width: 2.6px; height: 13px; }
+.record-card-add:hover { text-decoration: none; color: var(--accent); }
 
 /* ---------- lo storico degli infortuni ----------
 

@@ -130,9 +130,18 @@ public class HistoryController {
         return "redirect:/storico/record";
     }
 
-    @PostMapping("/storico/record/{recordId}/delete")
-    public String forget(@PathVariable UUID recordId) {
-        history.forget(currentUser.get().id(), recordId);
+    /**
+     * Toglie un record, scritto a mano o calcolato.
+     *
+     * <p>Un indirizzo solo per tutti e due, perché il gesto è uno solo: chi preme vuole che quella
+     * riga non ci sia più. L'id c'è dove c'è una riga da cancellare; l'area e il nome ci sono
+     * sempre, e sono quello con cui si riconosce un record che nessuna tabella contiene.
+     */
+    @PostMapping("/storico/record/elimina")
+    public String forget(@RequestParam(required = false) UUID recordId,
+            @RequestParam(required = false) String area,
+            @RequestParam(required = false) String label) {
+        history.forget(currentUser.get().id(), recordId, area, label);
         return "redirect:/storico/record";
     }
 

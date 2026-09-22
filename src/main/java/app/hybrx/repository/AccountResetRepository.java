@@ -101,6 +101,10 @@ public class AccountResetRepository {
         // intorno a una spalla che l'atleta ha appena dichiarato di voler dimenticare.
         "athlete_injuries",
         "athlete_records",
+        // La decisione "questo record non contarlo" riguarda numeri calcolati da attivita' e serie:
+        // se quelle se ne vanno, la decisione non ha piu' niente da nascondere. Tenerla vorrebbe
+        // dire un record che, riallenandosi, non ricompare - e nessuno saprebbe perche'.
+        "athlete_hidden_records",
         // I risultati delle gare e dei test, PRIMA delle date a cui appartengono. Non per il
         // vincolo - quello e' ON DELETE SET NULL e non si lamenterebbe - ma per cio' che lascerebbe
         // indietro: righe con il tempo di una gara e nessuna gara dietro, cioe' lo storico di una

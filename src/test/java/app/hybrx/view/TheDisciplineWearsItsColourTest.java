@@ -63,11 +63,37 @@ class TheDisciplineWearsItsColourTest {
             assertThat(css.split(java.util.regex.Pattern.quote(token), -1).length - 1)
                     .as(sport + " ha un colore sul buio, uno sul chiaro e uno sul tema di sistema")
                     .isGreaterThanOrEqualTo(3);
+            // Spostata, non cancellata: il colore distintivo adesso vive SOLO nel calendario del
+            // mese - "le icone delle discipline devono avere il colore dell'accento ovunque, tranne
+            // nel calendario mensile dove mantengono i loro colori distintivi per migliorare la
+            // lettura". La garanzia e' la stessa - ogni disciplina con una sagoma ha il suo colore,
+            // in tutti e due i temi - e cambia dove la si cerca.
             assertThat(css)
-                    .as("e l'icona lo legge dalla disciplina scritta nella riga")
-                    .contains(".sport-ink[data-sport=\"" + suffisso + "\"]")
+                    .as("e la casella del mese lo legge dalla disciplina scritta nella riga")
+                    .contains(".agenda-month-sport[data-sport=\"" + suffisso + "\"]")
                     .contains("color: var(--sport-" + suffisso + ")");
         }
+    }
+
+    /**
+     * <b>E fuori dal mese la sagoma prende l'accento.</b>
+     *
+     * <p>Il colore in questa applicazione marca ciò su cui si può agire, e sei colori diversi in un
+     * elenco di allenamenti sono sei categorie che nessuno ha chiesto di distinguere — lì la
+     * disciplina è già scritta accanto. Nel mese no: la sagoma è sola dentro a una casella da
+     * quaranta pixel, senza una parola accanto, e sei caselle di seguito dello stesso colore non si
+     * leggono.
+     */
+    @Test
+    @DisplayName("fuori dal calendario del mese la sagoma e' nel colore dell'accento")
+    void outsideTheMonthTheSilhouetteTakesTheAccent() throws IOException {
+        String css = senzaCommenti(CSS);
+        int regola = css.indexOf(".sport-ink {");
+
+        assertThat(regola).as("la regola di base della sagoma").isGreaterThan(0);
+        assertThat(css.substring(regola, css.indexOf('}', regola)))
+                .as("l'accento, non un colore per disciplina")
+                .contains("color: var(--accent-text)");
     }
 
     /**

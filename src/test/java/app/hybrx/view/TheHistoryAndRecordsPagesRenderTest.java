@@ -127,14 +127,29 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .as("il rilevato sostituisce lo scritto a mano, e la riga lo dice")
                 .doesNotContain("110 kg")
                 .contains("Il tuo, scritto a mano: 110")
-                // Sul reso e non sul sorgente: l'inclusione di un'icona qui e' gia' risolta, e
-                // cercare "icon('edit')" vorrebbe dire cercare il testo del template dentro alla
-                // pagina - verde solo finche' nessuno rende davvero.
-                .as("e i due comandi ci sono solo dove c'e' qualcosa di scritto a mano")
-                .contains("aria-label=\"Correggi questo record\"")
-                .contains("aria-label=\"Togli questo record\"")
                 .as("e il + di ogni area, con l'area gia' scelta")
                 .contains("/storico/record?aggiungi=gym#aggiungi");
+
+        // OGNI riga porta il proprio modulo e il proprio "elimina", compresa quella calcolata: era
+        // il difetto riferito come "se tocco la penna su un record registrato dall'app non succede
+        // nulla" - la penna portava al modulo in fondo alla pagina, che si apriva sempre sulla
+        // stessa distanza invece che sui dati di quella riga.
+        int righe = main.split("<li class=\"record\"", -1).length - 1;
+        assertThat(righe).as("le righe rese").isEqualTo(4);
+        assertThat(main.split("record-edit-form", -1).length - 1)
+                .as("un modulo di correzione per riga, calcolata o no")
+                .isEqualTo(righe);
+        assertThat(main.split("record-erase", -1).length - 1)
+                .as("e un «elimina record» per riga")
+                .isEqualTo(righe);
+        // Con uno spazio QUALUNQUE fra i due attributi: il reso manda a capo dove il template va a
+        // capo, e un `contains` con uno spazio solo va rosso per l'indentazione invece che per il
+        // dato. E' la trappola dei controlli sul testo, nella sua forma piu' stupida.
+        assertThat(main)
+                .as("il modulo di una riga calcolata sa gia' di che cosa parla")
+                .containsPattern("name=\"label\"\\s+value=\"Panca piana\"")
+                .as("e quello di una riga di corsa porta la distanza, non il nome della chiave")
+                .containsPattern("name=\"distance\"\\s+value=\"5k\"");
     }
 
     @Test

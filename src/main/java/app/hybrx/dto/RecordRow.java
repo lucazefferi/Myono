@@ -30,6 +30,21 @@ import java.time.LocalDate;
 public record RecordRow(String labelKey, String label, String value, LocalDate when,
         String source, RecordMine mine, java.math.BigDecimal numberForOrder) {
 
+    /**
+     * Il nome con cui questa riga si riconosce: quello scritto, o l'id della distanza canonica.
+     *
+     * <p>Serve ai due moduli della riga — quello che la corregge e quello che la toglie — perché è
+     * la chiave con cui un record scritto a mano si lega a uno calcolato. Qui e non nel template:
+     * ricavarlo dalla chiave del messaggio è un taglio di stringa, e un taglio di stringa dentro a
+     * un attributo è un'espressione che o non si compila (è successo) o sbaglia in silenzio.
+     */
+    public String name() {
+        if (label != null) {
+            return label;
+        }
+        return labelKey == null ? "" : labelKey.substring(labelKey.lastIndexOf('.') + 1);
+    }
+
     /** Vero quando il numero mostrato è quello scritto a mano, e non uno rilevato. */
     public boolean isMine() {
         return "hand".equals(source);

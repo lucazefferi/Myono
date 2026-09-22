@@ -171,6 +171,12 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V102__a_record_the_athlete_does_not_want.sql`** creates `athlete_hidden_records`, empty at deploy
+time and `ON DELETE CASCADE` from `users`. Nothing to watch. **Retention:** it is the athlete's own
+decision — "do not count this record" — and it stays until the account goes, like their notes. No
+nightly job touches it; it grows by one row each time somebody removes a computed record, which is
+to say almost never.
+
 **`V100__injuries_have_a_history.sql`** and **`V101__records_written_by_hand.sql`** create two
 small tables, `athlete_injuries` and `athlete_records`, both empty at deploy time and both
 `ON DELETE CASCADE` from `users`. Nothing to do and nothing to watch: a `CREATE TABLE` takes no

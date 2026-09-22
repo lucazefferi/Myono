@@ -66,25 +66,19 @@
                 <li class="record" th:each="row : ${records.get(area)}">
 
                     <!--/*
-                      ---------- la riga si apre e dice quando ----------
+                      ---------- la riga si apre, e dentro c'e' tutto ----------
 
-                      *"Togli la data da tutti i record, mantienila memorizzata pero', e se uno
-                      clicca il record aprila nella riga sotto con scritto «registrato il ...»."*
+                      Un <details> e non uno script, e non un collegamento che ricarica: *"se tocco
+                      la penna per modificare un record gia' registrato dall'app non succede nulla"*.
+                      Succedeva, ma altrove - la penna portava al modulo in fondo alla pagina, la
+                      pagina si ricaricava e tutte le carte si richiudevano, quindi a schermo non
+                      cambiava niente. Adesso quello che serve sta dentro alla riga che lo riguarda,
+                      e si apre dove si e' toccato.
 
-                      La data era una colonna da settantotto pixel su una carta che ne ha
-                      duecentonovanta, cioe' un quarto della riga speso per il dato che si guarda di
-                      meno: quello che si cerca in un elenco di record e' il nome e il numero. Tolta
-                      dalla riga, "Distensioni - panca inclinata" ci sta su una riga sola.
-
-                      UN <details> E NON UNO SCRIPT: il browser sa gia' aprire e chiudere, si tocca
-                      da tastiera, e senza JavaScript funziona lo stesso. I due comandi stanno FUORI
-                      dal riassunto, perche' un collegamento e un bottone dentro a un <summary> sono
-                      due comandi nello stesso punto - e il riassunto ne e' gia' uno.
-
-                      Il giorno e' scritto come dappertutto qui dentro, "27 AGO 2026" e non
-                      27/08/2026: tre numeri separati da barre si leggono solo dopo aver deciso
-                      quale dei due primi e' il mese, ed e' una decisione che un'applicazione usata
-                      in due lingue non puo' chiedere a chi guarda.
+                      LA PENNA E' DENTRO AL RIASSUNTO, e non e' un comando suo: un collegamento o un
+                      bottone dentro a un <summary> sono due comandi nello stesso punto. E' un segno,
+                      e il bersaglio e' la riga intera - che su un telefono e' anche un bersaglio
+                      molto piu' comodo di un'icona da quindici pixel.
                     */-->
                     <details class="record-line">
                         <summary>
@@ -92,6 +86,9 @@
                                   th:text="${row.labelKey() != null}
                                            ? #{${row.labelKey()}} : ${row.label()}">Panca piana</span>
                             <span class="record-time" th:text="${row.value()}">110 kg</span>
+                            <span class="record-pencil" aria-hidden="true">
+                                <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                            </span>
                         </summary>
 
                         <p class="record-note">
@@ -107,140 +104,97 @@
                             <span class="record-declared" th:unless="${row.source() == 'detected'}"
                                   th:text="#{'records.from.' + ${row.source()}}">by hand</span>
                         </p>
-                    </details>
 
-                    <!--/*
-                      I DUE COMANDI, E LA PENNA SU OGNI RIGA.
+                        <!--/* Quello scritto a mano che un numero rilevato ha superato: si vede
+                             qui, dove c'e' anche il modulo che lo corregge. */-->
+                        <p class="record-note" th:if="${row.minePassed()}"
+                           th:text="#{records.passed(${row.mine().typed()})}">yours: 110</p>
 
-                      C'era solo dove l'atleta aveva scritto qualcosa, e su un elenco di venti
-                      massimali calcolati voleva dire venti righe senza comandi: *"mancano ancora
-                      icone penna e x"*. Adesso c'e' sempre, e fa la stessa cosa in tutti e due i
-                      casi - apre il numero dell'atleta per quella cosa: dove c'e' gia' lo corregge,
-                      dove non c'e' apre il modulo con l'area e il nome gia' scritti.
+                        <!--/*
+                          IL MODULO, LO STESSO NEI DUE CASI. Dove l'atleta aveva gia' scritto il
+                          proprio numero lo corregge; dove il numero e' calcolato ne scrive uno suo,
+                          che da quel momento vale piu' di quello letto dai dati - ed e' la cosa che
+                          mancava: un massimale sbagliato in una seduta non si poteva correggere da
+                          nessuna parte.
 
-                      LA X SOLO DOVE C'E' QUALCOSA DI SUO DA TOGLIERE. Un massimale calcolato dalle
-                      serie non si cancella da qui: e' il risultato di un allenamento registrato, e
-                      si corregge dove l'allenamento e' scritto. Una X che sembra togliere e non
-                      toglie e' peggio di una X che non c'e'.
+                          L'area e il nome viaggiano nascosti: sono quello che lega la riga scritta
+                          a mano a quella calcolata, e non sono qualcosa che si ribatte.
+                        */-->
+                        <form class="manual-entry-form record-edit-form" method="post"
+                              th:action="${row.hasMine()}
+                                         ? @{'/storico/record/' + ${row.mine().id()}}
+                                         : @{/storico/record}">
+                            <input type="hidden" name="area" th:value="${area.id()}">
+                            <input type="hidden" name="label" th:value="${row.name()}">
+                            <input type="hidden" name="distance"
+                                   th:if="${!area.fixedLabels().isEmpty()}"
+                                   th:value="${row.name()}">
 
-                      La X e' un modulo suo, ACCANTO e mai dentro: un <form> dentro a un <form> il
-                      browser lo butta via, e quello che viene dopo finisce attaccato a cio' che
-                      resta.
-                    */-->
-                    <div class="record-tools">
-                        <a class="orb-x"
-                           th:href="${row.hasMine()}
-                                    ? @{/storico/record(correggi=${row.mine().id()})}
-                                      + '#r-' + ${row.mine().id()}
-                                    : @{/storico/record(aggiungi=${area.id()}, nome=${row.label()})}
-                                      + '#aggiungi'"
-                           th:attr="aria-label=#{records.edit}">
-                            <span th:replace="~{fragments/icons :: icon('edit')}"></span>
-                        </a>
+                            <th:block th:if="${area.measure().name() == 'TIME'}">
+                                <label th:for="'e-h-' + ${row.hashCode()}"
+                                       th:text="#{records.field.time}">Your time</label>
+                                <div class="record-hms">
+                                    <input name="hours" type="number" min="0" max="24"
+                                           inputmode="numeric"
+                                           th:id="'e-h-' + ${row.hashCode()}"
+                                           th:value="${row.hasMine()} ? ${row.mine().hours()} : null"
+                                           th:attr="aria-label=#{records.field.hours}">
+                                    <span aria-hidden="true">h</span>
+                                    <input name="minutes" type="number" min="0" max="59"
+                                           inputmode="numeric"
+                                           th:value="${row.hasMine()} ? ${row.mine().minutes()} : null"
+                                           th:attr="aria-label=#{records.field.minutes}">
+                                    <span aria-hidden="true">m</span>
+                                    <input name="seconds" type="number" min="0" max="59"
+                                           inputmode="numeric"
+                                           th:value="${row.hasMine()} ? ${row.mine().seconds()} : null"
+                                           th:attr="aria-label=#{records.field.seconds}">
+                                    <span aria-hidden="true">s</span>
+                                </div>
+                            </th:block>
+                            <th:block th:unless="${area.measure().name() == 'TIME'}">
+                                <label th:for="'e-v-' + ${row.hashCode()}"
+                                       th:text="${area.measure().name() == 'LOAD'}
+                                                ? #{records.field.load}
+                                                : #{records.field.distance}">The load</label>
+                                <input type="text" name="value" maxlength="12" inputmode="decimal"
+                                       th:id="'e-v-' + ${row.hashCode()}"
+                                       th:value="${row.hasMine()} ? ${row.mine().typed()} : null">
+                            </th:block>
 
-                        <form class="record-drop" method="post" th:if="${row.hasMine()}"
-                              th:action="@{'/storico/record/' + ${row.mine().id()} + '/delete'}">
-                            <button class="orb-x" type="submit"
-                                    th:attr="data-confirm=#{records.drop.confirm(${row.mine().label()})},
-                                             aria-label=#{records.drop}">
-                                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                            </button>
+                            <label th:for="'e-d-' + ${row.hashCode()}"
+                                   th:text="#{records.field.day}">When</label>
+                            <input type="date" name="achievedOn"
+                                   th:id="'e-d-' + ${row.hashCode()}"
+                                   th:value="${row.hasMine()} ? ${row.mine().achievedOn()} : null">
+
+                            <button class="btn btn-primary" type="submit"
+                                    th:text="#{records.edit.submit}">Save it</button>
                         </form>
-                    </div>
 
-                    <th:block th:if="${row.hasMine()}">
-                        <!--/* Superato da uno rilevato: la riga lo dice invece di nasconderlo.
-                             L'atleta ha scritto 110 e ne vede 140, e senza una parola quella e' una
-                             pagina che ha perso quello che lui aveva battuto a mano. */-->
-                        <span class="record-passed" th:if="${row.minePassed()}"
-                              th:text="#{records.passed(${row.mine().typed()})}">yours: 110</span>
-
-                        <!--/* Il modulo, a tutta riga e solo sulla riga che lo ha chiesto. Un
-                             <details> qui vorrebbe dire che i due comandi non possono stare in un
-                             angolo assoluto - il modulo che si apre dentro a quell'angolo ci
-                             starebbe largo due caratteri - ed e' lo stesso motivo per cui la
-                             correzione di una gara e' fatta cosi': si arriva con l'indirizzo, e il
-                             modulo e' gia' aperto dove serve. */-->
-                        <div class="record-edit-open" th:id="'r-' + ${row.mine().id()}"
-                             th:if="${editing != null
-                                     and editing.toString() == row.mine().id().toString()}">
-                            <form class="manual-entry-form" method="post"
-                                  th:action="@{'/storico/record/' + ${row.mine().id()}}">
-                                <!--/* Lo stesso menu del modulo che aggiunge, dove l'elenco e'
-                                     chiuso: correggere un record di corsa non deve poter
-                                     reintrodurre a mano un nome che il menu ha appena chiuso. */-->
-                                <th:block th:if="${!area.fixedLabels().isEmpty()}">
-                                    <label th:for="'e-l-' + ${row.mine().id()}"
-                                           th:text="#{records.field.distance.which}">Which one</label>
-                                    <select name="distance" th:id="'e-l-' + ${row.mine().id()}">
-                                        <option th:each="d : ${area.fixedLabels()}"
-                                                th:value="${d.id()}"
-                                                th:selected="${d.id() == row.mine().label()}"
-                                                th:text="#{'records.' + ${d.id()}}">10 km</option>
-                                    </select>
-                                </th:block>
-                                <th:block th:if="${area.fixedLabels().isEmpty()}">
-                                    <label th:for="'e-l-' + ${row.mine().id()}"
-                                           th:text="#{records.field.label}">What</label>
-                                    <input type="text" name="label" maxlength="120"
-                                           autocomplete="off"
-                                           th:id="'e-l-' + ${row.mine().id()}"
-                                           th:value="${row.mine().label()}">
-                                </th:block>
-
-                                <!--/* Qui l'area si sa gia', quindi il campo giusto lo sceglie il
-                                     server e non serve nessuno script: e' lo stesso disegno del
-                                     modulo qui sotto, senza la parte che cambia. */-->
-                                <th:block th:if="${area.measure().name() == 'TIME'}">
-                                    <label th:for="'e-h-' + ${row.mine().id()}"
-                                           th:text="#{records.field.time}">Your time</label>
-                                    <div class="record-hms">
-                                        <input name="hours" type="number" min="0" max="24"
-                                               inputmode="numeric"
-                                               th:id="'e-h-' + ${row.mine().id()}"
-                                               th:value="${row.mine().hours()}"
-                                               th:attr="aria-label=#{records.field.hours}">
-                                        <span aria-hidden="true">h</span>
-                                        <input name="minutes" type="number" min="0" max="59"
-                                               inputmode="numeric"
-                                               th:value="${row.mine().minutes()}"
-                                               th:attr="aria-label=#{records.field.minutes}">
-                                        <span aria-hidden="true">m</span>
-                                        <input name="seconds" type="number" min="0" max="59"
-                                               inputmode="numeric"
-                                               th:value="${row.mine().seconds()}"
-                                               th:attr="aria-label=#{records.field.seconds}">
-                                        <span aria-hidden="true">s</span>
-                                    </div>
-                                </th:block>
-                                <th:block th:unless="${area.measure().name() == 'TIME'}">
-                                    <label th:for="'e-v-' + ${row.mine().id()}"
-                                           th:text="${area.measure().name() == 'LOAD'}
-                                                    ? #{records.field.load}
-                                                    : #{records.field.distance}">The load</label>
-                                    <input type="text" name="value" maxlength="12"
-                                           inputmode="decimal"
-                                           th:id="'e-v-' + ${row.mine().id()}"
-                                           th:value="${row.mine().typed()}">
-                                </th:block>
-
-                                <label th:for="'e-d-' + ${row.mine().id()}"
-                                       th:text="#{records.field.day}">When</label>
-                                <input type="date" name="achievedOn"
-                                       th:id="'e-d-' + ${row.mine().id()}"
-                                       th:value="${row.mine().achievedOn()}">
-
-                                <label th:for="'e-n-' + ${row.mine().id()}"
-                                       th:text="#{records.field.note}">Anything to add?</label>
-                                <textarea name="note" rows="2" maxlength="1000"
-                                          th:id="'e-n-' + ${row.mine().id()}"
-                                          th:text="${row.mine().note()}"></textarea>
-
-                                <button class="btn btn-primary" type="submit"
-                                        th:text="#{records.edit.submit}">Save it</button>
-                            </form>
-                        </div>
-                    </th:block>
+                        <!--/* «Elimina record», su ogni riga. ACCANTO al modulo e mai dentro: un
+                             <form> dentro a un <form> il browser lo butta via, e quello che viene
+                             dopo finisce attaccato a cio' che resta. Chiede prima, come ogni
+                             comando che cancella. */-->
+                        <form class="record-erase" method="post"
+                              th:action="@{/storico/record/elimina}">
+                            <input type="hidden" name="recordId"
+                                   th:if="${row.hasMine()}" th:value="${row.mine().id()}">
+                            <input type="hidden" name="area" th:value="${area.id()}">
+                            <input type="hidden" name="label" th:value="${row.name()}">
+                            <!--/* Il nome nella domanda e' quello che si legge sulla riga: la
+                                 distanza tradotta dove c'e' una chiave, il nome scritto dove no.
+                                 Risolto con th:with, perche' un #{...} dentro agli argomenti di un
+                                 altro #{...} non e' un'espressione valida e tronca la pagina con
+                                 stato 200 - la prima trappola scritta in CLAUDE.md. */-->
+                            <th:block th:with="visto=${row.labelKey() != null}
+                                               ? #{${row.labelKey()}} : ${row.label()}">
+                                <button class="btn btn-quiet btn-small" type="submit"
+                                        th:attr="data-confirm=#{records.drop.confirm(${visto})}"
+                                        th:text="#{records.drop}">Remove this record</button>
+                            </th:block>
+                        </form>
+                    </details>
                 </li>
             </ul>
         </details>

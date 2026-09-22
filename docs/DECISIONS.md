@@ -14887,3 +14887,72 @@ riga regge.
 non contiene il caso peggiore non può vedere il guasto, ed è la regola che in questo progetto è già
 costata sei giri. Misurato dopo: numeri tutti a 287, comandi tutti a 355, nessuno a capo.
 
+---
+
+## 2026-09-22 — Ogni riga si apre e si corregge, e i segni non hanno più un bollo dietro
+
+### La penna che non faceva niente
+
+*«Se tocco la penna per modificare un record già registrato dall'app non succede nulla.»* Succedeva,
+ma altrove: la penna era un collegamento al modulo in fondo alla pagina, la pagina si ricaricava, e
+al ricaricamento **tutte le carte si richiudevano**. A schermo non cambiava niente. E anche quando
+lo si trovava, quel modulo si apriva sempre sulla prima distanza — <i>«deve aprire il form coi dati
+attualmente presenti su quel record»</i>.
+
+Adesso ogni riga è un `<details>` e si porta dentro tutto: quando è stata registrata, il modulo con
+i **suoi** dati, e «elimina record». Niente ricaricamento, niente carte che si richiudono, niente
+modulo da cercare. La penna è dentro al riassunto come **segno**, non come comando: un collegamento
+o un bottone dentro a un `<summary>` sono due comandi nello stesso punto, e il bersaglio è la riga
+intera — che su un telefono è anche molto più comodo di un'icona da quindici pixel.
+
+### «Elimina record» su ogni riga, anche su quelle che non esistono
+
+Un record calcolato **non è una riga**: è il risultato di una query sulle attività e sulle serie
+spuntate. Non c'è niente da cancellare, e cancellare la seduta vorrebbe dire buttare l'allenamento
+per togliere un numero sbagliato. Quello che si può registrare è la decisione — *«questo non
+contarlo»* — ed è `athlete_hidden_records` (V102), chiave area più nome, la stessa con cui la query
+raggruppa i massimali.
+
+Un indirizzo solo per tutti e due i casi, perché il gesto è uno solo: chi preme vuole che quella
+riga non ci sia più. L'id c'è dove c'è una riga da cancellare; l'area e il nome ci sono sempre.
+
+**E il nascondiglio vale solo su ciò che è calcolato.** Una riga scritta a mano si toglie
+togliendola, e se l'atleta la riscrive deve ricomparire — altrimenti «elimina» diventerebbe un
+divieto a scriverla di nuovo.
+
+### I segni non hanno più niente dietro
+
+*«Sostituisci tutte le icone + e × di questo tipo con le icone pulite e color accento», «icone + ×
+e penna sempre senza sfondo di nessun tipo».* Erano bolli: un cerchio pieno di accento con dentro il
+glifo scuro. Accanto a una parola un bollo pesa quanto la parola. Il disegno non è cambiato — le due
+barre del `+` erano già quelle, con i capi tondi — è sparito quello che c'era dietro.
+
+**Uno è rimasto, e va detto:** il `+` che aggiunge una foto alla cartolina. Sta **sopra una
+fotografia**, e il suo fondo scuro con il bordo bianco è quello che lo rende visibile su
+un'immagine chiara. Toglierlo lì vorrebbe dire un comando invisibile su metà delle foto.
+
+### La disciplina prende l'accento, tranne nel mese
+
+*«Le icone delle discipline devono avere il colore dell'accento ovunque, tranne nel calendario
+mensile dove mantengono i loro colori distintivi per migliorare la lettura.»* È la regola di questa
+applicazione vista da vicino: il colore marca ciò su cui si può agire, e sei colori diversi in un
+elenco di allenamenti sono sei categorie che nessuno ha chiesto di distinguere — lì la disciplina è
+già scritta accanto.
+
+Nel mese no: la sagoma è sola dentro a una casella da quaranta pixel, senza una parola accanto, e
+sei caselle di seguito dello stesso colore non si leggono. `TheDisciplineWearsItsColourTest` non è
+stata cancellata: la garanzia è la stessa — ogni disciplina con una sagoma ha il suo colore, in
+tutti e due i temi — e **cambia dove la si cerca**.
+
+### La barra sotto la tastiera: non basta non alzarla
+
+Riferito due volte. La prima correzione azzerava il sollevamento quando un campo ha il fuoco, e la
+ragione scritta allora era che «senza il sollevamento la barra resta attaccata al fondo del viewport
+di impaginazione, che la tastiera copre». **Non è vero su iOS**, che sposta da solo gli elementi
+fissi insieme al viewport visivo: con lo scarto a zero la barra saliva lo stesso, e la fotografia è
+arrivata di nuovo.
+
+Per rimetterla dov'era bisogna **scendere di quanto il browser l'ha alzata**: lo stesso scarto, col
+segno meno. Il segno è tutta la correzione, ed è una riga — senza, la seconda versione è
+indistinguibile dalla prima, e la prova che la sorveglia asserisce esattamente quel carattere.
+
