@@ -28,6 +28,25 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
     List<AthleteEvent> findByUserIdAndEventOnBetweenOrderByEventOnAsc(
             UUID userId, LocalDate from, LocalDate to);
 
+    /**
+     * Lo storico: quelle passate che possono avere un risultato, <b>dalla più recente</b>.
+     *
+     * <p>Una lettura sua, e non la finestra qui sopra, perché le due domande sono diverse: quella
+     * dice <i>cosa arriva</i> e sessanta giorni indietro sono abbastanza, questa dice <i>cosa hai
+     * fatto</i> e una gara di un anno fa è esattamente ciò che si cerca su uno storico. Con quella
+     * finestra la pagina «Storico gare e test» non mostrava niente di più vecchio di due mesi, e
+     * non era una scelta: era la query della home usata per un'altra domanda.
+     *
+     * <p>Paginata, perché una lista che cresce per sempre è una pagina che un giorno non si apre.
+     */
+    List<AthleteEvent> findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDesc(
+            UUID userId, LocalDate today, java.util.Collection<app.hybrx.model.EventKind> kinds,
+            org.springframework.data.domain.Pageable page);
+
+    /** Quante sono in tutto: è il numero che dice se esiste una pagina dopo. */
+    long countByUserIdAndEventOnLessThanAndKindIn(
+            UUID userId, LocalDate today, java.util.Collection<app.hybrx.model.EventKind> kinds);
+
     /** Per cancellarne uno: l'id da solo non basta mai. */
     Optional<AthleteEvent> findByIdAndUserId(UUID id, UUID userId);
 }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  Il pager degli elenchi: uno solo, per tutti e quattro.
+
+  Lo storico allenamenti ne aveva uno suo e gli altri tre non ne avevano nessuno - due elenchi con
+  un tetto e nessun modo di superarlo, cioe' righe che non esistevano per chi guardava. Adesso la
+  marcatura sta qui e ogni pagina passa i propri due indirizzi.
+
+  GLI INDIRIZZI LI COSTRUISCE CHI CHIAMA, e non e' pigrizia: il nome del parametro cambia da una
+  pagina all'altra (`p` sugli storici, `page` sulle sedute, dove viaggia anche nei moduli che
+  cancellano) e un nome di parametro non si puo' comporre dentro a un @{...}. Chi chiama scrive i
+  suoi due link, che sa gia' fare, e passa `null` dove la pagina non c'e'.
+
+  LE PAROLE ARRIVANO RISOLTE per la ragione scritta in CLAUDE.md: un #{...} dentro agli argomenti di
+  un altro #{...} non e' un'espressione valida e tronca la pagina con stato 200. Chi chiama le
+  risolve con th:with, una riga sopra.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<nav class="history-pager" th:fragment="pager(back, forward, count, backWord, forwardWord)"
+     th:if="${back != null or forward != null}">
+    <!--/* Il verso: indietro a sinistra, avanti a destra, e in mezzo quanti ce ne sono in tutto -
+         che e' anche l'unica cosa che dice se vale la pena andare avanti. Dove una delle due non
+         c'e' resta il posto vuoto, cosi' il conteggio non salta da una parte all'altra fra la
+         prima pagina e la seconda. */-->
+    <a th:if="${back != null}" th:href="${back}" th:text="${backWord}">Più recenti</a>
+    <span th:unless="${back != null}" aria-hidden="true"></span>
+
+    <span class="muted" th:text="${count}">42 in tutto</span>
+
+    <a th:if="${forward != null}" th:href="${forward}" th:text="${forwardWord}">Più vecchi</a>
+    <span th:unless="${forward != null}" aria-hidden="true"></span>
+</nav>
+
+</body>
+</html>

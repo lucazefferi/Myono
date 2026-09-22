@@ -26,8 +26,15 @@ import app.hybrx.repository.TrainingHistoryRepository;
 @Service
 public class TrainingHistoryService {
 
-    /** Rows a page. Both kinds together, so the page is a page of workouts, not of tables. */
-    public static final int PAGE_SIZE = 30;
+    /**
+     * Rows a page. Both kinds together, so the page is a page of workouts, not of tables.
+     *
+     * <p><b>Lo stesso numero degli altri tre storici</b>, e preso dalla loro costante invece che
+     * riscritto: le quattro schermate stanno nello stesso gruppo del cassetto e si sfogliano con lo
+     * stesso pager, e un pager che conta dieci di qua e trenta di là è un pager da imparare due
+     * volte. Erano trenta perché questa pagina è stata paginata anni prima delle altre.
+     */
+    public static final int PAGE_SIZE = HistoryAndRecordsService.A_PAGE;
 
     private final TrainingHistoryRepository history;
     private final ActivityQueryRepository activities;

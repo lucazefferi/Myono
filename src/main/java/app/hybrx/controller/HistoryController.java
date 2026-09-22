@@ -55,25 +55,48 @@ public class HistoryController {
      * anche il futuro non è uno storico.
      */
     @GetMapping("/storico/gare")
-    public String races(@RequestParam(required = false) UUID risultato, Model model) {
+    public String races(@RequestParam(required = false) UUID risultato,
+            @RequestParam(required = false, name = "p") Integer page, Model model) {
         UUID userId = currentUser.get().id();
-        var past = events.forTheDashboard(userId).stream()
-                .filter(event -> event.isPast() && event.kind() != null
-                        && event.kind().canHaveAResult())
-                .toList();
+        int wanted = page == null ? 0 : Math.max(0, page);
+        var past = events.pastRaces(userId, wanted, HistoryAndRecordsService.A_PAGE);
+        // Una pagina oltre la fine e' un indirizzo vecchio, non un errore: si torna alla prima.
+        if (past.isEmpty() && wanted > 0) {
+            wanted = 0;
+            past = events.pastRaces(userId, 0, HistoryAndRecordsService.A_PAGE);
+        }
         model.addAttribute("races", past);
-        // Una query per la pagina, non una per riga.
+        // Una query per la pagina, non una per riga - e adesso per le dieci righe della pagina,
+        // non per tutto lo storico.
         model.addAttribute("results", results.byEvent(userId,
                 past.stream().map(app.hybrx.dto.AthleteEventView::id).toList()));
         model.addAttribute("resultOpen", risultato);
+        pager(model, wanted, events.pastRaceCount(userId));
         return "history/races";
+    }
+
+    /**
+     * I tre numeri che un pager ha bisogno di sapere, in un posto solo.
+     *
+     * <p>Gli elenchi sono tre e il pager è uno: scriverlo tre volte è il modo in cui il terzo,
+     * fra sei mesi, conta le pagine in un altro modo.
+     */
+    private static void pager(Model model, int page, long total) {
+        model.addAttribute("page", page);
+        model.addAttribute("total", total);
+        model.addAttribute("pageSize", HistoryAndRecordsService.A_PAGE);
     }
 
     /** I record: calcolati dove si può, dichiarati dove l'applicazione non ha visto niente. */
     @GetMapping("/storico/record")
-    public String records(@RequestParam(required = false) String aperta, Model model) {
-        model.addAttribute("records", history.records(currentUser.get().id(),
-                athlete.now().zone()));
+    public String records(@RequestParam(required = false) String aperta,
+            @RequestParam(required = false, name = "p") Integer page, Model model) {
+        var onScreen = history.recordsPage(currentUser.get().id(), athlete.now().zone(),
+                aperta, page == null ? 0 : page);
+        model.addAttribute("records", onScreen.rows());
+        model.addAttribute("recordTotal", onScreen.total());
+        model.addAttribute("page", onScreen.page());
+        model.addAttribute("pageSize", HistoryAndRecordsService.A_PAGE);
         model.addAttribute("areas", app.hybrx.model.RecordArea.values());
         // Quale carta si riapre: quella su cui si è appena salvato, e nessun'altra. Senza, si torna
         // qui con tutte le aree chiuse e la correzione appena fatta è sotto a una piega — cioè, per
@@ -160,8 +183,16 @@ public class HistoryController {
     // ------------------------------------------------------------- gli infortuni
 
     @GetMapping("/storico/infortuni")
-    public String injuries(Model model) {
-        model.addAttribute("injuries", history.injuries(currentUser.get().id()));
+    public String injuries(@RequestParam(required = false, name = "p") Integer page, Model model) {
+        UUID userId = currentUser.get().id();
+        int wanted = page == null ? 0 : Math.max(0, page);
+        var rows = history.injuries(userId, wanted);
+        if (rows.isEmpty() && wanted > 0) {
+            wanted = 0;
+            rows = history.injuries(userId, 0);
+        }
+        model.addAttribute("injuries", rows);
+        pager(model, wanted, history.injuryCount(userId));
         return "history/injuries";
     }
 

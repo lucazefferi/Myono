@@ -130,6 +130,14 @@
                 </dialog>
             </li>
         </ul>
+
+        <th:block th:with="quanti=#{injuries.count(${total})},
+                           indietro=#{pager.newer}, avanti=#{pager.older}">
+            <div th:replace="~{fragments/pager :: pager(
+                    back=${page > 0} ? @{/storico/infortuni(p=${page - 1})} : null,
+                    forward=${(page + 1) * pageSize < total} ? @{/storico/infortuni(p=${page + 1})} : null,
+                    count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+        </th:block>
     </div>
 
     <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. */-->

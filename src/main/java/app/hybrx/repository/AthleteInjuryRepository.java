@@ -15,6 +15,15 @@ public interface AthleteInjuryRepository extends JpaRepository<AthleteInjury, UU
     /** Dal più recente, con una finestra: niente si legge mai tutto. */
     List<AthleteInjury> findByUserIdOrderByStartedOnDesc(UUID userId, Pageable page);
 
+    /**
+     * Quanti ne ha in tutto.
+     *
+     * <p>C'era un tetto di cinquanta e nessun pager: il cinquantunesimo non era raggiungibile da
+     * nessuna parte dell'applicazione. <b>Un tetto senza pager è peggio della paginazione</b> —
+     * non protegge chi legge, gli nasconde le righe e non glielo dice.
+     */
+    long countByUserId(UUID userId);
+
     Optional<AthleteInjury> findByIdAndUserId(UUID id, UUID userId);
 
     /**

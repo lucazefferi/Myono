@@ -142,6 +142,17 @@
                 </dialog>
             </li>
         </ul>
+
+        <!--/* Dieci per pagina, e le piu' recenti in alto. Le parole le risolve il th:with qui
+             sotto: un #{...} dentro agli argomenti di un altro #{...} tronca la pagina con stato
+             200, ed e' la prima trappola scritta in CLAUDE.md. */-->
+        <th:block th:with="quante=#{races.count(${total})},
+                           indietro=#{pager.newer}, avanti=#{pager.older}">
+            <div th:replace="~{fragments/pager :: pager(
+                    back=${page > 0} ? @{/storico/gare(p=${page - 1})} : null,
+                    forward=${(page + 1) * pageSize < total} ? @{/storico/gare(p=${page + 1})} : null,
+                    count=${quante}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+        </th:block>
     </div>
 
     <!--/* Vuoto: dice cosa fare, e la cosa da fare e' il riquadro qui sotto, che si apre da se'. */-->

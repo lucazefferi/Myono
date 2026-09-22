@@ -181,14 +181,22 @@
         </li>
     </ul>
 
-    <!--/* Only rendered when there is somewhere to go; a disabled pager promises nothing. */-->
-    <nav class="history-pager" th:if="${total > pageSize}">
-        <a th:if="${page > 0}" th:href="@{/sessions(page=${page - 1})}"
-           th:text="#{history.newer}">Newer</a>
-        <span class="muted" th:text="#{history.count(${total})}">42 workouts</span>
-        <a th:if="${(page + 1) * pageSize &lt; total}" th:href="@{/sessions(page=${page + 1})}"
-           th:text="#{history.older}">Older</a>
-    </nav>
+    <!--/* Il pager e' quello di tutti gli elenchi, e la marcatura sta nel suo frammento: questa
+         pagina ne aveva uno suo, gli altri tre storici non ne avevano nessuno. Qui il parametro si
+         chiama `page` e non `p` perche' viaggia anche nei moduli che cancellano, cosi' lo scambio
+         torna sulla pagina che si stava leggendo - ed e' la ragione per cui gli indirizzi li
+         costruisce chi chiama.
+
+         Sta DENTRO alla regione che HTMX sostituisce, di proposito: cancellare l'ultima riga di una
+         pagina cambia se una pagina dopo esiste ancora, e un pager lasciato fuori continuerebbe a
+         offrirla. */-->
+    <th:block th:with="quanti=#{history.count(${total})},
+                       indietro=#{pager.newer}, avanti=#{pager.older}">
+        <div th:replace="~{fragments/pager :: pager(
+                back=${page > 0} ? @{/sessions(page=${page - 1})} : null,
+                forward=${(page + 1) * pageSize < total} ? @{/sessions(page=${page + 1})} : null,
+                count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+    </th:block>
 
 </div>
 

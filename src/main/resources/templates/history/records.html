@@ -47,8 +47,10 @@
                     <span th:replace="~{fragments/icons :: icon(${area.iconName()})}"></span>
                     <h2 class="card-h" th:text="#{'records.area.' + ${area.id()}}">Running</h2>
                 </span>
+                <!--/* Quanti ce ne sono DENTRO, non quanti se ne vedono: con dieci per pagina
+                     il conteggio della testata e' l'unica cosa che dice che ce ne sono altri. */-->
                 <span class="record-card-count"
-                      th:text="#{records.count(${#lists.size(records.get(area))})}">18</span>
+                      th:text="#{records.count(${recordTotal.get(area)})}">18</span>
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </summary>
 
@@ -233,6 +235,27 @@
                     </dialog>
                 </li>
             </ul>
+
+            <!--/* Dieci per area, e il numero di pagina appartiene alla carta che si sta
+                 sfogliando: l'indirizzo porta `aperta` per dire quale, che e' lo stesso parametro
+                 con cui si torna qui dopo un salvataggio. Le altre carte restano sulla prima
+                 pagina, che e' cio' che si vuole - sfogliare la palestra non deve spostare la
+                 corsa.
+
+                 L'ORDINE NON E' IL TEMPO, qui: i record vanno dal piu' piccolo al piu' grande -
+                 chiesto cosi', "valori ordinati dal piu' piccolo al piu' grande, sempre" - quindi
+                 le parole del pager sono "precedenti" e "successivi". "Piu' vecchi" su una
+                 classifica per carico non vuol dire niente. */-->
+            <th:block th:with="quanti=#{records.count(${recordTotal.get(area)})},
+                               indietro=#{pager.prev}, avanti=#{pager.next},
+                               qui=${area.id() == open} ? ${page} : 0">
+                <div th:replace="~{fragments/pager :: pager(
+                        back=${qui > 0}
+                             ? @{/storico/record(aperta=${area.id()}, p=${qui - 1})} : null,
+                        forward=${(qui + 1) * pageSize < recordTotal.get(area)}
+                                ? @{/storico/record(aperta=${area.id()}, p=${qui + 1})} : null,
+                        count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+            </th:block>
         </details>
     </th:block>
 

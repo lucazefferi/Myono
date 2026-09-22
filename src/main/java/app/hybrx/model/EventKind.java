@@ -78,6 +78,17 @@ public enum EventKind {
         return this == RACE || this == TEST;
     }
 
+    /**
+     * Gli stessi, come elenco: serve alla query che pagina lo storico.
+     *
+     * <p>Derivato da {@link #canHaveAResult()} e non scritto a mano: un sesto tipo che un giorno
+     * potesse avere un risultato finirebbe qui da solo, mentre una copia dell'elenco sarebbe la
+     * copia che si dimentica.
+     */
+    public static java.util.List<EventKind> thoseWithAResult() {
+        return java.util.Arrays.stream(values()).filter(EventKind::canHaveAResult).toList();
+    }
+
     /** Il suffisso della chiave nei messaggi, così nessun template scrive un tipo di suo. */
     public String messageSuffix() {
         return name().toLowerCase(java.util.Locale.ROOT);

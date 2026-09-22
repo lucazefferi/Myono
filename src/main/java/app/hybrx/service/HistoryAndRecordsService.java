@@ -37,8 +37,20 @@ import app.hybrx.repository.HiddenRecordRepository;
 @Service
 public class HistoryAndRecordsService {
 
-    /** Quanti infortuni legge l'elenco in una volta. Niente si legge mai tutto. */
-    public static final int A_PAGE = 50;
+    /**
+     * Quante righe mostra una pagina di uno storico. <b>Dieci</b>, chiesto così.
+     *
+     * <p>Lo stesso numero per tutti e tre gli elenchi — gare, record, infortuni — perché sono la
+     * stessa cosa vista tre volte e un pager che conta dieci di qua e cinquanta di là è un pager da
+     * imparare due volte.
+     *
+     * <p><b>È un numero per lo SCHERMO, non per il modello.</b> Quello che il coach legge non passa
+     * di qui: gli infortuni aperti li legge tutti ({@code openInjuries}), le date segnate hanno la
+     * loro finestra ({@code AthleteEventService.forThePrompt}), e nessuno dei due sa che esista una
+     * pagina. Paginare quello che va nel prompt vorrebbe dire un coach che ignora il decimo
+     * infortunio perché sta sulla seconda pagina di una schermata che lui non apre.
+     */
+    public static final int A_PAGE = 10;
 
     private final ActivityQueryRepository activities;
     private final GymRecordRepository lifts;
@@ -122,6 +134,51 @@ public class HistoryAndRecordsService {
             }
         }
         return everything;
+    }
+
+    /**
+     * Una pagina di record per area, più quanti ce ne sono in tutto.
+     *
+     * <p><b>La fetta si taglia qui e non nella query</b>, ed è una decisione. Le righe di un'area
+     * non sono righe di una tabella: sono il risultato della fusione di tre sorgenti — le attività,
+     * le serie spuntate e quello che l'atleta ha scritto a mano — e l'ordine finale lo decide la
+     * fusione. Paginare in SQL vorrebbe dire paginare tre query che poi si mescolano, cioè una
+     * pagina che può contenere nove righe o dodici a seconda di quante si accoppiano.
+     *
+     * <p>Quello che questo protegge è <b>la pagina</b>: dieci righe rese vogliono dire dieci fogli
+     * nel documento invece di trecento. La lettura resta una query per sorgente, indicizzata e su
+     * un solo atleta — un elenco di seicento massimali è centinaia di righe, non centinaia di
+     * query, ed è la differenza che conta.
+     *
+     * <p><b>Nessun tetto sulla lettura</b>, di proposito: un tetto senza pager nasconde le righe e
+     * non lo dice, ed è il difetto che gli infortuni avevano. Il pager è il tetto.
+     *
+     * @param open l'area che si sta sfogliando; le altre restano sulla prima pagina, perché il
+     *     numero di pagina nell'indirizzo è uno solo e appartiene alla carta che si è aperta
+     */
+    @Transactional(readOnly = true)
+    public RecordsOnScreen recordsPage(UUID userId, java.time.ZoneId zone, String open, int page) {
+        Map<RecordArea, List<RecordRow>> everything = records(userId, zone);
+        Map<RecordArea, List<RecordRow>> shown = new java.util.LinkedHashMap<>();
+        Map<RecordArea, Integer> total = new java.util.LinkedHashMap<>();
+
+        for (var entry : everything.entrySet()) {
+            List<RecordRow> rows = entry.getValue();
+            total.put(entry.getKey(), rows.size());
+            int from = entry.getKey().id().equals(open) ? Math.max(0, page) * A_PAGE : 0;
+            // Una pagina oltre la fine non è un errore: è un indirizzo vecchio, o una riga
+            // cancellata mentre la si guardava. Si torna alla prima invece di mostrare il vuoto.
+            if (from >= rows.size()) {
+                from = 0;
+            }
+            shown.put(entry.getKey(), rows.subList(from, Math.min(from + A_PAGE, rows.size())));
+        }
+        return new RecordsOnScreen(shown, total, Math.max(0, page));
+    }
+
+    /** Quello che la schermata dei record riceve: le righe da mostrare, quante sono, dove siamo. */
+    public record RecordsOnScreen(Map<RecordArea, List<RecordRow>> rows,
+            Map<RecordArea, Integer> total, int page) {
     }
 
     /**
@@ -373,9 +430,21 @@ public class HistoryAndRecordsService {
 
     // ------------------------------------------------------------- gli infortuni
 
+    /**
+     * Una pagina di infortuni, dal più recente.
+     *
+     * <p>Erano cinquanta e senza pager, quindi il cinquantunesimo non esisteva per nessuno.
+     */
     @Transactional(readOnly = true)
-    public List<AthleteInjury> injuries(UUID userId) {
-        return injuries.findByUserIdOrderByStartedOnDesc(userId, PageRequest.of(0, A_PAGE));
+    public List<AthleteInjury> injuries(UUID userId, int page) {
+        return injuries.findByUserIdOrderByStartedOnDesc(userId,
+                PageRequest.of(Math.max(0, page), A_PAGE));
+    }
+
+    /** Quanti ne ha in tutto: è il numero che dice se c'è una pagina dopo. */
+    @Transactional(readOnly = true)
+    public long injuryCount(UUID userId) {
+        return injuries.countByUserId(userId);
     }
 
     /** Quelli ancora aperti: è la domanda che serve al coach, ed è diversa dall'elenco. */

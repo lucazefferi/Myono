@@ -15223,3 +15223,68 @@ record, perché `@Pattern` non dichiara `RECORD_COMPONENT` fra i propri bersagli
 Strava. Una terza piattaforma senza la sua riga manda rossa la prova invece di mandare un punto
 interrogativo sullo schermo di qualcuno. E c'è un tetto di venti caratteri: quella targhetta sta
 accanto al titolo, non al posto suo.
+
+---
+
+## 2026-09-22 — Gli elenchi si sfogliano, dieci per volta, e il coach non se ne accorge
+
+*«Metti la paginazione a tutti e tre, 10 elementi per pagina; ovviamente il modello deve poter
+vedere tutto o decidere che lasso di tempo vedere o prelevare.»* La domanda che l'ha preceduta era
+più dura e va scritta come è arrivata: *«la paginazione doveva essere ovvia. Smentiscimi o ammetti
+che hai sbagliato.»*
+
+**Ho sbagliato, su un punto preciso.** Difendendo i fogli resi in linea avevo scritto la regola
+giusta — *si passa a iniettare quando l'elenco è illimitato* — e poi ho dichiarato che questi
+elenchi erano limitati («decine, non migliaia») **senza misurarlo**. Il codice non lo sosteneva: tre
+query senza `LIMIT` (i massimali per nome di esercizio, i record scritti a mano, quelli nascosti), e
+i nomi degli esercizi sono testo libero, quindi errori di battitura e schede importate li
+moltiplicano. Un tetto dichiarato a parole è un tetto che non c'è.
+
+**E gli infortuni avevano un difetto peggiore:** `PageRequest.of(0, 50)` e nessun pager. Il
+cinquantunesimo non era raggiungibile da nessuna parte dell'applicazione, e niente lo diceva. **Un
+tetto senza pager è peggio della paginazione**, perché non protegge chi legge: gli nasconde le righe.
+
+**Quello che invece non era un problema di volume era lo storico gare**, ed è il difetto più grosso
+uscito da questo scambio: la pagina leggeva `forTheDashboard`, cioè la finestra di **sessanta giorni
+indietro** con cui la home risponde a «cosa arriva». Una gara dell'anno scorso — esattamente ciò che
+si cerca su uno storico — non compariva. Adesso ha una query sua: passate, dei tipi che possono
+avere un risultato, **dalla più recente**, una pagina per volta.
+
+### Dove si taglia la fetta, e perché non sempre nella query
+
+Gare, infortuni e allenamenti paginano in SQL, con `LIMIT`/`OFFSET` e un `count`. **I record no, ed
+è una decisione**: le righe di un'area non sono righe di una tabella, sono la fusione di tre
+sorgenti — attività, serie spuntate, scritti a mano — e l'ordine finale lo decide la fusione.
+Paginare in SQL vorrebbe dire paginare tre query che poi si mescolano, cioè una pagina che può
+contenere nove righe o dodici a seconda di quante si accoppiano.
+
+Quello che la fetta in Java protegge è **la pagina**: dieci righe rese vogliono dire dieci `<dialog>`
+nel documento invece di trecento, che era il costo vero. La lettura resta una query per sorgente,
+indicizzata e su un solo atleta. **Nessun tetto sulla lettura**, di proposito: sarebbe di nuovo un
+tetto senza pager.
+
+### La metà che conta: il numero di pagina è dello schermo
+
+Il prompt del coach non passa dai metodi paginati. Gli infortuni aperti si leggono tutti
+(`openInjuries`), le date segnate hanno la loro finestra (`forThePrompt`), e nessuno dei due sa che
+esista una pagina — un coach che ignora il decimo infortunio «perché è sulla seconda pagina»
+sbaglierebbe per una ragione che nel suo mondo non esiste. È la parte che `TheHistoriesArePagedTest`
+sorveglia meglio, perché è quella che si rompe in silenzio: paginare per lo schermo è visibile,
+paginare per il modello no.
+
+### Il pager è uno solo
+
+Lo storico allenamenti ne aveva uno suo e gli altri tre nessuno. Adesso la marcatura sta in
+`fragments/pager :: pager` e ogni pagina passa i propri due indirizzi — **li costruisce chi chiama**
+perché il nome del parametro cambia (`p` sugli storici, `page` sulle sedute, dove viaggia anche nei
+moduli che cancellano) e un nome di parametro non si compone dentro a un `@{...}`. Le parole arrivano
+risolte, per la regola del `#{...}` che non si annida.
+
+Due coppie di parole e non una: su gare, allenamenti e infortuni si sfoglia **il tempo** («più
+recenti» / «più vecchi», le più recenti in alto come chiesto); sui record si sfoglia una
+**classifica per valore** — che resta dal più piccolo al più grande, come chiesto a suo tempo — e lì
+«più vecchi» non vorrebbe dire niente: «precedenti» e «successivi».
+
+**Una pagina oltre la fine riporta alla prima**, su tutti e quattro: succede da solo — si apre la
+seconda pagina, si cancella una riga, la seconda non esiste più — e un elenco vuoto con un pager che
+offre «precedenti» è una schermata che sembra rotta.

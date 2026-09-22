@@ -43,6 +43,7 @@ import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.RecordArea;
+import app.hybrx.service.HistoryAndRecordsService;
 
 /**
  * «Storico e record»: le tre schermate nuove si rendono tutte, e sono fatte con i pezzi che
@@ -95,6 +96,60 @@ class TheHistoryAndRecordsPagesRenderTest {
                         + " barra sta fuori dal modulo")
                 .contains("data-sheet-save")
                 .containsPattern("form=\"race-0-res\"");
+    }
+
+    /**
+     * Il pager si disegna solo dove c'è una pagina, e porta il numero giusto.
+     *
+     * <p>Una pagina in mezzo ha tutte e due le direzioni; la prima non ha «più recenti», e un
+     * elenco che ci sta tutto non ha nessun pager — un comando che non porta da nessuna parte è
+     * peggio di nessun comando.
+     */
+    @Test
+    @DisplayName("il pager ha le due direzioni, e solo dove portano da qualche parte")
+    void thePagerPointsBothWays() {
+        String mezzo = render("history/races", context -> {
+            context.setVariable("races", List.of(gara()));
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+            context.setVariable("page", 1);
+            context.setVariable("total", 25L);
+        });
+
+        finishes(mezzo);
+        assertThat(mezzo)
+                .as("indietro alla prima")
+                .contains("/storico/gare?p=0")
+                .as("e avanti alla terza")
+                .contains("/storico/gare?p=2")
+                .as("con quante ne ha in tutto, scritte come si scrive un numero contato")
+                .contains("25 gare e test");
+
+        String primaPagina = render("history/races", context -> {
+            context.setVariable("races", List.of(gara()));
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+            context.setVariable("page", 0);
+            context.setVariable("total", 25L);
+        });
+        assertThat(primaPagina)
+                .as("dalla prima non si torna indietro")
+                .doesNotContain("p=-1")
+                .contains("/storico/gare?p=1");
+
+        String tuttaQui = render("history/races", context -> {
+            context.setVariable("races", List.of(gara()));
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+            context.setVariable("page", 0);
+            context.setVariable("total", 1L);
+        });
+        assertThat(tuttaQui)
+                .as("una gara sola non ha pagine da sfogliare")
+                .doesNotContain("history-pager");
     }
 
     @Test
@@ -338,6 +393,12 @@ class TheHistoryAndRecordsPagesRenderTest {
                 "history/records", model -> {
                     model.addAttribute("records", recordsModel());
                     model.addAttribute("areas", RecordArea.values());
+                    // Piu' record di quanti ne stia una pagina: e' il caso in cui si vede il pager,
+                    // ed e' anche l'unico modo di guardarlo con gli occhi.
+                    model.addAttribute("recordTotal", new java.util.LinkedHashMap<>(Map.of(
+                            RecordArea.RUN, 5, RecordArea.GYM, 31, RecordArea.HYROX, 1)));
+                    model.addAttribute("open", "gym");
+                    model.addAttribute("page", 1);
                 },
                 "history/injuries", model -> {
                     AthleteInjury aperto = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
@@ -414,6 +475,7 @@ class TheHistoryAndRecordsPagesRenderTest {
             org.springframework.ui.Model spiegato =
                     new org.springframework.ui.ExtendedModelMap();
             model.accept(spiegato);
+            thePagerModel(spiegato::addAttribute, spiegato.asMap()::get);
 
             MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
             MockHttpServletResponse response = new MockHttpServletResponse();
@@ -475,6 +537,32 @@ class TheHistoryAndRecordsPagesRenderTest {
         assertThat(main).as("nessuna chiave di messaggio mancante").doesNotContain("??");
     }
 
+    /**
+     * Quello che ogni controller mette nel modello perché il pager si disegni.
+     *
+     * <p>Riempito qui e non in dieci prove: sono tre numeri identici per tutte, e una prova che li
+     * scrive da sé è una prova che il giorno che cambiano resta verde sul modello sbagliato. Le
+     * prove che vogliono una pagina diversa li mettono loro — questo riempie solo i buchi.
+     */
+    private static void thePagerModel(java.util.function.BiConsumer<String, Object> put,
+            java.util.function.Function<String, Object> get) {
+        if (get.apply("pageSize") == null) {
+            put.accept("pageSize", HistoryAndRecordsService.A_PAGE);
+        }
+        if (get.apply("page") == null) {
+            put.accept("page", 0);
+        }
+        if (get.apply("records") instanceof Map<?, ?> records && get.apply("recordTotal") == null) {
+            Map<Object, Integer> quanti = new java.util.LinkedHashMap<>();
+            records.forEach((area, rows) -> quanti.put(area, ((List<?>) rows).size()));
+            put.accept("recordTotal", quanti);
+        }
+        if (get.apply("total") == null) {
+            Object rows = get.apply("races") != null ? get.apply("races") : get.apply("injuries");
+            put.accept("total", rows instanceof List<?> elenco ? (long) elenco.size() : 0L);
+        }
+    }
+
     private static String render(String page, Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
@@ -508,6 +596,7 @@ class TheHistoryAndRecordsPagesRenderTest {
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
         model.accept(context);
+        thePagerModel(context::setVariable, context::getVariable);
         return ((TemplateEngine) engine).process(page, java.util.Set.of("main"), context);
     }
 }

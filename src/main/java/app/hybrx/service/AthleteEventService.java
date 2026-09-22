@@ -322,6 +322,35 @@ public class AthleteEventService {
                 .toList();
     }
 
+    /**
+     * Lo storico delle gare e dei test: <b>dal più recente</b>, una pagina per volta.
+     *
+     * <p>Non è {@link #forTheDashboard(UUID)} filtrata, ed è la correzione di un difetto vero:
+     * quella legge una finestra di sessanta giorni indietro perché risponde a «cosa arriva», e
+     * usata per «cosa hai fatto» nascondeva ogni gara più vecchia di due mesi. Una gara dell'anno
+     * scorso è esattamente ciò che si cerca su uno storico.
+     *
+     * <p>I tipi che possono avere un risultato li dice {@code EventKind}, non questa query: un
+     * elenco ribattuto qui sarebbe la copia che si dimentica.
+     */
+    @Transactional(readOnly = true)
+    public List<AthleteEventView> pastRaces(UUID userId, int page, int size) {
+        LocalDate today = clock.today(userId);
+        return events.findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDesc(
+                        userId, today, EventKind.thoseWithAResult(),
+                        org.springframework.data.domain.PageRequest.of(Math.max(0, page), size))
+                .stream()
+                .map(event -> AthleteEventView.of(event, today))
+                .toList();
+    }
+
+    /** Quante ne ha concluse in tutto: il numero che dice se esiste una pagina dopo. */
+    @Transactional(readOnly = true)
+    public long pastRaceCount(UUID userId) {
+        return events.countByUserIdAndEventOnLessThanAndKindIn(
+                userId, clock.today(userId), EventKind.thoseWithAResult());
+    }
+
     /** Una riga sola, con il verso del tempo davanti a tutto. */
     private static String describe(AthleteEvent event, LocalDate today) {
         long days = ChronoUnit.DAYS.between(today, event.getEventOn());

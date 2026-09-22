@@ -2000,6 +2000,16 @@ modifica di dipendenza+config, non di codice.
 > Le attività importate dal telefono hanno una targhetta: `source.healthkit` e
 > `source.health_connect` non esistevano e a schermo usciva `??SOURCE.HEALTH_CONNECT_IT??`.
 
+> **[v3.0] (2026-09-22)** **Gli elenchi si sfogliano: dieci righe per pagina, ovunque.**
+> `/storico/gare`, `/storico/record` e `/storico/infortuni` prendono `p` (i record anche `aperta`,
+> perché la pagina appartiene alla carta che si sta sfogliando); `/sessions` passa da trenta a dieci
+> e usa lo stesso pager. Lo storico gare non legge più la finestra di `forTheDashboard` — sessanta
+> giorni indietro — ma una query sua sulle passate, dalla più recente: prima le gare più vecchie di
+> due mesi non comparivano. Gli infortuni avevano un tetto di cinquanta senza pager.
+>
+> **Quello che va nel prompt non è paginato** e non lo sarà: `openInjuries` legge tutti gli
+> infortuni aperti e `forThePrompt` decide da sé la propria finestra.
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno

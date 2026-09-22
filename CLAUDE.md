@@ -174,6 +174,30 @@ barra**: e' CSS corretto e la consegna al compositore, che i browser mobili ripo
 tardi durante lo scorrimento — la barra si vede arrancare. La decorazione che ha bisogno di un
 transform va su `.bottom-bar::before`, che non e' fissa. (`BottomBarTest`, `BottomBarAndSavedTest`.)
 
+**Un elenco si sfoglia, e dieci righe sono una pagina.** Gare, record, infortuni e allenamenti
+usano lo stesso numero (`HistoryAndRecordsService.A_PAGE`) e lo stesso pager
+(`fragments/pager :: pager`), perche' un pager che conta dieci di qua e trenta di la' e' un pager da
+imparare due volte. Tre cose, e ognuna e' costata:
+
+- **Un tetto senza pager e' peggio della paginazione.** Gli infortuni si leggevano `PageRequest.of(0,
+  50)` e basta: il cinquantunesimo non esisteva per nessuno, e niente lo diceva. Un tetto che
+  protegge la pagina va sempre con il comando che lo supera.
+- **Chi dice che un elenco e' limitato lo deve MISURARE.** La regola sopra dice di iniettare i fogli
+  quando l'elenco e' illimitato, e i record sono rimasti in linea perche' avevo dichiarato che erano
+  "decine": tre query senza `LIMIT` - i massimali per nome di esercizio, i record scritti a mano, i
+  nascosti - e i nomi degli esercizi sono testo libero. Un tetto dichiarato a parole e' un tetto che
+  non c'e'.
+- **Il numero di pagina e' dello schermo, non del modello.** Quello che finisce nel prompt ha i suoi
+  metodi e le sue finestre - `openInjuries` legge tutti gli infortuni aperti, `forThePrompt` decide
+  da se' quanti giorni guardare - e non sa che esista una pagina. Un coach che ignora il decimo
+  infortunio "perche' sta sulla seconda pagina" sbaglia per una ragione che nel suo mondo non
+  esiste. `TheHistoriesArePagedTest` tiene tutte e tre.
+
+**E una query della home non risponde alla domanda di uno storico.** `forTheDashboard` legge una
+finestra di sessanta giorni indietro perche' dice *cosa arriva*; usata per *cosa hai fatto* nascondeva
+ogni gara piu' vecchia di due mesi, e non lo diceva. Due domande diverse sono due query diverse,
+anche quando la prima sembra bastare.
+
 **Una schermata vuota dice cosa fare, e lo rende raggiungibile.** Non si ferma sull'assenza: o
 nomina l'azione, o dice come lo spazio si riempie. E se l'azione non e' su quello schermo, e' un
 collegamento — nominarla e basta lascia in piedi il vicolo cieco. Le due peggiori erano le due che
