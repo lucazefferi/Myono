@@ -50,12 +50,32 @@
               day, as many days as they said they train - and the two below stay for everybody who
               already has a schedule of their own.
             */-->
+            <!--/*
+              data-waiting: SCRIVERE UNA SCHEDA E' UNA CHIAMATA AL MODELLO, e dura venti secondi.
+
+              Senza, questo e' un post normale che atterra su un redirect: si preme, e per venti
+              secondi non cambia niente - nessuna animazione, il bottone non cambia parola, la
+              pagina resta identica. Riferito come "Onboarding schede palestra non va bottone per
+              creazione", che e' esattamente cio' che sembra.
+
+              E la seconda pressione non e' innocua: questo endpoint non e' idempotente, quindi
+              scrive un ALTRO gruppo di schede e spende una seconda interazione della giornata. Chi
+              crede che non abbia funzionato paga due volte e si ritrova le schede doppie.
+
+              L'attributo nomina l'elemento da scoprire; app.js lo scopre all'invio e disabilita i
+              submit del modulo, che e' anche il rimedio alla doppia pressione. Stesso meccanismo
+              della lettura di una foto di scheda e del piano alimentare, le altre due attese lunghe
+              di questa applicazione.
+            */-->
             <form th:if="${gymWriteAvailable}" method="post" th:action="@{/welcome/gym/ai}"
-                  class="onboarding-gym-ai">
+                  class="onboarding-gym-ai" data-waiting="gym-write-wait">
                 <button class="btn btn-primary btn-block" type="submit"
                         th:text="#{onboarding.gym.write(${gymWriteDays})}">
                     Have Hybrx write it
                 </button>
+                <p class="waiting-wrap" id="gym-write-wait" hidden>
+                    <th:block th:replace="~{fragments/waiting :: wait('barbell', #{onboarding.gym.writing})}"></th:block>
+                </p>
                 <p class="muted" th:text="#{onboarding.gym.writeCost}">
                     One interaction from today's allowance. You can change every exercise afterwards.
                 </p>

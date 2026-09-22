@@ -14117,3 +14117,59 @@ la descrive.
 Viste fallire tutte e tre, una mutazione per assertione. E guardata in rendering a 390 px nelle due
 posizioni in cui compare: dentro a una carta (la scheda nuova, dov'era prima) e sopra alla prima
 carta (tutte le altre).
+
+---
+
+## 2026-09-22 — «Non va il bottone»: andava, e per venti secondi non lo diceva
+
+*«Onboarding schede palestra non va bottone per creazione.»*
+
+Il bottone c'era, il gestore funzionava, la scheda veniva scritta. Il difetto è quello che c'è **in
+mezzo**: `/welcome/gym/ai` è un `<form>` normale che atterra su un redirect, e fra la pressione e il
+redirect ci sono **venti secondi di chiamata al modello** in cui non cambia assolutamente niente —
+nessuna animazione, il bottone non cambia parola, la pagina resta identica. Da fuori è
+indistinguibile da un bottone rotto, ed è stato riferito come tale.
+
+**E la seconda pressione non è innocua.** L'endpoint non è idempotente: il secondo invio scrive un
+**altro** gruppo di schede e spende una **seconda** interazione della giornata. Chi crede che non
+abbia funzionato — cioè chiunque, dopo venti secondi di niente — paga due volte e si ritrova le
+schede doppie. Il difetto non era il silenzio, era il silenzio *più* quello che il silenzio induce a
+fare.
+
+Il rimedio esisteva già e stava due schermate più in là: `data-waiting` sul modulo, che `app.js`
+scopre all'invio **e che disabilita i submit** — cioè cura tutte e due le metà con un attributo. Era
+applicato alle due letture di foto lunghe (la scheda fotografata, il piano alimentare) e il commento
+che lo accompagna descrive esattamente questo guasto: *«la pagina resta ferma per venti secondi e il
+bottone si preme una seconda volta»*. Le due attese della procedura guidata non ce l'avevano.
+
+Adesso ce l'hanno tutte e due — la scheda di palestra con il bilanciere, la settimana proposta con
+le scarpe — perché sono le **stesse** due chiamate al modello dell'intera iscrizione.
+
+### La prova, e cosa non dimostra
+
+`ASlowPressSaysSoTest` tiene un elenco scritto a mano di indirizzi che fanno aspettare l'atleta e
+chiede che il modulo che li invia porti `data-waiting`. Scritto a mano perché *«questo endpoint
+chiama il modello»* non si legge dal markup, e una riga in più lì è il prezzo di una funzione nuova
+che fa aspettare qualcuno. Il secondo controllo è quello che di solito manca: che l'`id` nominato
+**esista** — un `data-waiting` che punta al nulla non scopre niente, non solleva niente, e lascia la
+pressione muta esattamente come prima.
+
+### E una schermata che nessuno rivede mai
+
+`EveryOnboardingStepRendersTest` rende **tutte e undici** le schermate dell'iscrizione attraverso
+`ThymeleafViewResolver`, come le risolve il DispatcherServlet, e ne scrive le pagine in
+`target/onboarding`. Due ragioni, tutte e due già costate qui:
+
+- con il motore nudo `th:field` non ha un `BindStatus` e ogni campo di questi moduli muore, quindi
+  una prova che non passa dal resolver non prova niente su queste schermate;
+- **rendere un frammento non dimostra che una vista si risolva** — e queste undici sono le pagine
+  che nessuno rivede mai: si attraversano una volta, il giorno dell'iscrizione, e chi lavora al
+  progetto le ha già attraversate. Un difetto lì lo incontra solo chi si sta iscrivendo, cioè
+  esattamente la persona che non ha ancora un motivo per scrivere a qualcuno invece di chiudere la
+  scheda.
+
+**E guardarle ha ripagato subito, su un difetto mio.** La chiave del messaggio di attesa era finita
+*dentro* al valore precedente, che è scritto su due righe con la barra di continuazione: la prova
+era verde — controlla il markup, non il pacchetto — e sulla schermata c'era scritto
+`??onboarding.gym.writing_it??`, con la coda della chiave rovesciata dentro alla frase sotto. Un
+file `.properties` con le continuazioni non si modifica con una regex che guarda una riga sola.

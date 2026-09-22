@@ -363,7 +363,9 @@ consiglio di qualità, è la voce di spesa più grossa che questo repository abb
 2. il profilo atleta negli step `SPORTS`/`GYM` (passo, km, sedute, da quanto) — si estendono gli
    step esistenti, non se ne apre uno nuovo: uno step in più è un abbandono in più. I massimali si
    chiedono dopo, alla prima scheda di forza;
-3. la scheda palestra su N giorni con lo split — dipende dalla 2;
+3. la scheda palestra su N giorni con lo split — **anche qui dentro, non solo su `/plans`**: è
+   il posto dove un atleta senza scheda ne ottiene una, quindi è qui che la domanda "quanti giorni
+   e che divisione" deve essere fatta. Dipende dalla 2;
 4. *«tue considerazioni»* come frammento unico, chiuso di default — indipendente, quindi ultima:
    si taglia senza conseguenze se il budget finisce.
 
@@ -478,7 +480,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
-| **S1** | L'onboarding, dall'inizio alla fine | bottone scheda palestra *(difetto)* · profilo atleta · scheda palestra N giorni + split · *«tue considerazioni»* come frammento | — | **in corso** |
+| **S1** | L'onboarding, dall'inizio alla fine | ~~bottone scheda palestra *(difetto)*~~ · profilo atleta · scheda palestra N giorni + split **(anche in onboarding)** · *«tue considerazioni»* come frammento | — | **in corso** — 1 di 4 |
 | **S2** | Le fondamenta dei dati | tabella prestazioni · ora e durata sulla gara + avviso risultato · record calcolati | — | da fare |
 | **S3** | Il piano, senza modello | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |

@@ -41,9 +41,15 @@
                 You already have a week planned. Have a look at it whenever you like.
             </p>
 
-            <form method="post" th:action="@{/welcome/plan}" class="onboarding-plan-form">
+            <!--/* Stessa attesa, stessa ragione: e' l'altra chiamata al modello della procedura,
+                 e senza un segno la settimana proposta si chiede due volte. */-->
+            <form method="post" th:action="@{/welcome/plan}" class="onboarding-plan-form"
+                  data-waiting="plan-propose-wait">
                 <button class="btn btn-primary btn-block" type="submit"
                         th:text="#{onboarding.plan.ask}">Propose my week</button>
+                <p class="waiting-wrap" id="plan-propose-wait" hidden>
+                    <th:block th:replace="~{fragments/waiting :: wait('shoes', #{onboarding.plan.writing})}"></th:block>
+                </p>
                 <p class="muted" th:text="#{onboarding.plan.cost}">
                     One interaction from today's allowance. It takes a few seconds.
                 </p>
