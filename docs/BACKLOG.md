@@ -319,3 +319,133 @@ pagina si rende lo stesso. Controllare a cosa è attaccato ogni elenco toccato.
 
 **Se non si fa.** Il primo è markup che qualcuno leggerà come se disegnasse qualcosa. Il secondo è
 un invito.
+
+---
+
+## 6. La lista del 22/09 divisa in sessioni
+
+**Stato:** l'ordine e il metodo sono decisi (l'analisi è nella conversazione del 22/09); nessuna
+delle voci è avviata. Questa sezione esiste per una ragione sola: **la prossima sessione legge
+quaranta righe invece di rifare l'analisi.** È lì che si spende, non nello scrivere il codice.
+
+### Il principio: una sessione, un'area
+
+Il costo di una sessione è dominato dal carico di contesto, non dalle righe scritte. Quattro voci
+che toccano gli stessi file costano poco più di una; due voci in due aree diverse costano quasi
+come due sessioni intere. Quindi si raggruppa per **file condivisi e stesso modello mentale**, non
+per dimensione.
+
+Tre regole che vengono da difetti veri di questo progetto:
+
+- **Dentro la sessione, le dipendenze per prime e l'indipendente per ultima.** Se la sessione
+  finisce a metà, quello che è entrato è comunque coerente e la voce in coda si sposta senza
+  rimaneggiare niente.
+- **Un commit resta una cosa sola, anche dentro una sessione da quattro voci.** Quattro voci
+  scollegate in un commit sono un diff che nessuno rilegge e che non si può tornare indietro a
+  pezzi — il 22/09 la correzione dell'audit e la rimozione del codice morto sono state divise
+  apposta, perché la prima doveva restare piccola abbastanza da rileggerla.
+- **Ogni sessione chiude cancellando la propria riga da qui** e scrivendo la ragione in
+  `docs/DECISIONS.md`. Una sessione che non lo fa obbliga la prossima a ricostruire da sola dove
+  si era arrivati, ed è il modo più caro di cominciare.
+
+E la regola che vale più di tutte le altre messe insieme: **si verifica nel modo in cui il guasto
+si manifesta.** Il trascinamento sull'agenda è costato **sei cicli** — sei sessioni — perché la
+prova rendeva un frammento invece della pagina, e la pagina si troncava con stato 200. Non è un
+consiglio di qualità, è la voce di spesa più grossa che questo repository abbia mai avuto.
+
+### Le sessioni, in ordine
+
+**S1 — L'onboarding, dall'inizio alla fine.** *Quattro voci, stessi file:* `onboarding/*`,
+`DisciplineChoice`, `GymPlanWriter`, `WelcomeController`, un solo pacchetto di messaggi.
+
+1. il bottone che crea la scheda palestra — **è un difetto, non una funzione**: chi si registra
+   oggi si ferma lì. Primo perché, se la sessione muore, questo è già uscito;
+2. il profilo atleta negli step `SPORTS`/`GYM` (passo, km, sedute, da quanto) — si estendono gli
+   step esistenti, non se ne apre uno nuovo: uno step in più è un abbandono in più. I massimali si
+   chiedono dopo, alla prima scheda di forza;
+3. la scheda palestra su N giorni con lo split — dipende dalla 2;
+4. *«tue considerazioni»* come frammento unico, chiuso di default — indipendente, quindi ultima:
+   si taglia senza conseguenze se il budget finisce.
+
+**S2 — Le fondamenta dei dati.** *Due migrazioni consecutive, e questo è il motivo per tenerle
+insieme:* due migrazioni scritte in due rami diversi si prendono lo stesso numero e **il deploy
+viene su morto**. Nello stesso ramo, quel difetto non esiste.
+
+1. la tabella delle prestazioni — gara, test, infortunio: ciò che oggi non ha casa. **Non** una
+   seconda copia degli allenamenti: i record si calcolano leggendo `activities` e
+   `workout_sessions`;
+2. l'ora e la durata sulla gara, e l'avviso *«registra il risultato»* a gara finita — con una
+   finestra che si chiude (tre giorni, poi va nello storico come «non registrata»), altrimenti è
+   arredamento;
+3. i record, calcolati e non copiati.
+
+**S3 — Il piano, senza modello.** *Tre voci, zero chiamate all'AI, quindi zero bill e prove
+deterministiche.*
+
+1. la distribuzione dei giorni — è un vincolo, non un problema da AI: massimizzare la distanza
+   minima fra sedute, rispettare i giorni non disponibili (`setUnavailable` esiste), tenere lontane
+   le sedute dure. Lunedì+domenica non deve poter uscire **nemmeno una volta**;
+2. l'ordine variabile o costante — stessa forma, stessa prova;
+3. il check-up: vista settimanale di default, pallini piccoli su una linea mediana, tangente con
+   `SmoothPath` che esiste già. Indipendente, quindi in coda.
+
+**S4 — La seduta strutturata (§3.1), da sola.** È il collo di bottiglia, e la lista del 22/09 non
+ne teneva conto: il rimescolamento adattivo, il *pace drop* e la griglia delle ripetute leggono
+tutti una struttura che non c'è. Da sola perché è una migrazione, un modello e un'interfaccia, ed è
+la sessione in cui non conviene avere altro in testa.
+
+**S5 — Il coach.** *Due voci, stessa dottrina:* una classe di fatti più una prova che **ogni**
+coach la chiami — la strada di `EnergyBalanceFacts` e `RecoveryFacts`, non un blocco di prompt
+privato, che è già stato pagato una volta.
+
+1. il coach legge gli esercizi della scheda: la mappa esercizio→gruppi muscolari si scrive in Java.
+   È un dizionario, non un giudizio, e al modello non si fa derivare un numero;
+2. il rimescolamento adattivo (§3.3) — dipende dalla 1, dalla S3 e dalla S4. **Propone, non
+   riscrive:** `PlanProposal` esiste e ha già il giro accetta/scarta. Un piano che cambia da solo è
+   un piano di cui non ci si fida.
+
+Tutte e due passano da `AiBudgetGuard`. Una funzione che chiama il modello e non ci passa è un
+buco, non un'ottimizzazione.
+
+**S6 — Anelli e livelli.** Dipende da S1 e S2. Tre commit, e tre logiche da correggere prima di
+scrivere una riga:
+
+1. l'anello di aderenza **non si accende prima di due settimane**, e lo dice («si accende fra 9
+   giorni»); *aderenza* sono le sedute **risolte** (fatte, o spostate con un motivo) contro quelle
+   abbandonate — se conta solo «fatte», punisce l'atleta per gli spostamenti che il coach stesso ha
+   proposto;
+2. l'anello della condizione atletica: **sale e scende**, è la forma di adesso;
+3. i livelli: **un cricchetto, non scendono mai**. «Si sale al 100% della performance attuale» è
+   circolare — se il bersaglio è quello che fai adesso, sei sempre al 100%. Serve un indice
+   normalizzato e delle fasce: si sale quando il miglior indice su 30 giorni supera la fascia dopo.
+
+E quando l'anello arriva, **il verdetto della settimana in home o sparisce o diventa la frase che
+spiega l'anello.** Non tutti e due.
+
+**S7 — Contatori beta.** Aggregati pseudonimi con un tetto, non una traccia per persona; «per cosa
+lo usano» si ricava da `AppSection`, che esiste. Serve una voce nell'informativa, quindi non è una
+sessione di solo codice.
+
+### Fuori dalle sessioni, e non per dimenticanza
+
+- **Maschere con miglioramento AI: bloccato, e non dal codice.** *«Payments and subscriptions are
+  placeholders. They must not be presented as working»* — una leva Pro non si può usare come leva
+  di conversione finché l'abbonamento non esiste. E mandare la foto dell'atleta a un terzo
+  fornitore è un trattamento nuovo: consenso esplicito, informativa, e la foto resta «letta e
+  buttata». **Aprire una sessione su questa voce costa quanto una che consegna, e finisce in "non
+  si può".**
+- **Mappa GPS: rimandata di un trimestre.** Oggi le coordinate non si salvano affatto
+  (`TelemetryMetric` ha FC, passo, potenza, cadenza, quota, distanza — non lat/lon). Da un mese di
+  corse si ricava dove abita l'atleta: serve una regola di conservazione, un consenso separato e la
+  certezza che non raggiunga mai il modello. Spesa alta, leva bassa.
+
+### Cosa sposta, invece di affiancare
+
+**«Storico allenamenti» nel menu nuovo non affianca l'elenco delle sedute: lo sposta.** Due elenchi
+delle stesse sedute è esattamente il difetto già riferito una volta come *«questa schermata è un
+casino, ripete le stesse cose»*. Stessa regola per il rimescolamento adattivo, che atterra su
+`/planned/propose` e non apre una seconda proposta.
+
+**Se non si fa questa divisione.** Si lavora a voci sparse, ogni sessione ricarica un'area diversa
+e paga il contesto da capo, e le due migrazioni della S2 finiscono in rami diversi con lo stesso
+numero — che è l'unico difetto di questa lista capace di lasciare il deploy morto.
