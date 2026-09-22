@@ -481,8 +481,8 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
 | ~~**S1**~~ | ~~L'onboarding, dall'inizio alla fine~~ | tutte e quattro fatte il 22/09, più la barra che sparisce dall'iscrizione | — | **fatta** |
-| **S2** | Le fondamenta dei dati *(la prossima)* | tabella prestazioni · ora e durata sulla gara + avviso risultato · record calcolati | — | da fare |
-| **S3** | Il piano, senza modello | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
+| ~~**S2**~~ | ~~Le fondamenta dei dati~~ | fatte il 22/09. **Resta fuori:** i record Hyrox, che hanno bisogno del tipo sulla gara | — | **fatta** |
+| **S3** | Il piano, senza modello *(la prossima)* | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
 | **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3) | S3, S4 | da fare |
 | **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
