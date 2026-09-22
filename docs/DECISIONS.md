@@ -15505,3 +15505,43 @@ attraversare l'allenamento*, e adesso la prova dice che la riga sta dopo la pieg
 della prima carta di esercizio — più il rovescio, che non c'è più niente di fisso lì e che la vecchia
 classe non è rimasta da nessuna parte. Le tre prove che non c'entravano con la posizione (due moduli
 affiancati, un solo «termina», la conferma sull'eliminazione) sono intatte.
+
+---
+
+## 2026-09-22 — La barra in basso non si solleva più di mezzo schermo
+
+*«La barra spesso si bugga e non rimane in basso, deve stare sempre in basso»*, con la fotografia
+della barra ferma a metà pagina su una schermata **senza nessuna tastiera aperta**.
+
+**È lo stesso codice che nel 2026-09 aveva risolto il difetto opposto**, portato a un caso che non
+aveva previsto. La barra è fissa contro il viewport di impaginazione; la barra dell'indirizzo che
+scorre via allarga quello visivo e lascia la nostra indietro, quindi `--viewport-bottom` misura lo
+scarto fra i due e lo somma al fondo. Funziona finché la misura dice la verità.
+
+**Il tetto.** Lo scarto che quel codice compensa è la barra dell'indirizzo di un telefono: sessanta,
+novanta pixel, mai centoventi. Una misura da quattrocento o settecento parla d'altro — la tastiera
+che si chiude mentre il fuoco è già andato via, un pizzico di zoom, un fotogramma preso dentro a un
+rimbalzo elastico — e nessuna di quelle è una ragione per sollevare un comando in mezzo al testo.
+Sopra `SCARTO_MASSIMO` si pubblica zero: la barra resta attaccata al fondo del viewport di
+impaginazione e nel peggiore dei casi qualcosa la copre, che è l'inconveniente da cui si partiva.
+**Il tetto non vale sul ramo negativo**, che è la tastiera misurata col fuoco dentro a un campo: lì i
+quattrocento pixel sono giusti e servono tutti.
+
+**E la rimisurata quando tutto si è fermato.** Il valore resta quello dell'ultima volta che qualcuno
+l'ha calcolato, e su iOS l'ultimo evento di una sequenza ogni tanto non arriva: la barra
+dell'indirizzo finisce di scorrere, il viewport cambia un'ultima volta e nessuno scroll lo racconta.
+Quel che resta scritto è un numero di mezzo secondo prima, e la barra ci resta appesa finché non si
+scorre di nuovo — cioè *«spesso»*. Un timer solo, riarmato a ogni movimento, che rimisura trecento
+millisecondi dopo l'ultimo; più `pageshow`, perché una pagina ripresa da «indietro» non riscorre da
+sola.
+
+**Misurato, perché a occhio qui non si vede niente.** Un `visualViewport` finto pilotato da
+Playwright è l'unico modo di rifare a mano quello che iOS fa da sé, e **il banco è stato prima
+puntato contro la versione rotta**: con uno scarto di 700 pixel e nessun campo a fuoco la barra
+stava a **718 pixel dal fondo** — la fotografia — e adesso sta a **18**, cioè dove sta ferma. Lo
+scarto legittimo da 90 px continua a sollevarla di 90, e il ramo della tastiera stampa −400 prima e
+dopo. Il banco è in `scratchpad/barra/banco.mjs`.
+
+**`BottomBarTest` tiene il tetto e la rimisurata**, e la prova che c'era per il segno meno è stata
+aggiornata invece che cancellata: la riga che citava per intero era proprio quella che questo
+commit riscrive, ed è il modo classico in cui una regola sparisce.

@@ -246,7 +246,7 @@ class BottomBarTest {
 
         assertThat(script)
                 .as("col segno meno: il browser l'ha gia' alzata, e questo la riporta giu'")
-                .contains("var below = tastieraAperta() ? -gap() : gap();");
+                .contains("var below = tastieraAperta() ? -scarto : ");
 
         // Le caselle e i bottoni non aprono nessuna tastiera: se contassero, il rialzo verrebbe
         // annullato mentre la barra dell'indirizzo scorre via, cioe' il difetto di prima.
@@ -265,5 +265,48 @@ class BottomBarTest {
                         + "second to finish rising and the viewport shrinks in steps")
                 .contains("document.addEventListener('focusin', place);")
                 .contains("document.addEventListener('focusout', place);");
+    }
+
+    /**
+     * <b>E non si solleva mai di mezzo schermo.</b>
+     *
+     * <p>Riferito con la fotografia della barra ferma a metà pagina, su una schermata senza nessuna
+     * tastiera aperta: <i>«la barra spesso si bugga e non rimane in basso, deve stare sempre in
+     * basso»</i>.
+     *
+     * <p>Due cause, e una correzione per ciascuna. Lo scarto che quel codice compensa è la barra
+     * dell'indirizzo di un telefono — sessanta o novanta pixel, mai centoventi — quindi una misura
+     * più grande parla d'altro: la tastiera che si chiude mentre il fuoco è già andato via, un
+     * pizzico di zoom, un fotogramma preso dentro a un rimbalzo elastico. Sopra il tetto si pubblica
+     * zero, cioè la barra resta attaccata al fondo: nel peggiore dei casi qualcosa la copre, che è
+     * l'inconveniente da cui si partiva — non un comando in mezzo al testo.
+     *
+     * <p>E il valore resta quello dell'ultima misura: su iOS l'ultimo evento di una sequenza ogni
+     * tanto non arriva, e la barra resta appesa a un numero di mezzo secondo fa finché non si scorre
+     * di nuovo. Una rimisurata trecento millisecondi dopo che tutto si è fermato la stacca da lì.
+     *
+     * <p><b>Misurato</b> con un {@code visualViewport} finto pilotato da Playwright, perché è
+     * l'unico modo di rifare a mano quello che iOS fa da sé: con uno scarto di 700 pixel e nessun
+     * campo a fuoco la barra stava a 718 pixel dal fondo — la fotografia — e adesso sta a 18, cioè
+     * dove sta ferma. Il ramo della tastiera stampa −400 prima e dopo.
+     */
+    @Test
+    @DisplayName("uno scarto assurdo non la solleva: sopra il tetto vale zero")
+    void anAbsurdGapDoesNotLiftIt() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+
+        // Il tetto c'e' e si applica al ramo POSITIVO soltanto: il negativo e' la tastiera, dove i
+        // quattrocento pixel sono giusti e servono tutti.
+        assertThat(script).contains("var SCARTO_MASSIMO = ");
+        assertThat(script).contains("(scarto > SCARTO_MASSIMO ? 0 : scarto)");
+
+        // E il valore non puo' restare appeso all'ultima misura.
+        assertThat(script)
+                .as("una rimisurata quando tutto si e' fermato")
+                .contains("quiete = window.setTimeout(place, 300);")
+                .contains("viewport.addEventListener('scroll', rimisuraQuandoSiFerma);")
+                .contains("window.addEventListener('scroll', rimisuraQuandoSiFerma);")
+                .as("e al ritorno dalla cache di navigazione")
+                .contains("window.addEventListener('pageshow', place);");
     }
 }

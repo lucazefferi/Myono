@@ -3478,13 +3478,54 @@
     document - which on a desktop browser, where the answer is always zero, would
     be a full restyle per frame for no reason at all.
   */
+  /*
+    E UN TETTO SU QUANTO LA SI PUO' ALZARE. "La barra spesso si bugga e non rimane in basso, deve
+    stare sempre in basso", con la fotografia della barra ferma a meta' schermo su una pagina senza
+    tastiera aperta.
+
+    Lo scarto che questo codice esiste per compensare e' la barra dell'indirizzo di un telefono:
+    sessanta, novanta pixel, mai centoventi. Uno scarto di quattrocento e' una misura che parla
+    d'altro - la tastiera che si sta chiudendo mentre il fuoco e' gia' andato via, un pizzico di
+    zoom, o un frame preso in mezzo a un rimbalzo elastico - e nessuna di quelle e' una ragione per
+    sollevare la barra di mezzo schermo. Sopra il tetto si pubblica zero, cioe' la barra resta
+    attaccata al fondo del viewport di impaginazione: nel peggiore dei casi qualcosa la copre, che
+    e' l'inconveniente da cui questa funzione partiva - non un comando in mezzo al testo.
+
+    Il tetto NON vale sul ramo negativo: quello e' la tastiera, misurata con il fuoco dentro a un
+    campo, e li' i quattrocento pixel sono giusti e servono tutti.
+  */
+  var SCARTO_MASSIMO = 120;
+
   function place() {
+    var scarto = gap();
     // Col segno meno mentre si scrive: vedi sopra, il browser l'ha gia' alzata di tanto.
-    var below = tastieraAperta() ? -gap() : gap();
+    var below = tastieraAperta() ? -scarto : (scarto > SCARTO_MASSIMO ? 0 : scarto);
     if (below !== published) {
       published = below;
       document.documentElement.style.setProperty('--viewport-bottom', below + 'px');
     }
+  }
+
+  /*
+    E una rimisurata quando tutto si e' fermato.
+
+    Il valore resta quello dell'ultima volta che qualcuno l'ha calcolato, e su iOS l'ultimo evento
+    di una sequenza ogni tanto non arriva: la barra dell'indirizzo finisce di scorrere, il viewport
+    cambia un'ultima volta e nessun "scroll" lo racconta. Quel che resta scritto e' un numero di
+    mezzo secondo fa, e la barra ci resta appesa finche' non si scorre di nuovo - cioe' "spesso si
+    bugga e non rimane in basso".
+
+    Un solo timer, riarmato: trecento millisecondi dopo l'ultimo movimento si rimisura, e se la
+    misura e' la stessa non si riscrive niente.
+  */
+  var quiete = null;
+
+  function rimisuraQuandoSiFerma() {
+    place();
+    if (quiete) {
+      window.clearTimeout(quiete);
+    }
+    quiete = window.setTimeout(place, 300);
   }
 
   /*
@@ -3493,10 +3534,13 @@
     visible area, and the phone is turned. The visual viewport reports the first
     two itself; window resize catches the rotation.
   */
-  viewport.addEventListener('scroll', place);
-  viewport.addEventListener('resize', place);
-  window.addEventListener('scroll', place);
-  window.addEventListener('resize', place);
+  viewport.addEventListener('scroll', rimisuraQuandoSiFerma);
+  viewport.addEventListener('resize', rimisuraQuandoSiFerma);
+  window.addEventListener('scroll', rimisuraQuandoSiFerma);
+  window.addEventListener('resize', rimisuraQuandoSiFerma);
+  // E al ritorno dalla cache di navigazione: una pagina ripresa da "indietro" non riscorre da sola,
+  // quindi senza questo si ripresenta con lo scarto di quando la si era lasciata.
+  window.addEventListener('pageshow', place);
   /*
     E il fuoco, che e' la quarta ragione: fra il momento in cui si tocca una casella e
     quello in cui la tastiera finisce di salire passa mezzo secondo di animazione, e in
