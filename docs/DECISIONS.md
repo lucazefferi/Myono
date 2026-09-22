@@ -14455,6 +14455,11 @@ un tempo di gara o uno del GPS è un record che qualcuno contesterà guardando l
 secondo elenco delle stesse sedute sotto un nome diverso è il difetto già riferito una volta come
 *«questa schermata è un casino, ripete le stesse cose»*.
 
+> **Superato lo stesso giorno** — vedi «Storico e record» qui sotto. I record hanno una schermata
+> loro, e la ragione qui sopra resta valida in un altro modo: lo storico allenamenti **si è
+> spostato**, non è stato duplicato. Quello che era sbagliato era mettere i record *in cima* a un
+> elenco di sedute, non avere due pagine.
+
 ### Cosa è deliberatamente **non** fatto
 
 **I record Hyrox.** Erano nella richiesta — *«Record per corsa e Hyrox»* — e non si possono
@@ -14478,3 +14483,123 @@ Nessuno di questi è stato scritto oggi, e tutti e quattro hanno fermato qualcos
   il giorno che serve al coach si copia.
 - **`TemplateTimeZoneTest`** ha rifiutato `#temporals` nel template, che stampa nel fuso del
   server.
+
+---
+
+## 2026-09-22 — «Storico e record»: quattro voci, e la riga che era già scritta
+
+*«Storico allenamento deve uscire, crea una voce a parte nel menu laterale "storico e record"»*,
+sotto «Il tuo coach», con dentro gare e test conclusi, lo storico allenamenti, i record personali e
+lo storico infortuni. E poi, guardando le schermate: *«attieniti sempre allo stile grafico e alle
+logiche usate nelle altre sezioni, stesse icone loghi e comandi, box espandibili e comprimibili»*.
+
+### Lo storico allenamenti si sposta, non si affianca
+
+Stava sotto «Allenamenti», accanto alle **attività programmate** — cioè insieme a quello che deve
+ancora succedere. Qui sta con le altre tre cose che raccontano quello che è già successo. È la
+stessa pagina, `/sessions`: cambia dove la si trova, e una riga in meno in un gruppo e una in più
+in un altro non è un rischio che valga una duplicazione.
+
+### La riga della gara è quella del calendario, non una seconda
+
+Lo storico delle gare non disegna niente di suo: usa `week-strip :: eventRow`, la riga che si vede
+già in home e sul programma, e si porta dietro i due moduli che le sono attaccati — la correzione
+della data e *«com'è andata»*. Il motivo per cui questo è importante non è il risparmio di markup:
+**il modulo del risultato è dove l'atleta scrive il proprio tempo**, e una seconda copia diverge al
+primo campo aggiunto da una parte sola.
+
+Due cose sono cambiate nella riga condivisa, e tutte e due valgono per tutte le pagine che la
+usano:
+
+- **L'occhiello dice cos'è** quando la pagina è lo storico. Diceva «IN CALENDARIO», che lì non
+  distingue niente — sono tutte passate e sono tutte in calendario — mentre «GARA» e «TEST» sono
+  le due cose che l'elenco mescola. Chiesto così: *«tag sopra "gara" o "test" in piccolo»*. Stesso
+  posto, stesso corpo, stesso colore: non è una scritta in più sopra la riga, è la parola che
+  c'era già, cambiata.
+- **Si torna dove si è premuto.** `from` viaggiava solo sulla X; adesso anche su «Modifica», sul
+  salvataggio della correzione e su quello del risultato, e la traduzione da valore a indirizzo
+  sta in un metodo solo (`AthleteEventController.backTo`). Quattro elenchi di pagine conosciute
+  divergono al primo che se ne tocca uno — e **un valore noto, mai un indirizzo preso dalla
+  richiesta**, che sarebbe un redirect aperto.
+
+### I record: tre sorgenti, nessuna copia
+
+Corsa e palestra si **calcolano** — le attività e i tempi di gara dichiarati da una parte, le serie
+spuntate dall'altra — e a mano ci va solo quello che non è mai passato di qui: il 10 km corso prima
+di installare l'applicazione, il tempo di un Hyrox, il massimale fatto in una palestra dove non si
+è aperto il telefono. `athlete_records` (V101) è quella terza sorgente e nient'altro.
+
+**L'area decide la misura, non chi compila.** *«Hyrox va solo in base al tempo perché le stazioni
+sono statiche»*: la distanza è la stessa per tutti, quindi un record Hyrox che non fosse un tempo
+non sarebbe un record. La palestra è un carico, il nuoto una distanza. La regola sta in
+`RecordArea.measure()`, non nel modulo: lasciarla scegliere vorrebbe dire permettere un Hyrox
+misurato in chilogrammi, che poi finisce in un elenco accanto ai tempi veri.
+
+Questo **chiude a metà** la voce lasciata aperta poche ore prima: un tempo di Hyrox adesso si
+registra e si vede. Non è ancora un record *calcolato*, perché sulla gara manca ancora il tipo —
+niente dice che *quella* gara fosse un Hyrox.
+
+### Gli infortuni: risolto è una data, e si può disfare
+
+*«Spuntare risolto con check e spunta con data di risoluzione.»* La spunta da sola direbbe «adesso
+sta bene» e perderebbe **quando**, che è il numero da cui si ricava quanto è durato e quanto tempo
+è passato. Senza data l'applicazione mette oggi — **il giorno dell'atleta**, da
+`CurrentAthlete.now()`, non `LocalDate.now()`: il server sta in un fuso che non è il suo.
+
+E si può togliere: una spunta messa per sbaglio con il pollice è un errore normale, e
+un'applicazione che non lo lascia disfare costringe a cancellare e riscrivere tutto.
+
+### La spunta era un gestore in linea, cioè un comando che non faceva niente
+
+Prima stesura: `<input type="checkbox" onchange="this.form.requestSubmit()">`. La CSP di questa
+applicazione è severa **e fallisce in silenzio** — la spunta si sarebbe messa, il modulo non
+sarebbe partito, e non sarebbe comparso un errore da nessuna parte. È diventata quello che è ogni
+altro comando qui dentro: due bottoni che inviano un modulo, «segna risolto» e «no, è ancora
+aperto», dove il secondo manda la data senza il parametro che dice risolto.
+
+`TheHistoryAndRecordsPagesRenderTest` lo sorveglia **rendendo** le tre schermate: nessun
+`onchange`, `onclick` o `onsubmit`, nessuna chiave di messaggio mancante, e `</main>` in fondo —
+perché il modo in cui questa applicazione si rompe più spesso è una pagina troncata **con stato
+200**. Le tre viste si risolvono anche attraverso `ThymeleafViewResolver`, che è l'unica cosa che
+dimostri che un nome di vista esista.
+
+### Lo stile: niente di nuovo, e una piega che era rimasta fuori
+
+Le tre schermate non introducono una superficie loro. Le carte sono `card`, le testate sono
+`card-title-row` con l'icona della disciplina — e **quale icona lo dice `RecordArea.iconName()`**,
+in Java, perché è una regola sui dati come la misura. Le X sono `orb-x` con `data-confirm`, i
+riquadri che si aprono sono `manual-entry` (quello che aggiunge) e `card-fold` (tutti gli altri).
+
+Guardandole si è visto l'unico pezzo che era rimasto fuori: *«com'è andata?»* era un `<details>`
+**senza nessuna regola**, quindi il browser gli disegnava il proprio triangolino accanto alla
+freccina dell'applicazione — due segni per lo stesso comando. Adesso è `card-fold` come le altre.
+Non si vedeva nel diff: si è visto rendendolo.
+
+### E una riga sola per record
+
+*«Font più piccoli, info tutte su una riga per ogni record (dove possibile sennò massimo due),
+ottimizzare spazio verticale, il nome del record in grassetto.»* Il giorno stava su
+`flex: 1 0 100%`, cioè andava a capo **d'ufficio** anche quando avanzava mezza carta; adesso va a
+capo solo quando non ci sta, che è quello che il flex sa già fare da sé. E il nome è passato da
+grigio leggero a grassetto nell'inchiostro della pagina: in cima allo storico la riga la apriva il
+tempo, ma in una schermata che fa **solo** record quello che si scorre con l'occhio è «panca
+piana», «10 km», «Hyrox Milano».
+
+### Quattro prove che hanno fatto il loro lavoro
+
+- **`AnEmptyStateSaysWhatToDoTest`** ha rifiutato `races.empty`, che si fermava sull'assenza. Ora
+  nomina l'azione e la porta a portata di dito, con `?aggiungi` così il modulo si apre invece di
+  essere da cercare.
+- **`AccountResetTest`** si è rifiutato di far nascere `athlete_injuries` e `athlete_records` senza
+  una risposta a *«ricomincia da capo le cancella o le tiene?»*. Le cancella.
+- **`EveryOnboardingStepRendersTest`** ha preso `#strings.startsWith(currentPath, '/storico')` nel
+  cassetto: durante l'iscrizione `currentPath` è nullo, e quella non è una condizione falsa, è un
+  errore che tronca la pagina.
+- **`ARaceComesOffTheCalendarTest`** è diventata rossa sul metodo unico: la garanzia era vera, la
+  frase che la controllava no. **Spostata, non cancellata.**
+
+E una che è andata rossa per conto suo, sulla stessa corsa: `TheDatesTheyMarkedTest` cercava
+`-23` sulla riga **intera** per dire che non c'era «fra -23 giorni», e lo trovava dentro all'id
+casuale della gara (`85a80c66-23a4-…`). Verde o rossa a seconda del numero uscito quel giro. È la
+trappola scritta in `CLAUDE.md` sui controlli di assenza: si restringe il testo alla cosa di cui si
+sta parlando.

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  Lo storico degli infortuni: cosa, da quando, e da quando e' passato.
+
+  RISOLTO E' UNA DATA E NON UNA SPUNTA. La spunta direbbe "adesso sta bene" e perderebbe QUANDO e'
+  guarito, che e' esattamente il numero che serve per sapere quanto e' durato e quanto tempo e'
+  passato da allora. La spunta si vede lo stesso - e' quello che si preme - ma cio' che si scrive e'
+  il giorno.
+
+  E SI PUO' DISFARE. Una spunta messa con il pollice su un infortunio che non e' passato e' un
+  errore normale; un'applicazione che non lo lascia togliere costringe a cancellare e riscrivere
+  tutto.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{injuries.page.title}">Injuries</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <div class="card">
+        <h1 class="page-title" th:text="#{injuries.page.title}">Injuries</h1>
+        <p class="muted" th:text="#{injuries.page.intro}">
+            What hurt, since when, and whether it has passed.
+        </p>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(injuries)}">
+        <ul class="record-list">
+            <!--/* La stessa riga dei record - stessa lista, stesso filo fra una e l'altra, stessa X
+                 nell'angolo - perche' e' la stessa cosa: una voce di uno storico. Quello che cambia
+                 e' cosa c'e' scritto dentro. */-->
+            <li class="record injury" th:each="hurt : ${injuries}"
+                th:classappend="${hurt.isResolved()} ? 'injury-healed' : ''">
+
+                <span class="record-what injury-name" th:text="${hurt.getName()}">Soleo destro</span>
+
+                <span class="record-when">
+                    <span th:text="${T(app.hybrx.dto.Days).label(hurt.getStartedOn(), #locale)}">
+                        4 MAG 2026
+                    </span>
+                    <span class="record-declared" th:if="${hurt.isResolved()}"
+                          th:text="#{injuries.healedOn(${T(app.hybrx.dto.Days)
+                                    .label(hurt.getResolvedOn(), #locale)})}">
+                        healed 20 MAG 2026
+                    </span>
+                    <span class="record-declared injury-open" th:unless="${hurt.isResolved()}"
+                          th:text="#{injuries.stillOpen}">still open</span>
+                </span>
+
+                <p class="injury-note muted" th:if="${hurt.getNote() != null}"
+                   th:text="${hurt.getNote()}">Note.</p>
+
+                <!--/*
+                  RISOLTO E' UNA DATA, E LA SCRIVE UN MODULO come ogni altra cosa qui dentro.
+
+                  Era una casella con `onchange="this.form.requestSubmit()"` addosso: un gestore
+                  in linea, che la CSP di questa applicazione blocca in silenzio - la spunta si
+                  sarebbe messa e non sarebbe successo niente, senza un errore da nessuna parte.
+                  Qui i comandi sono bottoni che inviano un modulo, e questo lo e'.
+
+                  DUE BOTTONI E UN MODULO SOLO: "risolto" manda anche il parametro che lo dice,
+                  "riapri" manda solo la data e quindi lo toglie. La data vuota vuol dire oggi -
+                  il giorno dell'atleta, non quello del server.
+                */-->
+                <!--/* Aperto finche' non e' passato: con l'infortunio in corso la cosa da fare
+                     e' segnarlo risolto, e un comando piegato su una riga sola e' un comando che
+                     non si vede. Chiuso dopo, dove serve solo a correggere la data. */-->
+                <details class="card-fold injury-fold"
+                         th:attr="open=${!hurt.isResolved()} ? 'open' : null">
+                    <summary>
+                        <span th:text="#{injuries.resolved}">Resolved</span>
+                        <span class="session-detail-mark" aria-hidden="true"></span>
+                    </summary>
+                    <form class="injury-resolve" method="post"
+                          th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/resolved'}">
+                        <input type="date" name="resolvedOn" th:value="${hurt.getResolvedOn()}"
+                               th:attr="aria-label=#{injuries.field.resolvedOn}">
+                        <button class="btn btn-primary btn-small" type="submit"
+                                name="resolved" value="on"
+                                th:text="#{injuries.resolve}">Mark it resolved</button>
+                        <button class="link-button" type="submit" th:if="${hurt.isResolved()}"
+                                th:text="#{injuries.reopen}">Still open</button>
+                    </form>
+                </details>
+
+                <!--/* La X sta ACCANTO al modulo e mai dentro: un <form> dentro a un <form> il
+                     browser lo butta via, e quello che viene dopo finisce attaccato a cio' che
+                     resta. Chiede prima, come ogni comando che cancella. */-->
+                <form class="record-drop" method="post"
+                      th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/delete'}">
+                    <button class="orb-x" type="submit"
+                            th:attr="data-confirm=#{injuries.drop.confirm(${hurt.getName()})},
+                                     aria-label=#{injuries.drop}">
+                        <span class="orb-x-mark" aria-hidden="true">&times;</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+
+    <details class="card manual-entry" th:attr="open=${#lists.isEmpty(injuries)} ? 'open' : null">
+        <summary class="manual-entry-open">
+            <span class="manual-entry-plus" aria-hidden="true">+</span>
+            <span th:text="#{injuries.add.open}">Add an injury</span>
+        </summary>
+        <div class="manual-entry-body">
+            <p class="manual-entry-hint" th:text="#{injuries.add.hint}">
+                The coach takes it into account while it is open.
+            </p>
+            <form th:action="@{/storico/infortuni}" method="post" class="manual-entry-form">
+                <label for="inj-name" th:text="#{injuries.field.name}">What</label>
+                <input id="inj-name" name="name" type="text" maxlength="120" required
+                       autocomplete="off" th:attr="placeholder=#{injuries.field.name.hint}">
+
+                <label for="inj-day" th:text="#{injuries.field.startedOn}">Since when</label>
+                <input id="inj-day" name="startedOn" type="date" required>
+
+                <label for="inj-note" th:text="#{injuries.field.note}">Anything to add?</label>
+                <textarea id="inj-note" name="note" rows="2" maxlength="1000"></textarea>
+
+                <button class="btn btn-primary" type="submit"
+                        th:text="#{injuries.add.submit}">Save it</button>
+            </form>
+        </div>
+    </details>
+</main>
+</body>
+</html>

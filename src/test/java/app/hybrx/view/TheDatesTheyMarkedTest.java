@@ -529,10 +529,15 @@ class TheDatesTheyMarkedTest {
                 .as("la riga c'e', ed e' spenta: una cosa da ricordare, non verso cui puntare")
                 .contains("Gara di tre settimane fa")
                 .contains("week-next-event-gone");
+        // Ristretto alla frase di cui si parla, non alla pagina: un `doesNotContain("-23")` sulla
+        // riga intera trovava "-23" dentro all'id della gara - "85a80c66-23a4-..." - e andava rosso
+        // a seconda di che numero casuale era uscito quel giro. E' la trappola scritta in
+        // CLAUDE.md sui controlli di assenza: si restringe il testo alla cosa che si sta dicendo.
         assertThat(html)
                 .as("e il verso del tempo e' quello giusto")
                 .contains("23 giorni fa")
-                .doesNotContain("-23");
+                .doesNotContain("-23 giorni")
+                .doesNotContain("fra -");
 
         // E il modulo si apre anche su di lei: e' il caso per cui la correzione esiste, "una gara
         // di ieri si corregge eccome, e' il caso in cui il nome o la data erano sbagliati".

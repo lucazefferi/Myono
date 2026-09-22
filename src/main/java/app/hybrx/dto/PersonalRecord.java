@@ -32,7 +32,6 @@ public record PersonalRecord(String distance, int seconds, LocalDate when, boole
      * {@code AthleteEventView.dayLabel}.
      */
     public String dayLabel(java.util.Locale locale) {
-        return java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy")
-                .withLocale(locale).format(when).replace(".", "").toUpperCase(locale);
+        return Days.label(when, locale);
     }
 }

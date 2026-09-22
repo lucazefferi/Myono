@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!--
+  I record: calcolati dove si puo', dichiarati dove l'applicazione non ha visto niente.
+
+  TRE SORGENTI E NESSUNA COPIA. La corsa si legge dalle attivita' e dai tempi di gara dichiarati; i
+  massimali di palestra dalle serie spuntate; e a mano ci va solo cio' che non e' mai passato di
+  qui - il 10 km corso prima di installare l'applicazione, il tempo di un Hyrox, il massimale fatto
+  in una palestra dove non si e' aperto il telefono.
+
+  OGNI RIGA DICE DA DOVE VIENE. Un tempo di gara e uno del GPS non coincidono quasi mai, e un
+  massimale dichiarato non e' un massimale visto: un record che non lo dice e' un record che
+  qualcuno contestera'.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{records.page.title}">Personal records</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <div class="card">
+        <h1 class="page-title" th:text="#{records.page.title}">Personal records</h1>
+        <p class="muted" th:text="#{records.page.intro}">
+            Calculated from what you have done, plus what you add by hand.
+        </p>
+    </div>
+
+    <!--/* La corsa, calcolata. Non si disegna quando non c'e' niente: chi non ha ancora corso una
+         distanza canonica non ha bisogno di sapere che esiste una casella vuota. */-->
+    <div class="card" th:if="${!#lists.isEmpty(running)}">
+        <div class="card-title-row">
+            <span th:replace="~{fragments/icons :: icon('sport-running')}"></span>
+            <h2 class="card-h" th:text="#{records.run}">Running</h2>
+        </div>
+        <ul class="record-list">
+            <li class="record" th:each="best : ${running}">
+                <span class="record-what" th:text="#{'records.' + ${best.distance()}}">5 km</span>
+                <span class="record-time" th:text="${best.timeAsWritten()}">21:40</span>
+                <span class="record-when">
+                    <span th:text="${best.dayLabel(#locale)}">4 MAG 2026</span>
+                    <span class="record-declared" th:if="${best.declared()}"
+                          th:text="#{records.declared}">race time</span>
+                </span>
+            </li>
+        </ul>
+    </div>
+
+    <!--/* La palestra: il carico piu' alto per esercizio, dalle serie SPUNTATE. Un carico scritto
+         nel campo e mai eseguito e' un'intenzione, non un massimale. */-->
+    <div class="card" th:if="${!#lists.isEmpty(lifts)}">
+        <div class="card-title-row">
+            <span th:replace="~{fragments/icons :: icon('sport-strength')}"></span>
+            <h2 class="card-h" th:text="#{records.gym}">Gym</h2>
+        </div>
+        <p class="muted" th:text="#{records.gym.hint}">The heaviest set you actually ticked.</p>
+        <ul class="record-list">
+            <li class="record" th:each="lift : ${lifts}">
+                <span class="record-what" th:text="${lift.exercise()}">Panca piana</span>
+                <span class="record-time" th:text="${lift.loadAsWritten()}">110 kg</span>
+                <span class="record-when" th:text="${lift.dayLabel(#locale)}">4 MAG 2026</span>
+            </li>
+        </ul>
+    </div>
+
+    <!--/* Quelli scritti a mano, un riquadro per area. */-->
+    <th:block th:each="area : ${areas}">
+        <div class="card" th:if="${declared.containsKey(area)}">
+            <div class="card-title-row">
+                <span th:replace="~{fragments/icons :: icon(${area.iconName()})}"></span>
+                <h2 class="card-h" th:text="#{'records.area.' + ${area.id()}}">Hyrox</h2>
+            </div>
+            <ul class="record-list">
+                <li class="record" th:each="mine : ${declared.get(area)}">
+                    <span class="record-what" th:text="${mine.getLabel()}">Hyrox Milano</span>
+                    <span class="record-time" th:text="${mine.valueAsWritten()}">1:12:40</span>
+                    <span class="record-when">
+                        <span th:if="${mine.getAchievedOn() != null}"
+                              th:text="${T(app.hybrx.dto.Days).label(mine.getAchievedOn(), #locale)}">4 MAG 2026</span>
+                        <span class="record-declared" th:text="#{records.byHand}">by hand</span>
+                    </span>
+                    <!--/* Il comando che la toglie sta ACCANTO al modulo e mai dentro: un <form>
+                         dentro a un <form> il browser lo butta via, e quello che viene dopo finisce
+                         attaccato a cio' che resta. */-->
+                    <form class="record-drop" method="post"
+                          th:action="@{'/storico/record/' + ${mine.getId()} + '/delete'}">
+                        <button class="orb-x" type="submit"
+                                th:attr="data-confirm=#{records.drop.confirm(${mine.getLabel()})},
+                                         aria-label=#{records.drop}">
+                            <span class="orb-x-mark" aria-hidden="true">&times;</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </th:block>
+
+    <!--/*
+      Aggiungerne uno a mano.
+
+      L'AREA DECIDE LA MISURA, non chi compila: un Hyrox e' un tempo perche' le stazioni sono
+      statiche, la palestra e' un carico, il nuoto e' una distanza. Lasciarlo scegliere vorrebbe
+      dire permettere un Hyrox misurato in chilogrammi, che poi finisce in un elenco accanto ai
+      tempi veri.
+
+      Nessun vincolo del browser sui numeri: un tempo si scrive 1:42:07 e un carico 82,5, e a
+      leggerli e' il server. Un pattern qui rifiuterebbe meta' dei modi di scrivere la stessa cosa.
+    */-->
+    <details class="card manual-entry">
+        <summary class="manual-entry-open">
+            <span class="manual-entry-plus" aria-hidden="true">+</span>
+            <span th:text="#{records.add.open}">Add a record by hand</span>
+        </summary>
+        <div class="manual-entry-body">
+            <p class="manual-entry-hint" th:text="#{records.add.hint}">
+                For what Hybrx has not seen.
+            </p>
+            <form th:action="@{/storico/record}" method="post" class="manual-entry-form">
+                <label for="rec-area" th:text="#{records.field.area}">Where</label>
+                <select id="rec-area" name="area" required>
+                    <option th:each="a : ${areas}" th:value="${a.id()}"
+                            th:text="#{'records.area.' + ${a.id()}}">Running</option>
+                </select>
+
+                <label for="rec-label" th:text="#{records.field.label}">What</label>
+                <input id="rec-label" name="label" type="text" maxlength="120" required
+                       autocomplete="off" th:attr="placeholder=#{records.field.label.hint}">
+
+                <label for="rec-value" th:text="#{records.field.value}">The number</label>
+                <input id="rec-value" name="value" type="text" maxlength="12"
+                       inputmode="decimal" th:attr="placeholder=#{records.field.value.hint}">
+
+                <label for="rec-day" th:text="#{records.field.day}">When</label>
+                <input id="rec-day" name="achievedOn" type="date">
+
+                <button class="btn btn-primary" type="submit"
+                        th:text="#{records.add.submit}">Save it</button>
+            </form>
+        </div>
+    </details>
+
+    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile. */-->
+    <div class="card" th:if="${#lists.isEmpty(running) and #lists.isEmpty(lifts)
+            and declared.isEmpty()}">
+        <p class="muted" th:text="#{records.empty}">
+            No records yet. They appear as you train, or add one by hand above.
+        </p>
+    </div>
+</main>
+</body>
+</html>

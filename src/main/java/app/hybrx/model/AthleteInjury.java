@@ -1,0 +1,112 @@
+package app.hybrx.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+/**
+ * Un infortunio: cosa, da quando, e da quando è passato.
+ *
+ * <p><b>Un intervallo e non una data</b>, che è la ragione per cui non sta in
+ * {@code athlete_events}: una gara è un punto — il 12 ottobre — un infortunio comincia, dura e
+ * finisce.
+ *
+ * <p><b>Risolto è una data, non una spunta.</b> Una spunta direbbe «adesso sta bene» e perderebbe
+ * quando è guarito, che è esattamente il numero che serve per sapere quanto è durato. Il flag si
+ * ricava dalla data e non si tiene due volte: due verità sulla stessa cosa divergono sempre.
+ */
+@Entity
+@Table(name = "athlete_injuries")
+public class AthleteInjury {
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
+
+    @Column(name = "name", nullable = false, length = 120)
+    private String name;
+
+    @Column(name = "started_on", nullable = false)
+    private LocalDate startedOn;
+
+    @Column(name = "resolved_on")
+    private LocalDate resolvedOn;
+
+    @Column(name = "note", length = 1000)
+    private String note;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    protected AthleteInjury() {
+        // JPA.
+    }
+
+    public AthleteInjury(UUID userId, String name, LocalDate startedOn, String note) {
+        this.id = UUID.randomUUID();
+        this.userId = userId;
+        this.name = name;
+        this.startedOn = startedOn;
+        this.note = note;
+        this.createdAt = Instant.now();
+    }
+
+    /**
+     * Lo segna guarito, o lo riapre.
+     *
+     * <p>Riaprirlo deve essere possibile: una spunta messa per sbaglio su un infortunio che non è
+     * passato è il genere di errore che si fa con il pollice, e un'applicazione che non lo lascia
+     * disfare costringe a cancellare e riscrivere tutto.
+     *
+     * <p>Una data di guarigione precedente all'inizio non si scrive: non si guarisce prima di
+     * essersi fatti male. Lo tiene anche un {@code CHECK} sulla colonna, perché una regola che vive
+     * solo in Java è una regola che un giorno qualcuno aggira.
+     */
+    public void resolvedOn(LocalDate when) {
+        this.resolvedOn = when == null || when.isBefore(startedOn) ? null : when;
+    }
+
+    public void describe(String name, LocalDate startedOn, String note) {
+        this.name = name;
+        this.startedOn = startedOn;
+        this.note = note;
+        if (resolvedOn != null && resolvedOn.isBefore(startedOn)) {
+            this.resolvedOn = null;
+        }
+    }
+
+    public boolean isResolved() {
+        return resolvedOn != null;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public LocalDate getStartedOn() {
+        return startedOn;
+    }
+
+    public LocalDate getResolvedOn() {
+        return resolvedOn;
+    }
+
+    public String getNote() {
+        return note;
+    }
+}

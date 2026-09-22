@@ -113,6 +113,7 @@ public class AthleteEventController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
             @RequestParam(required = false) Short expectedMinutes,
+            @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
         boolean saved = events.change(currentUser.get().id(), eventId, eventOn,
@@ -121,7 +122,7 @@ public class AthleteEventController {
         if (!saved) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
         }
-        return "redirect:/programma#gare";
+        return backTo(from);
     }
 
     /**
@@ -142,6 +143,7 @@ public class AthleteEventController {
             @RequestParam(required = false) String heartRate,
             @RequestParam(required = false) String elevation,
             @RequestParam(required = false) String note,
+            @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
         boolean written = results.record(currentUser.get().id(), eventId,
@@ -149,8 +151,12 @@ public class AthleteEventController {
         redirect.addFlashAttribute(written ? "resultSaved" : "eventError",
                 written ? Boolean.TRUE : "event.error.incomplete");
         // Si torna con l'id, o il modulo si richiude e la conferma finisce accanto a una gara
-        // qualunque: e' lo stesso parametro con cui ci arriva l'avviso in home.
-        return "redirect:/programma?risultato=" + eventId + "#gare";
+        // qualunque: e' lo stesso parametro con cui ci arriva l'avviso in home. E si torna sulla
+        // pagina da cui si stava scrivendo: dallo storico il modulo e' li', e mandare altrove chi
+        // ha appena registrato il proprio tempo e' un cambio di schermata che nessuno ha chiesto.
+        return "storico".equals(from)
+                ? "redirect:/storico/gare?risultato=" + eventId
+                : "redirect:/programma?risultato=" + eventId + "#gare";
     }
 
     /**
@@ -176,7 +182,28 @@ public class AthleteEventController {
           L'ancora e' quella dell'elenco, non la cima: "quando elimino qualcosa non deve riportarmi
           in cima alla schermata", e tutti e due gli elenchi stanno in fondo a una pagina lunga.
         */
-        return "dashboard".equals(from) ? "redirect:/dashboard" : "redirect:/programma#gare";
+        return backTo(from);
+    }
+
+    /**
+     * Dove si torna dopo aver toccato una data: la pagina da cui si è premuto.
+     *
+     * <p><b>Un valore noto e non un indirizzo.</b> Il parametro dice «da quale pagina», e questo
+     * metodo traduce; accettare un indirizzo e rimandarci sopra sarebbe un redirect aperto.
+     *
+     * <p>In un posto solo perché adesso lo chiedono in due — la X che toglie la data e «Modifica»
+     * che apre il modulo — e due elenchi di pagine conosciute divergono al primo che se ne tocca
+     * uno: «storico» aggiunto a una delle due liste vorrebbe dire una X che torna e una matita che
+     * porta altrove.
+     */
+    private static String backTo(String from) {
+        if ("dashboard".equals(from)) {
+            return "redirect:/dashboard";
+        }
+        if ("storico".equals(from)) {
+            return "redirect:/storico/gare";
+        }
+        return "redirect:/programma#gare";
     }
 
     /**
@@ -207,13 +234,16 @@ public class AthleteEventController {
      * l'unica cosa che serve è dire alla home quale riga aprire.
      *
      * <p>L'id viaggia come parametro e non come percorso perché non è una risorsa diversa: è la
-     * stessa home, con una riga aperta.
+     * stessa pagina, con una riga aperta. E <b>quale</b> pagina lo dice {@code from}, tradotto da
+     * {@link #backTo(String)}: dallo storico delle gare si torna nello storico, perché il modulo
+     * di correzione se lo porta la riga e la riga è già lì.
      */
     @GetMapping("/events")
-    public String open(@RequestParam(required = false) UUID edit, RedirectAttributes redirect) {
+    public String open(@RequestParam(required = false) UUID edit,
+            @RequestParam(required = false) String from, RedirectAttributes redirect) {
         if (edit != null) {
             redirect.addFlashAttribute("eventEditing", edit);
         }
-        return "redirect:/programma#gare";
+        return backTo(from);
     }
 }

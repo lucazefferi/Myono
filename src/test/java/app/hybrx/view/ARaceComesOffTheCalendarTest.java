@@ -162,10 +162,17 @@ class ARaceComesOffTheCalendarTest {
         // Il verso si e' invertito, ed e' il seguito di "ora apre il form in homepage e non va bene,
         // deve rimandare alla sezione dedicata": la pagina delle gare e' la regola e la home
         // l'eccezione, perche' la X della home e' l'unico comando rimasto li'.
+        // La traduzione sta in un posto solo - backTo(String) - perche' adesso la chiedono in
+        // quattro: la X, "Modifica", il salvataggio della correzione e quello del risultato. Due
+        // elenchi di pagine conosciute divergono al primo che se ne tocca uno.
         assertThat(controller)
-                .contains("\"dashboard\".equals(from) ? \"redirect:/dashboard\"")
+                .as("una pagina conosciuta per valore, non un indirizzo")
+                .contains("\"dashboard\".equals(from)")
+                .contains("\"redirect:/dashboard\"")
+                .contains("\"storico\".equals(from)")
+                .contains("\"redirect:/storico/gare\"")
                 .as("e il ripiego e' la pagina che quelle date le possiede")
-                .contains(": \"redirect:/programma#gare\"");
+                .contains("\"redirect:/programma#gare\"");
         assertThat(controller)
                 .as("mai un indirizzo preso dalla richiesta")
                 .doesNotContain("\"redirect:\" + from");

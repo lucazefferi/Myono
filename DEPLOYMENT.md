@@ -171,6 +171,17 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V100__injuries_have_a_history.sql`** and **`V101__records_written_by_hand.sql`** create two
+small tables, `athlete_injuries` and `athlete_records`, both empty at deploy time and both
+`ON DELETE CASCADE` from `users`. Nothing to do and nothing to watch: a `CREATE TABLE` takes no
+lock on anything that exists.
+
+**Retention, since every new table owes an answer to it:** both are the athlete's own history and
+stay until the account goes — an injury from two years ago is exactly the thing a coach needs to
+know about, and a hand-written record is a number nobody can recompute. No nightly job touches
+either, deliberately. They grow with what an athlete types by hand, which is a few rows a year,
+not with what a device records.
+
 **`V78__athlete_event_sport.sql`** adds a nullable `athlete_events.sport`. Nothing to do at deploy
 time. Null is a real value here and not a gap to backfill: only a race, a test and a return to
 training have a discipline — an operation does not, and "something else" cannot be known — and rows

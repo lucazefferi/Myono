@@ -1935,7 +1935,10 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |
 | **[v1.1]** `/diet` | diet/* | Scheda alimentare scritta dal coach | USER |
 | **[v1.1]** `/plans`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione | USER (owner) |
-| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker | USER (owner) |
+| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti» | USER (owner) |
+| **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato | USER (owner) |
+| **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro) | USER (owner) |
+| **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato | USER (owner) |
 | **[v1.1]** `/planned` | training/* | Agenda dei sette giorni e proposta della settimana | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio | USER |
@@ -1944,6 +1947,15 @@ modifica di dipendenza+config, non di codice.
 | `/memory` | ai/memory | Ricordi del coach, cancellazione singola | USER |
 | `/privacy` | user/privacy | Export ZIP, cancellazione account | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite | — |
+
+> **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**
+> Lo storico degli allenamenti stava sotto «Allenamenti», accanto alle attività *programmate* — cioè
+> insieme a ciò che deve ancora succedere — e i record erano una carta in cima a quella stessa
+> pagina. Chiesto così: *«Storico allenamento deve uscire, crea una voce a parte nel menu laterale
+> "storico e record"»*, sotto «Il tuo coach». Adesso il gruppo tiene quattro voci: gare e test
+> conclusi, storico allenamenti (la pagina di prima, spostata e non duplicata), record personali,
+> storico infortuni. Le tre nuove tabelle sono `athlete_injuries` (V100) e `athlete_records` (V101);
+> i record di corsa e di palestra **non** hanno una tabella, si calcolano.
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,

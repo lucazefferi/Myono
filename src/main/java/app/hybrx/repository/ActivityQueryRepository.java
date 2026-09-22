@@ -528,7 +528,8 @@ public class ActivityQueryRepository {
                        AND r.duration_s > 0
                 ), bucketed AS (
                     SELECT duration_s, on_day, declared,
-                           CASE WHEN distance_m BETWEEN 4700  AND 5500  THEN '5k'
+                           CASE WHEN distance_m BETWEEN  950  AND 1100  THEN '1k'
+                                WHEN distance_m BETWEEN 4700  AND 5500  THEN '5k'
                                 WHEN distance_m BETWEEN 9500  AND 10900 THEN '10k'
                                 WHEN distance_m BETWEEN 20500 AND 22000 THEN 'half'
                                 WHEN distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
@@ -543,8 +544,8 @@ public class ActivityQueryRepository {
                 )
                 SELECT bucket, duration_s, on_day, declared
                   FROM ranked WHERE place = 1
-                 ORDER BY CASE bucket WHEN '5k' THEN 1 WHEN '10k' THEN 2
-                                      WHEN 'half' THEN 3 ELSE 4 END
+                 ORDER BY CASE bucket WHEN '1k' THEN 1 WHEN '5k' THEN 2 WHEN '10k' THEN 3
+                                      WHEN 'half' THEN 4 ELSE 5 END
                 """,
                 (rs, row) -> new app.hybrx.dto.PersonalRecord(
                         rs.getString("bucket"),

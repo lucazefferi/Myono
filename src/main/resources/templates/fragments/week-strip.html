@@ -419,9 +419,25 @@
 */-->
 <div class="week-next-event" th:fragment="eventRow(event, from)"
      th:classappend="${event.isPast()} ? 'week-next-event-gone' : ''">
+    <!--/*
+      "Modifica" torna DOVE SI E' PREMUTO. Il modulo di correzione se lo porta la riga (piu' sotto),
+      quindi l'unica cosa da dire e' quale riga aprire: la pagina la sceglie ${from}, lo stesso
+      parametro con cui la X qui accanto sa dove tornare. Senza, da "Storico gare e test" si
+      finiva sulla pagina del programma - un'altra schermata, per correggere una riga che si aveva
+      gia' sotto il dito.
+
+      E L'OCCHIELLO DICE COS'E' quando la pagina e' lo storico: li' sono tutte passate e tutte in
+      calendario, quindi "IN CALENDARIO" e' una parola che non distingue niente, mentre "GARA" e
+      "TEST" sono le due cose che l'elenco mescola. Chiesto cosi': "tag sopra gara o test in
+      piccolo". Stesso posto, stesso corpo, stesso colore.
+    */-->
     <a class="week-next-event-open"
-       th:href="@{/events(edit=${event.id()})} + '#evento'">
-        <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
+       th:href="@{/events(edit=${event.id()}, from=${from})} + '#evento'">
+        <span class="next-planned-eyebrow"
+              th:with="eyebrow=${from == 'storico' and event.kind() != null
+                      ? 'event.kind.' + event.kind().messageSuffix()
+                      : 'week.nextEvent.eyebrow'}"
+              th:text="#{${eyebrow}}">Coming up</span>
         <span class="week-next-event-what">
             <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
             <span class="week-next-event-title" th:text="${event.title()}">Mezza di Verona</span>
@@ -472,7 +488,7 @@
       condizione non deciderebbe niente. E' la prima trappola scritta in CLAUDE.md.
     */-->
     <th:block th:if="${eventEditing != null and eventEditing.toString() == event.id().toString()}">
-        <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event})}"></th:block>
+        <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event}, ${from})}"></th:block>
     </th:block>
 
     <!--/*
@@ -491,7 +507,7 @@
     */-->
     <th:block th:if="${event.isPast() and event.kind() != null and event.kind().canHaveAResult()}">
         <th:block th:replace="~{fragments/athlete-events :: resultForm(
-                ${event}, ${results != null} ? ${results.get(event.id())} : null)}"></th:block>
+                ${event}, ${results != null} ? ${results.get(event.id())} : null, ${from})}"></th:block>
     </th:block>
 </div>
 

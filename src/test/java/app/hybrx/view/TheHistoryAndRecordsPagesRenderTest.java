@@ -1,0 +1,357 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.support.GenericWebApplicationContext;
+import org.springframework.web.servlet.View;
+import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
+import org.thymeleaf.spring6.view.ThymeleafViewResolver;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.GymRecord;
+import app.hybrx.dto.PersonalRecord;
+import app.hybrx.model.AthleteEvent;
+import app.hybrx.model.AthleteInjury;
+import app.hybrx.model.AthleteRecord;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.RecordArea;
+
+/**
+ * «Storico e record»: le tre schermate nuove si rendono tutte, e sono fatte con i pezzi che
+ * l'applicazione ha già.
+ *
+ * <p><b>Rendendole, non leggendole.</b> Una pagina che si tronca a metà lo fa con stato 200 e
+ * sopra al taglio sembra a posto — è la trappola che in questo progetto è già costata sei giri —
+ * quindi qui si guarda la <i>fine</i>. E una chiave di messaggio che manca esce come
+ * {@code ??chiave_it??} a schermo, che nel sorgente non si vede.
+ *
+ * <p><b>E nessun gestore in linea.</b> La CSP di questa applicazione è severa e fallisce in
+ * silenzio: un {@code onchange="…"} non scrive niente da nessuna parte, semplicemente non succede
+ * niente quando lo si preme. La spunta «risolto» era esattamente quello, ed è diventata un bottone
+ * che invia un modulo — come ogni altro comando qui dentro.
+ */
+class TheHistoryAndRecordsPagesRenderTest {
+
+    private static final LocalDate OGGI = LocalDate.of(2026, 9, 22);
+
+    @Test
+    @DisplayName("lo storico delle gare si rende tutto, e la riga e' quella di sempre")
+    void theRacesPageRenders() {
+        String main = render("history/races", context -> {
+            context.setVariable("races", List.of(gara()));
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+        });
+
+        finishes(main);
+        assertThat(main)
+                .as("la riga e' il frammento gia' in uso sulla home e sul programma")
+                .contains("week-next-event")
+                .as("il cartellino dice cos'e': su questa pagina sono tutte passate e tutte in"
+                        + " calendario, quindi \"in calendario\" non distinguerebbe niente")
+                .contains(">Gara<")
+                .doesNotContain("In calendario")
+                .as("e il modulo del risultato e' li', perche' la gara e' passata")
+                .contains("result-entry")
+                .as("e quello che si scrive torna qui, non su un'altra schermata")
+                .contains("name=\"from\" value=\"storico\"");
+    }
+
+    @Test
+    @DisplayName("lo storico vuoto dice cosa fare e ci porta")
+    void theEmptyRacesPageSaysWhatToDo() {
+        String main = render("history/races", context -> {
+            context.setVariable("races", List.of());
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+        });
+
+        finishes(main);
+        // Il collegamento apre il modulo, non atterra su una pagina in cui cercarlo: "?aggiungi"
+        // e' lo stesso parametro con cui ci arriva il comando della home.
+        assertThat(main).contains("/programma?aggiungi=1#evento");
+    }
+
+    @Test
+    @DisplayName("i record si rendono tutti: calcolati, di palestra e scritti a mano")
+    void theRecordsPageRenders() {
+        String main = render("history/records", context -> {
+            context.setVariable("running",
+                    List.of(new PersonalRecord("5k", 1300, OGGI.minusDays(20), false)));
+            context.setVariable("lifts",
+                    List.of(new GymRecord("panca piana", new BigDecimal("110.0"), OGGI)));
+            context.setVariable("declared",
+                    Map.of(RecordArea.HYROX, List.of(new AthleteRecord(UUID.randomUUID(),
+                            RecordArea.HYROX, "Hyrox Milano", new BigDecimal("4360"),
+                            OGGI.minusDays(60), null))));
+            context.setVariable("areas", RecordArea.values());
+        });
+
+        finishes(main);
+        assertThat(main)
+                .as("le tre sorgenti, ognuna nella sua carta")
+                .contains("21:40")
+                .contains("110 kg")
+                .contains("1:12:40")
+                .as("e ognuna con la testata delle carte dell'applicazione, icona compresa")
+                .contains("card-title-row");
+    }
+
+    @Test
+    @DisplayName("gli infortuni si rendono, e la spunta e' un bottone come ogni altro comando")
+    void theInjuriesPageRenders() {
+        AthleteInjury aperto = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
+                OGGI.minusDays(10), "Fastidio in salita.");
+        AthleteInjury passato = new AthleteInjury(UUID.randomUUID(), "Spalla",
+                OGGI.minusDays(200), null);
+        passato.resolvedOn(OGGI.minusDays(120));
+
+        String main = render("history/injuries",
+                context -> context.setVariable("injuries", List.of(aperto, passato)));
+
+        finishes(main);
+        assertThat(main)
+                .as("la riga e' quella dei record, e la X sta nell'angolo come ovunque")
+                .contains("record-list")
+                .contains("orb-x")
+                .as("la piega e' quella di tutte le pieghe")
+                .contains("card-fold")
+                .as("aperta finche' l'infortunio non e' passato: li' la cosa da fare e' segnarlo")
+                .contains("<details class=\"card-fold injury-fold\" open=\"open\">")
+                .as("e chiusa dopo, dove serve solo a correggere la data")
+                .contains("<details class=\"card-fold injury-fold\">");
+    }
+
+    /**
+     * Il controllo che nessuna delle tre passa: un gestore in linea è bloccato dalla CSP <b>in
+     * silenzio</b>, quindi il difetto non è un errore — è un comando che non fa niente.
+     */
+    @Test
+    @DisplayName("nessuna delle tre schermate affida un comando a un gestore in linea")
+    void noneOfThemUsesAnInlineHandler() {
+        AthleteInjury aperto = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
+                OGGI.minusDays(10), null);
+        String injuries = render("history/injuries",
+                context -> context.setVariable("injuries", List.of(aperto)));
+
+        assertThat(injuries)
+                .as("la CSP li blocca senza dire niente: la spunta si sarebbe messa e non sarebbe"
+                        + " successo nulla")
+                .doesNotContain("onchange=")
+                .doesNotContain("onclick=")
+                .doesNotContain("onsubmit=");
+    }
+
+
+    /** Dove finiscono le pagine rese, per poterle guardare. */
+    private static final Path OUT = Path.of("target/storico");
+
+    /**
+     * E le tre schermate <b>intere</b>, risolte come le risolve il DispatcherServlet.
+     *
+     * <p>Rendere {@code <main>} dimostra che il corpo si rende; non dimostra che la vista si
+     * risolva — il pezzo che si era rotto una volta era il <i>nome</i> della vista, e solo
+     * risolverlo lo trova. E qui c'è la seconda metà: il guscio, cioè il cassetto con la voce
+     * nuova dentro.
+     *
+     * <p>I file scritti in {@code target/storico} sono l'altra metà ancora: una regola di disegno
+     * si verifica guardandola.
+     */
+    @Test
+    @DisplayName("le tre viste si risolvono e la pagina intera arriva in fondo, cassetto compreso")
+    void theWholePagesResolveAndRender() throws Exception {
+        Files.createDirectories(OUT);
+
+        Map<String, Consumer<org.springframework.ui.Model>> pages = Map.of(
+                "history/races", model -> {
+                    model.addAttribute("races", List.of(gara()));
+                    model.addAttribute("results", Map.of());
+                    model.addAttribute("resultOpen", null);
+                    model.addAttribute("today", OGGI);
+                },
+                "history/records", model -> {
+                    model.addAttribute("running",
+                            List.of(new PersonalRecord("5k", 1300, OGGI.minusDays(20), false)));
+                    model.addAttribute("lifts", List.of(
+                            new GymRecord("panca piana", new BigDecimal("110.0"), OGGI)));
+                    model.addAttribute("declared", Map.of(RecordArea.HYROX,
+                            List.of(new AthleteRecord(UUID.randomUUID(), RecordArea.HYROX,
+                                    "Hyrox Milano", new BigDecimal("4360"),
+                                    OGGI.minusDays(60), null))));
+                    model.addAttribute("areas", RecordArea.values());
+                },
+                "history/injuries", model -> {
+                    AthleteInjury aperto = new AthleteInjury(UUID.randomUUID(), "Soleo destro",
+                            OGGI.minusDays(10), "Fastidio in salita.");
+                    AthleteInjury passato = new AthleteInjury(UUID.randomUUID(), "Spalla",
+                            OGGI.minusDays(200), null);
+                    passato.resolvedOn(OGGI.minusDays(120));
+                    model.addAttribute("injuries", List.of(aperto, passato));
+                });
+
+        for (var page : pages.entrySet()) {
+            String html = renderWhole(page.getKey(), page.getValue());
+
+            assertThat(html.trim())
+                    .as(page.getKey() + ": una resa troncata non chiude </html>, e lo stato resta 200")
+                    .endsWith("</html>");
+            assertThat(html)
+                    .as(page.getKey() + ": nessuna chiave di messaggio mancante")
+                    .doesNotContain("??")
+                    .as("e la voce nuova del cassetto, sotto «Il tuo coach»")
+                    .contains("Storico e record");
+
+            Files.writeString(OUT.resolve(page.getKey().replace('/', '-') + ".html"),
+                    withTheStylesheetInline(html));
+        }
+    }
+
+    private static String renderWhole(String view,
+            Consumer<org.springframework.ui.Model> model) throws Exception {
+        MockServletContext servletContext = new MockServletContext();
+        GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
+        // `#authorization.expression(...)` cerca un gestore nel contesto: senza, non risponde "no",
+        // solleva.
+        spring.registerBean("webSecurityExpressionHandler",
+                org.springframework.security.web.access.expression
+                        .DefaultWebSecurityExpressionHandler.class);
+        spring.refresh();
+        servletContext.setAttribute(org.springframework.web.context.WebApplicationContext
+                .ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, spring);
+
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        SpringMessageResolver resolver = new SpringMessageResolver();
+        resolver.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(resolver);
+        // Il guscio chiede se l'atleta e' autenticato per disegnare la barra in basso: senza il
+        // dialetto quella domanda non e' un falso, e' un errore.
+        engine.addDialect(new SpringSecurityDialect());
+
+        ThymeleafViewResolver views = new ThymeleafViewResolver();
+        views.setTemplateEngine(engine);
+        views.setApplicationContext(spring);
+        views.setCharacterEncoding("UTF-8");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("atleta@example.com", "n/a",
+                        AuthorityUtils.createAuthorityList("ROLE_USER")));
+        try {
+            View resolved = views.resolveViewName(view, Locale.ITALIAN);
+            assertThat(resolved).as(view + ": il nome della vista si risolve").isNotNull();
+
+            org.springframework.ui.Model spiegato =
+                    new org.springframework.ui.ExtendedModelMap();
+            model.accept(spiegato);
+
+            MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            resolved.render(spiegato.asMap(), request, response);
+            return response.getContentAsString();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /** Il foglio di stile dentro alla pagina, per poterla aprire senza un server. */
+    private static String withTheStylesheetInline(String html) throws Exception {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
+        return html.replaceFirst("<link[^>]*href=\"[^\"]*app\\.css[^\"]*\"[^>]*>",
+                java.util.regex.Matcher.quoteReplacement("<style>" + css + "</style>"));
+    }
+
+    /** Una gara di tre settimane fa, che e\u0027 il caso per cui questa pagina esiste. */
+    private static AthleteEventView gara() {
+        return AthleteEventView.of(new AthleteEvent(UUID.randomUUID(), OGGI.minusDays(21),
+                EventKind.RACE, "Mezza di Verona", null, null), OGGI);
+    }
+
+    /**
+     * Le due cose che si guardano su ogni resa: che sia arrivata in fondo, e che non ci sia una
+     * chiave mancante. La seconda si vede solo a schermo — nel sorgente {@code ??chiave_it??} non
+     * esiste.
+     */
+    private static void finishes(String main) {
+        assertThat(main.trim())
+                .as("una resa troncata non chiude <main>, e lo stato resta 200")
+                .endsWith("</main>");
+        assertThat(main).as("nessuna chiave di messaggio mancante").doesNotContain("??");
+    }
+
+    private static String render(String page, Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+
+        SpringMessageResolver resolver = new SpringMessageResolver();
+        resolver.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(resolver);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        model.accept(context);
+        return ((TemplateEngine) engine).process(page, java.util.Set.of("main"), context);
+    }
+}

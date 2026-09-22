@@ -93,6 +93,14 @@ public class AccountResetRepository {
         // Le discipline correnti restano - sono una preferenza, non un dato registrato - ed e' la
         // ragione per cui quelle due tabelle stanno da due parti diverse di questo elenco.
         "week_targets",
+        // Gli infortuni e i record scritti a mano. Cancellati, con la stessa regola di tutto il
+        // resto di questo elenco: sono cose che sono SUCCESSE, non chi e' l'atleta. Un record
+        // dichiarato e' il racconto di una prestazione; le discipline restano perche' sono una
+        // preferenza. E chi preme "ricomincia da capo" con dentro un infortunio aperto lo
+        // riscrive in dieci secondi - lasciarglielo vorrebbe dire un coach che continua a girare
+        // intorno a una spalla che l'atleta ha appena dichiarato di voler dimenticare.
+        "athlete_injuries",
+        "athlete_records",
         // I risultati delle gare e dei test, PRIMA delle date a cui appartengono. Non per il
         // vincolo - quello e' ON DELETE SET NULL e non si lamenterebbe - ma per cio' che lascerebbe
         // indietro: righe con il tempo di una gara e nessuna gara dietro, cioe' lo storico di una

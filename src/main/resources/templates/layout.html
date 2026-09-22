@@ -392,7 +392,7 @@
     <details class="menu-group"
              th:attr="open=${currentPath == '/goals' or currentPath == '/planned'
                       or currentPath == '/programma' or currentPath == '/programmazione'
-                      or currentPath == '/sessions'} ? 'open' : null">
+                      } ? 'open' : null">
         <summary class="menu-top" th:text="#{menu.group.training}">Training</summary>
         <a th:href="@{/goals}"
            th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
@@ -413,9 +413,6 @@
                th:text="#{weekly.link}">Plan a week</a>
         </details>
 
-        <a th:href="@{/sessions}"
-           th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
-           th:text="#{menu.history}">Workout history</a>
     </details>
 
     <!--/*
@@ -452,6 +449,36 @@
         <a th:href="@{/chat}"
            th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
            th:text="#{menu.chat}">Talk to Hybrx</a>
+    </details>
+
+    <!--/*
+      ---------- Storico e record ----------
+
+      CHIESTO COSI': "Storico allenamento deve uscire, crea una voce a parte nel menu laterale
+      «storico e record»", e "deve stare sotto a «il tuo coach»".
+
+      LO STORICO ALLENAMENTI SI SPOSTA, non si affianca. Restava sotto "Allenamenti" accanto alle
+      attivita' programmate, che e' il posto di cio' che deve ancora succedere; qui sta con le altre
+      tre cose che raccontano quello che e' gia' successo. Un secondo elenco delle stesse sedute
+      sotto due nomi diversi e' il difetto gia' riferito una volta come "questa schermata e' un
+      casino, ripete le stesse cose", e la pagina e' la stessa di prima: cambia dove la si trova.
+    */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath != null and (currentPath == '/sessions'
+                      or #strings.startsWith(currentPath, '/storico'))} ? 'open' : null">
+        <summary class="menu-top" th:text="#{menu.group.history}">History and records</summary>
+        <a th:href="@{/storico/gare}"
+           th:attr="aria-current=${currentPath == '/storico/gare'} ? 'page' : null"
+           th:text="#{menu.history.races}">Races and tests</a>
+        <a th:href="@{/sessions}"
+           th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
+           th:text="#{menu.history}">Workout history</a>
+        <a th:href="@{/storico/record}"
+           th:attr="aria-current=${currentPath == '/storico/record'} ? 'page' : null"
+           th:text="#{menu.history.records}">Personal records</a>
+        <a th:href="@{/storico/infortuni}"
+           th:attr="aria-current=${currentPath == '/storico/infortuni'} ? 'page' : null"
+           th:text="#{menu.history.injuries}">Injuries</a>
     </details>
 
     <a class="menu-top" th:href="@{/memory}"

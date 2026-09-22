@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  Lo storico delle gare e dei test conclusi.
+
+  SOLO QUELLI PASSATI. Le date che devono ancora arrivare stanno sul calendario e sulla pagina del
+  programma, che e' dove si guarda cosa c'e' davanti: uno storico che mostra anche il futuro non e'
+  uno storico.
+
+  LA RIGA E' LA STESSA di quella sulla pagina delle gare - lo stesso frammento - e si porta dietro
+  il modulo che corregge la data e quello che registra il risultato. "Il box deve essere identico",
+  ed e' identico perche' e' lo stesso.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{races.page.title}">Races and tests</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <div class="card">
+        <h1 class="page-title" th:text="#{races.page.title}">Races and tests</h1>
+        <p class="muted" th:text="#{races.page.intro}">
+            Everything you have finished, with the result where you recorded one.
+        </p>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(races)}">
+        <!--/* Il cartellino "gara" o "test" e' l'occhiello della riga, non una scritta in piu'
+             sopra di essa: la riga ne ha gia' uno - "IN CALENDARIO" - che qui non direbbe niente,
+             perche' su questa pagina sono tutte passate e sono tutte in calendario. Stessa
+             posizione, stesso corpo, stesso colore; cambia la parola, che e' l'unica cosa che qui
+             serve sapere a colpo d'occhio. */-->
+        <th:block th:each="race : ${races}">
+            <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'storico')}"></th:block>
+        </th:block>
+    </div>
+
+    <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile - la pagina dove si segna una data. */-->
+    <div class="card" th:if="${#lists.isEmpty(races)}">
+        <p class="muted" th:text="#{races.empty}">
+            Nothing finished yet.
+        </p>
+        <a class="btn btn-secondary mt-24" th:href="@{/programma(aggiungi='1')} + '#evento'"
+           th:text="#{races.empty.go}">Mark a race or a test</a>
+    </div>
+</main>
+</body>
+</html>

@@ -15080,27 +15080,98 @@ button.session-share {
   color: var(--accent-text);
 }
 
-/* ---------- i record, in cima allo storico ----------
-   Tre colonne che vanno a capo sul telefono stretto: cosa, quanto, quando. Il tempo e' la cosa che
-   si cerca, quindi e' l'unica in grassetto. */
+/* ---------- i record ----------
+
+   UNA RIGA PER RECORD, e due solo dove non ci sta. "Font piu' piccoli, info tutte su una riga per
+   ogni record (dove possibile sennò massimo due), ottimizzare spazio verticale, il nome del record
+   in grassetto." Erano due righe sempre: il giorno stava su `flex: 1 0 100%`, cioe' andava a capo
+   d'ufficio anche quando avanzava mezza carta. Adesso va a capo solo quando serve davvero, che e'
+   quello che il flex sa gia' fare da se'.
+
+   E IL NOME E' LA COSA CHE SI CERCA. Era grigio e leggero perche' in cima allo storico la riga la
+   apriva il tempo; in una schermata che fa SOLO record quello che si scorre con l'occhio e' "panca
+   piana", "10 km", "Hyrox Milano". Il tempo resta il numero piu' grande della riga - due grassetti
+   si distinguono per corpo, non per peso. */
 .record-list { list-style: none; margin: 0; padding: 0; }
 .record {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
-  padding: 10px 0;
+  gap: 0 10px;
+  /* A destra lo spazio della X, dove c'e': un titolo lungo che le finisce sotto e' il difetto gia'
+     visto sulle righe dello storico. Il rientro c'e' anche sulle righe che la X non ce l'hanno,
+     perche' un elenco in cui le righe cominciano e finiscono in punti diversi si legge storto. */
+  padding: 7px 38px 7px 0;
   border-top: 1px solid var(--line);
+  font-size: 14px;
 }
+/* Il filo sta FRA una riga e l'altra: sulla prima sarebbe un bordo in cima alla carta. */
 .record:first-child { border-top: none; }
-.record-what { flex: 1 1 auto; color: var(--mut); }
-.record-time { font-weight: 650; font-size: 19px; }
-.record-when { flex: 1 0 100%; font-size: 13px; color: var(--mut); }
+/* `min-width: 0` e non solo `1 1 auto`: il minimo implicito di un elemento flex e' la sua parola
+   piu' lunga, quindi un nome lungo terrebbe la riga larga quanto se stesso e spingerebbe il tempo
+   a capo - la stessa trappola di `1fr` scritta in CLAUDE.md, dall'altro lato. */
+.record-what {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg);
+  font-weight: 700;
+}
+.record-time { flex: 0 0 auto; font-weight: 650; font-size: 17px; }
+/* Il giorno in coda, non a capo: va a capo da se' se non ci sta, ed e' il solo caso in cui la riga
+   diventa due. */
+.record-when { flex: 0 0 auto; font-size: 12px; color: var(--mut); }
 .record-declared {
-  margin-left: 6px;
+  margin-left: 5px;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: .8px;
   text-transform: uppercase;
   color: var(--accent-text);
+}
+/* La X nell'angolo, come su ogni altra riga che si puo' togliere: sopra a tutto perche' il
+   bersaglio da 44x44 di .orb-x non si tocca - un comando che cancella preso di sbieco e' il modo
+   in cui si cancella per sbaglio. Il glifo e' piu' piccolo del solito: qui non chiude una
+   schermata, sta in un angolo di una riga alta una. */
+.record-drop {
+  position: absolute;
+  z-index: 2;
+  /* Agganciata alla PRIMA riga, non centrata: su un infortunio con la piega aperta la riga e'
+     alta quattro volte, e una X a meta' galleggia in mezzo al modulo invece di stare accanto al
+     nome di cio' che toglie. */
+  top: -8px;
+  right: -12px;
+}
+.record-drop .orb-x { font-size: 17px; }
+
+/* ---------- lo storico degli infortuni ----------
+
+   E' la riga dei record con dentro un'altra cosa: stessa lista, stesso filo fra una riga e l'altra,
+   stessa X nell'angolo, stesso nome in grassetto in testa. Quello che cambia sono quattro
+   dettagli. */
+
+/* "Ancora aperto" nel colore dell'avviso e non dell'accento: e' lo stato che il coach guarda, non
+   una decorazione. Guarito torna al grigio di tutto il resto, perche' un infortunio passato non ha
+   piu' niente da dire. */
+.injury-open { color: var(--warn); }
+.injury-healed .injury-name { color: var(--mut); }
+/* La nota sotto, a tutta riga: e' una frase, non un dato accanto agli altri - ed e' la seconda
+   riga, quando c'e'. */
+.injury-note { flex: 1 0 100%; margin: 1px 0 0; font-size: 12.5px; line-height: 1.4; }
+/* La piega "risolto" e' quella di tutte le pieghe, e sta IN FONDO ALLA RIGA finche' e' chiusa:
+   un comando che si prende una riga sua triplica l'altezza di un elenco di sei infortuni, e
+   quell'elenco e' fatto per essere scorso. Aperta si prende la larghezza intera, perche' dentro
+   c'e' un campo data e due bottoni. */
+.injury-fold { flex: 0 0 auto; margin-left: auto; }
+.injury-fold[open] { flex: 1 0 100%; margin-left: 0; }
+/* Il riassunto alto quanto la riga e non quanto un bersaglio a se': i 44 pixel di .card-fold sono
+   il minimo di un comando isolato, e qui il comando sta in fila con il resto. Resta comodo da
+   toccare perche' la riga intorno e' sua. */
+.injury-fold > summary { min-height: 26px; font-size: 11.5px; }
+.injury-resolve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
 }

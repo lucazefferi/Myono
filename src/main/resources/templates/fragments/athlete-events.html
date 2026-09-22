@@ -226,7 +226,7 @@
   Si apre da se' quando si arriva dalla riga da correggere: "anche toccando dal calendario del
   mese deve aprirmi un form per modificare o cancellare un evento".
 */-->
-<details th:fragment="eventEdit(event)" class="event-edit"
+<details th:fragment="eventEdit(event, from)" class="event-edit"
          th:attr="open=${eventEditing != null and eventEditing.toString() == event.id().toString()}
                   ? 'open' : null">
                     <summary th:text="#{event.edit}">Change</summary>
@@ -234,6 +234,9 @@
                     <form th:action="@{'/events/' + ${event.id()}}" method="post"
                           class="manual-entry-form" data-event-form
                           th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}">
+                        <!--/* Da quale pagina si sta correggendo: si torna qui. Un valore noto e non
+                             un indirizzo, che sarebbe un redirect aperto. */-->
+                        <input type="hidden" name="from" th:value="${from}">
                         <label th:for="'edit-day-' + ${event.id()}"
                                th:text="#{event.field.day}">The day</label>
                         <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
@@ -294,6 +297,7 @@
                     <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
                           th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
                           class="event-drop">
+                        <input type="hidden" name="from" th:value="${from}">
                         <button class="link-button" type="submit"
                                 th:text="#{event.remove}">Remove</button>
                     </form>
@@ -316,7 +320,12 @@
   cosa, e chi viene respinto la sera di una gara non riprova. maxlength si', perche' taglia invece
   di rifiutare.
 */-->
-<details th:fragment="resultForm(event, result)" class="card result-entry"
+<!--/* card-fold e non una piega a se': senza, il riassunto resta quello che il browser disegna da
+     solo - il triangolino nero accanto alla parola - e accanto gli si sommava la freccina
+     dell'applicazione, cioe' due segni per lo stesso comando. Era l'unica piega della schermata
+     senza una regola: "attieniti allo stile grafico e alle logiche usate nelle altre sezioni,
+     stesse icone e comandi, box espandibili e comprimibili". */-->
+<details th:fragment="resultForm(event, result, from)" class="card card-fold result-entry"
          th:attr="open=${resultOpen != null and resultOpen.toString() == event.id().toString()}
                   ? 'open' : null">
     <summary>
@@ -333,6 +342,11 @@
 
     <form th:action="@{'/events/' + ${event.id()} + '/result'}" method="post"
           class="manual-entry-form" data-result-form>
+
+        <!--/* Da quale pagina si sta scrivendo: si torna qui, con la conferma accanto alla gara di
+             cui parla. Un valore noto e non un indirizzo - il server traduce - perche' un indirizzo
+             che arriva dal modulo e' un redirect aperto. */-->
+        <input type="hidden" name="from" th:value="${from}">
 
         <label th:for="'res-time-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
         <input type="text" name="duration" maxlength="10" inputmode="numeric"
