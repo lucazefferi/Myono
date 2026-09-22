@@ -88,4 +88,17 @@ public class TrainingHistoryService {
     public long count(UUID userId) {
         return history.count(userId);
     }
+
+    /**
+     * I record dell'atleta: il miglior tempo su ogni distanza canonica.
+     *
+     * <p>Qui e non nel controller, che non puo' toccare un repository — lo tiene
+     * {@code LayeredArchitectureTest}, e la regola non e' formale: un controller che parla al
+     * database e' un pezzo di logica che nessun'altra schermata puo' riusare, e il giorno che
+     * serve anche al coach si copia.
+     */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public java.util.List<app.hybrx.dto.PersonalRecord> records(java.util.UUID userId) {
+        return activities.records(userId);
+    }
 }

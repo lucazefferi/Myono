@@ -15079,3 +15079,28 @@ button.session-share {
   font-weight: 650;
   color: var(--accent-text);
 }
+
+/* ---------- i record, in cima allo storico ----------
+   Tre colonne che vanno a capo sul telefono stretto: cosa, quanto, quando. Il tempo e' la cosa che
+   si cerca, quindi e' l'unica in grassetto. */
+.record-list { list-style: none; margin: 0; padding: 0; }
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.record:first-child { border-top: none; }
+.record-what { flex: 1 1 auto; color: var(--mut); }
+.record-time { font-weight: 650; font-size: 19px; }
+.record-when { flex: 1 0 100%; font-size: 13px; color: var(--mut); }
+.record-declared {
+  margin-left: 6px;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}

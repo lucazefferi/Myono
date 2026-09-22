@@ -491,6 +491,70 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * I record: il miglior tempo su ogni distanza canonica, e il giorno in cui e' stato fatto.
+     *
+     * <p><b>Calcolati, non copiati.</b> Non c'e' nessuna tabella dei record da tenere in pari con
+     * gli allenamenti: una seconda copia diverge, e il giorno che diverge nessuno sa quale delle
+     * due ha ragione. Qui si legge quello che c'e' gia'.
+     *
+     * <p><b>Due sorgenti, e l'ordine fra loro conta.</b> Gli allenamenti li registra l'orologio; i
+     * risultati li dichiara l'atleta, ed e' il tempo ufficiale di una gara - che non coincide quasi
+     * mai con quello che segna il GPS, perche' il chip parte quando si taglia il tappeto e
+     * l'orologio quando si preme il tasto. Quando su una distanza ci sono tutti e due, vince il
+     * piu' basso, e la riga dice da dove viene: un record che non lo dice e' un record che qualcuno
+     * contestera' guardando l'orologio.
+     *
+     * <p><b>Una query, e il conto lo fa il database.</b> Le finestre contano dentro a PostgreSQL su
+     * due indici che esistono gia' - {@code (user_id, start_time)} e {@code (user_id,
+     * happened_on)} - e tornano al massimo quattro righe. Uno stream su mille allenamenti per
+     * trovarne quattro e' la forma che questo progetto ha scritto come primo errore da non fare.
+     */
+    public List<app.hybrx.dto.PersonalRecord> records(UUID userId) {
+        return jdbc.query("""
+                WITH every_effort AS (
+                    SELECT a.duration_s, a.distance_m,
+                           (a.start_time AT TIME ZONE 'UTC')::date AS on_day,
+                           false AS declared
+                      FROM activities a
+                     WHERE a.user_id = ?
+                       AND a.sport_type = 'RUNNING'
+                       AND a.distance_m IS NOT NULL
+                       AND a.duration_s > 0
+                    UNION ALL
+                    SELECT r.duration_s, r.distance_m, r.happened_on, true
+                      FROM athlete_results r
+                     WHERE r.user_id = ?
+                       AND r.distance_m IS NOT NULL
+                       AND r.duration_s > 0
+                ), bucketed AS (
+                    SELECT duration_s, on_day, declared,
+                           CASE WHEN distance_m BETWEEN 4700  AND 5500  THEN '5k'
+                                WHEN distance_m BETWEEN 9500  AND 10900 THEN '10k'
+                                WHEN distance_m BETWEEN 20500 AND 22000 THEN 'half'
+                                WHEN distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           END AS bucket
+                      FROM every_effort
+                ), ranked AS (
+                    SELECT bucket, duration_s, on_day, declared,
+                           row_number() OVER (
+                               PARTITION BY bucket ORDER BY duration_s, on_day) AS place
+                      FROM bucketed
+                     WHERE bucket IS NOT NULL
+                )
+                SELECT bucket, duration_s, on_day, declared
+                  FROM ranked WHERE place = 1
+                 ORDER BY CASE bucket WHEN '5k' THEN 1 WHEN '10k' THEN 2
+                                      WHEN 'half' THEN 3 ELSE 4 END
+                """,
+                (rs, row) -> new app.hybrx.dto.PersonalRecord(
+                        rs.getString("bucket"),
+                        rs.getInt("duration_s"),
+                        rs.getObject("on_day", java.time.LocalDate.class),
+                        rs.getBoolean("declared")),
+                userId, userId);
+    }
+
+    /**
      * Il giorno del primo allenamento registrato, o null se non ce n'e' nessuno.
      *
      * <p>E' l'eta' di allenamento <em>osservabile</em>, ed e' bene che il nome lo dica: non e' da

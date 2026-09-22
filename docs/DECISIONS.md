@@ -14385,3 +14385,96 @@ che la dichiara su tre righe (`CONSTRAINT` / `FOREIGN KEY (user_id, activity_id)
 … ON DELETE CASCADE`). **Lo SQL si spezza alle virgole di primo livello, non alle righe.** Un falso
 positivo qui è rumore; il guaio è che lo stesso errore, nel verso opposto, sarebbe stato un falso
 *negativo* silenzioso.
+
+---
+
+## 2026-09-22 — S2: la gara ha un'ora, il risultato ha una casa, i record si calcolano
+
+Tre voci in un lotto solo, e il lotto esiste per una ragione meccanica: **due migrazioni scritte in
+due rami diversi si prendono lo stesso numero e il deploy viene su morto.** Nello stesso ramo quel
+difetto non può accadere.
+
+### L'ora e la durata (V98)
+
+*«Inserimento gara deve chiedere orario previsto e durata.»* Servono per sapere quando la gara è
+**finita**, non quando comincia: chiedere *«com'è andata»* alle nove del mattino a chi ha davanti
+quattro ore di maratona è la cosa più fuori luogo che l'applicazione possa fare, e sarebbe successo
+di sicuro — una data senza ora «è oggi» dalla mezzanotte.
+
+**Una durata e non un'ora di arrivo.** Un'ora di arrivo scritta il giorno dell'iscrizione è una
+previsione travestita da fatto, e andrebbe corretta ogni volta che la partenza slitta. «Tre ore e
+mezza» no.
+
+Tutte e due facoltative, e **senza l'ora si parte da mezzanotte**: l'avviso arriva in ritardo invece
+che sbagliato, che è il verso in cui conviene sbagliare.
+
+### Il risultato (V99), e soprattutto cosa non c'è dentro
+
+La tentazione era *una tabella delle prestazioni* che raccogliesse tutto, allenamenti compresi, da
+cui far derivare record e storici. Sarebbe stata una **seconda copia** di `activities` e
+`workout_sessions`, e il giorno che divergono nessuno sa quale ha ragione.
+
+Qui dentro va solo ciò che oggi non ha casa: il tempo che l'atleta **dichiara**, che non coincide
+quasi mai con quello dell'orologio — il chip parte quando si taglia il tappeto, l'orologio quando si
+preme il tasto.
+
+`UNIQUE` sull'evento, perché una gara ha un risultato e non due. `ON DELETE SET NULL`, perché
+cancellare una gara dal calendario non può cancellare il tempo che l'atleta ci ha fatto.
+
+### Un tempo si scrive come lo scrive una persona
+
+`1:42:07`, `1h42`, `42:07`, `95` — e **illeggibile vuol dire «non l'ha detto»**, mai un errore che
+rifiuta l'intero modulo. Questo modulo si compila la sera di una gara: chi viene respinto non
+riprova, e il risultato sparisce insieme all'avviso dopo tre giorni senza che nessuno sappia perché.
+
+A distinguere `42:07` da `1:42:07` è **quanti** sono i separatori, non quali: la prima stesura
+indovinava con un gruppo opzionale in testa e leggeva `42:07` come quarantadue ore. Con una sola
+eccezione, la `h`, che dice *quale* pezzo è — `1h42` è un'ora e quarantadue minuti. L'eccezione è
+scritta nel commento **perché smentisce la regola sopra**, e una regola con un'eccezione taciuta è
+peggio di nessuna regola.
+
+### L'avviso scade, il modulo no
+
+La finestra dell'avviso in home è di tre giorni: un promemoria che non scade diventa arredamento, e
+dopo il terzo invito nessuno lo legge più. Il **modulo** invece resta sulla riga della gara per
+sempre: chi si ricorda dopo un mese di voler scrivere il proprio tempo deve trovarlo dov'è la gara,
+non scoprire che la porta si è chiusa.
+
+### I record: calcolati, mai copiati
+
+Nessuna tabella dei record. Una query legge `activities` e `athlete_results` insieme, le imbuca
+nelle quattro distanze canoniche e lascia contare le finestre a PostgreSQL: due indici che esistono
+già, al massimo quattro righe in uscita. Uno stream su mille allenamenti per trovarne quattro è la
+prima forma che `CLAUDE.md` dice di non scrivere.
+
+**La riga dice da dove viene il tempo.** Quando su una distanza c'è sia un allenamento sia un
+risultato dichiarato vince il più basso, ma la schermata lo etichetta: un record che non dice se è
+un tempo di gara o uno del GPS è un record che qualcuno contesterà guardando l'orologio.
+
+**E stanno in cima allo storico, non in una schermata loro.** Lo storico è già quella pagina, e un
+secondo elenco delle stesse sedute sotto un nome diverso è il difetto già riferito una volta come
+*«questa schermata è un casino, ripete le stesse cose»*.
+
+### Cosa è deliberatamente **non** fatto
+
+**I record Hyrox.** Erano nella richiesta — *«Record per corsa e Hyrox»* — e non si possono
+calcolare: Hyrox non è una disciplina nel vocabolario dell'applicazione, è un **obiettivo**, proprio
+perché nessun orologio lo registra. Un risultato dichiarato può contenerne il tempo, ma niente dice
+che *quella* gara fosse un Hyrox: manca il tipo sulla gara. È una domanda di schema e appartiene al
+lavoro sullo storico gare, non a una finta qui.
+
+### Quattro guard che hanno fatto il loro lavoro
+
+Nessuno di questi è stato scritto oggi, e tutti e quattro hanno fermato qualcosa:
+
+- **`AccountResetTest`** si è rifiutato di far nascere `athlete_results` senza una risposta a
+  *«ricomincia da capo la cancella o la tiene?»*. La cancella, **prima** delle date a cui
+  appartiene: non per il vincolo — è `SET NULL` e non si lamenterebbe — ma per non lasciare tempi di
+  gare che non esistono più.
+- **`MessageFormatQuotingTest`** ha preso l'apostrofo: in una chiave con un `{0}`, `com'è` fa
+  sparire il segnaposto.
+- **`LayeredArchitectureTest`** ha rifiutato un controller che parlava a un repository. Non è
+  formalismo: un controller che parla al database è logica che nessun'altra schermata può riusare, e
+  il giorno che serve al coach si copia.
+- **`TemplateTimeZoneTest`** ha rifiutato `#temporals` nel template, che stampa nel fuso del
+  server.
