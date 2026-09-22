@@ -27,6 +27,15 @@ public interface AthleteResultRepository extends JpaRepository<AthleteResult, UU
     Optional<AthleteResult> findByEventIdAndUserId(UUID eventId, UUID userId);
 
     /**
+     * I risultati già registrati fra le date segnate che una pagina sta per disegnare.
+     *
+     * <p><b>Una query per la pagina, non una per riga.</b> È la forma che arriva in produzione
+     * sembrando a posto e muore alla centesima riga, ed è scritta come prima regola di
+     * {@code CLAUDE.md}. L'elenco di id è quello delle gare già lette: poche decine, mai illimitato.
+     */
+    List<AthleteResult> findByUserIdAndEventIdIn(UUID userId, java.util.Collection<UUID> eventIds);
+
+    /**
      * Le date segnate che sono finite e di cui manca il risultato.
      *
      * <p><b>Una query sola, sulla pagina più aperta dell'applicazione.</b> Il giro ovvio — leggo le

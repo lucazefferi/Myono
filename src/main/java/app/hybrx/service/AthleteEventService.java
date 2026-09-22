@@ -110,6 +110,20 @@ public class AthleteEventService {
     @Transactional
     public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
             String title, String note, SportType sport) {
+        return add(userId, when, kind, title, note, sport, null, null);
+    }
+
+    /**
+     * La stessa, con l'ora di partenza e la durata prevista.
+     *
+     * <p>Tutte e due facoltative, e la data resta l'unica cosa che manca puo' fermare il
+     * salvataggio: chi segna una gara a sei mesi non sa ancora a che ora parte. Servono a sapere
+     * quando la gara e' <b>finita</b>, per chiedere il risultato dopo e non mentre si corre.
+     */
+    @Transactional
+    public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
+            String title, String note, SportType sport,
+            java.time.LocalTime startsAt, Short expectedMinutes) {
         if (when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
@@ -119,6 +133,7 @@ public class AthleteEventService {
         // restituisce sarebbe la stessa cosa in produzione e un NullPointerException sotto un
         // repository finto, che è esattamente come si è rotto un test la prima volta.
         AthleteEvent event = new AthleteEvent(userId, when, kind, name, extra, sport);
+        event.planTiming(startsAt, minutesWithin(expectedMinutes));
         events.save(event);
         remember(userId, when, kind, name, extra);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
@@ -156,6 +171,17 @@ public class AthleteEventService {
      *
      * @return l'id della data segnata, nuova o già esistente; vuoto solo se non si è potuto scrivere
      */
+    /**
+     * La durata, stretta fra un minuto e ventiquattro ore, oppure nulla.
+     *
+     * <p>Gli stessi estremi del vincolo sulla colonna, e stretti <b>qui</b> e non lasciati al
+     * database: un valore fuori intervallo che arriva fin la' torna indietro come un errore che
+     * nessuna schermata sa spiegare. Fuori scala vuol dire "non l'ha detto", come ovunque qui.
+     */
+    private static Short minutesWithin(Short minutes) {
+        return minutes == null || minutes < 1 || minutes > 1440 ? null : minutes;
+    }
+
     @Transactional
     public java.util.Optional<UUID> markOnce(UUID userId, LocalDate when, EventKind kind,
             String title, SportType sport) {
@@ -235,6 +261,14 @@ public class AthleteEventService {
     @Transactional
     public boolean change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
             String title, String note, SportType sport) {
+        return change(userId, eventId, when, kind, title, note, sport, null, null);
+    }
+
+    /** La stessa, con l'ora e la durata. */
+    @Transactional
+    public boolean change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
+            String title, String note, SportType sport,
+            java.time.LocalTime startsAt, Short expectedMinutes) {
         if (when == null || title == null || title.isBlank()) {
             return false;
         }
@@ -242,6 +276,7 @@ public class AthleteEventService {
             String name = trimmed(title, 120);
             String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
             event.correct(when, kind, name, extra, sport);
+            event.planTiming(startsAt, minutesWithin(expectedMinutes));
             remember(userId, when, kind, name, extra);
             dashboard.invalidate(userId);
             return true;

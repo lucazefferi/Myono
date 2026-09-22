@@ -36,6 +36,31 @@
     */-->
     <div th:replace="~{fragments/running-workout :: runningWorkout}"></div>
 
+    <!--/*
+      "Com'e' andata?" - la gara e' passata e il suo risultato non c'e' ancora.
+
+      QUI E NON PIU' IN ALTO. Sotto l'anello e sotto l'allenamento in corso: chi ha un allenamento
+      aperto adesso ha una cosa da fare adesso, e una domanda su domenica scorsa non puo' stare
+      sopra. Sopra al carico invece si', perche' e' una domanda con una risposta corta e una
+      scadenza - fra tre giorni non si chiede piu'.
+
+      NON PORTA VIA DALLA HOME. Il modulo si apre sulla pagina delle gare, che e' dove il risultato
+      vive: portarci dentro con l'ancora e' un tocco, e chi non ha voglia adesso chiude la pagina
+      senza aver perso niente.
+
+      Non si disegna quando non c'e' niente da chiedere, che sono quasi tutti i giorni dell'anno.
+    */-->
+    <th:block th:if="${racesWaiting != null and !#lists.isEmpty(racesWaiting)}">
+        <a class="card result-ask" th:each="race : ${racesWaiting}"
+           th:href="@{/programma(risultato=${race.eventId()})} + '#gare'">
+            <span class="result-ask-head" th:text="#{home.result.heading}">How did it go?</span>
+            <span class="result-ask-what" th:text="#{home.result.ask(${race.title()})}">
+                The race is behind you now.
+            </span>
+            <span class="result-ask-go" th:text="#{home.result.go}">Record the result</span>
+        </a>
+    </th:block>
+
     <!--/* Subjective state follows objective load: close enough to compare, never merged into the
          same score. Opening it uses a focused bottom sheet, so the dashboard remains concise. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"

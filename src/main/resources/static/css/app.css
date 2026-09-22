@@ -15055,3 +15055,27 @@ button.session-share {
   text-transform: uppercase;
   color: var(--mut);
 }
+
+/* ---------- "com'e' andata?": l'avviso che chiede il risultato di una gara ----------
+   Una tessera come tutte, ma cliccabile per intero: la domanda, la gara e la via per rispondere
+   sono una cosa sola, e tre bersagli separati su un telefono sono due tocchi sbagliati. */
+.result-ask {
+  display: grid;
+  gap: 4px;
+  text-decoration: none;
+}
+.result-ask:hover { text-decoration: none; }
+.result-ask-head {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.result-ask-what { color: var(--fg); line-height: 1.45; }
+.result-ask-go {
+  margin-top: 4px;
+  font-weight: 650;
+  color: var(--accent-text);
+}

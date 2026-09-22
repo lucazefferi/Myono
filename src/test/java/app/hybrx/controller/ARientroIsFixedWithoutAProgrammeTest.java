@@ -84,7 +84,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
         when(events.markOnce(any(), any(), any(), any(), any()))
                 .thenReturn(Optional.of(UUID.randomUUID()));
         return new ProgrammeController(programme, cycles, athlete, currentUser, planned, events,
-                words)
+                mock(app.hybrx.service.AthleteResultService.class), words)
                 .open("hyrox", kind, THE_DAY, (short) 5, "30", 4, 45, null, "Rientro dal menisco",
                         null, null, redirect);
     }
@@ -167,7 +167,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
         when(words.getMessage(eq("event.kind.return"), any(), any(String.class), any(Locale.class)))
                 .thenReturn("Rientro");
 
-        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, words)
+        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, mock(app.hybrx.service.AthleteResultService.class), words)
                 .open(null, "RETURN", THE_DAY, null, null, null, null, null, "  ", null, null,
                         redirect);
 

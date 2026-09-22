@@ -74,7 +74,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
                 any(Locale.class))).thenReturn("Hyrox");
         RedirectAttributes redirect = new RedirectAttributesModelMap();
         return new ProgrammeController(programme, cycles, athlete, currentUser, planned, events,
-                words)
+                mock(app.hybrx.service.AthleteResultService.class), words)
                 .open("hyrox", "RACE", RACE_DAY, (short) 5, "30", 4, 45, null, raceName, eventId,
                         null, redirect);
     }

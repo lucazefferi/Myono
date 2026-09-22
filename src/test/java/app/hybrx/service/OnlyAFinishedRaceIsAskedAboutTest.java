@@ -58,7 +58,8 @@ class OnlyAFinishedRaceIsAskedAboutTest {
                 .isEmpty();
         assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(13, 0))))
                 .as("finita")
-                .containsExactly(maratona);
+                .extracting(app.hybrx.dto.ResultPrompt::eventId)
+                .containsExactly(maratona.getId());
     }
 
     @Test

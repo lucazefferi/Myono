@@ -179,6 +179,28 @@
             <input id="event-title" name="title" type="text" maxlength="120" required
                    autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
 
+            <!--/*
+              L'ORA E LA DURATA, e solo dove il tipo ne ha una: una gara e un test finiscono con un
+              numero, un intervento no. Stesso "solo" della disciplina, stesso data-attributo per
+              lo script che le nasconde, stesso comportamento senza script - restano visibili e il
+              server le ignora su un tipo che non le prevede.
+
+              SERVONO A SAPERE QUANDO E' FINITA, non quando comincia: e' l'unico modo di chiedere
+              "com'e' andata" dopo l'arrivo e non mentre si corre. Facoltative tutte e due, perche'
+              chi segna una gara a sei mesi non sa ancora a che ora parte.
+
+              UNA DURATA E NON UN'ORA DI ARRIVO: e' quello che l'atleta sa stimare, e non va
+              corretta se la partenza slitta.
+            */-->
+            <div data-event-timing>
+                <label for="event-start" th:text="#{event.field.startsAt}">Start time</label>
+                <input id="event-start" name="startsAt" type="time">
+
+                <label for="event-minutes" th:text="#{event.field.expectedMinutes}">How long</label>
+                <input id="event-minutes" name="expectedMinutes" type="number" inputmode="numeric"
+                       min="1" max="1440" th:attr="placeholder=#{event.field.expectedMinutes.hint}">
+            </div>
+
             <label for="event-note" th:text="#{event.field.note}">Anything to add? Optional.</label>
             <textarea id="event-note" name="note" rows="2" maxlength="300"></textarea>
 
@@ -278,3 +300,69 @@
                 </details>
 </body>
 </html>
+
+<!--/*
+  ---------- com'e' andata: il modulo del risultato ----------
+
+  Aperto dall'avviso in home e dalla riga della gara, ed e' lo stesso di tutti e due perche' e' un
+  frammento solo.
+
+  FUORI DA OGNI <main>, come quello della correzione qui sopra e per la stessa ragione: un
+  th:fragment con parametri dentro al <main> che una pagina consegna al layout viene reso li' dov'e'
+  con i parametri nudi, e la pagina si tronca con stato 200.
+
+  NESSUN VINCOLO DEL BROWSER SU NESSUN CAMPO. Il tempo si scrive come viene - 1:42:07, 1h42, 95 - e
+  a leggerlo e' il server; un pattern qui rifiuterebbe tre modi su quattro di scrivere la stessa
+  cosa, e chi viene respinto la sera di una gara non riprova. maxlength si', perche' taglia invece
+  di rifiutare.
+*/-->
+<details th:fragment="resultForm(event, result)" class="card result-entry"
+         th:attr="open=${resultOpen != null and resultOpen.toString() == event.id().toString()}
+                  ? 'open' : null">
+    <summary>
+        <span th:text="#{result.open}">How did it go?</span>
+        <span class="session-detail-mark" aria-hidden="true"></span>
+    </summary>
+
+    <!--/* La conferma accanto al modulo che l'ha prodotta, non in cima alla pagina: dopo il
+         salvataggio si torna qui con l'ancora, e una riga verde a due schermate di distanza da
+         quello che si e' appena premuto e' una riga che nessuno collega. */-->
+    <p class="alert alert-success" th:if="${resultSaved != null
+            and resultOpen != null and resultOpen.toString() == event.id().toString()}"
+       th:text="#{result.saved}">Recorded.</p>
+
+    <form th:action="@{'/events/' + ${event.id()} + '/result'}" method="post"
+          class="manual-entry-form" data-result-form>
+
+        <label th:for="'res-time-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
+        <input type="text" name="duration" maxlength="10" inputmode="numeric"
+               th:id="'res-time-' + ${event.id()}"
+               th:value="${result != null} ? ${result.durationAsWritten()} : null"
+               th:attr="placeholder=#{result.field.duration.hint}">
+
+        <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
+        <input type="text" name="distanceKm" maxlength="7" inputmode="decimal"
+               th:id="'res-km-' + ${event.id()}"
+               th:value="${result != null} ? ${result.distanceKm()} : null">
+
+        <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
+        <input type="text" name="heartRate" maxlength="3" inputmode="numeric"
+               th:id="'res-hr-' + ${event.id()}"
+               th:value="${result != null} ? ${result.averageHeartRate()} : null">
+
+        <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. */-->
+        <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
+            <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
+            <input type="text" name="elevation" maxlength="6" inputmode="numeric"
+                   th:id="'res-up-' + ${event.id()}"
+                   th:value="${result != null} ? ${result.elevationMetres()} : null">
+        </th:block>
+
+        <div th:replace="~{fragments/your-take :: take(
+                'note', ${result != null} ? ${result.note()} : null, 1000,
+                'res-note-' + ${event.id()})}">Your take.</div>
+
+        <button class="btn btn-primary mt-24" type="submit"
+                th:text="#{result.submit}">Save how it went</button>
+    </form>
+</details>

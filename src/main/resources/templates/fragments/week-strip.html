@@ -474,6 +474,25 @@
     <th:block th:if="${eventEditing != null and eventEditing.toString() == event.id().toString()}">
         <th:block th:replace="~{fragments/athlete-events :: eventEdit(${event})}"></th:block>
     </th:block>
+
+    <!--/*
+      ---------- e "com'e' andata", sulle gare che sono passate ----------
+
+      Solo su una gara o un test, e solo quando sono passati: chiedere il risultato di una gara
+      fra tre settimane non ha senso, e chiederlo di un intervento e' il genere di cosa che fa
+      chiudere l'applicazione.
+
+      SEMPRE PRESENTE SULLE PASSATE, non solo quando l'avviso in home e' vivo. L'avviso dura tre
+      giorni perche' un promemoria che non scade diventa arredamento; il modulo no - chi si ricorda
+      dopo un mese di voler scrivere il proprio tempo deve trovarlo dov'e' la gara, non scoprire che
+      la finestra e' chiusa.
+
+      Stesso th:block intorno al th:if, per la stessa ragione di sopra.
+    */-->
+    <th:block th:if="${event.isPast() and event.kind() != null and event.kind().canHaveAResult()}">
+        <th:block th:replace="~{fragments/athlete-events :: resultForm(
+                ${event}, ${results != null} ? ${results.get(event.id())} : null)}"></th:block>
+    </th:block>
 </div>
 
 <ul class="week-strip" th:fragment="days(week)">

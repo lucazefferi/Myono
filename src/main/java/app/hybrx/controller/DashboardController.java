@@ -91,6 +91,7 @@ public class DashboardController {
     private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
+    private final app.hybrx.service.RacesWaitingForAResult racesWaiting;
     private final AthleteEventService athleteEvents;
     private final MacroCycleService cycles;
 
@@ -124,6 +125,7 @@ public class DashboardController {
             StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete,
+            app.hybrx.service.RacesWaitingForAResult racesWaiting,
             AthleteEventService athleteEvents,
             MacroCycleService cycles) {
         this.dashboard = dashboard;
@@ -147,6 +149,7 @@ public class DashboardController {
         this.cycles = cycles;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
+        this.racesWaiting = racesWaiting;
         this.athleteEvents = athleteEvents;
     }
 
@@ -362,6 +365,20 @@ public class DashboardController {
         model.addAttribute("healthConsent", healthConsent.state(user.id()));
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
+        /*
+          Le gare finite che aspettano il loro risultato.
+
+          UNA QUERY, e bastano gli indici che ci sono gia': la finestra e' di tre giorni, quindi il
+          database legge al massimo quattro righe per l'indice (user_id, event_on) e ne scarta
+          quelle che hanno gia' un risultato con un NOT EXISTS sull'indice della chiave esterna. Su
+          questa pagina - la piu' aperta dell'applicazione - una query per riga sarebbe la forma che
+          arriva in produzione sembrando a posto.
+
+          E il MOMENTO, non la data: la stessa gara non va chiesta alle nove del mattino del giorno
+          in cui si corre, e va chiesta alle nove di sera. Lo stesso AthleteNow che stampa la data
+          in cima alla pagina, letto una volta sola per richiesta.
+        */
+        model.addAttribute("racesWaiting", racesWaiting.waitingFor(user.id(), athlete.now()));
         // Today's advice under each box. Read only: a box with nothing written for today renders a
         // placeholder that asks for it once the page has painted, so the athlete never waits on a
         // provider to see their numbers, and a dashboard opened ten times in a day costs the same

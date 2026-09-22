@@ -54,12 +54,14 @@ public class ProgrammeController {
     private final CurrentUserProvider currentUser;
     private final PlannedSessionService planned;
     private final AthleteEventService events;
+    private final app.hybrx.service.AthleteResultService results;
     /** Per dare un nome alla gara quando l'atleta non gliene ha dato uno: vedi open(). */
     private final org.springframework.context.MessageSource messages;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
             CurrentAthlete athlete, CurrentUserProvider currentUser,
             PlannedSessionService planned, AthleteEventService events,
+            app.hybrx.service.AthleteResultService results,
             org.springframework.context.MessageSource messages) {
         this.messages = messages;
         this.programme = programme;
@@ -68,6 +70,7 @@ public class ProgrammeController {
         this.currentUser = currentUser;
         this.planned = planned;
         this.events = events;
+        this.results = results;
     }
 
     /**
@@ -81,6 +84,7 @@ public class ProgrammeController {
     public String page(@RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) java.util.UUID evento,
             @RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false) java.util.UUID risultato,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         var user = currentUser.get();
         model.addAttribute("generatorOn", programme.isAvailable());
@@ -142,7 +146,17 @@ public class ProgrammeController {
           La finestra resta quella di forTheDashboard: indietro non all'infinito, perche' una lista
           che cresce per sempre e' una lista che nessuno guarda piu'.
         */
-        model.addAttribute("races", events.forTheDashboard(user.id()));
+        // Quale modulo del risultato si apre: l'avviso in home ci arriva con ?risultato=<id>.
+        // Un id che non e' di questo atleta non apre niente - il confronto e' contro le gare che
+        // sono gia' state lette per lui - e non dice niente in particolare.
+        model.addAttribute("resultOpen", risultato);
+        var races = events.forTheDashboard(user.id());
+        model.addAttribute("races", races);
+        // I risultati gia' registrati, in una query sola per tutta la pagina: il modulo di ogni
+        // gara passata si riapre con dentro quello che c'era, e una query per riga qui sarebbe la
+        // forma che arriva in produzione sembrando a posto.
+        model.addAttribute("results", results.byEvent(user.id(),
+                races.stream().map(app.hybrx.dto.AthleteEventView::id).toList()));
 
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());

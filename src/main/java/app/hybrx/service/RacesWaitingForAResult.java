@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.ResultPrompt;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.repository.AthleteResultRepository;
 
@@ -53,7 +54,7 @@ public class RacesWaitingForAResult {
      * qui, su al massimo quattro righe. Nessuna query per riga.
      */
     @Transactional(readOnly = true)
-    public List<AthleteEvent> waitingFor(UUID userId, AthleteNow now) {
+    public List<ResultPrompt> waitingFor(UUID userId, AthleteNow now) {
         LocalDateTime moment = now.moment().toLocalDateTime();
         return results.finishedWithoutAResult(userId, now.today().minusDays(DAYS_TO_ASK), now.today())
                 .stream()
@@ -61,6 +62,7 @@ public class RacesWaitingForAResult {
                     LocalDateTime ended = event.endsAt();
                     return ended != null && !ended.isAfter(moment);
                 })
+                .map(ResultPrompt::of)
                 .toList();
     }
 }

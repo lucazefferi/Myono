@@ -31,10 +31,13 @@ import app.hybrx.service.AthleteEventService;
 public class AthleteEventController {
 
     private final AthleteEventService events;
+    private final app.hybrx.service.AthleteResultService results;
     private final CurrentUserProvider currentUser;
 
-    public AthleteEventController(AthleteEventService events, CurrentUserProvider currentUser) {
+    public AthleteEventController(AthleteEventService events,
+            app.hybrx.service.AthleteResultService results, CurrentUserProvider currentUser) {
         this.events = events;
+        this.results = results;
         this.currentUser = currentUser;
     }
 
@@ -52,11 +55,14 @@ public class AthleteEventController {
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String sport,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
+            @RequestParam(required = false) Short expectedMinutes,
             RedirectAttributes redirect) {
 
         EventKind what = EventKind.from(kind);
         var saved = events.add(currentUser.get().id(), eventOn, what, title, note,
-                discipline(sport));
+                discipline(sport), startsAt, expectedMinutes);
 
         if (saved.isEmpty()) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
@@ -104,15 +110,47 @@ public class AthleteEventController {
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String sport,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
+            @RequestParam(required = false) Short expectedMinutes,
             RedirectAttributes redirect) {
 
         boolean saved = events.change(currentUser.get().id(), eventId, eventOn,
-                EventKind.from(kind), title, note, discipline(sport));
+                EventKind.from(kind), title, note, discipline(sport), startsAt, expectedMinutes);
 
         if (!saved) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
         }
         return "redirect:/programma#gare";
+    }
+
+    /**
+     * Registra com'è andata.
+     *
+     * <p>Un modulo solo, e nessun campo può rifiutarlo: ogni numero arriva come testo e
+     * «illeggibile» vuol dire «non l'ha detto». Si compila la sera di una gara, e chi viene
+     * respinto non riprova — il risultato sarebbe perso, e l'avviso in home si spegne da solo dopo
+     * tre giorni senza che nessuno sappia perché.
+     *
+     * <p>Un id che non è di questo atleta, o una data che non è una gara né un test, non scrive
+     * niente e torna dove si era: nessuna risposta da indovinare.
+     */
+    @PostMapping("/events/{eventId}/result")
+    public String recordResult(@PathVariable UUID eventId,
+            @RequestParam(required = false) String duration,
+            @RequestParam(required = false) String distanceKm,
+            @RequestParam(required = false) String heartRate,
+            @RequestParam(required = false) String elevation,
+            @RequestParam(required = false) String note,
+            RedirectAttributes redirect) {
+
+        boolean written = results.record(currentUser.get().id(), eventId,
+                duration, distanceKm, heartRate, elevation, note).isPresent();
+        redirect.addFlashAttribute(written ? "resultSaved" : "eventError",
+                written ? Boolean.TRUE : "event.error.incomplete");
+        // Si torna con l'id, o il modulo si richiude e la conferma finisce accanto a una gara
+        // qualunque: e' lo stesso parametro con cui ci arriva l'avviso in home.
+        return "redirect:/programma?risultato=" + eventId + "#gare";
     }
 
     /**
