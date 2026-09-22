@@ -80,10 +80,17 @@ public class HistoryAndRecordsService {
      * alla query: attività e tempi di gara dichiarati finiscono nelle stesse cinque distanze e
      * vince il più basso.
      *
+     * <p><b>La data di una riga è il giorno in cui è entrata in elenco</b>, non quello in cui la
+     * prestazione è successa: per un numero calcolato è la seduta da cui viene, per uno scritto a
+     * mano è quando è stato scritto — o corretto, se lo è stato. <i>«Metti una piccola data sotto
+     * il nome: la data di inserimento o modifica nel caso sia stata modificata.»</i> Il giorno
+     * dell'atleta e non quello del server: la zona arriva da fuori, letta una volta per richiesta,
+     * perché un istante salvato alle 23:30 di Roma è ancora il giorno prima per chi sta a New York.
+     *
      * <p>Quattro query in tutto, nessuna per riga.
      */
     @Transactional(readOnly = true)
-    public Map<RecordArea, List<RecordRow>> records(UUID userId) {
+    public Map<RecordArea, List<RecordRow>> records(UUID userId, java.time.ZoneId zone) {
         Map<RecordArea, List<AthleteRecord>> byHand = declared
                 .findByUserIdOrderByAreaAscLabelAsc(userId).stream()
                 .collect(Collectors.groupingBy(AthleteRecord::getArea,
@@ -99,9 +106,9 @@ public class HistoryAndRecordsService {
         Map<RecordArea, List<RecordRow>> everything = new java.util.LinkedHashMap<>();
         for (RecordArea area : RecordArea.values()) {
             List<RecordRow> rows = switch (area) {
-                case RUN -> runRows(activities.records(userId), byHand.get(area));
-                case GYM -> gymRows(lifts.bestLifts(userId), byHand.get(area));
-                default -> handRows(byHand.get(area));
+                case RUN -> runRows(activities.records(userId), byHand.get(area), zone);
+                case GYM -> gymRows(lifts.bestLifts(userId), byHand.get(area), zone);
+                default -> handRows(byHand.get(area), zone);
             };
             // Il nascondiglio vale solo su ciò che è CALCOLATO: una riga scritta a mano si toglie
             // togliendola, e se l'atleta la riscrive deve ricomparire. Altrimenti "elimina" su un
@@ -134,7 +141,7 @@ public class HistoryAndRecordsService {
      * dire, il giorno che si sbaglia, nascondere un record dietro un altro.
      */
     private static List<RecordRow> runRows(List<PersonalRecord> calculated,
-            List<AthleteRecord> byHand) {
+            List<AthleteRecord> byHand, java.time.ZoneId zone) {
         Map<String, AthleteRecord> mine = new java.util.LinkedHashMap<>();
         List<AthleteRecord> freeText = new java.util.ArrayList<>();
         for (AthleteRecord written : byHand == null ? List.<AthleteRecord>of() : byHand) {
@@ -165,7 +172,7 @@ public class HistoryAndRecordsService {
             rows.add(new RecordRow("records." + distance.id(), null,
                     handWins ? written.getMeasure().format(written.getValue())
                             : best.timeAsWritten(),
-                    handWins ? written.getAchievedOn() : best.when(),
+                    handWins ? writtenOn(written, zone) : best.when(),
                     handWins ? "hand" : best.declared() ? "race" : "detected",
                     written == null ? null : mineOf(written),
                     // L'ordine della corsa sono i METRI, non il tempo: le cinque distanze si
@@ -173,7 +180,7 @@ public class HistoryAndRecordsService {
                     // numero piu' grande ma la maratona non e' il record "piu' grande" di nessuno.
                     BigDecimal.valueOf(distance.metres())));
         }
-        rows.addAll(handRows(freeText));
+        rows.addAll(handRows(freeText, zone));
         return rows;
     }
 
@@ -184,7 +191,8 @@ public class HistoryAndRecordsService {
      * sempre»</i> — e non il nome: un elenco alfabetico di trentuno massimali non risponde a
      * nessuna domanda.
      */
-    private static List<RecordRow> gymRows(List<GymRecord> lifted, List<AthleteRecord> byHand) {
+    private static List<RecordRow> gymRows(List<GymRecord> lifted, List<AthleteRecord> byHand,
+            java.time.ZoneId zone) {
         Map<String, RecordMine> mine = new java.util.LinkedHashMap<>();
         Map<String, AthleteRecord> rawMine = new java.util.LinkedHashMap<>();
         for (AthleteRecord written : byHand == null ? List.<AthleteRecord>of() : byHand) {
@@ -203,7 +211,7 @@ public class HistoryAndRecordsService {
             rows.add(new RecordRow(null, lift.exercise(),
                     handWins ? RecordArea.GYM.measure().format(written.getValue())
                             : lift.loadAsWritten(),
-                    handWins ? written.getAchievedOn() : lift.when(),
+                    handWins ? writtenOn(written, zone) : lift.when(),
                     handWins ? "hand" : "detected",
                     mine.get(key),
                     handWins ? written.getValue() : lift.weightKg()));
@@ -211,7 +219,7 @@ public class HistoryAndRecordsService {
         // Quelli che l'applicazione non ha mai visto restano righe loro.
         for (var entry : rawMine.entrySet()) {
             if (!paired.contains(entry.getKey())) {
-                rows.add(rowOf(entry.getValue()));
+                rows.add(rowOf(entry.getValue(), zone));
             }
         }
         rows.sort(java.util.Comparator.comparing(RecordRow::numberForOrder,
@@ -220,20 +228,30 @@ public class HistoryAndRecordsService {
     }
 
     /** Quelli scritti a mano e basta, dal piu' piccolo al piu' grande. */
-    private static List<RecordRow> handRows(List<AthleteRecord> byHand) {
+    private static List<RecordRow> handRows(List<AthleteRecord> byHand, java.time.ZoneId zone) {
         if (byHand == null) {
             return List.of();
         }
         return byHand.stream()
                 .sorted(java.util.Comparator.comparing(AthleteRecord::getValue))
-                .map(HistoryAndRecordsService::rowOf)
+                .map(written -> rowOf(written, zone))
                 .toList();
     }
 
-    private static RecordRow rowOf(AthleteRecord written) {
+    private static RecordRow rowOf(AthleteRecord written, java.time.ZoneId zone) {
         return new RecordRow(null, written.getLabel(),
                 written.getMeasure().format(written.getValue()),
-                written.getAchievedOn(), "hand", mineOf(written), written.getValue());
+                writtenOn(written, zone), "hand", mineOf(written), written.getValue());
+    }
+
+    /**
+     * Il giorno in cui la riga è entrata in elenco, nel fuso dell'atleta.
+     *
+     * <p>Non {@code achievedOn}, che è il giorno in cui la prestazione è SUCCESSA e può essere di
+     * dieci anni fa: quello si legge e si corregge dentro al foglio, in un campo suo.
+     */
+    private static java.time.LocalDate writtenOn(AthleteRecord written, java.time.ZoneId zone) {
+        return written.getWrittenAt().atZone(zone).toLocalDate();
     }
 
     private static RecordMine mineOf(AthleteRecord written) {

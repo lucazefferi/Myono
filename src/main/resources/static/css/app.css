@@ -15129,20 +15129,30 @@ button.session-share {
 
 /* ---------- i record ----------
 
-   UNA RIGA: IL NOME E IL NUMERO. La data era una colonna da settantotto pixel su una carta che ne
-   ha duecentonovanta - un quarto della riga per il dato che si guarda di meno. Adesso la riga si
-   apre e lo dice: *"togli la data da tutti i record, mantienila memorizzata pero', e se uno clicca
-   il record aprila nella riga sotto"*.
+   UNA TESSERA PER RECORD, e la tessera e' la riga della scheda palestra: il nome sopra, da dove
+   viene il numero sotto in condensato, il numero a destra. *"Invece di avere una lista fai una
+   piccola card che occupa tutto lo spazio orizzontale... prendi spunto da questa."*
 
-   I NUMERI IN COLONNA. Il nome cede, il numero ha una larghezza sua, quindi cadono tutti nello
-   stesso punto. Quando i due comandi stavano in coda alla riga il nome di QUELLA riga si
-   stringeva e il suo numero usciva di colonna: misurato, 275, 275, 207. Adesso i comandi sono
-   fuori dal riassunto e larghi uguale su ogni riga.
+   IL FONDO E' QUELLO DELLA CARTA CHE LA CONTIENE: *"lo sfondo delle card non deve essere chiaro"*.
+   Una tessera sopra a un'altra prende un gradino di chiaro - e' la regola del domino - ma li' si
+   parla di UNA tessera dentro a un'altra, e qui dentro ce ne stanno trenta di fila: trenta gradini
+   sono una carta che si schiarisce tutta, cioe' un blocco piu' chiaro con dentro dei nomi. Il
+   rilievo qui lo fa il filo del bordo, esattamente come nella riga della scheda (.plan-card-link),
+   che e' il disegno da cui questa viene.
 
-   IL NOME VA A CAPO, non si taglia: un nome tagliato con i puntini fa sparire proprio la parte che
-   distingue due esercizi che cominciano uguale. E il numero resta sulla prima riga da se':
-   `align-items: baseline` su un elemento flex a piu' righe usa la prima, non l'ultima - `center` o
-   `flex-start` lo romperebbero senza che nulla vada rosso. */
+   I NUMERI IN COLONNA. Il nome cede (`flex: 1 1 0`), il numero tiene una larghezza minima sua ed e'
+   allineato a destra, la X dopo di lui e' larga uguale su ogni tessera: i tre bordi destri cadono
+   nello stesso punto qualunque cosa ci sia scritto. Con la base `auto` sul nome la misura di
+   partenza sarebbe la larghezza del CONTENUTO - un nome lungo si prende la tessera e manda a capo
+   il resto, che e' il difetto riferito come *"si sputtana tutto e disallinea i numeri"*.
+
+   TUTTE ALTE UGUALE, e per questo il nome si taglia con i puntini: *"le card devono avere tutte la
+   stessa altezza, se titolo troppo lungo ... il nome lo vedi in visualizza"*. Finche' andava a capo
+   una tessera su tre era alta il doppio delle altre e l'elenco si leggeva a scalini. Tagliare non
+   perde niente PERCHE' IL FOGLIO C'E': il nome intero si legge toccando, ed e' la stessa scelta
+   della riga di una scheda (.plan-card-name), che si taglia per la stessa ragione. Senza il foglio
+   sarebbe una perdita - un nome tagliato fa sparire proprio la parte che distingue due esercizi
+   che cominciano uguale - e infatti prima andava a capo. */
 .record-list { list-style: none; margin: 0; padding: 0; }
 .record {
   position: relative;
@@ -15156,29 +15166,47 @@ button.session-share {
 }
 /* Il filo sta FRA una riga e l'altra: sulla prima sarebbe un bordo in cima alla carta. */
 .record:first-child { border-top: none; }
-
-/* La riga che si apre. Un <details> e non uno script: il browser sa gia' farlo, si tocca da
-   tastiera, e senza JavaScript funziona lo stesso. Niente triangolino - il segno qui sarebbe un
-   terzo elemento su una riga che ne ha gia' due, e la riga intera e' il bersaglio. */
-/* `1 1 0` e non `1 1 auto`, ed e' tutta la differenza fra una riga che regge e una che si spezza.
-   Con la base `auto` la misura di partenza di questo elemento e' la LARGHEZZA DEL SUO CONTENUTO: con
-   un nome lungo diventa piu' larga di quello che resta, e una riga che va a capo non la stringe -
-   manda a capo l'altro elemento, cioe' i comandi. E' quello che si vedeva: la penna sotto, da sola,
-   e il numero di QUELLA riga piu' a destra di tutti gli altri perche' il riassunto si era preso la
-   carta intera.
-
-   Con la base `0` la misura di partenza e' zero: prende quello che resta dopo i comandi, sempre gli
-   stessi sessanta pixel, e il nome va a capo dentro. "Se il nome e' molto lungo scrivilo su due
-   righe e lascia l'icona e il numero allineati bene a destra." */
-.record-line { flex: 1 1 0; min-width: 0; }
-.record-line > summary {
+.record-tile {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  list-style: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.record-tile:first-child { margin-top: 0; }
+/* Il bersaglio e' la tessera intera: su un telefono un'icona da venti pixel e' il modo di mancare
+   il comando.
+
+   UN ANTENATO NEL SELETTORE, e non un nome di classe piu' lungo: `button[class]` da' la faccia
+   metallica a ogni bottone che abbia una classe e pesa 0-1-1, esattamente quanto
+   `button.record-open` - e a parita' vince chi viene dopo, che e' la regola dei bottoni, mille
+   righe piu' in giu'. E' la trappola di CLAUDE.md vista dal lato dei bottoni. */
+.record-tile > .record-open {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.record-line > summary::-webkit-details-marker { display: none; }
+.record-head {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
 /* `min-width: 0`: il minimo implicito di un elemento flex e' la sua parola piu' lunga, quindi un
    nome con dentro una parola lunghissima terrebbe la riga larga quanto quella e spingerebbe il
    numero fuori colonna - la stessa trappola di `1fr` scritta in CLAUDE.md, dall'altro lato. */
@@ -15190,16 +15218,48 @@ button.session-share {
   color: var(--fg);
   font-weight: 700;
 }
-/* La colonna che deve incolonnarsi. Larga quanto il caso peggiore vero: "1:12:40" e "140 kg". */
-.record-time {
-  flex: 0 0 70px;
-  text-align: right;
-  font-weight: 650;
+.record-tile .record-what {
   font-size: 17px;
+  font-weight: 600;
+  /* Una riga sola: il taglio e' quello che tiene le tessere alte uguale. `nowrap` va detto qui
+     perche' `.record-what` nasce per la riga di un infortunio, dove il nome a capo ci sta. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* Quello che si legge aprendo: quando, e da dove viene. */
+/* La riga sotto al nome: la data, piccola e a sinistra. In condensato maiuscolo e in grigio, come
+   il conteggio sotto al nome di una scheda - e' la stessa riga, nello stesso posto. */
+.record-sub {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--mut2);
+  /* Una riga anche qui, e non perche' il testo di oggi ci stia: perche' due righe su una tessera
+     sola la fanno piu' alta delle altre, che e' proprio cio' che si sta tenendo fermo. Le parole
+     sono corte apposta - la garanzia non puo' dipendere da quanto sono corte. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* La colonna che deve incolonnarsi: larga almeno quanto "140 kg", e allineata a destra perche' e'
+   il bordo destro che deve cadere sempre nello stesso punto - non il sinistro. */
+.record-time {
+  flex: 0 0 auto;
+  min-width: 62px;
+  text-align: right;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+/* La X sta accanto al numero e non dentro al bottone che apre: un bottone dentro a un bottone non
+   e' markup valido, e un <form> dentro a un elemento interattivo e' la trappola gia' pagata con il
+   "rimuovi esercizio" che salvava l'esercizio. */
+.record-erase { flex: 0 0 auto; display: flex; align-items: center; }
+/* Quello che si legge aprendo il foglio: quando, e cosa c'era scritto prima. */
 .record-note {
-  margin: 2px 0 4px;
+  margin: 14px 0 0;
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--mut);
@@ -15223,31 +15283,16 @@ button.session-share {
   text-transform: uppercase;
   color: var(--accent-text);
 }
-/* Quello scritto a mano che un numero rilevato ha superato: a tutta riga, sotto, e in grigio. Non
-   e' il record - e' la ragione per cui la penna sta li' anche su una riga che l'atleta non ha
-   scritto. */
-.record-passed {
-  flex: 1 0 100%;
-  margin-top: -2px;
-  font-size: 11px;
-  line-height: 1.3;
-  color: var(--mut);
-}
 
-/* ---------- i due comandi della riga: correggi e togli ----------
+/* ---------- i comandi della riga di un infortunio ----------
 
    NELL'ANGOLO, MAI A CAPO: "disponi meglio penna e X per non metterle a capo". Una riga in piu' per
-   due icone costa trenta pixel per ogni record.
+   due icone costa trenta pixel per ogni riga.
 
    In un contenitore e non piazzati uno per uno: sono due, e due elementi posizionati in assoluto
-   sullo stesso angolo finirebbero uno sopra l'altro. E FUORI dal riassunto della riga: un
-   collegamento e un bottone dentro a un <summary> sono due comandi nello stesso punto. */
-/* La X, accanto alla penna e fuori dal riassunto della riga.
-
-   LARGHEZZA FISSA, come tutto quello che sta a destra del nome: su una riga il comando c'e' e su
-   un'altra no, e due larghezze diverse vogliono dire il numero di QUELLA riga fuori dalla colonna
-   di tutte le altre. E' lo stesso difetto che e' gia' tornato tre volte da tre porte diverse, e
-   ogni volta si misura: 317/287/287 quando la colonna era `auto`. */
+   sullo stesso angolo finirebbero uno sopra l'altro. LARGHEZZA FISSA, come tutto quello che sta a
+   destra del nome: su una riga il comando c'e' e su un'altra no, e due larghezze diverse vogliono
+   dire il numero di QUELLA riga fuori dalla colonna di tutte le altre. */
 .record-tools {
   flex: 0 0 34px;
   display: flex;
@@ -15258,27 +15303,18 @@ button.session-share {
 /* Il modulo che corregge, a tutta riga sotto a quella di cui parla. */
 .record-edit-open { flex: 1 0 100%; margin: 4px 0 8px; }
 /* Un bersaglio comodo ma non alto quanto un comando isolato: qui i due stanno in fila dentro a una
-   riga di elenco, e 44 pixel per due farebbero righe alte il doppio del loro contenuto. */
-/* Piu' grandi di prima: "penna falla piu' grande e affiancala a una X". A quindici pixel erano due
-   segni che si indovinavano; a venti si vedono. Il bersaglio resta comodo senza alzare la riga. */
-.record .orb-x {
+   riga di elenco, e 44 pixel per due farebbero righe alte il doppio del loro contenuto. A quindici
+   pixel l'icona era un segno che si indovinava; a venti si vede. */
+.record .orb-x,
+.record-tile .orb-x {
   width: 34px;
   height: 30px;
   min-width: 34px;
   min-height: 30px;
   flex: 0 0 34px;
 }
-.record .orb-x .ico { width: 20px; height: 20px; }
-/* La penna sta DENTRO al riassunto - e' un segno, non un comando: il comando e' la riga intera - e
-   ha una larghezza sua per la stessa ragione di tutte le altre colonne. */
-.record-pencil {
-  flex: 0 0 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-text);
-}
-.record-pencil .ico { width: 20px; height: 20px; }
+.record .orb-x .ico,
+.record-tile .orb-x .ico { width: 20px; height: 20px; }
 
 /* ---------- la carta di un'area, chiusa ----------
 
@@ -15329,6 +15365,27 @@ button.session-share {
 .record-card > summary:hover { color: inherit; }
 .record-card[open] > summary { margin-bottom: 6px; }
 
+/* ---------- il foglio di un record ----------
+
+   E' il foglio del check-up, con le sue classi: testata ferma in alto, salva fermo in basso, e in
+   mezzo l'unica cosa che scorre. Qui si dice soltanto quanto respira dentro - tutto il resto
+   (l'animazione dal basso, il raggio in cima, lo sfondo inerte) lo porta .checkin-dialog. */
+.record-sheet-body {
+  min-height: 0;
+  padding: 14px 20px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Il comando che apre il foglio vuoto: la stessa scatola di prima, che pero' adesso e' un bottone e
+   non un <summary>. UN ANTENATO NEL SELETTORE, per la ragione scritta sopra la tessera. */
+.manual-entry > button.manual-entry-open {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
 /* ---------- un tempo si batte in tre caselle ----------
    "Con discipline di velocita' deve chiedere il tuo tempo e tre sezioni apposite h:m:s." Tre
    caselle non hanno un formato da indovinare: in una sola, "42:07" e "1:42" sono due cose diverse
@@ -15349,32 +15406,6 @@ button.session-share {
   text-transform: uppercase;
   color: var(--mut);
 }
-/* Il "+" di quest'area: lo stesso segno del riquadro che aggiunge a mano, perche' fa la stessa
-   cosa - apre quel modulo, con l'area gia' scelta. Pulito e nel colore dell'accento, senza il bollo
-   pieno che aveva: accanto a "3 record" un cerchio pieno pesa piu' di quello che dice. */
-.record-card-add {
-  flex: 0 0 auto;
-  display: inline-grid;
-  place-items: center;
-  position: relative;
-  width: 22px;
-  height: 22px;
-  color: var(--accent-text);
-  font-size: 0;
-  text-decoration: none;
-}
-.record-card-add::before,
-.record-card-add::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  background: currentColor;
-  border-radius: 999px;
-}
-.record-card-add::before { width: 13px; height: 2.6px; }
-.record-card-add::after { width: 2.6px; height: 13px; }
-.record-card-add:hover { text-decoration: none; color: var(--accent); }
 
 /* ---------- lo storico degli infortuni ----------
 

@@ -71,23 +71,20 @@ public class HistoryController {
 
     /** I record: calcolati dove si può, dichiarati dove l'applicazione non ha visto niente. */
     @GetMapping("/storico/record")
-    public String records(@RequestParam(required = false) String aggiungi,
-            @RequestParam(required = false) String nome,
-            @RequestParam(required = false) UUID correggi, Model model) {
-        model.addAttribute("records", history.records(currentUser.get().id()));
+    public String records(@RequestParam(required = false) String aperta, Model model) {
+        model.addAttribute("records", history.records(currentUser.get().id(),
+                athlete.now().zone()));
         model.addAttribute("areas", app.hybrx.model.RecordArea.values());
-        // Da quale "+" si e' arrivati: il modulo si apre con quell'area gia' scelta. Un valore
-        // che non e' un'area non apre niente e non rompe niente - e non finisce nel modulo, che
-        // ricava la propria scelta dall'elenco delle aree vere.
-        model.addAttribute("adding", app.hybrx.model.RecordArea.from(aggiungi).id()
-                .equals(aggiungi) ? aggiungi : null);
-        // Quale riga apre il proprio modulo di correzione: e' la penna che l'ha detto, ed e' la
-        // stessa forma con cui si corregge una gara. Un id che non e' di questo atleta non apre
-        // niente, perche' nessuna riga porta quell'id.
-        model.addAttribute("editing", correggi);
-        // Il nome con cui il modulo si apre, quando ci si arriva dalla penna di una riga calcolata:
-        // scrivere il proprio numero per "panca piana" non deve voler dire ribattere "panca piana".
-        model.addAttribute("addingName", nome);
+        // Quale carta si riapre: quella su cui si è appena salvato, e nessun'altra. Senza, si torna
+        // qui con tutte le aree chiuse e la correzione appena fatta è sotto a una piega — cioè, per
+        // chi guarda, un salvataggio che non è successo. È il difetto riferito come «se tocco la
+        // penna non succede nulla», che non era la penna: era la pagina che si richiudeva.
+        //
+        // Un valore che non è un'area non apre niente e non rompe niente: passa da RecordArea.from,
+        // che risponde OTHER a tutto quello che non riconosce, e solo ciò che torna identico a sé
+        // stesso arriva alla pagina.
+        model.addAttribute("open", app.hybrx.model.RecordArea.from(aperta).id().equals(aperta)
+                ? aperta : null);
         return "history/records";
     }
 
@@ -100,6 +97,7 @@ public class HistoryController {
      */
     @PostMapping("/storico/record/{recordId}")
     public String rewrite(@PathVariable UUID recordId,
+            @RequestParam(required = false) String area,
             @RequestParam(required = false) String label,
             @RequestParam(required = false) String distance,
             @RequestParam(required = false) String value,
@@ -111,7 +109,7 @@ public class HistoryController {
             @RequestParam(required = false) String note) {
         history.rewrite(currentUser.get().id(), recordId, label, distance, value,
                 hours, minutes, seconds, achievedOn, note);
-        return "redirect:/storico/record";
+        return backToTheArea(area);
     }
 
     @PostMapping("/storico/record")
@@ -127,7 +125,7 @@ public class HistoryController {
             @RequestParam(required = false) String note) {
         history.declare(currentUser.get().id(), area, label, distance, value,
                 hours, minutes, seconds, achievedOn, note);
-        return "redirect:/storico/record";
+        return backToTheArea(area);
     }
 
     /**
@@ -142,7 +140,21 @@ public class HistoryController {
             @RequestParam(required = false) String area,
             @RequestParam(required = false) String label) {
         history.forget(currentUser.get().id(), recordId, area, label);
-        return "redirect:/storico/record";
+        return backToTheArea(area);
+    }
+
+    /**
+     * Torna ai record con aperta la carta su cui si è appena lavorato.
+     *
+     * <p>L'area arriva da un campo nascosto del modulo, cioè da fuori: non viene interpolata in
+     * niente, si confronta con le aree vere e quello che non è una di loro non torna. Un solo
+     * posto, perché le tre strade che finiscono qui — scriverne uno, correggerne uno, toglierne
+     * uno — devono riaprire la stessa carta o la pagina si comporta in tre modi diversi.
+     */
+    private static String backToTheArea(String area) {
+        return app.hybrx.model.RecordArea.from(area).id().equals(area)
+                ? "redirect:/storico/record?aperta=" + area
+                : "redirect:/storico/record";
     }
 
     // ------------------------------------------------------------- gli infortuni

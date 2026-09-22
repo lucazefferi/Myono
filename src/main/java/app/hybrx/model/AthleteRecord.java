@@ -53,6 +53,10 @@ public class AthleteRecord {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** Quando è stata corretta l'ultima volta. Null: mai, da quando è stata scritta. */
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
     protected AthleteRecord() {
         // JPA.
     }
@@ -96,6 +100,10 @@ public class AthleteRecord {
             this.achievedOn = achievedOn;
         }
         this.note = note;
+        // Quando è stata TOCCATA, che è ciò che la tessera mostra sotto al nome: "la data di
+        // inserimento o modifica nel caso sia stata modificata". Segnata qui e non nel servizio,
+        // perché è un fatto della riga e non della schermata che la riscrive.
+        this.updatedAt = Instant.now();
     }
 
     /** Il numero come si legge: {@code 1:42:07}, {@code 110 kg}, {@code 1500 m}. */
@@ -133,5 +141,16 @@ public class AthleteRecord {
 
     public String getNote() {
         return note;
+    }
+
+    /**
+     * Quando la riga è entrata in elenco: corretta se lo è stata, scritta altrimenti.
+     *
+     * <p>Una domanda sola e una risposta sola, qui dentro. Chiederlo a chi legge vorrebbe dire lo
+     * stesso ternario in ogni schermata, e la seconda copia sbagliata il giorno che se ne aggiunge
+     * una terza.
+     */
+    public Instant getWrittenAt() {
+        return updatedAt != null ? updatedAt : createdAt;
     }
 }

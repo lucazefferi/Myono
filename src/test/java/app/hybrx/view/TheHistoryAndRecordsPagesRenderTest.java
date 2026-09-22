@@ -122,26 +122,53 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .contains("1:12:40")
                 .as("e ognuna con la testata delle carte dell'applicazione, icona compresa")
                 .contains("card-title-row")
-                .as("le carte sono chiuse: nessuna porta l'attributo open")
+                .as("le carte sono chiuse: nessuna e' stata chiesta aperta")
                 .doesNotContain("<details class=\"card card-fold record-card\" open")
-                .as("il rilevato sostituisce lo scritto a mano, e la riga lo dice")
+                .as("il rilevato sostituisce lo scritto a mano, e il foglio lo dice")
                 .doesNotContain("110 kg")
                 .contains("Il tuo, scritto a mano: 110")
-                .as("e il + di ogni area, con l'area gia' scelta")
-                .contains("/storico/record?aggiungi=gym#aggiungi");
+                .as("da dove viene il numero si legge aprendo, dove c'e' anche la data per esteso")
+                .contains("Rilevato")
+                .contains("Registrato il");
 
-        // OGNI riga porta il proprio modulo e il proprio "elimina", compresa quella calcolata: era
-        // il difetto riferito come "se tocco la penna su un record registrato dall'app non succede
-        // nulla" - la penna portava al modulo in fondo alla pagina, che si apriva sempre sulla
-        // stessa distanza invece che sui dati di quella riga.
-        int righe = main.split("<li class=\"record\"", -1).length - 1;
-        assertThat(righe).as("le righe rese").isEqualTo(4);
+        // Sotto al nome c'e' la data e NIENT'ALTRO: una riga che dice due cose ne occupa due su uno
+        // schermo stretto, cioe' tessere alte diverse - che e' cio' che si sta tenendo fermo.
+        String primaTessera = main.substring(main.indexOf("<li class=\"record-tile\""),
+                main.indexOf("<dialog"));
+        assertThat(primaTessera)
+                .as("la data sotto al nome")
+                .containsPattern("class=\"record-sub\"[^>]*>\\s*\\d+ [A-Z]{3} 2026")
+                .as("e non anche la sorgente, che sta nel foglio")
+                .doesNotContain("Rilevato");
+
+        // OGNI tessera porta il proprio foglio e il proprio "elimina", compresa quella calcolata:
+        // era il difetto riferito come "se tocco la penna su un record registrato dall'app non
+        // succede nulla" - la penna portava al modulo in fondo alla pagina, che si apriva sempre
+        // sulla stessa distanza invece che sui dati di quella riga.
+        int tessereRese = main.split("<li class=\"record-tile\"", -1).length - 1;
+        assertThat(tessereRese).as("le tessere rese").isEqualTo(4);
         assertThat(main.split("record-edit-form", -1).length - 1)
-                .as("un modulo di correzione per riga, calcolata o no")
-                .isEqualTo(righe);
+                .as("un foglio di correzione per tessera, calcolata o no")
+                .isEqualTo(tessereRese);
         assertThat(main.split("record-erase", -1).length - 1)
-                .as("e un «elimina record» per riga")
-                .isEqualTo(righe);
+                .as("e un «elimina record» per tessera")
+                .isEqualTo(tessereRese);
+
+        // Il bottone che apre e il <dialog> che si apre devono dire lo stesso identificatore: se
+        // divergono non succede niente, e non succede in silenzio.
+        var apre = java.util.regex.Pattern.compile("data-sheet-open=\"([^\"]+)\"")
+                .matcher(main);
+        int accoppiati = 0;
+        while (apre.find()) {
+            assertThat(main)
+                    .as("il foglio " + apre.group(1) + " esiste")
+                    .contains("id=\"" + apre.group(1) + "\"");
+            accoppiati++;
+        }
+        assertThat(accoppiati)
+                .as("un comando che apre per tessera, piu' quello del foglio vuoto")
+                .isEqualTo(tessereRese + 1);
+
         // Con uno spazio QUALUNQUE fra i due attributi: il reso manda a capo dove il template va a
         // capo, e un `contains` con uno spazio solo va rosso per l'indentazione invece che per il
         // dato. E' la trappola dei controlli sul testo, nella sua forma piu' stupida.
@@ -149,7 +176,31 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .as("il modulo di una riga calcolata sa gia' di che cosa parla")
                 .containsPattern("name=\"label\"\\s+value=\"Panca piana\"")
                 .as("e quello di una riga di corsa porta la distanza, non il nome della chiave")
-                .containsPattern("name=\"distance\"\\s+value=\"5k\"");
+                .containsPattern("name=\"distance\"\\s+value=\"5k\"")
+                .as("il salva del foglio e' quello del check-up, parola che cambia compresa")
+                .contains("checkin-submit")
+                .containsPattern("data-saving-label=\"Salvataggio")
+                .contains("checkin-save-mark");
+    }
+
+    @Test
+    @DisplayName("si torna sui record con aperta la carta su cui si e' appena salvato")
+    void theAreaJustSavedComesBackOpen() {
+        String main = render("history/records", context -> {
+            context.setVariable("records", recordsModel());
+            context.setVariable("areas", RecordArea.values());
+            context.setVariable("open", "gym");
+        });
+
+        finishes(main);
+        // Sull'attributo e non sulla parola: "gym" compare in ogni campo nascosto di quella carta.
+        assertThat(main.split("record-card\" open", -1).length - 1)
+                .as("una sola carta aperta, e nessun'altra")
+                .isEqualTo(1);
+        // E proprio quella: la palestra e' la seconda area, quindi l'apertura cade dopo la corsa.
+        assertThat(main.indexOf("record-card\" open"))
+                .as("l'apertura sta nella carta della palestra")
+                .isGreaterThan(main.indexOf("Corsa"));
     }
 
     @Test

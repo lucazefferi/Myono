@@ -122,6 +122,72 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Un foglio che si apre dal basso, per qualunque cosa.
+ *
+ * Un record si tocca e si apre il suo foglio, con il salva in fondo: "se cliccata apre dal basso il
+ * foglio modifica con un bottone sotto per salvare (stesso flusso di aggiorna e visualizza
+ * checkup)". I fogli sono uno per record, quindi il comando dice QUALE - e l'ascolto e' delegato
+ * sul documento, perche' agganciare trenta bottoni uno per uno vuol dire riagganciarli a ogni
+ * scambio HTMX.
+ *
+ * Non e' il foglio della scheda e non lo diventa: quello ha una bozza da buttare via alla chiusura
+ * e si riapre da solo dopo uno scambio, cioe' due comportamenti che qui sarebbero un ricaricamento
+ * della pagina per niente. Questo e' l'apri e chiudi, e basta.
+ *
+ * showModal() e non l'attributo open: la trappola del fuoco, l'Escape e lo sfondo inerte li fa il
+ * browser. Il ripiego sull'attributo c'e' comunque, perche' un <dialog> che non si apre e' un
+ * record che non si puo' piu' correggere.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+
+    var apre = event.target.closest('[data-sheet-open]');
+    if (apre) {
+      var foglio = document.getElementById(apre.getAttribute('data-sheet-open'));
+      if (!foglio) return;
+      event.preventDefault();
+      if (typeof foglio.showModal === 'function') {
+        if (!foglio.open) foglio.showModal();
+      } else {
+        foglio.setAttribute('open', '');
+      }
+      return;
+    }
+
+    var chiude = event.target.closest('[data-sheet-close]');
+    if (chiude) {
+      var suo = chiude.closest('dialog');
+      if (!suo) return;
+      event.preventDefault();
+      if (typeof suo.close === 'function') suo.close();
+      else suo.removeAttribute('open');
+    }
+  });
+
+  /*
+   * Premuto il salva: la parola cambia e la spunta compare, come nel check-up e in "aggiorna la
+   * scheda" - "quando salvi il bottone salva deve avere la stessa animazione salvataggio e poi
+   * spunta".
+   *
+   * Non si disabilita il bottone e non si ferma l'invio: e' un <form> vero che naviga, e
+   * disabilitarlo prima che parta e' il modo classico di non spedire niente.
+   */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || !form.querySelector) return;
+    var salva = form.querySelector('[data-sheet-save]');
+    if (!salva) return;
+    salva.classList.add('is-saving');
+    salva.setAttribute('aria-busy', 'true');
+    var parola = salva.querySelector('[data-sheet-save-label]');
+    if (parola && salva.dataset.savingLabel) parola.textContent = salva.dataset.savingLabel;
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Un campo che cresce con quello che contiene.
  *
  * Il nome di un esercizio e' un <textarea> e non un <input> per una ragione sola: deve andare a

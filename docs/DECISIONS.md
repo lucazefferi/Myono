@@ -14963,3 +14963,102 @@ Per rimetterla dov'era bisogna **scendere di quanto il browser l'ha alzata**: lo
 segno meno. Il segno è tutta la correzione, ed è una riga — senza, la seconda versione è
 indistinguibile dalla prima, e la prova che la sorveglia asserisce esattamente quel carattere.
 
+
+---
+
+## 2026-09-22 — Un record è una tessera, e toccarla apre il foglio del check-up
+
+### Da un elenco a delle tessere
+
+*«Invece di avere una lista fai una piccola card che occupa tutto lo spazio orizzontale, se cliccata
+apre dal basso il foglio modifica con un bottone sotto per salvare — stesso flusso di aggiorna e
+visualizza checkup.»* E poi, guardando il primo disegno: *«le card dei record sono orrende, prendi
+spunto da questa»*, con la riga di una scheda di palestra cerchiata.
+
+Quindi la tessera **è** quella riga: il nome sopra, sotto in condensato maiuscolo da dove viene il
+numero, il numero a destra e la X in fondo. Non una forma nuova che le somiglia — `.plan-card-link`
+è il disegno, e da lì vengono il filo del bordo, il raggio e la spaziatura.
+
+**Il fondo non è più chiaro** — *«lo sfondo delle card non deve essere chiaro»*. La regola del
+domino dice che una tessera sopra a un'altra prende un gradino di chiaro, e resta vera: parla di
+**una** tessera dentro a un'altra. Qui dentro a una carta ce ne stanno trenta di fila, e trenta
+gradini non sono un rilievo, sono una carta schiarita con dentro dei nomi. Il rilievo lo fa il filo.
+
+**Tutte alte uguale**, e per questo il nome si taglia con i puntini: *«le card devono avere tutte
+stessa altezza; se titolo troppo lungo … il nome lo vedi in visualizza»*. Tagliare di solito è la
+scelta sbagliata su un nome di esercizio — fa sparire proprio la parte che distingue due nomi che
+cominciano uguale, ed è per questo che prima andava a capo — ma **adesso il foglio c'è**: toccando,
+il nome intero è il titolo. Due righe, non una: anche la riga che dice da dove viene il numero è
+`nowrap`, perché *«dai tuoi allenamenti»* su uno schermo da 360 ne occupava due e rifaceva lo
+scalino da sotto, con il nome già a posto. Misurato in Chromium a 360 e a 390: quattro tessere alte 67, i
+numeri a 266 e le X a 310 su tutte e quattro.
+
+### La riga sotto al nome dice una data, e la data è «da quando è qui»
+
+*«A questo punto metti una piccola data sotto il nome. A sinistra. La data di inserimento o
+modifica nel caso sia stata modificata.»*
+
+Per mezz'ora quella riga ha detto da dove veniva il numero («Rilevato», «Tempo di gara», «Scritto a
+mano»), che è un'informazione vera e che **è rimasta** — solo, sta dentro al foglio, dove si guarda
+un record e non dove si scorre un elenco. Una riga che dice due cose ne occupa due su uno schermo
+stretto, e due righe su una tessera sola sono di nuovo lo scalino.
+
+**Non è `achieved_on`.** Quella è il giorno in cui la prestazione è *successa*: la scrive l'atleta,
+è facoltativa e può essere di dieci anni fa — un massimale del 2016 scritto stamattina direbbe
+«2016» sotto al nome. La data della tessera è quando la riga è **entrata in elenco**: per un numero
+calcolato la seduta da cui viene, per uno scritto a mano quando è stato scritto. E se è stato
+corretto, quando è stato corretto — che è la metà che mancava: `created_at` c'era già,
+`updated_at` è la migrazione **V103**, nullable, «mai corretto» scritto come NULL e non riempito
+all'indietro. Le due si leggono da un posto solo (`AthleteRecord.getWrittenAt()`), o il ternario si
+ripete in ogni schermata e la terza copia è quella sbagliata.
+
+**Un istante non è un giorno finché non gli si dà un fuso**, e il fuso del server non è quello di
+chi si allena: `records(userId, zone)` prende la zona da `CurrentAthlete.now()`, letta una volta per
+richiesta come dice la regola dell'orologio. Alle 00:30 di Roma un record scritto adesso è ancora
+il giorno prima per chi sta a New York, e la prova lo mostra con quei due fusi invece di dirlo.
+
+### Il foglio è quello del check-up, per classi
+
+`<dialog>` nativo aperto con `showModal()`, `checkin-dialog` / `checkin-form` /
+`checkin-dialog-head` / `checkin-save-row` / `checkin-submit`: la trappola del fuoco, l'Escape, lo
+sfondo inerte e l'animazione dal basso li fa il browser o li porta la classe. Una copia che
+somiglia si aggiorna solo dove qualcuno si ricorda che esiste, ed è la stessa prova che tiene il
+foglio della scheda.
+
+**E il salva si comporta come il suo**: *«quando salvi il bottone salva deve avere la stessa
+animazione "salvataggio… e poi spunta" come succede per aggiorna scheda»*. La parola cambia e la
+spunta si scopre, in cattura e senza fermare l'invio — disabilitare il bottone prima che il modulo
+parta è il modo classico di non spedire niente. Misurato premendolo davvero: parola «Salvataggio…»,
+classe `is-saving`, spunta larga 18px e opaca.
+
+Lo script è nuovo e non è quello della scheda: quello butta via la bozza alla chiusura e si riapre
+da solo dopo uno scambio HTMX, due comportamenti che qui sarebbero un ricaricamento per niente.
+Questo è `[data-sheet-open]` → `showModal()` e `[data-sheet-close]` → `close()`, delegato sul
+documento perché i fogli sono uno per record e agganciarli uno per uno vuol dire riagganciarli a
+ogni scambio.
+
+**Verificato rendendo la pagina**, non leggendola: un `<dialog>` che sta dentro a un `<details>`
+aperto si apre davvero modale e si appoggia al bordo inferiore (`:modal` vero, fondo a 844 su uno
+schermo da 844). Era la cosa che poteva non funzionare, e nessuna scansione del sorgente l'avrebbe
+detto.
+
+### Quello che se n'è andato
+
+- **La riga che diceva la sorgente sulla tessera**, spostata nel foglio (sopra).
+- **Il `+` accanto alla freccia di ogni area** — *«togli il simbolo + davanti il simbolo espandi,
+  lascia solo la x»*. Con lui se ne vanno la regola `.record-card-add`, la chiave
+  `records.add.here` e i parametri `aggiungi` / `nome` del controller, che erano il suo
+  collegamento: un parametro che nessuno passa più è un ramo che si legge come vivo.
+- **La penna**, per la stessa ragione per cui c'era: il comando è la tessera intera.
+- **Il `<details>` di ogni riga**, sostituito dal foglio; e la piega di «aggiungi un record a mano»,
+  che adesso apre **lo stesso foglio, vuoto**.
+
+### La carta si riapre da sola sull'area su cui hai salvato
+
+Dopo un salvataggio si torna ai record, e le carte sono chiuse: la correzione appena fatta finisce
+sotto una piega, cioè — per chi guarda — un salvataggio che non è successo. È lo stesso difetto per
+cui la penna «non faceva niente», visto da un'altra porta. Quindi le tre strade che finiscono qui —
+scriverne uno, correggerne uno, toglierne uno — tornano tutte a `?aperta=<area>`, da un posto solo.
+
+L'area arriva da un campo nascosto, cioè da fuori: non viene interpolata in niente e passa da
+`RecordArea.from(...)`, quindi solo ciò che è davvero un'area riapre qualcosa.

@@ -171,6 +171,12 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V103__when_a_record_was_written.sql`** adds one nullable column, `athlete_records.updated_at`.
+`ADD COLUMN` with no default and no `NOT NULL` is metadata only on PostgreSQL 11+ — no table
+rewrite, no lock worth the name, on a table that holds a few rows per athlete anyway. Nothing to
+backfill: NULL means "never corrected since it was written", and filling it with `created_at` would
+claim the opposite. **Retention:** it goes with the row it belongs to, cascading from `users`.
+
 **`V102__a_record_the_athlete_does_not_want.sql`** creates `athlete_hidden_records`, empty at deploy
 time and `ON DELETE CASCADE` from `users`. Nothing to watch. **Retention:** it is the athlete's own
 decision — "do not count this record" — and it stays until the account goes, like their notes. No

@@ -1962,6 +1962,16 @@ modifica di dipendenza+config, non di codice.
 > è **una sola** e mostra il numero migliore, dicendo da dove viene. Quello scritto a mano resta
 > attaccato alla riga anche quando è stato superato, perché resta dell'atleta.
 
+> **[v2.6] (2026-09-22)** **Un record è una tessera, e toccarla apre un foglio.** L'elenco di righe
+> che si aprivano non c'è più: ogni record è una piccola carta larga quanto la carta che la
+> contiene — nome tagliato con i puntini su una riga, sotto la data, a destra il numero e la X — e
+> toccarla apre dal basso il `<dialog>` del check-up, con i campi di quel record e «Salva le
+> modifiche» in fondo. Il `+` di ogni area non c'è più (con lui i parametri `aggiungi` e `nome` di
+> `GET /storico/record`, sostituiti da `aperta`, che riapre la carta su cui si è appena salvato);
+> «aggiungi un record a mano» apre lo stesso foglio, vuoto. La data sotto al nome è quella di
+> **inserimento o modifica** — `athlete_records.updated_at` è la colonna nuova (V103), e non va
+> confusa con `achieved_on`, che è il giorno della prestazione e resta un campo del foglio.
+
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
 > ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
 > correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno
