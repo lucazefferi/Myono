@@ -511,6 +511,10 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
+- **[v3.7] (2026-09-22) Cancellare un allenamento dalla home lo toglie anche dallo storico.** Una
+  seduta di palestra vive in `workout_sessions` e ha una riga compagna in `activities` (quella che
+  la fa contare nel volume e nel carico): la cancellazione dalla home toglieva solo la compagna e
+  la seduta restava in elenco. Adesso le due porte fanno la stessa cosa.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e **sotto ogni esercizio c'è «chiedi al coach»** — su tutti, non solo su
   quelli in cui qualcosa si è scostato dal piano, perché chi lo preme non chiede cosa è cambiato ma

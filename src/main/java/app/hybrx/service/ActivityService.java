@@ -10,6 +10,7 @@ import app.hybrx.model.Activity;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
 import app.hybrx.repository.ActivitySourceRepository.StoredSource;
+import app.hybrx.repository.WorkoutSessionRepository;
 import app.hybrx.util.IdGenerator;
 
 import java.math.BigDecimal;
@@ -18,6 +19,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Collection;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -46,14 +48,23 @@ public class ActivityService {
     private final IdGenerator idGenerator;
     private final DuplicateWorkoutMerge merge;
     private final ApplicationEventPublisher events;
+    /**
+     * Le sedute di palestra, per un motivo solo: cancellare la riga compagna di una seduta deve
+     * cancellare anche la seduta. Il repository e non il servizio, che chiamerebbe di ritorno
+     * questo attraverso {@code InAppWorkoutHistory} - un anello fra due servizi che Spring accetta
+     * e che nessuno poi riesce piu' a leggere.
+     */
+    private final WorkoutSessionRepository sessions;
 
     public ActivityService(ActivityRepository activities, ActivitySourceRepository sources,
-            IdGenerator idGenerator, DuplicateWorkoutMerge merge, ApplicationEventPublisher events) {
+            IdGenerator idGenerator, DuplicateWorkoutMerge merge, ApplicationEventPublisher events,
+            WorkoutSessionRepository sessions) {
         this.activities = activities;
         this.sources = sources;
         this.idGenerator = idGenerator;
         this.merge = merge;
         this.events = events;
+        this.sessions = sessions;
     }
 
     /**
@@ -193,10 +204,51 @@ public class ActivityService {
      */
     @Transactional
     public void delete(UUID activityId, UUID userId) {
-        requireOwned(activityId, userId);
+        Activity activity = requireOwned(activityId, userId);
+        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi sessionBehind.
+        sessionBehind(activity).flatMap(id -> sessions.findByIdAndUserId(id, userId))
+                .ifPresent(session -> {
+                    sessions.delete(session);
+                    log.info("Deleted the gym session {} behind activity {} for user {}",
+                            session.getId(), activityId, userId);
+                });
         activities.deleteByIdAndUserId(activityId, userId);
         events.publishEvent(new ActivityRemovedEvent(userId, activityId));
         log.info("Deleted activity {} for user {}", activityId, userId);
+    }
+
+    /**
+     * La seduta di palestra di cui questa attività è la riga compagna, se lo è.
+     *
+     * <p><b>Perché esiste una riga compagna.</b> Un'ora di bilanciere eseguita qui dentro vive in
+     * {@code workout_sessions} — esercizi, serie, note, la lettura del coach — ma il volume
+     * settimanale, il carico e il calendario leggono {@code activities}, che è dove finisce ogni
+     * allenamento di qualunque provenienza. Senza la compagna, una seduta di palestra peserebbe
+     * zero in tutto quello che misura quanto ti alleni. È lo stesso allenamento in due tabelle, di
+     * proposito, e la storia lo mostra una volta sola perché l'unione scarta la compagna.
+     *
+     * <p><b>Perché questo metodo.</b> Le due porte per cancellarlo non erano simmetriche.
+     * Cancellando dallo storico si passa da {@code WorkoutSessionService.delete}, che toglie la
+     * seduta e poi dimentica la compagna; cancellando dalla home si passava di qui, che toglieva
+     * solo la compagna — e la seduta restava, con le sue serie, a comparire nello storico.
+     * Riferito così: <i>«gli allenamenti cancellati dalla home continuano a rimanere in
+     * storico»</i>.
+     *
+     * <p>Il confronto è {@code source = IN_APP} <b>e</b> un {@code external_id} che sia davvero un
+     * UUID: quella colonna porta anche gli identificatori dei provider — «en-3» di Strava — e
+     * leggerla come un id senza guardare la sorgente è il modo di far esplodere una cancellazione
+     * su un'attività importata.
+     */
+    private static Optional<UUID> sessionBehind(Activity activity) {
+        if (!Activity.SOURCE_IN_APP.equals(activity.getSource())
+                || activity.getExternalId() == null) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(UUID.fromString(activity.getExternalId()));
+        } catch (IllegalArgumentException notAnId) {
+            return Optional.empty();
+        }
     }
 
     /**

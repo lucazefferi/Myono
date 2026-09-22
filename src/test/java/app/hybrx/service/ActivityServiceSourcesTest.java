@@ -48,7 +48,8 @@ class ActivityServiceSourcesTest {
         events = mock(ApplicationEventPublisher.class);
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenReturn(ACTIVITY);
-        service = new ActivityService(activities, sources, ids, merge, events);
+        service = new ActivityService(activities, sources, ids, merge, events,
+                mock(app.hybrx.repository.WorkoutSessionRepository.class));
     }
 
     @Test

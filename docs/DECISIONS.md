@@ -15642,3 +15642,42 @@ ha nessuna.
 **E una prova è stata spostata, non aggiustata.** `SharingAWorkoutTest` cercava il nome della
 disciplina come `<h3 th:text=...`, cioè si era ancorata al *tag*: è diventata rossa su un
 cambiamento che non la riguarda. Adesso cerca la parola, che è la cosa di cui quella prova parla.
+
+---
+
+## 2026-09-22 — Cancellare dalla home cancellava metà allenamento
+
+*«Gli allenamenti cancellati dalla home continuano a rimanere in storico»*, con la fotografia di
+tre sedute «Spinta» ancora in elenco dopo averle tolte.
+
+**Una seduta di palestra sta in due tabelle, di proposito.** `workout_sessions` è l'esecuzione
+della scheda — esercizi, serie, carichi, note, la lettura del coach — e `activities` è l'unità di
+allenamento che il resto dell'applicazione sa contare: durata, calorie, carico, il calendario, il
+volume della settimana, i sette giorni che finiscono nel prompt. Lì dentro arriva tutto, da Strava,
+da un file `.FIT`, da Health Connect; se un'ora di bilanciere non ci fosse, peserebbe **zero** in
+tutto ciò che misura quanto ti alleni. Quindi finire un allenamento scrive una **riga compagna**
+(`source = 'IN_APP'`, `external_id` = l'id della seduta), e lo storico la scarta con un `NOT
+EXISTS`, perché lo stesso allenamento non deve comparire due volte.
+
+**Il difetto erano le due porte, non le due tabelle.** Dallo storico si cancella con
+`WorkoutSessionService.delete`, che toglie la seduta *e poi* dimentica la compagna — simmetrico.
+Dalla home si cancella con `ActivityService.delete`, che toglieva **solo la compagna**: la seduta
+restava, con tutte le sue serie, e lo storico continuava a mostrarla — anzi, a quel punto la
+mostrava *di sicuro*, perché il `NOT EXISTS` che la nascondeva guardava una riga che non c'era più.
+Sulla home spariva davvero, ed è per questo che sembrava funzionare.
+
+**Adesso la regola sta nel posto che cancella.** `ActivityService.delete` guarda se dietro
+all'attività c'è una seduta e in quel caso la porta via con sé. Non delegando a
+`WorkoutSessionService`: quello chiama di ritorno `ActivityService` attraverso
+`InAppWorkoutHistory`, e sarebbe un anello fra due servizi che Spring accetta e che poi nessuno
+riesce più a leggere. Il repository sì.
+
+**Il guardiano è la sorgente, non la forma dell'id.** `external_id` porta anche gli identificatori
+dei provider — «en-3» di Strava — quindi si controlla `source = IN_APP` **e** che l'id sia davvero
+un UUID: leggere quella colonna come un id di seduta senza guardare la sorgente vuol dire mandare a
+cancellare una seduta che non è sua il giorno che un provider identifica i suoi allenamenti con
+degli UUID. La prova lo tiene con un caso apposta, e senza quel controllo va rossa.
+
+**Quello che NON è stato fatto:** unire le due tabelle. Rispondono a due domande diverse — «com'è
+andata questa scheda» e «quanto ti sei allenato» — e la seconda la fanno anche gli allenamenti che
+una scheda non ce l'hanno mai avuta.
