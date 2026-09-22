@@ -30,7 +30,7 @@
     <div class="card" th:if="${!#lists.isEmpty(injuries)}">
         <!--/* La colonna dei comandi e' riservata a tutta la lista: qui ogni riga ce li ha, ma la
              regola e' la stessa dei record e vale la pena che sia la stessa classe. */-->
-        <ul class="record-list record-list-tools">
+        <ul class="record-list">
             <!--/* La stessa riga dei record - stessa lista, stesso filo fra una e l'altra, stessi
                  due comandi nell'angolo - perche' e' la stessa cosa: una voce di uno storico. */-->
             <li class="record injury" th:each="hurt : ${injuries}"

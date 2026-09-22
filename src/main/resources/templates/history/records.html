@@ -62,31 +62,52 @@
                  coda alla prima riga restringerebbe QUEL nome, e allora QUEL numero cadrebbe fuori
                  dalla colonna di tutti gli altri - il difetto che la colonna fissa e' li' per non
                  avere. Misurato: 275, 275, 207. */-->
-            <ul class="record-list record-list-tools">
+            <ul class="record-list">
                 <li class="record" th:each="row : ${records.get(area)}">
 
-                    <!--/* Il nome per intero, a capo dove serve: "non troncare i nomi ma mandali
-                         a capo". Numero e data restano sulla prima riga - lo fa l'allineamento alla
-                         base, vedi il foglio di stile. */-->
-                    <span class="record-what"
-                          th:text="${row.labelKey() != null} ? #{${row.labelKey()}} : ${row.label()}">Panca piana</span>
+                    <!--/*
+                      ---------- la riga si apre e dice quando ----------
 
-                    <span class="record-time" th:text="${row.value()}">110 kg</span>
+                      *"Togli la data da tutti i record, mantienila memorizzata pero', e se uno
+                      clicca il record aprila nella riga sotto con scritto «registrato il ...»."*
 
-                    <!--/* Il giorno, e sotto da dove viene il numero - dentro alla stessa colonna
-                         e non accanto: un'etichetta in piu' sulla prima riga restringe il nome, e
-                         allora il numero di QUELLA riga cade cinquanta pixel piu' a sinistra di
-                         tutti gli altri. E' esattamente il difetto che la colonna fissa e' li' per
-                         non avere. Misurato: 275, 275, 220.
+                      La data era una colonna da settantotto pixel su una carta che ne ha
+                      duecentonovanta, cioe' un quarto della riga speso per il dato che si guarda di
+                      meno: quello che si cerca in un elenco di record e' il nome e il numero. Tolta
+                      dalla riga, "Distensioni - panca inclinata" ci sta su una riga sola.
 
-                         "Da dove viene" solo dove c'e' qualcosa da distinguere: un tempo calcolato
-                         dalle attivita' non porta etichetta, perche' e' il caso normale. */-->
-                    <span class="record-when">
-                        <span th:if="${row.when() != null}"
-                              th:text="${row.dayLabel(#locale)}">4 MAG 2026</span>
-                        <span class="record-declared" th:unless="${row.source() == 'detected'}"
-                              th:text="#{'records.from.' + ${row.source()}}">by hand</span>
-                    </span>
+                      UN <details> E NON UNO SCRIPT: il browser sa gia' aprire e chiudere, si tocca
+                      da tastiera, e senza JavaScript funziona lo stesso. I due comandi stanno FUORI
+                      dal riassunto, perche' un collegamento e un bottone dentro a un <summary> sono
+                      due comandi nello stesso punto - e il riassunto ne e' gia' uno.
+
+                      Il giorno e' scritto come dappertutto qui dentro, "27 AGO 2026" e non
+                      27/08/2026: tre numeri separati da barre si leggono solo dopo aver deciso
+                      quale dei due primi e' il mese, ed e' una decisione che un'applicazione usata
+                      in due lingue non puo' chiedere a chi guarda.
+                    */-->
+                    <details class="record-line">
+                        <summary>
+                            <span class="record-what"
+                                  th:text="${row.labelKey() != null}
+                                           ? #{${row.labelKey()}} : ${row.label()}">Panca piana</span>
+                            <span class="record-time" th:text="${row.value()}">110 kg</span>
+                        </summary>
+
+                        <p class="record-note">
+                            <span th:if="${row.when() != null}"
+                                  th:text="#{records.recordedOn(${row.dayLabel(#locale)})}">
+                                Recorded on 4 MAY 2026
+                            </span>
+                            <span th:unless="${row.when() != null}"
+                                  th:text="#{records.recordedOn.unknown}">No date.</span>
+                            <!--/* Da dove viene, e solo dove c'e' qualcosa da distinguere: un
+                                 numero calcolato da cio' che l'atleta ha fatto e' il caso normale
+                                 e non ha bisogno di dirlo. */-->
+                            <span class="record-declared" th:unless="${row.source() == 'detected'}"
+                                  th:text="#{'records.from.' + ${row.source()}}">by hand</span>
+                        </p>
+                    </details>
 
                     <!--/*
                       I DUE COMANDI, E LA PENNA SU OGNI RIGA.
@@ -145,11 +166,27 @@
                                      and editing.toString() == row.mine().id().toString()}">
                             <form class="manual-entry-form" method="post"
                                   th:action="@{'/storico/record/' + ${row.mine().id()}}">
-                                <label th:for="'e-l-' + ${row.mine().id()}"
-                                       th:text="#{records.field.label}">What</label>
-                                <input type="text" name="label" maxlength="120" autocomplete="off"
-                                       th:id="'e-l-' + ${row.mine().id()}"
-                                       th:value="${row.mine().label()}">
+                                <!--/* Lo stesso menu del modulo che aggiunge, dove l'elenco e'
+                                     chiuso: correggere un record di corsa non deve poter
+                                     reintrodurre a mano un nome che il menu ha appena chiuso. */-->
+                                <th:block th:if="${!area.fixedLabels().isEmpty()}">
+                                    <label th:for="'e-l-' + ${row.mine().id()}"
+                                           th:text="#{records.field.distance.which}">Which one</label>
+                                    <select name="distance" th:id="'e-l-' + ${row.mine().id()}">
+                                        <option th:each="d : ${area.fixedLabels()}"
+                                                th:value="${d.id()}"
+                                                th:selected="${d.id() == row.mine().label()}"
+                                                th:text="#{'records.' + ${d.id()}}">10 km</option>
+                                    </select>
+                                </th:block>
+                                <th:block th:if="${area.fixedLabels().isEmpty()}">
+                                    <label th:for="'e-l-' + ${row.mine().id()}"
+                                           th:text="#{records.field.label}">What</label>
+                                    <input type="text" name="label" maxlength="120"
+                                           autocomplete="off"
+                                           th:id="'e-l-' + ${row.mine().id()}"
+                                           th:value="${row.mine().label()}">
+                                </th:block>
 
                                 <!--/* Qui l'area si sa gia', quindi il campo giusto lo sceglie il
                                      server e non serve nessuno script: e' lo stesso disegno del
@@ -237,15 +274,44 @@
                 <label for="rec-area" th:text="#{records.field.area}">Where</label>
                 <select id="rec-area" name="area" required data-record-area>
                     <option th:each="a : ${areas}" th:value="${a.id()}"
-                            th:attr="data-measure=${a.measure().id()}"
+                            th:attr="data-measure=${a.measure().id()},
+                                     data-labels=${a.fixedLabels().isEmpty()} ? 'free' : 'fixed'"
                             th:selected="${adding != null and adding == a.id()}"
                             th:text="#{'records.area.' + ${a.id()}}">Running</option>
                 </select>
 
-                <label for="rec-label" th:text="#{records.field.label}">What</label>
-                <input id="rec-label" name="label" type="text" maxlength="120" required
-                       autocomplete="off" th:value="${addingName}"
-                       th:attr="placeholder=#{records.field.label.hint}">
+                <!--/*
+                  ---------- che cosa e': un menu dove l'elenco e' chiuso ----------
+
+                  *"Mettere menu a tendina con 1km, 5km, 10km, mezza maratona e maratona
+                  selezionabili da li'."* Nella corsa il nome non e' un nome: e' una delle cinque
+                  distanze che la query sa ritagliare dalle attivita'. Finche' lo si batteva a mano,
+                  "1 Km" e il chilometro misurato erano due righe per la stessa cosa - e infatti si
+                  vedevano tutte e due.
+
+                  DUE CONTROLLI, MAI LO STESSO NOME. Il menu manda `distance`, la casella manda
+                  `label`: se si chiamassero uguale partirebbero tutti e due e il server dovrebbe
+                  indovinare quale contava. Cosi' invece l'area decide, e quello che non le
+                  appartiene viene ignorato.
+
+                  Tutti e due sempre nel markup: app.js nasconde quello che non serve, e senza
+                  script restano visibili e il modulo funziona lo stesso.
+                */-->
+                <div data-record-labels="fixed">
+                    <label for="rec-distance" th:text="#{records.field.distance.which}">Which one</label>
+                    <select id="rec-distance" name="distance">
+                        <option th:each="d : ${T(app.hybrx.model.RunDistance).values()}"
+                                th:value="${d.id()}"
+                                th:text="#{'records.' + ${d.id()}}">10 km</option>
+                    </select>
+                </div>
+
+                <div data-record-labels="free">
+                    <label for="rec-label" th:text="#{records.field.label}">What</label>
+                    <input id="rec-label" name="label" type="text" maxlength="120"
+                           autocomplete="off" th:value="${addingName}"
+                           th:attr="placeholder=#{records.field.label.hint}">
+                </div>
 
                 <!--/*
                   ---------- il numero, che non si chiama "il numero" ----------

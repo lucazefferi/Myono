@@ -79,4 +79,37 @@ public final class Durations {
                 ? "%d:%02d:%02d".formatted(hours, minutes, rest)
                 : "%d:%02d".formatted(minutes, rest);
     }
+
+    /**
+     * Le tre caselle di un modulo — ore, minuti, secondi — nel tempo che {@link #secondsFrom} legge.
+     *
+     * <p>Così i moduli che chiedono un tempo in tre caselle non hanno un lettore loro: compongono
+     * la stringa che questo file sa già leggere, e la lettura resta una sola. Due letture dello
+     * stesso dato divergono al primo formato aggiunto da una parte sola.
+     *
+     * @return {@code null} quando non c'è nessuna delle tre, che vuol dire «non l'ha detto»
+     */
+    public static String fromParts(String hours, String minutes, String seconds) {
+        Integer h = whole(hours);
+        Integer m = whole(minutes);
+        Integer s = whole(seconds);
+        if (h == null && m == null && s == null) {
+            return null;
+        }
+        return (h == null ? 0 : h) + ":"
+                + String.format("%02d", m == null ? 0 : m) + ":"
+                + String.format("%02d", s == null ? 0 : s);
+    }
+
+    private static Integer whole(String typed) {
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        try {
+            int value = Integer.parseInt(typed.strip());
+            return value >= 0 ? value : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
 }

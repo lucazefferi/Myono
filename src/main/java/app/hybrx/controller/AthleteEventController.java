@@ -33,12 +33,16 @@ public class AthleteEventController {
     private final AthleteEventService events;
     private final app.hybrx.service.AthleteResultService results;
     private final CurrentUserProvider currentUser;
+    /** Il giorno dell'atleta, non quello del server: vedi l'offerta dopo il salvataggio. */
+    private final CurrentAthlete athlete;
 
     public AthleteEventController(AthleteEventService events,
-            app.hybrx.service.AthleteResultService results, CurrentUserProvider currentUser) {
+            app.hybrx.service.AthleteResultService results, CurrentUserProvider currentUser,
+            CurrentAthlete athlete) {
         this.events = events;
         this.results = results;
         this.currentUser = currentUser;
+        this.athlete = athlete;
     }
 
     /**
@@ -58,11 +62,12 @@ public class AthleteEventController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
             @RequestParam(required = false) Short expectedMinutes,
+            @RequestParam(required = false) Short expectedHours,
             RedirectAttributes redirect) {
 
         EventKind what = EventKind.from(kind);
         var saved = events.add(currentUser.get().id(), eventOn, what, title, note,
-                discipline(sport), startsAt, expectedMinutes);
+                discipline(sport), startsAt, howLong(expectedHours, expectedMinutes));
 
         if (saved.isEmpty()) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
@@ -84,7 +89,18 @@ public class AthleteEventController {
           modulo da cinque campi che non ha chiesto e' il modo piu' rapido di fargli evitare il
           calendario la prossima volta.
         */
-        if (what != null && what.deservesAPlan()) {
+        /*
+          E SOLO SE DEVE ANCORA ARRIVARE. "Se inserisco una gara passata non deve trattarla come una
+          gara futura: serve solo per metterla a storico." Offrire dodici settimane di preparazione
+          per una gara corsa due giorni fa non e' un'offerta inutile, e' un'offerta che dice che
+          l'applicazione non ha capito cosa e' appena stato scritto - e chi la legge smette di
+          fidarsi anche delle volte in cui ha ragione.
+
+          Il confronto e' con il giorno DELL'ATLETA e non con quello del server: alle 23:30 di Roma,
+          per chi e' a New York, una gara di "domani" e' ancora oggi. E' la regola dell'orologio letto
+          una volta sola per richiesta.
+        */
+        if (what != null && what.deservesAPlan() && !eventOn.isBefore(athlete.now().today())) {
             redirect.addFlashAttribute("programmeOffer", saved.get());
             redirect.addFlashAttribute("programmeOfferTitle", title.trim());
         }
@@ -113,11 +129,13 @@ public class AthleteEventController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
             @RequestParam(required = false) Short expectedMinutes,
+            @RequestParam(required = false) Short expectedHours,
             @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
         boolean saved = events.change(currentUser.get().id(), eventId, eventOn,
-                EventKind.from(kind), title, note, discipline(sport), startsAt, expectedMinutes);
+                EventKind.from(kind), title, note, discipline(sport), startsAt,
+                howLong(expectedHours, expectedMinutes));
 
         if (!saved) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
@@ -139,6 +157,9 @@ public class AthleteEventController {
     @PostMapping("/events/{eventId}/result")
     public String recordResult(@PathVariable UUID eventId,
             @RequestParam(required = false) String duration,
+            @RequestParam(required = false) String hours,
+            @RequestParam(required = false) String minutes,
+            @RequestParam(required = false) String seconds,
             @RequestParam(required = false) String distanceKm,
             @RequestParam(required = false) String heartRate,
             @RequestParam(required = false) String elevation,
@@ -146,8 +167,13 @@ public class AthleteEventController {
             @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
+        // Le tre caselle diventano il tempo che il servizio sa gia' leggere: "1:42:07". Un solo
+        // lettore, quello di sempre, invece di un secondo che legge i numeri interi - due letture
+        // dello stesso dato divergono al primo formato aggiunto da una parte sola.
+        String time = app.hybrx.service.Durations.fromParts(hours, minutes, seconds);
         boolean written = results.record(currentUser.get().id(), eventId,
-                duration, distanceKm, heartRate, elevation, note).isPresent();
+                time == null ? duration : time, distanceKm, heartRate, elevation, note)
+                .isPresent();
         redirect.addFlashAttribute(written ? "resultSaved" : "eventError",
                 written ? Boolean.TRUE : "event.error.incomplete");
         // Si torna con l'id, o il modulo si richiude e la conferma finisce accanto a una gara
@@ -213,6 +239,24 @@ public class AthleteEventController {
      * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
      * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
      */
+    /**
+     * Quanto dura, da due caselle: ore per sessanta più i minuti.
+     *
+     * <p>Due caselle e non «quanti minuti»: per una maratona bisognava fare una moltiplicazione a
+     * mente. I <b>secondi no</b>, e non è una svista — questa è una stima fatta mesi prima, e la
+     * colonna che la tiene sono minuti interi: una casella che accetta secondi e poi li butta è
+     * una bugia.
+     *
+     * <p>Tutte e due vuote restano vuote: la durata è facoltativa, e zero non è «non l'ha detto».
+     */
+    private static Short howLong(Short hours, Short minutes) {
+        if (hours == null && minutes == null) {
+            return null;
+        }
+        int total = (hours == null ? 0 : hours) * 60 + (minutes == null ? 0 : minutes);
+        return total > 0 && total <= 1440 ? (short) total : null;
+    }
+
     private static SportType discipline(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;

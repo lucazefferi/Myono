@@ -101,6 +101,7 @@ public class HistoryController {
     @PostMapping("/storico/record/{recordId}")
     public String rewrite(@PathVariable UUID recordId,
             @RequestParam(required = false) String label,
+            @RequestParam(required = false) String distance,
             @RequestParam(required = false) String value,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
@@ -108,7 +109,7 @@ public class HistoryController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
             @RequestParam(required = false) String note) {
-        history.rewrite(currentUser.get().id(), recordId, label, value,
+        history.rewrite(currentUser.get().id(), recordId, label, distance, value,
                 hours, minutes, seconds, achievedOn, note);
         return "redirect:/storico/record";
     }
@@ -116,6 +117,7 @@ public class HistoryController {
     @PostMapping("/storico/record")
     public String declare(@RequestParam(required = false) String area,
             @RequestParam(required = false) String label,
+            @RequestParam(required = false) String distance,
             @RequestParam(required = false) String value,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
@@ -123,7 +125,7 @@ public class HistoryController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
             @RequestParam(required = false) String note) {
-        history.declare(currentUser.get().id(), area, label, value,
+        history.declare(currentUser.get().id(), area, label, distance, value,
                 hours, minutes, seconds, achievedOn, note);
         return "redirect:/storico/record";
     }

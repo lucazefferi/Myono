@@ -18,6 +18,7 @@ import app.hybrx.dto.RecordRow;
 import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.AthleteRecord;
 import app.hybrx.model.RecordArea;
+import app.hybrx.model.RunDistance;
 import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.AthleteInjuryRepository;
 import app.hybrx.repository.AthleteRecordRepository;
@@ -98,23 +99,72 @@ public class HistoryAndRecordsService {
         return everything;
     }
 
-    /** I tempi calcolati per primi, e sotto quelli scritti a mano: non si accoppiano, vedi sopra. */
+    /**
+     * Una riga per distanza, dal chilometro alla maratona.
+     *
+     * <p><b>Adesso si accoppiano.</b> Finché il nome di un record di corsa era testo dell'atleta non
+     * c'era modo di sapere che «1 Km» fosse la stessa cosa del chilometro misurato, e infatti sullo
+     * schermo erano due righe. Il modulo offre le cinque distanze in un menu, quindi quello che
+     * viene salvato è l'id di una di esse e l'accoppiamento è <b>esatto</b>, come in palestra.
+     *
+     * <p>L'ordine è quello delle distanze — <i>«valori ordinati dal più piccolo al più grande,
+     * sempre»</i> — e non quello in cui capita: i tempi calcolati arrivano già in fila dalla query,
+     * ma uno scritto a mano che si aggiunge in coda spezzava la fila.
+     *
+     * <p>Quello che un elenco chiuso non copre resta in fondo: i record scritti prima che il menu
+     * esistesse portano un nome libero («10k Manesseno»), e indovinare che sia una distanza vuol
+     * dire, il giorno che si sbaglia, nascondere un record dietro un altro.
+     */
     private static List<RecordRow> runRows(List<PersonalRecord> calculated,
             List<AthleteRecord> byHand) {
-        List<RecordRow> rows = new java.util.ArrayList<>();
-        for (PersonalRecord best : calculated) {
-            rows.add(new RecordRow("records." + best.distance(), null, best.timeAsWritten(),
-                    best.when(), best.declared() ? "race" : "detected", null));
+        Map<String, AthleteRecord> mine = new java.util.LinkedHashMap<>();
+        List<AthleteRecord> freeText = new java.util.ArrayList<>();
+        for (AthleteRecord written : byHand == null ? List.<AthleteRecord>of() : byHand) {
+            RunDistance distance = RunDistance.from(written.getLabel());
+            if (distance == null) {
+                freeText.add(written);
+            } else {
+                mine.put(distance.id(), written);
+            }
         }
-        rows.addAll(handRows(byHand));
+
+        Map<String, PersonalRecord> measured = new java.util.LinkedHashMap<>();
+        for (PersonalRecord best : calculated) {
+            measured.put(best.distance(), best);
+        }
+
+        List<RecordRow> rows = new java.util.ArrayList<>();
+        for (RunDistance distance : RunDistance.values()) {
+            PersonalRecord best = measured.get(distance.id());
+            AthleteRecord written = mine.get(distance.id());
+            if (best == null && written == null) {
+                continue;
+            }
+            // Il piu' basso vince: un tempo e' un record quando nessun altro e' migliore, da
+            // qualunque parte venga.
+            boolean handWins = best == null
+                    || (written != null && written.getValue().intValue() < best.seconds());
+            rows.add(new RecordRow("records." + distance.id(), null,
+                    handWins ? written.getMeasure().format(written.getValue())
+                            : best.timeAsWritten(),
+                    handWins ? written.getAchievedOn() : best.when(),
+                    handWins ? "hand" : best.declared() ? "race" : "detected",
+                    written == null ? null : mineOf(written),
+                    // L'ordine della corsa sono i METRI, non il tempo: le cinque distanze si
+                    // leggono dalla piu' corta alla piu' lunga, e il tempo di una maratona e' il
+                    // numero piu' grande ma la maratona non e' il record "piu' grande" di nessuno.
+                    BigDecimal.valueOf(distance.metres())));
+        }
+        rows.addAll(handRows(freeText));
         return rows;
     }
 
     /**
      * Un esercizio, una riga: il carico più alto fra quello spuntato e quello dichiarato.
      *
-     * <p>L'ordine è per carico, il più pesante in cima, come già faceva la query — un elenco di
-     * massimali si legge dall'alto.
+     * <p>L'ordine è il <b>carico</b> — <i>«valori ordinati dal più piccolo al più grande,
+     * sempre»</i> — e non il nome: un elenco alfabetico di trentuno massimali non risponde a
+     * nessuna domanda.
      */
     private static List<RecordRow> gymRows(List<GymRecord> lifted, List<AthleteRecord> byHand) {
         Map<String, RecordMine> mine = new java.util.LinkedHashMap<>();
@@ -137,7 +187,8 @@ public class HistoryAndRecordsService {
                             : lift.loadAsWritten(),
                     handWins ? written.getAchievedOn() : lift.when(),
                     handWins ? "hand" : "detected",
-                    mine.get(key)));
+                    mine.get(key),
+                    handWins ? written.getValue() : lift.weightKg()));
         }
         // Quelli che l'applicazione non ha mai visto restano righe loro.
         for (var entry : rawMine.entrySet()) {
@@ -145,22 +196,26 @@ public class HistoryAndRecordsService {
                 rows.add(rowOf(entry.getValue()));
             }
         }
-        rows.sort(java.util.Comparator.comparing(RecordRow::label,
-                String.CASE_INSENSITIVE_ORDER));
+        rows.sort(java.util.Comparator.comparing(RecordRow::numberForOrder,
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
         return rows;
     }
 
+    /** Quelli scritti a mano e basta, dal piu' piccolo al piu' grande. */
     private static List<RecordRow> handRows(List<AthleteRecord> byHand) {
         if (byHand == null) {
             return List.of();
         }
-        return byHand.stream().map(HistoryAndRecordsService::rowOf).toList();
+        return byHand.stream()
+                .sorted(java.util.Comparator.comparing(AthleteRecord::getValue))
+                .map(HistoryAndRecordsService::rowOf)
+                .toList();
     }
 
     private static RecordRow rowOf(AthleteRecord written) {
         return new RecordRow(null, written.getLabel(),
                 written.getMeasure().format(written.getValue()),
-                written.getAchievedOn(), "hand", mineOf(written));
+                written.getAchievedOn(), "hand", mineOf(written), written.getValue());
     }
 
     private static RecordMine mineOf(AthleteRecord written) {
@@ -186,12 +241,20 @@ public class HistoryAndRecordsService {
      * @return vuoto quando non c'è né un nome né un numero leggibile
      */
     @Transactional
-    public java.util.Optional<UUID> declare(UUID userId, String area, String label, String value,
-            String hours, String minutes, String seconds, LocalDate achievedOn, String note) {
-        if (label == null || label.isBlank()) {
+    public java.util.Optional<UUID> declare(UUID userId, String area, String label, String distance,
+            String value, String hours, String minutes, String seconds, LocalDate achievedOn,
+            String note) {
+        RecordArea where = RecordArea.from(area);
+        // Dove l'elenco e' chiuso vale il menu, e la casella di testo - che senza script e' ancora
+        // li' - viene ignorata: due nomi per la stessa cosa sono due righe per la stessa cosa, ed e'
+        // esattamente il difetto che il menu e' li' per chiudere.
+        String named = where.fixedLabels().isEmpty()
+                ? label
+                : java.util.Optional.ofNullable(RunDistance.from(distance))
+                        .map(RunDistance::id).orElse(null);
+        if (named == null || named.isBlank()) {
             return java.util.Optional.empty();
         }
-        RecordArea where = RecordArea.from(area);
         Integer fromParts = secondsFromParts(hours, minutes, seconds);
         BigDecimal number = where.measure() == app.hybrx.model.RecordMeasure.TIME
                 && fromParts != null
@@ -200,7 +263,7 @@ public class HistoryAndRecordsService {
         if (number == null) {
             return java.util.Optional.empty();
         }
-        AthleteRecord record = new AthleteRecord(userId, where, label.trim(), number, achievedOn,
+        AthleteRecord record = new AthleteRecord(userId, where, named.trim(), number, achievedOn,
                 note == null || note.isBlank() ? null : note.trim());
         declared.save(record);
         return java.util.Optional.of(record.getId());
@@ -224,15 +287,19 @@ public class HistoryAndRecordsService {
      * @return falso quando quel record non è di questo atleta, o non esiste
      */
     @Transactional
-    public boolean rewrite(UUID userId, UUID recordId, String label, String value,
+    public boolean rewrite(UUID userId, UUID recordId, String label, String distance, String value,
             String hours, String minutes, String seconds, LocalDate achievedOn, String note) {
         return declared.findByIdAndUserId(recordId, userId).map(record -> {
+            String named = record.getArea().fixedLabels().isEmpty()
+                    ? label
+                    : java.util.Optional.ofNullable(RunDistance.from(distance))
+                            .map(RunDistance::id).orElse(null);
             Integer fromParts = secondsFromParts(hours, minutes, seconds);
             BigDecimal number = record.getMeasure() == app.hybrx.model.RecordMeasure.TIME
                     && fromParts != null
                     ? BigDecimal.valueOf(fromParts)
                     : numberFor(record.getArea(), value);
-            record.rewrite(label == null || label.isBlank() ? null : label.trim(), number,
+            record.rewrite(named == null || named.isBlank() ? null : named.trim(), number,
                     achievedOn, note == null || note.isBlank() ? null : note.trim());
             return true;
         }).orElse(false);

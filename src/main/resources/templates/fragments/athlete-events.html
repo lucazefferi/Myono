@@ -196,9 +196,19 @@
                 <label for="event-start" th:text="#{event.field.startsAt}">Start time</label>
                 <input id="event-start" name="startsAt" type="time">
 
-                <label for="event-minutes" th:text="#{event.field.expectedMinutes}">How long</label>
+                <!--/* Ore e minuti, non "quanti minuti": per una maratona bisognava fare una
+                 moltiplicazione a mente. I secondi no, e non e' una svista - questa e' una STIMA
+                 fatta mesi prima, e la colonna che la tiene sono minuti interi: una casella che
+                 accetta secondi e poi li butta e' una bugia. */-->
+            <label for="event-minutes" th:text="#{event.field.expectedMinutes}">How long</label>
+            <div class="record-hms">
+                <input id="event-hours" name="expectedHours" type="number" inputmode="numeric"
+                       min="0" max="24" th:attr="aria-label=#{records.field.hours}">
+                <span aria-hidden="true">h</span>
                 <input id="event-minutes" name="expectedMinutes" type="number" inputmode="numeric"
-                       min="1" max="1440" th:attr="placeholder=#{event.field.expectedMinutes.hint}">
+                       min="0" max="1440" th:attr="aria-label=#{records.field.minutes}">
+                <span aria-hidden="true">m</span>
+            </div>
             </div>
 
             <label for="event-note" th:text="#{event.field.note}">Anything to add? Optional.</label>
@@ -352,11 +362,27 @@
              che arriva dal modulo e' un redirect aperto. */-->
         <input type="hidden" name="from" th:value="${from}">
 
-        <label th:for="'res-time-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
-        <input type="text" name="duration" maxlength="10" inputmode="numeric"
-               th:id="'res-time-' + ${event.id()}"
-               th:value="${result != null} ? ${result.durationAsWritten()} : null"
-               th:attr="placeholder=#{result.field.duration.hint}">
+        <!--/* Il tempo in tre caselle: "in tutte le sezioni in cui va inserito un tempo deve
+             essere h:m:s". Era una casella sola, e una casella sola non ha un formato da
+             indovinare solo per chi lo conosce: "42:07" e "1:42" sono due cose diverse a seconda
+             di come le si legge, e chi le scrive non sa quale delle due il server capira'. E
+             questo modulo si compila la sera di una gara - chi viene respinto non riprova. */-->
+        <label th:for="'res-h-' + ${event.id()}" th:text="#{result.field.duration}">Time</label>
+        <div class="record-hms">
+            <input name="hours" type="number" min="0" max="24" inputmode="numeric"
+                   th:id="'res-h-' + ${event.id()}"
+                   th:value="${result != null} ? ${result.hours()} : null"
+                   th:attr="aria-label=#{records.field.hours}">
+            <span aria-hidden="true">h</span>
+            <input name="minutes" type="number" min="0" max="59" inputmode="numeric"
+                   th:value="${result != null} ? ${result.minutes()} : null"
+                   th:attr="aria-label=#{records.field.minutes}">
+            <span aria-hidden="true">m</span>
+            <input name="seconds" type="number" min="0" max="59" inputmode="numeric"
+                   th:value="${result != null} ? ${result.seconds()} : null"
+                   th:attr="aria-label=#{records.field.seconds}">
+            <span aria-hidden="true">s</span>
+        </div>
 
         <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
         <input type="text" name="distanceKm" maxlength="7" inputmode="decimal"

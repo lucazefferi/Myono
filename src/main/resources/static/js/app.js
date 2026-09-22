@@ -4398,12 +4398,18 @@
     if (!modulo || !misura) {
       return;
     }
+    var nomi = scelta.dataset.labels;
     modulo.querySelectorAll('[data-record-measure]').forEach(function (gruppo) {
       var suo = gruppo.dataset.recordMeasure === misura;
       gruppo.hidden = !suo;
       if (!suo) {
         gruppo.querySelectorAll('input').forEach(function (campo) { campo.value = ''; });
       }
+    });
+    // E come si chiama: un elenco chiuso dove c'e' (le cinque distanze della corsa), una casella
+    // di testo dove il nome e' un nome. Lo dice l'opzione, non questo script.
+    modulo.querySelectorAll('[data-record-labels]').forEach(function (gruppo) {
+      gruppo.hidden = gruppo.dataset.recordLabels !== nomi;
     });
   }
 

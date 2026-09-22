@@ -22,9 +22,13 @@ import java.time.LocalDate;
  * @param mine il record scritto a mano che questa riga rappresenta, quando c'è — anche quando il
  *     numero mostrato è un altro. <b>È quello che la matita corregge e la X toglie:</b> un record
  *     superato da uno rilevato resta dell'atleta, e deve restare correggibile
+ * @param numberForOrder il numero <b>com'è</b>, per metterle in fila: <i>«valori ordinati dal più
+ *     piccolo al più grande, sempre»</i>. Serve perché {@code value} è già scritto — «140 kg»,
+ *     «1:12:40» — e ordinare quelle stringhe metterebbe 12,5 kg dopo 110. La conversione si fa una
+ *     volta, dove il numero è ancora un numero
  */
 public record RecordRow(String labelKey, String label, String value, LocalDate when,
-        String source, RecordMine mine) {
+        String source, RecordMine mine, java.math.BigDecimal numberForOrder) {
 
     /** Vero quando il numero mostrato è quello scritto a mano, e non uno rilevato. */
     public boolean isMine() {

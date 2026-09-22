@@ -14747,3 +14747,96 @@ dentro è una durata sbagliata che nessuno rifiuta. Adesso sono **ore e minuti**
 chilometri e i metri della distanza due righe sopra. I secondi no: l'attività si registra in minuti
 interi, e aggiungerli vorrebbe dire toccare il modello di ciò che una seduta è — è una cosa da fare
 di proposito, non di passaggio.
+
+---
+
+## 2026-09-22 — I record si ordinano, le distanze si scelgono, e una gara passata è passata
+
+Ancora la stessa schermata, ancora guardandola sul telefono. Quello che è cambiato qui non è il
+disegno: è **che cosa l'applicazione sa** di quello che l'atleta scrive.
+
+### «1 Km» e il chilometro misurato erano due righe
+
+Il nome di un record di corsa era testo battuto a mano, quindi «1 Km» e il chilometro che la query
+ritaglia dalle attività non potevano combaciare: a schermo erano due righe per la stessa cosa.
+Chiesto così: *«mettere menu a tendina con 1km, 5km, 10km, mezza maratona e maratona selezionabili
+da lì»*.
+
+Adesso le cinque distanze sono un elenco chiuso (`RunDistance`) e il modulo le offre in un menu:
+quello che viene salvato è l'**id** di una di esse, e l'accoppiamento con il tempo misurato è esatto
+come in palestra. Il tempo più basso vince, e la riga dice da dove viene.
+
+**Due elenchi della stessa cosa divergono al primo che ne tocca uno**, e qui divergere vuol dire una
+distanza che si può scegliere e che poi non si somma mai a quella misurata — cioè il difetto di
+prima, per un'altra strada. `EveryRunDistanceIsInTheQueryTest` li tiene in riga nei due versi: ogni
+voce del menu è una casella della query, e ogni casella della query è una voce del menu. Il secondo
+verso è quello che fallirebbe aperto.
+
+### L'ordine è il valore, dal più piccolo al più grande
+
+*«Valori ordinati dal più piccolo al più grande, sempre.»* In palestra erano alfabetici — trentuno
+massimali in ordine di nome non rispondono a nessuna domanda — e nella corsa i tempi calcolati
+arrivavano in fila dalla query ma uno scritto a mano si appendeva in coda e spezzava la fila.
+
+Per ordinare serve il numero **com'è**, non come è scritto: `«140 kg»` e `«12,5 kg»` confrontate
+come stringhe mettono il secondo dopo il primo. La riga se lo porta dietro (`numberForOrder`), e la
+conversione si fa una volta sola dove il numero è ancora un numero. Nella corsa l'ordine sono i
+**metri** e non il tempo: la maratona ha il numero più grande ma non è il record «più grande» di
+nessuno.
+
+### La data esce dalla riga e si apre sotto
+
+*«Togli la data da tutti i record, mantienila memorizzata però, e se uno clicca il record aprila
+nella riga sotto con scritto "registrato il …".»* Era una colonna da settantotto pixel su una carta
+che ne ha duecentonovanta: un quarto della riga per il dato che si guarda di meno. Tolta,
+«Distensioni - panca inclinata» sta su una riga sola.
+
+**Un `<details>` e non uno script**: il browser sa già aprire e chiudere, si tocca da tastiera, e
+senza JavaScript funziona lo stesso. I due comandi stanno **fuori** dal riassunto, perché un
+collegamento e un bottone dentro a un `<summary>` sono due comandi nello stesso punto.
+
+E il giorno resta scritto come dappertutto qui dentro — «27 AGO 2026», non 27/08/2026: tre numeri
+separati da barre si leggono solo dopo aver deciso quale dei due primi è il mese, e non è una
+decisione da chiedere a chi guarda.
+
+### La colonna dei comandi ha una larghezza, non «quanto serve»
+
+Terza volta che lo stesso difetto torna da una porta diversa, e vale la pena scriverlo per quello
+che è: **ogni cosa che sta a destra del nome deve essere larga uguale su tutte le righe**, o il
+numero di quella riga esce dalla colonna di tutte le altre. Su una riga la X c'è e su un'altra no:
+misurato, 317, 287, 287. Sessanta pixel fissi; dove il comando è uno solo, l'altro è spazio
+riservato.
+
+### Un tempo si batte in tre caselle, ovunque
+
+*«In tutte le sezioni in cui va inserito un tempo deve essere h:m:s.»* Il risultato di una gara era
+una casella di testo: `42:07` e `1:42` sono due cose diverse a seconda di come le si legge, e chi
+le scrive non sa quale delle due il server capirà — su un modulo che si compila la sera di una gara,
+dove chi viene respinto non riprova.
+
+**Un lettore solo.** Le tre caselle non hanno un parser loro: compongono la stringa che
+`Durations.secondsFrom` sa già leggere. Due letture dello stesso dato divergono al primo formato
+aggiunto da una parte sola.
+
+**I secondi solo dove hanno dove stare.** «Quanto pensi che duri» è ore e minuti, non tre caselle: è
+una stima fatta mesi prima e la colonna che la tiene sono minuti interi. Una casella che accetta i
+secondi e poi li butta è una bugia, e costa meno scriverlo qui che scoprirlo.
+
+### Una gara passata è passata
+
+*«Se inserisco una gara passata non deve trattarla come una gara futura: serve solo per metterla a
+storico.»* L'offerta di costruirle un programma arrivava comunque, perché a decidere era solo il
+tipo. Adesso guarda anche il giorno — quello **dell'atleta**, non quello del server.
+
+Non è un'offerta inutile: è un'offerta che dice che l'applicazione non ha capito cosa è appena stato
+scritto, e chi la legge smette di fidarsi anche delle volte in cui ha ragione.
+
+### E il modulo che sembrava spento
+
+*«Il box appare annebbiato, quasi non fosse interagibile.»* Una data passata si spegne — è la
+differenza fra «ti aspetta» e «ce l'hai alle spalle» detta senza una parola — e lo faceva con
+`opacity` sul riquadro. **L'opacità si eredita e non si disfa**, e dentro a quel riquadro ci sono i
+due moduli da compilare: il campo in cui si scrive il proprio tempo era al 62%, cioè si leggeva come
+disabilitato. Adesso si spegne il collegamento, che è quello che *racconta* la data; quello che
+serve a scriverci sopra resta acceso.
+

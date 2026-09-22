@@ -12251,8 +12251,14 @@ body.is-dragging-session * {
   border-color: var(--line);
   background: var(--field);
   --solid: var(--field);
-  opacity: .62;
 }
+/* Lo spegnimento sta sul COLLEGAMENTO, non sul riquadro: l'opacita' si eredita e non si disfa, e
+   dentro a questo riquadro ci sono due moduli da compilare - "il box appare annebbiato, quasi non
+   fosse interagibile, deve avere lo stesso aspetto degli altri box di inserimento". Un campo al 62%
+   si legge come disabilitato, ed e' il campo in cui si scrive il proprio tempo dopo una gara: chi
+   lo crede spento non ci prova nemmeno. Spento e' cio' che RACCONTA la data passata; quello che
+   serve a scriverci sopra resta acceso. */
+.week-next-event-gone .week-next-event-open { opacity: .62; }
 .week-next-event-gone .next-planned-eyebrow { color: var(--mut); }
 
 /* ---------- il riquadro si tocca tutto, e la X sta sopra ----------
@@ -15110,27 +15116,26 @@ button.session-share {
 
 /* ---------- i record ----------
 
-   TRE COLONNE FISSE, E I NUMERI IN COLONNA. Riferito con una riga rossa tirata verticalmente lungo
-   l'elenco: i numeri in grassetto cadevano ognuno in un punto diverso, perche' la riga era un flex
-   e il numero cominciava dove finiva il nome. Adesso il nome cede e le altre due colonne hanno una
-   larghezza loro, quindi i numeri si incolonnano da se'. Allineati a destra: e' cosi' che si legge
-   una colonna di numeri, e "140 kg" sopra "85 kg" con le unita' incolonnate si confronta a occhio.
+   UNA RIGA: IL NOME E IL NUMERO. La data era una colonna da settantotto pixel su una carta che ne
+   ha duecentonovanta - un quarto della riga per il dato che si guarda di meno. Adesso la riga si
+   apre e lo dice: *"togli la data da tutti i record, mantienila memorizzata pero', e se uno clicca
+   il record aprila nella riga sotto"*.
 
-   IL NOME STA SU UNA RIGA SOLA. "Se un nome e' troppo lungo metti ... e taglialo per far stare
-   tutto in una riga, se utente tocca si espande tutto." Il taglio e' del foglio di stile, lo
-   stendere e' di app.js: senza script il nome resta tagliato con i puntini, che e' comunque
-   leggibile - un campo che esiste solo con lo script e' un campo che non esiste.
+   I NUMERI IN COLONNA. Il nome cede, il numero ha una larghezza sua, quindi cadono tutti nello
+   stesso punto. Quando i due comandi stavano in coda alla riga il nome di QUELLA riga si
+   stringeva e il suo numero usciva di colonna: misurato, 275, 275, 207. Adesso i comandi sono
+   fuori dal riassunto e larghi uguale su ogni riga.
 
-   IL NOME E' LA COSA CHE SI CERCA, quindi e' lui a stare in grassetto nell'inchiostro della pagina:
-   in una schermata che fa SOLO record quello che si scorre con l'occhio e' "panca piana", "10 km",
-   "Hyrox Milano". Il numero resta il piu' grande della riga - due grassetti si distinguono per
-   corpo, non per peso. */
+   IL NOME VA A CAPO, non si taglia: un nome tagliato con i puntini fa sparire proprio la parte che
+   distingue due esercizi che cominciano uguale. E il numero resta sulla prima riga da se':
+   `align-items: baseline` su un elemento flex a piu' righe usa la prima, non l'ultima - `center` o
+   `flex-start` lo romperebbero senza che nulla vada rosso. */
 .record-list { list-style: none; margin: 0; padding: 0; }
 .record {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 0 8px;
   padding: 5px 0;
   border-top: 1px solid var(--line);
@@ -15138,17 +15143,20 @@ button.session-share {
 }
 /* Il filo sta FRA una riga e l'altra: sulla prima sarebbe un bordo in cima alla carta. */
 .record:first-child { border-top: none; }
-/* IL NOME VA A CAPO, non si taglia: "non troncare i nomi ma mandali a capo su due righe, e lascia
-   numero e data allineati alla prima riga, come gli altri". Un nome tagliato con i puntini fa
-   sparire proprio la parte che distingue due esercizi che cominciano uguale - "Rematore con barra
-   lat - busto eretto" da "Rematore con barra lat - busto inclinato".
 
-   E il numero resta sulla PRIMA riga da se': `align-items: baseline` su un elemento flex che ha piu'
-   righe usa la prima, non l'ultima. E' la ragione per cui questa riga e' allineata alla base e non
-   in cima, e vale la pena scriverla perche' `center` o `flex-start` la romperebbero senza che nulla
-   vada rosso.
-
-   `min-width: 0`: il minimo implicito di un elemento flex e' la sua parola piu' lunga, quindi un
+/* La riga che si apre. Un <details> e non uno script: il browser sa gia' farlo, si tocca da
+   tastiera, e senza JavaScript funziona lo stesso. Niente triangolino - il segno qui sarebbe un
+   terzo elemento su una riga che ne ha gia' due, e la riga intera e' il bersaglio. */
+.record-line { flex: 1 1 auto; min-width: 0; }
+.record-line > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+.record-line > summary::-webkit-details-marker { display: none; }
+/* `min-width: 0`: il minimo implicito di un elemento flex e' la sua parola piu' lunga, quindi un
    nome con dentro una parola lunghissima terrebbe la riga larga quanto quella e spingerebbe il
    numero fuori colonna - la stessa trappola di `1fr` scritta in CLAUDE.md, dall'altro lato. */
 .record-what {
@@ -15159,19 +15167,23 @@ button.session-share {
   color: var(--fg);
   font-weight: 700;
 }
-/* Le due colonne che devono incolonnarsi. La larghezza e' quella del caso peggiore che questi
-   elenchi hanno davvero: "1:12:40" e "140 kg" per il numero, "27 AGO 2026" per il giorno. */
+/* La colonna che deve incolonnarsi. Larga quanto il caso peggiore vero: "1:12:40" e "140 kg". */
 .record-time {
   flex: 0 0 70px;
   text-align: right;
   font-weight: 650;
   font-size: 17px;
 }
-/* LA DATA STA SU UNA RIGA, SEMPRE: "le date devono stare tutte su una riga, mai a capo, piuttosto
-   diminuisci font". Andava a capo - "27 AGO / 2026" - perche' la colonna era stretta quanto la
-   data piu' corta. `nowrap` e' la meta' che lo garantisce: senza, basta un giorno a due cifre in
-   un mese lungo per riaprire il difetto, e la larghezza giusta oggi non e' la larghezza giusta in
-   un'altra lingua. La misura e' presa rendendola, non a occhio. */
+/* Quello che si legge aprendo: quando, e da dove viene. */
+.record-note {
+  margin: 2px 0 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--mut);
+}
+/* Il giorno, dove e' il contenuto e non un di piu': su un infortunio "da quando" e' meta' di cosa
+   la riga dice, quindi resta in chiaro invece di aprirsi. Colonna sua, nowrap, undici pixel - la
+   data piu' lunga misura 68, ed e' una misura presa rendendola. */
 .record-when {
   flex: 0 0 78px;
   text-align: right;
@@ -15179,10 +15191,9 @@ button.session-share {
   white-space: nowrap;
   color: var(--mut);
 }
-/* Dentro alla colonna del giorno, su una riga sua: accanto restringerebbe il nome e porterebbe il
-   numero di quella riga fuori colonna. */
+.record-when .record-declared { display: block; margin-left: 0; }
 .record-declared {
-  display: block;
+  margin-left: 5px;
   font-family: var(--cond);
   font-size: 10.5px;
   letter-spacing: .8px;
@@ -15190,7 +15201,7 @@ button.session-share {
   color: var(--accent-text);
 }
 /* Quello scritto a mano che un numero rilevato ha superato: a tutta riga, sotto, e in grigio. Non
-   e' il record - e' la ragione per cui la matita sta li' anche su una riga che l'atleta non ha
+   e' il record - e' la ragione per cui la penna sta li' anche su una riga che l'atleta non ha
    scritto. */
 .record-passed {
   flex: 1 0 100%;
@@ -15203,28 +15214,27 @@ button.session-share {
 /* ---------- i due comandi della riga: correggi e togli ----------
 
    NELL'ANGOLO, MAI A CAPO: "disponi meglio penna e X per non metterle a capo". Una riga in piu' per
-   due icone costa trenta pixel per ogni record scritto a mano.
-
-   E LA LORO COLONNA E' RISERVATA A TUTTA LA LISTA, non alla riga: in coda alla prima riga
-   restringerebbero QUEL nome, e allora QUEL numero cadrebbe fuori dalla colonna di tutti gli altri
-   - il difetto appena corretto, per un'altra strada. Misurato: 275, 275, 207. Il rientro lo mette
-   la lista (`record-list-tools`, che il template aggiunge quando almeno una riga ne ha bisogno),
-   quindi tutte le righe di quella carta cominciano e finiscono nello stesso punto.
+   due icone costa trenta pixel per ogni record.
 
    In un contenitore e non piazzati uno per uno: sono due, e due elementi posizionati in assoluto
-   sullo stesso angolo finirebbero uno sopra l'altro. */
-.record-list-tools .record { padding-right: 62px; }
+   sullo stesso angolo finirebbero uno sopra l'altro. E FUORI dal riassunto della riga: un
+   collegamento e un bottone dentro a un <summary> sono due comandi nello stesso punto. */
 .record-tools {
-  position: absolute;
-  top: 0;
-  right: -8px;
+  /* Larghezza fissa e non "quanto serve": su una riga la X c'e' e su un'altra no, e due larghezze
+     diverse vogliono dire due riassunti di larghezza diversa, cioe' il numero di QUELLA riga fuori
+     dalla colonna di tutte le altre. Misurato quando era `auto`: 317, 287, 287. Sessanta pixel sono
+     i due comandi; dove ce n'e' uno solo, l'altro e' spazio riservato. */
+  flex: 0 0 60px;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0;
 }
 .record-drop { flex: 0 0 auto; }
 /* Il modulo che corregge, a tutta riga sotto a quella di cui parla. */
 .record-edit-open { flex: 1 0 100%; margin: 4px 0 8px; }
+/* Un bersaglio comodo ma non alto quanto un comando isolato: qui i due stanno in fila dentro a una
+   riga di elenco, e 44 pixel per due farebbero righe alte il doppio del loro contenuto. */
 .record .orb-x {
   width: 30px;
   height: 26px;

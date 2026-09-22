@@ -36,6 +36,33 @@ public record ResultView(UUID id, UUID eventId, LocalDate happenedOn, SportType 
                 result.getNote());
     }
 
+    /**
+     * Le tre caselle del tempo: ore, minuti, secondi.
+     *
+     * <p>Il modulo lo chiede in tre — <i>«in tutte le sezioni in cui va inserito un tempo deve
+     * essere h:m:s»</i> — e quando c'è già un risultato le tre arrivano piene. Qui e non nel
+     * template: dividere per 3600 è una conversione.
+     */
+    public Integer hours() {
+        Integer total = totalSeconds();
+        return total == null ? null : total / 3600;
+    }
+
+    public Integer minutes() {
+        Integer total = totalSeconds();
+        return total == null ? null : (total % 3600) / 60;
+    }
+
+    public Integer seconds() {
+        Integer total = totalSeconds();
+        return total == null ? null : total % 60;
+    }
+
+    /** I secondi, riletti dal tempo già scritto: è l'unica forma che questo DTO porta. */
+    private Integer totalSeconds() {
+        return Durations.secondsFrom(durationAsWritten);
+    }
+
     /** Vero quando c'è almeno un numero: un risultato senza niente dentro non si disegna. */
     public boolean saysAnything() {
         return durationAsWritten != null || distanceKm != null || averageHeartRate != null

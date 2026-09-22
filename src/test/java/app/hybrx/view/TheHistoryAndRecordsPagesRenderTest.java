@@ -354,13 +354,13 @@ class TheHistoryAndRecordsPagesRenderTest {
                 OGGI.minusDays(90), null);
         return new java.util.LinkedHashMap<>(Map.of(
                 RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
-                        OGGI.minusDays(20), "detected", null)),
+                        OGGI.minusDays(20), "detected", null, new BigDecimal("5000"))),
                 RecordArea.GYM, List.of(new RecordRow(null, "Panca piana", "140 kg",
-                        OGGI, "detected", mio)),
+                        OGGI, "detected", mio, new BigDecimal("140"))),
                 RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
                         OGGI.minusDays(60), "hand",
                         new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40", 4360,
-                                OGGI.minusDays(60), null)))));
+                                OGGI.minusDays(60), null), new BigDecimal("4360")))));
     }
 
     /** Una gara di tre settimane fa, che e\u0027 il caso per cui questa pagina esiste. */

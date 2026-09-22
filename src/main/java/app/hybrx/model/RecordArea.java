@@ -45,6 +45,17 @@ public enum RecordArea {
      * le discipline si scelgono — <i>«stesse icone»</i>: una seconda sagoma per la stessa cosa è
      * una cosa in più da riconoscere.
      */
+    /**
+     * Le distanze fra cui si sceglie, dove l'area ne ha un elenco chiuso.
+     *
+     * <p>Solo la corsa: lì il nome non è testo dell'atleta ma una delle cinque distanze che la
+     * query sa ritagliare, e sceglierla da un menu è ciò che fa combaciare un tempo scritto a mano
+     * con uno misurato. Vuoto per le altre, dove il nome è un nome — «panca piana», «Hyrox Milano».
+     */
+    public java.util.List<RunDistance> fixedLabels() {
+        return this == RUN ? java.util.List.of(RunDistance.values()) : java.util.List.of();
+    }
+
     public String iconName() {
         return switch (this) {
             case RUN -> "sport-running";
