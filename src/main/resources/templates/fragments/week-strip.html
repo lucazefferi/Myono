@@ -480,11 +480,11 @@
                 <span th:if="${done.durationAsWritten() != null}"
                       th:text="${done.durationAsWritten()}">1:42:07</span>
                 <span th:if="${done.distanceKm() != null}"
-                      th:text="${done.distanceKm()} + ' km'">21,1 km</span>
+                      th:text="${done.distanceAsWritten()} + ' km'">21,1 km</span>
                 <span th:if="${done.averageHeartRate() != null}"
                       th:text="${done.averageHeartRate()} + ' bpm'">164 bpm</span>
                 <span th:if="${done.elevationMetres() != null}"
-                      th:text="${done.elevationMetres()} + ' m'">320 m</span>
+                      th:text="${done.elevationAsWritten()} + ' m'">320 m</span>
             </span>
         </th:block>
     </a>

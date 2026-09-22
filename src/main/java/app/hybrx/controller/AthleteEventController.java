@@ -174,15 +174,28 @@ public class AthleteEventController {
         boolean written = results.record(currentUser.get().id(), eventId,
                 time == null ? duration : time, distanceKm, heartRate, elevation, note)
                 .isPresent();
-        redirect.addFlashAttribute(written ? "resultSaved" : "eventError",
-                written ? Boolean.TRUE : "event.error.incomplete");
-        // Si torna con l'id, o il modulo si richiude e la conferma finisce accanto a una gara
-        // qualunque: e' lo stesso parametro con cui ci arriva l'avviso in home. E si torna sulla
-        // pagina da cui si stava scrivendo: dallo storico il modulo e' li', e mandare altrove chi
-        // ha appena registrato il proprio tempo e' un cambio di schermata che nessuno ha chiesto.
+        if (!written) {
+            redirect.addFlashAttribute("eventError", "event.error.incomplete");
+        }
+        /*
+          SALVATO, IL MODULO SI CHIUDE. "Dopo aver salvato, il form deve chiudersi." Si tornava con
+          `?risultato=<id>`, che e' il parametro con cui l'avviso in home APRE il modulo: usato anche
+          dopo il salvataggio, riapriva sui propri numeri appena scritti quello che era appena stato
+          chiuso - e la conferma sembrava una domanda ripetuta.
+
+          E la conferma adesso c'e' gia': il risultato e' scritto sulla riga della gara. Quello che
+          si e' appena salvato si vede, ed e' la forma piu' breve di "e' andata bene".
+
+          Riaperto invece quando il salvataggio NON e' passato: li' l'errore sta dentro al modulo, e
+          lasciarlo chiuso vorrebbe dire dire "manca qualcosa" senza mostrare dove.
+
+          Si resta sulla pagina da cui si stava scrivendo: mandare altrove chi ha appena registrato
+          il proprio tempo e' un cambio di schermata che nessuno ha chiesto.
+        */
+        String reopen = written ? "" : "?risultato=" + eventId;
         return "storico".equals(from)
-                ? "redirect:/storico/gare?risultato=" + eventId
-                : "redirect:/programma?risultato=" + eventId + "#gare";
+                ? "redirect:/storico/gare" + reopen
+                : "redirect:/programma" + reopen + "#gare";
     }
 
     /**

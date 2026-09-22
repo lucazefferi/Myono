@@ -37,6 +37,30 @@ public record ResultView(UUID id, UUID eventId, LocalDate happenedOn, SportType 
     }
 
     /**
+     * I chilometri come si scrivono: {@code 10}, non {@code 1E+1}.
+     *
+     * <p><b>Il difetto era vero e si vedeva:</b> scritto 10, salvato, e sulla riga usciva
+     * <i>«1E+1 km»</i>. {@code stripTrailingZeros()} su {@code 10.00} dà un {@code BigDecimal} con
+     * scala <b>negativa</b> — mantissa 1, esponente 1 — e {@code toString()} di una scala negativa
+     * è la notazione scientifica. Non è un caso limite: succede per ogni distanza tonda, cioè per
+     * 5, 10, 20 km, che sono le gare che si corrono.
+     *
+     * <p>{@code toPlainString()} è la risposta, e va messa <b>qui</b> e non nel template: una
+     * conversione in una vista è una conversione che vive nella vista, e il prossimo posto che
+     * stampa questo numero ricasca nello stesso buco. Gli altri numeri di questo progetto lo fanno
+     * già così — {@code GymRecord.loadAsWritten}, {@code RecordMeasure.format}.
+     */
+    public String distanceAsWritten() {
+        return distanceKm == null ? null : distanceKm.toPlainString();
+    }
+
+    /** Il dislivello come si scrive: {@code 90}, non {@code 90.0}. Un metro non ha decimali. */
+    public String elevationAsWritten() {
+        return elevationMetres == null ? null
+                : elevationMetres.stripTrailingZeros().toPlainString();
+    }
+
+    /**
      * Le tre caselle del tempo: ore, minuti, secondi.
      *
      * <p>Il modulo lo chiede in tre — <i>«in tutte le sezioni in cui va inserito un tempo deve

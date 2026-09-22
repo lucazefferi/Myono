@@ -15284,6 +15284,13 @@ button.session-share {
   letter-spacing: 1px;
   color: var(--mut);
 }
+/* E NEANCHE AL TOCCO. "Toccando la disciplina cambia colore e prende accento, NO: nome disciplina
+   sempre nero o bianco, icona va bene colorata." La riga sopra rimette il colore che la piega aveva
+   tolto, ma `.card-fold > summary:hover` lo ritoglieva - e su un telefono `:hover` non e' un
+   passaggio del mouse: resta addosso dopo il tocco, quindi il titolo restava acceso finche' non si
+   toccava qualcos'altro. Il colore qui sta sulla sagoma e non sulle parole, aperta o chiusa, toccata
+   o no. */
+.record-card > summary:hover { color: inherit; }
 .record-card[open] > summary { margin-bottom: 6px; }
 
 /* ---------- un tempo si batte in tre caselle ----------

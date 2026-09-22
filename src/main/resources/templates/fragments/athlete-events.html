@@ -347,12 +347,10 @@
         <span class="session-detail-mark" aria-hidden="true"></span>
     </summary>
 
-    <!--/* La conferma accanto al modulo che l'ha prodotta, non in cima alla pagina: dopo il
-         salvataggio si torna qui con l'ancora, e una riga verde a due schermate di distanza da
-         quello che si e' appena premuto e' una riga che nessuno collega. */-->
-    <p class="alert alert-success" th:if="${resultSaved != null
-            and resultOpen != null and resultOpen.toString() == event.id().toString()}"
-       th:text="#{result.saved}">Recorded.</p>
+    <!--/* Qui c'era una riga verde "Registrato." Non c'e' piu', e non e' una dimenticanza: il
+         modulo adesso si chiude dopo il salvataggio, quindi quella riga sarebbe dentro a un
+         riquadro chiuso - cioe' invisibile. La conferma e' il risultato scritto sulla riga della
+         gara, che e' la forma piu' breve di "e' andata bene": si vede il proprio tempo. */-->
 
     <form th:action="@{'/events/' + ${event.id()} + '/result'}" method="post"
           class="manual-entry-form" data-result-form>
@@ -387,7 +385,7 @@
         <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
         <input type="text" name="distanceKm" maxlength="7" inputmode="decimal"
                th:id="'res-km-' + ${event.id()}"
-               th:value="${result != null} ? ${result.distanceKm()} : null">
+               th:value="${result != null} ? ${result.distanceAsWritten()} : null">
 
         <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
         <input type="text" name="heartRate" maxlength="3" inputmode="numeric"
@@ -399,7 +397,7 @@
             <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
             <input type="text" name="elevation" maxlength="6" inputmode="numeric"
                    th:id="'res-up-' + ${event.id()}"
-                   th:value="${result != null} ? ${result.elevationMetres()} : null">
+                   th:value="${result != null} ? ${result.elevationAsWritten()} : null">
         </th:block>
 
         <div th:replace="~{fragments/your-take :: take(

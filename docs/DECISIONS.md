@@ -14840,3 +14840,30 @@ due moduli da compilare: il campo in cui si scrive il proprio tempo era al 62%, 
 disabilitato. Adesso si spegne il collegamento, che è quello che *racconta* la data; quello che
 serve a scriverci sopra resta acceso.
 
+### Tre difetti visti salvando una gara
+
+**`1E+1`.** *«Scrivo 10, quando salvo esce 1E+1, che cazzo è?»* È `BigDecimal`:
+`stripTrailingZeros()` su `10.00` dà una scala **negativa** — mantissa 1, esponente 1 — e
+`toString()` di una scala negativa è la notazione scientifica. Non è un caso limite: succede per
+ogni distanza tonda, cioè per 5, 10 e 20 km, che sono le gare che si corrono. `toPlainString()` è la
+risposta, e va messa **nel DTO e non nel template**: una conversione in una vista è una conversione
+che vive nella vista, e il prossimo posto che stampa quel numero ricasca nello stesso buco. Gli altri
+numeri di questo progetto lo fanno già così.
+
+**Il modulo che si riapriva su sé stesso.** Dopo il salvataggio si tornava con `?risultato=<id>`,
+che è il parametro con cui l'avviso in home **apre** il modulo: usato anche dopo, riapriva sui numeri
+appena scritti quello che era appena stato chiuso, e la conferma sembrava una domanda ripetuta. Ora
+si chiude, e la riga verde «Registrato.» è sparita con lui — non per dimenticanza: sarebbe dentro a
+un riquadro chiuso, cioè invisibile. La conferma è il risultato scritto sulla riga della gara, che è
+la forma più breve di «è andata bene»: si vede il proprio tempo. Il modulo si riapre solo quando il
+salvataggio **non** è passato, perché lì l'errore sta dentro.
+
+**Il titolo che si accendeva al tocco.** *«Toccando la disciplina cambia colore e prende accento,
+NO: nome disciplina sempre nero o bianco, icona va bene colorata.»* Il riassunto di una piega è
+accentato per regola, e la testata di queste carte se lo riprendeva indietro — ma solo la riga
+normale: restava `.card-fold > summary:hover`. **Su un telefono `:hover` non è un passaggio del
+mouse**, è uno stato che resta addosso dopo il tocco, quindi il titolo restava acceso finché non si
+toccava qualcos'altro. Misurato con il dito sopra: titolo `rgb(242,243,247)`, icona
+`rgb(255,0,159)` — che è la regola di questa applicazione, il colore sta sulla sagoma e non sulle
+parole.
+
