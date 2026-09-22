@@ -148,6 +148,29 @@ is not on this invoice.
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
+**`V95__the_indexes_that_were_missing.sql`** adds seven indexes and nothing else. No row changes,
+no column changes, every query that worked before works identically after, and `IF NOT EXISTS` makes
+it repeatable. **The one thing to watch is the lock.** `CREATE INDEX` — not `CONCURRENTLY`, because
+Flyway runs each migration in a transaction and `CONCURRENTLY` cannot — takes a lock that blocks
+*writes* to that table while the index is built. Reads are unaffected. On the seven tables it
+touches, at their current size, that is milliseconds and it happens once, at start-up, before the
+application accepts traffic. **It stops being milliseconds when those tables get large**, and the
+one to watch is `workout_exercise_notes`, which grows with every exercise of every gym session of
+every athlete: past a few million rows, an index build on it is minutes of blocked writes, not
+milliseconds. If a migration ever needs an index on a table that big, it goes in its own release
+window, or as a `CONCURRENTLY` statement run by hand outside Flyway and then declared to Flyway as
+applied.
+
+What the seven fix, if a slow page or a slow deletion ever needs explaining: one of them,
+`idx_chat_conversations_user`, is a read path — `chat_conversations` was the only table with a
+`user_id` and no index starting from it, so opening the chat read *every athlete's* conversations to
+find one athlete's latest. The other six are foreign key columns with no index, where the cost is
+paid on **deletion** rather than on reading: PostgreSQL indexes the referenced side, never the
+referencing side, so each deleted row triggered a full scan of the referencing table. Measured on a
+real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletions with a 500,000-row
+referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
+`EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
+
 **`V78__athlete_event_sport.sql`** adds a nullable `athlete_events.sport`. Nothing to do at deploy
 time. Null is a real value here and not a gap to backfill: only a race, a test and a return to
 training have a discipline — an operation does not, and "something else" cannot be known — and rows

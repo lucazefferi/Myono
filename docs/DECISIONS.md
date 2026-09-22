@@ -13976,3 +13976,90 @@ quando è preceduto dalla cifra di oggi, che quel margine ce l'ha già. Due marg
 stessa riga si dividono lo spazio, e la cifra finirebbe a metà strada invece che a destra — cioè un
 difetto nuovo al posto di quello tolto. Guardato in rendering nei tre casi: chiuso con la cifra,
 aperto con la cifra, e chiuso senza (chi non ha ancora mangiato niente).
+
+---
+
+## 2026-09-22 — Gli indici che mancavano, e la specie di difetto che nascondevano
+
+*«Fai uno scan delle query più pesanti, poi dimmi quali indici sono necessari.»* — e poi
+*«applicali su railway»*.
+
+Sono 37 repository, 324 query derivate e una trentina scritte a mano. La risposta corta è che quasi
+tutte stanno bene: l'appartenenza sta dentro alla query in tutta l'applicazione — `findByIdAndUserId`
+— e quasi ogni tabella ha già un indice che parte da `user_id`, scelto bene e spesso parziale. Le
+eccezioni sono sette, e sono di due specie sole.
+
+### La prima specie: una pagina che legge i dati di tutti per mostrarne uno
+
+`chat_conversations` era l'**unica** tabella con una colonna `user_id` e nessun indice che partisse
+da lì: la chiave primaria è l'id della conversazione, e non c'era altro. Le due letture che la chat
+fa a ogni apertura — *l'ultima conversazione di questo atleta* e *le sue ultime N* — leggevano
+quindi la tabella intera e poi ordinavano.
+
+È il difetto che fa più paura dei sette, e non per quanto costa oggi: per **come cresce**. Non con la
+storia di chi sta leggendo — quella è la crescita che ci si aspetta e che si misura — ma con il
+numero di iscritti. Un atleta che apre la chat paga le conversazioni di tutti gli altri, e finché gli
+altri sono pochi non si vede niente di niente.
+
+### La seconda specie: sei chiavi esterne senza indice
+
+PostgreSQL indicizza da solo il lato **referenziato**, mai quello che referenzia. Quindi quando la
+riga puntata viene cancellata, il controllo di integrità deve cercare chi la puntava, e senza indice
+quella ricerca legge la tabella intera — di tutti gli atleti — **una volta per ogni riga cancellata**.
+
+Non si incontra mai provando, perché in prova si cancella una riga per volta da tabelle che ne hanno
+tre. I due casi veri qui sono:
+
+- **disconnettere Strava**, che cancella in un colpo solo l'intero storico importato di un atleta:
+  centinaia di righe, cioè centinaia di scansioni di `planned_sessions` e altrettante di
+  `import_jobs`;
+- **cancellare una scheda**, che è un bottone normale e non un'amministrazione. Cancella in cascata i
+  suoi quaranta esercizi, e ognuno di quei quaranta faceva partire una scansione di
+  `workout_exercise_notes` — una delle tabelle che crescono senza limite, una riga per esercizio di
+  ogni seduta di palestra di ogni atleta. Quaranta scansioni di una tabella grande, per un bottone.
+
+Tutti e sei gli indici sono parziali (`WHERE ... IS NOT NULL`): la colonna è nullable in tutti e sei
+e quasi sempre nulla, e le righe nulle al controllo di integrità non servono mai. 240 kB contro 3,5
+MB, a parità di piano.
+
+### Misurati, non dedotti
+
+Su un PostgreSQL 16 vero, prima di scrivere la migrazione, perché *«questo indice servirà»* è una
+credenza finché non la si è vista:
+
+| | senza indice | con indice |
+| --- | --- | --- |
+| l'ultima conversazione di un atleta, su 200.000 conversazioni | 19,8 ms (200.000 righe lette per restituirne una) | 0,040 ms |
+| venti cancellazioni, tabella referenziante da 500.000 righe | 566 ms | 1,5 ms |
+
+E con `EXPLAIN`, la cosa che non si vede sbagliata: che l'indice **parziale** venga davvero usato dal
+controllo di integrità. `fk = $1` implica `fk IS NOT NULL` e PostgreSQL lo dimostra — ma se non lo
+facesse, l'indice ci sarebbe, la query funzionerebbe, e la migrazione non avrebbe fatto niente senza
+che niente diventasse rosso.
+
+### La prova, che è la metà che vale
+
+`EveryForeignKeyIsIndexedTest` rilegge le migrazioni nell'ordine in cui Flyway le applica — tenendo
+conto di ciò che viene tolto per strada, perché una tabella cancellata nella V11 non deve essere
+ancora lì a chiedere un indice — e chiede due cose: che ogni chiave esterna apra un indice, e che
+ogni tabella con `user_id` ne abbia uno che parte da `user_id`. È una scansione del testo, cioè lo
+strumento giusto per un fatto sul sorgente e per niente altro.
+
+Ha già fatto il suo lavoro una volta prima di essere finita: scrivendo la migrazione avevo lasciato
+fuori `macro_cycles.event_id`, e l'ha nominata. Ed è stata vista fallire in tutti e due i sensi,
+togliendo gli indici e rimettendoli.
+
+### Cosa è deliberatamente **non** fatto
+
+Il lavoro notturno chiede *«chi si è allenato da...»* su quattro tabelle filtrando **solo per data**,
+senza `user_id`: quegli indici `(user_id, data)` non lo possono servire, e sono quattro scansioni
+complete. Restano. Sono quattro scansioni una volta per notte alle tre del mattino, contro quattro
+indici in più da mantenere a ogni singola scrittura di attività, peso, check-up e pasto — e quella
+query legge comunque una frazione grossa delle righe recenti, che è il caso in cui una scansione è la
+scelta giusta e non il ripiego. Si rivede quando quelle tabelle passano il milione di righe, non
+prima. Scritto qui perché la prossima persona che fa questo giro le trovi già guardate.
+
+E la migrazione **non** usa `CREATE INDEX CONCURRENTLY`: Flyway esegue ogni migrazione dentro a una
+transazione, e `CONCURRENTLY` non ci può stare. Il prezzo è il lock in scrittura durante la
+costruzione, che su queste tabelle a oggi è millisecondi — e in `DEPLOYMENT.md` c'è scritto quando
+smetterà di esserlo.

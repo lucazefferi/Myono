@@ -150,6 +150,15 @@ after a year.
 - **Give the database the work.** Counting, summing, ordering and slicing belong in SQL with an
   index behind them, not in a stream over everything the table holds. Anything that grows without
   bound — sessions, activities, chat messages — is read with a limit or a window, never whole.
+- **A foreign key is not an index, and the bill arrives on deletion.** PostgreSQL indexes the
+  side that is *referenced*, never the side that *references*. So a column with `REFERENCES` and no
+  index of its own means that deleting the row it points at scans that whole table — every
+  athlete's rows — **once per deleted row**. It never shows up in testing, where one row is deleted
+  from a table holding three; it arrives whole the day there is enough data. Six of them were found
+  at once, and the worst was indirect: deleting one plan cascades to its forty exercises, and each
+  of the forty scanned `workout_exercise_notes`. `EveryForeignKeyIsIndexedTest` reads the
+  migrations and refuses the next one — it also refuses a table with a `user_id` and no index
+  starting from `user_id`, which `chat_conversations` was.
 - **Cache only what is cheap to lose.** `CacheConfig` is the pattern: recomputable results, never
   entities, and **every cache declares both a maximum size and an expiry**, because an unbounded
   in-memory cache is a slow memory leak that grows with the number of athletes. And a cache key
