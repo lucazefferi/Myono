@@ -58,6 +58,65 @@ public final class RestingMetabolism {
         return daily == null ? null : daily / MINUTES_PER_DAY;
     }
 
+    /*
+     * ---------- la base del giorno, e le calorie di un allenamento in due unita' ----------
+     *
+     * "Non conviene sommare anche noi il basale, per avere lo standard di cio' che fanno gli altri?
+     * Nel monitor nutrizionale si tiene presente?" - con il riepilogo di Garmin del 22 settembre:
+     * 302 attive + 2187 a riposo = 2489 totali, e la seduta di pesi a 364 "calorie totali".
+     *
+     * Garmin tiene due numeri e li somma: il RIPOSO, una base fissa che e' il metabolismo a riposo
+     * per la vita di tutti i giorni (le sue 2187 sono Mifflin per 1,2 circa), e le calorie ATTIVE,
+     * quelle in piu' che costa muoversi. Il totale di un allenamento e' le sue attive piu' il riposo
+     * dei suoi minuti. Qui si fa lo stesso, in un posto solo:
+     *
+     *  - il RIPOSO di un minuto e' Mifflin per 1,2 diviso i minuti del giorno: la base di Garmin, e
+     *    il ponte fra le due unita' qui sotto. L'obiettivo del monitor NON e' questo: resta Mifflin
+     *    per il fattore delle sedute settimanali dichiarate, deciso cosi' - "fattore di attivita' in
+     *    base a quanti allenamenti settimanali ha dichiarato l'utente" (vedi NutritionTargets);
+     *  - le calorie di un allenamento si SALVANO TOTALI, come le da' un orologio, e si mostrano
+     *    totali sulla carta: cosi' si confrontano con Garmin senza fare conti;
+     *  - il monitor ne usa le ATTIVE: il totale meno il riposo dei minuti dell'allenamento. Il riposo
+     *    e' gia' nell'obiettivo, e sommarlo di nuovo vorrebbe dire contarlo due volte - quello che
+     *    succedeva con le 364 di Garmin, che entravano nel monitor intere.
+     */
+
+    /** Il riposo della vita di tutti i giorni, come multiplo del metabolismo a riposo: quello di Garmin. */
+    public static final double DAILY_LIFE_FACTOR = 1.2;
+
+    /** Il riposo al minuto: quello che costa un minuto di un allenamento anche da fermi. */
+    public static Double baseKcalPerMinute(AthleteProfile profile) {
+        Double resting = kcalPerDay(profile);
+        return resting == null ? null : resting * DAILY_LIFE_FACTOR / MINUTES_PER_DAY;
+    }
+
+    /**
+     * Da calorie attive a totali: le attive piu' la base per la durata. Le attive da sole quando la
+     * base non si puo' calcolare o la durata non c'e'.
+     */
+    public static Integer totalKcal(Integer activeKcal, Integer durationSeconds,
+            AthleteProfile profile) {
+        Double perMinute = baseKcalPerMinute(profile);
+        if (activeKcal == null || perMinute == null || durationSeconds == null || durationSeconds <= 0) {
+            return activeKcal;
+        }
+        return (int) Math.round(activeKcal + perMinute * durationSeconds / 60.0);
+    }
+
+    /**
+     * Da calorie totali ad attive: il totale meno la base per la durata, mai sotto zero. Il totale
+     * da solo quando la base non si puo' calcolare o la durata non c'e' - meglio un numero un po'
+     * alto che un allenamento che non costa niente.
+     */
+    public static Integer activeKcal(Integer totalKcal, Integer durationSeconds,
+            AthleteProfile profile) {
+        Double perMinute = baseKcalPerMinute(profile);
+        if (totalKcal == null || perMinute == null || durationSeconds == null || durationSeconds <= 0) {
+            return totalKcal;
+        }
+        return (int) Math.max(0, Math.round(totalKcal - perMinute * durationSeconds / 60.0));
+    }
+
     /**
      * The Mifflin-St Jeor constant: +5 for a man, −161 for a woman.
      *

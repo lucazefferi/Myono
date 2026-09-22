@@ -16,8 +16,9 @@ package app.hybrx.dto;
  * number beside what somebody has eaten and invites them to eat against it.
  *
  * <p>So the figure is what the workouts cost, which is the one part we can honestly account for:
- * measured where the device reported it, estimated from MET, duration and body weight where it did
- * not. Zero before the first session of the day is a true statement, and it moves the moment one
+ * measured where the device reported it, estimated where it did not — and <b>the active part only</b>:
+ * a workout's stored calories are a total, the way a watch reports them, and the resting cost of its
+ * minutes is taken off, because the target this is subtracted against already contains resting. Zero before the first session of the day is a true statement, and it moves the moment one
  * lands — which is exactly what the athlete expected the tile to do.
  *
  * @param trainedKcal     what today's workouts cost, summed since the athlete's local midnight

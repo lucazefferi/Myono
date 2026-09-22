@@ -69,18 +69,30 @@ public class DailyEnergyService {
         int trainedKcal = 0;
         boolean anyMeasured = false;
         boolean anyGuessedByUs = false;
+        //
+        // ATTIVE, e non totali. Le calorie di un allenamento sono salvate totali, come le da' un
+        // orologio (le 364 "calorie totali" di Garmin per una seduta di pesi), e il totale contiene
+        // il riposo dei suoi minuti - che l'obiettivo del monitor conta gia'. Qui entra solo quello
+        // che l'allenamento e' costato in piu' (RestingMetabolism.activeKcal).
+        //
+        // E la stima salvata di una seduta fatta nell'app si usa: veniva ignorata e ricalcolata a
+        // MET per minuti, quindi le calorie dal lavoro fatto non arrivavano mai fin qui.
         for (var workout : activities.energySince(userId, midnight)) {
+            Integer total;
             if (workout.isMeasured()) {
-                trainedKcal += workout.providerKcal();
+                total = workout.providerKcal();
                 anyMeasured = true;
-                continue;
+            } else {
+                total = workout.providerKcal() != null ? workout.providerKcal()
+                        : estimate.estimateKcal(workout.sport(), workout.durationSeconds(),
+                                profile == null ? null : profile.weightKg());
+                if (total != null) {
+                    anyGuessedByUs = true;
+                }
             }
-            Integer ours = estimate.estimateKcal(
-                    workout.sport(), workout.durationSeconds(),
-                    profile == null ? null : profile.weightKg());
-            if (ours != null) {
-                trainedKcal += ours;
-                anyGuessedByUs = true;
+            Integer active = RestingMetabolism.activeKcal(total, workout.durationSeconds(), profile);
+            if (active != null) {
+                trainedKcal += active;
             }
         }
 

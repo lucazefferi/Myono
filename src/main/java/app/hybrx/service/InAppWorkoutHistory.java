@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.dto.AthleteProfile;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
@@ -70,11 +71,15 @@ public class InAppWorkoutHistory {
         if (durationSeconds > 0) {
             activity.setDurationSeconds(durationSeconds);
             // Dal lavoro fatto e non dai minuti d'orologio: serie spuntate, carichi, e il battito
-            // stimato, perche' una seduta fatta qui non ne ha uno misurato. Se poi arriva lo stesso
-            // allenamento da un orologio con le sue calorie, quelle prendono il posto di queste
-            // (DuplicateWorkoutMerge): misurato batte stimato.
-            activity.setCalories(energy.estimateGymKcal(session, durationSeconds, null,
-                    athleteOf(userId, session)));
+            // stimato, perche' una seduta fatta qui non ne ha uno misurato. La stima e' in calorie
+            // attive; si salva TOTALE, attive piu' il riposo dei suoi minuti, come le salva un
+            // orologio - una colonna sola con un significato solo (RestingMetabolism). Se poi arriva
+            // lo stesso allenamento da un orologio con le sue calorie, quelle prendono il posto di
+            // queste (DuplicateWorkoutMerge): misurato batte stimato.
+            AthleteProfile profile = profileOf(userId);
+            Integer active = energy.estimateGymKcal(session, durationSeconds, null,
+                    athleteOf(profile, session));
+            activity.setCalories(RestingMetabolism.totalKcal(active, durationSeconds, profile));
         }
 
         activities.save(activity);
@@ -109,15 +114,22 @@ public class InAppWorkoutHistory {
     }
 
     /** Peso, eta', sesso e massimo: quello che la stima usa, e nient'altro del profilo. */
-    private WorkoutEnergyEstimate.Athlete athleteOf(UUID userId, WorkoutSession session) {
+    private static WorkoutEnergyEstimate.Athlete athleteOf(AthleteProfile profile,
+            WorkoutSession session) {
+        if (profile == null) {
+            return null;
+        }
+        Integer age = profile.birthDate() == null ? null
+                : java.time.Period.between(profile.birthDate(),
+                        session.getStartedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate())
+                        .getYears();
+        return new WorkoutEnergyEstimate.Athlete(profile.weightKg(), age, profile.sex(),
+                profile.effectiveMaxHr());
+    }
+
+    private AthleteProfile profileOf(UUID userId) {
         try {
-            app.hybrx.dto.AthleteProfile profile = users.getProfile(userId);
-            Integer age = profile.birthDate() == null ? null
-                    : java.time.Period.between(profile.birthDate(),
-                            session.getStartedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate())
-                            .getYears();
-            return new WorkoutEnergyEstimate.Athlete(profile.weightKg(), age, profile.sex(),
-                    profile.effectiveMaxHr());
+            return users.getProfile(userId);
         } catch (RuntimeException e) {
             // A missing profile is not a reason to lose the workout. Without a weight there is no
             // calorie estimate, which is the honest outcome anyway.

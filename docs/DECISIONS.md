@@ -16025,3 +16025,48 @@ calorie (il riassunto di Strava), la stima resta quella fatta col battito stimat
 battito vero è ancora da fare. Gli altri sport sono ancora MET lordo per minuti: la stessa questione
 del riposo contato due volte, non toccata qui.
 
+## 2026-09-23 — Calorie totali sulla carta, attive nel monitor: lo standard di Garmin
+
+*«Non conviene sommare anche noi il basale per avere lo standard di ciò che fanno gli altri? Nel
+monitor nutrizionale si tiene presente, e si comunica?»* — con il riepilogo di Garmin del 22
+settembre (302 attive + 2187 a riposo = 2489 totali) e la seduta di pesi a **364 «calorie
+totali»**, 83 bpm di media, 1:39:56.
+
+**Il confronto era fra due unità diverse.** Garmin dà le calorie di un allenamento *totali*:
+quelle attive più il riposo dei suoi minuti. La stima nuova della palestra (voce precedente) dava
+le *attive*. 364 − 152 di riposo = ~212 attive per Garmin, contro le nostre 232: la stima andava
+bene, e il 45% del massimo era il battito vero di quella sera.
+
+**Il monitor aveva due difetti, e nessuno dei due si vedeva.** Le calorie di un orologio entravano
+intere, riposo compreso, mentre l'obiettivo del monitor contiene già il riposo: per quella seduta
+circa 150 kcal contate due volte. E la stima salvata di una seduta fatta nell'app non veniva usata
+affatto: `DailyEnergyService` la trattava come «non misurata» e la ricalcolava a MET 3,5 per
+minuti, quindi la stima dal lavoro fatto non arrivava mai al monitor.
+
+**Adesso le unità sono due, e hanno un posto ciascuna** (`RestingMetabolism`):
+
+- **il riposo di un minuto** è Mifflin-St Jeor × 1,2 / 1440, cioè il «riposo» di Garmin;
+- le calorie di un allenamento **si salvano totali** — quelle di un orologio così come arrivano, la
+  stima dell'app più il riposo dei suoi minuti — e **la carta le mostra totali**, con l'etichetta
+  «Calorie totali», così si confrontano con Garmin senza fare conti;
+- **il monitor ne toglie dal mangiato le attive**: il totale meno il riposo dei minuti. L'etichetta
+  è «Allenamento (attive)», e un paragrafo nel «?» spiega che un orologio mostra di solito i totali e
+  che qui il riposo non si conta due volte.
+
+Una colonna sola con un significato solo: le righe vecchie (MET lordo, e quelle degli orologi) sono
+già totali, quindi si convertono con la stessa regola. Fanno eccezione le poche sedute registrate fra
+il commit precedente e questo, salvate attive: verranno contate un po' basse.
+
+**L'obiettivo resta il metabolismo a riposo × il fattore delle sedute settimanali dichiarate.** Era
+stato proposto ×1,2 per tutti più gli allenamenti veri giorno per giorno, come fa Garmin, perché il
+fattore dichiarato (per «attivo», 3–5 allenamenti, ×1,55) contiene già un allenamento medio e il
+monitor toglie anche quello di oggi. È stato deciso diversamente: *«fattore di attività in base a
+quanti allenamenti settimanali ha dichiarato l'utente»*. Resta scritto qui perché è il punto su cui
+tornare se il monitor sembrerà generoso nei giorni di allenamento.
+
+**Verificato sulla seduta del 22 settembre con il profilo dell'atleta** (36 anni, 82 kg, 180 cm,
+massimo 186, attivo): stima dell'app **240 attive, 362 totali** — Garmin **364 totali**; nel monitor
+la seduta dell'app vale 240 e quella di Garmin 217, invece di 364. `DailyEnergyServiceTest` tiene la
+regola «totale meno il riposo dei suoi minuti» calcolando il riposo dallo stesso profilo invece di
+scriverlo, perché l'età del profilo di prova cambia con il calendario.
+

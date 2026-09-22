@@ -532,6 +532,14 @@ informativo senza vendor lock-in.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
+- **[v3.15] (2026-09-23) Le calorie di un allenamento hanno due unità, come su Garmin.** Si salvano e
+  si mostrano sulla carta **totali** (attive + il riposo dei loro minuti, riposo = Mifflin-St Jeor
+  × 1,2), e il monitor nutrizionale ne toglie dal mangiato solo le **attive** (il totale meno quel
+  riposo), perché l'obiettivo contiene già il riposo. L'obiettivo resta il metabolismo a riposo ×
+  il fattore delle sedute settimanali dichiarate. Il riquadro si chiama «Calorie totali», la riga
+  del monitor «Allenamento (attive)», e il «?» del monitor spiega la differenza.
+  > **[v3.15]** prima le calorie di un orologio entravano nel monitor intere, riposo compreso, e la
+  > stima di una seduta fatta nell'app veniva ignorata e ricalcolata a MET per minuti.
 - **[v3.13] (2026-09-23) La carta dell'ultima seduta di palestra ha sempre quattro riquadri, fissi:**
   durata in alto a sinistra, calorie in alto a destra, tonnellaggio in basso a sinistra, qualità in
   basso a destra. Un valore che manca non toglie il riquadro: scrive cosa manca («Non stimate»,

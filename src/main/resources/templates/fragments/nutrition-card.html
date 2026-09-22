@@ -108,10 +108,15 @@
                         ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
-            <!--/* Four paragraphs rather than one: this now explains a day that does not start at
-                 midnight, advice that arrives on its own, a button that costs something, and when
-                 nothing is charged. One block of prose covering all four is a block nobody reads. */-->
+            <!--/* Short paragraphs rather than one: this explains what the target is and what is taken
+                 off it, a day that does not start at midnight, advice that arrives on its own, and a
+                 button that costs something. One block of prose covering all of it is a block
+                 nobody reads. */-->
             <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
+            <!--/* Cosa e' l'obiettivo e cosa si toglie, perche' due numeri che si chiamano "calorie"
+                 - le totali di un orologio e le attive qui - si confrontano solo se qualcuno dice
+                 quale e' quale. */-->
+            <p class="explain-body" th:text="#{explain.nutrition.energy}">Target and training.</p>
             <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 03:00 to 03:00.</p>
             <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
             <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>

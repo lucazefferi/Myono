@@ -35,6 +35,12 @@ import app.hybrx.repository.ActivityQueryRepository.TrainedEnergy;
  * <p>A run that happened did not cost zero calories. What follows is the rule that replaced it: use
  * the provider's figure wherever there is one, estimate the rest from the sport and the athlete's
  * weight, and never call a part-estimated total measured.
+ *
+ * <p><b>And count the active part only.</b> A workout's calories are stored as a total, the way a
+ * watch gives them — Garmin's 364 "calorie totali" for a gym session — and a total contains the
+ * resting cost of those minutes, which the nutrition target already holds. So the tile takes the
+ * resting cost of the workout's own minutes off each figure: {@link #RESTING_HOUR}, computed from
+ * the same profile rather than typed, because the profile's age moves with the calendar.
  */
 class DailyEnergyServiceTest {
 
@@ -53,6 +59,13 @@ class DailyEnergyServiceTest {
             new BigDecimal("80"), new BigDecimal("180"), null,
             null, null, null, null, null, null, null, null, null, null, false);
 
+    /** The resting cost of an hour for {@link #PROFILE}: Mifflin × 1.2, by the minute, × 60. */
+    private static final double RESTING_HOUR = RestingMetabolism.baseKcalPerMinute(PROFILE) * 60;
+
+    private static int active(int total) {
+        return (int) Math.max(0, Math.round(total - RESTING_HOUR));
+    }
+
     @BeforeEach
     void setUp() {
         activities = mock(ActivityQueryRepository.class);
@@ -63,13 +76,13 @@ class DailyEnergyServiceTest {
     }
 
     @Test
-    @DisplayName("a workout the provider priced is counted at the provider's figure")
+    @DisplayName("a workout the provider priced is counted from the provider's figure, active part")
     void aMeasuredWorkoutIsUsedAsIs() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
-        assertThat(energy.trainedKcal()).isEqualTo(700);
+        assertThat(energy.trainedKcal()).isEqualTo(active(700));
         assertThat(energy.isApproximate()).isFalse();
     }
 
@@ -80,8 +93,8 @@ class DailyEnergyServiceTest {
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
-        // 8.3 MET x 3.5 x 80 kg / 200 = 11.62 kcal/min, one hour.
-        assertThat(energy.trainedKcal()).isEqualTo(697);
+        // 8.3 MET x 3.5 x 80 kg / 200 = 11.62 kcal/min, one hour: 697 in total, then the active part.
+        assertThat(energy.trainedKcal()).isEqualTo(active(697));
     }
 
     @Test
@@ -100,8 +113,9 @@ class DailyEnergyServiceTest {
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
-        // 500 measured on the bike, plus 3.5 MET x 3.5 x 80 / 200 x 60 minutes in the gym.
-        assertThat(energy.trainedKcal()).isEqualTo(500 + 294);
+        // 500 measured on the bike, plus 3.5 MET x 3.5 x 80 / 200 x 60 minutes in the gym, each
+        // without the resting cost of its hour.
+        assertThat(energy.trainedKcal()).isEqualTo(active(500) + active(294));
         assertThat(energy.isApproximate())
                 .as("half of this total is our own guess and the athlete eats against it")
                 .isTrue();
@@ -146,18 +160,20 @@ class DailyEnergyServiceTest {
     }
 
     @Test
-    @DisplayName("resting metabolism is not in the figure at all")
+    @DisplayName("the resting cost of the workout's minutes is not counted twice")
     void restingMetabolismIsNotIncluded() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA));
 
         // The tile read 1789 for days on end, and the reason was that 1789 was Mifflin-St Jeor over
-        // this athlete's weight, height, age and sex - a constant. It was also wrong for them:
-        // their own watch puts their basal at 2200-2300, a quarter higher, which is what a formula
-        // that cannot see body composition does. Real daily expenditure needs everything they do
-        // away from training too, and none of that is visible here.
-        assertThat(service.today(ATHLETE, PROFILE, true).trainedKcal())
-                .as("training only: nothing resting, nothing from daily life")
-                .isEqualTo(700);
+        // this athlete's weight, height, age and sex - a constant. It is training only since then;
+        // and "training" means what it cost on top of standing still, because the target the card
+        // measures against already contains resting. A watch's total does not: Garmin's 364 for a
+        // gym session held about 150 of resting.
+        int tile = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        assertThat(tile)
+                .as("training only, and only the active part of it")
+                .isEqualTo(active(700))
+                .isLessThan(700);
     }
 
     /**
@@ -173,10 +189,24 @@ class DailyEnergyServiceTest {
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, false);
 
-        assertThat(energy.trainedKcal()).isEqualTo(294);
+        assertThat(energy.trainedKcal()).isEqualTo(active(294));
         assertThat(energy.isApproximate())
                 .as("the tracker wrote that number from this same equation")
                 .isTrue();
+    }
+
+    /**
+     * The figure a session tracked here stored is the one that counts. It was ignored and priced
+     * again at MET × minutes, so the estimate from the sets actually done never reached the tile.
+     */
+    @Test
+    @DisplayName("una seduta fatta qui conta con la stima salvata, non con i minuti")
+    void anInAppWorkoutUsesItsStoredEstimate() {
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, 450, "IN_APP"));
+
+        assertThat(service.today(ATHLETE, PROFILE, false).trainedKcal())
+                .as("450 salvate, non 294 ricalcolate a MET per un'ora")
+                .isEqualTo(active(450));
     }
 
     private void given(TrainedEnergy... rows) {

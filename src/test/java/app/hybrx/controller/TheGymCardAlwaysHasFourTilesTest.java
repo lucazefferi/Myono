@@ -55,7 +55,7 @@ class TheGymCardAlwaysHasFourTilesTest {
         String html = render(new LastSessionCard(gym(4980, 520), null,
                 WorkoutRating.of(WorkoutEffectiveness.GOOD), 7082));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie", "Tonnellaggio",
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
                 "Qualità allenamento");
         assertThat(html).contains("1h 23min").contains("520 kcal").contains("7.082 kg")
                 .contains("BUONA")
@@ -68,7 +68,7 @@ class TheGymCardAlwaysHasFourTilesTest {
     void anEmptySession() {
         String html = render(new LastSessionCard(gym(null, null), null, WorkoutRating.none(), null));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie", "Tonnellaggio",
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
                 "Qualità allenamento");
         assertThat(html).contains("Non registrata").contains("Non stimate")
                 .contains("Non registrato").contains("Dopo qualche seduta");
@@ -80,7 +80,7 @@ class TheGymCardAlwaysHasFourTilesTest {
         String html = render(new LastSessionCard(gym(600, 60), null,
                 WorkoutRating.worthAsking(), 0));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie", "Tonnellaggio",
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
                 "Qualità allenamento");
         assertThat(html).contains("Corpo libero").doesNotContain("0 kg")
                 .as("un voto che sta per arrivare non si somma al riquadro di attesa")
