@@ -15242,30 +15242,43 @@ button.session-share {
    In un contenitore e non piazzati uno per uno: sono due, e due elementi posizionati in assoluto
    sullo stesso angolo finirebbero uno sopra l'altro. E FUORI dal riassunto della riga: un
    collegamento e un bottone dentro a un <summary> sono due comandi nello stesso punto. */
+/* La X, accanto alla penna e fuori dal riassunto della riga.
+
+   LARGHEZZA FISSA, come tutto quello che sta a destra del nome: su una riga il comando c'e' e su
+   un'altra no, e due larghezze diverse vogliono dire il numero di QUELLA riga fuori dalla colonna
+   di tutte le altre. E' lo stesso difetto che e' gia' tornato tre volte da tre porte diverse, e
+   ogni volta si misura: 317/287/287 quando la colonna era `auto`. */
 .record-tools {
-  /* Larghezza fissa e non "quanto serve": su una riga la X c'e' e su un'altra no, e due larghezze
-     diverse vogliono dire due riassunti di larghezza diversa, cioe' il numero di QUELLA riga fuori
-     dalla colonna di tutte le altre. Misurato quando era `auto`: 317, 287, 287. Sessanta pixel sono
-     i due comandi; dove ce n'e' uno solo, l'altro e' spazio riservato. */
-  flex: 0 0 60px;
+  flex: 0 0 34px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0;
 }
 .record-drop { flex: 0 0 auto; }
 /* Il modulo che corregge, a tutta riga sotto a quella di cui parla. */
 .record-edit-open { flex: 1 0 100%; margin: 4px 0 8px; }
 /* Un bersaglio comodo ma non alto quanto un comando isolato: qui i due stanno in fila dentro a una
    riga di elenco, e 44 pixel per due farebbero righe alte il doppio del loro contenuto. */
+/* Piu' grandi di prima: "penna falla piu' grande e affiancala a una X". A quindici pixel erano due
+   segni che si indovinavano; a venti si vedono. Il bersaglio resta comodo senza alzare la riga. */
 .record .orb-x {
-  width: 30px;
-  height: 26px;
-  min-width: 30px;
-  min-height: 26px;
-  flex: 0 0 30px;
+  width: 34px;
+  height: 30px;
+  min-width: 34px;
+  min-height: 30px;
+  flex: 0 0 34px;
 }
-.record .orb-x .ico { width: 15px; height: 15px; }
+.record .orb-x .ico { width: 20px; height: 20px; }
+/* La penna sta DENTRO al riassunto - e' un segno, non un comando: il comando e' la riga intera - e
+   ha una larghezza sua per la stessa ragione di tutte le altre colonne. */
+.record-pencil {
+  flex: 0 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-text);
+}
+.record-pencil .ico { width: 20px; height: 20px; }
 
 /* ---------- la carta di un'area, chiusa ----------
 

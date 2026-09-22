@@ -172,29 +172,37 @@
                                     th:text="#{records.edit.submit}">Save it</button>
                         </form>
 
-                        <!--/* «Elimina record», su ogni riga. ACCANTO al modulo e mai dentro: un
-                             <form> dentro a un <form> il browser lo butta via, e quello che viene
-                             dopo finisce attaccato a cio' che resta. Chiede prima, come ogni
-                             comando che cancella. */-->
-                        <form class="record-erase" method="post"
-                              th:action="@{/storico/record/elimina}">
-                            <input type="hidden" name="recordId"
-                                   th:if="${row.hasMine()}" th:value="${row.mine().id()}">
-                            <input type="hidden" name="area" th:value="${area.id()}">
-                            <input type="hidden" name="label" th:value="${row.name()}">
-                            <!--/* Il nome nella domanda e' quello che si legge sulla riga: la
-                                 distanza tradotta dove c'e' una chiave, il nome scritto dove no.
-                                 Risolto con th:with, perche' un #{...} dentro agli argomenti di un
-                                 altro #{...} non e' un'espressione valida e tronca la pagina con
-                                 stato 200 - la prima trappola scritta in CLAUDE.md. */-->
-                            <th:block th:with="visto=${row.labelKey() != null}
-                                               ? #{${row.labelKey()}} : ${row.label()}">
-                                <button class="btn btn-quiet btn-small" type="submit"
-                                        th:attr="data-confirm=#{records.drop.confirm(${visto})}"
-                                        th:text="#{records.drop}">Remove this record</button>
-                            </th:block>
-                        </form>
                     </details>
+
+                    <!--/*
+                      LA X ACCANTO ALLA PENNA, e fuori dal riassunto della riga: un bottone dentro a
+                      un <summary> sono due comandi nello stesso punto, e il riassunto e' gia' il
+                      comando che apre. Cosi' invece si toccano separatamente e si vedono insieme.
+
+                      Un solo indirizzo per i due casi, perche' il gesto e' uno solo: dove c'e' una
+                      riga scritta a mano la cancella, dove il numero e' calcolato registra che non
+                      va contato - non c'e' nessuna riga da cancellare, e cancellare la seduta
+                      vorrebbe dire buttare l'allenamento per togliere un numero sbagliato.
+                    */-->
+                    <form class="record-tools record-erase" method="post"
+                          th:action="@{/storico/record/elimina}">
+                        <input type="hidden" name="recordId"
+                               th:if="${row.hasMine()}" th:value="${row.mine().id()}">
+                        <input type="hidden" name="area" th:value="${area.id()}">
+                        <input type="hidden" name="label" th:value="${row.name()}">
+                        <!--/* Il nome nella domanda e' quello che si legge sulla riga. Risolto con
+                             th:with, perche' un #{...} dentro agli argomenti di un altro #{...} non
+                             e' un'espressione valida e tronca la pagina con stato 200 - la prima
+                             trappola scritta in CLAUDE.md. */-->
+                        <th:block th:with="visto=${row.labelKey() != null}
+                                           ? #{${row.labelKey()}} : ${row.label()}">
+                            <button class="orb-x" type="submit"
+                                    th:attr="data-confirm=#{records.drop.confirm(${visto})},
+                                             aria-label=#{records.drop}">
+                                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                            </button>
+                        </th:block>
+                    </form>
                 </li>
             </ul>
         </details>

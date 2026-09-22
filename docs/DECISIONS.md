@@ -14899,11 +14899,18 @@ al ricaricamento **tutte le carte si richiudevano**. A schermo non cambiava nien
 lo si trovava, quel modulo si apriva sempre sulla prima distanza — <i>«deve aprire il form coi dati
 attualmente presenti su quel record»</i>.
 
-Adesso ogni riga è un `<details>` e si porta dentro tutto: quando è stata registrata, il modulo con
-i **suoi** dati, e «elimina record». Niente ricaricamento, niente carte che si richiudono, niente
-modulo da cercare. La penna è dentro al riassunto come **segno**, non come comando: un collegamento
-o un bottone dentro a un `<summary>` sono due comandi nello stesso punto, e il bersaglio è la riga
+Adesso ogni riga è un `<details>` e si porta dentro il modulo con i **suoi** dati, più la riga che
+dice quando è stata registrata. Niente ricaricamento, niente carte che si richiudono, niente modulo
+da cercare. La penna è dentro al riassunto come **segno**, non come comando: un collegamento o un
+bottone dentro a un `<summary>` sono due comandi nello stesso punto, e il bersaglio è la riga
 intera — che su un telefono è anche molto più comodo di un'icona da quindici pixel.
+
+> **Corretto lo stesso giorno, guardandolo:** «elimina record» era un bottone dentro al modulo,
+> sotto «salva le modifiche». È tornato a essere una **X accanto alla penna**, sulla riga — *«penna
+> falla più grande e affiancala a una X»* — e tutte e due sono cresciute da quindici a venti pixel,
+> che è la differenza fra due segni che si indovinano e due segni che si vedono. Quello che non
+> cambia è cosa fa la X, ed è la parte che conta: un indirizzo solo per i due casi, perché il gesto
+> è uno solo.
 
 ### «Elimina record» su ogni riga, anche su quelle che non esistono
 
