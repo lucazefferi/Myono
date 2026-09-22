@@ -684,11 +684,52 @@ e quando si decide che serve un motivo in più per aprire l'applicazione un gior
 
 ---
 
-## 12. Promemoria — tutto quello che resta, in una tabella
+## 12. Il paragone sotto al tonnellaggio
+
+**Stato:** chiesto il 22/09, con la direzione tecnica già decisa. Non avviato.
+
+**Perché.** *«7.082 kg» non dice niente a nessuno finché non gli si mette accanto una cosa che si
+può immaginare.* Chiesto così: *«un piccolo commento sotto — "un piccolo aereo", "l'equivalente di
+un elefante adulto", cazzate del genere, anche divertenti»*. È la riga che fa venire voglia di
+mandare la cartolina a qualcuno, che è esattamente il motivo per cui la cartolina esiste.
+
+**La decisione tecnica è già presa, e va tenuta:** *«non farei fare ad AI, farei un set enorme
+predefinito — 500 frasi — in base al tonnellaggio ne pesca una. È un'interazione inutile.»* Ed è
+giusto per tre ragioni che vale la pena scrivere: una chiamata al modello per una battuta è una
+chiamata per atleta per allenamento su una cosa che non ha bisogno di sapere niente; una frase
+generata può uscire sbagliata o fuori tono proprio sulla schermata che l'atleta sta per pubblicare;
+e un elenco scritto una volta si legge, si corregge e si traduce, mentre una generata no.
+
+**Le cose da decidere prima.**
+
+- **La scelta deve essere stabile.** Lo stesso allenamento deve dare sempre la stessa frase: una
+  battuta che cambia riaprendo la carta si legge come un difetto. L'indice si prende dalla fascia di
+  tonnellaggio più un seme fisso dell'allenamento (il suo id), mai dal momento in cui si guarda.
+- **I paragoni devono essere veri.** Un elefante adulto sta sulle cinque o sei tonnellate, un
+  piccolo aereo sulle due o tre: se la frase dichiara un'equivalenza, il numero dietro deve
+  reggere, o è l'applicazione che dice una cosa falsa con una faccia simpatica. Serve una fascia per
+  frase, e la fascia va scritta accanto alla frase.
+- **Dove vive l'elenco.** Cinquecento frasi non stanno nei pacchetti dei messaggi: li gonfiano e
+  finiscono sotto i controlli sulle chiavi. Un file di risorse per lingua, letto una volta
+  all'avvio, e le frasi divertenti non si traducono — si riscrivono, perché una battuta tradotta
+  alla lettera non fa ridere in nessuna delle due lingue.
+- **Dove si vede.** Sotto al tonnellaggio: sulla cartolina di sicuro, sulla carta della home da
+  decidere — lì lo spazio è quello dei quattro riquadri, e una riga in più sotto uno solo di loro
+  rompe la griglia.
+
+**Quello che NON va fatto:** paragoni con il peso di persone o animali domestici («tre volte tuo
+fratello»), e nessuna frase che giudichi chi ha sollevato poco. Il tonnellaggio di una seduta
+leggera è comunque una seduta fatta.
+
+**Se non si fa.** Il numero resta un numero: giusto, e muto.
+
+---
+
+## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono la §7, la §8, la §9, la §10 e la §11.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -705,14 +746,15 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
 | **§10** | La maschera con il tonnellaggio | resta il disegno della maschera nuova: le colonne sono gia' tempo, serie, tonnellaggio sulla cartolina di oggi | il tonnellaggio (fatto) | da fare |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
+| **§12** | Il paragone sotto al tonnellaggio | elenco di 500 frasi per fascia, mai il modello. Scelta stabile e paragoni veri | il tonnellaggio (fatto) | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
 | | Voce | Perché è ferma | Si sblocca quando |
 |---|---|---|---|
-| **12.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
-| **12.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **12.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §12.3 |
+| **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
+| **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **13.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §13.3 |
 
 ### Le due voci ferme, per esteso
 
@@ -723,7 +765,7 @@ qualcuno riapre il file.
 Nessuna delle due va aperta come sessione finché la sua condizione non cambia. **Una sessione che
 finisce in "non si può" costa quanto una che consegna.**
 
-### 12.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
+### 13.1 Maschere per la condivisione, con miglioramento AI — *bloccato*
 
 **Cosa sarebbe.** Le maschere da condividere esistono; l'aggiunta è un miglioramento
 dell'immagine fatto dal modello, offerto come funzione Pro.
@@ -741,7 +783,7 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
 
-### 12.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
+### 13.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
 
 **Stato:** lacuna trovata il 22/09 scrivendo la regola di retention in `CLAUDE.md`. Non è un difetto
 e non è urgente: è una decisione che costa soldi in un verso e dati nell'altro, e non è mia.
@@ -780,7 +822,7 @@ schermata» non vuol dire «non ci si appoggia nessuno».
 **Se non si decide.** Il volume cresce senza che niente lo dica, finché non lo dice la fattura o un
 deploy che non parte per disco pieno.
 
-### 12.2 Mappa del percorso GPS — *rimandata di un trimestre*
+### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
 **Cosa sarebbe.** La traccia di una corsa disegnata sulla mappa, nel dettaglio dell'attività.
 
