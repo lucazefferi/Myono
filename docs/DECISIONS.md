@@ -14333,3 +14333,55 @@ sulla prova e non sul codice:
 `.discipline-level` è finita definita in due punti, e la seconda vinceva **solo per le dichiarazioni
 che ripeteva**: avrebbe tolto il `display: flex` senza dirlo. `StylesheetClashTest` l'ha presa prima
 del rendering — è il caso per cui esiste.
+
+---
+
+## 2026-09-22 — «Cancellare l'account cancella tutto?» — sì, e adesso senza asterisco
+
+Domanda diretta: *«Quando un utente elimina il suo account vengono eliminati tutti i suoi dati? Su
+tutte le tabelle?»* Verificata ricostruendo il grafo delle chiavi esterne dalle migrazioni, tabella
+per tabella, invece di rispondere a memoria.
+
+**Trentatré tabelle su trentasette cadono da sole**, per una catena di `ON DELETE CASCADE` che
+arriva a `users`. Alcune direttamente (`activities`, `weight_entries`, `user_disciplines`), altre
+per due o tre salti — `workout_set_logs` → note → seduta → atleta, `training_plan_sets` → esercizio
+→ giorno → scheda → atleta, `telemetry_samples` con la sua attività. **È il database a farlo, non il
+codice**, ed è il punto: nessun percorso può dimenticarsene.
+
+**Quattro non hanno una cascata, e tre avevano già il loro motivo.**
+
+- `persistent_logins` porta lo *username* e non l'id — è la tabella di Spring Security — e
+  `UserService.deleteAccount` la svuota per email.
+- `provider_events` porta l'id dell'atleta **su Strava**, non il nostro: nessuna cascata può
+  raggiungerla, e la toglie `StravaSyncService.disconnect`, chiamato prima che le righe vadano.
+- `strava_subscription` è una riga sola per l'intero deployment: non c'è niente di personale dentro.
+
+**La quarta era una lacuna, e l'ho chiusa.** `health_request_limits` ha un `user_id` e **nessuna
+chiave esterna** — ed è voluto: un vincolo lì si pagherebbe su una scrittura che sta nel percorso di
+ogni richiesta dal telefono. Il prezzo di quella scelta è che nessuna cascata la raggiunge, e
+nessuno la cancellava.
+
+Quanto era grave, detto onestamente: la riga è un id, un ambito («passi», «sonno») e un minuto, e il
+lavoro notturno la toglie comunque alle 3:45 per qualunque finestra più vecchia di due ore. Il
+residuo era pseudonimo e durava meno di un giorno. Ma **«sono stati cancellati tutti i tuoi dati»
+non può avere un asterisco**, e la chiusura è un `DELETE` su una tabella minuscola con `user_id` in
+testa alla chiave primaria — costa come niente anche con molti iscritti.
+
+**E i file.** I `.FIT` non hanno chiavi esterne, quindi li toglie `FitFileStorage.deleteAllFor`,
+**prima** delle righe e dentro alla stessa transazione: se fallisce, l'account esiste ancora ed è
+recuperabile; il contrario — righe sparite, file orfani — lascerebbe dati di salute su disco che non
+appartengono più a nessuno.
+
+### La prova, perché la risposta resti vera alla tabella numero trentotto
+
+`EveryTableGoesWithTheAccountTest` ricostruisce il grafo dalle migrazioni e chiede, per ogni tabella
+viva: esiste una catena di cascate fino a `users`? Se no, deve stare in un elenco scritto a mano
+**con scritto chi la cancella e perché la cascata non c'è**. Nessuna terza possibilità — e una
+tabella nuova senza via d'uscita diventa rossa qui invece che in una domanda fra sei mesi.
+
+E una lezione sul parser, la seconda in due giorni: la prima versione leggeva le chiavi esterne
+**riga per riga** e ha dichiarato orfana `activity_sources`, che la cascata ce l'ha eccome — solo
+che la dichiara su tre righe (`CONSTRAINT` / `FOREIGN KEY (user_id, activity_id)` / `REFERENCES
+… ON DELETE CASCADE`). **Lo SQL si spezza alle virgole di primo livello, non alle righe.** Un falso
+positivo qui è rumore; il guaio è che lo stesso errore, nel verso opposto, sarebbe stato un falso
+*negativo* silenzioso.

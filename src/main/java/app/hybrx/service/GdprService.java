@@ -28,6 +28,7 @@ public class GdprService {
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
     private final app.hybrx.service.strava.StravaSyncService stravaSync;
+    private final app.hybrx.config.HealthRateLimiter healthLimits;
 
     public GdprService(
             UserService users,
@@ -35,13 +36,15 @@ public class GdprService {
             DashboardService dashboard,
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
-            app.hybrx.service.strava.StravaSyncService stravaSync) {
+            app.hybrx.service.strava.StravaSyncService stravaSync,
+            app.hybrx.config.HealthRateLimiter healthLimits) {
         this.users = users;
         this.reset = reset;
         this.dashboard = dashboard;
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
         this.stravaSync = stravaSync;
+        this.healthLimits = healthLimits;
     }
 
     /**
@@ -116,6 +119,14 @@ public class GdprService {
         // had trained under a public id. Security audit of September 2026, M-3. Tolerant of there
         // being no connection at all, which is most accounts.
         stravaSync.disconnect(userId);
+        // I contatori del limite di richieste della salute: una riga per atleta, ambito e minuto.
+        // Nessuna cascata li raggiunge, perche' la tabella porta user_id ma non una chiave esterna
+        // - e' fatta apposta per non pagare un vincolo su una scrittura che sta nel percorso di
+        // ogni richiesta dal telefono. Il lavoro notturno le toglie comunque (finestre piu' vecchie
+        // di due ore, alle 3:45), quindi senza questa riga restavano al massimo un giorno; ma "sono
+        // stati cancellati tutti i tuoi dati" non puo' avere un asterisco, e qui sono tre righe su
+        // una tabella minuscola con user_id in testa alla chiave primaria.
+        healthLimits.forget(userId);
         users.deleteAccount(userId);
 
         securityLog.info("Account deleted userId={}", userId);

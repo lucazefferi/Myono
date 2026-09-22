@@ -205,7 +205,8 @@ class AccountResetTest {
 
         GdprService gdpr = new GdprService(
                 users, reset, mock(DashboardService.class), storage, encoder,
-                mock(app.hybrx.service.strava.StravaSyncService.class));
+                mock(app.hybrx.service.strava.StravaSyncService.class),
+                mock(app.hybrx.config.HealthRateLimiter.class));
 
         assertThat(gdpr.resetRecordedData(userId, "not-the-password")).isFalse();
 

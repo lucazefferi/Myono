@@ -80,13 +80,22 @@ class DeletingTheAccountForgetsEverythingTest {
         PasswordEncoder encoder = mock(PasswordEncoder.class);
         when(encoder.matches(anyString(), any())).thenReturn(true);
         StravaSyncService strava = mock(StravaSyncService.class);
+        app.hybrx.config.HealthRateLimiter healthLimits =
+                mock(app.hybrx.config.HealthRateLimiter.class);
         GdprService gdpr = new GdprService(users, mock(AccountResetRepository.class),
-                mock(DashboardService.class), mock(FitFileStorage.class), encoder, strava);
+                mock(DashboardService.class), mock(FitFileStorage.class), encoder, strava,
+                healthLimits);
 
         assertThat(gdpr.deleteAccount(userId, "la-password")).isTrue();
 
-        var order = inOrder(strava, users);
+        var order = inOrder(strava, healthLimits, users);
         order.verify(strava).disconnect(userId);
+        // I contatori del limite della salute: l'unica tabella con un user_id che nessuna cascata
+        // raggiunge, perche' non ha una chiave esterna - un vincolo li' si pagherebbe su una
+        // scrittura che sta nel percorso di ogni richiesta dal telefono. Il purge notturno le
+        // toglieva comunque entro il giorno; "sono stati cancellati tutti i tuoi dati" non puo'
+        // avere un asterisco.
+        order.verify(healthLimits).forget(userId);
         order.verify(users).deleteAccount(userId);
     }
 

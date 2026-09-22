@@ -56,6 +56,23 @@ public class HealthRateLimiter {
      * {@code StravaEventPoller} keeps its own receipts. Two hours of slack before deleting, so a
      * clock skew between replicas cannot hand somebody a fresh allowance.
      */
+    /**
+     * Toglie i contatori di un atleta, quando l'account viene cancellato.
+     *
+     * <p>Questa tabella e' l'unica con un {@code user_id} che <b>nessuna cascata raggiunge</b>: non
+     * ha una chiave esterna, ed e' voluto — un vincolo qui si pagherebbe su una scrittura che sta
+     * nel percorso di ogni richiesta dal telefono. Il prezzo di quella scelta e' questa riga, e va
+     * chiamata dalla cancellazione dell'account invece di lasciar fare al purge notturno: quello
+     * sarebbe arrivato lo stesso entro il giorno, ma <i>«sono stati cancellati tutti i tuoi
+     * dati»</i> non puo' avere un asterisco.
+     *
+     * <p>Una sola istruzione su una tabella minuscola, con {@code user_id} in testa alla chiave
+     * primaria: costa come niente anche con molti iscritti.
+     */
+    public void forget(UUID userId) {
+        jdbc.update("DELETE FROM health_request_limits WHERE user_id = ?", userId);
+    }
+
     @Scheduled(cron = "${app.health.limits-purge-cron:0 45 3 * * *}", zone = "Europe/Rome")
     public void purgeExpiredWindows() {
         int gone = jdbc.update(
