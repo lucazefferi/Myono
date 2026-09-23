@@ -244,7 +244,7 @@ raggruppano.
 - **Sforzo**: minimo (decisione più variabile).
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000), documentata con il conto dei 130 atleti. **Manca il valore per il lancio** su Railway (`DEPLOYMENT.md` §6.3bis); l'allarme all'80% non è fatto**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `5000`** sul servizio `Hybrx` (circa 320 atleti attivi; nel caso peggiore ~150 $ al mese), in vigore dal deploy successivo (`DEPLOYMENT.md` §6.3bis e §8). Manca l'allarme all'80%**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
@@ -1154,8 +1154,15 @@ raggruppano.
 ### S-073 — Il METCON del programma non si chiude mai con una seduta dell'app o del telefono
 **MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO — da decidere**
 
-- `ProgrammeService.java:251` scrive il METCON come TRAINING; tracker e telefono scrivono STRENGTH;
-  la chiusura vuole lo stesso sport. Ogni settimana il METCON risulta saltato, e il coach lo sa.
+- `ProgrammeService.java:259` scrive il METCON come TRAINING; la chiusura vuole lo stesso sport
+  (`PlannedSessionService.claim`, `closeIfAlreadyDone`, l'arrivo di un allenamento).
+- **Riletto il 23/09, e la frase di prima era vera a metà.** Il tracker dell'app scrive sempre
+  STRENGTH (`InAppWorkoutHistory:77`), quindi un METCON fatto col tracker non lo chiude mai. Ma
+  telefono, orologio e Strava dipendono dal tipo scelto sull'orologio (`SportType.normalize`,
+  `GarminFitParser.mapSport`): «Forza», «Functional strength», «CrossFit» → STRENGTH; «HIIT»,
+  «Cross training», «Cardio», «Workout» → TRAINING, che il METCON lo chiude già. Scrivere il METCON
+  come STRENGTH aggiusterebbe il primo caso e romperebbe il secondo: la correzione giusta è che il
+  METCON si chiuda con tutti e due.
 
 ### S-074 — Una serie «8-10» spuntata senza toccarla: 10 per la progressione, zero per tonnellaggio e calorie
 **MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (una forbice «8-10» vale il suo numero più basso dappertutto: per la progressione (le fatte si leggono dal più basso, quindi sale solo con la cima chiusa davvero), per il tonnellaggio della carta e della cartolina e per le calorie (`COUNTED_REPS` e le due query, con il valore letto dal numero in testa). `ARangeTickedAsIsTest` vista fallire; `GymEnergyFromTheWorkTest` tiene uguali regola Java e le due SQL; `TheVolumeLiftedIsRealSqlIT` aggiornata (CI))**

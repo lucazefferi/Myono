@@ -520,7 +520,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-002 | «Wait for CI» on, now that CI is green | a red build is not deployed |
 | S-003 | Remove the public TCP proxy of the database; check first that `DB_URL` uses the private host | the health data is reachable only through the application |
 | S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8) | a ceiling on what is said to the model, not only how often |
-| S-007 | Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base | the coach does not switch off for everybody at 130 athletes |
+| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `5000`** on the `Hybrx` service (about 320 active athletes at ~15 rows a day; ~$150 a month if a runaway bug spent it every day). Revisit with the user count; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | Remove `hybrx-loadtest-runner`, delete the test account and its data, review `AI_UNLIMITED_ACCOUNTS` | nothing in production that was built to hit production |
 
@@ -636,7 +636,8 @@ day.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|
-| ceiling actually in force today | 2000 platform-wide | ~$60 |
+| ceiling in force in production since 2026-09-23 (`AI_DAILY_PLATFORM_CALL_CAP`) | 5000 platform-wide | ~$150 |
+| the code's default, without the variable | 2000 platform-wide | ~$60 |
 | 1000 accounts, ~25% active, a handful of questions each | ~2,500 | ~$75 |
 | 1000 accounts, all active daily, moderate use | ~9,000 | ~$270 |
 | 1000 accounts, every one at the full cap of 25 + 16 | 41,000 | ~$1,000 |
