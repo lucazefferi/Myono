@@ -127,8 +127,12 @@ public class PhotoReadingService {
     private final AthleteLanguage language;
     private final ObjectMapper json;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public PhotoReadingService(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            AthleteLanguage language, ObjectMapper json) {
+            AthleteLanguage language, ObjectMapper json, CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -210,7 +214,11 @@ public class PhotoReadingService {
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());
 
-            PhotoReading reading = parse(response.getResult().getOutput().getText());
+            String text = response.getResult().getOutput().getText();
+            if (!topicPolicy.passes(text, "photo reading")) {
+                return PhotoReading.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+            }
+            PhotoReading reading = parse(text);
             log.info("Read {} image(s) for user {}: reading {} chars, note {} chars",
                     photos.size(), userId, reading.reading().length(), reading.note().length());
             return reading;

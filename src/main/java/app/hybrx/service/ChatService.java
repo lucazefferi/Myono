@@ -418,26 +418,14 @@ public class ChatService {
             toolRounds.spentBy(turnId);
             budget.recordSpend(callId, response);
             String answer = response.getResult().getOutput().getText();
-            boolean offTopic = topicPolicy.containsExplicitOffTopic(answer);
-            // The same backstop for a diet: an answer shaped like a meal plan - breakfast, lunch and
-            // dinner as headings, day after day - or one offering to write it is replaced whatever
-            // the question was, because the question can be phrased in ways no list foresees and the
-            // plan cannot.
-            boolean mealPlan = !offTopic && topicPolicy.writesDiet(answer);
-            // And the coach is Hybrx: an answer that calls itself ChatGPT or names OpenAI is replaced.
-            boolean provider = !offTopic && !mealPlan && topicPolicy.namesTheProvider(answer);
-            boolean rejectedOutput = offTopic || mealPlan || provider;
+            // The system prompt is a strong instruction, not an authorization boundary: a forbidden
+            // subject, a diet, a medicine or the provider's name in the answer is not persisted or
+            // rendered, and the athlete reads the server's fixed reply instead.
+            CoachTopicPolicy.Crossing crossing = topicPolicy.screen(answer);
+            boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
             if (rejectedOutput) {
-                // The system prompt is a strong instruction, not an authorization boundary. If the
-                // provider still names an explicit forbidden subject, or writes a diet, do not
-                // persist or render it.
-                log.warn("Coach output crossed the {} for user {}; replacing it",
-                        mealPlan ? "health boundary (a meal plan)"
-                                : provider ? "identity (it named the provider)" : "topic ring-fence",
-                        userId);
-                answer = mealPlan ? topicPolicy.dietReplyFor(language.of(userId))
-                        : provider ? topicPolicy.identityReplyFor(language.of(userId))
-                        : topicPolicy.refusalFor(language.of(userId));
+                topicPolicy.recordWithheld(crossing, "chat");
+                answer = topicPolicy.replyFor(crossing, language.of(userId));
                 offered.clear();
                 // A tool may have prepared a write before the final text crossed the boundary. Its
                 // summary was never shown, so leaving it confirmable would violate the two-turn rule.

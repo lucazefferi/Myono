@@ -44,6 +44,12 @@ from its vocabulary.
    is replaced by it (`writesDiet`). "Chi sei?" / "sei ChatGPT?" gets the fixed Hybrx reply
    (`asksWhoItIs`), and an answer naming ChatGPT, OpenAI or GPT is replaced by it
    (`namesTheProvider`). Questions about the athlete's own diet and a single recipe pass.
+6. **Every surface, not only the chat** (same evening). `CoachTopicPolicy.screen` checks every
+   answer written for the athlete - forbidden subject, diet, a medicine by name, the provider - on
+   the home boxes, the gym coach, the photo reader, both plan writers, the meal estimate and the
+   nightly insight. The chat replaces a withheld answer with the fixed reply for its reason; the
+   others show `coach.output.withheld`. Transcriptions use `screenTranscript`. Counted in
+   `ai.output.withheld`.
 
 The forbidden list must not catch the way athletes talk: "una storia di infortuni", "la borsa del
 ghiaccio", "che musica ascolto mentre corro", "fascite plantare" are ordinary questions.

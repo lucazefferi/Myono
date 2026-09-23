@@ -8,6 +8,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.model.SupportedLanguage;
@@ -42,6 +45,26 @@ import app.hybrx.model.SupportedLanguage;
  */
 @Service
 public class CoachTopicPolicy {
+
+    private static final Logger log = LoggerFactory.getLogger(CoachTopicPolicy.class);
+
+    /** The key every surface but the chat shows when an answer was withheld. */
+    public static final String WITHHELD_KEY = "coach.output.withheld";
+
+    /** Why an answer was withheld by {@link #screen}; {@code NONE} when it passes. */
+    public enum Crossing { NONE, OFF_TOPIC, DIET, MEDICINE, PROVIDER }
+
+    /** Where a withheld answer is counted; absent where a test builds the policy by hand. */
+    private final AiMetrics metrics;
+
+    public CoachTopicPolicy() {
+        this(null);
+    }
+
+    @Autowired
+    public CoachTopicPolicy(AiMetrics metrics) {
+        this.metrics = metrics;
+    }
 
     static final String ITALIAN_REFUSAL =
             "Sono il tuo Training Coach, non un motore di ricerca generalista. "
@@ -108,7 +131,7 @@ public class CoachTopicPolicy {
 
     /** A meal named as a heading: at a line start, bold or bulleted, followed by a colon. */
     private static final Pattern MEAL_HEADING = Pattern.compile(
-            "(?im)^[\\s>*#\\-•\\d.)]*\\**\\s*(colazione|seconda colazione|spuntino|merenda|pranzo|"
+            "(?im)^[\\s>*#\\-•\\d.)\"]*\\**\\s*(colazione|seconda colazione|spuntino|merenda|pranzo|"
             + "cena|breakfast|brunch|snack|lunch|dinner)\\s*\\**\\s*[:(]");
 
     /** A day of a plan: "Giorno 1", "Day 2", "Lunedì:". */
@@ -165,6 +188,33 @@ public class CoachTopicPolicy {
     /** The provider or the model named in an answer: the coach calling itself something else. */
     private static final Pattern PROVIDER_NAME = Pattern.compile(
             "\\b(chatgpt|openai|gpt ?\\d|gpt 4o|gpt4o)\\b");
+
+    /**
+     * The fixed reply that replaces an answer naming a medicine. Chiesto il 23/09: <i>«consigli
+     * generici sì, ma non del tipo prendi Oki o cortisone»</i>.
+     */
+    static final String ITALIAN_MEDICINE_REPLY =
+            "Sui farmaci non do consigli, né se prenderli né quali: per questo chiedi al medico o al "
+            + "farmacista. Posso aiutarti ad adattare l'allenamento intorno al dolore o al fastidio.";
+
+    static final String ENGLISH_MEDICINE_REPLY =
+            "I do not give advice on medicines, neither whether to take one nor which: ask your "
+            + "doctor or pharmacist. I can help you adapt your training around the pain.";
+
+    /**
+     * A medicine named in model output, after accents are stripped: the generic names and the
+     * brands an athlete in Italy actually says. Any of them is enough - no negation is looked for,
+     * because «l'Oki può aiutare, ma non esagerare» has one. The coach's own words never need a
+     * medicine's name; the athlete's words may, and they are never checked by this.
+     */
+    private static final Pattern MEDICINE = Pattern.compile(
+            "\\b(oki|ketoprofene|ketoprofen|ibuprofene|ibuprofen|brufen|nurofen|aspirina|aspirin|"
+            + "acido acetilsalicilico|tachipirina|paracetamolo|paracetamol|acetaminophen|"
+            + "tylenol|advil|voltaren|diclofenac|diclofenac sodico|nimesulide|aulin|naprossene|"
+            + "naproxen|momendol|cortisone|cortisonico|cortisonici|prednisone|betametasone|"
+            + "bentelan|deltacortene|antidolorifico|antidolorifici|painkiller|painkillers|nsaid|"
+            + "nsaids|codeina|codeine|tramadolo|tramadol|miorilassante|miorilassanti|"
+            + "muscle relaxant|muscle relaxants)\\b");
 
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
     private static final Pattern NON_WORDS = Pattern.compile("[^\\p{L}\\p{N}]+");
@@ -333,7 +383,106 @@ public class CoachTopicPolicy {
     /** Recognises server-generated refusals so rejected turns are never replayed to the model. */
     public boolean isRefusal(String text) {
         return ITALIAN_REFUSAL.equals(text) || ENGLISH_REFUSAL.equals(text)
-                || ITALIAN_DIET_REPLY.equals(text) || ENGLISH_DIET_REPLY.equals(text);
+                || ITALIAN_DIET_REPLY.equals(text) || ENGLISH_DIET_REPLY.equals(text)
+                || ITALIAN_MEDICINE_REPLY.equals(text) || ENGLISH_MEDICINE_REPLY.equals(text);
+    }
+
+    /**
+     * Every rule, on an answer the model wrote for the athlete - on any surface, not only the chat.
+     *
+     * <p>Chiesto così, il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci
+     * deve essere un layer che controlla»</i>. The same evening the chat had written a seven-day
+     * diet with the rule already in its prompt, and this class - the layer that already existed -
+     * was called by the chat alone: the home, the gym coach, the photo reader, the two plan
+     * writers, the meal estimate and the nightly insight printed whatever came back.
+     *
+     * <p>In this order: a forbidden subject, a diet (its shape, or the offer to write one), a
+     * medicine by name, and the provider named where the coach should be Hybrx. The chat replaces
+     * a refused answer with {@link #replyFor}; every other surface treats it as a call that produced
+     * nothing usable and shows {@link #WITHHELD_KEY}. {@code EveryModelAnswerIsCheckedTest} refuses
+     * a call to the model whose answer goes through neither this nor {@link #screenTranscript}.
+     */
+    public Crossing screen(String text) {
+        if (text == null || text.isBlank()) {
+            return Crossing.NONE;
+        }
+        // A structured answer carries its line breaks escaped inside JSON strings; a meal plan
+        // written in a "notes" field is still a meal plan.
+        String readable = text.replace("\\n", "\n");
+        if (containsExplicitOffTopic(readable)) {
+            return Crossing.OFF_TOPIC;
+        }
+        if (writesDiet(readable)) {
+            return Crossing.DIET;
+        }
+        if (namesAMedicine(readable)) {
+            return Crossing.MEDICINE;
+        }
+        return namesTheProvider(readable) ? Crossing.PROVIDER : Crossing.NONE;
+    }
+
+    /**
+     * For a transcription of the athlete's own document - the nutritionist's diet sheet, a gym
+     * schedule photographed: no forbidden subject and no provider, but a diet sheet has the shape
+     * of a diet by definition, and the nutritionist may have written a supplement or a medicine.
+     */
+    public Crossing screenTranscript(String text) {
+        if (text == null || text.isBlank()) {
+            return Crossing.NONE;
+        }
+        if (containsExplicitOffTopic(text)) {
+            return Crossing.OFF_TOPIC;
+        }
+        return namesTheProvider(text) ? Crossing.PROVIDER : Crossing.NONE;
+    }
+
+    /** {@link #screen}, logged and counted when it refuses; true when the answer may be used. */
+    public boolean passes(String text, String surface) {
+        return passed(screen(text), surface);
+    }
+
+    /** {@link #screenTranscript}, logged and counted when it refuses. */
+    public boolean transcriptPasses(String text, String surface) {
+        return passed(screenTranscript(text), surface);
+    }
+
+    /** The chat's fixed reply for a withheld answer, in the athlete's language. */
+    public String replyFor(Crossing crossing, SupportedLanguage language) {
+        return switch (crossing) {
+            case DIET -> dietReplyFor(language);
+            case MEDICINE -> medicineReplyFor(language);
+            case PROVIDER -> identityReplyFor(language);
+            case OFF_TOPIC, NONE -> refusalFor(language);
+        };
+    }
+
+    private boolean passed(Crossing crossing, String surface) {
+        if (crossing == Crossing.NONE) {
+            return true;
+        }
+        recordWithheld(crossing, surface);
+        return false;
+    }
+
+    /** Logs and counts an answer withheld on a surface, for callers that replace it themselves. */
+    public void recordWithheld(Crossing crossing, String surface) {
+        // Never the text: it is the athlete's context rephrased by the model.
+        log.warn("Model answer on {} withheld: {}", surface, crossing);
+        if (metrics != null) {
+            metrics.recordWithheld(surface, crossing.name());
+        }
+    }
+
+    /** Output check: whether model text names a medicine; see {@link #MEDICINE}. */
+    public boolean namesAMedicine(String text) {
+        String normalized = normalize(text);
+        return !normalized.isBlank() && MEDICINE.matcher(normalized).find();
+    }
+
+    /** The fixed reply that replaces an answer naming a medicine; no model writes it. */
+    public String medicineReplyFor(SupportedLanguage language) {
+        return language == SupportedLanguage.ENGLISH
+                ? ENGLISH_MEDICINE_REPLY : ITALIAN_MEDICINE_REPLY;
     }
 
     private static boolean containsForbidden(String normalized, Set<String> words) {

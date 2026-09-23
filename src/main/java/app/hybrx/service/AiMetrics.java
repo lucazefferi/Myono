@@ -54,7 +54,16 @@ public class AiMetrics {
         Counter.builder("ai.refusals").tag("reason", reason).register(registry).increment();
     }
 
-    private void countTokens(String type, int amount) {
+    /**
+     * Records a model answer the server withheld ({@link CoachTopicPolicy#screen}), per surface and
+     * reason. A rule the model breaks shows up here before an athlete reports it.
+     */
+    public void recordWithheld(String surface, String reason) {
+        Counter.builder("ai.output.withheld").tag("surface", surface).tag("reason", reason)
+                .register(registry).increment();
+    }
+
+        private void countTokens(String type, int amount) {
         Counter.builder("ai.tokens").tag("type", type).register(registry).increment(amount);
     }
 }

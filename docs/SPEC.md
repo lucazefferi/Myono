@@ -2302,6 +2302,7 @@ pubblicazione per client esterni si adotterà il prefisso `/api/v1`.
 | `ai.chat.duration{outcome}` | timer | NFR-P5, disponibilità provider |
 | `ai.tokens{type}` | counter | Costi in tempo quasi reale, kill-switch |
 | `ai.toolcalls{tool}` | counter | Quali tool usa davvero il coach |
+| `ai.output.withheld{surface,reason}` | counter | Risposte del modello trattenute dal server (fuori tema, dieta, farmaco, fornitore): una regola che il modello non rispetta |
 | `auth.login{result}` / `ratelimit.hits{resource}` | counter | Segnali di attacco |
 | `cache.*`, `hikaricp.*`, `jvm.*` | — | Hit ratio, saturazione pool, memoria/GC |
 

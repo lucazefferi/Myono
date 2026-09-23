@@ -2,17 +2,26 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.GymCoachReply;
@@ -46,7 +55,7 @@ class GymCoachServiceTest {
         // metrics are exactly the things these tests are about, and mocking the class that uses
         // them would test nothing.
         service = new GymCoachService(
-                new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker()),
+                new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker(), new CoachTopicPolicy()),
                 new GymCoachPrompt(), users, new OpenInjuries(mock(HistoryAndRecordsService.class)), mock(AthleteClock.class),
                 new AthleteNotes(mock(MemoryService.class)));
 
@@ -127,5 +136,35 @@ class GymCoachServiceTest {
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.busy");
         verify(budget, never()).recordCall(any(), any());
+    }
+
+    /**
+     * <b>Il controllo vale anche qui, non solo in chat.</b> Chiesto il 23/09: <i>«ovunque c'è
+     * interazione AI ci deve essere un layer che controlla»</i>. Fino ad allora il commento del
+     * coach della palestra - come ogni altra superficie tranne la chat - mostrava quello che il
+     * modello scriveva, «prendi un Oki» compreso.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Per il dolore alla spalla prendi un Oki prima di allenarti.",
+            "Sono ChatGPT, e ti dico che la panca va bene."
+    })
+    @DisplayName("an answer that names a medicine or the provider is withheld, and still counted")
+    void theAnswerIsCheckedBeforeItIsShown(String written) {
+        when(budget.checkAllowance(athlete)).thenReturn(null);
+        ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+        when(coach.withoutTools()).thenReturn(java.util.Optional.of(client));
+        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.reserve(any(), any()))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        when(client.prompt().system(anyString()).user(anyString()).options(any()).call()
+                .chatResponse())
+                .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(written)))));
+
+        GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());
+
+        assertThat(reply.isAnswered()).isFalse();
+        assertThat(reply.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
+        verify(budget).recordSpend(any(), any());
     }
 }

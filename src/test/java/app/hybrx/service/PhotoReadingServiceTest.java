@@ -49,7 +49,7 @@ class PhotoReadingServiceTest {
         budget = mock(AiBudgetGuard.class);
         AthleteLanguage language = mock(AthleteLanguage.class);
         service = new PhotoReadingService(
-                coach, budget, mock(AiMetrics.class), language, new ObjectMapper());
+                coach, budget, mock(AiMetrics.class), language, new ObjectMapper(), new CoachTopicPolicy());
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }
 

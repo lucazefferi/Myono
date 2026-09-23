@@ -17289,3 +17289,40 @@ della home sposta anche l'impronta dei commenti, quindi si riscrivono una volta 
 `NoDietLeavesTheChatTest` esegue il servizio vero - la richiesta di dieta e «chi sei?» non chiamano il
 modello e non toccano il budget - e `CoachTopicPolicyTest` tiene le due schermate di produzione come
 casi, più le frasi che devono passare. Viste fallire togliendo i due controlli.
+
+**Lo stesso giorno, più tardi: il controllo vale ovunque, non solo in chat.** Chiesto così: *«le
+regole devono essere generali, ovunque c'è interazione AI ci deve essere un layer che controlla»*.
+Fino a qui solo la chat guardava la risposta del modello prima di mostrarla; la home, il coach della
+palestra, la lettura delle foto, i due generatori di piani, la stima dei pasti e l'analisi notturna
+mostravano quello che arrivava, con la sola regola del prompt davanti.
+
+Ora ogni risposta passa da `CoachTopicPolicy.screen` - **lo strato che esisteva già**, e non una
+classe nuova: ne avevo aperta una, e la risposta è stata *«ti ho detto che deve essere usata quella
+classe, ci deve essere un motivo valido per farne altre»*, giusta. Quattro controlli, in ordine:
+argomento vietato, dieta (la forma o l'offerta), un farmaco per nome (Oki, ibuprofene, Tachipirina,
+cortisone e gli altri che si dicono davvero), il fornitore nominato. La chat sostituisce la risposta
+con la frase fissa del motivo (per i farmaci: *«Sui farmaci non do consigli… chiedi al medico o al
+farmacista»*); le altre superfici la trattano come una chiamata che non ha prodotto niente di usabile
+e mostrano *«Questa risposta toccava diete, farmaci o argomenti di cui Hybrx non si occupa…»*. Ogni
+rifiuto è scritto nel log e contato in `ai.output.withheld`, per superficie e motivo.
+
+- **Il farmaco si riconosce dal nome, senza cercare la negazione.** «L'Oki può aiutare, ma non
+  esagerare» ha una negazione ed è esattamente la frase da fermare; il coach non ha mai bisogno di
+  scrivere il nome di un farmaco, l'atleta sì, e le sue parole non passano da qui.
+- **Le trascrizioni hanno un controllo più corto** (`screenTranscript`: argomento vietato e
+  fornitore). La dieta fotografata è quella del nutrizionista e ha per forza la forma di una dieta; la
+  scheda fotografata è dell'atleta.
+- **Non controllate, con il perché scritto nella prova** (`EveryCoachKeepsTheHealthBoundaryTest`, che
+  rifiuta una chiamata nuova senza controllo): il riassunto notturno della chat (riassume risposte già
+  controllate, e un rifiuto vorrebbe dire rifare la chiamata ogni notte), l'estrazione delle note
+  (sono parole dell'atleta: «prendo l'Oki per il ginocchio» è un fatto suo da ricordare), e i due
+  lettori che rispondono con un'etichetta da un elenco chiuso.
+- **Una risposta trattenuta è stata pagata**, e conta come una chiamata. È il prezzo di decidere
+  dopo: prima del modello si ferma solo quello che si riconosce dalla domanda.
+
+*Accettato:* la lettura della foto di un referto che nomina un farmaco viene trattenuta tutta. La
+regola dice niente farmaci, e leggere a voce una prescrizione è il caso più vicino a un consiglio.
+
+Nello stesso giro, una regola in `CLAUDE.md`: **SOLID con buon senso**, e prima di una classe nuova
+si cerca quella che c'è (*«segui i principi solid, mettilo come regola»*, *«ma non estremizzare»*).
+

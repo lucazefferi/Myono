@@ -114,8 +114,12 @@ public class ScheduleVisionService {
     private final AiMetrics metrics;
     private final ObjectMapper json;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public ScheduleVisionService(
-            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json) {
+            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json, CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -190,7 +194,11 @@ public class ScheduleVisionService {
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());
 
-            List<ScannedExercise> exercises = parse(response.getResult().getOutput().getText());
+            String text = response.getResult().getOutput().getText();
+            if (!topicPolicy.transcriptPasses(text, "schedule scan")) {
+                return ScannedSchedule.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+            }
+            List<ScannedExercise> exercises = parse(text);
             if (exercises.isEmpty()) {
                 return ScannedSchedule.unavailable("plan.scan.error.unreadable");
             }

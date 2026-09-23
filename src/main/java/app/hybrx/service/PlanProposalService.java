@@ -132,11 +132,15 @@ public class PlanProposalService {
     private final DashboardService dashboard;
     private final ObjectMapper json;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public PlanProposalService(PlanProposalRepository proposals, PlannedSessionService planned,
             NextWorkoutService nextWorkout, CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
             AthleteClock clock, UserService users, TrainingHistoryService history,
             MemoryService memory, DashboardService dashboard, ObjectMapper json,
-            OpenInjuries injuries) {
+            OpenInjuries injuries, CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.injuries = injuries;
         this.proposals = proposals;
         this.planned = planned;
@@ -242,6 +246,9 @@ public class PlanProposalService {
             budget.releaseCallSlot();
         }
 
+        if (!topicPolicy.passes(reply, "plan proposal")) {
+            return CoachTopicPolicy.WITHHELD_KEY;
+        }
         // Gli obiettivi arrivano da qui e non li cerca parse(): quel metodo e' una funzione dei suoi
         // argomenti e basta, ed e' cio' che permette di provarlo senza mezza applicazione intorno.
         PlanProposal proposal = parse(userId, reply, declared, users.getGoals(userId), today);

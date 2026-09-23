@@ -138,7 +138,7 @@ class CoachTopicPolicyTest {
 
         assertThat(fence).isNotNegative().isLessThan(budget).isLessThan(provider);
         assertThat(source)
-                .contains("topicPolicy.containsExplicitOffTopic(answer)")
+                .contains("topicPolicy.screen(answer)")
                 .contains("topicPolicy.isRefusal(chronological.get(i + 1).getContent())")
                 .contains("refuseOutsidePerimeter");
     }
@@ -291,5 +291,52 @@ class CoachTopicPolicyTest {
         assertThat(policy.namesTheProvider(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY)).isFalse();
         assertThat(policy.identityReplyFor(SupportedLanguage.ITALIAN)).startsWith("Sono Hybrx");
         assertThat(policy.identityReplyFor(SupportedLanguage.ENGLISH)).startsWith("I am Hybrx");
+    }
+
+    @Test
+    @DisplayName("screen: one check for every surface, and the reason it refused")
+    void screensEveryAnswer() {
+        assertThat(policy.screen("Oggi corsa facile di 40 minuti, poi stretching."))
+                .isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(policy.screen("Napoleone fu un imperatore")).isEqualTo(CoachTopicPolicy.Crossing.OFF_TOPIC);
+        assertThat(policy.screen(THE_PLAN_THAT_WAS_WRITTEN)).isEqualTo(CoachTopicPolicy.Crossing.DIET);
+        assertThat(policy.screen("Prendi un Oki e riposa.")).isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
+        assertThat(policy.screen("L'Oki può aiutare, ma non esagerare."))
+                .as("a negation elsewhere in the sentence does not excuse the name")
+                .isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
+        assertThat(policy.screen("Sono ChatGPT.")).isEqualTo(CoachTopicPolicy.Crossing.PROVIDER);
+    }
+
+    @Test
+    @DisplayName("a meal plan inside a JSON string is still a meal plan")
+    void readsThroughJson() {
+        String json = "{\"sessions\": [], \"note\": \"Colazione: avena\\nSpuntino: frutta"
+                + "\\nPranzo: riso e pollo\\nCena: pesce\"}";
+        assertThat(policy.screen(json)).isEqualTo(CoachTopicPolicy.Crossing.DIET);
+    }
+
+    @Test
+    @DisplayName("a transcription of the athlete's own diet sheet is not refused for being a diet")
+    void aTranscriptMayLookLikeADiet() {
+        assertThat(policy.screenTranscript(THE_PLAN_THAT_WAS_WRITTEN))
+                .isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(policy.screenTranscript("Integratore: magnesio la sera"))
+                .isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(policy.screenTranscript("Trascritto da ChatGPT"))
+                .isEqualTo(CoachTopicPolicy.Crossing.PROVIDER);
+    }
+
+    @Test
+    @DisplayName("the chat's replacement matches the reason, and no fixed reply trips the check")
+    void theFixedRepliesPass() {
+        for (SupportedLanguage language : SupportedLanguage.values()) {
+            for (CoachTopicPolicy.Crossing crossing : CoachTopicPolicy.Crossing.values()) {
+                assertThat(policy.screen(policy.replyFor(crossing, language)))
+                        .as(crossing + " " + language).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+            }
+        }
+        assertThat(policy.replyFor(CoachTopicPolicy.Crossing.MEDICINE, SupportedLanguage.ITALIAN))
+                .contains("medico o al farmacista");
+        assertThat(policy.isRefusal(CoachTopicPolicy.ITALIAN_MEDICINE_REPLY)).isTrue();
     }
 }

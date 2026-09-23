@@ -47,7 +47,7 @@ class ScheduleVisionServiceTest {
         coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
         metrics = mock(AiMetrics.class);
-        service = new ScheduleVisionService(coach, budget, metrics, new ObjectMapper());
+        service = new ScheduleVisionService(coach, budget, metrics, new ObjectMapper(), new CoachTopicPolicy());
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }
 

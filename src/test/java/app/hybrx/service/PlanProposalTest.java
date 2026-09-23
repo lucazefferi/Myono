@@ -64,7 +64,7 @@ class PlanProposalTest {
      */
     private final PlanProposalService service = new PlanProposalService(
             null, null, null, null, null, null, null, null, null, null, null, null,
-            new ObjectMapper(), new OpenInjuries(mock(HistoryAndRecordsService.class)));
+            new ObjectMapper(), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy());
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);

@@ -94,9 +94,13 @@ public class GymPlanWriter {
     /** Le note aperte dell'atleta: una scheda non si scrive senza leggere «ho mal di gamba». */
     private final AthleteNotes notes;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public GymPlanWriter(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             AthleteLanguage language, UserService users, TrainingPlanService plans,
-            ObjectMapper json, OpenInjuries injuries, AthleteClock clock, AthleteNotes notes) {
+            ObjectMapper json, OpenInjuries injuries, AthleteClock clock, AthleteNotes notes, CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.notes = notes;
         this.injuries = injuries;
         this.clock = clock;
@@ -230,6 +234,9 @@ public class GymPlanWriter {
             budget.releaseCallSlot();
         }
 
+        if (!topicPolicy.passes(reply, "gym plan writer")) {
+            return Draft.problem(CoachTopicPolicy.WITHHELD_KEY);
+        }
         List<Day> written = parse(reply, wanted);
         if (written.isEmpty()) {
             return Draft.problem("plan.write.error.notUsable");

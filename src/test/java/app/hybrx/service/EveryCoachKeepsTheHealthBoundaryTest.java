@@ -71,6 +71,46 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 .isEmpty();
     }
 
+    /**
+     * Chi chiama il modello e non controlla la risposta con {@link CoachTopicPolicy}, e perché può.
+     * Più corto dell'elenco sopra: la chat e le due trascrizioni il controllo lo fanno.
+     */
+    private static final Map<String, String> UNCHECKED = Map.of(
+            "ChatCompactionService.java", "riassume la conversazione in una nota: ogni risposta che"
+                    + " riassume era gia' passata dal controllo, e una nota rifiutata vorrebbe dire"
+                    + " rifare la chiamata ogni notte",
+            "SelfReportNotes.java", "trascrive parole dell'atleta: «prendo l'Oki per il ginocchio»"
+                    + " e' un fatto suo, e va ricordato",
+            "ExerciseReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON",
+            "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON");
+
+    /**
+     * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve
+     * essere un layer che controlla»</i>. Il layer esisteva - {@link CoachTopicPolicy} - e lo
+     * chiamava solo la chat. Una prova sulla forma del sorgente, perché è un fatto del sorgente:
+     * che la risposta passi davvero dal controllo lo esegue {@code GymCoachServiceTest}.
+     */
+    @Test
+    @DisplayName("ogni superficie che chiama il modello controlla la risposta, o dice perché no")
+    void everyAnswerIsChecked() throws IOException {
+        List<String> unchecked;
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+            unchecked = files.filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> read(path).contains(".system("))
+                    .filter(path -> !UNCHECKED.containsKey(path.getFileName().toString()))
+                    .filter(path -> !CHECKS.matcher(read(path)).find())
+                    .map(path -> path.getFileName().toString())
+                    .toList();
+        }
+        assertThat(unchecked)
+                .as("controlla la risposta con topicPolicy.passes o transcriptPasses, o aggiungi una"
+                        + " voce in UNCHECKED che dica perche' quello che scrive non arriva all'atleta")
+                .isEmpty();
+    }
+
+    private static final java.util.regex.Pattern CHECKS = java.util.regex.Pattern.compile(
+            "topicPolicy\\.(passes|transcriptPasses|screen)\\(");
+
     @Test
     @DisplayName("il confine dice le quattro cose chieste: dieta, nutrizionista, farmaci, diagnosi")
     void itSaysWhatWasAsked() {

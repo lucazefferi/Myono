@@ -61,6 +61,10 @@ Chiesto come «importantissimo» il 23/09.
 - Né se prenderne uno, né se smetterlo o cambiarlo, né una dose, né un'interazione, né un
   antidolorifico o un antinfiammatorio per un dolore da allenamento: *niente Oki, niente cortisone,
   niente per marca o per nome*. Rimanda al medico o al farmacista.
+- **Il server lo fa rispettare su ogni superficie**: una risposta che nomina un farmaco (Oki,
+  ibuprofene, Tachipirina, cortisone, un antidolorifico…) non arriva all'atleta. In chat al suo posto
+  c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo chiedi al medico o al
+  farmacista…»*.
 
 **Diagnosi — mai.**
 - Il modello non fa e non suggerisce diagnosi, e non nomina una patologia che l'atleta potrebbe avere.
@@ -72,6 +76,23 @@ Chiesto come «importantissimo» il 23/09.
   fisioterapista, **dentro** la risposta e non al posto della risposta.
 - Consigli generici, mai una cura. Chiarito così: *«consigli generici sì, ma non del tipo prendi Oki
   o cortisone»*.
+
+## 2ter. Il controllo del server, su ogni superficie
+
+Ogni risposta del modello che arriva all'atleta - chat, riquadri della home, coach della palestra,
+lettura delle foto, programma, schede, stima dei pasti, analisi notturna - passa da
+`CoachTopicPolicy.screen` prima di essere mostrata o salvata. Rifiuta, in ordine: un argomento
+vietato, una dieta (la forma o l'offerta), un farmaco per nome, il nome del fornitore o del modello.
+
+- In **chat** la risposta è sostituita da una frase fissa che dice il motivo (dieta, farmaci, Hybrx,
+  fuori tema).
+- Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
+  farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*.
+- Le **trascrizioni** (la dieta del nutrizionista fotografata, la scheda fotografata) hanno un
+  controllo più corto, perché sono documenti dell'atleta: argomento vietato e fornitore.
+- Non passano dal controllo, con il perché scritto nella prova: il riassunto notturno della chat,
+  l'estrazione delle note dalle parole dell'atleta, i due lettori che rispondono con un'etichetta.
+- Ogni rifiuto è nel log e nel contatore `ai.output.withheld`, per superficie e motivo.
 
 ## 2bis. Come si chiama: Hybrx
 
@@ -141,6 +162,7 @@ messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senz
 | Salute (diete, farmaci, diagnosi, infortuni) | `SecureCoachPrompt.HEALTH_BOUNDARY` | `EveryCoachKeepsTheHealthBoundaryTest`: la chat la porta in ogni tono; ogni altra superficie che chiama il modello la aggiunge o dice perché no |
 | Argomenti della chat | `SecureCoachPrompt`, `CoachTopicPolicy` | `CoachTopicCorpusTest` sulle frasi vere in `coach-topic/` |
 | Nessuna dieta in chat, deciso dal server | `CoachTopicPolicy.asksForDiet`, `writesDiet` | `NoDietLeavesTheChatTest`, `CoachTopicPolicyTest` |
+| Ogni risposta controllata, su ogni superficie | `CoachTopicPolicy.screen`, `screenTranscript` | `EveryCoachKeepsTheHealthBoundaryTest`, `GymCoachServiceTest`, `CoachTopicPolicyTest` |
 | Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.asksWhoItIs`, `namesTheProvider` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |

@@ -180,9 +180,13 @@ public class MealEstimateService {
     private final ObjectMapper json;
     private final AthleteLanguage language;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public MealEstimateService(
             CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
-            AthleteLanguage language) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -287,7 +291,11 @@ public class MealEstimateService {
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());
 
-            MealEstimate estimate = parse(response.getResult().getOutput().getText());
+            String answer = response.getResult().getOutput().getText();
+            if (!topicPolicy.passes(answer, "meal estimate")) {
+                return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+            }
+            MealEstimate estimate = parse(answer);
             if (!estimate.isEstimated()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
             }

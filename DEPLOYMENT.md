@@ -698,6 +698,13 @@ and put the ceiling comfortably above the busiest day — it is a fuse, not a qu
 `SECURITY` log says `AI platform daily token cap reached`, the athlete gets the ordinary "try again
 shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
 
+**Answers the server withheld** (2026-09-23): every answer the model writes for an athlete is checked
+by `CoachTopicPolicy.screen` before it is shown - forbidden subject, diet, a medicine by name, the
+provider's name. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
+text) and increments `ai.output.withheld{surface,reason}`. A steady trickle is the model testing the
+rules; a jump after a prompt change means the prompt now asks for something the server refuses, and
+athletes are reading *«Questa risposta toccava diete, farmaci…»* instead of advice. Nothing to set.
+
 The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
 history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written
 several times over - Spring AI already accumulates the usage of every round into the final response,

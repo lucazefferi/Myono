@@ -46,7 +46,7 @@ class AiLedgerPurgeTest {
                 mock(MemoryService.class),
                 mock(CoachClient.class), mock(ChatCompactionService.class),
                 mock(AiBudgetGuard.class), mock(AthleteLanguage.class), aiCalls,
-                mock(app.hybrx.repository.RememberedDeviceRepository.class), 30);
+                mock(app.hybrx.repository.RememberedDeviceRepository.class), 30, new CoachTopicPolicy());
     }
 
     @Test

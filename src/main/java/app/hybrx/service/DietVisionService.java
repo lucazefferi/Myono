@@ -67,8 +67,12 @@ public class DietVisionService {
     private final DietPlanStore store;
     private final ObjectMapper json;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public DietVisionService(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            AthleteLanguage language, DietPlanStore store, ObjectMapper json) {
+            AthleteLanguage language, DietPlanStore store, ObjectMapper json, CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -166,6 +170,10 @@ public class DietVisionService {
             budget.releaseCallSlot();
         }
 
+        // A transcription: the nutritionist's sheet has the shape of a diet by definition.
+        if (!topicPolicy.transcriptPasses(reply, "diet sheet")) {
+            return CoachTopicPolicy.WITHHELD_KEY;
+        }
         WrittenDiet read = DietPlanJson.read(json, reply);
         if (!read.exists()) {
             return "diet.scan.error.notReadable";

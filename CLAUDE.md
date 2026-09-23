@@ -274,6 +274,26 @@ scan da capo. Chi porta una voce a `CORRETTO` - o a `NON CORREGGO` con il perch�
 anche lei - aggiorna nello stesso commit le due righe del memo fra i marcatori `scan-memo` - *«aggiornalo nel caso qualcosa cambi»* - e se se ne dimentica
 `TheScanMemoIsCurrentTest` va rossa e stampa le righe giuste.
 
+**SOLID, con buon senso - e prima di una classe nuova si cerca quella che c'e'.** Chiesto il 23/09:
+*«segui i principi SOLID, mettilo come regola»*, e subito dopo *«ma non estremizzare, ci deve essere
+un po' di flessibilita'»*. Il caso che l'ha fatta scrivere: per controllare le risposte del modello
+su tutte le superfici avevo aperto una classe nuova, e il livello esisteva gia' (`CoachTopicPolicy`)
+- *«ti ho detto che deve essere usata quella classe, ci deve essere un motivo valido per farne
+altre»*. Quindi:
+
+- **Una responsabilita', un posto.** Cosa il modello puo' dire sta in `CoachTopicPolicy`, quanto
+  costa in `AiBudgetGuard`, il perimetro del prompt in `SecureCoachPrompt`. Una regola nuova su quelle
+  cose va li', e una superficie nuova *chiama* quel posto invece di ricopiarlo.
+- **Aperto all'estensione dove serve davvero.** Un'altra superficie che chiama il modello si aggiunge
+  senza toccare il controllo; un altro controllo si aggiunge in un punto solo e vale per tutte.
+- **Dipendenze dal costruttore**, iniettate da Spring, cosi' che una prova costruisca la classe vera
+  con i collaboratori che vuole (e' cio' che rende possibili prove come `GymCoachServiceTest`).
+- **Una classe nuova ha bisogno di un motivo che si possa dire in una riga** - una responsabilita'
+  che nessuna classe esistente ha - e prima si cerca quella che c'e'.
+- **Senza estremismi**: niente interfaccia con una sola implementazione solo per il principio, niente
+  fabbriche per un prodotto solo, niente spezzare in cinque una classe coerente da duecento righe.
+  Il principio serve a far cambiare il codice in un punto solo; quando lo moltiplica, ha perso.
+
 **Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
 failure that produced the code. That is the house style; match it.
 
@@ -408,12 +428,16 @@ mistake removes them all.
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
   internal, with the reason. The whole picture, in Italian, is `docs/MODEL-BEHAVIOUR.md`.
-- **A rule that must hold is enforced by the server, not only written in the prompt.** The diet rule
-  was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a seven-day plan. So in the chat
-  `CoachTopicPolicy` answers a diet request itself and replaces an answer shaped like a meal plan;
-  the same for the name, which is **Hybrx** (never ChatGPT, OpenAI or the model's name). Match the
-  *shape* of the thing, not a word - «la dieta del mio nutrizionista» is a fine question, and a word
-  list already cost a round of false refusals (S-061).
+- **A rule that must hold is enforced by the server, on every surface, not only written in the
+  prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
+  seven-day plan. So every answer the model writes for the athlete goes through
+  `CoachTopicPolicy.screen` - forbidden subject, diet (its shape, or the offer), a medicine by name,
+  the provider named where the coach is **Hybrx** - and transcriptions through `screenTranscript`.
+  The chat replaces a withheld answer with a fixed reply; every other surface shows
+  `coach.output.withheld`. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
+  `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` whose answer is not checked, unless
+  it is listed with the reason. Match the *shape* of a diet, not a word - «la dieta del mio
+  nutrizionista» is a fine question (S-061 cost a round of false refusals).
 - **Errors say what to do, not what happened.** No stack trace, no SQL, no provider message, no
   identifier of anyone else's row reaches a page. Nothing personal, secret or token-shaped is ever
   logged — the rules above about secrets and migrations are the same rule seen from a different

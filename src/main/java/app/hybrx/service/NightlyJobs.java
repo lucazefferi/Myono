@@ -116,6 +116,9 @@ public class NightlyJobs {
     private final app.hybrx.repository.RememberedDeviceRepository rememberedDevices;
     private final int rememberMeDays;
 
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
+
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
@@ -131,7 +134,9 @@ public class NightlyJobs {
             AiCallRepository aiCalls,
             app.hybrx.repository.RememberedDeviceRepository rememberedDevices,
             @org.springframework.beans.factory.annotation.Value("${app.security.remember-me-days:30}")
-            int rememberMeDays) {
+            int rememberMeDays,
+            CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
@@ -452,6 +457,10 @@ public class NightlyJobs {
                 return Outcome.NOTHING_TO_SAY;
             }
             String written = observation.strip();
+            if (!topicPolicy.passes(written, "nightly insight")) {
+                // Goes into the coach's memory for months, and is shown on the home.
+                return Outcome.WITHHELD;
+            }
             if (!isDurable(written)) {
                 // Refused rather than stored. The prompt asks for a habit; a prompt is guidance and
                 // this is the guarantee, because the cost of one snapshot getting through is months
@@ -505,6 +514,7 @@ public class NightlyJobs {
         ALREADY_SAID("already said"),
         NOT_DURABLE("stated a figure"),
         UNGROUNDED_CLAIM("claimed skipping without evidence"),
+        WITHHELD("withheld by the topic policy"),
         MEMORY_OFF("NO EMBEDDING MODEL"),
         WRITE_FAILED("write failed"),
         BUDGET_REFUSED("budget refused"),
