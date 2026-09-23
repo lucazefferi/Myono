@@ -2,8 +2,14 @@
 target/
 *.jar
 
-# Local secrets - the real one must never reach the repository
+# Local secrets - the real one must never reach the repository. `.env.*` too (a `.env.local`,
+# a `.env.prod` copied for a moment), keeping the example, which is documentation (scan S-011).
 .env
+.env.*
+!.env.example
+
+# Python bytecode from tools/
+__pycache__/
 
 # Uploaded .FIT files and generated exports
 /data/

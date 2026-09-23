@@ -35,6 +35,15 @@ test('generated Android application cannot back up the session or allow cleartex
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android:usesCleartextTraffic="false"/);
+    // allowBackup covers the cloud up to Android 11; from 12 a phone-to-phone transfer ignores it
+    // and copied the WebView's cookies, remember-me included (scan S-031). Only these rules stop it.
+    assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
+    const rules = readFileSync('android/app/src/main/res/xml/data_extraction_rules.xml', 'utf8');
+    for (const section of ['cloud-backup', 'device-transfer']) {
+      const block = rules.split(`<${section}>`)[1]?.split(`</${section}>`)[0] ?? '';
+      for (const domain of ['root', 'file', 'database', 'sharedpref', 'device_root'])
+        assert.match(block, new RegExp(`<exclude domain="${domain}" />`), `${section} excludes ${domain}`);
+    }
     const config = JSON.parse(readFileSync('capacitor.config.json', 'utf8'));
     const callbackHost = new URL(config.server.url).hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.equal((manifest.match(/android:scheme="hybrx"/g) || []).length, 1);

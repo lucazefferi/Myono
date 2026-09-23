@@ -314,7 +314,7 @@ every time it comes back. The athlete is told to upload the file again if it sho
 ## 4. Backups and recovery
 
 A production deployment is not ready for real user data until backup **and restore** have been tested.
-Back up both the database and the original `.FIT` storage.
+Back up the database: it is the only thing there is (the `.FIT` originals are deleted after import).
 
 Example database dump. The connection string is the Postgres service's own, read from Railway rather
 than typed here — it rotates, and a copy in a crontab is a credential nobody remembers having made:
@@ -405,6 +405,28 @@ pgvector**. A plain PostgreSQL service is not sufficient for the current migrati
 Use a PostgreSQL image/service that already includes both extensions. Migration `V1__init.sql`
 requires TimescaleDB primitives, and later schema uses pgvector.
 
+**Production runs an old TimescaleDB, and the tests run a newer one** (scan S-010). The Railway
+service uses `ghcr.io/railwayapp-templates/timescale-postgis-ssl:pg16-ts2.13` - TimescaleDB 2.13, from
+late 2023, on a tag that never moves, so PostgreSQL 16 does not get its quarterly fixes either. The
+integration tests use `timescale/timescaledb-ha:pg16`, which follows the current release: every
+migration is proven on a version production does not run.
+
+Upgrading is an operator's job with a maintenance window, because it is the one change here that can
+leave the database unable to start. In this order:
+
+1. **A backup, and a restore of it** into a disposable database (§4). Not optional: the next steps
+   change the files on the volume.
+2. Pick the newest `pg16-ts2.x` tag the same template publishes - **the same PostgreSQL major**
+   (16). A different major is `pg_upgrade`, not a tag change, and is a different procedure.
+3. Change the image of the database service on Railway and redeploy it. The data volume stays.
+4. As the **first** statement of a fresh session, before anything else touches TimescaleDB:
+   `psql -X "$DATABASE_URL" -c "ALTER EXTENSION timescaledb UPDATE;"`. The library on disk is new
+   and the catalogue is old until this runs; `-X` keeps a `.psqlrc` from loading it first.
+5. Check `SELECT extversion FROM pg_extension WHERE extname IN ('timescaledb','vector');`, then
+   redeploy the application: Flyway validates and `/healthz` says whether it can reach the database.
+
+If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
@@ -443,6 +465,20 @@ Typical Railway application variables:
 | `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until midnight. Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
+
+Read by the application and **almost never set**: each has a default that is the right value in
+production. They are here because a variable only the code knows about is found in the wrong place on
+the day it is needed (scan S-036); `EveryVariableIsDocumentedTest` keeps this table, `.env.example`
+and `application.properties` in step.
+
+| Variable | Default and purpose |
+| --- | --- |
+| `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
+| `APP_AI_CHAT_MODEL` | `gpt-4o-mini`: the model every coach talks to. Changing it changes the bill per call (§8) - redo the arithmetic first. |
+| `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in the server's time. Spring cron, six fields. |
+| `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
+| `STRAVA_BASE_URL` | `https://www.strava.com`: only to point the connector at a mock in a test. Never in production. |
+| `PORT` | Injected by Railway; `8080` locally (§6.4). |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -673,7 +709,10 @@ from its last round (S-050).
 **Railway is the small half and stays small.** At rest the application sat near 0.3–0.5 GB with
 `-Xmx512m`, and should stay there with `-Xmx1536m` because the periodic GC hands the heap back — to
 be confirmed on the first week of metrics after the change (at rest under 0.8 GB, peaks under
-2.5 GB); two replicas and a database with real history land around $60–80 a month at that size. It is mostly
+2.5 GB); one replica and a database with real history land around $60–80 a month at that size. **One, and it
+has to stay one** until the per-athlete limits move to the database: the rate limiter, the
+concurrency slots and the per-athlete lock of the AI caps all live in memory, and a second replica
+would double every one of them (scan S-036). It is mostly
 a fixed cost — the JVM, Tomcat, a connection pool fixed at 10 and bounded caches do not grow with the
 number of athletes. **What grows per athlete is the provider bill, and it is not on the Railway
 invoice.** Anyone reading the Railway dashboard to understand the cost of growth is reading the

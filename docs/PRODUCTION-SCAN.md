@@ -122,7 +122,7 @@ raggruppano.
   come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
-**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — la CI è verde su `main` dal 23/09 (run 1126 e 1127, IT compresi): un costruttore di utenti solo per le IT (`ItUsers`) con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`. **Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); questa sessione su Railway legge e basta****Manca «Wait for CI» su Railway**, da accendere a CI verde (`DEPLOYMENT.md` §6.4)**
+**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — la CI è verde su `main` dal 23/09 (run 1126 e 1127, IT compresi): un costruttore di utenti solo per le IT (`ItUsers`) con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`. **Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); lo strumento di Railway di questa sessione non espone quell'impostazione: si accende a mano in Settings → Source**
 
 - **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
   `source.checkSuites: false`.
@@ -290,7 +290,7 @@ raggruppano.
 - **Sforzo**: minimo (operazioni da operatore).
 
 ### S-010 — Immagine TimescaleDB vecchia
-**BASSO · PLAUSIBILE · APERTO**
+**BASSO · PLAUSIBILE · IN PARTE — **procedura pronta, aggiornamento non fatto**: cambia i file sul volume del database e l'ultimo passo (`ALTER EXTENSION timescaledb UPDATE`) richiede un accesso diretto al database che questa sessione non ha. Backup, ripristino provato, tag `pg16-ts2.x` più recente, estensione aggiornata: `DEPLOYMENT.md` §6.1**
 
 - **Dove**: `ghcr.io/railwayapp-templates/timescale-postgis-ssl:pg16-ts2.13`.
 - **Perché PLAUSIBILE**: TimescaleDB 2.13 è di fine 2023; non ho potuto consultare da qui l'elenco
@@ -301,7 +301,7 @@ raggruppano.
 - **Sforzo**: piccolo, ma con finestra di manutenzione.
 
 ### S-011 — File estranei tracciati nella radice del repository
-**BASSO · VERIFICATO · APERTO**
+**BASSO · VERIFICATO · CORRETTO (tolti i cinque file; `.gitignore` con `.env.*` (tranne l'esempio) e `__pycache__/`)**
 
 - **Dove**: `index.html` (37 KB, una pagina statica di prova), `finita.png` e `icone-lettura.png`
   (schermate di banco con dati inventati, niente di personale), e un file di 1,7 KB il cui nome è un
@@ -399,7 +399,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-019 — `spring.session.timeout=30m` non fa niente
-**BASSO · VERIFICATO (nessuna dipendenza `spring-session` nel `pom.xml`) · APERTO**
+**BASSO · VERIFICATO (nessuna dipendenza `spring-session` nel `pom.xml`) · CORRETTO (proprietà tolta: senza spring-session non la leggeva niente; i 30 minuti restano, dal predefinito di Spring Boot per `server.servlet.session.timeout`)**
 
 - **Dove**: `application.properties:50`. Il timeout in vigore è quello di Tomcat
   (`server.servlet.session.timeout`), che per caso vale anch'esso 30 minuti: cambiare questa riga non
@@ -587,7 +587,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-031 — Android: niente backup su cloud, ma il trasferimento da telefono a telefono copia la sessione
-**BASSO · VERIFICATO (manifest) + documentazione Android · APERTO**
+**BASSO · VERIFICATO (manifest) + documentazione Android · CORRETTO (`prepare.mjs` scrive `data_extraction_rules.xml` che esclude ogni dominio da cloud e trasferimento, e lo aggancia al manifest; `native-projects.test.mjs` vista fallire sul progetto vecchio. Arriva nell'app alla prossima build)**
 
 - **Dove**: `mobile/scripts/prepare.mjs:181` imposta `android:allowBackup="false"`, ma nessuna
   `dataExtractionRules`. Con targetSdk 36, da Android 12 in poi il trasferimento fra dispositivi
@@ -598,7 +598,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-032 — L'informativa e la richiesta d'accesso iOS non dicono quello che l'app legge
-**BASSO · VERIFICATO · APERTO**
+**BASSO · VERIFICATO · CORRETTO (informativa IT/EN a «fino a 500», versione 1.7; la richiesta d'accesso iOS nomina il sonno. `ThePolicySaysWhatThePhoneReadsTest` prende il tetto dal plugin, vista fallire)**
 
 - **Dove**: `legal/privacy-policy-it.html:133` (e `-en.html:117`) promette «fino a 100 riepiloghi
   allenamento»; il codice ne legge fino a 500 (`HybrxHealthPlugin.kt:34` `MAX_WORKOUTS = 500`, lo
@@ -647,7 +647,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-036 — Variabili d'ambiente lette dal codice e non documentate
-**BASSO · VERIFICATO · APERTO**
+**BASSO · VERIFICATO · CORRETTO (tutte le variabili lette sono in `.env.example` e in `DEPLOYMENT.md` §6.3; «two replicas» corretto in una, con il perché. `EveryVariableIsDocumentedTest`, vista fallire)**
 
 - Assenti da `DEPLOYMENT.md`: `AI_DAILY_PHOTO_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`,
   `APP_SLOW_REQUEST_MS`, `STRAVA_BASE_URL`, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` (S-004). Assenti da
@@ -808,7 +808,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-047 — Tre indici doppioni, e un endpoint che accetta una mappa senza limite
-**BASSO · VERIFICATO (migrazioni, codice) · APERTO**
+**BASSO · VERIFICATO (migrazioni, codice) · CORRETTO (V109 toglie i tre indici doppi (chiavi esterne coperte da UNIQUE e chiave primaria, `EveryForeignKeyIsIndexedTest` verde); `moveAll` rifiuta oltre 50 sedute (`MOST_MOVES_AT_ONCE`). `AWeekIsMovedWithinReasonTest`, vista fallire)**
 
 - `idx_provider_connections_owner` duplica `uq_provider_connection_owner` (V6, va via con Strava);
   `idx_athlete_results_event` è coperto da `uq_athlete_results_event` (V99);

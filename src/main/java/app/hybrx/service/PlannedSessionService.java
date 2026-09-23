@@ -997,11 +997,20 @@ public class PlannedSessionService {
      * <p>One refusal does not stop the rest. A day out of range is one session's problem, and
      * abandoning the other three because of it would lose work the athlete watched happen.
      *
+     * <p><b>At most {@link #MOST_MOVES_AT_ONCE} in one save</b>, and past that nothing moves. A week
+     * holds a few sessions a day at most; the map comes from the request, and every entry costs two
+     * queries inside one transaction, so without a ceiling the only bound was Tomcat's parameter
+     * count (scan S-047). Refused whole rather than cut: saving the first fifty of what somebody sent
+     * would be a week half rearranged, in an order nobody chose.
+     *
      * @param days the day each session should end on, keyed by session
      * @return how many actually moved, and the first refusal if there was one
      */
     @Transactional
     public Rearranged moveAll(UUID userId, Map<UUID, LocalDate> days) {
+        if (days.size() > MOST_MOVES_AT_ONCE) {
+            return new Rearranged(0, "planned.move.tooMany");
+        }
         int moved = 0;
         String firstProblem = null;
         for (Map.Entry<UUID, LocalDate> wanted : days.entrySet()) {
@@ -1030,6 +1039,9 @@ public class PlannedSessionService {
             return moved == 0;
         }
     }
+
+    /** How many sessions one save of the week may move; far more than a week holds. S-047. */
+    static final int MOST_MOVES_AT_ONCE = 50;
 
     /**
      * Un allenamento che c'è stato e che nessuna seduta programmata rivendica.

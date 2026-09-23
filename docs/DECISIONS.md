@@ -17070,3 +17070,37 @@ l'atleta vede, chiesti insieme.
 
 Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` su PostgreSQL vero
 (`ARecordIsOnTheAthletesDayIT`), che qui si salta e gira in CI.
+
+**Voci basse, lotto B: configurazione, repository, app mobile (23/09).** Chiesto insieme al lotto A.
+
+- **S-019.** `spring.session.timeout=30m` non la leggeva niente: senza `spring-session` la proprietà
+  non esiste. Tolta, come chiesto (*«tolgli se la prop non è usata»*). I trenta minuti di inattività
+  della specifica (§7.3) restano, e vengono dal predefinito di Spring Boot per
+  `server.servlet.session.timeout`: la riga tolta non li aveva mai decisi.
+- **S-047.** V109 toglie tre indici che ripetevano un vincolo sulle stesse colonne (una scrittura in
+  più a ogni INSERT per niente); le chiavi esterne restano coperte dal vincolo UNIQUE e dalla chiave
+  primaria, e `EveryForeignKeyIsIndexedTest`, che legge anche i DROP, è verde. E salvare la settimana
+  sposta al massimo 50 sedute: la mappa arriva dalla richiesta e ogni voce costava due query nella
+  stessa transazione, con il solo limite di Tomcat. Oltre, non si sposta niente: metà settimana
+  spostata in un ordine che nessuno ha scelto è peggio di un rifiuto.
+- **S-011.** Tolti dalla radice cinque file che nessuno usa (una pagina di prova, due schermate di
+  banco, un file creato per sbaglio da un comando, un `.pyc`); il `.gitignore` ignora `.env.*`
+  tranne l'esempio, e `__pycache__/`.
+- **S-036.** Ogni variabile letta da `application.properties` è in `.env.example` e in
+  `DEPLOYMENT.md`, e `EveryVariableIsDocumentedTest` tiene i tre file allineati, anche nel verso
+  opposto (una riga di esempio che nessuno legge). Corretta la stima dei costi che diceva «due
+  repliche»: è una, e deve restare una finché i limiti per atleta vivono in memoria.
+- **S-031.** Da Android 12 il trasferimento da telefono a telefono ignora `allowBackup` e copiava i
+  cookie della WebView, remember-me compreso: il telefono nuovo si apriva già dentro all'account.
+  `prepare.mjs` scrive regole di estrazione che escludono tutto, dal cloud e dal trasferimento. Il
+  progetto Android non è nel repository: arriva nell'app alla prossima build.
+- **S-032.** L'informativa diceva «fino a 100 riepiloghi allenamento», il telefono ne legge fino a
+  500; la richiesta d'accesso di iOS non nominava il sonno, che si legge. Si allineano i testi al
+  codice, non il contrario (500 è il tetto che l'import regge già a blocchi da 100): informativa alla
+  versione 1.7. `ThePolicySaysWhatThePhoneReadsTest` prende il numero dal plugin, non lo scrive.
+- **S-010, non fatto: preparato.** Aggiornare TimescaleDB in produzione cambia i file sul volume del
+  database, e il passo che lo completa (`ALTER EXTENSION timescaledb UPDATE` come prima istruzione)
+  richiede un accesso diretto al database che questa sessione non ha. La procedura, con il backup e
+  il ripristino provato prima, è in `DEPLOYMENT.md` §6.1. Per strada: la base delle IT diceva di
+  girare sulla «stessa immagine della produzione», ed è falso - stessa versione di PostgreSQL,
+  TimescaleDB più nuovo.

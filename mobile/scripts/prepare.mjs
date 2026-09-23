@@ -1,4 +1,4 @@
-import { access, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { configure } from './configure.mjs';
 import plist from 'plist';
@@ -21,6 +21,28 @@ async function replace(path, before, after) {
   if (source.includes(after)) return;
   if (!source.includes(before)) throw new Error(`Native template changed: ${path}`);
   await writeFile(path, source.replace(before, after));
+}
+// Scan S-031. allowBackup="false" stops the cloud backup up to Android 11; from Android 12 a
+// device-to-device transfer ignores it and copies the app's data - the WebView's cookies with it,
+// remember-me included, so a new phone would open already signed in to somebody's health data.
+// Only dataExtractionRules governs that transfer, and these exclude every domain from both.
+const DATA_EXTRACTION_RULES = `<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+${['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file',
+  'device_database', 'device_sharedpref'].map(d => `        <exclude domain="${d}" />`).join('\n')}
+    </cloud-backup>
+    <device-transfer>
+${['root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file',
+  'device_database', 'device_sharedpref'].map(d => `        <exclude domain="${d}" />`).join('\n')}
+    </device-transfer>
+</data-extraction-rules>
+`;
+async function configureAndroidDataExtraction(manifestPath) {
+  await mkdir('android/app/src/main/res/xml', { recursive: true });
+  await writeFile('android/app/src/main/res/xml/data_extraction_rules.xml', DATA_EXTRACTION_RULES);
+  await replace(manifestPath, 'android:allowBackup="false" android:usesCleartextTraffic="false"',
+    'android:allowBackup="false" android:usesCleartextTraffic="false" android:dataExtractionRules="@xml/data_extraction_rules"');
 }
 async function configureAndroidOauth(path, host) {
   let manifest = await readFile(path, 'utf8');
@@ -179,6 +201,7 @@ for (const platform of platforms) {
   if (platform === 'android') {
     await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
+    await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
     const host = new URL(config.server.url).hostname;
     await configureAndroidOauth('android/app/src/main/AndroidManifest.xml', host);
     await configureAndroidAppLinks('android/app/src/main/AndroidManifest.xml', host,
@@ -187,7 +210,9 @@ for (const platform of platforms) {
   } else {
     const plistPath = 'ios/App/App/Info.plist';
     const info = plist.parse(await readFile(plistPath, 'utf8'));
-    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories. Data is sent to your account only after you select the specific synchronisation action.';
+    // What the app reads, all of it: the sleep was read and not named here (scan S-032), and this is
+    // the sentence both the athlete and App Review hold the app to.
+    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories. Data is sent to your account only after you select the specific synchronisation action.';
     info.CFBundleURLTypes = [{
       CFBundleURLName: config.appId,
       CFBundleURLSchemes: ['hybrx']
