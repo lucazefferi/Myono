@@ -221,7 +221,7 @@ public class PlanProposalService {
         try {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                    .system(language.instructionFor(userId) + instructions(today))
+                    .system(language.instructionFor(userId) + instructions(today) + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(contextFor(userId, declared, today, news))
                     .call()
                     .chatResponse();

@@ -169,7 +169,7 @@ public class OneShotCoach {
               non ti sia stato dato" - resta esattamente dov'era.
             */
             ChatResponse response = client.prompt()
-                    .system(speak + systemPrompt + language.registerFor(speaks) + speak)
+                    .system(speak + systemPrompt + SecureCoachPrompt.HEALTH_BOUNDARY + language.registerFor(speaks) + speak)
                     .user(context)
                     .options(ChatOptions.builder()
                             .maxTokens(ROOM_TO_EXPLAIN)

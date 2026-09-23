@@ -270,7 +270,7 @@ public class MealEstimateService {
                     : asked;
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                    .system(language.instructionFor(userId) + INSTRUCTIONS)
+                    .system(language.instructionFor(userId) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(message -> {
                         message.text(question);
                         if (!media.isEmpty()) {

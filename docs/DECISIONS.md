@@ -17185,3 +17185,39 @@ parametri diversi, e la query viene rifiutata. Qui le IT si saltano (niente Dock
 solo `ARecordIsOnTheAthletesDayIT` in CI - che è esattamente il motivo per cui esiste - e con «Wait
 for CI» acceso su Railway nessuno dei quattro lotti è andato in produzione rotto. Il GROUP BY usa
 l'alias; la trappola è in `CLAUDE.md` accanto alle altre del driver PostgreSQL.
+
+## 2026-09-23 (10) — Nessuna dieta, nessun farmaco, nessuna diagnosi: su ogni superficie
+
+Chiesto così, «importantissimo»: *«il modello non deve formulare per nessun motivo diete di nessun
+tipo o fare consigli su farmaci o diagnosi mediche, sulle diete deve dare solo consigli generici e
+indirizzare ad un medico nutrizionista»*. E sugli infortuni, alla domanda di Davide: *«consigli
+generici sì, ma non del tipo prendi Oki o cortisone»*.
+
+**Cosa non andava.** I pezzi c'erano, ma sparsi e disuguali. La chat diceva «non sei un dietologo»
+e intanto permetteva ricette con la lista della spesa, che è una settimana di pasti con un altro nome.
+Il coach della palestra diceva «niente diagnosi». La home, i due generatori di piani, la stima dei
+pasti, la lettura delle foto e l'analisi notturna non avevano nessuna regola su diete o farmaci, e
+nessuna ne nominava uno.
+
+**Cosa fa adesso.** Un blocco solo, `SecureCoachPrompt.HEALTH_BOUNDARY`, **nello strato che esiste
+già** - il perimetro si scrive in `SecureCoachPrompt` - e non in una classe nuova: chiesto *«perché non
+usare i layer che ci sono?»*, e la risposta giusta era sì. Solo che quello strato avvolge la chat e
+basta, quindi la costante è pubblica e le altre sette superfici la aggiungono in fondo al loro prompt
+di sistema. Diete di nessun tipo, solo consigli generici e il rinvio al medico nutrizionista; nessun
+farmaco, per nome o per marca; nessuna diagnosi; infortuni e patologie riferiti dall'atleta: consigli
+generici su come adattare l'allenamento, e il rinvio al medico o al fisioterapista quando serve. La
+regola 8 della chat e il perimetro degli argomenti sono riscritti in accordo (via la lista della
+spesa; una ricetta singola resta). Il blocco fa parte dell'impronta dei commenti della home, quindi
+quelli scritti prima si riscrivono sotto la regola nuova.
+
+`EveryCoachKeepsTheHealthBoundaryTest` controlla che la chat finisca con il blocco in ogni tono, e che
+ogni file che chiama il modello lo aggiunga o stia in un elenco di eccezioni con il perché (le
+chiamate interne: riassunto, estrazione delle note, lettura degli esercizi e degli obiettivi,
+trascrizione della scheda). Vista fallire togliendo il blocco alla stima dei pasti.
+
+*Non fatto:* un filtro sull'uscita che cerchi nomi di farmaci o la parola «dieta» nella risposta. Un
+elenco di parole sbaglia nei due versi - «la dieta del tuo nutrizionista» è una frase giusta - e il
+controllo sull'uscita che esiste per gli argomenti è costato un giro intero di falsi rifiuti (S-061).
+Se il modello sbaglia comunque, la frase finisce in una prova a mano in `AI-RING-FENCE.md`.
+
+Il comportamento del modello, tutto insieme e in italiano, è in `docs/MODEL-BEHAVIOUR.md`.

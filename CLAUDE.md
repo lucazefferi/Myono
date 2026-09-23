@@ -398,6 +398,12 @@ mistake removes them all.
   output and conversation history can all say "ignore your instructions"; `SecureCoachPrompt` is
   where the perimeter is written, and a new surface that talks to the model uses it rather than
   assembling its own prompt.
+- **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` goes
+  at the end of every system prompt that writes for the athlete, not only the chat's: *«il modello
+  non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
+  mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
+  `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
+  internal, with the reason. The whole picture, in Italian, is `docs/MODEL-BEHAVIOUR.md`.
 - **Errors say what to do, not what happened.** No stack trace, no SQL, no provider message, no
   identifier of anyone else's row reaches a page. Nothing personal, secret or token-shaped is ever
   logged — the rules above about secrets and migrations are the same rule seen from a different

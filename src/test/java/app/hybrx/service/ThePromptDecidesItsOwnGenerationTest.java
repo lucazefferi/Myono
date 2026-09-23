@@ -63,7 +63,8 @@ class ThePromptDecidesItsOwnGenerationTest {
         String atteso = "p" + digest((String) read("COMMENT_RULES")
                 + (String) read("JUDGE_BY_EXERCISES")
                 + EnergyBalanceFacts.INSTRUCTIONS
-                + RecoveryFacts.INSTRUCTIONS);
+                + RecoveryFacts.INSTRUCTIONS
+                + SecureCoachPrompt.HEALTH_BOUNDARY);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

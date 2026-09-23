@@ -435,7 +435,7 @@ public class NightlyJobs {
                             greeting. If no line below is worth remembering, reply exactly: NOTHING.
                             Write NOTHING in capitals in English, exactly like that, whatever
                             language you are writing the observation in.
-                            """)
+                            """ + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(evidence.asPrompt())
                     .call()
                     .chatResponse();

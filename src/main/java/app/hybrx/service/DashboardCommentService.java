@@ -563,7 +563,10 @@ public class DashboardCommentService {
      */
     private static final String PROMPT_FINGERPRINT = "p" + shortDigest(
             COMMENT_RULES + JUDGE_BY_EXERCISES
-                    + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS);
+                    + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS
+                    // The health boundary travels with every box (OneShotCoach adds it); in the
+                    // key too, so advice written before it is rewritten under it.
+                    + SecureCoachPrompt.HEALTH_BOUNDARY);
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.

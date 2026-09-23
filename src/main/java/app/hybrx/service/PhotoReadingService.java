@@ -194,7 +194,7 @@ public class PhotoReadingService {
             var speaks = language.of(userId);
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                    .system(language.instructionFor(speaks) + INSTRUCTIONS)
+                    .system(language.instructionFor(speaks) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(message -> message
                             .text(caption == null || caption.isBlank()
                                     ? "Look at this."

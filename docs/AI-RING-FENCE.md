@@ -6,9 +6,13 @@ The chat coach is a product-scoped assistant, not a general search engine. Its a
 - training, sport physiology, physical recovery and injury prevention;
 - how the athlete feels: pain, soreness, fatigue, sleep, stress, motivation, body weight and shape,
   hunger, and "what do I do today/tomorrow" — however it is phrased;
-- nutrition and ordinary recipes, including ingredients, cooking methods and shopping lists.
+- general nutrition guidance and an ordinary recipe (ingredients and cooking method).
 
-Clinical diagnoses, prescribed diets and supplements keep their existing professional-referral rules.
+**Never, on any surface** (2026-09-23): a diet of any kind, advice on medicines (no Oki, no
+cortisone), or a medical diagnosis; injuries the athlete reports get general training guidance and a
+referral. That rule is `SecureCoachPrompt.HEALTH_BOUNDARY`, and the whole picture of how the model
+behaves is in [`MODEL-BEHAVIOUR.md`](MODEL-BEHAVIOUR.md). *(Until that date this file said recipes
+could include shopping lists, and that diets kept "their existing referral rules": both replaced.)*
 
 ## How the boundary works
 

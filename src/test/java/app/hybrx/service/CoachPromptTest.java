@@ -78,16 +78,19 @@ class CoachPromptTest {
     }
 
     @Test
-    @DisplayName("ordinary recipes are allowed without turning into clinical diet prescriptions")
+    @DisplayName("one ordinary recipe is allowed; a diet of any kind never is")
     void allowsRecipesButNotClinicalDiets() {
         String system = prompt.systemPrompt().replaceAll("\\s+", " ");
 
+        // 23/09: «il modello non deve formulare per nessun motivo diete di nessun tipo» - so the
+        // shopping list this used to allow is gone (a week of meals by another name), a single
+        // recipe stays, and a diet sends the athlete to a medical doctor specialised in nutrition.
         assertThat(system)
-                .contains("ordinary non-clinical recipes")
-                .contains("ingredients, cooking methods and a")
-                .contains("shopping list")
+                .contains("you never write a diet of any kind")
+                .contains("one ordinary recipe when asked")
                 .contains("clinical nutrition question")
-                .contains("qualified nutrition professional");
+                .contains("medical doctor specialised in nutrition")
+                .doesNotContain("shopping list.");
     }
 
     @Test

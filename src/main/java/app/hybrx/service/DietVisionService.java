@@ -142,7 +142,7 @@ public class DietVisionService {
                     : "Transcribe this eating plan.";
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                    .system(language.instructionFor(userId) + INSTRUCTIONS)
+                    .system(language.instructionFor(userId) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(message -> {
                         message.text(question);
                         message.media(media.toArray(Media[]::new));
