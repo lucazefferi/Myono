@@ -232,6 +232,42 @@ public class AiCoachToolCatalog {
         return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, context);
     }
 
+    @Tool(description = "Rearrange THE REST OF THE CURRENT WEEK in one proposal, for the athlete "
+            + "to confirm - never applied by this call. Use it when they cannot train on a day "
+            + "('oggi non riesco', 'giovedi' lavoro fino a tardi'), when they ask to move a session "
+            + "onto a day that already has one, or when they ask you to reshuffle the week. Pass "
+            + "only what happened: the days of this week they cannot train, and - if they asked for "
+            + "a session on a precise day - that session's id from getPlannedTraining and the day. "
+            + "The server computes the whole week: it keeps running and gym on separate days when "
+            + "that is their rule, never puts two hard days in a row, shortens or drops the cheapest "
+            + "sessions first and protects intervals and the long run. Do NOT compute a schedule "
+            + "yourself and do not chain single moves instead. Show the returned summary and ask "
+            + "them to confirm; it is written only when they confirm and you call "
+            + "confirmPendingChange. If the status is not_possible, say which of their rules stops "
+            + "it and ask which they would rather bend.")
+    public Map<String, Object> proposeWeekRearrangement(
+            @ToolParam(description = "Days of THIS week they cannot train, YYYY-MM-DD; empty if none",
+                    required = false)
+            List<String> unavailableDates,
+            @ToolParam(description = "Id of the session they asked to put on a precise day, or null",
+                    required = false)
+            String pinnedSessionId,
+            @ToolParam(description = "The day for that session, YYYY-MM-DD, or null", required = false)
+            String pinnedDate,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeWeekRearrangement(unavailableDates, pinnedSessionId, pinnedDate,
+                context);
+    }
+
+    @Tool(description = "Propose putting the week back as it was before the last rearrangement "
+            + "confirmed in THIS conversation, for the athlete to confirm. Use it only when they ask "
+            + "to undo it ('rimetti com'era', 'annulla la riorganizzazione').")
+    public Map<String, Object> proposeUndoRearrangement(ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeUndoRearrangement(context);
+    }
+
     @Tool(description = "Propose marking ONE dated event on the athlete's calendar - a race, a "
             + "timed test, coming back after a break, an operation - for the athlete to confirm; "
             + "never saved by this call. Use it whenever the athlete mentions something with a day "
@@ -254,8 +290,8 @@ public class AiCoachToolCatalog {
         return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
     }
 
-    @Tool(description = "Apply the single pending goal, gym-card, training-week, planned-session "
-            + "or calendar-event "
+    @Tool(description = "Apply the single pending goal, gym-card, training-week, planned-session, "
+            + "week-rearrangement or calendar-event "
             + "change in THIS "
             + "conversation. Call only on a later turn where the athlete explicitly confirms the "
             + "exact summary already shown. "

@@ -233,6 +233,17 @@ non porta da nessuna parte, e una dashboard vuota che nominava UNA delle tre vie
 imperativi che conosce si allunga di una riga quando ne serve uno nuovo, ed e' il prezzo di un
 controllo che non ha opinioni.
 
+**Una settimana la calcola Java, e si cambia tutta insieme.** Quando più di una seduta si muove -
+un giorno che salta, una seduta chiesta su un giorno occupato - il coach non concatena mosse
+singole: passa a `WeekRearranger` cosa è successo, e il calendario esce da lì, con le regole dello
+sport e quelle dell'atleta (`WeekHabits`: dette nella pagina della settimana o imparate dallo
+storico). Chiesto così: *«dovrebbe sapere che io corro e faccio palestra in giorni diversi e
+riadattare tutta la settimana»*. Due cose che non si rompono: **i passi si applicano tutti o
+nessuno**, ognuno ricontrollato sul giorno e lo stato in cui la proposta l'aveva visto; e **l'inverso
+non è mai una proposta in attesa** (ha colonne sue sulla conversazione), perché un «sì» detto dopo
+a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è un costo in
+`WeekRearranger` con il perché accanto, non una frase nel prompt.
+
 **Un campo di testo ha un limite, uno solo, in `TextLimits`.** La pagina lo legge con
 `th:maxlength="${T(app.hybrx.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
 controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero

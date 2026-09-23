@@ -124,6 +124,51 @@ class TheWholePageRendersTest {
     }
 
     /**
+     * Come l'atleta organizza la settimana: la riga dice da dove viene la regola, e il foglio nasce
+     * con le scelte già fatte.
+     *
+     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Reso
+     * davvero, perché è un foglio che si apre sulla pagina più fragile dell'applicazione (vedi sopra)
+     * e perché una scelta che il foglio non mostra spuntata è una scelta che il prossimo salvataggio
+     * cancella.
+     */
+    @Test
+    @DisplayName("le regole della settimana si leggono sulla pagina, e il foglio nasce con le scelte fatte")
+    void theWeekRulesAreOnThePage() {
+        String main = render(context -> {
+            context.setVariable("agendaWeek", settimana());
+            context.setVariable("agendaWeekOffset", 0);
+            context.setVariable("agendaWeekFirst", -1);
+            context.setVariable("agendaWeekLast", 12);
+            context.setVariable("agendaWeekRange", "5 - 11 ottobre");
+            context.setVariable("agendaHasRecorded", false);
+            context.setVariable("today", OGGI);
+            context.setVariable("monthOffset", 0);
+            context.setVariable("month", mese());
+            context.setVariable("sports", SportType.plannable());
+            context.setVariable("plans", List.of());
+            context.setVariable("planned", List.of());
+            context.setVariable("plansInAgenda", 0L);
+            context.setVariable("habitsApart", "learnedApart");
+            context.setVariable("habitsStated", "");
+            context.setVariable("habitsNever", List.of("MONDAY"));
+            context.setVariable("habitsNeverLabel", "lunedì");
+            context.setVariable("habitsOftenLabel", "mercoledì");
+            context.setVariable("habitDays", app.hybrx.dto.WeekdayChoice.week(Locale.ITALIAN));
+        });
+
+        assertThat(main.trim()).endsWith("</main>");
+        assertThat(main).contains("Corsa e palestra in giorni diversi: è quello che fai da otto settimane")
+                .contains("Mai di lunedì.")
+                .contains("Salti spesso di mercoledì")
+                .contains("id=\"week-habits\"");
+        assertThat(main).as("lunedì nasce spuntato")
+                .containsPattern("value=\"MONDAY\"\\s+checked");
+        assertThat(main).as("martedì no")
+                .doesNotContainPattern("value=\"TUESDAY\"\\s+checked");
+    }
+
+    /**
      * E la regola in forma di fatto sul sorgente, che è l'unica cosa per cui una lettura del testo
      * è lo strumento giusto: <b>nessuna pagina dichiara un {@code th:fragment} dentro al
      * {@code <main>} che poi consegna al layout.</b>

@@ -53,7 +53,87 @@
             </span>
             <a th:href="@{/programma#piani}" th:text="#{planned.plans.manage}">Manage plans</a>
         </p>
+
+        <!--/*
+          ---------- come organizzi la settimana ----------
+
+          "Dovrebbe sapere che io corro e faccio palestra in giorni diversi e riadattare tutta la
+          settimana." Sono le regole con cui il coach riorganizza la settimana quando un giorno
+          salta (WeekRearranger), e stanno qui perche' e' la pagina della settimana.
+
+          DA DOVE VIENE, DETTO. Quando l'atleta non ha scelto, lo storico decide per lui
+          (WeekHabits), e la riga lo dice: "dal tuo storico" non e' "l'hai scelto tu", e chi legge la
+          prima deve sapere che basta sceglierla per cambiarla.
+        */-->
+        <!--/* Un paragrafo solo, e sopra al comando: il comando sta sotto a cio' che modifica. La
+             stessa riga informativa dei piani qui sopra (planned-plans), non una classe nuova. */-->
+        <p class="planned-plans">
+            <span th:text="#{'planned.habits.now.' + ${habitsApart}}">
+                Running and gym on different days, from your history.</span>
+            <th:block th:if="${habitsNeverLabel != null and !#strings.isEmpty(habitsNeverLabel)}">
+                <span th:text="#{planned.habits.nowNever(${habitsNeverLabel})}">Never on Monday.</span>
+            </th:block>
+            <th:block th:if="${habitsOftenLabel != null and !#strings.isEmpty(habitsOftenLabel)}">
+                <span th:text="#{planned.habits.nowOften(${habitsOftenLabel})}">
+                    You often skip Wednesday: nothing new is moved there.</span>
+            </th:block>
+        </p>
+        <div class="manual-entry">
+            <button class="manual-entry-open" type="button" data-sheet-open="week-habits">
+                <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+                <span th:text="#{planned.habits.open}">How you organise your week</span>
+            </button>
+        </div>
     </div>
+
+    <!--/* Il foglio dal basso, lo stesso di tutta l'applicazione (checkin-dialog). */-->
+    <dialog class="checkin-dialog" id="week-habits" th:attr="aria-label=#{planned.habits.open}">
+        <form th:action="@{/planned/abitudini}" method="post" class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{planned.heading}">Planned sessions</p>
+                    <h2 th:text="#{planned.habits.open}">How you organise your week</h2>
+                </div>
+                <button class="orb-x" type="button" data-sheet-close
+                        th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+
+            <div class="record-sheet-body">
+                <p class="manual-entry-hint" th:text="#{planned.habits.hint}">
+                    When a day is lost, the coach rearranges the rest of the week by these rules.
+                </p>
+
+                <label for="habits-apart" th:text="#{planned.habits.apart}">Running and gym</label>
+                <select id="habits-apart" name="apart">
+                    <option value="" th:selected="${habitsStated == ''}"
+                            th:text="#{planned.habits.apart.unset}">Let Hybrx work it out</option>
+                    <option value="apart" th:selected="${habitsStated == 'apart'}"
+                            th:text="#{planned.habits.apart.apart}">Always on different days</option>
+                    <option value="together" th:selected="${habitsStated == 'together'}"
+                            th:text="#{planned.habits.apart.together}">The same day is fine</option>
+                </select>
+
+                <fieldset class="programme-days-off">
+                    <legend th:text="#{planned.habits.never}">Days you never train</legend>
+                    <label th:each="d : ${habitDays}" class="programme-pill">
+                        <input type="checkbox" name="never" th:value="${d.id()}"
+                               th:checked="${habitsNever.contains(d.id())}">
+                        <span th:text="${d.label()}">Mon</span>
+                    </label>
+                </fieldset>
+            </div>
+
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{planned.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
 
 
 

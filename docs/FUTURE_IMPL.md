@@ -132,6 +132,20 @@ cui è partita tutta la richiesta.
 
 **Stima:** due giornate, e dipende dalla 3.1 e dalla 3.2.
 
+> **[23/09] Il motore c'è, la tabella per gara no.** Chiesto con tre schermate: *«dovrebbe sapere
+> che io corro e faccio palestra in giorni diversi e riadattare tutta la settimana»*. Fatto:
+> `WeekRearranger` riorganizza il resto della settimana tutta insieme, con le regole dello sport
+> (mai due giorni duri di fila, niente due corse nello stesso giorno, salta prima la camminata poi il
+> lento, le ripetute si spostano o passano alla settimana dopo al posto di un lento) e quelle
+> dell'atleta (corsa e palestra separate, giorni senza, giorni saltati spesso); la chat lo usa con
+> una conferma sola e si può tornare indietro (DECISIONS 23/09 (5)). **Resta quello che questa
+> sezione chiede davvero:** le reazioni *diverse per gara* - il lungo di maratona spezzato in due
+> sedute medie, la palestra saltata che in Hyrox toglie volume di corsa. Il posto dove vanno è
+> `WeekRearranger`, come trasformazioni oltre che come costi. E tre cose più piccole: la palestra il
+> giorno prima delle ripetute costa uguale che sia gambe o spalle (il tipo di scheda non si legge
+> ancora); la stessa riorganizzazione dalla pagina della settimana, senza passare dalla chat; e il
+> costo di far saltare una seduta che non guarda quante ne restano di quella disciplina.
+
 ### 3.4 Il *pace drop* dal file `.FIT`
 
 **Perché.** *«Se il file .FIT mostra che l'atleta crolla a 5:30 al km dopo la stazione dei burpees,
@@ -792,7 +806,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**SR**~~ | ~~«Storico e record»~~ | fatta il 22/09, fuori dalla numerazione perché chiesta dopo: gruppo nel cassetto, gare e test conclusi, record (calcolati + a mano), infortuni | S2 | **fatta** |
 | **S3** | Il piano, senza modello *(la prossima)* | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
-| **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3) | S3, S4 | da fare |
+| **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3): **il motore c'è dal 23/09**, resta la tabella per gara | S3, S4 | in parte |
 | **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
 | **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |

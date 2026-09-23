@@ -56,6 +56,11 @@ public class CoachOperations {
     private static final String WEEK_SESSION_EDIT = "WEEK_SESSION_EDIT";
     /** Una data che l'atleta ha nominato parlando: una gara, un test, un rientro, un intervento. */
     private static final String EVENT_CREATE = "EVENT_CREATE";
+    /** Quello che resta della settimana, riorganizzato tutto insieme (vedi {@link WeekRearranger}). */
+    private static final String WEEK_REARRANGE = "WEEK_REARRANGE";
+
+    /** Per quanto si può tornare indietro da una riorganizzazione: la settimana dopo è un'altra. */
+    private static final java.time.Duration UNDO_LIFETIME = java.time.Duration.ofDays(7);
 
     private static final Set<String> AFFIRMATIVE = Set.of(
             "si", "sì", "confermo", "procedi", "approvo", "ok", "okay", "va bene",
@@ -82,6 +87,7 @@ public class CoachOperations {
     private final MessageSource messages;
     private final AthleteClock clock;
     private final AthleteEventService events;
+    private final WeekRearrangementService rearrangements;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -94,7 +100,7 @@ public class CoachOperations {
             ObjectProvider<PlanProposalService> weekWriters,
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
-            AthleteEventService events) {
+            AthleteEventService events, WeekRearrangementService rearrangements) {
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -109,6 +115,7 @@ public class CoachOperations {
         this.messages = messages;
         this.clock = clock;
         this.events = events;
+        this.rearrangements = rearrangements;
     }
 
     /** Today, the previous seven days, and the current written diet, only when requested. */
@@ -153,7 +160,47 @@ public class CoachOperations {
         return Map.of(
                 "openThisWeek", open.thisWeek(),
                 "bookedNextWeekNotOwedYet", open.nextWeek(),
-                "recentlyMissed", planned.missed(userId));
+                "recentlyMissed", planned.missed(userId),
+                "howTheyOrganiseTheirWeek", howTheyOrganiseTheirWeek(userId));
+    }
+
+    /**
+     * Le regole con cui si riorganizza la loro settimana, dette come fatti e non da ricavare.
+     *
+     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Il
+     * coach lo legge qui, detto o imparato, con il numero che lo giustifica - «in otto settimane mai
+     * insieme» - così lo può dire all'atleta invece di indovinarlo. E il giorno che salta spesso
+     * arriva con la proposta da fare: è la parte del lotto che impara dalle rinunce.
+     */
+    private Map<String, Object> howTheyOrganiseTheirWeek(UUID userId) {
+        UserService.WeekPreferences stated = users.getWeekPreferences(userId);
+        WeekHabits.Learned learned = rearrangements.learned(userId);
+        Map<String, Object> habits = new LinkedHashMap<>();
+        if (stated.separateRunAndGym() != null) {
+            habits.put("runAndGym", stated.separateRunAndGym()
+                    ? "always on different days - they said so" : "the same day is fine - they said so");
+        } else if (learned.apart() != null) {
+            habits.put("runAndGym", learned.apart()
+                    ? "on different days: in the last 8 weeks they ran on " + learned.runDays()
+                            + " days and went to the gym on " + learned.gymDays()
+                            + ", never on the same day"
+                    : "often on the same day (" + learned.sharedDays() + " days in 8 weeks)");
+        } else {
+            habits.put("runAndGym", "not known: better on different days");
+        }
+        habits.put("neverTrainOn", stated.neverTrainDays().stream().sorted()
+                .map(day -> day.name().toLowerCase(Locale.ROOT)).toList());
+        if (!learned.oftenSkipped().isEmpty()) {
+            habits.put("oftenSkipped", learned.oftenSkipped().stream().sorted()
+                    .map(day -> day.name().toLowerCase(Locale.ROOT)).toList());
+            habits.put("offerThem", "They missed at least 3 of the last 6 sessions on those days."
+                    + " Offer, once, to mark them as days they never train, on the Scheduled page"
+                    + " (suggestSections SCHEDULED) - and do not plan anything new on them.");
+        }
+        habits.put("toRearrange", "to move a session onto a day that already has one, or when they"
+                + " cannot train on a day, use proposeWeekRearrangement: it rearranges the whole"
+                + " rest of the week by these rules");
+        return habits;
     }
 
     /** At most ten recent cards; weights are athlete-authored values already stored in the app. */
@@ -320,6 +367,17 @@ public class CoachOperations {
                 if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
                     return Map.of("status", "rejected", "reason", "day_not_in_current_week");
                 }
+                // Il giorno ha gia' una seduta: una mossa sola la metterebbe sopra, ed e' il difetto
+                // riportato - le ripetute sopra la palestra del giovedi'. Si rimanda allo strumento
+                // che riorganizza la settimana intera, con questa seduta fissata su quel giorno.
+                boolean taken = thisWeek.stream().anyMatch(other -> !other.id().equals(id)
+                        && other.isOpen() && other.plannedOn().equals(day));
+                if (taken) {
+                    return Map.of("status", "rejected",
+                            "reason", "day_already_has_a_session",
+                            "instead", "call proposeWeekRearrangement with pinnedSessionId=" + id
+                                    + " and pinnedDate=" + day + ", plus the days they cannot train");
+                }
                 var payload = new WeekSessionEditPayload("MOVE", id, day.toString(), null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
                         moveSummary(target, day, locale));
@@ -441,6 +499,9 @@ public class CoachOperations {
                     applyWeekSessionEdit(userId, conversation.getPendingActionPayload());
                 case EVENT_CREATE ->
                     applyAthleteEvent(userId, conversation.getPendingActionPayload());
+                case WEEK_REARRANGE ->
+                    applyRearrangement(userId, conversation, conversation.getPendingActionPayload(),
+                            now);
                 default -> Map.of("status", "not_applied", "reason", "unknown_action");
             };
         } catch (JsonProcessingException corrupt) {
@@ -561,6 +622,182 @@ public class CoachOperations {
                 return Map.of("status", "not_applied", "reason", "unknown_action");
             }
         }
+    }
+
+    // ---------- la settimana riorganizzata tutta insieme ----------
+
+    /**
+     * Propone quello che resta della settimana riorganizzato, per una conferma sola.
+     *
+     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi e
+     * riadattare tutta la settimana, non semplicemente spostare corsa allo stesso giorno di
+     * palestra»</i>. Il modello passa solo cosa è successo - i giorni in cui l'atleta non può, la
+     * seduta che vuole in un giorno preciso - e il calendario lo calcola {@link WeekRearranger}.
+     * Niente viene scritto qui: come ogni proposta del coach, si scrive solo alla conferma.
+     *
+     * @param unavailableDates i giorni di questa settimana in cui non può, YYYY-MM-DD
+     * @param pinnedSessionId  la seduta che ha chiesto di mettere in un giorno preciso, o null
+     * @param pinnedDate       quel giorno, YYYY-MM-DD
+     */
+    public Map<String, Object> proposeWeekRearrangement(List<String> unavailableDates,
+            String pinnedSessionId, String pinnedDate, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Set<LocalDate> unavailable = new java.util.HashSet<>();
+        for (String raw : unavailableDates == null ? List.<String>of() : unavailableDates) {
+            LocalDate day = raw == null ? null : parseDate(raw);
+            if (day == null) {
+                return Map.of("status", "rejected", "reason", "invalid_date");
+            }
+            unavailable.add(day);
+        }
+        UUID pinned = pinnedSessionId == null || pinnedSessionId.isBlank() ? null
+                : parseId(pinnedSessionId);
+        LocalDate pinnedDay = pinnedDate == null || pinnedDate.isBlank() ? null : parseDate(pinnedDate);
+        if ((pinnedSessionId != null && !pinnedSessionId.isBlank() && pinned == null)
+                || (pinned == null) != (pinnedDay == null)) {
+            return Map.of("status", "rejected", "reason", "pinned_session_needs_id_and_date");
+        }
+        if (unavailable.isEmpty() && pinned == null) {
+            return Map.of("status", "rejected", "reason", "nothing_to_rearrange");
+        }
+
+        WeekRearrangementService.Proposal proposal =
+                rearrangements.propose(userId, unavailable, pinned, pinnedDay);
+        if (proposal.refusal() != null) {
+            return Map.of("status", "rejected", "reason", proposal.refusal());
+        }
+        Locale locale = localeFor(userId);
+        if (!proposal.plan().found()) {
+            return Map.of("status", "not_possible",
+                    "reason", "their rules leave no room for it",
+                    "rules", rulesLine(proposal, locale),
+                    "tell them", "Say which rule stops it and ask which they would rather bend."
+                            + " Do not propose a single move that breaks it.");
+        }
+        if (proposal.plan().changesNothing()) {
+            return Map.of("status", "nothing_to_change",
+                    "reason", "the rest of the week already fits these constraints");
+        }
+        var payload = new RearrangePayload(false,
+                WeekRearrangementService.stepsOf(proposal.plan().changes()));
+        return storePending(userId, conversationId, WEEK_REARRANGE, payload,
+                rearrangementSummary(proposal, locale));
+    }
+
+    /**
+     * Propone di rimettere la settimana com'era prima dell'ultima riorganizzazione confermata qui.
+     *
+     * <p>Una riorganizzazione cambia quattro sedute in un colpo, e rimetterle a mano una per una è il
+     * lavoro che l'atleta non vuole fare. L'inverso è stato scritto dal server alla conferma; anche
+     * lui si conferma, e anche lui si applica tutto o niente.
+     */
+    public Map<String, Object> proposeUndoRearrangement(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        ChatConversation conversation = conversations.findByIdAndUserId(conversationId, userId)
+                .orElse(null);
+        if (conversation == null || conversation.getRearrangementUndo() == null
+                || conversation.getRearrangementUndoAt() == null
+                || conversation.getRearrangementUndoAt().plus(UNDO_LIFETIME).isBefore(Instant.now())) {
+            return Map.of("status", "nothing_to_undo");
+        }
+        RearrangePayload undo;
+        try {
+            undo = json.readValue(conversation.getRearrangementUndo(), RearrangePayload.class);
+        } catch (JsonProcessingException corrupt) {
+            return Map.of("status", "nothing_to_undo");
+        }
+        return storePending(userId, conversationId, WEEK_REARRANGE, undo,
+                message(localeFor(userId), "chat.action.summary.rearrangeUndo"));
+    }
+
+    /**
+     * Applica i passi conservati, tutti o nessuno, e ricorda come tornare indietro.
+     *
+     * <p>L'inverso sta sulla conversazione e non come proposta in attesa: se lo fosse, il prossimo
+     * «sì» dell'atleta - a qualunque domanda - disferebbe la settimana appena sistemata.
+     */
+    private Map<String, Object> applyRearrangement(UUID userId, ChatConversation conversation,
+            String document, Instant now) throws JsonProcessingException {
+        RearrangePayload payload = json.readValue(document, RearrangePayload.class);
+        String problem = rearrangements.apply(userId, payload.steps());
+        if (problem != null) {
+            return Map.of("status", "not_applied", "reason", problem);
+        }
+        if (payload.undo()) {
+            conversation.rememberUndo(null, now);
+        } else {
+            conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true,
+                    WeekRearrangementService.inverseOf(payload.steps()))), now);
+        }
+        return Map.of("status", "applied", "action",
+                payload.undo() ? "week_restored" : "week_rearranged",
+                "canBeUndone", !payload.undo());
+    }
+
+    /**
+     * Cosa si conserva fra la proposta e la conferma.
+     *
+     * @param undo true quando riporta la settimana com'era: applicata, non lascia un altro inverso
+     */
+    public record RearrangePayload(boolean undo, List<WeekRearrangementService.Step> steps) {
+    }
+
+    /**
+     * Il riepilogo che l'atleta conferma: ogni cambiamento su una riga, poi le regole rispettate e
+     * quello che resta storto anche così.
+     */
+    private String rearrangementSummary(WeekRearrangementService.Proposal proposal, Locale locale) {
+        StringBuilder text = new StringBuilder(message(locale, "chat.action.summary.rearrangeHead"));
+        for (WeekRearranger.Change change : proposal.plan().changes()) {
+            String what = changeLabel(change.session(), locale);
+            String day = dayLabel(change.session().day(), locale);
+            text.append("\n- ").append(switch (change.op()) {
+                case MOVE -> message(locale, "chat.action.summary.rearrangeMove", what, day,
+                        dayLabel(change.to(), locale));
+                case SHORTEN -> message(locale, "chat.action.summary.rearrangeShorten", what, day,
+                        change.km().stripTrailingZeros().toPlainString());
+                case DROP -> message(locale, "chat.action.summary.rearrangeDrop", what, day);
+                case CARRY -> message(locale, "chat.action.summary.rearrangeCarry", what, day,
+                        fullDay(change.to(), locale));
+            });
+        }
+        String rules = rulesLine(proposal, locale);
+        if (!rules.isEmpty()) {
+            text.append("\n\n").append(rules);
+        }
+        for (WeekRearranger.Compromise broken : proposal.plan().compromises()) {
+            text.append("\n").append(message(locale,
+                    "chat.action.summary.rearrangeCompromise." + broken.name().toLowerCase(Locale.ROOT)));
+        }
+        return text.toString();
+    }
+
+    /** Le regole con cui si è riorganizzato, dette con da dove vengono: da lui o dallo storico. */
+    private String rulesLine(WeekRearrangementService.Proposal proposal, Locale locale) {
+        List<String> rules = new ArrayList<>();
+        if (proposal.habits().runAndGymApart()) {
+            rules.add(message(locale, Boolean.TRUE.equals(proposal.statedApart())
+                    ? "chat.action.summary.ruleApartStated" : "chat.action.summary.ruleApartLearned"));
+        }
+        if (!proposal.habits().never().isEmpty()) {
+            rules.add(message(locale, "chat.action.summary.ruleNever",
+                    proposal.habits().never().stream().sorted()
+                            .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
+                            .collect(java.util.stream.Collectors.joining(", "))));
+        }
+        rules.add(message(locale, "chat.action.summary.ruleHardDays"));
+        return message(locale, "chat.action.summary.rulesHead", String.join("; ", rules));
+    }
+
+    /** «Ripetute 8 km», «Palestra»: il tipo quando c'è, la disciplina altrimenti. */
+    private String changeLabel(WeekRearranger.Session session, Locale locale) {
+        String label = session.kind() != null && session.kind() != app.hybrx.model.SessionKind.REST
+                ? message(locale, "programme.kind." + session.kind().messageSuffix())
+                : message(locale, "sport." + session.sport().name().toLowerCase(Locale.ROOT));
+        return session.km() == null ? label
+                : label + " " + session.km().stripTrailingZeros().toPlainString() + " km";
     }
 
     private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,

@@ -52,6 +52,7 @@ public class PlannedSessionController {
     private final UserService users;
     private final AthleteEventService events;
     private final app.hybrx.service.ProgrammeService programme;
+    private final app.hybrx.service.WeekRearrangementService rearrangements;
     private final CurrentUserProvider currentUserProvider;
 
     /**
@@ -66,6 +67,7 @@ public class PlannedSessionController {
     public PlannedSessionController(PlannedSessionService planned,
             PlanProposalService proposals, TrainingPlanService plans, UserService users,
             AthleteEventService events, app.hybrx.service.ProgrammeService programme,
+            app.hybrx.service.WeekRearrangementService rearrangements,
             CurrentUserProvider currentUserProvider) {
         this.planned = planned;
         this.proposals = proposals;
@@ -73,6 +75,7 @@ public class PlannedSessionController {
         this.users = users;
         this.events = events;
         this.programme = programme;
+        this.rearrangements = rearrangements;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -140,6 +143,7 @@ public class PlannedSessionController {
           sta sulla pagina del programma, e questa riga e' il collegamento che ce la porta. Averlo in
           due posti vorrebbe dire due punti in cui si elimina un piano, e due modi di sbagliarsi.
         */
+        weekHabits(user.id(), model);
         model.addAttribute("plansInAgenda", programme.plans(user.id(),
                         org.springframework.context.i18n.LocaleContextHolder.getLocale()).stream()
                 .filter(plan -> plan.upcoming() > 0)
@@ -416,6 +420,65 @@ public class PlannedSessionController {
     public String discardProposal(RedirectAttributes redirect) {
         proposals.discard(currentUserProvider.get().id());
         return answer(null, "planned.propose.discarded", redirect, WEEKLY);
+    }
+
+    /**
+     * Come l'atleta organizza la settimana: quello che ha scelto, e quello che lo storico dice.
+     *
+     * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi»</i>. Il
+     * coach riorganizza la settimana con queste regole ({@code WeekRearranger}); qui l'atleta le
+     * vede e le cambia, e vede anche da dove vengono - «dal tuo storico» non è «l'hai scelto tu».
+     */
+    private void weekHabits(java.util.UUID userId, Model model) {
+        java.util.Locale locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        UserService.WeekPreferences stated = users.getWeekPreferences(userId);
+        app.hybrx.service.WeekHabits.Learned learned = rearrangements.learned(userId);
+        String apart;
+        if (stated.separateRunAndGym() != null) {
+            apart = stated.separateRunAndGym() ? "statedApart" : "statedTogether";
+        } else if (learned.apart() != null) {
+            apart = learned.apart() ? "learnedApart" : "learnedTogether";
+        } else {
+            apart = "unknown";
+        }
+        model.addAttribute("habitsApart", apart);
+        model.addAttribute("habitsStated", stated.separateRunAndGym() == null ? ""
+                : stated.separateRunAndGym() ? "apart" : "together");
+        model.addAttribute("habitsNever", stated.neverTrainDays().stream()
+                .map(java.time.DayOfWeek::name).toList());
+        model.addAttribute("habitsNeverLabel", stated.neverTrainDays().stream().sorted()
+                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
+                .collect(java.util.stream.Collectors.joining(", ")));
+        model.addAttribute("habitsOftenLabel", learned.oftenSkipped().stream().sorted()
+                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
+                .collect(java.util.stream.Collectors.joining(", ")));
+        model.addAttribute("habitDays", app.hybrx.dto.WeekdayChoice.week(locale));
+    }
+
+    /**
+     * Salva come l'atleta organizza la settimana.
+     *
+     * <p>Tutto quello che arriva è controllato qui: un valore sconosciuto per la separazione vale
+     * «non l'ho detto», un giorno che non è un giorno si ignora. Sono impostazioni, non testo libero,
+     * e nessuna delle due arriva mai al modello come istruzione: il coach le legge come fatti.
+     */
+    @PostMapping("/planned/abitudini")
+    public String saveHabits(@RequestParam(required = false) String apart,
+            @RequestParam(name = "never", required = false) List<String> never,
+            RedirectAttributes redirect) {
+        Boolean separate = "apart".equals(apart) ? Boolean.TRUE
+                : "together".equals(apart) ? Boolean.FALSE : null;
+        java.util.Set<java.time.DayOfWeek> days = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
+        for (String raw : never == null ? List.<String>of() : never) {
+            try {
+                days.add(java.time.DayOfWeek.valueOf(raw));
+            } catch (IllegalArgumentException | NullPointerException notADay) {
+                // Ignorato: un giorno che non è un giorno non si salva e non si spiega.
+            }
+        }
+        users.updateWeekPreferences(currentUserProvider.get().id(), separate, days);
+        redirect.addFlashAttribute("successKey", "planned.habits.saved");
+        return "redirect:/planned";
     }
 
     /**

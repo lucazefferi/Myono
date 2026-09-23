@@ -16528,3 +16528,69 @@ corretta arriva alla prossima riscrittura (al più tardi al cambio di fascia del
 **Come si tiene.** `AnIntervalSessionSaysItsTotalTest`: la divisione nelle due lingue e con i 400, i
 casi che non si dividono (fondo lento, ripetute che sono già tutta la seduta, palestra), e la riga
 del prompt eseguita. Vista fallire sul codice di prima.
+
+## 2026-09-23 (5) — La settimana si riorganizza tutta insieme, e il calendario lo calcola Java
+
+**Cosa non andava.** Con tre schermate: *«Oggi non riuscirò ad andare a correre per motivi
+lavorativi»*, poi *«Domani ho già palestra in programma, puoi rimescolare la mia settimana
+programmata spostando corsa a domani?»* - e il coach ha spostato le ripetute sul giovedì, sopra la
+palestra. Poi: *«Logica migliorabile, dovrebbe sapere che io corro e faccio palestra in giorni
+diversi e riadattare tutta la settimana, non semplicemente spostare corsa allo stesso giorno di
+palestra. È una funzionalità core.»* Il coach aveva uno strumento solo, che cambia una seduta per
+conferma, e niente gli diceva cosa pesa una seduta né come l'atleta organizza la settimana. Ha fatto
+esattamente quello che gli era stato chiesto, e non poteva fare altro.
+
+**Cosa fa adesso** (i sei punti approvati: «fai punti 1/6 del lotto»).
+
+1. **Ogni seduta sa che tipo è.** `planned_sessions.session_kind` (V106), scritto dal generatore del
+   programma; per le sedute scritte a mano e per quelle già in agenda lo ricava
+   `WeekRearranger.kindOf` in lettura - ripetute dalla nota (la stessa lettura della tessera), lungo
+   se è decisamente la corsa più lunga della settimana, lento il resto. Una regola sola, non una
+   UPDATE nella migrazione.
+2. **Le regole dell'atleta, dette o imparate.** «Come organizzi la settimana» nella pagina della
+   settimana: corsa e palestra separate, giorni in cui non si allena mai. Se non ha scelto, lo dice
+   lo storico (`WeekHabits`): dalle sedute *fatte* delle ultime otto settimane, con almeno quattro
+   giorni di corsa e tre di palestra; nessun giorno insieme vuol dire «separate», e la pagina dice
+   che è imparato e non scelto. Ho scelto «tutte e due» - impostazione e storico - perché la domanda
+   era rimasta senza risposta e l'una senza l'altra lascia un buco: la sola impostazione non aiuta
+   chi non la apre, il solo storico non si può correggere.
+3. **Le regole dello sport**, come costi in `WeekRearranger`, uno per regola con il perché accanto:
+   mai due giorni duri di fila (20), due corse o due palestre nello stesso giorno (6), palestra il
+   giorno prima delle ripetute (2), un giorno che salta spesso (2); la gara non si sposta.
+4. **Il pianificatore prova tutte le disposizioni** del resto della settimana e sceglie quella che
+   costa meno: spostare costa 1 più un decimo per giorno, far saltare costa quanto vale la seduta
+   (camminata 0,8, lento 3, palestra 4, ripetute 40), un lento spostato al giorno prima di un giorno
+   duro si accorcia di un terzo, e le ripetute senza posto passano alla settimana dopo al posto di un
+   lento (5). Sulla settimana delle schermate: ripetute a giovedì, e la palestra di giovedì salta -
+   non c'è un modo di tenere tutto senza due corse nello stesso giorno, e tiene le corse perché la
+   gara è una mezza. In 45 ms.
+5. **Una proposta, una conferma, una transazione.** `proposeWeekRearrangement` riceve solo cosa è
+   successo (i giorni in cui non può, la seduta chiesta in un giorno preciso); il riepilogo dice ogni
+   cambiamento, le regole rispettate e il compromesso che resta, se resta. Ogni passo porta il giorno
+   e lo stato in cui la proposta l'aveva vista: se uno solo non torna alla conferma, non si scrive
+   niente. `proposeUndoRearrangement` rimette tutto com'era, con un'altra conferma. E la mossa
+   singola su un giorno che ha già una seduta **viene rifiutata dal server** con l'indicazione di
+   usare la riorganizzazione: una regola scritta solo nel prompt è una regola che il modello salta.
+6. **Impara dalle rinunce.** Tre sedute mancate lo stesso giorno della settimana in sei settimane -
+   imprevisto, «altro», senza motivo; non l'infortunio, che è il corpo, e non «ho deciso», che è una
+   scelta - fanno un giorno che salta spesso: il pianificatore evita di spostarci altro, la pagina lo
+   dice, e il coach propone una volta di segnarlo come giorno libero. Una seduta fatta saltare da una
+   riorganizzazione confermata è registrata come «ho deciso di non farlo», quindi non insegna niente
+   di sbagliato sul giorno.
+
+**Perché l'inverso ha colonne sue** (`chat_conversations.rearrangement_undo`) e non è una proposta
+in attesa: se lo fosse, il prossimo «sì» dell'atleta - a qualunque domanda - disferebbe la settimana
+appena sistemata.
+
+**Come si tiene.** `WeekRearrangerTest` (la settimana delle schermate e le regole una per una),
+`WeekHabitsTest` (lo storico, e il vincolo del database allineato all'enum),
+`TheWeekIsRearrangedAsAWholeTest` (chat → servizio → pianificatore → righe vere, conferma, ritorno
+indietro, settimana cambiata nel frattempo), `CoachOperationsTest` (la mossa sopra un giorno
+occupato, vista fallire togliendo il controllo), e la pagina resa per intero con il foglio.
+
+**Deliberatamente non fatto.** Le reazioni diverse per gara di `FUTURE_IMPL.md` §3.3 - il lungo di
+maratona spezzato, la palestra saltata che in Hyrox toglie corsa - restano là: questo è il motore su
+cui andranno. La palestra il giorno prima delle ripetute costa uguale che sia gambe o spalle. La
+riorganizzazione si chiede solo dalla chat, non ancora con un comando nella pagina della settimana.
+E nessuna prova sulle risposte vere del modello: che chiami lo strumento giusto lo decide il prompt
+più il rifiuto del server, e il rifiuto è la parte verificata.

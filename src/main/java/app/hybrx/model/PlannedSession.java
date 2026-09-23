@@ -94,6 +94,18 @@ public class PlannedSession {
     @Column(name = "note", length = 300)
     private String note;
 
+    /**
+     * Che seduta e': ripetute, lungo, lento, forza.
+     *
+     * <p>Scritto dal generatore del programma, che lo sa; nullo per le sedute scritte a mano e per
+     * quelle nate prima di V106, per le quali lo ricava {@code WeekRearranger.kindOf}. Serve a
+     * riorganizzare la settimana: un lento si accorcia, le ripetute non si mettono il giorno dopo
+     * un lungo, e dalla sola disciplina non si distinguono.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "session_kind", length = 16)
+    private SessionKind sessionKind;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 16)
     private PlannedStatus status = PlannedStatus.PLANNED;
@@ -141,6 +153,26 @@ public class PlannedSession {
         this.durationMin = durationMin;
         this.planId = planId;
         this.note = note;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Che seduta e', detto da chi la scrive. Solo il generatore del programma lo sa. */
+    public void classify(SessionKind kind) {
+        this.sessionKind = kind;
+    }
+
+    public SessionKind getSessionKind() {
+        return sessionKind;
+    }
+
+    /**
+     * La stessa seduta, piu' corta.
+     *
+     * <p>Solo i chilometri, come {@link #moveTo} tocca solo il giorno: e' quello che fa una
+     * riorganizzazione della settimana quando un lento finisce il giorno prima delle ripetute.
+     */
+    public void resize(BigDecimal km) {
+        this.distanceKm = km;
         this.updatedAt = Instant.now();
     }
 

@@ -97,7 +97,8 @@ class CoachOperationsTest {
                 language,
                 messageSource,
                 clock,
-                events);
+                events,
+                mock(WeekRearrangementService.class));
     }
 
     private ToolContext context(String currentMessage) {
@@ -361,6 +362,31 @@ class CoachOperationsTest {
 
         operations.confirmPendingChange(context("Sì"));
         verify(planned).moveTo(athlete, run, TODAY.plusDays(1));
+    }
+
+    /**
+     * Una mossa sopra un giorno che ha già una seduta non si propone da sola.
+     *
+     * <p>Riportato: <i>«Domani ho già palestra in programma, puoi rimescolare la mia settimana
+     * spostando corsa a domani?»</i> - e le ripetute sono finite sopra la palestra. La mossa singola
+     * rimanda alla riorganizzazione della settimana, con la seduta fissata su quel giorno.
+     */
+    @Test
+    @DisplayName("spostare una seduta su un giorno che ne ha già una rimanda alla settimana intera")
+    void aMoveOntoATakenDayIsSentToTheRearrangement() {
+        java.util.UUID run = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, SUN)).thenReturn(List.of(
+                weekSession(run, SportType.RUNNING, TODAY),
+                weekSession(java.util.UUID.randomUUID(), SportType.STRENGTH, TODAY.plusDays(1))));
+
+        Map<String, Object> proposed = operations.proposePlannedSessionChange(
+                "MOVE", run.toString(), TODAY.plusDays(1).toString(), null, null,
+                context("sposta la corsa a domani"));
+
+        assertThat(proposed).containsEntry("status", "rejected")
+                .containsEntry("reason", "day_already_has_a_session");
+        assertThat(proposed.get("instead").toString()).contains("proposeWeekRearrangement");
+        assertThat(conversation.getPendingActionType()).isNull();
     }
 
     /**

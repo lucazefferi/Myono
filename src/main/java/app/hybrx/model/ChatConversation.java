@@ -56,7 +56,34 @@ public class ChatConversation {
     @Column(name = "pending_action_created_at")
     private Instant pendingActionCreatedAt;
 
+    /**
+     * L'inverso dell'ultima settimana riorganizzata qui, per rimetterla com'era.
+     *
+     * <p>Non e' una proposta in attesa, ed e' il motivo per cui ha colonne sue: se lo fosse, il
+     * prossimo "si'" dell'atleta - a qualunque domanda - disfarebbe la settimana appena sistemata.
+     * Diventa una proposta solo quando l'atleta chiede di tornare indietro. Scritto dal server.
+     */
+    @Column(name = "rearrangement_undo", columnDefinition = "text")
+    private String rearrangementUndo;
+
+    @Column(name = "rearrangement_undo_at")
+    private Instant rearrangementUndoAt;
+
     protected ChatConversation() {
+    }
+
+    /** Ricorda come tornare indietro dall'ultima riorganizzazione; null la dimentica. */
+    public void rememberUndo(String payload, Instant at) {
+        this.rearrangementUndo = payload;
+        this.rearrangementUndoAt = payload == null ? null : at;
+    }
+
+    public String getRearrangementUndo() {
+        return rearrangementUndo;
+    }
+
+    public Instant getRearrangementUndoAt() {
+        return rearrangementUndoAt;
     }
 
     public ChatConversation(UUID id, UUID userId, String firstQuestion) {

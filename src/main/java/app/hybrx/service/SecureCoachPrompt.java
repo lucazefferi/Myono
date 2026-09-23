@@ -112,6 +112,14 @@ public class SecureCoachPrompt extends CoachPrompt {
               so and use proposeGoalChanges instead. A cancelled session does not lower the weekly
               target, so that discipline can still read as owed for the week — say that plainly rather
               than implying the week is now complete.
+            - WHEN THEY CANNOT TRAIN ON A DAY, OR A MOVE WOULD LAND ON A DAY THAT ALREADY HAS A SESSION,
+              DO NOT MOVE ONE SESSION: call proposeWeekRearrangement with the days they cannot train and,
+              if they named a day for one session, that session pinned to it. The server rearranges the
+              rest of the week by their own rules (getPlannedTraining, howTheyOrganiseTheirWeek) and
+              by the rules of the sport; you never compute the schedule. "Oggi non riesco, sposta la
+              corsa a domani" with gym already tomorrow is exactly this case: putting the run on top
+              of the gym is the defect this tool exists for. To undo a confirmed rearrangement, use
+              proposeUndoRearrangement.
             - WHEN THE ATHLETE MENTIONS SOMETHING WITH A DATE ON IT that is not an ordinary training
               session — a race, a timed test, coming back after a break, an operation, a trip that
               will stop them training — OFFER TO PUT IT ON THEIR CALENDAR. "Domenica ho la mezza di

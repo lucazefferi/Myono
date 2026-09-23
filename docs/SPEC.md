@@ -656,6 +656,15 @@ informativo senza vendor lock-in.
   discipline e una sola chiede l'abbinamento, quindi il repository rilegge ciò che c'era e lo
   riapplica. Un abbinamento verso una disciplina non più selezionata cade da solo; verso se stessa lo
   vieta un CHECK.
+> **[v3.20] (2026-09-23)** **La settimana si riorganizza tutta insieme.** Quando un giorno salta, o
+> una seduta va spostata su un giorno che ne ha già una, il coach non sposta più una seduta alla
+> volta: chiama `proposeWeekRearrangement` e il resto della settimana lo calcola `WeekRearranger`,
+> in Java, con le regole dello sport e quelle dell'atleta. Una conferma sola per tutti i
+> cambiamenti, applicati tutti o nessuno, e si torna indietro con `proposeUndoRearrangement`. Le
+> regole dell'atleta stanno nella pagina della settimana («Come organizzi la settimana»: corsa e
+> palestra separate, giorni in cui non si allena mai) e, se non le ha scelte, le ricava lo storico
+> (`WeekHabits`). Ogni seduta porta il suo tipo (`planned_sessions.session_kind`, V106) quando la
+> scrive il programma; per le altre si ricava in lettura.
 - **[v1.1] Ordine della pagina:** la settimana proposta, poi la settimana in corso, poi il
   calendario e il modulo manuale. La proposta è l'unica cosa della pagina che chiede una decisione, e
   stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava

@@ -192,7 +192,21 @@ public record PlannedSessionView(
     }
 
     private BigDecimal intervalKm() {
-        if (sport != SportType.RUNNING || distanceKm == null || note == null) {
+        if (sport != SportType.RUNNING || distanceKm == null) {
+            return null;
+        }
+        return intervalKmIn(note);
+    }
+
+    /**
+     * I chilometri di ripetute scritti in una nota, o null se la nota non ne scrive.
+     *
+     * <p>Pubblico perche' la stessa lettura decide anche che una seduta scritta a mano e' di
+     * qualita' ({@code WeekRearranger.kindOf}): due modi di riconoscere "4×1000" sarebbero due
+     * risposte diverse sulla stessa riga.
+     */
+    public static BigDecimal intervalKmIn(String note) {
+        if (note == null) {
             return null;
         }
         java.util.regex.Matcher reps = REPS.matcher(note);

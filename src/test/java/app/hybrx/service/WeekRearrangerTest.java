@@ -1,0 +1,238 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.model.SessionKind;
+import app.hybrx.model.SportType;
+import app.hybrx.service.WeekRearranger.Ask;
+import app.hybrx.service.WeekRearranger.Change;
+import app.hybrx.service.WeekRearranger.Habits;
+import app.hybrx.service.WeekRearranger.Op;
+import app.hybrx.service.WeekRearranger.Plan;
+import app.hybrx.service.WeekRearranger.Session;
+
+/**
+ * La settimana riorganizzata tutta insieme, sulle settimane che l'hanno chiesta.
+ *
+ * <p>Riportato con tre schermate, il 23/09: <i>«Oggi non riuscirò ad andare a correre per motivi
+ * lavorativi»</i>, poi <i>«Domani ho già palestra in programma, puoi rimescolare la mia settimana
+ * programmata spostando corsa a domani?»</i> - e il coach ha spostato le ripetute sul giovedì, sopra
+ * la palestra. <i>«Dovrebbe sapere che io corro e faccio palestra in giorni diversi e riadattare tutta
+ * la settimana.»</i>
+ *
+ * <p>Le prove dicono le proprietà, non la settimana esatta: quale fra due disposizioni che rispettano
+ * tutto sia la migliore è una questione di pesi, e i pesi stanno scritti in {@link WeekRearranger}.
+ * Che corsa e palestra non finiscano nello stesso giorno non è una questione di pesi.
+ */
+class WeekRearrangerTest {
+
+    /** Mercoledì 23 settembre 2026, come nelle schermate. */
+    private static final LocalDate MON = LocalDate.of(2026, 9, 21);
+    private static final LocalDate TUE = MON.plusDays(1);
+    private static final LocalDate WED = MON.plusDays(2);
+    private static final LocalDate THU = MON.plusDays(3);
+    private static final LocalDate FRI = MON.plusDays(4);
+    private static final LocalDate SAT = MON.plusDays(5);
+    private static final LocalDate SUN = MON.plusDays(6);
+
+    private static final Habits APART = new Habits(true, false, EnumSet.noneOf(DayOfWeek.class),
+            EnumSet.noneOf(DayOfWeek.class));
+
+    private static Session done(SportType sport, SessionKind kind, LocalDate day) {
+        return new Session(UUID.randomUUID(), sport, kind, day, null, false);
+    }
+
+    private static Session open(SportType sport, SessionKind kind, LocalDate day, String km) {
+        return new Session(UUID.randomUUID(), sport, kind, day,
+                km == null ? null : new BigDecimal(km), true);
+    }
+
+    private final Session gymTue = done(SportType.STRENGTH, SessionKind.STRENGTH, TUE);
+    private final Session walkTue = done(SportType.WALKING, null, TUE);
+    private final Session quality = open(SportType.RUNNING, SessionKind.QUALITY, WED, "8");
+    private final Session gymThu = open(SportType.STRENGTH, SessionKind.STRENGTH, THU, null);
+    private final Session easyFri = open(SportType.RUNNING, SessionKind.EASY_RUN, FRI, "6");
+    private final Session gymSat = open(SportType.STRENGTH, SessionKind.STRENGTH, SAT, null);
+    private final Session walkSat = open(SportType.WALKING, null, SAT, "2");
+    private final Session longSun = open(SportType.RUNNING, SessionKind.LONG_RUN, SUN, "14");
+
+    private List<Session> theWeek() {
+        return List.of(gymTue, walkTue, quality, gymThu, easyFri, gymSat, walkSat, longSun);
+    }
+
+    /** Dove finisce ogni seduta, dopo i cambiamenti. Quelle saltate non ci sono. */
+    private static Map<LocalDate, List<Session>> after(List<Session> week, Plan plan) {
+        List<Session> result = new ArrayList<>();
+        for (Session session : week) {
+            Change change = plan.changes().stream()
+                    .filter(c -> c.session().id().equals(session.id()) && c.op() != Op.SHORTEN)
+                    .findFirst().orElse(null);
+            if (change == null) {
+                result.add(session);
+            } else if (change.op() == Op.MOVE) {
+                result.add(new Session(session.id(), session.sport(), session.kind(), change.to(),
+                        session.km(), session.open()));
+            }
+        }
+        return result.stream().collect(Collectors.groupingBy(Session::day));
+    }
+
+    @Test
+    @DisplayName("mercoledì non può, le ripetute a giovedì: la palestra di giovedì non resta lì")
+    void theRunDoesNotLandOnTheGym() {
+        Plan plan = WeekRearranger.rearrange(theWeek(), List.of(), APART,
+                new Ask(WED, SUN, Set.of(WED), quality.id(), THU));
+
+        assertThat(plan.found()).isTrue();
+        Map<LocalDate, List<Session>> week = after(theWeek(), plan);
+        assertThat(week.get(THU)).extracting(Session::id).contains(quality.id());
+        week.forEach((day, sessions) -> assertThat(
+                sessions.stream().anyMatch(s -> s.sport() == SportType.RUNNING)
+                        && sessions.stream().anyMatch(s -> s.sport() == SportType.STRENGTH))
+                .as("corsa e palestra nello stesso giorno, il %s", day).isFalse());
+        assertThat(week.getOrDefault(WED, List.of())).as("mercoledì non può").isEmpty();
+        assertThat(week.get(SUN)).extracting(Session::id).as("il lungo resta").contains(longSun.id());
+        assertThat(plan.changes()).filteredOn(c -> c.op() == Op.DROP)
+                .extracting(c -> c.session().id())
+                .as("le ripetute non saltano").doesNotContain(quality.id());
+    }
+
+    @Test
+    @DisplayName("senza la regola detta, corsa e palestra insieme sono sconsigliate ma possibili")
+    void withoutTheRuleItIsOnlyAdvice() {
+        Plan plan = WeekRearranger.rearrange(theWeek(), List.of(), Habits.none(),
+                new Ask(WED, SUN, Set.of(WED), quality.id(), THU));
+        assertThat(plan.found()).isTrue();
+        assertThat(after(theWeek(), plan).get(THU)).extracting(Session::id).contains(quality.id());
+    }
+
+    @Test
+    @DisplayName("una settimana che non ha niente di storto non cambia")
+    void aWeekThatIsFineIsLeftAlone() {
+        Plan plan = WeekRearranger.rearrange(theWeek(), List.of(), APART,
+                new Ask(WED, SUN, Set.of(), null, null));
+        assertThat(plan.changesNothing()).isTrue();
+    }
+
+    @Test
+    @DisplayName("mai due giorni duri di fila, se c'è un altro posto: il lungo non va il giorno dopo le ripetute")
+    void noTwoHardDaysInARow() {
+        Session q = open(SportType.RUNNING, SessionKind.QUALITY, WED, "8");
+        Session l = open(SportType.RUNNING, SessionKind.LONG_RUN, SAT, "16");
+        Session e = open(SportType.RUNNING, SessionKind.EASY_RUN, FRI, "6");
+        List<Session> week = List.of(q, e, l);
+        // Mercoledì salta: le ripetute non possono andare a venerdì prima del lungo di sabato.
+        Plan plan = WeekRearranger.rearrange(week, List.of(), APART,
+                new Ask(WED, SUN, Set.of(WED), null, null));
+        Map<LocalDate, List<Session>> after = after(week, plan);
+        LocalDate qualityDay = after.entrySet().stream()
+                .filter(en -> en.getValue().stream().anyMatch(s -> s.id().equals(q.id())))
+                .map(Map.Entry::getKey).findFirst().orElseThrow();
+        assertThat(qualityDay).isNotIn(FRI, SUN).isNotEqualTo(SAT);
+        assertThat(plan.compromises()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("quello che salta per primo è la camminata, poi il lento; le ripetute mai")
+    void theCheapestGoesFirst() {
+        // Restano due giorni per quattro sedute, due al giorno al massimo e corsa/palestra separate.
+        Session q = open(SportType.RUNNING, SessionKind.QUALITY, FRI, "8");
+        Session g = open(SportType.STRENGTH, SessionKind.STRENGTH, SAT, null);
+        Session e = open(SportType.RUNNING, SessionKind.EASY_RUN, SAT, "6");
+        Session w = open(SportType.WALKING, null, SUN, "3");
+        List<Session> week = List.of(q, g, e, w);
+        Plan plan = WeekRearranger.rearrange(week, List.of(), APART,
+                new Ask(FRI, SUN, Set.of(SUN), null, null));
+        assertThat(plan.changes()).filteredOn(c -> c.op() == Op.DROP)
+                .extracting(c -> c.session().id())
+                .doesNotContain(q.id());
+    }
+
+    @Test
+    @DisplayName("le ripetute senza un posto vanno alla settimana dopo, al posto di un lento")
+    void qualityWithNoRoomIsCarried() {
+        Session q = open(SportType.RUNNING, SessionKind.QUALITY, SAT, "8");
+        Session l = open(SportType.RUNNING, SessionKind.LONG_RUN, SUN, "16");
+        Session nextEasy = open(SportType.RUNNING, SessionKind.EASY_RUN, SUN.plusDays(2), "6");
+        // Sabato non può: le ripetute resterebbero solo domenica, insieme al lungo.
+        Plan plan = WeekRearranger.rearrange(List.of(q, l), List.of(nextEasy), APART,
+                new Ask(SAT, SUN, Set.of(SAT), null, null));
+        assertThat(plan.changes()).anySatisfy(c -> {
+            assertThat(c.op()).isEqualTo(Op.CARRY);
+            assertThat(c.session().id()).isEqualTo(q.id());
+            assertThat(c.to()).isEqualTo(nextEasy.day());
+        });
+        assertThat(plan.changes()).anySatisfy(c -> {
+            assertThat(c.op()).isEqualTo(Op.DROP);
+            assertThat(c.session().id()).isEqualTo(nextEasy.id());
+        });
+    }
+
+    @Test
+    @DisplayName("un lento spostato al giorno prima delle ripetute si accorcia")
+    void anEasyRunBeforeAHardDayIsShortened() {
+        Session e = open(SportType.RUNNING, SessionKind.EASY_RUN, WED, "9");
+        Session q = open(SportType.RUNNING, SessionKind.QUALITY, FRI, "8");
+        Plan plan = WeekRearranger.rearrange(List.of(e, q), List.of(), APART,
+                new Ask(WED, SUN, Set.of(WED), e.id(), THU));
+        assertThat(plan.changes()).anySatisfy(c -> {
+            assertThat(c.op()).isEqualTo(Op.SHORTEN);
+            assertThat(c.km()).isEqualByComparingTo("6");
+        });
+    }
+
+    @Test
+    @DisplayName("i giorni in cui non si allena mai restano vuoti, e quelli saltati spesso si evitano")
+    void neverDaysAndOftenSkippedDays() {
+        Habits habits = new Habits(true, false, EnumSet.of(DayOfWeek.FRIDAY),
+                EnumSet.of(DayOfWeek.THURSDAY));
+        Session q = open(SportType.RUNNING, SessionKind.QUALITY, WED, "8");
+        Session s = open(SportType.STRENGTH, SessionKind.STRENGTH, SAT, null);
+        List<Session> week = List.of(q, s);
+        Plan plan = WeekRearranger.rearrange(week, List.of(), habits,
+                new Ask(WED, SUN, Set.of(WED), null, null));
+        Map<LocalDate, List<Session>> after = after(week, plan);
+        assertThat(after.getOrDefault(FRI, List.of())).isEmpty();
+        assertThat(after.getOrDefault(THU, List.of())).as("giovedì salta spesso").isEmpty();
+    }
+
+    @Test
+    @DisplayName("il giorno chiesto e' occupato dalla palestra per chi le tiene separate: si dice, non si forza")
+    void anImpossibleAskSaysSo() {
+        Session gymToday = done(SportType.STRENGTH, SessionKind.STRENGTH, THU);
+        Session q = open(SportType.RUNNING, SessionKind.QUALITY, WED, "8");
+        Plan plan = WeekRearranger.rearrange(List.of(gymToday, q), List.of(), APART,
+                new Ask(WED, SUN, Set.of(WED), q.id(), THU));
+        assertThat(plan.found()).isFalse();
+    }
+
+    @Test
+    @DisplayName("il tipo di una seduta scritta a mano: ripetute dalla nota, lungo se e' decisamente la piu' lunga")
+    void theKindIsReadWhenNobodyWroteIt() {
+        assertThat(WeekRearranger.kindOf(null, SportType.RUNNING, "6×1000 m @ 4:15", new BigDecimal("10"),
+                null)).isEqualTo(SessionKind.QUALITY);
+        assertThat(WeekRearranger.kindOf(null, SportType.RUNNING, null, new BigDecimal("18"),
+                new BigDecimal("8"))).isEqualTo(SessionKind.LONG_RUN);
+        assertThat(WeekRearranger.kindOf(null, SportType.RUNNING, null, new BigDecimal("10"),
+                new BigDecimal("9"))).isEqualTo(SessionKind.EASY_RUN);
+        assertThat(WeekRearranger.kindOf(null, SportType.STRENGTH, null, null, null))
+                .isEqualTo(SessionKind.STRENGTH);
+        assertThat(WeekRearranger.kindOf(SessionKind.LONG_RUN, SportType.RUNNING, null,
+                new BigDecimal("5"), null)).as("quello scritto vince").isEqualTo(SessionKind.LONG_RUN);
+        assertThat(WeekRearranger.kindOf(null, SportType.WALKING, null, null, null)).isNull();
+    }
+}

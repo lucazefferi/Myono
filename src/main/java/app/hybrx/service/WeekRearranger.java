@@ -1,0 +1,570 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.SessionKind;
+import app.hybrx.model.SportType;
+
+/**
+ * Riorganizza quello che resta di una settimana, tutta insieme.
+ *
+ * <p><b>Il difetto che l'ha prodotta.</b> <i>«Dovrebbe sapere che io corro e faccio palestra in
+ * giorni diversi e riadattare tutta la settimana, non semplicemente spostare corsa allo stesso giorno
+ * di palestra»</i>. Il coach aveva uno strumento solo, che sposta una seduta; gli è stato chiesto
+ * «sposta la corsa a domani» e ha messo le ripetute sopra la palestra del giovedì. Ha fatto quello che
+ * gli era stato chiesto, e non poteva fare altro: niente gli diceva cosa pesa una seduta, cosa si
+ * può accorciare, cosa l'atleta non mette mai insieme.
+ *
+ * <p><b>Il calendario lo calcola Java, non il modello.</b> È la regola di tutta l'applicazione - il
+ * modello non ricava un numero - e una settimana è un numero con sette cifre. Il modello capisce cosa
+ * è successo («oggi non riesco», «spostala a domani») e lo passa qui come vincoli; qui si provano
+ * tutte le disposizioni e si sceglie quella che costa meno. Una settimana ha al più sette giorni e
+ * qualche seduta: provarle tutte è più semplice, e più onesto, di un'euristica.
+ *
+ * <p><b>Cosa costa.</b> Spostare una seduta costa poco, e un po' di più se va lontano; farla saltare
+ * costa quanto vale (una camminata quasi niente, le ripetute moltissimo); le regole dello sport - due
+ * giorni duri di fila, due corse nello stesso giorno - costano più di qualunque spostamento, e quelle
+ * dell'atleta ({@link Habits}) quando sono dette o imparate non si violano affatto. Il costo è una
+ * somma di numeri scritti qui sotto, uno per regola, e ognuno dice perché vale quello che vale.
+ *
+ * <p>Nessuna dipendenza da Spring né dal database: riceve sedute e restituisce cambiamenti, così le
+ * prove la eseguono su settimane vere senza un mock.
+ */
+public final class WeekRearranger {
+
+    /** Quante sedute in un giorno, al massimo. Tre in un giorno è un errore, non un piano. */
+    static final int MOST_PER_DAY = 2;
+
+    /**
+     * Quanti nodi prova la ricerca prima di accontentarsi della migliore trovata.
+     *
+     * <p>Con otto sedute e otto scelte ciascuna i casi sono milioni, ma il taglio sui costi parziali
+     * ne scarta quasi tutti. Il tetto c'è per la settimana patologica - venti sedute scritte a mano -
+     * dove una risposta buona fra un attimo vale più di quella perfetta fra un minuto.
+     */
+    static final int MOST_NODES = 2_000_000;
+
+    // ---------- i costi, uno per regola ----------
+
+    /** Spostare una seduta: poco, perché è il gesto che si sta chiedendo. */
+    static final double MOVE = 1.0;
+    /** Un po' di più per ogni giorno di distanza: a parità, la seduta resta vicino a dov'era. */
+    static final double MOVE_PER_DAY = 0.1;
+    /** Mandare le ripetute alla settimana dopo, al posto di un lento: meglio che perderle. */
+    static final double CARRY = 5.0;
+    /** Due sedute nello stesso giorno, quando è permesso: si può, ma meglio di no. */
+    static final double DOUBLE_DAY = 0.5;
+    /** Corsa e palestra nello stesso giorno quando l'atleta non l'ha detto: sconsigliato. */
+    static final double RUN_AND_GYM_SOFT = 2.0;
+    /** Due corse o due palestre nello stesso giorno: una delle due non serve a niente. */
+    static final double SAME_DISCIPLINE_TWICE = 6.0;
+    /** Palestra il giorno prima di ripetute o lungo: le gambe arrivano stanche alla seduta che conta. */
+    static final double GYM_BEFORE_HARD = 2.0;
+    /** Un giorno che l'atleta salta spesso: ci si può mettere qualcosa, ma rischia di saltare. */
+    static final double OFTEN_SKIPPED_DAY = 2.0;
+    /**
+     * Due giorni duri di fila, o due sedute dure nello stesso giorno.
+     *
+     * <p>Più di qualunque combinazione di spostamenti, meno che perdere le ripetute: tra un lungo il
+     * giorno dopo le ripetute e nessuna ripetuta, un allenatore sceglie il primo e lo dice.
+     */
+    static final double HARD_BACK_TO_BACK = 20.0;
+
+    private WeekRearranger() {
+    }
+
+    // ---------- che seduta è ----------
+
+    /** Quanto pesa una seduta: decide cosa si protegge, cosa si accorcia, cosa salta per primo. */
+    public enum Weight {
+        /** La gara: non si sposta mai. */
+        RACE,
+        /** Ripetute, lungo, corsa compromessa: si spostano, non saltano, non stanno vicine. */
+        HARD,
+        /** Palestra e circuiti. */
+        STRENGTH,
+        /** Il lento: si sposta, si accorcia, e salta prima della palestra. */
+        EASY,
+        /** Camminata e simili: la prima cosa che salta. */
+        LIGHT;
+
+        /** Quanto costa farla saltare. */
+        double dropCost() {
+            return switch (this) {
+                case RACE -> Double.POSITIVE_INFINITY;
+                case HARD -> 40.0;
+                case STRENGTH -> 4.0;
+                case EASY -> 3.0;
+                case LIGHT -> 0.8;
+            };
+        }
+    }
+
+    /**
+     * Che seduta è, quando non l'ha scritto il generatore del programma.
+     *
+     * <p>Le sedute scritte a mano e quelle nate prima di V106 hanno la disciplina e una nota, e il
+     * tipo si ricava da lì: le ripetute scritte nella nota ({@link PlannedSessionView#intervalKmIn},
+     * la stessa lettura della tessera), il lungo come la corsa decisamente più lunga della settimana,
+     * il resto è un lento. Una regola sola, qui, e non una UPDATE nella migrazione: le righe scritte
+     * a mano domani hanno bisogno della stessa.
+     *
+     * @param longestOtherRunKm la corsa più lunga fra le altre della settimana, o null se non ce ne sono
+     */
+    public static SessionKind kindOf(SessionKind stored, SportType sport, String note,
+            BigDecimal km, BigDecimal longestOtherRunKm) {
+        if (stored != null) {
+            return stored;
+        }
+        if (sport == null) {
+            return null;
+        }
+        return switch (sport) {
+            case STRENGTH -> SessionKind.STRENGTH;
+            case TRAINING -> SessionKind.METCON;
+            case RUNNING -> {
+                if (PlannedSessionView.intervalKmIn(note) != null) {
+                    yield SessionKind.QUALITY;
+                }
+                boolean clearlyLongest = km != null && km.compareTo(BigDecimal.valueOf(12)) >= 0
+                        && (longestOtherRunKm == null || km.compareTo(
+                                longestOtherRunKm.multiply(new BigDecimal("1.3"))) >= 0);
+                yield clearlyLongest ? SessionKind.LONG_RUN : SessionKind.EASY_RUN;
+            }
+            default -> null;
+        };
+    }
+
+    /** Il peso di una seduta dal suo tipo, o dalla disciplina quando il tipo non c'è. */
+    public static Weight weightOf(SessionKind kind, SportType sport) {
+        if (kind != null) {
+            return switch (kind) {
+                case RACE -> Weight.RACE;
+                case QUALITY, LONG_RUN, COMPROMISED -> Weight.HARD;
+                case STRENGTH, METCON -> Weight.STRENGTH;
+                case EASY_RUN -> Weight.EASY;
+                case REST -> Weight.LIGHT;
+            };
+        }
+        if (sport == null) {
+            return Weight.LIGHT;
+        }
+        return switch (sport) {
+            case STRENGTH, TRAINING -> Weight.STRENGTH;
+            case RUNNING, CYCLING, SWIMMING -> Weight.EASY;
+            default -> Weight.LIGHT;
+        };
+    }
+
+    // ---------- cosa entra ----------
+
+    /**
+     * Una seduta della settimana.
+     *
+     * @param kind già risolto con {@link #kindOf}
+     * @param open ancora da fare; una seduta fatta resta dov'è e conta per i giorni vicini
+     */
+    public record Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
+            boolean open) {
+
+        Weight weight() {
+            return weightOf(kind, sport);
+        }
+
+        boolean isRun() {
+            return sport == SportType.RUNNING;
+        }
+
+        boolean isGym() {
+            return weight() == Weight.STRENGTH;
+        }
+
+        boolean isHard() {
+            return weight() == Weight.HARD || weight() == Weight.RACE;
+        }
+    }
+
+    /**
+     * Come l'atleta organizza la settimana.
+     *
+     * @param runAndGymApart corsa e palestra mai nello stesso giorno: detto, o imparato dallo storico
+     * @param preferApart    non detto e non imparato: stesso giorno sconsigliato, non vietato
+     * @param never          i giorni in cui non si allena mai
+     * @param oftenSkipped   i giorni che salta spesso (vedi {@code WeekHabits})
+     */
+    public record Habits(boolean runAndGymApart, boolean preferApart, Set<DayOfWeek> never,
+            Set<DayOfWeek> oftenSkipped) {
+
+        public static Habits none() {
+            return new Habits(false, true, EnumSet.noneOf(DayOfWeek.class),
+                    EnumSet.noneOf(DayOfWeek.class));
+        }
+    }
+
+    /**
+     * Cosa è successo, detto dall'atleta e tradotto dal coach.
+     *
+     * @param unavailable i giorni in cui non può («oggi non riesco»)
+     * @param pinned      la seduta che ha chiesto di mettere in un giorno preciso, o null
+     * @param pinnedDay   quel giorno
+     */
+    public record Ask(LocalDate today, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned,
+            LocalDate pinnedDay) {
+    }
+
+    // ---------- cosa esce ----------
+
+    public enum Op {
+        /** Un altro giorno di questa settimana. */
+        MOVE,
+        /** Più corta: un lento finito il giorno prima di ripetute o lungo. */
+        SHORTEN,
+        /** Salta, e si può rimettere. */
+        DROP,
+        /** Alla settimana dopo, al posto di un lento che salta. */
+        CARRY
+    }
+
+    /**
+     * Un cambiamento.
+     *
+     * @param to il giorno nuovo, per MOVE e CARRY
+     * @param km i chilometri nuovi, per SHORTEN
+     */
+    public record Change(Op op, Session session, LocalDate to, BigDecimal km) {
+    }
+
+    /** Una regola che la settimana migliore trovata non riesce comunque a rispettare. */
+    public enum Compromise {
+        HARD_BACK_TO_BACK,
+        RUN_AND_GYM_SAME_DAY,
+        SAME_DISCIPLINE_TWICE
+    }
+
+    /**
+     * Cosa cambiare, e cosa resta storto anche così.
+     *
+     * @param found false quando nessuna disposizione rispetta le regole che non si violano - per
+     *     esempio la seduta chiesta in un giorno dove c'è già la palestra, per chi le tiene separate.
+     *     Si dice, invece di proporre una settimana che l'atleta ha già detto di non volere.
+     */
+    public record Plan(List<Change> changes, Set<Compromise> compromises, boolean found) {
+
+        public boolean changesNothing() {
+            return changes.isEmpty();
+        }
+    }
+
+    // ---------- la ricerca ----------
+
+    /**
+     * La settimana che costa meno.
+     *
+     * @param week      le sedute di questa settimana, fatte e da fare, senza quelle saltate
+     * @param nextWeek  le sedute aperte della settimana dopo: solo i lenti possono cedere il posto
+     */
+    public static Plan rearrange(List<Session> week, List<Session> nextWeek, Habits habits, Ask ask) {
+        List<LocalDate> days = new ArrayList<>();
+        for (LocalDate day = ask.today(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
+            days.add(day);
+        }
+        List<Session> movable = week.stream()
+                .filter(s -> s.open() && !s.day().isBefore(ask.today()))
+                .sorted(Comparator.comparing(Session::weight).thenComparing(Session::day))
+                .toList();
+        List<Session> fixed = week.stream().filter(s -> !movable.contains(s)).toList();
+        List<Session> slots = nextWeek.stream()
+                .filter(s -> s.open() && s.weight() == Weight.EASY && s.isRun())
+                .sorted(Comparator.comparing(Session::day))
+                .toList();
+
+        Search search = new Search(movable, fixed, slots, days, habits, ask);
+        search.run(0, 0.0);
+        return search.plan();
+    }
+
+    /** Una scelta per una seduta: un giorno, il posto di un lento della settimana dopo, o niente. */
+    private record Choice(LocalDate day, Session replaces, boolean drop) {
+
+        static Choice on(LocalDate day) {
+            return new Choice(day, null, false);
+        }
+
+        static Choice carry(Session easy) {
+            return new Choice(null, easy, false);
+        }
+
+        static Choice dropped() {
+            return new Choice(null, null, true);
+        }
+    }
+
+    private static final class Search {
+
+        private final List<Session> movable;
+        private final List<Session> fixed;
+        private final List<LocalDate> days;
+        private final Habits habits;
+        private final Ask ask;
+        private final List<List<Choice>> options = new ArrayList<>();
+        private final Choice[] current;
+        private Choice[] best;
+        private double bestCost = Double.POSITIVE_INFINITY;
+        private int nodes;
+
+        Search(List<Session> movable, List<Session> fixed, List<Session> slots,
+                List<LocalDate> days, Habits habits, Ask ask) {
+            this.movable = movable;
+            this.fixed = fixed;
+            this.days = days;
+            this.habits = habits;
+            this.ask = ask;
+            this.current = new Choice[movable.size()];
+            for (Session session : movable) {
+                options.add(optionsFor(session, slots));
+            }
+        }
+
+        /** Il giorno di prima per primo, poi i più vicini: a parità di costo vince il meno spostato. */
+        private List<Choice> optionsFor(Session session, List<Session> slots) {
+            List<Choice> choices = new ArrayList<>();
+            if (session.id().equals(ask.pinned()) && ask.pinnedDay() != null) {
+                choices.add(Choice.on(ask.pinnedDay()));
+                return choices;
+            }
+            if (session.weight() == Weight.RACE) {
+                choices.add(Choice.on(session.day()));
+                return choices;
+            }
+            days.stream()
+                    .filter(this::usable)
+                    .sorted(Comparator.comparingLong((LocalDate d) ->
+                            Math.abs(ChronoUnit.DAYS.between(session.day(), d)))
+                            .thenComparing(d -> d))
+                    .forEach(d -> choices.add(Choice.on(d)));
+            if (session.weight() == Weight.HARD) {
+                slots.forEach(easy -> choices.add(Choice.carry(easy)));
+            }
+            choices.add(Choice.dropped());
+            return choices;
+        }
+
+        private boolean usable(LocalDate day) {
+            return !ask.unavailable().contains(day) && !habits.never().contains(day.getDayOfWeek());
+        }
+
+        void run(int index, double partial) {
+            if (partial >= bestCost || ++nodes > MOST_NODES) {
+                return;
+            }
+            if (index == movable.size()) {
+                double total = partial + layoutCost(current);
+                if (total < bestCost) {
+                    bestCost = total;
+                    best = current.clone();
+                }
+                return;
+            }
+            Session session = movable.get(index);
+            for (Choice choice : options.get(index)) {
+                if (!fits(index, choice)) {
+                    continue;
+                }
+                current[index] = choice;
+                run(index + 1, partial + choiceCost(session, choice));
+                current[index] = null;
+            }
+        }
+
+        /** Le regole che non si violano mai: quante sedute in un giorno, un lento ceduto una volta. */
+        private boolean fits(int index, Choice choice) {
+            if (choice.replaces() != null) {
+                for (int i = 0; i < index; i++) {
+                    if (current[i] != null && choice.replaces().equals(current[i].replaces())) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            if (choice.drop()) {
+                return true;
+            }
+            List<Session> sameDay = on(choice.day(), index);
+            if (sameDay.size() + 1 > MOST_PER_DAY) {
+                return false;
+            }
+            Session session = movable.get(index);
+            if (habits.runAndGymApart()) {
+                for (Session other : sameDay) {
+                    if ((other.isRun() && session.isGym()) || (other.isGym() && session.isRun())) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /** Chi c'è già in quel giorno: le sedute ferme e quelle già messe prima di questa. */
+        private List<Session> on(LocalDate day, int upTo) {
+            List<Session> there = new ArrayList<>();
+            fixed.stream().filter(s -> s.day().equals(day)).forEach(there::add);
+            for (int i = 0; i < upTo; i++) {
+                if (current[i] != null && day.equals(current[i].day())) {
+                    there.add(movable.get(i));
+                }
+            }
+            return there;
+        }
+
+        private double choiceCost(Session session, Choice choice) {
+            if (choice.drop()) {
+                return session.weight().dropCost();
+            }
+            if (choice.replaces() != null) {
+                return CARRY;
+            }
+            if (choice.day().equals(session.day())) {
+                return 0.0;
+            }
+            double cost = MOVE + MOVE_PER_DAY
+                    * Math.abs(ChronoUnit.DAYS.between(session.day(), choice.day()));
+            if (habits.oftenSkipped().contains(choice.day().getDayOfWeek())) {
+                cost += OFTEN_SKIPPED_DAY;
+            }
+            return cost;
+        }
+
+        /** Le regole dello sport, sulla settimana intera: si possono vedere solo a disposizione finita. */
+        private double layoutCost(Choice[] chosen) {
+            double cost = 0.0;
+            LocalDate from = ask.today().minusDays(1);
+            for (LocalDate day = from; !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
+                List<Session> today = at(day, chosen);
+                cost += dayCost(today, day.isBefore(ask.today()));
+                List<Session> next = at(day.plusDays(1), chosen);
+                if (!day.plusDays(1).isAfter(ask.lastDay())) {
+                    if (today.stream().anyMatch(Session::isHard)
+                            && next.stream().anyMatch(Session::isHard)) {
+                        cost += HARD_BACK_TO_BACK;
+                    }
+                    if (today.stream().anyMatch(Session::isGym)
+                            && next.stream().anyMatch(s -> s.weight() == Weight.HARD)) {
+                        cost += GYM_BEFORE_HARD;
+                    }
+                }
+            }
+            return cost;
+        }
+
+        /** Quello che costa un giorno da solo. Ieri conta solo come vicino di oggi. */
+        private double dayCost(List<Session> there, boolean yesterday) {
+            if (yesterday || there.size() < 2) {
+                return 0.0;
+            }
+            double cost = DOUBLE_DAY * (there.size() - 1);
+            long runs = there.stream().filter(Session::isRun).count();
+            long gyms = there.stream().filter(Session::isGym).count();
+            long hards = there.stream().filter(Session::isHard).count();
+            if (runs > 1 || gyms > 1) {
+                cost += SAME_DISCIPLINE_TWICE;
+            }
+            if (runs > 0 && gyms > 0 && habits.preferApart()) {
+                cost += RUN_AND_GYM_SOFT;
+            }
+            if (hards > 1) {
+                cost += HARD_BACK_TO_BACK;
+            }
+            return cost;
+        }
+
+        private List<Session> at(LocalDate day, Choice[] chosen) {
+            List<Session> there = new ArrayList<>();
+            fixed.stream().filter(s -> s.day().equals(day)).forEach(there::add);
+            for (int i = 0; i < chosen.length; i++) {
+                if (chosen[i] != null && day.equals(chosen[i].day())) {
+                    there.add(movable.get(i));
+                }
+            }
+            return there;
+        }
+
+        Plan plan() {
+            if (best == null) {
+                return new Plan(List.of(), EnumSet.noneOf(Compromise.class), false);
+            }
+            List<Change> changes = new ArrayList<>();
+            for (int i = 0; i < best.length; i++) {
+                Session session = movable.get(i);
+                Choice choice = best[i];
+                if (choice.drop()) {
+                    changes.add(new Change(Op.DROP, session, null, null));
+                } else if (choice.replaces() != null) {
+                    changes.add(new Change(Op.CARRY, session, choice.replaces().day(), null));
+                    changes.add(new Change(Op.DROP, choice.replaces(), null, null));
+                } else if (!choice.day().equals(session.day())) {
+                    changes.add(new Change(Op.MOVE, session, choice.day(), null));
+                }
+            }
+            shortenTheEasyRunsBeforeAHardDay(changes);
+            return new Plan(List.copyOf(changes), compromises(), true);
+        }
+
+        /**
+         * Un lento spostato al giorno prima di ripetute o lungo si accorcia di un terzo.
+         *
+         * <p>Solo se è stato spostato: dove l'aveva messo il programma, il programma sapeva cosa
+         * faceva. Non sotto i 3 km, e a chilometri interi: «accorciato a 4,67 km» non è un piano.
+         */
+        private void shortenTheEasyRunsBeforeAHardDay(List<Change> changes) {
+            for (int i = 0; i < best.length; i++) {
+                Session session = movable.get(i);
+                Choice choice = best[i];
+                if (choice.day() == null || choice.day().equals(session.day())
+                        || session.weight() != Weight.EASY || !session.isRun()
+                        || session.km() == null) {
+                    continue;
+                }
+                boolean hardNext = at(choice.day().plusDays(1), best).stream()
+                        .anyMatch(s -> s.weight() == Weight.HARD);
+                BigDecimal shorter = session.km().multiply(BigDecimal.valueOf(2))
+                        .divide(BigDecimal.valueOf(3), 0, RoundingMode.HALF_UP)
+                        .max(BigDecimal.valueOf(3));
+                if (hardNext && shorter.compareTo(session.km()) < 0) {
+                    changes.add(new Change(Op.SHORTEN, session, null, shorter));
+                }
+            }
+        }
+
+        /** Le regole che restano rotte anche nella settimana migliore: si dicono, non si nascondono. */
+        private Set<Compromise> compromises() {
+            Set<Compromise> broken = EnumSet.noneOf(Compromise.class);
+            for (LocalDate day = ask.today(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
+                List<Session> there = at(day, best);
+                if (there.stream().filter(Session::isHard).count() > 1
+                        || (there.stream().anyMatch(Session::isHard)
+                                && at(day.minusDays(1), best).stream().anyMatch(Session::isHard))) {
+                    broken.add(Compromise.HARD_BACK_TO_BACK);
+                }
+                if (there.stream().anyMatch(Session::isRun) && there.stream().anyMatch(Session::isGym)) {
+                    broken.add(Compromise.RUN_AND_GYM_SAME_DAY);
+                }
+                if (there.stream().filter(Session::isRun).count() > 1
+                        || there.stream().filter(Session::isGym).count() > 1) {
+                    broken.add(Compromise.SAME_DISCIPLINE_TWICE);
+                }
+            }
+            return broken;
+        }
+    }
+}

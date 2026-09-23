@@ -131,6 +131,9 @@ public class ProgrammeService {
                 session.describe(sportOf(day.kind()), day.day(), null,
                         day.km(), minutesOf(day), null, noteFor(day, locale));
                 session.writtenBy(cycleId);
+                // Il tipo, che solo il generatore sa: riorganizzare la settimana ne ha bisogno per
+                // sapere cosa si accorcia e cosa non va il giorno dopo un lungo (V106).
+                session.classify(day.kind());
                 sessions.save(session);
                 written++;
             }

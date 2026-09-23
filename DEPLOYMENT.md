@@ -189,6 +189,14 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V106__the_week_can_be_rearranged.sql`** adds four nullable columns and two `CHECK`s, no
+backfill: `planned_sessions.session_kind` (the session's kind, written by the programme generator
+from now on; older and hand-written rows stay NULL and the kind is derived in Java),
+`users.separate_run_and_gym` and `users.never_train_days` (a 0–127 bitmask), and
+`chat_conversations.rearrangement_undo` / `rearrangement_undo_at` (the inverse of the last
+rearrangement confirmed in that conversation, overwritten by the next one — it does not grow).
+Nothing to watch after the deploy. `WeekHabitsTest` keeps `SessionKind` and the constraint in step.
+
 **`V105__what_kind_of_athlete.sql`** adds `users.athlete_type`, nullable, with a `CHECK` against a
 closed list. Nothing to backfill and nothing to watch: NULL means "they have not said", which is a
 legitimate answer the coach handles by saying nothing. `WhatKindOfAthleteTest` keeps the enum and
