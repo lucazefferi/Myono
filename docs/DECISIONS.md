@@ -16787,3 +16787,13 @@ una, `Pace.perKm`. La prova rende la pagina intera, ed era rossa con lo stesso m
 **S-062 — spostare una seduta oltre la fine del mese.** Il limite era ancora la domenica dopo la fine
 del mese; ora è quello dell'agenda, un anno di settimane, letto dalla stessa costante. Il messaggio
 diceva «solo nei sette giorni mostrati», che era falso già prima: ora dice il limite vero.
+
+**S-086 — la settimana riorganizzata dalla chat, vista male in tre posti.** Il database era giusto:
+la palestra «saltata di proposito» è una scelta reversibile, non una cancellazione, e la lascio
+così. Sbagliava la lettura. Un giorno futuro con una seduta saltata e una da fare è un giorno da
+fare, e nel cerchio va quella da fare; «In programma» elenca quello che è in programma; l'agenda
+disegna la saltata con il segno che le saltate hanno già nei giorni passati. E la chat non dice più
+«salta», che l'atleta ha letto come «annullata» restando poi ad aspettare una palestra sparita, ma
+«la tolgo (puoi rimetterla)». **Scelto, fra le due strade scritte nel registro**: nascondere la
+saltata dal riquadro della home invece di mostrarla sbarrata, perché il riquadro risponde a «cosa
+faccio», e per rimetterla c'è l'agenda.

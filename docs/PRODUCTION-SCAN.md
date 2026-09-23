@@ -1249,7 +1249,7 @@ raggruppano.
   sei è pensato per questo, e non succede).
 
 ### S-086 — La settimana riorganizzata dalla chat: la palestra «saltata» resta in programma, e la corsa spostata appare sbarrata
-**ALTO · VERIFICATO (screenshot di produzione del 23/09 alle 14:17; codice riletto) · APERTO — da non correggere prima dell'approvazione del lotto**
+**ALTO · VERIFICATO (screenshot di produzione del 23/09 alle 14:17; codice riletto) · CORRETTO (su un giorno non passato una seduta da fare vince su una saltata, e nel cerchio va quella da fare; il riquadro «In programma» non elenca le saltate (`DayPlan`); sull'agenda la saltata ha il segno delle saltate; la chat dice «la tolgo (puoi rimetterla)». `ASkippedSessionIsNotTheWholeDayTest` sul caso delle schermate e `TheWholePageRendersTest.aSkippedSessionLooksSkippedOnTheAgenda`, viste fallire; DECISIONS 23/09 (9))**
 
 - **Cosa si vede**, riportato con quattro schermate: *«ho chiesto alla chat di spostare un allenamento
   di corsa e dice che lo avrebbe spostato a giovedì e annullato la palestra, tuttavia nella

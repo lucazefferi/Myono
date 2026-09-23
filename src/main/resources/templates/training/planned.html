@@ -534,7 +534,12 @@
                       mette tutte le icone, per ogni disciplina. E' il bug che la striscia della home
                       ha gia' avuto.
                     */-->
-                    <label class="agenda-disc" th:for="'manage-' + ${booked.id()}">
+                    <!--/* Saltata di proposito: spenta e con la riga in diagonale, lo stesso segno dei
+                         giorni passati e della striscia della home (S-086). Senza, la palestra tolta
+                         dalla chat aveva la stessa icona piena della corsa. Si riapre lo stesso, e il
+                         pannello offre «Rimettila». */-->
+                    <label class="agenda-disc" th:for="'manage-' + ${booked.id()}"
+                           th:classappend="${booked.isSkipped()} ? 'agenda-disc-missed' : ''">
                         <span class="agenda-disc-icon" th:switch="${booked.sportSuffix()}">
                             <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                             <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>

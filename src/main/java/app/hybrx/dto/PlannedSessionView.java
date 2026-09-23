@@ -127,6 +127,11 @@ public record PlannedSessionView(
         return status == PlannedStatus.DONE;
     }
 
+    /** Saltata: né da fare né fatta, di proposito o per un giorno passato senza. */
+    public boolean isSkipped() {
+        return status == PlannedStatus.SKIPPED;
+    }
+
     /**
      * Still open, and the day has passed.
      *

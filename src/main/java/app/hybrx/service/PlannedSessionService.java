@@ -446,9 +446,14 @@ public class PlannedSessionService {
 
             // One state for the day, and training beats everything: a day with a workout on it is a
             // day that happened, whatever else was also written down for it.
+            //
+            // Poi una seduta ANCORA DA FARE vince su una saltata di proposito (S-086). Il 23/09 la chat
+            // ha spostato le ripetute a giovedì e tolto la palestra di giovedì, e la home sbarrava
+            // tutto giovedì - la corsa compresa - un giorno prima di arrivarci. Il giorno è da fare;
+            // sbarrata resta solo la disciplina saltata, qui sotto nel suo segno.
             WeekAtAGlance.State state = trained ? WeekAtAGlance.State.DONE
-                    : plannedAndGone ? WeekAtAGlance.State.MISSED
                     : plannedAhead ? WeekAtAGlance.State.AHEAD
+                    : plannedAndGone ? WeekAtAGlance.State.MISSED
                     : WeekAtAGlance.State.REST;
             // Sempre nello stesso ordine, qualunque sia quello in cui le sedute sono state scritte:
             // vedi SportType.readingOrder. L'ordinamento e' stabile, quindi le discipline fuori dalle
@@ -457,8 +462,11 @@ public class PlannedSessionService {
                     sports.entrySet().stream()
                             .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue(),
                                     fatte.contains(riga.getKey())))
-                            .sorted(java.util.Comparator.comparingInt(
-                                    sport -> SportType.readingOrder(sport.name())))
+                            // Prima quelle che non sono saltate: la prima va nel cerchio, e un cerchio
+                            // pieno su una disciplina saltata direbbe il contrario del suo segno.
+                            .sorted(java.util.Comparator
+                                    .comparing(WeekAtAGlance.Sport::missed)
+                                    .thenComparingInt(sport -> SportType.readingOrder(sport.name())))
                             .toList(),
                     state));
         }

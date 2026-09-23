@@ -206,6 +206,48 @@ class TheWholePageRendersTest {
         }
     }
 
+    /**
+     * S-086: una seduta saltata di proposito, in una settimana ancora da vivere, porta il segno della
+     * saltata. Senza, la palestra tolta dalla chat aveva la stessa icona piena della corsa accanto.
+     */
+    @Test
+    @DisplayName("sull'agenda una seduta saltata ha il segno della saltata, una da fare no")
+    void aSkippedSessionLooksSkippedOnTheAgenda() {
+        PlannedSessionView tolta = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
+                LUNEDI.plusDays(3), null, null, (short) 60, null, null, null,
+                PlannedStatus.SKIPPED, null, null);
+        String main = render(context -> {
+            context.setVariable("agendaWeek", java.util.stream.IntStream.range(0, 7)
+                    .mapToObj(LUNEDI::plusDays)
+                    .map(day -> new AgendaDay(day, day.equals(LUNEDI.plusDays(3))
+                            ? List.of(seduta(day), tolta) : List.of()))
+                    .toList());
+            context.setVariable("agendaWeekOffset", 0);
+            context.setVariable("agendaWeekFirst", -1);
+            context.setVariable("agendaWeekLast", 12);
+            context.setVariable("agendaWeekRange", "5 - 11 ottobre");
+            context.setVariable("agendaHasRecorded", false);
+            context.setVariable("today", OGGI);
+            context.setVariable("openSession", null);
+            context.setVariable("monthOffset", 0);
+            context.setVariable("month", mese());
+            context.setVariable("sports", SportType.plannable());
+            context.setVariable("plans", List.of());
+            context.setVariable("planned", List.of());
+        });
+
+        java.util.regex.Matcher discs = java.util.regex.Pattern
+                .compile("<label class=\"agenda-disc([^\"]*)\" for=\"manage-([0-9a-f-]+)\"")
+                .matcher(main);
+        java.util.Map<String, String> classes = new java.util.HashMap<>();
+        while (discs.find()) {
+            classes.put(discs.group(2), discs.group(1));
+        }
+        assertThat(classes.get(tolta.id().toString())).contains("agenda-disc-missed");
+        assertThat(classes).hasSize(2);
+        assertThat(classes.values()).filteredOn(c -> c.contains("agenda-disc-missed")).hasSize(1);
+    }
+
     private static PlannedSessionView seduta(LocalDate day) {
         return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null,
                 new BigDecimal("8.0"), (short) 45, null, null, null,

@@ -30,6 +30,17 @@ import java.util.Locale;
  */
 public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
 
+    /**
+     * Le sedute del giorno, senza quelle saltate.
+     *
+     * <p>Il riquadro si chiama «In programma» (S-086): una palestra tolta dalla chat restava elencata
+     * sotto «domani» come se ci fosse ancora. Si rimette dall'agenda, dove ha il suo segno.
+     */
+    public DayPlan {
+        sessions = sessions == null ? List.of()
+                : sessions.stream().filter(session -> !session.isSkipped()).toList();
+    }
+
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
 
     /**
