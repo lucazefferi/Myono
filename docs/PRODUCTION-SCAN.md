@@ -169,7 +169,7 @@ raggruppano.
 - **Sforzo**: minimo (impostazione Railway).
 
 ### S-004 — Nessun healthcheck: 502 a ogni deploy, e una migrazione fallita spegne il sito invece di fermare il deploy
-**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · IN PARTE — il codice è pronto: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). **Manca l'impostazione su Railway**, che questa sessione non tocca: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (`DEPLOYMENT.md` §6.4)**
+**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · CORRETTO (codice: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). Railway, impostato il 23/09 su richiesta: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` sul servizio `Hybrx`, in vigore dal deploy successivo (`DEPLOYMENT.md` §6.4))**
 
 - **Dove**: servizio `Hybrx`, nessun `healthcheckPath`. Actuator espone `health` con le sonde
   (`management.endpoint.health.probes.enabled=true`) ma sulla porta di gestione `9091`
@@ -244,7 +244,7 @@ raggruppano.
 - **Sforzo**: minimo (decisione più variabile).
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `5000`** sul servizio `Hybrx` (circa 320 atleti attivi; nel caso peggiore ~150 $ al mese), in vigore dal deploy successivo (`DEPLOYMENT.md` §6.3bis e §8). Manca l'allarme all'80%**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `1000`** sul servizio `Hybrx`, per una beta di al massimo dieci atleti (dieci al massimo di ogni tetto fanno circa 800 al giorno; nel caso peggiore ~30 $ al mese), in vigore dal deploy successivo; da alzare con gli atleti (`DEPLOYMENT.md` §6.3bis e §8). Manca l'allarme all'80%**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il

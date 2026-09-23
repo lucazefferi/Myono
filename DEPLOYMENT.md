@@ -516,11 +516,11 @@ changes it. Each is a setting or a deletion, done once:
 
 | Scan | What to do | Why |
 | --- | --- | --- |
-| S-004 | Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4) | a deploy that cannot start stays off, the old one keeps serving |
+| S-004 | ~~Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4)~~ **done 2026-09-23** on the `Hybrx` service, in force from the next deploy | a deploy that cannot start stays off, the old one keeps serving |
 | S-002 | «Wait for CI» on, now that CI is green | a red build is not deployed |
 | S-003 | Remove the public TCP proxy of the database; check first that `DB_URL` uses the private host | the health data is reachable only through the application |
 | S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8) | a ceiling on what is said to the model, not only how often |
-| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `5000`** on the `Hybrx` service (about 320 active athletes at ~15 rows a day; ~$150 a month if a runaway bug spent it every day). Revisit with the user count; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
+| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day; ~$30 a month if a runaway bug spent it every day). Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | Remove `hybrx-loadtest-runner`, delete the test account and its data, review `AI_UNLIMITED_ACCOUNTS` | nothing in production that was built to hit production |
 
@@ -636,7 +636,7 @@ day.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|
-| ceiling in force in production since 2026-09-23 (`AI_DAILY_PLATFORM_CALL_CAP`) | 5000 platform-wide | ~$150 |
+| ceiling in force in production since 2026-09-23 (`AI_DAILY_PLATFORM_CALL_CAP`, at most ten athletes) | 1000 platform-wide | ~$30 |
 | the code's default, without the variable | 2000 platform-wide | ~$60 |
 | 1000 accounts, ~25% active, a handful of questions each | ~2,500 | ~$75 |
 | 1000 accounts, all active daily, moderate use | ~9,000 | ~$270 |
