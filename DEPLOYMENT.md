@@ -72,9 +72,8 @@ At minimum:
 | --- | --- |
 | Java application container | Runs Hybrx |
 | PostgreSQL with TimescaleDB + pgvector | Primary data, telemetry and vector memory |
-| Persistent storage mounted at `/data/fit` | Original uploaded `.FIT` files |
 | HTTPS/public domain | Secure browser sessions and OAuth callbacks |
-| Off-site backups | Database + original `.FIT` recovery |
+| Off-site backups | Database recovery (`.FIT` files are deleted after import, §6.2) |
 | OpenAI API key | Required for AI-backed coach/photo features |
 
 You do **not** need Redis, a message broker, Kubernetes or a separate frontend runtime for the core
@@ -334,9 +333,8 @@ Test restoring regularly, for example into a disposable database:
 pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < backup.dump
 ```
 
-Also back up the platform volume mounted at `/data/fit`. It contains the original uploaded `.FIT`
-source files; losing it can leave database summaries intact while removing the source material needed
-for reprocessing/recovery.
+There is no file storage to back up: uploaded `.FIT` files are deleted as soon as they are imported
+(§6.2), and everything they carried is in the database.
 
 > **2026-09-17.** These two commands used to run through `docker compose exec -T db` against a VPS
 > that no longer exists. A backup procedure that names a container nobody runs is worse than none: it
@@ -407,23 +405,19 @@ pgvector**. A plain PostgreSQL service is not sufficient for the current migrati
 Use a PostgreSQL image/service that already includes both extensions. Migration `V1__init.sql`
 requires TimescaleDB primitives, and later schema uses pgvector.
 
-### 6.2 Persistent volume
+### 6.2 Uploaded files: no volume
 
-Railway application filesystems are ephemeral across redeploys. Mount a persistent volume at:
-
-```text
-/data/fit
-```
-
-Without it, uploaded `.FIT` files can disappear while the database and activity summaries continue to
-look healthy.
+`.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
+deleted as soon as the import job ends. No volume is needed, and none should be mounted just in case:
+a volume would keep nothing, because nothing is left to keep.
 
 > **Today the `Hybrx` service has no volume mounted** (scan S-005, read from Railway on 2026-09-23), so
 > the originals are lost at every deploy. Nothing re-reads an original after the import, and since
 > 2026-09-23 an import that failed - for instance because its file was lost during a deploy - no
-> longer blocks uploading the same file again. **Decided on 2026-09-23: the volume is not needed
-> today and is postponed** (`docs/FUTURE_IMPL.md` §13.3); mount it when a feature has to re-read the
-> originals. Until then this paragraph describes the future setup, not the current one.
+> longer blocks uploading the same file again. **Decided on 2026-09-23: no volume.** Each file is
+> deleted as soon as its import job ends (`docs/FUTURE_IMPL.md` §13.3), so `APP_STORAGE_PATH` only
+> holds files for the few seconds between upload and import. A deploy in that window can still lose a
+> file; the athlete sees a failed import and uploads it again.
 
 ### 6.3 Application variables
 
@@ -569,8 +563,8 @@ Verify in this order:
 1. Open `/login` and confirm normal styling/static assets.
 2. Register/sign in to prove database connectivity and migrations.
 3. Confirm `timescaledb` and `vector` exist in `pg_extension`.
-4. Upload a `.FIT`, redeploy, and confirm the activity still works **and the original file still exists
-   under `/data/fit`**.
+4. Upload a `.FIT`, and confirm the activity and its charts are there **and the file is gone from
+   `/data/fit`** once the import job shows as completed.
 5. Ask the coach a numeric question and compare its answer with the dashboard to verify tool-backed
    grounding.
 6. Check production security headers and TLS.
@@ -1094,8 +1088,8 @@ with a bounded/asynchronous architecture.
 
 These are intentionally explicit so they are treated as work rather than surprises:
 
-- **Backups are deployment responsibility.** Configure off-platform database and `/data/fit` backup and
-  prove a restore before relying on them.
+- **Backups are deployment responsibility.** Configure an off-platform database backup and prove a
+  restore before relying on it. There are no stored files to back up.
 - **Single application instance is the safe default.** Scheduled jobs are not currently protected by
   a distributed scheduler lock; do not scale horizontally without addressing duplicate execution.
 - **Full integration tests must be run in a Docker-capable environment** before treating a release as
@@ -1122,7 +1116,8 @@ These are intentionally explicit so they are treated as work rather than surpris
   for remember-me. Sticky sessions at the proxy, or a hashed session id written by hand, are the
   answers for the day horizontal scale is actually needed.
 - **Encryption at rest is not verified.** The database holds weight, check-ins, chat, notes,
-  measurements and sex in clear text, and `/data/fit` holds GPS traces. Volume encryption is a
+  measurements and sex in clear text (GPS traces are not kept: uploaded `.FIT` files are deleted after
+  the import). Volume encryption is a
   property of the platform, not of this repository, and the provider's public documentation does not
   state it for volumes or databases. Obtain it in writing and cite it in `docs/SPEC.md` §7.14 (A02),
   or treat the data as unencrypted at rest when answering a privacy question. Security audit of
@@ -1159,5 +1154,5 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 | Need metrics | Read actuator metrics only from the private management network/port |
 | Rotate OpenAI key | Rotate provider key, update platform secret, redeploy/restart app |
 | Strava stops importing | Check OAuth connection, public base URL, subscription reconciliation and logs |
-| `.FIT` files disappear after deploy | Verify the persistent `/data/fit` volume mount |
-| Restore needed | Restore database backup and matching `.FIT` storage backup, then verify application integrity |
+| An import fails after a deploy | Expected if the deploy happened between upload and import: the file was on the old container. Upload it again; a failed import no longer blocks it |
+| Restore needed | Restore the database backup, then verify application integrity |

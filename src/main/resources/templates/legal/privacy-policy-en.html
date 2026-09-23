@@ -139,10 +139,11 @@
                 gym schedules; scheduled sessions and proposed weeks.
             </p>
             <p>
-                If you upload <strong>.FIT</strong> files, the original file is kept exactly as it is, and
-                a .FIT file recorded by a watch <strong>also contains the GPS track</strong>. The
-                application neither uses nor shows the coordinates — no position is written to the database
-                — but the file stays what you uploaded. Deleting your account deletes it too.
+                If you upload <strong>.FIT</strong> files, each file is read once and then
+                <strong>deleted</strong>, as soon as the import is finished. A .FIT file recorded by a
+                watch also contains the GPS track: the application does not use it, no position is written
+                to the database, and after the import the file is gone too. The activity and its telemetry
+                remain, kept for the periods listed below.
             </p>
 
             <h3>Food</h3>

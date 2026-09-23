@@ -299,6 +299,26 @@ class TheWholePageRendersTest {
         assertThat(main).as("e la pagina arriva in fondo").contains("/delete");
     }
 
+    /**
+     * Sotto ai grafici, fino a quando restano: il file caricato si butta dopo l'import, quindi i
+     * campioni nel database sono l'unica copia del dettaglio, e spariscono dopo 13 mesi. Chiesto il
+     * 23/09: <i>«specifica che i valori telemetrici sono disponibili per 13 mesi»</i>.
+     */
+    @Test
+    @DisplayName("una corsa con i grafici dice fino a quando restano")
+    void aRunWithChartsSaysUntilWhen() {
+        String main = render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 2950,
+                    10000.0, 300.0, 150, 172, null, null, 170, 40.0, 700, 80.0, List.of(),
+                    "FIT_UPLOAD", null));
+            context.setVariable("hasDetailedData", true);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        assertThat(main).contains("22/10/2027").contains("13");
+    }
+
     private static String render(Consumer<WebContext> model) {
         return render("training/planned", model);
     }

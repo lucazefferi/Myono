@@ -34,6 +34,27 @@ public record ActivityDetail(
         String externalId) {
 
     /**
+     * How long the second-by-second samples are kept: thirteen months, then TimescaleDB drops them
+     * (V5). The same number the migration writes; {@code TheDetailIsKeptThirteenMonthsTest} keeps the
+     * two in step.
+     */
+    public static final int TELEMETRY_KEPT_MONTHS = 13;
+
+    /**
+     * The day the charts of this session stop being available, printed under them.
+     *
+     * <p>Asked for on 23/09: <i>«specifica che i valori telemetrici sono disponibili per 13 mesi»</i>.
+     * With the uploaded file thrown away after the import, the samples in the database are the only
+     * copy of the detail - so the page says until when, instead of letting the charts disappear one
+     * day without a word. Approximate by a few days: the database drops samples a week-long chunk
+     * at a time.
+     */
+    public Instant detailKeptUntil() {
+        return startTime.atZone(java.time.ZoneOffset.UTC).plusMonths(TELEMETRY_KEPT_MONTHS).toInstant();
+    }
+
+
+    /**
      * Whether this workout came from Strava, and can therefore be linked back to it.
      *
      * <p>The link is not a convenience: the Strava API Agreement requires applications to give

@@ -16971,3 +16971,15 @@ potuto provare contro il proxy di Railway, quindi la lettura giusta vale comunqu
 Il webhook di Strava rispondeva 403 a un id di sottoscrizione sbagliato e 200 a quello giusto, senza
 limiti: un oracolo. Dopo dieci id sbagliati in un'ora una sorgente riceve 429 su tutto. Contro un
 tentativo distribuito su molti indirizzi non basta, ed è scritto: lo chiude togliere Strava.
+
+**I `.FIT` si leggono e si buttano (23/09).** Chiesto così: *«una volta che l'abbiamo letto perché non
+scartare?»*, *«cancella fit tanto non saranno molto usati»*. Il file serve per i pochi secondi fra il
+caricamento e l'importazione, che gira in background; appena il lavoro arriva a uno stato finale,
+completato o fallito, si cancella. Mai prima di un nuovo tentativo, che ne ha ancora bisogno. È la
+stessa regola delle foto: il file porta la traccia GPS, e una copia che non serve a nessuno è una copia
+che può uscire. Così non serve un volume su Railway (S-005 chiusa per questa via), non c'è un disco che
+cresce con gli atleti, e l'informativa dice ora il vero (prima diceva che il file restava così
+com'era). **Cosa si è scelto di perdere**: rileggere gli originali, per sempre. Le sedute di palestra
+salvate come «allenamento» prima di S-071 non si correggeranno dai file. Il dettaglio secondo per
+secondo resta nel database per 13 mesi, e adesso la pagina dell'attività scrive la data fino a cui
+resta, sotto ai grafici.

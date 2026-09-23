@@ -67,6 +67,10 @@
         <p class="muted chart-hint" th:text="#{activity.detail.chartHint}">
             Series are thinned server-side.
         </p>
+        <p class="muted chart-hint"
+           th:text="#{activity.detail.keptUntil(${when.format(activity.detailKeptUntil(), 'dd/MM/yyyy')})}">
+            Second-by-second detail stays available until 01/01/2027.
+        </p>
     </div>
 
     <div class="card" th:if="${!activity.heartRateZones().isEmpty()}">

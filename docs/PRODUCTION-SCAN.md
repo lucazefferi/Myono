@@ -196,7 +196,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-005 — I file `.FIT` stanno sul disco effimero del contenitore, e la documentazione dice il contrario
-**MEDIO · VERIFICATO (configurazione Railway, codice) · CORRETTO (per quello che serve oggi: un import fallito non blocca più il ricaricamento dello stesso file, `ImportJobRepository.forgetFailed`, `ImportPipelineIT.aFailedFileCanBeUploadedAgain` in CI; la documentazione non dichiara più un volume che non c'è. **Il volume è rimandato per decisione del 23/09**: nessun codice rilegge gli originali, si monta quando un lavoro dovrà farlo, `FUTURE_IMPL.md` §13.3)**Da decidere**: volume su `/data/fit` o non tenere gli originali (§6.3bis)**
+**MEDIO · VERIFICATO (configurazione Railway, codice) · CORRETTO (deciso il 23/09 di non conservare gli originali: ogni `.FIT` si cancella appena il suo lavoro finisce, `FitImportService.forgetTheFile`, `AFitFileIsReadAndThrownAwayTest` vista fallire; quindi il volume non serve. Un import fallito non blocca più il ricaricamento dello stesso file, `ImportPipelineIT.aFailedFileCanBeUploadedAgain` in CI. Documentazione e informativa allineate)**Il volume è rimandato per decisione del 23/09**: nessun codice rilegge gli originali, si monta quando un lavoro dovrà farlo, `FUTURE_IMPL.md` §13.3)**Da decidere**: volume su `/data/fit` o non tenere gli originali (§6.3bis)**
 
 - **Dove**: `FitFileStorage` scrive in `APP_STORAGE_PATH` (variabile presente; `Dockerfile` crea
   `/data/fit`); il servizio `Hybrx` **non ha volumi montati** (il database sì). `DEPLOYMENT.md:75`,

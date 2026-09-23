@@ -178,8 +178,8 @@ nessuna delle due si chiude scrivendo codice.
 
 **Stato:** aperto, dipende da una risposta del fornitore.
 
-**Perché.** Nel database stanno in chiaro peso, check-in, chat, note, misure, sesso; su `/data/fit`
-stanno le tracce GPS. Sono dati dell'art. 9. L'unica contromisura dichiarata per il dato a riposo
+**Perché.** Nel database stanno in chiaro peso, check-in, chat, note, misure, sesso (le tracce GPS no:
+dal 23/09 i `.FIT` si buttano dopo l'importazione). Sono dati dell'art. 9. L'unica contromisura dichiarata per il dato a riposo
 era *«cifratura at rest a livello volume»*, che è una proprietà dell'infrastruttura di Railway e non
 è deducibile dalla repository — e la documentazione pubblica di Railway la afferma per le credenziali
 dei registry privati, non per volumi e database.
@@ -809,7 +809,7 @@ qualcosa cambi»*.
    chiuse: un lotto approvato, una prova vista fallire prima, la documentazione nello stesso commit,
    un commit per lotto. Prima la critica, poi le alte, poi il resto. Alcune chiedono una decisione
    prima del codice e non solo il codice: S-002 (la CI rossa e Railway che pubblica lo stesso), S-007
-   (il tetto giornaliero), S-008 e S-005 (il volume per i file `.FIT`), S-021 (togliere Strava, §15).
+   (il tetto giornaliero), S-008, S-021 (togliere Strava, §15).
 2. **Rifare lo scan da capo (giro 2)**, su una nuova istantanea del codice: tutte le aree del giro 1,
    più il controllo che ogni voce chiusa sia ancora chiusa - lo stato `VERIFICATO (giro 2)` che il
    registro prevede già. I riferimenti a riga del giro 1 sono sull'istantanea `924325d` e molti si
@@ -862,7 +862,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
 | **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | decisioni su S-002, S-005/S-008, S-007, S-021 | da fare |
-| **13.3** | I file `.FIT`: un volume, e poi quanto tenerli | oggi non serve (nessuno rilegge gli originali), e sul Railway il volume non c'è: gli originali si perdono a ogni deploy (scan S-005). Un file perso non blocca più il ricaricamento | **rimandato** (23/09): si monta quando un lavoro deve rileggerli, insieme a una delle tre vie |
+| **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 
 ### Le due voci ferme, per esteso
 
@@ -891,61 +891,22 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
 
-### 13.3 I file `.FIT`: un volume, e poi quanto tenerli — *rimandato, deciso il 23/09*
+### 13.3 I file `.FIT` — *deciso il 23/09: si buttano dopo l'importazione, FATTO*
 
-**Stato:** il volume **non serve oggi** ed è rimandato. Deciso così il 23/09, alla domanda *«ma il
-volume è necessario? Se sì lascialo come cosa da fare»*: nessun codice rilegge un originale dopo
-l'import, quindi l'applicazione funziona senza. Serve il giorno in cui qualcosa vorrà rileggerli.
+**Deciso così**: *«una volta che l'abbiamo letto perché non scartare?»* e *«cancella fit tanto non
+saranno molto usati»*. Scelta la via 1 delle tre che questa voce elencava: il file si cancella appena
+il suo lavoro d'importazione arriva a uno stato finale, completato o fallito, e mai prima di un nuovo
+tentativo (`FitImportService.forgetTheFile`). Niente volume, niente disco che cresce, e la traccia GPS
+non resta da nessuna parte.
 
-**Cosa succede oggi.** Il servizio su Railway **non ha un volume montato** (scan S-005): ogni `.FIT`
-viene scritto sul disco del contenitore, letto dall'import pochi secondi dopo, e perso al deploy
-successivo. Due conseguenze, tutte e due gestite: un file perso fra il caricamento e l'import (durante
-un deploy convivono due contenitori, ognuno col suo disco) fa fallire il lavoro, e da quel giorno lo
-stesso file **si può ricaricare** (`ImportJobRepository.forgetFailed`) invece di essere rifiutato per
-sempre come doppione; e cancellare una singola attività non lascia in giro il suo file, perché il file
-non c'è più.
+**Cosa si è scelto di perdere**, scritto perché non sembri una dimenticanza: rileggere i file già
+caricati è impossibile per sempre. Non si potranno correggere dai file le sedute di palestra salvate
+come «allenamento» prima di S-071, e il *pace drop* della §3.4 potrà usare solo i campioni nel
+database, finché ci sono: tredici mesi, e la pagina dell'attività scrive la data sotto ai grafici.
 
-**Quando serve, cosa si fa.** Un volume Railway montato su `/data/fit` (è il valore di
-`APP_STORAGE_PATH`), e insieme una delle tre vie qui sotto per non farlo crescere per sempre. Due
-lavori lo chiederanno:
-
-- rileggere i file già caricati per correggere le sedute di palestra salvate come allenamento
-  generico prima di S-071 — **ma solo per i file caricati dopo il montaggio del volume**: quelli di
-  prima non esistono più;
-- il *pace drop* della §3.4, che si ricava rileggendo il file.
-
-**Se si monta il volume**, va fatto anche il pezzo che oggi manca: cancellare una singola attività non
-cancella il suo file, che contiene la traccia GPS, e con il volume resterebbe fino alla cancellazione
-dell'account senza che l'informativa lo dica.
-
-**Cosa costa.** Cresce con gli atleti moltiplicato per il tempo, e non scende mai. Un atleta che
-carica una seduta al giorno fa qualche decina di MB l'anno; il conto vero arriva con il numero di
-iscritti, e il volume si paga ogni mese anche per i file di chi non apre l'applicazione da un anno.
-È la stessa forma degli indici mancanti: invisibile finché è piccolo, e poi è una voce fissa.
-
-**Cosa si perde a cancellarli.** Il file è l'originale. La telemetria è già nel database e
-l'attività è scritta, quindi nessuna schermata di oggi lo rilegge — ma **un parser migliore domani
-non potrà tornare indietro** su ciò che è stato buttato, e il *pace drop* della §3.4 è esattamente
-il genere di cosa che si ricava rileggendo. Buttare l'originale è irreversibile per definizione.
-
-**Le tre vie, in ordine di quanto costano da scrivere.**
-
-1. **Cancellare dopo l'importazione riuscita.** Dieci righe. Massimo risparmio, e si rinuncia a
-   rileggere per sempre.
-2. **Tenerli N mesi e poi cancellarli**, come i campioni di telemetria che TimescaleDB lascia
-   cadere a tredici mesi. È il compromesso che il progetto ha già scelto una volta, per lo stesso
-   tipo di dato.
-3. **Spostarli su uno storage a oggetti** e tenerli a lungo per pochissimo. Costa un fornitore in
-   più, credenziali in più e un percorso di lettura in più: è la via giusta solo se la risposta a
-   «vale la pena rileggerli» è sì.
-
-**Attenzione a non confondere questo con `import_jobs`.** Le righe restano comunque: portano
-`UNIQUE (user_id, file_sha256)`, che è ciò che impedisce allo stesso file di essere importato due
-volte. Cancellare le righe vecchie riaprirebbe la porta ai doppioni — «non le legge nessuna
-schermata» non vuol dire «non ci si appoggia nessuno».
-
-**Se non si decide.** Il volume cresce senza che niente lo dica, finché non lo dice la fattura o un
-deploy che non parte per disco pieno.
+**Il caso che resta**: un lavoro interrotto da un riavvio e segnato fallito dal watchdog non passa da
+`forgetTheFile`; su Railway il riavvio porta via il disco, quindi non resta niente. Se un giorno ci
+fosse un volume, quel file resterebbe fino alla cancellazione dell'account.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

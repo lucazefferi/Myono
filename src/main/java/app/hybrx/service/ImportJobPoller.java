@@ -94,12 +94,14 @@ public class ImportJobPoller {
                 UUID activityId = importService.importJob(job);
                 if (queue.transition(claim, j -> j.markCompleted(activityId))) {
                     metrics.recordJob(elapsedSince(startedAt), "COMPLETED");
+                    importService.forgetTheFile(job);
                 }
             } catch (FitParsingException e) {
                 log.info("Job {} rejected: {}", claim.jobId(), e.getMessage());
                 if (queue.transition(claim, j -> j.markFailed(
                         "The file is damaged or not a recognised activity file."))) {
                     metrics.recordJob(elapsedSince(startedAt), "FAILED");
+                    importService.forgetTheFile(job);
                 }
             } catch (RuntimeException e) {
                 handleTransientFailure(claim, job, e);
@@ -117,8 +119,10 @@ public class ImportJobPoller {
     private void handleTransientFailure(ClaimedJob claim, ImportJob job, RuntimeException e) {
         if (job.getAttempts() >= maxAttempts) {
             log.error("Job {} failed permanently after {} attempts", job.getId(), job.getAttempts(), e);
-            queue.transition(claim, j -> j.markFailed(
-                    "Import failed. Please try uploading the file again."));
+            if (queue.transition(claim, j -> j.markFailed(
+                    "Import failed. Please try uploading the file again."))) {
+                importService.forgetTheFile(job);
+            }
         } else {
             log.warn("Job {} failed on attempt {}, will retry", job.getId(), job.getAttempts(), e);
             queue.transition(claim, j -> j.markForRetry("Temporary problem, retrying."));

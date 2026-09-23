@@ -89,6 +89,26 @@ public class FitImportService {
         return activityId;
     }
 
+    /**
+     * Throws the uploaded file away, once its job has reached its end.
+     *
+     * <p>The file is read once and not kept: the workout and its samples are in the database, and
+     * nothing reads an original after the import. Decided on 23/09 - <i>«una volta che l'abbiamo
+     * letto perché non scartare?»</i> - for the same reason photographs are read and thrown away:
+     * a {@code .FIT} carries the GPS track, and a copy nobody needs is a copy that can leak. Called by
+     * the poller only on a final state, never before a retry, which still needs the file. A file that
+     * cannot be deleted is logged and left: the import already happened, and the account deletion
+     * removes whatever is left.
+     */
+    public void forgetTheFile(ImportJob job) {
+        try {
+            storage.delete(job.getStoredPath());
+        } catch (RuntimeException e) {
+            log.warn("Could not delete the uploaded file of job {}: {}", job.getId(),
+                    e.getClass().getSimpleName());
+        }
+    }
+
     private NewActivity toNewActivity(ImportJob job, ParsedActivity parsed) {
         return new NewActivity(
                 parsed.startTime(),
@@ -110,7 +130,9 @@ public class FitImportService {
                 // job-level check.
                 job.getFileSha256(),
                 Activity.SOURCE_FIT_UPLOAD,
-                job.getStoredPath());
+                // No path: the file is thrown away when the job ends, and a row pointing at it
+                // would point at nothing.
+                null);
     }
 
     /**

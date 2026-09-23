@@ -96,7 +96,10 @@ mechanically, because a cache hit does not run the method, so an ownership check
 of a `@Cacheable` method never executes.
 
 **Photographs are read and thrown away.** Scanned schedules, meals and body photos are never stored;
-the profile picture is the one exception and it is scaled down and deleted with the account.
+the profile picture is the one exception and it is scaled down and deleted with the account. **So are
+`.FIT` files**: written to `APP_STORAGE_PATH` only for the import, deleted when the job ends
+(`FitImportService.forgetTheFile`), never before a retry. Decided on 23/09 - *«una volta che
+l'abbiamo letto perché non scartare?»* - because nothing re-reads them and they carry the GPS track.
 
 **Secrets come from the environment only.** `.env` is gitignored and never committed. Never log a
 password, a token, or anything close to one.
@@ -340,13 +343,12 @@ quelle vecchie — ma porta `UNIQUE (user_id, file_sha256)`, che è ciò che imp
 di essere importato due volte. Cancellarle vorrebbe dire riaprire la porta ai doppioni. **Un
 vincolo è una dipendenza**, e va cercato prima di scrivere un purge.
 
-**E il database non è l'unica cosa che cresce.** I file `.FIT` si scrivono in `APP_STORAGE_PATH`, e
-**oggi su Railway quel percorso non è un volume**: il servizio non ne ha uno montato, quindi gli
-originali si perdono a ogni deploy (scan S-005). **Il volume è rimandato per decisione (23/09)**:
-nessun codice rilegge l'originale dopo l'import, quindi oggi non serve, e un import fallito non blocca
-più il ricaricamento dello stesso file. Si monta quando un lavoro deve rileggere i file, insieme a una
-regola su quanto tenerli (`docs/FUTURE_IMPL.md` §13.3) — non un dettaglio da sistemare di nascosto.
-Chi scrive codice che rilegge un `.FIT` dopo l'import sta scrivendo il lavoro che chiede il volume.
+**E il database non è l'unica cosa che cresce** — ma i file `.FIT` non crescono più: si buttano appena
+importati (vedi sopra), quindi non serve un volume e non c'è niente da ripulire. Il dettaglio che resta
+sono i campioni in `telemetry_samples`, che TimescaleDB lascia cadere a tredici mesi, e la pagina
+dell'attività lo dice sotto ai grafici (`ActivityDetail.TELEMETRY_KEPT_MONTHS`, tenuto allineato a V5
+da `TheDetailIsKeptThirteenMonthsTest`). Chi un giorno volesse rileggere gli originali deve prima
+cambiare questa decisione (`docs/FUTURE_IMPL.md` §13.3), non montare un volume di nascosto.
 
 **Quello che NON va fatto**, perché è il modo classico di rispondere a questa domanda spendendo
 molto e guadagnando poco: partizionare una tabella da diecimila righe, mettere una cache davanti a

@@ -1036,7 +1036,7 @@ PostgreSQL sulla stessa macchina o su istanza gestita entry-level.
 | Aspetto | Target MVP | Motivazione |
 |---|---|---|
 | Disponibilità | 99,5% (≈ 3,6 h/mese di downtime ammesso) | Singola istanza: obiettivi superiori richiederebbero HA non giustificata ora |
-| RPO (perdita dati max) | 24 h | Backup notturno completo; i .FIT originali conservati permettono re-import |
+| RPO (perdita dati max) | 24 h | Backup notturno completo. *[v1.6] I .FIT originali non si conservano più: si buttano dopo l'importazione (2026-09-23)* |
 | RTO (tempo di ripristino) | 1 h | Restore documentato e provato mensilmente (§14.5) |
 | Degradazione AI | Chat non disponibile non impatta il resto | Fallimento isolato con messaggio esplicito (§9.10) |
 
@@ -1499,6 +1499,10 @@ inline nei template.
   offset 8); l'estensione è solo un pre-filtro. MIME dichiarato dal client ignorato.
 - **Storage**: file salvati come `{storageRoot}/{userId}/{uuid}.fit` — nome generato
   dal server, directory fuori dal web root, permessi 600.
+  > **[v1.6] (2026-09-23)** Solo per il tempo dell'importazione: il file si cancella appena il
+  > lavoro arriva a uno stato finale (completato o fallito), mai prima di un nuovo tentativo. Deciso
+  > così perché nessuno lo rilegge dopo l'importazione e porta la traccia GPS. Resta nel database
+  > l'attività con la sua telemetria (13 mesi); `activities.fit_file_path` resta vuoto.
 - **Path traversal**: nessun path costruito da input utente; il download ricostruisce i
   path dai record DB del tenant.
 - **Parsing difensivo**: i record vengono letti **in streaming** e contati mentre arrivano; oltre
@@ -1639,7 +1643,9 @@ Esposti solo `health`, `info`, `metrics`, `prometheus` su **porta di management 
 - **Diritti**: accesso/portabilità con export ZIP (RF-12); cancellazione completa e
   immediata (cascade + file); rettifica via profilo.
 - **Retention**: log applicativi 90 giorni; audit di sicurezza 12 mesi; export scaduti
-  eliminati dopo 7 giorni; file .FIT conservati finché esiste l'account.
+  eliminati dopo 7 giorni; file .FIT ~~conservati finché esiste l'account~~ **cancellati
+  appena importati** *[v1.6, 2026-09-23]*; telemetria secondo per secondo 13 mesi, scritto anche
+  sotto ai grafici dell'attività.
 - **Pseudonimizzazione nei log**: sempre userId (UUID), mai email o contenuti chat.
 
 ## 7.13 Errori sicuri
@@ -2437,8 +2443,8 @@ del servizio.
 
 - **DB**: `pg_dump -Fc` notturno (02:30, prima del batch AI); retention 14 giorni + 3
   mensili; copia off-site cifrata.
-- **File .FIT**: sync notturno dello storage verso lo stesso off-site (sono il dato
-  sorgente: la loro esistenza abbassa il rischio effettivo del RPO 24 h).
+- **File .FIT**: ~~sync notturno dello storage verso lo stesso off-site~~ — *[v1.6, 2026-09-23]*
+  non c'è niente da copiare: il file si cancella dopo l'importazione, e il dato è nel database.
 - **Prova di restore mensile** documentata nel runbook. *Un backup non provato non è un
   backup.*
 
