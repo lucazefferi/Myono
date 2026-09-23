@@ -420,7 +420,9 @@ actually returns. The one that reached production: `rs.getObject("distance_m", D
 `NUMERIC` column — the PostgreSQL driver does not convert `NUMERIC` to `Double` that way, and the home
 page failed with *"conversion to class java.lang.Double from numeric not supported"* for everybody who
 had trained that day. Read `NUMERIC` with `getBigDecimal` and convert (`ActivityQueryRepository.decimal`);
-`NumericIsNotReadAsDoubleTest` refuses the other form. **A query that only a mock has run has not been
+`NumericIsNotReadAsDoubleTest` refuses the other form. The same driver in the other direction: a `java.time.Instant` handed to `jdbc.update` as a
+parameter is refused (*"Can't infer the SQL type"*, SQLState 07006, which Spring reports as **bad SQL
+grammar** on a query that is perfectly correct) - pass `Timestamp.from(...)` or an `OffsetDateTime`. **A query that only a mock has run has not been
 run**: the service tests were green because the repository was mocked. New SQL gets an `*IT` against
 a real PostgreSQL (`@RequiresDocker`, see `TheEnergyQueryReadsNumericIT`); it skips here and runs in CI.
 

@@ -48,7 +48,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
         jdbc.update("""
                 INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at)
                 VALUES (?, ?, 'Spinta', ?, now())
-                """, session, athlete, Instant.now().minusSeconds(3600));
+                """, session, athlete, java.sql.Timestamp.from(Instant.now().minusSeconds(3600)));
         exercise = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name)
