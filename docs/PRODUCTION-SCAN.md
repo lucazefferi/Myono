@@ -703,7 +703,7 @@ raggruppano.
 - **Sforzo**: piccolo/medio.
 
 ### S-039 — Il tetto di 500 sedute per atleta cancella la storia, e con lei i record
-**MEDIO · VERIFICATO (codice e aritmetica) · APERTO — da decidere**
+**MEDIO · VERIFICATO (codice e aritmetica) · CORRETTO (tolto il tetto di 500 sedute e la cancellazione della più vecchia: il ciclo di «Esegui» contro cui era nato lo ferma già la regola di una seduta in corso alla volta. Una seduta resta finché resta l'account, e con lei i record. `WorkoutSessionServiceTest.nothingIsDeletedToMakeRoom`, vista fallire)**
 
 - **Dove**: `WorkoutSessionService.java:73` (`MAX_SESSIONS_PER_USER = 500`) e `makeRoom`
   (`:254-265`), chiamato a ogni `start`.

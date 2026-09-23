@@ -486,7 +486,8 @@ anybody except the browser console.
   `ON DELETE SET NULL`, and each session carries the schedule's name as it was on the day. Tidying
   up an old routine must not erase the record of having trained it.
 
-- **Five hundred workouts per athlete, as a rolling register.** Roughly two years at four sessions a
+- ~~**Five hundred workouts per athlete, as a rolling register.**~~ *Removed on 2026-09-23 (scan S-039),
+  see the entry of that day: the one-open-workout rule already stops the loop this was for.* Roughly two years at four sessions a
   week, so nobody trains into it. Starting the 501st retires the first: refusing to start would
   block today's training because of a workout from two years ago, which is backwards for a limit
   whose job is to bound a table, not to ration anything. Age decides which goes, whether it is
@@ -16983,3 +16984,13 @@ com'era). **Cosa si è scelto di perdere**: rileggere gli originali, per sempre.
 salvate come «allenamento» prima di S-071 non si correggeranno dai file. Il dettaglio secondo per
 secondo resta nel database per 13 mesi, e adesso la pagina dell'attività scrive la data fino a cui
 resta, sotto ai grafici.
+
+**S-039 — niente tetto alle sedute di palestra (23/09).** C'era un registro a rotazione di cinquecento
+sedute: dalla cinquecentunesima, ogni seduta nuova cancellava la più vecchia, con serie, note e la sua
+riga nello storico - e i massimali di palestra si calcolano da quelle righe, quindi un record poteva
+sparire. Era stato scritto contro un ciclo di «Esegui» che apre sedute a raffica; poi è arrivata la regola
+di una seduta in corso alla volta, e quel ciclo non esiste più. Chiesto così: *«non capisco il problema
+che citi, visto che può esserci una sola scheda in corso alla volta»*, *«non ci deve essere limite
+500»*. Tolto il tetto e la cancellazione: una seduta è la storia dell'atleta e resta finché resta
+l'account, come dice `CLAUDE.md`. **Accettato**: la tabella cresce con gli anni di allenamento, che è
+esattamente quello che deve fare; ogni lettura delle sedute ha già una pagina o una finestra.

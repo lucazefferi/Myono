@@ -820,7 +820,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 43** — CRITICO 0 · ALTO 2 · MEDIO 13 · BASSO 27 · altre 1
+**Aperte: 42** — CRITICO 0 · ALTO 2 · MEDIO 12 · BASSO 27 · altre 1
 **Critiche e alte ancora aperte:** S-002, S-004
 <!-- scan-memo:end -->
 
@@ -863,6 +863,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
 | **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | decisioni su S-002, S-005/S-008, S-007, S-021 | da fare |
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
+| **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 
 ### Le due voci ferme, per esteso
 
@@ -907,6 +908,20 @@ database, finché ci sono: tredici mesi, e la pagina dell'attività scrive la da
 **Il caso che resta**: un lavoro interrotto da un riavvio e segnato fallito dal watchdog non passa da
 `forgetTheFile`; su Railway il riavvio porta via il disco, quindi non resta niente. Se un giorno ci
 fosse un volume, quel file resterebbe fino alla cancellazione dell'account.
+
+### 13.4 La mezz'ora della lettura degli esercizi — *in sospeso per Davide*
+
+**Cos'è.** Ogni esercizio di una scheda viene «letto» dal modello una volta, per sapere cosa carica
+(serve all'avviso delle gambe pesanti prima delle ripetute). Le schede salvate si leggono subito. Quando
+invece una pagina trova esercizi mai letti - schede scritte prima di V107, o una lettura fallita - chiede
+la lettura in background **al massimo una volta ogni mezz'ora per atleta** (`ExerciseReader.askedFromAPage`).
+
+**Perché c'è.** Ogni lettura è una chiamata al modello. Senza il freno, ogni apertura della home o della
+scheda con un esercizio che il modello non riesce a classificare ripartirebbe da capo.
+
+**La domanda.** Se mezz'ora è troppo: nel frattempo l'avviso delle gambe pesanti non vede quegli
+esercizi. Lasciata in sospeso il 23/09 perché la decide Davide. **Se non si decide** resta com'è, che è
+la scelta prudente sul conto.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

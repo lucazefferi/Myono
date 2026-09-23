@@ -26,13 +26,12 @@ import app.hybrx.repository.WorkoutSessionRepository;
 import app.hybrx.util.IdGenerator;
 
 /**
- * The ceiling on stored workouts, and the rolling register that keeps it.
+ * Starting, keeping and removing workouts.
  *
- * <p>The limit is not there to ration anything — five hundred is about two years of training four
- * times a week. It is there because a stuck form-resubmit, or a script pressing "Esegui" in a loop,
- * otherwise writes rows until somebody notices the bill. What matters in these tests is therefore
- * the abuse case, not the ordinary one: that the athlete is never blocked, and that the pruning
- * still frees space when every session is unfinished, which is exactly what a loop produces.
+ * <p>There used to be a ceiling of five hundred stored workouts, the oldest deleted to make room,
+ * against a loop pressing "Esegui". The rule of one open workout at a time already stops that loop,
+ * and past two years of training the ceiling deleted real history and the gym records computed from
+ * it (scan S-039). It is gone: a workout stays as long as the account does.
  */
 class WorkoutSessionServiceTest {
 
@@ -71,60 +70,17 @@ class WorkoutSessionServiceTest {
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
     }
 
-    private List<WorkoutSession> oldWorkouts(int count) {
-        return java.util.stream.IntStream.range(0, count)
-                .mapToObj(i -> new WorkoutSession(UUID.randomUUID(), athlete, planId, "Old"))
-                .toList();
-    }
-
+    /** Scan S-039: two years and more of training is history, not something to make room from. */
     @Test
-    @DisplayName("under the ceiling, nothing is deleted")
-    void keepsEverythingUnderTheCeiling() {
-        when(sessions.countByUserId(athlete)).thenReturn(12L);
+    @DisplayName("a thousand stored workouts: the new one starts, and nothing is deleted")
+    void nothingIsDeletedToMakeRoom() {
+        when(sessions.countByUserId(athlete)).thenReturn(1_000L);
 
         assertThat(service.start(athlete, planId).started()).isTrue();
 
         verify(sessions, never()).deleteAll(any());
-    }
-
-    /**
-     * The rolling register. Starting the 501st retires the first — the athlete trains, and the
-     * table stops growing.
-     */
-    @Test
-    @DisplayName("at the ceiling, the oldest workout is retired and the new one still starts")
-    void retiresTheOldestAtTheCeiling() {
-        when(sessions.countByUserId(athlete))
-                .thenReturn((long) WorkoutSessionService.MAX_SESSIONS_PER_USER);
-        List<WorkoutSession> oldest = oldWorkouts(1);
-        when(sessions.findByUserIdOrderByStartedAtAsc(eq(athlete), any(Pageable.class)))
-                .thenReturn(oldest);
-
-        assertThat(service.start(athlete, planId).started()).isTrue();
-
-        verify(sessions).deleteAll(oldest);
+        verify(history, never()).forget(any(), any());
         verify(sessions).save(any(WorkoutSession.class));
-    }
-
-    /**
-     * The case the cap exists for. A loop pressing "Esegui" leaves hundreds of *unfinished*
-     * sessions, so a prune that only retired finished ones would find nothing eligible and the
-     * table would grow regardless. Age decides, not state.
-     */
-    @Test
-    @DisplayName("past the ceiling, it frees as much room as it needs in one go")
-    void freesTheWholeExcessAtOnce() {
-        when(sessions.countByUserId(athlete))
-                .thenReturn(WorkoutSessionService.MAX_SESSIONS_PER_USER + 9L);
-        when(sessions.findByUserIdOrderByStartedAtAsc(eq(athlete), any(Pageable.class)))
-                .thenReturn(oldWorkouts(10));
-
-        service.start(athlete, planId);
-
-        // Ten over, so ten retired: the nine excess plus room for the one being started.
-        ArgumentCaptor<Pageable> asked = ArgumentCaptor.forClass(Pageable.class);
-        verify(sessions).findByUserIdOrderByStartedAtAsc(eq(athlete), asked.capture());
-        assertThat(asked.getValue().getPageSize()).isEqualTo(10);
     }
 
     // ---------- removing a workout ----------

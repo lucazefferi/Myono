@@ -69,15 +69,6 @@ public class WorkoutSessionService {
      */
     public static final int RECENT_ON_DASHBOARD = 3;
 
-    /**
-     * A ceiling on stored workouts per athlete.
-     *
-     * <p>Five hundred is roughly two years for someone in the gym four or five times a week, so it
-     * is not a limit anybody trains into. Like {@code MAX_PLANS_PER_USER} it is not a product
-     * opinion — it is the only thing standing between a stuck form-resubmit, or a script pressing
-     * "Esegui" in a loop, and a table nobody is watching.
-     */
-    static final int MAX_SESSIONS_PER_USER = 500;
 
     /**
      * How many past runs of a schedule the load progression looks at.
@@ -241,43 +232,17 @@ public class WorkoutSessionService {
         if (alreadyOpen.isPresent()) {
             return WorkoutStart.blockedBy(alreadyOpen.get());
         }
+        // No ceiling on how many are stored. There was one, five hundred with the oldest deleted to
+        // make room, written against a loop pressing "Esegui" - which the rule above already stops,
+        // one open workout at a time - and past two years of training it deleted real history and
+        // the gym records computed from it (scan S-039). A workout is the athlete's history, and it
+        // stays as long as the account does.
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
-            makeRoom(userId);
             WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
             copyInto(session, plan);
             sessions.save(session);
             return WorkoutStart.started(session.getId());
         }).orElseGet(WorkoutStart::noSuchPlan);
-    }
-
-    /**
-     * Drops the oldest workouts so the new one fits under {@link #MAX_SESSIONS_PER_USER}.
-     *
-     * <p>A rolling register: past five hundred, starting the 501st retires the first. The
-     * alternative — refusing to start — would block today's training because of a workout from two
-     * years ago, which is the wrong way round for a limit that exists to bound a table rather than
-     * to ration anything.
-     *
-     * <p>Oldest by {@code startedAt}, whether finished or not. Pruning only finished ones sounds
-     * kinder and defeats the purpose: the case this cap is for is a loop pressing "Esegui", and
-     * every session it creates is unfinished, so there would be nothing eligible to retire and the
-     * table would grow anyway. An unfinished workout old enough to be the oldest of five hundred
-     * was abandoned, not in progress — the one being tracked right now is always the newest.
-     */
-    private void makeRoom(UUID userId) {
-        long stored = sessions.countByUserId(userId);
-        if (stored < MAX_SESSIONS_PER_USER) {
-            return;
-        }
-        int excess = (int) (stored - MAX_SESSIONS_PER_USER + 1);
-        List<WorkoutSession> oldest =
-                sessions.findByUserIdOrderByStartedAtAsc(userId, PageRequest.of(0, excess));
-        sessions.deleteAll(oldest);
-        // Their rows in the activity history go too, for the same reason a hand deletion takes
-        // one: a history entry whose workout has been retired links to nothing.
-        oldest.forEach(session -> history.forget(userId, session.getId()));
-        log.info("User {} is at the workout ceiling ({}); retired the {} oldest",
-                userId, MAX_SESSIONS_PER_USER, oldest.size());
     }
 
     private void copyInto(WorkoutSession session, TrainingPlan plan) {
