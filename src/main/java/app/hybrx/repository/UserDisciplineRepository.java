@@ -200,12 +200,23 @@ public class UserDisciplineRepository {
      *
      * <p>Gli abbinamenti non ci sono, e non servono: lo scatto risponde alla domanda "quanto doveva
      * fare", e con chi condivide la giornata non c'entra.
+     *
+     * <p><b>Il livello invece viene dalla disciplina di adesso</b>, con un {@code LEFT JOIN}: è
+     * dell'atleta, non della settimana. Mancava (S-037): il mapper, condiviso con {@link #findFor},
+     * legge anche le cinque colonne del livello, e questa query non le selezionava. Appena un atleta
+     * cambiava i bersagli a metà settimana, ogni lettura della settimana falliva e la home rispondeva
+     * 500 fino al lunedì. {@code SharedMappersReadWhatTheQuerySelectsTest} lo rifiuta per ogni mapper
+     * condiviso.
      */
     public List<AthleteDiscipline> findForWeek(UUID userId, LocalDate weekMonday) {
         List<AthleteDiscipline> frozen = jdbc.query("""
-                SELECT discipline, weekly_km, weekly_sessions, NULL AS same_day_as
-                FROM week_targets
-                WHERE user_id = ? AND week_monday = ?
+                SELECT wt.discipline, wt.weekly_km, wt.weekly_sessions, NULL AS same_day_as,
+                       ud.years_training, ud.pace_1k_s_km, ud.pace_5k_s_km,
+                       ud.best_squat_kg, ud.best_bench_kg
+                FROM week_targets wt
+                LEFT JOIN user_disciplines ud
+                       ON ud.user_id = wt.user_id AND ud.discipline = wt.discipline
+                WHERE wt.user_id = ? AND wt.week_monday = ?
                 """, this::map, userId, java.sql.Date.valueOf(weekMonday));
         return frozen.isEmpty() ? findFor(userId)
                 : frozen.stream().sorted((a, b) -> a.sport().compareTo(b.sport())).toList();

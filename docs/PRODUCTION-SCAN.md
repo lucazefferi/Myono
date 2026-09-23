@@ -661,7 +661,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-037 — Cambiare i bersagli settimanali a metà settimana manda la home in 500 fino al lunedì
-**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · APERTO**
+**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · CORRETTO (`findForWeek` prende il livello con un `LEFT JOIN user_disciplines`; `SharedMappersReadWhatTheQuerySelectsTest` rifiuta ogni mapper condiviso che legge una colonna non selezionata, vista fallire sulle cinque colonne; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL; DECISIONS 23/09 (9))**
 
 - **Dove**: `UserDisciplineRepository.java:204-212` (`findForWeek`) seleziona `discipline,
   weekly_km, weekly_sessions, NULL AS same_day_as`; il `map` condiviso (`:214-227`) legge anche

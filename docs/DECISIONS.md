@@ -16742,3 +16742,19 @@ il cerchio è la causa trovata e dimostrata, non una letta nel log.
 - **La scheda scritta da Hybrx non porta la lettura con sé**: la si legge dopo il salvataggio come
   ogni altra. Chiedere al modello il carico mentre scrive la scheda risparmierebbe una chiamata, e
   non vale un secondo formato di risposta da tenere in passo.
+
+## 2026-09-23 (9) — La chiusura dello scan di produzione, voce per voce
+
+Chiesto così: *«priorità zero, finire e risolvere i problemi segnalati nel report, affronta prima i
+punti critici; se ti rendi conto che con le ultime modifiche è cambiato, aggiorna la fix di
+conseguenza; quando hai finito fai un'altra passata»*. Ogni voce è riletta sul codice di oggi prima
+di toccarla, perché alcune erano cambiate dopo lo scan. Qui c'è il perché di ogni scelta; lo stato
+di ogni voce è in `docs/PRODUCTION-SCAN.md`.
+
+**S-037 (critico) — la home in 500 dopo un cambio di bersagli a metà settimana.** Ancora vero sul
+codice di oggi. `findForWeek` ora prende il livello dalla disciplina di adesso con un `LEFT JOIN`
+sulla chiave primaria di `user_disciplines`: il livello è dell'atleta, lo scatto della settimana
+tiene solo i bersagli. Invece di una prova su questo solo mapper, `SharedMappersReadWhatTheQuerySelectsTest`
+confronta ogni query dei repository con il mapper che usa, perché il difetto era la forma «un mapper,
+due query, una aggiornata e l'altra no» e tornerà con il prossimo campo. Vista fallire sulle cinque
+colonne mancanti; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL in CI.
