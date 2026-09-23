@@ -56,8 +56,9 @@ class HeavyLegsBeforeAHardRunTest {
     private final TrainingPlanExerciseRepository exercises = mock(TrainingPlanExerciseRepository.class);
     private final TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
     private final PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
-    private final ExerciseReader reader = mock(ExerciseReader.class);
-    private final HeavyLegs heavyLegs = new HeavyLegs(exercises, plans, planned, reader);
+    private final org.springframework.context.ApplicationEventPublisher events =
+            mock(org.springframework.context.ApplicationEventPublisher.class);
+    private final HeavyLegs heavyLegs = new HeavyLegs(exercises, plans, planned, events);
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe A");
 
@@ -143,7 +144,7 @@ class HeavyLegsBeforeAHardRunTest {
                 session(SportType.RUNNING, SessionKind.QUALITY, TODAY.plusDays(1), null));
 
         assertThat(heavyLegs.forToday(ATHLETE, TODAY)).isEmpty();
-        verify(reader).readSoon(ATHLETE);
+        verify(events).publishEvent(new app.hybrx.event.UnreadExercisesSeen(ATHLETE));
     }
 
     @Test
@@ -151,7 +152,7 @@ class HeavyLegsBeforeAHardRunTest {
     void thePlannerReadsThreeAnswers() {
         read("Panca piana", ExerciseLoad.UPPER, null);
         assertThat(heavyLegs.ofPlans(ATHLETE, Set.of(legs.getId()))).containsEntry(legs.getId(), false);
-        verify(reader, never()).readSoon(ATHLETE);
+        verify(events, never()).publishEvent(any(Object.class));
 
         read("Nuovo nome strano", null, null);
         assertThat(heavyLegs.ofPlans(ATHLETE, Set.of(legs.getId())).get(legs.getId())).isNull();

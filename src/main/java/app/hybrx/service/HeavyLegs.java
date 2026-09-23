@@ -9,9 +9,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.event.UnreadExercisesSeen;
 import app.hybrx.model.ExerciseLoad;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
@@ -78,14 +80,19 @@ public class HeavyLegs {
     private final TrainingPlanExerciseRepository exercises;
     private final TrainingPlanRepository plans;
     private final PlannedSessionRepository planned;
-    private final ExerciseReader reader;
+    /**
+     * Per chiedere la lettura di quello che trova non letto: un evento e non {@link ExerciseReader}
+     * diretto, perché il lettore dipende dal client del modello e il client, attraverso gli
+     * strumenti del coach, dipende da questa classe (vedi {@link UnreadExercisesSeen}).
+     */
+    private final ApplicationEventPublisher events;
 
     public HeavyLegs(TrainingPlanExerciseRepository exercises, TrainingPlanRepository plans,
-            PlannedSessionRepository planned, ExerciseReader reader) {
+            PlannedSessionRepository planned, ApplicationEventPublisher events) {
         this.exercises = exercises;
         this.plans = plans;
         this.planned = planned;
-        this.reader = reader;
+        this.events = events;
     }
 
     /**
@@ -112,7 +119,7 @@ public class HeavyLegs {
             }
         }
         if (anyToRead) {
-            reader.readSoon(userId);
+            events.publishEvent(new UnreadExercisesSeen(userId));
         }
         return verdict;
     }
@@ -122,7 +129,7 @@ public class HeavyLegs {
     public List<Exercise> heavyIn(UUID userId, UUID planId) {
         List<TrainingPlanExercise> all = exercises.inPlans(userId, List.of(planId));
         if (all.stream().anyMatch(HeavyLegs::unread)) {
-            reader.readSoon(userId);
+            events.publishEvent(new UnreadExercisesSeen(userId));
         }
         return all.stream()
                 .filter(exercise -> exercise.getMuscleLoad() == ExerciseLoad.HEAVY_LEGS)

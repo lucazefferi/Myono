@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.TextLimits;
 import app.hybrx.event.PlanExercisesWritten;
+import app.hybrx.event.UnreadExercisesSeen;
 import app.hybrx.model.ExerciseLoad;
 
 /**
@@ -97,7 +98,13 @@ public class ExerciseReader {
      * mezz'ora per atleta.
      */
     @Async
-    public void readSoon(UUID userId) {
+    @org.springframework.context.event.EventListener
+    public void onUnreadExercisesSeen(UnreadExercisesSeen event) {
+        readSoon(event.userId());
+    }
+
+    /** Il tentativo vero, con il tetto di una volta ogni mezz'ora per atleta. */
+    void readSoon(UUID userId) {
         if (askedFromAPage.asMap().putIfAbsent(userId, Boolean.TRUE) != null) {
             return;
         }

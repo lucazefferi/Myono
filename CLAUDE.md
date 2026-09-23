@@ -868,6 +868,16 @@ rewrites all five boxes, and the defect is a bill rather than a wrong sentence �
 screen. `ThePromptDecidesItsOwnGenerationTest` asserts the shape `^p[0-9a-f]{8}$` for exactly that
 reason, and that the value is derived from the two texts rather than written down.
 
+**A cycle between beans and nothing boots, with the suite green.** Spring Boot refuses circular
+references at start-up, and no unit test here starts the context - they build services by hand,
+with mocks, and the `*IT`s that would start it skip themselves without Docker. So the cycle reaches
+the deploy, which is where `a3a3f44` died: `HeavyLegs` called `ExerciseReader`, the reader needs the
+model client, the client needs the coach's tools, the tools need the week planner, and the planner
+needed `HeavyLegs`. Anything that sits under the coach's tools must not depend on the model client:
+publish an event (`UnreadExercisesSeen`) or take an `ObjectProvider`, which is what
+`CoachOperations` already does for the writers. `TheBeansHaveNoCycleTest` reads the graph from the
+constructors and the `@Bean` methods and prints the whole circle when there is one.
+
 **Two migrations with the same number and nothing boots at all.** Not a wrong table: Flyway refuses
 to start — *"Found more than one migration with version 85"* — so the deploy comes up dead and
 `ddl-auto=validate` never gets as far as complaining. The way to produce it is a branch: one opened

@@ -16707,6 +16707,17 @@ Le prove: `ExerciseTableTest`, `OnlyTheChangedExerciseIsReadTest`, `EveryExercis
 contro PostgreSQL. Viste fallire togliendo il filtro sul write-back, la condizione del pianificatore
 e l'avviso in home.
 
+**Il primo deploy non è partito** (`a3a3f44`, CRASHED). `HeavyLegs` chiamava `ExerciseReader`
+direttamente, e il cerchio si chiudeva: il lettore dipende dal client del modello, il client dagli
+strumenti del coach, gli strumenti dal pianificatore della settimana, il pianificatore da `HeavyLegs`.
+Spring Boot rifiuta i riferimenti circolari all'avvio. La suite era verde perché le prove costruiscono
+i servizi a mano e le sole che avviano il contesto sono gli `*IT`, che qui si saltano senza Docker.
+Adesso `HeavyLegs` pubblica `UnreadExercisesSeen` e il lettore la ascolta. Ho scritto
+`TheBeansHaveNoCycleTest`, che legge il grafo dei bean dai costruttori e dai metodi `@Bean` senza
+avviare niente: sul commit andato in crash è rossa con il cerchio intero nel messaggio. I log del
+crash non li ho potuti leggere (il connettore di Railway rispondeva con un errore di schema), quindi
+il cerchio è la causa trovata e dimostrata, non una letta nel log.
+
 **Deliberatamente non fatto, e perché.**
 - **«Duro» è quello del pianificatore**: ripetute, lungo, corsa compromessa, non solo le ripetute.
   Il lungo il giorno dopo gli squat pesanti è lo stesso problema; se non lo si vuole è una riga in
