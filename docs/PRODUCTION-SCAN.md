@@ -152,7 +152,7 @@ raggruppano.
 - **Sforzo**: medio (2–3 ore per le prove; l'impostazione è un clic).
 
 ### S-003 — PostgreSQL è raggiungibile da Internet
-**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — azione su Railway**: togliere il TCP proxy pubblico del database dopo aver controllato che `DB_URL` usi l'host privato. Nella lista del lancio in `DEPLOYMENT.md` §6.3bis; questa sessione su Railway legge e basta**
+**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — rimandato per decisione (23/09, *«per ora lascio porta aperta»*): `DB_URL` usa l'indirizzo interno (verificato da Luca), quindi togliere il proxy non rompe niente; perché, come e cosa succede se non si fa in `docs/FUTURE_IMPL.md` §13.9**
 
 - **Dove**: servizio `Postgress + Timescale`, TCP proxy pubblico `…proxy.rlwy.net:<porta>` → 5432,
   stato `ACTIVE`; variabile `DATABASE_PUBLIC_URL` presente.

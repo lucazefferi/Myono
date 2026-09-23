@@ -868,6 +868,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **in sospeso per Davide** (23/09): vedi §13.6 | Davide decide come si ripartiscono |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
+| **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
 
 ### Le due voci ferme, per esteso
 
@@ -1026,6 +1027,26 @@ pubblicare anche prima, perché senza variabili non spedisce niente.
 
 **Se non si fa.** Il tetto resta un fusibile muto: quando scatta, ce ne accorgiamo da un atleta che
 scrive che il coach non risponde, e nei log c'è già `AI platform daily cap reached`, ma solo dopo.
+
+### 13.9 Chiudere l'accesso pubblico al database (scan S-003) — *rimandato*
+
+**Cos'è.** Il servizio `Postgress + Timescale` su Railway ha un **proxy TCP pubblico**
+(`sakura.proxy.rlwy.net`, verso la porta 5432): il database con i dati sanitari degli atleti si
+raggiunge da Internet, protetto solo dalla sua password. L'applicazione non lo usa - si collega per la
+rete interna di Railway (verificato da Luca il 23/09: `DB_URL` punta all'indirizzo interno) - quindi
+toglierlo non rompe niente.
+
+**Perché è fermo.** Deciso il 23/09: *«per ora lascio porta aperta»*. Serve a chi apre il database
+dal proprio computer (TablePlus, DBeaver, `psql`), che senza proxy dovrebbe riattivarlo per il tempo
+che serve o passare da `railway connect`.
+
+**Come si chiude.** Railway → servizio `Postgress + Timescale` → Settings → Networking → togliere il TCP
+Proxy. Si può rimettere quando serve, e l'indirizzo cambia.
+
+**Se non si fa.** Il database resta raggiungibile da chiunque abbia la password: basta che esca una
+volta - un `.env` copiato, una schermata, il client sul portatile - perché i dati sanitari siano
+aperti senza passare dall'applicazione. È la voce di sicurezza più grossa ancora aperta, e va chiusa
+prima che gli atleti siano più di un gruppo di prova.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
