@@ -19,8 +19,8 @@ profondità.
 ## Stato
 
 **Giro 1 in corso.** Verificate e scritte: Railway, CI, configurazione, iniezioni e log,
-superficie e autenticazione, mobile, GDPR e deploy, database (S-001…S-047). Ancora da riverificare
-e scrivere: rate limit e costi, codice morto, bug funzionali. Poi il confronto con i vecchi audit, e
+superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi
+(S-001…S-055). Ancora da riverificare e scrivere: codice morto, bug funzionali. Poi il confronto con i vecchi audit, e
 il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
@@ -217,27 +217,26 @@ raggruppano.
   di chat può valere fino a 6 completamenti (5 giri di strumenti più la risposta) e una foto migliaia
   di token. Il tetto a chiamate limita quante volte si parla al fornitore; nessuno limita **quanto**
   gli si dice.
-- **Impatto in €**: dipende dal modello in `APP_AI_CHAT_MODEL`, che è impostata e di cui non ho letto
-  il valore. Caso peggiore giornaliero con 2000 righe × 6 completamenti × ~8.000 token di ingresso
-  ≈ 96 M token: con `gpt-4o-mini` circa 15 $ al giorno (~450 € al mese); con un modello della
-  fascia di `gpt-4o` circa 250 $ al giorno (~7.000 € al mese). Il caso peggiore richiede un uso
-  avverso o un difetto, ma è proprio il caso per cui esiste il tetto di piattaforma. *(Stima da
-  confermare con i costi medi per riga misurati: vedi S-0xx del giro costi.)*
+- **Impatto in €**: vedi «Costi» in fondo al registro. Senza S-050, il tetto a 2000 righe tiene il
+  caso peggiore fra 13 e 80 $ al giorno (a seconda di quante righe sono scansioni di dieci foto).
+  **Con S-050 il caso peggiore non ha tetto nostro**: 10–20 $ per turno, e il limite diventa quello
+  al minuto dell'account del fornitore (216–432 $ al giorno a 2 M token al minuto).
 - **Correzione proposta**: impostare `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway a un valore scelto dal
-  conto mensile che si accetta. È un numero, non codice: `DEPLOYMENT.md` spiega già come.
+  conto mensile che si accetta, **dopo** S-052 (oggi il registro gonfia i token e il tetto
+  scatterebbe a caso) e con il controllo anche a metà turno (S-050).
 - **Sforzo**: minimo (decisione più variabile).
 
-### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già a qualche centinaio di atleti
+### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
 **MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · APERTO**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
   binding rilassato di Spring.
-- **Scenario**: i riquadri della home si riscrivono da soli: 4 riquadri, fino a 2 volte al giorno
-  ciascuno, circa 8 chiamate per atleta attivo al giorno prima di qualunque domanda in chat. **Con
-  circa 250 atleti attivi al giorno il tetto si esaurisce con i soli riquadri**, e da lì chat, foto e
-  piani sono rifiutati per tutti fino a mezzanotte. È il comportamento voluto per un tetto di
-  sicurezza, ma il numero è tarato su «venti atleti» (lo dice il commento).
+- **Scenario**: un atleta con uso tipico (8 consigli, 3 domande, mezza foto, l'analisi notturna)
+  scrive circa 15,5 righe al giorno. **Con circa 130 atleti attivi il tetto si esaurisce**, e da lì
+  chat, foto e piani sono rifiutati per tutti fino a mezzanotte; a 1000 atleti sarebbe rifiutato
+  l'87% delle richieste. È il comportamento voluto per un tetto di sicurezza, ma il numero è tarato
+  su «venti atleti» (lo dice il commento). Con S-001 aperto il tetto arriva ancora prima.
 - **Correzione proposta**: una variabile d'ambiente con nome (`AI_DAILY_PLATFORM_CALL_CAP`), un
   valore scelto per la base utenti al lancio, e una soglia di allarme sull'80% (c'è già il contatore
   in `AiMetrics`?). Da decidere insieme a S-006.
@@ -423,6 +422,11 @@ raggruppano.
     endpoint che non c'è più;
   - le informative (privacy, `README.md`) che nominano Strava;
   - la migrazione che toglie le tabelle, con il perché scritto dentro.
+- **E due difetti di esercizio, chiusi dalla stessa rimozione** (VERIFICATI sul banco del
+  subagente): il poller (`StravaEventPoller.java:39,55`) drena fino a 360 eventi ogni 15 minuti
+  contro le 100 letture che Strava concede **all'intera applicazione**, e un 429 blocca tutti gli
+  atleti; `syncConnection` (`StravaSyncService.java:344`) inghiotte ogni errore, quindi l'evento si
+  chiude come fatto e non riparte, e per un `update` la copia locale è già stata cancellata.
 - **Il ritorno OAuth mobile, chiuso dalla stessa rimozione** (MEDIO, VERIFICATO sul codice,
   PLAUSIBILE lo sfruttamento). `StravaConnectionController.java:186-187` usa sempre lo schema
   `hybrx://`, e `native-oauth.js:12` rifiuta tutto il resto. Quindi il ritorno «verificato» con App
@@ -487,9 +491,10 @@ raggruppano.
   prova 5 password al minuto **per indirizzo** contro lo stesso account, senza tetto complessivo.
   Il limitatore tiene al massimo 100.000 chiavi, quindi riempirlo di chiavi nuove può cacciare i
   contatori già presenti.
-- **Plausibile, da provare contro il proxy vero**: (a) `ForwardedHeaderHygieneFilter` legge la sola
-  prima riga di `X-Forwarded-For`; se il proxy di Railway aggiunge il suo valore come riga
-  separata, l'IP lo decide il client. (b) Un `X-Forwarded-Prefix` con `;` o `//` farebbe sembrare il
+- **Da provare contro il proxy vero**: (a) `ForwardedHeaderHygieneFilter` (`:66,77`) legge la sola
+  prima riga di `X-Forwarded-For`. **Sul banco** (filtro vero più `ForwardedHeaderFilter`) con una
+  riga unita l'IP è quello vero, con due righe separate è quello dichiarato dal client: se il proxy
+  di Railway aggiunge il suo valore come riga separata, l'IP lo decide il client (vedi anche S-055). (b) Un `X-Forwarded-Prefix` con `;` o `//` farebbe sembrare il
   percorso diverso da `/login` al filtro, ma non a Spring Security.
 - **Correzione proposta**: un secchio per il solo account (per esempio 10 tentativi ogni 15 minuti,
   con attesa crescente) e uno per /64; le righe `X-Forwarded-For` unite prima di scegliere l'ultimo
@@ -629,6 +634,9 @@ raggruppano.
   `.env.example`: 26, fra cui `HEALTH_SYNC_ENABLED`, `MOBILE_*`, `COOKIE_SECURE`, `UPLOAD_TMP_DIR`,
   `APP_STORAGE_PATH`, `REMEMBER_ME_DAYS`. Tre di quelle impostate su Railway sono fra le non
   documentate.
+- `DEPLOYMENT.md:582` stima i costi con «two replicas»; il servizio ne ha una. Con due repliche
+  tutti i limiti in memoria (il limitatore, i posti di concorrenza, il lock per atleta dei tetti AI)
+  raddoppierebbero, e i file `.FIT` (S-005) finirebbero su due dischi: non è una frase innocua.
 - **Correzione proposta**: completare le due liste; una prova che confronta le `${VAR}` di
   `application.properties` con `.env.example`.
 - **Sforzo**: piccolo.
@@ -792,7 +800,156 @@ raggruppano.
 - **Correzione proposta**: `DROP INDEX` in una migrazione; rifiutare oltre, per esempio, 50 voci.
 - **Sforzo**: minimo.
 
+### S-048 — Una richiesta legittima con sei foto fa terminare il processo per OutOfMemory
+**CRITICO · VERIFICATO (banco rieseguito qui con `OpenAiChatModel` vero e i flag JVM di produzione) · APERTO**
+
+- **Dove**: `PhotoIntake.java:96`, `AiPhotoRules.java:31` (10 MiB per immagine), `PhotoLimits.java:35`
+  (6 immagini per richiesta), `Dockerfile` (`-Xmx512m -XX:+ExitOnOutOfMemoryError`).
+- **Causa**: Spring AI 1.1.8 (`OpenAiChatModel.createRequest` → `ModelOptionsUtils.merge`) converte
+  l'intera richiesta in una stringa JSON e la rilegge, base64 delle foto compreso. Ogni 10 MB di
+  foto diventano circa 100 MB di heap transitorio (il profilo del subagente: 281 MB di `char[]`
+  per due foto).
+- **Visto**: con 150 MB di heap già occupati, che è il probabile fondo dell'app, 1, 2 e 4 foto da
+  4 MB passano con un picco di 150–180 MB; **6 foto da 4 MB (normali foto di un telefono) →
+  `Terminating due to java.lang.OutOfMemoryError`**. Con 6 da 10 MB muore anche a heap vuoto.
+- **Scenario**: un atleta fotografa una scheda alimentare di sei pagine, che è la richiesta più
+  grande che l'app accetta. Nessun attaccante. Il processo muore: tutte le sessioni, che stanno in
+  memoria, sono perse, e gli import in corso finiscono `FAILED`. Railway lo fa ripartire. Si ripete
+  fino a 5 volte al giorno per account (il tetto foto).
+- **Correzione proposta**: ridimensionare e ricomprimere ogni foto prima del modello (lato lungo
+  ~1600–2000 px, JPEG ~300 KB: `ProfilePhotoService.readBounded` sa già farlo); abbassare
+  `MAX_IMAGE_BYTES`; un semaforo per le richieste con foto (una o due alla volta). La prova: il banco
+  qui sopra, portato in `src/test`, deve passare con sei foto da 10 MB a `-Xmx512m`.
+- **Sforzo**: medio.
+
+### S-049 — Un errore del database mentre si prenota una chiamata perde per sempre un posto di concorrenza
+**ALTO · VERIFICATO (codice riletto; banco del subagente con `OneShotCoach` e `AiBudgetGuard` veri) · APERTO**
+
+- **Dove**: nove punti prendono il posto (`tryAcquireCallSlot`) e poi chiamano `reserve*` **fuori**
+  dal `try/finally` che lo rilascia: `ChatService.java:374→382`, `OneShotCoach.java:127→132`,
+  `GoalTextReader`, `ScheduleVisionService`, `DietVisionService`, `MealEstimateService`,
+  `PhotoReadingService`, `GymPlanWriter`, `PlanProposalService`.
+- **Scenario**: il pool delle connessioni si esaurisce per un attimo (attesa massima 3 s, vedi anche
+  S-038) o PostgreSQL si riavvia. Ogni `reserve` che lancia un'eccezione si tiene il suo posto: dopo
+  20, **ogni funzione AI risponde «occupato» a tutti** finché il processo non riparte. Nessun log lo
+  dice.
+- **Correzione proposta**: prenotare prima di prendere il posto, come fa già `SelfReportNotes`, o
+  spostare la prenotazione dentro il `try`. Una prova con un `reserve` che lancia.
+- **Sforzo**: piccolo.
+
+### S-050 — Il tetto di 5 giri di strumenti per turno non è un tetto: un turno di chat può fare completamenti senza limite
+**ALTO · VERIFICATO (il meccanismo: banco rieseguito qui, 60 completamenti in un turno) + PLAUSIBILE (che il modello vero continui) · APERTO**
+
+- **Dove**: `BoundedToolRounds.java:84-87` e `spentBudgetResult` (`:111-120`). Oltre il quinto giro
+  risponde a ogni strumento «budget spent», ma restituisce la conversazione **senza `returnDirect`**,
+  quindi il ciclo di Spring AI continua finché il modello chiede strumenti.
+- **Visto**: con un fornitore finto che chiede sempre uno strumento, **60 completamenti per un
+  turno**, registrati come una riga del registro.
+- **Scenario**: un messaggio costruito per far richiamare strumenti al modello, o un modello
+  confuso. Il limite vero diventa la finestra di contesto: circa 2000 giri e circa 136 M token, cioè
+  **10–20 $ per un solo turno**. Nessun tetto lo ferma: quello a token è spento (S-006) e comunque
+  si controlla solo prima del turno; quello di piattaforma conta righe, e il turno ne vale una. Venti
+  turni così tengono occupati tutti i posti.
+- **Correzione proposta**: oltre il tetto, `returnDirect(true)` o un'eccezione dedicata che chiude il
+  turno; un tetto rigido di completamenti per turno; il tetto a token controllato anche a metà
+  turno.
+- **Sforzo**: piccolo.
+
+### S-051 — La corsia dei consigli (16 al giorno) si azzera cambiando fuso orario
+**MEDIO · VERIFICATO (codice riletto; banco del subagente) · APERTO**
+
+- **Dove**: `AiBudgetGuard.java:448-449` (`adviceAllowance`) e `:539-540` (`reserveAdvice`) contano
+  da `clock.startOfToday(userId)`, cioè dalla mezzanotte **del fuso di adesso**, non dalla finestra
+  fissata `allowanceWindowStart`. È esattamente il difetto che il commento di `dailyCap` racconta e
+  corregge per la corsia delle 25, e che qui è rimasto. Anche `writesLeftToday` del riquadro guarda
+  la data locale. `POST /timezone` (`TimeZoneController`) non ha limiti.
+- **Scenario**: ogni ora si sceglie il fuso in cui mezzanotte è appena passata e si preme «chiedi»
+  sul riquadro nutrizione: circa 384 consigli al giorno invece di 16. Sei account attivi bastano per
+  esaurire il tetto di piattaforma e spegnere il coach per tutti (S-007).
+- **Correzione proposta**: `allowanceWindowStart` anche qui; un limite su `/timezone`.
+- **Sforzo**: piccolo.
+
+### S-052 — Il registro gonfia i token dei turni con strumenti, fino a decine di volte
+**MEDIO · VERIFICATO (banco rieseguito qui) · APERTO**
+
+- **Dove**: `BoundedToolRounds.java:78-82` somma la usage di ogni giro, ma in Spring AI 1.1 la usage
+  di ogni risposta è già cumulativa; `ChatService.java:405` aggiunge poi la somma alla usage finale,
+  anch'essa cumulativa.
+- **Visto**: 59 giri → 9,24 M token sommati, più i 347.200 della risposta finale = 9,59 M scritti
+  nel registro. Con 3 giri reali, 2,4 volte il vero.
+- **Impatto**: il tetto a token di piattaforma (S-006), se lo si accende, scatta a caso; e un turno
+  che finisce in eccezione non registra nessun token.
+- **Correzione proposta**: registrare solo la usage finale. Va fatta **prima** di accendere
+  `AI_DAILY_PLATFORM_TOKEN_CAP`.
+- **Sforzo**: piccolo.
+
+### S-053 — Il self-report dimezza le domande in chat: ~12 al giorno invece di 25
+**MEDIO · VERIFICATO (codice riletto; banco del subagente: 25 messaggi, 12 risposte, 25 righe) · APERTO — da decidere**
+
+- **Dove**: `ChatService.java:370` chiama `SelfReportNotes.readAndRemember` prima della propria
+  prenotazione; `SelfReportNotes.java:127` prenota `"self-report"` nella corsia delle 25. Ogni
+  messaggio di almeno 20 caratteri costa due righe. E `:127→136` scrive la riga **prima** di sapere
+  se c'è un posto libero: senza posto, la chiamata non parte ma la riga resta.
+- **Da dove viene**: l'audit di settembre (C-1) ha deciso di contare il self-report, perché era una
+  chiamata che nessun tetto vedeva. Giusto il contarla; il dove si può discutere.
+- **Correzione proposta**: una corsia sua (un prefisso, come foto e consigli) o un conteggio a metà;
+  il posto preso prima della riga.
+- **Sforzo**: piccolo.
+
+### S-054 — Tetti AI: tre difetti minori della stessa famiglia
+**BASSO · VERIFICATO (banchi del subagente; codice riletto) · APERTO**
+
+- **`synchronized` intorno all'I/O del database con i thread virtuali di Java 21**
+  (`AiBudgetGuard.java:503/518/534`): il thread portante resta bloccato (`-Djdk.tracePinnedThreads`
+  → `reason:MONITOR`). Sotto carico alimenta S-049. Correzione: `ReentrantLock`.
+- **Il tetto di piattaforma non è atomico fra atleti diversi** (`:307-316`, il lock è per atleta):
+  con tetto 50 e 400 atleti in parallelo passano 53–77 chiamate. Qualche decina su 2000, trascurabile
+  in €.
+- **Tentativi ripetuti** (`max-attempts=2`) su timeout o 5xx: il fornitore può fatturare anche la
+  risposta che non abbiamo ricevuto, con una riga sola nel registro. PLAUSIBILE.
+- **Un voto del modello che non si interpreta non si salva** (`WorkoutEffectivenessService.grade`), e
+  si richiede a ogni visita fino al tetto dei consigli: la forma di S-001 in piccolo. PLAUSIBILE.
+
+### S-055 — Il limitatore in memoria: una cache sola da 100.000 chiavi per tutti i limiti
+**BASSO · VERIFICATO (banco del subagente) · APERTO**
+
+- **Dove**: `RateLimiter.java:25-28`. Il login crea la chiave per email anche quando la richiesta è
+  già rifiutata (l'`&` di `LoginThrottleFilter.java:76-77`).
+- **Scenario**: circa 300.000 richieste rifiutate ed economiche con chiavi nuove cacciano un secchio
+  esaurito e non toccato: i limiti **orari** (foto 20/h, registrazione 3/h, check-in 12/h) tornano
+  pieni. I limiti al minuto non ci guadagnano niente. Memoria stabile (~60 MB).
+- **Correzione proposta**: cache separate per i limiti orari, o i limiti orari nel database (come
+  `HealthRateLimiter`).
+- **Sforzo**: piccolo/medio.
+
 ---
+
+## Costi del modello
+
+Stime del giro 1, dal banco sui costi (dimensioni dei prompt misurate sulle costanti, prezzi di
+listino). **Il modello in produzione non lo conosco**: `APP_AI_CHAT_MODEL` è impostata e il valore
+non l'ho letto. Le cifre sono per `gpt-4o-mini` (0,15 $ per milione di token in ingresso, 0,60 in
+uscita; una foto in alta risoluzione ~25.500 token); con `gpt-4.1-mini` il testo costa circa 2,7
+volte, con `gpt-4o` circa 17. Cambio 1 $ = 0,86 €.
+
+| Una chiamata | $ |
+|---|---|
+| consiglio di un riquadro (~6k token di ingresso) | 0,0011 |
+| domanda in chat (~15k per completamento) | 0,0037 |
+| lettura di un self-report | 0,0002 |
+| pasto da una foto | 0,0043 |
+| scheda alimentare di 6 foto | 0,027 |
+| programma di 10 foto | 0,040 |
+
+| Atleti attivi | Uso tipico (~15,5 righe al giorno ciascuno) | Tetti pieni (46 righe) |
+|---|---|---|
+| 10 | ~6 €/mese, 155 righe al giorno | ~76 €/mese |
+| 100 | ~60 €/mese, 1.550 righe: a ridosso del tetto di 2000, oltre con S-001 | fermo al tetto: ~330 €/mese |
+| 1000 | ~78 €/mese **pagati**, ma l'87% delle richieste rifiutato dal tetto (S-007) | ~600 €/mese alzando il tetto |
+
+**Caso peggiore.** Con i tetti come sono e senza S-050: 13–80 $ al giorno. Una persona sola arriva
+a ~1 $ al giorno con S-051. **Con S-050 non c'è un tetto nostro**: vedi S-006. Le analisi notturne
+sono una chiamata per atleta, in fila, e a 1000 atleti occupano metà del tetto di piattaforma.
 
 ## Cosa non ho potuto verificare (giro 1)
 
@@ -814,6 +971,10 @@ raggruppano.
   richieste, come tratta `X-Forwarded-For`, `X-Forwarded-Prefix` e `X-Forwarded-Host` (S-025). Si
   vede solo mandando quelle richieste all'app vera, e non l'ho fatto: sarebbe un attacco alla
   produzione. Da fare con un ambiente di prova su Railway, o con l'operatore d'accordo.
+- **Se S-048 è già successo in produzione**: un `OutOfMemoryError` si vede nei log del deploy in cui è
+  avvenuto, e i deploy sono una cinquantina al giorno. La memoria massima della settimana (1,09 GB
+  del contenitore) non basta a dirlo. Il tier del fornitore del modello (token al minuto) e il
+  budget mensile dell'account, che decidono il vero tetto di S-050.
 - **Il tempo reale fra `SIGTERM` e `SIGKILL`** e le altre impostazioni di deploy che non compaiono
   nella configurazione letta (S-004).
 - **La regione e la cifratura a riposo** promesse dall'informativa, il contratto con il fornitore
