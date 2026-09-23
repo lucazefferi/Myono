@@ -194,9 +194,16 @@ public class ActivityQueryRepository {
          * is a number in the column" was reading as "a device measured it", and a day of nothing but
          * gym sessions was presented as measured without the estimate marker. The stored figure is
          * only somebody else's when somebody else produced it.
+         *
+         * <p>The same holds for a workout written by hand: {@code ManualActivityService} works its
+         * calories out from what was typed, against the athlete's own metabolism. It is an estimate
+         * like the tracker's, and it lost the «Stima» marker because only IN_APP was named here
+         * (scan S-068).
          */
         public boolean isMeasured() {
-            return providerKcal != null && !app.hybrx.model.Activity.SOURCE_IN_APP.equals(source);
+            return providerKcal != null
+                    && !app.hybrx.model.Activity.SOURCE_IN_APP.equals(source)
+                    && !app.hybrx.model.Activity.SOURCE_MANUAL.equals(source);
         }
     }
 
@@ -523,12 +530,16 @@ public class ActivityQueryRepository {
      * due indici che esistono gia' - {@code (user_id, start_time)} e {@code (user_id,
      * happened_on)} - e tornano al massimo quattro righe. Uno stream su mille allenamenti per
      * trovarne quattro e' la forma che questo progetto ha scritto come primo errore da non fare.
+     *
+     * <p><b>Il giorno e' quello dell'atleta.</b> Era {@code AT TIME ZONE 'UTC'}: un 10 km corso
+     * all'una di notte a Roma era un record del giorno prima (scan S-045). Il fuso arriva come
+     * parametro, come nelle altre query di questa classe.
      */
-    public List<app.hybrx.dto.PersonalRecord> records(UUID userId) {
+    public List<app.hybrx.dto.PersonalRecord> records(UUID userId, java.time.ZoneId zone) {
         return jdbc.query("""
                 WITH every_effort AS (
                     SELECT a.duration_s, a.distance_m,
-                           (a.start_time AT TIME ZONE 'UTC')::date AS on_day,
+                           (a.start_time AT TIME ZONE ?)::date AS on_day,
                            false AS declared
                       FROM activities a
                      WHERE a.user_id = ?
@@ -567,7 +578,7 @@ public class ActivityQueryRepository {
                         rs.getInt("duration_s"),
                         rs.getObject("on_day", java.time.LocalDate.class),
                         rs.getBoolean("declared")),
-                userId, userId);
+                zone.getId(), userId, userId);
     }
 
     /**
@@ -608,7 +619,7 @@ public class ActivityQueryRepository {
      * database: {@code array_agg(... ORDER BY ...)} prende il primo e l'ultimo per data e il piu'
      * veloce per durata, senza tre passaggi separati sulle stesse righe.
      */
-    public List<app.hybrx.dto.DistanceProgress> distanceProgress(UUID userId) {
+    public List<app.hybrx.dto.DistanceProgress> distanceProgress(UUID userId, java.time.ZoneId zone) {
         List<app.hybrx.dto.DistanceProgress> rows = new ArrayList<>();
         jdbc.query("""
                 WITH bucketed AS (
@@ -641,11 +652,13 @@ public class ActivityQueryRepository {
                             rs.getString("bucket"),
                             rs.getString("sport_type"),
                             rs.getInt("attempts"),
-                            rs.getTimestamp("first_on").toLocalDateTime().toLocalDate(),
+                            // Il giorno dell'atleta, non quello della JVM: toLocalDateTime() leggeva
+                            // il fuso del contenitore, e questa riga finisce nel prompt (S-045).
+                            rs.getTimestamp("first_on").toInstant().atZone(zone).toLocalDate(),
                             rs.getInt("first_s"),
-                            rs.getTimestamp("best_on").toLocalDateTime().toLocalDate(),
+                            rs.getTimestamp("best_on").toInstant().atZone(zone).toLocalDate(),
                             rs.getInt("best_s"),
-                            rs.getTimestamp("latest_on").toLocalDateTime().toLocalDate(),
+                            rs.getTimestamp("latest_on").toInstant().atZone(zone).toLocalDate(),
                             rs.getInt("latest_s")));
                 }, userId);
         return rows;

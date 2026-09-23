@@ -85,11 +85,6 @@ public class WorkoutSessionController {
     @GetMapping("/sessions")
     public String history(@RequestParam(defaultValue = "0") int page, Model model) {
         addHistory(model, page);
-        // I record in cima allo storico, e non in una schermata loro: lo storico e' gia' qui, e
-        // "Storico allenamenti" che affianca l'elenco delle sedute sarebbe il difetto gia'
-        // riferito una volta come "questa schermata e' un casino, ripete le stesse cose".
-        // Una query, letta solo su questa pagina - non sulla home, che si apre cento volte di piu'.
-        model.addAttribute("records", history.records(currentUser.get().id()));
         return "session/list";
     }
 

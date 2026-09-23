@@ -17042,3 +17042,31 @@ nello stesso giorno e un solo allenamento di forza, si chiude la forza. *Non fat
 il contrario. Un HIIT non chiude la seduta di forza, perché non è il giorno dei pesi e un piano che
 l'atleta segue non deve dirsi fatto. `AMetconClosesWithTheGymTest`, vista fallire togliendo la
 regola.
+
+**Voci basse, lotto A: numeri e parole sullo schermo (23/09).** Cinque difetti piccoli che
+l'atleta vede, chiesti insieme.
+
+- **S-069, «1 esercizi · 3 serie».** `plan.exerciseSets` contava senza `choice`, e con lui le due
+  sorelle con lo stesso difetto (`plan.exerciseCount` sulla carta palestra, `history.count` nello
+  storico). Tutte e tre hanno anche il ramo dello zero: un `choice` che parte da `1#` manda lo zero nel
+  primo ramo, e una scheda vuota avrebbe detto «1 esercizio». In `WeekVerdictWordingTest`, che è la
+  prova delle frasi che contano.
+- **S-067, «23 Sep» su una pagina italiana.** `AthleteTimeFormat` usava `Locale.ROOT` perché i
+  pattern «sono numerici», e due template chiedevano il mese e il giorno per nome. Ora il formato
+  prende il locale della richiesta, lo stesso che sceglie il pacchetto dei messaggi: i nomi nella
+  lingua delle parole intorno, i numeri uguali in ogni lingua.
+- **S-068, una seduta scritta a mano risultava «misurata».** Le sue calorie sono calcolate da noi su
+  quello che è stato scritto, come quelle del tracker; `isMeasured` escludeva solo IN_APP, ora anche
+  MANUAL, e la carta rimette «Stima».
+- **S-066, la carta palestra perdeva il quarto riquadro.** Il riquadro in attesa del voto viene
+  sostituito dalla risposta alla sua POST, e un coach che non rispondeva restituiva niente: lo scambio
+  toglieva il riquadro, contro la regola dei quattro al loro posto. Ora la risposta tiene il riquadro
+  e dice «Non disponibile ora»; la prossima apertura della home chiede di nuovo.
+- **S-045, i record nel giorno UTC.** Un 5 km corso all'1:30 a Roma era un record del giorno prima:
+  le query dei record facevano `AT TIME ZONE 'UTC'`, la progressione leggeva il fuso del contenitore.
+  Ora prendono il fuso dell'atleta come parametro, come le altre query della stessa classe. Per strada:
+  la pagina `/sessions` calcolava i record a ogni apertura e non li mostrava più (li mostra
+  `/history/records`); tolti la lettura e il metodo che la serviva.
+
+Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` su PostgreSQL vero
+(`ARecordIsOnTheAthletesDayIT`), che qui si salta e gira in CI.

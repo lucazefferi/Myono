@@ -787,7 +787,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-045 — Le date dei record sono quelle UTC, non quelle dell'atleta
-**BASSO · VERIFICATO (SQL) · APERTO**
+**BASSO · VERIFICATO (SQL) · CORRETTO (`records`, `distanceProgress` e `bestLifts` prendono il fuso dell'atleta (`AT TIME ZONE ?`, e `toInstant().atZone(zone)` per la progressione). `ARecordIsOnTheAthletesDayIT` su PostgreSQL vero: si salta qui, gira in CI; non vista fallire in locale. Tolta la lettura dei record da `/sessions`, che non li mostrava più)**
 
 - **Dove**: `ActivityQueryRepository.java:535`, `GymRecordRepository.java:58,67` usano `AT TIME ZONE
   'UTC'`; `ActivityQueryRepository.java:648-652` usa il fuso della JVM. Il javadoc di
@@ -1098,13 +1098,13 @@ raggruppano.
   intervallo.
 
 ### S-066 — La carta palestra perde il quarto riquadro quando il voto non arriva
-**BASSO · VERIFICATO dal subagente (E2E) · APERTO**
+**BASSO · VERIFICATO dal subagente (E2E) · CORRETTO (la risposta alla POST del voto, quando il coach non risponde, tiene il riquadro e dice «Non disponibile ora» (`ratingAsked`). `TheGymCardAlwaysHasFourTilesTest.aGradeThatDoesNotComeKeepsItsSquare`, vista fallire)**
 
 - `WorkoutEffectivenessController:39-49` e `fragments/effectiveness.html:28-58`: con il voto nullo il
   frammento non rende niente, e lo scambio toglie il riquadro. Contro la regola «sempre quattro».
 
 ### S-067 — Date in inglese nell'interfaccia italiana
-**BASSO · VERIFICATO (codice riletto) · APERTO**
+**BASSO · VERIFICATO (codice riletto) · CORRETTO (`AthleteTimeFormat` prende il locale della richiesta (`ThemeAdvice`, `LocaleContextHolder`): mesi e giorni nella lingua della pagina, i pattern numerici invariati. `AthleteTimeFormatTest.namesAreInTheAthletesLanguage`, vista fallire)**
 
 - `AthleteTimeFormat.format` usa `Locale.ROOT` (`:49`), e il suo javadoc dice che nessuno passa
   lettere; `last-session.html:217` passa `'d MMM'` («23 Sep» sulla home) e `running-workout.html:60`
@@ -1112,13 +1112,13 @@ raggruppano.
   lettere nei pattern di `format`.
 
 ### S-068 — Una seduta inserita a mano risulta «misurata»
-**BASSO · VERIFICATO dal subagente (codice) · APERTO**
+**BASSO · VERIFICATO dal subagente (codice) · CORRETTO (`isMeasured` esclude anche MANUAL, le cui calorie sono una stima nostra. `DailyEnergyServiceTest.aHandWrittenWorkoutIsNeverMeasured`, vista fallire)**
 
 - `ActivityQueryRepository.TrainedEnergy.isMeasured:208-209` esclude `IN_APP` ma non `MANUAL`, che
   salva una stima (`ManualActivityService:148-152`): sparisce l'etichetta «Stima».
 
 ### S-069 — «1 esercizi · 3 serie»
-**BASSO · VERIFICATO · APERTO**
+**BASSO · VERIFICATO · CORRETTO (`plan.exerciseSets`, e le due sorelle `plan.exerciseCount` e `history.count`, con `choice` e un ramo per lo zero, in tutte e due le lingue. `WeekVerdictWordingTest.theExercisesAgree`, vista fallire)**
 
 - `plan.exerciseSets={0} esercizi · {1} serie` (`messages_it.properties:660`) senza `choice`.
 

@@ -101,4 +101,23 @@ class WeekVerdictWordingTest {
         assertThat(render(IT, "week.verdict.complete"))
                 .isEqualTo("La settimana è completa. Tutto il resto è in più.");
     }
+
+    /**
+     * Scan S-069: «1 esercizi · 3 serie» sotto una scheda con un esercizio solo, e con lei le due
+     * sorelle che contavano allo stesso modo - gli esercizi di oggi sulla carta palestra e il totale
+     * degli allenamenti nello storico. Lo zero ha un ramo suo: senza, un choice che parte da
+     * {@code 1#} manda lo zero nel primo ramo e una scheda vuota dice «1 esercizio».
+     */
+    @Test
+    @DisplayName("one exercise reads \"1 esercizio\", none reads \"0 esercizi\"")
+    void theExercisesAgree() {
+        assertThat(render(IT, "plan.exerciseSets", 1, 3)).isEqualTo("1 esercizio · 3 serie");
+        assertThat(render(IT, "plan.exerciseSets", 4, 12)).isEqualTo("4 esercizi · 12 serie");
+        assertThat(render(IT, "plan.exerciseSets", 0, 0)).isEqualTo("0 esercizi · 0 serie");
+        assertThat(render(IT, "plan.exerciseCount", 1)).isEqualTo("1 esercizio");
+        assertThat(render(IT, "history.count", 1)).isEqualTo("1 allenamento in totale");
+        assertThat(render(IT, "history.count", 0)).isEqualTo("0 allenamenti in totale");
+        assertThat(render(Locale.ENGLISH, "plan.exerciseSets", 1, 1)).isEqualTo("1 exercise · 1 set");
+        assertThat(render(Locale.ENGLISH, "history.count", 2)).isEqualTo("2 workouts in total");
+    }
 }

@@ -34,7 +34,7 @@ class EveryRunDistanceIsInTheQueryTest {
         String source = Files.readString(QUERY, StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "")
                 .replaceAll("//[^\n]*", "");
-        int from = source.indexOf("records(UUID userId) {");
+        int from = source.indexOf("records(UUID userId, java.time.ZoneId zone) {");
         assertThat(from).as("il metodo che ritaglia le distanze esiste ancora").isGreaterThan(0);
         int to = source.indexOf("\n    }", from);
         return source.substring(from, to < 0 ? source.length() : to);

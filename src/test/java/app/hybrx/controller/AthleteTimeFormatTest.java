@@ -36,6 +36,26 @@ class AthleteTimeFormatTest {
     }
 
     /**
+     * Scan S-067: «23 Sep» on an Italian home. The formatter used {@code Locale.ROOT}, and two
+     * templates asked for a month or a weekday by name; the words come out in the page's language
+     * now, and a numeric pattern prints the same in every one.
+     */
+    @Test
+    @DisplayName("a month and a weekday are named in the athlete's language")
+    void namesAreInTheAthletesLanguage() {
+        Instant tuesday = Instant.parse("2026-09-22T17:00:00Z");
+
+        assertThat(new AthleteTimeFormat(ROME, java.util.Locale.ITALIAN).format(tuesday, "d MMM"))
+                .isEqualTo("22 set");
+        assertThat(new AthleteTimeFormat(ROME, java.util.Locale.ITALIAN).format(tuesday, "EEE dd/MM"))
+                .isEqualTo("mar 22/09");
+        assertThat(new AthleteTimeFormat(ROME, java.util.Locale.ENGLISH).format(tuesday, "d MMM"))
+                .isEqualTo("22 Sep");
+        assertThat(new AthleteTimeFormat(ROME, java.util.Locale.ENGLISH).format(tuesday, "dd/MM HH:mm"))
+                .isEqualTo(new AthleteTimeFormat(ROME, java.util.Locale.ITALIAN).format(tuesday, "dd/MM HH:mm"));
+    }
+
+    /**
      * "Was this read today" is a question about the athlete's day, not the server's.
      *
      * <p>The health card's status dot is green when the last reading is from today and amber when

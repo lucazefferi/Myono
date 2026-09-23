@@ -141,7 +141,8 @@ public class ThemeAdvice {
      */
     @ModelAttribute("when")
     public AthleteTimeFormat when() {
-        return new AthleteTimeFormat(clock.zoneOf(athlete.profile().orElse(null)));
+        return new AthleteTimeFormat(clock.zoneOf(athlete.profile().orElse(null)),
+                org.springframework.context.i18n.LocaleContextHolder.getLocale());
     }
 
     /**

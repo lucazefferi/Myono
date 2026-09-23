@@ -40,12 +40,14 @@ public class WorkoutEffectivenessController {
     public String grade(@PathVariable UUID activityId, Model model) {
         UUID userId = currentUser.get().id();
 
-        // of(), so a coach who could not answer renders no tile rather than an empty one. The next
-        // visit to the dashboard will offer to ask again - which is what should happen when the
-        // reason was a provider hiccup, and costs nothing when the reason was the daily allowance.
+        // A coach who could not answer leaves a tile that says so, not no tile. The swap replaces
+        // the waiting tile, and an empty reply took the fourth square off the gym card, whose rule
+        // is four tiles in four fixed places (scan S-066). The next visit to the dashboard offers to
+        // ask again - right for a provider hiccup, free when the reason was the daily allowance.
         model.addAttribute("rating",
                 WorkoutRating.of(effectiveness.grade(userId, activityId)));
         model.addAttribute("ratingActivityId", activityId);
+        model.addAttribute("ratingAsked", true);
         return "fragments/effectiveness :: tile";
     }
 }

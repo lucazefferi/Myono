@@ -41,7 +41,7 @@ class AShortRunIsNotARecordIT extends DatabaseIntegrationTestBase {
         run(athlete, 5000, 22 * 60 + 30);
         run(athlete, 4980, 23 * 60);
 
-        var fiveK = activities.records(athlete).stream()
+        var fiveK = activities.records(athlete, java.time.ZoneOffset.UTC).stream()
                 .filter(record -> record.distance().equals("5k"))
                 .findFirst()
                 .orElseThrow();

@@ -24,19 +24,27 @@ import java.util.Locale;
  * {@code AthleteClock} already knows. The pattern stays in the template, where it was and where it
  * is readable: {@code ${when.format(row.startTime(), 'dd/MM/yyyy HH:mm')}}.
  *
- * <p>{@link Locale#ROOT} on purpose: meant for numeric patterns, where there is nothing to
- * translate, because a month name is the one thing that must not be formatted with a locale nobody
- * chose. A template that wants "3 agosto" should format a {@code LocalDate} through the ordinary
- * message machinery instead. Two callers do not follow this today and print English on an Italian
- * page - {@code 'd MMM'} in {@code last-session.html} and {@code 'EEE dd/MM HH:mm'} in
- * {@code running-workout.html}: production scan S-067.
+ * <p><b>In the athlete's language.</b> It used {@link Locale#ROOT}, on the argument that patterns
+ * here are numeric and a month name must not come out in a locale nobody chose - and two templates
+ * asked for names anyway ({@code 'd MMM'} on the home, {@code 'EEE dd/MM HH:mm'} on a run), so an
+ * Italian page said «23 Sep» and «Tue» (scan S-067). The locale nobody chose was ROOT itself. Now
+ * the request's locale comes in with the zone, from the same place that picks the message bundle,
+ * so a month name is in the language of the words around it; numeric patterns print the same in
+ * every locale.
  */
 public final class AthleteTimeFormat {
 
     private final ZoneId zone;
+    private final Locale locale;
 
-    AthleteTimeFormat(ZoneId zone) {
+    AthleteTimeFormat(ZoneId zone, Locale locale) {
         this.zone = zone;
+        this.locale = locale == null ? Locale.ITALIAN : locale;
+    }
+
+    /** For a template rendered with no request around it: Italian, the application's own default. */
+    AthleteTimeFormat(ZoneId zone) {
+        this(zone, Locale.ITALIAN);
     }
 
     /**
@@ -48,7 +56,7 @@ public final class AthleteTimeFormat {
         if (moment == null) {
             return "";
         }
-        return DateTimeFormatter.ofPattern(pattern, Locale.ROOT)
+        return DateTimeFormatter.ofPattern(pattern, locale)
                 .withZone(zone)
                 .format(moment);
     }

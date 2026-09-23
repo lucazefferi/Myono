@@ -48,14 +48,17 @@ public class GymRecordRepository {
      * <p>Il nome è confrontato senza maiuscole e senza spazi ai bordi, perché «Panca piana» e
      * «panca piana » sono lo stesso esercizio battuto in due sedute diverse — e due righe identiche
      * a occhio in un elenco di record sono esattamente ciò che fa dire «questa pagina è sbagliata».
+     *
+     * <p>Il giorno è quello dell'atleta, non quello UTC (scan S-045): una seduta finita dopo
+     * mezzanotte a Roma era un record del giorno prima.
      */
-    public List<GymRecord> bestLifts(UUID userId) {
+    public List<GymRecord> bestLifts(UUID userId, java.time.ZoneId zone) {
         return jdbc.query("""
                 WITH lifted AS (
                     SELECT lower(btrim(n.exercise_name)) AS key,
                            max(n.exercise_name) AS shown,
                            l.weight_kg,
-                           (s.started_at AT TIME ZONE 'UTC')::date AS on_day
+                           (s.started_at AT TIME ZONE ?)::date AS on_day
                       FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id
@@ -64,7 +67,7 @@ public class GymRecordRepository {
                        AND l.weight_kg IS NOT NULL
                        AND l.weight_kg > 0
                      GROUP BY lower(btrim(n.exercise_name)), l.weight_kg,
-                              (s.started_at AT TIME ZONE 'UTC')::date
+                              (s.started_at AT TIME ZONE ?)::date
                 ), ranked AS (
                     SELECT key, shown, weight_kg, on_day,
                            row_number() OVER (
@@ -79,6 +82,6 @@ public class GymRecordRepository {
                         rs.getString("shown"),
                         rs.getBigDecimal("weight_kg"),
                         rs.getObject("on_day", java.time.LocalDate.class)),
-                userId);
+                zone.getId(), userId, zone.getId());
     }
 }

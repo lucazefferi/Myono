@@ -127,8 +127,8 @@ public class HistoryAndRecordsService {
         Map<RecordArea, List<RecordRow>> everything = new java.util.LinkedHashMap<>();
         for (RecordArea area : RecordArea.values()) {
             List<RecordRow> rows = switch (area) {
-                case RUN -> runRows(activities.records(userId), byHand.get(area), zone);
-                case GYM -> gymRows(lifts.bestLifts(userId), byHand.get(area), zone);
+                case RUN -> runRows(activities.records(userId, zone), byHand.get(area), zone);
+                case GYM -> gymRows(lifts.bestLifts(userId, zone), byHand.get(area), zone);
                 default -> handRows(byHand.get(area), zone);
             };
             // Il nascondiglio vale solo su ciò che è CALCOLATO: una riga scritta a mano si toglie

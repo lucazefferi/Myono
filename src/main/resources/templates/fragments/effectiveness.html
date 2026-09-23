@@ -57,6 +57,24 @@
         </span>
     </li>
 
+    <!--/*
+      Asked, and no word came back: the provider failed, or the day's allowance was spent. The tile
+      stays and says so. This fragment replaces the waiting tile, and rendering nothing here took the
+      fourth square off the gym card, where the rule is four tiles in four fixed places (scan S-066).
+      Only on the reply to the POST (ratingAsked): on the page, a rating that will never exist has
+      its own words on the gym card and no tile on a run.
+    */-->
+    <li class="metric"
+        th:if="${ratingAsked != null and ratingAsked and (rating == null or !rating.exists())}"
+        th:id="'grade-' + ${ratingActivityId}">
+        <span class="metric-label">
+            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+            <span th:text="#{lastSession.effectiveness}">Session quality</span>
+        </span>
+        <span class="metric-value metric-missing"
+              th:text="#{lastSession.effectiveness.unavailable}">Not available right now</span>
+    </li>
+
 </th:block>
 
 </body>

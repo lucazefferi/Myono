@@ -105,7 +105,36 @@ class TheGymCardAlwaysHasFourTilesTest {
                 "IN_APP", UUID.randomUUID(), null);
     }
 
+    /**
+     * Scan S-066: the tile waiting for the grade is replaced by the reply to its POST, and a coach
+     * that could not answer replied with nothing - the swap took the fourth square away. The reply
+     * now keeps the square and says the grade is not there.
+     */
+    @Test
+    @DisplayName("se il voto non arriva, il quarto riquadro resta e lo dice")
+    void aGradeThatDoesNotComeKeepsItsSquare() {
+        String reply = renderTile(app.hybrx.dto.WorkoutRating.of(null));
+
+        assertThat(reply).contains("metric").contains("Non disponibile ora");
+    }
+
+    private static String renderTile(app.hybrx.dto.WorkoutRating rating) {
+        return process("fragments/effectiveness", "tile", context -> {
+            context.setVariable("rating", rating);
+            context.setVariable("ratingActivityId", UUID.randomUUID());
+            context.setVariable("ratingAsked", true);
+        });
+    }
+
     private static String render(LastSessionCard block) {
+        return process("fragments/last-session", "sessionBlock", context -> {
+            context.setVariable("block", block);
+            context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+        });
+    }
+
+    private static String process(String template, String fragment,
+            java.util.function.Consumer<WebContext> variables) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -132,9 +161,7 @@ class TheGymCardAlwaysHasFourTilesTest {
         context.setVariable(
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
-        context.setVariable("block", block);
-        context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
-        return ((TemplateEngine) engine).process(
-                "fragments/last-session", java.util.Set.of("sessionBlock"), context);
+        variables.accept(context);
+        return ((TemplateEngine) engine).process(template, java.util.Set.of(fragment), context);
     }
 }

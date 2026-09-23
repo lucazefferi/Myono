@@ -2564,7 +2564,7 @@ public class DashboardCommentService {
         ZoneId zone = now.zone();
         LocalDate today = now.today();
         long days = history.observedTrainingDays(userId, zone, today);
-        List<app.hybrx.dto.DistanceProgress> progress = history.distanceProgress(userId);
+        List<app.hybrx.dto.DistanceProgress> progress = history.distanceProgress(userId, zone);
 
         if (days < 0 && progress.isEmpty()) {
             return;

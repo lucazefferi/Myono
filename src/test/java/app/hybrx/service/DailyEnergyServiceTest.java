@@ -196,6 +196,19 @@ class DailyEnergyServiceTest {
     }
 
     /**
+     * Scan S-068: a workout written by hand stores calories too, and those are ours as well -
+     * worked out from what was typed. Only IN_APP was named, so the tile lost «Stima» on a day of
+     * hand-written runs.
+     */
+    @Test
+    @DisplayName("una seduta scritta a mano resta una stima")
+    void aHandWrittenWorkoutIsNeverMeasured() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 640, "MANUAL", 10_000.0, null));
+
+        assertThat(service.today(ATHLETE, PROFILE, false).isApproximate()).isTrue();
+    }
+
+    /**
      * The figure a session tracked here stored is the one that counts. It was ignored and priced
      * again at MET × minutes, so the estimate from the sets actually done never reached the tile.
      */

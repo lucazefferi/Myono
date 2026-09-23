@@ -99,7 +99,9 @@ class OnlyThisAthleteReachesTheCoachTest {
         String source = Files.readString(ACTIVITIES, StandardCharsets.UTF_8);
 
         for (String method : new String[] {"distanceProgress", "firstTrainingDay"}) {
-            int at = source.indexOf(" " + method + "(UUID userId)");
+            // Prefisso e non firma intera: la progressione prende anche il fuso dell'atleta (S-045),
+            // e il primo argomento resta l'id - che e' quello che questa prova guarda.
+            int at = source.indexOf(" " + method + "(UUID userId");
             assertThat(at).as("%s esiste e prende l'id dell'atleta", method).isGreaterThan(-1);
             String body = source.substring(at, source.indexOf("\n    }", at));
             assertThat(body)
