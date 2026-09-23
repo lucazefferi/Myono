@@ -264,6 +264,19 @@ public class TrainingPlanService {
     }
 
     /**
+     * Il nome con cui nasce una carta senza nome, qui e nella seduta in corso.
+     *
+     * <p>«Nuovo esercizio» e non «Esercizio»: non è più solo il ripiego di un nome lasciato in
+     * bianco, è il nome con cui una carta <b>nasce</b> — e una carta che si chiama «Esercizio» non
+     * dice a chi la guarda che tocca a lui darle un nome.
+     *
+     * <p>Pubblica perché la stessa carta si crea da due schermate, il costruttore e l'allenamento
+     * in corso, e da quando i due comandi fanno la stessa cosa devono anche dire la stessa cosa:
+     * due costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
+     */
+    public static final String NEW_EXERCISE_NAME = "Nuovo esercizio";
+
+    /**
      * Aggiunge un esercizio alla scheda: «Nuovo esercizio», con dentro una serie vuota.
      *
      * <p>Prendeva nome, note e le serie gia' composte, perche' il comando apriva un modulo da
@@ -280,19 +293,6 @@ public class TrainingPlanService {
      * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
      * scheda appena nata.
      */
-    /**
-     * Il nome con cui nasce una carta senza nome, qui e nella seduta in corso.
-     *
-     * <p>«Nuovo esercizio» e non «Esercizio»: non è più solo il ripiego di un nome lasciato in
-     * bianco, è il nome con cui una carta <b>nasce</b> — e una carta che si chiama «Esercizio» non
-     * dice a chi la guarda che tocca a lui darle un nome.
-     *
-     * <p>Pubblica perché la stessa carta si crea da due schermate, il costruttore e l'allenamento
-     * in corso, e da quando i due comandi fanno la stessa cosa devono anche dire la stessa cosa:
-     * due costanti con lo stesso testo restano uguali solo finché nessuno tocca la prima.
-     */
-    public static final String NEW_EXERCISE_NAME = "Nuovo esercizio";
-
     @Transactional
     public java.util.Optional<UUID> addExercise(UUID userId, UUID planId) {
         return plans.findByIdAndUserId(planId, userId).map(plan -> {

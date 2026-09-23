@@ -2302,6 +2302,12 @@ mezzanotte per averne una da due minuti, e poi un'altra. Venti ore non tolgono n
 finestra che si chiude alla mezzanotte locale ne dura ventiquattro - e mordono solo sulla primissima
 di un account e su quella che segue un cambio di fuso vero.
 
+*(Correzione del 2026-09-23, scan di produzione S-075/S-084: le ultime due frasi, e quella sopra su
+«chi vola a Tokyo continua ad azzerarsi alla propria mezzanotte», non descrivono il codice. La
+finestra si apre alla prima chiamata dopo la scadenza della precedente, non a mezzanotte, quindi il
+minimo di venti ore morde quasi sempre: chi fa la prima domanda dopo le quattro ha venti ore da li'.
+L'effetto per l'atleta non e' «si azzera a mezzanotte», ed e' una decisione ancora aperta.)*
+
 `AllowanceWindowTest` fissa tutte e quattro le proprieta'. Verificato che morda: rimesso il
 comportamento vecchio, il test fallisce nominando il fuso con cui l'attacco riusciva.
 
@@ -15267,7 +15273,8 @@ tetto senza pager.
 
 Il prompt del coach non passa dai metodi paginati. Gli infortuni aperti si leggono tutti
 (`openInjuries`), le date segnate hanno la loro finestra (`forThePrompt`), e nessuno dei due sa che
-esista una pagina — un coach che ignora il decimo infortunio «perché è sulla seconda pagina»
+esista una pagina *(correzione del 2026-09-23: `openInjuries` non ha chiamanti, gli infortuni non
+arrivano al coach — scan di produzione S-059)* — un coach che ignora il decimo infortunio «perché è sulla seconda pagina»
 sbaglierebbe per una ragione che nel suo mondo non esiste. È la parte che `TheHistoriesArePagedTest`
 sorveglia meglio, perché è quella che si rompe in silenzio: paginare per lo schermo è visibile,
 paginare per il modello no.
@@ -16264,3 +16271,53 @@ Tutte viste fallire: la prima su ogni campo, le altre rimettendo per un momento 
 applica loro `maxlength`, e il server li lega a `Integer`/`BigDecimal` con `@Min`/`@Max`, che è il
 loro limite. Sono fuori anche gli altri controlli speculari (obbligatorietà, formato dell'email). Da
 guardare in un giro loro.
+
+---
+
+## 2026-09-23 — I commenti dicono quello che fa il codice
+
+Chiesto così: *«assicurati che la java doc e i commenti nel codice siano coerenti con il codice»*.
+Lo scan di produzione (S-084) ne aveva contati una sessantina che affermavano il falso, e un
+commento falso è peggio di nessun commento, perché il prossimo lo legge e ci si appoggia. Ogni voce
+è stata ricontrollata sul codice prima di toccarla; una era un falso allarme ed è rimasta com'era
+(`TrainingPlanService.recent` la home la legge davvero).
+
+**I tre temi che pesavano di più.**
+
+- **Il tetto AI «si azzera a mezzanotte».** Lo dicevano `AiBudgetGuard`, `AthleteClock`,
+  `application.properties` e `CLAUDE.md`. Dalla V71 non è così: la finestra si apre alla prima
+  chiamata dopo la scadenza della precedente e dura fino alla mezzanotte locale, ma mai meno di venti
+  ore, quindi per chi fa la prima domanda di giorno sono venti ore da quel momento. I commenti adesso
+  dicono questo. Anche la voce della V71 qui sopra lo diceva sbagliato, e porta una nota di
+  correzione. Che per l'atleta non sia «si azzera a mezzanotte» è una decisione ancora aperta
+  (S-075), non un commento.
+- **«Due volte al giorno per riquadro».** Il limite per riquadro non esiste più tranne che per il
+  cibo (`DashboardBox.maxWritesPerDay`); quello che ferma le riscritture è l'impronta dei fatti, più
+  il tetto dei consigli. Lo dicevano sette punti, compreso il commento del template sul bottone
+  «riprova» («un errore costerebbe uno dei due»: un errore non costa niente).
+- **`health_request_limits` «senza chiave esterna».** Ce l'ha dalla V91, con la cascata. Il
+  `forget` alla cancellazione dell'account è quindi ridondante; resta, e toglierlo è una potatura.
+
+**E trenta javadoc impilati.** Un `/**` subito sotto un altro: il primo non documenta niente, e chi
+legge lo prende per la descrizione del metodo sotto. Erano metodi spostati o tolti che avevano
+lasciato indietro il loro commento; in un caso su tre quello che restava descriveva un comportamento
+che non c'era più (la lettura degli upload con `getBytes()` in cinque controller, una query sulle
+serie spuntate che non esiste più). Ognuno è andato sul membro che descrive, o via se quel membro
+non c'è più. `NoJavadocIsStackedOnAnotherTest` rifiuta il prossimo: vista fallire sul codice di
+prima, con l'elenco dei trenta.
+
+**Deliberatamente non fatto.** Il lotto è di soli commenti: dove un commento raccontava un
+comportamento voluto e il codice fa altro, il commento adesso dice quello che succede e rimanda alla
+voce del registro, ma il codice non è stato toccato. Sono tre:
+
+- il consiglio del mattino sul cibo quasi non parte (**S-085**, nuova): `BoxAdvice.needsRewriting`
+  esce con *no* quando l'impronta è cambiata, e l'impronta cambia con la fascia del giorno, quindi il
+  giorno girato alle tre non viene mai guardato. Verificato eseguendo la classe vera;
+- gli infortuni non arrivano al coach (**S-059**): `CLAUDE.md`, `SPEC.md`, questo registro e due
+  javadoc dicevano che `openInjuries` li legge tutti; il metodo non ha chiamanti. Corretti tutti e
+  cinque, con una nota `[v3.17]` in `SPEC.md`;
+- i due pattern con lettere passati a `AthleteTimeFormat`, che stampa in inglese (**S-067**).
+
+Il codice morto trovato strada facendo (`WorkoutSessionService.history`, `AthleteResultService.history`,
+`HealthRateLimiter.forget`, il ramo di `WeekProgressRepository` per le sedute «spuntate a mano») è nel
+registro, per la potatura.

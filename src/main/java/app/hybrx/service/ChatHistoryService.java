@@ -43,8 +43,10 @@ public class ChatHistoryService {
      *
      * <p>A ceiling on the "show earlier" button rather than on the conversation. Pressing it enough
      * times would otherwise put ten thousand bubbles in one document, which is a page that takes
-     * seconds to lay out and a scrollbar with no useful resolution. Nothing is lost: the whole
-     * history is in the database and in the GDPR export, and this is a reading surface.
+     * seconds to lay out and a scrollbar with no useful resolution. In practice the ceiling is
+     * rarely reached: past a hundred stored messages the nightly compaction keeps the latest sixty
+     * and turns the rest into a note ({@code ChatCompactionService}), so the older messages are not
+     * in the database either.
      */
     static final int MAX_DISPLAY = 500;
 

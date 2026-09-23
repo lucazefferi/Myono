@@ -37,15 +37,6 @@ public enum RecordArea {
     }
 
     /**
-     * La sagoma dell'area, presa da {@code fragments/icons} e non inventata qui.
-     *
-     * <p>In Java e non nel template perché è una regola sui dati, la stessa che decide la misura:
-     * il nome dell'icona di un'area sta in un posto solo, e la schermata che la disegna non deve
-     * conoscere l'elenco. È anche la sagoma che la stessa disciplina ha già nello storico e dove
-     * le discipline si scelgono — <i>«stesse icone»</i>: una seconda sagoma per la stessa cosa è
-     * una cosa in più da riconoscere.
-     */
-    /**
      * Le distanze fra cui si sceglie, dove l'area ne ha un elenco chiuso.
      *
      * <p>Solo la corsa: lì il nome non è testo dell'atleta ma una delle cinque distanze che la
@@ -56,6 +47,15 @@ public enum RecordArea {
         return this == RUN ? java.util.List.of(RunDistance.values()) : java.util.List.of();
     }
 
+    /**
+     * La sagoma dell'area, presa da {@code fragments/icons} e non inventata qui.
+     *
+     * <p>In Java e non nel template perché è una regola sui dati, la stessa che decide la misura:
+     * il nome dell'icona di un'area sta in un posto solo, e la schermata che la disegna non deve
+     * conoscere l'elenco. È anche la sagoma che la stessa disciplina ha già nello storico e dove
+     * le discipline si scelgono — <i>«stesse icone»</i>: una seconda sagoma per la stessa cosa è
+     * una cosa in più da riconoscere.
+     */
     public String iconName() {
         return switch (this) {
             case RUN -> "sport-running";

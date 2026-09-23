@@ -226,8 +226,7 @@ public class ChatController {
      *
      * <p>Renders the same fragment when the coach could not answer, so the athlete sees their own
      * message plus an explanation rather than an error page.
-     */
-    /**
+     *
      * @param box the dashboard card being answered, when the question came from the home page.
      *     Only the card's name travels; the question itself is read from the athlete's own stored
      *     advice by {@link #askedBy}, never from the request — a sentence posted by a browser and
@@ -294,16 +293,6 @@ public class ChatController {
         return "fragments/chat-messages :: threadRefresh";
     }
 
-    /**
-     * The uploads, read into memory once.
-     *
-     * <p>{@code getBytes()} rather than a stream because every image is base64-encoded into the
-     * request to the model anyway, and the size is capped twice before this: by Spring's multipart
-     * limit, and by the image rules the service applies before a byte is sent.
-     *
-     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
-     * input nobody filled in, and that is not an error worth a message.
-     */
     /**
      * The uploads, checked before they are read: see {@link PhotoIntake}.
      *

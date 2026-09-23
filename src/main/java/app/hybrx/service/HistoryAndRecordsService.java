@@ -47,10 +47,11 @@ public class HistoryAndRecordsService {
      * imparare due volte.
      *
      * <p><b>È un numero per lo SCHERMO, non per il modello.</b> Quello che il coach legge non passa
-     * di qui: gli infortuni aperti li legge tutti ({@code openInjuries}), le date segnate hanno la
-     * loro finestra ({@code AthleteEventService.forThePrompt}), e nessuno dei due sa che esista una
-     * pagina. Paginare quello che va nel prompt vorrebbe dire un coach che ignora il decimo
-     * infortunio perché sta sulla seconda pagina di una schermata che lui non apre.
+     * di qui: le date segnate hanno la loro finestra ({@code AthleteEventService.forThePrompt}), e
+     * gli infortuni aperti hanno {@code openInjuries}, che li legge tutti - e che oggi non chiama
+     * nessuno: gli infortuni non arrivano al coach (scan di produzione S-059). Paginare quello che
+     * va nel prompt vorrebbe dire un coach che ignora il decimo infortunio perché sta sulla seconda
+     * pagina di una schermata che non apre.
      */
     public static final int A_PAGE = 10;
 
@@ -460,7 +461,10 @@ public class HistoryAndRecordsService {
         return injuries.countByUserId(userId);
     }
 
-    /** Quelli ancora aperti: è la domanda che serve al coach, ed è diversa dall'elenco. */
+    /**
+     * Quelli ancora aperti: è la domanda che servirebbe al coach, ed è diversa dall'elenco. Oggi
+     * nessun chiamante - il coach non legge gli infortuni: scan di produzione S-059.
+     */
     @Transactional(readOnly = true)
     public List<AthleteInjury> openInjuries(UUID userId) {
         return injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(userId);

@@ -46,16 +46,6 @@ public class TrainingHistoryService {
     }
 
     /**
-     * One page of history, with the athlete's records marked on it.
-     *
-     * <p>Two queries rather than one, and deliberately: a record is not a property of a workout but of
-     * its place among every other workout, so it cannot be decided by the statement that reads twenty
-     * rows. The second query returns at most four rows for the whole account.
-     *
-     * <p>Marked here rather than in the template, which has no way to know and should not learn: the
-     * page renders what the row says it is.
-     */
-    /**
      * Da quanto tempo questa applicazione vede allenarsi questo atleta, in giorni, o -1.
      *
      * <p>Osservata e non dichiarata, ed e' una distinzione che il prompt ripete: chi importa tre anni
@@ -74,6 +64,16 @@ public class TrainingHistoryService {
         return activities.distanceProgress(userId);
     }
 
+    /**
+     * One page of history, with the athlete's records marked on it.
+     *
+     * <p>Two queries rather than one, and deliberately: a record is not a property of a workout but of
+     * its place among every other workout, so it cannot be decided by the statement that reads one
+     * page of rows. The second query returns at most four rows for the whole account.
+     *
+     * <p>Marked here rather than in the template, which has no way to know and should not learn: the
+     * page renders what the row says it is.
+     */
     @Transactional(readOnly = true)
     public List<HistoryRow> page(UUID userId, int page) {
         int wanted = Math.max(page, 0);

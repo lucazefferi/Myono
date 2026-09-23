@@ -324,24 +324,6 @@ public class SecurityConfig {
     }
 
     /**
-     * Tells the session registry when a session ends.
-     *
-     * <p>Required by {@code maximumSessions(3)} above, and it was missing. The registry that
-     * enforces the limit is populated when someone signs in and emptied only when it is told a
-     * session was destroyed — and nothing was telling it. A session that ended by timing out, or by
-     * the athlete simply closing the browser, stayed in it for the life of the process.
-     *
-     * <p>Two consequences, both real. The count was wrong: three sessions opened over a month from
-     * three devices, all long expired, still filled the allowance, so the next sign-in force-expired
-     * a session the athlete was actually using. And the registry grew without bound — a map of dead
-     * sessions that nothing ever removed, in a process meant to run for weeks.
-     *
-     * <p>Spring Boot registers listener beans with the servlet container by itself, so declaring it
-     * is the whole fix.
-     */
-
-
-    /**
      * The key the scheme stamps its own authentication with, and why there is nothing to configure.
      *
      * <p>It was an environment variable for about an hour, and making it mandatory took production
@@ -466,6 +448,22 @@ public class SecurityConfig {
         return registration;
     }
 
+    /**
+     * Tells the session registry when a session ends.
+     *
+     * <p>Required by {@code maximumSessions(3)} above, and it was missing. The registry that
+     * enforces the limit is populated when someone signs in and emptied only when it is told a
+     * session was destroyed — and nothing was telling it. A session that ended by timing out, or by
+     * the athlete simply closing the browser, stayed in it for the life of the process.
+     *
+     * <p>Two consequences, both real. The count was wrong: three sessions opened over a month from
+     * three devices, all long expired, still filled the allowance, so the next sign-in force-expired
+     * a session the athlete was actually using. And the registry grew without bound — a map of dead
+     * sessions that nothing ever removed, in a process meant to run for weeks.
+     *
+     * <p>Spring Boot registers listener beans with the servlet container by itself, so declaring it
+     * is the whole fix.
+     */
     @Bean
     HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();

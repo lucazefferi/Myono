@@ -70,14 +70,6 @@ public class PlannedSession {
     private Short durationMin;
 
     /**
-     * The gym routine to follow, when the session is one.
-     *
-     * <p>The id rather than a {@code @ManyToOne}: the only thing ever wanted from it is the name, one
-     * per row, and an association here would either be lazy — a rendering error with
-     * {@code open-in-view} off — or eager, fetching a whole routine with its exercises and sets to
-     * print a heading.
-     */
-    /**
      * Il blocco di preparazione da cui questa seduta è stata scritta, quando viene da uno.
      *
      * <p>Nulla per la maggioranza: una seduta scritta a mano o accettata dalla proposta del coach non
@@ -88,6 +80,14 @@ public class PlannedSession {
     @Column(name = "macro_cycle_id")
     private UUID macroCycleId;
 
+    /**
+     * The gym routine to follow, when the session is one.
+     *
+     * <p>The id rather than a {@code @ManyToOne}: the only thing ever wanted from it is the name, one
+     * per row, and an association here would either be lazy — a rendering error with
+     * {@code open-in-view} off — or eager, fetching a whole routine with its exercises and sets to
+     * print a heading.
+     */
     @Column(name = "plan_id")
     private UUID planId;
 
@@ -144,13 +144,6 @@ public class PlannedSession {
         this.updatedAt = Instant.now();
     }
 
-    /**
-     * Records that a workout fulfilled this session.
-     *
-     * <p>Idempotent on purpose: the same activity can be announced twice — an import and its
-     * webhook — and the second announcement must not overwrite the link with itself and bump the
-     * timestamp, because that timestamp is part of what tells the coach's advice it has gone stale.
-     */
     /** Segna da quale blocco viene. Solo alla scrittura: una seduta non cambia origine. */
     public void writtenBy(UUID cycleId) {
         this.macroCycleId = cycleId;
@@ -175,6 +168,13 @@ public class PlannedSession {
         return macroCycleId;
     }
 
+    /**
+     * Records that a workout fulfilled this session.
+     *
+     * <p>Idempotent on purpose: the same activity can be announced twice — an import and its
+     * webhook — and the second announcement must not overwrite the link with itself and bump the
+     * timestamp, because that timestamp is part of what tells the coach's advice it has gone stale.
+     */
     public void fulfilledBy(UUID activityId) {
         if (status == PlannedStatus.DONE && activityId != null && activityId.equals(doneActivityId)) {
             return;

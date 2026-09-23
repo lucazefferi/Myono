@@ -53,9 +53,9 @@ public class TrainingPlanController {
     /** The fragment every in-place edit answers with. */
     private static final String BUILDER = "fragments/plan-builder :: builder";
 
-    /** I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco. */
     /**
-     * Il blocco dei due passi, come nome di vista.
+     * I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco: il
+     * blocco, come nome di vista.
      *
      * <p><b>Senza parametri, e non e' un dettaglio di stile.</b> Era {@code steps(${draft})}, che
      * dentro una pagina funziona e come nome di vista no: li' Thymeleaf pretende parametri con il
@@ -166,8 +166,8 @@ public class TrainingPlanController {
     /**
      * "Scrivimela tu": Hybrx propone una scheda, e non ne scrive nessuna.
      *
-     * <p>La differenza con {@code /plans/{id}/write} e' tutta qui, ed e' la ragione per cui questo
-     * metodo esiste invece di riusare quello: <b>non tocca il database</b>. Chiama
+     * <p>La differenza con il vecchio {@code /plans/{id}/write}, che scriveva la scheda e che non
+     * c'e' piu', e' tutta qui: <b>non tocca il database</b>. Chiama
      * {@link GymPlanWriter#draft} - la stessa fase di proposta del coach in chat - e rimanda le
      * righe dentro al modulo, dove l'atleta le corregge prima di premere "Crea scheda". Finche' non
      * la preme non esiste nessuna scheda, che e' la promessa che questa pagina faceva gia' e che
@@ -373,18 +373,6 @@ public class TrainingPlanController {
     */
 
 
-    /**
-     * Reads the uploads into memory, once.
-     *
-     * <p>{@code getBytes()} rather than a stream because every image has to be base64-encoded into
-     * the request to the model anyway, and the size is already capped twice: Spring rejects
-     * anything over {@code spring.servlet.multipart.max-file-size} before this method is reached,
-     * and the service refuses anything over its own, smaller limit — and refuses more than
-     * {@link ScheduleVisionService#MAX_PHOTOS} of them.
-     *
-     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a
-     * file input the athlete did not fill in, and that is not an error worth a message.
-     */
     /**
      * The uploads, checked before they are read: see {@link PhotoIntake}.
      */

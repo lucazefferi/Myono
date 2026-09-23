@@ -69,9 +69,11 @@ public class ScheduleVisionService {
      * refused at the fifth means doing the whole thing twice and getting two schedules.
      *
      * <p>Still a hard limit, because every image is base64-encoded into a prompt somebody pays for.
-     * Ten at the 10 MB ceiling in {@link AiPhotoRules} is 100 MB, which is inside the configured
-     * multipart request limit — so the boundary here is the one that refuses, rather than a
-     * connection dropped halfway through an upload.
+     * It is a count, not a weight: ten at the 10 MB ceiling in {@link AiPhotoRules} would be 100
+     * MB, and the request as a whole stops well before that - at {@link
+     * PhotoLimits#maxBytesPerRequest} in {@code PhotoIntake}, and at the multipart request limit in
+     * Tomcat. Ten screenshots or phone photographs of a few MB each pass; ten at the per-image
+     * ceiling are refused there, not here.
      */
     public static final int MAX_PHOTOS = 10;
 

@@ -27,9 +27,11 @@ public final class PhotoLimits {
     /**
      * The most one request may hold in the heap across every part it carries.
      *
-     * <p>Six photographs at the per-file ceiling, which is the largest legitimate request this
-     * application has: a diet sheet scanned page by page. The per-file limit alone does not bound a
-     * request, because nothing stops somebody attaching forty files each just under it.
+     * <p>Six photographs at the per-file ceiling: a diet sheet scanned page by page, six pages at
+     * most. The one request allowed more images than that, a schedule of up to ten
+     * ({@link ScheduleVisionService#MAX_PHOTOS}), fits only when they average under six MB each -
+     * screenshots and phone photographs do. The per-file limit alone does not bound a request,
+     * because nothing stops somebody attaching forty files each just under it.
      */
     public static long maxBytesPerRequest() {
         return 6 * AiPhotoRules.MAX_IMAGE_BYTES;

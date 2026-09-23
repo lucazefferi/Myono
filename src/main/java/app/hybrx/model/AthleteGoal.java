@@ -167,12 +167,6 @@ public enum AthleteGoal {
     }
 
     /**
-     * Message key suffix. Deriving the key from the value is what makes a label impossible to
-     * forget: {@code AthleteGoalTest} walks every value and fails the build if either bundle is
-     * missing one, which is the same guard {@code SportTypeTest} exists for after an athlete saw
-     * {@code ??SPORT.WEIGHTTRAINING_IT??} where the name of their workout should have been.
-     */
-    /**
      * L'icona accanto all'obiettivo, o {@code null} quando non ne ha una.
      *
      * <p><b>Chiesto cosi':</b> <i>"affianca tutte le icone alla disciplina nella sezione di selezione
@@ -199,6 +193,12 @@ public enum AthleteGoal {
         };
     }
 
+    /**
+     * Message key suffix. Deriving the key from the value is what makes a label impossible to
+     * forget: {@code AthleteGoalTest} walks every value and fails the build if either bundle is
+     * missing one, which is the same guard {@code SportTypeTest} exists for after an athlete saw
+     * {@code ??SPORT.WEIGHTTRAINING_IT??} where the name of their workout should have been.
+     */
     public String messageSuffix() {
         return name().toLowerCase();
     }

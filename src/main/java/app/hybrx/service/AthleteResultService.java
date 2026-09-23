@@ -29,7 +29,7 @@ import app.hybrx.repository.AthleteResultRepository;
 @Service
 public class AthleteResultService {
 
-    /** Quanti ne legge lo storico in una volta. Niente si legge mai tutto. */
+    /** Quanti ne legge {@link #history}, al massimo. Niente si legge mai tutto. */
     public static final int A_PAGE = 50;
 
     private final AthleteResultRepository results;
@@ -78,7 +78,10 @@ public class AthleteResultService {
                 });
     }
 
-    /** Lo storico, dal più recente, a pagine. */
+    /**
+     * I risultati dal più recente, fino a {@link #A_PAGE}: la prima pagina e basta, senza un
+     * parametro per le altre. Oggi nessun chiamante (codice morto, scan di produzione).
+     */
     @Transactional(readOnly = true)
     public List<ResultView> history(UUID userId) {
         return results.findByUserIdOrderByHappenedOnDesc(userId, PageRequest.of(0, A_PAGE))

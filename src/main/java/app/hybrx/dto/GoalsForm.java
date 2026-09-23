@@ -44,13 +44,6 @@ public class GoalsForm {
     @Valid
     private List<DisciplineChoice> disciplines = new ArrayList<>();
 
-    /**
-     * Every goal in the vocabulary, ticked or not, in the order the page draws them.
-     *
-     * <p>The circumferences used to be here too. They live on the profile now, with the height and
-     * the weight: the body-fat estimate needs the waist, the neck and sometimes the hip, and three
-     * fields split across two pages is how one of them stays empty forever.
-     */
     /** The same, with the athlete's disciplines ticked and their weekly targets filled in. */
     public static GoalsForm of(List<SelectedGoal> selected, BigDecimal targetWeightKg,
             List<AthleteDiscipline> chosen) {
@@ -102,6 +95,13 @@ public class GoalsForm {
         this.disciplines = disciplines;
     }
 
+    /**
+     * Every goal in the vocabulary, ticked or not, in the order the page draws them.
+     *
+     * <p>The circumferences used to be here too. They live on the profile now, with the height and
+     * the weight: the body-fat estimate needs the waist, the neck and sometimes the hip, and three
+     * fields split across two pages is how one of them stays empty forever.
+     */
     public static GoalsForm of(List<SelectedGoal> selected, BigDecimal targetWeightKg) {
         GoalsForm form = new GoalsForm();
         for (AthleteGoal goal : AthleteGoal.values()) {

@@ -24,10 +24,12 @@ import java.util.Locale;
  * {@code AthleteClock} already knows. The pattern stays in the template, where it was and where it
  * is readable: {@code ${when.format(row.startTime(), 'dd/MM/yyyy HH:mm')}}.
  *
- * <p>{@link Locale#ROOT} on purpose. Every caller passes a numeric pattern, so there is nothing to
- * translate, and a month name is the one thing that must not be formatted with a locale nobody
+ * <p>{@link Locale#ROOT} on purpose: meant for numeric patterns, where there is nothing to
+ * translate, because a month name is the one thing that must not be formatted with a locale nobody
  * chose. A template that wants "3 agosto" should format a {@code LocalDate} through the ordinary
- * message machinery instead.
+ * message machinery instead. Two callers do not follow this today and print English on an Italian
+ * page - {@code 'd MMM'} in {@code last-session.html} and {@code 'EEE dd/MM HH:mm'} in
+ * {@code running-workout.html}: production scan S-067.
  */
 public final class AthleteTimeFormat {
 

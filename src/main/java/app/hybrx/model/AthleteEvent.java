@@ -93,13 +93,6 @@ public class AthleteEvent {
         this.createdAt = Instant.now();
     }
 
-    /**
-     * La corregge: il giorno, il tipo, il nome, la nota.
-     *
-     * <p>Tutto tranne di chi e' e quando e' stata scritta. Un metodo solo e non quattro setter: una
-     * data segnata si corregge come una cosa sola - chi apre il modulo ha davanti tutti e quattro i
-     * campi - e quattro setter sarebbero quattro modi di lasciarla a meta'.
-     */
     /** L'ora e la durata, che si aggiungono e si correggono senza toccare il resto. */
     public void planTiming(java.time.LocalTime start, Short minutes) {
         this.startsAt = start;
@@ -137,6 +130,14 @@ public class AthleteEvent {
         return expectedMinutes;
     }
 
+    /**
+     * La corregge: il giorno, il tipo, il nome, la nota, la disciplina.
+     *
+     * <p>Tutto tranne di chi e' e quando e' stata scritta. Un metodo solo e non cinque setter: una
+     * data segnata si corregge come una cosa sola - chi apre il modulo ha davanti tutti i campi - e
+     * cinque setter sarebbero cinque modi di lasciarla a meta'. L'ora e la durata hanno il loro,
+     * {@link #planTiming}.
+     */
     public void correct(LocalDate when, EventKind what, String name, String extra,
             SportType discipline) {
         this.eventOn = when;

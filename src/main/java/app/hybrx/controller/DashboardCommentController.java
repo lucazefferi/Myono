@@ -18,8 +18,9 @@ import app.hybrx.service.DashboardCommentService;
  *
  * <p>A POST, and the page fetches it itself once it has painted — the athlete asked for advice
  * waiting under every box, and the way to have that without a five-completion page render is to
- * write it once a day and read it thereafter. The service enforces the once, so a page reloaded ten
- * times costs one call; this controller only routes.
+ * write it when the facts under it move and read it thereafter. The service decides whether they
+ * moved, so a page reloaded ten times with nothing new costs one call; this controller only
+ * routes.
  *
  * <p>There used to be a second endpoint here, /dashboard/ask/{box}, answering a question typed into
  * a fold under each card. Those folds are gone: the home had five separate ways to talk to the

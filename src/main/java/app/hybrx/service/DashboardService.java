@@ -167,6 +167,24 @@ public class DashboardService {
     }
 
     /**
+     * One colour per discipline, and the same one everywhere it appears.
+     *
+     * <p>Read by the weekly chart's split bars and by the amounts under each day. A card that gave the
+     * gym a different colour from the card beneath it would be two legends for one athlete, and the
+     * one under the weekly chart is the only one there is room to print.
+     *
+     * <p>Wrapping at {@link #COLOUR_VARIANTS}: seven fluo variants exist and nobody trains eight
+     * disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
+     */
+    private static Map<String, Integer> coloursFor(List<AthleteDiscipline> declared) {
+        Map<String, Integer> colourOf = new HashMap<>();
+        for (int i = 0; i < declared.size(); i++) {
+            colourOf.put(declared.get(i).sport().id(), (i % COLOUR_VARIANTS) + 1);
+        }
+        return colourOf;
+    }
+
+    /**
      * The last seven days, one row each, with what was trained on them.
      *
      * <p>Asked for by Davide: the weekly chart, but by day, and saying what was actually done - "dove
@@ -197,24 +215,6 @@ public class DashboardService {
      * comparing their Tuesday with their Thursday is actually asking about. The amount printed beside
      * each entry is unchanged, and still in that discipline's own unit.
      */
-    /**
-     * One colour per discipline, and the same one everywhere it appears.
-     *
-     * <p>Read by the weekly chart's split bars and by the amounts under each day. A card that gave the
-     * gym a different colour from the card beneath it would be two legends for one athlete, and the
-     * one under the weekly chart is the only one there is room to print.
-     *
-     * <p>Wrapping at {@link #COLOUR_VARIANTS}: seven fluo variants exist and nobody trains eight
-     * disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
-     */
-    private static Map<String, Integer> coloursFor(List<AthleteDiscipline> declared) {
-        Map<String, Integer> colourOf = new HashMap<>();
-        for (int i = 0; i < declared.size(); i++) {
-            colourOf.put(declared.get(i).sport().id(), (i % COLOUR_VARIANTS) + 1);
-        }
-        return colourOf;
-    }
-
     private List<DashboardSummary.DayPoint> lastSevenDays(UUID userId, ZoneId zone,
             Map<String, Integer> colourOf) {
         LocalDate today = clock.today(userId);

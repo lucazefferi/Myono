@@ -135,12 +135,6 @@ public class MemoryController {
     }
 
     /**
-     * The uploads, read into memory once — the same shape every other image endpoint here uses.
-     *
-     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
-     * input nobody filled in, and that is not an error worth a message.
-     */
-    /**
      * The uploads, checked before they are read: see {@link PhotoIntake}.
      */
     private PhotoIntake.Taken imagesIn(List<MultipartFile> uploads) {

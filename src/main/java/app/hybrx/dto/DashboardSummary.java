@@ -223,7 +223,6 @@ public record DashboardSummary(
             return (int) Math.round(ratio() * 100);
         }
 
-        /** The i18n key suffix for the unit, so the template does not decide wording. */
         /**
          * Whether this counter is whole numbers.
          *
@@ -238,6 +237,7 @@ public record DashboardSummary(
             return unit == Unit.SESSIONS;
         }
 
+        /** The i18n key suffix for the unit, so the template does not decide wording. */
         public String unitSuffix() {
             return unit == Unit.SESSIONS ? "sessions" : "km";
         }

@@ -119,13 +119,9 @@ public class GdprService {
         // had trained under a public id. Security audit of September 2026, M-3. Tolerant of there
         // being no connection at all, which is most accounts.
         stravaSync.disconnect(userId);
-        // I contatori del limite di richieste della salute: una riga per atleta, ambito e minuto.
-        // Nessuna cascata li raggiunge, perche' la tabella porta user_id ma non una chiave esterna
-        // - e' fatta apposta per non pagare un vincolo su una scrittura che sta nel percorso di
-        // ogni richiesta dal telefono. Il lavoro notturno le toglie comunque (finestre piu' vecchie
-        // di due ore, alle 3:45), quindi senza questa riga restavano al massimo un giorno; ma "sono
-        // stati cancellati tutti i tuoi dati" non puo' avere un asterisco, e qui sono tre righe su
-        // una tabella minuscola con user_id in testa alla chiave primaria.
+        // I contatori del limite di richieste della salute. Ridondante: dalla V91 la tabella ha una
+        // chiave esterna con ON DELETE CASCADE, e la riga qui sotto li toglie comunque. Era nata
+        // quando la chiave non c'era; vedi HealthRateLimiter.forget.
         healthLimits.forget(userId);
         users.deleteAccount(userId);
 

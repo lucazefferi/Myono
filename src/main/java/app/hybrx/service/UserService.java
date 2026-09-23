@@ -270,7 +270,7 @@ public class UserService {
         return goals.findDetailedFor(userId);
     }
 
-    /** The page's current state: the ticked goals, the target weight and the measurements. */
+    /** The page's current state: the ticked goals, the target weight and the disciplines. */
     @Transactional(readOnly = true)
     public GoalsForm getGoalsForm(UUID userId) {
         UserAccount account = require(userId);
@@ -297,7 +297,7 @@ public class UserService {
      * Saves the goals page.
      *
      * <p>The guardrail runs before anything is written, and a refusal writes nothing at all — not the
-     * goals, not the measurements. Storing half a form because one field was refused would leave the
+     * goals, not the disciplines. Storing half a form because one field was refused would leave the
      * athlete looking at a page that disagrees with what they submitted.
      *
      * <p>The target weight is cleared when the goal that needs one is not ticked: a number nothing
@@ -455,10 +455,10 @@ public class UserService {
     /**
      * Saves the athlete's own nutrition ceilings.
      *
-     * <p>All five are written, including the ones left empty: clearing a field is how the athlete
+     * <p>All four are written, including the ones left empty: clearing a field is how the athlete
      * hands that number back to the estimate, so an empty field has to store null rather than be
      * skipped. Nothing is written at all when a value is out of range — the same rule as the goals
-     * page, because a form that saved four fields and refused the fifth would leave the athlete
+     * page, because a form that saved three fields and refused the fourth would leave the athlete
      * looking at a page that disagrees with what they submitted.
      *
      * @return null when saved, or a message key explaining the refusal

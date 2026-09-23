@@ -22,9 +22,10 @@ import app.hybrx.repository.UserActivitySummaryRepository;
 /**
  * The nightly batch (spec §2.3.3, §9.8).
  *
- * <p>Once a week the coach reads each active athlete's record and, <b>if that record supports one</b>,
- * writes down a habit — "tends to miss about a third of the runs booked". Those observations become
- * memories, which is what makes the coach able to say something useful before being asked.
+ * <p>Every night the coach reads each active athlete's record and, <b>if that record supports
+ * one</b>, writes down a habit — "tends to miss about a third of the runs booked". Those
+ * observations become memories, which is what makes the coach able to say something useful before
+ * being asked.
  *
  * <p><b>Four halves of a record, not one.</b> It read training and only training, which is why the
  * complaint arrived as <i>"i coach non stanno più imparando dall'utente, il sistema non crea più note
@@ -42,8 +43,9 @@ import app.hybrx.repository.UserActivitySummaryRepository;
  * Now the facts are counted first and most athletes, most weeks, produce nothing at all.
  *
  * <p>Doing it on a schedule rather than when a dashboard is opened costs at most one model call per
- * athlete per week, at a predictable hour with no users waiting. On demand would multiply that by
- * however many times someone refreshes a page.
+ * athlete per night, and only for those whose counted facts support an observation, at a
+ * predictable hour with no users waiting. On demand would multiply that by however many times
+ * someone refreshes a page.
  *
  * <p>Runs on a single instance. With more than one, two instances would generate duplicate
  * insights; that is the point at which a scheduler lock (ShedLock) becomes necessary — noted here
@@ -61,8 +63,10 @@ public class NightlyJobs {
      * Whole past weeks the athlete's record is read over.
      *
      * <p>Four, because that is long enough for a habit to be one and short enough to still be about
-     * the athlete of today. It is also the span the volume chart draws, so what the coach writes and
-     * what the athlete can see on their own dashboard are readings of the same month.
+     * the athlete of today. Not the volume chart's span: the running volume in the training half
+     * comes from the dashboard summary, which carries the chart's eight weeks
+     * ({@code DashboardService.VOLUME_WEEKS}); these four are the adherence, the check-ups and the
+     * food diary. The weigh-ins keep a window of their own.
      */
     private static final int EVIDENCE_WEEKS = 4;
 
@@ -337,7 +341,7 @@ public class NightlyJobs {
      * of person the athlete was.
      *
      * <p>A failure for one athlete must not stop the batch: the others still deserve their insight,
-     * and the failure will be retried next week anyway.
+     * and the failure will be retried the next night anyway.
      *
      * @return what happened, so the batch can say why it wrote nothing rather than only that it did
      */

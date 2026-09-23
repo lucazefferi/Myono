@@ -18,7 +18,6 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 
     Optional<TrainingPlan> findByIdAndUserId(UUID id, UUID userId);
 
-    /** Newest first: the dashboard shows the top few, the list page shows them all. */
     /**
      * The athlete's library, in the order they put it in.
      *

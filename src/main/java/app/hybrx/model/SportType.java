@@ -36,7 +36,6 @@ public enum SportType {
     TRAINING,
     OTHER;
 
-    /** The value written to {@code activities.sport_type}, and the suffix of its message key. */
     /**
      * Le discipline che hanno una sagoma disegnata in {@code icons.html}.
      *
@@ -75,6 +74,7 @@ public enum SportType {
         return hasSilhouette(suffix) ? "sport-" + suffix : "session";
     }
 
+    /** The value written to {@code activities.sport_type}, and the suffix of its message key. */
     public String id() {
         return name();
     }

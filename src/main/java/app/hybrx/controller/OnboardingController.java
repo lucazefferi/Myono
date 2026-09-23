@@ -353,9 +353,8 @@ public class OnboardingController {
      * redirects to {@code /profile#identity}, and an athlete halfway through the setup would find
      * themselves on the profile page with the wizard abandoned behind them. The saving is the service's;
      * only where to go next is different.
-     */
-    /**
-     * The picture, and the one screen here that answers a refusal with a redirect.
+     *
+     * <p>The picture is also the one screen here that answers a refusal with a redirect.
      *
      * <p>Every other failure on this walk re-renders its own screen, which is right when the form has
      * a dozen fields the athlete would otherwise lose. This one has a file input, and a file input

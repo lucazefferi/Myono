@@ -461,12 +461,6 @@ public class PlannedSessionController {
     }
 
     /**
-     * Deciding not to do it.
-     *
-     * <p>Kept as a skipped session rather than deleted, because three skipped strength sessions is
-     * something the coach needs to see and a deleted row is a week that looks unplanned.
-     */
-    /**
      * Moves one session to another day.
      *
      * <p>Its own endpoint rather than the full edit, because this is what a drag produces: a session
@@ -560,6 +554,12 @@ public class PlannedSessionController {
         return "redirect:/dashboard";
     }
 
+    /**
+     * Deciding not to do it.
+     *
+     * <p>Kept as a skipped session rather than deleted, because three skipped strength sessions is
+     * something the coach needs to see and a deleted row is a week that looks unplanned.
+     */
     @PostMapping("/planned/{sessionId}/skip")
     public String skip(@PathVariable UUID sessionId, RedirectAttributes redirect) {
         planned.skip(currentUserProvider.get().id(), sessionId);

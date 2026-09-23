@@ -80,25 +80,11 @@ public class ActivityQueryRepository {
     }
 
     /**
-     * How much of each sport since a given instant: sessions and distance.
-     *
-     * <p>For measuring the week against what the athlete said their week would be. Sessions and
-     * distance, because those are the two units a target is written in — "three gym sessions" and
-     * "fifteen kilometres of running" — and converting one into the other would invent a
-     * conversion nobody asked for. Returning only the count is what made a running target
-     * expressed in kilometres invisible.
-     *
-     * <p>The instant comes from the caller because a week begins at the athlete's own Monday
-     * midnight, and this class has no idea where they are.
-     *
-     * @return sport type to its totals, containing only sports actually trained
-     */
-    /**
      * What each sport came to this week: on how many days, and how far.
      *
      * <p><b>Days, not rows.</b> It counted rows, and the athlete rejected the result: <i>"più
      * allenamenti dello stesso tipo in un giorno contano come uno ma non devono fondersi"</i>. Two
-     * runs on the Tuesday made the week read three runs out of three when he had run on two days,
+     * runs on the Tuesday made the week read three runs out of three when they had run on two days,
      * so the tile said the running was finished, the "what is missing" line stopped asking for one,
      * and the coach advised recovery on a week that had not happened.
      *
@@ -114,8 +100,12 @@ public class ActivityQueryRepository {
      * were nine kilometres, and a weekly total that dropped one of them would be wrong in the
      * direction nobody asked for.
      *
+     * <p>The instant comes from the caller because a week begins at the athlete's own Monday
+     * midnight, and this class has no idea where they are.
+     *
      * @param zone the athlete's own zone, because "the same day" is their midnight and not UTC's -
      *     an evening run in Italy is the day before in UTC, which would count as two days
+     * @return sport type to its totals, containing only sports actually trained
      */
     public Map<String, WeekTotals> weekTotalsBySportSince(UUID userId, Instant from, ZoneId zone) {
         Map<String, WeekTotals> totals = new HashMap<>();

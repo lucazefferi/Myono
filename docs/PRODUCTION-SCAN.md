@@ -21,8 +21,8 @@ profondità.
 **Giro 1: tutte le aree scritte** (S-001…S-084). Verificate: Railway, CI, configurazione, iniezioni
 e log, superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi,
 codice morto, bug visti nei log di produzione, bug funzionali nel codice recente, logiche di
-business, coerenza dei commenti. Corrette su richiesta: S-058 (`c8e6abf`), S-060 (`ca2d456`); in
-corso S-084 (i commenti). Restano il confronto con i vecchi audit e il giro 2.
+business, coerenza dei commenti. Corrette su richiesta: S-058 (`c8e6abf`), S-060 (`ca2d456`), S-084 (i
+commenti). Trovata strada facendo: S-085. Restano il confronto con i vecchi audit e il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -1191,21 +1191,42 @@ raggruppano.
   regola «i pagamenti non si presentano come funzionanti».
 
 ### S-084 — Circa 58 commenti e javadoc che dicono il falso sul codice
-**MEDIO · VERIFICATO dal subagente, voce per voce, con il commento e il codice che lo smentisce · APERTO — in corso**
+**MEDIO · VERIFICATO (ogni voce riletta sul codice prima di correggerla) · CORRETTO (lotto dei commenti)**
 
 - Chiesto: *«assicurati che la java doc e i commenti nel codice siano coerenti con il codice»*.
-- I tre temi che pesano di più:
+- I tre temi che pesavano di più, tutti corretti:
   - il tetto AI descritto come «si azzera a mezzanotte» (`AiBudgetGuard`, `AthleteClock`,
-    `application.properties`, `CLAUDE.md:323`);
+    `application.properties`, `CLAUDE.md`, e la voce V71 di `DECISIONS.md` con una nota);
   - il «due volte al giorno per riquadro» che non esiste più (`DashboardCommentService`,
-    `DashboardBox`, `box-comment.html`, `application.properties`);
+    `DashboardBox`, `DashboardCommentController`, `box-comment.html`, `application.properties`);
   - `health_request_limits` «senza chiave esterna», che la chiave esterna ce l'ha dalla V91
     (`HealthRateLimiter`, `GdprService`).
-- Poi: test citati che non esistono (`CoachAsksAboutOldNotesTest`, `DurableNoteTest`), un endpoint
-  rimosso, cifre in contrasto con la costante accanto (orari, token, settimane), 15 javadoc impilati
-  sopra il membro sbagliato, e il javadoc di `WorkoutEnergyEstimate` che descrive la formula MET di
-  prima.
-- **Correzione**: un lotto di soli commenti, voce per voce, ricontrollata sul codice.
+- Poi: test e metodi citati che non esistono, un endpoint rimosso, cifre in contrasto con la costante
+  accanto (orari, token, MB, settimane, campi), la formula MET di prima in `WorkoutEnergyEstimate`, il
+  cookie `Secure` in locale, `openInjuries` «letto dal coach» in cinque posti (S-059), e **trenta
+  javadoc impilati** sopra il membro sbagliato. Ora li rifiuta `NoJavadocIsStackedOnAnotherTest`,
+  vista fallire sul codice di prima.
+- Un solo falso allarme del subagente: `TrainingPlanService.recent` la home la legge davvero.
+- **Solo commenti.** Dove il commento raccontava un comportamento voluto e il codice fa altro, adesso
+  dice cosa succede e rimanda alla voce: S-075, S-085, S-059, S-067. Il codice non è stato toccato.
+
+### S-085 — Il consiglio del mattino sul cibo quasi non parte
+**MEDIO · VERIFICATO (eseguito sulla classe vera: `BoxAdvice.needsRewriting`) · APERTO**
+
+- **Cosa si vede**: dopo le 03:00 il riquadro del cibo è vuoto finché l'atleta non preme il bottone.
+  Il consiglio che «si scrive da solo quando gira il giorno di alimentazione» (`DashboardBox.NUTRITION`,
+  `box-comment.html`) parte solo se l'ultimo era stato scritto di mattina e nessun allenamento è
+  cambiato da allora.
+- **Perché**: `needsRewriting` controlla per prima cosa l'impronta dei fatti, e per un riquadro di un
+  giorno solo (il cibo) un'impronta cambiata vuol dire *no*. L'impronta porta anche la fascia del
+  giorno (`AthleteMoment.stretchOfDay`: am/pm/eve), quindi un consiglio scritto ieri sera ha «eve» e
+  alle otto di stamattina l'impronta dice «am»: si esce con *no* prima di guardare che il giorno è
+  girato, e `isAbout` nasconde quello vecchio. Eseguito con jshell su `target/classes`: giorno girato
+  e fascia diversa → `false`; giorno girato e stessa fascia → `true`; mostrabile → `false`.
+- **Correzione proposta**: per il riquadro del cibo, controllare il giorno girato prima
+  dell'impronta; e una prova che scriva un consiglio in fascia «eve» e chieda alle 08:00 del giorno
+  dopo. Da decidere se la fascia del giorno debba riscrivere anche il cibo (oggi `maxWritesPerDay` a
+  sei è pensato per questo, e non succede).
 
 ---
 
@@ -1223,6 +1244,7 @@ della potatura**, che si fa in un lotto suo, compilando pulito.
 | CSS | `.event-list`/`.event-row` (~90 righe, tenute vive da `ARaceComesOffTheCalendarTest`), `.flag`, `.exercise-move`, `.checkin-card-head`, `.checkin-feedback`, i sei `@font-face` di Manrope e Barlow Condensed (più ~100 KB di font), `--lift` | ~170 |
 | JS e icone | un ramo su `.plan-set-empty` che nessuno produce, `icon('water')` | 6 |
 | File | S-011 | 4 file |
+| Trovati nel lotto dei commenti | `WorkoutSessionService.history` e `PAGE_SIZE`, `AthleteResultService.history` e `A_PAGE` (senza chiamanti); `HealthRateLimiter.forget` (ridondante dalla V91, la cascata fa lo stesso); `WeekProgressRepository.addTickedByHand` (la spunta a mano non esiste più: aggiunge di rado un giorno che `activities` non abbia già) | ~40 |
 | Solo nei test | `CoachTools.updateAthleteNote`/`closeAthleteNote` e la catena che li serve (non esposti al modello), una dozzina di overload di comodo | ~150, togliendo le prove |
 
 **Da decidere prima di potare**, perché non sono codice morto ma funzioni spente o promesse:

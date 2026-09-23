@@ -23,16 +23,24 @@ import app.hybrx.model.SportType;
  *       base and nothing else, every day, no matter how much they trained.
  * </ul>
  *
- * <p>The formula is the standard MET equation from the Compendium of Physical Activities:
+ * <p>Three estimates, one per kind of workout:
  *
- * <pre>kcal per minute = MET × 3.5 × body mass in kg / 200</pre>
+ * <ul>
+ *   <li><b>A gym session done in the application</b>: {@link #estimateGymKcal}, from the sets
+ *       actually ticked - their time, their rests, the weight moved - and a heart rate when one was
+ *       measured (Keytel), not from the wall-clock length of the session.
+ *   <li><b>A run, a walk or a hike with a distance</b>: {@link #totalKcalFromDistance}, from speed
+ *       and climb (ACSM).
+ *   <li><b>Everything else</b>: the standard MET equation from the Compendium of Physical
+ *       Activities, over the wall-clock minutes ({@link #estimateKcal}):
+ *       <pre>kcal per minute = MET × 3.5 × body mass in kg / 200</pre>
+ * </ul>
  *
- * <p>The MET value is the debatable part, and every one of them here is the Compendium's
- * <em>moderate</em> entry rather than its vigorous one. The application cannot tell how hard a
- * session was — that is what the heart rate it does not have would have told it — and the duration
- * being multiplied is wall-clock time, which for a gym session includes every rest between sets and
- * every minute spent queueing for a rack. Treating all of that as vigorous effort is how a fitness
- * app ends up telling someone they burned 800 calories doing eight sets of curls, and an
+ * <p>In the last one the MET value is the debatable part, and every one of them here is the
+ * Compendium's <em>moderate</em> entry rather than its vigorous one. The application cannot tell
+ * how hard a session was — that is what the heart rate it does not have would have told it — and
+ * the minutes being multiplied include every pause. Treating all of that as vigorous effort is how
+ * a fitness app ends up telling someone they burned 800 calories doing eight sets of curls, and an
  * over-estimate here becomes a real eating decision on the nutrition page.
  *
  * <p>No weight on the profile means no estimate. There is no default body mass that is not somebody
@@ -343,13 +351,6 @@ public class WorkoutEnergyEstimate {
     }
 
     /**
-     * @param sport           what was done, which decides the MET; unrecognised is priced as
-     *                        general conditioning
-     * @param durationSeconds wall-clock length of the session
-     * @param bodyMassKg      the athlete's weight, or null when they have not entered one
-     * @return the estimate in kilocalories, or null when it cannot honestly be made
-     */
-    /**
      * The MET of an activity the athlete described in their own words.
      *
      * <p>For the "altro" entry on the manual form: somebody writes "padel" or "sci di fondo", and
@@ -412,6 +413,13 @@ public class WorkoutEnergyEstimate {
                 : estimateWithMet(met, durationSeconds, bodyMassKg);
     }
 
+    /**
+     * @param sport           what was done, which decides the MET; unrecognised is priced as
+     *                        general conditioning
+     * @param durationSeconds wall-clock length of the session
+     * @param bodyMassKg      the athlete's weight, or null when they have not entered one
+     * @return the estimate in kilocalories, or null when it cannot honestly be made
+     */
     public Integer estimateKcal(SportType sport, Integer durationSeconds, BigDecimal bodyMassKg) {
         return estimateWithMet(metFor(sport), durationSeconds, bodyMassKg);
     }

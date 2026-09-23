@@ -53,9 +53,10 @@ import app.hybrx.util.IdGenerator;
  * of the application's limited database connections while waiting on the network.
  *
  * <p>If anything goes wrong — no API key, provider down, budget exhausted — the athlete gets a
- * plain message and every other feature keeps working. The chat is the only part of the
- * application that depends on an external provider, and that dependency is contained here
- * (spec §9.10).
+ * plain message and every other feature keeps working. The chat is not the only part of the
+ * application that depends on an external provider - the advice under the boxes, the photographs,
+ * the plans and the nightly jobs call the same one - but its failure is contained here, as each of
+ * theirs is in its own service (spec §9.10).
  */
 @Service
 public class ChatService {
@@ -77,10 +78,10 @@ public class ChatService {
     /**
      * How long one answer may be.
      *
-     * <p>Sits here rather than in {@code application.properties}: the property is the default for
-     * every call in the application, and most of them - the comment under a dashboard card, the
-     * gym coach's paragraph - are meant to be a few lines. This is the one surface asked for the
-     * opposite.
+     * <p>Sits here rather than in {@code application.properties}: the property (700) is the default
+     * for every call that sets none of its own - today the compaction, the self-report notes and
+     * the nightly insight. The other surfaces set theirs on the call, as this one does; the advice
+     * under the dashboard cards and the gym coach go through {@code OneShotCoach}, at 1500.
      */
     private static final int MAX_REPLY_TOKENS = 1400;
 
@@ -96,9 +97,9 @@ public class ChatService {
     private final IdGenerator idGenerator;
     private final AthleteClock clock;
     private final WeightLogService weights;
-    /** Le letture del telefono, per lo stesso blocco che ricevono le caselle. */
     /** Quanto sono costati gli allenamenti di oggi: vedi {@link EnergyBalanceFacts}. */
     private final DailyEnergyService energy;
+    /** Le letture del telefono, per lo stesso blocco che ricevono le caselle. */
     private final HealthSleepService sleepReadings;
     private final HealthStepsService stepReadings;
     private final DailyCheckInService checkIns;
@@ -538,12 +539,12 @@ public class ChatService {
         return client.prompt()
                 // Il tetto della risposta, qui e non nella configurazione condivisa.
                 //
-                // Quello globale e' 700 token e serve ai commenti sotto le carte, che devono restare
-                // di poche righe: alzarlo di la' avrebbe allungato anche quelli, che e' il contrario
-                // di cio' che sono. La chat e' l'unica superficie a cui e' stato chiesto il
-                // contrario - "le interazioni e la qualita' delle risposte devono essere simili a
-                // questa come approfondimenti, lunghezza e utilita'" - quindi il valore sta sulla
-                // chiamata che deve cambiare.
+                // Quello globale e' 700 token e resta a chi non ne chiede uno suo (la
+                // compattazione, le note dal check-up, l'insight notturno). Alla chat e' stato
+                // chiesto di piu' - "le interazioni e la qualita' delle risposte devono essere
+                // simili a questa come approfondimenti, lunghezza e utilita'" - quindi il valore
+                // sta sulla chiamata che deve cambiare, come fanno le altre superfici che ne hanno
+                // bisogno.
                 //
                 // Millequattrocento perche' la forma chiesta dal prompt - lettura dei numeri,
                 // meccanismo, sezione con tre-cinque punti, domanda finale - sta in duecentocinquanta
@@ -711,8 +712,9 @@ public class ChatService {
     /**
      * Records what the exchange cost.
      *
-     * <p>Stored per message so the daily cap and the spend metric are a query away, independent of
-     * the provider's own dashboard (spec §6.3).
+     * <p>Stored per message so what one conversation cost is a query away, independent of the
+     * provider's own dashboard (spec §6.3). The caps do not read these: they count the
+     * {@code ai_calls} ledger, which {@link AiBudgetGuard#recordSpend} fills for every caller.
      */
     private void recordTokens(ChatMessage question, ChatMessage answer, ChatResponse response) {
         var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();

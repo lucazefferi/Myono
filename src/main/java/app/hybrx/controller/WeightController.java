@@ -57,15 +57,7 @@ public class WeightController {
         return "weight/index";
     }
 
-    /**
-     * Records today's weight.
-     *
-     * <p>A plain form post and a redirect, not an HTMX swap. There is nothing here to keep in place:
-     * the whole page is about this one number, and after typing it the athlete wants to see the chart
-     * with it in.
-     *
-     * @param weightKg what they typed; the service refuses anything outside a human range
-     */
+    /** Saves the days of the week on which the home reminds the athlete to weigh in. */
     @PostMapping("/weight/reminders")
     public String reminders(
             @RequestParam(value = "days", required = false) Set<DayOfWeek> days,
@@ -75,6 +67,15 @@ public class WeightController {
         return "redirect:/weight#weight-reminders";
     }
 
+    /**
+     * Records today's weight.
+     *
+     * <p>A plain form post and a redirect, not an HTMX swap. There is nothing here to keep in place:
+     * the whole page is about this one number, and after typing it the athlete wants to see the chart
+     * with it in.
+     *
+     * @param weightKg what they typed; the service refuses anything outside a human range
+     */
     @PostMapping("/weight")
     public String record(@RequestParam(value = "weightKg", required = false) BigDecimal weightKg,
             RedirectAttributes redirect) {

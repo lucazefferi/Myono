@@ -120,13 +120,6 @@ public class DietPlanController {
     }
 
     /**
-     * The uploaded parts as bytes.
-     *
-     * <p>An unreadable part is skipped rather than failing the request: one page of six that the
-     * browser could not send should not lose the other five, and the service refuses an empty list
-     * with a message the athlete can act on.
-     */
-    /**
      * The uploads, checked before they are read: see {@link PhotoIntake}.
      *
      * <p>The loop that used to live here called {@code getBytes()} on everything and judged it after,

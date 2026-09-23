@@ -34,13 +34,14 @@ import app.hybrx.util.RateLimiter;
  *
  * <ol>
  *   <li><b>10 calls a minute per athlete</b> — stops a script hammering an endpoint.
- *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository} since the
- *       athlete's own local midnight, so a restart does not hand anyone a fresh allowance and the
- *       day resets when their day does. One interaction is one completion, whatever
- *       it produced: a question, a note, a meal read from a photograph, a schedule read from ten of
- *       them. The photo cases count once and not once per image, because every picture in an upload
- *       travels in the same request — which is both what the athlete means by "an upload" and what
- *       the provider bills.
+ *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository}, so a
+ *       restart does not hand anyone a fresh allowance, over a window that opens at the first
+ *       call after the previous one expired and runs to the athlete's next local midnight, but
+ *       never less than twenty hours ({@link AthleteClock#allowanceWindowStart}, V71). One
+ *       interaction is one completion, whatever it produced: a question, a note. Photographs are
+ *       not among them: they have a smaller lane of their own ({@link #PHOTO_PREFIX}), and an
+ *       upload counts once there and not once per image, because every picture in it travels in
+ *       the same request.
  *   <li><b>20 concurrent calls across the process</b> — bounds what the provider can bill at any
  *       one instant, and stops a traffic spike turning into a queue of paid requests.
  *   <li><b>A daily cap for the whole platform</b> — the same ledger, counted across every athlete.
@@ -183,11 +184,12 @@ public class AiBudgetGuard {
      * applies: the platform-wide limit, the concurrency slots, and a row in the ledger, so its real
      * cost is as visible as any other.
      *
-     * <p>Bounded twice over. This ceiling is the deployment's; the per-box limit of two a day is
-     * the one that stops any single section spending it. The default of sixteen comes from four
-     * boxes that rewrite unasked, twice each, plus the four the first visit of the day writes:
-     * an athlete who runs in the morning and lifts in the evening needs twelve, and a ceiling that
-     * cut them off mid-day would read as a broken page rather than as a budget.
+     * <p>For one athlete this is the only daily limit on the advice: no box has one of its own
+     * except nutrition ({@link app.hybrx.model.DashboardBox#maxWritesPerDay}). A box is rewritten
+     * when the facts it talks about have moved, and the fingerprint of those facts is what stops a
+     * page reload from paying twice. The default of sixteen was sized for a day with a run in the
+     * morning and a session in the evening; a ceiling that cut them off mid-day would read as a
+     * broken page rather than as a budget.
      */
     public static final String ADVICE_PREFIX = "advice:";
 
@@ -237,7 +239,7 @@ public class AiBudgetGuard {
      * The daily cap alone, without spending a token of the per-minute limit.
      *
      * <p>For calls the athlete did not initiate one at a time: a nightly insight, a compaction at
-     * 03:30, an embedding that belongs to a request already counted. A per-minute limit is a
+     * 03:30, the notes read out of what the athlete wrote elsewhere. A per-minute limit is a
      * defence against someone hammering an endpoint, and a batch job walking a list of athletes is
      * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
      * cap still applies, which is the limit that actually bounds the bill.
@@ -257,18 +259,13 @@ public class AiBudgetGuard {
             // paragraph above promised otherwise.
             return platformCeiling();
         }
-        // The athlete's own midnight, not a rolling twenty-four hours.
+        // Una finestra, non ventiquattro ore scorrevoli: con quelle l'allowance non si azzera mai,
+        // torna indietro una domanda alla volta, all'ora in cui era stata spesa. La finestra si
+        // apre alla prima chiamata dopo che la precedente e' scaduta e dura fino alla mezzanotte
+        // locale, ma mai meno di venti ore - quindi, per chi fa la prima domanda di giorno, venti
+        // ore da li'.
         //
-        // A rolling window means the allowance never resets: somebody who spent it over an evening
-        // gets one interaction back at a time, at whatever o'clock they spent each of them, and
-        // there is no moment at which they have a fresh day. "Resets at midnight" is what a daily
-        // limit means to the person subject to it.
-        //
-        // Their midnight, from their time zone, for the same reason the expenditure tile uses it:
-        // in Rome the server's midnight is one or two in the morning, so a UTC day would hand out
-        // the new allowance in the middle of the night and cut the evening short.
-        //
-        // Ma DECISA ALL'APERTURA E SCRITTA, non ricalcolata qui a ogni chiamata. La riga che c'era
+        // DECISA ALL'APERTURA E SCRITTA, non ricalcolata qui a ogni chiamata. La riga che c'era
         // prima - clock.startOfToday(userId) - leggeva la mezzanotte nel fuso di adesso, e il fuso
         // lo cambia l'atleta con POST /timezone: sceglieva un fuso in cui mezzanotte era appena
         // passata, l'inizio della finestra diventava "adesso", il conteggio tornava a zero e questo
@@ -492,10 +489,10 @@ public class AiBudgetGuard {
      * Checks the daily cap and, when there is room, records the call in one step.
      *
      * <p>For the callers that make exactly one model call and have nothing to do between deciding
-     * and doing. Three of them used to make that call without touching this class at all — the
-     * nightly insight, the nightly compaction, and every embedding — so an athlete's real daily
-     * total could exceed the cap that was supposed to bound it, silently, because nothing was
-     * counting.
+     * and doing. Two of them used to make that call without touching this class at all — the
+     * nightly insight and the nightly compaction — so an athlete's real daily total could exceed
+     * the cap that was supposed to bound it, silently, because nothing was counting. (Embeddings
+     * were the third; they are recorded with {@link #UNCAPPED_PREFIX} and never pass through here.)
      *
      * @return the reason to refuse, or null when the call may proceed and has been recorded
      */
@@ -582,11 +579,13 @@ public class AiBudgetGuard {
      * could say how many calls an athlete had made and not what they had cost, which are different
      * questions: the caps count rows, and a row is a question of a few hundred tokens or a
      * photograph of twenty-five thousand. Asked for so the analysis can be done by reading the
-     * database, and so a ceiling on tokens becomes possible later.
+     * database; the platform's token ceiling ({@code app.ai.daily-platform-token-cap}, off at zero)
+     * reads these columns when it is switched on.
      *
-     * <p>Best effort, deliberately. Nothing depends on this: no cap consults it, and failing to
-     * record what something cost must never be the reason somebody does not get their answer. A
-     * response with no usage block leaves the columns null, which is the truthful value.
+     * <p>Best effort, deliberately. No per-athlete cap consults it, and failing to record what
+     * something cost must never be the reason somebody does not get their answer. A response with
+     * no usage block leaves the columns null, which is the truthful value - and a null is a call
+     * the token ceiling does not see.
      *
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
@@ -624,30 +623,11 @@ public class AiBudgetGuard {
     }
 
     /**
-     * Whether this account is exempt from the daily cap.
+     * One plan's three ceilings.
      *
-     * <p>For the people building the application. Testing a coach means asking it things, and
-     * twenty-five interactions is an afternoon — a founder who cannot exercise their own product
-     * without waiting for midnight will end up testing it less than they should.
-     *
-     * <p>Configured by email, in {@code AI_UNLIMITED_ACCOUNTS}, comma separated. Configuration
-     * rather than a column, deliberately: this is a property of the deployment, not of the person,
-     * and an operator can see the whole list in one place instead of querying for it. It also
-     * cannot be granted by anything the application itself does — there is no code path, and no
-     * compromised session, that adds an account to it.
-     *
-     * <p>Exempt from the <em>cap</em> and nothing else. The per-minute limiter and the concurrency
-     * slots still apply, because those bound abuse and stability rather than spending, and the
-     * platform-wide ceiling still applies, because that is the number protecting the bill however
-     * many accounts exist. Every call is still written to the ledger, so an exempt account's real
-     * spend is as visible as anyone else's.
-     */
-    /**
-     * One plan's two ceilings.
-     *
-     * <p>A pair rather than four fields, because they are always chosen together: the question is
-     * never "what is the advice cap" but "what is this athlete's allowance", and two independent
-     * lookups are two chances to answer it for two different plans.
+     * <p>One record rather than three fields, because they are always chosen together: the question
+     * is never "what is the advice cap" but "what is this athlete's allowance", and separate
+     * lookups are chances to answer it for two different plans.
      */
     private record Caps(long calls, long advice, long photos) {
     }
@@ -667,7 +647,7 @@ public class AiBudgetGuard {
      *
      * <p><b>The two are identical until the plans are decided.</b> Each property falls back to the
      * single cap that existed before this split, so shipping the distinction changes nothing for
-     * anybody. What it buys is the seam: when the numbers are chosen, they are four properties and
+     * anybody. What it buys is the seam: when the numbers are chosen, they are six properties and
      * no code.
      */
     private Caps capsFor(UUID userId) {
@@ -684,6 +664,26 @@ public class AiBudgetGuard {
                 .orElse(free);
     }
 
+    /**
+     * Whether this account is exempt from its own caps.
+     *
+     * <p>For the people building the application. Testing a coach means asking it things, and
+     * twenty-five interactions is an afternoon — a founder who cannot exercise their own product
+     * without waiting for tomorrow will end up testing it less than they should.
+     *
+     * <p>Configured by email, in {@code AI_UNLIMITED_ACCOUNTS}, comma separated. Configuration
+     * rather than a column, deliberately: this is a property of the deployment, not of the person,
+     * and an operator can see the whole list in one place instead of querying for it. It also
+     * cannot be granted by anything the application itself does — there is no code path, and no
+     * compromised session, that adds an account to it.
+     *
+     * <p>Exempt from the three <em>per-athlete</em> caps - questions, advice, photographs - and
+     * nothing else. The per-minute limiter and the concurrency slots still apply, because those
+     * bound abuse and stability rather than spending, and the platform-wide ceiling still applies,
+     * because that is the number protecting the bill however many accounts exist. Every call is
+     * still written to the ledger, so an exempt account's real spend is as visible as anyone
+     * else's.
+     */
     private boolean isUnlimited(UUID userId) {
         if (unlimitedEmails.isEmpty()) {
             // The common case, and it costs nothing: no configuration, no lookup.

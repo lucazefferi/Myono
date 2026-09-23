@@ -104,6 +104,16 @@ final class TrainingWeekPosition {
     }
 
     /**
+     * L'ora in cui la giornata di allenamento e' di fatto finita.
+     *
+     * <p>Una costante e non un 19 scritto due volte: la usa anche la tabella della settimana in
+     * {@code DashboardCommentService}, per marcare le sedute di oggi che a quest'ora non si faranno
+     * piu'. Le due frasi parlano della stessa ora, e quando la soglia viveva solo qui dentro il
+     * prompt diceva "e' tardi" in un blocco e "ancora da venire" nell'altro - alle 22 di domenica.
+     */
+    static final int EVENING_BEGINS = 19;
+
+    /**
      * What the hour means for today's training, in a sentence.
      *
      * <p>Reported, at ten to four in the morning: the coach told an athlete they had not done today's
@@ -114,16 +124,6 @@ final class TrainingWeekPosition {
      * started; the working day, when it is still open; and the evening, when what has not happened
      * probably will not.
      */
-    /**
-     * L'ora in cui la giornata di allenamento e' di fatto finita.
-     *
-     * <p>Una costante e non un 19 scritto due volte: la usa anche la tabella della settimana in
-     * {@code DashboardCommentService}, per marcare le sedute di oggi che a quest'ora non si faranno
-     * piu'. Le due frasi parlano della stessa ora, e quando la soglia viveva solo qui dentro il
-     * prompt diceva "e' tardi" in un blocco e "ancora da venire" nell'altro - alle 22 di domenica.
-     */
-    static final int EVENING_BEGINS = 19;
-
     private static String dayVerdict(LocalTime now) {
         if (now.getHour() < 9) {
             return "It is the very start of the day - most of it has not happened yet, and at this"

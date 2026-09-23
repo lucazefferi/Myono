@@ -79,6 +79,13 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     long countCappedAcrossAllUsers(@Param("since") Instant since,
             @Param("excludedPrefix") String excludedPrefix);
 
+    /** Tokens spent by everybody since the instant, null-safe: a failed call cost none. */
+    @Query("""
+            SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)
+            FROM AiCall c WHERE c.createdAt > :since
+            """)
+    long sumTokensSince(@Param("since") Instant since);
+
     /**
      * Drops ledger rows older than a cut-off, in bounded slices.
      *
@@ -94,13 +101,6 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * @param limit how many rows this call may delete at most
      * @return how many it actually deleted, so the caller knows whether to come back
      */
-    /** Tokens spent by everybody since the instant, null-safe: a failed call cost none. */
-    @Query("""
-            SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)
-            FROM AiCall c WHERE c.createdAt > :since
-            """)
-    long sumTokensSince(@Param("since") Instant since);
-
     @Modifying
     @Transactional
     @Query(value = """
@@ -122,9 +122,10 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * read-modify-write would be two statements and an entity held in the persistence context for
      * no reason.
      *
-     * <p>Silent when the id is not there. Nothing downstream depends on this having happened -
-     * the caps count rows - and a failure to record what something cost must never be the reason
-     * an athlete does not get their answer.
+     * <p>Silent when the id is not there. The per-athlete caps count rows, not these columns; the
+     * platform's token ceiling reads them when it is switched on, and sees a missed update as a
+     * call that cost nothing. A failure to record what something cost must never be the reason an
+     * athlete does not get their answer.
      */
     @Modifying
     @Transactional

@@ -642,33 +642,6 @@ public class PlanProposalService {
     }
 
     /**
-     * How much training the week being planned has to contain, per discipline, as a number.
-     *
-     * <p>Reported by Davide, and it is a fault this class introduced when the planner moved to the
-     * calendar week: he trains three times running and twice in the gym, asked for a week on the
-     * Saturday, and was given one 3.1 km run on the Monday, one 40-minute gym session on the Tuesday
-     * and five rest days. The run's own note gave the reasoning away — "per completare l'obiettivo
-     * settimanale di corsa". The coach had planned the <em>remainder of the week he was finishing</em>
-     * and dated it into the week after.
-     *
-     * <p>The cause is a block that changed meaning while the rule reading it did not. "What this week
-     * still owes" is a ceiling when the rest of this week is being planned, and when next week is
-     * being planned it is a report on a week that is closing — but rule 4b went on calling it the
-     * ceiling, so a remainder of 3.1 km became the whole of the next week's running.
-     *
-     * <p>So the quota is stated separately from the report, it says which week it belongs to, and it
-     * is the only figure the rules call a quota. Planning next week it is the athlete's full weekly
-     * target; planning the rest of this one it is what is left of it. Two different numbers with two
-     * different names, rather than one number meaning two things.
-     *
-     * <p>Both directions are stated. A ceiling alone is what produced the one-session week: told only
-     * what not to exceed, a model that is being cautious proposes almost nothing and has broken no
-     * rule. A quota has a floor as well, and the floor is the point of the feature — somebody who
-     * says "three runs a week" and is handed one has not been given their week.
-     *
-     * <p>Free: arithmetic over rows already held.
-     */
-    /**
      * Un gruppo di discipline che stanno nello stesso giorno, e quanti giorni della settimana occupa.
      *
      * @param members le discipline che condividono la giornata, in ordine di dichiarazione
@@ -840,6 +813,33 @@ public class PlanProposalService {
                 .append(" dropping sessions, and do not fill the rest days by adding any.\n");
     }
 
+    /**
+     * How much training the week being planned has to contain, per discipline, as a number.
+     *
+     * <p>Reported by Davide, and it is a fault this class introduced when the planner moved to the
+     * calendar week: they train three times running and twice in the gym, asked for a week on the
+     * Saturday, and were given one 3.1 km run on the Monday, one 40-minute gym session on the
+     * Tuesday and five rest days. The run's own note gave the reasoning away — "per completare
+     * l'obiettivo settimanale di corsa". The coach had planned the <em>remainder of the week they
+     * were finishing</em> and dated it into the week after.
+     *
+     * <p>The cause is a block that changed meaning while the rule reading it did not. "What this week
+     * still owes" is a ceiling when the rest of this week is being planned, and when next week is
+     * being planned it is a report on a week that is closing — but rule 4b went on calling it the
+     * ceiling, so a remainder of 3.1 km became the whole of the next week's running.
+     *
+     * <p>So the quota is stated separately from the report, it says which week it belongs to, and it
+     * is the only figure the rules call a quota. Planning next week it is the athlete's full weekly
+     * target; planning the rest of this one it is what is left of it. Two different numbers with two
+     * different names, rather than one number meaning two things.
+     *
+     * <p>Both directions are stated. A ceiling alone is what produced the one-session week: told only
+     * what not to exceed, a model that is being cautious proposes almost nothing and has broken no
+     * rule. A quota has a floor as well, and the floor is the point of the feature — somebody who
+     * says "three runs a week" and is handed one has not been given their week.
+     *
+     * <p>Free: arithmetic over rows already held.
+     */
     private void appendWeekQuota(StringBuilder text, UUID userId, LocalDate today,
             List<AthleteDiscipline> declared) {
 

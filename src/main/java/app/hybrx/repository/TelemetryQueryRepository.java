@@ -54,16 +54,6 @@ public class TelemetryQueryRepository {
     }
 
     /**
-     * Counts how long the athlete spent in each heart-rate band.
-     *
-     * <p>Done as one grouped query rather than by streaming samples into Java: the database is
-     * already holding the rows, and returning five numbers instead of thousands keeps the detail
-     * page fast.
-     *
-     * @param bounds ascending lower bounds of the zones, e.g. {@code [95, 114, 133, 152, 171]}
-     * @return seconds per zone index (0-based), aligned with {@code bounds}
-     */
-    /**
      * Whether any samples are still stored for this activity.
      *
      * <p>Needed because they will not be, eventually: samples older than thirteen months are
@@ -82,6 +72,16 @@ public class TelemetryQueryRepository {
         return Boolean.TRUE.equals(present);
     }
 
+    /**
+     * Counts how long the athlete spent in each heart-rate band.
+     *
+     * <p>Done as one grouped query rather than by streaming samples into Java: the database is
+     * already holding the rows, and returning five numbers instead of thousands keeps the detail
+     * page fast.
+     *
+     * @param bounds ascending lower bounds of the zones, e.g. {@code [95, 114, 133, 152, 171]}
+     * @return seconds per zone index (0-based), aligned with {@code bounds}
+     */
     public int[] secondsPerHeartRateZone(UUID activityId, UUID userId, int[] bounds) {
         int[] seconds = new int[bounds.length];
         // One row per sample is one second of recording at 1 Hz, which is how devices record.

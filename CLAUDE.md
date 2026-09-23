@@ -211,8 +211,9 @@ imparare due volte. Tre cose, e ognuna e' costata:
   nascosti - e i nomi degli esercizi sono testo libero. Un tetto dichiarato a parole e' un tetto che
   non c'e'.
 - **Il numero di pagina e' dello schermo, non del modello.** Quello che finisce nel prompt ha i suoi
-  metodi e le sue finestre - `openInjuries` legge tutti gli infortuni aperti, `forThePrompt` decide
-  da se' quanti giorni guardare - e non sa che esista una pagina. Un coach che ignora il decimo
+  metodi e le sue finestre - `forThePrompt` decide da se' quanti giorni guardare, `openInjuries`
+  legge tutti gli infortuni aperti (ma oggi non lo chiama nessuno: gli infortuni non arrivano al
+  coach, scan S-059) - e non sa che esista una pagina. Un coach che ignora il decimo
   infortunio "perche' sta sulla seconda pagina" sbaglia per una ragione che nel suo mondo non
   esiste. `TheHistoriesArePagedTest` tiene tutte e tre.
 
@@ -328,7 +329,9 @@ sempre dieci righe in un lavoro notturno che esiste già.
 
 The expected bill is a few euros a month, and it stays there because four independent limits say
 so. They live in `AiBudgetGuard`: ten calls a minute per athlete, twenty-five interactions a day
-per athlete counted from the `AiCall` ledger since *their* local midnight, twenty concurrent calls
+per athlete counted from the `AiCall` ledger over a window that opens at their first call and runs
+to their next local midnight but never less than twenty hours (`AthleteClock.allowanceWindowStart`
+— not "since midnight", which is what the comments said for a while), twenty concurrent calls
 across the process, and a daily cap for the whole deployment. Four, and not one, so that no single
 mistake removes them all.
 
@@ -515,6 +518,14 @@ E un **attributo di modello** non si legge solo nei template: `gatherBanners` pr
 modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` li ha tolti, e tre
 avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in
 `src/main/java` (`TheHomeBannersAreLitTest`).
+
+**Chi sposta o toglie un metodo si porta dietro il suo javadoc.** Lasciato li', resta impilato sopra
+il javadoc del metodo dopo: non documenta niente, e chi legge lo prende per la descrizione di quello
+sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano un comportamento che
+non c'era piu' - cinque controller che "leggevano gli upload con `getBytes()`" mentre delegavano gia'
+a `PhotoIntake`. `NoJavadocIsStackedOnAnotherTest` li rifiuta. Lo stesso vale per un commento che
+cita un test o un metodo per nome: quando il nome cambia, il commento mente (`CoachAsksAboutOldNotesTest`
+e `NightlyJobs.purgeHealthRequestLimits` non esistono con quel nome).
 
 **Una prova puo' tenere in vita cio' che dovrebbe seppellire.** `AFieldLooksLikeAFieldTest` chiedeva
 che tre campi si vedessero come campi, e il primo era una regola per un elemento che non esisteva

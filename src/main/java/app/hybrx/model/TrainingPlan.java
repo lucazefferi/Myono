@@ -75,13 +75,12 @@ public class TrainingPlan {
     private short position;
 
     /**
-     * Cascade and orphan removal, so deleting a day takes its exercises with it without a second
-     * statement anyone could forget. Eager because a plan is never useful without its days and is
-     * always rendered whole — a lazy list here would only produce a lazy-loading error the moment
-     * the template touched it, {@code open-in-view} being off.
-     */
-    /**
-     * Loaded in batches, which is the difference between a page that opens and one that crawls.
+     * Cascade and orphan removal, so deleting a plan takes its exercises with it without a second
+     * statement anyone could forget. Eager because a plan is never useful without its exercises and
+     * is always rendered whole — a lazy list here would only produce a lazy-loading error the
+     * moment the template touched it, {@code open-in-view} being off.
+     *
+     * <p>Loaded in batches, which is the difference between a page that opens and one that crawls.
      *
      * <p>An eager collection with no batching is fetched with its own query per parent: the workout
      * history, showing twelve sessions of six exercises, issued 88 queries - one for the sessions,

@@ -397,7 +397,6 @@ public class ActivityService {
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
-    /** Guards against a value too large for the column, which would fail the insert. */
     /**
      * Loose provider numbers into the columns' own types.
      *
@@ -410,6 +409,7 @@ public class ActivityService {
         return value == null ? null : BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP);
     }
 
+    /** Guards against a value too large for the column, which would fail the insert. */
     static Short toShort(Integer value) {
         if (value == null) {
             return null;

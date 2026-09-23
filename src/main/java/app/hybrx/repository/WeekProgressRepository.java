@@ -88,7 +88,14 @@ public class WeekProgressRepository {
     }
 
     /**
-     * E le sedute che l'atleta ha spuntato a mano, che prima non contavano.
+     * E le sedute programmate chiuse ({@code DONE}), che prima non contavano.
+     *
+     * <p><b>Oggi aggiunge di rado qualcosa.</b> E' nato per le sedute spuntate a mano dall'agenda,
+     * e la spunta a mano non esiste piu': una seduta diventa {@code DONE} solo quando un
+     * allenamento dello stesso giorno e della stessa disciplina la chiude ({@code
+     * PlannedSessionService.onWorkoutRecorded}), e quell'allenamento e' gia' nel conto di {@code
+     * activities}. Le giornate sono un insieme, quindi il doppione non conta due volte. I paragrafi
+     * qui sotto raccontano il caso per cui e' nato.
      *
      * <p><b>Il difetto.</b> <i>"Non mi mancano due sedute di camminata, al massimo solo una."</i> La
      * camminata era stata fatta e spuntata sull'agenda, ma la settimana la contava ancora da fare,
@@ -116,9 +123,8 @@ public class WeekProgressRepository {
      * fatto leggere al coach le sedute di settimana prossima come dovute oggi: un elenco senza il
      * secondo estremo e' un elenco di cui bisogna ricordarsi a valle.
      *
-     * <p>Ne segue una cosa da sapere: per una disciplina a chilometri - la corsa - spuntare la seduta
-     * senza registrare l'attivita' chiude la giornata ma non i chilometri. E' corretto, ed e' anche
-     * il motivo per cui il bersaglio della corsa e' in chilometri e non in sedute.
+     * <p>Ne seguiva una cosa da sapere: per una disciplina a chilometri - la corsa - spuntare la
+     * seduta senza registrare l'attivita' chiudeva la giornata ma non i chilometri.
      */
     private void addTickedByHand(UUID userId, Instant weekStart, ZoneId zone,
             Map<SportType, Set<LocalDate>> daysBySport) {

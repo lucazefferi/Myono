@@ -30,13 +30,6 @@ import app.hybrx.dto.CalorieBalance;
 final class EnergyBalanceFacts {
 
     /**
-     * La riga che impedisce di trasformare una spesa parziale in un bilancio giornaliero.
-     *
-     * <p>Una costante e non due frasi simili in due punti: erano già due, scritte a mano nel
-     * riquadro del carico e in quello del cibo, e due frasi che dicono la stessa cosa sono due
-     * frasi che smettono di dirla insieme.
-     */
-    /**
      * L'istruzione che fa la differenza fra avere il dato e usarlo.
      *
      * <p>È il punto di tutto il cambiamento: le calorie bruciate arrivavano già, e il consiglio
@@ -51,6 +44,13 @@ final class EnergyBalanceFacts {
             "- Use the NET figure whenever you say where they stand or what is left to eat. Saying"
             + " \"1900 of 2000\" over a day with training in it ignores the training.\n";
 
+    /**
+     * La riga che impedisce di trasformare una spesa parziale in un bilancio giornaliero.
+     *
+     * <p>Una costante e non due frasi simili in due punti: erano già due, scritte a mano nel
+     * riquadro del carico e in quello del cibo, e due frasi che dicono la stessa cosa sono due
+     * frasi che smettono di dirla insieme.
+     */
     private static final String ONLY_TRAINING =
             "- Training only. Resting metabolism and everyday movement are invisible to us, so never"
             + " add them in, and never present any of these figures as the athlete's total"

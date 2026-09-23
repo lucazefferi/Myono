@@ -70,19 +70,6 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     long countByUserId(UUID userId);
 
     /**
-     * How many sets were actually ticked off in one session.
-     *
-     * <p>The first figure on the card for a gym workout, because it is the one an athlete asks about
-     * a session in the weights room: not how far, not how fast — how many sets did I get through.
-     *
-     * <p>Counted rather than stored on the activity row. The sets are the truth and they can be
-     * corrected after the fact from the session page, so a copy taken at the moment the workout was
-     * finished would start disagreeing with the tracker the first time somebody fixed a typo.
-     *
-     * <p>Scoped by user as well as session, like every other finder here: sets are reached through
-     * the session precisely so that nothing can load one without having proved who is asking.
-     */
-    /**
      * Il carico più alto di ogni seduta, per ogni esercizio di una scheda.
      *
      * <p>Una riga per esercizio e per seduta, il massimo calcolato dal database: la schermata

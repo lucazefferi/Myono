@@ -58,10 +58,13 @@ import app.hybrx.util.IdGenerator;
 @Service
 public class WorkoutSessionService {
 
-    /** How many workouts one page of the history holds. */
+    /** How many workouts one page of {@link #history} holds. */
     public static final int PAGE_SIZE = 30;
 
-    /** How many the dashboard shows before sending the athlete to the full history. */
+    /**
+     * How many recent sessions the coach reads for the advice under the dashboard boxes. The home
+     * page itself draws the last session from {@code LastSessionsService}, not from here.
+     */
     public static final int RECENT_ON_DASHBOARD = 3;
 
     /**
@@ -327,7 +330,10 @@ public class WorkoutSessionService {
     }
 
     /**
-     * The athlete's logged workouts, newest first — the history page.
+     * The athlete's logged workouts, newest first, a page at a time.
+     *
+     * <p>No caller today: the history page reads through {@code TrainingHistoryService}, ten to a
+     * page. Dead code, listed in the production scan for the pruning lot.
      *
      * <p>Paged rather than unbounded. Someone training four times a week has two hundred of these
      * after a year, and a list page has no business loading a year of set logs to draw thirty rows.
@@ -339,7 +345,7 @@ public class WorkoutSessionService {
                 .stream().map(WorkoutSessionService::toSummary).toList();
     }
 
-    /** The most recent few, for the dashboard card. */
+    /** The most recent few, for the prompts and fingerprints of the dashboard advice. */
     @Transactional(readOnly = true)
     public List<WorkoutSessionSummary> recent(UUID userId) {
         return sessions.findByUserIdOrderByStartedAtDesc(userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
@@ -683,16 +689,6 @@ public class WorkoutSessionService {
     }
 
     /**
-     * "Termina Allenamento": closes the session and asks the coach for one closing analysis.
-     *
-     * <p>The durable workout state commits before the external provider is contacted. A slow or
-     * unavailable coach can therefore neither hold a database connection nor roll back a workout the
-     * athlete has already finished. The summary is cached afterwards only if the session still
-     * matches the snapshot the model actually saw.
-     *
-     * @return empty when the session does not belong to this athlete
-     */
-    /**
      * The athlete's own words from one workout: the session note, and the note on every exercise.
      *
      * <p>One string rather than one call each. A hard session can carry a note on six exercises,
@@ -717,6 +713,16 @@ public class WorkoutSessionService {
         return words.isEmpty() ? null : words.toString();
     }
 
+    /**
+     * "Termina Allenamento": closes the session and asks the coach for one closing analysis.
+     *
+     * <p>The durable workout state commits before the external provider is contacted. A slow or
+     * unavailable coach can therefore neither hold a database connection nor roll back a workout the
+     * athlete has already finished. The summary is cached afterwards only if the session still
+     * matches the snapshot the model actually saw.
+     *
+     * @return empty when the session does not belong to this athlete
+     */
     public Optional<GymCoachReply> finish(UUID userId, UUID sessionId, String notes) {
         // Everything the athlete typed during this workout, gathered inside the transaction where
         // the entities are still attached and handed over afterwards as one string. See below.

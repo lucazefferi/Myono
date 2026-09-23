@@ -144,6 +144,17 @@ public class AthleteEventService {
     }
 
     /**
+     * La durata, stretta fra un minuto e ventiquattro ore, oppure nulla.
+     *
+     * <p>Gli stessi estremi del vincolo sulla colonna, e stretti <b>qui</b> e non lasciati al
+     * database: un valore fuori intervallo che arriva fin la' torna indietro come un errore che
+     * nessuna schermata sa spiegare. Fuori scala vuol dire "non l'ha detto", come ovunque qui.
+     */
+    private static Short minutesWithin(Short minutes) {
+        return minutes == null || minutes < 1 || minutes > 1440 ? null : minutes;
+    }
+
+    /**
      * Segna una data, ma una volta sola.
      *
      * <p><b>Segnalato così:</b> <i>"quando creo un programma di allenamenti per una gara si deve
@@ -173,17 +184,6 @@ public class AthleteEventService {
      *
      * @return l'id della data segnata, nuova o già esistente; vuoto solo se non si è potuto scrivere
      */
-    /**
-     * La durata, stretta fra un minuto e ventiquattro ore, oppure nulla.
-     *
-     * <p>Gli stessi estremi del vincolo sulla colonna, e stretti <b>qui</b> e non lasciati al
-     * database: un valore fuori intervallo che arriva fin la' torna indietro come un errore che
-     * nessuna schermata sa spiegare. Fuori scala vuol dire "non l'ha detto", come ovunque qui.
-     */
-    private static Short minutesWithin(Short minutes) {
-        return minutes == null || minutes < 1 || minutes > 1440 ? null : minutes;
-    }
-
     @Transactional
     public java.util.Optional<UUID> markOnce(UUID userId, LocalDate when, EventKind kind,
             String title, SportType sport) {

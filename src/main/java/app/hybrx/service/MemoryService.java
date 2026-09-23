@@ -64,7 +64,10 @@ public class MemoryService {
      */
     private static final double DUPLICATE_DISTANCE = 0.12;
 
-    /** Ceiling per athlete; beyond it, the oldest generated insights are pruned. */
+    /**
+     * How many notes are read back at most, in {@link #listAll} and {@link #listOpen}. A ceiling on
+     * the read, not on the table: the pruning is {@link #MAX_GENERATED_PER_USER}'s.
+     */
     private static final int MAX_MEMORIES_PER_USER = 500;
 
     /**
@@ -122,9 +125,10 @@ public class MemoryService {
      * recent ones, the HNSW index for the similar ones — so this is two cheap reads, not a scan.
      *
      * @return up to {@value #ALWAYS_INCLUDE_RECENT} recent memories plus up to
-     *     {@value #RETRIEVE_LIMIT} relevant ones, without duplicates, newest first within each
-     *     group. Empty when the athlete has no memories at all. An empty result is always safe: the
-     *     coach simply answers without that context
+     *     {@value #RETRIEVE_LIMIT} relevant ones, without duplicates: the recent ones first, open
+     *     notes before closed ones and newest first among each; then the relevant ones, closest to
+     *     the question first. Empty when the athlete has no memories at all. An empty result is
+     *     always safe: the coach simply answers without that context
      */
     public List<MemoryEntry> recall(UUID userId, String question) {
         // Kept in insertion order and de-duplicated by id: a note can be both recent and relevant,
@@ -297,11 +301,10 @@ public class MemoryService {
      * to keep" — so it sits outside the pruning that bounds machine-written insights. Nothing an
      * athlete deliberately typed is ever deleted to make room.
      *
-     * <p>Two limits, and they are different from the ones on a question. Writing a note costs an
-     * embedding, about a five-hundredth of a completion, so charging it against the daily allowance
-     * of questions would be wrong by a factor of five hundred — but it is athlete-initiated and
-     * therefore loopable, so the per-minute limiter applies and the table has a ceiling of its own.
-     * The call is written to the ledger either way: not capped is not the same as not measured.
+     * <p>The same limits as a question: the per-minute limiter and the daily allowance, where a
+     * note counts as one interaction ({@link #refusalFor}) although it costs only an embedding. It
+     * is athlete-initiated and therefore loopable, and one counter is simpler to reason about than
+     * two. The table has a ceiling of its own on top.
      *
      * @return null when it was stored, or a message key explaining why it was not
      */
@@ -399,8 +402,9 @@ public class MemoryService {
     /**
      * The shared allowance, applied to a note the athlete is writing.
      *
-     * <p>One counter for everything an athlete asks the application to do with the model — questions,
-     * meal photos, schedule scans and now notes. The alternative was a second limiter here on the
+     * <p>One counter for what an athlete asks the application to do with the model — questions and
+     * notes. (Photographs have a lane of their own, {@code AiBudgetGuard.PHOTO_PREFIX}.) The
+     * alternative was a second limiter here on the
      * grounds that an embedding costs a five-hundredth of a completion, and that would have been
      * cheaper and worse: two limiters mean two places to reason about, two to get wrong, and a
      * feature that can be looped without appearing in the number anybody watches. The daily

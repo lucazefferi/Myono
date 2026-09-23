@@ -757,7 +757,6 @@ public class PlannedSessionService {
         }
     }
 
-    /** One day on that calendar. */
     /**
      * Una casella del mese.
      *
@@ -875,10 +874,11 @@ public class PlannedSessionService {
      *
      * <p><b>The day is the waking day, not the date.</b> Asked for by Davide — "aggiornamento alle
      * 05:00 così evitiamo problema orario utc" — and it is the same reason the eating counter turns
-     * at five: somebody looking at their phone at half past midnight on a Sunday night has not
-     * started Monday, and telling them their week is over is telling them something they can see is
-     * untrue. {@link AthleteClock#wakingDay} is where that hour lives, in the athlete's own zone,
-     * which is also the answer to the UTC half of his worry.
+     * after midnight too, at three ({@link AthleteClock#DAY_OF_EATING_BEGINS}): somebody looking at
+     * their phone at half past midnight on a Sunday night has not started Monday, and telling them
+     * their week is over is telling them something they can see is untrue.
+     * {@link AthleteClock#wakingDay} is where that hour lives, in the athlete's own zone, which is
+     * also the answer to the UTC half of the worry.
      *
      * <p>The second condition is what keeps it from nagging: it appears only while the week being
      * offered is still empty, so accepting a plan makes it go away by itself. There is nothing to
@@ -1018,12 +1018,6 @@ public class PlannedSessionService {
     }
 
     /**
-     * One day of the agenda.
-     *
-     * @param sessions what is planned on it, which is empty for most days of most weeks and that is
-     *                 the point of drawing them
-     */
-    /**
      * Un allenamento che c'è stato e che nessuna seduta programmata rivendica.
      *
      * <p><b>Il difetto che l'ha prodotta:</b> <i>«se in homepage inserisco un'attività manualmente,
@@ -1065,6 +1059,12 @@ public class PlannedSessionService {
         }
     }
 
+    /**
+     * One day of the agenda.
+     *
+     * @param sessions what is planned on it, which is empty for most days of most weeks and that is
+     *                 the point of drawing them
+     */
     public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
             List<app.hybrx.dto.AthleteEventView> events,
             List<WeekAtAGlance.Sport> recorded,
@@ -1186,13 +1186,6 @@ public class PlannedSessionService {
     }
 
     /**
-     * The next session still ahead of them, for the dashboard.
-     *
-     * <p>One, never a list: the card answers "what do I do now", and three answers to that is no
-     * answer. Counted from today rather than from this minute, so a session planned for this morning
-     * is still the next one at eleven o'clock.
-     */
-    /**
      * Today's gym session, when there is one.
      *
      * <p>What decides whether the schedules appear on the home page at all. They used to be a card
@@ -1234,6 +1227,9 @@ public class PlannedSessionService {
      * <p>Una giornata e non le tre righe successive: <i>"condensate in una singola pillola"</i>, e la
      * pillola parla di un giorno — ha una data, un «oggi», un «fra tre giorni». Due giorni dentro
      * un riquadro che ne nomina uno sarebbero due sedute attribuite alla data sbagliata.
+     *
+     * <p>Contata da oggi e non da questo minuto: una seduta programmata per stamattina e' ancora la
+     * prossima alle undici.
      *
      * @return le sedute aperte del primo giorno che ne ha, in ordine di ora, o una lista vuota
      */

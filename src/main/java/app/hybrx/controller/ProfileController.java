@@ -73,14 +73,6 @@ public class ProfileController {
     }
 
     /**
-     * The athlete's own row, from the snapshot the layout already loaded.
-     *
-     * <p>Every render path here wanted it, and each was fetching it again: three reads of the same
-     * row to draw one page. Safe on the failure paths too, because a rejected form and a rejected
-     * password change write nothing, and a successful save redirects - so nothing renders a value
-     * this snapshot could be older than.
-     */
-    /**
      * The vocabularies the biometric block renders, and what the athlete's own numbers work out to.
      *
      * <p>Derived here rather than in the template because the template's job is to lay them out, and
@@ -96,6 +88,14 @@ public class ProfileController {
         model.addAttribute("missingForBodyFat", body.missingForBodyFat(profile));
     }
 
+    /**
+     * The athlete's own row, from the snapshot the layout already loaded.
+     *
+     * <p>Every render path here wanted it, and each was fetching it again: three reads of the same
+     * row to draw one page. Safe on the failure paths too, because a rejected form and a rejected
+     * password change write nothing, and a successful save redirects - so nothing renders a value
+     * this snapshot could be older than.
+     */
     private AthleteProfile profileOf(CurrentUser user) {
         return athlete.profile().orElseGet(() -> userService.getProfile(user.id()));
     }

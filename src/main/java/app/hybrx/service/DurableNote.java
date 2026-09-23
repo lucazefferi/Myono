@@ -14,8 +14,8 @@ import java.util.Locale;
  * the note exists.
  *
  * <p>The rule lives here rather than twice, because two copies of a word list diverge — one of them
- * gains "domani" and the other does not, and nothing fails. {@code DurableNoteTest} keeps the two
- * callers honest about using it.
+ * gains "domani" and the other does not, and nothing fails. {@code SelfReportNotesTest} keeps the
+ * two callers honest about using it.
  *
  * <p>What is deliberately <b>not</b> here is the digit rule. An insight may never carry a figure: a
  * percentage or a count written into a memory is a snapshot quoted as current for months. A

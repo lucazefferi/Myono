@@ -238,7 +238,6 @@ public class DisciplineChoice {
         return SportType.normalize(sport).isDistanceBased();
     }
 
-    /** Lower-cased name, for building the {@code sport.*} message key in the template. */
     /** Whether the weekly-kilometres box belongs beside this one. See SportType.declaresWeeklyKm. */
     public boolean isWeeklyKmAsked() {
         return sport != null && SportType.valueOf(sport).declaresWeeklyKm();
@@ -262,6 +261,7 @@ public class DisciplineChoice {
         return !getGoalCategory().isEmpty();
     }
 
+    /** Lower-cased name, for building the {@code sport.*} message key in the template. */
     public String getMessageSuffix() {
         return SportType.normalize(sport).id().toLowerCase(java.util.Locale.ROOT);
     }

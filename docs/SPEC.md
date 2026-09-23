@@ -1947,12 +1947,18 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | Livello | Meccanismo | Valore |
 |---|---|---|
 | Utente/minuto | Bucket4j | 10 chiamate |
-| Utente/giorno | Contatore su `ai_calls` dalla mezzanotte dell'atleta | 25 interazioni |
-| **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso | 16 |
+| Utente/giorno | Contatore su `ai_calls` in una finestra che si apre alla prima chiamata e dura fino alla mezzanotte locale, mai meno di 20 ore (V71) | 25 interazioni |
+| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, sulla stessa finestra | 5 invii |
+| **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, dalla mezzanotte dell'atleta | 16 |
 | Processo | Semaforo LLM concorrenti | 20 |
 | Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate |
 | **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento per default (`AI_DAILY_PLATFORM_TOKEN_CAP`) |
 
+> **[v3.18] (2026-09-23)** La riga «Utente/giorno» diceva «dalla mezzanotte dell'atleta»: dalla V71
+> non è così, la finestra si apre alla prima chiamata dopo la scadenza della precedente (scan di
+> produzione S-075/S-084). Aggiunta la riga delle foto, che hanno una corsia loro da cinque invii e
+> mancavano dalla tabella.
+>
 > **[v1.5] (2026-09-25)** La riga in token è nuova (audit di settembre 2026, M-8): una chiamata non
 > è una chiamata. Un turno in cui il coach usa tre strumenti sono quattro completamenti su una riga
 > sola, e una foto sono migliaia di token in una — il tetto sulle righe limita quante volte si parla
@@ -2084,6 +2090,10 @@ modifica di dipendenza+config, non di codice.
 >
 > **Quello che va nel prompt non è paginato** e non lo sarà: `openInjuries` legge tutti gli
 > infortuni aperti e `forThePrompt` decide da sé la propria finestra.
+>
+> **[v3.17] (2026-09-23)** Correzione alla riga sopra: `openInjuries` non ha chiamanti, e nessun
+> prompt legge `athlete_injuries`. Gli infortuni non arrivano al coach; è la voce S-059 dello scan
+> di produzione, in attesa di una decisione.
 
 > **[v3.1] (2026-09-22)** **Ogni riga dice quando è nata e quando è stata toccata.** `created_at` e
 > `updated_at` su tutte le tabelle (V104), con un trigger `BEFORE UPDATE` che tiene la seconda al

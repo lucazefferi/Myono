@@ -248,13 +248,6 @@ public class AthleteEventController {
     }
 
     /**
-     * La disciplina scelta nel menu, o {@code null}.
-     *
-     * <p>Vuota, assente o non riconosciuta significano "nessuna", non un errore: il menu ha una voce
-     * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
-     * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
-     */
-    /**
      * Quanto dura, da due caselle: ore per sessanta più i minuti.
      *
      * <p>Due caselle e non «quanti minuti»: per una maratona bisognava fare una moltiplicazione a
@@ -272,6 +265,13 @@ public class AthleteEventController {
         return total > 0 && total <= 1440 ? (short) total : null;
     }
 
+    /**
+     * La disciplina scelta nel menu, o {@code null}.
+     *
+     * <p>Vuota, assente o non riconosciuta significano "nessuna", non un errore: il menu ha una voce
+     * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
+     * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
+     */
     private static SportType discipline(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;

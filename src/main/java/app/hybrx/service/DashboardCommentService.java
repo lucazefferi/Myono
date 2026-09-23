@@ -47,24 +47,27 @@ import app.hybrx.repository.UserGoalRepository;
 /**
  * The coach's advice under each dashboard section, and the short conversation about it.
  *
- * <p><b>Written when the answer changes, not on a timetable.</b> Advice about the run you have
- * just finished is worth reading when you finish it; "once a day, whenever you happen to open the
- * dashboard" is an arbitrary moment. Each box says when its answer goes out of date
- * ({@link DashboardBox.Refresh}): the last session and the schedules when something happens, the
- * seven-day load once a day, the eight-week volume chart when the week turns, and the eating card
- * when the day of eating turns at 03:00 — which is what makes the morning's food advice appear
- * without a scheduled job and without a button.
+ * <p><b>Written when the answer changes, not on a timetable.</b> Advice about the run you have just
+ * finished is worth reading when you finish it; "once a day, whenever you happen to open the
+ * dashboard" is an arbitrary moment. Each box says when its answer goes out of date ({@link
+ * DashboardBox.Refresh}): the last session and the schedules when something happens, the seven-day
+ * load once a day, and the eating card when the day of eating turns at 03:00 — which is meant to
+ * make the morning's food advice appear without a scheduled job and without a button (and today
+ * mostly does not: production scan S-085). The eight-week volume chart writes nothing unasked. On
+ * top of that, every box that writes unasked, bar the eating card, is rewritten when the facts it
+ * was written from have moved, and those facts include the stretch of the day.
  *
  * <p><b>Marked on the event, written on the next visit.</b> An event marks the box stale; the page
  * is what pays for the rewrite. The athlete's experience is identical — they finish a run, open the
  * app, and read advice about that run — and a workout logged by somebody who then does not open the
  * application costs nothing at all.
  *
- * <p><b>Twice a day per box, from a separate allowance.</b> They did not ask for this, so it is not
- * charged to the twenty-five interactions they have for their own questions; see
- * {@link AiBudgetGuard#ADVICE_PREFIX}. Two a day is what stops an athlete who trains twice, edits
- * three schedules and re-imports a week from turning a stream of events into a stream of
- * completions.
+ * <p><b>From a separate allowance, with no per-box ceiling.</b> They did not ask for this, so it is
+ * not charged to the twenty-five interactions they have for their own questions; see
+ * {@link AiBudgetGuard#ADVICE_PREFIX}. What stops an athlete who trains twice, edits three
+ * schedules and re-imports a week from turning a stream of events into a stream of completions is
+ * the fingerprint - the page rewrites only when the facts moved - and that allowance. Only the
+ * eating card, which has a button, keeps a daily count ({@link DashboardBox#maxWritesPerDay}).
  *
  * <p><b>Advice, not a readout.</b> The earlier version described the figures back to the athlete,
  * which is what "the coach gives no advice" meant: it is not useful to be told your load is 173
@@ -105,8 +108,8 @@ public class DashboardCommentService {
      * Exercises listed per gym session, and gym sessions read in full per card.
      *
      * <p>Twelve covers a long full-body card; past that the coach is reading a list rather than a
-     * session. Three sessions because that is what the recent-workouts section shows, and each one
-     * read in full is a query.
+     * session. Three sessions because that is what {@code WorkoutSessionService.recent} returns,
+     * and each one read in full is a query.
      */
     private static final int MAX_EXERCISES_IN_PROMPT = 12;
     private static final int MAX_GYM_SESSIONS_READ = 3;
@@ -669,10 +672,11 @@ public class DashboardCommentService {
     }
 
     /**
-     * Writes today's comment for one section, unless it already exists.
+     * Writes the comment for one section, unless the one on file still answers the question.
      *
      * <p>The check is what makes the page safe to open repeatedly: the dashboard asks for every
-     * missing comment as it paints, and a second visit five minutes later asks for none.
+     * box whose facts have moved as it paints, and a second visit five minutes later, with nothing
+     * moved, asks for none.
      *
      * @return the sanitised HTML, or the reason there is none
      */
@@ -1213,20 +1217,6 @@ public class DashboardCommentService {
     }
 
     /**
-     * What the athlete has told the coach about themselves.
-     *
-     * <p>This section is the reason the advice was dangerous without it. An athlete with a
-     * dislocated clavicle in their notes was being told to do four sets of weights — not because
-     * the model ignored the note, but because the note had never been in the prompt. The chat had
-     * always recalled them; the advice under the boxes never did.
-     *
-     * <p>All of them, newest first, with dates, up to a bound. Not a keyword search for injuries:
-     * deciding in Java which sentences are constraints means writing a list of words that means
-     * "hurt", and the first phrasing nobody thought of is a recommendation to train on a broken
-     * bone. The dates are there so the model can weigh a note from March against one from
-     * yesterday.
-     */
-    /**
      * The measured cadence and stride of the recent runs, in front of every section.
      *
      * <p>In the shared block rather than under the last-session card, and that placement is the fix.
@@ -1240,6 +1230,20 @@ public class DashboardCommentService {
                 now.zone());
     }
 
+    /**
+     * What the athlete has told the coach about themselves.
+     *
+     * <p>This section is the reason the advice was dangerous without it. An athlete with a
+     * dislocated clavicle in their notes was being told to do four sets of weights — not because
+     * the model ignored the note, but because the note had never been in the prompt. The chat had
+     * always recalled them; the advice under the boxes never did.
+     *
+     * <p>All of them, newest first, with dates, up to a bound. Not a keyword search for injuries:
+     * deciding in Java which sentences are constraints means writing a list of words that means
+     * "hurt", and the first phrasing nobody thought of is a recommendation to train on a broken
+     * bone. The dates are there so the model can weigh a note from March against one from
+     * yesterday.
+     */
     // Package-private e non privato, come appendWhatWasTrained: e' la riga che decideva se una
     // scheda chiude con una domanda, e un test deve poterla eseguire invece di cercarla nel prompt.
     void appendNotes(StringBuilder text, UUID userId, AthleteNow now, DashboardBox box) {
@@ -1314,28 +1318,6 @@ public class DashboardCommentService {
         }
     }
 
-    /**
-     * Le note che l'atleta scrive dentro alle schede e dentro alle sedute.
-     *
-     * <p>Sono un'altra cosa dalle note al coach, e non arrivavano da nessuna parte. Riportato con lo
-     * screenshot di un esercizio annotato <i>"impossibile durante convalescenza da lussazione AC"</i>
-     * e della scheda della home che nello stesso momento diceva <i>"assicurati di completare tutte le
-     * 31 serie previste nella scheda A-Forza"</i>: <i>"le note nelle schede servono apposta a quello,
-     * deve leggerle e valutarle"</i>. Aveva ragione, e il difetto era grosso: al modello arrivava
-     * <code>"A-Forza": 9 esercizi, 27 serie</code> e nient'altro. Non i nomi degli esercizi, non le
-     * note. Chiedere il 100% di una scheda che contiene un esercizio che l'atleta ha scritto di non
-     * poter fare non era un errore di ragionamento, era l'unica cosa che si potesse dire con quello
-     * che gli veniva dato.
-     *
-     * <p>Nel contesto condiviso e non nella sola scheda della palestra, perche' il consiglio che ha
-     * preteso le 31 serie non veniva da li': veniva dal titolo sotto l'anello, che di schede non parla
-     * mai. Una nota che dice "questo non posso farlo" e' un vincolo su tutto il coach, non su una
-     * carta.
-     *
-     * <p>Due origini e restano distinte. Quella scritta nella scheda vale ogni volta che la scheda
-     * viene aperta; quella scritta durante una seduta e' cosa e' successo quel giorno, e ha una data.
-     * Confonderle vorrebbe dire trattare un fastidio di tre settimane fa come una regola permanente.
-     */
     /**
      * Gli esercizi davvero contenuti nelle sedute di palestra recenti.
      *
@@ -1412,6 +1394,28 @@ public class DashboardCommentService {
         text.append(JUDGE_BY_EXERCISES);
     }
 
+    /**
+     * Le note che l'atleta scrive dentro alle schede e dentro alle sedute.
+     *
+     * <p>Sono un'altra cosa dalle note al coach, e non arrivavano da nessuna parte. Riportato con lo
+     * screenshot di un esercizio annotato <i>"impossibile durante convalescenza da lussazione AC"</i>
+     * e della scheda della home che nello stesso momento diceva <i>"assicurati di completare tutte le
+     * 31 serie previste nella scheda A-Forza"</i>: <i>"le note nelle schede servono apposta a quello,
+     * deve leggerle e valutarle"</i>. Aveva ragione, e il difetto era grosso: al modello arrivava
+     * <code>"A-Forza": 9 esercizi, 27 serie</code> e nient'altro. Non i nomi degli esercizi, non le
+     * note. Chiedere il 100% di una scheda che contiene un esercizio che l'atleta ha scritto di non
+     * poter fare non era un errore di ragionamento, era l'unica cosa che si potesse dire con quello
+     * che gli veniva dato.
+     *
+     * <p>Nel contesto condiviso e non nella sola scheda della palestra, perche' il consiglio che ha
+     * preteso le 31 serie non veniva da li': veniva dal titolo sotto l'anello, che di schede non parla
+     * mai. Una nota che dice "questo non posso farlo" e' un vincolo su tutto il coach, non su una
+     * carta.
+     *
+     * <p>Due origini e restano distinte. Quella scritta nella scheda vale ogni volta che la scheda
+     * viene aperta; quella scritta durante una seduta e' cosa e' successo quel giorno, e ha una data.
+     * Confonderle vorrebbe dire trattare un fastidio di tre settimane fa come una regola permanente.
+     */
     private void appendExerciseNotes(StringBuilder text, UUID userId, AthleteNow now) {
         List<String> written = new ArrayList<>();
         for (TrainingPlanView plan : plans.recent(userId)) {
@@ -2225,16 +2229,6 @@ public class DashboardCommentService {
                 .append(" towards their week exactly the same; read it as what it is.\n");
     }
 
-    /** One planned session, in the shape the prompt reads the rest of the training in. */
-    /**
-     * Una riga del programmato, e cosa c'e' scritto dentro alla scheda che nomina.
-     *
-     * <p>Package-private e non privato, come {@code appendWhatWasTrained}: e' la riga che ha
-     * prodotto la quarta segnalazione di "corpo inferiore", e un test deve poterla <b>eseguire</b>
-     * invece di cercarla nel sorgente.
-     *
-     * @param contents gli esercizi di ogni scheda citata, gia' letti una volta sola
-     */
     /**
      * Gli esercizi di ogni scheda nominata dal programmato, letti una volta per scheda.
      *
@@ -2298,6 +2292,12 @@ public class DashboardCommentService {
      * <p>E il numero vero accanto a quello previsto: <i>"previsti 2 km — fatti 1,5 km"</i> è una
      * frase che il coach può usare, e ricavarla dalla differenza di due blocchi lontani è
      * esattamente il conto che in questa classe non si chiede al modello.
+     *
+     * <p>Package-private e non privato, come {@code appendWhatWasTrained}: e' la riga che ha
+     * prodotto la quarta segnalazione di "corpo inferiore", e un test deve poterla <b>eseguire</b>
+     * invece di cercarla nel sorgente.
+     *
+     * @param contents gli esercizi di ogni scheda citata, gia' letti una volta sola
      */
     void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today,
             Map<UUID, String> contents) {

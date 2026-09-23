@@ -19,13 +19,13 @@
      requests leaving together is the shape that gets rate limited at the provider, and the athlete
      reads that as "the coach could not answer" on several boxes at once.
 
-     The eating card is dated by the day of eating rather than the calendar day, so its advice
-     arrives when that day turns at 03:00 - written on the first visit after it, like every other
-     box, and never by a scheduled job. It also keeps a button, for asking again once the day is
-     under way.
+     The eating card is dated by the day of eating rather than the calendar day, so its advice is
+     meant to arrive when that day turns at 03:00 - written on the first visit after it, like every
+     other box, and never by a scheduled job (today it mostly does not: production scan S-085). It
+     also keeps a button, for asking again once the day is under way.
 
-     When it fails there is a button to try again, because a box is only rewritten twice a day and
-     a transient error would otherwise cost the athlete one of the two for nothing.
+     When it fails there is a button to try again. A failed attempt writes nothing and spends none
+     of the box's writes; the button saves the athlete a reload to get the next one.
 
   2. On the overall reading alone, one line into the chat. Every box used to carry a fold that
      opened into a textarea and had the coach answer inside the card; four of them are gone, with

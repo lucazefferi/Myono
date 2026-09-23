@@ -147,9 +147,10 @@ public class AthleteClock {
      * Which day of eating the athlete is currently in.
      *
      * <p>Deliberately separate from {@link #today}, which stays the calendar day and still answers
-     * for everything else: the AI allowance, the entry ceilings on other cards, today's training
-     * expenditure. One boundary moved for one reason is a decision; every boundary moved because one
-     * of them needed to be is how a birthday lands on the wrong date.
+     * for everything else: the coach's advice allowance, the entry ceilings on other cards, today's
+     * training expenditure. (The questions and the photographs count from a window of their own,
+     * {@link #allowanceWindowStart}.) One boundary moved for one reason is a decision; every
+     * boundary moved because one of them needed to be is how a birthday lands on the wrong date.
      */
     public LocalDate dayOfEating(ZoneId zone) {
         return dayOfEatingAt(ZonedDateTime.now(zone));
@@ -182,10 +183,10 @@ public class AthleteClock {
      * finishing their Sunday that their week is over, which is the same failure the eating counter had
      * and the same fix.
      *
-     * <p>{@link #today} stays the calendar day and still answers for everything else: the AI
-     * allowance, the entry ceilings, today's training. One boundary moved for one reason is a
-     * decision; every boundary moved because one of them needed to be is how a birthday lands on the
-     * wrong date.
+     * <p>{@link #today} stays the calendar day and still answers for everything else: the coach's
+     * advice allowance, the entry ceilings, today's training. One boundary moved for one reason is
+     * a decision; every boundary moved because one of them needed to be is how a birthday lands on
+     * the wrong date.
      */
     public LocalDate wakingDay(UUID userId) {
         return wakingDayAt(ZonedDateTime.now(zoneOf(userId)));
@@ -252,10 +253,10 @@ public class AthleteClock {
      * bastava passare a quello perche' l'inizio della finestra diventasse "adesso" e il conteggio
      * tornasse a zero. Il tetto non fermava piu' niente, e a pagare le chiamate era l'operatore.
      *
-     * <p><b>La finestra si decide quando si apre e non si ricalcola.</b> Finche' non e' scaduta,
-     * cambiare fuso non sposta nulla. Il fuso nuovo conta dalla finestra dopo, che e' il
-     * comportamento giusto per chi si sposta davvero: chi vola a Tokyo continua ad azzerarsi alla
-     * propria mezzanotte, solo a partire dal giorno seguente.
+     * <p><b>La finestra si decide quando si apre e non si ricalcola.</b> Si apre alla prima
+     * chiamata dopo che la precedente e' scaduta - non a mezzanotte - e si chiude alla mezzanotte
+     * locale seguente, ma mai prima di venti ore. Finche' non e' scaduta, cambiare fuso non sposta
+     * nulla; il fuso nuovo decide solo la mezzanotte della finestra dopo.
      *
      * <p><b>E una finestra non puo' essere corta.</b> Senza il minimo qui sotto la falla si
      * riaprirebbe di lato: al momento in cui una finestra scade basterebbe scegliere un fuso in cui
@@ -287,10 +288,12 @@ public class AthleteClock {
     /**
      * Il minimo che una finestra puo' durare.
      *
-     * <p>Venti e non ventiquattro: una finestra normale si apre alla mezzanotte locale e la
-     * successiva e' esattamente un giorno dopo, quindi questo minimo non la tocca mai. Morde solo
-     * sulla primissima finestra di un account e su quella che segue un cambio di fuso vero, dove
-     * allunga un po' l'attesa una volta sola. Il prezzo di non poter essere aggirati.
+     * <p>Una finestra si apre alla prima chiamata, non a mezzanotte, quindi questo minimo morde
+     * quasi sempre: chi fa la prima domanda dopo le quattro del mattino ha venti ore da quel
+     * momento, e la finestra dopo comincia alla prima chiamata dopo quelle venti ore. Solo chi
+     * comincia fra mezzanotte e le quattro si ferma alla mezzanotte seguente. Il prezzo di non
+     * poter essere aggirati; che l'effetto per l'atleta non sia "si azzera a mezzanotte" e' la voce
+     * S-075 dello scan di produzione.
      */
     private static final java.time.Duration MIN_ALLOWANCE_WINDOW = java.time.Duration.ofHours(20);
 

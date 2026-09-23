@@ -35,9 +35,11 @@ public class ChatCompactionService {
     /**
      * How many of an athlete's most recent messages are never touched.
      *
-     * <p>Comfortably above the fifty the thread displays, so compaction can never remove something
-     * the athlete can still scroll to. Seeing a message vanish from a conversation you are reading
-     * would be alarming in a way no storage saving justifies.
+     * <p>Above the fifty the thread draws on first opening, so what the athlete sees when they open
+     * the chat is never touched. It is not above what they can reach: "show earlier" goes back to
+     * {@code ChatHistoryService.MAX_DISPLAY} (500), and once more than {@link #COMPACT_WHEN_OVER}
+     * are stored, everything older than the latest sixty is what the nightly run replaces with a
+     * note. Counted per athlete across every thread, not per thread.
      */
     private static final int KEEP_RECENT = 60;
 

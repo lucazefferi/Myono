@@ -50,8 +50,10 @@ public enum DashboardBox {
      * today, and being told at eight in the evening how they should have eaten is the one time it is
      * too late to act on.
      *
-     * <p>So it now writes once when the day of eating turns, reading how yesterday closed and saying
-     * what today needs, and the button stays for asking again once the day is under way.
+     * <p>So it is meant to write when the day of eating turns, reading how yesterday closed and
+     * saying what today needs, and the button stays for asking again once the day is under way.
+     * Today the first half mostly does not happen: see production scan S-085, in
+     * {@link app.hybrx.dto.BoxAdvice#needsRewriting}.
      */
     NUTRITION("nutrition", Refresh.DAILY),
 
@@ -93,8 +95,9 @@ public enum DashboardBox {
          * <p>So two of them stopped talking unless asked. The load card keeps the recommendation,
          * because it sits under the ring and is where "what do I do now" belongs, and the last
          * session keeps its reading of the workout just finished, which is what an athlete opens
-         * the app for afterwards. The volume chart and the schedule list are reference: they show
-         * their figures, and the "Chiedi a Hybrx" line under them still works.
+         * the app for afterwards. The volume chart is reference: it shows its figures, and the
+         * "Chiedi a Hybrx" line under it still works. The schedule list was the other one, and went
+         * back to {@code ON_EVENT} - see {@link DashboardBox#PLANS} for why.
          */
         NEVER
     }
@@ -168,10 +171,11 @@ public enum DashboardBox {
      * refuses the rewrites that were needed, because the unnecessary ones never got this far.
      *
      * <p>The cap stays where the athlete is the one choosing to spend: the eating card's button.
-     * Six, since the advice now also follows the clock: the fingerprint carries which third of the
-     * day it is, so morning, afternoon and evening each get their own reading - "you have eaten
-     * nothing yet" is a day to plan at eight and a day that went wrong at nine in the evening. Four
-     * was that plus one ask; six leaves the three asks the number was meant to buy.
+     * Six. The number was chosen when the fingerprint began to carry which third of the day it is,
+     * on the reading that morning, afternoon and evening would each get their own advice plus the
+     * asks; for the eating card that does not happen - a moved fingerprint never rewrites it
+     * ({@link app.hybrx.dto.BoxAdvice#needsRewriting}, production scan S-085) - so in practice the
+     * six are the button's.
      */
     public int maxWritesPerDay() {
         return isAskable() ? 6 : Integer.MAX_VALUE;

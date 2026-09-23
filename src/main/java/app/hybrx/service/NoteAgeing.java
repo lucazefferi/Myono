@@ -30,7 +30,7 @@ final class NoteAgeing {
      *
      * <p>Otto settimane: abbastanza perché la maggior parte dei fastidi da carico si sia risolta o
      * abbia cambiato natura, poco abbastanza da non aver ancora fatto danni. Lo stesso numero che la
-     * regola 2c dice alla chat, e {@code CoachAsksAboutOldNotesTest} tiene i due in accordo.
+     * regola 2c dice alla chat, e {@code NoteAgeingTest} tiene i due in accordo.
      */
     static final int WORTH_ASKING_DAYS = 56;
 
