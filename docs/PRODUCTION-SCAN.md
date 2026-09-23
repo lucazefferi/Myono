@@ -43,7 +43,7 @@ commenti). Trovata strada facendo: S-085. Restano il confronto con i vecchi audi
 | Richieste HTTP | 7.888 — 2xx 5.939 · 3xx 1.523 · 4xx 258 · **5xx 168 (2,1%)** |
 | Di cui 5xx su `POST /dashboard/comment/plans` | **75** — vedi S-001 |
 | Latenza p50 / p95 / p99 | ~35–165 ms / 0,7–4,4 s / 2,3–8,4 s (le code sono le chiamate al modello) |
-| App: memoria media / massima / limite | 0,49 GB / 1,09 GB / 2 GB (heap `-Xmx512m`) |
+| App: memoria media / massima / limite | 0,49 GB / 1,09 GB / 2 GB (heap `-Xmx512m`, provvisorio: vedi «Costi: modello e server») |
 | App: CPU media / massima / limite | 0,014 / 1,04 / 6 vCPU |
 | App: disco | 0 — **nessun volume montato** (S-005) |
 | Postgres: disco usato / volume | 0,134 GB / **0,5 GB** (S-008) |
@@ -820,6 +820,11 @@ raggruppano.
   grande che l'app accetta. Nessun attaccante. Il processo muore: tutte le sessioni, che stanno in
   memoria, sono perse, e gli import in corso finiscono `FAILED`. Railway lo fa ripartire. Si ripete
   fino a 5 volte al giorno per account (il tetto foto).
+- **Con l'heap più grande** (il 512 MB è provvisorio, vedi «Costi: modello e server»): sei foto da
+  10 MB sono ~600 MB di picco, quindi con 2 GB di heap una richiesta passa, e ne bastano tre insieme
+  per lo stesso esito. Alzare l'heap la porta da «una richiesta normale» a «qualche richiesta
+  contemporanea», cioè da CRITICO ad ALTO, e costa memoria in ogni picco: la causa è la copia JSON
+  del base64, e la correzione qui sotto serve comunque.
 - **Correzione proposta**: ridimensionare e ricomprimere ogni foto prima del modello (lato lungo
   ~1600–2000 px, JPEG ~300 KB: `ProfilePhotoService.readBounded` sa già farlo); abbassare
   `MAX_IMAGE_BYTES`; un semaforo per le richieste con foto (una o due alla volta). La prova: il banco
@@ -1311,21 +1316,46 @@ dal proprietario il 23/09).
 | **Totale consumo** | | **~6–12 $** |
 
 Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €)**: i primi 5 $ sono
-l'abbonamento, il resto è consumo oltre l'incluso. La voce
+l'abbonamento, il resto è consumo oltre l'incluso.
+
+**L'heap da 512 MB è temporaneo, e il limite del container non si paga.** Il proprietario (23/09):
+l'heap a 512 MB è una scelta provvisoria, e su Railway il servizio ha 8 GB e 8 vCPU. Letto oggi da
+Railway il limite del servizio `Hybrx` è **2 GB e 6 vCPU** (`MEMORY_LIMIT_GB`, `CPU_LIMIT`, 24 ore):
+o gli 8/8 sono ancora da impostare, o sono un'altra impostazione. In tutti e due i casi vale la
+stessa regola: **Railway fattura la memoria e la CPU usate, non il limite.** Il limite è il tetto
+della bolletta nel caso peggiore — 8 GB e 8 vCPU tenuti pieni tutto il mese sono 80 $ + 160 $ =
+**240 $ al mese per replica**, 2 GB e 6 vCPU sono 140 $ — non una spesa fissa.
+
+Quello che decide la bolletta vera è **quanta memoria la JVM si prende e quanta ne restituisce**, e
+la lezione è già scritta nel `Dockerfile`: con l'heap in percentuale del container (55% di 8 GB) la
+JVM teneva 4,4 GB, e con un solo atleta attivo 3,96 $ su 4,14 erano memoria. Da qui tre regole, se
+l'heap sale:
+
+- **Un `-Xmx` esplicito**, non una percentuale: il limite del container si cambia altrove, e con la
+  percentuale cambia anche la bolletta senza che nessuno tocchi una riga.
+- **Tenere `G1PeriodicGCInterval` e i rapporti 10/25**, che sono quello che fa restituire l'heap al
+  sistema quando l'applicazione è ferma. Con quelli, alzare `-Xmx` costa nei picchi e quasi niente a
+  riposo: a vuoto la JVM sta intorno a 0,45–0,5 GB qualunque sia il tetto.
+- **Il container almeno 0,5–0,8 GB sopra `-Xmx`**: metaspace, thread e buffer nativi stanno fuori
+  dall'heap. Con il limite a 2 GB di oggi, l'heap non può andare oltre ~1,2–1,5 GB.
+
+E una cosa che costa zero: un **limite di spesa e un avviso** nella fatturazione di Railway, così che
+un difetto (S-050, un ciclo) non arrivi a quei 240 $ senza che nessuno lo veda. La voce
 che conta è la memoria della JVM, che è quasi tutta fissa: `-Xmx512m` più metaspace e thread fanno
 ~0,5 GB anche a vuoto. La CPU e il traffico sono quasi zero.
 
 **Proiezione.** PLAUSIBILE: CPU, traffico e disco crescono con gli atleti, e il punto di partenza è
 «una manciata» di atleti attivi, quindi il coefficiente per atleta è grezzo. Assunzioni: CPU e
 traffico proporzionali alle richieste; disco a ~0,75 MB per atleta a settimana (S-008), contato dopo
-un anno; a 1000 atleti l'heap alzato a 1 GB. I backup del volume non sono contati.
+un anno; heap alzato (1–2 GB) come previsto, con la GC che lo restituisce a riposo, quindi la memoria
+media è quella usata e non il tetto. I backup del volume non sono contati.
 
 | Atleti attivi | App (RAM + CPU) | Postgres (RAM + CPU) | Volume dopo 12 mesi | Traffico | **Consumo** | **Bolletta Hobby** | **Bolletta Pro** |
 |---|---|---|---|---|---|---|---|
 | oggi | ~0,5–1 GB + 0,014 vCPU → 5–11 $ | ~1 $ | 0,13 GB → < 0,1 $ | < 1 GB → < 0,1 $ | **~6–12 $** | 6–12 $ (5–10 €) | 20 $ (17 €) |
 | 10 | 0,6 GB + 0,03 vCPU → ~7 $ | ~1 $ | 0,4 GB → 0,1 $ | 2 GB → 0,1 $ | **~8 $** | ~8 $ (7 €) | 20 $ (17 €) |
 | 100 | 0,7–1 GB + 0,1–0,3 vCPU → 9–16 $ | 0,2 GB → ~2 $ | 4 GB → 0,6 $ | 16 GB → 0,8 $ | **~12–20 $** | 12–20 $ (10–17 €), finché il volume sta sotto i 5 GB | 20 $ (17 €) |
-| 1000 | 1,5–2 GB + 0,5–3 vCPU → 25–80 $ | 0,5–1 GB + 0,1–0,3 vCPU → 7–16 $ | 40 GB → 6 $ | 160 GB → 8 $ | **~46–110 $** | non ci sta (volume oltre 5 GB) | 46–110 $ (40–95 €) |
+| 1000 | 1,5–3 GB + 0,5–3 vCPU → 25–90 $ | 0,5–1 GB + 0,1–0,3 vCPU → 7–16 $ | 40 GB → 6 $ | 160 GB → 8 $ | **~46–120 $** | non ci sta (volume oltre 5 GB) | 46–120 $ (40–105 €) |
 
 **Hobby o Pro.** Pro costa 20 $ al mese e ne include 20 di consumo, quindi **fino a circa 100 atleti
 la bolletta Pro è ferma a 20 $** (17 €), mentre Hobby costa 5–20 $ a seconda del consumo: la
@@ -1342,7 +1372,8 @@ Due soglie che non sono costi, ma decidono il piano:
   Hobby, è allargarlo (S-008); poi, con la crescita di S-008, 100 atleti arrivano ai 5 GB in circa
   15 mesi e 1000 in circa 6 settimane: da lì serve Pro, o il database smette di scrivere.
 - **A 1000 atleti un'istanza con 512 MB di heap non basta** (S-048 la manda fuori memoria già oggi
-  con sei foto). La cifra della riga 1000 conta un heap da 1 GB; una seconda replica raddoppia la
+  con sei foto). L'heap da 512 MB è provvisorio; la riga 1000 conta 1–2 GB, che col limite del
+  container a 2 GB di oggi non ci stanno (vedi sopra) e con 8 GB sì. Una seconda replica raddoppia la
   voce App, e richiede prima M-7 dell'audit di settembre (tetti in memoria di un'istanza sola).
 
 ### Il totale: modello più server
@@ -1351,8 +1382,8 @@ Due soglie che non sono costi, ma decidono il piano:
 |---|---|---|---|---|---|---|
 | 10 | ~6 € | ~7 € | 17 € | **~13 €** | **~23 €** | ~2,3 € |
 | 100 | ~60 € | 10–17 € | 17 € | **~70–77 €** | **~77 €** | ~0,8 € |
-| 1000, tetto di piattaforma com'è | ~78 € (87% delle richieste rifiutate, S-007) | — | 40–95 € | — | **~120–175 €** | — (il servizio non funziona) |
-| 1000, tetto alzato | ~600 € | — | 40–95 € | — | **~640–700 €** | ~0,65–0,7 € |
+| 1000, tetto di piattaforma com'è | ~78 € (87% delle richieste rifiutate, S-007) | — | 40–105 € | — | **~120–185 €** | — (il servizio non funziona) |
+| 1000, tetto alzato | ~600 € | — | 40–105 € | — | **~640–705 €** | ~0,65–0,7 € |
 
 Il server è **metà o più della bolletta con 10 atleti (tre quarti con Pro), un sesto-un quinto con
 100, un decimo con 1000**: la parte
