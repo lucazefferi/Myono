@@ -267,6 +267,16 @@ raggruppano.
   atleta a settimana (telemetria, sessioni, chat), 100 atleti riempiono il volume in circa 5
   settimane e 1000 in meno di una. A disco pieno PostgreSQL smette di scrivere: **l'app è giù per
   tutti**, e non fa nemmeno il login, che scrive la sessione.
+- **Misurato il 24/09** (query del proprietario dalla scheda Data di Railway, e l'uso del disco da
+  Railway su 7 giorni): dei 134 MB, **32 MB sono WAL** e **45 MB i quattro database** (`railway` 18,
+  `postgres` 10, `template1` 10, `template0` 7); i ~57 MB restanti sono fuori dai database (non
+  misurati: probabilmente i log di PostgreSQL e lo spazio del filesystem). **I dati veri dell'app
+  sono ~2–3 MB** dopo circa quattro settimane di un atleta che la usa sul serio: le tabelle più grandi
+  sono `ai_calls` 800 kB, `ai_memory` 512 kB, una chunk di telemetria 336 kB, `chat_messages` 264 kB,
+  `workout_set_logs` 216 kB. Il disco intero cresce di ~1,4 MB a settimana. Quindi ~0,5–0,75 MB per
+  atleta a settimana, in linea con la stima sotto: il volume ha ~370 MB liberi, che 10 atleti
+  riempiono in anni e 100 in 5–7 settimane. **Il sbagliato era leggere i 134 MB come dati**: quasi
+  tutti sono il costo fisso di un PostgreSQL con TimescaleDB e PostGIS.
 - **Cosa manca per dire VERIFICATO**: la crescita per atleta misurata su più atleti. Dipende
   soprattutto dai campioni di telemetria dei file `.FIT` e di Strava, e Strava verrà tolto.
 - **Correzione proposta**: portare il volume a una dimensione proporzionata al lancio (Railway lo
