@@ -189,6 +189,18 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V107__what_an_exercise_loads.sql`** adds four columns to `training_plan_exercises`
+(`muscle_load` with a `CHECK` against a closed list, `read_name`, `lighter_alternative`, and
+`load_set_by_athlete NOT NULL DEFAULT FALSE`) and two to `workout_exercise_notes` (`left_out NOT
+NULL DEFAULT FALSE`, `replaced_from`). No backfill in SQL: existing exercises start unread, and they
+are read on the next write of their plan or the first time the home or a workout looks at them - a
+name the table in `ExerciseTable` knows costs nothing, the others go to the model in one call per
+athlete, through `AiBudgetGuard` under the feature name `exercise-load`. **To watch after the
+deploy:** the log line `Exercise loads read for user … (n from the table, m asked)`, and the ledger
+rows for `exercise-load` - the first day after the deploy carries the backlog of every existing
+plan, bounded to forty exercises per athlete per round and to one page-triggered round per athlete
+every thirty minutes. `ExerciseTableTest` keeps the enum and the constraint in step.
+
 **`V106__the_week_can_be_rearranged.sql`** adds four nullable columns and two `CHECK`s, no
 backfill: `planned_sessions.session_kind` (the session's kind, written by the programme generator
 from now on; older and hand-written rows stay NULL and the kind is derived in Java),

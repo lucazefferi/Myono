@@ -143,6 +143,7 @@ public class WorkoutSessionController {
                 .map(workout -> {
                     model.addAttribute("workout", workout);
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
+                    addHeavyLegs(model, userId, sessionId);
                     return "session/index";
                 })
                 .orElse("redirect:/plans");
@@ -297,6 +298,36 @@ public class WorkoutSessionController {
     }
 
     /**
+     * Gambe pesanti prima di una corsa dura: togli per oggi, rimetti, alleggerisci, torna
+     * all'esercizio della scheda, o «non è gambe pesanti».
+     *
+     * <p>Tutto il tracker in risposta e non la sola carta, perché cambiano due cose: il riquadro in
+     * cima e la carta dell'esercizio. Un'azione sconosciuta non fa niente - il nome arriva dal
+     * browser, e si legge come un valore di un elenco chiuso.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/legs")
+    public String heavyLegs(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "action", required = false) String action,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.heavyLegs(currentUser.get().id(), sessionId, exerciseId, actionOf(action));
+        return answer(sessionId, exerciseId, null, htmx, model);
+    }
+
+    private static WorkoutSessionService.HeavyLegsAction actionOf(String raw) {
+        for (var known : WorkoutSessionService.HeavyLegsAction.values()) {
+            if (known.name().equals(raw)) {
+                return known;
+            }
+        }
+        return null;
+    }
+
+    /** Il riquadro delle gambe pesanti, dovunque si renda il tracker intero. */
+    private void addHeavyLegs(Model model, UUID userId, UUID sessionId) {
+        model.addAttribute("heavyLegs", sessions.heavyLegsBrief(userId, sessionId).orElse(null));
+    }
+
+    /**
      * The athlete confirms the coach's suggested heavier load for one exercise. The badge stays;
      * the prompt goes. The card is redrawn so the confirmation controls disappear.
      */
@@ -428,6 +459,7 @@ public class WorkoutSessionController {
             model.addAttribute("workout", workout);
             model.addAttribute("gymError", errorKey);
             model.addAttribute("trends", sessions.loadTrends(lettore, sessionId));
+            addHeavyLegs(model, lettore, sessionId);
             var card = workout.exercises().stream()
                     .filter(e -> e.id().equals(exerciseId)).findFirst().orElse(null);
             if (card == null) {
@@ -461,6 +493,7 @@ public class WorkoutSessionController {
                 // che fa la pagina intera. Senza, una spunta rimanderebbe indietro carte senza
                 // curva - e l'andamento sparirebbe a meta' seduta senza che nessuno sappia perche'.
                 model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
+                addHeavyLegs(model, userId, sessionId);
                 return TRACKER;
             }).orElse("redirect:/plans");
         }

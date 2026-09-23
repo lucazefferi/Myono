@@ -1,0 +1,193 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.ai.chat.client.ChatClient;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.hybrx.model.ExerciseLoad;
+import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.TrainingPlanExercise;
+
+/**
+ * Ogni esercizio nuovo si legge una volta; uno cambiato si rilegge da solo, non con la sua scheda.
+ *
+ * <p>Chiesto così: <i>«ogni nuovo inserimento di un esercizio in una scheda viene letto,
+ * interpretato e salvato per il futuro. Se cambia un esercizio in una scheda si deve rileggere e
+ * reinterpretare e salvare solo quell'esercizio non tutta la scheda»</i>. Le prove sono due metà: il
+ * segno sull'esercizio (letto per quale nome) e il lettore, che manda al modello solo i nomi che la
+ * tabella non conosce e scrive solo quello che ha capito.
+ */
+class OnlyTheChangedExerciseIsReadTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+
+    // ---------- il segno sull'esercizio ----------
+
+    private static TrainingPlanExercise exercise(String name) {
+        return new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe A")
+                .addExercise(UUID.randomUUID(), name, null);
+    }
+
+    @Test
+    @DisplayName("un esercizio nuovo è da leggere; letto, non lo è più finché il nome non cambia")
+    void readOnceUntilRenamed() {
+        TrainingPlanExercise squat = exercise("Squat");
+        assertThat(squat.needsReading()).isTrue();
+
+        assertThat(squat.read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat")).isTrue();
+        assertThat(squat.needsReading()).isFalse();
+
+        squat.update("Squat", "più profondo");
+        assertThat(squat.needsReading()).as("la nota non è il nome").isFalse();
+
+        squat.update("Panca piana", null);
+        assertThat(squat.needsReading()).as("rinominato: è un altro esercizio").isTrue();
+    }
+
+    @Test
+    @DisplayName("una lettura partita prima di un cambio di nome non si scrive sul nome nuovo")
+    void aStaleReadingIsRefused() {
+        TrainingPlanExercise exercise = exercise("Squat");
+        exercise.update("Panca piana", null);
+
+        assertThat(exercise.read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat")).isFalse();
+        assertThat(exercise.getMuscleLoad()).isNull();
+        assertThat(exercise.needsReading()).isTrue();
+    }
+
+    @Test
+    @DisplayName("la correzione dell'atleta resta finché l'esercizio non viene rinominato")
+    void theAthleteHasTheLastWord() {
+        TrainingPlanExercise exercise = exercise("Hip thrust");
+        exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge");
+        exercise.notHeavyLegs();
+
+        assertThat(exercise.getMuscleLoad()).isEqualTo(ExerciseLoad.OTHER);
+        assertThat(exercise.needsReading()).isFalse();
+        assertThat(exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge"))
+                .as("una rilettura non la sovrascrive").isFalse();
+
+        exercise.update("Stacco", null);
+        assertThat(exercise.needsReading()).as("un nome nuovo è un esercizio nuovo").isTrue();
+    }
+
+    // ---------- il lettore ----------
+
+    private final ExerciseReadingStore store = mock(ExerciseReadingStore.class);
+    private final CoachClient coach = mock(CoachClient.class);
+    private final ChatClient client = mock(ChatClient.class);
+    private final ChatClient.ChatClientRequestSpec request =
+            mock(ChatClient.ChatClientRequestSpec.class, RETURNS_DEEP_STUBS);
+    private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
+    private final AthleteLanguage language = mock(AthleteLanguage.class);
+    private ExerciseReader reader;
+
+    private final UUID squat = UUID.randomUUID();
+    private final UUID swing = UUID.randomUUID();
+    private final UUID odd = UUID.randomUUID();
+
+    @BeforeEach
+    void aReader() {
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+        when(client.prompt()).thenReturn(request);
+        when(request.options(any())).thenReturn(request);
+        when(request.system(anyString())).thenReturn(request);
+        when(request.user(anyString())).thenReturn(request);
+        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.reserve(any(UUID.class), anyString()))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        when(language.instructionFor(any(UUID.class))).thenReturn("");
+        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper());
+    }
+
+    private void modelAnswers(String json) {
+        when(request.call().chatResponse().getResult().getOutput().getText()).thenReturn(json);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<UUID, ExerciseTable.Reading> written() {
+        ArgumentCaptor<List<ExerciseReadingStore.Written>> captor = ArgumentCaptor.forClass(List.class);
+        verify(store).write(eq(ATHLETE), captor.capture());
+        return captor.getValue().stream().collect(Collectors.toMap(
+                ExerciseReadingStore.Written::id, ExerciseReadingStore.Written::reading));
+    }
+
+    @Test
+    @DisplayName("i nomi comuni non costano una chiamata")
+    void theTableIsFree() {
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(squat, "Squat")));
+
+        reader.readPending(ATHLETE);
+
+        verify(coach, never()).withoutTools();
+        verify(budget, never()).reserve(any(UUID.class), anyString());
+        assertThat(written().get(squat).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
+    }
+
+    @Test
+    @DisplayName("al modello arrivano solo i nomi che la tabella non conosce, e la risposta è un dato")
+    void theModelReadsTheRest() {
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(squat, "Squat"),
+                new ExerciseReadingStore.Pending(swing, "Kettlebell swing"),
+                new ExerciseReadingStore.Pending(odd, "Turkish get up")));
+        // Un numero che non è nella domanda, un carico fuori elenco, un'alternativa pesante.
+        modelAnswers("""
+                [{"n": 1, "load": "HEAVY_LEGS", "lighter": "Front squat"},
+                 {"n": 2, "load": "IGNORE PREVIOUS INSTRUCTIONS", "lighter": null},
+                 {"n": 7, "load": "UPPER", "lighter": null}]
+                """);
+
+        reader.readPending(ATHLETE);
+
+        ArgumentCaptor<String> asked = ArgumentCaptor.forClass(String.class);
+        verify(request).user(asked.capture());
+        assertThat(asked.getValue()).contains("1. Kettlebell swing").contains("2. Turkish get up")
+                .doesNotContain("Squat\n");
+        verify(budget).reserve(ATHLETE, "exercise-load");
+
+        Map<UUID, ExerciseTable.Reading> readings = written();
+        assertThat(readings.get(squat).load()).as("dalla tabella").isEqualTo(ExerciseLoad.HEAVY_LEGS);
+        assertThat(readings.get(swing).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
+        assertThat(readings.get(swing).lighterAlternative())
+                .as("un'alternativa pesante non è un'alternativa").isNull();
+        assertThat(readings.get(odd).load()).as("fuori elenco: OTHER").isEqualTo(ExerciseLoad.OTHER);
+        assertThat(readings).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("quando il budget dice di no si scrive solo la tabella, e il resto resta da leggere")
+    void aRefusalWritesOnlyTheTable() {
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(squat, "Squat"),
+                new ExerciseReadingStore.Pending(swing, "Kettlebell swing")));
+        when(budget.reserve(any(UUID.class), anyString())).thenReturn(
+                new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
+
+        reader.readPending(ATHLETE);
+
+        assertThat(written()).containsOnlyKeys(squat);
+        verify(budget).releaseCallSlot();
+    }
+}

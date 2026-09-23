@@ -45,13 +45,15 @@ public class WeekRearrangementService {
     private final UserService users;
     private final AthleteClock clock;
     private final PlannedSessionService planned;
+    private final HeavyLegs heavyLegs;
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
-            AthleteClock clock, PlannedSessionService planned) {
+            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs) {
         this.sessions = sessions;
         this.users = users;
         this.clock = clock;
         this.planned = planned;
+        this.heavyLegs = heavyLegs;
     }
 
     /**
@@ -130,8 +132,13 @@ public class WeekRearrangementService {
             return Proposal.refused("session_not_in_current_week");
         }
 
-        WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(thisWeek),
-                asSessions(nextWeek), habits,
+        // Quali schede caricano le gambe: la palestra il giorno prima delle ripetute costa solo se sì.
+        Map<UUID, Boolean> heavy = heavyLegs.ofPlans(userId, java.util.stream.Stream
+                .concat(thisWeek.stream(), nextWeek.stream())
+                .map(PlannedSession::getPlanId).filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+        WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(thisWeek, heavy),
+                asSessions(nextWeek, heavy), habits,
                 new WeekRearranger.Ask(today, week.sunday(), Set.copyOf(unavailable), pinned,
                         pinnedDay));
         return new Proposal(plan, habits, learned, stated.separateRunAndGym(), today, null);
@@ -144,6 +151,16 @@ public class WeekRearrangementService {
      * si ricava qui, dove la settimana c'è intera, e non riga per riga.
      */
     static List<WeekRearranger.Session> asSessions(List<PlannedSession> rows) {
+        return asSessions(rows, Map.of());
+    }
+
+    /**
+     * Le stesse righe, sapendo quali schede caricano le gambe.
+     *
+     * @param heavyLegs per id di scheda, da {@link HeavyLegs#ofPlans}; una scheda assente è «non si sa»
+     */
+    static List<WeekRearranger.Session> asSessions(List<PlannedSession> rows,
+            Map<UUID, Boolean> heavyLegs) {
         List<WeekRearranger.Session> out = new ArrayList<>();
         for (PlannedSession row : rows) {
             BigDecimal longestOther = rows.stream()
@@ -157,7 +174,8 @@ public class WeekRearrangementService {
                     WeekRearranger.kindOf(row.getSessionKind(), row.getSport(), row.getNote(),
                             row.getDistanceKm(), longestOther),
                     row.getPlannedOn(), row.getDistanceKm(),
-                    row.getStatus() == PlannedStatus.PLANNED));
+                    row.getStatus() == PlannedStatus.PLANNED,
+                    row.getPlanId() == null ? null : heavyLegs.get(row.getPlanId())));
         }
         return out;
     }

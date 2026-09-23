@@ -11,11 +11,21 @@ import java.util.UUID;
  * @param addedDuringSession true when the athlete added this exercise mid-workout rather than
  *                   inheriting it from the schedule. È come è nato e non cambia più: lo dice anche
  *                   nello storico di una seduta in cui poi l'esercizio è stato tenuto nella scheda
+ * @param leftOut    tolto per questa seduta: gambe pesanti prima di una corsa dura ({@code HeavyLegs})
+ * @param replacedFrom il nome della scheda quando qui è stato sostituito con uno più leggero, o null
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
-        List<WorkoutSetLogView> sets) {
+        List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom) {
+
+    /** Un esercizio come si fa di solito: non tolto, non sostituito. */
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+            boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg,
+            boolean coachRaisePending, List<WorkoutSetLogView> sets) {
+        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg,
+                coachRaisePending, sets, false, null);
+    }
 
     /** True when the coach raised this exercise's load — what draws the raise arrow. */
     public boolean coachRaised() {

@@ -69,7 +69,10 @@ public final class WeekRearranger {
     static final double RUN_AND_GYM_SOFT = 2.0;
     /** Due corse o due palestre nello stesso giorno: una delle due non serve a niente. */
     static final double SAME_DISCIPLINE_TWICE = 6.0;
-    /** Palestra il giorno prima di ripetute o lungo: le gambe arrivano stanche alla seduta che conta. */
+    /**
+     * Palestra il giorno prima di ripetute o lungo: le gambe arrivano stanche alla seduta che conta.
+     * Solo quando la scheda carica le gambe, o non si sa ({@link Session#tiresTheLegs}).
+     */
     static final double GYM_BEFORE_HARD = 2.0;
     /** Un giorno che l'atleta salta spesso: ci si può mettere qualcosa, ma rischia di saltare. */
     static final double OFTEN_SKIPPED_DAY = 2.0;
@@ -172,11 +175,30 @@ public final class WeekRearranger {
     /**
      * Una seduta della settimana.
      *
-     * @param kind già risolto con {@link #kindOf}
-     * @param open ancora da fare; una seduta fatta resta dov'è e conta per i giorni vicini
+     * @param kind      già risolto con {@link #kindOf}
+     * @param open      ancora da fare; una seduta fatta resta dov'è e conta per i giorni vicini
+     * @param heavyLegs per la palestra con una scheda: se carica le gambe ({@link HeavyLegs}); null
+     *                  quando non si sa, e allora costa come se le caricasse
      */
     public record Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
-            boolean open) {
+            boolean open, Boolean heavyLegs) {
+
+        /** Senza sapere niente delle gambe: una corsa, o una palestra di cui non si sa. */
+        public Session(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km,
+                boolean open) {
+            this(id, sport, kind, day, km, open, null);
+        }
+
+        /**
+         * Se stanca le gambe per il giorno dopo.
+         *
+         * <p><i>«La palestra il giorno prima delle ripetute va bene purché sia una scheda che non
+         * prevede gambe pesanti»</i>: una scheda letta e senza gambe pesanti non costa niente il
+         * giorno prima; una che le ha, o di cui non si sa, sì.
+         */
+        boolean tiresTheLegs() {
+            return isGym() && !Boolean.FALSE.equals(heavyLegs);
+        }
 
         Weight weight() {
             return weightOf(kind, sport);
@@ -458,7 +480,7 @@ public final class WeekRearranger {
                             && next.stream().anyMatch(Session::isHard)) {
                         cost += HARD_BACK_TO_BACK;
                     }
-                    if (today.stream().anyMatch(Session::isGym)
+                    if (today.stream().anyMatch(Session::tiresTheLegs)
                             && next.stream().anyMatch(s -> s.weight() == Weight.HARD)) {
                         cost += GYM_BEFORE_HARD;
                     }

@@ -1,0 +1,166 @@
+package app.hybrx.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.dto.SetupBanner;
+import app.hybrx.dto.WorkoutExerciseLogView;
+import app.hybrx.dto.WorkoutSessionView;
+import app.hybrx.dto.WorkoutSetLogView;
+import app.hybrx.service.WorkoutSessionService.HeavyLegsBrief;
+
+/**
+ * Il riquadro delle gambe pesanti si rende, per intero, in cima alla seduta; e l'avviso della home
+ * si rende con i suoi argomenti.
+ *
+ * <p>Renderizzato e non letto: il riquadro chiama un frammento con parametri, e un frammento con
+ * parametri nel posto sbagliato tronca la pagina a metà con uno stato 200 (CLAUDE.md). Quindi la
+ * prova guarda anche che quello che viene <b>dopo</b> il riquadro ci sia.
+ */
+class TheHeavyLegsCardRendersTest {
+
+    private static final UUID SQUAT = UUID.randomUUID();
+    private static final UUID STACCO = UUID.randomUUID();
+    private static final UUID PRESSA = UUID.randomUUID();
+
+    @Test
+    @DisplayName("in cima alla seduta, con un comando per esercizio, e la pagina arriva in fondo")
+    void theCardSitsOnTopAndThePageFinishes() {
+        String html = tracker(Locale.ITALIAN);
+
+        int card = html.indexOf("id=\"heavy-legs\"");
+        assertThat(card).as("il riquadro c'è").isPositive();
+        assertThat(card).as("prima del primo esercizio")
+                .isLessThan(html.indexOf("class=\"card session-exercise"));
+        assertThat(html).as("la pagina non si è fermata a metà").contains("data-add-exercise-cards");
+
+        String brief = html.substring(card, html.indexOf("</section>", card));
+        assertThat(brief).contains("Domani hai le ripetute")
+                .contains("Fai Goblet squat").contains("Togli per oggi")
+                .contains("Non carica le gambe")
+                .contains("Rimetti")
+                .contains("Al posto di Leg press").contains("Torna a Leg press")
+                .contains("value=\"LIGHTEN\"").contains("/exercises/" + SQUAT + "/legs");
+        assertThat(brief.split("<form", -1).length).as("moduli fratelli, chiusi uno per uno")
+                .isEqualTo(brief.split("</form>", -1).length);
+    }
+
+    @Test
+    @DisplayName("l'esercizio tolto resta nella seduta, con il segno e senza serie da spuntare")
+    void theLeftOutCardHasNoSets() {
+        String html = tracker(Locale.ITALIAN);
+        int start = html.indexOf("id=\"session-exercise-" + STACCO + "\"");
+        String card = html.substring(start, html.indexOf("</details>", start));
+
+        assertThat(card).contains("Tolto per oggi").doesNotContain("session-exercise-form")
+                .as("un segno solo: due escono dalla carta a 390").doesNotContain("badge-deviated");
+        int replaced = html.indexOf("id=\"session-exercise-" + PRESSA + "\"");
+        assertThat(html.substring(replaced, html.indexOf("</summary>", replaced)))
+                .contains("Al posto di Leg press").doesNotContain("badge-deviated");
+        assertThat(html.substring(html.lastIndexOf("<details", start), start))
+                .contains("is-left-out");
+    }
+
+    @Test
+    @DisplayName("l'avviso della home si rende con la scheda e i nomi, in tutte e due le lingue")
+    void theBannerCarriesItsArguments() {
+        SetupBanner banner = new SetupBanner("dashboard.heavyLegs.tomorrow.quality",
+                "dashboard.heavyLegs.action", "/plans/x", List.of("Gambe A", "Squat, Stacco"));
+
+        assertThat(banners(Locale.ITALIAN, banner))
+                .contains("Domani hai le ripetute e la scheda di oggi, «Gambe A», carica le gambe: Squat, Stacco.")
+                .contains("Apri la scheda");
+        assertThat(banners(Locale.ENGLISH, banner))
+                .as("l'apostrofo di today's sopravvive a MessageFormat")
+                .contains("today&#39;s plan").contains("Squat, Stacco");
+        assertThat(banners(Locale.ITALIAN, new SetupBanner("dashboard.weightReminder",
+                "dashboard.weightReminder.action", "/weight")))
+                .as("e quelli senza argomenti restano come erano")
+                .contains("Oggi è uno dei giorni scelti per registrare il peso.");
+    }
+
+    // ---------- rendering ----------
+
+    private static SpringTemplateEngine engine() {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+        return engine;
+    }
+
+    private static WebContext context(Locale locale) {
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication.buildApplication(servletContext)
+                .buildExchange(new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+        WebContext context = new WebContext(exchange, locale);
+        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+        return context;
+    }
+
+    private static WorkoutExerciseLogView exercise(UUID id, String name, boolean leftOut,
+            String replacedFrom) {
+        WorkoutSetLogView set = new WorkoutSetLogView(UUID.randomUUID(), (short) 1,
+                "5", new java.math.BigDecimal("100"), (short) 120, "5", null, (short) 120, false);
+        return new WorkoutExerciseLogView(id, name, null, null, false, null, false, List.of(set),
+                leftOut, replacedFrom);
+    }
+
+    private static String tracker(Locale locale) {
+        WebContext context = context(locale);
+        context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), UUID.randomUUID(),
+                "Gambe A", Instant.parse("2026-09-22T17:00:00Z"), null, null, null, false, List.of(
+                        exercise(SQUAT, "Squat", false, null),
+                        exercise(STACCO, "Stacco", true, null),
+                        exercise(PRESSA, "Leg extension", false, "Leg press"))));
+        context.setVariable("heavyLegs", new HeavyLegsBrief("tomorrow.quality", List.of(
+                new HeavyLegsBrief.Row(SQUAT, "Squat", "Goblet squat", false, null),
+                new HeavyLegsBrief.Row(STACCO, "Stacco", "Glute bridge", true, null),
+                new HeavyLegsBrief.Row(PRESSA, "Leg extension", "Leg extension", false, "Leg press"))));
+        return ((TemplateEngine) engine()).process("fragments/workout-tracker", Set.of("tracker"),
+                context);
+    }
+
+    private static String banners(Locale locale, SetupBanner banner) {
+        WebContext context = context(locale);
+        context.setVariable("setupBanners", List.of(banner));
+        return ((TemplateEngine) engine()).process("layout", Set.of("div.setup-banners"), context);
+    }
+}

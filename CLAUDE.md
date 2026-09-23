@@ -244,6 +244,15 @@ non è mai una proposta in attesa** (ha colonne sue sulla conversazione), perch�
 a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è un costo in
 `WeekRearranger` con il perché accanto, non una frase nel prompt.
 
+**Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
+scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo
+quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pubblica
+`PlanExercisesWritten` (`EveryExerciseWriteIsReadTest`). E un esercizio sostituito per la seduta con
+un'alternativa più leggera tiene il `planExerciseId` ma **non conta per la scheda**: né il
+write-back, né la progressione, né il grafico del carico
+(`WorkoutExerciseLog.countsForThePlan`, `replaced_from IS NULL`). Una query nuova sui pesi per voce
+di scheda che se lo dimentica riscrive sedici chili di goblet squat su «Squat».
+
 **Un campo di testo ha un limite, uno solo, in `TextLimits`.** La pagina lo legge con
 `th:maxlength="${T(app.hybrx.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
 controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero

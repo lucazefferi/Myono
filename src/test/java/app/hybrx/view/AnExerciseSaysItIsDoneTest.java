@@ -70,8 +70,10 @@ class AnExerciseSaysItIsDoneTest {
         // chiusa, e il filo sta sul bordo della carta.
         int carta = markup.indexOf("<details class=\"card session-exercise\"");
         assertThat(carta).as("la carta dell'esercizio c'e'").isGreaterThan(0);
+        // La proprieta', non l'espressione intera: la stessa th:classappend porta anche
+        // is-left-out (gambe pesanti), e un attributo confrontato intero si rompe alla seconda classe.
         assertThat(markup.substring(carta, markup.indexOf('>', carta)))
-                .contains("th:classappend=\"${exercise.allSetsDone()} ? 'is-done' : ''\"");
+                .containsPattern("th:classappend=\"[^\"]*exercise\\.allSetsDone\\(\\)\\}? \\? 'is-done'");
 
         // Un tono piu' basso non si sente: la parola resta, invisibile, accanto al nome.
         // Ancorata alla TESTATA DELLA CARTA: exerciseName() compare anche nel riepilogo della

@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionSummary;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
+import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.TrainingPlan;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
@@ -131,6 +133,8 @@ public class WorkoutSessionService {
      * {@link LoadProgression#tooTiredToProgress}.
      */
     private final DailyCheckInService checkIns;
+    private final HeavyLegs heavyLegs;
+    private final ApplicationEventPublisher events;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -142,7 +146,9 @@ public class WorkoutSessionService {
             TransactionTemplate transactions,
             LoadProgression progression,
             SelfReportNotes selfReports,
-            DailyCheckInService checkIns) {
+            DailyCheckInService checkIns,
+            HeavyLegs heavyLegs,
+            ApplicationEventPublisher events) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -153,6 +159,8 @@ public class WorkoutSessionService {
         this.progression = progression;
         this.selfReports = selfReports;
         this.checkIns = checkIns;
+        this.heavyLegs = heavyLegs;
+        this.events = events;
     }
 
     /**
@@ -827,7 +835,9 @@ public class WorkoutSessionService {
         plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
             boolean changed = false;
             for (WorkoutExerciseLog exercise : session.getExercises()) {
-                if (exercise.getPlanExerciseId() == null) {
+                // Un esercizio sostituito per oggi non riscrive la voce: i suoi pesi sono di un
+                // altro esercizio.
+                if (!exercise.countsForThePlan()) {
                     continue;
                 }
                 var planExercise = plan.exercise(exercise.getPlanExerciseId());
@@ -914,7 +924,7 @@ public class WorkoutSessionService {
     private static Map<UUID, LoadProgression.Run> comeEAndata(WorkoutSession session) {
         Map<UUID, LoadProgression.Run> runs = new java.util.HashMap<>();
         for (WorkoutExerciseLog exercise : session.getExercises()) {
-            if (exercise.getPlanExerciseId() == null) {
+            if (!exercise.countsForThePlan()) {
                 continue;
             }
             BigDecimal done = heaviest(exercise, true);
@@ -991,6 +1001,109 @@ public class WorkoutSessionService {
                 .orElse(null);
     }
 
+    // ---------- gambe pesanti prima di una corsa dura ----------
+
+    /**
+     * Il riquadro in cima alla seduta: gli esercizi di gambe pesanti, con cosa si può fare di
+     * ciascuno oggi. Vuoto quando non c'è niente da dire.
+     *
+     * <p>Le righe sono gli esercizi pesanti della scheda <b>e</b> quelli già tolti o sostituiti: un
+     * esercizio tolto per le ripetute di domani deve restare rimettibile anche se nel frattempo le
+     * ripetute sono state spostate e l'avviso non c'è più.
+     */
+    @Transactional(readOnly = true)
+    public Optional<HeavyLegsBrief> heavyLegsBrief(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished() && session.getPlanId() != null)
+                .flatMap(session -> {
+                    Optional<HeavyLegs.Warning> warning =
+                            heavyLegs.forSession(userId, session.getPlanId(), clock.today(userId));
+                    Map<UUID, String> lighter = new java.util.HashMap<>();
+                    warning.ifPresent(w -> w.heavy().forEach(h ->
+                            lighter.put(h.planExerciseId(), h.lighter())));
+                    List<HeavyLegsBrief.Row> rows = session.getExercises().stream()
+                            .filter(e -> e.getPlanExerciseId() != null
+                                    && (lighter.containsKey(e.getPlanExerciseId())
+                                            || e.isLeftOut() || e.getReplacedFrom() != null))
+                            .map(e -> new HeavyLegsBrief.Row(e.getId(), e.getExerciseName(),
+                                    lighter.get(e.getPlanExerciseId()), e.isLeftOut(),
+                                    e.getReplacedFrom()))
+                            .toList();
+                    return rows.isEmpty() ? Optional.empty()
+                            : Optional.of(new HeavyLegsBrief(
+                                    warning.map(HeavyLegs.Warning::keySuffix).orElse(null), rows));
+                });
+    }
+
+    /**
+     * Cosa fare di un esercizio di gambe pesanti in questa seduta.
+     *
+     * <p><b>Solo per questa seduta</b>: <i>«proporre di eliminare esercizi di gambe pesanti da quella
+     * scheda solo per quella seduta»</i>. La scheda non cambia, tranne che con {@code NOT_HEAVY},
+     * che è l'atleta che corregge la lettura - e quella vale per la scheda, perché è un fatto
+     * sull'esercizio e non sulla giornata.
+     *
+     * <p>L'alternativa la prende il server dalla scheda, non dal modulo: un nome arrivato dal
+     * browser sarebbe un nome qualunque scritto nello storico.
+     */
+    public enum HeavyLegsAction { LEAVE_OUT, PUT_BACK, LIGHTEN, UNDO_LIGHTEN, NOT_HEAVY }
+
+    @Transactional
+    public void heavyLegs(UUID userId, UUID sessionId, UUID exerciseLogId, HeavyLegsAction action) {
+        if (action == null) {
+            return;
+        }
+        sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished() && session.getPlanId() != null)
+                .ifPresent(session -> session.getExercises().stream()
+                        .filter(e -> e.getId().equals(exerciseLogId) && e.getPlanExerciseId() != null)
+                        .findFirst()
+                        .ifPresent(exercise -> {
+                            switch (action) {
+                                case LEAVE_OUT -> {
+                                    exercise.undoReplace();
+                                    exercise.leaveOut();
+                                }
+                                case PUT_BACK -> exercise.putBack();
+                                case UNDO_LIGHTEN -> exercise.undoReplace();
+                                case LIGHTEN -> planExercise(userId, session, exercise)
+                                        .map(app.hybrx.model.TrainingPlanExercise::getLighterAlternative)
+                                        .ifPresent(exercise::replaceWith);
+                                case NOT_HEAVY -> {
+                                    planExercise(userId, session, exercise)
+                                            .ifPresent(app.hybrx.model.TrainingPlanExercise::notHeavyLegs);
+                                    // Se non carica le gambe, non c'era motivo di toglierlo.
+                                    exercise.undoReplace();
+                                    exercise.putBack();
+                                }
+                            }
+                        }));
+    }
+
+    private Optional<app.hybrx.model.TrainingPlanExercise> planExercise(UUID userId,
+            WorkoutSession session, WorkoutExerciseLog exercise) {
+        return plans.findByIdAndUserId(session.getPlanId(), userId)
+                .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()));
+    }
+
+    /**
+     * Il riquadro delle gambe pesanti.
+     *
+     * @param keySuffix {@code tomorrow.quality} e simili, o null quando la corsa non c'è più ma
+     *                  qualcosa resta tolto o sostituito
+     */
+    public record HeavyLegsBrief(String keySuffix, List<Row> rows) {
+
+        /** Un esercizio: com'è adesso, e l'alternativa della scheda quando ce n'è una. */
+        public record Row(UUID exerciseLogId, String name, String lighter, boolean leftOut,
+                String replacedFrom) {
+
+            public boolean replaced() {
+                return replacedFrom != null;
+            }
+        }
+    }
+
     /**
      * The athlete keeps the coach's heavier load for one exercise. The badge stays; the prompt goes.
      */
@@ -1040,6 +1153,13 @@ public class WorkoutSessionService {
                 .filter(session -> session.getPlanId() != null)
                 .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId)
                         .map(plan -> adopt(session, plan, exerciseLogIds)))
+                .map(added -> {
+                    // Un esercizio nuovo nella scheda, con il nome che aveva in palestra: da leggere.
+                    if (added > 0) {
+                        events.publishEvent(new PlanExercisesWritten(userId));
+                    }
+                    return added;
+                })
                 .orElse(0);
     }
 
@@ -1125,12 +1245,23 @@ public class WorkoutSessionService {
         return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
                 exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
                 exercise.getCoachRaiseStepKg(), exercise.isRaisePending(),
-                exercise.getSets().stream().map(WorkoutSessionService::toView).toList());
+                exercise.getSets().stream()
+                        .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),
+                exercise.isLeftOut(), exercise.getReplacedFrom());
     }
 
-    private static WorkoutSetLogView toView(WorkoutSetLog set) {
+    /**
+     * Una serie per il tracker.
+     *
+     * @param replaced l'esercizio è stato sostituito per oggi: il peso previsto era dell'esercizio
+     *                 della scheda, e sopra al campo dell'alternativa si leggeva «100» di squat - con
+     *                 il segno «modificato rispetto al piano» acceso per un piano che non è suo.
+     *                 Ripetizioni e recuperi restano, sono il ritmo della seduta.
+     */
+    private static WorkoutSetLogView toView(WorkoutSetLog set, boolean replaced) {
         return new WorkoutSetLogView(set.getId(), set.getPosition(),
-                set.getPlannedReps(), set.getPlannedWeightKg(), set.getPlannedRestSeconds(),
+                set.getPlannedReps(), replaced ? null : set.getPlannedWeightKg(),
+                set.getPlannedRestSeconds(),
                 set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted());
     }
 }

@@ -94,6 +94,7 @@ public class DashboardController {
     private final app.hybrx.service.RacesWaitingForAResult racesWaiting;
     private final AthleteEventService athleteEvents;
     private final MacroCycleService cycles;
+    private final app.hybrx.service.HeavyLegs heavyLegs;
 
     /**
      * How recent a note has to be for the dashboard to call it new.
@@ -127,7 +128,8 @@ public class DashboardController {
             CurrentAthlete athlete,
             app.hybrx.service.RacesWaitingForAResult racesWaiting,
             AthleteEventService athleteEvents,
-            MacroCycleService cycles) {
+            MacroCycleService cycles,
+            app.hybrx.service.HeavyLegs heavyLegs) {
         this.dashboard = dashboard;
         this.memory = memory;
         this.cardModel = cardModel;
@@ -151,6 +153,7 @@ public class DashboardController {
         this.athlete = athlete;
         this.racesWaiting = racesWaiting;
         this.athleteEvents = athleteEvents;
+        this.heavyLegs = heavyLegs;
     }
 
     /**
@@ -338,6 +341,9 @@ public class DashboardController {
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
         // The service decides; gatherBanners draws what it is given.
         model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
+        // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
+        model.addAttribute("heavyLegsToday",
+                heavyLegs.forToday(user.id(), athlete.now().today()).orElse(null));
 
         model.addAttribute("lastSession", last);
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
@@ -559,6 +565,13 @@ public class DashboardController {
                 && wrapUp != PlannedSessionService.WeekWrapUp.NONE) {
             banners.add(new SetupBanner("dashboard.weekWrap." + wrapUp.name(),
                     "dashboard.weekWrap.action", "/planned"));
+        }
+        // «Il coach deve avvisare in home»: la scheda di oggi carica le gambe e la corsa dura è domani
+        // o oggi. Porta alla scheda, dove «Esegui» apre la seduta con il riquadro delle proposte.
+        if (model.getAttribute("heavyLegsToday") instanceof app.hybrx.service.HeavyLegs.Warning legs) {
+            banners.add(new SetupBanner("dashboard.heavyLegs." + legs.keySuffix(),
+                    "dashboard.heavyLegs.action", "/plans/" + legs.planId(),
+                    List.of(legs.planName(), legs.names())));
         }
         model.addAttribute("setupBanners", List.copyOf(banners));
     }

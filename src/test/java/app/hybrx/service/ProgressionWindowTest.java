@@ -67,7 +67,9 @@ class ProgressionWindowTest {
         service = new WorkoutSessionService(sessions, plans, ids, coach,
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), mock(SelfReportNotes.class),
-                mock(DailyCheckInService.class));
+                mock(DailyCheckInService.class),
+                mock(HeavyLegs.class),
+                mock(org.springframework.context.ApplicationEventPublisher.class));
 
         WorkoutSession session = new WorkoutSession(sessionId, athlete, planId, "Push Day");
         session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana")

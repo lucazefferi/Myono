@@ -665,6 +665,13 @@ informativo senza vendor lock-in.
 > palestra separate, giorni in cui non si allena mai) e, se non le ha scelte, le ricava lo storico
 > (`WeekHabits`). Ogni seduta porta il suo tipo (`planned_sessions.session_kind`, V106) quando la
 > scrive il programma; per le altre si ricava in lettura.
+> **[v3.22] (2026-09-23)** **La palestra il giorno prima delle ripetute costa solo se carica le
+> gambe.** Ogni esercizio di una scheda sa cosa carica (`training_plan_exercises.muscle_load`, V107),
+> letto una volta dal nome - una tabella in Java per i nomi comuni, il modello per gli altri - e
+> riletto solo quando il nome cambia. Con gambe pesanti oggi e una corsa dura oggi o domani (ripetute,
+> lungo, corsa compromessa) la home avvisa, e la seduta si apre con un riquadro che propone di
+> togliere per oggi o di sostituire con un'alternativa più leggera; vale per quella seduta e la
+> scheda non cambia (`workout_exercise_notes.left_out`, `replaced_from`).
 - **[v1.1] Ordine della pagina:** la settimana proposta, poi la settimana in corso, poi il
   calendario e il modulo manuale. La proposta è l'unica cosa della pagina che chiede una decisione, e
   stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava

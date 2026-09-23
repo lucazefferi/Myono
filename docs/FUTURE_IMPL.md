@@ -141,10 +141,16 @@ cui è partita tutta la richiesta.
 > una conferma sola e si può tornare indietro (DECISIONS 23/09 (5)). **Resta quello che questa
 > sezione chiede davvero:** le reazioni *diverse per gara* - il lungo di maratona spezzato in due
 > sedute medie, la palestra saltata che in Hyrox toglie volume di corsa. Il posto dove vanno è
-> `WeekRearranger`, come trasformazioni oltre che come costi. E tre cose più piccole: la palestra il
-> giorno prima delle ripetute costa uguale che sia gambe o spalle (il tipo di scheda non si legge
-> ancora); la stessa riorganizzazione dalla pagina della settimana, senza passare dalla chat; e il
-> costo di far saltare una seduta che non guarda quante ne restano di quella disciplina.
+> `WeekRearranger`, come trasformazioni oltre che come costi. E due cose più piccole: la stessa
+> riorganizzazione dalla pagina della settimana, senza passare dalla chat; e il costo di far saltare
+> una seduta che non guarda quante ne restano di quella disciplina.
+>
+> **[23/09, sera] Il tipo di scheda si legge.** Ogni esercizio sa cosa carica (V107, DECISIONS
+> 23/09 (8)) e la palestra il giorno prima delle ripetute costa solo se carica le gambe. Resta, da
+> questo lotto: **la correzione «non carica le gambe» esiste solo nel riquadro della seduta** - dalla
+> pagina della scheda non si vede cosa è stato letto e non si corregge. Il posto è la carta
+> dell'esercizio nel costruttore, con lo stesso comando. Se non si fa, un nome letto male si
+> corregge solo il giorno in cui fa scattare l'avviso.
 
 ### 3.4 Il *pace drop* dal file `.FIT`
 
@@ -837,7 +843,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**SR**~~ | ~~«Storico e record»~~ | fatta il 22/09, fuori dalla numerazione perché chiesta dopo: gruppo nel cassetto, gare e test conclusi, record (calcolati + a mano), infortuni | S2 | **fatta** |
 | **S3** | Il piano, senza modello *(la prossima)* | distribuzione dei giorni · ordine variabile o costante · check-up (vista + grafici) | — | da fare |
 | **S4** | La seduta strutturata (§3.1) | blocchi impilabili: il collo di bottiglia | — | da fare |
-| **S5** | Il coach | legge gli esercizi della scheda · rimescolamento adattivo (§3.3): **il motore c'è dal 23/09**, resta la tabella per gara | S3, S4 | in parte |
+| **S5** | Il coach | legge gli esercizi della scheda (**il carico di ogni esercizio sì, dal 23/09**) · rimescolamento adattivo (§3.3): **il motore c'è dal 23/09**, resta la tabella per gara | S3, S4 | in parte |
 | **S6** | Due anelli, non tre | condizione · prestazione (solo livello) · aderenza dentro alla tile che esiste | S1, S2 | da fare |
 | **S7** | Contatori beta | aggregati pseudonimi + voce nell'informativa | — | da fare |
 | **§7** | La seduta cronometrata | stima (intervallo) · confronto scomposto · riapertura. **Il timer del recupero è fatto** | — | da fare |

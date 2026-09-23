@@ -25,6 +25,7 @@ import app.hybrx.dto.SetupBanner;
 import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.Role;
+import app.hybrx.model.SessionKind;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
@@ -35,6 +36,7 @@ import app.hybrx.service.DashboardService;
 import app.hybrx.service.HealthConsentService;
 import app.hybrx.service.HealthSleepService;
 import app.hybrx.service.HealthStepsService;
+import app.hybrx.service.HeavyLegs;
 import app.hybrx.service.LastSessionsService;
 import app.hybrx.service.MacroCycleService;
 import app.hybrx.service.MemoryService;
@@ -75,6 +77,7 @@ class TheHomeBannersAreLitTest {
     private final WeightLogService weights = mock(WeightLogService.class);
     private final UserService users = mock(UserService.class);
     private final DailyEnergyService dailyEnergy = mock(DailyEnergyService.class);
+    private final HeavyLegs heavyLegs = mock(HeavyLegs.class);
 
     private DashboardController controller;
 
@@ -101,7 +104,7 @@ class TheHomeBannersAreLitTest {
                 mock(TrainingPlanService.class), mock(WorkoutSessionService.class),
                 new StravaProperties(null, null, null, null, null), mock(StravaSubscription.class),
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
-                mock(AthleteEventService.class), mock(MacroCycleService.class));
+                mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs);
     }
 
     @Test
@@ -135,6 +138,22 @@ class TheHomeBannersAreLitTest {
 
         assertThat(bannersOnTheHome()).extracting(SetupBanner::messageKey)
                 .containsExactly("dashboard.weekWrap.ENDS_TONIGHT");
+    }
+
+    @Test
+    @DisplayName("gambe pesanti oggi e ripetute domani: la home avvisa, con la scheda e gli esercizi")
+    void heavyLegsBeforeTheIntervals() {
+        UUID plan = UUID.randomUUID();
+        when(heavyLegs.forToday(ATHLETE, SUNDAY)).thenReturn(java.util.Optional.of(
+                new HeavyLegs.Warning(plan, "Gambe A", SessionKind.QUALITY, false, List.of(
+                        new HeavyLegs.Exercise(UUID.randomUUID(), "Squat", "Goblet squat"),
+                        new HeavyLegs.Exercise(UUID.randomUUID(), "Stacco", "Glute bridge")))));
+
+        List<SetupBanner> banners = bannersOnTheHome();
+        assertThat(banners).extracting(SetupBanner::messageKey)
+                .containsExactly("dashboard.heavyLegs.tomorrow.quality");
+        assertThat(banners.get(0).href()).isEqualTo("/plans/" + plan);
+        assertThat(banners.get(0).args()).containsExactly("Gambe A", "Squat, Stacco");
     }
 
     @SuppressWarnings("unchecked")

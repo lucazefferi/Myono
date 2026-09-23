@@ -16653,3 +16653,73 @@ usate? Mi sembra di no»*. Due difetti diversi.
 - **Un tetto a 60**, con una riga che conta quelle oltre: il conto lo paga il prompt a ogni chiamata.
 - «Oggi ho mal di gamba» non scade da solo: fra una settimana è falso, e lo gestisce l'invecchiamento
   che c'è già (il coach chiede). Una scadenza automatica è da decidere a parte.
+
+## 2026-09-23 (8) — Gambe pesanti prima delle ripetute: ogni esercizio letto una volta, e l'avviso
+
+**Cosa è stato chiesto.** *«La palestra il giorno prima delle ripetute va bene purché sia una scheda
+che non prevede gambe pesanti; nel caso il coach deve avvisare in home e mostrare un messaggio a
+inizio scheda quando si esegue una scheda, proporre di eliminare esercizi di gambe pesanti da quella
+scheda solo per quella seduta e proporre nel caso delle alternative più leggere.»* Poi: *«il coach
+ha le capacità di leggere il nome dell'esercizio e capire che gruppo muscolare tocca, tramite AI»*, e
+*«ogni nuovo inserimento di un esercizio in una scheda viene letto, interpretato e salvato per il
+futuro. Se cambia un esercizio si deve rileggere e salvare solo quell'esercizio, non tutta la
+scheda»*.
+
+**Cosa non andava.** Il pianificatore della settimana (`WeekRearranger`, voce (6)) trattava **ogni**
+palestra come gambe pesanti: `GYM_BEFORE_HARD` costava anche per una scheda di panca e trazioni, e
+spingeva lontano dalle ripetute una seduta che lì stava benissimo. Nessuna parte dell'applicazione
+sapeva cosa carica un esercizio: il nome è testo libero.
+
+**Cosa fa adesso.**
+
+- **Ogni esercizio sa cosa carica** (V107: `muscle_load`, `read_name`, `lighter_alternative`,
+  `load_set_by_athlete`). `read_name` è il nome per cui è stato letto: un esercizio con `read_name =
+  name` è letto e si salta, qualunque cosa sia cambiata nelle serie o nel resto della scheda. È
+  quello che fa rileggere **solo l'esercizio cambiato**, e non chi ha scritto cosa: una scheda
+  salvata venti volte costa zero chiamate.
+- **Prima una tabella, poi il modello** (`ExerciseTable`, `ExerciseReader`). I nomi comuni - squat,
+  stacchi, affondi, panca, trazioni, in italiano e in inglese - li legge Java gratis; al modello
+  arrivano gli altri, tutti insieme, in una chiamata attraverso `AiBudgetGuard` (`exercise-load`).
+  La risposta è un dato: un carico fuori dall'elenco chiuso diventa OTHER, un numero che non era
+  nella domanda si scarta, un'alternativa che è a sua volta gambe pesanti si toglie.
+- **Quando si legge.** Dopo ogni scrittura che può aggiungere o rinominare un esercizio - le cinque
+  strade di `TrainingPlanService` e l'esercizio tenuto a fine seduta - con un evento ascoltato a
+  transazione chiusa, su un altro thread. E dalle pagine che guardano le gambe (home, seduta),
+  quando trovano un esercizio non letto: così si leggono le schede scritte prima di V107, senza un
+  lavoro a parte, e non più di una volta ogni mezz'ora per atleta.
+- **L'avviso in home** (`HeavyLegs.forToday`): oggi in calendario una scheda con gambe pesanti, e
+  oggi o domani una corsa dura ancora da fare. Porta alla scheda.
+- **A inizio seduta** un riquadro con gli esercizi di gambe pesanti e, per ciascuno: *togli per
+  oggi*, *fai {alternativa}*, *rimetti* / *torna a {esercizio}*, e *non carica le gambe*, che è
+  l'atleta che corregge la lettura e vale per la scheda (una rilettura non la sovrascrive, un nome
+  nuovo sì). L'alternativa la legge il server dalla scheda, non il modulo.
+- **Solo per quella seduta, davvero.** Un esercizio sostituito non riscrive la voce della scheda a
+  fine seduta, non entra nella progressione dei carichi e non entra nel grafico del carico
+  (`WorkoutExerciseLog.countsForThePlan`, `replaced_from IS NULL` nelle due query): sedici chili di
+  goblet squat riscritti su «Squat» avrebbero dimezzato la scheda. Un esercizio tolto resta nella
+  seduta, spento e senza serie, e il coach della palestra legge che è stato tolto di proposito.
+- **Il pianificatore** fa pagare `GYM_BEFORE_HARD` solo alla palestra che carica le gambe, o di cui
+  non si sa (`Session.tiresTheLegs`): una scheda di busto può stare il giorno prima delle ripetute.
+
+Le prove: `ExerciseTableTest`, `OnlyTheChangedExerciseIsReadTest`, `EveryExerciseWriteIsReadTest`,
+`HeavyLegsBeforeAHardRunTest`, `ALighterExerciseForTodayTest`, `TheHeavyLegsCardRendersTest`,
+`TheHomeBannersAreLitTest.heavyLegsBeforeTheIntervals`, e `TheExercisesToReadIT` per le query nuove
+contro PostgreSQL. Viste fallire togliendo il filtro sul write-back, la condizione del pianificatore
+e l'avviso in home.
+
+**Deliberatamente non fatto, e perché.**
+- **«Duro» è quello del pianificatore**: ripetute, lungo, corsa compromessa, non solo le ripetute.
+  Il lungo il giorno dopo gli squat pesanti è lo stesso problema; se non lo si vuole è una riga in
+  `HeavyLegs.hardKind`.
+- **Anche nello stesso giorno**: la domanda era rimasta aperta, e il default è sì - uno squat
+  pesante la mattina delle ripetute della sera è il caso peggiore, non uno più leggero. Il testo dice
+  «oggi hai anche le ripetute».
+- **Un esercizio non letto non fa scattare l'avviso** - avvisare su un nome che nessuno ha letto è
+  inventare - ma per il pianificatore resta «non si sa», che costa come prima.
+- **L'avviso in home guarda il calendario**, cioè una seduta di palestra con la scheda attaccata. Una
+  scheda eseguita senza essere in calendario riceve il riquadro a inizio seduta e non l'avviso prima.
+- **La correzione «non carica le gambe» esiste solo dentro la seduta.** Correggere la lettura dalla
+  pagina della scheda, o vederla, è un pezzo in più, scritto in `docs/FUTURE_IMPL.md`.
+- **La scheda scritta da Hybrx non porta la lettura con sé**: la si legge dopo il salvataggio come
+  ogni altra. Chiedere al modello il carico mentre scrive la scheda risparmierebbe una chiamata, e
+  non vale un secondo formato di risposta da tenere in passo.

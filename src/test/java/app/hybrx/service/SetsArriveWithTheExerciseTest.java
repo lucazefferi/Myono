@@ -44,7 +44,8 @@ class SetsArriveWithTheExerciseTest {
     @BeforeEach
     void setUp() {
         plans = Mockito.mock(TrainingPlanRepository.class);
-        service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod());
+        service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
+                org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class));
         plan = new TrainingPlan(PLAN, ATHLETE, "Push Day");
         // Solo questa coppia risponde: la proprieta' sta dentro alla query, quindi la scheda di un
         // altro atleta non e' semplicemente trovata e il metodo non scrive niente.

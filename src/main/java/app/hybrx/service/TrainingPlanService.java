@@ -8,6 +8,7 @@ import app.hybrx.dto.PlanSetView;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.TrainingPlan;
 import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.repository.TrainingPlanRepository;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,11 +64,26 @@ public class TrainingPlanService {
     private final TrainingPlanRepository plans;
     private final IdGenerator ids;
     private final RestPeriod rest;
+    private final ApplicationEventPublisher events;
 
-    public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest) {
+    public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest,
+            ApplicationEventPublisher events) {
         this.plans = plans;
         this.ids = ids;
         this.rest = rest;
+        this.events = events;
+    }
+
+    /**
+     * Dice che un esercizio può essere nuovo o rinominato, e va letto ({@link ExerciseReader}).
+     *
+     * <p>Da ogni scrittura che aggiunge o rinomina un esercizio: <i>«ogni nuovo inserimento viene
+     * letto, interpretato e salvato per il futuro»</i>. Quali rileggere non lo dice l'evento - lo
+     * dice la colonna {@code read_name} - quindi mandarlo una volta di troppo costa una query e
+     * nessuna chiamata. {@code EveryExerciseWriteIsReadTest} tiene l'elenco.
+     */
+    private void exercisesWritten(UUID userId) {
+        events.publishEvent(new PlanExercisesWritten(userId));
     }
 
     /**
@@ -195,6 +212,7 @@ public class TrainingPlanService {
             return Optional.empty();
         }
         plans.save(plan);
+        exercisesWritten(userId);
         return Optional.of(plan.getId());
     }
 
@@ -250,6 +268,7 @@ public class TrainingPlanService {
             created.add(plan);
         }
         plans.saveAll(created);
+        exercisesWritten(userId);
         log.info("Stored {} confirmed coach gym plans with {} exercises for user {}",
                 created.size(), exerciseCount, userId);
         return Optional.of(new CoachPlansWritten(created.size(), exerciseCount));
@@ -448,6 +467,7 @@ public class TrainingPlanService {
             } else {
                 mergeFields(plan, form);
             }
+            exercisesWritten(userId);
             log.info("Plan {} saved for user {}: {} exercises{}", planId, userId,
                     form.getExercises() == null ? 0 : form.getExercises().size(),
                     form.isSnapshot() ? " (snapshot)" : "");
@@ -653,6 +673,7 @@ public class TrainingPlanService {
         }
 
         plans.save(plan);
+        exercisesWritten(userId);
         log.info("Imported {} exercises into new plan {} for user {}",
                 addedExercises, plan.getId(), userId);
         return Optional.of(plan.getId());
@@ -687,6 +708,7 @@ public class TrainingPlanService {
                             rest.fillIfMissing(reps, set.restSeconds()));
                 }
             }
+            exercisesWritten(userId);
             log.info("Scan added {} exercises to plan {} for user {}", scanned.size(), planId, userId);
             return scanned.size();
         }).orElse(0);

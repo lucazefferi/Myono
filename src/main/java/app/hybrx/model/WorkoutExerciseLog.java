@@ -73,6 +73,19 @@ public class WorkoutExerciseLog {
     private String exerciseName;
 
     /**
+     * Tolto per questa seduta, di proposito: gambe pesanti il giorno prima di una corsa dura.
+     *
+     * <p>Non cancellato: un esercizio della scheda resta nella seduta anche quando non si fa, perché
+     * il coach legge che è stato saltato (vedi {@link #isAddedDuringSession}). Qui legge anche perché.
+     */
+    @Column(name = "left_out", nullable = false)
+    private boolean leftOut;
+
+    /** Il nome della scheda, quando in questa seduta l'esercizio è stato sostituito con uno più leggero. */
+    @Column(name = "replaced_from", length = 120)
+    private String replacedFrom;
+
+    /**
      * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
      *
      * <p>Il campo per scriverla è stato tolto dalla schermata dell'allenamento — <i>"togli la
@@ -180,6 +193,62 @@ public class WorkoutExerciseLog {
     /** Whether any set of this exercise was actually done differently from what was planned. */
     public boolean hasDeviation() {
         return sets.stream().anyMatch(WorkoutSetLog::isDeviated);
+    }
+
+    /** Tolto per oggi. Si rimette con {@link #putBack}. */
+    public void leaveOut() {
+        this.leftOut = true;
+    }
+
+    public void putBack() {
+        this.leftOut = false;
+    }
+
+    /**
+     * Lo stesso posto nella seduta, un esercizio più leggero.
+     *
+     * <p>I pesi della scheda erano per l'esercizio di prima - venti chili di squat non sono venti chili
+     * di goblet squat - quindi si svuotano; ripetizioni e recuperi restano, sono il ritmo della seduta.
+     */
+    public void replaceWith(String lighter) {
+        if (lighter == null || lighter.isBlank()) {
+            return;
+        }
+        if (replacedFrom == null) {
+            this.replacedFrom = exerciseName;
+        }
+        this.exerciseName = lighter.strip().length() > 120 ? lighter.strip().substring(0, 120)
+                : lighter.strip();
+        this.leftOut = false;
+        sets.forEach(WorkoutSetLog::forgetWeight);
+    }
+
+    /** Torna all'esercizio della scheda, con i pesi della scheda sulle serie non ancora fatte. */
+    public void undoReplace() {
+        if (replacedFrom != null) {
+            this.exerciseName = replacedFrom;
+            this.replacedFrom = null;
+            sets.forEach(WorkoutSetLog::restorePlannedWeight);
+        }
+    }
+
+    /**
+     * Se quello che si è fatto qui vale per la voce della scheda.
+     *
+     * <p>Un esercizio sostituito no: sedici chili di goblet squat riscritti sulla voce «Squat»
+     * dimezzerebbero la scheda alla seduta dopo, e il grafico del carico mostrerebbe un crollo che
+     * non c'è stato. La riga resta nella seduta, con il suo nome, e il piano non la vede.
+     */
+    public boolean countsForThePlan() {
+        return planExerciseId != null && replacedFrom == null;
+    }
+
+    public boolean isLeftOut() {
+        return leftOut;
+    }
+
+    public String getReplacedFrom() {
+        return replacedFrom;
     }
 
     /**

@@ -55,7 +55,9 @@ class RunningWorkoutTest {
                 history, mock(AthleteClock.class),
                 mock(org.springframework.transaction.support.TransactionTemplate.class),
                 mock(LoadProgression.class), mock(SelfReportNotes.class),
-                mock(DailyCheckInService.class));
+                mock(DailyCheckInService.class),
+                mock(HeavyLegs.class),
+                mock(org.springframework.context.ApplicationEventPublisher.class));
     }
 
     private static WorkoutSession startedAt(Instant when) {

@@ -92,6 +92,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.planId = :planId
               AND s.finishedAt IS NOT NULL
               AND e.planExerciseId IS NOT NULL
+              AND e.replacedFrom IS NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
             GROUP BY e.planExerciseId, s.startedAt
@@ -114,6 +115,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               JOIN e.session s
             WHERE s.userId = :userId
               AND e.planExerciseId = :planExerciseId
+              AND e.replacedFrom IS NULL
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL

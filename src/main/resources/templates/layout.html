@@ -626,7 +626,10 @@
 */-->
 <div class="setup-banners" th:if="${!#lists.isEmpty(setupBanners)}">
     <a class="setup-banner" th:each="banner : ${setupBanners}" th:href="@{${banner.href()}}">
-        <span class="setup-banner-text" th:text="#{${banner.messageKey()}}">Finish setting up.</span>
+        <!--/* msgWithParams e non #{...(...)}: gli argomenti sono gia' testo (il nome di una scheda)
+             e un #{} dentro agli argomenti di un altro #{} tronca la pagina a meta'. */-->
+        <span class="setup-banner-text"
+              th:text="${#messages.msgWithParams(banner.messageKey(), banner.args().toArray())}">Finish setting up.</span>
         <span class="setup-banner-cta" th:text="#{${banner.ctaKey()}}">Open</span>
     </a>
 </div>

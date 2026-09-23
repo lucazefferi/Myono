@@ -11,6 +11,17 @@ package app.hybrx.dto;
  * @param ctaKey     the label at the far end; per-banner, because "Open profile" on a banner that
  *                   scrolls to the Strava card would be a plain lie about where the click leads
  * @param href       where clicking it goes; the whole strip is the link
+ * @param args       gli argomenti del messaggio, già testo: il nome di una scheda, dei nomi di
+ *                   esercizio. Vuoto per gli avvisi che non ne hanno, cioè quasi tutti
  */
-public record SetupBanner(String messageKey, String ctaKey, String href) {
+public record SetupBanner(String messageKey, String ctaKey, String href, java.util.List<String> args) {
+
+    public SetupBanner {
+        args = args == null ? java.util.List.of() : java.util.List.copyOf(args);
+    }
+
+    /** Un avviso che si dice senza argomenti. */
+    public SetupBanner(String messageKey, String ctaKey, String href) {
+        this(messageKey, ctaKey, href, java.util.List.of());
+    }
 }

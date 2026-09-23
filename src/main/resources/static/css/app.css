@@ -15675,3 +15675,65 @@ button.session-share {
 /* I due gesti nella barra del salva: "segna risolto" pieno, e sotto di lui - quando c'e' qualcosa
    da disfare - il collegamento che lo riapre. */
 .injury-resolve .checkin-save-row { display: grid; gap: 6px; justify-items: center; }
+
+/*
+  ---------- gambe pesanti prima di una corsa dura (HeavyLegs) ----------
+
+  Il riquadro in cima alla seduta. Le righe sono righe di elenco dentro a una carta, quindi un filo
+  e non una faccia (la regola in CLAUDE.md): nome su una riga tagliato con i puntini, sotto la riga
+  piccola in condensato che dice com'e' adesso, e sotto i comandi. I comandi vanno a capo fra loro,
+  il nome no.
+*/
+.heavy-legs-title {
+  margin: 2px 0 6px;
+  font-size: 20px;
+}
+.heavy-legs-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.heavy-legs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.heavy-legs-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.heavy-legs-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.heavy-legs-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.heavy-legs-state {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.heavy-legs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.heavy-legs-form {
+  display: flex;
+  margin: 0;
+}
+/* Tolto per oggi: la carta resta, spenta come un esercizio finito, e senza serie da spuntare. */
+.session-exercise.is-left-out > .session-exercise-head { opacity: .6; }

@@ -212,6 +212,67 @@
     </section>
 
 
+    <!--/*
+      ---------- gambe pesanti prima di una corsa dura ----------
+
+      Chiesto cosi': "mostrare un messaggio a inizio scheda quando si esegue una scheda, proporre di
+      eliminare esercizi di gambe pesanti da quella scheda solo per quella seduta e proporre nel
+      caso delle alternative piu' leggere". In cima, prima del primo esercizio: e' una decisione da
+      prendere prima di cominciare, non in mezzo.
+
+      Una carta con una riga per esercizio, e sotto al nome la riga piccola che dice com'e' adesso
+      (carica le gambe / tolto / al posto di...). I comandi sono moduli FRATELLI, uno per azione,
+      che rispondono con il tracker intero: cambiano due cose, questa carta e quella
+      dell'esercizio. L'alternativa non viaggia nel modulo: la legge il server dalla scheda.
+
+      Lo decide HeavyLegs (via WorkoutSessionService.heavyLegsBrief); qui si disegna e basta.
+    */-->
+    <th:block th:if="${heavyLegs != null and !workout.isFinished()}"
+              th:with="titleKey=${heavyLegs.keySuffix() != null ? 'session.heavyLegs.title.' + heavyLegs.keySuffix() : 'session.heavyLegs.title.none'}">
+    <section class="card heavy-legs" id="heavy-legs">
+        <p class="card-eyebrow" th:text="#{session.heavyLegs.eyebrow}">Gambe pesanti</p>
+        <h2 class="heavy-legs-title" th:text="#{${titleKey}}">Domani hai le ripetute</h2>
+        <p class="heavy-legs-lead muted" th:text="#{session.heavyLegs.lead}">
+            Questi esercizi caricano le gambe.
+        </p>
+        <ul class="heavy-legs-list">
+            <li class="heavy-legs-row" th:each="row : ${heavyLegs.rows()}">
+                <span class="heavy-legs-what">
+                    <span class="heavy-legs-name" th:text="${row.name()}" th:title="${row.name()}">Squat</span>
+                    <span class="heavy-legs-state" th:if="${row.leftOut()}"
+                          th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</span>
+                    <span class="heavy-legs-state" th:if="${!row.leftOut() and row.replaced()}"
+                          th:text="#{session.heavyLegs.state.replaced(${row.replacedFrom()})}">Al posto di Squat</span>
+                    <span class="heavy-legs-state" th:if="${!row.leftOut() and !row.replaced()}"
+                          th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</span>
+                </span>
+                <span class="heavy-legs-actions">
+                    <th:block th:if="${row.leftOut()}"
+                              th:with="label=#{session.heavyLegs.putBack}">
+                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'PUT_BACK', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
+                    </th:block>
+                    <th:block th:if="${!row.leftOut() and row.replaced()}"
+                              th:with="label=#{session.heavyLegs.undoLighten(${row.replacedFrom()})}">
+                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'UNDO_LIGHTEN', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
+                    </th:block>
+                    <th:block th:if="${!row.leftOut() and !row.replaced() and row.lighter() != null}"
+                              th:with="label=#{session.heavyLegs.lighten(${row.lighter()})}">
+                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LIGHTEN', ${label}, 'btn btn-primary btn-sm')}"></th:block>
+                    </th:block>
+                    <th:block th:if="${!row.leftOut()}"
+                              th:with="label=#{session.heavyLegs.leaveOut}">
+                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LEAVE_OUT', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
+                    </th:block>
+                    <th:block th:if="${!row.leftOut() and !row.replaced()}"
+                              th:with="label=#{session.heavyLegs.notHeavy}">
+                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'NOT_HEAVY', ${label}, 'btn btn-quiet btn-sm')}"></th:block>
+                    </th:block>
+                </span>
+            </li>
+        </ul>
+    </section>
+    </th:block>
+
     <!--/* One card per exercise: its logged sets, then the note and the coach's comment. */-->
     <!--/* One card per exercise. The card itself is a fragment, because every action on it swaps that
          card alone rather than the whole tracker - see the fragment for the measurements. */-->
@@ -555,6 +616,19 @@
   carta - va nel bersaglio dello swap. Due cose in una risposta sola, quindi la pagina non puo'
   restare aggiornata a meta'.
 */-->
+<!--/*
+  Un comando del riquadro delle gambe pesanti: un modulo suo, fratello degli altri, che manda
+  l'azione e risponde con il tracker intero. Fuori dal frammento "tracker" perche' ha dei
+  parametri: dentro sarebbe reso dove sta, con i parametri vuoti (vedi CLAUDE.md).
+*/-->
+<form th:fragment="legsAction(row, action, label, buttonClass)" class="heavy-legs-form" method="post"
+      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${row.exerciseLogId()} + '/legs'}"
+      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${row.exerciseLogId()} + '/legs'}"
+      hx-target="#workout-tracker" hx-swap="outerHTML">
+    <input type="hidden" name="action" th:value="${action}">
+    <button th:class="${buttonClass}" type="submit" th:text="${label}">Togli per oggi</button>
+</form>
+
 <th:block th:fragment="exerciseCard">
 <!--/* APERTA A MENO CHE NON SI DICA DI NO. cardOpen arriva dalla lista, dove vale solo per il
      primo esercizio; nella risposta a una spunta - che rimanda indietro questa sola carta - non
@@ -568,7 +642,7 @@
      Lo dice la CARTA e non il titolo, perche' quello che si abbassa di tono e' tutta la testata
      chiusa, e il filo d'accento sul fianco sta sul bordo della carta. */-->
 <details class="card session-exercise"
-         th:classappend="${exercise.allSetsDone()} ? 'is-done' : ''"
+         th:classappend="${(exercise.allSetsDone() ? 'is-done' : '') + (exercise.leftOut() ? ' is-left-out' : '')}"
          th:attr="open=${cardOpen == false} ? null : 'open'"
          th:id="'session-exercise-' + ${exercise.id()}">
         <summary class="card-top session-exercise-head">
@@ -618,6 +692,12 @@
                      deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
                 <span class="badge-added" th:if="${exercise.addedDuringSession()}"
                       th:text="#{session.exercise.added}">Added</span>
+                <!--/* Tolto per oggi dal riquadro delle gambe pesanti: la carta resta, spenta e senza
+                     serie, perche' "previsto e non fatto" e' una cosa che il coach legge. */-->
+                <span class="badge-added" th:if="${exercise.leftOut()}"
+                      th:text="#{session.exercise.leftOut}">Tolto per oggi</span>
+                <span class="badge-added" th:if="${exercise.replacedFrom() != null}"
+                      th:text="#{session.heavyLegs.state.replaced(${exercise.replacedFrom()})}">Al posto di Squat</span>
                 <!--/*
                   IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
                   al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
@@ -631,7 +711,11 @@
 
                   La spunta dice un'altra cosa, e una sola: se quella serie l'ho fatta.
                 */-->
-                <span class="badge-deviated" th:unless="${exercise.addedDuringSession()}"
+                <!--/* Tolto o sostituito per oggi ha gia' il suo segno, e il piano da cui scostarsi non
+                     e' il suo: come "aggiunto", lo sostituisce invece di affiancarlo - due segni
+                     sulla stessa riga escono dalla carta a 390. */-->
+                <span class="badge-deviated"
+                      th:unless="${exercise.addedDuringSession() or exercise.leftOut() or exercise.replacedFrom() != null}"
                       th:hidden="${!exercise.hasDeviation()}"
                       th:text="#{session.exercise.deviated}">Changed from plan</span>
             </span>
@@ -712,7 +796,7 @@
              MODULO e non sulla spunta - una volta per esercizio invece di una per serie - e lo
              scrive il server, invece di far leggere allo script il titolo della carta: un nome
              ricavato risalendo il markup e' un nome che sbaglia il giorno che il markup cambia. */-->
-        <form th:if="${!workout.isFinished()}" class="session-exercise-form" data-autosave
+        <form th:if="${!workout.isFinished() and !exercise.leftOut()}" class="session-exercise-form" data-autosave
               th:attr="data-exercise-name=${exercise.exerciseName()}"
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
               method="post"

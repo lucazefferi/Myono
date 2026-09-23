@@ -50,6 +50,17 @@ public class GymCoachPrompt {
      */
     public String exerciseContext(WorkoutExerciseLog exercise) {
         StringBuilder context = new StringBuilder("\nEXERCISE: ").append(exercise.getExerciseName()).append('\n');
+        // Tolto o sostituito di proposito, dal riquadro delle gambe pesanti: detto qui, altrimenti il
+        // coach legge serie non fatte e un carico crollato, e rimprovera la scelta giusta.
+        if (exercise.isLeftOut()) {
+            context.append("LEFT OUT ON PURPOSE today: it loads the legs and a hard run is close."
+                    + " Not a missed exercise.\n");
+        } else if (exercise.getReplacedFrom() != null) {
+            context.append("REPLACED ON PURPOSE today with this lighter exercise, instead of the plan's ")
+                    .append(exercise.getReplacedFrom())
+                    .append(", to spare the legs for a hard run. Its loads are not comparable with"
+                            + " the plan's.\n");
+        }
         for (WorkoutSetLog set : exercise.getSets()) {
             context.append("- Set ").append(set.getPosition()).append(": planned ")
                     .append(describe(set.getPlannedReps(), set.getPlannedWeightKg(),
@@ -83,7 +94,10 @@ public class GymCoachPrompt {
     public String sessionContext(WorkoutSession session) {
         StringBuilder context = new StringBuilder("\nWORKOUT: ").append(session.getPlanName()).append('\n');
         long done = session.completedSets();
-        long total = session.totalSets();
+        // Le serie di un esercizio tolto per oggi non sono serie mancate: fuori dal conto, e dette.
+        long leftOut = session.getExercises().stream().filter(WorkoutExerciseLog::isLeftOut)
+                .mapToLong(exercise -> exercise.getSets().size()).sum();
+        long total = Math.max(done, session.totalSets() - leftOut);
         context.append("Sets completed: ").append(done).append(" / ").append(total).append('\n');
         // Said in words as well as in figures, and at the top where the instruction is read. "6 /
         // 31" is a ratio a model can look straight past when everything under it looks finished.
@@ -91,6 +105,10 @@ public class GymCoachPrompt {
             context.append("THIS WORKOUT WAS LEFT UNFINISHED: ").append(total - done)
                     .append(" of ").append(total)
                     .append(" sets were never performed. Do not call it complete.\n");
+        }
+        if (leftOut > 0) {
+            context.append(leftOut).append(" more sets were left out on purpose, to spare the legs"
+                    + " for a hard run: not counted above.\n");
         }
         for (WorkoutExerciseLog exercise : session.getExercises()) {
             context.append(exerciseContext(exercise));

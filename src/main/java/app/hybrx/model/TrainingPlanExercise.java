@@ -40,6 +40,33 @@ public class TrainingPlanExercise {
     private String notes;
 
     /**
+     * Che cosa carica, letto dal nome una volta sola ({@code ExerciseReader}). Null finché non è
+     * stato letto: chi lo legge lo tratta come sconosciuto, non come leggero.
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "muscle_load", length = 16)
+    private ExerciseLoad muscleLoad;
+
+    /**
+     * Il nome per cui {@link #muscleLoad} è stato letto.
+     *
+     * <p>È ciò che fa rileggere <b>solo l'esercizio cambiato</b>: <i>«se cambia un esercizio si deve
+     * rileggere e reinterpretare e salvare solo quell'esercizio, non tutta la scheda»</i>. Un nome
+     * diverso da questo è un esercizio nuovo; uno uguale è già letto, qualunque cosa sia cambiata
+     * nelle serie.
+     */
+    @Column(name = "read_name", length = 120)
+    private String readName;
+
+    /** Un esercizio più leggero per gli stessi muscoli, per il giorno prima di una corsa dura. */
+    @Column(name = "lighter_alternative", length = 120)
+    private String lighterAlternative;
+
+    /** L'atleta ha corretto la lettura: una rilettura non la sovrascrive. */
+    @Column(name = "load_set_by_athlete", nullable = false)
+    private boolean loadSetByAthlete;
+
+    /**
      * The increment the coach will suggest adding to this exercise's load the next time the schedule
      * is run, or null when no increase is due.
      *
@@ -115,8 +142,52 @@ public class TrainingPlanExercise {
         return sets.stream().filter(set -> set.getId().equals(setId)).findFirst();
     }
 
+    /** Se va letto: mai letto, o il nome è cambiato da quando lo è stato. */
+    public boolean needsReading() {
+        return !loadSetByAthlete && (muscleLoad == null || readName == null || !readName.equals(name));
+    }
+
+    /**
+     * Scrive la lettura, per il nome che è stato letto.
+     *
+     * <p>Il nome arriva con la lettura e si confronta con quello di adesso: una lettura partita prima
+     * che l'atleta rinominasse l'esercizio descrive l'esercizio di prima, e scriverla qui metterebbe
+     * «gambe pesanti» su una panca.
+     *
+     * @return false quando il nome nel frattempo è cambiato, e non si è scritto niente
+     */
+    public boolean read(String forName, ExerciseLoad load, String alternative) {
+        if (loadSetByAthlete || forName == null || !forName.equals(name) || load == null) {
+            return false;
+        }
+        this.muscleLoad = load;
+        this.readName = forName;
+        this.lighterAlternative = alternative;
+        return true;
+    }
+
+    /** L'atleta dice che non carica le gambe: vale finché non lo rinomina. */
+    public void notHeavyLegs() {
+        this.muscleLoad = ExerciseLoad.OTHER;
+        this.readName = name;
+        this.lighterAlternative = null;
+        this.loadSetByAthlete = true;
+    }
+
+    public ExerciseLoad getMuscleLoad() {
+        return muscleLoad;
+    }
+
+    public String getLighterAlternative() {
+        return lighterAlternative;
+    }
+
     /** Renames the exercise and rewrites its note. Both may be blank; neither may be dropped. */
     public void update(String name, String notes) {
+        // Un nome nuovo è un esercizio nuovo: la correzione dell'atleta valeva per quello di prima.
+        if (name != null && !name.equals(this.name)) {
+            this.loadSetByAthlete = false;
+        }
         this.name = name;
         this.notes = notes;
         plan.touch();
@@ -155,6 +226,11 @@ public class TrainingPlanExercise {
             sets.get(i).moveTo((short) (i + 1));
         }
         plan.touch();
+    }
+
+    /** La scheda di cui fa parte, senza caricarla: l'id di un riferimento pigro è già noto. */
+    public UUID getPlanId() {
+        return plan.getId();
     }
 
     public UUID getId() {

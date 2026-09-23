@@ -124,6 +124,23 @@ public class WorkoutSetLog {
         }
     }
 
+    /**
+     * Svuota il peso di una serie non ancora fatta, perché l'esercizio è stato sostituito: il peso
+     * della scheda era per l'esercizio di prima. Una serie già spuntata resta com'è, è successa.
+     */
+    void forgetWeight() {
+        if (!completed) {
+            this.weightKg = null;
+        }
+    }
+
+    /** Il contrario, tornando all'esercizio della scheda: il peso previsto dove non c'è niente. */
+    void restorePlannedWeight() {
+        if (!completed && weightKg == null) {
+            this.weightKg = plannedWeightKg;
+        }
+    }
+
     /** Whether what actually happened differs from what the template said it would be. */
     public boolean isDeviated() {
         return !Objects.equals(reps, plannedReps)
