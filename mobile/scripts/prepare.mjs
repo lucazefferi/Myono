@@ -44,6 +44,33 @@ async function configureAndroidDataExtraction(manifestPath) {
   await replace(manifestPath, 'android:allowBackup="false" android:usesCleartextTraffic="false"',
     'android:allowBackup="false" android:usesCleartextTraffic="false" android:dataExtractionRules="@xml/data_extraction_rules"');
 }
+// Scan S-035. Capacitor's CapacitorCookies plugin registers a JavaScript interface on the WebView
+// that writes cookies - HttpOnly ones included - and it is registered even with the plugin
+// disabled. Nothing of ours uses it; kept, an XSS on our origin would become a session fixation,
+// with the phone's health data landing in the attacker's account. Removed as soon as the bridge
+// exists, which is before the first page commits, so no document of ours ever sees it.
+const MAIN_ACTIVITY = `package app.hybrx.mobile;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Scan S-035: no page of ours may write HttpOnly cookies through a JavaScript interface.
+        getBridge().getWebView().removeJavascriptInterface("CapacitorCookiesAndroidInterface");
+    }
+}
+`;
+async function configureAndroidMainActivity() {
+  const path = 'android/app/src/main/java/app/hybrx/mobile/MainActivity.java';
+  const current = await readFile(path, 'utf8');
+  if (!current.includes('class MainActivity extends BridgeActivity')) {
+    throw new Error(`Native template changed: ${path}`);
+  }
+  await writeFile(path, MAIN_ACTIVITY);
+}
 async function configureAndroidOauth(path, host) {
   let manifest = await readFile(path, 'utf8');
   const launcher = `            <intent-filter>
@@ -202,6 +229,7 @@ for (const platform of platforms) {
     await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
     await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
+    await configureAndroidMainActivity();
     const host = new URL(config.server.url).hostname;
     await configureAndroidOauth('android/app/src/main/AndroidManifest.xml', host);
     await configureAndroidAppLinks('android/app/src/main/AndroidManifest.xml', host,

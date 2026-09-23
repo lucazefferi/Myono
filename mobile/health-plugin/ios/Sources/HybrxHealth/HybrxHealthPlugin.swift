@@ -29,13 +29,15 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             (url.port ?? 443) == (expected.port ?? 443) && url.user == nil && url.password == nil
     }
 
-    /// No other document receives the native bridge; external HTTPS links open in the system browser.
+    /// No other document receives the native bridge; external HTTPS links open in the system browser,
+    /// and mailto: in the mail app - it was swallowed with no message, and it is the channel the
+    /// privacy notice gives for exercising the GDPR rights (scan S-033).
     override public func shouldOverrideLoad(_ action: WKNavigationAction) -> NSNumber? {
         guard let url = action.request.url else { return true }
         if action.targetFrame?.isMainFrame != false { cancelRead("NAVIGATED") }
         if url.scheme == "capacitor", url.host == "localhost", url.path == "/offline.html" { return false }
         if trusted(url) { return false }
-        if action.targetFrame?.isMainFrame != false, url.scheme == "https",
+        if action.targetFrame?.isMainFrame != false, url.scheme == "https" || url.scheme == "mailto",
            trusted(bridge?.webView?.url) {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }

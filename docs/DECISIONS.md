@@ -17156,3 +17156,25 @@ Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` 
   `user_id`. *Non fatto:* una cache davanti a `personalBests` e alla progressione - due query su un
   indice per atleta, e la regola è non mettere una cache davanti a una query che costa poco.
   `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI.
+
+**Voci basse, lotto E: CI e app mobile (23/09).**
+
+- **S-020.** `ci.yml` fissa le action per commit invece che per etichetta (un'etichetta si può
+  spostare su altro codice dopo che è stata controllata), alle stesse versioni che `mobile.yml` già
+  usava. Il job che compila l'app mobile esegue codice di terzi e aveva `contents: write` per poter
+  pubblicare l'APK: ora ha sola lettura e niente token in `.git/config`, e la pubblicazione sta in due
+  job suoi, gli unici che scrivono, che non eseguono niente di terzi. Dependabot propone anche gli
+  aggiornamenti npm di `mobile/`, e il filtro dei percorsi include `native-oauth.js`, il cui test non
+  girava quando cambiava. *Non fatto:* le immagini di base del `Dockerfile` per digest - Docker Hub ha
+  risposto 429 da qui, e un digest scritto senza averlo letto sarebbe inventato. Resta da fare con un
+  `docker pull` e la riga `FROM immagine@sha256:…`, che Dependabot poi aggiorna.
+- **S-033.** I link `mailto:` dell'informativa e del piè di pagina venivano ingoiati dall'app senza
+  un messaggio, ed è il canale per esercitare i diritti GDPR: ora aprono l'app della posta, solo da una
+  pagina nostra, e la WebView non li carica mai.
+- **S-035.** Capacitor registra sulla WebView un'interfaccia JavaScript che scrive cookie, anche
+  `HttpOnly`, anche con il suo plugin spento. Nessuno la usa; tenuta, un XSS sulla nostra origine
+  diventava una fissazione di sessione. `prepare.mjs` scrive una `MainActivity` che la toglie appena il
+  bridge esiste, prima che la prima pagina si carichi.
+
+Le tre modifiche native arrivano nell'app alla prossima build, e si compilano nella CI dell'app: qui
+non c'è l'SDK Android né Xcode. Le prove che le tengono leggono i sorgenti e il progetto generato.

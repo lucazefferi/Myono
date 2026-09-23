@@ -2,7 +2,10 @@ name: Mobile validation
 on:
   pull_request:
     branches: [main]
-    paths: ['mobile/**', 'src/**/health*', '.github/workflows/mobile.yml']
+    # native-oauth.js lives with the web assets, and mobile/tests read it: without it here its own
+    # test did not run when it changed (scan S-020).
+    paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/native-oauth.js',
+            '.github/workflows/mobile.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,12 +26,12 @@ jobs:
             runner: macos-15
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
-    # Solo qui, e non in testa al file: il resto del workflow legge e basta. Serve al passo che
-    # pubblica l'APK di debug sulla release fissa, che e' l'unico modo perche' un telefono possa
-    # scaricarlo con un tocco - un artifact e' uno zip dietro alla sessione di GitHub, e su Android
-    # uno zip non si installa.
+    # Sola lettura, anche qui (scan S-020). Questo job esegue codice di terzi - npm, gradle, i
+    # plugin di Capacitor - e con contents: write una dipendenza compromessa poteva leggere il
+    # token e fare push su main. La pubblicazione sta nei job publish-* in fondo, gli unici che
+    # possono scrivere, e non eseguono niente di terzi.
     permissions:
-      contents: write
+      contents: read
     defaults:
       run:
         working-directory: mobile
@@ -37,6 +40,9 @@ jobs:
       HYBRX_APP_URL: https://www.hybrx.it
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # Niente pusha da qui: il token non ha ragione di restare in .git/config per i passi dopo.
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
@@ -68,41 +74,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
-      # E lo stesso file dove un telefono puo' prenderlo: una release fissa, sostituita a ogni giro.
-      #
-      # L'artifact resta (e' la prova che la build esiste), ma si scarica come .zip e solo dalla
-      # pagina del run: su Android non si installa e il link non si passa. Qui l'APK e' un file solo
-      # con il suo nome, quindi il link si apre dal telefono e parte l'installazione.
-      #
-      # Resta quello che era: debug, quindi ispezionabile via ADB - cookie di sessione compreso - e
-      # firmato con il keystore che ogni SDK Android porta con se', quindi non aggiornabile da una
-      # build di store. Il nome lo dice, la release e' marcata come prerelease e il repository e'
-      # privato: si scarica solo da chi ha accesso. Le build di release si firmano da
-      # HYBRX_KEYSTORE_* e si fanno apposta (docs/MOBILE.md).
-      #
-      # Solo su workflow_dispatch: una pull request non pubblica niente.
-      - name: Publish the debug APK to the fixed pilot release
-        if: matrix.platform == 'android' && github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk \
-             "$RUNNER_TEMP/hybrx-debug-not-for-distribution.apk"
-          gh release delete android-debug --cleanup-tag --yes || true
-          gh release create android-debug \
-            "$RUNNER_TEMP/hybrx-debug-not-for-distribution.apk" \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "Pilota Android (debug) - $(echo "$GITHUB_SHA" | cut -c1-7)" \
-            --notes "Build di debug del contenitore, per provare il pilota su un telefono.
-
-          Non e' una release: e' firmata con il keystore di debug, quindi non potra' mai essere
-          aggiornata da una build di store, ed e' ispezionabile via ADB - cookie di sessione
-          compreso. Si rifa' a ogni esecuzione manuale di questo workflow e sostituisce la
-          precedente.
-
-          Commit: $GITHUB_SHA"
-
       - name: iOS simulator compile
         if: matrix.platform == 'ios'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
@@ -143,14 +114,77 @@ jobs:
           rm -rf "$RUNNER_TEMP/Payload" && mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$app" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP" && zip -qry hybrx-unsigned-needs-your-own-signature.ipa Payload
-      - name: Publish the unsigned .ipa to its fixed release
+      - name: Keep the unsigned .ipa for the publishing job
         if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hybrx-ios-unsigned
+          path: ${{ runner.temp }}/hybrx-unsigned-needs-your-own-signature.ipa
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # ---------- la pubblicazione, l'unico posto che scrive ----------
+  #
+  # Job separati dalla build (scan S-020): hanno contents: write per creare la release fissa, e non
+  # eseguono niente di terzi - scaricano il file che la build ha prodotto con gh, che e' sul runner,
+  # e lo pubblicano. Solo su workflow_dispatch: una pull request non pubblica niente.
+  #
+  # Perche' una release e non l'artifact: un artifact e' uno zip dietro alla sessione di GitHub, e
+  # su Android uno zip non si installa. La release e' un file solo con il suo nome, quindi il link si
+  # apre dal telefono e parte l'installazione. Resta quello che era: debug, ispezionabile via ADB -
+  # cookie di sessione compreso - e firmato con il keystore che ogni SDK Android porta con se'.
+  # Il nome lo dice, la release e' prerelease e il repository e' privato. Le build di release si
+  # firmano da HYBRX_KEYSTORE_* e si fanno apposta (docs/MOBILE.md).
+  publish-android:
+    needs: native
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the debug APK to the fixed pilot release
         run: |
+          gh run download "$GITHUB_RUN_ID" -n hybrx-android-debug-not-for-distribution -D "$RUNNER_TEMP/apk"
+          cp "$RUNNER_TEMP/apk/app-debug.apk" "$RUNNER_TEMP/hybrx-debug-not-for-distribution.apk"
+          gh release delete android-debug --cleanup-tag --yes || true
+          gh release create android-debug \
+            "$RUNNER_TEMP/hybrx-debug-not-for-distribution.apk" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Pilota Android (debug) - $(echo "$GITHUB_SHA" | cut -c1-7)" \
+            --notes "Build di debug del contenitore, per provare il pilota su un telefono.
+
+          Non e' una release: e' firmata con il keystore di debug, quindi non potra' mai essere
+          aggiornata da una build di store, ed e' ispezionabile via ADB - cookie di sessione
+          compreso. Si rifa' a ogni esecuzione manuale di questo workflow e sostituisce la
+          precedente.
+
+          Commit: $GITHUB_SHA"
+
+  publish-ios:
+    needs: native
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the unsigned .ipa to its fixed release
+        run: |
+          gh run download "$GITHUB_RUN_ID" -n hybrx-ios-unsigned -D "$RUNNER_TEMP/ipa"
           gh release delete ios-unsigned --cleanup-tag --yes || true
           gh release create ios-unsigned \
-            "$RUNNER_TEMP/hybrx-unsigned-needs-your-own-signature.ipa" \
+            "$RUNNER_TEMP/ipa/hybrx-unsigned-needs-your-own-signature.ipa" \
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Pilota iOS (non firmato) - $(echo "$GITHUB_SHA" | cut -c1-7)" \

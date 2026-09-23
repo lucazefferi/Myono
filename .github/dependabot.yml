@@ -19,3 +19,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # The phone app's JavaScript dependencies - Capacitor, its CLI, the plugins. They run inside the
+  # build that produces the APK, and without this line mobile/ received no proposals at all (S-020).
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

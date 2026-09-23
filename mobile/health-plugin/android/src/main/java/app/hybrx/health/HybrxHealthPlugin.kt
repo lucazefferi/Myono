@@ -84,6 +84,12 @@ class HybrxHealthPlugin : Plugin() {
         if (url.scheme == "https" && trustedPage()) {
             try { activity.startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (_: Exception) { }
         }
+        // mailto: goes to the phone's mail app. It was swallowed with no message, and it is the
+        // channel the privacy notice gives for exercising the GDPR rights (scan S-033). SENDTO, so
+        // only apps that send mail are offered; nothing is loaded in the WebView either way.
+        if (url.scheme == "mailto" && trustedPage()) {
+            try { activity.startActivity(Intent(Intent.ACTION_SENDTO, url)) } catch (_: Exception) { }
+        }
         return true
     }
 

@@ -408,7 +408,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-020 — Catena di fornitura della CI e delle immagini
-**BASSO · VERIFICATO (lettura dei file) · APERTO**
+**BASSO · VERIFICATO (lettura dei file) · IN PARTE — action di `ci.yml` fissate per commit; il job di build dell'app con sola lettura e `persist-credentials: false`, la pubblicazione in due job suoi, gli unici che scrivono; npm in `dependabot.yml`; `native-oauth.js` nel filtro dei percorsi. `native-projects.test.mjs` vista fallire sul workflow vecchio. **Manca il digest delle immagini del `Dockerfile`**: Docker Hub ha risposto 429 da qui, e un digest non letto sarebbe inventato**
 
 - **Dove**: `ci.yml:33,40,55` fissa le action per etichetta (`@v4`), `mobile.yml` per SHA;
   `mobile.yml:31` dà `contents: write` a tutto il job, anche sulle pull request, mentre girano `npm` e
@@ -610,7 +610,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-033 — Nell'app i link `mailto:` non fanno niente, e sono il canale per esercitare i diritti GDPR
-**BASSO · VERIFICATO (codice nativo) · APERTO**
+**BASSO · VERIFICATO (codice nativo) · CORRETTO (`mailto:` apre l'app della posta su Android (`ACTION_SENDTO`) e iOS, solo da una pagina nostra. `security-boundary.test.mjs`, vista fallire; compila nella CI dell'app)**
 
 - **Dove**: `HybrxHealthPlugin.kt:80-88` (`shouldOverrideLoad`) apre fuori solo `https` e blocca il
   resto; lo Swift fa lo stesso. I `mailto:` dell'informativa, dei termini e del piè di pagina
@@ -635,7 +635,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-035 — Capacitor espone a qualunque script della pagina un'interfaccia che scrive cookie, anche `HttpOnly`
-**BASSO · VERIFICATO (sorgente di Capacitor 8.5.2 in `mobile/node_modules`) · APERTO**
+**BASSO · VERIFICATO (sorgente di Capacitor 8.5.2 in `mobile/node_modules`) · CORRETTO (`prepare.mjs` scrive una `MainActivity` che toglie `CapacitorCookiesAndroidInterface` prima del primo caricamento. `native-projects.test.mjs` vista fallire sul progetto vecchio; compila nella CI dell'app, arriva alla prossima build)**
 
 - **Dove**: `CapacitorCookies.java:23` registra `CapacitorCookiesAndroidInterface` con
   `addJavascriptInterface`, e `setCookie` (`:42`) è raggiungibile anche con il plugin disattivato.

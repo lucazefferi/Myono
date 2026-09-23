@@ -35,6 +35,9 @@ test('generated Android application cannot back up the session or allow cleartex
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android:usesCleartextTraffic="false"/);
+    // Scan S-035: the cookie-writing bridge Capacitor registers is taken off before any page loads.
+    const activity = readFileSync('android/app/src/main/java/app/hybrx/mobile/MainActivity.java', 'utf8');
+    assert.match(activity, /removeJavascriptInterface\("CapacitorCookiesAndroidInterface"\)/);
     // allowBackup covers the cloud up to Android 11; from 12 a phone-to-phone transfer ignores it
     // and copied the WebView's cookies, remember-me included (scan S-031). Only these rules stop it.
     assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
@@ -131,10 +134,27 @@ test('the iOS package is built unsigned and published only on demand', () => {
   assert.match(build, /CODE_SIGNING_REQUIRED=NO/);
   assert.match(build, /-sdk iphoneos/, 'per il dispositivo, non per il simulatore');
 
-  // Ogni passo che pubblica chiede il dispatch. Ricavato dai passi, non elencato a mano: un passo
-  // aggiunto domani senza quella condizione deve far fallire questo, non sfuggirgli.
-  for (const passo of workflow.split('- name: ').filter(p => /^Publish /.test(p))) {
-    assert.match(passo, /github\.event_name == 'workflow_dispatch'/,
-      `«${passo.split('\n')[0]}» pubblica anche fuori da una esecuzione manuale`);
+  // I job, per nome: il testo da "  nome:" al job dopo. Ricavati dal file, non elencati a mano.
+  const jobs = Object.fromEntries(workflow.split(/\njobs:\n/)[1]
+    .split(/\n(?=  [a-z][a-z-]*:\n)/)
+    // Senza i commenti: quello del job di build dice proprio perche' "contents: write" non c'e',
+    // ed e' l'unico posto in cui la parola deve comparire (la trappola dei commenti, CLAUDE.md).
+    .map(job => [job.trim().split(':')[0], job.replace(/^\s*#.*$/gm, '')]));
+
+  // Ogni passo che pubblica sta in un job che chiede il dispatch e che puo' scrivere - e solo quei
+  // job possono (scan S-020): la build esegue npm e gradle, codice di terzi, con il permesso di
+  // sola lettura, cosi' una dipendenza compromessa non trova un token che fa push su main.
+  for (const [name, job] of Object.entries(jobs)) {
+    const publishes = job.split('- name: ').some(p => /^Publish /.test(p));
+    if (publishes) {
+      assert.match(job, /if: github\.event_name == 'workflow_dispatch'/,
+        `il job «${name}» pubblica anche fuori da una esecuzione manuale`);
+    } else {
+      assert.doesNotMatch(job, /contents: write/,
+        `il job «${name}» non pubblica e non deve poter scrivere`);
+    }
   }
+  assert.ok(Object.values(jobs).some(job => /^Publish /m.test(job.split('- name: ').join('\n'))),
+    'almeno un job pubblica');
+  assert.match(jobs.native, /persist-credentials: false/);
 });

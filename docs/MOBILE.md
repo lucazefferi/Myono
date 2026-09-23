@@ -79,8 +79,17 @@ not install a zip. The link is
 — and on a private repository it still asks the browser to be signed in to GitHub, because there is
 no unauthenticated link to a private repository's files. Everything in the paragraph above still
 holds: it is the same debug build with the same debug key, which is why the tag, the file name and
-the release notes all say so and the release is marked prerelease. The job asks for
-`contents: write` at the job level only; the workflow stays `contents: read`.
+the release notes all say so and the release is marked prerelease. **Only the two publishing jobs
+(`publish-android`, `publish-ios`) can write** (scan S-020): the build job runs npm, Gradle and the
+Capacitor plugins - third-party code - with `contents: read` and without the token in `.git/config`,
+and hands its files to the publishing jobs as artifacts, which they fetch with `gh`. A compromised
+build dependency finds no token that can push to `main`.
+
+Two things the prepare script now writes into the generated Android project, both reaching the
+app at the next build: data-extraction rules that keep the WebView's cookies out of a phone-to-phone
+transfer (S-031), and a `MainActivity` that removes the cookie-writing JavaScript interface Capacitor
+registers even with its plugin off (S-035). And `mailto:` links open the mail app on both platforms
+instead of being swallowed (S-033) - the privacy notice's channel for the GDPR rights.
 
 A release build takes its version and its key from the environment, so neither is in the repository
 and neither is a number somebody forgets to change:

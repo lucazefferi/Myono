@@ -26,3 +26,14 @@ test('Android consumes Health Connect pages and both platforms signal truncation
   assert.match(android, /put\("truncated", result\.truncated\)/);
   assert.match(ios, /"truncated": all\.count > 500/);
 });
+
+// Scan S-033: i link mailto: (informativa, termini, piè di pagina) venivano ingoiati in silenzio, e
+// sono il canale per esercitare i diritti GDPR. Aprono l'app della posta, solo da una pagina nostra,
+// e la WebView non li carica mai.
+test('mailto links open the mail app from a trusted page, and are never loaded in the WebView', async () => {
+  const [android, ios] = await Promise.all([
+    readFile(androidPath, 'utf8'), readFile(iosPath, 'utf8')
+  ]);
+  assert.match(android, /url\.scheme == "mailto" && trustedPage\(\)[\s\S]{0,120}Intent\.ACTION_SENDTO/);
+  assert.match(ios, /url\.scheme == "https" \|\| url\.scheme == "mailto",\s*trusted\(bridge\?\.webView\?\.url\)/);
+});
