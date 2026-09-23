@@ -244,7 +244,7 @@ raggruppano.
 - **Sforzo**: minimo (decisione più variabile).
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `1000`** sul servizio `Hybrx`, per una beta di al massimo dieci atleti (dieci al massimo di ogni tetto fanno circa 800 al giorno; nel caso peggiore ~30 $ al mese), in vigore dal deploy successivo; da alzare con gli atleti (`DEPLOYMENT.md` §6.3bis e §8). Manca l'allarme all'80%**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `1000`** sul servizio `Hybrx`, per una beta di al massimo dieci atleti (dieci al massimo di ogni tetto fanno circa 800 al giorno; nel caso peggiore ~30 $ al mese), in vigore dal deploy successivo; da alzare con gli atleti (`DEPLOYMENT.md` §6.3bis e §8). L'avviso all'80% - un'email a noi sviluppatori, mai all'atleta - è in `docs/FUTURE_IMPL.md` §13.8, deciso il 23/09**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
