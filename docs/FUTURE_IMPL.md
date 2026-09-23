@@ -966,11 +966,18 @@ non sommano al totale, sullo schermo e nel prompt dei coach.
 successive**, con un atleta che ha cinque allenamenti recenti (`TheHomeCountsItsQueriesIT`, che
 stampa `S-042 home statements: first=… second=…` nel log della CI). La prova va rossa sopra **60**.
 
+**Il tempo in produzione, per confronto** (Railway, `GET /dashboard` con risposta 200, settimana
+16-23/09): **mediana 320-500 ms**, il 10% più lento **0,55-1,4 s**, e le punte (p99) fino a 2,7 s.
+È il tempo di tutta la pagina - query, costruzione, rete fra app e database - non delle sole query.
+Si rilegge dallo stesso strumento di Railway (tempi di risposta HTTP per percorso), e il confronto va
+fatto su questa riga.
+
 **Quando guardarla.**
 - quando la prova va rossa: un blocco nuovo ha superato la soglia, e si decide se togliere query o
   alzarla dicendo perché;
 - quando gli atleti attivi passano da una decina a qualche decina, e poi a qualche centinaio;
-- quando la home, nei tempi di risposta di Railway, supera qualche centinaio di millisecondi.
+- quando la mediana della home, nei tempi di risposta di Railway, supera stabilmente i 500 ms, o il
+  10% più lento supera i 1,5 s.
 
 **Cosa fare, in quest'ordine** (discusso il 23/09):
 1. **Il profilo letto una volta per richiesta** e passato ai blocchi, invece che riletto da ogni
