@@ -820,8 +820,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 70** — CRITICO 0 · ALTO 5 · MEDIO 36 · BASSO 28 · altre 1
-**Critiche e alte ancora aperte:** S-002, S-004, S-012, S-070, S-071
+**Aperte: 67** — CRITICO 0 · ALTO 2 · MEDIO 36 · BASSO 28 · altre 1
+**Critiche e alte ancora aperte:** S-002, S-004
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan

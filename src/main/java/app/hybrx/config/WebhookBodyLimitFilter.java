@@ -3,6 +3,7 @@ package app.hybrx.config;
 import java.io.IOException;
 
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -22,9 +23,20 @@ public class WebhookBodyLimitFilter extends OncePerRequestFilter {
     static final long MAX_BODY_BYTES = 8 * 1024;
     static final String PATH = "/webhooks/strava";
 
+    /**
+     * Only the webhook's POST, compared on the <b>decoded</b> path.
+     *
+     * <p>It used to compare {@code getRequestURI()}, the raw path, while the filter mapping, Spring
+     * Security and Spring MVC all work on the decoded one: {@code /webhooks/%73trava} reached the
+     * controller with no ceiling at all, and three 228 MB requests ended the process (scan S-012).
+     * The path within the application, decoded, is the one the request is routed by - the same
+     * reading {@code HealthRequestFilter} and {@code LoginThrottleFilter} use, for the reasons
+     * written there.
+     */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !PATH.equals(request.getRequestURI()) || !"POST".equalsIgnoreCase(request.getMethod());
+        String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
+        return !PATH.equals(path) || !"POST".equalsIgnoreCase(request.getMethod());
     }
 
     @Override

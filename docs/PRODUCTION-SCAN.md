@@ -312,7 +312,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-012 — Il tetto di 8 KB sul webhook pubblico si aggira con un percorso codificato, e il processo si spegne senza login
-**ALTO · VERIFICATO (banco con filtro, controller e flag JVM veri; codice riletto) · APERTO — si chiude con la rimozione di Strava (S-021)**
+**ALTO · VERIFICATO (banco con filtro, controller e flag JVM veri; codice riletto) · CORRETTO (il filtro confronta il percorso decodificato (`UrlPathHelper.getPathWithinApplication`, come gli altri due filtri), quindi `/webhooks/%73trava` ha lo stesso tetto di 8 KB. Chiuso senza aspettare la rimozione di Strava (S-021), che resta la strada decisa. `TheWebhookBodyIsBoundedTest.anEncodedPathIsStillBounded`, vista fallire (200 invece di 413))**
 
 - **Dove**: `WebhookBodyLimitFilter.java:27` confronta `PATH` con `request.getRequestURI()`, che è il
   percorso **grezzo**; il mapping del filtro (`SecurityConfig.java:464`), Spring Security e Spring MVC
@@ -1122,7 +1122,7 @@ raggruppano.
 - `plan.exerciseSets={0} esercizi · {1} serie` (`messages_it.properties:660`) senza `choice`.
 
 ### S-070 — Le calorie che arrivano dal telefono sono già attive, e il server le tratta come totali
-**ALTO · VERIFICATO (Android: codice del plugin; server riletto) + PLAUSIBILE (iOS) · APERTO**
+**ALTO · VERIFICATO (Android: codice del plugin; server riletto) + PLAUSIBILE (iOS) · CORRETTO (all'arrivo dal telefono le calorie attive diventano totali (`HealthWorkoutService.totalKcal` → `RestingMetabolism.totalKcal`, sulla durata intera). Residuo dichiarato: le righe già salvate dal telefono restano attive, ricalcolarle è una decisione aperta. `HealthWorkoutServiceTest.thePhonesActiveCaloriesAreStoredAsTotal`, vista fallire (620 invece di 708))**
 
 - **Dove**: il plugin Android legge `ActiveCaloriesBurnedRecord` (`HybrxHealthPlugin.kt:486`), iOS
   `totalEnergyBurned` di un `HKWorkout` (`.swift:434`, che per Apple è energia attiva); il server le
@@ -1136,7 +1136,7 @@ raggruppano.
 - **Sforzo**: piccolo (medio con il ricalcolo).
 
 ### S-071 — Nessun file `.FIT` diventa «palestra»: la forza è salvata come TRAINING
-**ALTO · VERIFICATO (codice riletto; banco del subagente con l'SDK FIT) · APERTO**
+**ALTO · VERIFICATO (codice riletto; banco del subagente con l'SDK FIT) · CORRETTO (il parser legge il sottosport: `TRAINING` + `STRENGTH_TRAINING` è palestra. Residuo dichiarato: le righe già importate si correggono solo rileggendo i file (vedi S-005). `AGymWatchFileIsGymTest` (file scritto con l'SDK FIT), vista fallire)**
 
 - `GarminFitParser.java:115` mappa solo `session.getSport()`; la palestra Garmin è `sport=TRAINING`,
   `sub_sport=STRENGTH_TRAINING`, e il sottosport non si legge. Le sedute di pesi da orologio non

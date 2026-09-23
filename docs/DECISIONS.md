@@ -16839,3 +16839,26 @@ dopo la riduzione il peso non conta più); il semaforo per le richieste con foto
 il picco per richiesta è diventato di pochi megabyte. **Residuo dichiarato**: HEIC e WebP, che il JDK
 non sa decodificare, passano come sono entro il tetto di sempre. Safari su iPhone converte già in JPEG
 quando carica una foto da un modulo, quindi il caso comune è coperto.
+
+**S-070 — le calorie del telefono tolte due volte.** Health Connect manda le calorie attive
+(`ActiveCaloriesBurnedRecord`), HealthKit il `totalEnergyBurned` di un allenamento, che per Apple è
+energia attiva. Da quando la colonna vuol dire *totale* (attive più il riposo dei minuti, come un
+orologio), il monitor toglie il riposo: le calorie del telefono lo perdevano una seconda volta, e
+un'ora di corsa da 700 attive ne contava 612. Adesso all'arrivo si aggiunge il riposo della durata,
+con la stessa funzione delle sedute fatte nell'app. **Non fatto**: le righe già salvate dal telefono.
+Ricalcolarle serve il profilo di ciascun atleta (non si fa in una migrazione SQL), e una seconda
+sincronizzazione non le riscrive perché le righe già viste si saltano. È una decisione, non una
+dimenticanza.
+
+**S-071 — la palestra dell'orologio che non era palestra.** Garmin scrive i pesi come `TRAINING`
+con sottosport `STRENGTH_TRAINING`; il parser leggeva solo lo sport. Adesso il sottosport decide
+quando dice forza, e solo allora: `TRAINING` con un altro sottosport resta allenamento generico. La
+prova scrive il file con l'SDK FIT, come un orologio. **Non fatto**: le sedute già importate restano
+TRAINING; si correggono solo rileggendo gli originali, che dipende da S-005.
+
+**S-012 — il tetto del webhook aggirato con una lettera codificata.** Il filtro confrontava il percorso
+grezzo, tutto il resto della catena quello decodificato: `/webhooks/%73trava` arrivava al controller
+senza tetto. Chiuso adesso, con la lettura del percorso che gli altri due filtri usano già, invece di
+aspettare la rimozione di Strava: la rimozione ha ancora decisioni aperte e passaggi verso Strava
+(revoca dei token, cancellazione della sottoscrizione), e un difetto che spegne il processo senza
+login non aspetta una decisione.

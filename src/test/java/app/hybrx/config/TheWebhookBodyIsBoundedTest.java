@@ -48,6 +48,28 @@ class TheWebhookBodyIsBoundedTest {
         verify(chain).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Scan S-012: il percorso scritto con una lettera codificata arriva allo stesso controller.
+     *
+     * <p>Il filtro confrontava {@code getRequestURI()}, che è il percorso grezzo, mentre il mapping del
+     * filtro, Spring Security e Spring MVC lavorano su quello decodificato: {@code /webhooks/%73trava}
+     * raggiungeva il controller senza nessun tetto, e tre richieste da 228 MB spegnevano il processo.
+     */
+    @Test
+    @DisplayName("un percorso codificato che porta allo stesso controller ha lo stesso tetto")
+    void anEncodedPathIsStillBounded() throws Exception {
+        MockHttpServletRequest encoded = post((int) WebhookBodyLimitFilter.MAX_BODY_BYTES + 1);
+        encoded.setRequestURI("/webhooks/%73trava");
+        FilterChain chain = mock(FilterChain.class);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(encoded, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(413);
+        verify(chain, never()).doFilter(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any());
+    }
+
     @Test
     @DisplayName("le altre strade non vengono toccate")
     void otherPathsAreNotFiltered() {

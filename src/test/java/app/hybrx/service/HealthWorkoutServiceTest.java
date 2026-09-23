@@ -82,6 +82,25 @@ class HealthWorkoutServiceTest {
         assertThat(activity.source()).isEqualTo("HEALTHKIT");
     }
 
+    /**
+     * Le calorie del telefono sono attive, e si salvano totali.
+     *
+     * <p>Scan S-070. Health Connect manda {@code ActiveCaloriesBurnedRecord}, HealthKit il
+     * {@code totalEnergyBurned} di un allenamento, che per Apple e' energia attiva. La colonna invece
+     * vuol dire TOTALE - attive piu' il riposo dei minuti, come un orologio - e il monitor ne toglie il
+     * riposo: 620 attive salvate cosi' com'erano diventavano circa 530 nel conto del giorno.
+     */
+    @Test
+    void thePhonesActiveCaloriesAreStoredAsTotal() {
+        service.save(USER, upload(List.of(workout("kcal", NOW.minusSeconds(3600), NOW))), window());
+
+        var captured = ArgumentCaptor.forClass(NewActivity.class);
+        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any(), any(), any());
+        assertThat(captured.getValue().calories())
+                .isEqualTo(RestingMetabolism.totalKcal(620, 3600, profile()))
+                .isGreaterThan(620);
+    }
+
     @Test
     void replayDoesNotPublishAnotherBusinessEventButMergePublishesAChange() {
         when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))

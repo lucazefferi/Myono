@@ -21,6 +21,7 @@ import com.garmin.fit.RecordMesg;
 import com.garmin.fit.SessionMesg;
 import app.hybrx.model.SportType;
 import com.garmin.fit.Sport;
+import com.garmin.fit.SubSport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -112,7 +113,7 @@ public class GarminFitParser implements FitParser {
         SessionMesg session = collected.firstSession(file);
         return new ParsedActivity(
                 toInstant(session.getStartTime()),
-                mapSport(session.getSport()),
+                mapSport(session.getSport(), session.getSubSport()),
                 seconds(session.getTotalElapsedTime()),
                 seconds(session.getTotalTimerTime()),
                 toDouble(session.getTotalDistance()),
@@ -251,8 +252,17 @@ public class GarminFitParser implements FitParser {
      * message bundle translates a handful. {@link SportType#normalize} folds them onto the values
      * we can actually name, and anything unrecognised becomes {@code OTHER} rather than throwing —
      * a new sport in someone's watch firmware must never fail an import.
+     *
+     * <p>The sub-sport decides one case: Garmin writes a weights session as {@code TRAINING} with
+     * sub-sport {@code STRENGTH_TRAINING}. Read by the sport alone, every gym session from a watch
+     * was a generic workout - it did not count as gym in the week, did not close the planned
+     * session and did not merge with the one logged in the app (scan S-071).
      */
-    private String mapSport(Sport sport) {
+    private String mapSport(Sport sport, SubSport subSport) {
+        if (subSport != null && subSport != SubSport.INVALID
+                && SportType.normalize(subSport.name()) == SportType.STRENGTH) {
+            return SportType.STRENGTH.id();
+        }
         if (sport == null || sport == Sport.INVALID) {
             return UNKNOWN_SPORT;
         }

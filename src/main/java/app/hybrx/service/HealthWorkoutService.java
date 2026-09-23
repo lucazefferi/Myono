@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.dto.NewActivity;
@@ -65,10 +66,10 @@ public class HealthWorkoutService {
             throw new TooManyStored();
         }
         var existingIds = activities.existingSourceIds(userId, upload.provider(), seen);
-        Integer profileMaxHr = users.getProfile(userId).effectiveMaxHr();
+        AthleteProfile profile = users.getProfile(userId);
         for (var workout : upload.workouts()) {
             if (existingIds.contains(workout.externalId())) continue;
-            NewActivity normalized = normalize(upload.provider(), workout, profileMaxHr);
+            NewActivity normalized = normalize(upload.provider(), workout, profile);
             var written = activities.createKnownNewWithResult(userId, normalized, workout.title(),
                     workout.originalAppId(), workout.providerModifiedAt());
             if (written.disposition() == WriteDisposition.CREATED) {
@@ -132,7 +133,7 @@ public class HealthWorkoutService {
     }
 
     private NewActivity normalize(String provider, HealthWorkoutUpload.Workout workout,
-            Integer profileMaxHr) {
+            AthleteProfile profile) {
         SportType sport = SportType.normalize(workout.sportType());
         int elapsed = Math.toIntExact(
                 Duration.between(workout.startTime(), workout.endTime()).toSeconds());
@@ -144,7 +145,7 @@ public class HealthWorkoutService {
                 : (int) Math.round((sport == SportType.RUNNING || sport == SportType.WALKING
                         || sport == SportType.HIKING)
                         ? workout.averageCadenceSpm() / 2d : workout.averageCadenceSpm());
-        Integer maxHr = profileMaxHr;
+        Integer maxHr = profile.effectiveMaxHr();
         if (maxHr == null || workout.maxHeartRate() != null && workout.maxHeartRate() > maxHr) {
             maxHr = workout.maxHeartRate();
         }
@@ -155,7 +156,21 @@ public class HealthWorkoutService {
         return new NewActivity(workout.startTime(), sport.id(), elapsed,
                 workout.movingTimeSeconds(), workout.distanceMeters(), workout.averageHeartRate(),
                 workout.maxHeartRate(), pace, workout.averagePowerWatts(), workout.maxPowerWatts(),
-                cadence, workout.elevationGainMeters(), workout.calories(), load,
+                cadence, workout.elevationGainMeters(), totalKcal(workout, elapsed, profile), load,
                 workout.externalId(), provider, null);
+    }
+
+    /**
+     * Le calorie del telefono come le salva questa applicazione: totali.
+     *
+     * <p>Tutti e due i telefoni mandano calorie ATTIVE - Health Connect le legge da
+     * {@code ActiveCaloriesBurnedRecord}, HealthKit dal {@code totalEnergyBurned} dell'allenamento,
+     * che per Apple e' energia attiva. La colonna vuol dire totale, attive piu' il riposo dei minuti,
+     * come la scrive un orologio e come la scrive una seduta fatta qui (RestingMetabolism); salvate
+     * come arrivavano, il monitor ne toglieva il riposo una seconda volta. Scan S-070.
+     */
+    private static Integer totalKcal(HealthWorkoutUpload.Workout workout, int elapsedSeconds,
+            AthleteProfile profile) {
+        return RestingMetabolism.totalKcal(workout.calories(), elapsedSeconds, profile);
     }
 }
