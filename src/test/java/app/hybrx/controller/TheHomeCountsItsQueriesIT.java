@@ -43,9 +43,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * apertura riempie le cache, la seconda è quella che un atleta paga ogni volta: tutte e due si
  * stampano, e la soglia è fissata sulla seconda.
  *
- * <p>Chiesto così: <i>«misura, e decidiamo»</i>. La soglia è larga di proposito finché il primo
- * numero non si è visto in CI; dopo si stringe a quel numero più un margine, così un'ottimizzazione
- * si vede e una regressione non passa.
+ * <p>Chiesto così: <i>«misura, e decidiamo»</i>. Il primo numero visto in CI è stato 64 alla prima
+ * apertura e 53 alla seconda - lo scan ne stimava 60-90 leggendo il codice. La soglia è 60: una
+ * regressione non passa, e un'ottimizzazione si vede abbassandola.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -114,7 +114,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
 
         // Stampato apposta: e' il numero che si legge nel log della CI per decidere.
         System.out.println("S-042 home statements: first=" + first + " second=" + second);
-        assertThat(second).as("query della seconda apertura della home").isLessThan(400);
+        // Misurato in CI il 23/09: first=64, second=53. La soglia e' quel numero piu' un margine per
+        // un blocco nuovo della home: chi la supera o toglie query o alza qui, dicendo perche'.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(60);
     }
 
     /** Un atleta attivo con qualche allenamento negli ultimi giorni, come la home di tutti i giorni. */

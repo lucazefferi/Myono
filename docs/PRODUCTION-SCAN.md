@@ -759,8 +759,8 @@ raggruppano.
   carico del lancio.
 - **La prova che lo misura**: un proxy di test sul `DataSource` che conta le `prepareStatement` su
   due `GET /dashboard`, con la soglia fissata dopo la prima misura. **Scritta il 23/09**
-  (`TheHomeCountsItsQueriesIT`): stampa `S-042 home statements: first=… second=…` nel log della CI;
-  soglia larga (400) finché il primo numero non si è visto, poi si stringe.
+  (`TheHomeCountsItsQueriesIT`): **misurato in CI, 64 query alla prima apertura e 53 alle
+  successive**, con cinque allenamenti recenti - la stima di 60-90 era pessimista. Soglia a 60.
 - **Correzione proposta**: un solo `AthleteNow` e un solo profilo per richiesta, passati ai servizi.
   È la regola di `CLAUDE.md` per i prompt, estesa alla pagina.
 - **Sforzo**: medio.
