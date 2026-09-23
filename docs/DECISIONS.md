@@ -16862,3 +16862,51 @@ senza tetto. Chiuso adesso, con la lettura del percorso che gli altri due filtri
 aspettare la rimozione di Strava: la rimozione ha ancora decisioni aperte e passaggi verso Strava
 (revoca dei token, cancellazione della sottoscrizione), e un difetto che spegne il processo senza
 login non aspetta una decisione.
+
+**S-014 e S-015 — due letture intere prima del controllo.** I `.FIT` venivano copiati tutti nell'heap e
+poi il validatore guardava la dimensione; adesso il controller guarda la dimensione dichiarata di ogni
+parte prima di copiarla, e le legge una alla volta. La foto profilo decodificava fino a cinquanta
+megapixel per tenerne 256 pixel; la decodifica è ora quella condivisa con le foto per il modello, che
+legge un pixel ogni n. **Misurato, non stimato**: ridurre una foto da 12 MP alloca meno di 20 MB, contro
+73 decodificandola intera. Il semaforo proposto non serve più: il picco per richiesta è piccolo.
+
+**S-027 — la password riscritta a sessione aperta, senza limite.** Cambio password, azzeramento e
+cancellazione verificano la password attuale con BCrypt, e nessuno aveva un limite. `PasswordAttempts`,
+cinque al minuto per atleta, **un secchio solo per i tre** perché il segreto è uno: tre secchi
+sarebbero quindici tentativi. Si chiede il permesso prima di BCrypt, non dopo, perché il costo da
+evitare è proprio la verifica. Al sesto tentativo l'atleta legge di aspettare un minuto, non che la
+password è sbagliata: dirgli «sbagliata» mentre scrive quella giusta sarebbe peggio del limite.
+
+**S-029 — il repair di Flyway a ogni avvio.** Era nato per un'emergenza vera (una migrazione fallita che
+bloccava ogni deploy dopo), ma a ogni avvio faceva anche l'altra cosa che sa fare: riallineare il
+checksum di una migrazione applicata e poi ritoccata. Il ritocco non girava in produzione e girava su
+ogni database nuovo. Adesso è un interruttore d'emergenza, `APP_FLYWAY_REPAIR_ON_BOOT`, da accendere per
+un deploy e togliere; e il checksum di **ogni** migrazione sta in un registro di prova a cui si
+aggiungono righe. La prova stampa la riga da aggiungere quando una migrazione è nuova, così il passo
+in più costa un copia e incolla e non una ricerca. **Accettato**: con il repair spento, una migrazione
+fallita a metà ferma l'avvio; con l'healthcheck di S-004 attivo su Railway il deploy vecchio resta in
+piedi, ed è il comportamento giusto.
+
+**S-023 e S-024 — la sessione di chi si voleva chiudere fuori.** Cambiare la password revocava i
+dispositivi ricordati e basta; la sessione dell'intruso restava. E non si poteva nemmeno trovarla: il
+registro delle sessioni le tiene per principal, e ogni accesso ne costruiva uno uguale solo a se
+stesso, quindi anche `maximumSessions(3)` contava cinque accessi dello stesso account come cinque
+persone. Adesso il principal è uguale per id dell'atleta, il registro è un bean, e dopo il cambio
+password le altre sessioni scadono; resta quella da cui la si è cambiata. Chiudere anche quella
+avrebbe mandato l'atleta al login un secondo dopo aver fatto la cosa giusta. **Effetto voluto da
+sapere**: il limite di tre sessioni adesso vale davvero, e il quarto accesso fa scadere il più vecchio.
+
+**S-057 — il remember-me che scambiava una gara per un furto.** Visto nei log di produzione: sessione
+scaduta, la pagina manda più richieste insieme, la prima ruota il token e le altre arrivano con quello
+vecchio. Spring le legge come un cookie rubato, cancella i token dell'atleta su tutti i dispositivi e
+lancia un'eccezione che arrivava fino a un 500. Adesso il token appena sostituito vale ancora **trenta
+secondi**, per le richieste già in viaggio dallo stesso dispositivo, e senza ruotarlo di nuovo (se no la
+richiesta successiva sarebbe quella che sembra rubata). Trenta secondi sono il prezzo accettato: un
+cookie copiato e riusato entro quella finestra passa. Fuori dalla finestra una discordanza è ancora un
+furto, i token vanno via come prima, ma l'atleta finisce al login e non su una pagina d'errore.
+
+**Legato a S-023, scoperto facendolo**: con il limite di tre sessioni finalmente vero, la sessione
+scaduta per il limite passava dal logout completo di Spring, e il gestore del remember-me cancella i
+token su **ogni** dispositivo: il quarto accesso avrebbe scollegato gli altri tre. La sessione scaduta
+adesso esce solo da quel dispositivo (contesto e cookie suoi). Rimedio scritto prima che il difetto
+arrivasse in produzione, e con la prova vista fallire sul gestore predefinito.

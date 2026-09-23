@@ -17,6 +17,7 @@ import app.hybrx.util.RateLimiter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -110,25 +111,31 @@ public class ImportController {
             return "redirect:/import";
         }
 
-        List<UploadResult> results = uploadService.queue(user.id(), toUploadedFiles(submitted));
+        // One file at a time, and a file over the limit is never read: its declared size is known
+        // before a byte is copied. All of them read first and judged afterwards was twenty parts of
+        // up to 25 MB in the heap at once, and ten such requests ended the process (scan S-014).
+        List<UploadResult> results = new ArrayList<>();
+        for (MultipartFile file : submitted) {
+            results.add(file.getSize() > UploadService.maxFileBytes()
+                    ? uploadService.tooLarge(file.getOriginalFilename())
+                    : uploadService.queue(user.id(), List.of(toUploadedFile(file))).get(0));
+        }
         redirectAttributes.addFlashAttribute("results", results);
         return "redirect:/import";
     }
 
     /**
-     * Reads the multipart payload into plain records at the edge of the application.
+     * Reads one part of the multipart payload into a plain record at the edge of the application.
      *
      * <p>Keeping {@code MultipartFile} in the controller is what lets the service be reused by the
      * provider webhooks planned in spec §16.1, where no multipart request exists.
      */
-    private List<UploadedFile> toUploadedFiles(List<MultipartFile> files) {
-        return files.stream().map(file -> {
-            try {
-                return new UploadedFile(file.getOriginalFilename(), file.getBytes());
-            } catch (IOException e) {
-                throw new UncheckedIOException("Cannot read uploaded file", e);
-            }
-        }).toList();
+    private static UploadedFile toUploadedFile(MultipartFile file) {
+        try {
+            return new UploadedFile(file.getOriginalFilename(), file.getBytes());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read uploaded file", e);
+        }
     }
 
     /**

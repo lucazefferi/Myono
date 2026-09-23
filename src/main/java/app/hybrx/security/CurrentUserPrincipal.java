@@ -68,4 +68,22 @@ public class CurrentUserPrincipal implements UserDetails {
     public boolean isCredentialsNonExpired() {
         return true;
     }
+
+    /**
+     * The same athlete is the same principal, whichever sign-in built it.
+     *
+     * <p>The session registry keys an athlete's sessions by principal. Without this every sign-in
+     * built a principal equal only to itself: {@code maximumSessions(3)} counted five sign-ins of
+     * one account as five people, and nothing could find an athlete's sessions to close them
+     * (scan S-023, S-024).
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof CurrentUserPrincipal that && userId().equals(that.userId());
+    }
+
+    @Override
+    public int hashCode() {
+        return userId().hashCode();
+    }
 }

@@ -9,6 +9,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.security.PasswordAttempts;
 import app.hybrx.security.SessionTerminator;
 import app.hybrx.service.GdprService;
 
@@ -19,12 +20,16 @@ public class PrivacyController {
     private final GdprService gdpr;
     private final CurrentUserProvider currentUserProvider;
     private final SessionTerminator sessionTerminator;
+    /** A limit on typing the password again: see {@link PasswordAttempts}. */
+    private final PasswordAttempts passwordAttempts;
 
     public PrivacyController(
             GdprService gdpr,
             CurrentUserProvider currentUserProvider,
-            SessionTerminator sessionTerminator) {
+            SessionTerminator sessionTerminator,
+            PasswordAttempts passwordAttempts) {
         this.gdpr = gdpr;
+        this.passwordAttempts = passwordAttempts;
         this.currentUserProvider = currentUserProvider;
         this.sessionTerminator = sessionTerminator;
     }
@@ -48,6 +53,10 @@ public class PrivacyController {
 
         CurrentUser user = currentUserProvider.get();
 
+        if (!passwordAttempts.allow(user.id())) {
+            redirectAttributes.addFlashAttribute("errorKey", "password.tooManyAttempts");
+            return "redirect:/privacy";
+        }
         if (!gdpr.deleteAccount(user.id(), password)) {
             redirectAttributes.addFlashAttribute("errorKey", "privacy.delete.wrongPassword");
             return "redirect:/privacy";

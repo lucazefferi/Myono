@@ -2,6 +2,7 @@ package app.hybrx.config;
 
 
 
+import app.hybrx.security.GracefulRememberMeServices;
 import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
 import app.hybrx.security.LoginThrottleFilter;
 
@@ -33,6 +34,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionRegistry;
+import java.util.List;
+import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
+import org.springframework.security.web.session.ConcurrentSessionFilter;
+import org.springframework.security.config.ObjectPostProcessor;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
@@ -168,7 +177,8 @@ public class SecurityConfig {
             LanguageAwareAuthenticationSuccessHandler successHandler,
             PersistentTokenBasedRememberMeServices rememberMeServices,
             UserDetailsService users,
-            PasswordEncoder passwords)
+            PasswordEncoder passwords,
+            SessionRegistry sessionRegistry)
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
@@ -298,7 +308,21 @@ public class SecurityConfig {
                         // server no longer has. Without this it is a silent new session and the
                         // athlete is left wondering why they were signed out.
                         .invalidSessionUrl("/login?expired")
-                        .maximumSessions(3))
+                        // A session expired by the limit, or by a password change, signs out that
+                        // device only. Spring's default runs every logout handler, and the
+                        // remember-me one deletes the athlete's tokens on every device: a fourth
+                        // sign-in would have signed out the other three.
+                        .withObjectPostProcessor(new ObjectPostProcessor<ConcurrentSessionFilter>() {
+                            @Override
+                            public <O extends ConcurrentSessionFilter> O postProcess(O filter) {
+                                filter.setLogoutHandlers(expiredSessionLogout(rememberMeServices));
+                                return filter;
+                            }
+                        })
+                        .maximumSessions(3)
+                        // A bean, not the private one Spring would build: changing the password
+                        // has to find the athlete's other sessions to expire them (S-024).
+                        .sessionRegistry(sessionRegistry))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                         .httpStrictTransportSecurity(hsts -> hsts
@@ -407,8 +431,10 @@ public class SecurityConfig {
      */
     static PersistentTokenBasedRememberMeServices rememberMeServices(String key, int days,
             boolean secure, UserDetailsService users, PersistentTokenRepository tokens) {
+        // Patient with the token it has just rotated: several requests after an expired session
+        // used to look like a stolen cookie (S-057). See GracefulRememberMeServices.
         PersistentTokenBasedRememberMeServices services =
-                new PersistentTokenBasedRememberMeServices(key, users, tokens);
+                new GracefulRememberMeServices(key, users, tokens);
         services.setParameter("remember-me");
         services.setCookieName("hybrx-remember");
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
@@ -449,6 +475,25 @@ public class SecurityConfig {
         registration.addUrlPatterns(WebhookBodyLimitFilter.PATH);
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
+    }
+
+    /**
+     * What signing out an expired session does: this device's context and remember-me cookie, and
+     * nothing on any other device (S-023, S-024).
+     */
+    static List<LogoutHandler> expiredSessionLogout(RememberMeServices rememberMe) {
+        return List.of(new SecurityContextLogoutHandler(),
+                (request, response, authentication) -> rememberMe.loginFail(request, response));
+    }
+
+    /**
+     * The sessions open for each athlete: what enforces {@code maximumSessions(3)}, and what
+     * {@code SessionTerminator} reads to close the others after a password change. A bean, so the
+     * session-destroyed events published below reach it.
+     */
+    @Bean
+    SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
     }
 
     /**

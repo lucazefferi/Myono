@@ -343,7 +343,7 @@ raggruppano.
 - **Correzione proposta**: la rimozione di Strava.
 
 ### S-014 — Upload `.FIT`: i file si leggono in memoria prima di controllarne la dimensione
-**MEDIO · PLAUSIBILE (codice e aritmetica, non eseguito) · APERTO**
+**MEDIO · PLAUSIBILE (codice e aritmetica, non eseguito) · CORRETTO (il controller guarda la dimensione dichiarata di ogni parte prima di copiarla, e le legge una alla volta: un file oltre i 4 MiB riceve il suo rifiuto senza essere letto (`UploadService.tooLarge`). Non fatto: i limiti multipart restano globali (le foto ne hanno bisogno), e le parti grandi stanno su tmpfs, fuori dall'heap. `AnOversizedFitIsNeverReadTest`, vista fallire)**
 
 - **Dove**: `ImportController.java:127`: `getBytes()` su ogni parte prima di `FitFileValidator`
   (tetto 4 MiB). I limiti multipart sono 25 MB per file e 64 MB per richiesta
@@ -357,7 +357,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-015 — Foto del profilo: 50 megapixel decodificati in un heap da 512 MB
-**MEDIO · PLAUSIBILE (aritmetica, immagine non costruita) · APERTO**
+**MEDIO · PLAUSIBILE (aritmetica, immagine non costruita) · CORRETTO (la decodifica è condivisa con le foto per il modello (`ImageShrink`, S-048) e legge un pixel ogni n quando l'immagine è più del doppio del necessario. Misurato: ridurre una foto da 12 MP a 256 px alloca meno di 20 MB, contro 73 MB decodificandola intera. `AProfilePhotoIsDecodedSmallTest`, vista fallire)**
 
 - **Dove**: `ProfilePhotoService.java:67` (`MAX_DECODED_PIXELS = 50 M`), mentre si conservano 256 px.
 - **Scenario**: un'immagine appena sotto il tetto sono ~200 MB decodificati (4 byte per pixel), ~400
@@ -478,7 +478,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-023 — Il limite di tre sessioni per account non limita niente
-**BASSO · VERIFICATO (banco con `SessionRegistryImpl`; codice riletto) · APERTO**
+**BASSO · VERIFICATO (banco con `SessionRegistryImpl`; codice riletto) · CORRETTO (`CurrentUserPrincipal` è uguale per id dell'atleta, e il registro delle sessioni è un bean usato da `maximumSessions(3)`: due accessi dello stesso atleta sono un principal solo. `APasswordChangeClosesTheOtherSessionsTest`, vista fallire)**
 
 - **Dove**: `SecurityConfig.java:298` `maximumSessions(3)`; `CurrentUserPrincipal` non ridefinisce
   `equals`/`hashCode`, e il registro delle sessioni usa il principal come chiave. Ogni accesso
@@ -490,7 +490,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-024 — Cambiare password non chiude le altre sessioni
-**MEDIO · VERIFICATO (codice: nessun `expireNow` né `getAllSessions` in `src/main`) · APERTO**
+**MEDIO · VERIFICATO (codice: nessun `expireNow` né `getAllSessions` in `src/main`) · CORRETTO (dopo il cambio password `SessionTerminator.endOtherSessions` fa scadere le altre sessioni dell'atleta e tiene quella corrente; la cancellazione dell'account chiude tutte. L'azzeramento dei dati non tocca le credenziali e non chiude niente, di proposito. `APasswordChangeClosesTheOtherSessionsTest`, vista fallire)**
 
 - **Dove**: `UserService.changePassword` revoca solo i dispositivi ricordati (remember-me); lo
   stesso vale per il reset e per la cancellazione dell'account, che chiude solo la sessione
@@ -535,7 +535,7 @@ raggruppano.
 - **Sforzo**: grande, se si fa bene; niente, se si accetta.
 
 ### S-027 — Le verifiche della password a sessione aperta non hanno limite
-**MEDIO · VERIFICATO (nessun limitatore nei controller; BCrypt misurato ~300 ms) · APERTO**
+**MEDIO · VERIFICATO (nessun limitatore nei controller; BCrypt misurato ~300 ms) · CORRETTO (`PasswordAttempts`: cinque verifiche al minuto per atleta, un secchio solo per cambio password, azzeramento dei dati e cancellazione dell'account, chiesto prima di BCrypt; oltre, «Troppi tentativi, riprova fra un minuto». `ThePasswordCannotBeGuessedTest`, vista fallire)**
 
 - **Dove**: `/profile/password` (`ProfileController.java:174`), `/profile/reset` (`:207`),
   `/privacy/delete-account` (`PrivacyController.java:43`): ognuna controlla la password corrente
@@ -557,7 +557,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-029 — `flyway.repair()` a ogni avvio: una migrazione già applicata si può cambiare senza che niente lo dica
-**MEDIO · VERIFICATO (codice, prova) · APERTO**
+**MEDIO · VERIFICATO (codice, prova) · CORRETTO (il repair all'avvio è spento, resta solo come interruttore d'emergenza (`APP_FLYWAY_REPAIR_ON_BOOT`, DEPLOYMENT §6.3); `AppliedMigrationChecksumTest` tiene il checksum di tutte le 107 migrazioni in un registro a cui si aggiungono righe, e rifiuta anche una migrazione rinominata o tolta. `FlywayRepairsOnlyWhenAskedTest`; tutte e due viste fallire (un commento aggiunto a V1, il repair sempre acceso))**
 
 - **Dove**: `FlywayConfig.java:29-31` esegue `repair()` e poi `migrate()` a ogni avvio. Il javadoc
   dice che `AppliedMigrationChecksumTest` impedisce di modificare una migrazione applicata, ma la
@@ -966,7 +966,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-057 — Un rinnovo del remember-me in parallelo butta fuori l'atleta con un 500
-**MEDIO · VERIFICATO (log di produzione, configurazione) + PLAUSIBILE (la causa) · APERTO**
+**MEDIO · VERIFICATO (log di produzione, configurazione) + PLAUSIBILE (la causa) · CORRETTO (`GracefulRememberMeServices`: il token appena ruotato vale ancora 30 secondi per le richieste già partite; una discordanza vera fuori da quella finestra resta un furto (token cancellati) ma finisce al login invece che in un 500. E una sessione scaduta per il limite esce solo da quel dispositivo (`SecurityConfig.expiredSessionLogout`). `ARememberedDeviceSurvivesARaceTest` e `AnExpiredSessionSignsOutOneDeviceTest`, viste fallire (la prima con lo stesso `CookieTheftException` dei log di produzione))**
 
 - **Visto in produzione** (2026-09-22 16:49): `CookieTheftException: Invalid remember-me token
   (Series/token mismatch)` arrivato fino al servlet, cioè un 500.

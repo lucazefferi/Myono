@@ -895,6 +895,10 @@ the other is immutable and stays where it is.
 **A failed migration means the application will not boot.** `ddl-auto=validate`, and migrations run
 at start-up after the deploy — pushing alone changes nothing, and an applied migration is immutable,
 comments included.
+**Every migration has a line in `src/test/resources/applied-migration-checksums.txt`**: a new one
+adds its line (the test prints it), an applied one never changes it. `flyway repair` no longer runs
+on every boot - it silently accepted an edited migration - and exists only behind
+`APP_FLYWAY_REPAIR_ON_BOOT`, for one deploy (scan S-029).
 
 ---
 

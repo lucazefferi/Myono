@@ -122,8 +122,8 @@ class PhotoUploadLimitTest {
      * photographs, and that path has its own shape — a cap on the number of files per request, its
      * own per-athlete rate limit, a signature check that rejects anything that is not a FIT before a
      * job is queued, and no Base64 amplification, because a FIT file is parsed here rather than
-     * encoded into somebody's prompt. It is bounded by the servlet request limit; a size check before
-     * its own {@code getBytes()} would still be an improvement, and is not what this test is about.
+     * encoded into somebody's prompt. It checks each part's declared size before its own
+     * {@code getBytes()} (scan S-014, {@code AnOversizedFitIsNeverReadTest}).
      */
     @Test
     @DisplayName("only the intake copies a photograph into the heap")

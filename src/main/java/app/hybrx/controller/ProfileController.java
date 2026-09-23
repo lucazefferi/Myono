@@ -8,6 +8,8 @@ import app.hybrx.dto.ProfileForm;
 import app.hybrx.model.OnboardingStep;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.security.PasswordAttempts;
+import app.hybrx.security.SessionTerminator;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.security.PasswordPolicy;
@@ -50,6 +52,10 @@ public class ProfileController {
     private final ProfilePhotoService photos;
     private final GdprService gdpr;
     private final OnboardingService onboarding;
+    /** A limit on typing the password again: see {@link PasswordAttempts}. */
+    private final PasswordAttempts passwordAttempts;
+    /** Closes the athlete's other sessions after a password change. */
+    private final SessionTerminator sessionTerminator;
 
     public ProfileController(
             UserService userService,
@@ -60,7 +66,9 @@ public class ProfileController {
             BodyComposition body,
             ProfilePhotoService photos,
             GdprService gdpr,
-            OnboardingService onboarding) {
+            OnboardingService onboarding,
+            PasswordAttempts passwordAttempts,
+            SessionTerminator sessionTerminator) {
         this.userService = userService;
         this.currentUserProvider = currentUserProvider;
         this.passwordPolicy = passwordPolicy;
@@ -70,6 +78,8 @@ public class ProfileController {
         this.photos = photos;
         this.gdpr = gdpr;
         this.onboarding = onboarding;
+        this.passwordAttempts = passwordAttempts;
+        this.sessionTerminator = sessionTerminator;
     }
 
     /**
@@ -176,6 +186,7 @@ public class ProfileController {
             @Valid @ModelAttribute("passwordForm") ChangePasswordForm passwordForm,
             BindingResult bindingResult,
             Model model,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
@@ -185,12 +196,17 @@ public class ProfileController {
             return renderWithPasswordError(model, user, errorKey);
         }
 
+        if (!passwordAttempts.allow(user.id())) {
+            return renderWithPasswordError(model, user, "password.tooManyAttempts");
+        }
         boolean changed = userService.changePassword(
                 user.id(), passwordForm.getCurrentPassword(), passwordForm.getNewPassword());
         if (!changed) {
             return renderWithPasswordError(model, user, "password.current.invalid");
         }
 
+        // Whoever the athlete was shutting out keeps no session either (S-024).
+        sessionTerminator.endOtherSessions(request);
         redirectAttributes.addFlashAttribute("successKey", "password.changed");
         return "redirect:/profile";
     }
@@ -212,7 +228,8 @@ public class ProfileController {
 
         CurrentUser user = currentUserProvider.get();
 
-        if (!gdpr.resetRecordedData(user.id(), password)) {
+        boolean allowed = passwordAttempts.allow(user.id());
+        if (!allowed || !gdpr.resetRecordedData(user.id(), password)) {
             AthleteProfile profile = profileOf(user);
             model.addAttribute("profile", profile);
             addBiometrics(model, profile);
@@ -220,7 +237,7 @@ public class ProfileController {
             model.addAttribute("passwordForm", new ChangePasswordForm());
             model.addAttribute("passwordMinLength", passwordPolicy.minLength());
             addPhoto(model, user);
-            model.addAttribute("resetErrorKey", "reset.wrongPassword");
+            model.addAttribute("resetErrorKey", allowed ? "reset.wrongPassword" : "password.tooManyAttempts");
             return "user/profile";
         }
 

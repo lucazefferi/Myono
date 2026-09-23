@@ -130,7 +130,7 @@ class RememberMeTest {
         assertThat(config)
                 .as("the generated value is what the service is built with")
                 .contains("rememberMeServices(rememberMeKey(), days, secure, users, tokens)")
-                .contains("new PersistentTokenBasedRememberMeServices(key, users, tokens)");
+                .contains("new GracefulRememberMeServices(key, users, tokens)");
     }
 
     /**

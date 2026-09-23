@@ -48,6 +48,22 @@ public class UploadService {
         return results;
     }
 
+    /**
+     * The answer for a file that was too large to read at all.
+     *
+     * <p>The controller asks this before copying the part into the heap, from the size the request
+     * declared: the validator's own size check comes after {@code getBytes()}, which is the copy
+     * the limit exists to prevent (scan S-014). Same message as a file the validator refuses.
+     */
+    public UploadResult tooLarge(String filename) {
+        return UploadResult.rejected(sanitizeForDisplay(filename), FitFileValidator.Rejection.TOO_LARGE);
+    }
+
+    /** The largest file worth reading, for the controller's check before the copy. */
+    public static long maxFileBytes() {
+        return FitFileValidator.MAX_SIZE;
+    }
+
     private UploadResult queueOne(UUID userId, UploadedFile file) {
         String originalName = sanitizeForDisplay(file.filename());
         byte[] content = file.content();
