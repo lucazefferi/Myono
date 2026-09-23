@@ -305,17 +305,12 @@ public class ChatService {
             }
         }
 
-        // A deterministic perimeter runs before budget checks and before provider lookup. A rejected
-        // general-knowledge prompt therefore cannot consume a call or rely on the model choosing to
-        // obey a sentence in its own prompt.
-        //
-        // Unless it is an answer to a question we asked, in which case the subject was supplied by
-        // the question and the reply does not have to restate it. The stricter check runs first and
-        // the lookup only happens when it fails, so the ordinary path is unchanged and costs no
-        // extra read - and the forbidden subjects are still refused on the athlete's own words.
-        if (!topicPolicy.allows(cleaned, !photos.isEmpty())
-                && !(weAskedSomething(userId, conversationId, coachQuestion)
-                        && topicPolicy.allowsAnswer(cleaned))) {
+        // A deterministic perimeter runs before budget checks and before provider lookup: an
+        // explicitly forbidden subject, or an attempt to rewrite the rules, cannot consume a call or
+        // rely on the model choosing to obey a sentence in its own prompt. Everything else goes on -
+        // the fine perimeter is the prompt's (see CoachTopicPolicy for why the list is of what is
+        // out, and not of what is in).
+        if (!topicPolicy.allows(cleaned)) {
             return refuseOutsidePerimeter(userId, conversationId, cleaned);
         }
 
@@ -635,30 +630,6 @@ public class ChatService {
                     .orElseThrow(() -> new NotFoundException("No conversation " + conversationId + " for this user"));
         }
         return conversations.save(new ChatConversation(idGenerator.newId(), userId, firstQuestion));
-    }
-
-    /**
-     * Whether the coach has just asked the athlete something, so this message is an answer.
-     *
-     * <p>Two ways it can be true, and they are the same situation seen from two places: the caller
-     * is handing over a question a dashboard card asked, or the last thing said on this thread was
-     * a question of ours. The second is what makes an answer inside the chat work as well - the
-     * coach ends most of its replies with a question, and a two-word answer to one of them was
-     * being turned away exactly like the card's was.
-     *
-     * <p>Only consulted when the ordinary check has already failed, so a thread is read once, on
-     * the messages that would otherwise be refused.
-     */
-    private boolean weAskedSomething(UUID userId, UUID conversationId, String coachQuestion) {
-        if (coachQuestion != null && coachQuestion.strip().endsWith("?")) {
-            return true;
-        }
-        if (conversationId == null) {
-            return false;
-        }
-        return lastCoachTurn(conversationId, userId)
-                .map(said -> plainTextOf(said).endsWith("?"))
-                .orElse(false);
     }
 
     /** Whether this exact question is already the last thing the coach said here. */

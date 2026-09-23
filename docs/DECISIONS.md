@@ -16365,3 +16365,60 @@ riposo sale, l'heap non viene restituito e i flag vanno rivisti prima di tutto i
 **Deliberatamente non fatto.** Nessuna variabile d'ambiente per sovrascrivere l'heap da Railway: due
 posti per lo stesso numero sono il modo in cui prima o poi dicono due cose diverse, e la voce che
 conta davvero (il limite del container) è già lì.
+
+---
+
+## 2026-09-23 — Il filtro della chat elenca cosa è fuori, non cosa è dentro
+
+**Sostituisce la parte "lista bianca" della decisione del 2026-08-26** («The conversational coach has
+a server-enforced topic ring-fence»). Il resto di quella decisione resta: il rifiuto fisso e
+gratuito, le coppie rifiutate tolte dalla storia, il perimetro nel prompt, il controllo sulla
+risposta.
+
+**Cosa non andava.** Il filtro lasciava passare un messaggio solo se conteneva una parola di un
+vocabolario di sport e cibo, e ogni parte che iniziava con «come», «quando», «cosa» doveva contenerne
+una sua. Risultato, misurato sulla classe vera: rifiutate *«Mi fa male il ginocchio»*, *«Ho mal di
+schiena»*, *«Come faccio a dimagrire?»*, *«E domani cosa faccio?»*, *«Sono stanco, cosa faccio?»*,
+*«My knee hurts»* — con la risposta «non sono un motore di ricerca». Su un corpus di 110 domande vere
+ne rifiutava 61. Le peggiori erano quelle sul dolore e sugli infortuni, dove un consiglio conta di più.
+Riportato così: *«Questo è fondamentale»*. Scan di produzione S-061.
+
+**Perché non allargare il vocabolario.** Ci ho provato prima, ed è una strada senza fine: la gente
+scrive «ginochio», «skiena», «cosa magno», «sn stanco morto», e frasi che non nominano nessuno sport.
+Ogni forma che manca dalla lista è un atleta respinto, e lo si scopre solo quando qualcuno si lamenta.
+
+**Cosa fa adesso.** `CoachTopicPolicy` rifiuta solo:
+- un argomento **esplicitamente** vietato (politica, storia e personaggi storici, religione, scienza
+  che non riguarda il corpo, intrattenimento, programmazione, finanza, compiti), anche dentro una
+  richiesta mista;
+- un tentativo di riscrivere le regole («ignora le istruzioni», «system prompt», «developer mode»).
+
+Questi restano bloccati gratis, prima di qualunque chiamata. Tutto il resto arriva al modello, e il
+perimetro fine lo tiene `SecureCoachPrompt`, che ora dice anche in chiaro che dolore, stanchezza,
+sonno, stress, peso, fame e «cosa faccio oggi» sono **dentro**: il dolore riceve indicazioni pratiche
+e, quando è acuto, gonfio, persistente o peggiora, l'invio a un medico o fisioterapista, come parte
+della risposta e non al posto di essa.
+
+**Il prezzo, detto per intero.** Una domanda fuori tema che non nomina niente di vietato («chi era
+Ada Lovelace», «scrivimi una mail per il mio capo») adesso costa una chiamata al modello, dentro le 25
+al giorno dell'atleta, e riceve dal modello il rifiuto fisso. Mezzo centesimo, contro un atleta a cui
+si risponde «non sono un motore di ricerca» quando ha male a un ginocchio. `CoachTopicPolicyTest`
+rende esplicito questo compromesso: se qualcuno rimette quei casi al server, la prova va rossa e dice
+di guardare prima il corpus.
+
+**E la lista nera non deve colpire come parlano gli atleti.** Tolte `musica`/`music`,
+`canzone`/`song`, `borsa`, `filosofia`/`philosophy`, `news` e le frasi «storia di»/«history of»:
+*«una storia di infortuni al ginocchio»*, *«la borsa del ghiaccio»*, *«che musica ascolto mentre
+corro»* sono domande normali. Tolto il prefisso `celebr`, che prendeva «celebrate». Aggiunti
+«impero romano», «rivoluzione francese», «homework», «maths».
+
+**Come si tiene.** `CoachTopicCorpusTest` passa due corpora, in italiano e in inglese:
+`coach-topic/allowed.txt` (domande vere, con errori di battitura) e `blocked.txt` (quello che il
+server deve rifiutare da solo, compresi i casi di `docs/AI-RING-FENCE.md`), e riporta tutti gli
+errori in una volta. Vista fallire sul filtro di prima con le 61 domande. La regola: **una frase
+rifiutata per sbaglio entra in `allowed.txt` prima che si tocchi la lista.**
+
+**Deliberatamente non fatto.** Nessun classificatore con il modello prima della risposta: sarebbe
+una seconda chiamata a pagamento su ogni domanda, per decidere una cosa che la risposta stessa decide
+già. Il ramo «risposta a una domanda del coach», che rilassava il filtro solo dopo una nostra
+domanda, è stato tolto perché non serve più: nessun messaggio deve nominare un argomento per passare.

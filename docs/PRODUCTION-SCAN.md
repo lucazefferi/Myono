@@ -1029,7 +1029,7 @@ raggruppano.
   formato).
 
 ### S-061 — Il filtro della chat rifiuta domande da allenatore: «Mi fa male il ginocchio», «Come faccio a dimagrire?»
-**ALTO · VERIFICATO (rieseguito qui sulla classe vera) · APERTO — da decidere**
+**ALTO · VERIFICATO (rieseguito qui sulla classe vera) · CORRETTO (filtro a lista nera, perimetro nel prompt; vedi DECISIONS 23/09)**
 
 - **Dove**: `CoachTopicPolicy.allows` (`:160-169`), applicato da `ChatService.java:315` prima del
   modello. È una lista di parole ammesse, e passa solo ciò che ne contiene una; l'eccezione vale per

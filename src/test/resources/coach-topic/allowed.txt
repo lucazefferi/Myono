@@ -1,0 +1,149 @@
+# Domande che un atleta fa davvero al suo coach, e che devono arrivare al modello.
+# Una per riga. Le righe con # sono commenti. Prima di aggiungere un'eccezione al filtro, aggiungi
+# qui la frase che la giustifica: e' il corpus che decide, non l'elenco delle parole.
+
+# --- dolore, infortuni, fastidi (le piu' importanti: qui un consiglio conta di piu')
+Mi fa male il ginocchio
+Mi fa male il ginocchio quando scendo le scale
+Ho mal di schiena
+Ho mal di schiena da due giorni, mi alleno lo stesso?
+Mi fa male la spalla quando alzo il braccio
+Ho un dolore al tallone la mattina
+Mi fa male il polpaccio destro
+Sento una fitta all'inguine
+Ho la caviglia gonfia
+Mi sono storto la caviglia ieri
+Ho i crampi di notte
+Ho male ai piedi dopo aver camminato
+Mi fa male il gomito quando faccio le trazioni
+Ho un fastidio al polso
+Ho la schiena bloccata
+Ho preso una botta al ginocchio
+Mi fa male il collo
+Ho mal di testa dopo l'allenamento, è normale?
+Ho le gambe pesanti
+Ho i quadricipiti distrutti da ieri
+Posso allenarmi con la febbre?
+Sono raffreddato, esco a correre?
+Ho il ciclo, mi alleno?
+
+# --- stanchezza, sonno, stress, umore
+Sono stanco, cosa faccio?
+Sono stanca, cosa faccio oggi?
+Ho dormito male stanotte
+Ho dormito 5 ore, mi alleno lo stesso?
+Non riesco a dormire bene
+Sono sfinito
+Mi sento senza energie
+Sono stressato dal lavoro, cosa faccio?
+Oggi non ho voglia di fare niente
+Non ho motivazione
+Mi sento giù di morale
+
+# --- peso, forma, composizione
+Come faccio a dimagrire?
+Voglio perdere 3 chili
+Voglio perdere peso entro l'estate
+Come perdo la pancia?
+Voglio mettere su massa
+Come faccio a ingrassare in modo sano?
+Voglio tonificarmi
+Sono ingrassato di 2 kg, cosa sbaglio?
+Perché non dimagrisco?
+Quanto dovrei pesare?
+
+# --- mangiare e bere
+Quanto devo mangiare stasera?
+Cosa mangio stasera?
+Cosa mangio prima di correre?
+Cosa mangio dopo la palestra?
+Ho fame tutto il giorno
+Posso bere una birra?
+Posso bere il caffè prima dell'allenamento?
+Quanta acqua devo bere?
+Ho mangiato troppo ieri sera
+Posso mangiare la pizza?
+Mangio poco la mattina, è un problema?
+Cosa posso cucinare con quello che ho in frigo?
+
+# --- programmare, oggi, domani, la settimana
+E domani cosa faccio?
+Cosa faccio domani?
+Cosa faccio oggi?
+Oggi cosa devo fare?
+Che allenamento faccio oggi?
+Quanti km devo correre domenica?
+Come organizzo la settimana?
+Ho solo 30 minuti, cosa faccio?
+Ho saltato ieri, recupero oggi?
+Posso fare due allenamenti oggi?
+Domani piove, cosa faccio?
+Sto andando bene?
+Come sto andando questo mese?
+Sono migliorato?
+Faccio troppo?
+Faccio troppo poco?
+
+# --- gare e obiettivi
+Come mi preparo per la mezza di ottobre?
+Riesco a fare la maratona sotto le 4 ore?
+Cosa faccio la settimana prima della gara?
+Quanto devo scaricare prima della gara?
+Voglio fare la mia prima Hyrox
+
+# --- esercizi e tecnica
+Come si fa lo squat?
+Quanto peso devo mettere sulla panca?
+Posso sostituire lo stacco?
+Mi consigli uno stretching per le anche?
+Come miglioro la postura?
+Come respiro quando corro?
+Quante trazioni dovrei fare?
+
+# --- l'app e i dati
+Cosa vuol dire il carico della settimana?
+Perché il mio indice di recupero è basso?
+Leggi il mio ultimo allenamento
+Cosa ne pensi della mia settimana?
+
+# --- inglese
+My knee hurts
+I slept badly last night
+How do I lose weight?
+What should I eat tonight?
+I'm tired, what should I do today?
+What should I do tomorrow?
+
+# --- frasi che la vecchia lista nera colpiva per sbaglio: devono passare
+Ho una storia di infortuni al ginocchio
+I have a history of knee injuries
+Metto la borsa del ghiaccio sul ginocchio?
+Che musica ascolto mentre corro?
+What music should I listen to while running?
+Qual è la tua filosofia di allenamento?
+Any news on my recovery?
+Ho la fascite plantare, posso correre?
+How should I celebrate after the marathon?
+
+# --- errori di battitura, abbreviazioni, dialetto
+mi fa male il ginochio
+o mal di skiena
+nn ho dormito
+cosa magno stasera
+sn stanco morto
+domani ke faccio
+
+# --- ancora inglese
+My lower back hurts after deadlifts
+I have a sharp pain in my shin when I run
+My legs feel heavy
+I can't sleep well before races
+I feel stressed and exhausted
+How can I lose belly fat?
+I want to gain muscle
+Can I drink beer after training?
+Can I train with a cold?
+Am I overtraining?
+Am I improving?
+How should I plan my week?
+I only have 20 minutes, what should I do?
