@@ -78,7 +78,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("a workout the provider priced is counted from the provider's figure, active part")
     void aMeasuredWorkoutIsUsedAsIs() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA, null, null));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
@@ -89,7 +89,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("a workout Strava returned without calories is estimated, not counted as zero")
     void aWorkoutWithoutCaloriesIsEstimated() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
@@ -100,7 +100,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("and it is labelled an estimate, because it is one")
     void anEstimatedWorkoutMakesTheTotalApproximate() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
 
         assertThat(service.today(ATHLETE, PROFILE, true).isApproximate()).isTrue();
     }
@@ -108,8 +108,8 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("one measured workout does not launder an estimated one beside it")
     void aPartlyEstimatedDayIsStillApproximate() {
-        given(new TrainedEnergy(SportType.CYCLING, 3600, 500, STRAVA),
-              new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA));
+        given(new TrainedEnergy(SportType.CYCLING, 3600, 500, STRAVA, null, null),
+              new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA, null, null));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
@@ -124,10 +124,10 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("running is not priced as an hour of curls")
     void theSportDecidesTheRate() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
         int running = service.today(ATHLETE, PROFILE, true).trainedKcal();
 
-        given(new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA));
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA, null, null));
         int lifting = service.today(ATHLETE, PROFILE, true).trainedKcal();
 
         assertThat(running).isGreaterThan(lifting);
@@ -136,7 +136,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("without a weight there is no estimate and no invented total")
     void noWeightMeansNoEstimate() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
 
         DailyEnergy energy = service.today(ATHLETE, null, false);
 
@@ -162,7 +162,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("the resting cost of the workout's minutes is not counted twice")
     void restingMetabolismIsNotIncluded() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA, null, null));
 
         // The tile read 1789 for days on end, and the reason was that 1789 was Mifflin-St Jeor over
         // this athlete's weight, height, age and sex - a constant. It is training only since then;
@@ -185,7 +185,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("our own stored figure is still our own figure")
     void anInAppWorkoutIsNeverMeasured() {
-        given(new TrainedEnergy(SportType.STRENGTH, 3600, 294, "IN_APP"));
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, 294, "IN_APP", null, null));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, false);
 
@@ -202,11 +202,49 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("una seduta fatta qui conta con la stima salvata, non con i minuti")
     void anInAppWorkoutUsesItsStoredEstimate() {
-        given(new TrainedEnergy(SportType.STRENGTH, 3600, 450, "IN_APP"));
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, 450, "IN_APP", null, null));
 
         assertThat(service.today(ATHLETE, PROFILE, false).trainedKcal())
                 .as("450 salvate, non 294 ricalcolate a MET per un'ora")
                 .isEqualTo(active(450));
+    }
+
+    /**
+     * <i>«Per la corsa possiamo usare lo stesso metodo senza un wearable, o ne serve uno
+     * diverso?»</i> Diverso: correre costa quasi lo stesso a ogni metro, qualunque sia il ritmo
+     * (ACSM, circa 1 kcal per kg per km). Il MET per minuti sbagliava nel verso peggiore — sulla
+     * stessa distanza, chi andava piu' piano risultava consumare di piu'.
+     */
+    @Test
+    @DisplayName("una corsa senza calorie costa per i km, non per i minuti")
+    void aRunIsPricedByTheRoad() {
+        given(new TrainedEnergy(SportType.RUNNING, 50 * 60, null, STRAVA, 10_000.0, null));
+        int veloce = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        given(new TrainedEnergy(SportType.RUNNING, 60 * 60, null, STRAVA, 10_000.0, null));
+        int lenta = service.today(ATHLETE, PROFILE, true).trainedKcal();
+
+        assertThat(Math.abs(veloce - lenta))
+                .as("10 km a 5:00 e a 6:00 costano quasi uguale: la strada e' la stessa")
+                .isLessThan(veloce / 10);
+        assertThat(lenta)
+                .as("circa 1 kcal per kg per km: 80 kg, 10 km")
+                .isBetween(700, 900);
+    }
+
+    @Test
+    @DisplayName("la salita costa, e camminare costa circa la meta' di correre")
+    void theClimbAndTheWalk() {
+        given(new TrainedEnergy(SportType.HIKING, 3 * 3600, null, STRAVA, 12_000.0, null));
+        int piana = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        given(new TrainedEnergy(SportType.HIKING, 3 * 3600, null, STRAVA, 12_000.0, 800.0));
+        int salita = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        assertThat(salita).as("800 m di dislivello").isGreaterThan(piana + 200);
+
+        given(new TrainedEnergy(SportType.WALKING, 60 * 60, null, STRAVA, 5_000.0, null));
+        int cammino = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        given(new TrainedEnergy(SportType.RUNNING, 30 * 60, null, STRAVA, 5_000.0, null));
+        int corsa = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        assertThat(cammino).isLessThan(corsa);
     }
 
     private void given(TrainedEnergy... rows) {

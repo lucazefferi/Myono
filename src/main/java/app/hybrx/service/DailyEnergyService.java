@@ -83,9 +83,16 @@ public class DailyEnergyService {
                 total = workout.providerKcal();
                 anyMeasured = true;
             } else {
+                // Senza calorie: una corsa, una camminata o un'escursione dalla strada fatta e
+                // dalla salita (ACSM), e solo tutto il resto dal MET della disciplina per i minuti.
                 total = workout.providerKcal() != null ? workout.providerKcal()
-                        : estimate.estimateKcal(workout.sport(), workout.durationSeconds(),
-                                profile == null ? null : profile.weightKg());
+                        : WorkoutEnergyEstimate.totalKcalFromDistance(workout.sport(),
+                                workout.distanceMeters(), workout.durationSeconds(),
+                                workout.elevationGainMeters(), profile);
+                if (total == null && workout.providerKcal() == null) {
+                    total = estimate.estimateKcal(workout.sport(), workout.durationSeconds(),
+                            profile == null ? null : profile.weightKg());
+                }
                 if (total != null) {
                     anyGuessedByUs = true;
                 }

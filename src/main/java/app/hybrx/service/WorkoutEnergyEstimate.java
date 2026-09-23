@@ -122,6 +122,105 @@ public class WorkoutEnergyEstimate {
      * nella storia finirebbe nelle zone e nei prompt dei coach come se fosse stato misurato.
      */
 
+    /*
+     * ---------- corsa, camminata, escursione: dalla strada fatta, non dai minuti ----------
+     *
+     * "Per la corsa possiamo usare lo stesso metodo per calcolare le calorie senza un wearable, o
+     * bisogna applicarne uno diverso?" Diverso: la palestra si regge sulle serie e su un battito
+     * basso, e correndo non ci sono serie e il battito sta al 70-85% del massimo. Correre invece ha
+     * una proprieta' che i pesi non hanno: costa quasi lo stesso a ogni metro, qualunque sia il
+     * ritmo. Sono le equazioni metaboliche dell'ACSM - ossigeno per metro al minuto di velocita', 0,2
+     * ml/kg correndo e 0,1 camminando, piu' un MET a riposo - cioe' circa 1 kcal per kg per km di
+     * corsa e mezza di cammino. Il MET per minuti sbagliava nel verso peggiore: sulla stessa
+     * distanza, chi corre piu' piano risultava consumare di piu'.
+     *
+     * E la salita, che l'ACSM mette nello stesso conto: 0,9 ml/kg per metro di dislivello correndo,
+     * 1,8 camminando. La discesa no: l'equazione non la conta, e toglierla sarebbe inventare.
+     * L'escursione si calcola come la camminata, perche' e' quello che e': camminare in salita.
+     *
+     * Le usano l'inserimento a mano (ManualEffort) e le attivita' arrivate senza calorie
+     * (DailyEnergyService): un'equazione sola, in un posto solo.
+     */
+
+    /** ACSM: il costo in ossigeno di un MET, in ml per kg al minuto. */
+    static final double ML_OXYGEN_PER_MET = 3.5;
+    /** ACSM, ossigeno per metro al minuto di velocita' orizzontale. */
+    static final double WALKING_OXYGEN_PER_METRE_MINUTE = 0.1;
+    static final double RUNNING_OXYGEN_PER_METRE_MINUTE = 0.2;
+    /** ACSM, ossigeno per metro al minuto di velocita' verticale: la salita. */
+    static final double WALKING_OXYGEN_PER_VERTICAL_METRE_MINUTE = 1.8;
+    static final double RUNNING_OXYGEN_PER_VERTICAL_METRE_MINUTE = 0.9;
+    /**
+     * Dove il cammino smette di essere cammino, in metri al minuto: circa 7,2 km/h. L'equazione del
+     * cammino e' tarata fra 50 e 100 m/min e sottostima sopra; quella della corsa sovrastima sotto.
+     */
+    static final double WALK_TO_RUN_METRES_PER_MINUTE = 120;
+
+    /**
+     * Quanto e' stata dura una corsa, una camminata o un'escursione, in MET, dalla velocita' e dalla
+     * salita. Null per ogni altra disciplina, o senza distanza e durata: il chiamante torna al MET
+     * della tabella.
+     *
+     * @param elevationGainMeters il dislivello positivo, o null quando non e' stato registrato
+     */
+    public static Double metsFromDistance(SportType sport, Double distanceMeters, double minutes,
+            Double elevationGainMeters) {
+        if (sport != SportType.RUNNING && sport != SportType.WALKING && sport != SportType.HIKING) {
+            return null;
+        }
+        if (distanceMeters == null || distanceMeters <= 0 || minutes <= 0) {
+            return null;
+        }
+        double metresPerMinute = distanceMeters / minutes;
+        boolean running = sport == SportType.RUNNING
+                || metresPerMinute >= WALK_TO_RUN_METRES_PER_MINUTE;
+        double oxygen = (running ? RUNNING_OXYGEN_PER_METRE_MINUTE : WALKING_OXYGEN_PER_METRE_MINUTE)
+                * metresPerMinute + ML_OXYGEN_PER_MET;
+        if (elevationGainMeters != null && elevationGainMeters > 0) {
+            oxygen += (running ? RUNNING_OXYGEN_PER_VERTICAL_METRE_MINUTE
+                    : WALKING_OXYGEN_PER_VERTICAL_METRE_MINUTE) * elevationGainMeters / minutes;
+        }
+        return oxygen / ML_OXYGEN_PER_MET;
+    }
+
+    /**
+     * Il totale di una corsa, camminata o escursione senza calorie misurate: la strada fatta
+     * (ACSM) piu' il riposo dei suoi minuti. Totale, come le calorie di un orologio: chi lo usa ne
+     * toglie il riposo se gli servono le attive, e allora restano esattamente quelle della strada.
+     *
+     * <p><b>La parte della strada va per chilo, non per metabolismo a riposo.</b> La prima stesura
+     * moltiplicava i MET per il riposo al minuto dell'atleta, come fa il MET di una disciplina: ma
+     * il costo di spostare un corpo di un metro e' meccanica per chilo, e il riposo di Mifflin e'
+     * piu' basso della media ACSM - dieci chilometri a 80 kg uscivano 650 invece di circa 800. Una
+     * prova l'ha preso: "circa 1 kcal per kg per km" non era vero.
+     *
+     * @return le chilocalorie, o null se non e' una disciplina che si misura in strada, se mancano
+     *     distanza o durata, o se manca il peso
+     */
+    public static Integer totalKcalFromDistance(SportType sport, Double distanceMeters,
+            Integer durationSeconds, Double elevationGainMeters,
+            app.hybrx.dto.AthleteProfile profile) {
+        if (durationSeconds == null || durationSeconds <= 0 || profile == null
+                || profile.weightKg() == null || profile.weightKg().signum() <= 0) {
+            return null;
+        }
+        double minutes = durationSeconds / 60.0;
+        Double mets = metsFromDistance(sport, distanceMeters, minutes, elevationGainMeters);
+        if (mets == null) {
+            return null;
+        }
+        // Ossigeno netto (sopra il riposo) in ml per kg al minuto, per il peso, per i minuti; 5 kcal
+        // per litro di ossigeno.
+        double netOxygen = (mets - 1) * ML_OXYGEN_PER_MET;
+        double credited = Math.min(minutes, MAX_CREDITED_MINUTES);
+        int netKcal = (int) Math.round(netOxygen * profile.weightKg().doubleValue() * credited
+                * KCAL_PER_LITRE_OXYGEN / 1000.0);
+        return RestingMetabolism.totalKcal(netKcal, durationSeconds, profile);
+    }
+
+    /** Chilocalorie per litro di ossigeno consumato: la conversione dell'ACSM. */
+    private static final double KCAL_PER_LITRE_OXYGEN = 5.0;
+
     /** Il ritmo di una ripetizione, discesa e salita, e la preparazione di ogni serie. */
     static final int SECONDS_PER_REP = 4;
     static final int SETUP_SECONDS_PER_SET = 15;

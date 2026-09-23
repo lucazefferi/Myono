@@ -166,7 +166,8 @@ public class ActivityQueryRepository {
      */
     public List<TrainedEnergy> energySince(UUID userId, Instant since) {
         return jdbc.query("""
-                SELECT sport_type, duration_s, moving_time_s, calories, source
+                SELECT sport_type, duration_s, moving_time_s, calories, source,
+                       distance_m, elevation_gain_m
                 FROM activities
                 WHERE user_id = ? AND start_time >= ?
                 """,
@@ -175,7 +176,9 @@ public class ActivityQueryRepository {
                         firstPositive(rs.getObject("moving_time_s", Integer.class),
                                 rs.getObject("duration_s", Integer.class)),
                         rs.getObject("calories", Integer.class),
-                        rs.getString("source")),
+                        rs.getString("source"),
+                        rs.getObject("distance_m", Double.class),
+                        rs.getObject("elevation_gain_m", Double.class)),
                 userId, java.sql.Timestamp.from(since));
     }
 
@@ -187,9 +190,11 @@ public class ActivityQueryRepository {
      * @param providerKcal    the figure stored for this workout, or null when there is none
      * @param source          where the row came from, which decides whether that figure was
      *                        measured by anything
+     * @param distanceMeters  the distance, for pricing a run or a walk by the road it covered
+     * @param elevationGainMeters the climb, which that same equation charges for
      */
     public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal,
-            String source) {
+            String source, Double distanceMeters, Double elevationGainMeters) {
 
         /**
          * Whether this figure was measured by something other than us.

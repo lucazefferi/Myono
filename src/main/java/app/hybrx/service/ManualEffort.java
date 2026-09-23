@@ -37,6 +37,12 @@ import app.hybrx.model.SportType;
  * population average taken out of it. Asked for in those words: <i>"calcolare il dispendio calorico
  * anche in base a età altezza peso e sesso"</i>.
  *
+ * <p><b>Except for a run, a walk or a hike with a distance</b>, which is priced by the road it
+ * covered ({@link WorkoutEnergyEstimate#totalKcalFromDistance}): the cost of moving a body a metre is
+ * mechanics per kilo, not a multiple of resting metabolism, and the same formula prices a run that
+ * arrived from a watch without calories. The resting part of those minutes still comes from the
+ * athlete's own profile.
+ *
  * <h2>Why there is a training load at all</h2>
  *
  * <p>This is the delicate one. The load a workout contributes is Banister's TRIMP, which weights
@@ -58,28 +64,6 @@ import app.hybrx.model.SportType;
  */
 @Component
 public class ManualEffort {
-
-    /** ACSM: the oxygen cost of one MET, in millilitres per kilogram per minute. */
-    private static final double ML_OXYGEN_PER_MET = 3.5;
-
-    /**
-     * ACSM walking and running equations, as oxygen cost per metre per minute of horizontal speed.
-     *
-     * <p>Walking is 0.1 ml/kg/min per m/min, running 0.2 — running costs about twice as much per
-     * metre because of the flight phase. Both add one resting MET on top. No gradient term: the form
-     * does not ask for one, and inventing a hill is worse than assuming flat ground.
-     */
-    private static final double WALKING_OXYGEN_PER_METRE_MINUTE = 0.1;
-    private static final double RUNNING_OXYGEN_PER_METRE_MINUTE = 0.2;
-
-    /**
-     * Where walking stops being walking, in metres per minute — about 7.2 km/h.
-     *
-     * <p>The walking equation is calibrated for 50–100 m/min and understates the cost above it; the
-     * running one overstates it below. Somebody who logs a fast walk uphill at 8 km/h is doing
-     * something the running equation describes better, whatever the form's dropdown said.
-     */
-    private static final double WALK_TO_RUN_METRES_PER_MINUTE = 120;
 
     /**
      * Age-predicted maximal aerobic capacity, in METs: the denominator of the intensity fraction.
@@ -118,8 +102,13 @@ public class ManualEffort {
         double minutes = durationSeconds / 60.0;
         double mets = metsFor(sport, distanceMeters, minutes, describedMet);
 
+        // Le calorie di una corsa o di una camminata con la distanza: la stessa formula delle
+        // attivita' arrivate senza calorie, la strada per chilo piu' il riposo dei minuti.
+        Integer fromDistance = WorkoutEnergyEstimate.totalKcalFromDistance(sport,
+                distanceMeters == null ? null : distanceMeters.doubleValue(), durationSeconds,
+                null, profile);
         return new Effort(paceSecondsPerKm(distanceMeters, durationSeconds),
-                kcal(mets, minutes, profile),
+                fromDistance != null ? fromDistance : kcal(mets, minutes, profile),
                 trainingLoad(mets, durationSeconds, profile));
     }
 
@@ -132,14 +121,12 @@ public class ManualEffort {
     private double metsFor(SportType sport, BigDecimal distanceMeters, double minutes,
             BigDecimal describedMet) {
 
-        if (distanceMeters != null && (sport == SportType.RUNNING || sport == SportType.WALKING)) {
-            double metresPerMinute = distanceMeters.doubleValue() / minutes;
-            if (metresPerMinute > 0) {
-                double perMetre = metresPerMinute >= WALK_TO_RUN_METRES_PER_MINUTE
-                        || sport == SportType.RUNNING
-                        ? RUNNING_OXYGEN_PER_METRE_MINUTE : WALKING_OXYGEN_PER_METRE_MINUTE;
-                return (perMetre * metresPerMinute + ML_OXYGEN_PER_MET) / ML_OXYGEN_PER_MET;
-            }
+        // L'equazione della strada fatta e' una sola, in WorkoutEnergyEstimate: la usano anche le
+        // corse arrivate da un orologio senza calorie. Il modulo non chiede il dislivello.
+        Double fromDistance = WorkoutEnergyEstimate.metsFromDistance(sport,
+                distanceMeters == null ? null : distanceMeters.doubleValue(), minutes, null);
+        if (fromDistance != null) {
+            return fromDistance;
         }
         if (describedMet != null) {
             return describedMet.doubleValue();

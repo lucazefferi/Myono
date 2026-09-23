@@ -16077,3 +16077,41 @@ la seduta dell'app vale 240 e quella di Garmin 217, invece di 364. `DailyEnergyS
 regola «totale meno il riposo dei suoi minuti» calcolando il riposo dallo stesso profilo invece di
 scriverlo, perché l'età del profilo di prova cambia con il calendario.
 
+## 2026-09-23 — Corsa, camminata ed escursione: le calorie dalla strada fatta
+
+*«Per la corsa possiamo considerare lo stesso metodo per calcolare le calorie senza avere un
+wearable, o bisogna applicare un metodo diverso?»* Diverso, e poi: *«implementa subito il nuovo
+modello per corsa, camminata ecc.»*
+
+Il metodo della palestra si regge sulle serie e su un battito basso: correndo non ci sono serie, e
+il battito sta al 70–85% del massimo, non al 45%. Correre ha invece una proprietà che i pesi non
+hanno: **costa quasi lo stesso a ogni metro, qualunque sia il ritmo**. È quello che dicono le
+equazioni metaboliche dell'ACSM — ossigeno per metro al minuto di velocità, 0,2 ml/kg correndo e 0,1
+camminando — cioè circa 1 kcal per kg per km di corsa e mezza di cammino, più la salita (0,9 e 1,8
+ml/kg per metro di dislivello; la discesa non si conta). L'escursione si calcola come la camminata,
+perché è camminare in salita.
+
+**Il MET per minuti sbagliava nel verso peggiore.** Un'attività arrivata senza calorie (i riassunti
+di Strava non le hanno) si stimava a MET 8,3 per i minuti: con il profilo dell'atleta, 10 km a 5:00
+valevano 522 kcal attive e a 6:00 ne valevano 627. Adesso **820 e 821**. Una camminata di 5 km in
+un'ora resta dov'era (206), un'escursione di 12 km in 3 ore con 800 m di salita scende da 1285 a 1083:
+tre ore a MET fisso la pagavano come se fossero tutte in salita.
+
+**La parte della strada va per chilo, non per metabolismo a riposo.** La prima stesura moltiplicava
+i MET per il riposo al minuto dell'atleta, come si fa col MET di una disciplina. Ma spostare un corpo
+di un metro è meccanica per chilo, e il riposo di Mifflin è più basso della media ACSM: dieci
+chilometri a 80 kg uscivano 650 invece di circa 800. Lo ha preso la prova scritta per questa
+regola, prima di arrivare sullo schermo. Adesso il totale è la strada per chilo più il riposo dei
+minuti (Mifflin × 1,2, la stessa base delle altre calorie totali), quindi nel monitor restano
+esattamente le calorie della strada.
+
+**Un'equazione sola.** Stava dentro `ManualEffort`, per l'inserimento a mano, ed è passata in
+`WorkoutEnergyEstimate` (`metsFromDistance`, `totalKcalFromDistance`): la usano l'inserimento a mano
+e il riquadro dell'energia per le attività arrivate senza calorie, che adesso legge anche distanza e
+dislivello. L'intensità che muove l'anello della condizione per una corsa scritta a mano viene dalla
+stessa funzione.
+
+**Cosa non cambia.** Le calorie misurate da un orologio vincono sempre. Senza distanza (un tapis
+roulant registrato a minuti) e per bici e nuoto resta il MET per minuti: per la bici conta il vento,
+la pendenza, la posizione, e la distanza da sola non dice abbastanza.
+

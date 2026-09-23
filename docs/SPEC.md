@@ -533,6 +533,12 @@ informativo senza vendor lock-in.
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
+- **[v3.16] (2026-09-23) Corsa, camminata ed escursione senza calorie misurate si stimano dalla
+  strada fatta** (equazioni ACSM: circa 1 kcal per kg per km di corsa, mezza di cammino, più la
+  salita), più il riposo dei loro minuti — per l'inserimento a mano e per le attività arrivate da un
+  orologio senza calorie. Senza distanza, e per le altre discipline, resta il MET per minuti.
+  > **[v3.16]** prima un'attività importata senza calorie si stimava a MET per minuti, e sulla
+  > stessa distanza chi andava più piano risultava consumare di più.
 - **[v3.15] (2026-09-23) Le calorie di un allenamento hanno due unità, come su Garmin.** Si salvano e
   si mostrano sulla carta **totali** (attive + il riposo dei loro minuti, riposo = Mifflin-St Jeor
   × 1,2), e il monitor nutrizionale ne toglie dal mangiato solo le **attive** (il totale meno quel
