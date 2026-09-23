@@ -626,13 +626,34 @@ public class DashboardCommentService {
                 + "-" + shortDigest(injuries.fingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
         if (box != DashboardBox.PLANS) {
-            return shared;
+            return storable(shared);
         }
         StringBuilder given = new StringBuilder().append(plans.count(userId));
         plans.recent(userId).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
-        return shared + "-" + shortDigest(given.toString());
+        return storable(shared + "-" + shortDigest(given.toString()));
+    }
+
+    /**
+     * L'impronta come la salva la colonna: quella del prompt, un trattino e 32 esadecimali di
+     * SHA-256 di tutti i fatti - 42 caratteri, sempre, qualunque cosa entri nei fatti.
+     *
+     * <p><b>Il difetto.</b> L'impronta si salvava com'era composta, un pezzo per ogni fatto, in una
+     * colonna {@code varchar(64)}, a un paio di caratteri dal bordo, e ogni fatto ne aggiungeva nove. Lo scan
+     * di produzione l'aveva segnato (S-001) e il 23/09 e' successo: l'impronta degli infortuni ha
+     * portato oltre i 64 anche le caselle comuni, non solo le schede, ogni salvataggio falliva con
+     * <i>«value too long for type character varying(64)»</i>, e la home restava ferma su «Hybrx sta
+     * rifacendo questa lettura» - riportato cosi': <i>«È bloccato così»</i>. Ogni tentativo pagava una
+     * chiamata al modello e ne buttava la risposta.
+     *
+     * <p>Lunghezza fissa per costruzione, quindi il prossimo fatto che entra nell'impronta non la
+     * puo' far traboccare, e senza migrazione. Il prefisso del prompt resta leggibile perche' dice a
+     * colpo d'occhio, sulla riga, sotto quali istruzioni e' stato scritto il consiglio. 128 bit
+     * bastano: una collisione vorrebbe dire un consiglio non riscritto, e non arriva.
+     */
+    static String storable(String facts) {
+        return PROMPT_FINGERPRINT + "-" + digest(facts).substring(0, 32);
     }
 
     /**
@@ -650,18 +671,22 @@ public class DashboardCommentService {
     }
 
     /**
-     * Eight hex characters of SHA-256.
+     * Eight hex characters of SHA-256: one fact reduced to a piece of the fingerprint.
      *
-     * <p>Hashed rather than spelled out, for the reason the shared fingerprint is: the column is
-     * {@code varchar(64)}, schedule names are free text, and a few long ones would overflow it -
-     * which does not fail visibly. It fails as "value too long" on every attempt to store advice,
-     * leaving the card empty for ever.
+     * <p>Hashed rather than spelled out because schedule names and notes are free text. What keeps
+     * the stored value inside its {@code varchar(64)} is {@link #storable}, not this: eight
+     * characters per fact still add up, and on 23/09 they added up past the column.
      */
     private static String shortDigest(String facts) {
+        return digest(facts).substring(0, 8);
+    }
+
+    /** SHA-256 in hex, 64 characters. */
+    private static String digest(String facts) {
         try {
             byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
                     .digest(facts.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.HexFormat.of().formatHex(hash).substring(0, 8);
+            return java.util.HexFormat.of().formatHex(hash);
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is required by every JVM", e);
         }

@@ -197,6 +197,39 @@ class ScheduleFingerprintTest {
     }
 
     /**
+     * L'impronta che il servizio salva sta nella sua colonna, {@code varchar(64)}, per ogni riquadro.
+     *
+     * <p>Rotta due volte dallo stesso difetto. Prima il solo riquadro delle schede (scan di
+     * produzione S-001: 75 errori 500 in una settimana); poi, il 23/09, tutti i riquadri insieme,
+     * quando gli infortuni hanno aggiunto nove caratteri alla parte condivisa - e in produzione ogni
+     * consiglio della home e' rimasto su «Hybrx sta rifacendo questa lettura», con una chiamata al
+     * modello pagata e buttata a ogni tentativo. Non si vedeva da nessuna parte fuorche' nel log:
+     * {@code value too long for type character varying(64)}.
+     *
+     * <p>L'impronta usata qui e' quella che il servizio accetta ({@link #pendingFingerprintFor}),
+     * quindi e' la sua e non una copia.
+     */
+    @Test
+    @DisplayName("l'impronta salvata sta nella colonna da 64, per le schede e per gli altri riquadri")
+    void theStoredFingerprintFitsItsColumn() {
+        athleteHas(schedule("Programma di forza per la maratona di primavera", 9, 27),
+                schedule("Scheda B con un nome molto lungo scritto dall'atleta", 5, 15));
+        assertThat(pendingFingerprintFor(DashboardBox.PLANS)).hasSizeLessThanOrEqualTo(64);
+        assertThat(pendingSharedFingerprintFor(DashboardBox.LAST_SESSION)).hasSizeLessThanOrEqualTo(64);
+    }
+
+    /** La stessa verifica di {@link #pendingFingerprintFor}, per un riquadro senza schede. */
+    private String pendingSharedFingerprintFor(DashboardBox box) {
+        String candidate = sharedFingerprint();
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
+                new BoxAdvice("<p>x</p>", Instant.now(), TODAY, false, 1, candidate)));
+        assertThat(service.needingAdvice(ATHLETE, summary))
+                .as("the fingerprint this test computed must be the one the service computes")
+                .doesNotContain(box);
+        return candidate;
+    }
+
+    /**
      * The fingerprint the service is currently using for a box.
      *
      * <p>{@link BoxAdvice} compares rather than exposes, so the value cannot simply be read off it.
@@ -234,7 +267,7 @@ class ScheduleFingerprintTest {
         plans.recent(ATHLETE).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
-        return sharedFingerprint() + "-" + digest(given.toString());
+        return DashboardCommentService.storable(sharedFacts() + "-" + digest(given.toString()));
     }
 
     /**
@@ -247,6 +280,15 @@ class ScheduleFingerprintTest {
      * dell'aggiornamento resta indietro senza far fallire niente.
      */
     private String sharedFingerprint() {
+        return DashboardCommentService.storable(sharedFacts());
+    }
+
+    /**
+     * I fatti condivisi come il servizio li compone, prima di ridurli alla lunghezza della colonna.
+     * La riduzione e' quella del servizio ({@link DashboardCommentService#storable}), non una copia:
+     * quello che si rispecchia qui e' cosa entra nei fatti, che e' la parte che puo' divergere.
+     */
+    private String sharedFacts() {
         // L'ora dell'istante fissato in setUp, e non l'orologio di sistema. Il servizio non legge
         // piu' l'orologio per conto suo: riceve un AthleteNow e usa quello, quindi un rispecchiamento
         // che leggesse LocalTime.now() combacerebbe solo per caso - e smetterebbe di combaciare a

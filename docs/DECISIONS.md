@@ -16461,3 +16461,39 @@ commenti. Vista fallire togliendo la chiamata dalla chat e dal coach della pales
 **Deliberatamente non fatto.** Nessuna misura sulle risposte vere del modello: in questo ambiente non
 c'è una chiave del provider, quindi quanto i consigli diventino meno generici si vede solo in
 produzione. È il primo pezzo della richiesta e il più certo — un dato che mancava — non l'ultimo.
+
+## 2026-09-23 (3) — L'impronta dei consigli ha una lunghezza sola, e la correzione di prima l'aveva rotta
+
+**Cosa non andava.** Il consiglio della home si salva con un'impronta dei fatti da cui è stato
+scritto (`dashboard_comments.facts_fingerprint`, `varchar(64)`), e l'impronta si salvava com'era
+composta: un pezzo per fatto, otto esadecimali ciascuno, uniti da trattini. Il riquadro Schede era
+già oltre i 64 dal 21/09 (scan di produzione S-001: 75 errori 500, nessun consiglio salvato); gli
+altri stavano a uno o due caratteri dal bordo. La voce qui sopra, gli infortuni in ogni coach, ha
+aggiunto un pezzo in più — nove caratteri — e dal deploy delle 09:31 UTC **nessun consiglio della
+home si salvava più**: `value too long for type character varying(64)` a ogni scrittura, i riquadri
+fermi su «Hybrx sta rifacendo questa lettura», e ogni tentativo pagava una chiamata al modello e ne
+buttava la risposta. Riportato con due schermate: *«È bloccato così»*. La suite era verde: nessuna
+prova misurava la lunghezza dell'impronta contro la colonna, e la scrittura vera passa per un
+database che qui non c'è.
+
+**Cosa fa adesso.** `DashboardCommentService.storable` riduce i fatti interi a `PROMPT_FINGERPRINT`
++ `-` + 32 esadecimali di SHA-256: **42 caratteri per ogni riquadro, per costruzione**. Il prossimo
+fatto che entra nell'impronta non la allunga, quindi questa è la correzione di S-001 e non solo della
+regressione. Nessuna migrazione: la colonna resta com'è. Il prefisso del prompt resta in chiaro perché
+dice, guardando la riga, sotto quali istruzioni è stato scritto il consiglio.
+
+**Costo del deploy.** L'impronta cambia forma per tutti, quindi ogni riquadro si riscrive una volta
+alla prima apertura della home, dentro il tetto dei consigli — la stessa riscrittura che la voce di
+prima aveva già messo in conto e che in produzione non era mai riuscita a salvarsi.
+
+**Come si tiene.** `ScheduleFingerprintTest.theStoredFingerprintFitsItsColumn` misura l'impronta che
+il servizio *accetta* — la mette in archivio e chiede al servizio se il riquadro è ancora da
+riscrivere — per le schede con due nomi lunghi e per un riquadro comune. Vista fallire sul codice di
+prima (oltre i 64 in tutti e due i casi).
+
+**Deliberatamente non fatto.** Mostrare il consiglio appena pagato anche quando la scrittura fallisce,
+invece di un 500: con la lunghezza fissata non resta un modo noto di fallire, ed è una difesa in
+profondità da decidere a parte. E la lezione, che vale più del numero: **un fatto aggiunto a
+un'impronta salvata è una colonna che si allunga** — adesso non più, ma è il motivo per cui la voce
+precedente è andata in produzione rotta con la suite verde.
+

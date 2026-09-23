@@ -22,8 +22,9 @@ profondità.
 e log, superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi,
 codice morto, bug visti nei log di produzione, bug funzionali nel codice recente, logiche di
 business, coerenza dei commenti. Corrette su richiesta: S-058 (`c8e6abf`), S-060 (`ca2d456`), S-084 (i
-commenti), S-061 (il filtro della chat), S-059 (gli infortuni al coach). Trovata strada facendo:
-S-085. Restano il confronto con i vecchi audit e il giro 2.
+commenti), S-061 (il filtro della chat), S-059 (gli infortuni al coach), S-001 (l'impronta a
+lunghezza fissa, dopo che la correzione di S-059 l'aveva fatta traboccare per tutti i riquadri).
+Trovata strada facendo: S-085. Restano il confronto con i vecchi audit e il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -67,7 +68,7 @@ raggruppano.
 <!-- Le voci sono in ordine di id, non di gravità: la sintesi per gravità è in fondo. -->
 
 ### S-001 — Il consiglio del riquadro «Schede» non si salva mai: 500 a ogni home, e una chiamata al modello buttata ogni volta
-**CRITICO · VERIFICATO (log e metriche di produzione, aritmetica sul codice) · APERTO**
+**CRITICO · VERIFICATO (log e metriche di produzione, aritmetica sul codice) · CORRETTO (impronta a lunghezza fissa, `DashboardCommentService.storable`; DECISIONS 23/09 (3))**
 
 - **Dove**: `DashboardCommentService.java:566` (`PROMPT_FINGERPRINT`), `:616` e `:626` (`factsFor`),
   `:712` (`comments.write`); colonna `dashboard_comments.facts_fingerprint varchar(64)`
@@ -105,6 +106,19 @@ raggruppano.
   il consiglio già pagato va mostrato lo stesso invece di diventare un 500. Prova vista fallire:
   quella sulla lunghezza, contro il codice di oggi.
 - **Sforzo**: piccolo (≤ 1 ora). Nessuna migrazione.
+- **Poi è peggiorato, per mano della correzione di S-059.** Il 23/09 alle 09:31 UTC l'impronta degli
+  infortuni ha aggiunto nove caratteri alla parte condivisa: gli altri quattro riquadri sono passati
+  da `55 + W + S` a `64 + W + S`, cioè oltre i 64 anche loro. Log di produzione: lo stesso
+  `value too long for type character varying(64)` su ogni scrittura; la home ferma su «Hybrx sta
+  rifacendo questa lettura» in tutti i riquadri — riportato con due schermate: *«È bloccato così»*.
+  Era esattamente il margine «di uno o due caratteri» scritto qui sopra.
+- **Correzione fatta**: `DashboardCommentService.storable` salva `PROMPT_FINGERPRINT` + `-` + 32
+  esadecimali di SHA-256 dei fatti interi: 42 caratteri per ogni riquadro, qualunque cosa entri nei
+  fatti. Prova: `ScheduleFingerprintTest.theStoredFingerprintFitsItsColumn`, vista fallire sul codice
+  di prima, misura l'impronta **che il servizio accetta** (non una copia) per le schede e per un
+  riquadro comune. **Non fatto**: mostrare il consiglio già pagato quando la scrittura fallisce lo
+  stesso — con la lunghezza fissata la scrittura non ha più un modo noto di fallire, e resta aperto
+  come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
 **ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · APERTO**
