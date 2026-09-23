@@ -16321,3 +16321,46 @@ voce del registro, ma il codice non è stato toccato. Sono tre:
 Il codice morto trovato strada facendo (`WorkoutSessionService.history`, `AthleteResultService.history`,
 `HealthRateLimiter.forget`, il ramo di `WeekProgressRepository` per le sedute «spuntate a mano») è nel
 registro, per la potatura.
+
+---
+
+## 2026-09-23 — L'heap sale a 1536 MB, e resta scritto nel `Dockerfile`
+
+I 512 MB erano provvisori: *«l'heap a 512 è solo temporaneo»*. Adesso `-Xmx1536m`, con tutti gli
+altri flag come erano (G1, la raccolta periodica ogni cinque minuti, i rapporti 10/25,
+`ExitOnOutOfMemoryError`).
+
+**Perché 1536.** Sono i picchi legittimi messi in fila, non una percentuale: ~150 MB di fondo, ~600
+MB per una scheda alimentare di sei foto (Spring AI copia il base64 in JSON e lo rilegge, circa dieci
+volte la dimensione delle foto: scan di produzione S-048), ~200 MB per una foto profilo da 50
+megapixel decodificata. Con 512 MB la sola scheda di sei foto faceva terminare il processo, cioè una
+richiesta normale di un atleta normale. Con 1536 passa, con margine per il resto.
+
+**Perché non di più.** Un heap da 4 o 8 GB non chiude S-048, lo sposta: tre schede di sei foto
+insieme finiscono comunque qualunque heap ragionevole. La correzione vera è ridimensionare le foto
+prima del modello e farne passare poche alla volta, ed è ancora aperta.
+
+**Perché nel `Dockerfile` e non su Railway.** Chiesto così: *«non capisco il senso di metterlo nel
+docker file se tanto poi comanda Railway»*. Railway decide quanto è grande la scatola; la JVM quel
+pannello non lo legge, e senza un `-Xmx` si prende una percentuale della scatola trovata (il 25% di
+default). È esattamente il difetto pagato il 13/09 con `MaxRAMPercentage`: allargare il limite
+allargava l'heap, e la bolletta, senza che nessuno lo decidesse. Nel `Dockerfile` il numero sta
+accanto al codice, si cambia con un commit che si vede, ed è lo stesso in locale, in CI e in
+produzione. (Verificato nei log di avvio che Railway usi davvero il `Dockerfile`: la configurazione
+del servizio dice `RAILPACK`, ma all'avvio compare `Picked up JAVA_TOOL_OPTIONS: -Xmx512m …` e il
+profilo `prod` è attivo.)
+
+**E il limite del container va a 3 GB.** Oggi è 2 GB: 1,5 GB di heap più 0,5–0,8 GB fuori dall'heap
+(metaspace, thread, buffer nativi) possono toccarlo in un picco di foto, e allora è il kernel a
+uccidere il processo, senza un messaggio. Il limite non si paga — Railway fattura l'occupato — ma è
+il tetto della bolletta nel caso peggiore: 3 GB pieni per un mese sono circa 30 $ di RAM, contro gli
+80 $ di 8 GB. È un passo dell'operatore, scritto in `DEPLOYMENT.md`.
+
+**Il costo atteso.** A riposo la memoria dovrebbe restare fra 0,3 e 0,5 GB come prima, perché la
+raccolta periodica restituisce l'heap al sistema: il più grande si paga nei minuti di picco. Da
+verificare nella prima settimana di metriche: a riposo sotto 0,8 GB, picchi sotto 2,5 GB. Se il
+riposo sale, l'heap non viene restituito e i flag vanno rivisti prima di tutto il resto.
+
+**Deliberatamente non fatto.** Nessuna variabile d'ambiente per sovrascrivere l'heap da Railway: due
+posti per lo stesso numero sono il modo in cui prima o poi dicono due cose diverse, e la voce che
+conta davvero (il limite del container) è già lì.

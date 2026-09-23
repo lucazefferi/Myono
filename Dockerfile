@@ -62,9 +62,19 @@ USER 1001
 # valore corrente. Non era una perdita - il pavimento di una perdita sale - era la JVM che si
 # allargava fin dove le era concesso.
 #
-# 512 MB sono abbondanti per questo carico. I momenti in cui l'heap serve davvero sono l'import dei
-# file FIT e le foto da 25 MB; il resto della memoria - metaspace, thread, buffer nativi - sta FUORI
-# dall'heap e nessun -Xmx la governa, per questo il container va tenuto piu' largo di -Xmx.
+# Perche' qui e non su Railway. Railway decide quanto e' grande la scatola (il limite del container);
+# la JVM non legge quel pannello, e senza un -Xmx si prende una percentuale della scatola (il 25% di
+# default): allargare il limite allargherebbe l'heap, e la bolletta, senza che nessuno lo decida.
+# Qui il numero sta accanto al codice, si cambia con un commit che si vede nel diff, ed e' lo stesso
+# in locale, in CI e in produzione.
+#
+# 1536 MB, dal 23/09 (erano 512, provvisori). Sono i picchi legittimi messi in fila: ~150 MB di
+# fondo, ~600 MB per una scheda alimentare di sei foto (S-048: Spring AI copia il base64 in JSON,
+# circa dieci volte la dimensione), ~200 MB per una foto profilo da 50 megapixel. Con 512 MB la
+# sola scheda di sei foto faceva morire il processo. Di piu' non serve: un heap da 4 GB sposta S-048
+# ma non lo chiude - la correzione vera e' ridimensionare le foto prima del modello. Il resto della
+# memoria - metaspace, thread, buffer nativi - sta FUORI dall'heap e nessun -Xmx la governa, per
+# questo il container va tenuto almeno 0,5-0,8 GB piu' largo: 3 GB (DEPLOYMENT.md).
 #
 # G1PeriodicGCInterval e' il pezzo che conta di piu' qui: questa applicazione e' ferma per la maggior
 # parte della giornata, e senza una GC periodica G1 non ha occasione di restituire l'heap al sistema
@@ -73,13 +83,12 @@ USER 1001
 # I due rapporti dicono a G1 di restringere prima: tenere fra il 10 e il 25 per cento di heap libero
 # invece del 40/70 di default vuol dire un heap che segue il carico invece di ricordarsi il picco.
 #
-# ExitOnOutOfMemoryError perche' stringere un heap ha un rischio, e va reso rumoroso: se 512 MB non
-# bastassero, un contenitore che muore e riparte e' molto meglio di un'applicazione viva che non
-# risponde piu'.
+# ExitOnOutOfMemoryError perche' un heap finito va reso rumoroso: se 1536 MB non bastassero, un
+# contenitore che muore e riparte e' molto meglio di un'applicazione viva che non risponde piu'.
 # Su una riga sola: la continuazione con la barra rovesciata dentro a una stringa quotata la
 # risolvono bene tutti i parser Docker, ma "bene" qui vuol dire fidarsi di un dettaglio invece di
 # guardarlo, e il prezzo di sbagliare e' una JVM che parte con opzioni storte.
-ENV JAVA_TOOL_OPTIONS="-Xmx512m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25 -XX:+ExitOnOutOfMemoryError"
+ENV JAVA_TOOL_OPTIONS="-Xmx1536m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25 -XX:+ExitOnOutOfMemoryError"
 ENV SPRING_PROFILES_ACTIVE=prod
 
 # Le fotografie caricate non toccano il disco: Tomcat le appoggia in questa directory prima che il

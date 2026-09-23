@@ -43,7 +43,7 @@ commenti). Trovata strada facendo: S-085. Restano il confronto con i vecchi audi
 | Richieste HTTP | 7.888 — 2xx 5.939 · 3xx 1.523 · 4xx 258 · **5xx 168 (2,1%)** |
 | Di cui 5xx su `POST /dashboard/comment/plans` | **75** — vedi S-001 |
 | Latenza p50 / p95 / p99 | ~35–165 ms / 0,7–4,4 s / 2,3–8,4 s (le code sono le chiamate al modello) |
-| App: memoria media / massima / limite | 0,49 GB / 1,09 GB / 2 GB (heap `-Xmx512m`, provvisorio: vedi «Costi: modello e server») |
+| App: memoria media / massima / limite | 0,49 GB / 1,09 GB / 2 GB (misurati con heap `-Xmx512m`; dal 23/09 `-Xmx1536m`, limite da portare a 3 GB) |
 | App: CPU media / massima / limite | 0,014 / 1,04 / 6 vCPU |
 | App: disco | 0 — **nessun volume montato** (S-005) |
 | Postgres: disco usato / volume | 0,134 GB / **0,5 GB** (S-008) |
@@ -805,7 +805,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-048 — Una richiesta legittima con sei foto fa terminare il processo per OutOfMemory
-**CRITICO · VERIFICATO (banco rieseguito qui con `OpenAiChatModel` vero e i flag JVM di produzione) · APERTO**
+**ALTO (era CRITICO fino a `-Xmx1536m`, 23/09) · VERIFICATO (banco rieseguito qui con `OpenAiChatModel` vero e i flag JVM di produzione) · APERTO — mitigato, non corretto**
 
 - **Dove**: `PhotoIntake.java:96`, `AiPhotoRules.java:31` (10 MiB per immagine), `PhotoLimits.java:35`
   (6 immagini per richiesta), `Dockerfile` (`-Xmx512m -XX:+ExitOnOutOfMemoryError`).
@@ -820,7 +820,7 @@ raggruppano.
   grande che l'app accetta. Nessun attaccante. Il processo muore: tutte le sessioni, che stanno in
   memoria, sono perse, e gli import in corso finiscono `FAILED`. Railway lo fa ripartire. Si ripete
   fino a 5 volte al giorno per account (il tetto foto).
-- **Con l'heap più grande** (il 512 MB è provvisorio, vedi «Costi: modello e server»): sei foto da
+- **L'heap è salito a 1536 MB il 23/09** (vedi DECISIONS, «L'heap sale a 1536 MB»). Sei foto da
   10 MB sono ~600 MB di picco, quindi con 2 GB di heap una richiesta passa, e ne bastano tre insieme
   per lo stesso esito. Alzare l'heap la porta da «una richiesta normale» a «qualche richiesta
   contemporanea», cioè da CRITICO ad ALTO, e costa memoria in ogni picco: la causa è la copia JSON
@@ -1318,7 +1318,8 @@ dal proprietario il 23/09).
 Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €)**: i primi 5 $ sono
 l'abbonamento, il resto è consumo oltre l'incluso.
 
-**L'heap da 512 MB è temporaneo, e il limite del container non si paga.** Il proprietario (23/09):
+**L'heap da 512 MB era temporaneo — dal 23/09 è 1536 MB, con il limite del container da portare a
+3 GB (DECISIONS, `DEPLOYMENT.md`) — e il limite del container non si paga.** Il proprietario (23/09):
 l'heap a 512 MB è una scelta provvisoria, e su Railway il servizio ha 8 GB e 8 vCPU. Letto oggi da
 Railway il limite del servizio `Hybrx` è **2 GB e 6 vCPU** (`MEMORY_LIMIT_GB`, `CPU_LIMIT`, 24 ore):
 o gli 8/8 sono ancora da impostare, o sono un'altra impostazione. In tutti e due i casi vale la
@@ -1371,9 +1372,9 @@ Due soglie che non sono costi, ma decidono il piano:
 - **Hobby tiene al massimo 5 GB di volume, e oggi il volume è da 0,5 GB.** Il primo passo, dentro
   Hobby, è allargarlo (S-008); poi, con la crescita di S-008, 100 atleti arrivano ai 5 GB in circa
   15 mesi e 1000 in circa 6 settimane: da lì serve Pro, o il database smette di scrivere.
-- **A 1000 atleti un'istanza con 512 MB di heap non basta** (S-048 la manda fuori memoria già oggi
-  con sei foto). L'heap da 512 MB è provvisorio; la riga 1000 conta 1–2 GB, che col limite del
-  container a 2 GB di oggi non ci stanno (vedi sopra) e con 8 GB sì. Una seconda replica raddoppia la
+- **A 1000 atleti un'istanza con 512 MB di heap non bastava** (S-048 la mandava fuori memoria con
+  sei foto). Dal 23/09 l'heap è 1536 MB, dentro la forchetta 1–2 GB che la riga 1000 conta, e il
+  limite del container va portato a 3 GB (con 2 GB non ci sta). Una seconda replica raddoppia la
   voce App, e richiede prima M-7 dell'audit di settembre (tetti in memoria di un'istanza sola).
 
 ### Il totale: modello più server

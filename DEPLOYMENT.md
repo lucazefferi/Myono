@@ -109,8 +109,8 @@ If the VPS path is ever wanted back, it is in the history rather than lost: `git
 
 ## Memory, and why the JVM has an explicit -Xmx
 
-`JAVA_TOOL_OPTIONS` in the `Dockerfile` pins the heap at **512 MB** rather than a percentage of the
-container. The percentage looks like the right answer — it is the container-aware one — and it has a
+`JAVA_TOOL_OPTIONS` in the `Dockerfile` pins the heap at **1536 MB** (512 MB until 2026-09-23)
+rather than a percentage of the container. The percentage looks like the right answer — it is the container-aware one — and it has a
 fault that cost real money: it ties the heap to a number that is changed somewhere else. With
 `MaxRAMPercentage=55` on an 8 GB container the JVM was entitled to 4.4 GB, and when the container
 limit went from 8 GB to 4 GB the heap halved without anyone touching a line of code.
@@ -122,18 +122,36 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 
 | what | where | value |
 |---|---|---|
-| how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx512m` |
-| how much the container may take | Railway → service → limits | 2 GB |
+| how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx1536m` |
+| how much the container may take | Railway → service → limits | **3 GB** (it was 2 GB: raise it) |
+
+**Why the heap is in the `Dockerfile` and not in Railway.** Railway decides the size of the box; the
+JVM does not read that panel. Left without an `-Xmx` it takes a percentage of whatever box it finds
+(25% by default), so moving the Railway slider would move the heap — and the bill — without anyone
+deciding it. In the `Dockerfile` the number is next to the code, changes in a reviewed commit, and is
+the same locally, in CI and in production.
+
+**Operator step with the 1536 MB heap:** set the service's memory limit to **3 GB** on Railway. At
+2 GB, 1.5 GB of heap plus 0.5–0.8 GB outside it can reach the container limit during a photo peak,
+and the kernel kills the process instead of the JVM saying why.
 
 **The container limit is not the saving, and it is worth being clear about which of the two is.**
 The `-Xmx` is: it is what the JVM actually occupies, and occupancy is what is billed. The container
 limit is a ceiling — lowering it does not by itself remove a byte from the invoice, it only decides
-at what point the process is killed. That is why it is set *generously* rather than tightly: 2 GB
-against a 512 MB heap. Metaspace, thread stacks, native buffers and the code cache live **outside**
+at what point the process is killed. That is why it is set *generously* rather than tightly: 3 GB
+against a 1.5 GB heap. Metaspace, thread stacks, native buffers and the code cache live **outside**
 the heap and no `-Xmx` governs them, and a 25 MB photo upload or a large FIT import passes through
 them; a 1 GB ceiling would be close enough to turn one of those into an OOM kill that looks exactly
-like a leak and is not one. Four times the heap is far enough away to be quiet, and near enough that
-a genuine runaway still stops.
+like a leak and is not one. 1.5 GB above the heap is far enough away to be quiet, and near enough
+that a genuine runaway still stops — and 3 GB held full for a month is ~30 $ of RAM, which is the
+worst case this setting allows. With the periodic GC below, an idle application still sits near
+0.5 GB whatever the heap ceiling: the larger heap is paid for only during peaks.
+
+**Why 1536 MB.** The legitimate peaks, added up: ~150 MB of baseline, ~600 MB for a six-photo diet
+sheet (Spring AI round-trips the base64 through JSON, about ten times the photos' size — production
+scan S-048), ~200 MB for a 50-megapixel profile picture. At 512 MB the diet sheet alone ended the
+process. A larger heap moves S-048 rather than closing it; the fix is resizing photos before the
+model.
 
 `-XX:G1PeriodicGCInterval=300000` matters more here than it looks: the application is idle for most
 of the day, and without a periodic GC, G1 never gets the chance to hand the heap back to the OS.
@@ -250,8 +268,9 @@ and an empty table here is the healthy state, not a sign the feature is not work
 A `.fit` upload is refused over **4 MiB**, and the parser reads records in a stream, counting as it
 goes: past the sample ceiling it stops reading and the job ends `FAILED` with a message the athlete
 can act on. The ceiling in force is the smaller of `app.import.max-samples` (500,000) and what a
-quarter of the heap can hold at 192 bytes per sample — on `-Xmx512m` about 700,000 — and the
-application logs the reduction at start-up when the heap is what decides.
+quarter of the heap can hold at 192 bytes per sample — about 2.1 million on `-Xmx1536m`, so the
+configured 500,000 is the one in force — and the application logs the reduction at start-up when the
+heap is what decides.
 
 Both exist because the cap used to be checked *after* the SDK had materialised every record: a 7 MB
 file needed 641 MB to get that far, so it killed the process instead of the job (security audit of
@@ -578,8 +597,10 @@ The token columns are filled for every caller, including the tool rounds of a ch
 2026-09-20; before that the ledger recorded only the last round of a turn, so the most expensive
 turns were the ones counted worst).
 
-**Railway is the small half and stays small.** After `-Xmx512m` the application sits near 0.3 GB;
-two replicas and a database with real history land around $60–80 a month at that size. It is mostly
+**Railway is the small half and stays small.** At rest the application sat near 0.3–0.5 GB with
+`-Xmx512m`, and should stay there with `-Xmx1536m` because the periodic GC hands the heap back — to
+be confirmed on the first week of metrics after the change (at rest under 0.8 GB, peaks under
+2.5 GB); two replicas and a database with real history land around $60–80 a month at that size. It is mostly
 a fixed cost — the JVM, Tomcat, a connection pool fixed at 10 and bounded caches do not grow with the
 number of athletes. **What grows per athlete is the provider bill, and it is not on the Railway
 invoice.** Anyone reading the Railway dashboard to understand the cost of growth is reading the
