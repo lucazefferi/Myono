@@ -220,7 +220,10 @@ public class SecurityConfig {
                                 // they carry only what is printed on any copy of the app: a
                                 // package name, a team id, a certificate fingerprint. See
                                 // AppAssociationController.
-                                "/.well-known/assetlinks.json", "/apple-app-site-association")
+                                "/.well-known/assetlinks.json", "/apple-app-site-association",
+                                // L'healthcheck del deploy (S-004): Railway lo chiama senza
+                                // credenziali. Dice solo «ok» o «unavailable».
+                                "/healthz")
                         .permitAll()
                         .anyRequest().authenticated())
                 // Strava cannot know our session CSRF token. This exception is deliberately

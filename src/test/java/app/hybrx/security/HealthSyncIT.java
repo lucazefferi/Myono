@@ -124,10 +124,12 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     void connectionsRendersTheOptInCardWithExternalCspCompatibleAssets() throws Exception {
         var response = mvc.perform(get("/connections").with(user(first)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(response).contains("data-health-card", "data-health-consent", "data-health-confirm",
-                "data-health-workout-consent", "data-health-workout-confirm",
-                "href=\"/css/health-sync-", "src=\"/js/health-sync-", "data-health-sync disabled",
-                "data-health-workout-sync disabled");
+        // Gli attributi della carta di oggi: una lettura sola, una conferma sola, un comando per
+        // cancellare tutto. La carta di prima (un consenso e un bottone per ambito) non c'e' piu'
+        // dal 21/09, e questa prova la cercava ancora: la CI era rossa per questo (S-002).
+        assertThat(response).contains("data-health-card", "data-health-sync-root",
+                "data-health-sync", "data-health-consent-dialog", "data-health-confirm",
+                "href=\"/css/health-sync-", "src=\"/js/health-sync-");
         assertThat(response).doesNotContain("??health.");
     }
 
@@ -141,8 +143,10 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 Integer.class, first.userId())).isEqualTo(1);
         mvc.perform(get("/api/health/steps").with(user(second)))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
-        mvc.perform(delete("/api/health/steps").with(user(second)).with(csrf()))
-                .andExpect(status().isNoContent());
+        // La cancellazione e' una sola dal 21/09 (/imports) e porta via solo i dati di chi la
+        // chiede: il secondo atleta non cancella niente del primo.
+        mvc.perform(delete("/api/health/imports").with(user(second)).with(csrf()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(0));
         mvc.perform(get("/api/health/steps").with(user(first)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].steps").value(1234));
     }
@@ -194,14 +198,13 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    void athleteCanEraseOneNativeWorkoutProvider() throws Exception {
+    void athleteCanEraseEverythingTheirPhoneSent() throws Exception {
         var read = context(first);
         mvc.perform(uploadWorkouts(read, first,
                 workoutBody(read, "HEALTH_CONNECT", "android-workout-1")))
                 .andExpect(status().isOk());
 
-        mvc.perform(delete("/api/health/workouts/HEALTH_CONNECT")
-                        
+        mvc.perform(delete("/api/health/imports")
                         .session(read.session()).with(user(first)).with(csrf()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.removed").value(1));
 
@@ -239,8 +242,8 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     @Test
     void deletingDataAlsoInvalidatesThePendingRead() throws Exception {
         var read = context(first);
-        mvc.perform(delete("/api/health/steps")
-                .session(read.session()).with(user(first)).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/health/imports")
+                .session(read.session()).with(user(first)).with(csrf())).andExpect(status().isOk());
         mvc.perform(upload(read, first, body(read, 1234))).andExpect(status().isConflict());
     }
 

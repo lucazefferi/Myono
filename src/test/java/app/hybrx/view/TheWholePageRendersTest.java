@@ -234,7 +234,34 @@ class TheWholePageRendersTest {
                 .month(ATHLETE, 0);
     }
 
+    /**
+     * <b>S-056.</b> Il dettaglio di una corsa si fermava alla riga del passo, con stato 200: un
+     * apostrofo scritto {@code '''} dentro un'espressione, che Thymeleaf non sa leggere. Ogni corsa e
+     * ogni camminata, cioè ogni attività con un passo, e sotto quella riga niente - né le zone, né il
+     * comando per cancellarla, né lo script in fondo al layout. Visto nei log di produzione del 22/09.
+     */
+    @Test
+    @DisplayName("il dettaglio di una corsa si rende fino al comando per cancellarla")
+    void aRunDetailRendersToTheEnd() {
+        String main = render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 2950,
+                    10000.0, 300.0, 150, 172, null, null, 170, 40.0, 700, 80.0, List.of(),
+                    "FIT_UPLOAD", null));
+            context.setVariable("hasDetailedData", false);
+            // Il costruttore vero è package-private di proposito: basta il pezzo che il template usa.
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        assertThat(main).as("il passo, scritto come nel resto dell'applicazione").contains("5:00 /km");
+        assertThat(main).as("e la pagina arriva in fondo").contains("/delete");
+    }
+
     private static String render(Consumer<WebContext> model) {
+        return render("training/planned", model);
+    }
+
+    private static String render(String template, Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -268,6 +295,6 @@ class TheWholePageRendersTest {
                 new ThymeleafEvaluationContext(spring, null));
         model.accept(context);
         return ((TemplateEngine) engine)
-                .process("training/planned", java.util.Set.of("main"), context);
+                .process(template, java.util.Set.of("main"), context);
     }
 }

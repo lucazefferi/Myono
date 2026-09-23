@@ -43,11 +43,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
     @BeforeEach
     void anOpenSession() {
         jdbc.update("DELETE FROM users");
-        athlete = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO users (id, email, password_hash, display_name, created_at)
-                VALUES (?, ?, 'x', 'Atleta', now())
-                """, athlete, "volume-" + athlete + "@example.com");
+        athlete = app.hybrx.ItUsers.insert(jdbc, "volume");
         session = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at)

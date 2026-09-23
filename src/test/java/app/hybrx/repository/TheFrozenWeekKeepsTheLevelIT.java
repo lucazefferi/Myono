@@ -40,11 +40,7 @@ class TheFrozenWeekKeepsTheLevelIT extends DatabaseIntegrationTestBase {
     @BeforeEach
     void anAthleteWhoChangedTheirTargetsOnWednesday() {
         jdbc.update("DELETE FROM users");
-        athlete = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO users (id, email, password_hash, display_name, created_at)
-                VALUES (?, ?, 'x', 'Atleta', now())
-                """, athlete, "week-" + athlete + "@example.com");
+        athlete = app.hybrx.ItUsers.insert(jdbc, "week");
         jdbc.update("""
                 INSERT INTO user_disciplines (user_id, discipline, weekly_km, weekly_sessions,
                                               years_training, pace_1k_s_km, best_squat_kg)

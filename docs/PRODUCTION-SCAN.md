@@ -121,7 +121,7 @@ raggruppano.
   come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
-**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · APERTO**
+**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — le prove riparate: un costruttore di utenti solo (`ItUsers`, con `health_consent_at`) e `EveryItUsesTheOneUserBuilderTest` che rifiuta un INSERT scritto a mano (vista fallire); `HealthSyncIT` sul percorso `/api/health/imports`, con la prova di proprietà riscritta lì. Da confermare sul primo run della CI dopo il push. **Manca «Wait for CI» su Railway**, da accendere a CI verde (`DEPLOYMENT.md` §6.4)**
 
 - **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
   `source.checkSuites: false`.
@@ -168,7 +168,7 @@ raggruppano.
 - **Sforzo**: minimo (impostazione Railway).
 
 ### S-004 — Nessun healthcheck: 502 a ogni deploy, e una migrazione fallita spegne il sito invece di fermare il deploy
-**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · APERTO**
+**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · IN PARTE — il codice è pronto: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). **Manca l'impostazione su Railway**, che questa sessione non tocca: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (`DEPLOYMENT.md` §6.4)**
 
 - **Dove**: servizio `Hybrx`, nessun `healthcheckPath`. Actuator espone `health` con le sonde
   (`management.endpoint.health.probes.enabled=true`) ma sulla porta di gestione `9091`
@@ -947,7 +947,7 @@ raggruppano.
 - **Sforzo**: piccolo/medio.
 
 ### S-056 — Il dettaglio di una corsa si interrompe a metà pagina, con stato 200
-**ALTO · VERIFICATO (log di produzione, template attuale) · APERTO**
+**ALTO · VERIFICATO (log di produzione, template attuale) · CORRETTO (il passo lo scrive `Pace.perKm`, una copia sola per le quattro che c'erano; il template non ha più l'espressione con l'apostrofo; `TheWholePageRendersTest.aRunDetailRendersToTheEnd` rende la pagina per intero, vista fallire con lo stesso errore dei log di produzione; DECISIONS 23/09 (9))**
 
 - **Dove**: `templates/activity/detail.html:32`: `… + ''' ' + …`. Nelle espressioni di Thymeleaf
   l'apostrofo dentro un letterale si scrive `\'`, non `''`, e il parser rifiuta l'espressione.
@@ -1061,7 +1061,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-062 — Nelle settimane dopo la fine del mese spostare una seduta è rifiutato, con un messaggio falso
-**ALTO · VERIFICATO (E2E del subagente; codice riletto) · APERTO**
+**ALTO · VERIFICATO (E2E del subagente; codice riletto) · CORRETTO (il limite dello spostamento è la domenica dell'ultima settimana che l'agenda fa sfogliare (`lastMovableDay`, la stessa costante `FURTHEST_WEEK`), e il messaggio dice il limite vero; `AMoveReachesEveryShownWeekTest`, vista fallire sul caso del 23/09; DECISIONS 23/09 (9))**
 
 - **Dove**: `PlannedSessionService.moveTo` (`:942-946`) rifiuta i giorni dopo
   `lastDayOnTheCalendar(today)` (`:701`), cioè la domenica dopo la fine del mese corrente. Da

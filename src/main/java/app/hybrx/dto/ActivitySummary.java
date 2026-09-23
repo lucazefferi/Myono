@@ -101,10 +101,6 @@ public record ActivitySummary(
 
     /** "5:09" — minutes and seconds per kilometre, or null when the sport has no pace. */
     public String describePace() {
-        if (paceSecondsPerKm == null || paceSecondsPerKm <= 0) {
-            return null;
-        }
-        int total = (int) Math.round(paceSecondsPerKm);
-        return total / 60 + ":" + String.format("%02d", total % 60);
+        return Pace.perKm(paceSecondsPerKm);
     }
 }

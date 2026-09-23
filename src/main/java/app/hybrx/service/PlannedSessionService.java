@@ -692,15 +692,16 @@ public class PlannedSessionService {
     }
 
     /**
-     * The last day the page's calendar reaches, which is also as far as a session may be moved.
+     * L'ultimo giorno su cui si può spostare una seduta: la domenica dell'ultima settimana che
+     * l'agenda può far sfogliare ({@link #FURTHEST_WEEK}).
      *
-     * <p>One method because two answers would drift: a grid that draws a day nobody may move a
-     * session onto is a day that rejects a drag with no way to know it would, and the opposite is a
-     * move that lands somewhere the page cannot show.
+     * <p><b>S-062.</b> Era la domenica dopo la fine del mese corrente, rimasta da quando l'agenda non
+     * si sfogliava. Da quando si sfoglia fino a un anno avanti, trascinare una seduta nella terza
+     * settimana e salvare rispondeva «solo nei sette giorni mostrati» su un giorno mostrato. Lo stesso
+     * numero dell'agenda, così le due risposte non possono separarsi di nuovo.
      */
-    private static LocalDate lastDayOnTheCalendar(LocalDate today) {
-        return java.time.YearMonth.from(today).atEndOfMonth()
-                .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+    private static LocalDate lastMovableDay(LocalDate today) {
+        return TrainingWeek.containing(today).sunday().plusWeeks(FURTHEST_WEEK);
     }
 
     /** The month as a calendar: the month it is, and its cells in whole weeks of seven. */
@@ -937,11 +938,7 @@ public class PlannedSessionService {
             return "planned.error.noDay";
         }
         LocalDate today = clock.today(userId);
-        // Fino alla fine del calendario di OGGI, e non del mese che si sta guardando: da quando il
-        // calendario si sfoglia, "il mese disegnato" non e' piu' un numero solo. Quello che si puo'
-        // spostare resta la settimana in corso - il trascinamento e la tendina offrono solo lei -
-        // quindi il limite e' il pavimento sotto a quel gesto, non il confine di cio' che si vede.
-        LocalDate last = lastDayOnTheCalendar(today);
+        LocalDate last = lastMovableDay(today);
         // Never backwards: the rows behind today are there to be read, not to be planned into.
         if (day.isBefore(today) || day.isAfter(last)) {
             return "planned.error.dayOutOfRange";

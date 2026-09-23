@@ -204,11 +204,7 @@ public class ManualEffort {
 
         /** "5:00", the way a pace is read aloud. */
         public String paceLabel() {
-            if (paceSecondsPerKm == null) {
-                return null;
-            }
-            long seconds = Math.round(paceSecondsPerKm.doubleValue());
-            return "%d:%02d".formatted(seconds / 60, seconds % 60);
+            return app.hybrx.dto.Pace.perKm(paceSecondsPerKm);
         }
 
         /** "12,0", kilometres per hour, for the disciplines read as a speed rather than a pace. */

@@ -66,6 +66,10 @@ class PublicPathsTest {
      * name, a team id and a certificate fingerprint, all of which are printed on any copy of the
      * app, and they are what stops a custom scheme any application can register from being the way
      * the Strava authorization comes back. Both answer 404 until there is a signed build to name.
+     *
+     * <p>And the deploy's healthcheck, {@code /healthz} (S-004): Railway calls it without
+     * credentials to decide whether a new deploy may take traffic. It answers «ok» or «unavailable»
+     * and nothing else.
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
@@ -73,7 +77,8 @@ class PublicPathsTest {
             "/webhooks/strava",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
-            "/.well-known/assetlinks.json", "/apple-app-site-association");
+            "/.well-known/assetlinks.json", "/apple-app-site-association",
+            "/healthz");
 
     @Test
     @DisplayName("nothing is public that is not on the list")

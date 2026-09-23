@@ -32,11 +32,7 @@ class TheEnergyQueryReadsNumericIT extends DatabaseIntegrationTestBase {
     @DisplayName("una corsa di oggi con distanza e dislivello si legge, e i numeri arrivano")
     void aRunWithDistanceAndClimbIsRead() {
         jdbc.update("DELETE FROM users");
-        UUID athlete = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO users (id, email, password_hash, display_name, created_at)
-                VALUES (?, ?, 'x', 'Atleta', now())
-                """, athlete, "energia-" + athlete + "@example.com");
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "energia");
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, distance_m, elevation_gain_m)

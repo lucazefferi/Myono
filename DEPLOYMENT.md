@@ -498,12 +498,30 @@ so closing a block leaves those sessions in place and merely unlinks them.
 
 Railway injects `PORT`; the application reads it through `server.port=${PORT:8080}`.
 
-The management server is deliberately on port 9091 and should not be published. For Railway's public
+The management server is deliberately on port 9091 and should not be published. For Railway's
 health check use:
 
 ```text
-/login
+/healthz
 ```
+
+It answers `200 ok` when the application has started **and** PostgreSQL answers a `SELECT 1` within
+one second, `503 unavailable` otherwise, and never says why (the reason goes to the log). The answer
+is remembered for one second, so calling it in a loop reaches the database at most once a second.
+`/login` was recommended here before and was never configured; it would also have passed with the
+database down.
+
+**Three settings on the Railway service, by hand** (S-004 and S-002 in `docs/PRODUCTION-SCAN.md`).
+They are not in a file in this repository on purpose: Railway has deprecated `railway.json`, and its
+replacement describes the whole project, which is more than a change to the deploy should be able to
+touch.
+
+| Setting | Value | Why |
+|---|---|---|
+| Healthcheck path | `/healthz` | A deploy that does not start (a failed migration, a cycle between beans, as on 23/09) never takes traffic, and the previous one keeps serving. Without it the site is down until someone notices. |
+| Healthcheck timeout | `300` seconds | Flyway runs before the application listens; a long migration must not fail the deploy. |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `45` | Spring shuts down gracefully in up to 30 s; the default of 0 cuts requests in flight, including a chat reply already paid for. |
+| Wait for CI (`checkSuites`) | on | A push with the CI red is not published. Turn it on only once the CI is green on `main`. |
 
 Do not move the actuator endpoints onto the public application port simply to satisfy the platform
 health check.

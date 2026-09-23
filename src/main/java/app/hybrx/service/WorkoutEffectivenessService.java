@@ -271,7 +271,6 @@ public class WorkoutEffectivenessService {
 
     /** "6:32" — the same shape the card prints, so the coach and the athlete read one figure. */
     private static String pace(double secondsPerKm) {
-        int total = (int) Math.round(secondsPerKm);
-        return total / 60 + ":" + String.format(Locale.ROOT, "%02d", total % 60);
+        return app.hybrx.dto.Pace.perKm(secondsPerKm);
     }
 }

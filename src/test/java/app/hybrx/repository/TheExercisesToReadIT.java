@@ -41,12 +41,7 @@ class TheExercisesToReadIT extends DatabaseIntegrationTestBase {
     private UUID other;
 
     private UUID user(String tag) {
-        UUID id = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO users (id, email, password_hash, display_name, created_at)
-                VALUES (?, ?, 'x', 'Atleta', now())
-                """, id, tag + "-" + id + "@example.com");
-        return id;
+        return app.hybrx.ItUsers.insert(jdbc, tag);
     }
 
     @BeforeEach

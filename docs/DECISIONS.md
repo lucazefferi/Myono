@@ -16758,3 +16758,32 @@ tiene solo i bersagli. Invece di una prova su questo solo mapper, `SharedMappers
 confronta ogni query dei repository con il mapper che usa, perché il difetto era la forma «un mapper,
 due query, una aggiornata e l'altra no» e tornerà con il prossimo campo. Vista fallire sulle cinque
 colonne mancanti; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL in CI.
+
+**S-004 — nessun healthcheck.** `GET /healthz` sulla porta del servizio: pronto vuol dire partito
+*e* con il database che risponde, perché un deploy che non raggiunge PostgreSQL non deve prendere
+traffico. Pubblico, quindi dice solo «ok» o «unavailable» e ricorda la risposta per un secondo:
+chiamato in un ciclo arriva al database al più una volta al secondo. Il resto è un'impostazione del
+servizio (percorso, timeout di 300 s per le migrazioni lunghe, 45 s di drenaggio) scritta in
+`DEPLOYMENT.md` §6.4 e non in un `railway.json`: Railway ha deprecato quel file, il suo sostituto
+descrive tutto il progetto, e questa sessione su Railway legge e basta. **Deliberatamente non
+fatto**: spostare Actuator sulla porta pubblica.
+
+**S-002 — la CI rossa da settimane.** Le IT scrivevano l'utente a mano e non riempivano
+`health_consent_at`: fallivano prima della query che dovevano provare. Adesso c'è un costruttore
+solo (`ItUsers`) e una guardia che gira anche senza Docker. Le due IT scritte oggi avevano copiato
+lo stesso errore, ed è la prova che la guardia serve. Prima di cambiarle, uno script ha confrontato
+ogni INSERT delle IT con le colonne obbligatorie delle migrazioni: l'unica mancante era quella.
+`HealthSyncIT` cercava un percorso tolto il 21/09 e attributi della carta vecchia: ora usa
+`/api/health/imports`, e la prova «un altro atleta non cancella i dati del primo» è riscritta lì.
+«Wait for CI» su Railway resta un'impostazione da accendere a mano, e solo a CI verde: accesa con la
+CI rossa bloccherebbe ogni deploy.
+
+**S-056 — il dettaglio di una corsa troncato a metà.** Ancora vero: l'espressione del passo aveva un
+apostrofo scritto tre volte, che Thymeleaf non sa leggere, e la pagina si fermava lì con stato 200 per
+ogni attività con un passo. Il passo ora lo scrive Java, e con l'occasione le quattro copie del
+formato «5:09» (carta dell'ultima sessione, sforzo a mano, voto della seduta, dettaglio) sono diventate
+una, `Pace.perKm`. La prova rende la pagina intera, ed era rossa con lo stesso messaggio dei log.
+
+**S-062 — spostare una seduta oltre la fine del mese.** Il limite era ancora la domenica dopo la fine
+del mese; ora è quello dell'agenda, un anno di settimane, letto dalla stessa costante. Il messaggio
+diceva «solo nei sette giorni mostrati», che era falso già prima: ora dice il limite vero.

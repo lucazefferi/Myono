@@ -45,6 +45,11 @@ public record ActivityDetail(
         return "STRAVA".equals(source) && externalId != null;
     }
 
+    /** «5:09», come ogni altro passo dell'applicazione ({@link Pace}); null senza distanza. */
+    public String describePace() {
+        return Pace.perKm(paceSecondsPerKm);
+    }
+
     /** The workout's page on Strava, or {@code null} when it did not come from there. */
     public String stravaUrl() {
         return isFromStrava() ? "https://www.strava.com/activities/" + externalId : null;

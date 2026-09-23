@@ -26,11 +26,12 @@
                 <span class="metric-value"
                       th:text="${#numbers.formatInteger(activity.durationSeconds() / 60, 1)} + ' min'">30 min</span>
             </div>
-            <div class="metric" th:if="${activity.paceSecondsPerKm() != null}">
+            <!--/* Il passo lo scrive Java (Pace), come in ogni altra pagina. Era un'espressione qui, con
+                 un apostrofo scritto tre volte, che Thymeleaf non sa leggere: la pagina si fermava a
+                 questa riga con stato 200, per ogni corsa (S-056). */-->
+            <div class="metric" th:if="${activity.describePace() != null}">
                 <span class="metric-label" th:text="#{metric.pace}">Pace</span>
-                <span class="metric-value"
-                      th:text="${#numbers.formatInteger(activity.paceSecondsPerKm() / 60, 1)} + ''' ' +
-                               ${#numbers.formatInteger(activity.paceSecondsPerKm() % 60, 2)} + '&quot;/km'">5' 00"/km</span>
+                <span class="metric-value" th:text="${activity.describePace()} + ' /km'">5:00 /km</span>
             </div>
             <div class="metric" th:if="${activity.avgHeartRate() != null}">
                 <span class="metric-label" th:text="#{metric.avgHr}">Avg HR</span>
