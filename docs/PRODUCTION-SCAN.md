@@ -275,7 +275,7 @@ raggruppano.
 - **Sforzo**: minimo (impostazione) più l'allarme.
 
 ### S-009 — Nell'ambiente che diventerà produzione ci sono un servizio di carico e gli account di prova
-**MEDIO · VERIFICATO (Railway, solo nomi) · NON RISOLTO — azione su Railway**: togliere `hybrx-loadtest-runner`, cancellare l'account di prova e i suoi dati, rivedere `AI_UNLIMITED_ACCOUNTS` (`DEPLOYMENT.md` §6.3bis)**
+**MEDIO · VERIFICATO (Railway, solo nomi) · IN PARTE — il 23/09 il proprietario ha tolto `hybrx-loadtest-runner` (verificato: nell'ambiente restano `Hybrx` e il database); restano da cancellare l'account di prova e i suoi dati, e da rivedere `AI_UNLIMITED_ACCOUNTS` (`DEPLOYMENT.md` §6.3bis)**
 
 - **Dove**: servizio `hybrx-loadtest-runner` nello stesso ambiente (ramo
   `codex/loadtest-20260829`, regione `sfo`, ultimo deploy fallito), con variabili `TEST_EMAIL` e
@@ -1387,7 +1387,7 @@ dal proprietario il 23/09).
 | `Postgres + Timescale` — RAM e CPU | 0,08 GB, 0,001 vCPU | 0,9 $ |
 | Volume Postgres | 0,13 GB usati su 0,5 | < 0,1 $ |
 | Traffico in uscita | ~0,2 GB a settimana | < 0,1 $ |
-| `hybrx-loadtest-runner` | fermo, zero consumo (da togliere comunque, S-009) | 0 $ |
+| `hybrx-loadtest-runner` | tolto il 23/09 (S-009) | 0 $ |
 | **Totale consumo** | | **~6–12 $** |
 
 Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €)**: i primi 5 $ sono

@@ -558,7 +558,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8) | a ceiling on what is said to the model, not only how often |
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day; ~$30 a month if a runaway bug spent it every day). Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
-| S-009 | Remove `hybrx-loadtest-runner`, delete the test account and its data, review `AI_UNLIMITED_ACCOUNTS` | nothing in production that was built to hit production |
+| S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09), delete the test account and its data, review `AI_UNLIMITED_ACCOUNTS` | nothing in production that was built to hit production |
 
 ### 6.4 Port and health check
 
