@@ -240,6 +240,30 @@ class DuplicateWorkoutMergeTest {
 
     // ---------- fixtures ----------
 
+    /**
+     * Scan S-072: the other order. The watch synced first, and the session is finished in the
+     * application afterwards - which now merges instead of being stored as a second workout. The
+     * application's calories are our estimate, so the watch's measurement stays.
+     */
+    @Test
+    @DisplayName("a session finished here after the watch synced it joins the watch's row and keeps its calories")
+    void anInAppSessionJoinsTheWatchRow() {
+        Activity fromTheWatch = new Activity(UUID.randomUUID(), ATHLETE, EIGHT_AM, SportType.STRENGTH.id());
+        fromTheWatch.setSource("strava");
+        fromTheWatch.setExternalId("strava-991");
+        fromTheWatch.setDurationSeconds(3600);
+        fromTheWatch.setCalories(455);
+        onFile(fromTheWatch);
+        NewActivity finishedHere = new NewActivity(EIGHT_AM.plusSeconds(4 * 60), SportType.STRENGTH.id(),
+                3500, null, null, null, null, null, null, null, null, null, 320, null,
+                "the-session-id", Activity.SOURCE_IN_APP, null);
+
+        UUID survivor = merge.mergeInto(ATHLETE, finishedHere);
+
+        assertThat(survivor).isEqualTo(fromTheWatch.getId());
+        assertThat(fromTheWatch.getCalories()).as("measured beats our estimate").isEqualTo(455);
+    }
+
     private void onFile(Activity existing) {
         when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any())).thenReturn(List.of(existing));
     }

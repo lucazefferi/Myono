@@ -962,6 +962,7 @@ public class PlannedSessionService {
             return null;
         }
         session.moveTo(day);
+        closeIfAlreadyDone(userId, day);
         // Il "prossimo allenamento" e la striscia dei sette giorni escono da una lettura in cache:
         // una seduta spostata cambia entrambi, quindi la cache va buttata come fanno skip e remove.
         // Mancava, e la mossa dal coach in chat non si vedeva sulla dashboard finche' non scadeva
@@ -1376,6 +1377,7 @@ public class PlannedSessionService {
         session.describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note());
         sessions.save(session);
+        closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
         return null;
     }
@@ -1427,6 +1429,7 @@ public class PlannedSessionService {
         PlannedSession session = new PlannedSession(userId);
         session.describe(sport, day, time, distanceKm, durationMin, null, note);
         sessions.save(session);
+        closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
     }
 
@@ -1497,6 +1500,7 @@ public class PlannedSessionService {
             if (why == SkipReason.MOVED) {
                 if (moveTo != null) {
                     session.moveTo(moveTo);
+                    closeIfAlreadyDone(userId, moveTo);
                 }
                 trainingChanged(userId);
                 return true;
@@ -1566,6 +1570,37 @@ public class PlannedSessionService {
             // No dashboard eviction here: the event that brought us in already evicts it, and the
             // advice fingerprint is read fresh on the next page load.
         });
+    }
+
+    /**
+     * The other order: the session is written, or moved, onto a day whose workout is already there.
+     *
+     * <p>{@link #onWorkoutRecorded} closes a session when the workout arrives, and only then. Written
+     * afterwards - planned in the evening for the morning's run, dragged onto today after the run,
+     * or rewritten by a programme saved at lunchtime - the session stayed open, and the home and
+     * the coach called it missed on a day the athlete had trained (scan S-079). Same match as there:
+     * the day and the discipline, one workout to one session, and never a workout another session
+     * already claims. Only on days that have started: a session ahead cannot be done yet.
+     */
+    @Transactional
+    public void closeIfAlreadyDone(UUID userId, LocalDate day) {
+        if (day == null || day.isAfter(clock.today(userId))) {
+            return;
+        }
+        ZoneId zone = clock.zoneOf(userId);
+        List<Activity> thatDay = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
+                day.atStartOfDay(zone).toInstant(),
+                day.plusDays(1).atStartOfDay(zone).toInstant().minusSeconds(1));
+        for (Activity activity : thatDay) {
+            SportType sport = SportType.normalize(activity.getSportType());
+            if (!sessions.findByUserIdAndDoneActivityId(userId, activity.getId()).isEmpty()) {
+                continue;
+            }
+            sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, day, sport, PlannedStatus.PLANNED)
+                    .stream()
+                    .findFirst()
+                    .ifPresent(open -> open.fulfilledBy(activity.getId()));
+        }
     }
 
     /**

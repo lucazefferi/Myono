@@ -951,7 +951,7 @@ public class WorkoutSessionService {
      *
      * <p>Un esercizio senza nemmeno una serie non è una seduta chiusa bene: è una carta vuota.
      */
-    private static boolean tutteLeRipetizioniChiuse(WorkoutExerciseLog exercise) {
+    static boolean tutteLeRipetizioniChiuse(WorkoutExerciseLog exercise) {
         if (exercise.getSets().isEmpty()) {
             return false;
         }
@@ -960,7 +960,10 @@ public class WorkoutSessionService {
                 return false;
             }
             Integer previste = numeroIn(set.getPlannedReps());
-            Integer fatte = numeroIn(set.getReps());
+            // Delle fatte il più basso: una forbice «8-10» spuntata senza toccarla dice che ne sono
+            // state fatte almeno otto, non dieci, e la progressione sale solo quando la cima è stata
+            // chiusa davvero (S-074).
+            Integer fatte = piuBassoIn(set.getReps());
             if (previste == null || fatte == null || fatte < previste) {
                 return false;
             }
@@ -977,18 +980,23 @@ public class WorkoutSessionService {
      * — «max», un campo vuoto — non c'è niente da confrontare, e si resta fermi.
      */
     private static Integer numeroIn(String value) {
+        java.util.OptionalInt piuAlto = numeriIn(value).max();
+        return piuAlto.isPresent() ? piuAlto.getAsInt() : null;
+    }
+
+    /** Il numero più basso scritto in un campo di ripetizioni, o null se non ce n'è nessuno. */
+    private static Integer piuBassoIn(String value) {
+        java.util.OptionalInt piuBasso = numeriIn(value).min();
+        return piuBasso.isPresent() ? piuBasso.getAsInt() : null;
+    }
+
+    /** Le cifre scritte in un campo di ripetizioni, come numeri: «8-10» sono 8 e 10. */
+    private static java.util.stream.IntStream numeriIn(String value) {
         if (value == null) {
-            return null;
+            return java.util.stream.IntStream.empty();
         }
-        java.util.regex.Matcher cifre = java.util.regex.Pattern.compile("\\d+").matcher(value);
-        Integer piuAlto = null;
-        while (cifre.find()) {
-            int numero = Integer.parseInt(cifre.group());
-            if (piuAlto == null || numero > piuAlto) {
-                piuAlto = numero;
-            }
-        }
-        return piuAlto;
+        return java.util.regex.Pattern.compile("\\d+").matcher(value).results()
+                .mapToInt(match -> Integer.parseInt(match.group()));
     }
 
     /** The heaviest weight among a exercise's sets — completed ones when {@code done}, else planned. */

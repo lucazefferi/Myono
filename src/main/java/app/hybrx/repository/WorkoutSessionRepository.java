@@ -138,15 +138,16 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      *
      * <p><b>Nativa e non JPQL, per via delle ripetizioni.</b> {@code reps} è un
      * {@code VARCHAR(20)}: l'atleta ci scrive «10», ma anche «8-10» o «max», e JPQL non sa
-     * guardare una stringa prima di sommarla. Il filtro {@code ~ '^[0-9]{1,4}$'} tiene fuori tutto
-     * quello che non è un numero — quella serie non entra nel totale invece di farlo esplodere — e
+     * guardare una stringa prima di sommarla. Il filtro tiene fuori tutto quello che non è un numero
+     * o una forbice «8-10», che conta per il più basso (S-074) — quella serie non entra nel totale
+     * invece di farlo esplodere — e
      * {@code CAST} invece di {@code ::int}, che in una query nativa Hibernate leggerebbe come un
      * parametro.
      *
      * <p>La proprietà è dentro la query: si passa dalla seduta e dal suo {@code user_id}.
      */
     @Query(value = """
-            SELECT COALESCE(SUM(CAST(l.reps AS integer) * l.weight_kg), 0)
+            SELECT COALESCE(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg), 0)
               FROM workout_set_logs l
               JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
               JOIN workout_sessions s ON s.id = n.session_id
@@ -154,7 +155,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
                AND s.user_id = :userId
                AND l.completed
                AND l.weight_kg IS NOT NULL
-               AND l.reps ~ '^[0-9]{1,4}$'
+               AND l.reps ~ '^[0-9]{1,4}(-[0-9]{1,4})?$'
             """, nativeQuery = true)
     java.math.BigDecimal volumeLifted(@Param("sessionId") UUID sessionId,
             @Param("userId") UUID userId);

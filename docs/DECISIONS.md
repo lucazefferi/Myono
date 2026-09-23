@@ -16934,3 +16934,27 @@ dell'azzeramento**: la frase «entro 24 ore dalla prima domanda della giornata»
 esatta sarebbe un'informazione in più da tenere giusta in tre posti. Il fuso di un atleta, letto una
 ventina di volte a ogni resa della home, si tiene in memoria un minuto; il resto delle 60-90 query della
 home resta aperto.
+
+**Le voci di comportamento (S-063, S-064, S-065, S-072, S-074, S-076, S-077, S-079, S-085).** Nove difetti
+senza un errore a schermo, tutti della forma «il numero è sbagliato e nessuno lo dice»:
+
+- **Una sola porta per ogni sorgente.** La seduta chiusa nell'app si salvava per conto suo, fuori dalla
+  fusione dei doppioni: chiusa dopo che l'orologio l'aveva sincronizzata diventava un secondo
+  allenamento (S-072). Adesso passa da dove passano file, telefono e Strava; e nella fusione le sue
+  calorie, che sono una stima, non sovrascrivono quelle misurate. E il costruttore di `NewActivity`
+  rende vuoti un passo più lento di un'ora al chilometro e un dislivello impossibile, che mandavano in
+  overflow la colonna e bloccavano l'intero lotto del telefono (S-065).
+- **Contare quello che di sicuro è stato fatto.** Una forbice «8-10» spuntata senza toccarla vale otto:
+  per la progressione, che ci leggeva dieci e saliva senza la cima chiusa, e per tonnellaggio e calorie,
+  che ci leggevano zero (S-074). I record partono dal 99% della distanza, perché una corsa più corta
+  vinceva solo per essere più corta (S-076). La tendenza del peso «in 7 giorni» si confronta con una
+  pesata di 7-14 giorni fa, e se non c'è non si dice niente (S-077).
+- **L'ordine degli eventi non decide il risultato.** Una seduta scritta dopo l'allenamento, o spostata
+  sul giorno in cui era già stata fatta, nasce chiusa (S-079). Il consiglio del cibo si riscrive quando
+  gira il giorno anche se nel frattempo è cambiata la fascia della giornata (S-085).
+- **Ogni schermo la sua domanda.** Il calendario del mese legge le date del mese che mostra, non la
+  finestra della home (S-064); e dopo un gesto l'agenda torna alla settimana che si stava guardando,
+  ricordata nella sessione dal server e non presa dal modulo (S-063).
+
+**Non fatto**: ricalcolare le righe già salvate (tonnellaggio, sedute chiuse): i numeri nuovi valgono
+da qui in avanti. Da decidere se la fascia del giorno debba riscrivere il cibo anche dentro la giornata.

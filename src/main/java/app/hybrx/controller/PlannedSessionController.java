@@ -188,6 +188,7 @@ public class PlannedSessionController {
         int wanted = settimana != null ? settimana : (fromSession == null ? 0 : fromSession);
         int week = Math.max(-1, Math.min(weeksAhead, wanted));
         model.addAttribute("agendaWeekOffset", week);
+        rememberWhereTheAgendaIs(AGENDA_WEEK, week);
         model.addAttribute("agendaWeekFirst", -1);
         model.addAttribute("agendaWeekLast", weeksAhead);
         /*
@@ -247,6 +248,7 @@ public class PlannedSessionController {
           cui ci si perde, e tornare a oggi diventa un problema invece di un gesto.
         */
         model.addAttribute("monthOffset", centre);
+        rememberWhereTheAgendaIs(AGENDA_MONTH, centre);
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
         // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
         // apre.
@@ -485,7 +487,7 @@ public class PlannedSessionController {
         }
         users.updateWeekPreferences(currentUserProvider.get().id(), separate, days);
         redirect.addFlashAttribute("successKey", "planned.habits.saved");
-        return "redirect:/planned";
+        return "redirect:" + agendaWhereItWas();
     }
 
     /**
@@ -550,7 +552,7 @@ public class PlannedSessionController {
         if (errorKey != null) {
             redirect.addFlashAttribute("plannedError", errorKey);
         }
-        return "redirect:/planned";
+        return "redirect:" + agendaWhereItWas();
     }
 
     /**
@@ -577,11 +579,12 @@ public class PlannedSessionController {
                 planned.moveAll(currentUserProvider.get().id(), daysIn(fields));
         if (done.errorKey() != null) {
             redirect.addFlashAttribute("plannedError", done.errorKey());
-            return "redirect:/planned";
+            return "redirect:" + agendaWhereItWas();
         }
         // Niente da dire quando non si e' mosso niente: si arriva qui anche premendo salva senza aver
         // trascinato nulla, e "spostate 0 sedute" e' un messaggio che racconta un errore che non c'e'.
-        return done.movedNothing() ? "redirect:/planned" : answer(null, "planned.moved", redirect);
+        return done.movedNothing() ? "redirect:" + agendaWhereItWas()
+                : answer(null, "planned.moved", redirect);
     }
 
     /**
@@ -695,8 +698,48 @@ public class PlannedSessionController {
         } else {
             redirect.addFlashAttribute("successKey", successKey);
         }
-        return "redirect:" + where;
+        return "redirect:" + (AGENDA.equals(where) ? agendaWhereItWas() : where);
     }
+
+    /**
+     * L'agenda alla settimana e al mese che si stavano guardando.
+     *
+     * <p>Ogni gesto sull'agenda - eliminare, saltare, spostare - riportava alla settimana corrente,
+     * con lo scroll di prima: su una settimana sfogliata tre in avanti sembrava che il gesto non fosse
+     * servito (scan S-063). La pagina ricorda nella sessione dove l'atleta era, e i due numeri sono
+     * quelli che il server stesso aveva scelto e limitato: non arrivano dal modulo, quindi non c'e'
+     * niente da fidarsi.
+     */
+    static String agendaWhereItWas() {
+        Integer week = remembered(AGENDA_WEEK);
+        Integer month = remembered(AGENDA_MONTH);
+        StringBuilder where = new StringBuilder(AGENDA);
+        String separator = "?";
+        if (week != null && week != 0) {
+            where.append(separator).append("settimana=").append(week);
+            separator = "&";
+        }
+        if (month != null && month != 0) {
+            where.append(separator).append("mese=").append(month);
+        }
+        return where.toString();
+    }
+
+    private static void rememberWhereTheAgendaIs(String key, int offset) {
+        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes()
+                .setAttribute(key, offset,
+                        org.springframework.web.context.request.RequestAttributes.SCOPE_SESSION);
+    }
+
+    private static Integer remembered(String key) {
+        Object value = org.springframework.web.context.request.RequestContextHolder
+                .currentRequestAttributes()
+                .getAttribute(key, org.springframework.web.context.request.RequestAttributes.SCOPE_SESSION);
+        return value instanceof Integer offset ? offset : null;
+    }
+
+    private static final String AGENDA_WEEK = "hybrx.agenda.week";
+    private static final String AGENDA_MONTH = "hybrx.agenda.month";
 
     /**
      * Dove si torna dopo aver toccato la settimana.

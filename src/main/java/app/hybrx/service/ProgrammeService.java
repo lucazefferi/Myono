@@ -138,6 +138,9 @@ public class ProgrammeService {
                 written++;
             }
         }
+        // Oggi e' stato cancellato e riscritto: se la seduta di oggi era gia' fatta, la riga nuova
+        // lo deve sapere, o la home la chiamerebbe saltata (S-079).
+        agenda.closeIfAlreadyDone(userId, today);
         agenda.agendaChanged(userId);
         return written;
     }

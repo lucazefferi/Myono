@@ -94,11 +94,17 @@ class GymEnergyFromTheWorkTest {
     @Test
     @DisplayName("le ripetizioni che contano sono quelle del tonnellaggio: la stessa regola")
     void theRepsRuleIsTheTonnageRule() throws IOException {
-        String repository = Files.readString(
-                Path.of("src/main/java/app/hybrx/repository/WorkoutSessionRepository.java"));
-        assertThat(repository).contains("l.reps ~ '" + WorkoutEnergyEstimate.COUNTED_REPS + "'");
+        for (String file : java.util.List.of("WorkoutSessionRepository.java", "StoryFactsRepository.java")) {
+            String repository = Files.readString(Path.of("src/main/java/app/hybrx/repository/" + file));
+            assertThat(repository).as(file)
+                    .contains("l.reps ~ '" + WorkoutEnergyEstimate.COUNTED_REPS + "'")
+                    // Il filtro lascia passare «8-10», quindi il valore si legge dal numero in testa:
+                    // un CAST della stringa intera farebbe fallire la query su quella riga (S-074).
+                    .contains("CAST(substring(l.reps from '^[0-9]{1,4}') AS integer)")
+                    .doesNotContain("CAST(l.reps AS integer)");
+        }
         assertThat(WorkoutEnergyEstimate.countedReps("10")).isEqualTo(10);
-        assertThat(WorkoutEnergyEstimate.countedReps("8-10")).isNull();
+        assertThat(WorkoutEnergyEstimate.countedReps("8-10")).as("il più basso della forbice (S-074)").isEqualTo(8);
         assertThat(WorkoutEnergyEstimate.countedReps("max")).isNull();
     }
 

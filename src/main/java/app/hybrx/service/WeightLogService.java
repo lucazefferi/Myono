@@ -215,17 +215,28 @@ public class WeightLogService {
 
         BigDecimal now = latest.get().getWeightKg();
         return new WeightTrend(latest.get().getWeighedOn(), now,
-                changeSince(newestFirst, now, today.minusDays(SHORT_SPAN_DAYS)),
-                changeSince(newestFirst, now, today.minusDays(LONG_SPAN_DAYS)),
+                changeOver(newestFirst, now, today, SHORT_SPAN_DAYS),
+                changeOver(newestFirst, now, today, LONG_SPAN_DAYS),
                 targetOf(userId), newestFirst.size());
     }
 
-    /** How much has been gained or lost since the last reading on or before {@code when}. */
-    private static BigDecimal changeSince(List<WeightEntry> newestFirst, BigDecimal now,
-            LocalDate when) {
+    /**
+     * How much has been gained or lost over {@code days}: against the latest reading at least that
+     * far back, and <b>not more than twice as far</b>.
+     *
+     * <p>Without the second bound "over 7 days" was measured against whatever came first before the
+     * seventh day, in a sixty-day read: somebody who last weighed in seven weeks ago was told, on
+     * the page and in the coach's prompt, what they had done "in the last 7 days" (scan S-077). Past
+     * twice the span it is another trend, and saying nothing is the honest answer.
+     */
+    private static BigDecimal changeOver(List<WeightEntry> newestFirst, BigDecimal now,
+            LocalDate today, int days) {
+        LocalDate latestAllowed = today.minusDays(days);
+        LocalDate oldestAllowed = today.minusDays(2L * days);
         return newestFirst.stream()
-                .filter(entry -> !entry.getWeighedOn().isAfter(when))
+                .filter(entry -> !entry.getWeighedOn().isAfter(latestAllowed))
                 .findFirst()
+                .filter(entry -> !entry.getWeighedOn().isBefore(oldestAllowed))
                 .map(entry -> now.subtract(entry.getWeightKg()))
                 .orElse(null);
     }

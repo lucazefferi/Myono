@@ -15,9 +15,9 @@ import java.util.Locale;
  *
  * @param on          the day of the latest reading; null when nobody has ever weighed in
  * @param weightKg    that reading
- * @param overWeek    change since the last reading a week or more ago; null when there is none to
- *                    compare with, which is different from zero
- * @param overMonth   the same over a month
+ * @param overWeek    change since the latest reading seven to fourteen days ago; null when there is
+ *                    none in that window, which is different from zero
+ * @param overMonth   the same over a month, against a reading thirty to sixty days ago
  * @param targetKg    the goal from the profile, when one is set
  * @param readings    how many entries the trend was computed from, so a page can say "one reading" and
  *                    not draw a trend from it

@@ -10,12 +10,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.AthleteProfile;
+import app.hybrx.dto.NewActivity;
+import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.repository.ActivityRepository;
-import app.hybrx.util.IdGenerator;
 
 /**
  * Puts a workout performed in the application into the same history as one that arrived from a
@@ -34,17 +35,15 @@ public class InAppWorkoutHistory {
     private final ActivityService activityService;
     private final UserService users;
     private final WorkoutEnergyEstimate energy;
-    private final IdGenerator ids;
     private final ApplicationEventPublisher events;
 
     public InAppWorkoutHistory(ActivityRepository activities, ActivityService activityService,
-            UserService users, WorkoutEnergyEstimate energy, IdGenerator ids,
+            UserService users, WorkoutEnergyEstimate energy,
             ApplicationEventPublisher events) {
         this.activities = activities;
         this.activityService = activityService;
         this.users = users;
         this.energy = energy;
-        this.ids = ids;
         this.events = events;
     }
 
@@ -60,16 +59,10 @@ public class InAppWorkoutHistory {
             return;
         }
 
-        Activity activity = new Activity(
-                ids.newId(), userId, session.getStartedAt(), SportType.STRENGTH.id());
-        activity.setSource(Activity.SOURCE_IN_APP);
-        activity.setExternalId(externalId);
-        activity.setTitle(session.getPlanName());
-
         int durationSeconds = (int) Duration.between(
                 session.getStartedAt(), session.getFinishedAt()).toSeconds();
+        Integer calories = null;
         if (durationSeconds > 0) {
-            activity.setDurationSeconds(durationSeconds);
             // Dal lavoro fatto e non dai minuti d'orologio: serie spuntate, carichi, e il battito
             // stimato, perche' una seduta fatta qui non ne ha uno misurato. La stima e' in calorie
             // attive; si salva TOTALE, attive piu' il riposo dei suoi minuti, come le salva un
@@ -79,11 +72,24 @@ public class InAppWorkoutHistory {
             AthleteProfile profile = profileOf(userId);
             Integer active = energy.estimateGymKcal(session, durationSeconds, null,
                     athleteOf(profile, session));
-            activity.setCalories(RestingMetabolism.totalKcal(active, durationSeconds, profile));
+            calories = RestingMetabolism.totalKcal(active, durationSeconds, profile);
         }
+        NewActivity workout = new NewActivity(session.getStartedAt(), SportType.STRENGTH.id(),
+                durationSeconds > 0 ? durationSeconds : null, null, null, null, null, null, null, null,
+                null, null, calories, null, externalId, Activity.SOURCE_IN_APP, null);
 
-        activities.save(activity);
-        events.publishEvent(new ActivityImportedEvent(userId, activity.getId()));
+        // Dalla stessa porta di ogni altra sorgente, e quindi dalla fusione dei doppioni: salvata a
+        // parte, una seduta chiusa qui dopo che l'orologio l'aveva gia' sincronizzata diventava un
+        // secondo allenamento - doppio storico, doppie calorie, doppia fatica nella prontezza (S-072).
+        var written = activityService.createWithResult(userId, workout, session.getPlanName(),
+                null, null);
+        switch (written.disposition()) {
+            case CREATED -> events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
+            case MERGED -> events.publishEvent(new ActivityChangedEvent(userId, written.activityId()));
+            default -> {
+                return;
+            }
+        }
         log.info("Recorded in-app workout {} in the activity history for user {}",
                 session.getId(), userId);
     }

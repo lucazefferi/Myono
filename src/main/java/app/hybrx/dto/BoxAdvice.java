@@ -47,13 +47,14 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         // The eating card has one occasion (its day turning) and one request (its button), and neither
         // of them is somebody else's figures moving.
         //
-        // Ma questo ramo viene PRIMA di quell'occasione, e l'impronta oggi porta anche la fascia
-        // del giorno (AthleteMoment.stretchOfDay). Un consiglio del cibo scritto ieri sera ha
-        // "eve", alle otto di stamattina l'impronta dice "am": si esce qui con false, il giorno
-        // girato non viene mai guardato, e isAbout lo nasconde. Il consiglio del mattino parte solo
-        // se l'ultimo era stato scritto di mattina e nessun allenamento e' cambiato. Scan di
-        // produzione S-085.
-        if (!java.util.Objects.equals(factsFingerprint, currentFacts)) {
+        // E quell'occasione si guarda PRIMA dell'impronta. L'impronta porta anche la fascia del
+        // giorno (AthleteMoment.stretchOfDay): un consiglio del cibo scritto ieri sera ha "eve", e
+        // alle otto di stamattina l'impronta dice "am". Con l'impronta per prima si usciva qui con
+        // false, il giorno girato non veniva mai guardato, e isAbout nascondeva quello vecchio: il
+        // riquadro restava vuoto fino al bottone (scan S-085). Girato il giorno, decide la regola
+        // del riquadro qui sotto.
+        boolean itsDayTurned = box.isAboutOneDay() && !today.equals(day);
+        if (!itsDayTurned && !java.util.Objects.equals(factsFingerprint, currentFacts)) {
             return box.writesUnprompted() && !box.isAboutOneDay();
         }
         return switch (box.refresh()) {

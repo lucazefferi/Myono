@@ -51,8 +51,9 @@ public class StoryFactsRepository {
      *
      * <p>Il <b>tonnellaggio</b> è contato qui come le serie, e con lo stesso giro di tabelle:
      * ripetizioni × carico sulle serie spuntate. {@code reps} è un {@code VARCHAR}, quindi il
-     * filtro {@code ~ '^[0-9]{1,4}$'} tiene fuori «8-10» e «max» — quella serie resta fuori dal
-     * totale invece di far fallire l'intera query. Per un'attività che non è una seduta la
+     * filtro tiene fuori «max» e le parole — quella serie resta fuori dal totale invece di far
+     * fallire l'intera query — e una forbice «8-10» conta per il più basso, come nella carta della
+     * home (S-074). Per un'attività che non è una seduta la
      * sottoquery non trova righe e risponde zero, che è la stessa cosa che dice una seduta a corpo
      * libero: nessun chilo sollevato, nessuna colonna.
      *
@@ -78,7 +79,7 @@ public class StoryFactsRepository {
                        AND s.user_id = a.user_id
                        AND s.id::text = a.external_id
                        AND l.completed)::int AS sets_done,
-                   (SELECT COALESCE(round(SUM(CAST(l.reps AS integer) * l.weight_kg)), 0)
+                   (SELECT COALESCE(round(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg)), 0)
                       FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id
@@ -87,7 +88,7 @@ public class StoryFactsRepository {
                        AND s.id::text = a.external_id
                        AND l.completed
                        AND l.weight_kg IS NOT NULL
-                       AND l.reps ~ '^[0-9]{1,4}$')::int AS volume_kg
+                       AND l.reps ~ '^[0-9]{1,4}(-[0-9]{1,4})?$')::int AS volume_kg
               FROM activities a
              WHERE a.user_id = ?
                AND (a.id = ? OR (a.source = 'IN_APP' AND a.external_id = ?))

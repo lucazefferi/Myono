@@ -227,4 +227,20 @@ class BoxAdviceTest {
         assertThat(written(MONDAY, false, 2).writesLeftToday(MONDAY, 2)).isZero();
         assertThat(written(MONDAY, false, 2).writesLeftToday(TUESDAY, 2)).isEqualTo(2);
     }
+
+    /**
+     * Scan S-085: il consiglio del cibo scritto ieri sera porta la fascia «eve» nell'impronta, e alle
+     * otto del mattino dopo l'impronta dice «am». Con l'impronta guardata per prima si usciva con
+     * «no» e il giorno girato non contava: il riquadro restava vuoto fino al bottone.
+     */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("il cibo di ieri sera si riscrive la mattina dopo, anche con la fascia cambiata")
+    void theMorningFoodAdviceIsWritten() {
+        java.time.LocalDate yesterday = java.time.LocalDate.of(2026, 9, 22);
+        BoxAdvice lastNight = new BoxAdvice("<p>cena</p>", java.time.Instant.parse("2026-09-22T19:30:00Z"),
+                yesterday, false, 1, "facts|eve");
+
+        org.assertj.core.api.Assertions.assertThat(lastNight.needsRewriting(
+                app.hybrx.model.DashboardBox.NUTRITION, yesterday.plusDays(1), "facts|am")).isTrue();
+    }
 }

@@ -1073,7 +1073,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-063 — Ogni azione sull'agenda riporta alla settimana corrente
-**MEDIO · VERIFICATO dal subagente (E2E), non riletto qui · APERTO**
+**MEDIO · VERIFICATO dal subagente (E2E), non riletto qui · CORRETTO (la pagina ricorda nella sessione la settimana e il mese che mostrava (valori scelti e limitati dal server, non dal modulo), e ogni ritorno all'agenda ci riporta (`PlannedSessionController.agendaWhereItWas`); lo scroll lo rimette già `app.js`, che guarda solo il percorso. `TheAgendaComesBackToTheSameWeekTest`, vista fallire)**
 
 - `PlannedSessionController` (`answer()` `:605`, `move` `:489`, `moveMany` `:516-520`): i moduli non
   portano `settimana`/`mese`, e dopo eliminare, saltare o spostare si atterra su «questa settimana»
@@ -1145,7 +1145,7 @@ raggruppano.
   salvate non si recuperano senza gli originali (S-005).
 
 ### S-072 — Una seduta chiusa nell'app dopo che l'orologio l'ha già sincronizzata diventa un doppione
-**MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO**
+**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`InAppWorkoutHistory.record` passa da `ActivityService.createWithResult`, cioè dalla fusione dei doppioni come ogni altra sorgente; e nella fusione le calorie stimate dell'app non sovrascrivono quelle misurate dall'orologio. `DuplicateWorkoutMergeTest.anInAppSessionJoinsTheWatchRow` vista fallire (320 invece di 455); `InAppWorkoutHistoryTest` riscritta sulla porta comune)**
 
 - `InAppWorkoutHistory.java:55-86` salva senza passare da `DuplicateWorkoutMerge`. Doppio storico,
   doppie calorie, doppia fatica nella prontezza.
@@ -1157,7 +1157,7 @@ raggruppano.
   la chiusura vuole lo stesso sport. Ogni settimana il METCON risulta saltato, e il coach lo sa.
 
 ### S-074 — Una serie «8-10» spuntata senza toccarla: 10 per la progressione, zero per tonnellaggio e calorie
-**MEDIO · VERIFICATO dal subagente (banco) · APERTO**
+**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (una forbice «8-10» vale il suo numero più basso dappertutto: per la progressione (le fatte si leggono dal più basso, quindi sale solo con la cima chiusa davvero), per il tonnellaggio della carta e della cartolina e per le calorie (`COUNTED_REPS` e le due query, con il valore letto dal numero in testa). `ARangeTickedAsIsTest` vista fallire; `GymEnergyFromTheWorkTest` tiene uguali regola Java e le due SQL; `TheVolumeLiftedIsRealSqlIT` aggiornata (CI))**
 
 - Il campo nasce con il testo del piano; la progressione prende il numero più alto, il tonnellaggio
   scarta ciò che non è un numero. La progressione sale senza che la cima sia stata chiusa.
@@ -1170,7 +1170,7 @@ raggruppano.
   S-051 e ai commenti sbagliati di S-084.
 
 ### S-076 — Record di corsa: una corsa più corta batte una distanza vera
-**MEDIO · VERIFICATO (SQL riletto) · APERTO**
+**MEDIO · VERIFICATO (SQL riletto) · CORRETTO (le fasce partono dal 99% della distanza (4.950 per i 5 km, 9.900, 20.890, 41.770; 990 per il km) nelle tre query che le usano; sopra resta il margine, perché più lungo vuol dire solo più lento. `PersonalBestTest` vista fallire; `AShortRunIsNotARecordIT` su PostgreSQL vero (gira in CI))**
 
 - Fasce `BETWEEN 4700 AND 5500` (5 km), `9500 AND 10900`, `20500 AND 22000`, sulla durata grezza
   (`ActivityQueryRepository.java:485-487`, `:550-553`, `:620-622`): 4,75 km in 21:50 è il record dei
@@ -1178,7 +1178,7 @@ raggruppano.
   riportato alla distanza.
 
 ### S-077 — Peso: «7 giorni» può voler dire 50 giorni
-**MEDIO · VERIFICATO dal subagente (banco) · APERTO**
+**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (la settimana si confronta con una pesata fra 7 e 14 giorni fa, il mese fra 30 e 60; più vecchia è un'altra tendenza e la riga non c'è, sulla pagina e nel prompt (`WeightLogService.changeOver`). `AWeekIsAWeekTest`, vista fallire)**
 
 - `WeightLogService.java:214,220` confronta con la lettura più recente fra quelle di almeno N giorni,
   in 60 giorni; `WeightTrendPrompt.java:39` la scrive come «over the last 7 days».
@@ -1189,7 +1189,7 @@ raggruppano.
 - `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
 
 ### S-079 — La seduta pianificata dopo l'allenamento resta «saltata» per la home e per il coach
-**MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO**
+**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`PlannedSessionService.closeIfAlreadyDone`: una seduta scritta, spostata o riscritta da un programma su un giorno già iniziato si chiude con l'allenamento dello stesso sport di quel giorno, se nessun'altra seduta lo reclama già. Chiamato da `schedule`, `adopt`, `moveTo`, lo spostamento di `explainSkip` e `ProgrammeService.saveToCalendar`. `AWorkoutAlreadyDoneClosesTheSessionTest`, vista fallire)**
 
 - La chiusura avviene solo all'arrivo di un allenamento nuovo; `missed()` guarda lo stato. Tre modi:
   scrivere a posteriori, trascinare su oggi una seduta già corsa, `saveToCalendar` che cancella anche
@@ -1231,7 +1231,7 @@ raggruppano.
   dice cosa succede e rimanda alla voce: S-075, S-085, S-059, S-067. Il codice non è stato toccato.
 
 ### S-085 — Il consiglio del mattino sul cibo quasi non parte
-**MEDIO · VERIFICATO (eseguito sulla classe vera: `BoxAdvice.needsRewriting`) · APERTO**
+**MEDIO · VERIFICATO (eseguito sulla classe vera: `BoxAdvice.needsRewriting`) · CORRETTO (per il riquadro di un giorno solo il giorno girato si guarda prima dell'impronta, quindi il consiglio del cibo di ieri sera si riscrive la mattina dopo anche con la fascia del giorno cambiata. Resta da decidere se la fascia del giorno debba riscrivere il cibo anche dentro la stessa giornata. `BoxAdviceTest.theMorningFoodAdviceIsWritten`, vista fallire)**
 
 - **Cosa si vede**: dopo le 03:00 il riquadro del cibo è vuoto finché l'atleta non preme il bottone.
   Il consiglio che «si scrive da solo quando gira il giorno di alimentazione» (`DashboardBox.NUTRITION`,

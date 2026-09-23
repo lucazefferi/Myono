@@ -17,7 +17,6 @@ import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.PlannedSessionRepository;
-import app.hybrx.util.IdGenerator;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,7 +47,7 @@ class DeletedWorkoutTest {
         activityService = mock(ActivityService.class);
         events = mock(ApplicationEventPublisher.class);
         history = new InAppWorkoutHistory(activities, activityService, mock(UserService.class),
-                new WorkoutEnergyEstimate(), mock(IdGenerator.class), events);
+                new WorkoutEnergyEstimate(), events);
     }
 
     @Test

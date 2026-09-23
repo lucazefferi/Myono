@@ -78,11 +78,13 @@ class PersonalBestTest {
                 .as("a record is something you beat")
                 .contains("WHERE place = 1 AND attempts >= 2");
         assertThat(sql)
-                .as("four classic distances, each with room either side for a real watch")
-                .contains("BETWEEN 4700  AND 5500  THEN '5k'")
-                .contains("BETWEEN 9500  AND 10900 THEN '10k'")
-                .contains("BETWEEN 20500 AND 22000 THEN 'half'")
-                .contains("BETWEEN 41500 AND 43500 THEN 'marathon'");
+                .as("four classic distances, from 99% of the distance: a shorter run cannot beat a"
+                        + " real one (S-076), and above there is room, because further is only slower")
+                .contains("BETWEEN 4950  AND 5500  THEN '5k'")
+                .contains("BETWEEN 9900  AND 10900 THEN '10k'")
+                .contains("BETWEEN 20890 AND 22000 THEN 'half'")
+                .contains("BETWEEN 41770 AND 43500 THEN 'marathon'")
+                .doesNotContain("BETWEEN 4700");
         assertThat(sql)
                 .as("nothing without a time can hold a record")
                 .contains("AND a.duration_s > 0");

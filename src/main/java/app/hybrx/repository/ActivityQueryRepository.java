@@ -466,16 +466,22 @@ public class ActivityQueryRepository {
      *
      * <p>One statement over the whole account rather than a query per row. An athlete with a thousand
      * activities has at most four records, and the window functions do the counting in the database.
+     *
+     * <p><b>The bands start at 99% of the distance, never below it</b> (scan S-076). They used to
+     * start at 94%, so 4.75 km in 21:50 was the 5 km record against a real 5.0 km in 22:30: a
+     * shorter run beats a real distance simply by being shorter. One per cent below is a watch
+     * measuring a real race a little short; the room above stays, because running further only
+     * makes a time slower. The three queries that bucket distances share these numbers.
      */
     public Map<UUID, String> personalBests(UUID userId) {
         Map<UUID, String> bests = new LinkedHashMap<>();
         jdbc.query("""
                 WITH bucketed AS (
                     SELECT a.id, a.sport_type, a.duration_s,
-                           CASE WHEN a.distance_m BETWEEN 4700  AND 5500  THEN '5k'
-                                WHEN a.distance_m BETWEEN 9500  AND 10900 THEN '10k'
-                                WHEN a.distance_m BETWEEN 20500 AND 22000 THEN 'half'
-                                WHEN a.distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           CASE WHEN a.distance_m BETWEEN 4950  AND 5500  THEN '5k'
+                                WHEN a.distance_m BETWEEN 9900  AND 10900 THEN '10k'
+                                WHEN a.distance_m BETWEEN 20890 AND 22000 THEN 'half'
+                                WHEN a.distance_m BETWEEN 41770 AND 43500 THEN 'marathon'
                            END AS bucket
                       FROM activities a
                      WHERE a.user_id = ?
@@ -537,11 +543,11 @@ public class ActivityQueryRepository {
                        AND r.duration_s > 0
                 ), bucketed AS (
                     SELECT duration_s, on_day, declared,
-                           CASE WHEN distance_m BETWEEN  950  AND 1100  THEN '1k'
-                                WHEN distance_m BETWEEN 4700  AND 5500  THEN '5k'
-                                WHEN distance_m BETWEEN 9500  AND 10900 THEN '10k'
-                                WHEN distance_m BETWEEN 20500 AND 22000 THEN 'half'
-                                WHEN distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           CASE WHEN distance_m BETWEEN  990  AND 1100  THEN '1k'
+                                WHEN distance_m BETWEEN 4950  AND 5500  THEN '5k'
+                                WHEN distance_m BETWEEN 9900  AND 10900 THEN '10k'
+                                WHEN distance_m BETWEEN 20890 AND 22000 THEN 'half'
+                                WHEN distance_m BETWEEN 41770 AND 43500 THEN 'marathon'
                            END AS bucket
                       FROM every_effort
                 ), ranked AS (
@@ -607,10 +613,10 @@ public class ActivityQueryRepository {
         jdbc.query("""
                 WITH bucketed AS (
                     SELECT a.sport_type, a.duration_s, a.start_time, a.id,
-                           CASE WHEN a.distance_m BETWEEN 4700  AND 5500  THEN '5k'
-                                WHEN a.distance_m BETWEEN 9500  AND 10900 THEN '10k'
-                                WHEN a.distance_m BETWEEN 20500 AND 22000 THEN 'half'
-                                WHEN a.distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           CASE WHEN a.distance_m BETWEEN 4950  AND 5500  THEN '5k'
+                                WHEN a.distance_m BETWEEN 9900  AND 10900 THEN '10k'
+                                WHEN a.distance_m BETWEEN 20890 AND 22000 THEN 'half'
+                                WHEN a.distance_m BETWEEN 41770 AND 43500 THEN 'marathon'
                            END AS bucket
                       FROM activities a
                      WHERE a.user_id = ?

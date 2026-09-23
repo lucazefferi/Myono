@@ -225,7 +225,10 @@ public class DuplicateWorkoutMerge {
         // why a hand-written row is not allowed to do it - its calories are the same MET estimate
         // the surviving row may already hold, and letting it overwrite a strap's measurement would
         // run the rule backwards.
-        if (incoming.calories() != null && !handWritten(incoming.source())) {
+        // A session finished in the application is an estimate too (S-072: it now merges like every
+        // other source), so it never overwrites a watch's measured figure either.
+        if (incoming.calories() != null && !handWritten(incoming.source())
+                && !Activity.SOURCE_IN_APP.equals(incoming.source())) {
             existing.setCalories(incoming.calories());
         }
     }

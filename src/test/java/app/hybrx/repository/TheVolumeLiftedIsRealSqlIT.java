@@ -25,8 +25,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>E soprattutto c'è il caso per cui la query è scritta così: {@code reps} è un
  * {@code VARCHAR(20)} — l'atleta ci scrive «10», ma anche «8-10» o «max» — e senza il filtro sulla
- * forma del numero il {@code CAST} farebbe esplodere l'intera somma. La riga con «8-10» resta
- * fuori dal totale invece di portarsi via la pagina.
+ * forma del numero il {@code CAST} farebbe esplodere l'intera somma. La riga con «max» resta
+ * fuori dal totale invece di portarsi via la pagina, e «8-10» conta per il più basso (S-074).
  */
 @SpringBootTest
 @RequiresDocker
@@ -80,11 +80,11 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
     @DisplayName("una ripetizione scritta a parole non fa esplodere la somma")
     void repsThatAreNotANumberAreLeftOut() {
         set(1, "10", "60", true);      // 600
-        set(2, "8-10", "60", true);    // non è un numero: fuori, e non solleva un errore
-        set(3, "max", "60", true);     // idem
+        set(2, "8-10", "60", true);    // la forbice conta per il più basso: 480 (S-074)
+        set(3, "max", "60", true);     // non è un numero: fuori, e non solleva un errore
 
         assertThat(sessions.volumeLifted(session, athlete))
-                .isEqualByComparingTo(new BigDecimal("600.0"));
+                .isEqualByComparingTo(new BigDecimal("1080.0"));
     }
 
     /**
@@ -99,7 +99,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
     @DisplayName("e la cartolina legge lo stesso tonnellaggio")
     void theShareCardReadsTheSameVolume() {
         set(1, "10", "84", true);      // 840
-        set(2, "8-10", "84", true);    // fuori
+        set(2, "8-10", "84", true);    // 672: il più basso della forbice
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, calories)
@@ -109,7 +109,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
         StoryFacts facts = story.find(session, athlete).orElseThrow();
 
         assertThat(facts.gym()).isTrue();
-        assertThat(facts.volumeKg()).isEqualTo(840);
+        assertThat(facts.volumeKg()).isEqualTo(840 + 672);
         assertThat(facts.setsDone()).isEqualTo(2);
     }
 

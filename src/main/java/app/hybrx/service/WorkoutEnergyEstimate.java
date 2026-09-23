@@ -240,10 +240,16 @@ public class WorkoutEnergyEstimate {
     /** Il battito stimato quando nessuno l'ha misurato: il 45% del massimo dell'atleta. */
     static final BigDecimal ESTIMATED_HR_SHARE = new BigDecimal("0.45");
     /**
-     * Le ripetizioni che contano: un numero e basta. La stessa regola del tonnellaggio in
-     * WorkoutSessionRepository.volumeLifted, e una prova le tiene uguali.
+     * Le ripetizioni che contano: un numero, o una forbice «8-10», che conta per il numero più basso.
+     * La stessa regola del tonnellaggio in WorkoutSessionRepository.volumeLifted, e una prova le
+     * tiene uguali.
+     *
+     * <p>La forbice è quello che il campo contiene quando la serie si spunta senza toccarla, perché
+     * nasce con il testo della scheda: contata zero, una seduta intera di «8-10» non pesava niente
+     * né in tonnellaggio né in calorie (scan S-074). Il più basso e non il più alto, perché è
+     * quello che di sicuro è stato fatto.
      */
-    static final String COUNTED_REPS = "^[0-9]{1,4}$";
+    static final String COUNTED_REPS = "^[0-9]{1,4}(-[0-9]{1,4})?$";
     /** Senza Keytel: MET netti (lordi meno uno) durante la serie e durante il recupero. */
     private static final BigDecimal NET_MET_EFFORT = new BigDecimal("5.0");
     private static final BigDecimal NET_MET_REST = new BigDecimal("1.5");
@@ -319,12 +325,15 @@ public class WorkoutEnergyEstimate {
         return Math.max(kcal.setScale(0, RoundingMode.HALF_UP).intValue(), 1);
     }
 
-    /** Le ripetizioni di una serie, quando sono un numero; null per «max», «8-10» e simili. */
+    /**
+     * Le ripetizioni di una serie: il numero, o il più basso di una forbice «8-10»; null per «max» e
+     * per ciò che non è un numero.
+     */
     static Integer countedReps(String reps) {
         if (reps == null || !reps.strip().matches(COUNTED_REPS)) {
             return null;
         }
-        return Integer.valueOf(reps.strip());
+        return Integer.valueOf(reps.strip().split("-")[0]);
     }
 
     /**
