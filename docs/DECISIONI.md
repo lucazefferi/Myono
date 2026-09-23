@@ -1,4 +1,8 @@
-# Deviations from the specification
+# Decisioni di Hybrx
+
+*Nato come registro delle deviazioni dalla specifica, e il testo qui sotto è quello di allora; oggi
+raccoglie le decisioni di tutto il progetto: una sezione datata per tema, che si aggiunge e non si
+riscrive. Il sommario per tema viene subito dopo.*
 
 Running log of where the implementation departs from *MVP "AI Coach Personale" —
 Documento Funzionale e Tecnico v1.0*, and of what the spec asks for but does not
@@ -8,6 +12,293 @@ Kept because a spec that silently drifts from the code stops being useful to
 anyone. Fold these into the document at the next revision.
 
 Section references (`§7.2`, `RF-01`) point at the specification.
+
+## Sommario per tema
+
+Ogni sezione del registro, sotto il suo tema, con il titolo esatto: per aprirla si cerca il titolo
+nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest`).
+
+### Il modo di lavorare e i documenti
+
+- 2026-09-09 (2) — La correzione di stamattina non correggeva niente
+- 2026-09-09 (3) — Due correzioni spedite rotte, e il test che mancava
+- 2026-09-11 (3) — Il nome vecchio, e quello che il suo controllo ha fatto emergere
+- 2026-09-15 (49) — La correzione era in produzione e nessuno la vedeva
+- 2026-09-19 (61) — La suite era rossa da prima, e le nove ragioni erano tre difetti e sei prove fragili
+- 2026-09-19 (68) — Prestazioni, costo del modello e sicurezza sono vincoli di progetto, non una pulizia finale
+- 2026-09-22 — La pulizia del codice morto, e le quattro prove che sono andate rosse
+- 2026-09-22 — `docs/BACKLOG.md` si chiama `docs/FUTURE_IMPL.md`, e ogni risposta finisce con cosa resta
+- 2026-09-23 — I commenti dicono quello che fa il codice
+- 2026-09-23 (6) — Il memo sullo scan di produzione, e chi lo tiene aggiornato
+- 2026-09-24 — L'architettura dei documenti
+
+### Il coach e il modello
+
+- 2026-08-26 — The conversational coach has a server-enforced topic ring-fence
+- 2026-09-01 — Un coach solo, e sa che ora è
+- 2026-09-02 — Le note si leggono, e dopo un po' si rimettono in discussione
+- 2026-09-02 (2) — Le note scritte sugli esercizi arrivano al coach
+- 2026-09-03 — Il tetto di spesa AI non si azzera piu' cambiando fuso orario
+- 2026-09-03 (2) — Il coach impara da quattro meta' del diario, non da una
+- 2026-09-03 (3) — Il job torna ogni notte, e adesso dice perche' non ha scritto
+- 2026-09-03 (4) — Tutto quello che l'atleta scrive diventa una nota
+- 2026-09-04 — Una domanda fatta in home arriva in chat insieme alla risposta
+- 2026-09-06 (2) — Le foto escono dalle venticinque e hanno una corsia loro
+- 2026-09-06 (3) — Il registro dice anche quanto e' costata una chiamata
+- 2026-09-09 — Il coach legge gli esercizi, e apre con un consiglio quando ne ha uno
+- 2026-09-11 (2) — L'attesa si sposta dalla home alla chat
+- 2026-09-13 (2) — Audit dei prompt: una forma sola di difetto, in quattro posti
+- 2026-09-13 (3) — La settimana sta nel tipo (mossa 2 dell'audit)
+- 2026-09-13 (4) — Il coach ha due fonti, e una gli era vietata
+- 2026-09-13 (7) — L'indolenzimento non è un'abitudine, ed era copiato dall'esempio
+- 2026-09-13 (8) — Una data è un dato, non una frase dentro una nota
+- 2026-09-13 (10) — Le date diventano note, le discipline prendono un volto
+- 2026-09-13 (15) — Un istante solo, e tutti i coach lo leggono
+- 2026-09-15 (48) — Il consiglio non sapeva che l'allenamento era già stato fatto
+- 2026-09-20 (72) — La scheda che Hybrx scrive arriva spiegata, e ogni esercizio dice come si fa
+- 2026-09-21 — La generazione del consiglio è il prompt, non un numero da ricordarsi
+- 2026-09-21 — Il coach sa quanto hanno dormito, e non gliel'ha detto l'atleta
+- 2026-09-21 — Il coach aveva le calorie bruciate davanti e continuava a dire «1900 delle 2000»
+- 2026-09-23 — Il filtro della chat elenca cosa è fuori, non cosa è dentro
+- 2026-09-23 (2) — Gli infortuni arrivano a ogni coach
+- 2026-09-23 (3) — L'impronta dei consigli ha una lunghezza sola, e la correzione di prima l'aveva rotta
+- 2026-09-23 (7) — Tutti i coach leggono tutte le note, e una nota non si perde per un punto
+- 2026-09-23 (8) — Gambe pesanti prima delle ripetute: ogni esercizio letto una volta, e l'avviso
+- 2026-09-23 (10) — Nessuna dieta, nessun farmaco, nessuna diagnosi: su ogni superficie
+- 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
+
+### Allenamenti, schede, programmi, calendario e percorso dell'atleta
+
+- 2026-08-29 — Le schede palestra hanno un giorno, e la colonna del giorno ha uno sforzo
+- 2026-08-30 — La configurazione guidata si attraversa, non si aggira
+- 2026-09-03 (5) — Una corsa scritta a mano non e' una seconda corsa
+- 2026-09-03 (6) — Piu' allenamenti dello stesso tipo in un giorno contano come uno, ma non si fondono
+- 2026-09-10 — La sezione schede palestra, alleggerita in tre punti
+- 2026-09-10 (2) — La riga di campi *e'* la serie, e le schede si eliminano dalla libreria
+- 2026-09-11 — «Corpo inferiore», quarta volta: era il programmato
+- 2026-09-11 (13) — Via le percentuali, e le discipline sotto le loro colonne
+- 2026-09-12 (4) — Lo smistamento delle discipline nei giorni
+- 2026-09-12 (5) — L'"insieme a" garantito in codice, invece che chiesto
+- 2026-09-12 (6) — Tre difetti da uno screenshot: il conto, il passo, lo scorrimento
+- 2026-09-12 (7) — Il passo, terza volta: la coppia divisibile era una terza
+- 2026-09-12 (8) — Le modifiche agli obiettivi non sono retroattive
+- 2026-09-12 (9) — Una lettura superata non si presenta come quella di adesso
+- 2026-09-13 (5) — Una settimana non è un debito, e un salto ha un motivo
+- 2026-09-13 (9) — La striscia dice dove sta la gara, e il commento sotto se ne va
+- 2026-09-13 (11) — La spunta su ciò che è stato fatto, e le date si correggono
+- 2026-09-13 (12) — La data segnata ha una disciplina, e il promemoria porta dov'è utile
+- 2026-09-13 (20) — Quale settimana si sta guardando
+- 2026-09-14 (33) — Il generatore orientato all'obiettivo: la prima pietra, e l'interruttore per toglierla
+- 2026-09-14 (34) — «Chiedi un programma di allenamento»: dodici settimane, sfogliabili, correggibili
+- 2026-09-14 (35) — Il modulo si poteva compilare sbagliato, e non lo diceva
+- 2026-09-14 (36) — Da due a sette giorni, e una gara segnata che propone di prepararla
+- 2026-09-14 (37) — Sei correzioni al programma, tre difetti trovati da un test che prima non c'era
+- 2026-09-14 (39) — Il programma atterra sul calendario
+- 2026-09-14 (41) — La gara prima di tutto, e il calendario che mostra tutte le date
+- 2026-09-15 (42) — Due domande, e tutte e due erano «una tabella sola»
+- 2026-09-15 (43) — Una seduta alla volta, e una via d'uscita
+- 2026-09-15 (44) — Il calendario si sfoglia, e il pannello dice cosa c'è da fare
+- 2026-09-15 (45) — La gara c'era ovunque tranne dove si programma
+- 2026-09-15 (46) — Toccare un giorno della home, e vedere cosa c'è quel giorno
+- 2026-09-15 (47) — Lo stesso venerdì, le stesse parole, e un collegamento che si ricorda da dove viene
+- 2026-09-18 (53) — Gli esercizi si aprono come “Volume settimanale”
+- 2026-09-18 (55) — La scheda si salva solo quando e' diventata una bozza
+- 2026-09-18 (59) — Un piano si può eliminare, e si porta via i suoi allenamenti
+- 2026-09-19 (60) — «Preparazione gare»: la pagina risponde a «a che punto sono»
+- 2026-09-19 (62) — Il piano segna la sua gara, una volta sola, e la riga si impagina uguale per tutte
+- 2026-09-19 (63) — La settimana dell'agenda è intera, e i giorni passati raccontano invece di rifiutare
+- 2026-09-19 (64) — «Fissa una gara o un evento»: cinque tipi, due programmi
+- 2026-09-19 (65) — La scheda si crea in tre passi, e Hybrx la propone nel primo
+- 2026-09-19 (66) — Sfogliare, separare, rinominare
+- 2026-09-20 (70) — «Me la scrive Hybrx» non faceva niente: un nome di vista con un parametro
+- 2026-09-20 (71) — Le tre misure di una serie stanno in fila, con l'etichetta sopra
+- 2026-09-20 (74) — Un esercizio si scrive in un modo solo, e la nota sta sotto il nome
+- 2026-09-20 (75) — Una serie si disegna in un modo solo, e il modo è quello della scheda salvata
+- 2026-09-20 (76) — Un numero di una serie si disegna come nella seduta, ovunque lo si scriva
+- 2026-09-20 (77) — «Aggiungi esercizio» è una riga in fondo alla lista, non una carta
+- 2026-09-20 (78) — La libreria: il nome, «Esegui», la presa. E basta
+- 2026-09-20 (79) — Trascinare una riga è un gesto solo, e la riga non esce dalla sua lista
+- 2026-09-20 (80) — «Aggiungi esercizio» è il bottone pieno della libreria
+- 2026-09-20 (81) — L'esercizio aperto: un titolo, una nota, e niente aria sprecata
+- 2026-09-20 (83) — Il nome va a capo dove lo si scrive, e il modulo si porta sotto gli occhi
+- 2026-09-25 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
+- 2026-09-25 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
+- 2026-09-25 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
+- 2026-09-25 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
+- 2026-09-25 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
+- 2026-09-25 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
+- 2026-09-25 (94) — Una domanda sola, e una nota che a fine seduta è testo
+- 2026-09-21 — La home dice quali schede ci sono, non cosa c'è dentro
+- 2026-09-21 — La scheda di oggi è nominata una volta sola
+- 2026-09-21 — Passati vuol dire finiti, e quelli che non lo sono si contano
+- 2026-09-21 — Due sedute nello stesso giorno erano un punto solo
+- 2026-09-21 — L'agenda si sfoglia, si richiude, e sa di quello che nessuno aveva programmato
+- 2026-09-21 — Il mese dice quali allenamenti, la settimana scorre, e le frecce si vedono
+- 2026-09-21 — Il trascinamento rotto da me, e lo scorrimento col dito tolto da dove dava fastidio
+- 2026-09-21 — Il carosello dell'agenda è stato tolto, ed è la conclusione giusta
+- 2026-09-21 — Il trascinamento: tre cause diverse dietro a un solo sintomo
+- 2026-09-21 — Anche il mese perde il carosello: sulla pagina dell'agenda il dito fa una cosa sola
+- 2026-09-21 — Non era il trascinamento: la pagina si spezzava a metà, e con lei `app.js`
+- 2026-09-21 — Qualunque caricamento rimette la pagina esattamente dov'era
+- 2026-09-21 — Le date segnate hanno una casa sola: «Gare, eventi e obiettivi»
+- 2026-09-22 — S1: l'iscrizione chiede da dove parti, e smette di offrire vie d'uscita
+- 2026-09-22 — Le tre domande che c'erano e non si vedevano, e una INSERT che non tornava
+- 2026-09-22 — S2: la gara ha un'ora, il risultato ha una casa, i record si calcolano
+- 2026-09-22 — «Storico e record»: quattro voci, e la riga che era già scritta
+- 2026-09-22 — I record si ordinano, le distanze si scelgono, e una gara passata è passata
+- 2026-09-22 — Ogni riga si apre e si corregge, e i segni non hanno più un bollo dietro
+- 2026-09-22 — Gli elenchi si sfogliano, dieci per volta, e il coach non se ne accorge
+- 2026-09-22 — Ogni riga dice quando è nata e quando è stata toccata
+- 2026-09-22 — Che atleta sei, detto da te
+- 2026-09-22 — Il recupero parte da solo, e la pillola sopravvive alla spunta dopo
+- 2026-09-22 — I comandi della seduta salgono nella carta in cima
+- 2026-09-22 — La pillola del recupero dice di quale esercizio è
+- 2026-09-22 — Un esercizio finito si spegne
+- 2026-09-22 — Il nome dell'allenamento porta al suo dettaglio
+- 2026-09-22 — Cancellare dalla home cancellava metà allenamento
+- 2026-09-22 — I nomi degli esercizi restano quelli che scrive l'atleta
+- 2026-09-22 — Il tonnellaggio al posto della frequenza cardiaca
+- 2026-09-23 (4) — Una seduta di ripetute dice che i suoi chilometri sono il totale
+- 2026-09-23 (5) — La settimana si riorganizza tutta insieme, e il calendario lo calcola Java
+
+### Nutrizione, peso, check-up e salute
+
+- 2026-08-26 — Daily Check-up: fast input, fresh context and guarded memory maintenance
+- 2026-08-27 — Weight reminders are derived from schedule and the weight row
+- 2026-08-27 — I giorni del piano alimentare sono confini di dominio
+- 2026-08-28 — La scheda alimentare importata è una sola ed è modificabile
+- 2026-08-28 — Lo storico Check-up usa cinque small multiple, non un punteggio unico
+- 2026-09-21 — La carta salute parlava solo di passi, e non riconosceva l'app vecchia
+- 2026-09-21 — I passi anche sulla home, accanto alla spesa e non dentro
+- 2026-09-21 — La riga salute prende la sua forma: un pallino, un comando colorato, una faccia sola per cancellare
+- 2026-09-21 — Il sonno, mostrato e basta; e i bottoni impilati
+- 2026-09-21 — Il monitor nutrizionale sottrae l'allenamento, e la carta dice quale numero sta guardando
+- 2026-09-23 — La carta di palestra ha quattro riquadri fissi, e le sue calorie vengono dal lavoro
+- 2026-09-23 — Calorie totali sulla carta, attive nel monitor: lo standard di Garmin
+- 2026-09-23 — Corsa, camminata ed escursione: le calorie dalla strada fatta
+
+### Interfaccia e marchio
+
+- 2026-09-08 — Sulla landing i titoli stanno fermi, e le schede arrivano da meno lontano
+- 2026-09-11 (4) — Il marchio nuovo: l'icona dell'app e l'artwork in vetrina
+- 2026-09-11 (5) — Il marchio in vettoriale, e il colore che segue l'atleta
+- 2026-09-11 (6) — L'anello della condizione è l'anello del marchio
+- 2026-09-11 (7) — Il gradiente girava dalla parte sbagliata, e il mezzo era spento
+- 2026-09-11 (8) — Il marchio riconoscibile, «Fatto» che salva, e i bottoni di una misura sobria
+- 2026-09-11 (9) — Il marchio è il file, non un disegno che lo imita
+- 2026-09-11 (10) — L'anello torna all'accento, i comandi smettono di perdere, terza passata di stile
+- 2026-09-11 (11) — Quarta passata di stile, e l'ultimo marchio scritto a mano
+- 2026-09-11 (12) — La domanda solo dove si può rispondere, la legenda, e i denti visibili
+- 2026-09-12 — Un terzo colore, ricavato e non dichiarato
+- 2026-09-12 (2) — La tavolozza va al marchio, invece che il contrario
+- 2026-09-12 (3) — L'anello gira intorno alla ruota, e la serie si legge in due righe
+- 2026-09-13 (13) — La barra ridisegnata, e l'agenda smette di mostrare il passato
+- 2026-09-13 (16) — La barra ha un fianco, e la legenda parla per icone
+- 2026-09-13 (17) — Una luce sola, e tutto il resto viene dietro
+- 2026-09-13 (18) — Ogni riquadro è una tessera, e il fianco è del suo colore
+- 2026-09-13 (19) — L'aspetto metallico, e il fianco nero della barra
+- 2026-09-13 (21) — Un riflesso ha una lunghezza sua
+- 2026-09-13 (22) — Il passato ha un disegno suo, non un filtro
+- 2026-09-13 (23) — L'anello sollevato, provato e annullato
+- 2026-09-13 (24) — L'inchiostro si sceglie da ciò che c'è sotto, non dal tema
+- 2026-09-14 (25) — Su fondo chiaro il fianco della barra è chiaro
+- 2026-09-14 (26) — Le icone della barra: tre tentativi, e restano piatte
+- 2026-09-14 (27) — La banda bianca sopra l'intestazione
+- 2026-09-14 (28) — Il puntino che aveva smesso di dire qualcosa
+- 2026-09-14 (29) — Il fondo è a tinta unita
+- 2026-09-14 (30) — Via anche la texture, e con lei tutto il suo impianto
+- 2026-09-14 (31) — Navy: prima una tavolozza, un'ora dopo il fondo di tutti
+- 2026-09-14 (32) — Le caselle nel colore dell'accento: provate e annullate, e il difetto che ha fatto emergere
+- 2026-09-14 (38) — Il cassetto torna a gruppi, e /planned si spezza in due
+- 2026-09-14 (40) — La settimana diventa una fila di blocchi, e la barra in basso apre il calendario
+- 2026-09-18 (51) — Le X diventano sfere, ma l'animazione resta dentro il loro cerchio
+- 2026-09-18 (52) — Le X usano la stessa materia di “Salva l'esercizio”
+- 2026-09-18 (54) — Le X non sono bottoni visivi
+- 2026-09-18 (56) — La barra della scheda non compariva: app.js si fermava prima
+- 2026-09-18 (57) — I bottoni non hanno piu' l'effetto domino
+- 2026-09-18 (58) — La clessidra: quattro correzioni a una forma di ventotto pixel
+- 2026-09-19 (64) — Il cassetto: un albero che si vede, e uno stato che non risponde a due domande
+- 2026-09-19 (63) — Una data segnata si toglie da dentro il suo riquadro
+- 2026-09-19 (67) — Il cassetto scende dove arriva il pollice, e i segni si inclinano con la barra
+- 2026-09-19 (69) — La cartolina da condividere: la foto resta sul telefono, i numeri arrivano dal server
+- 2026-09-20 (73) — La pagina della scheda: una cosa detta una volta, e il resto ripiegato
+- 2026-09-20 (82) — Il «+» dentro a un cerchio è disegnato, e il bottone pieno pesa come gli altri
+- 2026-09-20 (84) — Un campo si vede che è un campo, e si vede sempre
+- 2026-09-25 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
+- 2026-09-25 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
+- 2026-09-25 (90) — Il salva che non salvava, e il campo alto una fessura
+- 2026-09-21 — Il verso dell'andamento, accanto alla voce che lo apre
+- 2026-09-21 — L'icona condividi è sempre colorata, e la regola che lo dice vince davvero
+- 2026-09-21 — Ogni riquadro è una tessera, e adesso si vede
+- 2026-09-21 — Una schermata vuota che dice solo che è vuota
+- 2026-09-21 — Via le ancore, la sagoma al centro della casella, e due icone che si scambiano posto
+- 2026-09-22 — Da ogni schermata si torna indietro, e si torna indietro nello stesso modo
+- 2026-09-22 — «Non va il bottone»: andava, e per venti secondi non lo diceva
+- 2026-09-22 — Un record è una tessera, e toccarla apre il foglio del check-up
+- 2026-09-22 — Lo stesso storico tre volte: una tessera, un foglio, una X
+- 2026-09-22 — Gli ultimi due «+» aprono il foglio, e con loro se ne va una piega
+- 2026-09-22 — Lo storico allenamenti prende la tessera, e la targhetta che diceva «??»
+- 2026-09-22 — La spunta spenta si vede
+- 2026-09-22 — La barra in basso non si solleva più di mezzo schermo
+- 2026-09-22 — Il tonnellaggio anche sulla cartolina
+- 2026-09-22 — La cartolina sceglie carattere e colore, e il pennello ha il suo marchio
+- 2026-09-22 — Un errore sta sotto alla riga, e un modulo fermato non dice «Salvataggio…»
+- 2026-09-23 — Il menu laterale, ridisegnato nei colori di ogni tema
+- 2026-09-23 — Il menu laterale torna com'era, con la foto del profilo
+- 2026-09-23 — I tre avvisi della home tornano
+
+### Mobile e integrazioni
+
+- 2026-09-15 — Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
+- 2026-09-15 — Gli allenamenti appartengono al dominio, non al provider
+- 2026-09-15 — Il server accetta workout nativi solo come riepiloghi bounded e dietro un secondo flag
+- 2026-09-19 — I reader nativi importano riepiloghi, non una seconda telemetria
+- 2026-09-19 — OAuth Strava torna alla sessione, non si trasferisce al browser
+- 2026-09-20 — L’APK pilota punta a un solo origin e resta distinto dalla release store
+- 2026-09-21 — Il pilota mobile rimesso in piedi: dove abita, chi ha acconsentito, chi firma
+- 2026-09-21 — La metà iOS del pilota non ha mai compilato
+- 2026-09-21 — Una Sync sola, e che parta anche da sé
+- 2026-09-21 — L'APK di debug sta anche su una release, perche' uno zip non si installa
+- 2026-09-21 — La prima prova sul telefono, e le quattro cose che ha trovato
+- 2026-09-21 — Il ponte dice cosa sa fare, perché da qui non si vede
+- 2026-09-21 — «Lo user medio non sa collegare Health a Health Connect»
+- 2026-09-21 — La carta salute parla come quella di Strava, e i permessi hanno due padroni
+- 2026-09-21 — Il sonno su iPhone, e un ponte che dice cosa sa fare
+- 2026-09-21 — Un vincolo scritto quando le sorgenti erano due, e l'errore che ne usciva
+- 2026-09-21 — I collegamenti rapidi servono soprattutto quando il permesso è negato
+- 2026-09-21 — Un pacchetto iOS non firmato, e la correzione di una cosa che avevo detto sbagliata
+- 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
+
+### Sicurezza, dati e produzione
+
+- 2026-08-25 — Concurrency hardening: external AI and FIT back-pressure
+- 2026-08-25 — Concurrency hardening: FIT claim fencing and upload races
+- 2026-08-25 — Security review: data minimisation and dependency hardening
+- 2026-08-31 — L'accesso è su invito, e lo dice una colonna sola
+- 2026-09-02 (3) — Scan di sicurezza su main: il reset lasciava in piedi lo storico del peso
+- 2026-09-06 — Chi paga e chi no, prima dei piani
+- 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
+- 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
+- 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
+- Nota operativa — il deploy non è mai stato fermo
+- 2026-09-17 (50) — Un solo modo di andare in produzione, e un solo posto da cui legge i segreti
+- 2026-09-15 — «Account in attesa» richiede anche la password giusta
+- 2026-09-21 — La sessione resta in memoria, di proposito
+- 2026-09-22 — L'audit, e la regressione che aveva trovato
+- 2026-09-22 — Gli indici che mancavano, e la specie di difetto che nascondevano
+- 2026-09-22 — «Cancellare l'account cancella tutto?» — sì, e adesso senza asterisco
+- 2026-09-23 — La home in errore: NUMERIC letto come Double
+- 2026-09-23 — Ogni campo di testo ha un limite, e la pagina e il server usano lo stesso
+- 2026-09-23 — L'heap sale a 1536 MB, e resta scritto nel `Dockerfile`
+- 2026-09-23 (9) — La chiusura dello scan di produzione, voce per voce
+
+### Dalla specifica (agosto): le deviazioni e le decisioni di allora
+
+- 1. Deliberate deviations
+- 2. Specified but not yet implemented
+- 2b. Defects found by running the application
+- 3. Decisions taken where the spec was silent
+- 4. Registrate a posteriori (22–23 agosto)
 
 ---
 
@@ -1794,7 +2085,7 @@ lists. The separate boundary against diagnoses, clinical diets and supplements r
 **Limit:** this is defence in depth, not a mathematical guarantee about arbitrary natural language.
 The deterministic layer is deliberately conservative and testable; the prompt covers semantic
 paraphrases; the output check catches explicit leakage. New bypasses must become regression cases in
-`CoachTopicPolicyTest` and the manual suite in `docs/AI-RING-FENCE.md`.
+`CoachTopicPolicyTest` and the manual suite in `docs/prodotto/MODELLO.md` §10.
 
 **Why:** relying on the model to distinguish opinion from fact allowed a historical-fact rephrasing
 to escape the old policy. Moving the first decision into ordinary Java makes the common rejection
@@ -15460,7 +15751,7 @@ recap diventa una pagella.
 
 ---
 
-## 2026-09-22 — `docs/BACKLOG.md` si chiama `docs/lavoro/DA-FARE.md`, e ogni risposta finisce con cosa resta
+## 2026-09-22 — `docs/BACKLOG.md` si chiama `docs/FUTURE_IMPL.md`, e ogni risposta finisce con cosa resta
 
 *«Il file chiamalo future impl, e nella regola MD metti alla fine di ogni prompt il riepilogo delle
 cose da fare; ogni volta che facciamo brainstorming chiedi se vuoi implementare subito o mettere nel
@@ -16415,7 +16706,7 @@ corro»* sono domande normali. Tolto il prefisso `celebr`, che prendeva «celebr
 
 **Come si tiene.** `CoachTopicCorpusTest` passa due corpora, in italiano e in inglese:
 `coach-topic/allowed.txt` (domande vere, con errori di battitura) e `blocked.txt` (quello che il
-server deve rifiutare da solo, compresi i casi di `docs/AI-RING-FENCE.md`), e riporta tutti gli
+server deve rifiutare da solo, compresi i casi di `docs/prodotto/MODELLO.md` §10), e riporta tutti gli
 errori in una volta. Vista fallire sul filtro di prima con le 61 domande. La regola: **una frase
 rifiutata per sbaglio entra in `allowed.txt` prima che si tocchi la lista.**
 
@@ -17218,7 +17509,7 @@ trascrizione della scheda). Vista fallire togliendo il blocco alla stima dei pas
 *Non fatto:* un filtro sull'uscita che cerchi nomi di farmaci o la parola «dieta» nella risposta. Un
 elenco di parole sbaglia nei due versi - «la dieta del tuo nutrizionista» è una frase giusta - e il
 controllo sull'uscita che esiste per gli argomenti è costato un giro intero di falsi rifiuti (S-061).
-Se il modello sbaglia comunque, la frase finisce in una prova a mano in `AI-RING-FENCE.md`.
+Se il modello sbaglia comunque, la frase finisce in una prova a mano in `docs/prodotto/MODELLO.md` §10.
 
 > **[23/09, sera]** Questo *non fatto* era sbagliato: la stessa sera la chat ha scritto una dieta di
 > sette giorni. Il filtro c'è adesso, stretto sulla *forma* della dieta e non sulla parola - vedi (11).
@@ -17414,4 +17705,19 @@ lo script del memo, prima in una cartella di lavoro che spariva a fine sessione)
 `TheRootRulesStayShortTest` tiene anche il resto: la radice sotto le 250 righe, ogni `CLAUDE.md` e
 ogni skill nominati dalla mappa, ogni skill con il nome della sua cartella e una descrizione, e
 l'hook che punta a uno script che c'è ed è eseguibile. Vista fallire su tutti e cinque.
+
+**Terzo passo: il modello in un documento solo, e un sommario per questo file.**
+- `MODELLO.md` ha assorbito il perimetro della chat (prima un file suo, in inglese): ora è la §10,
+  unita senza tradurla. Le sezioni sono rinumerate da 1 a 10 - la «2ter» stava prima della «2bis» -
+  dopo aver controllato che nessuno citasse i loro numeri. I rimandi (la prova del corpus, il file
+  dei casi bloccati, questo registro) puntano a `MODELLO.md` §10.
+- **Questo file ha un sommario per tema in cima**: 258 sezioni in otto temi, con il titolo esatto di
+  ciascuna, da cercare nel file. Un sommario scritto a mano smette di dire il vero alla prima sezione
+  dimenticata, quindi lo tiene `TheDecisionsHaveASummaryTest` (ogni sezione nel sommario, ogni voce una
+  sezione che c'è), vista fallire con una sezione nuova non elencata. Il titolo del file è diventato
+  «Decisioni di Hybrx», con sotto il testo di quando era il registro delle deviazioni dalla specifica.
+- **Un pezzo di storia rimesso com'era**: la sostituzione dei nomi aveva cambiato anche il titolo
+  della sezione del 22/09, che racconta un rinomino, facendole dire che `BACKLOG.md` era diventato
+  `DA-FARE.md`. Quel giorno era diventato `FUTURE_IMPL.md`: nei rimandi il nome nuovo è giusto, nel
+  racconto di un rinomino no. Era l'unico caso.
 

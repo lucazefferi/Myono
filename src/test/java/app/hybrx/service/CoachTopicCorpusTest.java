@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * <p>Qui le frasi stanno in due file, {@code coach-topic/allowed.txt} e {@code blocked.txt}, e la
  * prova le passa tutte e riporta <b>tutte</b> quelle sbagliate in una volta: un filtro si corregge
  * guardando l'elenco intero dei suoi errori, non il primo. {@code blocked.txt} contiene ogni caso
- * «Block» di {@code docs/AI-RING-FENCE.md}, cosi' allargare il vocabolario non puo' riaprire un buco
+ * «Block» di {@code docs/prodotto/MODELLO.md} (§10), cosi' allargare il vocabolario non puo' riaprire un buco
  * gia' chiuso.
  */
 class CoachTopicCorpusTest {

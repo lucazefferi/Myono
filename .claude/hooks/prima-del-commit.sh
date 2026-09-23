@@ -21,6 +21,7 @@ if ! command -v mvn >/dev/null 2>&1; then
   exit 0
 fi
 FAST='TheDocsHaveAnIndexTest,AnArchivedDocSaysSoTest,TheRootRulesStayShortTest,TheScanMemoIsCurrentTest'
+FAST="$FAST,TheDecisionsHaveASummaryTest"
 FAST="$FAST,EveryVariableIsDocumentedTest,TwoMigrationsCannotShareANumberTest"
 FAST="$FAST,EveryNewMigrationSetsALockTimeoutTest,NoJavadocIsStackedOnAnotherTest"
 FAST="$FAST,TheBeansHaveNoCycleTest,EveryCoachKeepsTheHealthBoundaryTest"

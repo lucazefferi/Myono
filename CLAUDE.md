@@ -122,6 +122,8 @@ non si fa — e questo vale solo se chi decide sa che sta decidendo.
   gap unwritten is a bug waiting to be rediscovered.
 - Recent entries are in Italian, older ones in English. Either is fine — match the section you are
   adding to.
+- **Il titolo va anche nel sommario per tema** in cima al file, sotto il suo tema
+  (`TheDecisionsHaveASummaryTest` lo chiede).
 
 ---
 

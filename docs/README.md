@@ -35,8 +35,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | File | Cosa c'è |
 |---|---|
 | [`SPECIFICA.md`](prodotto/SPECIFICA.md) | cosa fa il prodotto; dove il codice è cambiato, il passaggio è corretto e ha una nota datata `> **[vN]**` |
-| [`MODELLO.md`](prodotto/MODELLO.md) | cosa fa e non fa l'intelligenza artificiale: salute, nome, argomenti, dati, costi, e i controlli del server |
-| [`AI-RING-FENCE.md`](AI-RING-FENCE.md) | il perimetro della chat e le prove a mano; **da unire a `MODELLO.md`** (ultimo passo della riorganizzazione) |
+| [`MODELLO.md`](prodotto/MODELLO.md) | cosa fa e non fa l'intelligenza artificiale: salute, nome, controlli del server, argomenti, dati, costi; e in fondo (§10) il perimetro della chat con le prove a mano |
 | [`CHECK-UP.md`](prodotto/CHECK-UP.md) | il check-up giornaliero |
 | [`PROMEMORIA-PESO.md`](prodotto/PROMEMORIA-PESO.md) | il promemoria settimanale del peso |
 | [`APP-MOBILE.md`](prodotto/APP-MOBILE.md) | l'app mobile (Capacitor) e i dati di salute letti dal telefono |
@@ -54,7 +53,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 
 | File | Cosa c'è |
 |---|---|
-| [`DECISIONI.md`](DECISIONI.md) | perché le cose sono fatte così: una sezione datata per tema, con cosa non andava prima e cosa si è scelto di non fare. **Ci si scrive a ogni decisione**; le sezioni vecchie non si riscrivono |
+| [`DECISIONI.md`](DECISIONI.md) | perché le cose sono fatte così: una sezione datata per tema, con cosa non andava prima e cosa si è scelto di non fare, e in cima **un sommario per tema** di tutte le sezioni. **Ci si scrive a ogni decisione** (e si aggiunge il titolo al sommario); le sezioni vecchie non si riscrivono |
 
 **L'archivio** — `docs/archivio/`, fotografie datate, mai aggiornate
 
@@ -84,6 +83,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | `TheDocsHaveAnIndexTest` | un documento in `docs/` che questo indice non elenca, un link di questo indice a un file che non c'è, e un documento vivo che nomina un `.md` che non esiste più |
 | `AnArchivedDocSaysSoTest` | un file d'archivio senza la data nel nome o senza la riga in cima che dice dove sta lo stato vero |
 | `TheRootRulesStayShortTest` | un `CLAUDE.md` in radice oltre le 250 righe, un `CLAUDE.md` o una skill che la mappa non nomina, una skill senza nome e descrizione, un `CLAUDE.md` che finisce nel pacchetto dell'applicazione |
+| `TheDecisionsHaveASummaryTest` | una sezione di `DECISIONI.md` che il sommario per tema non elenca, o una voce del sommario che non è una sezione |
 | `TheScanMemoIsCurrentTest` | un memo dello scan in `DA-FARE.md` che non conta come il registro |
 | `EveryVariableIsDocumentedTest` | una variabile d'ambiente che `OPERAZIONI.md` non nomina |
 
