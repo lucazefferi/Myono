@@ -1152,7 +1152,7 @@ raggruppano.
   doppie calorie, doppia fatica nella prontezza.
 
 ### S-073 — Il METCON del programma non si chiude mai con una seduta dell'app o del telefono
-**MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO — da decidere**
+**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`SportType.closes()`: un allenamento di forza chiude anche una seduta TRAINING, cioè il METCON, sempre dopo la disciplina esatta; una regola sola per l'arrivo dell'allenamento, la seduta scritta dopo e la striscia della settimana. Un HIIT non chiude la forza. `AMetconClosesWithTheGymTest`, vista fallire)**
 
 - `ProgrammeService.java:259` scrive il METCON come TRAINING; la chiusura vuole lo stesso sport
   (`PlannedSessionService.claim`, `closeIfAlreadyDone`, l'arrivo di un allenamento).

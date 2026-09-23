@@ -17026,3 +17026,19 @@ per piano, finché i piani non esistono. `ReadingANoteIsNotAQuestionTest` e
 `SelfReportNotesTest.noSlotNoRow`, viste fallire togliendo l'esclusione, il prefisso e l'ordine.
 DEPLOYMENT diceva ancora `embed:self-report` «uncapped», cioè il buco di C-1 come se fosse la regola:
 corretto.
+
+**S-073 — il METCON si chiude con la palestra (23/09).** Il programma scrive il METCON come
+TRAINING, e una seduta si chiudeva solo con un allenamento dello stesso sport, quindi ogni settimana
+il METCON risultava saltato e il coach lo sapeva. Il registro diceva «tracker e telefono scrivono
+STRENGTH»: chiesto *«sei sicuro che l'app fa arrivare come forza? come lo sai»*, riletto sul codice,
+ed era vero a metà. Il tracker scrive sempre STRENGTH (`InAppWorkoutHistory`); orologio, telefono e
+Strava dipendono dal tipo scelto sull'orologio - «Forza», «CrossFit» → STRENGTH, «HIIT», «Cross
+training», «Cardio» → TRAINING, che il METCON lo chiudeva già. Scrivere il METCON come STRENGTH, la
+correzione proposta prima, avrebbe rotto il secondo caso per aggiustare il primo. Ora
+`SportType.closes()` dice quali sedute chiude un allenamento: la sua disciplina e, per la forza,
+anche TRAINING. Una regola sola per le tre strade (l'allenamento che arriva, la seduta scritta dopo,
+la striscia della settimana), sempre prima la disciplina esatta: con una seduta di forza e un METCON
+nello stesso giorno e un solo allenamento di forza, si chiude la forza. *Non fatto, di proposito:*
+il contrario. Un HIIT non chiude la seduta di forza, perché non è il giorno dei pesi e un piano che
+l'atleta segue non deve dirsi fatto. `AMetconClosesWithTheGymTest`, vista fallire togliendo la
+regola.

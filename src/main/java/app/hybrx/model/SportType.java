@@ -196,6 +196,28 @@ public enum SportType {
     }
 
     /**
+     * The planned disciplines a workout of this one closes, the exact one first.
+     *
+     * <p>The same discipline, and one more: a <b>strength workout also closes a TRAINING session</b>,
+     * which is what a programme's METCON is written as. Scan S-073: the in-app tracker always records
+     * STRENGTH, and so does a watch set to «Strength» or «CrossFit»; the METCON waited for a TRAINING
+     * workout that those never send, and every week it read as skipped. A watch set to «HIIT» or
+     * «Cross training» sends TRAINING and closed it already - so writing the METCON as STRENGTH would
+     * have traded one broken case for the other.
+     *
+     * <p>One direction only. A generic workout does not close a planned strength session: an hour of
+     * HIIT is not the squat day, and a plan the athlete lifts from should not read as done.
+     */
+    public List<SportType> closes() {
+        return this == STRENGTH ? List.of(STRENGTH, TRAINING) : List.of(this);
+    }
+
+    /** Whether a workout of this discipline closes a session planned as {@code planned}. */
+    public boolean closes(SportType planned) {
+        return closes().contains(planned);
+    }
+
+    /**
      * Whether a weekly target for this sport is a distance or a count of sessions.
      *
      * <p>There is no honest single number covering both: "3" means three kilometres to a runner and

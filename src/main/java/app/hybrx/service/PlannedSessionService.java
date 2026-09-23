@@ -495,10 +495,18 @@ public class PlannedSessionService {
         if (session.isDone()) {
             return null;
         }
-        Activity matching = loose.stream()
+        // The exact discipline first, then what else closes it (a strength workout closes a METCON,
+        // SportType.closes, S-073): with a HIIT and a gym session on the METCON's day, the HIIT is
+        // the one it takes, and the gym session stays free for a strength session on the same day.
+        List<Activity> thatDay = loose.stream()
                 .filter(a -> a.getStartTime().atZone(zone).toLocalDate().equals(day))
+                .toList();
+        Activity matching = thatDay.stream()
                 .filter(a -> SportType.normalize(a.getSportType()) == session.sport())
                 .findFirst()
+                .or(() -> thatDay.stream()
+                        .filter(a -> SportType.normalize(a.getSportType()).closes(session.sport()))
+                        .findFirst())
                 .orElse(null);
         if (matching != null) {
             loose.remove(matching);
@@ -1560,13 +1568,8 @@ public class PlannedSessionService {
         activities.findByIdAndUserId(event.activityId(), event.userId()).ifPresent(activity -> {
             ZoneId zone = clock.zoneOf(event.userId());
             LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
-            SportType sport = SportType.normalize(activity.getSportType());
-            List<PlannedSession> open = sessions.findByUserIdAndPlannedOnAndSportAndStatus(
-                    event.userId(), day, sport, PlannedStatus.PLANNED);
-            if (open.isEmpty()) {
-                return;
-            }
-            open.get(0).fulfilledBy(activity.getId());
+            openSessionClosedBy(event.userId(), day, SportType.normalize(activity.getSportType()))
+                    .ifPresent(open -> open.fulfilledBy(activity.getId()));
             // No dashboard eviction here: the event that brought us in already evicts it, and the
             // advice fingerprint is read fresh on the next page load.
         });
@@ -1592,15 +1595,29 @@ public class PlannedSessionService {
                 day.atStartOfDay(zone).toInstant(),
                 day.plusDays(1).atStartOfDay(zone).toInstant().minusSeconds(1));
         for (Activity activity : thatDay) {
-            SportType sport = SportType.normalize(activity.getSportType());
             if (!sessions.findByUserIdAndDoneActivityId(userId, activity.getId()).isEmpty()) {
                 continue;
             }
-            sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, day, sport, PlannedStatus.PLANNED)
-                    .stream()
-                    .findFirst()
+            openSessionClosedBy(userId, day, SportType.normalize(activity.getSportType()))
                     .ifPresent(open -> open.fulfilledBy(activity.getId()));
         }
+    }
+
+    /**
+     * The open session a workout of this discipline closes on that day: the same discipline first,
+     * then what else it closes ({@link SportType#closes()} - a strength workout closes a METCON,
+     * scan S-073). One rule for both directions, the workout arriving and the session written
+     * after it, so they cannot disagree about what counts.
+     */
+    private Optional<PlannedSession> openSessionClosedBy(UUID userId, LocalDate day, SportType sport) {
+        for (SportType planned : sport.closes()) {
+            List<PlannedSession> open = sessions.findByUserIdAndPlannedOnAndSportAndStatus(
+                    userId, day, planned, PlannedStatus.PLANNED);
+            if (!open.isEmpty()) {
+                return Optional.of(open.get(0));
+            }
+        }
+        return Optional.empty();
     }
 
     /**
