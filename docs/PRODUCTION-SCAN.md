@@ -758,7 +758,9 @@ raggruppano.
 - **Impatto**: a mille atleti è il costo della pagina più aperta. Non è un difetto oggi, ma è il
   carico del lancio.
 - **La prova che lo misura**: un proxy di test sul `DataSource` che conta le `prepareStatement` su
-  due `GET /dashboard`, con la soglia fissata dopo la prima misura.
+  due `GET /dashboard`, con la soglia fissata dopo la prima misura. **Scritta il 23/09**
+  (`TheHomeCountsItsQueriesIT`): stampa `S-042 home statements: first=… second=…` nel log della CI;
+  soglia larga (400) finché il primo numero non si è visto, poi si stringe.
 - **Correzione proposta**: un solo `AthleteNow` e un solo profilo per richiesta, passati ai servizi.
   È la regola di `CLAUDE.md` per i prompt, estesa alla pagina.
 - **Sforzo**: medio.
