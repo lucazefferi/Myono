@@ -24,3 +24,7 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Claude Code: le copie di lavoro temporanee degli agenti e le impostazioni personali
+.claude/worktrees/
+.claude/settings.local.json

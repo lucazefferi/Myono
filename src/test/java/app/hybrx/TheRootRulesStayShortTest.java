@@ -56,6 +56,8 @@ class TheRootRulesStayShortTest {
                     .filter(path -> path.getNameCount() > 2)
                     .filter(path -> NOT_OURS.stream().noneMatch(
                             skip -> path.toString().contains("/" + skip + "/")))
+                    // The temporary copies of the repository Claude Code's agents work in.
+                    .filter(path -> !path.toString().replace('\\', '/').contains("/.claude/worktrees/"))
                     .map(path -> Path.of(".").relativize(path).toString().replace('\\', '/'))
                     .filter(name -> !root.contains("`" + name + "`"))
                     .forEach(unmapped::add);

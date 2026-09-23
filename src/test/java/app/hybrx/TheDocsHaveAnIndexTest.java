@@ -43,17 +43,21 @@ class TheDocsHaveAnIndexTest {
 
     /** A file name ending in {@code .md}, with or without a path in front. */
     private static final Pattern MD_MENTION =
-            Pattern.compile("(?<![\\w.-])([A-Za-z0-9_./-]*[A-Za-z0-9_-]\\.md)\\b");
+            Pattern.compile("(?<![\\w.*-])([A-Za-z0-9_./-]*[A-Za-z0-9_-]\\.md)\\b");
 
     /** Where the third check looks: what describes the application today. */
     private static final List<String> LIVE_ROOTS =
             List.of("README.md", "CLAUDE.md", "OPERAZIONI.md", "docs", "src", "mobile", ".github",
                     "tools", ".claude", "Dockerfile", ".env.example");
 
-    /** Where it does not, and why - see the class comment. */
+    /**
+     * Where it does not, and why - see the class comment. {@code .claude/worktrees/} holds the
+     * temporary copies of the repository that Claude Code's agents work in: the first run with
+     * eight of them open found every document "missing" eight times over.
+     */
     private static final List<String> NOT_LIVE =
             List.of("docs/archivio/", "src/main/resources/db/migration/", "docs/DECISIONI.md",
-                    "node_modules/", "/target/", "/build/");
+                    "node_modules/", "/target/", "/build/", ".claude/worktrees/");
 
     /** Names of a convention rather than of a file: the rules describe them before one exists. */
     private static final Set<String> CONVENTION_NAMES = Set.of("SKILL.md", "CLAUDE.local.md");

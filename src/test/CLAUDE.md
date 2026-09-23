@@ -67,3 +67,9 @@ these came in with one merge: "nineteen destinations in the drawer", which faile
 *added* — the opposite of what it guards, so it is a floor now — and "only one control takes the wide
 glow", which failed on two new controls that are accent-filled exactly like the first. The rule there
 was never "one": it is that **the glow belongs to the fill**, and that is what the test asserts now.
+
+**Una prova che cammina sul disco trova anche le copie degli agenti.** Claude Code fa lavorare i suoi
+agenti in copie intere del repository sotto `.claude/worktrees/`, che git ignora ma `Files.walk` no.
+Il 24/09 `TheDocsHaveAnIndexTest` e `TheRootRulesStayShortTest` sono diventate rosse con otto agenti
+aperti, ognuno con i suoi `CLAUDE.md` e i suoi documenti; l'hook prima del commit le ha fermate. Una
+prova che legge il disco esclude `.claude/worktrees/`, come esclude `target/` e `node_modules/`.
