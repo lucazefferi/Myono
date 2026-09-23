@@ -123,7 +123,7 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 | what | where | value |
 |---|---|---|
 | how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx1536m` |
-| how much the container may take | Railway → service → limits | **3 GB** (it was 2 GB: raise it) |
+| how much the container may take | Railway → service → limits | **3 GB**, 5 vCPU (set 2026-09-23; it was 2 GB, 6 vCPU) |
 
 **Why the heap is in the `Dockerfile` and not in Railway.** Railway decides the size of the box; the
 JVM does not read that panel. Left without an `-Xmx` it takes a percentage of whatever box it finds
@@ -131,8 +131,8 @@ JVM does not read that panel. Left without an `-Xmx` it takes a percentage of wh
 deciding it. In the `Dockerfile` the number is next to the code, changes in a reviewed commit, and is
 the same locally, in CI and in production.
 
-**Operator step with the 1536 MB heap:** set the service's memory limit to **3 GB** on Railway. At
-2 GB, 1.5 GB of heap plus 0.5–0.8 GB outside it can reach the container limit during a photo peak,
+**Operator step with the 1536 MB heap** (done 2026-09-23): the service's memory limit is **3 GB** on
+Railway. At 2 GB, 1.5 GB of heap plus 0.5–0.8 GB outside it can reach the container limit during a photo peak,
 and the kernel kills the process instead of the JVM saying why.
 
 **The container limit is not the saving, and it is worth being clear about which of the two is.**

@@ -43,7 +43,7 @@ commenti). Trovata strada facendo: S-085. Restano il confronto con i vecchi audi
 | Richieste HTTP | 7.888 — 2xx 5.939 · 3xx 1.523 · 4xx 258 · **5xx 168 (2,1%)** |
 | Di cui 5xx su `POST /dashboard/comment/plans` | **75** — vedi S-001 |
 | Latenza p50 / p95 / p99 | ~35–165 ms / 0,7–4,4 s / 2,3–8,4 s (le code sono le chiamate al modello) |
-| App: memoria media / massima / limite | 0,49 GB / 1,09 GB / 2 GB (misurati con heap `-Xmx512m`; dal 23/09 `-Xmx1536m`, limite da portare a 3 GB) |
+| App: memoria media / massima / limite | 0,49 GB / 1,09 GB / 2 GB (misurati con heap `-Xmx512m`; dal 23/09 `-Xmx1536m` e limite 3 GB, 5 vCPU) |
 | App: CPU media / massima / limite | 0,014 / 1,04 / 6 vCPU |
 | App: disco | 0 — **nessun volume montato** (S-005) |
 | Postgres: disco usato / volume | 0,134 GB / **0,5 GB** (S-008) |
@@ -1318,8 +1318,9 @@ dal proprietario il 23/09).
 Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €)**: i primi 5 $ sono
 l'abbonamento, il resto è consumo oltre l'incluso.
 
-**L'heap da 512 MB era temporaneo — dal 23/09 è 1536 MB, con il limite del container da portare a
-3 GB (DECISIONS, `DEPLOYMENT.md`) — e il limite del container non si paga.** Il proprietario (23/09):
+**L'heap da 512 MB era temporaneo — dal 23/09 è 1536 MB, con il limite del container a 3 GB e
+5 vCPU (DECISIONS, `DEPLOYMENT.md`) — e il limite del container non si paga.** Con 3 GB e 5 vCPU il
+caso peggiore è 30 $ + 100 $ = 130 $ al mese per replica. Il proprietario (23/09):
 l'heap a 512 MB è una scelta provvisoria, e su Railway il servizio ha 8 GB e 8 vCPU. Letto oggi da
 Railway il limite del servizio `Hybrx` è **2 GB e 6 vCPU** (`MEMORY_LIMIT_GB`, `CPU_LIMIT`, 24 ore):
 o gli 8/8 sono ancora da impostare, o sono un'altra impostazione. In tutti e due i casi vale la
@@ -1374,7 +1375,7 @@ Due soglie che non sono costi, ma decidono il piano:
   15 mesi e 1000 in circa 6 settimane: da lì serve Pro, o il database smette di scrivere.
 - **A 1000 atleti un'istanza con 512 MB di heap non bastava** (S-048 la mandava fuori memoria con
   sei foto). Dal 23/09 l'heap è 1536 MB, dentro la forchetta 1–2 GB che la riga 1000 conta, e il
-  limite del container va portato a 3 GB (con 2 GB non ci sta). Una seconda replica raddoppia la
+  limite del container è 3 GB dal 23/09 (con 2 GB non ci stava). Una seconda replica raddoppia la
   voce App, e richiede prima M-7 dell'audit di settembre (tetti in memoria di un'istanza sola).
 
 ### Il totale: modello più server

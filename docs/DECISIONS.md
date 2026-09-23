@@ -16354,7 +16354,8 @@ profilo `prod` è attivo.)
 (metaspace, thread, buffer nativi) possono toccarlo in un picco di foto, e allora è il kernel a
 uccidere il processo, senza un messaggio. Il limite non si paga — Railway fattura l'occupato — ma è
 il tetto della bolletta nel caso peggiore: 3 GB pieni per un mese sono circa 30 $ di RAM, contro gli
-80 $ di 8 GB. È un passo dell'operatore, scritto in `DEPLOYMENT.md`.
+80 $ di 8 GB. È un passo dell'operatore, scritto in `DEPLOYMENT.md`, e fatto lo stesso giorno: 3 GB
+e 5 vCPU, e il primo avvio con `-Xmx1536m` è partito in 6,9 secondi.
 
 **Il costo atteso.** A riposo la memoria dovrebbe restare fra 0,3 e 0,5 GB come prima, perché la
 raccolta periodica restituisce l'heap al sistema: il più grande si paga nei minuti di picco. Da
