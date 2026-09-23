@@ -753,11 +753,37 @@ parlano.
 
 ---
 
+## 15. Togliere Strava
+
+**Stato:** deciso il 23/09 come direzione, non avviato. *«Strava andrà tolto.»*
+
+**Perché conta anche per la sicurezza.** È il codice più esposto dell'applicazione: l'unico
+endpoint pubblico che scrive (`/webhooks/strava`), un poller, un client con una quota condivisa fra
+tutti gli atleti, il cifrario dei token e quattro segreti in produzione. Lo scan di produzione del
+23/09 ci ha trovato due difetti che si chiudono solo togliendolo o riscrivendolo:
+`docs/PRODUCTION-SCAN.md` S-012 (il processo si spegne da fuori, senza account) e S-013 (eventi
+falsificati). Voce di lavoro: S-021.
+
+**Da decidere prima.**
+
+- **Le attività già importate** sono storia dell'atleta e restano. Perdono solo la sorgente che le
+  aggiornava.
+- **La revoca presso Strava**: i token vanno revocati prima di essere cancellati, e la
+  sottoscrizione al webhook va cancellata, o Strava continuerà a chiamare un indirizzo che non
+  esiste più.
+- **Le informative** (privacy, `README.md`, `DEPLOYMENT.md`) che nominano Strava, e le variabili
+  `STRAVA_*` su Railway.
+- **La migrazione** che toglie le tabelle dei collegamenti, con il perché scritto dentro.
+
+**Se non si fa.** S-012 e S-013 vanno corretti nel codice che resta, e il codice resta da mantenere.
+
+---
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quella del 23/09 è la §14.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14 e la §15.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -776,6 +802,7 @@ ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
+| **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
@@ -783,7 +810,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 |---|---|---|---|
 | **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **13.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile | si sceglie fra le tre vie in §13.3 |
+| **13.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile. **Ma su Railway il volume oggi non c'è**: gli originali si perdono a ogni deploy (scan S-005) | si sceglie fra le tre vie in §13.3, insieme a S-005 |
 
 ### Le due voci ferme, per esteso
 
