@@ -19,9 +19,9 @@ profondità.
 ## Stato
 
 **Giro 1 in corso.** Verificate e scritte: Railway, CI, configurazione, iniezioni e log,
-superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi
-(S-001…S-055). Ancora da riverificare e scrivere: codice morto, bug funzionali. Poi il confronto con i vecchi audit, e
-il giro 2.
+superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi, codice
+morto, e i bug visti nei log di produzione (S-001…S-059). Ancora da riverificare e scrivere: bug
+funzionali nel codice recente, logiche di business. Poi il confronto con i vecchi audit, e il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -921,6 +921,108 @@ raggruppano.
 - **Correzione proposta**: cache separate per i limiti orari, o i limiti orari nel database (come
   `HealthRateLimiter`).
 - **Sforzo**: piccolo/medio.
+
+### S-056 — Il dettaglio di una corsa si interrompe a metà pagina, con stato 200
+**ALTO · VERIFICATO (log di produzione, template attuale) · APERTO**
+
+- **Dove**: `templates/activity/detail.html:32`: `… + ''' ' + …`. Nelle espressioni di Thymeleaf
+  l'apostrofo dentro un letterale si scrive `\'`, non `''`, e il parser rifiuta l'espressione.
+- **Visto in produzione** (2026-09-22 19:56): `TemplateProcessingException: Could not parse as
+  expression … (template: "activity/detail" - line 32, col 23)`, seguito da *«Cannot render error
+  page … as the response has already been committed»*: la richiesta risulta `200`.
+- **Scenario**: ogni attività con un passo, cioè ogni corsa e camminata. È la trappola scritta in
+  `CLAUDE.md`: la pagina arriva troncata con stato 200, sopra alla riga del passo sembra a posto,
+  sotto non c'è niente, e non arriva nemmeno lo `<script>` in fondo al layout, quindi niente sulla
+  pagina funziona. Dal 22/09 il nome sulla carta dell'ultima sessione porta proprio lì (`998a7c7`).
+  La riga c'è almeno dal 13/09 (il confine della storia disponibile qui).
+- **Perché nessuna prova l'ha visto**: `TheWholePageRendersTest` rende le pagine, ma evidentemente
+  non questa con un'attività che ha un passo.
+- **Correzione proposta**: `'\' '`, o meglio il passo formattato in Java come nel resto
+  dell'applicazione; una prova che rende `activity/detail` con una corsa vera.
+- **Sforzo**: minimo.
+
+### S-057 — Un rinnovo del remember-me in parallelo butta fuori l'atleta con un 500
+**MEDIO · VERIFICATO (log di produzione, configurazione) + PLAUSIBILE (la causa) · APERTO**
+
+- **Visto in produzione** (2026-09-22 16:49): `CookieTheftException: Invalid remember-me token
+  (Series/token mismatch)` arrivato fino al servlet, cioè un 500.
+- **Dove**: `SecurityConfig.java:410-426`: `PersistentTokenBasedRememberMeServices` senza gestione
+  del furto. Spring, quando vede una serie con un token vecchio, **cancella tutti i token
+  dell'atleta** e rilancia l'eccezione.
+- **Causa probabile**: non un furto, una gara. La sessione è scaduta (30 minuti), la pagina fa
+  partire più richieste insieme (la home ne fa fino a cinque, una per riquadro), la prima rinnova
+  il token e le altre arrivano con quello vecchio. L'atleta vede un errore e si ritrova fuori su
+  **tutti** i dispositivi.
+- **Correzione proposta**: tollerare per qualche secondo il token appena sostituito (la variante
+  «grace period» che molte applicazioni usano), e una pagina di accesso invece del 500 quando il
+  furto è vero.
+- **Sforzo**: piccolo/medio.
+
+### S-058 — Tre avvisi della home spenti per errore il 22/09
+**MEDIO · VERIFICATO (codice e commit) · APERTO — da decidere**
+
+- **Dove**: `DashboardController.gatherBanners` (`:528-547`) legge dal modello `weightReminderDue`,
+  `nothingChosenYet` e `weekWrapUp`, e nessuno li imposta più: `373c280` (2026-09-22) li ha tolti
+  come «sei attributi calcolati a ogni caricamento e letti da nessuno», cercandoli solo nei
+  template. Li leggeva il Java.
+- **Effetto**: in produzione non compaiono più il promemoria del peso, l'avviso «nessun obiettivo
+  scelto» e quello di fine settimana. Nessuna prova va rossa: `WeekWrapUpTest` legge il sorgente e
+  il bundle, `WeightReminderFlowTest` chiama il metodo a mano.
+- **È la regola di `CLAUDE.md`** («per dire che un metodo Java è morto servono tre ricerche») vista
+  dal lato degli attributi di modello: un attributo si legge anche con `getAttribute`.
+- **Correzione proposta**: da decidere. O si rimettono i tre `addAttribute` (due letture al
+  database per apertura, il motivo per cui erano stati tolti), o si tolgono le tre funzioni con le
+  loro prove e chiavi. In tutti e due i casi, una prova che rende la home e cerca il banner.
+- **Sforzo**: piccolo.
+
+### S-059 — Gli infortuni che l'atleta registra non arrivano al coach, e la documentazione dice il contrario
+**ALTO · VERIFICATO (nessun chiamante di `openInjuries`; nessun prompt legge `athlete_injuries`) · APERTO**
+
+- **Dove**: `HistoryAndRecordsService.openInjuries` (`:450-454`) non ha chiamanti in `src/main`.
+  `CoachPrompt`, `GymCoachPrompt`, `DashboardCommentService`, `AiCoachToolCatalog` parlano di
+  infortuni solo come **note di memoria**, quelle che il coach ricava dalla chat. La tabella
+  `athlete_injuries`, cioè la pagina «Storico → Infortuni», non la legge nessun prompt.
+- **La documentazione dice il contrario**: `CLAUDE.md` («`openInjuries` legge tutti gli infortuni
+  aperti… un coach che ignora il decimo infortunio…»), `docs/SPEC.md:2085`, `docs/DECISIONS.md`. La
+  prova `TheHistoriesArePagedTest.theCoachIsNotPaged` legge il sorgente, quindi è verde.
+- **Scenario**: l'atleta segna «tendine d'Achille, aperto» nella pagina degli infortuni e il giorno
+  dopo chiede al coach la seduta: il coach non lo sa, e può proporre ripetute in salita. Per
+  un'applicazione che allena persone vere è il difetto con le conseguenze più fisiche del registro.
+- **Correzione proposta**: portare gli infortuni aperti nel contesto di ogni coach, in una classe sua
+  come `MarkedDates` (la regola di `CLAUDE.md` sui blocchi dei prompt), con una prova che ogni coach
+  la chiami. Oppure, se non deve succedere, correggere le tre frasi. Da decidere, ma la prima sembra
+  quella promessa.
+- **Sforzo**: piccolo/medio.
+
+---
+
+## Codice morto (giro 1)
+
+Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,
+override) e le tre ricerche testuali di `CLAUDE.md` su ogni candidato. Ho ricontrollato io i punti
+che cambiano il comportamento (S-058, S-059); il resto è **da riverificare riga per riga al momento
+della potatura**, che si fa in un lotto suo, compilando pulito.
+
+| Categoria | Cosa | Righe |
+|---|---|---|
+| Java, metodi | getter di entità mai letti (`getUserId` su 16 entità, token di `AiCall`/`ChatMessage`, …), metodi di DTO, 9 finder di repository, 13 metodi di servizio e overload senza chiamanti | ~250 |
+| Java, record e campi | componenti di record mai letti (`ActivityDetail` ne ha 6 che la query seleziona per niente), 3 costanti, 2 campi iniettati e mai letti, 8 logger dichiarati e mai usati | ~120 |
+| CSS | `.event-list`/`.event-row` (~90 righe, tenute vive da `ARaceComesOffTheCalendarTest`), `.flag`, `.exercise-move`, `.checkin-card-head`, `.checkin-feedback`, i sei `@font-face` di Manrope e Barlow Condensed (più ~100 KB di font), `--lift` | ~170 |
+| JS e icone | un ramo su `.plan-set-empty` che nessuno produce, `icon('water')` | 6 |
+| File | S-011 | 4 file |
+| Solo nei test | `CoachTools.updateAthleteNote`/`closeAthleteNote` e la catena che li serve (non esposti al modello), una dozzina di overload di comodo | ~150, togliendo le prove |
+
+**Da decidere prima di potare**, perché non sono codice morto ma funzioni spente o promesse:
+S-058 (i banner), S-059 (gli infortuni), la tabella `macro_cycle_feedback` che si scrive e non si
+legge (V83 promette che il coach la legge), le colonne scritte e mai lette
+(`macro_cycles.target_time_seconds`, `planned_sessions.skip_reason`, i token in `chat_messages`,
+doppioni di `ai_calls`, `users.intake_updated_at`), i campi `observedAt` delle API salute che il
+client non legge.
+
+**Documentazione che nomina cose inesistenti**: `CLAUDE.md` cita `NightlyJobs.purgeAiLedger` (si
+chiama `purgeOldAiCalls`), `scratchpad/icons/trace.py` (è `tools/trace_icon.py`) e
+`scratchpad/maschera/genera.py` (non esiste; c'è `docs/maschere/rendi.mjs`);
+`docs/AUTOMATIC_SYNC.md:274-286` descrive al presente un'interfaccia che non esiste.
 
 ---
 
