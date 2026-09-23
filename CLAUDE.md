@@ -48,9 +48,13 @@ silence and the "nothing to say" look identical from outside, and only one of th
 
 ### E il riepilogo di cosa resta da fare, in fondo a ogni risposta
 
-**Ogni risposta finisce con l'elenco di cosa resta aperto.** Dopo la riga sulla documentazione, due
-o tre righe: cosa e' rimasto fuori da questo giro, cosa e' stato messo in `docs/FUTURE_IMPL.md`, e
-cosa aspetta una decisione. Se non resta niente, si scrive che non resta niente — una riga.
+**Ogni risposta finisce con l'elenco di cosa resta aperto.** Dopo la riga sulla documentazione, un
+**elenco puntato, una voce per cosa, ognuna con una breve descrizione** di che cos'e' - non il solo
+codice (*«S-003»* non dice niente a chi legge; *«S-003: il database si raggiunge da Internet»* si').
+Raggruppato per chi deve muoversi: cosa aspetta una decisione, cosa e' in `docs/FUTURE_IMPL.md`,
+cosa e' rimasto fuori da questo giro. Chiesto cosi': *«quando dici cosa resta aperto deve essere un
+elenco puntato, con breve descrizione»*. Se non resta niente, si scrive che non resta niente — una
+riga.
 
 Serve perche' il lavoro qui arriva a ondate e quello che non si fa subito sparisce: una cosa decisa
 a voce in mezzo a un giro, e non ripetuta in fondo, e' una cosa che nessuno rivede piu'. L'elenco in
