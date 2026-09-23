@@ -184,7 +184,7 @@
                                            th:text="${area.measure().name() == 'LOAD'}
                                                     ? #{records.field.load}
                                                     : #{records.field.distance}">The load</label>
-                                    <input type="text" name="value" maxlength="12"
+                                    <input type="text" name="value" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
                                            th:value="${row.hasMine()} ? ${row.mine().typed()} : null">
                                 </th:block>
@@ -337,7 +337,7 @@
 
                 <div data-record-labels="free">
                     <label for="rec-label" th:text="#{records.field.label}">What</label>
-                    <input id="rec-label" name="label" type="text" maxlength="120"
+                    <input id="rec-label" name="label" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_LABEL}"
                            autocomplete="off"
                            th:attr="placeholder=#{records.field.label.hint}">
                 </div>
@@ -375,13 +375,13 @@
 
                 <div data-record-measure="load">
                     <label for="rec-load" th:text="#{records.field.load}">The load</label>
-                    <input id="rec-load" name="value" type="text" maxlength="12"
+                    <input id="rec-load" name="value" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                            inputmode="decimal" th:attr="placeholder=#{records.field.load.hint}">
                 </div>
 
                 <div data-record-measure="distance">
                     <label for="rec-dist" th:text="#{records.field.distance}">The distance</label>
-                    <input id="rec-dist" name="value" type="text" maxlength="12"
+                    <input id="rec-dist" name="value" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                            inputmode="decimal" th:attr="placeholder=#{records.field.distance.hint}">
                 </div>
 

@@ -1,5 +1,7 @@
 package app.hybrx.controller;
 
+import app.hybrx.dto.TextLimits;
+
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -93,7 +95,10 @@ public class OnboardingController {
      * an athlete: somebody who drops a page of text into the box would otherwise spend a hundred
      * embeddings on it, and {@link MemoryService} has its own per-account ceiling to defend as well.
      */
-    private static final int MOST_NOTES = 10;
+    // Dieci. Il numero sta in TextLimits.ONBOARDING_NOTES, che ne ricava quanto lascia scrivere la
+    // pagina (dieci note intere con i loro a capo): scritto qui e li' sarebbero due numeri da tenere
+    // in pari.
+    private static final int MOST_NOTES = TextLimits.ONBOARDING_NOTES / (TextLimits.MEMORY_NOTE + 1);
 
     private final OnboardingService onboarding;
     private final UserService users;
@@ -313,7 +318,10 @@ public class OnboardingController {
         String refusal = null;
         int kept = 0;
 
-        for (String line : notes == null ? new String[0] : notes.split("\\R")) {
+        // Tagliate dove la pagina smette di lasciar scrivere: una richiesta scritta a mano non fa
+        // spezzare in righe un testo di qualunque lunghezza.
+        String written = TextLimits.clip(notes, TextLimits.ONBOARDING_NOTES);
+        for (String line : written == null ? new String[0] : written.split("\\R")) {
             if (line.isBlank()) {
                 continue;
             }

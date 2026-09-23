@@ -138,7 +138,7 @@
 
             <form th:action="@{/plans}" method="post">
                 <label for="planName" th:text="#{onboarding.gym.nameLabel}">Name it</label>
-                <input type="text" id="planName" name="name" maxlength="120"
+                <input type="text" id="planName" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
                        th:attr="placeholder=#{onboarding.gym.namePlaceholder}">
                 <p class="muted" th:text="#{onboarding.gym.nameHint}">
                     "Push", "Gambe", "Full body" — whatever you call it.

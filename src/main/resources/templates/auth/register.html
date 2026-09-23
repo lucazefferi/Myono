@@ -31,11 +31,11 @@
 
         <form th:action="@{/register}" th:object="${form}" method="post">
             <label for="displayName" th:text="#{field.displayName}">Display name</label>
-            <input type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
+            <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
             <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
 
             <label for="email" th:text="#{field.email}">Email</label>
-            <input type="email" id="email" th:field="*{email}" autocomplete="email" required>
+            <input th:maxlength="${T(app.hybrx.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
             <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
 
             <!--/* La data di nascita, chiesta qui e non dopo. Serve per due cose diverse: sotto i
@@ -49,14 +49,14 @@
             <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
 
             <label for="password" th:text="#{field.password}">Password</label>
-            <input type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
+            <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
             <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">
                 At least 10 characters.
             </p>
             <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
 
             <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm password</label>
-            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
+            <input th:minlength="${T(app.hybrx.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
             <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
 
             <!--/*

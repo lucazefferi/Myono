@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -516,7 +518,8 @@ public class PlanProposalService {
             String trimmed = news.strip();
             text.append("WHAT HAS CHANGED SINCE, in their own words - this week only, and it "
                     + "overrides the standing answers above where the two disagree:\n")
-                    .append(trimmed.length() > 600 ? trimmed.substring(0, 600) : trimmed)
+                    .append(trimmed.length() > TextLimits.WEEK_NEWS
+                            ? trimmed.substring(0, TextLimits.WEEK_NEWS) : trimmed)
                     .append("\n\n");
         }
 

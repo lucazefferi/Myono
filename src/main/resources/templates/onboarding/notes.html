@@ -36,7 +36,7 @@
 
             <form th:action="@{/welcome/notes}" method="post">
                 <label for="notes" th:text="#{onboarding.notes.label}">One thing per line</label>
-                <textarea id="notes" name="notes" rows="5"
+                <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="5"
                           th:attr="placeholder=#{onboarding.notes.placeholder}"
                           th:text="${notesText}"></textarea>
                 <p class="muted" th:text="#{onboarding.notes.hint}">

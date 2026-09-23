@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -57,7 +59,7 @@ public class GoalTextReader {
      * <p>The same ceiling as a coach note, because that is where the text ends up: accepting more here
      * would mean silently cutting what the athlete wrote in half on the way to the notes table.
      */
-    public static final int MAX_TEXT_LENGTH = MemoryService.MAX_CONTENT_LENGTH;
+    public static final int MAX_TEXT_LENGTH = TextLimits.GOAL_TEXT;
 
     /** Below this there is nothing to read. "Corro" is not a goal, it is a typo waiting to happen. */
     private static final int MIN_TEXT_LENGTH = 4;

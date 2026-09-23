@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import app.hybrx.dto.ProgrammeSetup;
 import app.hybrx.dto.WeekProgramme;
 import app.hybrx.model.MacroCycle;
@@ -383,7 +385,9 @@ public class ProgrammeService {
             moved = cycle.nudgeDays(adjustment == ProgrammeAdjustment.FEWER_DAYS ? -1 : 1);
         }
 
-        String trimmed = note == null || note.isBlank() ? null : note.trim();
+        // Tagliata come la taglia la pagina: la colonna e' VARCHAR(600), e una richiesta scritta a
+        // mano piu' lunga faceva fallire tutta la transazione, cioe' un 500 e nessun cambio.
+        String trimmed = TextLimits.clip(note, TextLimits.PROGRAMME_FEEDBACK);
         feedback.save(new ProgrammeFeedback(cycle.getId(), (short) weekNumber, adjustment, trimmed));
         repository.save(cycle);
         return moved;

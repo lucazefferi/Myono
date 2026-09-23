@@ -101,7 +101,7 @@
               guarigione a meta', due giorni occupati - invece di lasciare indovinare.
             */-->
             <label for="week-news" th:text="#{planned.propose.news}">Anything new?</label>
-            <textarea rows="3" name="news" id="week-news" maxlength="600"
+            <textarea rows="3" name="news" id="week-news" th:maxlength="${T(app.hybrx.dto.TextLimits).WEEK_NEWS}"
                       th:placeholder="#{planned.propose.news.hint}"></textarea>
 
             <!--/*
@@ -398,12 +398,12 @@
                 <span class="planned-field">
                     <label for="planned-distance" th:text="#{planned.field.distance}">Kilometres</label>
                     <input type="text" id="planned-distance" name="distanceKm" inputmode="decimal"
-                           maxlength="6" th:attr="placeholder=#{planned.field.distancePlaceholder}">
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}" th:attr="placeholder=#{planned.field.distancePlaceholder}">
                 </span>
                 <span class="planned-field">
                     <label for="planned-duration" th:text="#{planned.field.duration}">Minutes</label>
                     <input type="text" id="planned-duration" name="durationMin" inputmode="numeric"
-                           maxlength="3" th:attr="placeholder=#{planned.field.durationPlaceholder}">
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}" th:attr="placeholder=#{planned.field.durationPlaceholder}">
                 </span>
             </div>
 
@@ -420,7 +420,7 @@
 
             <span class="planned-field">
                 <label for="planned-note" th:text="#{planned.field.note}">Note</label>
-                <input type="text" id="planned-note" name="note" maxlength="300"
+                <input type="text" id="planned-note" name="note" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
                        th:attr="placeholder=#{planned.field.notePlaceholder}">
             </span>
 

@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +52,7 @@ public class MemoryService {
     private static final int ALWAYS_INCLUDE_RECENT = 3;
 
     /** Longest memory accepted, matching the spec's tool contract. */
-    public static final int MAX_CONTENT_LENGTH = 500;
+    public static final int MAX_CONTENT_LENGTH = TextLimits.MEMORY_NOTE;
 
     /**
      * How close two notes have to be before the second one is treated as a repeat.

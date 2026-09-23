@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -64,7 +66,7 @@ public class ChatService {
     private static final int HISTORY_TURNS = 10;
 
     /** Longest question accepted, matching the form's maxlength. */
-    public static final int MAX_QUESTION_LENGTH = 2_000;
+    public static final int MAX_QUESTION_LENGTH = TextLimits.CHAT_QUESTION;
 
     private final AthleteLanguage language;
     private final CoachTopicPolicy topicPolicy;

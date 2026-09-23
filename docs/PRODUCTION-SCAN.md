@@ -452,6 +452,9 @@ raggruppano.
   virtuali, e l'heap da 512 MB finisce (`ExitOnOutOfMemoryError`).
 - **Condizione**: serve un account attivo (la registrazione nasce `PENDING` e si attiva a mano), o
   una sessione rubata. Per questo ALTO e non CRITICO.
+- **Già chiuso in parte** da S-060 (2026-09-23): sui campi numerici scritti come testo e lunghi al più
+  7 caratteri l'esponente non può essere grande. Restano il peso, il valore di un record e
+  `CoachOperations`.
 - **Correzione proposta**: un parser comune (`BoundedDecimal.parse`) che rifiuta `scale()` e
   `precision()` fuori da una soglia **prima** di qualunque aritmetica, usato nei quattro punti; una
   prova per punto con `1e-64000000` che deve rispondere in pochi millisecondi (vista fallire oggi
@@ -994,6 +997,30 @@ raggruppano.
   la chiami. Oppure, se non deve succedere, correggere le tre frasi. Da decidere, ma la prima sembra
   quella promessa.
 - **Sforzo**: piccolo/medio.
+
+### S-060 — Limiti dei campi di testo scritti due volte, e cinque campi senza limite sul server
+**MEDIO · VERIFICATO (prove a runtime viste fallire sul codice di prima) · CORRETTO (lotto «limiti speculari», 2026-09-23)**
+
+- **Chiesto**: *«metti dei limiti a tutte le input di testo»*, *«tutti i controlli devono essere
+  speculari sia be che fe»*.
+- **Cosa c'era**: 77 campi di testo, 15 senza `maxlength` (accesso, registrazione, profilo, tre
+  dell'iscrizione). I limiti del server erano scritti a mano, separati da quelli della pagina. Non
+  c'era nessun limite sul server per il nome e la nota di un infortunio (`VARCHAR(120)`,
+  `VARCHAR(1000)`), per il nome e la nota di un record (`VARCHAR(120)`, `VARCHAR(500)`) e per la nota
+  del feedback sul programma (`VARCHAR(600)`): una richiesta scritta a mano faceva un 500, come
+  S-001. La domanda veloce sotto ai riquadri si fermava a 500 nella pagina e a 2000 sul server.
+- **Correzione fatta**: `TextLimits` è l'unica fonte. Ogni campo di testo la legge con `th:maxlength`
+  e il server applica la stessa costante; i cinque campi scoperti sono tagliati alle loro colonne.
+  I numeri scritti come testo (distanza di un risultato, km di base, massimali dell'iscrizione, km e
+  minuti di una seduta) si rifiutano se sono più lunghi della casella. Le prove:
+  `EveryTextFieldIsBoundOnBothSidesTest`, `TheServerStopsWhereThePageStopsTest`, `PaceIsTwoBoxesTest`.
+- **Effetto su S-022**: sui campi numerici corti (6–7 caratteri) il limite di lunghezza chiude anche
+  la forma `1e-9999…`. S-022 resta aperto per il peso (`type="number"`, legato a `BigDecimal`), per il
+  valore di un record (12 caratteri bastano per `1e-999999999`) e per il numero passato dal modello in
+  `CoachOperations`.
+- **Fuori da questo giro**: i campi `type="number"` (il browser ignora il loro `maxlength`, il server
+  li lega a tipi numerici con `@Min`/`@Max`) e gli altri controlli speculari (obbligatorietà,
+  formato).
 
 ---
 

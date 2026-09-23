@@ -388,7 +388,7 @@
             <!--/* Its own hx-post, not the form's: HTMX inherits hx-target and hx-swap from an
                  ancestor but never the verb, so a blur trigger with no hx-post of its own fires
                  nothing and the note is silently never saved. */-->
-            <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
+            <textarea id="session-notes" name="notes" th:maxlength="${T(app.hybrx.dto.TextLimits).WORKOUT_NOTES}" rows="3"
                       th:text="${workout.notes()}"
                       th:attr="placeholder=#{session.notes.placeholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
@@ -434,7 +434,7 @@
               th:with="question=#{session.askCoach.question(${workout.planName()})}">
             <span class="microlbl" th:text="#{session.askCoach.label}">Ask the coach</span>
             <div class="box-chat-ask">
-                <input class="box-chat-ask-input" type="text" name="ask" maxlength="500"
+                <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.hybrx.dto.TextLimits).QUICK_QUESTION}"
                        th:value="${question}"
                        th:attr="aria-label=#{session.askCoach.link},
                                 placeholder=#{session.askCoach.link}">
@@ -790,7 +790,7 @@
                         <span class="sr-only" th:if="${set.plannedReps() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedReps()}">Piano 8</span>
                         <input class="session-box" type="text" th:name="'reps-' + ${set.id()}"
-                               maxlength="20" inputmode="numeric"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" inputmode="numeric"
                                th:value="${set.reps()}"
                                th:attr="aria-label=#{plan.field.reps}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
@@ -976,7 +976,7 @@
               method="post" hx-swap="none" hx-disabled-elt="unset">
             <label th:for="'note-' + ${exercise.id()}"
                    th:text="#{session.exercise.noteLabel}">Note</label>
-            <textarea th:id="'note-' + ${exercise.id()}" name="note" maxlength="500" rows="2"
+            <textarea th:id="'note-' + ${exercise.id()}" name="note" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTE}" rows="2"
                       th:text="${exercise.note()}"
                       th:attr="placeholder=#{session.exercise.notePlaceholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"

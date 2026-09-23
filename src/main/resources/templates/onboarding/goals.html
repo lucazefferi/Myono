@@ -158,7 +158,7 @@
                     <label for="goalText" th:text="#{onboarding.goals.textLabel}">
                         Or write it in your own words
                     </label>
-                    <textarea id="goalText" name="goalText" rows="3"
+                    <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).GOAL_TEXT}" id="goalText" name="goalText" rows="3"
                               th:attr="maxlength=${goalTextMax},
                                        placeholder=#{onboarding.goals.textPlaceholder}"
                               th:text="${goalText}"></textarea>

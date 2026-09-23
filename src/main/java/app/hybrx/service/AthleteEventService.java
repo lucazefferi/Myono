@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -127,8 +129,8 @@ public class AthleteEventService {
         if (when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
-        String name = trimmed(title, 120);
-        String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
+        String name = trimmed(title, TextLimits.EVENT_TITLE);
+        String extra = note == null || note.isBlank() ? null : trimmed(note, TextLimits.EVENT_NOTE);
         // L'id è assegnato dal costruttore, quindi è già noto qui: leggerlo da quello che save()
         // restituisce sarebbe la stessa cosa in produzione e un NullPointerException sotto un
         // repository finto, che è esattamente come si è rotto un test la prima volta.
@@ -188,7 +190,7 @@ public class AthleteEventService {
         if (userId == null || when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
-        String wanted = trimmed(title, 120);
+        String wanted = trimmed(title, TextLimits.EVENT_TITLE);
         java.util.Optional<UUID> already = events
                 .findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, when, when).stream()
                 .filter(event -> event.getKind() == kind)
@@ -273,8 +275,8 @@ public class AthleteEventService {
             return false;
         }
         return events.findByIdAndUserId(eventId, userId).map(event -> {
-            String name = trimmed(title, 120);
-            String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
+            String name = trimmed(title, TextLimits.EVENT_TITLE);
+            String extra = note == null || note.isBlank() ? null : trimmed(note, TextLimits.EVENT_NOTE);
             event.correct(when, kind, name, extra, sport);
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
             remember(userId, when, kind, name, extra);

@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import app.hybrx.dto.ManualActivityForm;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.dto.NewActivity;
@@ -55,7 +57,7 @@ public class ManualActivityService {
     private static final BigDecimal MAX_KM = new BigDecimal("300");
 
     /** As long as the column behind the title, so a description is cut rather than failing a write. */
-    private static final int MAX_DESCRIPTION = 120;
+    private static final int MAX_DESCRIPTION = TextLimits.MANUAL_ACTIVITY_DESCRIPTION;
 
     private final ActivityRepository activities;
     private final IdGenerator ids;

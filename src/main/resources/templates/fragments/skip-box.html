@@ -100,7 +100,7 @@
                     <label class="microlbl" th:for="'skip-note-' + ${why.messageSuffix()}"
                            th:text="#{'skipbox.ask.' + ${why.messageSuffix()}}">What happened?</label>
                     <textarea th:id="'skip-note-' + ${why.messageSuffix()}" name="note"
-                              rows="3" maxlength="300"></textarea>
+                              rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"></textarea>
                     <p class="muted skip-hint" th:text="#{skipbox.ask.hint}">Goes into your notes.</p>
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{skipbox.save}">Save</button>

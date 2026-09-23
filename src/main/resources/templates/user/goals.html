@@ -193,7 +193,7 @@
                     <span class="goal-detail" th:if="${goal.needsText}">
                         <label th:for="'detail-' + ${goal.messageSuffix}"
                                th:text="#{'goals.detail.text.' + ${goal.messageSuffix}}">Details</label>
-                        <input type="text" maxlength="300"
+                        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).GOAL_DETAIL}"
                                th:id="'detail-' + ${goal.messageSuffix}"
                                th:field="*{goals[__${g.index}__].detailText}"
                                th:attr="placeholder=#{'goals.detail.placeholder.' + ${goal.messageSuffix}}">

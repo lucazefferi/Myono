@@ -358,7 +358,7 @@
               conosce. Gli altri moduli non lo portano e continuano a usare il paragrafo.
             */-->
             <span class="meal-field">
-                <input type="text" name="meal" maxlength="300" autocomplete="off" data-chosen-name
+                <input type="text" name="meal" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" autocomplete="off" data-chosen-name
                        th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder},data-many=#{photo.chosen.many}">
                 <!--/*
                   LA VIA D'USCITA DALLA FOTO, dentro alla casella che la nomina.
@@ -620,7 +620,7 @@
                         */-->
                         <label th:for="'meal-desc-' + ${entry.id()}"
                                th:text="#{nutrition.entry.description}">What it was</label>
-                        <textarea name="description" maxlength="300" rows="3"
+                        <textarea name="description" th:maxlength="${T(app.hybrx.dto.TextLimits).MEAL_TEXT}" rows="3"
                                   th:id="'meal-desc-' + ${entry.id()}"
                                   th:text="${entry.description()}">150 g pollo</textarea>
 

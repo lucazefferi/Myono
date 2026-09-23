@@ -215,8 +215,13 @@
                 <!--/* Le considerazioni dell'atleta, con il frammento che le disegna ovunque:
                      era l'unico posto che ne aveva gia' uno, ed era scritto a mano. Chiuso di
                      default come tutti gli altri - chi ha qualcosa da dire lo apre. */-->
-                <div th:replace="~{fragments/your-take :: take(
-                        'feedback', *{feedback}, 500, 'checkup-feedback')}">Your take.</div>
+                <!--/* Il tetto arriva da TextLimits, lo stesso che applica il server, e passa da un
+                     th:with: dentro agli argomenti di un frammento Thymeleaf 3.1 non lascia usare
+                     T(...), e la pagina si fermerebbe li'. */-->
+                <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}">
+                    <div th:replace="~{fragments/your-take :: take(
+                            'feedback', *{feedback}, ${takeMost}, 'checkup-feedback')}">Your take.</div>
+                </th:block>
             </div>
 
             <p class="checkin-boundary" th:text="#{checkin.boundary}">

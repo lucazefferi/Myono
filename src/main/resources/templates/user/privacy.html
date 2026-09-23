@@ -27,7 +27,7 @@
         <form th:action="@{/privacy/delete-account}" method="post"
               th:attr="data-confirm=#{privacy.delete.confirm}">
             <label for="password" th:text="#{privacy.delete.password}">Confirm your password</label>
-            <input type="password" id="password" name="password" required autocomplete="current-password">
+            <input th:maxlength="${T(app.hybrx.dto.TextLimits).PASSWORD}" type="password" id="password" name="password" required autocomplete="current-password">
             <button class="btn btn-danger" type="submit" th:text="#{privacy.delete.button}">Delete account</button>
         </form>
     </div>

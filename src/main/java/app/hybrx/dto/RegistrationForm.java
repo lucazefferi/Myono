@@ -28,7 +28,7 @@ public class RegistrationForm {
 
     @NotBlank(message = "{validation.email.required}")
     @Email(message = "{validation.email.invalid}")
-    @Size(max = 320)
+    @Size(max = TextLimits.EMAIL)
     private String email;
 
     @NotBlank(message = "{validation.password.required}")
@@ -38,7 +38,7 @@ public class RegistrationForm {
     private String confirmPassword;
 
     @NotBlank(message = "{validation.displayName.required}")
-    @Size(max = 80, message = "{validation.displayName.tooLong}")
+    @Size(max = TextLimits.DISPLAY_NAME, message = "{validation.displayName.tooLong}")
     private String displayName;
 
     /**

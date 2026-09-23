@@ -269,9 +269,9 @@ class PlanCreateWizardTest {
                 .contains("plans.createStarted(currentUser.get().id(), form)");
         assertThat(service)
                 .as("le ripetizioni si salvano: sono la meta' utile di una proposta di Hybrx")
-                .contains("clean(set.getReps(), null, 20)")
+                .contains("clean(set.getReps(), null, TextLimits.SET_REPS)")
                 .contains("decimalOrNull(set.getWeightKg())")
                 .contains("shortOrNull(set.getRestSeconds())")
-                .contains("clean(row.getNotes(), null, 300)");
+                .contains("clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES)");
     }
 }

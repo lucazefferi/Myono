@@ -141,7 +141,7 @@
             <!--/* Altro: che cosa era. La stima delle calorie parte da queste parole. */-->
             <div class="manual-field" data-manual-for="OTHER">
                 <label for="manual-what" th:text="#{manual.field.description}">What did you do?</label>
-                <input id="manual-what" name="description" type="text" maxlength="120"
+                <input id="manual-what" name="description" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).MANUAL_ACTIVITY_DESCRIPTION}"
                        autocomplete="off" th:attr="placeholder=#{manual.field.description.hint}">
             </div>
 

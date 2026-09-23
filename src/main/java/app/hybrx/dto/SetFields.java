@@ -94,7 +94,8 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
             return null;
         }
         String trimmed = value.strip();
-        return trimmed.length() <= 20 ? trimmed : trimmed.substring(0, 20);
+        return trimmed.length() <= TextLimits.SET_REPS
+                ? trimmed : trimmed.substring(0, TextLimits.SET_REPS);
     }
 
     /**

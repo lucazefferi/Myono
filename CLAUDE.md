@@ -232,6 +232,14 @@ non porta da nessuna parte, e una dashboard vuota che nominava UNA delle tre vie
 imperativi che conosce si allunga di una riga quando ne serve uno nuovo, ed e' il prezzo di un
 controllo che non ha opinioni.
 
+**Un campo di testo ha un limite, uno solo, in `TextLimits`.** La pagina lo legge con
+`th:maxlength="${T(app.hybrx.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
+controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero
+che il server non conosce, e dove il server non ne aveva nessuno la colonna `VARCHAR` diventava un
+500. Il server taglia il testo libero e rifiuta un numero troppo lungo, che tagliato sarebbe un altro
+numero. `EveryTextFieldIsBoundOnBothSidesTest` rifiuta il campo senza limite e la costante che un lato
+non usa.
+
 **Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
 failure that produced the code. That is the house style; match it.
 
@@ -684,6 +692,13 @@ on the very build that was dead on the phone. A real finger is
 `Input.dispatchTouchEvent` over CDP (Playwright is installed: `/opt/node22/lib/node_modules/playwright`).
 Before trusting any harness, **run it against the broken version first** - if it does not go red
 there, it is measuring something else.
+
+**`T(...)` is forbidden inside a fragment's arguments.** Thymeleaf 3.1 evaluates the parameters of
+`~{f :: g(...)}` in restricted mode: static class access and object creation throw *"Instantiation of
+new objects and access to static classes or parameters is forbidden in this context"*. And since that
+happens mid-render, the page stops there. Compute the value one level up, with `th:with` on a
+`<th:block>` around the `th:replace`, and pass the variable (`your-take` does this with `takeMost`).
+`th:maxlength="${T(...)}"` on an ordinary tag is fine.
 
 **A fragment returned as a view name cannot take positional parameters.** `th:replace="~{f ::
 steps(${draft})}"` inside a page is fine; `return "f :: steps(${draft})"` from a controller is not —

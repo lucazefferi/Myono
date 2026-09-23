@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -51,6 +53,13 @@ public class HistoryAndRecordsService {
      * infortunio perché sta sulla seconda pagina di una schermata che lui non apre.
      */
     public static final int A_PAGE = 10;
+
+    /**
+     * {@code athlete_records.note VARCHAR(500)}. Nessuna pagina oggi la scrive, quindi non e' in
+     * {@link TextLimits}; ma {@code POST /storico/record} accetta il parametro, e una colonna non si
+     * supera con una richiesta scritta a mano.
+     */
+    private static final int RECORD_NOTE_COLUMN = 500;
 
     private final ActivityQueryRepository activities;
     private final GymRecordRepository lifts;
@@ -352,12 +361,16 @@ public class HistoryAndRecordsService {
         BigDecimal number = where.measure() == app.hybrx.model.RecordMeasure.TIME
                 && fromParts != null
                 ? BigDecimal.valueOf(fromParts)
-                : numberFor(where, value);
+                // Piu' lungo di quanto la pagina lascia scrivere non e' un valore da leggere.
+                : TextLimits.fits(value, TextLimits.RECORD_VALUE) ? numberFor(where, value) : null;
         if (number == null) {
             return java.util.Optional.empty();
         }
-        AthleteRecord record = new AthleteRecord(userId, where, named.trim(), number, achievedOn,
-                note == null || note.isBlank() ? null : note.trim());
+        // Tagliati come li taglia la pagina (TextLimits): senza, una richiesta scritta a mano
+        // arrivava a label VARCHAR(120) e note VARCHAR(500) e diventava un 500.
+        AthleteRecord record = new AthleteRecord(userId, where,
+                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, achievedOn,
+                TextLimits.clip(note, RECORD_NOTE_COLUMN));
         declared.save(record);
         return java.util.Optional.of(record.getId());
     }
@@ -459,8 +472,11 @@ public class HistoryAndRecordsService {
         if (name == null || name.isBlank() || startedOn == null) {
             return java.util.Optional.empty();
         }
-        AthleteInjury injury = new AthleteInjury(userId, name.trim(), startedOn,
-                note == null || note.isBlank() ? null : note.trim());
+        // Tagliati come li taglia la pagina (TextLimits): senza, una richiesta scritta a mano
+        // arrivava a name VARCHAR(120) e note VARCHAR(1000) e diventava un 500.
+        AthleteInjury injury = new AthleteInjury(userId,
+                TextLimits.clip(name, TextLimits.INJURY_NAME), startedOn,
+                TextLimits.clip(note, TextLimits.INJURY_NOTE));
         injuries.save(injury);
         return java.util.Optional.of(injury.getId());
     }

@@ -348,7 +348,7 @@ class OnboardingTest {
     @DisplayName("the notes screen stores one note per line")
     void everyLineIsItsOwnNote() throws IOException {
         assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
-                .contains("notes.split(\"\\\\R\")")
+                .contains("written.split(\"\\\\R\")")
                 .contains("memory.addNote(userId, line.strip())");
     }
 

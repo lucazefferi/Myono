@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -76,7 +78,7 @@ public class PlannedSessionService {
     private static final int LONGEST_MINUTES = 600;
 
     /** Longest note, matching the column. Long enough for "portati le scarpe da trail". */
-    private static final int LONGEST_NOTE = 300;
+    private static final int LONGEST_NOTE = TextLimits.PLANNED_NOTE;
 
     /**
      * How many open sessions one athlete may hold.
@@ -1738,6 +1740,11 @@ public class PlannedSessionService {
 
         BigDecimal distanceKm = null;
         if (isFilled(form.distanceKm())) {
+            // Piu' lungo di quanto la pagina lascia scrivere non e' un numero da leggere: e' una
+            // richiesta scritta a mano, e sulle cifre di un esponente setScale lavora per secondi.
+            if (!TextLimits.fits(form.distanceKm(), TextLimits.PLANNED_DISTANCE_KM)) {
+                return Parsed.rejected("planned.error.distance");
+            }
             try {
                 // A comma is what an Italian keyboard offers for a decimal point, and rejecting it
                 // would be rejecting the athlete's own numbers.
@@ -1753,6 +1760,9 @@ public class PlannedSessionService {
 
         Short durationMin = null;
         if (isFilled(form.durationMin())) {
+            if (!TextLimits.fits(form.durationMin(), TextLimits.PLANNED_DURATION_MIN)) {
+                return Parsed.rejected("planned.error.duration");
+            }
             int minutes;
             try {
                 minutes = Integer.parseInt(form.durationMin().strip());

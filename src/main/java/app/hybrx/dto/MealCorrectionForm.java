@@ -48,8 +48,8 @@ public class MealCorrectionForm {
         if (typed.isEmpty()) {
             return existing;
         }
-        return typed.length() > MealEstimate.MAX_DESCRIPTION
-                ? typed.substring(0, MealEstimate.MAX_DESCRIPTION)
+        return typed.length() > TextLimits.MEAL_TEXT
+                ? typed.substring(0, TextLimits.MEAL_TEXT)
                 : typed;
     }
 

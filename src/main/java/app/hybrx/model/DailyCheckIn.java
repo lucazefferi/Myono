@@ -1,5 +1,7 @@
 package app.hybrx.model;
 
+import app.hybrx.dto.TextLimits;
+
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -17,7 +19,7 @@ import jakarta.persistence.Table;
 @Table(name = "daily_check_ins")
 public class DailyCheckIn {
 
-    public static final int MAX_FEEDBACK_LENGTH = 500;
+    public static final int MAX_FEEDBACK_LENGTH = TextLimits.CHECKIN_FEEDBACK;
 
     @EmbeddedId
     private Key key;

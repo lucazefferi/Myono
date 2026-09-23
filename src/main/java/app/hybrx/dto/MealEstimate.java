@@ -41,7 +41,7 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
     public static final BigDecimal MAX_MACRO_G = new BigDecimal("2000");
 
     /** As long as the column, so a description is cut rather than failing an insert. */
-    public static final int MAX_DESCRIPTION = 300;
+    public static final int MAX_DESCRIPTION = TextLimits.MEAL_TEXT;
 
     /** As long as one spoken sentence; a paragraph under a meal row is a paragraph nobody reads. */
     public static final int MAX_ADVICE = 300;

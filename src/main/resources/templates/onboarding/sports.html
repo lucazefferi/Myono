@@ -140,7 +140,7 @@
 
                             <th:block th:if="${row.distanceBased}">
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" maxlength="5"
+                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].paceOneKm}"
                                            th:attr="placeholder=#{field.pace.placeholder},
                                                     aria-label=#{field.paceOneKm}">
@@ -149,7 +149,7 @@
                                            th:text="#{field.paceOneKm}">Pace over 1 km</label>
                                 </span>
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" maxlength="5"
+                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].paceFiveKm}"
                                            th:attr="placeholder=#{field.pace.placeholder},
                                                     aria-label=#{field.paceFiveKm}">
@@ -161,7 +161,7 @@
 
                             <th:block th:if="${row.maximalsAsked}">
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="decimal" maxlength="5"
+                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].bestSquatKg}"
                                            th:attr="aria-label=#{field.bestSquat}">
                                     <label class="discipline-unit"
@@ -169,7 +169,7 @@
                                            th:text="#{field.bestSquat}">Best squat</label>
                                 </span>
                                 <span class="discipline-target">
-                                    <input type="text" inputmode="decimal" maxlength="5"
+                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).DISCIPLINE_NUMBER}"
                                            th:field="*{disciplines[__${i.index}__].bestBenchKg}"
                                            th:attr="aria-label=#{field.bestBench}">
                                     <label class="discipline-unit"

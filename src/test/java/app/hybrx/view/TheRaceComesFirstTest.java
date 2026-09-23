@@ -99,7 +99,7 @@ class TheRaceComesFirstTest {
         assertThat(page)
                 .as("il campo c'è, ed è obbligatorio come la data")
                 .contains("id=\"race-name\" name=\"raceName\"")
-                .contains("maxlength=\"120\" required");
+                .contains("th:maxlength=\"${T(app.hybrx.dto.TextLimits).RACE_NAME}\" required");
         assertThat(page)
                 .as("e non si richiede a chi arriva dal calendario, dove il nome c'è già")
                 .contains("<th:block th:unless=\"${fromEvent}\">");

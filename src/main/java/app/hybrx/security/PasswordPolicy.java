@@ -1,5 +1,7 @@
 package app.hybrx.security;
 
+import app.hybrx.dto.TextLimits;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,7 +12,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -22,8 +24,12 @@ import org.springframework.stereotype.Component;
  * entropy, so instead we set a decent minimum length and reject passwords already known to
  * attackers via a blocklist of the most common ones.
  *
- * <p>The 72-character ceiling is BCrypt's own input limit: bytes past it are silently ignored,
- * which would quietly weaken very long passphrases if we let them through.
+ * <p>The 72-byte ceiling is BCrypt's own input limit: bytes past it are silently ignored, which
+ * would quietly weaken very long passphrases if we let them through.
+ *
+ * <p>Both numbers live in {@link TextLimits}, not in the configuration: the page repeats them as
+ * {@code minlength}/{@code maxlength} on every password field, and a page cannot read a property.
+ * They used to be {@code app.auth.password.*} with nobody setting them to anything else.
  */
 @Component
 public class PasswordPolicy {
@@ -34,9 +40,13 @@ public class PasswordPolicy {
     private final int maxLength;
     private final Set<String> commonPasswords;
 
-    public PasswordPolicy(
-            @Value("${app.auth.password.min-length:10}") int minLength,
-            @Value("${app.auth.password.max-length:72}") int maxLength) {
+    @Autowired
+    public PasswordPolicy() {
+        this(TextLimits.PASSWORD_MIN, TextLimits.PASSWORD);
+    }
+
+    /** For tests; in the application the two numbers are the ones the page repeats. */
+    PasswordPolicy(int minLength, int maxLength) {
         this.minLength = minLength;
         this.maxLength = maxLength;
         this.commonPasswords = loadBlocklist();

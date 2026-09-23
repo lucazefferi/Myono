@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,13 +32,13 @@ final class GymExercisesJson {
     /** Caps on what a reply may claim, applied before anything is offered to the database. */
     private static final int MAX_EXERCISES = 40;
     private static final int MAX_SETS_PER_EXERCISE = 15;
-    private static final int MAX_NAME_LENGTH = 120;
-    private static final int MAX_REPS_LENGTH = 20;
+    private static final int MAX_NAME_LENGTH = TextLimits.EXERCISE_NAME;
+    private static final int MAX_REPS_LENGTH = TextLimits.SET_REPS;
     private static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
     private static final short MAX_REST_SECONDS = 3600;
 
     /** Quanto sta nella colonna {@code training_plan_exercises.notes}. */
-    private static final int MAX_NOTES_LENGTH = 300;
+    private static final int MAX_NOTES_LENGTH = TextLimits.EXERCISE_NOTES;
 
     private GymExercisesJson() {
     }

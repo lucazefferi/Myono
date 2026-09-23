@@ -282,7 +282,7 @@
                 */-->
                 <th:block th:unless="${fromEvent}">
                     <label for="race-name" th:text="#{event.field.title}">What do you call it</label>
-                    <input type="text" id="race-name" name="raceName" maxlength="120" required
+                    <input type="text" id="race-name" name="raceName" th:maxlength="${T(app.hybrx.dto.TextLimits).RACE_NAME}" required
                            autocomplete="off"
                            th:attr="placeholder=#{programme.setup.raceName.hint}">
                 </th:block>
@@ -448,7 +448,7 @@
             </fieldset>
 
             <label for="baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
-            <input type="text" id="baseline" name="baselineKm" inputmode="decimal" maxlength="6"
+            <input type="text" id="baseline" name="baselineKm" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
                    th:placeholder="#{programme.setup.baseline.hint}">
             <p class="programme-help" th:text="#{programme.setup.baseline.help}">
                 So week one is not a jump.
@@ -728,7 +728,7 @@
                 <label for="programme-note" th:text="#{programme.feedback.note}">
                     Anything else?
                 </label>
-                <textarea id="programme-note" name="note" rows="3" maxlength="600"
+                <textarea id="programme-note" name="note" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).PROGRAMME_FEEDBACK}"
                           th:placeholder="#{programme.feedback.note.hint}"></textarea>
                 <button type="submit" name="adjustment" value="NOTE_ONLY" class="btn btn-primary"
                         th:text="#{programme.feedback.send}">Send</button>

@@ -1,0 +1,171 @@
+package app.hybrx.dto;
+
+/**
+ * Quanto puo' essere lungo ogni campo di testo, scritto una volta per il server e per la pagina.
+ *
+ * <p>Chiesto cosi': <i>«metti dei limiti a tutte le input di testo»</i>, e <i>«tutti i controlli devono
+ * essere speculari sia be che fe»</i>. Prima i limiti c'erano quasi dappertutto, ma due volte: un
+ * numero scritto a mano nel template ({@code maxlength="120"}) e un altro, scritto altrove, nel
+ * servizio che salva. Coincidevano per diligenza, non per costruzione - e dove il servizio non aveva
+ * niente (il nome di un infortunio, il nome di un record, la nota del feedback sul programma) una
+ * richiesta scritta a mano arrivava a una colonna {@code VARCHAR} troppo corta e diventava un 500.
+ *
+ * <p>Adesso il template legge da qui ({@code th:maxlength="${T(app.hybrx.dto.TextLimits).X}"}) e il
+ * server applica la stessa costante. {@code EveryTextFieldIsBoundOnBothSidesTest} rifiuta un campo di
+ * testo senza limite o con un numero scritto a mano, e una costante che nessun codice del server usa.
+ *
+ * <p>Il browser si ferma mentre si scrive; il server, per chi manda la richiesta a mano, taglia i testi
+ * liberi e rifiuta i numeri scritti come testo, come faceva gia' dove il controllo c'era. Un numero
+ * non si accorcia: «12,55» tagliato a «12,5» e' un altro numero, detto senza avvisare.
+ *
+ * <p>Dove una colonna ha una lunghezza, il limite e' quella lunghezza o meno, mai di piu'.
+ */
+public final class TextLimits {
+
+    // ---------- account ----------
+
+    /** RFC 5321; {@code users.email VARCHAR(320)}. */
+    public static final int EMAIL = 320;
+    /** {@code users.display_name VARCHAR(80)}. */
+    public static final int DISPLAY_NAME = 80;
+    /**
+     * Il massimo di BCrypt, che legge i primi 72 <b>byte</b> e ignora il resto. La pagina conta
+     * caratteri e il server byte: una password con lettere accentate puo' passare la pagina ed essere
+     * rifiutata dal server, con il suo messaggio. Il contrario non succede mai.
+     */
+    public static final int PASSWORD = 72;
+    /** La lunghezza minima di una password nuova. */
+    public static final int PASSWORD_MIN = 10;
+
+    // ---------- coach ----------
+
+    /** Una domanda scritta in chat. */
+    public static final int CHAT_QUESTION = 2_000;
+    /** La domanda veloce sotto a un riquadro o dentro alla seduta, che apre la chat. */
+    public static final int QUICK_QUESTION = 500;
+    /** Una nota del coach, scritta dall'atleta o corretta da lui. */
+    public static final int MEMORY_NOTE = 500;
+    /** L'obiettivo raccontato a parole nell'iscrizione: diventa una nota, quindi quanto una nota. */
+    public static final int GOAL_TEXT = MEMORY_NOTE;
+    /** Le note dell'iscrizione, una per riga: fino a dieci note intere, con i loro a capo. */
+    public static final int ONBOARDING_NOTES = 10 * (MEMORY_NOTE + 1);
+    /** Il dettaglio di un obiettivo («maratona sotto le 3:30»). */
+    public static final int GOAL_DETAIL = 300;
+    /** Ciascuna delle tre risposte libere del profilo: intenzione, limiti, condizioni alimentari. */
+    public static final int INTAKE_TEXT = 600;
+
+    // ---------- alimentazione ----------
+
+    /** Un pasto scritto a parole, e la sua correzione. */
+    public static final int MEAL_TEXT = 300;
+    /** Il nome di un pasto nella dieta scritta. */
+    public static final int DIET_MEAL_NAME = 60;
+    /** Un alimento nella dieta scritta. */
+    public static final int DIET_FOOD = 120;
+    /** La quantita' di un alimento («80 g», «un cucchiaio»). */
+    public static final int DIET_AMOUNT = 40;
+    /** L'alternativa a un pasto. */
+    public static final int DIET_ALTERNATIVE = 200;
+
+    // ---------- date segnate ----------
+
+    /** Il nome di una data segnata. */
+    public static final int EVENT_TITLE = 120;
+    /** La nota di una data segnata. */
+    public static final int EVENT_NOTE = 300;
+
+    // ---------- allenamento ----------
+
+    /** Il nome di una scheda di palestra. */
+    public static final int PLAN_NAME = 120;
+    /** Il nome di un esercizio. */
+    public static final int EXERCISE_NAME = 120;
+    /** Le note di un esercizio nella scheda. */
+    public static final int EXERCISE_NOTES = 300;
+    /** Le ripetizioni di una serie, che sono testo: «8», «8-10», «max». */
+    public static final int SET_REPS = 20;
+    /** La nota dell'atleta su un esercizio, durante la seduta. */
+    public static final int EXERCISE_NOTE = 500;
+    /** Le note di tutta la seduta. */
+    public static final int WORKOUT_NOTES = 2_000;
+    /** La descrizione di un'attivita' inserita a mano. */
+    public static final int MANUAL_ACTIVITY_DESCRIPTION = 120;
+    /** La nota di una seduta programmata, e il perche' di una seduta saltata. */
+    public static final int PLANNED_NOTE = 300;
+    /** I km di una seduta programmata, come si scrivono: «12,5». */
+    public static final int PLANNED_DISTANCE_KM = 6;
+    /** I minuti di una seduta programmata. */
+    public static final int PLANNED_DURATION_MIN = 3;
+    /** Cosa c'e' di nuovo questa settimana, per la proposta della settimana. */
+    public static final int WEEK_NEWS = 600;
+    /**
+     * Il nome della gara per cui si apre un programma: diventa una data segnata, quindi quanto il nome
+     * di una data.
+     */
+    public static final int RACE_NAME = EVENT_TITLE;
+    /** I km settimanali di partenza di un programma. */
+    public static final int BASELINE_KM = 6;
+    /**
+     * La nota del feedback su una settimana del programma; {@code macro_cycle_feedback.note
+     * VARCHAR(600)}.
+     */
+    public static final int PROGRAMME_FEEDBACK = 600;
+    /**
+     * Un numero delle discipline nell'iscrizione e negli obiettivi: sedute e km a settimana, i due
+     * massimali.
+     */
+    public static final int DISCIPLINE_NUMBER = 5;
+
+    // ---------- gare e storico ----------
+
+    /** La distanza di un risultato in km, come si scrive: «42,195». */
+    public static final int RESULT_DISTANCE_KM = 7;
+    /** Il battito medio di un risultato. */
+    public static final int RESULT_HEART_RATE = 3;
+    /** Il dislivello di un risultato in metri. */
+    public static final int RESULT_ELEVATION = 6;
+    /** Il nome di un infortunio; {@code athlete_injuries.name VARCHAR(120)}. */
+    public static final int INJURY_NAME = 120;
+    /** La nota di un infortunio; {@code athlete_injuries.note VARCHAR(1000)}. */
+    public static final int INJURY_NOTE = 1_000;
+    /** Il nome di un record scritto a mano; {@code athlete_records.label VARCHAR(120)}. */
+    public static final int RECORD_LABEL = 120;
+    /** Il valore di un record scritto a mano, come si scrive: «142,5». */
+    public static final int RECORD_VALUE = 12;
+    /** Le considerazioni dell'atleta su un risultato di gara. */
+    public static final int RESULT_NOTE = 1_000;
+
+    // ---------- check-up ----------
+
+    /** Ciascuna risposta libera del check-up. */
+    public static final int CHECKIN_FEEDBACK = 500;
+
+    private TextLimits() {
+    }
+
+    /**
+     * Il testo libero come il server lo tiene: senza spazi ai bordi, al piu' {@code most} caratteri,
+     * null se vuoto. Per chi scrive dalla pagina non cambia niente, perche' il browser si e' gia'
+     * fermato allo stesso numero.
+     */
+    public static String clip(String typed, int most) {
+        if (typed == null || typed.isBlank()) {
+            return null;
+        }
+        String clean = typed.strip();
+        return clean.length() <= most ? clean : clean.substring(0, most);
+    }
+
+    /**
+     * Vero quando un numero scritto come testo sta nel suo limite, e quindi si puo' leggere.
+     *
+     * <p>Si chiede <b>prima</b> di costruire il numero. Sui campi corti chiude anche la forma
+     * {@code 1e-9999…}, che {@code BigDecimal.setScale} impiega secondi o minuti a calcolare: in sei o
+     * sette caratteri l'esponente non puo' essere grande. Sui campi piu' lunghi non basta, e quella e'
+     * una correzione a parte (scan di produzione S-022). Un vuoto sta nel limite: e' il chiamante a
+     * decidere se un campo vuoto va bene.
+     */
+    public static boolean fits(String typed, int most) {
+        return typed == null || typed.strip().length() <= most;
+    }
+}

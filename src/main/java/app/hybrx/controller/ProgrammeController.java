@@ -1,5 +1,7 @@
 package app.hybrx.controller;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -382,7 +384,8 @@ public class ProgrammeController {
      */
     private String nameFor(String written, String fallbackKey) {
         if (written != null && !written.isBlank()) {
-            return written;
+            // Tagliato dove lo taglia la pagina: diventa il nome di una data segnata.
+            return TextLimits.clip(written, TextLimits.RACE_NAME);
         }
         return messages.getMessage(fallbackKey, null, fallbackKey,
                 org.springframework.context.i18n.LocaleContextHolder.getLocale());
@@ -504,7 +507,8 @@ public class ProgrammeController {
      * e rifiutare "28,5" vorrebbe dire rifiutare il modo in cui metà delle persone scrive un numero.
      */
     static BigDecimal number(String typed) {
-        if (typed == null || typed.isBlank()) {
+        // Piu' lungo di quanto la pagina lascia scrivere non e' un numero da leggere (TextLimits).
+        if (typed == null || typed.isBlank() || !TextLimits.fits(typed, TextLimits.BASELINE_KM)) {
             return null;
         }
         try {

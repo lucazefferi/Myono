@@ -75,7 +75,7 @@
              piccola: e' un suggerimento su cosa scriverci, non l'argomento della pagina. */-->
         <label class="plan-create-field plan-create-name">
             <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
-            <input type="text" name="name" maxlength="120" required autocomplete="off"
+            <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required autocomplete="off"
                    th:value="${draft.name()}"
                    th:attr="placeholder=#{plan.createWizard.namePlaceholder},
                             aria-label=#{plan.field.name}">
@@ -123,7 +123,7 @@
                 <div class="plan-create-exercise-body">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" maxlength="120" required autocomplete="off"
+                        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
                                th:name="'exercises[' + ${exRow.index} + '].name'"
                                th:value="${ex.name()}"
                                th:attr="placeholder=#{plan.add.exercisePlaceholder},
@@ -135,7 +135,7 @@
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
                         <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
                              tag, e th:value su un textarea non scrive niente senza dare errore. */-->
-                        <textarea maxlength="300" rows="4"
+                        <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTES}" rows="4"
                                   th:name="'exercises[' + ${exRow.index} + '].notes'"
                                   th:text="${ex.notes()}"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
@@ -225,7 +225,7 @@
                 <div class="plan-create-exercise-body">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" maxlength="120" required autocomplete="off"
+                        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
                                th:attr="placeholder=#{plan.add.exercisePlaceholder},
                                         aria-label=#{plan.field.exercise}">
                     </label>
@@ -233,7 +233,7 @@
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label"
                               th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea maxlength="300" rows="4"
+                        <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTES}" rows="4"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>
@@ -328,7 +328,7 @@
              proposta di Hybrx sono l'unica delle tre che arriva gia' scritta - i carichi non li da'
              per scelta. */-->
         <label class="set-field">
-            <input type="text" maxlength="20" autocomplete="off" inputmode="numeric"
+            <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" autocomplete="off" inputmode="numeric"
                    data-plan-create-field="reps"
                    th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null,
                             aria-label=#{plan.field.reps}"

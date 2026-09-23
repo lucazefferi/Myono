@@ -27,10 +27,10 @@ public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short
     /** Per-day limits keep one malformed model reply bounded without truncating the following day. */
     public static final int MAX_MEALS = 8;
     public static final int MAX_DISHES_PER_MEAL = 10;
-    public static final int MAX_NAME = 60;
-    public static final int MAX_AMOUNT = 40;
-    public static final int MAX_FOOD = 120;
-    public static final int MAX_ALTERNATIVE = 200;
+    public static final int MAX_NAME = TextLimits.DIET_MEAL_NAME;
+    public static final int MAX_AMOUNT = TextLimits.DIET_AMOUNT;
+    public static final int MAX_FOOD = TextLimits.DIET_FOOD;
+    public static final int MAX_ALTERNATIVE = TextLimits.DIET_ALTERNATIVE;
     public static final int MAX_NOTE = 600;
 
     public boolean exists() {

@@ -30,7 +30,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 public class ProfileForm {
 
     @NotBlank(message = "{validation.displayName.required}")
-    @Size(max = 80, message = "{validation.displayName.tooLong}")
+    @Size(max = TextLimits.DISPLAY_NAME, message = "{validation.displayName.tooLong}")
     private String displayName;
 
     @Past(message = "{validation.birthDate.past}")

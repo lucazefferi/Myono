@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSetView;
@@ -118,7 +120,7 @@ public class TrainingPlanService {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
-        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", 120));
+        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", TextLimits.PLAN_NAME));
         plans.save(plan);
         return Optional.of(plan.getId());
     }
@@ -146,7 +148,7 @@ public class TrainingPlanService {
         }
 
         TrainingPlan plan =
-                new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", 120));
+                new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME));
         // La spiegazione arriva solo dalla creazione guidata, quando e' stata Hybrx a scrivere la
         // scheda: sulle altre strade il campo non esiste nemmeno nel modulo, e resta null.
         plan.setSummary(clean(form.getSummary(), null, 500));
@@ -159,7 +161,7 @@ public class TrainingPlanService {
             }
 
             TrainingPlanExercise added = plan.addExercise(
-                    ids.newId(), exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+                    ids.newId(), exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
 
             int addedSets = 0;
             if (row.getSets() != null) {
@@ -175,7 +177,7 @@ public class TrainingPlanService {
                       fatta soprattutto di ripetizioni e recuperi, perche' i carichi non li da' per
                       scelta. Buttarle via voleva dire consegnare all'atleta la meta' vuota.
                     */
-                    added.addSet(ids.newId(), clean(set.getReps(), null, 20),
+                    added.addSet(ids.newId(), clean(set.getReps(), null, TextLimits.SET_REPS),
                             decimalOrNull(set.getWeightKg()),
                             shortOrNull(set.getRestSeconds()));
                     addedSets++;
@@ -231,7 +233,7 @@ public class TrainingPlanService {
         int exerciseCount = 0;
         for (CoachPlanDraft draft : drafts) {
             TrainingPlan plan =
-                    new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", 120));
+                    new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
             for (ScannedExercise exercise : draft.exercises()) {
                 TrainingPlanExercise added = plan.addExercise(
                         ids.newId(), exerciseName(exercise.name()), null);
@@ -239,7 +241,7 @@ public class TrainingPlanService {
                     if (set == null) {
                         continue;
                     }
-                    String reps = clean(set.reps(), null, 20);
+                    String reps = clean(set.reps(), null, TextLimits.SET_REPS);
                     added.addSet(ids.newId(), reps, null,
                             rest.fillIfMissing(reps, set.restSeconds()));
                 }
@@ -440,7 +442,7 @@ public class TrainingPlanService {
             if (form == null) {
                 return true;
             }
-            plan.rename(clean(form.getName(), plan.getName(), 120));
+            plan.rename(clean(form.getName(), plan.getName(), TextLimits.PLAN_NAME));
             if (form.isSnapshot()) {
                 applySnapshot(plan, form);
             } else {
@@ -481,13 +483,13 @@ public class TrainingPlanService {
             TrainingPlanExercise target;
             if (row.getId() == null) {
                 target = plan.addExercise(ids.newId(),
-                        exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+                        exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
             } else {
                 target = plan.exercise(row.getId()).orElse(null);
                 if (target == null) {
                     continue;
                 }
-                target.update(exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+                target.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
             }
             syncSets(target, row);
             exerciseOrder.add(target.getId());
@@ -516,7 +518,7 @@ public class TrainingPlanService {
 
         List<UUID> setOrder = new ArrayList<>();
         for (PlanSaveForm.SetRow rowValue : rows) {
-            String reps = clean(rowValue.getReps(), null, 20);
+            String reps = clean(rowValue.getReps(), null, TextLimits.SET_REPS);
             BigDecimal weight = decimalOrNull(rowValue.getWeightKg());
             Short seconds = shortOrNull(rowValue.getRestSeconds());
             app.hybrx.model.TrainingPlanSet target;
@@ -548,7 +550,7 @@ public class TrainingPlanService {
                 continue;
             }
             plan.exercise(row.getId()).ifPresent(item -> {
-                item.update(exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+                item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
                 if (row.getSets() == null) {
                     return;
                 }
@@ -556,7 +558,7 @@ public class TrainingPlanService {
                     if (setRow == null || setRow.getId() == null) {
                         continue;
                     }
-                    String reps = clean(setRow.getReps(), null, 20);
+                    String reps = clean(setRow.getReps(), null, TextLimits.SET_REPS);
                     BigDecimal weight = decimalOrNull(setRow.getWeightKg());
                     Short seconds = shortOrNull(setRow.getRestSeconds());
                     item.set(setRow.getId()).ifPresent(value ->
@@ -637,7 +639,7 @@ public class TrainingPlanService {
                     if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
                         continue;
                     }
-                    String reps = clean(set.reps(), null, 20);
+                    String reps = clean(set.reps(), null, TextLimits.SET_REPS);
                     added.addSet(ids.newId(), reps, set.weightKg(),
                             rest.fillIfMissing(reps, set.restSeconds()));
                     addedSets++;
@@ -680,7 +682,7 @@ public class TrainingPlanService {
                 for (ScannedSet set : exercise.sets()) {
                     // A photographed schedule almost never states the rest. Filling it in from the
                     // rep count is what makes the tracker's countdown work on a scanned card at all.
-                    String reps = clean(set.reps(), null, 20);
+                    String reps = clean(set.reps(), null, TextLimits.SET_REPS);
                     added.addSet(ids.newId(), reps, set.weightKg(),
                             rest.fillIfMissing(reps, set.restSeconds()));
                 }
@@ -707,7 +709,7 @@ public class TrainingPlanService {
         // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
         // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.
         String oneLine = value == null ? null : value.replaceAll("\\s+", " ");
-        String cleaned = clean(oneLine, NEW_EXERCISE_NAME, 120);
+        String cleaned = clean(oneLine, NEW_EXERCISE_NAME, TextLimits.EXERCISE_NAME);
         if (cleaned.isEmpty() || Character.isUpperCase(cleaned.charAt(0))) {
             return cleaned;
         }

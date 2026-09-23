@@ -35,13 +35,14 @@ class DailyCheckInComponentTest {
                 .contains("th:disabled=\"${!checkInForm.complete}\"")
                 .contains("type=\"checkbox\"").doesNotContain("type=\"number\"");
         // Il campo libero non e' piu' scritto qui: e' il frammento "tue considerazioni", che lo
-        // disegna uguale ovunque l'atleta abbia qualcosa da aggiungere. Il tetto di 500 caratteri
-        // pero' resta una decisione DI QUESTA schermata - e' lei che lo passa - quindi
-        // l'asserzione lo segue dove la decisione e' andata invece di sparire con il markup.
+        // disegna uguale ovunque l'atleta abbia qualcosa da aggiungere. Il tetto lo passa questa
+        // schermata, e lo prende da TextLimits.CHECKIN_FEEDBACK: lo stesso numero che il server
+        // applica salvando (DailyCheckIn.MAX_FEEDBACK_LENGTH), invece di un 500 scritto a mano.
         assertThat(html)
-                .as("le considerazioni dell'atleta, con il tetto che questa schermata sceglie")
+                .as("le considerazioni dell'atleta, con il tetto che applica anche il server")
                 .contains("fragments/your-take :: take(")
-                .contains("*{feedback}, 500");
+                .contains("takeMost=${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}")
+                .contains("*{feedback}, ${takeMost}");
     }
 
     @Test

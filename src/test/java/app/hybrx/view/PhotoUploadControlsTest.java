@@ -59,9 +59,15 @@ class PhotoUploadControlsTest {
     @Test
     @DisplayName("a photo with no words can be sent")
     void thePhotoCanTravelAlone() throws IOException {
-        assertThat(read(CHAT))
-                .contains("name=\"message\" id=\"chat-input\"")
-                .doesNotContain("maxlength=\"2000\" required");
+        String chat = read(CHAT);
+        int at = chat.indexOf("name=\"message\" id=\"chat-input\"");
+        assertThat(at).as("il campo del messaggio c'e'").isNotNegative();
+        // Solo il tag del campo, non tutta la pagina: un "required" altrove non dice niente di lui,
+        // e un'assenza cercata su un testo troppo largo o troppo stretto e' verde per sempre - era
+        // cosi' dopo che il limite era passato da maxlength="2000" a TextLimits.
+        String tag = chat.substring(chat.lastIndexOf("<textarea", at), chat.indexOf('>', at) + 1);
+        assertThat(tag).containsPattern("\\bth:maxlength=")
+                .doesNotContainPattern("\\brequired\\b");
     }
 
     /**

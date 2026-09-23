@@ -21,7 +21,14 @@
   contro uno step="15" quattro esercizi piu' in basso. maxlength non rifiuta niente - taglia - ed
   e' l'unico che puo' stare qui.
 
-  Usage: <div th:replace="~{fragments/your-take :: take('feedback', ${valore}, 500, 'id-unico')}">
+  Il limite lo passa il chiamante, sempre da TextLimits, cioe' lo stesso numero che il server
+  applica a quel campo (EveryTextFieldIsBoundOnBothSidesTest). Con un th:with intorno, perche' negli
+  argomenti di un frammento Thymeleaf 3.1 non permette T(...):
+
+  Usage: <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).CHECKIN_FEEDBACK}">
+             <div th:replace="~{fragments/your-take :: take('feedback', ${valore}, ${takeMost},
+                  'id-unico')}"></div>
+         </th:block>
 */-->
 <details th:fragment="take(field, value, max, id)" class="card your-take">
     <summary>

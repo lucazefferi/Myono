@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -489,7 +491,7 @@ public class WorkoutSessionService {
     public void updateSessionNote(UUID userId, UUID sessionId, String notes) {
         sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
-                .ifPresent(session -> session.updateNotes(clean(notes, 2000)));
+                .ifPresent(session -> session.updateNotes(clean(notes, TextLimits.WORKOUT_NOTES)));
     }
 
     /**
@@ -725,7 +727,7 @@ public class WorkoutSessionService {
                     if (session.isFinished()) {
                         return FinishSnapshot.finished(session.getAiSummary());
                     }
-                    session.updateNotes(clean(notes, 2000));
+                    session.updateNotes(clean(notes, TextLimits.WORKOUT_NOTES));
                     session.finish();
                     written.set(everythingWrittenIn(session));
                     // The schedule learns from the workout before the transaction commits. It is
@@ -1080,7 +1082,7 @@ public class WorkoutSessionService {
     @Transactional
     public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
         withOpenExercise(userId, sessionId, exerciseLogId,
-                exercise -> exercise.updateNote(clean(note, 500)));
+                exercise -> exercise.updateNote(clean(note, TextLimits.EXERCISE_NOTE)));
     }
 
     private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,

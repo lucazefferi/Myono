@@ -240,24 +240,24 @@
                             <input type="hidden" name="mealIndex" th:value="${mealStat.index}">
                             <label class="diet-edit-meal-name">
                                 <span th:text="#{diet.edit.meal}">Meal name</span>
-                                <input type="text" name="name" maxlength="60" required
+                                <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_MEAL_NAME}" required
                                        th:value="${meal.name()}">
                             </label>
                             <div class="diet-edit-dish" th:each="dish : ${meal.dishes()}">
                                 <label>
                                     <span th:text="#{diet.edit.food}">Food</span>
-                                    <input type="text" name="food" maxlength="120" required
+                                    <input type="text" name="food" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_FOOD}" required
                                            th:value="${dish.food()}">
                                 </label>
                                 <label>
                                     <span th:text="#{diet.edit.amount}">Portion</span>
-                                    <input type="text" name="amount" maxlength="40"
+                                    <input type="text" name="amount" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_AMOUNT}"
                                            th:value="${dish.amount()}">
                                 </label>
                             </div>
                             <label class="diet-edit-alternative">
                                 <span th:text="#{diet.edit.alternative}">Alternative</span>
-                                <textarea name="alternative" maxlength="200" rows="3"
+                                <textarea name="alternative" th:maxlength="${T(app.hybrx.dto.TextLimits).DIET_ALTERNATIVE}" rows="3"
                                           th:text="${meal.alternative()}"></textarea>
                             </label>
                             <button class="btn btn-secondary diet-edit-save" type="submit"

@@ -83,6 +83,14 @@ class PaceIsTwoBoxesTest {
     }
 
     @Test
+    @DisplayName("piu' cifre di quante la casella ne lasci scrivere non sono un numero da leggere")
+    void kilometresStopWhereTheBoxStops() {
+        // 42 km, ma in piu' caratteri di TextLimits.BASELINE_KM: una richiesta scritta a mano.
+        assertThat(ProgrammeController.number(
+                "0".repeat(app.hybrx.dto.TextLimits.BASELINE_KM) + "42")).isNull();
+    }
+
+    @Test
     @DisplayName("e il modulo ha davvero due caselle, non una con i due punti dentro")
     void theFormHasTwoBoxes() throws IOException {
         String page = Files.readString(PAGE, StandardCharsets.UTF_8)

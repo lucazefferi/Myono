@@ -16212,3 +16212,55 @@ finti e guarda cosa arriva in `setupBanners`; vista fallire sul codice di prima,
 
 In `CLAUDE.md`, alla regola delle tre ricerche per dire che una cosa è morta: un attributo di
 modello si legge anche dal Java.
+
+## 2026-09-23 — Ogni campo di testo ha un limite, e la pagina e il server usano lo stesso
+
+Chiesto così: *«metti dei limiti a tutte le input di testo, se già non ci sono»*, e subito dopo
+*«tutti i controlli devono essere speculari sia be che fe»*.
+
+**Com'era.** Su 77 campi di testo, 62 avevano già un `maxlength` nella pagina e quasi tutti avevano
+anche un limite sul server, ma scritto due volte: un numero a mano nel template, un altro nel
+servizio che salva. Coincidevano perché qualcuno era stato attento, non perché qualcosa li legasse.
+Mancavano i limiti della pagina su accesso, registrazione, profilo e tre campi dell'iscrizione. E
+mancavano quelli del server su cinque campi in tre posti, tutti su colonne `VARCHAR` più corte di
+quanto una richiesta scritta a mano potesse mandare, cioè un 500:
+- il nome e la nota di un infortunio;
+- il nome e la nota di un record;
+- la nota del feedback sul programma.
+
+Più tre numeri scritti come testo e letti senza guardarne la lunghezza: la distanza di un risultato
+di gara, i km di base del programma e i massimali dell'iscrizione. Su quei campi corti la lunghezza
+chiude anche la forma `1e-9999…` di S-022, che fa lavorare `setScale` per secondi. Sul valore di un
+record, lungo 12, non basta: quella resta S-022. E una differenza vera: la domanda veloce sotto ai
+riquadri si fermava a 500 nella pagina e a 2000 sul server.
+
+**Adesso.** `TextLimits` è l'unica fonte:
+- il template legge il limite con `th:maxlength="${T(app.hybrx.dto.TextLimits).X}"`;
+- il server applica la stessa costante, direttamente o attraverso quella che già aveva
+  (`MemoryService.MAX_CONTENT_LENGTH = TextLimits.MEMORY_NOTE`, e così via);
+- dove un limite deriva da una colonna, il commento nomina la colonna.
+
+Il server taglia i testi liberi, come già faceva dove il controllo c'era. I numeri troppo lunghi li
+rifiuta, perché «12,55» tagliato a «12,5» è un altro numero detto senza avvisare.
+
+- **La password** smette di essere configurabile (`app.auth.password.min-length/max-length`, che
+  nessuno impostava). La pagina ripete minimo e massimo, e una pagina non legge una proprietà. Il
+  massimo resta di 72 **byte**, per BCrypt: la pagina conta caratteri, quindi una password accentata
+  può passare la pagina ed essere rifiutata dal server con il suo messaggio. Il contrario non succede.
+- **L'accesso** rifiuta un indirizzo più lungo di `users.email` senza andare a cercarlo.
+- **Le note dell'iscrizione** si tagliano a dieci note intere prima di spezzarle in righe. Il numero
+  dieci ora si ricava da `TextLimits.ONBOARDING_NOTES`, così non è scritto due volte.
+
+**Le prove.**
+- `EveryTextFieldIsBoundOnBothSidesTest` (lettura del sorgente, che è ciò di cui parla) rifiuta un
+  campo di testo senza limite o con un numero a mano. Rifiuta anche una costante che nessuna pagina
+  legge o che nessun codice del server applica.
+- `TheServerStopsWhereThePageStopsTest` prova a runtime i cinque punti nuovi (infortunio, record,
+  feedback, risultato, accesso), più i km di base in `PaceIsTwoBoxesTest`.
+
+Tutte viste fallire: la prima su ogni campo, le altre rimettendo per un momento il codice di prima.
+
+**Deliberatamente non fatto.** I campi `type="number"` non sono in questo giro: il browser non
+applica loro `maxlength`, e il server li lega a `Integer`/`BigDecimal` con `@Min`/`@Max`, che è il
+loro limite. Sono fuori anche gli altri controlli speculari (obbligatorietà, formato dell'email). Da
+guardare in un giro loro.

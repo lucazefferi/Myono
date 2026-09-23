@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -64,9 +66,9 @@ public class AthleteResultService {
                                     userId, eventId, event.getEventOn(), event.getSport()));
                     result.record(
                             Durations.secondsFrom(duration),
-                            kilometresAsMetres(distanceKm),
-                            small(heartRate, 30, 250),
-                            decimal(elevation, 0, 30000),
+                            kilometresAsMetres(within(distanceKm, TextLimits.RESULT_DISTANCE_KM)),
+                            small(within(heartRate, TextLimits.RESULT_HEART_RATE), 30, 250),
+                            decimal(within(elevation, TextLimits.RESULT_ELEVATION), 0, 30000),
                             note == null || note.isBlank() ? null : trimmed(note));
                     results.save(result);
                     // Il coach legge lo storico: una gara appena registrata cambia quello che ha da
@@ -107,7 +109,18 @@ public class AthleteResultService {
 
     private static String trimmed(String note) {
         String clean = note.trim();
-        return clean.length() <= 1000 ? clean : clean.substring(0, 1000);
+        return clean.length() <= TextLimits.RESULT_NOTE
+                ? clean : clean.substring(0, TextLimits.RESULT_NOTE);
+    }
+
+    /**
+     * Il numero scritto, o null se e' piu' lungo di quanto la pagina lascia scrivere: vale come un
+     * numero che non si legge, cioe' il campo resta vuoto. Chiesto prima di costruire il numero,
+     * perche' dopo e' tardi: {@code kilometresAsMetres} fa {@code setScale} anche su un valore che il
+     * controllo d'intervallo ha lasciato passare, e su {@code 1e-9999999} ci mette secondi.
+     */
+    private static String within(String typed, int most) {
+        return TextLimits.fits(typed, most) ? typed : null;
     }
 
     /**

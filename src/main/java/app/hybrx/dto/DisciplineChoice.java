@@ -127,7 +127,9 @@ public class DisciplineChoice {
      * a meta' non puo' rifiutare una schermata che l'atleta ha per il resto compilato.
      */
     static Integer paceInSeconds(String typed) {
-        if (typed == null || typed.isBlank()) {
+        // Piu' lungo di quanto la pagina lascia scrivere vale come illeggibile (TextLimits).
+        if (typed == null || typed.isBlank()
+                || !TextLimits.fits(typed, TextLimits.DISCIPLINE_NUMBER)) {
             return null;
         }
         java.util.regex.Matcher written =
@@ -143,7 +145,10 @@ public class DisciplineChoice {
     }
 
     private static BigDecimal decimal(String typed, int most) {
-        if (typed == null || typed.isBlank()) {
+        // Prima del numero: setScale qui sotto, su un «1e-99999999» che il confronto lascia passare,
+        // lavora per secondi. Piu' lungo di quanto la pagina lascia scrivere vale come illeggibile.
+        if (typed == null || typed.isBlank()
+                || !TextLimits.fits(typed, TextLimits.DISCIPLINE_NUMBER)) {
             return null;
         }
         try {

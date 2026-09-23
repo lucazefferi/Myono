@@ -157,7 +157,7 @@
             <!--/* Come la chiama l'atleta. Obbligatorio: senza, la riga direbbe "GARA" e basta, e fra
                  un mese non si saprebbe quale. */-->
             <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
-            <input id="event-title" name="title" type="text" maxlength="120" required
+            <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
                    autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
 
             <!--/*
@@ -193,7 +193,7 @@
             </div>
 
             <label for="event-note" th:text="#{event.field.note}">Anything to add? Optional.</label>
-            <textarea id="event-note" name="note" rows="2" maxlength="300"></textarea>
+            <textarea id="event-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"></textarea>
         </form>
         </div>
 
@@ -288,12 +288,12 @@
 
                         <label th:for="'edit-title-' + ${event.id()}"
                                th:text="#{event.field.title}">What do you call it</label>
-                        <input name="title" type="text" maxlength="120" required autocomplete="off"
+                        <input name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required autocomplete="off"
                                th:id="'edit-title-' + ${event.id()}" th:value="${event.title()}">
 
                         <label th:for="'edit-note-' + ${event.id()}"
                                th:text="#{event.field.note}">Anything to add?</label>
-                        <textarea name="note" rows="2" maxlength="300"
+                        <textarea name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"
                                   th:id="'edit-note-' + ${event.id()}"
                                   th:text="${event.note()}"></textarea>
 
@@ -403,25 +403,29 @@
     </div>
 
     <label th:for="'res-km-' + ${event.id()}" th:text="#{result.field.distance}">Distance</label>
-    <input type="text" name="distanceKm" maxlength="7" inputmode="decimal"
+    <input type="text" name="distanceKm" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
            th:id="'res-km-' + ${event.id()}"
            th:value="${result != null} ? ${result.distanceAsWritten()} : null">
 
     <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
-    <input type="text" name="heartRate" maxlength="3" inputmode="numeric"
+    <input type="text" name="heartRate" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
            th:id="'res-hr-' + ${event.id()}"
            th:value="${result != null} ? ${result.averageHeartRate()} : null">
 
     <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. */-->
     <th:block th:if="${event.sport() == null or event.sport().isDistanceBased()}">
         <label th:for="'res-up-' + ${event.id()}" th:text="#{result.field.elevation}">Climb</label>
-        <input type="text" name="elevation" maxlength="6" inputmode="numeric"
+        <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="numeric"
                th:id="'res-up-' + ${event.id()}"
                th:value="${result != null} ? ${result.elevationAsWritten()} : null">
     </th:block>
 
-    <div th:replace="~{fragments/your-take :: take(
-            'note', ${result != null} ? ${result.note()} : null, 1000,
-            'res-note-' + ${event.id()})}">Your take.</div>
+    <!--/* Il tetto da TextLimits, passato con un th:with: negli argomenti di un frammento Thymeleaf
+         3.1 non lascia usare T(...). */-->
+    <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).RESULT_NOTE}">
+        <div th:replace="~{fragments/your-take :: take(
+                'note', ${result != null} ? ${result.note()} : null, ${takeMost},
+                'res-note-' + ${event.id()})}">Your take.</div>
+    </th:block>
 </th:block>
 

@@ -88,14 +88,14 @@
                             <label th:for="'km-' + ${entry.id()}"
                                    th:text="#{planned.field.distance}">Kilometres</label>
                             <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
-                                   inputmode="decimal" maxlength="6"
+                                   inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
                                    th:value="${entry.distanceLabel(#locale)}">
                         </span>
                         <span class="planned-field">
                             <label th:for="'min-' + ${entry.id()}"
                                    th:text="#{planned.field.duration}">Minutes</label>
                             <input type="text" th:id="'min-' + ${entry.id()}" name="durationMin"
-                                   inputmode="numeric" maxlength="3"
+                                   inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN}"
                                    th:value="${entry.durationMin()}">
                         </span>
                     </div>
@@ -113,7 +113,7 @@
                         <label th:for="'note-' + ${entry.id()}"
                                th:text="#{planned.field.note}">Note</label>
                         <input type="text" th:id="'note-' + ${entry.id()}" name="note"
-                               maxlength="300" th:value="${entry.note()}">
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}" th:value="${entry.note()}">
                     </span>
                     <button class="btn btn-primary" type="submit"
                             th:text="#{planned.save}">Save</button>

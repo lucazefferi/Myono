@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.TextLimits;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +63,7 @@ public class MealEstimateService {
     public static final int MAX_PHOTOS = 4;
 
     /** As long as the chat accepts, so one field cannot be used to smuggle a prompt. */
-    public static final int MAX_TEXT_LENGTH = 300;
+    public static final int MAX_TEXT_LENGTH = TextLimits.MEAL_TEXT;
 
     /**
      * Ceilings on what the reply may claim, and on what a correction may set.

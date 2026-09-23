@@ -1,5 +1,7 @@
 package app.hybrx.security;
 
+import app.hybrx.dto.TextLimits;
+
 
 
 import app.hybrx.dto.AuthenticationView;
@@ -33,6 +35,12 @@ public class DatabaseUserDetailsService implements UserDetailsService, UserDetai
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        // Piu' lungo di quanto la pagina di accesso lascia scrivere non e' un indirizzo che esista:
+        // users.email e' VARCHAR(320), lo stesso TextLimits.EMAIL. Rifiutato come ogni indirizzo
+        // sconosciuto, senza andare fino al database.
+        if (email == null || email.length() > TextLimits.EMAIL) {
+            throw new UsernameNotFoundException("No account for the given email");
+        }
         AuthenticationView account = users.findForAuthentication(email)
                 .orElseThrow(() -> new UsernameNotFoundException("No account for the given email"));
 

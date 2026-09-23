@@ -75,7 +75,7 @@
               che scorre, cioe' esattamente il campo di prima - il peggio che puo' succedere e' ieri.
             */-->
             <textarea name="message" id="chat-input" rows="1"
-                      maxlength="2000" autocomplete="off"
+                      th:maxlength="${T(app.hybrx.dto.TextLimits).CHAT_QUESTION}" autocomplete="off"
                       th:text="${ask}" th:placeholder="#{chat.placeholder}"></textarea>
 
             <!--

@@ -57,7 +57,7 @@
                 <form th:action="@{'/memory/' + ${entry.id()}}" method="post"
                       th:hx-post="@{'/memory/' + ${entry.id()}}"
                       hx-target="#memory-list" hx-swap="outerHTML">
-                    <textarea name="content" rows="3" maxlength="500" required
+                    <textarea name="content" rows="3" th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}" required
                               th:text="${entry.content()}"></textarea>
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{memory.save}">Save</button>
@@ -104,7 +104,7 @@
           athlete would have typed, so it belongs in the box they were already going to press the
           button under - not in a second form that saves without being read.
         */-->
-        <textarea id="memory-content" name="content" rows="2" maxlength="500" required
+        <textarea id="memory-content" name="content" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}" required
                   th:text="${photoReading != null} ? ${photoReading.note()} : null"
                   th:attr="placeholder=#{memory.add.placeholder}"></textarea>
         <button class="btn btn-primary" type="submit" th:text="#{memory.add.submit}">Remember this</button>

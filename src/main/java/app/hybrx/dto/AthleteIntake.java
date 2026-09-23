@@ -34,7 +34,7 @@ public record AthleteIntake(
         String intent, String limitations, String dietConditions, boolean noDietConditions) {
 
     /** Longest answer accepted. Long enough for a real history, short enough to bound the prompt. */
-    public static final int MAX_LENGTH = 600;
+    public static final int MAX_LENGTH = TextLimits.INTAKE_TEXT;
 
     /** Nothing declared and nothing waved away: the state a brand-new account is in. */
     public static AthleteIntake empty() {

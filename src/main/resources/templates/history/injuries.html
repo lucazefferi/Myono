@@ -168,14 +168,14 @@
                 </p>
 
                 <label for="inj-name" th:text="#{injuries.field.name}">What</label>
-                <input id="inj-name" name="name" type="text" maxlength="120" required
+                <input id="inj-name" name="name" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NAME}" required
                        autocomplete="off" th:attr="placeholder=#{injuries.field.name.hint}">
 
                 <label for="inj-day" th:text="#{injuries.field.startedOn}">Since when</label>
                 <input id="inj-day" name="startedOn" type="date" required>
 
                 <label for="inj-note" th:text="#{injuries.field.note}">Anything to add?</label>
-                <textarea id="inj-note" name="note" rows="2" maxlength="1000"></textarea>
+                <textarea id="inj-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).INJURY_NOTE}"></textarea>
             </div>
 
             <div class="checkin-save-row">

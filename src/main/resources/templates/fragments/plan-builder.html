@@ -383,7 +383,7 @@
                 <label class="plan-edit-field plan-edit-field-name">
                     <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
                     <input class="plan-name-input" type="text" id="plan-name" name="name"
-                           maxlength="120" required form="plan-save" th:value="${plan.name()}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required form="plan-save" th:value="${plan.name()}"
                            th:attr="aria-label=#{plan.field.name}">
                 </label>
 
@@ -515,7 +515,7 @@
                     </button>
                 </form>
             </div>
-            <textarea class="plan-exercise-title" rows="1" maxlength="120" required
+            <textarea class="plan-exercise-title" rows="1" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" required
                       form="plan-save" data-plan-field="exercise-name" data-plan-autogrow
                       th:name="'exercises[' + ${ex.index} + '].name'"
                       th:text="${exercise.name()}"
@@ -534,7 +534,7 @@
             */-->
             <label class="plan-edit-field plan-edit-field-notes">
                 <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
-                <textarea maxlength="300" rows="3" form="plan-save"
+                <textarea th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTES}" rows="3" form="plan-save"
                           data-plan-field="exercise-notes"
                           th:name="'exercises[' + ${ex.index} + '].notes'"
                           th:text="${exercise.notes()}"
@@ -836,7 +836,7 @@
            th:attr="name=${row} != null ? ${row} + '.id' : null"
            th:value="${set?.id()}">
     <label class="set-field">
-        <input type="text" maxlength="20" inputmode="numeric" form="plan-save"
+        <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" inputmode="numeric" form="plan-save"
                data-plan-field="set-reps"
                th:attr="name=${row} != null ? ${row} + '.reps' : null,
                         aria-label=#{plan.field.reps}"

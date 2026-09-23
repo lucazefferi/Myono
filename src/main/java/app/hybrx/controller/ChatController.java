@@ -1,5 +1,7 @@
 package app.hybrx.controller;
 
+import app.hybrx.dto.TextLimits;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -69,8 +71,6 @@ public class ChatController {
         this.actionTurns = actionTurns;
     }
 
-    /** As long as a question this page would accept, so a link cannot smuggle in more. */
-    private static final int MAX_PREFILLED_QUESTION = 2000;
 
     /**
      * The chat, on its own screen.
@@ -87,7 +87,8 @@ public class ChatController {
         CurrentUser user = currentUserProvider.get();
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
         model.addAttribute("ask", ask == null ? null
-                : ask.strip().substring(0, Math.min(ask.strip().length(), MAX_PREFILLED_QUESTION)));
+                // As long as a question the chat box accepts, so a link cannot smuggle in more.
+                : TextLimits.clip(ask, TextLimits.CHAT_QUESTION));
         return renderThread(model, user.id(), latest);
     }
 
@@ -122,8 +123,9 @@ public class ChatController {
             // An empty send is a slip, not a request. Open the chat and charge nothing for it.
             return "redirect:/chat";
         }
-        if (question.length() > MAX_PREFILLED_QUESTION) {
-            question = question.substring(0, MAX_PREFILLED_QUESTION);
+        // Quanto lascia scrivere la casella da cui arriva, sotto a un riquadro o dentro alla seduta.
+        if (question.length() > TextLimits.QUICK_QUESTION) {
+            question = question.substring(0, TextLimits.QUICK_QUESTION);
         }
 
         // Nothing is asked here any more, and that is the whole change.

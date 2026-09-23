@@ -49,7 +49,7 @@
                     <span th:text="#{field.displayName}">Display name</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <input type="text" id="displayName" th:field="*{displayName}" required>
+                <input th:maxlength="${T(app.hybrx.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" required>
                 <div class="field-error" th:if="${#fields.hasErrors('displayName')}"
                      th:errors="*{displayName}"></div>
 

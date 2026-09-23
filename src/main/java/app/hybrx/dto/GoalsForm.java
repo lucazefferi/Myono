@@ -156,7 +156,7 @@ public class GoalsForm {
     }
 
     /** Matches {@code user_goals.detail_text}. */
-    public static final int MAX_DETAIL_LENGTH = 300;
+    public static final int MAX_DETAIL_LENGTH = TextLimits.GOAL_DETAIL;
 
     /**
      * The same form with every goal in the vocabulary present, keeping what was ticked.
