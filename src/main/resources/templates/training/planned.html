@@ -629,8 +629,10 @@
                               th:text="${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">giovedì 17/09</span>
                         <span class="agenda-sport"
                               th:text="#{'sport.' + ${booked.sportSuffix()}}">Run</span>
-                        <span class="agenda-detail" th:if="${booked.hasDistance()}"
+                        <span class="agenda-detail" th:if="${booked.hasDistance() and !booked.hasSplit()}"
                               th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
+                        <span class="agenda-detail" th:if="${booked.hasSplit()}"
+                              th:text="#{planned.km.total(${booked.distanceLabel(#locale)})}">8 km in total</span>
                         <span class="agenda-detail" th:if="${booked.hasDuration()}"
                               th:text="#{planned.minutes(${booked.durationMin()})}">45 min</span>
                         <span class="agenda-detail" th:if="${booked.hasTime()}"
@@ -923,16 +925,22 @@
                 <div class="planned-what">
                     <span class="planned-sport"
                           th:text="#{'sport.' + ${entry.sportSuffix()}}">Running</span>
-                    <span class="planned-figure" th:if="${entry.hasDistance()}"
+                    <span class="planned-figure" th:if="${entry.hasDistance() and !entry.hasSplit()}"
                           th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
+                    <span class="planned-figure" th:if="${entry.hasSplit()}"
+                          th:text="#{planned.km.total(${entry.distanceLabel(#locale)})}">8 km in total</span>
                     <span class="planned-figure" th:if="${entry.hasDuration()}"
                           th:text="#{planned.minutes(${entry.durationMin()})}">60 min</span>
                     <span class="planned-plan" th:if="${entry.hasPlan()}"
                           th:text="${entry.planName()}">Push Day</span>
                 </div>
 
+                <p class="muted planned-note" th:if="${entry.hasSplit()}"
+                   th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</p>
                 <p class="muted planned-note" th:if="${entry.hasNote()}"
                    th:text="${entry.note()}">Trail shoes.</p>
+                <p class="muted planned-note" th:if="${entry.hasSplit()}"
+                   th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</p>
 
                 <!--/*
                   What became of it. Done is set by the application when a matching workout lands, so

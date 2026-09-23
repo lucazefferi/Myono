@@ -139,6 +139,71 @@ public record PlannedSessionView(
         return isOpen() && today != null && plannedOn.isBefore(today);
     }
 
+    // ---------- una seduta di ripetute: il totale, e di cosa ----------
+
+    /**
+     * Le ripetute scritte nella nota: {@code 4×1.000 m}, {@code 5×1,000 m}, {@code 8×400 m}.
+     *
+     * <p>La nota la scrive il programma con {@code programme.detail.reps}, i metri formattati nella
+     * lingua dell'atleta - quindi il separatore delle migliaia può essere un punto o una virgola.
+     * Una nota scritta a mano che dice la stessa cosa si legge allo stesso modo, ed è giusto: dice
+     * la stessa cosa.
+     */
+    private static final java.util.regex.Pattern REPS = java.util.regex.Pattern.compile(
+            "(\\d{1,2})\\s*[×xX]\\s*(\\d{1,2}[.,]\\d{3}|\\d{2,4})\\s*m(?![A-Za-z])");
+
+    /**
+     * Se i chilometri di questa seduta sono un totale con dentro delle ripetute.
+     *
+     * <p>Riportato così: <i>«Continua a parlare di 8 km di corsa oggi ma in realtà ho previsto 4 km
+     * di ripetute»</i>. Il programma scrive una seduta di ripetute come {@code 4 + ripetute} km
+     * ({@code ProgrammeWriter.Intervals.totalKm}): 4×1000 è una seduta da 8, con riscaldamento e
+     * defaticamento dentro. Il totale è giusto e resta - è quello che conta nel chilometraggio della
+     * settimana - ma nessuno lo diceva: la tessera scriveva «Corsa 8 km» sopra «4×1.000 m», e il
+     * coach ne ha fatto «ripetute di 8 km».
+     *
+     * <p>Calcolato in lettura e non scritto nella riga, perché le sedute già in agenda devono dirlo
+     * anche loro. Solo per la corsa, e solo quando dopo le ripetute resta qualcosa: 4×1000 su una
+     * seduta da 4 km sono già tutta la seduta, e dividerla vorrebbe dire inventare un riscaldamento.
+     */
+    public boolean hasSplit() {
+        BigDecimal work = intervalKm();
+        return work != null && distanceKm.compareTo(work) > 0;
+    }
+
+    /** I chilometri delle ripetute soltanto: «4» in una seduta da 8 con 4×1000. */
+    public String intervalKmLabel(Locale locale) {
+        return hasSplit() ? format(intervalKm(), locale) : "";
+    }
+
+    /**
+     * Il riscaldamento, che è anche il defaticamento: il resto diviso a metà.
+     *
+     * <p>A metà perché il programma non dice altro - scrive un totale - e metà prima e metà dopo è
+     * come si corre una seduta di ripetute. Un numero solo per tutti e due, così la tessera e il
+     * prompt non possono dire due metà diverse.
+     */
+    public String warmUpKmLabel(Locale locale) {
+        if (!hasSplit()) {
+            return "";
+        }
+        return format(distanceKm.subtract(intervalKm())
+                .divide(BigDecimal.valueOf(2), 1, java.math.RoundingMode.HALF_UP), locale);
+    }
+
+    private BigDecimal intervalKm() {
+        if (sport != SportType.RUNNING || distanceKm == null || note == null) {
+            return null;
+        }
+        java.util.regex.Matcher reps = REPS.matcher(note);
+        if (!reps.find()) {
+            return null;
+        }
+        int times = Integer.parseInt(reps.group(1));
+        int metres = Integer.parseInt(reps.group(2).replace(".", "").replace(",", ""));
+        return BigDecimal.valueOf((long) times * metres).movePointLeft(3);
+    }
+
     // ---------- what actually happened ----------
 
     /**

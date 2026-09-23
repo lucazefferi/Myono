@@ -285,8 +285,10 @@
                 <th:block th:each="booked : ${plan.sessions()}">
                     <span class="next-planned-what">
                         <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
-                        <span th:if="${booked.hasDistance()}"
+                        <span th:if="${booked.hasDistance() and !booked.hasSplit()}"
                               th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
+                        <span th:if="${booked.hasSplit()}"
+                              th:text="#{planned.km.total(${booked.distanceLabel(#locale)})}">8 km in total</span>
                         <span th:if="${booked.hasDuration()}"
                               th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
                         <span th:if="${booked.hasPlan()}"
@@ -294,8 +296,16 @@
                         <span class="muted" th:if="${booked.hasTime()}"
                               th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
                     </span>
+                    <!--/* "Continua a parlare di 8 km di corsa oggi ma in realta' ho previsto 4 km di
+                         ripetute": gli 8 sono il totale, e il totale si dice di cosa e' fatto - nel
+                         verso in cui si corre, una riga per pezzo, perche' su una riga sola a 360 di
+                         larghezza andava a capo. */-->
+                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
+                          th:text="#{planned.warmUp(${booked.warmUpKmLabel(#locale)})}">2 km warm-up</span>
                     <span class="next-planned-plan" th:if="${booked.hasNote()}"
                           th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
+                    <span class="next-planned-plan" th:if="${booked.hasSplit()}"
+                          th:text="#{planned.coolDown(${booked.warmUpKmLabel(#locale)})}">2 km cool-down</span>
                 </th:block>
 
                 <!--/* Un giorno senza niente lo dice, invece di aprire un riquadro vuoto: una colonna

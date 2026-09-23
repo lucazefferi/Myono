@@ -16497,3 +16497,34 @@ profondità da decidere a parte. E la lezione, che vale più del numero: **un fa
 un'impronta salvata è una colonna che si allunga** — adesso non più, ma è il motivo per cui la voce
 precedente è andata in produzione rotta con la suite verde.
 
+
+## 2026-09-23 (4) — Una seduta di ripetute dice che i suoi chilometri sono il totale
+
+**Cosa non andava.** Riportato con tre schermate: *«Continua a parlare di 8 km di corsa oggi ma in
+realtà ho previsto 4 km di ripetute»*. Il programma scrive una seduta di ripetute come `4 + ripetute`
+km (`ProgrammeWriter.Intervals.totalKm`): 4×1000 è una seduta da 8, con riscaldamento e defaticamento
+dentro. Il totale è giusto, ma nessuno lo diceva: la tessera scriveva «Corsa 8 km» sopra «Ripetute ·
+4×1.000 m», e il coach, con le stesse due righe nel prompt, ha scritto *«ripetute di 8 km»*.
+
+**Cosa fa adesso** (scelto fra tre: il totale resta, ma detto). `PlannedSessionView.hasSplit` legge le
+ripetute dalla nota (`4×1.000 m`, `5×1,000 m`, `8×400 m`) e, per una corsa in cui dopo le ripetute
+resta qualcosa, divide il resto a metà fra riscaldamento e defaticamento. La tessera della home e
+l'agenda scrivono «8 km in tutto» e poi, nel verso in cui si corre, «2 km di riscaldamento», le
+ripetute, «2 km di defaticamento» — una riga per pezzo, perché su una riga sola a 360 di larghezza
+andava a capo. La riga della seduta nel prompt dei consigli dice `8 km IN TOTAL: 2 km warm-up, then 4
+km of intervals, then 2 km cool-down` e vieta «8 km of intervals». Il totale resta quello che conta
+nel chilometraggio della settimana.
+
+**Calcolato in lettura, non scritto nella riga**, perché le sedute già in agenda devono dirlo anche
+loro, e perché una colonna in più andava riempita con una migrazione per ogni programma aperto.
+
+**Deliberatamente non fatto.** Il riscaldamento a metà è una lettura: il programma scrive un totale e
+basta, e metà prima e metà dopo è come si corre una seduta di ripetute. Se un giorno il generatore
+scriverà due numeri diversi, la vista dovrà leggere quelli. La conferma dello spostamento in chat
+(«Spostare Corsa 8 km da mercoledì a giovedì») resta sul totale. E il consiglio già scritto oggi non
+si riscrive per questo: il testo di quella riga non è nell'impronta del prompt, quindi la frase
+corretta arriva alla prossima riscrittura (al più tardi al cambio di fascia del giorno).
+
+**Come si tiene.** `AnIntervalSessionSaysItsTotalTest`: la divisione nelle due lingue e con i 400, i
+casi che non si dividono (fondo lento, ripetute che sono già tutta la seduta, palestra), e la riga
+del prompt eseguita. Vista fallire sul codice di prima.

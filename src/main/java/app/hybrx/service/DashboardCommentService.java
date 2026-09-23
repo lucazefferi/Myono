@@ -2343,6 +2343,21 @@ public class DashboardCommentService {
         text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
         if (session.hasDistance()) {
             text.append(", ").append(session.distanceLabel(Locale.ROOT)).append(" km");
+            // Il totale di una seduta di ripetute, detto per quello che e'. Riportato: "continua a
+            // parlare di 8 km di corsa oggi ma in realta' ho previsto 4 km di ripetute" - il coach
+            // aveva "8 km" su questa riga e "4×1.000 m" nella nota, e ha scritto "ripetute di 8 km".
+            // I pezzi li calcola la vista, non il modello: e' una sottrazione, e qui le sottrazioni
+            // non si chiedono (vedi AthleteMoment).
+            if (session.hasSplit()) {
+                String total = session.distanceLabel(Locale.ROOT);
+                String warmUp = session.warmUpKmLabel(Locale.ROOT);
+                text.append(" IN TOTAL for the whole session: ").append(warmUp)
+                        .append(" km warm-up, then ").append(session.intervalKmLabel(Locale.ROOT))
+                        .append(" km of intervals, then ").append(warmUp).append(" km cool-down.")
+                        .append(" Say it that way - never \"").append(total)
+                        .append(" km of intervals\", and never just \"a ").append(total)
+                        .append(" km run\" as if it were steady");
+            }
         }
         if (session.hasDuration()) {
             text.append(", ").append(session.durationMin()).append(" min");
