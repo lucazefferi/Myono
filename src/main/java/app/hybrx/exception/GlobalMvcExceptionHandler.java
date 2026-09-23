@@ -8,8 +8,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -86,6 +89,27 @@ public class GlobalMvcExceptionHandler {
         log.info("Upload rejected: larger than the configured multipart limit");
         ModelAndView mav = new ModelAndView("error/404");
         mav.setStatus(HttpStatus.PAYLOAD_TOO_LARGE);
+        return mav;
+    }
+
+    /**
+     * A form or a request the browser sent malformed: a required parameter missing, a body that
+     * cannot be read, a content type no handler takes.
+     *
+     * <p>Scan S-016: the same shape as {@link #handleClientError}, one step further in. These were
+     * 500s with an ERROR and a stack trace, which anybody could produce by posting nonsense. The
+     * status says whose mistake it is; the page is the one that already says "not here".
+     */
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            ServletRequestBindingException.class,
+            HttpMediaTypeNotSupportedException.class})
+    public ModelAndView handleBadRequest(Exception ex) {
+        log.info("Unreadable request: {}", ex.getClass().getSimpleName());
+        ModelAndView mav = new ModelAndView("error/404");
+        mav.setStatus(ex instanceof HttpMediaTypeNotSupportedException
+                ? HttpStatus.UNSUPPORTED_MEDIA_TYPE
+                : HttpStatus.BAD_REQUEST);
         return mav;
     }
 

@@ -368,7 +368,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-016 — Gli errori del client diventano 500 con una traccia ERROR, anche sul webhook pubblico
-**BASSO · VERIFICATO (MockMvc sul controller e sui gestori veri; codice riletto) · APERTO**
+**BASSO · VERIFICATO (MockMvc sul controller e sui gestori veri; codice riletto) · CORRETTO (400 per JSON illeggibile e parametri mancanti, 415 per il formato, in tutti e due i gestori, con una riga info. `AClientMistakeIsNotOurErrorTest` sulla catena vera di Spring MVC, vista fallire (tre 500))**
 
 - **Dove**: `GlobalApiExceptionHandler.java:53` e `GlobalMvcExceptionHandler.java:93` prendono
   `Exception.class`: JSON malformato, `Content-Type` sbagliato, parametro mancante → 500 e
@@ -380,7 +380,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-017 — `from` con `{x}` su `/appearance` dà 500
-**BASSO · VERIFICATO (codice riletto) · APERTO**
+**BASSO · VERIFICATO (codice riletto) · CORRETTO (`safeReturnPath` rifiuta le graffe e torna alla home. `ABraceInTheReturnPathIsNotAnErrorTest`, vista fallire)**
 
 - **Dove**: `AppearanceController.java:55`: `"redirect:" + safeReturnPath(from)`, e `safeReturnPath`
   (`:70-81`) accetta le graffe; `RedirectView` le prende per variabili del modello e lancia
@@ -389,7 +389,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-018 — Gli accessi falliti non lasciano traccia
-**BASSO · VERIFICATO (ricerca nel codice) · APERTO**
+**BASSO · VERIFICATO (ricerca nel codice) · CORRETTO (`FailedLoginHandler`: una riga SECURITY con IP e pseudonimo salato a ogni accesso fallito, mai email o password. `AFailedLoginLeavesALineTest` legge la riga dal logger, vista fallire)**
 
 - **Dove**: `SecurityConfig.java:240-243`: il gestore del fallimento reindirizza e basta; il log
   SECURITY registra solo quando scatta il limitatore. Un tentativo lento di indovinare la password
@@ -936,7 +936,7 @@ raggruppano.
   si richiede a ogni visita fino al tetto dei consigli: la forma di S-001 in piccolo. PLAUSIBILE.
 
 ### S-055 — Il limitatore in memoria: una cache sola da 100.000 chiavi per tutti i limiti
-**BASSO · VERIFICATO (banco del subagente) · APERTO**
+**BASSO · VERIFICATO (banco del subagente) · CORRETTO (i limiti di un'ora o più in una cache loro, che la piena di chiavi al minuto non tocca. `AnHourlyLimitIsNotWashedOutTest`, vista fallire sulla cache unica)**
 
 - **Dove**: `RateLimiter.java:25-28`. Il login crea la chiave per email anche quando la richiesta è
   già rifiutata (l'`&` di `LoginThrottleFilter.java:76-77`).

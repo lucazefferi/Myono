@@ -30,8 +30,6 @@ class AccountStatusTest {
     private static final Path MIGRATION =
             Path.of("src/main/resources/db/migration/V70__account_status.sql");
     private static final Path ACCOUNT = Path.of("src/main/java/app/hybrx/model/UserAccount.java");
-    private static final Path SECURITY =
-            Path.of("src/main/java/app/hybrx/config/SecurityConfig.java");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -127,7 +125,9 @@ class AccountStatusTest {
     @Test
     @DisplayName("l'accesso di un account in attesa ha un messaggio suo")
     void aPendingSignInSaysSo() throws IOException {
-        assertThat(read(SECURITY))
+        // Il gestore del fallimento e' una classe sua dal 23/09 (S-018); la stessa garanzia e'
+        // provata dal vivo in AFailedLoginLeavesALineTest.thePendingMessageNeedsThePassword.
+        assertThat(read(Path.of("src/main/java/app/hybrx/security/FailedLoginHandler.java")))
                 .contains("failure instanceof DisabledException")
                 .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
                 .contains("\"/login?pending\"");

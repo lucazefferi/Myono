@@ -61,7 +61,7 @@ public class AppearanceController {
      * <p>{@code from} arrives in the request, and a redirect target taken from a request is an
      * open-redirect waiting to happen: {@code //evil.example} is a protocol-relative URL that most
      * browsers follow off-site, and {@code https://evil.example} obviously does. So this accepts only
-     * a path on this application — one leading slash, no scheme, no host, no control characters — and
+     * a path on this application — one leading slash, no scheme, no host, no braces, no control characters — and
      * sends anything else to the dashboard.
      *
      * <p>The alternative, reading the {@code Referer} header, has the same problem with the same fix
@@ -76,6 +76,9 @@ public class AppearanceController {
                 && !path.startsWith("//")
                 && !path.contains("\\")
                 && !path.contains(":")
+                // Graffe: RedirectView le legge come variabili del modello e lancia su quella che
+                // non trova, cioe' un 500 (scan S-017). Nessun percorso di questa applicazione le ha.
+                && !path.contains("{") && !path.contains("}")
                 && path.chars().noneMatch(Character::isISOControl);
         return local ? path : "/dashboard";
     }

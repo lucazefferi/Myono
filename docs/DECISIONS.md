@@ -17104,3 +17104,26 @@ Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` 
   il ripristino provato prima, è in `DEPLOYMENT.md` §6.1. Per strada: la base delle IT diceva di
   girare sulla «stessa immagine della produzione», ed è falso - stessa versione di PostgreSQL,
   TimescaleDB più nuovo.
+
+**Voci basse, lotto C: errori, accessi, limitatore (23/09).**
+
+- **S-016.** I due gestori globali prendevano `Exception`: JSON illeggibile, `Content-Type` sbagliato,
+  un parametro obbligatorio mancante erano un 500 con una traccia ERROR, anche sul webhook pubblico di
+  Strava. Ora 400 (415 per il formato), con una riga info che dice il tipo e niente del contenuto: chi
+  manda spazzatura non riempie più i log né alza il tasso di 5xx. Provato con la catena vera di Spring
+  MVC e i gestori veri, non chiamando un metodo.
+- **S-017.** Un `from` con le graffe su `/appearance` era un 500: `RedirectView` le legge come
+  variabili del modello. Il percorso di ritorno rifiuta le graffe e torna alla home, come ogni altro
+  percorso che non si può seguire.
+- **S-018.** Un accesso fallito scrive una riga `SECURITY` con l'IP e lo pseudonimo salato
+  dell'indirizzo, mai l'indirizzo né la password; prima parlava solo il limitatore, e chi provava
+  lentamente, sotto il limite, non lasciava niente. Il gestore del fallimento è diventato una classe
+  (`FailedLoginHandler`) perché la riga si prova leggendola dal logger, non cercando la stringa nel
+  sorgente. Il reindirizzamento non cambia.
+- **S-055.** Il limitatore teneva tutti i limiti in una cache sola da 100.000 chiavi; una piena di
+  accessi rifiutati, ognuno con un'email nuova, cacciava un secchio orario già esaurito, che tornava
+  pieno. Ora i limiti di un'ora o più hanno una cache loro. Il costo: nel caso peggiore la memoria del
+  limitatore raddoppia (le due cache hanno lo stesso tetto), ma quella lenta si riempie solo di chiavi
+  per atleta e per IP di registrazione. *Non fatto:* i limiti orari nel database come
+  `HealthRateLimiter` - più solidi, e un giro sul database a ogni foto per un difetto che ora non si
+  riproduce più.

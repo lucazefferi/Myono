@@ -9,8 +9,11 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -48,6 +51,28 @@ public class GlobalApiExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
         return problem(HttpStatus.FORBIDDEN, "Forbidden", "Access denied.");
+    }
+
+    /**
+     * The request itself was unreadable: a body that is not JSON, a parameter that is missing.
+     *
+     * <p>Scan S-016. These fell to the handler below and came out as 500 with an ERROR and a stack
+     * trace - on the public Strava webhook too - so anybody could fill the log and raise the 5xx
+     * rate, which is the number that says whether the application is well. The sender's mistake,
+     * reported as one: 400, logged at info with the kind and nothing from the body.
+     */
+    @ExceptionHandler({HttpMessageNotReadableException.class, ServletRequestBindingException.class})
+    public ProblemDetail handleUnreadable(Exception ex) {
+        log.info("Unreadable API request: {}", ex.getClass().getSimpleName());
+        return problem(HttpStatus.BAD_REQUEST, "Bad Request", "The request could not be read.");
+    }
+
+    /** A body in a format the endpoint does not read. The same reasoning, and its own status. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ProblemDetail handleMediaType(HttpMediaTypeNotSupportedException ex) {
+        log.info("Unsupported content type on an API request");
+        return problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported Media Type",
+                "The request format is not supported.");
     }
 
     @ExceptionHandler(Exception.class)

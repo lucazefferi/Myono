@@ -7,14 +7,12 @@ import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
 import app.hybrx.security.LoginThrottleFilter;
 
 import java.util.Map;
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import java.time.Duration;
 import javax.sql.DataSource;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
@@ -22,7 +20,6 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -178,7 +175,8 @@ public class SecurityConfig {
             PersistentTokenBasedRememberMeServices rememberMeServices,
             UserDetailsService users,
             PasswordEncoder passwords,
-            SessionRegistry sessionRegistry)
+            SessionRegistry sessionRegistry,
+            app.hybrx.util.ClientIpResolver clientIp)
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
@@ -244,16 +242,10 @@ public class SecurityConfig {
                         // The handler applies the athlete's saved UI language, then forwards to the
                         // originally requested page (or the dashboard).
                         .successHandler(successHandler)
-                        /*
-                          Spring checks disabled before checking the password. DisabledException
-                          alone therefore reveals that an address exists even when the supplied
-                          password is wrong. Re-check just that branch: the pending explanation is
-                          useful only to somebody who already proved they know the credential.
-                        */
-                        .failureHandler((request, response, exception) -> response.sendRedirect(
-                                disabledPasswordMatches(request, exception, users, passwords)
-                                        ? request.getContextPath() + "/login?pending"
-                                        : request.getContextPath() + "/login?error"))
+                        // Where a failed sign-in goes, and the SECURITY line it leaves (S-018);
+                        // the pending message only for a password that matches. FailedLoginHandler.
+                        .failureHandler(new app.hybrx.security.FailedLoginHandler(
+                                clientIp, users, passwords))
                         .permitAll())
                 /*
                   "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
@@ -333,21 +325,6 @@ public class SecurityConfig {
                 // Throttle runs before authentication so brute-force attempts never reach BCrypt.
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
-    }
-
-    /** Fail closed and reveal pending state only after a real password comparison. */
-    private static boolean disabledPasswordMatches(HttpServletRequest request, Exception failure,
-            UserDetailsService users, PasswordEncoder passwords) {
-        if (!(failure instanceof DisabledException)) return false;
-        String username = request.getParameter("username");
-        String presented = request.getParameter("password");
-        if (username == null || presented == null) return false;
-        try {
-            return passwords.matches(presented, users.loadUserByUsername(username).getPassword());
-        } catch (RuntimeException ignored) {
-            // Authentication already failed; lookup/encoding trouble must not disclose a different result.
-            return false;
-        }
     }
 
     /**
