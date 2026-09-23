@@ -408,7 +408,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-020 — Catena di fornitura della CI e delle immagini
-**BASSO · VERIFICATO (lettura dei file) · IN PARTE — action di `ci.yml` fissate per commit; il job di build dell'app con sola lettura e `persist-credentials: false`, la pubblicazione in due job suoi, gli unici che scrivono; npm in `dependabot.yml`; `native-oauth.js` nel filtro dei percorsi. `native-projects.test.mjs` vista fallire sul workflow vecchio. **Manca il digest delle immagini del `Dockerfile`**: Docker Hub ha risposto 429 da qui, e un digest non letto sarebbe inventato**
+**BASSO · VERIFICATO (lettura dei file) · CORRETTO (action di `ci.yml` fissate per commit; il job di build dell'app con sola lettura e `persist-credentials: false`, la pubblicazione in due job suoi; npm in `dependabot.yml`; `native-oauth.js` nel filtro dei percorsi; e le due immagini del `Dockerfile` fissate per impronta `@sha256`, lette da due mirror indipendenti che danno la stessa. `native-projects.test.mjs` e `TheImagesArePinnedByDigestTest`, viste fallire)**Manca il digest delle immagini del `Dockerfile`**: Docker Hub ha risposto 429 da qui, e un digest non letto sarebbe inventato**
 
 - **Dove**: `ci.yml:33,40,55` fissa le action per etichetta (`@v4`), `mobile.yml` per SHA;
   `mobile.yml:31` dà `contents: write` a tutto il job, anche sulle pull request, mentre girano `npm` e

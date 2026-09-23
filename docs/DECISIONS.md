@@ -17221,3 +17221,13 @@ controllo sull'uscita che esiste per gli argomenti è costato un giro intero di 
 Se il modello sbaglia comunque, la frase finisce in una prova a mano in `AI-RING-FENCE.md`.
 
 Il comportamento del modello, tutto insieme e in italiano, è in `docs/MODEL-BEHAVIOUR.md`.
+
+**S-020, l'ultimo pezzo: le immagini di base per impronta (23/09).** Le due immagini del `Dockerfile`
+(Maven per la costruzione, il JRE per l'esecuzione) erano fissate per etichetta, e un'etichetta si può
+spostare su un contenuto diverso dopo che è stata controllata. Ora portano anche l'impronta
+`@sha256:…`: l'etichetta resta per chi legge, Docker scarica per impronta, e Dependabot (che segue già
+le immagini Docker) propone l'impronta nuova quando l'etichetta si sposta. Docker Hub da qui
+rispondeva «troppe richieste» (l'indirizzo d'uscita è condiviso), quindi le impronte sono state lette
+da due mirror indipendenti delle immagini ufficiali - Amazon ECR Public e il mirror di Google - che
+hanno dato la stessa impronta per tutte e due: non scritte a mano, lette due volte.
+`TheImagesArePinnedByDigestTest` rifiuta una riga `FROM` senza impronta.

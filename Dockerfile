@@ -4,8 +4,14 @@
 # sit in their own layers, so a code-only change pushes a few MB instead of the
 # whole fat jar.
 
+# Both base images are pinned by digest, not only by tag (scan S-020): a tag can be moved to other
+# content after it was reviewed, a digest cannot. The tag stays for whoever reads the line; Docker
+# pulls by the digest. Dependabot (docker ecosystem) proposes the next digest when the tag moves.
+# Read on 2026-09-23 from two independent mirrors of the official images (public.ecr.aws and
+# mirror.gcr.io), which gave the same digest - Docker Hub itself was rate-limiting.
+
 # ---------- build stage ----------
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21@sha256:c2a2c58516d160f43b50f12baa427ca86989e0bc942609e04aff61da5d9a7d74 AS build
 WORKDIR /app
 
 # Copy the POM first so the dependency layer is cached until the POM itself changes.
@@ -19,7 +25,7 @@ RUN mvn -q -B -C package -DskipTests \
     && java -Djarmode=layertools -jar target/*.jar extract
 
 # ---------- runtime stage ----------
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:21-jre-jammy@sha256:61d6c7b34d36aee3f45d043101259f97f3c6d428dc2a6f75513789983c5e254f
 
 # Non-root user: a compromised process should not own the filesystem.
 RUN useradd -r -u 1001 -m appuser
