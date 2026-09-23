@@ -65,6 +65,9 @@ Chiesto come «importantissimo» il 23/09.
   ibuprofene, Tachipirina, cortisone, un antidolorifico…) non arriva all'atleta. In chat al suo posto
   c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo chiedi al medico o al
   farmacista…»*.
+- **La foto di un referto con una terapia** si legge lo stesso: il coach dice che c'è una terapia
+  prescritta dal medico, da seguire come l'ha prescritta, senza nominare farmaco, dose o durata, e
+  commenta il resto (la diagnosi scritta, cosa cambia per l'allenamento).
 
 **Diagnosi — mai.**
 - Il modello non fa e non suggerisce diagnosi, e non nomina una patologia che l'atleta potrebbe avere.

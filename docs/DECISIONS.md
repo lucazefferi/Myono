@@ -17320,8 +17320,13 @@ rifiuto è scritto nel log e contato in `ai.output.withheld`, per superficie e m
 - **Una risposta trattenuta è stata pagata**, e conta come una chiamata. È il prezzo di decidere
   dopo: prima del modello si ferma solo quello che si riconosce dalla domanda.
 
-*Accettato:* la lettura della foto di un referto che nomina un farmaco viene trattenuta tutta. La
-regola dice niente farmaci, e leggere a voce una prescrizione è il caso più vicino a un consiglio.
+**Il referto con una terapia si legge, senza il nome del farmaco** (deciso subito dopo, *«fai la
+B»*). Con il solo controllo del server, la foto di un referto con scritto «ibuprofene 600 mg» perdeva
+tutto: il commento sulla tendinite e la nota da ricordare. Ora il prompt della lettura delle foto
+chiede di non nominare mai farmaci, dosi o durate, e di dire solo che c'è una terapia prescritta dal
+medico, da seguire come l'ha prescritta; il resto del referto si legge come prima. Il server resta la
+rete sotto: una lettura che nomina comunque un farmaco è trattenuta intera. Scartata la strada di
+cancellare dal testo solo il nome: «prendi [farmaco] per 7 giorni» resta un consiglio su un farmaco.
 
 Nello stesso giro, una regola in `CLAUDE.md`: **SOLID con buon senso**, e prima di una classe nuova
 si cerca quella che c'è (*«segui i principi solid, mettilo come regola»*, *«ma non estremizzare»*).
