@@ -18,9 +18,10 @@ profondità.
 
 ## Stato
 
-**Giro 1 in corso.** Verificate e scritte: Railway, CI, configurazione, iniezioni e log
-(S-001…S-021). Ancora da riverificare e scrivere: superficie e autenticazione, rate limit e costi,
-database, mobile e GDPR, codice morto. Poi il confronto con i vecchi audit, e il giro 2.
+**Giro 1 in corso.** Verificate e scritte: Railway, CI, configurazione, iniezioni e log,
+superficie e autenticazione, mobile, GDPR e deploy (S-001…S-036). Ancora da riverificare e
+scrivere: rate limit e costi, database, codice morto. Poi il confronto con i vecchi audit, e il
+giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -157,9 +158,18 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
   finché qualcuno non se ne accorge. Con l'healthcheck il deploy nuovo non passa, e il vecchio
   continua a servire. Flyway su PostgreSQL applica ogni migrazione in una transazione, quindi il
   vecchio codice resta coerente con lo schema.
-- **Correzione proposta**: un percorso di prontezza sulla porta del servizio (per esempio
-  `/actuator/health/readiness` esposto anche sulla porta principale, senza dettagli) e
-  `healthcheckPath` su Railway. Da verificare con un deploy di prova che l'healthcheck passi.
+- **E la documentazione**: `DEPLOYMENT.md:458-470` consiglia `/login` come healthcheck, che non
+  tocca il database; sul servizio però non è configurato nemmeno quello. Il tempo fra `SIGTERM` e
+  `SIGKILL` (`RAILWAY_DEPLOYMENT_DRAINING_SECONDS`) non è impostato: secondo la documentazione di
+  Railway il valore predefinito è 0, quindi lo spegnimento ordinato di Spring (30 s) non ha tempo di
+  finire le richieste in corso. Una chat già pagata al fornitore viene troncata. *(PLAUSIBILE: il
+  predefinito l'ho letto nella documentazione, non misurato.)* Nessuna di queste impostazioni è
+  versionata: niente `railway.json` nel repository.
+- **Correzione proposta**: un percorso di prontezza sulla porta del servizio, che esegue un
+  `SELECT 1` con timeout e non dà dettagli, e `healthcheckPath` su Railway;
+  `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45`; tutto in un `railway.json` versionato, così la
+  configurazione del deploy sta nel diff. Da verificare con un deploy di prova che l'healthcheck
+  passi.
 - **Sforzo**: piccolo.
 
 ### S-005 — I file `.FIT` stanno sul disco effimero del contenitore, e la documentazione dice il contrario
@@ -177,6 +187,9 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
   danneggiato o non è un file di attività riconosciuto»**, che è falso. L'atleta lo ricarica → **il
   vincolo `UNIQUE (user_id, file_sha256)` su `import_jobs` lo rifiuta come doppione per sempre**. Il
   file resta inimportabile.
+- **E il rovescio**: cancellare una singola attività (`ActivityService.java:206-218`) non cancella
+  il suo file, che contiene la traccia GPS. Oggi il deploy lo porta via per caso; con un volume
+  resterebbe fino alla cancellazione dell'account, e questo caso non è scritto da nessuna parte.
 - **Cosa non si perde oggi**: nessun codice rilegge l'originale dopo l'import. Però la decisione
   aperta in `docs/FUTURE_IMPL.md` («tenerli o no») e la voce §3.4 («pace drop dal file .FIT»)
   partono dal presupposto che gli originali ci siano.
@@ -270,8 +283,10 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
 - **Dove**: `index.html` (37 KB, una pagina statica di prova), `finita.png` e `icone-lettura.png`
   (schermate di banco con dati inventati, niente di personale), e un file di 1,7 KB il cui nome è un
   frammento di codice Java (`orkout.startTime().isAfter(window.end())|…`), creato per sbaglio da un
-  comando di shell.
-- **Correzione proposta**: rimuoverli.
+  comando di shell (commit `9665ffe`). E `tools/__pycache__/*.pyc`. Nessuno finisce nell'immagine:
+  il `Dockerfile` copia solo `pom.xml` e `src`. Il `.gitignore` ignora `.env` ma non `.env.*`,
+  mentre il `.dockerignore` sì.
+- **Correzione proposta**: rimuoverli; `.env.*` e `__pycache__/` nel `.gitignore`.
 - **Sforzo**: minimo.
 
 ### S-012 — Il tetto di 8 KB sul webhook pubblico si aggira con un percorso codificato, e il processo si spegne senza login
@@ -374,16 +389,23 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
 
 - **Dove**: `ci.yml:33,40,55` fissa le action per etichetta (`@v4`), `mobile.yml` per SHA;
   `mobile.yml:31` dà `contents: write` a tutto il job, anche sulle pull request, mentre girano `npm` e
-  `gradle` (codice di terzi): serve solo al passo di pubblicazione. Le immagini di base del
-  `Dockerfile` sono fissate per etichetta, non per digest.
-- **Correzione proposta**: SHA e digest; il passo di pubblicazione in un job suo, l'unico con il
-  permesso di scrittura.
+  `gradle` (codice di terzi): serve solo al passo di pubblicazione. Il checkout non ha
+  `persist-credentials: false`, quindi quel token resta leggibile in `.git/config` per tutti i passi.
+  Le immagini di base del `Dockerfile` sono fissate per etichetta, non per digest. `dependabot.yml`
+  copre maven, github-actions e docker, ma **non npm**: `mobile/` non riceve proposte. Il filtro
+  `paths` di `mobile.yml` non include `native-oauth.js`, quindi il suo test non gira quando cambia.
+- **Scenario**: una dipendenza di build compromessa (un plugin gradle, il CLI di Capacitor) legge il
+  token e fa push su `main`; con `checkSuites: false` (S-002) quel push va in produzione.
+- **Correzione proposta**: SHA e digest; `contents: read` e `persist-credentials: false` sul job di
+  build; il passo di pubblicazione in un job suo, l'unico con il permesso di scrittura; npm in
+  `dependabot.yml`.
 - **Sforzo**: piccolo.
 
 ### S-021 — La rimozione di Strava
 **Voce di lavoro, non un difetto · decisa (2026-09-23) · APERTO**
 
-- «Strava andrà tolto». Chiude S-012 e S-013, e con loro il codice più esposto dell'applicazione:
+- «Strava andrà tolto». Chiude S-012 e S-013, e il ritorno OAuth mobile (sotto), e con loro il
+  codice più esposto dell'applicazione:
   l'unico endpoint pubblico che scrive, un poller, un client con quota condivisa, il cifrario dei
   token, quattro variabili segrete (`STRAVA_*` su Railway) e le tabelle dei collegamenti.
 - **Cose da non sbagliare**, da decidere quando si fa:
@@ -394,6 +416,215 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
     endpoint che non c'è più;
   - le informative (privacy, `README.md`) che nominano Strava;
   - la migrazione che toglie le tabelle, con il perché scritto dentro.
+- **Il ritorno OAuth mobile, chiuso dalla stessa rimozione** (MEDIO, VERIFICATO sul codice,
+  PLAUSIBILE lo sfruttamento). `StravaConnectionController.java:186-187` usa sempre lo schema
+  `hybrx://`, e `native-oauth.js:12` rifiuta tutto il resto. Quindi il ritorno «verificato» con App
+  Link e Universal Link, che `docs/MOBILE.md:176-178` dà per attivo, non entra mai in funzione.
+  Un'app malevola che registra `hybrx://` può ricevere il `code` di Strava. Se Strava resta, la
+  correzione è il ritorno https quando le variabili `MOBILE_*` sono impostate; altrimenti va corretto
+  `MOBILE.md`.
+
+### S-022 — Un numero come `1e-64000000` tiene occupato un core per decine di secondi, e uno più lungo spegne il processo
+**ALTO · VERIFICATO (misurato qui a scala ridotta; misurato dal subagente fino a 46 s) · APERTO**
+
+- **Dove**: `WeightLogService.java:89` (`setScale` **prima** del controllo d'intervallo),
+  `PlannedSessionService.java:1744-1745`, `DisciplineChoice.java:150-152` (massimali in `/goals` e
+  `/welcome/sports`), `CoachOperations.java:913` (km passati dal modello). Stessa forma in quattro
+  punti.
+- **Scenario**: `POST /weight` con `weightKg=1e-64000000`. Spring lo converte in `BigDecimal`
+  senza errori; `setScale(2)` deve dividere per 10^64000000 prima che il codice scopra che il peso è
+  fuori intervallo.
+- **Misurato**: qui `setScale(2)` costa 0,6 s con `1e-2000000`, 0,8 s con `1e-4000000` e 2,1 s
+  con `1e-8000000`, e cresce più che linearmente. Il subagente, con il binding vero di Spring, ha
+  misurato 18 s a `1e-32000000` e 46,5 s con 418 MB a `1e-64000000`. Con `1e-500000000`, cioè 14
+  byte, la stima è di minuti: poche richieste così occupano tutti i thread portanti dei thread
+  virtuali, e l'heap da 512 MB finisce (`ExitOnOutOfMemoryError`).
+- **Condizione**: serve un account attivo (la registrazione nasce `PENDING` e si attiva a mano), o
+  una sessione rubata. Per questo ALTO e non CRITICO.
+- **Correzione proposta**: un parser comune (`BoundedDecimal.parse`) che rifiuta `scale()` e
+  `precision()` fuori da una soglia **prima** di qualunque aritmetica, usato nei quattro punti; una
+  prova per punto con `1e-64000000` che deve rispondere in pochi millisecondi (vista fallire oggi
+  per timeout).
+- **Sforzo**: piccolo.
+
+### S-023 — Il limite di tre sessioni per account non limita niente
+**BASSO · VERIFICATO (banco con `SessionRegistryImpl`; codice riletto) · APERTO**
+
+- **Dove**: `SecurityConfig.java:298` `maximumSessions(3)`; `CurrentUserPrincipal` non ridefinisce
+  `equals`/`hashCode`, e il registro delle sessioni usa il principal come chiave. Ogni accesso
+  costruisce un principal nuovo, quindi ogni accesso sembra un utente diverso: cinque accessi dello
+  stesso account, cinque principal, nessuna sessione scaduta.
+- **Perché conta**: è la base di S-024. Oggi il registro non sa trovare le sessioni di un atleta.
+- **Correzione proposta**: `equals`/`hashCode` sull'id utente, e una prova che al quarto accesso la
+  prima sessione scade.
+- **Sforzo**: piccolo.
+
+### S-024 — Cambiare password non chiude le altre sessioni
+**MEDIO · VERIFICATO (codice: nessun `expireNow` né `getAllSessions` in `src/main`) · APERTO**
+
+- **Dove**: `UserService.changePassword` revoca solo i dispositivi ricordati (remember-me); lo
+  stesso vale per il reset e per la cancellazione dell'account, che chiude solo la sessione
+  corrente.
+- **Scenario**: l'atleta si accorge che qualcuno usa il suo account e cambia password. La sessione
+  dell'intruso resta valida, e se viene usata almeno ogni 30 minuti non scade mai.
+- **Correzione proposta**: dopo S-023, far scadere tutte le sessioni dell'atleta tranne quella
+  corrente su cambio password, reset e cancellazione.
+- **Sforzo**: medio.
+
+### S-025 — Il limite sui tentativi di accesso è per IP, non per account
+**MEDIO · VERIFICATO (codice) + PLAUSIBILE (le due strade che dipendono dal proxy) · APERTO**
+
+- **Dove**: `LoginThrottleFilter.java:76-77`: secchi `ip` e `ip+email`, nessuno per il solo
+  account.
+- **Scenario**: chi ha molti indirizzi (una botnet, o un blocco IPv6 /64 che ne contiene miliardi)
+  prova 5 password al minuto **per indirizzo** contro lo stesso account, senza tetto complessivo.
+  Il limitatore tiene al massimo 100.000 chiavi, quindi riempirlo di chiavi nuove può cacciare i
+  contatori già presenti.
+- **Plausibile, da provare contro il proxy vero**: (a) `ForwardedHeaderHygieneFilter` legge la sola
+  prima riga di `X-Forwarded-For`; se il proxy di Railway aggiunge il suo valore come riga
+  separata, l'IP lo decide il client. (b) Un `X-Forwarded-Prefix` con `;` o `//` farebbe sembrare il
+  percorso diverso da `/login` al filtro, ma non a Spring Security.
+- **Correzione proposta**: un secchio per il solo account (per esempio 10 tentativi ogni 15 minuti,
+  con attesa crescente) e uno per /64; le righe `X-Forwarded-For` unite prima di scegliere l'ultimo
+  passaggio; `X-Forwarded-Prefix` e `X-Forwarded-Host` tolti, perché nessun proxy nostro li imposta.
+  Va con S-018 (i fallimenti oggi non si registrano).
+- **Sforzo**: medio.
+
+### S-026 — La registrazione dice se un'email è già registrata
+**BASSO · VERIFICATO (messaggi) · APERTO**
+
+- **Dove**: `RegistrationService.java:83`. Email già presente → «Registrazione non riuscita: i dati
+  non sono validi o sono già in uso»; email libera → «Account creato», con un account `PENDING` a
+  nome di chi possiede quell'indirizzo. La differenza si legge nel testo, non solo nei tempi (in più
+  il ramo «libera» calcola un BCrypt, ~250 ms).
+- **Perché BASSO**: 3 tentativi all'ora per IP, beta chiusa. È anche il compromesso che fanno quasi
+  tutti.
+- **Correzione proposta**: da decidere. La forma pulita è la conferma via email: la stessa risposta
+  in tutti e due i casi, e un messaggio nella casella. Oggi non c'è l'invio di email.
+- **Sforzo**: grande, se si fa bene; niente, se si accetta.
+
+### S-027 — Le verifiche della password a sessione aperta non hanno limite
+**MEDIO · VERIFICATO (nessun limitatore nei controller; BCrypt misurato ~300 ms) · APERTO**
+
+- **Dove**: `/profile/password` (`ProfileController.java:174`), `/profile/reset` (`:207`),
+  `/privacy/delete-account` (`PrivacyController.java:43`): ognuna controlla la password corrente
+  con BCrypt a costo 12 (~300 ms di CPU), senza `RateLimiter`. `LoginThrottleFilter` copre solo
+  `POST /login`.
+- **Scenario**: chi ha rubato una sessione indovina la password corrente e rende l'accesso
+  permanente. Oppure un account attivo manda in ciclo password sbagliate: una ventina di richieste
+  in parallelo tengono occupati i 6 vCPU del contenitore.
+- **Correzione proposta**: 5 tentativi al minuto per atleta.
+- **Sforzo**: piccolo.
+
+### S-028 — La landing promette un limite di foto che il codice non applica
+**BASSO · VERIFICATO (messaggi e configurazione) · APERTO**
+
+- **Dove**: `landing.plans.free.2=3 scansioni foto in tutto, come benvenuto`; il codice applica
+  `daily-photo-cap=5` **al giorno**, e i due piani coincidono. È la regola «i pagamenti e gli
+  abbonamenti sono segnaposto e non si presentano come funzionanti», vista dal lato dei limiti.
+- **Correzione proposta**: allineare il testo alla realtà, o toglierlo finché i piani non esistono.
+- **Sforzo**: minimo.
+
+### S-029 — `flyway.repair()` a ogni avvio: una migrazione già applicata si può cambiare senza che niente lo dica
+**MEDIO · VERIFICATO (codice, prova) · APERTO**
+
+- **Dove**: `FlywayConfig.java:29-31` esegue `repair()` e poi `migrate()` a ogni avvio. Il javadoc
+  dice che `AppliedMigrationChecksumTest` impedisce di modificare una migrazione applicata, ma la
+  prova fissa il checksum di **due** file (V61, V62) su 105.
+- **Scenario**: qualcuno ritocca una migrazione già in produzione, anche solo un commento, o ne
+  rinomina una. All'avvio `repair` riallinea il checksum, o segna la vecchia come cancellata, e il
+  deploy parte. La modifica non gira mai in produzione ma gira su ogni database nuovo: la CI, un
+  ambiente nuovo, un ripristino. Gli schemi divergono in silenzio. `CLAUDE.md` dice che una migrazione
+  applicata è immutabile, «comments included», e oggi nessuno lo fa rispettare. Per la rinomina, il
+  caso peggiore: la migrazione rinominata risulta nuova e si applica una seconda volta.
+- **Correzione proposta**: togliere `repair()` dall'avvio (o metterlo dietro una variabile
+  d'ambiente per l'emergenza per cui è nato), ed estendere la prova dei checksum a tutte le
+  migrazioni, con un file di checksum che si aggiorna solo aggiungendo righe.
+- **Sforzo**: piccolo.
+
+### S-030 — L'APK distribuito agli atleti pilota è una build di debug
+**MEDIO · VERIFICATO (workflow) · APERTO**
+
+- **Dove**: `.github/workflows/mobile.yml:84-92` pubblica `app-debug.apk` nella release fissa
+  `android-debug`. Il nome del file dice `not-for-distribution`, ma lo usano atleti veri.
+- **Scenario**: con il telefono di un atleta in mano e il debug USB attivo, `adb shell run-as
+  app.hybrx.mobile` legge i cookie della WebView, compreso `hybrx-remember` (30 giorni): account e
+  dati sanitari. Un'app debuggable accetta anche un debugger.
+- **Correzione proposta**: una build release firmata (`HYBRX_KEYSTORE_*` dai segreti di GitHub) in un
+  job manuale, e smettere di pubblicare il debug.
+- **Sforzo**: medio.
+
+### S-031 — Android: niente backup su cloud, ma il trasferimento da telefono a telefono copia la sessione
+**BASSO · VERIFICATO (manifest) + documentazione Android · APERTO**
+
+- **Dove**: `mobile/scripts/prepare.mjs:181` imposta `android:allowBackup="false"`, ma nessuna
+  `dataExtractionRules`. Con targetSdk 36, da Android 12 in poi il trasferimento fra dispositivi
+  ignora `allowBackup` e copia i dati dell'app, cookie remember-me compreso.
+  `mobile/tests/native-projects.test.mjs:33` promette «cannot back up the session».
+- **Correzione proposta**: `android:dataExtractionRules` che esclude tutto, da cloud e da
+  trasferimento.
+- **Sforzo**: piccolo.
+
+### S-032 — L'informativa e la richiesta d'accesso iOS non dicono quello che l'app legge
+**BASSO · VERIFICATO · APERTO**
+
+- **Dove**: `legal/privacy-policy-it.html:133` (e `-en.html:117`) promette «fino a 100 riepiloghi
+  allenamento»; il codice ne legge fino a 500 (`HybrxHealthPlugin.kt:34` `MAX_WORKOUTS = 500`, lo
+  Swift `limit: 501`, `health-sync.js` che manda a blocchi da 100). La stringa
+  `NSHealthShareUsageDescription` (`prepare.mjs:190`) nomina passi e allenamenti e **non il sonno**,
+  che invece si legge. La revisione dell'App Store può fermarsi su questo, e l'informativa è un
+  impegno preso con l'atleta.
+- **Correzione proposta**: allineare i testi al codice, o il codice ai testi.
+- **Sforzo**: minimo.
+
+### S-033 — Nell'app i link `mailto:` non fanno niente, e sono il canale per esercitare i diritti GDPR
+**BASSO · VERIFICATO (codice nativo) · APERTO**
+
+- **Dove**: `HybrxHealthPlugin.kt:80-88` (`shouldOverrideLoad`) apre fuori solo `https` e blocca il
+  resto; lo Swift fa lo stesso. I `mailto:` dell'informativa, dei termini e del piè di pagina
+  (`layout.html`) vengono ingoiati senza messaggio.
+- **Correzione proposta**: aprire `mailto:` con `Intent.ACTION_SENDTO` e `UIApplication.open`.
+- **Sforzo**: piccolo.
+
+### S-034 — Diritto di accesso e portabilità senza strumento; il consenso non dice a quale testo
+**MEDIO · VERIFICATO · APERTO**
+
+- **Dove**: l'export sincrono è stato tolto (`DEPLOYMENT.md:39-53`: «gestiti operativamente tramite
+  il canale di contatto»), ma nel repository non c'è né uno script né una procedura per farlo.
+  Il javadoc di `PrivacyPolicyController.java:21` parla ancora di un export. `users.health_consent_at`
+  registra **quando**, non **a quale versione** dell'informativa. L'informativa promette di
+  richiedere il consenso quando il testo cambia, e oggi non c'è modo di sapere chi ha accettato
+  cosa.
+- **Perché MEDIO**: i dati sono sanitari (art. 9), il consenso va dimostrato (art. 7.1) e una
+  richiesta di accesso ha un mese di tempo (art. 12.3). Il giorno in cui arriva, oggi si scrivono
+  query a mano su trenta tabelle.
+- **Correzione proposta**: uno script SQL di export per `user_id`, provato con una IT, e una colonna
+  con la versione del consenso accettato.
+- **Sforzo**: medio.
+
+### S-035 — Capacitor espone a qualunque script della pagina un'interfaccia che scrive cookie, anche `HttpOnly`
+**BASSO · VERIFICATO (sorgente di Capacitor 8.5.2 in `mobile/node_modules`) · APERTO**
+
+- **Dove**: `CapacitorCookies.java:23` registra `CapacitorCookiesAndroidInterface` con
+  `addJavascriptInterface`, e `setCookie` (`:42`) è raggiungibile anche con il plugin disattivato.
+- **Perché BASSO**: oggi è coperto dalla CSP (`default-src 'self'`, niente frame esterni) e dalla
+  navigazione limitata all'origine. Ma un XSS sull'origine diventerebbe una fissazione di sessione:
+  i dati sanitari del telefono finirebbero nell'account di chi attacca.
+- **Correzione proposta**: `removeJavascriptInterface` in `MainActivity`, applicato da
+  `prepare.mjs`.
+- **Sforzo**: piccolo.
+
+### S-036 — Variabili d'ambiente lette dal codice e non documentate
+**BASSO · VERIFICATO · APERTO**
+
+- Assenti da `DEPLOYMENT.md`: `AI_DAILY_PHOTO_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`,
+  `APP_SLOW_REQUEST_MS`, `STRAVA_BASE_URL`, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` (S-004). Assenti da
+  `.env.example`: 26, fra cui `HEALTH_SYNC_ENABLED`, `MOBILE_*`, `COOKIE_SECURE`, `UPLOAD_TMP_DIR`,
+  `APP_STORAGE_PATH`, `REMEMBER_ME_DAYS`. Tre di quelle impostate su Railway sono fra le non
+  documentate.
+- **Correzione proposta**: completare le due liste; una prova che confronta le `${VAR}` di
+  `application.properties` con `.env.example`.
+- **Sforzo**: piccolo.
 
 ---
 
@@ -409,3 +640,12 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
   chiude togliendo il proxy.
 - **Backup del database**: Railway non espone in sola lettura la politica dei backup del volume.
 - **Le prove d'integrazione**: qui non c'è Docker, quindi le IT le ho viste solo nei log della CI.
+- **Il proxy di Railway**: se normalizza i percorsi `%XX` (S-012), se limita il corpo delle
+  richieste, come tratta `X-Forwarded-For`, `X-Forwarded-Prefix` e `X-Forwarded-Host` (S-025). Si
+  vede solo mandando quelle richieste all'app vera, e non l'ho fatto: sarebbe un attacco alla
+  produzione. Da fare con un ambiente di prova su Railway, o con l'operatore d'accordo.
+- **Il tempo reale fra `SIGTERM` e `SIGKILL`** e le altre impostazioni di deploy che non compaiono
+  nella configurazione letta (S-004).
+- **La regione e la cifratura a riposo** promesse dall'informativa, il contratto con il fornitore
+  del modello (conservazione dei dati), se il repository è privato (gli APK di debug sono allegati
+  alle release, S-030) e se `main` ha una protezione di ramo.
