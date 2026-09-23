@@ -122,7 +122,7 @@ raggruppano.
   come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
-**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — la CI è verde su `main` dal 23/09 (run 1126 e 1127, IT compresi): un costruttore di utenti solo per le IT (`ItUsers`) con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`. **Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); lo strumento di Railway di questa sessione non espone quell'impostazione: si accende a mano in Settings → Source**
+**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · CORRETTO — la CI è verde su `main` dal 23/09 (IT comprese: `ItUsers` con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`), e dal 23/09 Railway aspetta la CI prima di pubblicare: `checkSuites: true` sul servizio `Hybrx`, letto da Railway, e i deploy restano in WAITING finché la CI non finisce (`DEPLOYMENT.md` §6.4)**Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); lo strumento di Railway di questa sessione non espone quell'impostazione: si accende a mano in Settings → Source**
 
 - **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
   `source.checkSuites: false`.
