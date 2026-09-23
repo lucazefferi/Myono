@@ -1514,7 +1514,8 @@ public class PlannedSessionService {
                 if (note.length() > LONGEST_NOTE) {
                     note = note.substring(0, LONGEST_NOTE);
                 }
-                memory.remember(userId,
+                // Dopo il commit: la chiamata di embedding non tiene la transazione (S-038).
+                memory.rememberAfterCommit(userId,
                         note + " (" + what + " previsto il " + when + ")",
                         MemorySource.SELF_REPORT);
             }

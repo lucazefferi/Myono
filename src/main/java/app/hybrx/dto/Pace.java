@@ -23,4 +23,20 @@ public final class Pace {
         long total = Math.round(secondsPerKm.doubleValue());
         return String.format(Locale.ROOT, "%d:%02d", total / 60, total % 60);
     }
+
+    /**
+     * Il passo più lento che è ancora un passo: un'ora al chilometro. Oltre, è un'attività con una
+     * distanza per caso - uno yoga di mezz'ora con dieci metri registrati - e il numero, trenta
+     * volte la colonna {@code NUMERIC(6,1)}, faceva fallire l'intero lotto del telefono (S-065).
+     */
+    public static final double SLOWEST_S_PER_KM = 3600;
+
+    /** Il passo da salvare, o null quando non è un passo. */
+    public static Double storable(Double secondsPerKm) {
+        if (secondsPerKm == null || secondsPerKm.isNaN() || secondsPerKm <= 0
+                || secondsPerKm > SLOWEST_S_PER_KM) {
+            return null;
+        }
+        return secondsPerKm;
+    }
 }

@@ -605,7 +605,7 @@ class TheDatesTheyMarkedTest {
 
         org.mockito.ArgumentCaptor<String> written =
                 org.mockito.ArgumentCaptor.forClass(String.class);
-        org.mockito.Mockito.verify(memory).rememberIfNew(
+        org.mockito.Mockito.verify(memory).rememberAfterCommit(
                 org.mockito.ArgumentMatchers.eq(athlete), written.capture(),
                 org.mockito.ArgumentMatchers.eq(app.hybrx.model.MemorySource.SELF_REPORT));
 

@@ -1,5 +1,8 @@
 package app.hybrx.controller;
 
+import java.time.Duration;
+import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -8,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteClock;
+import app.hybrx.util.RateLimiter;
 
 /**
  * Records which midnight is the athlete's.
@@ -28,20 +32,31 @@ import app.hybrx.service.AthleteClock;
 @RestController
 public class TimeZoneController {
 
+    /**
+     * Zone reports an athlete may make an hour. A browser reports once per page at most and only
+     * when the zone changed; somebody walking the zones to move their midnight is not a browser
+     * (scan S-051).
+     */
+    static final int PER_HOUR = 20;
+
     private final AthleteClock clock;
     private final CurrentUserProvider currentUser;
+    private final RateLimiter limiter;
 
-    public TimeZoneController(AthleteClock clock, CurrentUserProvider currentUser) {
+    public TimeZoneController(AthleteClock clock, CurrentUserProvider currentUser, RateLimiter limiter) {
         this.clock = clock;
         this.currentUser = currentUser;
+        this.limiter = limiter;
     }
 
     @PostMapping("/timezone")
     public ResponseEntity<Void> report(@RequestParam("zone") String zone) {
         // Bounded before it reaches the service: a zone id is at most a few dozen characters, and
         // there is no reason to hand a megabyte of request body to a set lookup.
-        if (zone != null && zone.length() <= 64) {
-            clock.rememberZone(currentUser.get().id(), zone);
+        UUID athlete = currentUser.get().id();
+        if (zone != null && zone.length() <= 64
+                && limiter.tryConsume("timezone:user:" + athlete, PER_HOUR, Duration.ofHours(1))) {
+            clock.rememberZone(athlete, zone);
         }
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }

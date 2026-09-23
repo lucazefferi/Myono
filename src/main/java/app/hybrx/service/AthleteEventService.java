@@ -78,6 +78,24 @@ public class AthleteEventService {
     }
 
     /**
+     * Le date segnate fra due giorni compresi, per un calendario che si sfoglia.
+     *
+     * <p>Non {@link #forTheDashboard}: quella risponde a «cosa arriva», sessanta giorni indietro e
+     * centottanta avanti, e usata dal calendario del mese - che si sfoglia di un anno per parte -
+     * nascondeva ogni gara fuori da quella finestra senza dirlo (scan S-064, e la trappola di
+     * {@code CLAUDE.md}: una query della home non risponde alla domanda di un altro schermo).
+     * Limitata dall'intervallo che chi chiama mostra, quindi da una pagina.
+     */
+    @Transactional(readOnly = true)
+    public List<AthleteEventView> between(UUID userId, LocalDate from, LocalDate to) {
+        LocalDate today = clock.today(userId);
+        return events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, from, to)
+                .stream()
+                .map(event -> AthleteEventView.of(event, today))
+                .toList();
+    }
+
+    /**
      * Una data segnata, per id e per atleta.
      *
      * <p>Serve alla pagina del programma, che ci arriva da un link dopo che l'atleta ha messo una
@@ -223,8 +241,9 @@ public class AthleteEventService {
      * solo e poi resterebbe li' a mentire, che e' esattamente il difetto di partenza. Scritta con il
      * giorno, invecchia dicendo la verita'.
      *
-     * <p>{@code rememberIfNew} e non {@code remember}: chi segna la stessa gara due volte - o la
-     * toglie e la rimette - non si ritrova due note identiche.
+     * <p>Con il controllo dei doppioni ({@code rememberIfNew}, dietro {@code rememberAfterCommit}):
+     * chi segna la stessa gara due volte - o la toglie e la rimette - non si ritrova due note
+     * identiche.
      */
     private void remember(UUID userId, LocalDate when, EventKind kind, String title, String note) {
         String what = switch (kind) {
@@ -236,7 +255,9 @@ public class AthleteEventService {
         };
         String line = what + " il " + when.format(DAY) + ": " + title
                 + (note == null ? "" : " (" + note + ")");
-        memory.rememberIfNew(userId, line, MemorySource.SELF_REPORT);
+        // Dopo il commit e su un altro thread: dentro questa transazione la chiamata di embedding
+        // teneva una connessione del pool, e un errore dell'inserimento faceva saltare la gara (S-038).
+        memory.rememberAfterCommit(userId, line, MemorySource.SELF_REPORT);
     }
 
     /** "17/09/2026", come la pagina scrive le date segnate. */

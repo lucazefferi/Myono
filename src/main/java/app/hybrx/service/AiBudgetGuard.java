@@ -418,7 +418,9 @@ public class AiBudgetGuard {
                     true);
         }
         Caps caps = capsFor(userId);
-        Instant since = clock.startOfToday(userId);
+        // La stessa finestra del tetto: la barra contava dalla mezzanotte e il tetto da un'altra
+        // finestra, e l'atleta leggeva un numero che il tetto non rispettava (S-075).
+        Instant since = clock.activeWindowStart(userId);
         long spent = calls.countCappedFor(userId, since,
                 UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%");
         long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
@@ -442,8 +444,10 @@ public class AiBudgetGuard {
         if (isUnlimited(userId)) {
             return platformCeiling();
         }
+        // Dalla finestra dell'atleta e non dalla mezzanotte del fuso di adesso: scegliendo ogni ora il
+        // fuso in cui mezzanotte era appena passata, i sedici consigli diventavano 384 (S-051).
         long spent = calls.countWithPrefixFor(
-                userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
+                userId, clock.activeWindowStart(userId), ADVICE_PREFIX + "%");
         if (spent >= capsFor(userId).advice()) {
             metrics.recordRefusal("advice_cap");
             return Refusal.DAILY_CAP_REACHED;
@@ -560,7 +564,7 @@ public class AiBudgetGuard {
                     refusal = platformCeiling();
                 } else {
                     long spent = calls.countWithPrefixFor(
-                            userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
+                            userId, clock.allowanceWindowStart(userId), ADVICE_PREFIX + "%");
                     refusal = spent >= capsFor(userId).advice()
                             ? Refusal.DAILY_CAP_REACHED : platformCeiling();
                 }
@@ -619,19 +623,9 @@ public class AiBudgetGuard {
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
     public void recordSpend(UUID callId, ChatResponse response) {
-        recordSpend(callId, response, 0, 0);
-    }
-
-    /**
-     * The same, plus what the intermediate tool rounds of the turn cost.
-     *
-     * <p>The final {@code ChatResponse} carries the usage of the last round only; a turn with
-     * three tool calls is four completions. The rounds are counted by {@code BoundedToolRounds}
-     * and handed over here, so the ledger's figure is the whole turn. Security audit of September
-     * 2026, M-8.
-     */
-    public void recordSpend(UUID callId, ChatResponse response, int extraPromptTokens,
-            int extraCompletionTokens) {
+        // One figure for the whole call. For a chat turn with tools that is still true: Spring AI
+        // accumulates the usage of every round into the final response, and adding the rounds on
+        // top wrote them twice (scan S-052).
         if (callId == null || response == null || response.getMetadata() == null) {
             return;
         }
@@ -642,8 +636,8 @@ public class AiBudgetGuard {
         }
         try {
             calls.recordSpend(callId,
-                    usage == null ? null : usage.getPromptTokens() + extraPromptTokens,
-                    usage == null ? null : usage.getCompletionTokens() + extraCompletionTokens,
+                    usage == null ? null : usage.getPromptTokens(),
+                    usage == null ? null : usage.getCompletionTokens(),
                     model == null || model.isBlank() ? null : model);
         } catch (RuntimeException e) {
             // The answer is already on its way to the athlete; only the accounting is lost.
@@ -656,7 +650,8 @@ public class AiBudgetGuard {
      *
      * <p>A turn cut short - by the tool ceiling, or by the provider failing on the sixth round -
      * has no {@code ChatResponse} to read, but the rounds before it were completions like any
-     * other. Nothing to write when no round ran. Scan S-050.
+     * other; the last round's usage is all of them (S-052). Nothing to write when no round ran.
+     * Scan S-050.
      */
     public void recordRounds(UUID callId, int promptTokens, int completionTokens) {
         if (callId == null || promptTokens + completionTokens == 0) {

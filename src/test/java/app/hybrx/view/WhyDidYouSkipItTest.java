@@ -133,7 +133,8 @@ class WhyDidYouSkipItTest {
         String service = read(SERVICE);
 
         assertThat(service)
-                .contains("memory.remember(userId,")
+                // Dopo il commit, fuori dalla transazione della seduta (S-038).
+                .contains("memory.rememberAfterCommit(userId,")
                 .as("come un racconto dell'atleta su di sé, che è quello che è — così invecchia e"
                         + " viene rimesso in discussione come le altre note")
                 .contains("MemorySource.SELF_REPORT");

@@ -33,9 +33,9 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  *       ceiling the tools answer with a note that the budget for this turn is spent and the model
  *       is asked to reply with what it has; a model that asks again after the note ends the turn
  *       with {@link RoundsSpent}, so a turn is at most {@code maxRounds + 2} completions;</li>
- *   <li><b>count.</b> The final {@code ChatResponse} carries the usage of the last round only. Each
- *       intermediate response passes through here, so the turn's real cost can be added to the
- *       ledger by {@code ChatService}.</li>
+ *   <li><b>count.</b> Each round's response passes through here, and its usage is the turn's so
+ *       far (Spring AI accumulates it). A turn that ends without a final response - cut by the
+ *       ceiling, or by the provider failing mid-turn - is billed from the last one seen.</li>
  * </ul>
  *
  * <p>The turn is identified by {@link CoachTools#TURN_KEY} in the tool context, which
@@ -47,7 +47,10 @@ public class BoundedToolRounds implements ToolCallingManager {
 
     private static final Logger log = LoggerFactory.getLogger(BoundedToolRounds.class);
 
-    /** What the tool rounds of one turn cost, beyond the final response. */
+    /**
+     * What the rounds of one turn have cost so far: the latest round's usage, which already includes
+     * the rounds before it. Read when a turn ends without a final response.
+     */
     public record Spent(int rounds, int promptTokens, int completionTokens) {
         static final Spent NOTHING = new Spent(0, 0, 0);
     }
@@ -77,9 +80,12 @@ public class BoundedToolRounds implements ToolCallingManager {
         }
         Spent before = turns.asMap().getOrDefault(turnId, Spent.NOTHING);
         Usage usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+        // The latest usage, not a sum: Spring AI 1.1 already accumulates it across the rounds of a
+        // turn, and adding each round's figure again wrote 2.4 times the real cost for three rounds
+        // and dozens of times for sixty (scan S-052).
         Spent now = new Spent(before.rounds() + 1,
-                before.promptTokens() + (usage == null ? 0 : usage.getPromptTokens()),
-                before.completionTokens() + (usage == null ? 0 : usage.getCompletionTokens()));
+                usage == null ? before.promptTokens() : usage.getPromptTokens(),
+                usage == null ? before.completionTokens() : usage.getCompletionTokens());
         turns.put(turnId, now);
 
         if (now.rounds() > maxRounds + 1) {

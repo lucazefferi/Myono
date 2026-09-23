@@ -1117,7 +1117,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
                               ▼
               PostgreSQL 16 — istanza unica
               TimescaleDB (hypertable, aggregati, compressione)
-              pgvector (memoria semantica, HNSW) · tabelle relazionali
+              pgvector (memoria semantica) · tabelle relazionali
 ```
 
 ## 4.3 Moduli e responsabilità
@@ -1311,7 +1311,7 @@ Sintesi delle entità:
 | `activities` | Riepilogo di una sessione | UNIQUE `(user_id, source, external_id)` per l'idempotenza; indice `(user_id, start_time DESC)` |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
-| `ai_memory` | Memoria semantica (pgvector) | Indice HNSW, metrica coseno |
+| `ai_memory` | Memoria semantica (pgvector) | Metrica coseno, ricerca esatta per atleta (l'HNSW è tolto in V108, §6.4) |
 | `chat_conversations` / `chat_messages` | Cronologia chat e token consumati | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
@@ -1365,6 +1365,13 @@ dimensioni.
 > incrementali continui — esattamente il pattern della memoria che cresce ricordo per
 > ricordo. La ricerca applica *sempre* `WHERE user_id = ?` prima dell'ordinamento per
 > distanza.
+
+> **[v1.6] (2026-09-23)** L'indice HNSW non c'è più (V108). Era un indice di **tutti** gli
+> atleti: quando il pianificatore lo sceglieva prendeva una quarantina di vicini fra le note di
+> tutti e *poi* scartava quelle degli altri, quindi il `WHERE user_id = ?` qui sopra non veniva
+> prima di niente. La ricerca parte dall'indice per atleta (`idx_ai_memory_user`) e calcola la
+> distanza esatta sulle sue note, al massimo 500: circa un millisecondo, e nessuna nota persa.
+> Scan S-040.
 
 ## 6.5 Migrazioni Flyway
 

@@ -101,6 +101,25 @@ class HealthWorkoutServiceTest {
                 .isGreaterThan(620);
     }
 
+    /**
+     * Scan S-065: uno yoga di mezz'ora con dieci metri registrati dava un passo di 180.000 s/km, oltre
+     * la colonna {@code NUMERIC(6,1)}: l'inserimento falliva e con lui tutto il lotto, a ogni
+     * sincronizzazione. E il dislivello accettato arrivava fino a 100.000, che la colonna non tiene.
+     */
+    @Test
+    void aDistanceByAccidentIsNotAPace() {
+        var yoga = new HealthWorkoutUpload.Workout("yoga-1", "Yoga", "com.apple.health",
+                NOW.minusSeconds(1800), NOW, "YOGA", null, 10d, null, null,
+                null, null, null, 100_000d, 120, NOW);
+
+        service.save(USER, upload(List.of(yoga)), window());
+
+        var captured = ArgumentCaptor.forClass(NewActivity.class);
+        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any(), any(), any());
+        assertThat(captured.getValue().avgPaceSecondsPerKm()).isNull();
+        assertThat(captured.getValue().elevationGainMeters()).isNull();
+    }
+
     @Test
     void replayDoesNotPublishAnotherBusinessEventButMergePublishesAChange() {
         when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))

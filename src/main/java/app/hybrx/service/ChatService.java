@@ -400,11 +400,11 @@ public class ChatService {
             List<String> offered = new ArrayList<>();
             ChatResponse response = callModel(
                     client, userId, conversation.getId(), turnId, history, cleaned, photos, offered);
-            // The final response carries the last round's usage only. What the tool rounds of this
-            // turn cost is added here, or the ledger under-reports every turn the coach used a tool
-            // - which is most of them. Security audit of September 2026, M-8.
-            BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
-            budget.recordSpend(callId, response, rounds.promptTokens(), rounds.completionTokens());
+            // The final response's usage is already the whole turn: Spring AI accumulates it across
+            // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
+            // Read anyway, so the turn's entry does not linger in the cache.
+            toolRounds.spentBy(turnId);
+            budget.recordSpend(callId, response);
             String answer = response.getResult().getOutput().getText();
             boolean rejectedOutput = topicPolicy.containsExplicitOffTopic(answer);
             if (rejectedOutput) {

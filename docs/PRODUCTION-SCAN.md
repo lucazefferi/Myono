@@ -121,7 +121,7 @@ raggruppano.
   come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
-**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — le prove riparate: un costruttore di utenti solo (`ItUsers`, con `health_consent_at`) e `EveryItUsesTheOneUserBuilderTest` che rifiuta un INSERT scritto a mano (vista fallire); `HealthSyncIT` sul percorso `/api/health/imports`, con la prova di proprietà riscritta lì. Da confermare sul primo run della CI dopo il push. **Manca «Wait for CI» su Railway**, da accendere a CI verde (`DEPLOYMENT.md` §6.4)**
+****ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — la CI è verde su `main` dal 23/09 (run 1126 e 1127, IT compresi): un costruttore di utenti solo per le IT (`ItUsers`) con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`. **Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); questa sessione su Railway legge e basta****Manca «Wait for CI» su Railway**, da accendere a CI verde (`DEPLOYMENT.md` §6.4)**
 
 - **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
   `source.checkSuites: false`.
@@ -688,7 +688,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-038 — Una chiamata HTTP di embedding dentro una transazione del database
-**MEDIO · VERIFICATO (codice) + PLAUSIBILE (esaurimento del pool) · APERTO**
+**MEDIO · VERIFICATO (codice) + PLAUSIBILE (esaurimento del pool) · CORRETTO (la nota di una gara segnata e di una seduta spiegata si scrive dopo il commit e su un altro thread (`MemoryService.rememberAfterCommit` → evento `NoteToRemember`, `@Async @TransactionalEventListener`): la chiamata di embedding non tiene più una connessione del pool, e un inserimento fallito non fa saltare la gara. `ANoteIsWrittenAfterTheCommitTest`, vista fallire)**
 
 - **Dove**: `AthleteEventService.add` / `markOnce` / `change` (`@Transactional`) → `remember`
   (`:227-237`) → `MemoryService.rememberIfNew` → `model.embed(...)` (`:237`); lo stesso da
@@ -719,7 +719,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-040 — La ricerca delle note simili usa un indice HNSW globale e filtra l'atleta dopo
-**MEDIO · PLAUSIBILE (dipende dal piano scelto) · APERTO**
+**MEDIO · PLAUSIBILE (dipende dal piano scelto) · CORRETTO (l'indice HNSW globale è tolto (V108, con `lock_timeout`): la ricerca parte dall'indice per atleta e calcola la distanza esatta sulle sue note, al massimo 500. `SchemaMigrationIT.aiMemoryIsSearchedPerAthlete` (gira in CI con PostgreSQL vero))**
 
 - **Dove**: `AiMemoryRepository.java:60` (`findSimilar`), indice `idx_ai_memory_embedding` (V1).
   Serve sia il richiamo delle note nel prompt sia il controllo dei doppioni in `rememberIfNew`.
@@ -735,7 +735,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-041 — Le migrazioni su tabelle vive prendono i lock senza `lock_timeout`
-**MEDIO · PLAUSIBILE · APERTO**
+**MEDIO · PLAUSIBILE · CORRETTO (da V108 ogni migrazione comincia con `SET LOCAL lock_timeout = '5s'` (`EveryNewMigrationSetsALockTimeoutTest`, vista fallire su una migrazione di prova senza); la regola è in DEPLOYMENT e in CLAUDE.md. Le migrazioni fino a V107 sono applicate e immutabili: il rischio che descrivono resta per quelle, ma sono già passate)**
 
 - **Dove**: V104 (41 tabelle in una transazione sola) e ogni migrazione futura della stessa forma.
 - **Scenario**: durante il deploy il contenitore vecchio serve ancora. La migrazione prende
@@ -747,7 +747,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-042 — Una resa della home costa 60-90 query
-**MEDIO · VERIFICATO (conteggio statico sul bytecode) + PLAUSIBILE (numero a runtime) · APERTO**
+****MEDIO · VERIFICATO (conteggio statico sul bytecode) + PLAUSIBILE (numero a runtime) · IN PARTE — il fuso, la lettura più ripetuta (una ventina per resa della home), si legge una volta al minuto per atleta (`AthleteClock`, cache limitata a 10.000 voci e 1 minuto, dimenticata quando il browser riporta un fuso nuovo; `TheZoneIsReadOncePerMinuteTest`, vista fallire: 20 letture invece di una). **Resta**: il profilo riletto da più servizi e una transazione per servizio; e il conteggio a runtime con un proxy sul `DataSource`, che richiede PostgreSQL e non è stato fatto****
 
 - **Dove**: `DashboardController.dashboard` e i servizi che chiama: 51 punti distinti che toccano un
   repository, 33 metodi `@Transactional` attraversati (una transazione ciascuno), 28 chiamate che
@@ -880,7 +880,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-051 — La corsia dei consigli (16 al giorno) si azzera cambiando fuso orario
-**MEDIO · VERIFICATO (codice riletto; banco del subagente) · APERTO**
+**MEDIO · VERIFICATO (codice riletto; banco del subagente) · CORRETTO (la corsia dei consigli conta dalla finestra dell'atleta (`AthleteClock.activeWindowStart` per il controllo, `allowanceWindowStart` per la prenotazione), non dalla mezzanotte del fuso di adesso; `POST /timezone` ha un limite di 20 all'ora. `ChangingTheZoneResetsNothingTest`, vista fallire)**
 
 - **Dove**: `AiBudgetGuard.java:448-449` (`adviceAllowance`) e `:539-540` (`reserveAdvice`) contano
   da `clock.startOfToday(userId)`, cioè dalla mezzanotte **del fuso di adesso**, non dalla finestra
@@ -894,7 +894,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-052 — Il registro gonfia i token dei turni con strumenti, fino a decine di volte
-**MEDIO · VERIFICATO (banco rieseguito qui) · APERTO**
+**MEDIO · VERIFICATO (banco rieseguito qui) · CORRETTO (il registro scrive la usage finale e basta, che Spring AI accumula già su tutti i giri; `BoundedToolRounds` tiene l'ultimo valore visto invece della somma, e serve solo per il turno che finisce senza risposta. Tolto il `recordSpend` a quattro argomenti. `BoundedToolRoundsTest`, vista fallire (28.000 invece di 7.000). DEPLOYMENT §8: la storia dal 20 al 23/09 sovrastima la chat)**
 
 - **Dove**: `BoundedToolRounds.java:78-82` somma la usage di ogni giro, ma in Spring AI 1.1 la usage
   di ogni risposta è già cumulativa; `ChatService.java:405` aggiunge poi la somma alla usage finale,
@@ -1081,14 +1081,14 @@ raggruppano.
   e nel redirect, validati.
 
 ### S-064 — Il calendario del mese non mostra le gare oltre [-60, +180] giorni
-**MEDIO · VERIFICATO (codice riletto; E2E del subagente) · APERTO**
+**MEDIO · VERIFICATO (codice riletto; E2E del subagente) · CORRETTO (la pagina legge le date segnate dell'intervallo che mostra, settimana e mese insieme, con una query sola (`AthleteEventService.between`); la finestra della home resta alla home. `TheMonthShowsEveryMarkedDateTest`, vista fallire)**
 
 - `PlannedSessionController:97` usa `events.forTheDashboard()`, la finestra della home, per un mese
   che si sfoglia di ±12. È la trappola di `CLAUDE.md` «una query della home non risponde alla domanda
   di uno storico». Correzione: le date segnate dell'intervallo della griglia.
 
 ### S-065 — Salute: un allenamento con una distanza minima fa fallire tutto il lotto, a ogni sincronizzazione
-**MEDIO (solo con `HEALTH_SYNC_ENABLED=true`) · VERIFICATO (E2E del subagente; colonna riletta) · APERTO**
+**MEDIO (solo con `HEALTH_SYNC_ENABLED=true`) · VERIFICATO (E2E del subagente; colonna riletta) · CORRETTO (una porta sola per le sei sorgenti: il costruttore di `NewActivity` rende vuoto un passo più lento di un'ora al km (`Pace.storable`) e un dislivello negativo o oltre 20.000 m; niente più overflow sulla colonna, quindi il lotto del telefono si salva. `HealthWorkoutServiceTest.aDistanceByAccidentIsNotAPace`, vista fallire)**
 
 - `HealthWorkoutService.normalize:141` calcola il passo `durata / km` senza limite, e
   `avg_pace_s_km` è `NUMERIC(6,1)`: uno yoga di 30 minuti con 10 m dà *numeric field overflow* → 500,
@@ -1163,7 +1163,7 @@ raggruppano.
   scarta ciò che non è un numero. La progressione sale senza che la cima sia stata chiusa.
 
 ### S-075 — La barra «le tue domande» conta da mezzanotte, il tetto conta da un'altra finestra
-**MEDIO · VERIFICATO (codice riletto: `AiBudgetGuard.java:424` contro `:276`) · APERTO**
+**MEDIO · VERIFICATO (codice riletto: `AiBudgetGuard.java:424` contro `:276`) · CORRETTO (la barra conta dalla stessa finestra del tetto, e barra, chat e commenti della palestra dicono la stessa cosa: «si azzera entro 24 ore dalla prima domanda della giornata», che è vero (la finestra dura da 20 a 24 ore). `ChangingTheZoneResetsNothingTest.theBarCountsLikeTheCap`, vista fallire)**
 
 - La finestra del tetto si apre alla prima domanda e dura almeno 20 ore; la barra conta dalla
   mezzanotte; la chat dice «si azzera tra 24 ore». Tre promesse diverse, nessuna vera. Si lega a

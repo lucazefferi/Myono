@@ -87,7 +87,8 @@ class MemoryPersistenceFlowIT extends DatabaseIntegrationTestBase {
                 embeddingProvider,
                 budget,
                 ids,
-                0.70);
+                0.70,
+                org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class));
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(
                 testUserId,

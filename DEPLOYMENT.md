@@ -166,6 +166,18 @@ is not on this invoice.
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
+**From V108 every migration starts with `SET LOCAL lock_timeout = '5s';`** (scan S-041,
+`EveryNewMigrationSetsALockTimeoutTest`). During a deploy the old container is still serving: a
+migration that queues behind a long request blocks everybody who arrives after it, and one that takes
+two tables in an order a request takes them the other way is a deadlock. With the timeout it fails in
+five seconds instead, the application does not start, and with the healthcheck of §6.4 in place the
+previous deploy keeps serving. If it happens, redeploy at a quiet moment; do not raise the timeout.
+One table per migration where it can be done.
+
+**And every migration has its checksum in `src/test/resources/applied-migration-checksums.txt`**
+(scan S-029): the test prints the line to add for a new one, and refuses an applied one that changed.
+`flyway repair` runs at start-up only with `APP_FLYWAY_REPAIR_ON_BOOT=true` (§6.3).
+
 **`V95__the_indexes_that_were_missing.sql`** adds seven indexes and nothing else. No row changes,
 no column changes, every query that worked before works identically after, and `IF NOT EXISTS` makes
 it repeatable. **The one thing to watch is the lock.** `CREATE INDEX` — not `CONCURRENTLY`, because
@@ -632,9 +644,13 @@ and put the ceiling comfortably above the busiest day — it is a fuse, not a qu
 `SECURITY` log says `AI platform daily token cap reached`, the athlete gets the ordinary "try again
 shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
 
-The token columns are filled for every caller, including the tool rounds of a chat turn (since
-2026-09-20; before that the ledger recorded only the last round of a turn, so the most expensive
-turns were the ones counted worst).
+The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
+history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written
+several times over - Spring AI already accumulates the usage of every round into the final response,
+and the rounds were added on top (2.4 times the real figure with three rounds, scan S-052). So a
+week of history that includes those days overstates the chat, and a ceiling set from it would be
+set too high. Take the week from 2026-09-24 onwards. A turn cut short by the tool ceiling is billed
+from its last round (S-050).
 
 **Railway is the small half and stays small.** At rest the application sat near 0.3–0.5 GB with
 `-Xmx512m`, and should stay there with `-Xmx1536m` because the periodic GC hands the heap back — to

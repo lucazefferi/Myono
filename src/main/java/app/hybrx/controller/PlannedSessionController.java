@@ -92,12 +92,6 @@ public class PlannedSessionController {
             @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) UUID seduta, Model model) {
         CurrentUser user = currentUserProvider.get();
-        /*
-          Le date segnate, lette UNA VOLTA e usate due: la griglia della settimana e il calendario
-          del mese. Due letture della stessa tabella nella stessa pagina sono due risposte che un
-          giorno non coincidono - ed e' la stessa scelta che la home fa gia' per le sue tre.
-        */
-        var marked = events.forTheDashboard(user.id());
         // Un giorno arriva dal calendario solo se e' davvero una data: cosi' nel campo non puo'
         // finire altro, e un valore storto apre semplicemente il modulo vuoto invece di rompersi.
         model.addAttribute("chosenDay", parseDay(day));
@@ -205,7 +199,21 @@ public class PlannedSessionController {
           qui il dito sposta gli allenamenti. Senza quel gesto, tre pannelli in pagina sono tre
           volte il lavoro per un movimento che parte solo da due frecce.
         */
-        var agendaWeek = planned.week(user.id(), week).stream()
+        var bareWeek = planned.week(user.id(), week);
+        int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
+        var bareMonth = planned.month(user.id(), centre);
+        LocalDate firstShown = earliest(bareWeek.get(0).day(), bareMonth.cells().get(0).day());
+        LocalDate lastShown = latest(bareWeek.get(bareWeek.size() - 1).day(),
+                bareMonth.cells().get(bareMonth.cells().size() - 1).day());
+        /*
+          Le date segnate, lette UNA VOLTA e usate due: la griglia della settimana e il calendario
+          del mese. Due letture della stessa tabella nella stessa pagina sono due risposte che un
+          giorno non coincidono - ed e' la stessa scelta che la home fa gia' per le sue tre.
+          Dall'intervallo che la pagina mostra, e non dalla finestra della home: il mese si sfoglia
+          di un anno per parte, e una gara fuori da -60/+180 giorni spariva dal calendario (S-064).
+        */
+        var marked = events.between(user.id(), firstShown, lastShown);
+        var agendaWeek = bareWeek.stream()
                 .map(slot -> slot.withEvents(marked))
                 .toList();
         model.addAttribute("agendaWeek", agendaWeek);
@@ -238,12 +246,11 @@ public class PlannedSessionController {
           conteggio per pagina - e' che un calendario sfogliabile all'infinito e' un calendario in
           cui ci si perde, e tornare a oggi diventa un problema invece di un gesto.
         */
-        int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
         model.addAttribute("monthOffset", centre);
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
         // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
         // apre.
-        model.addAttribute("month", planned.month(user.id(), centre).withEvents(marked));
+        model.addAttribute("month", bareMonth.withEvents(marked));
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.
@@ -706,4 +713,12 @@ public class PlannedSessionController {
 
     /** E dove si torna dopo aver chiesto o scritto qualcosa. */
     private static final String WEEKLY = "/programmazione";
+
+    private static LocalDate earliest(LocalDate a, LocalDate b) {
+        return a.isBefore(b) ? a : b;
+    }
+
+    private static LocalDate latest(LocalDate a, LocalDate b) {
+        return a.isAfter(b) ? a : b;
+    }
 }

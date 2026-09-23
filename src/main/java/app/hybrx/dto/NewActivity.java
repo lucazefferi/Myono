@@ -41,4 +41,24 @@ public record NewActivity(
         String externalId,
         String source,
         String storedFilePath) {
+
+    /** Più dislivello di così in un'attività sola non è una misura, è una lettura sbagliata. */
+    public static final double MOST_ELEVATION_M = 20_000;
+
+    /**
+     * Una sola porta per le sei sorgenti (file, telefono, Strava, a mano, nell'app, rilettura).
+     *
+     * <p>S-065: un passo calcolato da una distanza per caso, o un dislivello oltre la colonna,
+     * facevano «numeric field overflow» sull'inserimento, e dal telefono arrivano a lotti: un
+     * allenamento così e nessuno dei suoi vicini si salvava, a ogni sincronizzazione. Qui diventano
+     * vuoti, che è quello che sono.
+     */
+    public NewActivity {
+        avgPaceSecondsPerKm = Pace.storable(avgPaceSecondsPerKm);
+        if (elevationGainMeters != null
+                && (elevationGainMeters.isNaN() || elevationGainMeters < 0
+                        || elevationGainMeters > MOST_ELEVATION_M)) {
+            elevationGainMeters = null;
+        }
+    }
 }

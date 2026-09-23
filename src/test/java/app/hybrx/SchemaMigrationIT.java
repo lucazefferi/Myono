@@ -45,14 +45,24 @@ class SchemaMigrationIT extends DatabaseIntegrationTestBase {
         assertThat(count).isEqualTo(1);
     }
 
+    /**
+     * Scan S-040: an approximate index over every athlete's notes took about forty neighbours from
+     * all of them and then dropped the other athletes' - the coach got fewer notes than it should,
+     * or none. The search starts from the athlete's own rows instead, which is exact.
+     */
     @Test
-    @DisplayName("the AI memory embedding uses an HNSW index")
-    void aiMemoryHasHnswIndex() {
-        String indexDefinition = jdbc.queryForObject(
-                "SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_ai_memory_embedding'",
+    @DisplayName("the notes are searched per athlete, with no global approximate index")
+    void aiMemoryIsSearchedPerAthlete() {
+        Integer approximate = jdbc.queryForObject(
+                "SELECT count(*) FROM pg_indexes WHERE tablename = 'ai_memory'"
+                        + " AND (indexdef ILIKE '%hnsw%' OR indexdef ILIKE '%ivfflat%')",
+                Integer.class);
+        String perAthlete = jdbc.queryForObject(
+                "SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_ai_memory_user'",
                 String.class);
 
-        assertThat(indexDefinition).contains("hnsw").contains("vector_cosine_ops");
+        assertThat(approximate).isZero();
+        assertThat(perAthlete).contains("user_id");
     }
 
     @Test

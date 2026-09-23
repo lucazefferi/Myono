@@ -898,7 +898,9 @@ comments included.
 **Every migration has a line in `src/test/resources/applied-migration-checksums.txt`**: a new one
 adds its line (the test prints it), an applied one never changes it. `flyway repair` no longer runs
 on every boot - it silently accepted an edited migration - and exists only behind
-`APP_FLYWAY_REPAIR_ON_BOOT`, for one deploy (scan S-029).
+`APP_FLYWAY_REPAIR_ON_BOOT`, for one deploy (scan S-029). And from V108 **every migration starts with
+`SET LOCAL lock_timeout = '5s';`** - during a deploy the old container still serves, and a migration
+queued behind a request blocks everyone after it (scan S-041, `EveryNewMigrationSetsALockTimeoutTest`).
 
 ---
 

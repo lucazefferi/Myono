@@ -12,9 +12,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.MemoryEntry;
+import app.hybrx.event.NoteToRemember;
 import app.hybrx.model.MemorySource;
 import app.hybrx.repository.AiMemoryRepository;
 import app.hybrx.util.IdGenerator;
@@ -90,6 +94,8 @@ public class MemoryService {
     private static final int MAX_ATHLETE_NOTES = 200;
 
     private final AiMemoryRepository memories;
+    /** Carries {@link #rememberAfterCommit} past the caller's transaction. */
+    private final ApplicationEventPublisher events;
     private final ObjectProvider<EmbeddingModel> embeddingModel;
     private final AiBudgetGuard budget;
     private final IdGenerator idGenerator;
@@ -100,7 +106,9 @@ public class MemoryService {
             ObjectProvider<EmbeddingModel> embeddingModel,
             AiBudgetGuard budget,
             IdGenerator idGenerator,
-            @Value("${app.ai.memory.similarity-threshold:0.70}") double similarityThreshold) {
+            @Value("${app.ai.memory.similarity-threshold:0.70}") double similarityThreshold,
+            ApplicationEventPublisher events) {
+        this.events = events;
         this.memories = memories;
         // Injected lazily: with no API key configured there is no embedding model, and the rest of
         // the application must still start and work (spec §9.10).
@@ -206,6 +214,26 @@ public class MemoryService {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
             return false;
         }
+    }
+
+    /**
+     * The same as {@link #rememberIfNew}, once the caller's transaction has committed and on another
+     * thread.
+     *
+     * <p>For callers inside a transaction. Writing a note means calling the embedding provider, and
+     * doing it in the caller's transaction held a pooled connection for the whole call and let a
+     * failed insert abort the caller's own save (scan S-038). Nothing is written if the caller rolls
+     * back, which is right: the note describes something that then did not happen.
+     */
+    public void rememberAfterCommit(UUID userId, String content, MemorySource source) {
+        events.publishEvent(new NoteToRemember(userId, content, source));
+    }
+
+    /** Where {@link #rememberAfterCommit} arrives: after the commit, or at once with no transaction. */
+    @Async
+    @TransactionalEventListener(fallbackExecution = true)
+    public void onNoteToRemember(NoteToRemember note) {
+        rememberIfNew(note.userId(), note.content(), note.source());
     }
 
     /**

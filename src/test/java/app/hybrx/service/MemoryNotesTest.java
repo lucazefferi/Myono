@@ -59,7 +59,8 @@ class MemoryNotesTest {
         // runs in production: ten a minute, and the shared daily cap.
         budget = new AiBudgetGuard(mock(app.hybrx.repository.AiCallRepository.class),
                 new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0);
-        service = new MemoryService(memories, provider, budget, ids, 0.70);
+        service = new MemoryService(memories, provider, budget, ids, 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
     }
 
     @Test
@@ -128,7 +129,8 @@ class MemoryNotesTest {
         AiBudgetGuard counted = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0);
         MemoryService counting = new MemoryService(memories, provider, counted,
-                mock(IdGenerator.class), 0.70);
+                mock(IdGenerator.class), 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
 
         assertThat(counting.addNote(athlete, "una nota")).isNull();
 
@@ -183,7 +185,8 @@ class MemoryNotesTest {
         ObjectProvider<EmbeddingModel> none = mock(ObjectProvider.class);
         when(none.getIfAvailable()).thenReturn(null);
         MemoryService offline = new MemoryService(memories, none, budget,
-                mock(IdGenerator.class), 0.70);
+                mock(IdGenerator.class), 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
 
         assertThat(offline.addNote(athlete, "something")).isEqualTo("memory.error.unavailable");
         verify(memories, never()).save(any(), any(), any(), any(), any());

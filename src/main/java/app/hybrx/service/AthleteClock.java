@@ -7,6 +7,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +51,20 @@ public class AthleteClock {
     private final UserAccountRepository users;
     private final ZoneId defaultZone;
 
+    /**
+     * The zone of each athlete, for a minute.
+     *
+     * <p>A hundred places ask for it, and a render of the home asked the {@code users} row for it
+     * about twenty times - one read of the same string per box, per coach, per strip (scan S-042).
+     * A zone changes when somebody travels, and {@link #rememberZone} forgets the old one at once;
+     * a minute of the old one on another thread is the worst case. Bounded, so it cannot grow with
+     * the number of athletes (CacheConfig's rule).
+     */
+    private final Cache<UUID, ZoneId> zones = Caffeine.newBuilder()
+            .maximumSize(10_000)
+            .expireAfterWrite(java.time.Duration.ofMinutes(1))
+            .build();
+
     public AthleteClock(UserAccountRepository users,
             @Value("${app.time-zone:Europe/Rome}") String defaultZone) {
         this.users = users;
@@ -68,12 +85,13 @@ public class AthleteClock {
     }
 
     /** The athlete's zone, or the configured default when they have not reported one. */
-    @Transactional(readOnly = true)
     public ZoneId zoneOf(UUID userId) {
-        ZoneId zone = users.findById(userId)
-                .map(account -> zoneOrNull(account.getTimeZone()))
-                .orElse(null);
-        return zone == null ? defaultZone : zone;
+        return zones.get(userId, id -> {
+            ZoneId zone = users.findById(id)
+                    .map(account -> zoneOrNull(account.getTimeZone()))
+                    .orElse(null);
+            return zone == null ? defaultZone : zone;
+        });
     }
 
     /** Today, where the athlete is. */
@@ -286,14 +304,34 @@ public class AthleteClock {
     }
 
     /**
+     * L'inizio della finestra aperta, senza aprirne una: per chi conta e non spende.
+     *
+     * <p>La barra «le tue domande» e il controllo della corsia dei consigli contavano dalla
+     * mezzanotte nel fuso di adesso, e il tetto da questa finestra: tre promesse diverse, e cambiando
+     * fuso la corsia dei consigli si azzerava a ogni ora (scan S-051, S-075). Adesso contano tutti da
+     * qui. Quando nessuna finestra e' aperta non c'e' niente da contare, quindi l'inizio e' adesso:
+     * la prossima chiamata ne aprira' una ({@link #allowanceWindowStart}).
+     */
+    @Transactional(readOnly = true)
+    public Instant activeWindowStart(UUID userId) {
+        Instant now = Instant.now();
+        return users.findById(userId)
+                .filter(account -> account.getAiAllowanceFrom() != null
+                        && account.getAiAllowanceUntil() != null
+                        && now.isBefore(account.getAiAllowanceUntil()))
+                .map(account -> account.getAiAllowanceFrom())
+                .orElse(now);
+    }
+
+    /**
      * Il minimo che una finestra puo' durare.
      *
      * <p>Una finestra si apre alla prima chiamata, non a mezzanotte, quindi questo minimo morde
      * quasi sempre: chi fa la prima domanda dopo le quattro del mattino ha venti ore da quel
      * momento, e la finestra dopo comincia alla prima chiamata dopo quelle venti ore. Solo chi
      * comincia fra mezzanotte e le quattro si ferma alla mezzanotte seguente. Il prezzo di non
-     * poter essere aggirati; che l'effetto per l'atleta non sia "si azzera a mezzanotte" e' la voce
-     * S-075 dello scan di produzione.
+     * poter essere aggirati; ed e' per questo che la barra e i messaggi dicono "entro 24 ore dalla
+     * prima domanda della giornata" e non "a mezzanotte" (S-075).
      */
     private static final java.time.Duration MIN_ALLOWANCE_WINDOW = java.time.Duration.ofHours(20);
 
@@ -319,6 +357,7 @@ public class AthleteClock {
                 return false;
             }
             account.setTimeZone(zone.getId());
+            zones.invalidate(userId);
             log.info("Time zone for user {} recorded as {}", userId, zone.getId());
             return true;
         }).orElse(false);

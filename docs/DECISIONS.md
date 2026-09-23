@@ -16910,3 +16910,27 @@ scaduta per il limite passava dal logout completo di Spring, e il gestore del re
 token su **ogni** dispositivo: il quarto accesso avrebbe scollegato gli altri tre. La sessione scaduta
 adesso esce solo da quel dispositivo (contesto e cookie suoi). Rimedio scritto prima che il difetto
 arrivasse in produzione, e con la prova vista fallire sul gestore predefinito.
+
+**S-038, S-040, S-041 — il database sotto carico.** La nota di una gara segnata chiamava il fornitore di
+embedding dentro la transazione che salvava la gara: con il fornitore lento teneva una connessione del
+pool (dieci in tutto) per tutta la chiamata, e un inserimento fallito della nota abortiva la gara. Ora la
+nota parte da un evento ascoltato **dopo il commit e su un altro thread**; se la gara non si salva, la
+nota non si scrive, che è giusto. La ricerca delle note simili passava da un indice HNSW di **tutti** gli
+atleti, che prende una quarantina di vicini fra le note di tutti e poi scarta quelle degli altri: l'indice
+è tolto (V108) e la ricerca è esatta sulle note dell'atleta, al massimo 500, circa un millisecondo.
+**Scelto di togliere e non di sistemare** l'indice: un indice per atleta non esiste in pgvector, e la
+ricerca esatta costa meno dell'aggiornamento del grafo a ogni nota scritta. E da V108 ogni migrazione
+dichiara quanto aspetta un lock; le 107 già applicate restano come sono, perché sono immutabili.
+
+**S-042, S-051, S-052, S-075 — contare giusto.** Il registro dei token sommava l'uso di ogni giro di
+strumenti a una risposta finale che in Spring AI 1.1 lo contiene già: con tre giri scriveva 2,4 volte il
+vero. Adesso scrive la risposta finale e basta; per un turno interrotto, l'ultimo giro visto. La storia
+dal 20 al 23/09 sovrastima la chat, ed è scritto in DEPLOYMENT dove si spiega come scegliere il tetto a
+token. La corsia dei consigli e la barra «le tue domande» contavano dalla mezzanotte del fuso di adesso,
+il tetto da una finestra fissata alla prima chiamata: cambiando fuso ogni ora i sedici consigli
+diventavano centinaia, e la barra mostrava un numero che il tetto non rispettava. Adesso contano tutti
+dalla stessa finestra, e i testi dicono quando si azzera davvero. **Scelto di non mostrare l'ora esatta
+dell'azzeramento**: la frase «entro 24 ore dalla prima domanda della giornata» è vera sempre, e l'ora
+esatta sarebbe un'informazione in più da tenere giusta in tre posti. Il fuso di un atleta, letto una
+ventina di volte a ogni resa della home, si tiene in memoria un minuto; il resto delle 60-90 query della
+home resta aperto.

@@ -35,6 +35,7 @@ final class TestClocks {
         Instant midnight = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
         when(clock.startOfToday(any(UUID.class))).thenReturn(midnight);
         when(clock.allowanceWindowStart(any(UUID.class))).thenReturn(midnight);
+        when(clock.activeWindowStart(any(UUID.class))).thenReturn(midnight);
         when(clock.startOfToday(any(AthleteProfile.class))).thenReturn(midnight);
         when(clock.today(any(UUID.class))).thenReturn(LocalDate.now(ZoneOffset.UTC));
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneOffset.UTC);

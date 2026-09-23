@@ -88,7 +88,8 @@ class BoundedToolRoundsTest {
         while (completions < 100 && stop == null) {
             completions++;
             try {
-                rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1000, 10));
+                // Cumulativo, come lo scrive Spring AI: mille token in più a ogni giro.
+                rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1000 * completions, 10));
             } catch (RuntimeException e) {
                 stop = e;
             }
@@ -98,18 +99,23 @@ class BoundedToolRoundsTest {
         assertThat(completions).as("cinque giri, uno per rispondere, e il settimo chiude")
                 .isEqualTo(7);
         assertThat(rounds.spentBy(turn).promptTokens())
-                .as("anche il turno interrotto si paga per intero")
+                .as("anche il turno interrotto si paga per intero, dall'ultimo giro visto")
                 .isEqualTo(7000);
     }
 
+    /**
+     * Scan S-052: Spring AI 1.1 accumula già l'uso di ogni giro nella risposta del giro dopo, quindi
+     * il costo del turno è l'ultimo visto. Sommarli di nuovo scriveva 2,4 volte il vero con tre giri.
+     */
     @Test
-    @DisplayName("il costo di ogni giro è sommato, e letto una volta sola")
+    @DisplayName("il costo del turno è l'ultimo giro visto, che li contiene tutti, e si legge una volta")
     void theRoundsAreCounted() {
         when(delegate.executeToolCalls(any(), any())).thenReturn(
                 ToolExecutionResult.builder().conversationHistory(List.of()).build());
 
+        // Cumulativi, come li scrive Spring AI: il secondo giro contiene il primo.
         rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1000, 120));
-        rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1400, 80));
+        rounds.executeToolCalls(promptFor(turn), responseAskingForATool(2400, 200));
 
         BoundedToolRounds.Spent spent = rounds.spentBy(turn);
         assertThat(spent.rounds()).isEqualTo(2);

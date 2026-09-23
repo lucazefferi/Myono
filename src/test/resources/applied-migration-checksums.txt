@@ -108,3 +108,4 @@ V104__every_row_says_when.sql 1254515236
 V105__what_kind_of_athlete.sql -704897049
 V106__the_week_can_be_rearranged.sql -117604404
 V107__what_an_exercise_loads.sql 1681997835
+V108__the_notes_are_searched_per_athlete.sql 441104856
