@@ -319,15 +319,16 @@ class SideMenuTest {
 
         String top = rule(css, ".menu-panel .menu-top[aria-current=\"page\"] {");
         assertThat(top)
-                .as("la voce di primo livello: il gradiente del tema come fondo")
-                .contains("background: linear-gradient(90deg, color-mix(in srgb, var(--accent)")
+                .as("la voce di primo livello: il filo d'accento attorno, come chiesto")
+                .contains("box-shadow: inset 0 0 0 1px var(--accent)")
+                .contains("background: var(--accent-soft)")
                 .as("e il testo resta del suo livello - la proprieta' color, non border-color")
                 .doesNotContainPattern("(?m)^\\s*color:");
 
         String sub = lastRule(css, ".menu-panel .menu-group > a[aria-current=\"page\"] {");
         assertThat(sub)
-                .as("la sottovoce: un fondo chiaro")
-                .contains("background:")
+                .as("la sottovoce: lo stesso filo")
+                .contains("box-shadow: inset 0 0 0 1px var(--accent)")
                 .as("e il tono delle sottovoci, non quello del primo livello")
                 .doesNotContainPattern("(?m)^\\s*color:");
         assertThat(css)
@@ -336,41 +337,71 @@ class SideMenuTest {
     }
 
     /**
-     * <b>Un gruppo aperto è un riquadro col filo del tema.</b> È il riquadro, adesso, a dire «queste
-     * voci stanno sotto quella», che era il lavoro dell'albero di fili e pallini del cassetto di
-     * prima: il rientro da solo non basta, perché con due gruppi aperti di fila l'ultima voce
-     * rientrata e l'intestazione successiva si leggono come una lista sola.
+     * <b>Un gruppo aperto è un riquadro col filo d'accento, e la voce che lo apre è il pieno
+     * d'accento.</b> <i>«Le voci estese devono mostrare un bordo d'accento che include tutte le
+     * sottovoci, mentre la voce che le apre deve avere lo sfondo pieno color accento e il font bianco
+     * dentro»</i> — e poi <i>«colori non leggibili: usa il colore del font più adatto»</i>.
      *
-     * <p>Tre cose si possono perdere in silenzio: che il filo sia il gradiente <b>del tema</b> (due
-     * variabili, non due colori scritti — un colore scritto è un tema solo); che il gruppo dentro al
-     * gruppo <b>non</b> disegni un secondo riquadro, perché un riquadro nel riquadro nel pannello è
-     * una matrioska; e che la sottovoce corrente abbia la sua barretta.
+     * <p>Quattro cose si possono perdere in silenzio: che il filo sia l'accento scelto e non un colore
+     * scritto; che il testo sul pieno sia quello che si legge — bianco sul rosa, l'inchiostro dei
+     * bottoni pieni sugli accenti chiari, dove il bianco fa 1,3 di contrasto; che il gruppo dentro al
+     * gruppo non disegni un secondo riquadro; e che il pannello e l'anello portino lo stesso filo.
      *
-     * <p>Che le frecce di voci e sottovoci stiano in una colonna sola è una misura, fatta nel
-     * browser riga per riga: qui c'è il conto che la tiene, non la misura.
+     * <p>E una che si è persa davvero: {@code overflow: hidden} sul riquadro, messo per arrotondare il
+     * pieno, collassava il gruppo aperto in una barra d'accento. Trovato rendendolo nei sette temi;
+     * gli angoli adesso li porta la voce che lo apre.
      */
     @Test
-    @DisplayName("un gruppo aperto e' un riquadro col gradiente del tema")
-    void anOpenGroupIsABoxInTheThemeGradient() throws IOException {
+    @DisplayName("un gruppo aperto e' un riquadro d'accento, e la voce che lo apre il suo pieno")
+    void anOpenGroupIsABoxInTheAccent() throws IOException {
         String css = stylesheet();
 
-        assertThat(rule(css, ".menu-panel .menu-group[open] {"))
-                .contains("linear-gradient(160deg, var(--accent), var(--accent-2)) border-box");
+        String box = rule(css, ".menu-panel .menu-group[open] {");
+        assertThat(box).contains("border: 1px solid var(--accent)")
+                .as("niente overflow: collassava il gruppo in una barra")
+                .doesNotContain("overflow");
+        assertThat(rule(css, ".menu-panel .menu-group[open] > summary.menu-top {"))
+                .contains("background: var(--accent)")
+                .contains("color: var(--menu-on-fill)");
+        assertThat(css)
+                .as("il testo sul pieno: l'inchiostro dei bottoni pieni, bianco sul rosa")
+                .contains("--menu-on-fill: var(--on-accent);")
+                .contains(":root[data-accent=\"pink\"] .menu-panel { --menu-on-fill: #fff; }");
         assertThat(rule(css, ".menu-panel .menu-group-inner[open] {"))
                 .as("il gruppo dentro al gruppo non ha un secondo riquadro")
                 .contains("border: 0")
                 .contains("background: none");
-        assertThat(rule(css, ".menu-panel .menu-group > a[aria-current=\"page\"]::before {"))
-                .as("la barretta della sottovoce in cui si e', nel gradiente del tema")
-                .contains("linear-gradient(180deg, var(--accent), var(--accent-2))");
         assertThat(rule(css, ".menu-panel {\n  position: fixed;"))
                 .as("e il pannello porta lo stesso filo")
-                .contains("linear-gradient(160deg, var(--accent), var(--accent-2)) border-box")
+                .contains("border: 1.5px solid var(--accent)")
                 .as("attaccato a destra, tondo solo a sinistra: \"deve essere arrotondato solo a"
                         + " sinistra\", \"e essere 100% alto\"")
                 .contains("border-radius: 26px 0 0 26px")
                 .contains("top: 0;")
                 .contains("bottom: 0;")
                 .contains("right: 0;");
+        assertThat(rule(css, ".menu-ring {")).contains("border: 2.5px solid var(--accent)");
+    }
+
+    /**
+     * <b>Le icone del menu sono sempre del colore del testo</b>: <i>«icone sempre bianche o nere in
+     * base al tema scelto»</i>. Nessuna regola del menu le accende d'accento — nemmeno sulla voce in
+     * cui sei, dove a dirlo basta il filo.
+     */
+    @Test
+    @DisplayName("le icone del menu non si accendono d'accento")
+    void theIconsAreInk() throws IOException {
+        String css = stylesheet();
+        java.util.regex.Matcher regole = java.util.regex.Pattern
+                .compile("(?m)^[^{}\\n]*\\.menu-panel[^{}]*\\.ico[^{}]*\\{[^}]*\\}").matcher(css);
+        int viste = 0;
+        while (regole.find()) {
+            viste++;
+            assertThat(regole.group())
+                    .as("una regola del menu che colora un'icona")
+                    .doesNotContain("var(--accent)")
+                    .doesNotContain("--ico-tint");
+        }
+        assertThat(viste).as("le regole delle icone del menu esistono").isPositive();
     }
 }

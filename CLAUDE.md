@@ -609,12 +609,14 @@ them, which reads as a double circle.
 **One state cannot answer two questions.** In the drawer the accent means exactly one thing — a
 top-level entry — and the current page took the accent whatever its level, so a sub-entry lit up read
 as a top-level one: the tree said one thing and the colour another. Reported as *"Attività
-programmate è sotto Allenamenti, perché è rossa? Non è coerente"*. Since the drawer's redesign (each
-theme's gradient, the app's icons) the signals changed and the rule did not: the level is said by the
-icon (top-level entries have one, sub-entries do not), the group's box and the text tone; where you
-are is said by the background, plus the gradient bar on a sub-entry — **and neither current-page rule
-writes a `color`**. The first draft of the redesign brightened the current sub-entry to full ink,
-which is the same defect in a quieter colour. Before borrowing an existing visual signal for a second
+programmate è sotto Allenamenti, perché è rossa? Non è coerente"*. Since the drawer's redesign the
+signals changed and the rule did not: the level is said by the icon (top-level entries have one,
+sub-entries do not), the case (top-level uppercase, sub-entries not), the group's accent box and the
+text tone; where you are is said by the thin accent ring and the soft accent fill — **and neither
+current-page rule writes a `color`**. The first draft of the redesign brightened the current
+sub-entry to full ink, which is the same defect in a quieter colour. The open group's head is a full
+accent fill, like a primary button, with the ink that reads on it (`--menu-on-fill`: white on pink,
+`--on-accent` elsewhere — white on volt is 1.3:1). Before borrowing an existing visual signal for a second
 meaning, check what it already means everywhere else it appears.
 
 **The confirmation dialogue is one for the whole application.** `data-confirm` on the pressed button

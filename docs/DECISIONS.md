@@ -15965,6 +15965,29 @@ finisce allo stesso pixel, misurato nel browser riga per riga. «Esci» resta un
 tutti gli altri, com'era: la vecchia regola perdeva già contro `button[class]`, e i bottoni sono
 metallici per regola.
 
+**Poi ricondotto allo stile del resto dell'app.** *«Il menu laterale ha uno stile troppo diverso dal
+resto dell'app, diamo coerenza stilistica»*, con le istruzioni: le linee di bordo, il bordo della
+pagina in cui sei e il riquadro di un gruppo aperto **dell'accento scelto**, la voce che apre un
+gruppo con **lo sfondo pieno d'accento e il testo bianco**, le icone **sempre bianche o nere** secondo
+il tema, e il font dell'app. Quindi via i gradienti, via gli aloni sul fondo (il pannello è il
+`--panel` di sempre), via l'icona accesa sulla voce corrente: a dire dove sei basta il filo.
+L'ordine delle etichette è cambiato tre volte nello stesso giro e si è fermato qui: **voci principali
+in maiuscolo spaziato**, come le etichette delle carte, **sottovoci con la sola iniziale maiuscola**.
+A 390 px ci stanno tutte; a 360 la più lunga («I tuoi dati e abbonamento») si taglia coi puntini, che
+è la regola degli elenchi qui dentro: la riga intera resta il bersaglio.
+
+**Il testo bianco solo dove si legge.** Il foglio lo aveva misurato quando ha scelto `--on-accent`
+per i bottoni pieni: il bianco sui pieni d'accento fa da 1,3 a 3,6 di contrasto, cioè sparisce su
+volt, verde, ghiaccio e tiffany. Chiesto, e poi confermato: *«colori non leggibili: usa il colore del
+font più adatto»*. `--menu-on-fill` è bianco sul rosa e `--on-accent` altrove; guardato in tutti e
+sette i temi e nel chiaro.
+
+**Due difetti trovati rendendolo, non guardando il foglio.** Un `overflow: hidden` sul riquadro del
+gruppo, messo per arrotondarne il pieno, collassava il gruppo aperto in una barra d'accento: gli
+angoli adesso li porta la voce che lo apre. E un bordo da 1 px sulla voce corrente la allargava di un
+pixel per lato, facendo uscire la sua freccia dalla colonna misurata: è un anello interno
+(`box-shadow: inset 0 0 0 1px`), che disegna lo stesso filo senza spostare niente.
+
 `TheDrawerRendersTest` rende il cassetto dentro al layout vero (una pagina vuota in
 `src/test/resources/templates/banco/`): nome, tipo, un'icona per ogni voce — un nome d'icona
 sbagliato non rende niente, e la prova va in rosso. `SideMenuTest` ha spostato le due prove del

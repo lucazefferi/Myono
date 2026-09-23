@@ -515,9 +515,11 @@ informativo senza vendor lock-in.
   destra, a tutta altezza, tondo solo a sinistra, con il filo nel gradiente dell'accento scelto. In
   cima il nome dell'atleta e come si definisce (se l'ha detto), accanto a un anello con la foto del
   profilo, o l'iniziale quando la foto non c'è.
-  Ogni voce di primo livello ha un'icona dell'applicazione; un gruppo aperto è un riquadro col
-  gradiente del tema, con le sottovoci dentro senza icona. Le voci, i gruppi e l'ordine sono quelli
-  di prima.
+  Ogni voce di primo livello ha un'icona dell'applicazione (sempre del colore del testo) ed è in
+  maiuscolo; le sottovoci no. Il filo del pannello, l'anello, il bordo della pagina in cui sei e il
+  riquadro di un gruppo aperto sono dell'accento scelto; la voce che apre un gruppo è un pieno
+  d'accento, con il testo che ci si legge sopra (bianco sul rosa). Le voci, i gruppi e l'ordine sono
+  quelli di prima.
   > **[v3.12]** prima le voci erano in maiuscolo condensato nel colore dell'accento, e i gruppi aperti
   > disegnavano un albero di fili e pallini.
 - **[v3.10] (2026-09-22) La cartolina ha quattro scelte: dove sta il marchio, il carattere (pulito
