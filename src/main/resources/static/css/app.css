@@ -5571,8 +5571,8 @@ nav.top {
   principali in maiuscolo e le sottovoci no. L'accento e' una variabile, quindi sette temi
   sono sette cassetti senza una riga in piu' in questo file.
 
-  ATTACCATO AL BORDO DESTRO, a tutta altezza, E TONDO SOLO A SINISTRA: "deve essere arrotondato solo
-  a sinistra". Il lato che entra dallo schermo non ha angoli ne' filo - un filo contro il bordo del
+  ATTACCATO AL BORDO DESTRO, a tutta altezza, e smussato solo a sinistra: "deve essere arrotondato
+  solo a sinistra", e poi "quadrato, con un lievissimo smussamento degli spigoli". Il lato che entra dallo schermo non ha angoli ne' filo - un filo contro il bordo del
   telefono sarebbe una riga colorata sul vetro - e il fondo arriva sotto alla barra dei gesti con il
   suo margine di sicurezza dentro. Transform + visibility, non display: la corsa si anima, e da chiuso il pannello e' fuori dal
   fuoco e dal tocco - visibility lo toglie dall'ordine di tabulazione, un'opacita' a zero no.
@@ -5590,7 +5590,10 @@ nav.top {
   flex-direction: column;
   border: 1.5px solid var(--accent);
   border-right: 0;
-  border-radius: 26px 0 0 26px;
+  /* "Quadrati, con un lievissimo smussamento degli spigoli": il pannello e i suoi riquadri - la voce
+     in cui sei e il gruppo aperto - hanno lo stesso raggio, da qui. */
+  --menu-r: 4px;
+  border-radius: var(--menu-r) 0 0 var(--menu-r);
   background: var(--panel);
   box-shadow: var(--shadow-panel);
   /* Il testo sul pieno d'accento: vedi il gruppo aperto, in fondo al foglio. */
@@ -5751,14 +5754,14 @@ nav.top {
    usciva dalla colonna di tutte le altre - la stessa colonna misurata riga per riga. */
 .menu-panel .menu-top[aria-current="page"] {
   box-shadow: inset 0 0 0 1px var(--accent);
-  border-radius: 12px;
+  border-radius: var(--menu-r);
   background: var(--accent-soft);
   margin: 2px 0;
 }
 .menu-panel .menu-top:hover,
 .menu-panel .menu-top:focus-visible {
   background: color-mix(in srgb, var(--ink) 5%, transparent);
-  border-radius: 12px;
+  border-radius: var(--menu-r);
   text-decoration: none;
 }
 .menu-panel .menu-top[aria-current="page"]:hover { background: var(--accent-soft); }
@@ -14232,7 +14235,7 @@ h3.session-exercise-name {
 .menu-panel .menu-group[open] {
   margin: 4px 0;
   border: 1px solid var(--accent);
-  border-radius: 14px;
+  border-radius: var(--menu-r);
   padding-bottom: 6px;
 }
 /* Dentro al riquadro la riga perde il pixel del suo filo, e la freccia lo ridarebbe a sinistra. */
@@ -14240,7 +14243,7 @@ h3.session-exercise-name {
   border-bottom-color: transparent;
   padding-right: 11px;
   /* Gli angoli del pieno seguono quelli del riquadro, un pixel dentro al suo filo. */
-  border-radius: 13px 13px 0 0;
+  border-radius: calc(var(--menu-r) - 1px) calc(var(--menu-r) - 1px) 0 0;
   background: var(--accent);
   color: var(--menu-on-fill);
 }
@@ -14283,7 +14286,7 @@ h3.session-exercise-name {
 .menu-panel .menu-group > a:focus-visible,
 .menu-panel .menu-group-inner > summary:hover {
   background: color-mix(in srgb, var(--ink) 5%, transparent);
-  border-radius: 12px;
+  border-radius: var(--menu-r);
   text-decoration: none;
 }
 /* Senza color: la sottovoce corrente resta del tono delle sottovoci. Accesa come una voce di primo
@@ -14292,7 +14295,7 @@ h3.session-exercise-name {
 .menu-panel .menu-group > a[aria-current="page"] {
   box-shadow: inset 0 0 0 1px var(--accent);
   border-top-color: transparent;
-  border-radius: 12px;
+  border-radius: var(--menu-r);
   background: var(--accent-soft);
 }
 .menu-panel .menu-group > a[aria-current="page"] + a { border-top-color: transparent; }

@@ -374,9 +374,10 @@ class SideMenuTest {
         assertThat(rule(css, ".menu-panel {\n  position: fixed;"))
                 .as("e il pannello porta lo stesso filo")
                 .contains("border: 1.5px solid var(--accent)")
-                .as("attaccato a destra, tondo solo a sinistra: \"deve essere arrotondato solo a"
-                        + " sinistra\", \"e essere 100% alto\"")
-                .contains("border-radius: 26px 0 0 26px")
+                .as("attaccato a destra, smussato solo a sinistra e appena: \"arrotondato solo a"
+                        + " sinistra\", \"100% alto\", \"quadrati con un lievissimo smussamento\"")
+                .contains("--menu-r: 4px;")
+                .contains("border-radius: var(--menu-r) 0 0 var(--menu-r)")
                 .contains("top: 0;")
                 .contains("bottom: 0;")
                 .contains("right: 0;");

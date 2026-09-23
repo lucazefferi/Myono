@@ -15976,6 +15976,11 @@ in maiuscolo spaziato**, come le etichette delle carte, **sottovoci con la sola 
 A 390 px ci stanno tutte; a 360 la più lunga («I tuoi dati e abbonamento») si taglia coi puntini, che
 è la regola degli elenchi qui dentro: la riga intera resta il bersaglio.
 
+**Squadrato.** *«Fai i bordi del menu laterale e i due box quadrati, con un lievissimo smussamento
+degli spigoli»*: il pannello, la voce in cui sei e il gruppo aperto hanno lo stesso raggio, 4 px, in
+una variabile sola (`--menu-r`), e il pieno della voce che apre un gruppo ne prende uno meno un
+pixel, perché sta dentro al filo. L'anello della foto resta un cerchio.
+
 **Il testo bianco solo dove si legge.** Il foglio lo aveva misurato quando ha scelto `--on-accent`
 per i bottoni pieni: il bianco sui pieni d'accento fa da 1,3 a 3,6 di contrasto, cioè sparisce su
 volt, verde, ghiaccio e tiffany. Chiesto, e poi confermato: *«colori non leggibili: usa il colore del
