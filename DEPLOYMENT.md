@@ -418,6 +418,13 @@ Railway application filesystems are ephemeral across redeploys. Mount a persiste
 Without it, uploaded `.FIT` files can disappear while the database and activity summaries continue to
 look healthy.
 
+> **Today the `Hybrx` service has no volume mounted** (scan S-005, read from Railway on 2026-09-23), so
+> the originals are lost at every deploy. Nothing re-reads an original after the import, and since
+> 2026-09-23 an import that failed - for instance because its file was lost during a deploy - no
+> longer blocks uploading the same file again. **Decided on 2026-09-23: the volume is not needed
+> today and is postponed** (`docs/FUTURE_IMPL.md` §13.3); mount it when a feature has to re-read the
+> originals. Until then this paragraph describes the future setup, not the current one.
+
 ### 6.3 Application variables
 
 Typical Railway application variables:
@@ -439,6 +446,7 @@ Typical Railway application variables:
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/MOBILE.md`. |
+| `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until midnight. Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
@@ -506,6 +514,21 @@ calendar because somebody put them there. They stay movable and deletable one by
 The column is what makes pressing the button twice safe: saving again deletes the still-future rows
 carrying that cycle id and rewrites them, instead of doubling the agenda. It is `ON DELETE SET NULL`,
 so closing a block leaves those sessions in place and merely unlinks them.
+
+### 6.3bis Before launch: what only the operator can do
+
+The production scan found these, and none of them is code; this session reads Railway and never
+changes it. Each is a setting or a deletion, done once:
+
+| Scan | What to do | Why |
+| --- | --- | --- |
+| S-004 | Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4) | a deploy that cannot start stays off, the old one keeps serving |
+| S-002 | «Wait for CI» on, now that CI is green | a red build is not deployed |
+| S-003 | Remove the public TCP proxy of the database; check first that `DB_URL` uses the private host | the health data is reachable only through the application |
+| S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8) | a ceiling on what is said to the model, not only how often |
+| S-007 | Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base | the coach does not switch off for everybody at 130 athletes |
+| S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
+| S-009 | Remove `hybrx-loadtest-runner`, delete the test account and its data, review `AI_UNLIMITED_ACCOUNTS` | nothing in production that was built to hit production |
 
 ### 6.4 Port and health check
 

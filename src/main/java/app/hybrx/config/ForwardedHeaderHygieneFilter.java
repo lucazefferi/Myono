@@ -34,6 +34,12 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
 
     static final String FORWARDED = "Forwarded";
     static final String X_FORWARDED_FOR = "X-Forwarded-For";
+    /**
+     * Hidden like {@code Forwarded}: no proxy of ours sets it, and a value with {@code ;} or
+     * {@code //} made the path look different from {@code /login} to the throttle while Spring
+     * Security still treated it as the sign-in (scan S-025).
+     */
+    static final String X_FORWARDED_PREFIX = "X-Forwarded-Prefix";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -59,22 +65,32 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
 
         @Override
         public String getHeader(String name) {
-            if (FORWARDED.equalsIgnoreCase(name)) {
+            if (hidden(name)) {
                 return null;
             }
             if (X_FORWARDED_FOR.equalsIgnoreCase(name)) {
-                return lastHop(super.getHeader(name));
+                return lastHop(allLines(name));
             }
             return super.getHeader(name);
         }
 
+        /**
+         * Every line of the header, joined. {@code getHeader} returns only the first: when the edge
+         * appends its hop as a line of its own, the first line is the one the client wrote, and
+         * the "last hop" of it was the client's choice (scan S-025).
+         */
+        private String allLines(String name) {
+            List<String> lines = Collections.list(super.getHeaders(name));
+            return lines.isEmpty() ? null : String.join(",", lines);
+        }
+
         @Override
         public Enumeration<String> getHeaders(String name) {
-            if (FORWARDED.equalsIgnoreCase(name)) {
+            if (hidden(name)) {
                 return Collections.emptyEnumeration();
             }
             if (X_FORWARDED_FOR.equalsIgnoreCase(name)) {
-                String last = lastHop(super.getHeader(name));
+                String last = lastHop(allLines(name));
                 return last == null ? Collections.emptyEnumeration()
                         : Collections.enumeration(List.of(last));
             }
@@ -84,9 +100,13 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
         @Override
         public Enumeration<String> getHeaderNames() {
             List<String> names = Collections.list(super.getHeaderNames()).stream()
-                    .filter(name -> !FORWARDED.equalsIgnoreCase(name))
+                    .filter(name -> !hidden(name))
                     .toList();
             return Collections.enumeration(names);
+        }
+
+        private static boolean hidden(String name) {
+            return FORWARDED.equalsIgnoreCase(name) || X_FORWARDED_PREFIX.equalsIgnoreCase(name);
         }
     }
 }

@@ -75,6 +75,8 @@ public class UploadService {
         }
 
         String hash = storage.sha256(content);
+        // A failed attempt at the same file does not make this one a duplicate (S-005).
+        jobs.forgetFailed(userId, hash);
         if (jobs.existsByUserIdAndFileSha256(userId, hash)) {
             // Fast path only. Correctness still comes from the unique constraint in the atomic
             // insert below because another request can race after this check.

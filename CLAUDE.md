@@ -340,10 +340,13 @@ quelle vecchie — ma porta `UNIQUE (user_id, file_sha256)`, che è ciò che imp
 di essere importato due volte. Cancellarle vorrebbe dire riaprire la porta ai doppioni. **Un
 vincolo è una dipendenza**, e va cercato prima di scrivere un purge.
 
-**E il database non è l'unica cosa che cresce.** I file `.FIT` stanno su un volume e ci restano
-finché l'account esiste: nessun lavoro li tocca. È una decisione ancora da prendere, ed è scritta
-in `docs/FUTURE_IMPL.md` con il costo da una parte e cosa si perde dall'altra — non un dettaglio da
-sistemare di nascosto, perché buttare l'originale vuol dire non poterlo rileggere mai più.
+**E il database non è l'unica cosa che cresce.** I file `.FIT` si scrivono in `APP_STORAGE_PATH`, e
+**oggi su Railway quel percorso non è un volume**: il servizio non ne ha uno montato, quindi gli
+originali si perdono a ogni deploy (scan S-005). **Il volume è rimandato per decisione (23/09)**:
+nessun codice rilegge l'originale dopo l'import, quindi oggi non serve, e un import fallito non blocca
+più il ricaricamento dello stesso file. Si monta quando un lavoro deve rileggere i file, insieme a una
+regola su quanto tenerli (`docs/FUTURE_IMPL.md` §13.3) — non un dettaglio da sistemare di nascosto.
+Chi scrive codice che rilegge un `.FIT` dopo l'import sta scrivendo il lavoro che chiede il volume.
 
 **Quello che NON va fatto**, perché è il modo classico di rispondere a questa domanda spendendo
 molto e guadagnando poco: partizionare una tabella da diecimila righe, mettere una cache davanti a

@@ -121,7 +121,7 @@ raggruppano.
   come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
-****ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — la CI è verde su `main` dal 23/09 (run 1126 e 1127, IT compresi): un costruttore di utenti solo per le IT (`ItUsers`) con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`. **Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); questa sessione su Railway legge e basta****Manca «Wait for CI» su Railway**, da accendere a CI verde (`DEPLOYMENT.md` §6.4)**
+**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · IN PARTE — la CI è verde su `main` dal 23/09 (run 1126 e 1127, IT compresi): un costruttore di utenti solo per le IT (`ItUsers`) con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`. **Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); questa sessione su Railway legge e basta****Manca «Wait for CI» su Railway**, da accendere a CI verde (`DEPLOYMENT.md` §6.4)**
 
 - **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
   `source.checkSuites: false`.
@@ -151,7 +151,7 @@ raggruppano.
 - **Sforzo**: medio (2–3 ore per le prove; l'impostazione è un clic).
 
 ### S-003 — PostgreSQL è raggiungibile da Internet
-**MEDIO · VERIFICATO (Railway: TCP proxy) · APERTO**
+**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — azione su Railway**: togliere il TCP proxy pubblico del database dopo aver controllato che `DB_URL` usi l'host privato. Nella lista del lancio in `DEPLOYMENT.md` §6.3bis; questa sessione su Railway legge e basta**
 
 - **Dove**: servizio `Postgress + Timescale`, TCP proxy pubblico `…proxy.rlwy.net:<porta>` → 5432,
   stato `ACTIVE`; variabile `DATABASE_PUBLIC_URL` presente.
@@ -196,7 +196,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-005 — I file `.FIT` stanno sul disco effimero del contenitore, e la documentazione dice il contrario
-**MEDIO · VERIFICATO (configurazione Railway, codice) · APERTO**
+**MEDIO · VERIFICATO (configurazione Railway, codice) · CORRETTO (per quello che serve oggi: un import fallito non blocca più il ricaricamento dello stesso file, `ImportJobRepository.forgetFailed`, `ImportPipelineIT.aFailedFileCanBeUploadedAgain` in CI; la documentazione non dichiara più un volume che non c'è. **Il volume è rimandato per decisione del 23/09**: nessun codice rilegge gli originali, si monta quando un lavoro dovrà farlo, `FUTURE_IMPL.md` §13.3)**Da decidere**: volume su `/data/fit` o non tenere gli originali (§6.3bis)**
 
 - **Dove**: `FitFileStorage` scrive in `APP_STORAGE_PATH` (variabile presente; `Dockerfile` crea
   `/data/fit`); il servizio `Hybrx` **non ha volumi montati** (il database sì). `DEPLOYMENT.md:75`,
@@ -225,7 +225,7 @@ raggruppano.
 - **Sforzo**: (a) minimo più la documentazione; (b) medio.
 
 ### S-006 — Il tetto giornaliero a token della piattaforma è spento in produzione
-**MEDIO · VERIFICATO (nomi delle variabili Railway, configurazione) · APERTO**
+**MEDIO · VERIFICATO (nomi delle variabili Railway, configurazione) · IN PARTE — le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). **Manca il valore** di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, da una settimana di registro dopo il 24/09 (`DEPLOYMENT.md` §8 e §6.3bis)**
 
 - **Dove**: `app.ai.daily-platform-token-cap=${AI_DAILY_PLATFORM_TOKEN_CAP:0}`; la variabile non
   esiste sul servizio, quindi vale 0, cioè spento.
@@ -243,7 +243,7 @@ raggruppano.
 - **Sforzo**: minimo (decisione più variabile).
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · APERTO**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000), documentata con il conto dei 130 atleti. **Manca il valore per il lancio** su Railway (`DEPLOYMENT.md` §6.3bis); l'allarme all'80% non è fatto**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
@@ -259,7 +259,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-008 — Il volume di PostgreSQL è da 500 MB
-**MEDIO · VERIFICATO (Railway) + PLAUSIBILE (proiezione) · APERTO**
+**MEDIO · VERIFICATO (Railway) + PLAUSIBILE (proiezione) · NON RISOLTO — azione su Railway**: ingrandire il volume del database e mettere un allarme sull'uso del disco (`DEPLOYMENT.md` §6.3bis)**
 
 - **Dove**: volume del servizio `Postgress + Timescale`, 500 MB; oggi 134 MB usati.
 - **Proiezione**: in 7 giorni +1,5 MB con una manciata di atleti attivi. Assumendo ~0,75 MB per
@@ -274,7 +274,7 @@ raggruppano.
 - **Sforzo**: minimo (impostazione) più l'allarme.
 
 ### S-009 — Nell'ambiente che diventerà produzione ci sono un servizio di carico e gli account di prova
-**MEDIO · VERIFICATO (Railway, solo nomi) · APERTO**
+**MEDIO · VERIFICATO (Railway, solo nomi) · NON RISOLTO — azione su Railway**: togliere `hybrx-loadtest-runner`, cancellare l'account di prova e i suoi dati, rivedere `AI_UNLIMITED_ACCOUNTS` (`DEPLOYMENT.md` §6.3bis)**
 
 - **Dove**: servizio `hybrx-loadtest-runner` nello stesso ambiente (ramo
   `codex/loadtest-20260829`, regione `sfo`, ultimo deploy fallito), con variabili `TEST_EMAIL` e
@@ -333,7 +333,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-013 — L'id di sottoscrizione del webhook si indovina senza limiti, e con quello si falsificano eventi
-**MEDIO · VERIFICATO (banco: 1.500 tentativi in 4 s, nessun 429) + PLAUSIBILE (effetto su Strava) · APERTO — si chiude con la rimozione di Strava (S-021)**
+**MEDIO · VERIFICATO (banco: 1.500 tentativi in 4 s, nessun 429) + PLAUSIBILE (effetto su Strava) · IN PARTE — da una sorgente sola non si indovina più: dopo 10 id sbagliati in un'ora quella sorgente riceve 429 su tutto, id giusto compreso, quindi la risposta non dice più quale fosse quello giusto (`StravaWebhookControllerTest.guessingTheSubscriptionIdStopsAnswering`, vista fallire). **Resta** l'indovinare distribuito su molti indirizzi: lo chiude la rimozione di Strava (S-021)**
 
 - **Dove**: `StravaWebhookController.java:81`: il controllo dell'id viene prima di ogni limite; id
   sbagliato 403, id giusto 400/200.
@@ -502,7 +502,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-025 — Il limite sui tentativi di accesso è per IP, non per account
-**MEDIO · VERIFICATO (codice) + PLAUSIBILE (le due strade che dipendono dal proxy) · APERTO**
+**MEDIO · VERIFICATO (codice) + PLAUSIBILE (le due strade che dipendono dal proxy) · CORRETTO (un terzo secchio per il solo account (20 tentativi ogni 15 minuti da qualunque indirizzo); un IPv6 conta per la sua /64; la pulizia degli header legge tutte le righe di `X-Forwarded-For` prima di prendere l'ultimo passaggio, quindi va bene comunque il proxy le scriva, e nasconde `X-Forwarded-Prefix`. Prezzo accettato: chi attacca può tenere bloccato l'accesso di un account per un quarto d'ora. `ALoginIsLimitedPerAccountTest` (catena vera), quattro prove viste fallire una per una)**
 
 - **Dove**: `LoginThrottleFilter.java:76-77`: secchi `ip` e `ip+email`, nessuno per il solo
   account.
@@ -747,7 +747,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-042 — Una resa della home costa 60-90 query
-****MEDIO · VERIFICATO (conteggio statico sul bytecode) + PLAUSIBILE (numero a runtime) · IN PARTE — il fuso, la lettura più ripetuta (una ventina per resa della home), si legge una volta al minuto per atleta (`AthleteClock`, cache limitata a 10.000 voci e 1 minuto, dimenticata quando il browser riporta un fuso nuovo; `TheZoneIsReadOncePerMinuteTest`, vista fallire: 20 letture invece di una). **Resta**: il profilo riletto da più servizi e una transazione per servizio; e il conteggio a runtime con un proxy sul `DataSource`, che richiede PostgreSQL e non è stato fatto****
+**MEDIO · VERIFICATO (conteggio statico sul bytecode) + PLAUSIBILE (numero a runtime) · IN PARTE — il fuso, la lettura più ripetuta (una ventina per resa della home), si legge una volta al minuto per atleta (`AthleteClock`, cache limitata a 10.000 voci e 1 minuto, dimenticata quando il browser riporta un fuso nuovo; `TheZoneIsReadOncePerMinuteTest`, vista fallire: 20 letture invece di una). **Resta**: il profilo riletto da più servizi e una transazione per servizio; e il conteggio a runtime con un proxy sul `DataSource`, che richiede PostgreSQL e non è stato fatto**
 
 - **Dove**: `DashboardController.dashboard` e i servizi che chiama: 51 punti distinti che toccano un
   repository, 33 metodi `@Transactional` attraversati (una transazione ciascuno), 28 chiamate che

@@ -16958,3 +16958,16 @@ senza un errore a schermo, tutti della forma «il numero è sbagliato e nessuno 
 
 **Non fatto**: ricalcolare le righe già salvate (tonnellaggio, sedute chiuse): i numeri nuovi valgono
 da qui in avanti. Da decidere se la fascia del giorno debba riscrivere il cibo anche dentro la giornata.
+
+**S-025 e S-013 — indovinare da molti indirizzi, o fino a trovare l'id giusto.** L'accesso contava i
+tentativi per indirizzo e per indirizzo più email: chi aveva molti indirizzi (una botnet, o un solo
+blocco IPv6 /64, che ne contiene miliardi) provava cinque password al minuto da ognuno. Adesso c'è anche
+un secchio per l'account, 20 tentativi ogni 15 minuti da qualunque indirizzo, e un IPv6 conta per la sua
+/64. **Prezzo accettato e scritto**: chi attacca può tenere fermo l'accesso di un account per un quarto
+d'ora. L'alternativa era un account che si poteva indovinare. E la pulizia delle intestazioni legge
+tutte le righe di `X-Forwarded-For` prima di prendere l'ultimo passaggio: con `getHeader`, se il proxy
+avesse aggiunto il suo passaggio su una riga a parte, l'indirizzo l'avrebbe scelto il client. Non l'ho
+potuto provare contro il proxy di Railway, quindi la lettura giusta vale comunque lo scriva.
+Il webhook di Strava rispondeva 403 a un id di sottoscrizione sbagliato e 200 a quello giusto, senza
+limiti: un oracolo. Dopo dieci id sbagliati in un'ora una sorgente riceve 429 su tutto. Contro un
+tentativo distribuito su molti indirizzi non basta, ed è scritto: lo chiude togliere Strava.

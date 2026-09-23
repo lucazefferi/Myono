@@ -820,8 +820,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 45** — CRITICO 0 · ALTO 1 · MEDIO 14 · BASSO 27 · altre 3
-**Critiche e alte ancora aperte:** S-004
+**Aperte: 43** — CRITICO 0 · ALTO 2 · MEDIO 13 · BASSO 27 · altre 1
+**Critiche e alte ancora aperte:** S-002, S-004
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -862,7 +862,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
 | **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | decisioni su S-002, S-005/S-008, S-007, S-021 | da fare |
-| **13.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile. **Ma su Railway il volume oggi non c'è**: gli originali si perdono a ogni deploy (scan S-005) | si sceglie fra le tre vie in §13.3, insieme a S-005 |
+| **13.3** | I file `.FIT`: un volume, e poi quanto tenerli | oggi non serve (nessuno rilegge gli originali), e sul Railway il volume non c'è: gli originali si perdono a ogni deploy (scan S-005). Un file perso non blocca più il ricaricamento | **rimandato** (23/09): si monta quando un lavoro deve rileggerli, insieme a una delle tre vie |
 
 ### Le due voci ferme, per esteso
 
@@ -891,15 +891,32 @@ dell'immagine fatto dal modello, offerto come funzione Pro.
 **Si sblocca quando:** l'abbonamento è reale *e* l'informativa copre l'invio dell'immagine a quel
 fornitore. Prima di allora, niente codice.
 
-### 13.3 I file `.FIT` non li cancella nessuno — *decisione da prendere*
+### 13.3 I file `.FIT`: un volume, e poi quanto tenerli — *rimandato, deciso il 23/09*
 
-**Stato:** lacuna trovata il 22/09 scrivendo la regola di retention in `CLAUDE.md`. Non è un difetto
-e non è urgente: è una decisione che costa soldi in un verso e dati nell'altro, e non è mia.
+**Stato:** il volume **non serve oggi** ed è rimandato. Deciso così il 23/09, alla domanda *«ma il
+volume è necessario? Se sì lascialo come cosa da fare»*: nessun codice rilegge un originale dopo
+l'import, quindi l'applicazione funziona senza. Serve il giorno in cui qualcosa vorrà rileggerli.
 
-**Cosa succede oggi.** Ogni `.FIT` caricato viene scritto su un volume persistente e ci resta
-**finché esiste l'account**. `FitFileStorage.deleteAllFor` li toglie tutti quando l'account viene
-cancellato — che è quello che l'informativa promette — ma non c'è nessun lavoro che tocchi un file
-dopo che è stato importato.
+**Cosa succede oggi.** Il servizio su Railway **non ha un volume montato** (scan S-005): ogni `.FIT`
+viene scritto sul disco del contenitore, letto dall'import pochi secondi dopo, e perso al deploy
+successivo. Due conseguenze, tutte e due gestite: un file perso fra il caricamento e l'import (durante
+un deploy convivono due contenitori, ognuno col suo disco) fa fallire il lavoro, e da quel giorno lo
+stesso file **si può ricaricare** (`ImportJobRepository.forgetFailed`) invece di essere rifiutato per
+sempre come doppione; e cancellare una singola attività non lascia in giro il suo file, perché il file
+non c'è più.
+
+**Quando serve, cosa si fa.** Un volume Railway montato su `/data/fit` (è il valore di
+`APP_STORAGE_PATH`), e insieme una delle tre vie qui sotto per non farlo crescere per sempre. Due
+lavori lo chiederanno:
+
+- rileggere i file già caricati per correggere le sedute di palestra salvate come allenamento
+  generico prima di S-071 — **ma solo per i file caricati dopo il montaggio del volume**: quelli di
+  prima non esistono più;
+- il *pace drop* della §3.4, che si ricava rileggendo il file.
+
+**Se si monta il volume**, va fatto anche il pezzo che oggi manca: cancellare una singola attività non
+cancella il suo file, che contiene la traccia GPS, e con il volume resterebbe fino alla cancellazione
+dell'account senza che l'informativa lo dica.
 
 **Cosa costa.** Cresce con gli atleti moltiplicato per il tempo, e non scende mai. Un atleta che
 carica una seduta al giorno fa qualche decina di MB l'anno; il conto vero arriva con il numero di

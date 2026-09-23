@@ -28,6 +28,23 @@ public class StravaWebhookController {
     static final long PER_OWNER_PER_MINUTE = 30;
     /** The ceiling for everybody together; wide, because the two above do the real work. */
     static final long PLATFORM_PER_MINUTE = 3_000;
+    /**
+     * Wrong subscription ids one source may send in an hour before it is refused outright.
+     *
+     * <p>Scan S-013: the id was checked before any limit, and 403 for a wrong one against 200 for
+     * the right one is an oracle - 1,500 guesses in four seconds, none refused. Past this many
+     * wrong ids a source gets 429 for everything for the rest of the hour, right id or wrong,
+     * so the answer no longer says which was which. Strava sends the right one, so it never gets
+     * here. A distributed guess is still possible; removing Strava (S-021) is what closes it.
+     */
+    static final long WRONG_IDS_PER_HOUR = 10;
+
+    /** Sources that ran out of wrong ids, refused without looking at the id until the hour is out. */
+    private final com.github.benmanes.caffeine.cache.Cache<String, Boolean> guessing =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder()
+                    .maximumSize(10_000)
+                    .expireAfterWrite(Duration.ofHours(1))
+                    .build();
 
     private final StravaProperties properties;
     private final StravaSubscription subscription;
@@ -78,7 +95,17 @@ public class StravaWebhookController {
         // this is zero and every event is refused, which is the same safe default as before - the
         // difference is that the application now goes and registers one instead of waiting for
         // somebody to notice.
+        String source = ips.resolve(request);
+        if (guessing.getIfPresent(source) != null) {
+            return ResponseEntity.status(429).build();
+        }
         if (!subscription.registered() || event.subscriptionId() != subscription.id()) {
+            if (!rateLimiter.tryConsume("webhook:strava:wrong-id:" + source, WRONG_IDS_PER_HOUR,
+                    Duration.ofHours(1))) {
+                guessing.put(source, Boolean.TRUE);
+                securityLog.warn("Strava webhook: too many wrong subscription ids from ip={}", source);
+                return ResponseEntity.status(429).build();
+            }
             return ResponseEntity.status(403).build();
         }
         if (event.ownerId() <= 0 || event.objectId() <= 0
@@ -92,7 +119,6 @@ public class StravaWebhookController {
         // subscription check, which let unrelated traffic starve Strava's own notifications
         // (security audit of September 2026, M-5). Non-short-circuit '&', as in the login throttle:
         // every bucket is charged for the attempt.
-        String source = ips.resolve(request);
         boolean allowed = rateLimiter.tryConsume("webhook:strava:ip:" + source,
                         PER_SOURCE_PER_MINUTE, Duration.ofMinutes(1))
                 & rateLimiter.tryConsume("webhook:strava:owner:" + event.ownerId(),

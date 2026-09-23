@@ -164,6 +164,23 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 "SELECT count(*) FROM telemetry_samples WHERE user_id = ?", Integer.class, athleteId)).isZero();
     }
 
+    /**
+     * Scan S-005: the key that stops a file being imported twice also stopped a file whose import had
+     * failed - lost stored copy after a redeploy, reported as "damaged" - from ever being uploaded
+     * again: it was answered "duplicate" for good.
+     */
+    @Test
+    @DisplayName("a file that failed can be uploaded again, and is not called a duplicate")
+    void aFailedFileCanBeUploadedAgain() throws IOException {
+        upload("corrupt.fit");
+        runPipelineUntilSettled();
+
+        List<UploadResult> again = upload("corrupt.fit");
+
+        assertThat(again).singleElement()
+                .satisfies(result -> assertThat(result.outcome()).isEqualTo(UploadResult.Outcome.QUEUED));
+    }
+
     @Test
     @DisplayName("one bad file in a batch does not stop the good ones")
     void batchToleratesOneBadFile() throws IOException {

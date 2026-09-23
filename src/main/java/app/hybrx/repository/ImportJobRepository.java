@@ -71,6 +71,23 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
 
     boolean existsByUserIdAndFileSha256(UUID userId, String fileSha256);
 
+    /**
+     * Forgets an attempt at this file that failed, so the file can be uploaded again.
+     *
+     * <p>The unique key on {@code (user_id, file_sha256)} is what stops the same file being imported
+     * twice, and it should stop exactly that. It also stopped a file whose import had failed for a
+     * reason that was not the file's - the stored copy gone with a redeploy, reported to the athlete
+     * as "damaged" - so the athlete who uploaded it again was told it was a duplicate, for ever
+     * (scan S-005). A failed attempt imported nothing, so there is nothing for the key to protect.
+     */
+    @Modifying
+    @Transactional
+    @Query(value = """
+            DELETE FROM import_jobs
+             WHERE user_id = :userId AND file_sha256 = :fileSha256 AND status = 'FAILED'
+            """, nativeQuery = true)
+    int forgetFailed(@Param("userId") UUID userId, @Param("fileSha256") String fileSha256);
+
     List<ImportJob> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 
     Optional<ImportJob> findByIdAndUserId(UUID id, UUID userId);

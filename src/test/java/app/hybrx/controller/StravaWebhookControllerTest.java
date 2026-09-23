@@ -36,6 +36,24 @@ class StravaWebhookControllerTest {
         verifyNoInteractions(sync);
     }
 
+    /**
+     * Scan S-013: a wrong id was a cheap question with a precise answer. Past the allowance the
+     * source gets 429 for everything, the right id included, so guessing stops telling it anything.
+     */
+    @Test
+    void guessingTheSubscriptionIdStopsAnswering() {
+        var wrong = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 99, 30, null);
+        for (int i = 0; i < StravaWebhookController.WRONG_IDS_PER_HOUR; i++) {
+            assertThat(controller.event(wrong, request()).getStatusCode().value()).isEqualTo(403);
+        }
+
+        assertThat(controller.event(wrong, request()).getStatusCode().value()).isEqualTo(429);
+        assertThat(controller.event(event("activity", "create", null), request()).getStatusCode().value())
+                .as("the right id, from the same source, says nothing either")
+                .isEqualTo(429);
+        verifyNoInteractions(sync);
+    }
+
     @Test
     void routesAValidEventWithoutAcceptingAnInternalUserId() {
         assertThat(controller.event(event("activity", "create", null), request())
@@ -116,9 +134,9 @@ class StravaWebhookControllerTest {
     }
 
     /**
-     * The limiter comes after the subscription check, so a refused event spends nothing, and it is
-     * keyed by source and by athlete id, so one source cannot exhaust everybody's allowance
-     * (security audit of September 2026, M-5).
+     * The limiter is keyed by source and by athlete id, so one source cannot exhaust everybody's
+     * allowance (security audit of September 2026, M-5). A source sending wrong subscription ids
+     * spends only its own allowance of wrong ids (S-013): Strava, from its own address, is untouched.
      */
     @Test
     void refusedEventsSpendNoTokensAndOneSourceCannotStarveAnother() {
@@ -127,12 +145,14 @@ class StravaWebhookControllerTest {
                 new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
                 registeredSubscription(42L), sync, limiter, new app.hybrx.util.ClientIpResolver());
         var foreign = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 99, 30, null);
+        var guesser = new org.springframework.mock.web.MockHttpServletRequest();
+        guesser.setRemoteAddr("203.0.113.66");
 
         for (int i = 0; i < 200; i++) {
-            assertThat(limited.event(foreign, request()).getStatusCode().value()).isEqualTo(403);
+            assertThat(limited.event(foreign, guesser).getStatusCode().value()).isIn(403, 429);
         }
         assertThat(limited.event(event("activity", "create", null), request()).getStatusCode().value())
-                .as("two hundred refusals charged nothing: the genuine event still passes")
+                .as("two hundred refusals from somebody else charged Strava nothing")
                 .isEqualTo(200);
 
         var other = new org.springframework.mock.web.MockHttpServletRequest();

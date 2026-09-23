@@ -26,9 +26,10 @@ import org.springframework.web.util.UrlPathHelper;
 /**
  * Throttles login attempts before authentication happens (spec §7.2, §7.9).
  *
- * <p>Two limits apply together: a tight one per (IP, email) pair that stops password guessing
- * against one account, and a looser one per IP that stops credential stuffing spread across many
- * accounts. Both are needed — either alone leaves an obvious way around.
+ * <p>Three limits apply together: a tight one per (IP, email) pair that stops password guessing
+ * against one account, a looser one per IP that stops credential stuffing spread across many
+ * accounts, and one per account from anywhere, which stops the same guessing spread across many
+ * addresses. An IPv6 address counts as its /64. Each alone leaves an obvious way around.
  *
  * <p>Note this deliberately protects the endpoint rather than making the password hash cheaper:
  * BCrypt stays at strength 12 and the flood is stopped here instead.
@@ -42,6 +43,9 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     /** Where a refused attempt is forwarded, to be drawn as the sign-in page. See {@code refuse}. */
     private static final String THROTTLED_VIEW = "/login/throttled";
     private static final Duration WINDOW = Duration.ofMinutes(1);
+    /** Attempts one account may take, from anywhere, in {@link #ACCOUNT_WINDOW}. */
+    static final int PER_ACCOUNT = 20;
+    static final Duration ACCOUNT_WINDOW = Duration.ofMinutes(15);
 
     private final RateLimiter rateLimiter;
     private final ClientIpResolver clientIpResolver;
@@ -73,8 +77,15 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
 
         // Non-short-circuit '&': both buckets must be charged for this attempt, otherwise an
         // attacker who trips the first limit would stop consuming tokens from the second.
-        boolean allowed = rateLimiter.tryConsume("login:ip:" + ip, perIp, WINDOW)
-                & rateLimiter.tryConsume("login:ip-email:" + ip + "|" + email, perIpAndEmail, WINDOW);
+        // A third bucket for the account alone: with only the two above, whoever has many addresses
+        // - a botnet, or one IPv6 /64, which holds billions - tried five passwords a minute per
+        // address against one account with no ceiling overall (scan S-025). The price is that an
+        // attacker can hold one account's sign-in for a quarter of an hour; the alternative was an
+        // account that could be guessed.
+        String network = networkOf(ip);
+        boolean allowed = rateLimiter.tryConsume("login:ip:" + network, perIp, WINDOW)
+                & rateLimiter.tryConsume("login:ip-email:" + network + "|" + email, perIpAndEmail, WINDOW)
+                & rateLimiter.tryConsume("login:account:" + email, PER_ACCOUNT, ACCOUNT_WINDOW);
 
         if (!allowed) {
             // Audit trail carries the IP but never the submitted password (spec §7.10).
@@ -161,6 +172,28 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     private boolean isLoginSubmission(HttpServletRequest request) {
         return HttpMethod.POST.matches(request.getMethod())
                 && LOGIN_PATH.equals(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
+    }
+
+    /**
+     * The address an attempt is counted against: itself for IPv4, its /64 for IPv6.
+     *
+     * <p>One IPv6 subscriber is usually handed a whole /64, so counting per address would give them
+     * a fresh bucket for every one of eighteen quintillion addresses. Anything that is not a literal
+     * address is counted as it is: no lookup is ever made from here.
+     */
+    static String networkOf(String ip) {
+        // Only hex digits, colons and dots: with nothing else in it, getByName reads a literal and
+        // never asks a name server.
+        if (ip == null || !ip.contains(":") || !ip.matches("[0-9A-Fa-f:.]{2,45}")) {
+            return ip;
+        }
+        try {
+            byte[] address = java.net.InetAddress.getByName(ip).getAddress();
+            return address.length == 16
+                    ? java.util.HexFormat.of().formatHex(address, 0, 8) + "::/64" : ip;
+        } catch (java.net.UnknownHostException notALiteral) {
+            return ip;
+        }
     }
 
     private String normalizedEmail(String raw) {
