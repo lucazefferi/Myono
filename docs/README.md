@@ -83,6 +83,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 |---|---|
 | `TheDocsHaveAnIndexTest` | un documento in `docs/` che questo indice non elenca, un link di questo indice a un file che non c'è, e un documento vivo che nomina un `.md` che non esiste più |
 | `AnArchivedDocSaysSoTest` | un file d'archivio senza la data nel nome o senza la riga in cima che dice dove sta lo stato vero |
+| `TheRootRulesStayShortTest` | un `CLAUDE.md` in radice oltre le 250 righe, un `CLAUDE.md` o una skill che la mappa non nomina, una skill senza nome e descrizione, un `CLAUDE.md` che finisce nel pacchetto dell'applicazione |
 | `TheScanMemoIsCurrentTest` | un memo dello scan in `DA-FARE.md` che non conta come il registro |
 | `EveryVariableIsDocumentedTest` | una variabile d'ambiente che `OPERAZIONI.md` non nomina |
 

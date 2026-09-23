@@ -1,0 +1,85 @@
+# Regole: il codice Java
+
+Si carica quando Claude Code lavora in `src/main/java/` o sotto. Le regole che valgono ovunque sono nel
+`CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
+
+## Classi e codice
+
+**SOLID, con buon senso - e prima di una classe nuova si cerca quella che c'e'.** Chiesto il 23/09:
+*«segui i principi SOLID, mettilo come regola»*, e subito dopo *«ma non estremizzare, ci deve essere
+un po' di flessibilita'»*. Il caso che l'ha fatta scrivere: per controllare le risposte del modello
+su tutte le superfici avevo aperto una classe nuova, e il livello esisteva gia' (`CoachTopicPolicy`)
+- *«ti ho detto che deve essere usata quella classe, ci deve essere un motivo valido per farne
+altre»*. Quindi:
+
+- **Una responsabilita', un posto.** Cosa il modello puo' dire sta in `CoachTopicPolicy`, quanto
+  costa in `AiBudgetGuard`, il perimetro del prompt in `SecureCoachPrompt`. Una regola nuova su quelle
+  cose va li', e una superficie nuova *chiama* quel posto invece di ricopiarlo.
+- **Aperto all'estensione dove serve davvero.** Un'altra superficie che chiama il modello si aggiunge
+  senza toccare il controllo; un altro controllo si aggiunge in un punto solo e vale per tutte.
+- **Dipendenze dal costruttore**, iniettate da Spring, cosi' che una prova costruisca la classe vera
+  con i collaboratori che vuole (e' cio' che rende possibili prove come `GymCoachServiceTest`).
+- **Una classe nuova ha bisogno di un motivo che si possa dire in una riga** - una responsabilita'
+  che nessuna classe esistente ha - e prima si cerca quella che c'e'.
+- **Senza estremismi**: niente interfaccia con una sola implementazione solo per il principio, niente
+  fabbriche per un prodotto solo, niente spezzare in cinque una classe coerente da duecento righe.
+  Il principio serve a far cambiare il codice in un punto solo; quando lo moltiplica, ha perso.
+
+**`List.of(...).contains(null)` throws.** The JDK's immutable collections raise
+`NullPointerException` rather than returning `false`. Any optional request parameter checked against
+one is a 500.
+
+**Per dire che un metodo Java e' morto servono tre ricerche, non una.** La chiamata `nome(`,
+l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **riferimento a metodo**
+`::nome`, che non ha parentesi. Un setaccio che cerca le parentesi dichiara morti quattro metodi vivi
+- `AthleteGoal::impliesRunningAndGym` e compagni - e se ne accorge il compilatore, cioe' dopo averli
+tolti. E il complementare vale per il foglio di stile: una classe che non compare in nessun template
+puo' essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
+`'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il **prefisso**.
+E un **attributo di modello** non si legge solo nei template: `gatherBanners` prende tre valori dal
+modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` li ha tolti, e tre
+avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in
+`src/main/java` (`TheHomeBannersAreLitTest`).
+
+**Chi sposta o toglie un metodo si porta dietro il suo javadoc.** Lasciato li', resta impilato sopra
+il javadoc del metodo dopo: non documenta niente, e chi legge lo prende per la descrizione di quello
+sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano un comportamento che
+non c'era piu' - cinque controller che "leggevano gli upload con `getBytes()`" mentre delegavano gia'
+a `PhotoIntake`. `NoJavadocIsStackedOnAnotherTest` li rifiuta. Lo stesso vale per un commento che
+cita un test o un metodo per nome: quando il nome cambia, il commento mente (`CoachAsksAboutOldNotesTest`
+e `NightlyJobs.purgeHealthRequestLimits` non esistono con quel nome).
+
+**A cycle between beans and nothing boots, with the suite green.** Spring Boot refuses circular
+references at start-up, and no unit test here starts the context - they build services by hand,
+with mocks, and the `*IT`s that would start it skip themselves without Docker. So the cycle reaches
+the deploy, which is where `a3a3f44` died: `HeavyLegs` called `ExerciseReader`, the reader needs the
+model client, the client needs the coach's tools, the tools need the week planner, and the planner
+needed `HeavyLegs`. Anything that sits under the coach's tools must not depend on the model client:
+publish an event (`UnreadExercisesSeen`) or take an `ObjectProvider`, which is what
+`CoachOperations` already does for the writers. `TheBeansHaveNoCycleTest` reads the graph from the
+constructors and the `@Bean` methods and prints the whole circle when there is one.
+
+## Le cache
+
+- **Cache only what is cheap to lose.** `CacheConfig` is the pattern: recomputable results, never
+  entities, and **every cache declares both a maximum size and an expiry**, because an unbounded
+  in-memory cache is a slow memory leak that grows with the number of athletes. And a cache key
+  names the athlete — see the ownership rule above, which `CacheKeyTenantTest` enforces.
+
+### What does it open?
+
+- **Deny by default.** Only login, registration and static assets are public; a new endpoint is
+  authenticated unless someone deliberately opens it. Ownership is inside the query, never a layer
+  on top, and never a parameter the browser supplies.
+- **Never trust what came in.** Every request parameter is validated server-side — a disabled field,
+  a hidden input and a client-side check are all things the sender controls. Identifiers come from
+  the session, not from the form.
+- **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
+  called with the session cookie and are exactly as forgeable as a form, and the session is
+  server-side on purpose (instant revocation, no token in the browser). Any of these is easy to
+  weaken by accident and nothing goes red when you do.
+
+- **Errors say what to do, not what happened.** No stack trace, no SQL, no provider message, no
+  identifier of anyone else's row reaches a page. Nothing personal, secret or token-shaped is ever
+  logged — the rules above about secrets and migrations are the same rule seen from a different
+  side.

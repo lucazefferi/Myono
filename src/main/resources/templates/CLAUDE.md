@@ -1,0 +1,87 @@
+# Regole: Thymeleaf e HTMX
+
+Si carica quando Claude Code lavora in `src/main/resources/templates/`, insieme a `src/main/resources/CLAUDE.md` (l'interfaccia). Le regole che valgono ovunque sono nel
+`CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
+
+**Thymeleaf attribute precedence.** `th:insert`/`th:replace` = 100, `th:each` = 200, `th:if` = 300.
+On the *same tag* the inclusion runs first and the condition never decides anything — the fragment
+renders unconditionally and nothing errors. Wrap the condition on a `<th:block>` around the tag.
+This has bitten five times; `FragmentPrecedenceTest` guards it.
+
+**One invalid control anywhere refuses the whole form — and a hidden one refuses it silently.**
+Constraint validation is per *form*, not per visible field: a single `required`, `step`, `min` or
+`pattern` that fails stops the submit, and when the offender is inside a closed `<details>` or a
+closed `<dialog>` the browser cannot even focus it to say so. It writes *"An invalid form control
+with name='…' is not focusable"* to the console and does nothing else. No request, no message, the
+button does not even change word. Reported as *"il bottone aggiorna la scheda non funziona"*, and it
+was one rest of 20 seconds against a `step="15"`, four exercises down, behind a fold. Where the
+fields live inside folds — which on the plan builder is all of them — the submitter carries
+`formnovalidate` and the server does the validating, which it does anyway: `PlanSaveForm` takes every
+number as a `String` and "unreadable" already means "leave that field alone".
+
+**A `<form>` inside a `<form>` is dropped, and the parser closes the outer one early.** Nested
+forms are invalid HTML: the browser throws the inner one away and its contents stay behind, attached
+to whatever is left — so a "remove" button written inside the exercise form became a submit of *that*
+form, i.e. pressing "rimuovi esercizio" would have saved the exercise. Worse, everything after it
+ended up outside the form, which is how it was found: the script that hides the save buttons could
+only hide one of the two, because in that card the button no longer had a form around it. Any
+control with its own action goes beside the form, never inside it.
+
+**`th:fragment` renders that element and nothing else.** An out-of-band sibling written next to it
+in the file — the classic `hx-swap-oob` companion — is simply not in the response, and nothing says
+so: the swap works, the companion never arrives. The tracker's sets counter sat under the card
+fragment for months and never updated; ticking a set left "0 / 20 serie" in the header until the
+next full page load. Put both inside a `<th:block th:fragment="...">` so the response carries the
+element *and* its out-of-band passengers.
+
+**Quello che deve sopravvivere a uno scambio HTMX vive FUORI dal bersaglio.** Spuntare una serie
+fa rimpiazzare la carta di quell'esercizio; un timer del recupero scritto dentro a quella carta si
+azzererebbe da solo alla serie dopo, cioe' esattamente quando serve. Non si vede come un guasto - si
+vede come un timer che "ogni tanto riparte". La pagina della seduta ha due contenitori apposta fuori
+da ogni bersaglio (`#trend-slot`, la pillola del recupero), e `TheRestStartsByItselfTest` rifiuta il
+marcatore dentro al frammento scambiato. La domanda da farsi prima di scrivere un elemento con uno
+stato suo e' sempre la stessa: **chi lo rimpiazza, e quando?**
+
+**Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
+the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response
+arrives truncated **with status 200**, and the script tag at the foot of the layout never arrives —
+so HTMX does not start and nothing else on the page updates either. It looks like four unrelated
+bugs. Resolve the inner message into a variable with `th:with` first. `WhyDidYouSkipItTest` renders
+the fragment rather than reading it, which is what catches this: a missing key is not the failure
+mode, an invalid expression is, and only rendering finds it.
+
+**A parameterised `th:fragment` declared inside the `<main>` that the page hands to the layout is a
+truncated page.** `th:replace="~{layout :: page(~{::title}, ~{::main})}"` *selects `<main>` and
+renders it*, and a `th:fragment` inside that selection is not skipped: it is processed where it
+stands, with its parameters **unbound**. `${cell.sessions()}` on a null `cell` is `EL1011E`, and from
+there Thymeleaf **stops mid-page** - response truncated **with status 200**, the layout's closing
+`<script>` never arrives, so `app.js` never runs and nothing on the page works: a drag that does not
+drag, a button that reloads instead of being intercepted, HTMX that never starts. Three unrelated
+defects, one cause, and **above the break the page looks fine** - which is why it survived six
+rounds of looking at the drag. A fragment *without* parameters is fine there and is used on purpose
+(the HTMX swap target on `training/programme.html`): it is the parenthesis that decides, not the
+fragment. Put a parameterised one **after `</main>`** - it still resolves by name.
+`TheWholePageRendersTest` renders `<main>` whole, because **rendering a fragment does not prove the
+page renders**, and also refuses the shape across every template.
+
+**`T(...)` is forbidden inside a fragment's arguments.** Thymeleaf 3.1 evaluates the parameters of
+`~{f :: g(...)}` in restricted mode: static class access and object creation throw *"Instantiation of
+new objects and access to static classes or parameters is forbidden in this context"*. And since that
+happens mid-render, the page stops there. Compute the value one level up, with `th:with` on a
+`<th:block>` around the `th:replace`, and pass the variable (`your-take` does this with `takeMost`).
+`th:maxlength="${T(...)}"` on an ordinary tag is fine.
+
+**A fragment returned as a view name cannot take positional parameters.** `th:replace="~{f ::
+steps(${draft})}"` inside a page is fine; `return "f :: steps(${draft})"` from a controller is not —
+Thymeleaf's view resolver rejects it with *"parameters in a view specification must be named
+(non-synthetic)"*, which means the response is a **500**. And a 500 to an HTMX request is the
+quietest failure this application has: HTMX does not swap on a non-2xx, so the page stays exactly as
+it was. The spinner runs, it stops, nothing moves, no error appears anywhere. Reported as *"parte
+l'animazione ma poi rimango sulla stessa pagina"*. Every other fragment a controller returns here is
+parameterless with the data in the model — do that.
+
+The second half of it is a lesson about tests. `PlanFromHybrxTest` renders that very fragment and
+was green the whole time, because it hands the parameter over by hand. **Rendering a fragment does
+not prove a controller can return it**: the piece that broke was the view *name*, and only resolving
+it finds that. `TheProposalReachesThePageTest` goes through `ThymeleafViewResolver`, and also
+asserts that no controller anywhere returns a view name with a `(` in it.

@@ -1,0 +1,63 @@
+---
+name: controllo-ui
+description: Come si verifica un cambiamento dell'interfaccia di Hybrx guardandolo davvero - Chromium headless alla larghezza del telefono più piccolo, tema chiaro e tema scuro, un dito vero via CDP. Da usare ogni volta che si tocca un template, il CSS o il JavaScript, prima di dire che è fatto.
+---
+
+# Controllare un'interfaccia
+
+Un'interfaccia non è finita finché non la si è vista renderizzata, in tutti e due i temi: le
+trappole che sopravvivono più a lungo sono quelle che si rendono senza errori
+(`src/main/resources/CLAUDE.md` e le due cartelle sotto).
+
+1. **Gli strumenti ci sono già**, non si installa niente: Chromium in
+   `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` (e il link `/opt/pw-browsers/chromium`),
+   Playwright in `/opt/node22/lib/node_modules/playwright`.
+2. **Il pezzo, nella sua scatola**: la larghezza della carta sul telefono più piccolo, non la pagina
+   intera (sotto, «Does it fit»).
+3. **Tutti e due i temi**: il tema sta in `data-theme` su `<html>`; si fa uno scatto con `dark` e uno
+   con `light`. Una rampa che regge sul nero su fondo bianco diventa un buco.
+4. **Il tempo di disporre la pagina** (`--virtual-time-budget`) e **una finestra più alta del
+   necessario**, poi si ritaglia (sotto, «--window-size»).
+5. **Un gesto si prova con un dito vero**, `Input.dispatchTouchEvent` via CDP, e il banco si prova
+   prima sulla versione rotta (sotto, «a bench»).
+6. **Si guarda lo scatto**, aprendo l'immagine: un test che legge il sorgente non ha visto niente.
+
+**"Does it fit" is answered inside a box of the right width, not on a page of the right width.**
+Rendering the whole screen to judge one card puts every other rule in the sheet between you and the
+answer: a stripped-down copy of the page overflowed its viewport in the harness for reasons that had
+nothing to do with the change, and two rounds went into chasing that instead of the thing under
+test. Put the piece in a `div` as wide as the real card is on the smallest phone — 390 minus the
+shell's 32 minus the card's 36 is **322**, and 292 at 360 — outline it, and render it on a canvas
+wider than that so nothing can be cut. Then "1900 / 2000 KCAL wraps" is a fact you can see rather
+than one you argue about. And give headless Chromium `--virtual-time-budget`: without it the
+screenshot can be taken before the page has finished laying out, which looks exactly like a layout
+bug.
+
+**Never hand-write SVG path data from a reference picture.** Two attempts produced a dumbbell that
+rendered as a bow tie and a shoe that rendered as a blob — and the diff looked entirely reasonable
+both times, which is the same trap as a test that reads the source instead of running it. Chromium is
+installed here (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome --headless --screenshot`), so
+render the thing and look at it. When a reference image exists, trace it rather than eyeballing it:
+`scratchpad/icons/trace.py` walks the ink pixels' boundary, simplifies with Ramer–Douglas–Peucker and
+emits a path in a 0..24 box. The general rule: **if the output is something you look at, verify it by
+looking at it.**
+
+> Lo script per ricalcare un'icona oggi è versionato: `tools/trace_icon.py`.
+
+**And `--window-size` is the window, not the page.** Headless Chromium still subtracts the height of
+the browser's own chrome, so `--window-size=1080,1920` paints **1833** rows and leaves the last 87
+transparent. On a mask whose dark veil runs to the bottom edge that cut reads as a bright line
+across the foot of the picture — and it was reported as one: *"elimina questa riga dalla maschera"*,
+circled in red. There was no line to remove; the bottom was missing. Render taller than you need and
+crop (`scratchpad/maschera/genera.py` does, with the crop asserted), because the fault is invisible
+in the HTML, invisible in the CSS, and looks exactly like a decoration somebody added on purpose.
+
+> La maschera oggi si genera con `docs/prodotto/maschere/rendi.mjs` (vedi il suo `README.md`).
+
+**And a bench that cannot reproduce the fault is not a confirmation.** `PointerEvent`s built by hand
+and delivered with `dispatchEvent` **do not go through the browser's gesture engine**, so
+`touch-action` is never consulted: such a bench can never see a stolen gesture, and it reported green
+on the very build that was dead on the phone. A real finger is
+`Input.dispatchTouchEvent` over CDP (Playwright is installed: `/opt/node22/lib/node_modules/playwright`).
+Before trusting any harness, **run it against the broken version first** - if it does not go red
+there, it is measuring something else.

@@ -1,0 +1,38 @@
+# Regole: l'SQL
+
+Si carica quando Claude Code lavora in `src/main/java/app/hybrx/repository/`, insieme a `src/main/java/CLAUDE.md`. Le regole che valgono ovunque sono nel
+`CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
+
+### Does it stay fast when there are a thousand of them?
+
+The measure is never one athlete on a laptop. It is the page under the data an active account has
+after a year.
+
+- **A query per row is the default failure.** A list page that loads a collection per item is the
+  shape that reaches production looking fine and dies at the hundredth row. Fetch what the page
+  needs in one query — the repositories here already do it, and every one of them is written as
+  `findByIdAndUserId(...)` for a reason.
+
+  *(Both places used to say "there are 43 of them". There are 66, and the sentence had been false
+  for a while without anything going red — a count in prose is a constant pinned where no test can
+  reach it. Say the property, not the number.)*
+- **Give the database the work.** Counting, summing, ordering and slicing belong in SQL with an
+  index behind them, not in a stream over everything the table holds. Anything that grows without
+  bound — sessions, activities, chat messages — is read with a limit or a window, never whole.
+
+**The database is PostgreSQL, and every query is written for PostgreSQL.** Native SQL uses its
+dialect and its types (`NUMERIC`, `TIMESTAMPTZ`, `~` for a regex, `CAST(... AS integer)` rather than
+`::int`, which Hibernate reads as a parameter in a native query), and JDBC reads use what its driver
+actually returns. The one that reached production: `rs.getObject("distance_m", Double.class)` on a
+`NUMERIC` column — the PostgreSQL driver does not convert `NUMERIC` to `Double` that way, and the home
+page failed with *"conversion to class java.lang.Double from numeric not supported"* for everybody who
+had trained that day. Read `NUMERIC` with `getBigDecimal` and convert (`ActivityQueryRepository.decimal`);
+`NumericIsNotReadAsDoubleTest` refuses the other form. The same driver in the other direction: a `java.time.Instant` handed to `jdbc.update` as a
+parameter is refused (*"Can't infer the SQL type"*, SQLState 07006, which Spring reports as **bad SQL
+grammar** on a query that is perfectly correct) - pass `Timestamp.from(...)` or an `OffsetDateTime`. And **a parameter is never the same expression
+twice**: `(s.started_at AT TIME ZONE ?)::date` in the SELECT and again in the GROUP BY are two
+parameters to PostgreSQL, which cannot know they will carry the same zone and refuses the query
+(*"must appear in the GROUP BY clause"*) - group by the output alias instead. It went red in CI on
+23/09 and three commits waited behind it. **A query that only a mock has run has not been
+run**: the service tests were green because the repository was mocked. New SQL gets an `*IT` against
+a real PostgreSQL (`@RequiresDocker`, see `TheEnergyQueryReadsNumericIT`); it skips here and runs in CI.

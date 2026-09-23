@@ -3,7 +3,7 @@
 > **Archivio — fotografia del 13/09/2026, non aggiornata, e in due punti oggi falsa.** I file `.FIT`
 > dal 23/09 si cancellano appena importati (qui c'è scritto «mai»), e il disco è stato misurato il
 > 24/09: dei 134 MB solo 2–3 sono dati. Lo stato vero è in `docs/lavoro/SCAN-PRODUZIONE.md` (S-008) e
-> nella regola «chi cancella da qui, e quando?» (`src/main/resources/db/migration/CLAUDE.md`).
+> nella regola «chi cancella da qui, e quando?» (`src/main/resources/db/CLAUDE.md`).
 
 Analisi, non interventi. Nessuna delle raccomandazioni qui sotto è implementata.
 

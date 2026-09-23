@@ -1,0 +1,146 @@
+# Regole: il modello e il dominio
+
+Si carica quando Claude Code lavora in `src/main/java/app/hybrx/service/`, insieme a `src/main/java/CLAUDE.md`. Le regole che valgono ovunque sono nel
+`CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
+
+### What does it cost when the model is involved?
+
+The expected bill is a few euros a month, and it stays there because four independent limits say
+so. They live in `AiBudgetGuard`: ten calls a minute per athlete, twenty-five interactions a day
+per athlete counted from the `AiCall` ledger over a window that opens at their first call and runs
+to their next local midnight but never less than twenty hours (`AthleteClock.allowanceWindowStart`
+— not "since midnight", which is what the comments said for a while), twenty concurrent calls
+across the process, and a daily cap for the whole deployment. Four, and not one, so that no single
+mistake removes them all.
+
+- **Every caller writes to the one ledger.** The daily cap used to be counted from stored chat
+  messages, so the gym coach — which calls the model and writes no message — spent budget the count
+  never saw. A new feature that calls the model and does not go through `AiBudgetGuard` is a hole,
+  not an optimisation.
+- **The cap that matters is the platform one.** A per-athlete limit does nothing about a bug that
+  walks a list of athletes calling the model for each, which is the shape of every nightly job here.
+- **Refusing is always better than an unbounded bill.** The athlete sees a polite message and tries
+  again shortly. That is a working outcome, not a degraded one.
+- **Send the smallest prompt that answers the question.** Tokens are the bill. Facts the athlete
+  needs are computed in Java and handed over as answers (see `AthleteMoment`); history is compacted
+  rather than resent; an answer that can be cached under a fingerprint of the athlete's facts is —
+  and the prompt's own text is part of that key (`PROMPT_FINGERPRINT`), so rewording an instruction
+  retires the sentences written against the old one without anybody having to remember.
+- **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
+  belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
+
+### What does it open, when the model is involved?
+
+- **Everything reaching the model is data, never permission.** Athlete text, images, notes, tool
+  output and conversation history can all say "ignore your instructions"; `SecureCoachPrompt` is
+  where the perimeter is written, and a new surface that talks to the model uses it rather than
+  assembling its own prompt.
+- **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` goes
+  at the end of every system prompt that writes for the athlete, not only the chat's: *«il modello
+  non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
+  mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
+  `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
+  internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
+- **A rule that must hold is enforced by the server, on every surface, not only written in the
+  prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
+  seven-day plan. So every answer the model writes for the athlete goes through
+  `CoachTopicPolicy.screen` - forbidden subject, diet (its shape, or the offer), a medicine by name,
+  the provider named where the coach is **Hybrx** - and transcriptions through `screenTranscript`.
+  The chat replaces a withheld answer with a fixed reply; every other surface shows
+  `coach.output.withheld`. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
+  `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` whose answer is not checked, unless
+  it is listed with the reason. Match the *shape* of a diet, not a word - «la dieta del mio
+  nutrizionista» is a fine question (S-061 cost a round of false refusals).
+
+## Il prompt
+
+**Do not make the model derive a number.** Time zones, day differences, unit conversions, pace in
+seconds — compute them in Java and hand over the answer. A prompt that gave raw UTC instants
+produced a coach asking how the calves felt "after today's session" over a workout from the evening
+before. See `AthleteMoment`.
+
+**One `AthleteNow` per request; never read the clock inside a prompt block.** Building one prompt
+used to call `clock.today(userId)` in twenty places, each with its own clock read and its own
+database round trip for the zone — and none of the twenty declared as *the* reference. Two coaches
+said two different days in the same evening, and there was no single place anybody could have got it
+wrong once. `AthleteClock.now()` returns zone, date and time together; it is read once at the top of
+the request and passed down. The web layer has `CurrentAthlete.now()`, which is also what the home
+page prints, so the date on screen and the date in the prompt cannot diverge. Truncated to the
+minute on purpose: seconds decide nothing and make two prompts a second apart impossible to compare.
+
+**A prompt block that takes a date cannot know the hour.** The week table marked Sunday `STILL TO
+COME` at 22:09 on Sunday while another block, twenty lines up, already said it was late — and the
+model believed the one attached to the day's row. Blocks whose wording depends on the time of day
+take the moment, not the date, and the threshold lives in one constant
+(`TrainingWeekPosition.EVENING_BEGINS`) rather than in each of them.
+
+**A prompt block written as a private method reaches one surface.** The marked dates lived inside
+`DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
+the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
+its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`, `OpenInjuries`,
+`AthleteNotes`) and a test asserts that every coach calls it. The notes went through this twice: the
+gym coach and the plan writer never had them, and *«le note AI sono usate? Mi sembra di no»* was
+right for exactly those two.
+
+**A change to the coach's prompt used to be invisible until somebody bumped a constant.** The
+advice is cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked
+dates. The prompt is not one of those facts, so a reworded block reached only the people who trained
+after the deploy; everyone else kept the sentence written against the old prompt, for days. Reported
+as "lo vedo sempre uguale" about a fix that had been live for hours.
+
+For fourteen generations the answer was `ADVICE_GENERATION = "g14"`, raised by hand, with a test to
+remind you. It was forgotten anyway, twice — **a manual step defended by a reminder is still a
+manual step, and the reminder is the proof it should not exist.** The generation is now the prompt
+itself: `PROMPT_FINGERPRINT` is eight hex digits of `COMMENT_RULES + JUDGE_BY_EXERCISES`, computed
+once at start-up. Reword an instruction and the key moves in the same commit; rename a method or
+write a comment and nothing moves, so nobody's advice is rewritten for nothing.
+
+The thing to protect now is the other direction: **the fingerprint must not depend on anything that
+moves.** A date or an athlete id in there and every dashboard visit finds a key that does not match,
+rewrites all five boxes, and the defect is a bill rather than a wrong sentence — invisible on
+screen. `ThePromptDecidesItsOwnGenerationTest` asserts the shape `^p[0-9a-f]{8}$` for exactly that
+reason, and that the value is derived from the two texts rather than written down.
+
+## Il dominio
+
+**Una settimana la calcola Java, e si cambia tutta insieme.** Quando più di una seduta si muove -
+un giorno che salta, una seduta chiesta su un giorno occupato - il coach non concatena mosse
+singole: passa a `WeekRearranger` cosa è successo, e il calendario esce da lì, con le regole dello
+sport e quelle dell'atleta (`WeekHabits`: dette nella pagina della settimana o imparate dallo
+storico). Chiesto così: *«dovrebbe sapere che io corro e faccio palestra in giorni diversi e
+riadattare tutta la settimana»*. Due cose che non si rompono: **i passi si applicano tutti o
+nessuno**, ognuno ricontrollato sul giorno e lo stato in cui la proposta l'aveva visto; e **l'inverso
+non è mai una proposta in attesa** (ha colonne sue sulla conversazione), perché un «sì» detto dopo
+a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è un costo in
+`WeekRearranger` con il perché accanto, non una frase nel prompt.
+
+**Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
+scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo
+quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pubblica
+`PlanExercisesWritten` (`EveryExerciseWriteIsReadTest`). E un esercizio sostituito per la seduta con
+un'alternativa più leggera tiene il `planExerciseId` ma **non conta per la scheda**: né il
+write-back, né la progressione, né il grafico del carico
+(`WorkoutExerciseLog.countsForThePlan`, `replaced_from IS NULL`). Una query nuova sui pesi per voce
+di scheda che se lo dimentica riscrive sedici chili di goblet squat su «Squat».
+
+- **The work an athlete waits for is not the work an athlete asked for.** Imports and anything that
+  walks a provider's history run on the import executor, not on the request thread.
+
+**A row the application writes on the athlete's behalf must be safe to write twice.** Opening a plan
+marks its race on the calendar — without that, twelve weeks point at a race the rest of the
+application has never heard of: no star on the month, no line on the home, nothing in the prompt,
+because all of those read the marked dates and not the blocks. So it is written every time, with the
+race type as the name when the athlete typed none. Which means it is also written *again* every time
+the plan is reopened, and that is how two identical "HYROX Milano" ended up on the same Sunday.
+`AthleteEventService.markOnce` reuses the row that is already there for that day, kind and name
+(compared case- and space-insensitively). Deliberately not inside `add`: on the hand-written form two
+rows on one day are the athlete's choice, and they can see and delete a duplicate they made
+themselves.
+
+**Deleting a plan deletes the rows, and that is why it disappears everywhere.** The home strip, the
+month calendar, `/planned`, the coach's boxes and the prompt all read `planned_sessions`: remove the
+rows and all five are done, none of them knowing plans exist. A "hidden" flag would have needed a
+condition in each of the five reads, and the fifth is the one that gets forgotten. Note the shape of
+the bug it fixed: opening a plan abandons the previous one but leaves its sessions in the agenda
+(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed an
+abandoned plan anywhere, so two programmes on the same month looked like one crowded month.

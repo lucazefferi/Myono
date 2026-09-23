@@ -1,0 +1,152 @@
+# Regole: CSS e JavaScript
+
+Si carica quando Claude Code lavora in `src/main/resources/static/`, insieme a `src/main/resources/CLAUDE.md` (l'interfaccia). Le regole che valgono ovunque sono nel
+`CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
+
+**An element that is not rendered measures zero.** `scrollHeight`, `offsetHeight` and
+`getBoundingClientRect()` all return 0 inside a closed `<details>`, a closed `<dialog>` or anything
+`display: none` — so a script that sizes a field on its content writes `height: 0px` and leaves it a
+slit with half a letter showing. It then stays that way, because the one moment it measured was page
+load. Measure only what is drawn (`if (!field.getClientRects().length) return;`), measure again when
+it opens — and note that `toggle` **does not bubble**, so listening on `document` needs the capture
+phase — and give the element a floor in the stylesheet for the case where the script never ran at
+all.
+
+**Due gesti su un dito solo: il browser sceglie, e sceglie male.** Una superficie su cui si
+trascina qualcosa non puo' stare dentro - o accanto, sulla stessa pagina - a qualcosa che si sfoglia
+trascinando. Chi prende un bersaglio da trentasei pixel lo prende di sbieco, e i due pixel fuori
+decidono quale dei due comandi parte. Costato tre giri sull'agenda, riportato ogni volta come *"le
+icone proprio non si muovono"*: prima con `overflow-x: hidden` sulla pista (che toglie il gesto ma
+rende l'elemento un contenitore di scorrimento sull'*altro* asse - *"ora il mese scorre male e anche
+in verticale"*), poi con `touch-action: pan-y` (che risale addosso alla seduta, perche' il valore che
+vale per un dito e' l'**intersezione** lungo la catena degli antenati fino al primo contenitore che
+scorre, e il trascinamento muore con un `pointercancel`). Nessuna delle due tiene: la pista va tolta.
+La cosa da misurare non e' il gesto, e' la catena - dall'elemento che si trascina in su, `touch-action`
+e `overflow` di ogni antenato, e **nessuno di loro deve essere un contenitore che scorre**.
+
+**Un contenitore che scorre nasce sul primo figlio, e a rimetterlo al posto giusto e' uno script che
+misura.** Tre pannelli in ordine - scorso, questo, prossimo - vuol dire che la pagina si apre sul
+mese *scorso* finche' quello script non interviene; e lui misura, quindi sbaglia ogni volta che
+arriva prima dei caratteri web o che la carta e' dentro a una piega chiusa, dove tutto misura zero.
+Non si vede come un guasto, si vede come dati sbagliati: *"oggi ho corso, perche' l'icona e'
+cancellata?"* sotto l'etichetta SETTIMANA SCORSA. **Quello che deve essere giusto all'apertura lo
+scrive il server**, non un centraggio fatto dopo.
+
+**A rule written for the only case that exists breaks the day a second one appears.** The
+autosave helper hid *every* submit button in a `data-autosave` form that had no `formaction` — fine
+while the note was the only such form, and the moment the tracker's exercise form became one it
+would have hidden the four set ticks and the add button with it: a workout screen with nothing to
+press. Hide what is *marked* (`data-autosave-fallback`), not what happens to fit the shape of the
+one case you can see.
+
+**`hidden` perde contro qualunque `display` scritto in un foglio di stile.** L'attributo vale
+`display: none` dal foglio dell'user agent, quindi una classe con `display: flex` lo vince e
+l'elemento e' sullo schermo dal primo istante, fermo su un contenuto che non vuol dire niente.
+Qualunque classe che imposta un `display` e che sta su un elemento nascosto dal server si porta la
+sua `[hidden] { display: none }`. Renderizza, quindi non va rosso niente.
+
+**A rule that loses only loses the declarations the winner repeats.** Two rules of the same
+specificity on the same element: the later one wins, but only for the properties it actually names -
+everything else the earlier one set stays on. `.agenda-month-cell .ico` pinned the marked-date star
+with `position: absolute; left: 3px; top: 3px`, and it also matched every discipline icon in the
+cell; the later `.agenda-month-sport .ico` redeclared **only the size**, so every discipline kept the
+star's corner coordinates and sat nailed to the top-left instead of centred. It does not read as a CSS
+mistake - it reads as "the icons are small and squashed", which is how it was reported. When a rule is
+meant for one element, say so in the selector (`> * > .ico`, a direct child) rather than trusting a
+later rule to undo it, and when a later rule must undo one, have it **restate the properties it is
+taking back** - `position: static` costs a line and says what it is for.
+
+**A bare class does not beat the global field rule.** The text inputs are styled as
+`input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
+single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
+`18px` padding and `16px` size, and "62,5" came out as "62." in a box that looked fine in the diff.
+Write `input.session-box`, the way `textarea.plan-exercise-title` already does, and check the
+*computed* value rather than the rule you wrote. **The same trap has a button side**: `button[class]`
+gives every classed button the metal face, and it weighs exactly as much as `button.my-thing` — at a
+tie the later rule wins, and that one is a thousand lines further down. A control meant to look like
+a row of text needs an ancestor in the selector, not a longer class name. Same day, same trap twice more: `.card h3` (also a
+class and an element) kept the exercise titles at 17px against a `.session-exercise-name` asking for
+20, and `input[type="datetime-local"]` was missing from that global list entirely, so the one field
+in the application drawn by the operating system was the date one.
+
+**`1fr` does not shrink below its content.** The implicit minimum of `1fr` is `min-content`, so one
+long word in one grid cell keeps every column as wide as that word and the grid overflows its card —
+seven days drawn, five visible. `minmax(0, 1fr)`. The same applies to a flex item's `min-width: auto`.
+
+And the overflow it produces is **invisible**, which is what makes it survive: `body { overflow-x:
+clip }` cuts what sticks out instead of letting the page scroll to it, so the figure simply is not
+there and the card looks tidy. The nutrition counter's own grid had `auto auto`, which on a 360-wide
+phone put "KCAL" past the right edge; nothing on the page said so.
+
+**`label { margin: 16px 0 8px }` reaches a `<label>` that is not a form field.** The agenda's
+discipline circle is a label — it opens its panel with `for` — and inherited twenty-four pixels of
+air, making every column a third taller. Nothing looks broken; it looks "a bit spaced out". Any
+element borrowed from the form vocabulary for a non-form job has to zero the global rule. The general
+form of this and of the `var()`-in-a-custom-property trap is the same: **the failures that survive
+longest are the ones that render.**
+
+**An inline `<svg>` reserves the descender space under it.** It sits on the baseline, and the line
+box keeps room below for the descenders of letters that are not there — so a 15px icon lives in a
+~20px box, and a flex parent centres *the box*. The icon reads 2.5px high inside its circle, which
+gets reported as "not quite centred" and invites a `translateY` that centres nothing and breaks the
+next size change. `display: block` on the svg removes the line box. Two rounds of nudging were spent
+on this before it was measured; the nudge was still there, making it worse, when the real cause was
+found.
+
+**An inset `box-shadow` stops at the padding box.** It paints inside the border, so a ring drawn that
+way on an element with a 1.5px transparent border comes out 3px narrower than a sibling of the same
+width — reported as "make it the same diameter", not as "move the ring". A `background` with
+`border-box` reaches the outer edge and still occupies nothing. And use one layer, not a lit border
+plus an inset shadow: two rings of the same colour side by side leave the antialiasing seam between
+them, which reads as a double circle.
+
+**The confirmation dialogue is one for the whole application.** `data-confirm` on the pressed button
+fills it; `data-confirm-yes` / `data-confirm-no` rename its two answers for one action. Anything that
+renames them has to put them back, and the way it does is that the same branch assigns and restores —
+`(button.dataset.confirmYes) || yesByDefault`, with the defaults read once at load. Miss that and the
+next confirmation, somewhere else entirely, asks about deleting an account and offers "No, tienilo".
+Renders, so nothing goes red. `DeleteAPlanAsksFirstTest` guards the restore.
+
+**`html { scroll-behavior: smooth }` turns every programmatic `scrollTo` into an animation.** A page
+putting itself back where it was does not scroll there - it is *already* there at the first frame, or
+the fix is the defect with a nicer curve. Measured while it happened: `scrollTo(0, 900)`, and at 200ms
+the page was at 299, half way. An animation in flight reads exactly like a wrong position, so the
+symptom points at the arithmetic rather than at the one word missing. Pass `behavior: 'instant'`
+whenever a scroll is a starting point rather than a movement. And restoring a position is not one
+call: until the web fonts and images have landed the document is shorter than it will be, and a
+target below its current height is silently clamped - so re-apply on `load` and on `fonts.ready`, and
+stop at the reader's first gesture, because a page that keeps correcting itself under a finger is
+worse than the defect.
+
+**iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
+is the cause; the meta tag is not.
+
+**`<details>` does not space its children with `gap`.** The content lives in an anonymous
+`::details-content` box, so `gap` only separates summary from content. Use margins on the children.
+
+**The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:` — no inline
+scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
+never appears.
+
+**No `transform` on the fixed bottom bar.** It is correct CSS and it also hands the element to the
+compositor, which mobile browsers reposition a frame late during a scroll — the bar visibly lags.
+`BottomBarAndSavedTest` guards it, and it stopped a redesign that skewed the bar itself. Decoration
+that needs a transform goes on `.bottom-bar::before`, which is not fixed.
+
+**Deleting one selector from a grouped rule leaves its neighbour without a block.**
+`.plan-edit-field, .plan-set-field { ... }` — remove the second and the declarations go with it, so
+`.plan-edit-field,` stays dangling and swallows the *next* rule, which then belongs to both. The
+braces stay balanced, nothing errors, no test goes red, and the page renders: the name field simply
+loses its padding and the text sits outside the pill. Same for `.plan-edit-field input,
+.plan-set-field input`, one rule further down. When a class leaves a shared selector list, check
+what the list is attached to — and give what remains its own block.
+
+**A `var()` inside a custom property resolves where the property is *declared*, not where it is
+used.** `--metal-face` and the `--lift-edge*` ramps read `--solid`. Declared on `:root`, they read
+`:root`'s `--solid` and keep it after inheriting — so every per-element `--solid:` in the sheet (the
+card, `.tile`, the week column, a day with a race) did nothing for months. Nothing breaks: the face
+paints, the side paints, they are simply always the page's colour, and the fallback is a colour that
+suits everywhere. It surfaced only on an accent fill, and only under measurement — by eye the tile was
+just "a bit dull". Composites that read `--solid` are declared on `*` so each element recomputes them;
+`--solid` itself stays on `:root`, because that one really does inherit. `SolidIsPerElementTest` guards
+it. The general rule: **a variable that is read by another variable is read once, at the top.**

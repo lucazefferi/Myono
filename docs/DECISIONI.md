@@ -17378,3 +17378,40 @@ sommario in cima dà la stessa navigazione), tradurre in italiano le sezioni vec
 una riscrittura perde pezzi), un wiki fuori dal repository (si aggiornerebbe fuori dal commit, cioè
 non si aggiornerebbe).
 
+**Secondo passo: `CLAUDE.md` diviso, le skill e un hook.** Il `CLAUDE.md` in radice è sceso da 962 a
+240 righe: tiene le regole che valgono ovunque, la tabella «dove va cosa» (ora con i documenti nuovi),
+**il flusso di lavoro standard** e la mappa. Il resto è passato **senza essere riscritto** nel
+`CLAUDE.md` della cartella dove morde - `src/main/java/`, `service/`, `repository/`,
+`src/main/resources/` (l'interfaccia), `templates/`, `static/`, `db/`, `src/test/` - che Claude Code
+carica quando lavora lì. Uno script ha costruito i file spostando intervalli di righe identici, e ha
+verificato che ogni riga del file vecchio sia finita da qualche parte: le sole eccezioni sono la
+tabella «dove va cosa», sostituita, e «three questions» diventato «four», perché le domande nel testo
+erano quattro da quando si è aggiunta «chi cancella e quando».
+
+Quattro procedure sono diventate skill in `.claude/skills/`: `rilascio` (dalla suite al deploy),
+`controllo-ui` (con dentro le trappole del banco di prova: la scatola larga 322, `--window-size`, il
+dito vero via CDP), `scan` (il prompt dello scan di Luca del 23/09, per il giro 2) e `scan-voce` (con
+lo script del memo, prima in una cartella di lavoro che spariva a fine sessione). Un hook in
+`.claude/settings.json` lancia le prove veloci prima di ogni commit fatto da Claude Code.
+
+*Cambiato rispetto alla proposta, e perché:*
+- **niente skill `lavoro`**: una skill si carica quando serve, e il flusso di lavoro serve a ogni
+  richiesta; sta nel `CLAUDE.md` in radice, che si carica sempre;
+- **niente `mobile/CLAUDE.md`**: nel `CLAUDE.md` di prima non c'era nessuna regola sul mobile da
+  spostare, e un file vuoto è una promessa; le regole del mobile restano in
+  `docs/prodotto/APP-MOBILE.md`;
+- **le regole delle migrazioni in `src/main/resources/db/`, non in `db/migration/`**: l'hook, alla
+  prima prova, si è fermato su `TwoMigrationsCannotShareANumberTest`, che in quella cartella vuole
+  solo file che Flyway sa leggere. E ha fatto vedere un difetto più grosso: tutto quello che sta in
+  `src/main/resources/` entra nel pacchetto dell'applicazione, e un `CLAUDE.md` in `static/` sarebbe
+  stato servito dal sito. Il `pom.xml` ora li esclude (ripetendo le due risorse di Spring Boot, così il
+  resto non cambia), e `TheRootRulesStayShortTest` guarda il classpath vero: vista fallire togliendo
+  l'esclusione, con tutti e quattro i file sul classpath;
+- **l'hook guarda il comando, non il testo**: la prima versione cercava le parole del commit in tutto
+  quello che Claude stava per eseguire, e si è fermata su un documento che le nominava dentro un
+  heredoc. Ora estrae il comando e scatta solo quando `git commit` è davvero eseguito.
+
+`TheRootRulesStayShortTest` tiene anche il resto: la radice sotto le 250 righe, ogni `CLAUDE.md` e
+ogni skill nominati dalla mappa, ogni skill con il nome della sua cartella e una descrizione, e
+l'hook che punta a uno script che c'è ed è eseguibile. Vista fallire su tutti e cinque.
+

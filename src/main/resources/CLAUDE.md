@@ -1,0 +1,156 @@
+# Regole: l'interfaccia
+
+Si carica quando Claude Code lavora in `src/main/resources/` (template, fogli di stile, script, messaggi, migrazioni); le regole di Thymeleaf e di CSS e JavaScript sono nelle due cartelle sotto. Le regole che valgono ovunque sono nel
+`CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
+
+**Ogni riquadro e' una tessera di domino.** Faccia metallica, quattro pixel di spessore sul fianco
+destro e basso, un filo di luce sul bordo alto e un'ombra sotto: `--metal-face`, `--lift-edge`,
+`--edge-lit`, `--shadow-card`, in quest'ordine. Non e' decorazione di una schermata, e' *la*
+superficie dell'applicazione — chiesto cosi': *"le card devono essere tutte cosi', mettilo come
+regola"*. Un riquadro nuovo si scrive `class="card"` e ha finito; una classe nuova che disegna una
+scatola per conto suo e' una superficie che il resto dell'applicazione non ha.
+
+Tre cose la fanno funzionare, e ognuna saltata la spegne senza rompere niente:
+
+- **La faccia e' piu' chiara del piano su cui poggia.** Senza, il fianco scuro cade fra due cose
+  dello stesso colore e il rilievo resta nel foglio di stile invece che nel disegno — era cosi' per
+  mesi, con `--solid: var(--surface-2)` su un fondo `--bg` che a occhio e' lo stesso scuro.
+- **Una tessera sopra a un'altra prende un gradino di chiaro** (`.card .card`), altrimenti quella
+  dentro sparisce in quella fuori: e' il caso di ogni esercizio dentro alla scheda.
+- **Il fianco parte sotto al punto piu' scuro della faccia.** La faccia si spegne del 17% verso il
+  basso; un primo gradino piu' chiaro di li' e' un filo di luce fra la tessera e il proprio
+  spessore, cioe' il contrario di uno spessore.
+
+**I bottoni no.** Un comando e' una superficie sola: faccia metallica e ombra, nessun gradino
+(`ButtonDominoStyleTest` lo tiene). La tessera dice "questo e' un oggetto"; un bottone dice "premimi",
+e sono due frasi diverse.
+
+`DominoTileStyleTest` tiene i numeri — quattro gradini, l'ultimo a `4px 4px`, in tutti e due i temi —
+ma i numeri giusti li decide solo il rendering: **questa e' una regola che si verifica guardandola**,
+in tema scuro e in tema chiaro, perche' su fondo bianco una rampa che regge sul nero diventa un buco.
+
+**Una tessera DENTRO a una carta non ha una faccia sua: ha un filo.** Il gradino di chiaro vale per
+*una* tessera sopra a un'altra. Trenta di fila dentro alla stessa carta non sono un rilievo, sono una
+carta schiarita con dentro dei nomi — *"lo sfondo delle card non deve essere chiaro"*. Una riga di
+elenco quindi e' `1px solid var(--line-soft)` e raggio 12, che e' la riga di una scheda
+(`.plan-card-link`), il disegno da cui questa famiglia viene.
+
+**Una riga di elenco e' fatta sempre allo stesso modo, e tutte le righe sono alte uguale.**
+Nome su UNA riga tagliato con i puntini, sotto una riga piccola in condensato maiuscolo (la data, o
+cosa dice quella riga di se'), a destra il valore, in fondo la X. **Niente dentro a una tessera va a
+capo**: basta una riga su tre che ne occupa due e l'elenco si legge a scalini. Tagliare un nome si
+puo' *perche' il foglio c'e'* — toccando, il nome intero e' il titolo; senza il foglio si torna a
+mandare a capo.
+
+- **Tutto quello che sta a destra del nome ha una larghezza fissa o un minimo**, o il numero di
+  QUELLA riga esce dalla colonna di tutte le altre. E' tornato da quattro porte diverse, e ogni volta
+  si misura invece di guardarlo: i bordi destri devono stampare lo stesso numero su ogni riga.
+- Il nome cede con `flex: 1 1 0` e `min-width: 0`. Con la base `auto` la misura di partenza e' la
+  larghezza del CONTENUTO, e un nome lungo manda a capo tutto il resto.
+- **Il bersaglio e' la tessera intera**, non un'icona da venti pixel. La X sta FUORI dal bottone che
+  apre: un bottone dentro a un bottone non e' markup valido, e un `<form>` dentro a un elemento
+  interattivo e' la trappola gia' pagata con "rimuovi esercizio" che salvava l'esercizio.
+- Nella colonna di destra ci va quello che la riga ha: un numero dove c'e', lo stato dove non c'e'
+  un numero (`.record-state`), e **dove non c'e' ancora niente si scrive che non c'e'** — una colonna
+  vuota accanto a una colonna di numeri non si legge come "manca", si legge come un difetto di
+  allineamento.
+
+**Quello che si modifica si apre dal basso, e il foglio e' uno solo in tutta l'applicazione.**
+`<dialog>` nativo aperto con `showModal()` e le classi del check-up — `checkin-dialog`,
+`checkin-form`, `checkin-dialog-head`, `checkin-save-row`, `checkin-submit`, `checkin-save-mark` —
+**per classi e non per somiglianza**: una copia si aggiorna solo dove qualcuno si ricorda che esiste.
+La trappola del fuoco, l'Escape, lo sfondo inerte e l'animazione dal basso li fa il browser o li
+porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportamento con due bug.
+
+- **Testata ferma in cima** (occhiello, titolo, la X che chiude), **corpo che scorre**, **salva fermo
+  in fondo a tutta larghezza**. Il comando sta sotto a cio' che modifica, sempre.
+- **Il contenuto lo scrive il server.** Il foglio e' markup reso insieme alla pagina, non qualcosa
+  che un secondo giro di rete riempie: si apre gia' giusto, e non esiste l'istante in cui e' vuoto.
+  Si passa a iniettarlo (`hx-get` in un contenitore solo, come `#story-slot`) quando il foglio
+  diventa pesante — una tela, un grafico, una foto — o quando l'elenco e' illimitato. Trenta fogli di
+  campi costano 334 byte compressi l'uno: non e' quello il motivo per cambiare strada.
+- **Aprire e chiudere e' un gancio generico** (`[data-sheet-open]` con l'id, `[data-sheet-close]`),
+  delegato sul documento: agganciare trenta bottoni uno per uno vuol dire riagganciarli a ogni
+  scambio HTMX.
+- **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
+  attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
+
+**Il salva dice che sta salvando, e poi la spunta.** `Salvataggio…` al posto della parola e
+`.checkin-save-mark` che si scopre: `is-saving` sul bottone, in **cattura** e **senza fermare
+l'invio** — un bottone disabilitato prima che il modulo parta e' il modo classico di non spedire
+niente. Dove i bottoni sono due si guarda `event.submitter`: far dire "Salvataggio…" a quello che non
+e' stato premuto e' peggio che non dire niente. (`ARecordOpensInASheetTest`,
+`ThePlanIsReadUntilYouEditItTest`.)
+
+**I segni sono tre e non hanno niente dietro: `+`, `×`, la penna.** Puliti, nel colore dell'accento,
+**mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. Venti pixel e
+non quindici: sotto, sono segni che si indovinano. Le sagome delle discipline prendono l'accento
+ovunque, **tranne nel calendario mensile**, dove tengono i loro colori distintivi perche' li' la
+sagoma e' sola dentro a una casella da quaranta pixel (`TheDisciplineWearsItsColourTest`).
+
+**La barra in basso non si muove mai.** Quando si apre la tastiera la tastiera la COPRE e la barra
+resta attaccata al fondo — su iOS vuol dire scendere dello stesso scarto di cui il browser l'ha
+alzata, col segno meno, perche' gli elementi fissi li sposta da solo. E **nessun `transform` sulla
+barra**: e' CSS corretto e la consegna al compositore, che i browser mobili riposizionano un fotogramma
+tardi durante lo scorrimento — la barra si vede arrancare. La decorazione che ha bisogno di un
+transform va su `.bottom-bar::before`, che non e' fissa. (`BottomBarTest`, `BottomBarAndSavedTest`.)
+
+**Un elenco si sfoglia, e dieci righe sono una pagina.** Gare, record, infortuni e allenamenti
+usano lo stesso numero (`HistoryAndRecordsService.A_PAGE`) e lo stesso pager
+(`fragments/pager :: pager`), perche' un pager che conta dieci di qua e trenta di la' e' un pager da
+imparare due volte. Tre cose, e ognuna e' costata:
+
+- **Un tetto senza pager e' peggio della paginazione.** Gli infortuni si leggevano `PageRequest.of(0,
+  50)` e basta: il cinquantunesimo non esisteva per nessuno, e niente lo diceva. Un tetto che
+  protegge la pagina va sempre con il comando che lo supera.
+- **Chi dice che un elenco e' limitato lo deve MISURARE.** La regola sopra dice di iniettare i fogli
+  quando l'elenco e' illimitato, e i record sono rimasti in linea perche' avevo dichiarato che erano
+  "decine": tre query senza `LIMIT` - i massimali per nome di esercizio, i record scritti a mano, i
+  nascosti - e i nomi degli esercizi sono testo libero. Un tetto dichiarato a parole e' un tetto che
+  non c'e'.
+- **Il numero di pagina e' dello schermo, non del modello.** Quello che finisce nel prompt ha i suoi
+  metodi e le sue finestre - `forThePrompt` decide da se' quanti giorni guardare, `openInjuries`
+  legge tutti gli infortuni aperti e `OpenInjuries` li scrive per ogni coach - e non sa che esista
+  una pagina. Un coach che ignora il decimo
+  infortunio "perche' sta sulla seconda pagina" sbaglia per una ragione che nel suo mondo non
+  esiste. `TheHistoriesArePagedTest` tiene tutte e tre.
+
+**E una query della home non risponde alla domanda di uno storico.** `forTheDashboard` legge una
+finestra di sessanta giorni indietro perche' dice *cosa arriva*; usata per *cosa hai fatto* nascondeva
+ogni gara piu' vecchia di due mesi, e non lo diceva. Due domande diverse sono due query diverse,
+anche quando la prima sembra bastare.
+
+**Una schermata vuota dice cosa fare, e lo rende raggiungibile.** Non si ferma sull'assenza: o
+nomina l'azione, o dice come lo spazio si riempie. E se l'azione non e' su quello schermo, e' un
+collegamento — nominarla e basta lascia in piedi il vicolo cieco. Le due peggiori erano le due che
+incontra per prime chi si e' appena registrato: `plan.empty=Nessuna scheda.`, una frase che finisce e
+non porta da nessuna parte, e una dashboard vuota che nominava UNA delle tre vie d'ingresso (i file
+.FIT, cioe' quella che richiede un orologio) senza portarla a portata di dito. Quelle scritte bene —
+`history.empty`, `memory.empty`, `trend.empty` — le vede solo chi si allena qui da mesi.
+`AnEmptyStateSaysWhatToDoTest` legge tutte e due i pacchetti e tiene il pavimento; l'elenco degli
+imperativi che conosce si allunga di una riga quando ne serve uno nuovo, ed e' il prezzo di un
+controllo che non ha opinioni.
+
+**Un campo di testo ha un limite, uno solo, in `TextLimits`.** La pagina lo legge con
+`th:maxlength="${T(app.hybrx.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
+controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero
+che il server non conosce, e dove il server non ne aveva nessuno la colonna `VARCHAR` diventava un
+500. Il server taglia il testo libero e rifiuta un numero troppo lungo, che tagliato sarebbe un altro
+numero. `EveryTextFieldIsBoundOnBothSidesTest` rifiuta il campo senza limite e la costante che un lato
+non usa.
+
+**One state cannot answer two questions.** In the drawer the accent means exactly one thing — a
+top-level entry — and the current page took the accent whatever its level, so a sub-entry lit up read
+as a top-level one: the tree said one thing and the colour another. Reported as *"Attività
+programmate è sotto Allenamenti, perché è rossa? Non è coerente"*. Where you are is said by the
+background and the lit dot on the branch; what level you are at is said by the text colour, and by
+nothing else. Before borrowing an existing visual signal for a second meaning,
+check what it already means everywhere else it appears.
+
+**A key that counts needs `choice`, not `{0}`.** "Restano 1 sedute" reached production; so nearly did
+"fra 1 giorni" on the home and "Corsa 1 sedute" in a coach summary. Any message whose argument is a
+count reaches 1 on somebody's screen, and the agreement belongs in the bundle
+(`{0,choice,1#1 seduta|1<{0} sedute}`) because English splits elsewhere. `WeekVerdictWordingTest`
+renders them for real — a malformed choice format throws at render time and looks fine in a diff.
+When the sentence it guards is deleted, **move the test to another counted key** rather than deleting
+it with the keys.

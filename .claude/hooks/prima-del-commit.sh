@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Prima di un commit fatto da Claude Code: compila e lancia le prove veloci - documenti, struttura,
+# migrazioni - che girano in secondi e che altrimenti la CI trova rosse dopo il push.
+# Nato il 24/09 dal commit f24c5de, che ha portato in CI una prova del memo rossa: la suite non era
+# stata lanciata prima. La suite intera resta un passo a mano (skill `rilascio`); qui c'è solo quello
+# che costa poco. Uscita 2: il comando si ferma e Claude legge il motivo su stderr. Uscita 0: passa.
+set -u
+input=$(cat)
+
+# Il comando che sta per partire, non il testo intorno: la prima versione guardava tutto l'input, e
+# si fermava su un documento che nominava il commit dentro un heredoc.
+command=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null) \
+  || command="$input"
+if ! printf '%s\n' "$command" | grep -Eq '(^|[;&|(]|&&|\|\|)[[:space:]]*git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)'; then
+  exit 0
+fi
+
+cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
+if ! command -v mvn >/dev/null 2>&1; then
+  echo "prima-del-commit: mvn non c'è, prove veloci saltate" >&2
+  exit 0
+fi
+FAST='TheDocsHaveAnIndexTest,AnArchivedDocSaysSoTest,TheRootRulesStayShortTest,TheScanMemoIsCurrentTest'
+FAST="$FAST,EveryVariableIsDocumentedTest,TwoMigrationsCannotShareANumberTest"
+FAST="$FAST,EveryNewMigrationSetsALockTimeoutTest,NoJavadocIsStackedOnAnotherTest"
+FAST="$FAST,TheBeansHaveNoCycleTest,EveryCoachKeepsTheHealthBoundaryTest"
+if ! out=$(mvn -o -q test -Dtest="$FAST" -Dsurefire.failIfNoSpecifiedTests=false 2>&1); then
+  echo "Commit fermato: la compilazione o le prove veloci sono rosse. Correggi, poi committa." >&2
+  printf '%s\n' "$out" | grep -E '<<< FAIL|Expecting|expected:|but was|ERROR\].*\.java' | head -40 >&2
+  exit 2
+fi
+exit 0

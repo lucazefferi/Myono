@@ -228,6 +228,29 @@
     </dependencyManagement>
 
     <build>
+        <!-- Le stesse due risorse di spring-boot-starter-parent (application* filtrati, il resto no),
+             più una cosa: le regole per Claude Code - i CLAUDE.md nelle cartelle - non entrano nel
+             pacchetto. Quella in static/ sarebbe servita dal sito, e nessuna serve all'applicazione. -->
+        <resources>
+            <resource>
+                <directory>${basedir}/src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>**/application*.yml</include>
+                    <include>**/application*.yaml</include>
+                    <include>**/application*.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>${basedir}/src/main/resources</directory>
+                <excludes>
+                    <exclude>**/application*.yml</exclude>
+                    <exclude>**/application*.yaml</exclude>
+                    <exclude>**/application*.properties</exclude>
+                    <exclude>**/CLAUDE.md</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
