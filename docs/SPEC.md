@@ -513,8 +513,7 @@ informativo senza vendor lock-in.
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
 - **[v3.12] (2026-09-23) Il menu laterale ha il disegno nuovo, nei colori del tema.** Entra da
   destra, a tutta altezza, squadrato con gli spigoli di sinistra appena smussati (4 px, come i
-  suoi riquadri), con il filo nel gradiente dell'accento scelto. In
-  cima il nome dell'atleta e come si definisce (se l'ha detto), accanto a un anello con la foto del
+  suoi riquadri), con il filo dell'accento scelto. In cima il nome dell'atleta e come si definisce (se l'ha detto), accanto a un anello con la foto del
   profilo, o l'iniziale quando la foto non c'è.
   Ogni voce di primo livello ha un'icona dell'applicazione (sempre del colore del testo) ed è in
   maiuscolo; le sottovoci no. Il filo del pannello, l'anello, il bordo della pagina in cui sei e il
