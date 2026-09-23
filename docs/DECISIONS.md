@@ -17178,3 +17178,10 @@ Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` 
 
 Le tre modifiche native arrivano nell'app alla prossima build, e si compilano nella CI dell'app: qui
 non c'è l'SDK Android né Xcode. Le prove che le tengono leggono i sorgenti e il progetto generato.
+
+**La CI ha fermato i lotti A-D, e ha fatto bene (23/09).** La query dei massimali di palestra (S-045,
+lotto A) ripeteva `(s.started_at AT TIME ZONE ?)::date` nel GROUP BY: per PostgreSQL sono due
+parametri diversi, e la query viene rifiutata. Qui le IT si saltano (niente Docker), quindi l'ha vista
+solo `ARecordIsOnTheAthletesDayIT` in CI - che è esattamente il motivo per cui esiste - e con «Wait
+for CI» acceso su Railway nessuno dei quattro lotti è andato in produzione rotto. Il GROUP BY usa
+l'alias; la trappola è in `CLAUDE.md` accanto alle altre del driver PostgreSQL.

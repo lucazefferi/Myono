@@ -427,7 +427,11 @@ page failed with *"conversion to class java.lang.Double from numeric not support
 had trained that day. Read `NUMERIC` with `getBigDecimal` and convert (`ActivityQueryRepository.decimal`);
 `NumericIsNotReadAsDoubleTest` refuses the other form. The same driver in the other direction: a `java.time.Instant` handed to `jdbc.update` as a
 parameter is refused (*"Can't infer the SQL type"*, SQLState 07006, which Spring reports as **bad SQL
-grammar** on a query that is perfectly correct) - pass `Timestamp.from(...)` or an `OffsetDateTime`. **A query that only a mock has run has not been
+grammar** on a query that is perfectly correct) - pass `Timestamp.from(...)` or an `OffsetDateTime`. And **a parameter is never the same expression
+twice**: `(s.started_at AT TIME ZONE ?)::date` in the SELECT and again in the GROUP BY are two
+parameters to PostgreSQL, which cannot know they will carry the same zone and refuses the query
+(*"must appear in the GROUP BY clause"*) - group by the output alias instead. It went red in CI on
+23/09 and three commits waited behind it. **A query that only a mock has run has not been
 run**: the service tests were green because the repository was mocked. New SQL gets an `*IT` against
 a real PostgreSQL (`@RequiresDocker`, see `TheEnergyQueryReadsNumericIT`); it skips here and runs in CI.
 

@@ -66,8 +66,10 @@ public class GymRecordRepository {
                        AND l.completed
                        AND l.weight_kg IS NOT NULL
                        AND l.weight_kg > 0
-                     GROUP BY lower(btrim(n.exercise_name)), l.weight_kg,
-                              (s.started_at AT TIME ZONE ?)::date
+                     -- on_day by its alias, not the expression again: written twice, the zone is two
+                     -- parameters, PostgreSQL cannot know they are the same, and it refuses the
+                     -- SELECT for a column not in the GROUP BY. Caught by ARecordIsOnTheAthletesDayIT.
+                     GROUP BY lower(btrim(n.exercise_name)), l.weight_kg, on_day
                 ), ranked AS (
                     SELECT key, shown, weight_kg, on_day,
                            row_number() OVER (
@@ -82,6 +84,6 @@ public class GymRecordRepository {
                         rs.getString("shown"),
                         rs.getBigDecimal("weight_kg"),
                         rs.getObject("on_day", java.time.LocalDate.class)),
-                zone.getId(), userId, zone.getId());
+                zone.getId(), userId);
     }
 }
