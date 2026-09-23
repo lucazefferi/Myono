@@ -177,8 +177,8 @@ public class ActivityQueryRepository {
                                 rs.getObject("duration_s", Integer.class)),
                         rs.getObject("calories", Integer.class),
                         rs.getString("source"),
-                        rs.getObject("distance_m", Double.class),
-                        rs.getObject("elevation_gain_m", Double.class)),
+                        decimal(rs, "distance_m"),
+                        decimal(rs, "elevation_gain_m")),
                 userId, java.sql.Timestamp.from(since));
     }
 
@@ -208,6 +208,20 @@ public class ActivityQueryRepository {
         public boolean isMeasured() {
             return providerKcal != null && !app.hybrx.model.Activity.SOURCE_IN_APP.equals(source);
         }
+    }
+
+    /**
+     * Una colonna NUMERIC come Double, o null.
+     *
+     * <p>Non {@code rs.getObject(col, Double.class)}: il driver di PostgreSQL non converte NUMERIC
+     * in Double per quella strada e solleva "conversion to class java.lang.Double from numeric not
+     * supported" - cioe' la home in errore per chiunque avesse un allenamento oggi. Le prove non lo
+     * vedevano perche' il repository era un mock; lo vede TheEnergyQueryReadsNumericIT, su un
+     * database vero.
+     */
+    static Double decimal(java.sql.ResultSet rs, String column) throws java.sql.SQLException {
+        java.math.BigDecimal value = rs.getBigDecimal(column);
+        return value == null ? null : value.doubleValue();
     }
 
     /** Moving time when there is one, elapsed time otherwise; null when neither is usable. */

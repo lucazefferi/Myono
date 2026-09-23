@@ -376,6 +376,17 @@ that is down makes one feature say so, not the page 500.
 Each of these cost a debugging session at least once. They are listed in the order they are most
 likely to bite again.
 
+**The database is PostgreSQL, and every query is written for PostgreSQL.** Native SQL uses its
+dialect and its types (`NUMERIC`, `TIMESTAMPTZ`, `~` for a regex, `CAST(... AS integer)` rather than
+`::int`, which Hibernate reads as a parameter in a native query), and JDBC reads use what its driver
+actually returns. The one that reached production: `rs.getObject("distance_m", Double.class)` on a
+`NUMERIC` column — the PostgreSQL driver does not convert `NUMERIC` to `Double` that way, and the home
+page failed with *"conversion to class java.lang.Double from numeric not supported"* for everybody who
+had trained that day. Read `NUMERIC` with `getBigDecimal` and convert (`ActivityQueryRepository.decimal`);
+`NumericIsNotReadAsDoubleTest` refuses the other form. **A query that only a mock has run has not been
+run**: the service tests were green because the repository was mocked. New SQL gets an `*IT` against
+a real PostgreSQL (`@RequiresDocker`, see `TheEnergyQueryReadsNumericIT`); it skips here and runs in CI.
+
 **Thymeleaf attribute precedence.** `th:insert`/`th:replace` = 100, `th:each` = 200, `th:if` = 300.
 On the *same tag* the inclusion runs first and the condition never decides anything — the fragment
 renders unconditionally and nothing errors. Wrap the condition on a `<th:block>` around the tag.

@@ -16171,3 +16171,21 @@ Se ne sono andati le etichette brevi del tipo di atleta e la regola di `CLAUDE.m
 cassetto ridisegnato, che torna a quella di prima. `TheDrawerRendersTest` resta: rende la testata
 con la foto e il nome, e conta un'icona per voce.
 
+## 2026-09-23 — La home in errore: NUMERIC letto come Double
+
+*«Ho questo errore quando accedo alla home, basta sanificare i dati a db?»* No: i dati erano giusti,
+l'errore era nel codice. La query dell'energia di oggi, allargata per leggere distanza e dislivello
+delle corse (voce «le calorie dalla strada fatta»), li leggeva con `rs.getObject(col, Double.class)`;
+sono colonne `NUMERIC`, e il driver di PostgreSQL per quella strada non le converte. Risultato:
+*«conversion to class java.lang.Double from numeric not supported»* sulla home di chiunque avesse un
+allenamento quel giorno.
+
+Nessuna prova l'aveva visto, e il perché è la parte da ricordare: le prove del servizio usavano un
+repository finto, e le query vere girano solo su un PostgreSQL vero, cioè in CI. Adesso la colonna si
+legge con `getBigDecimal` e si converte (`ActivityQueryRepository.decimal`);
+`TheEnergyQueryReadsNumericIT` esegue la query su PostgreSQL, e `NumericIsNotReadAsDoubleTest` — che
+gira ovunque — rifiuta `getObject(..., Double.class)` in ogni repository.
+
+E una regola in `CLAUDE.md`, chiesta così: *«aggiungi la regola che è un db Postgres, quindi le query
+devono essere per Postgres»* — con il dialetto, i tipi del suo driver, e un `*IT` per ogni SQL nuovo.
+
