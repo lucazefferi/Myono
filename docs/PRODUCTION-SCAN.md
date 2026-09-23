@@ -764,7 +764,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-043 — Query che leggono tutta la storia dell'atleta a ogni ricalcolo
-**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · APERTO**
+**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · CORRETTO (limite inferiore su `start_time` nei due grafici settimanali; il lavoro notturno con `EXISTS` per atleta. `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI (non vista fallire in locale: qui non c'è Docker))**
 
 - **Dove**: i grafici settimanali (`ActivityQueryRepository.java:299` e `:354`) legano le attività
   alla settimana con `date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local`, che non usa
@@ -777,7 +777,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-044 — Il purge del registro delle chiamate al modello si ferma a 20.000 righe per notte
-**BASSO · VERIFICATO (costanti) · APERTO**
+**BASSO · VERIFICATO (costanti) · CORRETTO (fette finché tornano piene, dentro a `PURGE_BUDGET` (2 minuti) e sotto `MAX_PURGE_PASSES`; un warn se resta arretrato. `AiLedgerPurgeTest.aBacklogBeyondTheOldCeilingIsCleared`, vista fallire)**
 
 - **Dove**: `NightlyJobs.java:84-88`: 4 passate da 5.000. A 15-30 righe per atleta al giorno il
   pareggio è fra 700 e 1.300 atleti attivi; oltre, la conservazione «90 giorni» smette di valere e
@@ -798,7 +798,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-046 — Ordinamenti con `LIMIT` che non decidono i pari merito
-**BASSO · VERIFICATO (SQL) + PLAUSIBILE (impatto) · APERTO**
+**BASSO · VERIFICATO (SQL) + PLAUSIBILE (impatto) · CORRETTO (`, id` in coda ai tre ordinamenti (`p.id` per le schede). `ATieIsBrokenTheSameWayTest`, vista fallire)**
 
 - **Dove**: `WeekProgressRepository.java:169` (`ORDER BY last_run ASC NULLS FIRST LIMIT`: le schede
   mai usate sono tutte pari, e il suggerimento sulla home può cambiare da una resa all'altra);
@@ -922,7 +922,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-054 — Tetti AI: tre difetti minori della stessa famiglia
-**BASSO · VERIFICATO (banchi del subagente; codice riletto) · APERTO**
+**BASSO · VERIFICATO (banchi del subagente; codice riletto) · CORRETTO (due su quattro, gli altri due decisi: `ReentrantLock` al posto di `synchronized` con i thread virtuali (`TheBudgetLockDoesNotPinTest`); un voto illeggibile non si richiede per un giorno (`WorkoutEffectivenessServiceTest.anUnreadableAnswerIsNotAskedAgainAtOnce`, vista fallire). Non fatti di proposito, con il perché in `DECISIONS.md`: l'atomicità del tetto di piattaforma fra atleti diversi, e i tentativi ripetuti su timeout, che restano PLAUSIBILE)**
 
 - **`synchronized` intorno all'I/O del database con i thread virtuali di Java 21**
   (`AiBudgetGuard.java:503/518/534`): il thread portante resta bloccato (`-Djdk.tracePinnedThreads`

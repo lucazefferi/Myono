@@ -88,8 +88,18 @@ public class NightlyJobs {
     private static final Duration KEEP_AI_CALLS_FOR = Duration.ofDays(90);
     /** Rows removed per statement, so no single delete holds a long transaction. */
     private static final int PURGE_SLICE = 5_000;
-    /** Slices per night: a ceiling on the work, not on the backlog, which catches up over days. */
-    private static final int MAX_PURGE_PASSES = 4;
+    /**
+     * How long the purge may keep deleting in one night.
+     *
+     * <p>Time, not a number of passes. Four passes of 5,000 were 20,000 rows a night, and at 15-30
+     * ledger rows per athlete a day that is the break-even around 700-1,300 active athletes: past
+     * it the "ninety days" stopped being true and the only sign was a fixed "Purged 20000" (scan
+     * S-044). A slice takes milliseconds, so two minutes is a backlog of hundreds of thousands and
+     * still nothing anybody at 03:50 would notice.
+     */
+    static final Duration PURGE_BUDGET = Duration.ofMinutes(2);
+    /** And a hard ceiling under the budget, so a clock that misbehaves cannot make it unbounded. */
+    static final int MAX_PURGE_PASSES = 400;
 
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
@@ -167,25 +177,33 @@ public class NightlyJobs {
      * <p>Ninety days, and nothing reads a row nearly that old: every cap in the application is
      * daily. The window exists to answer a billing question after the fact, not to serve a feature.
      *
-     * <p>Deleted in slices with a ceiling per night. On a database that has been running for months
-     * the first pass has a lot to remove, and one statement over all of it would be a long
-     * transaction and a pile of WAL at the same hour as the other nightly work. A few thousand rows
-     * a night catches up within days and is invisible while it does.
+     * <p>Deleted in slices, each its own short statement, for as long as the slices come back full
+     * and the night's {@link #PURGE_BUDGET} lasts. One statement over a months-old backlog would be
+     * a long transaction and a pile of WAL at the same hour as the other nightly work; slices of a
+     * few thousand are invisible. When the budget runs out with rows still to go, the log says so -
+     * that is the line that means the retention is no longer being kept.
      */
     @Scheduled(cron = "${app.ai.ledger-purge-cron:0 50 3 * * *}", zone = "Europe/Rome")
     public void purgeOldAiCalls() {
         Instant before = Instant.now().minus(KEEP_AI_CALLS_FOR);
+        long stopAt = System.nanoTime() + PURGE_BUDGET.toNanos();
         int removed = 0;
+        boolean backlogLeft = false;
         for (int pass = 0; pass < MAX_PURGE_PASSES; pass++) {
             int gone = aiCalls.deleteOlderThan(before, PURGE_SLICE);
             removed += gone;
-            if (gone < PURGE_SLICE) {
+            backlogLeft = gone == PURGE_SLICE;
+            if (!backlogLeft || System.nanoTime() - stopAt > 0) {
                 break;
             }
         }
         if (removed > 0) {
             log.info("Purged {} AI ledger rows older than {} days",
                     removed, KEEP_AI_CALLS_FOR.toDays());
+        }
+        if (backlogLeft) {
+            log.warn("AI ledger purge stopped with rows older than {} days still there; it resumes "
+                    + "tomorrow", KEEP_AI_CALLS_FOR.toDays());
         }
     }
 

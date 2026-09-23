@@ -17127,3 +17127,32 @@ Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` 
   per atleta e per IP di registrazione. *Non fatto:* i limiti orari nel database come
   `HealthRateLimiter` - più solidi, e un giro sul database a ogni foto per un difetto che ora non si
   riproduce più.
+
+**Voci basse, lotto D: database e tetti AI (23/09).**
+
+- **S-046.** Tre ordinamenti con `LIMIT` non decidevano i pari merito: due allenamenti nello stesso
+  istante (orologio e Strava, una seduta scritta a mano) potevano uscire uno due volte e l'altro mai al
+  confine di una pagina, e il suggerimento della home fra le schede mai usate cambiare da una resa
+  all'altra. Ora finiscono sull'id.
+- **S-044.** La pulizia notturna del registro delle chiamate al modello faceva quattro fette da 5.000
+  e basta: oltre circa mille atleti attivi i «novanta giorni» smettevano di essere veri, e l'unico
+  segnale era un «Purged 20000» sempre uguale. Ora continua finché le fette tornano piene, dentro a due
+  minuti (con un tetto di passate sotto, se l'orologio sbaglia), e se si ferma con righe ancora da
+  togliere lo scrive in un warn.
+- **S-054, due su quattro.** Il lucchetto per atleta dei tetti AI era `synchronized` intorno a una
+  query, e con i thread virtuali (`spring.threads.virtual.enabled=true`) questo blocca il thread
+  portante finché la query non torna: ora è un `ReentrantLock`. E un voto della seduta che il modello
+  restituiva in una forma illeggibile non si salvava e non si ricordava, quindi ogni apertura della
+  home lo richiedeva: ora non si richiede per un giorno. *Non fatti, di proposito:* il tetto di
+  piattaforma non è atomico fra atleti diversi (qualche chiamata in più su mille, nessun costo
+  apprezzabile, e renderlo atomico vorrebbe dire un lucchetto globale davanti a ogni chiamata); e i
+  tentativi ripetuti del client su un timeout possono essere fatturati una volta in più - resta
+  PLAUSIBILE finché un fornitore non lo mostra in fattura.
+- **S-043.** I due grafici settimanali legavano un'attività alla sua settimana con un'uguaglianza su
+  un'espressione che nessun indice ha, e leggevano tutti gli allenamenti dell'atleta a ogni ricalcolo:
+  ora hanno anche un limite inferiore su `start_time`, con due settimane di margine per il fuso e il
+  cambio d'ora. Il lavoro notturno che cerca gli atleti attivi filtrava quattro tabelle per data, da
+  cui nessun indice parte: ora chiede atleta per atleta con `EXISTS`, sugli indici che partono da
+  `user_id`. *Non fatto:* una cache davanti a `personalBests` e alla progressione - due query su un
+  indice per atleta, e la regola è non mettere una cache davanti a una query che costa poco.
+  `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI.

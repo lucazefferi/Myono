@@ -70,7 +70,7 @@ class AiLedgerPurgeTest {
     }
 
     @Test
-    @DisplayName("a long backlog is capped per night rather than done in one go")
+    @DisplayName("a backlog that never ends is still bounded per night")
     void aLongBacklogIsCapped() {
         // Every slice comes back full, which is what a months-old backlog looks like.
         ArgumentCaptor<Integer> slice = ArgumentCaptor.forClass(Integer.class);
@@ -82,11 +82,32 @@ class AiLedgerPurgeTest {
         verify(aiCalls, atLeastOnce()).deleteOlderThan(any(Instant.class), slice.capture());
         assertThat(slice.getAllValues())
                 .as("bounded number of statements, so the job cannot run all night")
-                .hasSizeLessThanOrEqualTo(10);
+                .hasSizeLessThanOrEqualTo(NightlyJobs.MAX_PURGE_PASSES);
         assertThat(slice.getValue())
                 .as("and each statement deletes a bounded number of rows")
                 .isPositive()
                 .isLessThanOrEqualTo(50_000);
+    }
+
+    /**
+     * Scan S-044: four slices of 5,000 were the whole night, and past about a thousand active
+     * athletes a day's rows outgrew them - the ninety days stopped being true without anything but a
+     * fixed "Purged 20000" to say so. A backlog of a few days now goes in one night.
+     */
+    @Test
+    @DisplayName("a backlog bigger than four slices is cleared in one night")
+    void aBacklogBeyondTheOldCeilingIsCleared() {
+        java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(62_000);
+        when(aiCalls.deleteOlderThan(any(Instant.class), anyInt())).thenAnswer(call -> {
+            int slice = call.getArgument(1);
+            int gone = Math.min(slice, left.get());
+            left.addAndGet(-gone);
+            return gone;
+        });
+
+        jobs.purgeOldAiCalls();
+
+        assertThat(left.get()).isZero();
     }
 
     @Test

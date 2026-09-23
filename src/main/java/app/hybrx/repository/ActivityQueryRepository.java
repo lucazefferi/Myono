@@ -57,7 +57,10 @@ public class ActivityQueryRepository {
         params.add(userId);
         appendFilters(sql, params, filter);
 
-        sql.append(" ORDER BY start_time DESC LIMIT ? OFFSET ?");
+        // ", id DESC": two workouts at the same instant (a watch and Strava, a manual entry) are a
+        // tie the database may break differently on each query, and a page boundary between them
+        // shows one twice and the other never (scan S-046).
+        sql.append(" ORDER BY start_time DESC, id DESC LIMIT ? OFFSET ?");
         params.add(limit);
         params.add(offset);
 
@@ -293,6 +296,11 @@ public class ActivityQueryRepository {
                 FROM week_series w
                 LEFT JOIN activities a
                        ON a.user_id = ?
+                      -- A lower bound the (user_id, start_time) index can use: the equality below is
+                      -- on an expression no index has, and alone it read every workout the athlete
+                      -- ever did, twice per summary (scan S-043). Two weeks of slack for the zone and
+                      -- the clock change; the equality still decides which week a row is in.
+                      AND a.start_time >= now() - make_interval(weeks => CAST(? AS integer) + 2)
                       AND date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local
                 GROUP BY w.week_local
                 ORDER BY w.week_local
@@ -302,7 +310,8 @@ public class ActivityQueryRepository {
                         rs.getDouble("meters"),
                         rs.getInt("seconds"),
                         rs.getInt("sessions")),
-                athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, athleteZone);
+                athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, weeks,
+                athleteZone);
     }
 
     /**
@@ -348,6 +357,8 @@ public class ActivityQueryRepository {
                 FROM grid g
                 LEFT JOIN activities a
                        ON a.user_id = ? AND a.sport_type = g.sport
+                      -- The same lower bound as weeklyVolumes, for the same reason (S-043).
+                      AND a.start_time >= now() - make_interval(weeks => CAST(? AS integer) + 2)
                       AND date_trunc('week', a.start_time AT TIME ZONE ?) = g.week_local
                 GROUP BY g.week_local, g.sport
                 ORDER BY g.week_local, g.sport
@@ -358,7 +369,7 @@ public class ActivityQueryRepository {
                         rs.getDouble("meters"),
                         rs.getInt("seconds"),
                         rs.getInt("sessions")),
-                athleteZone, weeks, athleteZone, wanted, athleteZone, userId, athleteZone);
+                athleteZone, weeks, athleteZone, wanted, athleteZone, userId, weeks, athleteZone);
     }
 
     /** One discipline's totals in one week. */

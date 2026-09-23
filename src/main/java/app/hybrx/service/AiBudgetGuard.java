@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -92,11 +93,16 @@ public class AiBudgetGuard {
      * audit of September 2026, M-7. The lock is in-process, which matches the deployment this
      * application documents (one instance, DEPLOYMENT.md 12); a second instance would need the
      * quota row the audit describes, and that is written in docs/FUTURE_IMPL.md.
+     *
+     * <p>A {@link ReentrantLock} and not {@code synchronized} (scan S-054): the application runs on
+     * virtual threads, and a virtual thread blocked on database I/O inside a {@code synchronized}
+     * block pins its carrier - the carrier cannot run anybody else until the query returns. Under
+     * load that is the pool the ledger needs, starved by the ledger's own callers.
      */
-    private final Map<UUID, Object> athleteLocks = new ConcurrentHashMap<>();
+    private final Map<UUID, ReentrantLock> athleteLocks = new ConcurrentHashMap<>();
 
-    private Object lockFor(UUID userId) {
-        return athleteLocks.computeIfAbsent(userId, id -> new Object());
+    private ReentrantLock lockFor(UUID userId) {
+        return athleteLocks.computeIfAbsent(userId, id -> new ReentrantLock());
     }
 
     /**
@@ -519,9 +525,13 @@ public class AiBudgetGuard {
      */
     public Reservation reserve(UUID userId, String feature) {
         try {
-            synchronized (lockFor(userId)) {
+            ReentrantLock lock = lockFor(userId);
+            lock.lock();
+            try {
                 Refusal refusal = dailyCap(userId);
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+            } finally {
+                lock.unlock();
             }
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);
@@ -555,7 +565,9 @@ public class AiBudgetGuard {
      */
     public Reservation reservePhoto(UUID userId, String feature) {
         try {
-            synchronized (lockFor(userId)) {
+            ReentrantLock lock = lockFor(userId);
+            lock.lock();
+            try {
                 Refusal refusal;
                 if (isUnlimited(userId)) {
                     refusal = platformCeiling();
@@ -566,6 +578,8 @@ public class AiBudgetGuard {
                             ? Refusal.PHOTO_CAP_REACHED : platformCeiling();
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+            } finally {
+                lock.unlock();
             }
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);
@@ -575,7 +589,9 @@ public class AiBudgetGuard {
     /** The advice lane's reservation, same shape as {@link #reservePhoto}. */
     public Reservation reserveAdvice(UUID userId, String feature) {
         try {
-            synchronized (lockFor(userId)) {
+            ReentrantLock lock = lockFor(userId);
+            lock.lock();
+            try {
                 Refusal refusal;
                 if (isUnlimited(userId)) {
                     refusal = platformCeiling();
@@ -586,6 +602,8 @@ public class AiBudgetGuard {
                             ? Refusal.DAILY_CAP_REACHED : platformCeiling();
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+            } finally {
+                lock.unlock();
             }
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);
@@ -600,7 +618,9 @@ public class AiBudgetGuard {
      */
     public Reservation reserveNoteRead(UUID userId, String feature) {
         try {
-            synchronized (lockFor(userId)) {
+            ReentrantLock lock = lockFor(userId);
+            lock.lock();
+            try {
                 Refusal refusal;
                 if (isUnlimited(userId)) {
                     refusal = platformCeiling();
@@ -611,6 +631,8 @@ public class AiBudgetGuard {
                 }
                 return new Reservation(refusal,
                         refusal == null ? recordCall(userId, NOTES_PREFIX + feature) : null);
+            } finally {
+                lock.unlock();
             }
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);

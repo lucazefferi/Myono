@@ -46,16 +46,20 @@ public class UserActivitySummaryRepository {
      *     tenant-scoped services
      */
     public List<UUID> findEngagedSince(Instant since, LocalDate sinceDay) {
+        // One probe per athlete and table, on the (user_id, date) indexes each of them has. The UNION
+        // this replaces filtered on the date alone, which no index starts from, so every night it
+        // read all four tables for every athlete (scan S-043). This costs a few index lookups per
+        // account, and stops at the first table that answers.
         return jdbc.queryForList("""
-                SELECT DISTINCT user_id FROM (
-                    SELECT user_id FROM activities        WHERE start_time    >= ?
-                    UNION ALL
-                    SELECT user_id FROM weight_entries    WHERE weighed_on    >= ?
-                    UNION ALL
-                    SELECT user_id FROM daily_check_ins   WHERE check_in_date >= ?
-                    UNION ALL
-                    SELECT user_id FROM nutrition_entries WHERE logged_on     >= ?
-                ) AS engaged
+                SELECT u.id FROM users u
+                 WHERE EXISTS (SELECT 1 FROM activities a
+                                WHERE a.user_id = u.id AND a.start_time >= ?)
+                    OR EXISTS (SELECT 1 FROM weight_entries w
+                                WHERE w.user_id = u.id AND w.weighed_on >= ?)
+                    OR EXISTS (SELECT 1 FROM daily_check_ins c
+                                WHERE c.user_id = u.id AND c.check_in_date >= ?)
+                    OR EXISTS (SELECT 1 FROM nutrition_entries n
+                                WHERE n.user_id = u.id AND n.logged_on >= ?)
                 """,
                 UUID.class,
                 java.sql.Timestamp.from(since),

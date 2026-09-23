@@ -101,6 +101,21 @@ public class WorkoutEffectivenessService {
     /** Le note aperte: una corsa lenta con la gamba dolorante non è una corsa andata male. */
     private final AthleteNotes notes;
 
+    /**
+     * Workouts whose grade came back unreadable in the last day, by athlete and workout.
+     *
+     * <p>Scan S-054: a reply that is none of the five words was not stored and not remembered, so
+     * the card offered to ask on every load of the home and every load cost a completion, until the
+     * advice allowance ran out - S-001's shape, in small. Remembered for a day, in memory: cheap to
+     * lose (a restart costs one more question), bounded in size and time like every cache here, and
+     * the key names the athlete.
+     */
+    private final com.github.benmanes.caffeine.cache.Cache<String, Boolean> unreadable =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder()
+                    .maximumSize(10_000)
+                    .expireAfterWrite(java.time.Duration.ofDays(1))
+                    .build();
+
     public WorkoutEffectivenessService(ActivityRepository activities,
             ActivityQueryRepository history, OneShotCoach coach, AthleteClock clock,
             AthleteNotes notes) {
@@ -159,6 +174,10 @@ public class WorkoutEffectivenessService {
         if (workout.getEffectiveness() != null) {
             return workout.getEffectiveness();
         }
+        String askedToday = userId + ":" + activityId;
+        if (unreadable.getIfPresent(askedToday) != null) {
+            return null;
+        }
 
         List<ActivitySummary> earlier = comparableTo(userId, workout);
         if (earlier.size() < MIN_HISTORY) {
@@ -176,6 +195,8 @@ public class WorkoutEffectivenessService {
         WorkoutEffectiveness grade = WorkoutEffectiveness.readFrom(reply.safeHtml()).orElse(null);
         if (grade != null) {
             activities.recordEffectiveness(activityId, userId, grade);
+        } else {
+            unreadable.put(askedToday, Boolean.TRUE);
         }
         return grade;
     }

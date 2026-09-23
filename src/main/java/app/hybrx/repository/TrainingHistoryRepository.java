@@ -107,7 +107,7 @@ public class TrainingHistoryRepository {
                  WHERE a.user_id = ?
                    AND NOT EXISTS (%s)
             ) history
-            ORDER BY started_at DESC
+            ORDER BY started_at DESC, id DESC
             LIMIT ? OFFSET ?
             """.formatted(HAS_A_SESSION_BEHIND_IT);
 

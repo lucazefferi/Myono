@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -157,6 +158,25 @@ class WorkoutEffectivenessServiceTest {
                 .contains("6:32 per km")
                 .contains("THEIR EARLIER RUNNING SESSIONS")
                 .contains("5.0 km");
+    }
+
+    /**
+     * Scan S-054: an answer that is not one of the five words was neither stored nor remembered, so
+     * every visit to the home asked again - one completion per page load until the advice allowance
+     * ran out. The same shape as S-001, in small. It is asked once a day now.
+     */
+    @Test
+    @DisplayName("an answer that cannot be read is not asked again on the next page load")
+    void anUnreadableAnswerIsNotAskedAgainAtOnce() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("Difficile dirlo da qui, servono altri dati.");
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+
+        verify(coach, times(1)).askForAdvice(any(), anyString(), anyString(), anyString(), any());
+        verify(activities, never()).recordEffectiveness(any(), any(), any());
     }
 
     @Test

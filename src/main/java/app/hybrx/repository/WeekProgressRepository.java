@@ -172,7 +172,7 @@ public class WeekProgressRepository {
                 LEFT JOIN workout_sessions s ON s.plan_id = p.id AND s.user_id = p.user_id
                 WHERE p.user_id = ?
                 GROUP BY p.id, p.name
-                ORDER BY last_run ASC NULLS FIRST
+                ORDER BY last_run ASC NULLS FIRST, p.id
                 LIMIT ?
                 """,
                 (java.sql.ResultSet rs) -> {
