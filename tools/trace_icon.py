@@ -3,7 +3,7 @@
 Esiste perche' scrivere a mano i numeri di un path guardando un'immagine e' disegnare a occhi
 chiusi: due tentativi hanno prodotto un manubrio che a schermo era un papillon e una scarpa che era
 una macchia, e nel diff non si vedeva niente di strano - venti numeri plausibili e una sagoma
-illeggibile. Vedi docs/DECISIONS.md, 2026-09-13 (9).
+illeggibile. Vedi docs/DECISIONI.md, 2026-09-13 (9).
 
     python3 tools/trace_icon.py immagine.png 7.0
 

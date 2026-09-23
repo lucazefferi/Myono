@@ -91,8 +91,8 @@ public class AiBudgetGuard {
      * <p>Every cap here was check-then-act: a count, a comparison, and an insert, with nothing
      * between them. Twenty concurrent requests all counted 24 of 25 and all recorded. Security
      * audit of September 2026, M-7. The lock is in-process, which matches the deployment this
-     * application documents (one instance, DEPLOYMENT.md 12); a second instance would need the
-     * quota row the audit describes, and that is written in docs/FUTURE_IMPL.md.
+     * application documents (one instance, OPERAZIONI.md 12); a second instance would need the
+     * quota row the audit describes, and that is written in docs/lavoro/DA-FARE.md.
      *
      * <p>A {@link ReentrantLock} and not {@code synchronized} (scan S-054): the application runs on
      * virtual threads, and a virtual thread blocked on database I/O inside a {@code synchronized}

@@ -149,7 +149,7 @@ team can request are a subset, and the health entitlement is not in it — the A
 `App.entitlements` asks for `com.apple.developer.healthkit`, and a free profile cannot grant it.
 The tool will most likely strip the entitlement to sign at all, and the app will install with the
 health card reporting that data is unavailable on this device. **This is an expectation, not a
-measured fact**: nobody here has run it. If it turns out otherwise, say so in `docs/DECISIONS.md`,
+measured fact**: nobody here has run it. If it turns out otherwise, say so in `docs/DECISIONI.md`,
 because it would change what this section tells the next person.
 
 **What actually closes the iOS gate is the Developer Program** (99 €/year): a real certificate, a
@@ -167,7 +167,7 @@ first come, first served: any installed application may register the same one an
 authorization code. Redeeming it still needs the client secret and the session that opened the
 flow, so the damage is bounded — but the operating systems will verify the claim if we let them.
 
-Set these on the **server** (see `DEPLOYMENT.md`), from the signed build:
+Set these on the **server** (see `OPERAZIONI.md`), from the signed build:
 
 ```text
 MOBILE_ANDROID_PACKAGE=app.hybrx.mobile

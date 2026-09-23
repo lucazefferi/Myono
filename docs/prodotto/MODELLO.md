@@ -4,7 +4,7 @@ Cosa fa l'intelligenza artificiale di Hybrx, cosa non fa mai, e dove sta scritto
 deve rispondere a «il coach può dire questo?» senza aprire i prompt.
 
 Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di prova a mano, è in
-[`AI-RING-FENCE.md`](AI-RING-FENCE.md). Qui c'è il quadro intero.
+[`AI-RING-FENCE.md`](../AI-RING-FENCE.md). Qui c'è il quadro intero.
 
 ---
 
@@ -126,7 +126,7 @@ Tre strati, dal più economico: il server rifiuta da solo le parole vietate, i t
 riscrivere le regole e le richieste di dieta, e risponde da solo a «chi sei?» (senza chiamare il
 modello, gratis); il prompt tiene il perimetro fine; un controllo sull'uscita sostituisce una risposta
 che nomina comunque un argomento vietato, ha la forma di una dieta o nomina il fornitore. Dettagli e
-casi di prova in [`AI-RING-FENCE.md`](AI-RING-FENCE.md).
+casi di prova in [`AI-RING-FENCE.md`](../AI-RING-FENCE.md).
 
 ## 4. Dati: il modello non inventa
 

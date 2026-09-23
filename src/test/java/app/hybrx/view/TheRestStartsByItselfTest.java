@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * {@code display:flex}, e il numero della serie che l'occhiello non ha da nessun'altra parte.
  *
  * <p>Il comportamento — quattro secondi di grazia, il conto che scala, il {@code +30}, la fine — è
- * stato misurato rendendo la pagina in Chromium e i numeri stanno in {@code docs/DECISIONS.md},
+ * stato misurato rendendo la pagina in Chromium e i numeri stanno in {@code docs/DECISIONI.md},
  * dove si possono rifare. Una scansione del sorgente non li vedrebbe.
  */
 class TheRestStartsByItselfTest {

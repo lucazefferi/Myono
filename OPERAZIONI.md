@@ -437,7 +437,7 @@ a volume would keep nothing, because nothing is left to keep.
 > the originals are lost at every deploy. Nothing re-reads an original after the import, and since
 > 2026-09-23 an import that failed - for instance because its file was lost during a deploy - no
 > longer blocks uploading the same file again. **Decided on 2026-09-23: no volume.** Each file is
-> deleted as soon as its import job ends (`docs/FUTURE_IMPL.md` §13.3), so `APP_STORAGE_PATH` only
+> deleted as soon as its import job ends (`docs/lavoro/DA-FARE.md` §13.3), so `APP_STORAGE_PATH` only
 > holds files for the few seconds between upload and import. A deploy in that window can still lose a
 > file; the athlete sees a failed import and uploads it again.
 
@@ -461,7 +461,7 @@ Typical Railway application variables:
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
-| `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/MOBILE.md`. |
+| `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/prodotto/APP-MOBILE.md`. |
 | `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until midnight. Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
@@ -554,7 +554,7 @@ changes it. Each is a setting or a deletion, done once:
 | --- | --- | --- |
 | S-004 | ~~Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4)~~ **done 2026-09-23** on the `Hybrx` service, in force from the next deploy | a deploy that cannot start stays off, the old one keeps serving |
 | S-002 | ~~«Wait for CI» on, now that CI is green~~ **done 2026-09-23** (`checkSuites: true` on `Hybrx`, read from Railway) | a red build is not deployed |
-| S-003 | Remove the public TCP proxy of the database; `DB_URL` already uses the private host (checked 2026-09-23). **Postponed by decision on 2026-09-23**, see `docs/FUTURE_IMPL.md` §13.9 | the health data is reachable only through the application |
+| S-003 | Remove the public TCP proxy of the database; `DB_URL` already uses the private host (checked 2026-09-23). **Postponed by decision on 2026-09-23**, see `docs/lavoro/DA-FARE.md` §13.9 | the health data is reachable only through the application |
 | S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8) | a ceiling on what is said to the model, not only how often |
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day; ~$30 a month if a runaway bug spent it every day). Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
@@ -577,7 +577,7 @@ is remembered for one second, so calling it in a loop reaches the database at mo
 `/login` was recommended here before and was never configured; it would also have passed with the
 database down.
 
-**Three settings on the Railway service, by hand** (S-004 and S-002 in `docs/PRODUCTION-SCAN.md`).
+**Three settings on the Railway service, by hand** (S-004 and S-002 in `docs/lavoro/SCAN-PRODUZIONE.md`).
 They are not in a file in this repository on purpose: Railway has deprecated `railway.json`, and its
 replacement describes the whole project, which is more than a change to the deploy should be able to
 touch.
@@ -1009,7 +1009,7 @@ renames, refactors and comments leave the fingerprint where it was.
 ## 9bis. Native health pilot (Apple Salute / Health Connect)
 
 `HEALTH_SYNC_ENABLED` defaults to `false`. Enable it only on staging after the Java and native CI
-and the signed-device checks in [docs/MOBILE.md](docs/MOBILE.md), then restart. The migrations run
+and the signed-device checks in [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), then restart. The migrations run
 whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `activity_sources` and
 backfills one normalised observation for every existing activity; V89 enforces one observation per
 activity and provider; V90 creates the shared rate-limit table; V91 gives that table a foreign key
@@ -1165,7 +1165,7 @@ These are intentionally explicit so they are treated as work rather than surpris
   cookies. The restart half is softened by "mantieni l'accesso" — a remembered device survives it,
   because its proof is a row in `persistent_logins` — so what an athlete without that box ticked
   sees after a deploy is a login page. **Moving the session into the database was considered and
-  refused**, and the reasoning is in `docs/DECISIONS.md` under the entry of 21/09/2026: it would put
+  refused**, and the reasoning is in `docs/DECISIONI.md` under the entry of 21/09/2026: it would put
   a bearer credential at rest with neither of the two protections this project deliberately chose
   for remember-me. Sticky sessions at the proxy, or a hashed session id written by hand, are the
   answers for the day horizontal scale is actually needed.
@@ -1173,7 +1173,7 @@ These are intentionally explicit so they are treated as work rather than surpris
   measurements and sex in clear text (GPS traces are not kept: uploaded `.FIT` files are deleted after
   the import). Volume encryption is a
   property of the platform, not of this repository, and the provider's public documentation does not
-  state it for volumes or databases. Obtain it in writing and cite it in `docs/SPEC.md` §7.14 (A02),
+  state it for volumes or databases. Obtain it in writing and cite it in `docs/prodotto/SPECIFICA.md` §7.14 (A02),
   or treat the data as unencrypted at rest when answering a privacy question. Security audit of
   September 2026, B-11.
 - **Privacy-policy placeholders/real provider terms must be closed** before unrestricted public

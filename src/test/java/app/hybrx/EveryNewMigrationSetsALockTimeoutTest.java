@@ -49,7 +49,7 @@ class EveryNewMigrationSetsALockTimeoutTest {
             }
         }
         assertThat(checked).as("la regola ha almeno una migrazione da guardare").isPositive();
-        assertThat(missing).as("migrazioni senza SET LOCAL lock_timeout (DEPLOYMENT.md, migrazioni)")
+        assertThat(missing).as("migrazioni senza SET LOCAL lock_timeout (OPERAZIONI.md, migrazioni)")
                 .isEmpty();
     }
 }

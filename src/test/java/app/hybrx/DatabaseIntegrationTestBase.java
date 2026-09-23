@@ -12,7 +12,7 @@ import org.testcontainers.utility.DockerImageName;
  * <p>They run against {@code timescale/timescaledb-ha:pg16}, with the schema created by the actual
  * Flyway migrations. The same PostgreSQL major as production, not the same image: production runs
  * the Railway template {@code timescale-postgis-ssl:pg16-ts2.13}, an older TimescaleDB, and the
- * way to close that gap is in {@code DEPLOYMENT.md} §6.1 (scan S-010). That is what makes the hypertable, the
+ * way to close that gap is in {@code OPERAZIONI.md} §6.1 (scan S-010). That is what makes the hypertable, the
  * HNSW index, the continuous aggregate and the dedup constraints genuinely tested rather than
  * assumed.
  *

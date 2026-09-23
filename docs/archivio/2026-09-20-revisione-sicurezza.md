@@ -1,5 +1,9 @@
 # Security review — Hybrx
 
+> **Archivio — fotografia del 20/09/2026, non aggiornata.** Lo stato vero della sicurezza è nel
+> registro `docs/lavoro/SCAN-PRODUZIONE.md`. Il confronto voce per voce fra questo documento e il
+> registro non è ancora stato fatto: è il primo passo del giro 2 dello scan.
+
 Reviewed against the OWASP Top 10 (2021) and the per-athlete spending limits, on the branch that
 became `main` at the time of writing. Every claim below was **measured against a running instance**
 with a real PostgreSQL behind it, not read off the source: two athletes, real HTTP requests, and the

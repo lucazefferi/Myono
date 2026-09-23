@@ -80,7 +80,7 @@ USER 1001
 # sola scheda di sei foto faceva morire il processo. Di piu' non serve: un heap da 4 GB sposta S-048
 # ma non lo chiude - la correzione vera e' ridimensionare le foto prima del modello. Il resto della
 # memoria - metaspace, thread, buffer nativi - sta FUORI dall'heap e nessun -Xmx la governa, per
-# questo il container va tenuto almeno 0,5-0,8 GB piu' largo: 3 GB (DEPLOYMENT.md).
+# questo il container va tenuto almeno 0,5-0,8 GB piu' largo: 3 GB (OPERAZIONI.md).
 #
 # G1PeriodicGCInterval e' il pezzo che conta di piu' qui: questa applicazione e' ferma per la maggior
 # parte della giornata, e senza una GC periodica G1 non ha occasione di restituire l'heap al sistema
@@ -101,7 +101,7 @@ ENV SPRING_PROFILES_ACTIVE=prod
 # controller le veda, e /dev/shm e' memoria. La directory la crea l'applicazione all'avvio - un
 # tmpfs nasce vuoto a ogni partenza, quindi un mkdir qui non servirebbe a niente. Attenzione alla
 # misura: /dev/shm di default e' 64 MB, e la richiesta piu' grande ammessa e' 64 MB - vedi
-# DEPLOYMENT.md. Audit di sicurezza di settembre 2026, M-6.
+# OPERAZIONI.md. Audit di sicurezza di settembre 2026, M-6.
 ENV UPLOAD_TMP_DIR=/dev/shm/hybrx-uploads
 
 # 8080 = application, 9091 = management/actuator (never published by the proxy).

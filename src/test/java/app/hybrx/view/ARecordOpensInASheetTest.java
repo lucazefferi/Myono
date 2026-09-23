@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  * <p>Quello che questa prova <i>non</i> può vedere è il foglio che si apre davvero: {@code
  * showModal()} dentro a un {@code <details>} aperto, il fondo appoggiato al bordo inferiore, la
  * spunta che si scopre. Quelle sono state misurate rendendo la pagina in Chromium — i numeri
- * (dialogo modale, fondo a 844, spunta larga 18px e opaca) stanno in {@code docs/DECISIONS.md},
+ * (dialogo modale, fondo a 844, spunta larga 18px e opaca) stanno in {@code docs/DECISIONI.md},
  * dove si può rifarle. Qui restano i fatti sul sorgente, che è l'unica cosa per cui una scansione
  * di testo è lo strumento giusto.
  */

@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
  * Ogni variabile d'ambiente che l'applicazione legge è scritta dove un operatore la cerca.
  *
  * <p><b>Scan S-036.</b> Ventisei variabili lette da {@code application.properties} mancavano da
- * {@code .env.example}, e cinque da {@code DEPLOYMENT.md} - tre di quelle impostate su Railway fra
+ * {@code .env.example}, e cinque da {@code OPERAZIONI.md} - tre di quelle impostate su Railway fra
  * queste. Una variabile che nessun documento nomina è una manopola che solo chi ha letto il codice sa
  * che esiste, e il giorno che serve si cerca nel posto sbagliato.
  *
@@ -59,12 +59,12 @@ class EveryVariableIsDocumentedTest {
     }
 
     @Test
-    @DisplayName("ogni variabile letta è in DEPLOYMENT.md")
+    @DisplayName("ogni variabile letta è in OPERAZIONI.md")
     void everyVariableIsInTheOperatorGuide() throws IOException {
-        String guide = read("DEPLOYMENT.md");
+        String guide = read("OPERAZIONI.md");
         Set<String> missing = new TreeSet<>(readByTheApplication());
         missing.removeIf(variable -> names(guide, variable));
-        assertThat(missing).as("mancano da DEPLOYMENT.md").isEmpty();
+        assertThat(missing).as("mancano da OPERAZIONI.md").isEmpty();
     }
 
     @Test

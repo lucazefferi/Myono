@@ -122,7 +122,7 @@ raggruppano.
   come difesa in profondità.
 
 ### S-002 — La CI su `main` è rossa da settimane, e Railway pubblica comunque ogni push
-**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · CORRETTO — la CI è verde su `main` dal 23/09 (IT comprese: `ItUsers` con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`), e dal 23/09 Railway aspetta la CI prima di pubblicare: `checkSuites: true` sul servizio `Hybrx`, letto da Railway, e i deploy restano in WAITING finché la CI non finisce (`DEPLOYMENT.md` §6.4)**Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`DEPLOYMENT.md` §6.4); lo strumento di Railway di questa sessione non espone quell'impostazione: si accende a mano in Settings → Source**
+**ALTO · VERIFICATO (GitHub Actions, configurazione Railway) · CORRETTO — la CI è verde su `main` dal 23/09 (IT comprese: `ItUsers` con la guardia `EveryItUsesTheOneUserBuilderTest`, `HealthSyncIT` riscritto, l'`Instant` passato a JDBC in `TheVolumeLiftedIsRealSqlIT`), e dal 23/09 Railway aspetta la CI prima di pubblicare: `checkSuites: true` sul servizio `Hybrx`, letto da Railway, e i deploy restano in WAITING finché la CI non finisce (`OPERAZIONI.md` §6.4)**Manca solo «Wait for CI» su Railway**, da accendere adesso che la CI è verde (`OPERAZIONI.md` §6.4); lo strumento di Railway di questa sessione non espone quell'impostazione: si accende a mano in Settings → Source**
 
 - **Dove**: `.github/workflows/ci.yml` (fase `failsafe:verify`); servizio Railway `Hybrx`,
   `source.checkSuites: false`.
@@ -152,7 +152,7 @@ raggruppano.
 - **Sforzo**: medio (2–3 ore per le prove; l'impostazione è un clic).
 
 ### S-003 — PostgreSQL è raggiungibile da Internet
-**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — rimandato per decisione (23/09, *«per ora lascio porta aperta»*): `DB_URL` usa l'indirizzo interno (verificato da Luca), quindi togliere il proxy non rompe niente; perché, come e cosa succede se non si fa in `docs/FUTURE_IMPL.md` §13.9**
+**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — rimandato per decisione (23/09, *«per ora lascio porta aperta»*): `DB_URL` usa l'indirizzo interno (verificato da Luca), quindi togliere il proxy non rompe niente; perché, come e cosa succede se non si fa in `docs/lavoro/DA-FARE.md` §13.9**
 
 - **Dove**: servizio `Postgress + Timescale`, TCP proxy pubblico `…proxy.rlwy.net:<porta>` → 5432,
   stato `ACTIVE`; variabile `DATABASE_PUBLIC_URL` presente.
@@ -169,7 +169,7 @@ raggruppano.
 - **Sforzo**: minimo (impostazione Railway).
 
 ### S-004 — Nessun healthcheck: 502 a ogni deploy, e una migrazione fallita spegne il sito invece di fermare il deploy
-**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · CORRETTO (codice: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). Railway, impostato il 23/09 su richiesta: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` sul servizio `Hybrx`, in vigore dal deploy successivo (`DEPLOYMENT.md` §6.4))**
+**ALTO · VERIFICATO (log HTTP di Railway, configurazione) · CORRETTO (codice: `GET /healthz` sulla porta del servizio (`ReadinessController`: `SELECT 1` con un secondo di tempo, risposta ricordata un secondo, nessun dettaglio; `TheDeployCanAskIfWeAreReadyTest`, vista fallire senza il ricordo). Railway, impostato il 23/09 su richiesta: healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` sul servizio `Hybrx`, in vigore dal deploy successivo (`OPERAZIONI.md` §6.4))**
 
 - **Dove**: servizio `Hybrx`, nessun `healthcheckPath`. Actuator espone `health` con le sonde
   (`management.endpoint.health.probes.enabled=true`) ma sulla porta di gestione `9091`
@@ -182,7 +182,7 @@ raggruppano.
   finché qualcuno non se ne accorge. Con l'healthcheck il deploy nuovo non passa, e il vecchio
   continua a servire. Flyway su PostgreSQL applica ogni migrazione in una transazione, quindi il
   vecchio codice resta coerente con lo schema.
-- **E la documentazione**: `DEPLOYMENT.md:458-470` consiglia `/login` come healthcheck, che non
+- **E la documentazione**: `OPERAZIONI.md:458-470` consiglia `/login` come healthcheck, che non
   tocca il database; sul servizio però non è configurato nemmeno quello. Il tempo fra `SIGTERM` e
   `SIGKILL` (`RAILWAY_DEPLOYMENT_DRAINING_SECONDS`) non è impostato: secondo la documentazione di
   Railway il valore predefinito è 0, quindi lo spegnimento ordinato di Spring (30 s) non ha tempo di
@@ -197,10 +197,10 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-005 — I file `.FIT` stanno sul disco effimero del contenitore, e la documentazione dice il contrario
-**MEDIO · VERIFICATO (configurazione Railway, codice) · CORRETTO (deciso il 23/09 di non conservare gli originali: ogni `.FIT` si cancella appena il suo lavoro finisce, `FitImportService.forgetTheFile`, `AFitFileIsReadAndThrownAwayTest` vista fallire; quindi il volume non serve. Un import fallito non blocca più il ricaricamento dello stesso file, `ImportPipelineIT.aFailedFileCanBeUploadedAgain` in CI. Documentazione e informativa allineate)**Il volume è rimandato per decisione del 23/09**: nessun codice rilegge gli originali, si monta quando un lavoro dovrà farlo, `FUTURE_IMPL.md` §13.3)**Da decidere**: volume su `/data/fit` o non tenere gli originali (§6.3bis)**
+**MEDIO · VERIFICATO (configurazione Railway, codice) · CORRETTO (deciso il 23/09 di non conservare gli originali: ogni `.FIT` si cancella appena il suo lavoro finisce, `FitImportService.forgetTheFile`, `AFitFileIsReadAndThrownAwayTest` vista fallire; quindi il volume non serve. Un import fallito non blocca più il ricaricamento dello stesso file, `ImportPipelineIT.aFailedFileCanBeUploadedAgain` in CI. Documentazione e informativa allineate)**Il volume è rimandato per decisione del 23/09**: nessun codice rilegge gli originali, si monta quando un lavoro dovrà farlo, `DA-FARE.md` §13.3)**Da decidere**: volume su `/data/fit` o non tenere gli originali (§6.3bis)**
 
 - **Dove**: `FitFileStorage` scrive in `APP_STORAGE_PATH` (variabile presente; `Dockerfile` crea
-  `/data/fit`); il servizio `Hybrx` **non ha volumi montati** (il database sì). `DEPLOYMENT.md:75`,
+  `/data/fit`); il servizio `Hybrx` **non ha volumi montati** (il database sì). `OPERAZIONI.md:75`,
   `:286`, `:364`, `:379`, `:480`, `:998`, `:1063` e `CLAUDE.md` («I file `.FIT` stanno su un volume e
   ci restano finché l'account esiste») dicono che c'è un volume persistente.
 - **Cosa succede**: gli originali si perdono a ogni deploy, cioè a ogni push su `main`.
@@ -215,7 +215,7 @@ raggruppano.
   il suo file, che contiene la traccia GPS. Oggi il deploy lo porta via per caso; con un volume
   resterebbe fino alla cancellazione dell'account, e questo caso non è scritto da nessuna parte.
 - **Cosa non si perde oggi**: nessun codice rilegge l'originale dopo l'import. Però la decisione
-  aperta in `docs/FUTURE_IMPL.md` («tenerli o no») e la voce §3.4 («pace drop dal file .FIT»)
+  aperta in `docs/lavoro/DA-FARE.md` («tenerli o no») e la voce §3.4 («pace drop dal file .FIT»)
   partono dal presupposto che gli originali ci siano.
 - **Correzione proposta** (una delle due, da decidere): **(a)** un volume Railway su `/data/fit`,
   come dice la documentazione; **(b)** non tenere gli originali: si importa dalla memoria nella
@@ -226,7 +226,7 @@ raggruppano.
 - **Sforzo**: (a) minimo più la documentazione; (b) medio.
 
 ### S-006 — Il tetto giornaliero a token della piattaforma è spento in produzione
-**MEDIO · VERIFICATO (nomi delle variabili Railway, configurazione) · IN PARTE — le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). **Manca il valore** di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, da una settimana di registro dopo il 24/09 (`DEPLOYMENT.md` §8 e §6.3bis)**
+**MEDIO · VERIFICATO (nomi delle variabili Railway, configurazione) · IN PARTE — le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). **Manca il valore** di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, da una settimana di registro dopo il 24/09 (`OPERAZIONI.md` §8 e §6.3bis)**
 
 - **Dove**: `app.ai.daily-platform-token-cap=${AI_DAILY_PLATFORM_TOKEN_CAP:0}`; la variabile non
   esiste sul servizio, quindi vale 0, cioè spento.
@@ -244,7 +244,7 @@ raggruppano.
 - **Sforzo**: minimo (decisione più variabile).
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `1000`** sul servizio `Hybrx`, per una beta di al massimo dieci atleti (dieci al massimo di ogni tetto fanno circa 800 al giorno; nel caso peggiore ~30 $ al mese), in vigore dal deploy successivo; da alzare con gli atleti (`DEPLOYMENT.md` §6.3bis e §8). L'avviso all'80% - un'email a noi sviluppatori, mai all'atleta - è in `docs/FUTURE_IMPL.md` §13.8, deciso il 23/09**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000). **Valore impostato su Railway il 23/09: `1000`** sul servizio `Hybrx`, per una beta di al massimo dieci atleti (dieci al massimo di ogni tetto fanno circa 800 al giorno; nel caso peggiore ~30 $ al mese), in vigore dal deploy successivo; da alzare con gli atleti (`OPERAZIONI.md` §6.3bis e §8). L'avviso all'80% - un'email a noi sviluppatori, mai all'atleta - è in `docs/lavoro/DA-FARE.md` §13.8, deciso il 23/09**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
@@ -260,7 +260,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-008 — Il volume di PostgreSQL è da 500 MB
-**MEDIO · VERIFICATO (Railway) + PLAUSIBILE (proiezione) · NON RISOLTO — azione su Railway**: ingrandire il volume del database e mettere un allarme sull'uso del disco (`DEPLOYMENT.md` §6.3bis)**
+**MEDIO · VERIFICATO (Railway) + PLAUSIBILE (proiezione) · NON RISOLTO — azione su Railway**: ingrandire il volume del database e mettere un allarme sull'uso del disco (`OPERAZIONI.md` §6.3bis)**
 
 - **Dove**: volume del servizio `Postgress + Timescale`, 500 MB; oggi 134 MB usati.
 - **Proiezione**: in 7 giorni +1,5 MB con una manciata di atleti attivi. Assumendo ~0,75 MB per
@@ -280,7 +280,7 @@ raggruppano.
 - **Cosa manca per dire VERIFICATO**: la crescita per atleta misurata su più atleti. Dipende
   soprattutto dai campioni di telemetria dei file `.FIT` e di Strava, e Strava verrà tolto.
 - **Correzione proposta**: portare il volume a una dimensione proporzionata al lancio (Railway lo
-  permette senza fermo) e mettere un allarme sull'uso del disco. In `docs/DB-GROWTH.md` la crescita
+  permette senza fermo) e mettere un allarme sull'uso del disco. In `docs/archivio/2026-09-13-crescita-database.md` la crescita
   attesa per tabella, da confrontare.
 - **Sforzo**: minimo (impostazione) più l'allarme.
 
@@ -300,7 +300,7 @@ raggruppano.
 - **Sforzo**: minimo (operazioni da operatore).
 
 ### S-010 — Immagine TimescaleDB vecchia
-**BASSO · PLAUSIBILE · IN PARTE — **procedura pronta, aggiornamento non fatto**: cambia i file sul volume del database e l'ultimo passo (`ALTER EXTENSION timescaledb UPDATE`) richiede un accesso diretto al database che questa sessione non ha. Backup, ripristino provato, tag `pg16-ts2.x` più recente, estensione aggiornata: `DEPLOYMENT.md` §6.1**
+**BASSO · PLAUSIBILE · IN PARTE — **procedura pronta, aggiornamento non fatto**: cambia i file sul volume del database e l'ultimo passo (`ALTER EXTENSION timescaledb UPDATE`) richiede un accesso diretto al database che questa sessione non ha. Backup, ripristino provato, tag `pg16-ts2.x` più recente, estensione aggiornata: `OPERAZIONI.md` §6.1**
 
 - **Dove**: `ghcr.io/railwayapp-templates/timescale-postgis-ssl:pg16-ts2.13`.
 - **Perché PLAUSIBILE**: TimescaleDB 2.13 è di fine 2023; non ho potuto consultare da qui l'elenco
@@ -457,10 +457,10 @@ raggruppano.
 - **Il ritorno OAuth mobile, chiuso dalla stessa rimozione** (MEDIO, VERIFICATO sul codice,
   PLAUSIBILE lo sfruttamento). `StravaConnectionController.java:186-187` usa sempre lo schema
   `hybrx://`, e `native-oauth.js:12` rifiuta tutto il resto. Quindi il ritorno «verificato» con App
-  Link e Universal Link, che `docs/MOBILE.md:176-178` dà per attivo, non entra mai in funzione.
+  Link e Universal Link, che `docs/prodotto/APP-MOBILE.md:176-178` dà per attivo, non entra mai in funzione.
   Un'app malevola che registra `hybrx://` può ricevere il `code` di Strava. Se Strava resta, la
   correzione è il ritorno https quando le variabili `MOBILE_*` sono impostate; altrimenti va corretto
-  `MOBILE.md`.
+  `APP-MOBILE.md`.
 
 ### S-022 — Un numero come `1e-64000000` tiene occupato un core per decine di secondi, e uno più lungo spegne il processo
 **ALTO · VERIFICATO (misurato qui a scala ridotta; misurato dal subagente fino a 46 s) · CORRETTO (ogni decimale scritto da qualcuno passa da `Decimals.parse` (al più 12 cifre, virgola spostata al più di 6 posti, controllo prima di ogni conto): i dieci punti che facevano `new BigDecimal(testo)`, un convertitore unico per tutti i moduli (`LocaleConfig.addFormatters`), il peso e i km passati dal modello. `AHugeExponentCostsNothingTest` con un secondo di tempo, vista fallire (peso oltre il secondo, modulo che lasciava passare), e una guardia sul sorgente; DECISIONS 23/09 (9))**
@@ -631,7 +631,7 @@ raggruppano.
 ### S-034 — Diritto di accesso e portabilità senza strumento; il consenso non dice a quale testo
 **MEDIO · VERIFICATO · APERTO**
 
-- **Dove**: l'export sincrono è stato tolto (`DEPLOYMENT.md:39-53`: «gestiti operativamente tramite
+- **Dove**: l'export sincrono è stato tolto (`OPERAZIONI.md:39-53`: «gestiti operativamente tramite
   il canale di contatto»), ma nel repository non c'è né uno script né una procedura per farlo.
   Il javadoc di `PrivacyPolicyController.java:21` parla ancora di un export. `users.health_consent_at`
   registra **quando**, non **a quale versione** dell'informativa. L'informativa promette di
@@ -657,14 +657,14 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-036 — Variabili d'ambiente lette dal codice e non documentate
-**BASSO · VERIFICATO · CORRETTO (tutte le variabili lette sono in `.env.example` e in `DEPLOYMENT.md` §6.3; «two replicas» corretto in una, con il perché. `EveryVariableIsDocumentedTest`, vista fallire)**
+**BASSO · VERIFICATO · CORRETTO (tutte le variabili lette sono in `.env.example` e in `OPERAZIONI.md` §6.3; «two replicas» corretto in una, con il perché. `EveryVariableIsDocumentedTest`, vista fallire)**
 
-- Assenti da `DEPLOYMENT.md`: `AI_DAILY_PHOTO_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`,
+- Assenti da `OPERAZIONI.md`: `AI_DAILY_PHOTO_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`,
   `APP_SLOW_REQUEST_MS`, `STRAVA_BASE_URL`, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` (S-004). Assenti da
   `.env.example`: 26, fra cui `HEALTH_SYNC_ENABLED`, `MOBILE_*`, `COOKIE_SECURE`, `UPLOAD_TMP_DIR`,
   `APP_STORAGE_PATH`, `REMEMBER_ME_DAYS`. Tre di quelle impostate su Railway sono fra le non
   documentate.
-- `DEPLOYMENT.md:582` stima i costi con «two replicas»; il servizio ne ha una. Con due repliche
+- `OPERAZIONI.md:582` stima i costi con «two replicas»; il servizio ne ha una. Con due repliche
   tutti i limiti in memoria (il limitatore, i posti di concorrenza, il lock per atleta dei tetti AI)
   raddoppierebbero, e i file `.FIT` (S-005) finirebbero su due dischi: non è una frase innocua.
 - **Correzione proposta**: completare le due liste; una prova che confronta le `${VAR}` di
@@ -722,7 +722,7 @@ raggruppano.
   cancella la più vecchia, con serie, note e la riga in `activities`, e senza dirlo. I massimali di
   palestra (`GymRecordRepository.bestLifts`) e i trend di carico si calcolano da quelle righe, quindi
   **un record può sparire**. È in contrasto con la regola di `CLAUDE.md`: «è la storia dell'atleta,
-  e resta finché resta l'account». La decisione è in `DECISIONS.md`, ma è precedente ai record
+  e resta finché resta l'account». La decisione è in `DECISIONI.md`, ma è precedente ai record
   (V101-V102), che adesso ci si appoggiano.
 - **Correzione proposta**: il tetto serve contro un ciclo di «Esegui», non contro chi si allena da
   anni. Quindi un limite di frequenza su `start` (un ciclo lo ferma quello) e un tetto di decenni,
@@ -754,7 +754,7 @@ raggruppano.
   `activities`: deadlock. PostgreSQL ne abortisce una. Se abortisce la migrazione, l'avvio fallisce,
   e senza healthcheck (S-004) il sito è giù.
 - **Correzione proposta**: `SET LOCAL lock_timeout = '5s'` in testa alle migrazioni che toccano
-  tabelle vive, una tabella per migrazione quando si può, e la regola in `DEPLOYMENT.md`.
+  tabelle vive, una tabella per migrazione quando si può, e la regola in `OPERAZIONI.md`.
 - **Sforzo**: piccolo.
 
 ### S-042 — Una resa della home costa 60-90 query
@@ -934,7 +934,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-054 — Tetti AI: tre difetti minori della stessa famiglia
-**BASSO · VERIFICATO (banchi del subagente; codice riletto) · CORRETTO (due su quattro, gli altri due decisi: `ReentrantLock` al posto di `synchronized` con i thread virtuali (`TheBudgetLockDoesNotPinTest`); un voto illeggibile non si richiede per un giorno (`WorkoutEffectivenessServiceTest.anUnreadableAnswerIsNotAskedAgainAtOnce`, vista fallire). Non fatti di proposito, con il perché in `DECISIONS.md`: l'atomicità del tetto di piattaforma fra atleti diversi, e i tentativi ripetuti su timeout, che restano PLAUSIBILE)**
+**BASSO · VERIFICATO (banchi del subagente; codice riletto) · CORRETTO (due su quattro, gli altri due decisi: `ReentrantLock` al posto di `synchronized` con i thread virtuali (`TheBudgetLockDoesNotPinTest`); un voto illeggibile non si richiede per un giorno (`WorkoutEffectivenessServiceTest.anUnreadableAnswerIsNotAskedAgainAtOnce`, vista fallire). Non fatti di proposito, con il perché in `DECISIONI.md`: l'atomicità del tetto di piattaforma fra atleti diversi, e i tentativi ripetuti su timeout, che restano PLAUSIBILE)**
 
 - **`synchronized` intorno all'I/O del database con i thread virtuali di Java 21**
   (`AiBudgetGuard.java:503/518/534`): il thread portante resta bloccato (`-Djdk.tracePinnedThreads`
@@ -1021,7 +1021,7 @@ raggruppano.
   infortuni solo come **note di memoria**, quelle che il coach ricava dalla chat. La tabella
   `athlete_injuries`, cioè la pagina «Storico → Infortuni», non la legge nessun prompt.
 - **La documentazione dice il contrario**: `CLAUDE.md` («`openInjuries` legge tutti gli infortuni
-  aperti… un coach che ignora il decimo infortunio…»), `docs/SPEC.md:2085`, `docs/DECISIONS.md`. La
+  aperti… un coach che ignora il decimo infortunio…»), `docs/prodotto/SPECIFICA.md:2085`, `docs/DECISIONI.md`. La
   prova `TheHistoriesArePagedTest.theCoachIsNotPaged` legge il sorgente, quindi è verde.
 - **Scenario**: l'atleta segna «tendine d'Achille, aperto» nella pagina degli infortuni e il giorno
   dopo chiede al coach la seduta: il coach non lo sa, e può proporre ripetute in salita. Per
@@ -1204,7 +1204,7 @@ raggruppano.
   in 60 giorni; `WeightTrendPrompt.java:39` la scrive come «over the last 7 days».
 
 ### S-078 — Obiettivo calorico scritto a mano: carboidrati e grassi restano quelli della stima
-**MEDIO · VERIFICATO dal subagente (banco) · IN SOSPESO per Davide (23/09 - «78 lascia per Davide»; la domanda è in `docs/FUTURE_IMPL.md` §13.6)**
+**MEDIO · VERIFICATO dal subagente (banco) · IN SOSPESO per Davide (23/09 - «78 lascia per Davide»; la domanda è in `docs/lavoro/DA-FARE.md` §13.6)**
 
 - `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
 
@@ -1216,7 +1216,7 @@ raggruppano.
   quella di oggi già fatta.
 
 ### S-080 — Tre imprecisioni del modello calorico ai margini
-**BASSO · VERIFICATO dal subagente (banchi) · IN SOSPESO per Davide (23/09 - «80 deve vedere Davide»; le tre domande sono in `docs/FUTURE_IMPL.md` §13.5)**
+**BASSO · VERIFICATO dal subagente (banchi) · IN SOSPESO per Davide (23/09 - «80 deve vedere Davide»; le tre domande sono in `docs/lavoro/DA-FARE.md` §13.5)**
 
 - Il tetto dei 180 minuti non vale per il riposo: una seduta rimasta aperta 14 ore scrive «Calorie
   totali 1475».
@@ -1236,7 +1236,7 @@ raggruppano.
 - Chiesto: *«assicurati che la java doc e i commenti nel codice siano coerenti con il codice»*.
 - I tre temi che pesavano di più, tutti corretti:
   - il tetto AI descritto come «si azzera a mezzanotte» (`AiBudgetGuard`, `AthleteClock`,
-    `application.properties`, `CLAUDE.md`, e la voce V71 di `DECISIONS.md` con una nota);
+    `application.properties`, `CLAUDE.md`, e la voce V71 di `DECISIONI.md` con una nota);
   - il «due volte al giorno per riquadro» che non esiste più (`DashboardCommentService`,
     `DashboardBox`, `DashboardCommentController`, `box-comment.html`, `application.properties`);
   - `health_request_limits` «senza chiave esterna», che la chiave esterna ce l'ha dalla V91
@@ -1346,8 +1346,8 @@ client non legge.
 
 **Documentazione che nomina cose inesistenti**: `CLAUDE.md` cita `NightlyJobs.purgeAiLedger` (si
 chiama `purgeOldAiCalls`), `scratchpad/icons/trace.py` (è `tools/trace_icon.py`) e
-`scratchpad/maschera/genera.py` (non esiste; c'è `docs/maschere/rendi.mjs`);
-`docs/AUTOMATIC_SYNC.md:274-286` descrive al presente un'interfaccia che non esiste.
+`scratchpad/maschera/genera.py` (non esiste; c'è `docs/prodotto/maschere/rendi.mjs`);
+`docs/archivio/2026-09-13-sincronizzazione-automatica.md:274-286` descrive al presente un'interfaccia che non esiste.
 
 ---
 
@@ -1404,7 +1404,7 @@ Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €
 l'abbonamento, il resto è consumo oltre l'incluso.
 
 **L'heap da 512 MB era temporaneo — dal 23/09 è 1536 MB, con il limite del container a 3 GB e
-5 vCPU (DECISIONS, `DEPLOYMENT.md`) — e il limite del container non si paga.** Con 3 GB e 5 vCPU il
+5 vCPU (DECISIONS, `OPERAZIONI.md`) — e il limite del container non si paga.** Con 3 GB e 5 vCPU il
 caso peggiore è 30 $ + 100 $ = 130 $ al mese per replica. Il proprietario (23/09):
 l'heap a 512 MB è una scelta provvisoria, e su Railway il servizio ha 8 GB e 8 vCPU. Letto oggi da
 Railway il limite del servizio `Hybrx` è **2 GB e 6 vCPU** (`MEMORY_LIMIT_GB`, `CPU_LIMIT`, 24 ore):

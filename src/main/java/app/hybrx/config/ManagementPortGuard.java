@@ -13,7 +13,7 @@ import jakarta.annotation.PostConstruct;
  * port the proxy never publishes. The whole of that safety was one environment variable:
  * {@code MANAGEMENT_SERVER_PORT=${PORT}} is the obvious shortcut when a platform wants its health
  * check on the public port, and taking it made {@code /actuator/health}, {@code /metrics} and
- * {@code /prometheus} public and unauthenticated with nothing going red. {@code DEPLOYMENT.md}
+ * {@code /prometheus} public and unauthenticated with nothing going red. {@code OPERAZIONI.md}
  * forbade it in words. Security audit of September 2026, M-13: a security rule that lives in a
  * sentence gets a mechanism.
  *
@@ -51,7 +51,7 @@ public class ManagementPortGuard {
             throw new IllegalStateException(
                     "management.server.port (" + managementPort + ") equals server.port: the actuator "
                             + "would be public and unauthenticated. Do not move it onto the "
-                            + "application port to satisfy a health check - see DEPLOYMENT.md 6.4");
+                            + "application port to satisfy a health check - see OPERAZIONI.md 6.4");
         }
     }
 }

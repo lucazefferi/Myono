@@ -12,7 +12,7 @@
 
 > **Come si usa questo documento.** È la trascrizione del documento originale v1.0,
 > mantenuta viva insieme al codice: quando una scelta cambia in fase di sviluppo,
-> si aggiorna qui e se ne registra la ragione in [DECISIONS.md](DECISIONS.md).
+> si aggiorna qui e se ne registra la ragione in [DECISIONI.md](../DECISIONI.md).
 > Le modifiche rispetto alla v1.0 sono segnalate inline con il marcatore
 > **`[v1.1]`**.
 
@@ -219,7 +219,7 @@ informativo senza vendor lock-in.
 
 > **[v1.1] Stato implementazione:** completo. La blocklist embedded contiene ~530
 > voci; il documento originale indicava top-1000. Da ampliare prima della beta
-> pubblica (vedi DECISIONS.md §2).
+> pubblica (vedi DECISIONI.md §2).
 
 > **[v1.2, 2026-08-31] La registrazione riesce sempre, l'accesso no.** Chiunque può
 > registrarsi; nessuno entra finché il suo `users.account_status` non è `ACTIVE`.
@@ -228,7 +228,7 @@ informativo senza vendor lock-in.
 > distingueva "non ha ancora confermato" da "l'abbiamo sospeso", che sono due
 > situazioni con due risposte diverse da dare. Oggi scrive `ACTIVE` una persona;
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
-> intorno. Vedi DECISIONS.md, 2026-08-31.
+> intorno. Vedi DECISIONI.md, 2026-08-31.
 
 > **Perché questa scelta.** Niente verifica email nell'MVP: richiederebbe un provider
 > SMTP, template, flussi di ripristino — costo alto per valore basso con una base
@@ -406,7 +406,7 @@ informativo senza vendor lock-in.
 > sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa
 > molto altro, e finché non è stato scritto qui il documento descriveva un'applicazione più piccola
 > di quella che esiste. Sono requisiti a tutti gli effetti, non note: hanno tabelle, schermate e
-> test. Le ragioni di ogni singola scelta stanno in [DECISIONS.md](DECISIONS.md), non qui.
+> test. Le ragioni di ogni singola scelta stanno in [DECISIONI.md](../DECISIONI.md), non qui.
 
 ### RF-13 — Monitor nutrizionale
 
@@ -745,7 +745,7 @@ informativo senza vendor lock-in.
   provider — resa dal server e quindi raggiungibile anche dal browser.
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
-> passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
+> passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
 > `health_daily_steps` (V87). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
 > o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
 > prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
@@ -827,7 +827,7 @@ informativo senza vendor lock-in.
 > **mostrato e basta**, come i passi: tabella in Connessioni, casella sulla home, e nessun effetto
 > su coach, prontezza o carico — decisione aperta e non dimenticanza, da prendere sapendo che il
 > check-in giornaliero chiede già all'atleta quanto ha dormito, e che misurato e dichiarato sono due
-> risposte alla stessa domanda. Su iOS il lettore del sonno non c'è ancora (`docs/FUTURE_IMPL.md`).
+> risposte alla stessa domanda. Su iOS il lettore del sonno non c'è ancora (`docs/lavoro/DA-FARE.md`).
 
 > **[v1.9] (2026-09-21)** Tre correzioni dopo la prima prova sul telefono. **La cancellazione è un
 > comando solo**: `DELETE /api/health/imports` toglie passi e allenamenti di entrambi i provider,
@@ -1142,7 +1142,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 > organizzato per layer (`controller`/`service`/`repository`/`model`/`dto`),
 > non per feature come previsto dalla v1.0. Le regole ArchUnit sono state
 > riscritte di conseguenza: verificano la direzione delle dipendenze tra layer
-> invece dei confini tra moduli — vedi Appendice A e DECISIONS.md §1.7.
+> invece dei confini tra moduli — vedi Appendice A e DECISIONI.md §1.7.
 
 > **[v1.1]** La creazione dell'account avviene attraverso `UserService` e non tramite
 > il repository: `auth` mantiene la *policy* di registrazione (regole password,
@@ -1203,11 +1203,11 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | Area | Tecnologia | Versione | Motivazione sintetica |
 |---|---|---|---|
 | Linguaggio | Java | 21 (LTS) | LTS, virtual threads, record, pattern matching |
-| Framework | Spring Boot | 3.3.x **[v1.1]** | Ecosistema unico per web, security, data, AI. *(v1.0 indicava 3.5.x; da allineare prima della fase AI — vedi DECISIONS.md §1.3)* |
+| Framework | Spring Boot | 3.3.x **[v1.1]** | Ecosistema unico per web, security, data, AI. *(v1.0 indicava 3.5.x; da allineare prima della fase AI — vedi DECISIONI.md §1.3)* |
 | Web | Spring MVC + Thymeleaf | — | SSR semplice, sicuro, senza build frontend |
 | Interattività | HTMX + JS vanilla mirato | 2.x | Chat e polling senza SPA |
 | Grafici | Chart.js | 4.x | Leggero, canvas, decimazione nativa |
-| CSS | CSS custom self-hosted **[v1.1]** | — | *(v1.0 indicava Bootstrap 5.3; il design di riferimento è dark neon e condivide poco con i default Bootstrap — vedi DECISIONS.md §1.2)* |
+| CSS | CSS custom self-hosted **[v1.1]** | — | *(v1.0 indicava Bootstrap 5.3; il design di riferimento è dark neon e condivide poco con i default Bootstrap — vedi DECISIONI.md §1.2)* |
 | Persistenza | Spring Data JPA (Hibernate) + JdbcTemplate | — | JPA per CRUD; JDBC puro per ingestione bulk |
 | Database | PostgreSQL | 16 | Istanza unica, affidabile, estendibile |
 | Time-series | TimescaleDB | 2.x | Hypertable, aggregati continui, compressione |
@@ -1302,9 +1302,9 @@ Garmin-only.
 
 Lo schema autoritativo vive nelle migrazioni Flyway, non in questo documento:
 
-- [`V1__init.sql`](../src/main/resources/db/migration/V1__init.sql) — tabelle,
+- [`V1__init.sql`](../../src/main/resources/db/migration/V1__init.sql) — tabelle,
   indici, hypertable, compressione, aggregato continuo
-- [`V2__user_language_preference.sql`](../src/main/resources/db/migration/V2__user_language_preference.sql)
+- [`V2__user_language_preference.sql`](../../src/main/resources/db/migration/V2__user_language_preference.sql)
   — **[v1.1]** colonna `users.preferred_language`
 
 Sintesi delle entità:
@@ -1577,8 +1577,8 @@ Interagisce solo con tool Java tipizzati.
   > M-7): ogni tetto era leggi-confronta-scrivi con niente in mezzo, e due schede aperte bastavano
   > a passare due volte lo stesso numero. Adesso ogni corsia ha la sua prenotazione
   > (`reserve`, `reservePhoto`, `reserveAdvice`) sotto un lock per atleta. Il lock è in-processo,
-  > coerente con il deploy a istanza singola documentato in `DEPLOYMENT.md`; una seconda istanza
-  > richiede la riga di quota nel database, ed è in `docs/FUTURE_IMPL.md`.
+  > coerente con il deploy a istanza singola documentato in `OPERAZIONI.md`; una seconda istanza
+  > richiede la riga di quota nel database, ed è in `docs/lavoro/DA-FARE.md`.
   > **[v1.5] (2026-09-25)** **Ogni completion è contata, compresa la lettura del testo libero
   > per estrarne note** (`SelfReportNotes`): era registrata come embedding, cioè fuori da ogni
   > tetto, dietro al check-up che non aveva limite — la sola chiamata a pagamento invisibile a
@@ -1678,7 +1678,7 @@ messaggio neutro e `correlationId` per il supporto.
 > (solo per le credenziali dei registry privati), e una contromisura non verificata scritta come se
 > lo fosse è peggio di una casella vuota. Audit di settembre 2026, B-11. La riga torna a dire che
 > c'è quando esisterà la dichiarazione scritta del fornitore da citare qui accanto: è in
-> `docs/FUTURE_IMPL.md`.
+> `docs/lavoro/DA-FARE.md`.
 | A03 Injection | JPA/JdbcTemplate solo con bind parameter; AI senza accesso SQL; escaping Thymeleaf + sanitizer HTML |
 | A04 Insecure Design | Threat model §7.1; idempotenza import; rate limiting; cap costi AI |
 | A05 Security Misconfiguration | CSP severa; Actuator segregato; error page pulite |
@@ -2174,7 +2174,7 @@ modifica di dipendenza+config, non di codice.
 > pillola fissa sopra «termina allenamento», con i secondi scritti su quella riga della scheda. Si
 > conta da un istante e non a scalare, quindi uno schermo bloccato non le fa perdere secondi. La
 > stima della durata della scheda, il confronto fra stimato ed effettivo e la riapertura di un
-> allenamento chiuso **non ci sono**: sono in `docs/FUTURE_IMPL.md` §7 con le tre cose da decidere
+> allenamento chiuso **non ci sono**: sono in `docs/lavoro/DA-FARE.md` §7 con le tre cose da decidere
 > prima.
 
 > **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
@@ -2360,7 +2360,7 @@ verdi su SQL che poi fallisce in produzione.
 
 > **[v1.1]** I file di test sono **generati** (`fixtures/generate_fixtures.py`) e non
 > export reali: un file di dispositivo contiene la traccia GPS dell'atleta e il
-> repository è pubblico. Vedi DECISIONS.md §1.5.
+> repository è pubblico. Vedi DECISIONI.md §1.5.
 
 ## 13.4 Test di sicurezza (obbligatori, bloccanti)
 
@@ -2409,13 +2409,13 @@ spring-boot (layered jar). Un solo modulo Maven: la modularità è per package (
 Multi-stage con `layertools`: le dipendenze (che cambiano di rado) stanno in layer
 separati dal codice applicativo → rebuild e push incrementali da pochi MB. Utente
 non-root e JRE minimale riducono la superficie; `MaxRAMPercentage` rende la JVM
-container-aware. Vedi [`Dockerfile`](../Dockerfile).
+container-aware. Vedi [`Dockerfile`](../../Dockerfile).
 
 ## 14.3 Topologia di deploy (Railway)
 
-Due servizi: l'applicazione, costruita dal [`Dockerfile`](../Dockerfile), e un PostgreSQL con
+Due servizi: l'applicazione, costruita dal [`Dockerfile`](../../Dockerfile), e un PostgreSQL con
 TimescaleDB e pgvector. TLS e dominio li termina la piattaforma; la porta di management 9091 non è
-mai pubblicata. Vedi [`DEPLOYMENT.md §6`](../DEPLOYMENT.md).
+mai pubblicata. Vedi [`OPERAZIONI.md §6`](../../OPERAZIONI.md).
 
 > **L'immagine del database.** `timescaledb-ha` è quella raccomandata da Timescale e include
 > pgvector: una sola immagine ufficiale per tutte le estensioni richieste, identica in sviluppo,
@@ -2588,9 +2588,9 @@ l'identità applicativa resta il record `users`.
 | ADR-15 | Virtual threads on; no WebFlux | Stack reactive | Scalabilità I/O con codice imperativo (§8.7) |
 | ADR-16 | Flyway unica autorità sullo schema | hibernate ddl-auto | Estensioni non esprimibili da ORM, schema riproducibile (§6.5) |
 | **ADR-17 [v1.1]** | UI bilingue EN/IT con preferenza sull'account | Solo italiano | Codice e documentazione in inglese; utenti italiani serviti comunque (§3.5) |
-| **ADR-18 [v1.1]** | CSS custom self-hosted | Bootstrap 5.3 | Il design di riferimento è dark neon: Bootstrap andrebbe quasi tutto sovrascritto (DECISIONS.md §1.2) |
-| **ADR-19 [v1.1]** | Fixture di test generate | File reali di dispositivo | Repo pubblico + traccia GPS negli export reali; fixture deterministiche (DECISIONS.md §1.5) |
-| **ADR-21 [v1.1]** | Struttura a layer globali (MVC classico) | Package-by-feature (v1.0) | Scelta del committente: struttura convenzionale e immediatamente riconoscibile. Costo accettato: i confini tra feature non sono più verificabili automaticamente (DECISIONS.md §1.7) |
+| **ADR-18 [v1.1]** | CSS custom self-hosted | Bootstrap 5.3 | Il design di riferimento è dark neon: Bootstrap andrebbe quasi tutto sovrascritto (DECISIONI.md §1.2) |
+| **ADR-19 [v1.1]** | Fixture di test generate | File reali di dispositivo | Repo pubblico + traccia GPS negli export reali; fixture deterministiche (DECISIONI.md §1.5) |
+| **ADR-21 [v1.1]** | Struttura a layer globali (MVC classico) | Package-by-feature (v1.0) | Scelta del committente: struttura convenzionale e immediatamente riconoscibile. Costo accettato: i confini tra feature non sono più verificabili automaticamente (DECISIONI.md §1.7) |
 | **ADR-20 [v1.1]** | Creazione account via `UserService` | Repository condiviso tra auth e user | Rende applicabile senza eccezioni la regola "un modulo non tocca i repository altrui" (§4.3) |
 
 ---
@@ -2624,7 +2624,7 @@ repository` — e ArchUnit fa fallire la build se così non è (§13.6).
 # Appendice B — application.properties di riferimento
 
 La configurazione autoritativa è
-[`src/main/resources/application.properties`](../src/main/resources/application.properties), con i
+[`src/main/resources/application.properties`](../../src/main/resources/application.properties), con i
 profili `application-local.properties` e `application-prod.properties`. Punti chiave: virtual thread
 attivi, pool Hikari a 10 connessioni con `reWriteBatchedInserts`, `ddl-auto=validate`,
 limiti multipart 25/120 MB, sessione 30 min, cache Caffeine, porta di management 9091,
@@ -2633,7 +2633,7 @@ limiti multipart 25/120 MB, sessione 30 min, cache Caffeine, porta di management
 # Appendice C — SecurityConfig di riferimento
 
 L'implementazione autoritativa è
-[`SecurityConfig.java`](../src/main/java/app/hybrx/auth/SecurityConfig.java):
+[`SecurityConfig.java`](../../src/main/java/app/hybrx/config/SecurityConfig.java):
 deny-by-default, form login con success handler che applica la lingua dell'atleta,
 logout con invalidazione, session fixation `migrateSession`, massimo 3 sessioni, CSP e
 HSTS, `DelegatingPasswordEncoder` con BCrypt(12), filtro di throttling registrato prima
@@ -2642,7 +2642,7 @@ dell'autenticazione.
 # Appendice D — Schema DDL (Flyway)
 
 Lo schema autoritativo è in
-[`db/migration/`](../src/main/resources/db/migration/). Duplicarlo qui garantirebbe solo
+[`db/migration/`](../../src/main/resources/db/migration/). Duplicarlo qui garantirebbe solo
 che le due copie divergano.
 
 # Appendice E — System prompt del Coach AI (v1)

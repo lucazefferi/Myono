@@ -11,12 +11,12 @@ The chat coach is a product-scoped assistant, not a general search engine. Its a
 **Never, on any surface** (2026-09-23): a diet of any kind, advice on medicines (no Oki, no
 cortisone), or a medical diagnosis; injuries the athlete reports get general training guidance and a
 referral. That rule is `SecureCoachPrompt.HEALTH_BOUNDARY`, and the whole picture of how the model
-behaves is in [`MODEL-BEHAVIOUR.md`](MODEL-BEHAVIOUR.md). *(Until that date this file said recipes
+behaves is in [`MODELLO.md`](prodotto/MODELLO.md). *(Until that date this file said recipes
 could include shopping lists, and that diets kept "their existing referral rules": both replaced.)*
 
 ## How the boundary works
 
-**Changed on 2026-09-23** (production scan S-061, `docs/DECISIONS.md`): the server layer is a list of
+**Changed on 2026-09-23** (production scan S-061, `docs/DECISIONI.md`): the server layer is a list of
 what is **out**, not a list of what is in. The old whitelist refused the questions athletes ask most
 — "Mi fa male il ginocchio", "Come faccio a dimagrire?", "My knee hurts" — because they named no word
 from its vocabulary.

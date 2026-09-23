@@ -1,5 +1,9 @@
 # Sincronizzazione automatica senza aggregatore a pagamento
 
+> **Archivio — fotografia del 13/09/2026, non aggiornata, e superata.** Consigliava di partire da
+> Strava, che dal 23/09 è deciso di togliere. Lo stato vero è in `docs/lavoro/DA-FARE.md` §15 (togliere
+> Strava) e in `docs/prodotto/APP-MOBILE.md` (la salute letta dal telefono).
+
 Hybrx non ha bisogno di un servizio come Terra per iniziare. La strada più
 semplice è integrare **un provider alla volta**, partendo da Strava, e mantenere
 il parser `.FIT` come sorgente più completa e come fallback. Questa nota descrive

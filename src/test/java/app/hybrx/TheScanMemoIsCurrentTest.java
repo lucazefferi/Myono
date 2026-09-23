@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * <i>«ovviamente aggiornalo nel caso qualcosa cambi»</i>. Un numero scritto in prosa è una costante
  * che nessuna prova raggiunge - la regola è in {@code CLAUDE.md}, dopo «there are 43 of them» che
  * erano 66 - quindi il numero lo tiene questa prova: ricalcola dal registro le voci aperte, per
- * gravità, e pretende che {@code docs/FUTURE_IMPL.md} §16 dica le stesse.
+ * gravità, e pretende che {@code docs/lavoro/DA-FARE.md} §16 dica le stesse.
  *
  * <p>Un fatto sui documenti, e leggere i documenti è il modo giusto di guardarlo. Una voce è chiusa
  * quando la riga di stato sotto al titolo dice {@code · CORRETTO}, o {@code · NON CORREGGO} con il
@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
  */
 class TheScanMemoIsCurrentTest {
 
-    private static final Path SCAN = Path.of("docs/PRODUCTION-SCAN.md");
-    private static final Path MEMO = Path.of("docs/FUTURE_IMPL.md");
+    private static final Path SCAN = Path.of("docs/lavoro/SCAN-PRODUZIONE.md");
+    private static final Path MEMO = Path.of("docs/lavoro/DA-FARE.md");
     private static final List<String> SEVERITIES = List.of("CRITICO", "ALTO", "MEDIO", "BASSO");
 
     @Test
@@ -75,7 +75,7 @@ class TheScanMemoIsCurrentTest {
         String block = memo.substring(start + "<!-- scan-memo:start -->".length(), end).strip();
 
         assertThat(block)
-                .as("docs/FUTURE_IMPL.md §16 non dice più lo stato del registro: aggiorna le due"
+                .as("docs/lavoro/DA-FARE.md §16 non dice più lo stato del registro: aggiorna le due"
                         + " righe fra i marcatori con queste")
                 .isEqualTo(expected);
     }

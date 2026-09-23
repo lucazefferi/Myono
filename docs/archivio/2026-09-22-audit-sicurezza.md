@@ -1,5 +1,9 @@
 # Audit di sicurezza — settembre 2026
 
+> **Archivio — fotografia del 22/09/2026, non aggiornata.** Lo stato vero della sicurezza è nel
+> registro `docs/lavoro/SCAN-PRODUZIONE.md`. Il confronto voce per voce fra questo documento e il
+> registro non è ancora stato fatto: è il primo passo del giro 2 dello scan.
+
 Audit completo della repository, in sola lettura: **nessun file di codice è stato modificato**.
 L'unico file creato è questo.
 

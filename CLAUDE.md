@@ -14,7 +14,7 @@ application does is the commit that changes what the documentation says about it
 leaves the two disagreeing is an unfinished commit.
 
 This is written down because it was broken: the decision log went fifty-two commits without an
-entry, and in the meantime `docs/SPEC.md` was still telling readers that a database column existed
+entry, and in the meantime `docs/prodotto/SPECIFICA.md` was still telling readers that a database column existed
 which had been dropped by a migration. Documentation that is merely out of date is a nuisance;
 documentation that states something false is worse than none, because the next person acts on it.
 
@@ -22,12 +22,12 @@ documentation that states something false is worse than none, because the next p
 
 | You changed | Update |
 |---|---|
-| Why something is built the way it is; a rule the code now enforces; a tradeoff taken | `docs/DECISIONS.md` |
-| Something the specification describes, and the code now differs from it | `docs/SPEC.md` — correct the passage **and** leave a dated `> **[vN]**` note saying what replaced it |
-| Anything an operator must do or know: env vars, migrations to watch, manual steps, limits | `DEPLOYMENT.md` |
+| Why something is built the way it is; a rule the code now enforces; a tradeoff taken | `docs/DECISIONI.md` |
+| Something the specification describes, and the code now differs from it | `docs/prodotto/SPECIFICA.md` — correct the passage **and** leave a dated `> **[vN]**` note saying what replaced it |
+| Anything an operator must do or know: env vars, migrations to watch, manual steps, limits | `OPERAZIONI.md` |
 | What the product is, or a first-contact fact ("why can I register but not sign in?") | `README.md` |
 | A behaviour a future session would otherwise re-derive or get wrong | this file |
-| Lavoro deciso e approvato come direzione, ma non ancora avviato | `docs/FUTURE_IMPL.md` |
+| Lavoro deciso e approvato come direzione, ma non ancora avviato | `docs/lavoro/DA-FARE.md` |
 
 Nothing to say? Then there was nothing to document, and that is a fine outcome. The test is whether
 somebody reading the docs a month from now would be misled — not whether an entry was written.
@@ -39,7 +39,7 @@ files were touched and what they now say.** One short paragraph, last thing, aft
 of the change itself.
 
 Not out of ceremony: the documentation is the half of the work that nobody sees happen. A commit is
-visible in the diff and the deploy; an entry in `docs/DECISIONS.md` is visible only to whoever
+visible in the diff and the deploy; an entry in `docs/DECISIONI.md` is visible only to whoever
 thinks to look. Saying it at the end is what lets the reader decide the entry is wrong, or thin, or
 about the wrong thing — which is the only moment that check is cheap.
 
@@ -51,7 +51,7 @@ silence and the "nothing to say" look identical from outside, and only one of th
 **Ogni risposta finisce con l'elenco di cosa resta aperto.** Dopo la riga sulla documentazione, un
 **elenco puntato, una voce per cosa, ognuna con una breve descrizione** di che cos'e' - non il solo
 codice (*«S-003»* non dice niente a chi legge; *«S-003: il database si raggiunge da Internet»* si').
-Raggruppato per chi deve muoversi: cosa aspetta una decisione, cosa e' in `docs/FUTURE_IMPL.md`,
+Raggruppato per chi deve muoversi: cosa aspetta una decisione, cosa e' in `docs/lavoro/DA-FARE.md`,
 cosa e' rimasto fuori da questo giro. Chiesto cosi': *«quando dici cosa resta aperto deve essere un
 elenco puntato, con breve descrizione»*. Se non resta niente, si scrive che non resta niente — una
 riga.
@@ -64,18 +64,18 @@ costa ancora poco.
 ### Brainstorming: si chiede sempre "adesso o in lista?"
 
 **Quando si ragiona su una funzionalita' nuova — un mock, una proposta, un parere chiesto — la
-risposta finisce con la domanda: la implemento subito, o la metto in `docs/FUTURE_IMPL.md`?** Non si
+risposta finisce con la domanda: la implemento subito, o la metto in `docs/lavoro/DA-FARE.md`?** Non si
 decide per conto proprio, in nessuna delle due direzioni.
 
 Le due direzioni sbagliate costano uguale e in modi opposti: partire a scrivere codice su un'idea
 appena nominata vuol dire buttare via il codice quando l'idea cambia; archiviarla in silenzio in un
 file vuol dire che una cosa che serviva oggi e' stata messa a dormire senza che nessuno lo dicesse.
-Una voce in `docs/FUTURE_IMPL.md` e' una decisione presa insieme, con il perche' e cosa succede se
+Una voce in `docs/lavoro/DA-FARE.md` e' una decisione presa insieme, con il perche' e cosa succede se
 non si fa — e questo vale solo se chi decide sa che sta decidendo.
 
 ### What a good entry looks like
 
-`docs/DECISIONS.md` is a decision log, not a changelog. The git history is the changelog. So:
+`docs/DECISIONI.md` is a decision log, not a changelog. The git history is the changelog. So:
 
 - **One dated section per theme**, not one per commit. Four commits fixing the same thing are one
   entry.
@@ -268,8 +268,8 @@ che il server non conosce, e dove il server non ne aveva nessuno la colonna `VAR
 numero. `EveryTextFieldIsBoundOnBothSidesTest` rifiuta il campo senza limite e la costante che un lato
 non usa.
 
-**Lo scan di produzione si chiude voce per voce, e il memo segue.** `docs/PRODUCTION-SCAN.md` è il
-registro; `docs/FUTURE_IMPL.md` §16 è il memo per Luca: chiudere tutte le voci aperte, poi rifare lo
+**Lo scan di produzione si chiude voce per voce, e il memo segue.** `docs/lavoro/SCAN-PRODUZIONE.md` è il
+registro; `docs/lavoro/DA-FARE.md` §16 è il memo per Luca: chiudere tutte le voci aperte, poi rifare lo
 scan da capo. Chi porta una voce a `CORRETTO` - o a `NON CORREGGO` con il perché, che è chiusa
 anche lei - aggiorna nello stesso commit le due righe del memo fra i marcatori `scan-memo` - *«aggiornalo nel caso qualcosa cambi»* - e se se ne dimentica
 `TheScanMemoIsCurrentTest` va rossa e stampa le righe giuste.
@@ -372,7 +372,7 @@ importati (vedi sopra), quindi non serve un volume e non c'è niente da ripulire
 sono i campioni in `telemetry_samples`, che TimescaleDB lascia cadere a tredici mesi, e la pagina
 dell'attività lo dice sotto ai grafici (`ActivityDetail.TELEMETRY_KEPT_MONTHS`, tenuto allineato a V5
 da `TheDetailIsKeptThirteenMonthsTest`). Chi un giorno volesse rileggere gli originali deve prima
-cambiare questa decisione (`docs/FUTURE_IMPL.md` §13.3), non montare un volume di nascosto.
+cambiare questa decisione (`docs/lavoro/DA-FARE.md` §13.3), non montare un volume di nascosto.
 
 **Quello che NON va fatto**, perché è il modo classico di rispondere a questa domanda spendendo
 molto e guadagnando poco: partizionare una tabella da diecimila righe, mettere una cache davanti a
@@ -427,7 +427,7 @@ mistake removes them all.
   non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
-  internal, with the reason. The whole picture, in Italian, is `docs/MODEL-BEHAVIOUR.md`.
+  internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
 - **A rule that must hold is enforced by the server, on every surface, not only written in the
   prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
   seven-day plan. So every answer the model writes for the athlete goes through
@@ -448,7 +448,7 @@ mistake removes them all.
 A feature is finished when it also survives the day it is deployed: a migration that runs forwards
 on a populated table (`ddl-auto=validate`, and **a failed migration means the application does not
 boot**), a configuration value that comes from the environment with a sane default, an operator note
-in `DEPLOYMENT.md` for anything that must be watched, and a failure mode that degrades — a provider
+in `OPERAZIONI.md` for anything that must be watched, and a failure mode that degrades — a provider
 that is down makes one feature say so, not the page 500.
 
 ---

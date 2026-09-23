@@ -17,16 +17,18 @@ production deployment configuration.
 
 Access is invite-only while Hybrx is in closed beta: registration always succeeds, but a new account
 is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. See
-[`DEPLOYMENT.md` §1.1](DEPLOYMENT.md) for how that is done.
+[`OPERAZIONI.md` §1.1](OPERAZIONI.md) for how that is done.
 
 Current production behaviour, including privacy/account controls, is documented in
-[`DEPLOYMENT.md`](DEPLOYMENT.md). Hybrx does **not** expose a self-service synchronous ZIP export
+[`OPERAZIONI.md`](OPERAZIONI.md). Hybrx does **not** expose a self-service synchronous ZIP export
 endpoint. Account deletion and recorded-data reset remain self-service and password-confirmed;
 access/portability requests are handled through the contact channel described in the privacy notice.
 
-`docs/SPEC.md` and `docs/DECISIONS.md` contain design history as well as current decisions. They are
-useful context, but a historical statement that a feature was implemented does not override current
-code or `DEPLOYMENT.md`.
+Every document, with its type and when it is updated, is listed in [`docs/README.md`](docs/README.md).
+`docs/prodotto/SPECIFICA.md` and `docs/DECISIONI.md` contain design history as well as current
+decisions. They are useful context, but a historical statement that a feature was implemented does
+not override current code or `OPERAZIONI.md`; the dated files in `docs/archivio/` are snapshots and
+say so at the top.
 
 ### Mobile health pilot
 
@@ -35,7 +37,7 @@ daily steps plus summary-only workouts from Apple HealthKit or Android Health Co
 explicit requests. It is off by default (`HEALTH_SYNC_ENABLED=false`) pending signed-device
 validation: there is no background sync and no route import. **The same pages open in an ordinary
 browser show those sections as available in the app rather than hiding them**, because a feature
-that simply is not there reads as a bug. See [mobile setup and release gates](docs/MOBILE.md).
+that simply is not there reads as a bug. See [mobile setup and release gates](docs/prodotto/APP-MOBILE.md).
 
 ## Running locally
 
@@ -84,7 +86,7 @@ rows. A green `mvn verify` with Docker stopped is not the same green.
 
 ## Production deployment
 
-See [`DEPLOYMENT.md`](DEPLOYMENT.md) for deployment, backups, Railway configuration and required
+See [`OPERAZIONI.md`](OPERAZIONI.md) for deployment, backups, Railway configuration and required
 environment variables. Railway is the only supported deployment: it builds the `Dockerfile` and runs
 it with `SPRING_PROFILES_ACTIVE=prod`.
 

@@ -121,7 +121,7 @@ class RememberMeTest {
         assertThat(properties)
                 .as("no property, so no environment variable and no deployment step")
                 .doesNotContain("remember-me-key");
-        assertThat(read(Path.of("DEPLOYMENT.md")))
+        assertThat(read(Path.of("OPERAZIONI.md")))
                 .as("and nothing left in the guide telling somebody to set one")
                 .doesNotContain("REMEMBER_ME_KEY");
         assertThat(config)

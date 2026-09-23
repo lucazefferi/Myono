@@ -1,5 +1,10 @@
 # Hybrx cutover checklist
 
+> **Archivio — checklist del 17/09/2026, non aggiornata.** Letto il 24/09: su Railway il progetto e il
+> servizio si chiamano Hybrx e il dominio è `www.hybrx.it`; il repository GitHub si chiama ancora
+> `Koraei`. Gli altri passi non sono verificati da qui. Lo stato vero della configurazione è in
+> `OPERAZIONI.md`.
+
 This repository contains the complete application-level rename. Complete these external steps immediately
 after the merge so production identifiers, integrations, and public URLs match the Hybrx name.
 

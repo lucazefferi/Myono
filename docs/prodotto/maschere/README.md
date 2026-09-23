@@ -48,11 +48,11 @@ rigenerano e la differenza si vede.
 # 1. servi le risorse statiche dell'applicazione
 (cd src/main/resources/static && python3 -m http.server 8791 &)
 # 2. il banco ha bisogno di stare nella stessa origine, per i caratteri e il marchio
-cp docs/maschere/banco.html src/main/resources/static/banco.html
+cp docs/prodotto/maschere/banco.html src/main/resources/static/banco.html
 # 3. rendi (Playwright e Chromium sono installati nell'ambiente di sviluppo); COMBO sceglie le
 #    combinazioni "disciplina,carattere,inchiostro[,inchiostro del marchio]" separate da ';' -
 #    senza il quarto il marchio e' sfumato, e senza COMBO le rende tutte
-cd docs/maschere && COMBO='palestra,pennello,gradiente;palestra,pulito,bianco,nero' node rendi.mjs
+cd docs/prodotto/maschere && COMBO='palestra,pennello,gradiente;palestra,pulito,bianco,nero' node rendi.mjs
 # 4. e togli il banco dalle risorse
 rm src/main/resources/static/banco.html
 ```

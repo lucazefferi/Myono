@@ -64,7 +64,7 @@ jobs:
       # cookie included, can be read over ADB - and it is signed with the keystore every Android
       # SDK ships, so it can never be upgraded by a store build. The name says so, because an
       # artifact called "hybrx-android-debug" is one somebody eventually sends to a tester.
-      # Release builds are signed from HYBRX_KEYSTORE_* and are made deliberately: docs/MOBILE.md.
+      # Release builds are signed from HYBRX_KEYSTORE_* and are made deliberately: docs/prodotto/APP-MOBILE.md.
       - name: Upload Android debug APK (build check only, never for distribution)
         if: matrix.platform == 'android'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -88,7 +88,7 @@ jobs:
       # cioe' i 99 euro l'anno del Developer Program. Un .ipa non firmato non si installa da solo -
       # lo rifirma Sideloadly (o AltStore) sul PC dell'atleta con il suo Apple ID gratuito, e
       # l'app dura sette giorni prima di dover essere rinfrescata. La procedura e' in
-      # docs/MOBILE.md.
+      # docs/prodotto/APP-MOBILE.md.
       #
       # ATTESA ONESTA: con un Apple ID gratuito il permesso HealthKit quasi certamente NON viene
       # concesso - le capability dei "personal team" sono un sottoinsieme, e il permesso salute non
@@ -135,7 +135,7 @@ jobs:
   # apre dal telefono e parte l'installazione. Resta quello che era: debug, ispezionabile via ADB -
   # cookie di sessione compreso - e firmato con il keystore che ogni SDK Android porta con se'.
   # Il nome lo dice, la release e' prerelease e il repository e' privato. Le build di release si
-  # firmano da HYBRX_KEYSTORE_* e si fanno apposta (docs/MOBILE.md).
+  # firmano da HYBRX_KEYSTORE_* e si fanno apposta (docs/prodotto/APP-MOBILE.md).
   publish-android:
     needs: native
     if: github.event_name == 'workflow_dispatch'
@@ -191,7 +191,7 @@ jobs:
             --notes "Pacchetto NON FIRMATO. Cosi' com'e' non si installa su nessun iPhone.
 
           Va rifirmato sul proprio computer con Sideloadly o AltStore e un Apple ID gratuito;
-          l'app dura sette giorni e poi va rinfrescata. La procedura sta in docs/MOBILE.md.
+          l'app dura sette giorni e poi va rinfrescata. La procedura sta in docs/prodotto/APP-MOBILE.md.
 
           Con un Apple ID gratuito il permesso HealthKit quasi certamente non viene concesso:
           l'app dovrebbe installarsi e la carta salute dire che i dati non sono disponibili su

@@ -1,0 +1,97 @@
+# I documenti di Hybrx
+
+L'indice: **cerchi questo → apri quel file**. Ogni documento del progetto è elencato qui, con il suo
+tipo e con il momento in cui si aggiorna. Deciso il 24/09 (`DECISIONI.md`, «L'architettura dei
+documenti»): prima i file erano 20, sparsi, e alcuni dicevano il falso senza che niente lo
+segnalasse.
+
+Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti da consultare:
+- **«Ho cambiato questo: cosa aggiorno?»** e **il flusso di lavoro standard** sono nel
+  [`CLAUDE.md`](../CLAUDE.md) in radice, che Claude Code carica a ogni sessione;
+- le **regole di ogni parte del codice** sono nei `CLAUDE.md` delle cartelle, e le **procedure** nelle
+  skill in `.claude/skills/`. L'elenco completo è nella mappa in fondo al `CLAUDE.md` in radice.
+
+## I quattro tipi
+
+| Tipo | Cosa dice | Quando si aggiorna |
+|---|---|---|
+| **Regole** | come si lavora qui, e le trappole già pagate | nel commit che corregge un difetto la cui causa tornerebbe |
+| **Vivo** | com'è l'applicazione **oggi** | nello stesso commit che cambia quello che descrive |
+| **Registro** | cosa è stato deciso, cosa resta da fare, cosa non va | quando si decide, quando si trova, quando si chiude. Si aggiunge; le voci vecchie non si riscrivono, si correggono con una nota datata |
+| **Archivio** | la fotografia di un giorno | **mai**. In cima dice la data e dove sta lo stato vero |
+
+## L'indice
+
+**In radice**
+
+| File | Tipo | Cosa c'è |
+|---|---|---|
+| [`README.md`](../README.md) | vivo | cos'è il prodotto, e le domande del primo contatto |
+| [`CLAUDE.md`](../CLAUDE.md) | regole | le regole che valgono ovunque, «dove va cosa», il flusso di lavoro, la mappa dei `CLAUDE.md` e delle skill |
+| [`OPERAZIONI.md`](../OPERAZIONI.md) | vivo | tutto quello che deve fare o sapere chi gestisce Railway: variabili, migrazioni, backup, limiti, controlli prima del lancio |
+
+**Il prodotto** — `docs/prodotto/`, tutti vivi
+
+| File | Cosa c'è |
+|---|---|
+| [`SPECIFICA.md`](prodotto/SPECIFICA.md) | cosa fa il prodotto; dove il codice è cambiato, il passaggio è corretto e ha una nota datata `> **[vN]**` |
+| [`MODELLO.md`](prodotto/MODELLO.md) | cosa fa e non fa l'intelligenza artificiale: salute, nome, argomenti, dati, costi, e i controlli del server |
+| [`AI-RING-FENCE.md`](AI-RING-FENCE.md) | il perimetro della chat e le prove a mano; **da unire a `MODELLO.md`** (ultimo passo della riorganizzazione) |
+| [`CHECK-UP.md`](prodotto/CHECK-UP.md) | il check-up giornaliero |
+| [`PROMEMORIA-PESO.md`](prodotto/PROMEMORIA-PESO.md) | il promemoria settimanale del peso |
+| [`APP-MOBILE.md`](prodotto/APP-MOBILE.md) | l'app mobile (Capacitor) e i dati di salute letti dal telefono |
+| [`maschere/`](prodotto/maschere/README.md) | le maschere della cartolina da condividere, e come si rigenerano |
+| [`pitch/`](prodotto/pitch/README.md) | il deck di presentazione |
+
+**Il lavoro** — `docs/lavoro/`, registri
+
+| File | Cosa c'è | Quando si aggiorna |
+|---|---|---|
+| [`DA-FARE.md`](lavoro/DA-FARE.md) | l'unica lista di quello che è deciso e non ancora fatto; in fondo la tabella promemoria e il memo dello scan | quando si decide con Luca; una voce esce quando è fatta, e il perché va in `DECISIONI.md` |
+| [`SCAN-PRODUZIONE.md`](lavoro/SCAN-PRODUZIONE.md) | i difetti trovati dallo scan di produzione, voce per voce, con lo stato | a ogni giro dello scan, e nel commit che chiude una voce (insieme al memo in `DA-FARE.md`) |
+
+**Le decisioni** — registro
+
+| File | Cosa c'è |
+|---|---|
+| [`DECISIONI.md`](DECISIONI.md) | perché le cose sono fatte così: una sezione datata per tema, con cosa non andava prima e cosa si è scelto di non fare. **Ci si scrive a ogni decisione**; le sezioni vecchie non si riscrivono |
+
+**L'archivio** — `docs/archivio/`, fotografie datate, mai aggiornate
+
+| File | Fotografia di | Lo stato vero è in |
+|---|---|---|
+| [`2026-09-13-analisi-ux.md`](archivio/2026-09-13-analisi-ux.md) | la home misurata il 13/09 | l'applicazione, e `SPECIFICA.md` |
+| [`2026-09-13-crescita-database.md`](archivio/2026-09-13-crescita-database.md) | la crescita del database stimata il 13/09 (in due punti oggi falsa) | `SCAN-PRODUZIONE.md`, S-008 |
+| [`2026-09-13-sincronizzazione-automatica.md`](archivio/2026-09-13-sincronizzazione-automatica.md) | la strategia di sincronizzazione del 13/09 (superata: Strava si toglie) | `DA-FARE.md` §15 e `APP-MOBILE.md` |
+| [`2026-09-17-cambio-nome-hybrx.md`](archivio/2026-09-17-cambio-nome-hybrx.md) | la checklist del cambio nome | `OPERAZIONI.md` |
+| [`2026-09-20-revisione-sicurezza.md`](archivio/2026-09-20-revisione-sicurezza.md) | la revisione di sicurezza del 20/09 | `SCAN-PRODUZIONE.md` |
+| [`2026-09-22-audit-sicurezza.md`](archivio/2026-09-22-audit-sicurezza.md) | l'audit di sicurezza del 22/09 | `SCAN-PRODUZIONE.md` |
+
+## I nomi
+
+- Restano come sono solo i nomi che Claude Code o GitHub cercano: `CLAUDE.md`, `README.md`,
+  `SKILL.md`.
+- Gli altri sono in italiano, in maiuscolo con il trattino (`DA-FARE.md`); quelli dell'archivio hanno
+  la data davanti (`2026-09-22-audit-sicurezza.md`): il nome dice già che è una fotografia.
+- Si rinomina con `git mv`, così la storia del file resta, e nello stesso commit si aggiornano i
+  riferimenti. Non si toccano quelli nelle migrazioni già applicate (immutabili) né quelli dentro
+  l'archivio (fotografie).
+
+## Le prove che tengono in piedi questa organizzazione
+
+| Prova | Cosa rifiuta |
+|---|---|
+| `TheDocsHaveAnIndexTest` | un documento in `docs/` che questo indice non elenca, un link di questo indice a un file che non c'è, e un documento vivo che nomina un `.md` che non esiste più |
+| `AnArchivedDocSaysSoTest` | un file d'archivio senza la data nel nome o senza la riga in cima che dice dove sta lo stato vero |
+| `TheScanMemoIsCurrentTest` | un memo dello scan in `DA-FARE.md` che non conta come il registro |
+| `EveryVariableIsDocumentedTest` | una variabile d'ambiente che `OPERAZIONI.md` non nomina |
+
+## Cosa non si fa, e perché
+
+- **Spezzare `DECISIONI.md` in un file al mese.** Lo nominano commenti e prove; un sommario in cima dà
+  la stessa navigazione senza rincorrere i riferimenti.
+- **Tradurre le sezioni vecchie in italiano.** È riscrivere, e una riscrittura perde pezzi.
+- **Un wiki fuori dal repository.** Si aggiornerebbe in un posto diverso dal commit, cioè non si
+  aggiornerebbe.
+- **Riscrivere l'archivio quando diventa falso.** Si scrive il vero nel documento vivo; la fotografia
+  dice in cima dove andare a guardarlo.

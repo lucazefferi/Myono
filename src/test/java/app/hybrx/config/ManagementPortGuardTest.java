@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * L'actuator non può finire sulla porta pubblica, e non è più solo una frase in DEPLOYMENT.md.
+ * L'actuator non può finire sulla porta pubblica, e non è più solo una frase in OPERAZIONI.md.
  *
  * <p>Audit di sicurezza di settembre 2026, M-13: il {@code permitAll} della catena di management
  * reggeva interamente su una variabile d'ambiente, e {@code MANAGEMENT_SERVER_PORT=${PORT}} è la

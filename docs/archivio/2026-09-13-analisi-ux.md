@@ -1,5 +1,9 @@
 # UX review — the dashboard
 
+> **Archivio — fotografia del 13/09/2026, non aggiornata.** Misurava la home di quel giorno, che da
+> allora è cambiata più volte. Lo stato vero è l'applicazione: le regole dell'interfaccia sono in
+> `src/main/resources/CLAUDE.md`, cosa fa il prodotto in `docs/prodotto/SPECIFICA.md`.
+
 Reviewed on the branch that became `main` at the time of writing. Every number below was
 **measured against a running instance** in a real browser at 390 × 844 (iPhone, `deviceScaleFactor`
 2, touch on), signed in as an athlete with a month of runs, one gym schedule and five notes — not

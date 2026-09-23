@@ -19,7 +19,7 @@ import org.springframework.context.annotation.Configuration;
  * edited, and marks a renamed one as deleted - so on every boot it silently accepted exactly the
  * change {@code CLAUDE.md} forbids. The edit never ran in production and ran on every new database,
  * and the schemas drifted with nothing going red (scan S-029). So it is now an emergency switch,
- * {@code APP_FLYWAY_REPAIR_ON_BOOT=true}, set for one deploy and removed again (DEPLOYMENT.md), and
+ * {@code APP_FLYWAY_REPAIR_ON_BOOT=true}, set for one deploy and removed again (OPERAZIONI.md), and
  * {@code AppliedMigrationChecksumTest} keeps a checksum for every migration.
  */
 @Configuration

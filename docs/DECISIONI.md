@@ -153,7 +153,7 @@ quietly disappears.
 | Spotless formatting plugin | §14.1 | Open — low value while one person writes the code |
 | Row-Level Security | §7.6 note | Post-MVP, as the spec itself states |
 | k6 load tests | §13.7 | Open — needs a staging environment with realistic data |
-| Backup and restore drill | §14.5 | Open — documented in DEPLOYMENT.md, never rehearsed |
+| Backup and restore drill | §14.5 | Open — documented in OPERAZIONI.md, never rehearsed |
 | Strava: daily reconciliation job | AUTOMATIC_SYNC step 2 | Open — without it, a webhook Strava never re-sends is a workout that only "Sync now" recovers |
 | Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Partly closed — disconnecting now deletes that athlete's rows. Still open: nothing removes them by age, and deleting the Hybrx account without disconnecting first leaves them behind, because they key on the Strava athlete id and no cascade reaches them (§7.12) |
 | Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | ✅ done — `create`, `update`, `delete` and deauthorization are all handled |
@@ -1623,7 +1623,7 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   quelli dell'onboarding sembrano tali solo perché il nome della vista si compone a runtime.
 
   **Il controllo OWASP non ha trovato niente da correggere**, ed è scritto per intero in
-  `docs/SECURITY-REVIEW.md` con quello che è stato guardato area per area: i trentanove endpoint con
+  `docs/archivio/2026-09-20-revisione-sicurezza.md` con quello che è stato guardato area per area: i trentanove endpoint con
   un id nel percorso uno per uno, i quattro `th:utext` risaliti fino a chi scrive la colonna, la
   cifratura dei token Strava, l'allow-list delle fotografie. Un capitolo che dice "tutto a posto"
   senza dire dove ha guardato non serve a nessuno.
@@ -1920,7 +1920,7 @@ locks the production checksums of `V61` and `V62` so CI rejects accidental drift
 - `CoachPrompt`, `SecureCoachPrompt`, `AiCoachToolCatalog` and `CoachTools` define AI use and tool
   authorization.
 - `V61` owns the original table; `V62` owns feedback and reliable permanent-note update timestamps.
-- `docs/CHECKUP.md` contains the operational contract, exact prompt block and JSON tool schema.
+- `docs/prodotto/CHECK-UP.md` contains the operational contract, exact prompt block and JSON tool schema.
 
 Tests cover the five required choices, optional feedback, DOMS gating, the persistent Home summary, dedicated
 editing, translations, tenant isolation, upsert and timestamp semantics, the exact 48-hour boundary,
@@ -1944,7 +1944,7 @@ correcting the weight refreshes that row's `updated_at`, so the link disappears 
 `V63` adds the schedule mask and the weight-specific update timestamp. Existing Flyway files remain
 unchanged. Controller inputs contain neither user id nor date; identity comes from the security
 context and date/zone from `AthleteClock`. The detailed operational contract is in
-`docs/WEIGHT-REMINDERS.md`.
+`docs/prodotto/PROMEMORIA-PESO.md`.
 
 ## 2026-08-27 — I giorni del piano alimentare sono confini di dominio
 
@@ -4553,7 +4553,7 @@ filtrare. Si ricordava un lettore su quattro. Adesso chiede che quel punto doman
 nome, e vieta `all()` lì: dimenticarsi di dividere non compila più, e riaprire la strada sbagliata
 fallisce il test.
 
-**Le altre due mosse sono in `docs/FUTURE_IMPL.md`**, con il perché e cosa succede se non si fanno — non
+**Le altre due mosse sono in `docs/lavoro/DA-FARE.md`**, con il perché e cosa succede se non si fanno — non
 in questo file, che è un registro di decisioni prese e non di lavoro da fare.
 
 ---
@@ -5510,7 +5510,7 @@ fermare una fuga vera.
   come lentezza inspiegabile.
 - **Il limite del container non è stato cambiato da qui.** Gli strumenti disponibili in questa
   sessione non lo espongono (`update-service` non tocca `limitOverride`), quindi resta un gesto da
-  fare nel pannello Railway; è scritto in `DEPLOYMENT.md` con il valore.
+  fare nel pannello Railway; è scritto in `OPERAZIONI.md` con il valore.
 - **Non è stato aggiunto niente per ridurre la memoria per atleta**, perché non è lì che cresce: la
   JVM, Tomcat, un pool fisso a 10 e cache limitate non dipendono dal numero di iscritti. Quello che
   cresce per atleta è la spesa OpenAI, che su questa fattura non c'è.
@@ -6619,7 +6619,7 @@ cominciare — e il secondo, *«il chilometraggio massimo gestito nel mese prece
 colonna, perché è il numero che impedisce di scrivere una prima settimana da sessanta chilometri a chi
 ne faceva venti.
 
-Le tappe successive stanno in `docs/FUTURE_IMPL.md`, in ordine di dipendenza.
+Le tappe successive stanno in `docs/lavoro/DA-FARE.md`, in ordine di dipendenza.
 
 ---
 
@@ -8040,7 +8040,7 @@ che nessuno eseguiva.**
 
 C'erano due percorsi documentati. Railway, che è quello reale — costruisce il `Dockerfile`, monta il
 volume, inietta `PORT`. E un VPS con Caddy descritto da `compose.yml`, `deploy/Caddyfile` e tutta la
-sezione 3 di `DEPLOYMENT.md`: preparazione del server, DNS, `git clone` in `/opt/hybrx`. Il costo non
+sezione 3 di `OPERAZIONI.md`: preparazione del server, DNS, `git clone` in `/opt/hybrx`. Il costo non
 era il file. Erano **due serie di istruzioni da tenere entrambe vere**, ed è una scommessa che si
 perde sempre dalla stessa parte: quella che nessuno esegue è quella che è sbagliata il giorno in cui
 qualcuno la esegue.
@@ -8106,7 +8106,7 @@ stesso sbaglio dice `Config data resource 'file [.env]' via location 'file:.env[
 not exist` sotto un `APPLICATION FAILED TO START`. Provato spostando il file e riavviando.
 
 **`.env` adesso lo legge l'applicazione**, sotto il solo profilo `local`. Prima era una cosa di
-Docker Compose, e `DEPLOYMENT.md` diceva testualmente di esportare le chiavi nella shell. Quella
+Docker Compose, e `OPERAZIONI.md` diceva testualmente di esportare le chiavi nella shell. Quella
 frase è stata cancellata: era vera quando fu scritta, ed è il caso peggiore — documentazione che
 afferma il falso, non che è in ritardo.
 
@@ -9159,7 +9159,7 @@ progetta, non dopo:
   modello è dato, mai permesso.
 
 Più la metà noiosa: una migrazione che va avanti su una tabella piena, una configurazione che viene
-dall'ambiente, una nota in `DEPLOYMENT.md` per l'operatore, e un guasto che degrada invece di
+dall'ambiente, una nota in `OPERAZIONI.md` per l'operatore, e un guasto che degrada invece di
 restituire 500.
 
 **Deliberatamente non fatto:** nessuna prova meccanica che sorvegli queste regole. Sono criteri di
@@ -11163,11 +11163,11 @@ eliminare sarebbe comparso anche a seduta aperta, due volte. Sono le due trappol
 
 ### La remediation dell'audit di sicurezza, primo lotto
 
-*"Sistema tutto quello che viene indicato nel report."* Il report è `docs/SECURITY-AUDIT-2026-09.md`,
+*"Sistema tutto quello che viene indicato nel report."* Il report è `docs/archivio/2026-09-22-audit-sicurezza.md`,
 tre giorni prima: due critici, quattro alti, tredici medi, dodici bassi, e dieci voci stimate «una
 riga» che tre giorni dopo erano tutte ancora lì. Questo lotto chiude le dieci, più i bassi e i medi
 che non richiedono una modifica di struttura. Quello che resta — il parser FIT in streaming, il
-webhook, l'header `Forwarded`, i tetti atomici — è nel lotto dopo e in `docs/FUTURE_IMPL.md`.
+webhook, l'header `Forwarded`, i tetti atomici — è nel lotto dopo e in `docs/lavoro/DA-FARE.md`.
 
 **La decisione che non era tecnica: A-3, il nome dell'atleta verso OpenAI.** L'informativa promette
 *«non gli mandiamo il tuo nome»*; il prompt lo mandava, nella stessa richiesta di peso, BMI, sesso e
@@ -11230,15 +11230,15 @@ Non si alza la soglia (impegnerebbe l'heap prima dei controlli, che è ciò che 
 `PhotoIntake` evita): lo spool va su tmpfs via `UPLOAD_TMP_DIR`, la directory la crea
 `UploadHygieneConfig` all'avvio perché un tmpfs nasce vuoto, e ImageIO resta in memoria. **Una cosa
 da guardare in produzione**: `/dev/shm` è 64 MB di default e la richiesta massima è 64 MB; è scritto
-in `DEPLOYMENT.md` con il controllo da fare.
+in `OPERAZIONI.md` con il controllo da fare.
 
-**M-10/M-11/B-12, la supply chain che esisteva solo in una frase.** `DEPLOYMENT.md` diceva che la
+**M-10/M-11/B-12, la supply chain che esisteva solo in una frase.** `OPERAZIONI.md` diceva che la
 scansione CVE «deve restare parte della release review»: era stata tolta dalla CI ad agosto e mai
 meccanizzata, e tre pin su quattro erano indietro, il quarto (Logback) mai scritto. Pin aggiornati,
 Dependabot su Maven, Actions e Docker, `permissions: contents: read` e `persist-credentials: false`
 nel workflow, `-C` sulle invocazioni Maven perché un checksum sbagliato fermi la build invece di
 avvisare, `.dockerignore` per il giorno in cui qualcuno scriverà `COPY . .`. La riga di
-`DEPLOYMENT.md` adesso descrive quello che il repository fa. **Deliberatamente non fatto**: le
+`OPERAZIONI.md` adesso descrive quello che il repository fa. **Deliberatamente non fatto**: le
 immagini restano su tag e non su digest — riproducibilità contro patch JVM automatiche, e la seconda
 vale di più finché nessuno guarda i digest; e Trivy non c'è, e lo SPEC ora lo dice.
 
@@ -11274,10 +11274,10 @@ esiste solo eseguendo — e in tutti e tre il progetto aveva già altrove la for
 ### La remediation dell'audit di sicurezza, secondo lotto
 
 Il seguito della sezione qui sopra: quello che non era «una riga», cioè i finding che chiedevano di
-cambiare la forma di qualcosa. Il report è sempre `docs/SECURITY-AUDIT-2026-09.md`, e alla fine di
+cambiare la forma di qualcosa. Il report è sempre `docs/archivio/2026-09-22-audit-sicurezza.md`, e alla fine di
 questo lotto restano aperti soltanto due punti, per motivi che non sono tecnici: la cifratura a
 riposo, che dipende da una dichiarazione del fornitore, e la seconda istanza, che dipende dal
-decidere di averne una. Sono in `docs/FUTURE_IMPL.md`.
+decidere di averne una. Sono in `docs/lavoro/DA-FARE.md`.
 
 **C-2, il tetto che non si poteva raggiungere.** Il parser `.fit` dichiarava «cap sui record letti
 (500.000 sample)» e lo valutava *dopo* che l'SDK Garmin aveva materializzato tutti i record in heap.
@@ -11326,7 +11326,7 @@ tiene **l'ultimo** salto, quello che il proxy di bordo ha aggiunto; `server.forw
 è `none` perché la strategia del framework rifaceva il lavoro con la regola opposta.
 
 Questo presuppone che il bordo aggiunga davvero l'indirizzo in coda, che è vero per Railway e non è
-verificabile da qui: sta come passo di verifica in `DEPLOYMENT.md` §10, con la prova da fare
+verificabile da qui: sta come passo di verifica in `OPERAZIONI.md` §10, con la prova da fare
 sull'istanza deployata. `TheClientIpCannotBeForgedTest` monta la catena di filtri vera e chiede sei
 accessi falsificati: il sesto è un 429. Mockare il resolver avrebbe verificato il mock.
 
@@ -11340,7 +11340,7 @@ perché serve al rifiuto veloce e al messaggio giusto, ma **non è più lui a de
 
 Il lock è in-processo, e questa è una decisione, non una svista: il deploy documentato è a istanza
 singola, come già lo sono i job notturni senza scheduler distribuito. Una seconda istanza vuole la
-riga di quota nel database, ed è scritta in `docs/FUTURE_IMPL.md` accanto all'altra. Il test fa partire
+riga di quota nel database, ed è scritta in `docs/lavoro/DA-FARE.md` accanto all'altra. Il test fa partire
 venti prenotazioni simultanee su un registro simulato e pretende cinque: senza il lock diventa
 rosso, provato togliendolo.
 
@@ -11361,7 +11361,7 @@ passa intatta, perché limitare a zero qualcosa che non fa giri l'avrebbe rotta 
 Sopra ci sta il quinto tetto: **il tetto della piattaforma contato in token**, dalla stessa somma
 sul registro. Nasce spento, e anche quello è una decisione — il numero giusto dipende dai modelli in
 uso e da quanto può essere la bolletta del mese, e un default indovinato qui o non fa niente o
-rifiuta una produzione sana alle tre di notte. `DEPLOYMENT.md` dice come sceglierlo.
+rifiuta una produzione sana alle tre di notte. `OPERAZIONI.md` dice come sceglierlo.
 
 **M-9, quello che si poteva fare senza aggiornare.** CVE-2026-59318: in Spring AI 1.1 il gestore dei
 tool ricade sul resolver globale, quindi una richiesta che non ha dichiarato strumenti può vederseli
@@ -11384,7 +11384,7 @@ rosso se una guardia sparisce — provato togliendone una.
 sarebbe nessun posto dove andare, e quel barattolo sta davanti a BCrypt contro il brute force. Ora è
 `bucket4j_jdk17-core` 8.20.0, stesso `groupId` ufficiale, stessi package, stesso codice chiamante.
 
-**B-11, l'unica cosa che non si chiude scrivendo codice.** `docs/SPEC.md` dichiarava «cifratura at
+**B-11, l'unica cosa che non si chiude scrivendo codice.** `docs/prodotto/SPECIFICA.md` dichiarava «cifratura at
 rest a livello volume» come *unica* contromisura per i dati sanitari a riposo — che nel database
 stanno tutti in chiaro. È una proprietà dell'infrastruttura del fornitore, non deducibile dalla
 repository, e la sua documentazione pubblica non la afferma per volumi e database. Delle due strade
@@ -11430,7 +11430,7 @@ payload e nessuna cache persistente sul dispositivo.
 compilare o provare HealthKit/Health Connect: build Java/native in CI e dispositivi firmati sono
 condizioni per attivare il pilota. Le dipendenze npm sono bloccate; l'override UUID corregge una
 vulnerabilità transitiva del generatore Xcode e una prova verifica il formato usato dal generatore.
-La mappatura dei controlli OWASP Top 10:2025 in `docs/MOBILE.md` indica anche le responsabilità
+La mappatura dei controlli OWASP Top 10:2025 in `docs/prodotto/APP-MOBILE.md` indica anche le responsabilità
 operative e i limiti: non dichiara una certificazione né tempi di risposta misurati.
 
 L'OAuth esterno di Strava ha un cookie jar diverso dalla WebView: il ritorno tramite deep link non
@@ -11594,14 +11594,14 @@ nativo.
 Il branch `feature/capacitor-health-sync` doveva essere portato a «production ready, senza falle di
 sicurezza, pronto per gli store». Il lavoro che c'era sopra era buono. Lo stato del branch no.
 
-**Prima i file rotti, perché erano la cosa più cara.** `docs/DECISIONS.md` non era più testo: 300 KB
+**Prima i file rotti, perché erano la cosa più cara.** `docs/DECISIONI.md` non era più testo: 300 KB
 di dati binari, che decodificati sono il testo originale shiftato di sei bit e troncato a metà — 928
 righe illeggibili al posto di 9391. `application.properties` era una copia vecchia di un mese:
 tornavano i default su `localhost` per `DB_URL`, `DB_USER` e `DB_PASSWORD`, tolti il 17 settembre
 perché fanno partire il profilo sbagliato contro il Postgres del portatile, e sparivano
 `app.ai.insight-cron` e `app.slow-request-ms`, che il codice legge **senza default**: l'applicazione
 partiva solo dove quelle variabili d'ambiente esistono già, cioè su Railway e da nessuna altra parte.
-`DEPLOYMENT.md`, `docs/SPEC.md` e `README.md` avevano perso contenuto nello stesso modo, e la guida
+`OPERAZIONI.md`, `docs/prodotto/SPECIFICA.md` e `README.md` avevano perso contenuto nello stesso modo, e la guida
 di deploy si era ripresa la sezione VPS/compose cancellata a settembre.
 
 Nessuno dei tre è stato «riparato»: sono stati ripresi da `main` e sopra ci sono state rimesse le
@@ -11702,12 +11702,12 @@ buco è il segno che qualcosa è stato rinominato *dopo* essere stato applicato 
 `TwoMigrationsCannotShareANumberTest` legge i nomi dei file e rifiuta entrambe le cose; è una
 scansione del testo, ed è uno dei rari casi in cui è lo strumento giusto, perché il fatto da
 verificare **è** un numero scritto in un nome. Chi avesse girato i vecchi numeri su un database
-locale deve ricostruirlo: `DEPLOYMENT.md` §9bis dice come. La produzione non li ha mai visti.
+locale deve ricostruirlo: `OPERAZIONI.md` §9bis dice come. La produzione non li ha mai visti.
 
 **Quello che resta, e non è codice.** La pubblicazione vuole gli account sviluppatore, un keystore
 che deve esistere e restare (perderlo vuol dire non poter più aggiornare la scheda), le dichiarazioni
 Data Safety di Play e il questionario privacy di Apple — che devono concordare con il manifesto e con
-l'informativa — e la matrice di prove su dispositivi firmati che `docs/MOBILE.md` elenca. Il flag
+l'informativa — e la matrice di prove su dispositivi firmati che `docs/prodotto/APP-MOBILE.md` elenca. Il flag
 `HEALTH_SYNC_ENABLED` resta falso finché quella matrice non è verde: è una manopola sola, e
 accenderla è una decisione, non una conseguenza.
 
@@ -11834,7 +11834,7 @@ distinzione fra una suite che gira e una suite che nessuno legge.
 Correzione non verificata qui, e va detto: su questa macchina non c'è né macOS né `swiftc`, quindi
 il controllo è aver ricontrollato le parentesi a mano e il job iOS della CI. È l'unico caso in cui
 questa sessione ha scritto codice senza vederlo eseguire — il resto del pilota iOS resta comunque
-dietro alle prove su dispositivo firmato che `docs/MOBILE.md` elenca.
+dietro alle prove su dispositivo firmato che `docs/prodotto/APP-MOBILE.md` elenca.
 
 
 ## 2026-09-21 — Una Sync sola, e che parta anche da sé
@@ -12186,7 +12186,7 @@ saprebbe più dire quale delle due sta riportando — è la trappola dello stato
 domande, applicata a un numero.
 
 E non lo legge ancora su iPhone: HealthKit dà campioni da cucire in notti, non un aggregato, ed è un
-lavoro diverso. Scritto in `docs/FUTURE_IMPL.md` invece che lasciato implicito, con la nota che il ponte
+lavoro diverso. Scritto in `docs/lavoro/DA-FARE.md` invece che lasciato implicito, con la nota che il ponte
 dovrebbe dire quali letture sa fare invece di farlo dedurre dai metodi che espone.
 
 **Tre correzioni ai comandi, riferite mentre si costruiva.** Prima: i bottoni **non hanno lo sfondo
@@ -12264,7 +12264,7 @@ quindi ristretto all'attributo di cui si parla e non a tutta la pagina — la tr
 **Non verificato qui, e va detto:** su questa macchina non c'è macOS né `swiftc`. Il lettore del
 sonno iOS lo compila solo il job iOS della CI, ed è la seconda volta che questa metà del pilota viene
 scritta senza vederla eseguire. Il comportamento su un iPhone vero resta dietro alle prove su
-dispositivo firmato elencate in `docs/MOBILE.md`.
+dispositivo firmato elencate in `docs/prodotto/APP-MOBILE.md`.
 
 ## 2026-09-21 — Un vincolo scritto quando le sorgenti erano due, e l'errore che ne usciva
 
@@ -12549,7 +12549,7 @@ sottoinsieme e il permesso salute non è fra quelle: `App.entitlements` chiede
 `com.apple.developer.healthkit`, un profilo gratuito non lo concede, e lo strumento di firma quasi
 certamente lo toglie per riuscire a firmare. L'app dovrebbe installarsi con la carta salute che dice
 «dati non disponibili su questo dispositivo». **Non è un fatto misurato**: nessuno l'ha eseguito. Se
-va diversamente va scritto qui, perché cambierebbe quello che `docs/MOBILE.md` dice al prossimo.
+va diversamente va scritto qui, perché cambierebbe quello che `docs/prodotto/APP-MOBILE.md` dice al prossimo.
 
 **E la strada che non costa niente resta un'altra**, ed è quella giusta per quasi tutto: aggiungere
 il sito alla schermata Home. Il manifest dichiara già `display: standalone` e i tre meta
@@ -13788,7 +13788,7 @@ riga nei due casi e guarda cosa esce.
 ## 2026-09-22 — L'audit, e la regressione che aveva trovato
 
 Chiesto un audit su logiche in conflitto, scadute o ripetute, codice morto e ottimizzabile. Ha
-trovato cinque cose; quattro sono corrette qui, la quinta è in `docs/FUTURE_IMPL.md` §5 con il perché.
+trovato cinque cose; quattro sono corrette qui, la quinta è in `docs/lavoro/DA-FARE.md` §5 con il perché.
 
 ### La regressione: una data passata non si vedeva più da nessuna parte
 
@@ -13846,7 +13846,7 @@ Adesso i due pacchetti hanno lo stesso numero di chiavi.
 ### Cosa resta fuori, e perché
 
 Il codice morto — metodi Java, 35 regole di foglio, 38 righe di markup irraggiungibile — sta in
-`docs/FUTURE_IMPL.md` §5. Non è prudenza: è che questo commit corregge un difetto che l'atleta vede, e
+`docs/lavoro/DA-FARE.md` §5. Non è prudenza: è che questo commit corregge un difetto che l'atleta vede, e
 deve restare piccolo abbastanza da poterlo leggere e da poterlo tornare indietro da solo. Una pulizia
 che tocca una dozzina di file mescolata a una correzione vuol dire che, se qualcosa va storto, non si
 sa quale delle due metà è stata.
@@ -14068,7 +14068,7 @@ prima. Scritto qui perché la prossima persona che fa questo giro le trovi già 
 
 E la migrazione **non** usa `CREATE INDEX CONCURRENTLY`: Flyway esegue ogni migrazione dentro a una
 transazione, e `CONCURRENTLY` non ci può stare. Il prezzo è il lock in scrittura durante la
-costruzione, che su queste tabelle a oggi è millisecondi — e in `DEPLOYMENT.md` c'è scritto quando
+costruzione, che su queste tabelle a oggi è millisecondi — e in `OPERAZIONI.md` c'è scritto quando
 smetterà di esserlo.
 
 ---
@@ -15454,13 +15454,13 @@ sovrapposizione, in tema scuro e in tema chiaro.
 
 **Quello che NON è stato fatto**, ed è la parte grossa della proposta: la stima della durata della
 scheda, il confronto fra stimato ed effettivo e la riapertura di un allenamento chiuso. Stanno in
-`docs/FUTURE_IMPL.md` §7 con le tre cose da decidere prima — la stima è un intervallo e non un
+`docs/lavoro/DA-FARE.md` §7 con le tre cose da decidere prima — la stima è un intervallo e non un
 numero, il margine si impara invece di scriverlo, e lo scarto ha tre cause che vanno separate o il
 recap diventa una pagella.
 
 ---
 
-## 2026-09-22 — `docs/BACKLOG.md` si chiama `docs/FUTURE_IMPL.md`, e ogni risposta finisce con cosa resta
+## 2026-09-22 — `docs/BACKLOG.md` si chiama `docs/lavoro/DA-FARE.md`, e ogni risposta finisce con cosa resta
 
 *«Il file chiamalo future impl, e nella regola MD metti alla fine di ogni prompt il riepilogo delle
 cose da fare; ogni volta che facciamo brainstorming chiedi se vuoi implementare subito o mettere nel
@@ -15744,7 +15744,7 @@ e gira in CI, dove Docker c'è; in questa sessione non c'è e il test si salta. 
 questo commit che non ho visto passare**, ed è scritto qui perché si sappia dove guardare se il
 riquadro un giorno è vuoto.
 
-**Il seguito è in `docs/FUTURE_IMPL.md` §10**: la maschera condivisibile con TEMPO · SERIE ·
+**Il seguito è in `docs/lavoro/DA-FARE.md` §10**: la maschera condivisibile con TEMPO · SERIE ·
 TONNELLAGGIO, con le tre cose da decidere prima — quale colonna cede il posto, cosa fa una seduta a
 corpo libero, e che la foto resta letta e buttata.
 
@@ -16202,7 +16202,7 @@ devono essere per Postgres»* — con il dialetto, i tipi del suo driver, e un `
 
 Dal 22/09 la home non mostrava più tre avvisi: il promemoria del peso nei giorni scelti, «non hai
 ancora scelto nessun obiettivo» e l'invito a programmare la settimana la domenica e il lunedì.
-Trovato dallo scan di produzione (`docs/PRODUCTION-SCAN.md` S-058), non da una segnalazione: sulla
+Trovato dallo scan di produzione (`docs/lavoro/SCAN-PRODUZIONE.md` S-058), non da una segnalazione: sulla
 pagina non si vedeva niente di rotto, solo tre cose che non c'erano più.
 
 La causa è una pulizia dello stesso giorno (`373c280`, «sei attributi calcolati a ogni caricamento e
@@ -16314,9 +16314,9 @@ voce del registro, ma il codice non è stato toccato. Sono tre:
 - il consiglio del mattino sul cibo quasi non parte (**S-085**, nuova): `BoxAdvice.needsRewriting`
   esce con *no* quando l'impronta è cambiata, e l'impronta cambia con la fascia del giorno, quindi il
   giorno girato alle tre non viene mai guardato. Verificato eseguendo la classe vera;
-- gli infortuni non arrivano al coach (**S-059**): `CLAUDE.md`, `SPEC.md`, questo registro e due
+- gli infortuni non arrivano al coach (**S-059**): `CLAUDE.md`, `SPECIFICA.md`, questo registro e due
   javadoc dicevano che `openInjuries` li legge tutti; il metodo non ha chiamanti. Corretti tutti e
-  cinque, con una nota `[v3.17]` in `SPEC.md`;
+  cinque, con una nota `[v3.17]` in `SPECIFICA.md`;
 - i due pattern con lettere passati a `AthleteTimeFormat`, che stampa in inglese (**S-067**).
 
 Il codice morto trovato strada facendo (`WorkoutSessionService.history`, `AthleteResultService.history`,
@@ -16355,7 +16355,7 @@ profilo `prod` è attivo.)
 (metaspace, thread, buffer nativi) possono toccarlo in un picco di foto, e allora è il kernel a
 uccidere il processo, senza un messaggio. Il limite non si paga — Railway fattura l'occupato — ma è
 il tetto della bolletta nel caso peggiore: 3 GB pieni per un mese sono circa 30 $ di RAM, contro gli
-80 $ di 8 GB. È un passo dell'operatore, scritto in `DEPLOYMENT.md`, e fatto lo stesso giorno: 3 GB
+80 $ di 8 GB. È un passo dell'operatore, scritto in `OPERAZIONI.md`, e fatto lo stesso giorno: 3 GB
 e 5 vCPU, e il primo avvio con `-Xmx1536m` è partito in 6,9 secondi.
 
 **Il costo atteso.** A riposo la memoria dovrebbe restare fra 0,3 e 0,5 GB come prima, perché la
@@ -16430,7 +16430,7 @@ domanda, è stato tolto perché non serve più: nessun messaggio deve nominare u
 
 **Cosa non andava.** La pagina Storico → Infortuni scriveva in `athlete_injuries` e nessun prompt la
 leggeva. `HistoryAndRecordsService.openInjuries` esisteva, con un javadoc che diceva «è la domanda
-che serve al coach», e non aveva un solo chiamante; `CLAUDE.md`, `SPEC.md` e questo registro dicevano
+che serve al coach», e non aveva un solo chiamante; `CLAUDE.md`, `SPECIFICA.md` e questo registro dicevano
 che il coach li leggeva tutti (scan di produzione S-059). Un atleta segnava «tendine d'Achille,
 aperto» e il giorno dopo il coach poteva proporgli ripetute in salita. E un coach che non sa
 dell'infortunio può dare solo il consiglio generico — riportato così: *«bisogna affinare al massimo i
@@ -16589,7 +16589,7 @@ appena sistemata.
 indietro, settimana cambiata nel frattempo), `CoachOperationsTest` (la mossa sopra un giorno
 occupato, vista fallire togliendo il controllo), e la pagina resa per intero con il foglio.
 
-**Deliberatamente non fatto.** Le reazioni diverse per gara di `FUTURE_IMPL.md` §3.3 - il lungo di
+**Deliberatamente non fatto.** Le reazioni diverse per gara di `DA-FARE.md` §3.3 - il lungo di
 maratona spezzato, la palestra saltata che in Hyrox toglie corsa - restano là: questo è il motore su
 cui andranno. La palestra il giorno prima delle ripetute costa uguale che sia gambe o spalle. La
 riorganizzazione si chiede solo dalla chat, non ancora con un comando nella pagina della settimana.
@@ -16602,8 +16602,8 @@ più il rifiuto del server, e il rifiuto è la parte verificata.
 mettilo in future impl come memo da fare per Luca»*, e subito dopo *«ovviamente aggiornalo nel caso
 qualcosa cambi»*.
 
-**Cosa c'è.** `docs/FUTURE_IMPL.md` §16: chiudere a lotti tutte le voci aperte di
-`docs/PRODUCTION-SCAN.md`, poi rifare lo scan da capo (giro 2), con le voci che chiedono prima una
+**Cosa c'è.** `docs/lavoro/DA-FARE.md` §16: chiudere a lotti tutte le voci aperte di
+`docs/lavoro/SCAN-PRODUZIONE.md`, poi rifare lo scan da capo (giro 2), con le voci che chiedono prima una
 decisione nominate. Lo stato - quante voci aperte per gravità, e quali critiche e alte - sta fra due
 marcatori e **non si scrive a mano**: `TheScanMemoIsCurrentTest` lo ricalcola dal registro e va
 rossa quando il memo non torna, stampando le righe giuste. Vista fallire con un numero sbagliato.
@@ -16739,7 +16739,7 @@ il cerchio è la causa trovata e dimostrata, non una letta nel log.
 - **L'avviso in home guarda il calendario**, cioè una seduta di palestra con la scheda attaccata. Una
   scheda eseguita senza essere in calendario riceve il riquadro a inizio seduta e non l'avviso prima.
 - **La correzione «non carica le gambe» esiste solo dentro la seduta.** Correggere la lettura dalla
-  pagina della scheda, o vederla, è un pezzo in più, scritto in `docs/FUTURE_IMPL.md`.
+  pagina della scheda, o vederla, è un pezzo in più, scritto in `docs/lavoro/DA-FARE.md`.
 - **La scheda scritta da Hybrx non porta la lettura con sé**: la si legge dopo il salvataggio come
   ogni altra. Chiedere al modello il carico mentre scrive la scheda risparmierebbe una chiamata, e
   non vale un secondo formato di risposta da tenere in passo.
@@ -16750,7 +16750,7 @@ Chiesto così: *«priorità zero, finire e risolvere i problemi segnalati nel re
 punti critici; se ti rendi conto che con le ultime modifiche è cambiato, aggiorna la fix di
 conseguenza; quando hai finito fai un'altra passata»*. Ogni voce è riletta sul codice di oggi prima
 di toccarla, perché alcune erano cambiate dopo lo scan. Qui c'è il perché di ogni scelta; lo stato
-di ogni voce è in `docs/PRODUCTION-SCAN.md`.
+di ogni voce è in `docs/lavoro/SCAN-PRODUZIONE.md`.
 
 **S-037 (critico) — la home in 500 dopo un cambio di bersagli a metà settimana.** Ancora vero sul
 codice di oggi. `findForWeek` ora prende il livello dalla disciplina di adesso con un `LEFT JOIN`
@@ -16765,7 +16765,7 @@ colonne mancanti; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL i
 traffico. Pubblico, quindi dice solo «ok» o «unavailable» e ricorda la risposta per un secondo:
 chiamato in un ciclo arriva al database al più una volta al secondo. Il resto è un'impostazione del
 servizio (percorso, timeout di 300 s per le migrazioni lunghe, 45 s di drenaggio) scritta in
-`DEPLOYMENT.md` §6.4 e non in un `railway.json`: Railway ha deprecato quel file, il suo sostituto
+`OPERAZIONI.md` §6.4 e non in un `railway.json`: Railway ha deprecato quel file, il suo sostituto
 descrive tutto il progetto, e questa sessione su Railway legge e basta. **Deliberatamente non
 fatto**: spostare Actuator sulla porta pubblica.
 
@@ -17087,7 +17087,7 @@ Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` 
   banco, un file creato per sbaglio da un comando, un `.pyc`); il `.gitignore` ignora `.env.*`
   tranne l'esempio, e `__pycache__/`.
 - **S-036.** Ogni variabile letta da `application.properties` è in `.env.example` e in
-  `DEPLOYMENT.md`, e `EveryVariableIsDocumentedTest` tiene i tre file allineati, anche nel verso
+  `OPERAZIONI.md`, e `EveryVariableIsDocumentedTest` tiene i tre file allineati, anche nel verso
   opposto (una riga di esempio che nessuno legge). Corretta la stima dei costi che diceva «due
   repliche»: è una, e deve restare una finché i limiti per atleta vivono in memoria.
 - **S-031.** Da Android 12 il trasferimento da telefono a telefono ignora `allowBackup` e copiava i
@@ -17101,7 +17101,7 @@ Viste fallire togliendo ciascuna correzione, tranne S-045: la prova è un `*IT` 
 - **S-010, non fatto: preparato.** Aggiornare TimescaleDB in produzione cambia i file sul volume del
   database, e il passo che lo completa (`ALTER EXTENSION timescaledb UPDATE` come prima istruzione)
   richiede un accesso diretto al database che questa sessione non ha. La procedura, con il backup e
-  il ripristino provato prima, è in `DEPLOYMENT.md` §6.1. Per strada: la base delle IT diceva di
+  il ripristino provato prima, è in `OPERAZIONI.md` §6.1. Per strada: la base delle IT diceva di
   girare sulla «stessa immagine della produzione», ed è falso - stessa versione di PostgreSQL,
   TimescaleDB più nuovo.
 
@@ -17223,7 +17223,7 @@ Se il modello sbaglia comunque, la frase finisce in una prova a mano in `AI-RING
 > **[23/09, sera]** Questo *non fatto* era sbagliato: la stessa sera la chat ha scritto una dieta di
 > sette giorni. Il filtro c'è adesso, stretto sulla *forma* della dieta e non sulla parola - vedi (11).
 
-Il comportamento del modello, tutto insieme e in italiano, è in `docs/MODEL-BEHAVIOUR.md`.
+Il comportamento del modello, tutto insieme e in italiano, è in `docs/prodotto/MODELLO.md`.
 
 **S-020, l'ultimo pezzo: le immagini di base per impronta (23/09).** Le due immagini del `Dockerfile`
 (Maven per la costruzione, il JRE per l'esecuzione) erano fissate per etichetta, e un'etichetta si può
@@ -17330,4 +17330,51 @@ cancellare dal testo solo il nome: «prendi [farmaco] per 7 giorni» resta un co
 
 Nello stesso giro, una regola in `CLAUDE.md`: **SOLID con buon senso**, e prima di una classe nuova
 si cerca quella che c'è (*«segui i principi solid, mettilo come regola»*, *«ma non estremizzare»*).
+
+## 2026-09-24 — L'architettura dei documenti
+
+Detto così: *«attualmente abbiamo molte info sparse tra i vari file md»*, poi *«dobbiamo definire
+un'architettura per questi file: dove va cosa, e quando devono essere aggiornati»*, *«mi va bene anche
+rinominarli»*, *«mi interessa creare un flusso di lavoro standard»*, e *«procedi»*.
+
+**Cosa non andava.** Venti file markdown, circa 28.000 righe, e tre difetti:
+- **la stessa cosa in tre posti**: la sicurezza in due audit e nello scan, il comportamento del modello
+  in `MODELLO.md`, nel perimetro della chat e in `CLAUDE.md`, le cose da fare in `DA-FARE.md`, nella
+  tabella prima del lancio di `OPERAZIONI.md` e nello scan;
+- **documenti che dicevano il falso** senza che niente lo segnalasse: l'analisi della crescita del
+  database (13/09) diceva che i `.FIT` non si cancellano mai, e dal 23/09 si cancellano; la strategia
+  di sincronizzazione (13/09) diceva di partire da Strava, che è deciso di togliere;
+- **un `CLAUDE.md` da 962 righe**, che Claude Code carica per intero a ogni sessione: la trappola di
+  Thymeleaf pesava quanto la regola sui segreti anche mentre si scriveva una migrazione.
+
+**Cosa fa adesso** (primo passo di quattro):
+- **quattro tipi di documento**: *regole* (i `CLAUDE.md`), *vivi* (dicono com'è oggi, si aggiornano
+  nello stesso commit del codice), *registri* (questo file, `DA-FARE.md`, `SCAN-PRODUZIONE.md`: si
+  aggiunge, non si riscrive), *archivio* (fotografie datate, mai aggiornate);
+- **nomi italiani** e **cartelle per tipo**: `docs/prodotto/`, `docs/lavoro/`, `docs/archivio/`;
+  `DEPLOYMENT.md` è diventato `OPERAZIONI.md`, `FUTURE_IMPL.md` è `DA-FARE.md`, lo scan è
+  `SCAN-PRODUZIONE.md`, e questo file è `DECISIONI.md`. Restano i nomi che Claude Code e GitHub
+  cercano (`CLAUDE.md`, `README.md`). Tutto con `git mv`, così ogni file tiene la sua storia;
+- **l'archivio ha la data nel nome** e in cima una riga che dice di che giorno è la fotografia e dove
+  sta lo stato vero; per i due documenti che dicevano il falso, la riga dice anche cosa è falso;
+- **un indice**, `docs/README.md`, con tipo e momento di aggiornamento di ogni file;
+- i riferimenti aggiornati ovunque (195, in codice, prove, configurazione e documenti), tranne due
+  posti, apposta: la migrazione V95, perché una migrazione applicata è immutabile, commenti compresi,
+  e l'archivio, perché una fotografia non si ritocca. In passando, un link della specifica che
+  puntava a `auth/SecurityConfig.java` (la classe sta in `config/`) da prima della riorganizzazione.
+
+**Le prove.** `TheDocsHaveAnIndexTest`: ogni documento di `docs/` è nell'indice, ogni link
+dell'indice porta a un file, e nessun file vivo nomina un `.md` che non esiste più (la forma in cui un
+file rinominato lascia indietro un riferimento). `AnArchivedDocSaysSoTest`: la data nel nome, la
+stessa data nella riga in cima, e dove sta lo stato vero. Viste fallire tutte e quattro: una riga tolta
+dall'indice, un link rotto, «DEPLOYMENT.md» in un commento Java, la riga in cima tolta a un archivio.
+
+**In questo file si continua a scrivere** - domandato a metà lavoro, *«quindi nel decision non si
+scrive più? È solo storico?»*. No: è un registro. Si aggiunge una sezione datata a ogni decisione;
+le sezioni vecchie non si riscrivono, si correggono con una nota datata. Solo storico è l'archivio.
+
+*Non fatto, deciso:* spezzare questo file in un file al mese (lo nominano commenti e prove; un
+sommario in cima dà la stessa navigazione), tradurre in italiano le sezioni vecchie (è riscrivere, e
+una riscrittura perde pezzi), un wiki fuori dal repository (si aggiornerebbe fuori dal commit, cioè
+non si aggiornerebbe).
 

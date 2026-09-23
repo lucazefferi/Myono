@@ -6,7 +6,7 @@ aspetta una conferma, o perché è stato rimandato a ragion veduta.
 Non è una lista di idee. Qui ci finisce solo quello che qualcuno ha deciso che va fatto, con scritto
 **perché** e **cosa succede se non si fa**. Una voce senza quelle due cose è un'idea, e va altrove.
 
-Quando una voce viene fatta, si toglie da qui e la ragione finisce in `docs/DECISIONS.md`.
+Quando una voce viene fatta, si toglie da qui e la ragione finisce in `docs/DECISIONI.md`.
 
 ---
 
@@ -76,7 +76,7 @@ finché non lo si cerca nei log.
 
 ## 3. Il generatore orientato all'obiettivo — le tappe dopo la prima
 
-**Stato:** tappa 1 fatta il 14/09 (vedi `docs/DECISIONS.md`, voce 33). Le quattro sotto sono
+**Stato:** tappa 1 fatta il 14/09 (vedi `docs/DECISIONI.md`, voce 33). Le quattro sotto sono
 approvate come direzione e **non avviate**. Sono in ordine di dipendenza, non di importanza: la 3.1
 è il collo di bottiglia di tutte le altre.
 
@@ -102,7 +102,7 @@ resta in piedi accanto al nuovo.
 
 ### 3.2 ~~L'onboarding invertito, e il generatore che scrive le settimane~~ — fatto il 14/09
 
-Il modulo, il generatore e il feedback ci sono (voce 34 di `docs/DECISIONS.md`), e dal 14/09 il
+Il modulo, il generatore e il feedback ci sono (voce 34 di `docs/DECISIONI.md`), e dal 14/09 il
 programma **atterra sull'agenda**: il comando in fondo alla settimana scrive le dodici settimane in
 `planned_sessions`, marcate con l'id del blocco così che ripremerlo sostituisca invece di aggiungere
 (voce 39, migrazione `V84`).
@@ -170,8 +170,8 @@ stazione).
 
 ## 4. Quello che resta dell'audit di sicurezza di settembre 2026
 
-Il report è `docs/SECURITY-AUDIT-2026-09.md`; tutto il resto è stato chiuso in due lotti il
-2026-09-20, con il dettaglio in `docs/DECISIONS.md`. Queste due voci non sono state chiuse perché
+Il report è `docs/archivio/2026-09-22-audit-sicurezza.md`; tutto il resto è stato chiuso in due lotti il
+2026-09-20, con il dettaglio in `docs/DECISIONI.md`. Queste due voci non sono state chiuse perché
 nessuna delle due si chiude scrivendo codice.
 
 ### 4.1 La dichiarazione scritta sulla cifratura a riposo (B-11)
@@ -185,7 +185,7 @@ era *«cifratura at rest a livello volume»*, che è una proprietà dell'infrast
 dei registry privati, non per volumi e database.
 
 **Cosa fare.** Chiedere a Railway la dichiarazione scritta (supporto o DPA), citarla accanto alla
-riga A02 di `docs/SPEC.md` §7.14 con data e fonte, e rimettere la riga com'era. Se la risposta è che
+riga A02 di `docs/prodotto/SPECIFICA.md` §7.14 con data e fonte, e rimettere la riga com'era. Se la risposta è che
 non c'è, la riga resta com'è adesso e la decisione da prendere è se cifrare in colonna i campi
 sanitari — che è lavoro vero, non una riga.
 
@@ -200,7 +200,7 @@ una risposta cara.
 **Perché.** I tetti dell'AI contano e scrivono sotto un lock **dentro un processo**. Con due istanze
 ognuna concede l'intera quota giornaliera, e il tetto della piattaforma — quello che limita la
 bolletta — diventa il doppio di quello che dice. È lo stesso vincolo dei job notturni, che non hanno
-uno scheduler distribuito, ed è per questo che `DEPLOYMENT.md` dice che l'istanza singola è il
+uno scheduler distribuito, ed è per questo che `OPERAZIONI.md` dice che l'istanza singola è il
 default sicuro.
 
 **Cosa sarebbe.** Una riga per atleta e giorno con il contatore, aggiornata con un
@@ -224,7 +224,7 @@ non si scrive qui: gli account sviluppatore Apple e Google, un keystore Android 
 e restare** — perderlo significa non poter più aggiornare la scheda dello store, mai —, la
 dichiarazione Data Safety di Play e il questionario privacy di Apple, che devono concordare parola
 per parola con `PrivacyInfo.xcprivacy` e con l'informativa, e la matrice di prove su dispositivi
-firmati elencata in `docs/MOBILE.md`.
+firmati elencata in `docs/prodotto/APP-MOBILE.md`.
 
 **Cosa fare.** Nell'ordine: generare il keystore e metterlo dove stanno gli altri segreti del
 deploy; fare una release firmata e leggerne l'impronta SHA-256; metterla in
@@ -247,7 +247,7 @@ quindi dove Docker non c'è si salta — e si salta in silenzio, che è la parte
 verde su una macchina senza Docker non dice niente su quelle righe.
 
 **Cosa fare.** Far girare `mvn verify` con Docker prima di ogni attivazione del flag, e dirlo nella
-lista di controllo di `docs/MOBILE.md` invece di fidarsi del verde locale.
+lista di controllo di `docs/prodotto/APP-MOBILE.md` invece di fidarsi del verde locale.
 
 **Se non si fa.** Il giorno che una di quelle proprietà si rompe, a trovarlo è un atleta.
 
@@ -261,7 +261,7 @@ lista di controllo di `docs/MOBILE.md` invece di fidarsi del verde locale.
 di un commit: metodi, regole e markup tolti, suite verde su build pulito. Quello che segue resta
 scritto perché è il resoconto di cosa c'era e di cosa ha insegnato toglierlo — in particolare le
 **quattro prove che erano rosse dopo**, che sono la parte che non si poteva prevedere leggendo.
-Vedi `docs/DECISIONS.md`, voce del 22/09.
+Vedi `docs/DECISIONI.md`, voce del 22/09.
 
 L'audit di quella notte ha trovato cinque cose. Quattro sono state corrette nello stesso giro — la
 regressione sulle date passate, sei attributi di modello calcolati e letti da nessuno, una frase di
@@ -365,7 +365,7 @@ Tre regole che vengono da difetti veri di questo progetto:
   pezzi — il 22/09 la correzione dell'audit e la rimozione del codice morto sono state divise
   apposta, perché la prima doveva restare piccola abbastanza da rileggerla.
 - **Ogni sessione chiude cancellando la propria riga da qui** e scrivendo la ragione in
-  `docs/DECISIONS.md`. Una sessione che non lo fa obbliga la prossima a ricostruire da sola dove
+  `docs/DECISIONI.md`. Una sessione che non lo fa obbliga la prossima a ricostruire da sola dove
   si era arrivati, ed è il modo più caro di cominciare.
 
 E la regola che vale più di tutte le altre messe insieme: **si verifica nel modo in cui il guasto
@@ -495,7 +495,7 @@ numero — che è l'unico difetto di questa lista capace di lasciare il deploy m
 ## 7. La seduta cronometrata: stima, confronto, riapertura
 
 **Stato:** proposto il 22/09 in chat. **Il timer del recupero è fatto** (stessa giornata, vedi
-`docs/DECISIONS.md`); il resto è qui.
+`docs/DECISIONI.md`); il resto è qui.
 
 **Perché.** *«Stima del tempo della scheda sommando tempo per i vari esercizi, recupero + x margine.
 Utile per capire se tempo stimato e tempo effettivo sono simili: se c'è troppo scarto significa che
@@ -628,8 +628,8 @@ ricavarlo scorrendo le proprie serie sulla pagina.
 ## 10. La maschera condivisibile con il tonnellaggio
 
 **Stato:** in gran parte fatto il 22/09. La cartolina mostra il tonnellaggio, e ha il carattere a
-pennello, il marchio a pennello e i tre inchiostri del riferimento (vedi `docs/DECISIONS.md` e
-`docs/maschere/`). Quello che resta sono i dettagli del riferimento non ancora riprodotti: il «kg»
+pennello, il marchio a pennello e i tre inchiostri del riferimento (vedi `docs/DECISIONI.md` e
+`docs/prodotto/maschere/`). Quello che resta sono i dettagli del riferimento non ancora riprodotti: il «kg»
 più piccolo delle cifre e i filetti verticali fra le colonne.
 
 **Perché.** Il tonnellaggio adesso c'è ed è misurato (ripetizioni × carico sulle serie spuntate):
@@ -781,7 +781,7 @@ parlano.
 endpoint pubblico che scrive (`/webhooks/strava`), un poller, un client con una quota condivisa fra
 tutti gli atleti, il cifrario dei token e quattro segreti in produzione. Lo scan di produzione del
 23/09 ci ha trovato due difetti che si chiudono solo togliendolo o riscrivendolo:
-`docs/PRODUCTION-SCAN.md` S-012 (il processo si spegne da fuori, senza account) e S-013 (eventi
+`docs/lavoro/SCAN-PRODUZIONE.md` S-012 (il processo si spegne da fuori, senza account) e S-013 (eventi
 falsificati). Voce di lavoro: S-021.
 
 **Da decidere prima.**
@@ -791,7 +791,7 @@ falsificati). Voce di lavoro: S-021.
 - **La revoca presso Strava**: i token vanno revocati prima di essere cancellati, e la
   sottoscrizione al webhook va cancellata, o Strava continuerà a chiamare un indirizzo che non
   esiste più.
-- **Le informative** (privacy, `README.md`, `DEPLOYMENT.md`) che nominano Strava, e le variabili
+- **Le informative** (privacy, `README.md`, `OPERAZIONI.md`) che nominano Strava, e le variabili
   `STRAVA_*` su Railway.
 - **La migrazione** che toglie le tabelle dei collegamenti, con il perché scritto dentro.
 
@@ -805,7 +805,7 @@ qualcosa cambi»*.
 
 **Cosa.** Due passi, in quest'ordine:
 
-1. **Correggere tutte le voci ancora aperte di `docs/PRODUCTION-SCAN.md`**, a lotti, come quelle già
+1. **Correggere tutte le voci ancora aperte di `docs/lavoro/SCAN-PRODUZIONE.md`**, a lotti, come quelle già
    chiuse: un lotto approvato, una prova vista fallire prima, la documentazione nello stesso commit,
    un commit per lotto. Prima la critica, poi le alte, poi il resto. Alcune chiedono una decisione
    prima del codice e non solo il codice: S-002 (la CI rossa e Railway che pubblica lo stesso), S-007
@@ -834,7 +834,7 @@ che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 dell
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -861,7 +861,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 |---|---|---|---|
 | **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | le voci medie nell'ordine scelto da Luca; S-006 con una settimana di dati dopo il 24/09 | da fare |
+| **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/lavoro/SCAN-PRODUZIONE.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | le voci medie nell'ordine scelto da Luca; S-006 con una settimana di dati dopo il 24/09 | da fare |
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 | **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |

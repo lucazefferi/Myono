@@ -26,7 +26,7 @@ import app.hybrx.repository.StravaEventQueue;
  * Four every ten seconds is up to twenty-four events a minute - three hundred and sixty in fifteen,
  * well over that ceiling. So it is not the batch size that keeps a sustained burst under Strava's
  * limit: past about four minutes of a full queue Strava answers 429, and the growing wait below is
- * what absorbs it. (Strava is to be removed: {@code docs/FUTURE_IMPL.md} §15.)
+ * what absorbs it. (Strava is to be removed: {@code docs/lavoro/DA-FARE.md} §15.)
  *
  * <p>Failures wait longer each time: a minute, then four, then nine. Whatever is failing — a token
  * to refresh, Strava returning 429, our own database — is not helped by asking again immediately,

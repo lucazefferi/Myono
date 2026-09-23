@@ -428,7 +428,7 @@ public class StravaSyncService {
      * <p>Strava reports {@code "distance": 0.0} for a gym session, which is not a distance of zero
      * kilometres, it is the absence of one. Stored as 0 it showed on the dashboard as "0,00 km"
      * next to every set of weights, and it would drag any average that ever counts these rows.
-     * That is the rule the project already set for the FIT importer, recorded in DECISIONS.md:
+     * That is the rule the project already set for the FIT importer, recorded in DECISIONI.md:
      * missing metrics are NULL, never 0.
      */
     private Double positiveDouble(JsonNode json, String field) {
