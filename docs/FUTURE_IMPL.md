@@ -861,7 +861,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 |---|---|---|---|
 | **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
-| **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | decisioni su S-002, S-005/S-008, S-007, S-021 | da fare |
+| **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | le voci medie nell'ordine scelto da Luca; S-006 con una settimana di dati dopo il 24/09 | da fare |
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 | **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |
