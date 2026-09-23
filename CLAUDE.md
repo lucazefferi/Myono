@@ -503,6 +503,10 @@ l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **rifer
 tolti. E il complementare vale per il foglio di stile: una classe che non compare in nessun template
 puo' essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
 `'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il **prefisso**.
+E un **attributo di modello** non si legge solo nei template: `gatherBanners` prende tre valori dal
+modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` li ha tolti, e tre
+avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in
+`src/main/java` (`TheHomeBannersAreLitTest`).
 
 **Una prova puo' tenere in vita cio' che dovrebbe seppellire.** `AFieldLooksLikeAFieldTest` chiedeva
 che tre campi si vedessero come campi, e il primo era una regola per un elemento che non esisteva

@@ -201,6 +201,13 @@ public class DashboardController {
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
         trace.mark("summary");
+        // A selected local weekday produces one top-level reminder until the weight row itself was
+        // updated today. It is derived on every render, so there is no stale dismissed flag.
+        //
+        // Letto da gatherBanners, in Java, e non da un template: il 22/09 una pulizia che cercava gli
+        // attributi solo nei template l'ha dato per morto e l'ha tolto, e il promemoria e' sparito
+        // dalla home senza che niente andasse rosso. TheHomeBannersAreLitTest esegue il controller.
+        model.addAttribute("weightReminderDue", weights.reminderDue(user.id()));
 
         // Five subjective signals for the athlete's current waking day. A flashed form wins after
         // invalid input, otherwise today's existing answers prefill the editor. The separate model
@@ -327,6 +334,11 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList());
         trace.mark("planned");
+        // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
+        // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
+        // The service decides; gatherBanners draws what it is given.
+        model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
+
         model.addAttribute("lastSession", last);
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
         // twice - the card drew the newest workout of all, then the newest workout in each sport,
@@ -438,6 +450,11 @@ public class DashboardController {
                 .map(AthleteGoal::category)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
         boolean nothingChosenYet = chosen.isEmpty();
+        // Said on the page as well as acted on. It decides which cards are drawn - everything, because
+        // they have not chosen - and it is the one answer the coach cannot work around, so the page
+        // says so rather than quietly showing a busier dashboard than the athlete will ever want.
+        model.addAttribute("nothingChosenYet", nothingChosenYet);
+
         // Everything the schedules card reads, and only on the day it is drawn. These four are read
         // by that card and by nothing else on this page, so on the five days a week it is not a gym
         // day they were four queries for markup nobody renders.

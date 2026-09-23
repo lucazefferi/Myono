@@ -959,7 +959,7 @@ raggruppano.
 - **Sforzo**: piccolo/medio.
 
 ### S-058 — Tre avvisi della home spenti per errore il 22/09
-**MEDIO · VERIFICATO (codice e commit) · APERTO — da decidere**
+**MEDIO · VERIFICATO (codice e commit) · CORRETTO (lotto S-058, 2026-09-23: «rimettili»)**
 
 - **Dove**: `DashboardController.gatherBanners` (`:528-547`) legge dal modello `weightReminderDue`,
   `nothingChosenYet` e `weekWrapUp`, e nessuno li imposta più: `373c280` (2026-09-22) li ha tolti
@@ -970,9 +970,10 @@ raggruppano.
   il bundle, `WeightReminderFlowTest` chiama il metodo a mano.
 - **È la regola di `CLAUDE.md`** («per dire che un metodo Java è morto servono tre ricerche») vista
   dal lato degli attributi di modello: un attributo si legge anche con `getAttribute`.
-- **Correzione proposta**: da decidere. O si rimettono i tre `addAttribute` (due letture al
-  database per apertura, il motivo per cui erano stati tolti), o si tolgono le tre funzioni con le
-  loro prove e chiavi. In tutti e due i casi, una prova che rende la home e cerca il banner.
+- **Correzione fatta**: rimessi i tre `addAttribute`, accettando le due letture per apertura.
+  `TheHomeBannersAreLitTest` esegue il controller e guarda `setupBanners`; vista fallire prima della
+  correzione (3 casi su 4). In `CLAUDE.md` la regola delle tre ricerche ora nomina anche gli attributi
+  di modello.
 - **Sforzo**: piccolo.
 
 ### S-059 — Gli infortuni che l'atleta registra non arrivano al coach, e la documentazione dice il contrario

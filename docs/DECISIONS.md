@@ -16189,3 +16189,26 @@ gira ovunque — rifiuta `getObject(..., Double.class)` in ogni repository.
 E una regola in `CLAUDE.md`, chiesta così: *«aggiungi la regola che è un db Postgres, quindi le query
 devono essere per Postgres»* — con il dialetto, i tipi del suo driver, e un `*IT` per ogni SQL nuovo.
 
+
+## 2026-09-23 — I tre avvisi della home tornano
+
+Dal 22/09 la home non mostrava più tre avvisi: il promemoria del peso nei giorni scelti, «non hai
+ancora scelto nessun obiettivo» e l'invito a programmare la settimana la domenica e il lunedì.
+Trovato dallo scan di produzione (`docs/PRODUCTION-SCAN.md` S-058), non da una segnalazione: sulla
+pagina non si vedeva niente di rotto, solo tre cose che non c'erano più.
+
+La causa è una pulizia dello stesso giorno (`373c280`, «sei attributi calcolati a ogni caricamento e
+letti da nessuno»). Cercava gli attributi di modello nei template, e questi tre li leggeva il Java:
+`DashboardController.gatherBanners` li prende dal modello con `getAttribute` e li mette nella pila
+degli avvisi che disegna il layout. Tolti gli `addAttribute`, `gatherBanners` trovava tre `null` e
+non accendeva niente, senza errori. Nessuna prova è andata rossa, perché quelle che c'erano non
+eseguivano il controller: `WeekWrapUpTest` legge il sorgente e il pacchetto dei messaggi,
+`WeightReminderFlowTest` chiama il servizio a mano, e il servizio era sano.
+
+Rimessi tutti e tre, con i commenti che avevano. Il costo che quella pulizia voleva risparmiare
+resta, e si accetta: qualche lettura per chiave a ogni apertura della home (il peso di oggi; le
+sedute della settimana da programmare, e queste solo la domenica e il lunedì). `TheHomeBannersAreLitTest` esegue il controller vero con i servizi
+finti e guarda cosa arriva in `setupBanners`; vista fallire sul codice di prima, tre casi su quattro.
+
+In `CLAUDE.md`, alla regola delle tre ricerche per dire che una cosa è morta: un attributo di
+modello si legge anche dal Java.
