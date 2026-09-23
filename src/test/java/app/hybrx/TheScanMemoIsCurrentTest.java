@@ -62,7 +62,10 @@ class TheScanMemoIsCurrentTest {
         String expected = "**Aperte: " + total + "** — CRITICO " + open.get("CRITICO")
                 + " · ALTO " + open.get("ALTO") + " · MEDIO " + open.get("MEDIO")
                 + " · BASSO " + open.get("BASSO") + " · altre " + open.get("altre") + "\n"
-                + "**Critiche e alte ancora aperte:** " + String.join(", ", urgent);
+                // «nessuna» quando sono chiuse tutte: una riga che finisce con i due punti e niente
+                // dopo si legge come un elenco perso, non come un traguardo.
+                + "**Critiche e alte ancora aperte:** "
+                + (urgent.isEmpty() ? "nessuna" : String.join(", ", urgent));
 
         String memo = Files.readString(MEMO, StandardCharsets.UTF_8);
         int start = memo.indexOf("<!-- scan-memo:start -->");

@@ -821,7 +821,7 @@ due righe nello stesso commit.
 
 <!-- scan-memo:start -->
 **Aperte: 12** — CRITICO 0 · ALTO 0 · MEDIO 9 · BASSO 2 · altre 1
-**Critiche e alte ancora aperte:** 
+**Critiche e alte ancora aperte:** nessuna
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
