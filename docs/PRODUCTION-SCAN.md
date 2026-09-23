@@ -18,10 +18,11 @@ profondità.
 
 ## Stato
 
-**Giro 1 in corso.** Verificate e scritte: Railway, CI, configurazione, iniezioni e log,
-superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi, codice
-morto, e i bug visti nei log di produzione (S-001…S-059). Ancora da riverificare e scrivere: bug
-funzionali nel codice recente, logiche di business. Poi il confronto con i vecchi audit, e il giro 2.
+**Giro 1: tutte le aree scritte** (S-001…S-084). Verificate: Railway, CI, configurazione, iniezioni
+e log, superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi,
+codice morto, bug visti nei log di produzione, bug funzionali nel codice recente, logiche di
+business, coerenza dei commenti. Corrette su richiesta: S-058 (`c8e6abf`), S-060 (`ca2d456`); in
+corso S-084 (i commenti). Restano il confronto con i vecchi audit e il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -1021,6 +1022,190 @@ raggruppano.
 - **Fuori da questo giro**: i campi `type="number"` (il browser ignora il loro `maxlength`, il server
   li lega a tipi numerici con `@Min`/`@Max`) e gli altri controlli speculari (obbligatorietà,
   formato).
+
+### S-061 — Il filtro della chat rifiuta domande da allenatore: «Mi fa male il ginocchio», «Come faccio a dimagrire?»
+**ALTO · VERIFICATO (rieseguito qui sulla classe vera) · APERTO — da decidere**
+
+- **Dove**: `CoachTopicPolicy.allows` (`:160-169`), applicato da `ChatService.java:315` prima del
+  modello. È una lista di parole ammesse, e passa solo ciò che ne contiene una; l'eccezione vale per
+  la risposta a una domanda del coach, non per il primo messaggio.
+- **Visto qui**: rifiutate «Mi fa male il ginocchio», «Ho mal di schiena», «Sono stanco, cosa
+  faccio?», «Come faccio a dimagrire?», «Voglio perdere 3 chili», «Quanto devo mangiare stasera?»,
+  «Ho dormito male stanotte», «E domani cosa faccio?». Passano «Che allenamento faccio oggi?» e
+  «Quanti km devo correre domenica?». Sul banco del subagente sono passate 5 domande realistiche su 20.
+- **Impatto**: il coach risponde «non sono un motore di ricerca» proprio alle domande più frequenti,
+  e su dolore e infortuni, dove un consiglio (vedere un medico, cosa evitare) conta di più.
+- **Correzione proposta**: da decidere. Nel codice tenere solo i divieti espliciti (la lista nera) e
+  lasciare il perimetro al prompt di `SecureCoachPrompt`; oppure allargare molto il vocabolario e
+  tenere conto della conversazione. In tutti e due i casi un corpus di domande vere come prova.
+- **Sforzo**: medio.
+
+### S-062 — Nelle settimane dopo la fine del mese spostare una seduta è rifiutato, con un messaggio falso
+**ALTO · VERIFICATO (E2E del subagente; codice riletto) · APERTO**
+
+- **Dove**: `PlannedSessionService.moveTo` (`:942-946`) rifiuta i giorni dopo
+  `lastDayOnTheCalendar(today)` (`:701`), cioè la domenica dopo la fine del mese corrente. Da
+  `812f7ba` l'agenda si sfoglia fino a 12 settimane e più, con trascinamento e «Salva» in ognuna.
+- **Scenario**: il 23/09, su `/planned?settimana=3`, si trascina una seduta e si salva: «Puoi
+  spostare una seduta solo nei sette giorni mostrati», il giorno era fra quelli mostrati, niente
+  cambia. A fine mese succede già dalla settimana dopo.
+- **Correzione proposta**: la stessa finestra che la pagina disegna; un messaggio vero.
+- **Sforzo**: piccolo.
+
+### S-063 — Ogni azione sull'agenda riporta alla settimana corrente
+**MEDIO · VERIFICATO dal subagente (E2E), non riletto qui · APERTO**
+
+- `PlannedSessionController` (`answer()` `:605`, `move` `:489`, `moveMany` `:516-520`): i moduli non
+  portano `settimana`/`mese`, e dopo eliminare, saltare o spostare si atterra su «questa settimana»
+  con lo scroll di prima: sembra che il gesto non sia servito. Correzione: i due parametri nei moduli
+  e nel redirect, validati.
+
+### S-064 — Il calendario del mese non mostra le gare oltre [-60, +180] giorni
+**MEDIO · VERIFICATO (codice riletto; E2E del subagente) · APERTO**
+
+- `PlannedSessionController:97` usa `events.forTheDashboard()`, la finestra della home, per un mese
+  che si sfoglia di ±12. È la trappola di `CLAUDE.md` «una query della home non risponde alla domanda
+  di uno storico». Correzione: le date segnate dell'intervallo della griglia.
+
+### S-065 — Salute: un allenamento con una distanza minima fa fallire tutto il lotto, a ogni sincronizzazione
+**MEDIO (solo con `HEALTH_SYNC_ENABLED=true`) · VERIFICATO (E2E del subagente; colonna riletta) · APERTO**
+
+- `HealthWorkoutService.normalize:141` calcola il passo `durata / km` senza limite, e
+  `avg_pace_s_km` è `NUMERIC(6,1)`: uno yoga di 30 minuti con 10 m dà *numeric field overflow* → 500,
+  e il resto del lotto non si salva. Il telefono rimanda la stessa finestra, quindi la
+  sincronizzazione resta bloccata. Correzione: passo nullo sopra un tetto, dislivello nel suo
+  intervallo.
+
+### S-066 — La carta palestra perde il quarto riquadro quando il voto non arriva
+**BASSO · VERIFICATO dal subagente (E2E) · APERTO**
+
+- `WorkoutEffectivenessController:39-49` e `fragments/effectiveness.html:28-58`: con il voto nullo il
+  frammento non rende niente, e lo scambio toglie il riquadro. Contro la regola «sempre quattro».
+
+### S-067 — Date in inglese nell'interfaccia italiana
+**BASSO · VERIFICATO (codice riletto) · APERTO**
+
+- `AthleteTimeFormat.format` usa `Locale.ROOT` (`:49`), e il suo javadoc dice che nessuno passa
+  lettere; `last-session.html:217` passa `'d MMM'` («23 Sep» sulla home) e `running-workout.html:60`
+  `'EEE dd/MM HH:mm'`. Correzione: il formato nella lingua dell'atleta, e una prova che rifiuti
+  lettere nei pattern di `format`.
+
+### S-068 — Una seduta inserita a mano risulta «misurata»
+**BASSO · VERIFICATO dal subagente (codice) · APERTO**
+
+- `ActivityQueryRepository.TrainedEnergy.isMeasured:208-209` esclude `IN_APP` ma non `MANUAL`, che
+  salva una stima (`ManualActivityService:148-152`): sparisce l'etichetta «Stima».
+
+### S-069 — «1 esercizi · 3 serie»
+**BASSO · VERIFICATO · APERTO**
+
+- `plan.exerciseSets={0} esercizi · {1} serie` (`messages_it.properties:660`) senza `choice`.
+
+### S-070 — Le calorie che arrivano dal telefono sono già attive, e il server le tratta come totali
+**ALTO · VERIFICATO (Android: codice del plugin; server riletto) + PLAUSIBILE (iOS) · APERTO**
+
+- **Dove**: il plugin Android legge `ActiveCaloriesBurnedRecord` (`HybrxHealthPlugin.kt:486`), iOS
+  `totalEnergyBurned` di un `HKWorkout` (`.swift:434`, che per Apple è energia attiva); il server le
+  salva come arrivano, e da `819a25c` le calorie salvate sono **totali**: `DailyEnergyService`
+  toglie il riposo (`RestingMetabolism.activeKcal`).
+- **Scenario** (banco del subagente): 700 kcal attive in 60 minuti → il monitor ne conta 612; 300 in
+  90 minuti di palestra → 167; 150 in un'ora di camminata → 62. La carta scrive «Calorie totali 700»
+  invece di ~789.
+- **Correzione proposta**: all'arrivo, per le sorgenti del telefono, `RestingMetabolism.totalKcal
+  (attive, durata)`; e una decisione sulle righe già salvate.
+- **Sforzo**: piccolo (medio con il ricalcolo).
+
+### S-071 — Nessun file `.FIT` diventa «palestra»: la forza è salvata come TRAINING
+**ALTO · VERIFICATO (codice riletto; banco del subagente con l'SDK FIT) · APERTO**
+
+- `GarminFitParser.java:115` mappa solo `session.getSport()`; la palestra Garmin è `sport=TRAINING`,
+  `sub_sport=STRENGTH_TRAINING`, e il sottosport non si legge. Le sedute di pesi da orologio non
+  contano come palestra nella settimana, non chiudono le sedute pianificate e non si fondono con
+  quella fatta nell'app: il monitor conta due volte. Correzione: leggere il sottosport. Le righe già
+  salvate non si recuperano senza gli originali (S-005).
+
+### S-072 — Una seduta chiusa nell'app dopo che l'orologio l'ha già sincronizzata diventa un doppione
+**MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO**
+
+- `InAppWorkoutHistory.java:55-86` salva senza passare da `DuplicateWorkoutMerge`. Doppio storico,
+  doppie calorie, doppia fatica nella prontezza.
+
+### S-073 — Il METCON del programma non si chiude mai con una seduta dell'app o del telefono
+**MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO — da decidere**
+
+- `ProgrammeService.java:251` scrive il METCON come TRAINING; tracker e telefono scrivono STRENGTH;
+  la chiusura vuole lo stesso sport. Ogni settimana il METCON risulta saltato, e il coach lo sa.
+
+### S-074 — Una serie «8-10» spuntata senza toccarla: 10 per la progressione, zero per tonnellaggio e calorie
+**MEDIO · VERIFICATO dal subagente (banco) · APERTO**
+
+- Il campo nasce con il testo del piano; la progressione prende il numero più alto, il tonnellaggio
+  scarta ciò che non è un numero. La progressione sale senza che la cima sia stata chiusa.
+
+### S-075 — La barra «le tue domande» conta da mezzanotte, il tetto conta da un'altra finestra
+**MEDIO · VERIFICATO (codice riletto: `AiBudgetGuard.java:424` contro `:276`) · APERTO**
+
+- La finestra del tetto si apre alla prima domanda e dura almeno 20 ore; la barra conta dalla
+  mezzanotte; la chat dice «si azzera tra 24 ore». Tre promesse diverse, nessuna vera. Si lega a
+  S-051 e ai commenti sbagliati di S-084.
+
+### S-076 — Record di corsa: una corsa più corta batte una distanza vera
+**MEDIO · VERIFICATO (SQL riletto) · APERTO**
+
+- Fasce `BETWEEN 4700 AND 5500` (5 km), `9500 AND 10900`, `20500 AND 22000`, sulla durata grezza
+  (`ActivityQueryRepository.java:485-487`, `:550-553`, `:620-622`): 4,75 km in 21:50 è il record dei
+  5 km contro un 5,0 km in 22:30. Correzione: un minimo appena sotto la distanza, o il tempo
+  riportato alla distanza.
+
+### S-077 — Peso: «7 giorni» può voler dire 50 giorni
+**MEDIO · VERIFICATO dal subagente (banco) · APERTO**
+
+- `WeightLogService.java:214,220` confronta con la lettura più recente fra quelle di almeno N giorni,
+  in 60 giorni; `WeightTrendPrompt.java:39` la scrive come «over the last 7 days».
+
+### S-078 — Obiettivo calorico scritto a mano: carboidrati e grassi restano quelli della stima
+**MEDIO · VERIFICATO dal subagente (banco) · APERTO — da decidere**
+
+- `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
+
+### S-079 — La seduta pianificata dopo l'allenamento resta «saltata» per la home e per il coach
+**MEDIO · VERIFICATO dal subagente (percorso letto) · APERTO**
+
+- La chiusura avviene solo all'arrivo di un allenamento nuovo; `missed()` guarda lo stato. Tre modi:
+  scrivere a posteriori, trascinare su oggi una seduta già corsa, `saveToCalendar` che cancella anche
+  quella di oggi già fatta.
+
+### S-080 — Tre imprecisioni del modello calorico ai margini
+**BASSO · VERIFICATO dal subagente (banchi) · APERTO — una da decidere**
+
+- Il tetto dei 180 minuti non vale per il riposo: una seduta rimasta aperta 14 ore scrive «Calorie
+  totali 1475».
+- Una seduta scritta a posteriori in 3 minuti vale 78 kcal invece di 236.
+- Fra le 00:00 e le 03:00 il monitor mette i pasti di un giorno contro l'allenamento di un altro
+  (`NutritionCardModel:60,78`): da decidere quale confine vale.
+
+### S-083 — Il menu promette un abbonamento che non esiste
+**BASSO · VERIFICATO · APERTO**
+
+- `menu.account=I tuoi dati e abbonamento` porta a `/privacy`, dove non c'è nessun piano: contro la
+  regola «i pagamenti non si presentano come funzionanti».
+
+### S-084 — Circa 58 commenti e javadoc che dicono il falso sul codice
+**MEDIO · VERIFICATO dal subagente, voce per voce, con il commento e il codice che lo smentisce · APERTO — in corso**
+
+- Chiesto: *«assicurati che la java doc e i commenti nel codice siano coerenti con il codice»*.
+- I tre temi che pesano di più:
+  - il tetto AI descritto come «si azzera a mezzanotte» (`AiBudgetGuard`, `AthleteClock`,
+    `application.properties`, `CLAUDE.md:323`);
+  - il «due volte al giorno per riquadro» che non esiste più (`DashboardCommentService`,
+    `DashboardBox`, `box-comment.html`, `application.properties`);
+  - `health_request_limits` «senza chiave esterna», che la chiave esterna ce l'ha dalla V91
+    (`HealthRateLimiter`, `GdprService`).
+- Poi: test citati che non esistono (`CoachAsksAboutOldNotesTest`, `DurableNoteTest`), un endpoint
+  rimosso, cifre in contrasto con la costante accanto (orari, token, settimane), 15 javadoc impilati
+  sopra il membro sbagliato, e il javadoc di `WorkoutEnergyEstimate` che descrive la formula MET di
+  prima.
+- **Correzione**: un lotto di soli commenti, voce per voce, ricontrollata sul codice.
 
 ---
 
