@@ -275,7 +275,7 @@ raggruppano.
 - **Sforzo**: minimo (impostazione) più l'allarme.
 
 ### S-009 — Nell'ambiente che diventerà produzione ci sono un servizio di carico e gli account di prova
-**MEDIO · VERIFICATO (Railway, solo nomi) · IN PARTE — il 23/09 il proprietario ha tolto `hybrx-loadtest-runner` (verificato: nell'ambiente restano `Hybrx` e il database); restano da cancellare l'account di prova e i suoi dati, e da rivedere `AI_UNLIMITED_ACCOUNTS` (`DEPLOYMENT.md` §6.3bis)**
+**MEDIO · VERIFICATO (Railway, solo nomi) · CORRETTO (23/09: il proprietario ha tolto `hybrx-loadtest-runner`, verificato - nell'ambiente restano `Hybrx` e il database. L'account di prova e la lista `AI_UNLIMITED_ACCOUNTS` sono chiusi dal proprietario come cosa sua: siamo in test, e restano da rivedere prima di aprire agli atleti)**
 
 - **Dove**: servizio `hybrx-loadtest-runner` nello stesso ambiente (ramo
   `codex/loadtest-20260829`, regione `sfo`, ultimo deploy fallito), con variabili `TEST_EMAIL` e
