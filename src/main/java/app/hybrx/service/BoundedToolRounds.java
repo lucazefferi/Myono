@@ -31,7 +31,8 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  *       and every round re-sends the whole context and the forty-two tool schemas. The spec has
  *       always said "at most five tool invocations per turn"; nothing enforced it. Past the
  *       ceiling the tools answer with a note that the budget for this turn is spent and the model
- *       is asked to reply with what it has;</li>
+ *       is asked to reply with what it has; a model that asks again after the note ends the turn
+ *       with {@link RoundsSpent}, so a turn is at most {@code maxRounds + 2} completions;</li>
  *   <li><b>count.</b> The final {@code ChatResponse} carries the usage of the last round only. Each
  *       intermediate response passes through here, so the turn's real cost can be added to the
  *       ledger by {@code ChatService}.</li>
@@ -81,11 +82,33 @@ public class BoundedToolRounds implements ToolCallingManager {
                 before.completionTokens() + (usage == null ? 0 : usage.getCompletionTokens()));
         turns.put(turnId, now);
 
+        if (now.rounds() > maxRounds + 1) {
+            // The model was told the budget is spent and asked for a tool anyway. Handing it the
+            // same note again is what used to go on for as long as the context window allowed:
+            // Spring AI repeats the round trip while the model asks, and the note is not a stop.
+            // An exception is: it leaves the framework's loop, and ChatService ends the turn.
+            log.warn("Tool rounds for turn {} kept going past the note; ending the turn", turnId);
+            throw new RoundsSpent();
+        }
         if (now.rounds() > maxRounds) {
             log.info("Tool rounds for turn {} exceeded {}; asking the coach to answer", turnId, maxRounds);
             return spentBudgetResult(prompt, response);
         }
         return delegate.executeToolCalls(prompt, response);
+    }
+
+    /**
+     * The turn asked for tools after being told it could not have any more.
+     *
+     * <p>Scan S-050: the note alone did not end anything. With a fake model that always asks for a
+     * tool, one turn made sixty completions and wrote one row of the ledger; the real bound was the
+     * context window, around two thousand rounds. What the rounds cost stays readable through
+     * {@link #spentBy}, so the turn that is cut short is still billed in full.
+     */
+    public static final class RoundsSpent extends RuntimeException {
+        RoundsSpent() {
+            super("tool rounds spent", null, false, false);
+        }
     }
 
     /** What the rounds of a turn cost so far; nothing for a turn that made no tool calls. */

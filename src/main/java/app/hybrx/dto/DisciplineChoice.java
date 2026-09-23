@@ -152,7 +152,7 @@ public class DisciplineChoice {
             return null;
         }
         try {
-            BigDecimal value = new BigDecimal(typed.trim().replace(',', '.'));
+            BigDecimal value = Decimals.parse(typed);
             return value.signum() >= 0 && value.compareTo(BigDecimal.valueOf(most)) <= 0
                     ? value.setScale(1, java.math.RoundingMode.HALF_UP) : null;
         } catch (NumberFormatException notANumber) {

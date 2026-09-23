@@ -1,10 +1,5 @@
 package app.hybrx.service;
 
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +34,7 @@ import app.hybrx.repository.ProfilePhotoRepository;
  * <p><b>There is a hard ceiling on what is decoded.</b> A small file can declare enormous
  * dimensions, and a decoder that believes it allocates the memory for them — the classic decompression
  * bomb. The bytes are bounded before the read, and the pixel count is checked from the header before
- * the image is materialised.
+ * the image is materialised - in {@link ImageShrink}, which the photographs sent to the model share.
  */
 @Service
 public class ProfilePhotoService {
@@ -58,13 +53,6 @@ public class ProfilePhotoService {
     /** JPEG quality of the stored image. 0.75 is where the artefacts stop being visible at this size. */
     private static final float JPEG_QUALITY = 0.75f;
 
-    /**
-     * The most pixels this will decode, from the header, before allocating anything.
-     *
-     * <p>50 megapixels is more than any phone and far less than a crafted file claiming 60,000 by
-     * 60,000 — which is a few kilobytes on disk and fourteen gigabytes of heap once decoded.
-     */
-    private static final long MAX_DECODED_PIXELS = 50L * 1_000_000L;
 
     /** Everything stored is a JPEG, whatever arrived. */
     public static final String STORED_TYPE = "image/jpeg";
@@ -93,7 +81,7 @@ public class ProfilePhotoService {
 
         byte[] stored;
         try {
-            stored = shrinkToJpeg(upload);
+            stored = ImageShrink.toJpeg(upload, MAX_EDGE_PX, JPEG_QUALITY);
         } catch (IOException | RuntimeException e) {
             // Anything the decoder refuses, for any reason, is simply not an image we can keep.
             // The exception text is logged and never shown: it names library internals.
@@ -123,92 +111,5 @@ public class ProfilePhotoService {
         if (photos.delete(userId)) {
             log.info("Profile photo removed for user {}", userId);
         }
-    }
-
-    /**
-     * Decodes, scales to fit {@link #MAX_EDGE_PX}, and writes a JPEG.
-     *
-     * @return the encoded bytes, or null when the input is not a decodable image
-     */
-    private static byte[] shrinkToJpeg(byte[] upload) throws IOException {
-        BufferedImage source = readBounded(upload);
-        if (source == null) {
-            return null;
-        }
-
-        int width = source.getWidth();
-        int height = source.getHeight();
-        double scale = Math.min(1.0, (double) MAX_EDGE_PX / Math.max(width, height));
-        int targetWidth = Math.max(1, (int) Math.round(width * scale));
-        int targetHeight = Math.max(1, (int) Math.round(height * scale));
-
-        // TYPE_INT_RGB, not ARGB: the output is a JPEG, which has no alpha channel, and drawing a
-        // transparent PNG straight into it turns the transparent parts black. Filling white first
-        // is what makes a logo with a cut-out background look like it did before the upload.
-        BufferedImage target = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
-        Graphics2D canvas = target.createGraphics();
-        try {
-            canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                    RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            canvas.setRenderingHint(RenderingHints.KEY_RENDERING,
-                    RenderingHints.VALUE_RENDER_QUALITY);
-            canvas.setColor(java.awt.Color.WHITE);
-            canvas.fillRect(0, 0, targetWidth, targetHeight);
-            canvas.drawImage(source, 0, 0, targetWidth, targetHeight, null);
-        } finally {
-            canvas.dispose();
-        }
-
-        return encodeJpeg(target);
-    }
-
-    /**
-     * Reads the header first and refuses an image whose declared dimensions are absurd.
-     *
-     * <p>{@code ImageIO.read} allocates width × height × 4 bytes the moment it starts, so checking
-     * afterwards is checking after the damage. A few kilobytes declaring 60,000 by 60,000 is the
-     * whole trick.
-     */
-    private static BufferedImage readBounded(byte[] upload) throws IOException {
-        try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(upload))) {
-            if (stream == null) {
-                return null;
-            }
-            var readers = ImageIO.getImageReaders(stream);
-            if (!readers.hasNext()) {
-                return null;
-            }
-            var reader = readers.next();
-            try {
-                reader.setInput(stream);
-                long pixels = (long) reader.getWidth(0) * reader.getHeight(0);
-                if (pixels > MAX_DECODED_PIXELS) {
-                    throw new IOException("image declares " + pixels + " pixels");
-                }
-                return reader.read(0);
-            } finally {
-                reader.dispose();
-            }
-        }
-    }
-
-    /** Writes a JPEG at {@link #JPEG_QUALITY}, rather than the writer's default of "as large as it likes". */
-    private static byte[] encodeJpeg(BufferedImage image) throws IOException {
-        var writers = ImageIO.getImageWritersByFormatName("jpeg");
-        if (!writers.hasNext()) {
-            throw new IOException("no JPEG writer available");
-        }
-        var writer = writers.next();
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (var stream = ImageIO.createImageOutputStream(out)) {
-            writer.setOutput(stream);
-            var params = writer.getDefaultWriteParam();
-            params.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
-            params.setCompressionQuality(JPEG_QUALITY);
-            writer.write(null, new javax.imageio.IIOImage(image, null, null), params);
-        } finally {
-            writer.dispose();
-        }
-        return out.toByteArray();
     }
 }

@@ -74,6 +74,35 @@ class BoundedToolRoundsTest {
     }
 
     @Test
+    @DisplayName("un modello che chiede ancora dopo l'avviso chiude il turno, e il costo resta")
+    void askingAfterTheNoteEndsTheTurn() {
+        when(delegate.executeToolCalls(any(), any())).thenReturn(
+                ToolExecutionResult.builder().conversationHistory(List.of()).build());
+
+        // Scan S-050: l'avviso da solo non fermava niente. Il ciclo di Spring AI riparte finché il
+        // modello chiede strumenti, e un modello finto che chiede sempre ha fatto sessanta
+        // completamenti in un turno. Qui il ciclo lo fa il test: si conta quanti giri passano prima
+        // che qualcosa lo interrompa.
+        int completions = 0;
+        RuntimeException stop = null;
+        while (completions < 100 && stop == null) {
+            completions++;
+            try {
+                rounds.executeToolCalls(promptFor(turn), responseAskingForATool(1000, 10));
+            } catch (RuntimeException e) {
+                stop = e;
+            }
+        }
+
+        assertThat(stop).isInstanceOf(BoundedToolRounds.RoundsSpent.class);
+        assertThat(completions).as("cinque giri, uno per rispondere, e il settimo chiude")
+                .isEqualTo(7);
+        assertThat(rounds.spentBy(turn).promptTokens())
+                .as("anche il turno interrotto si paga per intero")
+                .isEqualTo(7000);
+    }
+
+    @Test
     @DisplayName("il costo di ogni giro è sommato, e letto una volta sola")
     void theRoundsAreCounted() {
         when(delegate.executeToolCalls(any(), any())).thenReturn(

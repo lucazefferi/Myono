@@ -497,10 +497,31 @@ public class AiBudgetGuard {
      * @return the reason to refuse, or null when the call may proceed and has been recorded
      */
     public Reservation reserve(UUID userId, String feature) {
-        synchronized (lockFor(userId)) {
-            Refusal refusal = dailyCap(userId);
-            return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        try {
+            synchronized (lockFor(userId)) {
+                Refusal refusal = dailyCap(userId);
+                return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+            }
+        } catch (RuntimeException ledgerDown) {
+            return ledgerUnavailable(userId, ledgerDown);
         }
+    }
+
+    /**
+     * Il registro non risponde: si rifiuta, e non si lancia (S-049).
+     *
+     * <p>Ogni chiamante prende il posto di concorrenza e poi prenota; un'eccezione qui, con il pool delle
+     * connessioni esaurito per un attimo o PostgreSQL che riparte, saltava il ramo che rilascia il
+     * posto. Dopo venti così ogni funzione del coach rispondeva «occupato» a tutti fino al riavvio, e
+     * nessun log lo diceva. Un rifiuto passa dal ramo che tutti i chiamanti hanno già, quello che
+     * rilascia. E rifiutare è la scelta giusta anche per il conto: senza registro non si sa quanto si
+     * è speso, e una chiamata che non si può contare non si fa.
+     */
+    private Reservation ledgerUnavailable(UUID userId, RuntimeException cause) {
+        log.warn("AI ledger unavailable for user {}, refusing the call: {}", userId,
+                cause.getClass().getSimpleName());
+        metrics.recordRefusal("ledger_unavailable");
+        return new Reservation(Refusal.SYSTEM_BUSY, null);
     }
 
     /**
@@ -512,33 +533,41 @@ public class AiBudgetGuard {
      * second call through the same count.
      */
     public Reservation reservePhoto(UUID userId, String feature) {
-        synchronized (lockFor(userId)) {
-            Refusal refusal;
-            if (isUnlimited(userId)) {
-                refusal = platformCeiling();
-            } else {
-                long spent = calls.countWithPrefixFor(
-                        userId, clock.allowanceWindowStart(userId), PHOTO_PREFIX + "%");
-                refusal = spent >= capsFor(userId).photos()
-                        ? Refusal.PHOTO_CAP_REACHED : platformCeiling();
+        try {
+            synchronized (lockFor(userId)) {
+                Refusal refusal;
+                if (isUnlimited(userId)) {
+                    refusal = platformCeiling();
+                } else {
+                    long spent = calls.countWithPrefixFor(
+                            userId, clock.allowanceWindowStart(userId), PHOTO_PREFIX + "%");
+                    refusal = spent >= capsFor(userId).photos()
+                            ? Refusal.PHOTO_CAP_REACHED : platformCeiling();
+                }
+                return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             }
-            return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        } catch (RuntimeException ledgerDown) {
+            return ledgerUnavailable(userId, ledgerDown);
         }
     }
 
     /** The advice lane's reservation, same shape as {@link #reservePhoto}. */
     public Reservation reserveAdvice(UUID userId, String feature) {
-        synchronized (lockFor(userId)) {
-            Refusal refusal;
-            if (isUnlimited(userId)) {
-                refusal = platformCeiling();
-            } else {
-                long spent = calls.countWithPrefixFor(
-                        userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
-                refusal = spent >= capsFor(userId).advice()
-                        ? Refusal.DAILY_CAP_REACHED : platformCeiling();
+        try {
+            synchronized (lockFor(userId)) {
+                Refusal refusal;
+                if (isUnlimited(userId)) {
+                    refusal = platformCeiling();
+                } else {
+                    long spent = calls.countWithPrefixFor(
+                            userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
+                    refusal = spent >= capsFor(userId).advice()
+                            ? Refusal.DAILY_CAP_REACHED : platformCeiling();
+                }
+                return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             }
-            return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+        } catch (RuntimeException ledgerDown) {
+            return ledgerUnavailable(userId, ledgerDown);
         }
     }
 
@@ -618,6 +647,24 @@ public class AiBudgetGuard {
                     model == null || model.isBlank() ? null : model);
         } catch (RuntimeException e) {
             // The answer is already on its way to the athlete; only the accounting is lost.
+            log.warn("Could not record what call {} cost: {}", callId, e.toString());
+        }
+    }
+
+    /**
+     * What the tool rounds of a turn cost when the turn ended without a final response.
+     *
+     * <p>A turn cut short - by the tool ceiling, or by the provider failing on the sixth round -
+     * has no {@code ChatResponse} to read, but the rounds before it were completions like any
+     * other. Nothing to write when no round ran. Scan S-050.
+     */
+    public void recordRounds(UUID callId, int promptTokens, int completionTokens) {
+        if (callId == null || promptTokens + completionTokens == 0) {
+            return;
+        }
+        try {
+            calls.recordSpend(callId, promptTokens, completionTokens, null);
+        } catch (RuntimeException e) {
             log.warn("Could not record what call {} cost: {}", callId, e.toString());
         }
     }

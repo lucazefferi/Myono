@@ -16797,3 +16797,45 @@ disegna la saltata con il segno che le saltate hanno già nei giorni passati. E 
 «la tolgo (puoi rimetterla)». **Scelto, fra le due strade scritte nel registro**: nascondere la
 saltata dal riquadro della home invece di mostrarla sbarrata, perché il riquadro risponde a «cosa
 faccio», e per rimetterla c'è l'agenda.
+
+**S-022 — un numero di dodici caratteri che costa 46 secondi.** Lo scan contava quattro punti; il
+codice di oggi ne aveva dieci che facevano `new BigDecimal(testo)` ciascuno a modo suo, e il binding
+dei moduli un undicesimo. Invece di dieci controlli, una porta sola: `Decimals.parse` guarda la
+*forma* del numero (cifre e posizione della virgola) prima di qualunque conto, e un convertitore
+registrato in `LocaleConfig` la applica a ogni decimale legato da un modulo, anche a quelli dei moduli
+di domani. È la scelta «chiuso per difetto»: un servizio nuovo non deve ricordarsi di niente. I
+numeri che arrivano dal modello passano dallo stesso controllo, perché sono dati come gli altri.
+
+**S-049 — un errore del database che si mangia un posto di concorrenza.** Undici chiamanti prendono
+il posto e poi prenotano; se la prenotazione lanciava, il posto non tornava. Invece di riordinare
+undici metodi, la prenotazione stessa ora rifiuta invece di lanciare: tutti i chiamanti avevano già
+il ramo che, su un rifiuto, rilascia il posto. Ed è la scelta giusta anche per il conto: senza
+registro non si sa quanto si è speso, quindi non si spende.
+
+**S-050 — il tetto dei giri di strumenti che non fermava niente.** Oltre il quinto giro il coach
+riceveva «il budget è finito, rispondi con quello che hai», ma il ciclo di Spring AI riparte finché il
+modello chiede strumenti, e un avviso non è uno stop: con un modello finto, sessanta completamenti in
+un turno, scritti come una riga sola. Adesso l'avviso arriva una volta; se il modello chiede ancora,
+un'eccezione (`BoundedToolRounds.RoundsSpent`) esce dal ciclo e chiude il turno — al massimo sette
+completamenti. **Scelto un'eccezione e non `returnDirect`**: con `returnDirect` il testo del turno
+sarebbe stato la risposta finta dello strumento, in inglese, davanti all'atleta. E il ramo che la
+riceve ora scrive nel registro quello che i giri avevano consumato: prima lo faceva solo il ramo
+riuscito, quindi il turno più caro era quello contato come gratuito. **Non fatto**: il tetto a token
+controllato a metà turno (è S-006, spento per scelta); con sette completamenti al massimo il conto di
+un turno ha già un soffitto.
+
+**S-048 — sei foto di un telefono che fanno morire il processo.** La causa non era la foto, era la
+copia: Spring AI trasforma la richiesta in una stringa JSON e la rilegge, base64 compreso, e dieci
+megabyte di foto diventavano cento di heap. Adesso ogni foto diretta al modello, prima che qualunque
+altra cosa la tenga, diventa un JPEG con il lato lungo entro 2048 px (`ImageShrink.forTheModel`,
+chiamato dall'unica porta d'ingresso delle foto, `PhotoIntake`). **2048 perché è il primo passo del
+fornitore**: l'immagine viene portata dentro un quadrato di 2048 prima che il modello la guardi, quindi
+non si perde niente che il modello avrebbe visto, e i token non cambiano. La decodifica legge un pixel
+ogni n quando la foto è più del doppio del necessario, e il controllo dei pixel dichiarati resta prima
+di tutto: lo stesso codice della foto profilo, che ora lo condivide invece di averne una copia. Tolto
+l'EXIF anche qui, quindi la posizione GPS del telefono non viaggia più verso il fornitore.
+**Non fatto, e perché**: il tetto di 10 MB per foto resta (una foto vera di un telefono ci sta, e
+dopo la riduzione il peso non conta più); il semaforo per le richieste con foto non serve più, perché
+il picco per richiesta è diventato di pochi megabyte. **Residuo dichiarato**: HEIC e WebP, che il JDK
+non sa decodificare, passano come sono entro il tetto di sempre. Safari su iPhone converte già in JPEG
+quando carica una foto da un modulo, quindi il caso comune è coperto.

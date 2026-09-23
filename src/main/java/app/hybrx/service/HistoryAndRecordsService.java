@@ -566,7 +566,7 @@ public class HistoryAndRecordsService {
             return null;
         }
         try {
-            BigDecimal value = new BigDecimal(typed.trim().replace(',', '.'));
+            BigDecimal value = app.hybrx.dto.Decimals.parse(typed);
             return value.signum() > 0 && value.compareTo(BigDecimal.valueOf(most)) <= 0
                     ? value : null;
         } catch (NumberFormatException notANumber) {

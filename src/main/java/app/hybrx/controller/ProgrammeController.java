@@ -512,7 +512,7 @@ public class ProgrammeController {
             return null;
         }
         try {
-            return new BigDecimal(typed.trim().replace(',', '.'));
+            return app.hybrx.dto.Decimals.parse(typed);
         } catch (NumberFormatException notANumber) {
             return null;
         }

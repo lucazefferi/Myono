@@ -96,6 +96,19 @@ public class LocaleConfig implements WebMvcConfigurer {
         return interceptor;
     }
 
+    /**
+     * Ogni numero decimale che arriva da un modulo passa da {@link app.hybrx.dto.Decimals} (S-022).
+     *
+     * <p>Il convertitore di Spring legge {@code "1e-64000000"} senza errori, e il costo arriva al primo
+     * conto. Registrato qui vale per tutti i moduli e i parametri, anche quelli di domani: chiuso per
+     * difetto, invece che un controllo in ogni servizio che qualcuno deve ricordarsi di aggiungere.
+     */
+    @Override
+    public void addFormatters(org.springframework.format.FormatterRegistry registry) {
+        registry.addConverter(String.class, java.math.BigDecimal.class,
+                typed -> typed == null || typed.isBlank() ? null : app.hybrx.dto.Decimals.parse(typed));
+    }
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());

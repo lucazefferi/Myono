@@ -448,6 +448,13 @@ public class ChatService {
                     && actionTurns.current(userId, conversation.getId()).isPresent()) {
                 actionTurns.clear(userId, conversation.getId());
             }
+            // The rounds that ran before the failure were paid for; without this a turn cut short
+            // by the tool ceiling was the one the ledger counted as free. Scan S-050.
+            BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
+            budget.recordRounds(callId, rounds.promptTokens(), rounds.completionTokens());
+            if (e instanceof BoundedToolRounds.RoundsSpent) {
+                return ChatReply.unavailableInThread(conversation.getId(), "chat.error.tooManySteps");
+            }
             log.warn("Coach reply failed for user {}: {}", userId, e.toString());
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.providerDown");
         } finally {

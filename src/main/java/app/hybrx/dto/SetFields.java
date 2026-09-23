@@ -110,7 +110,7 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
             return null;
         }
         try {
-            return new BigDecimal(value.strip());
+            return Decimals.parse(value);
         } catch (NumberFormatException notANumber) {
             return null;
         }

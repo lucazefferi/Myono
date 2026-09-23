@@ -601,7 +601,7 @@ public class TrainingPlanService {
             return null;
         }
         try {
-            BigDecimal parsed = new BigDecimal(value.strip().replace(',', '.'));
+            BigDecimal parsed = app.hybrx.dto.Decimals.parse(value);
             // The column is NUMERIC(5,1) and the form says 0 to 1000; out of range is a typo.
             return parsed.signum() < 0 || parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
         } catch (NumberFormatException notANumber) {

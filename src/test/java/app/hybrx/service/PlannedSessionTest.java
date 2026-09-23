@@ -365,7 +365,10 @@ class PlannedSessionTest {
     @Test
     @DisplayName("8,5 is accepted as 8.5")
     void aDecimalCommaIsANumber() throws IOException {
-        assertThat(read(SERVICE)).contains("replace(',', '.')");
+        // La virgola la legge Decimals, la porta unica dei decimali scritti (S-022): qui si guarda
+        // che la distanza passi di li', e li' che 8,5 sia otto e mezzo.
+        assertThat(read(SERVICE)).contains("Decimals.parse(form.distanceKm())");
+        assertThat(app.hybrx.dto.Decimals.parse("8,5")).isEqualByComparingTo("8.5");
     }
 
     /** Nothing in this feature costs a completion; writing down Thursday is not a question. */

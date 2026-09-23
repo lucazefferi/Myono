@@ -1511,6 +1511,11 @@ inline nei template.
   su tmpfs (`UPLOAD_TMP_DIR`, creato all'avvio da `UploadHygieneConfig`) e la cache su disco di
   ImageIO è spenta; con i default entrambi scrivevano l'originale — EXIF e GPS compresi — in
   `java.io.tmpdir` prima di ogni controllo (audit di settembre 2026, M-6).
+- **Le foto per il modello partono ridotte** — **[v1.6] (2026-09-23)**: prima partivano come
+  arrivavano, fino a 10 MB l'una, e sei in una richiesta finivano l'heap (la richiesta al fornitore
+  copia il base64 più volte). Ora `PhotoIntake` le ricodifica in JPEG entro 2048 px sul lato lungo
+  (`ImageShrink`), che è il primo passo del fornitore stesso; la ricodifica toglie anche l'EXIF. HEIC
+  e WebP, che il JDK non decodifica, passano come sono. Scan S-048.
 - Antivirus (ClamAV) non incluso: i file sono binari non eseguiti e ri-serviti solo al
   proprietario.
 
@@ -1529,6 +1534,10 @@ Interagisce solo con tool Java tipizzati.
   > nessun punto del codice, e Spring AI ripete il giro finché il modello chiede strumenti. Il
   > sesto giro riceve «il budget di questo turno è finito, rispondi con quello che hai»
   > (`BoundedToolRounds`, `app.ai.max-tool-rounds`). Audit di settembre 2026, M-8.
+  > **[v1.6] (2026-09-23)** E se il modello chiede ancora dopo quell'avviso, il turno si chiude
+  > (`BoundedToolRounds.RoundsSpent`): l'avviso da solo non fermava il ciclo, e un turno poteva fare
+  > completamenti fino alla finestra di contesto. Al massimo cinque giri più due; l'atleta legge
+  > «prova a dividerla in due», e i giri consumati vanno nel registro. Scan S-050.
   > **E ogni `@Tool` rifiuta un contesto senza atleta** (M-9): la CVE-2026-59318 di Spring AI 1.1
   > fa ricadere il dispatch sul resolver globale, quindi una richiesta che non ha dichiarato
   > strumenti può vederselo eseguire lo stesso — e le richieste senza strumenti qui sono proprio

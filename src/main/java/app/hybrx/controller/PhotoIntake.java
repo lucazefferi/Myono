@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import app.hybrx.dto.UploadedImage;
+import app.hybrx.service.ImageShrink;
 import app.hybrx.service.PhotoLimits;
 
 /**
@@ -93,7 +94,11 @@ public class PhotoIntake {
         // Second pass: now copy what has already been agreed to.
         for (MultipartFile upload : worthReading) {
             try {
-                images.add(new UploadedImage(upload.getContentType(), upload.getBytes()));
+                // Smaller before anything else holds it: the model's request copies the base64 of
+                // every photo several times over, and six phone photos at full size were enough
+                // to end the process (scan S-048). See ImageShrink.
+                images.add(ImageShrink.forTheModel(
+                        new UploadedImage(upload.getContentType(), upload.getBytes())));
             } catch (IOException unreadable) {
                 // The upload was announced and then could not be read: a connection that went away
                 // mid-request, most likely. Nothing the athlete did wrong and nothing they can fix by

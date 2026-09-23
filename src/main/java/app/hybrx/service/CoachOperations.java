@@ -851,7 +851,7 @@ public class CoachOperations {
             return null;
         }
         try {
-            return new BigDecimal(requested.strip().replace(',', '.'));
+            return app.hybrx.dto.Decimals.parse(requested);
         } catch (NumberFormatException invalid) {
             throw new IllegalArgumentException("Invalid target weight", invalid);
         }
@@ -883,6 +883,11 @@ public class CoachOperations {
             }
             if (change.weeklySessions() != null && (change.weeklySessions() < 0
                     || change.weeklySessions() > MAX_WEEKLY_SESSIONS)) {
+                return null;
+            }
+            // Un numero del modello è un dato come un altro: dalla forma assurda, rifiutato prima di
+            // ogni conto (S-022).
+            if (!app.hybrx.dto.Decimals.reasonable(change.weeklyKm())) {
                 return null;
             }
             AthleteDiscipline before = desired.get(sport);
@@ -1147,7 +1152,7 @@ public class CoachOperations {
             return null;
         }
         try {
-            BigDecimal value = new BigDecimal(km.strip().replace(',', '.'));
+            BigDecimal value = app.hybrx.dto.Decimals.parse(km);
             return value.signum() > 0 ? value.setScale(1, java.math.RoundingMode.HALF_UP) : null;
         } catch (NumberFormatException notANumber) {
             return null;

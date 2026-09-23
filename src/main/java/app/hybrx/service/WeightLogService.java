@@ -86,6 +86,10 @@ public class WeightLogService {
         if (weightKg == null) {
             return "weight.error.missing";
         }
+        // Prima di setScale: un numero dalla forma assurda costa secondi di calcolo (S-022).
+        if (!app.hybrx.dto.Decimals.reasonable(weightKg)) {
+            return "weight.error.range";
+        }
         BigDecimal rounded = weightKg.setScale(2, RoundingMode.HALF_UP);
         if (rounded.compareTo(WeightEntry.MIN_KG) < 0 || rounded.compareTo(WeightEntry.MAX_KG) > 0) {
             return "weight.error.range";

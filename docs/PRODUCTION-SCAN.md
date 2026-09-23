@@ -452,7 +452,7 @@ raggruppano.
   `MOBILE.md`.
 
 ### S-022 — Un numero come `1e-64000000` tiene occupato un core per decine di secondi, e uno più lungo spegne il processo
-**ALTO · VERIFICATO (misurato qui a scala ridotta; misurato dal subagente fino a 46 s) · APERTO**
+**ALTO · VERIFICATO (misurato qui a scala ridotta; misurato dal subagente fino a 46 s) · CORRETTO (ogni decimale scritto da qualcuno passa da `Decimals.parse` (al più 12 cifre, virgola spostata al più di 6 posti, controllo prima di ogni conto): i dieci punti che facevano `new BigDecimal(testo)`, un convertitore unico per tutti i moduli (`LocaleConfig.addFormatters`), il peso e i km passati dal modello. `AHugeExponentCostsNothingTest` con un secondo di tempo, vista fallire (peso oltre il secondo, modulo che lasciava passare), e una guardia sul sorgente; DECISIONS 23/09 (9))**
 
 - **Dove**: `WeightLogService.java:89` (`setScale` **prima** del controllo d'intervallo),
   `PlannedSessionService.java:1744-1745`, `DisciplineChoice.java:150-152` (massimali in `/goals` e
@@ -820,7 +820,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-048 — Una richiesta legittima con sei foto fa terminare il processo per OutOfMemory
-**ALTO (era CRITICO fino a `-Xmx1536m`, 23/09) · VERIFICATO (banco rieseguito qui con `OpenAiChatModel` vero e i flag JVM di produzione) · APERTO — mitigato, non corretto**
+**ALTO (era CRITICO fino a `-Xmx1536m`, 23/09) · VERIFICATO (banco rieseguito qui con `OpenAiChatModel` vero e i flag JVM di produzione) · CORRETTO (ogni foto per il modello passa da `ImageShrink.forTheModel` in `PhotoIntake`: JPEG entro 2048 px (il primo passo del fornitore), decodifica con sottocampionamento. Sei foto da 12 MP escono sotto un terzo del peso. Residuo dichiarato: HEIC e WebP, che il JDK non decodifica, passano intere entro il tetto di 10 MB. `SixPhonePhotosFitTest`, vista fallire)**
 
 - **Dove**: `PhotoIntake.java:96`, `AiPhotoRules.java:31` (10 MiB per immagine), `PhotoLimits.java:35`
   (6 immagini per richiesta), `Dockerfile` (`-Xmx512m -XX:+ExitOnOutOfMemoryError`).
@@ -847,7 +847,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-049 — Un errore del database mentre si prenota una chiamata perde per sempre un posto di concorrenza
-**ALTO · VERIFICATO (codice riletto; banco del subagente con `OneShotCoach` e `AiBudgetGuard` veri) · APERTO**
+**ALTO · VERIFICATO (codice riletto; banco del subagente con `OneShotCoach` e `AiBudgetGuard` veri) · CORRETTO (le tre prenotazioni (`reserve`, `reservePhoto`, `reserveAdvice`) non lanciano più: con il registro giù rifiutano (`SYSTEM_BUSY`, un avviso nel log, un contatore), e ogni chiamante passa dal ramo che rilascia il posto. Una correzione per gli undici punti; `ADatabaseHiccupDoesNotLeakASlotTest`, vista fallire; DECISIONS 23/09 (9))**
 
 - **Dove**: nove punti prendono il posto (`tryAcquireCallSlot`) e poi chiamano `reserve*` **fuori**
   dal `try/finally` che lo rilascia: `ChatService.java:374→382`, `OneShotCoach.java:127→132`,
@@ -862,7 +862,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-050 — Il tetto di 5 giri di strumenti per turno non è un tetto: un turno di chat può fare completamenti senza limite
-**ALTO · VERIFICATO (il meccanismo: banco rieseguito qui, 60 completamenti in un turno) + PLAUSIBILE (che il modello vero continui) · APERTO**
+**ALTO · VERIFICATO (il meccanismo: banco rieseguito qui, 60 completamenti in un turno) + PLAUSIBILE (che il modello vero continui) · CORRETTO (oltre il tetto il modello riceve l'avviso una volta; se chiede ancora, `BoundedToolRounds.RoundsSpent` chiude il turno: al massimo 7 completamenti. Il turno interrotto scrive i giri nel registro (`AiBudgetGuard.recordRounds`) e dice all'atleta di dividere la domanda. `BoundedToolRoundsTest.askingAfterTheNoteEndsTheTurn`, `ATurnCutShortIsStillBilledTest`, viste fallire)**
 
 - **Dove**: `BoundedToolRounds.java:84-87` e `spentBudgetResult` (`:111-120`). Oltre il quinto giro
   risponde a ogni strumento «budget spent», ma restituisce la conversazione **senza `returnDirect`**,

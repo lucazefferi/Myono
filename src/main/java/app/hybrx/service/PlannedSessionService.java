@@ -1749,7 +1749,7 @@ public class PlannedSessionService {
             try {
                 // A comma is what an Italian keyboard offers for a decimal point, and rejecting it
                 // would be rejecting the athlete's own numbers.
-                distanceKm = new BigDecimal(form.distanceKm().strip().replace(',', '.'))
+                distanceKm = app.hybrx.dto.Decimals.parse(form.distanceKm())
                         .setScale(1, java.math.RoundingMode.HALF_UP);
             } catch (NumberFormatException notANumber) {
                 return Parsed.rejected("planned.error.distance");
