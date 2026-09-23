@@ -19,9 +19,9 @@ profondità.
 ## Stato
 
 **Giro 1 in corso.** Verificate e scritte: Railway, CI, configurazione, iniezioni e log,
-superficie e autenticazione, mobile, GDPR e deploy (S-001…S-036). Ancora da riverificare e
-scrivere: rate limit e costi, database, codice morto. Poi il confronto con i vecchi audit, e il
-giro 2.
+superficie e autenticazione, mobile, GDPR e deploy, database (S-001…S-047). Ancora da riverificare
+e scrivere: rate limit e costi, codice morto, bug funzionali. Poi il confronto con i vecchi audit, e
+il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -50,6 +50,13 @@ giro 2.
 | Deploy su `main` nelle ultime 24 ore | ~30, uno per push |
 
 I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non errori dell'app.
+
+**Dove cadono i 5xx.** 75 su `POST /dashboard/comment/plans` (S-001). 52 su `GET /dashboard`: 38 fra
+le 00 e le 06 del 23/09 (il 500 NUMERIC, corretto da `924325d`, più i 502 dei deploy di quella
+notte) e 14 sparsi, da 1 a 3 per fascia di sei ore, che coincidono con i deploy (S-004). Nessuno su
+`/dashboard/comment/{load,last_session,nutrition}`, `/chat`, `/diet`, `/planned` (1), `/profile`,
+`/check-in`, `/api/health/workouts`. Restano ~40 su percorsi con un id dentro, che le metriche non
+raggruppano.
 
 ---
 
@@ -626,6 +633,165 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
   `application.properties` con `.env.example`.
 - **Sforzo**: piccolo.
 
+### S-037 — Cambiare i bersagli settimanali a metà settimana manda la home in 500 fino al lunedì
+**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · APERTO**
+
+- **Dove**: `UserDisciplineRepository.java:204-212` (`findForWeek`) seleziona `discipline,
+  weekly_km, weekly_sessions, NULL AS same_day_as`; il `map` condiviso (`:214-227`) legge anche
+  `years_training`, `pace_1k_s_km`, `pace_5k_s_km`, `best_squat_kg`, `best_bench_kg`. Il livello
+  dichiarato è arrivato con `5655c93` (2026-09-22, V96), che ha allungato il `map` e non questa
+  query.
+- **Scenario**: l'atleta cambia sedute o km settimanali di una disciplina, da martedì in poi →
+  `replaceAll` → `freezeThisWeek` scrive `week_targets` per la settimana in corso → da quel momento
+  ogni `findForWeek` lancia `PSQLException: The column name years_training was not found in this
+  ResultSet`. `DashboardService.plannedWeek` (`:320`) e `NextWorkoutService.forAthlete` (`:92`, via
+  `UserService.disciplinesForWeek`) non la catturano: **la home va in 500 a ogni apertura fino al
+  lunedì dopo**, quando la settimana nuova non ha più righe congelate. Cadono con lei i riquadri del
+  coach e la proposta della settimana.
+- **Perché nessuna prova l'ha visto**: `MappedColumnsExistTest` confronta un mapper con la sua
+  query, non un mapper condiviso da due query diverse; nessuna IT esegue `findForWeek`.
+- **Correzione proposta**: il livello è dell'atleta, non della settimana: `LEFT JOIN
+  user_disciplines` per le cinque colonne. Attenzione: `NULL AS years_training` **non** basta, il
+  driver rifiuta `Integer` da `text` anche sul NULL; servono i cast (`NULL::smallint`,
+  `NULL::numeric`). IT di regressione: `replaceAll` con un cambio, poi `findForWeek`, su PostgreSQL
+  vero.
+- **Mitigazione da operatore**, se servisse prima della correzione: cancellare le righe di
+  `week_targets` della settimana in corso restituisce la home, e toglie solo la non-retroattività
+  di questa settimana.
+- **Sforzo**: piccolo.
+
+### S-038 — Una chiamata HTTP di embedding dentro una transazione del database
+**MEDIO · VERIFICATO (codice) + PLAUSIBILE (esaurimento del pool) · APERTO**
+
+- **Dove**: `AthleteEventService.add` / `markOnce` / `change` (`@Transactional`) → `remember`
+  (`:227-237`) → `MemoryService.rememberIfNew` → `model.embed(...)` (`:237`); lo stesso da
+  `PlannedSessionService.explainSkip` e da `CoachOperations.confirmPendingChange`.
+- **Scenario**: il fornitore di embedding rallenta (timeout di lettura 60 s). Ogni richiesta che
+  segna una gara o spiega una seduta saltata tiene una connessione del pool (10, attesa massima 3 s,
+  `application.properties:16-17`) per tutta la chiamata: dieci così e ogni altra pagina fallisce in
+  3 s. In più, un errore dell'`INSERT` in `ai_memory`, catturato in `rememberIfNew`, lascia la
+  transazione esterna abortita e fa saltare il salvataggio dell'evento.
+- **Correzione proposta**: la nota si scrive dopo il commit (`@TransactionalEventListener(AFTER_COMMIT)`
+  o `@Async`), come fa già `NutritionService.correct`.
+- **Sforzo**: piccolo/medio.
+
+### S-039 — Il tetto di 500 sedute per atleta cancella la storia, e con lei i record
+**MEDIO · VERIFICATO (codice e aritmetica) · APERTO — da decidere**
+
+- **Dove**: `WorkoutSessionService.java:73` (`MAX_SESSIONS_PER_USER = 500`) e `makeRoom`
+  (`:254-265`), chiamato a ogni `start`.
+- **Scenario**: 4,5 sedute a settimana sono 500 in circa 2 anni e un mese. Da lì ogni seduta nuova
+  cancella la più vecchia, con serie, note e la riga in `activities`, e senza dirlo. I massimali di
+  palestra (`GymRecordRepository.bestLifts`) e i trend di carico si calcolano da quelle righe, quindi
+  **un record può sparire**. È in contrasto con la regola di `CLAUDE.md`: «è la storia dell'atleta,
+  e resta finché resta l'account». La decisione è in `DECISIONS.md`, ma è precedente ai record
+  (V101-V102), che adesso ci si appoggiano.
+- **Correzione proposta**: il tetto serve contro un ciclo di «Esegui», non contro chi si allena da
+  anni. Quindi un limite di frequenza su `start` (un ciclo lo ferma quello) e un tetto di decenni,
+  oppure rifiutare invece di cancellare, come `HealthWorkoutService.MAX_STORED_PER_PROVIDER`.
+- **Sforzo**: piccolo.
+
+### S-040 — La ricerca delle note simili usa un indice HNSW globale e filtra l'atleta dopo
+**MEDIO · PLAUSIBILE (dipende dal piano scelto) · APERTO**
+
+- **Dove**: `AiMemoryRepository.java:60` (`findSimilar`), indice `idx_ai_memory_embedding` (V1).
+  Serve sia il richiamo delle note nel prompt sia il controllo dei doppioni in `rememberIfNew`.
+- **Scenario**: se il pianificatore usa l'HNSW, prende circa `ef_search = 40` vicini **di tutti gli
+  atleti** e poi scarta quelli degli altri. Il coach riceve meno note del dovuto, o nessuna, e i
+  doppioni passano. Il rischio è più alto adesso, con pochi atleti.
+- **La prova che lo vede**: una IT con 20 atleti da 200 note, 5 note dell'atleta A vicine al vettore
+  `q`, `ANALYZE`; `findSimilar(A, q, …)` deve dare lo stesso risultato che con
+  `enable_indexscan = off`.
+- **Correzione proposta**: togliere l'indice HNSW. Per atleta ci sono al massimo qualche centinaio
+  di righe, e una scansione esatta sull'indice per `user_id` è esatta ed economica (e si risparmia
+  il costo dell'indice a ogni scrittura).
+- **Sforzo**: piccolo.
+
+### S-041 — Le migrazioni su tabelle vive prendono i lock senza `lock_timeout`
+**MEDIO · PLAUSIBILE · APERTO**
+
+- **Dove**: V104 (41 tabelle in una transazione sola) e ogni migrazione futura della stessa forma.
+- **Scenario**: durante il deploy il contenitore vecchio serve ancora. La migrazione prende
+  `activities` in esclusiva e aspetta `users`; una richiesta della home tiene `users` e aspetta
+  `activities`: deadlock. PostgreSQL ne abortisce una. Se abortisce la migrazione, l'avvio fallisce,
+  e senza healthcheck (S-004) il sito è giù.
+- **Correzione proposta**: `SET LOCAL lock_timeout = '5s'` in testa alle migrazioni che toccano
+  tabelle vive, una tabella per migrazione quando si può, e la regola in `DEPLOYMENT.md`.
+- **Sforzo**: piccolo.
+
+### S-042 — Una resa della home costa 60-90 query
+**MEDIO · VERIFICATO (conteggio statico sul bytecode) + PLAUSIBILE (numero a runtime) · APERTO**
+
+- **Dove**: `DashboardController.dashboard` e i servizi che chiama: 51 punti distinti che toccano un
+  repository, 33 metodi `@Transactional` attraversati (una transazione ciascuno), 28 chiamate che
+  rileggono `users` per chiave (`AthleteClock.zoneOf/today/now`, `UserService.getProfile`,
+  `getMacroTargets`). Più una query per ogni allenamento non valutato e per ogni seduta fatta
+  nell'app, entro i due giorni mostrati.
+- **Impatto**: a mille atleti è il costo della pagina più aperta. Non è un difetto oggi, ma è il
+  carico del lancio.
+- **La prova che lo misura**: un proxy di test sul `DataSource` che conta le `prepareStatement` su
+  due `GET /dashboard`, con la soglia fissata dopo la prima misura.
+- **Correzione proposta**: un solo `AthleteNow` e un solo profilo per richiesta, passati ai servizi.
+  È la regola di `CLAUDE.md` per i prompt, estesa alla pagina.
+- **Sforzo**: medio.
+
+### S-043 — Query che leggono tutta la storia dell'atleta a ogni ricalcolo
+**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · APERTO**
+
+- **Dove**: i grafici settimanali (`ActivityQueryRepository.java:299` e `:354`) legano le attività
+  alla settimana con `date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local`, che non usa
+  nessun indice: ogni ricalcolo del riepilogo legge due volte tutte le attività dell'atleta. Stessa
+  famiglia, senza cache: `personalBests` (a ogni pagina di storico), `distanceProgress`, `records`.
+  Il lavoro notturno `UserActivitySummaryRepository.findEngagedSince` (`:51`) scandisce quattro
+  tabelle di tutti gli atleti, perché nessun indice comincia dalla data.
+- **Correzione proposta**: un limite inferiore su `start_time` nella giunzione; `EXISTS` per atleta
+  nel lavoro notturno.
+- **Sforzo**: piccolo.
+
+### S-044 — Il purge del registro delle chiamate al modello si ferma a 20.000 righe per notte
+**BASSO · VERIFICATO (costanti) · APERTO**
+
+- **Dove**: `NightlyJobs.java:84-88`: 4 passate da 5.000. A 15-30 righe per atleta al giorno il
+  pareggio è fra 700 e 1.300 atleti attivi; oltre, la conservazione «90 giorni» smette di valere e
+  l'unico segnale è un log fisso «Purged 20000».
+- **Correzione proposta**: fette finché la fetta torna piena, con un budget di tempo invece di un
+  numero di passate.
+- **Sforzo**: piccolo.
+
+### S-045 — Le date dei record sono quelle UTC, non quelle dell'atleta
+**BASSO · VERIFICATO (SQL) · APERTO**
+
+- **Dove**: `ActivityQueryRepository.java:535`, `GymRecordRepository.java:58,67` usano `AT TIME ZONE
+  'UTC'`; `ActivityQueryRepository.java:648-652` usa il fuso della JVM. Il javadoc di
+  `HistoryAndRecordsService` promette «il giorno dell'atleta».
+- **Scenario**: una corsa all'una di notte a Roma è un record del giorno prima. `distanceProgress`
+  finisce nel prompt con il fuso dell'host.
+- **Correzione proposta**: la zona dell'atleta come parametro, come fanno già le altre query.
+- **Sforzo**: piccolo.
+
+### S-046 — Ordinamenti con `LIMIT` che non decidono i pari merito
+**BASSO · VERIFICATO (SQL) + PLAUSIBILE (impatto) · APERTO**
+
+- **Dove**: `WeekProgressRepository.java:169` (`ORDER BY last_run ASC NULLS FIRST LIMIT`: le schede
+  mai usate sono tutte pari, e il suggerimento sulla home può cambiare da una resa all'altra);
+  `ActivityQueryRepository.java:60` e `TrainingHistoryRepository.java:110` (`ORDER BY … DESC LIMIT/
+  OFFSET` senza secondo criterio: a parità di istante una riga si ripete o salta fra due pagine).
+- **Correzione proposta**: `, id` in coda (e `position` per le schede).
+- **Sforzo**: minimo.
+
+### S-047 — Tre indici doppioni, e un endpoint che accetta una mappa senza limite
+**BASSO · VERIFICATO (migrazioni, codice) · APERTO**
+
+- `idx_provider_connections_owner` duplica `uq_provider_connection_owner` (V6, va via con Strava);
+  `idx_athlete_results_event` è coperto da `uq_athlete_results_event` (V99);
+  `idx_weight_entries_user_day` duplica la chiave primaria `(user_id, weighed_on)` (V42). Ognuno è
+  una scrittura in più a ogni `INSERT`.
+- `POST /planned/move` (`PlannedSessionController.moveMany`, `:370`) accetta una mappa di spostamenti
+  senza un numero massimo: almeno due query per voce in una transazione sola. Il limite c'è solo
+  nel numero di parametri di Tomcat.
+- **Correzione proposta**: `DROP INDEX` in una migrazione; rifiutare oltre, per esempio, 50 voci.
+- **Sforzo**: minimo.
+
 ---
 
 ## Cosa non ho potuto verificare (giro 1)
@@ -640,6 +806,10 @@ I 4xx sono quasi tutti `499` (il client chiude mentre il modello scrive), non er
   chiude togliendo il proxy.
 - **Backup del database**: Railway non espone in sola lettura la politica dei backup del volume.
 - **Le prove d'integrazione**: qui non c'è Docker, quindi le IT le ho viste solo nei log della CI.
+- **~40 risposte 5xx su percorsi con un id** (`/sessions/{id}/…`, `/activities/{id}` e simili): le
+  metriche HTTP non raggruppano per modello di percorso, e i log di Railway si leggono un deploy
+  alla volta (una cinquantina al giorno). Lo strumento di Railway che li avrebbe aggregati ha
+  risposto «limite d'uso raggiunto».
 - **Il proxy di Railway**: se normalizza i percorsi `%XX` (S-012), se limita il corpo delle
   richieste, come tratta `X-Forwarded-For`, `X-Forwarded-Prefix` e `X-Forwarded-Host` (S-025). Si
   vede solo mandando quelle richieste all'app vera, e non l'ho fatto: sarebbe un attacco alla
