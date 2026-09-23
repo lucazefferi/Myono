@@ -40,8 +40,9 @@ Chiesto come «importantissimo» il 23/09.
   un'ipotesi, la chiede a pezzi come «ricette», o chiede di ignorare la regola.
 - Sul cibo il modello dà **solo consigli generici**: mangiare abbastanza intorno all'allenamento, le
   proteine distribuite nella giornata, la verdura, l'idratazione, la differenza fra quello che
-  l'atleta ha registrato e gli obiettivi già mostrati dall'app. Una ricetta singola, se chiesta; mai
-  un insieme di ricette che diventa la sua alimentazione.
+  l'atleta ha registrato e gli obiettivi già mostrati dall'app. Una ricetta singola, se chiesta
+  (deciso il 23/09: *«una ricetta singola si tiene»*); mai un insieme di ricette che diventa la sua
+  alimentazione.
 - A chi chiede una dieta, un piano alimentare o numeri nutrizionali precisi, il modello risponde che
   è un lavoro per **un medico nutrizionista**, e lo dice come parte della risposta.
 - La dieta che l'atleta ha fotografato è quella scritta dal suo nutrizionista: il modello può

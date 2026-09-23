@@ -17207,7 +17207,7 @@ di sistema. Diete di nessun tipo, solo consigli generici e il rinvio al medico n
 farmaco, per nome o per marca; nessuna diagnosi; infortuni e patologie riferiti dall'atleta: consigli
 generici su come adattare l'allenamento, e il rinvio al medico o al fisioterapista quando serve. La
 regola 8 della chat e il perimetro degli argomenti sono riscritti in accordo (via la lista della
-spesa; una ricetta singola resta). Il blocco fa parte dell'impronta dei commenti della home, quindi
+spesa; una ricetta singola resta - confermato lo stesso giorno: *«una ricetta singola si tiene»*). Il blocco fa parte dell'impronta dei commenti della home, quindi
 quelli scritti prima si riscrivono sotto la regola nuova.
 
 `EveryCoachKeepsTheHealthBoundaryTest` controlla che la chat finisca con il blocco in ogni tono, e che
