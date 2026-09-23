@@ -909,7 +909,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-053 — Il self-report dimezza le domande in chat: ~12 al giorno invece di 25
-**MEDIO · VERIFICATO (codice riletto; banco del subagente: 25 messaggi, 12 risposte, 25 righe) · APERTO — da decidere**
+**MEDIO · VERIFICATO (codice riletto; banco del subagente: 25 messaggi, 12 risposte, 25 righe) · CORRETTO (corsia sua: `reserveNoteRead` scrive `notes:`, tetto `app.ai.daily-note-read-cap` (30, `AI_DAILY_NOTE_READ_CAP`) e tetto della piattaforma sopra; le venticinque escludono `notes:%`; il posto di concorrenza si prende prima della riga. `ReadingANoteIsNotAQuestionTest`, `SelfReportNotesTest.noSlotNoRow`, viste fallire)**
 
 - **Dove**: `ChatService.java:370` chiama `SelfReportNotes.readAndRemember` prima della propria
   prenotazione; `SelfReportNotes.java:127` prenota `"self-report"` nella corsia delle 25. Ogni
@@ -1185,7 +1185,7 @@ raggruppano.
   in 60 giorni; `WeightTrendPrompt.java:39` la scrive come «over the last 7 days».
 
 ### S-078 — Obiettivo calorico scritto a mano: carboidrati e grassi restano quelli della stima
-**MEDIO · VERIFICATO dal subagente (banco) · APERTO — da decidere**
+**MEDIO · VERIFICATO dal subagente (banco) · IN SOSPESO per Davide (23/09 - «78 lascia per Davide»; la domanda è in `docs/FUTURE_IMPL.md` §13.6)**
 
 - `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
 

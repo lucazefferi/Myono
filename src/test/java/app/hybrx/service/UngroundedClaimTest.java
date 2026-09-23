@@ -68,7 +68,7 @@ class UngroundedClaimTest {
         AiBudgetGuard budget = new AiBudgetGuard(
                 mock(app.hybrx.repository.AiCallRepository.class), new RateLimiter(), ids,
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
-                mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0);
+                mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30);
         service = new MemoryService(memories, provider, budget, ids, 0.70,
                 mock(org.springframework.context.ApplicationEventPublisher.class));
     }

@@ -37,18 +37,19 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         AiCallRepository calls = mock(AiCallRepository.class);
         DataAccessResourceFailureException down =
                 new DataAccessResourceFailureException("Connection is not available, request timed out");
-        when(calls.countCappedFor(any(), any(), anyString(), anyString(), anyString())).thenThrow(down);
+        when(calls.countCappedFor(any(), any(), anyString(), anyString(), anyString(), anyString())).thenThrow(down);
         when(calls.countWithPrefixFor(any(), any(), anyString())).thenThrow(down);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0);
+                mock(UserAccountRepository.class), "", 10, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0, 30);
         UUID athlete = UUID.randomUUID();
 
         for (int i = 0; i < 30; i++) {
             assertThat(guard.tryAcquireCallSlot()).as("posto libero al giro %d", i).isTrue();
-            AiBudgetGuard.Reservation reservation = switch (i % 3) {
+            AiBudgetGuard.Reservation reservation = switch (i % 4) {
                 case 0 -> guard.reserve(athlete, "chat");
                 case 1 -> guard.reservePhoto(athlete, AiBudgetGuard.PHOTO_PREFIX + "meal");
+                case 2 -> guard.reserveNoteRead(athlete, "self-report");
                 default -> guard.reserveAdvice(athlete, "advice");
             };
             assertThat(reservation.refused()).as("senza registro non si spende").isTrue();

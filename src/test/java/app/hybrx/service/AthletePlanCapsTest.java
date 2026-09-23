@@ -41,7 +41,7 @@ class AthletePlanCapsTest {
         return new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "",
-                100, 10, 10, 10, free, free, free, 1000, 20, 0);
+                100, 10, 10, 10, free, free, free, 1000, 20, 0, 30);
     }
 
     private void onPlan(AthletePlan plan) {
@@ -51,7 +51,7 @@ class AthletePlanCapsTest {
     }
 
     private void alreadySpent(long spent) {
-        when(calls.countCappedFor(any(), any(Instant.class), any(), any(), any())).thenReturn(spent);
+        when(calls.countCappedFor(any(), any(Instant.class), any(), any(), any(), any())).thenReturn(spent);
     }
 
     @Test
@@ -148,7 +148,7 @@ class AthletePlanCapsTest {
         AiBudgetGuard guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "",
-                100, 10, 10, 10, 10, 10, 10, 1000, 20, 0);
+                100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30);
         alreadySpent(0);
 
         guard.checkAllowance(athlete);

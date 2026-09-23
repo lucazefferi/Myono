@@ -38,10 +38,11 @@ import app.hybrx.util.RateLimiter;
  *       restart does not hand anyone a fresh allowance, over a window that opens at the first
  *       call after the previous one expired and runs to the athlete's next local midnight, but
  *       never less than twenty hours ({@link AthleteClock#allowanceWindowStart}, V71). One
- *       interaction is one completion, whatever it produced: a question, a note. Photographs are
- *       not among them: they have a smaller lane of their own ({@link #PHOTO_PREFIX}), and an
- *       upload counts once there and not once per image, because every picture in it travels in
- *       the same request.
+ *       interaction is one completion the athlete asked for. Three kinds are not among them, each
+ *       with a lane and a ceiling of its own: photographs ({@link #PHOTO_PREFIX}, an upload counts
+ *       once and not once per image, because every picture in it travels in the same request),
+ *       the advice under the dashboard boxes ({@link #ADVICE_PREFIX}) and the reading of what the
+ *       athlete wrote for a note ({@link #NOTES_PREFIX}).
  *   <li><b>20 concurrent calls across the process</b> — bounds what the provider can bill at any
  *       one instant, and stops a traffic spike turning into a queue of paid requests.
  *   <li><b>A daily cap for the whole platform</b> — the same ledger, counted across every athlete.
@@ -80,6 +81,7 @@ public class AiBudgetGuard {
     private final Caps free;
     private final long platformCallsPerDay;
     private final long platformTokensPerDay;
+    private final long noteReadsPerDay;
     private final Semaphore concurrentCalls;
 
     /**
@@ -130,7 +132,8 @@ public class AiBudgetGuard {
                     long freePhotosPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls,
-            @Value("${app.ai.daily-platform-token-cap:0}") long platformTokensPerDay) {
+            @Value("${app.ai.daily-platform-token-cap:0}") long platformTokensPerDay,
+            @Value("${app.ai.daily-note-read-cap:30}") long noteReadsPerDay) {
         this.calls = calls;
         this.rateLimiter = rateLimiter;
         this.ids = ids;
@@ -150,6 +153,7 @@ public class AiBudgetGuard {
         this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay);
         this.platformCallsPerDay = platformCallsPerDay;
         this.platformTokensPerDay = platformTokensPerDay;
+        this.noteReadsPerDay = noteReadsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
 
@@ -208,6 +212,19 @@ public class AiBudgetGuard {
      * button, unlike a page filling five panels; the platform ceiling; and a row in the ledger.
      */
     public static final String PHOTO_PREFIX = "photo:";
+
+    /**
+     * Prefix marking the reading of what the athlete wrote, for a note to remember.
+     *
+     * <p>Every chat message long enough to hold a fact is read a second time, by a completion that
+     * looks for one ({@code SelfReportNotes}). Counted among the twenty-five it made every message
+     * cost two, and the athlete got twelve questions a day instead of the twenty-five the bar
+     * promised (scan S-053). It is counted - a completion nobody counted is what the audit of
+     * September 2026 found behind the check-up (C-1) - but in a lane of its own, with its own
+     * ceiling, {@code app.ai.daily-note-read-cap}, and the platform ceiling on top. At that ceiling
+     * the reading is skipped and nothing else: the athlete never waits on it.
+     */
+    public static final String NOTES_PREFIX = "notes:";
 
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
@@ -272,7 +289,7 @@ public class AiBudgetGuard {
         // tetto smetteva di essere un tetto. Vedi AthleteClock.allowanceWindowStart.
         Instant since = clock.allowanceWindowStart(userId);
         long today = calls.countCappedFor(userId, since,
-                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%");
+                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%", NOTES_PREFIX + "%");
         if (today >= capsFor(userId).calls()) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             metrics.recordRefusal("daily_cap");
@@ -422,7 +439,7 @@ public class AiBudgetGuard {
         // finestra, e l'atleta leggeva un numero che il tetto non rispettava (S-075).
         Instant since = clock.activeWindowStart(userId);
         long spent = calls.countCappedFor(userId, since,
-                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%");
+                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%", NOTES_PREFIX + "%");
         long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
         // Mai sotto zero: il conteggio puo' superare il tetto di uno, perche' la chiamata si
         // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
@@ -569,6 +586,31 @@ public class AiBudgetGuard {
                             ? Refusal.DAILY_CAP_REACHED : platformCeiling();
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+            }
+        } catch (RuntimeException ledgerDown) {
+            return ledgerUnavailable(userId, ledgerDown);
+        }
+    }
+
+    /**
+     * The note-reading lane's reservation, same shape as {@link #reserveAdvice}.
+     *
+     * <p>The feature is written with {@link #NOTES_PREFIX} in front, here and not by the caller, so
+     * the one caller cannot forget it and land back among the twenty-five.
+     */
+    public Reservation reserveNoteRead(UUID userId, String feature) {
+        try {
+            synchronized (lockFor(userId)) {
+                Refusal refusal;
+                if (isUnlimited(userId)) {
+                    refusal = platformCeiling();
+                } else {
+                    long spent = calls.countWithPrefixFor(
+                            userId, clock.allowanceWindowStart(userId), NOTES_PREFIX + "%");
+                    refusal = spent >= noteReadsPerDay ? Refusal.DAILY_CAP_REACHED : platformCeiling();
+                }
+                return new Reservation(refusal,
+                        refusal == null ? recordCall(userId, NOTES_PREFIX + feature) : null);
             }
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);

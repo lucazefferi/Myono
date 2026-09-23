@@ -64,11 +64,12 @@ class LedgerRecordsSpendTest {
     void theSpendIsWrittenAfterTheAnswer() throws IOException {
         for (String service : BILLED) {
             String source = sourceOf(service);
-            // Three names for the same act since the September 2026 audit (M-7): the lanes each
-            // got a reservation that counts and records under one lock. Whichever it is, it is the
-            // line that must come first.
+            // Several names for the same act since the September 2026 audit (M-7): the lanes each
+            // got a reservation that counts and records under one lock, and the note reading got
+            // its own lane with S-053. Whichever it is, it is the line that must come first.
             int reserved = List.of("budget.recordCall(", "budget.reserve(",
-                            "budget.reservePhoto(", "budget.reserveAdvice(").stream()
+                            "budget.reservePhoto(", "budget.reserveAdvice(",
+                            "budget.reserveNoteRead(").stream()
                     .mapToInt(name -> indexOrMax(source, name))
                     .min()
                     .orElse(Integer.MAX_VALUE);

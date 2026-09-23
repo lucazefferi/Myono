@@ -27,10 +27,10 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * stored data rather than an in-memory counter, so a restart does not hand anyone a fresh
      * allowance.
      *
-     * <p>Three named exclusions rather than a collection, and that is a deliberate stopping point:
-     * JPQL has no portable "not like any of these", and the native alternative would be a query no
-     * test in this project can see, since they all mock this interface. A fourth lane is the moment
-     * to change the shape, not before.
+     * <p>Four named exclusions rather than a collection - embeddings, advice, photographs, note
+     * reading (S-053) - and that is a deliberate stopping point: JPQL has no portable "not like any
+     * of these", and the native alternative would be a query no test in this project can see, since
+     * they all mock this interface. A fifth lane is the moment to change the shape, not before.
      *
      * <p>The exclusion is a prefix, not a list, because it has to keep working when a feature is
      * added: anything tagged {@code embed:*} is an embedding — a hundredth of the price of a
@@ -44,11 +44,13 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
               AND c.feature NOT LIKE :excludedPrefix
               AND c.feature NOT LIKE :alsoExcluded
               AND c.feature NOT LIKE :excludedToo
+              AND c.feature NOT LIKE :excludedLast
             """)
     long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since,
             @Param("excludedPrefix") String excludedPrefix,
             @Param("alsoExcluded") String alsoExcluded,
-            @Param("excludedToo") String excludedToo);
+            @Param("excludedToo") String excludedToo,
+            @Param("excludedLast") String excludedLast);
 
     /**
      * Calls of one kind, for a budget of its own.

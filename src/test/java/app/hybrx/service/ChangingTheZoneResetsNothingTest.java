@@ -42,7 +42,7 @@ class ChangingTheZoneResetsNothingTest {
         // 5 al giorno, 4 consigli, 50 in piattaforma: i numeri di AiBudgetGuardTest.
         return new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), clock, mock(UserAccountRepository.class),
-                "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0);
+                "", 3, 5, 4, 5, 5, 4, 5, 50, 2, 0, 30);
     }
 
     @Test
@@ -62,9 +62,9 @@ class ChangingTheZoneResetsNothingTest {
     @DisplayName("la barra conta dalla stessa finestra del tetto")
     void theBarCountsLikeTheCap() {
         AiCallRepository calls = mock(AiCallRepository.class);
-        when(calls.countCappedFor(eq(athlete), eq(windowOpened), anyString(), anyString(), anyString()))
+        when(calls.countCappedFor(eq(athlete), eq(windowOpened), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(5L);
-        when(calls.countCappedFor(eq(athlete), eq(midnightJustPassed), anyString(), anyString(), anyString()))
+        when(calls.countCappedFor(eq(athlete), eq(midnightJustPassed), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(0L);
         AiBudgetGuard guard = guardWith(calls);
 

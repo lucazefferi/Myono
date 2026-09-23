@@ -53,10 +53,12 @@ import app.hybrx.model.MemorySource;
  * counter moving. The uncapped prefix is for embeddings, which is what its name says, and
  * {@code UncappedIsOnlyForEmbeddingsTest} now keeps it that way.
  *
- * <p>So it reserves like every other completion. The price is real and accepted: a message long
- * enough to be read costs the athlete two of their twenty-five instead of one. What it buys is that
- * the number in the ledger is the bill. At the cap the extraction is skipped, never the answer —
- * this runs after the athlete already has theirs.
+ * <p>So it reserves like every other completion - but in a lane of its own
+ * ({@link AiBudgetGuard#NOTES_PREFIX}, {@code app.ai.daily-note-read-cap}), not among the athlete's
+ * twenty-five. For a while it was among them, and every message long enough to be read cost two:
+ * twelve questions a day on a bar that said twenty-five (scan S-053). The number in the ledger is
+ * still the bill, and the platform ceiling still applies. At the cap the extraction is skipped,
+ * never the answer — this runs after the athlete already has theirs.
  */
 @Service
 public class SelfReportNotes {
@@ -121,23 +123,27 @@ public class SelfReportNotes {
                     where, userId);
             return;
         }
-        // Reserved against the athlete's cap and the platform's, in one step, before any slot is
-        // taken: a refusal writes nothing and holds nothing. Logged rather than swallowed, because
-        // a note quietly not written is the failure this class exists to end.
-        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "self-report");
-        if (reservation.refused()) {
-            log.info("Did not read the {} of user {} for notes: {}", where, userId,
-                    reservation.refusal());
-            return;
-        }
         // The shared ceiling, not the batch one. This is behind something a person just did, so it
         // belongs with interactive traffic - and the batch pool is two permits wide, which would
         // silently drop notes the moment two athletes wrote at once.
+        //
+        // The slot FIRST, then the reservation: the reservation writes the ledger row, and the other
+        // way round a busy moment left a row for a call that never went out, counted against a cap
+        // all the same (scan S-053).
         if (!budget.tryAcquireCallSlot()) {
             log.info("Did not read the {} of user {} for notes: no call slot free", where, userId);
             return;
         }
         try {
+            // Its own lane with its own ceiling, and the platform's: not among the athlete's
+            // twenty-five, where it made every message cost two (S-053). Logged rather than
+            // swallowed, because a note quietly not written is the failure this class exists to end.
+            AiBudgetGuard.Reservation reservation = budget.reserveNoteRead(userId, "self-report");
+            if (reservation.refused()) {
+                log.info("Did not read the {} of user {} for notes: {}", where, userId,
+                        reservation.refusal());
+                return;
+            }
             java.util.UUID callId = reservation.callId();
             var response = client.prompt()
                     .system(language.instructionFor(userId) + EXTRACTION_PROMPT)

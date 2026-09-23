@@ -56,7 +56,7 @@ class SelfReportNotesTest {
     void setUp() {
         when(coach.withoutTools()).thenReturn(Optional.of(client));
         when(budget.tryAcquireCallSlot()).thenReturn(true);
-        when(budget.reserve(any(UUID.class), anyString()))
+        when(budget.reserveNoteRead(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
         when(memory.rememberIfNew(any(), anyString(), any()))
@@ -139,28 +139,48 @@ class SelfReportNotesTest {
      * gate; this <em>is</em> the completion.
      */
     @Test
-    @DisplayName("the extraction is reserved against the caps like any other completion")
+    @DisplayName("the extraction is reserved like any other completion, in the note-reading lane")
     void theCallIsCounted() {
         modelAnswers("NOTHING");
 
         notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
 
-        verify(budget).reserve(ATHLETE, "self-report");
+        // Its own lane, not the twenty-five questions: there it made every message cost two (S-053).
+        verify(budget).reserveNoteRead(ATHLETE, "self-report");
+        verify(budget, never()).reserve(any(UUID.class), anyString());
         verify(budget, never()).recordCall(any(), contains(AiBudgetGuard.UNCAPPED_PREFIX));
         verify(budget).releaseCallSlot();
     }
 
-    /** And when the caps say no, nothing is called and no slot is held. */
+    /** And when the caps say no, nothing is called and the slot is given back. */
     @Test
-    @DisplayName("at the cap the extraction is skipped, and no slot is taken for it")
+    @DisplayName("at the cap the extraction is skipped, and the slot is given back")
     void atTheCapNothingIsCalled() {
-        when(budget.reserve(any(UUID.class), anyString())).thenReturn(
+        when(budget.reserveNoteRead(any(UUID.class), anyString())).thenReturn(
                 new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
 
         notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
 
-        verify(budget, never()).tryAcquireCallSlot();
+        verify(client, never()).prompt();
+        verify(budget).releaseCallSlot();
         verify(memory, never()).rememberIfNew(any(), anyString(), any());
+    }
+
+    /**
+     * <b>No free slot, no row in the ledger.</b> The reservation writes the row; taken before the
+     * slot, a busy moment left a row for a call that never went out, and the note-reading
+     * allowance was spent on nothing (scan S-053).
+     */
+    @Test
+    @DisplayName("with no call slot free nothing is reserved, so nothing is counted")
+    void noSlotNoRow() {
+        when(budget.tryAcquireCallSlot()).thenReturn(false);
+
+        notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
+
+        verify(budget, never()).reserveNoteRead(any(UUID.class), anyString());
+        verify(budget, never()).reserve(any(UUID.class), anyString());
+        verify(client, never()).prompt();
     }
 
     /** With no provider configured nothing happens, and nothing fails either. */

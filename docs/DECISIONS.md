@@ -17009,3 +17009,20 @@ in tutti e due i casi) ma richiede un fornitore SMTP che oggi non c'è; e in bet
 si attivano a mano, quindi chi si iscrive con un indirizzo non suo non ottiene comunque niente.
 `ATakenEmailLooksLikeANewOneTest`, vista fallire; `RegistrationIT` controlla anche che l'hash del
 proprietario non cambi.
+
+**S-053 — la lettura delle note ha una corsia sua (23/09).** Ogni messaggio in chat abbastanza lungo
+da contenere un fatto viene riletto da una seconda chiamata al modello, che cerca qualcosa da
+ricordare (`SelfReportNotes`). Dall'audit di settembre (C-1) era contata fra le venticinque domande,
+giustamente contata e nel posto sbagliato: ogni messaggio ne costava due, e il banco del subagente ha
+avuto 12 risposte su 25 messaggi. In più prenotava prima di prendere il posto di concorrenza, e senza
+posto la riga restava scritta per una chiamata mai partita. Ora ha la forma che hanno già foto e
+consigli: prefisso `notes:` messo dal guardiano e non dal chiamante (`reserveNoteRead`), un tetto suo
+(`app.ai.daily-note-read-cap`, 30 per finestra, uno solo per i due piani perché non è una cosa che
+l'atleta compra), e il tetto della piattaforma sopra; e il posto si prende prima della riga. La query
+delle venticinque ha quattro esclusioni nominate invece di tre: il commento sul repository diceva che
+la quarta corsia era il momento di cambiare forma, ed è stato riscritto per dire la quinta, perché
+una lista in JPQL vorrebbe dire SQL nativo che nessuna prova qui vede. *Non fatto:* separare il tetto
+per piano, finché i piani non esistono. `ReadingANoteIsNotAQuestionTest` e
+`SelfReportNotesTest.noSlotNoRow`, viste fallire togliendo l'esclusione, il prefisso e l'ordine.
+DEPLOYMENT diceva ancora `embed:self-report` «uncapped», cioè il buco di C-1 come se fosse la regola:
+corretto.

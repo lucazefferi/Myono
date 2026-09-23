@@ -1587,6 +1587,12 @@ Interagisce solo con tool Java tipizzati.
   > prefisso «non contato» accanto ai soli `model.embed`. E **le foto dei pasti stanno nella
   > corsia delle foto** come ogni altra immagine (M-4): erano contate fra le venticinque
   > generiche, un fattore dieci sulla corsia fatta per evitarlo.
+  > **[v1.6] (2026-09-23)** «Costa un'interazione all'atleta» qui sopra non vale più: contata
+  > fra le venticinque, ogni messaggio in chat ne costava due e l'atleta aveva dodici domande
+  > (scan S-053). La lettura delle note ha **una corsia sua** (`notes:`, `reserveNoteRead`,
+  > 30 per finestra, `AI_DAILY_NOTE_READ_CAP`) e resta sotto il tetto della piattaforma; prende
+  > il posto di concorrenza prima di scrivere la riga, così un momento di carico non conta una
+  > chiamata mai partita.
 
 > **Perché questa scelta.** La sanificazione dell'output è il punto che più spesso manca
 > nelle app LLM: un modello indotto da prompt injection a emettere

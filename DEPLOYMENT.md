@@ -696,6 +696,11 @@ The AI caps are per plan. Every one falls back to the single cap that existed be
 | `app.ai.paid.daily-photo-cap` | `AI_PAID_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (5) |
 | `app.ai.free.daily-photo-cap` | `AI_FREE_DAILY_PHOTO_CAP` | `app.ai.daily-photo-cap` (5) |
 
+One more lane sits outside the plans: `app.ai.daily-note-read-cap` (`AI_DAILY_NOTE_READ_CAP`, 30),
+the reading of what an athlete writes for a note to remember. It used to be counted among the
+twenty-five questions, which made every chat message cost two (scan S-053); it has its own ceiling
+now and still counts against the platform cap. At the ceiling the note is skipped, never the answer.
+
 While the two sets are equal the guard reads no account at all, so the split is free until you use
 it. Set the free values lower and the per-athlete lookup begins — one indexed read before a call that
 takes seconds, and deliberately not cached so an upgrade takes effect immediately.
@@ -797,12 +802,14 @@ ones. An athlete who sees a week overstated has to delete the extra activity fro
 free-text box, and the notes written during a workout (read once, when it is finished). Nothing to
 configure. Two operational facts:
 
-- The call is written to the ledger as `embed:self-report`, **uncapped**. It does not spend the
-  athlete's daily allowance of questions, deliberately: that allowance exists to bound what they can
-  ask for, and this happens behind what they already said. It is still measured, so it shows up in
-  any billing question.
-- It runs asynchronously on the shared call pool. Under load a slot may be refused, and the log then
-  says `Did not read the <surface> of user <id> for notes: no call slot free` — the athlete's own
+- The call is written to the ledger as `notes:self-report`, in a lane of its own with its own
+  ceiling, `AI_DAILY_NOTE_READ_CAP` (30 per athlete per window), and the platform cap on top. It
+  does not spend the athlete's twenty-five questions: counted there it made every chat message cost
+  two (scan S-053). It was once written as `embed:self-report`, uncapped, and that was a hole (audit
+  C-1); rows with that name in an old ledger are from before.
+- It runs asynchronously on the shared call pool, and takes a slot **before** it reserves, so a busy
+  moment writes no row. Under load the log says `Did not read the <surface> of user <id> for notes:
+  no call slot free`; at the ceiling it says `... for notes: DAILY_CAP_REACHED`. The athlete's own
   text is saved either way; only the derived note is skipped.
 
 Migration `V72` widens the `ai_memory` source constraint to accept `SELF_REPORT`. Requires a restart

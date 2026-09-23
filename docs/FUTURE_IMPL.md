@@ -820,7 +820,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 39** — CRITICO 0 · ALTO 2 · MEDIO 12 · BASSO 24 · altre 1
+**Aperte: 38** — CRITICO 0 · ALTO 2 · MEDIO 11 · BASSO 24 · altre 1
 **Critiche e alte ancora aperte:** S-002, S-004
 <!-- scan-memo:end -->
 
@@ -865,6 +865,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 | **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |
+| **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **in sospeso per Davide** (23/09): vedi §13.6 | Davide decide come si ripartiscono |
 
 ### Le due voci ferme, per esteso
 
@@ -941,6 +942,21 @@ rompe una pagina; sono numeri sbagliati in situazioni rare.
 aperta per ore, quale durata vale per una registrata dopo, a che ora finisce la giornata alimentare.
 Lasciata in sospeso il 23/09 perché la decide Davide (*«80 deve vedere Davide»*). **Se non si decide**
 restano com'è: tre numeri sbagliati in casi rari, sullo schermo e nel prompt dei coach.
+
+### 13.6 Obiettivo calorico scritto a mano: carboidrati e grassi (scan S-078) — *in sospeso per Davide*
+
+**Cos'è.** Chi scrive a mano il proprio obiettivo di calorie (per esempio 2000 kcal) cambia solo quel
+numero: proteine, carboidrati e grassi restano quelli della stima automatica (`NutritionTargets`).
+Le tre barre dei macronutrienti, convertite in calorie, sommano allora 2744 kcal sotto un obiettivo di
+2000 - la carta dice due cose che non tornano.
+
+**La proposta di partenza.** Tenere ferme le proteine (dipendono dal peso) e ripartire il resto fra
+carboidrati e grassi nella stessa proporzione della stima; chi scrive a mano anche i macro li tiene
+come li ha scritti. **La domanda per Davide** è se la ripartizione è questa o un'altra.
+
+**Perché è ferma.** È una regola di nutrizione, non un difetto di codice. Lasciata in sospeso il 23/09
+(*«78 lascia per Davide»*). **Se non si decide** resta com'è: con un obiettivo scritto a mano le barre
+non sommano al totale, sullo schermo e nel prompt dei coach.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
