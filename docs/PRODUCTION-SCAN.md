@@ -1320,11 +1320,22 @@ che conta è la memoria della JVM, che è quasi tutta fissa: `-Xmx512m` più met
 traffico proporzionali alle richieste; disco a ~0,75 MB per atleta a settimana (S-008), contato dopo
 un anno; a 1000 atleti l'heap alzato a 1 GB. I backup del volume non sono contati.
 
-| Atleti attivi | App (RAM + CPU) | Postgres (RAM + CPU) | Volume dopo 12 mesi | Traffico | **Consumo** | **Bolletta** |
-|---|---|---|---|---|---|---|
-| 10 | 0,6 GB + 0,03 vCPU → ~7 $ | ~1 $ | 0,4 GB → 0,1 $ | 2 GB → 0,1 $ | **~8 $** | Hobby ~8 $ (7 €) |
-| 100 | 0,7–1 GB + 0,1–0,3 vCPU → 9–16 $ | 0,2 GB → ~2 $ | 4 GB → 0,6 $ | 16 GB → 0,8 $ | **~12–20 $** | Hobby 12–20 $ (10–17 €), finché il volume sta sotto i 5 GB |
-| 1000 | 1,5–2 GB + 0,5–3 vCPU → 25–80 $ | 0,5–1 GB + 0,1–0,3 vCPU → 7–16 $ | 40 GB → 6 $ | 160 GB → 8 $ | **~46–110 $** | serve Pro: 46–110 $ (40–95 €) |
+| Atleti attivi | App (RAM + CPU) | Postgres (RAM + CPU) | Volume dopo 12 mesi | Traffico | **Consumo** | **Bolletta Hobby** | **Bolletta Pro** |
+|---|---|---|---|---|---|---|---|
+| oggi | ~0,5–1 GB + 0,014 vCPU → 5–11 $ | ~1 $ | 0,13 GB → < 0,1 $ | < 1 GB → < 0,1 $ | **~6–12 $** | 6–12 $ (5–10 €) | 20 $ (17 €) |
+| 10 | 0,6 GB + 0,03 vCPU → ~7 $ | ~1 $ | 0,4 GB → 0,1 $ | 2 GB → 0,1 $ | **~8 $** | ~8 $ (7 €) | 20 $ (17 €) |
+| 100 | 0,7–1 GB + 0,1–0,3 vCPU → 9–16 $ | 0,2 GB → ~2 $ | 4 GB → 0,6 $ | 16 GB → 0,8 $ | **~12–20 $** | 12–20 $ (10–17 €), finché il volume sta sotto i 5 GB | 20 $ (17 €) |
+| 1000 | 1,5–2 GB + 0,5–3 vCPU → 25–80 $ | 0,5–1 GB + 0,1–0,3 vCPU → 7–16 $ | 40 GB → 6 $ | 160 GB → 8 $ | **~46–110 $** | non ci sta (volume oltre 5 GB) | 46–110 $ (40–95 €) |
+
+**Hobby o Pro.** Pro costa 20 $ al mese e ne include 20 di consumo, quindi **fino a circa 100 atleti
+la bolletta Pro è ferma a 20 $** (17 €), mentre Hobby costa 5–20 $ a seconda del consumo: la
+differenza è al massimo 15 $ al mese, e si annulla verso i 100 atleti. Oltre, i due piani costano
+uguale perché paga il consumo. Quello che Pro dà in più, e che conta qui: il volume fino a 1 TB
+(Hobby si ferma a 5 GB), più repliche (42 contro 6), le immagini tenute 120 ore invece di 72 per
+tornare indietro a un deploy, collaboratori nel progetto, e i dati del volume tenuti 90 giorni
+invece di 60 dopo una disdetta. Il passaggio a Pro diventa **obbligatorio** quando il database
+supera i 5 GB (S-008), e conviene **prima** del lancio vero se serve un secondo collaboratore o una
+seconda replica.
 
 Due soglie che non sono costi, ma decidono il piano:
 - **Hobby tiene al massimo 5 GB di volume, e oggi il volume è da 0,5 GB.** Il primo passo, dentro
@@ -1336,14 +1347,15 @@ Due soglie che non sono costi, ma decidono il piano:
 
 ### Il totale: modello più server
 
-| Atleti attivi | Modello (uso tipico) | Server | **Totale al mese** | Per atleta |
-|---|---|---|---|---|
-| 10 | ~6 € | ~7 € (Hobby) | **~13 €** | ~1,3 € |
-| 100 | ~60 € | 10–17 € (Hobby) | **~70–77 €** | ~0,7–0,8 € |
-| 1000, tetto di piattaforma com'è | ~78 € (87% delle richieste rifiutate, S-007) | 40–95 € (Pro) | **~120–175 €** | — (il servizio non funziona) |
-| 1000, tetto alzato | ~600 € | 40–95 € (Pro) | **~640–700 €** | ~0,65–0,7 € |
+| Atleti attivi | Modello (uso tipico) | Server Hobby | Server Pro | **Totale con Hobby** | **Totale con Pro** | Per atleta (Pro) |
+|---|---|---|---|---|---|---|
+| 10 | ~6 € | ~7 € | 17 € | **~13 €** | **~23 €** | ~2,3 € |
+| 100 | ~60 € | 10–17 € | 17 € | **~70–77 €** | **~77 €** | ~0,8 € |
+| 1000, tetto di piattaforma com'è | ~78 € (87% delle richieste rifiutate, S-007) | — | 40–95 € | — | **~120–175 €** | — (il servizio non funziona) |
+| 1000, tetto alzato | ~600 € | — | 40–95 € | — | **~640–700 €** | ~0,65–0,7 € |
 
-Il server è **metà o più della bolletta con 10 atleti, un sesto con 100, un decimo con 1000**: la parte
+Il server è **metà o più della bolletta con 10 atleti (tre quarti con Pro), un sesto-un quinto con
+100, un decimo con 1000**: la parte
 fissa (la JVM accesa, l'abbonamento) pesa finché gli atleti sono pochi, poi comanda il modello.
 Fuori da questi conti, perché non sono server: l'account sviluppatore Apple (99 $ l'anno) e Google
 Play (25 $ una volta) per l'app mobile, e il dominio.
