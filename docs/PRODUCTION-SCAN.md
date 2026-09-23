@@ -1248,6 +1248,56 @@ raggruppano.
   dopo. Da decidere se la fascia del giorno debba riscrivere anche il cibo (oggi `maxWritesPerDay` a
   sei è pensato per questo, e non succede).
 
+### S-086 — La settimana riorganizzata dalla chat: la palestra «saltata» resta in programma, e la corsa spostata appare sbarrata
+**ALTO · VERIFICATO (screenshot di produzione del 23/09 alle 14:17; codice riletto) · APERTO — da non correggere prima dell'approvazione del lotto**
+
+- **Cosa si vede**, riportato con quattro schermate: *«ho chiesto alla chat di spostare un allenamento
+  di corsa e dice che lo avrebbe spostato a giovedì e annullato la palestra, tuttavia nella
+  programmazione settimanale risulta ancora palestra e corsa; inoltre nella settimana in home
+  risultano palestra e corsa giovedì sbarrate come non eseguite, oggi è mercoledì»*. La chat ha
+  proposto «Ripetute 8 km: da mercoledì a giovedì · Forza di giovedì: salta», l'atleta ha confermato,
+  e la risposta è stata «Fatto».
+- **Cosa è successo davvero nel database: quello che la chat aveva detto.** Le ripetute sono su
+  giovedì e la palestra di giovedì è `SKIPPED` con motivo `CHOSE_NOT_TO`: un DROP del
+  pianificatore è un «saltata di proposito», non una cancellazione (`WeekRearrangementService`,
+  `case "DROP" -> row.skip(SkipReason.CHOSE_NOT_TO)`), così si può tornare indietro. Lo conferma la
+  terza schermata: aprendo la palestra di giovedì il foglio offre «Rimettila», che compare solo su
+  una seduta saltata. **Il difetto è di lettura, in tre posti che disegnano una seduta saltata come
+  se non lo fosse, o come se rendesse saltato tutto il giorno.**
+  1. **La striscia della home sbarra tutto il giorno** (`PlannedSessionService`, costruzione di
+     `WeekAtAGlance.Day`): una seduta saltata di proposito accende `plannedAndGone` anche su un giorno
+     futuro («skipped counts on the day it was skipped»), e lo stato del giorno dà la precedenza a
+     `MISSED` su `AHEAD`. Giovedì ha una seduta saltata e una ancora da fare: il giorno diventa
+     `MISSED`, il cerchio (la corsa, prima nell'ordine di lettura) si disegna sbarrato, e la palestra
+     sotto è sbarrata anche lei. Così la corsa appena spostata sembra «non eseguita» un giorno prima
+     di arrivarci.
+  2. **Il riquadro «In programma» della home elenca anche la seduta saltata**
+     (`DashboardController`, `weekPlans` da `plannedBetween` senza filtro; `week-strip.html`,
+     `th:each="booked : ${plan.sessions()}"`): «domani: Palestra 60 min, spalle e tricipiti · Corsa 8
+     km», come se la palestra ci fosse ancora.
+  3. **La pagina della settimana disegna la seduta saltata uguale alle altre** (`planned.html`,
+     l'icona dell'agenda ha solo `agenda-item-done`, nessuno stato «saltata»): la palestra di giovedì
+     ha la stessa icona piena della corsa. L'elenco sotto la distingue (`planned-skipped`), la
+     griglia no.
+- **Perché nessuna prova l'ha visto**: le prove della settimana riorganizzata
+  (`TheWeekIsRearrangedAsAWholeTest`) guardano le righe scritte nel database, e lì è tutto giusto;
+  nessuna rende la home o l'agenda dopo un DROP su un giorno futuro.
+- **Correzione proposta** (un lotto, nessuna migrazione):
+  1. Stato del giorno: su un giorno che non è passato, una seduta ancora da fare vince su una saltata
+     di proposito (`AHEAD` prima di `MISSED`); resta sbarrata **solo la disciplina saltata**, non il
+     cerchio. Un giorno passato resta com'è.
+  2. Il riquadro «In programma» non elenca le sedute saltate, o le elenca sbarrate con «Saltata ·
+     Rimettila» - da decidere quale delle due. Lo stesso vale per il pannello del giorno su
+     `/planned`, che legge le stesse righe.
+  3. Nell'agenda la seduta saltata prende una classe sua (sbarrata o spenta, come nella striscia
+     della home), così le due viste dicono la stessa cosa.
+  4. La chat dice «Forza di giovedì: la tolgo (puoi rimetterla)» invece di «salta», che l'atleta ha
+     letto come «annullata»: è la parola che ha fatto aspettare una palestra sparita.
+  - **Prove**: il caso delle schermate rifatto per intero - mercoledì, ripetute spostate a giovedì
+    sopra una palestra saltata - e poi la striscia (giovedì `AHEAD`, corsa non sbarrata, palestra
+    sbarrata), il riquadro «In programma» e l'agenda resi davvero; viste fallire sul codice di oggi.
+- **Sforzo**: piccolo-medio (mezza giornata), tutto in lettura e nei template.
+
 ---
 
 ## Codice morto (giro 1)

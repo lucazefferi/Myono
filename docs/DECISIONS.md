@@ -16707,6 +16707,14 @@ Le prove: `ExerciseTableTest`, `OnlyTheChangedExerciseIsReadTest`, `EveryExercis
 contro PostgreSQL. Viste fallire togliendo il filtro sul write-back, la condizione del pianificatore
 e l'avviso in home.
 
+**Le letture di uno stesso atleta sono in fila** (*«mettile in fila»*). Due salvataggi a pochi
+secondi di distanza facevano partire due letture insieme, e la seconda chiedeva di nuovo al modello i
+nomi che la prima stava ancora leggendo: due chiamate scalate dall'atleta invece di una. Adesso chi
+arriva durante una lettura lascia un segno e torna subito, e chi sta leggendo fa un giro solo in più
+alla fine, su quello che è rimasto. Vista fallire senza la fila: tre letture in parallelo invece di
+una. La mezz'ora resta com'era, e vale solo per le letture partite da una pagina: un salvataggio
+legge sempre subito. Accorciarla è una domanda ancora aperta.
+
 **Il primo deploy non è partito** (`a3a3f44`, CRASHED). `HeavyLegs` chiamava `ExerciseReader`
 direttamente, e il cerchio si chiudeva: il lettore dipende dal client del modello, il client dagli
 strumenti del coach, gli strumenti dal pianificatore della settimana, il pianificatore da `HeavyLegs`.

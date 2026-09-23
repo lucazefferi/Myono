@@ -190,4 +190,38 @@ class OnlyTheChangedExerciseIsReadTest {
         assertThat(written()).containsOnlyKeys(squat);
         verify(budget).releaseCallSlot();
     }
+
+    /**
+     * <i>«Mettile in fila.»</i> Due salvataggi mentre una lettura è ancora dal modello: senza la
+     * fila partivano tre letture insieme, e le ultime due chiedevano di nuovo gli stessi nomi.
+     */
+    @Test
+    @DisplayName("una lettura alla volta per atleta: chi arriva durante, fa fare un giro solo in più")
+    void readingsWaitTheirTurn() throws Exception {
+        java.util.concurrent.CountDownLatch inside = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicInteger rounds = new java.util.concurrent.atomic.AtomicInteger();
+        when(store.pending(ATHLETE)).thenAnswer(call -> {
+            if (rounds.incrementAndGet() == 1) {
+                inside.countDown();
+                release.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            }
+            return List.of(new ExerciseReadingStore.Pending(squat, "Squat"));
+        });
+
+        Thread first = new Thread(() -> reader.readPending(ATHLETE));
+        first.start();
+        assertThat(inside.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+
+        reader.readPending(ATHLETE); // la scheda 2, mentre la prima lettura è dal modello
+        reader.readPending(ATHLETE); // la scheda 3
+        assertThat(rounds.get()).as("non partono letture in parallelo").isEqualTo(1);
+
+        release.countDown();
+        first.join(5_000);
+        assertThat(rounds.get()).as("e alla fine un giro solo in più, per tutte e due").isEqualTo(2);
+
+        reader.readPending(ATHLETE);
+        assertThat(rounds.get()).as("finita la fila, la lettura dopo parte subito").isEqualTo(3);
+    }
 }

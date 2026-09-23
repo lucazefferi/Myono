@@ -63,6 +63,13 @@ public class ExerciseReader {
     private final ObjectMapper json;
 
     /**
+     * Gli atleti con una lettura in corso, e se nel frattempo qualcuno ne ha chiesta un'altra
+     * (vedi {@link #readPending}).
+     */
+    private final java.util.concurrent.ConcurrentHashMap<UUID, Boolean> reading =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
      * Chi ha già avuto una lettura partita da una pagina, di recente.
      *
      * <p>Le pagine che guardano le gambe - la home, la seduta - chiedono di leggere quello che trovano
@@ -112,11 +119,51 @@ public class ExerciseReader {
     }
 
     /**
-     * Legge gli esercizi dell'atleta che non sono ancora letti per il nome che hanno.
+     * Legge gli esercizi dell'atleta che non sono ancora letti per il nome che hanno, <b>una lettura
+     * alla volta per atleta</b>.
+     *
+     * <p><i>«Mettile in fila.»</i> Due salvataggi a pochi secondi l'uno dall'altro facevano partire
+     * due letture insieme, e la seconda trovava non letti anche i nomi che la prima stava ancora
+     * chiedendo al modello: gli stessi nomi chiesti due volte, due chiamate scalate dalle venticinque
+     * dell'atleta invece di una. Adesso chi arriva mentre una lettura è in corso lascia un segno e
+     * torna subito; chi sta leggendo, finito il giro, ne fa un altro solo se c'è il segno, e quel giro
+     * trova solo quello che è rimasto. Dieci salvataggi di fila sono due letture, non dieci.
+     *
+     * <p>La mappa tiene solo gli atleti con una lettura in corso, e la riga se ne va quando la
+     * lettura finisce: non cresce con gli atleti, cresce con quelli che stanno salvando adesso.
      *
      * <p>Mai un'eccezione verso chi chiama: gira dietro a un salvataggio già riuscito.
      */
     public void readPending(UUID userId) {
+        boolean[] mine = {false};
+        reading.compute(userId, (id, again) -> {
+            if (again == null) {
+                mine[0] = true;
+                return Boolean.FALSE;
+            }
+            return Boolean.TRUE;
+        });
+        if (!mine[0]) {
+            return;
+        }
+        boolean finished = false;
+        try {
+            do {
+                readOnce(userId);
+            } while (reading.compute(userId,
+                    (id, again) -> Boolean.TRUE.equals(again) ? Boolean.FALSE : null) != null);
+            finished = true;
+        } finally {
+            // Un errore che scappa a readOnce non deve lasciare l'atleta segnato come «in lettura»
+            // per sempre: nessuna lettura partirebbe più.
+            if (!finished) {
+                reading.remove(userId);
+            }
+        }
+    }
+
+    /** Un giro: quello che è da leggere adesso, la tabella, e il modello per il resto. */
+    private void readOnce(UUID userId) {
         try {
             List<ExerciseReadingStore.Pending> pending = store.pending(userId);
             if (pending.isEmpty()) {
