@@ -15914,6 +15914,9 @@ togliendo l'una o l'altra correzione.
 
 ## 2026-09-23 — Il menu laterale, ridisegnato nei colori di ogni tema
 
+> **Annullato lo stesso giorno**, tranne la foto del profilo: vedi «Il menu laterale torna com'era»
+> più sotto. Questa voce resta perché racconta cosa si è provato e che cosa si è imparato.
+
 *«Fammi un'anteprima di come uscirebbe il menu con questo design — ovviamente ogni tema deve avere
 il suo gradiente — e riusa le icone che abbiamo nell'app, devono essere coerenti.»* Vista
 l'anteprima nei sette temi: *«fallo»*, da destra; poi *«deve essere arrotondato solo a sinistra»* e
@@ -16142,4 +16145,29 @@ stessa funzione.
 **Cosa non cambia.** Le calorie misurate da un orologio vincono sempre. Senza distanza (un tapis
 roulant registrato a minuti) e per bici e nuoto resta il MET per minuti: per la bici conta il vento,
 la pendenza, la posizione, e la distanza da sola non dice abbastanza.
+
+## 2026-09-23 — Il menu laterale torna com'era, con la foto del profilo
+
+*«Annulla tutti i commit grafici sul menu laterale e rimettilo come era prima del redesign, lascia
+solo la foto profilo a vista.»* Il cassetto è tornato quello di prima del ridisegno — voci in
+maiuscolo d'accento, l'albero di fili e pallini, nessuna icona — ripreso dal commit che lo precedeva
+per il markup, le icone e le regole del menu nel foglio di stile. `.metric-missing`, che è della carta
+di palestra ed era arrivata nel frattempo, è stata rimessa sopra.
+
+**Resta la foto del profilo**, in testata a sinistra di «MENU», grande quanto la X che chiude, con
+sotto l'iniziale per chi non ne ha una. Resta anche come si carica, perché è la parte che è costata
+una misura: la chiede app.js quando il cassetto si apre (`data-src`), non la pagina — con `src` e
+`loading="lazy"` Chrome la chiedeva a ogni pagina, e chi non ha una foto prendeva un 404 a ogni
+pagina. Senza foto `/profile/photo` risponde 404, lo script toglie l'immagine e resta l'iniziale.
+Verificato nel browser: nessuna richiesta a cassetto chiuso, una all'apertura.
+
+**E restano le icone accanto alle voci di primo livello** (*«lascia le icone a lato delle voci»*),
+sempre del colore del testo, bianche o nere secondo il tema, con la casa e la persona per Home e
+Profilo (`SameGlyphEverywhereTest` le tiene uguali ai glifi della barra e della testata). Le
+sottovoci restano senza: è l'albero a legarle. **Al posto di «MENU» c'è il nome**, solo il primo:
+*«menu sostituiscilo con nome utente, solo nome non cognome»*.
+
+Se ne sono andati le etichette brevi del tipo di atleta e la regola di `CLAUDE.md` sui segnali del
+cassetto ridisegnato, che torna a quella di prima. `TheDrawerRendersTest` resta: rende la testata
+con la foto e il nome, e conta un'icona per voce.
 

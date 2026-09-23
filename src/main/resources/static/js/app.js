@@ -4792,7 +4792,7 @@
 /* ---------------------------------------------------------------------------
  * Un'immagine che puo' non esserci si toglie da sola.
  *
- * La foto del profilo nell'anello del menu: se l'atleta non ne ha caricata una, /profile/photo
+ * La foto del profilo in testata al menu: se l'atleta non ne ha caricata una, /profile/photo
  * risponde 404 e il browser disegnerebbe al suo posto un'immagine rotta sopra all'iniziale.
  * Nascosta, resta l'iniziale che sta sotto. In CATTURA: l'evento error di un'immagine non sale
  * verso il documento, e un ascoltatore in fase di risalita non lo sentirebbe mai.
@@ -4806,7 +4806,7 @@
   }, true);
 
   /*
-   * E la foto dell'anello si chiede solo quando il cassetto si apre. Nascosta finche' non e'
+   * E la foto del menu si chiede solo quando il cassetto si apre. Nascosta finche' non e'
    * arrivata: un'immagine che sta caricando e' un cerchio vuoto sopra all'iniziale.
    */
   document.addEventListener('change', function (event) {

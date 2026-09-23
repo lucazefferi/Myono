@@ -298,111 +298,90 @@ class SideMenuTest {
     }
 
     /**
-     * <b>Il fondo dice «sei qui», e il colore del testo non lo dice.</b>
+     * <b>Il colore dice il livello, il fondo dice «sei qui».</b>
      *
-     * <p><b>Segnalato così</b>, sul cassetto di prima: <i>"Attività programmate è sotto Allenamenti,
-     * perché è rossa? Non è coerente."</i> Una sottovoce accesa si leggeva come una voce di primo
-     * livello: l'albero diceva una cosa e il colore un'altra.
+     * <p><b>Segnalato così:</b> <i>"Attività programmate è sotto Allenamenti, perché è rossa? Non è
+     * coerente."</i>
      *
-     * <p>Il cassetto è stato ridisegnato — <i>«fammi un'anteprima del menu con questo design, ogni
-     * tema col suo gradiente»</i>, poi <i>«fallo»</i> — e la regola è sopravvissuta al disegno:
-     * <b>uno stato non risponde a due domande</b>. Il livello lo dicono l'icona (le voci di primo
-     * livello ce l'hanno, le sottovoci no), il riquadro del gruppo e il tono del testo; «sei qui» lo
-     * dice il fondo, e per una sottovoce anche la barretta col gradiente sul fianco. Quindi nessuna
-     * delle due regole della voce corrente scrive un {@code color:}: la prima stesura del disegno
-     * nuovo lo faceva sulla sottovoce, ed era il vecchio difetto in un colore più discreto.
+     * <p>È un difetto di grammatica e non di gusto. In questo cassetto l'accento vuol dire un solo
+     * livello — le voci di primo livello sono tutte accese, le sottovoci tutte spente — e la pagina
+     * corrente prendeva l'accento qualunque fosse il suo livello: una sottovoce accesa si legge come
+     * una voce di primo livello, cioè l'albero dice una cosa e il colore un'altra.
+     *
+     * <p>Quello che questa prova tiene fermo è la divisione dei compiti: <b>uno stato non può
+     * rispondere a due domande</b>. Dove sei lo dicono il fondo e il pallino acceso sul ramo; a che
+     * altezza sei lo dice il colore del testo, e nient'altro.
      */
     @Test
-    @DisplayName("la pagina corrente cambia il fondo, non il colore del testo")
-    void theCurrentPageChangesTheBackgroundNotTheText() throws IOException {
+    @DisplayName("la pagina corrente non si accende come se fosse di primo livello")
+    void theCurrentPageDoesNotBorrowTheTopLevelColour() throws IOException {
         String css = stylesheet();
 
-        String top = rule(css, ".menu-panel .menu-top[aria-current=\"page\"] {");
-        assertThat(top)
-                .as("la voce di primo livello: il filo d'accento attorno, come chiesto")
-                .contains("box-shadow: inset 0 0 0 1px var(--accent)")
+        String current = rule(css, ".menu-panel a:hover, .menu-logout:hover,");
+        assertThat(current)
+                .as("il fondo dice «sei qui»")
                 .contains("background: var(--accent-soft)")
-                .as("e il testo resta del suo livello - la proprieta' color, non border-color")
-                .doesNotContainPattern("(?m)^\\s*color:");
+                .as("e il testo resta di un livello, non dell'accento")
+                .contains("color: var(--ink)")
+                .doesNotContain("color: var(--accent-text)");
 
-        String sub = lastRule(css, ".menu-panel .menu-group > a[aria-current=\"page\"] {");
-        assertThat(sub)
-                .as("la sottovoce: lo stesso filo")
-                .contains("box-shadow: inset 0 0 0 1px var(--accent)")
-                .as("e il tono delle sottovoci, non quello del primo livello")
-                .doesNotContainPattern("(?m)^\\s*color:");
         assertThat(css)
-                .as("le sottovoci hanno un tono loro, un gradino sotto al testo pieno")
-                .contains("color: color-mix(in srgb, var(--ink) 82%, transparent);");
+                .as("l'accento resta a chi e' davvero di primo livello, anche da corrente")
+                .contains(".menu-panel .menu-top[aria-current=\"page\"] { color: var(--accent-text); }");
+        assertThat(css)
+                .as("e niente filo sul fianco: dentro una pastiglia con gli angoli tondi si leggeva"
+                        + " come una parentesi aperta - \"togli quella parentesi e lascia solo il"
+                        + " pallino colorato\". Quel filo era nato quando il cassetto non aveva un"
+                        + " albero, cioe' quando nessun altro segno diceva dove si era.")
+                .doesNotContain("box-shadow: inset 3px 0 0 var(--accent)");
     }
 
     /**
-     * <b>Un gruppo aperto è un riquadro col filo d'accento, e la voce che lo apre è il pieno
-     * d'accento.</b> <i>«Le voci estese devono mostrare un bordo d'accento che include tutte le
-     * sottovoci, mentre la voce che le apre deve avere lo sfondo pieno color accento e il font bianco
-     * dentro»</i> — e poi <i>«colori non leggibili: usa il colore del font più adatto»</i>.
+     * <b>L'albero.</b> <i>"Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con
+     * le voci che le aprono"</i>, con il disegno accanto.
      *
-     * <p>Quattro cose si possono perdere in silenzio: che il filo sia l'accento scelto e non un colore
-     * scritto; che il testo sul pieno sia quello che si legge — bianco sul rosa, l'inchiostro dei
-     * bottoni pieni sugli accenti chiari, dove il bianco fa 1,3 di contrasto; che il gruppo dentro al
-     * gruppo non disegni un secondo riquadro; e che il pannello e l'anello portino lo stesso filo.
+     * <p>Il rientro da solo non basta: diciotto pixel dicono «più dentro» a chi sa già che c'è un
+     * dentro, e con due gruppi aperti di fila l'ultima voce rientrata e l'intestazione successiva
+     * stanno a sei pixel l'una dall'altra.
      *
-     * <p>E una che si è persa davvero: {@code overflow: hidden} sul riquadro, messo per arrotondare il
-     * pieno, collassava il gruppo aperto in una barra d'accento. Trovato rendendolo nei sette temi;
-     * gli angoli adesso li porta la voce che lo apre.
+     * <p>Tre cose si possono perdere in silenzio e sono queste: che il filo ci sia, che l'ultima voce
+     * lo <b>chiuda</b> invece di lasciarlo proseguire nel vuoto, e che il ramo dentro il ramo abbia
+     * il suo — spostato quanto il suo rientro, se no i due livelli condividono una riga verticale e
+     * l'albero dice il contrario di quello che è.
      */
     @Test
-    @DisplayName("un gruppo aperto e' un riquadro d'accento, e la voce che lo apre il suo pieno")
-    void anOpenGroupIsABoxInTheAccent() throws IOException {
+    @DisplayName("un gruppo aperto disegna il filo che tiene le sue voci")
+    void anOpenGroupDrawsItsBranch() throws IOException {
         String css = stylesheet();
 
-        String box = rule(css, ".menu-panel .menu-group[open] {");
-        assertThat(box).contains("border: 1px solid var(--accent)")
-                .as("niente overflow: collassava il gruppo in una barra")
-                .doesNotContain("overflow");
-        assertThat(rule(css, ".menu-panel .menu-group[open] > summary.menu-top {"))
-                .contains("background: var(--accent)")
-                .contains("color: var(--menu-on-fill)");
+        String branch = rule(css, ".menu-group[open] > a::before,");
+        assertThat(branch)
+                .as("il filo e il pallino stanno nello stesso strato: ::after e' gia' del"
+                        + " triangolino dei gruppi")
+                .contains("radial-gradient")
+                .contains("linear-gradient")
+                .contains("position: absolute");
+
+        assertThat(branch)
+                .as("filo e pallini dello stesso colore: una fila di pallini piu' accesi del filo"
+                        + " diventa un secondo elenco accanto all'elenco - \"cosi' sono troppo"
+                        + " ingombranti, distraggono e sporcano la UI\"")
+                .contains("var(--line) 3px")
+                .doesNotContain("var(--mut")
+                .doesNotContain("var(--ink");
+
+        assertThat(rule(css, ".menu-group[open] > a:last-child::before {"))
+                .as("l'ultima voce chiude il ramo: la barra e' alta la meta' e finisce nel suo"
+                        + " pallino, invece di proseguire sotto")
+                .contains("2px 50%");
+
         assertThat(css)
-                .as("il testo sul pieno: l'inchiostro dei bottoni pieni, bianco sul rosa")
-                .contains("--menu-on-fill: var(--on-accent);")
-                .contains(":root[data-accent=\"pink\"] .menu-panel { --menu-on-fill: #fff; }");
-        assertThat(rule(css, ".menu-panel .menu-group-inner[open] {"))
-                .as("il gruppo dentro al gruppo non ha un secondo riquadro")
-                .contains("border: 0")
-                .contains("background: none");
-        assertThat(rule(css, ".menu-panel {\n  position: fixed;"))
-                .as("e il pannello porta lo stesso filo")
-                .contains("border: 1.5px solid var(--accent)")
-                .as("attaccato a destra, smussato solo a sinistra e appena: \"arrotondato solo a"
-                        + " sinistra\", \"100% alto\", \"quadrati con un lievissimo smussamento\"")
-                .contains("--menu-r: 4px;")
-                .contains("border-radius: var(--menu-r) 0 0 var(--menu-r)")
-                .contains("top: 0;")
-                .contains("bottom: 0;")
-                .contains("right: 0;");
-        assertThat(rule(css, ".menu-ring {")).contains("border: 2.5px solid var(--accent)");
-    }
+                .as("il ramo dentro il ramo ha il suo filo, spostato quanto il suo rientro")
+                .contains(".menu-group-inner[open] > a::before { left: 19px; }");
 
-    /**
-     * <b>Le icone del menu sono sempre del colore del testo</b>: <i>«icone sempre bianche o nere in
-     * base al tema scelto»</i>. Nessuna regola del menu le accende d'accento — nemmeno sulla voce in
-     * cui sei, dove a dirlo basta il filo.
-     */
-    @Test
-    @DisplayName("le icone del menu non si accendono d'accento")
-    void theIconsAreInk() throws IOException {
-        String css = stylesheet();
-        java.util.regex.Matcher regole = java.util.regex.Pattern
-                .compile("(?m)^[^{}\\n]*\\.menu-panel[^{}]*\\.ico[^{}]*\\{[^}]*\\}").matcher(css);
-        int viste = 0;
-        while (regole.find()) {
-            viste++;
-            assertThat(regole.group())
-                    .as("una regola del menu che colora un'icona")
-                    .doesNotContain("var(--accent)")
-                    .doesNotContain("--ico-tint");
-        }
-        assertThat(viste).as("le regole delle icone del menu esistono").isPositive();
+        assertThat(rule(css, ".menu-panel .menu-group[open] > a[aria-current=\"page\"]::before {"))
+                .as("e il pallino della pagina in cui si e' e' acceso: e' il segno che dice dove si"
+                        + " e' DENTRO l'albero")
+                .contains("var(--accent)");
     }
 }

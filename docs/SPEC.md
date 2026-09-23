@@ -511,17 +511,11 @@ informativo senza vendor lock-in.
   > del titolo.
 - **[v3.6] (2026-09-22) Il nome della disciplina sulla carta dell'ultima sessione apre
   `/activities/{id}`**: la carta parlava di un allenamento e non portava da nessuna parte.
-- **[v3.12] (2026-09-23) Il menu laterale ha il disegno nuovo, nei colori del tema.** Entra da
-  destra, a tutta altezza, squadrato con gli spigoli di sinistra appena smussati (4 px, come i
-  suoi riquadri), con il filo dell'accento scelto. In cima il nome dell'atleta e come si definisce (se l'ha detto), accanto a un anello con la foto del
-  profilo, o l'iniziale quando la foto non c'è.
-  Ogni voce di primo livello ha un'icona dell'applicazione (sempre del colore del testo) ed è in
-  maiuscolo; le sottovoci no. Il filo del pannello, l'anello, il bordo della pagina in cui sei e il
-  riquadro di un gruppo aperto sono dell'accento scelto; la voce che apre un gruppo è un pieno
-  d'accento, con il testo che ci si legge sopra (bianco sul rosa). Le voci, i gruppi e l'ordine sono
-  quelli di prima.
-  > **[v3.12]** prima le voci erano in maiuscolo condensato nel colore dell'accento, e i gruppi aperti
-  > disegnavano un albero di fili e pallini.
+- **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
+  primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
+  il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
+  > **[v3.12]** il menu era stato ridisegnato lo stesso giorno (gradienti, icone, riquadri) ed è
+  > tornato com'era: della nuova versione è rimasta solo la foto.
 - **[v3.10] (2026-09-22) La cartolina ha quattro scelte: dove sta il marchio, il carattere (pulito
   o pennello), il colore delle scritte e il colore del marchio (bianco, nero, gradiente
   magenta-ciano).** Nessuna cambia le informazioni. Col pennello (cifre assottigliate sulla tela,
