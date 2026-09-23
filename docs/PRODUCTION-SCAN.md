@@ -1266,10 +1266,10 @@ chiama `purgeOldAiCalls`), `scratchpad/icons/trace.py` (è `tools/trace_icon.py`
 ### Il modello
 
 Stime del giro 1, dal banco sui costi (dimensioni dei prompt misurate sulle costanti, prezzi di
-listino). **Il modello in produzione non lo conosco**: `APP_AI_CHAT_MODEL` è impostata e il valore
-non l'ho letto. Le cifre sono per `gpt-4o-mini` (0,15 $ per milione di token in ingresso, 0,60 in
-uscita; una foto in alta risoluzione ~25.500 token); con `gpt-4.1-mini` il testo costa circa 2,7
-volte, con `gpt-4o` circa 17. Cambio 1 $ = 0,86 €.
+listino). **Il modello in produzione è `gpt-4o-mini`** (confermato dal proprietario il 23/09; il
+valore di `APP_AI_CHAT_MODEL` non l'ho letto). Prezzi: 0,15 $ per milione di token in ingresso,
+0,60 in uscita; una foto in alta risoluzione ~25.500 token. Con `gpt-4.1-mini` il testo costerebbe
+circa 2,7 volte, con `gpt-4o` circa 17. Cambio 1 $ = 0,86 €.
 
 | Una chiamata | $ |
 |---|---|
@@ -1295,9 +1295,8 @@ sono una chiamata per atleta, in fila, e a 1000 atleti occupano metà del tetto 
 Listino Railway letto oggi (docs.railway.com/pricing/plans): RAM 10 $ per GB al mese, CPU 20 $ per
 vCPU al mese, volume 0,15 $ per GB al mese, traffico in uscita 0,05 $ per GB; le build non si pagano.
 Sopra c'è l'abbonamento: **Hobby 5 $ al mese con 5 $ di consumo inclusi**, **Pro 20 $ con 20 $
-inclusi**; si paga il maggiore fra abbonamento e consumo. Il piano del progetto non l'ho letto
-(la fatturazione non è fra le cose che il collegamento vede): la memoria arriva a 3,7 GB, oltre i
-limiti dei piani gratuiti, quindi è Hobby o Pro.
+inclusi**; si paga il maggiore fra abbonamento e consumo. **Il progetto è su Hobby** (confermato
+dal proprietario il 23/09).
 
 **Oggi, misurato (7 giorni, campioni orari).**
 
@@ -1311,7 +1310,8 @@ limiti dei piani gratuiti, quindi è Hobby o Pro.
 | `hybrx-loadtest-runner` | fermo, zero consumo (da togliere comunque, S-009) | 0 $ |
 | **Totale consumo** | | **~6–12 $** |
 
-Quindi oggi la bolletta del server è **~6–12 $ con Hobby, 20 $ con Pro** (5–10 € o 17 €). La voce
+Quindi oggi la bolletta del server, su Hobby, è **~6–12 $ al mese (5–10 €)**: i primi 5 $ sono
+l'abbonamento, il resto è consumo oltre l'incluso. La voce
 che conta è la memoria della JVM, che è quasi tutta fissa: `-Xmx512m` più metaspace e thread fanno
 ~0,5 GB anche a vuoto. La CPU e il traffico sono quasi zero.
 
@@ -1322,13 +1322,14 @@ un anno; a 1000 atleti l'heap alzato a 1 GB. I backup del volume non sono contat
 
 | Atleti attivi | App (RAM + CPU) | Postgres (RAM + CPU) | Volume dopo 12 mesi | Traffico | **Consumo** | **Bolletta** |
 |---|---|---|---|---|---|---|
-| 10 | 0,6 GB + 0,03 vCPU → ~7 $ | ~1 $ | 0,4 GB → 0,1 $ | 2 GB → 0,1 $ | **~8 $** | Hobby ~8 $ (7 €) · Pro 20 $ (17 €) |
-| 100 | 0,7–1 GB + 0,1–0,3 vCPU → 9–16 $ | 0,2 GB → ~2 $ | 4 GB → 0,6 $ | 16 GB → 0,8 $ | **~12–20 $** | Hobby 12–20 $ (10–17 €) · Pro 20 $ (17 €) |
-| 1000 | 1,5–2 GB + 0,5–3 vCPU → 25–80 $ | 0,5–1 GB + 0,1–0,3 vCPU → 7–16 $ | 40 GB → 6 $ | 160 GB → 8 $ | **~46–110 $** | solo Pro: 46–110 $ (40–95 €) |
+| 10 | 0,6 GB + 0,03 vCPU → ~7 $ | ~1 $ | 0,4 GB → 0,1 $ | 2 GB → 0,1 $ | **~8 $** | Hobby ~8 $ (7 €) |
+| 100 | 0,7–1 GB + 0,1–0,3 vCPU → 9–16 $ | 0,2 GB → ~2 $ | 4 GB → 0,6 $ | 16 GB → 0,8 $ | **~12–20 $** | Hobby 12–20 $ (10–17 €), finché il volume sta sotto i 5 GB |
+| 1000 | 1,5–2 GB + 0,5–3 vCPU → 25–80 $ | 0,5–1 GB + 0,1–0,3 vCPU → 7–16 $ | 40 GB → 6 $ | 160 GB → 8 $ | **~46–110 $** | serve Pro: 46–110 $ (40–95 €) |
 
 Due soglie che non sono costi, ma decidono il piano:
-- **Hobby tiene al massimo 5 GB di volume.** Con la crescita di S-008, 100 atleti ci arrivano in
-  circa 15 mesi e 1000 in circa 6 settimane: da lì serve Pro, o il database smette di scrivere.
+- **Hobby tiene al massimo 5 GB di volume, e oggi il volume è da 0,5 GB.** Il primo passo, dentro
+  Hobby, è allargarlo (S-008); poi, con la crescita di S-008, 100 atleti arrivano ai 5 GB in circa
+  15 mesi e 1000 in circa 6 settimane: da lì serve Pro, o il database smette di scrivere.
 - **A 1000 atleti un'istanza con 512 MB di heap non basta** (S-048 la manda fuori memoria già oggi
   con sei foto). La cifra della riga 1000 conta un heap da 1 GB; una seconda replica raddoppia la
   voce App, e richiede prima M-7 dell'audit di settembre (tetti in memoria di un'istanza sola).
@@ -1337,10 +1338,10 @@ Due soglie che non sono costi, ma decidono il piano:
 
 | Atleti attivi | Modello (uso tipico) | Server | **Totale al mese** | Per atleta |
 |---|---|---|---|---|
-| 10 | ~6 € | 7–17 € | **~13–23 €** | 1,3–2,3 € |
-| 100 | ~60 € | 10–17 € | **~70–77 €** | ~0,7–0,8 € |
-| 1000, tetto di piattaforma com'è | ~78 € (87% delle richieste rifiutate, S-007) | 40–95 € | **~120–175 €** | — (il servizio non funziona) |
-| 1000, tetto alzato | ~600 € | 40–95 € | **~640–700 €** | ~0,65–0,7 € |
+| 10 | ~6 € | ~7 € (Hobby) | **~13 €** | ~1,3 € |
+| 100 | ~60 € | 10–17 € (Hobby) | **~70–77 €** | ~0,7–0,8 € |
+| 1000, tetto di piattaforma com'è | ~78 € (87% delle richieste rifiutate, S-007) | 40–95 € (Pro) | **~120–175 €** | — (il servizio non funziona) |
+| 1000, tetto alzato | ~600 € | 40–95 € (Pro) | **~640–700 €** | ~0,65–0,7 € |
 
 Il server è **metà o più della bolletta con 10 atleti, un sesto con 100, un decimo con 1000**: la parte
 fissa (la JVM accesa, l'abbonamento) pesa finché gli atleti sono pochi, poi comanda il modello.
@@ -1354,7 +1355,8 @@ Play (25 $ una volta) per l'app mobile, e il dominio.
   `railway connect`), e la regola del giro è di non leggere valori segreti. Da fare con l'operatore
   presente, se serve.
 - **Il valore di `APP_AI_CHAT_MODEL`**, da cui dipendono tutte le cifre in € delle chiamate al
-  modello.
+  modello. Il proprietario dice `gpt-4o-mini` (23/09), e le stime usano quello; il valore della
+  variabile non l'ho letto. Anche il piano Railway (Hobby) è dichiarato, non letto.
 - **Il valore di `DB_URL`**: se punta al proxy pubblico invece che alla rete privata, S-003 non si
   chiude togliendo il proxy.
 - **Backup del database**: Railway non espone in sola lettura la politica dei backup del volume.
