@@ -16614,3 +16614,42 @@ them», che erano 66. Qui il numero c'è perché serve a Luca, e c'è una prova 
 
 **Deliberatamente non fatto.** Nessuna correzione di voci dello scan in questo commit: il memo le
 elenca, i lotti restano da approvare uno per uno.
+
+## 2026-09-23 (7) — Tutti i coach leggono tutte le note, e una nota non si perde per un punto
+
+**Cosa non andava.** Con uno screenshot: *«Ricorda che oggi ho mal di gamba»*, e il coach ha
+risposto *«Non sono riuscito a salvare la nota riguardo al tuo mal di gamba»*. Poi: *«Le note AI sono
+usate? Mi sembra di no»*. Due difetti diversi.
+
+1. **Il salvataggio.** `saveAthleteNote` salva solo un pezzo *letterale* del messaggio corrente -
+   perché il modello non possa scrivere una nota che l'atleta non ha detto - e il confronto era
+   carattere per carattere. Il modello passa «Oggi ho mal di gamba.», con il punto, o «Ho mal di
+   gamba oggi», e bastava quello. Confermato con la prova: rossa su «Oggi ho mal di gamba.». E il
+   rifiuto non lasciava traccia nei log, come il caso senza modello di embedding: dai log delle 13:33
+   non si poteva dire perché.
+2. **La lettura.** La chat riceveva le tre note più recenti e le cinque più simili alla domanda - «come
+   imposto la settimana?» non trova «ho mal di gamba» -, la home le prime venti, la proposta della
+   settimana tutte (anche le chiuse, senza data), e **il coach della palestra, la scheda scritta da
+   Hybrx e il voto della seduta nessuna**.
+
+**Cosa fa adesso** (*«tutti devono leggere tutte le note e risolvi il problema del coach palestra»*).
+
+- `AthleteNotes`: un blocco solo, come `OpenInjuries`, con tutte le note aperte dalla più recente,
+  la data, i giorni contati in Java e il segno di `NoteAgeing`. Lo leggono chat, home, proposta
+  della settimana, coach della palestra, scheda scritta da Hybrx e voto della seduta.
+  `EveryCoachReadsEveryNoteTest` rifiuta il coach che se lo dimentica (vista fallire togliendo la
+  riga dal coach della palestra).
+- Il controllo del salvataggio ignora punteggiatura, virgolette e maiuscole; e quando il modello ha
+  riscritto la frase, si salva **il messaggio dell'atleta** se almeno tre parole su cinque di quello
+  che il modello voleva salvare ci sono. Le parole restano sue: un'istruzione nascosta in una vecchia
+  risposta non ha parole in comune con il messaggio, e resta rifiutata (la prova c'era e passa).
+- Una nota non salvata scrive nel log il motivo, mai il testo.
+
+**Deliberatamente non fatto.**
+- **Le chiuse non entrano nel prompt.** «Tutte le note» l'ho letto come tutte quelle ancora vere: una
+  nota chiusa è un fastidio passato, e tenerla nel prompt è il difetto per cui si è potuta chiudere
+  (*«il coach continuava a girare intorno ai polpacci di marzo a maggio»*). Restano cercabili con
+  `searchTrainingMemory`.
+- **Un tetto a 60**, con una riga che conta quelle oltre: il conto lo paga il prompt a ogni chiamata.
+- «Oggi ho mal di gamba» non scade da solo: fra una settimana è falso, e lo gestisce l'invecchiamento
+  che c'è già (il coach chiede). Una scadenza automatica è da decidere a parte.

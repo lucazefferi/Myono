@@ -98,9 +98,13 @@ public class WorkoutEffectivenessService {
     private final ActivityQueryRepository history;
     private final OneShotCoach coach;
     private final AthleteClock clock;
+    /** Le note aperte: una corsa lenta con la gamba dolorante non è una corsa andata male. */
+    private final AthleteNotes notes;
 
     public WorkoutEffectivenessService(ActivityRepository activities,
-            ActivityQueryRepository history, OneShotCoach coach, AthleteClock clock) {
+            ActivityQueryRepository history, OneShotCoach coach, AthleteClock clock,
+            AthleteNotes notes) {
+        this.notes = notes;
         this.activities = activities;
         this.history = history;
         this.coach = coach;
@@ -210,6 +214,9 @@ public class WorkoutEffectivenessService {
         text.append("\nTHEIR EARLIER ").append(workout.getSportType())
                 .append(" SESSIONS, newest first\n");
         earlier.forEach(row -> appendEarlier(text, userId, row));
+        // "Tutti devono leggere tutte le note": il voto e' un giudizio su QUESTO atleta, e «ho mal
+        // di gamba» cambia che cosa vuol dire un passo lento. Vedi AthleteNotes.
+        notes.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
         return text.toString();
     }
 

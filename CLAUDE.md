@@ -483,8 +483,10 @@ take the moment, not the date, and the threshold lives in one constant
 **A prompt block written as a private method reaches one surface.** The marked dates lived inside
 `DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
 the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
-its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`) and a test asserts
-that every coach calls it.
+its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`, `OpenInjuries`,
+`AthleteNotes`) and a test asserts that every coach calls it. The notes went through this twice: the
+gym coach and the plan writer never had them, and *«le note AI sono usate? Mi sembra di no»* was
+right for exactly those two.
 
 **`List.of(...).contains(null)` throws.** The JDK's immutable collections raise
 `NullPointerException` rather than returning `false`. Any optional request parameter checked against

@@ -172,6 +172,32 @@ class CoachToolsIsolationTest {
         verify(memory).remember(eq(athlete), eq("5 km"), eq(MemorySource.CHAT_NOTE));
     }
 
+    /**
+     * Riportato con uno screenshot: <i>«Ricorda che oggi ho mal di gamba»</i>, e il coach ha risposto
+     * <i>«Non sono riuscito a salvare la nota riguardo al tuo mal di gamba»</i>. Il controllo voleva
+     * un pezzo letterale del messaggio, e il modello passa il punto finale, le maiuscole o le parole
+     * in un altro ordine. Le parole restano dell'atleta: o il pezzo c'è a meno della punteggiatura,
+     * o si salva il messaggio intero quando il pezzo ne ripete le parole.
+     */
+    @Test
+    @DisplayName("«ricorda che oggi ho mal di gamba» si salva, come lo riscriva il modello")
+    void theLegNoteIsStoredHoweverTheModelPhrasesIt() {
+        when(memory.remember(any(), any(), any())).thenReturn(true);
+        String message = "Ricorda che oggi ho mal di gamba";
+        for (String asTheModelWritesIt : List.of("Oggi ho mal di gamba.", "\"oggi ho mal di gamba\"",
+                "Ho mal di gamba oggi", "L'atleta ha mal di gamba oggi")) {
+            Map<String, Object> result = tools.saveAthleteNote(asTheModelWritesIt,
+                    contextFor(athlete, message));
+            assertThat(result.get("stored")).as(asTheModelWritesIt).isEqualTo(true);
+        }
+        // Mai un testo che il messaggio non contiene: o il pezzo, o il messaggio stesso.
+        org.mockito.ArgumentCaptor<String> stored = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(memory, org.mockito.Mockito.times(4)).remember(eq(athlete), stored.capture(),
+                eq(MemorySource.CHAT_NOTE));
+        assertThat(stored.getAllValues()).allSatisfy(text -> assertThat(message.toLowerCase())
+                .contains(text.toLowerCase().replaceAll("[^\\p{L}\\p{N} ]", "").strip()));
+    }
+
     @Test
     @DisplayName("blank text is never accepted as current-message evidence")
     void writeToolRejectsBlankEvidence() {

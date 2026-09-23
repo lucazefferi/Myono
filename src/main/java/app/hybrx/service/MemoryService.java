@@ -183,6 +183,9 @@ public class MemoryService {
     public boolean remember(UUID userId, String content, MemorySource source) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
         if (model == null) {
+            // Detto, come fa rememberIfNew: era l'unico modo in cui una nota non si salvava senza
+            // lasciare nessuna traccia, e da fuori non si distingueva da un rifiuto del coach.
+            log.warn("Memory for user {} not stored: no embedding model is configured", userId);
             return false;
         }
         String cleaned = content == null ? "" : content.strip();

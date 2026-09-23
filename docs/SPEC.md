@@ -1879,6 +1879,15 @@ dichiarata. Calcolato all'import e persistito su `activities.training_load`.
 
 - **Retrieval**: embedding della domanda → top-5 su `ai_memory` con similarità coseno
   ≥ 0,70, sempre filtrato per `user_id`; i risultati entrano nel prompt con la data.
+
+> **[v3.21] (2026-09-23)** Superato per il prompt: **ogni coach legge tutte le note aperte**, non
+> le più simili alla domanda. Chat, riquadri della home, proposta della settimana, coach della
+> palestra, scheda scritta da Hybrx e voto della seduta ricevono lo stesso blocco
+> (`AthleteNotes`), con data e giorni contati in Java, fino a 60 note e con il conto di quelle
+> oltre. Le chiuse restano fuori dal prompt e cercabili con `searchTrainingMemory`, che è l'unico
+> uso rimasto della ricerca per somiglianza. `saveAthleteNote` accetta il testo del modello a meno
+> della punteggiatura, e quando il modello ha riscritto la frase salva il messaggio dell'atleta
+> stesso (se almeno tre parole su cinque coincidono): parole sue, sempre.
 - **Scrittura**: insight notturni del batch; note esplicite via `saveAthleteNote`; note
   di profilo alla modifica degli obiettivi; **note ricavate da quello che l'atleta scrive
   di suo pugno** (`SELF_REPORT`).

@@ -93,7 +93,7 @@ class EveryCoachKnowsTheInjuriesTest {
         when(clock.today(athlete)).thenReturn(TODAY);
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
-                new OpenInjuries(history), clock);
+                new OpenInjuries(history), clock, new AthleteNotes(mock(MemoryService.class)));
         coach.exerciseFeedback(athlete, "EXERCISE: Affondi in camminata, 3x12");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);

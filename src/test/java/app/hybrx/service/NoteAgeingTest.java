@@ -90,10 +90,14 @@ class NoteAgeingTest {
     void theCardsAskToo() throws IOException {
         String boxes = read(BOXES);
 
-        assertThat(boxes)
+        // Il segno si calcola dove si scrive il blocco delle note, che da quando lo leggono tutti i
+        // coach sta in AthleteNotes; la home lo chiama, e la domanda che ne segue resta sua.
+        assertThat(read(java.nio.file.Path.of("src/main/java/app/hybrx/service/AthleteNotes.java")))
                 .as("the marking is computed in Java: two dates to subtract is a subtraction the"
                         + " model gets wrong, and this one decides whether it asks at all")
-                .contains("NoteAgeing.marker(days, sinceTouched)")
+                .contains("NoteAgeing.marker(days, sinceTouched)");
+        assertThat(boxes)
+                .contains("AthleteNotes.appendTo(")
                 .as("and the instruction that follows it is an instruction to ask")
                 .contains("SO ASK.")
                 .as("without turning the question into a verdict")

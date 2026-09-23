@@ -488,7 +488,11 @@ public class ChatService {
             String question, List<UploadedImage> images, List<String> offered) {
 
         var profile = users.getProfile(userId);
-        var recalled = memory.recall(userId, question);
+        // Tutte le note aperte, e non le tre piu' recenti con le cinque piu' simili alla domanda:
+        // "tutti devono leggere tutte le note". Con la ricerca per somiglianza "come imposto la
+        // settimana?" non trovava "ho mal di gamba", che e' esattamente la nota che doveva cambiare
+        // la risposta. Le chiuse restano cercabili con searchTrainingMemory. Vedi AthleteNotes.
+        var recalled = memory.listOpen(userId).stream().limit(AthleteNotes.MOST).toList();
         // How they have actually been training, in the prompt rather than behind a tool. Without it
         // the coach knew this athlete's height and their goals and nothing whatsoever about their
         // running, so "how do I improve?" had no honest answer except a general one. A cached read

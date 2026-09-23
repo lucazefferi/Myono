@@ -64,7 +64,8 @@ class WorkoutEffectivenessServiceTest {
         coach = mock(OneShotCoach.class);
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneId.of("Europe/Rome"));
-        service = new WorkoutEffectivenessService(activities, history, coach, clock);
+        service = new WorkoutEffectivenessService(activities, history, coach, clock,
+                new AthleteNotes(mock(MemoryService.class)));
     }
 
     @Test

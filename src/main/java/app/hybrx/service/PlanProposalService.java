@@ -116,9 +116,6 @@ public class PlanProposalService {
      */
     static final int PATTERN_WEEKS = 4;
 
-    /** How many of the athlete's notes travel with the request. Newest first, oldest dropped. */
-    private static final int MAX_NOTES = 20;
-
     private final PlanProposalRepository proposals;
     private final PlannedSessionService planned;
     private final NextWorkoutService nextWorkout;
@@ -583,13 +580,15 @@ public class PlanProposalService {
 
         // The notes come before the training on purpose: rule 1 is that they beat everything, and a
         // rule stated after the numbers it overrides is a rule the model reads second.
-        List<MemoryEntry> notes = memory.listAll(userId);
+        // Tutte le aperte, con la data e i giorni, lo stesso blocco di ogni coach (AthleteNotes):
+        // erano tutte, anche le chiuse, senza data, e le prime venti - un fastidio chiuso a marzo
+        // arrivava alla settimana di maggio come se fosse di ieri.
+        List<MemoryEntry> notes = memory.listOpen(userId);
         text.append("\nWHAT THEY HAVE TOLD YOU (their notes and yours). READ THESE FIRST:\n");
         if (notes.isEmpty()) {
             text.append("- Nothing yet.\n");
         } else {
-            notes.stream().limit(MAX_NOTES)
-                    .forEach(note -> text.append("- ").append(note.content()).append('\n'));
+            AthleteNotes.appendTo(text, notes, today, zone);
         }
         // Subito dopo le note, e per la stessa ragione: una settimana scritta senza sapere del
         // tendine d'Achille e' una settimana di ripetute in salita. Vedi OpenInjuries (S-059).

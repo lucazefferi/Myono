@@ -91,10 +91,13 @@ public class GymPlanWriter {
     /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
     private final OpenInjuries injuries;
     private final AthleteClock clock;
+    /** Le note aperte dell'atleta: una scheda non si scrive senza leggere «ho mal di gamba». */
+    private final AthleteNotes notes;
 
     public GymPlanWriter(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             AthleteLanguage language, UserService users, TrainingPlanService plans,
-            ObjectMapper json, OpenInjuries injuries, AthleteClock clock) {
+            ObjectMapper json, OpenInjuries injuries, AthleteClock clock, AthleteNotes notes) {
+        this.notes = notes;
         this.injuries = injuries;
         this.clock = clock;
         this.coach = coach;
@@ -339,6 +342,9 @@ public class GymPlanWriter {
         // E quello che l'atleta ha segnato come infortunato, che esclude esercizi quanto i limiti
         // dichiarati qui sopra. Vedi OpenInjuries (scan di produzione S-059).
         injuries.appendTo(text, userId, clock.today(userId));
+        // E le note aperte, che la scheda scritta da Hybrx non leggeva: "tutti devono leggere tutte
+        // le note". Una scheda di gambe scritta il giorno di «ho mal di gamba». Vedi AthleteNotes.
+        notes.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
         text.append("THE ATHLETE\n");
         if (profile.birthDate() != null) {
             text.append("- Age: ")

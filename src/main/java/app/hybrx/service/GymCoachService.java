@@ -35,14 +35,17 @@ public class GymCoachService {
     /** Gli infortuni aperti: una spalla dolorante cambia cosa si dice di una panca. */
     private final OpenInjuries injuries;
     private final AthleteClock clock;
+    /** Le note aperte: «ho mal di gamba» cambia cosa si dice di uno squat. */
+    private final AthleteNotes notes;
 
     public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
-            OpenInjuries injuries, AthleteClock clock) {
+            OpenInjuries injuries, AthleteClock clock, AthleteNotes notes) {
         this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
         this.injuries = injuries;
         this.clock = clock;
+        this.notes = notes;
     }
 
     /**
@@ -99,6 +102,9 @@ public class GymCoachService {
         // sana. Vedi OpenInjuries (scan di produzione S-059).
         StringBuilder withInjuries = new StringBuilder(context);
         injuries.appendTo(withInjuries, userId, clock.today(userId));
+        // E le note, che non arrivavano: "risolvi il problema del coach palestra". Chi scriveva «ho
+        // mal di gamba» se lo sentiva ignorare proprio dal commento allo squat. Vedi AthleteNotes.
+        notes.appendTo(withInjuries, userId, clock.today(userId), clock.zoneOf(userId));
         return oneShot.ask(userId, feature, prompt.systemPrompt(language), withInjuries.toString(),
                 ERRORS);
     }

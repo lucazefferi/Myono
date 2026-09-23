@@ -26,7 +26,6 @@ import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.HistoryRow;
-import app.hybrx.dto.MemoryEntry;
 import app.hybrx.dto.NextWorkout;
 import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.NutritionHistoryDay;
@@ -87,13 +86,6 @@ public class DashboardCommentService {
     private static final OneShotCoach.ErrorKeys ERRORS =
             OneShotCoach.ErrorKeys.under("dashboard.comment.error");
 
-    /**
-     * How many of the athlete's notes travel with every prompt.
-     *
-     * <p>Enough to carry a standing limitation, bounded so the prompt does not grow with the
-     * account. Newest first, so what falls off the end is the oldest.
-     */
-    static final int MAX_NOTES_IN_PROMPT = 20;
 
     /**
      * Quante note scritte sugli esercizi entrano nel prompt, per origine.
@@ -1281,36 +1273,10 @@ public class DashboardCommentService {
         // Aperte, non tutte. Una nota chiusa e' una cosa che era vera - un fastidio passato - e
         // tenerla qui e' il difetto per cui si e' potuta chiudere: il coach continuava a girare
         // intorno ai polpacci di marzo a maggio.
-        List<MemoryEntry> notes = memory.listOpen(userId).stream().limit(MAX_NOTES_IN_PROMPT).toList();
-        if (notes.isEmpty()) {
-            return;
-        }
-        text.append("\nWHAT THE ATHLETE HAS TOLD THE COACH, newest first."
-                + " These override every recommendation.\n");
-        // L'eta' in giorni accanto alla data, e non e' un di piu': la regola di sotto dice al coach
-        // di confrontarla con i tempi di guarigione tipici, e far fare a un modello la sottrazione
-        // fra due date e' il modo piu' semplice di ottenere "sei settimane" da qualcosa di otto.
-        java.time.LocalDate today = now.today();
-        java.time.ZoneId zone = now.zone();
-        boolean anyToCheck = false;
-        for (MemoryEntry note : notes) {
-            java.time.LocalDate written = note.createdAt().atZone(zone).toLocalDate();
-            long days = java.time.temporal.ChronoUnit.DAYS.between(written, today);
-            // Da quando e' stata toccata, non solo da quando e' nata: una nota corretta la settimana
-            // scorsa e' stata riguardata la settimana scorsa, per quanto vecchia sia la prima
-            // stesura, e rimetterla in discussione per l'eta' sarebbe chiedere due volte.
-            java.time.Instant touched =
-                    note.updatedAt() == null ? note.createdAt() : note.updatedAt();
-            long sinceTouched = java.time.temporal.ChronoUnit.DAYS
-                    .between(touched.atZone(zone).toLocalDate(), today);
-            String ageing = NoteAgeing.marker(days, sinceTouched);
-            anyToCheck |= !ageing.isEmpty();
-            text.append("- ").append(DateTimeFormatter.ISO_LOCAL_DATE.format(written))
-                    .append(" (").append(days).append(" days ago)").append(ageing).append(": ")
-                    .append(note.content()).append('\n');
-        }
-        text.append("None of these has an end date on it. A complaint written weeks ago may have"
-                + " passed weeks ago, and only the athlete knows which.\n");
+        // Il blocco e' quello di tutti i coach (AthleteNotes): "tutti devono leggere tutte le note".
+        // Qui resta solo il seguito che e' della home - la domanda sotto l'anello.
+        boolean anyToCheck = AthleteNotes.appendTo(text, memory.listOpen(userId), now.today(),
+                now.zone());
         // SOLO la scheda sotto l'anello, che e' l'unica con una riga per rispondere.
         //
         // "Non ha senso che il monitor nutrizionale mi chieda perche' dolore alla spalla. E
