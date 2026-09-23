@@ -266,8 +266,8 @@ non usa.
 
 **Lo scan di produzione si chiude voce per voce, e il memo segue.** `docs/PRODUCTION-SCAN.md` è il
 registro; `docs/FUTURE_IMPL.md` §16 è il memo per Luca: chiudere tutte le voci aperte, poi rifare lo
-scan da capo. Chi porta una voce a `CORRETTO` aggiorna nello stesso commit le due righe del memo fra
-i marcatori `scan-memo` - *«aggiornalo nel caso qualcosa cambi»* - e se se ne dimentica
+scan da capo. Chi porta una voce a `CORRETTO` - o a `NON CORREGGO` con il perché, che è chiusa
+anche lei - aggiorna nello stesso commit le due righe del memo fra i marcatori `scan-memo` - *«aggiornalo nel caso qualcosa cambi»* - e se se ne dimentica
 `TheScanMemoIsCurrentTest` va rossa e stampa le righe giuste.
 
 **Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the

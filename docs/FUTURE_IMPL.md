@@ -820,7 +820,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 42** — CRITICO 0 · ALTO 2 · MEDIO 12 · BASSO 27 · altre 1
+**Aperte: 39** — CRITICO 0 · ALTO 2 · MEDIO 12 · BASSO 24 · altre 1
 **Critiche e alte ancora aperte:** S-002, S-004
 <!-- scan-memo:end -->
 
@@ -864,6 +864,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | decisioni su S-002, S-005/S-008, S-007, S-021 | da fare |
 | **13.3** | I file `.FIT` | si buttano appena importati: niente volume, niente traccia GPS conservata | **fatto** (23/09) |
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
+| **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |
 
 ### Le due voci ferme, per esteso
 
@@ -922,6 +923,24 @@ scheda con un esercizio che il modello non riesce a classificare ripartirebbe da
 **La domanda.** Se mezz'ora è troppo: nel frattempo l'avviso delle gambe pesanti non vede quegli
 esercizi. Lasciata in sospeso il 23/09 perché la decide Davide. **Se non si decide** resta com'è, che è
 la scelta prudente sul conto.
+
+### 13.5 Tre margini del modello calorico (scan S-080) — *in sospeso per Davide*
+
+**Cos'è.** Tre casi ai bordi in cui il conto delle calorie scrive un numero che non torna. Nessuno
+rompe una pagina; sono numeri sbagliati in situazioni rare.
+
+1. **Una seduta di palestra rimasta aperta.** Il consumo dell'allenamento ha un tetto a 180 minuti, ma
+   il metabolismo a riposo contato per la stessa durata no: una seduta dimenticata aperta per 14 ore
+   scrive «Calorie totali 1475».
+2. **Una seduta scritta dopo, in tre minuti.** La durata è quella fra il primo e l'ultimo tocco, quindi
+   chi registra a posteriori un'ora di palestra vede 78 kcal invece di circa 236.
+3. **Fra mezzanotte e le tre.** Il monitor dei pasti (`NutritionCardModel`) mette i pasti di un giorno
+   contro l'allenamento di un altro: da decidere quale confine del giorno vale.
+
+**Perché è ferma.** Sono regole del modello calorico, non difetti di codice: quanto conta una seduta
+aperta per ore, quale durata vale per una registrata dopo, a che ora finisce la giornata alimentare.
+Lasciata in sospeso il 23/09 perché la decide Davide (*«80 deve vedere Davide»*). **Se non si decide**
+restano com'è: tre numeri sbagliati in casi rari, sullo schermo e nel prompt dei coach.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

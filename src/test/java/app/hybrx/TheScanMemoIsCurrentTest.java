@@ -26,8 +26,10 @@ import org.junit.jupiter.api.Test;
  * gravità, e pretende che {@code docs/FUTURE_IMPL.md} §16 dica le stesse.
  *
  * <p>Un fatto sui documenti, e leggere i documenti è il modo giusto di guardarlo. Una voce è chiusa
- * quando la riga di stato sotto al titolo dice {@code · CORRETTO}; tutto il resto è aperto, compresa
- * quella «mitigata, non corretta» (S-048), che mitigata non è chiusa.
+ * quando la riga di stato sotto al titolo dice {@code · CORRETTO}, o {@code · NON CORREGGO} con il
+ * perché - una decisione presa, come i piani d'abbonamento ancora in costruzione (S-028, S-083).
+ * Tutto il resto è aperto, compresa quella «mitigata, non corretta» (S-048), che mitigata non è
+ * chiusa, e quella {@code IN SOSPESO}, che aspetta una decisione e quindi non è presa.
  */
 class TheScanMemoIsCurrentTest {
 
@@ -46,7 +48,7 @@ class TheScanMemoIsCurrentTest {
         Matcher entry = Pattern.compile("\\n### (S-\\d+) — [^\\n]*\\n\\*\\*([^\\n]*?)\\*\\*").matcher(scan);
         while (entry.find()) {
             String status = entry.group(2);
-            if (status.contains(" · CORRETTO")) {
+            if (status.contains(" · CORRETTO") || status.contains(" · NON CORREGGO")) {
                 continue;
             }
             String first = status.split(" ", 2)[0];

@@ -207,9 +207,13 @@ informativo senza vendor lock-in.
   qui è ciò che fa funzionare la prima schermata dopo l'accesso.
 - Password policy: minimo 10 caratteri, massimo 72 (limite BCrypt), nessuna regola di
   composizione arbitraria ma blocco delle password più comuni (lista embedded).
-- Email normalizzata (trim + lowercase) e unica. In caso di email già registrata il
-  messaggio mostrato è generico ("registrazione non riuscita, credenziali non valide
-  o già in uso") per non rivelare l'esistenza dell'account (user enumeration).
+- Email normalizzata (trim + lowercase) e unica. In caso di email già registrata la
+  risposta è **identica a quella di un account nuovo** (stesso reindirizzamento, stesso
+  «Account creato…», stesso BCrypt calcolato) e non si scrive niente: la risposta non
+  deve rivelare l'esistenza dell'account (user enumeration).
+  > **[v1.6] (2026-09-23)** Prima il messaggio era generico ("registrazione non riuscita,
+  > credenziali non valide o già in uso"), ma a modulo valido un fallimento poteva voler
+  > dire una cosa sola, e il ramo «libera» impiegava ~250 ms di BCrypt in più. Scan S-026.
 - Accettazione: dato inserito → record in `users` con hash BCrypt, redirect al login
   con esito; l'utente non è autenticato automaticamente.
 

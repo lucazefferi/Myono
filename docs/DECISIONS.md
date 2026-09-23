@@ -16994,3 +16994,18 @@ che citi, visto che può esserci una sola scheda in corso alla volta»*, *«non 
 500»*. Tolto il tetto e la cancellazione: una seduta è la storia dell'atleta e resta finché resta
 l'account, come dice `CLAUDE.md`. **Accettato**: la tabella cresce con gli anni di allenamento, che è
 esattamente quello che deve fare; ogni lettura delle sedute ha già una pagina o una finestra.
+
+**S-026 — la registrazione non dice più se un'email è già qui (23/09).** Chiesto così: *«26 non
+dire email esiste già»*. Il messaggio di prima era generico solo a parole: con un modulo valido,
+«Registrazione non riuscita: i dati non sono validi o sono già in uso» poteva voler dire una cosa
+sola, e arrivava 250 ms prima perché il ramo «libera» calcolava un BCrypt e l'altro no. Su una
+piattaforma di dati sanitari il modulo era un modo per sapere chi si allena qui. Ora un indirizzo già
+registrato riceve lo stesso «Account creato…», con lo stesso reindirizzamento, dopo lo stesso BCrypt
+(calcolato e buttato), e **non si scrive niente**: il proprietario continua ad accedere con la sua
+password, e l'operatore lo vede nel registro `SECURITY`. Lo stesso per la corsa fra due iscrizioni
+con lo stesso indirizzo. La chiave `registration.failed.generic` non ha più nessun uso ed è tolta.
+*Non fatto, di proposito:* la conferma via email, che è la forma pulita (un messaggio nella casella
+in tutti e due i casi) ma richiede un fornitore SMTP che oggi non c'è; e in beta chiusa gli account
+si attivano a mano, quindi chi si iscrive con un indirizzo non suo non ottiene comunque niente.
+`ATakenEmailLooksLikeANewOneTest`, vista fallire; `RegistrationIT` controlla anche che l'hash del
+proprietario non cambi.

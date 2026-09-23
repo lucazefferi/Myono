@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -68,17 +69,21 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("signing up with an existing email reveals nothing beyond a generic failure")
+    @DisplayName("signing up with an existing email reads exactly like a new account, and creates none")
     void doesNotLeakExistingAccounts() throws Exception {
         mockMvc.perform(registration("taken@example.com"));
+        String hashBefore = users.findByEmailIgnoreCase("taken@example.com").orElseThrow().getPasswordHash();
 
-        // Same wording as any other rejection: the form must not become a way to check who has an
-        // account on a health platform (spec §7.2).
+        // The same redirect and the same message as a new address: a failure after a valid form
+        // says the address is here, whatever its wording (spec §7.2, scan S-026).
         mockMvc.perform(registration("taken@example.com"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("errorKey", "registration.failed.generic"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(flash().attribute("successKey", "registration.pending"));
 
         assertThat(users.count()).isEqualTo(1);
+        assertThat(users.findByEmailIgnoreCase("taken@example.com").orElseThrow().getPasswordHash())
+                .isEqualTo(hashBefore);
     }
 
     @Test

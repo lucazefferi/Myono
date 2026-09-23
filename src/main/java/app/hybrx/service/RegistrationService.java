@@ -26,10 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
  * the visitor is told — while the {@code user} module owns the table. That is why account creation
  * goes through {@link UserService} rather than a repository (spec §4.4).
  *
- * <p>The important behaviour here is what the caller is <em>not</em> told. Whether registration
- * fails because the email is already taken or for another reason, the browser sees the same generic
- * message — otherwise the form becomes an oracle for checking who has an account on a health-data
- * platform (spec §7.2).
+ * <p>The important behaviour here is what the caller is <em>not</em> told. An address that already
+ * has an account gets exactly the reply a new one gets — «Account creato», the same page, after the
+ * same BCrypt — and nothing is written: otherwise the form is an oracle for checking who has an
+ * account on a health-data platform (spec §7.2). Until scan S-026 a taken address answered with a
+ * generic failure, which was generic only in its wording: a failure after a valid form can only mean
+ * one thing. The operator still sees it in the security log.
  *
  * <p>No email verification in the MVP: it would need an SMTP provider, templates and recovery flows
  * for little value with a small invite-only user base. The {@code enabled} column already exists, so
@@ -58,7 +60,7 @@ public class RegistrationService {
      * Registers a new athlete.
      *
      * @return a successful result, or a failure carrying the message key to display; "email already
-     *     taken" deliberately maps to the same generic wording as other failures
+     *     taken" deliberately reads as a success, and creates nothing
      */
     @Transactional
     public RegistrationResult register(RegistrationForm form) {
@@ -81,9 +83,12 @@ public class RegistrationService {
         }
 
         if (users.emailInUse(form.getEmail())) {
-            // Recorded for operators; shown to the visitor as an ordinary failure.
+            // Recorded for operators; shown to the visitor as the account created, because any
+            // other answer to a valid form says the address is here (scan S-026). The hash is
+            // computed and thrown away so the reply takes as long as the branch that keeps it.
+            passwordEncoder.encode(form.getPassword());
             securityLog.info("Registration attempt for an existing email");
-            return RegistrationResult.failed("registration.failed.generic");
+            return RegistrationResult.ok();
         }
 
         try {
@@ -103,9 +108,10 @@ public class RegistrationService {
 
         } catch (DataIntegrityViolationException e) {
             // Two signups for the same email raced each other. The unique index is the only place
-            // that can decide, so a violation means exactly the same thing as "already taken".
+            // that can decide, so a violation means exactly the same thing as "already taken" - and
+            // gets the same answer.
             securityLog.info("Registration lost a race against a concurrent signup");
-            return RegistrationResult.failed("registration.failed.generic");
+            return RegistrationResult.ok();
         }
     }
 }

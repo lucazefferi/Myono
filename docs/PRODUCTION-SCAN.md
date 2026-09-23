@@ -5,7 +5,8 @@ stato, e il modo in cui è stata verificata. Nessuna correzione è stata fatta d
 correzioni arrivano a lotti, approvati uno per uno.
 
 **Stati.** `APERTO` · `CORRETTO (commit)` · `VERIFICATO (giro n)` — corretto e ricontrollato in un
-giro successivo · `NON CORREGGO` — con il perché.
+giro successivo · `NON CORREGGO` — con il perché; conta come chiusa, perché è una decisione presa ·
+`IN SOSPESO` — aspetta una decisione di qualcuno che la nomina; conta come aperta.
 
 **Verifica.** `VERIFICATO` vuol dire visto: una riga di log di produzione, una metrica, una prova
 eseguita, o una catena di codice letta per intero dal punto d'ingresso all'effetto. `PLAUSIBILE`
@@ -522,7 +523,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-026 — La registrazione dice se un'email è già registrata
-**BASSO · VERIFICATO (messaggi) · APERTO**
+**BASSO · VERIFICATO (messaggi) · CORRETTO (ATakenEmailLooksLikeANewOneTest: un indirizzo gia' registrato riceve lo stesso «Account creato», lo stesso reindirizzamento e lo stesso BCrypt di uno nuovo, e non si scrive niente; la corsa fra due iscrizioni risponde uguale. `RegistrationIT` controlla anche che l'hash del proprietario non cambi. Vista fallire)**
 
 - **Dove**: `RegistrationService.java:83`. Email già presente → «Registrazione non riuscita: i dati
   non sono validi o sono già in uso»; email libera → «Account creato», con un account `PENDING` a
@@ -548,7 +549,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-028 — La landing promette un limite di foto che il codice non applica
-**BASSO · VERIFICATO (messaggi e configurazione) · APERTO**
+**BASSO · VERIFICATO (messaggi e configurazione) · NON CORREGGO (per ora: i piani d'abbonamento sono in costruzione, decisione del 23/09 - «i piani di abbonamento per ora non è un problema, sono in fase di costruzione». Il testo si riallinea quando i piani esistono)**
 
 - **Dove**: `landing.plans.free.2=3 scansioni foto in tutto, come benvenuto`; il codice applica
   `daily-photo-cap=5` **al giorno**, e i due piani coincidono. È la regola «i pagamenti e gli
@@ -1196,7 +1197,7 @@ raggruppano.
   quella di oggi già fatta.
 
 ### S-080 — Tre imprecisioni del modello calorico ai margini
-**BASSO · VERIFICATO dal subagente (banchi) · APERTO — una da decidere**
+**BASSO · VERIFICATO dal subagente (banchi) · IN SOSPESO per Davide (23/09 - «80 deve vedere Davide»; le tre domande sono in `docs/FUTURE_IMPL.md` §13.5)**
 
 - Il tetto dei 180 minuti non vale per il riposo: una seduta rimasta aperta 14 ore scrive «Calorie
   totali 1475».
@@ -1205,7 +1206,7 @@ raggruppano.
   (`NutritionCardModel:60,78`): da decidere quale confine vale.
 
 ### S-083 — Il menu promette un abbonamento che non esiste
-**BASSO · VERIFICATO · APERTO**
+**BASSO · VERIFICATO · NON CORREGGO (per ora: stessa decisione di S-028 - i piani d'abbonamento sono in costruzione, e la voce di menu si riallinea con loro)**
 
 - `menu.account=I tuoi dati e abbonamento` porta a `/privacy`, dove non c'è nessun piano: contro la
   regola «i pagamenti non si presentano come funzionanti».
