@@ -16594,3 +16594,23 @@ cui andranno. La palestra il giorno prima delle ripetute costa uguale che sia ga
 riorganizzazione si chiede solo dalla chat, non ancora con un comando nella pagina della settimana.
 E nessuna prova sulle risposte vere del modello: che chiami lo strumento giusto lo decide il prompt
 più il rifiuto del server, e il rifiuto è la parte verificata.
+
+## 2026-09-23 (6) — Il memo sullo scan di produzione, e chi lo tiene aggiornato
+
+**Chiesto così:** *«Production Scan ovviamente deve essere poi sistemato tutto e rifatto lo Scan,
+mettilo in future impl come memo da fare per Luca»*, e subito dopo *«ovviamente aggiornalo nel caso
+qualcosa cambi»*.
+
+**Cosa c'è.** `docs/FUTURE_IMPL.md` §16: chiudere a lotti tutte le voci aperte di
+`docs/PRODUCTION-SCAN.md`, poi rifare lo scan da capo (giro 2), con le voci che chiedono prima una
+decisione nominate. Lo stato - quante voci aperte per gravità, e quali critiche e alte - sta fra due
+marcatori e **non si scrive a mano**: `TheScanMemoIsCurrentTest` lo ricalcola dal registro e va
+rossa quando il memo non torna, stampando le righe giuste. Vista fallire con un numero sbagliato.
+
+**Perché una prova e non una promessa.** «Aggiornalo» detto a voce è un passo manuale, e un passo
+manuale difeso da un promemoria resta manuale: è la lezione di `ADVICE_GENERATION`, scritta in
+`CLAUDE.md`. E un conteggio in prosa è una costante che nessuna prova raggiunge - «there are 43 of
+them», che erano 66. Qui il numero c'è perché serve a Luca, e c'è una prova a tenerlo vero.
+
+**Deliberatamente non fatto.** Nessuna correzione di voci dello scan in questo commit: il memo le
+elenca, i lotti restano da approvare uno per uno.

@@ -791,13 +791,44 @@ falsificati). Voce di lavoro: S-021.
 
 **Se non si fa.** S-012 e S-013 vanno corretti nel codice che resta, e il codice resta da mantenere.
 
+## 16. Memo per Luca: chiudere lo scan di produzione, e poi rifarlo
+
+**Chiesto così, il 23/09:** *«Production Scan ovviamente deve essere poi sistemato tutto e rifatto lo
+Scan, mettilo in future impl come memo da fare per Luca»* - e *«ovviamente aggiornalo nel caso
+qualcosa cambi»*.
+
+**Cosa.** Due passi, in quest'ordine:
+
+1. **Correggere tutte le voci ancora aperte di `docs/PRODUCTION-SCAN.md`**, a lotti, come quelle già
+   chiuse: un lotto approvato, una prova vista fallire prima, la documentazione nello stesso commit,
+   un commit per lotto. Prima la critica, poi le alte, poi il resto. Alcune chiedono una decisione
+   prima del codice e non solo il codice: S-002 (la CI rossa e Railway che pubblica lo stesso), S-007
+   (il tetto giornaliero), S-008 e S-005 (il volume per i file `.FIT`), S-021 (togliere Strava, §15).
+2. **Rifare lo scan da capo (giro 2)**, su una nuova istantanea del codice: tutte le aree del giro 1,
+   più il controllo che ogni voce chiusa sia ancora chiusa - lo stato `VERIFICATO (giro 2)` che il
+   registro prevede già. I riferimenti a riga del giro 1 sono sull'istantanea `924325d` e molti si
+   sono spostati: si rileggono, non si copiano.
+
+**Lo stato di adesso.** Le righe qui sotto non si scrivono a mano: `TheScanMemoIsCurrentTest` le
+ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello scan aggiorna queste
+due righe nello stesso commit.
+
+<!-- scan-memo:start -->
+**Aperte: 77** — CRITICO 1 · ALTO 11 · MEDIO 36 · BASSO 28 · altre 1
+**Critiche e alte ancora aperte:** S-002, S-004, S-012, S-022, S-037, S-048, S-049, S-050, S-056, S-062, S-070, S-071
+<!-- scan-memo:end -->
+
+**Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
+che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 della home di stamattina
+(S-001, riaperto per tutti i riquadri da una correzione del giorno stesso) è esattamente quella forma.
+
 ---
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14 e la §15.
+ragione va in `docs/DECISIONS.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -824,6 +855,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 |---|---|---|---|
 | **13.1** | Maschere con miglioramento AI | abbonamenti segnaposto + trattamento nuovo di una foto | l'abbonamento è reale **e** l'informativa copre l'invio al fornitore |
 | **13.2** | Mappa del percorso GPS | le coordinate non si salvano affatto; è il dato più sensibile dell'app | qualcuno decide che vale conservazione, consenso e informativa |
+| **§16** | Chiudere lo scan di produzione, poi rifarlo *(memo per Luca)* | tutte le voci aperte di `docs/PRODUCTION-SCAN.md`, a lotti; poi il giro 2 da capo. I numeri aggiornati sono nella §16 | decisioni su S-002, S-005/S-008, S-007, S-021 | da fare |
 | **13.3** | I file `.FIT` non li cancella nessuno | il volume cresce e non scende mai; buttare l'originale è irreversibile. **Ma su Railway il volume oggi non c'è**: gli originali si perdono a ogni deploy (scan S-005) | si sceglie fra le tre vie in §13.3, insieme a S-005 |
 
 ### Le due voci ferme, per esteso
