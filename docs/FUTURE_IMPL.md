@@ -867,6 +867,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |
 | **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **in sospeso per Davide** (23/09): vedi §13.6 | Davide decide come si ripartiscono |
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
+| **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
 
 ### Le due voci ferme, per esteso
 
@@ -995,6 +996,36 @@ dati vecchi o chiederebbe un'invalidazione che prima o poi si dimentica un caso.
 **Se non si fa.** Con dieci atleti niente: 53 letture su indici sono qualche decina di millisecondi.
 Con centinaia che aprono la home più volte al giorno è il carico principale del database, e la soglia
 è l'unica cosa che lo tiene fermo.
+
+### 13.8 Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) — *da fare*
+
+**Cos'è.** Il tetto giornaliero delle chiamate al modello per tutta la piattaforma è a 1000
+(`AI_DAILY_PLATFORM_CALL_CAP`). Al 100% il coach risponde «riprova più tardi» a tutti gli atleti, e
+oggi nessuno lo sa finché qualcuno non se ne lamenta. L'avviso è **per noi sviluppatori, mai per
+l'atleta**: l'atleta al tetto legge il solito messaggio, e il tetto della piattaforma non è affar suo.
+Con dieci atleti all'80% non si arriva a meno di un difetto - un ciclo che chiama il modello - ed è
+esattamente il caso in cui l'avviso serve.
+
+**Com'è pensato** (discusso il 23/09, *«possibile mandare un email a noi sviluppatori?»*):
+1. **Una riga nel log** `WARN AI platform usage at 80%: 812 of 1000 in 24h`, una volta per finestra:
+   è lo storico, e resta anche se l'email non parte.
+2. **Un'email** a una lista di indirizzi, al primo superamento dell'80% nelle 24 ore e di nuovo al
+   100%: una per soglia, non una per chiamata; un riavvio può al massimo mandarne una seconda.
+   Solo numeri - nessun nome, email o id di atleta - e la riga da cercare nei log.
+3. **Via un servizio email HTTP** (Resend, Postmark, Brevo o simili), **non via SMTP**: Railway
+   permette l'SMTP in uscita solo dal piano Pro in su (documentazione Railway, *Outbound Networking →
+   Email delivery*). Chiamato fuori dalla richiesta dell'atleta, e se fallisce non rompe niente.
+4. **Tre variabili**, impostate dall'operatore: `ALERT_EMAIL_API_KEY` (segreta), `ALERT_EMAIL_FROM`
+   (per esempio `avvisi@hybrx.it`, con il dominio autorizzato dal fornitore - due o tre righe DNS),
+   `ALERT_EMAIL_TO` (i nostri indirizzi, separati da virgola). Senza le variabili, solo la riga nel log.
+5. **Lo stesso canale servirà ad altri avvisi per noi**: il disco del database quasi pieno (S-008), un
+   import che fallisce di continuo, il tetto dei token quando sarà acceso (S-006).
+
+**Cosa serve prima.** L'account sul fornitore e il DNS di `hybrx.it`; il codice si può scrivere e
+pubblicare anche prima, perché senza variabili non spedisce niente.
+
+**Se non si fa.** Il tetto resta un fusibile muto: quando scatta, ce ne accorgiamo da un atleta che
+scrive che il coach non risponde, e nei log c'è già `AI platform daily cap reached`, ma solo dopo.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
