@@ -79,7 +79,7 @@ class ChatConfirmationFlowTest {
                 mock(SelfReportNotes.class),
                 mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
-                mock(BoundedToolRounds.class));
+                mock(BoundedToolRounds.class), new OpenInjuries(mock(HistoryAndRecordsService.class)));
 
         ChatReply reply = service.ask(athlete, conversationId, "Sì", List.of());
 

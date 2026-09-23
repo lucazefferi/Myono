@@ -22,7 +22,8 @@ profondità.
 e log, superficie e autenticazione, mobile, GDPR e deploy, database, rate limit, tetti AI e costi,
 codice morto, bug visti nei log di produzione, bug funzionali nel codice recente, logiche di
 business, coerenza dei commenti. Corrette su richiesta: S-058 (`c8e6abf`), S-060 (`ca2d456`), S-084 (i
-commenti). Trovata strada facendo: S-085. Restano il confronto con i vecchi audit e il giro 2.
+commenti), S-061 (il filtro della chat), S-059 (gli infortuni al coach). Trovata strada facendo:
+S-085. Restano il confronto con i vecchi audit e il giro 2.
 
 ## Contesto del giro 1 (2026-09-23)
 
@@ -986,7 +987,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-059 — Gli infortuni che l'atleta registra non arrivano al coach, e la documentazione dice il contrario
-**ALTO · VERIFICATO (nessun chiamante di `openInjuries`; nessun prompt legge `athlete_injuries`) · APERTO**
+**ALTO · VERIFICATO (nessun chiamante di `openInjuries`; nessun prompt legge `athlete_injuries`) · CORRETTO (`OpenInjuries` in tutti e cinque i coach; DECISIONS 23/09 (2))**
 
 - **Dove**: `HistoryAndRecordsService.openInjuries` (`:450-454`) non ha chiamanti in `src/main`.
   `CoachPrompt`, `GymCoachPrompt`, `DashboardCommentService`, `AiCoachToolCatalog` parlano di

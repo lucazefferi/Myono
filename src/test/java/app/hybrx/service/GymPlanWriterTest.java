@@ -52,7 +52,7 @@ class GymPlanWriterTest {
         users = mock(UserService.class);
         writer = new GymPlanWriter(mock(CoachClient.class), mock(AiBudgetGuard.class),
                 mock(AiMetrics.class), mock(AthleteLanguage.class), users,
-                mock(TrainingPlanService.class), new ObjectMapper());
+                mock(TrainingPlanService.class), new ObjectMapper(), new OpenInjuries(mock(HistoryAndRecordsService.class)), mock(AthleteClock.class));
     }
 
     private static String reply(String days) {
@@ -211,7 +211,7 @@ class GymPlanWriterTest {
         when(coach.withoutTools()).thenReturn(Optional.empty());
         GymPlanWriter offline = new GymPlanWriter(coach, budget, mock(AiMetrics.class),
                 mock(AthleteLanguage.class), users, mock(TrainingPlanService.class),
-                new ObjectMapper());
+                new ObjectMapper(), new OpenInjuries(mock(HistoryAndRecordsService.class)), mock(AthleteClock.class));
 
         assertThat(offline.isAvailable()).isFalse();
 

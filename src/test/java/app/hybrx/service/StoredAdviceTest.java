@@ -73,7 +73,7 @@ class StoredAdviceTest {
                 mock(PlannedSessionService.class), mock(WeightLogService.class),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)));
     }
 
     @Test

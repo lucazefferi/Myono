@@ -387,6 +387,8 @@ public class DashboardCommentService {
     private final HealthSleepService sleepReadings;
     private final HealthStepsService stepReadings;
     private final AthleteEventService athleteEvents;
+    /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
+    private final OpenInjuries injuries;
     private final UserService users;
     private final TrainingHistoryService history;
     private final NextWorkoutService nextWorkout;
@@ -398,8 +400,9 @@ public class DashboardCommentService {
             MemoryService memory, AthleteClock clock, UserService users,
             TrainingHistoryService history, NextWorkoutService nextWorkout,
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
-            AthleteEventService athleteEvents) {
+            AthleteEventService athleteEvents, OpenInjuries injuries) {
         this.comments = comments;
+        this.injuries = injuries;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
         this.nutrition = nutrition;
@@ -616,8 +619,11 @@ public class DashboardCommentService {
         // un allenamento, cioe' spesso tutto il giorno. Tre fasce e non l'ora esatta: la pagina
         // paga ogni riscrittura, e un consiglio legato al minuto verrebbe riscritto a ogni visita.
         //
+        // GLI INFORTUNI. Stessa ragione delle note: un infortunio segnato o chiuso cambia cosa si
+        // puo' consigliare, e un consiglio scritto prima del ginocchio dolorante lo contraddice.
         String shared = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId))
+                + "-" + shortDigest(injuries.fingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(now.time());
         if (box != DashboardBox.PLANS) {
             return shared;
@@ -2521,6 +2527,9 @@ public class DashboardCommentService {
     /** Le date segnate, dalla stessa penna della chat: vedi {@link MarkedDates}. */
     private void appendTheDatesTheyMarked(StringBuilder text, UUID userId, AthleteNow now) {
         MarkedDates.appendTo(text, athleteEvents.forThePrompt(userId));
+        // Accanto alle date, perche' decidono la stessa cosa: cosa si puo' chiedere a questo corpo
+        // nei prossimi giorni. Vedi OpenInjuries (scan di produzione S-059).
+        injuries.appendTo(text, userId, now.today());
     }
 
     /**

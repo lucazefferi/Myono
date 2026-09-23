@@ -89,10 +89,8 @@ class TheHistoriesArePagedTest {
 
     /**
      * <b>Quello che il coach legge non è paginato.</b> Nessuno dei due metodi prende un numero di
-     * pagina, e la finestra che usano è una decisione loro — quella sì, dichiarata. Dei due, oggi
-     * riempie il prompt solo {@code forThePrompt}: {@code openInjuries} non ha chiamanti, e gli
-     * infortuni non arrivano al coach (scan di produzione S-059). La prova tiene la forma del
-     * metodo per il giorno in cui ci arriveranno.
+     * pagina, e la finestra che usano è una decisione loro — quella sì, dichiarata. Tutti e due
+     * riempiono il prompt: {@code openInjuries} attraverso {@code OpenInjuries}, per ogni coach.
      */
     @Test
     @DisplayName("quello che va nel prompt non e' paginato")

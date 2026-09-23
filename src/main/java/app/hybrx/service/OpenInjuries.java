@@ -1,0 +1,108 @@
+package app.hybrx.service;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+
+import app.hybrx.model.AthleteInjury;
+
+/**
+ * Gli infortuni che l'atleta ha segnato e non ha ancora chiuso, scritti per il coach - in un posto
+ * solo, per tutti i coach.
+ *
+ * <p><b>Il difetto.</b> La pagina Storico → Infortuni scriveva in {@code athlete_injuries} e nessun
+ * prompt la leggeva: {@link HistoryAndRecordsService#openInjuries} esisteva, con un javadoc che diceva
+ * «è la domanda che serve al coach», e non aveva un solo chiamante (scan di produzione S-059). Un
+ * atleta segnava «tendine d'Achille, aperto» e il giorno dopo il coach poteva proporgli ripetute in
+ * salita. E un coach che non sa dell'infortunio può dare soltanto il consiglio generico - chiesto
+ * così: <i>«bisogna affinare al massimo i consigli che vengono dati, spesso sono troppo generici»</i>.
+ *
+ * <p><b>Perché una classe e non un metodo privato</b>, come {@link MarkedDates}: un blocco che vive
+ * dentro una superficie è un blocco che le altre non hanno. Lo leggono la chat, i riquadri della
+ * home, il coach della palestra, la proposta della settimana e la scheda scritta da Hybrx, e
+ * {@code EveryCoachKnowsTheInjuriesTest} rifiuta il coach che se lo dimentica.
+ *
+ * <p><b>I giorni li conta Java</b>, non il modello: «da 13 giorni» e non una data da cui sottrarre.
+ * Il nome e la nota sono testo dell'atleta, quindi dati e mai istruzioni, come ogni nota.
+ */
+@Component
+public class OpenInjuries {
+
+    /**
+     * Quanti infortuni aperti arrivano al prompt, dal più recente. Oltre, una riga dice quanti ne
+     * restano: il coach sa che ci sono e chiede, invece di ignorarli in silenzio.
+     */
+    static final int MOST = 12;
+
+    /** Quanto della nota arriva al prompt. La nota intera sta sulla pagina; qui serve il senso. */
+    static final int NOTE_CHARS = 240;
+
+    private final HistoryAndRecordsService history;
+
+    public OpenInjuries(HistoryAndRecordsService history) {
+        this.history = history;
+    }
+
+    /** Il blocco per questo atleta, o niente quando non ha infortuni aperti. */
+    public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
+        appendTo(text, history.openInjuries(userId), today);
+    }
+
+    /**
+     * Un'impronta di quello che il blocco dice, per i consigli della home che si riscrivono quando i
+     * fatti si muovono. Solo i campi che l'atleta cambia - quale infortunio, da quando, la nota - e
+     * mai i giorni contati: quelli cambiano ogni notte, e un'impronta che si muove da sola riscrive
+     * tutti i riquadri a ogni visita.
+     */
+    public String fingerprint(UUID userId) {
+        StringBuilder facts = new StringBuilder();
+        for (AthleteInjury injury : history.openInjuries(userId)) {
+            facts.append(injury.getId()).append('|').append(injury.getName()).append('|')
+                    .append(injury.getStartedOn()).append('|').append(injury.getNote()).append(';');
+        }
+        return facts.toString();
+    }
+
+    /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */
+    static void appendTo(StringBuilder text, List<AthleteInjury> open, LocalDate today) {
+        if (open == null || open.isEmpty()) {
+            return;
+        }
+        text.append("\nINJURIES THIS ATHLETE HAS RECORDED AND NOT CLOSED (their Injuries page).")
+                .append(" These outrank any plan, target or habit below:\n");
+        open.stream().limit(MOST).forEach(injury -> {
+            text.append("- \"").append(injury.getName()).append('"');
+            if (injury.getStartedOn() != null) {
+                long days = ChronoUnit.DAYS.between(injury.getStartedOn(), today);
+                text.append(" since ").append(injury.getStartedOn());
+                if (days >= 0) {
+                    text.append(" (").append(days).append(" day(s) ago)");
+                }
+            }
+            if (injury.getNote() != null && !injury.getNote().isBlank()) {
+                String note = injury.getNote().strip().replaceAll("\\s+", " ");
+                text.append("; their note: \"")
+                        .append(note.length() <= NOTE_CHARS ? note : note.substring(0, NOTE_CHARS) + "…")
+                        .append('"');
+            }
+            text.append('\n');
+        });
+        if (open.size() > MOST) {
+            text.append("- and ").append(open.size() - MOST)
+                    .append(" more still open, not listed: ask which of them still limit them.\n");
+        }
+        text.append("- EVERY RECOMMENDATION FITS AROUND THESE. Say what changes because of them -")
+                .append(" the load, the movement, the surface, the volume - and never propose what")
+                .append(" they make risky. When one of them changes your advice, name it: that is")
+                .append(" what makes the advice theirs rather than anybody's.\n")
+                .append("- You are not diagnosing. When it is recent and sharp, swelling, or worse")
+                .append(" than when they recorded it, your advice includes seeing a physiotherapist")
+                .append(" or a doctor - as part of the answer, not instead of it.\n")
+                .append("- If they tell you one is better, suggest closing it on the Injuries page")
+                .append(" instead of assuming it is over. And only these are recorded: do not invent")
+                .append(" others.\n");
+    }
+}

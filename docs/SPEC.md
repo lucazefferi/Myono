@@ -2094,6 +2094,11 @@ modifica di dipendenza+config, non di codice.
 > **[v3.17] (2026-09-23)** Correzione alla riga sopra: `openInjuries` non ha chiamanti, e nessun
 > prompt legge `athlete_injuries`. Gli infortuni non arrivano al coach; è la voce S-059 dello scan
 > di produzione, in attesa di una decisione.
+>
+> **[v3.19] (2026-09-23)** Superata la [v3.17]: gli infortuni aperti arrivano a ogni coach — chat,
+> consigli della home, coach della palestra, proposta della settimana, scheda scritta da Hybrx —
+> attraverso `OpenInjuries`, con i giorni contati in Java. Un infortunio segnato o chiuso fa
+> riscrivere i consigli della home.
 
 > **[v3.1] (2026-09-22)** **Ogni riga dice quando è nata e quando è stata toccata.** `created_at` e
 > `updated_at` su tutte le tabelle (V104), con un trigger `BEFORE UPDATE` che tiene la seconda al

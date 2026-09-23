@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import static org.mockito.Mockito.mock;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -63,7 +64,7 @@ class PlanProposalTest {
      */
     private final PlanProposalService service = new PlanProposalService(
             null, null, null, null, null, null, null, null, null, null, null, null,
-            new ObjectMapper());
+            new ObjectMapper(), new OpenInjuries(mock(HistoryAndRecordsService.class)));
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);

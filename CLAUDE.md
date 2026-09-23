@@ -212,8 +212,8 @@ imparare due volte. Tre cose, e ognuna e' costata:
   non c'e'.
 - **Il numero di pagina e' dello schermo, non del modello.** Quello che finisce nel prompt ha i suoi
   metodi e le sue finestre - `forThePrompt` decide da se' quanti giorni guardare, `openInjuries`
-  legge tutti gli infortuni aperti (ma oggi non lo chiama nessuno: gli infortuni non arrivano al
-  coach, scan S-059) - e non sa che esista una pagina. Un coach che ignora il decimo
+  legge tutti gli infortuni aperti e `OpenInjuries` li scrive per ogni coach - e non sa che esista
+  una pagina. Un coach che ignora il decimo
   infortunio "perche' sta sulla seconda pagina" sbaglia per una ragione che nel suo mondo non
   esiste. `TheHistoriesArePagedTest` tiene tutte e tre.
 

@@ -130,13 +130,17 @@ public class PlanProposalService {
     private final UserService users;
     private final TrainingHistoryService history;
     private final MemoryService memory;
+    /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
+    private final OpenInjuries injuries;
     private final DashboardService dashboard;
     private final ObjectMapper json;
 
     public PlanProposalService(PlanProposalRepository proposals, PlannedSessionService planned,
             NextWorkoutService nextWorkout, CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
             AthleteClock clock, UserService users, TrainingHistoryService history,
-            MemoryService memory, DashboardService dashboard, ObjectMapper json) {
+            MemoryService memory, DashboardService dashboard, ObjectMapper json,
+            OpenInjuries injuries) {
+        this.injuries = injuries;
         this.proposals = proposals;
         this.planned = planned;
         this.nextWorkout = nextWorkout;
@@ -587,6 +591,9 @@ public class PlanProposalService {
             notes.stream().limit(MAX_NOTES)
                     .forEach(note -> text.append("- ").append(note.content()).append('\n'));
         }
+        // Subito dopo le note, e per la stessa ragione: una settimana scritta senza sapere del
+        // tendine d'Achille e' una settimana di ripetute in salita. Vedi OpenInjuries (S-059).
+        injuries.appendTo(text, userId, today);
 
         // Every source in one list: sessions logged in the app, imported from Strava, and anything
         // a wearable sent. The athlete does not think of those as different training and neither

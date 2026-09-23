@@ -1,0 +1,117 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.model.AthleteInjury;
+
+/**
+ * Gli infortuni aperti arrivano a ogni coach.
+ *
+ * <p>Scan di produzione S-059: la pagina Infortuni scriveva in una tabella che nessun prompt leggeva.
+ * Un atleta segnava «tendine d'Achille» e il coach, il giorno dopo, poteva proporgli ripetute in
+ * salita - oppure, non sapendo niente, restare sul generico, che e' il difetto riportato come
+ * <i>«i consigli sono troppo generici»</i>.
+ *
+ * <p>Il blocco si rende qui davvero, con un infortunio vero; e il coach della palestra si esegue con
+ * il servizio vero, per vedere che il blocco arriva nel testo mandato al modello. Per gli altri
+ * quattro, il cui costruttore porta venti dipendenze, la prova e' la chiamata nel sorgente, senza
+ * commenti: un fatto sul sorgente, che e' il caso in cui una lettura del testo e' la forma giusta.
+ */
+class EveryCoachKnowsTheInjuriesTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 9, 23);
+
+    private static AthleteInjury achilles() {
+        return new AthleteInjury(UUID.randomUUID(), "Tendine d'Achille sinistro",
+                TODAY.minusDays(13), "Fa male la mattina e in salita");
+    }
+
+    @Test
+    @DisplayName("il blocco nomina l'infortunio, conta i giorni e dice di costruirci intorno")
+    void theBlockNamesTheInjury() {
+        StringBuilder text = new StringBuilder();
+        OpenInjuries.appendTo(text, List.of(achilles()), TODAY);
+
+        assertThat(text.toString())
+                .contains("Tendine d'Achille sinistro")
+                .as("i giorni li conta Java, non il modello")
+                .contains("13 day(s) ago")
+                .contains("Fa male la mattina e in salita")
+                .contains("EVERY RECOMMENDATION FITS AROUND THESE")
+                .contains("physiotherapist");
+    }
+
+    @Test
+    @DisplayName("senza infortuni aperti non si scrive niente: un titolo vuoto invita a inventare")
+    void nothingOpenNothingWritten() {
+        StringBuilder text = new StringBuilder();
+        OpenInjuries.appendTo(text, List.of(), TODAY);
+        assertThat(text).isEmpty();
+    }
+
+    @Test
+    @DisplayName("oltre il tetto si dice quanti ne restano, invece di tacerli")
+    void beyondTheCapTheRestAreCounted() {
+        List<AthleteInjury> many = java.util.stream.IntStream.range(0, OpenInjuries.MOST + 3)
+                .mapToObj(i -> new AthleteInjury(UUID.randomUUID(), "Fastidio " + i, TODAY, null))
+                .toList();
+        StringBuilder text = new StringBuilder();
+        OpenInjuries.appendTo(text, many, TODAY);
+        assertThat(text.toString()).contains("and 3 more still open");
+    }
+
+    @Test
+    @DisplayName("il coach della palestra manda l'infortunio al modello insieme alla seduta")
+    void theGymCoachSendsIt() {
+        UUID athlete = UUID.randomUUID();
+        OneShotCoach oneShot = mock(OneShotCoach.class);
+        UserService users = mock(UserService.class);
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(users.getProfile(athlete)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
+        when(history.openInjuries(athlete)).thenReturn(List.of(achilles()));
+        when(clock.today(athlete)).thenReturn(TODAY);
+
+        GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
+                new OpenInjuries(history), clock);
+        coach.exerciseFeedback(athlete, "EXERCISE: Affondi in camminata, 3x12");
+
+        ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
+        verify(oneShot).ask(eq(athlete), anyString(), any(), context.capture(), any());
+        assertThat(context.getValue())
+                .contains("Affondi in camminata")
+                .contains("Tendine d'Achille sinistro");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ChatService", "DashboardCommentService", "PlanProposalService",
+            "GymPlanWriter", "GymCoachService"})
+    @DisplayName("ogni coach chiama il blocco degli infortuni")
+    void everyCoachCallsIt(String coach) throws IOException {
+        String source = Files.readString(
+                Path.of("src/main/java/app/hybrx/service/" + coach + ".java"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)//.*$", "");
+        assertThat(source).as(coach).containsPattern("injuries\\.appendTo\\(\\w+, userId, ");
+    }
+}

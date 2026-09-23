@@ -88,10 +88,15 @@ public class GymPlanWriter {
     private final UserService users;
     private final TrainingPlanService plans;
     private final ObjectMapper json;
+    /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
+    private final OpenInjuries injuries;
+    private final AthleteClock clock;
 
     public GymPlanWriter(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             AthleteLanguage language, UserService users, TrainingPlanService plans,
-            ObjectMapper json) {
+            ObjectMapper json, OpenInjuries injuries, AthleteClock clock) {
+        this.injuries = injuries;
+        this.clock = clock;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -331,6 +336,9 @@ public class GymPlanWriter {
         // First, because it is the part that rules exercises out. Everything below is what the
         // athlete can do; this is what they cannot.
         IntakePrompt.appendTo(text, users.getIntake(userId));
+        // E quello che l'atleta ha segnato come infortunato, che esclude esercizi quanto i limiti
+        // dichiarati qui sopra. Vedi OpenInjuries (scan di produzione S-059).
+        injuries.appendTo(text, userId, clock.today(userId));
         text.append("THE ATHLETE\n");
         if (profile.birthDate() != null) {
             text.append("- Age: ")

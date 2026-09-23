@@ -107,6 +107,8 @@ public class ChatService {
     private final SelfReportNotes selfReports;
     // Le date segnate e la settimana pianificata: la chat non le ha mai avute, e lo si e' visto.
     private final AthleteEventService athleteEvents;
+    /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
+    private final OpenInjuries injuries;
     private final PlannedSessionService planned;
 
     /**
@@ -189,8 +191,10 @@ public class ChatService {
             SelfReportNotes selfReports,
             AthleteEventService athleteEvents,
             PlannedSessionService planned,
-            BoundedToolRounds toolRounds) {
+            BoundedToolRounds toolRounds,
+            OpenInjuries injuries) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
+        this.injuries = injuries;
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.energy = energy;
@@ -505,6 +509,10 @@ public class ChatService {
         // Self-reported and therefore explicitly labelled as subjective. Optional feedback is
         // free text, so the complete block belongs inside the untrusted athlete-data boundary.
         var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null));
+        // Gli infortuni che l'atleta ha segnato nella sua pagina, che la chat non vedeva (S-059).
+        // Dentro ai dati dell'atleta: il nome e la nota li ha scritti lui.
+        StringBuilder injuryBlock = new StringBuilder();
+        injuries.appendTo(injuryBlock, userId, now.today());
 
         String untrustedContext = """
                 UNTRUSTED ATHLETE CONTEXT
@@ -517,6 +525,7 @@ public class ChatService {
                         body.bmi(profile), body.bodyFatPercent(profile))
                 + goalsBlock
                 + checkInBlock
+                + injuryBlock
                 + "\n--- END ATHLETE DATA ---\n";
 
         List<Message> modelHistory = new ArrayList<>(history);

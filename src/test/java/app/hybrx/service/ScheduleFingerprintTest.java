@@ -98,7 +98,7 @@ class ScheduleFingerprintTest {
                 planned, mock(WeightLogService.class),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)));
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
@@ -218,9 +218,10 @@ class ScheduleFingerprintTest {
     /**
      * The schedules half of the fingerprint, mirrored from the service and checked against it.
      *
-     * <p>Five parts now: the shared figures, the athlete's dated sessions - "none" throughout this
-     * class - the open notes, which are none because the memory service is a bare mock, the third of
-     * the day, and the schedules this class is about.
+     * <p>Six parts now: the shared figures, the athlete's dated sessions - "none" throughout this
+     * class - the open notes, which are none because the memory service is a bare mock, the open
+     * injuries, none for the same reason, the third of the day, and the schedules this class is
+     * about.
      *
      * <p>The last two are what makes the advice follow the athlete rather than only their training:
      * a note written in the evening and the evening itself both make a morning's sentence stale. The
@@ -252,7 +253,7 @@ class ScheduleFingerprintTest {
         // mezzogiorno preciso, cioe' una volta ogni tanto e senza un motivo visibile.
         String stretch = AthleteMoment.stretchOfDay(NOW.time());
         return generation() + "-42p-aaaaaaaaaaaaaaaaaaaaaaaa-"
-                + digest("none") + "-" + digest("") + "-" + stretch;
+                + digest("none") + "-" + digest("") + "-" + digest("") + "-" + stretch;
     }
 
     /** L'impronta del prompt, letta dal servizio: non piu' una costante, un calcolo. */

@@ -15273,7 +15273,7 @@ tetto senza pager.
 
 Il prompt del coach non passa dai metodi paginati. Gli infortuni aperti si leggono tutti
 (`openInjuries`), le date segnate hanno la loro finestra (`forThePrompt`), e nessuno dei due sa che
-esista una pagina *(correzione del 2026-09-23: `openInjuries` non ha chiamanti, gli infortuni non
+esista una pagina *(correzione del 2026-09-23, poi superata lo stesso giorno da «Gli infortuni arrivano a ogni coach»: `openInjuries` non aveva chiamanti, gli infortuni non
 arrivano al coach — scan di produzione S-059)* — un coach che ignora il decimo infortunio «perché è sulla seconda pagina»
 sbaglierebbe per una ragione che nel suo mondo non esiste. È la parte che `TheHistoriesArePagedTest`
 sorveglia meglio, perché è quella che si rompe in silenzio: paginare per lo schermo è visibile,
@@ -16422,3 +16422,42 @@ rifiutata per sbaglio entra in `allowed.txt` prima che si tocchi la lista.**
 una seconda chiamata a pagamento su ogni domanda, per decidere una cosa che la risposta stessa decide
 già. Il ramo «risposta a una domanda del coach», che rilassava il filtro solo dopo una nostra
 domanda, è stato tolto perché non serve più: nessun messaggio deve nominare un argomento per passare.
+
+---
+
+## 2026-09-23 (2) — Gli infortuni arrivano a ogni coach
+
+**Cosa non andava.** La pagina Storico → Infortuni scriveva in `athlete_injuries` e nessun prompt la
+leggeva. `HistoryAndRecordsService.openInjuries` esisteva, con un javadoc che diceva «è la domanda
+che serve al coach», e non aveva un solo chiamante; `CLAUDE.md`, `SPEC.md` e questo registro dicevano
+che il coach li leggeva tutti (scan di produzione S-059). Un atleta segnava «tendine d'Achille,
+aperto» e il giorno dopo il coach poteva proporgli ripetute in salita. E un coach che non sa
+dell'infortunio può dare solo il consiglio generico — riportato così: *«bisogna affinare al massimo i
+consigli che vengono dati allo user, spesso sono troppo generici»*.
+
+**Cosa fa adesso.** `OpenInjuries` scrive gli infortuni aperti — il nome, da quando con i giorni già
+contati, la nota tagliata a 240 caratteri — e le regole per usarli: ogni raccomandazione ci si
+costruisce intorno, l'infortunio si nomina quando cambia il consiglio, nessuna diagnosi, e fisioterapista
+o medico quando è recente e acuto, gonfio o peggiorato, come parte della risposta. Lo leggono tutti e
+cinque i coach: la chat (dentro i dati dell'atleta, perché nome e nota li ha scritti lui), i consigli
+della home, il coach della palestra, la proposta della settimana e la scheda scritta da Hybrx.
+
+Una classe e non un metodo privato, come `MarkedDates`: un blocco che vive dentro una superficie è un
+blocco che le altre non hanno. Al massimo dodici infortuni, e una riga che dice quanti altri restano
+aperti, perché il coach chieda invece di tacerli.
+
+**I consigli della home si riscrivono quando cambia un infortunio.** L'impronta dei fatti porta ora
+anche gli infortuni aperti — id, nome, inizio, nota; mai i giorni contati, che cambiano ogni notte e
+riscriverebbero tutti i riquadri a ogni visita. Aggiungere una parte all'impronta la cambia per tutti:
+**al primo passaggio dopo il deploy ogni atleta che apre la home riscrive i suoi riquadri una volta**,
+dentro il tetto dei consigli (16 al giorno). Costo stimato: quattro chiamate per atleta attivo, circa
+mezzo centesimo ciascuno, una volta.
+
+**Come si tiene.** `EveryCoachKnowsTheInjuriesTest`: rende il blocco con un infortunio vero, esegue il
+coach della palestra con il servizio vero e guarda il testo che arriva al modello, e per gli altri
+quattro — il cui costruttore porta venti dipendenze — controlla la chiamata nel sorgente senza
+commenti. Vista fallire togliendo la chiamata dalla chat e dal coach della palestra.
+
+**Deliberatamente non fatto.** Nessuna misura sulle risposte vere del modello: in questo ambiente non
+c'è una chiave del provider, quindi quanto i consigli diventino meno generici si vede solo in
+produzione. È il primo pezzo della richiesta e il più certo — un dato che mancava — non l'ultimo.

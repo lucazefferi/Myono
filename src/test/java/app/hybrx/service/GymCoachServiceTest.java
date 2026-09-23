@@ -47,7 +47,7 @@ class GymCoachServiceTest {
         // them would test nothing.
         service = new GymCoachService(
                 new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer(), CoachLanguages.englishSpeaker()),
-                new GymCoachPrompt(), users);
+                new GymCoachPrompt(), users, new OpenInjuries(mock(HistoryAndRecordsService.class)), mock(AthleteClock.class));
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null,

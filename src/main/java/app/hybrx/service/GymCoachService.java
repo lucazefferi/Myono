@@ -32,11 +32,17 @@ public class GymCoachService {
     private final OneShotCoach oneShot;
     private final GymCoachPrompt prompt;
     private final UserService users;
+    /** Gli infortuni aperti: una spalla dolorante cambia cosa si dice di una panca. */
+    private final OpenInjuries injuries;
+    private final AthleteClock clock;
 
-    public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users) {
+    public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users,
+            OpenInjuries injuries, AthleteClock clock) {
         this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
+        this.injuries = injuries;
+        this.clock = clock;
     }
 
     /**
@@ -88,7 +94,13 @@ public class GymCoachService {
      */
     private GymCoachReply ask(UUID userId, String feature, String context) {
         var language = users.getProfile(userId).preferredLanguage();
-        return oneShot.ask(userId, feature, prompt.systemPrompt(language), context, ERRORS);
+        // In fondo al contesto della seduta, per ogni commento: un esercizio fatto su una spalla che
+        // l'atleta ha segnato come infortunata non si giudica come lo stesso esercizio su una spalla
+        // sana. Vedi OpenInjuries (scan di produzione S-059).
+        StringBuilder withInjuries = new StringBuilder(context);
+        injuries.appendTo(withInjuries, userId, clock.today(userId));
+        return oneShot.ask(userId, feature, prompt.systemPrompt(language), withInjuries.toString(),
+                ERRORS);
     }
 
     private static final OneShotCoach.ErrorKeys ERRORS = OneShotCoach.ErrorKeys.under("gym.error");
