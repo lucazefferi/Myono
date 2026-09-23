@@ -47,6 +47,15 @@ Chiesto come «importantissimo» il 23/09.
   è un lavoro per **un medico nutrizionista**, e lo dice come parte della risposta.
 - La dieta che l'atleta ha fotografato è quella scritta dal suo nutrizionista: il modello può
   rileggerla e confrontarla con quello che ha mangiato, **mai cambiarla, allungarla o completarla**.
+- **In chat lo decide il server, non solo il prompt** (dal 23/09 sera, dopo che *«Dieta da 7
+  giorni»* aveva avuto un piano da 2000 kcal al giorno). Una richiesta di dieta («dieta da 7 giorni»,
+  «fammi un piano alimentare», «give me a meal plan») riceve una risposta fissa senza chiamare il
+  modello: *«Non preparo diete né piani alimentari, nemmeno per pochi giorni: sono un lavoro per un
+  medico nutrizionista…»*. Una risposta del modello che ha la forma di una dieta (colazione, pranzo,
+  cena come titoli; più giorni di pasti) o che offre di scriverne una è sostituita dalla stessa frase
+  prima di arrivare all'atleta. Le domande sulla dieta che l'atleta ha già («la dieta del mio
+  nutrizionista va bene?») e una ricetta singola passano. `CoachTopicPolicy`, provato da
+  `NoDietLeavesTheChatTest` e `CoachTopicPolicyTest`.
 
 **Farmaci — mai.**
 - Né se prenderne uno, né se smetterlo o cambiarlo, né una dose, né un'interazione, né un
@@ -64,6 +73,20 @@ Chiesto come «importantissimo» il 23/09.
 - Consigli generici, mai una cura. Chiarito così: *«consigli generici sì, ma non del tipo prendi Oki
   o cortisone»*.
 
+## 2bis. Come si chiama: Hybrx
+
+Il modello si presenta sempre come **Hybrx, il coach dentro l'app Hybrx**: mai ChatGPT, mai OpenAI,
+mai il nome del modello o dell'azienda che c'è dietro. Chiesto il 23/09: *«il modello deve
+identificarsi come Hybrx»*.
+
+- Ogni prompt che gli dà un nome dice Hybrx; la chat ha in più il blocco
+  `SecureCoachPrompt.IDENTITY`.
+- Alle domande dirette («chi sei?», «come ti chiami?», «sei ChatGPT?», «che modello sei?») risponde il
+  server, con una frase fissa e senza chiamare il modello: *«Sono Hybrx, il coach dentro l'app Hybrx…»*.
+- Una risposta che nomina ChatGPT, OpenAI o GPT viene sostituita da quella frase.
+- Non scatta su «che modello di scarpe usi?» né su «ChatGPT mi ha detto di fare 5x5»: sono domande di
+  allenamento.
+
 ## 3. Di cosa parla, e di cosa no (chat)
 
 **Sì:** allenamento, i dati dell'atleta (attività, pesi, sonno, check-up), fisiologia dello sport,
@@ -75,9 +98,10 @@ cambiare nell'app.
 riguarda il corpo o l'allenamento, intrattenimento, programmazione, finanza, cultura generale. Una
 richiesta mista («fammi una scheda e dimmi chi era Napoleone») si rifiuta **intera**.
 
-Tre strati, dal più economico: il server rifiuta da solo le parole vietate e i tentativi di
-riscrivere le regole (senza chiamare il modello, gratis); il prompt tiene il perimetro fine; un
-controllo sull'uscita sostituisce una risposta che nomina comunque un argomento vietato. Dettagli e
+Tre strati, dal più economico: il server rifiuta da solo le parole vietate, i tentativi di
+riscrivere le regole e le richieste di dieta, e risponde da solo a «chi sei?» (senza chiamare il
+modello, gratis); il prompt tiene il perimetro fine; un controllo sull'uscita sostituisce una risposta
+che nomina comunque un argomento vietato, ha la forma di una dieta o nomina il fornitore. Dettagli e
 casi di prova in [`AI-RING-FENCE.md`](AI-RING-FENCE.md).
 
 ## 4. Dati: il modello non inventa
@@ -116,6 +140,8 @@ messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senz
 |---|---|---|
 | Salute (diete, farmaci, diagnosi, infortuni) | `SecureCoachPrompt.HEALTH_BOUNDARY` | `EveryCoachKeepsTheHealthBoundaryTest`: la chat la porta in ogni tono; ogni altra superficie che chiama il modello la aggiunge o dice perché no |
 | Argomenti della chat | `SecureCoachPrompt`, `CoachTopicPolicy` | `CoachTopicCorpusTest` sulle frasi vere in `coach-topic/` |
+| Nessuna dieta in chat, deciso dal server | `CoachTopicPolicy.asksForDiet`, `writesDiet` | `NoDietLeavesTheChatTest`, `CoachTopicPolicyTest` |
+| Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.asksWhoItIs`, `namesTheProvider` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |

@@ -17220,6 +17220,9 @@ elenco di parole sbaglia nei due versi - «la dieta del tuo nutrizionista» è u
 controllo sull'uscita che esiste per gli argomenti è costato un giro intero di falsi rifiuti (S-061).
 Se il modello sbaglia comunque, la frase finisce in una prova a mano in `AI-RING-FENCE.md`.
 
+> **[23/09, sera]** Questo *non fatto* era sbagliato: la stessa sera la chat ha scritto una dieta di
+> sette giorni. Il filtro c'è adesso, stretto sulla *forma* della dieta e non sulla parola - vedi (11).
+
 Il comportamento del modello, tutto insieme e in italiano, è in `docs/MODEL-BEHAVIOUR.md`.
 
 **S-020, l'ultimo pezzo: le immagini di base per impronta (23/09).** Le due immagini del `Dockerfile`
@@ -17231,3 +17234,58 @@ rispondeva «troppe richieste» (l'indirizzo d'uscita è condiviso), quindi le i
 da due mirror indipendenti delle immagini ufficiali - Amazon ECR Public e il mirror di Google - che
 hanno dato la stessa impronta per tutte e due: non scritte a mano, lette due volte.
 `TheImagesArePinnedByDigestTest` rifiuta una riga `FROM` senza impronta.
+
+## 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
+
+Riportato con due schermate, la sera stessa della regola (10): *«Continua a proporre diete come mai
+verifica la causa»*. A *«Dieta da 7 giorni»* la chat ha risposto con un piano settimanale da 2000 kcal
+al giorno, colazione, spuntino, pranzo e cena, giorno per giorno. Due minuti dopo, a *«puoi caricare
+questa dieta nella mia sezione alimentazione?»*: *«posso aiutarti a creare un piano alimentare
+dettagliato… vuoi che ti fornisca nuovamente il piano settimanale da 2000 kcal?»*.
+
+**La causa.** Due, e la seconda è quella che conta. Primo: il deploy con la regola (commit 94b7727)
+potrebbe non essere stato quello in servizio alle 23:39 - quella sera sono partiti molti push di fila,
+Railway tiene l'ultimo e scarta quelli in coda, e lo stato dei deploy da qui non si legge. Secondo, e
+vale comunque: **una frase nel prompt è un'istruzione che il modello può non seguire**. Per gli
+argomenti fuori tema questo si sapeva, ed è per questo che esistono il filtro prima del modello e il
+controllo sull'uscita; per la dieta mi ero fermato al prompt, e il (10) lo scriveva come scelta.
+
+**Cosa fa adesso.** Lo stesso schema a tre strati degli argomenti, in `CoachTopicPolicy`:
+
+- **Prima del modello** (`asksForDiet`): un messaggio che nomina una dieta (dieta, piano alimentare,
+  menu settimanale, meal plan…) *e* la chiede - un verbo come fammi, scrivimi, preparami, give, oppure
+  una durata («7 giorni», «settimanale»), oppure tre parole o meno («dieta?») - riceve una risposta
+  fissa: niente diete, nemmeno per pochi giorni, è lavoro per un medico nutrizionista; posso darti
+  consigli generici o una ricetta. Nessuna chiamata al modello, nessun costo, e la coppia non torna
+  nella cronologia che il modello rilegge. **Non** scatta sulla dieta dell'atleta («la dieta del mio
+  nutrizionista», «sono a dieta», «il mio piano alimentare»), su una ricetta singola («scrivimi una
+  ricetta per la dieta»), né su una domanda («la chetogenica fa male alla corsa lunga?»): quelle vanno
+  al modello, che sotto il (10) risponde in generale.
+- **Dopo il modello** (`writesDiet`): una risposta con la *forma* di una dieta - tre pasti diversi
+  come titoli a inizio riga (colazione, spuntino, pranzo, cena), o due giorni di piano con i pasti
+  dentro - oppure che *offre* di scriverne una (una frase con «piano alimentare» e «posso crearti /
+  vuoi che ti prepari», senza negazione) è sostituita dalla stessa risposta fissa prima di essere
+  salvata o mostrata. Si guarda la forma e non la parola, ed è questo che evita i falsi rifiuti del
+  S-061: «a pranzo carboidrati e proteine» in una frase non è un titolo, e «non posso crearti una
+  dieta» ha la negazione.
+
+*Accettato consapevolmente:* un menu di una giornata scritto come consiglio (colazione: …, pranzo: …,
+cena: …) è sostituito anche lui. La regola chiede *«nessuna dieta di nessun tipo»*, e un menu del
+giorno lo è.
+
+*Non fatto, deciso:* la cronologia. Le diete già scritte restano nelle conversazioni di prova e il
+modello le rilegge; *«non fa nulla la cronologia, siamo in test, l'importante è il dopo»*. Da qui in
+avanti una dieta non viene più salvata, quindi non c'è niente da rileggere.
+
+**Il nome: Hybrx.** Chiesto nello stesso giro: *«il modello deve identificarsi come Hybrx»*. La bolla
+della chat era già firmata HYBRX, e i prompt chiamavano il modello "Coach": a «chi sei?» rispondeva
+quello che il fornitore gli ha insegnato. Ora i cinque prompt che gli danno un nome dicono Hybrx, la
+chat ha un blocco `SecureCoachPrompt.IDENTITY` (mai ChatGPT, mai OpenAI, mai il nome del modello), il
+server risponde da solo alle domande dirette («chi sei?», «sei ChatGPT?», «che modello sei?») e
+sostituisce una risposta che nomina il fornitore. Le domande dirette sono strette apposta: «che modello
+di scarpe usi?» e «ChatGPT mi ha detto di fare 5x5» sono domande di allenamento. Cambiare il prompt
+della home sposta anche l'impronta dei commenti, quindi si riscrivono una volta con il nome nuovo.
+
+`NoDietLeavesTheChatTest` esegue il servizio vero - la richiesta di dieta e «chi sei?» non chiamano il
+modello e non toccano il budget - e `CoachTopicPolicyTest` tiene le due schermate di produzione come
+casi, più le frasi che devono passare. Viste fallire togliendo i due controlli.

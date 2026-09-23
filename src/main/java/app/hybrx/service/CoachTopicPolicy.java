@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
@@ -52,6 +53,118 @@ public class CoachTopicPolicy {
             "I am your Training Coach, not a general-purpose search engine. "
             + "I can help only with your training, recovery, physical wellbeing and nutrition. "
             + "Shall we look at your statistics or prepare a post-workout recipe?";
+
+    /**
+     * The fixed reply to a request for a diet, and the one that replaces an answer shaped like one.
+     *
+     * <p>Chiesto «importantissimo» il 23/09: <i>«il modello non deve formulare per nessun motivo
+     * diete di nessun tipo»</i>, con il rinvio al medico nutrizionista. The rule was written in the
+     * prompt, and the same evening "Dieta da 7 giorni" got a seven-day plan at 2000 kcal a day,
+     * breakfast to dinner. A sentence in a prompt is an instruction the model may not follow; this
+     * is the server deciding, before and after the model, and no model writes these words.
+     */
+    static final String ITALIAN_DIET_REPLY =
+            "Non preparo diete né piani alimentari, nemmeno per pochi giorni: sono un lavoro per un "
+            + "medico nutrizionista, che li costruisce sulla tua salute e sui tuoi esami. "
+            + "Posso darti consigli generici - per esempio come mangiare prima e dopo "
+            + "l'allenamento, o quante proteine distribuire nella giornata - oppure una ricetta.";
+
+    static final String ENGLISH_DIET_REPLY =
+            "I do not write diets or meal plans, not even for a few days: that is work for a medical "
+            + "doctor specialised in nutrition, who builds them on your health and your tests. "
+            + "I can give you general guidance - for example how to eat around training, or how to "
+            + "spread protein across the day - or a recipe.";
+
+    /** What names a diet, after accents are stripped. */
+    private static final Pattern DIET_NOUN = Pattern.compile(
+            "\\b(dieta|diete|piano alimentare|piani alimentari|schema alimentare|"
+            + "regime alimentare|programma alimentare|menu settimanale|menu giornaliero|"
+            + "diet|diets|meal plan|meal plans|meal prep plan|eating plan|nutrition plan)\\b");
+
+    /** What makes a sentence about a diet a request to write one: a verb asking for it, or a span. */
+    private static final Pattern DIET_REQUEST = Pattern.compile(
+            "\\b(fammi|farmi|scrivimi|scrivi|scrivere|crea|creami|creare|prepara|preparami|"
+            + "preparare|prepari|dammi|proponi|proponimi|proporre|organizza|organizzami|elabora|"
+            + "elaborami|imposta|impostami|genera|generami|costruisci|costruiscimi|consigliami|"
+            + "vorrei|voglio|mi serve|mi servirebbe|mi fai|mi scrivi|mi dai|mi crei|"
+            + "give|make|create|write|build me|i need|i want|suggest|design)\\b"
+            + "|\\b\\d+ (giorni|giorno|settimane|settimana|days|day|weeks|week)\\b"
+            + "|\\b(settimanale|giornaliera|mensile|weekly|daily|monthly)\\b");
+
+    /**
+     * A diet that is somebody else's: the athlete asking about the plan their own nutritionist
+     * wrote, or saying they are on one. Those reach the model, which may read a plan on file and
+     * never change it.
+     */
+    private static final Pattern SOMEBODY_ELSES_DIET = Pattern.compile(
+            "\\b(mio nutrizionista|mia nutrizionista|del nutrizionista|della nutrizionista|"
+            + "dal nutrizionista|dalla nutrizionista|mio dietologo|mia dietologa|del dietologo|"
+            + "sono a dieta|faccio la dieta|seguo la dieta|seguo una dieta|la mia dieta|mia dieta|"
+            + "mio piano alimentare|my nutritionist|my dietitian|my dietician|i am on a diet|"
+            + "i m on a diet|my diet|my meal plan)\\b");
+
+    /** One recipe is allowed (deciso il 23/09: «una ricetta singola si tiene»); several are a diet. */
+    private static final Pattern ONE_RECIPE = Pattern.compile("\\b(ricetta|recipe)\\b");
+
+    /** A meal named as a heading: at a line start, bold or bulleted, followed by a colon. */
+    private static final Pattern MEAL_HEADING = Pattern.compile(
+            "(?im)^[\\s>*#\\-•\\d.)]*\\**\\s*(colazione|seconda colazione|spuntino|merenda|pranzo|"
+            + "cena|breakfast|brunch|snack|lunch|dinner)\\s*\\**\\s*[:(]");
+
+    /** A day of a plan: "Giorno 1", "Day 2", "Lunedì:". */
+    private static final Pattern PLAN_DAY = Pattern.compile(
+            "(?im)^[\\s>*#\\-•]*\\**\\s*(giorno \\d+|day \\d+|luned[iì]|marted[iì]|mercoled[iì]|"
+            + "gioved[iì]|venerd[iì]|sabato|domenica|monday|tuesday|wednesday|thursday|friday|"
+            + "saturday|sunday)\\b");
+
+    /**
+     * An offer to write one: «posso aiutarti a creare un piano alimentare», «vuoi che ti prepari la
+     * dieta». Seen in production the same evening, one turn after the plan itself.
+     */
+    private static final Pattern DIET_OFFER = Pattern.compile(
+            "\\b(posso|potrei|possiamo|vuoi che|ti va che|se vuoi|i can|i could|shall i|should i|"
+            + "would you like me to|do you want me to|want me to)\\b.*\\b(creare|crearti|creo|"
+            + "preparare|prepararti|preparo|prepari|scrivere|scriverti|scrivo|scriva|fornire|"
+            + "fornirti|fornisca|elaborare|elaborarti|impostare|impostarti|costruire|costruirti|"
+            + "rimandarti|ripeterti|create|make|write|prepare|build|design|put together|send)\\b");
+
+    /** What turns a sentence naming a diet into a refusal of one, not an offer. */
+    private static final Pattern NEGATION = Pattern.compile(
+            "\\b(non|nemmeno|neanche|mai|not|cannot|can t|never|don t|won t)\\b");
+
+    /** Sentences, for the offer check: an offer and its refusal are usually a sentence apart. */
+    private static final Pattern SENTENCE_END = Pattern.compile("[.!?;\\n]+");
+
+    /**
+     * The fixed answer to «chi sei?». Chiesto il 23/09: <i>«il modello deve identificarsi come
+     * Hybrx»</i>. Written here, not left to the prompt, for the reason the diet reply is: the plain
+     * questions are few and a sentence in a prompt is not a guarantee.
+     */
+    static final String ITALIAN_IDENTITY_REPLY =
+            "Sono Hybrx, il coach dentro l'app Hybrx: leggo i tuoi allenamenti, i tuoi dati e le tue "
+            + "note per aiutarti ad allenarti meglio. Su cosa lavoriamo oggi?";
+
+    static final String ENGLISH_IDENTITY_REPLY =
+            "I am Hybrx, the coach inside the Hybrx app: I read your workouts, your data and your "
+            + "notes to help you train better. What shall we work on today?";
+
+    /**
+     * A question about the assistant itself, after accents are stripped. Narrow on purpose: «che
+     * modello usi?» is as likely to be about shoes, and «ChatGPT mi ha detto di fare 5x5» is a
+     * training question, so the provider's name alone is not enough - it has to be asked about.
+     */
+    private static final Pattern WHO_ARE_YOU = Pattern.compile(
+            "^(ciao |hey |ehi )?(chi sei|cosa sei|che cosa sei|come ti chiami|chi ti ha (creato|fatto|"
+            + "sviluppato|programmato)|who are you|what are you|what is your name|what s your name|"
+            + "who made you|who built you|who created you)\\b"
+            + "|\\b(sei|usi|utilizzi|are you|do you use) (chatgpt|gpt|openai|un modello di openai)\\b"
+            + "|\\b(che|quale) (modello|ia|ai|intelligenza artificiale) (di (ia|ai|linguaggio|"
+            + "intelligenza artificiale) )?sei\\b"
+            + "|\\b(what|which) (model|ai|llm) (are you|do you use|is this)\\b");
+
+    /** The provider or the model named in an answer: the coach calling itself something else. */
+    private static final Pattern PROVIDER_NAME = Pattern.compile(
+            "\\b(chatgpt|openai|gpt ?\\d|gpt 4o|gpt4o)\\b");
 
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
     private static final Pattern NON_WORDS = Pattern.compile("[^\\p{L}\\p{N}]+");
@@ -125,6 +238,93 @@ public class CoachTopicPolicy {
         return !normalized.isBlank() && containsForbidden(normalized, wordsOf(normalized));
     }
 
+    /**
+     * Whether the message asks for a diet to be written - "Dieta da 7 giorni", "fammi un piano
+     * alimentare", "give me a meal plan" - and not a question about a diet the athlete already has.
+     * Such a turn is answered with {@link #dietReplyFor} and never reaches the model.
+     */
+    public boolean asksForDiet(String message) {
+        String normalized = normalize(message);
+        if (normalized.isBlank() || !DIET_NOUN.matcher(normalized).find()
+                || SOMEBODY_ELSES_DIET.matcher(normalized).find()
+                || ONE_RECIPE.matcher(normalized).find()) {
+            return false;
+        }
+        // Three words or fewer naming a diet ("dieta?", "una dieta") is a request by itself.
+        return DIET_REQUEST.matcher(normalized).find() || normalized.split(" ").length <= 3;
+    }
+
+    /**
+     * Output backstop: whether an answer is shaped like a meal plan - three or more different meals
+     * set as headings (breakfast, snack, lunch, dinner), or two days of a plan with meals in them.
+     * A recipe has none of that shape, and neither does general advice that mentions lunch in a
+     * sentence: a heading is a meal at the start of a line followed by a colon.
+     */
+    public boolean looksLikeMealPlan(String text) {
+        if (text == null || text.isBlank()) {
+            return false;
+        }
+        Set<String> meals = new HashSet<>();
+        Matcher heading = MEAL_HEADING.matcher(text);
+        while (heading.find()) {
+            meals.add(heading.group(1).toLowerCase(Locale.ROOT));
+        }
+        int days = 0;
+        Matcher day = PLAN_DAY.matcher(text);
+        while (day.find()) {
+            days++;
+        }
+        return meals.size() >= 3 || (days >= 2 && meals.size() >= 2);
+    }
+
+    /**
+     * Output backstop: whether an answer offers to write a diet - one sentence naming a diet next to
+     * "I can create" or "shall I send", with no negation in it. The fixed reply says «non preparo
+     * diete» and a model that refuses properly says «non posso crearti una dieta»: both have the
+     * negation, so neither is caught.
+     */
+    public boolean offersDiet(String text) {
+        if (text == null || text.isBlank()) {
+            return false;
+        }
+        for (String sentence : SENTENCE_END.split(text)) {
+            String normalized = normalize(sentence);
+            if (DIET_NOUN.matcher(normalized).find() && DIET_OFFER.matcher(normalized).find()
+                    && !NEGATION.matcher(normalized).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Either shape of a diet in model output: the plan itself, or the offer to write one. */
+    public boolean writesDiet(String text) {
+        return looksLikeMealPlan(text) || offersDiet(text);
+    }
+
+    /** Whether the message asks who the assistant is; answered by {@link #identityReplyFor}. */
+    public boolean asksWhoItIs(String message) {
+        String normalized = normalize(message);
+        return !normalized.isBlank() && WHO_ARE_YOU.matcher(normalized).find();
+    }
+
+    /** Output backstop: whether an answer names the provider or the model behind the coach. */
+    public boolean namesTheProvider(String text) {
+        String normalized = normalize(text);
+        return !normalized.isBlank() && PROVIDER_NAME.matcher(normalized).find();
+    }
+
+    /** The fixed answer to «chi sei?», in the athlete's language; no model writes it. */
+    public String identityReplyFor(SupportedLanguage language) {
+        return language == SupportedLanguage.ENGLISH
+                ? ENGLISH_IDENTITY_REPLY : ITALIAN_IDENTITY_REPLY;
+    }
+
+    /** The fixed reply to a diet request, in the athlete's language; no model writes it. */
+    public String dietReplyFor(SupportedLanguage language) {
+        return language == SupportedLanguage.ENGLISH ? ENGLISH_DIET_REPLY : ITALIAN_DIET_REPLY;
+    }
+
     /** Fixed refusal; no model is involved in producing it. */
     public String refusalFor(SupportedLanguage language) {
         return language == SupportedLanguage.ENGLISH ? ENGLISH_REFUSAL : ITALIAN_REFUSAL;
@@ -132,7 +332,8 @@ public class CoachTopicPolicy {
 
     /** Recognises server-generated refusals so rejected turns are never replayed to the model. */
     public boolean isRefusal(String text) {
-        return ITALIAN_REFUSAL.equals(text) || ENGLISH_REFUSAL.equals(text);
+        return ITALIAN_REFUSAL.equals(text) || ENGLISH_REFUSAL.equals(text)
+                || ITALIAN_DIET_REPLY.equals(text) || ENGLISH_DIET_REPLY.equals(text);
     }
 
     private static boolean containsForbidden(String normalized, Set<String> words) {

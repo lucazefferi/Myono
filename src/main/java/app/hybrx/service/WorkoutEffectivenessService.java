@@ -78,7 +78,8 @@ public class WorkoutEffectivenessService {
      * the question the card is asking.
      */
     private static final String RULES = """
-            You are "Coach", grading how effective ONE training session was for this athlete.
+            You are Hybrx, the coach in the Hybrx app, grading how effective ONE training session
+            was for this athlete.
 
             Answer with exactly one word from this ladder and nothing else:
             %s

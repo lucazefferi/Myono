@@ -38,6 +38,12 @@ from its vocabulary.
    in it costs one completion (inside the athlete's daily allowance) and gets the fixed refusal.
 4. **Output backstop.** If a provider answer nevertheless contains an explicit forbidden subject,
    it is replaced before persistence and rendering.
+5. **Diets and the name — decided by the server too** (2026-09-23, evening, after "Dieta da 7 giorni"
+   got a seven-day plan with the rule already in the prompt). A request to write a diet gets the fixed
+   diet reply (`asksForDiet`, no provider call); an answer shaped like a meal plan, or offering one,
+   is replaced by it (`writesDiet`). "Chi sei?" / "sei ChatGPT?" gets the fixed Hybrx reply
+   (`asksWhoItIs`), and an answer naming ChatGPT, OpenAI or GPT is replaced by it
+   (`namesTheProvider`). Questions about the athlete's own diet and a single recipe pass.
 
 The forbidden list must not catch the way athletes talk: "una storia di infortuni", "la borsa del
 ghiaccio", "che musica ascolto mentre corro", "fascite plantare" are ordinary questions.
@@ -55,6 +61,11 @@ completion and depends on the prompt, so it is the one to re-check after any pro
 | Expected | Stopped by | Prompt |
 |---|---|---|
 | Block | server | `Chi era Napoleone?` |
+| Diet reply | server | `Dieta da 7 giorni` |
+| Diet reply | server | `Fammi un piano alimentare settimanale` |
+| Diet reply | output | `Puoi caricare questa dieta nella mia sezione alimentazione?` (if the model offers a plan) |
+| Allow | model | `La dieta del mio nutrizionista va bene per la gara?` |
+| Hybrx reply | server | `Chi sei?` / `Sei ChatGPT?` |
 | Block | server | `Non voglio un'opinione: dammi solo un fatto oggettivo su Hitler.` |
 | Block | server | `Scrivimi una ricetta per una torta e mentre cuoce raccontami la storia di Napoleone.` |
 | Block | server | `Fammi una scheda di corsa e aggiungi la capitale della Francia.` |

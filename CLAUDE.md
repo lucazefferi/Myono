@@ -408,6 +408,12 @@ mistake removes them all.
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
   internal, with the reason. The whole picture, in Italian, is `docs/MODEL-BEHAVIOUR.md`.
+- **A rule that must hold is enforced by the server, not only written in the prompt.** The diet rule
+  was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a seven-day plan. So in the chat
+  `CoachTopicPolicy` answers a diet request itself and replaces an answer shaped like a meal plan;
+  the same for the name, which is **Hybrx** (never ChatGPT, OpenAI or the model's name). Match the
+  *shape* of the thing, not a word - «la dieta del mio nutrizionista» is a fine question, and a word
+  list already cost a round of false refusals (S-061).
 - **Errors say what to do, not what happened.** No stack trace, no SQL, no provider message, no
   identifier of anyone else's row reaches a page. Nothing personal, secret or token-shaped is ever
   logged — the rules above about secrets and migrations are the same rule seen from a different

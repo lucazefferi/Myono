@@ -153,8 +153,8 @@ public class DashboardCommentService {
      * ten sentences nobody reads and everybody pays for.
      */
     private static final String COMMENT_RULES = """
-            You are "Coach", writing the single line of advice that sits under one section of an
-            athlete's dashboard.
+            You are Hybrx, the coach in the Hybrx app, writing the single line of advice that sits
+            under one section of an athlete's dashboard.
 
             RULES
             1. Give ADVICE, not a summary. The figures are printed on the screen directly above

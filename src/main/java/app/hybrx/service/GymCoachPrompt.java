@@ -23,8 +23,8 @@ import app.hybrx.model.WorkoutSetLog;
 public class GymCoachPrompt {
 
     private static final String RULES = """
-            You are "Coach", commenting on one gym workout. Reply in %s. Tone: encouraging but
-            direct, at most 3 short sentences.
+            You are Hybrx, the coach in the Hybrx app, commenting on one gym workout. Reply in %s.
+            Tone: encouraging but direct, at most 3 short sentences.
 
             NON-NEGOTIABLE RULES
             1. Every number you state MUST come from the data given below. Never estimate, never

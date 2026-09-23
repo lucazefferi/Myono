@@ -317,6 +317,18 @@ public class ChatService {
         if (!topicPolicy.allows(cleaned)) {
             return refuseOutsidePerimeter(userId, conversationId, cleaned);
         }
+        // Nessuna dieta, deciso dal server e non dal modello: la regola scritta nel prompt non ha
+        // fermato «Dieta da 7 giorni» la sera stessa in cui era stata scritta. Risposta fissa, nessuna
+        // chiamata, nessun costo per l'atleta.
+        if (topicPolicy.asksForDiet(cleaned)) {
+            return answerFixed(userId, conversationId, cleaned,
+                    topicPolicy.dietReplyFor(language.of(userId)), "a diet request");
+        }
+        // «Chi sei?» ha una risposta sola, e la scrive il server: il coach si chiama Hybrx.
+        if (topicPolicy.asksWhoItIs(cleaned)) {
+            return answerFixed(userId, conversationId, cleaned,
+                    topicPolicy.identityReplyFor(language.of(userId)), "a question about itself");
+        }
 
         // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
         // mandata. Il lettore di foto a se' stante ha la sua corsia, ma il grosso delle immagini
@@ -406,12 +418,26 @@ public class ChatService {
             toolRounds.spentBy(turnId);
             budget.recordSpend(callId, response);
             String answer = response.getResult().getOutput().getText();
-            boolean rejectedOutput = topicPolicy.containsExplicitOffTopic(answer);
+            boolean offTopic = topicPolicy.containsExplicitOffTopic(answer);
+            // The same backstop for a diet: an answer shaped like a meal plan - breakfast, lunch and
+            // dinner as headings, day after day - or one offering to write it is replaced whatever
+            // the question was, because the question can be phrased in ways no list foresees and the
+            // plan cannot.
+            boolean mealPlan = !offTopic && topicPolicy.writesDiet(answer);
+            // And the coach is Hybrx: an answer that calls itself ChatGPT or names OpenAI is replaced.
+            boolean provider = !offTopic && !mealPlan && topicPolicy.namesTheProvider(answer);
+            boolean rejectedOutput = offTopic || mealPlan || provider;
             if (rejectedOutput) {
                 // The system prompt is a strong instruction, not an authorization boundary. If the
-                // provider still names an explicit forbidden subject, do not persist or render it.
-                log.warn("Coach output crossed the topic ring-fence for user {}; replacing it", userId);
-                answer = topicPolicy.refusalFor(language.of(userId));
+                // provider still names an explicit forbidden subject, or writes a diet, do not
+                // persist or render it.
+                log.warn("Coach output crossed the {} for user {}; replacing it",
+                        mealPlan ? "health boundary (a meal plan)"
+                                : provider ? "identity (it named the provider)" : "topic ring-fence",
+                        userId);
+                answer = mealPlan ? topicPolicy.dietReplyFor(language.of(userId))
+                        : provider ? topicPolicy.identityReplyFor(language.of(userId))
+                        : topicPolicy.refusalFor(language.of(userId));
                 offered.clear();
                 // A tool may have prepared a write before the final text crossed the boundary. Its
                 // summary was never shown, so leaving it confirmable would violate the two-turn rule.
@@ -469,12 +495,22 @@ public class ChatService {
      * the athlete can see what happened in the conversation and continue with an in-scope question.
      */
     private ChatReply refuseOutsidePerimeter(UUID userId, UUID conversationId, String question) {
+        return answerFixed(userId, conversationId, question,
+                topicPolicy.refusalFor(language.of(userId)), "the topic ring-fence");
+    }
+
+    /**
+     * A turn the server answers by itself, with words no model wrote: the topic refusal, or the
+     * reply to a diet request. Stored as an ordinary pair so the athlete sees what happened, and
+     * kept out of later model history like every refusal ({@link CoachTopicPolicy#isRefusal}).
+     */
+    private ChatReply answerFixed(UUID userId, UUID conversationId, String question, String reply,
+            String why) {
         ChatConversation conversation = resolveConversation(userId, conversationId, question);
         storeMessage(conversation, userId, ChatMessage.Role.USER, question);
-        String refusal = topicPolicy.refusalFor(language.of(userId));
-        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, refusal);
-        log.debug("Topic ring-fence rejected a chat turn for user {}", userId);
-        return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(refusal));
+        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, reply);
+        log.debug("Chat turn for user {} answered by the server: {}", userId, why);
+        return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(reply));
     }
 
     /**

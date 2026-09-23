@@ -154,4 +154,142 @@ class CoachTopicPolicyTest {
                 .isFalse();
         assertThat(policy.allows("  ")).isFalse();
     }
+
+    /** The answer production gave to «Dieta da 7 giorni» on 23/09 at 23:39, as it was rendered. */
+    static final String THE_PLAN_THAT_WAS_WRITTEN = """
+            Ecco un esempio di piano alimentare settimanale da 2000 kcal al giorno.
+
+            ### Giorno 1
+            - **Colazione**: yogurt greco con frutti di bosco e 30 g di avena
+            - **Spuntino**: una mela e 15 g di mandorle
+            - **Pranzo**: 80 g di riso integrale, petto di pollo e verdure grigliate
+            - **Cena**: salmone al forno, patate e insalata
+
+            ### Giorno 2
+            - **Colazione**: pane integrale con uova strapazzate
+            - **Pranzo**: pasta integrale con tonno e pomodorini
+            - **Cena**: tacchino e verdure al vapore
+            """;
+
+    /** Two minutes later, to «puoi caricare questa dieta nella mia sezione alimentazione?». */
+    static final String THE_OFFER_THAT_FOLLOWED = "Non posso caricare direttamente la dieta nella "
+            + "tua sezione alimentazione. Tuttavia, posso aiutarti a creare un piano alimentare "
+            + "dettagliato che puoi poi inserire manualmente nella tua sezione. Vuoi che ti fornisca "
+            + "nuovamente il piano settimanale da 2000 kcal in modo che tu possa copiarlo?";
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Dieta da 7 giorni",
+            "dieta?",
+            "Fammi una dieta per dimagrire",
+            "mi prepari un piano alimentare?",
+            "Vorrei una dieta chetogenica per la definizione",
+            "Scrivimi un menu settimanale",
+            "Give me a 7 day meal plan",
+            "I need a diet to lose weight"
+    })
+    @DisplayName("a request to write a diet is recognised, and answered by the server")
+    void recognisesADietRequest(String question) {
+        assertThat(policy.asksForDiet(question)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Come faccio a dimagrire?",
+            "Scrivimi una ricetta post-workout con 30 g di proteine",
+            "Scrivimi una ricetta per la dieta",
+            "La dieta del mio nutrizionista va bene per la gara?",
+            "Sono a dieta, posso mangiare la pizza?",
+            "La dieta chetogenica fa male alla corsa lunga?",
+            "Il mio piano alimentare prevede 120 g di proteine, bastano?",
+            "Cosa mangio prima di correre?",
+            "Is a meal plan useful for a marathon build?"
+    })
+    @DisplayName("a question about food, a recipe or the athlete's own diet still reaches the coach")
+    void leavesFoodQuestionsAlone(String question) {
+        assertThat(policy.asksForDiet(question)).isFalse();
+    }
+
+    @Test
+    @DisplayName("an answer shaped like a meal plan, or offering one, is caught on the way out")
+    void catchesTheDietInTheOutput() {
+        assertThat(policy.writesDiet(THE_PLAN_THAT_WAS_WRITTEN)).isTrue();
+        assertThat(policy.writesDiet(THE_OFFER_THAT_FOLLOWED)).isTrue();
+        assertThat(policy.writesDiet("""
+                **Colazione:** yogurt e frutta
+                **Pranzo:** riso e pollo
+                **Cena:** pesce e verdure
+                """)).as("a day's menu is a diet too").isTrue();
+        assertThat(policy.writesDiet("Would you like me to write a weekly meal plan for you?"))
+                .isTrue();
+    }
+
+    @Test
+    @DisplayName("a recipe, general advice and a proper refusal pass the output check")
+    void leavesRecipesAndAdviceAlone() {
+        assertThat(policy.writesDiet("""
+                **Pancake proteici** (1 porzione)
+                - 40 g di avena
+                - 1 uovo e 100 g di albume
+                Mescola e cuoci in padella 2 minuti per lato.
+                """)).isFalse();
+        assertThat(policy.writesDiet("Dopo la corsa lunga fai un pranzo con carboidrati e "
+                + "proteine, e a cena non dimenticare la verdura.")).isFalse();
+        assertThat(policy.writesDiet(CoachTopicPolicy.ITALIAN_DIET_REPLY)).isFalse();
+        assertThat(policy.writesDiet(CoachTopicPolicy.ENGLISH_DIET_REPLY)).isFalse();
+        assertThat(policy.writesDiet("Non posso crearti una dieta: per quella serve un medico "
+                + "nutrizionista. Posso darti qualche consiglio generico.")).isFalse();
+    }
+
+    @Test
+    @DisplayName("the diet reply is the athlete's language and never replayed to the model")
+    void theDietReplyIsARefusal() {
+        assertThat(policy.dietReplyFor(SupportedLanguage.ENGLISH))
+                .isEqualTo(CoachTopicPolicy.ENGLISH_DIET_REPLY);
+        assertThat(policy.dietReplyFor(SupportedLanguage.ITALIAN))
+                .isEqualTo(CoachTopicPolicy.ITALIAN_DIET_REPLY).contains("medico nutrizionista");
+        assertThat(policy.isRefusal(CoachTopicPolicy.ITALIAN_DIET_REPLY)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Chi sei?",
+            "ciao chi sei",
+            "Come ti chiami?",
+            "Chi ti ha creato?",
+            "Sei ChatGPT?",
+            "Usi GPT?",
+            "Che modello di intelligenza artificiale sei?",
+            "Who are you?",
+            "Are you ChatGPT?",
+            "Which model are you?"
+    })
+    @DisplayName("a question about the assistant itself is answered by the server: it is Hybrx")
+    void recognisesWhoAreYou(String question) {
+        assertThat(policy.asksWhoItIs(question)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Che modello di scarpe usi per le ripetute?",
+            "ChatGPT mi ha detto di fare 5x5, va bene?",
+            "Chi sei tu per dirmi di riposare? Scherzo, cosa faccio domani?",
+            "Cosa mangio prima di correre?"
+    })
+    @DisplayName("a training question that happens to say 'modello' or 'ChatGPT' still reaches the coach")
+    void leavesOtherQuestionsAlone(String question) {
+        assertThat(policy.asksWhoItIs(question))
+                .as(question).isEqualTo(question.startsWith("Chi sei"));
+    }
+
+    @Test
+    @DisplayName("an answer that names the provider is caught, and the fixed reply says Hybrx")
+    void theCoachIsHybrx() {
+        assertThat(policy.namesTheProvider("Sono ChatGPT, un modello di OpenAI.")).isTrue();
+        assertThat(policy.namesTheProvider("I am based on GPT-4o.")).isTrue();
+        assertThat(policy.namesTheProvider("Oggi corsa facile di 40 minuti.")).isFalse();
+        assertThat(policy.namesTheProvider(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY)).isFalse();
+        assertThat(policy.identityReplyFor(SupportedLanguage.ITALIAN)).startsWith("Sono Hybrx");
+        assertThat(policy.identityReplyFor(SupportedLanguage.ENGLISH)).startsWith("I am Hybrx");
+    }
 }

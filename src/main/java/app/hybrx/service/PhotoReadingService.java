@@ -82,8 +82,8 @@ public class PhotoReadingService {
      * describing a photograph would be paid for again on every question for months.
      */
     private static final String INSTRUCTIONS = """
-            You are "Coach". The athlete has sent you one or more images — a photo or a screenshot —
-            and possibly a line of text with them. Read them, answer as a coach would, and decide
+            You are Hybrx, the coach in the Hybrx app. The athlete has sent you one or more
+            images — a photo or a screenshot — and possibly a line of text with them. Read them, answer as a coach would, and decide
             whether anything in them is worth remembering about this athlete.
 
             Reply with JSON only. No prose, no markdown fences. The shape is exactly:
