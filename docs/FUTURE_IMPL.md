@@ -866,6 +866,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.4** | La lettura degli esercizi chiesta da una pagina, una volta ogni mezz'ora | **in sospeso per Davide** (23/09): vedi §13.4 | Davide decide se accorciarla |
 | **13.5** | Tre margini del modello calorico (scan S-080) | **in sospeso per Davide** (23/09): vedi §13.5 | Davide decide le tre regole |
 | **13.6** | Obiettivo calorico scritto a mano e macro (scan S-078) | **in sospeso per Davide** (23/09): vedi §13.6 | Davide decide come si ripartiscono |
+| **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 
 ### Le due voci ferme, per esteso
 
@@ -957,6 +958,36 @@ come li ha scritti. **La domanda per Davide** è se la ripartizione è questa o 
 **Perché è ferma.** È una regola di nutrizione, non un difetto di codice. Lasciata in sospeso il 23/09
 (*«78 lascia per Davide»*). **Se non si decide** resta com'è: con un obiettivo scritto a mano le barre
 non sommano al totale, sullo schermo e nel prompt dei coach.
+
+### 13.7 Controllare ogni tanto quanto costa aprire la home (scan S-042) — *promemoria*
+
+**Cos'è.** La home è la pagina più aperta, e ogni blocco nuovo aggiunge letture al database. Il
+23/09 è stata misurata per la prima volta su PostgreSQL vero: **64 query alla prima apertura, 53 alle
+successive**, con un atleta che ha cinque allenamenti recenti (`TheHomeCountsItsQueriesIT`, che
+stampa `S-042 home statements: first=… second=…` nel log della CI). La prova va rossa sopra **60**.
+
+**Quando guardarla.**
+- quando la prova va rossa: un blocco nuovo ha superato la soglia, e si decide se togliere query o
+  alzarla dicendo perché;
+- quando gli atleti attivi passano da una decina a qualche decina, e poi a qualche centinaio;
+- quando la home, nei tempi di risposta di Railway, supera qualche centinaio di millisecondi.
+
+**Cosa fare, in quest'ordine** (discusso il 23/09):
+1. **Il profilo letto una volta per richiesta** e passato ai blocchi, invece che riletto da ogni
+   servizio (lo scan contava fino a 28 letture di `users`; il fuso è già in cache per un minuto).
+2. **Le query per riga raccolte in una** (`WHERE id IN (...)`): oggi una per ogni allenamento non
+   valutato e per ogni seduta dell'app negli ultimi due giorni.
+3. **Qualche transazione, una per blocco della home**, non 33 e non una sola: ognuna breve e di sola
+   lettura, e fuori da tutte ogni chiamata di rete, perché una connessione ferma ad aspettare esaurisce
+   il pool (10 connessioni).
+4. Prima di 1-3, se serve sapere quali query pesano: far stampare alla prova il dettaglio per tipo.
+
+**Cosa non fare:** una cache sull'intera home - cambia a ogni pasto, peso e allenamento, e mostrerebbe
+dati vecchi o chiederebbe un'invalidazione che prima o poi si dimentica un caso.
+
+**Se non si fa.** Con dieci atleti niente: 53 letture su indici sono qualche decina di millisecondi.
+Con centinaia che aprono la home più volte al giorno è il carico principale del database, e la soglia
+è l'unica cosa che lo tiene fermo.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
