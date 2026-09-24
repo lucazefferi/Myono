@@ -78,6 +78,15 @@ class GymCoachServiceTest {
     }
 
     /**
+     * La strada che fa la pagina ({@code WorkoutSessionService.requestExerciseFeedback}): prima la
+     * fotografia dell'esercizio, poi la chiamata. Un sovraccarico che prendeva l'esercizio intero
+     * esisteva solo per queste prove (scan S-139).
+     */
+    private GymCoachReply feedbackOn(WorkoutExerciseLog exercise) {
+        return service.exerciseFeedback(athlete, service.exerciseContext(exercise));
+    }
+
+    /**
      * <b>Anche un esercizio eseguito alla lettera arriva al coach.</b>
      *
      * <p>Per un periodo veniva rifiutato qui, senza spendere niente, e il tracker offriva il
@@ -92,7 +101,7 @@ class GymCoachServiceTest {
     void answersEvenWhenNothingDeviated() {
         when(budget.checkAllowance(athlete)).thenReturn(null);
 
-        service.exerciseFeedback(athlete, exerciseWithoutDeviation());
+        feedbackOn(exerciseWithoutDeviation());
 
         verify(budget).checkAllowance(athlete);
     }
@@ -102,7 +111,7 @@ class GymCoachServiceTest {
     void respectsTheBudget() {
         when(budget.checkAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
 
-        GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());
+        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.dailyCap");
@@ -115,7 +124,7 @@ class GymCoachServiceTest {
         when(budget.checkAllowance(athlete)).thenReturn(null);
         when(coach.withoutTools()).thenReturn(java.util.Optional.empty());
 
-        GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());
+        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.unavailable");
@@ -131,7 +140,7 @@ class GymCoachServiceTest {
                 .thenReturn(java.util.Optional.of(mock(org.springframework.ai.chat.client.ChatClient.class)));
         when(budget.tryAcquireCallSlot()).thenReturn(false);
 
-        GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());
+        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.busy");
@@ -161,7 +170,7 @@ class GymCoachServiceTest {
                 .chatResponse())
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(written)))));
 
-        GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());
+        GymCoachReply reply = feedbackOn(exerciseWithDeviation());
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);

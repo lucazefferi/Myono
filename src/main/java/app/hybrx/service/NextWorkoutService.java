@@ -6,7 +6,6 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -165,11 +164,11 @@ public class NextWorkoutService {
         }
         WeekProgressRepository.IdlePlan oldest = plans.get(0);
         if (oldest.lastRun() == null) {
-            return new NextWorkout.PlanDue(oldest.id(), oldest.name(), null);
+            return new NextWorkout.PlanDue(oldest.name(), null);
         }
         long days = Duration.between(oldest.lastRun(), Instant.now()).toDays();
         return days >= IDLE_AFTER_DAYS
-                ? new NextWorkout.PlanDue(oldest.id(), oldest.name(), (int) days)
+                ? new NextWorkout.PlanDue(oldest.name(), (int) days)
                 : null;
     }
 

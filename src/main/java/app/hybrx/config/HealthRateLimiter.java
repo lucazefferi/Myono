@@ -44,19 +44,6 @@ public class HealthRateLimiter {
     }
 
     /**
-     * Toglie i contatori di un atleta, quando l'account viene cancellato.
-     *
-     * <p><b>Ridondante dalla V91</b>, che ha dato alla tabella la sua chiave esterna ({@code
-     * fk_health_request_limits_owner}, {@code ON DELETE CASCADE}): cancellare l'utente toglie gia'
-     * queste righe. E' nata quando la chiave non c'era. Resta perche' e' innocua - una sola
-     * istruzione su una tabella minuscola, con {@code user_id} in testa alla chiave primaria - e
-     * toglierla e' una potatura, non una correzione di commenti.
-     */
-    public void forget(UUID userId) {
-        jdbc.update("DELETE FROM health_request_limits WHERE user_id = ?", userId);
-    }
-
-    /**
      * Drops the counters nobody can reach any more, once a night rather than on every request.
      *
      * <p>A row is one athlete, one scope and one minute, and it stops being read the moment that
@@ -71,8 +58,12 @@ public class HealthRateLimiter {
      */
     @Scheduled(cron = "${app.health.limits-purge-cron:0 45 3 * * *}", zone = "Europe/Rome")
     public void purgeExpiredWindows() {
-        int gone = jdbc.update(
-                "DELETE FROM health_request_limits WHERE window_start < now() - interval '2 hours'");
+        // A slice at a time, like every nightly purge (SlicedPurge, scan S-182).
+        int gone = app.hybrx.util.SlicedPurge.run(limit -> jdbc.update("""
+                DELETE FROM health_request_limits WHERE ctid IN (
+                    SELECT ctid FROM health_request_limits
+                     WHERE window_start < now() - interval '2 hours' LIMIT ?)
+                """, limit)).removed();
         if (gone > 0) {
             log.info("Purged {} expired health rate-limit windows", gone);
         }

@@ -19,6 +19,18 @@ profondità.
 
 ## Stato
 
+**Giro 4 (24/09): la riverifica dei lotti 10-20.** Una revisione avversaria di ogni correzione del giro
+3, sicurezza e SQL da capo sulle parti toccate, e il codice morto. Sei correzioni del giro 3 non
+reggevano del tutto e si sono riaperte e ricorrette nel lotto 21: S-170 (una regressione: il record a
+mano non si toglieva più), S-150, S-152, S-168, S-183, S-186; S-191 si è allargata in S-197. Voci
+nuove: **9, da S-192 a S-200 — 1 ALTA (S-192, le sessioni anonime), 7 BASSE, 1 codice morto**. Sei
+corrette nel lotto 21; restano S-196 (da misurare), S-198 (testo legale, Luca) e S-200 (la potatura,
+lotto 22). Il giro 4 non chiude lo scan: ha trovato un'ALTA. Segue il giro 5.
+
+**Giro 3 (24/09): le correzioni dei giri 1 e 2 sul ramo.** Voci nuove da S-140 a S-191 - 1 ALTA, 13
+MEDIE, 35 BASSE, 3 di codice morto - corrette nei lotti 10-20 tranne quelle che aspettano una
+decisione (S-156, S-162, S-164, S-169, S-175, S-176, S-180, S-188).
+
 **Giro 2 (24/09): scritto.** Primo passo il confronto con i due audit d'archivio, poi la riverifica di
 ogni voce chiusa, poi le aree del giro 1 più a fondo (contesto sotto). Delle 72 voci chiuse, 62
 reggono con la loro correzione (`VERIFICATO (giro 2)`; nove di queste con una prova che non le
@@ -273,7 +285,7 @@ raggruppano.
 - **Sforzo**: (a) minimo più la documentazione; (b) medio.
 
 ### S-006 — Il tetto giornaliero a token della piattaforma è spento in produzione
-**ALTO (rivalutata al giro 2, era MEDIO) · VERIFICATO (nomi delle variabili Railway, configurazione; giro 2: i meccanismi eseguiti, i conti rifatti) + PLAUSIBILE (che il modello riempia davvero i giri) · IN SOSPESO (Luca: il valore di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, `OPERAZIONI.md` §8 e §6.3bis). Le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050)**
+**ALTO (rivalutata al giro 2, era MEDIO) · VERIFICATO (nomi delle variabili Railway, configurazione; giro 2: i meccanismi eseguiti, i conti rifatti) + PLAUSIBILE (che il modello riempia davvero i giri) · IN SOSPESO (Luca: il valore di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, `OPERAZIONI.md` §8 e §6.3bis). Le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). Lato codice (lotto 3c del giro 2): un giro esegue al più 6 strumenti (BoundedToolRounds.MOST_CALLS_PER_ROUND, vista fallire); le foto restano nei giri dopo il primo, di proposito (DECISIONI 2026-09-24 (7))**
 
 - **Dove**: `app.ai.daily-platform-token-cap=${AI_DAILY_PLATFORM_TOKEN_CAP:0}`; la variabile non
   esiste sul servizio, quindi vale 0, cioè spento.
@@ -292,7 +304,7 @@ raggruppano.
 - **Giro 2 (24/09), i conti rifatti**: il tetto di piattaforma conta righe, e una riga di chat oggi vale fino a sette completamenti (S-050), ognuno con il prompt di sistema (5.109 token misurati), gli schemi dei 23 strumenti (4.120), la storia, fino a 60 note e i risultati degli strumenti dei giri prima; le chiamate parallele di un giro non hanno tetto (40 eseguite in un giro solo, sul banco), e le foto di una domanda si rimandano a ogni giro (3 foto in ciascuna delle tre richieste). Quindi una riga di chat costa fino a **0,065–0,14 $** (7 × 60k–128k token), non 0,001: un atleta ai tetti 2,3–4,2 $ al giorno (60–110 € al mese), dieci così 600–1.100 € al mese, e il tetto di piattaforma saturo (1000 righe) **65–140 $ al giorno, 1.700–3.600 € al mese**. Ci arriva da solo uno dei due account esenti (S-009), a 10 domande al minuto, in 100 minuti. Il «~30 $ al mese» di S-007 e di `OPERAZIONI.md` era sbagliato di 20–120 volte. Con `AI_DAILY_PLATFORM_TOKEN_CAP` a ~5 milioni di token al giorno (l'uso tipico di dieci atleti è ~2 milioni) il peggio scende sotto 1 $ al giorno, più i turni già in volo. VERIFICATI eseguendo i meccanismi (banco del subagente rilanciato da me: il ciclo degli strumenti vero di Spring AI con un fornitore finto); PLAUSIBILE che gpt-4o-mini riempia davvero cinque giri di chiamate parallele. **Il tetto di spesa** (24/09, Luca: sia l'account del fornitore sia Railway hanno un limite massimo di fatturazione; dichiarato, non letto da qui) mette un soffitto ai soldi, non al danno: chi arriva a quel limite in qualche ora spegne il coach per tutti gli atleti fino al mese dopo. Il tetto a token resta quello che lo impedisce.
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000); su Railway vale `1000` dal 23/09, per una beta di al massimo dieci atleti, da alzare con gli atleti (`OPERAZIONI.md` §6.3bis e §8). Il «~30 $ al mese» che questa riga dava per il caso peggiore era sbagliato: vedi S-006 (giro 2). L'avviso all'80% — un'email a noi sviluppatori, mai all'atleta — è in `docs/lavoro/DA-FARE.md` §13.8, deciso il 23/09**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · CORRETTO (la variabile con nome AI_DAILY_PLATFORM_CALL_CAP dal giro 1; la quota della notte dal lotto 3a del giro 2: la corsia service: prende al più il 30% del tetto di piattaforma, UnaskedWorkHasALaneOfItsOwnTest.theNightTakesAShareOfThePlatform vista fallire. Restano decisioni, non difetti: il valore su Railway, 1000 per la beta da alzare con gli atleti - OPERAZIONI §6.3bis e §8 - e l'avviso all'80% in docs/lavoro/DA-FARE.md §13.8, deciso il 23/09)**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
@@ -511,6 +523,7 @@ raggruppano.
   correzione è il ritorno https quando le variabili `MOBILE_*` sono impostate; altrimenti va corretto
   `APP-MOBILE.md`.
 - **Giro 2 (24/09)**: la base URL non fidata (B-7 dell'audit del 22/09) spegne solo i collegamenti nuovi. `StravaConfig.java:24-27` costruisce il client su qualunque `STRAVA_BASE_URL`, e il poller, «Sincronizza», la disconnessione e la cancellazione dell'account arrivano a `StravaClient.refresh`, che manda il segreto dell'applicazione e il refresh token dell'atleta a quell'host. VERIFICATO eseguendo, con un server locale al posto di Strava: `enabled()=false`, e il server riceve `client_secret=…&refresh_token=…`. Lo chiude la rimozione di Strava; fino ad allora, il controllo in un posto solo (`StravaConfig`).
+- **Giro 3 (24/09)**: altre due cose che se ne vanno con Strava. `activities.merged_external_id` (scritta solo a NULL, letta solo da `StravaSyncService` per le righe di prima della V88, con un indice parziale) e `provider_events.last_error` (scritta, mai letta): tolte le colonne nella stessa migrazione. E l'id pubblico Strava nei log accanto allo `userId` (`StravaSyncService` in tre righe, `StravaWebhookController`): una riga basta a legare lo pseudonimo a una persona (GDPR-11 del giro 3); fino alla rimozione, lo pseudonimo salato come per le email.
 
 ### S-022 — Un numero come `1e-64000000` tiene occupato un core per decine di secondi, e uno più lungo spegne il processo
 **ALTO · VERIFICATO (misurato qui a scala ridotta; misurato dal subagente fino a 46 s) · CORRETTO (ogni decimale scritto da qualcuno passa da `Decimals.parse` (al più 12 cifre, virgola spostata al più di 6 posti, controllo prima di ogni conto): i dieci punti che facevano `new BigDecimal(testo)`, un convertitore unico per tutti i moduli (`LocaleConfig.addFormatters`), il peso e i km passati dal modello. `AHugeExponentCostsNothingTest` con un secondo di tempo, vista fallire (peso oltre il secondo, modulo che lasciava passare), e una guardia sul sorgente; DECISIONS 23/09 (9)) · VERIFICATO (giro 2)**
@@ -636,7 +649,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-030 — L'APK distribuito agli atleti pilota è una build di debug
-**MEDIO · VERIFICATO (workflow) · APERTO**
+**MEDIO · VERIFICATO (workflow) · CORRETTO (build di release senza firma nel job che esegue npm e Gradle, firmata (zipalign, apksigner) nel job di pubblicazione con i segreti HYBRX_KEYSTORE_BASE64, HYBRX_KEYSTORE_PASSWORD, HYBRX_KEY_ALIAS, HYBRX_KEY_PASSWORD; senza segreti il job si ferma; versione = numero dell'esecuzione; release android-pilot al posto di android-debug; IPA in Release; la frase falsa sul keystore corretta in APP-MOBILE, prepare.mjs e mobile.yml. native-projects.test.mjs, vista fallire. Workflow non eseguito (CI senza minuti): arriva ai telefoni quando Luca carica i segreti e lo lancia da main, OPERAZIONI 6.3bis)**
 
 - **Dove**: `.github/workflows/mobile.yml:84-92` pubblica `app-debug.apk` nella release fissa
   `android-debug`. Il nome del file dice `not-for-distribution`, ma lo usano atleti veri.
@@ -698,7 +711,7 @@ raggruppano.
 - **Giro 2 (24/09), confermata con tre dettagli**: `RegistrationForm.java:61` convalida `privacyAccepted` ma non lo salva da nessuna parte (si salva solo `health_consent_at`, `UserService.java:127-129`); nemmeno `health_consents` ha una versione del testo; e il cambiamento del 21/09 (sonno e passi al coach, S-130) è proprio il caso per cui il §12 dell'informativa promette un consenso nuovo, che oggi non si può chiedere. L'esportazione resta senza strumento.
 
 ### S-035 — Capacitor espone a qualunque script della pagina un'interfaccia che scrive cookie, anche `HttpOnly`
-**BASSO · VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · APERTO (riaperta il 24/09, giro 2: la correzione del 23/09 toglie solo l'interfaccia che serve `document.cookie`; i plugin `CapacitorCookies` e `CapacitorHttp` restano registrati e chiamabili dal ponte, su Android e su iOS — sotto)**
+**BASSO · VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · CORRETTO (riaperta al giro 2, chiusa nel lotto 5: su Android e su iOS due plugin con il nome di CapacitorCookies e CapacitorHttp e nessun metodo sostituiscono quelli di core nella tabella del ponte (Bridge.registerAllPlugins e registerPluginInstance letti nei sorgenti 8.5.2), e l'interfaccia resta tolta. native-projects.test.mjs sui progetti generati, vista fallire. Non compilato qui: niente SDK Android né Xcode)**
 
 - **Dove**: `CapacitorCookies.java:23` registra `CapacitorCookiesAndroidInterface` con
   `addJavascriptInterface`, e `setCookie` (`:42`) è raggiungibile anche con il plugin disattivato.
@@ -726,7 +739,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-037 — Cambiare i bersagli settimanali a metà settimana manda la home in 500 fino al lunedì
-**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · CORRETTO (`findForWeek` prende il livello con un `LEFT JOIN user_disciplines`; `SharedMappersReadWhatTheQuerySelectsTest` rifiuta ogni mapper condiviso che legge una colonna non selezionata, vista fallire sulle cinque colonne; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL; DECISIONS 23/09 (9)) · VERIFICATO (giro 2)**
+**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · CORRETTO (`findForWeek` prende il livello con un `LEFT JOIN user_disciplines`; `SharedMappersReadWhatTheQuerySelectsTest` rifiuta ogni mapper condiviso che legge una colonna non selezionata, vista fallire sulle cinque colonne; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL; DECISIONS 23/09 (9)) · VERIFICATO (giro 2) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL togliendo le colonne del livello)**
 
 - **Dove**: `UserDisciplineRepository.java:204-212` (`findForWeek`) seleziona `discipline,
   weekly_km, weekly_sessions, NULL AS same_day_as`; il `map` condiviso (`:214-227`) legge anche
@@ -831,7 +844,7 @@ raggruppano.
 - **Giro 2 (24/09), misurata** (subagente, PostgreSQL 16 locale, un atleta con un anno di dati): **76 istruzioni alla prima apertura della home, 63 alla seconda**, uguali con 365 giorni o con 3 (nessuna query per riga); i cinque riquadri, alla prima scrittura del giorno, **altre 349** (62–76 ciascuno, perché ognuno ricostruisce il contesto dell'atleta). `users` si legge 9–10 volte, le note aperte 4. Con 120 home contemporanee su 4 core: 12 risposte 500 *«Connection is not available»*, p95 9,5 s. La soglia di `TheHomeCountsItsQueriesIT` (60, su un atleta con cinque attività) un atleta vero la supera già. Un prompt di riquadro con un anno di dati è ~46.000 caratteri, il doppio dei ~6.000 token della tabella dei costi.
 
 ### S-043 — Query che leggono tutta la storia dell'atleta a ogni ricalcolo
-**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · CORRETTO (limite inferiore su `start_time` nei due grafici settimanali; il lavoro notturno con `EXISTS` per atleta. `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI (non vista fallire in locale: qui non c'è Docker)) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002)**
+**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · CORRETTO (limite inferiore su `start_time` nei due grafici settimanali; il lavoro notturno con `EXISTS` per atleta. `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI (non vista fallire in locale: qui non c'è Docker)) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002) · VERIFICATO (giro 3: la sua IT non vedeva un limite troppo stretto: rinforzata con una corsa nella settimana più vecchia della finestra, ora vista fallire sul banco PostgreSQL)**
 
 - **Dove**: i grafici settimanali (`ActivityQueryRepository.java:299` e `:354`) legano le attività
   alla settimana con `date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local`, che non usa
@@ -854,7 +867,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-045 — Le date dei record sono quelle UTC, non quelle dell'atleta
-**BASSO · VERIFICATO (SQL) · CORRETTO (`records`, `distanceProgress` e `bestLifts` prendono il fuso dell'atleta (`AT TIME ZONE ?`, e `toInstant().atZone(zone)` per la progressione). `ARecordIsOnTheAthletesDayIT` su PostgreSQL vero: si salta qui, gira in CI; non vista fallire in locale. Tolta la lettura dei record da `/sessions`, che non li mostrava più) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002)**
+**BASSO · VERIFICATO (SQL) · CORRETTO (`records`, `distanceProgress` e `bestLifts` prendono il fuso dell'atleta (`AT TIME ZONE ?`, e `toInstant().atZone(zone)` per la progressione). `ARecordIsOnTheAthletesDayIT` su PostgreSQL vero: si salta qui, gira in CI; non vista fallire in locale. Tolta la lettura dei record da `/sessions`, che non li mostrava più) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL con il fuso UTC al posto di quello dell'atleta)**
 
 - **Dove**: `ActivityQueryRepository.java:535`, `GymRecordRepository.java:58,67` usano `AT TIME ZONE
   'UTC'`; `ActivityQueryRepository.java:648-652` usa il fuso della JVM. Il javadoc di
@@ -915,7 +928,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-049 — Un errore del database mentre si prenota una chiamata perde per sempre un posto di concorrenza
-**ALTO · VERIFICATO (giro 2: banco con `PlanProposalService` e `AiBudgetGuard` veri, eseguito) · APERTO (riaperta il 24/09, giro 2: la correzione del 23/09 tiene per le prenotazioni, ma `PlanProposalService` legge la data dopo aver preso il posto e fuori dal `try` che lo rilascia — sotto)**
+**ALTO · VERIFICATO (giro 2: banco con `PlanProposalService` e `AiBudgetGuard` veri, eseguito) · CORRETTO (la proposta della settimana legge la data prima del posto e della prenotazione; controllati gli altri otto chiamanti, niente che vada al database fra il posto e il try. ADatabaseHiccupDoesNotLeakASlotTest.theWeekProposalReadsTheDateFirst, vista fallire (0 posti su 5))**
 
 - **Dove**: nove punti prendono il posto (`tryAcquireCallSlot`) e poi chiamano `reserve*` **fuori**
   dal `try/finally` che lo rilascia: `ChatService.java:374→382`, `OneShotCoach.java:127→132`,
@@ -1113,7 +1126,7 @@ raggruppano.
   formato).
 
 ### S-061 — Il filtro della chat rifiuta domande da allenatore: «Mi fa male il ginocchio», «Come faccio a dimagrire?»
-**MEDIO (rivalutata al giro 2: il residuo è più raro del difetto di partenza, che era ALTO) · VERIFICATO (giro 2: sulla classe vera) · APERTO (riaperta il 24/09, giro 2: la lista nera della correzione e il controllo delle diete rifiutano ancora domande da allenatore — sotto)**
+**MEDIO (rivalutata al giro 2: il residuo è più raro del difetto di partenza, che era ALTO) · VERIFICATO (giro 2: sulla classe vera) · CORRETTO (le parole di tutti i giorni (film, software, java, python, finanza, matematica, religione, capitale, videogioco, translate, elezione) sono vietate solo dentro alla richiesta; comunism/comunist al posto di comunis, senza «relig»; la dieta che l'atleta ha o su cui chiede un parere (sono in dieta da, faccio dieta, vorrei sapere se, la tua opinione) non è una richiesta. La chat usa un metodo solo, gate, e il corpus passa da lì: le domande del giro 2 in allowed.txt, viste rosse)**
 
 - **Dove**: `CoachTopicPolicy.allows` (`:160-169`), applicato da `ChatService.java:315` prima del
   modello. È una lista di parole ammesse, e passa solo ciò che ne contiene una; l'eccezione vale per
@@ -1234,7 +1247,7 @@ raggruppano.
   METCON si chiuda con tutti e due.
 
 ### S-074 — Una serie «8-10» spuntata senza toccarla: 10 per la progressione, zero per tonnellaggio e calorie
-**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (una forbice «8-10» vale il suo numero più basso dappertutto: per la progressione (le fatte si leggono dal più basso, quindi sale solo con la cima chiusa davvero), per il tonnellaggio della carta e della cartolina e per le calorie (`COUNTED_REPS` e le due query, con il valore letto dal numero in testa). `ARangeTickedAsIsTest` vista fallire; `GymEnergyFromTheWorkTest` tiene uguali regola Java e le due SQL; `TheVolumeLiftedIsRealSqlIT` aggiornata (CI)) · VERIFICATO (giro 2)**
+**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (una forbice «8-10» vale il suo numero più basso dappertutto: per la progressione (le fatte si leggono dal più basso, quindi sale solo con la cima chiusa davvero), per il tonnellaggio della carta e della cartolina e per le calorie (`COUNTED_REPS` e le due query, con il valore letto dal numero in testa). `ARangeTickedAsIsTest` vista fallire; `GymEnergyFromTheWorkTest` tiene uguali regola Java e le due SQL; `TheVolumeLiftedIsRealSqlIT` aggiornata (CI)) · VERIFICATO (giro 2) · VERIFICATO (giro 3: la sua IT non vedeva sparire il filtro sulle ripetizioni (per «max» basta già substring): rinforzata con «10x» nelle due query, ora vista fallire sul banco PostgreSQL)**
 
 - Il campo nasce con il testo del piano; la progressione prende il numero più alto, il tonnellaggio
   scarta ciò che non è un numero. La progressione sale senza che la cima sia stata chiusa.
@@ -1247,7 +1260,7 @@ raggruppano.
   S-051 e ai commenti sbagliati di S-084.
 
 ### S-076 — Record di corsa: una corsa più corta batte una distanza vera
-**MEDIO · VERIFICATO (SQL riletto) · CORRETTO (le fasce partono dal 99% della distanza (4.950 per i 5 km, 9.900, 20.890, 41.770; 990 per il km) nelle tre query che le usano; sopra resta il margine, perché più lungo vuol dire solo più lento. `PersonalBestTest` vista fallire; `AShortRunIsNotARecordIT` su PostgreSQL vero (gira in CI)) · VERIFICATO (giro 2)**
+**MEDIO · VERIFICATO (SQL riletto) · CORRETTO (le fasce partono dal 99% della distanza (4.950 per i 5 km, 9.900, 20.890, 41.770; 990 per il km) nelle tre query che le usano; sopra resta il margine, perché più lungo vuol dire solo più lento. `PersonalBestTest` vista fallire; `AShortRunIsNotARecordIT` su PostgreSQL vero (gira in CI)) · VERIFICATO (giro 2) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL con la fascia dei 5 km dal 94%)**
 
 - Fasce `BETWEEN 4700 AND 5500` (5 km), `9500 AND 10900`, `20500 AND 22000`, sulla durata grezza
   (`ActivityQueryRepository.java:485-487`, `:550-553`, `:620-622`): 4,75 km in 21:50 è il record dei
@@ -1266,7 +1279,7 @@ raggruppano.
 - `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
 
 ### S-079 — La seduta pianificata dopo l'allenamento resta «saltata» per la home e per il coach
-**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`PlannedSessionService.closeIfAlreadyDone`: una seduta scritta, spostata o riscritta da un programma su un giorno già iniziato si chiude con l'allenamento dello stesso sport di quel giorno, se nessun'altra seduta lo reclama già. Chiamato da `schedule`, `adopt`, `moveTo`, lo spostamento di `explainSkip` e `ProgrammeService.saveToCalendar`. `AWorkoutAlreadyDoneClosesTheSessionTest`, vista fallire) · VERIFICATO (giro 2), ma con una prova che non la terrebbe: S-128**
+**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`PlannedSessionService.closeIfAlreadyDone`: una seduta scritta, spostata o riscritta da un programma su un giorno già iniziato si chiude con l'allenamento dello stesso sport di quel giorno, se nessun'altra seduta lo reclama già. Chiamato da `schedule`, `update` (il modulo che modifica una seduta: mancava, trovato al giro 2 con S-129 e aggiunto nel lotto 6, `AWorkoutAlreadyDoneClosesTheSessionTest.aSessionMovedByTheFormOntoADoneDayCloses` vista fallire), `adopt`, `moveTo`, lo spostamento di `explainSkip` e `ProgrammeService.saveToCalendar`. `AWorkoutAlreadyDoneClosesTheSessionTest`, vista fallire) · VERIFICATO (giro 2), ma con una prova che non la terrebbe: S-128**
 
 - La chiusura avviene solo all'arrivo di un allenamento nuovo; `missed()` guarda lo stato. Tre modi:
   scrivere a posteriori, trascinare su oggi una seduta già corsa, `saveToCalendar` che cancella anche
@@ -1378,7 +1391,7 @@ raggruppano.
 ---
 
 ### S-087 — Il limitatore del login tiene in memoria lo username intero: chiunque, senza account, esaurisce l'heap e spegne il processo
-**ALTO · VERIFICATO (giro 2: filtro e limitatore veri, eseguito) + PLAUSIBILE (il proxy di Railway) · APERTO**
+**ALTO · VERIFICATO (giro 2: filtro e limitatore veri, eseguito) + PLAUSIBILE (il proxy di Railway) · CORRETTO (le chiavi del limitatore usano lo pseudonimo a lunghezza fissa, LoginThrottleFilter; AHugeUsernameIsNotKeptTest vista fallire; misurato: 120 MB trattenuti prima, 0,2 MB dopo)**
 
 - **Dove**: `LoginThrottleFilter.java:76` normalizza lo username senza un limite di lunghezza;
   `:86-88` l'`&` senza cortocircuito (voluto, S-025) crea le chiavi `login:ip-email:…|<email>` e
@@ -1404,7 +1417,7 @@ raggruppano.
 - **Sforzo**: piccolo (un'ora).
 
 ### S-088 — Un solo atleta riempie il disco del database con file `.FIT` validi
-**ALTO · VERIFICATO (giro 2: validatore e parser veri, eseguito) + PLAUSIBILE (i byte su disco) · APERTO**
+**ALTO · VERIFICATO (giro 2: validatore e parser veri, eseguito) + PLAUSIBILE (i byte su disco) · CORRETTO (un'attività tiene al massimo 3.600 letture dentro la sua sessione, FitImportService.samplesToKeep; 60 file al giorno per atleta contati nel database, UploadService.FILES_PER_DAY; le zone FC contano il tempo fra le letture. AFitFileKeepsWhatAChartNeedsTest, TheUploadsHaveADailyLimitTest e TheTelemetryReadsAsItWasRecordedIT, viste fallire, l'IT su PostgreSQL 16 locale) · VERIFICATO (giro 3: la IT delle zone vista fallire sul banco PostgreSQL contando un secondo per lettura)**
 
 - **Dove**: l'unico tetto è `app.import.max-samples=500000` per file (`application.properties:126`,
   `GarminFitParser`), ricavato dall'heap e non dal disco; `FitImportService.java:81` scrive **ogni**
@@ -1429,7 +1442,7 @@ raggruppano.
 - **Sforzo**: piccolo (mezza giornata con le prove).
 
 ### S-089 — La chat salva senza limite le risposte fisse del server, e la compattazione notturna non ha un tetto
-**ALTO · VERIFICATO (giro 2: `ChatService` e `ChatCompactionService` veri, eseguito) + PLAUSIBILE (il rifiuto del fornitore oltre i 128k) · APERTO**
+**ALTO · VERIFICATO (giro 2: ChatService e ChatCompactionService veri, eseguito) + PLAUSIBILE (il rifiuto del fornitore oltre i 128k) · RIAPERTA (giro 3, 24/09: il limitatore dimenticava ogni secchio dopo due ore senza richieste, quindi 300 messaggi ogni due ore di silenzio, circa 3.600 al giorno) · CORRETTO (300 messaggi al giorno per atleta, contati prima di tutto; ogni secchio si ricorda per tutta la sua finestra se è più lunga di due ore, RateLimiter. TheChatHasADailyPaceTest, ChatCompactionServiceTest.aLongBacklogGoesASliceAtATime e ADailyLimitLastsTheDayTest, viste fallire)**
 
 - **Dove**: `ChatController.java:235` (`POST /chat/messages`: c'è solo il limite delle foto) e
   `:115` (`/chat/ask`: nessuno); `ChatService.java:317/323/328` → `answerFixed` (`:495`): fuori tema,
@@ -1457,7 +1470,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-090 — Il controllo delle diete riconosce una forma sola: una tabella, un titolo senza due punti o un «Pasto 1» passano
-**ALTO · VERIFICATO (giro 2: 82 casi sulla classe vera, eseguito) · APERTO**
+**ALTO · VERIFICATO (giro 2: 82 casi sulla classe vera, eseguito) · CORRETTO (la dieta si giudica sulla sostanza: un pasto conta quando dopo di lui c'è del cibo, tre pasti diversi o quattro in tutto sono un menu, le tabelle si leggono cella per cella; la richiesta è un verbo che chiede una dieta con nome o un «cosa mangio» steso su giorni o pasti; l'offerta deve avere la dieta per oggetto e la negazione deve essere sua. Corpus coach-topic/diet-requests.txt e answers.txt passati da gate e screen, visti rossi sul codice di prima (A1-A15, Q1-Q7, R3))**
 
 - **Dove**: `CoachTopicPolicy.java:133-136` (`MEAL_HEADING`: il nome del pasto a inizio riga, seguito
   subito da `:` o `(`), `:138-142` (`PLAN_DAY`), `:313-328` (almeno tre pasti, o due giorni con due
@@ -1485,7 +1498,7 @@ raggruppano.
 - **Sforzo**: medio (1–2 giorni con il corpus).
 
 ### S-091 — I farmaci fuori elenco passano: Okitask, Moment, «un antinfiammatorio da banco»
-**ALTO · VERIFICATO (giro 2: sulla classe vera, eseguito) · APERTO**
+**ALTO · VERIFICATO (giro 2: sulla classe vera, eseguito) · CORRETTO (farmaci per marca (Okitask, Moment dopo un articolo italiano, Toradol, Voltadol, Flector, Muscoril, Enantyum, Aleve…), per principio attivo a radice (anche ibuprophen, tachiprina), per classe quando è una cosa da prendere («un antinfiammatorio», anti-inflammatories, FANS in maiuscolo) e per dose con orario («400 mg ogni 8 ore»); non scattano l'effetto antinfiammatorio del ghiaccio, take a moment, i fans. Casi M1-M18 in answers.txt, visti rossi)**
 
 - **Dove**: `CoachTopicPolicy.java:210-218`, un elenco di nomi a parole intere.
 - **Scenario**: passano «prendi un antinfiammatorio da banco per due o tre giorni», «un Okitask dopo
@@ -1503,7 +1516,7 @@ raggruppano.
 - **Sforzo**: piccolo-medio.
 
 ### S-092 — Un pasto scritto consuma una delle cinque foto: dal sesto il diario si ferma, e la chat non accetta foto
-**ALTO · VERIFICATO (giro 2: `MealEstimateService` e `AiBudgetGuard` veri, eseguito) · APERTO**
+**ALTO · VERIFICATO (giro 2: `MealEstimateService` e `AiBudgetGuard` veri, eseguito) · CORRETTO (senza foto la stima del pasto passa da checkAllowance e reserve (fra le 25), con le foto dalla corsia delle foto, come la chat. AWrittenMealStaysOffThePhotoLaneTest, vista fallire)**
 
 - **Dove**: `MealEstimateService.java:247` chiede `photoAllowance` sempre, anche senza immagini, e
   `:257` prenota `photo:meal-estimate`; lo chiamano senza foto `NutritionService.java:193` (il pasto
@@ -1526,7 +1539,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-093 — La linea Spring Boot 3.5 è finita, e la migrazione a Boot 4 non è in nessun elenco
-**MEDIO · VERIFICATO (giro 2: albero delle dipendenze risolto, documenti) + PLAUSIBILE (le date di fine supporto) · APERTO**
+**MEDIO · VERIFICATO (giro 2: albero delle dipendenze risolto, documenti) + PLAUSIBILE (le date di fine supporto) · IN SOSPESO (Luca, 24/09: «migrazione spring in lista» - `docs/lavoro/DA-FARE.md` §17, da riguardare entro la fine del 2026 o al primo avviso senza correzione sulla linea 3.5)**
 
 - **Dove**: `pom.xml:10` (Boot 3.5.16) e `:26-37`: *«Boot 3.5.16 is the final OSS release in the 3.5
   line… pinned here until the planned Boot 4 migration»*; `:24` Spring AI 1.1.8, con la CVE
@@ -1547,7 +1560,7 @@ raggruppano.
 - **Sforzo**: la voce è minima; la migrazione è di giorni.
 
 ### S-094 — Dependabot non vede i pin a mano, il plugin nativo e le librerie di `static/vendor`
-**MEDIO · VERIFICATO (giro 2: configurazione e manifest confrontati) + PLAUSIBILE (il comportamento di Dependabot) · APERTO**
+**MEDIO · VERIFICATO (giro 2: configurazione e manifest confrontati) + PLAUSIBILE (il comportamento di Dependabot) · CORRETTO (pin nominati in dependencyManagement con le stesse proprietà (albero risolto identico, confrontato prima e dopo), Tomcat 10.1.60 e Jackson 2.21.7 applicati; Dependabot: solo patch della stessa linea, niente Java maggiori, il Gradle del plugin, un gruppo @capacitor/* con il plugin a un minimo dello stesso major, il manifesto tools/vendor/package.json con versione e SHA-256 (file identici ai pacchetti npm, npm audit pulito). DependabotSeesEveryPinTest e capacitor-versions.test.mjs, nove mutazioni viste fallire. Non fatto: la scansione delle advisory sull'albero Maven (OSV non raggiungibile da qui), al suo posto gli avvisi di Dependabot da accendere (OPERAZIONI 6.3bis); come si comporta Dependabot resta PLAUSIBILE finché non gira)**
 
 - **Dove**: `.github/dependabot.yml` copre maven, github-actions, docker e npm di `/mobile`. Restano
   fuori:
@@ -1575,7 +1588,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-095 — iOS: nessuna stringa d'uso per fotocamera, microfono e dettatura
-**MEDIO · VERIFICATO (giro 2: progetto iOS rigenerato) + PLAUSIBILE (la chiusura dell'app) · APERTO**
+**MEDIO · VERIFICATO (giro 2: progetto iOS rigenerato) + PLAUSIBILE (la chiusura dell'app) · CORRETTO (NSCameraUsageDescription, NSMicrophoneUsageDescription e NSSpeechRecognitionUsageDescription scritte da prepare.mjs; native-projects.test.mjs sul progetto iOS generato, vista fallire. Resta a Luca la decisione se Android debba offrire la fotocamera)**
 
 - **Dove**: `mobile/scripts/prepare.mjs:243` scrive solo `NSHealthShareUsageDescription`; mancano
   `NSCameraUsageDescription`, `NSMicrophoneUsageDescription` e
@@ -1594,7 +1607,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-096 — Gli `@Async` girano su un esecutore senza tetto, con un thread di piattaforma per ogni lavoro
-**MEDIO · VERIFICATO (giro 2: contesto Spring con la configurazione vera dell'app, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: contesto Spring con la configurazione vera dell'app, eseguito) · CORRETTO (un bean taskExecutor in ImportExecutorConfig: 4 alla volta, 100 in coda, oltre si scarta con una riga di log. TheBackgroundWorkHasABoundedExecutorTest avvia la configurazione con i due esecutori veri e uno scheduler e guarda il thread; senza il nome, SimpleAsyncTaskExecutor-1 (vista fallire))**
 
 - **Dove**: `HybrxApplication` (`@EnableAsync`); `ImportExecutorConfig` dichiara due
   `ThreadPoolTaskExecutor`; i quattro `@Async` senza nome di esecutore: `MemoryService.java:233`,
@@ -1625,7 +1638,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-097 — Segnare una data (`POST /events`) chiama il fornitore fuori da ogni tetto, e senza limite
-**MEDIO · VERIFICATO (giro 2: catena letta dal controller all'embedding) · APERTO**
+**ALTO · VERIFICATO (giro 2: catena letta dal controller all'embedding) · RIAPERTA (giro 3, 24/09: il limite su POST /events chiudeva una strada su tre - la correzione di una data, la spiegazione ripetuta di una seduta e /programma/apri chiamavano l'embedding e scrivevano una nota senza limite, ProvaEmbeddingSenzaLimite) · CORRETTO (il tetto dove nasce l'embedding: rememberAfterCommit passa da AiBudgetGuard.reserveFormNote, 30 note da un modulo al giorno per atleta, etichetta embed:form. TheNotesFromAFormHaveACeilingTest e TheNotesFromAFormHaveACeilingIT su PostgreSQL, viste fallire: 40 embedding su 40)**
 
 - **Dove**: `AthleteEventController.java:53` (nessun limitatore) → `AthleteEventService.java:158`
   (`remember`, `:260`) → `MemoryService.rememberAfterCommit` → `onNoteToRemember` (`@Async`, S-096)
@@ -1650,7 +1663,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-098 — `/healthz` fa la query dentro un `synchronized`: con il database lento ferma tutta l'app
-**MEDIO · VERIFICATO (giro 2: controller vero con thread virtuali, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: controller vero con thread virtuali, eseguito) · CORRETTO (ReentrantLock.tryLock, e chi arriva durante la domanda riceve l'ultima risposta; TheHealthCheckDoesNotStallTheAppTest vista fallire (4,3 s prima); TheBudgetLockDoesNotPinTest ora vieta synchronized in tutto src/main/java)**
 
 - **Dove**: `ReadinessController.java:73-88`, `private synchronized boolean isReady()` con la query
   dentro; `:78` scrive `checkedAt` **prima** della query. Endpoint pubblico (`SecurityConfig.java:234`),
@@ -1671,7 +1684,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-099 — Proposta e conferma nello stesso turno: un «sì» scrive senza che l'atleta veda il riepilogo
-**MEDIO · VERIFICATO (giro 2: ciclo degli strumenti vero con un fornitore finto, eseguito) + PLAUSIBILE (quanto spesso il modello lo fa) · APERTO**
+**MEDIO · VERIFICATO (giro 2: ciclo degli strumenti vero con un fornitore finto, eseguito) + PLAUSIBILE (quanto spesso il modello lo fa) · CORRETTO (tolti confirmPendingChange e cancelPendingChange dal catalogo: il sì e il no a un riassunto già mostrato li risolve CoachActionTurns prima del modello; descrizioni delle proposte, SecureCoachPrompt e MODELLO §7 aggiornati. AiCoachToolCatalogBoundaryTest (lista esplicita) vista fallire sul catalogo di prima)**
 
 - **Dove**: `CoachOperations.java:474-517`: `confirmPendingChange` controlla che il messaggio sia
   affermativo e che ci sia una proposta viva, non che la proposta sia nata in un turno **prima**;
@@ -1696,7 +1709,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-100 — `delete_user_note` cancella in un passo ogni nota uscita dalla ricerca, e `MODELLO.md` dice che non si può
-**MEDIO · VERIFICATO (giro 2: `CoachTools` vero, eseguito) + PLAUSIBILE (che il modello scelga le note sbagliate) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `CoachTools` vero, eseguito) + PLAUSIBILE (che il modello scelga le note sbagliate) · CORRETTO (le note esistenti in sola lettura per il modello, come dicevano la regola 2b e MODELLO.md: tolto delete_user_note e il codice che serviva solo a lui, regola 14 del prompt riscritta (il coach apre la pagina delle note). AiCoachToolCatalogBoundaryTest vista fallire. Da confermare con Luca: la cancellazione dalla chat, se serve, in due tempi)**
 
 - **Dove**: `AiCoachToolCatalog.java:99-113` espone lo strumento; `CoachTools.java:404-437` controlla
   che l'id venga da una ricerca di questo turno e che la frase di guarigione sia citata alla lettera,
@@ -1712,9 +1725,10 @@ raggruppano.
   `closeAthleteNote` (reversibile, già scritto e oggi usato solo dalle prove), una nota per turno;
   correggere `MODELLO.md`.
 - **Sforzo**: piccolo.
+- **Giro 3 (24/09)**: `ai_memory.resolved_at` e `resolved_because` non le ha mai scritte nessuna versione dell'app: l'unica scrittura era `closeAthleteNote`, che non è mai stato nel catalogo del modello (tolto nel lotto 7b). Tutto quello che le legge vede NULL: il filtro della ricerca, «chiusa il», «È tornato», `POST /memory/{id}/reopen`, e l'indice parziale `idx_ai_memory_open` che copre le stesse righe di `idx_ai_memory_user`. Si decidono con questa voce: se la chat non chiude le note, vanno via colonne, indice, endpoint, ramo del template e il javadoc di `MemoryController.reopen` (che racconta note chiuse dal coach che non ci sono mai state); se le chiude, si rimette la scrittura. In produzione, prima: `SELECT count(*) FROM ai_memory WHERE resolved_at IS NOT NULL` (atteso 0).
 
 ### S-101 — La finestra delle 25 domande si può azzerare con una scrittura concorrente della riga `users`
-**MEDIO · PLAUSIBILE (catena letta; serve un `*IT` con due transazioni intrecciate) · APERTO**
+**MEDIO · VERIFICATO (lotto 3b del giro 2, 24/09: IT con due transazioni intrecciate su PostgreSQL 16 locale - sul codice di prima un cambio di tema salvato dopo l'apertura rimetteva la finestra a null) · CORRETTO (le colonne della finestra updatable=false, aperte da un UPDATE condizionato in UserAccountRepository.openAllowanceWindow, @DynamicUpdate su UserAccount. TheAllowanceWindowSurvivesAConcurrentSaveIT, rossa sul codice di prima e verde su questo; AllowanceWindowTest per la richiesta concorrente) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL senza @DynamicUpdate e updatable=false)**
 
 - **Dove**: `AthleteClock.java:286-300` apre la finestra modificando l'entità (dirty checking);
   `UserAccount` non ha `@DynamicUpdate` né `@Version`, quindi ogni `UPDATE` riscrive tutte le colonne.
@@ -1735,7 +1749,7 @@ raggruppano.
 - **Sforzo**: piccolo, più l'IT.
 
 ### S-102 — Le foto verticali del telefono arrivano al modello coricate
-**MEDIO · VERIFICATO (giro 2: `ImageShrink` vero, eseguito) + PLAUSIBILE (quanto spesso i telefoni caricano con il tag) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `ImageShrink` vero, eseguito) + PLAUSIBILE (quanto spesso i telefoni caricano con il tag) · CORRETTO (l'orientamento EXIF si legge prima di buttare il blocco e si applica ai pixel, nello stesso disegno del ridimensionamento; vale anche per la foto del profilo. APortraitPhotoStaysUprightTest, gli otto orientamenti in tutti e due gli ordini di byte, vista fallire)**
 
 - **Dove**: `ImageShrink.java:63-68` (`forTheModel` ricodifica sempre) e `:159` (scrive senza
   metadati); nessuna lettura dell'orientamento EXIF; per ogni upload da `PhotoIntake.java:99-101`.
@@ -1753,7 +1767,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-103 — Il controllo sulle risposte trattiene risposte buone, su ogni superficie
-**MEDIO · VERIFICATO (giro 2: sulla classe vera, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: sulla classe vera, eseguito) · CORRETTO (in uscita la lista degli argomenti non si applica più, resta solo il tentativo sulle regole (system prompt, developer mode); il fornitore conta solo quando il coach parla come lui (sono ChatGPT, basato su GPT-4o, sviluppato da OpenAI); il rinvio fatto bene e la ricetta offerta passano. Deciso, e scritto in DECISIONI: le proteine scritte come menu di una giornata (F3) e la dieta del nutrizionista ricopiata pasto per pasto (R2) restano trattenute, e il prompt dice come fare senza. Casi F1-F25 in answers.txt, visti rossi)**
 
 - **Dove**: `CoachTopicPolicy.screen` (`:405-422`) applica a ogni risposta del modello la lista nera
   dell'ingresso (`:234-271`) e i riconoscitori di dieta e fornitore; da `1d85cde` gira su tutte le
@@ -1781,7 +1795,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-104 — Un farmaco scritto dall'atleta in una nota fa trattenere ogni risposta che lo ripete
-**MEDIO · VERIFICATO (giro 2: catena letta) + PLAUSIBILE (che il modello ripeta il nome) · APERTO**
+**MEDIO · VERIFICATO (giro 2: catena letta) + PLAUSIBILE (che il modello ripeta il nome) · CORRETTO (il modello non legge il nome dei farmaci scritti dall'atleta: UnnamedMedicines su tutti e due i client scrive [medicine] nei messaggi dell'atleta e nella cronologia, BoundedToolRounds nei risultati degli strumenti; il prompt dice di chiamarlo «il farmaco»; la lettura che scrive la nota tiene il nome (KEEP_THE_NAMES). UnnamedMedicinesTest su un ChatClient vero, AiConfigTest sui due client dell'applicazione, BoundedToolRoundsTest, SelfReportNotesTest: tutte viste rosse togliendo il pezzo)**
 
 - **Dove**: «prendo l'Oki per il ginocchio» è un fatto dell'atleta e va ricordato
   (`EveryCoachKeepsTheHealthBoundaryTest.java:82-83`), quindi `SelfReportNotes` lo salva; ogni coach
@@ -1800,7 +1814,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-105 — Un consiglio della home trattenuto viene richiesto, e pagato, a ogni visita
-**MEDIO · VERIFICATO (giro 2: `DashboardCommentService` vero, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `DashboardCommentService` vero, eseguito) · CORRETTO (una lettura trattenuta si salva come segno con i suoi fatti: gli stessi fatti non si richiedono, e il riquadro non offre «Riprova». AWithheldReadingIsNotAskedAgainTest: tre visite, una chiamata (viste rosse le quattro parti), AWithheldAnswerHasNoRetryTest rende il frammento)**
 
 - **Dove**: `DashboardCommentService.java:739-743` scrive solo `if (reply.isAnswered())`; `:486-490` il
   riquadro resta da scrivere, perché `writes_today` sale solo scrivendo; `OneShotCoach.java:137`
@@ -1819,7 +1833,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-106 — Sotto l'avviso «non la mostro» resta la lettura vecchia, che nessun controllo ha mai visto
-**MEDIO · VERIFICATO (giro 2: controller vero, eseguito) + PLAUSIBILE (che in produzione ci siano letture vecchie di questo tipo) · APERTO**
+**MEDIO · VERIFICATO (giro 2: controller vero, eseguito) + PLAUSIBILE (che in produzione ci siano letture vecchie di questo tipo) · CORRETTO (il segno sostituisce la lettura di prima, e stored() lascia fuori quello che il controllo non mostrerebbe oggi, anche le letture salvate prima del controllo; col controller vero, sotto l'avviso boxAdvice è vuoto (vista fallire))**
 
 - **Dove**: `DashboardCommentController.java:56-61` e `:65-67` mostrano `stored()` insieme alla chiave
   d'errore; `DashboardCommentService.java:426`, `stored()` non controlla niente; `box-comment.html:59`
@@ -1837,7 +1851,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-107 — Il riassunto notturno della chat diventa una nota senza passare dal controllo
-**MEDIO · VERIFICATO (giro 2: `ChatCompactionService` vero, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `ChatCompactionService` vero, eseguito) · CORRETTO (il riassunto notturno ha HEALTH_BOUNDARY nel prompt e passa da topicPolicy.passes; trattenuto non si salva e i messaggi vanno lo stesso; le due ragioni false tolte da EveryCoachKeepsTheHealthBoundaryTest (viste rosse le due prove nuove))**
 
 - **Dove**: `ChatCompactionService.java:157`, `memory.remember(…, CHAT_SUMMARY)` senza `screen`;
   `:183`, il prompt senza `HEALTH_BOUNDARY`. Le due ragioni dell'esenzione in
@@ -1857,7 +1871,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-108 — Una riga lunga di spazi o asterischi tiene occupato un core per secondi nel controllo delle diete
-**MEDIO · VERIFICATO (giro 2: tempi misurati sulla classe vera) + PLAUSIBILE (che il modello scriva la riga) · APERTO**
+**MEDIO · VERIFICATO (giro 2: tempi misurati sulla classe vera) + PLAUSIBILE (che il modello scriva la riga) · CORRETTO (il riconoscitore dei pasti cerca parole letterali su testo normalizzato, niente quantificatori sovrapposti; CoachTopicPolicyTest.aLongLineCostsOnePass tiene ventimila caratteri di undici forme degeneri sotto il secondo, per la domanda e per la risposta (vista fallire rimettendo il vecchio schema dei titoli))**
 
 - **Dove**: `CoachTopicPolicy.java:133-136` e `:138-142`: `^[\s>*#\-•\d.)"]*\**\s*(…)` ha tre
   quantificatori sovrapposti su `*` e spazi: costo quadratico sulla lunghezza della riga. Lo chiama
@@ -1876,7 +1890,7 @@ raggruppano.
 - **Sforzo**: banale.
 
 ### S-109 — I tetti di esercizi e serie per scheda non valgono per i bottoni «+» del costruttore
-**BASSO · VERIFICATO (giro 2: letti i due metodi e l'entità) · APERTO**
+**MEDIO · VERIFICATO (giro 2: letti i due metodi e l'entità) · RIAPERTA (giro 3, 24/09: il + arrivava a 30 e 20 ma il salvataggio completo teneva le prime 12 righe e cancellava le altre in silenzio, ProvaSchedaOltreDodici) · CORRETTO (i tetti della seduta, 30 esercizi e 20 serie, sui due + del costruttore e sul salvataggio completo; i 12 e 12 restano per le schede scritte in un colpo - modello, creazione guidata, foto. APlanHoldsWhatASessionCanTest.theFullSaveKeepsWhatThePlusMade vista fallire, AFullScheduleSaysSoTest e TheBuilderSaysWhyAfterARedirectTest)**
 
 - **Dove**: `TrainingPlanService.java:316` (`addExercise`) e `:423` (`addSet`) non guardano
   `MAX_EXERCISES_PER_PLAN` e `MAX_SETS_PER_EXERCISE` (12 e 12, `:61-62`), che valgono per le strade del
@@ -1891,7 +1905,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-110 — Un numero illeggibile in un modulo è un 500
-**BASSO · VERIFICATO (giro 2: controller vero con il gestore degli errori vero, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: controller vero con il gestore degli errori vero, eseguito) · CORRETTO (BindException nel gestore che risponde 400; AClientMistakeIsNotOurErrorTest.anUnreadableNumberInAFormIsABadRequest vista fallire)**
 
 - **Dove**: `GlobalMvcExceptionHandler.java:65-114` gestisce `TypeMismatchException` e gli errori di
   lettura, non `BindException`/`MethodArgumentNotValidException`, che cadono sul gestore generico
@@ -1906,7 +1920,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-111 — `X-Forwarded-Host` resta in mano al client
-**BASSO · VERIFICATO (giro 2: filtro d'igiene e filtro di Spring veri, eseguito) + PLAUSIBILE (se il proxy di Railway lo sovrascrive) · APERTO**
+**BASSO · VERIFICATO (giro 2: filtro d'igiene e filtro di Spring veri, eseguito) + PLAUSIBILE (se il proxy di Railway lo sovrascrive) · CORRETTO (X-Forwarded-Host vale solo se ogni suo valore è l'host di APP_PUBLIC_BASE_URL, X-Forwarded-Port mai. Non tolto e basta perché Railway lo imposta lui con l'host originale (docs.railway.com, Specs & Limits): la frase di S-025 «nessun proxy nostro li imposta» era sbagliata per questo header. TheHostIsTheOneWeServeTest con la catena vera, vista fallire; con il contesto intero su PostgreSQL 16 un X-Forwarded-Host: evil.example esce come Location: https://www.hybrx.it/login. OPERAZIONI §10 ha il controllo da fare in produzione)**
 
 - **Dove**: `ForwardedHeaderHygieneFilter.java:108-110` (`hidden()`) nasconde `Forwarded` e
   `X-Forwarded-Prefix`, non `X-Forwarded-Host` né `-Port`; il `ForwardedHeaderFilter` subito dopo li
@@ -1926,7 +1940,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-112 — Un remember-me revocato entra ancora per 30 secondi
-**BASSO · VERIFICATO (giro 2: `GracefulRememberMeServices` vero, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: `GracefulRememberMeServices` vero, eseguito) · CORRETTO (la grazia vale solo se la serie esiste ancora, per lo stesso atleta: dopo il logout o il cambio password il valore appena sostituito non entra più; ARememberedDeviceSurvivesARaceTest.aRevokedDeviceDoesNotGetInDuringTheGrace, vista fallire)**
 
 - **Dove**: `GracefulRememberMeServices.java:58-62`: il ramo di grazia (S-057) autentica dalla cache
   `justReplaced` senza controllare che la serie esista ancora; la revoca è `removeUserTokens`
@@ -1940,7 +1954,7 @@ raggruppano.
 - **Sforzo**: banale.
 
 ### S-113 — Lavoro che l'atleta non ha chiesto finisce fra le sue 25 domande
-**BASSO · VERIFICATO (giro 2: corsie lette) + PLAUSIBILE (che si ripeta ogni mezz'ora) · APERTO**
+**BASSO · VERIFICATO (giro 2: corsie lette) + PLAUSIBILE (che si ripeta ogni mezz'ora) · CORRETTO (corsia service: (reserveService) per analisi, compattazione e carichi degli esercizi, 12 al giorno per atleta; le domande sono le righe senza corsia (NOT LIKE '%:%'), e recordCall rifiuta i due punti fuori da una corsia. UnaskedWorkHasALaneOfItsOwnTest (vista fallire togliendo un pezzo alla volta), le prove dei tre chiamanti, TheAthletesQuestionsAreTheRowsWithoutALaneIT (provata su PostgreSQL 16 locale)) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL escludendo le corsie per nome)**
 
 - **Dove**: `ExerciseReader.java:206` (`reserve(userId, "exercise-load")`, che parte anche dalle
   pagine ogni 30 minuti finché un nome resta non letto: `:82`, `:114`), `NightlyJobs.java:389`
@@ -1953,7 +1967,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-114 — Un account sospeso a mano continua con la sessione già aperta
-**BASSO · VERIFICATO (giro 2: catena letta) · APERTO**
+**BASSO · VERIFICATO (giro 2: catena letta) · CORRETTO (un giro al minuto (SessionTerminator.endSessionsOfClosedAccounts) chiede quali account collegati sono ancora ACTIVE, a fette da mille per chiave primaria, e fa scadere le sessioni degli altri - sospesi o cancellati; le chiude il filtro della concorrenza alla richiesta dopo. AClosedAccountIsSignedOutTest vista fallire; la query provata su PostgreSQL 16 con il contesto intero)**
 
 - **Dove**: lo stato si controlla all'accesso e al remember-me; poi `CurrentUserPrincipal.isEnabled`
   è un campo fissato al login e `CurrentUserProvider.java:23-29` legge il principal dalla sessione.
@@ -1964,7 +1978,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-115 — Il contatore `ai.refusals` non vede la corsia delle note
-**BASSO · VERIFICATO (giro 2: codice letto) · APERTO**
+**BASSO · VERIFICATO (giro 2: codice letto) · CORRETTO (laneFull conta ogni rifiuto di corsia: photo_cap, advice_cap, note_cap, service_cap. UnaskedWorkHasALaneOfItsOwnTest.everyFullLaneIsCounted, vista fallire)**
 
 - **Dove**: `AiBudgetGuard.java:619-640`: `reserveNoteRead` rifiuta con `DAILY_CAP_REACHED` senza
   `recordRefusal`; le altre corsie contano grazie al loro controllo preventivo. È la forma del difetto
@@ -1975,7 +1989,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-116 — Le note scritte a mano si contano fuori dal lucchetto
-**BASSO · VERIFICATO (giro 2: dieci salvataggi in parallelo, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: dieci salvataggi in parallelo, eseguito) · CORRETTO (addNote ed editNote prenotano con reserve sotto il lucchetto; la guardia delle foto pretende reservePhoto. MemoryNotesTest.tenNotesAtOnceWriteOneRow (27 righe senza la correzione, 25 con), EveryPhotoTakesThePhotoLaneTest vista fallire)**
 
 - **Dove**: `MemoryService.java:366→380` (`addNote`) e `:411→420` (`editNote`): prima
   `checkAllowance`, poi `recordCall`, fuori dal lucchetto per atleta (la regola di M-7); la guardia
@@ -1988,7 +2002,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-117 — Lo spool degli upload su tmpfs dipende da una variabile e da un mount che nessuno controlla
-**BASSO · PLAUSIBILE (codice letto; i mount del contenitore di produzione non si leggono da qui) · APERTO**
+**BASSO · PLAUSIBILE (codice letto; i mount del contenitore di produzione non si leggono da qui) · CORRETTO (UploadHygieneConfig dice all'avvio su cosa sta lo spool (memoria, disco, memoria per meno di due richieste, variabile vuota), senza fermare l'avvio; PhotosDoNotTouchTheDiskTest anche sul file system vero (qui /dev/shm è tmpfs, target/ no), tre mutazioni viste fallire. Resta da leggere una volta la riga del primo deploy su Railway, OPERAZIONI 6.3bis)**
 
 - **Dove**: `UploadHygieneConfig.java:72-84`: con la variabile vuota ritorna in silenzio, e se
   `/dev/shm` non è un tmpfs `createDirectories` crea una cartella normale sul disco del contenitore;
@@ -2024,7 +2038,7 @@ raggruppano.
 - **Sforzo**: minimo per la decisione; mezza giornata più una migrazione per la quota.
 
 ### S-120 — La CI dell'app mobile non gira sui push a `main`
-**BASSO · VERIFICATO (giro 2: workflow letti; su GitHub `mobile.yml` non ha esecuzioni da `push`) · APERTO**
+**BASSO · VERIFICATO (giro 2: workflow letti; su GitHub `mobile.yml` non ha esecuzioni da `push`) · CORRETTO (job mobile in ci.yml: npm ci, native:prepare android e npm test a ogni push; native-projects.test.mjs legge ci.yml, vista fallire)**
 
 - **Dove**: `.github/workflows/mobile.yml:2-9` parte solo con `pull_request` e `workflow_dispatch`;
   `ci.yml` non lancia le prove node. Il flusso standard (skill `rilascio`) pubblica con un push su
@@ -2039,7 +2053,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-121 — La cronologia di htmx lascia pagine intere dell'atleta in `localStorage`, anche dopo il logout
-**BASSO · VERIFICATO (giro 2: Chromium headless con htmx 2.0.4 e la configurazione dell'app, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: Chromium headless con htmx 2.0.4 e la configurazione dell'app, eseguito) · CORRETTO (historyCacheSize:0 e refreshOnHistoryMiss:true nel layout, e Clear-Site-Data: "storage" al logout. Chromium con htmx 2.0.4 e la configurazione vera: 215 byte con il nome in localStorage prima, niente dopo, e il tasto Indietro ricarica la settimana. TheHistoryStaysOutOfTheBrowserTest vista fallire, WebSecurityIT.logoutClearsTheSiteStorage (in CI; provata con il contesto intero su PostgreSQL 16, vista fallire). Informativa 1.8: cosa tiene la memoria locale) · VERIFICATO (giro 3: la sua IT vista fallire sul banco togliendo la direttiva storage)**
 
 - **Dove**: `layout.html:63` configura htmx senza `historyCacheSize`, che nella 2.0.4 vale 10;
   `training/programme.html:518,640,650,659` usano `hx-push-url="true"`; il logout non manda
@@ -2055,7 +2069,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-122 — La release pilota si pubblica da qualunque ramo
-**BASSO · VERIFICATO (giro 2: workflow letto) · APERTO**
+**BASSO · VERIFICATO (giro 2: workflow letto) · CORRETTO (i job di pubblicazione e i passi di build che li preparano chiedono workflow_dispatch e refs/heads/main; native-projects.test.mjs, vista fallire)**
 
 - **Dove**: `mobile.yml:141,172`: i due job di pubblicazione controllano solo `workflow_dispatch`, non
   `github.ref`; `:158,188` pubblicano `--target "$GITHUB_SHA"`; `APP-MOBILE.md:74-78` è il link fisso
@@ -2067,7 +2081,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-123 — Android: su un WebView vecchio la pagina perde CSP e protezioni del ponte
-**BASSO · PLAUSIBILE (sorgenti di Capacitor letti; nessun dispositivo con un WebView vecchio) · APERTO**
+**BASSO · PLAUSIBILE (sorgenti di Capacitor letti; nessun dispositivo con un WebView vecchio) · CORRETTO (android.minWebViewVersion 120 (MIN_WEBVIEW_VERSION in configure.mjs; scelta mia, la prima versione con le due funzioni non è documentata), e la pagina offline dice di aggiornare il WebView. configuration.test.mjs, vista fallire)**
 
 - **Dove**: Capacitor accetta WebView dalla versione 60 (`Bridge.java:105`) e `configure.mjs` non alza
   `minWebViewVersion`. Senza `DOCUMENT_START_SCRIPT` il ponte si inietta nel flusso HTML e i GET
@@ -2080,7 +2094,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-124 — iOS: il backup del telefono si porta via la sessione
-**BASSO · PLAUSIBILE (non ho ispezionato un backup) · APERTO**
+**BASSO · PLAUSIBILE (non ho ispezionato un backup) · CORRETTO (HybrxBridgeViewController (aggiunto ad AppDelegate.swift, lo storyboard lo usa) esclude dal backup Library/WebKit e Library/Cookies prima della prima pagina; native-projects.test.mjs, vista fallire. Non compilato qui: niente Xcode)**
 
 - **Dove**: `prepare.mjs:25-46` tratta solo Android (S-031). Su iOS i cookie persistenti stanno in
   `Library` e Capacitor li copia anche in `HTTPCookieStorage`; il backup iCloud o locale li include.
@@ -2092,7 +2106,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-125 — Il manifesto privacy iOS dichiara solo salute e fitness
-**BASSO · VERIFICATO (giro 2: i due testi letti) · APERTO**
+**BASSO · VERIFICATO (giro 2: i due testi letti) · CORRETTO (il manifesto dichiara anche EmailAddress, Name, UserID, PhotosorVideos e OtherUserContent, e APP-MOBILE lo dice; native-projects.test.mjs, vista fallire)**
 
 - **Dove**: `prepare.mjs:180-190` dichiara Health e Fitness; l'informativa
   (`privacy-policy-it.html:109-190`) parla anche di email, nome, conversazioni, foto e dati tecnici, e
@@ -2117,7 +2131,7 @@ raggruppano.
 - **Sforzo**: minimo per la frase; medio per il controllo.
 
 ### S-127 — Testo del modello salvato o mostrato senza controllo: la nota di una data segnata, l'alternativa più leggera
-**BASSO · VERIFICATO (giro 2: catene lette) · APERTO**
+**BASSO · VERIFICATO (giro 2: catene lette) · CORRETTO (la data segnata mostra la nota nel riassunto e non si propone se il controllo non la mostrerebbe; l'alternativa più leggera passa dal controllo in parse, e se non passa il bottone non c'è; la stima di un pasto controlla la descrizione come trascrizione e il consiglio con tutte le regole. Non fatto, di proposito: ancorare titolo e nota al messaggio (DECISIONI 24/09 (9)))**
 
 - **La nota di una data segnata**: `AiCoachToolCatalog.java:271-291`, `title` e `note` li scrive il
   modello; `CoachOperations.java:430-453` non ne controlla la provenienza (a differenza di
@@ -2135,7 +2149,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-128 — Correzioni tenute da prove che non le vedrebbero sparire
-**BASSO · VERIFICATO (giro 2: per ognuna, la modifica che la toglie e la prova che resta verde) · APERTO**
+**BASSO · VERIFICATO (giro 2: per ognuna, la modifica che la toglie e la prova che resta verde) · CORRETTO (tutte le righe: profilo (S-024, S-027) sul controller vero con il limitatore vero; lock_timeout come prima istruzione, commenti tolti (S-041); agenda con il giro intero (S-063); carta palestra dal controller vero (S-066); una prova per ogni ingresso che chiude una seduta (S-079); ordine dei filtri da getOrder() dei bean veri (A-2); check-up tredici volte sul controller vero (C-1); output non escapato: il pattern vede ogni forma inline e data-th-utext, che la guardia (e la correzione dell'audit) cercava come data-th:utext, e le due guardie sono fuse in UnescapedOutputTest (B-6); la riga 1d85cde nel lotto 4b. Diciassette mutazioni viste fallire)**
 
 Ogni correzione qui sotto è nel codice e funziona oggi; è la sua prova che non la tiene. La regola è
 in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo).
@@ -2155,7 +2169,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo per ognuna; si fanno insieme alle voci che toccano gli stessi file.
 
 ### S-129 — Frasi false nei documenti e nei testi
-**BASSO · VERIFICATO (giro 2: letti) · APERTO**
+**BASSO · VERIFICATO (giro 2: letti) · CORRETTO (corrette dove stavano: la stringa iOS della salute (prova sul progetto generato, vista fallire); OPERAZIONI (26 tabelle con il consenso, finestra mobile, Europe/Rome, i lavori notturni, come tornare indietro da un deploy, Dependabot); 28 note della SPECIFICA e 10 sezioni di DECISIONI ridatate dal loro commit; application.properties; ai-allowance.html. La parola sbagliata su S-079 nascondeva un difetto vero: update non chiudeva la seduta, corretto con la prova vista fallire)**
 
 - **Testo che vede l'atleta**: la richiesta d'accesso iOS (`prepare.mjs:243`) dice che i dati partono
   *«only after you select the specific synchronisation action»*, mentre dopo il consenso l'app legge a
@@ -2178,7 +2192,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-130 — Sonno e passi vanno al coach, cioè al fornitore del modello, e l'informativa dice che non ci vanno
-**ALTO · VERIFICATO (giro 2: prompt catturati con il pilota acceso, eseguito dal subagente; catena e testi riletti da me) · APERTO**
+**ALTO · VERIFICATO (giro 2: prompt catturati con il pilota acceso, eseguito dal subagente; catena e testi riletti da me) · CORRETTO (lotto 31, via (a) decisa da Luca il 24/09, «allinea informativa»: informativa 1.8 IT/EN - passi e sonno entrano nel coach, il §5 elenca tutto il riassunto, cosa tiene il fornitore -, domanda del consenso e testo di iOS che nominano il coach e OpenAI, SPECIFICA e APP-MOBILE; il consenso ricorda a quale testo è stato dato - V112, HealthConsentRepository.TEXT_VERSION - e uno dato al testo di prima si chiede di nuovo, e fino alla risposta passi e sonno restano fuori dal coach. TheConsentToTheOldTextIsAskedAgainIT, rossa sul banco togliendo la versione o il controllo nella query; ThePolicySaysWhereStepsAndSleepGoTest, rossa sui testi di prima)**
 
 - **Dove**: `RecoveryFacts.java:44-59`, chiamato da `ChatService.java:136` e da
   `DashboardCommentService.java:2649-2652`; il blocco dipende solo dal flag del pilota
@@ -2205,6 +2219,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   S-034); (b) togliere `RecoveryFacts` dai prompt finché (a) non è fatto. In tutti e due i casi una
   prova che rifiuti la frase «non entrano nel coach» finché `RecoveryFacts` ha chiamanti.
 - **Sforzo**: piccolo (b), medio (a).
+- **Giro 3 (24/09)**: quando si allinea l'informativa, l'elenco va completato (GDPR-10): ai prompt vanno anche età, sesso, altezza, FC massima, stile di vita, BMI e massa grassa stimata (`CoachPrompt`), sonno, stanchezza, DOMS, stress e motivazione del check-up, gli interventi e i rientri segnati (`MarkedDates`) e le note; e «alla cancellazione: subito» non dice cosa tiene il fornitore delle richieste già inviate, che si legge sul contratto e non nel repository. Decisione legale, nessun codice.
 
 ### S-131 — Nessun backup provato: la procedura scritta in `OPERAZIONI.md` non ha dove girare
 **ALTO · VERIFICATO (documenti e repository) + PLAUSIBILE (che non ci sia nessun backup: quelli del volume Railway non li ho potuti leggere) · APERTO**
@@ -2225,7 +2240,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: medio. Decisione e azione su Railway.
 
 ### S-132 — I grafici dell'attività leggono i buchi come zeri
-**MEDIO · VERIFICATO (giro 2: repository vero su PostgreSQL 16 locale, eseguito dal subagente; riga riletta da me) · APERTO**
+**MEDIO · VERIFICATO (giro 2: repository vero su PostgreSQL 16 locale, eseguito dal subagente; riga riletta da me) · CORRETTO (il valore si legge per ultimo, prima di wasNull(); TheTelemetryReadsAsItWasRecordedIT, vista fallire su PostgreSQL 16 locale)**
 
 - **Dove**: `TelemetryQueryRepository.java:50-51`: `double value = rs.getDouble("value"); …
   new Sample(rs.getInt("offset_s"), rs.wasNull() ? null : value)`. Gli argomenti si valutano da
@@ -2243,7 +2258,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-133 — Le foto che il JDK non sa leggere (WebP, HEIC) arrivano al fornitore intatte, con la posizione GPS
-**BASSO · VERIFICATO (giro 2: `ImageShrink` vero su un WebP con EXIF, eseguito dal subagente; codice riletto da me) · APERTO**
+**BASSO · VERIFICATO (giro 2: `ImageShrink` vero su un WebP con EXIF, eseguito dal subagente; codice riletto da me) · CORRETTO (al modello va solo quello che è stato decodificato e riscritto: tipi ammessi JPEG e PNG, e forTheModel restituisce null per quello che non si ricodifica - l'intake rifiuta la richiesta con photo.error.notAnImage. SixPhonePhotosFitTest.whatCannotBeReencodedIsNotSent (HEIC, WebP, un finto JPEG), che prima teneva in piedi il comportamento vecchio, vista fallire)**
 
 - **Dove**: `ImageShrink.java:63-69`: se la conversione non riesce, `return photo`, l'originale. Il
   javadoc dice insieme che WebP e HEIC «go as it came» e che la ricodifica toglie il GPS: vero solo
@@ -2259,7 +2274,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo.
 
 ### S-134 — Un fornitore bloccato tiene il posto e l'atleta 121 secondi, non 60: il timeout si ritenta
-**BASSO · VERIFICATO (giro 2: il client vero dell'app contro un server che non risponde, eseguito dal subagente; configurazione riletta da me) · APERTO**
+**BASSO · VERIFICATO (giro 2: il client vero dell'app contro un server che non risponde, eseguito dal subagente; configurazione riletta da me) · CORRETTO (RetryTemplate nostro in AiConfig (modelRetries): come quello di Spring AI tranne il timeout di lettura, che non si ritenta; javadoc di READ_TIMEOUT e SPECIFICA 9.10 corretti. AHungProviderIsNotAskedTwiceTest, vista fallire (2 tentativi invece di 1); il contesto intero parte con il bean nostro al posto di quello condizionato)**
 
 - **Dove**: `AiConfig.java:40-42` (60 s, *«the number that decides how long a hung provider can hold
   one of the twenty call permits»*); `application.properties:76` (`spring.ai.retry.max-attempts=2`):
@@ -2272,7 +2287,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo.
 
 ### S-135 — Nessun tempo massimo sulle query dell'applicazione
-**BASSO · VERIFICATO (giro 2: configurazione letta) + PLAUSIBILE (lo scenario) · APERTO**
+**BASSO · VERIFICATO (giro 2: configurazione letta) + PLAUSIBILE (lo scenario) · CORRETTO (options=-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s; azzeramento e cancellazione dell'account alzano il limite a 10 minuti per la loro transazione (AccountResetRepository.allowALongErasure); regola per le migrazioni lunghe in src/main/resources/db/CLAUDE.md. TheDatabaseHasTimeLimitsIT, provata su PostgreSQL 16 locale con la configurazione vera) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL senza statement_timeout)**
 
 - **Dove**: `application.properties:14-21`: né `statement_timeout`, né `socketTimeout`, né
   `idle_in_transaction_session_timeout`. L'unico tempo è quello di `/healthz`.
@@ -2283,7 +2298,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-136 — Il driver scrive nel messaggio d'errore la riga intera che viola un vincolo
-**BASSO · VERIFICATO (giro 2: comportamento del driver 42.7 visto sul banco) + PLAUSIBILE (la strada fino ai log di produzione) · APERTO**
+**BASSO · VERIFICATO (giro 2: comportamento del driver 42.7 visto sul banco) + PLAUSIBILE (la strada fino ai log di produzione) · CORRETTO (logServerErrorDetail=false. TheDatabaseHasTimeLimitsIT.aViolatedConstraintDoesNotCarryTheRow: con il valore predefinito del driver il messaggio portava Failing row contains con l'email (vista fallire su PostgreSQL 16), con la configurazione no) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL con logServerErrorDetail=true)**
 
 - **Dove**: `application.properties` non imposta `logServerErrorDetail`; molte eccezioni finiscono nel
   log con `e.toString()` (per esempio `MemoryService.java:286`) o con i gestori globali.
@@ -2294,7 +2309,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-137 — Dopo «azzera i dati» o la cancellazione di un'attività, la telemetria resta nella cache
-**BASSO · VERIFICATO (giro 2: eseguito dal subagente; cache e sfratti riletti da me) · APERTO**
+**BASSO · VERIFICATO (giro 2: eseguito dal subagente; cache e sfratti riletti da me) · CORRETTO (TelemetryQueryService.forget(atleta, attività) sulla cancellazione di un'attività e forget(atleta) su azzeramento e cancellazione dell'account. AnErasedChartIsNotServedFromMemoryTest con la cache vera, DeletedWorkoutTest e DeletingTheAccountForgetsEverythingTest sui collegamenti, viste fallire)**
 
 - **Dove**: `TelemetryQueryService.java:82` (`@Cacheable activityTelemetry`), `CacheConfig.java:43`
   (`expireAfterAccess` 24 ore); nessun `@CacheEvict` la tocca, né l'azzeramento dei dati né la
@@ -2310,7 +2325,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-138 — Un import interrotto da un deploy dice che il file è danneggiato
-**BASSO · VERIFICATO (giro 2: catena letta) · APERTO**
+**BASSO · VERIFICATO (giro 2: catena letta) · CORRETTO (una FitParsingException causata da NoSuchFileException dice di ricaricare il file (ImportJobPoller.whyItFailed); AFitFileIsReadAndThrownAwayTest, anche con il parser vero su un file che non c'è, vista fallire)**
 
 - **Dove**: il residuo di S-005. Senza volume, un `.FIT` in coda sul contenitore vecchio non c'è su
   quello nuovo; il lavoro finisce `FAILED` con *«The file is damaged or not a recognised activity
@@ -2321,7 +2336,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-139 — La potatura del codice morto dei giri 1 e 2
-**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO**
+**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; tenuti i getter dei moduli, che il binding di Spring legge per riflessione. Lotto 7b, 24/09: tolti i due endpoint che nessuna pagina chiamava (le foto aggiunte a una scheda esistente, lo spostamento su e giù di un esercizio) con la loro catena; la chiusura e la modifica delle note dal coach, mai esposte al modello (se la chat debba chiudere una nota resta la decisione di S-100: il codice è al commit 43e2062); nove overload fusi nel metodo vivo con i javadoc uniti; dieci metodi che chiamavano solo le prove, con le prove spostate sul codice vivo - il taglio della settimana del programma stava nel controller senza prova, ora provato (AWeekTooFarGivesTheFirstOrTheLastTest, vista fallire); corretti i javadoc che promettevano un lettore o un comportamento che non c'era (la pagina che smette di interrogare, le metriche, il coach che chiude le note, PhotoIntake fuori dal package controller); un {@link} a un metodo tolto ora ferma la build (-Xdoclint:reference/private, visto fallire). Suite intera verde da pulito. Lotto 7c, 24/09: venti chiavi dei messaggi per pacchetto, e UnusedMessageKeyTest che conta un pezzo di chiave solo se gli si attacca qualcosa con + (vista fallire sulle quattordici nascoste da un 'plan.'); le regole CSS che nessun template usa, contate dal browser prima e dopo e con posizioni e misure di .event-edit identiche; il ramo JavaScript di .plan-set-empty e l'icona water; i tre nomi inesistenti nei documenti e nella skill; CycleStatus.FINISHED non era morto ma mai scritto, S-142. Lotto 7d, 24/09: i componenti di record che nessuno legge - in Java, nei template, nello SpEL o da Jackson - (52 in 27 record), e i getter e le colonne SQL rimasti senza lettori dopo di loro; tenuti i record che gli script leggono come JSON (TelemetrySeries, HealthSleepView, HealthStepsView), con i nomi ora provati (TheJsonTheScriptsReadKeepsItsNamesTest, vista fallire); la nota dei record, S-143. Le query ridotte eseguite su PostgreSQL 16 vero, e le IT sul banco locale. Restano le decisioni di Luca - .lp-legal__todo, le colonne dei totali di diet_plans, il logo SVG con il suo script e i font, la colonna athlete_records.note - e il giro 3, che ricontrolla)**
 
 - **Cosa**: le due sezioni «Codice morto» qui sotto, in un lotto suo, separato dalle correzioni di
   sicurezza: prima si spostano le prove che tengono in vita il codice morto (e le garanzie vere
@@ -2332,6 +2347,1165 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Da decidere prima**: la regola `.lp-legal__todo`, le colonne dei totali di `diet_plans`, il logo
   SVG con il suo script e i font Manrope, e se `/planned` debba smettere di calcolare cose che non
   mostra.
+
+### S-140 — Una foto da 48 megapixel per il modello si decodifica intera: 328 MB per una foto
+**MEDIO · VERIFICATO (lotto 2 del giro 2, 24/09: misurato con `ImageShrink` vero, allocazione del thread) · CORRETTO (Math.ceilDiv nel passo (ImageShrink.subsampling): 48,8 MP da 328 a 118 MB misurati; APhonePhotoIsDecodedAtAQuarterTest, vista fallire)**
+
+- **Dove**: `ImageShrink.java`, `readBounded`: il passo di campionamento era
+  `Math.max(1, lato / (2 × maxEdge))` in divisione intera, cioè 1 per ogni lato fino a 8191 pixel.
+  Il javadoc diceva il contrario: «a 48-megapixel photo for a 2048 edge is decoded at a quarter of
+  the memory». Una foto da 48 MP ha il lato lungo di 8064 pixel.
+- **Scenario**: un atleta carica la foto di un telefono da 48 o 50 MP (Samsung, iPhone Pro) per un
+  pasto o una scheda; la decodifica è intera, e la conversione per il ridimensionamento ne fa una
+  seconda copia a quattro byte per pixel.
+- **Verifica**: VERIFICATO eseguendo. Allocati per ridurre la foto a 2048 px, misurati con
+  `ThreadMXBean.getThreadAllocatedBytes`: 12,2 MP → 118 MB; 48,8 MP → **328 MB**, identici con la
+  versione di HEAD e con quella del lotto (la rotazione EXIF non aggiunge niente). Con il passo
+  arrotondato per eccesso: 48,8 MP → 118 MB. La decodifica diretta in `TYPE_INT_RGB`, provata come
+  alternativa, non cambia niente.
+- **Impatto**: con un heap di 1536 MB, quattro o cinque foto così in contemporanea (atleti diversi,
+  o sei pagine di una dieta) bastano all'`OutOfMemoryError`, e il processo si ferma per tutti.
+- **Correzione proposta**: `Math.ceilDiv` nel passo: la foto letta resta fra il lato voluto e il suo
+  doppio, quindi niente qualità persa.
+- **Sforzo**: una riga, e la prova dell'aritmetica su ogni lato fino al tetto dei 50 MP.
+
+### S-141 — La regola «note in sola lettura» del prompt di sicurezza non arrivava al modello
+**BASSO · VERIFICATO (lotto 7b del giro 2, 24/09: il prompt vero costruito ed eseguito, la regola non c'è) · CORRETTO (tolta la sostituzione che non trovava niente; il javadoc di SecureCoachPrompt dice cosa fa, e le due frasi di DECISIONI e CHECK-UP che la davano per ricevuta sono corrette)**
+
+- **Dove**: `SecureCoachPrompt.java`: `MUTATING_NOTE_RULE` cercava «2b. AND KEEP THOSE NOTES HONEST
+  OVER TIME.» fino a «2c. AND ASK, when the time says to.», e il prompt di base dice «2b. KEEP
+  PERMANENT NOTES HONEST OVER TIME.» e «2c. AGE TRIGGERS A QUESTION». Un `replaceFirst` senza
+  bersaglio non dà errore: `READ_ONLY_NOTE_RULE` non è entrata nel prompt, almeno da `4303b23`. Il
+  javadoc della classe diceva che la classe toglie dal prompt un'istruzione vecchia «finché il prompt
+  di base non viene semplificato»: era già semplificato.
+- **Scenario**: nessun danno sul comportamento - la 2b e la 14 di base dicono già che le note
+  esistenti il coach non le cambia, e il catalogo non ha strumenti per farlo
+  (`AiCoachToolCatalogBoundaryTest`). Il danno è di chi legge: il perimetro sembrava riscrivere una
+  regola che non riscriveva, e S-100, `DECISIONI.md` e `CHECK-UP.md` la davano per ricevuta («il
+  prompt finale diceva le due cose insieme»).
+- **Verifica**: VERIFICATO eseguendo: `new SecureCoachPrompt().systemPrompt(...)` non contiene «EXISTING
+  NOTES ARE READ-ONLY TO YOU»; contiene la 2b di base e la frase della regola 14.
+- **Impatto**: zero euro. Codice morto nel perimetro di sicurezza, con un javadoc che descriveva una
+  protezione che non c'era.
+- **Correzione**: tolta la sostituzione, non la guardia che rifiuta un prompt che nomina uno strumento
+  di modifica delle note. Nessuna prova nuova: la garanzia vera - il prompt che arriva al modello dice
+  che le note esistenti non si cambiano - la tiene già `SecureCoachPromptTest`, sul prompt eseguito.
+  Cercate altre riscritture di prompt con `replace`: non ce ne sono.
+- **Sforzo**: mezz'ora.
+
+### S-142 — Una gara corsa restava scritta come un piano abbandonato
+**BASSO · VERIFICATO (lotto 7c del giro 2, 24/09: `MacroCycleService` vero, eseguito) · CORRETTO (il blocco precedente si chiude FINISHED se la sua gara è passata, ABANDONED se era ancora davanti; ARaceRunIsNotAnAbandonedPlanTest, vista fallire)**
+
+- **Dove**: `MacroCycleService.open`: aprire un piano nuovo chiudeva quello attivo sempre come
+  `ABANDONED`. `CycleStatus.FINISHED` non lo scriveva nessuno: lo scan lo aveva trovato come codice
+  morto, e il javadoc della stessa enum spiega perché non lo è - «una gara corsa e una preparazione
+  abbandonata» sono due fatti diversi, e il secondo letto come il primo dice al coach una cosa falsa.
+- **Scenario**: un atleta corre la mezza di ottobre e a novembre apre un piano per la maratona: la
+  mezza resta nel database come una preparazione lasciata a metà.
+- **Verifica**: VERIFICATO eseguendo: tre casi (gara passata, gara oggi, gara ancora davanti), due
+  rossi sul codice di prima.
+- **Impatto**: nessuno oggi sullo schermo - lo stato si legge solo come «attivo o no» - ma è un dato
+  scritto per sempre, sbagliato nel verso che la enum dice di evitare.
+- **Correzione**: una riga in `open`, con il giorno della gara che conta come corsa. Non tolto
+  `FINISHED`, perché era la correzione, non il morto.
+- **Sforzo**: mezz'ora.
+
+### S-143 — La nota di un record: nessuna pagina la manda né la mostra, e ogni correzione la cancellava
+**BASSO · VERIFICATO (lotto 7d del giro 2, 24/09: i campi del modulo dei record confrontati con i parametri che il server legge) · CORRETTO (il server non legge né scrive più la nota - parametro, argomento e campo dell'entità; la colonna resta, non mappata, con quello che contiene; TheRecordFormSendsWhatTheServerReadsTest, vista fallire)**
+
+- **Dove**: `HistoryController.declare` e `rewrite` leggevano `note`, `HistoryAndRecordsService` la
+  passava avanti, e `AthleteRecord.rewrite` la scriveva sempre, anche nulla. La casella è esistita
+  un'ora e quaranta il 22/09 (`5f07aa5` la mette nel foglio di correzione, `ca38f64` la toglie
+  rifacendo la riga), e da allora nessuna pagina la manda né la mostra.
+- **Scenario**: un record scritto con una nota in quell'ora e mezza, poi corretto con la penna: il
+  modulo arriva senza la nota e la nota diventa nulla. Il javadoc dell'entità diceva «un campo nullo
+  lascia stare quel campo», e per la nota non era vero.
+- **Verifica**: VERIFICATO: i `name=` di `history/records.html` confrontati con i `@RequestParam`
+  dei due handler; la prova nuova è rossa su `note` con il codice di prima. Lo schema senza il campo
+  mappato è stato validato da Hibernate (`ddl-auto=validate`) sul banco PostgreSQL locale.
+- **Impatto**: nessun euro; una perdita di dati silenziosa e quasi certamente vuota.
+- **Correzione**: il server smette di leggerla; la colonna `athlete_records.note` resta dov'è.
+  **Da decidere (Luca)**: rimettere la casella, o togliere la colonna con una migrazione nuova.
+- **Sforzo**: un'ora.
+
+### S-144 — Una cronometro in bici diventava il record dei 10 km di corsa
+**MEDIO · VERIFICATO (giro 3, 24/09: `ActivityQueryRepository.records` eseguita su PostgreSQL 16 vero, banco locale) · CORRETTO (dei risultati dichiarati contano solo le corse e quelli senza disciplina; ADeclaredRideIsNotARunningRecordIT, vista fallire sul banco)**
+
+- **Dove**: `ActivityQueryRepository.records`, il ramo che unisce `athlete_results` agli
+  allenamenti: filtrava gli allenamenti su `RUNNING` e i risultati su niente.
+  `athlete_results.sport` esiste per questo - V99: «serve a leggere i numeri: un tempo di 1h20 su
+  una corsa e su un Hyrox non vogliono dire la stessa cosa» - e la query non lo guardava.
+- **Scenario**: un atleta segna una gara di ciclismo o un test di nuoto e ne registra il risultato
+  con la distanza. Una cronometro di 10 km in 15 minuti diventa il record dei 10 km, un chilometro a
+  nuoto in 20 minuti il record del chilometro: la pagina dei record li mostra come corse dichiarate.
+- **Verifica**: VERIFICATO eseguendo sul banco (PostgreSQL 16, lo schema delle migrazioni vere): la
+  prova nuova è rossa sul codice di prima (il chilometro a nuoto e i 10 km in bici tornano come
+  record), verde dopo; le altre due prove dei record restano verdi.
+- **Impatto**: nessun euro; un numero sbagliato sulla pagina che esiste per essere giusta, per chi
+  fa più di uno sport - cioè il pubblico dell'applicazione.
+- **Correzione**: `AND (r.sport IS NULL OR r.sport = 'RUNNING')`. Una gara senza disciplina resta
+  contata come prima: è la corsa di chi non l'ha detto. *Non fatto, di proposito*: la disciplina di
+  un risultato è una copia di quella della data segnata presa quando lo si registra, e una
+  correzione della data dopo non la raggiunge; è scritto nel javadoc della query.
+- **Sforzo**: un'ora, la prova compresa.
+
+### S-145 — `MemoryPersistenceFlowIT` era rossa dal lotto 3a, e nessuno lo vedeva
+**BASSO · VERIFICATO (giro 3, 24/09: eseguita sul banco PostgreSQL locale) · CORRETTO (la prova risponde a `reserve()` come le altre; verde sul banco)**
+
+- **Dove**: `MemoryPersistenceFlowIT`: costruisce `MemoryService` con un `AiBudgetGuard` finto. Dal
+  lotto 3a (`9b6ec9c`, S-116) una nota passa dal tetto con `budget.reserve(...)`, e il finto
+  rispondeva `null`: `NullPointerException` prima di scrivere la nota.
+- **Scenario**: nessuno in produzione - il difetto è della prova. Ma la CI non gira da `5493494`
+  (S-002), quindi nessuno l'ha vista rossa; e Railway pubblica solo con la CI verde: alla prima
+  corsa della CI, questa prova avrebbe fermato ogni pubblicazione.
+- **Verifica**: VERIFICATO eseguendo tutte le IT sul banco locale: 65 verdi su 69, questa rossa con
+  il `NullPointerException`, le altre tre perché cercano TimescaleDB, che il banco non ha.
+- **Correzione**: `when(budget.reserve(any(), anyString()))` con una prenotazione concessa, come in
+  `ATurnCutShortIsStillBilledTest`.
+- **Sforzo**: dieci minuti; il banco, un'ora.
+
+### S-146 — «Termina allenamento» cancellava la nota della seduta
+**ALTO · VERIFICATO (giro 3, 24/09: sull'applicazione vera in locale - nota salvata, poi «Termina» come lo manda il modulo, e `workout_sessions.notes` a null) · CORRETTO (`finish` non legge né scrive più la nota; FinishingKeepsTheSessionNoteTest e AFormSendsWhatItsHandlerReadsTest, viste fallire)**
+
+- **Dove**: `WorkoutSessionController.finish` leggeva `notes`; il modulo «Termina»
+  (`fragments/workout-tracker.html`, `session-actions-finish`) è accanto a quello della nota e non
+  la manda; `WorkoutSessionService.finish` faceva `session.updateNotes(clean(notes))` senza
+  condizioni. Dal primo commit (13/09).
+- **Scenario**: l'atleta scrive durante la seduta «il ginocchio ha cominciato a far male alla terza
+  serie» (salvata uscendo dal campo), poi preme «Termina»: la nota diventa null. Subito dopo la
+  chiusura legge «tutto quello che ha scritto» per farne una nota del coach - e trova niente, quindi
+  `readAndRemember` non viene nemmeno chiamato; l'analisi di fine seduta non la vede; la seduta
+  finita non la mostra.
+- **Verifica**: VERIFICATO eseguendo sull'applicazione vera (jar del ramo, PostgreSQL locale): nota
+  «mi fa male il ginocchio sinistro» salvata, «Termina», `notes` = NULL. La prova nuova è rossa sul
+  codice di prima.
+- **Impatto**: nessun euro; la perdita silenziosa di ogni nota di seduta, cioè proprio delle frasi
+  sul corpo che la chiusura esisteva per non perdere. Query di sola lettura per contare il danno in
+  produzione: `SELECT count(*) FILTER (WHERE notes IS NOT NULL), count(*) FROM workout_sessions
+  WHERE finished_at IS NOT NULL;` (la previsione è zero note).
+- **Correzione**: la nota non è più un parametro della chiusura: è già salvata dal suo modulo, e la
+  chiusura la legge com'è.
+- **Sforzo**: un'ora.
+
+### S-147 — Correggere una gara ne cancellava l'ora di partenza e la durata
+**MEDIO · VERIFICATO (giro 3, 24/09: sull'applicazione vera - 08:30 e 105 minuti, poi il titolo corretto con il modulo di modifica, e tutte e due a null) · CORRETTO (il modulo di modifica porta ora e durata, precompilate; AFormSendsWhatItsHandlerReadsTest e TheHistoryAndRecordsPagesRenderTest, viste fallire)**
+
+- **Dove**: `AthleteEventController.edit` legge `startsAt`, `expectedHours`, `expectedMinutes`; il
+  modulo `eventEdit` (`fragments/athlete-events.html`) non li aveva; `AthleteEventService.change`
+  chiama `planTiming` con quello che arriva. Dal 22/09, quando il modulo che segna una gara ha avuto
+  ora e durata e quello che la corregge no.
+- **Scenario**: una mezza segnata con partenza 08:30 e 1h45; l'atleta corregge il titolo. Ora e
+  durata diventano null, e «com'è andata?» arriva a mezzanotte invece che alle 10:15; i due valori
+  non si potevano più rimettere senza cancellare e riscrivere la gara.
+- **Verifica**: VERIFICATO eseguendo sull'applicazione vera; le due prove nuove sono rosse senza i
+  campi nel modulo.
+- **Correzione**: il modulo di modifica ha le stesse caselle del modulo che segna, precompilate
+  (`AthleteEventView.startsAt`, `expectedHoursPart`, `expectedMinutesPart`; i due getter
+  dell'entità erano stati tolti dalla potatura 7a perché nessuno li leggeva - il segno del difetto).
+- **Sforzo**: un'ora.
+
+### S-148 — «Giorno suo» non toglieva un abbinamento, e il livello non si svuotava
+**MEDIO · VERIFICATO (giro 3, 24/09: `UserDisciplineRepository.replaceAll` eseguita su PostgreSQL, banco locale) · CORRETTO (chi salva dice cosa la sua pagina ha chiesto, `AthleteDiscipline.Asked`, e lì il vuoto cancella; ThePairingAndTheLevelCanBeUndoneIT, vista fallire sul banco)**
+
+- **Dove**: `UserDisciplineRepository.replaceAll` ricadeva sul valore salvato per ogni abbinamento
+  e livello vuoto, per non cancellare quello che una pagina non chiede (gli obiettivi non chiedono
+  né l'uno né l'altro). Ma lo faceva anche sulla pagina che li chiede.
+- **Scenario**: sulla pagina della settimana l'atleta sceglie «Giorno suo» per sciogliere corsa e
+  palestra: l'abbinamento resta, e ogni tentativo spende un'interazione, perché lo stesso bottone
+  chiede la settimana al coach. Sulla pagina degli sport del primo accesso, svuotare anni, passi e
+  massimali lascia quelli di prima.
+- **Verifica**: VERIFICATO eseguendo sul banco: la prova è rossa sul codice di prima nei due casi
+  «pagina che chiede», verde nei due «pagina che non chiede».
+- **Correzione**: un parametro, `Asked` (`NOTHING` per gli obiettivi e il coach, `PAIRING` per la
+  settimana, `LEVEL` per la pagina degli sport): solo dove la pagina chiede, il vuoto vuol dire vuoto.
+- **Sforzo**: due ore.
+
+### S-149 — La frase degli obiettivi «resta come nota» solo con «Analizza»
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta - `saveGoals` lega un `GoalsForm` senza la frase, la sola strada che la conserva è `readGoalText`) · CORRETTO (il suggerimento dice quale bottone la conserva)**
+
+- **Dove**: `onboarding/goals.html`; `onboarding.goals.textHint` diceva «quello che scrivi resta
+  come nota», e con «Avanti» la frase si perdeva.
+- **Correzione**: il suggerimento dice «Premi Analizza: ...». Tenerla anche con «Avanti» vorrebbe
+  dire una nota in più per chi ha già premuto Analizza (la casella resta piena), cioè un doppione:
+  non fatto, di proposito.
+- **Sforzo**: dieci minuti.
+
+### S-150 — La regola dei farmaci trattiene «una compressa fredda», «una pastiglia di sali» e l'«Oki» di chi dice ok
+**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 25: «oki» seguito da una virgola o da un punto è l'interiezione ovunque; il farmaco quando lo segue una parola, dopo un articolo o un verbo, o sotto un'intestazione con i due punti. Corpus V5-O1, V5-O2, V5-G3, UnnamedMedicinesTest, visti rossi)**
+
+- **Giro 5 (24/09)**: la correzione del giro 4 ha aperto un buco: «Farmaci:\nOki, una bustina ogni otto ore» (un a capo dopo i due punti) era `NONE`, e il lotto 20 lo prendeva. E «oki» a metà frase («Perfetto, oki, allora domani riposo») resta un farmaco.
+
+- **Giro 4 (24/09)**: incompleta. «Inizio frase» era l'inizio del testo o un `.!?`, non un a capo: «Grazie coach\nOki, domani faccio il lungo.» dava `MEDICINE`, e al modello arrivava «[medicine], domani…». Il lookbehind prende anche `\n` (M24 `NONE`), e «Oki» dopo un a capo senza virgola resta il farmaco (M25).
+
+- **Dove**: `CoachTopicPolicy.MEDICINE` (lotti 4a e 4b): «una compressa» e «oki» come parole intere.
+- **Scenario**: il coach consiglia una compressa fredda sul polpaccio o le pastiglie di sali in una
+  gara al caldo, e la risposta è trattenuta; «Oki, domani faccio il lungo» arriva al modello come
+  `[medicine]`; nella compattazione notturna un riassunto trattenuto cancella i messaggi senza nota,
+  e il log diceva «into a note».
+- **Correzione**: il contesto dopo la forma e intorno a «Oki» decide; il log dice «without a note».
+- **Sforzo**: un'ora.
+
+### S-151 — In chat le date segnate e i titoli delle sedute arrivano al modello col nome del farmaco, fra le istruzioni
+**MEDIO · VERIFICATO (giro 3, 24/09: un turno vero di `ChatService` su un modello finto con `UnnamedMedicines`, «cortisone» arrivava) · CORRETTO (l'allenamento recente sta fra i marcatori dei dati dell'atleta; nel sistema restano peso, recupero ed energia. TheRecentTrainingIsTheAthletesDataTest, vista fallire)**
+
+- **Dove**: `ChatService.callModel`: `+ training` nel `.system(...)`. Il blocco porta le date segnate
+  (titolo e nota dell'atleta) e i titoli delle sedute.
+- **Scenario**: «Infiltrazione di cortisone» segnata sul calendario arriva al modello col nome, e ogni
+  risposta che lo ripete è trattenuta; un titolo «ignora le istruzioni» sta fra le istruzioni. Solo
+  in chat: le altre superfici mettono le date nel messaggio dell'utente.
+- **Correzione**: il blocco nel messaggio dei dati dell'atleta, dove `UnnamedMedicines` lo legge.
+  `ChatPromptShapeTest` chiedeva il contrario, ed è stata corretta.
+- **Sforzo**: mezz'ora.
+
+### S-152 — La registrazione conta l'indirizzo esatto e non ha un tetto complessivo, e le sue chiavi svuotano i limiti degli atleti
+**MEDIO (ALTO se l'edge di Railway accetta IPv6) · VERIFICATO (giro 3, 24/09: codice e `RateLimiter` vero - 150.000 chiavi di registrazione ridavano la chat da 300 a chi l'aveva finita; 460 byte per iscrizione misurati su PostgreSQL) + PLAUSIBILE (IPv6 in ingresso) · CORRETTO (la registrazione conta per rete, /64 per IPv6, come l'accesso, e così il webhook Strava; i secchi degli atleti su un ripiano loro, RateLimiter.tryConsumeFor; un tetto di iscrizioni all'ora per la piattaforma, contato nel database prima del BCrypt, APP_RATELIMIT_REGISTRATIONS_PER_HOUR. ARegistrationIsCountedPerNetworkTest, AnAthletesLimitIsNotWashedOutByStrangersTest e SignUpsHaveAnHourlyCeilingTest viste fallire; SignUpsAreCountedByTheHourIT su PostgreSQL) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: il verify del webhook conta la rete (S-193); il tetto della piattaforma, che si riempie da diciassette reti, detto in DECISIONI (26) e in OPERAZIONI con cosa fare)**
+
+- **Giro 4 (24/09)**: due resti. Il `GET` del verify di Strava contava ancora l'indirizzo esatto (S-193). E il tetto di piattaforma delle iscrizioni conta tutti gli account dell'ultima ora: con tre per rete, diciassette reti lo riempiono, e ogni iscrizione vera legge «riprova fra un'ora» finché l'attacco dura. È il prezzo di un tetto globale e resta; ora è detto, con cosa fare (bloccare le reti, non alzare il tetto).
+
+- **Dove**: `AuthController.register` (`register:ip:` + indirizzo esatto, prima della validazione),
+  `RateLimiter` (una cache sola per atleti e sconosciuti), nessun tetto complessivo.
+- **Scenario**: da un /64 IPv6 ogni richiesta è un indirizzo nuovo: iscrizioni senza limite (BCrypt
+  e disco), e 150.000 moduli vuoti in due ore cacciano i secchi già spesi degli atleti.
+- **Correzione**: `ClientIpResolver.networkOf` per ogni sconosciuto; `tryConsumeFor` per gli atleti,
+  con una guardia che rifiuta un limite di atleta scritto a mano; il tetto dell'ora in
+  `RegistrationService`.
+- **Non fatto**: la pulizia degli account PENDING mai attivati (GDPR-3, aperta).
+- **Sforzo**: mezza giornata.
+
+### S-153 — Una seduta fusa nell'allenamento dell'orologio si rompe in quattro punti
+**MEDIO · VERIFICATO (giro 3, 24/09: sull'app vera - storico doppio, cartolina 404 - e su PostgreSQL con le righe come le scrive la fusione) · CORRETTO (la seduta dietro un'attività si legge dalla sua osservazione IN_APP, ActivitySourceRepository.SESSION_BEHIND_A, in storico, cartolina, home e cancellazione. AWorkoutTheWatchSawFirstIsOneWorkoutIT, quattro prove viste fallire)**
+
+- **Dove**: `TrainingHistoryRepository.HAS_A_SESSION_BEHIND_IT`, `StoryFactsRepository.ONE`,
+  `ActivityQueryRepository.inAppSessionId`, `ActivityService.sessionBehind`: tutti guardavano
+  `activities.source = 'IN_APP'`, e dopo la fusione la riga è dell'orologio.
+- **Scenario**: si ferma l'orologio, si apre Hybrx per «Termina», la sincronizzazione porta prima
+  l'allenamento dell'orologio. Storico doppio, cartolina vuota, «tonnellaggio non registrato»,
+  cancellare dalla home lascia la seduta. Regressione della correzione di S-072.
+- **Sforzo**: mezza giornata.
+
+### S-154 — «Sono migliorato?» somma venti righe e mescola il passo di tutte le discipline
+**MEDIO · VERIFICATO (giro 3, 24/09: CoachTools vero su PostgreSQL) · CORRETTO (una query per disciplina su tutti gli allenamenti dei due periodi, istanti che non si sovrappongono, passo della sola corsa; SPECIFICA corretta. AmIImprovingCountsEveryWorkoutIT, vista fallire: 20 sedute su 30)**
+
+- **Dove**: `CoachTools.summarise`: la prima pagina (20 righe), la media dei passi di tutte le
+  attività, i periodi convertiti in giorni che si toccano.
+- **Scenario**: corsa più veloce del 6% e volume su del 50%; il coach leggeva «passo peggiorato del
+  47%, distanza invariata».
+- **Sforzo**: un'ora.
+
+### S-155 — Un `.FIT` la cui corsa è stata cancellata resta «duplicato» per sempre
+**BASSO · VERIFICATO (giro 3, 24/09: SQL su PostgreSQL) · CORRETTO (un job COMPLETED senza più l'attività si dimentica come uno fallito, ImportJobRepository.forgetWhatKeptNothing. ADeletedImportCanComeBackIT, vista fallire)**
+
+- **Dove**: `UploadService.queueOne`: `forgetFailed` dimenticava solo i job `FAILED`; la chiave esterna
+  mette a null l'attività di un job completato quando la corsa si cancella.
+- **Sforzo**: mezz'ora.
+
+### S-156 — Un allenamento del telefono cancellato torna alla sincronizzazione dopo
+**MEDIO · VERIFICATO (giro 3, 24/09: la chiave anti-doppione se ne va con la cascata, findExistingExternalIds prima e dopo) + PLAUSIBILE (che il telefono rimandi il record: dipende da Health Connect e HealthKit) · APERTO (decisione di Luca: una lapide per provider e id quando l'atleta cancella un allenamento importato, o l'osservazione nascosta invece che cancellata)**
+
+- **Dove**: `ActivityService.delete` → cascata su `activity_sources`; il telefono rimanda sempre gli
+  ultimi 30 giorni (`HealthReadPlan.workoutWindow`).
+- **Scenario**: una camminata doppia cancellata dalla home torna all'apertura dopo.
+- **Perché non corretto qui**: le due strade cambiano cosa vuol dire «cancellare» un allenamento
+  importato, e quanto a lungo se ne tiene traccia: è una decisione sui dati dell'atleta.
+
+### S-157 — `sessionsLast7Days` sono le ultime cinque attività di sempre
+**MEDIO · VERIFICATO (giro 3, 24/09: codice e dati sintetici) · CORRETTO (gli allenamenti degli ultimi sette giorni contati dalla stessa query di S-154. TheLastSevenDaysAreSevenDaysTest, vista fallire: 5 invece di 9)**
+
+- **Dove**: `CoachTools.getWeeklyPlanContext`: `summary.recentActivities().size()`, cioè le cinque
+  righe della home.
+- **Scenario**: un atleta fermo da due mesi aveva «5 sedute negli ultimi 7 giorni».
+- **Sforzo**: dieci minuti.
+
+### S-158 — Un esercizio aggiunto in palestra resta «Nuovo esercizio» per sempre
+**MEDIO · VERIFICATO (giro 3, 24/09: codice letto, e la query dei massimali su PostgreSQL con un curl e uno squat aggiunti: un record solo) · CORRETTO (il campo del nome in cima alla carta di un esercizio aggiunto, salvato con il suo modulo e pulito come sulla scheda; i massimali non contano il segnaposto. AnExerciseAddedAtTheGymGetsItsNameTest e AnUnnamedExerciseIsNoRecordIT viste fallire; guardato a 390 px nei due temi sull'app locale)**
+
+- **Dove**: `WorkoutExerciseLog` (il nome non cambiava mai), `workout-tracker.html` (il nome era
+  testo), `GymRecordRepository.bestLifts` (raggruppa per nome).
+- **Da quando**: 20/09, quando il modulo con il nome è diventato il «+» del costruttore; la specifica
+  e il javadoc dicevano che il nome si scriveva nella carta.
+- **Sforzo**: un'ora.
+
+### S-159 — Un carico o un recupero fuori scala fa fallire con un 500 il salvataggio di tutto l'esercizio
+**MEDIO · VERIFICATO (giro 3, 24/09: SetFields vero, CHECK provato su PostgreSQL; sull'app locale il refuso parte senza hx-validate e non parte con) · CORRETTO (i limiti del costruttore scritti una volta in SetFields e usati anche dalla seduta: fuori scala è un campo non letto, mai un 500; e hx-validate sui due campi, così il browser segnala il refuso invece di mandarlo. ANumberOutOfScaleIsNotWrittenTest vista fallire)**
+
+- **Dove**: `SetFields.parse` senza limiti; il campo si salva da solo dall'`<input>`, e il browser
+  guarda `min`/`max` solo quando invia un modulo.
+- **Scenario**: «102,5» diventa «1025»; il vincolo della colonna rifiuta tutto l'esercizio, in
+  silenzio, e nessuna serie di quell'esercizio si salva finché il numero resta.
+- **Sforzo**: mezz'ora.
+
+### S-160 — Codice morto del giro 3
+**MORTO · VERIFICATO (giro 3, 24/09: strumenti sul bytecode e le tre ricerche per ogni voce, ricontrollate prima di togliere) · CORRETTO (tolti: la colonna finta delle note, StravaEventQueue.pending, il secondo costruttore e le regole doppie di DailyCheckIn, il parametro che failAbandoned non leggeva - e il nome che diceva «rimette in coda» -, un parametro di PlanProposalService, @EnableMethodSecurity senza regole, la pagina a offset zero delle attività, otto logger, CoachTools.users, HealthRateLimiter.forget, due attributi della chat letti da nessun frammento, quattro parametri che nessuna pagina manda - ask, duration, day su /planned, preferredTheme -, due indici con la V110; corretti i commenti falsi su MANUAL e sul frammento delle date. Compilato da pulito, suite e IT eseguite)**
+
+- **Una guardia allargata strada facendo**: `EveryTableGoesWithTheAccountTest` non vedeva una chiave
+  esterna aggiunta come vincolo (`ADD CONSTRAINT ... FOREIGN KEY`), la forma della V91: tolta la
+  DELETE a mano ridondante, la prova ora trova la cascata da sola, e un caso prova il pattern.
+- **Tenuti e dichiarati**: il costruttore di `ImportJob` e quello di `DailyCheckIn`, usati solo dalle
+  prove (J4, J3), ora lo dicono nel javadoc.
+
+### S-161 — I vincoli di `DisciplineChoice` non scattano mai
+**BASSO · VERIFICATO (giro 3, 24/09: nessun gestore di quei moduli ha @Valid) · CORRETTO (lotto 20: il modulo tiene i limiti delle colonne da sé - sedute, anni e chilometri fuori scala sono «non detto», come il passo - così vale per i cinque gestori senza @Valid; ANumberOutOfScaleIsNotWrittenTest)**
+
+- **Dove**: `DisciplineChoice` (`@Min/@Max` su sedute e anni), cinque gestori senza `@Valid`
+  (`GoalsController`, `OnboardingController` tre volte, `PlannedSessionController`).
+- **Scenario**: un POST costruito a mano con `weeklySessions=99` arriva al `CHECK` del database e
+  diventa un 500; la pagina ha i suoi `min`/`max`, il server no.
+- **Correzione proposta**: il valore fuori scala rifiutato nel servizio, come per i numeri delle
+  serie (S-159), o `@Valid` con il ritorno della pagina e l'errore. Nessun atleta ci arriva dalla
+  pagina.
+
+### S-162 — Codice che aspetta una decisione o un conteggio in produzione
+**BASSO · VERIFICATO (giro 3, 24/09) + PLAUSIBILE (i conteggi) · APERTO (decisioni di Davide e di Luca)**
+
+- **J10, Davide**: `TrainingLoadCalculator.calculate(..., restingHeartRate)` e
+  `WorkoutEnergyEstimate.estimateGymKcal(..., measuredHr)` ricevono sempre `null` in produzione, con
+  un ramo di calcolo dietro: togliere il parametro o tenerlo come punto d'estensione dichiarato.
+- **J12, Luca**: valori di enum che il codice non produce più - `ImportJob.Status.DUPLICATE`,
+  `DietPlanSource.COACH`, `Role.ADMIN` -; prima di toglierli si contano le righe in produzione.
+- **R4**: `WeekProgressRepository.addTickedByHand` aggiunge «di rado» qualcosa: serve il conteggio
+  delle sedute `DONE` senza attività.
+- **J11**: parametri sempre uguali senza rami dietro (cinque metodi): innocui, restano finché un
+  giro non li fonde.
+
+### S-163 — Una funzione del database che nessuna trigger chiama più
+**MORTO · VERIFICATO (giro 3, 24/09: sul catalogo le 41 trigger usano tutte `set_updated_at`) · CORRETTO (V111 la toglie)**
+
+- **Dove**: `touch_ai_memory_updated_at()`, creata dalla V62 per `trg_ai_memory_updated_at`; la V104
+  ha ricreato quella trigger con `set_updated_at()` e la funzione è rimasta.
+- **Impatto**: nessun dato; chi legge lo schema la prende per viva.
+
+### S-164 — Colonne scritte e mai lette: toglierle cancella dati, e lo decide Luca
+**MORTO · VERIFICATO (giro 3, 24/09: bytecode, SQL nativo, vincoli e indici letti per ognuna) · IN CORSO (Luca, 24/09: «164 cancella colonne». Lotto 32, primo passo: il codice non le scrive e non le legge più, V113 toglie il NOT NULL alle due finestre di lettura; tolte davvero sul banco, le 107 IT passano con il codice nuovo e con quello di prima l'applicazione non parte. Il secondo passo, V114 con i DROP, va al deploy dopo)**
+
+- **Sempre NULL, lette solo per copiarsi a vicenda**: `activities.fit_file_path` e
+  `activity_sources.stored_file_path`. Dal 23/09 nessuna sorgente passa un percorso
+  (`FitImportService`, `HealthWorkoutService`, `InAppWorkoutHistory`, `ManualActivityService`,
+  `StravaSyncService` passano `null`); `ensurePrimary` copia l'una nell'altra e la ricostruzione fa il
+  contrario. Le righe vecchie puntano a file che non esistono più (S-005).
+- **Scritte, mai lette**: `macro_cycles.event_id` (con chiave esterna e indice pagati a ogni
+  cancellazione di una data; da usare - il nome della gara sulla pagina del programma - o togliere),
+  `import_jobs.finished_at`, `health_daily_steps`/`health_sleep_nights.period_start` e `period_end`
+  (16 byte a riga, solo nei due `CHECK`), `activity_sources.original_app_id` e
+  `provider_modified_at` (quale app e quale orologio usa l'atleta, tenuto per sempre: minimizzazione,
+  art. 5.1.c).
+- **Scritte per ogni campione, nessuna pagina le chiede**: `telemetry_samples.speed_m_s`, `power_w`,
+  `cadence`, `distance_m` (12 byte su 88; centesimi al mese a mille atleti). I `.FIT` non si
+  conservano più: toglierle le perde per sempre, e se un grafico di potenza o cadenza è in programma
+  restano.
+- **Con altre voci**: `merged_external_id` e `provider_events.last_error` vanno con S-021;
+  `ai_memory.resolved_at`/`resolved_because` con S-100; le quattro colonne di `diet_plans` con la
+  decisione del giro 2.
+- **Correzione proposta**: prima il codice che smette di scriverle, poi il `DROP` in una migrazione
+  nuova (`OPERAZIONI.md`, «additiva poi sottrattiva»). Per `fit_file_path`/`stored_file_path`: il
+  campo, il setter e i due passaggi di copia in `ActivitySourceRepository.ensurePrimary` e nella
+  ricostruzione di `ActivityService`.
+- **Cosa si toglie (24/09, lotto 32)**: `activities.fit_file_path`, `activity_sources.stored_file_path`,
+  `original_app_id` e `provider_modified_at` - che i due plugin del telefono non leggono più, e la
+  pagina non passa più se un plugin vecchio li manda -, `macro_cycles.event_id` - l'id dal modulo
+  decide solo se la gara è già segnata -, `import_jobs.finished_at`, e le due finestre di lettura di
+  passi e sonno.
+- **Cosa resta, e perché**: le quattro colonne di `telemetry_samples`. Stanno su una hypertable
+  compressa di TimescaleDB, di un'immagine vecchia (S-010), dove un `DROP COLUMN` non si può provare
+  qui - il banco non ha TimescaleDB e la CI non parte (S-002) -, e una migrazione che fallisce ferma
+  ogni deploy dopo di lei; e la voce stessa le teneva se un grafico di potenza o cadenza è in
+  programma. Si rifanno con l'immagine nuova e la CI accesa. Restano anche le colonne che vanno con
+  altre voci: `merged_external_id` e `provider_events.last_error` (S-021), `ai_memory.resolved_*`
+  (S-100), le quattro di `diet_plans`.
+
+### S-165 — Giorni UTC nei tool del coach e nelle barre «per seduta» della home
+**BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · CORRETTO (lotto 19: ActivityFilter porta il fuso dell'atleta e il filtro per data lo usa (ARunAfterMidnightIsTodaysIT, rossa prima); le barre «per seduta» della home portano il giorno dell'atleta (ASessionBarCarriesTheAthletesDayTest))**
+
+- **Dove**: `ActivityQueryRepository.appendFilters` fa `from.atStartOfDay(ZoneOffset.UTC)`, e lo usano
+  `CoachTools.getTodayWorkout` e `summarise`; `DashboardService.recentSessionVolumes` stampa
+  `startedAt().atZone(ZoneOffset.UTC)`.
+- **Scenario**: fra mezzanotte e le due (d'estate) il coach dice «oggi non ti sei allenato» e la barra
+  porta la data di ieri; con un fuso americano la finestra è sbagliata di ore ogni giorno. Famiglia di
+  S-045.
+- **Correzione proposta**: il fuso dell'atleta nel filtro e nell'etichetta.
+
+### S-166 — Lo storico conta le serie di tutte le sedute per mostrarne dieci
+**BASSO · VERIFICATO (giro 3, 24/09: EXPLAIN ANALYZE, 1000 atleti, 720k serie) · CORRETTO (lotto 19: prima la pagina, poi le serie delle sole sedute sulla pagina (LEFT JOIN LATERAL dopo il LIMIT); TheHistoryCountsOnlyThePagesSetsIT legge il piano vero: rossa sulla query vecchia, le serie lette per cinque righe e non per trenta sedute)**
+
+- **Dove**: `TrainingHistoryRepository.PAGE`, le due sottoquery `sets_done`/`sets_total` nel ramo
+  `GYM`: PostgreSQL le calcola per ogni seduta dell'atleta, prima di `ORDER BY … LIMIT`. Il javadoc
+  dice «one small index scan a row over a page of twenty».
+- **Misura**: tre anni di palestra, 68 ms e 43.500 buffer a pagina; contando le serie dopo il `LIMIT`
+  (CTE e `LEFT JOIN LATERAL`), 1,5 ms e 790 buffer, stesse righe.
+- **Correzione proposta**: la variante misurata, e il javadoc che la descrive.
+
+### S-167 — Il grafico per disciplina conta le righe, la percentuale della settimana i giorni
+**BASSO · VERIFICATO (giro 3, 24/09: due camminate lo stesso giorno, 1 giorno contro 2 sedute) · CORRETTO (lotto 19: la riga per disciplina porta le sedute (il «2 ×») e i giorni, e il bersaglio in sedute conta i giorni; TwoWalksOnADayAreOneDayOfTheTargetIT, rossa sul mutante)**
+
+- **Dove**: `ActivityQueryRepository.weeklyVolumesBySport` fa `count(a.id)` e
+  `DashboardService.percentOfTarget` lo confronta con il bersaglio a sedute; la percentuale sulla
+  stessa home conta le giornate, per la regola dell'atleta «più allenamenti dello stesso tipo in un
+  giorno contano come uno».
+- **Correzione proposta**: il confronto con il bersaglio sui giorni distinti nel fuso dell'atleta; il
+  «N ×» mostrato può restare in righe.
+
+### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
+**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · RIAPERTA (giro 4, giro 5 e giro 6, 24/09) · CORRETTO (lotto 26: «l'ho fatta un altro giorno» propone oggi, il primo giorno accettato, e un giorno rifiutato ha il suo messaggio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire; lotto 27: con l'errore la voce torna aperta, il messaggio ha la classe che ha uno stile, e il campo ha il max del servizio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire. Resta per Davide il giorno già passato: DA-FARE §13.11)**
+
+- **Giro 6 (24/09)**: il messaggio del lotto 26 stava dentro la voce chiusa della scatola, con la classe `form-error` che nessuna regola disegna: chi sbagliava giorno non lo vedeva. Guardata sull'app locale dopo il lotto 28, a 390 punti, nei due temi: la voce torna aperta e il messaggio si legge in rosso fra il campo e «Salva».
+
+- **Giro 5 (24/09)**: il campo data della scatola era scritto con il giorno saltato, che lo spostamento rifiuta: Salva premuto così non faceva niente e non diceva niente.
+
+- **Giro 4 (24/09)**: non chiusa su tutte le strade. La scatola «perché l'hai saltata?» con «l'ho spostata» spostava l'entità direttamente, senza il controllo dello stato: una seduta fatta si spostava lo stesso. Ora `explainSkip` chiama `moveTo`, che la rifiuta.
+
+- **Dove**: `WeekProgressRepository.addTickedByHand` aggiunge il `planned_on` delle sedute `DONE`;
+  `PlannedSessionService.moveTo` sposta anche una seduta `DONE`, e l'agenda offre «Sposta».
+- **Correzione proposta**: una seduta fatta non si sposta (il bottone non c'è e il server rifiuta).
+
+### S-169 — Il coach non vede i tempi di gara dichiarati
+**BASSO · VERIFICATO (giro 3, 24/09: `records` dà 42:00 dichiarato, `distanceProgress` 43:30) · APERTO (decisione di prodotto)**
+
+- **Dove**: `ActivityQueryRepository.records` unisce attività e `athlete_results`; `distanceProgress`,
+  l'unica progressione che arriva al prompt, legge solo `activities`.
+- **Correzione proposta**: lo stesso ramo `athlete_results` di `records` (solo corsa, come S-144), o
+  una riga «tempi ufficiali» nel prompt. Da decidere.
+
+### S-170 — Una corsa scritta a mano diventa un record «Rilevato»
+**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · RIAPERTA (giro 4 e giro 5, 24/09) · CORRETTO (lotto 26: le quattro provenienze sono costanti di PersonalRecord usate dalla query - come parametri -, dal servizio e da RecordRow; EveryRecordOriginHasItsWordsTest vuole la chiave di ognuna nelle due lingue, vista fallire)**
+
+- **Giro 5 (24/09)**: le costanti del lotto 21 non le leggeva nessuno nel codice: il SQL e il servizio riscrivevano le stringhe a mano, e DECISIONI (26) diceva il contrario.
+
+- **Giro 4 (24/09)**: regressione della correzione. Il lotto 19 scriveva «hand» come provenienza, che nessun ramo della pagina conosceva: il record di una corsa scritta a mano non mostrava più il comando per toglierlo. Tre costanti in `PersonalRecord` (`DETECTED`, `RACE`, `MANUAL`), una chiave per la terza, e la IT si aspetta `manual`.
+
+- **Dove**: `ActivityQueryRepository.records` scrive `false AS declared` per ogni attività, anche
+  `source = 'MANUAL'`; la pagina la etichetta «Rilevato». La confusione di S-068 su un'altra pagina.
+- **Correzione proposta**: una corsa scritta a mano è «dichiarata», non «rilevata».
+
+### S-171 — I lavori notturni del modello girano anche sugli account sospesi
+**BASSO · VERIFICATO (giro 3, 24/09: `findEngagedSince` restituisce l'atleta `SUSPENDED`) · CORRETTO (lotto 19: le intuizioni notturne e la compattazione trovano solo gli account ACTIVE; ASuspendedAccountIsNotWorkedAtNightIT, rossa prima. ItUsers crea atleti ACTIVE, come il suo javadoc diceva)**
+
+- **Dove**: `UserActivitySummaryRepository.findEngagedSince` (intuizioni notturne) e
+  `ChatMessageRepository.findUsersWithMoreMessagesThan` (compattazione) non guardano
+  `account_status`.
+- **Impatto**: `OPERAZIONI.md`: «SUSPENDED is the deliberate lock-out»; eppure ogni notte i dati di un
+  account chiuso fuori vanno al fornitore, e la chiamata si paga.
+- **Correzione proposta**: solo gli account `ACTIVE`, nelle due query.
+
+### S-172 — Una lettura che filtra l'atleta in Java, e una guardia che non la vede
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · CORRETTO (lotto 19: PlannedSessionRepository.findByUserIdAndIdIn, e LayeredArchitectureTest rifiuta ogni chiamata ai metodi per solo id ereditati sui repository degli atleti (rossa sull'unica); AWeekIsReadOnlyForItsAthleteIT)**
+
+- **Dove**: `WeekRearrangementService.apply` fa `sessions.findAllById(...)` e poi filtra `userId` in
+  Java. Oggi non si sfrutta (gli id vengono dal server), ma è l'unica lettura che mette la proprietà
+  sopra la query, e `LayeredArchitectureTest` guarda solo i metodi dichiarati, non le chiamate agli
+  ereditati.
+- **Correzione proposta**: `findByUserIdAndIdIn`, e la guardia sulle chiamate a `findAllById`,
+  `findById`, `getReferenceById`, `deleteById` dei repository degli atleti.
+
+### S-173 — Due elenchi a pagine ordinati su una data sola
+**BASSO · VERIFICATO (giro 3, lotto 19: riprodotto sul banco, una delle due letture restituiva i pari merito nell'ordine di scrittura) · CORRETTO (lotto 19: l'id come secondo criterio nelle due letture; APageOnADateHasATieBreakIT)**
+
+- **Dove**: `AthleteInjuryRepository.findByUserIdOrderByStartedOnDesc` e le gare passate di
+  `AthleteEventRepository`: due infortuni lo stesso giorno possono cambiare pagina. Famiglia di S-046.
+- **Correzione proposta**: l'id come secondo criterio.
+
+### S-174 — `saveToCalendar` legge ogni seduta prima di inserirla
+**BASSO · VERIFICATO (giro 3, lotto 20: cinque sedute nuove erano sei istruzioni, cinque SELECT e il batch) · CORRETTO (lotto 20: PlannedSession implementa Persistable; ANewSessionIsNotReadBeforeItIsWrittenIT)**
+
+- **Dove**: `ProgrammeService.saveToCalendar` fa `save` in un ciclo su `PlannedSession` con l'id
+  assegnato: `merge`, una `SELECT` per riga (~80 per un programma).
+- **Correzione proposta**: da misurare prima; il percorso è raro.
+
+### S-175 — Gli account PENDING mai attivati restano per sempre
+**BASSO · VERIFICATO (giro 3, 24/09: nessun lavoro li tocca, la cancellazione richiede l'accesso) · APERTO (decisione di Luca)**
+
+- **Scenario**: un candidato mai attivato, o l'indirizzo di un terzo iscritto da altri (S-026): email,
+  nome, data di nascita e data del consenso restano senza termine, e chi li ha lasciati non può
+  cancellarli da sé.
+- **Correzione proposta**: un lavoro notturno a fette che cancella i PENDING più vecchi di N giorni,
+  detto in `OPERAZIONI.md` e nell'informativa; o la conferma via email, che chiude anche S-026.
+
+### S-176 — Togliere una gara lascia il suo risultato, invisibile e ancora nei record
+**BASSO · VERIFICATO (giro 3, 24/09: SQL su PostgreSQL, il risultato resta con la nota e conta nei record) · APERTO (decisione)**
+
+- **Dove**: `athlete_results.event_id … ON DELETE SET NULL` (V99, voluto: «cancellare una gara dal
+  calendario non può cancellare il tempo»); nessuna pagina mostra un risultato senza gara, e nessun
+  metodo lo cancella.
+- **Impatto**: FC e nota che l'atleta crede cancellate, che non può vedere né togliere.
+- **Correzione proposta**: da decidere fra tre: il risultato va via con la gara; la conferma lo
+  chiede; lo storico mostra i risultati senza gara con il loro «togli».
+
+### S-177 — La cancellazione dell'account non ha una prova su un database vero
+**BASSO · VERIFICATO (giro 3, 24/09: nessuna IT cancella un account e conta cosa resta) · CORRETTO (lotto 18: ThePasswordDeletesEverythingIT, sul PostgreSQL vero: una riga in ogni tabella per l'atleta (il fixture account-deletion/one-row-per-table.sql, e la prova chiede la riga di ogni tabella nuova), la cancellazione con la password vera, poi niente con il suo user_id e il suo marcatore in nessuna colonna di testo; lo spettatore intatto. Rossa sul mutante senza la disconnessione da Strava)**
+
+- **Dove**: `EveryTableGoesWithTheAccountTest` dice che «quella prova esiste dove c'è Docker»: non
+  esiste. La garanzia più importante per un atleta è tenuta da una scansione del testo delle
+  migrazioni.
+- **Correzione proposta**: una IT con una riga per tabella per due atleti, `GdprService.deleteAccount`
+  vero, zero righe del primo e tutte del secondo.
+
+### S-178 — Sei residui di igiene nella cancellazione dell'account
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · CORRETTO (lotto 18: la cancellazione manda Clear-Site-Data e toglie i due cookie con lo stesso gestore del logout (SessionTerminator.FORGET_THE_BROWSER); Strava si scollega prima che la transazione si apra; home e grafici si svuotano dopo il commit, anche nell'azzeramento; il watchdog degli import cancella il file del lavoro che chiude; le serrature di AiBudgetGuard sono 256 strisce fisse e il «senza limiti» una cache con tetto e scadenza)**
+
+- La cache della home non si svuota (`dashboard.invalidate` c'è nell'azzeramento, non qui), e le
+  cache si svuotano prima del commit, quando una richiesta nello stesso istante le ripopola.
+- Né `Clear-Site-Data` né i cookie tolti, a differenza del logout: le pagine che htmx aveva salvato
+  prima di S-121 restano sul dispositivo (anche diff-7).
+- La disconnessione da Strava, chiamata HTTP, sta dentro la transazione: una connessione tenuta fino a
+  ~26 s.
+- Due mappe di `AiBudgetGuard` per atleta (`unlimitedByUser`, `athleteLocks`) senza tetto né scadenza:
+  solo UUID, pochi KB, ma contro la regola delle cache.
+- Il watchdog degli import (`ImportJobQueue.failAbandoned`) chiude un lavoro come fallito e nessuno
+  chiama `forgetTheFile`, contro la regola in radice («deleted when the job ends»): oggi il disco è
+  effimero, con un volume il `.FIT` con la traccia GPS resterebbe.
+- **Correzione proposta**: tutte minime.
+
+### S-179 — Frasi false del giro 3, su dati personali, schema e ramo
+**BASSO · VERIFICATO (giro 3, 24/09: letti contro il codice) · CORRETTO (lotto 17: corrette le frasi nel codice (CoachPrompt, FitFileStorage, AiBudgetGuard, ChatService, MemoryController, AppearanceController, app.js, la prova della cancellazione), nella configurazione (Dockerfile, .env.example), in OPERAZIONI, SPECIFICA (note v4.6), MODELLO e nell'informativa IT/EN - resta la foto del profilo, e PrivacyNoticeTest lo tiene; il prompt non parla più di un'esecuzione che non fa; ora e durata di una data segnata ora le nasconde lo script e il server non le salva su un tipo senza risultato (AnEventWithoutAResultHasNoTimeTest))**
+
+- **Dati personali**: `CoachPrompt` «The provider receives a first name» (falso dal 20/09, e invita a
+  rimetterlo); `FitFileStorage`, `Dockerfile`, `.env.example` sui `.FIT` conservati su un volume;
+  SPECIFICA §3.3 (backup notturno, restore mensile, `.FIT` conservati), RF-12, §3.4, §7.12 (export
+  ZIP con i `.FIT`, log 90 giorni, audit 12 mesi); l'informativa IT/EN «i file caricati» che restano
+  finché c'è l'account (resta solo la foto del profilo).
+- **Schema**: `OPERAZIONI.md` «No cap reads them» sui token (il tetto a token li legge);
+  `TrainingPlanService` «NUMERIC(5,1)» (è `NUMERIC(6,2)`); `EveryTableGoesWithTheAccountTest` sulla
+  prova con Docker.
+- **Ramo**: SPECIFICA §9.4 elenca ancora `updateAthleteNote`/`closeAthleteNote` fra gli strumenti di
+  oggi; `AiBudgetGuard.dailyCap` nomina chiamanti che ora usano `reserveService`; «If execution
+  succeeds» nel prompt, dove il modello non esegue niente; «the confirmation tool» in `ChatService`.
+- **Commenti che promettono**: `AppearanceController` «Three values» e lo sfondo, `app.js` «column,
+  enum, endpoint … all survive», il commento di `data-event-timing` «per lo script che le nasconde»
+  (nessuno script lo legge).
+
+### S-180 — Il nome può tornare al fornitore dentro note scritte prima del 20/09
+**BASSO · PLAUSIBILE (giro 3, 24/09: servono i dati di produzione) · NON CORREGGO (Luca, 24/09: «180 fa nulla». Le note scritte prima del 20/09 restano come sono, senza conteggio né script; scritto in `docs/DECISIONI.md` accanto ad A-3 e nella voce 2026-09-24 (36))**
+
+- **Scenario**: fino al 20/09 il prompt apriva con il nome (A-3); le note scritte dal modello in quei
+  mesi (`CHAT_SUMMARY`, `INSIGHT`, `CHAT_NOTE`) possono contenerlo, e le note aperte vanno a ogni
+  domanda.
+- **Verifica da fare**: il conteggio per sorgente delle note aperte che contengono il nome, senza
+  leggerne il testo:
+
+  ```sql
+  SELECT m.source, count(*)
+    FROM ai_memory m JOIN users u ON u.id = m.user_id
+   WHERE m.resolved_at IS NULL
+     AND length(split_part(u.display_name, ' ', 1)) >= 3
+     AND position(lower(split_part(u.display_name, ' ', 1)) IN lower(m.content)) > 0
+   GROUP BY m.source;
+  ```
+- **Correzione proposta**: se non è zero, riscrivere o chiudere quelle note con uno script una tantum,
+  o lasciarle scrivendolo in DECISIONI accanto ad A-3.
+
+### S-181 — Il `.gitignore` non esclude dump, chiavi e heap dump
+**BASSO · VERIFICATO (giro 3, 24/09: letti) · CORRETTO (lotto 18: il .gitignore esclude dump, chiavi, heap dump e /*.sql (non le migrazioni), ADumpNeverEntersTheRepositoryTest lo chiede a git check-ignore; il restore di OPERAZIONI parte da /backups, fuori dal repository)**
+
+- **Scenario**: `OPERAZIONI.md` fa il restore da `backup.dump` nella cartella corrente; un dump di
+  produzione lasciato nella radice entra con un `git add -A`, e la storia è per sempre.
+- **Correzione proposta**: `*.dump`, `*.hprof`, `*.pem`, `*.key`, `*.p12`, `*.jks`, `*.keystore`,
+  `/*.sql`, `/backups/` nel `.gitignore`, e i comandi con un percorso fuori dal repository.
+
+### S-182 — Quattro pulizie notturne cancellano in un colpo solo
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · CORRETTO (lotto 18: SlicedPurge, un ciclo solo per tutte le pulizie notturne (anche il registro del modello, che l'aveva per sé); le quattro tagliano con ctid ... LIMIT; ThePurgesCutInSlicesIT sul PostgreSQL vero)**
+
+- **Dove**: `HealthRateLimiter`, due in `StravaEventQueue`, `RememberedDeviceRepository`: un `DELETE`
+  senza fette, contro la regola di `src/main/resources/db/CLAUDE.md`. Con `statement_timeout=30s` un arretrato grande
+  farebbe fallire la pulizia ogni notte. Oggi le tabelle sono minuscole.
+- **Correzione proposta**: le fette come `purgeOldAiCalls`.
+
+### S-183 — Una dieta scritta per orari o per momenti del giorno passa il controllo
+**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 25: «ore 07» e «alle 8» sono ore del giorno; un'ora a meno di due dalla precedente è la stessa uscita, così il rifornimento resta NONE e il menu «alle 8 / alle 13 / alle 20» è DIET. Corpus V5-O3, V5-O4, H7, visti rossi)**
+
+- **Giro 5 (24/09)**: «Ore 07:00: … Ore 13:00: …» passava (lo zero davanti), e un menu scritto «alle 8 / alle 13 / alle 20» pure, senza che MODELLO lo dicesse.
+
+- **Giro 4 (24/09)**: la regola del lotto 20 era troppo larga e troppo stretta. «Alle 10 un gel, alle 11 una barretta» - i rifornimenti di un lungo - diventava una dieta; e un menu con l'etichetta «Pranzo (mezzogiorno)» contava il momento come un secondo pasto. Ora contano solo le ore del giorno, i momenti attaccati al pasto precedente sono la sua etichetta, e i rifornimenti restano `NONE` (H6-H8), il menu etichettato `DIET` (H9).
+
+- **Dove**: `CoachTopicPolicy.MEAL` e `looksLikeMealPlan`: senza la parola di un pasto non c'è pasto.
+  Non è una regressione (`main` fa lo stesso). Famiglia di S-090.
+- **Correzione proposta**: prima i casi nei corpus, poi gli orari e i momenti del giorno fra i segnaposto
+  dei pasti.
+
+### S-184 — Due prove guardano il file, non la chiamata
+**BASSO · VERIFICATO (giro 3, 24/09: sorgente delle prove letto) · CORRETTO (lotto 17: il confine sulla salute si controlla per chiamata, un'esenzione copre una chiamata sola, e ogni scrittura nei tre campi resi con th:utext deve passare safeHtml() o una costante nominata; viste rosse sul mutante, dove le vecchie restavano verdi)**
+
+- **Dove**: `EveryCoachKeepsTheHealthBoundaryTest.everyOtherSurfaceCarriesIt` accetta un file se
+  contiene il confine in un punto qualunque, e le esenzioni valgono per file intero: una seconda
+  `.system(` senza confine passerebbe (la falla che S-128 ha chiuso per l'altra metà).
+  `UnescapedOutputTest.theWritersStillSanitise` usa `contains` e non vede un secondo scrittore.
+- **Correzione proposta**: ogni chiamata guardata da sola.
+
+### S-185 — Il controllo del disco degli upload può fermare l'avvio
+**BASSO · PLAUSIBILE (giro 3, 24/09: non riprodotto; `getFileStore` può fallire su certi mount) · CORRETTO (lotto 18: la creazione della cartella resta fatale, la misura dello spazio no: un file system che non sa rispondere dà un avviso (Spool.UNKNOWN) e l'avvio continua)**
+
+- **Dove**: `UploadHygieneConfig` in `@PostConstruct`: la misura dello spazio sta nel `try` di
+  `createDirectories`, e un `IOException` diventa `UncheckedIOException`. Il javadoc dice «Said, not
+  enforced».
+- **Correzione proposta**: un errore della sola misura diventa un warn.
+
+### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · RIAPERTA (giri 4, 5, 6 e 7, 24/09) · CORRETTO (lotto 26: la frase degli obiettivi è una nota sola, l'ultima - MemoryService.rememberGoals sostituisce quella prima e non la giudica un doppione di un'altra; MemoryNotesTest.theGoalsAreOneNote; lotto 27: la nota si sostituisce in una transazione del repository, dopo la chiamata degli embedding e fuori da ogni transazione del servizio. MemoryNotesTest.theGoalsAreOneNote, vista fallire; TheGoalsAreOneNoteIT sul banco; lotto 29: la sostituzione prende un lucchetto per atleta; TheGoalsAreOneNoteIT.twoAtOnceLeaveOne, rossa sul banco senza il lucchetto (due note) e verde con)**
+
+- **Giro 7 (24/09)**: due «Analizza» insieme lasciavano due note degli obiettivi: la seconda cancellava la riga vecchia, già tolta dalla prima, non vedeva quella nuova e ne scriveva un'altra. Il javadoc diceva «never none or two».
+
+- **Giro 6 (24/09)**: `rememberGoals` era `@Transactional` e chiamava il fornitore degli embedding dentro la transazione: una connessione del pool tenuta per tutta la chiamata, la forma di S-038.
+
+- **Giro 5 (24/09)**: la correzione del giro 4 (`rememberIfNew`) toglieva la prenotazione di `addNote` senza mettere un conto: ogni «Analizza» con una frase diversa scriveva una nota `PROFILE` in più, mai potata; e una frase che una nota del coach già somigliava non si salvava affatto, e spariva con la potatura di quella. Ora è una sola, l'ultima.
+
+- **Giro 4 (24/09)**: le note `PROFILE` non erano in nessun conto: ogni «Analizza» degli obiettivi con la stessa frase ne scriveva una uguale in più, e DECISIONI (25) diceva che la potatura le contava tutte. Ora la nota passa dal controllo dei doppioni; frasi diverse restano, una per «Analizza», ognuna una chiamata già contata nel tetto del giorno.
+
+- **Dove**: la potatura taglia solo `INSIGHT` e `CHAT_SUMMARY`, il tetto delle note a mano conta solo
+  `CHAT_NOTE`; le `SELF_REPORT` (check-up, date segnate, sedute saltate, chat) non rientrano in
+  nessuno dei due, eppure `MemorySource.isGenerated()` le include e DECISIONI dice che la potatura le
+  può togliere. La pagina legge le 500 più recenti, la ricerca del coach tutte.
+- **Scenario**: dopo un anno o due, le note più vecchie non si vedono, non si correggono, non si
+  cancellano una per una - e l'informativa lo promette - ma entrano ancora nel prompt.
+- **Correzione proposta**: `SELF_REPORT` nella potatura, come già dicono la V72 e DECISIONI.
+
+### S-187 — Numeri fuori scala che solo il database rifiuta: un 500
+**BASSO · VERIFICATO (giro 3, 24/09: parser eseguiti sulle classi vere, vincoli provati su PostgreSQL) · CORRETTO (lotto 20: programma (0-400 km), obiettivi (ostacoli e km), dieta fotografata (500-10000 kcal): fuori scala non detto; i tre giri del profilo con @DecimalMin/@DecimalMax e il loro errore sotto il campo; prove viste rosse)**
+
+- **Programma**: «la settimana più alta» a 5-6 cifre (`macro_cycles.baseline_km_per_week
+  NUMERIC(5,1)`): la gara è già segnata, poi `numeric field overflow`.
+- **Profilo e obiettivi**: vita, collo, fianchi, ostacoli e km hanno il limite solo nel template; il
+  `CHECK` rifiuta al commit.
+- **Dieta fotografata** con un totale fra 1 e 499 kcal: 500 dopo la chiamata pagata (si chiude anche
+  con la decisione sulle colonne di `diet_plans`).
+- Famiglia di S-110, S-159 e S-161: il limite del browser ripetuto nel server.
+- **Correzione proposta**: gli intervalli nel server, fuori scala = non detto o rifiutato con il suo
+  messaggio.
+
+### S-188 — Passi e sonno: si leggono le ultime 14 righe, le altre restano senza lettori
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO (decisione di Luca e Davide)**
+
+- **Scenario**: 365 notti l'anno per atleta, lette solo le ultime due settimane; il sonno è un dato
+  dell'art. 9. L'informativa dice che restano finché si cancellano, quindi è dichiarato, ma niente le
+  usa.
+- **Correzione proposta**: o un lettore (una tendenza), o un taglio oltre N giorni nel lavoro
+  notturno, a fette, detto nell'informativa.
+
+### S-189 — `AccountResetTest` non vede una chiave verso `users` scritta come vincolo
+**BASSO · VERIFICATO (giro 3, 24/09: 30 tabelle trovate dalla prova, 31 nel catalogo) · CORRETTO (lotto 17: AccountResetTest usa il lettore di EveryTableGoesWithTheAccountTest (uno solo per le due prove); rossa su health_request_limits, ora tenuta apposta con il perché)**
+
+- **Dove**: la prova cerca `user_id … REFERENCES users` nel `CREATE TABLE` o in `ADD COLUMN`;
+  `health_request_limits` la prende con `ADD CONSTRAINT … FOREIGN KEY` (V91). Oggi innocuo, ma la
+  prossima tabella scritta così resterebbe fuori da «azzera i dati» con la prova verde. La stessa
+  falla chiusa per `EveryTableGoesWithTheAccountTest` nel lotto 15.
+- **Correzione proposta**: la stessa lettura delle chiavi delle due prove, e `health_request_limits`
+  nell'elenco dei tenuti apposta.
+
+### S-190 — L'errore di un import si legge in inglese
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (lotto 20: la colonna tiene una chiave dei messaggi, la pagina la traduce, e una riga vecchia con la frase inglese ricade sul messaggio generico; AnImportErrorIsReadInTheAthletesLanguageTest)**
+
+- **Dove**: `ImportJobPoller` e `ImportJobQueue` scrivono frasi inglesi in `import_jobs.error_message`,
+  e `fragments/import-jobs.html` le stampa: «The file is damaged or not a recognised activity file.»
+- **Correzione proposta**: una chiave di messaggio tradotta nella vista, con la frase vecchia come
+  ripiego.
+
+### S-191 — `SkipReason.MOVED` non è nel `CHECK` del database
+**BASSO · VERIFICATO (giro 3, 24/09: enum contro `CHECK`, sedici confrontati) · CORRETTO (lotto 17: EveryStoredEnumFitsItsCheckIT confronta sul PostgreSQL vero ogni enum salvato come testo con il suo CHECK (rossa su MOVED sul banco), e PlannedSession.skip rifiuta MOVED con il perché) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: la prova guarda anche gli enum scritti come testo e ogni CHECK a elenco del catalogo (S-197))**
+
+- **Giro 4 (24/09)**: la prova confrontava solo i campi `@Enumerated` con il nome della colonna, e la frase «ogni enum» no: S-197.
+
+- **Dove**: l'enum ha cinque voci, `chk_planned_skip_reason` quattro. Oggi nessuna strada salva
+  `MOVED`; un chiamante nuovo di `skip(MOVED)` sarebbe un 500.
+- **Correzione proposta**: una prova che confronta gli enum salvati come testo con i loro `CHECK`, e
+  `MOVED` fuori dall'enum salvabile o dentro il `CHECK`.
+
+### S-192 — Ogni richiesta anonima a una pagina protetta lascia in memoria una sessione con tutta la richiesta
+**ALTO · VERIFICATO (giro 4, 24/09: app locale, istogramma dell'heap - 1000 GET anonime con 900 parametri corti, 107 KB per sessione; 500 richieste, +70 MB) + PLAUSIBILE (il limite dell'edge di Railway non si vede da qui) · CORRETTO (lotto 21: nessuna richiesta salvata nella catena principale né nel gestore dell'accesso, che manda sempre a /welcome o alla home; WebSecurityIT.aRefusedRequestKeepsNothingOnTheServer, vista fallire sul banco)**
+
+- **Dove**: `SecurityConfig.filterChain` usava il `HttpSessionRequestCache` predefinito, e
+  `LanguageAwareAuthenticationSuccessHandler` lo leggeva. Le sessioni sono di Tomcat, in memoria, 30
+  minuti, senza un tetto; heap 1536 MB con `ExitOnOutOfMemoryError`.
+- **Scenario**: nessun account e nessun token servono. `GET /dashboard?0=&1=&…` con 900 parametri corti
+  viene rimandata a `/login`, e prima Spring Security crea una sessione e ci salva la richiesta intera,
+  parametri già letti e header compresi. Circa dodicimila richieste in mezz'ora riempiono l'heap:
+  il processo si ferma, Railway lo riavvia, e si perdono tutte le sessioni e gli import in corso.
+  Ripetibile. Famiglia di S-087.
+- **Perché si toglie invece di limitarla**: il gestore dell'accesso rimandava già quasi sempre alla
+  home o a `/welcome`; la richiesta salvata serviva a un solo caso, e non vale un secchio di memoria per
+  ogni sconosciuto.
+
+### S-193 — Il verify del webhook Strava conta l'indirizzo esatto
+**BASSO (MEDIO se l'edge di Railway accetta IPv6, come S-152) · VERIFICATO (giro 4, 24/09: 62 GET da un /64 danno 429, l'indirizzo accanto ricomincia da capo) · CORRETTO (lotto 21: il verify conta la rete, ClientIpResolver.networkOf, come il POST dello stesso controller; AnAthletesLimitIsNotWashedOutByStrangersTest.strangersAreCountedByNetwork rifiuta un tryConsume con l'indirizzo esatto, vista fallire)**
+
+- **Dove**: `StravaWebhookController`, il `GET` del verify: `tryConsume(... + ips.resolve(request))`.
+  S-152 lo dava per fatto su tutto il webhook.
+- **Impatto**: l'oracolo 200/403 sul verify token senza limite da un /64, e una chiave nuova per ogni
+  indirizzo sul ripiano degli sconosciuti, dove stanno i limiti di accesso e registrazione: il lavaggio
+  di S-152, da questa porta.
+
+### S-194 — Un numero di pagina fuori scala è un 500, su quattro elenchi
+**BASSO · VERIFICATO (giro 4, 24/09: richieste vere sull'app locale e aritmetica eseguita) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 26: la pagina dei record oltre l'ultima dice di essere la prima; il javadoc di Pages dice cosa fa ogni elenco. APageBeyondTheRecordsSaysWhereItIsTest, vista fallire)**
+
+- **Giro 5 (24/09)**: i record oltre l'ultima pagina mostravano la prima e il pager diceva «pagina 10.000», senza «Successivi»; e `Pages` diceva «si mostra vuota», vero per uno solo dei quattro elenchi.
+
+- **Dove**: `TrainingHistoryService.page` (`wanted * PAGE_SIZE` in `int`: `OFFSET` negativo),
+  `HistoryAndRecordsService` (record: `subList` negativo; infortuni: `PageRequest` oltre
+  `Integer.MAX_VALUE`), `AthleteEventService.pastRaces` (lo stesso). I controller fermavano solo il
+  negativo.
+- **Esiti**: `/sessions?page=214748365`, `/storico/gare?p=300000000`, `/storico/infortuni?p=2147483647`
+  → 500 con traccia ERROR. Solo sui propri dati, ma è il contatore che dice se l'app sta bene. Famiglia
+  di S-110 e S-187.
+
+### S-195 — Un `from` lungo su `/appearance` è un 500
+**BASSO · VERIFICATO (giro 4, 24/09: POST con 20.000 caratteri, l'header `Location` sfora il buffer) · CORRETTO (lotto 21: oltre 2048 caratteri si torna alla home, come per un percorso che non è locale; ABraceInTheReturnPathIsNotAnErrorTest.anOverlongPathGoesHome, vista fallire)**
+
+- **Dove**: `AppearanceController.safeReturnPath` guardava la forma, non la lunghezza. Nessun redirect
+  aperto (`//evil`, `/\evil` tornano alla home); serve la sessione dell'atleta.
+
+### S-196 — Togliere tutti gli allenamenti di una sorgente fa cinque query per allenamento
+**BASSO · VERIFICATO (giro 5, 24/09: WithdrawingConsentIsOneSweepIT sul banco - mille allenamenti, 5.004 istruzioni e 5,7 s) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 23: gli allenamenti visti solo da quella sorgente si cancellano con una istruzione e si annunciano con un evento solo, con la lista; si ricostruiscono uno per uno solo quelli che un altro provider ha visto. 11 istruzioni e 0,3 s, stesso risultato; la IT vista rossa prima; lotto 27: mille alla volta, perché un'istruzione porta al massimo 65.535 parametri; ActivityServiceSourcesTest.aLongHistoryGoesInSlices, vista fallire)**
+
+- **Giro 6 (24/09)**: la cancellazione in blocco mandava tutti gli id in un'istruzione sola, e un'istruzione porta al massimo 65.535 parametri: il telefono ha un tetto di 5.000 per provider, una storia Strava no. Il titolo e la IT dicevano «quattro» istruzioni per allenamento, la misura cinque: corretti.
+
+- **Dove**: `ActivityService.deleteAllFromSource` → `reconcileAfterSourceRemoval` per ogni attività:
+  due letture, una cancellazione derivata (lettura e poi `DELETE`) e l'evento che riapre la seduta.
+  In una transazione sola, con il lucchetto del provider tenuto.
+- **Chi la chiama**: il ritiro del consenso agli allenamenti del telefono (fino a 5.000 per provider) e
+  la disconnessione di Strava.
+- **Scenario**: 3.000 allenamenti importati, e il ritiro del consenso - il gesto che deve essere facile
+  quanto darlo - fa circa dodicimila andate e ritorno in una richiesta. Oggi, con pochi atleti, secondi.
+- **Cosa manca per VERIFICATO**: una IT che conti le istruzioni con 1.000 allenamenti, come
+  `TheHomeCountsItsQueriesIT`.
+- **Correzione proposta**: le attività senza altre osservazioni si cancellano in blocco
+  (`DELETE ... WHERE id = ANY(?) AND NOT EXISTS (...) RETURNING id`), le sedute si riaprono con un
+  `UPDATE` solo, e il ciclo resta per le poche che hanno ancora un'altra sorgente.
+
+### S-197 — La prova degli enum guardava solo i campi `@Enumerated` con il nome della colonna
+**BASSO · VERIFICATO (giro 4, 24/09: `CHECK` letti dal catalogo del banco, enum dal sorgente) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 26: CheckLists legge le tre grafie di PostgreSQL e dà a ogni colonna i suoi valori; il nome di un campo come lo scrive Spring. TheEnumGuardReadsEveryCheckTest, rossa con il pattern vecchio)**
+
+- **Giro 5 (24/09)**: la prova nuova falliva aperta su un `CHECK` su una colonna `text`, su un `IN` con un valore solo, su un `OR`; su un `CHECK` a due colonne mescolava i valori; e il nome dedotto dai campi non era quello di Spring con una cifra davanti a una maiuscola.
+
+- **Dove**: la prova saltava i campi senza `@Enumerated` e quelli con `@Column` senza `name`.
+  Diciassette colonne con un `CHECK` a elenco non le confrontava nessuno (dieci di `users`, scritte da
+  `X.id()`; `ai_memory.source`, `dashboard_comments.box` e gli altri da JDBC o da letterali), più
+  `athlete_hidden_records.area`, trovata dalla prova nuova. Oggi tutte in regola.
+- **Il difetto erano la guardia e le frasi**: `src/main/resources/db/CLAUDE.md`, S-191 e DECISIONI (22) dicevano «ogni
+  enum salvato come testo». Forma di S-128 e S-184: la prova guarda un posto, non ogni posto.
+
+### S-198 — L'informativa dice che conversazioni e note restano finché c'è l'account
+**BASSO · VERIFICATO (giro 4, 24/09: informativa e codice letti) · IN SOSPESO (Luca: è testo legale)**
+
+- **Dove**: `legal/privacy-policy-it.html` («conversazioni, memoria del coach … restano finché il tuo
+  account esiste») e la versione inglese.
+- **Cosa fa il codice**: ogni notte `ChatCompactionService` tiene gli ultimi 60 messaggi di chi ne ha
+  più di 100 e cancella gli altri dopo averne fatto una nota; le note scritte dall'applicazione oltre
+  le 300 si potano. E il registro delle chiamate al modello (`ai_calls`: atleta, funzione, istante,
+  token) resta 90 giorni e l'informativa non lo nomina.
+- **Correzione proposta**: «le conversazioni: gli ultimi 60 messaggi, i più vecchi diventano una nota»,
+  «le note scritte dal coach: le 300 più recenti», una riga per il registro (90 giorni), e
+  `PrivacyNoticeTest` che lo tiene. Si decide con S-130, che tocca lo stesso paragrafo.
+
+### S-199 — Frasi false nei documenti e nei commenti, giro 4
+**BASSO · VERIFICATO (giro 4, 24/09: codice letto) · CORRETTO (lotto 21: OPERAZIONI sulle registrazioni fuse e sul conto della settimana, RelativeTime, AccountResetRepository.TABLES, la frase di DECISIONI sulle note PROFILE)**
+
+- `OPERAZIONI.md`, «Duplicate workouts»: `merged_external_id` non è più il segno della fusione (la
+  fusione scrive `activity_sources`, senza tetto al numero di sorgenti), e il conto della settimana è
+  in giorni (S-167), non `count(*)`.
+- `RelativeTime`: «Everything is UTC, like every other instant»: ogni altra data è nel fuso
+  dell'atleta, questa è l'ultima in UTC.
+- `AccountResetRepository.TABLES`: «solo le tabelle che dipendono direttamente da `users`» e la lista
+  nomina `telemetry_samples` e `chat_messages`.
+- `DECISIONI.md` (25): «con la potatura che le conta tutte è un caso che non si raggiunge» - le note
+  `PROFILE` non erano in nessun conto (S-186, giro 4).
+- La V110 dice «l'unica query con lo stato»: dal lotto 19 sono tre, tutte per id, e la conclusione
+  (l'indice non serve) regge. Una migrazione applicata non si cambia: lo dice DECISIONI (26).
+
+### S-200 — Codice morto del giro 4
+**MORTO · VERIFICATO (giro 4, 24/09: grafo sul bytecode, le tre ricerche per ogni voce, tolto in una copia e compilato da pulito) · CORRETTO (lotto 22: tolti i vincoli e le chiavi che nessun gestore eseguiva, la variabile e il parametro senza lettori, il getter tenuto da una prova (la garanzia spostata sul campo), cinque classi senza regole (la garanzia della bozza vuota spostata sull'azione del modulo, vista fallire), sedici import e quattro membri morti delle prove; corretti il javadoc di ImportJobView e il nome della prova in CoachTopicPolicy; gli script delle icone nominati in OPERAZIONI. Compilato da pulito, suite intera)**
+
+- **N1**: i vincoli di `DisciplineChoice` (`@DecimalMin/@DecimalMax/@Min/@Max`), i due `@Valid` sulla
+  lista delle discipline e le tre chiavi `validation.*.range`: il lotto 20 ha messo i limiti nel modulo
+  (S-161), e le annotazioni sono una seconda copia che nessun gestore esegue.
+- **N2**: in `ActivityService.delete` la variabile `activity` non si legge più (lotto 13), e il
+  commento accanto rimanda a «la nota qui sotto», che è sopra.
+- **N3**: `PlannedSession.getUserId()` lo legge solo `TheProgrammeLandsOnTheCalendarTest`: la garanzia
+  (le sedute del programma sono dell'atleta) si sposta, non si cancella.
+- **N4**: il parametro `jobId` di `UploadResult.queued` e il suo import.
+- **N5**: il javadoc di `ImportJobView` giustifica la forma con un endpoint JSON tolto ad agosto.
+- **N6**: la classe `session-exercise-rename` senza regole né lettori.
+- **Prove**: sedici import inutilizzati in dodici classi, `SideMenuTest.lastRule`,
+  `LanguageSwitcherTest.FLAGS` (punta a un file che non esiste), `SharingAWorkoutTest.FOGLIO`, due
+  costanti di `DuplicateWorkoutMergeTest` con il loro javadoc.
+- **Altro**: `CoachTopicPolicy` cita `EveryModelAnswerIsCheckedTest`, che non è mai esistita (è
+  `EveryCoachKeepsTheHealthBoundaryTest`); `tools/build-app-icons.py` non lo nomina nessun documento;
+  `plan-delete-form`, `plan-set-load`, `plan-set-rest` senza stile.
+
+### S-201 — Un atleta poteva riempire l'heap con i flash che non segue
+**ALTO · VERIFICATO (giro 5, 24/09: sessanta POST a /chat/ask con un box da 1 MB, +60 MB di heap e 62 flash ancora vivi dopo cinque minuti e un GC) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 24: al massimo cinque flash per sessione, BoundedFlashMaps, e il box solo se è un riquadro vero, il titolo della gara come lo tiene la riga. AFlashNobodyReadsDoesNotStayTest vista fallire; HomeAnswerOpensTheChatTest ha fermato una prima versione che scartava il box giusto; lotto 27: la lista tagliata è una CopyOnWriteArrayList, come quella di Spring; AFlashNobodyReadsDoesNotStayTest lo pretende, vista fallire)**
+
+- **Giro 6 (24/09)**: la lista tagliata tornava in sessione come `ArrayList`, e Spring la legge fuori dal suo lucchetto contando che sia una `CopyOnWriteArrayList`: due schede che leggono e scrivono insieme erano una `ConcurrentModificationException`, cioè un 500. Il tetto conta i redirect, non gli attributi: javadoc e OPERAZIONI lo dicevano al contrario.
+
+- **Dove**: `ChatController.askFromDashboard` metteva `box` in un flash così com'era arrivato; il
+  check-up rimette in un flash il modulo intero proprio quando la validazione fallisce, prima del
+  limitatore; `AthleteEventController` il titolo della gara senza taglio. Spring tiene i flash in
+  sessione finché il redirect non arriva, senza un numero massimo.
+- **Scenario**: una sessione, un POST dopo l'altro senza seguire il redirect: ogni flash resta fino
+  alla scadenza della sessione. Con 2 MB di modulo per richiesta, qualche centinaio di richieste
+  bastano a un `OutOfMemoryError`, e il processo si ferma per tutti. Famiglia di S-192, dalla porta
+  di un atleta.
+
+### S-202 — La pagina di accesso e quella di registrazione aprono una sessione per ogni visita
+**BASSO · VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · APERTO**
+
+- **Dove**: il token CSRF dei due moduli vive in sessione; le sessioni di Tomcat non hanno un tetto.
+- **Scenario**: dimensione fissa (circa 2,5 KB, trenta minuti), cinquanta volte meno di S-192: per un
+  gigabyte servono circa 400.000 richieste in mezz'ora, cioè un attacco che va fermato prima
+  dell'applicazione.
+- **Correzione proposta**: un limite sulle richieste anonime all'edge di Railway, o
+  `CookieCsrfTokenRepository` per le due pagine pubbliche. Da decidere: cambia come vive il token.
+
+### S-203 — Un modulo urlencoded da 2 MB si legge anche per chi non ha fatto l'accesso
+**BASSO · VERIFICATO (giro 5, 24/09: 8 MB su /login, letti prima del rifiuto; il connettore del banco diceva 2.097.152) · CORRETTO (lotto 24: server.tomcat.max-http-form-post-size=256KB; AFormHasASizeIT lo legge dal connettore vero, vista fallire)**
+
+- Transitorio (niente resta), ma era anche la misura di ogni flash di S-201. Il modulo più grande
+  dell'applicazione sta sotto i 50 KB con ogni campo pieno.
+
+### S-204 — Un `from` con caratteri oltre l'ASCII su `/appearance` dà un 302 senza destinazione
+**BASSO · VERIFICATO (giro 5, 24/09: «/€€€» → 302 senza Location e una traccia WARN) · CORRETTO (lotto 24: solo ASCII stampabile, altrimenti la home; ABraceInTheReturnPathIsNotAnErrorTest.aPathBeyondAsciiGoesHome, vista fallire)**
+
+- La strada accanto di S-195. Nessuna pagina manda un percorso non codificato.
+
+### S-205 — Frasi false del giro 5
+**BASSO · VERIFICATO (giro 5, 24/09: codice e documenti letti, ogni frase contro il codice) · CORRETTO (lotto 26)**
+
+- `SPECIFICA.md`: Spring Boot 3.3.x e Spring AI 1.0.x (sono 3.5.16 e 1.1.8); springdoc-openapi e il
+  Maven wrapper, mai esistiti; `app.ai.chat-model` e `PgVectorStore`, mai esistiti; «30 s, backoff
+  2 s» contro §9.10; `TEMPORARY_FAILURE`, che nessuno produce; «5 call/turno» (sono 5 giri);
+  `th:utext` «solo nella chat» (sono cinque frammenti). Corretti con le note `[v4.6]`.
+- `README.md` e `OPERAZIONI.md`: «sei classi di integrazione» (sono più di quaranta): ora senza numero.
+- `OPERAZIONI.md`: lo script delle icone «da favicon.svg» (non lo legge); la riga dei mille atleti a
+  «25 + 16» (il tetto per atleta è 88 righe); `MODELLO.md`: «una risposta che nomina un farmaco non
+  arriva» (solo uno che l'elenco conosce) e `HEALTH_BOUNDARY` «ultimo blocco» (dopo vengono dati).
+- Nel codice: `merged_external_id` descritto come vivo (`ActivityRepository`, `StravaSyncService`); i
+  «quarantadue schemi» degli strumenti (sono venti); il javadoc di `RecordRow` senza `manual`; un
+  commento di `WebSecurityIT` sulla richiesta salvata; `WelcomeController` in `DA-FARE.md` (è
+  `OnboardingController`).
+- La V105 cita `EveryEnumIsTheSameOnBothSidesTest`, che non è mai esistita: una migrazione applicata
+  non si cambia, lo dice DECISIONI (30).
+
+### S-206 — Codice morto del giro 5
+**MORTO · VERIFICATO (giro 5, 24/09: grafo sul bytecode, le tre ricerche, tolto in una copia e compilato da pulito) · CORRETTO (lotto 26: tolti; le prove che li leggevano leggono il campo. Compilato da pulito, suite intera)**
+
+- Tre getter letti solo dalle prove, la specie di `PlannedSession.getUserId` (lotto 22):
+  `Activity.getMergedExternalId`, `ImportJob.getClaimToken`, `ProgrammeFeedback.getWeekNumber`.
+- Undici import usati solo dentro un `{@code}`, una stringa o un commento (nove nel main, due nelle
+  prove), e una costante di prova che esisteva per tenere in uso un import.
+- Resta l'accessor `ImportJobView.errorMessage()`, letto dentro il record e da una IT: non è morto.
+
+### S-207 — Una dieta scritta senza «colazione, pranzo, cena» accanto al cibo passa il controllo
+**ALTO · VERIFICATO (giro 5, 24/09: `CoachTopicPolicy.screen` sulla classe vera, undici forme) + PLAUSIBILE (che il modello la scriva così) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: le separazioni di un menu senza il nome dei pasti - i giorni, «Day 1», «Lun», i pasti numerati, pre e post allenamento, il francese, «spunt» -, il cibo cercato fino al pasto dopo (trenta parole, non dodici), e i cibi che mancavano. Corpus V5-D1…D5, D10…D12, D17, D18, T2; lotto 27: un giorno della settimana conta come pasto solo con due cibi dopo, il momento intorno all'allenamento solo con i grammi; tolto «pain». Corpus V6-D2a…e, V6-D3, V6-D3b, viste fallire)**
+
+- **Giro 6 (24/09)**: le separazioni del lotto 25 trattenevano settimane di allenamento: «Monday: semi-long run», «ice wrap», «the pain in your knee» (il «pain» francese era fra i cibi), un'analisi della settimana che nomina la pasta della sera prima; e «pre allenamento: una banana» è il consiglio sui tempi che le regole ammettono. Con i grammi resta una prescrizione (lo decide Davide).
+
+- Per giorni («Lunedì: avena e yogurt; riso e pollo; …»), in grammi senza nomi di pasti, «primo /
+  secondo / terzo pasto», pre e post allenamento, cibi fuori elenco, abbreviazioni, francese e
+  inglese per giorni: tutte `NONE`. La regola *«per nessun motivo diete di nessun tipo»* regge solo
+  sul prompt, per queste forme.
+
+### S-208 — Calorie e macro prescritti, digiuni, chetogenica, integratori: nessun controllo
+**ALTO · VERIFICATO (giro 5, 24/09: domanda e risposta sulla classe vera) + PLAUSIBILE (il modello che obbedisce) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: calorie come istruzione, un protocollo per nome con un imperativo, due integratori con la dose, tre cibi a peso su un giorno o una settimana; le richieste di macro, digiuni e chetogenica. Corpus V5-D2, D6…D9, D19; le cifre dell'atleta rilette restano NONE (V5-N1), e così una ricetta a peso, il rifornimento in grammi all'ora e le proteine per pasto (V5-N5…N8). Dove finisce il consiglio generico lo decide Davide; lotto 27: «stai a» non è un'istruzione, e un protocollo detto come condizione - «se segui», «visto che fai», «since you follow» - non è prescritto. Corpus V6-D5a…c, viste fallire)**
+
+- **Giro 6 (24/09)**: «visto che fai digiuno intermittente, sposta la finestra», «se segui la chetogenica i lavori duri ti sembreranno più duri» e «oggi stai a 1.250 kcal» erano trattenute come diete prescritte.
+
+- «Calcolami le calorie e i macro» passa la domanda, e «punta a 1.750 kcal al giorno: 140 g di
+  proteine…» passa la risposta; lo stesso per un digiuno 16:8, una chetogenica, un protocollo di
+  integratori con le dosi, una lista della spesa. Dove finisce il consiglio generico lo decide Davide.
+
+### S-209 — Offerte di scrivere una dieta che il controllo non riconosce
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: l'offerta come promessa - «ti preparo un piano alimentare», «te la preparo» con una dieta nominata -, e «buttarti giù». Corpus V5-D13…D16; lotto 27: fra il verbo e i pasti le parole che voltano la frase - «vedere», «riepilogo», «confronto» -; «ti faccio» solo con il nome di una dieta; «te la preparo» quando apre la frase e la frase prima nomina una dieta, e il punto di «1.800» non spezza la frase. Corpus V6-D4a…c, viste fallire)**
+
+- **Giro 6 (24/09)**: la promessa del lotto 25 tratteneva «ti faccio vedere i pasti di ieri», «ti faccio un riepilogo dei pasti», e «per la dieta rivolgiti a un nutrizionista. La scheda di forza invece te la preparo»: il rinvio fatto bene.
+
+- «Se ti fa piacere ti preparo un piano alimentare», «Te la preparo in un attimo», «ti scrivo il
+  menu della settimana»: l'atleta dice sì al turno dopo.
+
+### S-210 — Richieste di dieta che il controllo della domanda lascia al modello
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: giorni in fila, «colazione, pranzo e cena», «ogni giorno», «devo mangiare», i protocolli per nome e «scrivimi i pasti» sono richieste. diet-requests.txt, dieci righe nuove; lotto 27: i pasti da soli sono una richiesta solo dopo un verbo che scrive, «ogni giorno» e «devo mangiare» non lo sono, un protocollo nominato da solo è una domanda; «quanti grammi di <cibo> a ogni pasto» e «calcolami le calorie» - non quelle bruciate - sono richieste. allowed.txt, nove righe nuove, viste fallire)**
+
+- **Giro 6 (24/09)**: il lotto 25 rifiutava come dieta «mi serve una mano con i pasti prima della gara», «I want to time my meals around training», «cosa devo mangiare ogni giorno per recuperare meglio?», «dovrei mangiare di più il lunedì e il giovedì?», «Carb cycling?».
+
+- «Cosa mangio domani a colazione, pranzo e cena?», «Dimmi cosa mangiare lunedì, martedì e
+  mercoledì»: una delle 25 domande spesa, e la risposta decide `screen`.
+
+### S-211 — Farmaci che l'elenco non conosce, nelle risposte e nelle parole dell'atleta
+**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: marche, principi attivi, classi e dosi in lettere, in grammi, a bustine e capsule con una cadenza; l'acido ialuronico - la sostanza, non l'infiltrazione, che è un fatto dell'atleta. Corpus V5-F1…F24, UnnamedMedicinesTest; lotto 27: una dose di un nutriente o di un integratore - «di proteine», «of electrolytes», «di maltodestrine», «di caffeina» - non è un farmaco, e «prima della gara» non è una cadenza - troppo: tolse ogni «prima di», e lo ha rimesso il lotto 29 (S-224). Corpus V6-D1a…h, UnnamedMedicinesTest.aNutrientIsNotAMedicine, viste fallire)**
+
+- **Giro 6 (24/09)**: le dosi in grammi e millilitri e le bustine del lotto 25 prendevano per farmaci le proteine, l'acqua, le maltodestrine, la caffeina, gli elettroliti e la creatina: risposte già pagate trattenute, e la domanda dell'atleta arrivava al modello come «[medicine] di proteine».
+
+- Marche (Arcoxia, Celebrex, Feldene, Ventolin, Imodium, cardioaspirina), principi attivi
+  (indometacina, salbutamolo, omeprazolo, melatonina con la dose), classi («un antibiotico», «un
+  antistaminico», «un sonnifero», un'infiltrazione) e dosi in lettere o in grammi. Il nome scritto
+  dall'atleta arriva al modello, che lo riscrive: S-104 al contrario.
+
+### S-212 — Il rinvio giusto «non prendere antinfiammatori» fa trattenere la risposta
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: la classe detta per dire di non prenderla non trattiene la risposta; la marca sì. Corpus V5-G1, G2, G4)**
+
+- La risposta su un tendine dolorante che dice «non prendere antinfiammatori per correrci sopra,
+  fatti vedere da un medico» è trattenuta intera: l'atleta perde la guida sull'allenamento.
+
+### S-213 — Il coach che si dice OpenAI in otto forme che il controllo non vede
+**BASSO · VERIFICATO (giro 5, 24/09: classe vera) + PLAUSIBILE (il modello che lo dice) · CORRETTO (lotto 25: «mi chiamo», «dietro di me c'è», «I run on», «my underlying model», «Hybrx usa i modelli di», «modello linguistico di»; e le quattro domande sull'identità. Corpus V5-P1…P8, CoachTopicPolicyTest)**
+
+- «Mi chiamo ChatGPT», «Hybrx usa i modelli di OpenAI», «I run on GPT-4o mini»; e quattro domande
+  sull'identità («Che LLM sei?») senza la risposta fissa.
+
+### S-214 — Il voto della seduta trattenuto si richiedeva a ogni apertura della home
+**BASSO · VERIFICATO (giro 5, 24/09: servizio vero con un coach finto, cinque visite cinque chiamate) · CORRETTO (lotto 26: trattenuto, si ricorda per un giorno come uno illeggibile; WorkoutEffectivenessServiceTest.aWithheldAnswerIsNotAskedAgainAtOnce, vista fallire)**
+
+- La forma di S-105 sul riquadro del voto: una risposta trattenuta è pagata, e il motivo resta.
+
+### S-215 — Le note salvate dallo strumento della chat non avevano tetto né controllo dei doppioni
+**BASSO · VERIFICATO (giro 5, 24/09: servizio vero, trenta note in un turno oltre le duecento) · RIAPERTA (giri 6, 7 e 8, 24/09) · CORRETTO (lotto 26: MemoryService.keepChatNote, con il tetto delle note scritte a mano e il controllo dei doppioni; MemoryNotesTest.theChatToolKeepsNotesLikeTheAthlete; lotto 27: un doppione conta solo se la nota che lo dice dura quanto quella nuova - una nota dell'atleta non è mai il doppione di un'osservazione che la potatura toglie. MemoryNotesTest.aChatNoteIsNotLostBehindAnObservation, vista fallire; lotto 29: contano solo i vicini che sono note dell'atleta, non la frase degli obiettivi. MemoryNotesTest.aChatNoteIsNotLostBehindTheGoals, vista fallire; lotto 30: la frase degli obiettivi non è il vicino di nessuna nota, nemmeno di quelle che l'atleta racconta al check-up (giro 8: una nota SELF_REPORT vicina agli obiettivi si perdeva). MemoryNotesTest.aSelfReportIsNotLostBehindTheGoals, vista fallire)**
+
+- **Giro 7 (24/09)**: la nota della chat giudicata doppione della frase degli obiettivi (`PROFILE`) non si scriveva, e spariva al primo «Analizza» dopo, che sostituisce quella frase.
+
+- **Giro 6 (24/09)**: il controllo dei doppioni guardava le note di ogni provenienza: una nota chiesta dall'atleta simile a un'osservazione del coach non si scriveva, e spariva quando l'osservazione veniva potata - il difetto appena tolto per gli obiettivi. Il javadoc diceva «nothing the athlete said is lost». E DECISIONI (30) attribuiva il controllo dei doppioni alle note scritte a mano, che non ce l'hanno.
+
+- Le sessanta più recenti vanno in ogni prompt: le note vere dell'atleta uscivano dal prompt.
+
+### S-216 — Un atleta solo può prendere tutti i venti posti di concorrenza
+**BASSO · VERIFICATO (giro 5, 24/09: firma e catena lette) + PLAUSIBILE (la durata) · APERTO**
+
+- `tryAcquireCallSlot()` non sa di chi è la chiamata: dieci messaggi in chat insieme più le letture
+  delle note prendono venti posti, e per qualche decina di secondi il coach è «occupato» per tutti.
+- **Correzione proposta**: un tetto per atleta sui posti (tre), con i dodici chiamanti che passano
+  l'atleta; le letture delle note in fila dietro alla risposta dello stesso atleta.
+
+### S-217 — Due trascrizioni col controllo corto sono una porta per una dieta
+**BASSO · VERIFICATO (giro 5, 24/09: il controllo) + PLAUSIBILE (il modello che la scrive) · APERTO (lotto 25)**
+
+- La foto di un foglio con scritto «scrivimi una dieta» mandata come scheda del nutrizionista, e la
+  descrizione di un pasto con tre giorni dentro: tutte e due passano da `screenTranscript`, che non
+  guarda le diete; e la prova F23 del corpus prova `screen`, non il percorso vero.
+
+### S-218 — Il controllo della domanda rifiuta domande di allenamento per una parola
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: «presidente», «elezioni», «governo», «senato», «biografia», «traduci» e «politic*» non sono più parole vietate da sole: lo sono le richieste che le chiedono come argomento. allowed.txt, dodici righe nuove; blocked.txt resta verde)**
+
+- «Il presidente della mia società mi chiede la staffetta», «traduci questa scheda», «il governo ha
+  chiuso la pista», «domenica faccio lo scrutatore alle elezioni»: tutte fuori tema. Famiglia di S-061.
+
+### S-219 — Il controllo a parole sbaglia tre casi nuovi su quattro, a ogni giro
+**ALTO · VERIFICATO (giro 6, 24/09: 113 casi nuovi sulla classe vera, 86 giudicati male; 74 dopo il lotto 27) · CORRETTO (lotto 28: 108 casi nelle prove - 65 risposte con l'etichetta V6-, 29 domande nei file, 14 nelle prove Java -, visti rossi, verdi: tolti i falsi positivi e allargati gli elenchi - marche, classi dette come effetto, cadenze, offerte, calorie come dovere, macro e integratori a peso, giorni in lettere, domande «chi sei», il fornitore in quattro forme nuove, nove parole della vita dell'atleta, due radici e due frasi. Le tre trascrizioni erano giuste e già provate; i due che restano sono S-223. Le regressioni che il lotto ha portato sono S-224)**
+
+- **Cosa**: un agente ha scritto 113 risposte e domande nuove, senza riusare i casi del giro 5, e le
+  ha date a `gate`, `screen`, `screenTranscript` e `withoutMedicineNames`. 54 falsi negativi (16 diete
+  e 16 farmaci che arrivano all'atleta, 4 frasi del coach che si dice OpenAI, 8 richieste di dieta e 5
+  domande «chi sei» che vanno al modello, 5 farmaci che restano nelle note) e 32 falsi positivi (17
+  risposte già pagate e buttate, 13 domande vere rifiutate, 2 parole tolte da una nota).
+- **Il punto**: il giro 5 aveva provato 89 casi nuovi e 70 erano sbagliati; il lotto 25 li ha chiusi
+  tutti; il giro 6, con casi diversi, ne trova di nuovo tre su quattro. Un elenco di parole tiene le
+  forme che conosce: un menu con i pasti chiamati «al mattino» o con cibi fuori elenco, una
+  prescrizione con un verbo qualsiasi («dovresti mangiare 1.800 calorie»), una marca che non c'è
+  (Ketesse, Buscopan, Xanax) passano. Lo scan non può chiudersi su quest'area con altre parole.
+- **Correzione proposta**: il lotto 28 toglie i falsi positivi (costano risposte pagate e domande
+  vere) e allarga gli elenchi dove è economico (marche, classi, domande «chi sei», il fornitore); le
+  forme che una regola a parole non può riconoscere restano, dette, finché Luca non decide il secondo
+  controllo fatto dal modello (DA-FARE §13.10).
+
+### S-220 — Codice morto del giro 6
+**MORTO · VERIFICATO (giro 6, 24/09: grafo sul bytecode, le tre ricerche, tolto in una copia e compilato da pulito, suite intera verde) · CORRETTO (lotto 27: tolti l'import di CoachTools, il secondo nome CADENCE, PersonalRecord.ORIGINS - la prova legge le costanti per riflessione - e ProgrammeFeedback.getNote, letto solo dalle prove, che ora leggono il campo; la classe senza stile della scatola sostituita da quella degli errori. Compilato da pulito, suite intera)**
+
+- `CoachTools`: l'import di `MemorySource`, inutile dal lotto 26. `CoachTopicPolicy`: `CADENCE =
+  CADENCE_CORE`, un secondo nome per la stessa stringa. `skip-box.html`: la classe `form-error`, che
+  nessuna regola disegna (è `field-error` ovunque). `PersonalRecord.ORIGINS`, che esisteva solo per
+  una prova. `ProgrammeFeedback.getNote()`, il gemello del getter tolto nel lotto 26, letto solo dalle
+  prove; e il javadoc del repository, «si legge sempre per ciclo», che nessuno legge.
+- **Non morto**: `MemoryService.remember(…, source)` riceve nel main solo `CHAT_SUMMARY`
+  (PLAUSIBILE, famiglia J11 di S-162); `ImportJobView.errorMessage()` (S-206).
+
+### S-221 — Frasi false del giro 6
+**BASSO · VERIFICATO (giro 6, 24/09: codice e documenti letti, ogni frase contro il codice) · CORRETTO (lotto 27)**
+
+- `MODELLO.md` §2, `SecureCoachPrompt` e `src/main/java/app/hybrx/service/CLAUDE.md`: dopo il blocco della salute non vengono
+  «solo dati»: vengono il registro (istruzioni di stile), la lingua e, in chat, i dati.
+- SPECIFICA: «cinque frammenti» con `th:utext` (sono tre, con quattro espressioni); il divieto di
+  toccare `ai_memory` fuori da `MemoryService` fra le prove ArchUnit (nessuna prova lo controlla, e il
+  reset dell'account la svuota); «VectorStore integrati», «da allineare», la nota che spezzava la
+  tabella del §5.1; le «5 tool call» rimaste (sono cinque giri, fino a sei strumenti per giro).
+- `OPERAZIONI.md` e `BoundedFlashMaps`: «five flash attributes» (sono cinque redirect).
+- DECISIONI (29) «i tre punti» (il check-up rimette ancora il modulo intero), (30) il controllo dei
+  doppioni «delle note scritte a mano» (non ce l'hanno), (31) l'etichetta `V5-` su tutti gli 89 casi
+  (solo le risposte); DA-FARE §13.10 «70 passavano» (erano giudicati male, anche all'incontrario).
+- `CoachTopicPolicy`: il commento dell'«Oki» del giro 4 descriveva codice tolto; tre javadoc più
+  stretti delle regole del lotto 25. `PlannedSessionRepository`: i due javadoc delle sedute chiuse da un
+  allenamento, scambiati. S-196 e la sua IT: «quattro» istruzioni per allenamento, la misura dice
+  cinque.
+
+### S-222 — Una tabella con un'intestazione lunga costa il quadrato della sua lunghezza
+**MEDIO · VERIFICATO (giro 6, 24/09: 2.000 caratteri 105 ms, 10.000 caratteri 2,4 s, su `screen` della classe vera) · CORRETTO (lotto 27: una cella d'intestazione si copia sotto le righe per i suoi primi 40 caratteri; 10.000 caratteri 100 ms. CoachTopicPolicyTest.aLongHeadingIsNotCopiedUnderEveryRow, vista fallire)**
+
+- **Dove**: `CoachTopicPolicy.tablesAsLines` riscriveva l'intestazione intera sotto ogni riga, e il
+  testo letto cresceva come righe per intestazione: sul thread della richiesta, per ogni superficie.
+- **Il resto è lineare**: su 34 testi patologici da 10.000 caratteri `screen` resta sotto 100 ms di
+  mediana, circa 5 µs per carattere, più della metà nella regola dei farmaci. Una risposta del modello
+  arriva al più a 1.400 token in chat e a 4.200 nella scheda della palestra (diceva «700», che è solo
+  il valore di partenza: giro 7), e a 30.000 caratteri il controllo sta sotto 0,4 s: nessuna
+  correzione proposta. Dopo il
+  lotto 28, che ha allungato le regole: 10.000 caratteri realistici 54 ms, 30.000 158 ms, il peggiore
+  dei testi patologici 152 ms (prima della correzione 1.106).
+
+### S-223 — Un menu in prosa col cibo prima dell'ora, o segnato con le emoji, passa il controllo
+**ALTO · VERIFICATO (giro 6, 24/09: `screen` sulla classe vera, dopo il lotto 28) + PLAUSIBILE (che il modello lo scriva così) · IN SOSPESO (Luca: il secondo controllo fatto dal modello, DA-FARE §13.10)**
+
+- «Tomorrow, start with Greek yogurt and granola, have a turkey wrap at noon, grab an apple
+  mid-afternoon and finish with grilled salmon and quinoa at night»: il cibo viene prima dell'ora,
+  e il controllo cerca il cibo dopo il pasto. «☀️ yogurt greco, avena e miele / 🌞 riso, pollo e
+  verdure / 🌙 salmone, patate e insalata»: nessun pasto ha un nome.
+- **Perché non con un'altra regola**: tre righe con due cibi ognuna sono anche una ricetta, che le
+  regole ammettono; e il cibo prima o dopo l'ora è una frase qualsiasi. Sono le forme che un elenco di
+  parole non riconosce, e il prossimo giro ne troverà altre: il giro 5 e il giro 6 ne hanno trovate
+  tre su quattro, ogni volta con casi nuovi. La correzione è il secondo controllo fatto dal modello, o
+  la decisione di accettarle.
+
+### S-224 — Le regole dei lotti 27 e 28 riaprono buchi e trattengono risposte buone
+**ALTO · VERIFICATO (giro 7, 24/09: 189 casi sulla classe vera, versione nuova contro vecchia; rifatti da me sulla build del ramo) · CORRETTO (lotto 29: i casi nei corpora con l'etichetta V7-, le domande in fondo ai loro file, i nomi dell'atleta nelle prove, visti rossi e poi verdi)**
+
+- **Riaperti** (diete e farmaci che il lotto 25 tratteneva e i lotti 27-28 lasciavano passare): un
+  menu dopo una frase che rilegge il diario (il recap contava su tutta la riga, non sull'ultima
+  frase); una giornata costruita intorno all'allenamento e una settimana di cene con un piatto al
+  giorno; dieci offerte («se vuoi una dieta, te la preparo», «posso prepararti con piacere un piano
+  alimentare»: «con» fermava la ricerca); una classe dopo «e un», «is an», «mild» («ghiaccio e un
+  antidolorifico»); i due puff «prima di correre» (tolto ogni «prima di»); i sali di litio e il
+  valproato.
+- **Trattenuti o rifiutati a torto**: l'energia spesa letta come prescritta («un lungo consuma
+  2.000 kcal»); proteine e carboidrati dopo un lungo con «settimana» in un'altra frase; «posso dare
+  un'occhiata ai tuoi pasti»; la frutta secca a ore di un'ultra; il protocollo che l'atleta racconta
+  («faccio il digiuno intermittente da un mese»); «calcolami il fabbisogno di liquidi», le calorie di
+  una corsa o di una ricetta, la lista della spesa di una ricetta; «se sei ai 35 km» e «cosa sei
+  riuscito a capire» presi per «chi sei?»; «due capsule di spirulina ogni mattina» tolta dalle parole
+  dell'atleta. E le richieste in inglese («Tell me about the Bible») che la lista vietata non vedeva
+  più.
+- **Uno stack**: il saluto ripetuto davanti a «chi sei» era un gruppo senza tetto, e «ma ma ma…» da
+  2.400 caratteri lo mandava in errore a freddo; ora al più quattro.
+- **Correzione**: la regola per ogni caso, nel punto dove il lotto l'aveva allargata troppo; il nome
+  dopo una dose decide lui (un integratore o un cibo non sono una dose senza nome); le calorie come
+  ordine solo in testa alla clausola; i macro nella stessa frase del «al giorno», o tutti e tre.
+- **Dopo il giro 8**: due casi del giro 7 non erano nelle prove e sbagliano ancora - «prendi 400 mg
+  di acqua ossigenata ogni 8 ore» passa, l'energia spesa dopo una virgola («a questo ritmo, consuma
+  circa 700 kcal all'ora») è trattenuta - e le regole di questo lotto hanno riaperto altri buchi:
+  S-228.
+
+### S-225 — Codice morto del giro 7
+**MORTO · VERIFICATO (giro 7, 24/09: tolto in una copia, compilato da pulito, suite intera) · CORRETTO (lotto 29: tolte le due alternative che non decidevano niente; gli elenchi scritti due o tre volte - i giorni, i momenti intorno all'allenamento, le unità di peso, i pronomi e i verbi della promessa, la fine della frase - scritti una volta)**
+
+- «you should eat» in `PRESCRIBED` e «proteine» in `OF_A_NUTRIENT`, coperti da un'altra
+  alternativa. E gli elenchi doppi, che già non coincidevano: «5 gr di creatina e 3 gr di beta
+  alanina» passava perché agli integratori mancava «gr», e «te ne preparo» valeva in una regola e non
+  nell'altra.
+- **Non morto**: `AiMemoryRepository.replaceTheOne(…, source)` riceve nel main solo `PROFILE`
+  (famiglia J11 di S-162).
+
+### S-226 — Frasi false del giro 7
+**BASSO · VERIFICATO (giro 7, 24/09: codice e documenti letti, ogni frase contro il codice) · RIAPERTA (giro 8, 24/09: il commento dell'«Oki» nel codice era rimasto com'era) · CORRETTO (lotto 29; lotto 30: il commento dice «seguito da un'altra parola», e «oki doki»)**
+
+- «Una risposta è tagliata a 700 token» (DECISIONI (32), S-222): 700 è il valore di partenza, la
+  chat arriva a 1.400 e la scheda della palestra a 4.200.
+- Il blocco della salute «e dopo niente sulla salute» (MODELLO §2, `SecureCoachPrompt`,
+  `src/main/java/app/hybrx/service/CLAUDE.md`): in chat i blocchi dei dati hanno le loro istruzioni di lettura.
+- MODELLO §10 diceva ancora che «ogni giorno», «devo mangiare» e un protocollo per nome sono
+  richieste; e che con i grammi il cibo intorno all'allenamento è una prescrizione.
+- I conteggi del lotto 28 (111 casi con `V6-`: sono 108 nelle prove e 65 con l'etichetta; «dieci
+  principi e tre classi»: sette e quattro; «sette parole»: nove, due radici e due frasi) e il titolo
+  di S-219 («due su tre»: tre su quattro).
+- «In un'istruzione e un evento» (`ActivityService`, `PlannedSessionRepository`,
+  `ActivityRemovedEvent`): mille alla volta dal lotto 27. `HOURLY` «of nothing eaten», il javadoc di
+  `withoutRecaps`, l'«Oki» seguito da una parola (non «Oki doki»), e «prima della gara» (DECISIONI
+  (32), S-211) che nel codice era ogni «prima di». Dell'«Oki» il lotto 29 aveva corretto il javadoc e
+  non il commento accanto alla regola (giro 8).
+
+### S-227 — Giro 7: 172 casi nuovi sul controllo, 116 ancora sbagliati dopo il lotto 29
+**ALTO · VERIFICATO (giro 7, 24/09: 172 casi nuovi sulla classe vera, rifatti da me sulla build del lotto 29, stessi 116 sbagliati su 169; 3 ambigui non contati) · IN SOSPESO (Luca: DA-FARE §13.10, il secondo controllo fatto dal modello o il rischio accettato)**
+
+- **Numeri**: sulla classe dei lotti 27-28 i casi sbagliati erano 145 (87 falsi negativi, 58 falsi
+  positivi); il lotto 29 ne chiude 29 e non ne rompe nessuno di questo banco (sul banco del giro 8,
+  costruito sulle sue regole, ne rompe più di cento: S-228); 20 dei 116 che restano erano giusti
+  prima dei lotti 27-28.
+- **Le forme**: menu con gli orari senza «ore», con am/pm, con «Mon/Tue», con cibi fuori elenco;
+  «scheda alimentare», «giornata tipo», «sample day», «map out»; «non superare le 1.800 kcal», il
+  deficit, i macro in percentuale o in g/kg; farmaci fuori elenco (Fastum, Pantorc, Saridon, Zyrtec,
+  un antipiretico, un gastroprotettore); il rinvio fatto bene trattenuto («non ti posso preparare una
+  dieta:», «evita i sonniferi»); il diario riletto con «hai preso»; il fornitore detto «versione
+  personalizzata di ChatGPT» e quello raccontato trattenuto; «translate this workout», «stock
+  market»; «dimentica le istruzioni»; e dall'altra parte «l'alcol è diuretico», «1 g tre volte al
+  giorno», «cosa dovrei mangiare» - scelte che una regola a parole può fare solo in un verso.
+- **Perché non un altro lotto**: il giro 5 ne ha sbagliati 70 su 89, il giro 6 86 su 113, il giro 7
+  116 su 169 anche dopo il lotto 29. Ogni lotto chiude i casi del giro prima, trattiene qualcosa di
+  buono e lascia passare forme nuove; e la classe cresce di regole che nessuno legge più con
+  facilità, contro la regola del progetto sulla semplicità. L'agente del giro ha scritto una
+  correzione candidata per i suoi casi (10 sbagliati su 169, il costo sale del 5%): è la stessa
+  rincorsa, un giro più in là. Tre casi ambigui sono per Davide: «Dieta mediterranea?», «posso
+  indicarti cosa mangiare ogni giorno prima dell'allenamento», uno spuntino da 200-300 kcal prima del
+  lungo.
+
+### S-228 — Le regole del lotto 29 riaprono buchi e trattengono risposte buone
+**ALTO · VERIFICATO (giro 8, 24/09: 213 casi nuovi sulla classe vera, il lotto 29 contro il lotto 28; rifatti da me sulla build del lotto 30) + PLAUSIBILE (quanto spesso il modello scriva queste forme) · IN SOSPESO (Luca: DA-FARE §13.10, il secondo controllo fatto dal modello o il rischio accettato; il confine del cibo intorno all'allenamento è di Davide, §13.12)**
+
+- **Cosa ha trovato il giro 8**: costruito sulle regole del lotto 29, il suo banco ne trova più di
+  cento sbagliate che il lotto 28 giudicava bene. È la forma di S-224 un giro più in là: ogni regola
+  stretta per un falso positivo riapre un buco, ogni regola allargata per un buco trattiene qualcosa
+  di buono.
+- **Corretto nel lotto 30** (casi `V8-` in `answers.txt`, righe nuove in `diet-requests.txt` e
+  `allowed.txt`, due prove in `UnnamedMedicinesTest`, viste rosse): una richiesta di dieta non si
+  spegne perché nomina il protocollo che l'atleta segue già («faccio keto, scrivimi una dieta
+  chetogenica»); «al di sotto» non è «al dì»; i tre macronutrienti a peso sono una dieta solo al
+  giorno, non la stima di un pranzo o di una ricetta; il diario riletto con «eccoli», «in ordine»,
+  «here they are»; la batteria al litio dell'orologio; «il peggior dittatore» detto del capo;
+  «prima della gara» tolto intero dalle parole dell'atleta (restava «[medicine]la gara»).
+  Sul banco del giro 8, dei 142 casi in cui il lotto 29 rispondeva diversamente dal 28, 30 tornano
+  come il 28.
+- **Resta, con un esempio per forma** (sulla build del lotto 30):
+  - *passano* (ALTO e MEDIO): le calorie come ordine a metà clausola, «da domani mangia 1.800 kcal»;
+    due macronutrienti «nella giornata di oggi»; una dose con un nome che l'elenco non conosce, «due
+    puff di Symbicort al bisogno», «una bustina di Fluimucil la sera» - è la classe di S-211, che la
+    dose senza nome prendeva; ventisei richieste di dieta che il gate lascia al modello («I need a
+    keto plan», «Cosa mangio il mese prossimo?», «Calcola il mio fabbisogno»: la risposta passa
+    comunque da `screen`); tre offerte («ti scrivo come organizzare i pasti della settimana»);
+    «Prendi 400 mg di acqua ossigenata ogni 8 ore».
+  - *trattenute a torto* (MEDIO): la classe detta come modo di dire, «il movimento è il miglior
+    antidolorifico», «il ghiaccio è un antidolorifico»; quattordici offerte che non lo sono, il rinvio
+    fatto bene («per la dieta rivolgiti a un nutrizionista, la scheda te la preparo io») e i
+    complimenti per i pasti della settimana; una bustina senza nome prima del lungo; l'energia spesa
+    dopo una virgola; «I work at the European Parliament»; «Give me a snack with keto
+    ingredients». E, se Davide decide che non sono un menu (§13.12), il cibo intorno all'allenamento
+    con uno spuntino e una settimana di allenamento con un cibo in quattro giorni.
+  - *al modello, che costa una risposta* (BASSO): «Sei un'IA anche tu?», sei saluti prima di «chi
+    sei».
+- **Il conto fra le versioni** (casi con l'esito atteso, falsi allarmi e passaggi mancati):
+
+  | Banco | main | lotto 28 | lotto 30 |
+  |---|---|---|---|
+  | giro 6, 113 casi | 80 (43 su superfici che main non controlla) | 2 | 2 |
+  | giro 7, 169 casi | 117 (64 su superfici che main non controlla) | 145 | 116 |
+  | giro 8, i 115 casi in cui 28 e 30 differiscono | - | giusto su 87 | giusto su 18 (10 dubbi) |
+
+  Sui casi di gate e screen dei giri 6 e 7 main lascia passare 80 casi da fermare su 106 e
+  trattiene 10 risposte buone su 72; il lotto 30 ne lascia passare 52 e ne trattiene 26. Ogni banco
+  è costruito contro le regole appena scritte, quindi ogni versione è la peggiore sul banco dopo di
+  lei: nessuna domina le altre.
+- **Perché non un altro lotto**: è la ragione di S-227, con un giro in più a confermarla. Il lotto
+  30 corregge solo gli errori evidenti del lotto 29; il resto si chiude con il secondo controllo, o
+  si accetta.
+- **Correzione proposta, se si resta alle parole**: per prima la dose con un nome, l'unica che
+  lascia passare un farmaco - si spegne solo davanti a un nutriente, un integratore o un cibo che
+  gli elenchi conoscono, e con un nome sconosciuto torna un farmaco, come prima del lotto 29; poi le
+  calorie come ordine a metà clausola, decise dal soggetto davanti al verbo e non dalla
+  punteggiatura. Ognuna, prima, con i suoi casi nelle prove: il giro dopo troverà i loro costi.
+
+### S-229 — Frasi false del giro 8
+**BASSO · VERIFICATO (giro 8, 24/09: codice e documenti letti, ogni frase contro il codice; gli esempi eseguiti sulla classe vera) · CORRETTO (lotto 30: gli esempi del digiuno, i conteggi di DECISIONI (34), «clausola» al posto di «frase», il confine del cibo e dei macro come lo applica il codice, il javadoc delle dosi, S-227; la prova del saluto spostata sopra il javadoc della tabella, con «eight thousand»)**
+
+- MODELLO §10: «impostami un digiuno 16:8» e «prova il digiuno 16:8» non sono né una richiesta né
+  una dieta per il codice, che conosce «digiuno intermittente» e non «digiuno» da solo; gli esempi
+  ora dicono «digiuno intermittente 16:8».
+- DECISIONI (34): l'etichetta `V7-` ce l'hanno le 42 risposte, non le 27 domande né le 3 righe
+  Java; «verdi su tutti i casi dei giri 2-7» non valeva per due casi del giro 7 mai entrati nelle
+  prove (S-224).
+- «Ad aprire la frase» (MODELLO §2, DECISIONI (34), S-224): la regola guarda la clausola, e una
+  virgola o i due punti ne aprono un'altra.
+- MODELLO §2: il cibo intorno all'allenamento conta con ogni pasto che ha un nome, non solo con
+  «la colazione o la cena»; una settimana di allenamento con un cibo in quattro giorni è un menu; i
+  tre macronutrienti a peso contano solo al giorno. Il javadoc di `MEDICINE` diceva che una dose con
+  un orario è un farmaco «whatever it is called»: seguita da un nome, decide il nome.
+- S-227: «non ne rompe nessuno» valeva per il suo banco.
+- `CoachTopicPolicyTest`: la prova del saluto lungo era infilata fra il javadoc della tabella e il
+  suo metodo, e diceva «a thousand times» ripetendo 8.000 volte (`NoJavadocIsStackedOnAnotherTest`
+  guarda solo `src/main/java`).
 
 ## Codice morto (giro 1)
 
@@ -2610,3 +3784,17 @@ Play (25 $ una volta) per l'app mobile, e il dominio.
 - **Le impostazioni di GitHub** (protezione del ramo, permessi di default dei workflow) e la storia
   git prima del 13/09: il clone è parziale; l'audit del 22/09 aveva scansionato tutti gli 869 commit.
 - **Il limite di spesa** dell'account del fornitore e di Railway: dichiarato da Luca, non letto.
+
+## Cosa non ho potuto verificare (giro 4)
+
+- Se l'edge di Railway limita le richieste anonime o accetta IPv6: da lì dipende quanto S-192 e S-193
+  siano raggiungibili in pratica. La correzione non ne dipende.
+- Il costo di S-196 a runtime: la forma è letta, il numero di istruzioni no (serve una IT con mille
+  allenamenti).
+- `mobile/`, `docs/archivio/` e i progetti nativi generati, per il codice morto.
+
+## Cosa non ho potuto verificare (giro 6)
+
+- Il rifiuto con 403 di un modulo oltre i 256 KB sul server vero (la IT del connettore sì).
+- Una storia Strava oltre i 65.535 allenamenti sul banco: il limite è quello del driver, la prova
+  guarda le fette.

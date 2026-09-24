@@ -41,7 +41,7 @@ class RegistrationAccentTest {
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final PasswordPolicy policy = mock(PasswordPolicy.class);
     private final RegistrationService registration =
-            new RegistrationService(users, encoder, policy);
+            new RegistrationService(users, encoder, policy, 1_000);
 
     private RegistrationForm formWith(String accent) {
         when(policy.validate(anyString())).thenReturn(new PasswordPolicy.ValidationResult(true, null));

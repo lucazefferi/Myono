@@ -112,8 +112,8 @@ class WhyDidYouSkipItTest {
 
         String branch = service.substring(moved, service.indexOf("session.skip(why);", moved));
         assertThat(branch)
-                .as("sposta")
-                .contains("session.moveTo(moveTo)");
+                .as("sposta, dalla stessa strada dello «Sposta» (giro 4: una seduta fatta non si sposta)")
+                .contains("this.moveTo(userId, sessionId, moveTo)");
         assertThat(branch)
                 .as("e non chiude: una seduta rimandata non è una seduta saltata")
                 .doesNotContain("session.skip(");
@@ -260,8 +260,49 @@ class WhyDidYouSkipItTest {
                 PlannedStatus.PLANNED, null, null));
     }
 
+    /**
+     * «L'ho fatta un altro giorno» propone oggi, non il giorno saltato, e un giorno rifiutato si dice.
+     *
+     * <p>Il campo era già scritto con il giorno della seduta, cioè un giorno passato che lo
+     * spostamento rifiuta: premendo Salva così com'era, la scatola tornava uguale e nessuno diceva
+     * perché (scan, giro 5).
+     */
+    @Test
+    @DisplayName("il giorno proposto è oggi, e un giorno rifiutato ha il suo perché")
+    void movingProposesTodayAndSaysNo() {
+        String html = render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                PlannedStatus.PLANNED, null, null),
+                java.util.Map.of("skipMoveFrom", LocalDate.of(2026, 9, 13),
+                        "skipMoveTo", LocalDate.of(2027, 9, 12),
+                        "skipError", "skipbox.error.moveTo"));
+
+        assertThat(html).contains("value=\"2026-09-13\"").contains("min=\"2026-09-13\"")
+                .contains("max=\"2027-09-12\"").doesNotContain("value=\"2026-09-12\"");
+        assertThat(html).contains("da oggi in avanti").doesNotContain("??");
+        // Il perché si vede: la voce torna aperta, e il messaggio ha la classe che ha uno stile
+        // (giro 6: dentro una voce chiusa, con una classe che nessuna regola disegna).
+        assertThat(movedOption(html)).as("la voce dello spostamento è aperta").containsPattern("\\sopen\\b");
+        assertThat(html).containsPattern("<p class=\"field-error\">[^<]*da oggi in avanti");
+        assertThat(movedOption(render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                PlannedStatus.PLANNED, null, null))))
+                .as("senza errore resta chiusa").doesNotContainPattern("\\sopen\\b");
+    }
+
+    /** L'apertura della voce che contiene il campo del giorno: il suo tag {@code <details>}. */
+    private static String movedOption(String html) {
+        int field = html.indexOf("id=\"skip-move\"");
+        int details = html.lastIndexOf("<details", field);
+        return html.substring(details, html.indexOf('>', details) + 1);
+    }
+
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
     private static String render(PlannedSessionView missed) {
+        return render(missed, java.util.Map.of("skipMoveFrom", LocalDate.of(2026, 9, 13)));
+    }
+
+    private static String render(PlannedSessionView missed, java.util.Map<String, Object> extra) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -295,6 +336,7 @@ class WhyDidYouSkipItTest {
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("skipAsk", missed);
+        extra.forEach(context::setVariable);
         return ((TemplateEngine) engine).process("fragments/skip-box",
                 java.util.Set.of("skipBox"), context);
     }

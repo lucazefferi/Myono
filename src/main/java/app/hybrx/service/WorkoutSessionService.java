@@ -21,7 +21,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.LoadPoint;
-import app.hybrx.dto.LoadSet;
 import app.hybrx.dto.LoadTrendView;
 import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.WorkoutStart;
@@ -60,8 +59,6 @@ import app.hybrx.util.IdGenerator;
 @Service
 public class WorkoutSessionService {
 
-    /** How many workouts one page of {@link #history} holds. */
-    public static final int PAGE_SIZE = 30;
 
     /**
      * How many recent sessions the coach reads for the advice under the dashboard boxes. The home
@@ -302,22 +299,6 @@ public class WorkoutSessionService {
         return sessions.findByIdAndUserId(sessionId, userId).map(WorkoutSessionService::toView);
     }
 
-    /**
-     * The athlete's logged workouts, newest first, a page at a time.
-     *
-     * <p>No caller today: the history page reads through {@code TrainingHistoryService}, ten to a
-     * page. Dead code, listed in the production scan for the pruning lot.
-     *
-     * <p>Paged rather than unbounded. Someone training four times a week has two hundred of these
-     * after a year, and a list page has no business loading a year of set logs to draw thirty rows.
-     */
-    @Transactional(readOnly = true)
-    public List<WorkoutSessionSummary> history(UUID userId, int page) {
-        return sessions.findByUserIdOrderByStartedAtDesc(
-                        userId, PageRequest.of(Math.max(page, 0), PAGE_SIZE))
-                .stream().map(WorkoutSessionService::toSummary).toList();
-    }
-
     /** The most recent few, for the prompts and fingerprints of the dashboard advice. */
     @Transactional(readOnly = true)
     public List<WorkoutSessionSummary> recent(UUID userId) {
@@ -394,8 +375,13 @@ public class WorkoutSessionService {
      */
     @Transactional
     public void saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
-            Map<UUID, SetFields> values, UUID toggle) {
+            Map<UUID, SetFields> values, UUID toggle, String name) {
         withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            // Il nome c'e' solo nel modulo di un esercizio aggiunto in palestra; dove il modulo non
+            // lo manda arriva nullo, e nullo o vuoto lascia quello che c'era.
+            if (name != null && !name.isBlank()) {
+                exercise.rename(TrainingPlanService.exerciseName(name));
+            }
             if (values != null) {
                 values.forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
                         set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
@@ -694,9 +680,14 @@ public class WorkoutSessionService {
      * athlete has already finished. The summary is cached afterwards only if the session still
      * matches the snapshot the model actually saw.
      *
+     * <p>The session note is not a parameter: it is already stored, by its own form, and finishing
+     * reads it as it is. It used to be one, the finish form never sent it, and every finished
+     * workout lost its note - before the reading below could make it a note for the coach (scan
+     * S-146).
+     *
      * @return empty when the session does not belong to this athlete
      */
-    public Optional<GymCoachReply> finish(UUID userId, UUID sessionId, String notes) {
+    public Optional<GymCoachReply> finish(UUID userId, UUID sessionId) {
         // Everything the athlete typed during this workout, gathered inside the transaction where
         // the entities are still attached and handed over afterwards as one string. See below.
         java.util.concurrent.atomic.AtomicReference<String> written =
@@ -706,7 +697,6 @@ public class WorkoutSessionService {
                     if (session.isFinished()) {
                         return FinishSnapshot.finished(session.getAiSummary());
                     }
-                    session.updateNotes(clean(notes, TextLimits.WORKOUT_NOTES));
                     session.finish();
                     written.set(everythingWrittenIn(session));
                     // The schedule learns from the workout before the transaction commits. It is
@@ -1208,7 +1198,7 @@ public class WorkoutSessionService {
     }
 
     private static WorkoutSessionView toView(WorkoutSession session) {
-        return new WorkoutSessionView(session.getId(), session.getPlanId(), session.getPlanName(),
+        return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
                 session.awaitingAdoption(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList());

@@ -58,6 +58,11 @@ class ChatPromptShapeTest {
      * The other half of the same capture: the prompt held the athlete's name, age, weight, height,
      * goals and nutrition targets, and nothing at all about their training. Every figure was behind
      * a tool, and the rules forbade inventing one, so generic advice was the only permitted answer.
+     *
+     * <p>Where the block goes is not asserted here any more. This test used to require it in the
+     * system message, and that was the defect: the block carries the dates the athlete marked and
+     * the titles of their sessions, which are their words. {@link TheRecentTrainingIsTheAthletesDataTest}
+     * runs a turn and reads what the model receives.
      */
     @Test
     @DisplayName("the athlete's recent training is part of the prompt, not only of the tools")
@@ -74,9 +79,6 @@ class ChatPromptShapeTest {
         assertThat(source)
                 .as("le date segnate e il programma, alla chat come ai riquadri")
                 .contains("athleteEvents.forThePrompt(userId), planned.thisWeek(userId)");
-        assertThat(source)
-                .as("it has to be in the system message, where the rest of the context is")
-                .contains("+ training");
     }
     @Test
     @DisplayName("the latest non-expired check-up stays inside the untrusted athlete-data boundary")

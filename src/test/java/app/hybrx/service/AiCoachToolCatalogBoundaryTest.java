@@ -11,31 +11,40 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 
 /** Regression tests for the capabilities the conversational AI is allowed to invoke. */
 class AiCoachToolCatalogBoundaryTest {
 
+    /**
+     * Existing notes are read-only to the model: it may search them and append one from the
+     * athlete's own words, nothing else. <b>Scan S-100.</b> {@code delete_user_note} deleted every
+     * note a search returned under one confirmation - "il ginocchio è guarito" took "operato al
+     * menisco" and "asma da sforzo" with it, three of three - while the security rule in the prompt
+     * and {@code MODELLO.md} both said the model could not delete a note. The athlete deletes from
+     * the notes page, which the coach opens with {@code suggestSections}.
+     */
     @Test
-    @DisplayName("the AI catalogue exposes only the reviewed deletion path for existing notes")
-    void modelGetsOneNarrowMemoryDeletionCapability() throws Exception {
+    @DisplayName("the AI catalogue exposes no way to change or delete an existing note")
+    void existingNotesAreReadOnlyToTheModel() {
         Set<String> exposed = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(Tool.class))
                 .map(Method::getName)
                 .collect(Collectors.toSet());
 
         assertThat(exposed)
-                .contains("saveAthleteNote", "searchTrainingMemory", "deleteUserNote")
-                .doesNotContain("updateAthleteNote", "closeAthleteNote", "deleteAthleteNote");
-
-        Method deletion = AiCoachToolCatalog.class.getDeclaredMethod(
-                "deleteUserNote", String.class, String.class, ToolContext.class);
-        assertThat(deletion.getAnnotation(Tool.class).name()).isEqualTo("delete_user_note");
+                .contains("saveAthleteNote", "searchTrainingMemory")
+                .doesNotContain("updateAthleteNote", "closeAthleteNote", "deleteAthleteNote", "deleteUserNote");
     }
 
+    /**
+     * <b>Scan S-099.</b> No tool applies or cancels a pending change: the athlete's yes or no to a
+     * summary already shown is resolved by the server before the model ({@code CoachActionTurns}),
+     * so a confirmation tool could only ever succeed in the wrong case - a proposal and its
+     * confirmation in the same turn, a "sì" to a question asked in prose, an "ok" in a caption.
+     */
     @Test
-    @DisplayName("the explicit catalogue exposes reviewed reads, drafts and confirmation only")
+    @DisplayName("the explicit catalogue exposes reviewed reads and drafts only")
     void operationalCapabilitiesAreExplicitlyAllowlisted() {
         Set<String> exposed = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(Tool.class))
@@ -50,7 +59,6 @@ class AiCoachToolCatalogBoundaryTest {
                 "getWeeklyVolumes",
                 "searchTrainingMemory",
                 "saveAthleteNote",
-                "deleteUserNote",
                 "getWeeklyPlanContext",
                 "getGymTrainingContext",
                 "getNutritionContext",
@@ -63,8 +71,6 @@ class AiCoachToolCatalogBoundaryTest {
                 "proposeWeekRearrangement",
                 "proposeUndoRearrangement",
                 "proposeAthleteEvent",
-                "confirmPendingChange",
-                "cancelPendingChange",
                 "suggestSections");
     }
 

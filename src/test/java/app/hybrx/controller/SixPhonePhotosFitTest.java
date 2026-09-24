@@ -61,18 +61,29 @@ class SixPhonePhotosFitTest {
                 .isLessThan(6L * phonePhoto.length / 3);
     }
 
+    /**
+     * <b>Scan S-133.</b> Quello che il JDK non sa ricodificare partiva com'era, metadati compresi:
+     * un WebP con la posizione di casa nell'EXIF arrivava al fornitore identico byte per byte, e un
+     * HEIC il fornitore non lo legge nemmeno - la chiamata falliva dopo aver speso la corsia delle
+     * foto. Al modello va solo quello che è stato decodificato e riscritto qui.
+     */
     @Test
-    @DisplayName("una foto che il JDK non sa leggere passa com'è, entro il tetto di sempre")
-    void whatCannotBeDecodedGoesAsItCame() {
+    @DisplayName("una foto che non si può ricodificare non parte, e l'atleta legge cosa mandare")
+    void whatCannotBeReencodedIsNotSent() {
         byte[] heic = new byte[] {0, 0, 0, 24, 'f', 't', 'y', 'p', 'h', 'e', 'i', 'c'};
+        byte[] webp = "RIFF\u0020\0\0\0WEBPVP8X\n\0\0\0\u0008\0\0\0EXIF".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+        byte[] notReallyAJpeg = "questo non è un JPEG".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
-        PhotoIntake.Taken taken = new PhotoIntake().from(
-                List.of(new MockMultipartFile("photos", "foto.heic", "image/heic", heic)));
+        for (MockMultipartFile upload : List.of(
+                new MockMultipartFile("photos", "foto.heic", "image/heic", heic),
+                new MockMultipartFile("photos", "foto.webp", "image/webp", webp),
+                new MockMultipartFile("photos", "foto.jpg", "image/jpeg", notReallyAJpeg))) {
+            PhotoIntake.Taken taken = new PhotoIntake().from(List.of(upload));
 
-        assertThat(taken.images()).singleElement().satisfies(image -> {
-            assertThat(image.contentType()).isEqualTo("image/heic");
-            assertThat(image.content()).isEqualTo(heic);
-        });
+            assertThat(taken.refused()).as(upload.getOriginalFilename()).isTrue();
+            assertThat(taken.errorKey()).isEqualTo("photo.error.notAnImage");
+            assertThat(taken.images()).isEmpty();
+        }
     }
 
     /** Un foglio stampato fotografato: fondo chiaro con grana, righe di testo scuro. */

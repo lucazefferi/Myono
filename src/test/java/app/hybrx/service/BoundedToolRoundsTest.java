@@ -32,8 +32,8 @@ import org.springframework.ai.model.tool.ToolExecutionResult;
  *
  * <p>Le specifiche dicono «al massimo cinque invocazioni di strumenti per turno» dall'inizio, e
  * fino all'audit di sicurezza del settembre 2026 (M-8) non lo faceva rispettare nulla: Spring AI
- * ripete il giro finché il modello chiede strumenti, e ogni giro rimanda l'intero contesto più i
- * quarantadue schemi. Due strumenti che si rimpallano sono un conto senza fondo su una domanda
+ * ripete il giro finché il modello chiede strumenti, e ogni giro rimanda l'intero contesto più
+ * lo schema di ogni strumento. Due strumenti che si rimpallano sono un conto senza fondo su una domanda
  * sola.
  *
  * <p>E la seconda metà: il {@code ChatResponse} finale porta l'uso dell'ultimo giro soltanto. Un
@@ -141,6 +141,60 @@ class BoundedToolRoundsTest {
 
         verify(delegate, times(9)).executeToolCalls(any(), any());
         verify(delegate, never()).resolveToolDefinitions(any());
+    }
+
+    /**
+     * <b>Scan S-006.</b> The rounds had a ceiling and a round did not: a model asking for forty tools
+     * at once had forty run, sent back as forty results into the next completion - on the bench, in
+     * one round. Past {@link BoundedToolRounds#MOST_CALLS_PER_ROUND} none of them runs, each is
+     * answered with the reason, and the round still counts.
+     */
+    @Test
+    @DisplayName("troppi strumenti in un giro solo: nessuno parte, ognuno riceve il perché, e il giro conta")
+    void tooManyToolsAtOnceRunNone() {
+        int asked = BoundedToolRounds.MOST_CALLS_PER_ROUND + 1;
+        List<AssistantMessage.ToolCall> calls = java.util.stream.IntStream.rangeClosed(1, asked)
+                .mapToObj(i -> new AssistantMessage.ToolCall("call-" + i, "function", "getTodayWorkout", "{}"))
+                .toList();
+        ChatResponse many = new ChatResponse(List.of(new Generation(
+                AssistantMessage.builder().content("").toolCalls(calls).build())));
+
+        ToolExecutionResult answered = rounds.executeToolCalls(promptFor(turn), many);
+
+        verify(delegate, never()).executeToolCalls(any(), any());
+        ToolResponseMessage answer = (ToolResponseMessage) answered.conversationHistory()
+                .get(answered.conversationHistory().size() - 1);
+        assertThat(answer.getResponses()).hasSize(asked)
+                .allSatisfy(response -> assertThat(response.responseData()).contains("at most"));
+        assertThat(rounds.spentBy(turn).rounds()).isEqualTo(1);
+    }
+
+    /**
+     * What a tool brings back is the athlete's words too - a note from the search, the note on an
+     * exercise - and reaches the model with the medicines unnamed, like every other word of theirs
+     * (scan S-104).
+     */
+    @Test
+    @DisplayName("quello che trovano gli strumenti arriva al modello senza il nome dei farmaci")
+    void whatTheToolsFindIsUnnamed() {
+        ToolResponseMessage found = ToolResponseMessage.builder()
+                .responses(List.of(new ToolResponseMessage.ToolResponse("call-1",
+                        "searchTrainingMemory", "[{\"note\":\"prendo l'Oki per il ginocchio\"}]")))
+                .build();
+        when(delegate.executeToolCalls(any(), any())).thenReturn(ToolExecutionResult.builder()
+                .conversationHistory(List.of(new UserMessage("il ginocchio?"), found))
+                .build());
+
+        ToolExecutionResult result =
+                rounds.executeToolCalls(promptFor(turn), responseAskingForATool(0, 0));
+
+        ToolResponseMessage handedOn = (ToolResponseMessage) result.conversationHistory().get(1);
+        assertThat(handedOn.getResponses()).singleElement().satisfies(reply -> {
+            assertThat(reply.responseData()).isEqualTo("[{\"note\":\"prendo l'[medicine] per il ginocchio\"}]");
+            assertThat(reply.id()).isEqualTo("call-1");
+            assertThat(reply.name()).isEqualTo("searchTrainingMemory");
+        });
+        assertThat(result.conversationHistory().get(0).getText()).isEqualTo("il ginocchio?");
     }
 
     private static Prompt promptFor(UUID turnId) {

@@ -125,8 +125,7 @@ public class StravaConnectionRepository {
                 rs.getObject("id", UUID.class), rs.getObject("user_id", UUID.class),
                 rs.getLong("provider_user_id"), rs.getString("access_token_ciphertext"),
                 rs.getString("refresh_token_ciphertext"), rs.getTimestamp("token_expires_at").toInstant(),
-                instant(rs, "last_synced_at"), rs.getObject("manual_sync_day", LocalDate.class),
-                rs.getInt("manual_sync_count"), instant(rs, "last_manual_sync_at"),
+                instant(rs, "last_synced_at"), instant(rs, "last_manual_sync_at"),
                 rs.getString("status"), rs.getString("last_error"));
     }
 

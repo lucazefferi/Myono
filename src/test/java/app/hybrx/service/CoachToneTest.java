@@ -31,17 +31,24 @@ class CoachToneTest {
     @Test
     @DisplayName("every tone carries the same rules, unaltered")
     void theRulesAreIdenticalAtEverySetting() {
-        String plain = prompt.systemPrompt();
-
+        // What comes before the tone, at every setting: compared with each other, and no longer with
+        // a prompt without a tone - that one only a test ever asked for (scan S-139).
+        String rules = null;
         for (CoachTone coach : CoachTone.values()) {
             for (CoachTone nutrition : CoachTone.values()) {
                 String withTone = prompt.systemPrompt(new CoachTones(coach, nutrition));
+                String before = withTone.substring(0,
+                        withTone.indexOf("HOW TO SPEAK TO THIS ATHLETE"));
 
-                assertThat(withTone)
+                if (rules == null) {
+                    rules = before;
+                }
+                assertThat(before)
                         .as("%s/%s dropped or altered the rules", coach, nutrition)
-                        .startsWith(plain);
+                        .isEqualTo(rules);
             }
         }
+        assertThat(rules).contains("MUST come from a tool");
     }
 
     /** The two settings are independent: one can be gentle while the other is blunt. */

@@ -24,7 +24,7 @@ class RenderTraceTest {
     @Test
     @DisplayName("the phases are named, in order, and add up to the whole")
     void thePhasesAddUp() throws InterruptedException {
-        RenderTrace trace = RenderTrace.start("dashboard");
+        RenderTrace trace = RenderTrace.start();
         Thread.sleep(3);
         trace.mark("summary");
         Thread.sleep(3);
@@ -52,7 +52,7 @@ class RenderTraceTest {
     @DisplayName("the trace is left where the whole-request timer will find it")
     void theTwoInstrumentsMeet() {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        RenderTrace trace = RenderTrace.start("dashboard");
+        RenderTrace trace = RenderTrace.start();
 
         trace.leaveOn(request);
 
@@ -66,7 +66,7 @@ class RenderTraceTest {
     @Test
     @DisplayName("a trace can only ever carry phase names and durations")
     void nothingPersonalCanReachTheLine() {
-        RenderTrace trace = RenderTrace.start("dashboard");
+        RenderTrace trace = RenderTrace.start();
         trace.mark("summary");
 
         assertThat(trace.phases()).matches("[a-zA-Z]+=[0-9]+( [a-zA-Z]+=[0-9]+)*");

@@ -20,7 +20,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.hybrx.model.AthleteGoal;
-import app.hybrx.model.MemorySource;
 
 /**
  * Reads a sentence an athlete wrote about their training and finds the goals in it.
@@ -172,11 +171,13 @@ public class GoalTextReader {
         }
 
         // Their sentence, kept. "Maratona di Roma a marzo" is a date and a race the tick cannot carry,
-        // and it is the part a proposed week is actually shaped by.
-        String noteRefusal = memory.addNote(userId, cleaned, MemorySource.PROFILE);
-        if (noteRefusal != null) {
+        // and it is the part a proposed week is actually shaped by. One note, the latest: every
+        // «Analizza» added one more, first as a copy of the same sentence (scan, giro 4) and then as
+        // a note nothing counted (giro 5). The completion above has been paid; this is its embedding.
+        MemoryService.Remembered kept = memory.rememberGoals(userId, cleaned);
+        if (kept != MemoryService.Remembered.STORED) {
             log.info("Read {} goal(s) for user {} but could not keep the note: {}",
-                    found.size(), userId, noteRefusal);
+                    found.size(), userId, kept);
         }
         return new Reading(found, null);
     }

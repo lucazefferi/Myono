@@ -67,7 +67,7 @@ class CoachReadsThePlannedScheduleTest {
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)));
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy());
     }
 
     /** La seduta di oggi: palestra, nessun orario, e punta alla scheda "A-Forza". */
@@ -155,7 +155,7 @@ class CoachReadsThePlannedScheduleTest {
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Squat", null, List.of()),
                         new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of()),
                         new PlanExerciseView(UUID.randomUUID(), "Trazioni", null, List.of())),
-                0, null)));
+                0)));
     }
 
     @Test

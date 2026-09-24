@@ -44,19 +44,36 @@ async function configureAndroidDataExtraction(manifestPath) {
   await replace(manifestPath, 'android:allowBackup="false" android:usesCleartextTraffic="false"',
     'android:allowBackup="false" android:usesCleartextTraffic="false" android:dataExtractionRules="@xml/data_extraction_rules"');
 }
-// Scan S-035. Capacitor's CapacitorCookies plugin registers a JavaScript interface on the WebView
-// that writes cookies - HttpOnly ones included - and it is registered even with the plugin
-// disabled. Nothing of ours uses it; kept, an XSS on our origin would become a session fixation,
-// with the phone's health data landing in the attacker's account. Removed as soon as the bridge
-// exists, which is before the first page commits, so no document of ours ever sees it.
+// Scan S-035. Capacitor registers two core plugins whatever the configuration says, and any script
+// on the page can call them: CapacitorCookies writes cookies - HttpOnly ones included - and adds a
+// JavaScript interface that does the same; CapacitorHttp makes native requests with the WebView's
+// cookies and hands every header back, Set-Cookie included. Nothing of ours uses either. Kept, an
+// XSS on our origin would become a session fixation - the phone's health data landing in the
+// attacker's account - or a stolen session. A plugin registered under the same name replaces the
+// core one in the bridge's table (Bridge.registerAllPlugins: core first, ours after) and has no
+// method to call; the interface goes as soon as the bridge exists, before the first page commits.
 const MAIN_ACTIVITY = `package app.hybrx.mobile;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.annotation.CapacitorPlugin;
 
 public class MainActivity extends BridgeActivity {
+
+    /** Scan S-035: CapacitorCookies, with nothing a page could call. */
+    @CapacitorPlugin(name = "CapacitorCookies")
+    public static class NoCookies extends Plugin {}
+
+    /** Scan S-035: CapacitorHttp, with nothing a page could call. */
+    @CapacitorPlugin(name = "CapacitorHttp")
+    public static class NoHttp extends Plugin {}
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Before super.onCreate, which is when the bridge reads this list.
+        registerPlugin(NoCookies.class);
+        registerPlugin(NoHttp.class);
         super.onCreate(savedInstanceState);
         // Scan S-035: no page of ours may write HttpOnly cookies through a JavaScript interface.
         getBridge().getWebView().removeJavascriptInterface("CapacitorCookiesAndroidInterface");
@@ -99,10 +116,11 @@ async function configureAndroidOauth(path, host) {
  * The release build: a version somebody chose, and a signature that is not the debug one.
  *
  * Capacitor generates versionCode 1 / versionName "1.0" and no signing config, so `assembleRelease`
- * produces an unsigned artifact and `assembleDebug` one signed with the keystore every Android SDK
- * ships - the same key on every machine in the world. Either is fine for a build check and neither
- * is something to hand to a tester: a debug build is debuggable, which means its WebView storage,
- * session cookie included, can be read over ADB.
+ * produces an unsigned artifact and `assembleDebug` one signed with a debug keystore Gradle makes on
+ * each machine that has none - a different key per machine, or one shared by everybody who uses the
+ * same runner image. Either is fine for a build check and neither is something to hand to a tester:
+ * a debug build is debuggable, which means its WebView storage, session cookie included, can be read
+ * over ADB (scan S-030).
  *
  * The keystore stays out of the repository and out of the generated project: it arrives through the
  * environment at build time. Without it the release build is simply unsigned, which fails loudly at
@@ -164,11 +182,14 @@ async function configureAndroidAppLinks(path, host, fingerprint) {
 /**
  * Apple's privacy manifest, which a submission is rejected without.
  *
- * It states what the app collects and why it touches the APIs Apple asks a reason for. Health and
- * fitness data, linked to the account, never used for tracking - which is what the notice says and
- * what the server does. The list of accessed APIs is the one this container really uses: the
- * WebView's user defaults. Check it against the built binary before a submission rather than
- * trusting this line, because the answer changes when a plugin is added.
+ * It states what the app collects and why it touches the APIs Apple asks a reason for: everything
+ * the privacy notice says the account holds - health and fitness data, the email and the name, the
+ * account id, photos, and what the athlete writes to the coach (scan S-125: it listed health and
+ * fitness alone, and the store forms are filled in from this list) - linked to the account, never
+ * used for tracking, which is what the notice says and what the server does. The list of accessed
+ * APIs is the one this container really uses: the WebView's user defaults. Check it against the
+ * built binary before a submission rather than trusting this line, because the answer changes when
+ * a plugin is added.
  *
  * Written into the project as a resource, not only onto disk: a manifest Xcode does not bundle is
  * a file nobody reads.
@@ -177,17 +198,13 @@ async function configureIosPrivacyManifest() {
   const manifest = {
     NSPrivacyTracking: false,
     NSPrivacyTrackingDomains: [],
-    NSPrivacyCollectedDataTypes: [{
-      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeHealth',
+    NSPrivacyCollectedDataTypes: ['Health', 'Fitness', 'EmailAddress', 'Name', 'UserID',
+      'PhotosorVideos', 'OtherUserContent'].map(type => ({
+      NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${type}`,
       NSPrivacyCollectedDataTypeLinked: true,
       NSPrivacyCollectedDataTypeTracking: false,
       NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality']
-    }, {
-      NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeFitness',
-      NSPrivacyCollectedDataTypeLinked: true,
-      NSPrivacyCollectedDataTypeTracking: false,
-      NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality']
-    }],
+    })),
     NSPrivacyAccessedAPITypes: [{
       NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
       NSPrivacyAccessedAPITypeReasons: ['CA92.1']
@@ -223,6 +240,71 @@ async function configureIosPrivacyManifest() {
   await writeFile(projectPath, project.writeSync());
 }
 
+/**
+ * The iOS side of scan S-035, and scan S-124.
+ *
+ * S-035: CapacitorCookies and CapacitorHttp are registered on iOS too, whatever the configuration
+ * says, and callable from any script on the page. A plugin instance registered under the same
+ * jsName replaces the core one (CapacitorBridge.registerPluginInstance) and has no method to call;
+ * capacitorDidLoad runs after the bridge exists and before the web view loads anything.
+ *
+ * S-124: the WebView's cookies - the 30-day remember-me among them - live under Library, and an
+ * iCloud or local backup carried them, so a restore on another iPhone opened already signed in.
+ * The two folders WebKit keeps them in are excluded before the first page loads.
+ *
+ * Appended to the template's AppDelegate.swift, which Xcode already compiles, rather than written as
+ * a file of its own that would have to be added to the project; the storyboard is pointed at it.
+ * Not compiled here - there is no Xcode on this side - so the mobile workflow's iOS build is where
+ * a mistake in it shows first.
+ */
+const IOS_BRIDGE = `
+// ---- Hybrx: generated by mobile/scripts/prepare.mjs, do not edit here ----
+
+/// Scan S-035: CapacitorCookies, with nothing a page could call.
+@objc(HybrxNoCookies)
+final class NoCookies: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "HybrxNoCookies"
+    let jsName = "CapacitorCookies"
+    let pluginMethods: [CAPPluginMethod] = []
+}
+
+/// Scan S-035: CapacitorHttp, with nothing a page could call.
+@objc(HybrxNoHttp)
+final class NoHttp: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "HybrxNoHttp"
+    let jsName = "CapacitorHttp"
+    let pluginMethods: [CAPPluginMethod] = []
+}
+
+class HybrxBridgeViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        bridge?.registerPluginInstance(NoCookies())
+        bridge?.registerPluginInstance(NoHttp())
+        // Scan S-124: the session stays out of an iPhone backup.
+        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+        for folder in ["WebKit", "Cookies"] {
+            var url = library.appendingPathComponent(folder, isDirectory: true)
+            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? url.setResourceValues(values)
+        }
+    }
+}
+`;
+async function configureIosBridge() {
+  const delegatePath = 'ios/App/App/AppDelegate.swift';
+  const delegate = await readFile(delegatePath, 'utf8');
+  if (!delegate.includes('import Capacitor')) throw new Error(`Native template changed: ${delegatePath}`);
+  if (!delegate.includes('class HybrxBridgeViewController')) {
+    await writeFile(delegatePath, delegate + IOS_BRIDGE);
+  }
+  await replace('ios/App/App/Base.lproj/Main.storyboard',
+    'customClass="CAPBridgeViewController" customModule="Capacitor"',
+    'customClass="HybrxBridgeViewController" customModuleProvider="target"');
+}
+
 for (const platform of platforms) {
   if (!await exists(platform)) cap('add', platform);
   if (platform === 'android') {
@@ -239,8 +321,16 @@ for (const platform of platforms) {
     const plistPath = 'ios/App/App/Info.plist';
     const info = plist.parse(await readFile(plistPath, 'utf8'));
     // What the app reads, all of it: the sleep was read and not named here (scan S-032), and this is
-    // the sentence both the athlete and App Review hold the app to.
-    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories. Data is sent to your account only after you select the specific synchronisation action.';
+    // the sentence both the athlete and App Review hold the app to. And when: it said "only after you
+    // select the specific synchronisation action", and after the consent the app reads by itself
+    // each time it is opened - the privacy notice says so, this did not (scan S-129).
+    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, and sends them to your account, where the AI coach uses them for its advice. Once you have allowed it in the app, it reads again when you open the app (at most every fifteen minutes) and whenever you ask; never in the background or while the app is closed.';
+    // Scan S-095: the pages offer "take a photo" for meals, schedules, the diet sheet and the
+    // profile, and dictation on the bar. Without these iOS closes the app at the camera and refuses
+    // the microphone on every tap - and App Review rejects the build.
+    info.NSCameraUsageDescription = 'Hybrx uses the camera only when you choose to take a photo: a meal to estimate, a gym schedule or a diet sheet to transcribe, or your profile picture. Photos are read and discarded; only the profile picture is kept.';
+    info.NSMicrophoneUsageDescription = 'Hybrx uses the microphone only while you dictate a message to the coach: from when you tap the microphone until you tap send.';
+    info.NSSpeechRecognitionUsageDescription = 'Hybrx turns your voice into text while you dictate a message to the coach.';
     info.CFBundleURLTypes = [{
       CFBundleURLName: config.appId,
       CFBundleURLSchemes: ['hybrx']
@@ -260,6 +350,7 @@ for (const platform of platforms) {
     }
     await writeFile('ios/App/App/App.entitlements', plist.build(entitlements) + '\n');
     await configureIosPrivacyManifest();
+    await configureIosBridge();
     await replace('ios/App/App.xcodeproj/project.pbxproj', 'CODE_SIGN_STYLE = Automatic;', 'CODE_SIGN_STYLE = Automatic;\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;');
     // Both Debug and Release configurations need the entitlement; the replacement above touches one.
     let project = await readFile('ios/App/App.xcodeproj/project.pbxproj', 'utf8');

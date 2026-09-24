@@ -2,12 +2,12 @@ package app.hybrx.controller;
 
 import app.hybrx.dto.TextLimits;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +31,7 @@ import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.PhotoReadingService;
+import app.hybrx.util.RateLimiter;
 
 /**
  * The chat screen (RF-10).
@@ -41,8 +42,6 @@ import app.hybrx.service.PhotoReadingService;
 @Controller
 public class ChatController {
 
-    private static final Logger log = LoggerFactory.getLogger(ChatController.class);
-
     private final ChatService chat;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
@@ -52,6 +51,8 @@ public class ChatController {
     private final MessageSource messages;
     private final PhotoReadingService photos;
     private final CoachActionTurns actionTurns;
+    private final RateLimiter rateLimiter;
+    private final long messagesPerDay;
 
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
@@ -59,7 +60,11 @@ public class ChatController {
             CoachActionTurns actionTurns,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake,
-            DashboardCommentService comments) {
+            DashboardCommentService comments,
+            RateLimiter rateLimiter,
+            @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay) {
+        this.rateLimiter = rateLimiter;
+        this.messagesPerDay = messagesPerDay;
         this.comments = comments;
         this.photoLimit = photoLimit;
         this.intake = intake;
@@ -71,24 +76,17 @@ public class ChatController {
         this.actionTurns = actionTurns;
     }
 
-
     /**
-     * The chat, on its own screen.
+     * The chat, on its own screen, on the latest conversation.
      *
-     * @param ask a question carried in from a suggestion on the dashboard. It lands in the input
-     *            already typed, for the athlete to send or edit - never sent for them. Arriving on
-     *            a page that has already spent a billed call on a question nobody has read is not
-     *            something a link should be able to do. Rendered with {@code th:value}, so it is
-     *            escaped like any other request parameter, and cut here to the length the field
-     *            itself accepts.
+     * <p>It took an {@code ask}, a question carried in by a link from the dashboard and typed into
+     * the box; the last such link went on 20/09, when the question became a POST to
+     * {@code /chat/ask}, and the parameter stayed with nobody sending it (scan round 3).
      */
     @GetMapping("/chat")
-    public String chatPage(@RequestParam(name = "ask", required = false) String ask, Model model) {
+    public String chatPage(Model model) {
         CurrentUser user = currentUserProvider.get();
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
-        model.addAttribute("ask", ask == null ? null
-                // As long as a question the chat box accepts, so a link cannot smuggle in more.
-                : TextLimits.clip(ask, TextLimits.CHAT_QUESTION));
         return renderThread(model, user.id(), latest);
     }
 
@@ -143,9 +141,9 @@ public class ChatController {
         // The billing guard is untouched and still sits where it was, inside the one call that
         // reaches the model. Nothing is charged for by this method, because nothing happens in it.
         redirect.addFlashAttribute("pendingAsk", question);
-        if (box != null && !box.isBlank()) {
-            redirect.addFlashAttribute("pendingBox", box);
-        }
+        // Only a box that exists, by its own id: the parameter is whatever the sender wrote, and it
+        // went into the session as it came - a megabyte a POST (scan, giro 5).
+        named(box).ifPresent(known -> redirect.addFlashAttribute("pendingBox", known.name()));
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
         return latest == null ? "redirect:/chat" : "redirect:/chat/" + latest;
     }
@@ -164,15 +162,20 @@ public class ChatController {
      * question, which is where this started and is no worse than it was.
      */
     private String askedBy(UUID userId, String box) {
+        return named(box).map(asking -> comments.stored(userId).get(asking))
+                .map(BoxAdvice::closingQuestion)
+                .orElse(null);
+    }
+
+    /** The box a form names, as the card writes it ({@code box.name()}); empty for anything else. */
+    private static java.util.Optional<DashboardBox> named(String box) {
         if (box == null || box.isBlank()) {
-            return null;
+            return java.util.Optional.empty();
         }
         try {
-            DashboardBox asking = DashboardBox.valueOf(box.strip().toUpperCase(Locale.ROOT));
-            BoxAdvice advice = comments.stored(userId).get(asking);
-            return advice == null ? null : advice.closingQuestion();
+            return java.util.Optional.of(DashboardBox.valueOf(box.strip().toUpperCase(Locale.ROOT)));
         } catch (IllegalArgumentException unknownBox) {
-            return null;
+            return java.util.Optional.empty();
         }
     }
 
@@ -241,6 +244,15 @@ public class ChatController {
             Model model) {
 
         CurrentUser user = currentUserProvider.get();
+        // Per atleta, al giorno, e prima di tutto. Ogni messaggio scrive due righe, e le risposte
+        // fisse del server - fuori tema, dieta, «chi sei» - non passano da nessun tetto AI: uno
+        // script con la sessione riempiva il disco del database senza spendere un centesimo (scan
+        // S-089). I tetti AI restano quelli che contano le chiamate al modello. Il messaggio e' suo e
+        // non quello del ritmo al minuto: il secchio si riempie tutto insieme a fine giornata, e
+        // «aspetta un momento» detto a chi deve aspettare ore e' un errore che non dice cosa fare.
+        if (!rateLimiter.tryConsumeFor(user.id(), "chat", messagesPerDay, Duration.ofDays(1))) {
+            return refuse(model, user.id(), conversationId, "chat.error.dailyLimit");
+        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(user.id(), photos)) {
@@ -303,9 +315,20 @@ public class ChatController {
         return intake.from(photos);
     }
 
-    /** Puts one conversation on the model and returns the full page that draws it. */
+    /**
+     * Puts one conversation on the model and returns the full page that draws it.
+     *
+     * <p>The list of conversations and the camera's clip are for the page, not for the thread: they
+     * sat in {@link #putThreadOnModel}, so every message sent read ten conversations that the
+     * fragment coming back never drew (scan round 3).
+     */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
+        model.addAttribute("conversations",
+                history.recentConversations(userId, PageRequest.of(0, 10)));
+        // Whether to draw the clip. Nothing to attach a photograph to when no provider is
+        // configured, and a control that can only fail is worse than no control.
+        model.addAttribute("canSendPhotos", photos.isAvailable());
         return "chat/index";
     }
 
@@ -321,18 +344,16 @@ public class ChatController {
         model.addAttribute("messages", shown);
         model.addAttribute("hasPendingAction", conversationId != null
                 && actionTurns.current(userId, conversationId).isPresent());
-        model.addAttribute("chatDays",
-                conversationId == null ? List.of() : history.daysOf(conversationId, userId, limit));
+        // Grouped from the messages already read, not read a second time (scan S-139: the same query
+        // ran twice on every render). Over the whole set rather than per page, which is why "show
+        // earlier" re-renders the thread instead of prepending a chunk: a page boundary in the
+        // middle of a day would print that day's heading twice.
+        model.addAttribute("chatDays", app.hybrx.dto.ChatDay.group(shown));
         // What the button needs: whether to appear at all, and what to ask for next. The count of
         // messages actually drawn, not the limit that was requested - a conversation of sixty asked
         // for a hundred still has sixty on screen, and the next request must say so.
         model.addAttribute("shownCount", shown.size());
         model.addAttribute("hasEarlier", conversationId != null
                 && history.hasEarlierThan(conversationId, userId, shown.size()));
-        model.addAttribute("conversations",
-                history.recentConversations(userId, PageRequest.of(0, 10)));
-        // Whether to draw the clip. Nothing to attach a photograph to when no provider is
-        // configured, and a control that can only fail is worse than no control.
-        model.addAttribute("canSendPhotos", photos.isAvailable());
     }
 }

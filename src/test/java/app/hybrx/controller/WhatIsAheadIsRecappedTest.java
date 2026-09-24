@@ -67,7 +67,7 @@ class WhatIsAheadIsRecappedTest {
 
     private AthleteEventView race(String title, long daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), EventKind.RACE,
-                title, null, SportType.RUNNING, daysAway);
+                title, null, SportType.RUNNING, daysAway, null, null);
     }
 
     private Model open() {
@@ -138,8 +138,8 @@ class WhatIsAheadIsRecappedTest {
     @DisplayName("e i piani in essere ci sono anche quando la pagina mostra il modulo")
     void thePlansAreThereEvenOnTheFormBranch() {
         when(programme.plans(any(), any())).thenReturn(List.of(
-                new PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, TODAY.plusWeeks(12),
-                        "13 dicembre 2026", true, 42, 0)));
+                new PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, "13 dicembre 2026", true,
+                        42, 0)));
 
         Model model = open();
 

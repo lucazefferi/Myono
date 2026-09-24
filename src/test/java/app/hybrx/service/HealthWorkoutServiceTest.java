@@ -51,7 +51,7 @@ class HealthWorkoutServiceTest {
         when(load.calculate(any(), any(), any(), any())).thenReturn(42.0);
         when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))
                 .thenReturn(java.util.Set.of());
-        when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any(), any(), any()))
+        when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any()))
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.CREATED));
         events = mock(ApplicationEventPublisher.class);
         consents = mock(app.hybrx.repository.HealthConsentRepository.class);
@@ -65,8 +65,7 @@ class HealthWorkoutServiceTest {
         assertThat(service.save(USER, upload, window())).isEqualTo(1);
 
         var captured = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), eq("Morning Run"),
-                eq("com.apple.health"), eq(NOW));
+        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), eq("Morning Run"));
         verify(activities).lockSource(USER, "HEALTHKIT");
         verify(events).publishEvent(new ActivityImportedEvent(USER, ACTIVITY));
         NewActivity activity = captured.getValue();
@@ -95,7 +94,7 @@ class HealthWorkoutServiceTest {
         service.save(USER, upload(List.of(workout("kcal", NOW.minusSeconds(3600), NOW))), window());
 
         var captured = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any(), any(), any());
+        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any());
         assertThat(captured.getValue().calories())
                 .isEqualTo(RestingMetabolism.totalKcal(620, 3600, profile()))
                 .isGreaterThan(620);
@@ -108,14 +107,14 @@ class HealthWorkoutServiceTest {
      */
     @Test
     void aDistanceByAccidentIsNotAPace() {
-        var yoga = new HealthWorkoutUpload.Workout("yoga-1", "Yoga", "com.apple.health",
+        var yoga = new HealthWorkoutUpload.Workout("yoga-1", "Yoga",
                 NOW.minusSeconds(1800), NOW, "YOGA", null, 10d, null, null,
-                null, null, null, 100_000d, 120, NOW);
+                null, null, null, 100_000d, 120);
 
         service.save(USER, upload(List.of(yoga)), window());
 
         var captured = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any(), any(), any());
+        verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any());
         assertThat(captured.getValue().avgPaceSecondsPerKm()).isNull();
         assertThat(captured.getValue().elevationGainMeters()).isNull();
     }
@@ -127,7 +126,7 @@ class HealthWorkoutServiceTest {
         service.save(USER, upload(List.of(workout("replay", NOW.minusSeconds(3600), NOW))), window());
         verify(events, org.mockito.Mockito.never()).publishEvent(any());
 
-        when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any(), any(), any()))
+        when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any()))
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.MERGED));
         service.save(USER, upload(List.of(workout("merged", NOW.minusSeconds(3600), NOW))), window());
         verify(events).publishEvent(new ActivityChangedEvent(USER, ACTIVITY));
@@ -141,9 +140,9 @@ class HealthWorkoutServiceTest {
         assertThatThrownBy(() -> service.save(USER,
                 upload(List.of(workout("old", NOW.minusSeconds(31 * 86400L), NOW))), window()))
                 .isInstanceOf(IllegalArgumentException.class);
-        var impossible = new HealthWorkoutUpload.Workout("bad", null, null,
+        var impossible = new HealthWorkoutUpload.Workout("bad", null,
                 NOW.minusSeconds(60), NOW, "RUNNING", 61, null, null, null,
-                null, null, null, null, null, null);
+                null, null, null, null, null);
         assertThatThrownBy(() -> service.save(USER, upload(List.of(impossible)), window()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
@@ -169,15 +168,6 @@ class HealthWorkoutServiceTest {
                                 !"HEALTHKIT".equals(provider) && !"HEALTH_CONNECT".equals(provider)));
     }
 
-    @Test
-    void rejectsProviderModificationTimesOutsideTheBoundedRead() {
-        var invalid = new HealthWorkoutUpload.Workout("future", null, null,
-                NOW.minusSeconds(3600), NOW, "RUNNING", 3500, 10_000d, 145, 171,
-                245, 510, 176d, 52d, 620, NOW.plusSeconds(301));
-        assertThatThrownBy(() -> service.save(USER, upload(List.of(invalid)), window()))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
     /**
      * Passati vuol dire finiti.
      *
@@ -194,8 +184,7 @@ class HealthWorkoutServiceTest {
         // Abbastanza lungo da reggere i 3500 secondi di movimento che il fixture mette in ogni riga.
         var done = workout("finito", NOW.minusSeconds(5400), NOW.minusSeconds(600));
         assertThat(service.save(USER, upload(List.of(done)), window())).isEqualTo(1);
-        verify(activities).createKnownNewWithResult(eq(USER), any(NewActivity.class),
-                any(), any(), any());
+        verify(activities).createKnownNewWithResult(eq(USER), any(NewActivity.class), any());
 
         var running = workout("in-corso", NOW.minusSeconds(3600), NOW.plusSeconds(900));
         assertThatThrownBy(() -> service.save(USER, upload(List.of(running)), window()))
@@ -215,9 +204,9 @@ class HealthWorkoutServiceTest {
     }
 
     private HealthWorkoutUpload.Workout workout(String id, Instant start, Instant end) {
-        return new HealthWorkoutUpload.Workout(id, "Morning Run", "com.apple.health",
+        return new HealthWorkoutUpload.Workout(id, "Morning Run",
                 start, end, "RUNNING", 3500, 10_000d, 145, 171,
-                245, 510, 176d, 52d, 620, NOW);
+                245, 510, 176d, 52d, 620);
     }
 
     private AthleteProfile profile() {

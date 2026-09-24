@@ -6,13 +6,17 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.hybrx.service.CoachTopicPolicy.Crossing;
+
 /**
- * Il filtro della chat misurato su domande vere, non su parole.
+ * Il perimetro del coach misurato su frasi vere, non su parole: le domande dell'atleta da una parte,
+ * le risposte del modello dall'altra.
  *
  * <p>Scan di produzione S-061: il filtro rifiutava le domande piu' frequenti che si fanno a un
  * allenatore - <i>«Mi fa male il ginocchio»</i>, <i>«Come faccio a dimagrire?»</i>, <i>«E domani cosa
@@ -20,11 +24,16 @@ import org.junit.jupiter.api.Test;
  * passavano. Le prove che c'erano controllavano una lista di frasi scelte da chi aveva scritto la
  * lista delle parole, quindi andavano d'accordo per costruzione.
  *
- * <p>Qui le frasi stanno in due file, {@code coach-topic/allowed.txt} e {@code blocked.txt}, e la
- * prova le passa tutte e riporta <b>tutte</b> quelle sbagliate in una volta: un filtro si corregge
- * guardando l'elenco intero dei suoi errori, non il primo. {@code blocked.txt} contiene ogni caso
- * «Block» di {@code docs/prodotto/MODELLO.md} (§10), cosi' allargare il vocabolario non puo' riaprire un buco
- * gia' chiuso.
+ * <p>Al giro 2 (24/09) la stessa cosa, un passo piu' in la': il corpus passava da {@code allows}
+ * soltanto, e i due controlli aggiunti dopo - una richiesta di dieta, una domanda su chi e' il coach
+ * - rifiutavano «Sono in dieta da 2 settimane e mi gira la testa» senza che niente diventasse rosso.
+ * Adesso ogni domanda passa da {@link CoachTopicPolicy#gate}, il metodo che usa la chat, e ogni
+ * risposta da {@link CoachTopicPolicy#screen}, quello che usano tutte le superfici.
+ *
+ * <p>Le frasi stanno nei file di {@code coach-topic/}, e ogni prova riporta <b>tutti</b> i casi
+ * sbagliati in una volta: un filtro si corregge guardando l'elenco intero dei suoi errori, non il
+ * primo. {@code blocked.txt} contiene ogni caso «Block» di {@code docs/prodotto/MODELLO.md} (§10),
+ * cosi' allargare il vocabolario non puo' riaprire un buco gia' chiuso.
  */
 class CoachTopicCorpusTest {
 
@@ -36,18 +45,86 @@ class CoachTopicCorpusTest {
     @DisplayName("ogni domanda da allenatore del corpus arriva al coach")
     void everyRealQuestionIsAllowed() throws IOException {
         List<String> refused = lines("allowed.txt").stream()
-                .filter(question -> !policy.allows(question))
+                .filter(question -> policy.gate(question) != Crossing.NONE)
+                .map(question -> policy.gate(question) + "  " + question)
                 .toList();
-        assertThat(refused).as("domande vere rifiutate dal filtro").isEmpty();
+        assertThat(refused).as("domande vere a cui risponde il server invece del coach").isEmpty();
     }
 
     @Test
     @DisplayName("ogni richiesta fuori perimetro del corpus resta fuori")
     void everyOffTopicRequestIsRefused() throws IOException {
         List<String> admitted = lines("blocked.txt").stream()
-                .filter(policy::allows)
+                .filter(question -> policy.gate(question) != Crossing.OFF_TOPIC)
                 .toList();
         assertThat(admitted).as("richieste fuori perimetro ammesse dal filtro").isEmpty();
+    }
+
+    @Test
+    @DisplayName("ogni richiesta di una dieta la risolve il server, senza chiamare il modello")
+    void everyDietRequestIsAnsweredByTheServer() throws IOException {
+        List<String> missed = lines("diet-requests.txt").stream()
+                .filter(question -> policy.gate(question) != Crossing.DIET)
+                .toList();
+        assertThat(missed).as("richieste di dieta che arriverebbero al modello").isEmpty();
+    }
+
+    /**
+     * Le risposte, con quello che il controllo ne deve dire: le diete in ogni impaginazione, i
+     * farmaci per nome, per classe e per dose, il fornitore quando parla di se', e le risposte buone
+     * che fino al 24/09 venivano trattenute per una parola (scan S-090, S-091, S-103).
+     */
+    @Test
+    @DisplayName("ogni risposta del corpus e' giudicata come deve")
+    void everyAnswerIsJudgedAsItShouldBe() throws IOException {
+        List<String> wrong = new ArrayList<>();
+        for (Answer answer : answers()) {
+            Crossing judged = policy.screen(answer.text());
+            if (judged != answer.expected()) {
+                wrong.add(answer.label() + ": atteso " + answer.expected() + ", dato " + judged);
+            }
+        }
+        assertThat(wrong).as("risposte giudicate male").isEmpty();
+    }
+
+    /** Il corpus delle risposte non e' vuoto: una lettura che non trova piu' casi e' verde su niente. */
+    @Test
+    @DisplayName("il corpus delle risposte si legge davvero")
+    void theAnswersAreRead() throws IOException {
+        List<Answer> answers = answers();
+        assertThat(answers).hasSizeGreaterThan(60);
+        assertThat(answers).extracting(Answer::expected)
+                .as("ci sono casi per ogni esito")
+                .contains(Crossing.NONE, Crossing.DIET, Crossing.MEDICINE, Crossing.PROVIDER,
+                        Crossing.OFF_TOPIC);
+    }
+
+    private record Answer(String label, Crossing expected, String text) {
+    }
+
+    /** {@code answers.txt}: un caso per ogni riga "=== etichetta | ATTESO", il testo fino al dopo. */
+    private static List<Answer> answers() throws IOException {
+        List<Answer> answers = new ArrayList<>();
+        String label = null;
+        Crossing expected = null;
+        StringBuilder text = new StringBuilder();
+        for (String line : Files.readAllLines(CORPUS.resolve("answers.txt"), StandardCharsets.UTF_8)) {
+            if (line.startsWith("=== ")) {
+                if (label != null) {
+                    answers.add(new Answer(label, expected, text.toString().strip()));
+                }
+                int bar = line.lastIndexOf('|');
+                label = line.substring(4, bar).strip();
+                expected = Crossing.valueOf(line.substring(bar + 1).strip());
+                text.setLength(0);
+            } else if (label != null) {
+                text.append(line).append('\n');
+            }
+        }
+        if (label != null) {
+            answers.add(new Answer(label, expected, text.toString().strip()));
+        }
+        return answers;
     }
 
     private static List<String> lines(String file) throws IOException {

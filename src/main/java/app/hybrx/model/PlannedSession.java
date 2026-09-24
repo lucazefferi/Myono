@@ -37,11 +37,31 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "planned_sessions")
-public class PlannedSession {
+public class PlannedSession implements org.springframework.data.domain.Persistable<UUID> {
 
     @Id
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
+
+    /**
+     * Whether this row has never been written. The id is assigned in the constructor, and to Spring
+     * Data an id present means "it exists": {@code save} did a {@code merge}, and Hibernate read the
+     * row before inserting it - one {@code SELECT} per session, some eighty opening a programme
+     * (scan, giro 3, S-174). True for a session built here, false once loaded or written.
+     */
+    @jakarta.persistence.Transient
+    private boolean fresh = true;
+
+    @jakarta.persistence.PostLoad
+    @jakarta.persistence.PostPersist
+    void written() {
+        this.fresh = false;
+    }
+
+    @Override
+    public boolean isNew() {
+        return fresh;
+    }
 
     /** Tenant key, never updatable: a session cannot change whose week it is in. */
     @Column(name = "user_id", nullable = false, updatable = false)
@@ -254,8 +274,15 @@ public class PlannedSession {
      * <p>Il motivo cambia cosa se ne puo' fare: una gamba dolorante non si recupera, un imprevisto
      * forse si'. Senza, l'unica cosa possibile con un buco e' sottrarlo dal bersaglio e chiederne il
      * recupero - ed e' il difetto riferito.
+     *
+     * <p>Non {@link SkipReason#MOVED}: una seduta spostata non e' saltata, si sposta con
+     * {@link #moveTo}. Il {@code CHECK} della colonna non lo ammette, quindi salvarlo era un 500 al
+     * commit, lontano da chi l'aveva chiamato; si ferma qui (scan, giro 3, S-191).
      */
     public void skip(app.hybrx.model.SkipReason why) {
+        if (why == SkipReason.MOVED) {
+            throw new IllegalArgumentException("MOVED is not a skip: the session moves, with moveTo");
+        }
         this.status = PlannedStatus.SKIPPED;
         this.doneActivityId = null;
         this.skipReason = why;
@@ -274,10 +301,6 @@ public class PlannedSession {
 
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public SportType getSport() {

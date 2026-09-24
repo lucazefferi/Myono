@@ -1,0 +1,58 @@
+-- Una riga in ogni tabella che riguarda l'atleta A, e qualcuna dello spettatore B, per
+-- ThePasswordDeletesEverythingIT (scan, giro 3, S-177). I segnaposti tra graffe li sostituisce la
+-- prova: {A} e {B} gli atleti, {EMAIL} l'indirizzo di A, {MARK} un marcatore cercato dopo in ogni
+-- colonna di testo, {IDn} id fissati per le righe che altre righe nominano, {STRAVA} l'id Strava.
+-- Una tabella nuova che porta dati di un atleta aggiunge qui la sua riga: la prova lo chiede.
+INSERT INTO activities (id, user_id, start_time, sport_type, title, source, external_id) VALUES
+ ('{ID4}', '{A}', now(), 'RUN', '{MARK} corsa', 'FIT_UPLOAD', '{MARK}-sha'),
+ ('{ID5}', '{A}', now()-interval '1 day', 'RUN', '{MARK} strava', 'STRAVA', '999'),
+ ('{ID6}', '{B}', now(), 'RUN', 'B corsa', 'FIT_UPLOAD', 'spettatore-{B}');
+INSERT INTO activity_sources (id, user_id, activity_id, provider, start_time, sport_type, data_quality, title) VALUES
+ (gen_random_uuid(), '{A}', '{ID4}', 'FIT_UPLOAD', now(), 'RUN', 50, '{MARK} sorgente');
+INSERT INTO telemetry_samples (time, activity_id, user_id, hr) VALUES (now(), '{ID4}', '{A}', 150);
+INSERT INTO import_jobs (id, user_id, original_filename, stored_path, file_sha256, activity_id) VALUES
+ (gen_random_uuid(), '{A}', '{MARK}_mario_rossi.fit', 'aaaaaaaa/x.fit', '{MARK}-sha', '{ID4}');
+INSERT INTO ai_calls (id, user_id, feature) VALUES (gen_random_uuid(), '{A}', 'chat');
+INSERT INTO ai_memory (id, user_id, content, embedding, source) VALUES
+ (gen_random_uuid(), '{A}', '{MARK} prende Oki per il ginocchio', array_fill(0.1::real, ARRAY[1536])::vector, 'CHAT_NOTE');
+INSERT INTO athlete_events (id, user_id, event_on, kind, title, note) VALUES
+ ('{ID9}', '{A}', current_date+30, 'RACE', '{MARK} Hyrox Milano', '{MARK} nota'),
+ ('{ID10}', '{A}', current_date+60, 'SURGERY', '{MARK} menisco', null);
+INSERT INTO athlete_results (id, user_id, event_id, happened_on, note) VALUES
+ (gen_random_uuid(), '{A}', '{ID9}', current_date, '{MARK} tempo');
+INSERT INTO athlete_hidden_records (id, user_id, area, label) VALUES (gen_random_uuid(), '{A}', 'RUN', '{MARK} 5k');
+INSERT INTO athlete_injuries (id, user_id, name, started_on, note) VALUES (gen_random_uuid(), '{A}', '{MARK} spalla', current_date-10, '{MARK}');
+INSERT INTO athlete_records (id, user_id, area, label, measure, value, note) VALUES (gen_random_uuid(), '{A}', 'GYM', '{MARK} squat', 'LOAD', 100, '{MARK}');
+INSERT INTO chat_conversations (id, user_id, title) VALUES ('{ID7}', '{A}', '{MARK} conversazione');
+INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES (gen_random_uuid(), '{ID7}', '{A}', 'USER', '{MARK} ho mal di schiena');
+INSERT INTO daily_check_ins (user_id, check_in_date, sleep_quality, fatigue_level, soreness_level, stress_level, motivation_level, feedback) VALUES ('{A}', current_date, 3,3,3,3,3,'{MARK} stanco');
+INSERT INTO dashboard_comments (user_id, box, comment, day) VALUES ('{A}', 'load', '{MARK} consiglio', current_date);
+INSERT INTO diet_plans (id, user_id, plan_json, source) VALUES (gen_random_uuid(), '{A}', '{"notes":"{MARK}"}', 'SCANNED');
+INSERT INTO health_consents (user_id, scope, granted_at) VALUES ('{A}', 'sleep', now());
+INSERT INTO health_daily_steps (user_id, provider, day, time_zone, steps, observed_at) VALUES ('{A}', 'HEALTHKIT', current_date, 'Europe/Rome', 9000, now());
+INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, minutes_asleep, observed_at) VALUES ('{A}', 'HEALTHKIT', current_date, 'Europe/Rome', 420, now());
+INSERT INTO health_request_limits (user_id, scope, window_start, request_count) VALUES ('{A}', 'sync', now(), 1);
+INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID8}', '{A}', 'HYROX', current_date+30, current_date);
+INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID8}', 1, 'LESS_VOLUME', '{MARK} troppo');
+INSERT INTO nutrition_entries (id, user_id, description, source) VALUES (gen_random_uuid(), '{A}', '{MARK} pasta al pomodoro', 'TEXT');
+INSERT INTO plan_proposals (id, user_id, rationale) VALUES ('{ID11}', '{A}', '{MARK} perche');
+INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, planned_on, note) VALUES (gen_random_uuid(), '{ID11}', 1, 'RUN', current_date, '{MARK}');
+INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID0}', '{A}', '{MARK} scheda', '{MARK}');
+INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID1}', 1, '{MARK} squat', '{MARK}', '{ID0}');
+INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID1}', 1, '8');
+INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, plan_id, note, done_activity_id, macro_cycle_id) VALUES
+ (gen_random_uuid(), '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
+INSERT INTO provider_connections (id, user_id, provider, provider_user_id, access_token_ciphertext, refresh_token_ciphertext, token_expires_at) VALUES
+ (gen_random_uuid(), '{A}', 'STRAVA', {STRAVA}, 'cifrato', 'cifrato', now()+interval '1 hour');
+INSERT INTO provider_events (dedup_key, provider, provider_user_id, external_object_id, event_type, status) VALUES
+ ('{MARK}-k1', 'STRAVA', {STRAVA}, 999, 'create', 'PENDING'), ('{MARK}-k2', 'STRAVA', {STRAVA}, 998, 'create', 'DONE');
+INSERT INTO persistent_logins (username, series, token, last_used) VALUES ('{EMAIL}', '{MARK}-serie', 'tok', now());
+INSERT INTO user_disciplines (user_id, discipline) VALUES ('{A}', 'RUN');
+INSERT INTO user_goals (user_id, goal, detail_text) VALUES ('{A}', 'LOSE_WEIGHT', '{MARK} dimagrire');
+INSERT INTO user_photos (user_id, content_type, bytes) VALUES ('{A}', 'image/jpeg', '\xffd8ff'::bytea);
+INSERT INTO week_targets (user_id, week_monday, discipline) VALUES ('{A}', date_trunc('week', current_date)::date, 'RUN');
+INSERT INTO weight_entries (user_id, weighed_on, weight_kg) VALUES ('{A}', current_date, 80.5);
+INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, notes, ai_summary) VALUES ('{ID2}', '{A}', '{ID0}', '{MARK} scheda', '{MARK}', '{MARK}');
+INSERT INTO workout_exercise_notes (id, session_id, plan_exercise_id, position, exercise_name, note) VALUES ('{ID3}', '{ID2}', '{ID1}', 1, '{MARK} squat', '{MARK}');
+INSERT INTO workout_set_logs (id, exercise_note_id, position, reps) VALUES (gen_random_uuid(), '{ID3}', 1, '8');
+

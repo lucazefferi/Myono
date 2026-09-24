@@ -35,7 +35,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
      */
     private static final Map<String, String> EXEMPT = Map.of(
             "ChatService.java", "il prompt e' SecureCoachPrompt.systemPrompt, provato qui sotto dal vivo",
-            "ChatCompactionService.java", "riassume la conversazione per il modello, l'atleta non lo legge",
             "SelfReportNotes.java", "estrae una nota da cio' che l'atleta ha scritto, non consiglia",
             "ExerciseReader.java", "classifica il carico di un esercizio, risponde in JSON",
             "GoalTextReader.java", "legge l'obiettivo scritto dall'atleta, risponde in JSON",
@@ -46,23 +45,25 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     void theChatCarriesIt() {
         SecureCoachPrompt prompt = new SecureCoachPrompt();
 
-        assertThat(prompt.systemPrompt()).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         assertThat(prompt.systemPrompt(null)).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         // «Il modello deve identificarsi come Hybrx»: il nome, nello stesso prompt.
-        assertThat(prompt.systemPrompt()).contains(SecureCoachPrompt.IDENTITY)
+        assertThat(prompt.systemPrompt(null)).contains(SecureCoachPrompt.IDENTITY)
                 .contains("You are Hybrx").doesNotContain("You are \"Coach\"");
     }
 
+    /**
+     * <b>Per chiamata, non per file</b> (scan, giro 3, S-184): guardava se nel file c'era il confine
+     * in un punto qualunque, e una seconda chiamata senza, nello stesso file, passava verde - la
+     * falla che S-128 aveva chiuso per la prova sotto e non per questa.
+     */
     @Test
-    @DisplayName("ogni altra superficie che chiama il modello aggiunge il confine, o dice perché no")
+    @DisplayName("ogni altra chiamata al modello aggiunge il confine, o dice perché no")
     void everyOtherSurfaceCarriesIt() throws IOException {
         List<String> missing;
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             missing = files.filter(path -> path.toString().endsWith(".java"))
-                    .filter(path -> read(path).contains(".system("))
                     .filter(path -> !EXEMPT.containsKey(path.getFileName().toString()))
-                    .filter(path -> !read(path).contains("SecureCoachPrompt.HEALTH_BOUNDARY"))
-                    .map(path -> path.getFileName().toString())
+                    .flatMap(path -> callsWithout(path, BOUNDARY).stream())
                     .toList();
         }
         assertThat(missing)
@@ -72,34 +73,77 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     }
 
     /**
+     * Un'esenzione vale per il nome di un file, e copre la chiamata che c'era quando è stata scritta:
+     * una seconda chiamata al modello in {@code ChatService} o in {@code GoalTextReader} non la
+     * guardava nessuno (S-184). Ogni file esente ne ha una sola; chi ne aggiunge un'altra decide per
+     * quella, qui.
+     */
+    @Test
+    @DisplayName("un'esenzione copre una chiamata sola")
+    void anExemptionCoversOneCall() {
+        List<String> exempt = Stream.of(EXEMPT, UNCHECKED, CHECKED_OUTSIDE_THE_CALL)
+                .flatMap(map -> map.keySet().stream()).distinct().toList();
+        for (String name : exempt) {
+            Path file;
+            try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+                file = files.filter(path -> path.getFileName().toString().equals(name)).findFirst()
+                        .orElseThrow(() -> new AssertionError(name + ": esente, ma il file non c'e' piu'"));
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+            assertThat(read(file).split("\\.system\\(", -1).length - 1)
+                    .as(name + ": un'esenzione copre una chiamata al modello, e qui ce n'e' piu' d'una")
+                    .isEqualTo(1);
+        }
+    }
+
+    private static final java.util.regex.Pattern BOUNDARY =
+            java.util.regex.Pattern.compile("SecureCoachPrompt\\.HEALTH_BOUNDARY");
+
+    /**
      * Chi chiama il modello e non controlla la risposta con {@link CoachTopicPolicy}, e perché può.
      * Più corto dell'elenco sopra: la chat e le due trascrizioni il controllo lo fanno.
+     *
+     * <p>Fino al 24/09 c'era anche il riassunto notturno della chat, «già passato dal controllo» e
+     * «l'atleta non lo legge»: falso tutte e due le volte - riassume risposte di prima che il
+     * controllo esistesse, e la nota si legge nella pagina delle note (scan S-107). E il lettore
+     * degli esercizi, «un'etichetta da un elenco chiuso»: la sua alternativa più leggera è testo
+     * libero, e diventa un bottone (scan S-127).
      */
     private static final Map<String, String> UNCHECKED = Map.of(
-            "ChatCompactionService.java", "riassume la conversazione in una nota: ogni risposta che"
-                    + " riassume era gia' passata dal controllo, e una nota rifiutata vorrebbe dire"
-                    + " rifare la chiamata ogni notte",
             "SelfReportNotes.java", "trascrive parole dell'atleta: «prendo l'Oki per il ginocchio»"
                     + " e' un fatto suo, e va ricordato",
-            "ExerciseReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON",
             "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON");
+
+    /**
+     * Chi controlla la risposta, ma non nel metodo che fa la chiamata: dove, e la prova che lo esegue.
+     */
+    private static final Map<String, String> CHECKED_OUTSIDE_THE_CALL = Map.of(
+            "ChatService.java", "callModel prepara la chiamata; il turno che la chiama controlla la"
+                    + " risposta prima di salvarla (NoDietLeavesTheChatTest)",
+            "ExerciseReader.java", "il carico e' un'etichetta da un elenco chiuso; l'alternativa piu'"
+                    + " leggera, l'unico testo libero, si controlla in parse"
+                    + " (TheModelsFreeTextIsCheckedTest)");
 
     /**
      * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve
      * essere un layer che controlla»</i>. Il layer esisteva - {@link CoachTopicPolicy} - e lo
      * chiamava solo la chat. Una prova sulla forma del sorgente, perché è un fatto del sorgente:
      * che la risposta passi davvero dal controllo lo esegue {@code GymCoachServiceTest}.
+     *
+     * <p><b>Per chiamata, non per file</b> (scan S-128): guardava se nel file c'era un controllo, e
+     * una seconda chiamata al modello in un file che ne controllava già una passava verde. Adesso ogni
+     * {@code .system(} deve avere il controllo nel metodo in cui sta.
      */
     @Test
-    @DisplayName("ogni superficie che chiama il modello controlla la risposta, o dice perché no")
+    @DisplayName("ogni chiamata al modello controlla la risposta, o dice dove e perché")
     void everyAnswerIsChecked() throws IOException {
         List<String> unchecked;
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             unchecked = files.filter(path -> path.toString().endsWith(".java"))
-                    .filter(path -> read(path).contains(".system("))
                     .filter(path -> !UNCHECKED.containsKey(path.getFileName().toString()))
-                    .filter(path -> !CHECKS.matcher(read(path)).find())
-                    .map(path -> path.getFileName().toString())
+                    .filter(path -> !CHECKED_OUTSIDE_THE_CALL.containsKey(path.getFileName().toString()))
+                    .flatMap(path -> callsWithout(path, CHECKS).stream())
                     .toList();
         }
         assertThat(unchecked)
@@ -110,6 +154,38 @@ class EveryCoachKeepsTheHealthBoundaryTest {
 
     private static final java.util.regex.Pattern CHECKS = java.util.regex.Pattern.compile(
             "topicPolicy\\.(passes|transcriptPasses|screen)\\(");
+
+    /** The first line of a method or constructor, at the indentation of a class member. */
+    private static final java.util.regex.Pattern MEMBER_START = java.util.regex.Pattern.compile(
+            "^    (?:(?:public|private|protected|static|final|synchronized)\\s+)*"
+            + "[\\w<>\\[\\], .?]+\\s+\\w+\\([^;]*$");
+
+    /** "File.java:line" for every call to the model whose method does not contain {@code needed}. */
+    private static List<String> callsWithout(Path file, java.util.regex.Pattern needed) {
+        List<String> lines = List.of(read(file).split("\n", -1));
+        List<Integer> starts = new java.util.ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            String code = line.strip();
+            if (MEMBER_START.matcher(line).matches() && !code.startsWith("return")
+                    && !code.startsWith("if") && !code.startsWith("//") && !code.startsWith("*")) {
+                starts.add(i);
+            }
+        }
+        List<String> unchecked = new java.util.ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            if (!lines.get(i).contains(".system(")) {
+                continue;
+            }
+            int call = i;
+            int from = starts.stream().filter(start -> start <= call).reduce((a, b) -> b).orElse(0);
+            int to = starts.stream().filter(start -> start > call).findFirst().orElse(lines.size());
+            if (!needed.matcher(String.join("\n", lines.subList(from, to))).find()) {
+                unchecked.add(file.getFileName() + ":" + (i + 1));
+            }
+        }
+        return unchecked;
+    }
 
     @Test
     @DisplayName("il confine dice le quattro cose chieste: dieta, nutrizionista, farmaci, diagnosi")

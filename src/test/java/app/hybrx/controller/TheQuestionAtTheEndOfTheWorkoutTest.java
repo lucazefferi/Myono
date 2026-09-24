@@ -122,8 +122,8 @@ class TheQuestionAtTheEndOfTheWorkoutTest {
                 "Distensioni sopra la testa", null, null, false, null, false, List.of(done));
         WorkoutExerciseLogView added = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Prova", null, null, true, null, false, List.of(addedSet));
-        context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), UUID.randomUUID(),
-                "Push Day", Instant.parse("2026-09-20T17:00:00Z"),
+        context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
+                Instant.parse("2026-09-20T17:00:00Z"),
                 Instant.parse("2026-09-20T18:05:00Z"), null, null, true, List.of(planned, added)));
         return ((TemplateEngine) engine).process("fragments/workout-tracker",
                 java.util.Set.of("tracker"), context);

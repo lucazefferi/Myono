@@ -1,11 +1,20 @@
 package app.hybrx.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,9 +51,34 @@ class AiConfigTest {
                     assertThat(context).hasSingleBean(CoachClient.class);
                     assertThat(context).hasSingleBean(AiCoachToolCatalog.class);
                     CoachClient coach = context.getBean(CoachClient.class);
-                    assertThat(coach.isAvailable()).isTrue();
                     assertThat(coach.get()).isPresent();
                 });
+    }
+
+    /**
+     * Both clients take the medicines out of the athlete's words (scan S-104). Through the bean the
+     * application builds, not through a client made in the test: the rule is only as good as the
+     * line in {@code AiConfig} that attaches it.
+     */
+    @Test
+    @DisplayName("both of the coach's clients send the athlete's words with the medicines unnamed")
+    void bothClientsUnnameTheMedicines() {
+        List<Prompt> sent = new ArrayList<>();
+        ChatModel model = mock(ChatModel.class);
+        when(model.call(any(Prompt.class))).thenAnswer(call -> {
+            sent.add(call.getArgument(0));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+        });
+        contextRunner
+                .withBean(ChatModel.class, () -> model)
+                .run(context -> {
+                    CoachClient coach = context.getBean(CoachClient.class);
+                    coach.get().orElseThrow().prompt().user("prendo l'Oki").call().content();
+                    coach.withoutTools().orElseThrow().prompt().user("prendo l'Oki").call().content();
+                });
+
+        assertThat(sent).hasSize(2).allSatisfy(prompt ->
+                assertThat(prompt.getUserMessage().getText()).isEqualTo("prendo l'[medicine]"));
     }
 
     @Test
@@ -57,7 +91,6 @@ class AiConfigTest {
             assertThat(context).hasSingleBean(CoachClient.class);
 
             CoachClient coach = context.getBean(CoachClient.class);
-            assertThat(coach.isAvailable()).isFalse();
             assertThat(coach.get()).isEmpty();
         });
     }

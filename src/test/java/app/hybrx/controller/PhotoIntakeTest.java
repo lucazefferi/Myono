@@ -30,8 +30,20 @@ class PhotoIntakeTest {
 
     private final PhotoIntake intake = new PhotoIntake();
 
-    private static MultipartFile photo(int bytes) {
-        return new MockMultipartFile("photo", "meal.jpg", "image/jpeg", new byte[bytes]);
+    /**
+     * A real JPEG of this width, which the intake can decode and write again. Bytes that only claim
+     * to be one are refused now (scan S-133), so the fixture has to be a photograph.
+     */
+    private static MultipartFile photo(int width) {
+        java.awt.image.BufferedImage image =
+                new java.awt.image.BufferedImage(width, width / 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try {
+            javax.imageio.ImageIO.write(image, "jpeg", out);
+        } catch (IOException impossible) {
+            throw new java.io.UncheckedIOException(impossible);
+        }
+        return new MockMultipartFile("photo", "meal.jpg", "image/jpeg", out.toByteArray());
     }
 
     /**
@@ -66,13 +78,15 @@ class PhotoIntakeTest {
     }
 
     @Test
-    @DisplayName("an ordinary photograph comes through with its bytes")
+    @DisplayName("an ordinary photograph comes through, written again as a JPEG")
     void anOrdinaryPhotographPassesThrough() {
         PhotoIntake.Taken taken = intake.from(List.of(photo(1024)));
 
         assertThat(taken.refused()).isFalse();
-        assertThat(taken.images()).singleElement()
-                .satisfies(image -> assertThat(image.content()).hasSize(1024));
+        assertThat(taken.images()).singleElement().satisfies(image -> {
+            assertThat(image.contentType()).isEqualTo("image/jpeg");
+            assertThat(image.content()).isNotEmpty();
+        });
     }
 
     /** The whole point: judged from the envelope, never copied. */

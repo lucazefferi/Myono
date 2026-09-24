@@ -16,11 +16,13 @@ due risposte buone e nessuna terza.
   le note. Non si tocca: è il prodotto. Cancellare l'account la porta via, e i `ON DELETE CASCADE`
   sono quello che lo rende vero.
 - **«Serve per N giorni, e dopo la butta un lavoro notturno.»** Il modello c'è già e si copia:
-  `NightlyJobs.purgeAiLedger` (il registro delle chiamate al modello, letto solo entro la
+  `NightlyJobs.purgeOldAiCalls` (il registro delle chiamate al modello, letto solo entro la
   giornata), `StravaEventPoller` (le ricevute, dopo la finestra in cui Strava rimanda lo stesso
   evento), `HealthRateLimiter.purgeExpiredWindows`, i dispositivi ricordati, e i campioni di
   telemetria che TimescaleDB lascia cadere a tredici mesi. Si cancella **a fette** (`LIMIT`), o una
-  notte di ritardo diventa una transazione che blocca la tabella.
+  notte di ritardo diventa una transazione che blocca la tabella: il ciclo è `SlicedPurge`, e una
+  tabella senza id si taglia con `ctid IN (SELECT ctid ... LIMIT ?)`. Fino al 24/09 quattro di
+  queste pulizie, citate qui come modello, erano un `DELETE` solo (S-182).
 
 Una risposta a una di queste due si scrive **nella migrazione**, dove chi legge la tabella la
 trova. «Ci pensiamo poi» vuol dire che ci pensa chi paga la fattura del disco.
@@ -79,3 +81,16 @@ on every boot - it silently accepted an edited migration - and exists only behin
 `APP_FLYWAY_REPAIR_ON_BOOT`, for one deploy (scan S-029). And from V108 **every migration starts with
 `SET LOCAL lock_timeout = '5s';`** - during a deploy the old container still serves, and a migration
 queued behind a request blocks everyone after it (scan S-041, `EveryNewMigrationSetsALockTimeoutTest`).
+And every connection carries **`statement_timeout = 30s`** (scan S-135): a migration that can run
+longer - an index on a big table, a backfill - sets `SET LOCAL statement_timeout = '10min';` for
+itself, or it fails, and a failed migration is an application that does not boot.
+
+**Un valore nuovo di un enum salvato come testo va nel `CHECK` della sua colonna, nella stessa
+migrazione.** Altrimenti è un 500 al commit sul primo atleta che lo sceglie, e la suite non lo vede:
+costruisce i servizi con i mock. `EveryStoredEnumFitsItsCheckIT` li confronta sul catalogo vero; un
+valore che non si salva mai apposta (`SkipReason.MOVED`) sta nel suo elenco, con il punto del codice
+che lo impedisce (scan, giro 3, S-191). I campi `@Enumerated` li trova da sola; **un enum scritto come
+`String`** (`X.id()` in `UserAccount`, o da JDBC) va nella sua `WRITTEN_AS_TEXT`, e un letterale nel SQL
+in `LITERALS`: ogni `CHECK` a elenco del catalogo deve stare in una delle tre, o la prova è rossa; le
+definizioni le legge `CheckLists`, che vede le tre grafie di PostgreSQL (`= ANY`, un valore solo, `OR`)
+(giro 4: diciassette colonne non le guardava nessuno).

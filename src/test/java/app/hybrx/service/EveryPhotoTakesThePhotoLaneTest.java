@@ -52,6 +52,12 @@ class EveryPhotoTakesThePhotoLaneTest {
                 if (!code.contains("AiBudgetGuard.PHOTO_PREFIX")) {
                     fuoriCorsia.add(name + " costruisce un Media e registra senza PHOTO_PREFIX");
                 }
+                // E la riga la scrive reservePhoto, sotto il lucchetto dell'atleta: reserve() con il
+                // prefisso delle foto controlla il tetto delle domande, non quello delle foto (scan
+                // S-116, la seconda meta').
+                if (!code.contains("budget.reservePhoto(")) {
+                    fuoriCorsia.add(name + " costruisce un Media e non prenota con reservePhoto");
+                }
             }
         }
 

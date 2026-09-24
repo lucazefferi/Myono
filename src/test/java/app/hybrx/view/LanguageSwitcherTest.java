@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Test;
 class LanguageSwitcherTest {
 
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
-    private static final Path FLAGS = Path.of("src/main/resources/templates/fragments/flags.html");
     private static final Path RESOLVER =
             Path.of("src/main/java/app/hybrx/config/SupportedLanguageLocaleResolver.java");
     private static final Path MIGRATION =

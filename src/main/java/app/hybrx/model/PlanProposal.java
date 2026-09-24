@@ -112,14 +112,6 @@ public class PlanProposal {
         return false;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
     public String getRationale() {
         return rationale;
     }

@@ -4,10 +4,12 @@ package app.hybrx.repository;
 
 import app.hybrx.model.UserAccount;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -30,4 +32,41 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     @Query("SELECT count(u) > 0 FROM UserAccount u WHERE lower(u.email) = lower(:email)")
     boolean existsByEmailIgnoreCase(@Param("email") String email);
+
+    /**
+     * Accounts created after {@code since}, for the platform's ceiling on sign-ups. A scan of the
+     * table, which is small and holds one row per person; the ceiling keeps it that way.
+     */
+    @Query("SELECT count(u) FROM UserAccount u WHERE u.createdAt > :since")
+    long countCreatedSince(@Param("since") Instant since);
+
+    /**
+     * Opens the AI allowance window - only if none is open at {@code now}.
+     *
+     * <p>The one writer of the two columns (scan S-101): the entity marks them not updatable, so a
+     * save of the account read before the window opened cannot put the old window back. Conditional,
+     * so two requests of the same athlete opening it at the same instant open one: the second
+     * updates nothing, and reads the first one's with {@link #findAllowanceFrom}.
+     *
+     * @return 1 when this call opened the window, 0 when one was already open
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            UPDATE users SET ai_allowance_from = :from, ai_allowance_until = :until
+            WHERE id = :id AND (ai_allowance_until IS NULL OR ai_allowance_until <= :now)
+            """, nativeQuery = true)
+    int openAllowanceWindow(@Param("id") UUID id, @Param("from") java.time.Instant from,
+            @Param("until") java.time.Instant until, @Param("now") java.time.Instant now);
+
+    /** Where the open window started, as the database holds it - not as a copy in memory remembers it. */
+    @Query("SELECT u.aiAllowanceFrom FROM UserAccount u WHERE u.id = :id")
+    Optional<java.time.Instant> findAllowanceFrom(@Param("id") UUID id);
+
+    /**
+     * Of these accounts, the ones in this state - read by primary key, whatever the table holds.
+     * An id that is not returned is an account in another state, or one that no longer exists.
+     */
+    @Query("SELECT u.id FROM UserAccount u WHERE u.id IN :ids AND u.accountStatus = :status")
+    java.util.Set<UUID> findIdsInState(@Param("ids") java.util.Collection<UUID> ids,
+            @Param("status") String status);
 }

@@ -37,10 +37,11 @@ import org.junit.jupiter.api.Test;
  *
  * <p>È una scansione del testo, cioè lo strumento giusto: quali vincoli le migrazioni dichiarano è
  * un fatto sul sorgente. Che la cancellazione funzioni <i>davvero</i> lo dice solo un database
- * vero, e quella prova esiste dove c'è Docker; questa impedisce che la prossima tabella nasca senza
- * la sua via d'uscita.
+ * vero, e lo dice {@code ThePasswordDeletesEverythingIT} (scan, giro 3, S-177: fino al 24/09 qui
+ * c'era scritto che esisteva, e non esisteva); questa impedisce che la prossima tabella nasca senza la
+ * sua via d'uscita.
  */
-class EveryTableGoesWithTheAccountTest {
+public class EveryTableGoesWithTheAccountTest {
 
     private static final Path MIGRATIONS = Path.of("src/main/resources/db/migration");
 
@@ -50,9 +51,6 @@ class EveryTableGoesWithTheAccountTest {
      * <p>Scritto a mano, e una riga qui è una decisione: ogni voce dice perché la cascata non c'è.
      */
     private static final Map<String, String> CLEARED_BY_HAND = Map.of(
-            // Ha user_id ma nessuna chiave esterna, ed è voluto: un vincolo si pagherebbe su una
-            // scrittura che sta nel percorso di ogni richiesta dal telefono.
-            "health_request_limits", "HealthRateLimiter.forget, chiamata da GdprService.deleteAccount",
             // Ha lo username e non l'id: è la tabella di Spring Security.
             "persistent_logins", "UserService.deleteAccount, per email",
             // Porta l'id dell'atleta SU STRAVA, non il nostro: nessuna cascata può raggiungerla.
@@ -85,6 +83,19 @@ class EveryTableGoesWithTheAccountTest {
 
     /** E l'elenco scritto a mano non tiene in vita nomi che non esistono più. */
     @Test
+    @DisplayName("la prova vede una chiave aggiunta con la colonna e una aggiunta come vincolo")
+    void theGuardSeesBothWaysOfAddingAKey() {
+        for (String sql : List.of(
+                "ALTER TABLE t ADD COLUMN owner UUID REFERENCES users(id) ON DELETE CASCADE;",
+                "ALTER TABLE t\n    ADD CONSTRAINT fk_t_owner\n    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;")) {
+            Matcher m = ADDED_REFERENCE.matcher(sql);
+            assertThat(m.find()).as(sql).isTrue();
+            assertThat(m.group(2)).isEqualTo("users");
+            assertThat(m.group(3)).containsIgnoringCase("ON DELETE CASCADE");
+        }
+    }
+
+    @Test
     @DisplayName("e l'elenco a mano nomina solo tabelle vive")
     void theHandWrittenListStaysHonest() throws IOException {
         Set<String> live = liveTables();
@@ -96,6 +107,27 @@ class EveryTableGoesWithTheAccountTest {
     }
 
     // ---------------------------------------------------------------------------------------
+
+    /**
+     * Le tabelle vive con una chiave diretta verso {@code users}, in qualunque forma sia scritta.
+     *
+     * <p>Serve anche ad {@code AccountResetTest}, che aveva un lettore suo delle stesse migrazioni e
+     * non vedeva la chiave aggiunta come vincolo (scan, giro 3, S-189): due lettori dello stesso
+     * schema sono due modi di sbagliarlo, e se ne corregge uno solo.
+     */
+    public static List<String> directlyUnderUsers() {
+        try {
+            Set<String> live = liveTables();
+            return foreignKeys().entrySet().stream()
+                    .filter(entry -> live.contains(entry.getKey()))
+                    .filter(entry -> entry.getValue().stream().anyMatch(l -> l.references().equals("users")))
+                    .map(Map.Entry::getKey)
+                    .sorted()
+                    .toList();
+        } catch (IOException e) {
+            throw new IllegalStateException("Le migrazioni non si leggono: " + MIGRATIONS, e);
+        }
+    }
 
     private record Link(String references, boolean cascades) { }
 
@@ -117,9 +149,15 @@ class EveryTableGoesWithTheAccountTest {
     private static final Pattern DROP_TABLE =
             Pattern.compile("(?is)DROP TABLE(?: IF EXISTS)?\\s+(\\w+)");
     private static final Pattern REFERENCES = Pattern.compile("(?is)REFERENCES\\s+(\\w+)");
-    private static final Pattern ADDED_REFERENCE = Pattern.compile(
-            "(?is)ALTER TABLE\\s+(\\w+)\\s+ADD COLUMN\\s+(?:IF NOT EXISTS\\s+)?\\w+[^;]*?"
-                    + "REFERENCES\\s+(\\w+)([^;]*)");
+    /**
+     * Una chiave aggiunta dopo: con la colonna ({@code ADD COLUMN ... REFERENCES}) o da sola, come
+     * vincolo ({@code ADD CONSTRAINT x FOREIGN KEY (...) REFERENCES}). La seconda forma la prova non
+     * la vedeva, e la V91 la usa: {@code health_request_limits} risultava senza cascata, ed era
+     * nell'elenco a mano con una DELETE ridondante e la frase «nessuna chiave esterna» (giro 3).
+     */
+    static final Pattern ADDED_REFERENCE = Pattern.compile(
+            "(?is)ALTER TABLE\\s+(\\w+)\\s+ADD (?:COLUMN\\s+(?:IF NOT EXISTS\\s+)?\\w+"
+                    + "|CONSTRAINT\\s+\\w+\\s+FOREIGN KEY)[^;]*?REFERENCES\\s+(\\w+)([^;]*)");
 
     private static Set<String> liveTables() throws IOException {
         Set<String> live = new LinkedHashSet<>();

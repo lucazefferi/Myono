@@ -1,0 +1,22 @@
+{
+  "name": "hybrx-vendored-browser-libraries",
+  "version": "1.0.0",
+  "private": true,
+  "description": "What src/main/resources/static/vendor holds and where it came from (scan S-094). Never installed: Dependabot watches the versions, DependabotSeesEveryPinTest holds each file to its version and SHA-256. To update one: take 'from' out of the package's npm tarball, copy it to 'file', write its SHA-256 here.",
+  "dependencies": {
+    "chart.js": "4.4.7",
+    "htmx.org": "2.0.4"
+  },
+  "vendored": {
+    "chart.js": {
+      "file": "src/main/resources/static/vendor/chart.min.js",
+      "from": "dist/chart.umd.js",
+      "sha256": "2812cb8825fdc57469eb2f7bb055e9429244e599920511ee477e828499b632cb"
+    },
+    "htmx.org": {
+      "file": "src/main/resources/static/vendor/htmx.min.js",
+      "from": "dist/htmx.min.js",
+      "sha256": "e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447"
+    }
+  }
+}

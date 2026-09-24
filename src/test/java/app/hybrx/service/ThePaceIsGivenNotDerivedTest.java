@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -86,7 +85,7 @@ class ThePaceIsGivenNotDerivedTest {
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)));
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy());
     }
 
     private String sessionBlock() {

@@ -19,7 +19,9 @@ AI chat and memory, EN/IT localisation, metrics and account controls.
 
 ### 1.1 Account and privacy controls
 
-**Registration always succeeds; signing in does not.** Every new account is created `PENDING` and
+**Registration succeeds; signing in does not.** (Registration is refused only past its limits: three
+an hour from one network - an IPv6 /64 counts as one - and `APP_RATELIMIT_REGISTRATIONS_PER_HOUR`
+across the platform.) Every new account is created `PENDING` and
 cannot sign in until somebody sets `users.account_status` to `ACTIVE`. Today that is a manual step:
 
 ```sql
@@ -32,7 +34,10 @@ UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 
 The value is case-sensitive and constrained to `PENDING`, `ACTIVE`, `SUSPENDED`. Anything the
 application does not recognise is read as `PENDING`, so a hand-edited row fails closed rather than
-open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The column replaced
+open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The sessions the account
+already has open end within a minute, with no restart (scan S-114): `SessionTerminator` asks once a
+minute which of the signed-in accounts are still `ACTIVE`, and the same goes for an account deleted
+from another device. The column replaced
 `users.enabled` in migration `V70`; when email confirmation arrives it will be the link in the email
 that writes `ACTIVE`, and nothing around it has to change.
 
@@ -43,10 +48,13 @@ not be able to turn a single browser request into an unbounded database, memory 
 The following self-service controls remain:
 
 - delete the account and its stored data after password confirmation;
-- erase recorded history while keeping the account/profile after password confirmation. As of
-  2026-09-02 this clears fifteen tables, the weight log and the planned/proposed week among
-  them; what it deliberately keeps is the AI spending ledger, the profile photo, goals,
-  disciplines and the Strava link, each for a reason stated in `AccountResetRepository`;
+- erase recorded history while keeping the account/profile after password confirmation. It clears
+  every table of recorded history - the list is `AccountResetRepository`'s, and a test checks it
+  against the schema - the weight log, the planned/proposed week and the health readings among
+  them, **together with the health consent**, so the phone's health card asks for it again. What
+  it deliberately keeps is the AI spending ledger, the profile photo, goals, disciplines and the
+  Strava link, each for a reason stated in `AccountResetRepository`. *(This said "fifteen tables"
+  until 2026-09-24, when they were twenty-six: scan S-129.)*
 - delete individual activities and AI-memory notes through their normal product controls.
 
 Removing the ZIP button does not remove an individual's legal rights. Requests for access or data
@@ -200,6 +208,29 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V113__columns_nobody_reads_stop_being_written.sql`, then `V114`**: the columns nobody reads
+(scan S-164) go in two deploys, never one. V113 only drops the NOT NULL of the steps and sleep read
+windows, and ships with the code that stops using all ten columns. **V114, with the `DROP`s, goes out
+only after that deploy is `SUCCESS`**: during a deploy the previous container is still serving, and
+code that still maps a dropped column fails on every read of it - tried on the bench, the previous
+code does not even start. Dropping a column is instant in PostgreSQL (the space comes back with the
+next rewrite of the table), and the data in it is gone: that is what was decided.
+
+**`V112__a_consent_says_to_which_text.sql`** adds two columns to `health_consents`: `text_version
+NOT NULL DEFAULT 1`, which is a catalogue change and rewrites nothing, and `renewed_at`, nullable.
+Every consent already there becomes version 1, the text that said steps and sleep did not reach the
+AI coach (scan S-130). **What the athletes see after the deploy**, only with `HEALTH_SYNC_ENABLED`
+on: whoever had consented is asked again on the Connections card, the reading on opening waits for
+the answer, and until then their steps and sleep are not in the coach's prompt. Nothing is deleted,
+and nobody needs to do anything by hand.
+
+**`V110__two_indexes_nobody_reads.sql`** and **`V111__an_orphan_function.sql`** drop two indexes
+no query uses (`idx_ai_memory_updated`, `idx_users_account_status`) and a function no trigger calls
+(`touch_ai_memory_updated_at`), scan round 3. No row or column changes, and `IF EXISTS` makes them
+repeatable. The one thing to know: `DROP INDEX` takes `ai_memory` and `users` exclusively for an
+instant, so a request holding either at deploy time makes the lock timeout stop the deploy, and the
+previous one keeps serving - redeploy, as above.
+
 **`V107__what_an_exercise_loads.sql`** adds four columns to `training_plan_exercises`
 (`muscle_load` with a `CHECK` against a closed list, `read_name`, `lighter_alternative`, and
 `load_set_by_athlete NOT NULL DEFAULT FALSE`) and two to `workout_exercise_notes` (`left_out NOT
@@ -309,7 +340,43 @@ September 2026, C-2). Which is also why **a RUNNING import left behind by a rest
 rather than retried**: if it took the process down once, retrying it takes the process down again,
 every time it comes back. The athlete is told to upload the file again if it should be retried.
 
+**What an import keeps, and how many a day** (scan S-088). A valid file could carry half a million
+readings and every one was written: one upload of twenty such files filled the 500 MB volume and
+PostgreSQL stopped writing for everybody. Now an activity keeps at most **3,600** readings - those
+inside its own session, thinned evenly, three times what a chart draws - and the heart-rate zones
+count the seconds between readings (up to 30) rather than the readings. And an athlete queues at most
+**60 files in a rolling day**, counted in `import_jobs`; the file over the limit is not even stored,
+and the athlete reads `import.upload.daily-limit`. Worst case, some tens of megabytes a day for the
+most determined account, which the disk alert of S-008 would see.
+
 ---
+
+
+## Time limits: the database, the provider, the background work
+
+Nothing here had a limit, and each is a way for ten connections or twenty call permits to be held
+until a restart.
+
+- **Every database connection** carries `statement_timeout = 30s` and
+  `idle_in_transaction_session_timeout = 60s` (`spring.datasource.hikari.data-source-properties.options`,
+  scan S-135). A query stuck behind a lock - a migration holding `ACCESS EXCLUSIVE` during a deploy -
+  used to keep its connection for as long as it liked. The two erasures that can take longer,
+  resetting the data and deleting the account, lift the limit to ten minutes for their own
+  transaction (`AccountResetRepository.allowALongErasure`); a migration that can take longer sets
+  its own (`src/main/resources/db/CLAUDE.md`). In the log a hit reads *"canceling statement due to
+  statement timeout"*: find the query, do not raise the limit for everybody.
+- **The driver keeps the row out of its messages** (`logServerErrorDetail=false`, scan S-136): a
+  violated constraint used to write *"Failing row contains (...)"* - the whole row, a check-up's text
+  included - and exception messages reach the log.
+- **The provider**: 5 s to connect, 60 s to answer (`AiConfig`). One retry on what a second attempt
+  can fix - a 5xx, a 429, a refused connection - and **never on a read timeout** (scan S-134): a hung
+  provider held a call permit and the athlete for 121 seconds, measured, instead of 60.
+- **The work behind `@Async`** - the memory's embeddings, the reading of a message for notes, the
+  reading of exercise loads - runs on the `async-` executor: 4 at once, 100 waiting, and past that a
+  task is dropped with `Background task dropped: N already waiting` in the log (scan S-096). It used
+  to run on a new platform thread per task, with no ceiling. That line in the log means something is
+  looping or the provider is slow; every one of those tasks is best effort, so nothing breaks, but
+  it is worth a look.
 
 ## 4. Backups and recovery
 
@@ -330,8 +397,13 @@ against losing the host.
 Test restoring regularly, for example into a disposable database:
 
 ```bash
-pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < backup.dump
+pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < /backups/hybrx-2026-09-24.dump
 ```
+
+**Never with a dump inside the repository's folder.** A dump is every athlete's health data, and one
+`git add -A` puts it in a history that is for ever. The `.gitignore` refuses `*.dump`, `/backups/`,
+root-level `.sql` files, keys and heap dumps (scan S-181), but the safe place is a path outside the
+checkout, as above.
 
 There is no file storage to back up: uploaded `.FIT` files are deleted as soon as they are imported
 (§6.2), and everything they carried is in the database.
@@ -339,6 +411,20 @@ There is no file storage to back up: uploaded `.FIT` files are deleted as soon a
 > **2026-09-17.** These two commands used to run through `docker compose exec -T db` against a VPS
 > that no longer exists. A backup procedure that names a container nobody runs is worse than none: it
 > reads like a solved problem.
+
+### Rolling back a deploy
+
+Railway puts a previous deployment back from its Deployments list, and that is the rollback, with
+one condition: the database. Migrations only go forwards and there is no down migration, so the old
+code starts on top of the newer schema. Flyway lets it, because by default it ignores applied
+migrations newer than the ones it knows; Hibernate's `validate` lets it only if every table and
+column the old code maps is still there. So **an additive migration (a new table, a new nullable
+column, an index) can be rolled back over; one that drops or renames something the old code reads
+cannot**, and the old container fails validation and never starts. Verified on 2026-09-24 with
+Flyway on PostgreSQL 16 (scan S-129). Hence the rule for writing them: a removal goes in a later
+deploy than the code that stopped using it. A new `NOT NULL` column without a default is additive
+in shape and not in effect, because the old code's inserts fail: give it a default. To undo a
+migration, write a new one that goes forwards.
 
 ---
 
@@ -385,9 +471,9 @@ Run verification with:
 mvn verify
 ```
 
-`mvn test` needs no Docker. `mvn verify` adds six integration classes — `SchemaMigrationIT`,
-`WebSecurityIT`, `ActivityIsolationIT`, `ImportPipelineIT`, `MemoryPersistenceFlowIT`,
-`RegistrationIT` — which start the TimescaleDB image through Testcontainers. **Without a running
+`mvn test` needs no Docker. `mvn verify` adds the integration classes - every `*IT`, from
+`SchemaMigrationIT` and `ActivityIsolationIT` to one per query that needs a real PostgreSQL - which
+start the TimescaleDB image through Testcontainers. **Without a running
 daemon they skip themselves silently**, and what goes with them is the only check that the migrations
 apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B verify` on every push,
 so the cover is not lost, only moved to after the push. With `ddl-auto=validate`, a migration that is
@@ -462,7 +548,7 @@ Typical Railway application variables:
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/prodotto/APP-MOBILE.md`. |
-| `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until midnight. Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
+| `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
@@ -475,8 +561,9 @@ and `application.properties` in step.
 | --- | --- |
 | `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
 | `APP_AI_CHAT_MODEL` | `gpt-4o-mini`: the model every coach talks to. Changing it changes the bill per call (§8) - redo the arithmetic first. |
-| `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in the server's time. Spring cron, six fields. |
+| `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
+| `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `STRAVA_BASE_URL` | `https://www.strava.com`: only to point the connector at a mock in a test. Never in production. |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 
@@ -502,8 +589,16 @@ application accepts is 64 MB (`spring.servlet.multipart.max-request-size`): two 
 same moment can fill it, and a full tmpfs fails the upload with an I/O error rather than
 falling back to disk — which is the correct direction, but it will be reported as "the photo does
 not go through". If the platform lets you size the shared memory, give it a few hundred MB; if it
-does not, lower `max-request-size` to what one upload needs. Check on a running instance with
-`df -h /dev/shm`, and confirm the spool directory exists and is empty between requests.
+does not, lower `max-request-size` to what one upload needs.
+
+**The start-up log says which case you are in** (scan S-117), so the check no longer needs a shell
+on the running container. `Multipart uploads spool to /dev/shm/hybrx-uploads (tmpfs, … MB free)` is
+the healthy line. An **ERROR** saying the spool *is not memory* means every photograph is written to
+the container's disk before it is read - the platform's `/dev/shm` is not a tmpfs, or
+`UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than two of the largest
+requests, or that `UPLOAD_TMP_DIR` is empty. The application starts in every case, on purpose: a
+start refused over the spool would hold back every deploy, fixes included. Read the line of the
+first deploy after 2026-09-24 once: nobody has yet seen what Railway's `/dev/shm` is.
 
 #### Turning the plan generator off without a deploy
 
@@ -559,6 +654,9 @@ changes it. Each is a setting or a deletion, done once:
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
+| S-117 | After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
+| S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
+| S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 
 ### 6.4 Port and health check
 
@@ -623,6 +721,15 @@ cookie agree on what thirty days means.
 `REMEMBER_ME_DAYS` controls remembered-device lifetime. `COOKIE_SECURE` should remain true in
 production.
 
+**What a session may hold, and how much** (scan rounds 4-5). Sessions live in the heap for thirty
+minutes. A refused anonymous request leaves no session (no request cache, S-192); the sign-in and
+registration pages leave a small one for their CSRF token (about 2.5 KB, S-202). An athlete has at most
+three sessions, each with at most five redirects' worth of flash attributes still unread
+(`BoundedFlashMaps`, S-201: five maps, one per redirect, whatever each carries), and a
+urlencoded form is read up to 256 KB (`server.tomcat.max-http-form-post-size`, S-203): a bigger one
+arrives with no parameters, so its CSRF token is missing and it is refused with a 403. If a real form
+ever gets there, that is the number to raise - uploads are multipart and have their own limits.
+
 To revoke all remembered devices operationally:
 
 ```sql
@@ -655,6 +762,42 @@ AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
 
 This is configuration, not an account privilege that can be granted from the UI.
 
+**The chat has a daily ceiling of its own, before any of these**: `app.ratelimit.chat-messages-per-day`,
+300 per athlete. The fixed answers - off-topic, diet, "who are you" - never reach the model, so no AI
+allowance counts them, and each still writes two rows: a script with a session filled the database
+volume that way without spending anything (scan S-089). Over the ceiling the athlete reads
+`chat.error.dailyLimit` - the chat opens again within twenty-four hours, because the bucket refills
+whole a day after its first message, not a little at a time. Until round 3 of the scan the limiter
+forgot every bucket after two quiet hours, so this was 300 every two quiet hours; a bucket is now
+kept for its whole window (S-089). A restart still empties it, like every in-memory limit.
+
+**The work nobody asked for this minute has a lane of its own** (scan S-113, S-007). The nightly
+insight, the nightly compaction of the chat and the reading of exercise loads are written to the
+ledger as `service:*`: at most 12 a day per athlete (`AiBudgetGuard.SERVICE_CALLS_PER_DAY`) and at
+most 30% of the platform ceiling across everybody (`SERVICE_SHARE_PERCENT`) - with the ceiling at
+1000 the night stops at 300 and the day keeps 700, where before the batch could spend all of it by
+itself from about five hundred athletes up. They are no longer among the athlete's 25. In the log:
+`AI service lane at its share of the platform ceiling`; in the metric, `ai.refusals` with
+`reason=service_share` or `service_cap`. Every lane's refusal is counted now - `photo_cap`,
+`advice_cap`, `note_cap` as well; the note lane's was not (scan S-115).
+
+The athlete's 25 are the ledger rows **without a lane**: a lane is a prefix ending in a colon
+(`embed:`, `advice:`, `photo:`, `notes:`, `service:`), and the application refuses to write a colon
+anywhere else. Reading the ledger by hand, `WHERE feature NOT LIKE '%:%'` is what the cap counts.
+
+**Marking dates has a pace of its own**: `app.ratelimit.events-per-hour`, 30 per athlete (scan
+S-097). Every marked date writes a row; without a limit a script grew `athlete_events` without end.
+
+**And a note from a form has a ceiling where its embedding is born**: 30 a day per athlete
+(`AiBudgetGuard.FORM_NOTES_PER_DAY`, tagged `embed:form` in the ledger). A date marked or corrected,
+a skipped session explained, a race marked by opening a plan: each turns what the athlete typed into
+a note, an embedding and a row of about 6 KB that nothing prunes, with no completion above it. The
+limiter above covered only the creation of a date, and a script correcting one date in a loop, or
+explaining the same session again, paid for an embedding and wrote a row on every request (scan
+S-097, reopened in round 3). Past the ceiling the note is not written and the log says `the notes
+from forms are at today's ceiling`; the date and the skip themselves are saved as usual. Refusals
+reach `ai.refusals` with reason `form_note_cap`.
+
 ### What it costs as the user base grows, and the one setting that blocks it first
 
 **`app.ai.daily-platform-call-cap=2000` is a spending limit, not a safety detail.** It is the whole
@@ -676,10 +819,12 @@ day.
 | the code's default, without the variable | 2000 platform-wide | ~$60 |
 | 1000 accounts, ~25% active, a handful of questions each | ~2,500 | ~$75 |
 | 1000 accounts, all active daily, moderate use | ~9,000 | ~$270 |
-| 1000 accounts, every one at the full cap of 25 + 16 | 41,000 | ~$1,000 |
+| 1000 accounts, every one at the full per-athlete cap: 25 questions + 16 advice + 5 photos + 30 note readings + 12 service calls = 88 rows | 88,000 asked, of which the platform cap lets 1000-2000 through | the platform cap's row above; the other 86,000 are refused *(until 2026-09-24 this row said «25 + 16 → 41,000 → ~$1,000»: scan, giro 5)* |
 
-The last row is not a forecast, it is what the caps *permit*. The gap between the second row and the
-fourth is the reason the caps exist: the bill is bounded by configuration rather than by hoping.
+The last row is not a forecast, it is what the per-athlete caps would *permit* on their own - and the
+reason the platform cap exists: the bill is bounded by configuration rather than by hoping. The price
+of a row is not the same everywhere either: a photo or a chat turn with tools costs several times the
+$0.001 average (S-006, no ceiling on tokens yet).
 
 > **Scan round 2 (2026-09-24).** The $0.001 above is an average that nothing enforces, and the worst
 > case is far from it. The fixed part of one chat completion alone is ~9,200 tokens (system prompt
@@ -707,11 +852,20 @@ and put the ceiling comfortably above the busiest day — it is a fuse, not a qu
 shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
 
 **Answers the server withheld** (2026-09-23): every answer the model writes for an athlete is checked
-by `CoachTopicPolicy.screen` before it is shown - forbidden subject, diet, a medicine by name, the
-provider's name. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
+by `CoachTopicPolicy.screen` before it is shown - an attempt on the rules, a diet, a medicine (by
+name, class or dose), the coach speaking as the provider. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
 text) and increments `ai.output.withheld{surface,reason}`. A steady trickle is the model testing the
 rules; a jump after a prompt change means the prompt now asks for something the server refuses, and
 athletes are reading *«Questa risposta toccava diete, farmaci…»* instead of advice. Nothing to set.
+**Expect `reason=DIET` to rise after 2026-09-24**: the diet check reads substance since then (a menu
+in a table, under headings, in JSON or in prose, scan S-090), and the medicine check brands, classes
+and doses (S-091). Expect `reason=OFF_TOPIC` to fall: on answers it now fires only on an attempt on
+the rules (S-103). Three surfaces are new in the counter from the same day - `chat summary` (the
+nightly compaction, S-107), `marked date` (a date the chat proposes, S-127), `exercise reader` (the
+lighter alternative, S-127) - and on the home a withheld reading is written down with its facts, so
+one reason no longer means one withheld call per visit (S-105): a surface that keeps withholding
+the same box is a note or an injury the model keeps tripping on, worth a look at the athlete's
+notes rather than at the bill.
 
 The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
 history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written
@@ -783,7 +937,9 @@ writing, and they can. Embeddings and note extraction are outside all three.
 
 The three token columns are **nullable and stay null when the call never answered**: the row is
 written before the provider is contacted, so a failed call has spent one of the athlete's attempts
-and no tokens, and those are different facts. No cap reads them; they exist for analysis.
+and no tokens, and those are different facts. The platform token cap reads them
+(`AI_DAILY_PLATFORM_TOKEN_CAP`, when it is above zero: `AiCallRepository.sumTokensSince`); otherwise
+they are there for analysis.
 
 Cost is not stored. Multiply the tokens by the price for the `model` on the row — that is why the
 model is on the row rather than only in configuration, so history stays calculable across a change
@@ -794,13 +950,24 @@ constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
 
 ### Nightly batch schedules
 
-Three scheduled jobs, all in `Europe/Rome`, all overridable by property or environment variable:
+The nightly jobs, all overridable by property or environment variable, all in `Europe/Rome` except
+the one marked. *(This said "three scheduled jobs" until 2026-09-24, and there were six at night
+plus four that repeat through the day: scan S-129.)*
 
 | Property | Default | What it does |
 |---|---|---|
 | `app.ai.insight-cron` | `0 0 3 * * *` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. |
+| `app.strava.event-purge-cron` | `0 40 3 * * *` | Drops the Strava event receipts past the window in which Strava resends one. **Server time (UTC)**: the annotation names no zone. |
+| `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |
 | `app.ai.ledger-purge-cron` | `0 50 3 * * *` | Trims `ai_calls` to the last 90 days, in slices. |
+| `app.security.remembered-devices-purge-cron` | `0 55 3 * * *` | Drops the expired remembered devices ("mantieni l'accesso"). |
+
+Through the day, on a fixed delay rather than a clock: the import queue (`app.import.poll-interval-ms`,
+5 s) and its watchdog (`app.import.watchdog-interval-ms`, 2 min), the Strava event queue
+(`app.strava.event-poll-interval-ms`, 10 s), and the end of every session of an account that is no
+longer active - suspended by hand, or deleted from another device (`SessionTerminator`, every
+minute).
 
 Six-field Spring cron (second first), so `0 15 20 3 9 *` is "20:15 on 3 September" — which is
 how to make the insight job run once, on demand, without waiting for Monday: set the variable to
@@ -832,15 +999,17 @@ say so in capitals or as a warning:
 
 One workout can reach the database from several places — a watch upload, a provider sync, a session
 finished in the app, and the "add activity manually" box. `DuplicateWorkoutMerge` folds them into a
-single row on the way in, because the week's totals are `count(*)` and `sum(distance_m)` over this
-table and a duplicated session is two sessions and twice the distance in everything downstream: the
+single row on the way in, because the week's totals are the distance summed and the days counted over
+this table, and a duplicated session is twice the distance in everything downstream: the
 acute:chronic ratio, the readiness ring, and the seven-day block in every coach prompt.
 
 Nothing to configure. Two things worth knowing when reading the data:
 
-- A row that absorbed another carries the other recording's id in `merged_external_id`. That column
-  is also the marker for "this row has already accounted for one duplicate" — a row is merged into
-  at most once.
+- Every recording folded into a row is one row of `activity_sources` (provider, its id, what it
+  said), with no limit on how many: a watch, Strava and the app can all be the same workout.
+  `merged_external_id` on `activities` is a leftover from before V88, when it remembered one extra
+  recording and made a third impossible; only `StravaSyncService` still reads it, for rows of that
+  time (scan S-021, S-164).
 - Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
   apart at most. Two workouts of one sport on one day are never folded together — they are two
   workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
@@ -1030,8 +1199,22 @@ the plugin manifest, and Health Connect never grants a permission an app does no
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps
 and workouts still land. It is a container change, not a server one: deploying this repository does
 nothing for it, and the currently installed APK will keep returning no nights however many times the
-athlete presses Sync. Publish a new debug APK (the `mobile` workflow, on `workflow_dispatch`) before
-telling anyone sleep is available on Android.
+athlete presses Sync. Publish a new pilot APK (the `mobile` workflow, run by hand from `main`)
+before telling anyone sleep is available on Android.
+
+**The pilot APK is a signed release build since 2026-09-24** (scan S-030; it was the debug build,
+whose WebView storage - session cookie included - can be read over ADB). The workflow signs it only
+in its publishing job, with the four repository secrets listed in §6.3bis; **without them it stops
+and publishes nothing**, on purpose. It publishes only from `main` (scan S-122). The link moved from
+the `android-debug` release to `android-pilot/hybrx-pilot.apk`, the old release is deleted by the
+first run, and **whoever has the debug pilot uninstalls it before installing this one**: Android
+does not install an app over one signed with a different key. Full procedure in
+[docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), "Release build and signing".
+
+**A phone whose Android System WebView is older than 120 opens the offline page**, which now says
+to update it (scan S-123): below that version Capacitor injects its bridge into the HTML stream and
+our pages would run without the server's CSP. It is a container setting, so it reaches the athletes
+with the next pilot, not with a deploy of this repository.
 
 **V94 is the fix for a live 500 and needs no operator action beyond deploying it.** V91 wrote
 `CHECK (scope IN ('steps', 'workouts'))` when there were two sources; the single confirmation now
@@ -1108,6 +1291,16 @@ Before opening public registration, verify from the deployed environment rather 
   assumption: send seven sign-in attempts for one address, each with a different
   `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
   comes, the edge is not appending and the assumption is wrong — say so here before anything else.
+- **The host of a redirect is ours, whatever the request says** (scan S-111). `X-Forwarded-Host`
+  counts only when every value in it is the host of `APP_PUBLIC_BASE_URL`, and `X-Forwarded-Port`
+  never does. Railway sets `X-Forwarded-Host` itself, with the original host (its "Specs & Limits"
+  page); what nobody documents is whether it overwrites one the client sent, or whether the `Host`
+  header the container receives is the public one - which is why the header is checked against the
+  configuration rather than dropped. **`APP_PUBLIC_BASE_URL` must therefore be set in production**:
+  without it no forwarded host is believed, and the redirects rest on the `Host` header alone. To
+  confirm on the deployed instance: `curl -sI -H 'X-Forwarded-Host: example.invalid'
+  https://www.hybrx.it/dashboard` must answer with a `Location` on `www.hybrx.it`, never on
+  `example.invalid`.
 
 
 - TLS is valid and HTTP redirects to HTTPS where applicable;
@@ -1156,13 +1349,29 @@ These are intentionally explicit so they are treated as work rather than surpris
   a distributed scheduler lock; do not scale horizontally without addressing duplicate execution.
 - **Full integration tests must be run in a Docker-capable environment** before treating a release as
   fully production-verified.
-- **Dependency updates arrive through Dependabot** (`.github/dependabot.yml`: Maven, GitHub Actions
-  and the Docker base images, weekly). This line used to say CVE scanning "must remain part of
-  release review", a process that had been removed from CI in August 2026 and never mechanised — the
-  security audit of September 2026 (M-11) found three pinned libraries already behind and a fourth
-  never pinned. Dependabot proposes the update; the pins in `pom.xml` (Tomcat, Jackson, PostgreSQL,
-  Logback, kept by hand until Spring Boot 4) are what make it land. A full transitive scan
-  (`mvn dependency:tree -Dverbose`, or an SBOM) is still a release-review step, not automated.
+- **Dependency updates arrive through Dependabot** (`.github/dependabot.yml`, weekly): Maven, GitHub
+  Actions, the Docker base images, the container's npm packages (Capacitor's as one group), the
+  native health plugin's Gradle libraries, and htmx and Chart.js through `tools/vendor/package.json`.
+  This line used to say CVE scanning "must remain part of release review", a process that had been
+  removed from CI in August 2026 and never mechanised — the security audit of September 2026 (M-11)
+  found three pinned libraries already behind and a fourth never pinned. **And until 2026-09-24 it
+  said Dependabot proposed the pins, which it never had** (scan S-094): the security pins in
+  `pom.xml` (Tomcat, Jackson, Log4j, Logback, PostgreSQL, kept by hand until Spring Boot 4) were
+  properties only the parent's BOM reads, invisible to it, and on that day Tomcat and Jackson were a
+  patch behind. They are named in `<dependencyManagement>` now, which is where Dependabot looks, and
+  it proposes patches of the same line only: a new line belongs to the Boot 4 migration.
+  `DependabotSeesEveryPinTest` refuses a pin it cannot see.
+- **A vendored browser library is updated by replacing the file.** Dependabot's pull request raises
+  the version in `tools/vendor/package.json` and stays red until the file matches it: take the path
+  under `from` out of the package's npm tarball, copy it to `file`, and write its SHA-256 in the
+  manifest. htmx and Chart.js are updates to try in a browser before merging - every page runs on
+  the first.
+- **What is still not automated: which of the current versions has a known advisory.** Dependabot
+  proposes new versions; it does not say that the one in production is vulnerable. The repository's
+  **Dependabot alerts** (Settings → Code security) cover what the dependency graph sees, the pins
+  included; `npm audit` in `mobile/` covers the container (clean on 2026-09-24, as were htmx 2.0.4
+  and Chart.js 4.4.7). A scan of the whole resolved Maven tree (OSV, or an SBOM) is still a
+  release-review step - it could not be run from where this was written.
 - **A second application instance needs a quota row in the database first.** The AI caps count and
   record under a lock held inside one process, which is exactly enough for the single instance this
   guide deploys and not enough for two: each would hand out the full daily allowance. Same shape as
@@ -1193,6 +1402,11 @@ These are intentionally explicit so they are treated as work rather than surpris
 
 Le icone dell'applicazione — `/img/icon-192.png`, `/img/icon-512.png`, `/img/icon-maskable-512.png`,
 `/img/apple-touch-icon.png` — e le due favicon sono state rifatte con il marchio nuovo il 2026-09-11.
+Si rifanno con gli script in `tools/`: `python tools/build-app-icons.py` scrive le quattro PNG senza
+dipendenze, ridisegnando la forma di `favicon.svg` da costanti sue - **non legge il file**: se cambia il
+marchio, vanno cambiati tutti e due; `node tools/build-favicon.mjs` scrive il `favicon.ico` da
+`favicon.svg` con Chromium, e prende Playwright dal percorso scritto nel file (quello di questa macchina
+di sviluppo).
 
 **Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
 guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a

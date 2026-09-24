@@ -53,6 +53,16 @@ red, dead copy just stays in the bundle. A word boundary on both sides fixed it 
 turned up four more dead keys hiding behind longer ones. Any identifier searched for in text needs
 one.
 
+**Una guardia fatta di un pattern prova anche il pattern.** `UnescapedOutputTest` diceva di vedere
+`data-th-utext`, e cercava `data-th:utext`, che nessuno scrive: la grafia vera passava, e la
+correzione dell'audit che l'aveva allargata aveva lo stesso errore. E vedeva solo `[(${x})]`, non
+`[(*{bio})]` né `[(#{chiave})]`. Rosso non diventava niente, perché nessun template usava quelle
+forme: è la guardia su un'assenza, che fallisce aperta. Quindi accanto alla scansione una prova che
+dà al pattern ogni forma che promette di vedere, e una che deve lasciare passare
+(`theGuardSeesEverySpelling`, e il suo gemello per `lock_timeout`). Due guardie sulla stessa lista,
+poi, sono due liste che si allontanano: `UnescapedHtmlTest` aveva lo stesso pattern sbagliato, ed è
+stata fusa nell'altra (S-128).
+
 **A test that reads the real clock beside a fixed fixture is a time bomb.** One had a workout dated
 12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the
 19th, on a Saturday, over a commit that never touched it. The rule the code follows — *one reference
@@ -67,6 +77,12 @@ these came in with one merge: "nineteen destinations in the drawer", which faile
 *added* — the opposite of what it guards, so it is a floor now — and "only one control takes the wide
 glow", which failed on two new controls that are accent-filled exactly like the first. The rule there
 was never "one": it is that **the glow belongs to the fill**, and that is what the test asserts now.
+
+**Una IT si esegue anche qui, e si vede fallire.** Il container ha un PostgreSQL 16: con pgvector
+dai pacchetti e le migrazioni senza TimescaleDB le `*IT` girano tutte, tranne le tre prove di
+`SchemaMigrationIT` che cercano TimescaleDB (la ricetta è in `docs/DECISIONI.md`, 2026-09-24 (14)). Il 24/09 la prima corsa ha trovato una IT rotta da un giorno e
+mai vista, perché la CI era ferma; e togliendo le correzioni, due IT verdi restavano verdi. Una IT
+scritta e non eseguita non prova niente, e una eseguita solo sul codice giusto prova la metà.
 
 **Una prova che cammina sul disco trova anche le copie degli agenti.** Claude Code fa lavorare i suoi
 agenti in copie intere del repository sotto `.claude/worktrees/`, che git ignora ma `Files.walk` no.

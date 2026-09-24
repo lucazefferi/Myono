@@ -2,8 +2,6 @@ package app.hybrx.dto;
 
 
 
-import app.hybrx.model.SupportedLanguage;
-import app.hybrx.service.UserService;
 
 
 import java.math.BigDecimal;
@@ -78,13 +76,6 @@ public class ProfileForm {
     private String preferredLanguage;
 
     /**
-     * Colour theme ("dark" or "light"). A String for the same reason as the language: it is bound
-     * from a radio group, and {@code UserService} maps it through {@code Theme} so an unrecognised
-     * value falls back to the default instead of reaching the database.
-     */
-    private String preferredTheme;
-
-    /**
      * Sex and lifestyle: required, because every estimate in the application reads them.
      *
      * <p>Plain strings rather than the enums, so an unrecognised value from a hand-made request
@@ -103,11 +94,21 @@ public class ProfileForm {
      */
     private String athleteType;
 
-    /** The three circumferences the Navy body-fat estimate needs. All optional. */
+    /**
+     * The three circumferences the Navy body-fat estimate needs. All optional, and bounded like the
+     * columns ({@code chk_users_waist}, V17): the limits were only in the page, and a number past
+     * them came back from the database as a 500 (scan, giro 3, S-187).
+     */
+    @DecimalMin(value = "40.0", message = "{validation.waist.range}")
+    @DecimalMax(value = "250.0", message = "{validation.waist.range}")
     private BigDecimal waistCm;
 
+    @DecimalMin(value = "20.0", message = "{validation.neck.range}")
+    @DecimalMax(value = "80.0", message = "{validation.neck.range}")
     private BigDecimal neckCm;
 
+    @DecimalMin(value = "50.0", message = "{validation.hip.range}")
+    @DecimalMax(value = "250.0", message = "{validation.hip.range}")
     private BigDecimal hipCm;
 
     /**
@@ -125,7 +126,6 @@ public class ProfileForm {
         form.heightCm = profile.heightCm();
         form.maxHr = profile.declaredMaxHr();
         form.preferredLanguage = profile.preferredLanguage().tag();
-        form.preferredTheme = profile.preferredTheme().id();
         form.sex = profile.sex() == null ? null : profile.sex().id();
         form.lifestyle = profile.lifestyle() == null ? null : profile.lifestyle().id();
         form.athleteType = profile.athleteType() == null ? null : profile.athleteType().id();
@@ -181,14 +181,6 @@ public class ProfileForm {
 
     public void setPreferredLanguage(String preferredLanguage) {
         this.preferredLanguage = preferredLanguage;
-    }
-
-    public String getPreferredTheme() {
-        return preferredTheme;
-    }
-
-    public void setPreferredTheme(String preferredTheme) {
-        this.preferredTheme = preferredTheme;
     }
 
     public String getSex() {

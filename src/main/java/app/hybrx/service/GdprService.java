@@ -6,7 +6,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.repository.AccountResetRepository;
@@ -25,26 +26,29 @@ public class GdprService {
     private final UserService users;
     private final AccountResetRepository reset;
     private final DashboardService dashboard;
+    private final TelemetryQueryService charts;
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
     private final app.hybrx.service.strava.StravaSyncService stravaSync;
-    private final app.hybrx.config.HealthRateLimiter healthLimits;
+    private final TransactionTemplate inOneTransaction;
 
     public GdprService(
             UserService users,
             AccountResetRepository reset,
             DashboardService dashboard,
+            TelemetryQueryService charts,
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
             app.hybrx.service.strava.StravaSyncService stravaSync,
-            app.hybrx.config.HealthRateLimiter healthLimits) {
+            PlatformTransactionManager transactions) {
         this.users = users;
         this.reset = reset;
         this.dashboard = dashboard;
+        this.charts = charts;
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
         this.stravaSync = stravaSync;
-        this.healthLimits = healthLimits;
+        this.inOneTransaction = new TransactionTemplate(transactions);
     }
 
     /**
@@ -66,7 +70,6 @@ public class GdprService {
      * @param rawPassword the athlete's current password, re-entered to confirm
      * @return true when the data was erased; false when the password did not match
      */
-    @Transactional
     public boolean resetRecordedData(UUID userId, String rawPassword) {
         var account = users.findForAuthentication(users.getProfile(userId).email())
                 .orElseThrow(() -> new NotFoundException("No account " + userId));
@@ -79,9 +82,11 @@ public class GdprService {
         // Files first, for the same reason as deletion: rows gone with files left behind would
         // leave health data on disk belonging to a history that no longer exists. Failing here
         // rolls the transaction back, which is the recoverable direction.
-        storage.deleteAllFor(userId);
-        int rows = reset.deleteRecordedDataOf(userId);
-        dashboard.invalidate(userId);
+        int rows = inOneTransaction.execute(status -> {
+            storage.deleteAllFor(userId);
+            return reset.deleteRecordedDataOf(userId);
+        });
+        forgetWhatIsInMemory(userId);
 
         securityLog.warn("Recorded data reset userId={} rows={}", userId, rows);
         return true;
@@ -97,7 +102,6 @@ public class GdprService {
      * @param rawPassword the athlete's current password, re-entered to confirm
      * @return true when the account was deleted; false when the password did not match
      */
-    @Transactional
     public boolean deleteAccount(UUID userId, String rawPassword) {
         var account = users.findForAuthentication(users.getProfile(userId).email())
                 .orElseThrow(() -> new NotFoundException("No account " + userId));
@@ -107,10 +111,6 @@ public class GdprService {
             return false;
         }
 
-        // Files first: if this fails the transaction rolls back and the account still exists,
-        // which is recoverable. The reverse - rows gone, files orphaned - would leave health data
-        // on disk belonging to nobody.
-        storage.deleteAllFor(userId);
         // Strava before the rows go, and through the same path as the Disconnect button: it revokes
         // our authorisation on Strava's side, deletes the connection, and forgets the event receipts
         // keyed on the athlete's Strava id - rows no cascade reaches, because they carry their id
@@ -118,14 +118,42 @@ public class GdprService {
         // first left Hybrx authorised on Strava with activity:read_all, and a register of when they
         // had trained under a public id. Security audit of September 2026, M-3. Tolerant of there
         // being no connection at all, which is most accounts.
+        //
+        // And before the transaction opens, not inside it: the revocation is a call across the
+        // internet, and inside it held one of the ten database connections for up to ~26 s (scan,
+        // giro 3, S-178). If the deletion then fails, the account is still there and unlinked from
+        // Strava - which the athlete asked for anyway, and can undo by connecting again.
         stravaSync.disconnect(userId);
-        // I contatori del limite di richieste della salute. Ridondante: dalla V91 la tabella ha una
-        // chiave esterna con ON DELETE CASCADE, e la riga qui sotto li toglie comunque. Era nata
-        // quando la chiave non c'era; vedi HealthRateLimiter.forget.
-        healthLimits.forget(userId);
-        users.deleteAccount(userId);
+        inOneTransaction.executeWithoutResult(status -> {
+            // Files first: if this fails the transaction rolls back and the account still exists,
+            // which is recoverable. The reverse - rows gone, files orphaned - would leave health
+            // data on disk belonging to nobody.
+            storage.deleteAllFor(userId);
+            // I contatori del limite di richieste della salute li porta via la cascata della V91
+            // (fk_health_request_limits_owner): qui c'era una DELETE a mano, nata quando la chiave
+            // non c'era, rimasta ridondante (scan, giro 3).
+            // One DELETE that cascades to every table, the telemetry of a year of training
+            // included: past the thirty seconds every connection has, and it must not fail (S-135).
+            reset.allowALongErasure();
+            users.deleteAccount(userId);
+        });
+        forgetWhatIsInMemory(userId);
 
         securityLog.info("Account deleted userId={}", userId);
         return true;
+    }
+
+    /**
+     * The answers kept in memory about this athlete: the charts (S-137) and the home's summary,
+     * which the deletion used to leave for up to fifteen minutes.
+     *
+     * <p>After the commit, which is why the callers run their deletes in a template and not under
+     * {@code @Transactional}: cleared inside, a request arriving in the same instant filled them
+     * again from rows about to disappear, and they answered from those for a day (scan, giro 3,
+     * S-178).
+     */
+    private void forgetWhatIsInMemory(UUID userId) {
+        charts.forget(userId);
+        dashboard.invalidate(userId);
     }
 }

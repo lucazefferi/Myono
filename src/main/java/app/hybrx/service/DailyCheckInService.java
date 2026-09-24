@@ -187,7 +187,6 @@ public class DailyCheckInService {
                 row.getMotivationLevel(),
                 SorenessArea.fromMask(row.getSorenessAreasMask()),
                 row.getFeedback(),
-                row.getCreatedAt(),
                 row.getUpdatedAt());
     }
 }

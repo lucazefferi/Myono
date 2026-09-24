@@ -44,9 +44,6 @@ public class MacroCycle {
     @Column(name = "goal", nullable = false, length = 20, updatable = false)
     private RaceGoal goal;
 
-    @Column(name = "event_id")
-    private UUID eventId;
-
     @Column(name = "race_on", nullable = false)
     private LocalDate raceOn;
 
@@ -115,11 +112,6 @@ public class MacroCycle {
         touch();
     }
 
-    public void linkTo(UUID eventId) {
-        this.eventId = eventId;
-        touch();
-    }
-
     /**
      * Sposta il volume di un gradino, senza uscire dalla forbice che il vincolo consente.
      *
@@ -170,16 +162,8 @@ public class MacroCycle {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public RaceGoal getGoal() {
         return goal;
-    }
-
-    public UUID getEventId() {
-        return eventId;
     }
 
     public LocalDate getRaceOn() {
@@ -212,13 +196,5 @@ public class MacroCycle {
 
     public String getUnavailableDays() {
         return unavailableDays;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
     }
 }

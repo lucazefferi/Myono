@@ -37,9 +37,11 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
      * finestra la pagina «Storico gare e test» non mostrava niente di più vecchio di due mesi, e
      * non era una scelta: era la query della home usata per un'altra domanda.
      *
-     * <p>Paginata, perché una lista che cresce per sempre è una pagina che un giorno non si apre.
+     * <p>Paginata, perché una lista che cresce per sempre è una pagina che un giorno non si apre. E
+     * con l'id come secondo criterio, perché due gare nello stesso giorno sono pari merito sulla data
+     * (scan, giro 3, S-173).
      */
-    List<AthleteEvent> findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDesc(
+    List<AthleteEvent> findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDescIdDesc(
             UUID userId, LocalDate today, java.util.Collection<app.hybrx.model.EventKind> kinds,
             org.springframework.data.domain.Pageable page);
 

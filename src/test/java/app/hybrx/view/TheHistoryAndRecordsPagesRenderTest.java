@@ -99,6 +99,33 @@ class TheHistoryAndRecordsPagesRenderTest {
     }
 
     /**
+     * Il modulo che corregge una gara porta l'ora e la durata che la gara ha.
+     *
+     * <p>Non le aveva: il server le leggeva lo stesso e le riscriveva vuote, quindi correggere il
+     * titolo cancellava la partenza e la durata, e «com'è andata?» arrivava a mezzanotte invece che
+     * dopo l'arrivo (scan S-147). Qui la resa vera, con i valori al loro posto.
+     */
+    @Test
+    @DisplayName("il modulo di modifica di una gara ha la sua ora e la sua durata, già scritte")
+    void theEditSheetCarriesTheTiming() {
+        AthleteEvent verona = new AthleteEvent(UUID.randomUUID(), OGGI.minusDays(21),
+                EventKind.RACE, "Mezza di Verona", null, null);
+        verona.planTiming(java.time.LocalTime.of(8, 30), (short) 105);
+        String main = render("history/races", context -> {
+            context.setVariable("races", List.of(AthleteEventView.of(verona, OGGI)));
+            context.setVariable("results", Map.of());
+            context.setVariable("resultOpen", null);
+            context.setVariable("today", OGGI);
+        });
+
+        finishes(main);
+        assertThat(main)
+                .containsPattern("name=\"startsAt\" type=\"time\"[^>]*value=\"08:30\"")
+                .containsPattern("name=\"expectedHours\"[^>]*value=\"1\"")
+                .containsPattern("name=\"expectedMinutes\"[^>]*value=\"45\"");
+    }
+
+    /**
      * Il pager si disegna solo dove c'è una pagina, e porta il numero giusto.
      *
      * <p>Una pagina in mezzo ha tutte e due le direzioni; la prima non ha «più recenti», e un
@@ -499,8 +526,8 @@ class TheHistoryAndRecordsPagesRenderTest {
      * sostituzione funziona e se lo scritto a mano resta correggibile.
      */
     private static Map<RecordArea, List<RecordRow>> recordsModel() {
-        RecordMine mio = new RecordMine(UUID.randomUUID(), "Panca piana", "110", null,
-                OGGI.minusDays(90), null);
+        RecordMine mio = new RecordMine(UUID.randomUUID(), "110", null,
+                OGGI.minusDays(90));
         return new java.util.LinkedHashMap<>(Map.of(
                 RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
                         OGGI.minusDays(20), "detected", null, new BigDecimal("5000"))),
@@ -515,8 +542,8 @@ class TheHistoryAndRecordsPagesRenderTest {
                                 OGGI, "detected", mio, new BigDecimal("140"))),
                 RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
                         OGGI.minusDays(60), "hand",
-                        new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40", 4360,
-                                OGGI.minusDays(60), null), new BigDecimal("4360")))));
+                        new RecordMine(UUID.randomUUID(), "1:12:40", 4360,
+                                OGGI.minusDays(60)), new BigDecimal("4360")))));
     }
 
     /** Una gara di tre settimane fa, che e\u0027 il caso per cui questa pagina esiste. */

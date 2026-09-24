@@ -41,7 +41,6 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
 import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSubscription;
 
 /**
  * The first screen after sign-in (RF-09).
@@ -79,16 +78,7 @@ public class DashboardController {
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
 
-    /**
-     * Above this, a render is a defect rather than a statistic and says where its time went.
-     *
-     * <p>Two seconds. Well above the 400-500 ms this page answers in normally, so an ordinary day
-     * produces no lines at all; well below the ten to fifteen seconds the tail reaches, so every one
-     * of those is explained.
-     */
-    private static final java.time.Duration SLOW_RENDER = java.time.Duration.ofSeconds(2);
     private final StravaProperties stravaProperties;
-    private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
     private final app.hybrx.service.RacesWaitingForAResult racesWaiting;
@@ -123,7 +113,6 @@ public class DashboardController {
             TrainingPlanService plans,
             WorkoutSessionService workouts,
             StravaProperties stravaProperties,
-            StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete,
             app.hybrx.service.RacesWaitingForAResult racesWaiting,
@@ -147,7 +136,6 @@ public class DashboardController {
         this.plans = plans;
         this.workouts = workouts;
         this.stravaProperties = stravaProperties;
-        this.stravaSubscription = stravaSubscription;
         this.cycles = cycles;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
@@ -185,7 +173,7 @@ public class DashboardController {
         // contention and 281 ms of garbage collection across three minutes: nine tenths of the time
         // was in none of the things that had been measured. This is what names the phase, from
         // production, before anything is rewritten on a guess.
-        RenderTrace trace = RenderTrace.start("dashboard");
+        RenderTrace trace = RenderTrace.start();
         // Lasciata sulla richiesta perche' SlowRequestLog la ritrovi: quel filtro misura tutta la
         // richiesta, questa traccia misura solo il controller, e la differenza fra le due e' la
         // risposta - il tempo sta nel costruire il modello, o dopo, nel rendere la pagina.
@@ -265,6 +253,10 @@ public class DashboardController {
           sola si risponde. Le altre tornano domani, se ci sono ancora.
         */
         model.addAttribute("skipAsk", planned.missed(user.id()).stream().findFirst().orElse(null));
+        // I giorni su cui «l'ho fatta un altro giorno» puo' spostarla: da oggi, dell'atleta, fino
+        // all'ultimo che lo spostamento accetta.
+        model.addAttribute("skipMoveFrom", athlete.now().today());
+        model.addAttribute("skipMoveTo", PlannedSessionService.lastMovableDay(athlete.now().today()));
         /*
           Le date che l'atleta ha segnato: una gara, un test, un rientro, un intervento.
 
@@ -498,15 +490,6 @@ public class DashboardController {
         cardModel.putOn(model, user.id(), null);
         trace.mark("nutrition");
 
-        // Strava card. It was reachable only from /import, and nothing in the interface
-        // links to /import - the hamburger points at /dashboard#import - so the only way to
-        // find the one button that connects an account was to type the URL by hand.
-        model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", athlete.stravaConnection());
-        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
-        // workouts were only arriving when they pressed a button had no way to tell that from a
-        // quiet week, and the setting that turns it on is the operator's, not theirs.
-        model.addAttribute("stravaPushActive", stravaSubscription.registered());
         // Whether the dot at the foot of the page is lit. The card that used to live there - last
         // sync, sync now, disconnect, configure - has moved to /connections: connecting an account
         // is a setup task done once, and it was taking a screen of the page an athlete opens to find

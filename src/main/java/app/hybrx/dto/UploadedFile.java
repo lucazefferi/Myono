@@ -1,6 +1,5 @@
 package app.hybrx.dto;
 
-import app.hybrx.service.UploadService;
 
 /**
  * One uploaded file, reduced to what the import actually needs.

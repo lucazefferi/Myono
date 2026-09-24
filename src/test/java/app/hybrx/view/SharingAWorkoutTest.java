@@ -65,7 +65,6 @@ class SharingAWorkoutTest {
             Path.of("src/main/resources/templates/fragments/workout-history.html");
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
-    private static final Path FOGLIO = Path.of("src/main/resources/templates/fragments/story.html");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);

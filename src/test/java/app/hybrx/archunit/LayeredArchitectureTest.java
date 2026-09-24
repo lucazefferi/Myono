@@ -1,7 +1,5 @@
 package app.hybrx.archunit;
 
-import app.hybrx.model.UserAccount;
-import app.hybrx.security.CurrentUserProvider;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -109,6 +107,35 @@ class LayeredArchitectureTest {
                 .that().haveSimpleNameEndingWith("Repository")
                 .and().haveSimpleNameNotStartingWith("UserAccount") // users is the tenant table itself
                 .should(declareTenantAwareFinders());
+
+        rule.check(classes);
+    }
+
+    /**
+     * And nobody calls the ones Spring Data inherits. The rule above looks at what a repository
+     * <em>declares</em>; {@code findAllById}, {@code findById} and company come with every
+     * repository and were not seen: {@code WeekRearrangementService} read planned sessions by id
+     * alone and filtered the athlete in Java - the only read in the project with ownership on top of
+     * the query instead of inside it (scan, giro 3, S-172). The accounts table is the tenant itself,
+     * and a claimed import job is found by the id the queue handed its worker, not by one a person
+     * sent.
+     */
+    @Test
+    @DisplayName("no inherited lookup by id alone on an athlete's repository")
+    void noInheritedLookupByIdAlone() {
+        java.util.Set<String> byIdAlone = java.util.Set.of(
+                "findById", "findAllById", "getReferenceById", "getById", "deleteById", "existsById");
+        ArchRule rule = noClasses()
+                .that().doNotHaveSimpleName("ImportJobQueue")
+                .should().callMethodWhere(new com.tngtech.archunit.base.DescribedPredicate<>(
+                        "an inherited lookup by id alone on an athlete's repository") {
+                    @Override
+                    public boolean test(com.tngtech.archunit.core.domain.JavaMethodCall call) {
+                        String owner = call.getTargetOwner().getSimpleName();
+                        return byIdAlone.contains(call.getName()) && owner.endsWith("Repository")
+                                && !owner.equals("UserAccountRepository");
+                    }
+                });
 
         rule.check(classes);
     }

@@ -114,10 +114,10 @@ class OnlyTheChangedExerciseIsReadTest {
         when(request.system(anyString())).thenReturn(request);
         when(request.user(anyString())).thenReturn(request);
         when(budget.tryAcquireCallSlot()).thenReturn(true);
-        when(budget.reserve(any(UUID.class), anyString()))
+        when(budget.reserveService(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
-        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper());
+        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper(), new CoachTopicPolicy());
     }
 
     private void modelAnswers(String json) {
@@ -141,7 +141,7 @@ class OnlyTheChangedExerciseIsReadTest {
         reader.readPending(ATHLETE);
 
         verify(coach, never()).withoutTools();
-        verify(budget, never()).reserve(any(UUID.class), anyString());
+        verify(budget, never()).reserveService(any(UUID.class), anyString());
         assertThat(written().get(squat).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
     }
 
@@ -165,7 +165,7 @@ class OnlyTheChangedExerciseIsReadTest {
         verify(request).user(asked.capture());
         assertThat(asked.getValue()).contains("1. Kettlebell swing").contains("2. Turkish get up")
                 .doesNotContain("Squat\n");
-        verify(budget).reserve(ATHLETE, "exercise-load");
+        verify(budget).reserveService(ATHLETE, "exercise-load");
 
         Map<UUID, ExerciseTable.Reading> readings = written();
         assertThat(readings.get(squat).load()).as("dalla tabella").isEqualTo(ExerciseLoad.HEAVY_LEGS);
@@ -182,7 +182,7 @@ class OnlyTheChangedExerciseIsReadTest {
         when(store.pending(ATHLETE)).thenReturn(List.of(
                 new ExerciseReadingStore.Pending(squat, "Squat"),
                 new ExerciseReadingStore.Pending(swing, "Kettlebell swing")));
-        when(budget.reserve(any(UUID.class), anyString())).thenReturn(
+        when(budget.reserveService(any(UUID.class), anyString())).thenReturn(
                 new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
 
         reader.readPending(ATHLETE);

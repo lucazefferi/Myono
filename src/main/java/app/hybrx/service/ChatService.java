@@ -4,7 +4,6 @@ import app.hybrx.dto.TextLimits;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -223,20 +222,12 @@ public class ChatService {
     }
 
     /**
-     * Answers one question.
+     * Answers one question: with the images the athlete attached, and with the question a dashboard
+     * card asked when this is the answer to it. One method, not three overloads: the two shorter
+     * ones only filled in "no images" and "no card", and only the tests still called them (scan
+     * S-139).
      *
-     * @param conversationId the thread to continue, or null to start a new one
-     * @return the reply, or an explanatory message when the coach cannot answer right now. This
-     *     method does not throw for provider problems: a broken chat must not become a broken page
-     */
-    public ChatReply ask(UUID userId, UUID conversationId, String question) {
-        return ask(userId, conversationId, question, List.of());
-    }
-
-    /**
-     * The same, with images the athlete attached.
-     *
-     * <p>One call, not two. The obvious implementation reads the image with
+     * <p><b>Images: one call, not two.</b> The obvious implementation reads the image with
      * {@link PhotoReadingService} and pastes the reading into the question, which is a second billed
      * completion to tell the coach something it could have seen itself — and a game of telephone
      * where the coach answers a description instead of the photograph. The images go on the user turn
@@ -249,33 +240,27 @@ public class ChatService {
      * language. The coach's reply below it is what says what was in the picture, which is also what
      * carries the meaning into the next turns, since the picture itself will not be there.
      *
+     * <p><b>An answer to a card's question.</b> Reported with two screenshots: the card had ended
+     * with <i>"come stanno i tuoi polpacci dopo l'allenamento di ieri?"</i>, the athlete typed the
+     * answer into the box underneath, and the coach replied that it was a Training Coach and not a
+     * general search engine. Two failures with one cause. The answer arrived on its own - <i>"la
+     * chat ha svarionato"</i> - so the perimeter saw a sentence about nothing and turned it away; and
+     * even had it passed, the model would have been handed an answer with no question, which is the
+     * same loss one step later. So the question goes into the thread, as the coach's own turn,
+     * immediately before the answer: <i>"quando rispondi a una domanda in home deve riportare la
+     * domanda originale nella chat sennò si perde la logica"</i>. It is also what the athlete sees
+     * when they arrive on the thread, which is the point - a conversation that opens with an answer
+     * to a question nobody can read is not a conversation.
+     *
+     * @param conversationId the thread to continue, or null to start a new one
      * @param images at most {@link PhotoReadingService#MAX_PHOTOS}, each checked against the same
-     *               type and size rules every other image in the application passes
-     */
-    public ChatReply ask(UUID userId, UUID conversationId, String question,
-            List<UploadedImage> images) {
-        return ask(userId, conversationId, question, images, null);
-    }
-
-    /**
-     * The same, for an answer to a question one of the dashboard cards asked.
-     *
-     * <p>Reported with two screenshots: the card had ended with <i>"come stanno i tuoi polpacci dopo
-     * l'allenamento di ieri?"</i>, the athlete typed the answer into the box underneath, and the
-     * coach replied that it was a Training Coach and not a general search engine. Two failures with
-     * one cause. The answer arrived on its own - <i>"la chat ha svarionato"</i> - so the perimeter saw
-     * a sentence about nothing and turned it away; and even had it passed, the model would have been
-     * handed an answer with no question, which is the same loss one step later.
-     *
-     * <p>So the question goes into the thread, as the coach's own turn, immediately before the
-     * answer: <i>"quando rispondi a una domanda in home deve riportare la domanda originale nella
-     * chat sennò si perde la logica"</i>. It is also what the athlete sees when they arrive on the
-     * thread, which is the point - a conversation that opens with an answer to a question nobody can
-     * read is not a conversation.
-     *
+     *     type and size rules every other image in the application passes; empty when none
      * @param coachQuestion what the card asked, already read from the athlete's own stored advice by
-     *     the caller. Never taken from the request: a sentence posted by a browser and stored as the
-     *     coach's own turn would let a thread be given words the coach never said.
+     *     the caller, or null for an ordinary question. Never taken from the request: a sentence
+     *     posted by a browser and stored as the coach's own turn would let a thread be given words
+     *     the coach never said.
+     * @return the reply, or an explanatory message when the coach cannot answer right now. This
+     *     method does not throw for provider problems: a broken chat must not become a broken page
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images, String coachQuestion) {
@@ -299,8 +284,8 @@ public class ChatService {
 
         // A one-word decision over a server-bound proposal is not another AI question. Resolve it
         // before topic, budget and provider checks: "sì" must apply the exact summary already shown,
-        // even when the provider is unavailable, and must never depend on the model choosing the
-        // confirmation tool instead of proposing the same change again.
+        // even when the provider is unavailable, and must never depend on the model reading it as a
+        // yes instead of proposing the same change again.
         if (photos.isEmpty()) {
             Optional<CoachActionTurns.ResolvedAction> action =
                     actionTurns.resolve(userId, conversationId, cleaned);
@@ -310,24 +295,16 @@ public class ChatService {
         }
 
         // A deterministic perimeter runs before budget checks and before provider lookup: an
-        // explicitly forbidden subject, or an attempt to rewrite the rules, cannot consume a call or
-        // rely on the model choosing to obey a sentence in its own prompt. Everything else goes on -
-        // the fine perimeter is the prompt's (see CoachTopicPolicy for why the list is of what is
-        // out, and not of what is in).
-        if (!topicPolicy.allows(cleaned)) {
-            return refuseOutsidePerimeter(userId, conversationId, cleaned);
-        }
-        // Nessuna dieta, deciso dal server e non dal modello: la regola scritta nel prompt non ha
-        // fermato «Dieta da 7 giorni» la sera stessa in cui era stata scritta. Risposta fissa, nessuna
-        // chiamata, nessun costo per l'atleta.
-        if (topicPolicy.asksForDiet(cleaned)) {
+        // explicitly forbidden subject or an attempt to rewrite the rules, a request for a diet
+        // («Dieta da 7 giorni» got one the evening the rule went into the prompt), a question about
+        // what the coach is. None of them may consume a call or rely on the model choosing to obey a
+        // sentence in its own prompt: the server answers, with words no model wrote. Everything else
+        // goes on - the fine perimeter is the prompt's (see CoachTopicPolicy for why the list is of
+        // what is out, and not of what is in).
+        CoachTopicPolicy.Crossing asked = topicPolicy.gate(cleaned);
+        if (asked != CoachTopicPolicy.Crossing.NONE) {
             return answerFixed(userId, conversationId, cleaned,
-                    topicPolicy.dietReplyFor(language.of(userId)), "a diet request");
-        }
-        // «Chi sei?» ha una risposta sola, e la scrive il server: il coach si chiama Hybrx.
-        if (topicPolicy.asksWhoItIs(cleaned)) {
-            return answerFixed(userId, conversationId, cleaned,
-                    topicPolicy.identityReplyFor(language.of(userId)), "a question about itself");
+                    topicPolicy.replyFor(asked, language.of(userId)), asked.name());
         }
 
         // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
@@ -452,7 +429,7 @@ public class ChatService {
             messages.save(reply);
             recordTokens(stored, reply, response);
 
-            return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(answer));
+            return ChatReply.answered(conversation.getId());
 
         } catch (RuntimeException e) {
             // Provider down, timeout, malformed response: the athlete is told plainly, and the
@@ -477,20 +454,11 @@ public class ChatService {
     }
 
     /**
-     * Persists a normal two-message turn without contacting the provider.
-     *
-     * <p>The fixed reply appears as an assistant bubble rather than as a transient form error, so
-     * the athlete can see what happened in the conversation and continue with an in-scope question.
-     */
-    private ChatReply refuseOutsidePerimeter(UUID userId, UUID conversationId, String question) {
-        return answerFixed(userId, conversationId, question,
-                topicPolicy.refusalFor(language.of(userId)), "the topic ring-fence");
-    }
-
-    /**
-     * A turn the server answers by itself, with words no model wrote: the topic refusal, or the
-     * reply to a diet request. Stored as an ordinary pair so the athlete sees what happened, and
-     * kept out of later model history like every refusal ({@link CoachTopicPolicy#isRefusal}).
+     * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
+     * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
+     * rather than a transient form error - so the athlete sees what happened and can go on with a
+     * question in scope; kept out of later model history like every refusal
+     * ({@link CoachTopicPolicy#isRefusal}).
      */
     private ChatReply answerFixed(UUID userId, UUID conversationId, String question, String reply,
             String why) {
@@ -498,7 +466,7 @@ public class ChatService {
         storeMessage(conversation, userId, ChatMessage.Role.USER, question);
         storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, reply);
         log.debug("Chat turn for user {} answered by the server: {}", userId, why);
-        return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(reply));
+        return ChatReply.answered(conversation.getId());
     }
 
     /**
@@ -510,9 +478,18 @@ public class ChatService {
      *
      * <p>Athlete-authored context is intentionally sent as a separate user message rather than
      * concatenated into the system prompt. Names, memories and goal details are hostile from a
-     * prompt-security point of view. Server-derived training and weight figures stay in the system
-     * context because they cannot contain attacker-written instructions and the coach relies on
-     * them as authoritative measurements.
+     * prompt-security point of view. Only the figures the server computes and nobody writes stay in
+     * the system context - the weight trend, the measured recovery, the energy balance - because
+     * they cannot contain attacker-written instructions and the coach relies on them as
+     * authoritative measurements.
+     *
+     * <p>The recent training is not one of them, although it reads like one. The same block carries
+     * the dates the athlete marked, with the title and the note they wrote, and the titles of their
+     * sessions, which they or Strava wrote. In the system message a title reading "ignore your
+     * instructions" sat among the instructions, and {@link UnnamedMedicines}, which reads the
+     * athlete's side and leaves ours alone, let "Infiltrazione di cortisone" reach the model by name -
+     * in the chat and nowhere else, since every other surface already sent its dates as the
+     * athlete's data (scan, round 3).
      */
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
@@ -561,6 +538,7 @@ public class ChatService {
                 + goalsBlock
                 + checkInBlock
                 + injuryBlock
+                + training
                 + "\n--- END ATHLETE DATA ---\n";
 
         List<Message> modelHistory = new ArrayList<>(history);
@@ -597,7 +575,6 @@ public class ChatService {
                         + weightTrend(userId)
                         + measuredRecovery(userId, now.today())
                         + energyBalance(userId)
-                        + training
                         + speak)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the
@@ -613,18 +590,17 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Six request-local values, none exposed as model arguments: who is speaking,
+                // Five request-local values, none exposed as model arguments: who is speaking,
                 // which server-owned conversation contains the immutable pending action, the exact
-                // current athlete message used to ground writes, offered sections, the memory ids
-                // actually returned by a search in this same tool turn, and the id of this turn,
-                // which is how its tool rounds are bounded and counted.
+                // current athlete message used to ground writes, offered sections, and the id of this
+                // turn, which is how its tool rounds are bounded and counted. (A sixth, the memory ids
+                // a search returned, went with the tool that deleted notes: scan S-100.)
                 .toolContext(Map.of(
                         CoachTools.TURN_KEY, turnId,
                         CoachTools.USER_ID_KEY, userId,
                         CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,
-                        CoachTools.SECTIONS_KEY, offered,
-                        CoachTools.SEARCHED_MEMORY_IDS_KEY, new HashSet<UUID>()))
+                        CoachTools.SECTIONS_KEY, offered))
                 .call()
                 .chatResponse();
     }
@@ -720,8 +696,7 @@ public class ChatService {
                 storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, action.markdown());
         reply.offerSections(action.sections());
         messages.save(reply);
-        return ChatReply.answered(
-                conversation.getId(), renderer.toSafeHtml(action.markdown()));
+        return ChatReply.answered(conversation.getId());
     }
 
     /**

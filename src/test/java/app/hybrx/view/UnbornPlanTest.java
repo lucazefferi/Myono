@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSetView;
 import app.hybrx.dto.TrainingPlanView;
-import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,23 +42,31 @@ class UnbornPlanTest {
             "<th:block th:replace=\"~{fragments/plan-builder :: builder}\"></th:block>";
 
     private static TrainingPlanView empty() {
-        return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0, Instant.now());
+        return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0);
     }
 
     private static TrainingPlanView withSet(PlanSetView set) {
         return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set))),
-                1, Instant.now());
+                1);
     }
 
     private static TrainingPlanView withOneExercise() {
         return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
-                0, Instant.now());
+                0);
     }
 
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
     private static String render(TrainingPlanView plan) {
+        return render(plan, Map.of());
+    }
+
+    /**
+     * Lo stesso, con in piu' quello che il controller mette nel modello - anche attraverso un
+     * redirect ({@code TheBuilderSaysWhyAfterARedirectTest}).
+     */
+    static String render(TrainingPlanView plan, Map<String, ?> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -91,8 +99,8 @@ class UnbornPlanTest {
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("plan", plan);
         // Le due porte del modello sono un'altra storia: chiuse, cosi' resta la scheda e basta.
-        context.setVariable("scanAvailable", false);
         context.setVariable("writeAvailable", false);
+        model.forEach(context::setVariable);
         return engine.process(CALL, context);
     }
 
@@ -104,10 +112,12 @@ class UnbornPlanTest {
         assertThat(markup)
                 .as("la fila delle azioni di una scheda pronta non viene disegnata")
                 .doesNotContain("plan-actions");
+        // Il modulo per cancellarla si riconosce dalla sua azione: la classe che lo segnava non
+        // aveva regole ne' lettori, ed e' uscita con la potatura del giro 4 (S-200).
         assertThat(markup)
                 .as("restano istruzioni e una via per cancellare una bozza vuota")
                 .contains("plan-unborn")
-                .contains("plan-delete-unborn");
+                .containsPattern("action=\"/plans/[0-9a-f-]+/delete\"");
     }
 
     @Test

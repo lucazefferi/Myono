@@ -65,31 +65,7 @@ public class AiCall {
         this.feature = feature;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
     public String getFeature() {
         return feature;
-    }
-
-    public Integer getInputTokens() {
-        return inputTokens;
-    }
-
-    public Integer getOutputTokens() {
-        return outputTokens;
-    }
-
-    public String getModel() {
-        return model;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 }

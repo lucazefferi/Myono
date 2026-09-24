@@ -62,11 +62,12 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
             UUID userId, String source, String externalId);
 
     /**
-     * Whether this provider record has already been folded into an activity on file.
+     * Whether this provider record was folded into an activity before V88.
      *
-     * <p>The other half of the merge. A workout recorded twice leaves one row, carrying the first
-     * source's {@code external_id}; the second source's id lives in {@code merged_external_id}, and
-     * this is what a re-sync asks so that it does not import the same workout again under a new row.
+     * <p>Only for rows of that time: a merge then kept the second source's id in
+     * {@code merged_external_id}. Since V88 a merge is a row of {@code activity_sources}, which the
+     * common write ({@code ActivityService}) finds by provider and id before creating anything, and
+     * nothing writes this column but a NULL (scan S-021, S-164; giro 5).
      */
     boolean existsByUserIdAndMergedExternalId(UUID userId, String mergedExternalId);
 
@@ -102,6 +103,16 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     List<Activity> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
 
     void deleteByIdAndUserId(UUID id, UUID userId);
+
+    /**
+     * Several of this athlete's workouts in one statement, their telemetry and observations going by
+     * the cascade. Not the derived {@code deleteBy...}, which reads every row before deleting it: the
+     * withdrawal of a whole source is the caller, and that was one read and one delete per workout
+     * (scan, giro 4, S-196).
+     */
+    @Modifying
+    @Query("delete from Activity a where a.userId = :userId and a.id in :ids")
+    int deleteOwned(@Param("userId") UUID userId, @Param("ids") java.util.Collection<UUID> ids);
 
     /**
      * Removes every workout this athlete got from one source.

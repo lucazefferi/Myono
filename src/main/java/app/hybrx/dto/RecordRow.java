@@ -17,8 +17,9 @@ import java.time.LocalDate;
  * @param value il numero <b>già scritto</b> — «21:40», «140 kg». La conversione sta in
  *     {@code RecordMeasure.format}, mai nel template
  * @param when il giorno
- * @param source {@code detected}, {@code race} o {@code hand}: da dove viene il numero mostrato.
- *     È il suffisso di una chiave di messaggio
+ * @param source una delle provenienze di {@link PersonalRecord} ({@code DETECTED}, {@code RACE},
+ *     {@code MANUAL}, {@code HAND}): da dove viene il numero mostrato. È il
+ *     suffisso di una chiave di messaggio
  * @param mine il record scritto a mano che questa riga rappresenta, quando c'è — anche quando il
  *     numero mostrato è un altro. <b>È quello che la matita corregge e la X toglie:</b> un record
  *     superato da uno rilevato resta dell'atleta, e deve restare correggibile
@@ -47,7 +48,7 @@ public record RecordRow(String labelKey, String label, String value, LocalDate w
 
     /** Vero quando il numero mostrato è quello scritto a mano, e non uno rilevato. */
     public boolean isMine() {
-        return "hand".equals(source);
+        return PersonalRecord.HAND.equals(source);
     }
 
     /** Vero quando l'atleta ne ha scritto uno a mano, anche se a vincere è un altro. */

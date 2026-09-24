@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.WeekProgramme;
 import app.hybrx.model.CycleStatus;
 import app.hybrx.model.MacroCycle;
 import app.hybrx.model.ProgrammeAdjustment;
@@ -67,6 +68,11 @@ class FeedbackChangesThePlanTest {
                 notes, agenda, mock(PlannedSessionService.class), clock, words);
     }
 
+    /** La quarta settimana, letta come la legge la pagina: dall'elenco intero del programma. */
+    private static WeekProgramme weekFour(ProgrammeService service) {
+        return service.programme(ATHLETE).get(3);
+    }
+
     @Test
     @DisplayName("«troppo» abbassa i chilometri di tutte e dodici le settimane")
     void tooMuchLowersEveryWeek() {
@@ -93,11 +99,11 @@ class FeedbackChangesThePlanTest {
     void oneDayFewerRemovesASession() {
         open(RaceGoal.HYROX);
         ProgrammeService service = service();
-        long before = service.week(ATHLETE, 4).orElseThrow().sessions();
+        long before = weekFour(service).sessions();
 
         assertThat(service.applyFeedback(ATHLETE, 4, ProgrammeAdjustment.FEWER_DAYS, null)).isTrue();
 
-        assertThat(service.week(ATHLETE, 4).orElseThrow().sessions()).isEqualTo(before - 1);
+        assertThat(weekFour(service).sessions()).isEqualTo(before - 1);
     }
 
     /**
@@ -120,8 +126,9 @@ class FeedbackChangesThePlanTest {
 
         ArgumentCaptor<ProgrammeFeedback> saved = ArgumentCaptor.forClass(ProgrammeFeedback.class);
         verify(notes).save(saved.capture());
-        assertThat(saved.getValue().getNote()).isEqualTo("il giovedì ho il turno di notte");
-        assertThat(saved.getValue().getWeekNumber()).isEqualTo((short) 7);
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(saved.getValue(), "note"))
+                .isEqualTo("il giovedì ho il turno di notte");
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(saved.getValue(), "weekNumber")).isEqualTo((short) 7);
     }
 
     /**
@@ -152,11 +159,11 @@ class FeedbackChangesThePlanTest {
     void unavailableDaysRewriteTheProgramme() {
         open(RaceGoal.MARATHON);
         ProgrammeService service = service();
-        long before = service.week(ATHLETE, 4).orElseThrow().sessions();
+        long before = weekFour(service).sessions();
 
         service.setUnavailable(ATHLETE, Set.of(DayOfWeek.SUNDAY, DayOfWeek.MONDAY));
 
-        var week = service.week(ATHLETE, 4).orElseThrow();
+        var week = weekFour(service);
         assertThat(week.days().stream().filter(day -> !day.isRest()).map(day -> day.weekday()))
                 .as("nessuna seduta cade in un giorno occupato")
                 .doesNotContain(DayOfWeek.SUNDAY, DayOfWeek.MONDAY);
@@ -185,20 +192,7 @@ class FeedbackChangesThePlanTest {
 
         assertThat(off.isAvailable()).isFalse();
         assertThat(off.programme(ATHLETE)).isEmpty();
-        assertThat(off.week(ATHLETE, 4)).isEmpty();
         assertThat(off.applyFeedback(ATHLETE, 4, ProgrammeAdjustment.LESS_VOLUME, "x")).isFalse();
-    }
-
-    /** Sfogliare oltre la dodicesima non è un errore: è una freccia premuta una volta di troppo. */
-    @Test
-    @DisplayName("una settimana fuori intervallo dà la prima o l'ultima")
-    void outOfRangeGivesTheFirstOrTheLast() {
-        open(RaceGoal.HYROX);
-        ProgrammeService service = service();
-
-        assertThat(service.week(ATHLETE, 0).orElseThrow().week().number()).isEqualTo(1);
-        assertThat(service.week(ATHLETE, -4).orElseThrow().week().number()).isEqualTo(1);
-        assertThat(service.week(ATHLETE, 99).orElseThrow().week().number()).isEqualTo(12);
     }
 
     @Test

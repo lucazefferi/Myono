@@ -13,8 +13,6 @@ import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
 import java.util.List;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,10 +46,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class TrainingPlanController {
 
-    private static final Logger log = LoggerFactory.getLogger(TrainingPlanController.class);
-
     /** The fragment every in-place edit answers with. */
     private static final String BUILDER = "fragments/plan-builder :: builder";
+
+    /**
+     * The one line of error above the builder: in the model for HTMX, as a flash attribute across
+     * the redirect for a plain form post. One name for both roads, because the fragment reads one -
+     * and when the fragment's name changed for the full schedule (scan S-109), the scan kept
+     * sending the old one without a script, and the page came back without saying why.
+     */
+    private static final String BUILDER_ERROR = "builderError";
 
     /**
      * I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco: il
@@ -127,7 +131,6 @@ public class TrainingPlanController {
                             plan.exercises().stream().collect(java.util.stream.Collectors.toMap(
                                     app.hybrx.dto.PlanExerciseView::id,
                                     app.hybrx.dto.PlanExerciseView::name))));
-                    model.addAttribute("scanAvailable", vision.isAvailable());
                     /*
                       NIENTE "FATTELA SCRIVERE DA HYBRX" QUI. Stava in cima a questa pagina, chiusa,
                       su OGNI scheda - anche su quella che l'atleta apre da mesi per allenarsi, dove
@@ -325,41 +328,6 @@ public class TrainingPlanController {
                 });
     }
 
-    /**
-     * "Analizza": reads photographs of an existing schedule and appends what they say.
-     *
-     * <p>Several at once, because a schedule is routinely two sheets or four screenshots — see
-     * {@link ScheduleVisionService}, which sends them as pages of one document rather than as
-     * separate scans.
-     *
-     * <p>The images are passed straight through as bytes and never stored. Reading them happens
-     * before any transaction is opened, because the call to the model takes seconds and a database
-     * connection held that long is one another athlete cannot have.
-     */
-    @PostMapping("/plans/{planId}/scan")
-    public String scan(@PathVariable UUID planId,
-            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect) {
-
-        UUID userId = currentUser.get().id();
-        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
-        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
-        if (photoLimit.blocks(userId, photos)) {
-            return answer(planId, "photo.error.tooMany", htmx, model);
-        }
-        ScannedSchedule scanned = read(userId, photos);
-        if (scanned.isRead()) {
-            plans.appendScanned(userId, planId, scanned.exercises());
-        }
-        if (htmx == null && scanned.messageKey() != null) {
-            // Survives the redirect, and lands in the model under the same name the swapped
-            // fragment uses - so the template has one expression, not two.
-            redirect.addFlashAttribute("scanError", scanned.messageKey());
-        }
-        return answer(planId, scanned.messageKey(), htmx, model);
-    }
-
     /*
       QUI C'ERA "SCRIVILA TU", e se n'e' andato con la carta che lo chiamava.
 
@@ -371,7 +339,6 @@ public class TrainingPlanController {
       GymPlanWriter.write resta, e non e' avanzo: la usa l'onboarding, che di schede ne crea davvero
       piu' di una in un colpo solo.
     */
-
 
     /**
      * The uploads, checked before they are read: see {@link PhotoIntake}.
@@ -402,9 +369,17 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
         keepWhatWasTyped(planId, form);
         UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
+        if (added == null) {
+            // A full schedule (scan S-109): nothing was added, and "saved" would say otherwise.
+            if (htmx == null) {
+                redirect.addFlashAttribute(BUILDER_ERROR, "plan.exercise.full");
+            }
+            return answer(planId, "plan.exercise.full", htmx, model);
+        }
         model.addAttribute("savedKey", "saved.exercise");
         // La carta appena creata arriva APERTA - "e la card deve essere aperta" - e senza script la
         // risposta e' un redirect con l'ancora su di lei. Deciso qui e non dallo script, cosi' la
@@ -481,25 +456,6 @@ public class TrainingPlanController {
     public String movePlan(@PathVariable UUID planId, @RequestParam String direction) {
         plans.movePlan(currentUser.get().id(), planId, "up".equals(direction));
         return "redirect:/plans";
-    }
-
-    /**
-     * Moves an exercise one place up or down the schedule.
-     *
-     * <p>"Se aggiungo un esercizio nuovo ora va automaticamente in fondo... la progressione nelle
-     * schede e' importante." Un nuovo esercizio in fondo e' giusto - e' dove lo si sta scrivendo -
-     * ma poi deve poterselo portare dove va.
-     *
-     * <p>La direzione arriva come parametro e non come posizione: "su" e "giu'" sono cio' che il
-     * pollice preme, e nessuna posizione inventata puo' entrare da qui.
-     */
-    @PostMapping("/plans/{planId}/exercises/{exerciseId}/move")
-    public String moveExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @RequestParam String direction, @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        keepWhatWasTyped(planId, form);
-        plans.moveExercise(currentUser.get().id(), planId, exerciseId, "up".equals(direction));
-        return answer(planId, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
@@ -580,8 +536,7 @@ public class TrainingPlanController {
             // render. Ask the browser for the library instead of swapping in an empty builder.
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
-                model.addAttribute("scanAvailable", vision.isAvailable());
-                model.addAttribute("scanError", errorKey);
+                model.addAttribute(BUILDER_ERROR, errorKey);
                 return BUILDER;
             }).orElse("redirect:/plans");
         }

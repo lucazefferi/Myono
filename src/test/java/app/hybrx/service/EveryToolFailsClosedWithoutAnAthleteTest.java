@@ -73,9 +73,12 @@ class EveryToolFailsClosedWithoutAnAthleteTest {
         assertThat(ranAnyway)
                 .as("uno strumento eseguito senza atleta nel contesto: è la condizione della CVE")
                 .isEmpty();
+        // Un pavimento contro «non ha guardato niente», non un conteggio: l'insieme esatto lo fissa
+        // AiCoachToolCatalogBoundaryTest, e un pavimento a 21 andava rosso quando si toglievano
+        // strumenti apposta (scan S-099, S-100).
         assertThat(checked)
                 .as("il catalogo deve esporre gli strumenti, o questo test non ha guardato nulla")
-                .isGreaterThanOrEqualTo(21);
+                .isGreaterThanOrEqualTo(10);
         // E il rifiuto arriva prima del delegato: nessuna query è stata preparata per nessuno.
         verifyNoInteractions(tools, operations);
     }

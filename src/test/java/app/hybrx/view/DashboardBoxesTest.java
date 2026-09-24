@@ -201,7 +201,7 @@ class DashboardBoxesTest {
         assertThat(read(Path.of("src/main/java/app/hybrx/controller/ChatController.java")))
                 .as("the card's question is read from this athlete's own stored advice, not the form")
                 .contains("comments.stored(userId).get(asking)")
-                .contains("advice.closingQuestion()");
+                .contains("map(BoxAdvice::closingQuestion)");
         // The endpoint the four folds posted to, which nothing can reach now. An unreachable POST
         // that spends a completion is worse than no endpoint: it is billable surface with no
         // caller to explain it.

@@ -2,6 +2,8 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -63,6 +65,107 @@ class MemoryNotesTest {
                 mock(org.springframework.context.ApplicationEventPublisher.class));
     }
 
+    /**
+     * A note the chat's tool keeps for the athlete is under the same ceiling as one they type, and is
+     * not kept twice (scan, giro 5): the tool, called as the rounds allow, stored thirty in one turn,
+     * the same six sentences five times, past the two hundred the notes page stops at.
+     */
+    @Test
+    @DisplayName("the chat's note tool has the ceiling and the duplicate check")
+    void theChatToolKeepsNotesLikeTheAthlete() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(200);
+        assertThat(service.keepChatNote(athlete, "ginocchio destro dolorante")).isFalse();
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(3);
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "ginocchio destro dolorante", MemorySource.CHAT_NOTE,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+        assertThat(service.keepChatNote(athlete, "ginocchio destro dolorante"))
+                .as("already said: nothing is lost, and nothing is written again").isTrue();
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+    }
+
+    /**
+     * The sentence about their goals is one note, the latest (scan, giro 5).
+     *
+     * <p>Each «Analizza» with a different sentence added one more, outside every count; and one that
+     * a coach's observation already resembled was not kept at all, then lost when the observation was
+     * pruned. Now it replaces the one before, and is never judged a duplicate of somebody else's note.
+     */
+    @Test
+    @DisplayName("the goals sentence replaces the previous one and is never a duplicate")
+    void theGoalsAreOneNote() throws Exception {
+        assertThat(service.rememberGoals(athlete, "  Maratona di Roma a marzo  "))
+                .isEqualTo(MemoryService.Remembered.STORED);
+
+        verify(memories).replaceTheOne(any(), eq(athlete), eq("Maratona di Roma a marzo"), any(),
+                eq(MemorySource.PROFILE));
+        verify(memories, never()).findSimilar(any(), any(), anyDouble(), anyInt());
+        // The embedding is a call to the provider: no pooled connection waits on it (giro 6). The
+        // delete and the insert are one transaction in the repository, after the call.
+        assertThat(MemoryService.class.getMethod("rememberGoals", UUID.class, String.class)
+                .isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
+                .isFalse();
+        assertThat(AiMemoryRepository.class.getMethod("replaceTheOne", UUID.class, UUID.class,
+                String.class, float[].class, MemorySource.class)
+                .isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
+                .isTrue();
+    }
+
+    /**
+     * A note the athlete asked to keep is not a duplicate of an observation the application wrote:
+     * that one is pruned past three hundred, and the athlete's sentence went with it (giro 6).
+     */
+    @Test
+    @DisplayName("the athlete's note is kept even when a coach's observation says the same")
+    void aChatNoteIsNotLostBehindAnObservation() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(3);
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "tende a sentire il ginocchio destro", MemorySource.INSIGHT,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+
+        assertThat(service.keepChatNote(athlete, "ginocchio destro dolorante")).isTrue();
+        verify(memories).save(any(), eq(athlete), eq("ginocchio destro dolorante"), any(),
+                eq(MemorySource.CHAT_NOTE));
+    }
+
+    /**
+     * Nor of the sentence about the goals: that one is replaced at the next «Analizza», and the note
+     * the athlete asked to keep went with it (giro 7).
+     */
+    @Test
+    @DisplayName("the athlete's note is kept even when the goals sentence says the same")
+    void aChatNoteIsNotLostBehindTheGoals() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(3);
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "Maratona di Roma a marzo", MemorySource.PROFILE,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+
+        assertThat(service.keepChatNote(athlete, "il mio obiettivo è la maratona di Roma a marzo")).isTrue();
+        verify(memories).save(any(), eq(athlete), eq("il mio obiettivo è la maratona di Roma a marzo"), any(),
+                eq(MemorySource.CHAT_NOTE));
+    }
+
+    /**
+     * And no note at all is a duplicate of the goals sentence: what the athlete said in the check-up
+     * is written by the application, and it went with the goals at the next «Analizza» too (giro 8).
+     */
+    @Test
+    @DisplayName("what the athlete said elsewhere is kept even when the goals sentence says the same")
+    void aSelfReportIsNotLostBehindTheGoals() {
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "Maratona di Roma a marzo, ginocchio destro operato nel 2023", MemorySource.PROFILE,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+
+        assertThat(service.rememberIfNew(athlete, "il ginocchio destro operato nel 2023 fa di nuovo male",
+                MemorySource.SELF_REPORT)).isEqualTo(MemoryService.Remembered.STORED);
+    }
+
     @Test
     @DisplayName("a note the athlete writes is stored as theirs, not as an observation")
     void storesTheNoteAsTheAthletesOwn() {
@@ -118,6 +221,50 @@ class MemoryNotesTest {
         }
 
         assertThat(lastAnswer).isEqualTo("memory.error.tooFast");
+    }
+
+    /**
+     * <b>Scan S-116.</b> A note was a check and then a separate write of the ledger row, outside the
+     * lock every other caller takes: ten saves in parallel at 24 of 25 all passed, and the ledger had
+     * 34 rows. The count here waits a moment, so that without the lock all ten would read 24 before
+     * anybody wrote.
+     */
+    @Test
+    @DisplayName("ten notes at once at 24 of 25: one passes, under the athlete's lock")
+    void tenNotesAtOnceWriteOneRow() throws Exception {
+        java.util.concurrent.atomic.AtomicLong rows = new java.util.concurrent.atomic.AtomicLong(24);
+        app.hybrx.repository.AiCallRepository calls = mock(app.hybrx.repository.AiCallRepository.class);
+        when(calls.countCappedFor(any(), any())).thenAnswer(call -> {
+            Thread.sleep(50);
+            return rows.get();
+        });
+        when(calls.save(any())).thenAnswer(call -> {
+            rows.incrementAndGet();
+            return call.getArgument(0);
+        });
+        IdGenerator ids = new IdGenerator();
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), ids,
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
+                mock(app.hybrx.repository.UserAccountRepository.class), "", 100, 25, 10, 100, 25, 10, 100, 0, 20, 0, 30);
+        MemoryService notes = new MemoryService(memories, provider, guard, ids, 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(10);
+        try {
+            java.util.List<java.util.concurrent.Future<String>> answers = new java.util.ArrayList<>();
+            for (int i = 0; i < 10; i++) {
+                String text = "nota " + i;
+                answers.add(pool.submit(() -> notes.addNote(athlete, text)));
+            }
+            long saved = 0;
+            for (java.util.concurrent.Future<String> answer : answers) {
+                saved += answer.get() == null ? 1 : 0;
+            }
+
+            assertThat(rows.get()).as("righe nel registro").isEqualTo(25);
+            assertThat(saved).as("note salvate").isEqualTo(1);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     /** And the write lands in the ledger the daily cap counts, not beside it. */

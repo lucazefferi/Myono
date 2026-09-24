@@ -32,9 +32,6 @@ import app.hybrx.service.DietVisionService;
 @Controller
 public class DietPlanController {
 
-    private static final org.slf4j.Logger log =
-            org.slf4j.LoggerFactory.getLogger(DietPlanController.class);
-
     private final DietVisionService scanner;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;

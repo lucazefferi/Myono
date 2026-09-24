@@ -2,7 +2,6 @@ package app.hybrx.dto;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 import app.hybrx.model.SportType;
 
@@ -74,11 +73,6 @@ public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, bool
      */
     public record Gap(SportType sport, BigDecimal kmLeft, Integer sessionsLeft) {
 
-        /** The message-key suffix, so the template names no sport of its own. */
-        public String messageSuffix() {
-            return sport.name().toLowerCase(java.util.Locale.ROOT);
-        }
-
         public boolean isDistance() {
             return kmLeft != null;
         }
@@ -90,11 +84,10 @@ public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, bool
      * <p>Only one, and only the oldest. An athlete with four schedules does not want a list of four
      * on the dashboard — they want the one they are avoiding.
      *
-     * @param id       so the card can carry the button that starts it
      * @param name     as the athlete named it
      * @param daysIdle days since it was last executed, or null when it never has been
      */
-    public record PlanDue(UUID id, String name, Integer daysIdle) {
+    public record PlanDue(String name, Integer daysIdle) {
 
         /** Never run at all, which reads differently from "not for six days". */
         public boolean isUntouched() {

@@ -119,13 +119,17 @@ public class StravaEventQueue {
     /**
      * Drops receipts older than the window in which Strava would still resend the same event.
      *
-     * <p>Only the finished ones: a PENDING row is work, and work is never cleaned up by age.
+     * <p>Only the finished ones: a PENDING row is work, and work is never cleaned up by age. At
+     * most {@code limit} of them: a slice, and the caller loops ({@code SlicedPurge}, scan S-182).
      *
      * @return how many rows went
      */
-    public int purgeSettledBefore(Instant cutoff) {
-        return jdbc.update("DELETE FROM provider_events WHERE status <> 'PENDING' AND received_at < ?",
-                Timestamp.from(cutoff));
+    public int purgeSettledBefore(Instant cutoff, int limit) {
+        return jdbc.update("""
+                DELETE FROM provider_events WHERE ctid IN (
+                    SELECT ctid FROM provider_events
+                     WHERE status <> 'PENDING' AND received_at < ? LIMIT ?)
+                """, Timestamp.from(cutoff), limit);
     }
 
     /**
@@ -135,23 +139,19 @@ public class StravaEventQueue {
      * connection is gone can never be done: the poller finds no connection and leaves the row, so
      * it stays for ever, carrying a public Strava id and the timestamps of when that person moved.
      * Security audit of September 2026, M-3: the account-deletion path now forgets these rows too,
-     * and this is the sweep for whatever was left behind before it did.
+     * and this is the sweep for whatever was left behind before it did. At most {@code limit}: a
+     * slice, like the one above.
      */
-    public int purgeOrphanedPending() {
+    public int purgeOrphanedPending(int limit) {
         return jdbc.update("""
-                DELETE FROM provider_events e
-                 WHERE e.status = 'PENDING'
-                   AND NOT EXISTS (SELECT 1 FROM provider_connections c
-                                    WHERE c.provider = e.provider
-                                      AND c.provider_user_id = e.provider_user_id)
-                """);
-    }
-
-    /** How many events are waiting, for the metric that says whether the queue is keeping up. */
-    public long pending() {
-        Long waiting = jdbc.queryForObject(
-                "SELECT count(*) FROM provider_events WHERE status = 'PENDING'", Long.class);
-        return waiting == null ? 0 : waiting;
+                DELETE FROM provider_events WHERE ctid IN (
+                    SELECT e.ctid FROM provider_events e
+                     WHERE e.status = 'PENDING'
+                       AND NOT EXISTS (SELECT 1 FROM provider_connections c
+                                        WHERE c.provider = e.provider
+                                          AND c.provider_user_id = e.provider_user_id)
+                     LIMIT ?)
+                """, limit);
     }
 
     private QueuedEvent map(ResultSet rs, int row) throws SQLException {

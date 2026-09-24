@@ -80,10 +80,12 @@
                 </span>
             </span>
 
-            <!--/* Una volta sola, e non sotto ogni barra: le due riserve si riazzerano insieme, alla
-                 mezzanotte dell'atleta. Ripeterlo due volte sarebbe la stessa frase scritta due
-                 volte per somigliare a una schermata dove i due tempi sono diversi. */-->
-            <span class="ai-left-reset" th:text="#{ai.left.reset}">Resets at midnight</span>
+            <!--/* Una volta sola, e non sotto ogni barra: le due riserve si riazzerano insieme,
+                 perche' contano dalla stessa finestra - si apre alla prima domanda e dura da venti a
+                 ventiquattro ore (AthleteClock.allowanceWindowStart; non la mezzanotte, che e' quello
+                 che questo commento diceva: scan S-075, S-129). Ripeterlo due volte sarebbe la stessa
+                 frase scritta due volte per somigliare a una schermata dove i due tempi sono diversi. */-->
+            <span class="ai-left-reset" th:text="#{ai.left.reset}">Resets within 24 hours</span>
         </span>
     </summary>
     <!--/*

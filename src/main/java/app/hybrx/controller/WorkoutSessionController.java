@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.SetFields;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.TrainingHistoryService;
@@ -124,7 +125,7 @@ public class WorkoutSessionController {
     /** One page of the history, for the page and for the fragment alike. */
     private void addHistory(Model model, int page) {
         UUID userId = currentUser.get().id();
-        int wanted = Math.max(page, 0);
+        int wanted = Pages.within(page);
         model.addAttribute("workouts", history.page(userId, wanted));
         model.addAttribute("page", wanted);
         model.addAttribute("total", history.count(userId));
@@ -165,12 +166,13 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/save")
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
+            @RequestParam(name = "name", required = false) String name,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
-        sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle);
+        sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle, name);
         // Qui c'era l'aggiunta di una serie, arrivata con lo stesso invio: "togli la possibilita'
         // di aggiungere una serie mentre la scheda e' in esecuzione". La seduta esegue quello che
         // la scheda dice, e una serie in piu' e' una modifica alla scheda - che si fa sulla scheda.
@@ -402,12 +404,18 @@ public class WorkoutSessionController {
         return answer(sessionId, null, moved ? null : "session.when.refused", htmx, model);
     }
 
-    /** "Termina Allenamento": closes the workout and asks the coach for one closing analysis. */
+    /**
+     * "Termina Allenamento": closes the workout and asks the coach for one closing analysis.
+     *
+     * <p>No note here. The session note has a form of its own that saves on leaving the field, and
+     * this one sits beside it: it used to read {@code notes} anyway, receive nothing, and write the
+     * note back empty on every finished workout (scan S-146).
+     */
     @PostMapping("/sessions/{sessionId}/finish")
-    public String finish(@PathVariable UUID sessionId, @RequestParam(required = false) String notes,
+    public String finish(@PathVariable UUID sessionId,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect) {
-        Optional<GymCoachReply> reply = sessions.finish(currentUser.get().id(), sessionId, notes);
+        Optional<GymCoachReply> reply = sessions.finish(currentUser.get().id(), sessionId);
         return answer(sessionId, null, refusal(reply, htmx, redirect), htmx, model);
     }
 

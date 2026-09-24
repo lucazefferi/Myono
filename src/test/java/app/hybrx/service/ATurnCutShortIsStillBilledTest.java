@@ -47,7 +47,7 @@ class ATurnCutShortIsStillBilledTest {
         ChatMessageRepository messages = mock(ChatMessageRepository.class);
         when(messages.save(any(ChatMessage.class))).thenAnswer(call -> call.getArgument(0));
         CoachTopicPolicy topics = mock(CoachTopicPolicy.class);
-        when(topics.allows(any())).thenReturn(true);
+        when(topics.gate(any())).thenReturn(CoachTopicPolicy.Crossing.NONE);
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.tryAcquireCallSlot()).thenReturn(true);
         when(budget.reserve(athlete, "chat")).thenReturn(new AiBudgetGuard.Reservation(null, callId));
@@ -71,7 +71,8 @@ class ATurnCutShortIsStillBilledTest {
                 mock(PlannedSessionService.class), rounds,
                 new OpenInjuries(mock(HistoryAndRecordsService.class)));
 
-        ChatReply reply = service.ask(athlete, conversationId, "Riorganizza tutta la settimana", List.of());
+        ChatReply reply = service.ask(athlete, conversationId, "Riorganizza tutta la settimana",
+                List.of(), null);
 
         assertThat(reply.messageKey()).isEqualTo("chat.error.tooManySteps");
         verify(budget).recordRounds(callId, 70_000, 700);

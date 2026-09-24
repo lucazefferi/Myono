@@ -63,8 +63,12 @@ class EveryRunDistanceIsInTheQueryTest {
 
         // Il verso opposto, che e' quello che fallisce aperto: una distanza aggiunta solo al SQL
         // sarebbe un record che compare da solo e che l'atleta non puo' scrivere.
+        // Solo il CASE delle caselle: la provenienza del record ha un CASE suo, e il suo 'hand' non
+        // e' una distanza (scan, giro 3, S-170).
+        String cut = query.substring(query.indexOf("CASE WHEN distance_m BETWEEN"),
+                query.indexOf("END AS bucket"));
         java.util.regex.Matcher buckets =
-                java.util.regex.Pattern.compile("THEN '([a-z0-9]+)'").matcher(query);
+                java.util.regex.Pattern.compile("THEN '([a-z0-9]+)'").matcher(cut);
         List<String> found = new java.util.ArrayList<>();
         while (buckets.find()) {
             found.add(buckets.group(1));

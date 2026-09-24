@@ -3,6 +3,7 @@ package app.hybrx.controller;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.locks.ReentrantLock;
 
 import javax.sql.DataSource;
 
@@ -34,6 +35,12 @@ import org.springframework.web.bind.annotation.RestController;
  * motivo: un errore del database in una pagina pubblica è un'informazione per chi attacca. E la
  * risposta si ricorda per un secondo, così chiunque lo chiami in un ciclo arriva al database al più
  * una volta al secondo, non una volta per richiesta.
+ *
+ * <p><b>E la domanda la fa uno solo, senza fermare gli altri</b> (scan S-098). Era un metodo
+ * {@code synchronized} con la query dentro: su JDK 21 un thread virtuale che aspetta un monitor
+ * blocca il suo thread portante, e con il database lento bastavano sei chiamate anonime per fermare
+ * ogni altra richiesta per secondi. Ora chi arriva mentre la domanda è in corso riceve l'ultima
+ * risposta, e l'istante della risposta si segna quando la risposta c'è, non prima.
  */
 @RestController
 public class ReadinessController {
@@ -46,8 +53,11 @@ public class ReadinessController {
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
-    private Instant checkedAt = Instant.EPOCH;
-    private boolean ready;
+    /** Held only by the one caller asking the database; everybody else takes the last answer. */
+    private final ReentrantLock asking = new ReentrantLock();
+
+    private volatile Instant checkedAt = Instant.EPOCH;
+    private volatile boolean ready;
 
     @Autowired
     public ReadinessController(DataSource dataSource) {
@@ -69,21 +79,34 @@ public class ReadinessController {
                 .body(answer ? "ok" : "unavailable");
     }
 
-    /** Il risultato dell'ultimo secondo, o una domanda nuova al database. */
-    private synchronized boolean isReady() {
-        Instant now = clock.instant();
-        if (now.isBefore(checkedAt.plus(REMEMBERED_FOR))) {
+    /**
+     * Il risultato dell'ultimo secondo, o una domanda nuova al database - fatta da un chiamante solo.
+     *
+     * <p>{@code tryLock} e non {@code lock}: chi non ottiene il permesso non aspetta, risponde con
+     * l'ultimo esito. Un controllo di salute che fa la fila dietro a un database lento è un controllo
+     * che moltiplica il rallentamento invece di dirlo.
+     */
+    private boolean isReady() {
+        if (clock.instant().isBefore(checkedAt.plus(REMEMBERED_FOR)) || !asking.tryLock()) {
             return ready;
         }
-        checkedAt = now;
+        try {
+            ready = databaseAnswers();
+            checkedAt = clock.instant();
+            return ready;
+        } finally {
+            asking.unlock();
+        }
+    }
+
+    private boolean databaseAnswers() {
         try {
             Integer one = jdbc.queryForObject("SELECT 1", Integer.class);
-            ready = one != null && one == 1;
+            return one != null && one == 1;
         } catch (RuntimeException e) {
             // Il motivo va nel log, dove lo legge l'operatore; alla pagina basta «no».
             log.warn("Readiness check failed: {}", e.getClass().getSimpleName());
-            ready = false;
+            return false;
         }
-        return ready;
     }
 }

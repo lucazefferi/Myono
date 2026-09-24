@@ -62,10 +62,10 @@ public class WeekRearrangementService {
      * @param refusal la chiave del rifiuto quando la domanda non si può nemmeno porre, o null
      */
     public record Proposal(WeekRearranger.Plan plan, WeekRearranger.Habits habits,
-            WeekHabits.Learned learned, Boolean statedApart, LocalDate today, String refusal) {
+            Boolean statedApart, String refusal) {
 
         static Proposal refused(String key) {
-            return new Proposal(null, null, null, null, null, key);
+            return new Proposal(null, null, null, key);
         }
     }
 
@@ -141,17 +141,7 @@ public class WeekRearrangementService {
                 asSessions(nextWeek, heavy), habits,
                 new WeekRearranger.Ask(today, week.sunday(), Set.copyOf(unavailable), pinned,
                         pinnedDay));
-        return new Proposal(plan, habits, learned, stated.separateRunAndGym(), today, null);
-    }
-
-    /**
-     * Le righe come le vede il pianificatore, con il tipo ricavato dove nessuno l'ha scritto.
-     *
-     * <p>Il lungo si riconosce solo guardando le altre corse della stessa settimana, quindi il tipo
-     * si ricava qui, dove la settimana c'è intera, e non riga per riga.
-     */
-    static List<WeekRearranger.Session> asSessions(List<PlannedSession> rows) {
-        return asSessions(rows, Map.of());
+        return new Proposal(plan, habits, stated.separateRunAndGym(), null);
     }
 
     /**
@@ -200,10 +190,9 @@ public class WeekRearrangementService {
             return "empty_rearrangement";
         }
         LocalDate today = clock.today(userId);
-        Map<UUID, PlannedSession> rows = sessions.findAllById(steps.stream()
+        Map<UUID, PlannedSession> rows = sessions.findByUserIdAndIdIn(userId, steps.stream()
                         .map(Step::sessionId).filter(Objects::nonNull).collect(Collectors.toSet()))
                 .stream()
-                .filter(row -> row.getUserId().equals(userId))
                 .collect(Collectors.toMap(PlannedSession::getId, Function.identity()));
 
         for (Step step : steps) {

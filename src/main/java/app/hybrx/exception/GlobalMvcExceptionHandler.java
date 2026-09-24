@@ -10,6 +10,7 @@ import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.BindException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.ServletRequestBindingException;
@@ -99,10 +100,15 @@ public class GlobalMvcExceptionHandler {
      * <p>Scan S-016: the same shape as {@link #handleClientError}, one step further in. These were
      * 500s with an ERROR and a stack trace, which anybody could produce by posting nonsense. The
      * status says whose mistake it is; the page is the one that already says "not here".
+     *
+     * <p>{@link BindException} is a form whose typed field does not parse - {@code kcal=abc} on a
+     * {@code @ModelAttribute} with no {@code BindingResult} after it. It was left out and stayed a 500
+     * (scan S-110); {@code MethodArgumentNotValidException} is one of its subclasses.
      */
     @ExceptionHandler({
             HttpMessageNotReadableException.class,
             ServletRequestBindingException.class,
+            BindException.class,
             HttpMediaTypeNotSupportedException.class})
     public ModelAndView handleBadRequest(Exception ex) {
         log.info("Unreadable request: {}", ex.getClass().getSimpleName());

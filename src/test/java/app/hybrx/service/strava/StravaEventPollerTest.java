@@ -128,7 +128,7 @@ class StravaEventPollerTest {
                 .contains("WHERE status = 'PENDING' AND next_attempt_at <= now()");
         assertThat(sql)
                 .as("only settled rows are ever purged: a PENDING row is work, not a receipt")
-                .contains("DELETE FROM provider_events WHERE status <> 'PENDING' AND received_at < ?");
+                .contains("WHERE status <> 'PENDING' AND received_at < ? LIMIT ?");
     }
 
     private static int anyInt() {

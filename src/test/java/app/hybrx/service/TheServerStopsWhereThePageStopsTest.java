@@ -76,7 +76,7 @@ class TheServerStopsWhereThePageStopsTest {
         AthleteRecordRepository records = mock(AthleteRecordRepository.class);
         HistoryAndRecordsService history = history(mock(AthleteInjuryRepository.class), records);
 
-        history.declare(ATHLETE, "gym", "p".repeat(500), null, "100", null, null, null, TODAY, null);
+        history.declare(ATHLETE, "gym", "p".repeat(500), null, "100", null, null, null, TODAY);
         ArgumentCaptor<AthleteRecord> saved = ArgumentCaptor.forClass(AthleteRecord.class);
         verify(records).save(saved.capture());
         assertThat(saved.getValue().getLabel()).hasSize(TextLimits.RECORD_LABEL);
@@ -84,7 +84,7 @@ class TheServerStopsWhereThePageStopsTest {
         // Un valore vero, ma con piu' cifre di quante la casella ne lasci scrivere: non si legge,
         // come ogni valore illeggibile, e il record non si scrive.
         assertThat(history.declare(ATHLETE, "gym", "Panca", null,
-                "0".repeat(TextLimits.RECORD_VALUE) + "1", null, null, null, TODAY, null)).isEmpty();
+                "0".repeat(TextLimits.RECORD_VALUE) + "1", null, null, null, TODAY)).isEmpty();
     }
 
     @Test
@@ -106,7 +106,8 @@ class TheServerStopsWhereThePageStopsTest {
 
         ArgumentCaptor<ProgrammeFeedback> saved = ArgumentCaptor.forClass(ProgrammeFeedback.class);
         verify(notes).save(saved.capture());
-        assertThat(saved.getValue().getNote()).hasSize(TextLimits.PROGRAMME_FEEDBACK);
+        assertThat((String) org.springframework.test.util.ReflectionTestUtils.getField(saved.getValue(), "note"))
+                .hasSize(TextLimits.PROGRAMME_FEEDBACK);
     }
 
     @Test

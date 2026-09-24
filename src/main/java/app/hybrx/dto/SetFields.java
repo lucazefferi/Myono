@@ -2,7 +2,6 @@ package app.hybrx.dto;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -61,9 +60,9 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
             if (name.startsWith(REPS)) {
                 byId.put(setId, new SetFields(text(value), current.weightKg(), current.restSeconds()));
             } else if (name.startsWith(WEIGHT)) {
-                byId.put(setId, new SetFields(current.reps(), decimal(value), current.restSeconds()));
+                byId.put(setId, new SetFields(current.reps(), weightKg(value), current.restSeconds()));
             } else {
-                byId.put(setId, new SetFields(current.reps(), current.weightKg(), whole(value)));
+                byId.put(setId, new SetFields(current.reps(), current.weightKg(), restSeconds(value)));
             }
         }
         return byId;
@@ -98,30 +97,49 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
                 ? trimmed : trimmed.substring(0, TextLimits.SET_REPS);
     }
 
+    /** The heaviest load a set may carry: the form's own max, and the column's {@code CHECK}. */
+    public static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
+
+    /** The longest rest: an hour, the column's {@code CHECK}, and it fits a smallint. */
+    public static final int MAX_REST_SECONDS = 3600;
+
     /**
-     * A weight, or null.
+     * A weight, or null - for a set of a session and a set of a plan alike.
      *
      * <p>Unparseable is null rather than an error. The input is {@code type="number"}, so a browser
      * will not normally send anything else; what does arrive is an empty string when the athlete
-     * cleared the field, and "no weight" is exactly what that means — a bodyweight set.
+     * cleared the field, and "no weight" is exactly what that means — a bodyweight set. The plan
+     * builder's numbers arrive as strings for the same reason: a half-typed "12," cannot fail the
+     * whole save with a 400 and lose the other twenty-five fields with it - an unreadable value
+     * clears that one box, which the page that comes back shows, and everything else is written.
+     *
+     * <p><b>And out of scale is null too.</b> The weight of a session's set saves itself when the
+     * field is left, and that request starts from the {@code <input>}: the browser checks
+     * {@code min} and {@code max} only when it submits a form. «102,5» typed as «1025» reached the
+     * column, its {@code CHECK} refused it, and the whole exercise answered 500 - silently, and no
+     * set of it saved while the number stayed there (scan round 3, C-01). The plan builder already
+     * had these bounds; they are written once, here.
      */
-    private static BigDecimal decimal(String value) {
+    public static BigDecimal weightKg(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
-            return Decimals.parse(value);
+            BigDecimal parsed = Decimals.parse(value);
+            return parsed.signum() < 0 || parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
         } catch (NumberFormatException notANumber) {
             return null;
         }
     }
 
-    private static Short whole(String value) {
+    /** A rest in seconds, or null: blank, unreadable, negative or over the hour. See the weight. */
+    public static Short restSeconds(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
-            return Short.valueOf(value.strip());
+            int parsed = Integer.parseInt(value.strip());
+            return parsed < 0 || parsed > MAX_REST_SECONDS ? null : (short) parsed;
         } catch (NumberFormatException notANumber) {
             return null;
         }

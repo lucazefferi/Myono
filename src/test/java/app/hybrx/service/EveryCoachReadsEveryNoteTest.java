@@ -51,7 +51,7 @@ class EveryCoachReadsEveryNoteTest {
         Instant written = TODAY.minusDays(daysAgo).atStartOfDay(ZoneOffset.UTC).plusHours(10)
                 .toInstant();
         return new MemoryEntry(UUID.randomUUID(), text, MemorySource.CHAT_NOTE, written, written,
-                null, 0.0);
+                null);
     }
 
     @Test

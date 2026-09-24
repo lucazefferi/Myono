@@ -83,7 +83,6 @@ public final class ProgrammeWriter {
      * chilometro in 3:30 e chi lo fa in 4:45 hanno lo stesso rapporto fra il loro massimale e il loro
      * fondo lento, ed è questo che permette una tabella sola invece di una per fascia.
      */
-    private static final int INTERVAL_OVER_FLAT = 8;
     private static final int THRESHOLD_OVER_FLAT = 25;
     private static final int MARATHON_PACE_OVER_FLAT = 70;
     private static final int HALF_PACE_OVER_FLAT = 50;

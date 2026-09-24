@@ -39,11 +39,9 @@
 */-->
 <div th:fragment="builder" id="plan-builder" hx-disabled-elt="find button">
 
-    <div class="alert alert-error" th:if="${scanError}" th:text="#{${scanError}}">
-        The photo could not be read.
+    <div class="alert alert-error" th:if="${builderError}" th:text="#{${builderError}}">
+        This schedule cannot take that.
     </div>
-    <div class="alert alert-success" th:if="${successKey}"
-         th:text="#{${successKey}(${successArgs})}">Written.</div>
 
     <!--/*
       La scheda non ha piu' uno stato "modifica" separato e non ha un "Salva scheda" permanente.
@@ -178,7 +176,7 @@
 
               Red, and it asks first. No hx-post: deleting leaves this page for the library.
             */-->
-            <form class="plan-delete-form" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
                   method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
                 <button class="btn btn-danger" type="submit"
                         th:text="#{plan.delete}">Delete schedule</button>
@@ -189,7 +187,7 @@
         <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
             Name it and add the first exercise: it can be run once it has one.
         </p>
-        <form class="plan-delete-form plan-delete-unborn" th:if="${plan.isEmpty()}"
+        <form th:if="${plan.isEmpty()}"
               th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
               method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
             <button class="btn btn-danger" type="submit"
@@ -584,9 +582,9 @@
                 </div>
 
                 <span class="plan-set-read">
-                    <span class="plan-set-load" th:if="${set.describe() != null}"
+                    <span th:if="${set.describe() != null}"
                           th:text="${set.describe()}">8 × 10 kg</span>
-                    <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
+                    <span th:if="${set.restSeconds() != null}"
                           th:text="${set.restSeconds()} + 's'">90s</span>
                 </span>
 

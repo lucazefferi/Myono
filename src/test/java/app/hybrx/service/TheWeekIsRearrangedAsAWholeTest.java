@@ -80,8 +80,8 @@ class TheWeekIsRearrangedAsAWholeTest {
 
         repository = mock(PlannedSessionRepository.class);
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(rows);
-        when(repository.findAllById(anyCollection())).thenAnswer(ask -> {
-            java.util.Collection<UUID> ids = ask.getArgument(0);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenAnswer(ask -> {
+            java.util.Collection<UUID> ids = ask.getArgument(1);
             return rows.stream().filter(r -> ids.contains(r.getId())).toList();
         });
         UserService users = mock(UserService.class);
@@ -109,7 +109,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class), mock(ObjectProvider.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
-                rearrangements);
+                rearrangements, new CoachTopicPolicy());
     }
 
     private static ToolContext context(String message) {

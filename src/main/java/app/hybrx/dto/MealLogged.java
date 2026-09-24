@@ -26,8 +26,4 @@ public record MealLogged(String errorKey, String advice) {
     public static MealLogged of(String advice) {
         return new MealLogged(null, advice);
     }
-
-    public boolean hasAdvice() {
-        return advice != null && !advice.isBlank();
-    }
 }

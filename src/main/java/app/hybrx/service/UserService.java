@@ -191,6 +191,11 @@ public class UserService {
         return users.existsByEmailIgnoreCase(normalizeEmail(email));
     }
 
+    /** How many accounts were opened after {@code since}, whatever their state. */
+    public long registeredSince(Instant since) {
+        return users.countCreatedSince(since);
+    }
+
     /**
      * Trims and lower-cases the address, so {@code Mario.Rossi@Example.com} and {@code
      * mario.rossi@example.com} can never become two accounts.
@@ -239,13 +244,9 @@ public class UserService {
         account.setNeckCm(form.getNeckCm());
         account.setHipCm(form.getHipCm());
         account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
-        // Only when the form carried one. The appearance controls live in the top bar now, so this
-        // form no longer submits a theme - and fromIdOrDefault(null) would answer DARK, which would
-        // mean saving your weight quietly reset your appearance. A field the form does not own is a
-        // field it must not overwrite.
-        if (form.getPreferredTheme() != null && !form.getPreferredTheme().isBlank()) {
-            account.setPreferredTheme(Theme.fromIdOrDefault(form.getPreferredTheme()));
-        }
+        // Not the theme: the appearance controls live in the top bar (AppearanceController), and this
+        // form stopped sending one. It kept a field for it, written only when present so that saving
+        // your weight could not reset your appearance - a field nobody sent, gone in round 3.
         // Disciplines live in their own table, so unlike the fields above they need a write. Same
         // transaction, so the profile and the sports it claims can never disagree.
         // No explicit save() for the account: the entity is managed inside this transaction, so
@@ -303,10 +304,12 @@ public class UserService {
      * <p>The target weight is cleared when the goal that needs one is not ticked: a number nothing
      * refers to would keep influencing the coach's context long after the athlete stopped aiming at it.
      *
+     * @param asked what the page asked for besides the goals: the onboarding sports page asks the
+     *     level, and there emptying it clears it (scan S-148)
      * @return null when it was saved, or a message key explaining the refusal
      */
     @Transactional
-    public String updateGoals(UUID userId, GoalsForm form) {
+    public String updateGoals(UUID userId, GoalsForm form, AthleteDiscipline.Asked asked) {
         UserAccount account = require(userId);
         String refusal = goalsRefusal(account, form);
         if (refusal != null) {
@@ -318,7 +321,7 @@ public class UserService {
         goals.replaceAll(userId, form.selectedWithDetails());
         // The weekly targets moved here from the profile: they are intentions, they belong with the
         // goals they serve, and they are the denominator of the dashboard's percentage.
-        disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId));
+        disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId), asked);
         dashboard.invalidate(userId);
         return null;
     }
@@ -552,11 +555,14 @@ public class UserService {
      * <p>It matters more there than it looks: the coach's proposed week is bounded by the disciplines
      * the athlete has declared, so somebody who never opened the goals page could press the button
      * and be handed an empty week with no way of knowing why. Asking here closes that.
+     *
+     * <p>The page asks for the pairing on every discipline it sends, so an empty one - «on its
+     * own» - removes a stored pairing instead of falling back to it (scan S-148).
      */
     @Transactional
     public void updateDisciplines(UUID userId, List<AthleteDiscipline> chosen) {
         require(userId);
-        disciplines.replaceAll(userId, chosen, thisMonday(userId));
+        disciplines.replaceAll(userId, chosen, thisMonday(userId), AthleteDiscipline.Asked.PAIRING);
         dashboard.invalidate(userId);
     }
 
@@ -579,15 +585,6 @@ public class UserService {
     @Transactional
     public void updatePreferredLanguage(UUID userId, SupportedLanguage language) {
         require(userId).setPreferredLanguage(language);
-    }
-
-    /**
-     * Reads the athlete's colour theme. Called on every rendered page, so it is deliberately a
-     * single indexed read by primary key and nothing more.
-     */
-    @Transactional(readOnly = true)
-    public Theme getPreferredTheme(UUID userId) {
-        return require(userId).getPreferredTheme();
     }
 
     /**

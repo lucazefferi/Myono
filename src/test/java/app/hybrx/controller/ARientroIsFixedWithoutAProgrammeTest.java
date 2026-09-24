@@ -96,7 +96,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
 
         verify(events).markOnce(ATHLETE, THE_DAY, EventKind.RETURN, "Rientro dal menisco",
                 SportType.RUNNING);
-        verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(), any(),
+        verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(),
                 anyBoolean());
         assertThat(where)
                 .as("si torna al recap, dove la data appena fissata e' una delle righe")
@@ -117,7 +117,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
         open("SURGERY");
 
         verify(events).markOnce(ATHLETE, THE_DAY, EventKind.SURGERY, "Rientro dal menisco", null);
-        verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(), any(),
+        verify(cycles, never()).open(any(), any(), any(), any(), any(), any(), any(),
                 anyBoolean());
     }
 
@@ -131,7 +131,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
     void aRaceStillOpensTheProgramme() {
         String where = open("RACE");
 
-        verify(cycles).open(eq(ATHLETE), any(), eq(THE_DAY), any(), any(), any(), any(), any(),
+        verify(cycles).open(eq(ATHLETE), any(), eq(THE_DAY), any(), any(), any(), any(),
                 anyBoolean());
         assertThat(where).isEqualTo("redirect:/programma");
     }
@@ -147,7 +147,7 @@ class ARientroIsFixedWithoutAProgrammeTest {
     void aRequestWithoutTheFieldStillOpensTheProgramme() {
         open(null);
 
-        verify(cycles).open(eq(ATHLETE), any(), eq(THE_DAY), any(), any(), any(), any(), any(),
+        verify(cycles).open(eq(ATHLETE), any(), eq(THE_DAY), any(), any(), any(), any(),
                 anyBoolean());
     }
 

@@ -27,8 +27,14 @@ public class RememberedDeviceRepository {
         this.jdbc = jdbc;
     }
 
-    /** Removes every remembered device not used since the cutoff, whoever it belonged to. */
-    public int deleteUnusedBefore(Instant cutoff) {
-        return jdbc.update("DELETE FROM persistent_logins WHERE last_used < ?", Timestamp.from(cutoff));
+    /**
+     * Removes at most {@code limit} remembered devices not used since the cutoff, whoever they
+     * belonged to. A slice: the caller loops ({@code SlicedPurge}, scan S-182).
+     */
+    public int deleteUnusedBefore(Instant cutoff, int limit) {
+        return jdbc.update("""
+                DELETE FROM persistent_logins WHERE ctid IN (
+                    SELECT ctid FROM persistent_logins WHERE last_used < ? LIMIT ?)
+                """, Timestamp.from(cutoff), limit);
     }
 }

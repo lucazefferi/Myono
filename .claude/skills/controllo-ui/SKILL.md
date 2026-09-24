@@ -38,21 +38,19 @@ rendered as a bow tie and a shoe that rendered as a blob — and the diff looked
 both times, which is the same trap as a test that reads the source instead of running it. Chromium is
 installed here (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome --headless --screenshot`), so
 render the thing and look at it. When a reference image exists, trace it rather than eyeballing it:
-`scratchpad/icons/trace.py` walks the ink pixels' boundary, simplifies with Ramer–Douglas–Peucker and
+`tools/trace_icon.py` walks the ink pixels' boundary, simplifies with Ramer–Douglas–Peucker and
 emits a path in a 0..24 box. The general rule: **if the output is something you look at, verify it by
 looking at it.**
-
-> Lo script per ricalcare un'icona oggi è versionato: `tools/trace_icon.py`.
 
 **And `--window-size` is the window, not the page.** Headless Chromium still subtracts the height of
 the browser's own chrome, so `--window-size=1080,1920` paints **1833** rows and leaves the last 87
 transparent. On a mask whose dark veil runs to the bottom edge that cut reads as a bright line
 across the foot of the picture — and it was reported as one: *"elimina questa riga dalla maschera"*,
 circled in red. There was no line to remove; the bottom was missing. Render taller than you need and
-crop (`scratchpad/maschera/genera.py` does, with the crop asserted), because the fault is invisible
-in the HTML, invisible in the CSS, and looks exactly like a decoration somebody added on purpose.
-
-> La maschera oggi si genera con `docs/prodotto/maschere/rendi.mjs` (vedi il suo `README.md`).
+crop - or, better, take the pixels from the canvas instead of photographing the window, which is
+what `docs/prodotto/maschere/rendi.mjs` does with `toDataURL`: a canvas has no browser chrome to
+subtract. The fault is invisible in the HTML, invisible in the CSS, and looks exactly like a
+decoration somebody added on purpose.
 
 **And a bench that cannot reproduce the fault is not a confirmation.** `PointerEvent`s built by hand
 and delivered with `dispatchEvent` **do not go through the browser's gesture engine**, so

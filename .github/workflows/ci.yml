@@ -62,3 +62,28 @@ jobs:
             target/failsafe-reports/
             target/build.log
           if-no-files-found: ignore
+
+  # The container's own tests (scan S-120). They ran only in mobile.yml, which starts on a pull
+  # request or by hand - and a release is a push to main, so the checks on health-sync.js, which
+  # production serves, and the guards on the generated native projects never ran on what shipped.
+  # Seconds, and no Android SDK: the Android project is generated, not compiled.
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      HYBRX_APP_URL: https://www.hybrx.it
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run native:prepare -- android
+      - run: npm test

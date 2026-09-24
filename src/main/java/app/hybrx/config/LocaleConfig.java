@@ -3,7 +3,6 @@ package app.hybrx.config;
 
 
 import app.hybrx.model.SupportedLanguage;
-import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
 
 import java.time.Duration;
 

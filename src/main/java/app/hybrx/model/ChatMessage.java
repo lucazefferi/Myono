@@ -117,28 +117,12 @@ public class ChatMessage {
         this.completionTokens = completionTokens;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
     public Role getRole() {
         return role;
     }
 
     public String getContent() {
         return content;
-    }
-
-    public Integer getPromptTokens() {
-        return promptTokens;
-    }
-
-    public Integer getCompletionTokens() {
-        return completionTokens;
     }
 
     public Instant getCreatedAt() {

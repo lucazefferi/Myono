@@ -43,11 +43,11 @@ class ChatCompactionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker());
+        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker(), new CoachTopicPolicy());
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
         // Concessa, e con l'id della riga che il chiamante usa per registrare quanto e' costata.
-        when(budget.reserve(any(), anyString()))
+        when(budget.reserveService(any(), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         // Compaction now takes a batch slot before it reserves budget, so the nightly work counts
         // against the same concurrency ceiling as everything else. Granted here; a test of its own
@@ -194,8 +194,68 @@ class ChatCompactionServiceTest {
 
         assertThat(service.compact(client, USER)).isZero();
 
-        verify(budget, never()).reserve(any(), anyString());
+        verify(budget, never()).reserveService(any(), anyString());
         verify(messages, never()).deleteAllInBatch(any());
         verify(memory, never()).remember(any(), anyString(), any());
+    }
+
+    /**
+     * Scan S-089: the backlog of a heavy chat user used to go to the model in one prompt - 5,000
+     * messages were ten million characters, past any context window, so the summary failed and
+     * nothing was ever deleted again. One night takes a slice the model can read.
+     */
+    @Test
+    @DisplayName("a backlog of thousands is compacted a slice at a time")
+    void aLongBacklogGoesASliceAtATime() {
+        List<ChatMessage> backlog = new java.util.ArrayList<>();
+        for (int i = 0; i < 400; i++) {
+            backlog.add(message("x".repeat(2_000)));
+        }
+        ArgumentCaptor<Pageable> asked = ArgumentCaptor.forClass(Pageable.class);
+        when(messages.countByUserId(USER)).thenReturn(5_000L);
+        when(messages.findByUserIdOrderByCreatedAt(eq(USER), asked.capture())).thenAnswer(call -> {
+            Pageable page = call.getArgument(1);
+            return backlog.subList(0, Math.min(page.getPageSize(), backlog.size()));
+        });
+        modelReplies("Prefers morning sessions.");
+
+        int replaced = service.compact(client, USER);
+
+        assertThat(asked.getValue().getPageSize()).isLessThanOrEqualTo(ChatCompactionService.MOST_PER_RUN);
+        assertThat(replaced).isPositive();
+        assertThat(replaced * 2_000).isLessThanOrEqualTo(ChatCompactionService.MOST_CHARACTERS_PER_RUN);
+    }
+
+    /**
+     * Scan S-107: il riassunto diventava una nota senza passare dal controllo, e la cronologia che
+     * riassume comprende risposte di prima che ogni risposta fosse controllata - la dieta del 23/09
+     * fra queste. La nota trattenuta non si salva; i messaggi se ne vanno lo stesso, o la stessa
+     * chiamata si pagherebbe, trattenuta di nuovo, ogni notte.
+     */
+    @Test
+    @DisplayName("a summary the check withholds is not stored, and the messages still go")
+    void aWithheldSummaryIsNotKept() {
+        athleteHas(150);
+        modelReplies("Segue il piano da 2000 kcal scritto dal coach: colazione yogurt greco, pranzo"
+                + " riso e pollo, cena salmone; per il ginocchio prende l'Oki prima di correre.");
+
+        int replaced = service.compact(client, USER);
+
+        verify(memory, never()).remember(any(), anyString(), any());
+        verify(messages).deleteAllInBatch(any());
+        assertThat(replaced).isEqualTo(2);
+    }
+
+    /** The note is read on the notes page and by every coach: the boundary is in its prompt. */
+    @Test
+    @DisplayName("the summary is written under the health boundary")
+    void theSummaryKeepsTheHealthBoundary() {
+        athleteHas(150);
+        modelReplies("Ginocchio destro: fastidio sotto carico, gestito riducendo gli squat.");
+
+        service.compact(client, USER);
+
+        verify(client.prompt()).system(org.mockito.ArgumentMatchers.<String>argThat(
+                prompt -> prompt.endsWith(SecureCoachPrompt.HEALTH_BOUNDARY)));
     }
 }

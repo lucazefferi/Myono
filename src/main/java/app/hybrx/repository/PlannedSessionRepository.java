@@ -29,6 +29,13 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     Optional<PlannedSession> findByIdAndUserId(UUID id, UUID userId);
 
     /**
+     * Several of this athlete's sessions at once. The athlete is in the query and not in a filter
+     * afterwards: the week's rearrangement read them with {@code findAllById} and dropped the other
+     * athletes' rows in Java (scan, giro 3, S-172), the one read in the project that did.
+     */
+    List<PlannedSession> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
+
+    /**
      * A span of days, in the order the athlete reads them.
      *
      * <p>The span is in the athlete's own calendar and is worked out by the caller: this repository
@@ -93,17 +100,24 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             UUID userId, LocalDate day, SportType sport, PlannedStatus status);
 
     /**
-     * The sessions a particular workout closed, for when that workout is deleted.
-     *
-     * <p>By the activity id rather than by the day: only the session this workout actually fulfilled
-     * goes back to open. A second session on the same day, closed by a different workout, is none of
-     * this one's business.
+     * The sessions a particular workout closed: whether it already closed one, before a session
+     * planned on its day takes it ({@code closeIfAlreadyDone}).
      *
      * <p>A list rather than an Optional. Nothing should ever record two sessions against one workout —
      * fulfilment takes the oldest open match and closes exactly one — but a repository that returns
-     * one row and finds two throws, and the athlete would meet that as an error page on a delete.
+     * one row and finds two throws, and the athlete would meet that as an error page.
      */
     List<PlannedSession> findByUserIdAndDoneActivityId(UUID userId, UUID doneActivityId);
+
+    /**
+     * The sessions these workouts closed, reopened when they are deleted: one from the home or a
+     * whole source withdrawn, one query for each thousand workouts (S-196).
+     *
+     * <p>By the activity id rather than by the day: only the session a workout actually fulfilled goes
+     * back to open. A second session on the same day, closed by a different workout, is none of its
+     * business.
+     */
+    List<PlannedSession> findByUserIdAndDoneActivityIdIn(UUID userId, java.util.Collection<UUID> doneActivityIds);
 
     /**
      * Le sedute scritte da un blocco di preparazione, da un giorno in avanti.

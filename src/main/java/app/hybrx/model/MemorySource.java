@@ -24,7 +24,15 @@ public enum MemorySource {
      */
     CHAT_SUMMARY,
 
-    /** Derived from the profile, such as a change of goals. */
+    /**
+     * Derived from what the athlete told the application elsewhere: the sentence they wrote about
+     * their goals during the setup ({@code GoalTextReader}): one note, the latest, which
+     * {@code MemoryService.rememberGoals} writes over the one before.
+     *
+     * <p>Not a {@link #CHAT_NOTE}, and it matters beyond bookkeeping: the setup asks "is there
+     * anything else I should know" and decides whether to ask by looking for a note the athlete
+     * deliberately wrote, so a note created on their behalf must not answer that for them.
+     */
     PROFILE,
 
     /**

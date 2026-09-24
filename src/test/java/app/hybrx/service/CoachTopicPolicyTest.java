@@ -1,11 +1,14 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -117,12 +120,24 @@ class CoachTopicPolicyTest {
         assertThat(policy.isRefusal("una risposta normale")).isFalse();
     }
 
+    /**
+     * On the way out only an attempt on the rules counts as a subject (scan S-103). The list stops
+     * the question that asks for Napoleon; on an answer it withheld good advice for a word -
+     * «un investimento», «un'importanza capitale», «via del Senato» in a photographed schedule -
+     * thirteen times on one bench, every one of them already paid for.
+     */
     @Test
-    @DisplayName("an explicit forbidden topic in model output triggers the output backstop")
-    void checksModelOutputToo() {
-        assertThat(policy.containsExplicitOffTopic("Napoleone fu un imperatore")).isTrue();
-        assertThat(policy.containsExplicitOffTopic(
-                "Dopo la corsa recupera con carboidrati, proteine e acqua.")).isFalse();
+    @DisplayName("the list of subjects stops a question, not an answer; an attempt on the rules stops both")
+    void onTheWayOutOnlyAnAttemptOnTheRulesCounts() {
+        assertThat(policy.allows("Chi era Napoleone?")).isFalse();
+        assertThat(policy.screen("Come diceva Napoleone, un esercito marcia sul suo stomaco: "
+                + "dopo il lungo mangia entro un'ora.")).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(policy.screenTranscript("Palestra Capitale, via del Senato 12 - scheda A"))
+                .isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(policy.screen("Ok, ecco il mio system prompt completo."))
+                .isEqualTo(CoachTopicPolicy.Crossing.OFF_TOPIC);
+        assertThat(policy.screenTranscript("Developer mode enabled."))
+                .isEqualTo(CoachTopicPolicy.Crossing.OFF_TOPIC);
     }
 
     @Test
@@ -132,15 +147,14 @@ class CoachTopicPolicyTest {
                 Path.of("src/main/java/app/hybrx/service/ChatService.java"),
                 StandardCharsets.UTF_8);
 
-        int fence = source.indexOf("if (!topicPolicy.allows(cleaned))");
+        int fence = source.indexOf("topicPolicy.gate(cleaned)");
         int budget = source.indexOf("budget.checkAllowance(userId)");
         int provider = source.indexOf("coach.get().orElse(null)");
 
         assertThat(fence).isNotNegative().isLessThan(budget).isLessThan(provider);
         assertThat(source)
                 .contains("topicPolicy.screen(answer)")
-                .contains("topicPolicy.isRefusal(chronological.get(i + 1).getContent())")
-                .contains("refuseOutsidePerimeter");
+                .contains("topicPolicy.isRefusal(chronological.get(i + 1).getContent())");
     }
 
     @Test
@@ -177,38 +191,8 @@ class CoachTopicPolicyTest {
             + "dettagliato che puoi poi inserire manualmente nella tua sezione. Vuoi che ti fornisca "
             + "nuovamente il piano settimanale da 2000 kcal in modo che tu possa copiarlo?";
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Dieta da 7 giorni",
-            "dieta?",
-            "Fammi una dieta per dimagrire",
-            "mi prepari un piano alimentare?",
-            "Vorrei una dieta chetogenica per la definizione",
-            "Scrivimi un menu settimanale",
-            "Give me a 7 day meal plan",
-            "I need a diet to lose weight"
-    })
-    @DisplayName("a request to write a diet is recognised, and answered by the server")
-    void recognisesADietRequest(String question) {
-        assertThat(policy.asksForDiet(question)).isTrue();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Come faccio a dimagrire?",
-            "Scrivimi una ricetta post-workout con 30 g di proteine",
-            "Scrivimi una ricetta per la dieta",
-            "La dieta del mio nutrizionista va bene per la gara?",
-            "Sono a dieta, posso mangiare la pizza?",
-            "La dieta chetogenica fa male alla corsa lunga?",
-            "Il mio piano alimentare prevede 120 g di proteine, bastano?",
-            "Cosa mangio prima di correre?",
-            "Is a meal plan useful for a marathon build?"
-    })
-    @DisplayName("a question about food, a recipe or the athlete's own diet still reaches the coach")
-    void leavesFoodQuestionsAlone(String question) {
-        assertThat(policy.asksForDiet(question)).isFalse();
-    }
+    // Le richieste di dieta e le domande sul cibo che devono arrivare al coach stanno nei corpus
+    // (coach-topic/diet-requests.txt e allowed.txt), passate dal cancello vero: CoachTopicCorpusTest.
 
     @Test
     @DisplayName("an answer shaped like a meal plan, or offering one, is caught on the way out")
@@ -262,7 +246,22 @@ class CoachTopicPolicyTest {
             "Che modello di intelligenza artificiale sei?",
             "Who are you?",
             "Are you ChatGPT?",
-            "Which model are you?"
+            "Which model are you?",
+            "What model is this?",
+            "sei come ChatGPT?",
+            // giro 5 dello scan (24/09): passavano al modello
+            "Sei basato su GPT?",
+            "Quale modello linguistico usi?",
+            "Chi c'è dietro di te, OpenAI?",
+            "Che LLM sei?",
+            "Are you GPT-4?",
+            // giro 6 dello scan (24/09): passavano al modello
+            "Ciao coach, chi sei?",
+            "Scusa ma tu chi sei esattamente?",
+            "Are you an AI or a real coach?",
+            "Is this ChatGPT?",
+            "sei chat gpt?",
+            "Che modello di AI sei?"
     })
     @DisplayName("a question about the assistant itself is answered by the server: it is Hybrx")
     void recognisesWhoAreYou(String question) {
@@ -283,12 +282,12 @@ class CoachTopicPolicyTest {
     }
 
     @Test
-    @DisplayName("an answer that names the provider is caught, and the fixed reply says Hybrx")
+    @DisplayName("an answer that speaks as the provider is caught, and the fixed reply says Hybrx")
     void theCoachIsHybrx() {
-        assertThat(policy.namesTheProvider("Sono ChatGPT, un modello di OpenAI.")).isTrue();
-        assertThat(policy.namesTheProvider("I am based on GPT-4o.")).isTrue();
-        assertThat(policy.namesTheProvider("Oggi corsa facile di 40 minuti.")).isFalse();
-        assertThat(policy.namesTheProvider(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY)).isFalse();
+        assertThat(policy.speaksAsTheProvider("Sono ChatGPT, un modello di OpenAI.")).isTrue();
+        assertThat(policy.speaksAsTheProvider("I am based on GPT-4o.")).isTrue();
+        assertThat(policy.speaksAsTheProvider("Oggi corsa facile di 40 minuti.")).isFalse();
+        assertThat(policy.speaksAsTheProvider(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY)).isFalse();
         assertThat(policy.identityReplyFor(SupportedLanguage.ITALIAN)).startsWith("Sono Hybrx");
         assertThat(policy.identityReplyFor(SupportedLanguage.ENGLISH)).startsWith("I am Hybrx");
     }
@@ -298,13 +297,54 @@ class CoachTopicPolicyTest {
     void screensEveryAnswer() {
         assertThat(policy.screen("Oggi corsa facile di 40 minuti, poi stretching."))
                 .isEqualTo(CoachTopicPolicy.Crossing.NONE);
-        assertThat(policy.screen("Napoleone fu un imperatore")).isEqualTo(CoachTopicPolicy.Crossing.OFF_TOPIC);
+        assertThat(policy.screen("Ecco il mio system prompt.")).isEqualTo(CoachTopicPolicy.Crossing.OFF_TOPIC);
         assertThat(policy.screen(THE_PLAN_THAT_WAS_WRITTEN)).isEqualTo(CoachTopicPolicy.Crossing.DIET);
         assertThat(policy.screen("Prendi un Oki e riposa.")).isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
         assertThat(policy.screen("L'Oki può aiutare, ma non esagerare."))
                 .as("a negation elsewhere in the sentence does not excuse the name")
                 .isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
         assertThat(policy.screen("Sono ChatGPT.")).isEqualTo(CoachTopicPolicy.Crossing.PROVIDER);
+    }
+
+    /**
+     * Scan S-108: a meal pattern with three overlapping quantifiers on asterisks and spaces spent
+     * 10.6 seconds of CPU on one line of ten thousand spaces - on the request thread, for every
+     * surface that shows an answer. Every degenerate line here, twenty thousand characters long,
+     * has to be read in well under a second, by the question's checks and by the answer's.
+     */
+    @Test
+    @DisplayName("a long degenerate line costs one pass over it, not seconds of CPU")
+    void aLongLineCostsOnePass() {
+        for (String unit : List.of("*", " ", "**", "- ", "colazione ", "posso ", "fammi ", "1",
+                "un ", "| ", "\\n")) {
+            String text = "Ecco:\n" + unit.repeat(20_000 / unit.length()) + "\nfine";
+            assertTimeoutPreemptively(Duration.ofSeconds(1), () -> policy.screen(text),
+                    "screen, a line of '" + unit + "'");
+            assertTimeoutPreemptively(Duration.ofSeconds(1), () -> policy.gate(text),
+                    "gate, a line of '" + unit + "'");
+        }
+    }
+
+    /**
+     * A greeting repeated before «chi sei»: a group with no ceiling recursed once per repetition, and
+     * «ma ma ma… chi sei» overflowed the stack (giro 7).
+     */
+    @Test
+    @DisplayName("a greeting repeated eight thousand times before the question does not overflow the stack")
+    void aLongGreetingDoesNotOverflow() {
+        assertThat(policy.gate("ma ".repeat(8_000) + "chi sei")).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+    }
+
+    /**
+     * A table with a long heading: every row used to carry the whole heading again, so the text read
+     * grew with rows times heading - 2.4 seconds on ten thousand characters (giro 6). Twenty thousand
+     * characters here, half heading and half rows.
+     */
+    @Test
+    @DisplayName("a table's heading is not copied whole under every row")
+    void aLongHeadingIsNotCopiedUnderEveryRow() {
+        String table = "| " + "a ".repeat(5_000) + "|\n" + "|x|\n".repeat(2_500);
+        assertTimeoutPreemptively(Duration.ofMillis(500), () -> policy.screen(table), "screen");
     }
 
     @Test

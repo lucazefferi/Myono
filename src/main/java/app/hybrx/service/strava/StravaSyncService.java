@@ -364,11 +364,10 @@ public class StravaSyncService {
             throw new IllegalStateException("Strava activity owner does not match the OAuth connection");
         }
         String externalId = Long.toString(json.path("id").asLong());
-        // Two ways this activity can already be here. Under its own row, which the first check
-        // catches - and folded into a row written by another source, which the second one does.
-        // A gym session finished in the application and then synced from here is one workout in one
-        // row, and that row's external_id belongs to the session, not to Strava; without asking about
-        // the merged id as well, every sync would import it again as a fresh duplicate.
+        // Already here under its own row: the first check. Folded into a row written by another
+        // source - a gym session finished in the application, then synced from here - is found by
+        // the common write through its observation in activity_sources; the second check is only
+        // for rows merged before V88, whose Strava id sits in merged_external_id (giro 5).
         if ("0".equals(externalId)
                 || activities.existsByUserIdAndSourceAndExternalId(userId, SOURCE, externalId)
                 || activities.existsByUserIdAndMergedExternalId(userId, externalId)) {
@@ -387,7 +386,7 @@ public class StravaSyncService {
                 nullableInteger(json, "average_watts"), nullableInteger(json, "max_watts"),
                 nullableInteger(json, "average_cadence"), nullableDouble(json, "total_elevation_gain"),
                 nullableInteger(json, "calories"), computeTrainingLoad(profileMaxHr, json, moving),
-                externalId, SOURCE, null);
+                externalId, SOURCE);
         try {
             UUID created = activityService.create(userId, activity);
             // The FIT importer publishes this and the Strava importer did not, so a sync inserted

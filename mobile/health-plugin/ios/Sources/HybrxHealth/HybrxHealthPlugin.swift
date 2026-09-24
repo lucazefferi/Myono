@@ -425,10 +425,8 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         if let title = workout.metadata?[HKMetadataKeyWorkoutBrandName] as? String, !title.isEmpty {
             row["title"] = String(title.prefix(120))
         }
-        let bundle = workout.sourceRevision.source.bundleIdentifier
-        if bundle.range(of: "^[A-Za-z0-9._-]{1,200}$", options: .regularExpression) != nil {
-            row["originalAppId"] = bundle
-        }
+        // L'app che l'ha registrato non si legge piu': il server non la teneva per niente (scan
+        // S-164), e quale app usa l'atleta e' un dato in piu' da non chiedere.
         let moving = Int(workout.duration.rounded())
         if moving >= 1, moving <= Int(elapsed.rounded(.down)) { row["movingTimeSeconds"] = moving }
         if let distance = workout.totalDistance?.doubleValue(for: .meter()),

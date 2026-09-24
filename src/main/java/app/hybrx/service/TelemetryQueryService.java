@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.config.CacheConfig;
 import app.hybrx.dto.TelemetrySeries;
 import app.hybrx.model.TelemetryMetric;
 import app.hybrx.repository.TelemetryQueryRepository;
@@ -18,8 +21,9 @@ import app.hybrx.util.Downsampler;
  *
  * <p>Two things keep this fast. The series is thinned to at most {@link #MAX_POINTS} points before
  * it leaves the server, so the response stays well under the 150 KB budget however long the
- * workout was. And the result is cached: a past activity's telemetry cannot change, which makes it
- * the ideal thing to cache — expensive to produce, permanently valid, small once thinned.
+ * workout was. And the result is cached: a past activity's telemetry does not change, which makes it
+ * a good thing to cache — expensive to produce, small once thinned. It can only go away, and when it
+ * does the cache is told ({@link #forget(UUID, UUID)}, {@link #forget(UUID)}).
  */
 @Service
 public class TelemetryQueryService {
@@ -32,18 +36,46 @@ public class TelemetryQueryService {
 
     private final TelemetryQueryRepository telemetry;
     private final ActivityService activities;
+    private final CacheManager caches;
 
-    public TelemetryQueryService(TelemetryQueryRepository telemetry, ActivityService activities) {
+    public TelemetryQueryService(TelemetryQueryRepository telemetry, ActivityService activities,
+            CacheManager caches) {
         this.telemetry = telemetry;
         this.activities = activities;
+        this.caches = caches;
+    }
+
+    /**
+     * Drops the charts of one activity from the cache, once the activity has gone.
+     *
+     * <p>Nothing did: a series stayed for twenty-four hours after its last reading, and every
+     * reading moved that forward - after "azzera i dati", with the activity still open, the same
+     * request returned twelve hundred points over no rows at all (scan S-137). The key is
+     * {@code athlete:activity:metric}, so a prefix names every metric of it.
+     */
+    public void forget(UUID userId, UUID activityId) {
+        forgetKeysStartingWith(userId + ":" + activityId + ":");
+    }
+
+    /** Drops every chart of one athlete: after the data are reset, or the account deleted. */
+    public void forget(UUID userId) {
+        forgetKeysStartingWith(userId + ":");
+    }
+
+    private void forgetKeysStartingWith(String prefix) {
+        Cache cache = caches.getCache(CacheConfig.ACTIVITY_TELEMETRY);
+        if (cache != null && cache.getNativeCache() instanceof com.github.benmanes.caffeine.cache.Cache<?, ?> charts) {
+            charts.asMap().keySet().removeIf(key -> key.toString().startsWith(prefix));
+        }
     }
 
     /**
      * Whether the second-by-second detail for this activity is still stored.
      *
      * <p>False for anything older than the retention window (migration V5). The page uses it to
-     * explain the absence instead of drawing an empty chart card — and to point the athlete at
-     * their export, where the original {@code .FIT} still holds every reading.
+     * explain the absence instead of drawing an empty chart card. (It used to say "and to point the
+     * athlete at their export, where the original .FIT still holds every reading": there is no
+     * export, and the .FIT is thrown away once imported.)
      *
      * <p>Deliberately not cached: it is one indexed EXISTS, and a cached "yes" that outlived the
      * retention job would promise a chart the page cannot draw.

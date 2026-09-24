@@ -135,50 +135,6 @@ public class TrainingPlan {
         return removed;
     }
 
-    /**
-     * Moves one exercise one place up or down the schedule.
-     *
-     * <p>"La progressione nelle schede è importante": a schedule is a sequence, not a set — riscaldamento
-     * first, the heavy compound while there is something left, the isolation at the end. A new
-     * exercise is appended, which is right, and it then has to be possible to put it where it
-     * belongs.
-     *
-     * <p>Swaps the two positions rather than renumbering the list. It is the smallest write that
-     * says the truth, it cannot renumber anything it was not asked about, and the ownership check is
-     * the same as everywhere else here: an id that is not in this plan's own list is simply not
-     * found.
-     *
-     * <p>At the end of the list in the direction asked for, nothing happens — deliberately not an
-     * error: pressing "up" on the first exercise is a normal thing to do with a thumb, and the page
-     * coming back unchanged is the right answer to it.
-     *
-     * @return whether anything moved
-     */
-    public boolean moveExercise(UUID exerciseId, boolean up) {
-        int here = -1;
-        for (int i = 0; i < exercises.size(); i++) {
-            if (exercises.get(i).getId().equals(exerciseId)) {
-                here = i;
-                break;
-            }
-        }
-        int there = up ? here - 1 : here + 1;
-        if (here < 0 || there < 0 || there >= exercises.size()) {
-            return false;
-        }
-        TrainingPlanExercise moving = exercises.get(here);
-        TrainingPlanExercise other = exercises.get(there);
-        short position = moving.getPosition();
-        moving.moveTo(other.getPosition());
-        other.moveTo(position);
-        // La lista in memoria segue le posizioni: senza, la pagina che risponde a questa richiesta
-        // mostrerebbe ancora l'ordine di prima, e sembrerebbe che il bottone non abbia fatto niente.
-        exercises.set(here, other);
-        exercises.set(there, moving);
-        touch();
-        return true;
-    }
-
     /** The exercise with this id, or empty when it is not part of this plan — the tenant check. */
     public java.util.Optional<TrainingPlanExercise> exercise(UUID exerciseId) {
         return exercises.stream().filter(e -> e.getId().equals(exerciseId)).findFirst();
@@ -209,7 +165,13 @@ public class TrainingPlan {
 
     /**
      * Rewrites positions from one complete, ownership-checked order.
-     * Unknown ids are ignored; rows not named stay after the named rows.
+     *
+     * <p>"La progressione nelle schede è importante": a schedule is a sequence, not a set -
+     * riscaldamento first, the heavy compound while there is something left, the isolation at the
+     * end. A new exercise is appended, which is right, and the page lets it be dragged to where it
+     * belongs; the order arrives here whole, with the rest of the schedule, when it is saved.
+     *
+     * <p>Unknown ids are ignored; rows not named stay after the named rows.
      */
     public void reorderExercises(List<UUID> orderedIds) {
         java.util.Map<UUID, Integer> order = new java.util.HashMap<>();
@@ -226,10 +188,6 @@ public class TrainingPlan {
 
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public String getName() {
@@ -252,6 +210,11 @@ public class TrainingPlan {
         this.position = position;
     }
 
+    /**
+     * Letto solo da {@code TrainingPlanTest}, che guarda una modifica a un esercizio arrivare fino
+     * alla scheda. L'uso vero è nel database: {@code updatedAt} decide l'ordine dell'elenco a parità
+     * di posizione ({@link app.hybrx.repository.TrainingPlanRepository}), e lì Java non lo rilegge.
+     */
     public Instant getUpdatedAt() {
         return updatedAt;
     }

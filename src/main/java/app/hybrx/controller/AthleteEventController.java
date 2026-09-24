@@ -35,14 +35,20 @@ public class AthleteEventController {
     private final CurrentUserProvider currentUser;
     /** Il giorno dell'atleta, non quello del server: vedi l'offerta dopo il salvataggio. */
     private final CurrentAthlete athlete;
+    private final app.hybrx.util.RateLimiter rateLimiter;
+    private final long eventsPerHour;
 
     public AthleteEventController(AthleteEventService events,
             app.hybrx.service.AthleteResultService results, CurrentUserProvider currentUser,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete, app.hybrx.util.RateLimiter rateLimiter,
+            @org.springframework.beans.factory.annotation.Value("${app.ratelimit.events-per-hour:30}")
+                    long eventsPerHour) {
         this.events = events;
         this.results = results;
         this.currentUser = currentUser;
         this.athlete = athlete;
+        this.rateLimiter = rateLimiter;
+        this.eventsPerHour = eventsPerHour;
     }
 
     /**
@@ -65,8 +71,17 @@ public class AthleteEventController {
             @RequestParam(required = false) Short expectedHours,
             RedirectAttributes redirect) {
 
+        java.util.UUID userId = currentUser.get().id();
+        // Prima del salvataggio, perche' e' il salvataggio a scrivere la riga e a mandare la nota al
+        // modello per l'embedding - che qui non sta dentro a nessuna domanda gia' contata. Senza, uno
+        // script con la sessione chiamava il fornitore senza limite e faceva crescere la tabella
+        // senza tetto (scan S-097). Per atleta, come il check-up.
+        if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, java.time.Duration.ofHours(1))) {
+            redirect.addFlashAttribute("eventError", "event.error.tooFast");
+            return "redirect:/programma#gare";
+        }
         EventKind what = EventKind.from(kind);
-        var saved = events.add(currentUser.get().id(), eventOn, what, title, note,
+        var saved = events.add(userId, eventOn, what, title, note,
                 discipline(sport), startsAt, howLong(expectedHours, expectedMinutes));
 
         if (saved.isEmpty()) {
@@ -104,7 +119,9 @@ public class AthleteEventController {
         */
         if (what != null && what.deservesAPlan() && !eventOn.isBefore(athlete.now().today())) {
             redirect.addFlashAttribute("programmeOffer", saved.get());
-            redirect.addFlashAttribute("programmeOfferTitle", title.trim());
+            // As the row keeps it, not as it came: the flash sits in the session (scan, giro 5).
+            redirect.addFlashAttribute("programmeOfferTitle",
+                    app.hybrx.dto.TextLimits.clip(title, app.hybrx.dto.TextLimits.EVENT_TITLE));
         }
         return "redirect:/programma#gare";
     }
@@ -158,7 +175,6 @@ public class AthleteEventController {
      */
     @PostMapping("/events/{eventId}/result")
     public String recordResult(@PathVariable UUID eventId,
-            @RequestParam(required = false) String duration,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
@@ -171,10 +187,12 @@ public class AthleteEventController {
 
         // Le tre caselle diventano il tempo che il servizio sa gia' leggere: "1:42:07". Un solo
         // lettore, quello di sempre, invece di un secondo che legge i numeri interi - due letture
-        // dello stesso dato divergono al primo formato aggiunto da una parte sola.
+        // dello stesso dato divergono al primo formato aggiunto da una parte sola. (C'era anche un
+        // campo "duration", il tempo scritto intero, che nessun modulo manda dalle tre caselle in
+        // poi: tolto, giro 3.)
         String time = app.hybrx.service.Durations.fromParts(hours, minutes, seconds);
         boolean written = results.record(currentUser.get().id(), eventId,
-                time == null ? duration : time, distanceKm, heartRate, elevation, note)
+                time, distanceKm, heartRate, elevation, note)
                 .isPresent();
         if (!written) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");

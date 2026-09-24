@@ -26,6 +26,14 @@ import org.springframework.stereotype.Service;
  * replacement is never written, the original is gone, and nobody finds out for months. If the model
  * is unavailable, or the note is rejected, nothing is deleted and the same messages are tried again
  * tomorrow.
+ *
+ * <p><b>And the note is the model's words, shown on the notes page and read by every coach</b>, so
+ * it goes through {@link CoachTopicPolicy} like every other answer, with the health boundary in its
+ * prompt (scan S-107). The transcript it summarises holds answers from before every answer was
+ * checked - the seven-day diet of 23/09 among them - and a summary that carried it on would make it
+ * a fact about the athlete in every prompt. A summary the check withholds is treated as nothing
+ * durable: the messages go and the note does not, because keeping them would mean paying for the
+ * same summary, withheld again, every night.
  */
 @Service
 public class ChatCompactionService {
@@ -50,6 +58,20 @@ public class ChatCompactionService {
      * threshold there are forty messages to compact, not one.
      */
     static final int COMPACT_WHEN_OVER = 100;
+
+    /**
+     * At most this many messages go into one night's summary, the oldest first.
+     *
+     * <p>It used to be everything but the latest sixty, in one prompt. The backlog of whoever uses
+     * the chat most grows by some fifty messages a day, and past the model's context window the
+     * summary cannot succeed - so nothing is ever deleted again, and every night the whole backlog
+     * travels to the provider for a call that fails (scan S-089). A slice a night drains any
+     * backlog, and each slice is a prompt the model can take.
+     */
+    static final int MOST_PER_RUN = 200;
+
+    /** And at most this many characters of them: about fifty thousand tokens, well inside the window. */
+    static final int MOST_CHARACTERS_PER_RUN = 200_000;
 
     /**
      * Hard ceiling on the note, in characters.
@@ -88,14 +110,17 @@ public class ChatCompactionService {
     private final MemoryService memory;
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
 
     public ChatCompactionService(
             ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
-            AthleteLanguage language) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
         this.messages = messages;
         this.memory = memory;
         this.budget = budget;
         this.language = language;
+        this.topicPolicy = topicPolicy;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -119,9 +144,9 @@ public class ChatCompactionService {
         if (total <= COMPACT_WHEN_OVER) {
             return 0;
         }
-        int batch = (int) (total - KEEP_RECENT);
-        List<ChatMessage> oldest =
-                messages.findByUserIdOrderByCreatedAt(userId, PageRequest.of(0, batch));
+        int batch = (int) Math.min(total - KEEP_RECENT, MOST_PER_RUN);
+        List<ChatMessage> oldest = withinOneNight(
+                messages.findByUserIdOrderByCreatedAt(userId, PageRequest.of(0, batch)));
         if (oldest.isEmpty()) {
             return 0;
         }
@@ -140,8 +165,9 @@ public class ChatCompactionService {
             // The summary is a billed completion, and it used to be made without telling the ledger:
             // an athlete at their daily cap still paid for one every night. Refused, the messages
             // stay and tomorrow's run tries again - the only cost of waiting a day is a longer
-            // transcript.
-            AiBudgetGuard.Reservation reserved = budget.reserve(userId, "chat-compaction");
+            // transcript. On the service lane, which the athlete's twenty-five do not pay for (scan
+            // S-113).
+            AiBudgetGuard.Reservation reserved = budget.reserveService(userId, "chat-compaction");
             if (reserved.refused()) {
                 log.debug("Chat compaction skipped for user {}: AI budget refused", userId);
                 return 0;
@@ -163,8 +189,24 @@ public class ChatCompactionService {
         // and a @Transactional method called from inside this same class would never reach the
         // proxy that applies it — decoration, not a transaction.
         messages.deleteAllInBatch(oldest);
-        log.info("Compacted {} chat messages into a note for user {}", oldest.size(), userId);
+        // Without a note when there was nothing to keep or the summary was withheld: the log said
+        // «into a note» for those too, and read like a memory that had been written (giro 3).
+        log.info("Compacted {} chat messages {} for user {}", oldest.size(),
+                NOTHING.equals(note) ? "without a note" : "into a note", userId);
         return oldest.size();
+    }
+
+    /** The oldest messages that fit {@link #MOST_CHARACTERS_PER_RUN} - and always the first. */
+    private static List<ChatMessage> withinOneNight(List<ChatMessage> oldest) {
+        int characters = 0;
+        for (int i = 0; i < oldest.size(); i++) {
+            String content = oldest.get(i).getContent();
+            characters += content == null ? 0 : content.length();
+            if (characters > MOST_CHARACTERS_PER_RUN && i > 0) {
+                return oldest.subList(0, i);
+            }
+        }
+        return oldest;
     }
 
     /**
@@ -180,7 +222,8 @@ public class ChatCompactionService {
         try {
             // Stored as a note and shown in /memory, so it is written in the athlete's language.
             var response = client.prompt()
-                    .system(language.instructionFor(userId) + SYSTEM_PROMPT)
+                    .system(language.instructionFor(userId) + SYSTEM_PROMPT
+                            + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(text).call().chatResponse();
             budget.recordSpend(callId, response);
             String answer = response == null || response.getResult() == null
@@ -192,6 +235,10 @@ public class ChatCompactionService {
             if (cleaned.length() > MAX_NOTE_LENGTH) {
                 log.debug("Chat summary truncated from {} characters", cleaned.length());
                 cleaned = cleaned.substring(0, MAX_NOTE_LENGTH);
+            }
+            // Withheld is nothing to keep, not a failure to retry: see the class comment.
+            if (!NOTHING.equals(cleaned) && !topicPolicy.passes(cleaned, "chat summary")) {
+                return NOTHING;
             }
             return cleaned;
         } catch (RuntimeException e) {

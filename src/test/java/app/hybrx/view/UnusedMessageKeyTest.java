@@ -7,7 +7,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -25,10 +29,17 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>Keys built at runtime are the hard part</b>, and getting this wrong is how a test like this
  * gets deleted. {@code #{'sport.' + suffix}} names none of its keys in full, so a key counts as used
- * when any prefix or suffix of it appears as a string literal anywhere in the sources —
- * {@code 'dashboard.readiness.note.'} covers {@code dashboard.readiness.note.plan.ready}, and
- * {@code '.what'} covers {@code coach.tone.strict.what}. Deliberately generous: a false accusation
- * here costs somebody an afternoon, a missed one costs a line of dead copy.
+ * when a prefix of it is a string literal with something joined after it, or a suffix one with
+ * something joined before - {@code 'dashboard.readiness.note.' +} covers
+ * {@code dashboard.readiness.note.plan.ready}, and {@code + '.what'} covers
+ * {@code coach.tone.strict.what}. Still generous: which values the joined part can take is not
+ * known here, so a key under a live prefix stays alive whatever its last word is. A false accusation
+ * costs somebody an afternoon, a missed one costs a line of dead copy.
+ *
+ * <p><b>Joined, not merely quoted.</b> Any quoted fragment used to count, and fourteen dead
+ * {@code plan.*} keys lived behind one {@code 'plan.'} that is the middle of another key - {@code
+ * (againstPlan ? 'plan.' : '')} in the readiness card. It is the absence check that fails open, in
+ * its usual form (scan S-139).
  */
 class UnusedMessageKeyTest {
 
@@ -41,6 +52,8 @@ class UnusedMessageKeyTest {
     @DisplayName("no message key is left behind by the feature that used it")
     void everyKeyIsStillSaidSomewhere() throws IOException {
         String sources = readAll();
+        Set<String> heads = joined(sources, JOINED_AFTER);
+        Set<String> tails = joined(sources, JOINED_BEFORE);
         List<String> orphans = new ArrayList<>();
 
         for (String line : Files.readAllLines(BUNDLE, StandardCharsets.UTF_8)) {
@@ -49,7 +62,7 @@ class UnusedMessageKeyTest {
                 continue;
             }
             String key = line.substring(0, equals);
-            if (!named(key, sources)) {
+            if (!named(key, sources, heads, tails)) {
                 orphans.add(key);
             }
         }
@@ -74,7 +87,7 @@ class UnusedMessageKeyTest {
      * <p>Il rimedio e' un confine: prima e dopo la chiave non ci puo' essere un carattere che di una
      * chiave farebbe parte.
      */
-    private static boolean named(String key, String sources) {
+    private static boolean named(String key, String sources, Set<String> heads, Set<String> tails) {
         if (namedInFull(key, sources)) {
             return true;
         }
@@ -82,7 +95,7 @@ class UnusedMessageKeyTest {
         for (int cut = 1; cut < parts.length; cut++) {
             String prefix = String.join(".", java.util.Arrays.copyOfRange(parts, 0, cut)) + ".";
             String suffix = "." + String.join(".", java.util.Arrays.copyOfRange(parts, cut, parts.length));
-            if (quoted(sources, prefix) || quoted(sources, suffix)) {
+            if (heads.contains(prefix) || tails.contains(suffix)) {
                 return true;
             }
         }
@@ -110,8 +123,20 @@ class UnusedMessageKeyTest {
         return Character.isLetterOrDigit(around) || around == '.' || around == '_' || around == '-';
     }
 
-    private static boolean quoted(String sources, String fragment) {
-        return sources.contains("'" + fragment + "'") || sources.contains("\"" + fragment + "\"");
+    /** A literal with a {@code +} after it: the head of a key whose end is decided at runtime. */
+    private static final Pattern JOINED_AFTER = Pattern.compile("['\"]([\\w.]+)['\"]\\s*\\+");
+
+    /** A literal with a {@code +} before it: the end of a key whose head is decided at runtime. */
+    private static final Pattern JOINED_BEFORE = Pattern.compile("\\+\\s*['\"]([\\w.]+)['\"]");
+
+    /** Every literal the sources join to something, collected once rather than searched per key. */
+    private static Set<String> joined(String sources, Pattern shape) {
+        Set<String> found = new HashSet<>();
+        Matcher literal = shape.matcher(sources);
+        while (literal.find()) {
+            found.add(literal.group(1));
+        }
+        return found;
     }
 
     private static String readAll() throws IOException {

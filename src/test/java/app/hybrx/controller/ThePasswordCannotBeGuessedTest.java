@@ -1,29 +1,45 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
+import app.hybrx.dto.AthleteProfile;
+import app.hybrx.dto.ChangePasswordForm;
+import app.hybrx.model.Accent;
+import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Role;
+import app.hybrx.model.Sex;
+import app.hybrx.model.SupportedLanguage;
+import app.hybrx.model.Theme;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.security.PasswordAttempts;
+import app.hybrx.security.PasswordPolicy;
 import app.hybrx.security.SessionTerminator;
+import app.hybrx.service.BodyComposition;
 import app.hybrx.service.GdprService;
+import app.hybrx.service.OnboardingService;
+import app.hybrx.service.ProfilePhotoService;
+import app.hybrx.service.UserService;
 import app.hybrx.util.RateLimiter;
 
 /**
@@ -50,7 +66,8 @@ class ThePasswordCannotBeGuessedTest {
         RedirectAttributesModelMap last = null;
         for (int attempt = 1; attempt <= 6; attempt++) {
             last = new RedirectAttributesModelMap();
-            controller.deleteAccount("sbagliata" + attempt, new MockHttpServletRequest(), last);
+            controller.deleteAccount("sbagliata" + attempt, new MockHttpServletRequest(),
+                    new org.springframework.mock.web.MockHttpServletResponse(), last);
         }
 
         verify(gdpr, times(5)).deleteAccount(eq(athlete), anyString());
@@ -58,28 +75,97 @@ class ThePasswordCannotBeGuessedTest {
     }
 
     /**
-     * Gli altri due, dove la prova a runtime chiederebbe di costruire mezza pagina del profilo: che
-     * il metodo chieda il permesso prima della verifica è un fatto del sorgente, e si legge nel
-     * corpo di ciascun metodo, non nel file intero.
+     * Gli altri due, sul controller vero: che il metodo chieda il permesso, e che ne usi la risposta.
+     *
+     * <p>Qui c'era una lettura del sorgente, e il registro (S-128) l'ha vista restare verde con la
+     * risposta ignorata: la chiamata c'era, prima della verifica, e il suo risultato non decideva
+     * niente. Si prova quello che conta, cioè che il sesto tentativo non arrivi a BCrypt.
      */
     @Test
-    @DisplayName("cambio password e azzeramento dei dati chiedono il permesso prima di verificare")
-    void theProfileAsksFirst() throws IOException {
-        String source = Files.readString(Path.of(
-                "src/main/java/app/hybrx/controller/ProfileController.java"));
-        String change = body(source, "public String changePassword(");
-        String reset = body(source, "public String resetData(");
+    @DisplayName("cambiare la password: il sesto tentativo del minuto non la verifica")
+    void theSixthPasswordChangeIsNotChecked() {
+        Profile page = new Profile();
+        when(page.users.changePassword(eq(page.athlete), anyString(), anyString())).thenReturn(false);
 
-        assertThat(change.indexOf("passwordAttempts.allow(")).isNotNegative()
-                .isLessThan(change.indexOf("userService.changePassword("));
-        assertThat(reset.indexOf("passwordAttempts.allow(")).isNotNegative()
-                .isLessThan(reset.indexOf("gdpr.resetRecordedData("));
+        ExtendedModelMap last = null;
+        for (int attempt = 1; attempt <= 6; attempt++) {
+            last = new ExtendedModelMap();
+            page.controller.changePassword(page.form("sbagliata" + attempt), page.bound(), last,
+                    new MockHttpServletRequest(), new RedirectAttributesModelMap());
+        }
+
+        verify(page.users, times(5)).changePassword(eq(page.athlete), anyString(), anyString());
+        assertThat(last.get("passwordErrorKey")).isEqualTo("password.tooManyAttempts");
     }
 
-    private static String body(String source, String signature) {
-        int start = source.indexOf(signature);
-        assertThat(start).as(signature).isNotNegative();
-        int end = source.indexOf("\n    }\n", start);
-        return source.substring(start, end);
+    @Test
+    @DisplayName("azzerare i dati: il sesto tentativo del minuto non verifica la password")
+    void theSixthResetIsNotChecked() {
+        Profile page = new Profile();
+        when(page.gdpr.resetRecordedData(eq(page.athlete), anyString())).thenReturn(false);
+
+        ExtendedModelMap last = null;
+        for (int attempt = 1; attempt <= 6; attempt++) {
+            last = new ExtendedModelMap();
+            page.controller.resetData("sbagliata" + attempt, last, new RedirectAttributesModelMap());
+        }
+
+        verify(page.gdpr, times(5)).resetRecordedData(eq(page.athlete), anyString());
+        assertThat(last.get("resetErrorKey")).isEqualTo("password.tooManyAttempts");
+    }
+
+    /**
+     * Scan S-024, sul controller: la prova delle sessioni chiamava il terminatore da sé, e togliere
+     * la chiamata da {@code changePassword} non la faceva diventare rossa.
+     */
+    @Test
+    @DisplayName("una password cambiata chiude le altre sessioni, una sbagliata no")
+    void aChangedPasswordEndsTheOtherSessions() {
+        Profile page = new Profile();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+
+        when(page.users.changePassword(eq(page.athlete), anyString(), anyString())).thenReturn(false);
+        page.controller.changePassword(page.form("sbagliata"), page.bound(), new ExtendedModelMap(),
+                request, new RedirectAttributesModelMap());
+        verify(page.terminator, never()).endOtherSessions(any());
+
+        when(page.users.changePassword(eq(page.athlete), anyString(), anyString())).thenReturn(true);
+        page.controller.changePassword(page.form("giusta"), page.bound(), new ExtendedModelMap(),
+                request, new RedirectAttributesModelMap());
+        verify(page.terminator).endOtherSessions(request);
+    }
+
+    /** Il controller del profilo con i collaboratori finti e il limitatore vero. */
+    private static final class Profile {
+        final UUID athlete = UUID.randomUUID();
+        final UserService users = mock(UserService.class);
+        final GdprService gdpr = mock(GdprService.class);
+        final SessionTerminator terminator = mock(SessionTerminator.class);
+        final ProfileController controller;
+
+        Profile() {
+            CurrentUserProvider current = mock(CurrentUserProvider.class);
+            when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
+            when(users.getProfile(athlete)).thenReturn(new AthleteProfile("Athlete", "a@b.c",
+                    LocalDate.of(1990, 5, 1), new BigDecimal("70"), new BigDecimal("180"), null,
+                    SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Sex.MALE, Lifestyle.ACTIVE,
+                    null, null, null, null, null, false));
+            controller = new ProfileController(users, current, new PasswordPolicy(),
+                    mock(LocaleResolver.class), mock(CurrentAthlete.class), mock(BodyComposition.class),
+                    mock(ProfilePhotoService.class), gdpr, mock(OnboardingService.class),
+                    new PasswordAttempts(new RateLimiter()), terminator);
+        }
+
+        ChangePasswordForm form(String current) {
+            ChangePasswordForm form = new ChangePasswordForm();
+            form.setCurrentPassword(current);
+            form.setNewPassword("Un-cavallo-verde-sul-tetto-2026");
+            form.setConfirmPassword("Un-cavallo-verde-sul-tetto-2026");
+            return form;
+        }
+
+        BeanPropertyBindingResult bound() {
+            return new BeanPropertyBindingResult(new ChangePasswordForm(), "passwordForm");
+        }
     }
 }

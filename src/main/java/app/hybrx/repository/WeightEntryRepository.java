@@ -28,7 +28,4 @@ public interface WeightEntryRepository extends JpaRepository<WeightEntry, Weight
 
     /** The latest reading whatever its date, for an athlete who has not weighed in for months. */
     Optional<WeightEntry> findFirstByKeyUserIdOrderByKeyWeighedOnDesc(UUID userId);
-
-    /** Everything, for the data export and the account deletion. */
-    List<WeightEntry> findByKeyUserIdOrderByKeyWeighedOnDesc(UUID userId);
 }

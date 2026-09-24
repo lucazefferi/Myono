@@ -30,10 +30,6 @@ public enum RecordMeasure {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    public boolean lowerIsBetter() {
-        return this == TIME;
-    }
-
     /**
      * Il numero come si legge: {@code 1:42:07}, {@code 110 kg}, {@code 1500 m}.
      *

@@ -3,6 +3,7 @@ package app.hybrx.service;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -26,6 +27,11 @@ import app.hybrx.dto.UploadedImage;
  *
  * <p>One decoder for both, because the dangerous part is the same: a small file can declare enormous
  * dimensions, and the pixel count is checked from the header before anything is allocated.
+ *
+ * <p>And one rule about what leaves: <b>decoded and written again here, or not at all</b>. Writing
+ * the JPEG again is what drops the EXIF block - the phone's GPS position, the device - and it is also
+ * what used to drop the orientation, so a portrait photo reached the model lying on its side (scan
+ * S-102): the orientation is read before the block goes, and applied to the pixels.
  */
 public final class ImageShrink {
 
@@ -53,25 +59,25 @@ public final class ImageShrink {
     }
 
     /**
-     * The photograph as it will be sent to the model: a JPEG no larger than {@link #MODEL_EDGE_PX}.
+     * The photograph as it will be sent to the model: a JPEG no larger than {@link #MODEL_EDGE_PX},
+     * upright, without its EXIF block - or null, when it cannot be decoded and written again.
      *
-     * <p>What the decoder cannot read goes as it came (HEIC and WebP have no reader in the JDK):
-     * it is still bounded by the per-image ceiling, and refusing it here would refuse a photo the
-     * provider reads fine. Re-encoding also drops the EXIF block, so the phone's GPS position does
-     * not travel to the provider with the picture.
+     * <p>Null and not the photo as it came, which is what it used to be: a WebP or a HEIC (no reader
+     * in the JDK) travelled to the provider byte for byte, GPS position included, and a HEIC the
+     * provider does not read at all - the call failed after spending the athlete's photo allowance
+     * (scan S-133). A header that lies about its size, or a broken file, is refused the same way.
      */
     public static UploadedImage forTheModel(UploadedImage photo) {
         try {
             byte[] smaller = toJpeg(photo.content(), MODEL_EDGE_PX, MODEL_JPEG_QUALITY);
-            return smaller == null ? photo : new UploadedImage("image/jpeg", smaller);
+            return smaller == null ? null : new UploadedImage("image/jpeg", smaller);
         } catch (IOException | RuntimeException e) {
-            // A header that lies or a broken file: the rules downstream decide, as before.
-            return photo;
+            return null;
         }
     }
 
     /**
-     * Decodes, scales to fit {@code maxEdge}, and writes a JPEG.
+     * Decodes, turns upright, scales to fit {@code maxEdge}, and writes a JPEG.
      *
      * @return the encoded bytes, or null when the input is not a decodable image
      */
@@ -80,8 +86,12 @@ public final class ImageShrink {
         if (source == null) {
             return null;
         }
-        int width = source.getWidth();
-        int height = source.getHeight();
+        // The size as the photo is seen, not as it is stored: a portrait from a phone is stored
+        // landscape with an orientation of 6 or 8, and those four of the eight swap the two sides.
+        int orientation = exifOrientation(upload);
+        boolean sidesSwap = orientation >= 5;
+        int width = sidesSwap ? source.getHeight() : source.getWidth();
+        int height = sidesSwap ? source.getWidth() : source.getHeight();
         double scale = Math.min(1.0, (double) maxEdge / Math.max(width, height));
         int targetWidth = Math.max(1, (int) Math.round(width * scale));
         int targetHeight = Math.max(1, (int) Math.round(height * scale));
@@ -97,7 +107,11 @@ public final class ImageShrink {
             canvas.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
             canvas.setColor(Color.WHITE);
             canvas.fillRect(0, 0, targetWidth, targetHeight);
-            canvas.drawImage(source, 0, 0, targetWidth, targetHeight, null);
+            // Upright first, then scaled, in one drawing: no second full-size copy of the pixels.
+            AffineTransform drawing = AffineTransform.getScaleInstance(
+                    (double) targetWidth / width, (double) targetHeight / height);
+            drawing.concatenate(upright(orientation, source.getWidth(), source.getHeight()));
+            canvas.drawImage(source, drawing, null);
         } finally {
             canvas.dispose();
         }
@@ -112,8 +126,9 @@ public final class ImageShrink {
      * whole trick.
      *
      * <p>And it reads only every n-th pixel when the image is more than twice the size wanted: a
-     * 48-megapixel photo for a 2048 edge is decoded at a quarter of the memory. Not further than
-     * twice, because the smooth scaling afterwards is what keeps the picture from looking jagged.
+     * 48-megapixel photo for a 2048 edge is decoded at a quarter of the pixels ({@link #subsampling}).
+     * Not further than twice, because the smooth scaling afterwards is what keeps the picture from
+     * looking jagged.
      */
     private static BufferedImage readBounded(byte[] upload, int maxEdge) throws IOException {
         try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(upload))) {
@@ -134,13 +149,135 @@ public final class ImageShrink {
                     throw new IOException("image declares " + pixels + " pixels");
                 }
                 ImageReadParam param = reader.getDefaultReadParam();
-                int step = Math.max(1, Math.max(width, height) / (2 * maxEdge));
+                int step = subsampling(width, height, maxEdge);
                 param.setSourceSubsampling(step, step, 0, 0);
                 return reader.read(0, param);
             } finally {
                 reader.dispose();
             }
         }
+    }
+
+    /**
+     * What turns stored pixels into the photo as it is seen, for each of the eight EXIF orientations:
+     * {@code (x, y)} of a {@code width} by {@code height} image, to where it is displayed.
+     */
+    static AffineTransform upright(int orientation, int width, int height) {
+        return switch (orientation) {
+            case 2 -> new AffineTransform(-1, 0, 0, 1, width, 0);         // mirrored left to right
+            case 3 -> new AffineTransform(-1, 0, 0, -1, width, height);   // upside down
+            case 4 -> new AffineTransform(1, 0, 0, -1, 0, height);        // mirrored top to bottom
+            case 5 -> new AffineTransform(0, 1, 1, 0, 0, 0);              // transposed
+            case 6 -> new AffineTransform(0, 1, -1, 0, height, 0);        // a quarter turn clockwise
+            case 7 -> new AffineTransform(0, -1, -1, 0, height, width);   // transposed the other way
+            case 8 -> new AffineTransform(0, -1, 1, 0, 0, width);         // a quarter turn anticlockwise
+            default -> new AffineTransform();
+        };
+    }
+
+    private static final byte[] EXIF_HEADER = {'E', 'x', 'i', 'f', 0, 0};
+    private static final int ORIENTATION_TAG = 0x0112;
+    private static final int TIFF_SHORT = 3;
+
+    /**
+     * The EXIF orientation of a JPEG, 1 to 8: 1 when there is none, when the file is not a JPEG, or
+     * when what it says cannot be read. Walks the segments before the image data and reads the first
+     * directory of the Exif block; every offset is checked against the segment, because the bytes
+     * are the upload's.
+     */
+    static int exifOrientation(byte[] jpeg) {
+        if (jpeg == null || jpeg.length < 4 || (jpeg[0] & 0xFF) != 0xFF || (jpeg[1] & 0xFF) != 0xD8) {
+            return 1;
+        }
+        int at = 2;
+        while (at + 4 <= jpeg.length && (jpeg[at] & 0xFF) == 0xFF) {
+            int marker = jpeg[at + 1] & 0xFF;
+            if (marker == 0xFF) {                 // a fill byte before the marker
+                at++;
+                continue;
+            }
+            if (marker == 0xDA || marker == 0xD9) {
+                return 1;                         // the image data, or the end: no Exif block before it
+            }
+            int length = unsigned16(jpeg, at + 2, false);
+            int end = Math.min(jpeg.length, at + 2 + length);
+            if (length < 2) {
+                return 1;
+            }
+            if (marker == 0xE1 && startsWith(jpeg, at + 4, end, EXIF_HEADER)) {
+                return orientationIn(jpeg, at + 4 + EXIF_HEADER.length, end);
+            }
+            at += 2 + length;
+        }
+        return 1;
+    }
+
+    private static int orientationIn(byte[] bytes, int tiff, int end) {
+        if (tiff + 8 > end) {
+            return 1;
+        }
+        boolean little;
+        if (bytes[tiff] == 'I' && bytes[tiff + 1] == 'I') {
+            little = true;
+        } else if (bytes[tiff] == 'M' && bytes[tiff + 1] == 'M') {
+            little = false;
+        } else {
+            return 1;
+        }
+        long directory = tiff + unsigned32(bytes, tiff + 4, little);
+        if (directory < tiff + 8 || directory + 2 > end) {
+            return 1;
+        }
+        int entries = unsigned16(bytes, (int) directory, little);
+        for (int i = 0; i < entries; i++) {
+            long entry = directory + 2 + 12L * i;
+            if (entry + 12 > end) {
+                return 1;
+            }
+            int at = (int) entry;
+            if (unsigned16(bytes, at, little) == ORIENTATION_TAG && unsigned16(bytes, at + 2, little) == TIFF_SHORT) {
+                int value = unsigned16(bytes, at + 8, little);
+                return value >= 1 && value <= 8 ? value : 1;
+            }
+        }
+        return 1;
+    }
+
+    private static boolean startsWith(byte[] bytes, int at, int end, byte[] prefix) {
+        if (at + prefix.length > end) {
+            return false;
+        }
+        for (int i = 0; i < prefix.length; i++) {
+            if (bytes[at + i] != prefix[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int unsigned16(byte[] bytes, int at, boolean little) {
+        int first = bytes[at] & 0xFF;
+        int second = bytes[at + 1] & 0xFF;
+        return little ? (second << 8) | first : (first << 8) | second;
+    }
+
+    private static long unsigned32(byte[] bytes, int at, boolean little) {
+        long high = unsigned16(bytes, little ? at + 2 : at, little);
+        long low = unsigned16(bytes, little ? at : at + 2, little);
+        return (high << 16) | low;
+    }
+
+    /**
+     * Every how many pixels the decoder reads, for an image of this size and the edge wanted: the
+     * image read stays between the edge wanted and twice it.
+     *
+     * <p>Rounded up. It was a plain integer division, which is 1 for every edge up to 8191 pixels:
+     * the 48-megapixel photo of a phone (8064) was decoded whole, 328 MB allocated to shrink it
+     * against a heap of 1536 (scan S-140). Rounded up it is read one pixel in two each way, 118 MB,
+     * as much as a 12-megapixel one - and never below the edge wanted, so nothing is lost.
+     */
+    static int subsampling(int width, int height, int maxEdge) {
+        return Math.max(1, Math.ceilDiv(Math.max(width, height), 2 * maxEdge));
     }
 
     /** Writes a JPEG at the quality given, rather than the writer's default of "as large as it likes". */

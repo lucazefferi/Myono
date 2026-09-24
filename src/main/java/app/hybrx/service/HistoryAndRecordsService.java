@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.TextLimits;
 
 import java.math.BigDecimal;
@@ -53,13 +54,6 @@ public class HistoryAndRecordsService {
      * pagina di una schermata che non apre.
      */
     public static final int A_PAGE = 10;
-
-    /**
-     * {@code athlete_records.note VARCHAR(500)}. Nessuna pagina oggi la scrive, quindi non e' in
-     * {@link TextLimits}; ma {@code POST /storico/record} accetta il parametro, e una colonna non si
-     * supera con una richiesta scritta a mano.
-     */
-    private static final int RECORD_NOTE_COLUMN = 500;
 
     private final ActivityQueryRepository activities;
     private final GymRecordRepository lifts;
@@ -128,7 +122,7 @@ public class HistoryAndRecordsService {
         for (RecordArea area : RecordArea.values()) {
             List<RecordRow> rows = switch (area) {
                 case RUN -> runRows(activities.records(userId, zone), byHand.get(area), zone);
-                case GYM -> gymRows(lifts.bestLifts(userId, zone), byHand.get(area), zone);
+                case GYM -> gymRows(lifts.bestLifts(userId, zone, TrainingPlanService.NEW_EXERCISE_NAME), byHand.get(area), zone);
                 default -> handRows(byHand.get(area), zone);
             };
             // Il nascondiglio vale solo su ciò che è CALCOLATO: una riga scritta a mano si toglie
@@ -170,19 +164,25 @@ public class HistoryAndRecordsService {
         Map<RecordArea, List<RecordRow>> everything = records(userId, zone);
         Map<RecordArea, List<RecordRow>> shown = new java.util.LinkedHashMap<>();
         Map<RecordArea, Integer> total = new java.util.LinkedHashMap<>();
+        int shownPage = Pages.within(page);
 
         for (var entry : everything.entrySet()) {
             List<RecordRow> rows = entry.getValue();
             total.put(entry.getKey(), rows.size());
-            int from = entry.getKey().id().equals(open) ? Math.max(0, page) * A_PAGE : 0;
+            int from = entry.getKey().id().equals(open) ? Pages.within(page) * A_PAGE : 0;
             // Una pagina oltre la fine non è un errore: è un indirizzo vecchio, o una riga
-            // cancellata mentre la si guardava. Si torna alla prima invece di mostrare il vuoto.
+            // cancellata mentre la si guardava. Si torna alla prima invece di mostrare il vuoto - e
+            // lo si dice al pager, che portava il numero chiesto: «pagina 10.000» sulle prime righe,
+            // senza «Successivi» (scan, giro 5).
             if (from >= rows.size()) {
                 from = 0;
+                if (entry.getKey().id().equals(open)) {
+                    shownPage = 0;
+                }
             }
             shown.put(entry.getKey(), rows.subList(from, Math.min(from + A_PAGE, rows.size())));
         }
-        return new RecordsOnScreen(shown, total, Math.max(0, page));
+        return new RecordsOnScreen(shown, total, shownPage);
     }
 
     /** Quello che la schermata dei record riceve: le righe da mostrare, quante sono, dove siamo. */
@@ -239,7 +239,7 @@ public class HistoryAndRecordsService {
                     handWins ? written.getMeasure().format(written.getValue())
                             : best.timeAsWritten(),
                     handWins ? writtenOn(written, zone) : best.when(),
-                    handWins ? "hand" : best.declared() ? "race" : "detected",
+                    handWins ? PersonalRecord.HAND : best.origin(),
                     written == null ? null : mineOf(written),
                     // L'ordine della corsa sono i METRI, non il tempo: le cinque distanze si
                     // leggono dalla piu' corta alla piu' lunga, e il tempo di una maratona e' il
@@ -278,7 +278,7 @@ public class HistoryAndRecordsService {
                     handWins ? RecordArea.GYM.measure().format(written.getValue())
                             : lift.loadAsWritten(),
                     handWins ? writtenOn(written, zone) : lift.when(),
-                    handWins ? "hand" : "detected",
+                    handWins ? PersonalRecord.HAND : PersonalRecord.DETECTED,
                     mine.get(key),
                     handWins ? written.getValue() : lift.weightKg()));
         }
@@ -307,7 +307,7 @@ public class HistoryAndRecordsService {
     private static RecordRow rowOf(AthleteRecord written, java.time.ZoneId zone) {
         return new RecordRow(null, written.getLabel(),
                 written.getMeasure().format(written.getValue()),
-                writtenOn(written, zone), "hand", mineOf(written), written.getValue());
+                writtenOn(written, zone), PersonalRecord.HAND, mineOf(written), written.getValue());
     }
 
     /**
@@ -321,11 +321,10 @@ public class HistoryAndRecordsService {
     }
 
     private static RecordMine mineOf(AthleteRecord written) {
-        return new RecordMine(written.getId(), written.getLabel(),
-                written.getMeasure().asTyped(written.getValue()),
+        return new RecordMine(written.getId(), written.getMeasure().asTyped(written.getValue()),
                 written.getMeasure() == app.hybrx.model.RecordMeasure.TIME
                         ? written.getValue().intValue() : null,
-                written.getAchievedOn(), written.getNote());
+                written.getAchievedOn());
     }
 
     /** La stessa chiave della query dei massimali: senza maiuscole e senza spazi ai bordi. */
@@ -344,8 +343,7 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public java.util.Optional<UUID> declare(UUID userId, String area, String label, String distance,
-            String value, String hours, String minutes, String seconds, LocalDate achievedOn,
-            String note) {
+            String value, String hours, String minutes, String seconds, LocalDate achievedOn) {
         RecordArea where = RecordArea.from(area);
         // Dove l'elenco e' chiuso vale il menu, e la casella di testo - che senza script e' ancora
         // li' - viene ignorata: due nomi per la stessa cosa sono due righe per la stessa cosa, ed e'
@@ -366,11 +364,10 @@ public class HistoryAndRecordsService {
         if (number == null) {
             return java.util.Optional.empty();
         }
-        // Tagliati come li taglia la pagina (TextLimits): senza, una richiesta scritta a mano
-        // arrivava a label VARCHAR(120) e note VARCHAR(500) e diventava un 500.
+        // Tagliato come lo taglia la pagina (TextLimits): senza, una richiesta scritta a mano
+        // arrivava a label VARCHAR(120) e diventava un 500.
         AthleteRecord record = new AthleteRecord(userId, where,
-                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, achievedOn,
-                TextLimits.clip(note, RECORD_NOTE_COLUMN));
+                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, achievedOn);
         declared.save(record);
         return java.util.Optional.of(record.getId());
     }
@@ -380,7 +377,7 @@ public class HistoryAndRecordsService {
      *
      * <p>Chiesto così: <i>«pennina per modificarlo, se faccio un nuovo record devo poterlo
      * scrivere»</i>. Un record si batte, e ribatterlo non deve voler dire cancellare la riga e
-     * riscriverla da capo con la data e la nota.
+     * riscriverla da capo con la sua data.
      *
      * <p><b>Un campo illeggibile lascia stare quel campo</b>, non rifiuta il modulo: è la stessa
      * regola del modulo che lo crea e di quello del risultato di una gara. Correggere la data e
@@ -394,7 +391,7 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public boolean rewrite(UUID userId, UUID recordId, String label, String distance, String value,
-            String hours, String minutes, String seconds, LocalDate achievedOn, String note) {
+            String hours, String minutes, String seconds, LocalDate achievedOn) {
         return declared.findByIdAndUserId(recordId, userId).map(record -> {
             String named = record.getArea().fixedLabels().isEmpty()
                     ? label
@@ -406,7 +403,7 @@ public class HistoryAndRecordsService {
                     ? BigDecimal.valueOf(fromParts)
                     : numberFor(record.getArea(), value);
             record.rewrite(named == null || named.isBlank() ? null : named.trim(), number,
-                    achievedOn, note == null || note.isBlank() ? null : note.trim());
+                    achievedOn);
             return true;
         }).orElse(false);
     }
@@ -450,8 +447,8 @@ public class HistoryAndRecordsService {
      */
     @Transactional(readOnly = true)
     public List<AthleteInjury> injuries(UUID userId, int page) {
-        return injuries.findByUserIdOrderByStartedOnDesc(userId,
-                PageRequest.of(Math.max(0, page), A_PAGE));
+        return injuries.findByUserIdOrderByStartedOnDescIdDesc(userId,
+                PageRequest.of(Pages.within(page), A_PAGE));
     }
 
     /** Quanti ne ha in tutto: è il numero che dice se c'è una pagina dopo. */

@@ -92,7 +92,7 @@ class HealthConsentAndCeilingTest {
                 "UTC", NOW, plan);
 
         verify(consents).record(USER, HealthConsentRepository.STEPS, NOW);
-        verify(repository).save(eq(USER), eq("HEALTHKIT"), eq("UTC"), eq(NOW), any(), any());
+        verify(repository).save(eq(USER), eq("HEALTHKIT"), eq("UTC"), eq(NOW), any());
     }
 
     @Test
@@ -141,7 +141,7 @@ class HealthConsentAndCeilingTest {
         when(load.calculate(any(), any(), any(), any())).thenReturn(42.0);
         when(activities.countFromSource(eq(USER), anyString())).thenReturn(alreadyStored);
         when(activities.existingSourceIds(eq(USER), anyString(), any())).thenReturn(Set.of());
-        when(activities.createKnownNewWithResult(eq(USER), any(), any(), any(), any()))
+        when(activities.createKnownNewWithResult(eq(USER), any(), any()))
                 .thenReturn(new ActivityService.WriteResult(
                         UUID.randomUUID(), ActivityService.WriteDisposition.CREATED));
         return new HealthWorkoutService(activities, load, users,
@@ -151,8 +151,8 @@ class HealthConsentAndCeilingTest {
     private static HealthWorkoutUpload upload() {
         return new HealthWorkoutUpload("ticket", true, "HEALTHKIT",
                 List.of(new HealthWorkoutUpload.Workout("apple-1", "Morning Run",
-                        "com.apple.health", NOW.minusSeconds(3600), NOW, "RUNNING", 3500,
-                        10_000d, 145, 171, 245, 510, 176d, 52d, 620, NOW)));
+                        NOW.minusSeconds(3600), NOW, "RUNNING", 3500,
+                        10_000d, 145, 171, 245, 510, 176d, 52d, 620)));
     }
 
     private static HealthWorkoutWindow window() {

@@ -8,6 +8,20 @@ target/
 .env.*
 !.env.example
 
+# Database dumps, keys and heap dumps: a production dump is every athlete's health data, and the
+# history of this repository is for ever (scan S-181). `/*.sql` and not `*.sql`, which would take
+# the migrations with it.
+*.dump
+*.sql.gz
+/*.sql
+/backups/
+*.hprof
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
 # Python bytecode from tools/
 __pycache__/
 

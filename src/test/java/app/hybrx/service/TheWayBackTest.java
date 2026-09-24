@@ -51,6 +51,16 @@ class TheWayBackTest {
         return new MacroCycleService(cycles, clock, enabled);
     }
 
+    /**
+     * The blocks the service wrote, in order. The page reads the dates from the block, not from the
+     * view that {@code open} returns, so the block is what these tests look at.
+     */
+    private java.util.List<MacroCycle> saved() {
+        var written = org.mockito.ArgumentCaptor.forClass(MacroCycle.class);
+        verify(cycles, org.mockito.Mockito.atLeastOnce()).save(written.capture());
+        return written.getAllValues();
+    }
+
     private void clockSaysToday() {
         when(clock.now(ATHLETE)).thenReturn(
                 new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
@@ -67,7 +77,7 @@ class TheWayBackTest {
                 .as("la striscia disegna i sette giorni e nessuna etichetta")
                 .isEmpty();
         assertThat(off.weekOn(ATHLETE, TODAY)).isEmpty();
-        assertThat(off.open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+        assertThat(off.open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 5, null, null, null, false)).isEmpty();
 
         verifyNoInteractions(cycles);
@@ -115,14 +125,14 @@ class TheWayBackTest {
                 .thenReturn(Optional.of(running));
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
 
-        var opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12), null,
+        var opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, false).orElseThrow();
 
         assertThat(running.getStatus())
                 .as("abbandonato, che e' uno storico, non una gara corsa")
                 .isEqualTo(CycleStatus.ABANDONED);
         assertThat(opened.goal()).isEqualTo(RaceGoal.HYROX);
-        assertThat(opened.startedOn())
+        assertThat(saved().get(0).getStartedOn())
                 .as("comincia oggi nel fuso dell'atleta, non il giorno del server")
                 .isEqualTo(TODAY);
         verify(cycles, never()).delete(any());
@@ -144,13 +154,15 @@ class TheWayBackTest {
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
         when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
-        var fromMonday = service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, true).orElseThrow();
-        var fromToday = service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, false).orElseThrow();
+        MacroCycle fromMonday = saved().get(0);
+        MacroCycle fromToday = saved().get(1);
 
-        assertThat(fromToday.startedOn()).isEqualTo(TODAY);
-        assertThat(fromMonday.startedOn())
+        assertThat(fromToday.getStartedOn()).isEqualTo(TODAY);
+        assertThat(fromMonday.getStartedOn())
                 .as("il lunedì dopo quello della settimana in corso")
                 .isEqualTo(TODAY.with(java.time.DayOfWeek.MONDAY).plusWeeks(1))
                 .isAfter(TODAY);
@@ -164,18 +176,19 @@ class TheWayBackTest {
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
         when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
-        var tight = service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusDays(3), null,
+        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusDays(3),
                 (short) 4, null, null, null, true).orElseThrow();
+        MacroCycle tight = saved().get(0);
 
-        assertThat(tight.startedOn()).isEqualTo(TODAY);
-        assertThat(tight.startedOn()).isBeforeOrEqualTo(tight.raceOn());
+        assertThat(tight.getStartedOn()).isEqualTo(TODAY);
+        assertThat(tight.getStartedOn()).isBeforeOrEqualTo(tight.getRaceOn());
     }
 
     @Test
     @DisplayName("una gara già passata non apre niente")
     void aRaceInThePastOpensNothing() {
         clockSaysToday();
-        assertThat(service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.minusDays(1), null,
+        assertThat(service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.minusDays(1),
                 (short) 5, null, null, null, false)).isEmpty();
         verify(cycles, never()).save(any());
     }

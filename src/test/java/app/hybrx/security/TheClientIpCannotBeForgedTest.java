@@ -106,15 +106,16 @@ class TheClientIpCannotBeForgedTest {
         assertThat(seen[0]).isEqualTo("10.0.0.5");
     }
 
+    /**
+     * Le proprietà lasciano i due filtri alla configurazione: un fatto del file. L'ordine in cui
+     * girano lo legge {@code TheForwardedHeaderFiltersRunInOrderTest} dai bean veri (S-128: qui era
+     * un confronto di posizioni nel testo, verde con l'ordine scambiato).
+     */
     @Test
-    @DisplayName("le proprieta' lasciano i due filtri alla configurazione, nell'ordine giusto")
+    @DisplayName("le proprieta' lasciano i due filtri alla configurazione")
     void theStrategyIsOursToOrder() throws Exception {
         assertThat(java.nio.file.Files.readString(
                 java.nio.file.Path.of("src/main/resources/application.properties")))
                 .contains("server.forward-headers-strategy=none");
-        String config = java.nio.file.Files.readString(
-                java.nio.file.Path.of("src/main/java/app/hybrx/config/SecurityConfig.java"));
-        assertThat(config.indexOf("new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter())"))
-                .isLessThan(config.indexOf("new org.springframework.web.filter.ForwardedHeaderFilter()"));
     }
 }

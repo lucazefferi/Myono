@@ -274,7 +274,10 @@ class TheDatesTheyMarkedTest {
 
         var withRace = free.withEvents(List.of(race));
         assertThat(withRace.hasEvent()).isTrue();
-        assertThat(withRace.eventTitles()).isEqualTo("10k Manesseno");
+        // Quello che la pagina legge: una riga sr-only per data, dal titolo (planned.html). Non un
+        // metodo che la pagina non chiama più (scan S-139).
+        assertThat(withRace.events()).extracting(AthleteEventView::title)
+                .containsExactly("10k Manesseno");
         assertThat(withRace.isFree())
                 .as("una domenica con una gara sopra non è riposo")
                 .isFalse();

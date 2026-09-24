@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
@@ -45,7 +47,13 @@ class AFitFileIsReadAndThrownAwayTest {
         }).when(executor).execute(any(Runnable.class));
         when(queue.claim(anyInt())).thenReturn(List.of(new ClaimedJob(job.getId(), token)));
         when(queue.find(job.getId())).thenReturn(Optional.of(job));
-        when(queue.transition(any(), any())).thenReturn(true);
+        // The queue applies the change to the job it hands back, as the real one does under its lock.
+        when(queue.transition(any(), any())).thenAnswer(call -> {
+            @SuppressWarnings("unchecked")
+            java.util.function.Consumer<ImportJob> change = call.getArgument(1);
+            change.accept(job);
+            return true;
+        });
         new ImportJobPoller(queue, importService, executor, mock(ImportMetrics.class), (short) 3)
                 .pollQueue();
     }
@@ -68,6 +76,43 @@ class AFitFileIsReadAndThrownAwayTest {
         runOnce();
 
         verify(importService).forgetTheFile(job);
+    }
+
+    /**
+     * Scan S-138: senza volume, un file in coda sul contenitore che un deploy ha sostituito non c'è
+     * su quello nuovo, e il lavoro finiva con «il file è danneggiato». Chi lo legge cerca il difetto
+     * nel suo orologio; il file andava solo ricaricato.
+     */
+    @Test
+    @DisplayName("un file sparito con un riavvio dice di ricaricarlo, non che è danneggiato")
+    void aFileLostInARestartIsNotCalledDamaged() {
+        when(importService.importJob(job)).thenThrow(new FitParsingException("Cannot read stored file",
+                new java.nio.file.NoSuchFileException("athlete/corsa.fit")));
+
+        runOnce();
+
+        assertThat(job.getErrorMessage()).isEqualTo(app.hybrx.model.ImportJob.LOST);
+    }
+
+    /** Il parser vero, su un file che non c'è: la causa che il poller guarda è quella che arriva. */
+    @Test
+    @DisplayName("il parser vero, su un file che non c'è, dà la causa che il poller riconosce")
+    void theRealParserSaysTheFileIsMissing(@org.junit.jupiter.api.io.TempDir java.nio.file.Path temp) {
+        FitParsingException missing = org.assertj.core.api.Assertions.catchThrowableOfType(
+                FitParsingException.class,
+                () -> new app.hybrx.service.fit.GarminFitParser(500_000).parse(temp.resolve("corsa.fit")));
+
+        assertThat(ImportJobPoller.whyItFailed(missing)).isEqualTo(app.hybrx.model.ImportJob.LOST);
+    }
+
+    @Test
+    @DisplayName("un file che si legge ma non si decodifica resta un file danneggiato")
+    void anUndecodableFileIsStillCalledDamaged() {
+        when(importService.importJob(job)).thenThrow(new FitParsingException("rotto"));
+
+        runOnce();
+
+        assertThat(job.getErrorMessage()).contains("damaged");
     }
 
     @Test

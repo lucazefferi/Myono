@@ -2,8 +2,6 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -130,7 +128,7 @@ class TodaysPlanIsNamedOnceTest {
                                 UUID.randomUUID(), "Esercizio " + i, null, List.of()))
                         .map(view -> (app.hybrx.dto.PlanExerciseView) view)
                         .toList(),
-                exercises, Instant.now());
+                exercises);
     }
 
     private static String render(Consumer<WebContext> model) {
@@ -171,8 +169,4 @@ class TodaysPlanIsNamedOnceTest {
         model.accept(context);
         return ((TemplateEngine) engine).process("fragments/plan-card", Set.of("planCard"), context);
     }
-
-    /** Unused, but it keeps the imports honest about what a plan needs. */
-    @SuppressWarnings("unused")
-    private static final BigDecimal UNUSED = BigDecimal.ZERO;
 }

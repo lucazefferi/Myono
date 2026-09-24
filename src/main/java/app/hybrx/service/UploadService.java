@@ -5,6 +5,7 @@ import app.hybrx.dto.UploadedFile;
 import app.hybrx.repository.ImportJobRepository;
 import app.hybrx.util.IdGenerator;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,16 @@ public class UploadService {
     private final FitFileValidator validator;
     private final FitFileStorage storage;
     private final IdGenerator idGenerator;
+
+    /**
+     * Files one athlete may queue in a rolling day.
+     *
+     * <p>The hourly limit of the upload page bounded the requests, not the disk: ten requests of
+     * twenty files an hour were enough to fill the database volume (scan S-088). With at most
+     * {@link FitImportService#MOST_SAMPLES_KEPT} readings kept per file, sixty files are some tens of
+     * megabytes on the worst day of the worst athlete - and a year of history imported in a week.
+     */
+    static final int FILES_PER_DAY = 60;
 
     public UploadService(
             ImportJobRepository jobs, FitFileValidator validator, FitFileStorage storage, IdGenerator idGenerator) {
@@ -75,12 +86,20 @@ public class UploadService {
         }
 
         String hash = storage.sha256(content);
-        // A failed attempt at the same file does not make this one a duplicate (S-005).
-        jobs.forgetFailed(userId, hash);
+        // A failed attempt at the same file, or one whose workout was deleted, does not make this
+        // one a duplicate (S-005, and round 3 C-3).
+        jobs.forgetWhatKeptNothing(userId, hash);
         if (jobs.existsByUserIdAndFileSha256(userId, hash)) {
             // Fast path only. Correctness still comes from the unique constraint in the atomic
             // insert below because another request can race after this check.
             return UploadResult.duplicate(originalName);
+        }
+        // After the duplicate, which costs nothing and says something truer; before the file is
+        // stored. Counted in the database, so it holds across restarts (scan S-088).
+        if (jobs.countByUserIdAndCreatedAtAfter(userId, Instant.now().minus(Duration.ofDays(1)))
+                >= FILES_PER_DAY) {
+            log.info("Upload from user {} refused: the daily limit of files is reached", userId);
+            return UploadResult.overTheDailyLimit(originalName);
         }
 
         UUID jobId = idGenerator.newId();
@@ -110,7 +129,7 @@ public class UploadService {
             return UploadResult.duplicate(originalName);
         }
 
-        return UploadResult.queued(originalName, jobId);
+        return UploadResult.queued(originalName);
     }
 
     /** Strips directory separators and control characters from the display-only filename. */

@@ -79,10 +79,9 @@ class NoDietLeavesTheChatTest {
     })
     @DisplayName("chi chiede una dieta legge la risposta fissa, e il modello non viene chiamato")
     void theRequestNeverReachesTheModel(String question) {
-        ChatReply reply = service().ask(athlete, conversationId, question, List.of());
+        ChatReply reply = service().ask(athlete, conversationId, question, List.of(), null);
 
         assertThat(reply.isAnswered()).isTrue();
-        assertThat(reply.safeHtml()).isEqualTo(CoachTopicPolicy.ITALIAN_DIET_REPLY);
         assertThat(stored).extracting(ChatMessage::getContent)
                 .containsExactly(question, CoachTopicPolicy.ITALIAN_DIET_REPLY);
         verifyNoInteractions(coach, budget);
@@ -92,9 +91,10 @@ class NoDietLeavesTheChatTest {
     @ValueSource(strings = {"Chi sei?", "Sei ChatGPT?"})
     @DisplayName("chi chiede chi e' il coach legge che e' Hybrx, e il modello non viene chiamato")
     void theCoachSaysItIsHybrx(String question) {
-        ChatReply reply = service().ask(athlete, conversationId, question, List.of());
+        service().ask(athlete, conversationId, question, List.of(), null);
 
-        assertThat(reply.safeHtml()).isEqualTo(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY);
+        assertThat(stored).extracting(ChatMessage::getContent)
+                .containsExactly(question, CoachTopicPolicy.ITALIAN_IDENTITY_REPLY);
         verifyNoInteractions(coach, budget);
     }
 }

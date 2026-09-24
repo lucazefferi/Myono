@@ -66,10 +66,11 @@ class LedgerRecordsSpendTest {
             String source = sourceOf(service);
             // Several names for the same act since the September 2026 audit (M-7): the lanes each
             // got a reservation that counts and records under one lock, and the note reading got
-            // its own lane with S-053. Whichever it is, it is the line that must come first.
+            // its own lane with S-053, the work nobody asked for with S-113. Whichever it is, it is
+            // the line that must come first.
             int reserved = List.of("budget.recordCall(", "budget.reserve(",
                             "budget.reservePhoto(", "budget.reserveAdvice(",
-                            "budget.reserveNoteRead(").stream()
+                            "budget.reserveNoteRead(", "budget.reserveService(").stream()
                     .mapToInt(name -> indexOrMax(source, name))
                     .min()
                     .orElse(Integer.MAX_VALUE);

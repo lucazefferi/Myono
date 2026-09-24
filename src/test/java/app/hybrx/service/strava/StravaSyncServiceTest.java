@@ -65,7 +65,7 @@ class StravaSyncServiceTest {
 
     private static StravaConnection connection() {
         return new StravaConnection(CONNECTION, USER, ATHLETE, "cipher", "cipher",
-                Instant.now().plusSeconds(3600), null, null, 0, null, "CONNECTED", null);
+                Instant.now().plusSeconds(3600), null, null, "CONNECTED", null);
     }
 
     /** A TransactionTemplate that simply runs the callback: no database in a unit test. */

@@ -19,13 +19,20 @@ public final class ItUsers {
     private ItUsers() {
     }
 
-    /** Un atleta abilitato e con il consenso dato, con un'email unica. */
+    /**
+     * Un atleta abilitato e con il consenso dato, con un'email unica.
+     *
+     * <p>Abilitato davvero, {@code ACTIVE}: il default della colonna è {@code PENDING}, e il javadoc
+     * lo diceva senza che fosse vero. Contava poco finché nessuna query guardava lo stato; da quando
+     * i lavori della notte girano solo sugli account attivi (scan, giro 3, S-171) un atleta
+     * {@code PENDING} è uno che la notte non vede.
+     */
     public static UUID insert(JdbcTemplate jdbc, String tag) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO users (id, email, password_hash, display_name, health_consent_at,
-                                   created_at)
-                VALUES (?, ?, 'x', 'Atleta', now(), now())
+                                   account_status, created_at)
+                VALUES (?, ?, 'x', 'Atleta', now(), 'ACTIVE', now())
                 """, id, tag + "-" + id + "@example.com");
         return id;
     }

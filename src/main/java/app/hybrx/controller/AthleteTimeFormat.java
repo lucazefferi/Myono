@@ -148,9 +148,4 @@ public final class AthleteTimeFormat {
                 .withZone(zone)
                 .format(moment);
     }
-
-    /** The zone being used, so a template or a test can say which one it was. */
-    public ZoneId zone() {
-        return zone;
-    }
 }

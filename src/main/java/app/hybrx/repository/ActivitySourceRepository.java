@@ -31,11 +31,31 @@ import org.springframework.stereotype.Repository;
 public class ActivitySourceRepository {
 
     private static final String SELECT_COLUMNS = """
-            activity_id, provider, external_id, original_app_id, provider_modified_at,
+            activity_id, provider, external_id,
             start_time, sport_type, title, duration_s, moving_time_s, distance_m,
             avg_hr, max_hr, avg_pace_s_km, avg_power_w, max_power_w, avg_cadence,
-            elevation_gain_m, calories, training_load, stored_file_path, data_quality, observed_at
+            elevation_gain_m, calories, training_load, data_quality, observed_at
             """;
+
+    /**
+     * The gym session behind activity {@code a}, as text, or null. For a query that calls
+     * {@code activities} "a".
+     *
+     * <p>The session's own observation, {@code IN_APP}, and not the row: when the watch's workout
+     * arrived first - the athlete stops the watch, opens Hybrx to press «Termina», and the page syncs
+     * Health Connect on the way in - the session is merged into the watch's row, which keeps its own
+     * source and id, and the session id lives only here. Four places read the row, and all four broke
+     * the same way: the history listed the workout twice, the story card could not find it, the home
+     * said «tonnage not recorded», and deleting it from the home left the session (scan round 3,
+     * C-1). The row is still read as a fallback, for an in-app row no observation was ever written
+     * for. Compared as text, never cast: {@code external_id} also holds Strava's "en-3".
+     */
+    public static final String SESSION_BEHIND_A = """
+            COALESCE((SELECT src.external_id FROM activity_sources src
+                       WHERE src.user_id = a.user_id AND src.activity_id = a.id
+                         AND src.provider = 'IN_APP'
+                       ORDER BY src.observed_at LIMIT 1),
+                     CASE WHEN a.source = 'IN_APP' THEN a.external_id END)""";
 
     private final JdbcTemplate jdbc;
 
@@ -53,6 +73,34 @@ public class ActivitySourceRepository {
             if (rs.next()) { /* Acquiring the lock is the result. */ }
             return null;
         }, key);
+    }
+
+    /** The gym session behind one activity, by {@link #SESSION_BEHIND_A}; empty when there is none. */
+    public Optional<UUID> sessionBehind(UUID userId, UUID activityId) {
+        return jdbc.query("SELECT " + SESSION_BEHIND_A
+                        + " AS session FROM activities a WHERE a.user_id = ? AND a.id = ?",
+                        (rs, row) -> rs.getString("session"), userId, activityId)
+                .stream()
+                // A workout with no session behind it is a row with a null in it, and findFirst()
+                // on a null throws: that was every import deleted from the home.
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .flatMap(ActivitySourceRepository::asSessionId);
+    }
+
+    /**
+     * A session id read back from text, or empty. A value that is not a UUID yields nothing rather
+     * than an exception: a malformed row must not take a page down.
+     */
+    public static Optional<UUID> asSessionId(String text) {
+        if (text == null) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(UUID.fromString(text));
+        } catch (IllegalArgumentException notAUuid) {
+            return Optional.empty();
+        }
     }
 
     /** Returns the canonical activity already owning an external provider record. */
@@ -119,24 +167,20 @@ public class ActivitySourceRepository {
      * and one provider id must never be reassigned by whichever transaction commits last.
      */
     public void record(UUID userId, UUID activityId, NewActivity source) {
-        record(userId, activityId, source, null, null, null);
+        record(userId, activityId, source, null);
     }
 
-    public void record(UUID userId, UUID activityId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
+    public void record(UUID userId, UUID activityId, NewActivity source, String title) {
         String provider = provider(source.source());
         int changed = jdbc.update("""
                 INSERT INTO activity_sources (
-                    id, user_id, activity_id, provider, external_id, original_app_id,
-                    provider_modified_at, start_time, sport_type, title, duration_s,
-                    moving_time_s, distance_m, avg_hr, max_hr, avg_pace_s_km,
+                    id, user_id, activity_id, provider, external_id, start_time, sport_type,
+                    title, duration_s, moving_time_s, distance_m, avg_hr, max_hr, avg_pace_s_km,
                     avg_power_w, max_power_w, avg_cadence, elevation_gain_m, calories,
-                    training_load, stored_file_path, data_quality, observed_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+                    training_load, data_quality, observed_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
                 ON CONFLICT (user_id, provider, external_id) WHERE external_id IS NOT NULL
                 DO UPDATE SET
-                    original_app_id = EXCLUDED.original_app_id,
-                    provider_modified_at = EXCLUDED.provider_modified_at,
                     start_time = EXCLUDED.start_time,
                     sport_type = EXCLUDED.sport_type,
                     title = COALESCE(EXCLUDED.title, activity_sources.title),
@@ -152,19 +196,18 @@ public class ActivitySourceRepository {
                     elevation_gain_m = EXCLUDED.elevation_gain_m,
                     calories = EXCLUDED.calories,
                     training_load = EXCLUDED.training_load,
-                    stored_file_path = EXCLUDED.stored_file_path,
                     data_quality = EXCLUDED.data_quality,
                     observed_at = now()
                 WHERE activity_sources.activity_id = EXCLUDED.activity_id
                 """,
                 UUID.randomUUID(), userId, activityId, provider, blankToNull(source.externalId()),
-                bounded(originalAppId, 200), timestamp(providerModifiedAt), timestamp(source.startTime()),
+                timestamp(source.startTime()),
                 source.sportType(),
                 bounded(title, 120), source.durationSeconds(), source.movingTimeSeconds(),
                 source.distanceMeters(), source.avgHeartRate(), source.maxHeartRate(),
                 source.avgPaceSecondsPerKm(), source.avgPowerWatts(), source.maxPowerWatts(),
                 source.avgCadence(), source.elevationGainMeters(), source.calories(),
-                source.trainingLoad(), source.storedFilePath(), quality(provider));
+                source.trainingLoad(), quality(provider));
         if (changed != 1) {
             throw new DataIntegrityViolationException(
                     "Provider record is already attached to another activity");
@@ -183,10 +226,9 @@ public class ActivitySourceRepository {
                 number(activity.getAvgPaceSecondsPerKm()), integer(activity.getAvgPowerWatts()),
                 integer(activity.getMaxPowerWatts()), integer(activity.getAvgCadence()),
                 number(activity.getElevationGainMeters()), activity.getCalories(),
-                number(activity.getTrainingLoad()), activity.getExternalId(), activity.getSource(),
-                activity.getFitFilePath());
+                number(activity.getTrainingLoad()), activity.getExternalId(), activity.getSource());
         try {
-            record(activity.getUserId(), activity.getId(), source, activity.getTitle(), null, null);
+            record(activity.getUserId(), activity.getId(), source, activity.getTitle());
         } catch (DataIntegrityViolationException concurrentInsert) {
             // V89 makes the invariant atomic. Another transaction may have inserted the primary
             // after our read; accept that winner, but never hide an unrelated integrity failure.
@@ -245,6 +287,29 @@ public class ActivitySourceRepository {
                 .stream().distinct().toList();
     }
 
+    /**
+     * Which of these workouts no provider sees any more: the ones to delete rather than rebuild.
+     *
+     * <p>One query for the lot, because the caller is the withdrawal of a whole source and a thousand
+     * workouts asked about one by one were a thousand round trips (scan, giro 4, S-196).
+     */
+    public List<UUID> unobserved(UUID userId, Collection<UUID> activityIds) {
+        if (activityIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(connection -> {
+            var statement = connection.prepareStatement("""
+                    SELECT a.id FROM activities a
+                     WHERE a.user_id = ? AND a.id = ANY(?)
+                       AND NOT EXISTS (SELECT 1 FROM activity_sources s
+                                        WHERE s.user_id = a.user_id AND s.activity_id = a.id)
+                    """);
+            statement.setObject(1, userId);
+            statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
+            return statement;
+        }, (rs, row) -> rs.getObject(1, UUID.class));
+    }
+
     private StoredSource map(ResultSet rs, int row) throws SQLException {
         NewActivity activity = new NewActivity(
                 rs.getTimestamp("start_time").toInstant(), rs.getString("sport_type"),
@@ -254,12 +319,9 @@ public class ActivitySourceRepository {
                 nullableInt(rs, "avg_power_w"), nullableInt(rs, "max_power_w"),
                 nullableInt(rs, "avg_cadence"), nullableDouble(rs, "elevation_gain_m"),
                 nullableInt(rs, "calories"), nullableDouble(rs, "training_load"),
-                rs.getString("external_id"), rs.getString("provider"),
-                rs.getString("stored_file_path"));
+                rs.getString("external_id"), rs.getString("provider"));
         return new StoredSource(
-                rs.getObject("activity_id", UUID.class), activity, rs.getString("title"),
-                rs.getString("original_app_id"), instant(rs, "provider_modified_at"),
-                rs.getInt("data_quality"), rs.getTimestamp("observed_at").toInstant());
+                activity, rs.getString("title"));
     }
 
     private static String provider(String raw) {
@@ -298,11 +360,6 @@ public class ActivitySourceRepository {
         return rs.wasNull() ? null : value;
     }
 
-    private static Instant instant(ResultSet rs, String column) throws SQLException {
-        Timestamp value = rs.getTimestamp(column);
-        return value == null ? null : value.toInstant();
-    }
-
     private static Timestamp timestamp(Instant value) {
         return value == null ? null : Timestamp.from(value);
     }
@@ -315,14 +372,12 @@ public class ActivitySourceRepository {
         return value == null ? null : value.intValue();
     }
 
-    /** Provider observation plus metadata that must not leak into the canonical activity API. */
+    /**
+     * One provider's observation of an activity, with the title it gave it. The query still selects
+     * the columns it orders by and the provider metadata beside them; nothing reads those back.
+     */
     public record StoredSource(
-            UUID activityId,
             NewActivity activity,
-            String title,
-            String originalAppId,
-            Instant providerModifiedAt,
-            int dataQuality,
-            Instant observedAt) {
+            String title) {
     }
 }

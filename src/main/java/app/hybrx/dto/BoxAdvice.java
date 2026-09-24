@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import app.hybrx.model.DashboardBox;
-import app.hybrx.service.CoachReplyRenderer;
 
 /**
  * The coach's advice on file for one dashboard box, and everything needed to decide whether it
@@ -20,6 +19,19 @@ import app.hybrx.service.CoachReplyRenderer;
  */
 public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean stale,
         int writesToday, String factsFingerprint) {
+
+    /**
+     * What is stored in place of advice the server withheld (scan S-105): the call was paid for, and
+     * keeping its facts is what stops the next visit asking - and paying - for the same facts again.
+     * A signal for the code, like {@link #CHANGE_MARKER}, never a word on the page:
+     * {@code DashboardCommentService.stored} leaves it out.
+     */
+    public static final String WITHHELD = "WITHHELD";
+
+    /** Whether this is the mark of withheld advice rather than advice; see {@link #WITHHELD}. */
+    public boolean isWithheld() {
+        return WITHHELD.equals(html);
+    }
 
     /**
      * Whether this needs rewriting, given what the box measures.

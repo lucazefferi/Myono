@@ -5,6 +5,7 @@ import app.hybrx.exception.FitParsingException;
 import app.hybrx.model.ImportJob;
 import app.hybrx.service.ImportJobQueue.ClaimedJob;
 
+import java.nio.file.NoSuchFileException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
@@ -98,8 +99,7 @@ public class ImportJobPoller {
                 }
             } catch (FitParsingException e) {
                 log.info("Job {} rejected: {}", claim.jobId(), e.getMessage());
-                if (queue.transition(claim, j -> j.markFailed(
-                        "The file is damaged or not a recognised activity file."))) {
+                if (queue.transition(claim, j -> j.markFailed(whyItFailed(e)))) {
                     metrics.recordJob(elapsedSince(startedAt), "FAILED");
                     importService.forgetTheFile(job);
                 }
@@ -112,6 +112,19 @@ public class ImportJobPoller {
         }
     }
 
+    /**
+     * What the athlete reads when a file is not imported.
+     *
+     * <p>A file that is not there is not a damaged file (scan S-138). There is no volume: a file
+     * queued on the container a deploy replaced does not exist on the new one, and "damaged" sent the
+     * athlete looking for a fault in their watch when the file only had to be uploaded again.
+     */
+    static String whyItFailed(FitParsingException e) {
+        return e.getCause() instanceof NoSuchFileException
+                ? ImportJob.LOST
+                : ImportJob.DAMAGED;
+    }
+
     private Duration elapsedSince(long startNanos) {
         return Duration.ofNanos(System.nanoTime() - startNanos);
     }
@@ -119,28 +132,30 @@ public class ImportJobPoller {
     private void handleTransientFailure(ClaimedJob claim, ImportJob job, RuntimeException e) {
         if (job.getAttempts() >= maxAttempts) {
             log.error("Job {} failed permanently after {} attempts", job.getId(), job.getAttempts(), e);
-            if (queue.transition(claim, j -> j.markFailed(
-                    "Import failed. Please try uploading the file again."))) {
+            if (queue.transition(claim, j -> j.markFailed(ImportJob.FAILED_KEY))) {
                 importService.forgetTheFile(job);
             }
         } else {
             log.warn("Job {} failed on attempt {}, will retry", job.getId(), job.getAttempts(), e);
-            queue.transition(claim, j -> j.markForRetry("Temporary problem, retrying."));
+            queue.transition(claim, j -> j.markForRetry(ImportJob.RETRYING));
         }
     }
 
     /**
-     * Recovers jobs abandoned by a crashed process.
+     * Closes as failed the jobs abandoned by a crashed process (see {@link ImportJobQueue#failAbandoned}).
      *
      * <p>Age alone is not proof of abandonment: a valid import may legitimately exceed ten minutes.
      * The watchdog therefore excludes ids that this JVM is still executing. After a process crash or
      * restart that set is empty and the durable RUNNING rows become recoverable.
      */
     @Scheduled(fixedDelayString = "${app.import.watchdog-interval-ms:120000}")
-    public void requeueStuckJobs() {
-        int recovered = queue.requeueStuck(STUCK_AFTER, maxAttempts, Set.copyOf(activeJobs));
-        if (recovered > 0) {
-            log.warn("Re-queued {} abandoned FIT job(s)", recovered);
+    public void failAbandonedJobs() {
+        List<ImportJob> closed = queue.failAbandoned(STUCK_AFTER, Set.copyOf(activeJobs));
+        // A job the watchdog closes has ended like any other, and its file goes the same way - after
+        // the commit, as on the poller's own final states. It used to stay (scan, giro 3, S-178).
+        closed.forEach(importService::forgetTheFile);
+        if (!closed.isEmpty()) {
+            log.warn("Closed {} abandoned FIT job(s) as failed", closed.size());
         }
     }
 }

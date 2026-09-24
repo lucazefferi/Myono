@@ -61,12 +61,13 @@ public class StoryFactsRepository {
      * workout is finished, so the card and the history cannot disagree. A session finished before
      * that estimate existed simply has none, and the card shows two figures instead of three.
      *
-     * <p>The session id is compared as <b>text</b>, against the column as it is stored, and never
-     * the other way round: {@code external_id} also holds Strava ids like "en-3", and casting the
-     * column to uuid would fail the whole query on the first athlete who has one.
+     * <p>The session is {@link ActivitySourceRepository#SESSION_BEHIND_A}, compared as <b>text</b>
+     * and never cast: {@code external_id} also holds Strava ids like "en-3", and casting it to uuid
+     * would fail the whole query on the first athlete who has one. It finds the session inside a
+     * watch's workout it was merged into, where the row itself says HEALTH_CONNECT (round 3, C-1).
      */
     private static final String ONE = """
-            SELECT (a.source = 'IN_APP') AS gym,
+            SELECT (%1$s) IS NOT NULL AS gym,
                    a.distance_m,
                    a.duration_s,
                    a.avg_pace_s_km,
@@ -75,24 +76,22 @@ public class StoryFactsRepository {
                    (SELECT count(*) FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id
-                     WHERE a.source = 'IN_APP'
-                       AND s.user_id = a.user_id
-                       AND s.id::text = a.external_id
+                     WHERE s.user_id = a.user_id
+                       AND s.id::text = %1$s
                        AND l.completed)::int AS sets_done,
                    (SELECT COALESCE(round(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg)), 0)
                       FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id
-                     WHERE a.source = 'IN_APP'
-                       AND s.user_id = a.user_id
-                       AND s.id::text = a.external_id
+                     WHERE s.user_id = a.user_id
+                       AND s.id::text = %1$s
                        AND l.completed
                        AND l.weight_kg IS NOT NULL
                        AND l.reps ~ '^[0-9]{1,4}(-[0-9]{1,4})?$')::int AS volume_kg
               FROM activities a
              WHERE a.user_id = ?
-               AND (a.id = ? OR (a.source = 'IN_APP' AND a.external_id = ?))
-            """;
+               AND (a.id = ? OR %1$s = ?)
+            """.formatted(ActivitySourceRepository.SESSION_BEHIND_A);
 
     private final JdbcTemplate jdbc;
 

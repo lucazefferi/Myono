@@ -94,10 +94,12 @@ public class AuthController {
 
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
 
-        // Rate limit per IP (spec §7.9) — checked before any database work so that a flood of
-        // signups cannot be used to probe the system or fill the table.
-        String ip = clientIpResolver.resolve(request);
-        if (!rateLimiter.tryConsume("register:ip:" + ip, registrationsPerHour, Duration.ofHours(1))) {
+        // Rate limit per network (spec §7.9) — checked before any database work so that a flood of
+        // signups cannot be used to probe the system or fill the table. Per network and not per
+        // address: an IPv6 subscriber has a whole /64, and counted per address every request was a
+        // fresh bucket (scan round 3, GDPR-2).
+        String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
+        if (!rateLimiter.tryConsume("register:net:" + network, registrationsPerHour, Duration.ofHours(1))) {
             model.addAttribute("errorKey", "registration.failed.rate-limited");
             return "auth/register";
         }

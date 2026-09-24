@@ -59,7 +59,8 @@ class APasswordChangeClosesTheOtherSessionsTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setSession(mine);
 
-        new SessionTerminator(registry).endOtherSessions(request);
+        new SessionTerminator(registry, org.mockito.Mockito.mock(app.hybrx.repository.UserAccountRepository.class))
+                .endOtherSessions(request);
 
         assertThat(registry.getSessionInformation("intruso").isExpired()).isTrue();
         assertThat(registry.getSessionInformation("mia").isExpired()).isFalse();

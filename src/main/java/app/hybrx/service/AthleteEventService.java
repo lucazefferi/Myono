@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.TextLimits;
 
 import java.time.LocalDate;
@@ -241,9 +242,10 @@ public class AthleteEventService {
      * solo e poi resterebbe li' a mentire, che e' esattamente il difetto di partenza. Scritta con il
      * giorno, invecchia dicendo la verita'.
      *
-     * <p>Con il controllo dei doppioni ({@code rememberIfNew}, dietro {@code rememberAfterCommit}):
-     * chi segna la stessa gara due volte - o la toglie e la rimette - non si ritrova due note
-     * identiche.
+     * <p>Con il controllo dei doppioni, lo stesso di {@code rememberIfNew}, dietro
+     * {@code rememberAfterCommit}: chi segna la stessa gara due volte - o la toglie e la rimette -
+     * non si ritrova due note identiche. E con il tetto delle note da un modulo, che sta dietro la
+     * stessa porta: una data corretta in un ciclo si ferma lì (scan S-097).
      */
     private void remember(UUID userId, LocalDate when, EventKind kind, String title, String note) {
         String what = switch (kind) {
@@ -263,29 +265,6 @@ public class AthleteEventService {
     /** "17/09/2026", come la pagina scrive le date segnate. */
     private static final java.time.format.DateTimeFormatter DAY =
             java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-    /**
-     * Ne corregge una che esiste gia'.
-     *
-     * <p><b>Chiesto cosi':</b> <i>"gli eventi pianificati devono essere modificabili e/o
-     * eliminabili"</i>. Si poteva solo togliere e riscrivere, che per una data sbagliata di un giorno
-     * e' battere di nuovo tutto.
-     *
-     * <p><b>La correzione riscrive anche la nota</b>, e non e' un dettaglio: la nota porta la data
-     * dentro - e' quello che le permette di invecchiare dicendo la verita' - quindi una data corretta
-     * e una nota vecchia sarebbero due risposte diverse alla stessa domanda, con il coach che legge
-     * la piu' sbagliata delle due. {@code rememberIfNew} non scrive due volte la stessa frase, quindi
-     * correggere solo il titolo lascia la nota dov'e'.
-     *
-     * <p>La nota vecchia resta, come quando si cancella un evento: diceva cosa l'atleta aveva deciso
-     * quel giorno, ed e' un fatto. Se la correzione era una svista, l'elenco delle note ha il suo
-     * "dimentica".
-     */
-    @Transactional
-    public boolean change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
-            String title, String note, SportType sport) {
-        return change(userId, eventId, when, kind, title, note, sport, null, null);
-    }
 
     /** La stessa, con l'ora e la durata. */
     @Transactional
@@ -359,9 +338,9 @@ public class AthleteEventService {
     @Transactional(readOnly = true)
     public List<AthleteEventView> pastRaces(UUID userId, int page, int size) {
         LocalDate today = clock.today(userId);
-        return events.findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDesc(
+        return events.findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDescIdDesc(
                         userId, today, EventKind.thoseWithAResult(),
-                        org.springframework.data.domain.PageRequest.of(Math.max(0, page), size))
+                        org.springframework.data.domain.PageRequest.of(Pages.within(page), size))
                 .stream()
                 .map(event -> AthleteEventView.of(event, today))
                 .toList();

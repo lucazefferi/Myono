@@ -58,7 +58,7 @@
             teniamo e cosa puoi chiederci in qualsiasi momento. È scritta per essere letta, non per essere
             spuntata.
         </p>
-        <p class="lp-legal__updated">Ultimo aggiornamento: 23 settembre 2026 · versione 1.7</p>
+        <p class="lp-legal__updated">Ultimo aggiornamento: 24 settembre 2026 · versione 1.8</p>
 
         <section>
             <h2>1. Chi tratta i tuoi dati</h2>
@@ -133,12 +133,18 @@
                 ultime sette notti e fino a 500 riepiloghi allenamento già conclusi degli ultimi
                 30 giorni: disciplina, inizio e fine, durata attiva, distanza,
                 frequenza cardiaca, potenza, cadenza, dislivello e calorie quando il telefono li fornisce,
-                oltre all'app sorgente e agli identificatori del record. Questa funzione non importa
+                oltre agli identificatori del record. Non leggiamo quale app o quale orologio l'ha
+                registrato. Questa funzione non importa
                 percorsi o campioni grezzi dei sensori. Del sonno viene letto un solo numero per notte — quanto hai dormito — e non le
                 fasi né i campioni: la notte è quella che finisce al risveglio, e la finestra di
-                lettura va dalle 18:00 della sera prima alle 12:00. I passi e il sonno non entrano
-                nel coach AI o nella prontezza;
-                gli allenamenti importati sono attività e vengono usati come un'attività FIT o Strava.
+                lettura va dalle 18:00 della sera prima alle 12:00. I passi e il sonno entrano nel
+                coach AI, e quindi nel riassunto che il punto 5 manda al fornitore del modello: l'ultima
+                notte e l'ultimo giorno intero, con le medie della settimana. Non entrano nella
+                prontezza. Gli allenamenti importati sono attività e vengono usati come un'attività
+                FIT o Strava, coach AI compreso. Se hai acconsentito con la versione 1.7 di questa
+                informativa o una precedente, che dicevano che passi e sonno non entravano nel coach, il
+                consenso ti viene chiesto di nuovo alla lettura successiva, e fino alla tua risposta
+                passi e sonno restano fuori dal coach.
                 Nessuno dei due è usato per pubblicità. Dopo il consenso la lettura riparte da sola quando
                 apri l'applicazione, non più di una volta ogni quindici minuti, oltre che ogni volta che la
                 chiedi tu: avviene sempre con l'applicazione aperta e in primo piano, e non c'è nessuna
@@ -242,9 +248,21 @@
             <h2>5. L'intelligenza artificiale: cosa esce da qui</h2>
             <p>
                 Hybrx non ragiona da solo: per scrivere una risposta, un piano o una stima manda a un
-                fornitore di modelli linguistici il testo della tua domanda e un riassunto della tua
-                situazione — obiettivi, allenamenti recenti, peso, quello che hai dichiarato su infortuni
-                e alimentazione, e le foto di pasti o schede quando sei tu a inviarne una.
+                fornitore di modelli linguistici il testo della tua domanda con la conversazione in cui
+                la fai, un riassunto della tua situazione, e le foto di pasti o schede quando sei tu a
+                inviarne una.
+            </p>
+            <p>
+                Il riassunto contiene, quando li hai: età, sesso, peso e obiettivo di peso, altezza,
+                frequenza cardiaca massima, stile di vita, come ti definisci come atleta, indice di
+                massa corporea e massa grassa stimata; obiettivi e discipline; gli allenamenti recenti, le sedute in palestra e la
+                settimana programmata, con i titoli che hai scritto; quello che hai mangiato e i tuoi
+                obiettivi nutrizionali; le risposte del check-up — sonno, stanchezza, indolenzimento,
+                stress e motivazione; infortuni, limitazioni e quello che hai dichiarato
+                sull'alimentazione; le date che segni in calendario — gare, test, interventi, rientri — con
+                le note che ci scrivi;
+                le note che il coach tiene su di te; e, se hai acconsentito alla lettura dal telefono
+                del punto 3, i passi e il sonno dell'ultima settimana.
             </p>
             <p>
                 Il fornitore è <strong>OpenAI</strong>, che tratta questi dati come nostro responsabile e
@@ -272,8 +290,8 @@
                 l'applicazione, ognuno nominato responsabile del trattamento ai sensi dell'art. 28 GDPR:
             </p>
             <ul class="lp-legal__list">
-                <li><strong>Railway Corporation</strong>, che ospita l'applicazione, il database e i
-                    file caricati. I <strong>server si trovano nell'Unione europea</strong>: i tuoi
+                <li><strong>Railway Corporation</strong>, che ospita l'applicazione, il database e la
+                    foto del profilo. I <strong>server si trovano nell'Unione europea</strong>: i tuoi
                     dati, compresi quelli sanitari, sono conservati dentro lo Spazio economico europeo.
                     Railway è una società statunitense, quindi nella misura in cui il suo personale vi
                     acceda dagli Stati Uniti il trasferimento si fonda sulle clausole contrattuali
@@ -293,7 +311,7 @@
             <h2>7. Per quanto li teniamo</h2>
             <ul class="lp-legal__list">
                 <li><strong>Finché hai l'account.</strong> Account, allenamenti, peso, alimentazione,
-                    conversazioni, memoria del coach e file caricati restano finché il tuo account esiste:
+                    conversazioni, memoria del coach e foto del profilo restano finché il tuo account esiste:
                     sono la tua storia, ed è quella che rende un consiglio diverso da un consiglio
                     generico.</li>
                 <li><strong>Telemetria secondo per secondo: 13 mesi.</strong> Il dettaglio dei battiti e
@@ -302,8 +320,11 @@
                 <li><strong>"Mantieni l'accesso": 30 giorni.</strong> Il cookie che ti tiene collegato
                     scade dopo trenta giorni e viene invalidato quando esci.</li>
                 <li><strong>Alla cancellazione dell'account: subito.</strong> Account, attività,
-                    telemetria, memoria del coach, conversazioni, foto e file caricati vengono eliminati.
+                    telemetria, memoria del coach, conversazioni e foto del profilo vengono eliminati.
                     L'operazione è irreversibile e non c'è un cestino da cui recuperarli.</li>
+                <li><strong>Quello che è già stato mandato al fornitore del punto 5</strong> non si
+                    cancella da qui: lo tiene lui per il tempo previsto dal contratto con noi, e non lo
+                    usa per addestrare i propri modelli.</li>
             </ul>
         </section>
 
@@ -353,6 +374,12 @@
             <p>
                 Nessuno di questi richiede un banner di consenso, perché sono strettamente necessari a
                 fornirti il servizio che hai chiesto.
+            </p>
+            <p>
+                Oltre ai cookie, nella memoria locale del browser Hybrx tiene soltanto quali sezioni hai
+                lasciato aperte o chiuse e, per la durata della visita, il punto della pagina in cui eri:
+                niente dati dell'allenamento e niente che dica chi sei. Quando esci, Hybrx chiede al
+                browser di cancellarla.
             </p>
         </section>
 

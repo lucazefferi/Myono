@@ -131,8 +131,5 @@ class TheRaceComesFirstTest {
                 .contains("events.markOnce(currentUser.get().id(), raceOn, marked,")
                 .as("e il tipo e' quello scelto nel modulo, che senza scelta resta la gara")
                 .contains("kind.isBlank() ? EventKind.RACE : EventKind.from(kind)");
-        assertThat(controller)
-                .as("e il blocco nasce legato a quella riga, non a nessuna")
-                .contains("cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,");
     }
 }

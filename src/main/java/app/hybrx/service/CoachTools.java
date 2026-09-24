@@ -1,6 +1,5 @@
 package app.hybrx.service;
 
-import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -11,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,10 +22,10 @@ import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.AppSection;
-import app.hybrx.model.MemorySource;
 import app.hybrx.model.SportType;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
+import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
 
 /**
@@ -77,15 +75,6 @@ public class CoachTools {
     public static final String SECTIONS_KEY = "sections";
 
     /**
-     * Mutable, request-local set of memory ids returned by {@code searchTrainingMemory}.
-     *
-     * <p>A destructive memory call must prove that its id came from a search in the same model
-     * turn. Keeping the set in {@link ToolContext}, rather than on this singleton service, prevents
-     * one athlete's concurrent chat from authorising another athlete's deletion.
-     */
-    public static final String SEARCHED_MEMORY_IDS_KEY = "searchedMemoryIds";
-
-    /**
      * Most links offered under one reply.
      *
      * <p>Three is already generous. "Voglio perdere 4kg" has two right answers - the goals and the
@@ -113,33 +102,9 @@ public class CoachTools {
      */
     private static final int MAX_NOTE_CHARS = 300;
 
-    private static final Pattern AMBIGUOUS_RESOLUTION = Pattern.compile(
-            "\\b(?:non|not)\\b(?:\\s+[a-z0-9]+){0,5}\\s+"
-                    + "(?:risolto|risolta|guarito|guarita|passato|passata|sparito|sparita"
-                    + "|resolved|healed|gone|recovered)\\b"
-                    + "|\\b(?:ancora (?:dolore|fastidio|male)"
-                    + "|continua|persiste|rimane|quasi|migliorat[oa]?"
-                    + "|still (?:hurts|painful|sore)"
-                    + "|pain (?:continues|persists|remains)"
-                    + "|almost|improving)\\b"
-                    + "|\\b(?:ma|pero|but)\\b.*\\b(?:dolore|fastidio|male|hurts|pain|sore"
-                    + "|tornat[oa]|ritornat[oa]|returned|back|recurred)\\b"
-                    + "|\\b(?:ora|adesso|now)\\b.*\\b(?:dolore|fastidio|male|hurts|pain|sore"
-                    + "|tornat[oa]|ritornat[oa]|returned|back|recurred)\\b");
-
-    private static final Pattern EXPLICIT_RESOLUTION = Pattern.compile(
-            "\\b(?:risolto|risolta|guarito|guarita|passato|passata|sparito|sparita"
-                    + "|resolved|healed|gone|recovered|pain free)\\b"
-                    + "|\\bnon (?:mi )?(?:fa|da) piu (?:male|fastidio)\\b"
-                    + "|\\bnon ho piu (?:dolore|fastidio)\\b"
-                    + "|\\bno longer (?:hurts|painful)\\b"
-                    + "|\\bno (?:more )?pain\\b"
-                    + "|\\bdoesn t hurt anymore\\b");
-
     private final ActivityQueryService activities;
     private final DashboardService dashboard;
     private final MemoryService memory;
-    private final UserService users;
     private final WorkoutSessionRepository workoutSessions;
     private final AthleteClock clock;
 
@@ -147,14 +112,12 @@ public class CoachTools {
             ActivityQueryService activities,
             DashboardService dashboard,
             MemoryService memory,
-            UserService users,
             WorkoutSessionRepository workoutSessions,
             AthleteClock clock) {
         this.clock = clock;
         this.activities = activities;
         this.dashboard = dashboard;
         this.memory = memory;
-        this.users = users;
         this.workoutSessions = workoutSessions;
     }
 
@@ -175,12 +138,14 @@ public class CoachTools {
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         UUID userId = userIdFrom(context);
         LocalDate today = clock.today(userId);
+        java.time.ZoneId zone = clock.zoneOf(userId);
 
+        // The day in the athlete's zone at both ends: the date was right and the query read it at
+        // midnight UTC, so the run at half past midnight was still missing (scan, giro 3, S-165).
         List<ActivitySummary> todays = activities
-                .list(userId, new ActivityFilter(null, today, today), 0);
+                .newest(userId, new ActivityFilter(null, today, today, zone));
 
         log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
-        java.time.ZoneId zone = clock.zoneOf(userId);
         return Map.of("workouts",
                 todays.stream().map(row -> toToolShape(row, zone)).toList());
     }
@@ -196,7 +161,7 @@ public class CoachTools {
         UUID userId = userIdFrom(context);
         int safeLimit = clamp(limit, 1, MAX_RECENT);
 
-        List<ActivitySummary> recent = activities.list(userId, ActivityFilter.none(), 0)
+        List<ActivitySummary> recent = activities.newest(userId, ActivityFilter.none())
                 .stream().limit(safeLimit).toList();
 
         java.time.ZoneId zone = clock.zoneOf(userId);
@@ -223,7 +188,8 @@ public class CoachTools {
                 "current", current,
                 "previous", previous,
                 "deltaDistancePercent", percentChange(previous.get("distanceKm"), current.get("distanceKm")),
-                "deltaPacePercent", percentChange(previous.get("avgPaceSecPerKm"), current.get("avgPaceSecPerKm")));
+                "deltaRunningPacePercent",
+                percentChange(previous.get("runningPaceSecPerKm"), current.get("runningPaceSecPerKm")));
     }
 
     /**
@@ -266,11 +232,6 @@ public class CoachTools {
         java.time.ZoneId zone = clock.zoneOf(userId);
         LocalDate today = clock.today(userId);
 
-        Set<UUID> searchedIds = searchedMemoryIdsFrom(context);
-        if (searchedIds != null) {
-            found.stream().map(MemoryEntry::id).forEach(searchedIds::add);
-        }
-
         return Map.of("memories", found.stream()
                 .map(entry -> Map.of(
                         "id", entry.id().toString(),
@@ -290,53 +251,6 @@ public class CoachTools {
                 .toList());
     }
 
-    /**
-     * Rewrites a note that has changed rather than ended.
-     *
-     * <p>The note must be one of the caller's own, and the replacement text must be a verbatim
-     * excerpt from the athlete's current message. The second condition is deliberate: a model
-     * steered by a poisoned historical note can choose to call this tool, but it cannot manufacture
-     * the server-supplied current message needed to make the write happen.
-     */
-    public Map<String, Object> updateAthleteNote(
-            String noteId,
-            String note,
-            ToolContext context) {
-
-        UUID userId = userIdFrom(context);
-        if (!isCurrentUserEvidence(note, context)) {
-            return Map.of("updated", false, "reason", "not confirmed by the current athlete message");
-        }
-        UUID id;
-        try {
-            id = UUID.fromString(noteId.strip());
-        } catch (IllegalArgumentException notAnId) {
-            return Map.of("updated", false, "reason", "no such note");
-        }
-        String refusal = memory.editNote(userId, id, note.strip());
-        return refusal == null ? Map.of("updated", true)
-                : Map.of("updated", false, "reason", refusal);
-    }
-
-    public Map<String, Object> closeAthleteNote(
-            String noteId,
-            String because,
-            ToolContext context) {
-
-        UUID userId = userIdFrom(context);
-        if (!isCurrentUserEvidence(because, context)) {
-            return Map.of("closed", false, "reason", "not confirmed by the current athlete message");
-        }
-        UUID id;
-        try {
-            id = UUID.fromString(noteId.strip());
-        } catch (IllegalArgumentException notAnId) {
-            return Map.of("closed", false, "reason", "no such note");
-        }
-        boolean closed = memory.resolve(id, userId, because.strip());
-        return Map.of("closed", closed);
-    }
-
     public Map<String, Object> saveAthleteNote(
             String note,
             ToolContext context) {
@@ -350,7 +264,7 @@ public class CoachTools {
             return Map.of("stored", false, "reason", "not present in the current athlete message");
         }
 
-        boolean stored = memory.remember(userId, toStore, MemorySource.CHAT_NOTE);
+        boolean stored = memory.keepChatNote(userId, toStore);
         if (!stored) {
             log.warn("Athlete note not stored for user {}: the memory store refused it", userId);
         }
@@ -393,70 +307,6 @@ public class CoachTools {
                 .toList();
     }
 
-    /**
-     * Deletes one note only after current-message confirmation and a same-turn memory search.
-     *
-     * <p>Age never authorises deletion. A note id must have been returned by
-     * {@link #searchTrainingMemory(String, ToolContext)} in this exact request, the confirmation
-     * must be a literal excerpt of the athlete's current message, and that excerpt must be an
-     * unambiguous resolution statement. Any missing or ambiguous evidence fails closed.
-     */
-    public Map<String, Object> deleteUserNote(String noteId, String confirmation, ToolContext context) {
-        UUID userId = userIdFrom(context);
-        Object currentMessage = context == null
-                ? null
-                : context.getContext().get(USER_MESSAGE_KEY);
-        if (!isCurrentUserEvidence(confirmation, context)
-                || !explicitlyConfirmsResolution(confirmation)
-                || !(currentMessage instanceof String message)
-                || !explicitlyConfirmsResolution(message)) {
-            return Map.of(
-                    "deleted",
-                    false,
-                    "reason",
-                    "resolution not confirmed by current athlete message");
-        }
-
-        UUID id;
-        try {
-            id = UUID.fromString(noteId == null ? "" : noteId.strip());
-        } catch (IllegalArgumentException invalidId) {
-            return Map.of("deleted", false, "reason", "no such note");
-        }
-
-        Set<UUID> searchedIds = searchedMemoryIdsFrom(context);
-        if (searchedIds == null || !searchedIds.contains(id)) {
-            return Map.of(
-                    "deleted",
-                    false,
-                    "reason",
-                    "note was not returned by a current-turn memory search");
-        }
-
-        boolean deleted = memory.forget(id, userId);
-        return Map.of("deleted", deleted);
-    }
-
-    private static boolean explicitlyConfirmsResolution(String text) {
-        String value = normalizeResolutionEvidence(text);
-        return !value.isBlank()
-                && !AMBIGUOUS_RESOLUTION.matcher(value).find()
-                && EXPLICIT_RESOLUTION.matcher(value).find();
-    }
-
-    private static String normalizeResolutionEvidence(String value) {
-        if (value == null) {
-            return "";
-        }
-        String decomposed = Normalizer.normalize(value, Normalizer.Form.NFD);
-        return decomposed
-                .replaceAll("\\p{M}+", "")
-                .toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^a-z0-9]+", " ")
-                .strip()
-                .replaceAll("\\s+", " ");
-    }
-
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
@@ -470,7 +320,21 @@ public class CoachTools {
                 summary.weekPercent() == null ? "unknown" : summary.weekPercent(),
                 "measuredAgainst", summary.isAgainstPlan() ? "their planned sessions" : "their usual week",
                 "isSharpIncrease", summary.isLoadSpiking(),
-                "sessionsLast7Days", summary.recentActivities().size());
+                "sessionsLast7Days", sessionsInTheLastWeek(userId));
+    }
+
+    /**
+     * The workouts of the last seven days, counted by the database.
+     *
+     * <p>It was the length of the home's list - the five most recent workouts, of any date: an
+     * athlete idle for two months had «5 sessions in the last 7 days», and one with nine had five
+     * (scan round 3, C-4). The same query as {@link #comparePeriods}, over seven days.
+     */
+    private int sessionsInTheLastWeek(UUID userId) {
+        Instant now = Instant.now();
+        return activities.periodBySport(userId, now.minus(Duration.ofDays(7)), now).stream()
+                .mapToInt(ActivityQueryRepository.SportPeriod::sessions)
+                .sum();
     }
 
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
@@ -586,14 +450,6 @@ public class CoachTools {
         return collector instanceof List<?> list ? (List<String>) list : null;
     }
 
-    @SuppressWarnings("unchecked")
-    private Set<UUID> searchedMemoryIdsFrom(ToolContext context) {
-        Object ids = context == null
-                ? null
-                : context.getContext().get(SEARCHED_MEMORY_IDS_KEY);
-        return ids instanceof Set<?> set ? (Set<UUID>) set : null;
-    }
-
     /**
      * Verifies that a write-capable tool is grounded in what the athlete just said.
      *
@@ -642,34 +498,33 @@ public class CoachTools {
     }
 
     /**
-     * Totals for one time window, in the units the model should quote.
-     *
-     * <p>The window's ends are turned into dates in the athlete's zone, like every other date here:
-     * a period that starts "seven days ago" must start at their midnight, not at UTC's, or the two
-     * periods being compared are each shifted by a couple of hours against the days they name.
+     * One period, counted by the database: all its workouts, their distance, and one row per
+     * discipline. The pace compared is running's alone - a walk has a pace too, and averaged with the
+     * runs it made faster running read as a slower athlete (scan round 3, C-2).
      */
     private Map<String, Object> summarise(UUID userId, Instant from, Instant to) {
-        java.time.ZoneId zone = clock.zoneOf(userId);
-        List<ActivitySummary> rows = activities.list(
-                        userId,
-                        new ActivityFilter(null,
-                                from.atZone(zone).toLocalDate(),
-                                to.atZone(zone).toLocalDate()),
-                        0);
+        List<ActivityQueryRepository.SportPeriod> sports = activities.periodBySport(userId, from, to);
+        Double runningPace = sports.stream()
+                .filter(sport -> "RUNNING".equals(sport.sportType()))
+                .map(ActivityQueryRepository.SportPeriod::paceSecondsPerKm)
+                .filter(java.util.Objects::nonNull)
+                .findFirst().orElse(null);
 
-        double distanceKm = rows.stream()
-                .filter(row -> row.distanceMeters() != null)
-                .mapToDouble(ActivitySummary::distanceMeters).sum() / 1000.0;
-        var paces = rows.stream().filter(row -> row.paceSecondsPerKm() != null)
-                .mapToDouble(ActivitySummary::paceSecondsPerKm).average();
-        var heartRates = rows.stream().filter(row -> row.avgHeartRate() != null)
-                .mapToInt(ActivitySummary::avgHeartRate).average();
-
-        return Map.of(
-                "sessions", rows.size(),
-                "distanceKm", round(distanceKm),
-                "avgPaceSecPerKm", paces.isPresent() ? round(paces.getAsDouble()) : "unknown",
-                "avgHeartRateBpm", heartRates.isPresent() ? (int) Math.round(heartRates.getAsDouble()) : "unknown");
+        Map<String, Object> period = new java.util.LinkedHashMap<>();
+        period.put("sessions", sports.stream().mapToInt(ActivityQueryRepository.SportPeriod::sessions).sum());
+        period.put("distanceKm", round(sports.stream()
+                .mapToDouble(ActivityQueryRepository.SportPeriod::distanceMeters).sum() / 1000.0));
+        period.put("runningPaceSecPerKm", runningPace == null ? "unknown" : round(runningPace));
+        period.put("bySport", sports.stream().map(sport -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("sport", sport.sportType());
+            row.put("sessions", sport.sessions());
+            row.put("distanceKm", round(sport.distanceMeters() / 1000.0));
+            row.put("paceSecPerKm", sport.paceSecondsPerKm() == null ? "unknown" : round(sport.paceSecondsPerKm()));
+            row.put("avgHeartRateBpm", sport.avgHeartRate() == null ? "unknown" : sport.avgHeartRate());
+            return row;
+        }).toList());
+        return period;
     }
 
     /**

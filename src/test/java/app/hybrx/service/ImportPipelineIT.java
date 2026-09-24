@@ -220,7 +220,7 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 .pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
                     poller.pollQueue();
-                    assertThat(importJobs.hasActiveJobs(athleteId)).isFalse();
+                    assertThat(importJobs.recentFor(athleteId)).noneMatch(ImportJobView::active);
                 });
     }
 }

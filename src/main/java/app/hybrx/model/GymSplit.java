@@ -50,11 +50,6 @@ public enum GymSplit {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** Quanti giorni servono come minimo perché questa divisione sia sé stessa. */
-    public int leastDays() {
-        return leastDays;
-    }
-
     /** La riga da mettere nel prompt, o {@code null} quando sceglie il coach. */
     public String instruction() {
         return instruction;

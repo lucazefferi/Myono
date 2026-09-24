@@ -82,7 +82,7 @@ class TheWholeWeekIsOnTheAgendaTest {
     }
 
     private AgendaDay dayOf(LocalDate day) {
-        return service.week(ATHLETE).stream()
+        return service.week(ATHLETE, 0).stream()
                 .filter(column -> column.day().equals(day))
                 .findFirst()
                 .orElseThrow();
@@ -93,7 +93,7 @@ class TheWholeWeekIsOnTheAgendaTest {
     void theWeekIsWhole() {
         thereIs(List.of(), List.of());
 
-        List<AgendaDay> week = service.week(ATHLETE);
+        List<AgendaDay> week = service.week(ATHLETE, 0);
 
         assertThat(week).hasSize(7);
         assertThat(week.get(0).day()).isEqualTo(MONDAY);

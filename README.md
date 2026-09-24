@@ -79,7 +79,7 @@ Run verification with:
 mvn verify
 ```
 
-`mvn test` needs no Docker. `mvn verify` adds six integration classes that start the database image
+`mvn test` needs no Docker. `mvn verify` adds the integration classes (every `*IT`) that start the database image
 through Testcontainers, and **those skip themselves silently when no daemon is running** — which
 takes with them the only check that the migrations apply and that one athlete cannot read another's
 rows. A green `mvn verify` with Docker stopped is not the same green.

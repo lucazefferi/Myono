@@ -51,8 +51,11 @@ public class GymRecordRepository {
      *
      * <p>Il giorno è quello dell'atleta, non quello UTC (scan S-045): una seduta finita dopo
      * mezzanotte a Roma era un record del giorno prima.
+     *
+     * @param placeholder il nome con cui nasce un esercizio aggiunto, che non è un esercizio: tutti
+     *     quelli mai rinominati diventavano un record solo, un curl e uno squat insieme (giro 3, M-5)
      */
-    public List<GymRecord> bestLifts(UUID userId, java.time.ZoneId zone) {
+    public List<GymRecord> bestLifts(UUID userId, java.time.ZoneId zone, String placeholder) {
         return jdbc.query("""
                 WITH lifted AS (
                     SELECT lower(btrim(n.exercise_name)) AS key,
@@ -66,6 +69,7 @@ public class GymRecordRepository {
                        AND l.completed
                        AND l.weight_kg IS NOT NULL
                        AND l.weight_kg > 0
+                       AND lower(btrim(n.exercise_name)) <> lower(?)
                      -- on_day by its alias, not the expression again: written twice, the zone is two
                      -- parameters, PostgreSQL cannot know they are the same, and it refuses the
                      -- SELECT for a column not in the GROUP BY. Caught by ARecordIsOnTheAthletesDayIT.
@@ -84,6 +88,6 @@ public class GymRecordRepository {
                         rs.getString("shown"),
                         rs.getBigDecimal("weight_kg"),
                         rs.getObject("on_day", java.time.LocalDate.class)),
-                zone.getId(), userId);
+                zone.getId(), userId, placeholder);
     }
 }

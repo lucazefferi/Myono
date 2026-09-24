@@ -57,7 +57,7 @@ public class PhotoUploadLimit {
      * @return true when the upload may proceed; false when the athlete has to wait
      */
     public boolean allows(UUID userId) {
-        return limiter.tryConsume("photo:user:" + userId, perHour, Duration.ofHours(1));
+        return limiter.tryConsumeFor(userId, "photo", perHour, Duration.ofHours(1));
     }
 
     /**

@@ -25,6 +25,7 @@ import app.hybrx.model.Accent;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
 import app.hybrx.dto.ActivityFilter;
+import app.hybrx.dto.ImportJobView;
 import app.hybrx.dto.UploadedFile;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.model.TelemetryMetric;
@@ -69,7 +70,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 "running.fit", Files.readAllBytes(FIXTURES.resolve("running.fit")))));
         runPipeline(alice);
 
-        aliceActivity = activityQueries.list(alice, ActivityFilter.none(), 0).get(0).id();
+        aliceActivity = activityQueries.newest(alice, ActivityFilter.none()).get(0).id();
 
         // Preconditions, not ceremony. Every test below asks "does this refuse Bob?", and all of
         // them would pass for the wrong reason - or fail for one that has nothing to do with
@@ -82,8 +83,8 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("an athlete's list contains only their own activities")
     void listIsScopedToTheOwner() {
-        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0)).hasSize(1);
-        assertThat(activityQueries.list(bob, ActivityFilter.none(), 0)).isEmpty();
+        assertThat(activityQueries.newest(alice, ActivityFilter.none())).hasSize(1);
+        assertThat(activityQueries.newest(bob, ActivityFilter.none())).isEmpty();
     }
 
     @Test
@@ -125,7 +126,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 .isInstanceOf(NotFoundException.class);
 
         // And the workout is still there afterwards.
-        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0)).hasSize(1);
+        assertThat(activityQueries.newest(alice, ActivityFilter.none())).hasSize(1);
     }
 
     @Test
@@ -200,7 +201,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 .pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
                     poller.pollQueue();
-                    assertThat(importJobs.hasActiveJobs(userId)).isFalse();
+                    assertThat(importJobs.recentFor(userId)).noneMatch(ImportJobView::active);
                 });
     }
 }

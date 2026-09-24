@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.AccountResetRepository;
@@ -80,23 +81,31 @@ class DeletingTheAccountForgetsEverythingTest {
         PasswordEncoder encoder = mock(PasswordEncoder.class);
         when(encoder.matches(anyString(), any())).thenReturn(true);
         StravaSyncService strava = mock(StravaSyncService.class);
-        app.hybrx.config.HealthRateLimiter healthLimits =
-                mock(app.hybrx.config.HealthRateLimiter.class);
-        GdprService gdpr = new GdprService(users, mock(AccountResetRepository.class),
-                mock(DashboardService.class), mock(FitFileStorage.class), encoder, strava,
-                healthLimits);
+        AccountResetRepository erasure = mock(AccountResetRepository.class);
+        TelemetryQueryService charts = mock(TelemetryQueryService.class);
+        DashboardService dashboard = mock(DashboardService.class);
+        PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
+        GdprService gdpr = new GdprService(users, erasure, dashboard, charts,
+                mock(FitFileStorage.class), encoder, strava, transactions);
 
         assertThat(gdpr.deleteAccount(userId, "la-password")).isTrue();
 
-        var order = inOrder(strava, healthLimits, users);
+        var order = inOrder(strava, transactions, erasure, users, charts, dashboard);
+        // Fuori dalla transazione: e' una chiamata a Strava, e dentro teneva occupata una delle
+        // connessioni al database fino a ~26 s (scan, giro 3, S-178).
         order.verify(strava).disconnect(userId);
-        // I contatori del limite della salute: l'unica tabella con un user_id che nessuna cascata
-        // raggiunge, perche' non ha una chiave esterna - un vincolo li' si pagherebbe su una
-        // scrittura che sta nel percorso di ogni richiesta dal telefono. Il purge notturno le
-        // toglieva comunque entro il giorno; "sono stati cancellati tutti i tuoi dati" non puo'
-        // avere un asterisco.
-        order.verify(healthLimits).forget(userId);
+        order.verify(transactions).getTransaction(any());
+        // I contatori del limite della salute non si toccano qui: dalla V91 li porta via la
+        // cascata, e EveryTableGoesWithTheAccountTest lo legge dalle migrazioni.
+        // Un DELETE solo, a cascata su un anno di telemetria: oltre i trenta secondi di ogni
+        // connessione, e non deve fallire (scan S-135).
+        order.verify(erasure).allowALongErasure();
         order.verify(users).deleteAccount(userId);
+        order.verify(transactions).commit(any());
+        // Le memorie, dopo il commit: prima, una richiesta nello stesso istante le ripopolava da
+        // righe che stavano per sparire. I grafici (S-137) e, fino al 24/09 dimenticata, la home.
+        order.verify(charts).forget(userId);
+        order.verify(dashboard).invalidate(userId);
     }
 
     /**
@@ -120,7 +129,7 @@ class DeletingTheAccountForgetsEverythingTest {
         jobs.purgeStaleRememberedDevices();
 
         ArgumentCaptor<Instant> cutoff = ArgumentCaptor.forClass(Instant.class);
-        verify(devices).deleteUnusedBefore(cutoff.capture());
+        verify(devices).deleteUnusedBefore(cutoff.capture(), org.mockito.ArgumentMatchers.anyInt());
         assertThat(Duration.between(cutoff.getValue(), before))
                 .as("trenta giorni, gli stessi del cookie")
                 .isBetween(Duration.ofDays(30).minusSeconds(5), Duration.ofDays(30).plusSeconds(5));
@@ -136,7 +145,7 @@ class DeletingTheAccountForgetsEverythingTest {
 
         poller.purgeOldReceipts();
 
-        verify(queue).purgeSettledBefore(any());
-        verify(queue).purgeOrphanedPending();
+        verify(queue).purgeSettledBefore(any(), org.mockito.ArgumentMatchers.anyInt());
+        verify(queue).purgeOrphanedPending(org.mockito.ArgumentMatchers.anyInt());
     }
 }

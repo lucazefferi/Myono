@@ -26,15 +26,17 @@
         <!--
           Boot 3.5.16 is the final OSS release in the 3.5 line. Security fixes published after
           that release are pinned here until the planned Boot 4 migration. Keep these overrides
-          together and review them whenever the Spring Boot baseline changes.
+          together and review them whenever the Spring Boot baseline changes. Each one is also
+          named in <dependencyManagement> below, which is the only way Dependabot sees it (scan
+          S-094).
         -->
-        <jackson-bom.version>2.21.6</jackson-bom.version>
+        <jackson-bom.version>2.21.7</jackson-bom.version>
         <log4j2.version>2.25.5</log4j2.version>
         <!-- Not pinned until the audit of September 2026 (M-10): the parent BOM's 1.5.34 had two
              advisories, and nothing here was raising it. Same rule as the others. -->
         <logback.version>1.5.38</logback.version>
         <postgresql.version>42.7.13</postgresql.version>
-        <tomcat.version>10.1.59</tomcat.version>
+        <tomcat.version>10.1.60</tomcat.version>
     </properties>
 
     <dependencies>
@@ -224,6 +226,42 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!--
+              The security pins from <properties>, named once more (scan S-094). Only the parent's
+              BOM reads those properties, and Dependabot updates a version it can see a dependency
+              use - so a new Tomcat produced no pull request at all. The versions are the same
+              properties, so nothing resolves differently; DependabotSeesEveryPinTest
+              refuses a pin that is not here.
+            -->
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-bom</artifactId>
+                <version>${log4j2.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -262,6 +300,24 @@
                             <artifactId>spring-boot-devtools</artifactId>
                         </exclude>
                     </excludes>
+                </configuration>
+            </plugin>
+            <!--
+              A {@link} to something that is not there fails the build. Removing a method leaves
+              every javadoc that links to it describing code that no longer exists, and nothing
+              went red: the pruning of scan S-139 left "Only TrainingPlan#moveExercise writes it"
+              on a method whose only writer is reorderExercises, and three older links pointed at
+              classes the file never imported. Links only - reference/private - because the other
+              doclint groups are about style, and a rule about style that fails the build gets
+              switched off.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-Xdoclint:reference/private</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <!--

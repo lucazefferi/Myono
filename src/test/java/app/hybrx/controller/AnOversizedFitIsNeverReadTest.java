@@ -48,7 +48,7 @@ class AnOversizedFitIsNeverReadTest {
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(UUID.randomUUID(), "a@b.c", "A", Role.USER));
         RateLimiter limiter = mock(RateLimiter.class);
-        when(limiter.tryConsume(anyString(), anyLong(), any())).thenReturn(true);
+        when(limiter.tryConsumeFor(any(), anyString(), anyLong(), any())).thenReturn(true);
         ImportController controller = new ImportController(uploads, mock(ImportJobService.class),
                 mock(DashboardService.class), users, limiter, mock(CurrentAthlete.class),
                 mock(DailyEnergyService.class), mock(HealthStepsService.class),

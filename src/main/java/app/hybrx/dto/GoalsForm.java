@@ -3,7 +3,6 @@ package app.hybrx.dto;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.UserGoalRepository.SelectedGoal;
-import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +40,6 @@ public class GoalsForm {
      * <p>Every sport is present even when none is ticked, because a checkbox that is off still has
      * to render and indexed binding needs the same list out and back. Filtering happens on save.
      */
-    @Valid
     private List<DisciplineChoice> disciplines = new ArrayList<>();
 
     /** The same, with the athlete's disciplines ticked and their weekly targets filled in. */
@@ -136,8 +134,17 @@ public class GoalsForm {
         return goals.stream()
                 .filter(row -> row != null && row.getGoal() != null && row.isSelected())
                 .map(row -> new SelectedGoal(row.getGoal(), clean(row.getDetailText()),
-                        row.getObstacles(), row.getDistanceKm()))
+                        within(row.getObstacles(), 0), within(row.getDistanceKm(), 1)))
                 .toList();
+    }
+
+    /**
+     * The range of {@code user_goals} ({@code detail_count} 0-200, {@code detail_km} 1-200), and
+     * outside it "not said": the limit was only in the page, and a number past it reached the
+     * {@code CHECK} and came back a 500 (scan, giro 3, S-187).
+     */
+    private static Integer within(Integer value, int least) {
+        return value != null && value >= least && value <= 200 ? value : null;
     }
 
     /**
@@ -271,10 +278,6 @@ public class GoalsForm {
          */
         public String getIconName() {
             return goal == null ? null : goal.iconName();
-        }
-
-        public boolean isNeedsTargetWeight() {
-            return goal != null && goal.needsTargetWeight();
         }
 
         public AthleteGoal getGoal() {

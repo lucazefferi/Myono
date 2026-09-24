@@ -97,7 +97,7 @@ public class DailyCheckInController {
         var userId = currentUser.get().id();
         // Before the save, because the save is what may call the model: a limiter after it would
         // bound the redirect and not the bill. Per athlete, like the upload limiter it copies.
-        if (!rateLimiter.tryConsume("check-in:user:" + userId, checkInsPerHour, Duration.ofHours(1))) {
+        if (!rateLimiter.tryConsumeFor(userId, "check-in", checkInsPerHour, Duration.ofHours(1))) {
             redirect.addFlashAttribute("checkInForm", form);
             redirect.addFlashAttribute("checkInErrorKey", TOO_FAST_MESSAGE_KEY);
             return destination;

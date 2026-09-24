@@ -52,13 +52,34 @@ class ActivityServiceSourcesTest {
                 mock(app.hybrx.repository.WorkoutSessionRepository.class));
     }
 
+    /**
+     * A source's workouts go a thousand at a time: each id is a bind parameter, a statement takes at
+     * most 65,535, and Strava has no ceiling on a history (giro 6).
+     */
+    @Test
+    @DisplayName("a long history is removed in slices a statement can carry")
+    void aLongHistoryGoesInSlices() {
+        List<UUID> history = java.util.stream.Stream.generate(UUID::randomUUID).limit(2_500).toList();
+        when(sources.deleteProvider(USER, "STRAVA")).thenReturn(history);
+        when(sources.unobserved(USER, history)).thenReturn(history);
+
+        assertThat(service.deleteAllFromSource(USER, "STRAVA")).isEqualTo(2_500);
+
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<java.util.Collection<UUID>> slices =
+                org.mockito.ArgumentCaptor.forClass(java.util.Collection.class);
+        verify(activities, org.mockito.Mockito.atLeastOnce()).deleteOwned(any(), slices.capture());
+        assertThat(slices.getAllValues()).allSatisfy(slice -> assertThat(slice).hasSizeLessThanOrEqualTo(1_000));
+        assertThat(slices.getAllValues().stream().mapToInt(java.util.Collection::size).sum()).isEqualTo(2_500);
+    }
+
     @Test
     @DisplayName("a repeated provider id returns the same activity without another merge")
     void providerIdIsIdempotentAcrossCanonicalSources() {
         NewActivity input = workout("STRAVA", "991", 8_000.0);
         when(sources.findActivityId(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
 
-        var result = service.createWithResult(USER, input, null, null, null);
+        var result = service.createWithResult(USER, input, null);
         assertThat(result.activityId()).isEqualTo(ACTIVITY);
         assertThat(result.disposition()).isEqualTo(WriteDisposition.REPLAYED);
 
@@ -73,12 +94,12 @@ class ActivityServiceSourcesTest {
         NewActivity input = workout("HEALTHKIT", "apple-1", 5_000.0);
         when(sources.findActivityId(USER, "HEALTHKIT", "apple-1")).thenReturn(Optional.empty());
 
-        var result = service.createWithResult(USER, input, null, null, null);
+        var result = service.createWithResult(USER, input, null);
         assertThat(result.activityId()).isEqualTo(ACTIVITY);
         assertThat(result.disposition()).isEqualTo(WriteDisposition.CREATED);
 
         verify(activities).saveAndFlush(any(Activity.class));
-        verify(sources).record(USER, ACTIVITY, input, null, null, null);
+        verify(sources).record(USER, ACTIVITY, input, null);
     }
 
     @Test
@@ -86,8 +107,7 @@ class ActivityServiceSourcesTest {
     void removingOneProviderKeepsTheOthers() {
         Activity canonical = canonical("STRAVA", "991");
         NewActivity healthKit = workout("HEALTHKIT", "apple-1", 8_050.0);
-        StoredSource remaining = new StoredSource(ACTIVITY, healthKit, null,
-                "com.apple.health", null, 30, START.plusSeconds(60));
+        StoredSource remaining = new StoredSource(healthKit, null);
         when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
         when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
         when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(remaining));
@@ -176,6 +196,6 @@ class ActivityServiceSourcesTest {
     private static NewActivity workout(String provider, String externalId, double distance) {
         return new NewActivity(START, SportType.RUNNING.id(), 2_700, 2_650, distance,
                 145, 171, 331.3, 245, 510, 88, 52.0, 620, 76.0,
-                externalId, provider, null);
+                externalId, provider);
     }
 }

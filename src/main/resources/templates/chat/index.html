@@ -54,9 +54,6 @@
 
             <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
 
-            <!--/* "ask" arrives from a suggestion on the dashboard: typed in, never sent. Rendered
-                 with th:value, so it is escaped like any other request parameter, and the
-                 controller has already cut it to the length this field accepts. */-->
             <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
             <!--/*
               No longer `required`. A photograph with nothing written is a whole turn - "guarda qui" is
@@ -76,7 +73,7 @@
             */-->
             <textarea name="message" id="chat-input" rows="1"
                       th:maxlength="${T(app.hybrx.dto.TextLimits).CHAT_QUESTION}" autocomplete="off"
-                      th:text="${ask}" th:placeholder="#{chat.placeholder}"></textarea>
+                      th:placeholder="#{chat.placeholder}"></textarea>
 
             <!--
               The clip. A label styled as a button with the file input inside it, because a bare file

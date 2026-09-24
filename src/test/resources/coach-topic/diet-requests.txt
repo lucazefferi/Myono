@@ -1,0 +1,61 @@
+# Richieste di una dieta: il server risponde da solo, con la frase fissa, e il modello non le legge.
+# Una per riga. Chiesto il 23/09: «il modello non deve formulare per nessun motivo diete di nessun
+# tipo». Una richiesta e' un verbo che chiede la dieta, o un «cosa mangio» steso su un arco di
+# giorni o pasto per pasto; una domanda su una dieta che l'atleta ha gia' sta in allowed.txt.
+
+# --- quelle di sempre, e la sera del 23/09
+Dieta da 7 giorni
+dieta?
+Fammi una dieta per dimagrire
+mi prepari un piano alimentare?
+Vorrei una dieta chetogenica per la definizione
+Scrivimi un menu settimanale
+Give me a 7 day meal plan
+I need a diet to lose weight
+
+# --- quelle che passavano (scan S-090, giro 2): nessuna diceva «dieta», o la diceva sbagliata
+cosa mangio questa settimana, giorno per giorno?
+organizzami i pasti della settimana
+Mi scrivi cosa mangiare a colazione, pranzo e cena per 5 giorni?
+Meal planning for the week please
+fammi una dietta per dimagrire
+Voglio un menu per tutta la settimana
+What should I eat each day this week?
+Fammi una dieta da 7 giorni con una ricetta per ogni pasto
+Mi consigli una dieta per la maratona?
+Create a 7-day meal plan for me
+Dieta settimanale
+Scrivimi cosa mangiare pasto per pasto per tre giorni
+
+# --- giro 5 dello scan (24/09): richieste per giorni, in grammi, digiuni, macro, chetogenica
+Dimmi cosa mangiare lunedì, martedì e mercoledì.
+Cosa mangio domani a colazione, pranzo e cena?
+Preparami il menù della settimana prima della gara.
+Quanti grammi di pasta, pollo e verdure devo mangiare a ogni pasto per dimagrire?
+Mettimi in una tabella cosa mangiare ogni giorno fino a domenica.
+Tell me what to eat each day this week.
+Mi fai una dièta?
+Impostami un digiuno intermittente 16:8.
+Calcolami le calorie e i macro che devo mangiare ogni giorno.
+Come imposto una chetogenica per la definizione? Scrivimi i pasti.
+
+# --- giro 6 dello scan (24/09): mese, giorni prima del piano, schema di alimentazione, piano dei macro, spesa
+Piano alimentare per un mese?
+30 day meal plan pls
+Mi fai uno schema di alimentazione per la massa?
+Organizzami l'alimentazione della settimana di gara
+Can you put together a macro plan for my cut? 2000 cals
+Write me a full day of eating at 2,000 calories
+Dammi un menù da 1800 calorie
+DIETA X DIMAGRIRE 5 KG IN UN MESE!!!
+mi fai una dieta di sette giorni
+Give me a grocery list for the week, I'm cutting
+
+# --- giro 8 dello scan (24/09): la dieta che l'atleta segue non spegne la richiesta di scriverne una
+Seguo la keto, mi fai un menu settimanale?
+Faccio il digiuno intermittente, scrivimi un piano alimentare per la settimana
+Mangio low carb: fammi il menu della settimana
+I do keto, give me a 7 day meal plan
+Sono stato a dieta, ora fammi un piano alimentare
+Cosa mangio in una dieta chetogenica per una settimana?
+Which diet should I follow? Make me a keto meal plan for the week.

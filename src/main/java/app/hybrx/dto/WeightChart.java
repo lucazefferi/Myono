@@ -87,7 +87,7 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
      * @param lightsAt the class carrying this dot's share of the two seconds the line takes to run,
      *                 so it appears as the line arrives at it rather than before
      */
-    public record Dot(String cx, String cy, String day, String kg, String lightsAt) {}
+    public record Dot(String cx, String cy, String day, String lightsAt) {}
 
     /**
      * One horizontal rule and the number printed at its left end.
@@ -176,7 +176,7 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
             double x = xOf(i, days.size());
             double y = yOf(kilos.get(i).doubleValue(), bottom, top);
             dots.add(new Dot(coordinate(x), coordinate(y), DAY.format(days.get(i)),
-                    kilos.get(i).toPlainString(), lightsAt(i, days.size())));
+                    lightsAt(i, days.size())));
             punti.add(new SmoothPath.Point(x, y));
         }
         // La riga dell'obiettivo, verde, per tutta la larghezza - ma solo se l'obiettivo cade

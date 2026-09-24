@@ -69,6 +69,12 @@ public class MemoryService {
     private static final double DUPLICATE_DISTANCE = 0.12;
 
     /**
+     * How many neighbours inside {@link #DUPLICATE_DISTANCE} are looked at: enough to find one that
+     * lasts as long as the new note behind a few that do not (see {@code storeUnlessSaid}).
+     */
+    private static final int DUPLICATES_LOOKED_AT = 5;
+
+    /**
      * How many notes are read back at most, in {@link #listAll} and {@link #listOpen}. A ceiling on
      * the read, not on the table: the pruning is {@link #MAX_GENERATED_PER_USER}'s.
      */
@@ -218,22 +224,45 @@ public class MemoryService {
 
     /**
      * The same as {@link #rememberIfNew}, once the caller's transaction has committed and on another
-     * thread.
+     * thread, and under the ceiling on notes from a form.
      *
      * <p>For callers inside a transaction. Writing a note means calling the embedding provider, and
      * doing it in the caller's transaction held a pooled connection for the whole call and let a
      * failed insert abort the caller's own save (scan S-038). Nothing is written if the caller rolls
      * back, which is right: the note describes something that then did not happen.
+     *
+     * <p>Its callers are the forms whose words become a note with no completion in between - a date
+     * marked, a skipped session explained - which is why the ceiling is on this route and not on
+     * {@link #rememberIfNew}: see {@link #onNoteToRemember}.
      */
     public void rememberAfterCommit(UUID userId, String content, MemorySource source) {
         events.publishEvent(new NoteToRemember(userId, content, source));
     }
 
-    /** Where {@link #rememberAfterCommit} arrives: after the commit, or at once with no transaction. */
+    /**
+     * Where {@link #rememberAfterCommit} arrives: after the commit, or at once with no transaction.
+     *
+     * <p>Every note that comes this way was typed in a form - a date marked or corrected, the reason
+     * a session was skipped - and has no completion above it, so it passes the ceiling of
+     * {@link AiBudgetGuard#reserveFormNote} before its embedding is asked for (scan S-097, reopened
+     * in round 3). Past it the note is not written, and only the note: the date stays on the
+     * calendar and the skip on the week.
+     */
     @Async
     @TransactionalEventListener(fallbackExecution = true)
     public void onNoteToRemember(NoteToRemember note) {
-        rememberIfNew(note.userId(), note.content(), note.source());
+        UUID userId = note.userId();
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        String cleaned = note.content() == null ? "" : note.content().strip();
+        if (whyNot(userId, model, cleaned) != null) {
+            return;
+        }
+        if (budget.reserveFormNote(userId).refused()) {
+            log.info("Memory for user {} not stored: the notes from forms are at today's ceiling",
+                    userId);
+            return;
+        }
+        storeUnlessSaid(userId, model, cleaned, note.source());
     }
 
     /**
@@ -257,23 +286,33 @@ public class MemoryService {
      */
     public Remembered rememberIfNew(UUID userId, String content, MemorySource source) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
-        if (model == null) {
-            log.warn("Memory for user {} not stored: no embedding model is configured, so nothing"
-                    + " can be remembered at all", userId);
-            return Remembered.NO_EMBEDDING_MODEL;
-        }
         String cleaned = content == null ? "" : content.strip();
-        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
-            log.info("Memory for user {} not stored: {} to keep",
-                    userId, cleaned.isBlank() ? "there was nothing" : "it is too long");
-            return Remembered.UNUSABLE_TEXT;
+        Remembered unwritable = whyNot(userId, model, cleaned);
+        if (unwritable != null) {
+            return unwritable;
         }
+        // Recorded, never refused: every caller of this method has just paid for the completion
+        // that wrote the note. The notes with no completion above them come through
+        // onNoteToRemember, which has the ceiling.
         budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+        return storeUnlessSaid(userId, model, cleaned, source);
+    }
 
+    /** The embedding, the search for a note that already says it, and the row: the ledger is done. */
+    private Remembered storeUnlessSaid(UUID userId, EmbeddingModel model, String cleaned,
+            MemorySource source) {
         try {
             float[] embedding = model.embed(cleaned);
-            List<MemoryEntry> alreadySaid =
-                    memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1);
+            // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
+            // never pruned; an observation the application wrote goes past three hundred; and the
+            // sentence about the goals is replaced at the next «Analizza», so it never says anything
+            // for another note. Judged a duplicate of one that goes, a sentence was not written and
+            // went with it (giri 6, 7 e 8).
+            List<MemoryEntry> alreadySaid = memories
+                    .findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT).stream()
+                    .filter(near -> near.source() != MemorySource.PROFILE)
+                    .filter(near -> source.isGenerated() || near.source() == MemorySource.CHAT_NOTE)
+                    .toList();
             if (!alreadySaid.isEmpty()) {
                 log.info("Memory for user {} not stored: it repeats one written on {}",
                         userId, alreadySaid.get(0).createdAt());
@@ -286,6 +325,73 @@ public class MemoryService {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
             return Remembered.WRITE_FAILED;
         }
+    }
+
+    /**
+     * The sentence the athlete wrote about their goals, as a note: one, the latest.
+     *
+     * <p>It replaces the one before rather than joining it. Each «Analizza» with a different sentence
+     * used to add one more {@link MemorySource#PROFILE} note, outside every count; and through
+     * {@link #rememberIfNew} a sentence that a coach's observation already resembled was not kept at
+     * all, then lost when the observation was pruned (scan, giro 5). Goals written today supersede the
+     * ones written last month, so the old sentence goes.
+     *
+     * <p>Recorded, never refused, like {@link #rememberIfNew}: the completion that read the goals has
+     * just been paid, and this is its embedding. No transaction here: the embedding is a call to the
+     * provider, and the replacement is one transaction in the repository, after it (giro 6).
+     */
+    public Remembered rememberGoals(UUID userId, String content) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        String cleaned = content == null ? "" : content.strip();
+        Remembered unwritable = whyNot(userId, model, cleaned);
+        if (unwritable != null) {
+            return unwritable;
+        }
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+        try {
+            float[] embedding = model.embed(cleaned);
+            memories.replaceTheOne(idGenerator.newId(), userId, cleaned, embedding, MemorySource.PROFILE);
+            return Remembered.STORED;
+        } catch (RuntimeException e) {
+            log.warn("Could not store the goals note for user {}: {}", userId, e.toString());
+            return Remembered.WRITE_FAILED;
+        }
+    }
+
+    /**
+     * A note the chat's tool keeps because the athlete asked it to: theirs, so under the same ceiling
+     * as a note they type, and not kept twice.
+     *
+     * <p>It went through {@link #remember}, which has neither: the tool, called as the rounds of one
+     * turn allow, stored thirty notes, the same six sentences five times, past the two hundred the
+     * notes page stops at - and the newest sixty are what every prompt reads, so the athlete's real
+     * notes left the prompt (scan, giro 5). Already said is kept: nothing the athlete said is lost,
+     * because only another note of theirs counts as having said it (giri 6 e 7).
+     *
+     * @return true when the note is in the table, new or already there
+     */
+    public boolean keepChatNote(UUID userId, String content) {
+        if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
+            log.info("Chat note for user {} not stored: {} notes already", userId, MAX_ATHLETE_NOTES);
+            return false;
+        }
+        Remembered kept = rememberIfNew(userId, content, MemorySource.CHAT_NOTE);
+        return kept == Remembered.STORED || kept == Remembered.ALREADY_SAID;
+    }
+
+    /** Why this text can never become a note as it stands, said in the log; null when it can. */
+    private Remembered whyNot(UUID userId, EmbeddingModel model, String cleaned) {
+        if (model == null) {
+            log.warn("Memory for user {} not stored: no embedding model is configured, so nothing"
+                    + " can be remembered at all", userId);
+            return Remembered.NO_EMBEDDING_MODEL;
+        }
+        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
+            log.info("Memory for user {} not stored: {} to keep",
+                    userId, cleaned.isBlank() ? "there was nothing" : "it is too long");
+            return Remembered.UNUSABLE_TEXT;
+        }
+        return null;
     }
 
     /**
@@ -320,9 +426,6 @@ public class MemoryService {
         /** The embedding call or the insert threw. Retried the next time the caller runs. */
         WRITE_FAILED;
 
-        public boolean stored() {
-            return this == STORED;
-        }
     }
 
     /**
@@ -340,22 +443,6 @@ public class MemoryService {
      * @return null when it was stored, or a message key explaining why it was not
      */
     public String addNote(UUID userId, String content) {
-        return addNote(userId, content, MemorySource.CHAT_NOTE);
-    }
-
-    /**
-     * The same, said by something other than the athlete typing it into the notes page.
-     *
-     * <p>{@link MemorySource#PROFILE} is for a note the application derived from what they told it
-     * elsewhere - the sentence they wrote about their goals during the setup is the first of them. It
-     * matters beyond bookkeeping: the setup asks "is there anything else I should know" and decides
-     * whether to ask by looking for a note the athlete deliberately wrote, so a note it created on their
-     * behalf must not answer that question for them.
-     *
-     * <p>The ceiling still counts only {@code CHAT_NOTE}. Derived notes are few and are not the ones an
-     * athlete would be upset to lose.
-     */
-    public String addNote(UUID userId, String content, MemorySource source) {
         String cleaned = content == null ? "" : content.strip();
         if (cleaned.isBlank()) {
             return "memory.error.empty";
@@ -377,10 +464,14 @@ public class MemoryService {
             // note. Saying so is better than accepting it and losing it.
             return "memory.error.unavailable";
         }
-        budget.recordCall(userId, "note");
+        String unreserved = reserved(userId);
+        if (unreserved != null) {
+            return unreserved;
+        }
 
         try {
-            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
+            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned),
+                    MemorySource.CHAT_NOTE);
             return null;
         } catch (RuntimeException e) {
             log.warn("Could not store a note for user {}: {}", userId, e.toString());
@@ -417,7 +508,10 @@ public class MemoryService {
         if (model == null) {
             return "memory.error.unavailable";
         }
-        budget.recordCall(userId, "note");
+        String unreserved = reserved(userId);
+        if (unreserved != null) {
+            return unreserved;
+        }
 
         try {
             // A false return is an id that is not this athlete's, which is not an error worth
@@ -428,6 +522,23 @@ public class MemoryService {
             log.warn("Could not edit a note for user {}: {}", userId, e.toString());
             return "memory.error.unavailable";
         }
+    }
+
+    /**
+     * The note counted among the twenty-five, as one step under the athlete's lock - or why not.
+     *
+     * <p>It was a check and then a separate write of the row, outside the lock the other callers
+     * take (the rule of the audit's M-7): ten saves in parallel at 24 of 25 all passed, and the
+     * ledger had 34 rows (scan S-116). The check in {@link #refusalFor} stays, for the per-minute
+     * limit and the fast answer; this is the gate that decides.
+     */
+    private String reserved(UUID userId) {
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "note");
+        if (!reservation.refused()) {
+            return null;
+        }
+        return reservation.refusal() == AiBudgetGuard.Refusal.SYSTEM_BUSY
+                ? "memory.error.unavailable" : "memory.error.dailyLimit";
     }
 
     /**
@@ -481,52 +592,17 @@ public class MemoryService {
         return memories.findOpen(userId, MAX_MEMORIES_PER_USER);
     }
 
-    /**
-     * Marks a note as no longer true, with the athlete's own words for why.
-     *
-     * <p>The half of memory that was missing. A note could be born and could be deleted, and
-     * neither is what happens to a niggle: <i>"ha in nota che soffro i polpacci, dovrebbe chiedermi
-     * come va il dolore e in base alla risposta eliminare la nota precedente se e' passato"</i>. A
-     * complaint that has passed is not a mistake to erase, it is a fact with an end date - and the
-     * coach that keeps working around it in May is a coach reading March.
-     *
-     * <p>Closing keeps the row. The athlete sees it among their notes, marked and dated, and can
-     * reopen it the day the calves come back. What changes is only that the prompt stops carrying
-     * it as a live constraint.
-     *
-     * @param because what the athlete said that closed it, for the note's own record
-     * @return true when a note of theirs was actually closed
-     */
-    public boolean resolve(UUID memoryId, UUID userId, String because) {
-        boolean closed = memories.resolve(memoryId, userId, trimmed(because));
-        if (closed) {
-            log.info("Memory {} closed for user {}", memoryId, userId);
-        }
-        return closed;
-    }
-
     /** Puts a closed note back among the live ones. */
     public boolean reopen(UUID memoryId, UUID userId) {
         return memories.reopen(memoryId, userId);
     }
 
-    /** At most one line, and never null: the reason is stored beside the note, not analysed. */
-    private static String trimmed(String because) {
-        if (because == null || because.isBlank()) {
-            return null;
-        }
-        String oneLine = because.strip().replaceAll("\\s+", " ");
-        return oneLine.length() <= MAX_CONTENT_LENGTH ? oneLine
-                : oneLine.substring(0, MAX_CONTENT_LENGTH);
-    }
-
     /**
      * Forgets one memory at the athlete's request.
      *
-     * <p>The normal path is the athlete's own Notes page. The coach has one narrow equivalent for
-     * a stale injury note: the catalogue first requires a same-turn search and the athlete's
-     * explicit current-message confirmation that it is resolved. This service still performs the
-     * decisive tenant-scoped delete, so neither path can delete another athlete's row.
+     * <p>From the athlete's own Notes page, and from nowhere else: the coach's tool that deleted
+     * notes deleted three for one, and went (scan S-100). The delete is tenant-scoped, so an id that
+     * is not this athlete's deletes nothing.
      *
      * @return true when something was deleted; false covers both "no such memory" and "not yours"
      */

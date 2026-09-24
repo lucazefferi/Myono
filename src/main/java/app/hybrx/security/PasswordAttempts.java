@@ -30,6 +30,6 @@ public class PasswordAttempts {
 
     /** Whether this athlete may have their password checked now. Asked before the check, not after. */
     public boolean allow(UUID userId) {
-        return limiter.tryConsume("password-recheck:user:" + userId, PER_MINUTE, Duration.ofMinutes(1));
+        return limiter.tryConsumeFor(userId, "password-recheck", PER_MINUTE, Duration.ofMinutes(1));
     }
 }

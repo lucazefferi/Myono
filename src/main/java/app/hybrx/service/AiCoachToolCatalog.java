@@ -51,8 +51,9 @@ public class AiCoachToolCatalog {
         return tools.getRecentWorkouts(limit, context);
     }
 
-    @Tool(description = "Compare the last N days of training with the N days before that. "
-            + "Use for questions like 'am I improving?'. N must be between 7 and 90.")
+    @Tool(description = "Compare the last N days of training with the N days before that: every "
+            + "workout of each period, one row per discipline, and the running pace compared on its "
+            + "own. Use for questions like 'am I improving?'. N must be between 7 and 90.")
     public Map<String, Object> comparePeriods(
             @ToolParam(description = "Length of each period in days, 7 to 90") int days,
             ToolContext context) {
@@ -93,24 +94,6 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return tools.saveAthleteNote(note, context);
-    }
-
-    @Tool(
-            name = "delete_user_note",
-            description = "Delete one existing athlete note only after the athlete explicitly "
-                    + "confirms in the CURRENT message that the problem is resolved. The id must "
-                    + "come from searchTrainingMemory in this same turn. The server verifies the "
-                    + "search result, ownership and confirmation; never provide a user id. Age "
-                    + "alone never authorises deletion.")
-    public Map<String, Object> deleteUserNote(
-            @ToolParam(description = "The note id returned by searchTrainingMemory in this turn")
-            String noteId,
-            @ToolParam(description = "A verbatim excerpt from the CURRENT athlete message that "
-                    + "unambiguously confirms the problem is resolved")
-            String confirmation,
-            ToolContext context) {
-        requireAthlete(context);
-        return tools.deleteUserNote(noteId, confirmation, context);
     }
 
     @Tool(description = "Context for planning the coming week: how hard this week has been as a "
@@ -215,8 +198,8 @@ public class AiCoachToolCatalog {
             + "week) for MOVE and ADD; sport (RUNNING, WALKING or STRENGTH) for ADD; km only for a "
             + "distance sport on ADD, else null. This never changes their recurring weekly targets - "
             + "for those use proposeGoalChanges. After proposing, show the returned summary and ask "
-            + "the athlete to confirm; the change happens only when they confirm and you then call "
-            + "confirmPendingChange.")
+            + "the athlete to confirm; the change happens only when they confirm in their next "
+            + "message, and the application applies it - there is nothing for you to call.")
     public Map<String, Object> proposePlannedSessionChange(
             @ToolParam(description = "CANCEL, MOVE or ADD") String action,
             @ToolParam(description = "Session id from getPlannedTraining, for CANCEL and MOVE", required = false)
@@ -242,9 +225,9 @@ public class AiCoachToolCatalog {
             + "that is their rule, never puts two hard days in a row, shortens or drops the cheapest "
             + "sessions first and protects intervals and the long run. Do NOT compute a schedule "
             + "yourself and do not chain single moves instead. Show the returned summary and ask "
-            + "them to confirm; it is written only when they confirm and you call "
-            + "confirmPendingChange. If the status is not_possible, say which of their rules stops "
-            + "it and ask which they would rather bend.")
+            + "them to confirm; it is written only when they confirm in their next message, by the "
+            + "application. If the status is not_possible, say which of their rules stops it and ask "
+            + "which they would rather bend.")
     public Map<String, Object> proposeWeekRearrangement(
             @ToolParam(description = "Days of THIS week they cannot train, YYYY-MM-DD; empty if none",
                     required = false)
@@ -278,7 +261,8 @@ public class AiCoachToolCatalog {
             + "what THEY call it, in their own words. note is anything they added about it, or "
             + "null. Do not invent a date you were not told: if the day is unclear, ask them for it "
             + "instead of calling this. After proposing, show the returned summary and ask them to "
-            + "confirm; it is written only when they confirm and you then call confirmPendingChange.")
+            + "confirm; it is written only when they confirm in their next message, by the "
+            + "application.")
     public Map<String, Object> proposeAthleteEvent(
             @ToolParam(description = "The day, YYYY-MM-DD, today or later") String isoDate,
             @ToolParam(description = "RACE, TEST, RETURN, SURGERY or OTHER") String kind,
@@ -288,25 +272,6 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
-    }
-
-    @Tool(description = "Apply the single pending goal, gym-card, training-week, planned-session, "
-            + "week-rearrangement or calendar-event "
-            + "change in THIS "
-            + "conversation. Call only on a later turn where the athlete explicitly confirms the "
-            + "exact summary already shown. "
-            + "This tool accepts no action type, payload, id or athlete identity; the server loads "
-            + "the immutable proposal and rejects ambiguous confirmations.")
-    public Map<String, Object> confirmPendingChange(ToolContext context) {
-        requireAthlete(context);
-        return operations.confirmPendingChange(context);
-    }
-
-    @Tool(description = "Cancel the single pending change in THIS conversation. Call only when "
-            + "the athlete's current message explicitly refuses or cancels it.")
-    public Map<String, Object> cancelPendingChange(ToolContext context) {
-        requireAthlete(context);
-        return operations.cancelPendingChange(context);
     }
 
     @Tool(description = "Offer the athlete a shortcut to the screens where what they just said is "

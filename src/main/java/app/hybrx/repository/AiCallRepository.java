@@ -13,44 +13,26 @@ import org.springframework.transaction.annotation.Transactional;
 public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
     /**
-     * How many calls this athlete has made since a given moment, whichever feature made them.
-     *
-     * <p>Every billed call is in here, embeddings included, so this is the honest total spend and
-     * what the metrics should report.
-     */
-    long countByUserIdAndCreatedAtAfter(UUID userId, Instant since);
-
-    /**
-     * The same count, minus the calls that do not consume the athlete's daily allowance.
+     * How many calls this athlete has made since a given moment, minus the calls that do not
+     * consume the athlete's daily allowance.
      *
      * <p>This is {@link app.hybrx.service.AiBudgetGuard}'s daily cap (spec §9.9), counted from
      * stored data rather than an in-memory counter, so a restart does not hand anyone a fresh
      * allowance.
      *
-     * <p>Four named exclusions rather than a collection - embeddings, advice, photographs, note
-     * reading (S-053) - and that is a deliberate stopping point: JPQL has no portable "not like any
-     * of these", and the native alternative would be a query no test in this project can see, since
-     * they all mock this interface. A fifth lane is the moment to change the shape, not before.
-     *
-     * <p>The exclusion is a prefix, not a list, because it has to keep working when a feature is
-     * added: anything tagged {@code embed:*} is an embedding — a hundredth of the price of a
-     * completion and an integral part of one interaction, never an interaction of its own. Counting
-     * one against the cap would halve an athlete's useful allowance to control 0.2% of the bill.
-     * They are still written to the ledger, so nothing is invisible.
+     * <p><b>The athlete's questions are the rows that name no lane.</b> Every lane - embeddings,
+     * advice, photographs, note reading, service work - is a prefix ending in a colon, and
+     * {@code AiBudgetGuard.recordCall} refuses a colon anywhere else, so "no colon" is exactly "one
+     * of the twenty-five". It used to be four named exclusions, one parameter each, with the note
+     * that a fifth lane would be the moment to change the shape: the service lane was the fifth
+     * (scan S-113), and this is the shape. A new lane needs no new query, and a lane forgotten in a
+     * list can no longer end up among the questions.
      */
     @Query("""
             SELECT count(c) FROM AiCall c
-            WHERE c.userId = :userId AND c.createdAt > :since
-              AND c.feature NOT LIKE :excludedPrefix
-              AND c.feature NOT LIKE :alsoExcluded
-              AND c.feature NOT LIKE :excludedToo
-              AND c.feature NOT LIKE :excludedLast
+            WHERE c.userId = :userId AND c.createdAt > :since AND c.feature NOT LIKE '%:%'
             """)
-    long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since,
-            @Param("excludedPrefix") String excludedPrefix,
-            @Param("alsoExcluded") String alsoExcluded,
-            @Param("excludedToo") String excludedToo,
-            @Param("excludedLast") String excludedLast);
+    long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since);
 
     /**
      * Calls of one kind, for a budget of its own.
@@ -80,6 +62,16 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             """)
     long countCappedAcrossAllUsers(@Param("since") Instant since,
             @Param("excludedPrefix") String excludedPrefix);
+
+    /**
+     * Calls of one kind by everybody, for a share of the platform ceiling: the service lane may take
+     * at most a part of it, so the night can never spend the day (scan S-007).
+     */
+    @Query("""
+            SELECT count(c) FROM AiCall c
+            WHERE c.createdAt > :since AND c.feature LIKE :prefix
+            """)
+    long countWithPrefixAcrossAllUsers(@Param("since") Instant since, @Param("prefix") String prefix);
 
     /** Tokens spent by everybody since the instant, null-safe: a failed call cost none. */
     @Query("""

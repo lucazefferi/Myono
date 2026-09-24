@@ -353,8 +353,9 @@ class OnboardingTest {
     }
 
     private static app.hybrx.dto.MemoryEntry note(MemorySource source) {
+        Instant noted = Instant.now();
         return new app.hybrx.dto.MemoryEntry(UUID.randomUUID(), "Spalla destra", source,
-                Instant.now(), null, 0);
+                noted, noted, null);
     }
 
     @Test
@@ -480,7 +481,7 @@ class OnboardingTest {
 
         assertThat(controller)
                 .contains("users.updateProfile(user.id(), form)")
-                .contains("users.updateGoals(userId, form)")
+                .contains("users.updateGoals(userId, form, ")
                 .contains("photos.replace(userId, picture.contentType(), picture.content())")
                 .contains("proposals.propose(userId)");
         assertThat(controller)
@@ -612,11 +613,11 @@ class OnboardingTest {
      * page. Following it afterwards produced a bare card or a 405 — <i>"quando accedo all'app mostra
      * sempre un messaggio di errore nel caricamento della pagina e appare 'torna alla Dashboard'"</i>.
      *
-     * <p>Every sign-in goes to the dashboard now, or to the setup while it is still open, and the
-     * saved request is dropped rather than followed.
+     * <p>Every sign-in goes to the dashboard now, or to the setup while it is still open; and since
+     * round 4 of the scan nothing is saved to follow (S-192).
      */
     @Test
-    @DisplayName("the login redirect ignores the saved request and goes to the dashboard")
+    @DisplayName("the login redirect goes to the dashboard, never to a saved request")
     void everySignInLandsOnTheDashboard() throws IOException {
         String handler = Files.readString(
                 Path.of("src/main/java/app/hybrx/security/"

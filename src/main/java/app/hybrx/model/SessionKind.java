@@ -20,22 +20,22 @@ import java.util.Locale;
 public enum SessionKind {
 
     /** Il fondo facile. È la maggior parte del volume di chiunque, ed è quello che la gente taglia. */
-    EASY_RUN(true),
+    EASY_RUN,
 
     /** Il lungo. In maratona è il programma; tutto il resto lo protegge. */
-    LONG_RUN(true),
+    LONG_RUN,
 
     /** Ripetute: la seduta che si misura, con un bersaglio di passo e un recupero. */
-    QUALITY(true),
+    QUALITY,
 
     /** Corsa compromessa: frazioni di corsa alternate a stazioni. Hyrox e niente altro. */
-    COMPROMISED(true),
+    COMPROMISED,
 
     /** Sala pesi. */
-    STRENGTH(false),
+    STRENGTH,
 
     /** Circuito metabolico a tempo. */
-    METCON(false),
+    METCON,
 
     /**
      * La gara.
@@ -46,21 +46,10 @@ public enum SessionKind {
      * esiste. È anche l'unica seduta che non cade dove decide il generatore: cade il giorno che
      * l'atleta ha segnato.
      */
-    RACE(true),
+    RACE,
 
     /** Riposo, che è una seduta come le altre e va scritto come tale. */
-    REST(false);
-
-    private final boolean running;
-
-    SessionKind(boolean running) {
-        this.running = running;
-    }
-
-    /** Se contribuisce al chilometraggio settimanale. */
-    public boolean isRunning() {
-        return running;
-    }
+    REST;
 
     public boolean isRest() {
         return this == REST;

@@ -244,7 +244,14 @@ public class MealEstimateService {
         // it, and invisible in the ledger because the rows looked like questions. Security audit
         // of September 2026, M-4. EveryPhotoTakesThePhotoLaneTest keeps every builder of a Media
         // on this lane.
-        AiBudgetGuard.Refusal refusal = budget.photoAllowance(userId);
+        //
+        // And only with a photograph, which is the other half of the same rule: a meal typed in
+        // words is a question. It asked the photo lane always, so five meals written by hand used
+        // the five photographs of the day, the sixth was refused with "you can log the meal by
+        // writing it" - the very thing refused - and the chat took no photo until the next window
+        // (scan S-092). The same shape as ChatService: photos ? photo lane : the twenty-five.
+        boolean withPhotos = !media.isEmpty();
+        AiBudgetGuard.Refusal refusal = withPhotos ? budget.photoAllowance(userId) : budget.checkAllowance(userId);
         if (refusal != null) {
             return MealEstimate.unavailable(messageKeyFor(refusal));
         }
@@ -253,8 +260,9 @@ public class MealEstimateService {
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
-        AiBudgetGuard.Reservation reservation =
-                budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate");
+        AiBudgetGuard.Reservation reservation = withPhotos
+                ? budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate")
+                : budget.reserve(userId, "meal-estimate");
         if (reservation.refused()) {
             budget.releaseCallSlot();
             return MealEstimate.unavailable(messageKeyFor(reservation.refusal()));
@@ -292,10 +300,14 @@ public class MealEstimateService {
                     usage == null ? null : usage.getCompletionTokens());
 
             String answer = response.getResult().getOutput().getText();
-            if (!topicPolicy.passes(answer, "meal estimate")) {
+            MealEstimate estimate = parse(answer);
+            // Two fields, two checks. The description is the athlete's meal told back - a day logged
+            // in one go reads as a menu, and it is theirs - so it is checked as a transcript; the
+            // advice is the coach's own words and gets every rule (scan S-103, bench case F23).
+            if (!topicPolicy.transcriptPasses(estimate.description(), "meal estimate")
+                    || !topicPolicy.passes(estimate.advice(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
             }
-            MealEstimate estimate = parse(answer);
             if (!estimate.isEstimated()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
             }

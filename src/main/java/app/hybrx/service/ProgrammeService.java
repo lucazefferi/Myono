@@ -192,7 +192,7 @@ public class ProgrammeService {
 
     private static app.hybrx.dto.PlanInTheAgenda plan(MacroCycle cycle, java.util.Locale locale,
             long upcoming, long done) {
-        return new app.hybrx.dto.PlanInTheAgenda(cycle.getId(), cycle.getGoal(), cycle.getRaceOn(),
+        return new app.hybrx.dto.PlanInTheAgenda(cycle.getId(), cycle.getGoal(),
                 java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
                         .format(cycle.getRaceOn()),
                 cycle.getStatus() == app.hybrx.model.CycleStatus.ACTIVE, upcoming, done);
@@ -319,12 +319,9 @@ public class ProgrammeService {
     }
 
     static app.hybrx.dto.CycleView viewOf(MacroCycle cycle, java.util.Locale locale) {
-        ProgrammeSetup setup = setupOf(cycle);
-        return new app.hybrx.dto.CycleView(
-                cycle.getId(), cycle.getGoal(), cycle.getStartedOn(), cycle.getRaceOn(),
+        return new app.hybrx.dto.CycleView(cycle.getGoal(),
                 java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
-                        .format(cycle.getRaceOn()),
-                setup.daysPerWeek(), setup.volumeFactor(), setup.unavailable());
+                        .format(cycle.getRaceOn()));
     }
 
     /** Tutte le settimane del programma. Vuoto se non c'è un blocco aperto o se è spento. */
@@ -334,23 +331,6 @@ public class ProgrammeService {
                 .map(cycle -> ProgrammeWriter.write(cycle.getGoal(), cycles.blockFor(userId),
                         cycle.getRaceOn(), setupOf(cycle)))
                 .orElse(List.of());
-    }
-
-    /**
-     * Una settimana sola, per numero.
-     *
-     * <p><i>"Visionabili una ad una."</i> Il numero arriva da un parametro della pagina, quindi
-     * fuori intervallo non è un errore da segnalare: è una freccia premuta una volta di troppo, e la
-     * risposta giusta è la prima o l'ultima.
-     */
-    @Transactional(readOnly = true)
-    public Optional<WeekProgramme> week(UUID userId, int number) {
-        List<WeekProgramme> all = programme(userId);
-        if (all.isEmpty()) {
-            return Optional.empty();
-        }
-        int clamped = Math.max(1, Math.min(all.size(), number));
-        return Optional.of(all.get(clamped - 1));
     }
 
     /** La settimana in cui si è oggi, che è quella su cui la pagina si apre. */

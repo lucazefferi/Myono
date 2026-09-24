@@ -52,7 +52,7 @@ class OnlyTheCoachAsksTest {
         Instant longAgo = Instant.now().minus(200, ChronoUnit.DAYS);
         when(memory.listOpen(any())).thenReturn(List.of(new MemoryEntry(
                 UUID.randomUUID(), "Dolore alla scapola destra sotto carico",
-                MemorySource.SELF_REPORT, longAgo, longAgo, null, 0)));
+                MemorySource.SELF_REPORT, longAgo, longAgo, null)));
 
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(any(UUID.class))).thenReturn(LocalDate.of(2026, 9, 11));
@@ -73,7 +73,7 @@ class OnlyTheCoachAsksTest {
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)));
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy());
     }
 
     private String notesFor(DashboardBox box) {

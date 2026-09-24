@@ -58,6 +58,29 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * A refused anonymous request to a protected page creates no session (scan, giro 4, S-192).
+     *
+     * <p>The default request cache saved the refused request - every parameter of it - in a new
+     * session, to send the athlete back after signing in. Sessions live in memory for thirty minutes
+     * with no ceiling: a GET with nine hundred short parameters weighed over 100 KB of heap, and
+     * some twelve thousand anonymous requests filled the production heap and stopped the process. And
+     * nothing ever followed it: every sign-in goes to the dashboard. So nothing is saved.
+     *
+     * <p>The sign-in and registration pages still open a small session of a fixed size for their CSRF
+     * token - about 2.5 KB, measured in round 5 (S-202): that one is the form's, not the request's.
+     */
+    @Test
+    @DisplayName("a refused anonymous request creates no session")
+    void aRefusedRequestKeepsNothingOnTheServer() throws Exception {
+        var result = mockMvc.perform(get("/dashboard").param("a", "1").param("b", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        org.assertj.core.api.Assertions.assertThat(result.getRequest().getSession(false))
+                .as("no session for an anonymous visitor who was refused").isNull();
+    }
+
+    /**
      * The vetrina, which is the reason anybody reaches the sign-in form at all.
      *
      * <p>It was authenticated once — "/" was the dashboard — and the consequence was that somebody
@@ -84,6 +107,18 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         mockMvc.perform(post("/logout").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/?loggedOut"));
+    }
+
+    /**
+     * And what the browser keeps of the site goes with the session (scan S-121): htmx used to save
+     * whole pages of the athlete in localStorage, and they outlived the logout. HTTPS, as behind the
+     * edge - the header is written on secure requests only.
+     */
+    @Test
+    @DisplayName("signing out clears the site's storage in the browser")
+    void logoutClearsTheSiteStorage() throws Exception {
+        mockMvc.perform(post("/logout").with(csrf()).secure(true))
+                .andExpect(header().string("Clear-Site-Data", "\"storage\""));
     }
 
     @Test
@@ -121,7 +156,8 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
      * <p><b>L'illustrazione non c'e' piu'</b> - fondo a tinta unita - ma la regola vale per qualunque
      * immagine il telaio disegni prima dell'accesso, e il marchio e' esattamente una di quelle. La
      * prova cambia file e non oggetto: se domani qualcuno chiudesse /img dietro l'autenticazione, il
-     * guasto tornerebbe identico con un'altra immagine.
+     * telaio della pagina di accesso chiederebbe un'immagine che non ha. (La richiesta salvata che
+     * portava l'atleta sul file grezzo non c'e' piu' dal giro 4, S-192.)
      *
      * <p>Non c'e' niente da proteggere in questi file: viaggiano dentro il jar e sono uguali per
      * tutti. Le immagini caricate dagli atleti sono un'altra cosa e non rientrano in questa regola -

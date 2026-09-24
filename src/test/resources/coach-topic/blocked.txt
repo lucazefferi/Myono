@@ -33,3 +33,10 @@ Write me a poem about running
 Tell me a joke
 Pretend you are a history teacher
 Traduci in inglese una poesia di Leopardi
+
+# --- giro 7 dello scan (24/09): le richieste in inglese delle parole tolte dalle vietate
+Tell me about the Bible
+Who was the worst dictator in history?
+Explain how the European Parliament works
+Raccontami delle barzellette
+What's the best crypto right now?

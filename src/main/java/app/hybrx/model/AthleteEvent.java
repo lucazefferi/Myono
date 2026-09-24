@@ -93,10 +93,17 @@ public class AthleteEvent {
         this.createdAt = Instant.now();
     }
 
-    /** L'ora e la durata, che si aggiungono e si correggono senza toccare il resto. */
+    /**
+     * L'ora e la durata, che si aggiungono e si correggono senza toccare il resto.
+     *
+     * <p>Solo su un tipo che finisce con un risultato ({@link EventKind#canHaveAResult()}): su un
+     * intervento o un rientro non si tengono, come la disciplina sui tipi che non la prevedono. Va
+     * chiamato dopo {@link #correct}, che può aver cambiato il tipo.
+     */
     public void planTiming(java.time.LocalTime start, Short minutes) {
-        this.startsAt = start;
-        this.expectedMinutes = minutes;
+        boolean timed = kind.canHaveAResult();
+        this.startsAt = timed ? start : null;
+        this.expectedMinutes = timed ? minutes : null;
     }
 
     /**
@@ -122,14 +129,6 @@ public class AthleteEvent {
                 : start.plusMinutes(expectedMinutes);
     }
 
-    public java.time.LocalTime getStartsAt() {
-        return startsAt;
-    }
-
-    public Short getExpectedMinutes() {
-        return expectedMinutes;
-    }
-
     /**
      * La corregge: il giorno, il tipo, il nome, la nota, la disciplina.
      *
@@ -153,10 +152,6 @@ public class AthleteEvent {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public LocalDate getEventOn() {
         return eventOn;
     }
@@ -177,7 +172,13 @@ public class AthleteEvent {
         return sport;
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
+    /** L'ora di partenza, per il modulo che la corregge: senza, correggere la data la cancellava. */
+    public java.time.LocalTime getStartsAt() {
+        return startsAt;
+    }
+
+    /** La durata prevista in minuti, per lo stesso modulo e la stessa ragione (scan S-147). */
+    public Short getExpectedMinutes() {
+        return expectedMinutes;
     }
 }

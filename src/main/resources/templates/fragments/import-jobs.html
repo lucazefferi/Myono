@@ -51,7 +51,7 @@
                 </span>
             </div>
 
-            <p class="job-error muted" th:if="${job.errorMessage() != null}" th:text="${job.errorMessage()}">
+            <p class="job-error muted" th:if="${job.errorKey() != null}" th:text="#{${job.errorKey()}}">
                 Something went wrong.
             </p>
 

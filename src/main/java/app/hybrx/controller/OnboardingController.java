@@ -13,8 +13,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -75,8 +73,6 @@ import app.hybrx.service.strava.StravaProperties;
  */
 @Controller
 public class OnboardingController {
-
-    private static final Logger log = LoggerFactory.getLogger(OnboardingController.class);
 
     /**
      * Where the closing button may send the athlete.
@@ -517,7 +513,9 @@ public class OnboardingController {
     /** Saves whichever half of the goals form was posted, then moves to the next open question. */
     private String saveGoalsForm(OnboardingStep step, GoalsForm form, Model model) {
         UUID userId = currentUser.get().id();
-        String refusal = users.updateGoals(userId, form);
+        // La pagina degli sport chiede il livello: li' svuotarlo lo svuota (scan S-148).
+        String refusal = users.updateGoals(userId, form, step == OnboardingStep.SPORTS
+                ? app.hybrx.dto.AthleteDiscipline.Asked.LEVEL : app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
         if (refusal != null) {
             // Rebuilt rather than re-rendered as it arrived: Spring grows a posted list to reach
             // whichever indices it names, so the object can have holes in it. Same reasoning, and the

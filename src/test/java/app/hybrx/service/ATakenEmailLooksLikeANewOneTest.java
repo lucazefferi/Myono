@@ -35,7 +35,7 @@ class ATakenEmailLooksLikeANewOneTest {
     private final UserService users = mock(UserService.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final PasswordPolicy policy = mock(PasswordPolicy.class);
-    private final RegistrationService registration = new RegistrationService(users, encoder, policy);
+    private final RegistrationService registration = new RegistrationService(users, encoder, policy, 1_000);
 
     @BeforeEach
     void aPasswordThatPasses() {

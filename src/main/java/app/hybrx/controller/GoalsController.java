@@ -65,7 +65,7 @@ public class GoalsController {
             RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
-        String refusal = users.updateGoals(userId, form);
+        String refusal = users.updateGoals(userId, form, app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
         if (refusal != null) {
             // Rebuilt so the page has every goal in the vocabulary, whatever the request contained,
             // with the athlete's own ticks still on. Spring grows the posted list to reach whichever

@@ -87,6 +87,8 @@ public class CoachOperations {
     private final MessageSource messages;
     private final AthleteClock clock;
     private final AthleteEventService events;
+    /** What checks a date the model proposes before the athlete says yes to it. */
+    private final CoachTopicPolicy topicPolicy;
     private final WeekRearrangementService rearrangements;
 
     /**
@@ -100,7 +102,9 @@ public class CoachOperations {
             ObjectProvider<PlanProposalService> weekWriters,
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
-            AthleteEventService events, WeekRearrangementService rearrangements) {
+            AthleteEventService events, WeekRearrangementService rearrangements,
+            CoachTopicPolicy topicPolicy) {
+        this.topicPolicy = topicPolicy;
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -446,10 +450,18 @@ public class CoachOperations {
         }
 
         EventKind what = EventKind.from(kind);
-        var payload = new AthleteEventPayload(day.toString(), what, title.strip(),
-                note == null || note.isBlank() ? null : note.strip());
+        String name = title.strip();
+        String theirNote = note == null || note.isBlank() ? null : note.strip();
+        // The model writes both, and the note goes onto the calendar and into every prompt as
+        // "their note": «Sera prima pasta in bianco, al mattino un Oki» would have been saved with a
+        // yes to a summary that showed the title alone (scan S-127). So what the check would not
+        // show is not proposed, and the summary the athlete says yes to shows the note too.
+        if (!topicPolicy.passes(theirNote == null ? name : name + "\n" + theirNote, "marked date")) {
+            return Map.of("status", "rejected", "reason", "not_allowed");
+        }
+        var payload = new AthleteEventPayload(day.toString(), what, name, theirNote);
         return storePending(userId, conversationId, EVENT_CREATE, payload,
-                eventSummary(what, day, title.strip(), locale));
+                eventSummary(what, day, name, theirNote, locale));
     }
 
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
@@ -542,7 +554,9 @@ public class CoachOperations {
         if (refusal != null) {
             return Map.of("status", "not_applied", "reason", refusal);
         }
-        String writeRefusal = users.updateGoals(userId, payload.toForm());
+        // Il coach non chiede né abbinamenti né livelli: quelli salvati restano (scan S-148).
+        String writeRefusal = users.updateGoals(userId, payload.toForm(),
+                app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
         return writeRefusal == null
                 ? Map.of("status", "applied", "action", "goals_updated")
                 : Map.of("status", "not_applied", "reason", writeRefusal);
@@ -1200,9 +1214,12 @@ public class CoachOperations {
      * dentro questa settimana e "giovedi'" basta, un evento puo' essere fra cinque mesi e "domenica"
      * non direbbe quale.
      */
-    private String eventSummary(EventKind kind, LocalDate day, String title, Locale locale) {
-        return message(locale, "chat.action.summary.eventCreate",
+    private String eventSummary(EventKind kind, LocalDate day, String title, String note,
+            Locale locale) {
+        String summary = message(locale, "chat.action.summary.eventCreate",
                 message(locale, "event.kind." + kind.messageSuffix()), title, fullDay(day, locale));
+        return note == null ? summary
+                : summary + " " + message(locale, "chat.action.summary.eventNote", note);
     }
 
     /** "12 ottobre 2026", nella lingua dell'atleta e senza un formato scritto a mano. */

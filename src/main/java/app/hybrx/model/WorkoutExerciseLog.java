@@ -150,6 +150,20 @@ public class WorkoutExerciseLog {
         this.exerciseName = exerciseName;
     }
 
+    /**
+     * Il nome di un esercizio aggiunto in palestra, che nasce «Nuovo esercizio».
+     *
+     * <p>Solo per quelli: un esercizio della scheda si chiama come nella scheda, e si rinomina lì.
+     * Senza, un esercizio aggiunto restava «Nuovo esercizio» per sempre - nello storico, nelle
+     * note che il coach legge e nei massimali, dove tutti gli esercizi aggiunti diventavano un record
+     * solo (scan, giro 3, M-5).
+     */
+    public void rename(String name) {
+        if (addedDuringSession) {
+            this.exerciseName = name;
+        }
+    }
+
     /** Appends one logged set, copied from the matching template set. */
     public WorkoutSetLog addSet(UUID id, String reps, BigDecimal weightKg, Short restSeconds) {
         WorkoutSetLog set = new WorkoutSetLog(id, this, nextPosition(), reps, weightKg, restSeconds);

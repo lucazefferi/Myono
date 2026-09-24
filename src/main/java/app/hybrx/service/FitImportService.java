@@ -5,6 +5,7 @@ package app.hybrx.service;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.dto.ParsedActivity;
+import app.hybrx.dto.ParsedSample;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.exception.FitParsingException;
 import app.hybrx.model.Activity;
@@ -13,6 +14,10 @@ import app.hybrx.repository.TelemetryBatchWriter;
 import app.hybrx.service.fit.FitParser;
 
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -35,6 +40,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class FitImportService {
 
     private static final Logger log = LoggerFactory.getLogger(FitImportService.class);
+
+    /**
+     * At most this many samples of one activity are stored.
+     *
+     * <p>Every sample of every file used to be written, bounded only by what the parser can hold in
+     * the heap: a valid 2.86 MiB file with half a million readings became half a million rows, and
+     * one upload of twenty such files filled the database volume - PostgreSQL stops writing, the
+     * application stops for everybody (scan S-088). Three times the points a chart draws
+     * ({@link TelemetryQueryService#MAX_POINTS}), which is also every second of an hour: a longer
+     * session keeps a reading every few seconds, and the heart-rate zones count the seconds between
+     * readings rather than the readings, so they stay right.
+     */
+    static final int MOST_SAMPLES_KEPT = 3_600;
+
+    /** How far outside its own session a reading may sit and still be the session's. */
+    private static final Duration SESSION_MARGIN = Duration.ofMinutes(1);
 
     private final FitParser parser;
     private final FitFileStorage storage;
@@ -69,8 +90,8 @@ public class FitImportService {
      *
      * @param job a job already marked {@code RUNNING} by the poller
      * @return the id of the created activity
-     * @throws app.hybrx.importer.fit.FitParsingException when the file cannot be decoded; the
-     *     caller decides whether to retry or give up
+     * @throws FitParsingException when the file cannot be decoded; the caller decides whether to
+     *     retry or give up
      */
     @Transactional
     public UUID importJob(ImportJob job) {
@@ -78,7 +99,7 @@ public class FitImportService {
         ParsedActivity parsed = parser.parse(file);
 
         UUID activityId = activities.create(job.getUserId(), toNewActivity(job, parsed));
-        int written = telemetryWriter.write(activityId, job.getUserId(), parsed.samples());
+        int written = telemetryWriter.write(activityId, job.getUserId(), samplesToKeep(parsed));
         metrics.recordSamplesInserted(written);
 
         log.info("Imported activity {} with {} samples for user {}", activityId, written, job.getUserId());
@@ -87,6 +108,36 @@ public class FitImportService {
         // eviction and any AI follow-up happen through this, not through direct calls.
         events.publishEvent(new ActivityImportedEvent(job.getUserId(), activityId));
         return activityId;
+    }
+
+    /**
+     * The readings an activity keeps: those inside its own session, at most
+     * {@link #MOST_SAMPLES_KEPT}, thinned evenly - the first and the last always kept.
+     *
+     * <p>Inside the session because the file says where the session is, and a reading dated years
+     * away from it is not the session's: it is either a broken clock or somebody filling the disk.
+     * A file without a start or a duration keeps its readings as they are, thinned all the same.
+     */
+    static List<ParsedSample> samplesToKeep(ParsedActivity parsed) {
+        List<ParsedSample> samples = parsed.samples();
+        if (parsed.startTime() != null && parsed.durationSeconds() != null) {
+            Instant from = parsed.startTime().minus(SESSION_MARGIN);
+            Instant to = parsed.startTime().plusSeconds(parsed.durationSeconds()).plus(SESSION_MARGIN);
+            samples = samples.stream()
+                    .filter(sample -> !sample.time().isBefore(from) && !sample.time().isAfter(to))
+                    .toList();
+        }
+        if (samples.size() <= MOST_SAMPLES_KEPT) {
+            return samples;
+        }
+        // Every step-th reading up to the last, which is kept apart: at most MOST_SAMPLES_KEPT.
+        int step = Math.ceilDiv(samples.size() - 1, MOST_SAMPLES_KEPT - 1);
+        List<ParsedSample> kept = new ArrayList<>(MOST_SAMPLES_KEPT);
+        for (int i = 0; i < samples.size() - 1; i += step) {
+            kept.add(samples.get(i));
+        }
+        kept.add(samples.get(samples.size() - 1));
+        return kept;
     }
 
     /**
@@ -129,10 +180,7 @@ public class FitImportService {
                 // (user_id, source, external_id) also catches a re-import that slipped past the
                 // job-level check.
                 job.getFileSha256(),
-                Activity.SOURCE_FIT_UPLOAD,
-                // No path: the file is thrown away when the job ends, and a row pointing at it
-                // would point at nothing.
-                null);
+                Activity.SOURCE_FIT_UPLOAD);
     }
 
     /**

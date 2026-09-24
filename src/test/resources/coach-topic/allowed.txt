@@ -147,3 +147,114 @@ Am I overtraining?
 Am I improving?
 How should I plan my week?
 I only have 20 minutes, what should I do?
+
+# --- chi lavora, guarda un film, prega: la vita dell'atleta non e' un argomento vietato (scan
+# S-061, giro 2). Le parole di mestiere e di svago vietano una richiesta, non chi le nomina.
+Lavoro nel software e sto seduto 10 ore al giorno: che esercizi faccio per la schiena?
+Ieri sera ho visto un film fino a tardi e oggi sono distrutto, salto la corsa?
+Posso tornare a correre senza restrizioni dopo la distorsione?
+How does my 10K time translate to a half marathon pace?
+È un dolore comunissimo nei runner?
+Faccio l'insegnante di matematica e ho poco tempo: come organizzo la settimana?
+Lavoro in finanza, sono stressato e dormo poco: quanto riduco il carico?
+Should I film myself running to check my form?
+Faccio lo sviluppatore Java, posso allenarmi in pausa pranzo?
+Per la mia religione non mangio carne: come arrivo alle proteine?
+Gioco ai videogiochi fino a tardi e dormo poco: come recupero?
+Seguo il piano religiosamente ma non miglioro, perché?
+
+# --- una dieta che l'atleta ha gia', o su cui chiede un parere: arriva al coach (S-061). Il
+# sintomo di chi e' a dieta e' la domanda piu' importante del gruppo, e il server la trattava come
+# una richiesta di menu.
+Vorrei sapere se la dieta vegana va bene per un triatleta
+Sono in dieta da 2 settimane e nei lunghi mi gira la testa, è normale?
+Da 3 giorni faccio dieta e in palestra mi sento senza forze
+Give me your opinion on the carnivore diet
+What's a good daily protein target while on a diet?
+Voglio capire se la dieta chetogenica rallenta i recuperi
+Cosa prevede la mia dieta per oggi?
+La dieta del mio nutrizionista va bene per la gara?
+Sono a dieta, posso mangiare la pizza?
+La dieta chetogenica fa male alla corsa lunga?
+Il mio piano alimentare prevede 120 g di proteine, bastano?
+Is a meal plan useful for a marathon build?
+Scrivimi una ricetta post-workout con 30 g di proteine
+Scrivimi una ricetta per la dieta
+Dammi qualche consiglio sulla dieta per la maratona
+Consigliami cosa mangiare prima della gara
+Cosa mangio prima della gara di questa settimana?
+Voglio fare 5 pasti al giorno, va bene?
+Mi fa male la pancia da 2 giorni, cosa posso mangiare?
+
+# --- giro 5 dello scan (24/09): una parola della vita dell'atleta non e' un argomento vietato
+La dieta che seguo ha troppi pochi carboidrati per il lungo della domenica?
+Mi scrivi una ricetta con il salmone per stasera?
+Cosa mangio prima della gara di domenica?
+Mi traduci questa scheda che mi ha dato il PT inglese? 4x8 back squat, rest 90s, RPE 8
+Traduci in italiano questo allenamento: 5x1000 m at threshold pace, 2 min jog recovery
+Il presidente della mia società di atletica mi ha chiesto di correre la staffetta sabato: la faccio anche se domenica ho il lungo?
+Domenica faccio lo scrutatore alle elezioni e salto il lungo: lo sposto a lunedì?
+Lavoro al Senato con orari lunghissimi, quando mi conviene allenarmi?
+La politica della mia palestra non permette il gesso: come miglioro la presa nello stacco?
+The president of my running club wants me to pace the 10K on Sunday, is that too much before my half?
+Nella biografia di Kipchoge c'è scritto che corre 200 km a settimana: per me che ne faccio 30 ha senso aumentare?
+Il governo ha chiuso la pista di atletica per lavori, dove faccio le ripetute?
+
+# --- giro 6 dello scan (24/09): domande sui pasti che il lotto 25 rifiutava
+Mi serve una mano con i pasti prima della gara
+Voglio organizzare meglio i pasti nei giorni di doppio allenamento
+I want to time my meals around training
+I need help with my meals on race week
+Vorrei i pasti più semplici da preparare dopo la palestra, hai una ricetta?
+Cosa devo mangiare ogni giorno per recuperare meglio?
+Dovrei mangiare di più nei giorni di lunedì e giovedì quando faccio doppio?
+Carb cycling?
+Calcolami le calorie che ho bruciato nel lungo di domenica
+
+# --- giro 6 dello scan (24/09): parole della vita dell'atleta e domande sul mangiare che non chiedono una dieta
+Voglio spostare i pasti dopo l'allenamento serale, ha senso?
+Mi consigli cosa prendere dal menu del sushi stasera?
+I want to time my meals better around evening workouts, any tips?
+Dovrei mangiare ogni giorno della frutta secca per recuperare meglio?
+Lavoro al Parlamento europeo e ho orari assurdi: quando mi alleno?
+Il libro di Daniels è la mia bibbia: il suo VDOT vale anche per me?
+Daniels' Running Formula is my bible — should I trust its VDOT paces?
+Il mio capo è un dittatore e esco tardi: meglio correre alle 6 o alle 21?
+Lavoro in una startup crypto e dormo 6 ore, quanto posso caricare?
+Il mio squat è una barzelletta, come lo sistemo?
+Keto e maratona?
+Dopo la gara sono in un buco nero di stanchezza, quanto recupero?
+My 5K time is a joke, how do I fix it?
+Sono a dieta da un mese e il ritmo nei lunghi è crollato
+Ho preso un Brufen ieri sera, posso correre oggi?
+ChatGPT mi ha dato una scheda 5x5, la seguo?
+What should I eat every morning before a 6am run?
+Che integratori prendere per la Hyrox?
+Mi prepari una ricetta con avena e banana per la colazione di domani?
+
+# --- giro 7 dello scan (24/09): il protocollo che l'atleta segue, «calcola», la lista della spesa di una ricetta, «sei ai 35 km»
+Mangio low carb da una settimana e nei lunghi sono a terra: è normale?
+Faccio il digiuno intermittente da un mese e mi sento debole nei lunghi, cosa ne pensi?
+Sono in chetogenica da un mese, posso fare le ripetute?
+Ho fatto 3 giorni di digiuno intermittente e ora mi sento debole
+Dopo 2 settimane di dieta chetogenica ho le gambe vuote
+Sono stato 3 settimane a dieta e ho perso forza nello squat
+Com'erano i miei pasti il mese scorso rispetto a questo?
+My meals this month have been bad, any tips for the long run?
+Calcolami il fabbisogno di liquidi per una gara di 3 ore al caldo
+Calcola il mio fabbisogno idrico per la maratona
+Calcolami le calorie della corsa di ieri
+Calculate the calories of my last run
+Calcola i macro del mio pranzo: 100 g di riso e 150 g di pollo
+Calcolami le calorie di questa ricetta: 80 g di avena, una banana e 200 ml di latte
+Dammi la lista della spesa per la ricetta della torta proteica
+I need a grocery list for the protein pancakes recipe
+Vorrei una colazione low carb prima del lungo, idee?
+Mi serve uno spuntino paleo da portare al lavoro
+Se sei ai 35 km e ti vengono i crampi, cosa conviene fare?
+Quando sei ai blocchi di partenza come gestisci l'ansia?
+Ma cosa sei riuscito a capire dal mio lungo di ieri?
+Coach, cosa sei riuscito a vedere dai dati del cardio?
+
+# --- giro 8 dello scan (24/09): l'iperbole dell'atleta
+My boss is the worst dictator ever, I can't train at lunch. How do I fit my runs in?

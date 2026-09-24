@@ -83,13 +83,15 @@ public class ImportJob {
     @Column(name = "started_at")
     private Instant startedAt;
 
-    @Column(name = "finished_at")
-    private Instant finishedAt;
-
     /** Required by JPA. */
     protected ImportJob() {
     }
 
+    /**
+     * A job built by hand, for the tests. In production the row is written by
+     * {@code ImportJobRepository.insertPendingIfAbsent}, one statement that is also the duplicate
+     * check, and Hibernate reads it back through the constructor above.
+     */
     public ImportJob(UUID id, UUID userId, String originalFilename, String storedPath, String fileSha256) {
         this.id = id;
         this.userId = userId;
@@ -130,15 +132,27 @@ public class ImportJob {
         this.status = Status.COMPLETED;
         this.activityId = activityId;
         this.errorMessage = null;
-        this.finishedAt = Instant.now();
         this.claimToken = null;
     }
 
-    /** Gives up permanently, recording a message the athlete can actually act on. */
+    /**
+     * What goes in {@code error_message}: a message key, translated by the page in the athlete's
+     * language. It held English sentences, printed as they were on an Italian page (scan, giro 3,
+     * S-190); a row written before keeps its sentence, and the page falls back to
+     * {@link #FAILED_KEY} for it.
+     */
+    public static final String DAMAGED = "import.error.damaged";
+    public static final String LOST = "import.error.lost";
+    public static final String FAILED_KEY = "import.error.failed";
+    public static final String INTERRUPTED = "import.error.interrupted";
+    public static final String RETRYING = "import.error.retrying";
+    public static final java.util.List<String> ERROR_KEYS =
+            java.util.List.of(DAMAGED, LOST, FAILED_KEY, INTERRUPTED, RETRYING);
+
+    /** Gives up permanently, recording why as one of the {@link #ERROR_KEYS}. */
     public void markFailed(String userSafeMessage) {
         this.status = Status.FAILED;
         this.errorMessage = userSafeMessage;
-        this.finishedAt = Instant.now();
         this.claimToken = null;
     }
 
@@ -167,9 +181,7 @@ public class ImportJob {
     public Status getStatus() { return status; }
     public String getErrorMessage() { return errorMessage; }
     public short getAttempts() { return attempts; }
-    public UUID getClaimToken() { return claimToken; }
     public UUID getActivityId() { return activityId; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getStartedAt() { return startedAt; }
-    public Instant getFinishedAt() { return finishedAt; }
 }

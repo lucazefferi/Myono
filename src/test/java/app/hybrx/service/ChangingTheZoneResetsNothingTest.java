@@ -62,9 +62,9 @@ class ChangingTheZoneResetsNothingTest {
     @DisplayName("la barra conta dalla stessa finestra del tetto")
     void theBarCountsLikeTheCap() {
         AiCallRepository calls = mock(AiCallRepository.class);
-        when(calls.countCappedFor(eq(athlete), eq(windowOpened), anyString(), anyString(), anyString(), anyString()))
+        when(calls.countCappedFor(eq(athlete), eq(windowOpened)))
                 .thenReturn(5L);
-        when(calls.countCappedFor(eq(athlete), eq(midnightJustPassed), anyString(), anyString(), anyString(), anyString()))
+        when(calls.countCappedFor(eq(athlete), eq(midnightJustPassed)))
                 .thenReturn(0L);
         AiBudgetGuard guard = guardWith(calls);
 

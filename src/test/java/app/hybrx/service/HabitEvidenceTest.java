@@ -168,7 +168,7 @@ class HabitEvidenceTest {
                 .contains("if (evidence.isEmpty()) {");
         assertThat(job.indexOf("if (evidence.isEmpty()) {"))
                 .as("and the gate comes before the budget is spent")
-                .isLessThan(job.indexOf("budget.reserve(athlete, \"insight\")"));
+                .isLessThan(job.indexOf("budget.reserveService(athlete, \"insight\")"));
         assertThat(job)
                 .as("the hour is a property now, so the annotation must read it and not a literal")
                 .contains("@Scheduled(cron = \"${app.ai.insight-cron}\", zone = \"Europe/Rome\")");
@@ -209,7 +209,7 @@ class HabitEvidenceTest {
                 .doesNotContain("memory.remember(athlete");
         assertThat(memory)
                 .as("which compares by embedding, so the same claim in other words is caught")
-                .contains("memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1)");
+                .contains(".findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT)");
     }
 
     private static List<String> facts(List<Double> weeklyKm) {

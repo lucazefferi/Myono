@@ -23,7 +23,6 @@ class DailyCheckInPromptTest {
                 LocalDate.of(2026, 8, 26), 4, 5, 3, 2, 4,
                 Set.of(SorenessArea.LEGS, SorenessArea.CALVES),
                 "  Le gambe sono pesanti.  ",
-                Instant.parse("2026-08-26T06:00:00Z"),
                 Instant.parse("2026-08-26T07:00:00Z"));
 
         String context = prompt.dailyCheckIn(checkIn);
@@ -51,7 +50,7 @@ class DailyCheckInPromptTest {
     @Test
     @DisplayName("the system contract defines the exact safety thresholds and invisible source")
     void checkUpRulesAreExplicit() {
-        String system = prompt.systemPrompt().replaceAll("\\s+", " ");
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
 
         assertThat(system)
                 .contains("stress >= 4, fatigue >= 4")
@@ -60,7 +59,6 @@ class DailyCheckInPromptTest {
                 .contains("Never say that you read a check-up")
                 .contains("createdAgeDays is at least 56")
                 .contains("By 84 days this question is mandatory")
-                .contains("first call searchTrainingMemory in that same turn")
-                .contains("delete_user_note only with the matching id");
+                .contains("call suggestSections with NOTES");
     }
 }

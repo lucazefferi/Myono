@@ -73,6 +73,23 @@ class TheProgrammeLandsOnTheCalendarTest {
                 agenda, mock(PlannedSessionService.class), clock, words);
     }
 
+    /**
+     * Ingresso di S-079: il programma salvato riscrive anche oggi, e se la seduta di oggi era già
+     * fatta la riga nuova lo deve sapere. Qui si guarda che la chiusura parta, con il servizio
+     * dell'agenda al posto suo; cosa chiude lo prova {@code AWorkoutAlreadyDoneClosesTheSessionTest}.
+     */
+    @Test
+    @DisplayName("salvato il programma, la seduta di oggi già fatta si chiude")
+    void todayIsClosedIfAlreadyDone() {
+        open();
+        PlannedSessionService theAgenda = mock(PlannedSessionService.class);
+
+        new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles, notes, agenda,
+                theAgenda, clock, words).saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        verify(theAgenda).closeIfAlreadyDone(ATHLETE, TODAY);
+    }
+
     private List<PlannedSession> written() {
         ArgumentCaptor<PlannedSession> saved = ArgumentCaptor.forClass(PlannedSession.class);
         verify(agenda, org.mockito.Mockito.atLeastOnce()).save(saved.capture());
@@ -92,7 +109,10 @@ class TheProgrammeLandsOnTheCalendarTest {
         List<PlannedSession> sessions = written();
         assertThat(sessions).hasSize(count);
         assertThat(sessions).allSatisfy(one -> {
-            assertThat(one.getUserId()).isEqualTo(ATHLETE);
+            // Il campo e non un getter: l'applicazione non lo legge mai dall'entita' (le query
+            // filtrano per atleta), e un getter tenuto vivo solo da questa riga era codice morto.
+            assertThat(org.springframework.test.util.ReflectionTestUtils.getField(one, "userId"))
+                    .isEqualTo(ATHLETE);
             assertThat(one.getSport()).isNotNull();
             assertThat(one.getPlannedOn()).isNotNull().isAfterOrEqualTo(TODAY);
         });

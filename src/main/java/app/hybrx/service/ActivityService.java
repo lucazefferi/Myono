@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Collection;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -75,15 +74,7 @@ public class ActivityService {
      */
     @Transactional
     public UUID create(UUID userId, NewActivity source) {
-        return createWithResult(userId, source, null, null, null).activityId();
-    }
-
-    /** Stores a normalized provider workout together with optional, bounded source metadata. */
-    @Transactional
-    public UUID create(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
-        return createWithResult(userId, source, title, originalAppId, providerModifiedAt)
-                .activityId();
+        return createWithResult(userId, source, null).activityId();
     }
 
     /**
@@ -93,20 +84,18 @@ public class ActivityService {
      * events when a lost HTTP response causes the same provider id to be submitted again.
      */
     @Transactional
-    public WriteResult createWithResult(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
-        return createWithResult(userId, source, title, originalAppId, providerModifiedAt, true);
+    public WriteResult createWithResult(UUID userId, NewActivity source, String title) {
+        return createWithResult(userId, source, title, true);
     }
 
     /** Used only after a provider lock and one batch idempotency lookup. */
     @Transactional
-    public WriteResult createKnownNewWithResult(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
-        return createWithResult(userId, source, title, originalAppId, providerModifiedAt, false);
+    public WriteResult createKnownNewWithResult(UUID userId, NewActivity source, String title) {
+        return createWithResult(userId, source, title, false);
     }
 
     private WriteResult createWithResult(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt, boolean checkExisting) {
+            boolean checkExisting) {
         Objects.requireNonNull(userId, "userId");
         Objects.requireNonNull(source, "source");
         // The source table is now the durable idempotency key. It also covers a provider folded
@@ -123,8 +112,8 @@ public class ActivityService {
         UUID merged = merge.mergeInto(userId, source);
         if (merged != null) {
             // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
-            // idempotent refresh attaches metadata that generic FIT/Strava inputs do not carry.
-            sources.record(userId, merged, source, title, originalAppId, providerModifiedAt);
+            // idempotent refresh attaches the title, which generic FIT/Strava inputs do not carry.
+            sources.record(userId, merged, source, title);
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
             return new WriteResult(merged, WriteDisposition.MERGED);
@@ -147,7 +136,6 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(source.elevationGainMeters(), 1));
         activity.setCalories(source.calories());
         activity.setTrainingLoad(scale(source.trainingLoad(), 1));
-        activity.setFitFilePath(source.storedFilePath());
         activity.setTitle(cleanTitle(title));
 
         // saveAndFlush, not save: the importer writes this activity's telemetry immediately
@@ -155,7 +143,7 @@ public class ActivityService {
         // INSERT until the transaction commits, so the telemetry rows would hit a foreign key
         // pointing at an activity the database cannot see yet.
         activities.saveAndFlush(activity);
-        sources.record(userId, activity.getId(), source, title, originalAppId, providerModifiedAt);
+        sources.record(userId, activity.getId(), source, title);
         log.debug("Stored activity {} for user {}", activity.getId(), userId);
         return new WriteResult(activity.getId(), WriteDisposition.CREATED);
     }
@@ -200,13 +188,23 @@ public class ActivityService {
      * and shipped a week that went on counting a workout the athlete had removed. Announcing it from
      * the one place that does the deleting is what makes that impossible rather than remembered.
      *
+     * <p><b>E la seduta di palestra dietro, se c'è.</b> Un'ora di bilanciere eseguita qui dentro vive
+     * in {@code workout_sessions}, ma il volume, il carico e il calendario leggono {@code activities}:
+     * per questo la seduta ha una riga compagna, lo stesso allenamento in due tabelle di proposito.
+     * Le due porte per cancellarlo non erano simmetriche - dallo storico si toglie la seduta e poi la
+     * compagna, dalla home si toglieva solo la compagna, e la seduta restava nello storico: <i>«gli
+     * allenamenti cancellati dalla home continuano a rimanere in storico»</i>. La seduta si trova con
+     * {@link ActivitySourceRepository#sessionBehind}, prima di cancellare, perché la cascata porta via
+     * anche l'osservazione che la nomina; e la si trova anche dentro l'allenamento dell'orologio in
+     * cui è stata fusa (giro 3, C-1).
+     *
      * @throws NotFoundException when the activity is missing or not the caller's
      */
     @Transactional
     public void delete(UUID activityId, UUID userId) {
-        Activity activity = requireOwned(activityId, userId);
-        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi sessionBehind.
-        sessionBehind(activity).flatMap(id -> sessions.findByIdAndUserId(id, userId))
+        requireOwned(activityId, userId);
+        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi la nota qui sopra.
+        sources.sessionBehind(userId, activityId).flatMap(id -> sessions.findByIdAndUserId(id, userId))
                 .ifPresent(session -> {
                     sessions.delete(session);
                     log.info("Deleted the gym session {} behind activity {} for user {}",
@@ -217,39 +215,8 @@ public class ActivityService {
         log.info("Deleted activity {} for user {}", activityId, userId);
     }
 
-    /**
-     * La seduta di palestra di cui questa attività è la riga compagna, se lo è.
-     *
-     * <p><b>Perché esiste una riga compagna.</b> Un'ora di bilanciere eseguita qui dentro vive in
-     * {@code workout_sessions} — esercizi, serie, note, la lettura del coach — ma il volume
-     * settimanale, il carico e il calendario leggono {@code activities}, che è dove finisce ogni
-     * allenamento di qualunque provenienza. Senza la compagna, una seduta di palestra peserebbe
-     * zero in tutto quello che misura quanto ti alleni. È lo stesso allenamento in due tabelle, di
-     * proposito, e la storia lo mostra una volta sola perché l'unione scarta la compagna.
-     *
-     * <p><b>Perché questo metodo.</b> Le due porte per cancellarlo non erano simmetriche.
-     * Cancellando dallo storico si passa da {@code WorkoutSessionService.delete}, che toglie la
-     * seduta e poi dimentica la compagna; cancellando dalla home si passava di qui, che toglieva
-     * solo la compagna — e la seduta restava, con le sue serie, a comparire nello storico.
-     * Riferito così: <i>«gli allenamenti cancellati dalla home continuano a rimanere in
-     * storico»</i>.
-     *
-     * <p>Il confronto è {@code source = IN_APP} <b>e</b> un {@code external_id} che sia davvero un
-     * UUID: quella colonna porta anche gli identificatori dei provider — «en-3» di Strava — e
-     * leggerla come un id senza guardare la sorgente è il modo di far esplodere una cancellazione
-     * su un'attività importata.
-     */
-    private static Optional<UUID> sessionBehind(Activity activity) {
-        if (!Activity.SOURCE_IN_APP.equals(activity.getSource())
-                || activity.getExternalId() == null) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(UUID.fromString(activity.getExternalId()));
-        } catch (IllegalArgumentException notAnId) {
-            return Optional.empty();
-        }
-    }
+    /** How many workouts one statement of {@link #deleteAllFromSource} deletes. */
+    private static final int SWEEP_SLICE = 1_000;
 
     /**
      * Deletes every workout this athlete imported from one source, and their telemetry with them.
@@ -258,13 +225,31 @@ public class ActivityService {
      * loud in the log: it is the one operation in the application that destroys an athlete's
      * history without them naming a single workout, so whoever calls it must have asked first.
      *
+     * <p>In one sweep. The workouts only this source saw - nearly all of them - are deleted and
+     * announced a thousand at a time, one statement and one event each (for nearly every athlete, one
+     * of each); only the few another provider also saw are rebuilt one by one. Rebuilding every one of them was five statements a workout: 5,004 and six seconds for a
+     * thousand, in one transaction holding the provider's lock, on the gesture that has to be as easy
+     * as giving consent (scan, giro 4, S-196; {@code WithdrawingConsentIsOneSweepIT}).
+     *
      * @return how many workouts were removed
      */
     @Transactional
     public long deleteAllFromSource(UUID userId, String source) {
         sources.lockProvider(userId, source);
         List<UUID> affected = sources.deleteProvider(userId, source);
-        affected.forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
+        List<UUID> alone = sources.unobserved(userId, affected);
+        // A slice at a time: each id is a bind parameter, a statement carries at most 65,535, and a
+        // Strava history has no ceiling (giro 6). A thousand is one slice for nearly everyone.
+        for (int from = 0; from < alone.size(); from += SWEEP_SLICE) {
+            List<UUID> slice = alone.subList(from, Math.min(from + SWEEP_SLICE, alone.size()));
+            // Announced before the delete, in the same transaction: the session a workout closed is
+            // found by planned_sessions.done_activity_id, which the delete sets to NULL.
+            events.publishEvent(new ActivityRemovedEvent(userId, slice));
+            activities.deleteOwned(userId, slice);
+        }
+        Set<UUID> deleted = Set.copyOf(alone);
+        affected.stream().filter(activityId -> !deleted.contains(activityId))
+                .forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
         // Compatibility for a row created by an old/direct writer before V88 and never observed by
         // another provider. Normal operation records every new provider-backed row above.
         long legacy = activities.deleteByUserIdAndSource(userId, source);
@@ -379,7 +364,6 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(first(remaining, NewActivity::elevationGainMeters), 1));
         activity.setCalories(first(remaining, NewActivity::calories));
         activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
-        activity.setFitFilePath(first(remaining, NewActivity::storedFilePath));
         // The grade described the old metric set. Keeping it after those inputs changed would make
         // the coach display a historical judgement as if it had evaluated the rebuilt workout.
         activity.setEffectiveness(null);

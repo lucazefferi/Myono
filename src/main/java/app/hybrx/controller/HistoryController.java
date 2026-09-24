@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import app.hybrx.dto.Pages;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.AthleteResultService;
@@ -58,7 +59,7 @@ public class HistoryController {
     public String races(@RequestParam(required = false) UUID risultato,
             @RequestParam(required = false, name = "p") Integer page, Model model) {
         UUID userId = currentUser.get().id();
-        int wanted = page == null ? 0 : Math.max(0, page);
+        int wanted = Pages.within(page);
         var past = events.pastRaces(userId, wanted, HistoryAndRecordsService.A_PAGE);
         // Una pagina oltre la fine e' un indirizzo vecchio, non un errore: si torna alla prima.
         if (past.isEmpty() && wanted > 0) {
@@ -128,10 +129,9 @@ public class HistoryController {
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
-            @RequestParam(required = false) String note) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn) {
         history.rewrite(currentUser.get().id(), recordId, label, distance, value,
-                hours, minutes, seconds, achievedOn, note);
+                hours, minutes, seconds, achievedOn);
         return backToTheArea(area);
     }
 
@@ -144,10 +144,9 @@ public class HistoryController {
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
-            @RequestParam(required = false) String note) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn) {
         history.declare(currentUser.get().id(), area, label, distance, value,
-                hours, minutes, seconds, achievedOn, note);
+                hours, minutes, seconds, achievedOn);
         return backToTheArea(area);
     }
 
@@ -185,7 +184,7 @@ public class HistoryController {
     @GetMapping("/storico/infortuni")
     public String injuries(@RequestParam(required = false, name = "p") Integer page, Model model) {
         UUID userId = currentUser.get().id();
-        int wanted = page == null ? 0 : Math.max(0, page);
+        int wanted = Pages.within(page);
         var rows = history.injuries(userId, wanted);
         if (rows.isEmpty() && wanted > 0) {
             wanted = 0;

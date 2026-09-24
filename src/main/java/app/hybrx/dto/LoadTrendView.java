@@ -53,11 +53,6 @@ public record LoadTrendView(String exerciseName, List<Session> sessions) {
                     .replace('.', decimalSeparator(locale));
         }
 
-        /** Il giorno della seduta, per chi deve confrontarli. */
-        public LocalDate day() {
-            return when.toLocalDate();
-        }
-
         public String dayLabel(Locale locale) {
             return DateTimeFormatter.ofPattern(withTime ? "d MMM, HH:mm" : "d MMM", locale)
                     .format(when);

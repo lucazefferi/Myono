@@ -103,7 +103,7 @@ public class WorkoutEffectivenessService {
     private final AthleteNotes notes;
 
     /**
-     * Workouts whose grade came back unreadable in the last day, by athlete and workout.
+     * Workouts whose grade came back unreadable or withheld in the last day, by athlete and workout.
      *
      * <p>Scan S-054: a reply that is none of the five words was not stored and not remembered, so
      * the card offered to ask on every load of the home and every load cost a completion, until the
@@ -188,6 +188,13 @@ public class WorkoutEffectivenessService {
         GymCoachReply reply = coach.askForAdvice(
                 userId, FEATURE, RULES, contextFor(userId, workout, earlier), ERRORS);
         if (!reply.isAnswered()) {
+            // A withheld answer was paid for, and whatever made the check withhold it is still there
+            // on the next visit: remembered like an unreadable one, or every load of the home paid
+            // again (scan, giro 5). A refusal of the budget or a provider that is down costs nothing,
+            // and is asked again.
+            if (CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())) {
+                unreadable.put(askedToday, Boolean.TRUE);
+            }
             return null;
         }
         // The model's own words never reach the page: they are matched against the ladder and what
@@ -222,8 +229,8 @@ public class WorkoutEffectivenessService {
      * to ask a question about a row already in hand.
      */
     private List<ActivitySummary> comparableTo(UUID userId, String sportType, Instant startTime) {
-        return history.findPage(userId, new ActivityFilter(sportType, null, null),
-                        COMPARISON_SESSIONS + 1, 0).stream()
+        return history.findNewest(userId, new ActivityFilter(sportType, null, null, null),
+                        COMPARISON_SESSIONS + 1).stream()
                 .filter(row -> row.startTime().isBefore(startTime))
                 .limit(COMPARISON_SESSIONS)
                 .toList();

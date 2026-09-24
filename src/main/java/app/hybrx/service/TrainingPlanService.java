@@ -56,7 +56,12 @@ public class TrainingPlanService {
     /** Enough context for the coach without sending all fifty possible schedules to the model. */
     private static final int MAX_PLANS_FOR_COACH = 10;
 
-    /** Hard bounds for a model-produced schedule, rechecked when the confirmed draft is stored. */
+    /**
+     * Hard bounds for a schedule written in one go - by the model, by the creation wizard, from a
+     * photograph - rechecked when it is stored. Not the builder's: there a schedule grows a row at a
+     * time, up to what a session holds ({@link WorkoutSessionService#MAX_EXERCISES_PER_SESSION}),
+     * and its full save keeps every row that ceiling lets exist.
+     */
     private static final int MAX_COACH_PLANS_PER_DRAFT = 6;
     private static final int MAX_EXERCISES_PER_PLAN = 12;
     private static final int MAX_SETS_PER_EXERCISE = 12;
@@ -195,8 +200,8 @@ public class TrainingPlanService {
                       scelta. Buttarle via voleva dire consegnare all'atleta la meta' vuota.
                     */
                     added.addSet(ids.newId(), clean(set.getReps(), null, TextLimits.SET_REPS),
-                            decimalOrNull(set.getWeightKg()),
-                            shortOrNull(set.getRestSeconds()));
+                            app.hybrx.dto.SetFields.weightKg(set.getWeightKg()),
+                            app.hybrx.dto.SetFields.restSeconds(set.getRestSeconds()));
                     addedSets++;
                 }
             }
@@ -311,41 +316,34 @@ public class TrainingPlanService {
      * niente e su cui il primo gesto e' sempre lo stesso: aggiungere la riga. Vuota perche' i numeri
      * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
      * scheda appena nata.
+     *
+     * <p><b>E si ferma dove si ferma la seduta</b> (scan S-109): una scheda piena restituisce vuoto e
+     * non scrive niente. Il «+» e' un bottone, e un bottone e' qualcosa che un ritentativo bloccato
+     * preme in un ciclo; il numero e' quello della seduta, che nasce copiando la scheda.
      */
     @Transactional
     public java.util.Optional<UUID> addExercise(UUID userId, UUID planId) {
-        return plans.findByIdAndUserId(planId, userId).map(plan -> {
-            TrainingPlanExercise added = plan.addExercise(ids.newId(), exerciseName(null), null);
-            added.addSet(ids.newId(), null, null, null);
-            return added.getId();
-        });
-    }
-
-    /**
-     * Moves an exercise one place up or down.
-     *
-     * <p>Un posto per volta e non una posizione assoluta: il modulo manda "su" o "giu'", non un
-     * numero, quindi non c'e' modo di chiedere una posizione che non esiste - e due pressioni
-     * concorrenti si sommano invece di sovrascriversi.
-     */
-    @Transactional
-    public void moveExercise(UUID userId, UUID planId, UUID exerciseId, boolean up) {
-        plans.findByIdAndUserId(planId, userId)
-                .ifPresent(plan -> plan.moveExercise(exerciseId, up));
+        return plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getExercises().size() < WorkoutSessionService.MAX_EXERCISES_PER_SESSION)
+                .map(plan -> {
+                    TrainingPlanExercise added = plan.addExercise(ids.newId(), exerciseName(null), null);
+                    added.addSet(ids.newId(), null, null, null);
+                    return added.getId();
+                });
     }
 
     /**
      * Moves a whole schedule one place up or down the library.
      *
-     * <p>The same gesture as {@link #moveExercise}, one level out, and asked for in the same breath:
+     * <p>The order of the exercises, one level out, and asked for in the same breath:
      * <i>"metti tasto per spostare le schede anche qua, mi urta avere ordine sballato delle
      * lettere"</i>. The list was ordered by the last edit, so three schedules named A, B and C came
      * out C, A, B - and the letters are in those names because the sequence means something.
      *
-     * <p>Swaps the two positions rather than renumbering the library, exactly as an exercise does. It
-     * is the smallest write that says the truth and it cannot renumber anything it was not asked
-     * about. Both rows are the athlete's own or nothing happens: the neighbour comes from their own
-     * ordered list, so an id belonging to somebody else is simply not in it.
+     * <p>Swaps the two positions rather than renumbering the library. It is the smallest write that
+     * says the truth and it cannot renumber anything it was not asked about. Both rows are the
+     * athlete's own or nothing happens: the neighbour comes from their own ordered list, so an id
+     * belonging to somebody else is simply not in it.
      *
      * <p>Positions are written out for the whole library the first time anything moves, because until
      * then they can all be zero - a schedule created after V68 has never been placed. Swapping two
@@ -418,11 +416,15 @@ public class TrainingPlanService {
      *
      * <p>Blank all the way down, rest included, for the reason in {@link #addExercise}: the textbook
      * rest is filled in at the save, when there are reps to read it from.
+     *
+     * <p>Up to the session's ceiling of sets, and silently nothing past it, for the reason in
+     * {@link #addExercise} (scan S-109).
      */
     @Transactional
     public void addSet(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
+                .filter(exercise -> exercise.getSets().size() < WorkoutSessionService.MAX_SETS_PER_EXERCISE)
                 .ifPresent(exercise -> exercise.addSet(ids.newId(), null, null, null));
     }
 
@@ -449,9 +451,11 @@ public class TrainingPlanService {
      * plan and the row is skipped, silently and harmlessly. Nothing here can reach outside the plan
      * it was given.
      *
-     * <p>Rows the form does not mention are left alone rather than deleted. Removing a set is what
-     * the × is for, and a save that quietly dropped whatever the browser failed to submit would be
-     * the worst possible reading of a network hiccup.
+     * <p>Rows the form does not mention are left alone rather than deleted - on the field-by-field
+     * save. Removing a set is what the × is for, and a save that quietly dropped whatever the browser
+     * failed to submit would be the worst possible reading of a network hiccup. The full save of the
+     * floating bar is the other reading ({@link #applySnapshot}): there a missing row is a row
+     * removed on screen.
      *
      * @return true when the plan exists and belongs to this athlete
      */
@@ -478,13 +482,18 @@ public class TrainingPlanService {
     /**
      * The floating save bar submits the complete builder. In that request absence is meaningful:
      * a row removed on screen is a row the athlete wants removed, and list order is intentional.
+     *
+     * <p>Up to the ceiling the «+» stops at, the session's, and not the twelve of a schedule written
+     * in one go. It was twelve here while the «+» went to thirty: the thirteenth exercise, just
+     * named, vanished under a "saved" on the next press of either button (scan S-109, reopened in
+     * round 3).
      */
     private void applySnapshot(TrainingPlan plan, PlanSaveForm form) {
         List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null
                 ? List.of()
                 : form.getExercises().stream()
                         .filter(java.util.Objects::nonNull)
-                        .limit(MAX_EXERCISES_PER_PLAN)
+                        .limit(WorkoutSessionService.MAX_EXERCISES_PER_SESSION)
                         .toList();
 
         java.util.Set<UUID> keptExercises = rows.stream()
@@ -522,7 +531,7 @@ public class TrainingPlanService {
                 ? List.of()
                 : row.getSets().stream()
                         .filter(java.util.Objects::nonNull)
-                        .limit(MAX_SETS_PER_EXERCISE)
+                        .limit(WorkoutSessionService.MAX_SETS_PER_EXERCISE)
                         .toList();
 
         java.util.Set<UUID> keptSets = rows.stream()
@@ -539,8 +548,8 @@ public class TrainingPlanService {
         List<UUID> setOrder = new ArrayList<>();
         for (PlanSaveForm.SetRow rowValue : rows) {
             String reps = clean(rowValue.getReps(), null, TextLimits.SET_REPS);
-            BigDecimal weight = decimalOrNull(rowValue.getWeightKg());
-            Short seconds = shortOrNull(rowValue.getRestSeconds());
+            BigDecimal weight = app.hybrx.dto.SetFields.weightKg(rowValue.getWeightKg());
+            Short seconds = app.hybrx.dto.SetFields.restSeconds(rowValue.getRestSeconds());
             app.hybrx.model.TrainingPlanSet target;
             if (rowValue.getId() == null) {
                 target = exercise.addSet(ids.newId(), reps, weight,
@@ -579,53 +588,14 @@ public class TrainingPlanService {
                         continue;
                     }
                     String reps = clean(setRow.getReps(), null, TextLimits.SET_REPS);
-                    BigDecimal weight = decimalOrNull(setRow.getWeightKg());
-                    Short seconds = shortOrNull(setRow.getRestSeconds());
+                    BigDecimal weight = app.hybrx.dto.SetFields.weightKg(setRow.getWeightKg());
+                    Short seconds = app.hybrx.dto.SetFields.restSeconds(setRow.getRestSeconds());
                     item.set(setRow.getId()).ifPresent(value ->
                             value.update(reps, weight, rest.fillIfMissing(reps, seconds)));
                 }
             });
         }
     }
-
-    /**
-     * A number the athlete typed, or null.
-     *
-     * <p>Null for blank <i>and</i> for unreadable, and the second half is the one that matters.
-     * These arrive as strings precisely so that a half-typed "12," cannot fail the whole save with
-     * a 400 and lose the other twenty-five fields with it. An unreadable value clears that one box,
-     * which is visible on the page that comes back, and everything else is written.
-     */
-    private static BigDecimal decimalOrNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            BigDecimal parsed = app.hybrx.dto.Decimals.parse(value);
-            // The column is NUMERIC(5,1) and the form says 0 to 1000; out of range is a typo.
-            return parsed.signum() < 0 || parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
-
-    private static Short shortOrNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            int parsed = Integer.parseInt(value.strip());
-            return parsed < 0 || parsed > MAX_REST_SECONDS ? null : (short) parsed;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
-
-    /** Matches the form's own max, and the column. */
-    private static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
-
-    /** An hour. Longer than any rest anybody takes between sets, and it fits a smallint. */
-    private static final int MAX_REST_SECONDS = 3600;
 
     /**
      * Creates a new schedule from a photographed one.
@@ -726,7 +696,7 @@ public class TrainingPlanService {
      * every workout logged from this schedule, and read back to the coach as part of the athlete's
      * history. A capital that exists only in a stylesheet is absent from both.
      */
-    private static String exerciseName(String value) {
+    static String exerciseName(String value) {
         // Gli spazi bianchi si incollano in uno solo, a capo compresi: il nome si scrive in un
         // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
         // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.
@@ -756,7 +726,7 @@ public class TrainingPlanService {
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.totalSets(), plan.getUpdatedAt());
+                plan.totalSets());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {

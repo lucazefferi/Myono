@@ -52,8 +52,4 @@ public final class CoachClient {
     public Optional<ChatClient> withoutTools() {
         return Optional.ofNullable(toolFree);
     }
-
-    public boolean isAvailable() {
-        return client != null;
-    }
 }

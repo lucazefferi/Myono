@@ -27,9 +27,9 @@ import org.springframework.stereotype.Component;
  *   <li><b>Files live outside the web root</b> and are readable only by the application user.
  * </ul>
  *
- * <p>Keeping the originals is also a durability decision (spec §3.3): they are the source data, so
- * even a total database loss can be recovered by re-importing, and re-importing is safe because
- * every job is deduplicated by content hash.
+ * <p>The originals are <em>not</em> kept: a file lives here only while its import job runs and is
+ * deleted when the job ends ({@code FitImportService.forgetTheFile}), because nothing reads it again
+ * and it carries the GPS track (decided 23/09, {@code OPERAZIONI.md} §6.2).
  */
 @Component
 public class FitFileStorage {

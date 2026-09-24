@@ -43,7 +43,7 @@ class QuickLinkTest {
     private static final Path ITALIAN =
             Path.of("src/main/resources/messages_it.properties");
 
-    private final CoachTools tools = new CoachTools(null, null, null, null, null, null);
+    private final CoachTools tools = new CoachTools(null, null, null, null, null);
 
     @Test
     @DisplayName("a section name is a constant, and anything else is not a section")

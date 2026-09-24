@@ -24,7 +24,7 @@ class DashboardSummaryTest {
     /** A summary with only the two figures readiness depends on. */
     private static DashboardSummary withLoad(double acute, double chronic) {
         Double ratio = chronic > 0 ? acute / chronic : null;
-        return new DashboardSummary(acute, chronic, ratio, List.of(),
+        return new DashboardSummary(acute, ratio, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none());
     }
@@ -128,7 +128,7 @@ class DashboardSummaryTest {
         // No per-discipline split: this helper is about the height arithmetic, and an athlete with
         // one discipline is drawn as a single total anyway.
         return new DashboardSummary.WeeklyVolumePoint(
-                "01/01", 10, 3600, 1, percentOfMax, null, java.util.List.of());
+                "01/01", 10, 1, percentOfMax, null, java.util.List.of());
     }
 
     // ---------- the plan beats the history ----------
@@ -136,7 +136,7 @@ class DashboardSummaryTest {
     /** The same summary, plus the week the athlete said they would have. */
     private static DashboardSummary withPlan(double acute, double chronic, int planned, int done) {
         Double ratio = chronic > 0 ? acute / chronic : null;
-        return new DashboardSummary(acute, chronic, ratio, List.of(),
+        return new DashboardSummary(acute, ratio, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(List.of(
                         new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
@@ -236,7 +236,7 @@ class DashboardSummaryTest {
                         .map(sport -> new DashboardSummary.DisciplineProgress(sport,
                                 DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12))
                         .toList();
-        DashboardSummary crowded = new DashboardSummary(0, 0, null, List.of(),
+        DashboardSummary crowded = new DashboardSummary(0, null, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(everyDiscipline));
 

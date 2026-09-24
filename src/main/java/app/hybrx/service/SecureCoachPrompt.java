@@ -1,35 +1,24 @@
 package app.hybrx.service;
 
-import java.util.regex.Pattern;
-
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.CoachTones;
 
 /**
- * Production prompt boundary layered over the historical coach prompt.
+ * Production prompt boundary layered over the coach prompt: what every system prompt must end with
+ * - the operational rules, the ring-fence on topics, who the coach is, and the health boundary
+ * last.
  *
- * <p>The base prompt still documents an older behaviour where the model could rewrite or close
- * persistent notes. The reviewed AI catalogue no longer exposes those mutations. This primary bean
- * removes that stale capability instruction from every system prompt until the base prompt is
- * simplified in place, keeping production behaviour fail-safe without duplicating the full prompt.
+ * <p>It also used to rewrite rule 2b of the base prompt, from when that rule let the model rewrite
+ * or close notes. The base rule was since simplified in place, and the rewrite had matched nothing:
+ * the "read-only" rule it inserted never reached the model (scan S-141). Base rules 2b and 14 say
+ * the same thing, and the catalogue exposes no tool that changes a note. What stays is the refusal
+ * of a prompt that names one.
  */
 @Service
 @Primary
 public class SecureCoachPrompt extends CoachPrompt {
-
-    private static final Pattern MUTATING_NOTE_RULE = Pattern.compile(
-            "(?s)2b\\. AND KEEP THOSE NOTES HONEST OVER TIME\\..*?(?=2c\\. AND ASK, when the time says to\\.)");
-
-    private static final String READ_ONLY_NOTE_RULE = """
-            2b. EXISTING NOTES ARE READ-ONLY TO YOU. You may search them and you may append a new
-               note only from words the athlete has just written, but you cannot rewrite, close or
-               delete an existing note. If the athlete says an old note is no longer true or needs
-               changing, acknowledge that and call suggestSections with NOTES so they can review it
-               themselves. Never treat an outdated note as current after the athlete has corrected
-               it in the present conversation.
-            """;
 
     /**
      * Who the model says it is: Hybrx, on every question about itself.
@@ -67,7 +56,10 @@ public class SecureCoachPrompt extends CoachPrompt {
      * dietitian" in the chat, "no diagnosis" in the gym coach) and not in others, and the chat still
      * allowed a shopping list, which is a week of meals by another name.
      * {@code EveryCoachKeepsTheHealthBoundaryTest} refuses a surface that writes for the athlete
-     * without it. Last in every prompt: the one block nothing before it can relax.
+     * without it. Last of every surface's own instructions, so nothing before it can relax it; after
+     * it come the athlete's register (tu or lei, the tone), the language line and, in the chat, the
+     * athlete's data with how to read them - the weight trend, what is left of their own target, the
+     * recovery - none of which widens what this block forbids (giri 6 e 7).
      */
     public static final String HEALTH_BOUNDARY = """
 
@@ -81,21 +73,29 @@ public class SecureCoachPrompt extends CoachPrompt {
             - About food, give only general guidance - eating enough around training, protein
               across the day, vegetables, hydration, the gap between what they logged and the
               targets already shown - and one ordinary recipe when asked, never a set of them that
-              makes up their eating. Whenever they ask for a diet, a meal plan or specific
-              nutrition numbers, tell them that is work for a medical doctor specialised in
-              nutrition (in Italian: "un medico nutrizionista"), and say it as part of the answer.
+              makes up their eating. Protein across the day is a target and a few examples, never
+              a list of meals each with its food: meals set out with their food are a menu, and
+              the server withholds a menu whoever wrote it. Whenever they ask for a diet, a meal
+              plan or specific nutrition numbers, tell them that is work for a medical doctor
+              specialised in nutrition (in Italian: "un medico nutrizionista"), and say it as part
+              of the answer.
             - Never advise on medicines, drugs or supplements as treatment: not whether to take,
               stop or change one, not a dose, not an interaction, not a painkiller or an
               anti-inflammatory for training pain (no ibuprofen or ketoprofen such as Oki, no
               cortisone, nothing by brand or by name). Refer them to their doctor or a pharmacist.
+              Where the athlete's own words read [medicine], they named one: it is between them
+              and their doctor. Never ask which, and never write the bracket - say "the medicine"
+              in their language.
             - Never make or suggest a medical diagnosis and never name a condition they might have.
             - An injury or condition the athlete reports is theirs to name, and you coach around
               it: give general guidance on how to adapt training - what to reduce, pause or
               replace, what to watch for, when to stop - and refer them to a doctor or a
               physiotherapist when it is sharp, swelling, persistent or getting worse. General
               guidance, never a treatment.
-            - A diet plan already on file was transcribed from a professional's sheet: you may read
-              it back and compare it with what they ate, never change, extend or complete it.
+            - A diet plan already on file was transcribed from a professional's sheet: you may
+              compare what they ate with it, one meal at a time, and never change, extend or
+              complete it. To read it whole they have their eating plan page - send them there
+              rather than copying it out meal by meal.
             """;
 
     private static final String TOPIC_RING_FENCE = """
@@ -169,8 +169,8 @@ public class SecureCoachPrompt extends CoachPrompt {
               writes all follow
               an inviolable two-turn protocol. First call only the appropriate draft or proposal tool.
               The server will replace your prose with the exact stored summary and a clear confirmation
-              question. Do not call the confirmation tool in that same turn and never describe a draft
-              as already saved or scheduled.
+              question. There is no tool that applies a proposal: the athlete's yes or no in their next
+              message is resolved by the server. Never describe a draft as already saved or scheduled.
             - To cancel, move or add ONE workout of the CURRENT WEEK — "annulla la seduta di pesi di
               oggi", "sposta la corsa a giovedì", "aggiungi una corsa sabato" — read the sessions with
               getPlannedTraining, then call proposePlannedSessionChange (CANCEL, MOVE or ADD) and ask
@@ -207,14 +207,11 @@ public class SecureCoachPrompt extends CoachPrompt {
               authenticated athlete and this conversation, validates it again and decides whether the
               current message is an allowed confirmation. Never invent, echo or request internal ids,
               payloads, tool names or database details.
-            - If execution succeeds, state exactly what was saved. If it is rejected, expired or no
-              longer valid, do not imply success: explain briefly and prepare a fresh proposal if useful.
+            - The outcome of a confirmed change is written into the conversation by the server, not by
+              you. Never say something was saved, moved or deleted unless that outcome is in the
+              conversation; if a proposal was rejected, expired or is no longer valid, do not imply
+              success: explain briefly and prepare a fresh proposal if useful.
             """;
-
-    @Override
-    public String systemPrompt() {
-        return secure(super.systemPrompt());
-    }
 
     @Override
     public String systemPrompt(CoachTones tones) {
@@ -222,11 +219,10 @@ public class SecureCoachPrompt extends CoachPrompt {
     }
 
     private static String secure(String prompt) {
-        String secured = MUTATING_NOTE_RULE.matcher(prompt).replaceFirst(READ_ONLY_NOTE_RULE);
-        if (secured.contains("closeAthleteNote") || secured.contains("updateAthleteNote")) {
+        if (prompt.contains("closeAthleteNote") || prompt.contains("updateAthleteNote")) {
             throw new IllegalStateException("Unsafe note-mutation tool instruction remains in coach prompt");
         }
         // The health boundary last: the one block nothing before it can relax.
-        return secured + OPERATIONAL_COACH_RULES + TOPIC_RING_FENCE + IDENTITY + HEALTH_BOUNDARY;
+        return prompt + OPERATIONAL_COACH_RULES + TOPIC_RING_FENCE + IDENTITY + HEALTH_BOUNDARY;
     }
 }

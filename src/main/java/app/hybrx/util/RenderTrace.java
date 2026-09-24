@@ -29,20 +29,18 @@ import java.util.List;
  */
 public final class RenderTrace {
 
-    private final String what;
     private final long startedNanos;
     private final List<String> phases = new ArrayList<>();
     private long lastMark;
 
-    private RenderTrace(String what) {
-        this.what = what;
+    private RenderTrace() {
         this.startedNanos = System.nanoTime();
         this.lastMark = startedNanos;
     }
 
     /** Starts timing one render. */
-    public static RenderTrace start(String what) {
-        return new RenderTrace(what);
+    public static RenderTrace start() {
+        return new RenderTrace();
     }
 
     /**

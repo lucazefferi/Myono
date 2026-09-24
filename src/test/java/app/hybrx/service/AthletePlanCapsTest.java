@@ -51,7 +51,7 @@ class AthletePlanCapsTest {
     }
 
     private void alreadySpent(long spent) {
-        when(calls.countCappedFor(any(), any(Instant.class), any(), any(), any(), any())).thenReturn(spent);
+        when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(spent);
     }
 
     @Test
@@ -121,17 +121,17 @@ class AthletePlanCapsTest {
                 .isNull();
     }
 
-    /** E il conteggio delle domande non vede le foto: sono escluse dalla query, non sottratte. */
+    /**
+     * E il conteggio delle domande non vede le foto: sono escluse dalla query, non sottratte. Le
+     * domande sono le righe senza corsia, e una foto ne ha una - un prefisso che finisce con i due
+     * punti; la query gira su PostgreSQL in {@code TheAthletesQuestionsAreTheRowsWithoutALaneIT}.
+     */
     @Test
     @DisplayName("una foto non consuma una delle domande")
-    void aPhotoIsNotAQuestion() throws Exception {
-        String source = java.nio.file.Files.readString(
-                java.nio.file.Path.of("src/main/java/app/hybrx/service/AiBudgetGuard.java"),
-                java.nio.charset.StandardCharsets.UTF_8);
-
-        assertThat(source)
-                .as("il prefisso delle foto e' fra le esclusioni del conteggio delle domande")
-                .contains("UNCAPPED_PREFIX + \"%\", ADVICE_PREFIX + \"%\", PHOTO_PREFIX + \"%\"");
+    void aPhotoIsNotAQuestion() {
+        assertThat(AiBudgetGuard.PHOTO_PREFIX)
+                .as("il prefisso delle foto e' una corsia, e le corsie non sono domande")
+                .endsWith(":");
     }
 
     /**

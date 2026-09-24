@@ -42,27 +42,28 @@ public class ActivityQueryRepository {
     }
 
     /**
-     * One page of the athlete's activities, newest first.
+     * The athlete's newest activities, at most {@code limit} of them.
      *
      * <p>Matches the {@code (user_id, start_time DESC)} index exactly, so PostgreSQL uses it for
      * both the filtering and the ordering and never sorts a result set in memory.
      *
-     * @param limit  page size, already validated by the caller
-     * @param offset rows to skip
+     * <p>It was a page, with an offset that every caller passed as zero once the list screen went:
+     * the history reads the two tables by itself (scan round 3).
+     *
+     * @param limit how many rows, already validated by the caller
      */
-    public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
+    public List<ActivitySummary> findNewest(UUID userId, ActivityFilter filter, int limit) {
         StringBuilder sql = new StringBuilder(
-                "SELECT " + SUMMARY_COLUMNS + " FROM activities WHERE user_id = ?\n");
+                "SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?\n");
         List<Object> params = new ArrayList<>();
         params.add(userId);
         appendFilters(sql, params, filter);
 
         // ", id DESC": two workouts at the same instant (a watch and Strava, a manual entry) are a
-        // tie the database may break differently on each query, and a page boundary between them
-        // shows one twice and the other never (scan S-046).
-        sql.append(" ORDER BY start_time DESC, id DESC LIMIT ? OFFSET ?");
+        // tie the database may break differently on each query, and a limit falling between them
+        // keeps one or the other at random (scan S-046).
+        sql.append(" ORDER BY start_time DESC, id DESC LIMIT ?");
         params.add(limit);
-        params.add(offset);
 
         return jdbc.query(sql.toString(), this::mapSummary, params.toArray());
     }
@@ -291,7 +292,6 @@ public class ActivityQueryRepository {
                        COALESCE(sum(a.distance_m)
                                 FILTER (WHERE ?::text[] IS NULL
                                         OR a.sport_type = ANY(?::text[])), 0) AS meters,
-                       COALESCE(sum(a.duration_s), 0) AS seconds,
                        count(a.id)                    AS sessions
                 FROM week_series w
                 LEFT JOIN activities a
@@ -308,7 +308,6 @@ public class ActivityQueryRepository {
                 (rs, row) -> new WeeklyVolume(
                         rs.getTimestamp("week_start").toInstant(),
                         rs.getDouble("meters"),
-                        rs.getInt("seconds"),
                         rs.getInt("sessions")),
                 athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, weeks,
                 athleteZone);
@@ -352,8 +351,8 @@ public class ActivityQueryRepository {
                 SELECT (g.week_local AT TIME ZONE ?) AS week_start,
                        g.sport                        AS sport_type,
                        COALESCE(sum(a.distance_m), 0) AS meters,
-                       COALESCE(sum(a.duration_s), 0) AS seconds,
-                       count(a.id)                    AS sessions
+                       count(a.id)                    AS sessions,
+                       count(DISTINCT (a.start_time AT TIME ZONE ?)::date) AS days
                 FROM grid g
                 LEFT JOIN activities a
                        ON a.user_id = ? AND a.sport_type = g.sport
@@ -367,18 +366,70 @@ public class ActivityQueryRepository {
                         rs.getTimestamp("week_start").toInstant(),
                         rs.getString("sport_type"),
                         rs.getDouble("meters"),
-                        rs.getInt("seconds"),
-                        rs.getInt("sessions")),
-                athleteZone, weeks, athleteZone, wanted, athleteZone, userId, weeks, athleteZone);
+                        rs.getInt("sessions"),
+                        rs.getInt("days")),
+                athleteZone, weeks, athleteZone, wanted, athleteZone, athleteZone, userId, weeks, athleteZone);
     }
 
-    /** One discipline's totals in one week. */
+    /**
+     * One discipline's totals over a period: sessions, metres, the pace of the whole period and the
+     * mean heart rate. The pace is time over distance, not a mean of paces, so a long run weighs
+     * what it lasted.
+     */
+    public record SportPeriod(String sportType, int sessions, double distanceMeters,
+            Double paceSecondsPerKm, Integer avgHeartRate) {
+    }
+
+    /**
+     * Every workout between two instants, one row per discipline - for the coach's «am I improving?».
+     *
+     * <p>The tool used to sum the first page of the list in Java: twenty rows, so a period with more
+     * workouts than that was cut short, and one pace averaged over every discipline, walks included.
+     * Asked about a month of faster running with walks added, the coach read «pace 47% worse, same
+     * distance» (scan round 3, C-2). Here the database counts all of them, by discipline, between
+     * instants that do not overlap: {@code >= from} and {@code < to}.
+     */
+    public List<SportPeriod> periodBySport(UUID userId, Instant from, Instant to) {
+        return jdbc.query("""
+                SELECT sport_type,
+                       count(*) AS sessions,
+                       COALESCE(sum(distance_m), 0) AS distance_m,
+                       sum(COALESCE(moving_time_s, duration_s))
+                           FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0)
+                         * 1000.0
+                         / NULLIF(sum(distance_m)
+                           FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0), 0)
+                           AS pace_s_km,
+                       round(avg(avg_hr)) AS avg_hr
+                  FROM activities
+                 WHERE user_id = ? AND start_time >= ? AND start_time < ?
+                 GROUP BY sport_type
+                 ORDER BY sport_type
+                """, (rs, row) -> {
+                    Double hr = decimal(rs, "avg_hr");
+                    Double pace = decimal(rs, "pace_s_km");
+                    return new SportPeriod(rs.getString("sport_type"), rs.getInt("sessions"),
+                            decimal(rs, "distance_m"),
+                            pace == null ? null : Math.round(pace * 10) / 10.0,
+                            hr == null ? null : hr.intValue());
+                }, userId, java.sql.Timestamp.from(from), java.sql.Timestamp.from(to));
+    }
+
+    /**
+     * One discipline's totals in one week.
+     *
+     * @param sessions the rows, which the bar prints as «2 ×»
+     * @param days     the athlete's days with at least one of them, which is what a target in
+     *                 sessions counts - «più allenamenti dello stesso tipo in un giorno contano come
+     *                 uno» - and what the week's percentage beside it already counted (scan, giro 3,
+     *                 S-167)
+     */
     public record SportWeek(Instant weekStart, String sportType, double distanceMeters,
-            int durationSeconds, int sessions) {
+            int sessions, int days) {
     }
 
     /** A single week's totals. */
-    public record WeeklyVolume(Instant weekStart, double distanceMeters, int durationSeconds, int sessions) {
+    public record WeeklyVolume(Instant weekStart, double distanceMeters, int sessions) {
     }
 
     /**
@@ -537,6 +588,11 @@ public class ActivityQueryRepository {
      * piu' basso, e la riga dice da dove viene: un record che non lo dice e' un record che qualcuno
      * contestera' guardando l'orologio.
      *
+     * <p><b>Dei risultati, solo le corse</b>, come degli allenamenti. La disciplina di un risultato
+     * e' quella della data segnata, copiata quando lo si registra (V99); una gara di cui l'atleta
+     * non l'ha detta conta come corsa, come contava prima (scan S-144). Una disciplina corretta
+     * sulla data dopo aver registrato il risultato non arriva fin qui: resta quella copiata.
+     *
      * <p><b>Una query, e il conto lo fa il database.</b> Le finestre contano dentro a PostgreSQL su
      * due indici che esistono gia' - {@code (user_id, start_time)} e {@code (user_id,
      * happened_on)} - e tornano al massimo quattro righe. Uno stream su mille allenamenti per
@@ -551,20 +607,24 @@ public class ActivityQueryRepository {
                 WITH every_effort AS (
                     SELECT a.duration_s, a.distance_m,
                            (a.start_time AT TIME ZONE ?)::date AS on_day,
-                           false AS declared
+                           -- Un allenamento scritto a mano non e' «rilevato» (scan, giro 3, S-170).
+                           CASE WHEN a.source = 'MANUAL' THEN ? ELSE ? END AS origin
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.sport_type = 'RUNNING'
                        AND a.distance_m IS NOT NULL
                        AND a.duration_s > 0
                     UNION ALL
-                    SELECT r.duration_s, r.distance_m, r.happened_on, true
+                    SELECT r.duration_s, r.distance_m, r.happened_on, ?
                       FROM athlete_results r
                      WHERE r.user_id = ?
                        AND r.distance_m IS NOT NULL
                        AND r.duration_s > 0
+                       -- Solo una corsa, o una gara di cui l'atleta non ha detto la disciplina: una
+                       -- cronometro in bici di 10 km era il record dei 10 km (scan S-144).
+                       AND (r.sport IS NULL OR r.sport = 'RUNNING')
                 ), bucketed AS (
-                    SELECT duration_s, on_day, declared,
+                    SELECT duration_s, on_day, origin,
                            CASE WHEN distance_m BETWEEN  990  AND 1100  THEN '1k'
                                 WHEN distance_m BETWEEN 4950  AND 5500  THEN '5k'
                                 WHEN distance_m BETWEEN 9900  AND 10900 THEN '10k'
@@ -573,13 +633,13 @@ public class ActivityQueryRepository {
                            END AS bucket
                       FROM every_effort
                 ), ranked AS (
-                    SELECT bucket, duration_s, on_day, declared,
+                    SELECT bucket, duration_s, on_day, origin,
                            row_number() OVER (
                                PARTITION BY bucket ORDER BY duration_s, on_day) AS place
                       FROM bucketed
                      WHERE bucket IS NOT NULL
                 )
-                SELECT bucket, duration_s, on_day, declared
+                SELECT bucket, duration_s, on_day, origin
                   FROM ranked WHERE place = 1
                  ORDER BY CASE bucket WHEN '1k' THEN 1 WHEN '5k' THEN 2 WHEN '10k' THEN 3
                                       WHEN 'half' THEN 4 ELSE 5 END
@@ -588,8 +648,9 @@ public class ActivityQueryRepository {
                         rs.getString("bucket"),
                         rs.getInt("duration_s"),
                         rs.getObject("on_day", java.time.LocalDate.class),
-                        rs.getBoolean("declared")),
-                zone.getId(), userId, userId);
+                        rs.getString("origin")),
+                zone.getId(), app.hybrx.dto.PersonalRecord.MANUAL, app.hybrx.dto.PersonalRecord.DETECTED,
+                userId, app.hybrx.dto.PersonalRecord.RACE, userId);
     }
 
     /**
@@ -701,7 +762,7 @@ public class ActivityQueryRepository {
         // the columns run into the FROM at the other end. Neither is a compile error; the first
         // thing that says so is Postgres, at runtime, on the athlete's dashboard.
         return jdbc.query("SELECT\n" + SUMMARY_COLUMNS + "\n" + """
-                FROM activities
+                FROM activities a
                 WHERE user_id = ? AND start_time >= ?
                 ORDER BY start_time DESC
                 LIMIT ?
@@ -719,15 +780,17 @@ public class ActivityQueryRepository {
             sql.append(" AND sport_type = ?");
             params.add(filter.sportType());
         }
+        // The athlete's days, not Greenwich's: at midnight UTC a run at half past midnight in Rome
+        // was the day before (scan, giro 3, S-165). UTC only when a caller gives no zone.
+        java.time.ZoneId zone = filter.zone() == null ? ZoneOffset.UTC : filter.zone();
         if (filter.from() != null) {
             sql.append(" AND start_time >= ?");
-            params.add(java.sql.Timestamp.from(filter.from().atStartOfDay(ZoneOffset.UTC).toInstant()));
+            params.add(java.sql.Timestamp.from(filter.from().atStartOfDay(zone).toInstant()));
         }
         if (filter.to() != null) {
             // Inclusive of the whole end day, which is what a person means by "up to the 14th".
             sql.append(" AND start_time < ?");
-            params.add(java.sql.Timestamp.from(
-                    filter.to().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
+            params.add(java.sql.Timestamp.from(filter.to().plusDays(1).atStartOfDay(zone).toInstant()));
         }
     }
 
@@ -747,7 +810,8 @@ public class ActivityQueryRepository {
     private static final String SUMMARY_COLUMNS = """
             id, start_time, sport_type, title, duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
-            calories, source, external_id, effectiveness""";
+            calories, source, effectiveness,
+            """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session";
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
         String source = rs.getString("source");
@@ -766,7 +830,7 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "avg_power_w"),
                 nullableInt(rs, "calories"),
                 source,
-                inAppSessionId(source, rs.getString("external_id")),
+                ActivitySourceRepository.asSessionId(rs.getString("in_app_session")).orElse(null),
                 gradeOf(rs.getString("effectiveness")));
     }
 
@@ -783,25 +847,6 @@ public class ActivityQueryRepository {
         try {
             return app.hybrx.model.WorkoutEffectiveness.valueOf(stored);
         } catch (IllegalArgumentException unknown) {
-            return null;
-        }
-    }
-
-    /**
-     * The workout session behind an in-app row.
-     *
-     * <p>Only for {@code IN_APP}, and parsed rather than trusted: {@code external_id} holds a
-     * Strava id for one source and a file hash for another, so reading it as a session id anywhere
-     * else would be wrong. A value that is not a UUID yields null rather than an exception — a
-     * malformed row must not be able to take the whole history page down.
-     */
-    private static UUID inAppSessionId(String source, String externalId) {
-        if (!Activity.SOURCE_IN_APP.equals(source) || externalId == null) {
-            return null;
-        }
-        try {
-            return UUID.fromString(externalId);
-        } catch (IllegalArgumentException notAUuid) {
             return null;
         }
     }

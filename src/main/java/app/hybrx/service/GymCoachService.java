@@ -18,7 +18,7 @@ import app.hybrx.model.WorkoutSession;
  * {@link AiBudgetGuard} ledger, the same concurrency limit, and the same sanitising step before
  * anything reaches a page (spec §7.8, §9.9, §9.10).
  *
- * <p>The prompt context can be prepared separately from the provider call. That split is deliberate:
+ * <p>The prompt context is prepared separately from the provider call. That split is deliberate:
  * callers that own a database transaction build an immutable {@link String} snapshot while their
  * entities are attached, commit, and only then call the external provider. A slow model therefore
  * never holds a database connection open just to keep a JPA entity readable.
@@ -57,19 +57,12 @@ public class GymCoachService {
      * Chi lo preme non sta chiedendo cosa è cambiato: chiede se andava bene così, e «il piano l'hai
      * rispettato» è una risposta. Quante chiamate si pagano lo decide {@code AiBudgetGuard}, che è
      * il posto in cui si decide, e non una condizione sparsa qui.
+     *
+     * <p>Riceve la fotografia di {@link #exerciseContext}, non l'esercizio: nessuna entità JPA
+     * resta viva mentre il modello risponde.
      */
-    public GymCoachReply exerciseFeedback(UUID userId, WorkoutExerciseLog exercise) {
-        return exerciseFeedback(userId, exerciseContext(exercise));
-    }
-
-    /** Executes a previously snapshotted exercise request, with no JPA entity kept alive. */
     public GymCoachReply exerciseFeedback(UUID userId, String context) {
         return ask(userId, "gym-feedback", context);
-    }
-
-    /** Analyses the whole session at "Termina Allenamento": every exercise, once. */
-    public GymCoachReply sessionSummary(UUID userId, WorkoutSession session) {
-        return sessionSummary(userId, sessionContext(session));
     }
 
     /** Executes a previously snapshotted session request, with no JPA entity kept alive. */

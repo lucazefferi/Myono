@@ -20,8 +20,9 @@ import java.time.format.DateTimeFormatter;
  * <p>Singular and plural are separate keys instead of a {@code choice} format. Two keys are something
  * a translator can read; {@code {0,choice,1#hour|1<hours}} is something they will break.
  *
- * <p>Everything is UTC, like every other instant this application shows. A per-athlete timezone is a
- * change to every date in the interface, not to this one.
+ * <p>The date past seven days is written in UTC, and it is the one date in the interface that still
+ * is: every other one is in the athlete's zone ({@code AthleteTimeFormat}, {@code AthleteClock}).
+ * It is the Strava "last synchronised" line, where a day either side decides nothing.
  */
 public final class RelativeTime {
 

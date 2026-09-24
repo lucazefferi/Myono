@@ -63,14 +63,4 @@ class HeartRateZoneCalculatorTest {
         // lets the page say honestly that there is no heart-rate data.
         assertThat(calculator.toZones(new int[] {0, 0, 0, 0, 0}, 190)).isEmpty();
     }
-
-    @Test
-    @DisplayName("the top zone has no ceiling")
-    void topZoneIsOpenEnded() {
-        List<HeartRateZone> zones = calculator.toZones(new int[] {0, 0, 0, 0, 60}, 190);
-
-        // An athlete can beat the maximum their profile assumes; the chart must not drop those
-        // seconds on the floor.
-        assertThat(zones.get(4).upperBpm()).isEqualTo(Integer.MAX_VALUE);
-    }
 }

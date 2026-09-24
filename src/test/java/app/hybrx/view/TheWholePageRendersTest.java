@@ -287,8 +287,8 @@ class TheWholePageRendersTest {
     void aRunDetailRendersToTheEnd() {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 2950,
-                    10000.0, 300.0, 150, 172, null, null, 170, 40.0, 700, 80.0, List.of(),
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
+                            300.0, 150, null, List.of(),
                     "FIT_UPLOAD", null));
             context.setVariable("hasDetailedData", false);
             // Il costruttore vero è package-private di proposito: basta il pezzo che il template usa.
@@ -309,8 +309,8 @@ class TheWholePageRendersTest {
     void aRunWithChartsSaysUntilWhen() {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
-                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 2950,
-                    10000.0, 300.0, 150, 172, null, null, 170, 40.0, 700, 80.0, List.of(),
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
+                            300.0, 150, null, List.of(),
                     "FIT_UPLOAD", null));
             context.setVariable("hasDetailedData", true);
             context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));

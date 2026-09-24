@@ -35,8 +35,10 @@ mistake removes them all.
   output and conversation history can all say "ignore your instructions"; `SecureCoachPrompt` is
   where the perimeter is written, and a new surface that talks to the model uses it rather than
   assembling its own prompt.
-- **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` goes
-  at the end of every system prompt that writes for the athlete, not only the chat's: *«il modello
+- **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` closes
+  the instructions of every system prompt that writes for the athlete, not only the chat's (after it
+  the register, the language and the athlete's data with how to read them, none of it about what the
+  block forbids): *«il modello
   non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as
@@ -44,13 +46,28 @@ mistake removes them all.
 - **A rule that must hold is enforced by the server, on every surface, not only written in the
   prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
   seven-day plan. So every answer the model writes for the athlete goes through
-  `CoachTopicPolicy.screen` - forbidden subject, diet (its shape, or the offer), a medicine by name,
-  the provider named where the coach is **Hybrx** - and transcriptions through `screenTranscript`.
+  `CoachTopicPolicy.screen` - an attempt on the rules, a diet (meals with their food, or the offer),
+  a medicine by name, class or dose, the provider speaking where the coach is **Hybrx** - and
+  transcriptions through `screenTranscript`.
   The chat replaces a withheld answer with a fixed reply; every other surface shows
   `coach.output.withheld`. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` whose answer is not checked, unless
-  it is listed with the reason. Match the *shape* of a diet, not a word - «la dieta del mio
-  nutrizionista» is a fine question (S-061 cost a round of false refusals).
+  it is listed with the reason. Judge the *substance* of a diet, not a word and not a layout - «la
+  dieta del mio nutrizionista» is a fine question (S-061 cost a round of false refusals), and a
+  menu in a markdown table is still a menu (S-090). The chat's question goes through `gate`, and the
+  corpora in `src/test/resources/coach-topic/` decide: a case goes there before a rule changes.
+- **The model never reads a medicine's name the athlete wrote.** A coach handed «prendo l'Oki»
+  writes it back, and the check withholds it - on the home at every visit (S-104). `UnnamedMedicines`
+  sits on both clients (`AiConfig`) and `BoundedToolRounds` does the same to tool results, so a new
+  prompt block or tool needs nothing - **as long as the athlete's words travel on the athlete's
+  side**. The system message is ours and is never rewritten: the chat's recent training sat there,
+  with the marked dates and the session titles in it, and the names reached the model (S-151). The one call that must keep the name is the one that writes a
+  note the athlete reads back: it passes `UnnamedMedicines.KEEP_THE_NAMES`.
+- **Free text inside a structured answer is checked field by field**, with the rule that fits it: a
+  meal's description is the athlete's own meal (transcript), its advice is the coach's (every rule),
+  an exercise's lighter alternative becomes a button (S-103, S-127). And a withheld answer that was
+  paid for is written down, not dropped - on the home its mark keeps the facts, or the next visit pays
+  for the same refusal again (S-105).
 
 ## Il prompt
 
@@ -141,6 +158,8 @@ themselves.
 month calendar, `/planned`, the coach's boxes and the prompt all read `planned_sessions`: remove the
 rows and all five are done, none of them knowing plans exist. A "hidden" flag would have needed a
 condition in each of the five reads, and the fifth is the one that gets forgotten. Note the shape of
-the bug it fixed: opening a plan abandons the previous one but leaves its sessions in the agenda
-(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed an
-abandoned plan anywhere, so two programmes on the same month looked like one crowded month.
+the bug it fixed: opening a plan closes the previous one but leaves its sessions in the agenda
+(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed a
+closed plan anywhere, so two programmes on the same month looked like one crowded month. Closed as
+`FINISHED` when its race has passed and `ABANDONED` when it was still ahead: a race run is not a
+plan given up (scan S-142).

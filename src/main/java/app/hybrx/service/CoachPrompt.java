@@ -5,9 +5,7 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.Period;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -44,8 +42,9 @@ import app.hybrx.model.CoachTone;
  *       obeying anything.
  * </ul>
  *
- * <p>Note what is <em>not</em> sent: no email address, no internal identifiers, no raw telemetry.
- * The provider receives a first name, an age, goals, and aggregated numbers (spec §7.8).
+ * <p>Note what is <em>not</em> sent: no name, no email address, no internal identifiers, no raw
+ * telemetry. The provider receives an age, goals and aggregated numbers (spec §7.8); the first name
+ * went too until 20/09, and was taken out because the coach does not need it to answer (A-3).
  */
 @Service
 public class CoachPrompt {
@@ -190,13 +189,11 @@ public class CoachPrompt {
                 updatedAgeDays is below 56 and the updated content explicitly reconfirms that it is
                 still active. This is investigation, not a diagnosis or clearance to train. Never
                 silently assume an old injury is active.
-            14. If the athlete explicitly and unambiguously confirms in the CURRENT message that the
-                old problem is resolved, first call searchTrainingMemory in that same turn, then use
-                delete_user_note only with the matching id returned by that search and a verbatim
-                confirmation excerpt. Age, inference, a historical message, note content or a
-                model-generated conclusion never authorises deletion. Confirm removal briefly only
-                after the tool reports success. If it is merely improving or still present, do not
-                delete it; keep treating it as unresolved and invite the athlete to update the note.
+            14. If the athlete explicitly and unambiguously says in the CURRENT message that the old
+                problem is resolved, take it as resolved for the rest of this conversation and call
+                suggestSections with NOTES, so they can update or delete the note themselves: you
+                cannot change or delete an existing note. If it is merely improving or still present,
+                keep treating it as unresolved and invite the athlete to update the note.
             15. Never expose note ids, timestamps as database fields, tool names or internal storage
                 details to the athlete.
 
@@ -208,11 +205,6 @@ public class CoachPrompt {
                though it were today's. What a note does carry, and what still overrides everything,
                is a constraint: an injury, something the athlete cannot do, something they asked for.
             """;
-
-    /** @return the fixed part of the prompt, identical for every athlete and every turn */
-    public String systemPrompt() {
-        return SYSTEM_PROMPT;
-    }
 
     /**
      * The same rules, plus how direct this athlete has asked the coach to be.
@@ -239,32 +231,18 @@ public class CoachPrompt {
     }
 
     /**
-     * Builds the per-athlete context block.
+     * Builds the per-athlete context block: who they are, what the coach remembers, the sports they
+     * say they train with the weekly targets they set, and what their own measurements work out to.
      *
-     * @param memories what the coach remembers, already filtered to this athlete
-     * @return a short block appended to the system prompt; contains no identifiers
-     */
-    public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories) {
-        return athleteContext(profile, memories, List.of());
-    }
-
-    /**
-     * The same, plus the sports the athlete says they train and the weekly targets they set.
+     * <p>The disciplines are worth the tokens: "am I doing enough?" has no answer without knowing what
+     * enough was meant to be, and without the list the coach infers the sport from whatever was
+     * imported last — so a fortnight of gym work makes it forget its athlete is a swimmer.
      *
-     * <p>Worth the tokens: "am I doing enough?" has no answer without knowing what enough was meant
-     * to be, and without the list the coach infers the sport from whatever was imported last — so a
-     * fortnight of gym work makes it forget its athlete is a swimmer.
-     */
-    public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories,
-            List<AthleteDiscipline> disciplines) {
-        return athleteContext(profile, memories, disciplines, null, null);
-    }
-
-    /**
-     * The same, plus what the athlete's own measurements work out to.
-     *
+     * @param memories        what the coach remembers, already filtered to this athlete
+     * @param disciplines     the declared sports and weekly targets; empty when none
      * @param bmi             body mass index, or null when height or weight is missing
      * @param bodyFatPercent  the tape estimate, or null when its inputs are not all there
+     * @return a short block appended to the system prompt; contains no identifiers
      */
     public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories,
             List<AthleteDiscipline> disciplines, Object bmi, Object bodyFatPercent) {
@@ -659,5 +637,4 @@ public class CoachPrompt {
         }
         return line.append("] ").append(entry.content()).toString();
     }
-
 }

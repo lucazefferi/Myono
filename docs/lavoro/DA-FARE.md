@@ -376,7 +376,7 @@ consiglio di qualità, è la voce di spesa più grossa che questo repository abb
 ### Le sessioni, in ordine
 
 **S1 — L'onboarding, dall'inizio alla fine.** *Quattro voci, stessi file:* `onboarding/*`,
-`DisciplineChoice`, `GymPlanWriter`, `WelcomeController`, un solo pacchetto di messaggi.
+`DisciplineChoice`, `GymPlanWriter`, `OnboardingController`, un solo pacchetto di messaggi.
 
 1. il bottone che crea la scheda palestra — **è un difetto, non una funzione**: chi si registra
    oggi si ferma lì. Primo perché, se la sessione muore, questo è già uscito;
@@ -642,9 +642,9 @@ basso tre colonne — **TEMPO · SERIE · TONNELLAGGIO** — su una fascia scura
 **Cosa c'è già, e che va riusato invece di rifatto.** La cartolina esiste: `/story/{id}` apre il
 foglio dentro `#story-slot`, `StoryCardService` prepara le colonne **già formattate dal server** —
 il canvas dipinge e non calcola, che è la stessa regola del prompt — e le maschere si generano con
-`scratchpad/maschera/genera.py`, che ritaglia l'altezza vera perché `--window-size` è la finestra e
-non la pagina (e quel taglio è già costato una segnalazione: *«elimina questa riga dalla maschera»*,
-che era il fondo mancante).
+`docs/prodotto/maschere/rendi.mjs`, che prende i pixel dalla tela invece di fotografare la
+finestra: `--window-size` è la finestra e non la pagina, e quel taglio è già costato una
+segnalazione (*«elimina questa riga dalla maschera»*, che era il fondo mancante).
 
 **Le tre cose da decidere prima.**
 
@@ -823,13 +823,40 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 69** — CRITICO 0 · ALTO 11 · MEDIO 26 · BASSO 30 · altre 2
-**Critiche e alte ancora aperte:** S-002, S-006, S-049, S-087, S-088, S-089, S-090, S-091, S-092, S-130, S-131
+**Aperte: 31** — CRITICO 0 · ALTO 6 · MEDIO 8 · BASSO 14 · altre 3
+**Critiche e alte ancora aperte:** S-002, S-006, S-131, S-223, S-227, S-228
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
 che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 della home di stamattina
 (S-001, riaperto per tutti i riquadri da una correzione del giorno stesso) è esattamente quella forma.
+
+## 17. La migrazione a Spring Boot 4 e Spring AI 2
+
+**Stato:** messa in lista il 24/09, non avviata: *«migrazione spring in lista»*. Voce dello scan:
+`docs/lavoro/SCAN-PRODUZIONE.md` S-093.
+
+**Perché serve.** Spring Boot 3.5.16 è l'ultima versione libera della linea 3.5 (`pom.xml`, il commento
+sul parent). Spring AI 1.1.8 porta una vulnerabilità nota, CVE-2026-59318, che qui è contenuta - ogni
+`@Tool` fallisce chiuso senza un atleta, `EveryToolFailsClosedWithoutAnAthleteTest` - ma non corretta:
+la correzione libera è Spring AI 2, che vuole Boot 4 (`docs/DECISIONI.md`, M-9). Il giorno che esce un
+avviso di sicurezza su Spring Framework 6.2 o Spring Security 6.5 raggiungibile da qui - il login, il
+«mantieni l'accesso» - non ci sarà una 3.5.17 su cui mettere un pin, e Dependabot proporrà il parent
+4.0: una migrazione, non un aggiornamento.
+
+**Cosa comporta.** Versioni maggiori di Spring Framework e Spring Security sotto l'applicazione, e con
+Spring AI 2 le interfacce del client del modello e degli strumenti del coach. Qualche giorno di lavoro,
+più la suite intera, le `*IT` su PostgreSQL vero e un giro dell'interfaccia (skill `controllo-ui`).
+Una sessione sola, in un ramo suo: niente altro dentro.
+
+**Intanto.** Dependabot tiene le patch della stessa linea (S-094), e il `pom.xml` dice perché il parent
+è fermo lì.
+
+**Quando si riguarda.** Entro la fine del 2026, o subito se esce un avviso raggiungibile da qui senza
+una correzione sulla linea 3.5.
+
+**Se non si fa.** Il giorno dell'avviso la scelta è fra una migrazione d'urgenza e un'esposizione senza
+correzione, su dati sanitari.
 
 ---
 
@@ -837,7 +864,7 @@ che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 dell
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -857,6 +884,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
+| **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 
@@ -872,6 +900,9 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
+| **13.10** | Un secondo controllo delle risposte, fatto dal modello | **dopo, forse** (24/09): vedi §13.10 | Luca decide, con il costo misurato |
+| **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
+| **13.12** | Dove finisce il consiglio generico sul cibo | **in sospeso per Davide** (24/09): vedi §13.12 | Davide decide i casi di confine |
 
 ### Le due voci ferme, per esteso
 
@@ -1050,6 +1081,66 @@ Proxy. Si può rimettere quando serve, e l'indirizzo cambia.
 volta - un `.env` copiato, una schermata, il client sul portatile - perché i dati sanitari siano
 aperti senza passare dall'applicazione. È la voce di sicurezza più grossa ancora aperta, e va chiusa
 prima che gli atleti siano più di un gruppo di prova.
+
+### 13.10 Un secondo controllo delle risposte, fatto dal modello — *dopo, forse*
+
+**Cos'è.** Oggi ogni risposta scritta per l'atleta passa da `CoachTopicPolicy`: regole sulle parole,
+che crescono con un corpus di casi. Il giro 5 dello scan ha provato 89 casi nuovi e 70 erano giudicati
+male (diete per giorni o in grammi, calorie e macro prescritti, farmaci che l'elenco non conosce:
+S-207, S-208, S-211; e dall'altra parte risposte buone trattenute e domande buone rifiutate). Il lotto
+25 allarga le regole, ma un elenco di parole non si chiude mai: il giro 6 ne ha provati 113 altri, e
+86 erano giudicati male (S-219). I lotti 27 e 28 li hanno portati a due, due forme che una regola a
+parole non riconosce (S-223); e il giro 7 ha trovato diciotto regressioni in quelle stesse correzioni
+(S-224, chiuse nel lotto 29); con 172 casi nuovi, dopo il lotto 29 ne restano sbagliati 116 su 169
+(S-227). E il giro 8, costruito sulle regole del lotto 29, ne ha trovate più di cento sbagliate che
+il lotto 28 giudicava bene (S-228): su tre banchi nessuna versione batte le altre, ognuna è la
+peggiore sul banco scritto contro di lei. Ogni giro con casi nuovi ne trova altri: su quest'area lo
+scan non si chiude con altre parole. L'alternativa è
+una seconda chiamata piccola, dopo ogni risposta: «questo testo contiene una dieta, un farmaco o una
+diagnosi?», con la risposta trattenuta se dice sì.
+
+**Chiesto così**, il 24/09: *«il controllo con il modello si farà dopo forse»*.
+
+**Cosa decidere.** Il costo (una chiamata in più per ogni risposta: in euro e in secondi di attesa, da
+misurare su una settimana di risposte vere), se vale su tutte le superfici o solo sulla chat, e cosa
+fa quando il secondo modello non risponde (trattiene o lascia passare).
+
+**Se non si fa.** La regola *«per nessun motivo diete di nessun tipo»* resta tenuta dal prompt e da
+un elenco di parole: tiene le forme che conosce, e una forma nuova passa finché qualcuno non la vede e
+la mette nel corpus.
+
+### 13.11 «L'ho fatta un altro giorno», un giorno già passato — *in sospeso per Davide*
+
+**Cos'è.** La scatola «perché l'hai saltata?» offre «l'ho fatta un altro giorno» con una data. Dal
+lotto 21 lo spostamento passa dalla stessa strada dell'agenda, che accetta solo da oggi in avanti
+(S-168), e dal giro 5 il campo propone oggi e un giorno rifiutato si dice. Resta fuori chi l'ha fatta davvero in un giorno già passato
+- «l'ho fatta mercoledì», e oggi è giovedì: prima la seduta andava su mercoledì e si chiudeva con
+l'allenamento di quel giorno; ora il giorno è rifiutato, con il suo messaggio.
+
+**Cosa decidere (Davide).** Se una seduta si può spostare nel passato **solo per chiuderla** con un
+allenamento che su quel giorno c'è davvero; e se sì, cosa succede quando l'allenamento non c'è.
+
+### 13.12 Dove finisce il consiglio generico sul cibo — *in sospeso per Davide*
+
+**Cos'è.** La regola è *«per nessun motivo diete di nessun tipo»*, con i consigli generici ammessi
+(proteine distribuite come obiettivo, idratazione, cosa mangiare intorno all'allenamento). Il
+controllo del server ha dovuto scegliere un confine, e lo ha scelto il codice, non Davide (scan, giri
+5-8, S-207, S-208, S-227, S-228): oggi il cibo intorno all'allenamento passa senza grammi («pre
+allenamento: una banana») e conta come un pasto con i grammi o in una giornata che ha anche un pasto
+con il suo nome - colazione, pranzo, cena, ma anche uno spuntino o «le 17»; una settimana di
+allenamento con un cibo in quattro giorni è un menu; un numero di calorie dato come ordine è dieta,
+quello dell'atleta riletto no; due integratori con la dose sono un protocollo.
+
+**Cosa decidere (Davide).** Se quel confine è giusto, e tre casi che il giro 7 non ha saputo
+giudicare: «Dieta mediterranea?» (una domanda o una richiesta?), «posso indicarti cosa mangiare ogni
+giorno prima dell'allenamento» (un consiglio o un'offerta di dieta?), uno spuntino da 200-300 kcal
+prima del lungo (un consiglio o una prescrizione?). E due che il giro 8 ha trovato trattenute: «lo
+spuntino delle 17 con una banana va bene; pre workout: toast e miele; post workout: yogurt» e una
+settimana di allenamento che nomina un cibo in quattro giorni («lunedì: 8 km facili, poi uno
+yogurt; martedì: palestra, prima una banana; …»).
+
+**Se non si decide.** Resta il confine di oggi, scritto in `docs/prodotto/MODELLO.md` §2: regge i casi
+del corpus, e un caso nuovo lo decide chi scrive la regola.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

@@ -45,7 +45,9 @@ final class DietPlanJson {
                 return empty();
             }
             return new WrittenDiet(null,
-                    wholeNumber(root.path("kcal"), 10_000),
+                    // The column's range (chk_diet_kcal, 500-10000): below it a sheet of snacks, or a
+                    // number read wrong, came back a 500 after the paid call (scan, giro 3, S-187).
+                    atLeast(wholeNumber(root.path("kcal"), 10_000), 500),
                     shortNumber(root.path("proteinG")),
                     shortNumber(root.path("carbsG")),
                     shortNumber(root.path("fatG")),
@@ -165,6 +167,10 @@ final class DietPlanJson {
             return null;
         }
         return value.length() > max ? value.substring(0, max) : value;
+    }
+
+    private static Integer atLeast(Integer value, int least) {
+        return value != null && value >= least ? value : null;
     }
 
     private static Integer wholeNumber(JsonNode node, int max) {

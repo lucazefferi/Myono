@@ -3,7 +3,6 @@ package app.hybrx.service;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +27,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  *
  * <ul>
  *   <li><b>stop.</b> Spring AI 1.1 repeats the round trip for as long as the model asks for tools,
- *       and every round re-sends the whole context and the forty-two tool schemas. The spec has
+ *       and every round re-sends the whole context and the schema of every tool. The spec has
  *       always said "at most five tool invocations per turn"; nothing enforced it. Past the
  *       ceiling the tools answer with a note that the budget for this turn is spent and the model
  *       is asked to reply with what it has; a model that asks again after the note ends the turn
@@ -36,6 +35,9 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  *   <li><b>count.</b> Each round's response passes through here, and its usage is the turn's so
  *       far (Spring AI accumulates it). A turn that ends without a final response - cut by the
  *       ceiling, or by the provider failing mid-turn - is billed from the last one seen.</li>
+ *   <li><b>and a ceiling on one round</b> ({@link #MOST_CALLS_PER_ROUND}): a round could ask for
+ *       any number of tools at once, and every result travels into the next completion - forty in
+ *       one round on the bench (scan S-006).</li>
  * </ul>
  *
  * <p>The turn is identified by {@link CoachTools#TURN_KEY} in the tool context, which
@@ -54,6 +56,13 @@ public class BoundedToolRounds implements ToolCallingManager {
     public record Spent(int rounds, int promptTokens, int completionTokens) {
         static final Spent NOTHING = new Spent(0, 0, 0);
     }
+
+    /**
+     * Tools one round may run. The most a real question needs at once is three or four - the week,
+     * the plan, the notes - and six leaves room; past it none runs, each is answered with the reason,
+     * and the model asks again for fewer.
+     */
+    static final int MOST_CALLS_PER_ROUND = 6;
 
     private final ToolCallingManager delegate;
     private final int maxRounds;
@@ -98,9 +107,42 @@ public class BoundedToolRounds implements ToolCallingManager {
         }
         if (now.rounds() > maxRounds) {
             log.info("Tool rounds for turn {} exceeded {}; asking the coach to answer", turnId, maxRounds);
-            return spentBudgetResult(prompt, response);
+            return answeredWith(prompt, response,
+                    "Tool budget for this turn is spent. Answer with what you already have.");
         }
-        return delegate.executeToolCalls(prompt, response);
+        int asked = response.getResult().getOutput().getToolCalls().size();
+        if (asked > MOST_CALLS_PER_ROUND) {
+            log.info("Turn {} asked for {} tools in one round; none run", turnId, asked);
+            return answeredWith(prompt, response, "Not run: ask for at most " + MOST_CALLS_PER_ROUND
+                    + " tools at once, only the ones this answer needs.");
+        }
+        return withoutMedicineNames(delegate.executeToolCalls(prompt, response));
+    }
+
+    /**
+     * What the tools found, with the athlete's medicines unnamed: the rule every call applies to the
+     * athlete's words ({@link UnnamedMedicines}), for the words a tool brings back - a note from the
+     * search, the note on an exercise, the nutritionist's plan (scan S-104). Every tool answer in the
+     * conversation, not only this round's: unnaming twice changes nothing.
+     */
+    private static ToolExecutionResult withoutMedicineNames(ToolExecutionResult result) {
+        List<Message> history = result.conversationHistory().stream()
+                .map(message -> message instanceof ToolResponseMessage tools ? unnamed(tools) : message)
+                .toList();
+        return ToolExecutionResult.builder()
+                .conversationHistory(history)
+                .returnDirect(result.returnDirect())
+                .build();
+    }
+
+    private static ToolResponseMessage unnamed(ToolResponseMessage tools) {
+        return ToolResponseMessage.builder()
+                .responses(tools.getResponses().stream()
+                        .map(reply -> new ToolResponseMessage.ToolResponse(reply.id(), reply.name(),
+                                CoachTopicPolicy.withoutMedicineNames(reply.responseData())))
+                        .toList())
+                .metadata(tools.getMetadata())
+                .build();
     }
 
     /**
@@ -135,13 +177,12 @@ public class BoundedToolRounds implements ToolCallingManager {
 
     /**
      * Answers every requested tool with the same sentence and hands the conversation back, so the
-     * model's next round is an answer rather than another request.
+     * model's next round is an answer - or a smaller request - rather than the same one.
      */
-    private static ToolExecutionResult spentBudgetResult(Prompt prompt, ChatResponse response) {
+    private static ToolExecutionResult answeredWith(Prompt prompt, ChatResponse response, String sentence) {
         AssistantMessage request = response.getResult().getOutput();
         List<ToolResponseMessage.ToolResponse> replies = request.getToolCalls().stream()
-                .map(call -> new ToolResponseMessage.ToolResponse(call.id(), call.name(),
-                        "Tool budget for this turn is spent. Answer with what you already have."))
+                .map(call -> new ToolResponseMessage.ToolResponse(call.id(), call.name(), sentence))
                 .toList();
         List<Message> history = new java.util.ArrayList<>(prompt.getInstructions());
         history.add(request);

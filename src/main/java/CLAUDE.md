@@ -33,13 +33,28 @@ one is a 500.
 l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **riferimento a metodo**
 `::nome`, che non ha parentesi. Un setaccio che cerca le parentesi dichiara morti quattro metodi vivi
 - `AthleteGoal::impliesRunningAndGym` e compagni - e se ne accorge il compilatore, cioe' dopo averli
-tolti. E il complementare vale per il foglio di stile: una classe che non compare in nessun template
-puo' essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
-`'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il **prefisso**.
+tolti. Una quarta strada il compilatore non la vede: una prova che prende il metodo **per nome**
+(`getMethod("ask", ...)`). Il 24/09 la compilazione pulita era verde e la suite no: per questo dopo
+una potatura si esegue tutto, non si compila soltanto. E una quinta, che non vede nemmeno la suite:
+un record servito come JSON, i cui componenti li legge **per nome** uno script (`app.js`,
+`health-sync.js`) da quello che scrive Jackson - `TelemetrySeries.offsets` non ha un chiamante in
+Java e senza di lui i grafici sono vuoti. `TheJsonTheScriptsReadKeepsItsNamesTest` tiene quei nomi.
+E il complementare vale per il foglio di stile: una classe che non compare in nessun template puo'
+essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
+`'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il
+**prefisso**.
 E un **attributo di modello** non si legge solo nei template: `gatherBanners` prende tre valori dal
 modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` li ha tolti, e tre
 avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in
 `src/main/java` (`TheHomeBannersAreLitTest`).
+
+**Un campo che il modulo non manda arriva nullo, e l'handler non lo scrive.** Tre volte nello
+stesso giro, tutte silenziose: la nota di un record (S-143), la nota della seduta che «Termina» non
+porta (S-146), l'ora e la durata di una gara che il modulo di modifica non aveva (S-147) - l'handler
+leggeva il parametro, riceveva null e cancellava quello che c'era. Quando un modulo perde un campo,
+l'handler perde il parametro nello stesso commit. Quando un handler serve pagine che chiedono cose
+diverse, chi salva dice cosa la sua pagina ha chiesto (`AthleteDiscipline.Asked`, S-148), e solo lì
+il vuoto cancella. `AFormSendsWhatItsHandlerReadsTest` tiene le coppie in cui l'assenza cancellava.
 
 **Chi sposta o toglie un metodo si porta dietro il suo javadoc.** Lasciato li', resta impilato sopra
 il javadoc del metodo dopo: non documenta niente, e chi legge lo prende per la descrizione di quello
@@ -47,7 +62,9 @@ sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano 
 non c'era piu' - cinque controller che "leggevano gli upload con `getBytes()`" mentre delegavano gia'
 a `PhotoIntake`. `NoJavadocIsStackedOnAnotherTest` li rifiuta. Lo stesso vale per un commento che
 cita un test o un metodo per nome: quando il nome cambia, il commento mente (`CoachAsksAboutOldNotesTest`
-e `NightlyJobs.purgeHealthRequestLimits` non esistono con quel nome).
+e `NightlyJobs.purgeHealthRequestLimits` non esistono con quel nome). Per i `{@link}` lo dice il
+compilatore: `-Xdoclint:reference/private` nel `pom.xml` ferma la build su un link a qualcosa che
+non c'e' piu' - o a una classe che il file non importa, e allora si scrive il nome completo.
 
 **A cycle between beans and nothing boots, with the suite green.** Spring Boot refuses circular
 references at start-up, and no unit test here starts the context - they build services by hand,
@@ -71,6 +88,11 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
 - **Deny by default.** Only login, registration and static assets are public; a new endpoint is
   authenticated unless someone deliberately opens it. Ownership is inside the query, never a layer
   on top, and never a parameter the browser supplies.
+- **Un limite si conta sul soggetto giusto.** Un atleta con `RateLimiter.tryConsumeFor(id, ...)`,
+  sul ripiano degli atleti; uno sconosciuto con `tryConsume` e la sua **rete**
+  (`ClientIpResolver.networkOf`: un IPv6 è un /64 intero). Una chiave di atleta fra quelle degli
+  sconosciuti si fa cacciare dalla loro piena, e un indirizzo esatto è un secchio nuovo a ogni
+  richiesta (giro 3, S-152; `AnAthletesLimitIsNotWashedOutByStrangersTest`).
 - **Never trust what came in.** Every request parameter is validated server-side — a disabled field,
   a hidden input and a client-side check are all things the sender controls. Identifiers come from
   the session, not from the form.

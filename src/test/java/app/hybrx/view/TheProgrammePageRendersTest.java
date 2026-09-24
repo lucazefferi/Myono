@@ -3,7 +3,6 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.hybrx.dto.CycleView;
-import app.hybrx.dto.CycleWeek;
 import app.hybrx.dto.ProgrammeSetup;
 import app.hybrx.dto.WeekProgramme;
 import app.hybrx.model.ProgrammeAdjustment;
@@ -61,8 +60,7 @@ class TheProgrammePageRendersTest {
     }
 
     private static CycleView cycle() {
-        return new CycleView(UUID.randomUUID(), RaceGoal.HYROX, MONDAY, RACE, "6 dicembre 2026",
-                (short) 5, BigDecimal.ONE, Set.of(DayOfWeek.SATURDAY));
+        return new CycleView(RaceGoal.HYROX, "6 dicembre 2026");
     }
 
     @Test
@@ -286,12 +284,12 @@ class TheProgrammePageRendersTest {
         context.setVariable("races", List.of(
                 new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), MONDAY.plusDays(8),
                         app.hybrx.model.EventKind.RACE, "10k Milano", null,
-                        app.hybrx.model.SportType.RUNNING, 8)));
+                        app.hybrx.model.SportType.RUNNING, 8, null, null)));
         context.setVariable("plans", List.of(
-                new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, RACE,
+                new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX,
                         "6 dicembre 2026", true, 42, 0),
                 new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.MARATHON,
-                        MONDAY.minusWeeks(2), "31 agosto 2026", false, 1, 3)));
+                        "31 agosto 2026", false, 1, 3)));
         context.setVariable("unavailable", Set.of(DayOfWeek.SATURDAY));
         context.setVariable("weekdays", DayOfWeek.values());
         /*

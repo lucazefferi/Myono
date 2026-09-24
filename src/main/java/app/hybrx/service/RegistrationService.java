@@ -8,6 +8,7 @@ import app.hybrx.model.Accent;
 import app.hybrx.dto.RegistrationResult;
 import app.hybrx.security.PasswordPolicy;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -15,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,18 +44,19 @@ public class RegistrationService {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
-    /** The youngest an athlete may be, and why — one definition, in {@link AccountAge}. */
-    static final int MINIMUM_AGE = AccountAge.MINIMUM;
 
     private final UserService users;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
+    private final long signUpsPerHour;
 
     public RegistrationService(UserService users, PasswordEncoder passwordEncoder,
-            PasswordPolicy passwordPolicy) {
+            PasswordPolicy passwordPolicy,
+            @Value("${app.ratelimit.registrations-per-hour:50}") long signUpsPerHour) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicy = passwordPolicy;
+        this.signUpsPerHour = signUpsPerHour;
     }
 
     /**
@@ -80,6 +83,16 @@ public class RegistrationService {
         PasswordPolicy.ValidationResult passwordCheck = passwordPolicy.validate(form.getPassword());
         if (!passwordCheck.valid()) {
             return RegistrationResult.failed(passwordCheck.messageKey());
+        }
+
+        // Un tetto per tutta la piattaforma, prima del BCrypt e prima di guardare l'email: il limite
+        // per rete ferma una rete, un bacino di reti no, e ogni iscrizione valida costa un quarto di
+        // secondo di CPU e una riga che nessuno attiva (scan, giro 3, GDPR-2). Prima dell'email anche
+        // perche' la risposta non dica niente sull'indirizzo: al tetto, tutti leggono la stessa cosa.
+        if (users.registeredSince(Instant.now().minus(Duration.ofHours(1))) >= signUpsPerHour) {
+            securityLog.warn("Registration refused: the platform's hourly ceiling of {} is reached",
+                    signUpsPerHour);
+            return RegistrationResult.failed("registration.failed.busy");
         }
 
         if (users.emailInUse(form.getEmail())) {

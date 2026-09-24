@@ -1,10 +1,8 @@
 package app.hybrx.repository;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import app.hybrx.model.DietPlan;
@@ -20,9 +18,6 @@ public interface DietPlanRepository extends JpaRepository<DietPlan, UUID> {
 
     /** The one the page shows. */
     Optional<DietPlan> findFirstByUserIdOrderByCreatedAtDesc(UUID userId);
-
-    /** Newest first, paged: the older plans, and the ceiling's view of what to retire. */
-    List<DietPlan> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable page);
 
     /** Permanent replacement on a new import, scoped to the authenticated tenant. */
     void deleteAllByUserId(UUID userId);

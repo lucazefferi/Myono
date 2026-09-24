@@ -26,9 +26,11 @@ import app.hybrx.service.PhotoLimits;
  * <p>The same loop was also written out five times, once per controller that takes a photograph, and
  * a size check added to four of them would be a size check on none: the loop goes to the fifth.
  *
- * <p>Here rather than in the controller package because the limits live in {@link AiPhotoRules},
- * which is deliberately package-private — the alternative was copying the ceiling and the list of
- * accepted types next door, which is how two files start disagreeing about what an image is.
+ * <p>In the controller package, because it is the one place that knows what a
+ * {@link MultipartFile} is. The limits it applies are not written here: they are read through
+ * {@link PhotoLimits}, the public door to the ceiling and the accepted types that the services
+ * keep package-private - copying them next door is how two files start disagreeing about what an
+ * image is.
  */
 @Component
 public class PhotoIntake {
@@ -97,8 +99,15 @@ public class PhotoIntake {
                 // Smaller before anything else holds it: the model's request copies the base64 of
                 // every photo several times over, and six phone photos at full size were enough
                 // to end the process (scan S-048). See ImageShrink.
-                images.add(ImageShrink.forTheModel(
-                        new UploadedImage(upload.getContentType(), upload.getBytes())));
+                UploadedImage written = ImageShrink.forTheModel(
+                        new UploadedImage(upload.getContentType(), upload.getBytes()));
+                if (written == null) {
+                    // Declared as a photo and not one: what cannot be written again here does not
+                    // leave with its metadata (scan S-133), and it ends the request like any other
+                    // genuine problem.
+                    return new Taken(List.of(), "photo.error.notAnImage");
+                }
+                images.add(written);
             } catch (IOException unreadable) {
                 // The upload was announced and then could not be read: a connection that went away
                 // mid-request, most likely. Nothing the athlete did wrong and nothing they can fix by

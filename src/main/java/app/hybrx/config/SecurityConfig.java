@@ -1,7 +1,5 @@
 package app.hybrx.config;
 
-
-
 import app.hybrx.security.GracefulRememberMeServices;
 import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
 import app.hybrx.security.LoginThrottleFilter;
@@ -20,7 +18,6 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
@@ -68,11 +65,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
  */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 public class SecurityConfig {
-
-    private static final org.slf4j.Logger log =
-            org.slf4j.LoggerFactory.getLogger(SecurityConfig.class);
 
     /**
      * CSP mirrors spec §7.5. {@code microphone=(self)} in Permissions-Policy enables voice dictation.
@@ -239,8 +232,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava"))
                 .formLogin(form -> form
                         .loginPage("/login")
-                        // The handler applies the athlete's saved UI language, then forwards to the
-                        // originally requested page (or the dashboard).
+                        // The handler applies the athlete's saved UI language, then goes to the
+                        // dashboard - or to the guided setup, for an account that has not done it.
                         .successHandler(successHandler)
                         // Where a failed sign-in goes, and the SECURITY line it leaves (S-018);
                         // the pending message only for a password that matches. FailedLoginHandler.
@@ -260,6 +253,13 @@ public class SecurityConfig {
                   left in a drawer does not stay signed in for a year.
                  */
                 .rememberMe(remember -> remember.rememberMeServices(rememberMeServices))
+                // No request cache. The default saved every refused anonymous request - all its
+                // parameters - in a new session, to follow it after sign-in; sessions live in memory
+                // for thirty minutes with no ceiling, so a GET with nine hundred short parameters
+                // weighed over 100 KB of heap and some twelve thousand of them stopped the process
+                // (scan, giro 4). And no sign-in ever followed it: every one goes to the dashboard
+                // (LanguageAwareAuthenticationSuccessHandler).
+                .requestCache(RequestCacheConfigurer::disable)
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         // Alla vetrina, non al form di accesso. Chi esce non sta cercando di
@@ -270,10 +270,16 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/?loggedOut")
                         .invalidateHttpSession(true)
                         // The remembered device goes with the session. Spring's logout handler does
-                        // the delete through the token repository; the cookie is cleared here as
-                        // well, so a browser that never sends it back cannot be signed in by a row
-                        // nobody could reach to remove.
-                        .deleteCookies("JSESSIONID", "hybrx-remember"))
+                        // the delete through the token repository; the cookie is cleared as well,
+                        // so a browser that never sends it back cannot be signed in by a row nobody
+                        // could reach to remove. And what the browser keeps of this site goes too:
+                        // htmx used to save whole pages of the athlete in localStorage - name, race,
+                        // weeks, the CSRF token - and they outlived the logout, on a shared computer
+                        // and in the app's WebView (scan S-121). The layout no longer lets it write
+                        // them; Clear-Site-Data clears what was written before, and the folds'
+                        // open-or-closed memory goes with it, which is the price. The same handler
+                        // runs after an account deletion, which until 24/09 did neither (S-178).
+                        .addLogoutHandler(app.hybrx.security.SessionTerminator.FORGET_THE_BROWSER))
                 // A stale sign-in form is a retry, not a dead end.
                 //
                 // Reported from production: "a volte quando accedi mi porta su questa pagina" -
@@ -429,9 +435,10 @@ public class SecurityConfig {
      * one right after it. Security audit of September 2026, A-2.
      */
     @Bean
-    FilterRegistrationBean<ForwardedHeaderHygieneFilter> forwardedHeaderHygiene() {
+    FilterRegistrationBean<ForwardedHeaderHygieneFilter> forwardedHeaderHygiene(
+            @Value("${app.public-base-url:}") String publicBaseUrl) {
         FilterRegistrationBean<ForwardedHeaderHygieneFilter> registration =
-                new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter());
+                new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter(publicBaseUrl));
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
         return registration;
     }

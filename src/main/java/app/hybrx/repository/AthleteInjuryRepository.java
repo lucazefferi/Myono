@@ -12,8 +12,12 @@ import app.hybrx.model.AthleteInjury;
 /** Gli infortuni di un atleta. L'appartenenza è dentro alla query, come ovunque qui. */
 public interface AthleteInjuryRepository extends JpaRepository<AthleteInjury, UUID> {
 
-    /** Dal più recente, con una finestra: niente si legge mai tutto. */
-    List<AthleteInjury> findByUserIdOrderByStartedOnDesc(UUID userId, Pageable page);
+    /**
+     * Dal più recente, con una finestra: niente si legge mai tutto. E l'id come secondo criterio:
+     * due infortuni della stessa caduta hanno la stessa data, e senza un ordine fra loro uno poteva
+     * passare di pagina o comparire due volte (scan, giro 3, S-173).
+     */
+    List<AthleteInjury> findByUserIdOrderByStartedOnDescIdDesc(UUID userId, Pageable page);
 
     /**
      * Quanti ne ha in tutto.

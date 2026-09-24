@@ -42,11 +42,11 @@ public class AccountResetRepository {
     /**
      * The tables, in the order they are cleared.
      *
-     * <p>Parents before nothing: every dependent row here falls by {@code ON DELETE CASCADE} from
-     * one of these, so the list holds only the tables that hang directly off {@code users}.
-     * {@code telemetry_samples} rows go with their activity, the plan's exercises and sets with the
-     * plan, a session's notes and set logs with the session, and a conversation's messages with the
-     * conversation.
+     * <p>Every table here with a {@code user_id} of its own, children before parents where one
+     * points at another ({@code telemetry_samples} before {@code activities}, {@code chat_messages}
+     * before {@code chat_conversations}), so no row points at nothing for an instant. The tables
+     * without a {@code user_id} - the plan's exercises and sets, a session's notes and set logs -
+     * fall by {@code ON DELETE CASCADE} with their parent.
      *
      * <p>{@code import_jobs} is cleared explicitly rather than left to the {@code SET NULL} on its
      * activity: a job whose activity has gone is a row saying a file was once imported, pointing at
@@ -137,6 +137,21 @@ public class AccountResetRepository {
     }
 
     /**
+     * Lets the statements of this transaction run for ten minutes instead of the thirty seconds
+     * every connection has ({@code spring.datasource.hikari.data-source-properties.options}, scan
+     * S-135).
+     *
+     * <p>An erasure is one statement per table, and the telemetry of an athlete who trained for a
+     * year is hundreds of thousands of rows: past thirty seconds the reset, or the deletion of the
+     * account, would fail - and an athlete who cannot delete their account is the one failure this
+     * application cannot have. {@code SET LOCAL}, so it ends with the transaction and never reaches
+     * the next borrower of the connection; the caller's transaction is the one it lives in.
+     */
+    public void allowALongErasure() {
+        jdbc.execute("SET LOCAL statement_timeout = '10min'");
+    }
+
+    /**
      * Deletes this athlete's recorded data.
      *
      * <p>Every statement filters on the user id and nothing else is ever interpolated — the table
@@ -145,6 +160,7 @@ public class AccountResetRepository {
      * @return how many rows went, for the log line
      */
     public int deleteRecordedDataOf(UUID userId) {
+        allowALongErasure();
         int removed = 0;
         for (String table : TABLES) {
             removed += jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);

@@ -4,6 +4,10 @@
 # "must remain part of release review" while nothing in the repository did it: three of the four
 # hand-pinned libraries were already behind, and a fourth had never been pinned. Dependabot opens
 # the pull request; the pins in pom.xml are what make the update take effect until Spring Boot 4.
+#
+# Scan S-094: what Dependabot cannot see it never proposes, and nothing says so. The pins are
+# named in pom.xml's <dependencyManagement>, the native plugin's Gradle file and the two vendored
+# browser libraries have an entry here, and DependabotSeesEveryPinTest keeps it that way.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -11,6 +15,20 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The security pins stay on the line Spring Boot 3.5 was built with: a fix arrives as a
+      # patch of that line, and a new line (Tomcat 11, Jackson 2.22, Logback 1.6) belongs to the
+      # Boot 4 migration (scan S-093), not to a weekly pull request.
+      - dependency-name: "org.apache.tomcat.embed:tomcat-embed-core"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "com.fasterxml.jackson:jackson-bom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "org.apache.logging.log4j:log4j-bom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "ch.qos.logback:logback-classic"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "org.postgresql:postgresql"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -19,10 +37,40 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Java 21 is the platform (pom.xml, CLAUDE.md): a new Java is a migration, not an update. The
+      # image digests still move, which is where the operating system's fixes arrive.
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "maven"
+        update-types: ["version-update:semver-major"]
   # The phone app's JavaScript dependencies - Capacitor, its CLI, the plugins. They run inside the
   # build that produces the APK, and without this line mobile/ received no proposals at all (S-020).
+  # Capacitor's packages move together (S-094): four separate pull requests for one release could
+  # not be merged one at a time, because the core, the platforms and the CLI must match.
   - package-ecosystem: npm
     directory: /mobile
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      capacitor:
+        patterns: ["@capacitor/*"]
+  # The native health plugin's own Android libraries (Health Connect, AppCompat, coroutines), which
+  # are compiled into the APK and appear in no other manifest (S-094).
+  - package-ecosystem: gradle
+    directory: /mobile/health-plugin/android
+    schedule:
+      interval: weekly
+    ignore:
+      # The build tools follow the Android project Capacitor generates, which loads them first: a
+      # different version in the plugin alone is a build that does not start.
+      - dependency-name: "com.android.tools.build:gradle"
+      - dependency-name: "org.jetbrains.kotlin:kotlin-gradle-plugin"
+  # htmx and Chart.js, copied into static/vendor. tools/vendor/package.json names them with the
+  # version and the SHA-256 of the file; a pull request that raises a version stays red until the
+  # file itself is replaced (DependabotSeesEveryPinTest), which is the update.
+  - package-ecosystem: npm
+    directory: /tools/vendor
+    schedule:
+      interval: weekly

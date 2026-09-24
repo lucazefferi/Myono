@@ -75,23 +75,17 @@ public class NutritionTargets {
     private static final int KCAL_PER_G_FAT = 9;
 
     /**
-     * The day's targets, or {@link Targets#none()} when the profile cannot support an estimate.
+     * The day's targets, adjusted for what the athlete has said they are training for, or
+     * {@link Targets#none()} when the profile cannot support an estimate.
      *
      * <p>Weight is the one field with no sensible default: it drives every number here, and guessing
      * it would produce four confident targets from nothing. Height and age are only refinements to
      * the energy figure, so a missing one falls back rather than voiding the estimate.
-     */
-    public Targets forProfile(AthleteProfile profile) {
-        return forProfile(profile, List.of());
-    }
-
-    /**
-     * The same, adjusted for what the athlete has said they are training for.
      *
      * <p>Maintenance is the right answer only for an athlete whose goal is to stay the same size.
      * Handing it to somebody who has ticked "lose weight" is handing them the number that guarantees
      * they will not — and that was the estimate for every athlete, whatever they had chosen, until
-     * this overload existed.
+     * the goals were read here.
      *
      * <p>Selecting both directions at once is not an error to reject: goals are ticked on a page
      * with a dozen of them and people change their minds. It means maintenance, which is the honest
@@ -198,8 +192,6 @@ public class NutritionTargets {
         return value != null && (value < min || value > max);
     }
 
-
-
     /**
      * One day's targets, or nothing at all.
      *
@@ -210,11 +202,6 @@ public class NutritionTargets {
 
         public static Targets none() {
             return new Targets(null, null, null, null);
-        }
-
-        /** True when the profile supported an estimate, so the card can draw progress bars. */
-        public boolean exist() {
-            return kcal != null;
         }
 
         /**

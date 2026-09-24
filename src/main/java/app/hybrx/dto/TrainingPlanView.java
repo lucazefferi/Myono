@@ -1,6 +1,5 @@
 package app.hybrx.dto;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,7 +17,7 @@ import java.util.UUID;
  * @param totalSets how many sets this schedule holds in total, for the library card
  */
 public record TrainingPlanView(UUID id, String name, String summary,
-        List<PlanExerciseView> exercises, long totalSets, Instant updatedAt) {
+        List<PlanExerciseView> exercises, long totalSets) {
 
     /** Vero quando Hybrx ha scritto anche il perché: sulle altre schede non c'è nessun perché. */
     public boolean hasSummary() {

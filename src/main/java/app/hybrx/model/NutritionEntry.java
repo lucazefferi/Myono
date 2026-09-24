@@ -24,8 +24,9 @@ import java.util.UUID;
  * <p>So the figures are editable and the day, the athlete and the creation time are not: what is
  * corrected is the reading, never which day it belongs to or whose it is. The old objection —
  * "an edit form would have to answer what the numbers used to be" — turned out to have an answer,
- * which is that nobody asked: the athlete is correcting a guess, not amending a record, and the
- * source changes to {@link NutritionSource#MANUAL} to say the figures are now theirs.
+ * which is that nobody asked: the athlete is correcting a guess, not amending a record. The
+ * corrected words are read again, and the source says where the new figures came from (see
+ * {@link #reestimatedAs}); {@link NutritionSource#MANUAL} is left for the rows written before that.
  *
  * <p>Every macro is nullable, and that is load-bearing rather than lax. "Two glasses of water" has
  * hydration and nothing else; an estimate off a photograph may have kcal and fat and no honest
@@ -88,8 +89,8 @@ public class NutritionEntry {
      * Whether these figures were copied from an earlier entry rather than estimated again.
      *
      * <p>Orthogonal to {@link #source}, which says where the numbers came from originally. A reused
-     * correction is both MANUAL and reused, and the athlete wants to know both things: that the
-     * figures are their own, and that asking for them cost nothing.
+     * entry says both, and the athlete wants to know both things: where the figures came from, and
+     * that asking for them cost nothing.
      */
     @Column(name = "reused", nullable = false)
     private boolean reused;
@@ -144,17 +145,8 @@ public class NutritionEntry {
         this.reused = reused;
     }
 
-    /** True when nothing usable was estimated — a row like this is not worth storing. */
-    public boolean isEmpty() {
-        return kcal == null && carbsG == null && proteinG == null && fatG == null;
-    }
-
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public LocalDate getLoggedOn() {

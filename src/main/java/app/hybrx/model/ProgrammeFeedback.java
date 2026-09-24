@@ -56,28 +56,4 @@ public class ProgrammeFeedback {
         this.adjustment = adjustment;
         this.note = note;
     }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getCycleId() {
-        return cycleId;
-    }
-
-    public short getWeekNumber() {
-        return weekNumber;
-    }
-
-    public ProgrammeAdjustment getAdjustment() {
-        return adjustment;
-    }
-
-    public String getNote() {
-        return note;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

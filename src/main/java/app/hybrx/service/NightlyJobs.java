@@ -14,6 +14,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import app.hybrx.util.SlicedPurge;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.model.MemorySource;
 import app.hybrx.repository.AiCallRepository;
@@ -86,20 +87,6 @@ public class NightlyJobs {
 
     /** How much of the AI ledger is kept. Every cap is daily; this window is for billing questions. */
     private static final Duration KEEP_AI_CALLS_FOR = Duration.ofDays(90);
-    /** Rows removed per statement, so no single delete holds a long transaction. */
-    private static final int PURGE_SLICE = 5_000;
-    /**
-     * How long the purge may keep deleting in one night.
-     *
-     * <p>Time, not a number of passes. Four passes of 5,000 were 20,000 rows a night, and at 15-30
-     * ledger rows per athlete a day that is the break-even around 700-1,300 active athletes: past
-     * it the "ninety days" stopped being true and the only sign was a fixed "Purged 20000" (scan
-     * S-044). A slice takes milliseconds, so two minutes is a backlog of hundreds of thousands and
-     * still nothing anybody at 03:50 would notice.
-     */
-    static final Duration PURGE_BUDGET = Duration.ofMinutes(2);
-    /** And a hard ceiling under the budget, so a clock that misbehaves cannot make it unbounded. */
-    static final int MAX_PURGE_PASSES = 400;
 
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
@@ -163,8 +150,8 @@ public class NightlyJobs {
      */
     @Scheduled(cron = "${app.security.remembered-devices-purge-cron:0 55 3 * * *}", zone = "Europe/Rome")
     public void purgeStaleRememberedDevices() {
-        int gone = rememberedDevices.deleteUnusedBefore(
-                Instant.now().minus(Duration.ofDays(rememberMeDays)));
+        Instant cutoff = Instant.now().minus(Duration.ofDays(rememberMeDays));
+        int gone = SlicedPurge.run(limit -> rememberedDevices.deleteUnusedBefore(cutoff, limit)).removed();
         if (gone > 0) {
             log.info("Purged {} remembered devices unused for {} days", gone, rememberMeDays);
         }
@@ -182,8 +169,8 @@ public class NightlyJobs {
      * <p>Ninety days, and nothing reads a row nearly that old: every cap in the application is
      * daily. The window exists to answer a billing question after the fact, not to serve a feature.
      *
-     * <p>Deleted in slices, each its own short statement, for as long as the slices come back full
-     * and the night's {@link #PURGE_BUDGET} lasts. One statement over a months-old backlog would be
+     * <p>Deleted in slices ({@link SlicedPurge}), each its own short statement, for as long as the
+     * slices come back full and the night's budget lasts. One statement over a months-old backlog would be
      * a long transaction and a pile of WAL at the same hour as the other nightly work; slices of a
      * few thousand are invisible. When the budget runs out with rows still to go, the log says so -
      * that is the line that means the retention is no longer being kept.
@@ -191,22 +178,12 @@ public class NightlyJobs {
     @Scheduled(cron = "${app.ai.ledger-purge-cron:0 50 3 * * *}", zone = "Europe/Rome")
     public void purgeOldAiCalls() {
         Instant before = Instant.now().minus(KEEP_AI_CALLS_FOR);
-        long stopAt = System.nanoTime() + PURGE_BUDGET.toNanos();
-        int removed = 0;
-        boolean backlogLeft = false;
-        for (int pass = 0; pass < MAX_PURGE_PASSES; pass++) {
-            int gone = aiCalls.deleteOlderThan(before, PURGE_SLICE);
-            removed += gone;
-            backlogLeft = gone == PURGE_SLICE;
-            if (!backlogLeft || System.nanoTime() - stopAt > 0) {
-                break;
-            }
-        }
-        if (removed > 0) {
+        SlicedPurge.Outcome outcome = SlicedPurge.run(limit -> aiCalls.deleteOlderThan(before, limit));
+        if (outcome.removed() > 0) {
             log.info("Purged {} AI ledger rows older than {} days",
-                    removed, KEEP_AI_CALLS_FOR.toDays());
+                    outcome.removed(), KEEP_AI_CALLS_FOR.toDays());
         }
-        if (backlogLeft) {
+        if (outcome.backlogLeft()) {
             log.warn("AI ledger purge stopped with rows older than {} days still there; it resumes "
                     + "tomorrow", KEEP_AI_CALLS_FOR.toDays());
         }
@@ -385,8 +362,10 @@ public class NightlyJobs {
             // made without the ledger hearing about it - so an athlete who had spent their whole
             // daily allowance still got one more call every night, and the cap that was supposed
             // to bound their spend could not see it. Checked after the evidence gate, so an athlete
-            // with nothing to say about them costs nothing at all, not even a row.
-            AiBudgetGuard.Reservation reserved = budget.reserve(athlete, "insight");
+            // with nothing to say about them costs nothing at all, not even a row. On the service
+            // lane, with its share of the platform ceiling: the night must not spend the day, nor
+            // the athlete's questions (scan S-113, S-007).
+            AiBudgetGuard.Reservation reserved = budget.reserveService(athlete, "insight");
             if (reserved.refused()) {
                 log.info("Habit insight skipped for user {}: AI budget refused", athlete);
                 return Outcome.BUDGET_REFUSED;

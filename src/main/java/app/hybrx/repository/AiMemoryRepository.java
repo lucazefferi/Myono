@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.MemorySource;
@@ -83,7 +84,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, 0.0 AS distance
+                SELECT id, content, source, created_at, updated_at, resolved_at
                 FROM ai_memory
                 WHERE user_id = ?
                 ORDER BY resolved_at IS NOT NULL, created_at DESC
@@ -95,30 +96,13 @@ public class AiMemoryRepository {
     /** The open ones only: what still binds a recommendation, newest first. */
     public List<MemoryEntry> findOpen(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, 0.0 AS distance
+                SELECT id, content, source, created_at, updated_at, resolved_at
                 FROM ai_memory
                 WHERE user_id = ? AND resolved_at IS NULL
                 ORDER BY created_at DESC
                 LIMIT ?
                 """,
                 AiMemoryRepository::mapEntry, userId, limit);
-    }
-
-    /**
-     * Marks one note as no longer true.
-     *
-     * <p>Scoped by user id as well as by note id, like every other write here, so an identifier
-     * that came back from a model deciding to close somebody else's note closes nothing. Already
-     * closed stays closed with its first date: reopening is the athlete's own action, and a coach
-     * told twice that a niggle has passed should not rewrite when it did.
-     *
-     * @return true when a row was actually closed
-     */
-    public boolean resolve(UUID id, UUID userId, String because) {
-        return jdbc.update("""
-                UPDATE ai_memory SET resolved_at = now(), resolved_because = ?
-                WHERE id = ? AND user_id = ? AND resolved_at IS NULL
-                """, because, id, userId) > 0;
     }
 
     /** Puts a closed note back among the live ones, when the athlete says the problem is back. */
@@ -138,8 +122,27 @@ public class AiMemoryRepository {
                 MemorySource.valueOf(rs.getString("source")),
                 rs.getTimestamp("created_at").toInstant(),
                 rs.getTimestamp("updated_at").toInstant(),
-                resolved == null ? null : resolved.toInstant(),
-                rs.getDouble("distance"));
+                resolved == null ? null : resolved.toInstant());
+    }
+
+    /**
+     * The one memory of a source, replaced by this one: the goals sentence by the next.
+     *
+     * <p>Transactional here rather than at the caller, like {@code ActivityRepository}: the caller
+     * embeds the sentence first, a call to the provider, and a transaction around that held a pooled
+     * connection for the whole call (giro 6). Here the delete and the insert are one transaction, so
+     * the athlete never has none; and under a lock for the athlete and the source, like
+     * {@code ActivitySourceRepository.lockProvider}, so never two - two «Analizza» at once each
+     * deleted the old row and inserted their own, the second not seeing the first's insert (giro 7).
+     */
+    @Transactional
+    public void replaceTheOne(UUID id, UUID userId, String content, float[] embedding, MemorySource source) {
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {
+            if (rs.next()) { /* Acquiring the lock is the result. */ }
+            return null;
+        }, "ai-memory:" + userId + ":" + source.name());
+        jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = ?", userId, source.name());
+        save(id, userId, content, embedding, source);
     }
 
     /**
@@ -202,21 +205,33 @@ public class AiMemoryRepository {
                 DELETE FROM ai_memory
                 WHERE id IN (
                     SELECT id FROM ai_memory
-                    WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
+                    WHERE user_id = ? AND source IN (%s)
                     ORDER BY created_at DESC
                     OFFSET ?
                 )
-                """, userId, keepAtMost);
+                """.formatted(GENERATED), userId, keepAtMost);
     }
 
     /** How many memories this athlete has that the application wrote for itself. */
     public int countGeneratedFor(UUID userId) {
         Integer count = jdbc.queryForObject("""
                 SELECT count(*) FROM ai_memory
-                WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
-                """, Integer.class, userId);
+                WHERE user_id = ? AND source IN (%s)
+                """.formatted(GENERATED), Integer.class, userId);
         return count == null ? 0 : count;
     }
+
+    /**
+     * The sources the application wrote for itself, from {@link MemorySource#isGenerated()} and not
+     * written out a second time: the two queries above listed INSIGHT and CHAT_SUMMARY while the enum
+     * - and DECISIONI - also counted SELF_REPORT, so the notes read out of check-ups, marked dates and
+     * skipped sessions grew without a ceiling (scan, giro 3, S-186). Enum names, so nothing from
+     * outside ever reaches this string.
+     */
+    private static final String GENERATED = java.util.Arrays.stream(MemorySource.values())
+            .filter(MemorySource::isGenerated)
+            .map(source -> "'" + source.name() + "'")
+            .collect(java.util.stream.Collectors.joining(", "));
 
     /**
      * Renders a float array the way pgvector expects it: {@code [0.1,0.2,...]}.

@@ -87,12 +87,15 @@ class DeletedWorkoutTest {
     @DisplayName("the cache is cleared when a workout is removed, as it is when one arrives")
     void theCacheHearsBothDirections() {
         DashboardService dashboard = mock(DashboardService.class);
-        ImportCacheInvalidator invalidator = new ImportCacheInvalidator(dashboard);
+        TelemetryQueryService charts = mock(TelemetryQueryService.class);
+        ImportCacheInvalidator invalidator = new ImportCacheInvalidator(dashboard, charts);
 
         invalidator.onActivityImported(new ActivityImportedEvent(ATHLETE, ACTIVITY));
         invalidator.onActivityRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
         verify(dashboard, times(2)).invalidate(ATHLETE);
+        // And the charts of the workout that went, which stayed a day in memory (scan S-137).
+        verify(charts).forget(ATHLETE, ACTIVITY);
     }
 
     @Test
@@ -107,7 +110,7 @@ class DeletedWorkoutTest {
         session.fulfilledBy(ACTIVITY);
         assertThat(session.getStatus()).isEqualTo(PlannedStatus.DONE);
 
-        when(sessions.findByUserIdAndDoneActivityId(ATHLETE, ACTIVITY)).thenReturn(List.of(session));
+        when(sessions.findByUserIdAndDoneActivityIdIn(ATHLETE, List.of(ACTIVITY))).thenReturn(List.of(session));
         planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
         assertThat(session.getStatus()).isEqualTo(PlannedStatus.PLANNED);
@@ -121,11 +124,11 @@ class DeletedWorkoutTest {
         PlannedSessionService planned = new PlannedSessionService(sessions,
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
                 mock(AthleteClock.class), mock(DashboardService.class), mock(MemoryService.class));
-        when(sessions.findByUserIdAndDoneActivityId(eq(ATHLETE), any())).thenReturn(List.of());
+        when(sessions.findByUserIdAndDoneActivityIdIn(eq(ATHLETE), any())).thenReturn(List.of());
 
         planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
-        verify(sessions).findByUserIdAndDoneActivityId(ATHLETE, ACTIVITY);
+        verify(sessions).findByUserIdAndDoneActivityIdIn(ATHLETE, List.of(ACTIVITY));
     }
 
     @Test

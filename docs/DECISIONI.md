@@ -32,6 +32,28 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (6) — Il memo sullo scan di produzione, e chi lo tiene aggiornato
 - 2026-09-24 — L'architettura dei documenti
 - 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
+- 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
+- 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
+- 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
+- 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
+- 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
+- 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
+- 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
+- 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
+- 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
+- 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
+- 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
+- 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
+- 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
+- 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
+- 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
+- 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
+- 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
+- 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
+- 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
+- 2026-09-24 (37) — Lotto 32: le colonne che nessuno legge si tolgono in due tempi, e la telemetria resta
+- 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
+- 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
 ### Il coach e il modello
 
@@ -67,6 +89,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (8) — Gambe pesanti prima delle ripetute: ogni esercizio letto una volta, e l'avviso
 - 2026-09-23 (10) — Nessuna dieta, nessun farmaco, nessuna diagnosi: su ogni superficie
 - 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
+- 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
+- 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
+- 2026-09-24 (18) — Giro 3 dello scan, lotto 13: la seduta dentro l'allenamento dell'orologio, e i numeri che il coach legge
+- 2026-09-24 (19) — Giro 3 dello scan, lotto 14: in palestra, il nome di un esercizio aggiunto e un carico scritto male
+- 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -122,13 +149,13 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-20 (80) — «Aggiungi esercizio» è il bottone pieno della libreria
 - 2026-09-20 (81) — L'esercizio aperto: un titolo, una nota, e niente aria sprecata
 - 2026-09-20 (83) — Il nome va a capo dove lo si scrive, e il modulo si porta sotto gli occhi
-- 2026-09-25 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
-- 2026-09-25 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
-- 2026-09-25 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
-- 2026-09-25 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
-- 2026-09-25 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
-- 2026-09-25 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
-- 2026-09-25 (94) — Una domanda sola, e una nota che a fine seduta è testo
+- 2026-09-20 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
+- 2026-09-20 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
+- 2026-09-20 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
+- 2026-09-20 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
+- 2026-09-20 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
+- 2026-09-20 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
+- 2026-09-20 (94) — Una domanda sola, e una nota che a fine seduta è testo
 - 2026-09-21 — La home dice quali schede ci sono, non cosa c'è dentro
 - 2026-09-21 — La scheda di oggi è nominata una volta sola
 - 2026-09-21 — Passati vuol dire finiti, e quelli che non lo sono si contano
@@ -225,9 +252,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-20 (73) — La pagina della scheda: una cosa detta una volta, e il resto ripiegato
 - 2026-09-20 (82) — Il «+» dentro a un cerchio è disegnato, e il bottone pieno pesa come gli altri
 - 2026-09-20 (84) — Un campo si vede che è un campo, e si vede sempre
-- 2026-09-25 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
-- 2026-09-25 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
-- 2026-09-25 (90) — Il salva che non salvava, e il campo alto una fessura
+- 2026-09-20 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
+- 2026-09-20 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
+- 2026-09-20 (90) — Il salva che non salvava, e il campo alto una fessura
 - 2026-09-21 — Il verso dell'andamento, accanto alla voce che lo apre
 - 2026-09-21 — L'icona condividi è sempre colorata, e la regola che lo dice vince davvero
 - 2026-09-21 — Ogni riquadro è una tessera, e adesso si vede
@@ -269,6 +296,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-21 — I collegamenti rapidi servono soprattutto quando il permesso è negato
 - 2026-09-21 — Un pacchetto iOS non firmato, e la correzione di una cosa che avevo detto sbagliata
 - 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
+- 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
 
 ### Sicurezza, dati e produzione
 
@@ -292,6 +320,13 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Ogni campo di testo ha un limite, e la pagina e il server usano lo stesso
 - 2026-09-23 — L'heap sale a 1536 MB, e resta scritto nel `Dockerfile`
 - 2026-09-23 (9) — La chiusura dello scan di produzione, voce per voce
+- 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
+- 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
+- 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
+- 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
+- 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
+- 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
+- 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -2482,6 +2517,13 @@ datata, ma non è esposto al modello: `SecureCoachPrompt` vieta gli strumenti ch
 esistenti, e in chat resta solo `delete_user_note`, che cancella. Quindi una spalla guarita sparisce
 invece di comparire come «risolta il 02/09». È una scelta di sicurezza deliberata e va cambiata di
 proposito, non per comodità.
+
+> **[24/09]** Anche `delete_user_note` non c'è più (S-100): per il modello le note esistenti sono in
+> sola lettura, e chi vuole cambiarne una la corregge o la cancella dalla pagina delle note.
+> `closeAthleteNote` e `updateAthleteNote`, mai esposti e mai chiamati, sono stati tolti con la
+> potatura (S-139). Se si decide che la chat debba poter chiudere una nota tenendola nello
+> storico, il codice è nella storia, al commit `43e2062`: è una decisione da prendere, non un
+> metodo da riaccendere.
 
 ## 2026-09-02 (2) — Le note scritte sugli esercizi arrivano al coach
 
@@ -10267,7 +10309,7 @@ difetto da cui si è tornati, e l'unico modo perché non rientri è che qualcosa
 
 ---
 
-## 2026-09-25 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
+## 2026-09-20 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
 
 Il nome dell'esercizio era diventato un titolo grande e senza etichetta, per non ripetere il nome
 che la riga chiusa dice già due centimetri più su. Ma un titolo grosso, in un pannello che si apre
@@ -10297,7 +10339,7 @@ due coppie si leggerebbero come due cose diverse.
 
 ---
 
-## 2026-09-25 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
+## 2026-09-20 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
 
 Le carte che si ripiegano — «Volume settimanale» sulla home, «Schede palestra» — avevano due
 etichette alternate, ESPANDI e RIDUCI, su una riga tutta loro sotto al titolo. *"Togli la scritta
@@ -10327,7 +10369,7 @@ premibile.
 
 ---
 
-## 2026-09-25 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
+## 2026-09-20 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
 
 La pagina di una scheda era una pagina di campi: nome, note, serie, tutto scrivibile appena aperta.
 Ma quella pagina si apre per **guardare** la scheda — tre volte a settimana, per mesi — e si
@@ -10373,7 +10415,7 @@ insieme da quando è stato chiesto che stessero insieme.
 
 ---
 
-## 2026-09-25 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
+## 2026-09-20 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
 
 La scheda in lettura metteva i numeri di ogni serie in fila: *«1 8 90s 2 8 90s 3 8 90s 4 8 90s»*.
 Quattro volte le stesse tre cifre, e nessuna che dicesse di essere ripetizioni, carico o recupero.
@@ -10413,7 +10455,7 @@ che qualcuno riusa per sbaglio.
 
 ---
 
-## 2026-09-25 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
+## 2026-09-20 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
 
 Due richieste sulla stessa tabella, il giorno dopo averla disegnata.
 
@@ -10463,7 +10505,7 @@ se il risultato è una cosa che si guarda, si verifica guardandola.
 
 ---
 
-## 2026-09-25 (90) — Il salva che non salvava, e il campo alto una fessura
+## 2026-09-20 (90) — Il salva che non salvava, e il campo alto una fessura
 
 Due difetti della stessa famiglia, segnalati a mezz'ora di distanza: **quello che non è disegnato**.
 
@@ -10507,7 +10549,7 @@ manda nessuna richiesta, l'altra disegna un campo che c'è ed è alto niente.
 
 ---
 
-## 2026-09-25 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
+## 2026-09-20 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
 
 La schermata che si guarda **mentre** ci si allena, con il telefono appoggiato al rack. Rifatta dopo
 tre proposte rese a schermo e scelte guardandole: un ibrido fra la tabella e le scatole grandi.
@@ -10629,7 +10671,7 @@ e teneva i suoi diciotto pixel di imbottitura, così «62,5» usciva «62.».
 
 ---
 
-## 2026-09-25 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
+## 2026-09-20 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
 
 Due schermate, una regola: **il posto in cui si scrive una cosa è uno solo**.
 
@@ -10753,7 +10795,7 @@ aveva più un modulo intorno. Sta in `CLAUDE.md`, perché non va in rosso da nes
 
 ---
 
-## 2026-09-25 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
+## 2026-09-20 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
 
 *"Quando aggiungo un nuovo esercizio in scheda già in corso non mi permette di aggiungere le serie,
 il meccanismo deve essere lo stesso dello step 3 del builder schede, devo poter decidere se
@@ -10842,7 +10884,7 @@ invece che come una scelta. È la trappola già scritta in `CLAUDE.md`, pagata u
 
 ---
 
-## 2026-09-25 (94) — Una domanda sola, e una nota che a fine seduta è testo
+## 2026-09-20 (94) — Una domanda sola, e una nota che a fine seduta è testo
 
 ### La casella «aggiungilo anche alla scheda» è sparita
 
@@ -11471,6 +11513,10 @@ dell'informativa stessa. Quindi il codice segue l'informativa: la riga `- Name:`
 javadoc che diceva «contains no identifiers» adesso è vero, e `CoachPromptTest` — che asseriva
 `contains("Luca")` con un commento che chiamava il nome innocuo — pretende il contrario. Il coach
 perde il vocativo. Nient'altro.
+
+*(24/09, scan S-180: le note scritte dal modello prima di questo lotto possono contenere il nome, e
+vanno ancora al coach. Restano come sono, senza conteggio e senza script: deciso da Luca, «180 fa
+nulla». Vedi 2026-09-24 (36).)*
 
 **C-1, la completion invisibile.** `SelfReportNotes` legge il testo libero per estrarne una nota e
 registrava quella chiamata come *embedding*, fuori da ogni tetto, sull'argomento che «gira sempre
@@ -17751,3 +17797,1380 @@ l'elenco di cosa è stato sistemato e di cosa aspetta una decisione (Railway, Da
 Boot 4). Senza la CI, il ramo è l'unico posto dove i lotti si possono accumulare e ricontrollare
 insieme prima di arrivare in produzione.
 
+## 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
+
+Il primo lotto sul ramo del giro 2 (`claude/ciao-lyc29v`): le voci che fermano il server o lo
+riempiono, più quelle che toccano gli stessi file. Ogni correzione ha la prova vista fallire.
+
+- **Il login non tiene più in memoria quello che si scrive** (S-087). Le chiavi del limitatore erano
+  lo username intero, tenute due ore anche per i tentativi rifiutati: trecento tentativi da 2 MB
+  spegnevano il processo senza un account. Ora sono lo pseudonimo a lunghezza fissa che il filtro
+  usava già per i log (misurato: 120 MB trattenuti prima, 0,2 MB dopo). Scelto al posto di un tetto
+  sulla lunghezza perché regge qualunque cosa arrivi, e non chiede di decidere quanto è lunga
+  un'email.
+- **Un `.FIT` tiene 3.600 letture, e un atleta carica 60 file al giorno** (S-088). Tre volte i punti
+  di un grafico e ogni secondo di un'ora; le letture fuori dalla sessione non sono della sessione.
+  Diradare cambia il conto delle zone FC, che contava un secondo per lettura: ora conta il tempo fino
+  alla lettura dopo, fino a 30 s. È più giusto anche prima di questo lotto: un orologio in
+  registrazione intelligente scrive ogni pochi secondi, e le sue zone erano corte. Verificato su un
+  PostgreSQL 16 vero, e un `*IT` lo tiene in CI. Il limite dei file è nel database e non in memoria,
+  perché deve reggere a un riavvio.
+- **La chat ha 300 messaggi al giorno per atleta** (S-089), contati prima di tutto: le risposte fisse
+  del server non passano da nessun tetto AI e scrivono comunque due righe. E la compattazione notturna
+  lavora a fette (200 messaggi, 200.000 caratteri): tutto l'arretrato in un prompt solo superava la
+  finestra del modello e non si cancellava più niente. Oltre il tetto l'atleta legge un messaggio suo
+  («la chat riapre entro ventiquattr'ore») e non quello del ritmo al minuto: il secchio si riempie
+  tutto insieme un giorno dopo il primo messaggio, e «aspetta un momento» a chi deve aspettare ore
+  non dice cosa fare.
+  > **[24/09, giro 3, lotto 11]** Erano 300 ogni due ore di silenzio, circa 3.600 al giorno: il
+  > limitatore dimenticava ogni secchio dopo due ore senza richieste, e un secchio dimenticato torna
+  > pieno. Vedi (16).
+- **`/healthz` non ferma più l'applicazione** (S-098): un `ReentrantLock.tryLock` al posto del
+  `synchronized`, e chi arriva durante la domanda riceve l'ultima risposta. E la prova che vietava
+  `synchronized` in `AiBudgetGuard` ora guarda tutto `src/main/java`, perché il secondo era nato in una
+  classe che la prova non guardava.
+- **Il costruttore di schede si ferma al tetto della seduta** (S-109): 30 esercizi e 20 serie, lo
+  stesso numero di `WorkoutSessionService`, perché la seduta nasce copiando la scheda. Una scheda piena
+  lo dice, invece di dire «salvato» - anche senza script, dove l'errore attraversa il redirect come
+  attributo flash. L'attributo del costruttore ora ha un nome solo, scritto una volta
+  (`TrainingPlanController.BUILDER_ERROR`): rinominandolo, la lettura di una foto senza script
+  continuava a mandare quello vecchio e la pagina tornava senza dire perché, con la suite verde.
+  `TheBuilderSaysWhyAfterARedirectTest` rende il frammento con gli attributi com'escono dal
+  controller.
+  > **[24/09, giro 3, lotto 12]** Solo i «+»: il salvataggio completo teneva i dodici della scheda
+  > scritta in un colpo e cancellava il resto. Vedi (17).
+- **Un modulo con un numero illeggibile è un 400** (S-110), e **un buco nei grafici è un buco**
+  (S-132): `wasNull()` parlava della colonna letta prima.
+
+*Non fatto qui, e dove sta*: la compattazione conta ancora fra le 25 domande dell'atleta, che la
+rifiutano proprio a chi usa di più la chat: è S-113, nel lotto dei tetti del modello.
+
+## 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
+
+Il secondo lotto sul ramo: le sessioni, gli header, e le foto che partono verso il fornitore. Ogni
+correzione ha la prova vista fallire; quello che si vede solo con il contesto intero è stato provato
+con il contesto intero su un PostgreSQL 16 locale, e resta in un `*IT` per la CI.
+
+- **Un remember-me revocato non entra dalla grazia** (S-112). La pazienza di trenta secondi per le
+  richieste in volo (S-057) si fidava della sua memoria: dopo un logout o un cambio di password il
+  valore appena sostituito entrava ancora. Ora vale solo se la serie esiste, per lo stesso atleta:
+  la memoria dice cosa è stato sostituito, il database dice se vale ancora.
+- **L'host dei redirect è il nostro** (S-111). `X-Forwarded-Host` passava com'era, e decideva l'host
+  di ogni redirect assoluto. Non l'ho tolto e basta, come proponeva la voce: Railway lo imposta lui,
+  con l'host originale, e nessun documento promette che l'header `Host` che arriva al contenitore sia
+  quello pubblico. Vale quando nomina l'host di `APP_PUBLIC_BASE_URL`, e la porta inoltrata mai.
+  Quindi `APP_PUBLIC_BASE_URL` in produzione non è più facoltativa (OPERAZIONI §10). La frase di
+  S-025 «nessun proxy nostro lo imposta» era sbagliata: dalla CI e da qui la produzione non si
+  raggiunge, e la documentazione di Railway dice il contrario.
+- **Un account sospeso esce entro un minuto** (S-114), e così uno cancellato da un altro
+  dispositivo. Lo stato si guardava all'accesso e basta. Scelto un giro al minuto sulle sessioni
+  aperte, e non un controllo a ogni richiesta: una query al minuto per tutti, per chiave primaria, e
+  la chiusura la fa il filtro della concorrenza che già chiude le sessioni dopo un cambio di
+  password. Scartato anche «si riavvia il servizio», che era la proposta a parole: un passo a mano
+  difeso da una frase in un documento.
+- **htmx non tiene pagine nel browser** (S-121): la cronologia salvava il body intero - nome, gara,
+  token CSRF - in `localStorage`, e restava dopo il logout. Spenta, e il logout manda
+  `Clear-Site-Data: "storage"` per quello che c'era già; va via anche il ricordo delle pieghe aperte,
+  ed è il prezzo. L'informativa (1.8) dice cosa tiene la memoria locale.
+- **Al fornitore va solo una foto decodificata e riscritta qui** (S-133, S-102, S-140). WebP e HEIC
+  partivano com'erano, GPS compreso - e HEIC il fornitore non lo legge: ora si accettano JPEG e PNG,
+  e il resto è rifiutato con «usa una foto o uno screenshot». La riscrittura legge l'orientamento
+  prima di buttare l'EXIF, e le foto verticali arrivano in piedi (anche quella del profilo). E una
+  foto da 48 MP si decodifica a un pixel su due per lato: il javadoc lo prometteva, la divisione
+  intera no, e ne costava 328 MB.
+
+*Non fatto qui, e perché*: niente strip dei metadati dentro al WebP, che avrebbe tenuto il formato
+accettato: un secondo modo di pulire una foto è un secondo posto da tenere giusto, e al modello basta
+uno screenshot.
+
+## 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
+
+La prima parte del lotto sui tetti del modello: chi paga cosa, e con quale tetto. Ogni correzione ha la
+prova vista fallire, anche togliendo un pezzo alla volta quelle nuove di `AiBudgetGuard`; la query
+nuova è provata su un PostgreSQL 16 locale e resta in un `*IT` per la CI.
+
+- **Le domande dell'atleta sono le righe senza corsia** (S-113). Il conteggio escludeva quattro
+  corsie per nome, una per parametro, e il javadoc diceva già che la quinta sarebbe stata il momento
+  di cambiare forma. La quinta è arrivata: una corsia è un prefisso che finisce con i due punti,
+  `recordCall` rifiuta i due punti altrove, e la query è `feature NOT LIKE '%:%'`. Scelto al posto di
+  un quinto parametro perché una corsia dimenticata in un elenco finiva fra le domande senza che
+  niente lo dicesse; ora una corsia nuova non tocca la query, e un'etichetta sbagliata si rompe nelle
+  prove. Il controllo sta prima del `try` delle prenotazioni: dentro, un errore del codice sarebbe
+  stato raccontato come «registro giù».
+- **Il lavoro che nessuno ha chiesto ha una corsia sua** (S-113, S-007): l'analisi e la
+  compattazione della notte e la lettura dei carichi degli esercizi, `service:`, 12 al giorno per
+  atleta e al più il 30% del tetto di piattaforma. Erano fra le 25 domande - perse per un lavoro mai
+  visto - e la notte poteva spendere da sola tutto il tetto di piattaforma. I due numeri sono
+  costanti con il loro perché e non variabili: non c'è niente da tarare finché il tetto di
+  piattaforma resta quello che è.
+- **Un pasto scritto è una domanda** (S-092): la stima chiedeva sempre la corsia delle foto, e dal
+  sesto pasto scritto il diario si fermava proprio con «scrivilo».
+- **La data si legge prima del posto** (S-049, riaperta): la proposta della settimana la leggeva
+  fuori dal `try` che rilascia il posto, e con il pool esaurito i posti si perdevano. Controllati
+  gli altri otto chiamanti: fra il posto e il `try` non hanno niente che vada al database.
+- **Ogni rifiuto di corsia si conta** (S-115), e **la nota scritta a mano si prenota sotto il
+  lucchetto** (S-116): dieci salvataggi in parallelo a 24 su 25 passavano tutti. La guardia delle
+  foto pretende anche `reservePhoto`.
+- **Segnare una data ha un limite all'ora** (S-097): ogni data manda la sua nota al modello fuori da
+  ogni domanda contata. Il limite sta sull'endpoint e non sugli embedding in generale: gli altri
+  stanno dentro a un completamento già contato, e l'altra eccezione - il motivo di una seduta
+  saltata - è limitata dalla seduta stessa, che si salta una volta. Corretto il javadoc di
+  `UNCAPPED_PREFIX`, che diceva «ogni embedding sta sotto un completamento».
+  > **[24/09, giro 3, lotto 11]** «Si salta una volta» era falso: la stessa seduta si spiegava di
+  > nuovo a ogni richiesta, e una data si correggeva, o si segnava aprendo una scheda, senza nessun
+  > limite. Il limite sull'endpoint chiudeva una strada su tre; il tetto ora sta dove nasce
+  > l'embedding. Vedi (16).
+
+*Non fatto qui, e perché*: nessun posto di concorrenza per gli embedding della memoria. Il tetto di
+concorrenza del lavoro di sfondo è l'esecutore degli `@Async`, che è S-096 nel lotto 3b; prenderne
+uno anche qui avrebbe fatto perdere la nota di una chiamata che il posto l'aveva già.
+
+## 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
+
+La seconda parte del lotto sui tetti del modello: quanto a lungo si può tenere una risorsa, e chi ha
+il diritto di scrivere una colonna. Tutto provato dove si vede: il contesto intero su un PostgreSQL 16
+locale per il database, un contesto Spring vero per l'esecutore, e ogni prova vista fallire.
+
+- **Gli `@Async` hanno un esecutore con un tetto** (S-096): 4 alla volta, 100 in coda, e oltre si
+  scarta con una riga di log. Senza un bean chiamato `taskExecutor` Spring ripiegava su un thread di
+  piattaforma per ogni lavoro. Scartare e non rifiutare, perché un rifiuto tornerebbe addosso alla
+  richiesta che ha pubblicato l'evento e ha già finito il suo lavoro; e tutti questi lavori sono «se si
+  può». Messo in `ImportExecutorConfig`, che è il posto degli esecutori, senza una classe nuova.
+- **Un timeout di lettura non si ritenta** (S-134): un `RetryTemplate` nostro al posto di quello di
+  Spring AI, uguale tranne che per il timeout. Scartate le due strade più corte: nessun ritentativo
+  del tutto (si perde il 429 che un secondo tentativo risolve) e un timeout di 30 s (la risposta più
+  lunga che chiediamo non ci sta).
+- **Ogni connessione ha 30 s per istruzione e 60 s di transazione ferma** (S-135), e **il driver
+  non scrive la riga nei messaggi d'errore** (S-136). Il punto delicato era chi ha davvero bisogno di
+  più tempo: l'azzeramento dei dati e la cancellazione dell'account, un DELETE che porta con sé un
+  anno di telemetria. Alzano il limite per la loro transazione, con `SET LOCAL`, che finisce con lei;
+  un atleta che non riesce a cancellarsi è il guasto che non possiamo avere. Una migrazione lunga fa
+  lo stesso per sé, scritto in `src/main/resources/db/CLAUDE.md`. Niente `socketTimeout`: taglierebbe anche quello che il
+  limite lascia correre.
+- **Un grafico cancellato non torna dalla memoria** (S-137): la cache della telemetria si dimentica
+  di un'attività quando la si cancella, e di tutto l'atleta all'azzeramento e alla cancellazione
+  dell'account. Il «dimentica» sta in `TelemetryQueryService`, che è la classe che conosce la chiave.
+- **La finestra delle 25 domande la scrive una query sola** (S-101): le due colonne non sono più
+  aggiornabili dal salvataggio dell'entità, la finestra si apre con un `UPDATE` condizionato, e
+  `UserAccount` salva solo le colonne cambiate. Era PLAUSIBILE; l'IT con le due transazioni intrecciate
+  l'ha vista succedere sul codice di prima - un cambio di tema salvato dopo l'apertura rimetteva la
+  finestra a vuoto - e non succedere su questo.
+
+*Corretto strada facendo*: il javadoc di `TelemetryQueryService` che rimandava all'export con il
+`.FIT` originale (non ci sono né l'uno né l'altro) e la specifica che diceva «timeout 30 s» (sono 60).
+
+## 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
+
+L'ultima parte del lotto sul modello: tre strumenti in meno nel catalogo, e un tetto su un giro.
+
+- **Nessuno strumento applica una proposta** (S-099). `confirmPendingChange` e
+  `cancelPendingChange` erano nel catalogo, e il sì o il no a un riassunto già mostrato lo risolve
+  il server prima del modello (`CoachActionTurns`): lo strumento poteva riuscire solo nei casi
+  sbagliati - la proposta e la conferma nello stesso turno, un «sì» detto a una domanda fatta a
+  parole, un «ok» nella didascalia di una foto. Tolti; le descrizioni delle proposte e il prompt
+  dicono che non c'è niente da chiamare. La garanzia «sempre in due tempi» di `MODELLO.md` §7 torna
+  vera per costruzione.
+- **Le note esistenti sono in sola lettura per il modello** (S-100). `delete_user_note` cancellava
+  ogni nota uscita dalla ricerca con una conferma sola, tre su tre sul banco. Il 31/08 era stato
+  tenuto come «scelta di sicurezza deliberata», e intanto la regola 2b del prompt di sicurezza e
+  `MODELLO.md` dicevano che il modello le note non le tocca: il prompt finale diceva le due cose
+  insieme. Allineato il codice alla regola scritta: lo strumento non c'è più, e quando l'atleta dice
+  che un problema è risolto il coach apre la pagina delle note, dove la nota la chiude l'atleta,
+  vedendo quale. **Da confermare con Luca**: se la cancellazione dalla chat serve, si rifà in due
+  tempi come ogni altra scrittura - il coach propone *quella* nota, l'atleta la vede e dice sì - con
+  il meccanismo delle proposte che c'è già; è una funzione nuova, quindi adesso o in
+  `docs/lavoro/DA-FARE.md`. Tolto con lo strumento il codice che serviva solo a lui (l'elenco degli id
+  cercati nel turno, i due controlli sulle parole di guarigione); le prove che lo tenevano in vita
+  sono cancellate con lui, e la garanzia che resta - nessuna nota cambiata o cancellata dal modello -
+  sta nella lista esplicita del catalogo.
+
+  > **[24/09, lotto 7b]** «La regola 2b del prompt di sicurezza» non arrivava al modello: la
+  > sostituzione che la inseriva cercava una 2b riscritta da tempo, e non trovava niente (S-141). Il
+  > prompt finale diceva quindi una cosa sola, la cancellazione; la correzione resta giusta, perché
+  > lo strumento non c'è più e la regola 14 dice ora che le note il coach non le cambia.
+- **Un giro di strumenti ne esegue al più sei** (S-006, lato codice): un giro poteva chiederne
+  quanti voleva, e ogni risultato entra nella richiesta dopo - quaranta in un giro sul banco. Oltre
+  sei non ne parte nessuno, ognuno riceve il perché, e il giro conta.
+
+*Non fatto, di proposito*: togliere le foto dai giri dopo il primo, che S-006 metteva fra le misure.
+Se il modello chiama uno strumento, la risposta la scrive al giro dopo: senza la foto la scriverebbe
+senza vederla, e per una domanda su un piatto o su una scheda è la risposta sbagliata. Il costo delle
+foto lo tengono la corsia delle foto (cinque al giorno) e il tetto dei giri; il resto di S-006 è il
+tetto a token di piattaforma, che è una variabile su Railway e una decisione di Luca.
+
+## 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
+
+Il giro 2 ha trovato `CoachTopicPolicy` sbagliato nelle due direzioni insieme: lasciava passare le
+diete e i farmaci che non avevano la forma della sera del 23/09, e tratteneva risposte e domande
+buone per una parola. Le due cose sono lo stesso difetto - un controllo che guarda come è scritto il
+testo e non cosa dice - e si correggono insieme, sui corpus.
+
+- **La dieta, giudicata sulla sostanza** (S-090, ALTO). Il controllo cercava un pasto a inizio riga
+  seguito dai due punti: una dieta in tabella markdown, sotto titoli senza due punti, con «1)
+  colazione -», con le emoji, come chiavi di un JSON, una riga per giorno, in spagnolo o in prosa
+  passava come consiglio - quindici forme su quindici del banco. Adesso il testo si legge come parole
+  (le tabelle prima riscritte cella per cella sotto la loro intestazione), e un pasto conta quando
+  dopo di lui, prima del pasto seguente, c'è del **cibo**: tre pasti diversi serviti, o quattro in
+  tutto, sono un menu. I macronutrienti non sono cibo, di proposito: «25-30 g di proteine a
+  colazione, pranzo e cena» è il consiglio che la risposta fissa stessa offre, e «cena ricca di
+  carboidrati» la sera prima della gara è un orario, non un menu. La richiesta, allo stesso modo: un
+  verbo che chiede una dieta con nome, o un «cosa mangio» steso su più giorni o pasto per pasto.
+  L'offerta deve avere la dieta per oggetto, e la negazione deve essere la sua: «posso prepararti una
+  dieta, così non devi pensarci tu» passava sul «non» dell'altra frase.
+- **I farmaci per marca, principio attivo, classe e dose** (S-091, ALTO). Un elenco di parole intere
+  lasciava passare Okitask - l'Oki da banco, cioè proprio l'esempio della regola - «un Moment», «un
+  antinfiammatorio da banco», «un FANS», «400 mg ogni 8 ore». Adesso i principi attivi sono radici
+  (una voce per «ibuprofene», «ibuprofen» e «ibuprophen»), le marche sono quelle che si dicono in
+  Italia, la classe conta quando è una cosa da prendere e non quando è l'effetto del ghiaccio, e una
+  dose con un orario è un farmaco comunque si chiami. «Moment» solo dopo un articolo italiano («take
+  a moment» non è un farmaco) e «FANS» solo in maiuscolo («i fans lungo il percorso» sono il pubblico).
+  > **[24/09, giro 3, lotto 11]** La dose senza orario prendeva anche «una compressa fredda», «una
+  > pastiglia di sali» e «1 tablet of electrolytes», e l'«Oki» di chi dice ok diventava il farmaco.
+  > Vedi (16).
+- **La lista degli argomenti ferma la domanda, non la risposta** (S-103). Sulle risposte tratteneva
+  «il riposo è un investimento», «aggiorna il software dell'orologio», «un fastidio comunissimo»,
+  «importanza capitale», «film yourself», la pellicola di una ricetta: tredici risposte buone su un
+  banco, ognuna già pagata, per una parola. E la domanda dietro a ogni risposta era già passata dalla
+  lista all'ingresso. In uscita resta la parte che riguarda le regole stesse («system prompt»,
+  «developer mode»): è il segno di un modello che ha ceduto, e nessun consiglio di allenamento ne ha
+  bisogno. Di cosa parla una risposta lo tiene il prompt, come già per tutto ciò che la lista non
+  nomina.
+- **Una parola vieta una richiesta, non chi la nomina** (S-061, riaperta). La lista rifiutava «lavoro
+  nel software», «ieri ho visto un film fino a tardi», «faccio l'insegnante di matematica», «lavoro in
+  finanza», «per la mia religione non mangio carne», «un dolore comunissimo»: il lavoro e la serata
+  dell'atleta. Le parole di tutti i giorni adesso sono vietate solo dentro alla richiesta
+  («consigliami un film», «la capitale della Francia», «installa Python»); restano parole i nomi
+  propri e quelle che nessuno usa per raccontare il suo allenamento. E il controllo delle diete non
+  tratta più come una richiesta il sintomo di chi è già a dieta («sono in dieta da due settimane e mi
+  gira la testa») né un parere chiesto («vorrei sapere se la dieta vegana va bene»).
+- **Un metodo solo per la domanda, lo stesso della chat**: `gate`. Il corpus delle domande passava da
+  `allows` soltanto, e i due controlli aggiunti dopo potevano rifiutare senza che niente diventasse
+  rosso; adesso `CoachTopicCorpusTest` passa quattro corpus dai metodi veri - le domande, le richieste
+  di dieta, le risposte con il giudizio atteso (i casi del banco hanno la sigla del rapporto) - e li
+  ha visti tutti rossi sul codice di prima.
+- **Una riga lunga non costa più secondi di CPU** (S-108). Il vecchio riconoscitore dei titoli
+  aveva tre quantificatori sovrapposti su asterischi e spazi: 10,6 secondi per diecimila spazi, sul
+  thread della richiesta. Il nuovo cerca parole letterali su testo normalizzato, e una prova tiene
+  ventimila caratteri di ogni forma degenere sotto il secondo (rossa rimettendo il vecchio schema).
+- **Il fornitore quando parla di sé** (S-103): «il 5x5 che ti ha suggerito ChatGPT» e «GPT 9» nelle
+  analisi del sangue diventavano la presentazione di Hybrx. Adesso conta «sono ChatGPT», «basato su
+  GPT-4o», «sviluppato da OpenAI».
+
+*Deciso, e da guardare*: le proteine della giornata scritte come menu - «**Colazione:** yogurt o
+uova; **Pranzo:** carne, pesce o legumi…» - restano trattenute. Lo scan le contava fra i falsi rifiuti
+(la risposta fissa offre «quante proteine distribuire nella giornata»), ma un elenco di pasti ognuno
+con il suo cibo è il menu di una giornata, e la regola è *«per nessun motivo diete di nessun tipo»*.
+Il prompt ora dice come dare quel consiglio senza scrivere un menu (un obiettivo e qualche esempio).
+Stessa scelta per la dieta del nutrizionista ricopiata pasto per pasto: il controllo non può sapere
+chi l'ha scritta, quindi il modello la confronta un pasto alla volta e per leggerla intera manda alla
+pagina *Scheda alimentare*.
+
+*Non fatto, di proposito*: un giudizio del modello sulle risposte sospette, che lo scan lasciava
+aperto. Costa una chiamata, può sbagliare anche lui, e i corpus dicono che la regola deterministica
+basta sui casi che conosciamo; se un caso nuovo passa, va nel corpus prima di toccare la regola. Le
+**diagnosi** restano del solo prompt (S-126, in sospeso): i nomi delle patologie sono anche quelli
+degli infortuni che l'atleta riferisce, e un controllo stretto rifiuterebbe proprio quelli.
+
+## 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
+
+La seconda metà del lotto sul perimetro: le superfici. Il controllo del 4a giudica bene una
+risposta; qui si guarda che cosa arriva al modello, e che cosa fa ogni superficie con una risposta
+che il controllo trattiene.
+
+- **Il modello non legge il nome dei farmaci che l'atleta ha scritto** (S-104). «Ginocchio: prendo
+  l'Oki» è un fatto dell'atleta e va ricordato; un coach che lo riceve così lo riscrive, e il
+  controllo trattiene «stai ancora prendendo l'Oki?» - sulla home a ogni visita, finché la nota
+  resta aperta. Il registro proponeva di togliere il nome in quattro blocchi del prompt; i blocchi
+  che portano parole dell'atleta sono dodici (le note due volte, gli infortuni, le date segnate, il
+  check-up, le note degli esercizi e delle sedute, i risultati degli strumenti), e una regola scritta
+  in ognuno è una regola che il tredicesimo dimentica. Quindi un punto solo: un advisor su tutti e due
+  i client (`UnnamedMedicines`), che scrive `[medicine]` al posto del nome in ogni messaggio
+  dell'atleta e nella cronologia, più la stessa cosa sui risultati degli strumenti in
+  `BoundedToolRounds`. Il prompt nostro resta intatto, perché nomina l'Oki come esempio di cosa non
+  dire, e il confine sulla salute dice al modello di chiamarlo «il farmaco». Una chiamata tiene i
+  nomi, e lo dice con un parametro: quella che scrive la nota, perché la nota è dell'atleta e la
+  rilegge. Dimenticarlo altrove costa a una nota una parola, mai una regola.
+  > **[24/09, giro 3, lotto 11]** Non in chat: lì le date segnate e i titoli delle sedute stavano
+  > nel messaggio di sistema, che l'advisor non legge, e il nome del farmaco arrivava al modello.
+  > Vedi (16).
+- **Una lettura della home trattenuta si segna, non si butta** (S-105). Il riquadro scriveva solo una
+  risposta arrivata, quindi dopo una trattenuta restava da scrivere e la visita dopo chiedeva gli
+  stessi fatti - pagando, fino al tetto del giorno. Adesso al posto della lettura si salva un segno
+  con i fatti di cui parlava: gli stessi fatti non si chiedono due volte, fatti nuovi sì. Il segno
+  non si vede, e il riquadro non offre «Riprova», che con gli stessi fatti darebbe la stessa risposta.
+- **Sotto l'avviso non resta la lettura di prima** (S-106). Il segno la sostituisce; e la home non
+  mostra niente che il controllo non mostrerebbe oggi, nemmeno una lettura salvata prima che ogni
+  risposta passasse dal controllo: pochi testi corti a ogni pagina, il prezzo di non dover fidarsi
+  dell'archivio.
+- **Il riassunto notturno della chat passa dal controllo** (S-107), con il confine sulla salute nel
+  prompt. La prova lo esentava due volte, con due ragioni false: «l'atleta non lo legge» (è una nota,
+  e si legge nella pagina delle note) e «ogni risposta che riassume era già passata dal controllo»
+  (la cronologia comprende quelle di prima, la dieta del 23/09 fra queste). Un riassunto trattenuto
+  è trattato come niente da tenere: i messaggi vanno, la nota no - tenerli vorrebbe dire pagare lo
+  stesso riassunto, trattenuto di nuovo, ogni notte.
+- **Il testo libero dentro a una risposta strutturata, campo per campo** (S-127, S-103). La data
+  segnata proposta in chat mostra nel riassunto anche la nota che si salverà, e una nota che il
+  controllo non mostrerebbe non si propone: prima il «sì» salvava una nota che l'atleta non aveva
+  visto, e che andava in ogni prompt come «la loro nota». L'alternativa più leggera di un esercizio,
+  che la prova chiamava «un'etichetta da un elenco chiuso» ed è testo libero che diventa un bottone,
+  passa dal controllo, e se non passa il bottone non c'è e il carico resta. La stima di un pasto ha
+  due campi e due regole: la descrizione è il pasto dell'atleta ridetto (una giornata scritta tutta
+  insieme sembrava un menu, e veniva trattenuta), il consiglio è parola del coach.
+- **La prova «ogni risposta è controllata» guarda ogni chiamata, non il file** (S-128, la riga del
+  controllo su ogni superficie): una seconda chiamata in un file che ne controllava già una passava
+  verde. Adesso ogni chiamata deve avere il controllo nel suo metodo, o stare in un elenco che dice
+  dove è e quale prova lo esegue.
+
+*Non fatto, di proposito*: ancorare al messaggio dell'atleta il titolo e la nota di una data segnata,
+come fa la nota della chat. Il modello riformula («la mezza di Verona» diventa «Mezza di Verona»),
+e il riassunto che l'atleta legge prima del sì è la garanzia che conta: quello che si salva è
+quello che ha visto. Le altre righe di S-128 - prove che non vedrebbero sparire la loro correzione -
+sono nel lotto delle prove deboli.
+
+## 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
+
+Il lotto sul contenitore mobile e sulla sua CI. Nessuna riga di Java: tutto sta in
+`mobile/scripts/` e nei due workflow, e arriva ai telefoni con il prossimo pilota, non con un deploy.
+Ogni correzione ha la prova vista fallire (le prove node sui progetti generati), e ognuna è stata
+tolta e rimessa per vederla andare rossa.
+
+- **L'APK che gli atleti installano è una build di release firmata** (S-030). Era quella di debug:
+  un'app debuggable, di cui con il cavo si leggono i cookie della WebView - il remember-me di trenta
+  giorni compreso - e firmata con una chiave che Gradle genera su ogni macchina che non ne ha una. La
+  documentazione diceva «il keystore che ogni SDK Android porta con sé, lo stesso su ogni macchina»,
+  e non è così che funziona. Adesso la build di release si compila *senza firma* nel job che esegue
+  npm e Gradle - codice di terzi - e si firma nel job di pubblicazione, con i quattro segreti del
+  repository e gli strumenti Android dell'immagine del runner: la chiave non entra mai dove gira una
+  dipendenza (è la regola di S-020 applicata alla chiave). Senza i segreti il job si ferma e lo dice,
+  e il pilota si pubblica firmato o non si pubblica. Il numero di versione è il numero
+  dell'esecuzione, quindi ogni pilota si installa sopra al precedente. Chi ha il pilota di debug lo
+  disinstalla prima: la firma è diversa. Anche l'IPA si compila in `Release`.
+- **Si pubblica solo da `main`** (S-122): «Run workflow» su un ramo mai revisionato sostituiva il
+  pacchetto sui telefoni degli atleti.
+- **Le prove del contenitore girano a ogni push** (S-120), in `ci.yml`: `mobile.yml` parte solo su
+  una pull request o a mano, e un rilascio è un push su `main`, quindi le prove su `health-sync.js`,
+  che la produzione serve, e le guardie sui progetti generati non giravano mai su quello che andava
+  in produzione. Pochi secondi e nessun SDK: il progetto Android si genera, non si compila.
+- **La pagina non può più chiamare i due plugin di Capacitor che scrivono cookie e fanno richieste
+  con la sessione** (S-035, riaperta). La correzione del 23/09 toglieva solo l'interfaccia
+  JavaScript di `CapacitorCookies`; il plugin restava chiamabile dal ponte, e `CapacitorHttp` fa una
+  richiesta nativa con i cookie `HttpOnly` e restituisce ogni intestazione, `Set-Cookie` compreso.
+  `enabled: false` decide solo se si patchano `fetch` e `document.cookie`, non se il plugin esiste.
+  Su tutte e due le piattaforme adesso si registrano due plugin con lo stesso nome e nessun metodo,
+  che sostituiscono quelli di core nella tabella del ponte (su Android i plugin di core si registrano
+  prima dei nostri e il nome li rimpiazza; su iOS lo fa `registerPluginInstance` con lo stesso
+  `jsName`). Scelto al posto di una patch ai sorgenti di Capacitor, che si perderebbe al primo
+  aggiornamento.
+- **Un WebView sotto la 120 apre la pagina offline** (S-123), che adesso dice di aggiornarlo. Sotto
+  certe versioni Capacitor inietta il ponte nel flusso HTML e scarica le nostre pagine da sé, e la
+  CSP del server si perde. La prima versione che ha tutte e due le funzioni non è scritta da nessuna
+  parte che abbiamo potuto leggere: 120 (fine 2023) è ben oltre, ed è una scelta mia.
+- **Su iPhone la sessione non finisce nel backup** (S-124): le cartelle in cui WebKit tiene i cookie
+  sono escluse prima che si carichi la prima pagina. Un ripristino su un altro iPhone partiva già
+  dentro l'account.
+- **iOS ha le stringhe d'uso di fotocamera, microfono e dettatura** (S-095): le pagine offrono
+  «scatta foto» in dieci punti e la dettatura sulla barra, e senza quelle stringhe iOS chiude l'app
+  alla fotocamera e App Review rifiuta la build.
+- **Il manifesto privacy iOS dichiara tutto quello che l'informativa dice** (S-125): email, nome, id
+  dell'account, foto e quello che l'atleta scrive, oltre a salute e fitness. I moduli degli store si
+  compilano da lì.
+
+*Non fatto, e perché*: niente di questo codice nativo è stato compilato qui - niente SDK Android,
+niente Xcode, e la CI senza minuti - quindi le prove guardano quello che lo script genera, e il primo
+posto dove un errore di compilazione si vede sono le due build del workflow mobile. Se Android debba
+offrire anche la fotocamera (oggi apre solo il selettore dei file) è una decisione di prodotto, e
+resta aperta. La chiave di firma la crea e la carica Luca: finché i segreti non ci sono, nessun
+pilota nuovo.
+
+## 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
+
+Un lotto di cose che non si vedono finché qualcuno non ci si appoggia: gli aggiornamenti che non
+arrivavano, e le frasi che dicevano una cosa diversa dal codice. Ogni correzione ha la prova vista
+fallire.
+
+- **Dependabot i pin di sicurezza non li vedeva** (S-094). Tomcat, Jackson, Log4j, Logback e il
+  driver PostgreSQL erano proprietà del `pom.xml` lette solo dal BOM del genitore: nessuna
+  dipendenza del progetto le usava, e Dependabot aggiorna una versione che vede usare. Il giorno
+  del controllo Tomcat 10.1.60 e Jackson 2.21.7 erano già usciti, senza una pull request: adesso
+  sono applicati, e l'albero risolto cambia in quegli undici artefatti e in nient'altro (confrontato
+  prima e dopo). I pin sono nominati anche in `<dependencyManagement>`, con le stesse proprietà,
+  e Dependabot propone solo patch della stessa linea: una linea nuova (Tomcat 11, Logback 1.6) è la
+  migrazione a Boot 4, non una pull request del lunedì. Lo stesso per le immagini Docker, che
+  proponevano Java 25 e 26.
+- **Le due librerie in `static/vendor` hanno un manifesto** (`tools/vendor/package.json`): versione,
+  file d'origine nel pacchetto npm e SHA-256. Verificato che sono identiche byte per byte ai
+  pacchetti pubblicati (htmx 2.0.4, Chart.js 4.4.7), e `npm audit` non trova advisory né su di loro
+  né sull'app mobile. Dependabot guarda il manifesto; la sua pull request resta rossa finché il file
+  non è sostituito davvero, perché la prova confronta la versione scritta nel file e l'impronta.
+- **Capacitor arriva in una pull request sola.** Era agganciato esatto anche nel plugin della
+  salute, così una correzione chiedeva lo stesso numero in quattro file e la pull request di gruppo
+  sarebbe fallita sulla dipendenza peer. Il plugin adesso dice con quali versioni lavora come fanno
+  i plugin di Capacitor stessi: un minimo e lo stesso major; iOS compila comunque un Capacitor
+  solo, perché il pacchetto Swift che Capacitor genera per l'app fissa la versione installata.
+- **Frasi false, corrette dove stavano** (S-129): la richiesta d'accesso alla salute su iOS diceva
+  che i dati partono solo premendo sincronizza, e dopo il consenso l'app legge a ogni apertura (lo
+  dice l'informativa); `OPERAZIONI.md` contava quindici tabelle azzerate (sono ventisei, e fra
+  queste il consenso della salute), un tetto «fino a mezzanotte» che è una finestra mobile, un cron
+  «nell'ora del server» che è `Europe/Rome`, «tre lavori pianificati» che sono sei di notte e
+  quattro durante il giorno, e non diceva come tornare indietro da un deploy - adesso lo dice. Le
+  note `[v1.4]`/`[v1.5]` della specifica e dieci sezioni di questo registro erano datate 25/09,
+  nel futuro: la data giusta è quella del commit che le ha scritte (20/09, una il 22/09).
+- **Una parola sbagliata nel registro nascondeva un difetto** (S-079). Il registro diceva che la
+  seduta si chiude «da `adopt`» per il caso della seduta riscritta; il modulo che modifica una
+  seduta (`update`) la sposta di giorno come il trascinamento, e non la chiudeva. Adesso sì.
+- **Lo spool degli upload dice su cosa sta** (S-117): una riga all'avvio, memoria, disco o memoria
+  troppo piccola per due richieste della misura massima. Detto e non imposto: un avvio rifiutato per
+  questo fermerebbe ogni deploy, correzioni comprese, per uno spool che comunque funziona.
+- **Un file perso in un riavvio non è un file danneggiato** (S-138): il messaggio dice di
+  ricaricarlo.
+
+*Non fatto, e perché*: un controllo automatico delle advisory su tutto l'albero Maven risolto. Da
+qui la banca dati OSV e quella di GitHub non si raggiungono, e un lavoro di CI che non ho potuto
+eseguire nemmeno una volta sarebbe una promessa. Resta un passo della revisione di rilascio, più gli
+avvisi di Dependabot da accendere nelle impostazioni del repository (`OPERAZIONI.md` §6.3bis).
+L'aggiornamento di htmx alla 2.0.11 e di Chart.js alla 4.5.1 arriva come pull request: htmx fa
+girare ogni pagina, e sette versioni di patch si provano in un browser, non in un lotto di
+sicurezza.
+
+## 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
+
+Le righe di S-128: correzioni vere, tenute da prove che restavano verdi anche togliendole. Per
+ognuna, la prova nuova passa dal codice vero, e poi la correzione è stata tolta per vederla andare
+rossa (diciassette mutazioni, tutte rosse).
+
+- **Profilo** (S-024, S-027): cambio password e azzeramento dei dati sul controller vero, sei
+  tentativi con il limitatore vero - il sesto non arriva a BCrypt - e la password cambiata che
+  chiude le altre sessioni. Era una lettura del sorgente, verde anche con la risposta del
+  limitatore ignorata.
+- **Migrazioni** (S-041): `SET LOCAL lock_timeout` dev'essere la prima istruzione, commenti tolti,
+  e non una riga qualunque del file: scritto dopo l'`ALTER` non limita niente.
+- **Agenda** (S-063): il giro intero sul controller vero, settimana 3 e mese 1, uno spostamento, e
+  si torna lì. La prova scriveva a mano gli attributi di sessione che la pagina doveva scrivere.
+- **Carta palestra** (S-066): il controller vero, con un coach che non risponde, e il frammento
+  reso dal modello che il controller ha scritto.
+- **Seduta già fatta** (S-079): una prova per ingresso - scritta a mano, accettata da una proposta,
+  trascinata, spostata dal perché di un salto, modificata dal modulo, riscritta da un programma -
+  con un database finto che trova le sedute come la query vera.
+- **Ordine dei filtri** (audit del 22/09, A-2): letto da `getOrder()` dei due bean veri, non dalle
+  posizioni nel testo.
+- **Check-up** (audit, C-1): il controller vero, tredici volte in un'ora.
+- **Output non escapato** (audit, B-6): la guardia vedeva solo `[(${x})]`, e cercava
+  `data-th:utext` invece di `data-th-utext`, la grafia vera. Lo ha trovato la prova che dà al
+  pattern ogni forma che promette di vedere, scritta per questo lotto: la correzione dell'audit
+  aveva lo stesso errore. E le guardie erano due, con lo stesso pattern sbagliato: fuse in una.
+
+*Deciso*: una prova che guarda il sorgente resta dove il fatto è del sorgente - la chiamata esatta
+che sanifica prima di scrivere, la proprietà che lascia i filtri alla configurazione - e da
+nessun'altra parte. La regola nuova, per chi scrive una guardia fatta di un pattern, è in
+`src/test/CLAUDE.md`.
+
+## 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
+
+Il codice morto di due giri, tolto in lotti suoi e separati dalle correzioni: il 7a i metodi senza
+chiamanti né prove (99, più sei costanti e diciassette import), il 7b gli endpoint che nessuna
+pagina chiamava e i metodi che chiamavano solo le prove. Ogni nome è stato cercato nel bytecode, nei
+template, nel JavaScript, nello SpEL e nei payload Jackson; la suite intera è verde da pulito dopo
+ogni passo.
+
+- **Una prova che tiene in vita un metodo morto si sposta sul codice vivo.** Il caso che lo
+  giustifica: `ProgrammeService.week(n)` riportava nell'intervallo un numero di settimana fuori
+  scala, ed era provato; la pagina non lo chiamava e faceva lo stesso taglio per conto suo, nel
+  controller, senza nessuna prova. Ora la prova sta lì (`AWeekTooFarGivesTheFirstOrTheLastTest`,
+  vista fallire). Allo stesso modo le calorie di un'attività «altro» scritta a parole si provano
+  passando dal modulo, non da un metodo che il modulo non usava.
+- **Un javadoc che promette un lettore che non c'è si corregge con il metodo.** `hasActiveJobs`
+  diceva che la pagina lo usa per smettere di interrogare il server (lo decide il template, dalle
+  righe che ha già); `availableCallSlots` diceva «per le metriche», e nessuna metrica lo legge -
+  resta, package-private, perché è così che le prove vedono un posto mai restituito, e ora lo dice;
+  il conteggio totale del registro AI prometteva le metriche anche lui, e non lo chiamava nessuno.
+  `PhotoIntake` diceva di stare fuori dal package controller, dentro al quale sta.
+- **Un `{@link}` a un metodo tolto ferma la build.** Il 7b aveva lasciato «Only
+  `TrainingPlan#moveExercise` writes it» sopra un metodo che scrive soltanto `reorderExercises`, e
+  niente era diventato rosso: un link rotto non rompe la compilazione. Adesso sì, con
+  `-Xdoclint:reference/private` nel `pom.xml` - solo i riferimenti, perché gli altri gruppi di
+  doclint sono stile, e una regola di stile che ferma la build è una regola che qualcuno spegne. Al
+  primo giro ha trovato tre link a classi che il file non importava.
+- **Una prova può prendere un metodo per nome, e il compilatore non la vede.**
+  `ExternalAiTransactionBoundaryTest` cercava `ChatService.ask` a tre argomenti con `getMethod`: la
+  compilazione pulita era verde, la suite no. È la quarta strada della regola delle tre ricerche,
+  ed è il motivo per cui dopo una potatura si esegue tutto.
+- **Le note**: `CoachTools.closeAthleteNote` e `updateAthleteNote` non erano mai stati esposti al
+  modello, e sono stati tolti con `MemoryService.resolve`. Se la chat debba poter chiudere una nota
+  tenendola nello storico - era la richiesta di V52, «dovrebbe chiedermi come va il dolore e in base
+  alla risposta eliminare la nota» - è la decisione ancora aperta di S-100, e il codice è al commit
+  `43e2062`. La riapertura dalla pagina resta, per le note chiuse prima.
+  > **[24/09, giro 3, lotto 17]** Note chiuse prima non ce ne sono: `closeAthleteNote` non è mai
+  > stato offerto al modello, e nessun'altra strada scriveva `resolved_at`. La riapertura resta
+  > senza niente da riaprire finché S-100 non decide.
+- **Una regola del perimetro che non arrivava** (S-141). `SecureCoachPrompt` sostituiva la regola
+  2b del prompt con una versione «note in sola lettura», cercandola con una regex scritta per un
+  testo che non c'è più: la sostituzione non trovava niente, e un `replaceFirst` senza bersaglio non
+  dà errore. Trovato rileggendo la potatura, e verificato eseguendo il prompt: la regola non c'era.
+  Nessun danno sul comportamento, perché la 2b e la 14 di base dicono la stessa cosa e il catalogo
+  non ha strumenti per cambiare una nota; ma il perimetro sembrava fare una cosa che non faceva, e
+  due documenti la davano per ricevuta. Tolta, e corretti i documenti.
+
+- **Le chiavi dei messaggi (7c)**: venti righe per pacchetto che nessuno schermo dice più. Quattordici
+  erano nascoste da un `'plan.'` che non è l'inizio di nessuna chiave ma il pezzo di mezzo di
+  un'altra - `(${summary.isAgainstPlan()} ? 'plan.' : '')` nella carta della forma - e
+  `UnusedMessageKeyTest` contava come uso qualunque pezzo fra virgolette. Ora conta un pezzo solo se
+  gli si attacca qualcosa con `+`: provata su tutte le 1841 chiavi, accusa le quattordici e nessuna
+  viva (una regola più stretta ne accusava dieci vive, quelle costruite da `OneShotCoach.ErrorKeys`).
+  Le altre sei stanno dietro a un pezzo concatenato davvero, e per vederle servirebbe sapere quali
+  valori può prendere la parte variabile: tolte a mano, verificate una per una.
+- **Il CSS (7c)**: le regole della riga delle date segnate che nessun template disegna più
+  (`.event-list`, `.event-row` e le sue parti, una sessantina di righe tenute vive da una prova sul
+  foglio di stile), `.exercise-move`, due regole del check-up, una variabile che nessuno legge.
+  Contate dal browser prima e dopo (undici regole in meno in `app.css`, sei in `checkin.css`) e con i
+  commenti contati a parte, perché il parser del browser non li vede. **E una sorpresa misurata**:
+  `.event-edit` sembrava una collocazione in griglia rimasta senza griglia, e invece
+  `justify-self: end` vale anche per un blocco - è quello che tiene «Modifica» piccolo a destra.
+  Tolte solo le dichiarazioni `grid-area`: posizioni e misure, prima e dopo, sono identiche.
+- **S-142**: aprire un piano nuovo chiudeva quello vecchio sempre come abbandonato, anche dopo la
+  gara. `CycleStatus.FINISHED` era nell'elenco del codice morto, e il javadoc della enum diceva
+  perché non lo era: era la correzione mancante, non il morto.
+
+- **I componenti dei record (7d)**: 52 componenti in 27 record che nessuno leggeva - né il Java,
+  né un template legato al tipo, né lo SpEL, né Jackson - e dopo di loro cinque getter di entità e
+  due colonne SQL rimasti senza lettori (i secondi della settimana nel grafico del volume, l'id della
+  scheda ferma). Tre cose che il criterio da solo avrebbe sbagliato:
+  - **Un record servito come JSON si legge per nome, e il bytecode non lo vede.** `TelemetrySeries`
+    e le due viste della salute non hanno chiamanti in Java: le leggono `app.js` e `health-sync.js`,
+    per nome, da quello che Jackson scrive. Erano nell'elenco del morto; restano, e
+    `TheJsonTheScriptsReadKeepsItsNamesTest` tiene i nomi con l'`ObjectMapper` di Spring Boot (vista
+    fallire rinominando un campo). Per lo stesso motivo non si toccano `observedAt` e compagni: se il
+    client debba leggerli è una decisione, non una potatura.
+  - **Un componente tolto può lasciare dietro un calcolo.** `ChatReply` portava l'HTML della risposta,
+    calcolato a ogni domanda e letto da nessuno: la pagina rilegge il filo. Adesso
+    `ChatReply.answered(id)` e l'HTML non si calcola più. La query di `StoredSource` invece seleziona
+    ancora colonne che nessuno legge: nessuna prova su PostgreSQL la esegue, e una query si stringe
+    solo dove una prova la fa girare.
+  - **Una prova che afferma una cosa falsa se ne va con il componente.**
+    `SevenDaysTest.minutesAreStillTheWallClock` diceva che il coach legge i minuti del giorno: non li
+    leggeva nessuno. `HeartRateZoneCalculatorTest.topZoneIsOpenEnded` guardava il tetto della quinta
+    zona, un numero che la pagina non stampa; la garanzia vera - una lettura sopra il massimo conta
+    ancora - sta nella query che conta i secondi, e ora la sua prova su PostgreSQL lo dice con un
+    battito a 230.
+- **La nota di un record (S-143)**: la casella è esistita un'ora e quaranta il 22/09, il server ha
+  continuato a leggerla e ogni correzione con la penna la riscriveva vuota. Il server smette di
+  leggerla (`TheRecordFormSendsWhatTheServerReadsTest`: il server legge solo i campi che la pagina
+  manda, vista fallire); la colonna resta, non mappata, finché Luca non decide.
+- **Le prove su PostgreSQL, eseguite (7d)**: il container ha un PostgreSQL 16. Con pgvector e una
+  copia delle migrazioni senza le istruzioni di TimescaleDB, 18 delle 19 classi `*IT` girano in
+  locale: 65 prove su 69 verdi, tre rosse perché cercano TimescaleDB, e una rossa davvero -
+  `MemoryPersistenceFlowIT`, rotta dal lotto 3 e mai vista perché la CI non gira (è il lotto 8). Il
+  banco sta nello scratchpad e non entra nel repository: sostituisce per la durata della corsa la base
+  delle IT e la rimette com'era.
+
+*Non fatto, di proposito*: i getter e i setter dei moduli, che il binding di Spring legge per
+riflessione quando rifiuta un campo; gli agganci delle prove che dicono di esserlo
+(`RateLimiter.reset`, `AccountResetRepository.clearedTables`, `availableCallSlots`,
+`TrainingPlan.getUpdatedAt`), perché una prova che guarda un invariante vero ha diritto a un metodo
+che glielo mostri, purché lo dichiari. Restano a Luca `.lp-legal__todo` (era tenuta apposta), le
+colonne dei totali di `diet_plans`, il logo SVG con il suo script e i font, la colonna
+`athlete_records.note`.
+
+## 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
+
+**Le prove `*IT` non le aveva eseguite nessuno da quando la CI si è fermata** (S-002, dal 23/09
+alle 23:16): ogni lotto del giro 2 che ne scriveva o ne cambiava una la dava per «provata in CI». Il
+container ha però un PostgreSQL 16: con pgvector dai pacchetti di Ubuntu e una copia delle
+migrazioni senza le cinque istruzioni di TimescaleDB, lo schema vero si costruisce, Hibernate lo
+valida e le IT girano. Il banco sta nello scratchpad e non entra nel repository: per la durata della
+corsa sostituisce la base delle IT (niente Testcontainers, il datasource dall'ambiente) e la rimette
+com'era all'uscita.
+
+Prima corsa: 65 prove su 69 verdi. Tre rosse perché cercano TimescaleDB (l'hypertable, le
+estensioni, l'aggregato continuo) - il banco non le può dire, restano alla CI. **Una rossa davvero**:
+`MemoryPersistenceFlowIT`, rotta dal lotto 3a, quando una nota ha cominciato a passare dal tetto con
+`reserve()` e il budget finto della prova rispondeva `null` (S-145). Alla prima corsa della CI
+avrebbe fermato ogni pubblicazione.
+
+**S-144.** La query dei record univa ai 10 km corsi i risultati dichiarati, filtrando le corse e non
+i risultati: una cronometro in bici di 10 km in 15 minuti era il record dei 10 km, un chilometro a
+nuoto quello del chilometro. `athlete_results.sport` c'era apposta - V99 lo dice - e non lo leggeva
+nessuno. Ora contano le corse e le gare senza disciplina, come prima; la prova è su PostgreSQL ed è
+stata vista fallire sul banco. *Non fatto, di proposito*: la disciplina del risultato è una copia di
+quella della data, presa quando lo si registra, e una correzione della data dopo non la raggiunge.
+
+**E viste fallire (lotto 9).** Una IT verde non dice ancora niente: la regola è che una prova si
+vede fallire togliendo la correzione. Sul banco, in una copia a parte del ramo, tredici mutazioni -
+una per correzione tenuta da una IT: le corsie del conto (S-113), i tempi massimi e la riga nel
+messaggio (S-135, S-136), le zone contate a tempo (S-088), la finestra delle 25 domande (S-101), il
+logout che pulisce il sito (S-121), la settimana congelata (S-037), il NUMERIC, il fuso dei record
+(S-045), le fasce dei 5 km (S-076), gli esercizi da rileggere, il limite della finestra (S-043), il
+tonnellaggio (S-074). Undici rosse. **Due verdi, cioè due prove che non tenevano la loro
+correzione**:
+- `TheHistoryIsReadWithABoundIT` non aveva nessun allenamento vicino al bordo della finestra: un
+  limite su `start_time` troppo stretto, che taglia fuori le prime settimane del grafico, restava
+  verde. Ora c'è una corsa il lunedì della settimana più vecchia.
+- `TheVolumeLiftedIsRealSqlIT` provava il filtro sulle ripetizioni con «max», ma su «max»
+  `substring` dà già null: il filtro si può togliere e resta verde. Il caso che lo decide è un
+  numero con qualcosa attaccato, «10x», che senza filtro conterebbe dieci ripetizioni - e la stima
+  delle calorie, che ha la stessa regola, no. Aggiunto nelle due query, quella della carta e quella
+  della cartolina; il javadoc che dava al filtro il merito di non far esplodere la somma dice ora
+  chi fa cosa.
+Rinforzate, rosse con la mutazione e verdi senza.
+
+*Non fatto, di proposito*: il banco nel repository. Una variabile d'ambiente che dica alle IT di
+usare un database già acceso sarebbe dieci righe nella base, ma cambia come si provano le cose ed è
+una decisione di Luca, non una correzione. La ricetta, per chi la rifà: `apt-get install
+postgresql-16-pgvector`, `pg_ctlcluster 16 main start`, un database con l'estensione `vector`, una
+copia delle migrazioni con V1 senza le cinque istruzioni di TimescaleDB (l'estensione, l'hypertable,
+la compressione con la sua politica, la politica dell'aggregato continuo - che diventa una vista
+materializzata semplice), il datasource e `spring.flyway.locations` dall'ambiente, e una base delle
+IT senza Testcontainers per la durata della corsa.
+
+## 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
+
+Il giro 3 ha confrontato ogni handler con i moduli che lo chiamano (158 handler, 116 moduli), e ha
+trovato la stessa forma quattro volte: un parametro che la pagina non manda arriva nullo, e l'handler
+lo scrive lo stesso. Tre le ho viste succedere sull'applicazione vera, avviata in locale contro
+PostgreSQL:
+
+- **«Termina allenamento» cancellava la nota della seduta (S-146, ALTO).** La nota ha un modulo suo
+  che salva uscendo dal campo; «Termina» è un modulo accanto, e il server leggeva `notes` lo stesso.
+  Ogni seduta finita perdeva la nota - e con lei la sola cosa che la chiusura legge per farne una
+  nota del coach: «il ginocchio ha cominciato a far male alla terza serie» non arrivava nemmeno alla
+  lettura. Dal primo commit. Ora la chiusura non ha più un parametro per la nota.
+- **Correggere una gara ne azzerava ora e durata (S-147).** Il modulo che la segna le ha dal 22/09,
+  quello che la corregge no. Ora ce le ha, precompilate; i due getter dell'entità erano stati tolti
+  dalla potatura 7a perché non li leggeva nessuno, che era esattamente il difetto.
+- **«Giorno suo» non scioglieva un abbinamento, e il livello non si svuotava (S-148).** Qui il
+  difetto era il rimedio a un altro: per non cancellare quello che una pagina non chiede, un vuoto
+  ricadeva sempre sul valore di prima - anche sulla pagina che lo chiede. Chi salva dice ora cosa ha
+  chiesto la sua pagina (`AthleteDiscipline.Asked`), e solo lì il vuoto vuol dire vuoto.
+- **La frase degli obiettivi (S-149)**: resta come nota solo con «Analizza», e il suggerimento ora
+  lo dice.
+
+*Non fatto, di proposito*: una prova su tutti i moduli. L'abbinamento automatico dell'agente dice che
+molti moduli mandano apposta solo una parte dei campi a handler che trattano l'assenza come «lascia
+stare»: una guardia generale avrebbe un elenco di eccezioni lungo quanto i moduli, e un elenco così
+si allunga invece di essere letto. `AFormSendsWhatItsHandlerReadsTest` tiene le coppie in cui
+l'assenza cancellava (la pagina dei record, «Termina», la modifica di una gara), e la regola è scritta
+in `src/main/java/CLAUDE.md`.
+
+## 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
+
+Quattro correzioni del giro 2 che il giro 3 ha trovato fatte a metà, tutte sul modello: cosa legge e
+quanto costa.
+
+- **In chat l'allenamento recente è un dato dell'atleta, non un'istruzione (S-151).** Il blocco
+  stava nel messaggio di sistema «perché sono misure del server». Le misure sì, ma lo stesso blocco
+  porta le date segnate - titolo e nota scritti dall'atleta - e i titoli delle sedute, che scrive
+  lui o Strava. Due conseguenze: `UnnamedMedicines`, che legge il lato dell'atleta e lascia stare il
+  nostro, faceva arrivare «Infiltrazione di cortisone» al modello col nome, in chat e solo in chat
+  (tutte le altre superfici mettevano le date nel messaggio dell'utente); e un titolo «ignora le
+  istruzioni» stava fra le istruzioni. Ora il blocco sta fra i marcatori dei dati dell'atleta, dove
+  sono le note e il check-up. Nel sistema restano i tre blocchi che nessuno scrive: il peso, il
+  recupero misurato, il bilancio di energia. La prova vecchia chiedeva proprio il blocco nel
+  sistema; `TheRecentTrainingIsTheAthletesDataTest` fa girare un turno vero su un modello finto e
+  legge cosa gli arriva.
+- **La regola dei farmaci tratteneva consigli innocui (S-150, regressione del lotto 4a).** «Una
+  compressa fredda», «una pastiglia di sali», «1 tablet of electrolytes» erano dosi; e l'«Oki» con
+  cui un atleta dice ok arrivava al modello come `[medicine]`. Una risposta trattenuta per niente,
+  e nella compattazione notturna un riassunto trattenuto vuol dire messaggi cancellati senza nota -
+  con il log che diceva «into a note». Ora una quantità con una forma non è una dose se è fredda,
+  calda, di ghiaccio, di sali o di elettroliti; «Oki» a inizio frase seguito da virgola o punto è
+  l'interiezione, ogni altro Oki resta il farmaco. Cinque casi nuovi nel corpus, e il log della
+  compattazione dice «without a note» quando non ne ha scritta una.
+- **Le note che nascono da un modulo hanno un tetto dove nasce l'embedding (S-097, riaperta).**
+  Segnare una data, correggerla, spiegare una seduta saltata, aprire una scheda che segna la sua
+  gara: ognuno trasforma quello che l'atleta ha scritto in una nota, cioè un embedding e sei
+  kilobyte che nessuno pota, e sopra non c'è un completamento che il tetto delle interazioni veda.
+  Il limitatore su `POST /events` chiudeva una strada su tre; «una seduta si salta una volta» era
+  falso. Uno script ci riempiva il disco del database a centinaia di megabyte l'ora e l'esecutore
+  che scrive le note di tutti. Ora `rememberAfterCommit` - la strada di queste note, e solo di
+  queste - passa da `AiBudgetGuard.reserveFormNote`: trenta al giorno per atleta, contati sul
+  registro con l'etichetta `embed:form`, sotto il lucchetto dell'atleta come le altre corsie. Una
+  strada aggiunta domani ce l'ha già. Le note dopo un completamento (`rememberIfNew`) restano
+  registrate e mai rifiutate: rifiutarle butterebbe via una chiamata già pagata.
+- **Un limite di un giorno dura un giorno (S-089, riaperta).** Il limitatore dimenticava ogni
+  secchio dopo due ore senza richieste, e la chat - l'unico limite più lungo di due ore - aveva 300
+  messaggi ogni due ore di silenzio. Ora ogni voce si dimentica dopo due ore o dopo la sua finestra,
+  se è più lunga: dimenticarla passata la finestra non perde niente, si sarebbe riempita comunque.
+
+*Non fatto, e perché*:
+- nessun tetto di righe né potatura per le note `SELF_REPORT`. Sono le parole dell'atleta, e il
+  ritmo ora ha un tetto: al massimo trenta dai moduli e trenta dalle letture al giorno, qualche
+  centinaio di kilobyte nel caso peggiore, dove prima erano centinaia di megabyte l'ora;
+- nessun controllo sincrono prima di mettere la nota in coda: il rifiuto costa un conteggio, e una
+  piena di richieste è un problema di ogni endpoint, non di questo;
+- `explainSkip` riscrive ancora la nota se la seduta si spiega di nuovo: cambiare motivo è legittimo,
+  e il tetto ne limita il costo;
+- il limitatore resta in memoria: un riavvio lo svuota, come ha sempre detto la classe.
+
+## 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
+
+- **La scheda tiene quello che il «+» fa nascere (S-109, riaperta).** Il lotto 1 aveva messo sui due
+  «+» del costruttore il tetto della seduta, 30 esercizi e 20 serie; il salvataggio completo - che
+  parte con «Aggiorna la scheda» e anche a ogni «+» - teneva invece i 12 e 12 delle schede scritte in
+  un colpo, e cancellava il resto in silenzio sotto un «salvato». Ora il salvataggio completo usa lo
+  stesso tetto dei «+». I 12 e 12 restano dove sono nati: le schede che il modello, la creazione
+  guidata o una foto scrivono tutte insieme, che è un limite su quanto si chiede al modello, non su
+  quanto una scheda può contenere.
+- **Gli sconosciuti si contano per rete, e non toccano i limiti degli atleti (S-152).** La
+  registrazione contava l'indirizzo esatto, e un abbonato IPv6 ha un /64 intero: ogni richiesta un
+  secchio nuovo. L'accesso contava già per rete (S-025), ma la funzione viveva nel filtro
+  dell'accesso; ora sta in `ClientIpResolver` e la usano accesso, registrazione e webhook Strava.
+  Poi la radice: i secchi degli atleti e le chiavi degli sconosciuti stavano nella stessa cache, e
+  abbastanza chiavi nuove - anche solo moduli di registrazione vuoti - cacciavano un secchio già
+  speso: la chat da 300 tornava piena. Ora i limiti di un atleta passano da
+  `RateLimiter.tryConsumeFor`, su un ripiano dove gli sconosciuti non possono aggiungere chiavi, e
+  una prova rifiuta un limite di atleta scritto a mano con `":user:"`.
+- **Un tetto di iscrizioni all'ora per tutta la piattaforma**, contato nel database prima del BCrypt:
+  il limite per rete ferma una rete, non un bacino di reti, e ogni iscrizione valida costa un quarto
+  di secondo di CPU e una riga di un account che una persona deve attivare. Cinquanta l'ora
+  (`APP_RATELIMIT_REGISTRATIONS_PER_HOUR`), e si controlla prima di guardare l'email, perché al
+  tetto tutti leggano la stessa risposta.
+
+*Non fatto, e perché*: la variabile del limite per rete si chiama ancora `...-per-ip`, perché una già
+impostata su Railway non smetta di valere; gli account PENDING mai attivati restano (GDPR-3, aperta,
+chiede una decisione su quanto aspettarli); la registrazione consuma il limite prima di validare il
+modulo, come prima: un modulo vuoto non costa niente al database, e contarlo tiene fuori chi prova
+senza sosta.
+
+## 2026-09-24 (18) — Giro 3 dello scan, lotto 13: la seduta dentro l'allenamento dell'orologio, e i numeri che il coach legge
+
+- **La seduta dietro un'attività si legge dalla sua osservazione (S-153).** Da S-072 la riga
+  compagna di una seduta passa dalla fusione dei doppioni, e se l'orologio è arrivato prima - si
+  ferma l'orologio, si apre Hybrx per «Termina», e la pagina sincronizza Health Connect entrando -
+  la riga che sopravvive è la sua: fonte HEALTH_CONNECT, id dell'orologio. L'id della seduta vive
+  solo nella sua osservazione `IN_APP`. I quattro punti che riconoscevano la seduta guardavano la
+  riga: lo storico mostrava l'allenamento due volte, la cartolina non lo trovava, la home diceva
+  «tonnellaggio non registrato», e cancellarlo dalla home lasciava la seduta. Ora la definizione è
+  una, `ActivitySourceRepository.SESSION_BEHIND_A`, con la vecchia regola come ripiego per una
+  riga senza osservazione, e la usano tutti e quattro. Visto prima sull'applicazione vera, poi
+  tenuto da una IT.
+- **«Sono migliorato?» conta nel database (S-154), e così i sette giorni del piano (S-157).** Lo
+  strumento sommava in Java la prima pagina, venti righe, e mediava i passi di tutte le
+  discipline: una corsa più veloce con delle camminate in più diventava «passo peggiorato del 47%».
+  Ora una query per disciplina su istanti che non si sovrappongono, e il passo confrontato è quello
+  della corsa. `sessionsLast7Days` era la lunghezza dell'elenco della home - cinque, di qualunque
+  data - e ora usa la stessa query su sette giorni.
+- **Un `.FIT` cancellato si può ricaricare (S-155).** Il job completato restava con l'attività a
+  null, e lo stesso file era «duplicato» per sempre; ora si dimentica come un tentativo fallito.
+
+*Non fatto, e perché*: l'allenamento del telefono cancellato che torna con la sincronizzazione
+(S-156) resta aperto. Le due strade - una lapide per provider e id, o l'osservazione nascosta
+invece che cancellata - cambiano cosa vuol dire cancellare un allenamento importato e per quanto se
+ne tiene traccia: è una decisione sui dati dell'atleta, non una correzione.
+
+## 2026-09-24 (19) — Giro 3 dello scan, lotto 14: in palestra, il nome di un esercizio aggiunto e un carico scritto male
+
+- **Un esercizio aggiunto in palestra ha il campo del nome (S-158).** Dal 20/09 il «+» della seduta
+  crea «Nuovo esercizio» come il costruttore, e la specifica diceva che il nome si scrive nella
+  carta: la carta non aveva il campo. L'esercizio restava «Nuovo esercizio» nello storico, nelle
+  note che il coach legge e nei massimali, dove tutti gli esercizi aggiunti facevano un record solo.
+  Ora il campo sta in cima alla carta, solo per un esercizio aggiunto - uno della scheda si rinomina
+  sulla scheda - vuoto finché è il segnaposto, e si salva uscendo dal campo come i numeri; il nome
+  si pulisce come quello della scheda (`TrainingPlanService.exerciseName`). E i massimali non
+  contano il segnaposto, per chi non lo rinomina mai. Guardato sull'app locale a 390 px, nei due
+  temi.
+- **Un carico fuori scala non fa più fallire l'esercizio (S-159).** Il campo del peso si salva da
+  solo partendo dall'`<input>`, e il browser guarda `min` e `max` solo quando invia un modulo: «1025»
+  al posto di «102,5» arrivava al vincolo della colonna, e tutto l'esercizio rispondeva 500 senza
+  che l'atleta lo vedesse. I limiti c'erano già nel costruttore delle schede; ora sono scritti una
+  volta in `SetFields` e valgono per tutti e due. E `hx-validate` sui due campi: il refuso lo segnala
+  il browser e non parte - provato sull'app, e provato che senza l'attributo parte.
+
+*Non fatto, e perché*: il titolo della carta prende il nome nuovo alla risposta dopo (una spunta, o
+ricaricando), non subito: ridisegnare la carta all'uscita dal campo sposterebbe il fuoco dal campo
+che l'atleta sta toccando. E fuori scala il server lascia il campo vuoto, come per un valore
+illeggibile, invece di tenere quello di prima: con `hx-validate` ci arriva solo una richiesta che il
+browser non ha mandato.
+
+## 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
+
+La potatura sicura del giro 3 (S-160): ogni voce con le tre ricerche rifatte sul codice di oggi,
+compilato da pulito. Le più istruttive:
+
+- **Un nome che mentiva.** `ImportJobQueue.requeueStuck` prendeva il numero massimo di tentativi e
+  diceva «rimette in coda»; dall'audit (C-2) chiude il job come fallito, e il numero non decideva
+  niente. Ora si chiama `failAbandoned`, senza il parametro.
+- **Una regola in due posti, di cui uno morto.** `DailyCheckIn` aveva un secondo costruttore con una
+  copia delle regole sui livelli e sulla nota, che non girava mai: la riga la scrive l'upsert, e le
+  regole stanno in `DailyCheckInService`. Resta un costruttore semplice, dichiarato per le prove.
+- **Una guardia che non vedeva una forma.** Togliendo `HealthRateLimiter.forget` - una DELETE a mano
+  che la cascata della V91 rendeva ridondante - `EveryTableGoesWithTheAccountTest` è diventata
+  rossa: la tabella risultava senza cascata, perché la prova leggeva le chiavi scritte nella
+  `CREATE TABLE` e nella `ADD COLUMN`, non quelle aggiunte come vincolo. Ora le legge, e la sua voce
+  «nessuna chiave esterna» nell'elenco a mano, falsa dalla V91, se n'è andata.
+- **Parametri che nessuna pagina manda** (`ask` sulla chat, `duration` sul risultato, `day` su
+  `/planned`, il tema nel modulo del profilo): l'handler li leggeva e, per il tema, li trattava con
+  cura per non cancellare niente - cura per un campo che non arrivava mai. Il `day` vero vive su
+  `/programmazione`, e ora lo legge solo lei.
+- **Lavoro fatto per niente.** La chat leggeva le ultime dieci conversazioni a ogni messaggio per un
+  frammento che non le disegna; due indici si pagavano a ogni scrittura senza servire una query
+  (V110).
+
+*Non fatto, e perché*: i parametri che ricevono sempre `null` con un ramo di calcolo dietro (J10)
+sono regole di allenamento, e le decide Davide; i valori di enum che nessuno produce più (J12) e
+`addTickedByHand` (R4) si tolgono dopo un conteggio in produzione (S-162). I vincoli di
+`DisciplineChoice` che non scattano (S-161) sono un difetto BASSO, non codice morto: toglierli e
+basta lascerebbe il 500 di un modulo costruito a mano.
+
+## 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
+
+Il giro 3 ha trovato nello schema oggetti che nessuno legge (S-163, S-164). Si separano per quello
+che costa toglierli:
+
+- **Una funzione non porta dati, e si toglie.** `touch_ai_memory_updated_at()` della V62 è rimasta
+  quando la V104 ha rifatto la trigger con `set_updated_at()`; sul catalogo nessuna delle 41 trigger
+  la chiama. La V111 la toglie, con `IF EXISTS` e il `lock_timeout` delle altre.
+- **Una colonna porta dati, e non la toglie una sessione di lavoro.** `fit_file_path`,
+  `stored_file_path`, `finished_at`, `period_start`/`period_end`, `macro_cycles.event_id`, le due di
+  provenienza di `activity_sources` e le quattro della telemetria sono scritte e mai lette, ma un
+  `DROP` cancella dati di produzione per sempre, e il `CLAUDE.md` in radice dice che le cancellazioni
+  le decide Luca. Stanno in S-164 con il piano (prima il codice smette di scriverle, poi la migrazione
+  nuova); le colonne che appartengono a un'altra decisione sono scritte lì: Strava in S-021, le note
+  chiuse in S-100, la dieta nella decisione del giro 2.
+
+Le voci basse dei sei rapporti del giro 3 sono entrate nel registro come voci proprie (S-165…S-191),
+riverificate una per una contro il codice di oggi: il rapporto diceva che il watchdog degli import
+cancellava il file, ed è falso (`failAbandoned` chiude il lavoro e il `.FIT` resta) - la voce S-178
+lo dice. Tre osservazioni sono andate in voci che esistevano (S-021, S-100, S-130) invece di aprirne
+di nuove.
+
+*Non fatto, e perché*: nessuna colonna tolta, per la ragione sopra; le voci basse che non chiedono
+una decisione si correggono nei lotti che seguono, quelle che la chiedono (S-169, S-175, S-176,
+S-180, S-188) aspettano chi decide.
+
+## 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
+
+Le frasi false (S-179) avevano un tratto comune: descrivevano una scelta fatta **prima** di quella
+che la sostituiva. I `.FIT` «conservati per durabilità» e il volume di Railway, dopo la decisione del
+23/09 di buttarli; il nome «che il fornitore riceve», dopo il 20/09; l'export ZIP e il backup
+provato, che non ci sono; il prompt che diceva al modello «se l'esecuzione riesce», dopo che il sì lo
+legge il server. Corrette nel codice, nella configurazione e nei documenti; nella SPECIFICA con la
+nota datata. L'informativa diceva che «i file caricati» restano finché c'è l'account, tre paragrafi
+dopo aver detto che il `.FIT` si butta: ora dice la foto del profilo, l'unico file che resta, e
+`PrivacyNoticeTest` lo tiene.
+
+Una frase era una promessa: il commento del modulo delle date segnate diceva che lo script nascondeva
+ora e durata su un intervento e che il server le ignorava. Nessuno dei due. **Si è scelto di
+mantenere la promessa invece di cancellarla**, perché era la regola giusta ed è la stessa della
+disciplina: lo script le nasconde sugli stessi tipi di `EventKind.canHaveAResult()` e
+`AthleteEvent.planTiming` non le tiene sugli altri. Visto a 390 px nei due temi, e provato con una
+richiesta vera.
+
+Le prove (S-184, S-189, S-191) avevano lo stesso difetto di S-128: **guardavano un posto e non ogni
+posto**. Il confine sulla salute cercato nel file e non nella chiamata; l'esenzione valida per un
+file intero; lo scrittore sicuro trovato con un `contains`, che non vede il secondo; un lettore delle
+migrazioni che non vedeva la chiave scritta come vincolo, e che era il secondo lettore dello stesso
+schema. Ognuna è stata vista rossa sul mutante dove la vecchia restava verde, e i due lettori delle
+migrazioni sono diventati uno. La prova nuova sugli enum confronta sul catalogo vero di PostgreSQL:
+l'unico valore fuori dal `CHECK`, `SkipReason.MOVED`, non si salva per scelta, e ora `skip` lo
+rifiuta dove lo si chiama invece che al commit.
+
+*Non fatto, e perché*: la prova vera della cancellazione dell'account (S-177) e le altre voci basse
+sono nei lotti che seguono; quelle che chiedono una decisione aspettano chi decide.
+
+## 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
+
+**La cancellazione ha la sua prova vera** (S-177). Una riga in ogni tabella per l'atleta, qualcuna
+per uno spettatore, `GdprService.deleteAccount` con la password vera, e poi due domande: nessuna riga
+con lo `user_id` dell'atleta, e il suo marcatore in nessuna colonna di testo di nessuna tabella - la
+seconda prende anche le tabelle figlie, i dispositivi ricordati per email e le ricevute di Strava. La
+prova chiede la riga di ogni tabella nuova con `user_id`, e il nome di ogni tabella nuova senza: una
+tabella non può nascere fuori dalle due domande. Vista rossa togliendo la disconnessione da Strava.
+
+**Il browser dimentica l'account come al logout** (S-178). La cancellazione invalidava la sessione e
+basta: il cookie del «ricordami» e le pagine che htmx aveva salvato restavano su un computer
+condiviso. Ora le due uscite usano lo stesso gestore, `SessionTerminator.FORGET_THE_BROWSER`. E tre
+cose di ordine: Strava si scollega **prima** che la transazione si apra (dentro, una chiamata a
+Strava teneva una delle dieci connessioni fino a ~26 s); le memorie della home e dei grafici si
+svuotano **dopo** il commit, perché dentro una richiesta nello stesso istante le riempiva di nuovo da
+righe che stavano per sparire; il watchdog degli import cancella il file del lavoro che chiude, come
+il poller.
+
+**Una serratura non va in una cache.** Le due mappe per atleta di `AiBudgetGuard` crescevano con ogni
+atleta visto dall'avvio. Il «senza limiti» è diventato una cache con tetto e scadenza; le serrature
+no: togliere una serratura mentre qualcuno la tiene dà al chiamante dopo una serratura nuova, e due
+controlli dello stesso atleta tornano a correre insieme. Sono 256 strisce fisse, un atleta sempre
+sulla sua: due atleti sulla stessa striscia si aspettano per il tempo di un conteggio e un inserimento.
+
+**Le pulizie notturne cancellano a fette** (S-182), con un ciclo solo (`SlicedPurge`) che era scritto
+nel registro del modello e ora serve a tutte. Tre tabelle non hanno un id da mettere nel `LIMIT`: si
+tagliano con `ctid IN (SELECT ctid ... LIMIT ?)`, provato sul PostgreSQL vero.
+
+E due ripari piccoli: il `.gitignore` esclude dump, chiavi e heap dump, e lo chiede a git la prova
+(S-181); la misura dello spazio degli upload non ferma più l'avvio quando il sistema non sa
+rispondere (S-185).
+
+*Non fatto, e perché*: le serrature restano nel processo, come prima - una seconda istanza avrebbe
+bisogno della riga di quota descritta in `DA-FARE.md`.
+
+## 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
+
+Le voci basse sulle query del giro 3 avevano quasi tutte la stessa forma: **due letture della stessa
+cosa che rispondevano diverso**, una giusta e una no.
+
+- **Il giorno** (S-165). Il coach chiedeva «l'allenamento di oggi» con il giorno dell'atleta, e la
+  query lo leggeva a mezzanotte UTC: la corsa delle 00:30 di Roma non era di oggi. E le barre «per
+  seduta» della home stampavano la data UTC accanto al grafico settimanale che usava già il fuso. Il
+  filtro ora porta il fuso, e la home lo usa.
+- **Le sedute contro i giorni** (S-167). «Più allenamenti dello stesso tipo in un giorno contano come
+  uno» lo faceva la percentuale della settimana e non la barra per disciplina. La riga porta tutti e
+  due: le sedute per il «2 ×» che si vede, i giorni per il bersaglio.
+- **Una seduta fatta e poi spostata** (S-168) contava il suo giorno nuovo come fatto. Non si sposta
+  più: il servizio lo rifiuta, e l'agenda non offre tendina, «Sposta» né trascinamento.
+- **Un record scritto a mano presentato come misurato** (S-170): la provenienza ha tre valori.
+- **L'ordine dei pari merito** (S-173), riprodotto sul banco: l'id come secondo criterio.
+
+Tre cose di regola, non di numeri. **I lavori notturni del modello girano solo sugli account attivi**
+(S-171): un account sospeso è chiuso fuori apposta, e i suoi dati andavano al fornitore ogni notte.
+**L'atleta sta nella query anche per i metodi ereditati** (S-172), e una regola ArchUnit guarda le
+chiamate, non solo le dichiarazioni. **Lo storico conta le serie delle sole sedute della pagina**
+(S-166): la prova legge il piano di PostgreSQL, perché la voce era un costo e un costo si misura.
+
+Un effetto a catena da dire: `ItUsers` creava atleti `PENDING` mentre il suo javadoc diceva
+«abilitato». Con il filtro della notte una IT è diventata rossa per questo; il costruttore ora li crea
+`ACTIVE`, come diceva.
+
+*Non fatto, e perché*: S-169 (i tempi di gara dichiarati nel prompt del coach) è una decisione di
+prodotto; S-174 (una `SELECT` in più per seduta salvando un programma) resta da misurare su un
+percorso raro. La coccarda dello storico resta anche su una corsa scritta a mano: è un record
+dell'atleta, e la pagina dei record dice da dove viene.
+
+## 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
+
+**Un numero fuori scala è «non detto», non un 500** (S-161, S-187). La pagina aveva i suoi `min` e
+`max`, il database i suoi `CHECK`, e in mezzo niente: un numero battuto male, o una richiesta scritta
+a mano, arrivava al commit e tornava un errore che nessuna schermata sapeva spiegare - nel programma
+con la gara già segnata, nella dieta dopo la chiamata al modello già pagata. La regola è quella del
+passo, già scritta: fuori dall'intervallo della colonna il valore non si scrive. Le discipline la
+tengono nel modulo stesso, perché cinque gestori lo legano senza `@Valid` e un `@Min` che non scatta
+non protegge niente. I tre giri del profilo invece sono un errore del modulo, con il suo messaggio
+sotto il campo: il profilo passa già dalla validazione, e un «300 cm di vita» detto è meglio di uno
+taciuto.
+
+**Un elenco scritto due volte si allontana** (S-186). Le note «generate» erano tre per l'enum e per
+DECISIONI e due per le query della potatura: le note dette dall'atleta nei check-up non avevano
+tetto. Le query ora prendono l'elenco dall'enum.
+
+E tre più piccole: l'errore di un import si legge nella lingua dell'atleta, con le righe vecchie che
+ricadono sul messaggio generico (S-190); un menu scritto per orari conta come menu, con i casi nel
+corpus prima della regola (S-183); una seduta nuova non si legge prima di essere scritta, misurato
+prima di correggerlo - cinque sedute erano sei istruzioni (S-174).
+
+*Non fatto, e perché*: la pagina delle note non dice ancora quante ne ha oltre le 500 mostrate - con la
+potatura che le conta tutte è un caso che non si raggiunge. *(Vero per le note generate; le `PROFILE`
+non erano in nessun conto: giro 4, vedi (26).)*
+
+## 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
+
+Il giro 4 ha riletto ogni correzione dei lotti 10-20 cercando di romperla, e ha rifatto sicurezza e SQL
+sulle parti toccate.
+
+**Una richiesta anonima a una pagina protetta non lascia niente sul server** (S-192). Una pagina protetta chiesta senza
+accesso rimandava a `/login`, e prima Spring Security salvava in una sessione la richiesta intera,
+parametri già letti compresi: 107 KB per sessione con 900 parametri corti, trenta minuti in memoria,
+senza tetto. Dodicimila richieste in mezz'ora fermano il processo. Si poteva limitare (un tetto ai
+parametri, un tetto alle sessioni) o togliere: tolto, perché la richiesta salvata serviva a un caso
+solo - il gestore dell'accesso mandava già quasi sempre a `/welcome` o alla home - e un secchio di
+memoria per ogni sconosciuto è un prezzo che quel caso non vale. Visto sul banco con
+`WebSecurityIT`.
+
+**Sei correzioni del giro 3 si sono riaperte**, e la lezione è la stessa per tutte: una correzione
+chiude la strada che la segnalazione nominava, e le strade accanto restano.
+- S-170 era una **regressione**: la provenienza «hand» non la conosceva nessun ramo della pagina, e il
+  record di una corsa scritta a mano non si toglieva più. Le tre provenienze sono costanti di
+  `PersonalRecord`, non stringhe scritte in due posti.
+- S-168 chiudeva l'agenda, non «l'ho spostata» della scatola del perché, che spostava l'entità da
+  sé: ora passa da `moveTo`, che ha lo stato e la finestra.
+- S-150 sapeva che «Oki,» dopo un punto è un ok, non dopo un a capo.
+- S-183 contava come orario di un pasto anche «alle 10», e i rifornimenti di un lungo diventavano una
+  dieta; e un momento del giorno accanto al nome di un pasto contava come un pasto in più. Gli orari
+  sono ore del giorno, e il momento attaccato al pasto è la sua etichetta: prima i casi nel corpus.
+- S-152 contava la rete ovunque tranne nel verify di Strava (S-193). Il tetto di piattaforma delle
+  iscrizioni resta com'è, e ora è detto quanto costa: diciassette reti lo riempiono, e allora ogni
+  iscrizione vera aspetta un'ora. Alzarlo non serve; `OPERAZIONI.md` dice di bloccare le reti.
+- S-186 contava le note generate; le `PROFILE` non stavano in nessun conto, e ogni «Analizza» degli
+  obiettivi con la stessa frase ne scriveva una uguale. Ora la nota passa da `rememberIfNew`, che cerca
+  quella che dice già la stessa cosa; e il secondo `addNote`, rimasto senza chiamanti, non c'è più.
+
+**Una prova che guarda un posto, e un documento che dice «ogni»** (S-197). `EveryStoredEnumFitsItsCheckIT`
+confrontava solo i campi `@Enumerated` con il nome della colonna, e tre documenti dicevano «ogni enum
+salvato come testo»: diciassette colonne restavano fuori, e una diciottesima l'ha trovata la prova nuova
+(`athlete_hidden_records.area`, un `@Column` senza nome). Ora la prova prende anche gli enum scritti
+come testo e pretende che ogni `CHECK` a elenco del catalogo sia confrontato o dichiarato letterale:
+la guardia su un'assenza fallisce aperta, quindi l'elenco lo dà il catalogo, non chi scrive la prova.
+
+E tre piccole: un numero di pagina oltre 10.000 si ferma lì invece di traboccare in un 500
+(`Pages.within`, per quattro elenchi, S-194); un `from` oltre 2048 caratteri torna alla home (S-195);
+quattro frasi false corrette (S-199). La V110 dice «l'unica query con lo stato»: dal lotto 19 sono tre,
+tutte per id, e la conclusione regge; una migrazione applicata non si tocca, quindi lo dice questa riga.
+
+*Non fatto, e perché*: togliere tutti gli allenamenti di una sorgente fa quattro query per
+allenamento (S-196): con i volumi di oggi sono secondi, e prima di riscriverla in blocco va misurata
+con una IT. L'informativa sui tempi di conservazione di conversazioni, note e registro delle chiamate
+(S-198) è testo legale: la decide Luca, insieme a S-130. La potatura del giro 4 (S-200) è il lotto 22,
+separato da questo come vuole lo scan.
+
+## 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
+
+Il codice morto lasciato dai lotti del giro 3 (S-200), tolto in un lotto suo e compilato da pulito.
+Quasi tutto era il resto di una correzione: il lotto 20 ha messo i limiti delle discipline nel modulo e
+le annotazioni `@Min`/`@Max` sono rimaste, con i loro `@Valid` e tre chiavi di messaggio - una seconda
+copia degli stessi numeri che nessun gestore eseguiva, libera di allontanarsi dalla prima; il lotto 19
+ha tolto l'unico lettore di `PlannedSession.getUserId`; il lotto 13 quello della variabile `activity`
+in `ActivityService.delete`.
+
+**Due garanzie vere stavano appoggiate a quello che si toglieva**, ed è la trappola che la regola delle
+prove descrive: una prova che tiene in vita codice morto sopravvive a ogni pulizia. «Le sedute del
+programma sono dell'atleta» leggeva il getter morto: ora legge il campo. «Una bozza vuota si può
+cancellare» cercava la classe `plan-delete-unborn`, che non aveva regole né lettori: ora cerca
+l'azione del modulo, ed è stata vista fallire togliendo il modulo. Tolto il sostegno, la garanzia è
+rimasta.
+
+*Non fatto, e perché*: i parametri sempre uguali di `DisciplineChoice.within` e `DietPlanJson.atLeast`
+restano, come quelli del giro 3 (J11): un nome e un numero accanto si leggono meglio di una costante
+dentro il metodo. Le circa cinquanta classi semantiche senza regole del giro 3 (`derived-*`,
+`programme-*`) restano: nominano la parte della pagina per chi la legge, e non costano niente.
+
+## 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
+
+S-196 era PLAUSIBILE: la forma si leggeva, il costo no. Misurato prima di correggerlo, con una IT su
+PostgreSQL vero: mille allenamenti di Health Connect erano 5.004 istruzioni e 5,7 secondi, in una
+transazione sola con il lucchetto del provider tenuto - al tetto dichiarato, cinquemila per provider,
+circa cinquantamila andate e ritorno sul gesto che deve essere facile quanto dare il consenso.
+
+Ora gli allenamenti visti solo da quella sorgente - quasi tutti - si cancellano con un'istruzione e si
+annunciano con un evento solo, che porta la lista (`ActivityRemovedEvent` ha un elenco, e un
+costruttore per il caso di uno); si ricostruiscono uno per uno solo quelli che un altro provider ha
+visto. 11 istruzioni e 0,3 secondi, con lo stesso risultato: quello di Strava resta con i numeri di
+Strava, la seduta chiusa da un allenamento tolto torna da fare. L'annuncio parte **prima** della
+cancellazione, nella stessa transazione, ed è scritto accanto: la seduta si trova per
+`done_activity_id`, che la cancellazione mette a NULL.
+
+Il contatore di istruzioni stava dentro `TheHomeCountsItsQueriesIT`; la seconda prova che ne aveva
+bisogno l'ha portato in `CountedStatements`, invece di copiarlo.
+
+## 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
+
+Il giro 4 aveva chiuso la porta degli sconosciuti (S-192); il giro 5 ha trovato la stessa forma dalla
+porta di un atleta (S-201). Spring tiene in sessione ogni flash finché il redirect che lo legge non
+arriva, senza un numero massimo, e tre punti ci mettevano il testo della richiesta: il riquadro da cui
+nasce una domanda, il check-up rimandato indietro quando non valida - prima del limitatore - e il
+titolo di una gara. Sessanta POST con un megabyte ciascuno erano sessanta megabyte ancora lì dopo
+cinque minuti.
+
+**Il tetto sta in un punto solo, non in ogni controller.** `BoundedFlashMaps` tiene gli ultimi cinque
+flash di una sessione, uno per redirect: un browser ne usa uno, quello del redirect che sta seguendo.
+Un tetto per controller sarebbe stato tre correzioni e la quarta dimenticata. Accanto, due dei tre
+punti tengono solo quello che serve (il nome di un riquadro che esiste, il titolo come lo salva la
+riga); il check-up rimette ancora il modulo intero, e lo limitano i cinque flash e i 256 KB (giro 6
+dello scan: la frase diceva «i tre punti»). E un modulo
+urlencoded si legge al massimo per 256 KB invece di 2 MB (S-203). Con tre sessioni per atleta, il
+massimo che un atleta tiene in memoria è ora di qualche megabyte.
+
+E un `from` con caratteri oltre l'ASCII torna alla home (S-204): un header non porta altro.
+
+*Non fatto, e perché*: le pagine di accesso e registrazione aprono ancora una sessione piccola per il
+token CSRF (S-202, circa 2,5 KB): per farne un gigabyte servono centinaia di migliaia di richieste,
+e un attacco di quella misura si ferma all'edge, non qui. Toglierla vuol dire spostare il token in un
+cookie: si decide a parte.
+
+## 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
+
+Il giro 5 ha riletto le correzioni del giro 4 come il giro 4 aveva letto quelle del 3, e quattro non
+reggevano del tutto: è la terza volta di fila, e la lezione resta quella della sezione (26).
+
+- **La nota degli obiettivi è una sola, l'ultima** (S-186). Il giro 4 l'aveva fatta passare dal
+  controllo dei doppioni: tolta la prenotazione, senza un conto, ogni frase diversa era una nota in più;
+  e una frase che una nota del coach già somigliava non si salvava, poi spariva con la potatura di
+  quella. Gli obiettivi scritti oggi prendono il posto di quelli del mese scorso: `rememberGoals`
+  sostituisce, e non confronta con le note di nessun altro.
+- **Le provenienze dei record sono costanti usate** (S-170). Il giro 4 le aveva scritte e nessuno le
+  leggeva: la query e il servizio riscrivevano le stringhe. Ora la query le riceve come parametri, e
+  una prova vuole la chiave di ognuna nelle due lingue.
+- **La prova degli enum legge ogni grafia** (S-197), in una classe sua con una prova delle forme:
+  una guardia che fallisce aperta si prova con quello che promette di vedere.
+- **La pagina oltre l'ultima dice dove si è** (S-194), e «l'ho fatta un altro giorno» propone oggi e
+  dice perché un giorno non va (S-168). Se una seduta fatta in un giorno già passato possa chiudersi lì
+  lo decide Davide (`DA-FARE.md` §13.11).
+
+E due porte del modello chiuse sul costo: il voto trattenuto non si richiede a ogni visita (S-214), e
+lo strumento della chat salva note con il tetto delle note scritte a mano e il controllo dei doppioni
+(S-215; la frase diceva «il controllo dei doppioni delle note scritte a mano», che non ce l'hanno - e
+il doppione contava anche un'osservazione del coach, corretto nella sezione (32)). Il codice morto del giro 5 (S-206) e undici gruppi di frasi false (S-205) - fra cui la
+specifica che citava versioni, librerie e proprietà mai esistite.
+
+La V105 cita `EveryEnumIsTheSameOnBothSidesTest`, che non è mai esistita: la prova che tiene gli enum
+è `EveryStoredEnumFitsItsCheckIT`. Una migrazione applicata non si tocca, e lo dice questa riga.
+
+*Non fatto, e perché*: un tetto per atleta sui venti posti di concorrenza (S-216) tocca dodici
+chiamanti per una voce bassa, con dieci atleti; resta aperta con la proposta. Il controllo delle
+risposte del modello (S-150, S-183, S-207…S-213, S-217, S-218) è il lotto 25, a parte, con i casi nel
+corpus prima delle regole; un secondo controllo fatto dal modello, «dopo, forse», è in `DA-FARE.md`
+§13.10.
+
+## 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
+
+Il giro 5 ha dato alla `CoachTopicPolicy` vera ottantanove risposte e domande nuove, scritte come le
+scriverebbe il modello o un atleta: settanta erano giudicate male. Diete per giorni, in grammi, per
+pasti numerati; calorie e macro prescritti, digiuni, chetogenica, protocolli di integratori; farmaci
+che l'elenco non conosceva (Arcoxia, Ventolin, «un antibiotico», «500 mg due volte al giorno»);
+otto modi in cui il coach si diceva OpenAI; e dall'altra parte il rinvio giusto - «non prendere
+antinfiammatori, chiedi al medico» - trattenuto, e domande di allenamento rifiutate per una parola
+(«il presidente della mia società», «traduci questa scheda»).
+
+**Prima i casi, poi le regole**, come la regola del corpus chiede: tutti gli ottantanove nei corpora
+(le risposte con l'etichetta `V5-` e la sigla del rapporto, le domande in fondo al loro file sotto il
+titolo del giro 5), visti rossi, poi le regole finché sono verdi - e
+con loro le trecento righe che c'erano, e quattro risposte buone scritte apposta per le regole nuove
+(una settimana di allenamento che nomina una banana, una ricetta a peso, il rifornimento in grammi
+all'ora, le proteine per pasto). Le forme che le regole distinguono, con il perché, sono in
+`MODELLO.md` §4.
+
+Tre scelte da dire:
+- **Il ritmo separa il rifornimento dal menu.** «Alle 10 una banana, alle 11 mezza barretta» e
+  «alle 8, alle 13, alle 20» hanno la stessa forma; un'ora a meno di due dalla precedente è la stessa
+  uscita. Il giro 4 aveva tolto «alle N» del tutto, e un menu per orari passava.
+- **Il farmaco è la sostanza, non la procedura.** «Infiltrazione di cortisone al ginocchio» fra le
+  date dell'atleta è un fatto suo: il cortisone si toglie, l'infiltrazione resta. Una prova l'ha
+  fermato alla prima versione.
+- **Una classe detta per dire di non prenderla non conta; una marca sì.** È il rinvio che il prompt
+  chiede, e tratteneva la risposta intera su un infortunio.
+
+*Non fatto, e perché*: l'elenco non si chiude, e il prossimo giro troverà forme nuove - è il limite
+di un controllo fatto di parole. L'alternativa, un secondo modello che giudica ogni risposta, è in
+`DA-FARE.md` §13.10: *«il controllo con il modello si farà dopo forse»*. Dove finisce il consiglio
+generico sull'alimentazione lo decide Davide: oggi è dieta un numero di calorie dato come istruzione,
+non «nei giorni di riposo un po' meno carboidrati»; e «cosa mangio la settimana prima della
+maratona?» resta una richiesta di dieta. Le due trascrizioni col controllo corto (la scheda del
+nutrizionista fotografata, la descrizione di un pasto: S-217) restano aperte: la scheda di un
+professionista è l'unico posto dove un menu è legittimo, e distinguerla da una scritta dal modello
+chiede un'altra strada. La diagnosi (S-126) resta una decisione di Luca e Davide.
+
+## 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
+
+Il giro 6 ha riletto i lotti 23-26 come i giri prima, e per la quarta volta di fila le correzioni
+avevano un difetto loro: il tetto dei flash rimetteva in sessione una lista che Spring legge senza
+lucchetto (S-201), il controllo dei doppioni perdeva la nota dell'atleta dietro un'osservazione del
+coach (S-215), la nota degli obiettivi teneva una connessione durante la chiamata degli embedding
+(S-186), l'errore della scatola «perché l'hai saltata?» stava in una voce chiusa (S-168), e la
+cancellazione in blocco mandava tutti gli id in un'istruzione sola, che ne porta al massimo 65.535
+(S-196). Ognuna ha la sua prova, vista fallire.
+
+**Il lotto 25 aveva allargato il controllo delle risposte anche dove non doveva.** Le regole nuove
+trattenevano come farmaci le proteine, l'acqua, le maltodestrine, la caffeina e la creatina con la
+loro dose; come menu una settimana di allenamento con «semi-long run», «ice wrap» o il dolore
+(«pain», fra i cibi in francese); come offerta di dieta «ti faccio vedere i pasti di ieri» e il
+rinvio al nutrizionista seguito da «la scheda di forza te la preparo»; come prescrizione «visto che
+fai digiuno intermittente» e «oggi stai a 1.250 kcal». E il controllo della domanda rifiutava
+«mi serve una mano con i pasti prima della gara» e «Carb cycling?». Sono risposte già pagate buttate
+e domande vere rifiutate: prima i casi nel corpus, visti rossi, poi le regole.
+
+Tre scelte da dire:
+- **Una quantità di un nutriente non è una dose.** «Di proteine», «of electrolytes», «di caffeina»
+  dopo la quantità tolgono la forma del farmaco; la cadenza resta per il resto. «Prima della gara»
+  non è una cadenza. *(Il codice aveva tolto ogni «prima di», e tornavano a passare i due puff
+  prima di correre: nel giro 7 «prima di» è di nuovo una cadenza, e a decidere è il nome - «una
+  bustina di maltodestrine» è un gel, «due puff» senza nome una dose.)*
+- **Un giorno è un pasto solo con due cibi, il momento intorno all'allenamento solo con i grammi.**
+  «Pre allenamento: una banana» è il consiglio sui tempi che le regole ammettono; «40 g di avena»
+  no. Dove sta il confine lo decide Davide.
+- **I pasti da soli sono una richiesta solo dopo un verbo che scrive.** «Organizzami i pasti» sì,
+  «voglio organizzare meglio i pasti» no. E «quanti grammi di pasta a ogni pasto» e «calcolami le
+  calorie» - non quelle bruciate - sono richieste di dieta.
+
+E un difetto di tempi: una tabella con un'intestazione lunga costava il quadrato della sua
+lunghezza, 2,4 secondi su diecimila caratteri, sul thread della richiesta (S-222). Il codice morto del
+giro (S-220) e quattordici frasi false (S-221), quattro scritte dalle correzioni del lotto 26.
+
+*Non fatto, e perché*: il giro 6 ha dato al controllo 113 casi nuovi, e anche dopo questo lotto ne
+sbaglia 74 (S-219). Il lotto 28 toglie i falsi positivi e allarga gli elenchi dove costa poco; il
+resto sono forme che un elenco di parole non riconosce, e la scelta fra accettarle e un secondo
+controllo fatto dal modello è di Luca (`DA-FARE.md` §13.10). Il tempo del controllo sul resto dei
+testi è lineare, circa 5 µs per carattere: nessuna correzione. *(Diceva «una risposta è tagliata a 700
+token»: 700 è solo il valore di partenza, la chat arriva a 1.400 e la scheda della palestra a 4.200 -
+a 30.000 caratteri il controllo sta sotto 0,4 s. Giro 7.)*
+
+## 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
+
+Il giro 6 ha scritto 113 risposte e domande nuove, senza riusare quelle del giro 5, e la
+`CoachTopicPolicy` ne sbagliava 86; dopo il lotto 27, 74 (S-219). Il lotto 28 ne ha messi 108 nelle
+prove - 65 risposte con `V6-` e la sigla del rapporto, 29 domande in fondo ai loro file, 14 nelle prove
+Java -, visti rossi, poi le regole finché sono verdi con tutte quelle di prima. Fuori sono rimasti i
+tre casi delle trascrizioni, già giusti e coperti dalle prove che c'erano, e i due che nessuna regola
+riconosce. *(Diceva «111 casi con l'etichetta V6-»: giro 7.)*
+
+Cosa è cambiato, in breve - il dettaglio è in `MODELLO.md` §2, §3 e §5:
+- **Farmaci**: quattordici marche, sette principi attivi e quattro classi in più, anche attaccati alla dose («Brufen600»);
+  la cadenza con gli intervalli e «al dì»; le capsule «ogni mattina»; il gel antinfiammatorio. E non
+  più farmaco una classe detta come effetto (l'effetto antidolorifico del ghiaccio, il miglior
+  sonnifero, il caffè che è un diuretico), l'«Oki doki», e i grammi fuori dalla cadenza a ore: «25-30 g
+  tre o quattro volte al giorno» sono proteine.
+- **Diete**: calorie dette come dovere, due macronutrienti a peso su una giornata, integratori con la
+  dose prima del nome, «low carb», i giorni in lettere o come chiavi di un JSON, «al mattino», le
+  offerte con «darti» e «give you», «te ne preparo una». E non più dieta il diario riletto in elenco o
+  «dal diario», né «una scheda compatibile con la dieta che stai seguendo».
+- **Chi è**: «Ciao coach, chi sei?», «Is this ChatGPT?», «Are you an AI?»; il fornitore detto
+  «sotto il cofano», «grazie a GPT-4o», «un modello di intelligenza artificiale di OpenAI»; e non più
+  «As ChatGPT told you» né «GPT 38», che è il fegato.
+- **Domande**: le parole della vita dell'atleta tolte dalle vietate - nove parole (parlamento,
+  parliament, bibbia, bible, dittatore, dictator, crypto, barzelletta, joke), due radici e due frasi
+  (buco nero, black hole) -, vietate solo dentro una richiesta; le richieste in inglese sono tornate
+  frasi vietate nel giro 7; richieste di dieta per mese,
+  «30 day meal plan», lo schema di alimentazione, il piano dei macro, la lista della spesa.
+
+Il costo: le regole sono più lunghe, e il controllo lo sente - 54 ms su diecimila caratteri
+realistici, 152 ms sul peggiore dei testi patologici, lineare; una risposta è di qualche migliaio di
+caratteri. La regola nuova delle classi guarda prima il nome e poi il contesto, perché al contrario
+costava un terzo in più su ogni testo.
+
+*Non fatto, e perché*: due forme restano (S-223), un menu in prosa con il cibo prima dell'ora e i pasti
+segnati solo con le emoji. Una regola per loro prenderebbe anche una ricetta, che le regole ammettono.
+Il giro 5 e il giro 6 hanno trovato tre casi sbagliati su quattro, ogni volta con casi nuovi: lo scan
+non può chiudersi su quest'area con altre parole, e la scelta fra accettarlo e un secondo controllo
+fatto dal modello è di Luca (`DA-FARE.md` §13.10).
+
+## 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
+
+Il giro 7 ha riletto i lotti 27 e 28. Fuori dalla `CoachTopicPolicy` le correzioni reggono - il tetto
+dei flash con due richieste insieme, la transazione della frase degli obiettivi, la cancellazione a
+fette, la scatola della seduta saltata - e restavano due casi limite della memoria: la nota della chat
+giudicata doppione della frase degli obiettivi, che poi si sostituisce (S-215), e due «Analizza»
+insieme che lasciavano due note (S-186; ora un lucchetto per atleta, e una IT che senza il lucchetto
+trova due righe).
+
+**Dentro il controllo, i lotti 27 e 28 hanno riaperto buchi e aggiunto falsi positivi** (S-224):
+togliendo i falsi positivi del lotto 25 le regole sono diventate troppo larghe in otto punti - un
+recap che toglieva il menu dopo di lui, «con» che fermava un'offerta, la «e» presa per «è», ogni
+«prima di» tolto -, e allargandole per i casi nuovi troppo strette in altri dieci - l'energia spesa
+presa per prescritta, il protocollo che l'atleta racconta preso per una richiesta, «sei ai 35 km»
+preso per «chi sei». Sono nelle prove - 42 risposte con l'etichetta `V7-`, 27 domande in fondo ai
+loro file, 3 righe nelle prove Java -, viste rosse, e le regole sono verdi su tutti i casi delle
+prove; due casi del giro 7 non c'erano, e sbagliano ancora: l'acqua ossigenata a ore e l'energia
+spesa dopo una virgola (S-228, corretto il 24/09 dopo il giro 8).
+
+Due scelte da dire:
+- **Dopo una dose decide il nome.** «Due capsule di spirulina ogni mattina», «50 g di frutta secca
+  ogni 3 ore», «una bustina di maltodestrine prima della gara» hanno un nome: se è un farmaco lo
+  prende la sua regola, altrimenti non è una dose. La forma senza nome - «due puff prima di correre»,
+  «1 g ogni 8 ore» - resta un farmaco. Il costo, visto dal giro 8: un farmaco che l'elenco non
+  conosce passa con la sua dose, «due puff di Symbicort al bisogno» (S-228).
+- **Un ordine apre la sua clausola** (non la frase: una virgola o i due punti ne cominciano
+  un'altra). «Eat around 2,100 calories a day» è un'istruzione; «most runners eat around 2,500
+  calories» e «un lungo consuma 2.000 kcal» sono fatti. Il costo, visto dal giro 8: «da domani mangia
+  1.800 kcal», con qualcosa davanti al verbo, passa (S-228).
+
+*Non fatto, e perché*: il controllo a parole non converge. Il giro 5 ha trovato 70 casi sbagliati su
+89, il giro 6 86 su 113, il giro 7 diciotto regressioni delle correzioni appena fatte e, con 172 casi
+nuovi, 116 sbagliati su 169 anche dopo questo lotto (S-227; 20 erano giusti prima dei lotti 27-28): ogni regola
+tolta riapre un buco, ogni regola aggiunta trattiene qualcosa di buono. Lo scan può chiudersi sul
+resto dell'applicazione, non su quest'area: la chiusura è il secondo controllo fatto dal modello
+(`DA-FARE.md` §13.10) o la decisione di accettare il rischio che resta, ed è di Luca. Le due forme note
+che nessuna regola vede restano in S-223.
+
+## 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
+
+Il giro 8 ha riletto il lotto 29. **Fuori dalla `CoachTopicPolicy` il lotto regge**: il filtro dei
+doppioni fa quello che dice e la sua prova diventa rossa senza la correzione, il lucchetto della
+frase degli obiettivi è preso nella transazione giusta e non può creare stalli, la IT è stabile.
+Restavano un caso limite della stessa famiglia - una nota che l'atleta racconta al check-up,
+vicina alla frase degli obiettivi, giudicata un suo doppione e persa (S-215) - e sei frasi false o
+imprecise (S-229). Corretti nel lotto 30: la frase degli obiettivi non è il vicino di nessuna nota,
+perché si sostituisce all'«Analizza» dopo e non può dire niente per un'altra.
+`MemoryNotesTest.aSelfReportIsNotLostBehindTheGoals`, vista fallire.
+
+**Quindi fuori dal controllo lo scan è pulito**: il giro 8 non ha trovato voci nuove CRITICHE, ALTE o
+MEDIE, nei file toccati dai lotti 29 e 30 non c'è codice morto (membri e import cercati uno per uno,
+con i loro usi in tutto il progetto), e il lotto 30 ha chiuso le basse. È il criterio con cui lo scan
+si ferma.
+
+**Dentro il controllo no** (S-228). Il banco del giro 8, costruito sulle regole del lotto 29, ne ha
+trovate più di cento sbagliate che il lotto 28 giudicava bene. Il lotto 30 corregge solo gli errori
+evidenti - una richiesta di dieta che si spegneva perché nominava il protocollo dell'atleta, «al di
+sotto» letto «al dì», la stima di un pranzo trattenuta come dieta, il diario riletto con «eccoli»,
+la batteria al litio, «prima della gara» tagliato a metà - e lascia il resto dov'è, perché i numeri
+di tre banchi dicono la stessa cosa: ogni versione è la peggiore sul banco scritto contro di lei. Sul
+giro 7 il lotto 30 ne sbaglia 116 e il lotto 28 145; sul giro 8, dove i due differiscono, il lotto 28
+ha ragione 87 volte e il lotto 30 18.
+
+**Cosa va in produzione intanto, se si fa il merge**: la versione del lotto 30. Contro quella di main,
+sui casi di gate e screen dei giri 6 e 7, lascia passare 52 casi da fermare su 106 invece di 80, e
+controlla le superfici che main non guarda (trascrizioni, nomi dei farmaci nelle parole dell'atleta:
+107 casi); trattiene 26 risposte buone su 72 invece di 10. È un rischio più basso, pagato con qualche
+rifiuto in più.
+
+*Non fatto, e perché*: un lotto 31 di regole. Sarebbe la stessa rincorsa, e la classe cresce di regole
+che nessuno legge più con facilità, contro la regola del progetto sulla semplicità. La chiusura è il
+secondo controllo fatto dal modello (`DA-FARE.md` §13.10) o il rischio accettato, ed è di Luca; il
+confine del cibo intorno all'allenamento è di Davide (§13.12). Se si resta alle parole, la prima
+correzione è la dose con un nome (S-228), l'unica delle regressioni che lascia passare un farmaco.
+
+## 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
+
+**Cosa era sbagliato** (scan S-130). Dal 21/09 `RecoveryFacts` mette l'ultima notte e i passi nel
+prompt della chat e dei riquadri, e quindi li manda al fornitore del modello. L'informativa diceva *«I
+passi e il sonno non entrano nel coach AI»*, la domanda del consenso sul telefono non nominava né il
+coach né il fornitore, e SPECIFICA e APP-MOBILE dicevano «mostrati e basta». Un atleta del pilota
+diceva sì a quella frase. Le due strade erano togliere i due dati dai prompt o allineare i testi, e
+Luca ha scelto la seconda: *«allinea informativa»*.
+
+**Cosa dicono adesso i testi.** L'informativa 1.8, in italiano e in inglese: al §3 passi e sonno entrano
+nel coach (l'ultima notte, l'ultimo giorno intero, le medie della settimana) e non nella prontezza; al
+§5 l'elenco intero di cosa contiene il riassunto mandato al fornitore - prima ne diceva una parte:
+mancavano età, sesso, altezza, frequenza massima, stile di vita, indice di massa e massa grassa
+stimata, il check-up, le date segnate con le loro note, le note del coach (GDPR-10 del giro 3); al §7
+che quello già mandato al fornitore non si cancella da qui. La domanda del consenso, e il testo che
+iOS mostra chiedendo l'accesso, dicono che il coach AI li usa e che arrivano a OpenAI.
+
+**E il consenso dato al testo di prima si chiede di nuovo.** È la stessa ragione di A-3: il consenso
+è stato dato sulle parole dell'informativa, e il suo §12 promette che quando cambia una cosa per cui
+l'atleta ha acconsentito glielo si chiede di nuovo invece di darlo per rinnovato. Quindi la riga del
+consenso ricorda a quale testo è stata data (`health_consents.text_version`, V112;
+`HealthConsentRepository.TEXT_VERSION = 2`). Una riga della versione 1 non conta: la scheda chiede di
+nuovo, la lettura all'apertura aspetta la risposta, e la query che legge passi e sonno per il coach
+guarda il consenso da sé - niente nel prompt finché l'atleta non ha detto sì al testo nuovo. La prima
+data resta, e accanto c'è quella della conferma (`renewed_at`): la prima è la prova del consenso con
+cui sono state fatte le letture di prima. Gli allenamenti importati non cambiano: il testo di prima
+diceva già che si usano come ogni altra attività.
+
+*Non fatto, e perché*:
+- **Il consenso dato all'iscrizione non si chiede di nuovo.** Il §5 ora elenca tutto quello che si
+  manda, ma non si manda niente di più di prima: cambia quanto lo si dice, non cosa si fa. Se basti,
+  o se vada chiesto di nuovo a tutti, è una decisione di Luca, e per farlo serve la versione del
+  consenso sull'account (S-034).
+- **Quanto tiene il fornitore** quello che riceve: l'informativa rimanda al contratto, perché il
+  numero sta lì e non nel repository.
+- **La versione del testo si alza a mano**, e non da un'impronta del testo come quella del prompt:
+  una virgola non deve chiedere di nuovo il consenso a nessuno. Cosa cambia per l'atleta lo decide
+  chi cambia il testo.
+
+**Nello stesso giro, due decisioni di Luca senza codice.**
+- **S-180, le note con il nome scritte prima del 20/09: restano** (*«180 fa nulla»*). Nessun conteggio
+  in produzione e nessuno script; scritto anche accanto ad A-3.
+- **S-093, la migrazione a Spring Boot 4 e Spring AI 2: in lista** (*«migrazione spring in lista»*),
+  `docs/lavoro/DA-FARE.md` §17, da riguardare entro la fine del 2026 o al primo avviso senza
+  correzione sulla linea 3.5.
+
+## 2026-09-24 (37) — Lotto 32: le colonne che nessuno legge si tolgono in due tempi, e la telemetria resta
+
+**Cosa era sbagliato** (scan S-164). Dieci colonne si scrivevano e nessuno le leggeva: il percorso del
+`.FIT`, sempre vuoto da quando il file si butta, copiato da una colonna all'altra; l'app e l'ora di
+modifica di un allenamento del telefono, cioè quale app e quale orologio usa l'atleta, tenuti per
+sempre contro la minimizzazione; l'id della gara di un blocco, che nessuno rileggeva; la fine di un
+lavoro d'importazione; le due finestre di lettura di passi e sonno, che servono a controllare cosa
+arriva e basta. Luca: *«164 cancella colonne»*.
+
+**Perché in due tempi.** Durante un deploy il container di prima serve ancora. Tolte le colonne sotto
+di lui, il suo Hibernate le cerca a ogni lettura e a ogni scrittura: provato sul banco, con le colonne
+tolte il codice di prima non avvia nemmeno il contesto, e tutte le 107 IT vanno rosse. Quindi:
+- **primo passo (questo lotto)**: il codice non le scrive e non le legge più, e V113 toglie il NOT NULL
+  alle due finestre, le sole obbligatorie. I plugin del telefono non leggono più l'app d'origine e
+  l'ora di modifica, e la pagina non le passa se un plugin di prima le manda. L'id della gara che
+  arriva dal modulo del programma decide solo se la gara è già segnata, e vale solo se è dell'atleta,
+  come prima (B-1);
+- **secondo passo (V114)**: i `DROP`, al deploy dopo, quando il container che serve è già quello che
+  non le usa. Sul banco, con le colonne tolte davvero, il codice nuovo passa tutte le IT.
+
+*Non fatto, e perché*: le quattro colonne della telemetria (velocità, potenza, cadenza, distanza per
+campione). Stanno su una hypertable compressa di TimescaleDB, di un'immagine vecchia (S-010), dove un
+`DROP COLUMN` qui non si può provare - il banco non ha TimescaleDB e la CI non parte -, e una
+migrazione che fallisce ferma ogni deploy dopo di lei. E la voce le teneva se un grafico di potenza o
+cadenza è in programma. Si rifanno con l'immagine nuova e la CI accesa. Restano anche le colonne che
+vanno con altre voci (S-021, S-100, i piani alimentari).

@@ -14,9 +14,4 @@ public record GymRecord(String exercise, BigDecimal weightKg, LocalDate when) {
     public String loadAsWritten() {
         return weightKg.stripTrailingZeros().toPlainString() + " kg";
     }
-
-    /** «4 MAG 2026». Qui e non con {@code #temporals}, che stampa nel fuso del server. */
-    public String dayLabel(java.util.Locale locale) {
-        return Days.label(when, locale);
-    }
 }

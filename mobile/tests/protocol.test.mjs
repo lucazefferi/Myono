@@ -33,16 +33,24 @@ test('a hung native bridge releases the UI through a bounded timeout', async () 
 const workoutWindow = { start: '2026-08-16T12:00:00Z', end: '2026-09-15T12:00:00Z' };
 const workout = {
   externalId: 'e5c66a8d-3aa2-4e96-924f-065e6c21d741',
-  title: 'Lunch run', originalAppId: 'com.example.watch',
+  title: 'Lunch run',
   startTime: '2026-09-14T10:00:00Z', endTime: '2026-09-14T10:45:00Z',
   sportType: 'RUNNING', movingTimeSeconds: 2600, distanceMeters: 10000.5,
   averageHeartRate: 150, maxHeartRate: 178, averagePowerWatts: 275,
   maxPowerWatts: 510, averageCadenceSpm: 172.4, elevationGainMeters: 85.2,
-  calories: 680, providerModifiedAt: '2026-09-14T11:00:00Z'
+  calories: 680
 };
 
 test('accepts a bounded workout summary and strips unrecognised native fields', () => {
   const input = { version: 1, provider: 'HEALTHKIT', workouts: [{ ...workout, route: [[1, 2]], userId: 'x' }] };
+  assert.deepEqual(validateWorkoutResult(input, 'HEALTHKIT', workoutWindow), [workout]);
+});
+
+// Scan S-164: il server non teneva l'app d'origine ne' l'ora dell'ultima modifica. Un plugin di prima
+// li manda ancora, e la pagina non li passa.
+test('the source app and the modification time do not leave the page', () => {
+  const input = { version: 1, provider: 'HEALTHKIT', workouts: [{ ...workout,
+    originalAppId: 'com.example.watch', providerModifiedAt: '2026-09-14T11:00:00Z' }] };
   assert.deepEqual(validateWorkoutResult(input, 'HEALTHKIT', workoutWindow), [workout]);
 });
 
@@ -57,8 +65,7 @@ test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () =
     { ...good, workouts: [{ ...workout, averageHeartRate: 190, maxHeartRate: 180 }] },
     { ...good, workouts: [{ ...workout, distanceMeters: '10000.5' }] },
     { ...good, workouts: [{ ...workout, calories: 1.5 }] },
-    { ...good, truncated: true },
-    { ...good, workouts: [{ ...workout, providerModifiedAt: '2030-01-01T00:00:00Z' }] }
+    { ...good, truncated: true }
   ];
   for (const value of bad) assert.throws(() =>
     validateWorkoutResult(value, 'HEALTH_CONNECT', workoutWindow));

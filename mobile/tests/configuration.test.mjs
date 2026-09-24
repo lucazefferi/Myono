@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { configuration, NATIVE_MARKER } from '../scripts/configure.mjs';
+import { configuration, NATIVE_MARKER, MIN_WEBVIEW_VERSION } from '../scripts/configure.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
@@ -29,6 +29,19 @@ test('the container tells the server it is the container', () => {
     config.ios.appendUserAgent]) {
     assert.equal(value, NATIVE_MARKER);
   }
+});
+
+/**
+ * Scan S-123: Capacitor accepts a WebView from version 60, and on one without the document-start
+ * script and the message listener the bridge injects itself into the HTML stream - the page loses
+ * the server's CSP - and becomes a JavaScript interface every frame can see. Below the floor the
+ * container shows its own page and never opens our origin.
+ */
+test('an old WebView gets the offline page, not our origin', () => {
+  const config = configuration({ HYBRX_APP_URL: 'https://hybrx.example.com' });
+  assert.equal(config.android.minWebViewVersion, MIN_WEBVIEW_VERSION);
+  assert.ok(MIN_WEBVIEW_VERSION >= 100, 'well above Capacitor\'s default of 60');
+  assert.equal(config.server.errorPath, 'offline.html', 'what an old WebView is shown instead');
 });
 
 test('an invalid application identity cannot enter generated native project files', () => {

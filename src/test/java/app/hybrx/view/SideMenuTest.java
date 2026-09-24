@@ -285,19 +285,6 @@ class SideMenuTest {
     }
 
     /**
-     * L'ultima regola che comincia con questo selettore.
-     *
-     * <p>Serve perche' un selettore puo' comparire anche come ULTIMO MEMBRO di un gruppo - qui
-     * {@code .menu-panel a[aria-current="page"]} chiude l'elenco di hover, fuoco e pagina corrente -
-     * e la prima occorrenza porta a leggere il corpo di quella regola invece del suo.
-     */
-    private static String lastRule(String css, String selector) {
-        int at = css.lastIndexOf(selector);
-        assertThat(at).as("manca la regola " + selector).isNotNegative();
-        return css.substring(at, css.indexOf('}', at));
-    }
-
-    /**
      * <b>Il colore dice il livello, il fondo dice «sei qui».</b>
      *
      * <p><b>Segnalato così:</b> <i>"Attività programmate è sotto Allenamenti, perché è rossa? Non è

@@ -93,12 +93,15 @@ public class MacroCycleService {
      * continente. È la stessa lettura d'orologio del resto della richiesta, presa da {@link
      * AthleteClock}.
      *
-     * <p>Un blocco aperto alla volta: quello precedente viene abbandonato, non cancellato. Due
-     * preparazioni attive insieme sono due risposte diverse alla domanda "cosa faccio martedì".
+     * <p>Un blocco aperto alla volta: quello precedente si chiude, non si cancella. Due preparazioni
+     * attive insieme sono due risposte diverse alla domanda "cosa faccio martedì". Si chiude come
+     * {@code FINISHED} se la sua gara è passata - il giorno stesso conta come corsa - e come
+     * {@code ABANDONED} solo se era ancora davanti: prima era sempre abbandonato, e una gara corsa
+     * restava scritta come un piano lasciato a metà (scan S-142).
      */
     @Transactional
     public Optional<app.hybrx.dto.CycleView> open(UUID userId, RaceGoal goal, LocalDate raceOn,
-            UUID eventId, Short daysPerWeek, Integer targetTimeSeconds,
+            Short daysPerWeek, Integer targetTimeSeconds,
             BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm, boolean fromNextWeek) {
         if (!enabled || userId == null || goal == null || raceOn == null) {
             return Optional.empty();
@@ -125,10 +128,10 @@ public class MacroCycleService {
         }
 
         cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
-                .ifPresent(open -> open.close(CycleStatus.ABANDONED));
+                .ifPresent(open -> open.close(open.getRaceOn().isAfter(today)
+                        ? CycleStatus.ABANDONED : CycleStatus.FINISHED));
 
         MacroCycle cycle = new MacroCycle(userId, goal, start, raceOn);
-        cycle.linkTo(eventId);
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
         return Optional.of(ProgrammeService.viewOf(cycles.save(cycle), java.util.Locale.getDefault()));
     }

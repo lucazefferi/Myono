@@ -31,6 +31,12 @@ import app.hybrx.model.DietPlanSource;
 class DietTodayTest {
 
     /**
+     * A plan with no weekdays is the same plan every day; the page always passes the athlete's
+     * weekday, so these tests pass one too.
+     */
+    private static final DayOfWeek ANY_DAY = DayOfWeek.WEDNESDAY;
+
+    /**
      * The next meal is the next one by the clock, and only one is marked.
      *
      * <p>At half past eleven, lunch. Not breakfast, which has been and gone, and not dinner, which is
@@ -41,7 +47,7 @@ class DietTodayTest {
     void theNextMealIsMarked() {
         DietToday today = DietToday.of(plan(
                 meal("Colazione", "07:30"), meal("Pranzo", "13:00"), meal("Cena", "20:00")),
-                LocalTime.of(11, 30));
+                ANY_DAY, LocalTime.of(11, 30));
 
         assertThat(today.meals()).extracting(DietToday.Meal::name)
                 .containsExactly("Colazione", "Pranzo", "Cena");
@@ -61,7 +67,7 @@ class DietTodayTest {
     void orderOnThePageDoesNotDecide() {
         DietToday today = DietToday.of(plan(
                 meal("Cena", "20:00"), meal("Spuntino", "16:00"), meal("Pranzo", "13:00")),
-                LocalTime.of(14, 0));
+                ANY_DAY, LocalTime.of(14, 0));
 
         assertThat(today.meals()).filteredOn(DietToday.Meal::next)
                 .extracting(DietToday.Meal::name).containsExactly("Spuntino");
@@ -77,7 +83,8 @@ class DietTodayTest {
     @DisplayName("once the last meal has passed, nothing is marked")
     void afterTheLastMealNothingIsNext() {
         DietToday today = DietToday.of(plan(
-                meal("Colazione", "07:30"), meal("Cena", "20:00")), LocalTime.of(23, 10));
+                meal("Colazione", "07:30"), meal("Cena", "20:00")),
+                ANY_DAY, LocalTime.of(23, 10));
 
         assertThat(today.meals()).hasSize(2);
         assertThat(today.meals()).noneMatch(DietToday.Meal::next);
@@ -88,7 +95,8 @@ class DietTodayTest {
     @DisplayName("a meal with no time is listed but never marked")
     void anUntimedMealIsNeverNext() {
         DietToday today = DietToday.of(plan(
-                meal("Spuntino", "a metà mattina"), meal("Pranzo", "13:00")), LocalTime.of(9, 0));
+                meal("Spuntino", "a metà mattina"), meal("Pranzo", "13:00")),
+                ANY_DAY, LocalTime.of(9, 0));
 
         assertThat(today.meals().get(0).hasTime()).isTrue();
         assertThat(today.meals().get(0).next())
@@ -101,7 +109,7 @@ class DietTodayTest {
     @Test
     @DisplayName("the dishes are one line, amounts included")
     void theDishesAreOneLine() {
-        DietToday today = DietToday.of(plan(meal("Pranzo", "13:00")), LocalTime.of(9, 0));
+        DietToday today = DietToday.of(plan(meal("Pranzo", "13:00")), ANY_DAY, LocalTime.of(9, 0));
 
         assertThat(today.meals().get(0).dishes())
                 .isEqualTo("Riso basmati 100 g, Tonno al naturale 120 g");
@@ -126,10 +134,10 @@ class DietTodayTest {
     @Test
     @DisplayName("without a plan there is nothing to show")
     void noPlanNoBox() {
-        assertThat(DietToday.of(null, LocalTime.NOON).isEmpty()).isTrue();
+        assertThat(DietToday.of(null, ANY_DAY, LocalTime.NOON).isEmpty()).isTrue();
         assertThat(DietToday.of(
                 new WrittenDiet(Instant.now(), null, null, null, null, List.of(), null,
-                        DietPlanSource.SCANNED), LocalTime.NOON).isEmpty())
+                        DietPlanSource.SCANNED), ANY_DAY, LocalTime.NOON).isEmpty())
                 .isTrue();
     }
 

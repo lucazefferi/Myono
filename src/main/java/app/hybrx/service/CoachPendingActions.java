@@ -64,12 +64,10 @@ public class CoachPendingActions {
                 .ifPresent(ChatConversation::clearPendingAction);
     }
 
-    public record Pending(String type, String payload, String summary, Instant createdAt) {
+    public record Pending(String summary, Instant createdAt) {
 
         static Pending of(ChatConversation conversation) {
-            return new Pending(conversation.getPendingActionType(),
-                    conversation.getPendingActionPayload(),
-                    conversation.getPendingActionSummary(),
+            return new Pending(conversation.getPendingActionSummary(),
                     conversation.getPendingActionCreatedAt());
         }
 

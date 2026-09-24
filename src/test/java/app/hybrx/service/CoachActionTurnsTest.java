@@ -36,7 +36,7 @@ class CoachActionTurnsTest {
     @DisplayName("an exact yes applies the live proposal and returns its deterministic section link")
     void confirmationIsExecutedWithoutAnotherModelTurn() {
         CoachPendingActions.Pending action = new CoachPendingActions.Pending(
-                "GOALS_UPDATE", "{}", "Impostare obiettivo 5 km.", Instant.now());
+                "Impostare obiettivo 5 km.", Instant.now());
         when(operations.pendingDecision("Sì")).thenReturn(CoachOperations.PendingDecision.CONFIRM);
         when(pending.current(eq(athlete), eq(conversation), any(Instant.class)))
                 .thenReturn(Optional.of(action));
@@ -58,7 +58,7 @@ class CoachActionTurnsTest {
     void confirmationQuestionComesFromTheServer() {
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
         CoachPendingActions.Pending action = new CoachPendingActions.Pending(
-                "TRAINING_WEEK_CREATE", "{}", "Tre allenamenti: lunedì, mercoledì, sabato.",
+                "Tre allenamenti: lunedì, mercoledì, sabato.",
                 Instant.now());
 
         assertThat(turns.confirmationPrompt(athlete, action))

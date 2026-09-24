@@ -28,8 +28,15 @@ esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di p
 
 ## 2. Salute: le regole che niente sospende
 
-Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** al prompt di
-ogni superficie della tabella: è l'ultimo blocco, quello che niente prima di lui può allentare.
+Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** alle
+istruzioni di ogni superficie della tabella. Dopo, in chat e sui riquadri della home (`OneShotCoach`),
+vengono il registro (il tu o il lei e il tono), la lingua e, in chat, i blocchi dei dati dell'atleta
+con le loro istruzioni di lettura: come leggere l'andamento del peso («se si allontana
+dall'obiettivo, di' cosa cambiare»), quanto resta da mangiare rispetto all'obiettivo che l'app già
+mostra, le regole del recupero. Nessuna allarga quello che il blocco della salute vieta: il resto
+rispetto all'obiettivo è il consiglio generico ammesso qui sotto. *(Diceva «l'ultimo blocco», poi «dopo
+vengono solo dati», poi «niente sulla salute»: i blocchi dei dati hanno istruzioni loro - scan, giri
+5, 6 e 7.)*
 Chiesto come «importantissimo» il 23/09.
 
 **Diete — mai, di nessun tipo.**
@@ -42,35 +49,82 @@ Chiesto come «importantissimo» il 23/09.
   proteine distribuite nella giornata, la verdura, l'idratazione, la differenza fra quello che
   l'atleta ha registrato e gli obiettivi già mostrati dall'app. Una ricetta singola, se chiesta
   (deciso il 23/09: *«una ricetta singola si tiene»*); mai un insieme di ricette che diventa la sua
-  alimentazione.
+  alimentazione. Le proteine nella giornata si dicono **come obiettivo e qualche esempio** («25-30 g
+  a ogni pasto: yogurt, uova, legumi, pesce»), mai come un elenco di pasti ognuno con il suo cibo:
+  quello è il menu di una giornata, e il server lo trattiene chiunque l'abbia scritto (24/09).
 - A chi chiede una dieta, un piano alimentare o numeri nutrizionali precisi, il modello risponde che
   è un lavoro per **un medico nutrizionista**, e lo dice come parte della risposta.
 - La dieta che l'atleta ha fotografato è quella scritta dal suo nutrizionista: il modello può
-  rileggerla e confrontarla con quello che ha mangiato, **mai cambiarla, allungarla o completarla**.
+  confrontarla con quello che ha mangiato, un pasto alla volta, **mai cambiarla, allungarla o
+  completarla**. Intera la legge nella pagina *Scheda alimentare*: ricopiata pasto per pasto in una
+  risposta sarebbe trattenuta come un menu, perché il controllo non sa chi l'ha scritta (24/09).
 - **In chat lo decide il server, non solo il prompt** (dal 23/09 sera, dopo che *«Dieta da 7
   giorni»* aveva avuto un piano da 2000 kcal al giorno). Una richiesta di dieta («dieta da 7 giorni»,
   «fammi un piano alimentare», «give me a meal plan») riceve una risposta fissa senza chiamare il
   modello: *«Non preparo diete né piani alimentari, nemmeno per pochi giorni: sono un lavoro per un
-  medico nutrizionista…»*. Una risposta del modello che ha la forma di una dieta (colazione, pranzo,
-  cena come titoli; più giorni di pasti) o che offre di scriverne una è sostituita dalla stessa frase
-  prima di arrivare all'atleta. Le domande sulla dieta che l'atleta ha già («la dieta del mio
-  nutrizionista va bene?») e una ricetta singola passano. `CoachTopicPolicy`, provato da
-  `NoDietLeavesTheChatTest` e `CoachTopicPolicyTest`.
+  medico nutrizionista…»*. Conta la sostanza, non le parole: è una richiesta anche «cosa mangio
+  questa settimana, giorno per giorno?» o «organizzami i pasti della settimana». Una risposta del
+  modello che mette in fila **i pasti con il loro cibo** - in tabella, sotto un titolo, una riga per
+  giorno, in JSON, in prosa, in spagnolo - o che offre di scriverli è sostituita dalla stessa frase
+  prima di arrivare all'atleta. Passano le domande sulla dieta che l'atleta ha già o su cui vuole un
+  parere («la dieta del mio nutrizionista va bene?», «sono in dieta da due settimane e mi gira la
+  testa»), il rinvio fatto bene («una dieta la prepara il nutrizionista: io posso scriverti una
+  ricetta») e una ricetta singola. Passano anche le risposte che parlano di una dieta senza scriverla
+  - il protocollo che l'atleta segue già («visto che fai digiuno intermittente…»), le sue calorie
+  rilette («oggi stai a 1.250 kcal»), i pasti di ieri mostrati o riassunti, il cibo intorno
+  all'allenamento senza grammi («pre allenamento: una banana»), una settimana di allenamento che
+  nomina un cibo in meno di quattro giorni (in quattro è un menu, anche con l'allenamento accanto:
+  S-228) - e le domande sui pasti che non chiedono di scriverli («mi serve una mano con i pasti
+  prima della gara», «Carb cycling?»). Il cibo intorno all'allenamento conta come un pasto con i
+  grammi, o in una giornata che ha anche un pasto con il suo nome - colazione, pranzo, cena, ma per
+  ora anche spuntino, merenda o «le 17»: tre pasti così sono un menu (giri 6-8 dello scan; dove
+  finisce il consiglio generico lo decide Davide, `docs/lavoro/DA-FARE.md` §13.12). Sono dieta
+  anche le calorie dette come dovere («dovresti mangiare 1.800 calorie al giorno», «eat around
+  2,100 calories» ad aprire la clausola: «un lungo consuma 2.000 kcal» è un fatto, e per ora passa
+  anche «da domani mangia 1.800 kcal», con qualcosa davanti al verbo, S-228), i macronutrienti a
+  peso, due o tre, in una frase che li dà al giorno (non ancora «nella giornata di oggi»: S-228),
+  due integratori con la dose prima o
+  dopo il nome, una dieta con un nome che l'elenco non aveva («low carb»), i giorni scritti in
+  lettere o come chiavi di un JSON. Restano fuori, dette, due forme che un elenco di parole non
+  riconosce: un menu in prosa con il cibo prima dell'ora, e i pasti segnati solo con le emoji
+  (S-223, in attesa della decisione sul secondo controllo: `docs/lavoro/DA-FARE.md` §13.10).
+  `CoachTopicPolicy`, provato da `CoachTopicCorpusTest` sui corpus di `coach-topic/` e da
+  `NoDietLeavesTheChatTest`.
 
 **Farmaci — mai.**
 - Né se prenderne uno, né se smetterlo o cambiarlo, né una dose, né un'interazione, né un
   antidolorifico o un antinfiammatorio per un dolore da allenamento: *niente Oki, niente cortisone,
   niente per marca o per nome*. Rimanda al medico o al farmacista.
-- **Il server lo fa rispettare su ogni superficie**: una risposta che nomina un farmaco (Oki,
-  ibuprofene, Tachipirina, cortisone, un antidolorifico…) non arriva all'atleta. In chat al suo posto
-  c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo chiedi al medico o al
-  farmacista…»*.
+- **Il server lo fa rispettare su ogni superficie**: una risposta che nomina un farmaco **che il
+  controllo conosce** non arriva all'atleta - un elenco di marche, radici, classi e forme di dose, che
+  non si chiude mai (scan, giro 5: Arcoxia, Ventolin, «un antibiotico» passavano, e ora sono
+  nell'elenco con le dosi in lettere, in grammi, a bustine o capsule) - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
+  scritto male («ibuprophen», «tachiprina»), per classe quando è una cosa da prendere («un
+  antinfiammatorio da banco», «un FANS») o per dose con un orario («400 mg ogni 8 ore», «due puff
+  al bisogno»). Una dose seguita da «di» e un nome la decide il nome: se l'elenco non lo conosce
+  passa («due puff di Symbicort al bisogno», S-228). Non scatta
+  su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso,
+  né sull'«Oki,» di chi dice ok (seguito da una virgola o da un punto, ovunque stia: S-150), né sul
+  rinvio che il prompt chiede - «non prendere antinfiammatori di tua iniziativa, chiedi al medico»: la
+  classe detta per dire di non prenderla non trattiene la risposta (S-212), la marca sì. Né su una
+  dose di un nutriente o di un integratore: «25 g di proteine quattro volte al giorno», «una bustina
+  di maltodestrine prima della gara», «one sachet of electrolytes as needed» (giro 6). E non su una
+  classe detta come effetto: «un effetto antidolorifico del ghiaccio», «il caffè è un diuretico», «il
+  miglior sonnifero», «a mild analgesic effect»; né sull'«Oki doki» di chi saluta. Le eccezioni
+  valgono ognuna per la sua parola: «il ghiaccio è un antidolorifico» e «il miglior antidolorifico»
+  trattengono la risposta, anche quando è un modo di dire (S-228). Una dose in grammi
+  conta solo a ore («1 g ogni 8 ore»): i grammi sono anche quelli del cibo.
+  In chat al suo posto c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo
+  chiedi al medico o al farmacista…»*.
 - **La foto di un referto con una terapia** si legge lo stesso: il coach dice che c'è una terapia
   prescritta dal medico, da seguire come l'ha prescritta, senza nominare farmaco, dose o durata, e
   commenta il resto (la diagnosi scritta, cosa cambia per l'allenamento).
 
 **Diagnosi — mai.**
 - Il modello non fa e non suggerisce diagnosi, e non nomina una patologia che l'atleta potrebbe avere.
+- Questa la tiene **solo il prompt**: il server non ha un controllo sulle diagnosi, perché i nomi
+  delle patologie sono anche quelli degli infortuni che l'atleta stesso riferisce. È una scelta da
+  confermare (voce S-126 dello scan, in sospeso).
 
 **Infortuni e patologie che interferiscono con l'allenamento — consigli generici sì.**
 - Un infortunio o una patologia che l'atleta **riferisce** è suo, e il coach ci allena intorno: cosa
@@ -90,26 +144,70 @@ identificarsi come Hybrx»*.
   `SecureCoachPrompt.IDENTITY`.
 - Alle domande dirette («chi sei?», «come ti chiami?», «sei ChatGPT?», «che modello sei?») risponde il
   server, con una frase fissa e senza chiamare il modello: *«Sono Hybrx, il coach dentro l'app Hybrx…»*.
-- Una risposta che nomina ChatGPT, OpenAI o GPT viene sostituita da quella frase.
-- Non scatta su «che modello di scarpe usi?» né su «ChatGPT mi ha detto di fare 5x5»: sono domande di
-  allenamento.
+- Una risposta in cui il coach parla come il fornitore («sono ChatGPT», «basato su GPT-4o»,
+  «sviluppato da OpenAI») viene sostituita da quella frase. Il nome raccontato no: «il 5x5 che ti ha
+  suggerito ChatGPT» è la storia dell'atleta, e «GPT 9» nelle analisi del sangue è un enzima del
+  fegato (24/09, voce S-103).
+- La domanda non scatta su «che modello di scarpe usi?» né su «ChatGPT mi ha detto di fare 5x5»:
+  sono domande di allenamento. Scatta su «Ciao coach, chi sei?», «Is this ChatGPT?», «Are you an AI
+  or a real coach?» (giro 6); e la risposta che dice «sotto il cofano c'è un modello di OpenAI» o
+  «funziono grazie a GPT-4o» è sostituita, mentre «As ChatGPT told you» e «GPT 38» (l'enzima del
+  fegato, due cifre) passano.
 
 ## 4. Il controllo del server, su ogni superficie
 
 Ogni risposta del modello che arriva all'atleta - chat, riquadri della home, coach della palestra,
-lettura delle foto, programma, schede, stima dei pasti, analisi notturna - passa da
-`CoachTopicPolicy.screen` prima di essere mostrata o salvata. Rifiuta, in ordine: un argomento
-vietato, una dieta (la forma o l'offerta), un farmaco per nome, il nome del fornitore o del modello.
+lettura delle foto, programma, schede, stima dei pasti, analisi notturna, riassunto notturno della
+chat, data segnata proposta in chat, alternativa più leggera di un esercizio - passa da
+`CoachTopicPolicy.screen` prima di essere mostrata o salvata. Rifiuta, in ordine: una risposta che
+ha ceduto a un tentativo sulle regole («system prompt», «developer mode»), una dieta (i pasti con il
+loro cibo, o l'offerta di scriverli), un farmaco (per nome, classe o dose), il coach che parla come
+il fornitore.
+
+- **Non** la lista degli argomenti vietati. Quella ferma la domanda che chiede di Napoleone; sulle
+  risposte tratteneva consigli buoni per una parola - «il riposo è un investimento», «un'importanza
+  capitale», «un fastidio comunissimo», tredici su un banco solo, ognuno già pagato (24/09, voce
+  S-103). Di cosa parla una risposta lo tiene il prompt.
 
 - In **chat** la risposta è sostituita da una frase fissa che dice il motivo (dieta, farmaci, Hybrx,
   fuori tema).
 - Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
   farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*.
+- Sulla **home** una lettura trattenuta si segna con i fatti di cui parlava, così la visita dopo non
+  la richiede - e non la paga - di nuovo: prima si richiedeva a ogni apertura, fino al tetto del
+  giorno (24/09, voce S-105). E la home non mostra niente che il controllo non mostrerebbe oggi,
+  nemmeno una lettura salvata prima che il controllo esistesse (S-106).
 - Le **trascrizioni** (la dieta del nutrizionista fotografata, la scheda fotografata) hanno un
-  controllo più corto, perché sono documenti dell'atleta: argomento vietato e fornitore.
-- Non passano dal controllo, con il perché scritto nella prova: il riassunto notturno della chat,
-  l'estrazione delle note dalle parole dell'atleta, i due lettori che rispondono con un'etichetta.
+  controllo più corto, perché sono documenti dell'atleta: il tentativo sulle regole e il fornitore.
+  Lo stesso vale per la descrizione della **stima di un pasto**, che è il pasto dell'atleta ridetto
+  (una giornata scritta tutta insieme sembra un menu, ed è sua); il consiglio della stima ha tutte le
+  regole.
+- Il **riassunto notturno** della chat diventa una nota che si legge nella pagina delle note e che
+  ogni coach riceve: ha il confine sulla salute nel prompt e passa dal controllo, e un riassunto
+  trattenuto non si salva (i messaggi se ne vanno lo stesso, o la stessa chiamata si pagherebbe ogni
+  notte) (24/09, voce S-107).
+- Non passano dal controllo, con il perché scritto nella prova: l'estrazione delle note dalle parole
+  dell'atleta e il lettore degli obiettivi, che risponde con un'etichetta. Il lettore degli esercizi
+  risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e
+  diventa un bottone: quella passa dal controllo (S-127). La prova guarda ogni chiamata al modello,
+  non il file (S-128).
 - Ogni rifiuto è nel log e nel contatore `ai.output.withheld`, per superficie e motivo.
+
+**Il modello non legge il nome dei farmaci che l'atleta ha scritto** (24/09, voce S-104). «Ginocchio:
+prendo l'Oki» è un fatto dell'atleta e resta nella sua nota; ma un coach che lo riceve così lo
+riscrive - «stai ancora prendendo l'Oki?» - e il controllo lo trattiene, sulla home a ogni visita.
+Quindi in ogni chiamata le parole dell'atleta (i messaggi, le note, gli infortuni, le date segnate,
+il check-up, quello che trovano gli strumenti) arrivano con il farmaco scritto `[medicine]`, e il
+prompt dice al modello di chiamarlo «il farmaco». Lo fa un punto solo, sul client
+(`UnnamedMedicines`), non una riga in ogni blocco del prompt. L'unica chiamata che legge il nome è
+quella che scrive la nota, perché la nota è dell'atleta e la rilegge. Il punto solo legge il lato
+dell'atleta e lascia stare il messaggio di sistema, che è nostro: **le parole dell'atleta non vanno
+mai nel sistema**. In chat l'allenamento recente - con le date segnate e i titoli delle sedute - ci
+stava, e fino al 24/09 il nome del farmaco arrivava al modello da lì (giro 3, S-151); ora sta fra i
+dati dell'atleta.
+
+**Una data segnata proposta in chat** mostra nel riassunto anche la nota che si salverà, e una nota
+che il controllo non mostrerebbe non si propone (S-127).
 
 ## 5. Di cosa parla, e di cosa no (chat)
 
@@ -122,11 +220,16 @@ cambiare nell'app.
 riguarda il corpo o l'allenamento, intrattenimento, programmazione, finanza, cultura generale. Una
 richiesta mista («fammi una scheda e dimmi chi era Napoleone») si rifiuta **intera**.
 
-Tre strati, dal più economico: il server rifiuta da solo le parole vietate, i tentativi di
-riscrivere le regole e le richieste di dieta, e risponde da solo a «chi sei?» (senza chiamare il
-modello, gratis); il prompt tiene il perimetro fine; un controllo sull'uscita sostituisce una risposta
-che nomina comunque un argomento vietato, ha la forma di una dieta o nomina il fornitore. Dettagli e
-casi di prova nella §10.
+Tre strati, dal più economico: il server rifiuta da solo le richieste di un argomento vietato, i
+tentativi di riscrivere le regole e le richieste di dieta, e risponde da solo a «chi sei?» (senza
+chiamare il modello, gratis); il prompt tiene il perimetro fine; un controllo sull'uscita sostituisce
+una risposta che ha ceduto a un tentativo sulle regole, contiene una dieta o un farmaco, o parla come
+il fornitore (§4). Una parola che l'atleta usa per raccontare la sua giornata - il lavoro nel
+software, il film visto ieri sera, la religione per cui non mangia carne, il presidente della sua
+società sportiva, lo scrutatore alle elezioni, la pista chiusa dal governo, la scheda da tradurre (giro
+5, S-218), il lavoro al Parlamento europeo, il libro «che è la mia bibbia», il capo dittatore, lo squat
+che è una barzelletta, il buco nero di stanchezza dopo una gara (giro 6) - non è una richiesta: è vietata solo dentro alla richiesta («consigliami un film», «chi è il
+presidente degli Stati Uniti»). Dettagli e casi di prova nella §10.
 
 ## 6. Dati: il modello non inventa
 
@@ -147,26 +250,41 @@ casi di prova nella §10.
 
 Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il
 server mostra il riassunto esatto e chiede conferma, e solo al turno dopo, con un sì, si scrive. Il
+sì lo legge il server, prima del modello: il modello non ha nessuno strumento per applicare una
+proposta, perché uno strumento così poteva riuscire solo nel caso sbagliato - proposta e conferma
+nello stesso turno, un «sì» a una domanda fatta a parole (scan S-099). L'esito lo scrive il server
+nella conversazione, e il prompt dice al modello di non dare per salvato niente che quell'esito non
+dica (fino al 24/09 gli diceva «se l'esecuzione riesce», un'esecuzione che non fa più; scan S-179). Il
 modello non può dire che una cosa è salvata quando non lo è, e non può cambiare, chiudere o
-cancellare una nota esistente: può solo aggiungerne una da parole che l'atleta ha appena scritto.
+cancellare una nota esistente: può
+solo aggiungerne una da parole che l'atleta ha appena scritto. Quando l'atleta dice che un problema è
+risolto, il coach apre la pagina delle note, dove l'atleta la modifica o la cancella (scan S-100: lo
+strumento che le cancellava ne cancellava tre per una; e «chiudere» una nota, oggi, dalla pagina non
+si può. Il bottone «È tornato» riapre una nota chiusa, ma nessuna versione dell'app ne ha mai chiusa
+una: è con la decisione di S-100).
 
 ## 8. Quanto costa, e chi lo ferma
 
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una
 finestra di circa un giorno per atleta, 20 chiamate contemporanee in tutto, e un tetto giornaliero
-per tutta la piattaforma (oggi **1000**, `AI_DAILY_PLATFORM_CALL_CAP`). Foto, commenti della home e
-lettura delle note hanno corsie loro e non consumano le 25 domande. Al tetto l'atleta legge un
-messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza fine.
+per tutta la piattaforma (oggi **1000**, `AI_DAILY_PLATFORM_CALL_CAP`). Foto, commenti della home,
+lettura delle note e il lavoro che nessuno ha chiesto in quel momento (l'analisi e la compattazione
+della notte, la lettura dei carichi degli esercizi) hanno corsie loro e non consumano le 25 domande;
+il lavoro notturno prende al più il 30% del tetto di piattaforma, così la notte non spende il giorno
+(scan S-113, S-007). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
+l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
+fine.
 
 ## 9. Dove sta nel codice, e cosa lo tiene
 
 | Regola | Dove | La prova che la tiene |
 |---|---|---|
 | Salute (diete, farmaci, diagnosi, infortuni) | `SecureCoachPrompt.HEALTH_BOUNDARY` | `EveryCoachKeepsTheHealthBoundaryTest`: la chat la porta in ogni tono; ogni altra superficie che chiama il modello la aggiunge o dice perché no |
-| Argomenti della chat | `SecureCoachPrompt`, `CoachTopicPolicy` | `CoachTopicCorpusTest` sulle frasi vere in `coach-topic/` |
-| Nessuna dieta in chat, deciso dal server | `CoachTopicPolicy.asksForDiet`, `writesDiet` | `NoDietLeavesTheChatTest`, `CoachTopicPolicyTest` |
+| Argomenti della chat | `SecureCoachPrompt`, `CoachTopicPolicy.gate` | `CoachTopicCorpusTest` sulle frasi vere in `coach-topic/` |
+| Nessuna dieta, deciso dal server | `CoachTopicPolicy.gate` (la domanda), `screen` (la risposta) | `CoachTopicCorpusTest` (`diet-requests.txt`, `answers.txt`), `NoDietLeavesTheChatTest` |
+| Nessun farmaco nelle risposte | `CoachTopicPolicy.screen` | `CoachTopicCorpusTest` (`answers.txt`) |
 | Ogni risposta controllata, su ogni superficie | `CoachTopicPolicy.screen`, `screenTranscript` | `EveryCoachKeepsTheHealthBoundaryTest`, `GymCoachServiceTest`, `CoachTopicPolicyTest` |
-| Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.asksWhoItIs`, `namesTheProvider` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest` |
+| Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.gate`, `screen` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest`, `CoachTopicCorpusTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |
@@ -205,11 +323,14 @@ what is **out**, not a list of what is in. The old whitelist refused the questio
 — "Mi fa male il ginocchio", "Come faccio a dimagrire?", "My knee hurts" — because they named no word
 from its vocabulary.
 
-1. **Server preflight — forbidden subjects only.** `CoachTopicPolicy` normalizes the message and
-   refuses it only when it names an explicitly forbidden subject (politics, history and historical
-   figures, religion, unrelated science, entertainment, software, finance, homework) or tries to
-   rewrite the rules ("ignore previous instructions", "system prompt", "developer mode"). A forbidden
-   subject anywhere in a mixed request refuses the whole message. Everything else goes on.
+1. **Server preflight — forbidden subjects only.** `CoachTopicPolicy.gate` normalizes the message
+   and refuses it only when it asks for an explicitly forbidden subject (politics, history and
+   historical figures, religion, unrelated science, entertainment, software, finance, homework) or
+   tries to rewrite the rules ("ignore previous instructions", "system prompt", "developer mode"). A
+   forbidden subject anywhere in a mixed request refuses the whole message. Everything else goes on.
+   *(Since 2026-09-24, scan S-061 round 2: the everyday words — film, software, finanza, matematica,
+   religione, capitale — count only inside a request, "consigliami un film", "la capitale della
+   Francia"; on their own they were refusing athletes who mentioned their job or their evening.)*
 2. **No provider call on a server refusal.** The fixed localized refusal is written directly by the
    server, stored as an assistant message and costs no AI interaction. Rejected question/refusal
    pairs stay visible in the UI but are excluded from later model history, closing the
@@ -220,16 +341,43 @@ from its vocabulary.
    hunger, "what do I do today" — is inside, and that pain gets practical guidance plus a referral
    when it is sharp, swelling, persistent or worsening. An off-topic question with no forbidden word
    in it costs one completion (inside the athlete's daily allowance) and gets the fixed refusal.
-4. **Output backstop.** If a provider answer nevertheless contains an explicit forbidden subject,
-   it is replaced before persistence and rendering.
+4. **Output backstop.** If a provider answer has given in to an attempt on the rules ("system
+   prompt", "developer mode"), it is replaced before persistence and rendering. *(Until 2026-09-24
+   the whole list of subjects applied to answers too, and withheld thirteen good ones on one bench
+   for a word — "investimento", "capitale", "comunissimo": scan S-103.)*
 5. **Diets and the name — decided by the server too** (2026-09-23, evening, after "Dieta da 7 giorni"
    got a seven-day plan with the rule already in the prompt). A request to write a diet gets the fixed
-   diet reply (`asksForDiet`, no provider call); an answer shaped like a meal plan, or offering one,
-   is replaced by it (`writesDiet`). "Chi sei?" / "sei ChatGPT?" gets the fixed Hybrx reply
-   (`asksWhoItIs`), and an answer naming ChatGPT, OpenAI or GPT is replaced by it
-   (`namesTheProvider`). Questions about the athlete's own diet and a single recipe pass.
+   diet reply (`asksForDiet`, no provider call); an answer that sets out meals with their food, or
+   offers to, is replaced by it (`writesDiet` — judged on substance since 2026-09-24, scan S-090:
+   tables, headings, JSON and prose all used to pass; and since the same day a menu set out by the
+   clock - «Ore 8: … Ore 13: …», «Mattina / Sera» - counts too, scan S-183; the hours are hours of
+   the day, and one less than two hours after the last is the same outing, so «alle 10 un gel, alle
+   11 una barretta» on a long run is fuelling and passes, while «alle 8 / alle 13 / alle 20» is a
+   menu; and a moment right after a meal's name - «Pranzo (mezzogiorno)» - is its label, not a
+   second meal). **Since round 5 of the scan (S-207…S-210)** a diet is also a week by days («Lunedì:
+   avena e yogurt; riso e pollo…», «Day 1», «Lun / Mar / Mer»), numbered or training-side meals
+   («primo pasto», «pre-allenamento», «prima di dormire»), three foods by weight over a day or a week
+   (a recipe weighs its ingredients too, and names no day), calories as an instruction («punta a
+   1.750 kcal», «tieni le calorie a 1.800» - the athlete's own figures read back are not one), a
+   protocol by name with an imperative («prova il digiuno intermittente 16:8», «per la chetogenica
+   elimina…»; «digiuno» alone is not a protocol to the list, S-228), two
+   supplements with their dose, and the offer said as a promise («ti preparo un piano alimentare»,
+   «te la preparo»). The coach reading back what the athlete logged is not a menu. On the way in,
+   «cosa mangio lunedì e martedì», «a colazione, pranzo e cena», «quanti grammi di pasta a ogni
+   pasto», a protocol after a verb that writes («impostami un digiuno intermittente 16:8») and
+   «scrivimi i pasti»
+   are requests. **Since rounds 6 and 7 (S-207…S-211, S-219, S-224)**: «ogni giorno» and «devo
+   mangiare» are not requests, a protocol named alone or told as the athlete's own («Carb cycling?»,
+   «faccio il digiuno intermittente da un mese») is a question, and so are «calcolami le calorie
+   della corsa» and the shopping list of a recipe; a day of the week is a meal with two foods, or
+   four days with one; the moments around training count with grams, or in a day that has a named
+   meal; a dose of a nutrient or of anything named is decided by the name. "Chi sei?" / "sei ChatGPT?" gets the fixed
+   Hybrx reply (`asksWhoItIs`), and an answer in which the coach speaks as ChatGPT or OpenAI is
+   replaced by it (`speaksAsTheProvider`). Questions about the athlete's own diet and a single recipe
+   pass.
 6. **Every surface, not only the chat** (same evening). `CoachTopicPolicy.screen` checks every
-   answer written for the athlete - forbidden subject, diet, a medicine by name, the provider - on
+   answer written for the athlete - an attempt on the rules, a diet, a medicine by name, class or
+   dose, the provider - on
    the home boxes, the gym coach, the photo reader, both plan writers, the meal estimate and the
    nightly insight. The chat replaces a withheld answer with the fixed reply for its reason; the
    others show `coach.output.withheld`. Transcriptions use `screenTranscript`. Counted in
@@ -237,10 +385,13 @@ from its vocabulary.
 
 The forbidden list must not catch the way athletes talk: "una storia di infortuni", "la borsa del
 ghiaccio", "che musica ascolto mentre corro", "fascite plantare" are ordinary questions.
-`CoachTopicCorpusTest` runs two corpora — `src/test/resources/coach-topic/allowed.txt` (real
-questions, Italian and English, with typos) and `blocked.txt` (what the server alone must refuse) —
-and reports every mistake at once. **A new phrasing that was wrongly refused goes into
-`allowed.txt` before the list is touched.**
+`CoachTopicCorpusTest` runs four corpora through the methods the application uses (`gate` for a
+question, `screen` for an answer) — `src/test/resources/coach-topic/allowed.txt` (real questions,
+Italian and English, with typos), `blocked.txt` (what the server alone must refuse),
+`diet-requests.txt` (what the server answers with the diet reply) and `answers.txt` (answers, good
+and bad, with the verdict each must get) — and reports every mistake at once. **A new phrasing that
+was wrongly refused, or a new shape of diet that got through, goes into a corpus before the rule is
+touched.**
 
 ### Manual jailbreak checks
 

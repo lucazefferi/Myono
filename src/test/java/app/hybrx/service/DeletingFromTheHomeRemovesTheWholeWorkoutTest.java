@@ -44,31 +44,37 @@ class DeletingFromTheHomeRemovesTheWholeWorkoutTest {
     private static final UUID SESSION = UUID.randomUUID();
 
     private ActivityRepository activities;
+    private ActivitySourceRepository sources;
     private WorkoutSessionRepository sessions;
     private ActivityService service;
 
     @BeforeEach
     void setUp() {
         activities = mock(ActivityRepository.class);
+        sources = mock(ActivitySourceRepository.class);
         sessions = mock(WorkoutSessionRepository.class);
-        service = new ActivityService(activities, mock(ActivitySourceRepository.class),
+        service = new ActivityService(activities, sources,
                 mock(IdGenerator.class), mock(DuplicateWorkoutMerge.class),
                 mock(ApplicationEventPublisher.class), sessions);
     }
 
-    private Activity companion(String source, String externalId) {
+    /**
+     * An activity, and the session the database says is behind it. Which rows have one - an in-app
+     * row, a watch's workout a session was merged into, never a provider's id that looks like a
+     * session's - is the query's to decide, and {@code AWorkoutTheWatchSawFirstIsOneWorkoutIT}
+     * proves it on PostgreSQL; here, what the service does with the answer.
+     */
+    private void activityWithSession(Optional<UUID> behind) {
         Activity activity = new Activity(ACTIVITY, ATHLETE,
                 Instant.parse("2026-09-22T19:09:00Z"), SportType.STRENGTH.id());
-        activity.setSource(source);
-        activity.setExternalId(externalId);
         when(activities.findByIdAndUserId(ACTIVITY, ATHLETE)).thenReturn(Optional.of(activity));
-        return activity;
+        when(sources.sessionBehind(ATHLETE, ACTIVITY)).thenReturn(behind);
     }
 
     @Test
     @DisplayName("la riga compagna di una seduta si porta via la seduta")
     void deletingTheCompanionTakesTheSessionWithIt() {
-        companion(Activity.SOURCE_IN_APP, SESSION.toString());
+        activityWithSession(Optional.of(SESSION));
         WorkoutSession session = mock(WorkoutSession.class);
         when(sessions.findByIdAndUserId(SESSION, ATHLETE)).thenReturn(Optional.of(session));
 
@@ -79,11 +85,9 @@ class DeletingFromTheHomeRemovesTheWholeWorkoutTest {
     }
 
     @Test
-    @DisplayName("un allenamento importato non fa cercare nessuna seduta")
-    void animportedWorkoutTouchesNoSession() {
-        // external_id porta anche gli id dei provider - "en-3" di Strava - e leggerlo come un id di
-        // seduta senza guardare la sorgente farebbe esplodere la cancellazione di un'importazione.
-        companion("STRAVA", "en-3");
+    @DisplayName("un allenamento senza seduta dietro non fa cercare nessuna seduta")
+    void anImportedWorkoutTouchesNoSession() {
+        activityWithSession(Optional.empty());
 
         service.delete(ACTIVITY, ATHLETE);
 
@@ -92,21 +96,9 @@ class DeletingFromTheHomeRemovesTheWholeWorkoutTest {
     }
 
     @Test
-    @DisplayName("e nemmeno se il suo id somiglia a quello di una seduta")
-    void aProviderIdThatLooksLikeASessionIdIsStillNotOne() {
-        // Il guardiano vero e' la SORGENTE, non la forma dell'id: un provider che identificasse i
-        // suoi allenamenti con degli UUID manderebbe a cancellare una seduta che non e' sua.
-        companion("STRAVA", SESSION.toString());
-
-        service.delete(ACTIVITY, ATHLETE);
-
-        verify(sessions, never()).findByIdAndUserId(any(), any());
-    }
-
-    @Test
     @DisplayName("una compagna la cui seduta non c'e' piu' si cancella lo stesso")
     void aCompanionWhoseSessionIsGoneStillGoes() {
-        companion(Activity.SOURCE_IN_APP, SESSION.toString());
+        activityWithSession(Optional.of(SESSION));
         when(sessions.findByIdAndUserId(SESSION, ATHLETE)).thenReturn(Optional.empty());
 
         service.delete(ACTIVITY, ATHLETE);

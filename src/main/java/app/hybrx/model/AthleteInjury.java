@@ -73,25 +73,12 @@ public class AthleteInjury {
         this.resolvedOn = when == null || when.isBefore(startedOn) ? null : when;
     }
 
-    public void describe(String name, LocalDate startedOn, String note) {
-        this.name = name;
-        this.startedOn = startedOn;
-        this.note = note;
-        if (resolvedOn != null && resolvedOn.isBefore(startedOn)) {
-            this.resolvedOn = null;
-        }
-    }
-
     public boolean isResolved() {
         return resolvedOn != null;
     }
 
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public String getName() {

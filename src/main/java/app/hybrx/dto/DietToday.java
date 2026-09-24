@@ -51,11 +51,6 @@ public record DietToday(List<Meal> meals) {
         return new DietToday(List.copyOf(meals));
     }
 
-    /** Backwards-compatible entry point for callers handling a recurring one-day plan. */
-    public static DietToday of(WrittenDiet plan, LocalTime now) {
-        return of(plan, null, now);
-    }
-
     /** The first meal whose time has not passed, or -1 when the day's meals are all behind us. */
     private static int nextIndexIn(List<WrittenDiet.Meal> meals, LocalTime now) {
         int nextIndex = -1;

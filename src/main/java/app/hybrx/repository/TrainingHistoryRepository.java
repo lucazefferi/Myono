@@ -44,71 +44,79 @@ public class TrainingHistoryRepository {
      * <p>The session row wins: it has the set log, the notes and the coach's reading of them, and
      * its detail page is the one worth linking to. The companion is dropped.
      *
-     * <p>Matched by existence rather than by {@code source = 'IN_APP'} alone, so a companion whose
-     * session has been deleted still appears instead of vanishing from the history. Comparing
-     * {@code s2.id::text} to the column, never the column cast to uuid: {@code external_id} also
-     * holds Strava ids like "en-3", and casting those would fail the whole query.
+     * <p>Matched by existence rather than by an in-app observation alone, so a companion whose
+     * session has been deleted still appears instead of vanishing from the history. The session is
+     * {@link ActivitySourceRepository#SESSION_BEHIND_A}, which also finds it inside a watch's
+     * workout it was merged into.
      */
     private static final String HAS_A_SESSION_BEHIND_IT = """
             SELECT 1 FROM workout_sessions s2
                      WHERE s2.user_id = a.user_id
-                       AND a.source = 'IN_APP'
-                       AND s2.id::text = a.external_id
-            """;
+                       AND s2.id::text = """ + ActivitySourceRepository.SESSION_BEHIND_A;
 
     /**
      * Both kinds of workout, newest first.
      *
-     * <p>Gym sets are counted in a correlated subquery per session. That is one small index scan a
-     * row over a page of twenty, which is cheaper than joining and grouping the whole union — and
-     * it keeps the two branches independent, so neither has to carry the other's columns.
+     * <p>The page first, then the sets of the gym sessions on it: a {@code LATERAL} count per row of
+     * the page, after the {@code LIMIT}. The two counts used to be correlated subqueries inside the
+     * gym branch, before the {@code ORDER BY ... LIMIT}, and PostgreSQL ran them for every session the
+     * athlete had, on every page - 68 ms and 43,500 buffers to show ten rows over three years of gym,
+     * while this javadoc said "one small index scan a row over a page of twenty" (scan, giro 3,
+     * S-166). Measured the same rows, in 1.5 ms. Package-private so an IT can read its plan.
      */
-    private static final String PAGE = """
-            SELECT kind, id, started_at, label, sport, distance_km, duration_min, pace_s_km,
-                   sets_done, sets_total, in_progress
-            FROM (
-                SELECT 'GYM' AS kind,
-                       s.id,
-                       s.started_at,
-                       s.plan_name AS label,
-                       NULL::varchar AS sport,
-                       NULL::numeric AS distance_km,
-                       CASE WHEN s.finished_at IS NULL THEN NULL
-                            ELSE (EXTRACT(EPOCH FROM (s.finished_at - s.started_at)) / 60)::int
-                       END AS duration_min,
-                       -- Una seduta di palestra non ha un passo, e la colonna deve esserci lo
-                       -- stesso: le due meta' di una UNION hanno le stesse colonne nello stesso
-                       -- ordine, e una in meno qui sposterebbe tutte quelle dopo di uno.
-                       NULL::numeric AS pace_s_km,
-                       (SELECT count(*) FROM workout_set_logs l
-                         JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
-                        WHERE n.session_id = s.id AND l.completed)::int AS sets_done,
-                       (SELECT count(*) FROM workout_set_logs l
-                         JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
-                        WHERE n.session_id = s.id)::int AS sets_total,
-                       (s.finished_at IS NULL) AS in_progress
-                  FROM workout_sessions s
-                 WHERE s.user_id = ?
+    static final String PAGE_SQL = """
+            WITH page AS (
+                SELECT kind, id, started_at, label, sport, distance_km, duration_min, pace_s_km,
+                       in_progress
+                FROM (
+                    SELECT 'GYM' AS kind,
+                           s.id,
+                           s.started_at,
+                           s.plan_name AS label,
+                           NULL::varchar AS sport,
+                           NULL::numeric AS distance_km,
+                           CASE WHEN s.finished_at IS NULL THEN NULL
+                                ELSE (EXTRACT(EPOCH FROM (s.finished_at - s.started_at)) / 60)::int
+                           END AS duration_min,
+                           -- Una seduta di palestra non ha un passo, e la colonna deve esserci lo
+                           -- stesso: le due meta' di una UNION hanno le stesse colonne nello stesso
+                           -- ordine, e una in meno qui sposterebbe tutte quelle dopo di uno.
+                           NULL::numeric AS pace_s_km,
+                           (s.finished_at IS NULL) AS in_progress
+                      FROM workout_sessions s
+                     WHERE s.user_id = ?
 
-                UNION ALL
+                    UNION ALL
 
-                SELECT 'ACTIVITY' AS kind,
-                       a.id,
-                       a.start_time AS started_at,
-                       a.title AS label,
-                       a.sport_type AS sport,
-                       (a.distance_m / 1000.0) AS distance_km,
-                       (a.duration_s / 60) AS duration_min,
-                       a.avg_pace_s_km AS pace_s_km,
-                       NULL::int AS sets_done,
-                       NULL::int AS sets_total,
-                       false AS in_progress
-                  FROM activities a
-                 WHERE a.user_id = ?
-                   AND NOT EXISTS (%s)
-            ) history
-            ORDER BY started_at DESC, id DESC
-            LIMIT ? OFFSET ?
+                    SELECT 'ACTIVITY' AS kind,
+                           a.id,
+                           a.start_time AS started_at,
+                           a.title AS label,
+                           a.sport_type AS sport,
+                           (a.distance_m / 1000.0) AS distance_km,
+                           (a.duration_s / 60) AS duration_min,
+                           a.avg_pace_s_km AS pace_s_km,
+                           false AS in_progress
+                      FROM activities a
+                     WHERE a.user_id = ?
+                       AND NOT EXISTS (%s)
+                ) history
+                ORDER BY started_at DESC, id DESC
+                LIMIT ? OFFSET ?
+            )
+            SELECT p.kind, p.id, p.started_at, p.label, p.sport, p.distance_km, p.duration_min,
+                   p.pace_s_km,
+                   CASE WHEN p.kind = 'GYM' THEN sets.done END AS sets_done,
+                   CASE WHEN p.kind = 'GYM' THEN sets.total END AS sets_total,
+                   p.in_progress
+              FROM page p
+              LEFT JOIN LATERAL (
+                    SELECT count(*) FILTER (WHERE l.completed)::int AS done, count(*)::int AS total
+                      FROM workout_exercise_notes n
+                      JOIN workout_set_logs l ON l.exercise_note_id = n.id
+                     WHERE p.kind = 'GYM' AND n.session_id = p.id
+              ) sets ON true
+             ORDER BY p.started_at DESC, p.id DESC
             """.formatted(HAS_A_SESSION_BEHIND_IT);
 
     private static final String COUNT = """
@@ -124,7 +132,7 @@ public class TrainingHistoryRepository {
     }
 
     public List<HistoryRow> findPage(UUID userId, int limit, int offset) {
-        return jdbc.query(PAGE, TrainingHistoryRepository::toRow, userId, userId, limit, offset);
+        return jdbc.query(PAGE_SQL, TrainingHistoryRepository::toRow, userId, userId, limit, offset);
     }
 
     public long count(UUID userId) {

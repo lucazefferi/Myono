@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,7 +17,7 @@ import app.hybrx.repository.TelemetryQueryRepository;
 import app.hybrx.security.CurrentUser;
 
 /**
- * Reads activities for the list and detail screens (RF-07, RF-08).
+ * Reads activities for the detail screen and for the coach's tools (RF-08).
  *
  * <p>Every method takes the athlete from {@link CurrentUser}, never an id from the request, and
  * asking for a workout that belongs to someone else produces the same "not found" as asking for
@@ -25,8 +26,8 @@ import app.hybrx.security.CurrentUser;
 @Service
 public class ActivityQueryService {
 
-    /** Rows per page (spec RF-07). */
-    public static final int PAGE_SIZE = 20;
+    /** How many of the newest activities a coach's tool reads. */
+    public static final int MOST_ROWS = 20;
 
     private final ActivityQueryRepository activityQueries;
     private final TelemetryQueryRepository telemetryQueries;
@@ -48,20 +49,22 @@ public class ActivityQueryService {
     }
 
     /**
-     * The athlete's activities, newest first, at most one page of them.
+     * The athlete's newest activities, at most {@link #MOST_ROWS}.
      *
      * <p>Una lista e non piu' una pagina: l'unico elenco che aveva un paginatore, dei filtri e un
      * numero di pagina era la schermata "attivita'", che non c'e' piu' - lo storico legge le due
      * tabelle da se'. Quello che resta sono i due letto&#8203;ri del coach, che chiedono "le ultime" e
-     * guardano solo le righe.
-     *
-     * @param page zero-based page number; negative values are treated as the first page rather
-     *             than producing a negative OFFSET
+     * guardano solo le righe; il numero di pagina, sempre zero, se n'e' andato (scan, giro 3).
      */
     @Transactional(readOnly = true)
-    public List<ActivitySummary> list(UUID userId, ActivityFilter filter, int page) {
-        int safePage = Math.max(page, 0);
-        return activityQueries.findPage(userId, filter, PAGE_SIZE, safePage * PAGE_SIZE);
+    public List<ActivitySummary> newest(UUID userId, ActivityFilter filter) {
+        return activityQueries.findNewest(userId, filter, MOST_ROWS);
+    }
+
+    /** Every workout between two instants, one row per discipline; see the repository. */
+    @Transactional(readOnly = true)
+    public List<ActivityQueryRepository.SportPeriod> periodBySport(UUID userId, Instant from, Instant to) {
+        return activityQueries.periodBySport(userId, from, to);
     }
 
     /**
@@ -78,17 +81,10 @@ public class ActivityQueryService {
                 activity.getStartTime(),
                 activity.getSportType(),
                 activity.getDurationSeconds(),
-                activity.getMovingTimeSeconds(),
                 toDouble(activity.getDistanceMeters()),
                 toDouble(activity.getAvgPaceSecondsPerKm()),
                 toInt(activity.getAvgHr()),
-                toInt(activity.getMaxHr()),
                 toInt(activity.getAvgPowerWatts()),
-                toInt(activity.getMaxPowerWatts()),
-                toInt(activity.getAvgCadence()),
-                toDouble(activity.getElevationGainMeters()),
-                activity.getCalories(),
-                toDouble(activity.getTrainingLoad()),
                 zonesFor(activity, userId),
                 activity.getSource(),
                 activity.getExternalId());

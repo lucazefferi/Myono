@@ -176,10 +176,6 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
             return state == State.DONE;
         }
 
-        public boolean isMissed() {
-            return state == State.MISSED;
-        }
-
         public boolean isToday(LocalDate today) {
             return day.equals(today);
         }

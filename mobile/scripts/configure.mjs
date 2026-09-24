@@ -5,6 +5,19 @@ import { resolve } from 'node:path';
 /** The token appended to the WebView's User-Agent; the server reads it (NativeAppAdvice). */
 export const NATIVE_MARKER = 'HybrxApp/1';
 
+/**
+ * The oldest Android System WebView the container opens our origin in (scan S-123).
+ *
+ * Capacitor accepts one from version 60. Without the document-start script the bridge injects itself
+ * into the HTML stream and fetches our pages through HttpURLConnection, so the server's CSP,
+ * Permissions-Policy and Referrer-Policy are lost; without the message listener it becomes a
+ * JavaScript interface every frame can see. Both are checked by feature at runtime, and the exact
+ * first version that has both is not written down anywhere we could read: 120 (late 2023) is well
+ * past both. A phone below it has had no WebView update in years; it gets the offline page, which
+ * says to update the WebView, instead of our origin without its protections.
+ */
+export const MIN_WEBVIEW_VERSION = 120;
+
 /** URL and app identity are build inputs, never arguments accepted from a web page or deep link. */
 export function configuration(env) {
   const url = new URL(env.HYBRX_APP_URL || '');
@@ -27,7 +40,7 @@ export function configuration(env) {
     // all it buys them is a button with nothing behind it.
     appendUserAgent: NATIVE_MARKER,
     android: { allowMixedContent: false, webContentsDebuggingEnabled: false,
-      appendUserAgent: NATIVE_MARKER },
+      appendUserAgent: NATIVE_MARKER, minWebViewVersion: MIN_WEBVIEW_VERSION },
     ios: { webContentsDebuggingEnabled: false, preferredContentMode: 'mobile',
       appendUserAgent: NATIVE_MARKER },
     plugins: { HybrxHealth: { origin: url.origin }, CapacitorHttp: { enabled: false } }
@@ -43,7 +56,9 @@ export async function configure(env = process.env) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Hybrx</title><link rel="stylesheet" href="offline.css"></head>
 <body><main><h1>Hybrx</h1><p>Connessione non disponibile. Controlla la rete e riprova.</p>
+<p>Se la rete funziona, aggiorna il telefono (su Android: «Android System WebView» dal Play Store).</p>
 <p lang="en">Connection unavailable. Check your network and try again.</p>
+<p lang="en">If the network works, update your phone (on Android: "Android System WebView" from the Play Store).</p>
 <a href="${config.server.url}">Riprova / Retry</a></main></body></html>\n`;
   await writeFile('www/index.html', html);
   await writeFile('www/offline.html', html);

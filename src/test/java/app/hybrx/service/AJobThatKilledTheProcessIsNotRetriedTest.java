@@ -36,12 +36,12 @@ class AJobThatKilledTheProcessIsNotRetriedTest {
         job.markRunning(UUID.randomUUID()); // primo tentativo, poi il processo e' morto
         when(jobs.findStuckForUpdate(any(), any())).thenReturn(List.of(job));
 
-        int recovered = new ImportJobQueue(jobs).requeueStuck(Duration.ofMinutes(10), (short) 3,
+        List<ImportJob> recovered = new ImportJobQueue(jobs).failAbandoned(Duration.ofMinutes(10),
                 Set.of());
 
-        assertThat(recovered).isEqualTo(1);
+        assertThat(recovered).containsExactly(job);
         assertThat(job.getStatus()).isEqualTo(ImportJob.Status.FAILED);
-        assertThat(job.getErrorMessage()).contains("Upload the file again");
+        assertThat(job.getErrorMessage()).isEqualTo(ImportJob.INTERRUPTED);
     }
 
     @Test
@@ -53,10 +53,10 @@ class AJobThatKilledTheProcessIsNotRetriedTest {
         job.markRunning(UUID.randomUUID());
         when(jobs.findStuckForUpdate(any(), any())).thenReturn(List.of(job));
 
-        int recovered = new ImportJobQueue(jobs).requeueStuck(Duration.ofMinutes(10), (short) 3,
+        List<ImportJob> recovered = new ImportJobQueue(jobs).failAbandoned(Duration.ofMinutes(10),
                 Set.of(job.getId()));
 
-        assertThat(recovered).isZero();
+        assertThat(recovered).isEmpty();
         assertThat(job.getStatus()).isEqualTo(ImportJob.Status.RUNNING);
     }
 }

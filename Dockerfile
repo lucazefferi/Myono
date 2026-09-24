@@ -36,18 +36,16 @@ COPY --from=build --chown=appuser:appuser /app/spring-boot-loader/ ./
 COPY --from=build --chown=appuser:appuser /app/snapshot-dependencies/ ./
 COPY --from=build --chown=appuser:appuser /app/application/ ./
 
-# Uploaded .FIT files live on a mounted volume, never inside the image.
+# Uploaded .FIT files are written here only while their import runs, and
+# deleted when it ends (OPERAZIONI.md 6.2): no volume, because nothing is left
+# to keep.
 #
-# The directory is created and given to appuser here so a plain `docker run`
-# still works, and so a fresh named volume inherits that ownership - Docker
-# copies the image's directory, permissions included, when it first populates
-# one. The application runs as uid 1001 and could not write to a root-owned
-# mount.
+# The directory is created and given to appuser here because the application
+# runs as uid 1001 and could not write to a root-owned directory.
 #
 # There is deliberately no VOLUME instruction. Railway rejects the build
 # outright - "docker VOLUME at line 33 is not supported, use Railway Volumes" -
-# and it was never doing any work here: Railway mounts its own volume at this
-# path, so the declaration only ever created an anonymous volume nobody wanted.
+# and there is nothing on this path worth a volume.
 # (It had a second reader once - compose.yml mounted fit_storage here - and that
 # file was deleted on 2026-09-17 with the VPS path.)
 RUN mkdir -p /data/fit && chown -R appuser:appuser /data
