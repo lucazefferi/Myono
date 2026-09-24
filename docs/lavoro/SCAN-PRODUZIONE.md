@@ -3476,7 +3476,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   punteggiatura. Ognuna, prima, con i suoi casi nelle prove: il giro dopo troverà i loro costi.
 
 ### S-229 — Frasi false del giro 8
-**BASSO · VERIFICATO (giro 8, 24/09: codice e documenti letti, ogni frase contro il codice; gli esempi eseguiti sulla classe vera) · CORRETTO (lotto 30)**
+**BASSO · VERIFICATO (giro 8, 24/09: codice e documenti letti, ogni frase contro il codice; gli esempi eseguiti sulla classe vera) · CORRETTO (lotto 30: gli esempi del digiuno, i conteggi di DECISIONI (34), «clausola» al posto di «frase», il confine del cibo e dei macro come lo applica il codice, il javadoc delle dosi, S-227; la prova del saluto spostata sopra il javadoc della tabella, con «eight thousand»)**
 
 - MODELLO §10: «impostami un digiuno 16:8» e «prova il digiuno 16:8» non sono né una richiesta né
   una dieta per il codice, che conosce «digiuno intermittente» e non «digiuno» da solo; gli esempi
