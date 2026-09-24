@@ -898,7 +898,9 @@ writing, and they can. Embeddings and note extraction are outside all three.
 
 The three token columns are **nullable and stay null when the call never answered**: the row is
 written before the provider is contacted, so a failed call has spent one of the athlete's attempts
-and no tokens, and those are different facts. No cap reads them; they exist for analysis.
+and no tokens, and those are different facts. The platform token cap reads them
+(`AI_DAILY_PLATFORM_TOKEN_CAP`, when it is above zero: `AiCallRepository.sumTokensSince`); otherwise
+they are there for analysis.
 
 Cost is not stored. Multiply the tokens by the price for the `model` on the row — that is why the
 model is on the row rather than only in configuration, so history stays calculable across a change

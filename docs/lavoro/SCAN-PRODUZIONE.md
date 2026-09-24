@@ -2814,7 +2814,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: tutte minime.
 
 ### S-179 — Frasi false del giro 3, su dati personali, schema e ramo
-**BASSO · VERIFICATO (giro 3, 24/09: letti contro il codice) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: letti contro il codice) · CORRETTO (lotto 17: corrette le frasi nel codice (CoachPrompt, FitFileStorage, AiBudgetGuard, ChatService, MemoryController, AppearanceController, app.js, la prova della cancellazione), nella configurazione (Dockerfile, .env.example), in OPERAZIONI, SPECIFICA (note v4.6), MODELLO e nell'informativa IT/EN - resta la foto del profilo, e PrivacyNoticeTest lo tiene; il prompt non parla più di un'esecuzione che non fa; ora e durata di una data segnata ora le nasconde lo script e il server non le salva su un tipo senza risultato (AnEventWithoutAResultHasNoTimeTest))**
 
 - **Dati personali**: `CoachPrompt` «The provider receives a first name» (falso dal 20/09, e invita a
   rimetterlo); `FitFileStorage`, `Dockerfile`, `.env.example` sui `.FIT` conservati su un volume;
@@ -2876,7 +2876,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   dei pasti.
 
 ### S-184 — Due prove guardano il file, non la chiamata
-**BASSO · VERIFICATO (giro 3, 24/09: sorgente delle prove letto) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: sorgente delle prove letto) · CORRETTO (lotto 17: il confine sulla salute si controlla per chiamata, un'esenzione copre una chiamata sola, e ogni scrittura nei tre campi resi con th:utext deve passare safeHtml() o una costante nominata; viste rosse sul mutante, dove le vecchie restavano verdi)**
 
 - **Dove**: `EveryCoachKeepsTheHealthBoundaryTest.everyOtherSurfaceCarriesIt` accetta un file se
   contiene il confine in un punto qualunque, e le esenzioni valgono per file intero: una seconda
@@ -2926,7 +2926,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   notturno, a fette, detto nell'informativa.
 
 ### S-189 — `AccountResetTest` non vede una chiave verso `users` scritta come vincolo
-**BASSO · VERIFICATO (giro 3, 24/09: 30 tabelle trovate dalla prova, 31 nel catalogo) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: 30 tabelle trovate dalla prova, 31 nel catalogo) · CORRETTO (lotto 17: AccountResetTest usa il lettore di EveryTableGoesWithTheAccountTest (uno solo per le due prove); rossa su health_request_limits, ora tenuta apposta con il perché)**
 
 - **Dove**: la prova cerca `user_id … REFERENCES users` nel `CREATE TABLE` o in `ADD COLUMN`;
   `health_request_limits` la prende con `ADD CONSTRAINT … FOREIGN KEY` (V91). Oggi innocuo, ma la
@@ -2944,7 +2944,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   ripiego.
 
 ### S-191 — `SkipReason.MOVED` non è nel `CHECK` del database
-**BASSO · VERIFICATO (giro 3, 24/09: enum contro `CHECK`, sedici confrontati) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: enum contro `CHECK`, sedici confrontati) · CORRETTO (lotto 17: EveryStoredEnumFitsItsCheckIT confronta sul PostgreSQL vero ogni enum salvato come testo con il suo CHECK (rossa su MOVED sul banco), e PlannedSession.skip rifiuta MOVED con il perché)**
 
 - **Dove**: l'enum ha cinque voci, `chk_planned_skip_reason` quattro. Oggi nessuna strada salva
   `MOVED`; un chiamante nuovo di `skip(MOVED)` sarebbe un 500.

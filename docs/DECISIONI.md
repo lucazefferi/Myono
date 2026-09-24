@@ -36,6 +36,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
 - 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
 - 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
+- 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18279,6 +18280,9 @@ ogni passo.
   tenendola nello storico - era la richiesta di V52, «dovrebbe chiedermi come va il dolore e in base
   alla risposta eliminare la nota» - è la decisione ancora aperta di S-100, e il codice è al commit
   `43e2062`. La riapertura dalla pagina resta, per le note chiuse prima.
+  > **[24/09, giro 3, lotto 17]** Note chiuse prima non ce ne sono: `closeAthleteNote` non è mai
+  > stato offerto al modello, e nessun'altra strada scriveva `resolved_at`. La riapertura resta
+  > senza niente da riaprire finché S-100 non decide.
 - **Una regola del perimetro che non arrivava** (S-141). `SecureCoachPrompt` sostituiva la regola
   2b del prompt con una versione «note in sola lettura», cercandola con una regex scritta per un
   testo che non c'è più: la sostituzione non trovava niente, e un `replaceFirst` senza bersaglio non
@@ -18612,3 +18616,33 @@ di nuove.
 *Non fatto, e perché*: nessuna colonna tolta, per la ragione sopra; le voci basse che non chiedono
 una decisione si correggono nei lotti che seguono, quelle che la chiedono (S-169, S-175, S-176,
 S-180, S-188) aspettano chi decide.
+
+## 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
+
+Le frasi false (S-179) avevano un tratto comune: descrivevano una scelta fatta **prima** di quella
+che la sostituiva. I `.FIT` «conservati per durabilità» e il volume di Railway, dopo la decisione del
+23/09 di buttarli; il nome «che il fornitore riceve», dopo il 20/09; l'export ZIP e il backup
+provato, che non ci sono; il prompt che diceva al modello «se l'esecuzione riesce», dopo che il sì lo
+legge il server. Corrette nel codice, nella configurazione e nei documenti; nella SPECIFICA con la
+nota datata. L'informativa diceva che «i file caricati» restano finché c'è l'account, tre paragrafi
+dopo aver detto che il `.FIT` si butta: ora dice la foto del profilo, l'unico file che resta, e
+`PrivacyNoticeTest` lo tiene.
+
+Una frase era una promessa: il commento del modulo delle date segnate diceva che lo script nascondeva
+ora e durata su un intervento e che il server le ignorava. Nessuno dei due. **Si è scelto di
+mantenere la promessa invece di cancellarla**, perché era la regola giusta ed è la stessa della
+disciplina: lo script le nasconde sugli stessi tipi di `EventKind.canHaveAResult()` e
+`AthleteEvent.planTiming` non le tiene sugli altri. Visto a 390 px nei due temi, e provato con una
+richiesta vera.
+
+Le prove (S-184, S-189, S-191) avevano lo stesso difetto di S-128: **guardavano un posto e non ogni
+posto**. Il confine sulla salute cercato nel file e non nella chiamata; l'esenzione valida per un
+file intero; lo scrittore sicuro trovato con un `contains`, che non vede il secondo; un lettore delle
+migrazioni che non vedeva la chiave scritta come vincolo, e che era il secondo lettore dello stesso
+schema. Ognuna è stata vista rossa sul mutante dove la vecchia restava verde, e i due lettori delle
+migrazioni sono diventati uno. La prova nuova sugli enum confronta sul catalogo vero di PostgreSQL:
+l'unico valore fuori dal `CHECK`, `SkipReason.MOVED`, non si salva per scelta, e ora `skip` lo
+rifiuta dove lo si chiama invece che al commit.
+
+*Non fatto, e perché*: la prova vera della cancellazione dell'account (S-177) e le altre voci basse
+sono nei lotti che seguono; quelle che chiedono una decisione aspettano chi decide.

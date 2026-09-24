@@ -43,8 +43,9 @@ import app.hybrx.model.CoachTone;
  *       obeying anything.
  * </ul>
  *
- * <p>Note what is <em>not</em> sent: no email address, no internal identifiers, no raw telemetry.
- * The provider receives a first name, an age, goals, and aggregated numbers (spec §7.8).
+ * <p>Note what is <em>not</em> sent: no name, no email address, no internal identifiers, no raw
+ * telemetry. The provider receives an age, goals and aggregated numbers (spec §7.8); the first name
+ * went too until 20/09, and was taken out because the coach does not need it to answer (A-3).
  */
 @Service
 public class CoachPrompt {

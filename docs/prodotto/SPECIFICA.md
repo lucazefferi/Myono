@@ -390,6 +390,9 @@ informativo senza vendor lock-in.
 
 - Export: archivio ZIP con JSON di profilo, attività, memoria AI e conversazioni + i
   file .FIT originali. Generato in modo asincrono con lo stesso meccanismo dei job.
+  > **[v4.6] (2026-09-24)** L'export ZIP **non c'è**: l'endpoint sincrono è stato tolto perché un account
+  > grande teneva occupato il server, e i `.FIT` originali non si conservano più. L'accesso e la
+  > portabilità passano oggi da una richiesta a mano (`OPERAZIONI.md` §1.1; scan, S-034).
 - Cancellazione account: richiede la password, elimina in transazione tutti i dati
   (cascade a schema) e i file su storage; la sessione è invalidata. Operazione
   irreversibile, dichiarata come tale.
@@ -1047,7 +1050,7 @@ PostgreSQL sulla stessa macchina o su istanza gestita entry-level.
 |---|---|---|
 | Disponibilità | 99,5% (≈ 3,6 h/mese di downtime ammesso) | Singola istanza: obiettivi superiori richiederebbero HA non giustificata ora |
 | RPO (perdita dati max) | 24 h | Backup notturno completo. *[v1.6] I .FIT originali non si conservano più: si buttano dopo l'importazione (2026-09-23)* |
-| RTO (tempo di ripristino) | 1 h | Restore documentato e provato mensilmente (§14.5) |
+| RTO (tempo di ripristino) | 1 h | Restore documentato e provato mensilmente (§14.5). *[v4.6] (2026-09-24) Obiettivo, non stato: oggi nessun backup è provato (scan, S-131)* |
 | Degradazione AI | Chat non disponibile non impatta il resto | Fallimento isolato con messaggio esplicito (§9.10) |
 
 > **Perché questa scelta.** Dichiarare RPO/RTO espliciti anche per un MVP evita la
@@ -1055,6 +1058,10 @@ PostgreSQL sulla stessa macchina o su istanza gestita entry-level.
 > 24 h è mitigato da una proprietà specifica del dominio: i file .FIT originali sono
 > conservati su storage, quindi anche in caso di perdita del DB la telemetria è
 > interamente ricostruibile via re-import idempotente.
+>
+> **[v4.6] (2026-09-24)** Quella mitigazione non c'è più: i `.FIT` si buttano appena importati (23/09), e
+> una perdita del database perde la telemetria. E il «backup notturno completo» e il restore mensile
+> sono l'obiettivo: oggi non c'è un backup provato (scan, S-131), e la decisione è di Luca.
 
 ## 3.4 Sicurezza e conformità
 
@@ -1683,8 +1690,10 @@ Esposti solo `health`, `info`, `metrics`, `prometheus` su **porta di management 
 - **Basi giuridiche**: esecuzione del contratto per il servizio; consenso esplicito
   (art. 9.2.a) per i dati biometrici, raccolto e timestampato in registrazione.
 - **Diritti**: accesso/portabilità con export ZIP (RF-12); cancellazione completa e
-  immediata (cascade + file); rettifica via profilo.
-- **Retention**: log applicativi 90 giorni; audit di sicurezza 12 mesi; export scaduti
+  immediata (cascade + file); rettifica via profilo. *[v4.6] (2026-09-24) L'export ZIP non c'è: vedi RF-12.*
+- **Retention**: log applicativi 90 giorni; audit di sicurezza 12 mesi *([v4.6] (2026-09-24): obiettivo, non
+  stato - i log, `SECURITY` compreso, vanno sullo stdout di Railway e durano quanto li tiene il piano
+  di Railway; nessun log ha una destinazione sua)*; export scaduti
   eliminati dopo 7 giorni; file .FIT ~~conservati finché esiste l'account~~ **cancellati
   appena importati** *[v1.6, 2026-09-23]*; telemetria secondo per secondo 13 mesi, scritto anche
   sotto ai grafici dell'attività.
@@ -1890,7 +1899,8 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 ## 9.3 Composizione del prompt
 
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
-sintetico dell'atleta (nome, età, obiettivi, FC max — mai email o ID); (3) sezione
+sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
+il 20/09, **[v4.6]**); (3) sezione
 "Memoria dell'atleta": i top-5 ricordi RAG con data; (4) cronologia recente (ultime 10
 coppie); (5) messaggio utente corrente. Budget: input troncato a ~8.000 token.
 
@@ -1917,13 +1927,14 @@ con quei nomi — e cinque sono nate dopo.
 > media dei passi di tutte le discipline: ora conta nel database tutti gli allenamenti dei due
 > periodi, per disciplina, e confronta il passo della sola corsa (`deltaRunningPacePercent`; scan,
 > giro 3, C-2). `getWeeklyPlanContext.sessionsLast7Days` conta gli allenamenti dei sette giorni e non
-> la lunghezza dell'elenco della home (C-4). E `updateAthleteNote` e `closeAthleteNote` non sono più
-> strumenti del modello dal 24/09 (S-100): le note le cambia l'atleta, dalla sua pagina.
+> la lunghezza dell'elenco della home (C-4). E `updateAthleteNote` e `closeAthleteNote` sono stati
+> tolti il 24/09 (S-100): esistevano in `CoachTools`, ma nessun `@Tool` li ha mai offerti al modello.
+> Le note le riscrive e le cancella l'atleta, dalla sua pagina.
 
-> **Perché una nota si può anche riscrivere e chiudere.** Con il solo `saveAthleteNote` la memoria
-> cresceva per accumulo: un fastidio al ginocchio guarito restava scritto accanto a uno nuovo, e il
-> coach continuava a tenerne conto. Riscrivere serve quando la situazione è cambiata ma non finita,
-> chiudere quando ha smesso di essere vera — due verbi diversi perché sono due cose diverse.
+> **[v4.6] (2026-09-24)** Qui c'era «Perché una nota si può anche riscrivere e chiudere»: il coach
+> che riscrive una nota quando la situazione cambia e la chiude quando smette di essere vera. Non è
+> mai successo, per la ragione sopra; il problema che voleva risolvere - la memoria che cresce per
+> accumulo - resta aperto con S-100 nel registro dello scan.
 
 I tool ritornano record serializzati in JSON compatto con unità esplicite nei nomi
 (`distanceKm`, `avgPaceSecPerKm`): il modello non deve indovinare le unità.
@@ -2127,7 +2138,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, tema, foto, cambio password | USER |
 | `/memory` | ai/memory | Ricordi del coach, cancellazione singola | USER |
-| `/privacy` | user/privacy | Export ZIP, cancellazione account | USER |
+| `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*) | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**
@@ -2363,7 +2374,8 @@ pubblicazione per client esterni si adotterà il prefisso `/api/v1`.
   ProblemDetail) e `userId` se autenticato. Propagato ai task asincroni tramite
   decorator dell'executor.
 - Mai password, token, contenuto dei messaggi chat o dati biometrici puntuali.
-- Logger dedicato `SECURITY` per l'audit, retention 12 mesi.
+- Logger dedicato `SECURITY` per l'audit, retention 12 mesi. *[v4.6] (2026-09-24) La retention di 12 mesi
+  è un obiettivo: il logger scrive sullo stdout come gli altri (§7.12).*
 
 ## 12.3 Health e alerting minimo
 

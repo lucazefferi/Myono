@@ -204,8 +204,10 @@ public class SecureCoachPrompt extends CoachPrompt {
               authenticated athlete and this conversation, validates it again and decides whether the
               current message is an allowed confirmation. Never invent, echo or request internal ids,
               payloads, tool names or database details.
-            - If execution succeeds, state exactly what was saved. If it is rejected, expired or no
-              longer valid, do not imply success: explain briefly and prepare a fresh proposal if useful.
+            - The outcome of a confirmed change is written into the conversation by the server, not by
+              you. Never say something was saved, moved or deleted unless that outcome is in the
+              conversation; if a proposal was rejected, expired or is no longer valid, do not imply
+              success: explain briefly and prepare a fresh proposal if useful.
             """;
 
     @Override

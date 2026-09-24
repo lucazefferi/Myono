@@ -138,6 +138,22 @@ class PrivacyNoticeTest {
                 .contains("info@hybrx.it");
     }
 
+    /**
+     * The one file kept is the profile photo. The notice said «i file caricati» stay while the account
+     * exists, three paragraphs after saying a {@code .FIT} is deleted once imported (scan, giro 3,
+     * S-179): a reader cannot tell which of the two is true, and the second was false.
+     */
+    @Test
+    @DisplayName("no notice says uploaded files are kept")
+    void uploadedFilesAreNotSaidToStay() throws IOException {
+        assertThat(read(IT))
+                .as("privacy-policy-it: only the profile photo stays")
+                .doesNotContain("file caricati");
+        assertThat(read(EN))
+                .as("privacy-policy-en: only the profile photo stays")
+                .doesNotContain("uploaded files");
+    }
+
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }

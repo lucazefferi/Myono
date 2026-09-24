@@ -1763,10 +1763,9 @@
     // on its own.
     //
     // "background" is no longer in it. Its three buttons left the document with d89b28d - the
-    // artwork is off for everybody until there is a new image - so the branch could not fire, and
-    // neither could the function that marked the step in force. The setting itself is alive:
-    // column, enum, endpoint and the data-background attribute on <html> all survive, so putting
-    // the buttons back is markup plus one entry here.
+    // artwork is off for everybody until there is a new image - and the setting went with them:
+    // V79 dropped the column, and the endpoint reads only accent and theme. Putting it back is a
+    // column, an enum, the endpoint and the markup, not just an entry here.
     var ATTRIBUTE = { theme: 'data-theme', accent: 'data-accent' };
     var field = button.name;
     if (!ATTRIBUTE[field]) {
@@ -3985,17 +3984,24 @@
   I tre nomi sono ripetuti qui e in EventKind.hasDiscipline(). Non c'e' modo di non ripeterli senza
   mandare la regola a schermo da un'altra parte; quello che si puo' fare, ed e' fatto, e' che la
   copia sbagliata non combini danni: questa nasconde un campo, quella decide cosa si salva.
+
+  L'ORA E LA DURATA seguono la stessa regola con i tipi di EventKind.canHaveAResult() - gara e test:
+  per anni il commento del modulo lo ha promesso e nessuno le nascondeva (scan, giro 3, S-179).
+  AnEventWithoutAResultHasNoTimeTest tiene i due elenchi uguali all'enum.
 */
 (function () {
   'use strict';
 
   var CON_DISCIPLINA = ['RACE', 'TEST', 'RETURN'];
+  var CON_ORARIO = ['RACE', 'TEST'];
 
   function aggiorna(modulo) {
     var tipo = modulo.querySelector('[data-event-kind]');
+    if (!tipo) return;
     var campo = modulo.querySelector('[data-event-sport]');
-    if (!tipo || !campo) return;
-    campo.hidden = CON_DISCIPLINA.indexOf(tipo.value) < 0;
+    if (campo) campo.hidden = CON_DISCIPLINA.indexOf(tipo.value) < 0;
+    var orario = modulo.querySelector('[data-event-timing]');
+    if (orario) orario.hidden = CON_ORARIO.indexOf(tipo.value) < 0;
   }
 
   function prepara() {

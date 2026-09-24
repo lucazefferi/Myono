@@ -284,8 +284,8 @@ public class ChatService {
 
         // A one-word decision over a server-bound proposal is not another AI question. Resolve it
         // before topic, budget and provider checks: "sì" must apply the exact summary already shown,
-        // even when the provider is unavailable, and must never depend on the model choosing the
-        // confirmation tool instead of proposing the same change again.
+        // even when the provider is unavailable, and must never depend on the model reading it as a
+        // yes instead of proposing the same change again.
         if (photos.isEmpty()) {
             Optional<CoachActionTurns.ResolvedAction> action =
                     actionTurns.resolve(userId, conversationId, cleaned);

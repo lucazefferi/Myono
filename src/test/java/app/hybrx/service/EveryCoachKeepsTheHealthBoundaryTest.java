@@ -51,16 +51,19 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                 .contains("You are Hybrx").doesNotContain("You are \"Coach\"");
     }
 
+    /**
+     * <b>Per chiamata, non per file</b> (scan, giro 3, S-184): guardava se nel file c'era il confine
+     * in un punto qualunque, e una seconda chiamata senza, nello stesso file, passava verde - la
+     * falla che S-128 aveva chiuso per la prova sotto e non per questa.
+     */
     @Test
-    @DisplayName("ogni altra superficie che chiama il modello aggiunge il confine, o dice perché no")
+    @DisplayName("ogni altra chiamata al modello aggiunge il confine, o dice perché no")
     void everyOtherSurfaceCarriesIt() throws IOException {
         List<String> missing;
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             missing = files.filter(path -> path.toString().endsWith(".java"))
-                    .filter(path -> read(path).contains(".system("))
                     .filter(path -> !EXEMPT.containsKey(path.getFileName().toString()))
-                    .filter(path -> !read(path).contains("SecureCoachPrompt.HEALTH_BOUNDARY"))
-                    .map(path -> path.getFileName().toString())
+                    .flatMap(path -> callsWithout(path, BOUNDARY).stream())
                     .toList();
         }
         assertThat(missing)
@@ -68,6 +71,34 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                         + " EXEMPT che dica perche' quello che scrive non e' un consiglio")
                 .isEmpty();
     }
+
+    /**
+     * Un'esenzione vale per il nome di un file, e copre la chiamata che c'era quando è stata scritta:
+     * una seconda chiamata al modello in {@code ChatService} o in {@code GoalTextReader} non la
+     * guardava nessuno (S-184). Ogni file esente ne ha una sola; chi ne aggiunge un'altra decide per
+     * quella, qui.
+     */
+    @Test
+    @DisplayName("un'esenzione copre una chiamata sola")
+    void anExemptionCoversOneCall() {
+        List<String> exempt = Stream.of(EXEMPT, UNCHECKED, CHECKED_OUTSIDE_THE_CALL)
+                .flatMap(map -> map.keySet().stream()).distinct().toList();
+        for (String name : exempt) {
+            Path file;
+            try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+                file = files.filter(path -> path.getFileName().toString().equals(name)).findFirst()
+                        .orElseThrow(() -> new AssertionError(name + ": esente, ma il file non c'e' piu'"));
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+            assertThat(read(file).split("\\.system\\(", -1).length - 1)
+                    .as(name + ": un'esenzione copre una chiamata al modello, e qui ce n'e' piu' d'una")
+                    .isEqualTo(1);
+        }
+    }
+
+    private static final java.util.regex.Pattern BOUNDARY =
+            java.util.regex.Pattern.compile("SecureCoachPrompt\\.HEALTH_BOUNDARY");
 
     /**
      * Chi chiama il modello e non controlla la risposta con {@link CoachTopicPolicy}, e perché può.
@@ -112,7 +143,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             unchecked = files.filter(path -> path.toString().endsWith(".java"))
                     .filter(path -> !UNCHECKED.containsKey(path.getFileName().toString()))
                     .filter(path -> !CHECKED_OUTSIDE_THE_CALL.containsKey(path.getFileName().toString()))
-                    .flatMap(path -> uncheckedCallsIn(path).stream())
+                    .flatMap(path -> callsWithout(path, CHECKS).stream())
                     .toList();
         }
         assertThat(unchecked)
@@ -129,8 +160,8 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "^    (?:(?:public|private|protected|static|final|synchronized)\\s+)*"
             + "[\\w<>\\[\\], .?]+\\s+\\w+\\([^;]*$");
 
-    /** "File.java:line" for every call to the model whose method does not check the answer. */
-    private static List<String> uncheckedCallsIn(Path file) {
+    /** "File.java:line" for every call to the model whose method does not contain {@code needed}. */
+    private static List<String> callsWithout(Path file, java.util.regex.Pattern needed) {
         List<String> lines = List.of(read(file).split("\n", -1));
         List<Integer> starts = new java.util.ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
@@ -149,7 +180,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             int call = i;
             int from = starts.stream().filter(start -> start <= call).reduce((a, b) -> b).orElse(0);
             int to = starts.stream().filter(start -> start > call).findFirst().orElse(lines.size());
-            if (!CHECKS.matcher(String.join("\n", lines.subList(from, to))).find()) {
+            if (!needed.matcher(String.join("\n", lines.subList(from, to))).find()) {
                 unchecked.add(file.getFileName() + ":" + (i + 1));
             }
         }

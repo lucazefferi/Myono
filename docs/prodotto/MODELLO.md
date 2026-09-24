@@ -206,12 +206,16 @@ Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il mo
 server mostra il riassunto esatto e chiede conferma, e solo al turno dopo, con un sì, si scrive. Il
 sì lo legge il server, prima del modello: il modello non ha nessuno strumento per applicare una
 proposta, perché uno strumento così poteva riuscire solo nel caso sbagliato - proposta e conferma
-nello stesso turno, un «sì» a una domanda fatta a parole (scan S-099). Il modello non può dire che
-una cosa è salvata quando non lo è, e non può cambiare, chiudere o cancellare una nota esistente: può
+nello stesso turno, un «sì» a una domanda fatta a parole (scan S-099). L'esito lo scrive il server
+nella conversazione, e il prompt dice al modello di non dare per salvato niente che quell'esito non
+dica (fino al 24/09 gli diceva «se l'esecuzione riesce», un'esecuzione che non fa più; scan S-179). Il
+modello non può dire che una cosa è salvata quando non lo è, e non può cambiare, chiudere o
+cancellare una nota esistente: può
 solo aggiungerne una da parole che l'atleta ha appena scritto. Quando l'atleta dice che un problema è
 risolto, il coach apre la pagina delle note, dove l'atleta la modifica o la cancella (scan S-100: lo
 strumento che le cancellava ne cancellava tre per una; e «chiudere» una nota, oggi, dalla pagina non
-si può: si riapre soltanto una nota chiusa prima).
+si può. Il bottone «È tornato» riapre una nota chiusa, ma nessuna versione dell'app ne ha mai chiusa
+una: è con la decisione di S-100).
 
 ## 8. Quanto costa, e chi lo ferma
 

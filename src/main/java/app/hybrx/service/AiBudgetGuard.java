@@ -314,17 +314,17 @@ public class AiBudgetGuard {
     }
 
     /**
-     * The daily cap alone, without spending a token of the per-minute limit.
+     * The daily cap alone, without spending a token of the per-minute limit: the athlete's own
+     * allowance, then the platform ceiling.
      *
-     * <p>For calls the athlete did not initiate one at a time: a nightly insight, a compaction at
-     * 03:30, the notes read out of what the athlete wrote elsewhere. A per-minute limit is a
-     * defence against someone hammering an endpoint, and a batch job walking a list of athletes is
-     * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
-     * cap still applies, which is the limit that actually bounds the bill.
+     * <p>Two doors reach it. {@link #checkAllowance} puts the per-minute limit in front, for a
+     * request the athlete is making now; {@link #reserve} checks and records in one step, for a
+     * caller that makes exactly one model call. The work the application does on its own schedule -
+     * the nightly insight, the compaction at 03:30 - does not come here: it has its own lane and
+     * ceiling in {@link #reserveService}, so a night of batch work cannot spend the athlete's day.
      *
      * <p>Private, and it stays private: a way to consult the cap without recording the call is the
-     * exact hole this class exists to close. Batch callers use {@link #reserve}, which checks and
-     * records in one step; interactive ones use {@link #checkAllowance}. There used to be a public
+     * exact hole this class exists to close. There used to be a public
      * {@code dailyAllowance} door onto this method, for the dashboard boxes — they went to
      * {@link #adviceAllowance} instead and nothing ever called it.
      */
@@ -569,10 +569,11 @@ public class AiBudgetGuard {
      * Checks the daily cap and, when there is room, records the call in one step.
      *
      * <p>For the callers that make exactly one model call and have nothing to do between deciding
-     * and doing. Two of them used to make that call without touching this class at all — the
-     * nightly insight and the nightly compaction — so an athlete's real daily total could exceed
-     * the cap that was supposed to bound it, silently, because nothing was counting. (Embeddings
-     * were the third; they are recorded with {@link #UNCAPPED_PREFIX} and never pass through here.)
+     * and doing. The nightly insight and the nightly compaction once made their call without
+     * touching this class at all, so an athlete's real daily total could exceed the cap that was
+     * supposed to bound it, silently, because nothing was counting; they are counted now, on their
+     * own lane ({@link #reserveService}). Embeddings are recorded with {@link #UNCAPPED_PREFIX} and
+     * never pass through here.
      *
      * @return the reason to refuse, or null when the call may proceed and has been recorded
      */

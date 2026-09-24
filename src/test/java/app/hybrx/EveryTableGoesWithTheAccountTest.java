@@ -37,10 +37,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p>È una scansione del testo, cioè lo strumento giusto: quali vincoli le migrazioni dichiarano è
  * un fatto sul sorgente. Che la cancellazione funzioni <i>davvero</i> lo dice solo un database
- * vero, e quella prova esiste dove c'è Docker; questa impedisce che la prossima tabella nasca senza
- * la sua via d'uscita.
+ * vero, e quella prova ancora non c'è (scan, giro 3, S-177: qui diceva che esisteva); questa
+ * impedisce che la prossima tabella nasca senza la sua via d'uscita.
  */
-class EveryTableGoesWithTheAccountTest {
+public class EveryTableGoesWithTheAccountTest {
 
     private static final Path MIGRATIONS = Path.of("src/main/resources/db/migration");
 
@@ -106,6 +106,27 @@ class EveryTableGoesWithTheAccountTest {
     }
 
     // ---------------------------------------------------------------------------------------
+
+    /**
+     * Le tabelle vive con una chiave diretta verso {@code users}, in qualunque forma sia scritta.
+     *
+     * <p>Serve anche ad {@code AccountResetTest}, che aveva un lettore suo delle stesse migrazioni e
+     * non vedeva la chiave aggiunta come vincolo (scan, giro 3, S-189): due lettori dello stesso
+     * schema sono due modi di sbagliarlo, e se ne corregge uno solo.
+     */
+    public static List<String> directlyUnderUsers() {
+        try {
+            Set<String> live = liveTables();
+            return foreignKeys().entrySet().stream()
+                    .filter(entry -> live.contains(entry.getKey()))
+                    .filter(entry -> entry.getValue().stream().anyMatch(l -> l.references().equals("users")))
+                    .map(Map.Entry::getKey)
+                    .sorted()
+                    .toList();
+        } catch (IOException e) {
+            throw new IllegalStateException("Le migrazioni non si leggono: " + MIGRATIONS, e);
+        }
+    }
 
     private record Link(String references, boolean cascades) { }
 

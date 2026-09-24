@@ -82,3 +82,9 @@ queued behind a request blocks everyone after it (scan S-041, `EveryNewMigration
 And every connection carries **`statement_timeout = 30s`** (scan S-135): a migration that can run
 longer - an index on a big table, a backfill - sets `SET LOCAL statement_timeout = '10min';` for
 itself, or it fails, and a failed migration is an application that does not boot.
+
+**Un valore nuovo di un enum salvato come testo va nel `CHECK` della sua colonna, nella stessa
+migrazione.** Altrimenti è un 500 al commit sul primo atleta che lo sceglie, e la suite non lo vede:
+costruisce i servizi con i mock. `EveryStoredEnumFitsItsCheckIT` li confronta sul catalogo vero; un
+valore che non si salva mai apposta (`SkipReason.MOVED`) sta nel suo elenco, con il punto del codice
+che lo impedisce (scan, giro 3, S-191).

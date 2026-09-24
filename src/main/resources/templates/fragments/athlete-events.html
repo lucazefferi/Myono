@@ -162,9 +162,9 @@
 
             <!--/*
               L'ORA E LA DURATA, e solo dove il tipo ne ha una: una gara e un test finiscono con un
-              numero, un intervento no. Stesso "solo" della disciplina, stesso data-attributo per
-              lo script che le nasconde, stesso comportamento senza script - restano visibili e il
-              server le ignora su un tipo che non le prevede.
+              numero, un intervento no. Stesso "solo" della disciplina: lo script le nasconde
+              (data-event-timing), e senza script restano visibili e il server non le salva su un
+              tipo che non le prevede (AthleteEvent.planTiming).
 
               SERVONO A SAPERE QUANDO E' FINITA, non quando comincia: e' l'unico modo di chiedere
               "com'e' andata" dopo l'arrivo e non mentre si corre. Facoltative tutte e due, perche'

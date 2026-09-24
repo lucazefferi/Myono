@@ -254,8 +254,15 @@ public class PlannedSession {
      * <p>Il motivo cambia cosa se ne puo' fare: una gamba dolorante non si recupera, un imprevisto
      * forse si'. Senza, l'unica cosa possibile con un buco e' sottrarlo dal bersaglio e chiederne il
      * recupero - ed e' il difetto riferito.
+     *
+     * <p>Non {@link SkipReason#MOVED}: una seduta spostata non e' saltata, si sposta con
+     * {@link #moveTo}. Il {@code CHECK} della colonna non lo ammette, quindi salvarlo era un 500 al
+     * commit, lontano da chi l'aveva chiamato; si ferma qui (scan, giro 3, S-191).
      */
     public void skip(app.hybrx.model.SkipReason why) {
+        if (why == SkipReason.MOVED) {
+            throw new IllegalArgumentException("MOVED is not a skip: the session moves, with moveTo");
+        }
         this.status = PlannedStatus.SKIPPED;
         this.doneActivityId = null;
         this.skipReason = why;

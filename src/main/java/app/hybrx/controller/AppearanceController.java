@@ -9,10 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * The appearance selector in the top bar: which accent, light or dark, and how strong the background
- * artwork is.
+ * The appearance selector in the top bar: which accent, and light or dark.
  *
- * <p>Three values, each validated against a closed enum before anything is stored, and each written
+ * <p>Two values, each validated against a closed enum before anything is stored, and each written
  * into an attribute on the {@code <html>} element. That is the reason for the enums rather than free
  * strings: an unrecognised value falls back to the default and can never reach the page.
  *

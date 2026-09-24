@@ -93,10 +93,17 @@ public class AthleteEvent {
         this.createdAt = Instant.now();
     }
 
-    /** L'ora e la durata, che si aggiungono e si correggono senza toccare il resto. */
+    /**
+     * L'ora e la durata, che si aggiungono e si correggono senza toccare il resto.
+     *
+     * <p>Solo su un tipo che finisce con un risultato ({@link EventKind#canHaveAResult()}): su un
+     * intervento o un rientro non si tengono, come la disciplina sui tipi che non la prevedono. Va
+     * chiamato dopo {@link #correct}, che può aver cambiato il tipo.
+     */
     public void planTiming(java.time.LocalTime start, Short minutes) {
-        this.startsAt = start;
-        this.expectedMinutes = minutes;
+        boolean timed = kind.canHaveAResult();
+        this.startsAt = timed ? start : null;
+        this.expectedMinutes = timed ? minutes : null;
     }
 
     /**
