@@ -41,6 +41,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
 - 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
 - 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
+- 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18792,3 +18793,24 @@ allenamento (S-196): con i volumi di oggi sono secondi, e prima di riscriverla i
 con una IT. L'informativa sui tempi di conservazione di conversazioni, note e registro delle chiamate
 (S-198) è testo legale: la decide Luca, insieme a S-130. La potatura del giro 4 (S-200) è il lotto 22,
 separato da questo come vuole lo scan.
+
+## 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
+
+Il codice morto lasciato dai lotti del giro 3 (S-200), tolto in un lotto suo e compilato da pulito.
+Quasi tutto era il resto di una correzione: il lotto 20 ha messo i limiti delle discipline nel modulo e
+le annotazioni `@Min`/`@Max` sono rimaste, con i loro `@Valid` e tre chiavi di messaggio - una seconda
+copia degli stessi numeri che nessun gestore eseguiva, libera di allontanarsi dalla prima; il lotto 19
+ha tolto l'unico lettore di `PlannedSession.getUserId`; il lotto 13 quello della variabile `activity`
+in `ActivityService.delete`.
+
+**Due garanzie vere stavano appoggiate a quello che si toglieva**, ed è la trappola che la regola delle
+prove descrive: una prova che tiene in vita codice morto sopravvive a ogni pulizia. «Le sedute del
+programma sono dell'atleta» leggeva il getter morto: ora legge il campo. «Una bozza vuota si può
+cancellare» cercava la classe `plan-delete-unborn`, che non aveva regole né lettori: ora cerca
+l'azione del modulo, ed è stata vista fallire togliendo il modulo. Tolto il sostegno, la garanzia è
+rimasta.
+
+*Non fatto, e perché*: i parametri sempre uguali di `DisciplineChoice.within` e `DietPlanJson.atLeast`
+restano, come quelli del giro 3 (J11): un nome e un numero accanto si leggono meglio di una costante
+dentro il metodo. Le circa cinquanta classi semantiche senza regole del giro 3 (`derived-*`,
+`programme-*`) restano: nominano la parte della pagina per chi la legge, e non costano niente.

@@ -3073,7 +3073,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   (l'indice non serve) regge. Una migrazione applicata non si cambia: lo dice DECISIONI (26).
 
 ### S-200 — Codice morto del giro 4
-**MORTO · VERIFICATO (giro 4, 24/09: grafo sul bytecode, le tre ricerche per ogni voce, tolto in una copia e compilato da pulito) · APERTO (lotto 22)**
+**MORTO · VERIFICATO (giro 4, 24/09: grafo sul bytecode, le tre ricerche per ogni voce, tolto in una copia e compilato da pulito) · CORRETTO (lotto 22: tolti i vincoli e le chiavi che nessun gestore eseguiva, la variabile e il parametro senza lettori, il getter tenuto da una prova (la garanzia spostata sul campo), cinque classi senza regole (la garanzia della bozza vuota spostata sull'azione del modulo, vista fallire), sedici import e quattro membri morti delle prove; corretti il javadoc di ImportJobView e il nome della prova in CoachTopicPolicy; gli script delle icone nominati in OPERAZIONI. Compilato da pulito, suite intera)**
 
 - **N1**: i vincoli di `DisciplineChoice` (`@DecimalMin/@DecimalMax/@Min/@Max`), i due `@Valid` sulla
   lista delle discipline e le tre chiavi `validation.*.range`: il lotto 20 ha messo i limiti nel modulo

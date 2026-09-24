@@ -5,7 +5,6 @@ import java.util.List;
 
 import app.hybrx.model.SportType;
 
-import jakarta.validation.Valid;
 
 /**
  * What the athlete trains and how many times a week, as the "ask for a week" form carries it.
@@ -26,7 +25,6 @@ import jakarta.validation.Valid;
  */
 public class TrainingLoadForm {
 
-    @Valid
     private List<DisciplineChoice> disciplines = new ArrayList<>();
 
     /**

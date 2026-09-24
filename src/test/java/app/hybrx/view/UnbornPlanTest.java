@@ -112,10 +112,12 @@ class UnbornPlanTest {
         assertThat(markup)
                 .as("la fila delle azioni di una scheda pronta non viene disegnata")
                 .doesNotContain("plan-actions");
+        // Il modulo per cancellarla si riconosce dalla sua azione: la classe che lo segnava non
+        // aveva regole ne' lettori, ed e' uscita con la potatura del giro 4 (S-200).
         assertThat(markup)
                 .as("restano istruzioni e una via per cancellare una bozza vuota")
                 .contains("plan-unborn")
-                .contains("plan-delete-unborn");
+                .containsPattern("action=\"/plans/[0-9a-f-]+/delete\"");
     }
 
     @Test

@@ -109,7 +109,10 @@ class TheProgrammeLandsOnTheCalendarTest {
         List<PlannedSession> sessions = written();
         assertThat(sessions).hasSize(count);
         assertThat(sessions).allSatisfy(one -> {
-            assertThat(one.getUserId()).isEqualTo(ATHLETE);
+            // Il campo e non un getter: l'applicazione non lo legge mai dall'entita' (le query
+            // filtrano per atleta), e un getter tenuto vivo solo da questa riga era codice morto.
+            assertThat(org.springframework.test.util.ReflectionTestUtils.getField(one, "userId"))
+                    .isEqualTo(ATHLETE);
             assertThat(one.getSport()).isNotNull();
             assertThat(one.getPlannedOn()).isNotNull().isAfterOrEqualTo(TODAY);
         });

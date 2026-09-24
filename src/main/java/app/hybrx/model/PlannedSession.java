@@ -303,10 +303,6 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public SportType getSport() {
         return sport;
     }

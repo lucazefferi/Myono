@@ -1,10 +1,6 @@
 package app.hybrx.dto;
 
-
-
 import app.hybrx.service.FitFileValidator;
-
-import java.util.UUID;
 
 /**
  * What happened to one file in an upload batch.
@@ -28,7 +24,7 @@ public record UploadResult(String filename, Outcome outcome, String messageKey) 
         REJECTED
     }
 
-    public static UploadResult queued(String filename, UUID jobId) {
+    public static UploadResult queued(String filename) {
         return new UploadResult(filename, Outcome.QUEUED, null);
     }
 

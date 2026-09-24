@@ -3,7 +3,6 @@ package app.hybrx.dto;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.UserGoalRepository.SelectedGoal;
-import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +40,6 @@ public class GoalsForm {
      * <p>Every sport is present even when none is ticked, because a checkbox that is off still has
      * to render and indexed binding needs the same list out and back. Filtering happens on save.
      */
-    @Valid
     private List<DisciplineChoice> disciplines = new ArrayList<>();
 
     /** The same, with the athlete's disciplines ticked and their weekly targets filled in. */

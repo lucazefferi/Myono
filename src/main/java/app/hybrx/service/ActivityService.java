@@ -205,8 +205,8 @@ public class ActivityService {
      */
     @Transactional
     public void delete(UUID activityId, UUID userId) {
-        Activity activity = requireOwned(activityId, userId);
-        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi la nota qui sotto.
+        requireOwned(activityId, userId);
+        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi la nota qui sopra.
         sources.sessionBehind(userId, activityId).flatMap(id -> sessions.findByIdAndUserId(id, userId))
                 .ifPresent(session -> {
                     sessions.delete(session);

@@ -15,7 +15,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import app.hybrx.dto.NewActivity;
 import app.hybrx.model.Activity;
@@ -39,9 +38,6 @@ class DuplicateWorkoutMergeTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final Instant EIGHT_AM = Instant.parse("2026-08-04T08:00:00Z");
-    /** The run, and the moment it was typed into the box three hours later, on one local day. */
-    private static final Instant RUN_AT_HALF_SIX = Instant.parse("2026-08-04T18:30:00Z");
-    private static final Instant TYPED_AT_HALF_TEN = Instant.parse("2026-08-04T21:29:00Z");
 
     private ActivityRepository activities;
     private ActivitySourceRepository sources;

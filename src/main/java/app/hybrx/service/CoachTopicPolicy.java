@@ -560,7 +560,7 @@ public class CoachTopicPolicy {
      * <p>In this order: an attempt on the rules, a diet (the meals with their food, or the offer to
      * write them), a medicine, and the provider speaking where the coach should be Hybrx. The chat
      * replaces a refused answer with {@link #replyFor}; every other surface treats it as a call that
-     * produced nothing usable and shows {@link #WITHHELD_KEY}. {@code EveryModelAnswerIsCheckedTest}
+     * produced nothing usable and shows {@link #WITHHELD_KEY}. {@code EveryCoachKeepsTheHealthBoundaryTest}
      * refuses a call to the model whose answer goes through neither this nor
      * {@link #screenTranscript}.
      */

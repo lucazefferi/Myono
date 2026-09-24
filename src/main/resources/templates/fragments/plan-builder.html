@@ -176,7 +176,7 @@
 
               Red, and it asks first. No hx-post: deleting leaves this page for the library.
             */-->
-            <form class="plan-delete-form" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
                   method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
                 <button class="btn btn-danger" type="submit"
                         th:text="#{plan.delete}">Delete schedule</button>
@@ -187,7 +187,7 @@
         <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
             Name it and add the first exercise: it can be run once it has one.
         </p>
-        <form class="plan-delete-form plan-delete-unborn" th:if="${plan.isEmpty()}"
+        <form th:if="${plan.isEmpty()}"
               th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
               method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
             <button class="btn btn-danger" type="submit"
@@ -582,9 +582,9 @@
                 </div>
 
                 <span class="plan-set-read">
-                    <span class="plan-set-load" th:if="${set.describe() != null}"
+                    <span th:if="${set.describe() != null}"
                           th:text="${set.describe()}">8 × 10 kg</span>
-                    <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
+                    <span th:if="${set.restSeconds() != null}"
                           th:text="${set.restSeconds()} + 's'">90s</span>
                 </span>
 

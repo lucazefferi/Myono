@@ -1368,6 +1368,8 @@ These are intentionally explicit so they are treated as work rather than surpris
 
 Le icone dell'applicazione — `/img/icon-192.png`, `/img/icon-512.png`, `/img/icon-maskable-512.png`,
 `/img/apple-touch-icon.png` — e le due favicon sono state rifatte con il marchio nuovo il 2026-09-11.
+Si rifanno con gli script in `tools/`: `python tools/build-app-icons.py` scrive le quattro PNG da
+`favicon.svg` senza dipendenze, `node tools/build-favicon.mjs` il `favicon.ico` con Chromium.
 
 **Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
 guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a

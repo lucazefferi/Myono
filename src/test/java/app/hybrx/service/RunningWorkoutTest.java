@@ -18,8 +18,6 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.data.domain.Pageable;
 
 import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.WorkoutStart;

@@ -129,7 +129,7 @@ public class UploadService {
             return UploadResult.duplicate(originalName);
         }
 
-        return UploadResult.queued(originalName, jobId);
+        return UploadResult.queued(originalName);
     }
 
     /** Strips directory separators and control characters from the display-only filename. */

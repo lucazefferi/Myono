@@ -810,7 +810,7 @@
                  Vuoto finche' e' il segnaposto, che lo mostra; vuoto lascia il nome com'e'. Si salva
                  uscendo dal campo, come i numeri qui sotto, e il titolo lo prende alla risposta
                  dopo. */-->
-            <label class="session-exercise-rename" th:if="${exercise.addedDuringSession()}"
+            <label th:if="${exercise.addedDuringSession()}"
                    th:with="unnamed=${exercise.exerciseName() == T(app.hybrx.service.TrainingPlanService).NEW_EXERCISE_NAME}">
                 <span th:text="#{session.exercise.nameLabel}">Nome dell'esercizio</span>
                 <input type="text" name="name" autocomplete="off"

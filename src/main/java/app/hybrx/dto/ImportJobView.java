@@ -1,7 +1,5 @@
 package app.hybrx.dto;
 
-
-
 import app.hybrx.model.ImportJob;
 
 import java.time.Instant;
@@ -13,15 +11,10 @@ import java.util.UUID;
  * <p>A view model rather than the entity, so templates cannot reach internals such as the stored
  * file path or the content hash (spec §4.4).
  *
- * <p>It was also the response shape of {@code GET /api/import-jobs}, which was removed in the
- * August 2026 sweep: nothing had ever called it — the page polls the HTML fragment — and an
- * authenticated route that serves nobody is attack surface and maintenance for free. The shape
- * stays, so putting the endpoint back the day there is a native app is one file.
- *
- * @param status       current state, as a plain string for JSON friendliness
+ * @param status       current state, whose lower case names the badge and its message key
  * @param errorMessage what the job recorded when it failed: a message key (see {@link #errorKey()})
  * @param activityId   the workout created, once the job succeeds
- * @param active       whether the client should keep polling
+ * @param active       still pending or running: the fragment keeps polling while any job is
  */
 public record ImportJobView(
         String filename,
