@@ -17,6 +17,10 @@
   migrazioni. Se domani si aggiunge una tabella o un fornitore, questo file va aggiornato con lo
   stesso commit: un'informativa che descrive un'altra applicazione e' peggio di nessuna informativa.
 
+  NIENTE DETTAGLI DI SICUREZZA. Cosa si raccoglie, perche', chi lo vede, per quanto, quali cookie
+  e a cosa servono: si'. Come e' fatta la protezione - dove sta un token, quale algoritmo, quali
+  soglie - no: *«nella policy non dare info troppo dettagliate, potrebbe aiutare un hacker»* (Luca,
+  24/09). Il posto di quei dettagli e' docs/, non una pagina pubblica.
   I SEGNAPOSTO SONO VISIBILI APPOSTA. Titolare, sede e indirizzo di contatto non li puo' inventare
   chi scrive il codice, e un indirizzo sbagliato in un documento legale e' un danno piu' grande di
   una casella evidenziata. Vanno riempiti prima di aprire le registrazioni al pubblico.
@@ -364,8 +368,8 @@
                     l'applicazione e sparisce quando chiudi il browser.</li>
                 <li><strong>Il cookie "mantieni l'accesso"</strong>, se scegli di restare collegato: dura
                     trenta giorni e si invalida quando esci.</li>
-                <li><strong>Il cookie anti-CSRF</strong>, che impedisce a un altro sito di inviare moduli
-                    a nome tuo.</li>
+                <li><strong>Il cookie della lingua</strong>, che ricorda se usi Hybrx in italiano o in
+                    inglese. Contiene solo la lingua e dura un anno.</li>
                 <li><strong>Il cookie dell'aspetto</strong>, che ricorda il tema e il colore che hai
                     scelto perché le pagine prima dell'accesso li mantengano. Contiene due sole
                     parole — per esempio <span class="lp-legal__nowrap">dark.tiffany</span> — e

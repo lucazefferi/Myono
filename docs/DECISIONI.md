@@ -53,6 +53,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
 - 2026-09-24 (37) — Lotto 32: le colonne che nessuno legge si tolgono in due tempi, e la telemetria resta
 - 2026-09-24 (38) — La chat diceva «nessuna corsa programmata» con due corse in agenda: il contatore ora nomina i giorni
+- 2026-09-24 (39) — L'informativa elencava un cookie che non c'è e ne taceva uno che c'è; e niente dettagli di sicurezza
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -19172,8 +19173,9 @@ tolte il codice di prima non avvia nemmeno il contesto, e tutte le 107 IT vanno 
 
 *Non fatto, e perché*: le quattro colonne della telemetria (velocità, potenza, cadenza, distanza per
 campione) **restano, per decisione di Luca**: *«non si devono togliere perché a tendere magari
-riusciamo ad importare quelle statistiche, e se abbiamo file fit si tengono»*. Un `.FIT` le porta e
-l'importazione le scrive, e l'API dei grafici le sa già servire: non sono dati morti, sono dati che
+riusciamo ad importare quelle statistiche, e se abbiamo file fit si tengono»* - i valori, non i file:
+*«file fit non si tengono»*, e la decisione del 23/09 di buttarli dopo l'importazione resta. Un `.FIT`
+le porta e l'importazione le scrive, e l'API dei grafici le sa già servire: non sono dati morti, sono dati che
 nessuna pagina disegna ancora. Toglierle avrebbe voluto dire perderle per sempre, perché i file non si
 conservano, e un `DROP` su una hypertable compressa di un TimescaleDB vecchio (S-010) che qui non si può
 provare. Restano anche le colonne che vanno con altre voci (S-021, S-100, i piani alimentari).
@@ -19202,3 +19204,22 @@ fallire. I riquadri della home non cambiano: avevano già l'elenco delle sedute 
 *Non fatto, e perché*: un modello più grande per la chat. Costa di più a ogni messaggio, e la regola
 del progetto è dare al modello la risposta già fatta invece di sperare che la trovi. Se il difetto si
 ripete con il contatore corretto, è la prossima cosa da pesare.
+
+## 2026-09-24 (39) — L'informativa elencava un cookie che non c'è e ne taceva uno che c'è; e niente dettagli di sicurezza
+
+**Cosa era sbagliato.** Il §9 dell'informativa elencava un «cookie anti-CSRF» che l'applicazione non
+scrive - la protezione contro i moduli mandati da un altro sito c'è, e non usa un cookie suo - e
+non elencava il cookie della lingua, che si scrive a ogni accesso e dura un anno. Trovato
+rispondendo a Luca sul cookie di sessione (che è HttpOnly, Secure e SameSite=Lax: visto nella
+risposta vera dell'applicazione).
+
+**Deciso da Luca**: la protezione resta com'è (*«lascialo in sessione»*), e l'informativa non
+scende nei dettagli di come è fatta la sicurezza: *«nella policy non dare info troppo dettagliate,
+potrebbe aiutare un hacker»*. Quindi al posto della voce falsa c'è quella della lingua - cosa
+contiene, a cosa serve, quanto dura - e nessuna frase su dove sta il token. La regola è scritta in
+testa all'informativa, dove la legge chi la cambia. `ThePolicyListsTheCookiesWeWriteTest`, vista
+fallire sul testo di prima.
+
+**E i file `.FIT` non si tengono** (*«file fit non si tengono»*): la frase di Luca sulla telemetria
+riguardava i valori nelle colonne, e la decisione del 23/09 di buttare i file resta. Scritto in (37)
+e in S-164.

@@ -2706,8 +2706,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   passi e sonno.
 - **Cosa resta, e perché**: le quattro colonne di `telemetry_samples` - velocità, potenza, cadenza e
   distanza per campione. **Non si tolgono, deciso da Luca il 24/09**: *«a tendere magari riusciamo
-  ad importare quelle statistiche, e se abbiamo file fit si tengono»*. Un `.FIT` le porta e
-  l'importazione le scrive; la telemetria le sa già servire (`TelemetryMetric`, l'API dei grafici),
+  ad importare quelle statistiche, e se abbiamo file fit si tengono»*: si tengono i valori che un
+  `.FIT` porta, e i file no (*«file fit non si tengono»*, la decisione del 23/09 resta).
+  L'importazione le scrive; la telemetria le sa già servire (`TelemetryMetric`, l'API dei grafici),
   e manca solo chi le disegna. Il `DROP` avrebbe avuto anche un rischio suo: una hypertable
   compressa su un TimescaleDB vecchio (S-010), che qui non si può provare. Restano anche le colonne
   che vanno con altre voci: `merged_external_id` e `provider_events.last_error` (S-021),
