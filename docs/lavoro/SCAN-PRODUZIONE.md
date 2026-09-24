@@ -1876,7 +1876,7 @@ raggruppano.
 - **Sforzo**: banale.
 
 ### S-109 — I tetti di esercizi e serie per scheda non valgono per i bottoni «+» del costruttore
-**BASSO · VERIFICATO (giro 2: letti i due metodi e l'entità) · CORRETTO (i tetti della seduta, 30 esercizi e 20 serie, sui due + del costruttore, e una scheda piena lo dice, anche senza script dopo il redirect; APlanHoldsWhatASessionCanTest, AFullScheduleSaysSoTest e TheBuilderSaysWhyAfterARedirectTest, viste fallire)**
+**MEDIO · VERIFICATO (giro 2: letti i due metodi e l'entità) · RIAPERTA (giro 3, 24/09: il + arrivava a 30 e 20 ma il salvataggio completo teneva le prime 12 righe e cancellava le altre in silenzio, ProvaSchedaOltreDodici) · CORRETTO (i tetti della seduta, 30 esercizi e 20 serie, sui due + del costruttore e sul salvataggio completo; i 12 e 12 restano per le schede scritte in un colpo - modello, creazione guidata, foto. APlanHoldsWhatASessionCanTest.theFullSaveKeepsWhatThePlusMade vista fallire, AFullScheduleSaysSoTest e TheBuilderSaysWhyAfterARedirectTest)**
 
 - **Dove**: `TrainingPlanService.java:316` (`addExercise`) e `:423` (`addSet`) non guardano
   `MAX_EXERCISES_PER_PLAN` e `MAX_SETS_PER_EXERCISE` (12 e 12, `:61-62`), che valgono per le strade del
@@ -2537,6 +2537,19 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione**: il blocco nel messaggio dei dati dell'atleta, dove `UnnamedMedicines` lo legge.
   `ChatPromptShapeTest` chiedeva il contrario, ed è stata corretta.
 - **Sforzo**: mezz'ora.
+
+### S-152 — La registrazione conta l'indirizzo esatto e non ha un tetto complessivo, e le sue chiavi svuotano i limiti degli atleti
+**MEDIO (ALTO se l'edge di Railway accetta IPv6) · VERIFICATO (giro 3, 24/09: codice e `RateLimiter` vero - 150.000 chiavi di registrazione ridavano la chat da 300 a chi l'aveva finita; 460 byte per iscrizione misurati su PostgreSQL) + PLAUSIBILE (IPv6 in ingresso) · CORRETTO (la registrazione conta per rete, /64 per IPv6, come l'accesso, e così il webhook Strava; i secchi degli atleti su un ripiano loro, RateLimiter.tryConsumeFor; un tetto di iscrizioni all'ora per la piattaforma, contato nel database prima del BCrypt, APP_RATELIMIT_REGISTRATIONS_PER_HOUR. ARegistrationIsCountedPerNetworkTest, AnAthletesLimitIsNotWashedOutByStrangersTest e SignUpsHaveAnHourlyCeilingTest viste fallire; SignUpsAreCountedByTheHourIT su PostgreSQL)**
+
+- **Dove**: `AuthController.register` (`register:ip:` + indirizzo esatto, prima della validazione),
+  `RateLimiter` (una cache sola per atleti e sconosciuti), nessun tetto complessivo.
+- **Scenario**: da un /64 IPv6 ogni richiesta è un indirizzo nuovo: iscrizioni senza limite (BCrypt
+  e disco), e 150.000 moduli vuoti in due ore cacciano i secchi già spesi degli atleti.
+- **Correzione**: `ClientIpResolver.networkOf` per ogni sconosciuto; `tryConsumeFor` per gli atleti,
+  con una guardia che rifiuta un limite di atleta scritto a mano; il tetto dell'ora in
+  `RegistrationService`.
+- **Non fatto**: la pulizia degli account PENDING mai attivati (GDPR-3, aperta).
+- **Sforzo**: mezza giornata.
 
 ## Codice morto (giro 1)
 

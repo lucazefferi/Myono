@@ -76,7 +76,7 @@ public class AthleteEventController {
         // modello per l'embedding - che qui non sta dentro a nessuna domanda gia' contata. Senza, uno
         // script con la sessione chiamava il fornitore senza limite e faceva crescere la tabella
         // senza tetto (scan S-097). Per atleta, come il check-up.
-        if (!rateLimiter.tryConsume("events:user:" + userId, eventsPerHour, java.time.Duration.ofHours(1))) {
+        if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, java.time.Duration.ofHours(1))) {
             redirect.addFlashAttribute("eventError", "event.error.tooFast");
             return "redirect:/programma#gare";
         }

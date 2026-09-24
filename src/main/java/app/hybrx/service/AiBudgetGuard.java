@@ -305,7 +305,7 @@ public class AiBudgetGuard {
      * @return the reason to refuse, or null when the request may proceed
      */
     public Refusal checkAllowance(UUID userId) {
-        if (!rateLimiter.tryConsume("ai:minute:" + userId, callsPerMinute, Duration.ofMinutes(1))) {
+        if (!rateLimiter.tryConsumeFor(userId, "ai-minute", callsPerMinute, Duration.ofMinutes(1))) {
             securityLog.info("AI rate limit hit userId={}", userId);
             metrics.recordRefusal("too_fast");
             return Refusal.TOO_FAST;
@@ -547,7 +547,7 @@ public class AiBudgetGuard {
      * in the twenty-five it was just taken out of.
      */
     public Refusal photoAllowance(UUID userId) {
-        if (!rateLimiter.tryConsume("ai:minute:" + userId, callsPerMinute, Duration.ofMinutes(1))) {
+        if (!rateLimiter.tryConsumeFor(userId, "ai-minute", callsPerMinute, Duration.ofMinutes(1))) {
             securityLog.info("AI rate limit hit userId={}", userId);
             metrics.recordRefusal("too_fast");
             return Refusal.TOO_FAST;

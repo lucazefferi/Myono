@@ -4,6 +4,7 @@ package app.hybrx.repository;
 
 import app.hybrx.model.UserAccount;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,6 +32,13 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     @Query("SELECT count(u) > 0 FROM UserAccount u WHERE lower(u.email) = lower(:email)")
     boolean existsByEmailIgnoreCase(@Param("email") String email);
+
+    /**
+     * Accounts created after {@code since}, for the platform's ceiling on sign-ups. A scan of the
+     * table, which is small and holds one row per person; the ceiling keeps it that way.
+     */
+    @Query("SELECT count(u) FROM UserAccount u WHERE u.createdAt > :since")
+    long countCreatedSince(@Param("since") Instant since);
 
     /**
      * Opens the AI allowance window - only if none is open at {@code now}.

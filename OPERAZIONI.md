@@ -19,7 +19,9 @@ AI chat and memory, EN/IT localisation, metrics and account controls.
 
 ### 1.1 Account and privacy controls
 
-**Registration always succeeds; signing in does not.** Every new account is created `PENDING` and
+**Registration succeeds; signing in does not.** (Registration is refused only past its limits: three
+an hour from one network - an IPv6 /64 counts as one - and `APP_RATELIMIT_REGISTRATIONS_PER_HOUR`
+across the platform.) Every new account is created `PENDING` and
 cannot sign in until somebody sets `users.account_status` to `ACTIVE`. Today that is a manual step:
 
 ```sql
@@ -533,6 +535,7 @@ and `application.properties` in step.
 | `APP_AI_CHAT_MODEL` | `gpt-4o-mini`: the model every coach talks to. Changing it changes the bill per call (§8) - redo the arithmetic first. |
 | `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
+| `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). |
 | `STRAVA_BASE_URL` | `https://www.strava.com`: only to point the connector at a mock in a test. Never in production. |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 

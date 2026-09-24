@@ -306,6 +306,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
 - 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
 - 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
+- 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -17812,6 +17813,8 @@ riempiono, più quelle che toccano gli stessi file. Ogni correzione ha la prova 
   continuava a mandare quello vecchio e la pagina tornava senza dire perché, con la suite verde.
   `TheBuilderSaysWhyAfterARedirectTest` rende il frammento con gli attributi com'escono dal
   controller.
+  > **[24/09, giro 3, lotto 12]** Solo i «+»: il salvataggio completo teneva i dodici della scheda
+  > scritta in un colpo e cancellava il resto. Vedi (17).
 - **Un modulo con un numero illeggibile è un 400** (S-110), e **un buco nei grafici è un buco**
   (S-132): `wasNull()` parlava della colonna letta prima.
 
@@ -18469,3 +18472,33 @@ quanto costa.
 - `explainSkip` riscrive ancora la nota se la seduta si spiega di nuovo: cambiare motivo è legittimo,
   e il tetto ne limita il costo;
 - il limitatore resta in memoria: un riavvio lo svuota, come ha sempre detto la classe.
+
+## 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
+
+- **La scheda tiene quello che il «+» fa nascere (S-109, riaperta).** Il lotto 1 aveva messo sui due
+  «+» del costruttore il tetto della seduta, 30 esercizi e 20 serie; il salvataggio completo - che
+  parte con «Aggiorna la scheda» e anche a ogni «+» - teneva invece i 12 e 12 delle schede scritte in
+  un colpo, e cancellava il resto in silenzio sotto un «salvato». Ora il salvataggio completo usa lo
+  stesso tetto dei «+». I 12 e 12 restano dove sono nati: le schede che il modello, la creazione
+  guidata o una foto scrivono tutte insieme, che è un limite su quanto si chiede al modello, non su
+  quanto una scheda può contenere.
+- **Gli sconosciuti si contano per rete, e non toccano i limiti degli atleti (S-152).** La
+  registrazione contava l'indirizzo esatto, e un abbonato IPv6 ha un /64 intero: ogni richiesta un
+  secchio nuovo. L'accesso contava già per rete (S-025), ma la funzione viveva nel filtro
+  dell'accesso; ora sta in `ClientIpResolver` e la usano accesso, registrazione e webhook Strava.
+  Poi la radice: i secchi degli atleti e le chiavi degli sconosciuti stavano nella stessa cache, e
+  abbastanza chiavi nuove - anche solo moduli di registrazione vuoti - cacciavano un secchio già
+  speso: la chat da 300 tornava piena. Ora i limiti di un atleta passano da
+  `RateLimiter.tryConsumeFor`, su un ripiano dove gli sconosciuti non possono aggiungere chiavi, e
+  una prova rifiuta un limite di atleta scritto a mano con `":user:"`.
+- **Un tetto di iscrizioni all'ora per tutta la piattaforma**, contato nel database prima del BCrypt:
+  il limite per rete ferma una rete, non un bacino di reti, e ogni iscrizione valida costa un quarto
+  di secondo di CPU e una riga di un account che una persona deve attivare. Cinquanta l'ora
+  (`APP_RATELIMIT_REGISTRATIONS_PER_HOUR`), e si controlla prima di guardare l'email, perché al
+  tetto tutti leggano la stessa risposta.
+
+*Non fatto, e perché*: la variabile del limite per rete si chiama ancora `...-per-ip`, perché una già
+impostata su Railway non smetta di valere; gli account PENDING mai attivati restano (GDPR-3, aperta,
+chiede una decisione su quanto aspettarli); la registrazione consuma il limite prima di validare il
+modulo, come prima: un modulo vuoto non costa niente al database, e contarlo tiene fuori chi prova
+senza sosta.

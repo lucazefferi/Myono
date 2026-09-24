@@ -96,7 +96,7 @@ public class ImportController {
 
         // Per-athlete limit (spec §7.9): the cost of an upload is not the request but the parsing
         // it queues, so the ceiling belongs here rather than on bandwidth.
-        if (!rateLimiter.tryConsume("upload:user:" + user.id(), uploadsPerHour, Duration.ofHours(1))) {
+        if (!rateLimiter.tryConsumeFor(user.id(), "upload", uploadsPerHour, Duration.ofHours(1))) {
             redirectAttributes.addFlashAttribute("errorKey", "import.upload.rate-limited");
             return "redirect:/import";
         }

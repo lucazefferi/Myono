@@ -55,7 +55,7 @@ public class TimeZoneController {
         // there is no reason to hand a megabyte of request body to a set lookup.
         UUID athlete = currentUser.get().id();
         if (zone != null && zone.length() <= 64
-                && limiter.tryConsume("timezone:user:" + athlete, PER_HOUR, Duration.ofHours(1))) {
+                && limiter.tryConsumeFor(athlete, "timezone", PER_HOUR, Duration.ofHours(1))) {
             clock.rememberZone(athlete, zone);
         }
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

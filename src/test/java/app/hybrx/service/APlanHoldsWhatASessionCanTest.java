@@ -3,10 +3,13 @@ package app.hybrx.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.model.TrainingPlan;
 import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.repository.TrainingPlanRepository;
 import app.hybrx.util.IdGenerator;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,5 +67,50 @@ class APlanHoldsWhatASessionCanTest {
         }
 
         assertThat(exercise.getSets()).hasSize(WorkoutSessionService.MAX_SETS_PER_EXERCISE);
+    }
+
+    /**
+     * E il salvataggio completo tiene quello che il «+» ha fatto nascere.
+     *
+     * <p>Giro 3: il «+» arrivava a trenta e venti, ma il salvataggio completo - che parte con
+     * «Aggiorna la scheda» e anche a ogni «+» - teneva le prime dodici righe e cancellava le altre in
+     * silenzio. Il tredicesimo esercizio, appena nominato, spariva sotto un «salvato».
+     */
+    @Test
+    @DisplayName("il salvataggio completo tiene ogni riga che il «+» può far nascere")
+    void theFullSaveKeepsWhatThePlusMade() {
+        for (int i = 0; i < 20; i++) {
+            service.addExercise(ATHLETE, PLAN);
+        }
+        TrainingPlanExercise first = plan.getExercises().get(0);
+        for (int i = 0; i < 15; i++) {
+            service.addSet(ATHLETE, PLAN, first.getId());
+        }
+
+        PlanSaveForm form = new PlanSaveForm();
+        form.setName("Push Day");
+        form.setSnapshot(true);
+        List<PlanSaveForm.ExerciseRow> rows = new ArrayList<>();
+        for (TrainingPlanExercise exercise : plan.getExercises()) {
+            PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();
+            row.setId(exercise.getId());
+            row.setName(rows.size() == 12 ? "Farmer walk" : "Esercizio " + rows.size());
+            List<PlanSaveForm.SetRow> sets = new ArrayList<>();
+            exercise.getSets().forEach(set -> {
+                PlanSaveForm.SetRow one = new PlanSaveForm.SetRow();
+                one.setId(set.getId());
+                one.setReps("8");
+                sets.add(one);
+            });
+            row.setSets(sets);
+            rows.add(row);
+        }
+        form.setExercises(rows);
+
+        service.saveAll(ATHLETE, PLAN, form);
+
+        assertThat(plan.getExercises()).as("gli esercizi dopo il salva").hasSize(20);
+        assertThat(plan.getExercises().get(12).getName()).isEqualTo("Farmer walk");
+        assertThat(plan.getExercises().get(0).getSets()).as("le serie del primo").hasSize(16);
     }
 }

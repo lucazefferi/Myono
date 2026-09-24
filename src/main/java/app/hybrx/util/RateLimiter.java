@@ -1,6 +1,7 @@
 package app.hybrx.util;
 
 import java.time.Duration;
+import java.util.UUID;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -30,6 +31,13 @@ import org.springframework.stereotype.Component;
  * registration or the check-in came back full at the next request (scan S-055). A per-minute limit
  * loses nothing when that happens, an hourly one loses its whole point. So the windows of an hour
  * or more keep their own cache, which the per-minute churn never touches.
+ *
+ * <p><b>And two shelves, split by who.</b> The hourly churn does the same from the other side: the
+ * registration made a key for every address, empty forms included, and from an IPv6 range every
+ * request is a new address. Enough of them evicted the athletes' spent daily and hourly buckets, and
+ * an account got its three hundred chat messages back (scan round 3, GDPR-2). An athlete's buckets
+ * go through {@link #tryConsumeFor}, on a shelf of their own: there are as many athletes as
+ * accounts, and no stranger can add a key there.
  */
 @Component
 public class RateLimiter {
@@ -48,8 +56,23 @@ public class RateLimiter {
         }
     }
 
-    private final Cache<String, Limit> quick;
-    private final Cache<String, Limit> slow;
+    /** A cache per speed, so that per-minute churn never evicts an hourly bucket. */
+    private record Shelf(Cache<String, Limit> quick, Cache<String, Limit> slow) {
+
+        Cache<String, Limit> forWindow(Duration window) {
+            return window.compareTo(SLOW_FROM) >= 0 ? slow : quick;
+        }
+
+        void clear() {
+            quick.invalidateAll();
+            slow.invalidateAll();
+        }
+    }
+
+    /** Keys whose subject is anybody: an address, a network, an email typed in a form. */
+    private final Shelf strangers;
+    /** Keys whose subject is a signed-in athlete, bounded by the number of accounts. */
+    private final Shelf athletes;
 
     public RateLimiter() {
         this(100_000);
@@ -62,8 +85,8 @@ public class RateLimiter {
 
     /** With the caches' clock in the test's hands, to show hours of silence without waiting them. */
     RateLimiter(int mostKeys, Ticker ticker) {
-        quick = cache(mostKeys, ticker);
-        slow = cache(mostKeys, ticker);
+        strangers = new Shelf(cache(mostKeys, ticker), cache(mostKeys, ticker));
+        athletes = new Shelf(cache(mostKeys, ticker), cache(mostKeys, ticker));
     }
 
     private static Cache<String, Limit> cache(int mostKeys, Ticker ticker) {
@@ -78,7 +101,7 @@ public class RateLimiter {
     }
 
     /**
-     * Consumes one token for the given key.
+     * Consumes one token for a key whose subject is not a signed-in athlete.
      *
      * @param key      identifies both the protected resource and the subject, e.g. {@code
      *                 "login:203.0.113.7|a@b.com"}
@@ -87,8 +110,20 @@ public class RateLimiter {
      * @return {@code true} if the request may proceed, {@code false} if the caller is over the limit
      */
     public boolean tryConsume(String key, long capacity, Duration window) {
-        Cache<String, Limit> buckets = window.compareTo(SLOW_FROM) >= 0 ? slow : quick;
-        Limit limit = buckets.get(key, k -> new Limit(Bucket.builder()
+        return consume(strangers, key, capacity, window);
+    }
+
+    /**
+     * Consumes one token of a signed-in athlete's own limit, on the athletes' shelf.
+     *
+     * @param resource what is limited, e.g. {@code "chat"}; the key is the resource and the athlete
+     */
+    public boolean tryConsumeFor(UUID athlete, String resource, long capacity, Duration window) {
+        return consume(athletes, resource + ":user:" + athlete, capacity, window);
+    }
+
+    private static boolean consume(Shelf shelf, String key, long capacity, Duration window) {
+        Limit limit = shelf.forWindow(window).get(key, k -> new Limit(Bucket.builder()
                 .addLimit(Bandwidth.builder().capacity(capacity).refillIntervally(capacity, window).build())
                 .build(), window));
         return limit.bucket().tryConsume(1);
@@ -99,7 +134,7 @@ public class RateLimiter {
      * cases and fail in confusing ways.
      */
     public void reset() {
-        quick.invalidateAll();
-        slow.invalidateAll();
+        strangers.clear();
+        athletes.clear();
     }
 }

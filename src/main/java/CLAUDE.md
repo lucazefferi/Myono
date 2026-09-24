@@ -88,6 +88,11 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
 - **Deny by default.** Only login, registration and static assets are public; a new endpoint is
   authenticated unless someone deliberately opens it. Ownership is inside the query, never a layer
   on top, and never a parameter the browser supplies.
+- **Un limite si conta sul soggetto giusto.** Un atleta con `RateLimiter.tryConsumeFor(id, ...)`,
+  sul ripiano degli atleti; uno sconosciuto con `tryConsume` e la sua **rete**
+  (`ClientIpResolver.networkOf`: un IPv6 è un /64 intero). Una chiave di atleta fra quelle degli
+  sconosciuti si fa cacciare dalla loro piena, e un indirizzo esatto è un secchio nuovo a ogni
+  richiesta (giro 3, S-152; `AnAthletesLimitIsNotWashedOutByStrangersTest`).
 - **Never trust what came in.** Every request parameter is validated server-side — a disabled field,
   a hidden input and a client-side check are all things the sender controls. Identifiers come from
   the session, not from the form.

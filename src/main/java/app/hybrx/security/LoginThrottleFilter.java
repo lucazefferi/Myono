@@ -87,7 +87,7 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         // for two hours, refused attempts included, and a form may carry a 2 MB username. Keyed by
         // the text itself, three hundred such attempts filled the heap and stopped the process
         // without an account (scan S-087). The pseudonym is fixed-length and still one per address.
-        String network = networkOf(ip);
+        String network = ClientIpResolver.networkOf(ip);
         String account = pseudonym(email);
         boolean allowed = rateLimiter.tryConsume("login:ip:" + network, perIp, WINDOW)
                 & rateLimiter.tryConsume("login:ip-email:" + network + "|" + account, perIpAndEmail, WINDOW)
@@ -179,28 +179,6 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     private boolean isLoginSubmission(HttpServletRequest request) {
         return HttpMethod.POST.matches(request.getMethod())
                 && LOGIN_PATH.equals(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
-    }
-
-    /**
-     * The address an attempt is counted against: itself for IPv4, its /64 for IPv6.
-     *
-     * <p>One IPv6 subscriber is usually handed a whole /64, so counting per address would give them
-     * a fresh bucket for every one of eighteen quintillion addresses. Anything that is not a literal
-     * address is counted as it is: no lookup is ever made from here.
-     */
-    static String networkOf(String ip) {
-        // Only hex digits, colons and dots: with nothing else in it, getByName reads a literal and
-        // never asks a name server.
-        if (ip == null || !ip.contains(":") || !ip.matches("[0-9A-Fa-f:.]{2,45}")) {
-            return ip;
-        }
-        try {
-            byte[] address = java.net.InetAddress.getByName(ip).getAddress();
-            return address.length == 16
-                    ? java.util.HexFormat.of().formatHex(address, 0, 8) + "::/64" : ip;
-        } catch (java.net.UnknownHostException notALiteral) {
-            return ip;
-        }
     }
 
     private String normalizedEmail(String raw) {

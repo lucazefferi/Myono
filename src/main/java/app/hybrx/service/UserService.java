@@ -191,6 +191,11 @@ public class UserService {
         return users.existsByEmailIgnoreCase(normalizeEmail(email));
     }
 
+    /** How many accounts were opened after {@code since}, whatever their state. */
+    public long registeredSince(Instant since) {
+        return users.countCreatedSince(since);
+    }
+
     /**
      * Trims and lower-cases the address, so {@code Mario.Rossi@Example.com} and {@code
      * mario.rossi@example.com} can never become two accounts.

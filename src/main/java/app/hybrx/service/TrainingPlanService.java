@@ -56,7 +56,12 @@ public class TrainingPlanService {
     /** Enough context for the coach without sending all fifty possible schedules to the model. */
     private static final int MAX_PLANS_FOR_COACH = 10;
 
-    /** Hard bounds for a model-produced schedule, rechecked when the confirmed draft is stored. */
+    /**
+     * Hard bounds for a schedule written in one go - by the model, by the creation wizard, from a
+     * photograph - rechecked when it is stored. Not the builder's: there a schedule grows a row at a
+     * time, up to what a session holds ({@link WorkoutSessionService#MAX_EXERCISES_PER_SESSION}),
+     * and its full save keeps every row that ceiling lets exist.
+     */
     private static final int MAX_COACH_PLANS_PER_DRAFT = 6;
     private static final int MAX_EXERCISES_PER_PLAN = 12;
     private static final int MAX_SETS_PER_EXERCISE = 12;
@@ -446,9 +451,11 @@ public class TrainingPlanService {
      * plan and the row is skipped, silently and harmlessly. Nothing here can reach outside the plan
      * it was given.
      *
-     * <p>Rows the form does not mention are left alone rather than deleted. Removing a set is what
-     * the × is for, and a save that quietly dropped whatever the browser failed to submit would be
-     * the worst possible reading of a network hiccup.
+     * <p>Rows the form does not mention are left alone rather than deleted - on the field-by-field
+     * save. Removing a set is what the × is for, and a save that quietly dropped whatever the browser
+     * failed to submit would be the worst possible reading of a network hiccup. The full save of the
+     * floating bar is the other reading ({@link #applySnapshot}): there a missing row is a row
+     * removed on screen.
      *
      * @return true when the plan exists and belongs to this athlete
      */
@@ -475,13 +482,18 @@ public class TrainingPlanService {
     /**
      * The floating save bar submits the complete builder. In that request absence is meaningful:
      * a row removed on screen is a row the athlete wants removed, and list order is intentional.
+     *
+     * <p>Up to the ceiling the «+» stops at, the session's, and not the twelve of a schedule written
+     * in one go. It was twelve here while the «+» went to thirty: the thirteenth exercise, just
+     * named, vanished under a "saved" on the next press of either button (scan S-109, reopened in
+     * round 3).
      */
     private void applySnapshot(TrainingPlan plan, PlanSaveForm form) {
         List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null
                 ? List.of()
                 : form.getExercises().stream()
                         .filter(java.util.Objects::nonNull)
-                        .limit(MAX_EXERCISES_PER_PLAN)
+                        .limit(WorkoutSessionService.MAX_EXERCISES_PER_SESSION)
                         .toList();
 
         java.util.Set<UUID> keptExercises = rows.stream()
@@ -519,7 +531,7 @@ public class TrainingPlanService {
                 ? List.of()
                 : row.getSets().stream()
                         .filter(java.util.Objects::nonNull)
-                        .limit(MAX_SETS_PER_EXERCISE)
+                        .limit(WorkoutSessionService.MAX_SETS_PER_EXERCISE)
                         .toList();
 
         java.util.Set<UUID> keptSets = rows.stream()

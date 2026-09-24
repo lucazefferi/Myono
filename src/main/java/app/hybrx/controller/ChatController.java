@@ -256,7 +256,7 @@ public class ChatController {
         // S-089). I tetti AI restano quelli che contano le chiamate al modello. Il messaggio e' suo e
         // non quello del ritmo al minuto: il secchio si riempie tutto insieme a fine giornata, e
         // «aspetta un momento» detto a chi deve aspettare ore e' un errore che non dice cosa fare.
-        if (!rateLimiter.tryConsume("chat:user:" + user.id(), messagesPerDay, Duration.ofDays(1))) {
+        if (!rateLimiter.tryConsumeFor(user.id(), "chat", messagesPerDay, Duration.ofDays(1))) {
             return refuse(model, user.id(), conversationId, "chat.error.dailyLimit");
         }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
