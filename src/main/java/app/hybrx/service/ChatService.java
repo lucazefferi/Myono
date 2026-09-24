@@ -4,7 +4,6 @@ import app.hybrx.dto.TextLimits;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -613,18 +612,17 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Six request-local values, none exposed as model arguments: who is speaking,
+                // Five request-local values, none exposed as model arguments: who is speaking,
                 // which server-owned conversation contains the immutable pending action, the exact
-                // current athlete message used to ground writes, offered sections, the memory ids
-                // actually returned by a search in this same tool turn, and the id of this turn,
-                // which is how its tool rounds are bounded and counted.
+                // current athlete message used to ground writes, offered sections, and the id of this
+                // turn, which is how its tool rounds are bounded and counted. (A sixth, the memory ids
+                // a search returned, went with the tool that deleted notes: scan S-100.)
                 .toolContext(Map.of(
                         CoachTools.TURN_KEY, turnId,
                         CoachTools.USER_ID_KEY, userId,
                         CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,
-                        CoachTools.SECTIONS_KEY, offered,
-                        CoachTools.SEARCHED_MEMORY_IDS_KEY, new HashSet<UUID>()))
+                        CoachTools.SECTIONS_KEY, offered))
                 .call()
                 .chatResponse();
     }

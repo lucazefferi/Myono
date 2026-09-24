@@ -273,7 +273,7 @@ raggruppano.
 - **Sforzo**: (a) minimo più la documentazione; (b) medio.
 
 ### S-006 — Il tetto giornaliero a token della piattaforma è spento in produzione
-**ALTO (rivalutata al giro 2, era MEDIO) · VERIFICATO (nomi delle variabili Railway, configurazione; giro 2: i meccanismi eseguiti, i conti rifatti) + PLAUSIBILE (che il modello riempia davvero i giri) · IN SOSPESO (Luca: il valore di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, `OPERAZIONI.md` §8 e §6.3bis). Le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050)**
+**ALTO (rivalutata al giro 2, era MEDIO) · VERIFICATO (nomi delle variabili Railway, configurazione; giro 2: i meccanismi eseguiti, i conti rifatti) + PLAUSIBILE (che il modello riempia davvero i giri) · IN SOSPESO (Luca: il valore di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, `OPERAZIONI.md` §8 e §6.3bis). Le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). Lato codice (lotto 3c del giro 2): un giro esegue al più 6 strumenti (BoundedToolRounds.MOST_CALLS_PER_ROUND, vista fallire); le foto restano nei giri dopo il primo, di proposito (DECISIONI 2026-09-24 (7))**
 
 - **Dove**: `app.ai.daily-platform-token-cap=${AI_DAILY_PLATFORM_TOKEN_CAP:0}`; la variabile non
   esiste sul servizio, quindi vale 0, cioè spento.
@@ -1671,7 +1671,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-099 — Proposta e conferma nello stesso turno: un «sì» scrive senza che l'atleta veda il riepilogo
-**MEDIO · VERIFICATO (giro 2: ciclo degli strumenti vero con un fornitore finto, eseguito) + PLAUSIBILE (quanto spesso il modello lo fa) · APERTO**
+**MEDIO · VERIFICATO (giro 2: ciclo degli strumenti vero con un fornitore finto, eseguito) + PLAUSIBILE (quanto spesso il modello lo fa) · CORRETTO (tolti confirmPendingChange e cancelPendingChange dal catalogo: il sì e il no a un riassunto già mostrato li risolve CoachActionTurns prima del modello; descrizioni delle proposte, SecureCoachPrompt e MODELLO §7 aggiornati. AiCoachToolCatalogBoundaryTest (lista esplicita) vista fallire sul catalogo di prima)**
 
 - **Dove**: `CoachOperations.java:474-517`: `confirmPendingChange` controlla che il messaggio sia
   affermativo e che ci sia una proposta viva, non che la proposta sia nata in un turno **prima**;
@@ -1696,7 +1696,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-100 — `delete_user_note` cancella in un passo ogni nota uscita dalla ricerca, e `MODELLO.md` dice che non si può
-**MEDIO · VERIFICATO (giro 2: `CoachTools` vero, eseguito) + PLAUSIBILE (che il modello scelga le note sbagliate) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `CoachTools` vero, eseguito) + PLAUSIBILE (che il modello scelga le note sbagliate) · CORRETTO (le note esistenti in sola lettura per il modello, come dicevano la regola 2b e MODELLO.md: tolto delete_user_note e il codice che serviva solo a lui, regola 14 del prompt riscritta (il coach apre la pagina delle note). AiCoachToolCatalogBoundaryTest vista fallire. Da confermare con Luca: la cancellazione dalla chat, se serve, in due tempi)**
 
 - **Dove**: `AiCoachToolCatalog.java:99-113` espone lo strumento; `CoachTools.java:404-437` controlla
   che l'id venga da una ricerca di questo turno e che la frase di guarigione sia citata alla lettera,

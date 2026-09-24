@@ -143,6 +143,32 @@ class BoundedToolRoundsTest {
         verify(delegate, never()).resolveToolDefinitions(any());
     }
 
+    /**
+     * <b>Scan S-006.</b> The rounds had a ceiling and a round did not: a model asking for forty tools
+     * at once had forty run, sent back as forty results into the next completion - on the bench, in
+     * one round. Past {@link BoundedToolRounds#MOST_CALLS_PER_ROUND} none of them runs, each is
+     * answered with the reason, and the round still counts.
+     */
+    @Test
+    @DisplayName("troppi strumenti in un giro solo: nessuno parte, ognuno riceve il perché, e il giro conta")
+    void tooManyToolsAtOnceRunNone() {
+        int asked = BoundedToolRounds.MOST_CALLS_PER_ROUND + 1;
+        List<AssistantMessage.ToolCall> calls = java.util.stream.IntStream.rangeClosed(1, asked)
+                .mapToObj(i -> new AssistantMessage.ToolCall("call-" + i, "function", "getTodayWorkout", "{}"))
+                .toList();
+        ChatResponse many = new ChatResponse(List.of(new Generation(
+                AssistantMessage.builder().content("").toolCalls(calls).build())));
+
+        ToolExecutionResult answered = rounds.executeToolCalls(promptFor(turn), many);
+
+        verify(delegate, never()).executeToolCalls(any(), any());
+        ToolResponseMessage answer = (ToolResponseMessage) answered.conversationHistory()
+                .get(answered.conversationHistory().size() - 1);
+        assertThat(answer.getResponses()).hasSize(asked)
+                .allSatisfy(response -> assertThat(response.responseData()).contains("at most"));
+        assertThat(rounds.spentBy(turn).rounds()).isEqualTo(1);
+    }
+
     private static Prompt promptFor(UUID turnId) {
         ToolCallingChatOptions options = turnId == null
                 ? ToolCallingChatOptions.builder().build()

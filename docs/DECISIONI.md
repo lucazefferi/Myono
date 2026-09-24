@@ -296,6 +296,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
 - 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
 - 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
+- 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -17907,4 +17908,38 @@ locale per il database, un contesto Spring vero per l'esecutore, e ogni prova vi
 
 *Corretto strada facendo*: il javadoc di `TelemetryQueryService` che rimandava all'export con il
 `.FIT` originale (non ci sono né l'uno né l'altro) e la specifica che diceva «timeout 30 s» (sono 60).
+
+## 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
+
+L'ultima parte del lotto sul modello: tre strumenti in meno nel catalogo, e un tetto su un giro.
+
+- **Nessuno strumento applica una proposta** (S-099). `confirmPendingChange` e
+  `cancelPendingChange` erano nel catalogo, e il sì o il no a un riassunto già mostrato lo risolve
+  il server prima del modello (`CoachActionTurns`): lo strumento poteva riuscire solo nei casi
+  sbagliati - la proposta e la conferma nello stesso turno, un «sì» detto a una domanda fatta a
+  parole, un «ok» nella didascalia di una foto. Tolti; le descrizioni delle proposte e il prompt
+  dicono che non c'è niente da chiamare. La garanzia «sempre in due tempi» di `MODELLO.md` §7 torna
+  vera per costruzione.
+- **Le note esistenti sono in sola lettura per il modello** (S-100). `delete_user_note` cancellava
+  ogni nota uscita dalla ricerca con una conferma sola, tre su tre sul banco. Il 31/08 era stato
+  tenuto come «scelta di sicurezza deliberata», e intanto la regola 2b del prompt di sicurezza e
+  `MODELLO.md` dicevano che il modello le note non le tocca: il prompt finale diceva le due cose
+  insieme. Allineato il codice alla regola scritta: lo strumento non c'è più, e quando l'atleta dice
+  che un problema è risolto il coach apre la pagina delle note, dove la nota la chiude l'atleta,
+  vedendo quale. **Da confermare con Luca**: se la cancellazione dalla chat serve, si rifà in due
+  tempi come ogni altra scrittura - il coach propone *quella* nota, l'atleta la vede e dice sì - con
+  il meccanismo delle proposte che c'è già; è una funzione nuova, quindi adesso o in
+  `docs/lavoro/DA-FARE.md`. Tolto con lo strumento il codice che serviva solo a lui (l'elenco degli id
+  cercati nel turno, i due controlli sulle parole di guarigione); le prove che lo tenevano in vita
+  sono cancellate con lui, e la garanzia che resta - nessuna nota cambiata o cancellata dal modello -
+  sta nella lista esplicita del catalogo.
+- **Un giro di strumenti ne esegue al più sei** (S-006, lato codice): un giro poteva chiederne
+  quanti voleva, e ogni risultato entra nella richiesta dopo - quaranta in un giro sul banco. Oltre
+  sei non ne parte nessuno, ognuno riceve il perché, e il giro conta.
+
+*Non fatto, di proposito*: togliere le foto dai giri dopo il primo, che S-006 metteva fra le misure.
+Se il modello chiama uno strumento, la risposta la scrive al giro dopo: senza la foto la scriverebbe
+senza vederla, e per una domanda su un piatto o su una scheda è la risposta sbagliata. Il costo delle
+foto lo tengono la corsia delle foto (cinque al giorno) e il tetto dei giri; il resto di S-006 è il
+tetto a token di piattaforma, che è una variabile su Railway e una decisione di Luca.
 

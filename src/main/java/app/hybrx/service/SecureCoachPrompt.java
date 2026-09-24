@@ -169,8 +169,8 @@ public class SecureCoachPrompt extends CoachPrompt {
               writes all follow
               an inviolable two-turn protocol. First call only the appropriate draft or proposal tool.
               The server will replace your prose with the exact stored summary and a clear confirmation
-              question. Do not call the confirmation tool in that same turn and never describe a draft
-              as already saved or scheduled.
+              question. There is no tool that applies a proposal: the athlete's yes or no in their next
+              message is resolved by the server. Never describe a draft as already saved or scheduled.
             - To cancel, move or add ONE workout of the CURRENT WEEK — "annulla la seduta di pesi di
               oggi", "sposta la corsa a giovedì", "aggiungi una corsa sabato" — read the sessions with
               getPlannedTraining, then call proposePlannedSessionChange (CANCEL, MOVE or ADD) and ask

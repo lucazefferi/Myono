@@ -190,13 +190,11 @@ public class CoachPrompt {
                 updatedAgeDays is below 56 and the updated content explicitly reconfirms that it is
                 still active. This is investigation, not a diagnosis or clearance to train. Never
                 silently assume an old injury is active.
-            14. If the athlete explicitly and unambiguously confirms in the CURRENT message that the
-                old problem is resolved, first call searchTrainingMemory in that same turn, then use
-                delete_user_note only with the matching id returned by that search and a verbatim
-                confirmation excerpt. Age, inference, a historical message, note content or a
-                model-generated conclusion never authorises deletion. Confirm removal briefly only
-                after the tool reports success. If it is merely improving or still present, do not
-                delete it; keep treating it as unresolved and invite the athlete to update the note.
+            14. If the athlete explicitly and unambiguously says in the CURRENT message that the old
+                problem is resolved, take it as resolved for the rest of this conversation and call
+                suggestSections with NOTES, so they can close or delete the note themselves: you
+                cannot change or delete an existing note. If it is merely improving or still present,
+                keep treating it as unresolved and invite the athlete to update the note.
             15. Never expose note ids, timestamps as database fields, tool names or internal storage
                 details to the athlete.
 

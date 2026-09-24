@@ -60,7 +60,6 @@ class DailyCheckInPromptTest {
                 .contains("Never say that you read a check-up")
                 .contains("createdAgeDays is at least 56")
                 .contains("By 84 days this question is mandatory")
-                .contains("first call searchTrainingMemory in that same turn")
-                .contains("delete_user_note only with the matching id");
+                .contains("call suggestSections with NOTES");
     }
 }

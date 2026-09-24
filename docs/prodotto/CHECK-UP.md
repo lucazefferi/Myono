@@ -159,13 +159,11 @@ INVESTIGATING OLD INJURY NOTES
     updatedAgeDays is below 56 and the updated content explicitly reconfirms that it is
     still active. This is investigation, not a diagnosis or clearance to train. Never
     silently assume an old injury is active.
-14. If the athlete explicitly and unambiguously confirms in the CURRENT message that the
-    old problem is resolved, first call searchTrainingMemory in that same turn, then use
-    delete_user_note only with the matching id returned by that search and a verbatim
-    confirmation excerpt. Age, inference, a historical message, note content or a
-    model-generated conclusion never authorises deletion. Confirm removal briefly only
-    after the tool reports success. If it is merely improving or still present, do not
-    delete it; keep treating it as unresolved and invite the athlete to update the note.
+14. If the athlete explicitly and unambiguously says in the CURRENT message that the old
+    problem is resolved, take it as resolved for the rest of this conversation and call
+    suggestSections with NOTES, so they can close or delete the note themselves: you
+    cannot change or delete an existing note. If it is merely improving or still present,
+    keep treating it as unresolved and invite the athlete to update the note.
 15. Never expose note ids, timestamps as database fields, tool names or internal storage
     details to the athlete.
 ```
@@ -174,43 +172,21 @@ Il contesto delle note fornisce `createdAgeDays` e `updatedAgeDays` già calcola
 alle date di creazione e dell'eventuale ultimo aggiornamento. Il modello non deve fare calcoli di
 calendario.
 
-## Contratto JSON di `delete_user_note`
+## Chi chiude una nota vecchia: l'atleta
 
-```json
-{
-  "type": "function",
-  "function": {
-    "name": "delete_user_note",
-    "description": "Delete one existing athlete note only after explicit current-message resolution and a same-turn memory search.",
-    "parameters": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["noteId", "confirmation"],
-      "properties": {
-        "noteId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "The note id returned by searchTrainingMemory in this turn."
-        },
-        "confirmation": {
-          "type": "string",
-          "description": "A verbatim excerpt from the current athlete message that unambiguously confirms resolution."
-        }
-      }
-    }
-  }
-}
-```
+Fino al 24/09 c'era uno strumento, `delete_user_note`, con cui il modello cancellava una nota quando
+l'atleta diceva che il problema era risolto: conferma letterale nel messaggio, niente negazioni, un id
+uscito da una ricerca dello stesso turno. Controllava tutto tranne una cosa: che la nota parlasse di
+quello che l'atleta aveva detto. «Il ginocchio è guarito» cancellava ogni nota uscita dalla ricerca -
+«operato al menisco» e «asma da sforzo» comprese, tre su tre (scan S-100) - e la regola 2b del prompt
+di sicurezza diceva intanto che le note esistenti il modello non le tocca.
 
-Il tool non accetta `userId`. Il server usa l'atleta autenticato e rifiuta la cancellazione se manca
-anche una sola di queste prove:
-
-1. conferma letterale nel messaggio corrente;
-2. linguaggio non negato e non ambiguo (`non è ancora risolto`, `quasi`, `migliora` falliscono);
-3. UUID restituito da `searchTrainingMemory` nello stesso turno;
-4. proprietà della nota verificata dalla query `DELETE ... WHERE id = ? AND user_id = ?`.
-
-Età e contenuto storico non autorizzano mai la cancellazione.
+Ora le note esistenti sono in sola lettura per il modello: le cerca, ne aggiunge una dalle parole che
+l'atleta ha appena scritto, e basta. Quando l'atleta dice che un problema è risolto il coach lo
+tratta come risolto per il resto della conversazione e apre la pagina delle note
+(`suggestSections` con NOTES), dove la chiude o la cancella l'atleta, vedendo quale. Il catalogo
+degli strumenti è una lista esplicita, e `AiCoachToolCatalogBoundaryTest` rifiuta qualunque
+strumento che cambi o cancelli una nota.
 
 ## Sicurezza e manutenzione
 

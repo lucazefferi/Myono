@@ -36,6 +36,9 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  *   <li><b>count.</b> Each round's response passes through here, and its usage is the turn's so
  *       far (Spring AI accumulates it). A turn that ends without a final response - cut by the
  *       ceiling, or by the provider failing mid-turn - is billed from the last one seen.</li>
+ *   <li><b>and a ceiling on one round</b> ({@link #MOST_CALLS_PER_ROUND}): a round could ask for
+ *       any number of tools at once, and every result travels into the next completion - forty in
+ *       one round on the bench (scan S-006).</li>
  * </ul>
  *
  * <p>The turn is identified by {@link CoachTools#TURN_KEY} in the tool context, which
@@ -54,6 +57,13 @@ public class BoundedToolRounds implements ToolCallingManager {
     public record Spent(int rounds, int promptTokens, int completionTokens) {
         static final Spent NOTHING = new Spent(0, 0, 0);
     }
+
+    /**
+     * Tools one round may run. The most a real question needs at once is three or four - the week,
+     * the plan, the notes - and six leaves room; past it none runs, each is answered with the reason,
+     * and the model asks again for fewer.
+     */
+    static final int MOST_CALLS_PER_ROUND = 6;
 
     private final ToolCallingManager delegate;
     private final int maxRounds;
@@ -98,7 +108,14 @@ public class BoundedToolRounds implements ToolCallingManager {
         }
         if (now.rounds() > maxRounds) {
             log.info("Tool rounds for turn {} exceeded {}; asking the coach to answer", turnId, maxRounds);
-            return spentBudgetResult(prompt, response);
+            return answeredWith(prompt, response,
+                    "Tool budget for this turn is spent. Answer with what you already have.");
+        }
+        int asked = response.getResult().getOutput().getToolCalls().size();
+        if (asked > MOST_CALLS_PER_ROUND) {
+            log.info("Turn {} asked for {} tools in one round; none run", turnId, asked);
+            return answeredWith(prompt, response, "Not run: ask for at most " + MOST_CALLS_PER_ROUND
+                    + " tools at once, only the ones this answer needs.");
         }
         return delegate.executeToolCalls(prompt, response);
     }
@@ -135,13 +152,12 @@ public class BoundedToolRounds implements ToolCallingManager {
 
     /**
      * Answers every requested tool with the same sentence and hands the conversation back, so the
-     * model's next round is an answer rather than another request.
+     * model's next round is an answer - or a smaller request - rather than the same one.
      */
-    private static ToolExecutionResult spentBudgetResult(Prompt prompt, ChatResponse response) {
+    private static ToolExecutionResult answeredWith(Prompt prompt, ChatResponse response, String sentence) {
         AssistantMessage request = response.getResult().getOutput();
         List<ToolResponseMessage.ToolResponse> replies = request.getToolCalls().stream()
-                .map(call -> new ToolResponseMessage.ToolResponse(call.id(), call.name(),
-                        "Tool budget for this turn is spent. Answer with what you already have."))
+                .map(call -> new ToolResponseMessage.ToolResponse(call.id(), call.name(), sentence))
                 .toList();
         List<Message> history = new java.util.ArrayList<>(prompt.getInstructions());
         history.add(request);

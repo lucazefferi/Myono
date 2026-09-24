@@ -147,8 +147,13 @@ casi di prova nella §10.
 
 Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il
 server mostra il riassunto esatto e chiede conferma, e solo al turno dopo, con un sì, si scrive. Il
-modello non può dire che una cosa è salvata quando non lo è, e non può cambiare, chiudere o
-cancellare una nota esistente: può solo aggiungerne una da parole che l'atleta ha appena scritto.
+sì lo legge il server, prima del modello: il modello non ha nessuno strumento per applicare una
+proposta, perché uno strumento così poteva riuscire solo nel caso sbagliato - proposta e conferma
+nello stesso turno, un «sì» a una domanda fatta a parole (scan S-099). Il modello non può dire che
+una cosa è salvata quando non lo è, e non può cambiare, chiudere o cancellare una nota esistente: può
+solo aggiungerne una da parole che l'atleta ha appena scritto. Quando l'atleta dice che un problema è
+risolto, il coach apre la pagina delle note, e la nota la chiude l'atleta (scan S-100: lo strumento
+che le cancellava ne cancellava tre per una).
 
 ## 8. Quanto costa, e chi lo ferma
 
