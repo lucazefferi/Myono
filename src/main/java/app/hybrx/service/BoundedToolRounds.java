@@ -3,7 +3,6 @@ package app.hybrx.service;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,7 +116,33 @@ public class BoundedToolRounds implements ToolCallingManager {
             return answeredWith(prompt, response, "Not run: ask for at most " + MOST_CALLS_PER_ROUND
                     + " tools at once, only the ones this answer needs.");
         }
-        return delegate.executeToolCalls(prompt, response);
+        return withoutMedicineNames(delegate.executeToolCalls(prompt, response));
+    }
+
+    /**
+     * What the tools found, with the athlete's medicines unnamed: the rule every call applies to the
+     * athlete's words ({@link UnnamedMedicines}), for the words a tool brings back - a note from the
+     * search, the note on an exercise, the nutritionist's plan (scan S-104). Every tool answer in the
+     * conversation, not only this round's: unnaming twice changes nothing.
+     */
+    private static ToolExecutionResult withoutMedicineNames(ToolExecutionResult result) {
+        List<Message> history = result.conversationHistory().stream()
+                .map(message -> message instanceof ToolResponseMessage tools ? unnamed(tools) : message)
+                .toList();
+        return ToolExecutionResult.builder()
+                .conversationHistory(history)
+                .returnDirect(result.returnDirect())
+                .build();
+    }
+
+    private static ToolResponseMessage unnamed(ToolResponseMessage tools) {
+        return ToolResponseMessage.builder()
+                .responses(tools.getResponses().stream()
+                        .map(reply -> new ToolResponseMessage.ToolResponse(reply.id(), reply.name(),
+                                CoachTopicPolicy.withoutMedicineNames(reply.responseData())))
+                        .toList())
+                .metadata(tools.getMetadata())
+                .build();
     }
 
     /**

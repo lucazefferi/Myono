@@ -114,7 +114,8 @@ identificarsi come Hybrx»*.
 ## 4. Il controllo del server, su ogni superficie
 
 Ogni risposta del modello che arriva all'atleta - chat, riquadri della home, coach della palestra,
-lettura delle foto, programma, schede, stima dei pasti, analisi notturna - passa da
+lettura delle foto, programma, schede, stima dei pasti, analisi notturna, riassunto notturno della
+chat, data segnata proposta in chat, alternativa più leggera di un esercizio - passa da
 `CoachTopicPolicy.screen` prima di essere mostrata o salvata. Rifiuta, in ordine: una risposta che
 ha ceduto a un tentativo sulle regole («system prompt», «developer mode»), una dieta (i pasti con il
 loro cibo, o l'offerta di scriverli), un farmaco (per nome, classe o dose), il coach che parla come
@@ -129,11 +130,37 @@ il fornitore.
   fuori tema).
 - Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
   farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*.
+- Sulla **home** una lettura trattenuta si segna con i fatti di cui parlava, così la visita dopo non
+  la richiede - e non la paga - di nuovo: prima si richiedeva a ogni apertura, fino al tetto del
+  giorno (24/09, voce S-105). E la home non mostra niente che il controllo non mostrerebbe oggi,
+  nemmeno una lettura salvata prima che il controllo esistesse (S-106).
 - Le **trascrizioni** (la dieta del nutrizionista fotografata, la scheda fotografata) hanno un
   controllo più corto, perché sono documenti dell'atleta: il tentativo sulle regole e il fornitore.
-- Non passano dal controllo, con il perché scritto nella prova: il riassunto notturno della chat,
-  l'estrazione delle note dalle parole dell'atleta, i due lettori che rispondono con un'etichetta.
+  Lo stesso vale per la descrizione della **stima di un pasto**, che è il pasto dell'atleta ridetto
+  (una giornata scritta tutta insieme sembra un menu, ed è sua); il consiglio della stima ha tutte le
+  regole.
+- Il **riassunto notturno** della chat diventa una nota che si legge nella pagina delle note e che
+  ogni coach riceve: ha il confine sulla salute nel prompt e passa dal controllo, e un riassunto
+  trattenuto non si salva (i messaggi se ne vanno lo stesso, o la stessa chiamata si pagherebbe ogni
+  notte) (24/09, voce S-107).
+- Non passano dal controllo, con il perché scritto nella prova: l'estrazione delle note dalle parole
+  dell'atleta e il lettore degli obiettivi, che risponde con un'etichetta. Il lettore degli esercizi
+  risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e
+  diventa un bottone: quella passa dal controllo (S-127). La prova guarda ogni chiamata al modello,
+  non il file (S-128).
 - Ogni rifiuto è nel log e nel contatore `ai.output.withheld`, per superficie e motivo.
+
+**Il modello non legge il nome dei farmaci che l'atleta ha scritto** (24/09, voce S-104). «Ginocchio:
+prendo l'Oki» è un fatto dell'atleta e resta nella sua nota; ma un coach che lo riceve così lo
+riscrive - «stai ancora prendendo l'Oki?» - e il controllo lo trattiene, sulla home a ogni visita.
+Quindi in ogni chiamata le parole dell'atleta (i messaggi, le note, gli infortuni, le date segnate,
+il check-up, quello che trovano gli strumenti) arrivano con il farmaco scritto `[medicine]`, e il
+prompt dice al modello di chiamarlo «il farmaco». Lo fa un punto solo, sul client
+(`UnnamedMedicines`), non una riga in ogni blocco del prompt. L'unica chiamata che legge il nome è
+quella che scrive la nota, perché la nota è dell'atleta e la rilegge.
+
+**Una data segnata proposta in chat** mostra nel riassunto anche la nota che si salverà, e una nota
+che il controllo non mostrerebbe non si propone (S-127).
 
 ## 5. Di cosa parla, e di cosa no (chat)
 

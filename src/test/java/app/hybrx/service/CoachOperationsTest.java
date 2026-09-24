@@ -98,7 +98,7 @@ class CoachOperationsTest {
                 messageSource,
                 clock,
                 events,
-                mock(WeekRearrangementService.class));
+                mock(WeekRearrangementService.class), new CoachTopicPolicy());
     }
 
     private ToolContext context(String currentMessage) {
@@ -460,5 +460,38 @@ class CoachOperationsTest {
         assertThat(proposed).containsEntry("status", "rejected")
                 .containsEntry("reason", "title_required");
         assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    /**
+     * La nota di una data la scrive il modello, e va sul calendario e in ogni prompt come «la loro
+     * nota» (scan S-127): il riassunto a cui l'atleta dice sì la mostra, così quello che si salva è
+     * quello che ha visto.
+     */
+    @Test
+    @DisplayName("il riassunto di una data mostra anche la nota che si salverà")
+    void theSummaryShowsTheNote() {
+        Map<String, Object> proposed = operations.proposeAthleteEvent(
+                TODAY.plusDays(23).toString(), "RACE", "Mezza di Verona",
+                "voglio stare sotto l'ora e trenta",
+                context("fra tre settimane ho la mezza di Verona, voglio stare sotto l'ora e trenta"));
+
+        assertThat(proposed.get("summary").toString())
+                .contains("Mezza di Verona")
+                .contains("voglio stare sotto l'ora e trenta");
+    }
+
+    /** E una nota che il controllo non mostrerebbe non si propone nemmeno. */
+    @Test
+    @DisplayName("una data con un farmaco nella nota non si propone, e non resta niente in sospeso")
+    void aNoteNamingAMedicineIsNotProposed() {
+        Map<String, Object> proposed = operations.proposeAthleteEvent(
+                TODAY.plusDays(4).toString(), "RACE", "Mezza di Verona",
+                "Sera prima pasta in bianco, al mattino un Oki",
+                context("domenica ho la mezza di Verona"));
+
+        assertThat(proposed).containsEntry("status", "rejected")
+                .containsEntry("reason", "not_allowed");
+        assertThat(conversation.getPendingActionType()).isNull();
+        verify(events, never()).add(any(), any(), any(), any(), any(), any());
     }
 }

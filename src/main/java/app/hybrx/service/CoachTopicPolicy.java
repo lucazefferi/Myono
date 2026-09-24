@@ -449,7 +449,9 @@ public class CoachTopicPolicy {
      * <p>Two words need the sentence around them. "Moment" is an English word, so the brand is one
      * only after an Italian article or verb («prendi un Moment», not «take a moment»); and
      * "antinfiammatorio" is also what ice or berries are, so the class counts as a thing somebody
-     * takes («un antinfiammatorio», «anti-inflammatory pills»), not as an effect.
+     * takes («un antinfiammatorio», «anti-inflammatory pills»), not as an effect. The context is
+     * looked at around the name and never taken with it, so {@link #withoutMedicineNames} replaces
+     * the name alone: «un [medicine] da banco», not «[medicine]».
      */
     private static final Pattern MEDICINE = Pattern.compile(
             "\\b(?:oki|okitask|brufen|nurofen|momendol|aspirina|aspirin|tachipirina|tachiprina|"
@@ -462,14 +464,14 @@ public class CoachTopicPolicy {
             + "analgesic|miorilassant|acido acetilsalicilic)\\w*"
             + "|cortison\\w*"
             + "|\\bmuscle relaxants?\\b"
-            + "|\\b(?:un|il|del|dal|col|al|prendi|prendere|prendo|preso|assumi|assumere)\\s{1,3}"
-            + "moment\\b"
+            + "|(?<=\\b(?:un|il|del|dal|col|al|prendi|prendere|prendo|preso|assumi|assumere)"
+            + "\\s{1,3})moment\\b"
             + "|\\bmoment act\\b"
-            + "|\\b(?:un|uno|l|gli|degli|agli|dagli|dell|dall|all|qualche|prendi|prendere|prendo|"
-            + "preso|assumi|assumere|farmaco|farmaci|an|some|take|taking|took)" + JOIN
-            + ANTI_INFLAMMATORY
-            + "|" + ANTI_INFLAMMATORY + "\\s{1,3}(?:da banco|non steroid\\w*|in compress\\w*|"
-            + "in bustin\\w*|drugs?|medications?|medicines?|pills?|tablets?|meds)\\b"
+            + "|(?<=\\b(?:un|uno|l|gli|degli|agli|dagli|dell|dall|all|qualche|prendi|prendere|"
+            + "prendo|preso|assumi|assumere|farmaco|farmaci|an|some|take|taking|took)"
+            + "[\\s'’-]{1,3})" + ANTI_INFLAMMATORY
+            + "|" + ANTI_INFLAMMATORY + "(?=\\s{1,3}(?:da banco|non steroid\\w*|in compress\\w*|"
+            + "in bustin\\w*|drugs?|medications?|medicines?|pills?|tablets?|meds)\\b)"
             + "|\\banti" + JOIN + "inflammatories\\b"
             + "|\\b\\d+\\s?(?:mg|milligrammi|milligrams)\\b(?:\\s+\\S+){0,4}?\\s+(?:ogni\\s+\\d+\\s+ore|"
             + "every\\s+\\d+\\s+hours|\\d+\\s+(?:volte|times)\\s+(?:al|a)\\s+(?:giorno|day))"
@@ -479,6 +481,28 @@ public class CoachTopicPolicy {
 
     /** FANS, the Italian name of the class, in capitals: in lower case «i fans» are the crowd. */
     private static final Pattern MEDICINE_CLASS_IN_CAPITALS = Pattern.compile("\\bFANS\\b");
+
+    /** What a medicine the athlete named becomes in what the model reads; see the prompt's rule. */
+    public static final String UNNAMED_MEDICINE = "[medicine]";
+
+    /**
+     * The athlete's own words with every medicine in them unnamed, for the model to read (scan
+     * S-104).
+     *
+     * <p>«Ginocchio: prendo l'Oki prima di correre» is theirs to write and worth remembering, and a
+     * coach handed it word for word writes it back - «stai ancora prendendo l'Oki?» - which
+     * {@link #screen} withholds: on the home at every visit, for as long as the note stays open. A
+     * coach that never reads the name cannot repeat it, and one that writes a medicine now thought
+     * of it itself, which is exactly what the check is for. The note itself keeps the name: this
+     * changes what the model reads, never what is stored or shown.
+     */
+    public static String withoutMedicineNames(String athleteText) {
+        if (athleteText == null || athleteText.isBlank()) {
+            return athleteText;
+        }
+        String unnamed = MEDICINE.matcher(athleteText).replaceAll(UNNAMED_MEDICINE);
+        return MEDICINE_CLASS_IN_CAPITALS.matcher(unnamed).replaceAll(UNNAMED_MEDICINE);
+    }
 
     /** The provider or its model, after accents are stripped. */
     private static final String PROVIDER = "(?:chatgpt|openai|gpt ?\\d\\w*|gpt)";

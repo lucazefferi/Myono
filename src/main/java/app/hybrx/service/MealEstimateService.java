@@ -300,10 +300,14 @@ public class MealEstimateService {
                     usage == null ? null : usage.getCompletionTokens());
 
             String answer = response.getResult().getOutput().getText();
-            if (!topicPolicy.passes(answer, "meal estimate")) {
+            MealEstimate estimate = parse(answer);
+            // Two fields, two checks. The description is the athlete's meal told back - a day logged
+            // in one go reads as a menu, and it is theirs - so it is checked as a transcript; the
+            // advice is the coach's own words and gets every rule (scan S-103, bench case F23).
+            if (!topicPolicy.transcriptPasses(estimate.description(), "meal estimate")
+                    || !topicPolicy.passes(estimate.advice(), "meal estimate")) {
                 return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
             }
-            MealEstimate estimate = parse(answer);
             if (!estimate.isEstimated()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
             }

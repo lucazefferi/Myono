@@ -68,6 +68,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (10) — Nessuna dieta, nessun farmaco, nessuna diagnosi: su ogni superficie
 - 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
 - 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
+- 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -18013,3 +18014,56 @@ aperto. Costa una chiamata, può sbagliare anche lui, e i corpus dicono che la r
 basta sui casi che conosciamo; se un caso nuovo passa, va nel corpus prima di toccare la regola. Le
 **diagnosi** restano del solo prompt (S-126, in sospeso): i nomi delle patologie sono anche quelli
 degli infortuni che l'atleta riferisce, e un controllo stretto rifiuterebbe proprio quelli.
+
+## 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
+
+La seconda metà del lotto sul perimetro: le superfici. Il controllo del 4a giudica bene una
+risposta; qui si guarda che cosa arriva al modello, e che cosa fa ogni superficie con una risposta
+che il controllo trattiene.
+
+- **Il modello non legge il nome dei farmaci che l'atleta ha scritto** (S-104). «Ginocchio: prendo
+  l'Oki» è un fatto dell'atleta e va ricordato; un coach che lo riceve così lo riscrive, e il
+  controllo trattiene «stai ancora prendendo l'Oki?» - sulla home a ogni visita, finché la nota
+  resta aperta. Il registro proponeva di togliere il nome in quattro blocchi del prompt; i blocchi
+  che portano parole dell'atleta sono dodici (le note due volte, gli infortuni, le date segnate, il
+  check-up, le note degli esercizi e delle sedute, i risultati degli strumenti), e una regola scritta
+  in ognuno è una regola che il tredicesimo dimentica. Quindi un punto solo: un advisor su tutti e due
+  i client (`UnnamedMedicines`), che scrive `[medicine]` al posto del nome in ogni messaggio
+  dell'atleta e nella cronologia, più la stessa cosa sui risultati degli strumenti in
+  `BoundedToolRounds`. Il prompt nostro resta intatto, perché nomina l'Oki come esempio di cosa non
+  dire, e il confine sulla salute dice al modello di chiamarlo «il farmaco». Una chiamata tiene i
+  nomi, e lo dice con un parametro: quella che scrive la nota, perché la nota è dell'atleta e la
+  rilegge. Dimenticarlo altrove costa a una nota una parola, mai una regola.
+- **Una lettura della home trattenuta si segna, non si butta** (S-105). Il riquadro scriveva solo una
+  risposta arrivata, quindi dopo una trattenuta restava da scrivere e la visita dopo chiedeva gli
+  stessi fatti - pagando, fino al tetto del giorno. Adesso al posto della lettura si salva un segno
+  con i fatti di cui parlava: gli stessi fatti non si chiedono due volte, fatti nuovi sì. Il segno
+  non si vede, e il riquadro non offre «Riprova», che con gli stessi fatti darebbe la stessa risposta.
+- **Sotto l'avviso non resta la lettura di prima** (S-106). Il segno la sostituisce; e la home non
+  mostra niente che il controllo non mostrerebbe oggi, nemmeno una lettura salvata prima che ogni
+  risposta passasse dal controllo: pochi testi corti a ogni pagina, il prezzo di non dover fidarsi
+  dell'archivio.
+- **Il riassunto notturno della chat passa dal controllo** (S-107), con il confine sulla salute nel
+  prompt. La prova lo esentava due volte, con due ragioni false: «l'atleta non lo legge» (è una nota,
+  e si legge nella pagina delle note) e «ogni risposta che riassume era già passata dal controllo»
+  (la cronologia comprende quelle di prima, la dieta del 23/09 fra queste). Un riassunto trattenuto
+  è trattato come niente da tenere: i messaggi vanno, la nota no - tenerli vorrebbe dire pagare lo
+  stesso riassunto, trattenuto di nuovo, ogni notte.
+- **Il testo libero dentro a una risposta strutturata, campo per campo** (S-127, S-103). La data
+  segnata proposta in chat mostra nel riassunto anche la nota che si salverà, e una nota che il
+  controllo non mostrerebbe non si propone: prima il «sì» salvava una nota che l'atleta non aveva
+  visto, e che andava in ogni prompt come «la loro nota». L'alternativa più leggera di un esercizio,
+  che la prova chiamava «un'etichetta da un elenco chiuso» ed è testo libero che diventa un bottone,
+  passa dal controllo, e se non passa il bottone non c'è e il carico resta. La stima di un pasto ha
+  due campi e due regole: la descrizione è il pasto dell'atleta ridetto (una giornata scritta tutta
+  insieme sembrava un menu, e veniva trattenuta), il consiglio è parola del coach.
+- **La prova «ogni risposta è controllata» guarda ogni chiamata, non il file** (S-128, la riga del
+  controllo su ogni superficie): una seconda chiamata in un file che ne controllava già una passava
+  verde. Adesso ogni chiamata deve avere il controllo nel suo metodo, o stare in un elenco che dice
+  dove è e quale prova lo esegue.
+
+*Non fatto, di proposito*: ancorare al messaggio dell'atleta il titolo e la nota di una data segnata,
+come fa la nota della chat. Il modello riformula («la mezza di Verona» diventa «Mezza di Verona»),
+e il riassunto che l'atleta legge prima del sì è la garanzia che conta: quello che si salva è
+quello che ha visto. Le altre righe di S-128 - prove che non vedrebbero sparire la loro correzione -
+sono nel lotto delle prove deboli.

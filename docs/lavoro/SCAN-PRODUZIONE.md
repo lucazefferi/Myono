@@ -1781,7 +1781,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-104 — Un farmaco scritto dall'atleta in una nota fa trattenere ogni risposta che lo ripete
-**MEDIO · VERIFICATO (giro 2: catena letta) + PLAUSIBILE (che il modello ripeta il nome) · APERTO**
+**MEDIO · VERIFICATO (giro 2: catena letta) + PLAUSIBILE (che il modello ripeta il nome) · CORRETTO (il modello non legge il nome dei farmaci scritti dall'atleta: UnnamedMedicines su tutti e due i client scrive [medicine] nei messaggi dell'atleta e nella cronologia, BoundedToolRounds nei risultati degli strumenti; il prompt dice di chiamarlo «il farmaco»; la lettura che scrive la nota tiene il nome (KEEP_THE_NAMES). UnnamedMedicinesTest su un ChatClient vero, AiConfigTest sui due client dell'applicazione, BoundedToolRoundsTest, SelfReportNotesTest: tutte viste rosse togliendo il pezzo)**
 
 - **Dove**: «prendo l'Oki per il ginocchio» è un fatto dell'atleta e va ricordato
   (`EveryCoachKeepsTheHealthBoundaryTest.java:82-83`), quindi `SelfReportNotes` lo salva; ogni coach
@@ -1800,7 +1800,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-105 — Un consiglio della home trattenuto viene richiesto, e pagato, a ogni visita
-**MEDIO · VERIFICATO (giro 2: `DashboardCommentService` vero, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `DashboardCommentService` vero, eseguito) · CORRETTO (una lettura trattenuta si salva come segno con i suoi fatti: gli stessi fatti non si richiedono, e il riquadro non offre «Riprova». AWithheldReadingIsNotAskedAgainTest: tre visite, una chiamata (viste rosse le quattro parti), AWithheldAnswerHasNoRetryTest rende il frammento)**
 
 - **Dove**: `DashboardCommentService.java:739-743` scrive solo `if (reply.isAnswered())`; `:486-490` il
   riquadro resta da scrivere, perché `writes_today` sale solo scrivendo; `OneShotCoach.java:137`
@@ -1819,7 +1819,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-106 — Sotto l'avviso «non la mostro» resta la lettura vecchia, che nessun controllo ha mai visto
-**MEDIO · VERIFICATO (giro 2: controller vero, eseguito) + PLAUSIBILE (che in produzione ci siano letture vecchie di questo tipo) · APERTO**
+**MEDIO · VERIFICATO (giro 2: controller vero, eseguito) + PLAUSIBILE (che in produzione ci siano letture vecchie di questo tipo) · CORRETTO (il segno sostituisce la lettura di prima, e stored() lascia fuori quello che il controllo non mostrerebbe oggi, anche le letture salvate prima del controllo; col controller vero, sotto l'avviso boxAdvice è vuoto (vista fallire))**
 
 - **Dove**: `DashboardCommentController.java:56-61` e `:65-67` mostrano `stored()` insieme alla chiave
   d'errore; `DashboardCommentService.java:426`, `stored()` non controlla niente; `box-comment.html:59`
@@ -1837,7 +1837,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-107 — Il riassunto notturno della chat diventa una nota senza passare dal controllo
-**MEDIO · VERIFICATO (giro 2: `ChatCompactionService` vero, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `ChatCompactionService` vero, eseguito) · CORRETTO (il riassunto notturno ha HEALTH_BOUNDARY nel prompt e passa da topicPolicy.passes; trattenuto non si salva e i messaggi vanno lo stesso; le due ragioni false tolte da EveryCoachKeepsTheHealthBoundaryTest (viste rosse le due prove nuove))**
 
 - **Dove**: `ChatCompactionService.java:157`, `memory.remember(…, CHAT_SUMMARY)` senza `screen`;
   `:183`, il prompt senza `HEALTH_BOUNDARY`. Le due ragioni dell'esenzione in
@@ -2117,7 +2117,7 @@ raggruppano.
 - **Sforzo**: minimo per la frase; medio per il controllo.
 
 ### S-127 — Testo del modello salvato o mostrato senza controllo: la nota di una data segnata, l'alternativa più leggera
-**BASSO · VERIFICATO (giro 2: catene lette) · APERTO**
+**BASSO · VERIFICATO (giro 2: catene lette) · CORRETTO (la data segnata mostra la nota nel riassunto e non si propone se il controllo non la mostrerebbe; l'alternativa più leggera passa dal controllo in parse, e se non passa il bottone non c'è; la stima di un pasto controlla la descrizione come trascrizione e il consiglio con tutte le regole. Non fatto, di proposito: ancorare titolo e nota al messaggio (DECISIONI 24/09 (9)))**
 
 - **La nota di una data segnata**: `AiCoachToolCatalog.java:271-291`, `title` e `note` li scrive il
   modello; `CoachOperations.java:430-453` non ne controlla la provenienza (a differenza di
@@ -2135,7 +2135,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-128 — Correzioni tenute da prove che non le vedrebbero sparire
-**BASSO · VERIFICATO (giro 2: per ognuna, la modifica che la toglie e la prova che resta verde) · APERTO**
+**BASSO · VERIFICATO (giro 2: per ognuna, la modifica che la toglie e la prova che resta verde) · APERTO (24/09: fatta la riga del controllo su ogni superficie - EveryCoachKeepsTheHealthBoundaryTest guarda ogni chiamata e non il file, vista rossa con una seconda chiamata senza controllo; le altre righe nel lotto delle prove deboli)**
 
 Ogni correzione qui sotto è nel codice e funziona oggi; è la sua prova che non la tiene. La regola è
 in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo).

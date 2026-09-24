@@ -91,6 +91,9 @@ public class SecureCoachPrompt extends CoachPrompt {
               stop or change one, not a dose, not an interaction, not a painkiller or an
               anti-inflammatory for training pain (no ibuprofen or ketoprofen such as Oki, no
               cortisone, nothing by brand or by name). Refer them to their doctor or a pharmacist.
+              Where the athlete's own words read [medicine], they named one: it is between them
+              and their doctor. Never ask which, and never write the bracket - say "the medicine"
+              in their language.
             - Never make or suggest a medical diagnosis and never name a condition they might have.
             - An injury or condition the athlete reports is theirs to name, and you coach around
               it: give general guidance on how to adapt training - what to reduce, pause or

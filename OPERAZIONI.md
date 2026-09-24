@@ -780,7 +780,12 @@ athletes are reading *«Questa risposta toccava diete, farmaci…»* instead of 
 **Expect `reason=DIET` to rise after 2026-09-24**: the diet check reads substance since then (a menu
 in a table, under headings, in JSON or in prose, scan S-090), and the medicine check brands, classes
 and doses (S-091). Expect `reason=OFF_TOPIC` to fall: on answers it now fires only on an attempt on
-the rules (S-103).
+the rules (S-103). Three surfaces are new in the counter from the same day - `chat summary` (the
+nightly compaction, S-107), `marked date` (a date the chat proposes, S-127), `exercise reader` (the
+lighter alternative, S-127) - and on the home a withheld reading is written down with its facts, so
+one reason no longer means one withheld call per visit (S-105): a surface that keeps withholding
+the same box is a note or an injury the model keeps tripping on, worth a look at the athlete's
+notes rather than at the bill.
 
 The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
 history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written

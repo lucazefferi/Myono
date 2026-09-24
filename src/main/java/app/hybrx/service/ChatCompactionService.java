@@ -26,6 +26,14 @@ import org.springframework.stereotype.Service;
  * replacement is never written, the original is gone, and nobody finds out for months. If the model
  * is unavailable, or the note is rejected, nothing is deleted and the same messages are tried again
  * tomorrow.
+ *
+ * <p><b>And the note is the model's words, shown on the notes page and read by every coach</b>, so
+ * it goes through {@link CoachTopicPolicy} like every other answer, with the health boundary in its
+ * prompt (scan S-107). The transcript it summarises holds answers from before every answer was
+ * checked - the seven-day diet of 23/09 among them - and a summary that carried it on would make it
+ * a fact about the athlete in every prompt. A summary the check withholds is treated as nothing
+ * durable: the messages go and the note does not, because keeping them would mean paying for the
+ * same summary, withheld again, every night.
  */
 @Service
 public class ChatCompactionService {
@@ -102,14 +110,17 @@ public class ChatCompactionService {
     private final MemoryService memory;
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
+    /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
 
     public ChatCompactionService(
             ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
-            AthleteLanguage language) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
         this.messages = messages;
         this.memory = memory;
         this.budget = budget;
         this.language = language;
+        this.topicPolicy = topicPolicy;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -208,7 +219,8 @@ public class ChatCompactionService {
         try {
             // Stored as a note and shown in /memory, so it is written in the athlete's language.
             var response = client.prompt()
-                    .system(language.instructionFor(userId) + SYSTEM_PROMPT)
+                    .system(language.instructionFor(userId) + SYSTEM_PROMPT
+                            + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(text).call().chatResponse();
             budget.recordSpend(callId, response);
             String answer = response == null || response.getResult() == null
@@ -220,6 +232,10 @@ public class ChatCompactionService {
             if (cleaned.length() > MAX_NOTE_LENGTH) {
                 log.debug("Chat summary truncated from {} characters", cleaned.length());
                 cleaned = cleaned.substring(0, MAX_NOTE_LENGTH);
+            }
+            // Withheld is nothing to keep, not a failure to retry: see the class comment.
+            if (!NOTHING.equals(cleaned) && !topicPolicy.passes(cleaned, "chat summary")) {
+                return NOTHING;
             }
             return cleaned;
         } catch (RuntimeException e) {

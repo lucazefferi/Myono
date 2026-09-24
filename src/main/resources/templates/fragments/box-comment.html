@@ -25,7 +25,10 @@
      also keeps a button, for asking again once the day is under way.
 
      When it fails there is a button to try again. A failed attempt writes nothing and spends none
-     of the box's writes; the button saves the athlete a reload to get the next one.
+     of the box's writes; the button saves the athlete a reload to get the next one. A withheld one
+     is not a failure: it was paid for, its mark is written with its facts so the next visit does
+     not ask again (production scan S-105), and trying again would get the same answer - so no
+     button, only the notice.
 
   2. On the overall reading alone, one line into the chat. Every box used to carry a fold that
      opened into a textarea and had the coach answer inside the card; four of them are gone, with
@@ -61,8 +64,10 @@
     </div>
 
     <!--/* Only after a failure, and only when there is nothing stored: this is the way out of a
-         transient provider error, not a second way to spend the allowance. */-->
-    <form th:if="${boxCommentError != null and boxAdvice == null}"
+         transient provider error, not a second way to spend the allowance. Never after a withheld
+         answer, which the same facts would only withhold again. */-->
+    <form th:if="${boxCommentError != null and boxAdvice == null
+                   and boxCommentError != T(app.hybrx.service.CoachTopicPolicy).WITHHELD_KEY}"
           th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML">

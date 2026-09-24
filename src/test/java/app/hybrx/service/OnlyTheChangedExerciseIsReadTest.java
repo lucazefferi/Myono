@@ -117,7 +117,7 @@ class OnlyTheChangedExerciseIsReadTest {
         when(budget.reserveService(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
-        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper());
+        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper(), new CoachTopicPolicy());
     }
 
     private void modelAnswers(String json) {

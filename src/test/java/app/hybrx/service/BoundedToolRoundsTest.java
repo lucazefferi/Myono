@@ -169,6 +169,34 @@ class BoundedToolRoundsTest {
         assertThat(rounds.spentBy(turn).rounds()).isEqualTo(1);
     }
 
+    /**
+     * What a tool brings back is the athlete's words too - a note from the search, the note on an
+     * exercise - and reaches the model with the medicines unnamed, like every other word of theirs
+     * (scan S-104).
+     */
+    @Test
+    @DisplayName("quello che trovano gli strumenti arriva al modello senza il nome dei farmaci")
+    void whatTheToolsFindIsUnnamed() {
+        ToolResponseMessage found = ToolResponseMessage.builder()
+                .responses(List.of(new ToolResponseMessage.ToolResponse("call-1",
+                        "searchTrainingMemory", "[{\"note\":\"prendo l'Oki per il ginocchio\"}]")))
+                .build();
+        when(delegate.executeToolCalls(any(), any())).thenReturn(ToolExecutionResult.builder()
+                .conversationHistory(List.of(new UserMessage("il ginocchio?"), found))
+                .build());
+
+        ToolExecutionResult result =
+                rounds.executeToolCalls(promptFor(turn), responseAskingForATool(0, 0));
+
+        ToolResponseMessage handedOn = (ToolResponseMessage) result.conversationHistory().get(1);
+        assertThat(handedOn.getResponses()).singleElement().satisfies(reply -> {
+            assertThat(reply.responseData()).isEqualTo("[{\"note\":\"prendo l'[medicine] per il ginocchio\"}]");
+            assertThat(reply.id()).isEqualTo("call-1");
+            assertThat(reply.name()).isEqualTo("searchTrainingMemory");
+        });
+        assertThat(result.conversationHistory().get(0).getText()).isEqualTo("il ginocchio?");
+    }
+
     private static Prompt promptFor(UUID turnId) {
         ToolCallingChatOptions options = turnId == null
                 ? ToolCallingChatOptions.builder().build()

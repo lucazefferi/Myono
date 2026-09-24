@@ -30,6 +30,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import app.hybrx.service.BoundedToolRounds;
 import app.hybrx.service.CoachClient;
+import app.hybrx.service.UnnamedMedicines;
 import app.hybrx.service.AiCoachToolCatalog;
 
 /**
@@ -159,9 +160,12 @@ public class AiConfig {
         if (model == null) {
             return new CoachClient(null, null);
         }
+        // The athlete's words reach every call with their medicines unnamed (scan S-104): here, on
+        // the two clients, so that no surface has to remember it.
         return new CoachClient(
-                ChatClient.builder(model).defaultTools(toolCatalog).build(),
-                ChatClient.builder(model).build());
+                ChatClient.builder(model).defaultTools(toolCatalog)
+                        .defaultAdvisors(new UnnamedMedicines()).build(),
+                ChatClient.builder(model).defaultAdvisors(new UnnamedMedicines()).build());
     }
 
     /**

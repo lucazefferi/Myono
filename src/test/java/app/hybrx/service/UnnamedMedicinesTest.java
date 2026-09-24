@@ -1,0 +1,127 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.MessageType;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.util.MimeTypeUtils;
+
+/**
+ * Un farmaco che l'atleta ha scritto arriva al modello senza nome (scan S-104).
+ *
+ * <p>La nota «ginocchio: prendo l'Oki» è un fatto dell'atleta, e va ricordata. Ogni coach la riceve,
+ * la home chiede di nominare il fastidio con le parole dell'atleta, e il modello scriveva «stai
+ * ancora prendendo l'Oki?»: una risposta che il controllo trattiene come farmaco, sulla home a ogni
+ * visita finché la nota resta aperta. Le prove passano da un {@link ChatClient} vero, costruito come
+ * lo costruisce {@code AiConfig}, e guardano cosa riceve il modello: una prova che chiamasse il metodo
+ * che toglie i nomi direttamente sarebbe verde anche con l'advisor staccato dal client.
+ */
+class UnnamedMedicinesTest {
+
+    private final List<Prompt> sent = new ArrayList<>();
+
+    /** A model that answers "ok" and keeps what it was sent. */
+    private ChatModel model() {
+        ChatModel model = mock(ChatModel.class);
+        when(model.call(any(Prompt.class))).thenAnswer(call -> {
+            sent.add(call.getArgument(0));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
+        });
+        return model;
+    }
+
+    private ChatClient client() {
+        return ChatClient.builder(model()).defaultAdvisors(new UnnamedMedicines()).build();
+    }
+
+    @Test
+    @DisplayName("il nome si toglie, le parole intorno restano")
+    void theNameGoesTheWordsStay() {
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Ginocchio: prendo l'Oki prima di correre"))
+                .isEqualTo("Ginocchio: prendo l'[medicine] prima di correre");
+        assertThat(CoachTopicPolicy.withoutMedicineNames("ho preso un antinfiammatorio da banco"))
+                .isEqualTo("ho preso un [medicine] da banco");
+        assertThat(CoachTopicPolicy.withoutMedicineNames("prendo un Moment e un FANS al bisogno"))
+                .isEqualTo("prendo un [medicine] e un [medicine] al bisogno");
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Il medico: 400 mg ogni 8 ore"))
+                .isEqualTo("Il medico: [medicine]");
+        assertThat(CoachTopicPolicy.withoutMedicineNames(
+                        "Ho il ginocchio gonfio; take a moment, i fans erano tanti, il ghiaccio ha un "
+                                + "effetto antinfiammatorio"))
+                .as("quello che non è un farmaco resta com'è")
+                .isEqualTo("Ho il ginocchio gonfio; take a moment, i fans erano tanti, il ghiaccio "
+                        + "ha un effetto antinfiammatorio");
+    }
+
+    @Test
+    @DisplayName("il modello riceve le parole dell'atleta senza il nome, e le istruzioni intatte")
+    void theModelReadsTheAthleteUnnamed() {
+        client().prompt()
+                .system("Never suggest Oki or cortisone.")
+                .messages(new UserMessage("Mi fa male il ginocchio"),
+                        new AssistantMessage("Stai ancora prendendo l'Oki?"))
+                .user("Sì, prendo l'Oki prima di correre")
+                .call()
+                .content();
+
+        Prompt prompt = sent.get(0);
+        assertThat(prompt.getSystemMessage().getText())
+                .as("il prompt di sistema è nostro, e nomina l'Oki come esempio di cosa non dire")
+                .contains("Oki");
+        assertThat(prompt.getUserMessage().getText())
+                .isEqualTo("Sì, prendo l'[medicine] prima di correre");
+        assertThat(prompt.getInstructions())
+                .filteredOn(message -> message.getMessageType() == MessageType.ASSISTANT)
+                .singleElement()
+                .satisfies(said -> assertThat(said.getText())
+                        .isEqualTo("Stai ancora prendendo l'[medicine]?"));
+    }
+
+    @Test
+    @DisplayName("le opzioni della chiamata e le foto arrivano come erano")
+    void theOptionsAndThePhotosStay() {
+        Media photo = new Media(MimeTypeUtils.IMAGE_JPEG, new ByteArrayResource(new byte[] {1, 2, 3}));
+
+        client().prompt()
+                .options(ChatOptions.builder().maxTokens(123).build())
+                .user(user -> user.text("Il mio piatto, dopo l'Oki").media(photo))
+                .call()
+                .content();
+
+        Prompt prompt = sent.get(0);
+        assertThat(prompt.getOptions().getMaxTokens())
+                .as("le opzioni portano il contesto degli strumenti: senza, il tetto dei giri non vede il turno")
+                .isEqualTo(123);
+        assertThat(prompt.getUserMessage().getMedia()).containsExactly(photo);
+        assertThat(prompt.getUserMessage().getText()).isEqualTo("Il mio piatto, dopo l'[medicine]");
+    }
+
+    @Test
+    @DisplayName("la lettura che scrive una nota tiene il nome: la nota è dell'atleta")
+    void theNoteReaderKeepsTheName() {
+        client().prompt()
+                .advisors(advisor -> advisor.param(UnnamedMedicines.KEEP_THE_NAMES, true))
+                .user("prendo l'Oki prima di correre")
+                .call()
+                .content();
+
+        assertThat(sent.get(0).getUserMessage().getText()).isEqualTo("prendo l'Oki prima di correre");
+    }
+}

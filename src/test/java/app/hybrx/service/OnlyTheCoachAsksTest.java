@@ -73,7 +73,7 @@ class OnlyTheCoachAsksTest {
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)));
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy());
     }
 
     private String notesFor(DashboardBox box) {

@@ -146,6 +146,9 @@ public class SelfReportNotes {
             }
             java.util.UUID callId = reservation.callId();
             var response = client.prompt()
+                    // The note is theirs and they read it back: its medicine keeps its name here, and
+                    // loses it in every coach that reads the note (UnnamedMedicines).
+                    .advisors(advisor -> advisor.param(UnnamedMedicines.KEEP_THE_NAMES, true))
                     .system(language.instructionFor(userId) + EXTRACTION_PROMPT)
                     .user(text)
                     .call()

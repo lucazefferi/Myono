@@ -15,13 +15,21 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 
 import app.hybrx.model.MemorySource;
 
@@ -65,8 +73,32 @@ class SelfReportNotesTest {
     }
 
     private void modelAnswers(String answer) {
-        when(client.prompt().system(anyString()).user(anyString()).call().chatResponse()
-                .getResult().getOutput().getText()).thenReturn(answer);
+        when(client.prompt().advisors(any(Consumer.class)).system(anyString()).user(anyString())
+                .call().chatResponse().getResult().getOutput().getText()).thenReturn(answer);
+    }
+
+    /**
+     * The one call that keeps the medicine's name (scan S-104): every coach reads the athlete's
+     * words unnamed, but the note is theirs and they read it back on their notes page. Through a
+     * client built as {@code AiConfig} builds it, advisor included.
+     */
+    @Test
+    @DisplayName("the note reader reads the medicine by name, where every coach reads it unnamed")
+    void theNoteKeepsTheMedicinesName() {
+        List<Prompt> sent = new ArrayList<>();
+        ChatModel model = mock(ChatModel.class);
+        when(model.call(any(Prompt.class))).thenAnswer(call -> {
+            sent.add(call.getArgument(0));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("NOTHING"))));
+        });
+        CoachClient realClient = new CoachClient(null,
+                ChatClient.builder(model).defaultAdvisors(new UnnamedMedicines()).build());
+
+        new SelfReportNotes(realClient, memory, budget, language)
+                .readAndRemember(ATHLETE, "Per il ginocchio prendo l'Oki prima di correre", "check-up");
+
+        assertThat(sent).singleElement().satisfies(prompt -> assertThat(
+                prompt.getUserMessage().getText()).contains("prendo l'Oki"));
     }
 
     /** The reported case, end to end: a knee described in the check-up becomes a standing note. */

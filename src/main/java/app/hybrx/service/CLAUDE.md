@@ -54,6 +54,16 @@ mistake removes them all.
   dieta del mio nutrizionista» is a fine question (S-061 cost a round of false refusals), and a
   menu in a markdown table is still a menu (S-090). The chat's question goes through `gate`, and the
   corpora in `src/test/resources/coach-topic/` decide: a case goes there before a rule changes.
+- **The model never reads a medicine's name the athlete wrote.** A coach handed «prendo l'Oki»
+  writes it back, and the check withholds it - on the home at every visit (S-104). `UnnamedMedicines`
+  sits on both clients (`AiConfig`) and `BoundedToolRounds` does the same to tool results, so a new
+  prompt block or tool needs nothing. The one call that must keep the name is the one that writes a
+  note the athlete reads back: it passes `UnnamedMedicines.KEEP_THE_NAMES`.
+- **Free text inside a structured answer is checked field by field**, with the rule that fits it: a
+  meal's description is the athlete's own meal (transcript), its advice is the coach's (every rule),
+  an exercise's lighter alternative becomes a button (S-103, S-127). And a withheld answer that was
+  paid for is written down, not dropped - on the home its mark keeps the facts, or the next visit pays
+  for the same refusal again (S-105).
 
 ## Il prompt
 

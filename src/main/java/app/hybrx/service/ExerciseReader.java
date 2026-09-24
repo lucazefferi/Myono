@@ -61,6 +61,8 @@ public class ExerciseReader {
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
     private final ObjectMapper json;
+    /** What checks the alternative before the athlete sees it (see CoachTopicPolicy#screen). */
+    private final CoachTopicPolicy topicPolicy;
 
     /**
      * Gli atleti con una lettura in corso, e se nel frattempo qualcuno ne ha chiesta un'altra
@@ -85,12 +87,13 @@ public class ExerciseReader {
             .build();
 
     public ExerciseReader(ExerciseReadingStore store, CoachClient coach, AiBudgetGuard budget,
-            AthleteLanguage language, ObjectMapper json) {
+            AthleteLanguage language, ObjectMapper json, CoachTopicPolicy topicPolicy) {
         this.store = store;
         this.coach = coach;
         this.budget = budget;
         this.language = language;
         this.json = json;
+        this.topicPolicy = topicPolicy;
     }
 
     /** Dopo ogni scrittura che può aver aggiunto o rinominato un esercizio. */
@@ -263,6 +266,12 @@ public class ExerciseReader {
             String alternative = null;
             if (load == ExerciseLoad.HEAVY_LEGS) {
                 alternative = cleanName(item.path("lighter").asText(null));
+                // The one free text in the answer, and the athlete reads it: it becomes the button
+                // "fai {alternativa}" and the exercise's name in the session (scan S-127). What the
+                // check would not show, the button does not offer; the load stays.
+                if (alternative != null && !topicPolicy.passes(alternative, "exercise reader")) {
+                    alternative = null;
+                }
                 // Un'alternativa che è a sua volta gambe pesanti non è un'alternativa: meglio
                 // proporre solo di toglierlo.
                 if (alternative != null && ExerciseTable.read(alternative)

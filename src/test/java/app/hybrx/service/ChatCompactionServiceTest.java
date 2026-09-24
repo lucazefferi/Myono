@@ -43,7 +43,7 @@ class ChatCompactionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker());
+        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker(), new CoachTopicPolicy());
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
         // Concessa, e con l'id della riga che il chiamante usa per registrare quanto e' costata.
@@ -224,5 +224,38 @@ class ChatCompactionServiceTest {
         assertThat(asked.getValue().getPageSize()).isLessThanOrEqualTo(ChatCompactionService.MOST_PER_RUN);
         assertThat(replaced).isPositive();
         assertThat(replaced * 2_000).isLessThanOrEqualTo(ChatCompactionService.MOST_CHARACTERS_PER_RUN);
+    }
+
+    /**
+     * Scan S-107: il riassunto diventava una nota senza passare dal controllo, e la cronologia che
+     * riassume comprende risposte di prima che ogni risposta fosse controllata - la dieta del 23/09
+     * fra queste. La nota trattenuta non si salva; i messaggi se ne vanno lo stesso, o la stessa
+     * chiamata si pagherebbe, trattenuta di nuovo, ogni notte.
+     */
+    @Test
+    @DisplayName("a summary the check withholds is not stored, and the messages still go")
+    void aWithheldSummaryIsNotKept() {
+        athleteHas(150);
+        modelReplies("Segue il piano da 2000 kcal scritto dal coach: colazione yogurt greco, pranzo"
+                + " riso e pollo, cena salmone; per il ginocchio prende l'Oki prima di correre.");
+
+        int replaced = service.compact(client, USER);
+
+        verify(memory, never()).remember(any(), anyString(), any());
+        verify(messages).deleteAllInBatch(any());
+        assertThat(replaced).isEqualTo(2);
+    }
+
+    /** The note is read on the notes page and by every coach: the boundary is in its prompt. */
+    @Test
+    @DisplayName("the summary is written under the health boundary")
+    void theSummaryKeepsTheHealthBoundary() {
+        athleteHas(150);
+        modelReplies("Ginocchio destro: fastidio sotto carico, gestito riducendo gli squat.");
+
+        service.compact(client, USER);
+
+        verify(client.prompt()).system(org.mockito.ArgumentMatchers.<String>argThat(
+                prompt -> prompt.endsWith(SecureCoachPrompt.HEALTH_BOUNDARY)));
     }
 }

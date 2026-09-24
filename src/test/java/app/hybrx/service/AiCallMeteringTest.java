@@ -45,9 +45,12 @@ class AiCallMeteringTest {
 
     /**
      * {@link CoachClient} holds the clients and {@link AiConfigNames#CONFIG} builds them; neither
-     * makes a call. Everything else that can reach the provider has to answer to the budget.
+     * makes a call. {@link UnnamedMedicines} reads the prompt of a call somebody else makes - and
+     * meters - to change its words: {@code request.prompt()} is the call's content, not a new call.
+     * Everything else that can reach the provider has to answer to the budget.
      */
-    private static final List<String> HOLDS_THE_CLIENT_BUT_NEVER_CALLS = List.of("CoachClient.java");
+    private static final List<String> HOLDS_THE_CLIENT_BUT_NEVER_CALLS =
+            List.of("CoachClient.java", "UnnamedMedicines.java");
 
     /** Marker for the class name of the config, kept as a nested type to avoid a magic string. */
     private static final class AiConfigNames {

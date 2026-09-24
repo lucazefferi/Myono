@@ -381,6 +381,8 @@ public class DashboardCommentService {
     private final AthleteEventService athleteEvents;
     /** Gli infortuni aperti della pagina Infortuni: vedi {@link OpenInjuries}. */
     private final OpenInjuries injuries;
+    /** What checks every answer before the athlete reads it, stored ones included. */
+    private final CoachTopicPolicy topicPolicy;
     private final UserService users;
     private final TrainingHistoryService history;
     private final NextWorkoutService nextWorkout;
@@ -392,9 +394,10 @@ public class DashboardCommentService {
             MemoryService memory, AthleteClock clock, UserService users,
             TrainingHistoryService history, NextWorkoutService nextWorkout,
             PlannedSessionService planned, WeightLogService weights, HealthSleepService sleepReadings, HealthStepsService stepReadings,
-            AthleteEventService athleteEvents, OpenInjuries injuries) {
+            AthleteEventService athleteEvents, OpenInjuries injuries, CoachTopicPolicy topicPolicy) {
         this.comments = comments;
         this.injuries = injuries;
+        this.topicPolicy = topicPolicy;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
         this.nutrition = nutrition;
@@ -440,6 +443,12 @@ public class DashboardCommentService {
         stored.entrySet().removeIf(entry -> !entry.getKey().writesUnprompted());
         stored.entrySet().removeIf(entry ->
                 !entry.getValue().isAbout(entry.getKey(), days.of(entry.getKey())));
+        // And nothing the check would not let through today: the mark of a reading it withheld, or
+        // a reading written before every answer went through it (23/09), which sat under the
+        // "withheld" notice when its rewrite was withheld - «prendi un Oki» under «non la mostro»
+        // (scan S-106). A few short texts per page: the cost of never having to trust the store.
+        stored.entrySet().removeIf(entry -> entry.getValue().isWithheld()
+                || topicPolicy.screen(entry.getValue().html()) != CoachTopicPolicy.Crossing.NONE);
         return stored;
     }
 
@@ -728,20 +737,34 @@ public class DashboardCommentService {
         // the afternoon is a different question from the same words at eleven, and answering it with
         // the morning's sentence would make the button look broken.
         if (existing != null && !existing.needsRewriting(box, day, facts) && !box.isAskable()) {
-            return GymCoachReply.answered(existing.html());
+            return onFile(existing);
         }
         if (existing != null && existing.writesLeftToday(day, box.maxWritesPerDay()) <= 0) {
             // Out of rewrites for today. The advice on file is stale but it is what there is, and
             // showing it is better than showing an error about a limit nobody set.
-            return GymCoachReply.answered(existing.html());
+            return onFile(existing);
         }
 
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
                 COMMENT_RULES + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
         if (reply.isAnswered()) {
             comments.write(userId, box, day, reply.safeHtml(), facts);
+        } else if (CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())) {
+            // Paid for and not shown - and until 24/09 not written down either, so the box stayed
+            // pending and the next visit asked the same facts again, and paid again: a note naming
+            // a medicine made the home ask at every visit, up to the day's allowance (scan S-105).
+            // Written with the facts it was about, the same facts are not asked twice; and written
+            // over the reading that was there, which is not left under the notice (scan S-106).
+            comments.write(userId, box, day, BoxAdvice.WITHHELD, facts);
         }
         return reply;
+    }
+
+    /** What is on file, as a reply: the advice, or the reason there is none to show. */
+    private static GymCoachReply onFile(BoxAdvice existing) {
+        return existing.isWithheld()
+                ? GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY)
+                : GymCoachReply.answered(existing.html());
     }
 
     /**
