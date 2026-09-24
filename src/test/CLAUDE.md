@@ -53,6 +53,16 @@ red, dead copy just stays in the bundle. A word boundary on both sides fixed it 
 turned up four more dead keys hiding behind longer ones. Any identifier searched for in text needs
 one.
 
+**Una guardia fatta di un pattern prova anche il pattern.** `UnescapedOutputTest` diceva di vedere
+`data-th-utext`, e cercava `data-th:utext`, che nessuno scrive: la grafia vera passava, e la
+correzione dell'audit che l'aveva allargata aveva lo stesso errore. E vedeva solo `[(${x})]`, non
+`[(*{bio})]` né `[(#{chiave})]`. Rosso non diventava niente, perché nessun template usava quelle
+forme: è la guardia su un'assenza, che fallisce aperta. Quindi accanto alla scansione una prova che
+dà al pattern ogni forma che promette di vedere, e una che deve lasciare passare
+(`theGuardSeesEverySpelling`, e il suo gemello per `lock_timeout`). Due guardie sulla stessa lista,
+poi, sono due liste che si allontanano: `UnescapedHtmlTest` aveva lo stesso pattern sbagliato, ed è
+stata fusa nell'altra (S-128).
+
 **A test that reads the real clock beside a fixed fixture is a time bomb.** One had a workout dated
 12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the
 19th, on a Saturday, over a commit that never touched it. The rule the code follows — *one reference

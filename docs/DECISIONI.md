@@ -32,6 +32,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (6) — Il memo sullo scan di produzione, e chi lo tiene aggiornato
 - 2026-09-24 — L'architettura dei documenti
 - 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
+- 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
 
 ### Il coach e il modello
 
@@ -18174,3 +18175,35 @@ avvisi di Dependabot da accendere nelle impostazioni del repository (`OPERAZIONI
 L'aggiornamento di htmx alla 2.0.11 e di Chart.js alla 4.5.1 arriva come pull request: htmx fa
 girare ogni pagina, e sette versioni di patch si provano in un browser, non in un lotto di
 sicurezza.
+
+## 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
+
+Le righe di S-128: correzioni vere, tenute da prove che restavano verdi anche togliendole. Per
+ognuna, la prova nuova passa dal codice vero, e poi la correzione è stata tolta per vederla andare
+rossa (diciassette mutazioni, tutte rosse).
+
+- **Profilo** (S-024, S-027): cambio password e azzeramento dei dati sul controller vero, sei
+  tentativi con il limitatore vero - il sesto non arriva a BCrypt - e la password cambiata che
+  chiude le altre sessioni. Era una lettura del sorgente, verde anche con la risposta del
+  limitatore ignorata.
+- **Migrazioni** (S-041): `SET LOCAL lock_timeout` dev'essere la prima istruzione, commenti tolti,
+  e non una riga qualunque del file: scritto dopo l'`ALTER` non limita niente.
+- **Agenda** (S-063): il giro intero sul controller vero, settimana 3 e mese 1, uno spostamento, e
+  si torna lì. La prova scriveva a mano gli attributi di sessione che la pagina doveva scrivere.
+- **Carta palestra** (S-066): il controller vero, con un coach che non risponde, e il frammento
+  reso dal modello che il controller ha scritto.
+- **Seduta già fatta** (S-079): una prova per ingresso - scritta a mano, accettata da una proposta,
+  trascinata, spostata dal perché di un salto, modificata dal modulo, riscritta da un programma -
+  con un database finto che trova le sedute come la query vera.
+- **Ordine dei filtri** (audit del 22/09, A-2): letto da `getOrder()` dei due bean veri, non dalle
+  posizioni nel testo.
+- **Check-up** (audit, C-1): il controller vero, tredici volte in un'ora.
+- **Output non escapato** (audit, B-6): la guardia vedeva solo `[(${x})]`, e cercava
+  `data-th:utext` invece di `data-th-utext`, la grafia vera. Lo ha trovato la prova che dà al
+  pattern ogni forma che promette di vedere, scritta per questo lotto: la correzione dell'audit
+  aveva lo stesso errore. E le guardie erano due, con lo stesso pattern sbagliato: fuse in una.
+
+*Deciso*: una prova che guarda il sorgente resta dove il fatto è del sorgente - la chiamata esatta
+che sanifica prima di scrivere, la proprietà che lascia i filtri alla configurazione - e da
+nessun'altra parte. La regola nuova, per chi scrive una guardia fatta di un pattern, è in
+`src/test/CLAUDE.md`.

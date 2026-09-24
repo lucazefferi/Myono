@@ -120,4 +120,107 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
         assertThat(error).isNull();
         assertThat(tomorrows.getStatus()).isEqualTo(PlannedStatus.DONE);
     }
+
+    /**
+     * Una prova per ingresso, e non per il metodo (S-128): le prove qui sopra chiamano
+     * {@code closeIfAlreadyDone} da sé, e perdere la sua chiamata in uno dei punti che scrivono o
+     * spostano una seduta le lasciava verdi. Qui ogni ingresso passa dal servizio vero, con un
+     * database finto che trova le sedute come la query vera: il giorno, lo sport, lo stato.
+     */
+    private static final class Morning {
+        final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        final ActivityRepository activities = mock(ActivityRepository.class);
+        final AthleteClock clock = mock(AthleteClock.class);
+        final List<PlannedSession> table = new java.util.ArrayList<>();
+        final PlannedSessionService service;
+
+        Morning() {
+            when(clock.today(ATHLETE)).thenReturn(TODAY);
+            when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
+            when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
+                    .thenReturn(List.of(new Activity(UUID.randomUUID(), ATHLETE,
+                            Instant.parse("2026-09-23T05:30:00Z"), "RUNNING")));
+            when(sessions.save(any())).thenAnswer(call -> {
+                table.add(call.getArgument(0));
+                return call.getArgument(0);
+            });
+            when(sessions.findByIdAndUserId(any(), eq(ATHLETE))).thenAnswer(call -> table.stream()
+                    .filter(one -> one.getId().equals(call.getArgument(0))).findFirst());
+            when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(eq(ATHLETE), any(), any(), any()))
+                    .thenAnswer(call -> table.stream()
+                            .filter(one -> one.getPlannedOn().equals(call.getArgument(1))
+                                    && one.getSport() == call.getArgument(2)
+                                    && one.getStatus() == call.getArgument(3))
+                            .toList());
+            service = new PlannedSessionService(sessions, activities, mock(TrainingPlanService.class),
+                    clock, mock(DashboardService.class), mock(MemoryService.class));
+        }
+
+        PlannedSession tomorrowsRun() {
+            PlannedSession run = new PlannedSession(ATHLETE);
+            run.describe(SportType.RUNNING, TODAY.plusDays(1), null, null, (short) 45, null, null);
+            table.add(run);
+            return run;
+        }
+
+        PlannedSession only() {
+            assertThat(table).hasSize(1);
+            return table.get(0);
+        }
+    }
+
+    @Test
+    @DisplayName("ingresso: scritta a mano per oggi, dopo la corsa")
+    void writtenByHand() {
+        Morning morning = new Morning();
+
+        morning.service.schedule(ATHLETE, new app.hybrx.dto.PlannedSessionForm(
+                TODAY.toString(), "", "RUNNING", "", "45", "", ""));
+
+        assertThat(morning.only().getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
+
+    @Test
+    @DisplayName("ingresso: accettata da una proposta del coach")
+    void adoptedFromAProposal() {
+        Morning morning = new Morning();
+
+        morning.service.adopt(ATHLETE, SportType.RUNNING, TODAY, null, null, (short) 45, null);
+
+        assertThat(morning.only().getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
+
+    @Test
+    @DisplayName("ingresso: trascinata su oggi")
+    void draggedOntoToday() {
+        Morning morning = new Morning();
+        PlannedSession run = morning.tomorrowsRun();
+
+        morning.service.moveTo(ATHLETE, run.getId(), TODAY);
+
+        assertThat(run.getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
+
+    @Test
+    @DisplayName("ingresso: «l'ho spostata» su oggi, dal perché di una seduta saltata")
+    void movedWhenExplainingASkip() {
+        Morning morning = new Morning();
+        PlannedSession run = morning.tomorrowsRun();
+
+        morning.service.explainSkip(ATHLETE, run.getId(), app.hybrx.model.SkipReason.MOVED, null, TODAY);
+
+        assertThat(run.getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
+
+    @Test
+    @DisplayName("ingresso: il modulo che la modifica, sul servizio con il database finto")
+    void editedByTheForm() {
+        Morning morning = new Morning();
+        PlannedSession run = morning.tomorrowsRun();
+
+        morning.service.update(ATHLETE, run.getId(), new app.hybrx.dto.PlannedSessionForm(
+                TODAY.toString(), "", "RUNNING", "", "45", "", ""));
+
+        assertThat(run.getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
 }

@@ -73,6 +73,23 @@ class TheProgrammeLandsOnTheCalendarTest {
                 agenda, mock(PlannedSessionService.class), clock, words);
     }
 
+    /**
+     * Ingresso di S-079: il programma salvato riscrive anche oggi, e se la seduta di oggi era già
+     * fatta la riga nuova lo deve sapere. Qui si guarda che la chiusura parta, con il servizio
+     * dell'agenda al posto suo; cosa chiude lo prova {@code AWorkoutAlreadyDoneClosesTheSessionTest}.
+     */
+    @Test
+    @DisplayName("salvato il programma, la seduta di oggi già fatta si chiude")
+    void todayIsClosedIfAlreadyDone() {
+        open();
+        PlannedSessionService theAgenda = mock(PlannedSessionService.class);
+
+        new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles, notes, agenda,
+                theAgenda, clock, words).saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        verify(theAgenda).closeIfAlreadyDone(ATHLETE, TODAY);
+    }
+
     private List<PlannedSession> written() {
         ArgumentCaptor<PlannedSession> saved = ArgumentCaptor.forClass(PlannedSession.class);
         verify(agenda, org.mockito.Mockito.atLeastOnce()).save(saved.capture());

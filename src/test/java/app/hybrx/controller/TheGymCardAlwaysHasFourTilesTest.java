@@ -118,6 +118,31 @@ class TheGymCardAlwaysHasFourTilesTest {
         assertThat(reply).contains("metric").contains("Non disponibile ora");
     }
 
+    /**
+     * Lo stesso, con il controller vero e il modello che scrive lui. La prova qui sopra mette
+     * {@code ratingAsked} da sé, quindi toglierlo dal controller la lasciava verde (S-128), e il
+     * quarto riquadro spariva di nuovo senza che niente lo dicesse.
+     */
+    @Test
+    @DisplayName("il controller vero, con un coach che non risponde: il quarto riquadro resta")
+    void theRealControllerKeepsTheSquare() {
+        UUID athlete = UUID.randomUUID();
+        app.hybrx.security.CurrentUserProvider current =
+                org.mockito.Mockito.mock(app.hybrx.security.CurrentUserProvider.class);
+        org.mockito.Mockito.when(current.get()).thenReturn(new app.hybrx.security.CurrentUser(
+                athlete, "a@b.c", "A", app.hybrx.model.Role.USER));
+        org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
+
+        String view = new WorkoutEffectivenessController(
+                org.mockito.Mockito.mock(app.hybrx.service.WorkoutEffectivenessService.class), current)
+                .grade(UUID.randomUUID(), model);
+        String reply = process("fragments/effectiveness", "tile",
+                context -> model.asMap().forEach(context::setVariable));
+
+        assertThat(view).isEqualTo("fragments/effectiveness :: tile");
+        assertThat(reply).contains("metric").contains("Non disponibile ora");
+    }
+
     private static String renderTile(app.hybrx.dto.WorkoutRating rating) {
         return process("fragments/effectiveness", "tile", context -> {
             context.setVariable("rating", rating);

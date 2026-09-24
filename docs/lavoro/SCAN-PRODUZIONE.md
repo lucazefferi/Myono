@@ -2135,7 +2135,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-128 — Correzioni tenute da prove che non le vedrebbero sparire
-**BASSO · VERIFICATO (giro 2: per ognuna, la modifica che la toglie e la prova che resta verde) · APERTO (24/09: fatta la riga del controllo su ogni superficie - EveryCoachKeepsTheHealthBoundaryTest guarda ogni chiamata e non il file, vista rossa con una seconda chiamata senza controllo; le altre righe nel lotto delle prove deboli)**
+**BASSO · VERIFICATO (giro 2: per ognuna, la modifica che la toglie e la prova che resta verde) · CORRETTO (tutte le righe: profilo (S-024, S-027) sul controller vero con il limitatore vero; lock_timeout come prima istruzione, commenti tolti (S-041); agenda con il giro intero (S-063); carta palestra dal controller vero (S-066); una prova per ogni ingresso che chiude una seduta (S-079); ordine dei filtri da getOrder() dei bean veri (A-2); check-up tredici volte sul controller vero (C-1); output non escapato: il pattern vede ogni forma inline e data-th-utext, che la guardia (e la correzione dell'audit) cercava come data-th:utext, e le due guardie sono fuse in UnescapedOutputTest (B-6); la riga 1d85cde nel lotto 4b. Diciassette mutazioni viste fallire)**
 
 Ogni correzione qui sotto è nel codice e funziona oggi; è la sua prova che non la tiene. La regola è
 in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo).

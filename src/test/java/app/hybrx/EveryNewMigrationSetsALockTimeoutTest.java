@@ -28,8 +28,13 @@ class EveryNewMigrationSetsALockTimeoutTest {
 
     private static final int FIRST_WITH_THE_RULE = 108;
     private static final Pattern VERSION = Pattern.compile("^V(\\d+)__");
+    /**
+     * The first statement, not a line somewhere: written after the {@code ALTER} it bounds nothing,
+     * and a search of the whole file stayed green on exactly that (scan S-128).
+     */
     private static final Pattern LOCK_TIMEOUT =
-            Pattern.compile("(?im)^\\s*SET\\s+LOCAL\\s+lock_timeout\\s*=");
+            Pattern.compile("(?i)SET\\s+LOCAL\\s+lock_timeout\\s*=\\s*'\\d+s'");
+    private static final Pattern COMMENTS = Pattern.compile("(?s)/\\*.*?\\*/|--[^\\n]*");
 
     @Test
     @DisplayName("da V108 ogni migrazione comincia con SET LOCAL lock_timeout")
@@ -43,13 +48,34 @@ class EveryNewMigrationSetsALockTimeoutTest {
                     continue;
                 }
                 checked++;
-                if (!LOCK_TIMEOUT.matcher(Files.readString(file)).find()) {
+                if (!LOCK_TIMEOUT.matcher(firstStatement(Files.readString(file))).matches()) {
                     missing.add(file.getFileName().toString());
                 }
             }
         }
         assertThat(checked).as("la regola ha almeno una migrazione da guardare").isPositive();
-        assertThat(missing).as("migrazioni senza SET LOCAL lock_timeout (OPERAZIONI.md, migrazioni)")
-                .isEmpty();
+        assertThat(missing).as("migrazioni che non cominciano con SET LOCAL lock_timeout "
+                + "(OPERAZIONI.md, migrazioni)").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la regola guarda la prima istruzione, commenti tolti")
+    void theRuleIsAboutTheFirstStatement() {
+        assertThat(LOCK_TIMEOUT.matcher(firstStatement(
+                "-- perché\n/* anche così */\nSET LOCAL lock_timeout = '5s';\nALTER TABLE t ADD c int;"))
+                .matches()).isTrue();
+        assertThat(LOCK_TIMEOUT.matcher(firstStatement(
+                "ALTER TABLE t ADD c int;\nSET LOCAL lock_timeout = '5s';")).matches())
+                .as("scritto dopo l'ALTER non limita niente").isFalse();
+        assertThat(LOCK_TIMEOUT.matcher(firstStatement(
+                "-- SET LOCAL lock_timeout = '5s';\nALTER TABLE t ADD c int;")).matches())
+                .as("in un commento non è un'istruzione").isFalse();
+    }
+
+    /** The text up to the first semicolon, with the comments taken out. */
+    private static String firstStatement(String sql) {
+        String code = COMMENTS.matcher(sql).replaceAll(" ").strip();
+        int end = code.indexOf(';');
+        return (end < 0 ? code : code.substring(0, end)).strip();
     }
 }

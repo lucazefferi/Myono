@@ -46,10 +46,14 @@ class UnescapedOutputTest {
      * {@code th:utext="…"}, {@code th:utext='…'}, {@code data-th-utext="…"} and the inline
      * {@code [(${…})]}. The old pattern needed the double quote, so the other three would have
      * passed unseen - a guard over an absence that fails open. Security audit of September 2026,
-     * B-6. The inline form is captured with its braces so the allow-list compares like for like.
+     * B-6. The inline form is captured whole, whatever is inside: it saw only {@code [(${x})]}, and
+     * {@code [(*{bio})]}, {@code [(#{key})]} or {@code [(${a} + ${b})]} went through (scan S-128).
+     * And the HTML5 form is {@code data-th-utext}, with a hyphen: the pattern looked for
+     * {@code data-th:utext}, which nobody writes, so the spelling this comment promised to catch
+     * passed too - found by the test below the day it was written.
      */
     private static final Pattern UNESCAPED = Pattern.compile(
-            "(?:data-)?th:utext=[\"']([^\"']*)[\"']|\\[\\((\\$\\{[^}]*\\})\\)\\]");
+            "(?:data-th-|th:)utext=[\"']([^\"']*)[\"']|\\[\\((.*?)\\)\\]");
 
     /**
      * The only expressions allowed to skip escaping, each one sanitised where it is produced.
@@ -79,7 +83,8 @@ class UnescapedOutputTest {
 
         try (Stream<Path> files = Files.walk(TEMPLATES)) {
             for (Path file : files.filter(f -> f.toString().endsWith(".html")).toList()) {
-                String[] lines = Files.readString(file, StandardCharsets.UTF_8).split("\n");
+                String[] lines = withoutComments(Files.readString(file, StandardCharsets.UTF_8))
+                        .split("\n");
                 for (int i = 0; i < lines.length; i++) {
                     Matcher unescaped = UNESCAPED.matcher(lines[i]);
                     while (unescaped.find()) {
@@ -98,6 +103,67 @@ class UnescapedOutputTest {
                         + "with th:text, or put it through CoachReplyRenderer and add it to the list "
                         + "in this test with the reason")
                 .isEmpty();
+    }
+
+    /**
+     * The writers that sanitise before storing still do. A fact about the source - the exact call -
+     * which is what a source check is for: three of the four fields are safe only because their one
+     * caller remembers {@code safeHtml()}, and nothing else would notice a second caller that did
+     * not. (Moved here from {@code UnescapedHtmlTest}, which guarded the same list with the same
+     * weak pattern: two guards on one list is two lists that drift, S-128.)
+     */
+    @Test
+    @DisplayName("the three fields sanitised on write are still sanitised by their writer")
+    void theWritersStillSanitise() throws IOException {
+        assertThat(read("src/main/java/app/hybrx/service/DashboardCommentService.java"))
+                .as("the advice under a dashboard box")
+                .contains("comments.write(userId, box, day, reply.safeHtml(), facts)");
+        assertThat(read("src/main/java/app/hybrx/service/WorkoutSessionService.java"))
+                .as("the coach's comment on an exercise")
+                .contains("exercise.recordFeedback(reply.safeHtml())")
+                .as("and the session summary")
+                .contains("session.recordSummary(reply.safeHtml())");
+    }
+
+    /**
+     * The chat sanitises on read, in {@code ChatHistoryService}: the net under the other three,
+     * because it covers every row already on disk, including one written by a path that did not
+     * sanitise at the time.
+     */
+    @Test
+    @DisplayName("the chat sanitises what it reads, not only what it writes")
+    void theChatSanitisesOnRead() throws IOException {
+        assertThat(read("src/main/java/app/hybrx/service/ChatHistoryService.java"))
+                .contains("fromCoach ? renderer.toSafeHtml(message.getContent()) : message.getContent()");
+    }
+
+    /**
+     * HTML comments out, their line breaks kept so a line number still points at the line. Half of
+     * these templates explain why {@code th:utext} is used or avoided, and a comment is not rendered.
+     */
+    private static String withoutComments(String markup) {
+        Matcher comment = Pattern.compile("(?s)<!--.*?-->").matcher(markup);
+        StringBuilder kept = new StringBuilder();
+        while (comment.find()) {
+            comment.appendReplacement(kept, comment.group().replaceAll("[^\\n]", ""));
+        }
+        return comment.appendTail(kept).toString();
+    }
+
+    private static String read(String path) throws IOException {
+        return Files.readString(Path.of(path), StandardCharsets.UTF_8);
+    }
+
+    /** The pattern catches every unescaped spelling, not only the one in use today (S-128). */
+    @Test
+    @DisplayName("the guard sees every spelling of unescaped output")
+    void theGuardSeesEverySpelling() {
+        for (String unescaped : List.of("<p>[(${note})]</p>", "<p>[(*{bio})]</p>",
+                "<p>[(#{home.title})]</p>", "<p>[(${a} + ${b})]</p>", "<p th:utext=\"${x}\">",
+                "<p th:utext='${x}'>", "<p data-th-utext=\"${x}\">")) {
+            assertThat(UNESCAPED.matcher(unescaped).find()).as(unescaped).isTrue();
+        }
+        assertThat(UNESCAPED.matcher("<p>[[${note}]]</p>").find()).as("[[...]] escapes").isFalse();
     }
 
     /**

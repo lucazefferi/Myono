@@ -1,14 +1,29 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import app.hybrx.dto.DailyCheckInForm;
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.DailyCheckInService;
+import app.hybrx.util.RateLimiter;
 
 /**
  * Salvare il check-up ha un limite all'ora, e sta prima del salvataggio.
@@ -20,23 +35,30 @@ import org.junit.jupiter.api.Test;
  */
 class TheCheckUpIsThrottledTest {
 
-    private static final Path CONTROLLER =
-            Path.of("src/main/java/app/hybrx/controller/DailyCheckInController.java");
-
+    /**
+     * Sul controller vero, tredici volte in un'ora. Qui c'era una lettura del sorgente, che guardava
+     * dove stava la chiamata al limitatore e non se la sua risposta contasse: con il risultato
+     * ignorato restava verde (scan S-128).
+     */
     @Test
-    @DisplayName("il limite per atleta si consuma prima del salvataggio, non dopo")
-    void theLimiterComesBeforeTheSave() throws IOException {
-        String source = Files.readString(CONTROLLER, StandardCharsets.UTF_8)
-                .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//.*", "");
+    @DisplayName("il tredicesimo salvataggio dell'ora non salva, e dice di aspettare")
+    void theThirteenthSaveIsRefused() {
+        UUID athlete = UUID.randomUUID();
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
+        DailyCheckInService checkIns = mock(DailyCheckInService.class);
+        DailyCheckInController controller =
+                new DailyCheckInController(checkIns, current, new RateLimiter(), 12);
 
-        int limite = source.indexOf("rateLimiter.tryConsume(\"check-in:user:\" + userId");
-        int salva = source.indexOf("checkIns.saveToday(");
-        assertThat(limite).as("il limitatore c'e', per atleta").isGreaterThan(0);
-        assertThat(salva).as("e il salvataggio c'e'").isGreaterThan(0);
-        assertThat(limite)
-                .as("il limitatore sta prima: dopo bounderebbe il redirect e non la chiamata")
-                .isLessThan(salva);
-        assertThat(source).contains("checkInsPerHour").contains("Duration.ofHours(1)");
+        RedirectAttributesModelMap last = null;
+        for (int save = 1; save <= 13; save++) {
+            DailyCheckInForm form = new DailyCheckInForm();
+            last = new RedirectAttributesModelMap();
+            controller.saveFromDashboard(form, new BeanPropertyBindingResult(form, "checkInForm"), last);
+        }
+
+        verify(checkIns, times(12)).saveToday(eq(athlete), any());
+        assertThat(last.getFlashAttributes().get("checkInErrorKey")).isEqualTo("checkin.error.tooFast");
     }
 
     @Test
