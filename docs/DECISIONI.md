@@ -35,6 +35,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
 - 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
 - 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
+- 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18585,3 +18586,29 @@ sono regole di allenamento, e le decide Davide; i valori di enum che nessuno pro
 `addTickedByHand` (R4) si tolgono dopo un conteggio in produzione (S-162). I vincoli di
 `DisciplineChoice` che non scattano (S-161) sono un difetto BASSO, non codice morto: toglierli e
 basta lascerebbe il 500 di un modulo costruito a mano.
+
+## 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
+
+Il giro 3 ha trovato nello schema oggetti che nessuno legge (S-163, S-164). Si separano per quello
+che costa toglierli:
+
+- **Una funzione non porta dati, e si toglie.** `touch_ai_memory_updated_at()` della V62 è rimasta
+  quando la V104 ha rifatto la trigger con `set_updated_at()`; sul catalogo nessuna delle 41 trigger
+  la chiama. La V111 la toglie, con `IF EXISTS` e il `lock_timeout` delle altre.
+- **Una colonna porta dati, e non la toglie una sessione di lavoro.** `fit_file_path`,
+  `stored_file_path`, `finished_at`, `period_start`/`period_end`, `macro_cycles.event_id`, le due di
+  provenienza di `activity_sources` e le quattro della telemetria sono scritte e mai lette, ma un
+  `DROP` cancella dati di produzione per sempre, e il `CLAUDE.md` in radice dice che le cancellazioni
+  le decide Luca. Stanno in S-164 con il piano (prima il codice smette di scriverle, poi la migrazione
+  nuova); le colonne che appartengono a un'altra decisione sono scritte lì: Strava in S-021, le note
+  chiuse in S-100, la dieta nella decisione del giro 2.
+
+Le voci basse dei sei rapporti del giro 3 sono entrate nel registro come voci proprie (S-165…S-191),
+riverificate una per una contro il codice di oggi: il rapporto diceva che il watchdog degli import
+cancellava il file, ed è falso (`failAbandoned` chiude il lavoro e il `.FIT` resta) - la voce S-178
+lo dice. Tre osservazioni sono andate in voci che esistevano (S-021, S-100, S-130) invece di aprirne
+di nuove.
+
+*Non fatto, e perché*: nessuna colonna tolta, per la ragione sopra; le voci basse che non chiedono
+una decisione si correggono nei lotti che seguono, quelle che la chiedono (S-169, S-175, S-176,
+S-180, S-188) aspettano chi decide.

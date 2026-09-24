@@ -511,6 +511,7 @@ raggruppano.
   correzione è il ritorno https quando le variabili `MOBILE_*` sono impostate; altrimenti va corretto
   `APP-MOBILE.md`.
 - **Giro 2 (24/09)**: la base URL non fidata (B-7 dell'audit del 22/09) spegne solo i collegamenti nuovi. `StravaConfig.java:24-27` costruisce il client su qualunque `STRAVA_BASE_URL`, e il poller, «Sincronizza», la disconnessione e la cancellazione dell'account arrivano a `StravaClient.refresh`, che manda il segreto dell'applicazione e il refresh token dell'atleta a quell'host. VERIFICATO eseguendo, con un server locale al posto di Strava: `enabled()=false`, e il server riceve `client_secret=…&refresh_token=…`. Lo chiude la rimozione di Strava; fino ad allora, il controllo in un posto solo (`StravaConfig`).
+- **Giro 3 (24/09)**: altre due cose che se ne vanno con Strava. `activities.merged_external_id` (scritta solo a NULL, letta solo da `StravaSyncService` per le righe di prima della V88, con un indice parziale) e `provider_events.last_error` (scritta, mai letta): tolte le colonne nella stessa migrazione. E l'id pubblico Strava nei log accanto allo `userId` (`StravaSyncService` in tre righe, `StravaWebhookController`): una riga basta a legare lo pseudonimo a una persona (GDPR-11 del giro 3); fino alla rimozione, lo pseudonimo salato come per le email.
 
 ### S-022 — Un numero come `1e-64000000` tiene occupato un core per decine di secondi, e uno più lungo spegne il processo
 **ALTO · VERIFICATO (misurato qui a scala ridotta; misurato dal subagente fino a 46 s) · CORRETTO (ogni decimale scritto da qualcuno passa da `Decimals.parse` (al più 12 cifre, virgola spostata al più di 6 posti, controllo prima di ogni conto): i dieci punti che facevano `new BigDecimal(testo)`, un convertitore unico per tutti i moduli (`LocaleConfig.addFormatters`), il peso e i km passati dal modello. `AHugeExponentCostsNothingTest` con un secondo di tempo, vista fallire (peso oltre il secondo, modulo che lasciava passare), e una guardia sul sorgente; DECISIONS 23/09 (9)) · VERIFICATO (giro 2)**
@@ -1712,6 +1713,7 @@ raggruppano.
   `closeAthleteNote` (reversibile, già scritto e oggi usato solo dalle prove), una nota per turno;
   correggere `MODELLO.md`.
 - **Sforzo**: piccolo.
+- **Giro 3 (24/09)**: `ai_memory.resolved_at` e `resolved_because` non le ha mai scritte nessuna versione dell'app: l'unica scrittura era `closeAthleteNote`, che non è mai stato nel catalogo del modello (tolto nel lotto 7b). Tutto quello che le legge vede NULL: il filtro della ricerca, «chiusa il», «È tornato», `POST /memory/{id}/reopen`, e l'indice parziale `idx_ai_memory_open` che copre le stesse righe di `idx_ai_memory_user`. Si decidono con questa voce: se la chat non chiude le note, vanno via colonne, indice, endpoint, ramo del template e il javadoc di `MemoryController.reopen` (che racconta note chiuse dal coach che non ci sono mai state); se le chiude, si rimette la scrittura. In produzione, prima: `SELECT count(*) FROM ai_memory WHERE resolved_at IS NOT NULL` (atteso 0).
 
 ### S-101 — La finestra delle 25 domande si può azzerare con una scrittura concorrente della riga `users`
 **MEDIO · VERIFICATO (lotto 3b del giro 2, 24/09: IT con due transazioni intrecciate su PostgreSQL 16 locale - sul codice di prima un cambio di tema salvato dopo l'apertura rimetteva la finestra a null) · CORRETTO (le colonne della finestra updatable=false, aperte da un UPDATE condizionato in UserAccountRepository.openAllowanceWindow, @DynamicUpdate su UserAccount. TheAllowanceWindowSurvivesAConcurrentSaveIT, rossa sul codice di prima e verde su questo; AllowanceWindowTest per la richiesta concorrente) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL senza @DynamicUpdate e updatable=false)**
@@ -2205,6 +2207,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   S-034); (b) togliere `RecoveryFacts` dai prompt finché (a) non è fatto. In tutti e due i casi una
   prova che rifiuti la frase «non entrano nel coach» finché `RecoveryFacts` ha chiamanti.
 - **Sforzo**: piccolo (b), medio (a).
+- **Giro 3 (24/09)**: quando si allinea l'informativa, l'elenco va completato (GDPR-10): ai prompt vanno anche età, sesso, altezza, FC massima, stile di vita, BMI e massa grassa stimata (`CoachPrompt`), sonno, stanchezza, DOMS, stress e motivazione del check-up, gli interventi e i rientri segnati (`MarkedDates`) e le note; e «alla cancellazione: subito» non dice cosa tiene il fornitore delle richieste già inviate, che si legge sul contratto e non nel repository. Decisione legale, nessun codice.
 
 ### S-131 — Nessun backup provato: la procedura scritta in `OPERAZIONI.md` non ha dove girare
 **ALTO · VERIFICATO (documenti e repository) + PLAUSIBILE (che non ci sia nessun backup: quelli del volume Railway non li ho potuti leggere) · APERTO**
@@ -2645,6 +2648,308 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   delle sedute `DONE` senza attività.
 - **J11**: parametri sempre uguali senza rami dietro (cinque metodi): innocui, restano finché un
   giro non li fonde.
+
+### S-163 — Una funzione del database che nessuna trigger chiama più
+**MORTO · VERIFICATO (giro 3, 24/09: sul catalogo le 41 trigger usano tutte `set_updated_at`) · CORRETTO (V111 la toglie)**
+
+- **Dove**: `touch_ai_memory_updated_at()`, creata dalla V62 per `trg_ai_memory_updated_at`; la V104
+  ha ricreato quella trigger con `set_updated_at()` e la funzione è rimasta.
+- **Impatto**: nessun dato; chi legge lo schema la prende per viva.
+
+### S-164 — Colonne scritte e mai lette: toglierle cancella dati, e lo decide Luca
+**MORTO · VERIFICATO (giro 3, 24/09: bytecode, SQL nativo, vincoli e indici letti per ognuna) · APERTO (decisione di Luca: un DROP cancella dati di produzione)**
+
+- **Sempre NULL, lette solo per copiarsi a vicenda**: `activities.fit_file_path` e
+  `activity_sources.stored_file_path`. Dal 23/09 nessuna sorgente passa un percorso
+  (`FitImportService`, `HealthWorkoutService`, `InAppWorkoutHistory`, `ManualActivityService`,
+  `StravaSyncService` passano `null`); `ensurePrimary` copia l'una nell'altra e la ricostruzione fa il
+  contrario. Le righe vecchie puntano a file che non esistono più (S-005).
+- **Scritte, mai lette**: `macro_cycles.event_id` (con chiave esterna e indice pagati a ogni
+  cancellazione di una data; da usare - il nome della gara sulla pagina del programma - o togliere),
+  `import_jobs.finished_at`, `health_daily_steps`/`health_sleep_nights.period_start` e `period_end`
+  (16 byte a riga, solo nei due `CHECK`), `activity_sources.original_app_id` e
+  `provider_modified_at` (quale app e quale orologio usa l'atleta, tenuto per sempre: minimizzazione,
+  art. 5.1.c).
+- **Scritte per ogni campione, nessuna pagina le chiede**: `telemetry_samples.speed_m_s`, `power_w`,
+  `cadence`, `distance_m` (12 byte su 88; centesimi al mese a mille atleti). I `.FIT` non si
+  conservano più: toglierle le perde per sempre, e se un grafico di potenza o cadenza è in programma
+  restano.
+- **Con altre voci**: `merged_external_id` e `provider_events.last_error` vanno con S-021;
+  `ai_memory.resolved_at`/`resolved_because` con S-100; le quattro colonne di `diet_plans` con la
+  decisione del giro 2.
+- **Correzione proposta**: prima il codice che smette di scriverle, poi il `DROP` in una migrazione
+  nuova (`OPERAZIONI.md`, «additiva poi sottrattiva»). Per `fit_file_path`/`stored_file_path`: il
+  campo, il setter e i due passaggi di copia in `ActivitySourceRepository.ensurePrimary` e nella
+  ricostruzione di `ActivityService`.
+
+### S-165 — Giorni UTC nei tool del coach e nelle barre «per seduta» della home
+**BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · APERTO**
+
+- **Dove**: `ActivityQueryRepository.appendFilters` fa `from.atStartOfDay(ZoneOffset.UTC)`, e lo usano
+  `CoachTools.getTodayWorkout` e `summarise`; `DashboardService.recentSessionVolumes` stampa
+  `startedAt().atZone(ZoneOffset.UTC)`.
+- **Scenario**: fra mezzanotte e le due (d'estate) il coach dice «oggi non ti sei allenato» e la barra
+  porta la data di ieri; con un fuso americano la finestra è sbagliata di ore ogni giorno. Famiglia di
+  S-045.
+- **Correzione proposta**: il fuso dell'atleta nel filtro e nell'etichetta.
+
+### S-166 — Lo storico conta le serie di tutte le sedute per mostrarne dieci
+**BASSO · VERIFICATO (giro 3, 24/09: EXPLAIN ANALYZE, 1000 atleti, 720k serie) · APERTO**
+
+- **Dove**: `TrainingHistoryRepository.PAGE`, le due sottoquery `sets_done`/`sets_total` nel ramo
+  `GYM`: PostgreSQL le calcola per ogni seduta dell'atleta, prima di `ORDER BY … LIMIT`. Il javadoc
+  dice «one small index scan a row over a page of twenty».
+- **Misura**: tre anni di palestra, 68 ms e 43.500 buffer a pagina; contando le serie dopo il `LIMIT`
+  (CTE e `LEFT JOIN LATERAL`), 1,5 ms e 790 buffer, stesse righe.
+- **Correzione proposta**: la variante misurata, e il javadoc che la descrive.
+
+### S-167 — Il grafico per disciplina conta le righe, la percentuale della settimana i giorni
+**BASSO · VERIFICATO (giro 3, 24/09: due camminate lo stesso giorno, 1 giorno contro 2 sedute) · APERTO**
+
+- **Dove**: `ActivityQueryRepository.weeklyVolumesBySport` fa `count(a.id)` e
+  `DashboardService.percentOfTarget` lo confronta con il bersaglio a sedute; la percentuale sulla
+  stessa home conta le giornate, per la regola dell'atleta «più allenamenti dello stesso tipo in un
+  giorno contano come uno».
+- **Correzione proposta**: il confronto con il bersaglio sui giorni distinti nel fuso dell'atleta; il
+  «N ×» mostrato può restare in righe.
+
+### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
+**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · APERTO**
+
+- **Dove**: `WeekProgressRepository.addTickedByHand` aggiunge il `planned_on` delle sedute `DONE`;
+  `PlannedSessionService.moveTo` sposta anche una seduta `DONE`, e l'agenda offre «Sposta».
+- **Correzione proposta**: una seduta fatta non si sposta (il bottone non c'è e il server rifiuta).
+
+### S-169 — Il coach non vede i tempi di gara dichiarati
+**BASSO · VERIFICATO (giro 3, 24/09: `records` dà 42:00 dichiarato, `distanceProgress` 43:30) · APERTO (decisione di prodotto)**
+
+- **Dove**: `ActivityQueryRepository.records` unisce attività e `athlete_results`; `distanceProgress`,
+  l'unica progressione che arriva al prompt, legge solo `activities`.
+- **Correzione proposta**: lo stesso ramo `athlete_results` di `records` (solo corsa, come S-144), o
+  una riga «tempi ufficiali» nel prompt. Da decidere.
+
+### S-170 — Una corsa scritta a mano diventa un record «Rilevato»
+**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · APERTO**
+
+- **Dove**: `ActivityQueryRepository.records` scrive `false AS declared` per ogni attività, anche
+  `source = 'MANUAL'`; la pagina la etichetta «Rilevato». La confusione di S-068 su un'altra pagina.
+- **Correzione proposta**: una corsa scritta a mano è «dichiarata», non «rilevata».
+
+### S-171 — I lavori notturni del modello girano anche sugli account sospesi
+**BASSO · VERIFICATO (giro 3, 24/09: `findEngagedSince` restituisce l'atleta `SUSPENDED`) · APERTO**
+
+- **Dove**: `UserActivitySummaryRepository.findEngagedSince` (intuizioni notturne) e
+  `ChatMessageRepository.findUsersWithMoreMessagesThan` (compattazione) non guardano
+  `account_status`.
+- **Impatto**: `OPERAZIONI.md`: «SUSPENDED is the deliberate lock-out»; eppure ogni notte i dati di un
+  account chiuso fuori vanno al fornitore, e la chiamata si paga.
+- **Correzione proposta**: solo gli account `ACTIVE`, nelle due query.
+
+### S-172 — Una lettura che filtra l'atleta in Java, e una guardia che non la vede
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · APERTO**
+
+- **Dove**: `WeekRearrangementService.apply` fa `sessions.findAllById(...)` e poi filtra `userId` in
+  Java. Oggi non si sfrutta (gli id vengono dal server), ma è l'unica lettura che mette la proprietà
+  sopra la query, e `LayeredArchitectureTest` guarda solo i metodi dichiarati, non le chiamate agli
+  ereditati.
+- **Correzione proposta**: `findByUserIdAndIdIn`, e la guardia sulle chiamate a `findAllById`,
+  `findById`, `getReferenceById`, `deleteById` dei repository degli atleti.
+
+### S-173 — Due elenchi a pagine ordinati su una data sola
+**BASSO · PLAUSIBILE (giro 3, 24/09: sul banco l'ordine è rimasto stabile) · APERTO**
+
+- **Dove**: `AthleteInjuryRepository.findByUserIdOrderByStartedOnDesc` e le gare passate di
+  `AthleteEventRepository`: due infortuni lo stesso giorno possono cambiare pagina. Famiglia di S-046.
+- **Correzione proposta**: l'id come secondo criterio.
+
+### S-174 — `saveToCalendar` legge ogni seduta prima di inserirla
+**BASSO · PLAUSIBILE (giro 3, 24/09: comportamento noto di Spring Data con id assegnato, non eseguito) · APERTO**
+
+- **Dove**: `ProgrammeService.saveToCalendar` fa `save` in un ciclo su `PlannedSession` con l'id
+  assegnato: `merge`, una `SELECT` per riga (~80 per un programma).
+- **Correzione proposta**: da misurare prima; il percorso è raro.
+
+### S-175 — Gli account PENDING mai attivati restano per sempre
+**BASSO · VERIFICATO (giro 3, 24/09: nessun lavoro li tocca, la cancellazione richiede l'accesso) · APERTO (decisione di Luca)**
+
+- **Scenario**: un candidato mai attivato, o l'indirizzo di un terzo iscritto da altri (S-026): email,
+  nome, data di nascita e data del consenso restano senza termine, e chi li ha lasciati non può
+  cancellarli da sé.
+- **Correzione proposta**: un lavoro notturno a fette che cancella i PENDING più vecchi di N giorni,
+  detto in `OPERAZIONI.md` e nell'informativa; o la conferma via email, che chiude anche S-026.
+
+### S-176 — Togliere una gara lascia il suo risultato, invisibile e ancora nei record
+**BASSO · VERIFICATO (giro 3, 24/09: SQL su PostgreSQL, il risultato resta con la nota e conta nei record) · APERTO (decisione)**
+
+- **Dove**: `athlete_results.event_id … ON DELETE SET NULL` (V99, voluto: «cancellare una gara dal
+  calendario non può cancellare il tempo»); nessuna pagina mostra un risultato senza gara, e nessun
+  metodo lo cancella.
+- **Impatto**: FC e nota che l'atleta crede cancellate, che non può vedere né togliere.
+- **Correzione proposta**: da decidere fra tre: il risultato va via con la gara; la conferma lo
+  chiede; lo storico mostra i risultati senza gara con il loro «togli».
+
+### S-177 — La cancellazione dell'account non ha una prova su un database vero
+**BASSO · VERIFICATO (giro 3, 24/09: nessuna IT cancella un account e conta cosa resta) · APERTO**
+
+- **Dove**: `EveryTableGoesWithTheAccountTest` dice che «quella prova esiste dove c'è Docker»: non
+  esiste. La garanzia più importante per un atleta è tenuta da una scansione del testo delle
+  migrazioni.
+- **Correzione proposta**: una IT con una riga per tabella per due atleti, `GdprService.deleteAccount`
+  vero, zero righe del primo e tutte del secondo.
+
+### S-178 — Sei residui di igiene nella cancellazione dell'account
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · APERTO**
+
+- La cache della home non si svuota (`dashboard.invalidate` c'è nell'azzeramento, non qui), e le
+  cache si svuotano prima del commit, quando una richiesta nello stesso istante le ripopola.
+- Né `Clear-Site-Data` né i cookie tolti, a differenza del logout: le pagine che htmx aveva salvato
+  prima di S-121 restano sul dispositivo (anche diff-7).
+- La disconnessione da Strava, chiamata HTTP, sta dentro la transazione: una connessione tenuta fino a
+  ~26 s.
+- Due mappe di `AiBudgetGuard` per atleta (`unlimitedByUser`, `athleteLocks`) senza tetto né scadenza:
+  solo UUID, pochi KB, ma contro la regola delle cache.
+- Il watchdog degli import (`ImportJobQueue.failAbandoned`) chiude un lavoro come fallito e nessuno
+  chiama `forgetTheFile`, contro la regola in radice («deleted when the job ends»): oggi il disco è
+  effimero, con un volume il `.FIT` con la traccia GPS resterebbe.
+- **Correzione proposta**: tutte minime.
+
+### S-179 — Frasi false del giro 3, su dati personali, schema e ramo
+**BASSO · VERIFICATO (giro 3, 24/09: letti contro il codice) · APERTO**
+
+- **Dati personali**: `CoachPrompt` «The provider receives a first name» (falso dal 20/09, e invita a
+  rimetterlo); `FitFileStorage`, `Dockerfile`, `.env.example` sui `.FIT` conservati su un volume;
+  SPECIFICA §3.3 (backup notturno, restore mensile, `.FIT` conservati), RF-12, §3.4, §7.12 (export
+  ZIP con i `.FIT`, log 90 giorni, audit 12 mesi); l'informativa IT/EN «i file caricati» che restano
+  finché c'è l'account (resta solo la foto del profilo).
+- **Schema**: `OPERAZIONI.md` «No cap reads them» sui token (il tetto a token li legge);
+  `TrainingPlanService` «NUMERIC(5,1)» (è `NUMERIC(6,2)`); `EveryTableGoesWithTheAccountTest` sulla
+  prova con Docker.
+- **Ramo**: SPECIFICA §9.4 elenca ancora `updateAthleteNote`/`closeAthleteNote` fra gli strumenti di
+  oggi; `AiBudgetGuard.dailyCap` nomina chiamanti che ora usano `reserveService`; «If execution
+  succeeds» nel prompt, dove il modello non esegue niente; «the confirmation tool» in `ChatService`.
+- **Commenti che promettono**: `AppearanceController` «Three values» e lo sfondo, `app.js` «column,
+  enum, endpoint … all survive», il commento di `data-event-timing` «per lo script che le nasconde»
+  (nessuno script lo legge).
+
+### S-180 — Il nome può tornare al fornitore dentro note scritte prima del 20/09
+**BASSO · PLAUSIBILE (giro 3, 24/09: servono i dati di produzione) · APERTO (un conteggio in produzione, poi decisione di Luca)**
+
+- **Scenario**: fino al 20/09 il prompt apriva con il nome (A-3); le note scritte dal modello in quei
+  mesi (`CHAT_SUMMARY`, `INSIGHT`, `CHAT_NOTE`) possono contenerlo, e le note aperte vanno a ogni
+  domanda.
+- **Verifica da fare**: il conteggio per sorgente delle note aperte che contengono il nome, senza
+  leggerne il testo:
+
+  ```sql
+  SELECT m.source, count(*)
+    FROM ai_memory m JOIN users u ON u.id = m.user_id
+   WHERE m.resolved_at IS NULL
+     AND length(split_part(u.display_name, ' ', 1)) >= 3
+     AND position(lower(split_part(u.display_name, ' ', 1)) IN lower(m.content)) > 0
+   GROUP BY m.source;
+  ```
+- **Correzione proposta**: se non è zero, riscrivere o chiudere quelle note con uno script una tantum,
+  o lasciarle scrivendolo in DECISIONI accanto ad A-3.
+
+### S-181 — Il `.gitignore` non esclude dump, chiavi e heap dump
+**BASSO · VERIFICATO (giro 3, 24/09: letti) · APERTO**
+
+- **Scenario**: `OPERAZIONI.md` fa il restore da `backup.dump` nella cartella corrente; un dump di
+  produzione lasciato nella radice entra con un `git add -A`, e la storia è per sempre.
+- **Correzione proposta**: `*.dump`, `*.hprof`, `*.pem`, `*.key`, `*.p12`, `*.jks`, `*.keystore`,
+  `/*.sql`, `/backups/` nel `.gitignore`, e i comandi con un percorso fuori dal repository.
+
+### S-182 — Quattro pulizie notturne cancellano in un colpo solo
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · APERTO**
+
+- **Dove**: `HealthRateLimiter`, due in `StravaEventQueue`, `RememberedDeviceRepository`: un `DELETE`
+  senza fette, contro la regola di `src/main/resources/db/CLAUDE.md`. Con `statement_timeout=30s` un arretrato grande
+  farebbe fallire la pulizia ogni notte. Oggi le tabelle sono minuscole.
+- **Correzione proposta**: le fette come `purgeOldAiCalls`.
+
+### S-183 — Una dieta scritta per orari o per momenti del giorno passa il controllo
+**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · APERTO**
+
+- **Dove**: `CoachTopicPolicy.MEAL` e `looksLikeMealPlan`: senza la parola di un pasto non c'è pasto.
+  Non è una regressione (`main` fa lo stesso). Famiglia di S-090.
+- **Correzione proposta**: prima i casi nei corpus, poi gli orari e i momenti del giorno fra i segnaposto
+  dei pasti.
+
+### S-184 — Due prove guardano il file, non la chiamata
+**BASSO · VERIFICATO (giro 3, 24/09: sorgente delle prove letto) · APERTO**
+
+- **Dove**: `EveryCoachKeepsTheHealthBoundaryTest.everyOtherSurfaceCarriesIt` accetta un file se
+  contiene il confine in un punto qualunque, e le esenzioni valgono per file intero: una seconda
+  `.system(` senza confine passerebbe (la falla che S-128 ha chiuso per l'altra metà).
+  `UnescapedOutputTest.theWritersStillSanitise` usa `contains` e non vede un secondo scrittore.
+- **Correzione proposta**: ogni chiamata guardata da sola.
+
+### S-185 — Il controllo del disco degli upload può fermare l'avvio
+**BASSO · PLAUSIBILE (giro 3, 24/09: non riprodotto; `getFileStore` può fallire su certi mount) · APERTO**
+
+- **Dove**: `UploadHygieneConfig` in `@PostConstruct`: la misura dello spazio sta nel `try` di
+  `createDirectories`, e un `IOException` diventa `UncheckedIOException`. Il javadoc dice «Said, not
+  enforced».
+- **Correzione proposta**: un errore della sola misura diventa un warn.
+
+### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO**
+
+- **Dove**: la potatura taglia solo `INSIGHT` e `CHAT_SUMMARY`, il tetto delle note a mano conta solo
+  `CHAT_NOTE`; le `SELF_REPORT` (check-up, date segnate, sedute saltate, chat) non rientrano in
+  nessuno dei due, eppure `MemorySource.isGenerated()` le include e DECISIONI dice che la potatura le
+  può togliere. La pagina legge le 500 più recenti, la ricerca del coach tutte.
+- **Scenario**: dopo un anno o due, le note più vecchie non si vedono, non si correggono, non si
+  cancellano una per una - e l'informativa lo promette - ma entrano ancora nel prompt.
+- **Correzione proposta**: `SELF_REPORT` nella potatura, come già dicono la V72 e DECISIONI.
+
+### S-187 — Numeri fuori scala che solo il database rifiuta: un 500
+**BASSO · VERIFICATO (giro 3, 24/09: parser eseguiti sulle classi vere, vincoli provati su PostgreSQL) · APERTO**
+
+- **Programma**: «la settimana più alta» a 5-6 cifre (`macro_cycles.baseline_km_per_week
+  NUMERIC(5,1)`): la gara è già segnata, poi `numeric field overflow`.
+- **Profilo e obiettivi**: vita, collo, fianchi, ostacoli e km hanno il limite solo nel template; il
+  `CHECK` rifiuta al commit.
+- **Dieta fotografata** con un totale fra 1 e 499 kcal: 500 dopo la chiamata pagata (si chiude anche
+  con la decisione sulle colonne di `diet_plans`).
+- Famiglia di S-110, S-159 e S-161: il limite del browser ripetuto nel server.
+- **Correzione proposta**: gli intervalli nel server, fuori scala = non detto o rifiutato con il suo
+  messaggio.
+
+### S-188 — Passi e sonno: si leggono le ultime 14 righe, le altre restano senza lettori
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO (decisione di Luca e Davide)**
+
+- **Scenario**: 365 notti l'anno per atleta, lette solo le ultime due settimane; il sonno è un dato
+  dell'art. 9. L'informativa dice che restano finché si cancellano, quindi è dichiarato, ma niente le
+  usa.
+- **Correzione proposta**: o un lettore (una tendenza), o un taglio oltre N giorni nel lavoro
+  notturno, a fette, detto nell'informativa.
+
+### S-189 — `AccountResetTest` non vede una chiave verso `users` scritta come vincolo
+**BASSO · VERIFICATO (giro 3, 24/09: 30 tabelle trovate dalla prova, 31 nel catalogo) · APERTO**
+
+- **Dove**: la prova cerca `user_id … REFERENCES users` nel `CREATE TABLE` o in `ADD COLUMN`;
+  `health_request_limits` la prende con `ADD CONSTRAINT … FOREIGN KEY` (V91). Oggi innocuo, ma la
+  prossima tabella scritta così resterebbe fuori da «azzera i dati» con la prova verde. La stessa
+  falla chiusa per `EveryTableGoesWithTheAccountTest` nel lotto 15.
+- **Correzione proposta**: la stessa lettura delle chiavi delle due prove, e `health_request_limits`
+  nell'elenco dei tenuti apposta.
+
+### S-190 — L'errore di un import si legge in inglese
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO**
+
+- **Dove**: `ImportJobPoller` e `ImportJobQueue` scrivono frasi inglesi in `import_jobs.error_message`,
+  e `fragments/import-jobs.html` le stampa: «The file is damaged or not a recognised activity file.»
+- **Correzione proposta**: una chiave di messaggio tradotta nella vista, con la frase vecchia come
+  ripiego.
+
+### S-191 — `SkipReason.MOVED` non è nel `CHECK` del database
+**BASSO · VERIFICATO (giro 3, 24/09: enum contro `CHECK`, sedici confrontati) · APERTO**
+
+- **Dove**: l'enum ha cinque voci, `chk_planned_skip_reason` quattro. Oggi nessuna strada salva
+  `MOVED`; un chiamante nuovo di `skip(MOVED)` sarebbe un 500.
+- **Correzione proposta**: una prova che confronta gli enum salvati come testo con i loro `CHECK`, e
+  `MOVED` fuori dall'enum salvabile o dentro il `CHECK`.
 
 ## Codice morto (giro 1)
 
