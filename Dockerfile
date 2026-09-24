@@ -11,7 +11,7 @@
 # mirror.gcr.io), which gave the same digest - Docker Hub itself was rate-limiting.
 
 # ---------- build stage ----------
-FROM maven:3.9-eclipse-temurin-21@sha256:c2a2c58516d160f43b50f12baa427ca86989e0bc942609e04aff61da5d9a7d74 AS build
+FROM maven:3-eclipse-temurin-26@sha256:c30718f442eb39c55b2d45440bb849d8755ad8d9d6ef67aadefcce150267116f AS build
 WORKDIR /app
 
 # Copy the POM first so the dependency layer is cached until the POM itself changes.
