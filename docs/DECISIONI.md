@@ -97,6 +97,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (19) — Giro 3 dello scan, lotto 14: in palestra, il nome di un esercizio aggiunto e un carico scritto male
 - 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
 
+- 2026-09-24 (42) — Una foto in chat senza testo: il coach diceva di non vedere immagini, e le vedeva
+
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
 - 2026-08-29 — Le schede palestra hanno un giorno, e la colonna del giorno ha uno sforzo
@@ -19315,3 +19317,25 @@ rosse togliendo il tetto per atleta e il limite delle visite. `LoginThrottleFilt
 una GET a `/login` non tocca il limitatore: il suo scopo era che guardare la pagina non è un
 tentativo di accesso, e adesso dice quello (nessun secchio `login:` toccato). Gli undici chiamanti
 passano l'atleta che avevano già in mano; le prove che li simulano sono aggiornate.
+
+## 2026-09-24 (42) — Una foto in chat senza testo: il coach diceva di non vedere immagini, e le vedeva
+
+Riportato da Luca alle 23:13, con lo screenshot: *«se carico una foto dalla chat e premo invio senza
+scrivere nulla prima, mi dice che non può leggere le foto»*. Due risposte uguali, *«Non posso
+visualizzare o analizzare immagini»*, la seconda con *«se vuoi discutere di questo pasto»*.
+
+**La causa.** La foto al modello arrivava: provato nell'app in locale, con un finto fornitore che
+registra le richieste, l'ultimo turno è testo più immagine, con e senza testo scritto, e lo screenshot
+lo conferma («questo pasto»). Mancavano due cose. Le istruzioni della chat non dicevano da nessuna
+parte che in chat arrivano foto; e al posto del testo vuoto il server scriveva solo «Guarda questa
+foto.», che non chiede niente. Con così poco gpt-4o-mini ripiega sulla frase di rito, e la seconda
+volta la ripete perché la trova nella conversazione. Il riquadro rosso «Scrivi prima una domanda»
+sotto era un terzo invio con il campo della foto già svuotato dal primo: corretto così.
+
+**Cosa cambia.** Un blocco `PHOTOS` nelle istruzioni della chat: le foto arrivano, il coach le vede,
+risponde da coach entro le regole di sempre, e non dice di non vedere immagini nemmeno se una sua
+risposta prima l'aveva detto. E la frase del server diventa «Guarda questa foto e dimmi cosa ne
+pensi.». `TheCoachKnowsItSeesPhotosTest`, rossa sul codice di prima.
+
+**Cosa non si prova qui.** Che gpt-4o-mini obbedisca: la chiave del fornitore non è in questo
+ambiente. Si riprova dal telefono dopo il deploy, in una conversazione nuova.

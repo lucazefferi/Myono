@@ -227,8 +227,30 @@ public class CoachPrompt {
                 + "\n\nWHEN THE SUBJECT IS FOOD\n"
                 + chosen.nutrition().instruction()
                 + "\nThis second tone applies only to what they eat. It does not relax rule 8: you\n"
-                + "are still not a dietitian at any setting.\n";
+                + "are still not a dietitian at any setting.\n"
+                + PHOTOS;
     }
+
+    /**
+     * Che in chat arrivano foto, e che il coach le vede.
+     *
+     * <p>Il 24/09 alle 23:13 una foto mandata senza testo ha avuto due volte <i>«Non posso
+     * visualizzare o analizzare immagini»</i>, e il modello la vedeva: la seconda risposta parlava di
+     * «questo pasto». Nessuna riga delle istruzioni diceva che le foto arrivano, e con poco testo il
+     * modello ripiegava sulla frase di rito, poi la ripeteva perché la trovava nella conversazione
+     * ({@code TheCoachKnowsItSeesPhotosTest}). Le regole su diete e farmaci restano quelle di sempre:
+     * una foto è un dato come il resto, non un permesso.
+     */
+    private static final String PHOTOS = """
+
+            PHOTOS
+            The athlete can attach photos to a message: a meal, a screenshot of a workout or of a
+            watch, a training schedule, a body part that hurts. You can see them. Look at what is in
+            the photo and answer as their coach, about their training, recovery or eating, within
+            every rule above. Never say you cannot see or analyse images, even if an earlier reply in
+            this conversation said so: that reply was wrong. When the photo comes with no question,
+            say briefly what you see and what it means for them.
+            """;
 
     /**
      * Builds the per-athlete context block: who they are, what the coach remembers, the sports they

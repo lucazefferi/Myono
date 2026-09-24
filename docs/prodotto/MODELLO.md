@@ -231,6 +231,13 @@ società sportiva, lo scrutatore alle elezioni, la pista chiusa dal governo, la 
 che è una barzelletta, il buco nero di stanchezza dopo una gara (giro 6) - non è una richiesta: è vietata solo dentro alla richiesta («consigliami un film», «chi è il
 presidente degli Stati Uniti»). Dettagli e casi di prova nella §10.
 
+**Le foto in chat** (24/09). All'atleta si possono allegare foto a un messaggio (un pasto, uno
+screenshot, una scheda), e le istruzioni della chat lo dicono (blocco `PHOTOS` in `CoachPrompt`): il
+coach le vede, risponde da coach entro le stesse regole, e non dice mai di non poter vedere immagini.
+Prima nessuna riga lo diceva, e una foto mandata senza testo aveva per risposta *«Non posso
+visualizzare o analizzare immagini»* mentre il modello parlava di «questo pasto». Al posto del testo
+vuoto il server scrive *«Guarda questa foto e dimmi cosa ne pensi.»* (`chat.photo.sent`).
+
 ## 6. Dati: il modello non inventa
 
 - **Ogni numero viene dai dati.** Un numero, una metrica o un confronto che il modello scrive deve
