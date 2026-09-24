@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.SetFields;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.TrainingHistoryService;
@@ -124,7 +125,7 @@ public class WorkoutSessionController {
     /** One page of the history, for the page and for the fragment alike. */
     private void addHistory(Model model, int page) {
         UUID userId = currentUser.get().id();
-        int wanted = Math.max(page, 0);
+        int wanted = Pages.within(page);
         model.addAttribute("workouts", history.page(userId, wanted));
         model.addAttribute("page", wanted);
         model.addAttribute("total", history.count(userId));

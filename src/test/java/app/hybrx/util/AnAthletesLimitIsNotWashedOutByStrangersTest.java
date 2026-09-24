@@ -69,4 +69,39 @@ class AnAthletesLimitIsNotWashedOutByStrangersTest {
         assertThat(ATHLETE_KEY_BY_HAND.matcher("limiter.tryConsume(\"chat:user:\" + id, 3, DAY)").find())
                 .as("la guardia vede la forma che rifiuta").isTrue();
     }
+
+    /**
+     * E uno sconosciuto si conta per rete, mai per indirizzo esatto: un IPv6 è un /64 intero, e un
+     * indirizzo esatto è un secchio nuovo a ogni richiesta - tentativi senza fine e chiavi nuove che
+     * cacciano quelle degli altri. La regola c'era; la GET di verifica del webhook Strava contava
+     * ancora {@code ips.resolve(request)} (scan, giro 4).
+     */
+    private static final Pattern EXACT_ADDRESS =
+            Pattern.compile("tryConsume\\([^;]*\\+\\s*ips\\.resolve\\(");
+
+    @Test
+    @DisplayName("nessun limite degli sconosciuti sull'indirizzo esatto")
+    void strangersAreCountedByNetwork() throws IOException {
+        List<String> exact;
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java"))) {
+            exact = sources.filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> {
+                        try {
+                            return EXACT_ADDRESS.matcher(Files.readString(path)).find();
+                        } catch (IOException unreadable) {
+                            throw new IllegalStateException(unreadable);
+                        }
+                    })
+                    .map(Path::toString)
+                    .toList();
+        }
+        assertThat(exact).as("usa ClientIpResolver.networkOf(ips.resolve(request))").isEmpty();
+        assertThat(EXACT_ADDRESS.matcher("rateLimiter.tryConsume(\"x:\" + ips.resolve(request), 60, M)").find())
+                .as("la guardia vede la forma che rifiuta").isTrue();
+        assertThat(EXACT_ADDRESS.matcher("rateLimiter.tryConsume(\"x:\" + source, 60, M)").find())
+                .as("e lascia passare la rete").isFalse();
+        assertThat(EXACT_ADDRESS.matcher(
+                "rateLimiter.tryConsume(\"x:\" + ClientIpResolver.networkOf(ips.resolve(request)), 60, M)").find())
+                .as("anche calcolata sul posto").isFalse();
+    }
 }

@@ -10,14 +10,19 @@ import app.hybrx.service.Durations;
  * @param distance la distanza canonica: {@code 5k}, {@code 10k}, {@code half}, {@code marathon}
  * @param seconds il tempo
  * @param when il giorno
- * @param origin da dove viene: {@code detected} l'orologio, {@code race} un risultato di gara
- *     dichiarato dall'atleta, {@code hand} un allenamento scritto a mano. <b>È una distinzione che
+ * @param origin da dove viene: {@link #DETECTED} l'orologio, {@link #RACE} un risultato di gara
+ *     dichiarato dall'atleta, {@link #MANUAL} un allenamento scritto a mano. <b>È una distinzione che
  *     si vede</b>: il tempo ufficiale di una gara e quello che segna il GPS non coincidono quasi
  *     mai, e un record che non dice da dove viene è un record che qualcuno contesterà guardando
  *     l'orologio. Era un sì/no, e una corsa scritta a mano risultava «Rilevato» (scan, giro 3,
- *     S-170).
+ *     S-170). Non {@code hand}: quello è il record scritto fra i propri, e una riga che lo dice il
+ *     nascondiglio la salta - la X su una corsa a mano non toglieva niente (scan, giro 4).
  */
 public record PersonalRecord(String distance, int seconds, LocalDate when, String origin) {
+
+    public static final String DETECTED = "detected";
+    public static final String RACE = "race";
+    public static final String MANUAL = "manual";
 
     /** Il tempo come si legge, {@code 42:07}. Qui e non nel template: è una conversione. */
     public String timeAsWritten() {

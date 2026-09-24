@@ -1495,12 +1495,10 @@ public class PlannedSessionService {
             LocalDate when = session.getPlannedOn();
 
             if (why == SkipReason.MOVED) {
-                if (moveTo != null) {
-                    session.moveTo(moveTo);
-                    closeIfAlreadyDone(userId, moveTo);
-                }
-                trainingChanged(userId);
-                return true;
+                // Dalla stessa strada dello «Sposta»: qui la seduta si spostava direttamente, anche
+                // fatta e anche al 2023 (scan, giro 4). moveTo dice di no a tutte e due, e chiude la
+                // seduta se sul giorno nuovo c'e' gia' l'allenamento.
+                return moveTo != null && this.moveTo(userId, sessionId, moveTo) == null;
             }
 
             session.skip(why);

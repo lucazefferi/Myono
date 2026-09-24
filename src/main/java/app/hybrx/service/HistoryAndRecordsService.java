@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.TextLimits;
 
 import java.math.BigDecimal;
@@ -167,7 +168,7 @@ public class HistoryAndRecordsService {
         for (var entry : everything.entrySet()) {
             List<RecordRow> rows = entry.getValue();
             total.put(entry.getKey(), rows.size());
-            int from = entry.getKey().id().equals(open) ? Math.max(0, page) * A_PAGE : 0;
+            int from = entry.getKey().id().equals(open) ? Pages.within(page) * A_PAGE : 0;
             // Una pagina oltre la fine non è un errore: è un indirizzo vecchio, o una riga
             // cancellata mentre la si guardava. Si torna alla prima invece di mostrare il vuoto.
             if (from >= rows.size()) {
@@ -175,7 +176,7 @@ public class HistoryAndRecordsService {
             }
             shown.put(entry.getKey(), rows.subList(from, Math.min(from + A_PAGE, rows.size())));
         }
-        return new RecordsOnScreen(shown, total, Math.max(0, page));
+        return new RecordsOnScreen(shown, total, Pages.within(page));
     }
 
     /** Quello che la schermata dei record riceve: le righe da mostrare, quante sono, dove siamo. */
@@ -441,7 +442,7 @@ public class HistoryAndRecordsService {
     @Transactional(readOnly = true)
     public List<AthleteInjury> injuries(UUID userId, int page) {
         return injuries.findByUserIdOrderByStartedOnDescIdDesc(userId,
-                PageRequest.of(Math.max(0, page), A_PAGE));
+                PageRequest.of(Pages.within(page), A_PAGE));
     }
 
     /** Quanti ne ha in tutto: è il numero che dice se c'è una pagina dopo. */

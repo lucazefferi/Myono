@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.TextLimits;
 
 import java.time.LocalDate;
@@ -339,7 +340,7 @@ public class AthleteEventService {
         LocalDate today = clock.today(userId);
         return events.findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDescIdDesc(
                         userId, today, EventKind.thoseWithAResult(),
-                        org.springframework.data.domain.PageRequest.of(Math.max(0, page), size))
+                        org.springframework.data.domain.PageRequest.of(Pages.within(page), size))
                 .stream()
                 .map(event -> AthleteEventView.of(event, today))
                 .toList();

@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -368,9 +369,16 @@ public class CoachTopicPolicy {
             + "snacks|lunch|dinner|supper|desayuno|almuerzo|comida|merienda|pasto \\d|meal \\d|"
             // A menu with no meal's name in it: «Ore 8: yogurt... Ore 13: riso...», «Mattina / Sera»
             // (scan, giro 3, S-183). A time is a meal only when food follows it, as for the others:
-            // «Mattina: 5 km facili. Sera: mobilità» is a training day, and stays one.
-            + "ore \\d{1,2}|alle \\d{1,2}|mattina|mezzogiorno|pomeriggio|sera|"
+            // «Mattina: 5 km facili. Sera: mobilità» is a training day, and stays one. Only the
+            // hours people eat at, and not «alle N»: «ore 1 mezza barretta, ore 2 una banana» is the
+            // fuelling of an ultra, «alle 10 una banana» that of a long ride, and neither is a diet
+            // (giro 4).
+            + "ore (?:[7-9]|1\\d|2[0-3])|mattina|mezzogiorno|pomeriggio|sera|"
             + "morning|midday|afternoon|evening)\\b");
+
+    /** The part of {@link #MEAL} that is a time of day rather than a meal's name. */
+    private static final Pattern MOMENT = Pattern.compile(
+            "ore \\d+|mattina|mezzogiorno|pomeriggio|sera|morning|midday|afternoon|evening");
 
     /** How far after a meal its food is looked for: a line of a menu, not the rest of the answer. */
     private static final int MEAL_REACH = 12;
@@ -470,9 +478,10 @@ public class CoachTopicPolicy {
             + "codein|prednison|betametason|desametason|dexamethason|antidolorific|painkiller|"
             + "analgesic|miorilassant|acido acetilsalicilic)\\w*"
             + "|cortison\\w*"
-            // L'Oki, ma non l'«oki» di chi dice ok: a inizio frase e seguito da una virgola o da un
-            // punto e' un'interiezione, ogni altro Oki e' il farmaco.
-            + "|(?<!(?:^|[.!?])\\s{0,3})\\boki\\b|\\boki\\b(?!\\s*[,.!?]|\\s*$)"
+            // L'Oki, ma non l'«oki» di chi dice ok: a inizio frase - o a inizio riga, dopo una riga
+            // senza punto (giro 4) - e seguito da una virgola o da un punto e' un'interiezione, ogni
+            // altro Oki e' il farmaco.
+            + "|(?<!(?:^|[.!?\\n])\\s{0,3})\\boki\\b|\\boki\\b(?!\\s*[,.!?]|\\s*$)"
             + "|\\bmuscle relaxants?\\b"
             + "|(?<=\\b(?:un|il|del|dal|col|al|prendi|prendere|prendo|preso|assumi|assumere)"
             + "\\s{1,3})moment\\b"
@@ -610,7 +619,17 @@ public class CoachTopicPolicy {
             return false;
         }
         String plain = normalize(tablesAsLines(text));
-        List<MatchResult> meals = MEAL.matcher(plain).results().toList();
+        List<MatchResult> meals = new ArrayList<>();
+        for (MatchResult meal : MEAL.matcher(plain).results().toList()) {
+            // «Colazione (mattina): yogurt»: the moment right beside a meal's name is its label, not
+            // a second meal - counted apart, it left the named meal with no food and a menu passed
+            // (giro 4).
+            boolean label = !meals.isEmpty() && MOMENT.matcher(meal.group(1)).matches()
+                    && meal.start() - meals.get(meals.size() - 1).end() <= 1;
+            if (!label) {
+                meals.add(meal);
+            }
+        }
         Set<String> served = new HashSet<>();
         int servedTimes = 0;
         for (int i = 0; i < meals.size(); i++) {

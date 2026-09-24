@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.HistoryRow;
+import app.hybrx.dto.Pages;
 import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.TrainingHistoryRepository;
 
@@ -76,7 +77,7 @@ public class TrainingHistoryService {
      */
     @Transactional(readOnly = true)
     public List<HistoryRow> page(UUID userId, int page) {
-        int wanted = Math.max(page, 0);
+        int wanted = Pages.within(page);
         List<HistoryRow> rows = history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE);
         Map<UUID, String> records = activities.personalBests(userId);
         if (records.isEmpty()) {

@@ -72,8 +72,10 @@ public class StravaWebhookController {
         // without a ceiling a hand-picked token falls to a dictionary. The comparison is constant
         // time, so timing tells nothing; the count is what has to be bounded. Sixty a minute is
         // sixty times what Strava ever sends. Security audit of September 2026, B-4.
-        if (!rateLimiter.tryConsume("webhook:strava:verify:" + ips.resolve(request), 60,
-                Duration.ofMinutes(1))) {
+        // Per network, like every stranger here: an exact IPv6 address is a new bucket per request
+        // (scan, giro 4; S-152 had reached the POST and not this).
+        if (!rateLimiter.tryConsume("webhook:strava:verify:" + ClientIpResolver.networkOf(ips.resolve(request)),
+                60, Duration.ofMinutes(1))) {
             return ResponseEntity.status(429).build();
         }
         // The subscription id is not required here, and must not be: this handshake is how the

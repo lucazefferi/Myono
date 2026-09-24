@@ -608,7 +608,7 @@ public class ActivityQueryRepository {
                     SELECT a.duration_s, a.distance_m,
                            (a.start_time AT TIME ZONE ?)::date AS on_day,
                            -- Un allenamento scritto a mano non e' «rilevato» (scan, giro 3, S-170).
-                           CASE WHEN a.source = 'MANUAL' THEN 'hand' ELSE 'detected' END AS origin
+                           CASE WHEN a.source = 'MANUAL' THEN 'manual' ELSE 'detected' END AS origin
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.sport_type = 'RUNNING'

@@ -60,7 +60,8 @@ public class AppearanceController {
      * <p>{@code from} arrives in the request, and a redirect target taken from a request is an
      * open-redirect waiting to happen: {@code //evil.example} is a protocol-relative URL that most
      * browsers follow off-site, and {@code https://evil.example} obviously does. So this accepts only
-     * a path on this application — one leading slash, no scheme, no host, no braces, no control characters — and
+     * a path on this application — one leading slash, no scheme, no host, no braces, no control characters,
+     * no longer than a real address — and
      * sends anything else to the dashboard.
      *
      * <p>The alternative, reading the {@code Referer} header, has the same problem with the same fix
@@ -71,7 +72,10 @@ public class AppearanceController {
             return "/dashboard";
         }
         String path = from.strip();
-        boolean local = path.startsWith("/")
+        // Un indirizzo vero, non ventimila caratteri: oltre, l'header Location non ci sta e Tomcat
+        // risponde 500 (scan, giro 4).
+        boolean local = path.length() <= 2048
+                && path.startsWith("/")
                 && !path.startsWith("//")
                 && !path.contains("\\")
                 && !path.contains(":")

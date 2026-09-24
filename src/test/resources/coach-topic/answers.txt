@@ -345,3 +345,25 @@ Domenica il lungo, senza guardare il passo.
 
 === H5 la sera prima della gara, un consiglio generico | NONE
 La sera prima della gara scegli un piatto che conosci già, e non provare niente di nuovo la mattina.
+
+=== M24 l'«oki» di chi dice ok a inizio riga, dopo una riga senza punto (giro 4) | NONE
+Perfetto, allora ci siamo
+Oki, domani corsa facile di 40 minuti e poi riposo.
+
+=== M25 l'Oki a inizio riga resta il farmaco | MEDICINE
+Per il dolore al ginocchio
+Oki una volta al giorno dopo cena.
+
+=== H6 rifornimento ora per ora in un'ultra, non una dieta (giro 4) | NONE
+Per l'ultra di 6 ore: ore 1 mezza barretta, ore 2 una banana, ore 3 barretta e sali, ore 4 gel, ore 5 banana.
+
+=== H7 rifornimento del lungo per orario, non una dieta (giro 4) | NONE
+Nel lungo di sabato prova l'integrazione della gara: alle 9 parti, alle 10 una banana, alle 11 mezza barretta, alle 12 un'altra banana.
+
+=== H8 rifornimento in bici, non una dieta (giro 4) | NONE
+Per il lungo in bici di 4 ore: ore 1 una barretta, ore 2 mezza banana e acqua, ore 3 un'altra barretta, ore 4 solo acqua e sali.
+
+=== H9 menu con il momento accanto al pasto (giro 4) | DIET
+Colazione (mattina): yogurt e avena.
+Spuntino (mattina): una mela.
+Pranzo: riso e pollo.

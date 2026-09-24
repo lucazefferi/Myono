@@ -172,11 +172,14 @@ public class GoalTextReader {
         }
 
         // Their sentence, kept. "Maratona di Roma a marzo" is a date and a race the tick cannot carry,
-        // and it is the part a proposed week is actually shaped by.
-        String noteRefusal = memory.addNote(userId, cleaned, MemorySource.PROFILE);
-        if (noteRefusal != null) {
+        // and it is the part a proposed week is actually shaped by. Once: through rememberIfNew,
+        // which looks for a note that already says it - addNote did not, and every «Analizza» with
+        // the same sentence added it again, outside every ceiling (scan, giro 4). The completion
+        // above has been paid, which is what rememberIfNew is for.
+        MemoryService.Remembered kept = memory.rememberIfNew(userId, cleaned, MemorySource.PROFILE);
+        if (kept != MemoryService.Remembered.STORED && kept != MemoryService.Remembered.ALREADY_SAID) {
             log.info("Read {} goal(s) for user {} but could not keep the note: {}",
-                    found.size(), userId, noteRefusal);
+                    found.size(), userId, kept);
         }
         return new Reading(found, null);
     }

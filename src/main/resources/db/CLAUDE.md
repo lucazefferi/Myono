@@ -89,4 +89,7 @@ itself, or it fails, and a failed migration is an application that does not boot
 migrazione.** Altrimenti è un 500 al commit sul primo atleta che lo sceglie, e la suite non lo vede:
 costruisce i servizi con i mock. `EveryStoredEnumFitsItsCheckIT` li confronta sul catalogo vero; un
 valore che non si salva mai apposta (`SkipReason.MOVED`) sta nel suo elenco, con il punto del codice
-che lo impedisce (scan, giro 3, S-191).
+che lo impedisce (scan, giro 3, S-191). I campi `@Enumerated` li trova da sola; **un enum scritto come
+`String`** (`X.id()` in `UserAccount`, o da JDBC) va nella sua `WRITTEN_AS_TEXT`, e un letterale nel SQL
+in `LITERALS`: ogni `CHECK` a elenco del catalogo deve stare in una delle tre, o la prova è rossa
+(giro 4: diciassette colonne non le guardava nessuno).

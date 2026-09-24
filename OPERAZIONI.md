@@ -540,7 +540,7 @@ and `application.properties` in step.
 | `APP_AI_CHAT_MODEL` | `gpt-4o-mini`: the model every coach talks to. Changing it changes the bill per call (§8) - redo the arithmetic first. |
 | `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
-| `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). |
+| `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
 | `STRAVA_BASE_URL` | `https://www.strava.com`: only to point the connector at a mock in a test. Never in production. |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 
@@ -965,15 +965,17 @@ say so in capitals or as a warning:
 
 One workout can reach the database from several places — a watch upload, a provider sync, a session
 finished in the app, and the "add activity manually" box. `DuplicateWorkoutMerge` folds them into a
-single row on the way in, because the week's totals are `count(*)` and `sum(distance_m)` over this
-table and a duplicated session is two sessions and twice the distance in everything downstream: the
+single row on the way in, because the week's totals are the distance summed and the days counted over
+this table, and a duplicated session is twice the distance in everything downstream: the
 acute:chronic ratio, the readiness ring, and the seven-day block in every coach prompt.
 
 Nothing to configure. Two things worth knowing when reading the data:
 
-- A row that absorbed another carries the other recording's id in `merged_external_id`. That column
-  is also the marker for "this row has already accounted for one duplicate" — a row is merged into
-  at most once.
+- Every recording folded into a row is one row of `activity_sources` (provider, its id, what it
+  said), with no limit on how many: a watch, Strava and the app can all be the same workout.
+  `merged_external_id` on `activities` is a leftover from before V88, when it remembered one extra
+  recording and made a third impossible; only `StravaSyncService` still reads it, for rows of that
+  time (scan S-021, S-164).
 - Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
   apart at most. Two workouts of one sport on one day are never folded together — they are two
   workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.

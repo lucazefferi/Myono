@@ -51,6 +51,37 @@ class ADoneSessionStaysOnItsDayTest {
         assertThat(planned.moveTo(ATHLETE, run.getId(), TODAY)).isNull();
     }
 
+    /**
+     * E nemmeno dal riquadro «perché l'hai saltata?»: la risposta «l'ho spostata» spostava la seduta
+     * direttamente, senza guardare se era fatta e senza i limiti di data - anche al 2023 (scan, giro
+     * 4). Ora passa dalla stessa strada dello «Sposta».
+     */
+    @Test
+    @DisplayName("«l'ho spostata» non sposta una seduta fatta, né su un giorno fuori dall'agenda")
+    void theWhyBoxMovesOnlyWhatTheAgendaWould() {
+        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        PlannedSessionService planned = new PlannedSessionService(sessions,
+                mock(ActivityRepository.class), mock(TrainingPlanService.class), clock,
+                mock(DashboardService.class), mock(MemoryService.class));
+
+        PlannedSession done = new PlannedSession(ATHLETE);
+        done.describe(SportType.RUNNING, TODAY.minusDays(1), null, null, null, null, null);
+        done.fulfilledBy(UUID.randomUUID());
+        when(sessions.findByIdAndUserId(done.getId(), ATHLETE)).thenReturn(Optional.of(done));
+        planned.explainSkip(ATHLETE, done.getId(), app.hybrx.model.SkipReason.MOVED, null, TODAY.plusDays(2));
+        assertThat(done.getPlannedOn()).isEqualTo(TODAY.minusDays(1));
+
+        PlannedSession open = new PlannedSession(ATHLETE);
+        open.describe(SportType.RUNNING, TODAY.minusDays(1), null, null, null, null, null);
+        when(sessions.findByIdAndUserId(open.getId(), ATHLETE)).thenReturn(Optional.of(open));
+        planned.explainSkip(ATHLETE, open.getId(), app.hybrx.model.SkipReason.MOVED, null, LocalDate.of(2023, 1, 1));
+        assertThat(open.getPlannedOn()).as("il 2023 non è un giorno dell'agenda").isEqualTo(TODAY.minusDays(1));
+        planned.explainSkip(ATHLETE, open.getId(), app.hybrx.model.SkipReason.MOVED, null, TODAY.plusDays(1));
+        assertThat(open.getPlannedOn()).isEqualTo(TODAY.plusDays(1));
+    }
+
     @Test
     @DisplayName("e l'agenda non la offre: niente tendina, niente «Sposta», niente trascinamento")
     void theAgendaDoesNotOfferIt() throws IOException {

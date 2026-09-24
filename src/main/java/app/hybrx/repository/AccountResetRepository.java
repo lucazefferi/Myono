@@ -42,11 +42,11 @@ public class AccountResetRepository {
     /**
      * The tables, in the order they are cleared.
      *
-     * <p>Parents before nothing: every dependent row here falls by {@code ON DELETE CASCADE} from
-     * one of these, so the list holds only the tables that hang directly off {@code users}.
-     * {@code telemetry_samples} rows go with their activity, the plan's exercises and sets with the
-     * plan, a session's notes and set logs with the session, and a conversation's messages with the
-     * conversation.
+     * <p>Every table here with a {@code user_id} of its own, children before parents where one
+     * points at another ({@code telemetry_samples} before {@code activities}, {@code chat_messages}
+     * before {@code chat_conversations}), so no row points at nothing for an instant. The tables
+     * without a {@code user_id} - the plan's exercises and sets, a session's notes and set logs -
+     * fall by {@code ON DELETE CASCADE} with their parent.
      *
      * <p>{@code import_jobs} is cleared explicitly rather than left to the {@code SET NULL} on its
      * activity: a job whose activity has gone is a row saying a file was once imported, pointing at

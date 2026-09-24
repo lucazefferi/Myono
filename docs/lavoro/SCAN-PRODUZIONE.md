@@ -19,6 +19,18 @@ profondità.
 
 ## Stato
 
+**Giro 4 (24/09): la riverifica dei lotti 10-20.** Una revisione avversaria di ogni correzione del giro
+3, sicurezza e SQL da capo sulle parti toccate, e il codice morto. Sei correzioni del giro 3 non
+reggevano del tutto e si sono riaperte e ricorrette nel lotto 21: S-170 (una regressione: il record a
+mano non si toglieva più), S-150, S-152, S-168, S-183, S-186; S-191 si è allargata in S-197. Voci
+nuove: **9, da S-192 a S-200 — 1 ALTA (S-192, le sessioni anonime), 7 BASSE, 1 codice morto**. Sei
+corrette nel lotto 21; restano S-196 (da misurare), S-198 (testo legale, Luca) e S-200 (la potatura,
+lotto 22). Il giro 4 non chiude lo scan: ha trovato un'ALTA. Segue il giro 5.
+
+**Giro 3 (24/09): le correzioni dei giri 1 e 2 sul ramo.** Voci nuove da S-140 a S-191 - 1 ALTA, 13
+MEDIE, 35 BASSE, 3 di codice morto - corrette nei lotti 10-20 tranne quelle che aspettano una
+decisione (S-156, S-162, S-164, S-169, S-175, S-176, S-180, S-188).
+
 **Giro 2 (24/09): scritto.** Primo passo il confronto con i due audit d'archivio, poi la riverifica di
 ogni voce chiusa, poi le aree del giro 1 più a fondo (contesto sotto). Delle 72 voci chiuse, 62
 reggono con la loro correzione (`VERIFICATO (giro 2)`; nove di queste con una prova che non le
@@ -2519,7 +2531,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: dieci minuti.
 
 ### S-150 — La regola dei farmaci trattiene «una compressa fredda», «una pastiglia di sali» e l'«Oki» di chi dice ok
-**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · CORRETTO (una quantità con una forma non è una dose se è fredda, calda, di ghiaccio, di sali o di elettroliti; «Oki» a inizio frase seguito da virgola o punto è l'interiezione; log della compattazione onesto. Corpus M19-M23 e UnnamedMedicinesTest.anOkAndSomeSaltsAreNotMedicines, viste fallire)**
+**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · CORRETTO (una quantità con una forma non è una dose se è fredda, calda, di ghiaccio, di sali o di elettroliti; «Oki» a inizio frase seguito da virgola o punto è l'interiezione; log della compattazione onesto. Corpus M19-M23 e UnnamedMedicinesTest.anOkAndSomeSaltsAreNotMedicines, viste fallire) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: «Oki» dopo un a capo è l'interiezione come dopo un punto; corpus M24 e M25, M24 visto rosso)**
+
+- **Giro 4 (24/09)**: incompleta. «Inizio frase» era l'inizio del testo o un `.!?`, non un a capo: «Grazie coach\nOki, domani faccio il lungo.» dava `MEDICINE`, e al modello arrivava «[medicine], domani…». Il lookbehind prende anche `\n` (M24 `NONE`), e «Oki» dopo un a capo senza virgola resta il farmaco (M25).
 
 - **Dove**: `CoachTopicPolicy.MEDICINE` (lotti 4a e 4b): «una compressa» e «oki» come parole intere.
 - **Scenario**: il coach consiglia una compressa fredda sul polpaccio o le pastiglie di sali in una
@@ -2542,7 +2556,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: mezz'ora.
 
 ### S-152 — La registrazione conta l'indirizzo esatto e non ha un tetto complessivo, e le sue chiavi svuotano i limiti degli atleti
-**MEDIO (ALTO se l'edge di Railway accetta IPv6) · VERIFICATO (giro 3, 24/09: codice e `RateLimiter` vero - 150.000 chiavi di registrazione ridavano la chat da 300 a chi l'aveva finita; 460 byte per iscrizione misurati su PostgreSQL) + PLAUSIBILE (IPv6 in ingresso) · CORRETTO (la registrazione conta per rete, /64 per IPv6, come l'accesso, e così il webhook Strava; i secchi degli atleti su un ripiano loro, RateLimiter.tryConsumeFor; un tetto di iscrizioni all'ora per la piattaforma, contato nel database prima del BCrypt, APP_RATELIMIT_REGISTRATIONS_PER_HOUR. ARegistrationIsCountedPerNetworkTest, AnAthletesLimitIsNotWashedOutByStrangersTest e SignUpsHaveAnHourlyCeilingTest viste fallire; SignUpsAreCountedByTheHourIT su PostgreSQL)**
+**MEDIO (ALTO se l'edge di Railway accetta IPv6) · VERIFICATO (giro 3, 24/09: codice e `RateLimiter` vero - 150.000 chiavi di registrazione ridavano la chat da 300 a chi l'aveva finita; 460 byte per iscrizione misurati su PostgreSQL) + PLAUSIBILE (IPv6 in ingresso) · CORRETTO (la registrazione conta per rete, /64 per IPv6, come l'accesso, e così il webhook Strava; i secchi degli atleti su un ripiano loro, RateLimiter.tryConsumeFor; un tetto di iscrizioni all'ora per la piattaforma, contato nel database prima del BCrypt, APP_RATELIMIT_REGISTRATIONS_PER_HOUR. ARegistrationIsCountedPerNetworkTest, AnAthletesLimitIsNotWashedOutByStrangersTest e SignUpsHaveAnHourlyCeilingTest viste fallire; SignUpsAreCountedByTheHourIT su PostgreSQL) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: il verify del webhook conta la rete (S-193); il tetto della piattaforma, che si riempie da diciassette reti, detto in DECISIONI (26) e in OPERAZIONI con cosa fare)**
+
+- **Giro 4 (24/09)**: due resti. Il `GET` del verify di Strava contava ancora l'indirizzo esatto (S-193). E il tetto di piattaforma delle iscrizioni conta tutti gli account dell'ultima ora: con tre per rete, diciassette reti lo riempiono, e ogni iscrizione vera legge «riprova fra un'ora» finché l'attacco dura. È il prezzo di un tetto globale e resta; ora è detto, con cosa fare (bloccare le reti, non alzare il tetto).
 
 - **Dove**: `AuthController.register` (`register:ip:` + indirizzo esatto, prima della validazione),
   `RateLimiter` (una cache sola per atleti e sconosciuti), nessun tetto complessivo.
@@ -2714,7 +2730,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   «N ×» mostrato può restare in righe.
 
 ### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
-**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · CORRETTO (lotto 19: moveTo rifiuta una seduta fatta (planned.error.done), l'agenda non offre tendina, «Sposta» né trascinamento; visto a 390 px, e con una richiesta vera la seduta resta sul suo giorno)**
+**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · CORRETTO (lotto 19: moveTo rifiuta una seduta fatta (planned.error.done), l'agenda non offre tendina, «Sposta» né trascinamento; visto a 390 px, e con una richiesta vera la seduta resta sul suo giorno) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: anche «l'ho spostata» del perché passa da moveTo, con lo stato e la finestra; ADoneSessionStaysOnItsDayTest.theWhyBoxMovesOnlyWhatTheAgendaWould, vista fallire)**
+
+- **Giro 4 (24/09)**: non chiusa su tutte le strade. La scatola «perché l'hai saltata?» con «l'ho spostata» spostava l'entità direttamente, senza il controllo dello stato: una seduta fatta si spostava lo stesso. Ora `explainSkip` chiama `moveTo`, che la rifiuta.
 
 - **Dove**: `WeekProgressRepository.addTickedByHand` aggiunge il `planned_on` delle sedute `DONE`;
   `PlannedSessionService.moveTo` sposta anche una seduta `DONE`, e l'agenda offre «Sposta».
@@ -2729,7 +2747,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   una riga «tempi ufficiali» nel prompt. Da decidere.
 
 ### S-170 — Una corsa scritta a mano diventa un record «Rilevato»
-**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · CORRETTO (lotto 19: la provenienza del record ha tre valori, e un allenamento MANUAL è «Scritto a mano»; ARunWrittenByHandIsNotDetectedIT, rossa sul mutante. La coccarda nello storico resta: è un record dell'atleta, detto da dove viene nella pagina dei record)**
+**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · CORRETTO (lotto 19: la provenienza del record ha tre valori, e un allenamento MANUAL è «Scritto a mano»; ARunWrittenByHandIsNotDetectedIT, rossa sul mutante. La coccarda nello storico resta: è un record dell'atleta, detto da dove viene nella pagina dei record) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: la provenienza MANUAL ha la sua chiave, records.from.manual, e il record si può ancora togliere; ARecordFromAHandLoggedRunCanBeRemovedTest, vista fallire)**
+
+- **Giro 4 (24/09)**: regressione della correzione. Il lotto 19 scriveva «hand» come provenienza, che nessun ramo della pagina conosceva: il record di una corsa scritta a mano non mostrava più il comando per toglierlo. Tre costanti in `PersonalRecord` (`DETECTED`, `RACE`, `MANUAL`), una chiave per la terza, e la IT si aspetta `manual`.
 
 - **Dove**: `ActivityQueryRepository.records` scrive `false AS declared` per ogni attività, anche
   `source = 'MANUAL'`; la pagina la etichetta «Rilevato». La confusione di S-068 su un'altra pagina.
@@ -2868,7 +2888,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: le fette come `purgeOldAiCalls`.
 
 ### S-183 — Una dieta scritta per orari o per momenti del giorno passa il controllo
-**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · CORRETTO (lotto 20: orari e momenti del giorno contano come pasti quando il cibo li segue; tre casi DIET e due NONE nel corpus, visti rossi prima)**
+**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · CORRETTO (lotto 20: orari e momenti del giorno contano come pasti quando il cibo li segue; tre casi DIET e due NONE nel corpus, visti rossi prima) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: gli orari sono ore del giorno (7-23), non «alle N»; un momento subito dopo il nome di un pasto è la sua etichetta; corpus H6-H9, visti rossi)**
+
+- **Giro 4 (24/09)**: la regola del lotto 20 era troppo larga e troppo stretta. «Alle 10 un gel, alle 11 una barretta» - i rifornimenti di un lungo - diventava una dieta; e un menu con l'etichetta «Pranzo (mezzogiorno)» contava il momento come un secondo pasto. Ora contano solo le ore del giorno, i momenti attaccati al pasto precedente sono la sua etichetta, e i rifornimenti restano `NONE` (H6-H8), il menu etichettato `DIET` (H9).
 
 - **Dove**: `CoachTopicPolicy.MEAL` e `looksLikeMealPlan`: senza la parola di un pasto non c'è pasto.
   Non è una regressione (`main` fa lo stesso). Famiglia di S-090.
@@ -2893,7 +2915,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: un errore della sola misura diventa un warn.
 
 ### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (lotto 20: la potatura prende le sorgenti da MemorySource.isGenerated(), SELF_REPORT compreso, invece di un elenco scritto a mano che ne teneva due su tre; TheNotesTheAthleteToldArePrunedIT, rossa prima)**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (lotto 20: la potatura prende le sorgenti da MemorySource.isGenerated(), SELF_REPORT compreso, invece di un elenco scritto a mano che ne teneva due su tre; TheNotesTheAthleteToldArePrunedIT, rossa prima) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: la nota degli obiettivi passa da rememberIfNew, che cerca quella che dice già la stessa cosa; GoalTextReaderTest, vista fallire)**
+
+- **Giro 4 (24/09)**: le note `PROFILE` non erano in nessun conto: ogni «Analizza» degli obiettivi con la stessa frase ne scriveva una uguale in più, e DECISIONI (25) diceva che la potatura le contava tutte. Ora la nota passa dal controllo dei doppioni; frasi diverse restano, una per «Analizza», ognuna una chiamata già contata nel tetto del giorno.
 
 - **Dove**: la potatura taglia solo `INSIGHT` e `CHAT_SUMMARY`, il tetto delle note a mano conta solo
   `CHAT_NOTE`; le `SELF_REPORT` (check-up, date segnate, sedute saltate, chat) non rientrano in
@@ -2944,12 +2968,129 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   ripiego.
 
 ### S-191 — `SkipReason.MOVED` non è nel `CHECK` del database
-**BASSO · VERIFICATO (giro 3, 24/09: enum contro `CHECK`, sedici confrontati) · CORRETTO (lotto 17: EveryStoredEnumFitsItsCheckIT confronta sul PostgreSQL vero ogni enum salvato come testo con il suo CHECK (rossa su MOVED sul banco), e PlannedSession.skip rifiuta MOVED con il perché)**
+**BASSO · VERIFICATO (giro 3, 24/09: enum contro `CHECK`, sedici confrontati) · CORRETTO (lotto 17: EveryStoredEnumFitsItsCheckIT confronta sul PostgreSQL vero ogni enum salvato come testo con il suo CHECK (rossa su MOVED sul banco), e PlannedSession.skip rifiuta MOVED con il perché) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: la prova guarda anche gli enum scritti come testo e ogni CHECK a elenco del catalogo (S-197))**
+
+- **Giro 4 (24/09)**: la prova confrontava solo i campi `@Enumerated` con il nome della colonna, e la frase «ogni enum» no: S-197.
 
 - **Dove**: l'enum ha cinque voci, `chk_planned_skip_reason` quattro. Oggi nessuna strada salva
   `MOVED`; un chiamante nuovo di `skip(MOVED)` sarebbe un 500.
 - **Correzione proposta**: una prova che confronta gli enum salvati come testo con i loro `CHECK`, e
   `MOVED` fuori dall'enum salvabile o dentro il `CHECK`.
+
+### S-192 — Ogni richiesta anonima a una pagina protetta lascia in memoria una sessione con tutta la richiesta
+**ALTO · VERIFICATO (giro 4, 24/09: app locale, istogramma dell'heap - 1000 GET anonime con 900 parametri corti, 107 KB per sessione; 500 richieste, +70 MB) + PLAUSIBILE (il limite dell'edge di Railway non si vede da qui) · CORRETTO (lotto 21: nessuna richiesta salvata nella catena principale né nel gestore dell'accesso, che manda sempre a /welcome o alla home; WebSecurityIT.aRefusedRequestKeepsNothingOnTheServer, vista fallire sul banco)**
+
+- **Dove**: `SecurityConfig.filterChain` usava il `HttpSessionRequestCache` predefinito, e
+  `LanguageAwareAuthenticationSuccessHandler` lo leggeva. Le sessioni sono di Tomcat, in memoria, 30
+  minuti, senza un tetto; heap 1536 MB con `ExitOnOutOfMemoryError`.
+- **Scenario**: nessun account e nessun token servono. `GET /dashboard?0=&1=&…` con 900 parametri corti
+  viene rimandata a `/login`, e prima Spring Security crea una sessione e ci salva la richiesta intera,
+  parametri già letti e header compresi. Circa dodicimila richieste in mezz'ora riempiono l'heap:
+  il processo si ferma, Railway lo riavvia, e si perdono tutte le sessioni e gli import in corso.
+  Ripetibile. Famiglia di S-087.
+- **Perché si toglie invece di limitarla**: il gestore dell'accesso rimandava già quasi sempre alla
+  home o a `/welcome`; la richiesta salvata serviva a un solo caso, e non vale un secchio di memoria per
+  ogni sconosciuto.
+
+### S-193 — Il verify del webhook Strava conta l'indirizzo esatto
+**BASSO (MEDIO se l'edge di Railway accetta IPv6, come S-152) · VERIFICATO (giro 4, 24/09: 62 GET da un /64 danno 429, l'indirizzo accanto ricomincia da capo) · CORRETTO (lotto 21: il verify conta la rete, ClientIpResolver.networkOf, come il POST dello stesso controller; AnAthletesLimitIsNotWashedOutByStrangersTest.strangersAreCountedByNetwork rifiuta un tryConsume con l'indirizzo esatto, vista fallire)**
+
+- **Dove**: `StravaWebhookController`, il `GET` del verify: `tryConsume(... + ips.resolve(request))`.
+  S-152 lo dava per fatto su tutto il webhook.
+- **Impatto**: l'oracolo 200/403 sul verify token senza limite da un /64, e una chiave nuova per ogni
+  indirizzo sul ripiano degli sconosciuti, dove stanno i limiti di accesso e registrazione: il lavaggio
+  di S-152, da questa porta.
+
+### S-194 — Un numero di pagina fuori scala è un 500, su quattro elenchi
+**BASSO · VERIFICATO (giro 4, 24/09: richieste vere sull'app locale e aritmetica eseguita) · CORRETTO (lotto 21: `Pages.within` ferma il numero a 10.000 prima di moltiplicarlo, in storico allenamenti, record, gare e infortuni; APageNumberStaysInScaleTest, vista fallire)**
+
+- **Dove**: `TrainingHistoryService.page` (`wanted * PAGE_SIZE` in `int`: `OFFSET` negativo),
+  `HistoryAndRecordsService` (record: `subList` negativo; infortuni: `PageRequest` oltre
+  `Integer.MAX_VALUE`), `AthleteEventService.pastRaces` (lo stesso). I controller fermavano solo il
+  negativo.
+- **Esiti**: `/sessions?page=214748365`, `/storico/gare?p=300000000`, `/storico/infortuni?p=2147483647`
+  → 500 con traccia ERROR. Solo sui propri dati, ma è il contatore che dice se l'app sta bene. Famiglia
+  di S-110 e S-187.
+
+### S-195 — Un `from` lungo su `/appearance` è un 500
+**BASSO · VERIFICATO (giro 4, 24/09: POST con 20.000 caratteri, l'header `Location` sfora il buffer) · CORRETTO (lotto 21: oltre 2048 caratteri si torna alla home, come per un percorso che non è locale; ABraceInTheReturnPathIsNotAnErrorTest.anOverlongPathGoesHome, vista fallire)**
+
+- **Dove**: `AppearanceController.safeReturnPath` guardava la forma, non la lunghezza. Nessun redirect
+  aperto (`//evil`, `/\evil` tornano alla home); serve la sessione dell'atleta.
+
+### S-196 — Togliere tutti gli allenamenti di una sorgente fa quattro query per allenamento
+**BASSO · VERIFICATO (giro 4, 24/09: la forma, codice letto) + PLAUSIBILE (il costo: non misurato) · APERTO**
+
+- **Dove**: `ActivityService.deleteAllFromSource` → `reconcileAfterSourceRemoval` per ogni attività:
+  due letture, una cancellazione derivata (lettura e poi `DELETE`) e l'evento che riapre la seduta.
+  In una transazione sola, con il lucchetto del provider tenuto.
+- **Chi la chiama**: il ritiro del consenso agli allenamenti del telefono (fino a 5.000 per provider) e
+  la disconnessione di Strava.
+- **Scenario**: 3.000 allenamenti importati, e il ritiro del consenso - il gesto che deve essere facile
+  quanto darlo - fa circa dodicimila andate e ritorno in una richiesta. Oggi, con pochi atleti, secondi.
+- **Cosa manca per VERIFICATO**: una IT che conti le istruzioni con 1.000 allenamenti, come
+  `TheHomeCountsItsQueriesIT`.
+- **Correzione proposta**: le attività senza altre osservazioni si cancellano in blocco
+  (`DELETE ... WHERE id = ANY(?) AND NOT EXISTS (...) RETURNING id`), le sedute si riaprono con un
+  `UPDATE` solo, e il ciclo resta per le poche che hanno ancora un'altra sorgente.
+
+### S-197 — La prova degli enum guardava solo i campi `@Enumerated` con il nome della colonna
+**BASSO · VERIFICATO (giro 4, 24/09: `CHECK` letti dal catalogo del banco, enum dal sorgente) · CORRETTO (lotto 21: EveryStoredEnumFitsItsCheckIT confronta anche gli enum scritti come testo e pretende che ogni CHECK a elenco del catalogo sia confrontato o dichiarato letterale; vista fallire sul banco togliendo una colonna e aggiungendo un valore; src/main/resources/db/CLAUDE.md lo dice)**
+
+- **Dove**: la prova saltava i campi senza `@Enumerated` e quelli con `@Column` senza `name`.
+  Diciassette colonne con un `CHECK` a elenco non le confrontava nessuno (dieci di `users`, scritte da
+  `X.id()`; `ai_memory.source`, `dashboard_comments.box` e gli altri da JDBC o da letterali), più
+  `athlete_hidden_records.area`, trovata dalla prova nuova. Oggi tutte in regola.
+- **Il difetto erano la guardia e le frasi**: `src/main/resources/db/CLAUDE.md`, S-191 e DECISIONI (22) dicevano «ogni
+  enum salvato come testo». Forma di S-128 e S-184: la prova guarda un posto, non ogni posto.
+
+### S-198 — L'informativa dice che conversazioni e note restano finché c'è l'account
+**BASSO · VERIFICATO (giro 4, 24/09: informativa e codice letti) · IN SOSPESO (Luca: è testo legale)**
+
+- **Dove**: `legal/privacy-policy-it.html` («conversazioni, memoria del coach … restano finché il tuo
+  account esiste») e la versione inglese.
+- **Cosa fa il codice**: ogni notte `ChatCompactionService` tiene gli ultimi 60 messaggi di chi ne ha
+  più di 100 e cancella gli altri dopo averne fatto una nota; le note scritte dall'applicazione oltre
+  le 300 si potano. E il registro delle chiamate al modello (`ai_calls`: atleta, funzione, istante,
+  token) resta 90 giorni e l'informativa non lo nomina.
+- **Correzione proposta**: «le conversazioni: gli ultimi 60 messaggi, i più vecchi diventano una nota»,
+  «le note scritte dal coach: le 300 più recenti», una riga per il registro (90 giorni), e
+  `PrivacyNoticeTest` che lo tiene. Si decide con S-130, che tocca lo stesso paragrafo.
+
+### S-199 — Frasi false nei documenti e nei commenti, giro 4
+**BASSO · VERIFICATO (giro 4, 24/09: codice letto) · CORRETTO (lotto 21: OPERAZIONI sulle registrazioni fuse e sul conto della settimana, RelativeTime, AccountResetRepository.TABLES, la frase di DECISIONI sulle note PROFILE)**
+
+- `OPERAZIONI.md`, «Duplicate workouts»: `merged_external_id` non è più il segno della fusione (la
+  fusione scrive `activity_sources`, senza tetto al numero di sorgenti), e il conto della settimana è
+  in giorni (S-167), non `count(*)`.
+- `RelativeTime`: «Everything is UTC, like every other instant»: ogni altra data è nel fuso
+  dell'atleta, questa è l'ultima in UTC.
+- `AccountResetRepository.TABLES`: «solo le tabelle che dipendono direttamente da `users`» e la lista
+  nomina `telemetry_samples` e `chat_messages`.
+- `DECISIONI.md` (25): «con la potatura che le conta tutte è un caso che non si raggiunge» - le note
+  `PROFILE` non erano in nessun conto (S-186, giro 4).
+- La V110 dice «l'unica query con lo stato»: dal lotto 19 sono tre, tutte per id, e la conclusione
+  (l'indice non serve) regge. Una migrazione applicata non si cambia: lo dice DECISIONI (26).
+
+### S-200 — Codice morto del giro 4
+**MORTO · VERIFICATO (giro 4, 24/09: grafo sul bytecode, le tre ricerche per ogni voce, tolto in una copia e compilato da pulito) · APERTO (lotto 22)**
+
+- **N1**: i vincoli di `DisciplineChoice` (`@DecimalMin/@DecimalMax/@Min/@Max`), i due `@Valid` sulla
+  lista delle discipline e le tre chiavi `validation.*.range`: il lotto 20 ha messo i limiti nel modulo
+  (S-161), e le annotazioni sono una seconda copia che nessun gestore esegue.
+- **N2**: in `ActivityService.delete` la variabile `activity` non si legge più (lotto 13), e il
+  commento accanto rimanda a «la nota qui sotto», che è sopra.
+- **N3**: `PlannedSession.getUserId()` lo legge solo `TheProgrammeLandsOnTheCalendarTest`: la garanzia
+  (le sedute del programma sono dell'atleta) si sposta, non si cancella.
+- **N4**: il parametro `jobId` di `UploadResult.queued` e il suo import.
+- **N5**: il javadoc di `ImportJobView` giustifica la forma con un endpoint JSON tolto ad agosto.
+- **N6**: la classe `session-exercise-rename` senza regole né lettori.
+- **Prove**: sedici import inutilizzati in dodici classi, `SideMenuTest.lastRule`,
+  `LanguageSwitcherTest.FLAGS` (punta a un file che non esiste), `SharingAWorkoutTest.FOGLIO`, due
+  costanti di `DuplicateWorkoutMergeTest` con il loro javadoc.
+- **Altro**: `CoachTopicPolicy` cita `EveryModelAnswerIsCheckedTest`, che non è mai esistita (è
+  `EveryCoachKeepsTheHealthBoundaryTest`); `tools/build-app-icons.py` non lo nomina nessun documento;
+  `plan-delete-form`, `plan-set-load`, `plan-set-rest` senza stile.
 
 ## Codice morto (giro 1)
 
@@ -3228,3 +3369,11 @@ Play (25 $ una volta) per l'app mobile, e il dominio.
 - **Le impostazioni di GitHub** (protezione del ramo, permessi di default dei workflow) e la storia
   git prima del 13/09: il clone è parziale; l'audit del 22/09 aveva scansionato tutti gli 869 commit.
 - **Il limite di spesa** dell'account del fornitore e di Railway: dichiarato da Luca, non letto.
+
+## Cosa non ho potuto verificare (giro 4)
+
+- Se l'edge di Railway limita le richieste anonime o accetta IPv6: da lì dipende quanto S-192 e S-193
+  siano raggiungibili in pratica. La correzione non ne dipende.
+- Il costo di S-196 a runtime: la forma è letta, il numero di istruzioni no (serve una IT con mille
+  allenamenti).
+- `mobile/`, `docs/archivio/` e i progetti nativi generati, per il codice morto.

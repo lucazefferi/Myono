@@ -15,8 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
-import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
-import org.springframework.security.web.savedrequest.RequestCache;
+import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.LocaleResolver;
 
@@ -43,7 +42,8 @@ import org.springframework.web.servlet.LocaleResolver;
  * to a page while signed out, which on a phone application people reach through the icon is close to
  * nobody. Asked for in those words — <i>"voglio che d'ora in poi ogni accesso venga forzato alla
  * Dashboard"</i> — and it removes the whole class of "where did it put me" faults rather than the one
- * that was reported.
+ * that was reported. Since round 4 of the scan the request is not even saved: the chain keeps no
+ * request cache, because saving it cost a session per anonymous refusal and nothing followed it.
  *
  * <p>It is also where the guided setup begins. An athlete who has never been through it is sent to
  * {@code /welcome} rather than to a dashboard with nothing in it - which was the first thing every new
@@ -58,22 +58,16 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
     private final LocaleResolver localeResolver;
     private final OnboardingService onboarding;
 
-    /**
-     * Handed to the parent so that the saved request is <em>cleared</em> rather than followed.
-     *
-     * <p>Still needed even though nothing follows it any more. A saved request that is left in the
-     * session is a redirect waiting to happen on some later sign-in in the same session, which is the
-     * reported fault arriving a day late instead of immediately.
-     */
-    private final RequestCache requestCache = new HttpSessionRequestCache();
-
     public LanguageAwareAuthenticationSuccessHandler(
             UserService userService, LocaleResolver localeResolver, OnboardingService onboarding) {
         this.userService = userService;
         this.localeResolver = localeResolver;
         this.onboarding = onboarding;
         setDefaultTargetUrl("/dashboard");
-        setRequestCache(requestCache);
+        // Nothing is saved to clear: the chain keeps no request cache (SecurityConfig), because
+        // nothing followed a saved request and saving it cost a session per anonymous refusal
+        // (scan, giro 4).
+        setRequestCache(new NullRequestCache());
         // The one line that answers "ogni accesso venga forzato alla Dashboard". The parent reads it,
         // drops whatever was saved, and goes to the default target instead.
         setAlwaysUseDefaultTargetUrl(true);
@@ -90,9 +84,7 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
 
             if (onboarding.isOpen(principal.userId())) {
                 // The setup comes before the dashboard, and there is nothing left to weigh it
-                // against: a saved request used to be a reason to skip it, and there is no longer
-                // any journey that honours one.
-                requestCache.removeRequest(request, response);
+                // against: a saved request used to be a reason to skip it, and none is kept.
                 getRedirectStrategy().sendRedirect(request, response, "/welcome");
                 return;
             }

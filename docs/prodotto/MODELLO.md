@@ -73,7 +73,8 @@ Chiesto come «importantissimo» il 23/09.
   all'atleta - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
   scritto male («ibuprophen», «tachiprina»), per classe quando è una cosa da prendere («un
   antinfiammatorio da banco», «un FANS») o per dose con un orario («400 mg ogni 8 ore»). Non scatta
-  su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso.
+  su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso,
+  né sull'«Oki,» di chi dice ok a inizio frase - dopo un punto o dopo un a capo (scan S-150).
   In chat al suo posto c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo
   chiedi al medico o al farmacista…»*.
 - **La foto di un referto con una terapia** si legge lo stesso: il coach dice che c'è una terapia
@@ -304,7 +305,9 @@ from its vocabulary.
    diet reply (`asksForDiet`, no provider call); an answer that sets out meals with their food, or
    offers to, is replaced by it (`writesDiet` — judged on substance since 2026-09-24, scan S-090:
    tables, headings, JSON and prose all used to pass; and since the same day a menu set out by the
-   clock - «Ore 8: … Ore 13: …», «Mattina / Sera» - counts too, scan S-183). "Chi sei?" / "sei ChatGPT?" gets the fixed
+   clock - «Ore 8: … Ore 13: …», «Mattina / Sera» - counts too, scan S-183; the hours are hours of
+   the day, so «alle 10 un gel, alle 11 una barretta» on a long run is fuelling and passes, and a
+   moment right after a meal's name - «Pranzo (mezzogiorno)» - is its label, not a second meal). "Chi sei?" / "sei ChatGPT?" gets the fixed
    Hybrx reply (`asksWhoItIs`), and an answer in which the coach speaks as ChatGPT or OpenAI is
    replaced by it (`speaksAsTheProvider`). Questions about the athlete's own diet and a single recipe
    pass.

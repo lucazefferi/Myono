@@ -58,8 +58,8 @@ class TheHistoriesArePagedTest {
                 .isGreaterThanOrEqualTo(2);
         assertThat(source(SERVICE))
                 .as("e la costante e' quella che entra nelle PageRequest")
-                .contains("PageRequest.of(Math.max(0, page), A_PAGE)")
-                .contains("Math.max(0, page) * A_PAGE");
+                .contains("PageRequest.of(Pages.within(page), A_PAGE)")
+                .contains("Pages.within(page) * A_PAGE");
     }
 
     /**

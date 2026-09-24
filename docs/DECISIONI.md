@@ -40,6 +40,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
 - 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
 - 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
+- 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18739,4 +18740,55 @@ corpus prima della regola (S-183); una seduta nuova non si legge prima di essere
 prima di correggerlo - cinque sedute erano sei istruzioni (S-174).
 
 *Non fatto, e perché*: la pagina delle note non dice ancora quante ne ha oltre le 500 mostrate - con la
-potatura che le conta tutte è un caso che non si raggiunge.
+potatura che le conta tutte è un caso che non si raggiunge. *(Vero per le note generate; le `PROFILE`
+non erano in nessun conto: giro 4, vedi (26).)*
+
+## 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
+
+Il giro 4 ha riletto ogni correzione dei lotti 10-20 cercando di romperla, e ha rifatto sicurezza e SQL
+sulle parti toccate.
+
+**Una richiesta anonima non lascia niente sul server** (S-192). Una pagina protetta chiesta senza
+accesso rimandava a `/login`, e prima Spring Security salvava in una sessione la richiesta intera,
+parametri già letti compresi: 107 KB per sessione con 900 parametri corti, trenta minuti in memoria,
+senza tetto. Dodicimila richieste in mezz'ora fermano il processo. Si poteva limitare (un tetto ai
+parametri, un tetto alle sessioni) o togliere: tolto, perché la richiesta salvata serviva a un caso
+solo - il gestore dell'accesso mandava già quasi sempre a `/welcome` o alla home - e un secchio di
+memoria per ogni sconosciuto è un prezzo che quel caso non vale. Visto sul banco con
+`WebSecurityIT`.
+
+**Sei correzioni del giro 3 si sono riaperte**, e la lezione è la stessa per tutte: una correzione
+chiude la strada che la segnalazione nominava, e le strade accanto restano.
+- S-170 era una **regressione**: la provenienza «hand» non la conosceva nessun ramo della pagina, e il
+  record di una corsa scritta a mano non si toglieva più. Le tre provenienze sono costanti di
+  `PersonalRecord`, non stringhe scritte in due posti.
+- S-168 chiudeva l'agenda, non «l'ho spostata» della scatola del perché, che spostava l'entità da
+  sé: ora passa da `moveTo`, che ha lo stato e la finestra.
+- S-150 sapeva che «Oki,» dopo un punto è un ok, non dopo un a capo.
+- S-183 contava come orario di un pasto anche «alle 10», e i rifornimenti di un lungo diventavano una
+  dieta; e un momento del giorno accanto al nome di un pasto contava come un pasto in più. Gli orari
+  sono ore del giorno, e il momento attaccato al pasto è la sua etichetta: prima i casi nel corpus.
+- S-152 contava la rete ovunque tranne nel verify di Strava (S-193). Il tetto di piattaforma delle
+  iscrizioni resta com'è, e ora è detto quanto costa: diciassette reti lo riempiono, e allora ogni
+  iscrizione vera aspetta un'ora. Alzarlo non serve; `OPERAZIONI.md` dice di bloccare le reti.
+- S-186 contava le note generate; le `PROFILE` non stavano in nessun conto, e ogni «Analizza» degli
+  obiettivi con la stessa frase ne scriveva una uguale. Ora la nota passa da `rememberIfNew`, che cerca
+  quella che dice già la stessa cosa; e il secondo `addNote`, rimasto senza chiamanti, non c'è più.
+
+**Una prova che guarda un posto, e un documento che dice «ogni»** (S-197). `EveryStoredEnumFitsItsCheckIT`
+confrontava solo i campi `@Enumerated` con il nome della colonna, e tre documenti dicevano «ogni enum
+salvato come testo»: diciassette colonne restavano fuori, e una diciottesima l'ha trovata la prova nuova
+(`athlete_hidden_records.area`, un `@Column` senza nome). Ora la prova prende anche gli enum scritti
+come testo e pretende che ogni `CHECK` a elenco del catalogo sia confrontato o dichiarato letterale:
+la guardia su un'assenza fallisce aperta, quindi l'elenco lo dà il catalogo, non chi scrive la prova.
+
+E tre piccole: un numero di pagina oltre 10.000 si ferma lì invece di traboccare in un 500
+(`Pages.within`, per quattro elenchi, S-194); un `from` oltre 2048 caratteri torna alla home (S-195);
+quattro frasi false corrette (S-199). La V110 dice «l'unica query con lo stato»: dal lotto 19 sono tre,
+tutte per id, e la conclusione regge; una migrazione applicata non si tocca, quindi lo dice questa riga.
+
+*Non fatto, e perché*: togliere tutti gli allenamenti di una sorgente fa quattro query per
+allenamento (S-196): con i volumi di oggi sono secondi, e prima di riscriverla in blocco va misurata
+con una IT. L'informativa sui tempi di conservazione di conversazioni, note e registro delle chiamate
+(S-198) è testo legale: la decide Luca, insieme a S-130. La potatura del giro 4 (S-200) è il lotto 22,
+separato da questo come vuole lo scan.

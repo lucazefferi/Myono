@@ -34,7 +34,7 @@ class ARunWrittenByHandIsNotDetectedIT extends DatabaseIntegrationTestBase {
     private ActivityQueryRepository activities;
 
     @Test
-    @DisplayName("la 10 km scritta a mano è «a mano», la 5 km dell'orologio è «rilevata»")
+    @DisplayName("la 10 km scritta a mano è un allenamento a mano, la 5 km dell'orologio è «rilevata»")
     void theOriginIsSaid() {
         UUID athlete = ItUsers.insert(jdbc, "record-a-mano");
         run(athlete, "MANUAL", 10_000, 40 * 60);
@@ -42,7 +42,7 @@ class ARunWrittenByHandIsNotDetectedIT extends DatabaseIntegrationTestBase {
 
         assertThat(activities.records(athlete, ROME))
                 .extracting(record -> record.distance() + " " + record.origin())
-                .containsExactly("5k detected", "10k hand");
+                .containsExactly("5k detected", "10k manual");
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 

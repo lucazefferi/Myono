@@ -232,8 +232,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava"))
                 .formLogin(form -> form
                         .loginPage("/login")
-                        // The handler applies the athlete's saved UI language, then forwards to the
-                        // originally requested page (or the dashboard).
+                        // The handler applies the athlete's saved UI language, then goes to the
+                        // dashboard - or to the guided setup, for an account that has not done it.
                         .successHandler(successHandler)
                         // Where a failed sign-in goes, and the SECURITY line it leaves (S-018);
                         // the pending message only for a password that matches. FailedLoginHandler.
@@ -253,6 +253,13 @@ public class SecurityConfig {
                   left in a drawer does not stay signed in for a year.
                  */
                 .rememberMe(remember -> remember.rememberMeServices(rememberMeServices))
+                // No request cache. The default saved every refused anonymous request - all its
+                // parameters - in a new session, to follow it after sign-in; sessions live in memory
+                // for thirty minutes with no ceiling, so a GET with nine hundred short parameters
+                // weighed over 100 KB of heap and some twelve thousand of them stopped the process
+                // (scan, giro 4). And no sign-in ever followed it: every one goes to the dashboard
+                // (LanguageAwareAuthenticationSuccessHandler).
+                .requestCache(RequestCacheConfigurer::disable)
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         // Alla vetrina, non al form di accesso. Chi esce non sta cercando di

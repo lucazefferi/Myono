@@ -58,6 +58,26 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * A refused anonymous request leaves nothing on the server (scan, giro 4).
+     *
+     * <p>The default request cache saved the refused request - every parameter of it - in a new
+     * session, to send the athlete back after signing in. Sessions live in memory for thirty minutes
+     * with no ceiling: a GET with nine hundred short parameters weighed about 140 KB of heap, and
+     * some ten thousand anonymous requests filled the production heap and stopped the process. And
+     * nothing ever followed it: every sign-in goes to the dashboard. So nothing is saved.
+     */
+    @Test
+    @DisplayName("a refused anonymous request creates no session")
+    void aRefusedRequestKeepsNothingOnTheServer() throws Exception {
+        var result = mockMvc.perform(get("/dashboard").param("a", "1").param("b", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        org.assertj.core.api.Assertions.assertThat(result.getRequest().getSession(false))
+                .as("no session for an anonymous visitor who was refused").isNull();
+    }
+
+    /**
      * The vetrina, which is the reason anybody reaches the sign-in form at all.
      *
      * <p>It was authenticated once — "/" was the dashboard — and the consequence was that somebody

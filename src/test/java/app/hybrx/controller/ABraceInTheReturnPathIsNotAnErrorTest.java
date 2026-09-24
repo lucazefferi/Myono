@@ -52,4 +52,15 @@ class ABraceInTheReturnPathIsNotAnErrorTest {
         mvc.perform(post("/appearance").param("theme", "dark").param("from", "/plan"))
                 .andExpect(redirectedUrl("/plan"));
     }
+
+    /**
+     * Un percorso di ventimila caratteri non sta nell'header {@code Location}, e Tomcat rispondeva
+     * 500 (scan, giro 4). Nessuna pagina dell'applicazione ha un indirizzo così: torna alla home.
+     */
+    @Test
+    @DisplayName("un percorso piu' lungo di un indirizzo vero torna alla home")
+    void anOverlongPathGoesHome() throws Exception {
+        mvc.perform(post("/appearance").param("theme", "dark").param("from", "/plan?" + "x".repeat(20_000)))
+                .andExpect(redirectedUrl("/dashboard"));
+    }
 }
