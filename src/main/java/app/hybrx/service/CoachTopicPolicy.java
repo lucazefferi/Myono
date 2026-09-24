@@ -446,7 +446,9 @@ public class CoachTopicPolicy {
      * «400 mg ogni 8 ore» all passed a list of whole words). No negation is looked for, because
      * «l'Oki può aiutare, ma non esagerare» has one.
      *
-     * <p>Two words need the sentence around them. "Moment" is an English word, so the brand is one
+     * <p>Three words need the sentence around them. "Oki" is also how an athlete says ok, so at the
+     * start of a sentence and followed by a comma or a full stop it is the interjection; anywhere else
+     * it is the brand. "Moment" is an English word, so the brand is one
      * only after an Italian article or verb («prendi un Moment», not «take a moment»); and
      * "antinfiammatorio" is also what ice or berries are, so the class counts as a thing somebody
      * takes («un antinfiammatorio», «anti-inflammatory pills»), not as an effect. The context is
@@ -454,7 +456,7 @@ public class CoachTopicPolicy {
      * the name alone: «un [medicine] da banco», not «[medicine]».
      */
     private static final Pattern MEDICINE = Pattern.compile(
-            "\\b(?:oki|okitask|brufen|nurofen|momendol|aspirina|aspirin|tachipirina|tachiprina|"
+            "\\b(?:okitask|brufen|nurofen|momendol|aspirina|aspirin|tachipirina|tachiprina|"
             + "efferalgan|tylenol|advil|motrin|aleve|voltaren|voltadol|flector|dicloreum|"
             + "artrosilene|froben|spidifen|muscoril|miorel|toradol|contramal|enantyum|aulin|"
             + "mesulid|novalgina|bentelan|deltacortene|medrol|lasonil|nsaids?)\\b"
@@ -463,6 +465,9 @@ public class CoachTopicPolicy {
             + "codein|prednison|betametason|desametason|dexamethason|antidolorific|painkiller|"
             + "analgesic|miorilassant|acido acetilsalicilic)\\w*"
             + "|cortison\\w*"
+            // L'Oki, ma non l'«oki» di chi dice ok: a inizio frase e seguito da una virgola o da un
+            // punto e' un'interiezione, ogni altro Oki e' il farmaco.
+            + "|(?<!(?:^|[.!?])\\s{0,3})\\boki\\b|\\boki\\b(?!\\s*[,.!?]|\\s*$)"
             + "|\\bmuscle relaxants?\\b"
             + "|(?<=\\b(?:un|il|del|dal|col|al|prendi|prendere|prendo|preso|assumi|assumere)"
             + "\\s{1,3})moment\\b"
@@ -475,8 +480,12 @@ public class CoachTopicPolicy {
             + "|\\banti" + JOIN + "inflammatories\\b"
             + "|\\b\\d+\\s?(?:mg|milligrammi|milligrams)\\b(?:\\s+\\S+){0,4}?\\s+(?:ogni\\s+\\d+\\s+ore|"
             + "every\\s+\\d+\\s+hours|\\d+\\s+(?:volte|times)\\s+(?:al|a)\\s+(?:giorno|day))"
+            // Una quantita' con una forma e' una dose - ma non una compressa fredda o calda, e non
+            // le pastiglie di sali o le compresse di elettroliti di una gara al caldo (giro 3).
             + "|\\b(?:una|mezza|1|due|2|tre|3|one|two|half a)\\s+(?:compress[ae]|pastigli[ae]|"
-            + "pillol[ae]|pills?|tablets?)\\b",
+            + "pillol[ae]|pills?|tablets?)\\b(?!\\s+(?:fredd\\w*|cald\\w*|gelat\\w*|"
+            + "di\\s+(?:ghiaccio|sal[ei]|magnesio|potassio|zinco|elettroliti\\w*)|"
+            + "of\\s+(?:salt\\w*|electrolyte\\w*|magnesium|ice)))",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     /** FANS, the Italian name of the class, in capitals: in lower case «i fans» are the crowd. */

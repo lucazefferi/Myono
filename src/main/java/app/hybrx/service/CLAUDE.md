@@ -57,7 +57,9 @@ mistake removes them all.
 - **The model never reads a medicine's name the athlete wrote.** A coach handed «prendo l'Oki»
   writes it back, and the check withholds it - on the home at every visit (S-104). `UnnamedMedicines`
   sits on both clients (`AiConfig`) and `BoundedToolRounds` does the same to tool results, so a new
-  prompt block or tool needs nothing. The one call that must keep the name is the one that writes a
+  prompt block or tool needs nothing - **as long as the athlete's words travel on the athlete's
+  side**. The system message is ours and is never rewritten: the chat's recent training sat there,
+  with the marked dates and the session titles in it, and the names reached the model (S-151). The one call that must keep the name is the one that writes a
   note the athlete reads back: it passes `UnnamedMedicines.KEEP_THE_NAMES`.
 - **Free text inside a structured answer is checked field by field**, with the rule that fits it: a
   meal's description is the athlete's own meal (transcript), its advice is the coach's (every rule),

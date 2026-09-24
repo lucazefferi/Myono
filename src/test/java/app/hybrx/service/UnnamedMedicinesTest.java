@@ -70,6 +70,28 @@ class UnnamedMedicinesTest {
                         + "ha un effetto antinfiammatorio");
     }
 
+    /**
+     * «Oki» a inizio frase, seguito da una virgola, è un «ok»; «due pastiglie di sali» sono sali.
+     *
+     * <p>Il modello leggeva «[medicine], domani faccio il lungo», con il prompt che gli dice che lì
+     * l'atleta ha nominato un farmaco; e una quantità con una forma - «una compressa», «due
+     * pastiglie» - era un farmaco qualunque cosa seguisse, anche «fredda» o «di sali» (giro 3 dello
+     * scan). L'Oki vero, dopo un articolo o prima di una parola, resta un farmaco.
+     */
+    @Test
+    @DisplayName("l'«oki» di chi dice ok e le pastiglie di sali restano parole dell'atleta")
+    void anOkAndSomeSaltsAreNotMedicines() {
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Oki, domani faccio il lungo"))
+                .isEqualTo("Oki, domani faccio il lungo");
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Tutto bene. Oki. A domani"))
+                .isEqualTo("Tutto bene. Oki. A domani");
+        assertThat(CoachTopicPolicy.withoutMedicineNames("in gara prendo 2 pastiglie di sali"))
+                .isEqualTo("in gara prendo 2 pastiglie di sali");
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Oki per il dolore, poi l'Oki di nuovo"))
+                .as("l'Oki vero resta un farmaco, anche in testa alla frase")
+                .isEqualTo("[medicine] per il dolore, poi l'[medicine] di nuovo");
+    }
+
     @Test
     @DisplayName("il modello riceve le parole dell'atleta senza il nome, e le istruzioni intatte")
     void theModelReadsTheAthleteUnnamed() {

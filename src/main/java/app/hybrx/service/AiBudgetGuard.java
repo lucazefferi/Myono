@@ -182,12 +182,30 @@ public class AiBudgetGuard {
      * neither counted against the cap nor refused by it: nearly every one happens inside a
      * completion that has already passed the gate, so refusing one would mean paying for that
      * completion and then throwing away the notes it needed — the ledger poorer and the answer
-     * worse. The exceptions have no completion above them, and are bounded where they are written:
-     * the note of a date marked on the calendar ({@code POST /events} has a limiter of its own,
-     * scan S-097) and the reason a session was skipped (a session is skipped once). This paragraph
-     * used to say "every embedding hangs off a completion", and those two were the counterexample.
+     * worse. The exception is a note from a form - a date marked on the calendar or corrected, the
+     * reason a session was skipped, the race a plan marks when it is opened - which has no
+     * completion above it, and so a ceiling of its own where its embedding is asked for:
+     * {@link #reserveFormNote}. This paragraph used to say "every embedding hangs off a
+     * completion", and then that the exceptions were "bounded where they are written", by the
+     * limiter on {@code POST /events} and because "a session is skipped once". The limiter covered
+     * one route of three, and a session could be explained again on every request (scan S-097,
+     * reopened in round 3).
      */
     public static final String UNCAPPED_PREFIX = "embed:";
+
+    /**
+     * The ledger tag of a note written from what the athlete typed in a form: the one embedding with
+     * a ceiling, {@link #reserveFormNote}. In the embeddings' lane, so neither the twenty-five nor
+     * the platform ceiling, which count completions, see it.
+     */
+    public static final String FORM_NOTE = UNCAPPED_PREFIX + "form";
+
+    /**
+     * Notes from a form one athlete may write in a day. An athlete marks a race, corrects it, says
+     * why a session was skipped: a handful on a busy day. A script correcting one date in a loop
+     * stops here, after thirty rows instead of hundreds of megabytes an hour.
+     */
+    static final long FORM_NOTES_PER_DAY = 30;
 
     /**
      * Prefix marking work the application does on the athlete's behalf, paid for separately.
@@ -670,6 +688,39 @@ public class AiBudgetGuard {
                 }
                 return new Reservation(refusal,
                         refusal == null ? recordCall(userId, NOTES_PREFIX + feature) : null);
+            } finally {
+                lock.unlock();
+            }
+        } catch (RuntimeException ledgerDown) {
+            return ledgerUnavailable(userId, ledgerDown);
+        }
+    }
+
+    /**
+     * The ceiling on notes from a form, and their ledger row, as one step.
+     *
+     * <p>Marking a date, correcting it, saying why a session was skipped, opening a plan that marks
+     * its race: each turns what the athlete typed into a note, and a note is an embedding and a row
+     * of six kilobytes that nothing prunes. No completion sits above it, so nothing else here bounds
+     * it. The limiter on {@code POST /events} bounded one route of three, and a script on the others
+     * - a date corrected in a loop, the same session explained again on every request - paid for an
+     * embedding and wrote a row each time, filling the database's disk and the executor every
+     * athlete's notes share (scan S-097, reopened in round 3). So the ceiling is where the embedding
+     * is asked for, and a route added tomorrow has it already.
+     *
+     * <p>The row is written here, under the athlete's lock, for the same reason as every other lane:
+     * a count and an insert with nothing between them let two requests both see twenty-nine.
+     */
+    public Reservation reserveFormNote(UUID userId) {
+        try {
+            ReentrantLock lock = lockFor(userId);
+            lock.lock();
+            try {
+                if (!isUnlimited(userId) && calls.countWithPrefixFor(userId,
+                        clock.allowanceWindowStart(userId), FORM_NOTE) >= FORM_NOTES_PER_DAY) {
+                    return new Reservation(laneFull("form_note_cap", Refusal.DAILY_CAP_REACHED), null);
+                }
+                return new Reservation(null, recordCall(userId, FORM_NOTE));
             } finally {
                 lock.unlock();
             }

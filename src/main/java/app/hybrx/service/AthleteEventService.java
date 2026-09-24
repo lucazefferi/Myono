@@ -241,9 +241,10 @@ public class AthleteEventService {
      * solo e poi resterebbe li' a mentire, che e' esattamente il difetto di partenza. Scritta con il
      * giorno, invecchia dicendo la verita'.
      *
-     * <p>Con il controllo dei doppioni ({@code rememberIfNew}, dietro {@code rememberAfterCommit}):
-     * chi segna la stessa gara due volte - o la toglie e la rimette - non si ritrova due note
-     * identiche.
+     * <p>Con il controllo dei doppioni, lo stesso di {@code rememberIfNew}, dietro
+     * {@code rememberAfterCommit}: chi segna la stessa gara due volte - o la toglie e la rimette -
+     * non si ritrova due note identiche. E con il tetto delle note da un modulo, che sta dietro la
+     * stessa porta: una data corretta in un ciclo si ferma lì (scan S-097).
      */
     private void remember(UUID userId, LocalDate when, EventKind kind, String title, String note) {
         String what = switch (kind) {

@@ -189,7 +189,10 @@ public class ChatCompactionService {
         // and a @Transactional method called from inside this same class would never reach the
         // proxy that applies it — decoration, not a transaction.
         messages.deleteAllInBatch(oldest);
-        log.info("Compacted {} chat messages into a note for user {}", oldest.size(), userId);
+        // Without a note when there was nothing to keep or the summary was withheld: the log said
+        // «into a note» for those too, and read like a memory that had been written (giro 3).
+        log.info("Compacted {} chat messages {} for user {}", oldest.size(),
+                NOTHING.equals(note) ? "without a note" : "into a note", userId);
         return oldest.size();
     }
 

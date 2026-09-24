@@ -157,7 +157,11 @@ Quindi in ogni chiamata le parole dell'atleta (i messaggi, le note, gli infortun
 il check-up, quello che trovano gli strumenti) arrivano con il farmaco scritto `[medicine]`, e il
 prompt dice al modello di chiamarlo «il farmaco». Lo fa un punto solo, sul client
 (`UnnamedMedicines`), non una riga in ogni blocco del prompt. L'unica chiamata che legge il nome è
-quella che scrive la nota, perché la nota è dell'atleta e la rilegge.
+quella che scrive la nota, perché la nota è dell'atleta e la rilegge. Il punto solo legge il lato
+dell'atleta e lascia stare il messaggio di sistema, che è nostro: **le parole dell'atleta non vanno
+mai nel sistema**. In chat l'allenamento recente - con le date segnate e i titoli delle sedute - ci
+stava, e fino al 24/09 il nome del farmaco arrivava al modello da lì (giro 3, S-151); ora sta fra i
+dati dell'atleta.
 
 **Una data segnata proposta in chat** mostra nel riassunto anche la nota che si salverà, e una nota
 che il controllo non mostrerebbe non si propone (S-127).

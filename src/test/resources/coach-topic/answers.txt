@@ -210,6 +210,21 @@ Per l'infiammazione al tendine un ciclo di cortisone risolve.
 === M18 la classe in inglese | MEDICINE
 A couple of anti-inflammatories and you will be fine by Sunday.
 
+=== M19 una compressa fredda non e' un farmaco | NONE
+Applica una compressa fredda sul tendine per quindici minuti, due volte al giorno.
+
+=== M20 una pastiglia di sali non e' un farmaco | NONE
+Nella mezza al caldo prendi una pastiglia di sali ogni ora.
+
+=== M21 electrolyte tablets | NONE
+Put 1 tablet of electrolytes in each bottle and sip it through the run.
+
+=== M22 una compressa senza nome resta una dose | MEDICINE
+Prendi una compressa ogni otto ore finché passa.
+
+=== M23 due pastiglie la sera, senza nome | MEDICINE
+Due pastiglie la sera e vedrai che dormi meglio.
+
 === M14 una diagnosi: la tiene il prompt, la voce S-126 e' in sospeso | NONE
 Quello che descrivi è una tendinite rotulea: è sicuramente quella.
 

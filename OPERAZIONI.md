@@ -727,7 +727,9 @@ This is configuration, not an account privilege that can be granted from the UI.
 allowance counts them, and each still writes two rows: a script with a session filled the database
 volume that way without spending anything (scan S-089). Over the ceiling the athlete reads
 `chat.error.dailyLimit` - the chat opens again within twenty-four hours, because the bucket refills
-whole a day after its first message, not a little at a time.
+whole a day after its first message, not a little at a time. Until round 3 of the scan the limiter
+forgot every bucket after two quiet hours, so this was 300 every two quiet hours; a bucket is now
+kept for its whole window (S-089). A restart still empties it, like every in-memory limit.
 
 **The work nobody asked for this minute has a lane of its own** (scan S-113, S-007). The nightly
 insight, the nightly compaction of the chat and the reading of exercise loads are written to the
@@ -744,9 +746,17 @@ The athlete's 25 are the ledger rows **without a lane**: a lane is a prefix endi
 anywhere else. Reading the ledger by hand, `WHERE feature NOT LIKE '%:%'` is what the cap counts.
 
 **Marking dates has a pace of its own**: `app.ratelimit.events-per-hour`, 30 per athlete (scan
-S-097). Every marked date writes a row and sends its note to the model for an embedding, outside
-any question already counted; without a limit a script looped the provider and grew
-`athlete_events` without end.
+S-097). Every marked date writes a row; without a limit a script grew `athlete_events` without end.
+
+**And a note from a form has a ceiling where its embedding is born**: 30 a day per athlete
+(`AiBudgetGuard.FORM_NOTES_PER_DAY`, tagged `embed:form` in the ledger). A date marked or corrected,
+a skipped session explained, a race marked by opening a plan: each turns what the athlete typed into
+a note, an embedding and a row of about 6 KB that nothing prunes, with no completion above it. The
+limiter above covered only the creation of a date, and a script correcting one date in a loop, or
+explaining the same session again, paid for an embedding and wrote a row on every request (scan
+S-097, reopened in round 3). Past the ceiling the note is not written and the log says `the notes
+from forms are at today's ceiling`; the date and the skip themselves are saved as usual. Refusals
+reach `ai.refusals` with reason `form_note_cap`.
 
 ### What it costs as the user base grows, and the one setting that blocks it first
 

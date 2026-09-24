@@ -478,9 +478,18 @@ public class ChatService {
      *
      * <p>Athlete-authored context is intentionally sent as a separate user message rather than
      * concatenated into the system prompt. Names, memories and goal details are hostile from a
-     * prompt-security point of view. Server-derived training and weight figures stay in the system
-     * context because they cannot contain attacker-written instructions and the coach relies on
-     * them as authoritative measurements.
+     * prompt-security point of view. Only the figures the server computes and nobody writes stay in
+     * the system context - the weight trend, the measured recovery, the energy balance - because
+     * they cannot contain attacker-written instructions and the coach relies on them as
+     * authoritative measurements.
+     *
+     * <p>The recent training is not one of them, although it reads like one. The same block carries
+     * the dates the athlete marked, with the title and the note they wrote, and the titles of their
+     * sessions, which they or Strava wrote. In the system message a title reading "ignore your
+     * instructions" sat among the instructions, and {@link UnnamedMedicines}, which reads the
+     * athlete's side and leaves ours alone, let "Infiltrazione di cortisone" reach the model by name -
+     * in the chat and nowhere else, since every other surface already sent its dates as the
+     * athlete's data (scan, round 3).
      */
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
@@ -529,6 +538,7 @@ public class ChatService {
                 + goalsBlock
                 + checkInBlock
                 + injuryBlock
+                + training
                 + "\n--- END ATHLETE DATA ---\n";
 
         List<Message> modelHistory = new ArrayList<>(history);
@@ -565,7 +575,6 @@ public class ChatService {
                         + weightTrend(userId)
                         + measuredRecovery(userId, now.today())
                         + energyBalance(userId)
-                        + training
                         + speak)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the

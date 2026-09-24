@@ -218,22 +218,45 @@ public class MemoryService {
 
     /**
      * The same as {@link #rememberIfNew}, once the caller's transaction has committed and on another
-     * thread.
+     * thread, and under the ceiling on notes from a form.
      *
      * <p>For callers inside a transaction. Writing a note means calling the embedding provider, and
      * doing it in the caller's transaction held a pooled connection for the whole call and let a
      * failed insert abort the caller's own save (scan S-038). Nothing is written if the caller rolls
      * back, which is right: the note describes something that then did not happen.
+     *
+     * <p>Its callers are the forms whose words become a note with no completion in between - a date
+     * marked, a skipped session explained - which is why the ceiling is on this route and not on
+     * {@link #rememberIfNew}: see {@link #onNoteToRemember}.
      */
     public void rememberAfterCommit(UUID userId, String content, MemorySource source) {
         events.publishEvent(new NoteToRemember(userId, content, source));
     }
 
-    /** Where {@link #rememberAfterCommit} arrives: after the commit, or at once with no transaction. */
+    /**
+     * Where {@link #rememberAfterCommit} arrives: after the commit, or at once with no transaction.
+     *
+     * <p>Every note that comes this way was typed in a form - a date marked or corrected, the reason
+     * a session was skipped - and has no completion above it, so it passes the ceiling of
+     * {@link AiBudgetGuard#reserveFormNote} before its embedding is asked for (scan S-097, reopened
+     * in round 3). Past it the note is not written, and only the note: the date stays on the
+     * calendar and the skip on the week.
+     */
     @Async
     @TransactionalEventListener(fallbackExecution = true)
     public void onNoteToRemember(NoteToRemember note) {
-        rememberIfNew(note.userId(), note.content(), note.source());
+        UUID userId = note.userId();
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        String cleaned = note.content() == null ? "" : note.content().strip();
+        if (whyNot(userId, model, cleaned) != null) {
+            return;
+        }
+        if (budget.reserveFormNote(userId).refused()) {
+            log.info("Memory for user {} not stored: the notes from forms are at today's ceiling",
+                    userId);
+            return;
+        }
+        storeUnlessSaid(userId, model, cleaned, note.source());
     }
 
     /**
@@ -257,19 +280,21 @@ public class MemoryService {
      */
     public Remembered rememberIfNew(UUID userId, String content, MemorySource source) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
-        if (model == null) {
-            log.warn("Memory for user {} not stored: no embedding model is configured, so nothing"
-                    + " can be remembered at all", userId);
-            return Remembered.NO_EMBEDDING_MODEL;
-        }
         String cleaned = content == null ? "" : content.strip();
-        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
-            log.info("Memory for user {} not stored: {} to keep",
-                    userId, cleaned.isBlank() ? "there was nothing" : "it is too long");
-            return Remembered.UNUSABLE_TEXT;
+        Remembered unwritable = whyNot(userId, model, cleaned);
+        if (unwritable != null) {
+            return unwritable;
         }
+        // Recorded, never refused: every caller of this method has just paid for the completion
+        // that wrote the note. The notes with no completion above them come through
+        // onNoteToRemember, which has the ceiling.
         budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+        return storeUnlessSaid(userId, model, cleaned, source);
+    }
 
+    /** The embedding, the search for a note that already says it, and the row: the ledger is done. */
+    private Remembered storeUnlessSaid(UUID userId, EmbeddingModel model, String cleaned,
+            MemorySource source) {
         try {
             float[] embedding = model.embed(cleaned);
             List<MemoryEntry> alreadySaid =
@@ -286,6 +311,21 @@ public class MemoryService {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
             return Remembered.WRITE_FAILED;
         }
+    }
+
+    /** Why this text can never become a note as it stands, said in the log; null when it can. */
+    private Remembered whyNot(UUID userId, EmbeddingModel model, String cleaned) {
+        if (model == null) {
+            log.warn("Memory for user {} not stored: no embedding model is configured, so nothing"
+                    + " can be remembered at all", userId);
+            return Remembered.NO_EMBEDDING_MODEL;
+        }
+        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
+            log.info("Memory for user {} not stored: {} to keep",
+                    userId, cleaned.isBlank() ? "there was nothing" : "it is too long");
+            return Remembered.UNUSABLE_TEXT;
+        }
+        return null;
     }
 
     /**

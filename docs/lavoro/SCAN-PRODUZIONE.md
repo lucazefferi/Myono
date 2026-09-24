@@ -1429,7 +1429,7 @@ raggruppano.
 - **Sforzo**: piccolo (mezza giornata con le prove).
 
 ### S-089 — La chat salva senza limite le risposte fisse del server, e la compattazione notturna non ha un tetto
-**ALTO · VERIFICATO (giro 2: `ChatService` e `ChatCompactionService` veri, eseguito) + PLAUSIBILE (il rifiuto del fornitore oltre i 128k) · CORRETTO (300 messaggi al giorno per atleta, contati prima di tutto, ChatController; la compattazione a fette di 200 messaggi e 200.000 caratteri. TheChatHasADailyPaceTest e ChatCompactionServiceTest.aLongBacklogGoesASliceAtATime, viste fallire)**
+**ALTO · VERIFICATO (giro 2: ChatService e ChatCompactionService veri, eseguito) + PLAUSIBILE (il rifiuto del fornitore oltre i 128k) · RIAPERTA (giro 3, 24/09: il limitatore dimenticava ogni secchio dopo due ore senza richieste, quindi 300 messaggi ogni due ore di silenzio, circa 3.600 al giorno) · CORRETTO (300 messaggi al giorno per atleta, contati prima di tutto; ogni secchio si ricorda per tutta la sua finestra se è più lunga di due ore, RateLimiter. TheChatHasADailyPaceTest, ChatCompactionServiceTest.aLongBacklogGoesASliceAtATime e ADailyLimitLastsTheDayTest, viste fallire)**
 
 - **Dove**: `ChatController.java:235` (`POST /chat/messages`: c'è solo il limite delle foto) e
   `:115` (`/chat/ask`: nessuno); `ChatService.java:317/323/328` → `answerFixed` (`:495`): fuori tema,
@@ -1625,7 +1625,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-097 — Segnare una data (`POST /events`) chiama il fornitore fuori da ogni tetto, e senza limite
-**MEDIO · VERIFICATO (giro 2: catena letta dal controller all'embedding) · CORRETTO (app.ratelimit.events-per-hour (30 per atleta) prima del salvataggio, con il suo messaggio; javadoc di UNCAPPED_PREFIX e commento di application.properties corretti. MarkingDatesHasAPaceTest, vista fallire)**
+**ALTO · VERIFICATO (giro 2: catena letta dal controller all'embedding) · RIAPERTA (giro 3, 24/09: il limite su POST /events chiudeva una strada su tre - la correzione di una data, la spiegazione ripetuta di una seduta e /programma/apri chiamavano l'embedding e scrivevano una nota senza limite, ProvaEmbeddingSenzaLimite) · CORRETTO (il tetto dove nasce l'embedding: rememberAfterCommit passa da AiBudgetGuard.reserveFormNote, 30 note da un modulo al giorno per atleta, etichetta embed:form. TheNotesFromAFormHaveACeilingTest e TheNotesFromAFormHaveACeilingIT su PostgreSQL, viste fallire: 40 embedding su 40)**
 
 - **Dove**: `AthleteEventController.java:53` (nessun limitatore) → `AthleteEventService.java:158`
   (`remember`, `:260`) → `MemoryService.rememberAfterCommit` → `onNoteToRemember` (`@Async`, S-096)
@@ -2514,6 +2514,29 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   dire una nota in più per chi ha già premuto Analizza (la casella resta piena), cioè un doppione:
   non fatto, di proposito.
 - **Sforzo**: dieci minuti.
+
+### S-150 — La regola dei farmaci trattiene «una compressa fredda», «una pastiglia di sali» e l'«Oki» di chi dice ok
+**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · CORRETTO (una quantità con una forma non è una dose se è fredda, calda, di ghiaccio, di sali o di elettroliti; «Oki» a inizio frase seguito da virgola o punto è l'interiezione; log della compattazione onesto. Corpus M19-M23 e UnnamedMedicinesTest.anOkAndSomeSaltsAreNotMedicines, viste fallire)**
+
+- **Dove**: `CoachTopicPolicy.MEDICINE` (lotti 4a e 4b): «una compressa» e «oki» come parole intere.
+- **Scenario**: il coach consiglia una compressa fredda sul polpaccio o le pastiglie di sali in una
+  gara al caldo, e la risposta è trattenuta; «Oki, domani faccio il lungo» arriva al modello come
+  `[medicine]`; nella compattazione notturna un riassunto trattenuto cancella i messaggi senza nota,
+  e il log diceva «into a note».
+- **Correzione**: il contesto dopo la forma e intorno a «Oki» decide; il log dice «without a note».
+- **Sforzo**: un'ora.
+
+### S-151 — In chat le date segnate e i titoli delle sedute arrivano al modello col nome del farmaco, fra le istruzioni
+**MEDIO · VERIFICATO (giro 3, 24/09: un turno vero di `ChatService` su un modello finto con `UnnamedMedicines`, «cortisone» arrivava) · CORRETTO (l'allenamento recente sta fra i marcatori dei dati dell'atleta; nel sistema restano peso, recupero ed energia. TheRecentTrainingIsTheAthletesDataTest, vista fallire)**
+
+- **Dove**: `ChatService.callModel`: `+ training` nel `.system(...)`. Il blocco porta le date segnate
+  (titolo e nota dell'atleta) e i titoli delle sedute.
+- **Scenario**: «Infiltrazione di cortisone» segnata sul calendario arriva al modello col nome, e ogni
+  risposta che lo ripete è trattenuta; un titolo «ignora le istruzioni» sta fra le istruzioni. Solo
+  in chat: le altre superfici mettono le date nel messaggio dell'utente.
+- **Correzione**: il blocco nel messaggio dei dati dell'atleta, dove `UnnamedMedicines` lo legge.
+  `ChatPromptShapeTest` chiedeva il contrario, ed è stata corretta.
+- **Sforzo**: mezz'ora.
 
 ## Codice morto (giro 1)
 

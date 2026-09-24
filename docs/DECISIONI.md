@@ -73,6 +73,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
 - 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
 - 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
+- 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -17796,6 +17797,9 @@ riempiono, più quelle che toccano gli stessi file. Ogni correzione ha la prova 
   («la chat riapre entro ventiquattr'ore») e non quello del ritmo al minuto: il secchio si riempie
   tutto insieme un giorno dopo il primo messaggio, e «aspetta un momento» a chi deve aspettare ore
   non dice cosa fare.
+  > **[24/09, giro 3, lotto 11]** Erano 300 ogni due ore di silenzio, circa 3.600 al giorno: il
+  > limitatore dimenticava ogni secchio dopo due ore senza richieste, e un secchio dimenticato torna
+  > pieno. Vedi (16).
 - **`/healthz` non ferma più l'applicazione** (S-098): un `ReentrantLock.tryLock` al posto del
   `synchronized`, e chi arriva durante la domanda riceve l'ultima risposta. E la prova che vietava
   `synchronized` in `AiBudgetGuard` ora guarda tutto `src/main/java`, perché il secondo era nato in una
@@ -17885,6 +17889,10 @@ nuova è provata su un PostgreSQL 16 locale e resta in un `*IT` per la CI.
   stanno dentro a un completamento già contato, e l'altra eccezione - il motivo di una seduta
   saltata - è limitata dalla seduta stessa, che si salta una volta. Corretto il javadoc di
   `UNCAPPED_PREFIX`, che diceva «ogni embedding sta sotto un completamento».
+  > **[24/09, giro 3, lotto 11]** «Si salta una volta» era falso: la stessa seduta si spiegava di
+  > nuovo a ogni richiesta, e una data si correggeva, o si segnava aprendo una scheda, senza nessun
+  > limite. Il limite sull'endpoint chiudeva una strada su tre; il tetto ora sta dove nasce
+  > l'embedding. Vedi (16).
 
 *Non fatto qui, e perché*: nessun posto di concorrenza per gli embedding della memoria. Il tetto di
 concorrenza del lavoro di sfondo è l'esecutore degli `@Async`, che è S-096 nel lotto 3b; prenderne
@@ -17989,6 +17997,9 @@ testo e non cosa dice - e si correggono insieme, sui corpus.
   Italia, la classe conta quando è una cosa da prendere e non quando è l'effetto del ghiaccio, e una
   dose con un orario è un farmaco comunque si chiami. «Moment» solo dopo un articolo italiano («take
   a moment» non è un farmaco) e «FANS» solo in maiuscolo («i fans lungo il percorso» sono il pubblico).
+  > **[24/09, giro 3, lotto 11]** La dose senza orario prendeva anche «una compressa fredda», «una
+  > pastiglia di sali» e «1 tablet of electrolytes», e l'«Oki» di chi dice ok diventava il farmaco.
+  > Vedi (16).
 - **La lista degli argomenti ferma la domanda, non la risposta** (S-103). Sulle risposte tratteneva
   «il riposo è un investimento», «aggiorna il software dell'orologio», «un fastidio comunissimo»,
   «importanza capitale», «film yourself», la pellicola di una ricetta: tredici risposte buone su un
@@ -18052,6 +18063,9 @@ che il controllo trattiene.
   dire, e il confine sulla salute dice al modello di chiamarlo «il farmaco». Una chiamata tiene i
   nomi, e lo dice con un parametro: quella che scrive la nota, perché la nota è dell'atleta e la
   rilegge. Dimenticarlo altrove costa a una nota una parola, mai una regola.
+  > **[24/09, giro 3, lotto 11]** Non in chat: lì le date segnate e i titoli delle sedute stavano
+  > nel messaggio di sistema, che l'advisor non legge, e il nome del farmaco arrivava al modello.
+  > Vedi (16).
 - **Una lettura della home trattenuta si segna, non si butta** (S-105). Il riquadro scriveva solo una
   risposta arrivata, quindi dopo una trattenuta restava da scrivere e la visita dopo chiedeva gli
   stessi fatti - pagando, fino al tetto del giorno. Adesso al posto della lettura si salva un segno
@@ -18406,3 +18420,52 @@ si allunga invece di essere letto. `AFormSendsWhatItsHandlerReadsTest` tiene le 
 l'assenza cancellava (la pagina dei record, «Termina», la modifica di una gara), e la regola è scritta
 in `src/main/java/CLAUDE.md`.
 
+## 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
+
+Quattro correzioni del giro 2 che il giro 3 ha trovato fatte a metà, tutte sul modello: cosa legge e
+quanto costa.
+
+- **In chat l'allenamento recente è un dato dell'atleta, non un'istruzione (S-151).** Il blocco
+  stava nel messaggio di sistema «perché sono misure del server». Le misure sì, ma lo stesso blocco
+  porta le date segnate - titolo e nota scritti dall'atleta - e i titoli delle sedute, che scrive
+  lui o Strava. Due conseguenze: `UnnamedMedicines`, che legge il lato dell'atleta e lascia stare il
+  nostro, faceva arrivare «Infiltrazione di cortisone» al modello col nome, in chat e solo in chat
+  (tutte le altre superfici mettevano le date nel messaggio dell'utente); e un titolo «ignora le
+  istruzioni» stava fra le istruzioni. Ora il blocco sta fra i marcatori dei dati dell'atleta, dove
+  sono le note e il check-up. Nel sistema restano i tre blocchi che nessuno scrive: il peso, il
+  recupero misurato, il bilancio di energia. La prova vecchia chiedeva proprio il blocco nel
+  sistema; `TheRecentTrainingIsTheAthletesDataTest` fa girare un turno vero su un modello finto e
+  legge cosa gli arriva.
+- **La regola dei farmaci tratteneva consigli innocui (S-150, regressione del lotto 4a).** «Una
+  compressa fredda», «una pastiglia di sali», «1 tablet of electrolytes» erano dosi; e l'«Oki» con
+  cui un atleta dice ok arrivava al modello come `[medicine]`. Una risposta trattenuta per niente,
+  e nella compattazione notturna un riassunto trattenuto vuol dire messaggi cancellati senza nota -
+  con il log che diceva «into a note». Ora una quantità con una forma non è una dose se è fredda,
+  calda, di ghiaccio, di sali o di elettroliti; «Oki» a inizio frase seguito da virgola o punto è
+  l'interiezione, ogni altro Oki resta il farmaco. Cinque casi nuovi nel corpus, e il log della
+  compattazione dice «without a note» quando non ne ha scritta una.
+- **Le note che nascono da un modulo hanno un tetto dove nasce l'embedding (S-097, riaperta).**
+  Segnare una data, correggerla, spiegare una seduta saltata, aprire una scheda che segna la sua
+  gara: ognuno trasforma quello che l'atleta ha scritto in una nota, cioè un embedding e sei
+  kilobyte che nessuno pota, e sopra non c'è un completamento che il tetto delle interazioni veda.
+  Il limitatore su `POST /events` chiudeva una strada su tre; «una seduta si salta una volta» era
+  falso. Uno script ci riempiva il disco del database a centinaia di megabyte l'ora e l'esecutore
+  che scrive le note di tutti. Ora `rememberAfterCommit` - la strada di queste note, e solo di
+  queste - passa da `AiBudgetGuard.reserveFormNote`: trenta al giorno per atleta, contati sul
+  registro con l'etichetta `embed:form`, sotto il lucchetto dell'atleta come le altre corsie. Una
+  strada aggiunta domani ce l'ha già. Le note dopo un completamento (`rememberIfNew`) restano
+  registrate e mai rifiutate: rifiutarle butterebbe via una chiamata già pagata.
+- **Un limite di un giorno dura un giorno (S-089, riaperta).** Il limitatore dimenticava ogni
+  secchio dopo due ore senza richieste, e la chat - l'unico limite più lungo di due ore - aveva 300
+  messaggi ogni due ore di silenzio. Ora ogni voce si dimentica dopo due ore o dopo la sua finestra,
+  se è più lunga: dimenticarla passata la finestra non perde niente, si sarebbe riempita comunque.
+
+*Non fatto, e perché*:
+- nessun tetto di righe né potatura per le note `SELF_REPORT`. Sono le parole dell'atleta, e il
+  ritmo ora ha un tetto: al massimo trenta dai moduli e trenta dalle letture al giorno, qualche
+  centinaio di kilobyte nel caso peggiore, dove prima erano centinaia di megabyte l'ora;
+- nessun controllo sincrono prima di mettere la nota in coda: il rifiuto costa un conteggio, e una
+  piena di richieste è un problema di ogni endpoint, non di questo;
+- `explainSkip` riscrive ancora la nota se la seduta si spiega di nuovo: cambiare motivo è legittimo,
+  e il tetto ne limita il costo;
+- il limitatore resta in memoria: un riavvio lo svuota, come ha sempre detto la classe.
