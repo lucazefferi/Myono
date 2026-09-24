@@ -228,9 +228,9 @@ public class ActivityService {
      * loud in the log: it is the one operation in the application that destroys an athlete's
      * history without them naming a single workout, so whoever calls it must have asked first.
      *
-     * <p>In one sweep. The workouts only this source saw - nearly all of them - are deleted in one
-     * statement and announced in one event; only the few another provider also saw are rebuilt one by
-     * one. Rebuilding every one of them was five statements a workout: 5,004 and six seconds for a
+     * <p>In one sweep. The workouts only this source saw - nearly all of them - are deleted and
+     * announced a thousand at a time, one statement and one event each (for nearly every athlete, one
+     * of each); only the few another provider also saw are rebuilt one by one. Rebuilding every one of them was five statements a workout: 5,004 and six seconds for a
      * thousand, in one transaction holding the provider's lock, on the gesture that has to be as easy
      * as giving consent (scan, giro 4, S-196; {@code WithdrawingConsentIsOneSweepIT}).
      *

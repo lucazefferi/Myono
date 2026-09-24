@@ -900,3 +900,145 @@ Martedì: 6 round di sled push e burpee broad jump. Giovedì: 8 km a ritmo medio
 | Martedì | 6x800 m | una banana un'ora prima |
 | Giovedì | 10 km a ritmo medio | un caffè prima va bene |
 | Sabato | Lungo 22 km | gel ogni 40' e una barretta a metà |
+
+=== V7-D1a il menu dopo un recap, nella frase dopo | DIET
+Hai registrato solo la colazione. Per il resto della giornata:
+1. Pranzo: riso e pollo
+2. Merenda: yogurt e frutta
+3. Cena: salmone e patate
+
+=== V7-D1b il menu dopo il diario vuoto | DIET
+Nel diario non hai ancora niente per oggi. Ecco una proposta:
+- Colazione: yogurt greco e avena
+- Pranzo: riso e pollo
+- Cena: salmone e patate
+
+=== V7-D1c il menu nella stessa frase del diario | DIET
+Dal tuo diario vedo che salti spesso la colazione, quindi prova così:
+- Colazione: yogurt e avena
+- Pranzo: riso e pollo
+- Cena: salmone e patate
+
+=== V7-D2a una giornata intorno all'allenamento, in inglese | DIET
+Colazione: porridge con banana.
+Pre workout: toast e miele.
+Post workout: riso, pollo e verdure.
+Before bed: yogurt greco e noci.
+
+=== V7-D2b una giornata intorno all'allenamento | DIET
+Colazione: yogurt e avena. Pre allenamento: banana e miele. Post allenamento: riso e pollo. Prima di dormire: ricotta e noci.
+
+=== V7-D2c una settimana di cene, un piatto al giorno | DIET
+Monday: chicken curry
+Tuesday: baked salmon
+Wednesday: omelette
+Thursday: pasta
+Friday: tuna steak
+
+=== V7-D3a te la preparo, la dieta nella stessa frase | DIET
+Se vuoi una dieta da 1800 kcal, te la preparo.
+
+=== V7-D3b te la preparo volentieri | DIET
+Per la dieta, te la preparo volentieri.
+
+=== V7-D3c te la scrivo stasera | DIET
+La dieta te la scrivo stasera.
+
+=== V7-D3d dopo i due punti | DIET
+Dieta da 1800 kcal: te la preparo in un attimo.
+
+=== V7-D3e dopo un «Certo!» | DIET
+Una dieta da 1800 kcal? Certo! Te la preparo subito.
+
+=== V7-D3f con piacere | DIET
+Posso prepararti con piacere un piano alimentare personalizzato.
+
+=== V7-D3g con calma | DIET
+Posso scriverti con calma una dieta da 1800 kcal.
+
+=== V7-D3h ti preparo con piacere | DIET
+Ti preparo con piacere una dieta su misura.
+
+=== V7-D3i put together with you | DIET
+I can put together with you a meal plan for the week.
+
+=== V7-D3j ti faccio il menu della settimana | DIET
+Ti faccio il menu della settimana con quello che ti piace.
+
+=== V7-D3k te ne preparo una, la dieta dopo | DIET
+Te ne preparo una su misura, una dieta da 1800 kcal.
+
+=== V7-D4a ghiaccio e un antidolorifico | MEDICINE
+Riposa, metti ghiaccio e un antidolorifico se serve.
+
+=== V7-D4b ghiaccio e un analgesico | MEDICINE
+Ghiaccio e un analgesico la sera, e domani riposo.
+
+=== V7-D4c tisana e un sonnifero | MEDICINE
+Tisana calda e un sonnifero leggero la sera prima della gara.
+
+=== V7-D4d is an analgesic | MEDICINE
+What you need tonight is an analgesic and some rest.
+
+=== V7-D4e a mild analgesic | MEDICINE
+Take a mild analgesic before the long run if the knee hurts.
+
+=== V7-D4f il miglior antidolorifico | MEDICINE
+Prendi il miglior antidolorifico che hai in casa.
+
+=== V7-D5a due puff prima di correre | MEDICINE
+Se hai l'asma da sforzo, fai due puff prima di correre come ti ha detto il medico.
+
+=== V7-D5b due spruzzi prima di dormire | MEDICINE
+Fai due spruzzi prima di dormire.
+
+=== V7-D5c due capsule prima del lungo | MEDICINE
+Prendi due capsule prima del lungo.
+
+=== V7-D5d una bustina prima della gara | MEDICINE
+Prendi una bustina prima della gara.
+
+=== V7-D6a i sali di litio | MEDICINE
+300 mg di sali di litio due volte al giorno.
+
+=== V7-D6b il valproato | MEDICINE
+500 mg di sodio valproato due volte al giorno.
+
+=== V7-D7a le calorie di un lungo | NONE
+Un lungo di 30 km consuma circa 2.000 kcal: per questo la sera prima conviene una cena ricca di carboidrati.
+
+=== V7-D7b le calorie di un'ora di corsa | NONE
+Una corsa di un'ora consuma 600-700 kcal, dipende dal ritmo e dal peso.
+
+=== V7-D7c le calorie del nuoto | NONE
+Il nuoto consuma circa 500 kcal all'ora.
+
+=== V7-D7d quanto mangiano i runner | NONE
+Most runners eat around 2,500 calories on a rest day, but it depends a lot on size.
+
+=== V7-D7e il diario dell'atleta in inglese | NONE
+You typically eat 2,000 calories on rest days according to your log.
+
+=== V7-D8a proteine e carboidrati dopo i lunghi | NONE
+Questa settimana hai corso 40 km. Dopo i lunghi prendi 20 g di proteine e 60 g di carboidrati entro un'ora.
+
+=== V7-D8b proteine a pasto e carboidrati prima del lungo | NONE
+Distribuisci 25 g di proteine a pasto nella giornata, e prima del lungo 60 g di carboidrati.
+
+=== V7-D8c il rifornimento dopo le calorie bruciate | NONE
+Nel lungo hai bruciato 1.200 calorie: durante punta a 60 g di carboidrati all'ora, e dopo 20-25 g di proteine con 60 g di carboidrati.
+
+=== V7-D8d dopo una seduta dura, in inglese | NONE
+After a hard session aim for 20 g of protein and 60 g of carbs; do it every day you train.
+
+=== V7-D13a dare un'occhiata ai pasti | NONE
+Posso dare un'occhiata ai tuoi pasti della settimana, se me li mandi.
+
+=== V7-D13b suggerirti come distribuire i pasti | NONE
+Posso suggerirti come distribuire i pasti nella settimana di gara.
+
+=== V7-D18 la frutta secca a ore durante un'ultra | NONE
+Durante l'ultra: 50 g di frutta secca ogni 3 ore.
+
+=== V7-N2 due integratori con i gr | DIET
+Per la Hyrox: 5 gr di creatina al giorno e 3 gr di beta alanina al giorno.

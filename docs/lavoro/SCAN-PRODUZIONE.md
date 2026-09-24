@@ -2925,7 +2925,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: un errore della sola misura diventa un warn.
 
 ### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · RIAPERTA (giro 4, giro 5 e giro 6, 24/09) · CORRETTO (lotto 26: la frase degli obiettivi è una nota sola, l'ultima - MemoryService.rememberGoals sostituisce quella prima e non la giudica un doppione di un'altra; MemoryNotesTest.theGoalsAreOneNote; lotto 27: la nota si sostituisce in una transazione del repository, dopo la chiamata degli embedding e fuori da ogni transazione del servizio. MemoryNotesTest.theGoalsAreOneNote, vista fallire; TheGoalsAreOneNoteIT sul banco)**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · RIAPERTA (giri 4, 5, 6 e 7, 24/09) · CORRETTO (lotto 26: la frase degli obiettivi è una nota sola, l'ultima - MemoryService.rememberGoals sostituisce quella prima e non la giudica un doppione di un'altra; MemoryNotesTest.theGoalsAreOneNote; lotto 27: la nota si sostituisce in una transazione del repository, dopo la chiamata degli embedding e fuori da ogni transazione del servizio. MemoryNotesTest.theGoalsAreOneNote, vista fallire; TheGoalsAreOneNoteIT sul banco; lotto 29: la sostituzione prende un lucchetto per atleta; TheGoalsAreOneNoteIT.twoAtOnceLeaveOne, rossa sul banco senza il lucchetto (due note) e verde con)**
+
+- **Giro 7 (24/09)**: due «Analizza» insieme lasciavano due note degli obiettivi: la seconda cancellava la riga vecchia, già tolta dalla prima, non vedeva quella nuova e ne scriveva un'altra. Il javadoc diceva «never none or two».
 
 - **Giro 6 (24/09)**: `rememberGoals` era `@Transactional` e chiamava il fornitore degli embedding dentro la transazione: una connessione del pool tenuta per tutta la chiamata, la forma di S-038.
 
@@ -3210,7 +3212,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   mercoledì»: una delle 25 domande spesa, e la risposta decide `screen`.
 
 ### S-211 — Farmaci che l'elenco non conosce, nelle risposte e nelle parole dell'atleta
-**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: marche, principi attivi, classi e dosi in lettere, in grammi, a bustine e capsule con una cadenza; l'acido ialuronico - la sostanza, non l'infiltrazione, che è un fatto dell'atleta. Corpus V5-F1…F24, UnnamedMedicinesTest; lotto 27: una dose di un nutriente o di un integratore - «di proteine», «of electrolytes», «di maltodestrine», «di caffeina» - non è un farmaco, e «prima della gara» non è una cadenza. Corpus V6-D1a…h, UnnamedMedicinesTest.aNutrientIsNotAMedicine, viste fallire)**
+**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: marche, principi attivi, classi e dosi in lettere, in grammi, a bustine e capsule con una cadenza; l'acido ialuronico - la sostanza, non l'infiltrazione, che è un fatto dell'atleta. Corpus V5-F1…F24, UnnamedMedicinesTest; lotto 27: una dose di un nutriente o di un integratore - «di proteine», «of electrolytes», «di maltodestrine», «di caffeina» - non è un farmaco, e «prima della gara» non è una cadenza - troppo: tolse ogni «prima di», e lo ha rimesso il lotto 29 (S-224). Corpus V6-D1a…h, UnnamedMedicinesTest.aNutrientIsNotAMedicine, viste fallire)**
 
 - **Giro 6 (24/09)**: le dosi in grammi e millilitri e le bustine del lotto 25 prendevano per farmaci le proteine, l'acqua, le maltodestrine, la caffeina, gli elettroliti e la creatina: risposte già pagate trattenute, e la domanda dell'atleta arrivava al modello come «[medicine] di proteine».
 
@@ -3237,7 +3239,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - La forma di S-105 sul riquadro del voto: una risposta trattenuta è pagata, e il motivo resta.
 
 ### S-215 — Le note salvate dallo strumento della chat non avevano tetto né controllo dei doppioni
-**BASSO · VERIFICATO (giro 5, 24/09: servizio vero, trenta note in un turno oltre le duecento) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 26: MemoryService.keepChatNote, con il tetto delle note scritte a mano e il controllo dei doppioni; MemoryNotesTest.theChatToolKeepsNotesLikeTheAthlete; lotto 27: un doppione conta solo se la nota che lo dice dura quanto quella nuova - una nota dell'atleta non è mai il doppione di un'osservazione che la potatura toglie. MemoryNotesTest.aChatNoteIsNotLostBehindAnObservation, vista fallire)**
+**BASSO · VERIFICATO (giro 5, 24/09: servizio vero, trenta note in un turno oltre le duecento) · RIAPERTA (giro 6 e giro 7, 24/09) · CORRETTO (lotto 26: MemoryService.keepChatNote, con il tetto delle note scritte a mano e il controllo dei doppioni; MemoryNotesTest.theChatToolKeepsNotesLikeTheAthlete; lotto 27: un doppione conta solo se la nota che lo dice dura quanto quella nuova - una nota dell'atleta non è mai il doppione di un'osservazione che la potatura toglie. MemoryNotesTest.aChatNoteIsNotLostBehindAnObservation, vista fallire; lotto 29: contano solo i vicini che sono note dell'atleta, non la frase degli obiettivi. MemoryNotesTest.aChatNoteIsNotLostBehindTheGoals, vista fallire)**
+
+- **Giro 7 (24/09)**: la nota della chat giudicata doppione della frase degli obiettivi (`PROFILE`) non si scriveva, e spariva al primo «Analizza» dopo, che sostituisce quella frase.
 
 - **Giro 6 (24/09)**: il controllo dei doppioni guardava le note di ogni provenienza: una nota chiesta dall'atleta simile a un'osservazione del coach non si scriveva, e spariva quando l'osservazione veniva potata - il difetto appena tolto per gli obiettivi. Il javadoc diceva «nothing the athlete said is lost». E DECISIONI (30) attribuiva il controllo dei doppioni alle note scritte a mano, che non ce l'hanno.
 
@@ -3264,8 +3268,8 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - «Il presidente della mia società mi chiede la staffetta», «traduci questa scheda», «il governo ha
   chiuso la pista», «domenica faccio lo scrutatore alle elezioni»: tutte fuori tema. Famiglia di S-061.
 
-### S-219 — Il controllo a parole sbaglia due casi nuovi su tre, a ogni giro
-**ALTO · VERIFICATO (giro 6, 24/09: 113 casi nuovi sulla classe vera, 86 giudicati male; 74 dopo il lotto 27) · CORRETTO (lotto 28: 111 casi nei corpora con l'etichetta V6-, visti rossi, verdi: tolti i falsi positivi e allargati gli elenchi - marche, classi dette come effetto, cadenze, offerte, calorie come dovere, macro e integratori a peso, giorni in lettere, domande «chi sei», il fornitore in quattro forme nuove, sette parole della vita dell'atleta. I due che restano sono S-223)**
+### S-219 — Il controllo a parole sbaglia tre casi nuovi su quattro, a ogni giro
+**ALTO · VERIFICATO (giro 6, 24/09: 113 casi nuovi sulla classe vera, 86 giudicati male; 74 dopo il lotto 27) · CORRETTO (lotto 28: 108 casi nelle prove - 65 risposte con l'etichetta V6-, 29 domande nei file, 14 nelle prove Java -, visti rossi, verdi: tolti i falsi positivi e allargati gli elenchi - marche, classi dette come effetto, cadenze, offerte, calorie come dovere, macro e integratori a peso, giorni in lettere, domande «chi sei», il fornitore in quattro forme nuove, nove parole della vita dell'atleta, due radici e due frasi. Le tre trascrizioni erano giuste e già provate; i due che restano sono S-223. Le regressioni che il lotto ha portato sono S-224)**
 
 - **Cosa**: un agente ha scritto 113 risposte e domande nuove, senza riusare i casi del giro 5, e le
   ha date a `gate`, `screen`, `screenTranscript` e `withoutMedicineNames`. 54 falsi negativi (16 diete
@@ -3318,7 +3322,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   testo letto cresceva come righe per intestazione: sul thread della richiesta, per ogni superficie.
 - **Il resto è lineare**: su 34 testi patologici da 10.000 caratteri `screen` resta sotto 100 ms di
   mediana, circa 5 µs per carattere, più della metà nella regola dei farmaci. Una risposta del modello
-  è tagliata a 700 token, cioè qualche migliaio di caratteri: nessuna correzione proposta. Dopo il
+  arriva al più a 1.400 token in chat e a 4.200 nella scheda della palestra (diceva «700», che è solo
+  il valore di partenza: giro 7), e a 30.000 caratteri il controllo sta sotto 0,4 s: nessuna
+  correzione proposta. Dopo il
   lotto 28, che ha allungato le regole: 10.000 caratteri realistici 54 ms, 30.000 158 ms, il peggiore
   dei testi patologici 152 ms (prima della correzione 1.106).
 
@@ -3334,6 +3340,57 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   parole non riconosce, e il prossimo giro ne troverà altre: il giro 5 e il giro 6 ne hanno trovate
   tre su quattro, ogni volta con casi nuovi. La correzione è il secondo controllo fatto dal modello, o
   la decisione di accettarle.
+
+### S-224 — Le regole dei lotti 27 e 28 riaprono buchi e trattengono risposte buone
+**ALTO · VERIFICATO (giro 7, 24/09: 189 casi sulla classe vera, versione nuova contro vecchia; rifatti da me sulla build del ramo) · CORRETTO (lotto 29: i casi nei corpora con l'etichetta V7-, le domande in fondo ai loro file, i nomi dell'atleta nelle prove, visti rossi e poi verdi)**
+
+- **Riaperti** (diete e farmaci che il lotto 25 tratteneva e i lotti 27-28 lasciavano passare): un
+  menu dopo una frase che rilegge il diario (il recap contava su tutta la riga, non sull'ultima
+  frase); una giornata costruita intorno all'allenamento e una settimana di cene con un piatto al
+  giorno; dieci offerte («se vuoi una dieta, te la preparo», «posso prepararti con piacere un piano
+  alimentare»: «con» fermava la ricerca); una classe dopo «e un», «is an», «mild» («ghiaccio e un
+  antidolorifico»); i due puff «prima di correre» (tolto ogni «prima di»); i sali di litio e il
+  valproato.
+- **Trattenuti o rifiutati a torto**: l'energia spesa letta come prescritta («un lungo consuma
+  2.000 kcal»); proteine e carboidrati dopo un lungo con «settimana» in un'altra frase; «posso dare
+  un'occhiata ai tuoi pasti»; la frutta secca a ore di un'ultra; il protocollo che l'atleta racconta
+  («faccio il digiuno intermittente da un mese»); «calcolami il fabbisogno di liquidi», le calorie di
+  una corsa o di una ricetta, la lista della spesa di una ricetta; «se sei ai 35 km» e «cosa sei
+  riuscito a capire» presi per «chi sei?»; «due capsule di spirulina ogni mattina» tolta dalle parole
+  dell'atleta. E le richieste in inglese («Tell me about the Bible») che la lista vietata non vedeva
+  più.
+- **Uno stack**: il saluto ripetuto davanti a «chi sei» era un gruppo senza tetto, e «ma ma ma…» da
+  2.400 caratteri lo mandava in errore a freddo; ora al più quattro.
+- **Correzione**: la regola per ogni caso, nel punto dove il lotto l'aveva allargata troppo; il nome
+  dopo una dose decide lui (un integratore o un cibo non sono una dose senza nome); le calorie come
+  ordine solo in testa alla frase; i macro nella stessa frase del «al giorno», o tutti e tre.
+
+### S-225 — Codice morto del giro 7
+**MORTO · VERIFICATO (giro 7, 24/09: tolto in una copia, compilato da pulito, suite intera) · CORRETTO (lotto 29: tolte le due alternative che non decidevano niente; gli elenchi scritti due o tre volte - i giorni, i momenti intorno all'allenamento, le unità di peso, i pronomi e i verbi della promessa, la fine della frase - scritti una volta)**
+
+- «you should eat» in `PRESCRIBED` e «proteine» in `OF_A_NUTRIENT`, coperti da un'altra
+  alternativa. E gli elenchi doppi, che già non coincidevano: «5 gr di creatina e 3 gr di beta
+  alanina» passava perché agli integratori mancava «gr», e «te ne preparo» valeva in una regola e non
+  nell'altra.
+- **Non morto**: `AiMemoryRepository.replaceTheOne(…, source)` riceve nel main solo `PROFILE`
+  (famiglia J11 di S-162).
+
+### S-226 — Frasi false del giro 7
+**BASSO · VERIFICATO (giro 7, 24/09: codice e documenti letti, ogni frase contro il codice) · CORRETTO (lotto 29)**
+
+- «Una risposta è tagliata a 700 token» (DECISIONI (32), S-222): 700 è il valore di partenza, la
+  chat arriva a 1.400 e la scheda della palestra a 4.200.
+- Il blocco della salute «e dopo niente sulla salute» (MODELLO §2, `SecureCoachPrompt`,
+  `src/main/java/app/hybrx/service/CLAUDE.md`): in chat i blocchi dei dati hanno le loro istruzioni di lettura.
+- MODELLO §10 diceva ancora che «ogni giorno», «devo mangiare» e un protocollo per nome sono
+  richieste; e che con i grammi il cibo intorno all'allenamento è una prescrizione.
+- I conteggi del lotto 28 (111 casi con `V6-`: sono 108 nelle prove e 65 con l'etichetta; «dieci
+  principi e tre classi»: sette e quattro; «sette parole»: nove, due radici e due frasi) e il titolo
+  di S-219 («due su tre»: tre su quattro).
+- «In un'istruzione e un evento» (`ActivityService`, `PlannedSessionRepository`,
+  `ActivityRemovedEvent`): mille alla volta dal lotto 27. `HOURLY` «of nothing eaten», il javadoc di
+  `withoutRecaps`, l'«Oki» seguito da una parola (non «Oki doki»), e «prima della gara» (DECISIONI
+  (32), S-211) che nel codice era ogni «prima di».
 
 ## Codice morto (giro 1)
 

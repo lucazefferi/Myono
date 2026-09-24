@@ -19,8 +19,8 @@ import java.util.UUID;
  *
  * <p>Several at once when a whole source goes (scan, giro 4, S-196): withdrawing the consent to the
  * phone's workouts announced them one by one, and each announcement was a query of its own - a
- * thousand workouts, a thousand lookups for the sessions they had closed. One event with the list is
- * one lookup.
+ * thousand workouts, a thousand lookups for the sessions they had closed. One event with the list - a
+ * thousand at most, the slice {@code ActivityService.deleteAllFromSource} deletes - is one lookup.
  *
  * @param userId      whose history changed — the cache key that needs evicting
  * @param activityIds the workouts that were removed, so a listener can tell whether one was the one

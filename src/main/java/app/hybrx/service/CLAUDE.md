@@ -37,7 +37,8 @@ mistake removes them all.
   assembling its own prompt.
 - **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` closes
   the instructions of every system prompt that writes for the athlete, not only the chat's (after it
-  only the register, the language and the athlete's data): *«il modello
+  the register, the language and the athlete's data with how to read them, none of it about what the
+  block forbids): *«il modello
   non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as

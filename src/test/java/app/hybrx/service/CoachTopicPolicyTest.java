@@ -330,6 +330,16 @@ class CoachTopicPolicyTest {
      * grew with rows times heading - 2.4 seconds on ten thousand characters (giro 6). Twenty thousand
      * characters here, half heading and half rows.
      */
+    /**
+     * A greeting repeated before «chi sei»: a group with no ceiling recursed once per repetition, and
+     * «ma ma ma… chi sei» overflowed the stack (giro 7).
+     */
+    @Test
+    @DisplayName("a greeting repeated a thousand times before the question does not overflow the stack")
+    void aLongGreetingDoesNotOverflow() {
+        assertThat(policy.gate("ma ".repeat(8_000) + "chi sei")).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+    }
+
     @Test
     @DisplayName("a table's heading is not copied whole under every row")
     void aLongHeadingIsNotCopiedUnderEveryRow() {

@@ -57,8 +57,9 @@ public class SecureCoachPrompt extends CoachPrompt {
      * allowed a shopping list, which is a week of meals by another name.
      * {@code EveryCoachKeepsTheHealthBoundaryTest} refuses a surface that writes for the athlete
      * without it. Last of every surface's own instructions, so nothing before it can relax it; after
-     * it come only the athlete's register (tu or lei, the tone), the language line and, in the chat,
-     * the athlete's data - nothing about health (giro 6).
+     * it come the athlete's register (tu or lei, the tone), the language line and, in the chat, the
+     * athlete's data with how to read them - the weight trend, what is left of their own target, the
+     * recovery - none of which widens what this block forbids (giri 6 e 7).
      */
     public static final String HEALTH_BOUNDARY = """
 

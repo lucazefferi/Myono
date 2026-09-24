@@ -30,10 +30,13 @@ esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di p
 
 Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** alle
 istruzioni di ogni superficie della tabella. Dopo, in chat e sui riquadri della home (`OneShotCoach`),
-vengono solo il registro (il tu o il lei e il tono: istruzioni di stile, nessuna sulla salute), la
-lingua e, in chat, i dati dell'atleta (l'andamento del peso, il recupero, il bilancio energetico).
-*(Diceva «l'ultimo blocco», poi «dopo vengono solo dati»: il registro sono istruzioni, e in
-`OneShotCoach` i dati stanno nel messaggio dell'atleta - scan, giri 5 e 6.)*
+vengono il registro (il tu o il lei e il tono), la lingua e, in chat, i blocchi dei dati dell'atleta
+con le loro istruzioni di lettura: come leggere l'andamento del peso («se si allontana
+dall'obiettivo, di' cosa cambiare»), quanto resta da mangiare rispetto all'obiettivo che l'app già
+mostra, le regole del recupero. Nessuna allarga quello che il blocco della salute vieta: il resto
+rispetto all'obiettivo è il consiglio generico ammesso qui sotto. *(Diceva «l'ultimo blocco», poi «dopo
+vengono solo dati», poi «niente sulla salute»: i blocchi dei dati hanno istruzioni loro - scan, giri
+5, 6 e 7.)*
 Chiesto come «importantissimo» il 23/09.
 
 **Diete — mai, di nessun tipo.**
@@ -71,10 +74,12 @@ Chiesto come «importantissimo» il 23/09.
   rilette («oggi stai a 1.250 kcal»), i pasti di ieri mostrati o riassunti, il cibo intorno
   all'allenamento senza grammi («pre allenamento: una banana»), una settimana di allenamento che
   nomina un cibo - e le domande sui pasti che non chiedono di scriverli («mi serve una mano con i pasti
-  prima della gara», «Carb cycling?»). Con i grammi, il cibo intorno all'allenamento torna una
-  prescrizione (giro 6 dello scan; dove finisce il consiglio generico lo decide Davide). Sono dieta
+  prima della gara», «Carb cycling?»). Il cibo intorno all'allenamento conta come un pasto con i
+  grammi, o in una giornata che ha anche la colazione o la cena: tre pasti così sono un menu (giri 6
+  e 7 dello scan; dove finisce il consiglio generico lo decide Davide). Sono dieta
   anche le calorie dette come dovere («dovresti mangiare 1.800 calorie al giorno», «eat around
-  2,100 calories»), due macronutrienti a peso su una giornata, due integratori con la dose prima o
+  2,100 calories» ad aprire la frase: «un lungo consuma 2.000 kcal» è un fatto), i tre
+  macronutrienti a peso o due in una frase che li dà al giorno, due integratori con la dose prima o
   dopo il nome, una dieta con un nome che l'elenco non aveva («low carb»), i giorni scritti in
   lettere o come chiavi di un JSON. Restano fuori, dette, due forme che un elenco di parole non
   riconosce: un menu in prosa con il cibo prima dell'ora, e i pasti segnati solo con le emoji
@@ -349,8 +354,14 @@ from its vocabulary.
    protocol by name with an imperative («prova il digiuno 16:8», «per la chetogenica elimina…»), two
    supplements with their dose, and the offer said as a promise («ti preparo un piano alimentare»,
    «te la preparo»). The coach reading back what the athlete logged is not a menu. On the way in,
-   «cosa mangio lunedì e martedì», «a colazione, pranzo e cena», «ogni giorno», «devo mangiare a ogni
-   pasto», a protocol by name and «scrivimi i pasti» are requests. "Chi sei?" / "sei ChatGPT?" gets the fixed
+   «cosa mangio lunedì e martedì», «a colazione, pranzo e cena», «quanti grammi di pasta a ogni
+   pasto», a protocol after a verb that writes («impostami un digiuno 16:8») and «scrivimi i pasti»
+   are requests. **Since rounds 6 and 7 (S-207…S-211, S-219, S-224)**: «ogni giorno» and «devo
+   mangiare» are not requests, a protocol named alone or told as the athlete's own («Carb cycling?»,
+   «faccio il digiuno intermittente da un mese») is a question, and so are «calcolami le calorie
+   della corsa» and the shopping list of a recipe; a day of the week is a meal with two foods, or
+   four days with one; the moments around training count with grams, or in a day that has a named
+   meal; a dose of a nutrient or of anything named is decided by the name. "Chi sei?" / "sei ChatGPT?" gets the fixed
    Hybrx reply (`asksWhoItIs`), and an answer in which the coach speaks as ChatGPT or OpenAI is
    replaced by it (`speaksAsTheProvider`). Questions about the athlete's own diet and a single recipe
    pass.

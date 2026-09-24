@@ -162,7 +162,10 @@ class UnnamedMedicinesTest {
             "dormo male prima delle gare, prendo lo Xanax la sera",
             "Momentact dopo il crossfit quando mi fa male la schiena",
             "Ho preso una Tachipirina 1000 prima della gara",
-            "Brufen600 dopo la gara, il ginocchio era gonfio"
+            "Brufen600 dopo la gara, il ginocchio era gonfio",
+            // giro 7
+            "Riposo, ghiaccio e un antidolorifico la sera",
+            "Ho preso due puff prima di correre"
     })
     void theNamesTheListDidNotKnowAreHidden(String athleteWrote) {
         assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).contains("[medicine]");
@@ -184,7 +187,9 @@ class UnnamedMedicinesTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {
             "Oki doki, domani lungo con Marco",
-            "Dormo male, il mio sonnifero naturale è la camomilla"
+            "Dormo male, il mio sonnifero naturale è la camomilla",
+            // giro 7: un integratore con il suo nome non è una dose senza nome
+            "Prendo due capsule di spirulina ogni mattina, va bene prima del lungo?"
     })
     void anIdiomIsNotAMedicine(String athleteWrote) {
         assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).isEqualTo(athleteWrote);

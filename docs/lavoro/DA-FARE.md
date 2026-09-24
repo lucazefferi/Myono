@@ -1061,7 +1061,9 @@ male (diete per giorni o in grammi, calorie e macro prescritti, farmaci che l'el
 S-207, S-208, S-211; e dall'altra parte risposte buone trattenute e domande buone rifiutate). Il lotto
 25 allarga le regole, ma un elenco di parole non si chiude mai: il giro 6 ne ha provati 113 altri, e
 86 erano giudicati male (S-219). I lotti 27 e 28 li hanno portati a due, due forme che una regola a
-parole non riconosce (S-223); il giro dopo, con casi nuovi, ne troverà altre. L'alternativa è
+parole non riconosce (S-223); e il giro 7 ha trovato diciotto regressioni in quelle stesse correzioni
+(S-224, chiuse nel lotto 29). Ogni giro con casi nuovi ne trova altri: su quest'area lo scan non si
+chiude con altre parole. L'alternativa è
 una seconda chiamata piccola, dopo ogni risposta: «questo testo contiene una dieta, un farmaco o una
 diagnosi?», con la risposta trattenuta se dice sì.
 

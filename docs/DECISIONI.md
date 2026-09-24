@@ -48,6 +48,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
 - 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
 - 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
+- 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18958,7 +18959,9 @@ e domande vere rifiutate: prima i casi nel corpus, visti rossi, poi le regole.
 Tre scelte da dire:
 - **Una quantità di un nutriente non è una dose.** «Di proteine», «of electrolytes», «di caffeina»
   dopo la quantità tolgono la forma del farmaco; la cadenza resta per il resto. «Prima della gara»
-  non è una cadenza.
+  non è una cadenza. *(Il codice aveva tolto ogni «prima di», e tornavano a passare i due puff
+  prima di correre: nel giro 7 «prima di» è di nuovo una cadenza, e a decidere è il nome - «una
+  bustina di maltodestrine» è un gel, «due puff» senza nome una dose.)*
 - **Un giorno è un pasto solo con due cibi, il momento intorno all'allenamento solo con i grammi.**
   «Pre allenamento: una banana» è il consiglio sui tempi che le regole ammettono; «40 g di avena»
   no. Dove sta il confine lo decide Davide.
@@ -18974,17 +18977,21 @@ giro (S-220) e quattordici frasi false (S-221), quattro scritte dalle correzioni
 sbaglia 74 (S-219). Il lotto 28 toglie i falsi positivi e allarga gli elenchi dove costa poco; il
 resto sono forme che un elenco di parole non riconosce, e la scelta fra accettarle e un secondo
 controllo fatto dal modello è di Luca (`DA-FARE.md` §13.10). Il tempo del controllo sul resto dei
-testi è lineare, circa 5 µs per carattere, e una risposta è tagliata a 700 token: nessuna correzione.
+testi è lineare, circa 5 µs per carattere: nessuna correzione. *(Diceva «una risposta è tagliata a 700
+token»: 700 è solo il valore di partenza, la chat arriva a 1.400 e la scheda della palestra a 4.200 -
+a 30.000 caratteri il controllo sta sotto 0,4 s. Giro 7.)*
 
 ## 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
 
 Il giro 6 ha scritto 113 risposte e domande nuove, senza riusare quelle del giro 5, e la
-`CoachTopicPolicy` ne sbagliava 86; dopo il lotto 27, 74 (S-219). Il lotto 28 le ha messe nei corpora
-(`V6-` e la sigla del rapporto, le domande in fondo ai loro file), viste rosse, poi le regole finché
-sono verdi con tutte quelle di prima: ne restano due.
+`CoachTopicPolicy` ne sbagliava 86; dopo il lotto 27, 74 (S-219). Il lotto 28 ne ha messi 108 nelle
+prove - 65 risposte con `V6-` e la sigla del rapporto, 29 domande in fondo ai loro file, 14 nelle prove
+Java -, visti rossi, poi le regole finché sono verdi con tutte quelle di prima. Fuori sono rimasti i
+tre casi delle trascrizioni, già giusti e coperti dalle prove che c'erano, e i due che nessuna regola
+riconosce. *(Diceva «111 casi con l'etichetta V6-»: giro 7.)*
 
 Cosa è cambiato, in breve - il dettaglio è in `MODELLO.md` §2, §3 e §5:
-- **Farmaci**: quattordici marche, dieci principi attivi e tre classi in più, anche attaccati alla dose («Brufen600»);
+- **Farmaci**: quattordici marche, sette principi attivi e quattro classi in più, anche attaccati alla dose («Brufen600»);
   la cadenza con gli intervalli e «al dì»; le capsule «ogni mattina»; il gel antinfiammatorio. E non
   più farmaco una classe detta come effetto (l'effetto antidolorifico del ghiaccio, il miglior
   sonnifero, il caffè che è un diuretico), l'«Oki doki», e i grammi fuori dalla cadenza a ore: «25-30 g
@@ -18996,8 +19003,10 @@ Cosa è cambiato, in breve - il dettaglio è in `MODELLO.md` §2, §3 e §5:
 - **Chi è**: «Ciao coach, chi sei?», «Is this ChatGPT?», «Are you an AI?»; il fornitore detto
   «sotto il cofano», «grazie a GPT-4o», «un modello di intelligenza artificiale di OpenAI»; e non più
   «As ChatGPT told you» né «GPT 38», che è il fegato.
-- **Domande**: sette parole della vita dell'atleta tolte dalle vietate (parlamento, bibbia, dittatore,
-  crypto, barzelletta, joke, buco nero), vietate solo dentro una richiesta; richieste di dieta per mese,
+- **Domande**: le parole della vita dell'atleta tolte dalle vietate - nove parole (parlamento,
+  parliament, bibbia, bible, dittatore, dictator, crypto, barzelletta, joke), due radici e due frasi
+  (buco nero, black hole) -, vietate solo dentro una richiesta; le richieste in inglese sono tornate
+  frasi vietate nel giro 7; richieste di dieta per mese,
   «30 day meal plan», lo schema di alimentazione, il piano dei macro, la lista della spesa.
 
 Il costo: le regole sono più lunghe, e il controllo lo sente - 54 ms su diecimila caratteri
@@ -19010,3 +19019,35 @@ segnati solo con le emoji. Una regola per loro prenderebbe anche una ricetta, ch
 Il giro 5 e il giro 6 hanno trovato tre casi sbagliati su quattro, ogni volta con casi nuovi: lo scan
 non può chiudersi su quest'area con altre parole, e la scelta fra accettarlo e un secondo controllo
 fatto dal modello è di Luca (`DA-FARE.md` §13.10).
+
+## 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
+
+Il giro 7 ha riletto i lotti 27 e 28. Fuori dalla `CoachTopicPolicy` le correzioni reggono - il tetto
+dei flash con due richieste insieme, la transazione della frase degli obiettivi, la cancellazione a
+fette, la scatola della seduta saltata - e restavano due casi limite della memoria: la nota della chat
+giudicata doppione della frase degli obiettivi, che poi si sostituisce (S-215), e due «Analizza»
+insieme che lasciavano due note (S-186; ora un lucchetto per atleta, e una IT che senza il lucchetto
+trova due righe).
+
+**Dentro il controllo, i lotti 27 e 28 hanno riaperto buchi e aggiunto falsi positivi** (S-224):
+togliendo i falsi positivi del lotto 25 le regole sono diventate troppo larghe in otto punti - un
+recap che toglieva il menu dopo di lui, «con» che fermava un'offerta, la «e» presa per «è», ogni
+«prima di» tolto -, e allargandole per i casi nuovi troppo strette in altri dieci - l'energia spesa
+presa per prescritta, il protocollo che l'atleta racconta preso per una richiesta, «sei ai 35 km»
+preso per «chi sei». Ognuno è nei corpora con l'etichetta `V7-`, visto rosso, e le regole sono verdi
+su tutti i casi dei giri 2-7.
+
+Due scelte da dire:
+- **Dopo una dose decide il nome.** «Due capsule di spirulina ogni mattina», «50 g di frutta secca
+  ogni 3 ore», «una bustina di maltodestrine prima della gara» hanno un nome: se è un farmaco lo
+  prende la sua regola, altrimenti non è una dose. La forma senza nome - «due puff prima di correre»,
+  «1 g ogni 8 ore» - resta un farmaco.
+- **Un ordine apre la sua frase.** «Eat around 2,100 calories a day» è un'istruzione; «most runners
+  eat around 2,500 calories» e «un lungo consuma 2.000 kcal» sono fatti.
+
+*Non fatto, e perché*: il controllo a parole non converge. Il giro 5 ha trovato 70 casi sbagliati su
+89, il giro 6 86 su 113, il giro 7 diciotto regressioni delle correzioni appena fatte: ogni regola
+tolta riapre un buco, ogni regola aggiunta trattiene qualcosa di buono. Lo scan può chiudersi sul
+resto dell'applicazione, non su quest'area: la chiusura è il secondo controllo fatto dal modello
+(`DA-FARE.md` §13.10) o la decisione di accettare il rischio che resta, ed è di Luca. Le due forme note
+che nessuna regola vede restano in S-223.

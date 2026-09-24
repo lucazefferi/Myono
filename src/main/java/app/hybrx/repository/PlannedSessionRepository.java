@@ -111,7 +111,7 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
 
     /**
      * The sessions these workouts closed, reopened when they are deleted: one from the home or a
-     * whole source withdrawn, one query either way (S-196).
+     * whole source withdrawn, one query for each thousand workouts (S-196).
      *
      * <p>By the activity id rather than by the day: only the session a workout actually fulfilled goes
      * back to open. A second session on the same day, closed by a different workout, is none of its

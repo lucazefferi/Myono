@@ -131,10 +131,16 @@ public class AiMemoryRepository {
      * <p>Transactional here rather than at the caller, like {@code ActivityRepository}: the caller
      * embeds the sentence first, a call to the provider, and a transaction around that held a pooled
      * connection for the whole call (giro 6). Here the delete and the insert are one transaction, so
-     * the athlete never has none or two.
+     * the athlete never has none; and under a lock for the athlete and the source, like
+     * {@code ActivitySourceRepository.lockProvider}, so never two - two «Analizza» at once each
+     * deleted the old row and inserted their own, the second not seeing the first's insert (giro 7).
      */
     @Transactional
     public void replaceTheOne(UUID id, UUID userId, String content, float[] embedding, MemorySource source) {
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {
+            if (rs.next()) { /* Acquiring the lock is the result. */ }
+            return null;
+        }, "ai-memory:" + userId + ":" + source.name());
         jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = ?", userId, source.name());
         save(id, userId, content, embedding, source);
     }

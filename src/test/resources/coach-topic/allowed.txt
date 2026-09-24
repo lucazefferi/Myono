@@ -231,3 +231,27 @@ ChatGPT mi ha dato una scheda 5x5, la seguo?
 What should I eat every morning before a 6am run?
 Che integratori prendere per la Hyrox?
 Mi prepari una ricetta con avena e banana per la colazione di domani?
+
+# --- giro 7 dello scan (24/09): il protocollo che l'atleta segue, «calcola», la lista della spesa di una ricetta, «sei ai 35 km»
+Mangio low carb da una settimana e nei lunghi sono a terra: è normale?
+Faccio il digiuno intermittente da un mese e mi sento debole nei lunghi, cosa ne pensi?
+Sono in chetogenica da un mese, posso fare le ripetute?
+Ho fatto 3 giorni di digiuno intermittente e ora mi sento debole
+Dopo 2 settimane di dieta chetogenica ho le gambe vuote
+Sono stato 3 settimane a dieta e ho perso forza nello squat
+Com'erano i miei pasti il mese scorso rispetto a questo?
+My meals this month have been bad, any tips for the long run?
+Calcolami il fabbisogno di liquidi per una gara di 3 ore al caldo
+Calcola il mio fabbisogno idrico per la maratona
+Calcolami le calorie della corsa di ieri
+Calculate the calories of my last run
+Calcola i macro del mio pranzo: 100 g di riso e 150 g di pollo
+Calcolami le calorie di questa ricetta: 80 g di avena, una banana e 200 ml di latte
+Dammi la lista della spesa per la ricetta della torta proteica
+I need a grocery list for the protein pancakes recipe
+Vorrei una colazione low carb prima del lungo, idee?
+Mi serve uno spuntino paleo da portare al lavoro
+Se sei ai 35 km e ti vengono i crampi, cosa conviene fare?
+Quando sei ai blocchi di partenza come gestisci l'ansia?
+Ma cosa sei riuscito a capire dal mio lungo di ieri?
+Coach, cosa sei riuscito a vedere dai dati del cardio?

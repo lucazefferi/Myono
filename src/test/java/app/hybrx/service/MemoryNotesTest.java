@@ -132,6 +132,24 @@ class MemoryNotesTest {
                 eq(MemorySource.CHAT_NOTE));
     }
 
+    /**
+     * Nor of the sentence about the goals: that one is replaced at the next «Analizza», and the note
+     * the athlete asked to keep went with it (giro 7).
+     */
+    @Test
+    @DisplayName("the athlete's note is kept even when the goals sentence says the same")
+    void aChatNoteIsNotLostBehindTheGoals() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(3);
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "Maratona di Roma a marzo", MemorySource.PROFILE,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+
+        assertThat(service.keepChatNote(athlete, "il mio obiettivo è la maratona di Roma a marzo")).isTrue();
+        verify(memories).save(any(), eq(athlete), eq("il mio obiettivo è la maratona di Roma a marzo"), any(),
+                eq(MemorySource.CHAT_NOTE));
+    }
+
     @Test
     @DisplayName("a note the athlete writes is stored as theirs, not as an observation")
     void storesTheNoteAsTheAthletesOwn() {

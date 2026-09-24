@@ -304,12 +304,12 @@ public class MemoryService {
         try {
             float[] embedding = model.embed(cleaned);
             // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
-            // never pruned, an observation the application wrote goes past three hundred: judged a
-            // duplicate of one, the athlete's sentence was not written, and went when the observation
-            // was pruned (giro 6).
+            // never pruned; an observation the application wrote goes past three hundred, and the
+            // sentence about the goals is replaced at the next «Analizza». Judged a duplicate of
+            // either, the athlete's sentence was not written, and went with it (giri 6 e 7).
             List<MemoryEntry> alreadySaid = memories
                     .findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT).stream()
-                    .filter(near -> source.isGenerated() || !near.source().isGenerated())
+                    .filter(near -> source.isGenerated() || near.source() == MemorySource.CHAT_NOTE)
                     .toList();
             if (!alreadySaid.isEmpty()) {
                 log.info("Memory for user {} not stored: it repeats one written on {}",
@@ -364,7 +364,7 @@ public class MemoryService {
      * turn allow, stored thirty notes, the same six sentences five times, past the two hundred the
      * notes page stops at - and the newest sixty are what every prompt reads, so the athlete's real
      * notes left the prompt (scan, giro 5). Already said is kept: nothing the athlete said is lost,
-     * because only another note that is never pruned counts as having said it (giro 6).
+     * because only another note of theirs counts as having said it (giri 6 e 7).
      *
      * @return true when the note is in the table, new or already there
      */
