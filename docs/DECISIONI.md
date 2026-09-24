@@ -19169,8 +19169,9 @@ tolte il codice di prima non avvia nemmeno il contesto, e tutte le 107 IT vanno 
   non le usa. Sul banco, con le colonne tolte davvero, il codice nuovo passa tutte le IT.
 
 *Non fatto, e perché*: le quattro colonne della telemetria (velocità, potenza, cadenza, distanza per
-campione). Stanno su una hypertable compressa di TimescaleDB, di un'immagine vecchia (S-010), dove un
-`DROP COLUMN` qui non si può provare - il banco non ha TimescaleDB e la CI non parte -, e una
-migrazione che fallisce ferma ogni deploy dopo di lei. E la voce le teneva se un grafico di potenza o
-cadenza è in programma. Si rifanno con l'immagine nuova e la CI accesa. Restano anche le colonne che
-vanno con altre voci (S-021, S-100, i piani alimentari).
+campione) **restano, per decisione di Luca**: *«non si devono togliere perché a tendere magari
+riusciamo ad importare quelle statistiche, e se abbiamo file fit si tengono»*. Un `.FIT` le porta e
+l'importazione le scrive, e l'API dei grafici le sa già servire: non sono dati morti, sono dati che
+nessuna pagina disegna ancora. Toglierle avrebbe voluto dire perderle per sempre, perché i file non si
+conservano, e un `DROP` su una hypertable compressa di un TimescaleDB vecchio (S-010) che qui non si può
+provare. Restano anche le colonne che vanno con altre voci (S-021, S-100, i piani alimentari).

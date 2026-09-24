@@ -2704,13 +2704,14 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   pagina non passa più se un plugin vecchio li manda -, `macro_cycles.event_id` - l'id dal modulo
   decide solo se la gara è già segnata -, `import_jobs.finished_at`, e le due finestre di lettura di
   passi e sonno.
-- **Cosa resta, e perché**: le quattro colonne di `telemetry_samples`. Stanno su una hypertable
-  compressa di TimescaleDB, di un'immagine vecchia (S-010), dove un `DROP COLUMN` non si può provare
-  qui - il banco non ha TimescaleDB e la CI non parte (S-002) -, e una migrazione che fallisce ferma
-  ogni deploy dopo di lei; e la voce stessa le teneva se un grafico di potenza o cadenza è in
-  programma. Si rifanno con l'immagine nuova e la CI accesa. Restano anche le colonne che vanno con
-  altre voci: `merged_external_id` e `provider_events.last_error` (S-021), `ai_memory.resolved_*`
-  (S-100), le quattro di `diet_plans`.
+- **Cosa resta, e perché**: le quattro colonne di `telemetry_samples` - velocità, potenza, cadenza e
+  distanza per campione. **Non si tolgono, deciso da Luca il 24/09**: *«a tendere magari riusciamo
+  ad importare quelle statistiche, e se abbiamo file fit si tengono»*. Un `.FIT` le porta e
+  l'importazione le scrive; la telemetria le sa già servire (`TelemetryMetric`, l'API dei grafici),
+  e manca solo chi le disegna. Il `DROP` avrebbe avuto anche un rischio suo: una hypertable
+  compressa su un TimescaleDB vecchio (S-010), che qui non si può provare. Restano anche le colonne
+  che vanno con altre voci: `merged_external_id` e `provider_events.last_error` (S-021),
+  `ai_memory.resolved_*` (S-100), le quattro di `diet_plans`.
 
 ### S-165 — Giorni UTC nei tool del coach e nelle barre «per seduta» della home
 **BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · CORRETTO (lotto 19: ActivityFilter porta il fuso dell'atleta e il filtro per data lo usa (ARunAfterMidnightIsTodaysIT, rossa prima); le barre «per seduta» della home portano il giorno dell'atleta (ASessionBarCarriesTheAthletesDayTest))**
