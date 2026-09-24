@@ -82,13 +82,15 @@ class DeletingTheAccountForgetsEverythingTest {
         StravaSyncService strava = mock(StravaSyncService.class);
         app.hybrx.config.HealthRateLimiter healthLimits =
                 mock(app.hybrx.config.HealthRateLimiter.class);
-        GdprService gdpr = new GdprService(users, mock(AccountResetRepository.class),
-                mock(DashboardService.class), mock(FitFileStorage.class), encoder, strava,
+        AccountResetRepository erasure = mock(AccountResetRepository.class);
+        TelemetryQueryService charts = mock(TelemetryQueryService.class);
+        GdprService gdpr = new GdprService(users, erasure,
+                mock(DashboardService.class), charts, mock(FitFileStorage.class), encoder, strava,
                 healthLimits);
 
         assertThat(gdpr.deleteAccount(userId, "la-password")).isTrue();
 
-        var order = inOrder(strava, healthLimits, users);
+        var order = inOrder(strava, healthLimits, erasure, users, charts);
         order.verify(strava).disconnect(userId);
         // I contatori del limite della salute: l'unica tabella con un user_id che nessuna cascata
         // raggiunge, perche' non ha una chiave esterna - un vincolo li' si pagherebbe su una
@@ -96,7 +98,12 @@ class DeletingTheAccountForgetsEverythingTest {
         // toglieva comunque entro il giorno; "sono stati cancellati tutti i tuoi dati" non puo'
         // avere un asterisco.
         order.verify(healthLimits).forget(userId);
+        // Un DELETE solo, a cascata su un anno di telemetria: oltre i trenta secondi di ogni
+        // connessione, e non deve fallire (scan S-135).
+        order.verify(erasure).allowALongErasure();
         order.verify(users).deleteAccount(userId);
+        // E i grafici in memoria, dopo (scan S-137).
+        order.verify(charts).forget(userId);
     }
 
     /**

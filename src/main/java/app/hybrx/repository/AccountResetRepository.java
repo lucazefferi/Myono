@@ -137,6 +137,21 @@ public class AccountResetRepository {
     }
 
     /**
+     * Lets the statements of this transaction run for ten minutes instead of the thirty seconds
+     * every connection has ({@code spring.datasource.hikari.data-source-properties.options}, scan
+     * S-135).
+     *
+     * <p>An erasure is one statement per table, and the telemetry of an athlete who trained for a
+     * year is hundreds of thousands of rows: past thirty seconds the reset, or the deletion of the
+     * account, would fail - and an athlete who cannot delete their account is the one failure this
+     * application cannot have. {@code SET LOCAL}, so it ends with the transaction and never reaches
+     * the next borrower of the connection; the caller's transaction is the one it lives in.
+     */
+    public void allowALongErasure() {
+        jdbc.execute("SET LOCAL statement_timeout = '10min'");
+    }
+
+    /**
      * Deletes this athlete's recorded data.
      *
      * <p>Every statement filters on the user id and nothing else is ever interpolated — the table
@@ -145,6 +160,7 @@ public class AccountResetRepository {
      * @return how many rows went, for the log line
      */
     public int deleteRecordedDataOf(UUID userId) {
+        allowALongErasure();
         int removed = 0;
         for (String table : TABLES) {
             removed += jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);

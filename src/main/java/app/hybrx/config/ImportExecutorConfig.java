@@ -1,5 +1,7 @@
 package app.hybrx.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -7,7 +9,8 @@ import org.springframework.core.task.TaskDecorator;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
- * Bounded executors for FIT imports and manual Strava syncs (spec §8.2).
+ * Bounded executors for FIT imports, manual Strava syncs (spec §8.2) and the work behind
+ * {@code @Async}.
  *
  * <p>FIT has exactly two workers and deliberately <b>no in-memory backlog</b>. The durable
  * {@code import_jobs} table is the queue: a burst must remain PENDING there until a worker is free,
@@ -21,8 +24,28 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 public class ImportExecutorConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(ImportExecutorConfig.class);
+
     public static final String FIT_EXECUTOR_BEAN = "fitImportExecutor";
     public static final String STRAVA_SYNC_EXECUTOR_BEAN = "stravaSyncExecutor";
+
+    /**
+     * The name {@code @Async} looks for when a context has more than one executor. Without a bean
+     * by this name Spring fell back to a new {@code SimpleAsyncTaskExecutor}: a platform thread for
+     * every task, no ceiling, on exactly the work that waits for the model (scan S-096).
+     */
+    public static final String ASYNC_EXECUTOR_BEAN = "taskExecutor";
+    static final String ASYNC_THREAD_PREFIX = "async-";
+
+    /**
+     * Background tasks running at once: the memory's embeddings, the reading of a message for
+     * notes, the reading of exercise loads. Each may wait on the provider; four is plenty for the
+     * work of a few athletes and a bound for the day somebody loops it.
+     */
+    static final int ASYNC_WORKERS = 4;
+
+    /** Tasks waiting behind them; past this they are dropped, with a line in the log. */
+    static final int ASYNC_BACKLOG = 100;
 
     /** Number of FIT jobs the process can genuinely execute at one time. */
     public static final int FIT_WORKERS = 2;
@@ -46,6 +69,25 @@ public class ImportExecutorConfig {
         // Manual sync is already explicitly rejectable in StravaSyncService; a small queue preserves
         // the old user-facing behaviour without stealing capacity from FIT imports.
         executor.setQueueCapacity(8);
+        executor.initialize();
+        return executor;
+    }
+
+    /**
+     * The executor behind every {@code @Async} in the application.
+     *
+     * <p>Dropping and not refusing, past the backlog: every one of these tasks is best effort - a
+     * note that is not remembered, a load read tomorrow - and a refusal would be thrown back into
+     * whoever published the event, which is somebody's request that has already done its job.
+     */
+    @Bean(ASYNC_EXECUTOR_BEAN)
+    ThreadPoolTaskExecutor taskExecutor() {
+        ThreadPoolTaskExecutor executor = baseExecutor(ASYNC_THREAD_PREFIX);
+        executor.setCorePoolSize(ASYNC_WORKERS);
+        executor.setMaxPoolSize(ASYNC_WORKERS);
+        executor.setQueueCapacity(ASYNC_BACKLOG);
+        executor.setRejectedExecutionHandler((task, pool) ->
+                log.warn("Background task dropped: {} already waiting", pool.getQueue().size()));
         executor.initialize();
         return executor;
     }

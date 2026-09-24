@@ -1,10 +1,21 @@
 package app.hybrx.config;
 
+import java.net.SocketTimeoutException;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
+import java.util.Map;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.retry.TransientAiException;
+import org.springframework.ai.retry.autoconfigure.SpringAiRetryProperties;
+import org.springframework.retry.RetryContext;
+import org.springframework.retry.backoff.ExponentialBackOffPolicy;
+import org.springframework.retry.policy.SimpleRetryPolicy;
+import org.springframework.retry.support.RetryTemplate;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -29,6 +40,9 @@ import app.hybrx.service.AiCoachToolCatalog;
  * development, for tests, and for the day a key is rotated badly.
  */
 @Configuration
+// The retry properties as a bean of their own, and not only through Spring AI's auto-configuration:
+// the retry template below reads them, and a context without that auto-configuration still starts.
+@org.springframework.boot.context.properties.EnableConfigurationProperties(SpringAiRetryProperties.class)
 public class AiConfig {
 
     /** How long to wait for api.openai.com to accept the connection at all. */
@@ -37,7 +51,9 @@ public class AiConfig {
     /**
      * How long to wait for bytes once connected. Sixty seconds fits the longest answer this
      * application asks for - {@code DietVisionService} at six thousand tokens - with room, and it
-     * is the number that decides how long a hung provider can hold one of the twenty call permits.
+     * is the number that decides how long a hung provider can hold one of the twenty call permits:
+     * once, because a timeout is not retried ({@link #modelRetries}). It was, and the sixty seconds
+     * were a hundred and twenty-one, measured (scan S-134).
      */
     static final Duration READ_TIMEOUT = Duration.ofSeconds(60);
 
@@ -61,6 +77,51 @@ public class AiConfig {
     @Bean
     RestClientCustomizer aiHttpTimeouts() {
         return builder -> builder.requestFactory(aiRequestFactory());
+    }
+
+    /**
+     * The retries of every call to the model: Spring AI's, minus the read timeout.
+     *
+     * <p>Spring AI retries {@code TransientAiException} and {@code ResourceAccessException}, and a
+     * read timeout is the second: a hung provider held a call permit and the athlete for two full
+     * timeouts, a hundred and twenty-one seconds measured, during exactly the incident in which
+     * permits run out (scan S-134). A hang does not end by asking again. What a second attempt can
+     * fix - a 503, a 429, a connection refused - is still retried, with the same attempts and back-off
+     * as {@code spring.ai.retry.*}; this bean takes the place of the auto-configured one, which backs
+     * off when one exists.
+     */
+    @Bean
+    RetryTemplate retryTemplate(SpringAiRetryProperties properties) {
+        return modelRetries(properties);
+    }
+
+    static RetryTemplate modelRetries(SpringAiRetryProperties properties) {
+        SimpleRetryPolicy policy = new SimpleRetryPolicy(properties.getMaxAttempts(),
+                Map.of(TransientAiException.class, true, ResourceAccessException.class, true), true) {
+            @Override
+            public boolean canRetry(RetryContext context) {
+                return !isReadTimeout(context.getLastThrowable()) && super.canRetry(context);
+            }
+        };
+        ExponentialBackOffPolicy backOff = new ExponentialBackOffPolicy();
+        backOff.setInitialInterval(properties.getBackoff().getInitialInterval().toMillis());
+        backOff.setMultiplier(properties.getBackoff().getMultiplier());
+        backOff.setMaxInterval(properties.getBackoff().getMaxInterval().toMillis());
+        RetryTemplate retries = new RetryTemplate();
+        retries.setRetryPolicy(policy);
+        retries.setBackOffPolicy(backOff);
+        return retries;
+    }
+
+    /** A timeout waiting for the answer, anywhere in the chain; a connect timeout is not one. */
+    private static boolean isReadTimeout(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if ((cause instanceof HttpTimeoutException && !(cause instanceof HttpConnectTimeoutException))
+                    || cause instanceof SocketTimeoutException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The factory the customizer installs, reachable without a context so a test can inspect it. */

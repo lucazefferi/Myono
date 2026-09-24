@@ -79,3 +79,6 @@ on every boot - it silently accepted an edited migration - and exists only behin
 `APP_FLYWAY_REPAIR_ON_BOOT`, for one deploy (scan S-029). And from V108 **every migration starts with
 `SET LOCAL lock_timeout = '5s';`** - during a deploy the old container still serves, and a migration
 queued behind a request blocks everyone after it (scan S-041, `EveryNewMigrationSetsALockTimeoutTest`).
+And every connection carries **`statement_timeout = 30s`** (scan S-135): a migration that can run
+longer - an index on a big table, a backfill - sets `SET LOCAL statement_timeout = '10min';` for
+itself, or it fails, and a failed migration is an application that does not boot.

@@ -323,6 +323,33 @@ most determined account, which the disk alert of S-008 would see.
 
 ---
 
+
+## Time limits: the database, the provider, the background work
+
+Nothing here had a limit, and each is a way for ten connections or twenty call permits to be held
+until a restart.
+
+- **Every database connection** carries `statement_timeout = 30s` and
+  `idle_in_transaction_session_timeout = 60s` (`spring.datasource.hikari.data-source-properties.options`,
+  scan S-135). A query stuck behind a lock - a migration holding `ACCESS EXCLUSIVE` during a deploy -
+  used to keep its connection for as long as it liked. The two erasures that can take longer,
+  resetting the data and deleting the account, lift the limit to ten minutes for their own
+  transaction (`AccountResetRepository.allowALongErasure`); a migration that can take longer sets
+  its own (`src/main/resources/db/CLAUDE.md`). In the log a hit reads *"canceling statement due to
+  statement timeout"*: find the query, do not raise the limit for everybody.
+- **The driver keeps the row out of its messages** (`logServerErrorDetail=false`, scan S-136): a
+  violated constraint used to write *"Failing row contains (...)"* - the whole row, a check-up's text
+  included - and exception messages reach the log.
+- **The provider**: 5 s to connect, 60 s to answer (`AiConfig`). One retry on what a second attempt
+  can fix - a 5xx, a 429, a refused connection - and **never on a read timeout** (scan S-134): a hung
+  provider held a call permit and the athlete for 121 seconds, measured, instead of 60.
+- **The work behind `@Async`** - the memory's embeddings, the reading of a message for notes, the
+  reading of exercise loads - runs on the `async-` executor: 4 at once, 100 waiting, and past that a
+  task is dropped with `Background task dropped: N already waiting` in the log (scan S-096). It used
+  to run on a new platform thread per task, with no ceiling. That line in the log means something is
+  looping or the provider is slow; every one of those tasks is best effort, so nothing breaks, but
+  it is worth a look.
+
 ## 4. Backups and recovery
 
 A production deployment is not ready for real user data until backup **and restore** have been tested.

@@ -2071,8 +2071,15 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 
 ## 9.10 Resilienza verso il provider
 
-Timeout 30 s, 1 retry su errori transitori; oltre: messaggio "il coach non è al momento
-disponibile", evento loggato, metrica incrementata. Il fallimento della chat non tocca
+Timeout di connessione 5 s e di lettura 60 s, 1 retry su errori transitori (5xx, 429, connessione
+rifiutata) e mai sul timeout; oltre: messaggio "il coach non è al momento disponibile", evento
+loggato, metrica incrementata.
+
+> **[v4.3] (2026-09-24)** Diceva «Timeout 30 s»: il timeout di lettura è 60 s da settembre
+> (`AiConfig`, audit A-4), e il ritentativo di Spring AI ripartiva anche sul timeout, quindi un
+> fornitore bloccato teneva il posto di concorrenza 121 s misurati (scan S-134). Ora un timeout di
+> lettura non si ritenta; e il lavoro in `@Async` ha un esecutore con un tetto, 4 alla volta e 100 in
+> coda (S-096), invece di un thread nuovo per ogni lavoro. Il fallimento della chat non tocca
 nessun'altra funzione. Grazie a Spring AI l'adozione di un provider alternativo è una
 modifica di dipendenza+config, non di codice.
 

@@ -1594,7 +1594,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-096 — Gli `@Async` girano su un esecutore senza tetto, con un thread di piattaforma per ogni lavoro
-**MEDIO · VERIFICATO (giro 2: contesto Spring con la configurazione vera dell'app, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: contesto Spring con la configurazione vera dell'app, eseguito) · CORRETTO (un bean taskExecutor in ImportExecutorConfig: 4 alla volta, 100 in coda, oltre si scarta con una riga di log. TheBackgroundWorkHasABoundedExecutorTest avvia la configurazione con i due esecutori veri e uno scheduler e guarda il thread; senza il nome, SimpleAsyncTaskExecutor-1 (vista fallire))**
 
 - **Dove**: `HybrxApplication` (`@EnableAsync`); `ImportExecutorConfig` dichiara due
   `ThreadPoolTaskExecutor`; i quattro `@Async` senza nome di esecutore: `MemoryService.java:233`,
@@ -1714,7 +1714,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-101 — La finestra delle 25 domande si può azzerare con una scrittura concorrente della riga `users`
-**MEDIO · PLAUSIBILE (catena letta; serve un `*IT` con due transazioni intrecciate) · APERTO**
+**MEDIO · VERIFICATO (lotto 3b del giro 2, 24/09: IT con due transazioni intrecciate su PostgreSQL 16 locale - sul codice di prima un cambio di tema salvato dopo l'apertura rimetteva la finestra a null) · CORRETTO (le colonne della finestra updatable=false, aperte da un UPDATE condizionato in UserAccountRepository.openAllowanceWindow, @DynamicUpdate su UserAccount. TheAllowanceWindowSurvivesAConcurrentSaveIT, rossa sul codice di prima e verde su questo; AllowanceWindowTest per la richiesta concorrente)**
 
 - **Dove**: `AthleteClock.java:286-300` apre la finestra modificando l'entità (dirty checking);
   `UserAccount` non ha `@DynamicUpdate` né `@Version`, quindi ogni `UPDATE` riscrive tutte le colonne.
@@ -2259,7 +2259,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo.
 
 ### S-134 — Un fornitore bloccato tiene il posto e l'atleta 121 secondi, non 60: il timeout si ritenta
-**BASSO · VERIFICATO (giro 2: il client vero dell'app contro un server che non risponde, eseguito dal subagente; configurazione riletta da me) · APERTO**
+**BASSO · VERIFICATO (giro 2: il client vero dell'app contro un server che non risponde, eseguito dal subagente; configurazione riletta da me) · CORRETTO (RetryTemplate nostro in AiConfig (modelRetries): come quello di Spring AI tranne il timeout di lettura, che non si ritenta; javadoc di READ_TIMEOUT e SPECIFICA 9.10 corretti. AHungProviderIsNotAskedTwiceTest, vista fallire (2 tentativi invece di 1); il contesto intero parte con il bean nostro al posto di quello condizionato)**
 
 - **Dove**: `AiConfig.java:40-42` (60 s, *«the number that decides how long a hung provider can hold
   one of the twenty call permits»*); `application.properties:76` (`spring.ai.retry.max-attempts=2`):
@@ -2272,7 +2272,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo.
 
 ### S-135 — Nessun tempo massimo sulle query dell'applicazione
-**BASSO · VERIFICATO (giro 2: configurazione letta) + PLAUSIBILE (lo scenario) · APERTO**
+**BASSO · VERIFICATO (giro 2: configurazione letta) + PLAUSIBILE (lo scenario) · CORRETTO (options=-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s; azzeramento e cancellazione dell'account alzano il limite a 10 minuti per la loro transazione (AccountResetRepository.allowALongErasure); regola per le migrazioni lunghe in src/main/resources/db/CLAUDE.md. TheDatabaseHasTimeLimitsIT, provata su PostgreSQL 16 locale con la configurazione vera)**
 
 - **Dove**: `application.properties:14-21`: né `statement_timeout`, né `socketTimeout`, né
   `idle_in_transaction_session_timeout`. L'unico tempo è quello di `/healthz`.
@@ -2283,7 +2283,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-136 — Il driver scrive nel messaggio d'errore la riga intera che viola un vincolo
-**BASSO · VERIFICATO (giro 2: comportamento del driver 42.7 visto sul banco) + PLAUSIBILE (la strada fino ai log di produzione) · APERTO**
+**BASSO · VERIFICATO (giro 2: comportamento del driver 42.7 visto sul banco) + PLAUSIBILE (la strada fino ai log di produzione) · CORRETTO (logServerErrorDetail=false. TheDatabaseHasTimeLimitsIT.aViolatedConstraintDoesNotCarryTheRow: con il valore predefinito del driver il messaggio portava Failing row contains con l'email (vista fallire su PostgreSQL 16), con la configurazione no)**
 
 - **Dove**: `application.properties` non imposta `logServerErrorDetail`; molte eccezioni finiscono nel
   log con `e.toString()` (per esempio `MemoryService.java:286`) o con i gestori globali.
@@ -2294,7 +2294,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-137 — Dopo «azzera i dati» o la cancellazione di un'attività, la telemetria resta nella cache
-**BASSO · VERIFICATO (giro 2: eseguito dal subagente; cache e sfratti riletti da me) · APERTO**
+**BASSO · VERIFICATO (giro 2: eseguito dal subagente; cache e sfratti riletti da me) · CORRETTO (TelemetryQueryService.forget(atleta, attività) sulla cancellazione di un'attività e forget(atleta) su azzeramento e cancellazione dell'account. AnErasedChartIsNotServedFromMemoryTest con la cache vera, DeletedWorkoutTest e DeletingTheAccountForgetsEverythingTest sui collegamenti, viste fallire)**
 
 - **Dove**: `TelemetryQueryService.java:82` (`@Cacheable activityTelemetry`), `CacheConfig.java:43`
   (`expireAfterAccess` 24 ore); nessun `@CacheEvict` la tocca, né l'azzeramento dei dati né la

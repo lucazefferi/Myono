@@ -87,12 +87,15 @@ class DeletedWorkoutTest {
     @DisplayName("the cache is cleared when a workout is removed, as it is when one arrives")
     void theCacheHearsBothDirections() {
         DashboardService dashboard = mock(DashboardService.class);
-        ImportCacheInvalidator invalidator = new ImportCacheInvalidator(dashboard);
+        TelemetryQueryService charts = mock(TelemetryQueryService.class);
+        ImportCacheInvalidator invalidator = new ImportCacheInvalidator(dashboard, charts);
 
         invalidator.onActivityImported(new ActivityImportedEvent(ATHLETE, ACTIVITY));
         invalidator.onActivityRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
         verify(dashboard, times(2)).invalidate(ATHLETE);
+        // And the charts of the workout that went, which stayed a day in memory (scan S-137).
+        verify(charts).forget(ATHLETE, ACTIVITY);
     }
 
     @Test

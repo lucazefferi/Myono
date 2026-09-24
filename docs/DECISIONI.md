@@ -295,6 +295,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
 - 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
 - 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
+- 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -17872,4 +17873,38 @@ nuova è provata su un PostgreSQL 16 locale e resta in un `*IT` per la CI.
 *Non fatto qui, e perché*: nessun posto di concorrenza per gli embedding della memoria. Il tetto di
 concorrenza del lavoro di sfondo è l'esecutore degli `@Async`, che è S-096 nel lotto 3b; prenderne
 uno anche qui avrebbe fatto perdere la nota di una chiamata che il posto l'aveva già.
+
+## 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
+
+La seconda parte del lotto sui tetti del modello: quanto a lungo si può tenere una risorsa, e chi ha
+il diritto di scrivere una colonna. Tutto provato dove si vede: il contesto intero su un PostgreSQL 16
+locale per il database, un contesto Spring vero per l'esecutore, e ogni prova vista fallire.
+
+- **Gli `@Async` hanno un esecutore con un tetto** (S-096): 4 alla volta, 100 in coda, e oltre si
+  scarta con una riga di log. Senza un bean chiamato `taskExecutor` Spring ripiegava su un thread di
+  piattaforma per ogni lavoro. Scartare e non rifiutare, perché un rifiuto tornerebbe addosso alla
+  richiesta che ha pubblicato l'evento e ha già finito il suo lavoro; e tutti questi lavori sono «se si
+  può». Messo in `ImportExecutorConfig`, che è il posto degli esecutori, senza una classe nuova.
+- **Un timeout di lettura non si ritenta** (S-134): un `RetryTemplate` nostro al posto di quello di
+  Spring AI, uguale tranne che per il timeout. Scartate le due strade più corte: nessun ritentativo
+  del tutto (si perde il 429 che un secondo tentativo risolve) e un timeout di 30 s (la risposta più
+  lunga che chiediamo non ci sta).
+- **Ogni connessione ha 30 s per istruzione e 60 s di transazione ferma** (S-135), e **il driver
+  non scrive la riga nei messaggi d'errore** (S-136). Il punto delicato era chi ha davvero bisogno di
+  più tempo: l'azzeramento dei dati e la cancellazione dell'account, un DELETE che porta con sé un
+  anno di telemetria. Alzano il limite per la loro transazione, con `SET LOCAL`, che finisce con lei;
+  un atleta che non riesce a cancellarsi è il guasto che non possiamo avere. Una migrazione lunga fa
+  lo stesso per sé, scritto in `src/main/resources/db/CLAUDE.md`. Niente `socketTimeout`: taglierebbe anche quello che il
+  limite lascia correre.
+- **Un grafico cancellato non torna dalla memoria** (S-137): la cache della telemetria si dimentica
+  di un'attività quando la si cancella, e di tutto l'atleta all'azzeramento e alla cancellazione
+  dell'account. Il «dimentica» sta in `TelemetryQueryService`, che è la classe che conosce la chiave.
+- **La finestra delle 25 domande la scrive una query sola** (S-101): le due colonne non sono più
+  aggiornabili dal salvataggio dell'entità, la finestra si apre con un `UPDATE` condizionato, e
+  `UserAccount` salva solo le colonne cambiate. Era PLAUSIBILE; l'IT con le due transazioni intrecciate
+  l'ha vista succedere sul codice di prima - un cambio di tema salvato dopo l'apertura rimetteva la
+  finestra a vuoto - e non succedere su questo.
+
+*Corretto strada facendo*: il javadoc di `TelemetryQueryService` che rimandava all'export con il
+`.FIT` originale (non ci sono né l'uno né l'altro) e la specifica che diceva «timeout 30 s» (sono 60).
 

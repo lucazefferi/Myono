@@ -1,6 +1,8 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -48,7 +50,25 @@ class AllowanceWindowTest {
         users = mock(UserAccountRepository.class);
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
+        // The one writer of the window (scan S-101): here it opens, as it does on an account with no
+        // window open.
+        when(users.openAllowanceWindow(eq(ATHLETE), any(), any(), any())).thenReturn(1);
         clock = new AthleteClock(users, "Europe/Rome");
+    }
+
+    /**
+     * <b>Scan S-101.</b> Two requests of the same athlete opening the window at the same instant:
+     * the second updates nothing, and the window is the first one's - read from the database, not
+     * from the copy in memory, which still has none.
+     */
+    @Test
+    @DisplayName("se un'altra richiesta l'ha appena aperta, la finestra e' quella")
+    void aWindowOpenedMeanwhileIsTheWindow() {
+        Instant openedByTheOther = Instant.now().minusSeconds(2);
+        when(users.openAllowanceWindow(eq(ATHLETE), any(), any(), any())).thenReturn(0);
+        when(users.findAllowanceFrom(ATHLETE)).thenReturn(Optional.of(openedByTheOther));
+
+        assertThat(clock.allowanceWindowStart(ATHLETE)).isEqualTo(openedByTheOther);
     }
 
     /** L'attacco, esattamente come sarebbe stato eseguito. */

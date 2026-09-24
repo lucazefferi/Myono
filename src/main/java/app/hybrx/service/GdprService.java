@@ -25,6 +25,7 @@ public class GdprService {
     private final UserService users;
     private final AccountResetRepository reset;
     private final DashboardService dashboard;
+    private final TelemetryQueryService charts;
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
     private final app.hybrx.service.strava.StravaSyncService stravaSync;
@@ -34,6 +35,7 @@ public class GdprService {
             UserService users,
             AccountResetRepository reset,
             DashboardService dashboard,
+            TelemetryQueryService charts,
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
             app.hybrx.service.strava.StravaSyncService stravaSync,
@@ -41,6 +43,7 @@ public class GdprService {
         this.users = users;
         this.reset = reset;
         this.dashboard = dashboard;
+        this.charts = charts;
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
         this.stravaSync = stravaSync;
@@ -82,6 +85,8 @@ public class GdprService {
         storage.deleteAllFor(userId);
         int rows = reset.deleteRecordedDataOf(userId);
         dashboard.invalidate(userId);
+        // The charts too: they answered from memory for a day over rows that were gone (S-137).
+        charts.forget(userId);
 
         securityLog.warn("Recorded data reset userId={} rows={}", userId, rows);
         return true;
@@ -123,7 +128,11 @@ public class GdprService {
         // chiave esterna con ON DELETE CASCADE, e la riga qui sotto li toglie comunque. Era nata
         // quando la chiave non c'era; vedi HealthRateLimiter.forget.
         healthLimits.forget(userId);
+        // One DELETE that cascades to every table, the telemetry of a year of training included:
+        // past the thirty seconds every connection has, and it must not fail (scan S-135).
+        reset.allowALongErasure();
         users.deleteAccount(userId);
+        charts.forget(userId);
 
         securityLog.info("Account deleted userId={}", userId);
         return true;

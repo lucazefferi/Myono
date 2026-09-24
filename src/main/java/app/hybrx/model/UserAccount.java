@@ -8,12 +8,15 @@ import java.util.UUID;
 
 import app.hybrx.dto.AthleteIntake;
 import jakarta.persistence.Column;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+
+import org.hibernate.annotations.DynamicUpdate;
 
 
 /**
@@ -26,8 +29,15 @@ import jakarta.persistence.Table;
  *
  * <p>The entity never leaves the {@code user} module: callers receive DTOs instead (spec §4.4),
  * which is also what keeps JPA lazy-loading out of the Thymeleaf templates.
+ *
+ * <p><b>{@code @DynamicUpdate}</b>: a save writes the columns that changed, not the whole row. A
+ * whole-row update written from a copy read a moment earlier puts back whatever another request
+ * wrote in between - the AI allowance window (scan S-101), and in the same way an account status or
+ * a password hash changed at that instant. Row by row it costs nothing: this entity is written a few
+ * times a day per athlete.
  */
 @Entity
+@DynamicUpdate
 @Table(name = "users")
 public class UserAccount {
 
@@ -231,11 +241,18 @@ public class UserAccount {
      * UTC+14 esiste sempre un fuso la cui mezzanotte e' appena passata, quindi bastava cambiarlo per
      * riportare a zero il conteggio del giorno. Deciso all'apertura e scritto, cambiare fuso a meta'
      * giornata non sposta piu' niente.
+     *
+     * <p><b>E lo scrive una query sola, mai il salvataggio dell'entita'</b> ({@code updatable =
+     * false}, {@link app.hybrx.repository.UserAccountRepository#openAllowanceWindow}). Un salvataggio
+     * dell'aspetto o del peso letto un attimo prima dell'apertura riscriveva la riga intera, con la
+     * finestra di prima: la domanda dopo ne apriva una nuova e le righe gia' spese non contavano piu'
+     * (scan S-101). Alternare tema chiaro e scuro mentre si fa una domanda bastava ad azzerare i
+     * tetti per atleta.
      */
-    @Column(name = "ai_allowance_from")
+    @Column(name = "ai_allowance_from", updatable = false)
     private Instant aiAllowanceFrom;
 
-    @Column(name = "ai_allowance_until")
+    @Column(name = "ai_allowance_until", updatable = false)
     private Instant aiAllowanceUntil;
 
     /**
@@ -569,7 +586,11 @@ public class UserAccount {
         return aiAllowanceUntil;
     }
 
-    /** Apre una finestra nuova. I due istanti si scrivono insieme perche' descrivono una cosa sola. */
+    /**
+     * La finestra in memoria, come l'ha appena scritta {@code UserAccountRepository.openAllowanceWindow}:
+     * questa copia non arriva al database (le colonne non sono aggiornabili), serve a chi rilegge
+     * l'account nella stessa transazione. I due istanti insieme perche' descrivono una cosa sola.
+     */
     public void openAiAllowanceWindow(Instant from, Instant until) {
         this.aiAllowanceFrom = from;
         this.aiAllowanceUntil = until;

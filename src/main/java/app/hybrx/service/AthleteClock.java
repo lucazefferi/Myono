@@ -297,6 +297,11 @@ public class AthleteClock {
             Instant ends = nextMidnight.isBefore(now.plus(MIN_ALLOWANCE_WINDOW))
                     ? now.plus(MIN_ALLOWANCE_WINDOW)
                     : nextMidnight;
+            // Written by one conditional query, never by saving the entity (scan S-101); and if
+            // another request of the same athlete opened one in the meantime, that one is the window.
+            if (users.openAllowanceWindow(userId, now, ends, now) == 0) {
+                return users.findAllowanceFrom(userId).orElse(now);
+            }
             account.openAiAllowanceWindow(now, ends);
             log.debug("AI allowance window opened for user {} until {}", userId, ends);
             return now;

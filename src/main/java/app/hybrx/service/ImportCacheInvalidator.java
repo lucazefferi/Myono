@@ -28,9 +28,11 @@ public class ImportCacheInvalidator {
     private static final Logger log = LoggerFactory.getLogger(ImportCacheInvalidator.class);
 
     private final DashboardService dashboard;
+    private final TelemetryQueryService charts;
 
-    public ImportCacheInvalidator(DashboardService dashboard) {
+    public ImportCacheInvalidator(DashboardService dashboard, TelemetryQueryService charts) {
         this.dashboard = dashboard;
+        this.charts = charts;
     }
 
     @EventListener
@@ -42,6 +44,8 @@ public class ImportCacheInvalidator {
     @EventListener
     public void onActivityRemoved(ActivityRemovedEvent event) {
         dashboard.invalidate(event.userId());
+        // And its charts, which stayed for a day after the rows had gone (scan S-137).
+        charts.forget(event.userId(), event.activityId());
         log.debug("Dashboard cache cleared for user {} after a workout was removed", event.userId());
     }
 
