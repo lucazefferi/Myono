@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -78,7 +79,11 @@ class MemoryPersistenceFlowIT extends DatabaseIntegrationTestBase {
         ObjectProvider<EmbeddingModel> embeddingProvider = mock(ObjectProvider.class);
         when(embeddingProvider.getIfAvailable()).thenReturn(embedding);
 
+        // Una nota passa dal tetto delle interazioni come un passo solo, riservato (scan S-116): un
+        // mock senza risposta a reserve() e' un budget che non risponde, e l'IT si fermava li'.
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.reserve(any(), anyString()))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenReturn(noteId);
 

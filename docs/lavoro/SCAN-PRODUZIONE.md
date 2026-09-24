@@ -2413,6 +2413,42 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   **Da decidere (Luca)**: rimettere la casella, o togliere la colonna con una migrazione nuova.
 - **Sforzo**: un'ora.
 
+### S-144 — Una cronometro in bici diventava il record dei 10 km di corsa
+**MEDIO · VERIFICATO (giro 3, 24/09: `ActivityQueryRepository.records` eseguita su PostgreSQL 16 vero, banco locale) · CORRETTO (dei risultati dichiarati contano solo le corse e quelli senza disciplina; ADeclaredRideIsNotARunningRecordIT, vista fallire sul banco)**
+
+- **Dove**: `ActivityQueryRepository.records`, il ramo che unisce `athlete_results` agli
+  allenamenti: filtrava gli allenamenti su `RUNNING` e i risultati su niente.
+  `athlete_results.sport` esiste per questo - V99: «serve a leggere i numeri: un tempo di 1h20 su
+  una corsa e su un Hyrox non vogliono dire la stessa cosa» - e la query non lo guardava.
+- **Scenario**: un atleta segna una gara di ciclismo o un test di nuoto e ne registra il risultato
+  con la distanza. Una cronometro di 10 km in 15 minuti diventa il record dei 10 km, un chilometro a
+  nuoto in 20 minuti il record del chilometro: la pagina dei record li mostra come corse dichiarate.
+- **Verifica**: VERIFICATO eseguendo sul banco (PostgreSQL 16, lo schema delle migrazioni vere): la
+  prova nuova è rossa sul codice di prima (il chilometro a nuoto e i 10 km in bici tornano come
+  record), verde dopo; le altre due prove dei record restano verdi.
+- **Impatto**: nessun euro; un numero sbagliato sulla pagina che esiste per essere giusta, per chi
+  fa più di uno sport - cioè il pubblico dell'applicazione.
+- **Correzione**: `AND (r.sport IS NULL OR r.sport = 'RUNNING')`. Una gara senza disciplina resta
+  contata come prima: è la corsa di chi non l'ha detto. *Non fatto, di proposito*: la disciplina di
+  un risultato è una copia di quella della data segnata presa quando lo si registra, e una
+  correzione della data dopo non la raggiunge; è scritto nel javadoc della query.
+- **Sforzo**: un'ora, la prova compresa.
+
+### S-145 — `MemoryPersistenceFlowIT` era rossa dal lotto 3a, e nessuno lo vedeva
+**BASSO · VERIFICATO (giro 3, 24/09: eseguita sul banco PostgreSQL locale) · CORRETTO (la prova risponde a `reserve()` come le altre; verde sul banco)**
+
+- **Dove**: `MemoryPersistenceFlowIT`: costruisce `MemoryService` con un `AiBudgetGuard` finto. Dal
+  lotto 3a (`9b6ec9c`, S-116) una nota passa dal tetto con `budget.reserve(...)`, e il finto
+  rispondeva `null`: `NullPointerException` prima di scrivere la nota.
+- **Scenario**: nessuno in produzione - il difetto è della prova. Ma la CI non gira da `5493494`
+  (S-002), quindi nessuno l'ha vista rossa; e Railway pubblica solo con la CI verde: alla prima
+  corsa della CI, questa prova avrebbe fermato ogni pubblicazione.
+- **Verifica**: VERIFICATO eseguendo tutte le IT sul banco locale: 65 verdi su 69, questa rossa con
+  il `NullPointerException`, le altre tre perché cercano TimescaleDB, che il banco non ha.
+- **Correzione**: `when(budget.reserve(any(), anyString()))` con una prenotazione concessa, come in
+  `ATurnCutShortIsStillBilledTest`.
+- **Sforzo**: dieci minuti; il banco, un'ora.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

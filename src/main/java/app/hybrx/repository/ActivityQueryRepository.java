@@ -533,6 +533,11 @@ public class ActivityQueryRepository {
      * piu' basso, e la riga dice da dove viene: un record che non lo dice e' un record che qualcuno
      * contestera' guardando l'orologio.
      *
+     * <p><b>Dei risultati, solo le corse</b>, come degli allenamenti. La disciplina di un risultato
+     * e' quella della data segnata, copiata quando lo si registra (V99); una gara di cui l'atleta
+     * non l'ha detta conta come corsa, come contava prima (scan S-144). Una disciplina corretta
+     * sulla data dopo aver registrato il risultato non arriva fin qui: resta quella copiata.
+     *
      * <p><b>Una query, e il conto lo fa il database.</b> Le finestre contano dentro a PostgreSQL su
      * due indici che esistono gia' - {@code (user_id, start_time)} e {@code (user_id,
      * happened_on)} - e tornano al massimo quattro righe. Uno stream su mille allenamenti per
@@ -559,6 +564,9 @@ public class ActivityQueryRepository {
                      WHERE r.user_id = ?
                        AND r.distance_m IS NOT NULL
                        AND r.duration_s > 0
+                       -- Solo una corsa, o una gara di cui l'atleta non ha detto la disciplina: una
+                       -- cronometro in bici di 10 km era il record dei 10 km (scan S-144).
+                       AND (r.sport IS NULL OR r.sport = 'RUNNING')
                 ), bucketed AS (
                     SELECT duration_s, on_day, declared,
                            CASE WHEN distance_m BETWEEN  990  AND 1100  THEN '1k'

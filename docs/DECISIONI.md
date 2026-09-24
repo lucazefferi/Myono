@@ -34,6 +34,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
 - 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
 - 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
+- 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 
 ### Il coach e il modello
 
@@ -18323,3 +18324,31 @@ riflessione quando rifiuta un campo; gli agganci delle prove che dicono di esser
 che glielo mostri, purché lo dichiari. Restano a Luca `.lp-legal__todo` (era tenuta apposta), le
 colonne dei totali di `diet_plans`, il logo SVG con il suo script e i font, la colonna
 `athlete_records.note`.
+
+## 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
+
+**Le prove `*IT` non le aveva eseguite nessuno da quando la CI si è fermata** (S-002, dal 23/09
+alle 23:16): ogni lotto del giro 2 che ne scriveva o ne cambiava una la dava per «provata in CI». Il
+container ha però un PostgreSQL 16: con pgvector dai pacchetti di Ubuntu e una copia delle
+migrazioni senza le cinque istruzioni di TimescaleDB, lo schema vero si costruisce, Hibernate lo
+valida e le IT girano. Il banco sta nello scratchpad e non entra nel repository: per la durata della
+corsa sostituisce la base delle IT (niente Testcontainers, il datasource dall'ambiente) e la rimette
+com'era all'uscita.
+
+Prima corsa: 65 prove su 69 verdi. Tre rosse perché cercano TimescaleDB (l'hypertable, le
+estensioni, l'aggregato continuo) - il banco non le può dire, restano alla CI. **Una rossa davvero**:
+`MemoryPersistenceFlowIT`, rotta dal lotto 3a, quando una nota ha cominciato a passare dal tetto con
+`reserve()` e il budget finto della prova rispondeva `null` (S-145). Alla prima corsa della CI
+avrebbe fermato ogni pubblicazione.
+
+**S-144.** La query dei record univa ai 10 km corsi i risultati dichiarati, filtrando le corse e non
+i risultati: una cronometro in bici di 10 km in 15 minuti era il record dei 10 km, un chilometro a
+nuoto quello del chilometro. `athlete_results.sport` c'era apposta - V99 lo dice - e non lo leggeva
+nessuno. Ora contano le corse e le gare senza disciplina, come prima; la prova è su PostgreSQL ed è
+stata vista fallire sul banco. *Non fatto, di proposito*: la disciplina del risultato è una copia di
+quella della data, presa quando lo si registra, e una correzione della data dopo non la raggiunge.
+
+*Non fatto, di proposito*: il banco nel repository. Una variabile d'ambiente che dica alle IT di
+usare un database già acceso sarebbe dieci righe nella base, ma cambia come si provano le cose ed è
+una decisione di Luca, non una correzione.
+
