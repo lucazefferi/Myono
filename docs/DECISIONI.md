@@ -271,6 +271,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-21 — I collegamenti rapidi servono soprattutto quando il permesso è negato
 - 2026-09-21 — Un pacchetto iOS non firmato, e la correzione di una cosa che avevo detto sbagliata
 - 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
+- 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
 
 ### Sicurezza, dati e produzione
 
@@ -18067,3 +18068,58 @@ come fa la nota della chat. Il modello riformula («la mezza di Verona» diventa
 e il riassunto che l'atleta legge prima del sì è la garanzia che conta: quello che si salva è
 quello che ha visto. Le altre righe di S-128 - prove che non vedrebbero sparire la loro correzione -
 sono nel lotto delle prove deboli.
+
+## 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
+
+Il lotto sul contenitore mobile e sulla sua CI. Nessuna riga di Java: tutto sta in
+`mobile/scripts/` e nei due workflow, e arriva ai telefoni con il prossimo pilota, non con un deploy.
+Ogni correzione ha la prova vista fallire (le prove node sui progetti generati), e ognuna è stata
+tolta e rimessa per vederla andare rossa.
+
+- **L'APK che gli atleti installano è una build di release firmata** (S-030). Era quella di debug:
+  un'app debuggable, di cui con il cavo si leggono i cookie della WebView - il remember-me di trenta
+  giorni compreso - e firmata con una chiave che Gradle genera su ogni macchina che non ne ha una. La
+  documentazione diceva «il keystore che ogni SDK Android porta con sé, lo stesso su ogni macchina»,
+  e non è così che funziona. Adesso la build di release si compila *senza firma* nel job che esegue
+  npm e Gradle - codice di terzi - e si firma nel job di pubblicazione, con i quattro segreti del
+  repository e gli strumenti Android dell'immagine del runner: la chiave non entra mai dove gira una
+  dipendenza (è la regola di S-020 applicata alla chiave). Senza i segreti il job si ferma e lo dice,
+  e il pilota si pubblica firmato o non si pubblica. Il numero di versione è il numero
+  dell'esecuzione, quindi ogni pilota si installa sopra al precedente. Chi ha il pilota di debug lo
+  disinstalla prima: la firma è diversa. Anche l'IPA si compila in `Release`.
+- **Si pubblica solo da `main`** (S-122): «Run workflow» su un ramo mai revisionato sostituiva il
+  pacchetto sui telefoni degli atleti.
+- **Le prove del contenitore girano a ogni push** (S-120), in `ci.yml`: `mobile.yml` parte solo su
+  una pull request o a mano, e un rilascio è un push su `main`, quindi le prove su `health-sync.js`,
+  che la produzione serve, e le guardie sui progetti generati non giravano mai su quello che andava
+  in produzione. Pochi secondi e nessun SDK: il progetto Android si genera, non si compila.
+- **La pagina non può più chiamare i due plugin di Capacitor che scrivono cookie e fanno richieste
+  con la sessione** (S-035, riaperta). La correzione del 23/09 toglieva solo l'interfaccia
+  JavaScript di `CapacitorCookies`; il plugin restava chiamabile dal ponte, e `CapacitorHttp` fa una
+  richiesta nativa con i cookie `HttpOnly` e restituisce ogni intestazione, `Set-Cookie` compreso.
+  `enabled: false` decide solo se si patchano `fetch` e `document.cookie`, non se il plugin esiste.
+  Su tutte e due le piattaforme adesso si registrano due plugin con lo stesso nome e nessun metodo,
+  che sostituiscono quelli di core nella tabella del ponte (su Android i plugin di core si registrano
+  prima dei nostri e il nome li rimpiazza; su iOS lo fa `registerPluginInstance` con lo stesso
+  `jsName`). Scelto al posto di una patch ai sorgenti di Capacitor, che si perderebbe al primo
+  aggiornamento.
+- **Un WebView sotto la 120 apre la pagina offline** (S-123), che adesso dice di aggiornarlo. Sotto
+  certe versioni Capacitor inietta il ponte nel flusso HTML e scarica le nostre pagine da sé, e la
+  CSP del server si perde. La prima versione che ha tutte e due le funzioni non è scritta da nessuna
+  parte che abbiamo potuto leggere: 120 (fine 2023) è ben oltre, ed è una scelta mia.
+- **Su iPhone la sessione non finisce nel backup** (S-124): le cartelle in cui WebKit tiene i cookie
+  sono escluse prima che si carichi la prima pagina. Un ripristino su un altro iPhone partiva già
+  dentro l'account.
+- **iOS ha le stringhe d'uso di fotocamera, microfono e dettatura** (S-095): le pagine offrono
+  «scatta foto» in dieci punti e la dettatura sulla barra, e senza quelle stringhe iOS chiude l'app
+  alla fotocamera e App Review rifiuta la build.
+- **Il manifesto privacy iOS dichiara tutto quello che l'informativa dice** (S-125): email, nome, id
+  dell'account, foto e quello che l'atleta scrive, oltre a salute e fitness. I moduli degli store si
+  compilano da lì.
+
+*Non fatto, e perché*: niente di questo codice nativo è stato compilato qui - niente SDK Android,
+niente Xcode, e la CI senza minuti - quindi le prove guardano quello che lo script genera, e il primo
+posto dove un errore di compilazione si vede sono le due build del workflow mobile. Se Android debba
+offrire anche la fotocamera (oggi apre solo il selettore dei file) è una decisione di prodotto, e
+resta aperta. La chiave di firma la crea e la carica Luca: finché i segreti non ci sono, nessun
+pilota nuovo.

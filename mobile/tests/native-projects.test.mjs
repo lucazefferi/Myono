@@ -20,12 +20,40 @@ test('generated iOS project contains root-level read consent and entitlements fo
     // bundle is a file nobody reads - so both halves are checked, the content and the membership.
     const privacy = plist.parse(readFileSync('ios/App/App/PrivacyInfo.xcprivacy', 'utf8'));
     assert.equal(privacy.NSPrivacyTracking, false);
-    assert.deepEqual(privacy.NSPrivacyCollectedDataTypes.map(t => t.NSPrivacyCollectedDataType),
-      ['NSPrivacyCollectedDataTypeHealth', 'NSPrivacyCollectedDataTypeFitness']);
+    // Everything the privacy notice says is collected, not only what the phone reads (scan S-125):
+    // the store forms are filled in from this list, word for word.
+    assert.deepEqual(privacy.NSPrivacyCollectedDataTypes.map(t => t.NSPrivacyCollectedDataType), [
+      'NSPrivacyCollectedDataTypeHealth', 'NSPrivacyCollectedDataTypeFitness',
+      'NSPrivacyCollectedDataTypeEmailAddress', 'NSPrivacyCollectedDataTypeName',
+      'NSPrivacyCollectedDataTypeUserID', 'NSPrivacyCollectedDataTypePhotosorVideos',
+      'NSPrivacyCollectedDataTypeOtherUserContent']);
     assert.ok(privacy.NSPrivacyCollectedDataTypes.every(t => t.NSPrivacyCollectedDataTypeTracking === false));
     const pbx = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.match(pbx, /PrivacyInfo\.xcprivacy in Resources/);
     assert.equal(info.ITSAppUsesNonExemptEncryption, false);
+    // Scan S-095: the pages offer "take a photo" in ten places and dictation on the bar. Without
+    // these iOS closes the app at the camera and refuses the microphone on every tap.
+    for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription',
+      'NSSpeechRecognitionUsageDescription']) {
+      assert.equal(typeof info[key], 'string', key);
+      assert.ok(info[key].length > 20, `${key} says what it is for`);
+    }
+    // Scan S-035: CapacitorCookies and CapacitorHttp are registered whatever the configuration
+    // says, and any script on the page can call them. The storyboard opens our controller, which
+    // registers two plugins under those names with nothing to call.
+    const storyboard = readFileSync('ios/App/App/Base.lproj/Main.storyboard', 'utf8');
+    assert.match(storyboard, /customClass="HybrxBridgeViewController" customModuleProvider="target"/);
+    assert.doesNotMatch(storyboard, /customClass="CAPBridgeViewController"/);
+    const delegate = readFileSync('ios/App/App/AppDelegate.swift', 'utf8');
+    assert.match(delegate, /class HybrxBridgeViewController: CAPBridgeViewController/);
+    for (const name of ['CapacitorCookies', 'CapacitorHttp'])
+      assert.match(delegate, new RegExp(`let jsName = "${name}"`), `${name} is replaced`);
+    assert.match(delegate, /registerPluginInstance\(NoCookies\(\)\)/);
+    assert.match(delegate, /registerPluginInstance\(NoHttp\(\)\)/);
+    // Scan S-124: the WebView's cookies - remember-me included - stay out of an iPhone backup.
+    assert.match(delegate, /isExcludedFromBackup = true/);
+    assert.match(delegate, /"WebKit"/);
+    assert.match(delegate, /"Cookies"/);
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((project.match(/CODE_SIGN_ENTITLEMENTS = App\/App.entitlements/g) || []).length, 2);
   });
@@ -38,6 +66,16 @@ test('generated Android application cannot back up the session or allow cleartex
     // Scan S-035: the cookie-writing bridge Capacitor registers is taken off before any page loads.
     const activity = readFileSync('android/app/src/main/java/app/hybrx/mobile/MainActivity.java', 'utf8');
     assert.match(activity, /removeJavascriptInterface\("CapacitorCookiesAndroidInterface"\)/);
+    // And the two core plugins behind it, callable from the page even when disabled: a plugin
+    // registered under the same name replaces each in the bridge's table, and has nothing to call.
+    // Registered BEFORE super.onCreate, which is when the bridge reads the list.
+    for (const name of ['CapacitorCookies', 'CapacitorHttp'])
+      assert.match(activity, new RegExp(`@CapacitorPlugin\\(name = "${name}"\\)`), `${name} is replaced`);
+    const created = activity.indexOf('super.onCreate(');
+    for (const stub of ['registerPlugin(NoCookies.class)', 'registerPlugin(NoHttp.class)']) {
+      assert.ok(activity.indexOf(stub) > 0 && activity.indexOf(stub) < created,
+        `${stub} runs before super.onCreate`);
+    }
     // allowBackup covers the cloud up to Android 11; from 12 a phone-to-phone transfer ignores it
     // and copied the WebView's cookies, remember-me included (scan S-031). Only these rules stop it.
     assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
@@ -149,6 +187,10 @@ test('the iOS package is built unsigned and published only on demand', () => {
     if (publishes) {
       assert.match(job, /if: github\.event_name == 'workflow_dispatch'/,
         `il job «${name}» pubblica anche fuori da una esecuzione manuale`);
+      // E solo da main (scan S-122): «Run workflow» su un ramo mai revisionato sostituiva il
+      // pacchetto sui telefoni degli atleti.
+      assert.match(job, /github\.ref == 'refs\/heads\/main'/,
+        `il job «${name}» pubblica da qualunque ramo`);
     } else {
       assert.doesNotMatch(job, /contents: write/,
         `il job «${name}» non pubblica e non deve poter scrivere`);
@@ -157,4 +199,28 @@ test('the iOS package is built unsigned and published only on demand', () => {
   assert.ok(Object.values(jobs).some(job => /^Publish /m.test(job.split('- name: ').join('\n'))),
     'almeno un job pubblica');
   assert.match(jobs.native, /persist-credentials: false/);
+
+  // Scan S-030: agli atleti arriva una build firmata, non quella di debug, che si legge via ADB -
+  // cookie di sessione compreso. Il debug resta un controllo della build, mai pubblicato.
+  assert.doesNotMatch(workflow, /app-debug\.apk|debug-not-for-distribution/);
+  assert.match(jobs.native, /assembleRelease/);
+  assert.match(jobs['publish-android'], /apksigner" sign/);
+  // La chiave entra solo nel job che non esegue codice di terzi (scan S-020).
+  assert.match(jobs['publish-android'], /secrets\.HYBRX_KEYSTORE_BASE64/);
+  assert.doesNotMatch(jobs.native, /secrets\./);
+});
+
+/**
+ * Le prove di questa cartella girano a ogni push, non solo sulle pull request dell'app (scan
+ * S-120): la produzione serve health-sync.js, e il flusso normale pubblica con un push su main,
+ * dove mobile.yml non parte. Un fatto sul workflow, letto dal workflow.
+ */
+test('the CI that runs on every push also runs these tests', () => {
+  const ci = readFileSync('../.github/workflows/ci.yml', 'utf8');
+  assert.match(ci, /push:\s*\n\s*branches: \["main"/);
+  const mobile = ci.split(/\n  (?=[a-z][a-z-]*:\n)/).find(job => /working-directory: mobile/.test(job));
+  assert.ok(mobile, 'un job della CI lavora nella cartella mobile');
+  assert.match(mobile, /npm ci --ignore-scripts/);
+  assert.match(mobile, /npm run native:prepare -- android/);
+  assert.match(mobile, /npm test/);
 });

@@ -598,6 +598,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
+| S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 
 ### 6.4 Port and health check
 
@@ -1104,8 +1105,22 @@ the plugin manifest, and Health Connect never grants a permission an app does no
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps
 and workouts still land. It is a container change, not a server one: deploying this repository does
 nothing for it, and the currently installed APK will keep returning no nights however many times the
-athlete presses Sync. Publish a new debug APK (the `mobile` workflow, on `workflow_dispatch`) before
-telling anyone sleep is available on Android.
+athlete presses Sync. Publish a new pilot APK (the `mobile` workflow, run by hand from `main`)
+before telling anyone sleep is available on Android.
+
+**The pilot APK is a signed release build since 2026-09-24** (scan S-030; it was the debug build,
+whose WebView storage - session cookie included - can be read over ADB). The workflow signs it only
+in its publishing job, with the four repository secrets listed in §6.3bis; **without them it stops
+and publishes nothing**, on purpose. It publishes only from `main` (scan S-122). The link moved from
+the `android-debug` release to `android-pilot/hybrx-pilot.apk`, the old release is deleted by the
+first run, and **whoever has the debug pilot uninstalls it before installing this one**: Android
+does not install an app over one signed with a different key. Full procedure in
+[docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), "Release build and signing".
+
+**A phone whose Android System WebView is older than 120 opens the offline page**, which now says
+to update it (scan S-123): below that version Capacitor injects its bridge into the HTML stream and
+our pages would run without the server's CSP. It is a container setting, so it reaches the athletes
+with the next pilot, not with a deploy of this repository.
 
 **V94 is the fix for a live 500 and needs no operator action beyond deploying it.** V91 wrote
 `CHECK (scope IN ('steps', 'workouts'))` when there were two sources; the single confirmation now

@@ -40,11 +40,12 @@ credentials, keystores, provisioning profiles or generated configuration belong 
 
 ## Release build and signing
 
-**The APK the mobile workflow uploads is a build check, not a release.** A debug build is
-debuggable — its WebView storage, session cookie included, can be read over ADB — and it is signed
-with the keystore every Android SDK ships, the same one on every machine in the world, so it can
-never be upgraded by a store build. It is named `hybrx-android-debug-not-for-distribution` for that
-reason. Do not send it to testers; use an internal-testing track with a real signature.
+**The debug build the mobile workflow compiles is a build check, and goes nowhere** (scan S-030). A
+debug build is debuggable — its WebView storage, session cookie included, can be read over ADB — and
+it is signed with a debug keystore Gradle makes on whichever machine builds it: a different key on
+every machine, or one shared by everybody who uses the same runner image. *(Until 2026-09-24 this
+file said "the keystore every Android SDK ships, the same one on every machine in the world": that
+is not how Gradle works, and the debug APK was what the pilot athletes installed.)*
 
 When a reading succeeds and finds no workouts at all, the card says so and explains the one thing
 nobody guesses: the app that records them keeps them to itself until it is allowed to write
@@ -71,25 +72,54 @@ quiet and sits at the far end, the same weighting as Strava's sync/disconnect pa
 is bordered rather than filled: unlike Strava's card this one already carries a state, and the fill
 brings the wide glow with it.
 
-A manual run of the workflow (`workflow_dispatch`, never a pull request) also attaches that same
-APK to a fixed prerelease tagged `android-debug`, replacing the previous one. That is the only form
-a phone can actually install: an artifact downloads as a `.zip` from the run page, and Android does
-not install a zip. The link is
-`https://github.com/<owner>/<repo>/releases/download/android-debug/hybrx-debug-not-for-distribution.apk`
-— and on a private repository it still asks the browser to be signed in to GitHub, because there is
-no unauthenticated link to a private repository's files. Everything in the paragraph above still
-holds: it is the same debug build with the same debug key, which is why the tag, the file name and
-the release notes all say so and the release is marked prerelease. **Only the two publishing jobs
-(`publish-android`, `publish-ios`) can write** (scan S-020): the build job runs npm, Gradle and the
-Capacitor plugins - third-party code - with `contents: read` and without the token in `.git/config`,
-and hands its files to the publishing jobs as artifacts, which they fetch with `gh`. A compromised
-build dependency finds no token that can push to `main`.
+**The pilot APK is a signed release build** (since 2026-09-24, scan S-030). A manual run of the
+workflow **from `main`** (`workflow_dispatch`; never a pull request, never another branch - scan
+S-122) builds the release APK *unsigned* in the build job and signs it in `publish-android` with
+`zipalign` and `apksigner` from the runner's Android SDK, then attaches it to the fixed prerelease
+`android-pilot` and removes the old `android-debug` one. The link is
+`https://github.com/<owner>/<repo>/releases/download/android-pilot/hybrx-pilot.apk` — on a private
+repository it still asks the browser to be signed in to GitHub. It needs four repository secrets,
+names only here: `HYBRX_KEYSTORE_BASE64` (the keystore, base64), `HYBRX_KEYSTORE_PASSWORD`,
+`HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`. Without them the publishing job stops and says so: the
+pilot is published signed or not at all. **Whoever has the old debug pilot uninstalls it first** —
+the signature is different, and Android does not install an app over one signed with another key.
+The version code is the run number, so each pilot installs over the one before.
 
-Two things the prepare script now writes into the generated Android project, both reaching the
-app at the next build: data-extraction rules that keep the WebView's cookies out of a phone-to-phone
-transfer (S-031), and a `MainActivity` that removes the cookie-writing JavaScript interface Capacitor
-registers even with its plugin off (S-035). And `mailto:` links open the mail app on both platforms
-instead of being swallowed (S-033) - the privacy notice's channel for the GDPR rights.
+**Only the two publishing jobs (`publish-android`, `publish-ios`) can write** (scan S-020): the
+build job runs npm, Gradle and the Capacitor plugins - third-party code - with `contents: read`,
+without the token in `.git/config` and **without the signing key**, and hands its files to the
+publishing jobs as artifacts, which they fetch with `gh`. A compromised build dependency finds
+neither a token that can push to `main` nor the key the athletes' app is signed with.
+
+**The container's own tests run on every push**, in `ci.yml` (scan S-120): `mobile.yml` starts only
+on a pull request or by hand, and a release is a push to `main`, so the checks on `health-sync.js` -
+which production serves - and on the generated native projects never ran on what shipped. The CI
+job generates the Android project and runs `npm test`; it needs no Android SDK.
+
+What the prepare script writes into the generated projects, all of it reaching the app at the next
+build:
+
+- **Android**: data-extraction rules that keep the WebView's cookies out of a phone-to-phone
+  transfer (S-031); a `MainActivity` that removes the cookie-writing JavaScript interface Capacitor
+  registers even with its plugin off, and registers **two plugins named `CapacitorCookies` and
+  `CapacitorHttp` with no methods**, which replace the core ones in the bridge's table (S-035: both
+  are registered whatever the configuration says, and any script on the page could call them - one
+  writes cookies, `HttpOnly` included, the other makes native requests with the session and hands
+  back every header, `Set-Cookie` included); and **a minimum Android System WebView of 120** (S-123):
+  below it Capacitor falls back to injecting its bridge into the HTML stream, and the pages lose the
+  server's CSP. An older WebView gets the offline page, which says to update it.
+- **iOS**: the same two replacement plugins, registered by `HybrxBridgeViewController` (appended to
+  the template's `AppDelegate.swift`, and set as the storyboard's controller), which also **keeps the
+  WebView's cookies out of iCloud and local backups** (S-124: a restore on another iPhone opened
+  already signed in); and the usage strings for the **camera, the microphone and speech
+  recognition** (S-095): the pages offer "take a photo" in ten places and dictation on the bar, and
+  without them iOS closes the app at the camera and App Review rejects the build.
+- On both, `mailto:` links open the mail app instead of being swallowed (S-033) - the privacy
+  notice's channel for the GDPR rights.
+
+**None of the native code above has been compiled on this side** (no Android SDK, no Xcode, and
+the CI without minutes on 2026-09-24): the node tests check what the script generates, and the
+mobile workflow's two builds are where a compile error shows first.
 
 A release build takes its version and its key from the environment, so neither is in the repository
 and neither is a number somebody forgets to change:
@@ -113,16 +143,18 @@ the deployment's secrets live; losing it means the listing can never be updated 
 
 On iOS, `npm run native:prepare -- ios` writes `PrivacyInfo.xcprivacy` **and adds it to the Xcode
 target** — Apple rejects a submission without one, and a manifest the project does not bundle is a
-file nobody reads. It declares health and fitness data, linked to the account, never used for
-tracking, plus the one required-reason API this container uses. Check that list against the built
+file nobody reads. It declares everything the privacy notice says the account holds — health and
+fitness data, email address, name, user id, photos, and what the athlete writes to the coach (scan
+S-125: it said health and fitness alone) — linked to the account, never used for tracking, plus the
+one required-reason API this container uses. The store forms are filled in from this list. Check that list against the built
 binary before each submission: it changes when a plugin is added. `ITSAppUsesNonExemptEncryption`
 is declared false in `Info.plist` so the export-compliance question is answered once, in code,
 rather than by hand at every upload.
 
 ## Testing on an iPhone without paying Apple
 
-There is no iOS equivalent of the debug APK: **every app that runs on an iPhone is signed**, and
-only Apple issues the certificate. That is a policy wall, not a technical one, and it has exactly
+There is no iOS equivalent of the Android pilot APK: **every app that runs on an iPhone is signed**,
+and only Apple issues the certificate. That is a policy wall, not a technical one, and it has exactly
 two ways around it.
 
 **The free one, for everything except Apple Health: add the site to the Home screen.** Safari →
@@ -133,9 +165,10 @@ Safari — and the card says *available in the app* rather than leaving a dead b
 testing this is the answer**, and it costs nothing and expires never.
 
 **The free one for the container itself: sideload an unsigned package.** Run the mobile workflow
-manually and it publishes `hybrx-unsigned-needs-your-own-signature.ipa` to the fixed `ios-unsigned`
-prerelease, built for the device with `CODE_SIGNING_ALLOWED=NO`. As it stands it installs nowhere:
-it has to be re-signed on your own computer with a free Apple ID.
+by hand from `main` and it publishes `hybrx-unsigned-needs-your-own-signature.ipa` to the fixed
+`ios-unsigned` prerelease, a Release build for the device with `CODE_SIGNING_ALLOWED=NO` (scan
+S-030: it was Debug). As it stands it installs nowhere: it has to be re-signed on your own computer
+with a free Apple ID.
 
 1. Download the `.ipa` on a Windows or Linux machine (the repository is private, so you need to be
    signed in to GitHub).

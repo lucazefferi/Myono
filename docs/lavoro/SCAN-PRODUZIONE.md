@@ -636,7 +636,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-030 — L'APK distribuito agli atleti pilota è una build di debug
-**MEDIO · VERIFICATO (workflow) · APERTO**
+**MEDIO · VERIFICATO (workflow) · CORRETTO (build di release senza firma nel job che esegue npm e Gradle, firmata (zipalign, apksigner) nel job di pubblicazione con i segreti HYBRX_KEYSTORE_BASE64, HYBRX_KEYSTORE_PASSWORD, HYBRX_KEY_ALIAS, HYBRX_KEY_PASSWORD; senza segreti il job si ferma; versione = numero dell'esecuzione; release android-pilot al posto di android-debug; IPA in Release; la frase falsa sul keystore corretta in APP-MOBILE, prepare.mjs e mobile.yml. native-projects.test.mjs, vista fallire. Workflow non eseguito (CI senza minuti): arriva ai telefoni quando Luca carica i segreti e lo lancia da main, OPERAZIONI 6.3bis)**
 
 - **Dove**: `.github/workflows/mobile.yml:84-92` pubblica `app-debug.apk` nella release fissa
   `android-debug`. Il nome del file dice `not-for-distribution`, ma lo usano atleti veri.
@@ -698,7 +698,7 @@ raggruppano.
 - **Giro 2 (24/09), confermata con tre dettagli**: `RegistrationForm.java:61` convalida `privacyAccepted` ma non lo salva da nessuna parte (si salva solo `health_consent_at`, `UserService.java:127-129`); nemmeno `health_consents` ha una versione del testo; e il cambiamento del 21/09 (sonno e passi al coach, S-130) è proprio il caso per cui il §12 dell'informativa promette un consenso nuovo, che oggi non si può chiedere. L'esportazione resta senza strumento.
 
 ### S-035 — Capacitor espone a qualunque script della pagina un'interfaccia che scrive cookie, anche `HttpOnly`
-**BASSO · VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · APERTO (riaperta il 24/09, giro 2: la correzione del 23/09 toglie solo l'interfaccia che serve `document.cookie`; i plugin `CapacitorCookies` e `CapacitorHttp` restano registrati e chiamabili dal ponte, su Android e su iOS — sotto)**
+**BASSO · VERIFICATO (sorgenti di Capacitor 8.5.2 in `mobile/node_modules`, riletti al giro 2) · CORRETTO (riaperta al giro 2, chiusa nel lotto 5: su Android e su iOS due plugin con il nome di CapacitorCookies e CapacitorHttp e nessun metodo sostituiscono quelli di core nella tabella del ponte (Bridge.registerAllPlugins e registerPluginInstance letti nei sorgenti 8.5.2), e l'interfaccia resta tolta. native-projects.test.mjs sui progetti generati, vista fallire. Non compilato qui: niente SDK Android né Xcode)**
 
 - **Dove**: `CapacitorCookies.java:23` registra `CapacitorCookiesAndroidInterface` con
   `addJavascriptInterface`, e `setCookie` (`:42`) è raggiungibile anche con il plugin disattivato.
@@ -1575,7 +1575,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-095 — iOS: nessuna stringa d'uso per fotocamera, microfono e dettatura
-**MEDIO · VERIFICATO (giro 2: progetto iOS rigenerato) + PLAUSIBILE (la chiusura dell'app) · APERTO**
+**MEDIO · VERIFICATO (giro 2: progetto iOS rigenerato) + PLAUSIBILE (la chiusura dell'app) · CORRETTO (NSCameraUsageDescription, NSMicrophoneUsageDescription e NSSpeechRecognitionUsageDescription scritte da prepare.mjs; native-projects.test.mjs sul progetto iOS generato, vista fallire. Resta a Luca la decisione se Android debba offrire la fotocamera)**
 
 - **Dove**: `mobile/scripts/prepare.mjs:243` scrive solo `NSHealthShareUsageDescription`; mancano
   `NSCameraUsageDescription`, `NSMicrophoneUsageDescription` e
@@ -2024,7 +2024,7 @@ raggruppano.
 - **Sforzo**: minimo per la decisione; mezza giornata più una migrazione per la quota.
 
 ### S-120 — La CI dell'app mobile non gira sui push a `main`
-**BASSO · VERIFICATO (giro 2: workflow letti; su GitHub `mobile.yml` non ha esecuzioni da `push`) · APERTO**
+**BASSO · VERIFICATO (giro 2: workflow letti; su GitHub `mobile.yml` non ha esecuzioni da `push`) · CORRETTO (job mobile in ci.yml: npm ci, native:prepare android e npm test a ogni push; native-projects.test.mjs legge ci.yml, vista fallire)**
 
 - **Dove**: `.github/workflows/mobile.yml:2-9` parte solo con `pull_request` e `workflow_dispatch`;
   `ci.yml` non lancia le prove node. Il flusso standard (skill `rilascio`) pubblica con un push su
@@ -2055,7 +2055,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-122 — La release pilota si pubblica da qualunque ramo
-**BASSO · VERIFICATO (giro 2: workflow letto) · APERTO**
+**BASSO · VERIFICATO (giro 2: workflow letto) · CORRETTO (i job di pubblicazione e i passi di build che li preparano chiedono workflow_dispatch e refs/heads/main; native-projects.test.mjs, vista fallire)**
 
 - **Dove**: `mobile.yml:141,172`: i due job di pubblicazione controllano solo `workflow_dispatch`, non
   `github.ref`; `:158,188` pubblicano `--target "$GITHUB_SHA"`; `APP-MOBILE.md:74-78` è il link fisso
@@ -2067,7 +2067,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-123 — Android: su un WebView vecchio la pagina perde CSP e protezioni del ponte
-**BASSO · PLAUSIBILE (sorgenti di Capacitor letti; nessun dispositivo con un WebView vecchio) · APERTO**
+**BASSO · PLAUSIBILE (sorgenti di Capacitor letti; nessun dispositivo con un WebView vecchio) · CORRETTO (android.minWebViewVersion 120 (MIN_WEBVIEW_VERSION in configure.mjs; scelta mia, la prima versione con le due funzioni non è documentata), e la pagina offline dice di aggiornare il WebView. configuration.test.mjs, vista fallire)**
 
 - **Dove**: Capacitor accetta WebView dalla versione 60 (`Bridge.java:105`) e `configure.mjs` non alza
   `minWebViewVersion`. Senza `DOCUMENT_START_SCRIPT` il ponte si inietta nel flusso HTML e i GET
@@ -2080,7 +2080,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-124 — iOS: il backup del telefono si porta via la sessione
-**BASSO · PLAUSIBILE (non ho ispezionato un backup) · APERTO**
+**BASSO · PLAUSIBILE (non ho ispezionato un backup) · CORRETTO (HybrxBridgeViewController (aggiunto ad AppDelegate.swift, lo storyboard lo usa) esclude dal backup Library/WebKit e Library/Cookies prima della prima pagina; native-projects.test.mjs, vista fallire. Non compilato qui: niente Xcode)**
 
 - **Dove**: `prepare.mjs:25-46` tratta solo Android (S-031). Su iOS i cookie persistenti stanno in
   `Library` e Capacitor li copia anche in `HTTPCookieStorage`; il backup iCloud o locale li include.
@@ -2092,7 +2092,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-125 — Il manifesto privacy iOS dichiara solo salute e fitness
-**BASSO · VERIFICATO (giro 2: i due testi letti) · APERTO**
+**BASSO · VERIFICATO (giro 2: i due testi letti) · CORRETTO (il manifesto dichiara anche EmailAddress, Name, UserID, PhotosorVideos e OtherUserContent, e APP-MOBILE lo dice; native-projects.test.mjs, vista fallire)**
 
 - **Dove**: `prepare.mjs:180-190` dichiara Health e Fitness; l'informativa
   (`privacy-policy-it.html:109-190`) parla anche di email, nome, conversazioni, foto e dati tecnici, e
