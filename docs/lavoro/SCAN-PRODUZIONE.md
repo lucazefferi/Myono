@@ -24,8 +24,8 @@ ogni voce chiusa, poi le aree del giro 1 più a fondo (contesto sotto). Delle 72
 reggono con la loro correzione (`VERIFICATO (giro 2)`; nove di queste con una prova che non le
 terrebbe: S-120 e S-128), quattro non si possono ricontrollare da qui, S-028 e S-083 hanno ancora il
 loro motivo; tre si riaprono (S-035, S-049, S-061) e S-002 torna in sospeso (la CI non parte). S-006
-sale ad ALTO. Voci nuove: **52, da S-087 a S-138 — 8 ALTE, 17 MEDIE, 27 BASSE** — più il codice morto
-del giro 2. **Il giro 2 non chiude lo scan**: ha trovato voci nuove alte e medie. Le correzioni si
+sale ad ALTO. Voci nuove: **52, da S-087 a S-138 — 8 ALTE, 17 MEDIE, 27 BASSE** — più la potatura del
+codice morto dei due giri (S-139). **Il giro 2 non chiude lo scan**: ha trovato voci nuove alte e medie. Le correzioni si
 fanno su un ramo staccato da `main`, senza merge, e poi si rifà lo scan (giro 3), finché un giro
 completo è pulito.
 
@@ -2320,6 +2320,19 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: un file che manca è «ricaricalo», non «danneggiato».
 - **Sforzo**: minimo.
 
+### S-139 — La potatura del codice morto dei giri 1 e 2
+**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO**
+
+- **Cosa**: le due sezioni «Codice morto» qui sotto, in un lotto suo, separato dalle correzioni di
+  sicurezza: prima si spostano le prove che tengono in vita il codice morto (e le garanzie vere
+  appoggiate a codice morto, come `AgendaDay.eventTitles`), poi si toglie, e si compila pulito
+  (`mvn -o clean test`). La potatura è sottrattiva: se il diff aggiunge righe, sta riscrivendo.
+- **Perché è una voce**: la regola dello scan dice che ci si ferma quando un giro non trova più né
+  voci medie o alte né codice morto; senza una voce, il memo non lo conterebbe.
+- **Da decidere prima**: la regola `.lp-legal__todo`, le colonne dei totali di `diet_plans`, il logo
+  SVG con il suo script e i font Manrope, e se `/planned` debba smettere di calcolare cose che non
+  mostra.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,
@@ -2348,6 +2361,61 @@ client non legge.
 chiama `purgeOldAiCalls`), `scratchpad/icons/trace.py` (è `tools/trace_icon.py`) e
 `scratchpad/maschera/genera.py` (non esiste; c'è `docs/prodotto/maschere/rendi.mjs`);
 `docs/archivio/2026-09-13-sincronizzazione-automatica.md:274-286` descrive al presente un'interfaccia che non esiste.
+
+## Codice morto (giro 2)
+
+**Come è stato cercato, e perché è diverso dal giro 1.** Il giro 1 dava per vivo un metodo senza
+chiamanti Java che avesse un **omonimo** in un template (`${x.id}`, `.isEmpty()`,
+`.messageSuffix()`): le tre ricerche testuali lo trovavano, e basta. Il subagente del giro 2 ha usato
+un grafo delle chiamate sul bytecode (override, interfacce, riferimenti a metodo, lambda; radici
+negli ingressi del framework) e una **risoluzione tipata dei template**: il tipo di ogni attributo
+del modello ricavato dai sorgenti, e ogni `${x.y}` degli 84 template legato a quel tipo. Poi la
+verifica per sottrazione, in una copia: tolti 104 metodi e rinominati 53 componenti di record, la
+suite intera resta verde (2.732 prove); con le chiavi, il CSS e i due endpoint, rosse solo le due
+prove che tengono in vita il codice morto. Io l'ho ricontrollato a campione (i due endpoint senza
+chiamanti, `successArgs` che nessuno definisce, l'overload di `asSessions`, `plan.saveAll`); la
+verifica vera è la potatura stessa, che si fa compilando pulito e con la suite intera.
+
+| Cosa | Dove | Righe | Prove da spostare o cancellare |
+|---|---|---|---|
+| L'endpoint `POST /plans/{planId}/scan` (il chiamante tolto il 18/09) e `scanAvailable`, l'avviso `scanError`, il parametro `errorKey` di `answer()` | `TrainingPlanController.java:328-361`, `:130`, `:583`; `plan-builder.html:42-44` | ~40 | nessuna |
+| L'endpoint `POST /plans/{planId}/exercises/{exerciseId}/move` e la catena (le frecce non ci sono più: si trascina) | `TrainingPlanController.java:486-503`, `TrainingPlanService.java:324-335`, `TrainingPlan.java:138-181`, chiave `plan.exercise.reorder` | ~75 | `ExerciseOrderTest` (due prove da cancellare, una da tagliare), una riga di `TypingSurvivesThePlusTest` |
+| Morti dopo il giro 1: `WeekRearrangementService.asSessions(List)` e `Proposal.learned`/`today`; `PersonalRecord.dayLabel` | `WeekRearrangementService.java:64-68,144-155`; `PersonalRecord.java:27-37` | ~30 | nessuna |
+| Costruttori e fabbriche che servono solo alle prove | `WorkoutExerciseLogView`, `WeekRearranger.Session`, `Habits.none()`, `Learned.nothing()`, `AthleteTimeFormat(ZoneId)` | ~25 | una quindicina di prove, da spostare su una fixture |
+| L'avviso di successo del costruttore di schede (`successArgs` non esiste) | `plan-builder.html:45-46` | 2 | nessuna |
+| Attributi di modello che la pagina non legge (e che costano query) | `DashboardController.java:504-509` (tre di Strava), `ChatController.java:332-336` (una query in più per ogni messaggio), `PlannedSessionController.java:266-269` (due letture a ogni apertura dell'agenda: **da decidere**) | ~10 | nessuna |
+| 20 chiavi dei messaggi, in tutti e due i pacchetti | `plan.createWizard.step*`, `plan.saveAll`, `plan.read.*`, `records.heading`, `skipbox.what` e altre | 40 | una voce di `ConfirmDialogTest` |
+| La regola CSS `.lp-legal__todo`, e i commenti delle informative che la giustificano (i segnaposto non ci sono più) | `landing.css:1372-1386`, `privacy-policy-*.html` | ~20 | metà di `PrivacyNoticeTest` (l'altra metà, «nessun segnaposto», resta); **da decidere**: era tenuta apposta |
+| Getter di entità mai letti (Hibernate usa i campi) | 25 getter in `AiCall`, `ChatMessage`, `DietPlan`, `AthleteEvent`, `MacroCycle` e altre | ~75 | due, da spostare |
+| Componenti di record mai letti | ~20 componenti, fra cui `ActivityDetail.calories`, `ResultView.id/eventId/sport`, `SportWeek.durationSeconds` (che la query somma per niente) | ~60 | `TheWayBackTest`, `SevenDaysTest` |
+| Metodi di DTO, enum e servizio senza chiamanti | ~35 metodi (`messageSuffix` su quattro tipi, overload di `ChatService.ask`, `AthleteEventService.change` a 7 argomenti, …) | ~300 | una decina, da spostare sugli overload vivi |
+| Una garanzia vera appoggiata a codice morto: `AgendaDay.eventTitles()` | `PlannedSessionService.java:1146` | 12 | `TheDatesTheyMarkedTest:277`: **spostare** l'asserzione sul testo `sr-only` che la pagina legge davvero |
+| Getter di moduli che nessun `th:field` legge | `AthleteIntakeForm` (4), `MealCorrectionForm` (1) | ~20 | nessuna (priorità bassa) |
+| Colonne scritte e mai lette: `diet_plans.kcal`, `protein_g`, `carbs_g`, `fat_g` (il commento di V43 che le giustifica oggi è falso) | `DietPlanStore.java:81` | migrazione | **da decidere** |
+| `CycleStatus.FINISHED`, mai prodotto | `CycleStatus.java:17`, `CHECK` di V82 | 1 | nessuna |
+| Due indici che nessuna query legge (`idx_ai_memory_updated`, `idx_users_account_status`) e due letture senza tetto senza chiamanti (`ChatMessageRepository.findByConversationIdAndUserIdOrderByCreatedAt`, `WeightEntryRepository.findByKeyUserIdOrderByKeyWeighedOnDesc`) — dal subagente del database, sul catalogo vero | V62, V70 | migrazione + 2 | nessuna |
+| Residui: `DashboardController.SLOW_RENDER`, `RenderTrace.what`, 13 import inutilizzati, il javadoc di `FitImportService:72` che nomina una classe che non esiste, il commento di `programme.html:113-115` | | ~30 | nessuna |
+| `static/img/hybrx-logo.svg` e `tools/build-logo.py` (nessuno li nomina; lo script legge i font Manrope del giro 1) | | ~70 | **da decidere**, insieme ai font |
+
+**Ancora presenti dal giro 1**, riverificati con la compilazione e la suite: 73 elementi senza prove
+e 44 tenuti vivi dalle prove (fra cui `CoachTools.updateAthleteNote/closeAthleteNote`, che S-100
+propone di esporre al posto di `delete_user_note`, e l'overload `systemPrompt()` senza argomenti,
+provato da due prove che vanno spostate su quello vivo); il CSS, i font, `icon('water')`,
+`.plan-set-empty`, le colonne. Chiuse nel frattempo: `planned_sessions.skip_reason` ora si legge
+(S-086), `DashboardController.weights` pure (S-058).
+
+**Falsi positivi del giro 1, da non togliere**: `TelemetrySeries.metric/unit/offsets/values` e
+`provider`/`timeZone` delle viste della salute li legge il JavaScript dal JSON (nessuna prova ne fissa
+i nomi: da aggiungere, perché rinominarli lascia la suite verde e i grafici vuoti); `RateLimiter.reset`
+(per le prove, scritto nel javadoc); `OnboardingService.reopen` (per il supporto).
+
+**Prove da rinforzare**: `UnusedMessageKeyTest` accetta come uso qualunque prefisso fra virgolette
+(`'plan.'` in `readiness-hero.html` tiene vive tutte le chiavi `plan.*`): è la forma dell'assenza che
+fallisce aperta, e tutte e 20 le chiavi morte erano nascoste così.
+
+**Documentazione**: i tre nomi inesistenti del giro 1 (`NightlyJobs.purgeAiLedger`,
+`scratchpad/icons/trace.py`, `scratchpad/maschera/genera.py`) la divisione del `CLAUDE.md` del 24/09
+li ha copiati in `src/main/resources/db/CLAUDE.md` e nella skill `controllo-ui` invece di correggerli.
 
 ---
 
