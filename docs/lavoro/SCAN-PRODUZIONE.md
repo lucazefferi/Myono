@@ -2595,6 +2595,24 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Scenario**: un atleta fermo da due mesi aveva «5 sedute negli ultimi 7 giorni».
 - **Sforzo**: dieci minuti.
 
+### S-158 — Un esercizio aggiunto in palestra resta «Nuovo esercizio» per sempre
+**MEDIO · VERIFICATO (giro 3, 24/09: codice letto, e la query dei massimali su PostgreSQL con un curl e uno squat aggiunti: un record solo) · CORRETTO (il campo del nome in cima alla carta di un esercizio aggiunto, salvato con il suo modulo e pulito come sulla scheda; i massimali non contano il segnaposto. AnExerciseAddedAtTheGymGetsItsNameTest e AnUnnamedExerciseIsNoRecordIT viste fallire; guardato a 390 px nei due temi sull'app locale)**
+
+- **Dove**: `WorkoutExerciseLog` (il nome non cambiava mai), `workout-tracker.html` (il nome era
+  testo), `GymRecordRepository.bestLifts` (raggruppa per nome).
+- **Da quando**: 20/09, quando il modulo con il nome è diventato il «+» del costruttore; la specifica
+  e il javadoc dicevano che il nome si scriveva nella carta.
+- **Sforzo**: un'ora.
+
+### S-159 — Un carico o un recupero fuori scala fa fallire con un 500 il salvataggio di tutto l'esercizio
+**MEDIO · VERIFICATO (giro 3, 24/09: SetFields vero, CHECK provato su PostgreSQL; sull'app locale il refuso parte senza hx-validate e non parte con) · CORRETTO (i limiti del costruttore scritti una volta in SetFields e usati anche dalla seduta: fuori scala è un campo non letto, mai un 500; e hx-validate sui due campi, così il browser segnala il refuso invece di mandarlo. ANumberOutOfScaleIsNotWrittenTest vista fallire)**
+
+- **Dove**: `SetFields.parse` senza limiti; il campo si salva da solo dall'`<input>`, e il browser
+  guarda `min`/`max` solo quando invia un modulo.
+- **Scenario**: «102,5» diventa «1025»; il vincolo della colonna rifiuta tutto l'esercizio, in
+  silenzio, e nessuna serie di quell'esercizio si salva finché il numero resta.
+- **Sforzo**: mezz'ora.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

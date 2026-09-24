@@ -803,6 +803,25 @@
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
               th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
 
+            <!--/* IL NOME DI UN ESERCIZIO AGGIUNTO QUI. Nasce «Nuovo esercizio», e senza questo
+                 campo restava cosi' per sempre: nello storico, nelle note che il coach legge e nei
+                 massimali, dove tutti gli esercizi aggiunti diventavano un record solo (giro 3,
+                 M-5). Solo per quelli aggiunti: un esercizio della scheda si rinomina sulla scheda.
+                 Vuoto finche' e' il segnaposto, che lo mostra; vuoto lascia il nome com'e'. Si salva
+                 uscendo dal campo, come i numeri qui sotto, e il titolo lo prende alla risposta
+                 dopo. */-->
+            <label class="session-exercise-rename" th:if="${exercise.addedDuringSession()}"
+                   th:with="unnamed=${exercise.exerciseName() == T(app.hybrx.service.TrainingPlanService).NEW_EXERCISE_NAME}">
+                <span th:text="#{session.exercise.nameLabel}">Nome dell'esercizio</span>
+                <input type="text" name="name" autocomplete="off"
+                       th:value="${unnamed} ? '' : ${exercise.exerciseName()}"
+                       th:placeholder="${exercise.exerciseName()}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-autosave-field
+                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
+                       hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                       hx-include="closest form">
+            </label>
+
             <!--/*
               ---------- quante ne devi fare, e quante ne hai fatte ----------
 
@@ -900,7 +919,7 @@
                                th:attr="aria-label=#{plan.field.weight}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                                hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
-                               hx-include="closest form">
+                               hx-include="closest form" hx-validate="true">
                     </span>
 
                     <span class="session-cell"
@@ -919,7 +938,7 @@
                                th:attr="aria-label=#{plan.field.rest}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                                hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
-                               hx-include="closest form">
+                               hx-include="closest form" hx-validate="true">
                     </span>
 
                     <!--/* Un submit e non una casella: una casella che si invia da sola vuole un

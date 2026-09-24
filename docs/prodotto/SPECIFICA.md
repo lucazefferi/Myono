@@ -607,7 +607,10 @@ informativo senza vendor lock-in.
 > buttato via in silenzio dal browser.
 - **[v1.4] (2026-09-20) «Aggiungi un esercizio» durante la seduta è lo stesso comando del
   costruttore**: crea la carta e basta — «Nuovo esercizio» con dentro una serie vuota, aperta e
-  messa in vista — e nome e serie si scrivono lì, dove si correggono comunque. C'è stato un modulo
+  messa in vista — e nome e serie si scrivono lì, dove si correggono comunque. (**[v1.4]
+  (2026-09-24)** Il nome, fino al 24/09, no: la carta non aveva il campo, e l'esercizio restava
+  «Nuovo esercizio» per sempre, anche nei massimali. Ora un esercizio aggiunto ha il campo del nome
+  in cima alla carta; scan, giro 3, M-5.) C'è stato un modulo
   da compilare prima, con nome, serie e un invio: *"la funzionalità aggiungi un esercizio deve
   funzionare come aggiungi un esercizio quando stai creando la scheda, identico"*. Se debba restare
   nella scheda lo chiede il cartello di fine allenamento, che li offre tutti insieme; c'è stata

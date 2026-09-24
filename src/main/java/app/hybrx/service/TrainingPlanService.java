@@ -200,8 +200,8 @@ public class TrainingPlanService {
                       scelta. Buttarle via voleva dire consegnare all'atleta la meta' vuota.
                     */
                     added.addSet(ids.newId(), clean(set.getReps(), null, TextLimits.SET_REPS),
-                            decimalOrNull(set.getWeightKg()),
-                            shortOrNull(set.getRestSeconds()));
+                            app.hybrx.dto.SetFields.weightKg(set.getWeightKg()),
+                            app.hybrx.dto.SetFields.restSeconds(set.getRestSeconds()));
                     addedSets++;
                 }
             }
@@ -548,8 +548,8 @@ public class TrainingPlanService {
         List<UUID> setOrder = new ArrayList<>();
         for (PlanSaveForm.SetRow rowValue : rows) {
             String reps = clean(rowValue.getReps(), null, TextLimits.SET_REPS);
-            BigDecimal weight = decimalOrNull(rowValue.getWeightKg());
-            Short seconds = shortOrNull(rowValue.getRestSeconds());
+            BigDecimal weight = app.hybrx.dto.SetFields.weightKg(rowValue.getWeightKg());
+            Short seconds = app.hybrx.dto.SetFields.restSeconds(rowValue.getRestSeconds());
             app.hybrx.model.TrainingPlanSet target;
             if (rowValue.getId() == null) {
                 target = exercise.addSet(ids.newId(), reps, weight,
@@ -588,53 +588,14 @@ public class TrainingPlanService {
                         continue;
                     }
                     String reps = clean(setRow.getReps(), null, TextLimits.SET_REPS);
-                    BigDecimal weight = decimalOrNull(setRow.getWeightKg());
-                    Short seconds = shortOrNull(setRow.getRestSeconds());
+                    BigDecimal weight = app.hybrx.dto.SetFields.weightKg(setRow.getWeightKg());
+                    Short seconds = app.hybrx.dto.SetFields.restSeconds(setRow.getRestSeconds());
                     item.set(setRow.getId()).ifPresent(value ->
                             value.update(reps, weight, rest.fillIfMissing(reps, seconds)));
                 }
             });
         }
     }
-
-    /**
-     * A number the athlete typed, or null.
-     *
-     * <p>Null for blank <i>and</i> for unreadable, and the second half is the one that matters.
-     * These arrive as strings precisely so that a half-typed "12," cannot fail the whole save with
-     * a 400 and lose the other twenty-five fields with it. An unreadable value clears that one box,
-     * which is visible on the page that comes back, and everything else is written.
-     */
-    private static BigDecimal decimalOrNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            BigDecimal parsed = app.hybrx.dto.Decimals.parse(value);
-            // The column is NUMERIC(5,1) and the form says 0 to 1000; out of range is a typo.
-            return parsed.signum() < 0 || parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
-
-    private static Short shortOrNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            int parsed = Integer.parseInt(value.strip());
-            return parsed < 0 || parsed > MAX_REST_SECONDS ? null : (short) parsed;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
-
-    /** Matches the form's own max, and the column. */
-    private static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
-
-    /** An hour. Longer than any rest anybody takes between sets, and it fits a smallint. */
-    private static final int MAX_REST_SECONDS = 3600;
 
     /**
      * Creates a new schedule from a photographed one.
@@ -735,7 +696,7 @@ public class TrainingPlanService {
      * every workout logged from this schedule, and read back to the coach as part of the athlete's
      * history. A capital that exists only in a stylesheet is absent from both.
      */
-    private static String exerciseName(String value) {
+    static String exerciseName(String value) {
         // Gli spazi bianchi si incollano in uno solo, a capo compresi: il nome si scrive in un
         // <textarea> perche' deve andare a capo sullo schermo, ma resta una riga sola - e un nome
         // incollato da fuori puo' portarsi dietro degli a capo qualunque campo lo raccolga.

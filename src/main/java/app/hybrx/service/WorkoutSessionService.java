@@ -375,8 +375,13 @@ public class WorkoutSessionService {
      */
     @Transactional
     public void saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
-            Map<UUID, SetFields> values, UUID toggle) {
+            Map<UUID, SetFields> values, UUID toggle, String name) {
         withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            // Il nome c'e' solo nel modulo di un esercizio aggiunto in palestra; dove il modulo non
+            // lo manda arriva nullo, e nullo o vuoto lascia quello che c'era.
+            if (name != null && !name.isBlank()) {
+                exercise.rename(TrainingPlanService.exerciseName(name));
+            }
             if (values != null) {
                 values.forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
                         set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));

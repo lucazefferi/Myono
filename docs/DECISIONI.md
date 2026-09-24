@@ -74,6 +74,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
 - 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
 - 2026-09-24 (18) — Giro 3 dello scan, lotto 13: la seduta dentro l'allenamento dell'orologio, e i numeri che il coach legge
+- 2026-09-24 (19) — Giro 3 dello scan, lotto 14: in palestra, il nome di un esercizio aggiunto e un carico scritto male
 - 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -18529,3 +18530,27 @@ senza sosta.
 (S-156) resta aperto. Le due strade - una lapide per provider e id, o l'osservazione nascosta
 invece che cancellata - cambiano cosa vuol dire cancellare un allenamento importato e per quanto se
 ne tiene traccia: è una decisione sui dati dell'atleta, non una correzione.
+
+## 2026-09-24 (19) — Giro 3 dello scan, lotto 14: in palestra, il nome di un esercizio aggiunto e un carico scritto male
+
+- **Un esercizio aggiunto in palestra ha il campo del nome (S-158).** Dal 20/09 il «+» della seduta
+  crea «Nuovo esercizio» come il costruttore, e la specifica diceva che il nome si scrive nella
+  carta: la carta non aveva il campo. L'esercizio restava «Nuovo esercizio» nello storico, nelle
+  note che il coach legge e nei massimali, dove tutti gli esercizi aggiunti facevano un record solo.
+  Ora il campo sta in cima alla carta, solo per un esercizio aggiunto - uno della scheda si rinomina
+  sulla scheda - vuoto finché è il segnaposto, e si salva uscendo dal campo come i numeri; il nome
+  si pulisce come quello della scheda (`TrainingPlanService.exerciseName`). E i massimali non
+  contano il segnaposto, per chi non lo rinomina mai. Guardato sull'app locale a 390 px, nei due
+  temi.
+- **Un carico fuori scala non fa più fallire l'esercizio (S-159).** Il campo del peso si salva da
+  solo partendo dall'`<input>`, e il browser guarda `min` e `max` solo quando invia un modulo: «1025»
+  al posto di «102,5» arrivava al vincolo della colonna, e tutto l'esercizio rispondeva 500 senza
+  che l'atleta lo vedesse. I limiti c'erano già nel costruttore delle schede; ora sono scritti una
+  volta in `SetFields` e valgono per tutti e due. E `hx-validate` sui due campi: il refuso lo segnala
+  il browser e non parte - provato sull'app, e provato che senza l'attributo parte.
+
+*Non fatto, e perché*: il titolo della carta prende il nome nuovo alla risposta dopo (una spunta, o
+ricaricando), non subito: ridisegnare la carta all'uscita dal campo sposterebbe il fuoco dal campo
+che l'atleta sta toccando. E fuori scala il server lascia il campo vuoto, come per un valore
+illeggibile, invece di tenere quello di prima: con `hx-validate` ci arriva solo una richiesta che il
+browser non ha mandato.

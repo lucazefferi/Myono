@@ -80,7 +80,7 @@ class ARecordIsOnTheAthletesDayIT extends DatabaseIntegrationTestBase {
                 VALUES (?, ?, 1, '3', 140::numeric, true)
                 """, UUID.randomUUID(), exercise);
 
-        assertThat(lifts.bestLifts(athlete, ROME))
+        assertThat(lifts.bestLifts(athlete, ROME, "Nuovo esercizio"))
                 .singleElement()
                 .satisfies(record -> assertThat(record.when()).isEqualTo(THE_23RD));
     }

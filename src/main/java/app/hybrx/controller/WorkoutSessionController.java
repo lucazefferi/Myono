@@ -165,12 +165,13 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/save")
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
+            @RequestParam(name = "name", required = false) String name,
             @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
-        sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle);
+        sessions.saveExercise(userId, sessionId, exerciseId, SetFields.parse(fields), toggle, name);
         // Qui c'era l'aggiunta di una serie, arrivata con lo stesso invio: "togli la possibilita'
         // di aggiungere una serie mentre la scheda e' in esecuzione". La seduta esegue quello che
         // la scheda dice, e una serie in piu' e' una modifica alla scheda - che si fa sulla scheda.
