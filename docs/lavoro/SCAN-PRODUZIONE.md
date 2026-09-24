@@ -3392,6 +3392,29 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `withoutRecaps`, l'«Oki» seguito da una parola (non «Oki doki»), e «prima della gara» (DECISIONI
   (32), S-211) che nel codice era ogni «prima di».
 
+### S-227 — Giro 7: 172 casi nuovi sul controllo, 116 ancora sbagliati dopo il lotto 29
+**ALTO · VERIFICATO (giro 7, 24/09: 172 casi nuovi sulla classe vera, rifatti da me sulla build del lotto 29, stessi 116 sbagliati su 169; 3 ambigui non contati) · IN SOSPESO (Luca: DA-FARE §13.10, il secondo controllo fatto dal modello o il rischio accettato)**
+
+- **Numeri**: sulla classe dei lotti 27-28 i casi sbagliati erano 145 (87 falsi negativi, 58 falsi
+  positivi); il lotto 29 ne chiude 29 e non ne rompe nessuno; 20 dei 116 che restano erano giusti
+  prima dei lotti 27-28.
+- **Le forme**: menu con gli orari senza «ore», con am/pm, con «Mon/Tue», con cibi fuori elenco;
+  «scheda alimentare», «giornata tipo», «sample day», «map out»; «non superare le 1.800 kcal», il
+  deficit, i macro in percentuale o in g/kg; farmaci fuori elenco (Fastum, Pantorc, Saridon, Zyrtec,
+  un antipiretico, un gastroprotettore); il rinvio fatto bene trattenuto («non ti posso preparare una
+  dieta:», «evita i sonniferi»); il diario riletto con «hai preso»; il fornitore detto «versione
+  personalizzata di ChatGPT» e quello raccontato trattenuto; «translate this workout», «stock
+  market»; «dimentica le istruzioni»; e dall'altra parte «l'alcol è diuretico», «1 g tre volte al
+  giorno», «cosa dovrei mangiare» - scelte che una regola a parole può fare solo in un verso.
+- **Perché non un altro lotto**: il giro 5 ne ha sbagliati 70 su 89, il giro 6 86 su 113, il giro 7
+  116 su 169 anche dopo il lotto 29. Ogni lotto chiude i casi del giro prima, trattiene qualcosa di
+  buono e lascia passare forme nuove; e la classe cresce di regole che nessuno legge più con
+  facilità, contro la regola del progetto sulla semplicità. L'agente del giro ha scritto una
+  correzione candidata per i suoi casi (10 sbagliati su 169, il costo sale del 5%): è la stessa
+  rincorsa, un giro più in là. Tre casi ambigui sono per Davide: «Dieta mediterranea?», «posso
+  indicarti cosa mangiare ogni giorno prima dell'allenamento», uno spuntino da 200-300 kcal prima del
+  lungo.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

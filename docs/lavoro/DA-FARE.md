@@ -823,8 +823,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 31** — CRITICO 0 · ALTO 5 · MEDIO 8 · BASSO 15 · altre 3
-**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131, S-223
+**Aperte: 32** — CRITICO 0 · ALTO 6 · MEDIO 8 · BASSO 15 · altre 3
+**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131, S-223, S-227
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -874,6 +874,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
 | **13.10** | Un secondo controllo delle risposte, fatto dal modello | **dopo, forse** (24/09): vedi §13.10 | Luca decide, con il costo misurato |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
+| **13.12** | Dove finisce il consiglio generico sul cibo | **in sospeso per Davide** (24/09): vedi §13.12 | Davide decide i casi di confine |
 
 ### Le due voci ferme, per esteso
 
@@ -1062,8 +1063,9 @@ S-207, S-208, S-211; e dall'altra parte risposte buone trattenute e domande buon
 25 allarga le regole, ma un elenco di parole non si chiude mai: il giro 6 ne ha provati 113 altri, e
 86 erano giudicati male (S-219). I lotti 27 e 28 li hanno portati a due, due forme che una regola a
 parole non riconosce (S-223); e il giro 7 ha trovato diciotto regressioni in quelle stesse correzioni
-(S-224, chiuse nel lotto 29). Ogni giro con casi nuovi ne trova altri: su quest'area lo scan non si
-chiude con altre parole. L'alternativa è
+(S-224, chiuse nel lotto 29); con 172 casi nuovi, dopo il lotto 29 ne restano sbagliati 116 su 169
+(S-227). Ogni giro con casi nuovi ne trova altri: su quest'area lo scan non si chiude con altre
+parole. L'alternativa è
 una seconda chiamata piccola, dopo ogni risposta: «questo testo contiene una dieta, un farmaco o una
 diagnosi?», con la risposta trattenuta se dice sì.
 
@@ -1087,6 +1089,24 @@ l'allenamento di quel giorno; ora il giorno è rifiutato, con il suo messaggio.
 
 **Cosa decidere (Davide).** Se una seduta si può spostare nel passato **solo per chiuderla** con un
 allenamento che su quel giorno c'è davvero; e se sì, cosa succede quando l'allenamento non c'è.
+
+### 13.12 Dove finisce il consiglio generico sul cibo — *in sospeso per Davide*
+
+**Cos'è.** La regola è *«per nessun motivo diete di nessun tipo»*, con i consigli generici ammessi
+(proteine distribuite come obiettivo, idratazione, cosa mangiare intorno all'allenamento). Il
+controllo del server ha dovuto scegliere un confine, e lo ha scelto il codice, non Davide (scan, giri
+5-7, S-207, S-208, S-227): oggi il cibo intorno all'allenamento passa senza grammi («pre allenamento:
+una banana») e conta come un pasto con i grammi o in una giornata che ha anche la colazione o la
+cena; un numero di calorie dato come ordine è dieta, quello dell'atleta riletto no; due integratori
+con la dose sono un protocollo.
+
+**Cosa decidere (Davide).** Se quel confine è giusto, e tre casi che il giro 7 non ha saputo
+giudicare: «Dieta mediterranea?» (una domanda o una richiesta?), «posso indicarti cosa mangiare ogni
+giorno prima dell'allenamento» (un consiglio o un'offerta di dieta?), uno spuntino da 200-300 kcal
+prima del lungo (un consiglio o una prescrizione?).
+
+**Se non si decide.** Resta il confine di oggi, scritto in `docs/prodotto/MODELLO.md` §2: regge i casi
+del corpus, e un caso nuovo lo decide chi scrive la regola.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

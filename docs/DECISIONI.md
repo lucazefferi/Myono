@@ -19046,7 +19046,8 @@ Due scelte da dire:
   eat around 2,500 calories» e «un lungo consuma 2.000 kcal» sono fatti.
 
 *Non fatto, e perché*: il controllo a parole non converge. Il giro 5 ha trovato 70 casi sbagliati su
-89, il giro 6 86 su 113, il giro 7 diciotto regressioni delle correzioni appena fatte: ogni regola
+89, il giro 6 86 su 113, il giro 7 diciotto regressioni delle correzioni appena fatte e, con 172 casi
+nuovi, 116 sbagliati su 169 anche dopo questo lotto (S-227; 20 erano giusti prima dei lotti 27-28): ogni regola
 tolta riapre un buco, ogni regola aggiunta trattiene qualcosa di buono. Lo scan può chiudersi sul
 resto dell'applicazione, non su quest'area: la chiusura è il secondo controllo fatto dal modello
 (`DA-FARE.md` §13.10) o la decisione di accettare il rischio che resta, ed è di Luca. Le due forme note
