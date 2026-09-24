@@ -34,10 +34,6 @@ public enum AthletePlan {
         return name();
     }
 
-    public String messageSuffix() {
-        return name().toLowerCase(Locale.ROOT);
-    }
-
     public boolean isPaying() {
         return this == PAID;
     }

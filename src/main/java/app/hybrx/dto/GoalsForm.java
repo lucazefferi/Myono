@@ -273,10 +273,6 @@ public class GoalsForm {
             return goal == null ? null : goal.iconName();
         }
 
-        public boolean isNeedsTargetWeight() {
-            return goal != null && goal.needsTargetWeight();
-        }
-
         public AthleteGoal getGoal() {
             return goal;
         }

@@ -37,11 +37,6 @@ public enum AccountStatus {
         return name();
     }
 
-    /** The message-key suffix for this state, lowercase by convention with the bundles. */
-    public String messageSuffix() {
-        return name().toLowerCase(Locale.ROOT);
-    }
-
     public boolean canSignIn() {
         return this == ACTIVE;
     }

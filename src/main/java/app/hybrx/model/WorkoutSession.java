@@ -226,10 +226,6 @@ public class WorkoutSession {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public UUID getPlanId() {
         return planId;
     }

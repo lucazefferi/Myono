@@ -54,10 +54,6 @@ public enum RaceGoal {
         this.family = family;
     }
 
-    public Family family() {
-        return family;
-    }
-
     public boolean isEndurance() {
         return family == Family.ENDURANCE;
     }

@@ -96,11 +96,6 @@ final class AthleteMoment {
         return STAMP.format(when.atZone(zone)) + " " + marker(when, zone, today);
     }
 
-    /** The same, for something that only has a day: a weigh-in, a note, a planned session. */
-    static String stamp(LocalDate when, LocalDate today) {
-        return when + " " + marker(when, today);
-    }
-
     /** How long ago, in the words the prompt tells the model to trust. */
     static String marker(Instant when, ZoneId zone, LocalDate today) {
         return marker(when.atZone(zone).toLocalDate(), today);

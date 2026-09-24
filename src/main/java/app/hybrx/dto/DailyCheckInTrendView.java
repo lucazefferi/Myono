@@ -24,8 +24,6 @@ public record DailyCheckInTrendView(
         LocalDate middleDate,
         List<Series> series) {
 
-    private static final DateTimeFormatter SHORT_DATE =
-            DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
     private static final DateTimeFormatter FULL_DATE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT);
 
@@ -165,10 +163,6 @@ public record DailyCheckInTrendView(
         public Point {
             sorenessAreas = sorenessAreas == null ? Set.of() : Set.copyOf(sorenessAreas);
             feedback = feedback == null || feedback.isBlank() ? null : feedback.strip();
-        }
-
-        public String label() {
-            return SHORT_DATE.format(day);
         }
 
         public String accessibleLabel() {

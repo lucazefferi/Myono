@@ -186,10 +186,6 @@ public enum DashboardBox {
         return id;
     }
 
-    public String messageSuffix() {
-        return id;
-    }
-
     /**
      * How long this box waits before asking for its advice, as an HTMX trigger delay.
      *

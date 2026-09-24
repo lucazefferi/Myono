@@ -341,8 +341,4 @@ public class Activity {
     public String getFitFilePath() {
         return fitFilePath;
     }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

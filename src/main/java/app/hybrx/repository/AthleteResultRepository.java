@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,11 +16,6 @@ import app.hybrx.model.AthleteResult;
  * I risultati di un atleta. Come ogni repository qui, l'appartenenza sta dentro alla query.
  */
 public interface AthleteResultRepository extends JpaRepository<AthleteResult, UUID> {
-
-    /** Lo storico, dal più recente. Con una finestra: non si legge mai tutto. */
-    List<AthleteResult> findByUserIdOrderByHappenedOnDesc(UUID userId, Pageable page);
-
-    Optional<AthleteResult> findByIdAndUserId(UUID id, UUID userId);
 
     /** Il risultato di una data segnata, se è già stato registrato. */
     Optional<AthleteResult> findByEventIdAndUserId(UUID eventId, UUID userId);

@@ -62,8 +62,4 @@ public enum Lifestyle {
         String trimmed = id.trim().toLowerCase(Locale.ROOT);
         return Arrays.stream(values()).filter(level -> level.id.equals(trimmed)).findFirst();
     }
-
-    public static Lifestyle fromIdOrDefault(String id) {
-        return fromId(id).orElse(DEFAULT);
-    }
 }

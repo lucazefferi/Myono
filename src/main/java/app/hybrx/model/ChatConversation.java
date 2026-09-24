@@ -102,10 +102,6 @@ public class ChatConversation {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public String getTitle() {
         return title;
     }

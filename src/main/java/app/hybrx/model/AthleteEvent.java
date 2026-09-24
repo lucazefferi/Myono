@@ -122,14 +122,6 @@ public class AthleteEvent {
                 : start.plusMinutes(expectedMinutes);
     }
 
-    public java.time.LocalTime getStartsAt() {
-        return startsAt;
-    }
-
-    public Short getExpectedMinutes() {
-        return expectedMinutes;
-    }
-
     /**
      * La corregge: il giorno, il tipo, il nome, la nota, la disciplina.
      *
@@ -153,10 +145,6 @@ public class AthleteEvent {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public LocalDate getEventOn() {
         return eventOn;
     }
@@ -175,9 +163,5 @@ public class AthleteEvent {
 
     public SportType getSport() {
         return sport;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 }

@@ -54,14 +54,6 @@ public class HiddenRecord {
         this.createdAt = Instant.now();
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
     public RecordArea getArea() {
         return area;
     }

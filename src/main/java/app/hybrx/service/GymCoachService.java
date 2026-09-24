@@ -67,11 +67,6 @@ public class GymCoachService {
         return ask(userId, "gym-feedback", context);
     }
 
-    /** Analyses the whole session at "Termina Allenamento": every exercise, once. */
-    public GymCoachReply sessionSummary(UUID userId, WorkoutSession session) {
-        return sessionSummary(userId, sessionContext(session));
-    }
-
     /** Executes a previously snapshotted session request, with no JPA entity kept alive. */
     public GymCoachReply sessionSummary(UUID userId, String context) {
         return ask(userId, "gym-summary", context);

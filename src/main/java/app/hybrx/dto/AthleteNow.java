@@ -48,11 +48,6 @@ public record AthleteNow(ZoneId zone, LocalDate today, LocalTime time) {
         return ZonedDateTime.of(today, time, zone);
     }
 
-    /** Lo stesso istante come punto assoluto, per confrontarlo con i timestamp degli allenamenti. */
-    public Instant instant() {
-        return moment().toInstant();
-    }
-
     /**
      * Un momento preciso, letto dal fuso indicato.
      *

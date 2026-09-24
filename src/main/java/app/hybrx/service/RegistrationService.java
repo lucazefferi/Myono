@@ -42,8 +42,6 @@ public class RegistrationService {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
-    /** The youngest an athlete may be, and why — one definition, in {@link AccountAge}. */
-    static final int MINIMUM_AGE = AccountAge.MINIMUM;
 
     private final UserService users;
     private final PasswordEncoder passwordEncoder;

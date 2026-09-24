@@ -2321,7 +2321,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-139 — La potatura del codice morto dei giri 1 e 2
-**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO**
+**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; l'analisi sul bytecode rifatta sul codice di oggi, ogni nome guardato nei template, nel JS e nello SpEL, nessuno serializzato da Jackson, suite intera verde da pulito. Tenuti i cinque getter dei moduli: il binding di Spring li legge per riflessione quando rifiuta un campo. Restano: i metodi tenuti in vita dalle prove, i componenti di record, gli endpoint, le chiavi, il CSS, il JS, le icone, i file e le decisioni)**
 
 - **Cosa**: le due sezioni «Codice morto» qui sotto, in un lotto suo, separato dalle correzioni di
   sicurezza: prima si spostano le prove che tengono in vita il codice morto (e le garanzie vere

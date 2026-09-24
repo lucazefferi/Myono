@@ -13,9 +13,6 @@ import app.hybrx.model.ChatMessage;
 /** Messages within a conversation, plus the counters that keep AI spending in check. */
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> {
 
-    /** Full thread, oldest first, for rendering the page. */
-    List<ChatMessage> findByConversationIdAndUserIdOrderByCreatedAt(UUID conversationId, UUID userId);
-
     /**
      * The tail of a conversation, newest first.
      *

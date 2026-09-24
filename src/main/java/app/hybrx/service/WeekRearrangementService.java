@@ -145,16 +145,6 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Le righe come le vede il pianificatore, con il tipo ricavato dove nessuno l'ha scritto.
-     *
-     * <p>Il lungo si riconosce solo guardando le altre corse della stessa settimana, quindi il tipo
-     * si ricava qui, dove la settimana c'è intera, e non riga per riga.
-     */
-    static List<WeekRearranger.Session> asSessions(List<PlannedSession> rows) {
-        return asSessions(rows, Map.of());
-    }
-
-    /**
      * Le stesse righe, sapendo quali schede caricano le gambe.
      *
      * @param heavyLegs per id di scheda, da {@link HeavyLegs#ofPlans}; una scheda assente è «non si sa»

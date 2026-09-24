@@ -8,7 +8,6 @@ import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.service.ActivityService.WriteDisposition;
-import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
 import java.time.Duration;
 import java.util.HashSet;

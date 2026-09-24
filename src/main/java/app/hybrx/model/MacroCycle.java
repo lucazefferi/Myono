@@ -170,16 +170,8 @@ public class MacroCycle {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public RaceGoal getGoal() {
         return goal;
-    }
-
-    public UUID getEventId() {
-        return eventId;
     }
 
     public LocalDate getRaceOn() {
@@ -212,13 +204,5 @@ public class MacroCycle {
 
     public String getUnavailableDays() {
         return unavailableDays;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
     }
 }

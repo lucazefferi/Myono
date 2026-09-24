@@ -84,26 +84,4 @@ public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCh
             @Param("motivationLevel") int motivationLevel,
             @Param("areasMask") int areasMask,
             @Param("feedback") String feedback);
-
-    /** Backward-compatible boundary for callers that do not carry optional feedback. */
-    default int upsert(
-            UUID userId,
-            LocalDate day,
-            int sleepQuality,
-            int fatigueLevel,
-            int sorenessLevel,
-            int stressLevel,
-            int motivationLevel,
-            int areasMask) {
-        return upsert(
-                userId,
-                day,
-                sleepQuality,
-                fatigueLevel,
-                sorenessLevel,
-                stressLevel,
-                motivationLevel,
-                areasMask,
-                null);
-    }
 }

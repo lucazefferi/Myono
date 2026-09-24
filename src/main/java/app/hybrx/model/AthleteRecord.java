@@ -106,17 +106,8 @@ public class AthleteRecord {
         this.updatedAt = Instant.now();
     }
 
-    /** Il numero come si legge: {@code 1:42:07}, {@code 110 kg}, {@code 1500 m}. */
-    public String valueAsWritten() {
-        return measure.format(value);
-    }
-
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public RecordArea getArea() {

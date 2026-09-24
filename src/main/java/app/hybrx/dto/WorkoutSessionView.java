@@ -85,9 +85,4 @@ public record WorkoutSessionView(UUID id, UUID planId, String planName,
     public long totalSets() {
         return exercises.stream().mapToLong(e -> e.sets().size()).sum();
     }
-
-    /** How many exercises had at least one set logged differently from the plan. */
-    public long deviatedExerciseCount() {
-        return exercises.stream().filter(WorkoutExerciseLogView::hasDeviation).count();
-    }
 }

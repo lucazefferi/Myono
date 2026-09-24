@@ -320,9 +320,6 @@ public class MemoryService {
         /** The embedding call or the insert threw. Retried the next time the caller runs. */
         WRITE_FAILED;
 
-        public boolean stored() {
-            return this == STORED;
-        }
     }
 
     /**

@@ -78,14 +78,6 @@ public class ActivityService {
         return createWithResult(userId, source, null, null, null).activityId();
     }
 
-    /** Stores a normalized provider workout together with optional, bounded source metadata. */
-    @Transactional
-    public UUID create(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
-        return createWithResult(userId, source, title, originalAppId, providerModifiedAt)
-                .activityId();
-    }
-
     /**
      * Stores a provider workout and reports whether it changed the canonical history.
      *

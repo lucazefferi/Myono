@@ -74,11 +74,6 @@ public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, bool
      */
     public record Gap(SportType sport, BigDecimal kmLeft, Integer sessionsLeft) {
 
-        /** The message-key suffix, so the template names no sport of its own. */
-        public String messageSuffix() {
-            return sport.name().toLowerCase(java.util.Locale.ROOT);
-        }
-
         public boolean isDistance() {
             return kmLeft != null;
         }

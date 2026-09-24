@@ -228,10 +228,6 @@ public class TrainingPlan {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public String getName() {
         return name;
     }

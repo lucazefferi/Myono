@@ -582,15 +582,6 @@ public class UserService {
     }
 
     /**
-     * Reads the athlete's colour theme. Called on every rendered page, so it is deliberately a
-     * single indexed read by primary key and nothing more.
-     */
-    @Transactional(readOnly = true)
-    public Theme getPreferredTheme(UUID userId) {
-        return require(userId).getPreferredTheme();
-    }
-
-    /**
      * Changes the password after verifying the current one (spec §7.2).
      *
      * <p>Requiring the current password means a hijacked session cannot be turned into permanent

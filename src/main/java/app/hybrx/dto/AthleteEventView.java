@@ -2,7 +2,6 @@ package app.hybrx.dto;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
@@ -59,11 +58,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return sport == null ? null : sport.name().toLowerCase(Locale.ROOT);
     }
 
-    /** Il suffisso della chiave del tipo, così nessun template scrive "gara" di suo. */
-    public String kindSuffix() {
-        return kind.messageSuffix();
-    }
-
     /**
      * "20 SET 2026". Per esteso l'anno, perché una gara può essere fra otto mesi.
      *
@@ -80,14 +74,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return DAY.withLocale(locale).format(eventOn).replace(".", "").toUpperCase(locale);
     }
 
-    /**
-     * Il giorno della settimana nella lingua dell'atleta, dai dati di Java e non da sette chiavi per
-     * lingua: i nomi dei giorni non sono una traduzione che questa applicazione debba mantenere.
-     */
-    public String dayName(Locale locale) {
-        return eventOn.getDayOfWeek().getDisplayName(TextStyle.FULL, locale);
-    }
-
     public boolean isPast() {
         return daysAway < 0;
     }
@@ -99,10 +85,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     /** Quanti giorni, sempre positivi: il verso lo dice la chiave scelta, non il numero. */
     public long days() {
         return Math.abs(daysAway);
-    }
-
-    public boolean hasNote() {
-        return note != null && !note.isBlank();
     }
 
     /**

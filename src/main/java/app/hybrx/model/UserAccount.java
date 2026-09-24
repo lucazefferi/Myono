@@ -604,10 +604,6 @@ public class UserAccount {
         return AthletePlan.fromIdOrFree(plan);
     }
 
-    public void setPlan(AthletePlan plan) {
-        this.plan = plan.id();
-    }
-
     public void setAccountStatus(AccountStatus status) {
         this.accountStatus = status.id();
     }
@@ -623,7 +619,4 @@ public class UserAccount {
         return getAccountStatus().canSignIn();
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

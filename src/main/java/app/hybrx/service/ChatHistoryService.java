@@ -102,17 +102,6 @@ public class ChatHistoryService {
     }
 
     /**
-     * One conversation, split into days for display.
-     *
-     * <p>Grouping here rather than in the template: choosing where a day ends needs a time zone and
-     * a comparison with today, and that is derivation, not placement.
-     */
-    @Transactional(readOnly = true)
-    public List<ChatDay> daysOf(UUID conversationId, UUID userId) {
-        return daysOf(conversationId, userId, DISPLAY_LIMIT);
-    }
-
-    /**
      * The same, showing the most recent {@code limit} messages.
      *
      * <p>Grouped over the whole set rather than per page, which is the reason "show earlier"
@@ -131,27 +120,6 @@ public class ChatHistoryService {
             return false;
         }
         return messages.countByConversationIdAndUserId(conversationId, userId) > shown;
-    }
-
-    /**
-     * Messages the thread should display, oldest first, capped at the most recent
-     * {@value #DISPLAY_LIMIT}. Returns empty for a conversation that is not the caller's.
-     *
-     * <p>The cap matters because the dashboard resumes the athlete's most recent conversation, so
-     * one athlete has one thread that grows for ever. Unbounded, the home page would eventually
-     * load and render thousands of rows into a scrolling box 420 pixels tall, on every visit.
-     *
-     * <p>Capped by count rather than by age deliberately: a month is twenty messages for one
-     * athlete and five hundred for another, so it bounds nothing reliably. Fifty is more than
-     * anyone scrolls back through in that box, and nothing is lost — the full history stays in the
-     * database and in the GDPR export.
-     *
-     * <p>Note this is a display limit only. What the model receives is capped separately and much
-     * more tightly, at ten exchanges, which is what keeps the cost per question flat.
-     */
-    @Transactional(readOnly = true)
-    public List<ChatMessageView> messagesOf(UUID conversationId, UUID userId) {
-        return messagesOf(conversationId, userId, DISPLAY_LIMIT);
     }
 
     /**

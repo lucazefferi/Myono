@@ -119,10 +119,6 @@ public class DailyCheckIn {
         return cleaned.isEmpty() ? null : cleaned;
     }
 
-    public UUID getUserId() {
-        return key.userId();
-    }
-
     public LocalDate getCheckInDate() {
         return key.checkInDate();
     }
@@ -178,10 +174,6 @@ public class DailyCheckIn {
         Key(UUID userId, LocalDate checkInDate) {
             this.userId = userId;
             this.checkInDate = checkInDate;
-        }
-
-        UUID userId() {
-            return userId;
         }
 
         LocalDate checkInDate() {

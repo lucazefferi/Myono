@@ -18,8 +18,4 @@ public record ActivityFilter(String sportType, LocalDate from, LocalDate to) {
     public static ActivityFilter none() {
         return new ActivityFilter(null, null, null);
     }
-
-    public boolean isEmpty() {
-        return sportType == null && from == null && to == null;
-    }
 }

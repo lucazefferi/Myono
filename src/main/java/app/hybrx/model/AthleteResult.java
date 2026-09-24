@@ -92,10 +92,6 @@ public class AthleteResult {
         return id;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
     public UUID getEventId() {
         return eventId;
     }

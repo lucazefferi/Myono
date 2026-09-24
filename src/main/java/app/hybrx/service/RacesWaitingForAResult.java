@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.ResultPrompt;
-import app.hybrx.model.AthleteEvent;
 import app.hybrx.repository.AthleteResultRepository;
 
 /**

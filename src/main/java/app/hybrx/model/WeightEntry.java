@@ -55,20 +55,12 @@ public class WeightEntry {
         this.weightKg = weightKg;
     }
 
-    public UUID getUserId() {
-        return key.userId();
-    }
-
     public LocalDate getWeighedOn() {
         return key.weighedOn();
     }
 
     public BigDecimal getWeightKg() {
         return weightKg;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 
     public Instant getUpdatedAt() {
@@ -103,10 +95,6 @@ public class WeightEntry {
         Key(UUID userId, LocalDate weighedOn) {
             this.userId = userId;
             this.weighedOn = weighedOn;
-        }
-
-        UUID userId() {
-            return userId;
         }
 
         LocalDate weighedOn() {

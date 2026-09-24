@@ -3,12 +3,10 @@ package app.hybrx.service;
 import app.hybrx.dto.TextLimits;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +27,6 @@ import app.hybrx.repository.AthleteResultRepository;
 @Service
 public class AthleteResultService {
 
-    /** Quanti ne legge {@link #history}, al massimo. Niente si legge mai tutto. */
-    public static final int A_PAGE = 50;
 
     private final AthleteResultRepository results;
     private final AthleteEventRepository events;
@@ -79,16 +75,6 @@ public class AthleteResultService {
     }
 
     /**
-     * I risultati dal più recente, fino a {@link #A_PAGE}: la prima pagina e basta, senza un
-     * parametro per le altre. Oggi nessun chiamante (codice morto, scan di produzione).
-     */
-    @Transactional(readOnly = true)
-    public List<ResultView> history(UUID userId) {
-        return results.findByUserIdOrderByHappenedOnDesc(userId, PageRequest.of(0, A_PAGE))
-                .stream().map(ResultView::of).toList();
-    }
-
-    /**
      * I risultati già registrati, per id della data segnata, per le gare che una pagina disegna.
      *
      * <p>Una mappa e una query sola: il template chiede «questa gara ha già un risultato?» una
@@ -102,12 +88,6 @@ public class AthleteResultService {
         return results.findByUserIdAndEventIdIn(userId, eventIds).stream()
                 .collect(java.util.stream.Collectors.toMap(
                         AthleteResult::getEventId, ResultView::of));
-    }
-
-    /** Quello già registrato per una data segnata, per riaprire il modulo com'era. */
-    @Transactional(readOnly = true)
-    public Optional<ResultView> forEvent(UUID userId, UUID eventId) {
-        return results.findByEventIdAndUserId(eventId, userId).map(ResultView::of);
     }
 
     private static String trimmed(String note) {

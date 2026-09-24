@@ -21,17 +21,4 @@ public record PersonalRecord(String distance, int seconds, LocalDate when, boole
     public String timeAsWritten() {
         return Durations.asWritten(seconds);
     }
-
-    /**
-     * «4 MAG 2026», nella lingua dell'atleta.
-     *
-     * <p>Qui e non con {@code #temporals} nel template, che è la regola tenuta da
-     * {@code TemplateTimeZoneTest}: quel formattatore stampa nel fuso del <b>server</b>, e una
-     * data formattata dove non si vede il fuso è il genere di cosa che si scopre quando un atleta
-     * in un altro paese legge il giorno sbagliato. Stesso formato e stesso metodo di
-     * {@code AthleteEventView.dayLabel}.
-     */
-    public String dayLabel(java.util.Locale locale) {
-        return Days.label(when, locale);
-    }
 }

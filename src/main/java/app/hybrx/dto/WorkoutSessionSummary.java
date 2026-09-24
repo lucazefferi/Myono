@@ -21,9 +21,4 @@ public record WorkoutSessionSummary(UUID id, String planName, Instant startedAt,
     public boolean isFinished() {
         return finishedAt != null;
     }
-
-    /** True when the workout has nothing logged against it at all. */
-    public boolean isEmpty() {
-        return totalSets == 0;
-    }
 }

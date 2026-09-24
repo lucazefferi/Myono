@@ -51,10 +51,6 @@ public class HealthConsentRepository {
             return granted.contains(STEPS) && granted.contains(WORKOUTS) && granted.contains(SLEEP);
         }
 
-        public boolean has(String scope) {
-            return granted.contains(scope);
-        }
-
         /** The most recent of them, because the line speaks for the whole reading. Null: never. */
         public Instant lastRead() {
             return lastReads.values().stream().max(Instant::compareTo).orElse(null);

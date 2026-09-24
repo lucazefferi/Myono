@@ -92,6 +92,4 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
     int forgetFailed(@Param("userId") UUID userId, @Param("fileSha256") String fileSha256);
 
     List<ImportJob> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
-
-    Optional<ImportJob> findByIdAndUserId(UUID id, UUID userId);
 }

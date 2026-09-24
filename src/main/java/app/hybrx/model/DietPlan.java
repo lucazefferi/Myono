@@ -73,14 +73,6 @@ public class DietPlan {
         this.fatG = fatG;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
     public String getPlanJson() {
         return planJson;
     }
@@ -91,22 +83,6 @@ public class DietPlan {
             throw new IllegalArgumentException("planJson is required");
         }
         this.planJson = planJson;
-    }
-
-    public Integer getKcal() {
-        return kcal;
-    }
-
-    public Short getProteinG() {
-        return proteinG;
-    }
-
-    public Short getCarbsG() {
-        return carbsG;
-    }
-
-    public Short getFatG() {
-        return fatG;
     }
 
     public DietPlanSource getSource() {

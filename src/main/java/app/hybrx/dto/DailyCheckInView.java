@@ -21,29 +21,6 @@ public record DailyCheckInView(
         Instant createdAt,
         Instant updatedAt) {
 
-    /** Compatibility constructor for callers that do not carry optional feedback yet. */
-    public DailyCheckInView(
-            LocalDate day,
-            int sleepQuality,
-            int fatigueLevel,
-            int sorenessLevel,
-            int stressLevel,
-            int motivationLevel,
-            Set<SorenessArea> sorenessAreas,
-            Instant updatedAt) {
-        this(
-                day,
-                sleepQuality,
-                fatigueLevel,
-                sorenessLevel,
-                stressLevel,
-                motivationLevel,
-                sorenessAreas,
-                null,
-                updatedAt,
-                updatedAt);
-    }
-
     public DailyCheckInView {
         sorenessAreas = sorenessAreas == null || sorenessAreas.isEmpty()
                 ? Set.of()

@@ -79,14 +79,6 @@ public class DashboardController {
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
 
-    /**
-     * Above this, a render is a defect rather than a statistic and says where its time went.
-     *
-     * <p>Two seconds. Well above the 400-500 ms this page answers in normally, so an ordinary day
-     * produces no lines at all; well below the ten to fifteen seconds the tail reaches, so every one
-     * of those is explained.
-     */
-    private static final java.time.Duration SLOW_RENDER = java.time.Duration.ofSeconds(2);
     private final StravaProperties stravaProperties;
     private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
@@ -185,7 +177,7 @@ public class DashboardController {
         // contention and 281 ms of garbage collection across three minutes: nine tenths of the time
         // was in none of the things that had been measured. This is what names the phase, from
         // production, before anything is rewritten on a guess.
-        RenderTrace trace = RenderTrace.start("dashboard");
+        RenderTrace trace = RenderTrace.start();
         // Lasciata sulla richiesta perche' SlowRequestLog la ritrovi: quel filtro misura tutta la
         // richiesta, questa traccia misura solo il controller, e la differenza fra le due e' la
         // risposta - il tempo sta nel costruire il modello, o dopo, nel rendere la pagina.

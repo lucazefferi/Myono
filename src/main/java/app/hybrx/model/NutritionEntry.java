@@ -144,17 +144,8 @@ public class NutritionEntry {
         this.reused = reused;
     }
 
-    /** True when nothing usable was estimated — a row like this is not worth storing. */
-    public boolean isEmpty() {
-        return kcal == null && carbsG == null && proteinG == null && fatG == null;
-    }
-
     public UUID getId() {
         return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
     }
 
     public LocalDate getLoggedOn() {

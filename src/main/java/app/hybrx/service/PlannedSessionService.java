@@ -114,19 +114,6 @@ public class PlannedSessionService {
     // ---------- reading ----------
 
     /**
-     * The agenda: last week and the month ahead, in the order the athlete reads it.
-     *
-     * <p>A week backwards on purpose. A session nobody did and nobody skipped is the most useful line
-     * on this page, and a list that started at today would quietly become a record of successes.
-     */
-    @Transactional(readOnly = true)
-    public List<PlannedSessionView> agenda(UUID userId) {
-        LocalDate today = clock.today(userId);
-        return view(userId, sessions.between(userId,
-                today.minusDays(AGENDA_DAYS_BEHIND), today.plusDays(AGENDA_DAYS_AHEAD)));
-    }
-
-    /**
      * La settimana come sette colonne, dal lunedi' alla domenica.
      *
      * <p>L'agenda e' sempre stata una lista, che risponde a "cosa ho in programma" e non alla domanda
@@ -585,9 +572,6 @@ public class PlannedSessionService {
      */
     public record Adherence(int planned, int missed) {
 
-        public int done() {
-            return planned - missed;
-        }
     }
 
     /**
