@@ -165,6 +165,24 @@ class WorkoutEffectivenessServiceTest {
      * every visit to the home asked again - one completion per page load until the advice allowance
      * ran out. The same shape as S-001, in small. It is asked once a day now.
      */
+    /**
+     * The same for an answer the check withheld: it was paid, and the reason it was withheld does not
+     * go away on the next visit. Five visits were five completions (scan, giro 5).
+     */
+    @Test
+    @DisplayName("a withheld answer is not asked again on the next page load")
+    void aWithheldAnswerIsNotAskedAgainAtOnce() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        when(coach.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
+                .thenReturn(GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY));
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+
+        verify(coach, times(1)).askForAdvice(any(), anyString(), anyString(), anyString(), any());
+    }
+
     @Test
     @DisplayName("an answer that cannot be read is not asked again on the next page load")
     void anUnreadableAnswerIsNotAskedAgainAtOnce() {

@@ -265,7 +265,7 @@ public class CoachTools {
             return Map.of("stored", false, "reason", "not present in the current athlete message");
         }
 
-        boolean stored = memory.remember(userId, toStore, MemorySource.CHAT_NOTE);
+        boolean stored = memory.keepChatNote(userId, toStore);
         if (!stored) {
             log.warn("Athlete note not stored for user {}: the memory store refused it", userId);
         }

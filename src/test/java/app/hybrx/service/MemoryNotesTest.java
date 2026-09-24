@@ -2,6 +2,8 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -61,6 +63,48 @@ class MemoryNotesTest {
                 new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.hybrx.repository.UserAccountRepository.class), "", 10, 100, 10, 100, 100, 10, 100, 0, 5, 0, 30);
         service = new MemoryService(memories, provider, budget, ids, 0.70,
                 mock(org.springframework.context.ApplicationEventPublisher.class));
+    }
+
+    /**
+     * A note the chat's tool keeps for the athlete is under the same ceiling as one they type, and is
+     * not kept twice (scan, giro 5): the tool, called as the rounds allow, stored thirty in one turn,
+     * the same six sentences five times, past the two hundred the notes page stops at.
+     */
+    @Test
+    @DisplayName("the chat's note tool has the ceiling and the duplicate check")
+    void theChatToolKeepsNotesLikeTheAthlete() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(200);
+        assertThat(service.keepChatNote(athlete, "ginocchio destro dolorante")).isFalse();
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(3);
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "ginocchio destro dolorante", MemorySource.CHAT_NOTE,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+        assertThat(service.keepChatNote(athlete, "ginocchio destro dolorante"))
+                .as("already said: nothing is lost, and nothing is written again").isTrue();
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+    }
+
+    /**
+     * The sentence about their goals is one note, the latest (scan, giro 5).
+     *
+     * <p>Each «Analizza» with a different sentence added one more, outside every count; and one that
+     * a coach's observation already resembled was not kept at all, then lost when the observation was
+     * pruned. Now it replaces the one before, and is never judged a duplicate of somebody else's note.
+     */
+    @Test
+    @DisplayName("the goals sentence replaces the previous one and is never a duplicate")
+    void theGoalsAreOneNote() {
+        assertThat(service.rememberGoals(athlete, "  Maratona di Roma a marzo  "))
+                .isEqualTo(MemoryService.Remembered.STORED);
+
+        var order = org.mockito.Mockito.inOrder(memories);
+        order.verify(memories).deleteBySourceFor(athlete, MemorySource.PROFILE);
+        order.verify(memories).save(any(), eq(athlete), eq("Maratona di Roma a marzo"), any(),
+                eq(MemorySource.PROFILE));
+        verify(memories, never()).findSimilar(any(), any(), anyDouble(), anyInt());
     }
 
     @Test

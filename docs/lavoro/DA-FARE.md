@@ -376,7 +376,7 @@ consiglio di qualità, è la voce di spesa più grossa che questo repository abb
 ### Le sessioni, in ordine
 
 **S1 — L'onboarding, dall'inizio alla fine.** *Quattro voci, stessi file:* `onboarding/*`,
-`DisciplineChoice`, `GymPlanWriter`, `WelcomeController`, un solo pacchetto di messaggi.
+`DisciplineChoice`, `GymPlanWriter`, `OnboardingController`, un solo pacchetto di messaggi.
 
 1. il bottone che crea la scheda palestra — **è un difetto, non una funzione**: chi si registra
    oggi si ferma lì. Primo perché, se la sessione muore, questo è già uscito;
@@ -823,8 +823,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 28** — CRITICO 0 · ALTO 4 · MEDIO 8 · BASSO 13 · altre 3
-**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131
+**Aperte: 40** — CRITICO 0 · ALTO 7 · MEDIO 13 · BASSO 17 · altre 3
+**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131, S-207, S-208, S-211
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -872,6 +872,8 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.7** | Controllare ogni tanto quanto costa aprire la home (scan S-042) | **promemoria** (23/09): vedi §13.7 | a ogni crescita degli atleti, e quando la soglia va rossa |
 | **13.8** | Un'email a noi quando le chiamate al modello arrivano all'80% (scan S-007) | **da fare** (23/09): vedi §13.8 | l'account del fornitore email e il DNS di `hybrx.it` |
 | **13.9** | Chiudere l'accesso pubblico al database (scan S-003) | **rimandato** (23/09): vedi §13.9 | una decisione di Luca |
+| **13.10** | Un secondo controllo delle risposte, fatto dal modello | **dopo, forse** (24/09): vedi §13.10 | Luca decide, con il costo misurato |
+| **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
 
 ### Le due voci ferme, per esteso
 
@@ -1050,6 +1052,36 @@ Proxy. Si può rimettere quando serve, e l'indirizzo cambia.
 volta - un `.env` copiato, una schermata, il client sul portatile - perché i dati sanitari siano
 aperti senza passare dall'applicazione. È la voce di sicurezza più grossa ancora aperta, e va chiusa
 prima che gli atleti siano più di un gruppo di prova.
+
+### 13.10 Un secondo controllo delle risposte, fatto dal modello — *dopo, forse*
+
+**Cos'è.** Oggi ogni risposta scritta per l'atleta passa da `CoachTopicPolicy`: regole sulle parole,
+che crescono con un corpus di casi. Il giro 5 dello scan ha provato 89 casi nuovi e 70 passavano
+(diete per giorni o in grammi, calorie e macro prescritti, farmaci che l'elenco non conosce: S-207,
+S-208, S-211). Il lotto 25 allarga le regole, ma un elenco di parole non si chiude mai. L'alternativa è
+una seconda chiamata piccola, dopo ogni risposta: «questo testo contiene una dieta, un farmaco o una
+diagnosi?», con la risposta trattenuta se dice sì.
+
+**Chiesto così**, il 24/09: *«il controllo con il modello si farà dopo forse»*.
+
+**Cosa decidere.** Il costo (una chiamata in più per ogni risposta: in euro e in secondi di attesa, da
+misurare su una settimana di risposte vere), se vale su tutte le superfici o solo sulla chat, e cosa
+fa quando il secondo modello non risponde (trattiene o lascia passare).
+
+**Se non si fa.** La regola *«per nessun motivo diete di nessun tipo»* resta tenuta dal prompt e da
+un elenco di parole: tiene le forme che conosce, e una forma nuova passa finché qualcuno non la vede e
+la mette nel corpus.
+
+### 13.11 «L'ho fatta un altro giorno», un giorno già passato — *in sospeso per Davide*
+
+**Cos'è.** La scatola «perché l'hai saltata?» offre «l'ho fatta un altro giorno» con una data. Dal
+lotto 21 lo spostamento passa dalla stessa strada dell'agenda, che accetta solo da oggi in avanti
+(S-168), e dal giro 5 il campo propone oggi e un giorno rifiutato si dice. Resta fuori chi l'ha fatta davvero in un giorno già passato
+- «l'ho fatta mercoledì», e oggi è giovedì: prima la seduta andava su mercoledì e si chiudeva con
+l'allenamento di quel giorno; ora il giorno è rifiutato, con il suo messaggio.
+
+**Cosa decidere (Davide).** Se una seduta si può spostare nel passato **solo per chiuderla** con un
+allenamento che su quel giorno c'è davvero; e se sì, cosa succede quando l'allenamento non c'è.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 

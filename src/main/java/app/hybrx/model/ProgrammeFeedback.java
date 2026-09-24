@@ -57,10 +57,6 @@ public class ProgrammeFeedback {
         this.note = note;
     }
 
-    public short getWeekNumber() {
-        return weekNumber;
-    }
-
     public String getNote() {
         return note;
     }

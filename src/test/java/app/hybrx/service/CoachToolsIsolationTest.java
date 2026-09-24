@@ -22,7 +22,6 @@ import org.springframework.ai.tool.annotation.Tool;
 
 import app.hybrx.dto.ActivityFilter;
 import app.hybrx.dto.DashboardSummary;
-import app.hybrx.model.MemorySource;
 import app.hybrx.repository.WorkoutSessionRepository;
 
 /**
@@ -144,7 +143,7 @@ class CoachToolsIsolationTest {
     @Test
     @DisplayName("a note is stored only when it is copied from the current athlete message")
     void writeToolRequiresCurrentMessageEvidence() {
-        when(memory.remember(any(), any(), any())).thenReturn(true);
+        when(memory.keepChatNote(any(), any())).thenReturn(true);
         String sentence = "Achilles pain since Monday";
 
         Map<String, Object> result = tools.saveAthleteNote(
@@ -152,13 +151,13 @@ class CoachToolsIsolationTest {
                 contextFor(athlete, "Please remember this: Achilles pain since Monday after running."));
 
         assertThat(result.get("stored")).isEqualTo(true);
-        verify(memory).remember(eq(athlete), eq(sentence), eq(MemorySource.CHAT_NOTE));
+        verify(memory).keepChatNote(eq(athlete), eq(sentence));
     }
 
     @Test
     @DisplayName("short facts copied from the current message can be remembered")
     void writeToolAcceptsShortVerbatimFacts() {
-        when(memory.remember(any(), any(), any())).thenReturn(true);
+        when(memory.keepChatNote(any(), any())).thenReturn(true);
         ToolContext context = contextFor(athlete, "Sono vegan e oggi ho corso 5 km.");
 
         Map<String, Object> preference = tools.saveAthleteNote("vegan", context);
@@ -166,8 +165,8 @@ class CoachToolsIsolationTest {
 
         assertThat(preference.get("stored")).isEqualTo(true);
         assertThat(distance.get("stored")).isEqualTo(true);
-        verify(memory).remember(eq(athlete), eq("vegan"), eq(MemorySource.CHAT_NOTE));
-        verify(memory).remember(eq(athlete), eq("5 km"), eq(MemorySource.CHAT_NOTE));
+        verify(memory).keepChatNote(eq(athlete), eq("vegan"));
+        verify(memory).keepChatNote(eq(athlete), eq("5 km"));
     }
 
     /**
@@ -180,7 +179,7 @@ class CoachToolsIsolationTest {
     @Test
     @DisplayName("«ricorda che oggi ho mal di gamba» si salva, come lo riscriva il modello")
     void theLegNoteIsStoredHoweverTheModelPhrasesIt() {
-        when(memory.remember(any(), any(), any())).thenReturn(true);
+        when(memory.keepChatNote(any(), any())).thenReturn(true);
         String message = "Ricorda che oggi ho mal di gamba";
         for (String asTheModelWritesIt : List.of("Oggi ho mal di gamba.", "\"oggi ho mal di gamba\"",
                 "Ho mal di gamba oggi", "L'atleta ha mal di gamba oggi")) {
@@ -190,8 +189,7 @@ class CoachToolsIsolationTest {
         }
         // Mai un testo che il messaggio non contiene: o il pezzo, o il messaggio stesso.
         org.mockito.ArgumentCaptor<String> stored = org.mockito.ArgumentCaptor.forClass(String.class);
-        verify(memory, org.mockito.Mockito.times(4)).remember(eq(athlete), stored.capture(),
-                eq(MemorySource.CHAT_NOTE));
+        verify(memory, org.mockito.Mockito.times(4)).keepChatNote(eq(athlete), stored.capture());
         assertThat(stored.getAllValues()).allSatisfy(text -> assertThat(message.toLowerCase())
                 .contains(text.toLowerCase().replaceAll("[^\\p{L}\\p{N} ]", "").strip()));
     }
@@ -204,7 +202,7 @@ class CoachToolsIsolationTest {
                 contextFor(athlete, "Ordinary current athlete message"));
 
         assertThat(result.get("stored")).isEqualTo(false);
-        verify(memory, never()).remember(any(), any(), any());
+        verify(memory, never()).keepChatNote(any(), any());
     }
 
     @Test
@@ -215,7 +213,7 @@ class CoachToolsIsolationTest {
                 contextFor(athlete, "How was my run yesterday?"));
 
         assertThat(result.get("stored")).isEqualTo(false);
-        verify(memory, never()).remember(any(), any(), any());
+        verify(memory, never()).keepChatNote(any(), any());
     }
 
     @Test

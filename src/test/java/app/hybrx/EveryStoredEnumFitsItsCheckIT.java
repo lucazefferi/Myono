@@ -8,13 +8,10 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -55,7 +52,7 @@ import app.hybrx.repository.HealthConsentRepository;
  * <p>Tre strade, perché un enum si salva in tre modi: un campo {@code @Enumerated}, letto per
  * riflessione; un {@code String} scritto da {@code X.id()} o da JDBC, che la riflessione non vede e
  * sta in {@link #WRITTEN_AS_TEXT}; un letterale nel SQL, in {@link #LITERALS} con il posto che lo
- * scrive. Il giro 4 ha trovato diciassette colonne della seconda e della terza specie che nessuno
+ * scrive; le definizioni le legge {@link CheckLists}. Il giro 4 ha trovato diciassette colonne della seconda e della terza specie che nessuno
  * confrontava - e una della prima, con il nome della colonna lasciato alla strategia di Spring -, mentre i documenti dicevano «ogni enum»: per questo {@code everyListIsLookedAt}
  * pretende che ogni {@code CHECK} a elenco del catalogo stia in una delle tre.
  */
@@ -107,11 +104,11 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
     void everyValueFits() {
         Map<String, List<String>> written = new LinkedHashMap<>(enumeratedColumns());
         written.putAll(WRITTEN_AS_TEXT);
+        Map<String, Set<String>> catalog = checkLists();
         List<String> outside = new ArrayList<>();
         int compared = 0;
         for (var column : written.entrySet()) {
-            String[] tableAndColumn = column.getKey().split("\\.");
-            Set<String> allowed = allowedBy(tableAndColumn[0], tableAndColumn[1]);
+            Set<String> allowed = catalog.getOrDefault(column.getKey(), Set.of());
             if (allowed.isEmpty()) {
                 continue;
             }
@@ -140,21 +137,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
         Set<String> known = new TreeSet<>(enumeratedColumns().keySet());
         known.addAll(WRITTEN_AS_TEXT.keySet());
         known.addAll(LITERALS.keySet());
-        Pattern onColumn = Pattern.compile("\\((\\w+)\\)::text\\s*=\\s*ANY");
-        Set<String> unlooked = new TreeSet<>();
-        for (var row : jdbc.queryForList("""
-                SELECT t.relname AS tab, pg_get_constraintdef(c.oid) AS def
-                  FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid
-                  JOIN pg_namespace n ON n.oid = t.relnamespace
-                 WHERE c.contype = 'c' AND n.nspname = current_schema()""")) {
-            Matcher column = onColumn.matcher((String) row.get("def"));
-            while (column.find()) {
-                String key = row.get("tab") + "." + column.group(1);
-                if (!known.contains(key)) {
-                    unlooked.add(key);
-                }
-            }
-        }
+        Set<String> unlooked = new TreeSet<>(checkLists().keySet());
+        unlooked.removeAll(known);
         assertThat(unlooked)
                 .as("un CHECK a elenco su una colonna che nessuno confronta: il suo enum in"
                         + " WRITTEN_AS_TEXT, o la colonna in LITERALS con chi la scrive")
@@ -181,7 +165,7 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
                 // snake_case: saltarla lasciava fuori athlete_hidden_records.area (giro 4).
                 Column column = field.getAnnotation(Column.class);
                 String name = column != null && !column.name().isEmpty() ? column.name()
-                        : field.getName().replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
+                        : CheckLists.column(field.getName());
                 columns.put(table.name() + "." + name,
                         ids((Enum<?>[]) field.getType().getEnumConstants(), Enum::name));
             }
@@ -193,23 +177,22 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
         return Arrays.stream(values).map(id).toList();
     }
 
-    /** I valori della lista {@code IN (...)} di un CHECK sulla colonna, come PostgreSQL la riscrive. */
-    private Set<String> allowedBy(String table, String column) {
-        Pattern onColumn = Pattern.compile("\\(?" + Pattern.quote(column) + "\\)?(?:::text)?\\s*=\\s*ANY");
-        Set<String> values = new LinkedHashSet<>();
-        for (String definition : jdbc.queryForList("""
-                SELECT pg_get_constraintdef(c.oid)
+    /**
+     * Ogni {@code CHECK} a elenco dello schema, per {@code tabella.colonna}, con i valori che ammette:
+     * letti da {@link CheckLists}, che vede le tre grafie di PostgreSQL e dà a ogni colonna i suoi.
+     */
+    private Map<String, Set<String>> checkLists() {
+        Map<String, Set<String>> lists = new java.util.TreeMap<>();
+        for (var row : jdbc.queryForList("""
+                SELECT t.relname AS tab, pg_get_constraintdef(c.oid) AS def
                   FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid
-                 WHERE c.contype = 'c' AND t.relname = ?""", String.class, table)) {
-            if (!onColumn.matcher(definition).find()) {
-                continue;
-            }
-            Matcher quoted = Pattern.compile("'([^']*)'").matcher(definition);
-            while (quoted.find()) {
-                values.add(quoted.group(1));
-            }
+                  JOIN pg_namespace n ON n.oid = t.relnamespace
+                 WHERE c.contype = 'c' AND n.nspname = current_schema()""")) {
+            CheckLists.read((String) row.get("def")).forEach((column, values) -> lists
+                    .computeIfAbsent(row.get("tab") + "." + column, key -> new LinkedHashSet<>())
+                    .addAll(values));
         }
-        return values;
+        return lists;
     }
 
     private static Class<?> load(String name) {

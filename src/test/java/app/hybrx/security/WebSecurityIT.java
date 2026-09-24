@@ -156,7 +156,8 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
      * <p><b>L'illustrazione non c'e' piu'</b> - fondo a tinta unita - ma la regola vale per qualunque
      * immagine il telaio disegni prima dell'accesso, e il marchio e' esattamente una di quelle. La
      * prova cambia file e non oggetto: se domani qualcuno chiudesse /img dietro l'autenticazione, il
-     * guasto tornerebbe identico con un'altra immagine.
+     * telaio della pagina di accesso chiederebbe un'immagine che non ha. (La richiesta salvata che
+     * portava l'atleta sul file grezzo non c'e' piu' dal giro 4, S-192.)
      *
      * <p>Non c'e' niente da proteggere in questi file: viaggiano dentro il jar e sono uguali per
      * tutti. Le immagini caricate dagli atleti sono un'altra cosa e non rientrano in questa regola -

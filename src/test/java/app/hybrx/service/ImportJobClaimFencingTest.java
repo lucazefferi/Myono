@@ -36,7 +36,7 @@ class ImportJobClaimFencingTest {
 
         assertThat(changed).isFalse();
         assertThat(job.getStatus()).isEqualTo(ImportJob.Status.RUNNING);
-        assertThat(job.getClaimToken()).isEqualTo(newToken);
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(job, "claimToken")).isEqualTo(newToken);
     }
 
     @Test
@@ -58,6 +58,6 @@ class ImportJobClaimFencingTest {
         assertThat(changed).isTrue();
         assertThat(job.getStatus()).isEqualTo(ImportJob.Status.COMPLETED);
         assertThat(job.getActivityId()).isEqualTo(activityId);
-        assertThat(job.getClaimToken()).isNull();
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(job, "claimToken")).isNull();
     }
 }

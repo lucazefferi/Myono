@@ -164,19 +164,25 @@ public class HistoryAndRecordsService {
         Map<RecordArea, List<RecordRow>> everything = records(userId, zone);
         Map<RecordArea, List<RecordRow>> shown = new java.util.LinkedHashMap<>();
         Map<RecordArea, Integer> total = new java.util.LinkedHashMap<>();
+        int shownPage = Pages.within(page);
 
         for (var entry : everything.entrySet()) {
             List<RecordRow> rows = entry.getValue();
             total.put(entry.getKey(), rows.size());
             int from = entry.getKey().id().equals(open) ? Pages.within(page) * A_PAGE : 0;
             // Una pagina oltre la fine non è un errore: è un indirizzo vecchio, o una riga
-            // cancellata mentre la si guardava. Si torna alla prima invece di mostrare il vuoto.
+            // cancellata mentre la si guardava. Si torna alla prima invece di mostrare il vuoto - e
+            // lo si dice al pager, che portava il numero chiesto: «pagina 10.000» sulle prime righe,
+            // senza «Successivi» (scan, giro 5).
             if (from >= rows.size()) {
                 from = 0;
+                if (entry.getKey().id().equals(open)) {
+                    shownPage = 0;
+                }
             }
             shown.put(entry.getKey(), rows.subList(from, Math.min(from + A_PAGE, rows.size())));
         }
-        return new RecordsOnScreen(shown, total, Pages.within(page));
+        return new RecordsOnScreen(shown, total, shownPage);
     }
 
     /** Quello che la schermata dei record riceve: le righe da mostrare, quante sono, dove siamo. */
@@ -233,7 +239,7 @@ public class HistoryAndRecordsService {
                     handWins ? written.getMeasure().format(written.getValue())
                             : best.timeAsWritten(),
                     handWins ? writtenOn(written, zone) : best.when(),
-                    handWins ? "hand" : best.origin(),
+                    handWins ? PersonalRecord.HAND : best.origin(),
                     written == null ? null : mineOf(written),
                     // L'ordine della corsa sono i METRI, non il tempo: le cinque distanze si
                     // leggono dalla piu' corta alla piu' lunga, e il tempo di una maratona e' il
@@ -272,7 +278,7 @@ public class HistoryAndRecordsService {
                     handWins ? RecordArea.GYM.measure().format(written.getValue())
                             : lift.loadAsWritten(),
                     handWins ? writtenOn(written, zone) : lift.when(),
-                    handWins ? "hand" : "detected",
+                    handWins ? PersonalRecord.HAND : PersonalRecord.DETECTED,
                     mine.get(key),
                     handWins ? written.getValue() : lift.weightKg()));
         }
@@ -301,7 +307,7 @@ public class HistoryAndRecordsService {
     private static RecordRow rowOf(AthleteRecord written, java.time.ZoneId zone) {
         return new RecordRow(null, written.getLabel(),
                 written.getMeasure().format(written.getValue()),
-                writtenOn(written, zone), "hand", mineOf(written), written.getValue());
+                writtenOn(written, zone), PersonalRecord.HAND, mineOf(written), written.getValue());
     }
 
     /**

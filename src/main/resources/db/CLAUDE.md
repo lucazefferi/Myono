@@ -91,5 +91,6 @@ costruisce i servizi con i mock. `EveryStoredEnumFitsItsCheckIT` li confronta su
 valore che non si salva mai apposta (`SkipReason.MOVED`) sta nel suo elenco, con il punto del codice
 che lo impedisce (scan, giro 3, S-191). I campi `@Enumerated` li trova da sola; **un enum scritto come
 `String`** (`X.id()` in `UserAccount`, o da JDBC) va nella sua `WRITTEN_AS_TEXT`, e un letterale nel SQL
-in `LITERALS`: ogni `CHECK` a elenco del catalogo deve stare in una delle tre, o la prova è rossa
+in `LITERALS`: ogni `CHECK` a elenco del catalogo deve stare in una delle tre, o la prova è rossa; le
+definizioni le legge `CheckLists`, che vede le tre grafie di PostgreSQL (`= ANY`, un valore solo, `OR`)
 (giro 4: diciassette colonne non le guardava nessuno).

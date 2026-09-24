@@ -623,6 +623,10 @@ public class PlannedSessionController {
         */
         if (saved) {
             redirect.addFlashAttribute("successKey", "planned.explained");
+        } else if (SkipReason.from(why) == SkipReason.MOVED) {
+            // Il giorno che lo spostamento rifiuta - passato, oltre un anno, o una seduta gia'
+            // fatta: la scatola torna uguale, e senza questa riga non diceva perche' (giro 5).
+            redirect.addFlashAttribute("skipError", "skipbox.error.moveTo");
         }
         return "redirect:/dashboard";
     }

@@ -124,6 +124,11 @@ public class AiMemoryRepository {
                 resolved == null ? null : resolved.toInstant());
     }
 
+    /** Every memory of one source for this athlete: the goals sentence replaced by the next one. */
+    public int deleteBySourceFor(UUID userId, MemorySource source) {
+        return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = ?", userId, source.name());
+    }
+
     /**
      * Deletes one memory.
      *

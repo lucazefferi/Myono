@@ -313,6 +313,58 @@ public class MemoryService {
         }
     }
 
+    /**
+     * The sentence the athlete wrote about their goals, as a note: one, the latest.
+     *
+     * <p>It replaces the one before rather than joining it. Each «Analizza» with a different sentence
+     * used to add one more {@link MemorySource#PROFILE} note, outside every count; and through
+     * {@link #rememberIfNew} a sentence that a coach's observation already resembled was not kept at
+     * all, then lost when the observation was pruned (scan, giro 5). Goals written today supersede the
+     * ones written last month, so the old sentence goes.
+     *
+     * <p>Recorded, never refused, like {@link #rememberIfNew}: the completion that read the goals has
+     * just been paid, and this is its embedding.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public Remembered rememberGoals(UUID userId, String content) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        String cleaned = content == null ? "" : content.strip();
+        Remembered unwritable = whyNot(userId, model, cleaned);
+        if (unwritable != null) {
+            return unwritable;
+        }
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+        try {
+            float[] embedding = model.embed(cleaned);
+            memories.deleteBySourceFor(userId, MemorySource.PROFILE);
+            memories.save(idGenerator.newId(), userId, cleaned, embedding, MemorySource.PROFILE);
+            return Remembered.STORED;
+        } catch (RuntimeException e) {
+            log.warn("Could not store the goals note for user {}: {}", userId, e.toString());
+            return Remembered.WRITE_FAILED;
+        }
+    }
+
+    /**
+     * A note the chat's tool keeps because the athlete asked it to: theirs, so under the same ceiling
+     * as a note they type, and not kept twice.
+     *
+     * <p>It went through {@link #remember}, which has neither: the tool, called as the rounds of one
+     * turn allow, stored thirty notes, the same six sentences five times, past the two hundred the
+     * notes page stops at - and the newest sixty are what every prompt reads, so the athlete's real
+     * notes left the prompt (scan, giro 5). Already said is kept: nothing the athlete said is lost.
+     *
+     * @return true when the note is in the table, new or already there
+     */
+    public boolean keepChatNote(UUID userId, String content) {
+        if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
+            log.info("Chat note for user {} not stored: {} notes already", userId, MAX_ATHLETE_NOTES);
+            return false;
+        }
+        Remembered kept = rememberIfNew(userId, content, MemorySource.CHAT_NOTE);
+        return kept == Remembered.STORED || kept == Remembered.ALREADY_SAID;
+    }
+
     /** Why this text can never become a note as it stands, said in the log; null when it can. */
     private Remembered whyNot(UUID userId, EmbeddingModel model, String cleaned) {
         if (model == null) {

@@ -123,8 +123,8 @@ class GoalTextReaderTest {
         assertThat(reading.errorKey()).isEqualTo("onboarding.goals.error.tooShort");
         verify(budget, never()).recordCall(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any());
-        verify(memory, never()).rememberIfNew(org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+        verify(memory, never()).rememberGoals(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any());
     }
 
     /** No provider, no button - and asking anyway is refused before the ledger is touched. */
@@ -161,7 +161,7 @@ class GoalTextReaderTest {
         // rather than as one they wrote, so the setup's last question still gets asked. And only if
         // it is new: every «Analizza» with the same sentence added the same note again, with no
         // ceiling (scan, giro 4).
-        assertThat(source).contains("memory.rememberIfNew(userId, cleaned, MemorySource.PROFILE)")
+        assertThat(source).contains("memory.rememberGoals(userId, cleaned)")
                 .doesNotContain("memory.addNote(");
         assertThat(source)
                 .as("no goals repository here: the form the athlete confirms is what writes them")

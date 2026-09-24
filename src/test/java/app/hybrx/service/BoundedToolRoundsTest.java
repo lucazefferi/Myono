@@ -32,8 +32,8 @@ import org.springframework.ai.model.tool.ToolExecutionResult;
  *
  * <p>Le specifiche dicono «al massimo cinque invocazioni di strumenti per turno» dall'inizio, e
  * fino all'audit di sicurezza del settembre 2026 (M-8) non lo faceva rispettare nulla: Spring AI
- * ripete il giro finché il modello chiede strumenti, e ogni giro rimanda l'intero contesto più i
- * quarantadue schemi. Due strumenti che si rimpallano sono un conto senza fondo su una domanda
+ * ripete il giro finché il modello chiede strumenti, e ogni giro rimanda l'intero contesto più
+ * lo schema di ogni strumento. Due strumenti che si rimpallano sono un conto senza fondo su una domanda
  * sola.
  *
  * <p>E la seconda metà: il {@code ChatResponse} finale porta l'uso dell'ultimo giro soltanto. Un

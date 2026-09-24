@@ -448,9 +448,9 @@ Run verification with:
 mvn verify
 ```
 
-`mvn test` needs no Docker. `mvn verify` adds six integration classes — `SchemaMigrationIT`,
-`WebSecurityIT`, `ActivityIsolationIT`, `ImportPipelineIT`, `MemoryPersistenceFlowIT`,
-`RegistrationIT` — which start the TimescaleDB image through Testcontainers. **Without a running
+`mvn test` needs no Docker. `mvn verify` adds the integration classes - every `*IT`, from
+`SchemaMigrationIT` and `ActivityIsolationIT` to one per query that needs a real PostgreSQL - which
+start the TimescaleDB image through Testcontainers. **Without a running
 daemon they skip themselves silently**, and what goes with them is the only check that the migrations
 apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B verify` on every push,
 so the cover is not lost, only moved to after the push. With `ddl-auto=validate`, a migration that is
@@ -795,10 +795,12 @@ day.
 | the code's default, without the variable | 2000 platform-wide | ~$60 |
 | 1000 accounts, ~25% active, a handful of questions each | ~2,500 | ~$75 |
 | 1000 accounts, all active daily, moderate use | ~9,000 | ~$270 |
-| 1000 accounts, every one at the full cap of 25 + 16 | 41,000 | ~$1,000 |
+| 1000 accounts, every one at the full per-athlete cap: 25 questions + 16 advice + 5 photos + 30 note readings + 12 service calls = 88 rows | 88,000 asked, of which the platform cap lets 1000-2000 through | the platform cap's row above; the other 86,000 are refused *(until 2026-09-24 this row said «25 + 16 → 41,000 → ~$1,000»: scan, giro 5)* |
 
-The last row is not a forecast, it is what the caps *permit*. The gap between the second row and the
-fourth is the reason the caps exist: the bill is bounded by configuration rather than by hoping.
+The last row is not a forecast, it is what the per-athlete caps would *permit* on their own - and the
+reason the platform cap exists: the bill is bounded by configuration rather than by hoping. The price
+of a row is not the same everywhere either: a photo or a chat turn with tools costs several times the
+$0.001 average (S-006, no ceiling on tokens yet).
 
 > **Scan round 2 (2026-09-24).** The $0.001 above is an average that nothing enforces, and the worst
 > case is far from it. The fixed part of one chat completion alone is ~9,200 tokens (system prompt
@@ -1376,8 +1378,11 @@ These are intentionally explicit so they are treated as work rather than surpris
 
 Le icone dell'applicazione — `/img/icon-192.png`, `/img/icon-512.png`, `/img/icon-maskable-512.png`,
 `/img/apple-touch-icon.png` — e le due favicon sono state rifatte con il marchio nuovo il 2026-09-11.
-Si rifanno con gli script in `tools/`: `python tools/build-app-icons.py` scrive le quattro PNG da
-`favicon.svg` senza dipendenze, `node tools/build-favicon.mjs` il `favicon.ico` con Chromium.
+Si rifanno con gli script in `tools/`: `python tools/build-app-icons.py` scrive le quattro PNG senza
+dipendenze, ridisegnando la forma di `favicon.svg` da costanti sue - **non legge il file**: se cambia il
+marchio, vanno cambiati tutti e due; `node tools/build-favicon.mjs` scrive il `favicon.ico` da
+`favicon.svg` con Chromium, e prende Playwright dal percorso scritto nel file (quello di questa macchina
+di sviluppo).
 
 **Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
 guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a

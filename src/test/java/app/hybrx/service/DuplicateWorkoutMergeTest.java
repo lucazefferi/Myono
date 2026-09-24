@@ -85,7 +85,7 @@ class DuplicateWorkoutMergeTest {
         assertThat(fromTheApp.getExternalId())
                 .as("the session id, which is how the sets are found")
                 .isEqualTo("the-session-id");
-        assertThat(fromTheApp.getMergedExternalId()).isNull();
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(fromTheApp, "mergedExternalId")).isNull();
         verify(sources).record(eq(ATHLETE), eq(fromTheApp.getId()), any(NewActivity.class));
     }
 

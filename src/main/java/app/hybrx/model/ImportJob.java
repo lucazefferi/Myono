@@ -186,7 +186,6 @@ public class ImportJob {
     public Status getStatus() { return status; }
     public String getErrorMessage() { return errorMessage; }
     public short getAttempts() { return attempts; }
-    public UUID getClaimToken() { return claimToken; }
     public UUID getActivityId() { return activityId; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getStartedAt() { return startedAt; }

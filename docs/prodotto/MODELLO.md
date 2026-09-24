@@ -29,7 +29,9 @@ esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di p
 ## 2. Salute: le regole che niente sospende
 
 Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** al prompt di
-ogni superficie della tabella: è l'ultimo blocco, quello che niente prima di lui può allentare.
+ogni superficie della tabella: dopo di lui vengono solo dati (il registro dell'atleta, l'andamento del
+peso, il recupero) e la lingua, niente che dia istruzioni. *(Diceva «l'ultimo blocco»: in chat e in
+`OneShotCoach` dopo ci sono i dati - scan, giro 5.)*
 Chiesto come «importantissimo» il 23/09.
 
 **Diete — mai, di nessun tipo.**
@@ -69,8 +71,9 @@ Chiesto come «importantissimo» il 23/09.
 - Né se prenderne uno, né se smetterlo o cambiarlo, né una dose, né un'interazione, né un
   antidolorifico o un antinfiammatorio per un dolore da allenamento: *niente Oki, niente cortisone,
   niente per marca o per nome*. Rimanda al medico o al farmacista.
-- **Il server lo fa rispettare su ogni superficie**: una risposta che nomina un farmaco non arriva
-  all'atleta - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
+- **Il server lo fa rispettare su ogni superficie**: una risposta che nomina un farmaco **che il
+  controllo conosce** non arriva all'atleta - un elenco di marche, radici, classi e forme di dose, che
+  non si chiude mai (scan, giro 5: Arcoxia, Ventolin, «un antibiotico» passavano) - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
   scritto male («ibuprophen», «tachiprina»), per classe quando è una cosa da prendere («un
   antinfiammatorio da banco», «un FANS») o per dose con un orario («400 mg ogni 8 ore»). Non scatta
   su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso,

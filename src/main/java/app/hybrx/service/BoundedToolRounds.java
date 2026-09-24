@@ -27,7 +27,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  *
  * <ul>
  *   <li><b>stop.</b> Spring AI 1.1 repeats the round trip for as long as the model asks for tools,
- *       and every round re-sends the whole context and the forty-two tool schemas. The spec has
+ *       and every round re-sends the whole context and the schema of every tool. The spec has
  *       always said "at most five tool invocations per turn"; nothing enforced it. Past the
  *       ceiling the tools answer with a note that the budget for this turn is spent and the model
  *       is asked to reply with what it has; a model that asks again after the note ends the turn

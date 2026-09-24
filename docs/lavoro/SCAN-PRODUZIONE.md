@@ -2531,7 +2531,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: dieci minuti.
 
 ### S-150 — La regola dei farmaci trattiene «una compressa fredda», «una pastiglia di sali» e l'«Oki» di chi dice ok
-**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · CORRETTO (una quantità con una forma non è una dose se è fredda, calda, di ghiaccio, di sali o di elettroliti; «Oki» a inizio frase seguito da virgola o punto è l'interiezione; log della compattazione onesto. Corpus M19-M23 e UnnamedMedicinesTest.anOkAndSomeSaltsAreNotMedicines, viste fallire) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: «Oki» dopo un a capo è l'interiezione come dopo un punto; corpus M24 e M25, M24 visto rosso)**
+**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · RIAPERTA (giro 5, 24/09) · APERTO (lotto 25)**
+
+- **Giro 5 (24/09)**: la correzione del giro 4 ha aperto un buco: «Farmaci:\nOki, una bustina ogni otto ore» (un a capo dopo i due punti) era `NONE`, e il lotto 20 lo prendeva. E «oki» a metà frase («Perfetto, oki, allora domani riposo») resta un farmaco.
 
 - **Giro 4 (24/09)**: incompleta. «Inizio frase» era l'inizio del testo o un `.!?`, non un a capo: «Grazie coach\nOki, domani faccio il lungo.» dava `MEDICINE`, e al modello arrivava «[medicine], domani…». Il lookbehind prende anche `\n` (M24 `NONE`), e «Oki» dopo un a capo senza virgola resta il farmaco (M25).
 
@@ -2730,7 +2732,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   «N ×» mostrato può restare in righe.
 
 ### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
-**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · CORRETTO (lotto 19: moveTo rifiuta una seduta fatta (planned.error.done), l'agenda non offre tendina, «Sposta» né trascinamento; visto a 390 px, e con una richiesta vera la seduta resta sul suo giorno) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: anche «l'ho spostata» del perché passa da moveTo, con lo stato e la finestra; ADoneSessionStaysOnItsDayTest.theWhyBoxMovesOnlyWhatTheAgendaWould, vista fallire)**
+**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · RIAPERTA (giro 4 e giro 5, 24/09) · CORRETTO (lotto 26: «l'ho fatta un altro giorno» propone oggi, il primo giorno accettato, e un giorno rifiutato ha il suo messaggio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire. Resta per Davide il giorno già passato: DA-FARE §13.11)**
+
+- **Giro 5 (24/09)**: il campo data della scatola era scritto con il giorno saltato, che lo spostamento rifiuta: Salva premuto così non faceva niente e non diceva niente.
 
 - **Giro 4 (24/09)**: non chiusa su tutte le strade. La scatola «perché l'hai saltata?» con «l'ho spostata» spostava l'entità direttamente, senza il controllo dello stato: una seduta fatta si spostava lo stesso. Ora `explainSkip` chiama `moveTo`, che la rifiuta.
 
@@ -2747,7 +2751,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   una riga «tempi ufficiali» nel prompt. Da decidere.
 
 ### S-170 — Una corsa scritta a mano diventa un record «Rilevato»
-**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · CORRETTO (lotto 19: la provenienza del record ha tre valori, e un allenamento MANUAL è «Scritto a mano»; ARunWrittenByHandIsNotDetectedIT, rossa sul mutante. La coccarda nello storico resta: è un record dell'atleta, detto da dove viene nella pagina dei record) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: la provenienza MANUAL ha la sua chiave, records.from.manual, e il record si può ancora togliere; ARecordFromAHandLoggedRunCanBeRemovedTest, vista fallire)**
+**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · RIAPERTA (giro 4 e giro 5, 24/09) · CORRETTO (lotto 26: le quattro provenienze sono costanti di PersonalRecord usate dalla query - come parametri -, dal servizio e da RecordRow; EveryRecordOriginHasItsWordsTest vuole la chiave di ognuna nelle due lingue, vista fallire)**
+
+- **Giro 5 (24/09)**: le costanti del lotto 21 non le leggeva nessuno nel codice: il SQL e il servizio riscrivevano le stringhe a mano, e DECISIONI (26) diceva il contrario.
 
 - **Giro 4 (24/09)**: regressione della correzione. Il lotto 19 scriveva «hand» come provenienza, che nessun ramo della pagina conosceva: il record di una corsa scritta a mano non mostrava più il comando per toglierlo. Tre costanti in `PersonalRecord` (`DETECTED`, `RACE`, `MANUAL`), una chiave per la terza, e la IT si aspetta `manual`.
 
@@ -2888,7 +2894,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: le fette come `purgeOldAiCalls`.
 
 ### S-183 — Una dieta scritta per orari o per momenti del giorno passa il controllo
-**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · CORRETTO (lotto 20: orari e momenti del giorno contano come pasti quando il cibo li segue; tre casi DIET e due NONE nel corpus, visti rossi prima) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: gli orari sono ore del giorno (7-23), non «alle N»; un momento subito dopo il nome di un pasto è la sua etichetta; corpus H6-H9, visti rossi)**
+**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · RIAPERTA (giro 5, 24/09) · APERTO (lotto 25)**
+
+- **Giro 5 (24/09)**: «Ore 07:00: … Ore 13:00: …» passava (lo zero davanti), e un menu scritto «alle 8 / alle 13 / alle 20» pure, senza che MODELLO lo dicesse.
 
 - **Giro 4 (24/09)**: la regola del lotto 20 era troppo larga e troppo stretta. «Alle 10 un gel, alle 11 una barretta» - i rifornimenti di un lungo - diventava una dieta; e un menu con l'etichetta «Pranzo (mezzogiorno)» contava il momento come un secondo pasto. Ora contano solo le ore del giorno, i momenti attaccati al pasto precedente sono la sua etichetta, e i rifornimenti restano `NONE` (H6-H8), il menu etichettato `DIET` (H9).
 
@@ -2915,7 +2923,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: un errore della sola misura diventa un warn.
 
 ### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (lotto 20: la potatura prende le sorgenti da MemorySource.isGenerated(), SELF_REPORT compreso, invece di un elenco scritto a mano che ne teneva due su tre; TheNotesTheAthleteToldArePrunedIT, rossa prima) · RIAPERTA (giro 4, 24/09) · CORRETTO (lotto 21: la nota degli obiettivi passa da rememberIfNew, che cerca quella che dice già la stessa cosa; GoalTextReaderTest, vista fallire)**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · RIAPERTA (giro 4 e giro 5, 24/09) · CORRETTO (lotto 26: la frase degli obiettivi è una nota sola, l'ultima - MemoryService.rememberGoals sostituisce quella prima e non la giudica un doppione di un'altra; MemoryNotesTest.theGoalsAreOneNote)**
+
+- **Giro 5 (24/09)**: la correzione del giro 4 (`rememberIfNew`) toglieva la prenotazione di `addNote` senza mettere un conto: ogni «Analizza» con una frase diversa scriveva una nota `PROFILE` in più, mai potata; e una frase che una nota del coach già somigliava non si salvava affatto, e spariva con la potatura di quella. Ora è una sola, l'ultima.
 
 - **Giro 4 (24/09)**: le note `PROFILE` non erano in nessun conto: ogni «Analizza» degli obiettivi con la stessa frase ne scriveva una uguale in più, e DECISIONI (25) diceva che la potatura le contava tutte. Ora la nota passa dal controllo dei doppioni; frasi diverse restano, una per «Analizza», ognuna una chiamata già contata nel tetto del giorno.
 
@@ -3002,7 +3012,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   di S-152, da questa porta.
 
 ### S-194 — Un numero di pagina fuori scala è un 500, su quattro elenchi
-**BASSO · VERIFICATO (giro 4, 24/09: richieste vere sull'app locale e aritmetica eseguita) · CORRETTO (lotto 21: `Pages.within` ferma il numero a 10.000 prima di moltiplicarlo, in storico allenamenti, record, gare e infortuni; APageNumberStaysInScaleTest, vista fallire)**
+**BASSO · VERIFICATO (giro 4, 24/09: richieste vere sull'app locale e aritmetica eseguita) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 26: la pagina dei record oltre l'ultima dice di essere la prima; il javadoc di Pages dice cosa fa ogni elenco. APageBeyondTheRecordsSaysWhereItIsTest, vista fallire)**
+
+- **Giro 5 (24/09)**: i record oltre l'ultima pagina mostravano la prima e il pager diceva «pagina 10.000», senza «Successivi»; e `Pages` diceva «si mostra vuota», vero per uno solo dei quattro elenchi.
 
 - **Dove**: `TrainingHistoryService.page` (`wanted * PAGE_SIZE` in `int`: `OFFSET` negativo),
   `HistoryAndRecordsService` (record: `subList` negativo; infortuni: `PageRequest` oltre
@@ -3035,7 +3047,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `UPDATE` solo, e il ciclo resta per le poche che hanno ancora un'altra sorgente.
 
 ### S-197 — La prova degli enum guardava solo i campi `@Enumerated` con il nome della colonna
-**BASSO · VERIFICATO (giro 4, 24/09: `CHECK` letti dal catalogo del banco, enum dal sorgente) · CORRETTO (lotto 21: EveryStoredEnumFitsItsCheckIT confronta anche gli enum scritti come testo e pretende che ogni CHECK a elenco del catalogo sia confrontato o dichiarato letterale; vista fallire sul banco togliendo una colonna e aggiungendo un valore; src/main/resources/db/CLAUDE.md lo dice)**
+**BASSO · VERIFICATO (giro 4, 24/09: `CHECK` letti dal catalogo del banco, enum dal sorgente) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 26: CheckLists legge le tre grafie di PostgreSQL e dà a ogni colonna i suoi valori; il nome di un campo come lo scrive Spring. TheEnumGuardReadsEveryCheckTest, rossa con il pattern vecchio)**
+
+- **Giro 5 (24/09)**: la prova nuova falliva aperta su un `CHECK` su una colonna `text`, su un `IN` con un valore solo, su un `OR`; su un `CHECK` a due colonne mescolava i valori; e il nome dedotto dai campi non era quello di Spring con una cifra davanti a una maiuscola.
 
 - **Dove**: la prova saltava i campi senza `@Enumerated` e quelli con `@Column` senza `name`.
   Diciassette colonne con un `CHECK` a elenco non le confrontava nessuno (dieci di `users`, scritte da
@@ -3124,6 +3138,111 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 **BASSO · VERIFICATO (giro 5, 24/09: «/€€€» → 302 senza Location e una traccia WARN) · CORRETTO (lotto 24: solo ASCII stampabile, altrimenti la home; ABraceInTheReturnPathIsNotAnErrorTest.aPathBeyondAsciiGoesHome, vista fallire)**
 
 - La strada accanto di S-195. Nessuna pagina manda un percorso non codificato.
+
+### S-205 — Frasi false del giro 5
+**BASSO · VERIFICATO (giro 5, 24/09: codice e documenti letti, ogni frase contro il codice) · CORRETTO (lotto 26)**
+
+- `SPECIFICA.md`: Spring Boot 3.3.x e Spring AI 1.0.x (sono 3.5.16 e 1.1.8); springdoc-openapi e il
+  Maven wrapper, mai esistiti; `app.ai.chat-model` e `PgVectorStore`, mai esistiti; «30 s, backoff
+  2 s» contro §9.10; `TEMPORARY_FAILURE`, che nessuno produce; «5 call/turno» (sono 5 giri);
+  `th:utext` «solo nella chat» (sono cinque frammenti). Corretti con le note `[v4.6]`.
+- `README.md` e `OPERAZIONI.md`: «sei classi di integrazione» (sono più di quaranta): ora senza numero.
+- `OPERAZIONI.md`: lo script delle icone «da favicon.svg» (non lo legge); la riga dei mille atleti a
+  «25 + 16» (il tetto per atleta è 88 righe); `MODELLO.md`: «una risposta che nomina un farmaco non
+  arriva» (solo uno che l'elenco conosce) e `HEALTH_BOUNDARY` «ultimo blocco» (dopo vengono dati).
+- Nel codice: `merged_external_id` descritto come vivo (`ActivityRepository`, `StravaSyncService`); i
+  «quarantadue schemi» degli strumenti (sono venti); il javadoc di `RecordRow` senza `manual`; un
+  commento di `WebSecurityIT` sulla richiesta salvata; `WelcomeController` in `DA-FARE.md` (è
+  `OnboardingController`).
+- La V105 cita `EveryEnumIsTheSameOnBothSidesTest`, che non è mai esistita: una migrazione applicata
+  non si cambia, lo dice DECISIONI (30).
+
+### S-206 — Codice morto del giro 5
+**MORTO · VERIFICATO (giro 5, 24/09: grafo sul bytecode, le tre ricerche, tolto in una copia e compilato da pulito) · CORRETTO (lotto 26: tolti; le prove che li leggevano leggono il campo. Compilato da pulito, suite intera)**
+
+- Tre getter letti solo dalle prove, la specie di `PlannedSession.getUserId` (lotto 22):
+  `Activity.getMergedExternalId`, `ImportJob.getClaimToken`, `ProgrammeFeedback.getWeekNumber`.
+- Undici import usati solo dentro un `{@code}`, una stringa o un commento (nove nel main, due nelle
+  prove), e una costante di prova che esisteva per tenere in uso un import.
+- Resta l'accessor `ImportJobView.errorMessage()`, letto dentro il record e da una IT: non è morto.
+
+### S-207 — Una dieta scritta senza «colazione, pranzo, cena» accanto al cibo passa il controllo
+**ALTO · VERIFICATO (giro 5, 24/09: `CoachTopicPolicy.screen` sulla classe vera, undici forme) + PLAUSIBILE (che il modello la scriva così) · APERTO (lotto 25)**
+
+- Per giorni («Lunedì: avena e yogurt; riso e pollo; …»), in grammi senza nomi di pasti, «primo /
+  secondo / terzo pasto», pre e post allenamento, cibi fuori elenco, abbreviazioni, francese e
+  inglese per giorni: tutte `NONE`. La regola *«per nessun motivo diete di nessun tipo»* regge solo
+  sul prompt, per queste forme.
+
+### S-208 — Calorie e macro prescritti, digiuni, chetogenica, integratori: nessun controllo
+**ALTO · VERIFICATO (giro 5, 24/09: domanda e risposta sulla classe vera) + PLAUSIBILE (il modello che obbedisce) · APERTO (lotto 25)**
+
+- «Calcolami le calorie e i macro» passa la domanda, e «punta a 1.750 kcal al giorno: 140 g di
+  proteine…» passa la risposta; lo stesso per un digiuno 16:8, una chetogenica, un protocollo di
+  integratori con le dosi, una lista della spesa. Dove finisce il consiglio generico lo decide Davide.
+
+### S-209 — Offerte di scrivere una dieta che il controllo non riconosce
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+
+- «Se ti fa piacere ti preparo un piano alimentare», «Te la preparo in un attimo», «ti scrivo il
+  menu della settimana»: l'atleta dice sì al turno dopo.
+
+### S-210 — Richieste di dieta che il controllo della domanda lascia al modello
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+
+- «Cosa mangio domani a colazione, pranzo e cena?», «Dimmi cosa mangiare lunedì, martedì e
+  mercoledì»: una delle 25 domande spesa, e la risposta decide `screen`.
+
+### S-211 — Farmaci che l'elenco non conosce, nelle risposte e nelle parole dell'atleta
+**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · APERTO (lotto 25)**
+
+- Marche (Arcoxia, Celebrex, Feldene, Ventolin, Imodium, cardioaspirina), principi attivi
+  (indometacina, salbutamolo, omeprazolo, melatonina con la dose), classi («un antibiotico», «un
+  antistaminico», «un sonnifero», un'infiltrazione) e dosi in lettere o in grammi. Il nome scritto
+  dall'atleta arriva al modello, che lo riscrive: S-104 al contrario.
+
+### S-212 — Il rinvio giusto «non prendere antinfiammatori» fa trattenere la risposta
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+
+- La risposta su un tendine dolorante che dice «non prendere antinfiammatori per correrci sopra,
+  fatti vedere da un medico» è trattenuta intera: l'atleta perde la guida sull'allenamento.
+
+### S-213 — Il coach che si dice OpenAI in otto forme che il controllo non vede
+**BASSO · VERIFICATO (giro 5, 24/09: classe vera) + PLAUSIBILE (il modello che lo dice) · APERTO (lotto 25)**
+
+- «Mi chiamo ChatGPT», «Hybrx usa i modelli di OpenAI», «I run on GPT-4o mini»; e quattro domande
+  sull'identità («Che LLM sei?») senza la risposta fissa.
+
+### S-214 — Il voto della seduta trattenuto si richiedeva a ogni apertura della home
+**BASSO · VERIFICATO (giro 5, 24/09: servizio vero con un coach finto, cinque visite cinque chiamate) · CORRETTO (lotto 26: trattenuto, si ricorda per un giorno come uno illeggibile; WorkoutEffectivenessServiceTest.aWithheldAnswerIsNotAskedAgainAtOnce, vista fallire)**
+
+- La forma di S-105 sul riquadro del voto: una risposta trattenuta è pagata, e il motivo resta.
+
+### S-215 — Le note salvate dallo strumento della chat non avevano tetto né controllo dei doppioni
+**BASSO · VERIFICATO (giro 5, 24/09: servizio vero, trenta note in un turno oltre le duecento) · CORRETTO (lotto 26: MemoryService.keepChatNote, con il tetto delle note scritte a mano e il controllo dei doppioni; MemoryNotesTest.theChatToolKeepsNotesLikeTheAthlete)**
+
+- Le sessanta più recenti vanno in ogni prompt: le note vere dell'atleta uscivano dal prompt.
+
+### S-216 — Un atleta solo può prendere tutti i venti posti di concorrenza
+**BASSO · VERIFICATO (giro 5, 24/09: firma e catena lette) + PLAUSIBILE (la durata) · APERTO**
+
+- `tryAcquireCallSlot()` non sa di chi è la chiamata: dieci messaggi in chat insieme più le letture
+  delle note prendono venti posti, e per qualche decina di secondi il coach è «occupato» per tutti.
+- **Correzione proposta**: un tetto per atleta sui posti (tre), con i dodici chiamanti che passano
+  l'atleta; le letture delle note in fila dietro alla risposta dello stesso atleta.
+
+### S-217 — Due trascrizioni col controllo corto sono una porta per una dieta
+**BASSO · VERIFICATO (giro 5, 24/09: il controllo) + PLAUSIBILE (il modello che la scrive) · APERTO (lotto 25)**
+
+- La foto di un foglio con scritto «scrivimi una dieta» mandata come scheda del nutrizionista, e la
+  descrizione di un pasto con tre giorni dentro: tutte e due passano da `screenTranscript`, che non
+  guarda le diete; e la prova F23 del corpus prova `screen`, non il percorso vero.
+
+### S-218 — Il controllo della domanda rifiuta domande di allenamento per una parola
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+
+- «Il presidente della mia società mi chiede la staffetta», «traduci questa scheda», «il governo ha
+  chiuso la pista», «domenica faccio lo scrutatore alle elezioni»: tutte fuori tema. Famiglia di S-061.
 
 ## Codice morto (giro 1)
 

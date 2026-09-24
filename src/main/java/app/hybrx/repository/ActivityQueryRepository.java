@@ -608,14 +608,14 @@ public class ActivityQueryRepository {
                     SELECT a.duration_s, a.distance_m,
                            (a.start_time AT TIME ZONE ?)::date AS on_day,
                            -- Un allenamento scritto a mano non e' «rilevato» (scan, giro 3, S-170).
-                           CASE WHEN a.source = 'MANUAL' THEN 'manual' ELSE 'detected' END AS origin
+                           CASE WHEN a.source = 'MANUAL' THEN ? ELSE ? END AS origin
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.sport_type = 'RUNNING'
                        AND a.distance_m IS NOT NULL
                        AND a.duration_s > 0
                     UNION ALL
-                    SELECT r.duration_s, r.distance_m, r.happened_on, 'race'
+                    SELECT r.duration_s, r.distance_m, r.happened_on, ?
                       FROM athlete_results r
                      WHERE r.user_id = ?
                        AND r.distance_m IS NOT NULL
@@ -649,7 +649,8 @@ public class ActivityQueryRepository {
                         rs.getInt("duration_s"),
                         rs.getObject("on_day", java.time.LocalDate.class),
                         rs.getString("origin")),
-                zone.getId(), userId, userId);
+                zone.getId(), app.hybrx.dto.PersonalRecord.MANUAL, app.hybrx.dto.PersonalRecord.DETECTED,
+                userId, app.hybrx.dto.PersonalRecord.RACE, userId);
     }
 
     /**

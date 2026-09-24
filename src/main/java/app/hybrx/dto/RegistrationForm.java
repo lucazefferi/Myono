@@ -2,7 +2,6 @@ package app.hybrx.dto;
 
 
 
-import app.hybrx.model.UserAccount;
 
 import java.time.LocalDate;
 

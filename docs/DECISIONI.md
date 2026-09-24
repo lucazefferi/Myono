@@ -44,6 +44,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
 - 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
 - 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
+- 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18857,3 +18858,36 @@ E un `from` con caratteri oltre l'ASCII torna alla home (S-204): un header non p
 token CSRF (S-202, circa 2,5 KB): per farne un gigabyte servono centinaia di migliaia di richieste,
 e un attacco di quella misura si ferma all'edge, non qui. Toglierla vuol dire spostare il token in un
 cookie: si decide a parte.
+
+## 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
+
+Il giro 5 ha riletto le correzioni del giro 4 come il giro 4 aveva letto quelle del 3, e quattro non
+reggevano del tutto: è la terza volta di fila, e la lezione resta quella della sezione (26).
+
+- **La nota degli obiettivi è una sola, l'ultima** (S-186). Il giro 4 l'aveva fatta passare dal
+  controllo dei doppioni: tolta la prenotazione, senza un conto, ogni frase diversa era una nota in più;
+  e una frase che una nota del coach già somigliava non si salvava, poi spariva con la potatura di
+  quella. Gli obiettivi scritti oggi prendono il posto di quelli del mese scorso: `rememberGoals`
+  sostituisce, e non confronta con le note di nessun altro.
+- **Le provenienze dei record sono costanti usate** (S-170). Il giro 4 le aveva scritte e nessuno le
+  leggeva: la query e il servizio riscrivevano le stringhe. Ora la query le riceve come parametri, e
+  una prova vuole la chiave di ognuna nelle due lingue.
+- **La prova degli enum legge ogni grafia** (S-197), in una classe sua con una prova delle forme:
+  una guardia che fallisce aperta si prova con quello che promette di vedere.
+- **La pagina oltre l'ultima dice dove si è** (S-194), e «l'ho fatta un altro giorno» propone oggi e
+  dice perché un giorno non va (S-168). Se una seduta fatta in un giorno già passato possa chiudersi lì
+  lo decide Davide (`DA-FARE.md` §13.11).
+
+E due porte del modello chiuse sul costo: il voto trattenuto non si richiede a ogni visita (S-214), e
+lo strumento della chat salva note con il tetto e il controllo dei doppioni delle note scritte a mano
+(S-215). Il codice morto del giro 5 (S-206) e undici gruppi di frasi false (S-205) - fra cui la
+specifica che citava versioni, librerie e proprietà mai esistite.
+
+La V105 cita `EveryEnumIsTheSameOnBothSidesTest`, che non è mai esistita: la prova che tiene gli enum
+è `EveryStoredEnumFitsItsCheckIT`. Una migrazione applicata non si tocca, e lo dice questa riga.
+
+*Non fatto, e perché*: un tetto per atleta sui venti posti di concorrenza (S-216) tocca dodici
+chiamanti per una voce bassa, con dieci atleti; resta aperta con la proposta. Il controllo delle
+risposte del modello (S-150, S-183, S-207…S-213, S-217, S-218) è il lotto 25, a parte, con i casi nel
+corpus prima delle regole; un secondo controllo fatto dal modello, «dopo, forse», è in `DA-FARE.md`
+§13.10.

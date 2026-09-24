@@ -81,8 +81,12 @@
                   hx-target="body" hx-swap="outerHTML">
                 <input type="hidden" name="why" value="MOVED">
                 <label class="microlbl" for="skip-move" th:text="#{skipbox.moveTo}">Move it to</label>
+                <!--/* Da oggi: e' il primo giorno che lo spostamento accetta. Il campo proponeva il
+                     giorno saltato, che rifiuta, e Salva premuto cosi' non faceva niente senza dirlo
+                     (scan, giro 5). */-->
                 <input type="date" id="skip-move" name="moveTo"
-                       th:value="${skipAsk.plannedOn()}" required>
+                       th:value="${skipMoveFrom}" th:min="${skipMoveFrom}" required>
+                <p class="form-error" th:if="${skipError}" th:text="#{${skipError}}">Not that day.</p>
                 <button class="btn btn-secondary" type="submit" th:text="#{skipbox.save}">Save</button>
             </form>
         </details>

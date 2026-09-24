@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import app.hybrx.model.DashboardBox;
-import app.hybrx.service.CoachReplyRenderer;
 
 /**
  * The coach's advice on file for one dashboard box, and everything needed to decide whether it

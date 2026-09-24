@@ -1,7 +1,5 @@
 package app.hybrx.archunit;
 
-import app.hybrx.model.UserAccount;
-import app.hybrx.security.CurrentUserProvider;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;

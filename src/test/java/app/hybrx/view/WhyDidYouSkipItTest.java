@@ -260,8 +260,33 @@ class WhyDidYouSkipItTest {
                 PlannedStatus.PLANNED, null, null));
     }
 
+    /**
+     * «L'ho fatta un altro giorno» propone oggi, non il giorno saltato, e un giorno rifiutato si dice.
+     *
+     * <p>Il campo era già scritto con il giorno della seduta, cioè un giorno passato che lo
+     * spostamento rifiuta: premendo Salva così com'era, la scatola tornava uguale e nessuno diceva
+     * perché (scan, giro 5).
+     */
+    @Test
+    @DisplayName("il giorno proposto è oggi, e un giorno rifiutato ha il suo perché")
+    void movingProposesTodayAndSaysNo() {
+        String html = render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                PlannedStatus.PLANNED, null, null),
+                java.util.Map.of("skipMoveFrom", LocalDate.of(2026, 9, 13),
+                        "skipError", "skipbox.error.moveTo"));
+
+        assertThat(html).contains("value=\"2026-09-13\"").contains("min=\"2026-09-13\"")
+                .doesNotContain("value=\"2026-09-12\"");
+        assertThat(html).contains("da oggi in avanti").doesNotContain("??");
+    }
+
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
     private static String render(PlannedSessionView missed) {
+        return render(missed, java.util.Map.of("skipMoveFrom", LocalDate.of(2026, 9, 13)));
+    }
+
+    private static String render(PlannedSessionView missed, java.util.Map<String, Object> extra) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -295,6 +320,7 @@ class WhyDidYouSkipItTest {
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("skipAsk", missed);
+        extra.forEach(context::setVariable);
         return ((TemplateEngine) engine).process("fragments/skip-box",
                 java.util.Set.of("skipBox"), context);
     }

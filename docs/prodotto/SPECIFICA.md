@@ -1204,7 +1204,10 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 - Le interazioni dinamiche nascono già come REST JSON: chat (`/api/chat/**`), serie per
   grafici (`/api/activities/{id}/telemetry`). Lo stato degli import era fra queste ed è
   stato tolto: vedi §4.6.
-- Contratti documentati con springdoc-openapi fin dall'MVP (§11.1).
+- Contratti documentati dal codice dei controller (§11.1).
+
+> **[v4.6] (2026-09-24)** Diceva «con springdoc-openapi fin dall'MVP»: la dipendenza non è mai
+  stata nel `pom.xml` (scan, giro 5).
 - Percorso di migrazione descritto in §16.3.
 
 ---
@@ -1216,7 +1219,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | Area | Tecnologia | Versione | Motivazione sintetica |
 |---|---|---|---|
 | Linguaggio | Java | 21 (LTS) | LTS, virtual threads, record, pattern matching |
-| Framework | Spring Boot | 3.3.x **[v1.1]** | Ecosistema unico per web, security, data, AI. *(v1.0 indicava 3.5.x; da allineare prima della fase AI — vedi DECISIONI.md §1.3)* |
+| Framework | Spring Boot | 3.5.x **[v4.6]** | Ecosistema unico per web, security, data, AI. *(v1.0 indicava 3.5.x; da allineare prima della fase AI — vedi DECISIONI.md §1.3)* |
 | Web | Spring MVC + Thymeleaf | — | SSR semplice, sicuro, senza build frontend |
 | Interattività | HTMX + JS vanilla mirato | 2.x | Chat e polling senza SPA |
 | Grafici | Chart.js | 4.x | Leggero, canvas, decimazione nativa |
@@ -1226,14 +1229,17 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | Time-series | TimescaleDB | 2.x | Hypertable, aggregati continui, compressione |
 | Vettori | pgvector | 0.7+ | RAG senza un secondo database |
 | Migrazioni | Flyway | — | Schema versionato e riproducibile |
-| AI | Spring AI + OpenAI API | 1.0.x | ChatClient, tool calling, VectorStore integrati |
+| AI | Spring AI + OpenAI API | 1.1.x **[v4.6]** | ChatClient, tool calling, VectorStore integrati |
 | Parsing FIT | Garmin FIT SDK (Java) | 21.205 | Decoder ufficiale del formato binario |
 | Cache | Caffeine | 3.x | In-process, niente Redis nell'MVP |
 | Rate limiting | Bucket4j | 8.x (`bucket4j_jdk17-core`) | Token bucket in-memory |
 | Connection pool | HikariCP | default Boot | Standard de facto |
-| API docs | springdoc-openapi | 2.x | Contratti REST pronti per lo split |
 | Test | JUnit 5, Mockito, Testcontainers, ArchUnit, spring-security-test, Awaitility | — | §13 |
-| Build | Maven (wrapper) | 3.9 | Convenzioni note |
+| Build | Maven | 3.9 | Convenzioni note |
+
+> **[v4.6] (2026-09-24)** Le versioni sono quelle del `pom.xml` (Spring Boot 3.5.16, Spring AI 1.1.8; la tabella diceva 3.3.x e
+1.0.x); la riga di springdoc-openapi è tolta perché la dipendenza non c'è mai stata, e il Maven wrapper
+non esiste: si usa il Maven installato (scan, giro 5).
 | Runtime/Deploy | Docker (immagine), Railway | — | Deploy riproducibile, TLS gestito dalla piattaforma |
 
 ## 5.2 Le scelte discusse
@@ -1855,7 +1861,7 @@ Utente → ChatOrchestrator (rate limit, budget, cronologia 10 coppie,
                            RAG memoria top-5 da pgvector WHERE user_id=?)
        → LLM (system prompt + contesto; decide le tool call)
        ⇄ Tool Java @Tool (userId dal ToolContext, mai dal modello;
-                          ownership check; max 5 call/turno;
+                          ownership check; max 5 giri/turno;
                           façade su activity/analytics/memory)
        → Risposta → Markdown → sanitizer OWASP → fragment HTML
                   → persistenza messaggi + token
@@ -1866,13 +1872,17 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 
 ## 9.2 Configurazione Spring AI
 
-- **ChatClient** con modello di default `gpt-4o-mini` (proprietà `app.ai.chat-model`,
-  sostituibile senza codice), `temperature 0.3`, `max_tokens 700`.
+- **ChatClient** con modello di default `gpt-4o-mini` (variabile `APP_AI_CHAT_MODEL`, cioè
+  `spring.ai.openai.chat.options.model`, sostituibile senza codice), `temperature 0.3`, `max_tokens 700`.
 - **EmbeddingModel**: `text-embedding-3-small`, 1536 dimensioni — coerente con
   `VECTOR(1536)` a schema.
-- **VectorStore**: `PgVectorStore` sulla tabella `ai_memory`, con filtro obbligatorio
-  per `user_id` incapsulato in `MemoryService`.
-- Timeout client: 30 s; retry: 1 tentativo aggiuntivo su 429/5xx con backoff 2 s.
+- **Memoria**: la tabella `ai_memory` letta e scritta in SQL da `AiMemoryRepository` (pgvector,
+  distanza coseno), con il filtro per `user_id` in ogni query, dietro `MemoryService`.
+- Timeout e ritentativi: §9.10.
+
+> **[v4.6] (2026-09-24)** Diceva `app.ai.chat-model` (la proprietà non esiste), un `PgVectorStore`
+(mai usato: le query sono scritte a mano, per avere il filtro dell'atleta in ognuna) e «30 s, backoff
+2 s», che §9.10 e `AiConfig` smentivano (scan, giro 5).
 
 > **Alternativa valutata e scartata (luglio 2026): Gemini.** Gemini 2.5 Flash-Lite
 > costa oggi meno ($0.10/$0.40 per 1M token contro $0.15/$0.60), ma viene ritirato
@@ -2009,8 +2019,11 @@ dalla prima domanda (troncatura, non LLM). Nessuno streaming token-per-token nel
 
 - Ogni numero citato deve provenire dai risultati dei tool; se i dati non bastano, il
   coach lo dichiara. Vietate diagnosi mediche.
-- Se un tool fallisce, il modello riceve `{"error": "TEMPORARY_FAILURE"}` e istruzione
+- Se un tool fallisce, il modello riceve il messaggio dell'eccezione (Spring AI) e l'istruzione
   di comunicare il disservizio senza inventare dati.
+
+> **[v4.6] (2026-09-24)** Diceva `{"error": "TEMPORARY_FAILURE"}`: nessun punto del codice lo produce
+(scan, giro 5).
 - Suite di valutazione leggera: 15 domande canoniche con asserzioni sui tool invocati e
   sui numeri citati, eseguita a ogni cambio di prompt o modello.
 
@@ -2307,8 +2320,8 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 
 - Due famiglie di controller: **MVC** (viste/fragment) e **REST** sotto `/api/**`
   (JSON). Entrambe sottili: binding, chiamata service, mapping risposta.
-- Gli endpoint `/api/**` sono documentati con springdoc-openapi (UI disabilitata in
-  prod).
+- Gli endpoint `/api/**` sono documentati nel codice dei controller. *[v4.6] (2026-09-24) Diceva
+  springdoc-openapi: mai stato nel `pom.xml`.*
 - JSON: camelCase, date ISO-8601 UTC, unità nei nomi campo; paginazione con `page`,
   `size`, risposta con `content`, `totalElements`, `totalPages`.
 
@@ -2447,8 +2460,10 @@ regressioni sulle regole critiche); eval leggera on-demand con 15 domande canoni
   `…AndUserId`.
 - **[v1.1]** Vietata la lettura diretta di `SecurityContextHolder` fuori da
   `common`/`auth`.
-- Vietato l'uso diretto di `VectorStore` fuori da `MemoryService`; vietato `th:utext`
-  nei template salvo il fragment chat che riceve output sanificato.
+- Vietato leggere o scrivere `ai_memory` fuori da `MemoryService`; vietato `th:utext` nei template
+  salvo le espressioni che `UnescapedOutputTest` ammette per nome, tutte già sanificate.
+  *[v4.6] (2026-09-24) Diceva «salvo il fragment chat»: i frammenti che lo usano sono cinque (chat,
+  commenti dei riquadri, note, prontezza, seduta), e la prova tiene ogni espressione scritta così.*
 
 ## 13.7 Performance smoke test
 
@@ -2463,8 +2478,8 @@ o query analitiche.
 
 ## 14.1 Build
 
-Maven wrapper; plugin: enforcer (versioni JDK/Maven), Spotless, JaCoCo (soglie) e
-spring-boot (layered jar). Un solo modulo Maven: la modularità è per package (§4.3).
+Maven; plugin: JaCoCo e spring-boot (layered jar). *[v4.6] (2026-09-24) Diceva «Maven wrapper;
+enforcer, Spotless»: non ci sono mai stati.* Un solo modulo Maven: la modularità è per package (§4.3).
 
 ## 14.2 Immagine Docker
 

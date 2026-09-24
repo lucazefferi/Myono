@@ -185,10 +185,6 @@ public class Activity {
         return externalId;
     }
 
-    public String getMergedExternalId() {
-        return mergedExternalId;
-    }
-
     public void setMergedExternalId(String mergedExternalId) {
         this.mergedExternalId = mergedExternalId;
     }

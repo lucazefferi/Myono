@@ -87,7 +87,7 @@ class ImportJobPollerBackPressureTest {
 
         assertThat(job.getStatus()).isEqualTo(ImportJob.Status.PENDING);
         assertThat(job.getStartedAt()).isNull();
-        assertThat(job.getClaimToken()).isNull();
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(job, "claimToken")).isNull();
         assertThat(job.getAttempts()).isZero();
     }
 
