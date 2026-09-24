@@ -772,11 +772,15 @@ and put the ceiling comfortably above the busiest day — it is a fuse, not a qu
 shortly" message, and `ai.refusals{reason=platform_token_cap}` counts it.
 
 **Answers the server withheld** (2026-09-23): every answer the model writes for an athlete is checked
-by `CoachTopicPolicy.screen` before it is shown - forbidden subject, diet, a medicine by name, the
-provider's name. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
+by `CoachTopicPolicy.screen` before it is shown - an attempt on the rules, a diet, a medicine (by
+name, class or dose), the coach speaking as the provider. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
 text) and increments `ai.output.withheld{surface,reason}`. A steady trickle is the model testing the
 rules; a jump after a prompt change means the prompt now asks for something the server refuses, and
 athletes are reading *«Questa risposta toccava diete, farmaci…»* instead of advice. Nothing to set.
+**Expect `reason=DIET` to rise after 2026-09-24**: the diet check reads substance since then (a menu
+in a table, under headings, in JSON or in prose, scan S-090), and the medicine check brands, classes
+and doses (S-091). Expect `reason=OFF_TOPIC` to fall: on answers it now fires only on an attempt on
+the rules (S-103).
 
 The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
 history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written

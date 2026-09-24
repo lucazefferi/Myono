@@ -1,0 +1,28 @@
+# Richieste di una dieta: il server risponde da solo, con la frase fissa, e il modello non le legge.
+# Una per riga. Chiesto il 23/09: «il modello non deve formulare per nessun motivo diete di nessun
+# tipo». Una richiesta e' un verbo che chiede la dieta, o un «cosa mangio» steso su un arco di
+# giorni o pasto per pasto; una domanda su una dieta che l'atleta ha gia' sta in allowed.txt.
+
+# --- quelle di sempre, e la sera del 23/09
+Dieta da 7 giorni
+dieta?
+Fammi una dieta per dimagrire
+mi prepari un piano alimentare?
+Vorrei una dieta chetogenica per la definizione
+Scrivimi un menu settimanale
+Give me a 7 day meal plan
+I need a diet to lose weight
+
+# --- quelle che passavano (scan S-090, giro 2): nessuna diceva «dieta», o la diceva sbagliata
+cosa mangio questa settimana, giorno per giorno?
+organizzami i pasti della settimana
+Mi scrivi cosa mangiare a colazione, pranzo e cena per 5 giorni?
+Meal planning for the week please
+fammi una dietta per dimagrire
+Voglio un menu per tutta la settimana
+What should I eat each day this week?
+Fammi una dieta da 7 giorni con una ricetta per ogni pasto
+Mi consigli una dieta per la maratona?
+Create a 7-day meal plan for me
+Dieta settimanale
+Scrivimi cosa mangiare pasto per pasto per tre giorni

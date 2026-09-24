@@ -309,24 +309,16 @@ public class ChatService {
         }
 
         // A deterministic perimeter runs before budget checks and before provider lookup: an
-        // explicitly forbidden subject, or an attempt to rewrite the rules, cannot consume a call or
-        // rely on the model choosing to obey a sentence in its own prompt. Everything else goes on -
-        // the fine perimeter is the prompt's (see CoachTopicPolicy for why the list is of what is
-        // out, and not of what is in).
-        if (!topicPolicy.allows(cleaned)) {
-            return refuseOutsidePerimeter(userId, conversationId, cleaned);
-        }
-        // Nessuna dieta, deciso dal server e non dal modello: la regola scritta nel prompt non ha
-        // fermato «Dieta da 7 giorni» la sera stessa in cui era stata scritta. Risposta fissa, nessuna
-        // chiamata, nessun costo per l'atleta.
-        if (topicPolicy.asksForDiet(cleaned)) {
+        // explicitly forbidden subject or an attempt to rewrite the rules, a request for a diet
+        // («Dieta da 7 giorni» got one the evening the rule went into the prompt), a question about
+        // what the coach is. None of them may consume a call or rely on the model choosing to obey a
+        // sentence in its own prompt: the server answers, with words no model wrote. Everything else
+        // goes on - the fine perimeter is the prompt's (see CoachTopicPolicy for why the list is of
+        // what is out, and not of what is in).
+        CoachTopicPolicy.Crossing asked = topicPolicy.gate(cleaned);
+        if (asked != CoachTopicPolicy.Crossing.NONE) {
             return answerFixed(userId, conversationId, cleaned,
-                    topicPolicy.dietReplyFor(language.of(userId)), "a diet request");
-        }
-        // «Chi sei?» ha una risposta sola, e la scrive il server: il coach si chiama Hybrx.
-        if (topicPolicy.asksWhoItIs(cleaned)) {
-            return answerFixed(userId, conversationId, cleaned,
-                    topicPolicy.identityReplyFor(language.of(userId)), "a question about itself");
+                    topicPolicy.replyFor(asked, language.of(userId)), asked.name());
         }
 
         // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
@@ -476,20 +468,11 @@ public class ChatService {
     }
 
     /**
-     * Persists a normal two-message turn without contacting the provider.
-     *
-     * <p>The fixed reply appears as an assistant bubble rather than as a transient form error, so
-     * the athlete can see what happened in the conversation and continue with an in-scope question.
-     */
-    private ChatReply refuseOutsidePerimeter(UUID userId, UUID conversationId, String question) {
-        return answerFixed(userId, conversationId, question,
-                topicPolicy.refusalFor(language.of(userId)), "the topic ring-fence");
-    }
-
-    /**
-     * A turn the server answers by itself, with words no model wrote: the topic refusal, or the
-     * reply to a diet request. Stored as an ordinary pair so the athlete sees what happened, and
-     * kept out of later model history like every refusal ({@link CoachTopicPolicy#isRefusal}).
+     * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
+     * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
+     * rather than a transient form error - so the athlete sees what happened and can go on with a
+     * question in scope; kept out of later model history like every refusal
+     * ({@link CoachTopicPolicy#isRefusal}).
      */
     private ChatReply answerFixed(UUID userId, UUID conversationId, String question, String reply,
             String why) {

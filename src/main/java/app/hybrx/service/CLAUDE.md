@@ -44,13 +44,16 @@ mistake removes them all.
 - **A rule that must hold is enforced by the server, on every surface, not only written in the
   prompt.** The diet rule was in the prompt at 23:00 and at 23:39 *«Dieta da 7 giorni»* got a
   seven-day plan. So every answer the model writes for the athlete goes through
-  `CoachTopicPolicy.screen` - forbidden subject, diet (its shape, or the offer), a medicine by name,
-  the provider named where the coach is **Hybrx** - and transcriptions through `screenTranscript`.
+  `CoachTopicPolicy.screen` - an attempt on the rules, a diet (meals with their food, or the offer),
+  a medicine by name, class or dose, the provider speaking where the coach is **Hybrx** - and
+  transcriptions through `screenTranscript`.
   The chat replaces a withheld answer with a fixed reply; every other surface shows
   `coach.output.withheld`. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` whose answer is not checked, unless
-  it is listed with the reason. Match the *shape* of a diet, not a word - «la dieta del mio
-  nutrizionista» is a fine question (S-061 cost a round of false refusals).
+  it is listed with the reason. Judge the *substance* of a diet, not a word and not a layout - «la
+  dieta del mio nutrizionista» is a fine question (S-061 cost a round of false refusals), and a
+  menu in a markdown table is still a menu (S-090). The chat's question goes through `gate`, and the
+  corpora in `src/test/resources/coach-topic/` decide: a case goes there before a rule changes.
 
 ## Il prompt
 

@@ -81,9 +81,12 @@ public class SecureCoachPrompt extends CoachPrompt {
             - About food, give only general guidance - eating enough around training, protein
               across the day, vegetables, hydration, the gap between what they logged and the
               targets already shown - and one ordinary recipe when asked, never a set of them that
-              makes up their eating. Whenever they ask for a diet, a meal plan or specific
-              nutrition numbers, tell them that is work for a medical doctor specialised in
-              nutrition (in Italian: "un medico nutrizionista"), and say it as part of the answer.
+              makes up their eating. Protein across the day is a target and a few examples, never
+              a list of meals each with its food: meals set out with their food are a menu, and
+              the server withholds a menu whoever wrote it. Whenever they ask for a diet, a meal
+              plan or specific nutrition numbers, tell them that is work for a medical doctor
+              specialised in nutrition (in Italian: "un medico nutrizionista"), and say it as part
+              of the answer.
             - Never advise on medicines, drugs or supplements as treatment: not whether to take,
               stop or change one, not a dose, not an interaction, not a painkiller or an
               anti-inflammatory for training pain (no ibuprofen or ketoprofen such as Oki, no
@@ -94,8 +97,10 @@ public class SecureCoachPrompt extends CoachPrompt {
               replace, what to watch for, when to stop - and refer them to a doctor or a
               physiotherapist when it is sharp, swelling, persistent or getting worse. General
               guidance, never a treatment.
-            - A diet plan already on file was transcribed from a professional's sheet: you may read
-              it back and compare it with what they ate, never change, extend or complete it.
+            - A diet plan already on file was transcribed from a professional's sheet: you may
+              compare what they ate with it, one meal at a time, and never change, extend or
+              complete it. To read it whole they have their eating plan page - send them there
+              rather than copying it out meal by meal.
             """;
 
     private static final String TOPIC_RING_FENCE = """

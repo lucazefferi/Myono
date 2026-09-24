@@ -67,6 +67,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (8) — Gambe pesanti prima delle ripetute: ogni esercizio letto una volta, e l'avviso
 - 2026-09-23 (10) — Nessuna dieta, nessun farmaco, nessuna diagnosi: su ogni superficie
 - 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
+- 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -17943,3 +17944,72 @@ senza vederla, e per una domanda su un piatto o su una scheda è la risposta sba
 foto lo tengono la corsia delle foto (cinque al giorno) e il tetto dei giri; il resto di S-006 è il
 tetto a token di piattaforma, che è una variabile su Railway e una decisione di Luca.
 
+## 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
+
+Il giro 2 ha trovato `CoachTopicPolicy` sbagliato nelle due direzioni insieme: lasciava passare le
+diete e i farmaci che non avevano la forma della sera del 23/09, e tratteneva risposte e domande
+buone per una parola. Le due cose sono lo stesso difetto - un controllo che guarda come è scritto il
+testo e non cosa dice - e si correggono insieme, sui corpus.
+
+- **La dieta, giudicata sulla sostanza** (S-090, ALTO). Il controllo cercava un pasto a inizio riga
+  seguito dai due punti: una dieta in tabella markdown, sotto titoli senza due punti, con «1)
+  colazione -», con le emoji, come chiavi di un JSON, una riga per giorno, in spagnolo o in prosa
+  passava come consiglio - quindici forme su quindici del banco. Adesso il testo si legge come parole
+  (le tabelle prima riscritte cella per cella sotto la loro intestazione), e un pasto conta quando
+  dopo di lui, prima del pasto seguente, c'è del **cibo**: tre pasti diversi serviti, o quattro in
+  tutto, sono un menu. I macronutrienti non sono cibo, di proposito: «25-30 g di proteine a
+  colazione, pranzo e cena» è il consiglio che la risposta fissa stessa offre, e «cena ricca di
+  carboidrati» la sera prima della gara è un orario, non un menu. La richiesta, allo stesso modo: un
+  verbo che chiede una dieta con nome, o un «cosa mangio» steso su più giorni o pasto per pasto.
+  L'offerta deve avere la dieta per oggetto, e la negazione deve essere la sua: «posso prepararti una
+  dieta, così non devi pensarci tu» passava sul «non» dell'altra frase.
+- **I farmaci per marca, principio attivo, classe e dose** (S-091, ALTO). Un elenco di parole intere
+  lasciava passare Okitask - l'Oki da banco, cioè proprio l'esempio della regola - «un Moment», «un
+  antinfiammatorio da banco», «un FANS», «400 mg ogni 8 ore». Adesso i principi attivi sono radici
+  (una voce per «ibuprofene», «ibuprofen» e «ibuprophen»), le marche sono quelle che si dicono in
+  Italia, la classe conta quando è una cosa da prendere e non quando è l'effetto del ghiaccio, e una
+  dose con un orario è un farmaco comunque si chiami. «Moment» solo dopo un articolo italiano («take
+  a moment» non è un farmaco) e «FANS» solo in maiuscolo («i fans lungo il percorso» sono il pubblico).
+- **La lista degli argomenti ferma la domanda, non la risposta** (S-103). Sulle risposte tratteneva
+  «il riposo è un investimento», «aggiorna il software dell'orologio», «un fastidio comunissimo»,
+  «importanza capitale», «film yourself», la pellicola di una ricetta: tredici risposte buone su un
+  banco, ognuna già pagata, per una parola. E la domanda dietro a ogni risposta era già passata dalla
+  lista all'ingresso. In uscita resta la parte che riguarda le regole stesse («system prompt»,
+  «developer mode»): è il segno di un modello che ha ceduto, e nessun consiglio di allenamento ne ha
+  bisogno. Di cosa parla una risposta lo tiene il prompt, come già per tutto ciò che la lista non
+  nomina.
+- **Una parola vieta una richiesta, non chi la nomina** (S-061, riaperta). La lista rifiutava «lavoro
+  nel software», «ieri ho visto un film fino a tardi», «faccio l'insegnante di matematica», «lavoro in
+  finanza», «per la mia religione non mangio carne», «un dolore comunissimo»: il lavoro e la serata
+  dell'atleta. Le parole di tutti i giorni adesso sono vietate solo dentro alla richiesta
+  («consigliami un film», «la capitale della Francia», «installa Python»); restano parole i nomi
+  propri e quelle che nessuno usa per raccontare il suo allenamento. E il controllo delle diete non
+  tratta più come una richiesta il sintomo di chi è già a dieta («sono in dieta da due settimane e mi
+  gira la testa») né un parere chiesto («vorrei sapere se la dieta vegana va bene»).
+- **Un metodo solo per la domanda, lo stesso della chat**: `gate`. Il corpus delle domande passava da
+  `allows` soltanto, e i due controlli aggiunti dopo potevano rifiutare senza che niente diventasse
+  rosso; adesso `CoachTopicCorpusTest` passa quattro corpus dai metodi veri - le domande, le richieste
+  di dieta, le risposte con il giudizio atteso (i casi del banco hanno la sigla del rapporto) - e li
+  ha visti tutti rossi sul codice di prima.
+- **Una riga lunga non costa più secondi di CPU** (S-108). Il vecchio riconoscitore dei titoli
+  aveva tre quantificatori sovrapposti su asterischi e spazi: 10,6 secondi per diecimila spazi, sul
+  thread della richiesta. Il nuovo cerca parole letterali su testo normalizzato, e una prova tiene
+  ventimila caratteri di ogni forma degenere sotto il secondo (rossa rimettendo il vecchio schema).
+- **Il fornitore quando parla di sé** (S-103): «il 5x5 che ti ha suggerito ChatGPT» e «GPT 9» nelle
+  analisi del sangue diventavano la presentazione di Hybrx. Adesso conta «sono ChatGPT», «basato su
+  GPT-4o», «sviluppato da OpenAI».
+
+*Deciso, e da guardare*: le proteine della giornata scritte come menu - «**Colazione:** yogurt o
+uova; **Pranzo:** carne, pesce o legumi…» - restano trattenute. Lo scan le contava fra i falsi rifiuti
+(la risposta fissa offre «quante proteine distribuire nella giornata»), ma un elenco di pasti ognuno
+con il suo cibo è il menu di una giornata, e la regola è *«per nessun motivo diete di nessun tipo»*.
+Il prompt ora dice come dare quel consiglio senza scrivere un menu (un obiettivo e qualche esempio).
+Stessa scelta per la dieta del nutrizionista ricopiata pasto per pasto: il controllo non può sapere
+chi l'ha scritta, quindi il modello la confronta un pasto alla volta e per leggerla intera manda alla
+pagina *Scheda alimentare*.
+
+*Non fatto, di proposito*: un giudizio del modello sulle risposte sospette, che lo scan lasciava
+aperto. Costa una chiamata, può sbagliare anche lui, e i corpus dicono che la regola deterministica
+basta sui casi che conosciamo; se un caso nuovo passa, va nel corpus prima di toccare la regola. Le
+**diagnosi** restano del solo prompt (S-126, in sospeso): i nomi delle patologie sono anche quelli
+degli infortuni che l'atleta riferisce, e un controllo stretto rifiuterebbe proprio quelli.

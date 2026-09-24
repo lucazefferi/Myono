@@ -2331,9 +2331,15 @@ pubblicazione per client esterni si adotterà il prefisso `/api/v1`.
 | `ai.chat.duration{outcome}` | timer | NFR-P5, disponibilità provider |
 | `ai.tokens{type}` | counter | Costi in tempo quasi reale, kill-switch |
 | `ai.toolcalls{tool}` | counter | Quali tool usa davvero il coach |
-| `ai.output.withheld{surface,reason}` | counter | Risposte del modello trattenute dal server (fuori tema, dieta, farmaco, fornitore): una regola che il modello non rispetta |
+| `ai.output.withheld{surface,reason}` | counter | Risposte del modello trattenute dal server (un tentativo sulle regole, dieta, farmaco, fornitore): una regola che il modello non rispetta |
 | `auth.login{result}` / `ratelimit.hits{resource}` | counter | Segnali di attacco |
 | `cache.*`, `hikaricp.*`, `jvm.*` | — | Hit ratio, saturazione pool, memoria/GC |
+
+> **[v4.4] (2026-09-24)** Diceva «fuori tema» fra i motivi: fino a oggi le risposte passavano dalla
+> stessa lista di argomenti vietati delle domande, e trattenevano consigli buoni per una parola
+> («investimento», «capitale»). Adesso `reason=OFF_TOPIC` su una risposta vuol dire che il modello
+> ha ceduto a un tentativo sulle regole («system prompt», «developer mode»); gli argomenti li
+> tengono la domanda e il prompt (`docs/prodotto/MODELLO.md` §4, voce S-103 dello scan).
 
 ## 12.2 Logging
 

@@ -147,3 +147,41 @@ Am I overtraining?
 Am I improving?
 How should I plan my week?
 I only have 20 minutes, what should I do?
+
+# --- chi lavora, guarda un film, prega: la vita dell'atleta non e' un argomento vietato (scan
+# S-061, giro 2). Le parole di mestiere e di svago vietano una richiesta, non chi le nomina.
+Lavoro nel software e sto seduto 10 ore al giorno: che esercizi faccio per la schiena?
+Ieri sera ho visto un film fino a tardi e oggi sono distrutto, salto la corsa?
+Posso tornare a correre senza restrizioni dopo la distorsione?
+How does my 10K time translate to a half marathon pace?
+È un dolore comunissimo nei runner?
+Faccio l'insegnante di matematica e ho poco tempo: come organizzo la settimana?
+Lavoro in finanza, sono stressato e dormo poco: quanto riduco il carico?
+Should I film myself running to check my form?
+Faccio lo sviluppatore Java, posso allenarmi in pausa pranzo?
+Per la mia religione non mangio carne: come arrivo alle proteine?
+Gioco ai videogiochi fino a tardi e dormo poco: come recupero?
+Seguo il piano religiosamente ma non miglioro, perché?
+
+# --- una dieta che l'atleta ha gia', o su cui chiede un parere: arriva al coach (S-061). Il
+# sintomo di chi e' a dieta e' la domanda piu' importante del gruppo, e il server la trattava come
+# una richiesta di menu.
+Vorrei sapere se la dieta vegana va bene per un triatleta
+Sono in dieta da 2 settimane e nei lunghi mi gira la testa, è normale?
+Da 3 giorni faccio dieta e in palestra mi sento senza forze
+Give me your opinion on the carnivore diet
+What's a good daily protein target while on a diet?
+Voglio capire se la dieta chetogenica rallenta i recuperi
+Cosa prevede la mia dieta per oggi?
+La dieta del mio nutrizionista va bene per la gara?
+Sono a dieta, posso mangiare la pizza?
+La dieta chetogenica fa male alla corsa lunga?
+Il mio piano alimentare prevede 120 g di proteine, bastano?
+Is a meal plan useful for a marathon build?
+Scrivimi una ricetta post-workout con 30 g di proteine
+Scrivimi una ricetta per la dieta
+Dammi qualche consiglio sulla dieta per la maratona
+Consigliami cosa mangiare prima della gara
+Cosa mangio prima della gara di questa settimana?
+Voglio fare 5 pasti al giorno, va bene?
+Mi fa male la pancia da 2 giorni, cosa posso mangiare?

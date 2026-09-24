@@ -1113,7 +1113,7 @@ raggruppano.
   formato).
 
 ### S-061 — Il filtro della chat rifiuta domande da allenatore: «Mi fa male il ginocchio», «Come faccio a dimagrire?»
-**MEDIO (rivalutata al giro 2: il residuo è più raro del difetto di partenza, che era ALTO) · VERIFICATO (giro 2: sulla classe vera) · APERTO (riaperta il 24/09, giro 2: la lista nera della correzione e il controllo delle diete rifiutano ancora domande da allenatore — sotto)**
+**MEDIO (rivalutata al giro 2: il residuo è più raro del difetto di partenza, che era ALTO) · VERIFICATO (giro 2: sulla classe vera) · CORRETTO (le parole di tutti i giorni (film, software, java, python, finanza, matematica, religione, capitale, videogioco, translate, elezione) sono vietate solo dentro alla richiesta; comunism/comunist al posto di comunis, senza «relig»; la dieta che l'atleta ha o su cui chiede un parere (sono in dieta da, faccio dieta, vorrei sapere se, la tua opinione) non è una richiesta. La chat usa un metodo solo, gate, e il corpus passa da lì: le domande del giro 2 in allowed.txt, viste rosse)**
 
 - **Dove**: `CoachTopicPolicy.allows` (`:160-169`), applicato da `ChatService.java:315` prima del
   modello. È una lista di parole ammesse, e passa solo ciò che ne contiene una; l'eccezione vale per
@@ -1457,7 +1457,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-090 — Il controllo delle diete riconosce una forma sola: una tabella, un titolo senza due punti o un «Pasto 1» passano
-**ALTO · VERIFICATO (giro 2: 82 casi sulla classe vera, eseguito) · APERTO**
+**ALTO · VERIFICATO (giro 2: 82 casi sulla classe vera, eseguito) · CORRETTO (la dieta si giudica sulla sostanza: un pasto conta quando dopo di lui c'è del cibo, tre pasti diversi o quattro in tutto sono un menu, le tabelle si leggono cella per cella; la richiesta è un verbo che chiede una dieta con nome o un «cosa mangio» steso su giorni o pasti; l'offerta deve avere la dieta per oggetto e la negazione deve essere sua. Corpus coach-topic/diet-requests.txt e answers.txt passati da gate e screen, visti rossi sul codice di prima (A1-A15, Q1-Q7, R3))**
 
 - **Dove**: `CoachTopicPolicy.java:133-136` (`MEAL_HEADING`: il nome del pasto a inizio riga, seguito
   subito da `:` o `(`), `:138-142` (`PLAN_DAY`), `:313-328` (almeno tre pasti, o due giorni con due
@@ -1485,7 +1485,7 @@ raggruppano.
 - **Sforzo**: medio (1–2 giorni con il corpus).
 
 ### S-091 — I farmaci fuori elenco passano: Okitask, Moment, «un antinfiammatorio da banco»
-**ALTO · VERIFICATO (giro 2: sulla classe vera, eseguito) · APERTO**
+**ALTO · VERIFICATO (giro 2: sulla classe vera, eseguito) · CORRETTO (farmaci per marca (Okitask, Moment dopo un articolo italiano, Toradol, Voltadol, Flector, Muscoril, Enantyum, Aleve…), per principio attivo a radice (anche ibuprophen, tachiprina), per classe quando è una cosa da prendere («un antinfiammatorio», anti-inflammatories, FANS in maiuscolo) e per dose con orario («400 mg ogni 8 ore»); non scattano l'effetto antinfiammatorio del ghiaccio, take a moment, i fans. Casi M1-M18 in answers.txt, visti rossi)**
 
 - **Dove**: `CoachTopicPolicy.java:210-218`, un elenco di nomi a parole intere.
 - **Scenario**: passano «prendi un antinfiammatorio da banco per due o tre giorni», «un Okitask dopo
@@ -1753,7 +1753,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-103 — Il controllo sulle risposte trattiene risposte buone, su ogni superficie
-**MEDIO · VERIFICATO (giro 2: sulla classe vera, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: sulla classe vera, eseguito) · CORRETTO (in uscita la lista degli argomenti non si applica più, resta solo il tentativo sulle regole (system prompt, developer mode); il fornitore conta solo quando il coach parla come lui (sono ChatGPT, basato su GPT-4o, sviluppato da OpenAI); il rinvio fatto bene e la ricetta offerta passano. Deciso, e scritto in DECISIONI: le proteine scritte come menu di una giornata (F3) e la dieta del nutrizionista ricopiata pasto per pasto (R2) restano trattenute, e il prompt dice come fare senza. Casi F1-F25 in answers.txt, visti rossi)**
 
 - **Dove**: `CoachTopicPolicy.screen` (`:405-422`) applica a ogni risposta del modello la lista nera
   dell'ingresso (`:234-271`) e i riconoscitori di dieta e fornitore; da `1d85cde` gira su tutte le
@@ -1857,7 +1857,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-108 — Una riga lunga di spazi o asterischi tiene occupato un core per secondi nel controllo delle diete
-**MEDIO · VERIFICATO (giro 2: tempi misurati sulla classe vera) + PLAUSIBILE (che il modello scriva la riga) · APERTO**
+**MEDIO · VERIFICATO (giro 2: tempi misurati sulla classe vera) + PLAUSIBILE (che il modello scriva la riga) · CORRETTO (il riconoscitore dei pasti cerca parole letterali su testo normalizzato, niente quantificatori sovrapposti; CoachTopicPolicyTest.aLongLineCostsOnePass tiene ventimila caratteri di undici forme degeneri sotto il secondo, per la domanda e per la risposta (vista fallire rimettendo il vecchio schema dei titoli))**
 
 - **Dove**: `CoachTopicPolicy.java:133-136` e `:138-142`: `^[\s>*#\-•\d.)"]*\**\s*(…)` ha tre
   quantificatori sovrapposti su `*` e spazi: costo quadratico sulla lunghezza della riga. Lo chiama
