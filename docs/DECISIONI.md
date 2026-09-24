@@ -294,6 +294,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (9) — La chiusura dello scan di produzione, voce per voce
 - 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
 - 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
+- 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -17833,4 +17834,42 @@ con il contesto intero su un PostgreSQL 16 locale, e resta in un `*IT` per la CI
 *Non fatto qui, e perché*: niente strip dei metadati dentro al WebP, che avrebbe tenuto il formato
 accettato: un secondo modo di pulire una foto è un secondo posto da tenere giusto, e al modello basta
 uno screenshot.
+
+## 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
+
+La prima parte del lotto sui tetti del modello: chi paga cosa, e con quale tetto. Ogni correzione ha la
+prova vista fallire, anche togliendo un pezzo alla volta quelle nuove di `AiBudgetGuard`; la query
+nuova è provata su un PostgreSQL 16 locale e resta in un `*IT` per la CI.
+
+- **Le domande dell'atleta sono le righe senza corsia** (S-113). Il conteggio escludeva quattro
+  corsie per nome, una per parametro, e il javadoc diceva già che la quinta sarebbe stata il momento
+  di cambiare forma. La quinta è arrivata: una corsia è un prefisso che finisce con i due punti,
+  `recordCall` rifiuta i due punti altrove, e la query è `feature NOT LIKE '%:%'`. Scelto al posto di
+  un quinto parametro perché una corsia dimenticata in un elenco finiva fra le domande senza che
+  niente lo dicesse; ora una corsia nuova non tocca la query, e un'etichetta sbagliata si rompe nelle
+  prove. Il controllo sta prima del `try` delle prenotazioni: dentro, un errore del codice sarebbe
+  stato raccontato come «registro giù».
+- **Il lavoro che nessuno ha chiesto ha una corsia sua** (S-113, S-007): l'analisi e la
+  compattazione della notte e la lettura dei carichi degli esercizi, `service:`, 12 al giorno per
+  atleta e al più il 30% del tetto di piattaforma. Erano fra le 25 domande - perse per un lavoro mai
+  visto - e la notte poteva spendere da sola tutto il tetto di piattaforma. I due numeri sono
+  costanti con il loro perché e non variabili: non c'è niente da tarare finché il tetto di
+  piattaforma resta quello che è.
+- **Un pasto scritto è una domanda** (S-092): la stima chiedeva sempre la corsia delle foto, e dal
+  sesto pasto scritto il diario si fermava proprio con «scrivilo».
+- **La data si legge prima del posto** (S-049, riaperta): la proposta della settimana la leggeva
+  fuori dal `try` che rilascia il posto, e con il pool esaurito i posti si perdevano. Controllati
+  gli altri otto chiamanti: fra il posto e il `try` non hanno niente che vada al database.
+- **Ogni rifiuto di corsia si conta** (S-115), e **la nota scritta a mano si prenota sotto il
+  lucchetto** (S-116): dieci salvataggi in parallelo a 24 su 25 passavano tutti. La guardia delle
+  foto pretende anche `reservePhoto`.
+- **Segnare una data ha un limite all'ora** (S-097): ogni data manda la sua nota al modello fuori da
+  ogni domanda contata. Il limite sta sull'endpoint e non sugli embedding in generale: gli altri
+  stanno dentro a un completamento già contato, e l'altra eccezione - il motivo di una seduta
+  saltata - è limitata dalla seduta stessa, che si salta una volta. Corretto il javadoc di
+  `UNCAPPED_PREFIX`, che diceva «ogni embedding sta sotto un completamento».
+
+*Non fatto qui, e perché*: nessun posto di concorrenza per gli embedding della memoria. Il tetto di
+concorrenza del lavoro di sfondo è l'esecutore degli `@Async`, che è S-096 nel lotto 3b; prenderne
+uno anche qui avrebbe fatto perdere la nota di una chiamata che il posto l'aveva già.
 

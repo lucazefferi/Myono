@@ -39,11 +39,14 @@ import app.hybrx.util.RateLimiter;
  *       restart does not hand anyone a fresh allowance, over a window that opens at the first
  *       call after the previous one expired and runs to the athlete's next local midnight, but
  *       never less than twenty hours ({@link AthleteClock#allowanceWindowStart}, V71). One
- *       interaction is one completion the athlete asked for. Three kinds are not among them, each
+ *       interaction is one completion the athlete asked for. Four kinds are not among them, each
  *       with a lane and a ceiling of its own: photographs ({@link #PHOTO_PREFIX}, an upload counts
  *       once and not once per image, because every picture in it travels in the same request),
- *       the advice under the dashboard boxes ({@link #ADVICE_PREFIX}) and the reading of what the
- *       athlete wrote for a note ({@link #NOTES_PREFIX}).
+ *       the advice under the dashboard boxes ({@link #ADVICE_PREFIX}), the reading of what the
+ *       athlete wrote for a note ({@link #NOTES_PREFIX}) and the work nobody asked for this minute
+ *       - the nightly insight and compaction, the reading of exercise loads
+ *       ({@link #SERVICE_PREFIX}). A lane is a prefix ending in a colon, and only a lane has one
+ *       ({@link #recordCall}): the athlete's interactions are the rows without.
  *   <li><b>20 concurrent calls across the process</b> — bounds what the provider can bill at any
  *       one instant, and stops a traffic spike turning into a queue of paid requests.
  *   <li><b>A daily cap for the whole platform</b> — the same ledger, counted across every athlete.
@@ -176,11 +179,13 @@ public class AiBudgetGuard {
      * embeddings stop being negligible, the number is already there to see it.
      *
      * <p>Uncapped in both directions, which is the part that is easy to get wrong. An embedding is
-     * neither counted against the cap nor refused by it: every one of them happens inside a
+     * neither counted against the cap nor refused by it: nearly every one happens inside a
      * completion that has already passed the gate, so refusing one would mean paying for that
      * completion and then throwing away the notes it needed — the ledger poorer and the answer
-     * worse. Nothing unbounded follows, because a completion is what the cap counts and every
-     * embedding hangs off one.
+     * worse. The exceptions have no completion above them, and are bounded where they are written:
+     * the note of a date marked on the calendar ({@code POST /events} has a limiter of its own,
+     * scan S-097) and the reason a session was skipped (a session is skipped once). This paragraph
+     * used to say "every embedding hangs off a completion", and those two were the counterexample.
      */
     public static final String UNCAPPED_PREFIX = "embed:";
 
@@ -231,6 +236,38 @@ public class AiBudgetGuard {
      * the reading is skipped and nothing else: the athlete never waits on it.
      */
     public static final String NOTES_PREFIX = "notes:";
+
+    /**
+     * Prefix marking work the application does on its own schedule: the nightly insight, the
+     * nightly compaction of the chat, the reading of what an exercise loads.
+     *
+     * <p>It was counted among the twenty-five, so the athlete lost questions to work they never saw
+     * - and with the provider down, every half hour of visits to the home cost one more, because
+     * the reading of exercise loads starts again from the pages while a name is unread (scan S-113).
+     * A lane of its own, with a small ceiling per athlete ({@link #SERVICE_CALLS_PER_DAY}) and a
+     * share of the platform ceiling ({@link #SERVICE_SHARE_PERCENT}): the batch walks every athlete,
+     * and on the rolling twenty-four hours it used to be able to spend the whole platform ceiling
+     * by itself, from about five hundred athletes up (scan S-007).
+     */
+    public static final String SERVICE_PREFIX = "service:";
+
+    /**
+     * Service calls one athlete may cost in a day: an insight and a compaction a night, and the
+     * reading of a few exercise loads. A loop - a reading that fails and starts again every half
+     * hour - stops here.
+     */
+    static final long SERVICE_CALLS_PER_DAY = 12;
+
+    /**
+     * The most of the platform ceiling the service lane may take, in percent. The rest is for the
+     * people who are awake: whatever the night has done, they find at least seventy of every
+     * hundred calls the deployment allows.
+     */
+    static final long SERVICE_SHARE_PERCENT = 30;
+
+    /** Every lane, each a prefix ending in a colon; a feature with a colon names one of these. */
+    private static final java.util.List<String> LANES =
+            java.util.List.of(UNCAPPED_PREFIX, ADVICE_PREFIX, PHOTO_PREFIX, NOTES_PREFIX, SERVICE_PREFIX);
 
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
@@ -294,8 +331,7 @@ public class AiBudgetGuard {
         // passata, l'inizio della finestra diventava "adesso", il conteggio tornava a zero e questo
         // tetto smetteva di essere un tetto. Vedi AthleteClock.allowanceWindowStart.
         Instant since = clock.allowanceWindowStart(userId);
-        long today = calls.countCappedFor(userId, since,
-                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%", NOTES_PREFIX + "%");
+        long today = calls.countCappedFor(userId, since);
         if (today >= capsFor(userId).calls()) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             metrics.recordRefusal("daily_cap");
@@ -444,8 +480,7 @@ public class AiBudgetGuard {
         // La stessa finestra del tetto: la barra contava dalla mezzanotte e il tetto da un'altra
         // finestra, e l'atleta leggeva un numero che il tetto non rispettava (S-075).
         Instant since = clock.activeWindowStart(userId);
-        long spent = calls.countCappedFor(userId, since,
-                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%", NOTES_PREFIX + "%");
+        long spent = calls.countCappedFor(userId, since);
         long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
         // Mai sotto zero: il conteggio puo' superare il tetto di uno, perche' la chiamata si
         // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
@@ -524,6 +559,7 @@ public class AiBudgetGuard {
      * @return the reason to refuse, or null when the call may proceed and has been recorded
      */
     public Reservation reserve(UUID userId, String feature) {
+        checked(feature);
         try {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
@@ -564,6 +600,7 @@ public class AiBudgetGuard {
      * second call through the same count.
      */
     public Reservation reservePhoto(UUID userId, String feature) {
+        checked(feature);
         try {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
@@ -575,7 +612,7 @@ public class AiBudgetGuard {
                     long spent = calls.countWithPrefixFor(
                             userId, clock.allowanceWindowStart(userId), PHOTO_PREFIX + "%");
                     refusal = spent >= capsFor(userId).photos()
-                            ? Refusal.PHOTO_CAP_REACHED : platformCeiling();
+                            ? laneFull("photo_cap", Refusal.PHOTO_CAP_REACHED) : platformCeiling();
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
@@ -588,6 +625,7 @@ public class AiBudgetGuard {
 
     /** The advice lane's reservation, same shape as {@link #reservePhoto}. */
     public Reservation reserveAdvice(UUID userId, String feature) {
+        checked(feature);
         try {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
@@ -599,7 +637,7 @@ public class AiBudgetGuard {
                     long spent = calls.countWithPrefixFor(
                             userId, clock.allowanceWindowStart(userId), ADVICE_PREFIX + "%");
                     refusal = spent >= capsFor(userId).advice()
-                            ? Refusal.DAILY_CAP_REACHED : platformCeiling();
+                            ? laneFull("advice_cap", Refusal.DAILY_CAP_REACHED) : platformCeiling();
                 }
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
@@ -627,7 +665,8 @@ public class AiBudgetGuard {
                 } else {
                     long spent = calls.countWithPrefixFor(
                             userId, clock.allowanceWindowStart(userId), NOTES_PREFIX + "%");
-                    refusal = spent >= noteReadsPerDay ? Refusal.DAILY_CAP_REACHED : platformCeiling();
+                    refusal = spent >= noteReadsPerDay
+                            ? laneFull("note_cap", Refusal.DAILY_CAP_REACHED) : platformCeiling();
                 }
                 return new Reservation(refusal,
                         refusal == null ? recordCall(userId, NOTES_PREFIX + feature) : null);
@@ -637,6 +676,58 @@ public class AiBudgetGuard {
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);
         }
+    }
+
+    /**
+     * The service lane's reservation: work the application does on its own schedule (see
+     * {@link #SERVICE_PREFIX}). Its own ceiling per athlete, then its share of the platform ceiling,
+     * then the platform ceiling itself; the feature is written with the prefix here, like
+     * {@link #reserveNoteRead}.
+     */
+    public Reservation reserveService(UUID userId, String feature) {
+        try {
+            ReentrantLock lock = lockFor(userId);
+            lock.lock();
+            try {
+                Refusal refusal;
+                if (!isUnlimited(userId) && calls.countWithPrefixFor(
+                        userId, clock.allowanceWindowStart(userId), SERVICE_PREFIX + "%") >= SERVICE_CALLS_PER_DAY) {
+                    refusal = laneFull("service_cap", Refusal.DAILY_CAP_REACHED);
+                } else {
+                    refusal = serviceShare();
+                }
+                return new Reservation(refusal,
+                        refusal == null ? recordCall(userId, SERVICE_PREFIX + feature) : null);
+            } finally {
+                lock.unlock();
+            }
+        } catch (RuntimeException ledgerDown) {
+            return ledgerUnavailable(userId, ledgerDown);
+        }
+    }
+
+    /** The service lane's share of the platform ceiling, and then the ceiling itself. */
+    private Refusal serviceShare() {
+        if (platformCallsPerDay > 0) {
+            long serviceToday = calls.countWithPrefixAcrossAllUsers(
+                    Instant.now().minus(Duration.ofDays(1)), SERVICE_PREFIX + "%");
+            if (serviceToday * 100 >= platformCallsPerDay * SERVICE_SHARE_PERCENT) {
+                log.info("AI service lane at its share of the platform ceiling: {} calls in 24h", serviceToday);
+                metrics.recordRefusal("service_share");
+                return Refusal.DAILY_CAP_REACHED;
+            }
+        }
+        return platformCeiling();
+    }
+
+    /**
+     * A lane at its own ceiling: counted, then refused. Every lane's refusal reaches the counter -
+     * the note lane's did not, so from the thirty-first reading of the day the notes stopped being
+     * written and {@code ai.refusals} said nothing (scan S-115).
+     */
+    private Refusal laneFull(String reason, Refusal refusal) {
+        metrics.recordRefusal(reason);
+        return refusal;
     }
 
     /**
@@ -660,13 +751,30 @@ public class AiBudgetGuard {
      * a provider that fails on every attempt is still spending the athlete's allowance of attempts,
      * and a bug that retries in a loop is exactly the case this cap exists to catch.
      *
+     * <p>A colon in the tag names a lane, and nothing else may have one: the athlete's allowance
+     * is counted as the rows without ({@link AiCallRepository#countCappedFor}), so a tag like
+     * "gym:feedback" would have left the twenty-five without anybody deciding it.
+     *
      * @param feature a short tag identifying the caller, for the metric breakdown — "chat",
      *                "gym-feedback", "gym-summary"
+     * @throws IllegalArgumentException for a colon that names no lane
      */
     public UUID recordCall(UUID userId, String feature) {
         UUID id = ids.newId();
-        calls.save(new AiCall(id, userId, feature));
+        calls.save(new AiCall(id, userId, checked(feature)));
         return id;
+    }
+
+    /**
+     * The tag, if a colon in it names a lane. Checked again before a reservation opens its
+     * {@code try}, whose failure branch would otherwise report a mistake in the code as a ledger that
+     * does not answer.
+     */
+    private static String checked(String feature) {
+        if (feature.indexOf(':') >= 0 && LANES.stream().noneMatch(feature::startsWith)) {
+            throw new IllegalArgumentException("A colon in a ledger tag names a lane: " + feature);
+        }
+        return feature;
     }
 
     /**

@@ -44,20 +44,16 @@ class ReadingANoteIsNotAQuestionTest {
             TestClocks.utc(), mock(UserAccountRepository.class), "",
             10, 25, 16, 5, 25, 16, 5, 2000, 20, 0, 30);
 
+    /**
+     * The questions are the rows that name no lane - no colon in the tag - and a lane is a prefix
+     * ending in one: that is what keeps a note reading out of them. It was four exclusions passed
+     * to the query, one of them the notes; the query is now one condition, run on PostgreSQL by
+     * {@code TheAthletesQuestionsAreTheRowsWithoutALaneIT}, and what remains here is the lane.
+     */
     @Test
     @DisplayName("the athlete's questions are counted without the note readings")
     void theQuestionsDoNotCountTheNotes() {
-        guard.checkAllowance(athlete);
-
-        ArgumentCaptor<String> first = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> second = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> third = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> fourth = ArgumentCaptor.forClass(String.class);
-        verify(calls).countCappedFor(eq(athlete), any(Instant.class), first.capture(),
-                second.capture(), third.capture(), fourth.capture());
-        List<String> excluded = new ArrayList<>(List.of(first.getValue(), second.getValue(),
-                third.getValue(), fourth.getValue()));
-        assertThat(excluded).contains(AiBudgetGuard.NOTES_PREFIX + "%");
+        assertThat(AiBudgetGuard.NOTES_PREFIX).endsWith(":");
     }
 
     @Test

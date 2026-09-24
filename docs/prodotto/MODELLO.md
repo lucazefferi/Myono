@@ -154,9 +154,13 @@ cancellare una nota esistente: può solo aggiungerne una da parole che l'atleta 
 
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una
 finestra di circa un giorno per atleta, 20 chiamate contemporanee in tutto, e un tetto giornaliero
-per tutta la piattaforma (oggi **1000**, `AI_DAILY_PLATFORM_CALL_CAP`). Foto, commenti della home e
-lettura delle note hanno corsie loro e non consumano le 25 domande. Al tetto l'atleta legge un
-messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza fine.
+per tutta la piattaforma (oggi **1000**, `AI_DAILY_PLATFORM_CALL_CAP`). Foto, commenti della home,
+lettura delle note e il lavoro che nessuno ha chiesto in quel momento (l'analisi e la compattazione
+della notte, la lettura dei carichi degli esercizi) hanno corsie loro e non consumano le 25 domande;
+il lavoro notturno prende al più il 30% del tetto di piattaforma, così la notte non spende il giorno
+(scan S-113, S-007). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
+l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
+fine.
 
 ## 9. Dove sta nel codice, e cosa lo tiene
 

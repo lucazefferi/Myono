@@ -203,7 +203,9 @@ public class ExerciseReader {
             return List.of();
         }
         try {
-            AiBudgetGuard.Reservation reservation = budget.reserve(userId, "exercise-load");
+            // The service lane, not the athlete's twenty-five: nobody asked for this reading, and it
+            // starts again from the pages while a name is unread (scan S-113).
+            AiBudgetGuard.Reservation reservation = budget.reserveService(userId, "exercise-load");
             if (reservation.refused()) {
                 log.info("Exercise loads of user {} not read: {}", userId, reservation.refusal());
                 return List.of();

@@ -385,8 +385,10 @@ public class NightlyJobs {
             // made without the ledger hearing about it - so an athlete who had spent their whole
             // daily allowance still got one more call every night, and the cap that was supposed
             // to bound their spend could not see it. Checked after the evidence gate, so an athlete
-            // with nothing to say about them costs nothing at all, not even a row.
-            AiBudgetGuard.Reservation reserved = budget.reserve(athlete, "insight");
+            // with nothing to say about them costs nothing at all, not even a row. On the service
+            // lane, with its share of the platform ceiling: the night must not spend the day, nor
+            // the athlete's questions (scan S-113, S-007).
+            AiBudgetGuard.Reservation reserved = budget.reserveService(athlete, "insight");
             if (reserved.refused()) {
                 log.info("Habit insight skipped for user {}: AI budget refused", athlete);
                 return Outcome.BUDGET_REFUSED;

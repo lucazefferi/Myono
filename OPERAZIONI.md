@@ -674,6 +674,25 @@ volume that way without spending anything (scan S-089). Over the ceiling the ath
 `chat.error.dailyLimit` - the chat opens again within twenty-four hours, because the bucket refills
 whole a day after its first message, not a little at a time.
 
+**The work nobody asked for this minute has a lane of its own** (scan S-113, S-007). The nightly
+insight, the nightly compaction of the chat and the reading of exercise loads are written to the
+ledger as `service:*`: at most 12 a day per athlete (`AiBudgetGuard.SERVICE_CALLS_PER_DAY`) and at
+most 30% of the platform ceiling across everybody (`SERVICE_SHARE_PERCENT`) - with the ceiling at
+1000 the night stops at 300 and the day keeps 700, where before the batch could spend all of it by
+itself from about five hundred athletes up. They are no longer among the athlete's 25. In the log:
+`AI service lane at its share of the platform ceiling`; in the metric, `ai.refusals` with
+`reason=service_share` or `service_cap`. Every lane's refusal is counted now - `photo_cap`,
+`advice_cap`, `note_cap` as well; the note lane's was not (scan S-115).
+
+The athlete's 25 are the ledger rows **without a lane**: a lane is a prefix ending in a colon
+(`embed:`, `advice:`, `photo:`, `notes:`, `service:`), and the application refuses to write a colon
+anywhere else. Reading the ledger by hand, `WHERE feature NOT LIKE '%:%'` is what the cap counts.
+
+**Marking dates has a pace of its own**: `app.ratelimit.events-per-hour`, 30 per athlete (scan
+S-097). Every marked date writes a row and sends its note to the model for an embedding, outside
+any question already counted; without a limit a script looped the provider and grew
+`athlete_events` without end.
+
 ### What it costs as the user base grows, and the one setting that blocks it first
 
 **`app.ai.daily-platform-call-cap=2000` is a spending limit, not a safety detail.** It is the whole

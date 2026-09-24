@@ -1607,6 +1607,14 @@ Interagisce solo con tool Java tipizzati.
   > 30 per finestra, `AI_DAILY_NOTE_READ_CAP`) e resta sotto il tetto della piattaforma; prende
   > il posto di concorrenza prima di scrivere la riga, così un momento di carico non conta una
   > chiamata mai partita.
+  > **[v4.2] (2026-09-24)** **Il lavoro che nessuno ha chiesto ha una corsia sua** (`service:`,
+  > `reserveService`: 12 al giorno per atleta, al più il 30% del tetto di piattaforma): l'analisi e
+  > la compattazione della notte e la lettura dei carichi erano fra le venticinque domande (scan
+  > S-113), e la notte poteva spendere tutto il tetto di piattaforma da sola (S-007). Le domande
+  > sono ora **le righe del registro senza corsia** - una corsia è un prefisso che finisce con i due
+  > punti, e nient'altro può averli. Il pasto scritto è una domanda e non una foto (S-092); la nota
+  > scritta a mano si prenota sotto il lucchetto dell'atleta (S-116); segnare una data ha un limite
+  > all'ora (S-097).
 
 > **Perché questa scelta.** La sanificazione dell'output è il punto che più spesso manca
 > nelle app LLM: un modello indotto da prompt injection a emettere

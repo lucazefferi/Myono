@@ -120,6 +120,50 @@ class MemoryNotesTest {
         assertThat(lastAnswer).isEqualTo("memory.error.tooFast");
     }
 
+    /**
+     * <b>Scan S-116.</b> A note was a check and then a separate write of the ledger row, outside the
+     * lock every other caller takes: ten saves in parallel at 24 of 25 all passed, and the ledger had
+     * 34 rows. The count here waits a moment, so that without the lock all ten would read 24 before
+     * anybody wrote.
+     */
+    @Test
+    @DisplayName("ten notes at once at 24 of 25: one passes, under the athlete's lock")
+    void tenNotesAtOnceWriteOneRow() throws Exception {
+        java.util.concurrent.atomic.AtomicLong rows = new java.util.concurrent.atomic.AtomicLong(24);
+        app.hybrx.repository.AiCallRepository calls = mock(app.hybrx.repository.AiCallRepository.class);
+        when(calls.countCappedFor(any(), any())).thenAnswer(call -> {
+            Thread.sleep(50);
+            return rows.get();
+        });
+        when(calls.save(any())).thenAnswer(call -> {
+            rows.incrementAndGet();
+            return call.getArgument(0);
+        });
+        IdGenerator ids = new IdGenerator();
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), ids,
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
+                mock(app.hybrx.repository.UserAccountRepository.class), "", 100, 25, 10, 100, 25, 10, 100, 0, 20, 0, 30);
+        MemoryService notes = new MemoryService(memories, provider, guard, ids, 0.70,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(10);
+        try {
+            java.util.List<java.util.concurrent.Future<String>> answers = new java.util.ArrayList<>();
+            for (int i = 0; i < 10; i++) {
+                String text = "nota " + i;
+                answers.add(pool.submit(() -> notes.addNote(athlete, text)));
+            }
+            long saved = 0;
+            for (java.util.concurrent.Future<String> answer : answers) {
+                saved += answer.get() == null ? 1 : 0;
+            }
+
+            assertThat(rows.get()).as("righe nel registro").isEqualTo(25);
+            assertThat(saved).as("note salvate").isEqualTo(1);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     /** And the write lands in the ledger the daily cap counts, not beside it. */
     @Test
     @DisplayName("a note is recorded as an interaction, not as an uncapped extra")

@@ -37,7 +37,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         AiCallRepository calls = mock(AiCallRepository.class);
         DataAccessResourceFailureException down =
                 new DataAccessResourceFailureException("Connection is not available, request timed out");
-        when(calls.countCappedFor(any(), any(), anyString(), anyString(), anyString(), anyString())).thenThrow(down);
+        when(calls.countCappedFor(any(), any())).thenThrow(down);
         when(calls.countWithPrefixFor(any(), any(), anyString())).thenThrow(down);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
@@ -55,5 +55,44 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
             assertThat(reservation.refused()).as("senza registro non si spende").isTrue();
             guard.releaseCallSlot();
         }
+    }
+
+    /**
+     * <b>Giro 2 (24/09), perché S-049 si era riaperta.</b> La proposta della settimana prendeva il
+     * posto, prenotava, e poi leggeva la data dell'atleta fuori dal {@code try} che rilascia il posto:
+     * con la cache del fuso scaduta quella lettura va al database, e con il pool esaurito lancia. Cinque
+     * proposte così e i cinque posti erano persi, con cinque righe nel registro per domande mai fatte.
+     */
+    @Test
+    @DisplayName("la proposta della settimana legge la data prima di prendere il posto")
+    void theWeekProposalReadsTheDateFirst() {
+        AiCallRepository calls = mock(AiCallRepository.class);
+        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
+                mock(UserAccountRepository.class), "", 100, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0, 30);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(any(UUID.class))).thenThrow(
+                new DataAccessResourceFailureException("Connection is not available, request timed out"));
+        UserService users = mock(UserService.class);
+        when(users.getDisciplines(any())).thenReturn(java.util.List.of(
+                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING, null, 3)));
+        CoachClient coach = mock(CoachClient.class);
+        when(coach.withoutTools()).thenReturn(java.util.Optional.of(
+                mock(org.springframework.ai.chat.client.ChatClient.class)));
+        PlanProposalService proposals = new PlanProposalService(null, null, null, coach, guard,
+                new AiMetrics(new SimpleMeterRegistry()), null, clock, users, null, null, null,
+                new com.fasterxml.jackson.databind.ObjectMapper(), null, new CoachTopicPolicy());
+        UUID athlete = UUID.randomUUID();
+
+        for (int i = 0; i < SLOTS + 1; i++) {
+            try {
+                proposals.propose(athlete, "ho corso ieri");
+            } catch (RuntimeException expected) {
+                // The database is down: the proposal fails, and that is all it may do.
+            }
+        }
+
+        assertThat(guard.availableCallSlots()).as("nessun posto perso").isEqualTo(SLOTS);
+        org.mockito.Mockito.verify(calls, org.mockito.Mockito.never()).save(any());
     }
 }

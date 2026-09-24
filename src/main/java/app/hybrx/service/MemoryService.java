@@ -377,7 +377,10 @@ public class MemoryService {
             // note. Saying so is better than accepting it and losing it.
             return "memory.error.unavailable";
         }
-        budget.recordCall(userId, "note");
+        String unreserved = reserved(userId);
+        if (unreserved != null) {
+            return unreserved;
+        }
 
         try {
             memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
@@ -417,7 +420,10 @@ public class MemoryService {
         if (model == null) {
             return "memory.error.unavailable";
         }
-        budget.recordCall(userId, "note");
+        String unreserved = reserved(userId);
+        if (unreserved != null) {
+            return unreserved;
+        }
 
         try {
             // A false return is an id that is not this athlete's, which is not an error worth
@@ -428,6 +434,23 @@ public class MemoryService {
             log.warn("Could not edit a note for user {}: {}", userId, e.toString());
             return "memory.error.unavailable";
         }
+    }
+
+    /**
+     * The note counted among the twenty-five, as one step under the athlete's lock - or why not.
+     *
+     * <p>It was a check and then a separate write of the row, outside the lock the other callers
+     * take (the rule of the audit's M-7): ten saves in parallel at 24 of 25 all passed, and the
+     * ledger had 34 rows (scan S-116). The check in {@link #refusalFor} stays, for the per-minute
+     * limit and the fast answer; this is the gate that decides.
+     */
+    private String reserved(UUID userId) {
+        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "note");
+        if (!reservation.refused()) {
+            return null;
+        }
+        return reservation.refusal() == AiBudgetGuard.Refusal.SYSTEM_BUSY
+                ? "memory.error.unavailable" : "memory.error.dailyLimit";
     }
 
     /**

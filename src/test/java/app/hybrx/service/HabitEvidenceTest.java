@@ -168,7 +168,7 @@ class HabitEvidenceTest {
                 .contains("if (evidence.isEmpty()) {");
         assertThat(job.indexOf("if (evidence.isEmpty()) {"))
                 .as("and the gate comes before the budget is spent")
-                .isLessThan(job.indexOf("budget.reserve(athlete, \"insight\")"));
+                .isLessThan(job.indexOf("budget.reserveService(athlete, \"insight\")"));
         assertThat(job)
                 .as("the hour is a property now, so the annotation must read it and not a literal")
                 .contains("@Scheduled(cron = \"${app.ai.insight-cron}\", zone = \"Europe/Rome\")");

@@ -199,6 +199,11 @@ public class PlanProposalService {
         if (client == null) {
             return "planned.propose.error.unavailable";
         }
+        // Before the slot and the reservation, never between them and the try that gives the slot
+        // back: the date can be a database read (the zone's cache expires every minute), and with the
+        // pool exhausted it throws. Read after the slot, five proposals like that held five slots
+        // until the restart, with five rows in the ledger for questions never asked (scan S-049).
+        LocalDate today = clock.today(userId);
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal != null) {
             return switch (refusal) {
@@ -219,7 +224,6 @@ public class PlanProposalService {
         }
         UUID callId = reservation.callId();
 
-        LocalDate today = clock.today(userId);
         long start = System.currentTimeMillis();
         String reply;
         try {

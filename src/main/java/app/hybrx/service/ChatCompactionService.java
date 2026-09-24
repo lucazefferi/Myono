@@ -154,8 +154,9 @@ public class ChatCompactionService {
             // The summary is a billed completion, and it used to be made without telling the ledger:
             // an athlete at their daily cap still paid for one every night. Refused, the messages
             // stay and tomorrow's run tries again - the only cost of waiting a day is a longer
-            // transcript.
-            AiBudgetGuard.Reservation reserved = budget.reserve(userId, "chat-compaction");
+            // transcript. On the service lane, which the athlete's twenty-five do not pay for (scan
+            // S-113).
+            AiBudgetGuard.Reservation reserved = budget.reserveService(userId, "chat-compaction");
             if (reserved.refused()) {
                 log.debug("Chat compaction skipped for user {}: AI budget refused", userId);
                 return 0;

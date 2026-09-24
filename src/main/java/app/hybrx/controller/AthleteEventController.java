@@ -35,14 +35,20 @@ public class AthleteEventController {
     private final CurrentUserProvider currentUser;
     /** Il giorno dell'atleta, non quello del server: vedi l'offerta dopo il salvataggio. */
     private final CurrentAthlete athlete;
+    private final app.hybrx.util.RateLimiter rateLimiter;
+    private final long eventsPerHour;
 
     public AthleteEventController(AthleteEventService events,
             app.hybrx.service.AthleteResultService results, CurrentUserProvider currentUser,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete, app.hybrx.util.RateLimiter rateLimiter,
+            @org.springframework.beans.factory.annotation.Value("${app.ratelimit.events-per-hour:30}")
+                    long eventsPerHour) {
         this.events = events;
         this.results = results;
         this.currentUser = currentUser;
         this.athlete = athlete;
+        this.rateLimiter = rateLimiter;
+        this.eventsPerHour = eventsPerHour;
     }
 
     /**
@@ -65,8 +71,17 @@ public class AthleteEventController {
             @RequestParam(required = false) Short expectedHours,
             RedirectAttributes redirect) {
 
+        java.util.UUID userId = currentUser.get().id();
+        // Prima del salvataggio, perche' e' il salvataggio a scrivere la riga e a mandare la nota al
+        // modello per l'embedding - che qui non sta dentro a nessuna domanda gia' contata. Senza, uno
+        // script con la sessione chiamava il fornitore senza limite e faceva crescere la tabella
+        // senza tetto (scan S-097). Per atleta, come il check-up.
+        if (!rateLimiter.tryConsume("events:user:" + userId, eventsPerHour, java.time.Duration.ofHours(1))) {
+            redirect.addFlashAttribute("eventError", "event.error.tooFast");
+            return "redirect:/programma#gare";
+        }
         EventKind what = EventKind.from(kind);
-        var saved = events.add(currentUser.get().id(), eventOn, what, title, note,
+        var saved = events.add(userId, eventOn, what, title, note,
                 discipline(sport), startsAt, howLong(expectedHours, expectedMinutes));
 
         if (saved.isEmpty()) {

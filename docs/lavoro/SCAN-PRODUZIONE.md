@@ -292,7 +292,7 @@ raggruppano.
 - **Giro 2 (24/09), i conti rifatti**: il tetto di piattaforma conta righe, e una riga di chat oggi vale fino a sette completamenti (S-050), ognuno con il prompt di sistema (5.109 token misurati), gli schemi dei 23 strumenti (4.120), la storia, fino a 60 note e i risultati degli strumenti dei giri prima; le chiamate parallele di un giro non hanno tetto (40 eseguite in un giro solo, sul banco), e le foto di una domanda si rimandano a ogni giro (3 foto in ciascuna delle tre richieste). Quindi una riga di chat costa fino a **0,065–0,14 $** (7 × 60k–128k token), non 0,001: un atleta ai tetti 2,3–4,2 $ al giorno (60–110 € al mese), dieci così 600–1.100 € al mese, e il tetto di piattaforma saturo (1000 righe) **65–140 $ al giorno, 1.700–3.600 € al mese**. Ci arriva da solo uno dei due account esenti (S-009), a 10 domande al minuto, in 100 minuti. Il «~30 $ al mese» di S-007 e di `OPERAZIONI.md` era sbagliato di 20–120 volte. Con `AI_DAILY_PLATFORM_TOKEN_CAP` a ~5 milioni di token al giorno (l'uso tipico di dieci atleti è ~2 milioni) il peggio scende sotto 1 $ al giorno, più i turni già in volo. VERIFICATI eseguendo i meccanismi (banco del subagente rilanciato da me: il ciclo degli strumenti vero di Spring AI con un fornitore finto); PLAUSIBILE che gpt-4o-mini riempia davvero cinque giri di chiamate parallele. **Il tetto di spesa** (24/09, Luca: sia l'account del fornitore sia Railway hanno un limite massimo di fatturazione; dichiarato, non letto da qui) mette un soffitto ai soldi, non al danno: chi arriva a quel limite in qualche ora spegne il coach per tutti gli atleti fino al mese dopo. Il tetto a token resta quello che lo impedisce.
 
 ### S-007 — Il tetto di piattaforma (2000 chiamate al giorno) spegne il coach per tutti già verso i 130 atleti
-**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · IN PARTE — il tetto ha una variabile con nome, `AI_DAILY_PLATFORM_CALL_CAP` (predefinito 2000); su Railway vale `1000` dal 23/09, per una beta di al massimo dieci atleti, da alzare con gli atleti (`OPERAZIONI.md` §6.3bis e §8). Il «~30 $ al mese» che questa riga dava per il caso peggiore era sbagliato: vedi S-006 (giro 2). L'avviso all'80% — un'email a noi sviluppatori, mai all'atleta — è in `docs/lavoro/DA-FARE.md` §13.8, deciso il 23/09**
+**MEDIO · VERIFICATO (configurazione) + PLAUSIBILE (stima d'uso) · CORRETTO (la variabile con nome AI_DAILY_PLATFORM_CALL_CAP dal giro 1; la quota della notte dal lotto 3a del giro 2: la corsia service: prende al più il 30% del tetto di piattaforma, UnaskedWorkHasALaneOfItsOwnTest.theNightTakesAShareOfThePlatform vista fallire. Restano decisioni, non difetti: il valore su Railway, 1000 per la beta da alzare con gli atleti - OPERAZIONI §6.3bis e §8 - e l'avviso all'80% in docs/lavoro/DA-FARE.md §13.8, deciso il 23/09)**
 
 - **Dove**: `application.properties:208` `app.ai.daily-platform-call-cap=2000`, scritto senza
   variabile d'ambiente con nome. Si può comunque cambiare con `APP_AI_DAILYPLATFORMCALLCAP`, per il
@@ -915,7 +915,7 @@ raggruppano.
 - **Sforzo**: medio.
 
 ### S-049 — Un errore del database mentre si prenota una chiamata perde per sempre un posto di concorrenza
-**ALTO · VERIFICATO (giro 2: banco con `PlanProposalService` e `AiBudgetGuard` veri, eseguito) · APERTO (riaperta il 24/09, giro 2: la correzione del 23/09 tiene per le prenotazioni, ma `PlanProposalService` legge la data dopo aver preso il posto e fuori dal `try` che lo rilascia — sotto)**
+**ALTO · VERIFICATO (giro 2: banco con `PlanProposalService` e `AiBudgetGuard` veri, eseguito) · CORRETTO (la proposta della settimana legge la data prima del posto e della prenotazione; controllati gli altri otto chiamanti, niente che vada al database fra il posto e il try. ADatabaseHiccupDoesNotLeakASlotTest.theWeekProposalReadsTheDateFirst, vista fallire (0 posti su 5))**
 
 - **Dove**: nove punti prendono il posto (`tryAcquireCallSlot`) e poi chiamano `reserve*` **fuori**
   dal `try/finally` che lo rilascia: `ChatService.java:374→382`, `OneShotCoach.java:127→132`,
@@ -1503,7 +1503,7 @@ raggruppano.
 - **Sforzo**: piccolo-medio.
 
 ### S-092 — Un pasto scritto consuma una delle cinque foto: dal sesto il diario si ferma, e la chat non accetta foto
-**ALTO · VERIFICATO (giro 2: `MealEstimateService` e `AiBudgetGuard` veri, eseguito) · APERTO**
+**ALTO · VERIFICATO (giro 2: `MealEstimateService` e `AiBudgetGuard` veri, eseguito) · CORRETTO (senza foto la stima del pasto passa da checkAllowance e reserve (fra le 25), con le foto dalla corsia delle foto, come la chat. AWrittenMealStaysOffThePhotoLaneTest, vista fallire)**
 
 - **Dove**: `MealEstimateService.java:247` chiede `photoAllowance` sempre, anche senza immagini, e
   `:257` prenota `photo:meal-estimate`; lo chiamano senza foto `NutritionService.java:193` (il pasto
@@ -1625,7 +1625,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-097 — Segnare una data (`POST /events`) chiama il fornitore fuori da ogni tetto, e senza limite
-**MEDIO · VERIFICATO (giro 2: catena letta dal controller all'embedding) · APERTO**
+**MEDIO · VERIFICATO (giro 2: catena letta dal controller all'embedding) · CORRETTO (app.ratelimit.events-per-hour (30 per atleta) prima del salvataggio, con il suo messaggio; javadoc di UNCAPPED_PREFIX e commento di application.properties corretti. MarkingDatesHasAPaceTest, vista fallire)**
 
 - **Dove**: `AthleteEventController.java:53` (nessun limitatore) → `AthleteEventService.java:158`
   (`remember`, `:260`) → `MemoryService.rememberAfterCommit` → `onNoteToRemember` (`@Async`, S-096)
@@ -1940,7 +1940,7 @@ raggruppano.
 - **Sforzo**: banale.
 
 ### S-113 — Lavoro che l'atleta non ha chiesto finisce fra le sue 25 domande
-**BASSO · VERIFICATO (giro 2: corsie lette) + PLAUSIBILE (che si ripeta ogni mezz'ora) · APERTO**
+**BASSO · VERIFICATO (giro 2: corsie lette) + PLAUSIBILE (che si ripeta ogni mezz'ora) · CORRETTO (corsia service: (reserveService) per analisi, compattazione e carichi degli esercizi, 12 al giorno per atleta; le domande sono le righe senza corsia (NOT LIKE '%:%'), e recordCall rifiuta i due punti fuori da una corsia. UnaskedWorkHasALaneOfItsOwnTest (vista fallire togliendo un pezzo alla volta), le prove dei tre chiamanti, TheAthletesQuestionsAreTheRowsWithoutALaneIT (provata su PostgreSQL 16 locale))**
 
 - **Dove**: `ExerciseReader.java:206` (`reserve(userId, "exercise-load")`, che parte anche dalle
   pagine ogni 30 minuti finché un nome resta non letto: `:82`, `:114`), `NightlyJobs.java:389`
@@ -1964,7 +1964,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-115 — Il contatore `ai.refusals` non vede la corsia delle note
-**BASSO · VERIFICATO (giro 2: codice letto) · APERTO**
+**BASSO · VERIFICATO (giro 2: codice letto) · CORRETTO (laneFull conta ogni rifiuto di corsia: photo_cap, advice_cap, note_cap, service_cap. UnaskedWorkHasALaneOfItsOwnTest.everyFullLaneIsCounted, vista fallire)**
 
 - **Dove**: `AiBudgetGuard.java:619-640`: `reserveNoteRead` rifiuta con `DAILY_CAP_REACHED` senza
   `recordRefusal`; le altre corsie contano grazie al loro controllo preventivo. È la forma del difetto
@@ -1975,7 +1975,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-116 — Le note scritte a mano si contano fuori dal lucchetto
-**BASSO · VERIFICATO (giro 2: dieci salvataggi in parallelo, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: dieci salvataggi in parallelo, eseguito) · CORRETTO (addNote ed editNote prenotano con reserve sotto il lucchetto; la guardia delle foto pretende reservePhoto. MemoryNotesTest.tenNotesAtOnceWriteOneRow (27 righe senza la correzione, 25 con), EveryPhotoTakesThePhotoLaneTest vista fallire)**
 
 - **Dove**: `MemoryService.java:366→380` (`addNote`) e `:411→420` (`editNote`): prima
   `checkAllowance`, poi `recordCall`, fuori dal lucchetto per atleta (la regola di M-7); la guardia

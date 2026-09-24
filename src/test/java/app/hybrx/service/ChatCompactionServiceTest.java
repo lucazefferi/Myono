@@ -47,7 +47,7 @@ class ChatCompactionServiceTest {
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
         // Concessa, e con l'id della riga che il chiamante usa per registrare quanto e' costata.
-        when(budget.reserve(any(), anyString()))
+        when(budget.reserveService(any(), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         // Compaction now takes a batch slot before it reserves budget, so the nightly work counts
         // against the same concurrency ceiling as everything else. Granted here; a test of its own
@@ -194,7 +194,7 @@ class ChatCompactionServiceTest {
 
         assertThat(service.compact(client, USER)).isZero();
 
-        verify(budget, never()).reserve(any(), anyString());
+        verify(budget, never()).reserveService(any(), anyString());
         verify(messages, never()).deleteAllInBatch(any());
         verify(memory, never()).remember(any(), anyString(), any());
     }
