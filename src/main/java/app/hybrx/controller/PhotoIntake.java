@@ -97,8 +97,15 @@ public class PhotoIntake {
                 // Smaller before anything else holds it: the model's request copies the base64 of
                 // every photo several times over, and six phone photos at full size were enough
                 // to end the process (scan S-048). See ImageShrink.
-                images.add(ImageShrink.forTheModel(
-                        new UploadedImage(upload.getContentType(), upload.getBytes())));
+                UploadedImage written = ImageShrink.forTheModel(
+                        new UploadedImage(upload.getContentType(), upload.getBytes()));
+                if (written == null) {
+                    // Declared as a photo and not one: what cannot be written again here does not
+                    // leave with its metadata (scan S-133), and it ends the request like any other
+                    // genuine problem.
+                    return new Taken(List.of(), "photo.error.notAnImage");
+                }
+                images.add(written);
             } catch (IOException unreadable) {
                 // The upload was announced and then could not be read: a connection that went away
                 // mid-request, most likely. Nothing the athlete did wrong and nothing they can fix by

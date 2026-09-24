@@ -1537,8 +1537,14 @@ inline nei template.
 - **Le foto per il modello partono ridotte** — **[v1.6] (2026-09-23)**: prima partivano come
   arrivavano, fino a 10 MB l'una, e sei in una richiesta finivano l'heap (la richiesta al fornitore
   copia il base64 più volte). Ora `PhotoIntake` le ricodifica in JPEG entro 2048 px sul lato lungo
-  (`ImageShrink`), che è il primo passo del fornitore stesso; la ricodifica toglie anche l'EXIF. HEIC
-  e WebP, che il JDK non decodifica, passano come sono. Scan S-048.
+  (`ImageShrink`), che è il primo passo del fornitore stesso; la ricodifica toglie anche l'EXIF. Si
+  accettano JPEG e PNG: quello che non si ricodifica non parte. Scan S-048.
+  > **[v4.1] (2026-09-24)** Fino a oggi HEIC e WebP, che il JDK non decodifica, partivano come
+  > arrivavano, EXIF e posizione GPS compresi, e un HEIC il fornitore non lo legge nemmeno: ora sono
+  > rifiutati con «usa una foto o uno screenshot» (scan S-133). E la ricodifica legge
+  > l'orientamento EXIF prima di buttarlo: una foto verticale del telefono arrivava al modello
+  > coricata (scan S-102). Una foto da 48 MP si decodifica a un pixel su due per lato, 118 MB invece
+  > di 328 (scan S-140).
 - Antivirus (ClamAV) non incluso: i file sono binari non eseguiti e ri-serviti solo al
   proprietario.
 

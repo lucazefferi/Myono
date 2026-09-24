@@ -86,6 +86,18 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrl("/?loggedOut"));
     }
 
+    /**
+     * And what the browser keeps of the site goes with the session (scan S-121): htmx used to save
+     * whole pages of the athlete in localStorage, and they outlived the logout. HTTPS, as behind the
+     * edge - the header is written on secure requests only.
+     */
+    @Test
+    @DisplayName("signing out clears the site's storage in the browser")
+    void logoutClearsTheSiteStorage() throws Exception {
+        mockMvc.perform(post("/logout").with(csrf()).secure(true))
+                .andExpect(header().string("Clear-Site-Data", "\"storage\""));
+    }
+
     @Test
     @DisplayName("the login page is public and carries the security headers")
     void loginPageIsPublicAndHardened() throws Exception {

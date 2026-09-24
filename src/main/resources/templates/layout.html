@@ -59,8 +59,14 @@
       violation on every page. We use none of the features it enables (no hx-on,
       no `js:` expressions), so switching it off costs nothing and keeps the
       console honest — a console full of expected errors is where a real one hides.
+
+      historyCacheSize:0 e refreshOnHistoryMiss:true — htmx salvava il body intero della pagina in
+      localStorage prima di ogni hx-push-url (le settimane del programma): nome, gara, settimane e il
+      token CSRF, fino a dieci pagine, rimaste dopo il logout e dopo la cancellazione dell'account, su
+      un computer condiviso e nel WebView dell'app (scan S-121). Con zero non scrive niente e cancella
+      quello che c'era; il tasto Indietro ricarica la pagina, che ha un indirizzo suo.
     */-->
-    <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+    <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true}'>
     <title th:replace="${title}">Hybrx</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">

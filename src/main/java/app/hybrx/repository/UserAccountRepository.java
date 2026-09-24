@@ -30,4 +30,12 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     @Query("SELECT count(u) > 0 FROM UserAccount u WHERE lower(u.email) = lower(:email)")
     boolean existsByEmailIgnoreCase(@Param("email") String email);
+
+    /**
+     * Of these accounts, the ones in this state - read by primary key, whatever the table holds.
+     * An id that is not returned is an account in another state, or one that no longer exists.
+     */
+    @Query("SELECT u.id FROM UserAccount u WHERE u.id IN :ids AND u.accountStatus = :status")
+    java.util.Set<UUID> findIdsInState(@Param("ids") java.util.Collection<UUID> ids,
+            @Param("status") String status);
 }

@@ -27,8 +27,10 @@ import jakarta.servlet.http.HttpServletResponse;
  * and throws - and the exception reached the servlet as a 500. Not a theft, a race.
  *
  * <p>So the token that was replaced is still accepted for {@link #GRACE}, for the same device's
- * requests that were already on their way. And a real mismatch after that is still treated as theft
- * - all the tokens go, as before - but the athlete lands on the sign-in page instead of an error.
+ * requests that were already on their way - as long as its series still exists: a device signed out,
+ * or a password changed, is not a request in flight (scan S-112). And a real mismatch after that is
+ * still treated as theft - all the tokens go, as before - but the athlete lands on the sign-in page
+ * instead of an error.
  */
 public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeServices {
 
@@ -51,24 +53,34 @@ public class GracefulRememberMeServices extends PersistentTokenBasedRememberMeSe
         this.tokens = tokens;
     }
 
+    /**
+     * The grace, and then Spring's own check.
+     *
+     * <p>The series is read first and the grace applies only while it still exists, for the same
+     * athlete (scan S-112). The memory of the replaced value is not the authority: signing out or
+     * changing the password deletes the series, and a value just replaced used to get in from the
+     * memory alone for the rest of its thirty seconds - which is exactly the window in which somebody
+     * who has noticed a stolen cookie changes their password.
+     */
     @Override
     protected UserDetails processAutoLoginCookie(String[] cookieTokens, HttpServletRequest request,
             HttpServletResponse response) {
-        if (cookieTokens.length == 2) {
-            Replaced replaced = justReplaced.getIfPresent(cookieTokens[0]);
-            if (replaced != null && same(replaced.previousValue(), cookieTokens[1])) {
+        PersistentRememberMeToken current =
+                cookieTokens.length == 2 ? tokens.getTokenForSeries(cookieTokens[0]) : null;
+        if (current != null) {
+            Replaced replaced = justReplaced.getIfPresent(current.getSeries());
+            if (replaced != null && replaced.username().equals(current.getUsername())
+                    && same(replaced.previousValue(), cookieTokens[1])) {
                 // A request that left before the rotation: the same device, not a thief. No new
                 // rotation, or the next request in flight would be the one that looks stolen.
                 return getUserDetailsService().loadUserByUsername(replaced.username());
             }
         }
-        PersistentRememberMeToken before =
-                cookieTokens.length == 2 ? tokens.getTokenForSeries(cookieTokens[0]) : null;
         try {
             UserDetails user = super.processAutoLoginCookie(cookieTokens, request, response);
-            if (before != null) {
-                justReplaced.put(before.getSeries(),
-                        new Replaced(before.getTokenValue(), before.getUsername()));
+            if (current != null) {
+                justReplaced.put(current.getSeries(),
+                        new Replaced(current.getTokenValue(), current.getUsername()));
             }
             return user;
         } catch (CookieTheftException theft) {

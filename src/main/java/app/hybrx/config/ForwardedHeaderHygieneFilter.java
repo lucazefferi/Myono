@@ -1,9 +1,12 @@
 package app.hybrx.config;
 
 import java.io.IOException;
+import java.net.URI;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -16,7 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * Leaves the framework's forwarded-header handling only the values the edge proxy vouches for.
  *
- * <p>Two things, before {@code ForwardedHeaderFilter} runs:
+ * <p>Three things, before {@code ForwardedHeaderFilter} runs:
  *
  * <ul>
  *   <li>the RFC 7239 {@code Forwarded} header is hidden. Spring reads it with precedence over
@@ -24,7 +27,14 @@ import jakarta.servlet.http.HttpServletResponse;
  *       content was whatever the request said;</li>
  *   <li>{@code X-Forwarded-For} is reduced to its last element - the hop the edge proxy appended,
  *       the only one that can be vouched for. Anything before it was already in the request when it
- *       reached the edge.</li>
+ *       reached the edge;</li>
+ *   <li>{@code X-Forwarded-Host} stays only when it names the public host, and
+ *       {@code X-Forwarded-Port} never does (scan S-111). Both went through as they came, and the
+ *       request decided the host of every absolute redirect. The host is not simply hidden because
+ *       Railway sets it, with the original host (docs.railway.com, "Specs &amp; Limits"), and no
+ *       document promises that the {@code Host} header the container receives is that same host.
+ *       The port behind the edge is the one of {@code https}, which {@code X-Forwarded-Proto}
+ *       already says.</li>
  * </ul>
  *
  * <p>Security audit of September 2026, A-2. The rule the resolver relied on - "the framework has
@@ -40,11 +50,39 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
      * Security still treated it as the sign-in (scan S-025).
      */
     static final String X_FORWARDED_PREFIX = "X-Forwarded-Prefix";
+    static final String X_FORWARDED_HOST = "X-Forwarded-Host";
+    static final String X_FORWARDED_PORT = "X-Forwarded-Port";
+
+    /** The host of {@code app.public-base-url}, lower case; empty when none is configured. */
+    private final String publicHost;
+
+    /** With no public host: no {@code X-Forwarded-Host} is ever believed. */
+    public ForwardedHeaderHygieneFilter() {
+        this("");
+    }
+
+    /** @param publicBaseUrl {@code app.public-base-url}, the origin the world reaches this through */
+    public ForwardedHeaderHygieneFilter(String publicBaseUrl) {
+        this.publicHost = hostOf(publicBaseUrl);
+    }
+
+    /** The host of a configured URL, or empty when there is none or it cannot be read. */
+    static String hostOf(String url) {
+        if (url == null || url.isBlank()) {
+            return "";
+        }
+        try {
+            String host = URI.create(url.strip()).getHost();
+            return host == null ? "" : host.toLowerCase(Locale.ROOT);
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
-        chain.doFilter(new Cleaned(request), response);
+        chain.doFilter(new Cleaned(request, publicHost), response);
     }
 
     /** The last hop of a comma-separated forwarded list, or null when there is none. */
@@ -59,8 +97,26 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
 
     private static final class Cleaned extends HttpServletRequestWrapper {
 
-        Cleaned(HttpServletRequest request) {
+        private final boolean hostVouchedFor;
+
+        Cleaned(HttpServletRequest request, String publicHost) {
             super(request);
+            this.hostVouchedFor = namesOnly(publicHost, Collections.list(request.getHeaders(X_FORWARDED_HOST)));
+        }
+
+        /**
+         * Whether every value of the header, on every line, is the public host. A list with a
+         * stranger in it is not vouched for: Spring takes the first value, and which one the edge
+         * appended is not something to guess.
+         */
+        private static boolean namesOnly(String publicHost, List<String> lines) {
+            if (publicHost.isEmpty() || lines.isEmpty()) {
+                return false;
+            }
+            return lines.stream()
+                    .flatMap(line -> Arrays.stream(line.split(",")))
+                    .map(value -> value.strip().toLowerCase(Locale.ROOT))
+                    .allMatch(publicHost::equals);
         }
 
         @Override
@@ -105,8 +161,10 @@ public class ForwardedHeaderHygieneFilter extends OncePerRequestFilter {
             return Collections.enumeration(names);
         }
 
-        private static boolean hidden(String name) {
-            return FORWARDED.equalsIgnoreCase(name) || X_FORWARDED_PREFIX.equalsIgnoreCase(name);
+        private boolean hidden(String name) {
+            return FORWARDED.equalsIgnoreCase(name) || X_FORWARDED_PREFIX.equalsIgnoreCase(name)
+                    || X_FORWARDED_PORT.equalsIgnoreCase(name)
+                    || (X_FORWARDED_HOST.equalsIgnoreCase(name) && !hostVouchedFor);
         }
     }
 }

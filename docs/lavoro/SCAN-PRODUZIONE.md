@@ -1735,7 +1735,7 @@ raggruppano.
 - **Sforzo**: piccolo, più l'IT.
 
 ### S-102 — Le foto verticali del telefono arrivano al modello coricate
-**MEDIO · VERIFICATO (giro 2: `ImageShrink` vero, eseguito) + PLAUSIBILE (quanto spesso i telefoni caricano con il tag) · APERTO**
+**MEDIO · VERIFICATO (giro 2: `ImageShrink` vero, eseguito) + PLAUSIBILE (quanto spesso i telefoni caricano con il tag) · CORRETTO (l'orientamento EXIF si legge prima di buttare il blocco e si applica ai pixel, nello stesso disegno del ridimensionamento; vale anche per la foto del profilo. APortraitPhotoStaysUprightTest, gli otto orientamenti in tutti e due gli ordini di byte, vista fallire)**
 
 - **Dove**: `ImageShrink.java:63-68` (`forTheModel` ricodifica sempre) e `:159` (scrive senza
   metadati); nessuna lettura dell'orientamento EXIF; per ogni upload da `PhotoIntake.java:99-101`.
@@ -1906,7 +1906,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-111 — `X-Forwarded-Host` resta in mano al client
-**BASSO · VERIFICATO (giro 2: filtro d'igiene e filtro di Spring veri, eseguito) + PLAUSIBILE (se il proxy di Railway lo sovrascrive) · APERTO**
+**BASSO · VERIFICATO (giro 2: filtro d'igiene e filtro di Spring veri, eseguito) + PLAUSIBILE (se il proxy di Railway lo sovrascrive) · CORRETTO (X-Forwarded-Host vale solo se ogni suo valore è l'host di APP_PUBLIC_BASE_URL, X-Forwarded-Port mai. Non tolto e basta perché Railway lo imposta lui con l'host originale (docs.railway.com, Specs & Limits): la frase di S-025 «nessun proxy nostro li imposta» era sbagliata per questo header. TheHostIsTheOneWeServeTest con la catena vera, vista fallire; con il contesto intero su PostgreSQL 16 un X-Forwarded-Host: evil.example esce come Location: https://www.hybrx.it/login. OPERAZIONI §10 ha il controllo da fare in produzione)**
 
 - **Dove**: `ForwardedHeaderHygieneFilter.java:108-110` (`hidden()`) nasconde `Forwarded` e
   `X-Forwarded-Prefix`, non `X-Forwarded-Host` né `-Port`; il `ForwardedHeaderFilter` subito dopo li
@@ -1926,7 +1926,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-112 — Un remember-me revocato entra ancora per 30 secondi
-**BASSO · VERIFICATO (giro 2: `GracefulRememberMeServices` vero, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: `GracefulRememberMeServices` vero, eseguito) · CORRETTO (la grazia vale solo se la serie esiste ancora, per lo stesso atleta: dopo il logout o il cambio password il valore appena sostituito non entra più; ARememberedDeviceSurvivesARaceTest.aRevokedDeviceDoesNotGetInDuringTheGrace, vista fallire)**
 
 - **Dove**: `GracefulRememberMeServices.java:58-62`: il ramo di grazia (S-057) autentica dalla cache
   `justReplaced` senza controllare che la serie esista ancora; la revoca è `removeUserTokens`
@@ -1953,7 +1953,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-114 — Un account sospeso a mano continua con la sessione già aperta
-**BASSO · VERIFICATO (giro 2: catena letta) · APERTO**
+**BASSO · VERIFICATO (giro 2: catena letta) · CORRETTO (un giro al minuto (SessionTerminator.endSessionsOfClosedAccounts) chiede quali account collegati sono ancora ACTIVE, a fette da mille per chiave primaria, e fa scadere le sessioni degli altri - sospesi o cancellati; le chiude il filtro della concorrenza alla richiesta dopo. AClosedAccountIsSignedOutTest vista fallire; la query provata su PostgreSQL 16 con il contesto intero)**
 
 - **Dove**: lo stato si controlla all'accesso e al remember-me; poi `CurrentUserPrincipal.isEnabled`
   è un campo fissato al login e `CurrentUserProvider.java:23-29` legge il principal dalla sessione.
@@ -2039,7 +2039,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-121 — La cronologia di htmx lascia pagine intere dell'atleta in `localStorage`, anche dopo il logout
-**BASSO · VERIFICATO (giro 2: Chromium headless con htmx 2.0.4 e la configurazione dell'app, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: Chromium headless con htmx 2.0.4 e la configurazione dell'app, eseguito) · CORRETTO (historyCacheSize:0 e refreshOnHistoryMiss:true nel layout, e Clear-Site-Data: "storage" al logout. Chromium con htmx 2.0.4 e la configurazione vera: 215 byte con il nome in localStorage prima, niente dopo, e il tasto Indietro ricarica la settimana. TheHistoryStaysOutOfTheBrowserTest vista fallire, WebSecurityIT.logoutClearsTheSiteStorage (in CI; provata con il contesto intero su PostgreSQL 16, vista fallire). Informativa 1.8: cosa tiene la memoria locale)**
 
 - **Dove**: `layout.html:63` configura htmx senza `historyCacheSize`, che nella 2.0.4 vale 10;
   `training/programme.html:518,640,650,659` usano `hx-push-url="true"`; il logout non manda
@@ -2243,7 +2243,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-133 — Le foto che il JDK non sa leggere (WebP, HEIC) arrivano al fornitore intatte, con la posizione GPS
-**BASSO · VERIFICATO (giro 2: `ImageShrink` vero su un WebP con EXIF, eseguito dal subagente; codice riletto da me) · APERTO**
+**BASSO · VERIFICATO (giro 2: `ImageShrink` vero su un WebP con EXIF, eseguito dal subagente; codice riletto da me) · CORRETTO (al modello va solo quello che è stato decodificato e riscritto: tipi ammessi JPEG e PNG, e forTheModel restituisce null per quello che non si ricodifica - l'intake rifiuta la richiesta con photo.error.notAnImage. SixPhonePhotosFitTest.whatCannotBeReencodedIsNotSent (HEIC, WebP, un finto JPEG), che prima teneva in piedi il comportamento vecchio, vista fallire)**
 
 - **Dove**: `ImageShrink.java:63-69`: se la conversione non riesce, `return photo`, l'originale. Il
   javadoc dice insieme che WebP e HEIC «go as it came» e che la ricodifica toglie il GPS: vero solo
@@ -2332,6 +2332,27 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Da decidere prima**: la regola `.lp-legal__todo`, le colonne dei totali di `diet_plans`, il logo
   SVG con il suo script e i font Manrope, e se `/planned` debba smettere di calcolare cose che non
   mostra.
+
+### S-140 — Una foto da 48 megapixel per il modello si decodifica intera: 328 MB per una foto
+**MEDIO · VERIFICATO (lotto 2 del giro 2, 24/09: misurato con `ImageShrink` vero, allocazione del thread) · CORRETTO (Math.ceilDiv nel passo (ImageShrink.subsampling): 48,8 MP da 328 a 118 MB misurati; APhonePhotoIsDecodedAtAQuarterTest, vista fallire)**
+
+- **Dove**: `ImageShrink.java`, `readBounded`: il passo di campionamento era
+  `Math.max(1, lato / (2 × maxEdge))` in divisione intera, cioè 1 per ogni lato fino a 8191 pixel.
+  Il javadoc diceva il contrario: «a 48-megapixel photo for a 2048 edge is decoded at a quarter of
+  the memory». Una foto da 48 MP ha il lato lungo di 8064 pixel.
+- **Scenario**: un atleta carica la foto di un telefono da 48 o 50 MP (Samsung, iPhone Pro) per un
+  pasto o una scheda; la decodifica è intera, e la conversione per il ridimensionamento ne fa una
+  seconda copia a quattro byte per pixel.
+- **Verifica**: VERIFICATO eseguendo. Allocati per ridurre la foto a 2048 px, misurati con
+  `ThreadMXBean.getThreadAllocatedBytes`: 12,2 MP → 118 MB; 48,8 MP → **328 MB**, identici con la
+  versione di HEAD e con quella del lotto (la rotazione EXIF non aggiunge niente). Con il passo
+  arrotondato per eccesso: 48,8 MP → 118 MB. La decodifica diretta in `TYPE_INT_RGB`, provata come
+  alternativa, non cambia niente.
+- **Impatto**: con un heap di 1536 MB, quattro o cinque foto così in contemporanea (atleti diversi,
+  o sei pagine di una dieta) bastano all'`OutOfMemoryError`, e il processo si ferma per tutti.
+- **Correzione proposta**: `Math.ceilDiv` nel passo: la foto letta resta fra il lato voluto e il suo
+  doppio, quindi niente qualità persa.
+- **Sforzo**: una riga, e la prova dell'aritmetica su ogni lato fino al tetto dei 50 MP.
 
 ## Codice morto (giro 1)
 

@@ -20,9 +20,14 @@ final class AiPhotoRules {
     private AiPhotoRules() {
     }
 
-    /** What a phone camera produces, and nothing else. Checked before a single byte is sent. */
-    private static final Set<String> ALLOWED_TYPES =
-            Set.of("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif");
+    /**
+     * What can be decoded here and written again, and nothing else. Checked before a single byte is
+     * read. WebP, HEIC and HEIF used to be on the list and went to the provider as they came - the
+     * JDK has no reader for them, so nothing dropped their EXIF block and its GPS position - and
+     * HEIC the provider does not even read (scan S-133). A phone uploads JPEG, and a screenshot is
+     * a PNG.
+     */
+    private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png");
 
     /**
      * 10 MB each. A photo of a sheet of paper, or of a plate, is one or two; well past that it is

@@ -114,7 +114,10 @@ class TheClientIpCannotBeForgedTest {
                 .contains("server.forward-headers-strategy=none");
         String config = java.nio.file.Files.readString(
                 java.nio.file.Path.of("src/main/java/app/hybrx/config/SecurityConfig.java"));
-        assertThat(config.indexOf("new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter())"))
+        // Found first, then compared: a string that is not there has index -1, which is "less than"
+        // anything, and the order assertion passed on its own the day the registration changed.
+        int hygiene = config.indexOf("new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter(");
+        assertThat(hygiene).isNotNegative()
                 .isLessThan(config.indexOf("new org.springframework.web.filter.ForwardedHeaderFilter()"));
     }
 }

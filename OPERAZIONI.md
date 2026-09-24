@@ -32,7 +32,10 @@ UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 
 The value is case-sensitive and constrained to `PENDING`, `ACTIVE`, `SUSPENDED`. Anything the
 application does not recognise is read as `PENDING`, so a hand-edited row fails closed rather than
-open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The column replaced
+open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The sessions the account
+already has open end within a minute, with no restart (scan S-114): `SessionTerminator` asks once a
+minute which of the signed-in accounts are still `ACTIVE`, and the same goes for an account deleted
+from another device. The column replaced
 `users.enabled` in migration `V70`; when email confirmation arrives it will be the link in the email
 that writes `ACTIVE`, and nothing around it has to change.
 
@@ -1124,6 +1127,16 @@ Before opening public registration, verify from the deployed environment rather 
   assumption: send seven sign-in attempts for one address, each with a different
   `Forwarded: for=…` and `X-Forwarded-For: …` value, and expect a 429 by the sixth. If a 429 never
   comes, the edge is not appending and the assumption is wrong — say so here before anything else.
+- **The host of a redirect is ours, whatever the request says** (scan S-111). `X-Forwarded-Host`
+  counts only when every value in it is the host of `APP_PUBLIC_BASE_URL`, and `X-Forwarded-Port`
+  never does. Railway sets `X-Forwarded-Host` itself, with the original host (its "Specs & Limits"
+  page); what nobody documents is whether it overwrites one the client sent, or whether the `Host`
+  header the container receives is the public one - which is why the header is checked against the
+  configuration rather than dropped. **`APP_PUBLIC_BASE_URL` must therefore be set in production**:
+  without it no forwarded host is believed, and the redirects rest on the `Host` header alone. To
+  confirm on the deployed instance: `curl -sI -H 'X-Forwarded-Host: example.invalid'
+  https://www.hybrx.it/dashboard` must answer with a `Location` on `www.hybrx.it`, never on
+  `example.invalid`.
 
 
 - TLS is valid and HTTP redirects to HTTPS where applicable;

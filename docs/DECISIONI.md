@@ -293,6 +293,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — L'heap sale a 1536 MB, e resta scritto nel `Dockerfile`
 - 2026-09-23 (9) — La chiusura dello scan di produzione, voce per voce
 - 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
+- 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -17794,4 +17795,42 @@ riempiono, più quelle che toccano gli stessi file. Ogni correzione ha la prova 
 
 *Non fatto qui, e dove sta*: la compattazione conta ancora fra le 25 domande dell'atleta, che la
 rifiutano proprio a chi usa di più la chat: è S-113, nel lotto dei tetti del modello.
+
+## 2026-09-24 (4) — Giro 2 dello scan, lotto 2: chi resta dentro, e cosa esce
+
+Il secondo lotto sul ramo: le sessioni, gli header, e le foto che partono verso il fornitore. Ogni
+correzione ha la prova vista fallire; quello che si vede solo con il contesto intero è stato provato
+con il contesto intero su un PostgreSQL 16 locale, e resta in un `*IT` per la CI.
+
+- **Un remember-me revocato non entra dalla grazia** (S-112). La pazienza di trenta secondi per le
+  richieste in volo (S-057) si fidava della sua memoria: dopo un logout o un cambio di password il
+  valore appena sostituito entrava ancora. Ora vale solo se la serie esiste, per lo stesso atleta:
+  la memoria dice cosa è stato sostituito, il database dice se vale ancora.
+- **L'host dei redirect è il nostro** (S-111). `X-Forwarded-Host` passava com'era, e decideva l'host
+  di ogni redirect assoluto. Non l'ho tolto e basta, come proponeva la voce: Railway lo imposta lui,
+  con l'host originale, e nessun documento promette che l'header `Host` che arriva al contenitore sia
+  quello pubblico. Vale quando nomina l'host di `APP_PUBLIC_BASE_URL`, e la porta inoltrata mai.
+  Quindi `APP_PUBLIC_BASE_URL` in produzione non è più facoltativa (OPERAZIONI §10). La frase di
+  S-025 «nessun proxy nostro lo imposta» era sbagliata: dalla CI e da qui la produzione non si
+  raggiunge, e la documentazione di Railway dice il contrario.
+- **Un account sospeso esce entro un minuto** (S-114), e così uno cancellato da un altro
+  dispositivo. Lo stato si guardava all'accesso e basta. Scelto un giro al minuto sulle sessioni
+  aperte, e non un controllo a ogni richiesta: una query al minuto per tutti, per chiave primaria, e
+  la chiusura la fa il filtro della concorrenza che già chiude le sessioni dopo un cambio di
+  password. Scartato anche «si riavvia il servizio», che era la proposta a parole: un passo a mano
+  difeso da una frase in un documento.
+- **htmx non tiene pagine nel browser** (S-121): la cronologia salvava il body intero - nome, gara,
+  token CSRF - in `localStorage`, e restava dopo il logout. Spenta, e il logout manda
+  `Clear-Site-Data: "storage"` per quello che c'era già; va via anche il ricordo delle pieghe aperte,
+  ed è il prezzo. L'informativa (1.8) dice cosa tiene la memoria locale.
+- **Al fornitore va solo una foto decodificata e riscritta qui** (S-133, S-102, S-140). WebP e HEIC
+  partivano com'erano, GPS compreso - e HEIC il fornitore non lo legge: ora si accettano JPEG e PNG,
+  e il resto è rifiutato con «usa una foto o uno screenshot». La riscrittura legge l'orientamento
+  prima di buttare l'EXIF, e le foto verticali arrivano in piedi (anche quella del profilo). E una
+  foto da 48 MP si decodifica a un pixel su due per lato: il javadoc lo prometteva, la divisione
+  intera no, e ne costava 328 MB.
+
+*Non fatto qui, e perché*: niente strip dei metadati dentro al WebP, che avrebbe tenuto il formato
+accettato: un secondo modo di pulire una foto è un secondo posto da tenere giusto, e al modello basta
+uno screenshot.
 

@@ -34,7 +34,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.session.SessionRegistry;
 import java.util.List;
 import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.logout.HeaderWriterLogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.security.web.header.writers.ClearSiteDataHeaderWriter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.session.ConcurrentSessionFilter;
 import org.springframework.security.config.ObjectPostProcessor;
@@ -273,7 +275,15 @@ public class SecurityConfig {
                         // the delete through the token repository; the cookie is cleared here as
                         // well, so a browser that never sends it back cannot be signed in by a row
                         // nobody could reach to remove.
-                        .deleteCookies("JSESSIONID", "hybrx-remember"))
+                        .deleteCookies("JSESSIONID", "hybrx-remember")
+                        // And what the browser keeps of this site goes too: htmx used to save whole
+                        // pages of the athlete in localStorage - name, race, weeks, the CSRF token -
+                        // and they outlived the logout, on a shared computer and in the app's
+                        // WebView (scan S-121). The layout no longer lets it write them; this clears
+                        // what was written before. Only on HTTPS, which is every request behind the
+                        // edge; the folds' open-or-closed memory goes with it, and that is the price.
+                        .addLogoutHandler(new HeaderWriterLogoutHandler(
+                                new ClearSiteDataHeaderWriter(ClearSiteDataHeaderWriter.Directive.STORAGE))))
                 // A stale sign-in form is a retry, not a dead end.
                 //
                 // Reported from production: "a volte quando accedi mi porta su questa pagina" -
@@ -429,9 +439,10 @@ public class SecurityConfig {
      * one right after it. Security audit of September 2026, A-2.
      */
     @Bean
-    FilterRegistrationBean<ForwardedHeaderHygieneFilter> forwardedHeaderHygiene() {
+    FilterRegistrationBean<ForwardedHeaderHygieneFilter> forwardedHeaderHygiene(
+            @Value("${app.public-base-url:}") String publicBaseUrl) {
         FilterRegistrationBean<ForwardedHeaderHygieneFilter> registration =
-                new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter());
+                new FilterRegistrationBean<>(new ForwardedHeaderHygieneFilter(publicBaseUrl));
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
         return registration;
     }

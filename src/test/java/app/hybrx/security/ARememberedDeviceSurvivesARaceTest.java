@@ -55,6 +55,24 @@ class ARememberedDeviceSurvivesARaceTest {
         assertThat(tokens.getTokenForSeries("telefono")).as("gli altri dispositivi restano").isNotNull();
     }
 
+    /**
+     * <b>Scan S-112.</b> La pazienza è per le richieste dello stesso dispositivo, non per un token
+     * revocato: cambiare la password o uscire cancella le serie, e chi rimanda il valore appena
+     * sostituito entro i trenta secondi entrava lo stesso, dalla memoria della grazia.
+     */
+    @Test
+    @DisplayName("un token revocato non entra, nemmeno dentro i trenta secondi di grazia")
+    void aRevokedDeviceDoesNotGetInDuringTheGrace() {
+        tokens.createNewToken(new PersistentRememberMeToken("atleta@b.c", "serie", "vecchio", new Date()));
+        assertThat(services.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse()))
+                .as("il primo passaggio ruota il token").isNotNull();
+
+        tokens.removeUserTokens("atleta@b.c");
+        var afterRevocation = services.autoLogin(withCookie("serie", "vecchio"), new MockHttpServletResponse());
+
+        assertThat(afterRevocation).as("la serie non c'è più").isNull();
+    }
+
     @Test
     @DisplayName("un token vecchio fuori tempo è un furto: via i token, ma niente 500")
     void aRealTheftSignsOutWithoutAnError() {
