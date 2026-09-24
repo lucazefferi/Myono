@@ -553,10 +553,10 @@ changes it. Each is a setting or a deletion, done once:
 | Scan | What to do | Why |
 | --- | --- | --- |
 | S-004 | ~~Healthcheck `/healthz`, timeout 300, `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=45` (§6.4)~~ **done 2026-09-23** on the `Hybrx` service, in force from the next deploy | a deploy that cannot start stays off, the old one keeps serving |
-| S-002 | ~~«Wait for CI» on, now that CI is green~~ **done 2026-09-23** (`checkSuites: true` on `Hybrx`, read from Railway) | a red build is not deployed |
+| S-002 | «Wait for CI» on: done 2026-09-23 (`checkSuites: true` on `Hybrx`, read from Railway), **turned off again on 2026-09-24** because the GitHub Actions minutes ran out and the jobs do not start. Restore the minutes or the spending limit, re-run the CI of the last commit, then turn it back on (§6.4) | a red build is not deployed |
 | S-003 | Remove the public TCP proxy of the database; `DB_URL` already uses the private host (checked 2026-09-23). **Postponed by decision on 2026-09-23**, see `docs/lavoro/DA-FARE.md` §13.9 | the health data is reachable only through the application |
-| S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8) | a ceiling on what is said to the model, not only how often |
-| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day; ~$30 a month if a runaway bug spent it every day). Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
+| S-006 | Set `AI_DAILY_PLATFORM_TOKEN_CAP` from a week of the ledger **after 2026-09-24** (§8). Scan round 2: with it off, the worst case at the 1000-row ceiling is $65–140 a day, not the ~$30 a month written in the row below; the provider's spending limit stops the money, and with it the coach for every athlete | a ceiling on what is said to the model, not only how often |
+| S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
 
@@ -587,7 +587,7 @@ touch.
 | Healthcheck path | `/healthz` | A deploy that does not start (a failed migration, a cycle between beans, as on 23/09) never takes traffic, and the previous one keeps serving. Without it the site is down until someone notices. |
 | Healthcheck timeout | `300` seconds | Flyway runs before the application listens; a long migration must not fail the deploy. |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `45` | Spring shuts down gracefully in up to 30 s; the default of 0 cuts requests in flight, including a chat reply already paid for. |
-| Wait for CI (`checkSuites`) | on | A push with the CI red is not published. Turn it on only once the CI is green on `main`. |
+| Wait for CI (`checkSuites`) | on — **off since 2026-09-24, by decision** | A push with the CI red is not published. Turn it on only once the CI is green on `main`. It was turned off on 2026-09-24 because the GitHub Actions minutes ran out: the jobs no longer start, and with the setting on nothing could be published. **Turn it back on as soon as the CI runs green on `main` again** — until then every push reaches production untested (S-002). |
 
 Do not move the actuator endpoints onto the public application port simply to satisfy the platform
 health check.
@@ -680,6 +680,14 @@ day.
 
 The last row is not a forecast, it is what the caps *permit*. The gap between the second row and the
 fourth is the reason the caps exist: the bill is bounded by configuration rather than by hoping.
+
+> **Scan round 2 (2026-09-24).** The $0.001 above is an average that nothing enforces, and the worst
+> case is far from it. The fixed part of one chat completion alone is ~9,200 tokens (system prompt
+> 5,109, tool schemas 4,120, measured); a turn is up to seven completions, and each can grow to the
+> model's context window. At the 1000-row ceiling with `AI_DAILY_PLATFORM_TOKEN_CAP` off, a runaway
+> costs **$65–140 a day**, not ~$30 a month. The account's spending limit stops the money, and with it
+> the coach for every athlete until the next month. Set the token cap (S-006 in
+> `docs/lavoro/SCAN-PRODUZIONE.md`).
 
 #### A call is not a call, and `AI_DAILY_PLATFORM_TOKEN_CAP`
 

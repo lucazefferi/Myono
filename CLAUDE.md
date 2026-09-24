@@ -158,7 +158,10 @@ anche lei - aggiorna nello stesso commit le due righe del memo fra i marcatori `
 `TheScanMemoIsCurrentTest` va rossa e stampa le righe giuste.
 
 **Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
-failure that produced the code. That is the house style; match it.
+failure that produced the code. That is the house style; match it. **E il commento segue il codice**:
+chi cambia quello che un metodo fa corregge nello stesso commit il suo javadoc e ogni commento che lo
+descrive - *«documentare il codice e aggiornare la Java doc obsoleta, sono due regole»* (24/09). Il
+23/09 erano 58 i commenti che dicevano il falso (S-084 dello scan).
 
 **No duplicates, no dead code.** When a rule needs to exist in two places, write a test that keeps
 them in step — see `NoteAgeingTest` for the pattern.

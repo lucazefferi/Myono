@@ -813,15 +813,18 @@ qualcosa cambi»*.
 2. **Rifare lo scan da capo (giro 2)**, su una nuova istantanea del codice: tutte le aree del giro 1,
    più il controllo che ogni voce chiusa sia ancora chiusa - lo stato `VERIFICATO (giro 2)` che il
    registro prevede già. I riferimenti a riga del giro 1 sono sull'istantanea `924325d` e molti si
-   sono spostati: si rileggono, non si copiano.
+   sono spostati: si rileggono, non si copiano. **Fatto il 24/09** su `a5fe61b`: il registro ha le
+   voci nuove e le riaperture. Il passo dopo, chiesto da Luca lo stesso giorno: correggere su un ramo
+   staccato da `main`, senza merge, e rifare lo scan finché un giro è pulito; il merge si decide alla
+   fine.
 
 **Lo stato di adesso.** Le righe qui sotto non si scrivono a mano: `TheScanMemoIsCurrentTest` le
 ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello scan aggiorna queste
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 12** — CRITICO 0 · ALTO 0 · MEDIO 9 · BASSO 2 · altre 1
-**Critiche e alte ancora aperte:** nessuna
+**Aperte: 68** — CRITICO 0 · ALTO 11 · MEDIO 26 · BASSO 30 · altre 1
+**Critiche e alte ancora aperte:** S-002, S-006, S-049, S-087, S-088, S-089, S-090, S-091, S-092, S-130, S-131
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan

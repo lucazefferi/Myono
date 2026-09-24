@@ -31,6 +31,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — I commenti dicono quello che fa il codice
 - 2026-09-23 (6) — Il memo sullo scan di produzione, e chi lo tiene aggiornato
 - 2026-09-24 — L'architettura dei documenti
+- 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
 
 ### Il coach e il modello
 
@@ -17720,4 +17721,33 @@ l'hook che punta a uno script che c'è ed è eseguibile. Vista fallire su tutti 
   della sezione del 22/09, che racconta un rinomino, facendole dire che `BACKLOG.md` era diventato
   `DA-FARE.md`. Quel giorno era diventato `FUTURE_IMPL.md`: nei rimandi il nome nuovo è giusto, nel
   racconto di un rinomino no. Era l'unico caso.
+
+## 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
+
+**Il giro 2 dello scan di produzione è nel registro** (`docs/lavoro/SCAN-PRODUZIONE.md`): le voci
+chiuse ricontrollate, tre riaperte, S-002 tornata in sospeso, S-006 rivalutata, e le voci nuove da
+S-087. Tre decisioni prese oggi, per le quali il registro da solo non basta.
+
+**«Wait for CI» spento, per ora.** I minuti di GitHub Actions sono finiti: da `5493494` i job della CI
+chiudono in due secondi senza un runner, e con «Wait for CI» acceso Railway non avrebbe pubblicato
+più niente. Luca l'ha spento il 24/09 (*«Vabbè disattivo temporaneamente ci wait»*). Il prezzo è
+quello di prima di S-002: ogni push su `main` arriva in produzione senza CI e senza le prove
+d'integrazione, che girano solo lì. Si riaccende appena la CI torna verde (`OPERAZIONI.md` §6.4).
+Fino ad allora chi fa un push lancia prima la suite intera a mano, che è quello che la skill
+`rilascio` chiede comunque.
+
+**Il tetto di spesa non sostituisce il tetto a token.** L'account del fornitore del modello e
+Railway hanno un limite massimo di fatturazione (Luca, 24/09: *«ma ovviamente non è una scusa»*).
+Mette un soffitto ai soldi, non al danno: il giro 2 ha misurato che una riga di chat può costare fino
+a ~0,14 $ e non 0,001, quindi chi abusa arriva al limite in qualche ora, e da lì il coach è spento per
+tutti gli atleti fino al mese dopo. `AI_DAILY_PLATFORM_TOKEN_CAP` resta la difesa (S-006).
+
+**Le correzioni del giro 2 si fanno su un ramo, senza merge.** Chiesto così: *«stacca un branch da
+master per risolvere le issue trovate … non fare merge in master, poi fai un altra passata per
+verificare che sia stato risolto tutto, se non lo è stato ripeti fix e Scan fino ad avere una
+situazione pulita»*, con i criteri *«sicurezza, costi, pattern semplici, codice leggibile, solida,
+dry»*. Il ramo è staccato da `main` dopo il commit del giro 2; il merge lo decide Luca alla fine, con
+l'elenco di cosa è stato sistemato e di cosa aspetta una decisione (Railway, Davide, la migrazione a
+Boot 4). Senza la CI, il ramo è l'unico posto dove i lotti si possono accumulare e ricontrollare
+insieme prima di arrivare in produzione.
 
