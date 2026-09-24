@@ -296,7 +296,6 @@
     Il filo chiaro e' dentro il riquadro e non fuori: e' lo spessore del bordo che prende luce, non
     un alone.
   */
-  --lift: 4px;
 
   /*
     ---------- lo spessore: ogni riquadro e' una tessera, non un rettangolo ----------
@@ -9269,16 +9268,12 @@ input, select, textarea { color-scheme: inherit; }
 .load-block .tile-label { align-items: flex-start; }
 
 /*
-  ---------- spostare un esercizio nella scheda ----------
+  ---------- le frecce che spostano una scheda nella libreria ----------
 
-  Due frecce accanto al titolo, della stessa taglia del comando che toglie l'esercizio: sono cose
-  dello stesso genere - si fanno a una riga - e stare in una fila sola le fa leggere come un gruppo
-  invece che come tre bottoni scollegati.
-
-  Larghezza fissa e non automatica: una freccia e' un carattere solo, e senza larghezza i due
-  bottoni ballano di qualche pixel a seconda del glifo.
+  Nate per spostare un esercizio nella scheda, che adesso si trascina; il nome e' rimasto. Larghezza
+  fissa e non automatica: una freccia e' un carattere solo, e senza larghezza i due bottoni ballano
+  di qualche pixel a seconda del glifo.
 */
-.exercise-move { display: inline-flex; gap: 4px; margin-left: auto; }
 .exercise-move-btn {
   width: 38px;
   min-height: 38px;
@@ -13551,95 +13546,10 @@ h3.session-exercise-name {
 /* ---------- le date segnate: una gara, un test, un rientro, un intervento ----------
    Stesso riquadro dell'inserimento manuale, subito sotto: i due fanno la stessa cosa - scrivere a
    mano qualcosa che nessun dispositivo ha registrato - e due comandi vicini che si comportano in
-   modo diverso sono due comandi da imparare invece di uno. Qui c'è in più l'elenco di ciò che è già
-   segnato, sopra il modulo: senza, segnare due volte la stessa gara è la cosa più facile da fare. */
-.event-list {
-  margin: 0 0 4px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-/*
-  ---------- la riga: due righe sempre uguali, e non "quello che ci sta" ----------
-
-  "Sistema l'impaginazione delle informazioni", con la riga di mezzo cerchiata.
-
-  Era un flex che andava a capo: il giorno stava in fondo alla prima riga finche' ci stava, e
-  scendeva quando il nome era lungo - quindi quattro gare si impaginavano in quattro modi diversi, e
-  su una di quelle il "Modifica" finiva da solo su una terza riga, incollato alla gara sotto. Niente
-  di rotto, nessun errore: solo un elenco che non si legge in colonna perche' le colonne non ci sono.
-
-  Con una griglia le posizioni sono dette, non contrattate: sopra il nome e il tipo, sotto il giorno e
-  quanto manca, e a destra di quella riga il comando. Sempre, con qualunque nome.
-
-  IL "MODIFICA" APERTO CAMBIA POSTO, e questa e' la riga che fa funzionare il resto: chiuso e' una
-  parola in fondo alla seconda riga, aperto e' un modulo intero e prende una riga tutta sua, da un
-  bordo all'altro. details[open] e' un selettore, quindi lo dice il foglio di stile e non uno script -
-  e senza, il modulo si aprirebbe schiacciato nella colonna larga quanto la parola "Modifica".
-*/
-.event-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 8px;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  background: var(--field);
-  border-left: 2px solid var(--accent);
-}
-/* Quello che è già successo resta in elenco - una gara di domenica spiega le gambe di lunedì - ma
-   spento: è una cosa da ricordare, non una verso cui puntare. */
-.event-row.is-past {
-  border-left-color: var(--line);
-  opacity: .62;
-}
-.event-row .ico {
-  grid-area: 1 / 1;
-  width: 17px;
-  height: 17px;
-  color: var(--ico-tint, var(--accent));
-}
-.event-row.is-past .ico { color: var(--mut); }
-.event-title {
-  grid-area: 1 / 2;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--ink);
-}
-.event-kind {
-  grid-area: 1 / 3;
-  justify-self: start;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-/* Il giorno e quanto manca, sulla riga sotto: si leggono insieme o non si leggono, e stanno sotto il
-   nome invece che in fondo alla sua riga perche' quello era il pezzo che scendeva o restava su a
-   seconda di quanto era lungo il nome. */
-.event-when {
-  grid-area: 2 / 2 / 2 / 4;
-  justify-self: start;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-.event-away { color: var(--mut); }
-/* La nota sotto tutto: è una frase, non un dato della riga. */
-.event-note {
-  grid-area: 3 / 2 / 3 / -1;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-/* Chiuso sta a destra del giorno; aperto si prende una riga sua da un bordo all'altro - vedi il
-   commento sulla riga, e' la meta' che fa reggere tutto il resto. */
+   modo diverso sono due comandi da imparare invece di uno. */
+/* Chiuso sta a destra, piccolo; aperto si prende una riga sua da un bordo all'altro - senza, il
+   modulo si aprirebbe schiacciato nella larghezza della parola «Modifica». Non c'e' una griglia
+   intorno: justify-self vale anche per un blocco. */
 /*
   ---------- e i moduli stanno SOPRA il velo del collegamento esteso ----------
 
@@ -13657,13 +13567,12 @@ h3.session-exercise-name {
   appartiene al campo, non al riquadro che lo contiene.
 */
 .event-edit, .result-entry { position: relative; z-index: 2; }
-.event-edit { grid-area: 2 / 4; justify-self: end; }
-/* Dentro al foglio di una gara non c'e' nessuna griglia da occupare: e' il secondo modulo, sotto al
-   primo, a tutta larghezza e con un filo sopra che dice dove finisce il risultato e comincia la
-   gara. La collocazione qui sopra e' quella della riga sulla home, e senza rimetterla a posto la
-   piega si incolonnerebbe da sola in un punto che qui non esiste. */
+.event-edit { justify-self: end; }
+/* Dentro al foglio di una gara e' il secondo modulo, sotto al primo, a tutta larghezza e con un
+   filo sopra che dice dove finisce il risultato e comincia la gara. La collocazione qui sopra e'
+   quella della riga sulla home, a destra: senza rimetterla a tutta larghezza, la piega si
+   stringerebbe in un angolo. */
 .record-sheet-body > .event-edit {
-  grid-area: auto;
   justify-self: stretch;
   margin-top: 18px;
   border-top: 1px solid var(--line);
@@ -13674,7 +13583,7 @@ h3.session-exercise-name {
   justify-content: space-between;
   text-align: left;
 }
-.event-edit[open] { grid-area: 4 / 1 / 4 / -1; justify-self: stretch; margin-top: 6px; }
+.event-edit[open] { justify-self: stretch; margin-top: 6px; }
 .event-drop { margin-top: 6px; }
 .event-drop .link-button { font-size: 12px; }
 

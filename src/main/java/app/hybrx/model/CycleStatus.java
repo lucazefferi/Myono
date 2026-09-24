@@ -13,7 +13,7 @@ public enum CycleStatus {
     /** Quello in corso. Ce n'è al massimo uno per atleta, e lo impone un indice. */
     ACTIVE,
 
-    /** La gara è passata. */
+    /** La gara è passata: lo scrive l'apertura del piano dopo ({@code MacroCycleService.open}). */
     FINISHED,
 
     /** Lasciato a metà: infortunio, iscrizione saltata, cambio di idea. */

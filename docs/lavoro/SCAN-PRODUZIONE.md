@@ -2321,7 +2321,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-139 — La potatura del codice morto dei giri 1 e 2
-**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; tenuti i getter dei moduli, che il binding di Spring legge per riflessione. Lotto 7b, 24/09: tolti i due endpoint che nessuna pagina chiamava (le foto aggiunte a una scheda esistente, lo spostamento su e giù di un esercizio) con la loro catena; la chiusura e la modifica delle note dal coach, mai esposte al modello (se la chat debba chiudere una nota resta la decisione di S-100: il codice è al commit 43e2062); nove overload fusi nel metodo vivo con i javadoc uniti; dieci metodi che chiamavano solo le prove, con le prove spostate sul codice vivo - il taglio della settimana del programma stava nel controller senza prova, ora provato (AWeekTooFarGivesTheFirstOrTheLastTest, vista fallire); corretti i javadoc che promettevano un lettore o un comportamento che non c'era (la pagina che smette di interrogare, le metriche, il coach che chiude le note, PhotoIntake fuori dal package controller); un {@link} a un metodo tolto ora ferma la build (-Xdoclint:reference/private, visto fallire). Suite intera verde da pulito. Restano: i componenti di record, le chiavi, il CSS, il JS, le icone, i file e le decisioni)**
+**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; tenuti i getter dei moduli, che il binding di Spring legge per riflessione. Lotto 7b, 24/09: tolti i due endpoint che nessuna pagina chiamava (le foto aggiunte a una scheda esistente, lo spostamento su e giù di un esercizio) con la loro catena; la chiusura e la modifica delle note dal coach, mai esposte al modello (se la chat debba chiudere una nota resta la decisione di S-100: il codice è al commit 43e2062); nove overload fusi nel metodo vivo con i javadoc uniti; dieci metodi che chiamavano solo le prove, con le prove spostate sul codice vivo - il taglio della settimana del programma stava nel controller senza prova, ora provato (AWeekTooFarGivesTheFirstOrTheLastTest, vista fallire); corretti i javadoc che promettevano un lettore o un comportamento che non c'era (la pagina che smette di interrogare, le metriche, il coach che chiude le note, PhotoIntake fuori dal package controller); un {@link} a un metodo tolto ora ferma la build (-Xdoclint:reference/private, visto fallire). Suite intera verde da pulito. Lotto 7c, 24/09: venti chiavi dei messaggi per pacchetto, e UnusedMessageKeyTest che conta un pezzo di chiave solo se gli si attacca qualcosa con + (vista fallire sulle quattordici nascoste da un 'plan.'); le regole CSS che nessun template usa, contate dal browser prima e dopo e con posizioni e misure di .event-edit identiche; il ramo JavaScript di .plan-set-empty e l'icona water; i tre nomi inesistenti nei documenti e nella skill; CycleStatus.FINISHED non era morto ma mai scritto, S-142. Restano: i componenti di record (lotto 7d) e le decisioni di Luca - .lp-legal__todo, le colonne dei totali di diet_plans, il logo SVG con il suo script e i font)**
 
 - **Cosa**: le due sezioni «Codice morto» qui sotto, in un lotto suo, separato dalle correzioni di
   sicurezza: prima si spostano le prove che tengono in vita il codice morto (e le garanzie vere
@@ -2376,6 +2376,23 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   di modifica delle note. Nessuna prova nuova: la garanzia vera - il prompt che arriva al modello dice
   che le note esistenti non si cambiano - la tiene già `SecureCoachPromptTest`, sul prompt eseguito.
   Cercate altre riscritture di prompt con `replace`: non ce ne sono.
+- **Sforzo**: mezz'ora.
+
+### S-142 — Una gara corsa restava scritta come un piano abbandonato
+**BASSO · VERIFICATO (lotto 7c del giro 2, 24/09: `MacroCycleService` vero, eseguito) · CORRETTO (il blocco precedente si chiude FINISHED se la sua gara è passata, ABANDONED se era ancora davanti; ARaceRunIsNotAnAbandonedPlanTest, vista fallire)**
+
+- **Dove**: `MacroCycleService.open`: aprire un piano nuovo chiudeva quello attivo sempre come
+  `ABANDONED`. `CycleStatus.FINISHED` non lo scriveva nessuno: lo scan lo aveva trovato come codice
+  morto, e il javadoc della stessa enum spiega perché non lo è - «una gara corsa e una preparazione
+  abbandonata» sono due fatti diversi, e il secondo letto come il primo dice al coach una cosa falsa.
+- **Scenario**: un atleta corre la mezza di ottobre e a novembre apre un piano per la maratona: la
+  mezza resta nel database come una preparazione lasciata a metà.
+- **Verifica**: VERIFICATO eseguendo: tre casi (gara passata, gara oggi, gara ancora davanti), due
+  rossi sul codice di prima.
+- **Impatto**: nessuno oggi sullo schermo - lo stato si legge solo come «attivo o no» - ma è un dato
+  scritto per sempre, sbagliato nel verso che la enum dice di evitare.
+- **Correzione**: una riga in `open`, con il giorno della gara che conta come corsa. Non tolto
+  `FINISHED`, perché era la correzione, non il morto.
 - **Sforzo**: mezz'ora.
 
 ## Codice morto (giro 1)

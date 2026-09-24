@@ -2347,8 +2347,6 @@
     meta.textContent = count === 0
       ? root.dataset.setZero
       : count + ' ' + (count === 1 ? root.dataset.setOne : root.dataset.setMany);
-    var empty = exercise.querySelector('.plan-set-empty');
-    if (empty) empty.hidden = count !== 0;
   }
 
   function renumber() {

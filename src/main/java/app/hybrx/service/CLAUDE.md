@@ -154,6 +154,8 @@ themselves.
 month calendar, `/planned`, the coach's boxes and the prompt all read `planned_sessions`: remove the
 rows and all five are done, none of them knowing plans exist. A "hidden" flag would have needed a
 condition in each of the five reads, and the fifth is the one that gets forgotten. Note the shape of
-the bug it fixed: opening a plan abandons the previous one but leaves its sessions in the agenda
-(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed an
-abandoned plan anywhere, so two programmes on the same month looked like one crowded month.
+the bug it fixed: opening a plan closes the previous one but leaves its sessions in the agenda
+(V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed a
+closed plan anywhere, so two programmes on the same month looked like one crowded month. Closed as
+`FINISHED` when its race has passed and `ABANDONED` when it was still ahead: a race run is not a
+plan given up (scan S-142).

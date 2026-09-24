@@ -18264,8 +18264,29 @@ ogni passo.
   non ha strumenti per cambiare una nota; ma il perimetro sembrava fare una cosa che non faceva, e
   due documenti la davano per ricevuta. Tolta, e corretti i documenti.
 
+- **Le chiavi dei messaggi (7c)**: venti righe per pacchetto che nessuno schermo dice più. Quattordici
+  erano nascoste da un `'plan.'` che non è l'inizio di nessuna chiave ma il pezzo di mezzo di
+  un'altra - `(${summary.isAgainstPlan()} ? 'plan.' : '')` nella carta della forma - e
+  `UnusedMessageKeyTest` contava come uso qualunque pezzo fra virgolette. Ora conta un pezzo solo se
+  gli si attacca qualcosa con `+`: provata su tutte le 1841 chiavi, accusa le quattordici e nessuna
+  viva (una regola più stretta ne accusava dieci vive, quelle costruite da `OneShotCoach.ErrorKeys`).
+  Le altre sei stanno dietro a un pezzo concatenato davvero, e per vederle servirebbe sapere quali
+  valori può prendere la parte variabile: tolte a mano, verificate una per una.
+- **Il CSS (7c)**: le regole della riga delle date segnate che nessun template disegna più
+  (`.event-list`, `.event-row` e le sue parti, una sessantina di righe tenute vive da una prova sul
+  foglio di stile), `.exercise-move`, due regole del check-up, una variabile che nessuno legge.
+  Contate dal browser prima e dopo (undici regole in meno in `app.css`, sei in `checkin.css`) e con i
+  commenti contati a parte, perché il parser del browser non li vede. **E una sorpresa misurata**:
+  `.event-edit` sembrava una collocazione in griglia rimasta senza griglia, e invece
+  `justify-self: end` vale anche per un blocco - è quello che tiene «Modifica» piccolo a destra.
+  Tolte solo le dichiarazioni `grid-area`: posizioni e misure, prima e dopo, sono identiche.
+- **S-142**: aprire un piano nuovo chiudeva quello vecchio sempre come abbandonato, anche dopo la
+  gara. `CycleStatus.FINISHED` era nell'elenco del codice morto, e il javadoc della enum diceva
+  perché non lo era: era la correzione mancante, non il morto.
+
 *Non fatto, di proposito*: i getter e i setter dei moduli, che il binding di Spring legge per
 riflessione quando rifiuta un campo; gli agganci delle prove che dicono di esserlo
 (`RateLimiter.reset`, `AccountResetRepository.clearedTables`, `availableCallSlots`), perché una
 prova che guarda un invariante vero ha diritto a un metodo che glielo mostri, purché lo dichiari. I
-componenti dei record, le chiavi dei messaggi, il CSS, il JavaScript e le icone sono il lotto 7c.
+componenti dei record sono il lotto 7d. Restano a Luca `.lp-legal__todo` (era tenuta apposta), le
+colonne dei totali di `diet_plans`, il logo SVG con il suo script e i font.

@@ -80,9 +80,10 @@ public class UserAccount {
     /**
      * The weight the athlete is aiming for, up or down.
      *
-     * <p>On the account rather than on the WEIGHT_TARGET goal row, so it survives the goal being
-     * unticked and comes back when they change their mind — which is what somebody toggling a
-     * checkbox expects, and what a value stored against the row would not do.
+     * <p>On the account rather than on the goal row that asks for it (losing or gaining weight), so
+     * it survives the goal being unticked and comes back when they change their mind — which is
+     * what somebody toggling a checkbox expects, and what a value stored against the row would not
+     * do.
      */
     @Column(name = "target_weight_kg", precision = 5, scale = 2)
     private BigDecimal targetWeightKg;

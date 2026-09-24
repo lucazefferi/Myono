@@ -210,37 +210,4 @@ class ARaceComesOffTheCalendarTest {
                 .as("mai un indirizzo preso dalla richiesta")
                 .doesNotContain("\"redirect:\" + from");
     }
-
-    /**
-     * <b>La riga si impagina sempre allo stesso modo.</b> <i>"Sistema l'impaginazione delle
-     * informazioni"</i>, con la riga di mezzo cerchiata: era un flex che andava a capo, quindi il
-     * giorno stava in fondo alla prima riga finché ci stava e scendeva quando il nome era lungo.
-     * Quattro gare, quattro impaginazioni diverse — e su una il «Modifica» finiva da solo su una
-     * terza riga, incollato alla gara sotto.
-     *
-     * <p>Si verifica che le posizioni siano <b>dette</b>: una griglia e delle aree, non un flusso che
-     * decide da sé. E che il modulo aperto prenda la riga intera, che è la metà che fa reggere il
-     * resto — senza, si aprirebbe schiacciato nella colonna larga quanto la parola «Modifica».
-     */
-    @Test
-    @DisplayName("la riga di una data segnata ha posizioni dette, non contrattate")
-    void theEventRowIsAGridAndNotAWrappingFlex() throws IOException {
-        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
-                        StandardCharsets.UTF_8)
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        int rule = css.indexOf(".event-row {");
-        String block = css.substring(rule, css.indexOf('}', rule));
-
-        assertThat(block)
-                .contains("display: grid")
-                .as("era il ritorno a capo a decidere l'impaginazione, ed e' cio' che se ne va")
-                .doesNotContain("flex-wrap");
-        assertThat(css)
-                .as("il nome sopra, il giorno sotto, il comando a destra del giorno")
-                .contains(".event-title {\n  grid-area: 1 / 2;")
-                .contains(".event-when {\n  grid-area: 2 / 2 / 2 / 4;")
-                .contains(".event-edit { grid-area: 2 / 4;")
-                .as("e aperto si prende una riga sua, da un bordo all'altro")
-                .contains(".event-edit[open] { grid-area: 4 / 1 / 4 / -1;");
-    }
 }

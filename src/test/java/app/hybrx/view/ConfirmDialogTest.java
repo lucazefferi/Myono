@@ -141,7 +141,7 @@ class ConfirmDialogTest {
         Properties italian = bundle("messages_it.properties");
 
         for (String key : List.of("plan.deleteConfirm", "lastSession.deleteConfirm",
-                "history.deleteConfirm", "activity.delete.confirm", "plan.exercise.deleteConfirm",
+                "history.deleteConfirm", "activity.delete.confirm", "session.exercise.deleteConfirm",
                 "nutrition.entry.deleteConfirm", "memory.deleteConfirm", "planned.deleteConfirm",
                 "privacy.delete.confirm", "reset.confirm", "strava.disconnect.confirm",
                 "event.removeConfirm")) {

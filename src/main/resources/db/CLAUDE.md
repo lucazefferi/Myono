@@ -16,7 +16,7 @@ due risposte buone e nessuna terza.
   le note. Non si tocca: è il prodotto. Cancellare l'account la porta via, e i `ON DELETE CASCADE`
   sono quello che lo rende vero.
 - **«Serve per N giorni, e dopo la butta un lavoro notturno.»** Il modello c'è già e si copia:
-  `NightlyJobs.purgeAiLedger` (il registro delle chiamate al modello, letto solo entro la
+  `NightlyJobs.purgeOldAiCalls` (il registro delle chiamate al modello, letto solo entro la
   giornata), `StravaEventPoller` (le ricevute, dopo la finestra in cui Strava rimanda lo stesso
   evento), `HealthRateLimiter.purgeExpiredWindows`, i dispositivi ricordati, e i campioni di
   telemetria che TimescaleDB lascia cadere a tredici mesi. Si cancella **a fette** (`LIMIT`), o una

@@ -642,9 +642,9 @@ basso tre colonne — **TEMPO · SERIE · TONNELLAGGIO** — su una fascia scura
 **Cosa c'è già, e che va riusato invece di rifatto.** La cartolina esiste: `/story/{id}` apre il
 foglio dentro `#story-slot`, `StoryCardService` prepara le colonne **già formattate dal server** —
 il canvas dipinge e non calcola, che è la stessa regola del prompt — e le maschere si generano con
-`scratchpad/maschera/genera.py`, che ritaglia l'altezza vera perché `--window-size` è la finestra e
-non la pagina (e quel taglio è già costato una segnalazione: *«elimina questa riga dalla maschera»*,
-che era il fondo mancante).
+`docs/prodotto/maschere/rendi.mjs`, che prende i pixel dalla tela invece di fotografare la
+finestra: `--window-size` è la finestra e non la pagina, e quel taglio è già costato una
+segnalazione (*«elimina questa riga dalla maschera»*, che era il fondo mancante).
 
 **Le tre cose da decidere prima.**
 
