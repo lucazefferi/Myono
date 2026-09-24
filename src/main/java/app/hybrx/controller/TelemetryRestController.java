@@ -28,8 +28,12 @@ import app.hybrx.service.TelemetryQueryService;
 @RequestMapping("/api/activities")
 public class TelemetryRestController {
 
-    /** Metrics per request, to keep one call from asking for everything at once. */
-    private static final int MAX_METRICS = 6;
+    /**
+     * Metrics per request, to keep one call from asking for everything at once. The workout page asks
+     * for all its charts in one call, and a seventh would be dropped without a word:
+     * {@code EveryChartOnTheWorkoutPageIsServedTest} keeps the page under it.
+     */
+    public static final int MAX_METRICS = 6;
 
     private final TelemetryQueryService telemetry;
     private final CurrentUserProvider currentUserProvider;

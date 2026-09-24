@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.config.CacheConfig;
+import app.hybrx.dto.Cadence;
 import app.hybrx.dto.TelemetrySeries;
 import app.hybrx.model.TelemetryMetric;
 import app.hybrx.repository.TelemetryQueryRepository;
@@ -86,7 +87,8 @@ public class TelemetryQueryService {
     }
 
     /**
-     * Reads and thins one metric.
+     * Reads and thins one metric. A cadence goes out as the sport reads it, with its unit: a run
+     * stored per leg is drawn in steps a minute, like the figure above the chart ({@code Cadence}).
      *
      * <p>Ownership is checked first: an athlete asking for someone else's activity id gets the same
      * "not found" as for one that does not exist (spec §7.6).
@@ -114,7 +116,7 @@ public class TelemetryQueryService {
     @Cacheable(value = "activityTelemetry", key = "#userId + ':' + #activityId + ':' + #metric")
     @Transactional(readOnly = true)
     public TelemetrySeries series(UUID activityId, UUID userId, TelemetryMetric metric) {
-        activities.requireOwned(activityId, userId);
+        var activity = activities.requireOwned(activityId, userId);
 
         List<TelemetryQueryRepository.Sample> samples = telemetry.readSeries(activityId, userId, metric);
         List<TelemetryQueryRepository.Sample> thinned = Downsampler.largestTriangleThreeBuckets(
@@ -125,12 +127,16 @@ public class TelemetryQueryService {
                 // below so the chart draws a break rather than a dive to the axis.
                 s -> s.value() == null ? 0 : s.value());
 
+        // La cadenza come la legge chi fa lo sport, la stessa dei numeri sopra al grafico: una corsa
+        // salvata per gamba si disegna in passi al minuto (Cadence). Il resto com'e' registrato.
+        String sport = metric == TelemetryMetric.CADENCE ? activity.getSportType() : null;
         List<Integer> offsets = new ArrayList<>(thinned.size());
         List<Double> values = new ArrayList<>(thinned.size());
         for (var sample : thinned) {
             offsets.add(sample.offsetSeconds());
-            values.add(sample.value());
+            values.add(sport == null ? sample.value() : Cadence.asRead(sport, sample.value()));
         }
-        return new TelemetrySeries(metric.column(), metric.unit(), offsets, values);
+        String unit = sport == null ? metric.unit() : Cadence.unitFor(sport).code();
+        return new TelemetrySeries(metric.column(), unit, offsets, values);
     }
 }

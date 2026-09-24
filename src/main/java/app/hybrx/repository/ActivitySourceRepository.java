@@ -9,11 +9,11 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -116,20 +116,33 @@ public class ActivitySourceRepository {
         return ids.stream().findFirst();
     }
 
-    /** One bounded query replaces an idempotency lookup for every workout in an upload batch. */
-    public Set<String> findExistingExternalIds(UUID userId, String provider,
+    /**
+     * What this provider already sent, by its own id, with the workout each one belongs to.
+     *
+     * <p>One bounded query for an upload batch, instead of an idempotency lookup per workout. It
+     * returns the values and not only the ids since 24/09: the phone reads the last thirty days every
+     * time, and a workout already on file can come back with a value it did not have - the power a
+     * permission granted later lets it read - which fills the gap instead of being skipped
+     * ({@code ActivityService.fillGaps}).
+     */
+    public Map<String, Observed> findObserved(UUID userId, String provider,
             Collection<String> externalIds) {
-        if (externalIds == null || externalIds.isEmpty()) return Set.of();
+        if (externalIds == null || externalIds.isEmpty()) return Map.of();
         if (externalIds.size() > 100) throw new IllegalArgumentException("Too many provider ids");
         String placeholders = String.join(",", Collections.nCopies(externalIds.size(), "?"));
         var parameters = new ArrayList<Object>(externalIds.size() + 2);
         parameters.add(userId);
         parameters.add(provider(provider));
         parameters.addAll(externalIds);
-        return new HashSet<>(jdbc.query("""
-                SELECT external_id FROM activity_sources
+        Map<String, Observed> observed = new HashMap<>();
+        jdbc.query("SELECT " + SELECT_COLUMNS + """
+                FROM activity_sources
                 WHERE user_id = ? AND provider = ? AND external_id IN (
-                """ + placeholders + ")", (rs, row) -> rs.getString(1), parameters.toArray()));
+                """ + placeholders + ")", (ResultSet rs) -> {
+            observed.put(rs.getString("external_id"), new Observed(
+                    rs.getObject("activity_id", UUID.class), map(rs, 0).activity()));
+        }, parameters.toArray());
+        return observed;
     }
 
     /**
@@ -370,6 +383,10 @@ public class ActivitySourceRepository {
 
     private static Integer integer(Short value) {
         return value == null ? null : value.intValue();
+    }
+
+    /** One provider's observation, with the workout it belongs to. */
+    public record Observed(UUID activityId, NewActivity activity) {
     }
 
     /**

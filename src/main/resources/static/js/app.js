@@ -547,9 +547,13 @@
 
   function start() {
   const activityId = container.dataset.activityId;
+  // One row per canvas on the page (EveryChartOnTheWorkoutPageIsServedTest). Power and cadence
+  // since 24/09; a series the device never recorded removes its own box below.
   const charts = [
     { canvas: 'chart-hr', metric: 'hr', color: '#ff1e8e' },
     { canvas: 'chart-pace', metric: 'pace_s_km', color: '#2ee6ff' },
+    { canvas: 'chart-power', metric: 'power_w', color: '#b06cff' },
+    { canvas: 'chart-cadence', metric: 'cadence', color: '#38ff9e' },
     { canvas: 'chart-altitude', metric: 'altitude_m', color: '#ffc233' },
   ];
 
@@ -582,13 +586,22 @@
     });
 
   function drawChart(canvas, series, color) {
+    // The ink of the theme the page is in, not a grey chosen for the dark one: on the light theme
+    // the legend - the only name a chart has - was pale grey on white (seen on 24/09, with power and
+    // cadence).
+    const style = window.getComputedStyle(document.documentElement);
+    const ink = style.getPropertyValue('--ink').trim() || '#c7cad3';
+    const muted = style.getPropertyValue('--mut').trim() || '#8b8f9c';
+    const line = style.getPropertyValue('--line-soft').trim() || 'rgba(255,255,255,.06)';
     new Chart(canvas, {
       type: 'line',
       data: {
         labels: series.offsets.map(formatOffset),
         datasets: [
           {
-            label: `${series.metric} (${series.unit})`,
+            // The legend is the page's, in the page's language: the metric's column name is
+            // what it said before, «power_w (W)» on an Italian page.
+            label: canvas.dataset.label,
             data: series.values,
             borderColor: color,
             borderWidth: 1.5,
@@ -604,10 +617,10 @@
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         scales: {
-          x: { ticks: { maxTicksLimit: 6, color: '#8b8f9c' }, grid: { display: false } },
-          y: { ticks: { color: '#8b8f9c' }, grid: { color: 'rgba(255,255,255,.06)' } },
+          x: { ticks: { maxTicksLimit: 6, color: muted }, grid: { display: false } },
+          y: { ticks: { color: muted }, grid: { color: line } },
         },
-        plugins: { legend: { labels: { color: '#c7cad3' } } },
+        plugins: { legend: { labels: { color: ink } } },
       },
     });
   }

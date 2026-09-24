@@ -377,6 +377,13 @@ again - see the consent paragraph above.
    activity path used by FIT/Strava.
 5. Re-reading the bounded window is intentionally idempotent by `(user_id, provider, external_id)`;
    replayed ids publish no business event, while a real merge publishes only `ActivityChangedEvent`.
+   **A replayed id is not skipped whole since 2026-09-24**: its values fill what the stored
+   observation lacked - the power and cadence read only after a permission granted later, or written
+   by the watch app minutes after the session - and never rewrite what it had, on the observation
+   and on the workout alike (`ActivityService.fillGaps`, the merge's own rule). One query reads the
+   batch's stored observations; an id sent again unchanged, nearly every sync, writes nothing, and
+   one that filled a gap publishes `ActivityChangedEvent`. Asked for as *«quando ci sono o si
+   ricevono dopo si fa il solito merge dei dati»*, *«anche da kit e health»*.
    Import and erase take a PostgreSQL transaction advisory lock for the account/provider, and the
    database also enforces one provider observation per canonical activity. No background cursor or
    native cache exists. Imported workouts become ordinary activities, so they appear with the

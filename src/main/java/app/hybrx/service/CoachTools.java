@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.ActivityFilter;
 import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.Cadence;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.AppSection;
@@ -593,7 +594,7 @@ public class CoachTools {
      * class, so the chat and the card cannot disagree about one run.
      */
     private void addRunningForm(Map<String, Object> shape, ActivitySummary row) {
-        Integer steps = RunningForm.stepsPerMinute(row.avgCadence());
+        Integer steps = Cadence.stepsPerMinute(row.avgCadence());
         if (steps == null) {
             return;
         }

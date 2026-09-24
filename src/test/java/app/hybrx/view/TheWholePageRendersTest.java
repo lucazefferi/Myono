@@ -288,7 +288,7 @@ class TheWholePageRendersTest {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
                     java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
-                            300.0, 150, null, List.of(),
+                            300.0, 150, null, null, null, List.of(),
                     "FIT_UPLOAD", null));
             context.setVariable("hasDetailedData", false);
             // Il costruttore vero è package-private di proposito: basta il pezzo che il template usa.
@@ -310,13 +310,37 @@ class TheWholePageRendersTest {
         String main = render("activity/detail", context -> {
             context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
                     java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
-                            300.0, 150, null, List.of(),
+                            300.0, 150, null, null, null, List.of(),
                     "FIT_UPLOAD", null));
             context.setVariable("hasDetailedData", true);
             context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
         });
 
         assertThat(main).contains("22/10/2027").contains("13");
+    }
+
+    /**
+     * Potenza e cadenza, chieste il 24/09: <i>«potenza e cadenza implementa»</i>. La potenza media e
+     * la massima, la cadenza come la legge chi corre - 88 per gamba sono 176 passi al minuto - e un
+     * grafico per ciascuna, con il suo nome nella lingua della pagina e non il nome della colonna.
+     */
+    @Test
+    @DisplayName("una corsa con potenza e cadenza le mostra, e ogni grafico ha il suo nome")
+    void aRunShowsPowerAndCadence() {
+        String main = render("activity/detail", context -> {
+            context.setVariable("activity", new app.hybrx.dto.ActivityDetail(UUID.randomUUID(),
+                    java.time.Instant.parse("2026-09-22T17:00:00Z"), "RUNNING", 3000, 10000.0,
+                            300.0, 150, 250, 410, 88, List.of(),
+                    "FIT_UPLOAD", null));
+            context.setVariable("hasDetailedData", true);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        assertThat(main).contains("250 W").contains("410 W").contains("176 passi/min");
+        assertThat(main).contains("id=\"chart-power\"").contains("id=\"chart-cadence\"");
+        assertThat(main).contains("data-label=\"Potenza (W)\"")
+                .contains("data-label=\"Cadenza (passi/min)\"")
+                .contains("data-label=\"Frequenza cardiaca (bpm)\"");
     }
 
     private static String render(Consumer<WebContext> model) {

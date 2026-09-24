@@ -3,14 +3,12 @@ package app.hybrx.service;
 import java.util.Locale;
 
 /**
- * Cadence and stride length, in the units a runner actually uses.
+ * Stride length, in the units a runner actually uses, beside the cadence the coach reads.
  *
- * <p>Its own class for one reason, and it is the reason every shared prompt block in this package
- * has one: <b>the doubling</b>. Strava reports running cadence per leg, and so does a Garmin FIT
- * session record — a runner turning over at 176 steps a minute is stored as 88. Handing 88 to a
- * coach that knows 170–180 is the range to aim for produces confident, precise, exactly wrong advice
- * ("your cadence is very low") to somebody who is already where they should be. A conversion that
- * lives in two places is a conversion that will be applied once in one of them.
+ * <p>The cadence itself - <b>the doubling</b>, 88 per leg is 176 steps a minute - is
+ * {@link app.hybrx.dto.Cadence#stepsPerMinute}, because the workout page and its chart print the
+ * same number and a conversion that lives in two places is a conversion that will be applied once
+ * in one of them. It lived here until the page needed it (24/09).
  *
  * <p>Reported by Davide from the chat: he asked the coach to read his cadence and was told it had no
  * access to it. That was true and it was not a provider problem — the dashboard's comment on the last
@@ -20,26 +18,10 @@ import java.util.Locale;
  *
  * <p>Stride length is derived rather than stored, because it is arithmetic: distance over the number
  * of steps taken. No provider needs to supply it and no column has to hold it.
- *
- * <p>Cycling cadence is per-crank and already what it appears to be, which is why the doubling is
- * asked for explicitly by the caller rather than guessed here.
  */
 final class RunningForm {
 
     private RunningForm() {
-    }
-
-    /**
-     * Cadence as steps per minute, counting both feet.
-     *
-     * @param avgCadence what the device stored, per leg for running
-     * @return the figure a runner would recognise, or null when there is nothing to convert
-     */
-    static Integer stepsPerMinute(Integer avgCadence) {
-        if (avgCadence == null || avgCadence <= 0) {
-            return null;
-        }
-        return avgCadence * 2;
     }
 
     /**

@@ -159,6 +159,18 @@ public enum SportType {
     }
 
     /**
+     * Whether a device stores this sport's cadence per leg: 88 for a runner at 176 steps a minute.
+     *
+     * <p>Strava and a Garmin FIT file both do, for anything on foot; a bike's cadence is the crank's
+     * and a swim's is the strokes, already what they appear to be. The phone reads steps for both
+     * feet and is halved on the way in, so every stored cadence means the same thing. One list, read
+     * by the import and by everything that shows the number ({@code Cadence}).
+     */
+    public boolean cadencePerLeg() {
+        return this == RUNNING || this == WALKING || this == HIKING;
+    }
+
+    /**
      * Which goals open under this sport on the goals page, or null when it has none of its own.
      *
      * <p>The page folds every goal into the discipline it belongs to, so a discipline has to know

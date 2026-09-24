@@ -41,6 +41,17 @@
                 <span class="metric-label" th:text="#{metric.avgPower}">Avg power</span>
                 <span class="metric-value" th:text="${activity.avgPowerWatts()} + ' W'">250 W</span>
             </div>
+            <div class="metric" th:if="${activity.maxPowerWatts() != null}">
+                <span class="metric-label" th:text="#{metric.maxPower}">Max power</span>
+                <span class="metric-value" th:text="${activity.maxPowerWatts()} + ' W'">410 W</span>
+            </div>
+            <!--/* Come la legge chi fa lo sport: 176 passi al minuto per una corsa salvata come 88 per
+                 gamba, i giri della pedivella per una bici. La conversione è in Java (Cadence). */-->
+            <div class="metric" th:if="${activity.cadenceAsRead() != null}">
+                <span class="metric-label" th:text="#{metric.cadence}">Cadence</span>
+                <span class="metric-value"
+                      th:text="${activity.cadenceAsRead()} + ' ' + #{${activity.cadenceUnitKey()}}">176 spm</span>
+            </div>
         </div>
 
         <p class="attribution" th:if="${activity.isFromStrava()}">
@@ -61,9 +72,14 @@
          th:attr="data-activity-id=${activity.id()},data-chart-src=@{/vendor/chart.min.js}"
          id="charts">
         <h3 th:text="#{activity.detail.charts}">Charts</h3>
-        <div class="chart-box"><canvas id="chart-hr"></canvas></div>
-        <div class="chart-box"><canvas id="chart-pace"></canvas></div>
-        <div class="chart-box"><canvas id="chart-altitude"></canvas></div>
+        <!--/* Una tela per grafico, con la sua riga in app.js: EveryChartOnTheWorkoutPageIsServedTest.
+             Un grafico senza valori - niente misuratore di potenza - lo toglie lo script. */-->
+        <div class="chart-box"><canvas id="chart-hr" th:attr="data-label=#{activity.chart.hr}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-pace" th:attr="data-label=#{activity.chart.pace}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-power" th:attr="data-label=#{activity.chart.power}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-cadence"
+             th:attr="data-label=#{activity.chart.cadence} + ' (' + #{${activity.cadenceUnitKey()}} + ')'"></canvas></div>
+        <div class="chart-box"><canvas id="chart-altitude" th:attr="data-label=#{activity.chart.altitude}"></canvas></div>
         <p class="muted chart-hint" th:text="#{activity.detail.chartHint}">
             Series are thinned server-side.
         </p>

@@ -19,6 +19,10 @@ public enum TelemetryMetric {
     PACE("pace_s_km", "s/km"),
     SPEED("speed_m_s", "m/s"),
     POWER("power_w", "W"),
+    /**
+     * As the device stored it: per leg for anything on foot. The chart receives it as the sport
+     * reads it - steps a minute for a run, and the unit with it ({@code Cadence}).
+     */
     CADENCE("cadence", "rpm"),
     ALTITUDE("altitude_m", "m"),
     DISTANCE("distance_m", "m");

@@ -186,8 +186,11 @@ public class DuplicateWorkoutMerge {
      * point of the whole merge for a gym session: the in-app row carries our MET estimate from
      * duration and body mass, the provider row carries what a strap measured, and the second is worth
      * more than the first.
+     *
+     * <p>Package-private for the one other caller: a workout a provider sends <em>again</em>, whose
+     * new values fill the gaps the same way ({@code ActivityService.fillGaps}).
      */
-    private static void enrich(Activity existing, NewActivity incoming) {
+    static void enrich(Activity existing, NewActivity incoming) {
         if (existing.getDurationSeconds() == null) {
             existing.setDurationSeconds(incoming.durationSeconds());
         }

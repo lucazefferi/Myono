@@ -18,6 +18,7 @@ import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.BoxAdvice;
+import app.hybrx.dto.Cadence;
 import app.hybrx.dto.CalorieBalance;
 import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.DashboardSummary;
@@ -2860,7 +2861,7 @@ public class DashboardCommentService {
      * asked the coach about his and was told it had no access. One conversion, one place.
      */
     private static void appendRunningForm(StringBuilder text, ActivitySummary session) {
-        Integer stepsPerMinute = RunningForm.stepsPerMinute(session.avgCadence());
+        Integer stepsPerMinute = Cadence.stepsPerMinute(session.avgCadence());
         if (stepsPerMinute == null) {
             return;
         }

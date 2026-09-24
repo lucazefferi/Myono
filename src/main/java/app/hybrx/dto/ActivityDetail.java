@@ -11,6 +11,8 @@ import java.util.UUID;
  * {@code /api/activities/{id}/telemetry}, so the page renders immediately and the heavy series
  * arrive afterwards.
  *
+ * @param avgCadence     as stored: per leg for anything on foot ({@link Cadence}); the page prints
+ *                       {@link #cadenceAsRead()}
  * @param heartRateZones time spent in each intensity band; empty when the session has no heart-rate data
  */
 public record ActivityDetail(
@@ -22,6 +24,8 @@ public record ActivityDetail(
         Double paceSecondsPerKm,
         Integer avgHeartRate,
         Integer avgPowerWatts,
+        Integer maxPowerWatts,
+        Integer avgCadence,
         List<HeartRateZone> heartRateZones,
         String source,
         String externalId) {
@@ -57,6 +61,19 @@ public record ActivityDetail(
      */
     public boolean isFromStrava() {
         return "STRAVA".equals(source) && externalId != null;
+    }
+
+    /**
+     * La cadenza come la legge chi fa questo sport: 176 passi al minuto per una corsa salvata come
+     * 88, i giri della pedivella per una bici ({@link Cadence}); null senza cadenza.
+     */
+    public Integer cadenceAsRead() {
+        return Cadence.asRead(sportType, avgCadence);
+    }
+
+    /** La chiave dell'unità accanto a {@link #cadenceAsRead()} e al grafico: «passi/min», «giri/min». */
+    public String cadenceUnitKey() {
+        return Cadence.unitFor(sportType).messageKey();
     }
 
     /** «5:09», come ogni altro passo dell'applicazione ({@link Pace}); null senza distanza. */

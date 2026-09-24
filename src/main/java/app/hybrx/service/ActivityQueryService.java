@@ -85,6 +85,8 @@ public class ActivityQueryService {
                 toDouble(activity.getAvgPaceSecondsPerKm()),
                 toInt(activity.getAvgHr()),
                 toInt(activity.getAvgPowerWatts()),
+                toInt(activity.getMaxPowerWatts()),
+                toInt(activity.getAvgCadence()),
                 zonesFor(activity, userId),
                 activity.getSource(),
                 activity.getExternalId());

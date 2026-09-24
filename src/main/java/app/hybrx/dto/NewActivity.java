@@ -59,4 +59,62 @@ public record NewActivity(
             elevationGainMeters = null;
         }
     }
+
+    /**
+     * What {@code later} measured that this does not have: its values where this has none, and
+     * nothing where this already has one. The identity - start, sport, id, source - is this one's.
+     *
+     * <p>A second sending of the same workout fills gaps and rewrites nothing (see
+     * {@code ActivityService.fillGaps}).
+     */
+    public NewActivity gapsFilledBy(NewActivity later) {
+        return new NewActivity(startTime, sportType,
+                gap(durationSeconds, later.durationSeconds),
+                gap(movingTimeSeconds, later.movingTimeSeconds),
+                gap(distanceMeters, later.distanceMeters),
+                gap(avgHeartRate, later.avgHeartRate),
+                gap(maxHeartRate, later.maxHeartRate),
+                gap(avgPaceSecondsPerKm, later.avgPaceSecondsPerKm),
+                gap(avgPowerWatts, later.avgPowerWatts),
+                gap(maxPowerWatts, later.maxPowerWatts),
+                gap(avgCadence, later.avgCadence),
+                gap(elevationGainMeters, later.elevationGainMeters),
+                gap(calories, later.calories),
+                gap(trainingLoad, later.trainingLoad),
+                externalId, source);
+    }
+
+    /** Whether any measurement is here at all: a {@link #gapsFilledBy} that found none is empty. */
+    public boolean measuresAnything() {
+        return java.util.stream.Stream.of(durationSeconds, movingTimeSeconds, distanceMeters,
+                        avgHeartRate, maxHeartRate, avgPaceSecondsPerKm, avgPowerWatts, maxPowerWatts,
+                        avgCadence, elevationGainMeters, calories, trainingLoad)
+                .anyMatch(java.util.Objects::nonNull);
+    }
+
+    /** This, with the gaps filled from {@code gaps}; what this already has stays. */
+    public NewActivity with(NewActivity gaps) {
+        return new NewActivity(startTime, sportType,
+                known(durationSeconds, gaps.durationSeconds),
+                known(movingTimeSeconds, gaps.movingTimeSeconds),
+                known(distanceMeters, gaps.distanceMeters),
+                known(avgHeartRate, gaps.avgHeartRate),
+                known(maxHeartRate, gaps.maxHeartRate),
+                known(avgPaceSecondsPerKm, gaps.avgPaceSecondsPerKm),
+                known(avgPowerWatts, gaps.avgPowerWatts),
+                known(maxPowerWatts, gaps.maxPowerWatts),
+                known(avgCadence, gaps.avgCadence),
+                known(elevationGainMeters, gaps.elevationGainMeters),
+                known(calories, gaps.calories),
+                known(trainingLoad, gaps.trainingLoad),
+                externalId, source);
+    }
+
+    private static <T> T gap(T mine, T theirs) {
+        return mine == null ? theirs : null;
+    }
+
+    private static <T> T known(T mine, T theirs) {
+        return mine != null ? mine : theirs;
+    }
 }

@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import app.hybrx.dto.AthleteProfile;
+import app.hybrx.dto.Cadence;
 import app.hybrx.dto.HealthWorkoutUpload;
 import app.hybrx.dto.HealthWorkoutWindow;
 import app.hybrx.dto.NewActivity;
@@ -64,11 +65,20 @@ public class HealthWorkoutService {
                 > MAX_STORED_PER_PROVIDER) {
             throw new TooManyStored();
         }
-        var existingIds = activities.existingSourceIds(userId, upload.provider(), seen);
+        var known = activities.alreadyObserved(userId, upload.provider(), seen);
         AthleteProfile profile = users.getProfile(userId);
         for (var workout : upload.workouts()) {
-            if (existingIds.contains(workout.externalId())) continue;
             NewActivity normalized = normalize(upload.provider(), workout, profile);
+            var before = known.get(workout.externalId());
+            if (before != null) {
+                // Gia' arrivato: il telefono rilegge sempre gli ultimi trenta giorni. Quello che porta
+                // di nuovo - la potenza letta con un permesso dato dopo - riempie i buchi, e il resto
+                // non si tocca (ActivityService.fillGaps).
+                if (activities.fillGaps(userId, before, normalized)) {
+                    events.publishEvent(new ActivityChangedEvent(userId, before.activityId()));
+                }
+                continue;
+            }
             var written = activities.createKnownNewWithResult(userId, normalized, workout.title());
             if (written.disposition() == WriteDisposition.CREATED) {
                 events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
@@ -134,10 +144,9 @@ public class HealthWorkoutService {
                 ? elapsed : workout.movingTimeSeconds();
         Double pace = workout.distanceMeters() == null ? null
                 : durationForPace / (workout.distanceMeters() / 1000d);
-        Integer cadence = workout.averageCadenceSpm() == null ? null
-                : (int) Math.round((sport == SportType.RUNNING || sport == SportType.WALKING
-                        || sport == SportType.HIKING)
-                        ? workout.averageCadenceSpm() / 2d : workout.averageCadenceSpm());
+        // Il telefono conta i passi di tutti e due i piedi; la colonna, come Strava e i file, per gamba.
+        Double perLeg = Cadence.asStored(sport, workout.averageCadenceSpm());
+        Integer cadence = perLeg == null ? null : (int) Math.round(perLeg);
         Integer maxHr = profile.effectiveMaxHr();
         if (maxHr == null || workout.maxHeartRate() != null && workout.maxHeartRate() > maxHr) {
             maxHr = workout.maxHeartRate();

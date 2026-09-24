@@ -197,6 +197,55 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 Integer.class, second.userId())).isZero();
     }
 
+    /**
+     * Il telefono rilegge ogni volta gli ultimi trenta giorni: un allenamento gia' arrivato torna, e
+     * quello che porta di nuovo - la potenza e la cadenza, qui - entra; quello che c'era resta. Chiesto
+     * il 24/09: <i>«quando ci sono o si ricevono dopo si fa il solito merge dei dati»</i>, <i>«anche da
+     * kit e health»</i>. Prima l'allenamento gia' noto si saltava per intero.
+     */
+    @Test
+    void aWorkoutSentAgainFillsWhatItLackedAndKeepsWhatItHad() throws Exception {
+        var read = context(first);
+        String full = workoutBody(read, "HEALTH_CONNECT", "android-late-power");
+        String bare = withWorkout(full, workout -> workout
+                .without(List.of("averagePowerWatts", "maxPowerWatts", "averageCadenceSpm")));
+
+        mvc.perform(uploadWorkouts(read, first, bare)).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("""
+                SELECT avg_power_w FROM activities WHERE user_id = ? AND external_id = 'android-late-power'
+                """, Integer.class, first.userId())).isNull();
+
+        mvc.perform(uploadWorkouts(read, first, full)).andExpect(status().isOk());
+        mvc.perform(uploadWorkouts(read, first, withWorkout(full,
+                workout -> workout.put("averagePowerWatts", 300)))).andExpect(status().isOk());
+
+        Map<String, Object> workout = jdbc.queryForMap("""
+                SELECT avg_power_w, max_power_w, avg_cadence, avg_hr FROM activities
+                WHERE user_id = ? AND external_id = 'android-late-power'
+                """, first.userId());
+        assertThat(((Number) workout.get("avg_power_w")).intValue()).as("la prima arrivata").isEqualTo(245);
+        assertThat(((Number) workout.get("max_power_w")).intValue()).isEqualTo(510);
+        assertThat(((Number) workout.get("avg_cadence")).intValue()).as("per gamba").isEqualTo(88);
+        assertThat(((Number) workout.get("avg_hr")).intValue()).isEqualTo(145);
+        Map<String, Object> observation = jdbc.queryForMap("""
+                SELECT avg_power_w, avg_cadence FROM activity_sources
+                WHERE user_id = ? AND provider = 'HEALTH_CONNECT' AND external_id = 'android-late-power'
+                """, first.userId());
+        assertThat(((Number) observation.get("avg_power_w")).intValue()).isEqualTo(245);
+        assertThat(((Number) observation.get("avg_cadence")).intValue()).isEqualTo(88);
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, first.userId()))
+                .as("sempre un allenamento solo").isEqualTo(1);
+    }
+
+    /** Il corpo di una lettura con il primo allenamento cambiato. */
+    private String withWorkout(String body, java.util.function.Consumer<com.fasterxml.jackson.databind.node.ObjectNode> change)
+            throws Exception {
+        var tree = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(body);
+        change.accept((com.fasterxml.jackson.databind.node.ObjectNode) tree.get("workouts").get(0));
+        return json.writeValueAsString(tree);
+    }
+
     @Test
     void athleteCanEraseEverythingTheirPhoneSent() throws Exception {
         var read = context(first);

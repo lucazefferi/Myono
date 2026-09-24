@@ -73,10 +73,11 @@ class RunningFormPromptTest {
     void cadenceIsConvertedOnce() throws IOException {
         String source = read(SERVICE);
 
-        // The arithmetic itself moved to RunningForm when the chat needed the same figure, and it
-        // moved rather than being copied for exactly the reason this test exists. What it does is
-        // pinned in RunningFormTest; what is pinned here is that this prompt uses it.
-        assertThat(source).contains("RunningForm.stepsPerMinute(session.avgCadence())");
+        // The arithmetic itself moved to RunningForm when the chat needed the same figure, and to
+        // Cadence when the workout page did (24/09) - moved rather than copied each time, for exactly
+        // the reason this test exists. What it does is pinned in RunningFormTest; what is pinned here
+        // is that this prompt uses it.
+        assertThat(source).contains("Cadence.stepsPerMinute(session.avgCadence())");
         assertThat(source)
                 .as("the unit has to travel with the number or the conversion is invisible")
                 .contains("steps per minute, counting both feet");

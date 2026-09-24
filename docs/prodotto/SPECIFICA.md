@@ -321,6 +321,17 @@ informativo senza vendor lock-in.
 
 - Header con metriche di sintesi; grafici temporali (Chart.js) per FC, passo/velocità,
   potenza, cadenza e quota, ove presenti nel file.
+  > **[v4.8] (2026-09-24)** Promesso qui dall'inizio, disegnato solo da oggi: i grafici erano FC,
+  > passo e quota, e la sintesi mostrava la sola potenza media. Ora la sintesi ha anche la potenza
+  > massima e la cadenza, e i grafici sono cinque; uno che il dispositivo non ha registrato (niente
+  > misuratore di potenza) non compare. **La cadenza è come la legge chi fa lo sport** (`Cadence`):
+  > una corsa, una camminata o un'escursione salvate per gamba si mostrano in passi al minuto (88 →
+  > 176), una bici in giri al minuto, il resto al minuto; la stessa conversione nella sintesi, nel
+  > grafico e nel coach. Il nome di ogni grafico è nella lingua della pagina (prima era il nome
+  > della colonna, «power_w (W)»), e colori e testi seguono il tema. I secondi di potenza e cadenza
+  > vengono dai `.FIT`; Strava e i telefoni portano la media e il massimo, e quando arrivano dopo -
+  > un'altra sorgente, o il telefono che rilegge la stessa seduta - riempiono quello che manca
+  > senza riscrivere quello che c'è (`docs/DECISIONI.md`, 2026-09-24 (40)).
 - Le serie sono servite da `GET /api/activities/{id}/telemetry` già **decimate lato
   server** a ~1.200 punti per serie (§8.6): il browser non riceve mai decine di
   migliaia di punti.

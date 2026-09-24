@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.hybrx.dto.Cadence;
+
 /**
  * Cadence, and the doubling that decides whether the advice about it is right or exactly wrong.
  *
@@ -34,17 +36,17 @@ class RunningFormTest {
     @Test
     @DisplayName("a stored 88 is 176 steps a minute")
     void cadenceIsDoubled() {
-        assertThat(RunningForm.stepsPerMinute(88)).isEqualTo(176);
-        assertThat(RunningForm.stepsPerMinute(85)).isEqualTo(170);
+        assertThat(Cadence.stepsPerMinute(88)).isEqualTo(176);
+        assertThat(Cadence.stepsPerMinute(85)).isEqualTo(170);
     }
 
     /** Nothing recorded is nothing said. A zero here would be reported as a cadence of zero. */
     @Test
     @DisplayName("a missing or impossible cadence produces no figure at all")
     void nothingIsInvented() {
-        assertThat(RunningForm.stepsPerMinute(null)).isNull();
-        assertThat(RunningForm.stepsPerMinute(0)).isNull();
-        assertThat(RunningForm.stepsPerMinute(-3)).isNull();
+        assertThat(Cadence.stepsPerMinute(null)).isNull();
+        assertThat(Cadence.stepsPerMinute(0)).isNull();
+        assertThat(Cadence.stepsPerMinute(-3)).isNull();
     }
 
     /**
@@ -72,7 +74,8 @@ class RunningFormTest {
     }
 
     /**
-     * Both surfaces read it, and neither does the arithmetic itself.
+     * Both surfaces read it, and neither does the arithmetic itself: {@link Cadence} does, for them
+     * and for the workout page.
      *
      * <p>The gap Davide found was not a missing feature: it was one conversion written in one place
      * and needed in two. A copy of it in the tools would pass every test above and still be a second
@@ -82,10 +85,10 @@ class RunningFormTest {
     @DisplayName("the dashboard comment and the chat's tools share this one conversion")
     void oneConversionForBothCoaches() throws IOException {
         assertThat(read("src/main/java/app/hybrx/service/DashboardCommentService.java"))
-                .contains("RunningForm.stepsPerMinute(session.avgCadence())")
+                .contains("Cadence.stepsPerMinute(session.avgCadence())")
                 .contains("RunningForm.strideMetres(");
         assertThat(read("src/main/java/app/hybrx/service/CoachTools.java"))
-                .contains("RunningForm.stepsPerMinute(row.avgCadence())")
+                .contains("Cadence.stepsPerMinute(row.avgCadence())")
                 .contains("shape.put(\"cadenceStepsPerMinute\", steps);");
     }
 

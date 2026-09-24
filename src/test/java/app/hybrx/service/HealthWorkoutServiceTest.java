@@ -49,8 +49,8 @@ class HealthWorkoutServiceTest {
         UserService users = mock(UserService.class);
         when(users.getProfile(USER)).thenReturn(profile());
         when(load.calculate(any(), any(), any(), any())).thenReturn(42.0);
-        when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))
-                .thenReturn(java.util.Set.of());
+        when(activities.alreadyObserved(eq(USER), eq("HEALTHKIT"), any()))
+                .thenReturn(java.util.Map.of());
         when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any()))
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.CREATED));
         events = mock(ApplicationEventPublisher.class);
@@ -121,15 +121,45 @@ class HealthWorkoutServiceTest {
 
     @Test
     void replayDoesNotPublishAnotherBusinessEventButMergePublishesAChange() {
-        when(activities.existingSourceIds(eq(USER), eq("HEALTHKIT"), any()))
-                .thenReturn(java.util.Set.of("replay"), java.util.Set.of());
+        when(activities.alreadyObserved(eq(USER), eq("HEALTHKIT"), any()))
+                .thenReturn(java.util.Map.of("replay", known()), java.util.Map.of());
         service.save(USER, upload(List.of(workout("replay", NOW.minusSeconds(3600), NOW))), window());
         verify(events, org.mockito.Mockito.never()).publishEvent(any());
+        verify(activities, org.mockito.Mockito.never())
+                .createKnownNewWithResult(any(), any(NewActivity.class), any());
 
         when(activities.createKnownNewWithResult(eq(USER), any(NewActivity.class), any()))
                 .thenReturn(new WriteResult(ACTIVITY, WriteDisposition.MERGED));
         service.save(USER, upload(List.of(workout("merged", NOW.minusSeconds(3600), NOW))), window());
         verify(events).publishEvent(new ActivityChangedEvent(USER, ACTIVITY));
+    }
+
+    /**
+     * Un allenamento gia' arrivato che torna con valori nuovi li porta sull'allenamento, e lo dice a
+     * chi ne tiene i conti: *«quando ci sono o si ricevono dopo si fa il solito merge dei dati»*.
+     */
+    @Test
+    void aKnownWorkoutWithNewValuesFillsItsGapsAndAnnouncesTheChange() {
+        when(activities.alreadyObserved(eq(USER), eq("HEALTHKIT"), any()))
+                .thenReturn(java.util.Map.of("late-power", known()));
+        when(activities.fillGaps(eq(USER), eq(known()), any(NewActivity.class))).thenReturn(true);
+
+        service.save(USER, upload(List.of(workout("late-power", NOW.minusSeconds(3600), NOW))), window());
+
+        var captured = ArgumentCaptor.forClass(NewActivity.class);
+        verify(activities).fillGaps(eq(USER), eq(known()), captured.capture());
+        assertThat(captured.getValue().avgPowerWatts()).isEqualTo(245);
+        assertThat(captured.getValue().avgCadence()).as("per gamba, come ogni cadenza di corsa").isEqualTo(88);
+        verify(events).publishEvent(new ActivityChangedEvent(USER, ACTIVITY));
+        verify(activities, org.mockito.Mockito.never())
+                .createKnownNewWithResult(any(), any(NewActivity.class), any());
+    }
+
+    /** La stessa corsa com'era arrivata la prima volta: senza potenza e senza cadenza. */
+    private static app.hybrx.repository.ActivitySourceRepository.Observed known() {
+        return new app.hybrx.repository.ActivitySourceRepository.Observed(ACTIVITY,
+                new NewActivity(NOW.minusSeconds(3600), "RUNNING", 3600, 3500, 10_000d, 145, 171,
+                        350d, null, null, null, 52d, 700, 42d, "late-power", "HEALTHKIT"));
     }
 
     @Test

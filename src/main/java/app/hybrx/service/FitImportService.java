@@ -88,6 +88,14 @@ public class FitImportService {
     /**
      * Parses the job's file and stores the resulting workout.
      *
+     * <p>The samples go to whatever workout comes back: a new one, or the one a Strava or phone
+     * recording of the same session already made, which gets its charts this way. <b>Not to one this
+     * very file already made.</b> The job's state is written after the import commits, in a
+     * transaction of its own; if that write fails the job is retried, the file is read again, the
+     * workout is recognised by its hash - and the samples used to be written a second time over the
+     * first, every second twice in the charts and in the time per zone (found on 24/09, bringing
+     * power and cadence onto the charts).
+     *
      * @param job a job already marked {@code RUNNING} by the poller
      * @return the id of the created activity
      * @throws FitParsingException when the file cannot be decoded; the caller decides whether to
@@ -98,7 +106,13 @@ public class FitImportService {
         Path file = storage.resolve(job.getStoredPath());
         ParsedActivity parsed = parser.parse(file);
 
-        UUID activityId = activities.create(job.getUserId(), toNewActivity(job, parsed));
+        var result = activities.createWithResult(job.getUserId(), toNewActivity(job, parsed), null);
+        UUID activityId = result.activityId();
+        if (result.disposition() == ActivityService.WriteDisposition.REPLAYED) {
+            log.info("Activity {} was already imported from this file for user {}: samples kept as they are",
+                    activityId, job.getUserId());
+            return activityId;
+        }
         int written = telemetryWriter.write(activityId, job.getUserId(), samplesToKeep(parsed));
         metrics.recordSamplesInserted(written);
 

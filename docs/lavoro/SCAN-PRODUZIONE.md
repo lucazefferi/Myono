@@ -2708,8 +2708,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   distanza per campione. **Non si tolgono, deciso da Luca il 24/09**: *«a tendere magari riusciamo
   ad importare quelle statistiche, e se abbiamo file fit si tengono»*: si tengono i valori che un
   `.FIT` porta, e i file no (*«file fit non si tengono»*, la decisione del 23/09 resta).
-  L'importazione le scrive; la telemetria le sa già servire (`TelemetryMetric`, l'API dei grafici),
-  e manca solo chi le disegna. Il `DROP` avrebbe avuto anche un rischio suo: una hypertable
+  L'importazione le scrive; la telemetria le sa già servire (`TelemetryMetric`, l'API dei grafici).
+  Potenza e cadenza si disegnano dal 24/09 (DECISIONI (40)); velocità e distanza restano scritte e
+  non disegnate. Il `DROP` avrebbe avuto anche un rischio suo: una hypertable
   compressa su un TimescaleDB vecchio (S-010), che qui non si può provare. Restano anche le colonne
   che vanno con altre voci: `merged_external_id` e `provider_events.last_error` (S-021),
   `ai_memory.resolved_*` (S-100), le quattro di `diet_plans`.

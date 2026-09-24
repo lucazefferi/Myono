@@ -4,6 +4,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import app.hybrx.dto.Cadence;
 import app.hybrx.repository.ActivityQueryRepository;
 
 /**
@@ -66,7 +67,7 @@ final class RunningFormTrend {
                 + " stride, these figures are what is true now.\n");
 
         for (ActivityQueryRepository.RunningForm run : runs) {
-            Integer steps = RunningForm.stepsPerMinute(run.avgCadence());
+            Integer steps = Cadence.stepsPerMinute(run.avgCadence());
             if (steps == null) {
                 continue;
             }
@@ -97,7 +98,7 @@ final class RunningFormTrend {
             StringBuilder text, List<ActivityQueryRepository.RunningForm> runs) {
 
         List<Integer> steps = runs.stream()
-                .map(run -> RunningForm.stepsPerMinute(run.avgCadence()))
+                .map(run -> Cadence.stepsPerMinute(run.avgCadence()))
                 .filter(java.util.Objects::nonNull)
                 .toList();
         if (steps.isEmpty()) {

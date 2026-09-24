@@ -9,6 +9,7 @@ import app.hybrx.event.ActivityRemovedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
+import app.hybrx.repository.ActivitySourceRepository.Observed;
 import app.hybrx.repository.ActivitySourceRepository.StoredSource;
 import app.hybrx.repository.WorkoutSessionRepository;
 import app.hybrx.util.IdGenerator;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
@@ -160,9 +162,45 @@ public class ActivityService {
         return sources.countFrom(userId, source);
     }
 
+    /** What this provider already sent, by its own id; see {@link #fillGaps}. */
     @Transactional(readOnly = true)
-    public Set<String> existingSourceIds(UUID userId, String source, Collection<String> externalIds) {
-        return sources.findExistingExternalIds(userId, source, externalIds);
+    public Map<String, Observed> alreadyObserved(UUID userId, String source,
+            Collection<String> externalIds) {
+        return sources.findObserved(userId, source, externalIds);
+    }
+
+    /**
+     * A workout a provider sends again, with values it did not have the first time: they fill the
+     * gaps, on its own observation and on the workout, and nothing already known is rewritten.
+     *
+     * <p>The usual merge, the one {@link DuplicateWorkoutMerge} does when a second recording of the
+     * same session arrives, applied to a second sending of the same recording. Asked for on 24/09:
+     * <i>«quando ci sono o si ricevono dopo si fa il solito merge dei dati»</i>, <i>«anche da kit e
+     * health»</i>. The phone reads its last thirty days every time, and a workout already on file was
+     * skipped whole: the power and the cadence it could read only later - a permission granted
+     * afterwards, a watch app writing them a few minutes after the session - never arrived.
+     *
+     * <p>Only the new values reach the workout, so the calories rule of the merge applies to a
+     * figure that is new and to nothing else; and a value another source already gave the workout
+     * stays, as it does in the merge. A workout sent again unchanged - nearly every sync - writes
+     * nothing.
+     *
+     * @return whether anything was filled in, so the caller can announce the change
+     */
+    @Transactional
+    public boolean fillGaps(UUID userId, Observed known, NewActivity again) {
+        NewActivity gaps = known.activity().gapsFilledBy(again);
+        if (!gaps.measuresAnything()) {
+            return false;
+        }
+        sources.record(userId, known.activityId(), known.activity().with(gaps));
+        activities.findByIdAndUserId(known.activityId(), userId).ifPresent(activity -> {
+            DuplicateWorkoutMerge.enrich(activity, gaps);
+            activities.save(activity);
+        });
+        log.debug("Filled the gaps of {} activity {} for user {}", again.source(), known.activityId(),
+                userId);
+        return true;
     }
 
     public enum WriteDisposition { CREATED, MERGED, REPLAYED }

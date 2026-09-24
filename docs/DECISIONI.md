@@ -190,6 +190,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-22 — Il tonnellaggio al posto della frequenza cardiaca
 - 2026-09-23 (4) — Una seduta di ripetute dice che i suoi chilometri sono il totale
 - 2026-09-23 (5) — La settimana si riorganizza tutta insieme, e il calendario lo calcola Java
+- 2026-09-24 (40) — Potenza e cadenza sulla pagina dell'allenamento; quello che arriva dopo riempie i buchi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -19223,3 +19224,61 @@ fallire sul testo di prima.
 **E i file `.FIT` non si tengono** (*«file fit non si tengono»*): la frase di Luca sulla telemetria
 riguardava i valori nelle colonne, e la decisione del 23/09 di buttare i file resta. Scritto in (37)
 e in S-164.
+
+## 2026-09-24 (40) — Potenza e cadenza sulla pagina dell'allenamento; quello che arriva dopo riempie i buchi
+
+Chiesto il 24/09: *«potenza e cadenza implementa, quando ci sono o si ricevono dopo si fa il solito
+merge dei dati»*, e subito dopo *«anche da kit e health»*.
+
+**Cosa c'era.** I valori arrivavano già tutti: un `.FIT` porta potenza e cadenza per ogni secondo,
+Strava e i due telefoni (HealthKit, Health Connect) la media e il massimo, e la fusione dei doppioni
+(`DuplicateWorkoutMerge`) li riempiva quando mancavano. Ma la pagina dell'allenamento mostrava la
+sola potenza media, e i grafici chiedevano battito, passo e quota: le colonne `power_w` e `cadence`
+di `telemetry_samples` si scrivevano per ogni campione e nessuno le leggeva (S-164, dove Luca le ha
+tenute proprio per questo). La specifica, RF-08, li prometteva dall'inizio.
+
+**Cosa fa ora.**
+
+- **La sintesi** ha la potenza media, la massima e la cadenza; **i grafici** sono cinque, e uno che
+  il dispositivo non ha registrato non compare (lo toglie lo script, come già faceva). Il nome di
+  ogni grafico lo scrive la pagina nella sua lingua: prima la legenda era il nome della colonna,
+  «power_w (W)». E i colori di testi e griglia vengono dal tema: sul tema chiaro la legenda era
+  grigio chiaro su bianco, visto guardando la pagina (skill `controllo-ui`), e ora che la legenda è
+  l'unico nome del grafico conta.
+- **La cadenza si legge come la legge chi fa lo sport**, in un posto solo: `Cadence`. Strava e
+  Garmin salvano per gamba la corsa, la camminata e l'escursione (`SportType.cadencePerLeg`), e
+  88 è un corridore a 176 passi al minuto; la bici è in giri al minuto, il resto al minuto. La
+  sintesi, il grafico (l'API manda i valori già convertiti, con la loro unità) e il coach
+  (`RunningForm`, dove il raddoppio stava prima) chiedono tutti a `Cadence`: una conversione in due
+  posti si applica una volta sola in uno dei due. Il telefono, che conta i due piedi, divide per
+  due con la stessa regola.
+- **Quello che arriva dopo riempie i buchi, e non riscrive niente.** Il telefono rilegge ogni volta
+  gli ultimi trenta giorni, e un allenamento già arrivato veniva saltato per intero: la potenza letta
+  con un permesso dato dopo, o scritta dall'app dell'orologio qualche minuto dopo la seduta, non
+  entrava mai. Ora `ActivityService.fillGaps` fa con la seconda spedizione della stessa seduta
+  quello che la fusione fa con una seconda registrazione: i valori nuovi vanno dove l'osservazione
+  e l'allenamento non ne hanno, quelli che ci sono restano, anche quando la seconda volta il numero
+  è diverso. Una query sola legge le osservazioni del lotto; un allenamento che torna uguale - quasi
+  ogni sincronizzazione - non scrive niente. Strava lo faceva già (un aggiornamento ricostruisce),
+  un `.FIT` che arriva dopo Strava porta i suoi grafici sull'allenamento che resta.
+
+**Un difetto trovato per strada.** Un file `.FIT` riletto scriveva i suoi campioni una seconda volta.
+L'importazione si chiude e lo stato del lavoro si scrive dopo, in un'altra transazione: se quella
+cade, il lavoro torna in coda, il file si rilegge, l'allenamento si riconosce dall'impronta - e i
+campioni finivano sopra ai primi, ogni secondo due volte nei grafici e nel tempo per zona. Ora un
+file già importato non riscrive niente (`AFitFileReadTwiceKeepsOneSetOfSamplesTest`).
+
+**Cosa non si fa, di proposito.** I secondi di potenza e cadenza dal telefono non si leggono:
+HealthKit e Health Connect li hanno, ma il telefono manda riassunti, e l'informativa e il consenso
+dicono riassunti. Portarli vuol dire un protocollo nuovo, il testo del consenso da chiedere di
+nuovo e una versione dell'app nei negozi: è una decisione, non un dettaglio di questo lavoro. Velocità
+e distanza per campione restano scritte e non disegnate (S-164).
+
+**Provato così.** Le prove nuove (`PowerAndCadenceReachTheWorkoutPageTest`,
+`AWorkoutSentAgainFillsWhatItLackedTest`, `AFitFileReadTwiceKeepsOneSetOfSamplesTest`,
+`EveryChartOnTheWorkoutPageIsServedTest`, un caso in `TheWholePageRendersTest` e in
+`HealthWorkoutServiceTest`) sono andate rosse togliendo, una alla volta, la conversione della serie,
+quella della sintesi, il riempimento del telefono, la regola che non riscrive, il controllo sul file
+riletto e la tela della potenza. `HealthSyncIT` sul PostgreSQL del banco: un allenamento mandato senza
+potenza, poi con, poi con una potenza diversa, tiene la prima arrivata; rossa con il codice di prima.
+La pagina guardata a 390 pixel nei due temi, con e senza potenza.

@@ -15,7 +15,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -140,7 +139,7 @@ class HealthConsentAndCeilingTest {
         when(users.getProfile(USER)).thenReturn(profile());
         when(load.calculate(any(), any(), any(), any())).thenReturn(42.0);
         when(activities.countFromSource(eq(USER), anyString())).thenReturn(alreadyStored);
-        when(activities.existingSourceIds(eq(USER), anyString(), any())).thenReturn(Set.of());
+        when(activities.alreadyObserved(eq(USER), anyString(), any())).thenReturn(java.util.Map.of());
         when(activities.createKnownNewWithResult(eq(USER), any(), any()))
                 .thenReturn(new ActivityService.WriteResult(
                         UUID.randomUUID(), ActivityService.WriteDisposition.CREATED));
