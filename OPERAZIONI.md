@@ -208,6 +208,13 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V110__two_indexes_nobody_reads.sql`** and **`V111__an_orphan_function.sql`** drop two indexes
+no query uses (`idx_ai_memory_updated`, `idx_users_account_status`) and a function no trigger calls
+(`touch_ai_memory_updated_at`), scan round 3. No row or column changes, and `IF EXISTS` makes them
+repeatable. The one thing to know: `DROP INDEX` takes `ai_memory` and `users` exclusively for an
+instant, so a request holding either at deploy time makes the lock timeout stop the deploy, and the
+previous one keeps serving - redeploy, as above.
+
 **`V107__what_an_exercise_loads.sql`** adds four columns to `training_plan_exercises`
 (`muscle_load` with a `CHECK` against a closed list, `read_name`, `lighter_alternative`, and
 `load_set_by_athlete NOT NULL DEFAULT FALSE`) and two to `workout_exercise_notes` (`left_out NOT
