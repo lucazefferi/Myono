@@ -2734,7 +2734,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 ### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
 **BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · RIAPERTA (giro 4, giro 5 e giro 6, 24/09) · CORRETTO (lotto 26: «l'ho fatta un altro giorno» propone oggi, il primo giorno accettato, e un giorno rifiutato ha il suo messaggio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire; lotto 27: con l'errore la voce torna aperta, il messaggio ha la classe che ha uno stile, e il campo ha il max del servizio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire. Resta per Davide il giorno già passato: DA-FARE §13.11)**
 
-- **Giro 6 (24/09)**: il messaggio del lotto 26 stava dentro la voce chiusa della scatola, con la classe `form-error` che nessuna regola disegna: chi sbagliava giorno non lo vedeva.
+- **Giro 6 (24/09)**: il messaggio del lotto 26 stava dentro la voce chiusa della scatola, con la classe `form-error` che nessuna regola disegna: chi sbagliava giorno non lo vedeva. Guardata sull'app locale dopo il lotto 28, a 390 punti, nei due temi: la voce torna aperta e il messaggio si legge in rosso fra il campo e «Salva».
 
 - **Giro 5 (24/09)**: il campo data della scatola era scritto con il giorno saltato, che lo spostamento rifiuta: Salva premuto così non faceva niente e non diceva niente.
 
@@ -3624,7 +3624,5 @@ Play (25 $ una volta) per l'app mobile, e il dominio.
 ## Cosa non ho potuto verificare (giro 6)
 
 - Il rifiuto con 403 di un modulo oltre i 256 KB sul server vero (la IT del connettore sì).
-- La scatola «perché l'hai saltata?» con l'errore, guardata nel browser: la prova legge il frammento
-  reso, non il foglio di stile.
 - Una storia Strava oltre i 65.535 allenamenti sul banco: il limite è quello del driver, la prova
   guarda le fette.
