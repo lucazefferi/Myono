@@ -19,7 +19,7 @@ import java.util.UUID;
  * stays, so putting the endpoint back the day there is a native app is one file.
  *
  * @param status       current state, as a plain string for JSON friendliness
- * @param errorMessage a short, non-technical explanation when the import failed
+ * @param errorMessage what the job recorded when it failed: a message key (see {@link #errorKey()})
  * @param activityId   the workout created, once the job succeeds
  * @param active       whether the client should keep polling
  */
@@ -39,5 +39,16 @@ public record ImportJobView(
                 job.getActivityId(),
                 job.getCreatedAt(),
                 job.isActive());
+    }
+
+    /**
+     * The message key to show, or null. A row written before the column held keys has an English
+     * sentence in it, and shows the generic failure in the athlete's language instead (S-190).
+     */
+    public String errorKey() {
+        if (errorMessage == null) {
+            return null;
+        }
+        return ImportJob.ERROR_KEYS.contains(errorMessage) ? errorMessage : ImportJob.FAILED_KEY;
     }
 }

@@ -303,7 +303,8 @@ from its vocabulary.
    got a seven-day plan with the rule already in the prompt). A request to write a diet gets the fixed
    diet reply (`asksForDiet`, no provider call); an answer that sets out meals with their food, or
    offers to, is replaced by it (`writesDiet` — judged on substance since 2026-09-24, scan S-090:
-   tables, headings, JSON and prose all used to pass). "Chi sei?" / "sei ChatGPT?" gets the fixed
+   tables, headings, JSON and prose all used to pass; and since the same day a menu set out by the
+   clock - «Ore 8: … Ore 13: …», «Mattina / Sera» - counts too, scan S-183). "Chi sei?" / "sei ChatGPT?" gets the fixed
    Hybrx reply (`asksWhoItIs`), and an answer in which the coach speaks as ChatGPT or OpenAI is
    replaced by it (`speaksAsTheProvider`). Questions about the athlete's own diet and a single recipe
    pass.

@@ -515,11 +515,18 @@ public class ProgrammeController {
             return null;
         }
         try {
-            return app.hybrx.dto.Decimals.parse(typed);
+            BigDecimal km = app.hybrx.dto.Decimals.parse(typed);
+            // Una settimana che qualcuno corre, e che la colonna tiene: «12500» sono i metri al posto
+            // dei km, e arrivava al database come un 500 con la gara gia' segnata (scan, giro 3,
+            // S-187). Fuori scala e' «non detto», come il passo.
+            return km.signum() >= 0 && km.compareTo(MOST_KM_A_WEEK) <= 0 ? km : null;
         } catch (NumberFormatException notANumber) {
             return null;
         }
     }
+
+    /** Oltre ogni settimana di corsa possibile, e dentro {@code NUMERIC(5,1)}. */
+    private static final BigDecimal MOST_KM_A_WEEK = BigDecimal.valueOf(400);
 
     /**
      * Il passo sul chilometro secco, da due campi a dei secondi.

@@ -96,11 +96,21 @@ public class ProfileForm {
      */
     private String athleteType;
 
-    /** The three circumferences the Navy body-fat estimate needs. All optional. */
+    /**
+     * The three circumferences the Navy body-fat estimate needs. All optional, and bounded like the
+     * columns ({@code chk_users_waist}, V17): the limits were only in the page, and a number past
+     * them came back from the database as a 500 (scan, giro 3, S-187).
+     */
+    @DecimalMin(value = "40.0", message = "{validation.waist.range}")
+    @DecimalMax(value = "250.0", message = "{validation.waist.range}")
     private BigDecimal waistCm;
 
+    @DecimalMin(value = "20.0", message = "{validation.neck.range}")
+    @DecimalMax(value = "80.0", message = "{validation.neck.range}")
     private BigDecimal neckCm;
 
+    @DecimalMin(value = "50.0", message = "{validation.hip.range}")
+    @DecimalMax(value = "250.0", message = "{validation.hip.range}")
     private BigDecimal hipCm;
 
     /**

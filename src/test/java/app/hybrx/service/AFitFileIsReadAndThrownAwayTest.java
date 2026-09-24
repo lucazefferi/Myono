@@ -91,7 +91,7 @@ class AFitFileIsReadAndThrownAwayTest {
 
         runOnce();
 
-        assertThat(job.getErrorMessage()).contains("Upload it again").doesNotContain("damaged");
+        assertThat(job.getErrorMessage()).isEqualTo(app.hybrx.model.ImportJob.LOST);
     }
 
     /** Il parser vero, su un file che non c'è: la causa che il poller guarda è quella che arriva. */
@@ -102,7 +102,7 @@ class AFitFileIsReadAndThrownAwayTest {
                 FitParsingException.class,
                 () -> new app.hybrx.service.fit.GarminFitParser(500_000).parse(temp.resolve("corsa.fit")));
 
-        assertThat(ImportJobPoller.whyItFailed(missing)).contains("Upload it again");
+        assertThat(ImportJobPoller.whyItFailed(missing)).isEqualTo(app.hybrx.model.ImportJob.LOST);
     }
 
     @Test

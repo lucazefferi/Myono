@@ -99,9 +99,28 @@ public class DisciplineChoice {
         // nothing. A week is a number of sessions whatever the sport; distance is the extra a
         // runner or a cyclist can add, and dropping it for a gym session is right because there
         // is no distance to drop.
-        return new AthleteDiscipline(type, type.isDistanceBased() ? weeklyKm : null, weeklySessions,
-                partner(type), level(type));
+        return new AthleteDiscipline(type,
+                type.isDistanceBased() ? within(weeklyKm, MAX_WEEKLY_KM) : null,
+                within(weeklySessions, 21), partner(type), level(type));
     }
+
+    /**
+     * The column's range, as the page's {@code min}/{@code max} say it: out of it is "not said", as
+     * for the pace below. The {@code @Min}/{@code @Max} above no handler triggers - five of them bind
+     * this form without {@code @Valid} - and a request written by hand with 99 sessions reached the
+     * {@code CHECK} and came back a 500 (scan, giro 3, S-161).
+     */
+    private static Integer within(Integer value, int most) {
+        return value != null && value >= 0 && value <= most ? value : null;
+    }
+
+    private static BigDecimal within(BigDecimal value, int most) {
+        return value != null && value.signum() >= 0 && value.compareTo(BigDecimal.valueOf(most)) <= 0
+                ? value : null;
+    }
+
+    /** {@code chk_user_disciplines_km}. */
+    private static final int MAX_WEEKLY_KM = 2000;
 
     /**
      * Il livello dichiarato, ripulito e tenuto solo dove vuol dire qualcosa.
@@ -113,7 +132,7 @@ public class DisciplineChoice {
      */
     private AthleteDiscipline.Level level(SportType type) {
         return new AthleteDiscipline.Level(
-                yearsTraining,
+                within(yearsTraining, 80),
                 type.isDistanceBased() ? paceInSeconds(paceOneKm) : null,
                 type.isDistanceBased() ? paceInSeconds(paceFiveKm) : null,
                 type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,

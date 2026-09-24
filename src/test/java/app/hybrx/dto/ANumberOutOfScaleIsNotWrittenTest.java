@@ -44,4 +44,48 @@ class ANumberOutOfScaleIsNotWrittenTest {
         assertThat(parsed("1000", "3600").weightKg()).isEqualByComparingTo(new BigDecimal("1000"));
         assertThat(parsed("1000", "3600").restSeconds()).isEqualTo((short) 3600);
     }
+
+    /**
+     * La stessa regola sui moduli delle discipline, degli obiettivi e del profilo (scan, giro 3,
+     * S-161 e S-187). I limiti c'erano nel template - cioè nel browser - e sulle discipline anche
+     * in {@code @Min/@Max} che nessun gestore faceva scattare: una richiesta scritta a mano con 99
+     * sedute a settimana arrivava al {@code CHECK} e tornava un 500. Fuori scala è «non detto», come
+     * per il passo; i tre giri del profilo li rifiuta la validazione, che il controller già legge.
+     */
+    @Test
+    @DisplayName("sedute, anni e chilometri della disciplina, ostacoli e km dell'obiettivo: fuori scala non si scrivono")
+    void theDisciplineAndGoalFormsKeepTheColumnsLimits() {
+        DisciplineChoice run = new DisciplineChoice(app.hybrx.model.SportType.RUNNING);
+        run.setSelected(true);
+        run.setWeeklySessions(99);
+        run.setYearsTraining(200);
+        run.setWeeklyKm(new BigDecimal("5000"));
+        AthleteDiscipline saved = run.toDiscipline();
+        assertThat(saved.weeklySessions()).isNull();
+        assertThat(saved.weeklyKm()).isNull();
+        assertThat(saved.level().yearsTraining()).isNull();
+
+        GoalsForm goals = new GoalsForm();
+        GoalsForm.Row row = new GoalsForm.Row(app.hybrx.model.AthleteGoal.RUN_10K, true);
+        row.setObstacles(250);
+        row.setDistanceKm(0);
+        goals.setGoals(new java.util.ArrayList<>(java.util.List.of(row)));
+        var selected = goals.selectedWithDetails().get(0);
+        assertThat(selected.obstacles()).isNull();
+        assertThat(selected.distanceKm()).isNull();
+    }
+
+    @Test
+    @DisplayName("vita, collo e fianchi fuori dal vincolo della colonna sono un errore del modulo")
+    void theProfileRefusesCircumferencesOutOfScale() {
+        ProfileForm form = new ProfileForm();
+        form.setWaistCm(new BigDecimal("300"));
+        form.setNeckCm(new BigDecimal("1000"));
+        form.setHipCm(new BigDecimal("10"));
+        try (var factory = jakarta.validation.Validation.buildDefaultValidatorFactory()) {
+            assertThat(factory.getValidator().validate(form))
+                    .extracting(violation -> violation.getPropertyPath().toString())
+                    .contains("waistCm", "neckCm", "hipCm");
+        }
+    }
 }

@@ -2626,7 +2626,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   prove (J4, J3), ora lo dicono nel javadoc.
 
 ### S-161 — I vincoli di `DisciplineChoice` non scattano mai
-**BASSO · VERIFICATO (giro 3, 24/09: nessun gestore di quei moduli ha @Valid) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: nessun gestore di quei moduli ha @Valid) · CORRETTO (lotto 20: il modulo tiene i limiti delle colonne da sé - sedute, anni e chilometri fuori scala sono «non detto», come il passo - così vale per i cinque gestori senza @Valid; ANumberOutOfScaleIsNotWrittenTest)**
 
 - **Dove**: `DisciplineChoice` (`@Min/@Max` su sedute e anni), cinque gestori senza `@Valid`
   (`GoalsController`, `OnboardingController` tre volte, `PlannedSessionController`).
@@ -2763,7 +2763,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: l'id come secondo criterio.
 
 ### S-174 — `saveToCalendar` legge ogni seduta prima di inserirla
-**BASSO · PLAUSIBILE (giro 3, 24/09: comportamento noto di Spring Data con id assegnato, non eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 3, lotto 20: cinque sedute nuove erano sei istruzioni, cinque SELECT e il batch) · CORRETTO (lotto 20: PlannedSession implementa Persistable; ANewSessionIsNotReadBeforeItIsWrittenIT)**
 
 - **Dove**: `ProgrammeService.saveToCalendar` fa `save` in un ciclo su `PlannedSession` con l'id
   assegnato: `merge`, una `SELECT` per riga (~80 per un programma).
@@ -2868,7 +2868,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: le fette come `purgeOldAiCalls`.
 
 ### S-183 — Una dieta scritta per orari o per momenti del giorno passa il controllo
-**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · CORRETTO (lotto 20: orari e momenti del giorno contano come pasti quando il cibo li segue; tre casi DIET e due NONE nel corpus, visti rossi prima)**
 
 - **Dove**: `CoachTopicPolicy.MEAL` e `looksLikeMealPlan`: senza la parola di un pasto non c'è pasto.
   Non è una regressione (`main` fa lo stesso). Famiglia di S-090.
@@ -2893,7 +2893,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: un errore della sola misura diventa un warn.
 
 ### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (lotto 20: la potatura prende le sorgenti da MemorySource.isGenerated(), SELF_REPORT compreso, invece di un elenco scritto a mano che ne teneva due su tre; TheNotesTheAthleteToldArePrunedIT, rossa prima)**
 
 - **Dove**: la potatura taglia solo `INSIGHT` e `CHAT_SUMMARY`, il tetto delle note a mano conta solo
   `CHAT_NOTE`; le `SELF_REPORT` (check-up, date segnate, sedute saltate, chat) non rientrano in
@@ -2904,7 +2904,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: `SELF_REPORT` nella potatura, come già dicono la V72 e DECISIONI.
 
 ### S-187 — Numeri fuori scala che solo il database rifiuta: un 500
-**BASSO · VERIFICATO (giro 3, 24/09: parser eseguiti sulle classi vere, vincoli provati su PostgreSQL) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: parser eseguiti sulle classi vere, vincoli provati su PostgreSQL) · CORRETTO (lotto 20: programma (0-400 km), obiettivi (ostacoli e km), dieta fotografata (500-10000 kcal): fuori scala non detto; i tre giri del profilo con @DecimalMin/@DecimalMax e il loro errore sotto il campo; prove viste rosse)**
 
 - **Programma**: «la settimana più alta» a 5-6 cifre (`macro_cycles.baseline_km_per_week
   NUMERIC(5,1)`): la gara è già segnata, poi `numeric field overflow`.
@@ -2936,7 +2936,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   nell'elenco dei tenuti apposta.
 
 ### S-190 — L'errore di un import si legge in inglese
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · CORRETTO (lotto 20: la colonna tiene una chiave dei messaggi, la pagina la traduce, e una riga vecchia con la frase inglese ricade sul messaggio generico; AnImportErrorIsReadInTheAthletesLanguageTest)**
 
 - **Dove**: `ImportJobPoller` e `ImportJobQueue` scrivono frasi inglesi in `import_jobs.error_message`,
   e `fragments/import-jobs.html` le stampa: «The file is damaged or not a recognised activity file.»

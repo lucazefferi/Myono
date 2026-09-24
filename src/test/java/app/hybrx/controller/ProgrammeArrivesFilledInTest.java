@@ -131,4 +131,17 @@ class ProgrammeArrivesFilledInTest {
         assertThat(model.getAttribute("fromEvent")).isNull();
         assertThat(model.getAttribute("suggestedRace")).isNotNull();
     }
+
+    /**
+     * «La settimana più alta» è un numero di chilometri, e la colonna ({@code NUMERIC(5,1)}) ne
+     * tiene al massimo 9999,9: «12500» - i metri al posto dei km - segnava la gara e poi tornava un
+     * 500 dal database (scan, giro 3, S-187). Fuori da una settimana possibile è «non detto».
+     */
+    @org.junit.jupiter.api.Test
+    void aWeekNobodyRunsIsNotSaid() {
+        org.assertj.core.api.Assertions.assertThat(ProgrammeController.number("12500")).isNull();
+        org.assertj.core.api.Assertions.assertThat(ProgrammeController.number("-5")).isNull();
+        org.assertj.core.api.Assertions.assertThat(ProgrammeController.number("42,5"))
+                .isEqualByComparingTo("42.5");
+    }
 }

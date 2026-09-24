@@ -365,7 +365,12 @@ public class CoachTopicPolicy {
      */
     private static final Pattern MEAL = Pattern.compile(
             "\\b(seconda colazione|colazione|spuntino|merenda|pranzo|cena|breakfast|brunch|snack|"
-            + "snacks|lunch|dinner|supper|desayuno|almuerzo|comida|merienda|pasto \\d|meal \\d)\\b");
+            + "snacks|lunch|dinner|supper|desayuno|almuerzo|comida|merienda|pasto \\d|meal \\d|"
+            // A menu with no meal's name in it: «Ore 8: yogurt... Ore 13: riso...», «Mattina / Sera»
+            // (scan, giro 3, S-183). A time is a meal only when food follows it, as for the others:
+            // «Mattina: 5 km facili. Sera: mobilità» is a training day, and stays one.
+            + "ore \\d{1,2}|alle \\d{1,2}|mattina|mezzogiorno|pomeriggio|sera|"
+            + "morning|midday|afternoon|evening)\\b");
 
     /** How far after a meal its food is looked for: a line of a menu, not the rest of the answer. */
     private static final int MEAL_REACH = 12;

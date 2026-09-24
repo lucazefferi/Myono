@@ -134,4 +134,19 @@ class DietPlanJsonTest {
         assertThat(parse(many.toString()).meals())
                 .hasSizeLessThanOrEqualTo(WrittenDiet.MAX_MEALS);
     }
+
+    /**
+     * Un totale sotto le 500 kcal - un foglio con i soli spuntini, un numero letto male - la colonna
+     * lo rifiuta, e la dieta tornava un 500 dopo la chiamata al modello già pagata (scan, giro 3,
+     * S-187). Il parser tiene l'intervallo del {@code CHECK}: fuori, il totale non è detto.
+     */
+    @org.junit.jupiter.api.Test
+    void aTotalTheColumnRefusesIsNotSaid() {
+        var diet = parse("""
+                {"kcal": 450, "meals": [{"name": "Spuntino", "dishes": [{"food": "Yogurt", "amount": "125 g"}]}]}""");
+        org.assertj.core.api.Assertions.assertThat(diet.kcal()).isNull();
+        var full = parse("""
+                {"kcal": 2200, "meals": [{"name": "Pranzo", "dishes": [{"food": "Riso", "amount": "80 g"}]}]}""");
+        org.assertj.core.api.Assertions.assertThat(full.kcal()).isEqualTo(2200);
+    }
 }

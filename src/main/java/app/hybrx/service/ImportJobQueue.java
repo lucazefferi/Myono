@@ -115,7 +115,7 @@ public class ImportJobQueue {
             // at the wrong moment - which costs one click, against a restart that signs everybody
             // out. The transient failures the poller retries itself are bounded there, by
             // app.import.max-attempts.
-            job.markFailed("Import was interrupted. Upload the file again if it should be retried.");
+            job.markFailed(ImportJob.INTERRUPTED);
             closed.add(job);
         }
         return closed;

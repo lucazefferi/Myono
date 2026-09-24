@@ -41,7 +41,7 @@ class AJobThatKilledTheProcessIsNotRetriedTest {
 
         assertThat(recovered).containsExactly(job);
         assertThat(job.getStatus()).isEqualTo(ImportJob.Status.FAILED);
-        assertThat(job.getErrorMessage()).contains("Upload the file again");
+        assertThat(job.getErrorMessage()).isEqualTo(ImportJob.INTERRUPTED);
     }
 
     @Test

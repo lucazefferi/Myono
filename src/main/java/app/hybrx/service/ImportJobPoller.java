@@ -121,8 +121,8 @@ public class ImportJobPoller {
      */
     static String whyItFailed(FitParsingException e) {
         return e.getCause() instanceof NoSuchFileException
-                ? "The file was lost when the service restarted, before it could be read. Upload it again."
-                : "The file is damaged or not a recognised activity file.";
+                ? ImportJob.LOST
+                : ImportJob.DAMAGED;
     }
 
     private Duration elapsedSince(long startNanos) {
@@ -132,13 +132,12 @@ public class ImportJobPoller {
     private void handleTransientFailure(ClaimedJob claim, ImportJob job, RuntimeException e) {
         if (job.getAttempts() >= maxAttempts) {
             log.error("Job {} failed permanently after {} attempts", job.getId(), job.getAttempts(), e);
-            if (queue.transition(claim, j -> j.markFailed(
-                    "Import failed. Please try uploading the file again."))) {
+            if (queue.transition(claim, j -> j.markFailed(ImportJob.FAILED_KEY))) {
                 importService.forgetTheFile(job);
             }
         } else {
             log.warn("Job {} failed on attempt {}, will retry", job.getId(), job.getAttempts(), e);
-            queue.transition(claim, j -> j.markForRetry("Temporary problem, retrying."));
+            queue.transition(claim, j -> j.markForRetry(ImportJob.RETRYING));
         }
     }
 

@@ -139,7 +139,21 @@ public class ImportJob {
         this.claimToken = null;
     }
 
-    /** Gives up permanently, recording a message the athlete can actually act on. */
+    /**
+     * What goes in {@code error_message}: a message key, translated by the page in the athlete's
+     * language. It held English sentences, printed as they were on an Italian page (scan, giro 3,
+     * S-190); a row written before keeps its sentence, and the page falls back to
+     * {@link #FAILED_KEY} for it.
+     */
+    public static final String DAMAGED = "import.error.damaged";
+    public static final String LOST = "import.error.lost";
+    public static final String FAILED_KEY = "import.error.failed";
+    public static final String INTERRUPTED = "import.error.interrupted";
+    public static final String RETRYING = "import.error.retrying";
+    public static final java.util.List<String> ERROR_KEYS =
+            java.util.List.of(DAMAGED, LOST, FAILED_KEY, INTERRUPTED, RETRYING);
+
+    /** Gives up permanently, recording why as one of the {@link #ERROR_KEYS}. */
     public void markFailed(String userSafeMessage) {
         this.status = Status.FAILED;
         this.errorMessage = userSafeMessage;

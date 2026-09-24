@@ -39,6 +39,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
 - 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
 - 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
+- 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18715,3 +18716,27 @@ Un effetto a catena da dire: `ItUsers` creava atleti `PENDING` mentre il suo jav
 prodotto; S-174 (una `SELECT` in più per seduta salvando un programma) resta da misurare su un
 percorso raro. La coccarda dello storico resta anche su una corsa scritta a mano: è un record
 dell'atleta, e la pagina dei record dice da dove viene.
+
+## 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
+
+**Un numero fuori scala è «non detto», non un 500** (S-161, S-187). La pagina aveva i suoi `min` e
+`max`, il database i suoi `CHECK`, e in mezzo niente: un numero battuto male, o una richiesta scritta
+a mano, arrivava al commit e tornava un errore che nessuna schermata sapeva spiegare - nel programma
+con la gara già segnata, nella dieta dopo la chiamata al modello già pagata. La regola è quella del
+passo, già scritta: fuori dall'intervallo della colonna il valore non si scrive. Le discipline la
+tengono nel modulo stesso, perché cinque gestori lo legano senza `@Valid` e un `@Min` che non scatta
+non protegge niente. I tre giri del profilo invece sono un errore del modulo, con il suo messaggio
+sotto il campo: il profilo passa già dalla validazione, e un «300 cm di vita» detto è meglio di uno
+taciuto.
+
+**Un elenco scritto due volte si allontana** (S-186). Le note «generate» erano tre per l'enum e per
+DECISIONI e due per le query della potatura: le note dette dall'atleta nei check-up non avevano
+tetto. Le query ora prendono l'elenco dall'enum.
+
+E tre più piccole: l'errore di un import si legge nella lingua dell'atleta, con le righe vecchie che
+ricadono sul messaggio generico (S-190); un menu scritto per orari conta come menu, con i casi nel
+corpus prima della regola (S-183); una seduta nuova non si legge prima di essere scritta, misurato
+prima di correggerlo - cinque sedute erano sei istruzioni (S-174).
+
+*Non fatto, e perché*: la pagina delle note non dice ancora quante ne ha oltre le 500 mostrate - con la
+potatura che le conta tutte è un caso che non si raggiunge.

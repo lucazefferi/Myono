@@ -184,21 +184,33 @@ public class AiMemoryRepository {
                 DELETE FROM ai_memory
                 WHERE id IN (
                     SELECT id FROM ai_memory
-                    WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
+                    WHERE user_id = ? AND source IN (%s)
                     ORDER BY created_at DESC
                     OFFSET ?
                 )
-                """, userId, keepAtMost);
+                """.formatted(GENERATED), userId, keepAtMost);
     }
 
     /** How many memories this athlete has that the application wrote for itself. */
     public int countGeneratedFor(UUID userId) {
         Integer count = jdbc.queryForObject("""
                 SELECT count(*) FROM ai_memory
-                WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
-                """, Integer.class, userId);
+                WHERE user_id = ? AND source IN (%s)
+                """.formatted(GENERATED), Integer.class, userId);
         return count == null ? 0 : count;
     }
+
+    /**
+     * The sources the application wrote for itself, from {@link MemorySource#isGenerated()} and not
+     * written out a second time: the two queries above listed INSIGHT and CHAT_SUMMARY while the enum
+     * - and DECISIONI - also counted SELF_REPORT, so the notes read out of check-ups, marked dates and
+     * skipped sessions grew without a ceiling (scan, giro 3, S-186). Enum names, so nothing from
+     * outside ever reaches this string.
+     */
+    private static final String GENERATED = java.util.Arrays.stream(MemorySource.values())
+            .filter(MemorySource::isGenerated)
+            .map(source -> "'" + source.name() + "'")
+            .collect(java.util.stream.Collectors.joining(", "));
 
     /**
      * Renders a float array the way pgvector expects it: {@code [0.1,0.2,...]}.
