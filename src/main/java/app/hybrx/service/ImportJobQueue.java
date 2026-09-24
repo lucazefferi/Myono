@@ -87,14 +87,16 @@ public class ImportJobQueue {
     }
 
     /**
-     * Recovers RUNNING jobs that are old and are not actually executing in this JVM.
+     * Closes as failed the RUNNING jobs that are old and are not actually executing in this JVM.
      *
-     * <p>The active-id exclusion is intentionally process-local because production currently has
+     * <p>It was called {@code requeueStuck} and took the maximum number of attempts, from the days
+     * it put the job back in the queue; since the audit's C-2 it closes it, and the number decided
+     * nothing (scan round 3). The active-id exclusion is intentionally process-local because production currently has
      * one replica. After a crash/restart the set is empty, so abandoned rows are recoverable. A live
      * long-running import is left alone no matter how old its {@code started_at} becomes.
      */
     @Transactional
-    public int requeueStuck(Duration stuckAfter, short maxAttempts, Set<UUID> activeJobIds) {
+    public int failAbandoned(Duration stuckAfter, Set<UUID> activeJobIds) {
         List<ImportJob> stuck = jobs.findStuckForUpdate(
                 ImportJob.Status.RUNNING, Instant.now().minus(stuckAfter));
         int recovered = 0;
@@ -109,7 +111,8 @@ public class ImportJobQueue {
             // three times. A file that killed the process once is not worth a second try on the
             // same heap; the athlete is told, and can upload it again by hand if it was a restart
             // at the wrong moment - which costs one click, against a restart that signs everybody
-            // out. maxAttempts still bounds the transient failures the poller retries itself.
+            // out. The transient failures the poller retries itself are bounded there, by
+            // app.import.max-attempts.
             job.markFailed("Import was interrupted. Upload the file again if it should be retried.");
             recovered++;
         }

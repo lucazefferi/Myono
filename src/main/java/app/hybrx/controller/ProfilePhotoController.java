@@ -3,8 +3,6 @@ package app.hybrx.controller;
 import java.time.Duration;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -34,8 +32,6 @@ import app.hybrx.service.ProfilePhotoService;
  */
 @Controller
 public class ProfilePhotoController {
-
-    private static final Logger log = LoggerFactory.getLogger(ProfilePhotoController.class);
 
     private final ProfilePhotoService photos;
     private final PhotoUploadLimit photoLimit;

@@ -34,6 +34,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
 - 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
 - 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
+- 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18554,3 +18555,33 @@ ricaricando), non subito: ridisegnare la carta all'uscita dal campo sposterebbe 
 che l'atleta sta toccando. E fuori scala il server lascia il campo vuoto, come per un valore
 illeggibile, invece di tenere quello di prima: con `hx-validate` ci arriva solo una richiesta che il
 browser non ha mandato.
+
+## 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
+
+La potatura sicura del giro 3 (S-160): ogni voce con le tre ricerche rifatte sul codice di oggi,
+compilato da pulito. Le più istruttive:
+
+- **Un nome che mentiva.** `ImportJobQueue.requeueStuck` prendeva il numero massimo di tentativi e
+  diceva «rimette in coda»; dall'audit (C-2) chiude il job come fallito, e il numero non decideva
+  niente. Ora si chiama `failAbandoned`, senza il parametro.
+- **Una regola in due posti, di cui uno morto.** `DailyCheckIn` aveva un secondo costruttore con una
+  copia delle regole sui livelli e sulla nota, che non girava mai: la riga la scrive l'upsert, e le
+  regole stanno in `DailyCheckInService`. Resta un costruttore semplice, dichiarato per le prove.
+- **Una guardia che non vedeva una forma.** Togliendo `HealthRateLimiter.forget` - una DELETE a mano
+  che la cascata della V91 rendeva ridondante - `EveryTableGoesWithTheAccountTest` è diventata
+  rossa: la tabella risultava senza cascata, perché la prova leggeva le chiavi scritte nella
+  `CREATE TABLE` e nella `ADD COLUMN`, non quelle aggiunte come vincolo. Ora le legge, e la sua voce
+  «nessuna chiave esterna» nell'elenco a mano, falsa dalla V91, se n'è andata.
+- **Parametri che nessuna pagina manda** (`ask` sulla chat, `duration` sul risultato, `day` su
+  `/planned`, il tema nel modulo del profilo): l'handler li leggeva e, per il tema, li trattava con
+  cura per non cancellare niente - cura per un campo che non arrivava mai. Il `day` vero vive su
+  `/programmazione`, e ora lo legge solo lei.
+- **Lavoro fatto per niente.** La chat leggeva le ultime dieci conversazioni a ogni messaggio per un
+  frammento che non le disegna; due indici si pagavano a ogni scrittura senza servire una query
+  (V110).
+
+*Non fatto, e perché*: i parametri che ricevono sempre `null` con un ramo di calcolo dietro (J10)
+sono regole di allenamento, e le decide Davide; i valori di enum che nessuno produce più (J12) e
+`addTickedByHand` (R4) si tolgono dopo un conteggio in produzione (S-162). I vincoli di
+`DisciplineChoice` che non scattano (S-161) sono un difetto BASSO, non codice morto: toglierli e
+basta lascerebbe il 500 di un modulo costruito a mano.

@@ -52,7 +52,7 @@ class TheLastSevenDaysAreSevenDaysTest {
                 DashboardSummary.PlannedWeek.none()));
 
         Map<String, Object> context = new CoachTools(activities, dashboard, mock(MemoryService.class),
-                mock(UserService.class), mock(WorkoutSessionRepository.class), mock(AthleteClock.class))
+                mock(WorkoutSessionRepository.class), mock(AthleteClock.class))
                 .getWeeklyPlanContext(new ToolContext(Map.of(CoachTools.USER_ID_KEY, athlete)));
 
         assertThat(context.get("sessionsLast7Days")).isEqualTo(9);

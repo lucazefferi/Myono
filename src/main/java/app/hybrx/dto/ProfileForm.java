@@ -78,13 +78,6 @@ public class ProfileForm {
     private String preferredLanguage;
 
     /**
-     * Colour theme ("dark" or "light"). A String for the same reason as the language: it is bound
-     * from a radio group, and {@code UserService} maps it through {@code Theme} so an unrecognised
-     * value falls back to the default instead of reaching the database.
-     */
-    private String preferredTheme;
-
-    /**
      * Sex and lifestyle: required, because every estimate in the application reads them.
      *
      * <p>Plain strings rather than the enums, so an unrecognised value from a hand-made request
@@ -125,7 +118,6 @@ public class ProfileForm {
         form.heightCm = profile.heightCm();
         form.maxHr = profile.declaredMaxHr();
         form.preferredLanguage = profile.preferredLanguage().tag();
-        form.preferredTheme = profile.preferredTheme().id();
         form.sex = profile.sex() == null ? null : profile.sex().id();
         form.lifestyle = profile.lifestyle() == null ? null : profile.lifestyle().id();
         form.athleteType = profile.athleteType() == null ? null : profile.athleteType().id();
@@ -181,14 +173,6 @@ public class ProfileForm {
 
     public void setPreferredLanguage(String preferredLanguage) {
         this.preferredLanguage = preferredLanguage;
-    }
-
-    public String getPreferredTheme() {
-        return preferredTheme;
-    }
-
-    public void setPreferredTheme(String preferredTheme) {
-        this.preferredTheme = preferredTheme;
     }
 
     public String getSex() {

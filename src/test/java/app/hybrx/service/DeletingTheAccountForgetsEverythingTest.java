@@ -80,24 +80,17 @@ class DeletingTheAccountForgetsEverythingTest {
         PasswordEncoder encoder = mock(PasswordEncoder.class);
         when(encoder.matches(anyString(), any())).thenReturn(true);
         StravaSyncService strava = mock(StravaSyncService.class);
-        app.hybrx.config.HealthRateLimiter healthLimits =
-                mock(app.hybrx.config.HealthRateLimiter.class);
         AccountResetRepository erasure = mock(AccountResetRepository.class);
         TelemetryQueryService charts = mock(TelemetryQueryService.class);
         GdprService gdpr = new GdprService(users, erasure,
-                mock(DashboardService.class), charts, mock(FitFileStorage.class), encoder, strava,
-                healthLimits);
+                mock(DashboardService.class), charts, mock(FitFileStorage.class), encoder, strava);
 
         assertThat(gdpr.deleteAccount(userId, "la-password")).isTrue();
 
-        var order = inOrder(strava, healthLimits, erasure, users, charts);
+        var order = inOrder(strava, erasure, users, charts);
         order.verify(strava).disconnect(userId);
-        // I contatori del limite della salute: l'unica tabella con un user_id che nessuna cascata
-        // raggiunge, perche' non ha una chiave esterna - un vincolo li' si pagherebbe su una
-        // scrittura che sta nel percorso di ogni richiesta dal telefono. Il purge notturno le
-        // toglieva comunque entro il giorno; "sono stati cancellati tutti i tuoi dati" non puo'
-        // avere un asterisco.
-        order.verify(healthLimits).forget(userId);
+        // I contatori del limite della salute non si toccano qui: dalla V91 li porta via la
+        // cascata, e EveryTableGoesWithTheAccountTest lo legge dalle migrazioni.
         // Un DELETE solo, a cascata su un anno di telemetria: oltre i trenta secondi di ogni
         // connessione, e non deve fallire (scan S-135).
         order.verify(erasure).allowALongErasure();

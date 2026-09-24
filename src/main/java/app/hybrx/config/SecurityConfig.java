@@ -1,7 +1,5 @@
 package app.hybrx.config;
 
-
-
 import app.hybrx.security.GracefulRememberMeServices;
 import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
 import app.hybrx.security.LoginThrottleFilter;
@@ -20,7 +18,6 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
@@ -70,11 +67,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
  */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 public class SecurityConfig {
-
-    private static final org.slf4j.Logger log =
-            org.slf4j.LoggerFactory.getLogger(SecurityConfig.class);
 
     /**
      * CSP mirrors spec §7.5. {@code microphone=(self)} in Permissions-Policy enables voice dictation.

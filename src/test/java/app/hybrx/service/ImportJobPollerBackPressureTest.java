@@ -105,8 +105,8 @@ class ImportJobPollerBackPressureTest {
         ImportJobPoller poller = new ImportJobPoller(
                 queue, mock(FitImportService.class), executor, mock(ImportMetrics.class), (short) 3);
         poller.pollQueue();
-        poller.requeueStuckJobs();
+        poller.failAbandonedJobs();
 
-        verify(queue).requeueStuck(eq(Duration.ofMinutes(10)), eq((short) 3), eq(Set.of(claim.jobId())));
+        verify(queue).failAbandoned(eq(Duration.ofMinutes(10)), eq(Set.of(claim.jobId())));
     }
 }

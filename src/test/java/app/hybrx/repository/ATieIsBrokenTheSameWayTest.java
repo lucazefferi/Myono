@@ -30,7 +30,7 @@ class ATieIsBrokenTheSameWayTest {
     @DisplayName("le tre pagine ordinate finiscono sull'id")
     void everyPagedOrderEndsOnTheId() throws IOException {
         assertThat(read("ActivityQueryRepository.java"))
-                .contains("ORDER BY start_time DESC, id DESC LIMIT ? OFFSET ?");
+                .contains("ORDER BY start_time DESC, id DESC LIMIT ?");
         assertThat(read("TrainingHistoryRepository.java"))
                 .contains("ORDER BY started_at DESC, id DESC\n            LIMIT ? OFFSET ?");
         assertThat(read("WeekProgressRepository.java"))

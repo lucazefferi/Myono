@@ -54,69 +54,23 @@ public class DailyCheckIn {
     protected DailyCheckIn() {
     }
 
-    public DailyCheckIn(
-            UUID userId,
-            LocalDate day,
-            int sleepQuality,
-            int fatigueLevel,
-            int sorenessLevel,
-            int stressLevel,
-            int motivationLevel,
-            int sorenessAreasMask) {
-        this(
-                userId,
-                day,
-                sleepQuality,
-                fatigueLevel,
-                sorenessLevel,
-                stressLevel,
-                motivationLevel,
-                sorenessAreasMask,
-                null);
-    }
-
-    public DailyCheckIn(
-            UUID userId,
-            LocalDate day,
-            int sleepQuality,
-            int fatigueLevel,
-            int sorenessLevel,
-            int stressLevel,
-            int motivationLevel,
-            int sorenessAreasMask,
-            String feedback) {
+    /**
+     * Una riga costruita a mano, per le prove.
+     *
+     * <p>In produzione la riga la scrive l'upsert di {@code DailyCheckInRepository} e Hibernate usa
+     * il costruttore vuoto. Qui c'erano un secondo costruttore e una seconda copia delle regole sui
+     * livelli e sulla nota, che non giravano mai: le regole stanno una volta sola, in
+     * {@code DailyCheckInService} (scan, giro 3).
+     */
+    public DailyCheckIn(UUID userId, LocalDate day, int sleepQuality, int fatigueLevel,
+            int sorenessLevel, int stressLevel, int motivationLevel, int sorenessAreasMask) {
         this.key = new Key(userId, day);
-        this.sleepQuality = level(sleepQuality);
-        this.fatigueLevel = level(fatigueLevel);
-        this.sorenessLevel = level(sorenessLevel);
-        this.stressLevel = level(stressLevel);
-        this.motivationLevel = level(motivationLevel);
-        if (sorenessAreasMask < 0 || (sorenessAreasMask & ~SorenessArea.KNOWN_MASK) != 0) {
-            throw new IllegalArgumentException("Unknown soreness-area mask");
-        }
-        if (sorenessLevel == 1 && sorenessAreasMask != 0) {
-            throw new IllegalArgumentException("DOMS areas require a soreness level above one");
-        }
+        this.sleepQuality = (short) sleepQuality;
+        this.fatigueLevel = (short) fatigueLevel;
+        this.sorenessLevel = (short) sorenessLevel;
+        this.stressLevel = (short) stressLevel;
+        this.motivationLevel = (short) motivationLevel;
         this.sorenessAreasMask = sorenessAreasMask;
-        this.feedback = cleanFeedback(feedback);
-    }
-
-    private static short level(int value) {
-        if (value < 1 || value > 5) {
-            throw new IllegalArgumentException("Check-up levels must be between 1 and 5");
-        }
-        return (short) value;
-    }
-
-    private static String cleanFeedback(String value) {
-        if (value == null) {
-            return null;
-        }
-        String cleaned = value.strip();
-        if (cleaned.length() > MAX_FEEDBACK_LENGTH) {
-            throw new IllegalArgumentException("Check-up feedback is too long");
-        }
-        return cleaned.isEmpty() ? null : cleaned;
     }
 
     public LocalDate getCheckInDate() {

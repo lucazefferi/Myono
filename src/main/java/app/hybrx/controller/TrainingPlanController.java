@@ -13,8 +13,6 @@ import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
 import java.util.List;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,8 +45,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  */
 @Controller
 public class TrainingPlanController {
-
-    private static final Logger log = LoggerFactory.getLogger(TrainingPlanController.class);
 
     /** The fragment every in-place edit answers with. */
     private static final String BUILDER = "fragments/plan-builder :: builder";
@@ -343,7 +339,6 @@ public class TrainingPlanController {
       GymPlanWriter.write resta, e non e' avanzo: la usa l'onboarding, che di schede ne crea davvero
       piu' di una in un colpo solo.
     */
-
 
     /**
      * The uploads, checked before they are read: see {@link PhotoIntake}.

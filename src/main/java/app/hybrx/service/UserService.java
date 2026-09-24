@@ -244,13 +244,9 @@ public class UserService {
         account.setNeckCm(form.getNeckCm());
         account.setHipCm(form.getHipCm());
         account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
-        // Only when the form carried one. The appearance controls live in the top bar now, so this
-        // form no longer submits a theme - and fromIdOrDefault(null) would answer DARK, which would
-        // mean saving your weight quietly reset your appearance. A field the form does not own is a
-        // field it must not overwrite.
-        if (form.getPreferredTheme() != null && !form.getPreferredTheme().isBlank()) {
-            account.setPreferredTheme(Theme.fromIdOrDefault(form.getPreferredTheme()));
-        }
+        // Not the theme: the appearance controls live in the top bar (AppearanceController), and this
+        // form stopped sending one. It kept a field for it, written only when present so that saving
+        // your weight could not reset your appearance - a field nobody sent, gone in round 3.
         // Disciplines live in their own table, so unlike the fields above they need a write. Same
         // transaction, so the profile and the sports it claims can never disagree.
         // No explicit save() for the account: the entity is managed inside this transaction, so

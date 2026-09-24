@@ -47,7 +47,7 @@ class CoachMemoryLifecycleTest {
         UUID noteId = UUID.randomUUID();
         MemoryService memory = mock(MemoryService.class);
         AthleteClock clock = mock(AthleteClock.class);
-        CoachTools tools = new CoachTools(null, null, memory, null, null, clock);
+        CoachTools tools = new CoachTools(null, null, memory, null, clock);
         when(memory.recall(athlete, "polpaccio")).thenReturn(List.of(note(noteId, null)));
         when(clock.zoneOf(athlete)).thenReturn(ZoneOffset.UTC);
         when(clock.today(athlete)).thenReturn(LocalDate.of(2026, 8, 26));

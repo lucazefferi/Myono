@@ -106,7 +106,6 @@ public class CoachTools {
     private final ActivityQueryService activities;
     private final DashboardService dashboard;
     private final MemoryService memory;
-    private final UserService users;
     private final WorkoutSessionRepository workoutSessions;
     private final AthleteClock clock;
 
@@ -114,14 +113,12 @@ public class CoachTools {
             ActivityQueryService activities,
             DashboardService dashboard,
             MemoryService memory,
-            UserService users,
             WorkoutSessionRepository workoutSessions,
             AthleteClock clock) {
         this.clock = clock;
         this.activities = activities;
         this.dashboard = dashboard;
         this.memory = memory;
-        this.users = users;
         this.workoutSessions = workoutSessions;
     }
 
@@ -144,7 +141,7 @@ public class CoachTools {
         LocalDate today = clock.today(userId);
 
         List<ActivitySummary> todays = activities
-                .list(userId, new ActivityFilter(null, today, today), 0);
+                .newest(userId, new ActivityFilter(null, today, today));
 
         log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
         java.time.ZoneId zone = clock.zoneOf(userId);
@@ -163,7 +160,7 @@ public class CoachTools {
         UUID userId = userIdFrom(context);
         int safeLimit = clamp(limit, 1, MAX_RECENT);
 
-        List<ActivitySummary> recent = activities.list(userId, ActivityFilter.none(), 0)
+        List<ActivitySummary> recent = activities.newest(userId, ActivityFilter.none())
                 .stream().limit(safeLimit).toList();
 
         java.time.ZoneId zone = clock.zoneOf(userId);

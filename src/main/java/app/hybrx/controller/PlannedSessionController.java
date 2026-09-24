@@ -80,21 +80,14 @@ public class PlannedSessionController {
     }
 
     /**
-     * @param day the day a calendar cell was tapped, which the form opens on. Never trusted beyond
-     *     being printed back into a date field: the value that decides anything is the one posted,
-     *     and it goes through the same parser as a day typed by hand.
      * @param mese quanti mesi in la' - o indietro - si sta sfogliando il calendario. Zero, e non
      *     nullo, e' il mese che si sta vivendo.
      */
     @GetMapping("/planned")
-    public String agenda(@RequestParam(required = false) String day,
-            @RequestParam(required = false) Integer mese,
+    public String agenda(@RequestParam(required = false) Integer mese,
             @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) UUID seduta, Model model) {
         CurrentUser user = currentUserProvider.get();
-        // Un giorno arriva dal calendario solo se e' davvero una data: cosi' nel campo non puo'
-        // finire altro, e un valore storto apre semplicemente il modulo vuoto invece di rompersi.
-        model.addAttribute("chosenDay", parseDay(day));
         // Only what the grid does not already draw.
         //
         // Reported by Davide: "questa schermata e un casino, ripete le stesse cose e non si capisce a
@@ -306,14 +299,21 @@ public class PlannedSessionController {
      * il calendario del mese, che costa una lettura già fatta per la striscia. Due costruttori di
      * modello diversi vorrebbero dire due posti in cui ricordarsi di aggiungere un dato, ed è così
      * che una delle due pagine comincia a sapere qualcosa che l'altra non sa.
+     *
+     * @param day the day a calendar cell was tapped, which the form opens on. Never trusted beyond
+     *     being printed back into a date field: the value that decides anything is the one posted,
+     *     and it goes through the same parser as a day typed by hand. Read here and not by
+     *     {@code /planned}, which read it too while no link ever sent it there (scan round 3).
      */
     @GetMapping("/programmazione")
     public String weekly(@RequestParam(required = false) String day, Model model) {
         // Il giorno arriva da una casella del calendario del mese, che sta sull'altra pagina: la
         // casella porta qui perche' qui c'e' il modulo. Era un difetto vero della divisione - il
         // calendario apriva un modulo che nel frattempo si era spostato - e l'ha trovato un test che
-        // cercava th:value="${chosenDay}" dove non c'era piu'.
-        agenda(day, null, null, null, model);
+        // cercava th:value="${chosenDay}" dove non c'era piu'. Un giorno arriva solo se e' davvero
+        // una data: un valore storto apre il modulo vuoto invece di rompersi.
+        agenda(null, null, null, model);
+        model.addAttribute("chosenDay", parseDay(day));
         return "training/weekly";
     }
 

@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -44,8 +42,6 @@ import app.hybrx.util.RateLimiter;
 @Controller
 public class ChatController {
 
-    private static final Logger log = LoggerFactory.getLogger(ChatController.class);
-
     private final ChatService chat;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
@@ -80,24 +76,17 @@ public class ChatController {
         this.actionTurns = actionTurns;
     }
 
-
     /**
-     * The chat, on its own screen.
+     * The chat, on its own screen, on the latest conversation.
      *
-     * @param ask a question carried in from a suggestion on the dashboard. It lands in the input
-     *            already typed, for the athlete to send or edit - never sent for them. Arriving on
-     *            a page that has already spent a billed call on a question nobody has read is not
-     *            something a link should be able to do. Rendered with {@code th:value}, so it is
-     *            escaped like any other request parameter, and cut here to the length the field
-     *            itself accepts.
+     * <p>It took an {@code ask}, a question carried in by a link from the dashboard and typed into
+     * the box; the last such link went on 20/09, when the question became a POST to
+     * {@code /chat/ask}, and the parameter stayed with nobody sending it (scan round 3).
      */
     @GetMapping("/chat")
-    public String chatPage(@RequestParam(name = "ask", required = false) String ask, Model model) {
+    public String chatPage(Model model) {
         CurrentUser user = currentUserProvider.get();
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
-        model.addAttribute("ask", ask == null ? null
-                // As long as a question the chat box accepts, so a link cannot smuggle in more.
-                : TextLimits.clip(ask, TextLimits.CHAT_QUESTION));
         return renderThread(model, user.id(), latest);
     }
 
@@ -321,9 +310,20 @@ public class ChatController {
         return intake.from(photos);
     }
 
-    /** Puts one conversation on the model and returns the full page that draws it. */
+    /**
+     * Puts one conversation on the model and returns the full page that draws it.
+     *
+     * <p>The list of conversations and the camera's clip are for the page, not for the thread: they
+     * sat in {@link #putThreadOnModel}, so every message sent read ten conversations that the
+     * fragment coming back never drew (scan round 3).
+     */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
+        model.addAttribute("conversations",
+                history.recentConversations(userId, PageRequest.of(0, 10)));
+        // Whether to draw the clip. Nothing to attach a photograph to when no provider is
+        // configured, and a control that can only fail is worse than no control.
+        model.addAttribute("canSendPhotos", photos.isAvailable());
         return "chat/index";
     }
 
@@ -350,10 +350,5 @@ public class ChatController {
         model.addAttribute("shownCount", shown.size());
         model.addAttribute("hasEarlier", conversationId != null
                 && history.hasEarlierThan(conversationId, userId, shown.size()));
-        model.addAttribute("conversations",
-                history.recentConversations(userId, PageRequest.of(0, 10)));
-        // Whether to draw the clip. Nothing to attach a photograph to when no provider is
-        // configured, and a control that can only fail is worse than no control.
-        model.addAttribute("canSendPhotos", photos.isAvailable());
     }
 }

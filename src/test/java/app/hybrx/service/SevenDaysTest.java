@@ -75,7 +75,7 @@ class SevenDaysTest {
     }
 
     private List<DashboardSummary.DayPoint> days(ActivitySummary... rows) {
-        when(activities.findPage(eq(ATHLETE), any(), anyInt(), eq(0))).thenReturn(List.of(rows));
+        when(activities.findNewest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(rows));
         return dashboard.summaryFor(ATHLETE).lastSevenDays();
     }
 

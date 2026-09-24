@@ -83,7 +83,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, 0.0 AS distance
+                SELECT id, content, source, created_at, updated_at, resolved_at
                 FROM ai_memory
                 WHERE user_id = ?
                 ORDER BY resolved_at IS NOT NULL, created_at DESC
@@ -95,7 +95,7 @@ public class AiMemoryRepository {
     /** The open ones only: what still binds a recommendation, newest first. */
     public List<MemoryEntry> findOpen(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, 0.0 AS distance
+                SELECT id, content, source, created_at, updated_at, resolved_at
                 FROM ai_memory
                 WHERE user_id = ? AND resolved_at IS NULL
                 ORDER BY created_at DESC

@@ -13,8 +13,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -75,8 +73,6 @@ import app.hybrx.service.strava.StravaProperties;
  */
 @Controller
 public class OnboardingController {
-
-    private static final Logger log = LoggerFactory.getLogger(OnboardingController.class);
 
     /**
      * Where the closing button may send the athlete.

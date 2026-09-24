@@ -41,7 +41,6 @@ class CoachToolsIsolationTest {
     private ActivityQueryService activities;
     private DashboardService dashboard;
     private MemoryService memory;
-    private UserService users;
     private WorkoutSessionRepository workoutSessions;
     private AthleteClock clock;
     private CoachTools tools;
@@ -54,7 +53,6 @@ class CoachToolsIsolationTest {
         activities = mock(ActivityQueryService.class);
         dashboard = mock(DashboardService.class);
         memory = mock(MemoryService.class);
-        users = mock(UserService.class);
         workoutSessions = mock(WorkoutSessionRepository.class);
         // Every date the coach is given is now the athlete's own, not UTC. A fixed zone here keeps
         // these isolation tests about isolation: what they assert is which user id reaches the
@@ -63,9 +61,9 @@ class CoachToolsIsolationTest {
         when(clock.zoneOf(any(UUID.class))).thenReturn(java.time.ZoneId.of("Europe/Rome"));
         when(clock.today(any(UUID.class)))
                 .thenReturn(java.time.LocalDate.now(java.time.ZoneId.of("Europe/Rome")));
-        tools = new CoachTools(activities, dashboard, memory, users, workoutSessions, clock);
+        tools = new CoachTools(activities, dashboard, memory, workoutSessions, clock);
 
-        when(activities.list(any(), any(), org.mockito.ArgumentMatchers.anyInt()))
+        when(activities.newest(any(), any()))
                 .thenReturn(List.of());
         when(dashboard.summaryFor(any()))
                 .thenReturn(new DashboardSummary(0, null, List.of(),
@@ -118,7 +116,7 @@ class CoachToolsIsolationTest {
         tools.getTodayWorkout(contextFor(athlete));
 
         // The query is made for the athlete in the context, and for nobody else.
-        verify(activities).list(eq(athlete), any(ActivityFilter.class), org.mockito.ArgumentMatchers.anyInt());
+        verify(activities).newest(eq(athlete), any(ActivityFilter.class));
     }
 
     @Test

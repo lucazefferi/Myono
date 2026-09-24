@@ -29,7 +29,6 @@ public class GdprService {
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
     private final app.hybrx.service.strava.StravaSyncService stravaSync;
-    private final app.hybrx.config.HealthRateLimiter healthLimits;
 
     public GdprService(
             UserService users,
@@ -38,8 +37,7 @@ public class GdprService {
             TelemetryQueryService charts,
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
-            app.hybrx.service.strava.StravaSyncService stravaSync,
-            app.hybrx.config.HealthRateLimiter healthLimits) {
+            app.hybrx.service.strava.StravaSyncService stravaSync) {
         this.users = users;
         this.reset = reset;
         this.dashboard = dashboard;
@@ -47,7 +45,6 @@ public class GdprService {
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
         this.stravaSync = stravaSync;
-        this.healthLimits = healthLimits;
     }
 
     /**
@@ -124,10 +121,9 @@ public class GdprService {
         // had trained under a public id. Security audit of September 2026, M-3. Tolerant of there
         // being no connection at all, which is most accounts.
         stravaSync.disconnect(userId);
-        // I contatori del limite di richieste della salute. Ridondante: dalla V91 la tabella ha una
-        // chiave esterna con ON DELETE CASCADE, e la riga qui sotto li toglie comunque. Era nata
-        // quando la chiave non c'era; vedi HealthRateLimiter.forget.
-        healthLimits.forget(userId);
+        // I contatori del limite di richieste della salute li porta via la cascata della V91
+        // (fk_health_request_limits_owner): qui c'era una DELETE a mano, nata quando la chiave non
+        // c'era, rimasta ridondante (scan, giro 3).
         // One DELETE that cascades to every table, the telemetry of a year of training included:
         // past the thirty seconds every connection has, and it must not fail (scan S-135).
         reset.allowALongErasure();

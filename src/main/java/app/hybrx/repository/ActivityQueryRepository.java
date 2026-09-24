@@ -42,15 +42,17 @@ public class ActivityQueryRepository {
     }
 
     /**
-     * One page of the athlete's activities, newest first.
+     * The athlete's newest activities, at most {@code limit} of them.
      *
      * <p>Matches the {@code (user_id, start_time DESC)} index exactly, so PostgreSQL uses it for
      * both the filtering and the ordering and never sorts a result set in memory.
      *
-     * @param limit  page size, already validated by the caller
-     * @param offset rows to skip
+     * <p>It was a page, with an offset that every caller passed as zero once the list screen went:
+     * the history reads the two tables by itself (scan round 3).
+     *
+     * @param limit how many rows, already validated by the caller
      */
-    public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
+    public List<ActivitySummary> findNewest(UUID userId, ActivityFilter filter, int limit) {
         StringBuilder sql = new StringBuilder(
                 "SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?\n");
         List<Object> params = new ArrayList<>();
@@ -58,11 +60,10 @@ public class ActivityQueryRepository {
         appendFilters(sql, params, filter);
 
         // ", id DESC": two workouts at the same instant (a watch and Strava, a manual entry) are a
-        // tie the database may break differently on each query, and a page boundary between them
-        // shows one twice and the other never (scan S-046).
-        sql.append(" ORDER BY start_time DESC, id DESC LIMIT ? OFFSET ?");
+        // tie the database may break differently on each query, and a limit falling between them
+        // keeps one or the other at random (scan S-046).
+        sql.append(" ORDER BY start_time DESC, id DESC LIMIT ?");
         params.add(limit);
-        params.add(offset);
 
         return jdbc.query(sql.toString(), this::mapSummary, params.toArray());
     }

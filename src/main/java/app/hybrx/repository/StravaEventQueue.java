@@ -147,13 +147,6 @@ public class StravaEventQueue {
                 """);
     }
 
-    /** How many events are waiting, for the metric that says whether the queue is keeping up. */
-    public long pending() {
-        Long waiting = jdbc.queryForObject(
-                "SELECT count(*) FROM provider_events WHERE status = 'PENDING'", Long.class);
-        return waiting == null ? 0 : waiting;
-    }
-
     private QueuedEvent map(ResultSet rs, int row) throws SQLException {
         return new QueuedEvent(
                 rs.getString("dedup_key"),

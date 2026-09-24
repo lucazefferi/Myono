@@ -173,7 +173,6 @@ public class AthleteEventController {
      */
     @PostMapping("/events/{eventId}/result")
     public String recordResult(@PathVariable UUID eventId,
-            @RequestParam(required = false) String duration,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
@@ -186,10 +185,12 @@ public class AthleteEventController {
 
         // Le tre caselle diventano il tempo che il servizio sa gia' leggere: "1:42:07". Un solo
         // lettore, quello di sempre, invece di un secondo che legge i numeri interi - due letture
-        // dello stesso dato divergono al primo formato aggiunto da una parte sola.
+        // dello stesso dato divergono al primo formato aggiunto da una parte sola. (C'era anche un
+        // campo "duration", il tempo scritto intero, che nessun modulo manda dalle tre caselle in
+        // poi: tolto, giro 3.)
         String time = app.hybrx.service.Durations.fromParts(hours, minutes, seconds);
         boolean written = results.record(currentUser.get().id(), eventId,
-                time == null ? duration : time, distanceKm, heartRate, elevation, note)
+                time, distanceKm, heartRate, elevation, note)
                 .isPresent();
         if (!written) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");

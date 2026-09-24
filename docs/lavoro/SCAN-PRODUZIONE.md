@@ -2613,6 +2613,39 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   silenzio, e nessuna serie di quell'esercizio si salva finché il numero resta.
 - **Sforzo**: mezz'ora.
 
+### S-160 — Codice morto del giro 3
+**MORTO · VERIFICATO (giro 3, 24/09: strumenti sul bytecode e le tre ricerche per ogni voce, ricontrollate prima di togliere) · CORRETTO (tolti: la colonna finta delle note, StravaEventQueue.pending, il secondo costruttore e le regole doppie di DailyCheckIn, il parametro che failAbandoned non leggeva - e il nome che diceva «rimette in coda» -, un parametro di PlanProposalService, @EnableMethodSecurity senza regole, la pagina a offset zero delle attività, otto logger, CoachTools.users, HealthRateLimiter.forget, due attributi della chat letti da nessun frammento, quattro parametri che nessuna pagina manda - ask, duration, day su /planned, preferredTheme -, due indici con la V110; corretti i commenti falsi su MANUAL e sul frammento delle date. Compilato da pulito, suite e IT eseguite)**
+
+- **Una guardia allargata strada facendo**: `EveryTableGoesWithTheAccountTest` non vedeva una chiave
+  esterna aggiunta come vincolo (`ADD CONSTRAINT ... FOREIGN KEY`), la forma della V91: tolta la
+  DELETE a mano ridondante, la prova ora trova la cascata da sola, e un caso prova il pattern.
+- **Tenuti e dichiarati**: il costruttore di `ImportJob` e quello di `DailyCheckIn`, usati solo dalle
+  prove (J4, J3), ora lo dicono nel javadoc.
+
+### S-161 — I vincoli di `DisciplineChoice` non scattano mai
+**BASSO · VERIFICATO (giro 3, 24/09: nessun gestore di quei moduli ha @Valid) · APERTO**
+
+- **Dove**: `DisciplineChoice` (`@Min/@Max` su sedute e anni), cinque gestori senza `@Valid`
+  (`GoalsController`, `OnboardingController` tre volte, `PlannedSessionController`).
+- **Scenario**: un POST costruito a mano con `weeklySessions=99` arriva al `CHECK` del database e
+  diventa un 500; la pagina ha i suoi `min`/`max`, il server no.
+- **Correzione proposta**: il valore fuori scala rifiutato nel servizio, come per i numeri delle
+  serie (S-159), o `@Valid` con il ritorno della pagina e l'errore. Nessun atleta ci arriva dalla
+  pagina.
+
+### S-162 — Codice che aspetta una decisione o un conteggio in produzione
+**BASSO · VERIFICATO (giro 3, 24/09) + PLAUSIBILE (i conteggi) · APERTO (decisioni di Davide e di Luca)**
+
+- **J10, Davide**: `TrainingLoadCalculator.calculate(..., restingHeartRate)` e
+  `WorkoutEnergyEstimate.estimateGymKcal(..., measuredHr)` ricevono sempre `null` in produzione, con
+  un ramo di calcolo dietro: togliere il parametro o tenerlo come punto d'estensione dichiarato.
+- **J12, Luca**: valori di enum che il codice non produce più - `ImportJob.Status.DUPLICATE`,
+  `DietPlanSource.COACH`, `Role.ADMIN` -; prima di toglierli si contano le righe in produzione.
+- **R4**: `WeekProgressRepository.addTickedByHand` aggiunge «di rado» qualcosa: serve il conteggio
+  delle sedute `DONE` senza attività.
+- **J11**: parametri sempre uguali senza rami dietro (cinque metodi): innocui, restano finché un
+  giro non li fonde.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

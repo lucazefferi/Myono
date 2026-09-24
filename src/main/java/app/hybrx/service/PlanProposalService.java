@@ -579,7 +579,7 @@ public class PlanProposalService {
         }
 
         appendStillOwedThisWeek(text, userId, today);
-        appendWeekQuota(text, userId, today, declared);
+        appendWeekQuota(text, today, declared);
 
         List<AthleteGoal> goals = users.getGoals(userId);
         if (!goals.isEmpty()) {
@@ -857,7 +857,7 @@ public class PlanProposalService {
      *
      * <p>Free: arithmetic over rows already held.
      */
-    private void appendWeekQuota(StringBuilder text, UUID userId, LocalDate today,
+    private void appendWeekQuota(StringBuilder text, LocalDate today,
             List<AthleteDiscipline> declared) {
 
         boolean nextWeek = windowFor(today).nextWeek();

@@ -143,17 +143,17 @@ public class ImportJobPoller {
     }
 
     /**
-     * Recovers jobs abandoned by a crashed process.
+     * Closes as failed the jobs abandoned by a crashed process (see {@link ImportJobQueue#failAbandoned}).
      *
      * <p>Age alone is not proof of abandonment: a valid import may legitimately exceed ten minutes.
      * The watchdog therefore excludes ids that this JVM is still executing. After a process crash or
      * restart that set is empty and the durable RUNNING rows become recoverable.
      */
     @Scheduled(fixedDelayString = "${app.import.watchdog-interval-ms:120000}")
-    public void requeueStuckJobs() {
-        int recovered = queue.requeueStuck(STUCK_AFTER, maxAttempts, Set.copyOf(activeJobs));
+    public void failAbandonedJobs() {
+        int recovered = queue.failAbandoned(STUCK_AFTER, Set.copyOf(activeJobs));
         if (recovered > 0) {
-            log.warn("Re-queued {} abandoned FIT job(s)", recovered);
+            log.warn("Closed {} abandoned FIT job(s) as failed", recovered);
         }
     }
 }

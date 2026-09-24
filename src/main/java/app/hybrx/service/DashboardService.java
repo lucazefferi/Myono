@@ -142,7 +142,7 @@ public class DashboardService {
                         perDiscipline.getOrDefault(week.weekStart(), List.of())))
                 .toList();
 
-        var recent = activities.findPage(userId, ActivityFilter.none(), RECENT_ACTIVITIES, 0);
+        var recent = activities.findNewest(userId, ActivityFilter.none(), RECENT_ACTIVITIES);
 
         return new DashboardSummary(acute, ratio, volumes, basis, recent,
                 lastSevenDays(userId, weekZone, coloursFor(declared)), plannedWeek(userId));
@@ -226,7 +226,7 @@ public class DashboardService {
         // "recent activities" list it was written for and backwards here: a day reads as the morning
         // run and then the evening gym session, in the order the athlete lived it.
         List<ActivitySummary> recent = new ArrayList<>(
-                activities.findPage(userId, ActivityFilter.none(), DAY_ROWS, 0));
+                activities.findNewest(userId, ActivityFilter.none(), DAY_ROWS));
         recent.sort(java.util.Comparator.comparing(ActivitySummary::startTime));
         for (ActivitySummary activity : recent) {
             LocalDate day = activity.startTime().atZone(zone).toLocalDate();

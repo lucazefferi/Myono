@@ -222,8 +222,8 @@ public class WorkoutEffectivenessService {
      * to ask a question about a row already in hand.
      */
     private List<ActivitySummary> comparableTo(UUID userId, String sportType, Instant startTime) {
-        return history.findPage(userId, new ActivityFilter(sportType, null, null),
-                        COMPARISON_SESSIONS + 1, 0).stream()
+        return history.findNewest(userId, new ActivityFilter(sportType, null, null),
+                        COMPARISON_SESSIONS + 1).stream()
                 .filter(row -> row.startTime().isBefore(startTime))
                 .limit(COMPARISON_SESSIONS)
                 .toList();

@@ -90,6 +90,11 @@ public class ImportJob {
     protected ImportJob() {
     }
 
+    /**
+     * A job built by hand, for the tests. In production the row is written by
+     * {@code ImportJobRepository.insertPendingIfAbsent}, one statement that is also the duplicate
+     * check, and Hibernate reads it back through the constructor above.
+     */
     public ImportJob(UUID id, UUID userId, String originalFilename, String storedPath, String fileSha256) {
         this.id = id;
         this.userId = userId;

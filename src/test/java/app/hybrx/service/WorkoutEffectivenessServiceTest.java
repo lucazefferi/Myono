@@ -186,7 +186,7 @@ class WorkoutEffectivenessServiceTest {
         // A backfill lands a fortnight at once and a file uploaded today can be last month's race,
         // so the rows above this one in the list are not the same set as what it came after - and
         // only the second set is a trend.
-        when(history.findPage(eq(ATHLETE), any(ActivityFilter.class), anyInt(), eq(0)))
+        when(history.findNewest(eq(ATHLETE), any(ActivityFilter.class), anyInt()))
                 .thenReturn(List.of(earlierRun(-2), earlierRun(-1), earlierRun(5)));
 
         assertThat(service.ratingFor(ATHLETE, ungraded()).pending())
@@ -204,7 +204,7 @@ class WorkoutEffectivenessServiceTest {
         service.grade(ATHLETE, WORKOUT);
 
         ArgumentCaptor<ActivityFilter> filter = ArgumentCaptor.forClass(ActivityFilter.class);
-        verify(history).findPage(eq(ATHLETE), filter.capture(), anyInt(), eq(0));
+        verify(history).findNewest(eq(ATHLETE), filter.capture(), anyInt());
         assertThat(filter.getValue().sportType())
                 .as("a gym session is no evidence about a run")
                 .isEqualTo(SportType.RUNNING.id());
@@ -223,7 +223,7 @@ class WorkoutEffectivenessServiceTest {
 
     /** That many 5 km runs, all before the one being graded. */
     private void givenEarlierRuns(int howMany) {
-        when(history.findPage(eq(ATHLETE), any(ActivityFilter.class), anyInt(), eq(0)))
+        when(history.findNewest(eq(ATHLETE), any(ActivityFilter.class), anyInt()))
                 .thenReturn(java.util.stream.IntStream.rangeClosed(1, howMany)
                         .mapToObj(days -> earlierRun(days))
                         .toList());
