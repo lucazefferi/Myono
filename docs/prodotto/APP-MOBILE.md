@@ -363,12 +363,15 @@ again - see the consent paragraph above.
    cycling metric types. Health Connect requests exercise plus summary metric types. Neither platform
    requests routes, location, write or background permissions. Optional denials result in missing
    fields rather than fabricated zeros.
-3. Each result contains the provider record ID, source application, start/end, normalized sport and
+3. Each result contains the provider record ID, start/end, normalized sport and
    the available summary metrics: active duration, distance, average/max heart rate, average/max
    power, cadence, elevation and calories. On iOS 15 the deprecated workout totals still provide
    distance/calories; associated statistics require iOS 16+, and cycling power/cadence iOS 17+.
-4. JavaScript validates provider/version, uniqueness, the ticket window, duration, modification time
-   and every type/range, then copies only known fields. It sends groups of at most 100;
+4. JavaScript validates provider/version, uniqueness, the ticket window, duration and every
+   type/range, then copies only known fields. Since 2026-09-24 the plugins no longer read the source
+   application or the modification time, and the page drops them if an older plugin still sends
+   them: the server kept them for nothing (scan S-164), and which app or watch an athlete uses is
+   data not to ask for. It sends groups of at most 100;
    `POST /api/health/workouts` repeats strict validation under a 64 KiB per-request cap. The server
    derives tenant, pace and TRIMP, normalizes sport/cadence and enters the same provider-neutral
    activity path used by FIT/Strava.

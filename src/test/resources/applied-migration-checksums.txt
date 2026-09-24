@@ -113,3 +113,4 @@ V109__three_indexes_said_twice.sql -1334264108
 V110__two_indexes_nobody_reads.sql -874900973
 V111__an_orphan_function.sql 287870037
 V112__a_consent_says_to_which_text.sql 1345003615
+V113__columns_nobody_reads_stop_being_written.sql -265599079

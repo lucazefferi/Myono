@@ -79,7 +79,7 @@ class ActivityServiceSourcesTest {
         NewActivity input = workout("STRAVA", "991", 8_000.0);
         when(sources.findActivityId(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
 
-        var result = service.createWithResult(USER, input, null, null, null);
+        var result = service.createWithResult(USER, input, null);
         assertThat(result.activityId()).isEqualTo(ACTIVITY);
         assertThat(result.disposition()).isEqualTo(WriteDisposition.REPLAYED);
 
@@ -94,12 +94,12 @@ class ActivityServiceSourcesTest {
         NewActivity input = workout("HEALTHKIT", "apple-1", 5_000.0);
         when(sources.findActivityId(USER, "HEALTHKIT", "apple-1")).thenReturn(Optional.empty());
 
-        var result = service.createWithResult(USER, input, null, null, null);
+        var result = service.createWithResult(USER, input, null);
         assertThat(result.activityId()).isEqualTo(ACTIVITY);
         assertThat(result.disposition()).isEqualTo(WriteDisposition.CREATED);
 
         verify(activities).saveAndFlush(any(Activity.class));
-        verify(sources).record(USER, ACTIVITY, input, null, null, null);
+        verify(sources).record(USER, ACTIVITY, input, null);
     }
 
     @Test
@@ -196,6 +196,6 @@ class ActivityServiceSourcesTest {
     private static NewActivity workout(String provider, String externalId, double distance) {
         return new NewActivity(START, SportType.RUNNING.id(), 2_700, 2_650, distance,
                 145, 171, 331.3, 245, 510, 88, 52.0, 620, 76.0,
-                externalId, provider, null);
+                externalId, provider);
     }
 }

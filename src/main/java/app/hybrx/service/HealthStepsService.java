@@ -46,7 +46,7 @@ public class HealthStepsService {
         // The moment they agreed, written in the same transaction as the data read under it: a
         // consent nobody can produce afterwards is a consent that was never demonstrated.
         consents.record(userId, HealthConsentRepository.STEPS, observedAt);
-        repository.save(userId, upload.provider(), zone, observedAt, upload.days(), windows);
+        repository.save(userId, upload.provider(), zone, observedAt, upload.days());
     }
 
     @Transactional(readOnly = true)

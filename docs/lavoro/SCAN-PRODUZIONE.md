@@ -2675,7 +2675,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Impatto**: nessun dato; chi legge lo schema la prende per viva.
 
 ### S-164 — Colonne scritte e mai lette: toglierle cancella dati, e lo decide Luca
-**MORTO · VERIFICATO (giro 3, 24/09: bytecode, SQL nativo, vincoli e indici letti per ognuna) · APERTO (decisione di Luca: un DROP cancella dati di produzione)**
+**MORTO · VERIFICATO (giro 3, 24/09: bytecode, SQL nativo, vincoli e indici letti per ognuna) · IN CORSO (Luca, 24/09: «164 cancella colonne». Lotto 32, primo passo: il codice non le scrive e non le legge più, V113 toglie il NOT NULL alle due finestre di lettura; tolte davvero sul banco, le 107 IT passano con il codice nuovo e con quello di prima l'applicazione non parte. Il secondo passo, V114 con i DROP, va al deploy dopo)**
 
 - **Sempre NULL, lette solo per copiarsi a vicenda**: `activities.fit_file_path` e
   `activity_sources.stored_file_path`. Dal 23/09 nessuna sorgente passa un percorso
@@ -2699,6 +2699,18 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   nuova (`OPERAZIONI.md`, «additiva poi sottrattiva»). Per `fit_file_path`/`stored_file_path`: il
   campo, il setter e i due passaggi di copia in `ActivitySourceRepository.ensurePrimary` e nella
   ricostruzione di `ActivityService`.
+- **Cosa si toglie (24/09, lotto 32)**: `activities.fit_file_path`, `activity_sources.stored_file_path`,
+  `original_app_id` e `provider_modified_at` - che i due plugin del telefono non leggono più, e la
+  pagina non passa più se un plugin vecchio li manda -, `macro_cycles.event_id` - l'id dal modulo
+  decide solo se la gara è già segnata -, `import_jobs.finished_at`, e le due finestre di lettura di
+  passi e sonno.
+- **Cosa resta, e perché**: le quattro colonne di `telemetry_samples`. Stanno su una hypertable
+  compressa di TimescaleDB, di un'immagine vecchia (S-010), dove un `DROP COLUMN` non si può provare
+  qui - il banco non ha TimescaleDB e la CI non parte (S-002) -, e una migrazione che fallisce ferma
+  ogni deploy dopo di lei; e la voce stessa le teneva se un grafico di potenza o cadenza è in
+  programma. Si rifanno con l'immagine nuova e la CI accesa. Restano anche le colonne che vanno con
+  altre voci: `merged_external_id` e `provider_events.last_error` (S-021), `ai_memory.resolved_*`
+  (S-100), le quattro di `diet_plans`.
 
 ### S-165 — Giorni UTC nei tool del coach e nelle barre «per seduta» della home
 **BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · CORRETTO (lotto 19: ActivityFilter porta il fuso dell'atleta e il filtro per data lo usa (ARunAfterMidnightIsTodaysIT, rossa prima); le barre «per seduta» della home portano il giorno dell'atleta (ASessionBarCarriesTheAthletesDayTest))**

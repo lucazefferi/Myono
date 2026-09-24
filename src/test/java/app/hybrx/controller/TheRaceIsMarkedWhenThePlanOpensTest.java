@@ -124,30 +124,28 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
         open(null, already);
 
         verify(events, never()).markOnce(any(), any(), any(), any(), any());
-        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), eq(already), any(),
-                any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
+        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), any(), any(), any(),
+                any(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     /**
-     * <b>E un id che non è dell'atleta non entra nel blocco.</b> Arrivava dalla richiesta e finiva
-     * in {@code linkTo} così com'era, mentre il ramo gemello creava l'evento sotto l'atleta: una
-     * scrittura cross-tenant a danno nullo, finché nessuno leggeva quell'id. Audit di sicurezza di
-     * settembre 2026, B-1. Un id altrui vale come nessun id: si segna una gara nuova, dell'atleta.
+     * <b>E un id che non è dell'atleta non conta.</b> Arrivava dalla richiesta e finiva nel blocco
+     * così com'era, mentre il ramo gemello creava l'evento sotto l'atleta: una scrittura cross-tenant
+     * a danno nullo, finché nessuno leggeva quell'id. Audit di sicurezza di settembre 2026, B-1. Il
+     * blocco l'id non lo tiene più (scan S-164), e un id altrui vale come nessun id: si segna una
+     * gara nuova, dell'atleta.
      */
     @Test
     @DisplayName("un id di gara che non e' dell'atleta viene ignorato, e si segna la sua")
     void somebodyElsesEventIsDropped() {
         UUID somebodyElses = UUID.randomUUID();
-        UUID marked = UUID.randomUUID();
         when(events.view(ATHLETE, somebodyElses, TODAY)).thenReturn(java.util.Optional.empty());
         when(events.markOnce(any(), any(), any(), any(), any()))
-                .thenReturn(java.util.Optional.of(marked));
+                .thenReturn(java.util.Optional.of(UUID.randomUUID()));
 
         open(null, somebodyElses);
 
         verify(events).markOnce(eq(ATHLETE), eq(RACE_DAY), any(), any(), any());
-        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), eq(marked), any(),
-                any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     /**
@@ -161,21 +159,7 @@ class TheRaceIsMarkedWhenThePlanOpensTest {
 
         open("HYROX Milano", null);
 
-        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY),
-                org.mockito.ArgumentMatchers.isNull(), any(), any(), any(), any(),
-                org.mockito.ArgumentMatchers.anyBoolean());
-    }
-
-    /** E il blocco si lega alla riga segnata, che è ciò che tiene insieme il piano e la stella. */
-    @Test
-    @DisplayName("il blocco nasce legato alla gara appena segnata")
-    void theCycleIsLinkedToTheMarkedRace() {
-        UUID written = UUID.randomUUID();
-        when(events.markOnce(any(), any(), any(), any(), any())).thenReturn(Optional.of(written));
-
-        open("HYROX Milano", null);
-
-        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), eq(written), any(),
-                any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
+        verify(cycles).open(eq(ATHLETE), eq(RaceGoal.HYROX), eq(RACE_DAY), any(), any(), any(),
+                any(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 }

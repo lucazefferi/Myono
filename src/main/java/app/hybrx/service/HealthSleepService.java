@@ -53,7 +53,7 @@ public class HealthSleepService {
             }
         }
         consents.record(userId, HealthConsentRepository.SLEEP, observedAt);
-        repository.save(userId, upload.provider(), zone, observedAt, upload.nights(), windows);
+        repository.save(userId, upload.provider(), zone, observedAt, upload.nights());
     }
 
     @Transactional(readOnly = true)

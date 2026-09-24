@@ -83,9 +83,6 @@ public class ImportJob {
     @Column(name = "started_at")
     private Instant startedAt;
 
-    @Column(name = "finished_at")
-    private Instant finishedAt;
-
     /** Required by JPA. */
     protected ImportJob() {
     }
@@ -135,7 +132,6 @@ public class ImportJob {
         this.status = Status.COMPLETED;
         this.activityId = activityId;
         this.errorMessage = null;
-        this.finishedAt = Instant.now();
         this.claimToken = null;
     }
 
@@ -157,7 +153,6 @@ public class ImportJob {
     public void markFailed(String userSafeMessage) {
         this.status = Status.FAILED;
         this.errorMessage = userSafeMessage;
-        this.finishedAt = Instant.now();
         this.claimToken = null;
     }
 

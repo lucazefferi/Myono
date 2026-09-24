@@ -20,7 +20,6 @@ import java.time.Instant;
  *
  * @param externalId      dedup key; the file's SHA-256 for manual uploads
  * @param source          where the activity came from, e.g. {@code FIT_UPLOAD}
- * @param storedFilePath  path of the original file relative to the storage root
  * @param trainingLoad    TRIMP score, or {@code null} when heart-rate data was missing
  */
 public record NewActivity(
@@ -39,8 +38,7 @@ public record NewActivity(
         Integer calories,
         Double trainingLoad,
         String externalId,
-        String source,
-        String storedFilePath) {
+        String source) {
 
     /** Più dislivello di così in un'attività sola non è una misura, è una lettura sbagliata. */
     public static final double MOST_ELEVATION_M = 20_000;

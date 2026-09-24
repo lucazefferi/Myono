@@ -69,8 +69,7 @@ public class HealthWorkoutService {
         for (var workout : upload.workouts()) {
             if (existingIds.contains(workout.externalId())) continue;
             NewActivity normalized = normalize(upload.provider(), workout, profile);
-            var written = activities.createKnownNewWithResult(userId, normalized, workout.title(),
-                    workout.originalAppId(), workout.providerModifiedAt());
+            var written = activities.createKnownNewWithResult(userId, normalized, workout.title());
             if (written.disposition() == WriteDisposition.CREATED) {
                 events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
             } else if (written.disposition() == WriteDisposition.MERGED) {
@@ -115,11 +114,6 @@ public class HealthWorkoutService {
                 || !workout.endTime().isAfter(workout.startTime())) {
             throw new IllegalArgumentException("Invalid health workout window");
         }
-        if (workout.providerModifiedAt() != null
-                && (workout.providerModifiedAt().isBefore(workout.startTime().minus(Duration.ofDays(1)))
-                    || workout.providerModifiedAt().isAfter(window.end().plus(Duration.ofMinutes(5))))) {
-            throw new IllegalArgumentException("Invalid provider modification time");
-        }
         long elapsed = Duration.between(workout.startTime(), workout.endTime()).toSeconds();
         if (elapsed < 1 || elapsed > 604800
                 || workout.movingTimeSeconds() != null && workout.movingTimeSeconds() > elapsed
@@ -156,7 +150,7 @@ public class HealthWorkoutService {
                 workout.movingTimeSeconds(), workout.distanceMeters(), workout.averageHeartRate(),
                 workout.maxHeartRate(), pace, workout.averagePowerWatts(), workout.maxPowerWatts(),
                 cadence, workout.elevationGainMeters(), totalKcal(workout, elapsed, profile), load,
-                workout.externalId(), provider, null);
+                workout.externalId(), provider);
     }
 
     /**

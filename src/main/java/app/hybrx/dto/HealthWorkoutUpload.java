@@ -30,7 +30,6 @@ public record HealthWorkoutUpload(
     public record Workout(
             @NotBlank @Pattern(regexp = "[A-Za-z0-9._:-]{1,120}") String externalId,
             @Size(max = 120) String title,
-            @Pattern(regexp = "[A-Za-z0-9._-]{1,200}") String originalAppId,
             @NotNull Instant startTime,
             @NotNull Instant endTime,
             @NotBlank @Pattern(regexp = "[A-Za-z][A-Za-z0-9_ -]{0,39}") String sportType,
@@ -51,8 +50,7 @@ public record HealthWorkoutUpload(
             @DecimalMin("0") @DecimalMax("100000")
             @JsonDeserialize(using = StrictDouble.class) Double elevationGainMeters,
             @Min(1) @Max(50000) @JsonDeserialize(using = StrictInteger.class)
-            Integer calories,
-            Instant providerModifiedAt) {}
+            Integer calories) {}
 
     /** Rejects Jackson's default float/string coercion for integer device measurements. */
     public static final class StrictInteger extends JsonDeserializer<Integer> {

@@ -67,12 +67,6 @@
       if (!Number.isFinite(start) || !Number.isFinite(end) || start < lower || start > upper ||
           end > upper || end <= start || end - start > 604800000) throw new Error('INVALID');
       if (workout.title !== undefined && (typeof workout.title !== 'string' || workout.title.length > 120) ||
-          workout.originalAppId !== undefined && (typeof workout.originalAppId !== 'string' ||
-            !/^[A-Za-z0-9._-]{1,200}$/.test(workout.originalAppId)) ||
-          workout.providerModifiedAt !== undefined && (typeof workout.providerModifiedAt !== 'string' ||
-            !Number.isFinite(Date.parse(workout.providerModifiedAt)) ||
-            Date.parse(workout.providerModifiedAt) < start - 86400000 ||
-            Date.parse(workout.providerModifiedAt) > upper + 300000) ||
           workout.movingTimeSeconds !== undefined && !integer(workout.movingTimeSeconds, 1, 604800) ||
           workout.movingTimeSeconds !== undefined && workout.movingTimeSeconds * 1000 > end - start ||
           workout.distanceMeters !== undefined && !decimal(workout.distanceMeters, 0, 1000000, true) ||
@@ -91,9 +85,11 @@
         externalId: workout.externalId, startTime: workout.startTime, endTime: workout.endTime,
         sportType: workout.sportType
       };
-      ['title', 'originalAppId', 'movingTimeSeconds', 'distanceMeters', 'averageHeartRate',
+      // Non l'app che l'ha registrato ne' l'ora dell'ultima modifica: un plugin di prima le manda
+      // ancora, e il server non le tiene (scan S-164).
+      ['title', 'movingTimeSeconds', 'distanceMeters', 'averageHeartRate',
         'maxHeartRate', 'averagePowerWatts', 'maxPowerWatts', 'averageCadenceSpm',
-        'elevationGainMeters', 'calories', 'providerModifiedAt'].forEach(function (key) {
+        'elevationGainMeters', 'calories'].forEach(function (key) {
         if (workout[key] !== undefined) clean[key] = workout[key];
       });
       return clean;

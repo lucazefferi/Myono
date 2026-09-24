@@ -386,7 +386,7 @@ public class StravaSyncService {
                 nullableInteger(json, "average_watts"), nullableInteger(json, "max_watts"),
                 nullableInteger(json, "average_cadence"), nullableDouble(json, "total_elevation_gain"),
                 nullableInteger(json, "calories"), computeTrainingLoad(profileMaxHr, json, moving),
-                externalId, SOURCE, null);
+                externalId, SOURCE);
         try {
             UUID created = activityService.create(userId, activity);
             // The FIT importer publishes this and the Strava importer did not, so a sync inserted

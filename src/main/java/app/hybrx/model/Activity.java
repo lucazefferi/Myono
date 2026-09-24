@@ -147,10 +147,6 @@ public class Activity {
     @Column(name = "effectiveness", length = 12)
     private WorkoutEffectiveness effectiveness;
 
-    /** Path relative to the storage root; never built from user input (spec §7.7). */
-    @Column(name = "fit_file_path", length = 255)
-    private String fitFilePath;
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -328,13 +324,5 @@ public class Activity {
 
     public void setEffectiveness(WorkoutEffectiveness effectiveness) {
         this.effectiveness = effectiveness;
-    }
-
-    public void setFitFilePath(String fitFilePath) {
-        this.fitFilePath = fitFilePath;
-    }
-
-    public String getFitFilePath() {
-        return fitFilePath;
     }
 }

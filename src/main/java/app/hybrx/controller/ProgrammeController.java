@@ -332,26 +332,23 @@ public class ProgrammeController {
           CHI ARRIVA DALLA RIGA DEL CALENDARIO porta gia' l'id: quella e' la gara, e non se ne segna
           nessun'altra.
 
-          Se la scrittura non riesce, il blocco si apre lo stesso senza gara collegata: il programma
-          e' la cosa che l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una
-          ragione per non dargliela.
+          Se la scrittura non riesce, il blocco si apre lo stesso: il programma e' la cosa che
+          l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una ragione per non
+          dargliela.
         */
-        // L'id che arriva dalla richiesta vale solo se la gara e' dell'atleta: due righe sotto il
-        // ramo gemello crea l'evento sotto currentUser, questo lo prendeva com'era. Non c'era un
-        // lettore di getEventId() in tutto il progetto, quindi il danno era nullo - fino al primo
-        // che lo avesse usato per stampare il nome della gara di qualcun altro. Audit di sicurezza
-        // di settembre 2026, B-1. Un id altrui diventa null e si segna una gara nuova, come se
-        // non fosse arrivato niente.
-        java.util.UUID race = events.view(currentUser.get().id(), eventId, athlete.now().today())
-                .map(found -> eventId)
-                .orElse(null);
-        if (race == null) {
-            race = events.markOnce(currentUser.get().id(), raceOn, marked,
+        // L'id che arriva dalla richiesta dice solo che la gara e' gia' segnata, e vale solo se la
+        // gara e' dell'atleta: un id altrui e' come se non fosse arrivato niente, e la gara si segna
+        // (audit di sicurezza di settembre 2026, B-1). Il blocco l'id non lo tiene piu': nessuno lo
+        // leggeva (scan S-164).
+        boolean alreadyMarked = events.view(currentUser.get().id(), eventId, athlete.now().today())
+                .isPresent();
+        if (!alreadyMarked) {
+            events.markOnce(currentUser.get().id(), raceOn, marked,
                     nameFor(raceName, "programme.goal." + chosen.get().messageSuffix()),
-                    discipline).orElse(null);
+                    discipline);
         }
 
-        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,
+        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn,
                 daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
                 "next".equals(start));
 

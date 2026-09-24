@@ -458,12 +458,9 @@ class HybrxHealthPlugin : Plugin() {
             .put("endTime", session.endTime.toString())
             .put("sportType", sport(session.exerciseType))
         session.title?.take(120)?.let { row.put("title", it) }
-        session.metadata.dataOrigin.packageName.takeIf {
-            it.matches(Regex("[A-Za-z0-9._-]{1,200}"))
-        }?.let { row.put("originalAppId", it) }
-        session.metadata.lastModifiedTime.takeIf {
-            it >= session.startTime.minus(Duration.ofDays(1)) && it <= window.end.plusSeconds(300)
-        }?.let { row.put("providerModifiedAt", it.toString()) }
+        // L'app che l'ha registrato e l'ora dell'ultima modifica non si leggono piu': il server non
+        // le teneva per niente (scan S-164), e quale app e quale orologio usa l'atleta e' un dato
+        // in piu' da non chiedere.
 
         aggregate[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]?.seconds
             ?.takeIf { it in 1..Duration.between(session.startTime, session.endTime).seconds }

@@ -77,7 +77,7 @@ class TheWayBackTest {
                 .as("la striscia disegna i sette giorni e nessuna etichetta")
                 .isEmpty();
         assertThat(off.weekOn(ATHLETE, TODAY)).isEmpty();
-        assertThat(off.open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+        assertThat(off.open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 5, null, null, null, false)).isEmpty();
 
         verifyNoInteractions(cycles);
@@ -125,7 +125,7 @@ class TheWayBackTest {
                 .thenReturn(Optional.of(running));
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
 
-        var opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12), null,
+        var opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, false).orElseThrow();
 
         assertThat(running.getStatus())
@@ -154,9 +154,9 @@ class TheWayBackTest {
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
         when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
-        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, true).orElseThrow();
-        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, false).orElseThrow();
         MacroCycle fromMonday = saved().get(0);
         MacroCycle fromToday = saved().get(1);
@@ -176,7 +176,7 @@ class TheWayBackTest {
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
         when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
-        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusDays(3), null,
+        service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusDays(3),
                 (short) 4, null, null, null, true).orElseThrow();
         MacroCycle tight = saved().get(0);
 
@@ -188,7 +188,7 @@ class TheWayBackTest {
     @DisplayName("una gara già passata non apre niente")
     void aRaceInThePastOpensNothing() {
         clockSaysToday();
-        assertThat(service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.minusDays(1), null,
+        assertThat(service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.minusDays(1),
                 (short) 5, null, null, null, false)).isEmpty();
         verify(cycles, never()).save(any());
     }

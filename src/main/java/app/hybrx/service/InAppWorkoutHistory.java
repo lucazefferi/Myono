@@ -76,13 +76,12 @@ public class InAppWorkoutHistory {
         }
         NewActivity workout = new NewActivity(session.getStartedAt(), SportType.STRENGTH.id(),
                 durationSeconds > 0 ? durationSeconds : null, null, null, null, null, null, null, null,
-                null, null, calories, null, externalId, Activity.SOURCE_IN_APP, null);
+                null, null, calories, null, externalId, Activity.SOURCE_IN_APP);
 
         // Dalla stessa porta di ogni altra sorgente, e quindi dalla fusione dei doppioni: salvata a
         // parte, una seduta chiusa qui dopo che l'orologio l'aveva gia' sincronizzata diventava un
         // secondo allenamento - doppio storico, doppie calorie, doppia fatica nella prontezza (S-072).
-        var written = activityService.createWithResult(userId, workout, session.getPlanName(),
-                null, null);
+        var written = activityService.createWithResult(userId, workout, session.getPlanName());
         switch (written.disposition()) {
             case CREATED -> events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
             case MERGED -> events.publishEvent(new ActivityChangedEvent(userId, written.activityId()));

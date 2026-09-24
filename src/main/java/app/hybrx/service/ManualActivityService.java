@@ -199,8 +199,7 @@ public class ManualActivityService {
                 activity.getTrainingLoad() == null ? null
                         : activity.getTrainingLoad().doubleValue(),
                 activity.getExternalId(),
-                Activity.SOURCE_MANUAL,
-                null);
+                Activity.SOURCE_MANUAL);
     }
 
     /**

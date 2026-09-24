@@ -208,6 +208,14 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V113__columns_nobody_reads_stop_being_written.sql`, then `V114`**: the columns nobody reads
+(scan S-164) go in two deploys, never one. V113 only drops the NOT NULL of the steps and sleep read
+windows, and ships with the code that stops using all ten columns. **V114, with the `DROP`s, goes out
+only after that deploy is `SUCCESS`**: during a deploy the previous container is still serving, and
+code that still maps a dropped column fails on every read of it - tried on the bench, the previous
+code does not even start. Dropping a column is instant in PostgreSQL (the space comes back with the
+next rewrite of the table), and the data in it is gone: that is what was decided.
+
 **`V112__a_consent_says_to_which_text.sql`** adds two columns to `health_consents`: `text_version
 NOT NULL DEFAULT 1`, which is a catalogue change and rewrites nothing, and `renewed_at`, nullable.
 Every consent already there becomes version 1, the text that said steps and sleep did not reach the

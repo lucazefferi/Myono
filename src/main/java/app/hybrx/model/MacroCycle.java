@@ -44,9 +44,6 @@ public class MacroCycle {
     @Column(name = "goal", nullable = false, length = 20, updatable = false)
     private RaceGoal goal;
 
-    @Column(name = "event_id")
-    private UUID eventId;
-
     @Column(name = "race_on", nullable = false)
     private LocalDate raceOn;
 
@@ -112,11 +109,6 @@ public class MacroCycle {
         this.targetTimeSeconds = targetTimeSeconds;
         this.baselineKmPerWeek = baselineKmPerWeek;
         this.baselinePaceSecPerKm = baselinePaceSecPerKm;
-        touch();
-    }
-
-    public void linkTo(UUID eventId) {
-        this.eventId = eventId;
         touch();
     }
 

@@ -101,7 +101,7 @@ public class MacroCycleService {
      */
     @Transactional
     public Optional<app.hybrx.dto.CycleView> open(UUID userId, RaceGoal goal, LocalDate raceOn,
-            UUID eventId, Short daysPerWeek, Integer targetTimeSeconds,
+            Short daysPerWeek, Integer targetTimeSeconds,
             BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm, boolean fromNextWeek) {
         if (!enabled || userId == null || goal == null || raceOn == null) {
             return Optional.empty();
@@ -132,7 +132,6 @@ public class MacroCycleService {
                         ? CycleStatus.ABANDONED : CycleStatus.FINISHED));
 
         MacroCycle cycle = new MacroCycle(userId, goal, start, raceOn);
-        cycle.linkTo(eventId);
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
         return Optional.of(ProgrammeService.viewOf(cycles.save(cycle), java.util.Locale.getDefault()));
     }

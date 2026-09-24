@@ -46,7 +46,7 @@ class InAppWorkoutHistoryTest {
         activityService = mock(ActivityService.class);
         users = mock(UserService.class);
         when(users.getProfile(athlete)).thenReturn(profileWeighing("80"));
-        when(activityService.createWithResult(any(), any(), any(), any(), any()))
+        when(activityService.createWithResult(any(), any(), any()))
                 .thenReturn(new ActivityService.WriteResult(UUID.randomUUID(),
                         ActivityService.WriteDisposition.CREATED));
 
@@ -75,8 +75,7 @@ class InAppWorkoutHistoryTest {
         history.record(athlete, session);
 
         ArgumentCaptor<NewActivity> saved = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activityService).createWithResult(eq(athlete), saved.capture(), eq("Push Day"),
-                isNull(), isNull());
+        verify(activityService).createWithResult(eq(athlete), saved.capture(), eq("Push Day"));
         NewActivity activity = saved.getValue();
         assertThat(activity.source()).isEqualTo(Activity.SOURCE_IN_APP);
         assertThat(activity.sportType()).isEqualTo(SportType.STRENGTH.id());
@@ -90,7 +89,7 @@ class InAppWorkoutHistoryTest {
         history.record(athlete, finishedSession());
 
         ArgumentCaptor<NewActivity> saved = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activityService).createWithResult(any(), saved.capture(), any(), any(), any());
+        verify(activityService).createWithResult(any(), saved.capture(), any());
         assertThat(saved.getValue().trainingLoad()).isNull();
         assertThat(saved.getValue().avgHeartRate()).isNull();
     }
@@ -104,7 +103,7 @@ class InAppWorkoutHistoryTest {
 
         history.record(athlete, session);
 
-        verify(activityService, never()).createWithResult(any(), any(), any(), any(), any());
+        verify(activityService, never()).createWithResult(any(), any(), any());
     }
 
     @Test
@@ -112,7 +111,7 @@ class InAppWorkoutHistoryTest {
     void ignoresAnUnfinishedSession() {
         history.record(athlete, new WorkoutSession(UUID.randomUUID(), athlete, planId, "Push Day"));
 
-        verify(activityService, never()).createWithResult(any(), any(), any(), any(), any());
+        verify(activityService, never()).createWithResult(any(), any(), any());
     }
 
     @Test
@@ -123,7 +122,7 @@ class InAppWorkoutHistoryTest {
         history.record(athlete, finishedSession());
 
         ArgumentCaptor<NewActivity> saved = ArgumentCaptor.forClass(NewActivity.class);
-        verify(activityService).createWithResult(any(), saved.capture(), any(), any(), any());
+        verify(activityService).createWithResult(any(), saved.capture(), any());
         assertThat(saved.getValue().calories()).isNull();
     }
 

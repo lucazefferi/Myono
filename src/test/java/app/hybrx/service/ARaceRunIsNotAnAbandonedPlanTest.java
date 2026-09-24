@@ -47,7 +47,7 @@ class ARaceRunIsNotAnAbandonedPlanTest {
         when(cycles.save(any())).thenAnswer(call -> call.getArgument(0));
 
         new MacroCycleService(cycles, clock, true).open(ATHLETE, RaceGoal.MARATHON,
-                TODAY.plusWeeks(12), null, (short) 4, null, null, null, false);
+                TODAY.plusWeeks(12), (short) 4, null, null, null, false);
         return previous;
     }
 

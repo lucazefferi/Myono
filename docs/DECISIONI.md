@@ -51,6 +51,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
 - 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
 - 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
+- 2026-09-24 (37) — Lotto 32: le colonne che nessuno legge si tolgono in due tempi, e la telemetria resta
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -19146,3 +19147,30 @@ diceva già che si usano come ogni altra attività.
 - **S-093, la migrazione a Spring Boot 4 e Spring AI 2: in lista** (*«migrazione spring in lista»*),
   `docs/lavoro/DA-FARE.md` §17, da riguardare entro la fine del 2026 o al primo avviso senza
   correzione sulla linea 3.5.
+
+## 2026-09-24 (37) — Lotto 32: le colonne che nessuno legge si tolgono in due tempi, e la telemetria resta
+
+**Cosa era sbagliato** (scan S-164). Dieci colonne si scrivevano e nessuno le leggeva: il percorso del
+`.FIT`, sempre vuoto da quando il file si butta, copiato da una colonna all'altra; l'app e l'ora di
+modifica di un allenamento del telefono, cioè quale app e quale orologio usa l'atleta, tenuti per
+sempre contro la minimizzazione; l'id della gara di un blocco, che nessuno rileggeva; la fine di un
+lavoro d'importazione; le due finestre di lettura di passi e sonno, che servono a controllare cosa
+arriva e basta. Luca: *«164 cancella colonne»*.
+
+**Perché in due tempi.** Durante un deploy il container di prima serve ancora. Tolte le colonne sotto
+di lui, il suo Hibernate le cerca a ogni lettura e a ogni scrittura: provato sul banco, con le colonne
+tolte il codice di prima non avvia nemmeno il contesto, e tutte le 107 IT vanno rosse. Quindi:
+- **primo passo (questo lotto)**: il codice non le scrive e non le legge più, e V113 toglie il NOT NULL
+  alle due finestre, le sole obbligatorie. I plugin del telefono non leggono più l'app d'origine e
+  l'ora di modifica, e la pagina non le passa se un plugin di prima le manda. L'id della gara che
+  arriva dal modulo del programma decide solo se la gara è già segnata, e vale solo se è dell'atleta,
+  come prima (B-1);
+- **secondo passo (V114)**: i `DROP`, al deploy dopo, quando il container che serve è già quello che
+  non le usa. Sul banco, con le colonne tolte davvero, il codice nuovo passa tutte le IT.
+
+*Non fatto, e perché*: le quattro colonne della telemetria (velocità, potenza, cadenza, distanza per
+campione). Stanno su una hypertable compressa di TimescaleDB, di un'immagine vecchia (S-010), dove un
+`DROP COLUMN` qui non si può provare - il banco non ha TimescaleDB e la CI non parte -, e una
+migrazione che fallisce ferma ogni deploy dopo di lei. E la voce le teneva se un grafico di potenza o
+cadenza è in programma. Si rifanno con l'immagine nuova e la CI accesa. Restano anche le colonne che
+vanno con altre voci (S-021, S-100, i piani alimentari).

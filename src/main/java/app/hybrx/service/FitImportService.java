@@ -180,10 +180,7 @@ public class FitImportService {
                 // (user_id, source, external_id) also catches a re-import that slipped past the
                 // job-level check.
                 job.getFileSha256(),
-                Activity.SOURCE_FIT_UPLOAD,
-                // No path: the file is thrown away when the job ends, and a row pointing at it
-                // would point at nothing.
-                null);
+                Activity.SOURCE_FIT_UPLOAD);
     }
 
     /**

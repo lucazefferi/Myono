@@ -74,7 +74,7 @@ public class ActivityService {
      */
     @Transactional
     public UUID create(UUID userId, NewActivity source) {
-        return createWithResult(userId, source, null, null, null).activityId();
+        return createWithResult(userId, source, null).activityId();
     }
 
     /**
@@ -84,20 +84,18 @@ public class ActivityService {
      * events when a lost HTTP response causes the same provider id to be submitted again.
      */
     @Transactional
-    public WriteResult createWithResult(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
-        return createWithResult(userId, source, title, originalAppId, providerModifiedAt, true);
+    public WriteResult createWithResult(UUID userId, NewActivity source, String title) {
+        return createWithResult(userId, source, title, true);
     }
 
     /** Used only after a provider lock and one batch idempotency lookup. */
     @Transactional
-    public WriteResult createKnownNewWithResult(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
-        return createWithResult(userId, source, title, originalAppId, providerModifiedAt, false);
+    public WriteResult createKnownNewWithResult(UUID userId, NewActivity source, String title) {
+        return createWithResult(userId, source, title, false);
     }
 
     private WriteResult createWithResult(UUID userId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt, boolean checkExisting) {
+            boolean checkExisting) {
         Objects.requireNonNull(userId, "userId");
         Objects.requireNonNull(source, "source");
         // The source table is now the durable idempotency key. It also covers a provider folded
@@ -114,8 +112,8 @@ public class ActivityService {
         UUID merged = merge.mergeInto(userId, source);
         if (merged != null) {
             // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
-            // idempotent refresh attaches metadata that generic FIT/Strava inputs do not carry.
-            sources.record(userId, merged, source, title, originalAppId, providerModifiedAt);
+            // idempotent refresh attaches the title, which generic FIT/Strava inputs do not carry.
+            sources.record(userId, merged, source, title);
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
             return new WriteResult(merged, WriteDisposition.MERGED);
@@ -138,7 +136,6 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(source.elevationGainMeters(), 1));
         activity.setCalories(source.calories());
         activity.setTrainingLoad(scale(source.trainingLoad(), 1));
-        activity.setFitFilePath(source.storedFilePath());
         activity.setTitle(cleanTitle(title));
 
         // saveAndFlush, not save: the importer writes this activity's telemetry immediately
@@ -146,7 +143,7 @@ public class ActivityService {
         // INSERT until the transaction commits, so the telemetry rows would hit a foreign key
         // pointing at an activity the database cannot see yet.
         activities.saveAndFlush(activity);
-        sources.record(userId, activity.getId(), source, title, originalAppId, providerModifiedAt);
+        sources.record(userId, activity.getId(), source, title);
         log.debug("Stored activity {} for user {}", activity.getId(), userId);
         return new WriteResult(activity.getId(), WriteDisposition.CREATED);
     }
@@ -367,7 +364,6 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(first(remaining, NewActivity::elevationGainMeters), 1));
         activity.setCalories(first(remaining, NewActivity::calories));
         activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
-        activity.setFitFilePath(first(remaining, NewActivity::storedFilePath));
         // The grade described the old metric set. Keeping it after those inputs changed would make
         // the coach display a historical judgement as if it had evaluated the rebuilt workout.
         activity.setEffectiveness(null);

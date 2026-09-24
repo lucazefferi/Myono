@@ -56,18 +56,14 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
                     athlete, scope, Timestamp.from(first));
         }
         LocalDate day = LocalDate.parse("2026-09-21");
-        Timestamp from = Timestamp.from(Instant.parse("2026-09-20T16:00:00Z"));
-        Timestamp to = Timestamp.from(Instant.parse("2026-09-21T10:00:00Z"));
         jdbc.update("""
-                INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, period_start, period_end,
-                                                 minutes_asleep, observed_at)
-                VALUES (?, 'HEALTH_CONNECT', ?, 'Europe/Rome', ?, ?, 420, ?)""",
-                athlete, day, from, to, Timestamp.from(first));
+                INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, minutes_asleep, observed_at)
+                VALUES (?, 'HEALTH_CONNECT', ?, 'Europe/Rome', 420, ?)""",
+                athlete, day, Timestamp.from(first));
         jdbc.update("""
-                INSERT INTO health_daily_steps (user_id, provider, day, time_zone, period_start, period_end,
-                                                steps, observed_at)
-                VALUES (?, 'HEALTH_CONNECT', ?, 'Europe/Rome', ?, ?, 9000, ?)""",
-                athlete, day, from, to, Timestamp.from(first));
+                INSERT INTO health_daily_steps (user_id, provider, day, time_zone, steps, observed_at)
+                VALUES (?, 'HEALTH_CONNECT', ?, 'Europe/Rome', 9000, ?)""",
+                athlete, day, Timestamp.from(first));
 
         assertThat(consents.state(athlete).complete())
                 .as("la scheda chiede di nuovo il consenso")
@@ -104,11 +100,9 @@ class TheConsentToTheOldTextIsAskedAgainIT extends DatabaseIntegrationTestBase {
             consents.grant(other, scope, now);
         }
         jdbc.update("""
-                INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, period_start, period_end,
-                                                 minutes_asleep, observed_at)
-                VALUES (?, 'HEALTHKIT', DATE '2026-09-24', 'Europe/Rome', ?, ?, 400, ?)""",
-                athlete, Timestamp.from(Instant.parse("2026-09-23T16:00:00Z")),
-                Timestamp.from(Instant.parse("2026-09-24T10:00:00Z")), Timestamp.from(now));
+                INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, minutes_asleep, observed_at)
+                VALUES (?, 'HEALTHKIT', DATE '2026-09-24', 'Europe/Rome', 400, ?)""",
+                athlete, Timestamp.from(now));
 
         assertThat(consents.state(athlete).complete()).isTrue();
         assertThat(nights.forTheCoach(athlete)).hasSize(1);

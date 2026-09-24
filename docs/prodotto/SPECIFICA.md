@@ -1535,7 +1535,8 @@ inline nei template.
   > **[v1.6] (2026-09-23)** Solo per il tempo dell'importazione: il file si cancella appena il
   > lavoro arriva a uno stato finale (completato o fallito), mai prima di un nuovo tentativo. Deciso
   > così perché nessuno lo rilegge dopo l'importazione e porta la traccia GPS. Resta nel database
-  > l'attività con la sua telemetria (13 mesi); `activities.fit_file_path` resta vuoto.
+  > l'attività con la sua telemetria (13 mesi). `activities.fit_file_path` restava vuoto, e dal
+  > 24/09 non lo scrive più nessuno: la colonna si toglie in due tempi (V113, poi V114; scan S-164).
 - **Path traversal**: nessun path costruito da input utente; il download ricostruisce i
   path dai record DB del tenant.
 - **Parsing difensivo**: i record vengono letti **in streaming** e contati mentre arrivano; oltre

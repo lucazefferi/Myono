@@ -121,7 +121,7 @@ class DuplicateWorkoutMergeTest {
         UUID survivor = merge.mergeInto(ATHLETE,
                 new NewActivity(EIGHT_AM.plusSeconds(300), SportType.RUNNING.id(), 1800, 1800,
                         5000.0, 150, 170, 300.0, null, null, null, 40.0, 400, 60.0,
-                        "strava-991", "strava", null));
+                        "strava-991", "strava"));
 
         assertThat(survivor).isNull();
         verify(activities, never()).save(any());
@@ -158,7 +158,7 @@ class DuplicateWorkoutMergeTest {
     void noStartTimeNoMerge() {
         assertThat(merge.mergeInto(ATHLETE,
                 new NewActivity(null, SportType.STRENGTH.id(), 3600, null, null, null, null, null,
-                        null, null, null, null, null, null, "strava-991", "strava", null)))
+                        null, null, null, null, null, null, "strava-991", "strava")))
                 .isNull();
         verify(activities, never())
                 .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any());
@@ -252,7 +252,7 @@ class DuplicateWorkoutMergeTest {
         onFile(fromTheWatch);
         NewActivity finishedHere = new NewActivity(EIGHT_AM.plusSeconds(4 * 60), SportType.STRENGTH.id(),
                 3500, null, null, null, null, null, null, null, null, null, 320, null,
-                "the-session-id", Activity.SOURCE_IN_APP, null);
+                "the-session-id", Activity.SOURCE_IN_APP);
 
         UUID survivor = merge.mergeInto(ATHLETE, finishedHere);
 
@@ -275,7 +275,7 @@ class DuplicateWorkoutMergeTest {
     /** A gym session as a provider reports it: a heart rate and measured calories, no session id. */
     private static NewActivity fromStrava(Instant start) {
         return new NewActivity(start, SportType.STRENGTH.id(), 3600, 3400, null, 132, 158, null,
-                210, 480, 88, null, 455, null, "strava-991", "strava", null);
+                210, 480, 88, null, 455, null, "strava-991", "strava");
     }
 
     /** A run as a provider recorded it: a real clock, and a distance. */
@@ -301,11 +301,11 @@ class DuplicateWorkoutMergeTest {
     private static NewActivity typedIn(Instant typedAt, int metres) {
         return new NewActivity(typedAt, SportType.RUNNING.id(), 2700, 2700, (double) metres,
                 null, null, null, null, null, null, null, 500, null,
-                UUID.randomUUID().toString(), Activity.SOURCE_MANUAL, null);
+                UUID.randomUUID().toString(), Activity.SOURCE_MANUAL);
     }
 
     private static NewActivity stravaRun(Instant start, int metres) {
         return new NewActivity(start, SportType.RUNNING.id(), 2700, 2650, (double) metres,
-                141, 167, null, null, null, null, null, 612, null, "strava-991", "strava", null);
+                141, 167, null, null, null, null, null, 612, null, "strava-991", "strava");
     }
 }

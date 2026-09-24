@@ -1,13 +1,11 @@
 package app.hybrx.repository;
 
-import app.hybrx.dto.HealthReadWindow;
 import app.hybrx.dto.HealthSleepUpload;
 import app.hybrx.dto.HealthSleepView;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -19,28 +17,29 @@ public class HealthSleepRepository {
 
     public HealthSleepRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    /**
+     * Le notti lette, una per giorno e per provider: la lettura più recente vince.
+     *
+     * <p>La finestra della notte non si scrive: serve a controllare che la notte sia una di quelle
+     * chieste, e nessuno la rileggeva (scan S-164).
+     */
     public void save(UUID userId, String provider, String zone, Instant observedAt,
-            List<HealthSleepUpload.Night> nights, Map<LocalDate, HealthReadWindow> windows) {
+            List<HealthSleepUpload.Night> nights) {
         jdbc.batchUpdate("""
                 INSERT INTO health_sleep_nights
-                    (user_id, provider, day, time_zone, period_start, period_end,
-                     minutes_asleep, observed_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    (user_id, provider, day, time_zone, minutes_asleep, observed_at)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT (user_id, provider, day) DO UPDATE SET
-                    time_zone = EXCLUDED.time_zone, period_start = EXCLUDED.period_start,
-                    period_end = EXCLUDED.period_end, minutes_asleep = EXCLUDED.minutes_asleep,
+                    time_zone = EXCLUDED.time_zone, minutes_asleep = EXCLUDED.minutes_asleep,
                     observed_at = EXCLUDED.observed_at
                 WHERE health_sleep_nights.observed_at < EXCLUDED.observed_at
                 """, nights, 7, (statement, night) -> {
-                    var window = windows.get(night.date());
                     statement.setObject(1, userId);
                     statement.setString(2, provider);
                     statement.setObject(3, night.date());
                     statement.setString(4, zone);
-                    statement.setTimestamp(5, Timestamp.from(window.start()));
-                    statement.setTimestamp(6, Timestamp.from(window.end()));
-                    statement.setInt(7, night.minutes());
-                    statement.setTimestamp(8, Timestamp.from(observedAt));
+                    statement.setInt(5, night.minutes());
+                    statement.setTimestamp(6, Timestamp.from(observedAt));
                 });
     }
 

@@ -31,10 +31,10 @@ import org.springframework.stereotype.Repository;
 public class ActivitySourceRepository {
 
     private static final String SELECT_COLUMNS = """
-            activity_id, provider, external_id, original_app_id, provider_modified_at,
+            activity_id, provider, external_id,
             start_time, sport_type, title, duration_s, moving_time_s, distance_m,
             avg_hr, max_hr, avg_pace_s_km, avg_power_w, max_power_w, avg_cadence,
-            elevation_gain_m, calories, training_load, stored_file_path, data_quality, observed_at
+            elevation_gain_m, calories, training_load, data_quality, observed_at
             """;
 
     /**
@@ -167,24 +167,20 @@ public class ActivitySourceRepository {
      * and one provider id must never be reassigned by whichever transaction commits last.
      */
     public void record(UUID userId, UUID activityId, NewActivity source) {
-        record(userId, activityId, source, null, null, null);
+        record(userId, activityId, source, null);
     }
 
-    public void record(UUID userId, UUID activityId, NewActivity source, String title,
-            String originalAppId, Instant providerModifiedAt) {
+    public void record(UUID userId, UUID activityId, NewActivity source, String title) {
         String provider = provider(source.source());
         int changed = jdbc.update("""
                 INSERT INTO activity_sources (
-                    id, user_id, activity_id, provider, external_id, original_app_id,
-                    provider_modified_at, start_time, sport_type, title, duration_s,
-                    moving_time_s, distance_m, avg_hr, max_hr, avg_pace_s_km,
+                    id, user_id, activity_id, provider, external_id, start_time, sport_type,
+                    title, duration_s, moving_time_s, distance_m, avg_hr, max_hr, avg_pace_s_km,
                     avg_power_w, max_power_w, avg_cadence, elevation_gain_m, calories,
-                    training_load, stored_file_path, data_quality, observed_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+                    training_load, data_quality, observed_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
                 ON CONFLICT (user_id, provider, external_id) WHERE external_id IS NOT NULL
                 DO UPDATE SET
-                    original_app_id = EXCLUDED.original_app_id,
-                    provider_modified_at = EXCLUDED.provider_modified_at,
                     start_time = EXCLUDED.start_time,
                     sport_type = EXCLUDED.sport_type,
                     title = COALESCE(EXCLUDED.title, activity_sources.title),
@@ -200,19 +196,18 @@ public class ActivitySourceRepository {
                     elevation_gain_m = EXCLUDED.elevation_gain_m,
                     calories = EXCLUDED.calories,
                     training_load = EXCLUDED.training_load,
-                    stored_file_path = EXCLUDED.stored_file_path,
                     data_quality = EXCLUDED.data_quality,
                     observed_at = now()
                 WHERE activity_sources.activity_id = EXCLUDED.activity_id
                 """,
                 UUID.randomUUID(), userId, activityId, provider, blankToNull(source.externalId()),
-                bounded(originalAppId, 200), timestamp(providerModifiedAt), timestamp(source.startTime()),
+                timestamp(source.startTime()),
                 source.sportType(),
                 bounded(title, 120), source.durationSeconds(), source.movingTimeSeconds(),
                 source.distanceMeters(), source.avgHeartRate(), source.maxHeartRate(),
                 source.avgPaceSecondsPerKm(), source.avgPowerWatts(), source.maxPowerWatts(),
                 source.avgCadence(), source.elevationGainMeters(), source.calories(),
-                source.trainingLoad(), source.storedFilePath(), quality(provider));
+                source.trainingLoad(), quality(provider));
         if (changed != 1) {
             throw new DataIntegrityViolationException(
                     "Provider record is already attached to another activity");
@@ -231,10 +226,9 @@ public class ActivitySourceRepository {
                 number(activity.getAvgPaceSecondsPerKm()), integer(activity.getAvgPowerWatts()),
                 integer(activity.getMaxPowerWatts()), integer(activity.getAvgCadence()),
                 number(activity.getElevationGainMeters()), activity.getCalories(),
-                number(activity.getTrainingLoad()), activity.getExternalId(), activity.getSource(),
-                activity.getFitFilePath());
+                number(activity.getTrainingLoad()), activity.getExternalId(), activity.getSource());
         try {
-            record(activity.getUserId(), activity.getId(), source, activity.getTitle(), null, null);
+            record(activity.getUserId(), activity.getId(), source, activity.getTitle());
         } catch (DataIntegrityViolationException concurrentInsert) {
             // V89 makes the invariant atomic. Another transaction may have inserted the primary
             // after our read; accept that winner, but never hide an unrelated integrity failure.
@@ -325,8 +319,7 @@ public class ActivitySourceRepository {
                 nullableInt(rs, "avg_power_w"), nullableInt(rs, "max_power_w"),
                 nullableInt(rs, "avg_cadence"), nullableDouble(rs, "elevation_gain_m"),
                 nullableInt(rs, "calories"), nullableDouble(rs, "training_load"),
-                rs.getString("external_id"), rs.getString("provider"),
-                rs.getString("stored_file_path"));
+                rs.getString("external_id"), rs.getString("provider"));
         return new StoredSource(
                 activity, rs.getString("title"));
     }
