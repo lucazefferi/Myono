@@ -17,7 +17,8 @@ import java.time.LocalDate;
  * @param value il numero <b>già scritto</b> — «21:40», «140 kg». La conversione sta in
  *     {@code RecordMeasure.format}, mai nel template
  * @param when il giorno
- * @param source una delle {@link PersonalRecord#ORIGINS}: da dove viene il numero mostrato. È il
+ * @param source una delle provenienze di {@link PersonalRecord} ({@code DETECTED}, {@code RACE},
+ *     {@code MANUAL}, {@code HAND}): da dove viene il numero mostrato. È il
  *     suffisso di una chiave di messaggio
  * @param mine il record scritto a mano che questa riga rappresenta, quando c'è — anche quando il
  *     numero mostrato è un altro. <b>È quello che la matita corregge e la X toglie:</b> un record

@@ -22,7 +22,6 @@ import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.AppSection;
-import app.hybrx.model.MemorySource;
 import app.hybrx.model.SportType;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;

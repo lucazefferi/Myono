@@ -274,11 +274,27 @@ class WhyDidYouSkipItTest {
                 LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
                 PlannedStatus.PLANNED, null, null),
                 java.util.Map.of("skipMoveFrom", LocalDate.of(2026, 9, 13),
+                        "skipMoveTo", LocalDate.of(2027, 9, 12),
                         "skipError", "skipbox.error.moveTo"));
 
         assertThat(html).contains("value=\"2026-09-13\"").contains("min=\"2026-09-13\"")
-                .doesNotContain("value=\"2026-09-12\"");
+                .contains("max=\"2027-09-12\"").doesNotContain("value=\"2026-09-12\"");
         assertThat(html).contains("da oggi in avanti").doesNotContain("??");
+        // Il perché si vede: la voce torna aperta, e il messaggio ha la classe che ha uno stile
+        // (giro 6: dentro una voce chiusa, con una classe che nessuna regola disegna).
+        assertThat(movedOption(html)).as("la voce dello spostamento è aperta").containsPattern("\\sopen\\b");
+        assertThat(html).containsPattern("<p class=\"field-error\">[^<]*da oggi in avanti");
+        assertThat(movedOption(render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                PlannedStatus.PLANNED, null, null))))
+                .as("senza errore resta chiusa").doesNotContainPattern("\\sopen\\b");
+    }
+
+    /** L'apertura della voce che contiene il campo del giorno: il suo tag {@code <details>}. */
+    private static String movedOption(String html) {
+        int field = html.indexOf("id=\"skip-move\"");
+        int details = html.lastIndexOf("<details", field);
+        return html.substring(details, html.indexOf('>', details) + 1);
     }
 
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */

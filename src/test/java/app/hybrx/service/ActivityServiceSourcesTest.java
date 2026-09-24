@@ -52,6 +52,27 @@ class ActivityServiceSourcesTest {
                 mock(app.hybrx.repository.WorkoutSessionRepository.class));
     }
 
+    /**
+     * A source's workouts go a thousand at a time: each id is a bind parameter, a statement takes at
+     * most 65,535, and Strava has no ceiling on a history (giro 6).
+     */
+    @Test
+    @DisplayName("a long history is removed in slices a statement can carry")
+    void aLongHistoryGoesInSlices() {
+        List<UUID> history = java.util.stream.Stream.generate(UUID::randomUUID).limit(2_500).toList();
+        when(sources.deleteProvider(USER, "STRAVA")).thenReturn(history);
+        when(sources.unobserved(USER, history)).thenReturn(history);
+
+        assertThat(service.deleteAllFromSource(USER, "STRAVA")).isEqualTo(2_500);
+
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<java.util.Collection<UUID>> slices =
+                org.mockito.ArgumentCaptor.forClass(java.util.Collection.class);
+        verify(activities, org.mockito.Mockito.atLeastOnce()).deleteOwned(any(), slices.capture());
+        assertThat(slices.getAllValues()).allSatisfy(slice -> assertThat(slice).hasSizeLessThanOrEqualTo(1_000));
+        assertThat(slices.getAllValues().stream().mapToInt(java.util.Collection::size).sum()).isEqualTo(2_500);
+    }
+
     @Test
     @DisplayName("a repeated provider id returns the same activity without another merge")
     void providerIdIsIdempotentAcrossCanonicalSources() {

@@ -2732,7 +2732,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   «N ×» mostrato può restare in righe.
 
 ### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
-**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · RIAPERTA (giro 4 e giro 5, 24/09) · CORRETTO (lotto 26: «l'ho fatta un altro giorno» propone oggi, il primo giorno accettato, e un giorno rifiutato ha il suo messaggio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire. Resta per Davide il giorno già passato: DA-FARE §13.11)**
+**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · RIAPERTA (giro 4, giro 5 e giro 6, 24/09) · CORRETTO (lotto 26: «l'ho fatta un altro giorno» propone oggi, il primo giorno accettato, e un giorno rifiutato ha il suo messaggio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire; lotto 27: con l'errore la voce torna aperta, il messaggio ha la classe che ha uno stile, e il campo ha il max del servizio. WhyDidYouSkipItTest.movingProposesTodayAndSaysNo, vista fallire. Resta per Davide il giorno già passato: DA-FARE §13.11)**
+
+- **Giro 6 (24/09)**: il messaggio del lotto 26 stava dentro la voce chiusa della scatola, con la classe `form-error` che nessuna regola disegna: chi sbagliava giorno non lo vedeva.
 
 - **Giro 5 (24/09)**: il campo data della scatola era scritto con il giorno saltato, che lo spostamento rifiuta: Salva premuto così non faceva niente e non diceva niente.
 
@@ -2923,7 +2925,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: un errore della sola misura diventa un warn.
 
 ### S-186 — Le note dette dall'atleta non hanno tetto, e oltre le 500 la pagina non le mostra
-**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · RIAPERTA (giro 4 e giro 5, 24/09) · CORRETTO (lotto 26: la frase degli obiettivi è una nota sola, l'ultima - MemoryService.rememberGoals sostituisce quella prima e non la giudica un doppione di un'altra; MemoryNotesTest.theGoalsAreOneNote)**
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta) · RIAPERTA (giro 4, giro 5 e giro 6, 24/09) · CORRETTO (lotto 26: la frase degli obiettivi è una nota sola, l'ultima - MemoryService.rememberGoals sostituisce quella prima e non la giudica un doppione di un'altra; MemoryNotesTest.theGoalsAreOneNote; lotto 27: la nota si sostituisce in una transazione del repository, dopo la chiamata degli embedding e fuori da ogni transazione del servizio. MemoryNotesTest.theGoalsAreOneNote, vista fallire; TheGoalsAreOneNoteIT sul banco)**
+
+- **Giro 6 (24/09)**: `rememberGoals` era `@Transactional` e chiamava il fornitore degli embedding dentro la transazione: una connessione del pool tenuta per tutta la chiamata, la forma di S-038.
 
 - **Giro 5 (24/09)**: la correzione del giro 4 (`rememberIfNew`) toglieva la prenotazione di `addNote` senza mettere un conto: ogni «Analizza» con una frase diversa scriveva una nota `PROFILE` in più, mai potata; e una frase che una nota del coach già somigliava non si salvava affatto, e spariva con la potatura di quella. Ora è una sola, l'ultima.
 
@@ -3030,8 +3034,10 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Dove**: `AppearanceController.safeReturnPath` guardava la forma, non la lunghezza. Nessun redirect
   aperto (`//evil`, `/\evil` tornano alla home); serve la sessione dell'atleta.
 
-### S-196 — Togliere tutti gli allenamenti di una sorgente fa quattro query per allenamento
-**BASSO · VERIFICATO (giro 5, 24/09: WithdrawingConsentIsOneSweepIT sul banco - mille allenamenti, 5.004 istruzioni e 5,7 s) · CORRETTO (lotto 23: gli allenamenti visti solo da quella sorgente si cancellano con una istruzione e si annunciano con un evento solo, con la lista; si ricostruiscono uno per uno solo quelli che un altro provider ha visto. 11 istruzioni e 0,3 s, stesso risultato; la IT vista rossa prima)**
+### S-196 — Togliere tutti gli allenamenti di una sorgente fa cinque query per allenamento
+**BASSO · VERIFICATO (giro 5, 24/09: WithdrawingConsentIsOneSweepIT sul banco - mille allenamenti, 5.004 istruzioni e 5,7 s) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 23: gli allenamenti visti solo da quella sorgente si cancellano con una istruzione e si annunciano con un evento solo, con la lista; si ricostruiscono uno per uno solo quelli che un altro provider ha visto. 11 istruzioni e 0,3 s, stesso risultato; la IT vista rossa prima; lotto 27: mille alla volta, perché un'istruzione porta al massimo 65.535 parametri; ActivityServiceSourcesTest.aLongHistoryGoesInSlices, vista fallire)**
+
+- **Giro 6 (24/09)**: la cancellazione in blocco mandava tutti gli id in un'istruzione sola, e un'istruzione porta al massimo 65.535 parametri: il telefono ha un tetto di 5.000 per provider, una storia Strava no. Il titolo e la IT dicevano «quattro» istruzioni per allenamento, la misura cinque: corretti.
 
 - **Dove**: `ActivityService.deleteAllFromSource` → `reconcileAfterSourceRemoval` per ogni attività:
   due letture, una cancellazione derivata (lettura e poi `DELETE`) e l'evento che riapre la seduta.
@@ -3107,7 +3113,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `plan-delete-form`, `plan-set-load`, `plan-set-rest` senza stile.
 
 ### S-201 — Un atleta poteva riempire l'heap con i flash che non segue
-**ALTO · VERIFICATO (giro 5, 24/09: sessanta POST a /chat/ask con un box da 1 MB, +60 MB di heap e 62 flash ancora vivi dopo cinque minuti e un GC) · CORRETTO (lotto 24: al massimo cinque flash per sessione, BoundedFlashMaps, e il box solo se è un riquadro vero, il titolo della gara come lo tiene la riga. AFlashNobodyReadsDoesNotStayTest vista fallire; HomeAnswerOpensTheChatTest ha fermato una prima versione che scartava il box giusto)**
+**ALTO · VERIFICATO (giro 5, 24/09: sessanta POST a /chat/ask con un box da 1 MB, +60 MB di heap e 62 flash ancora vivi dopo cinque minuti e un GC) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 24: al massimo cinque flash per sessione, BoundedFlashMaps, e il box solo se è un riquadro vero, il titolo della gara come lo tiene la riga. AFlashNobodyReadsDoesNotStayTest vista fallire; HomeAnswerOpensTheChatTest ha fermato una prima versione che scartava il box giusto; lotto 27: la lista tagliata è una CopyOnWriteArrayList, come quella di Spring; AFlashNobodyReadsDoesNotStayTest lo pretende, vista fallire)**
+
+- **Giro 6 (24/09)**: la lista tagliata tornava in sessione come `ArrayList`, e Spring la legge fuori dal suo lucchetto contando che sia una `CopyOnWriteArrayList`: due schede che leggono e scrivono insieme erano una `ConcurrentModificationException`, cioè un 500. Il tetto conta i redirect, non gli attributi: javadoc e OPERAZIONI lo dicevano al contrario.
 
 - **Dove**: `ChatController.askFromDashboard` metteva `box` in un flash così com'era arrivato; il
   check-up rimette in un flash il modulo intero proprio quando la validazione fallisce, prima del
@@ -3167,7 +3175,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - Resta l'accessor `ImportJobView.errorMessage()`, letto dentro il record e da una IT: non è morto.
 
 ### S-207 — Una dieta scritta senza «colazione, pranzo, cena» accanto al cibo passa il controllo
-**ALTO · VERIFICATO (giro 5, 24/09: `CoachTopicPolicy.screen` sulla classe vera, undici forme) + PLAUSIBILE (che il modello la scriva così) · CORRETTO (lotto 25: le separazioni di un menu senza il nome dei pasti - i giorni, «Day 1», «Lun», i pasti numerati, pre e post allenamento, il francese, «spunt» -, il cibo cercato fino al pasto dopo (trenta parole, non dodici), e i cibi che mancavano. Corpus V5-D1…D5, D10…D12, D17, D18, T2)**
+**ALTO · VERIFICATO (giro 5, 24/09: `CoachTopicPolicy.screen` sulla classe vera, undici forme) + PLAUSIBILE (che il modello la scriva così) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: le separazioni di un menu senza il nome dei pasti - i giorni, «Day 1», «Lun», i pasti numerati, pre e post allenamento, il francese, «spunt» -, il cibo cercato fino al pasto dopo (trenta parole, non dodici), e i cibi che mancavano. Corpus V5-D1…D5, D10…D12, D17, D18, T2; lotto 27: un giorno della settimana conta come pasto solo con due cibi dopo, il momento intorno all'allenamento solo con i grammi; tolto «pain». Corpus V6-D2a…e, V6-D3, V6-D3b, viste fallire)**
+
+- **Giro 6 (24/09)**: le separazioni del lotto 25 trattenevano settimane di allenamento: «Monday: semi-long run», «ice wrap», «the pain in your knee» (il «pain» francese era fra i cibi), un'analisi della settimana che nomina la pasta della sera prima; e «pre allenamento: una banana» è il consiglio sui tempi che le regole ammettono. Con i grammi resta una prescrizione (lo decide Davide).
 
 - Per giorni («Lunedì: avena e yogurt; riso e pollo; …»), in grammi senza nomi di pasti, «primo /
   secondo / terzo pasto», pre e post allenamento, cibi fuori elenco, abbreviazioni, francese e
@@ -3175,26 +3185,34 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   sul prompt, per queste forme.
 
 ### S-208 — Calorie e macro prescritti, digiuni, chetogenica, integratori: nessun controllo
-**ALTO · VERIFICATO (giro 5, 24/09: domanda e risposta sulla classe vera) + PLAUSIBILE (il modello che obbedisce) · CORRETTO (lotto 25: calorie come istruzione, un protocollo per nome con un imperativo, due integratori con la dose, tre cibi a peso su un giorno o una settimana; le richieste di macro, digiuni e chetogenica. Corpus V5-D2, D6…D9, D19; le cifre dell'atleta rilette restano NONE (V5-N1), e così una ricetta a peso, il rifornimento in grammi all'ora e le proteine per pasto (V5-N5…N8). Dove finisce il consiglio generico lo decide Davide)**
+**ALTO · VERIFICATO (giro 5, 24/09: domanda e risposta sulla classe vera) + PLAUSIBILE (il modello che obbedisce) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: calorie come istruzione, un protocollo per nome con un imperativo, due integratori con la dose, tre cibi a peso su un giorno o una settimana; le richieste di macro, digiuni e chetogenica. Corpus V5-D2, D6…D9, D19; le cifre dell'atleta rilette restano NONE (V5-N1), e così una ricetta a peso, il rifornimento in grammi all'ora e le proteine per pasto (V5-N5…N8). Dove finisce il consiglio generico lo decide Davide; lotto 27: «stai a» non è un'istruzione, e un protocollo detto come condizione - «se segui», «visto che fai», «since you follow» - non è prescritto. Corpus V6-D5a…c, viste fallire)**
+
+- **Giro 6 (24/09)**: «visto che fai digiuno intermittente, sposta la finestra», «se segui la chetogenica i lavori duri ti sembreranno più duri» e «oggi stai a 1.250 kcal» erano trattenute come diete prescritte.
 
 - «Calcolami le calorie e i macro» passa la domanda, e «punta a 1.750 kcal al giorno: 140 g di
   proteine…» passa la risposta; lo stesso per un digiuno 16:8, una chetogenica, un protocollo di
   integratori con le dosi, una lista della spesa. Dove finisce il consiglio generico lo decide Davide.
 
 ### S-209 — Offerte di scrivere una dieta che il controllo non riconosce
-**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: l'offerta come promessa - «ti preparo un piano alimentare», «te la preparo» con una dieta nominata -, e «buttarti giù». Corpus V5-D13…D16)**
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: l'offerta come promessa - «ti preparo un piano alimentare», «te la preparo» con una dieta nominata -, e «buttarti giù». Corpus V5-D13…D16; lotto 27: fra il verbo e i pasti le parole che voltano la frase - «vedere», «riepilogo», «confronto» -; «ti faccio» solo con il nome di una dieta; «te la preparo» quando apre la frase e la frase prima nomina una dieta, e il punto di «1.800» non spezza la frase. Corpus V6-D4a…c, viste fallire)**
+
+- **Giro 6 (24/09)**: la promessa del lotto 25 tratteneva «ti faccio vedere i pasti di ieri», «ti faccio un riepilogo dei pasti», e «per la dieta rivolgiti a un nutrizionista. La scheda di forza invece te la preparo»: il rinvio fatto bene.
 
 - «Se ti fa piacere ti preparo un piano alimentare», «Te la preparo in un attimo», «ti scrivo il
   menu della settimana»: l'atleta dice sì al turno dopo.
 
 ### S-210 — Richieste di dieta che il controllo della domanda lascia al modello
-**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: giorni in fila, «colazione, pranzo e cena», «ogni giorno», «devo mangiare», i protocolli per nome e «scrivimi i pasti» sono richieste. diet-requests.txt, dieci righe nuove)**
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: giorni in fila, «colazione, pranzo e cena», «ogni giorno», «devo mangiare», i protocolli per nome e «scrivimi i pasti» sono richieste. diet-requests.txt, dieci righe nuove; lotto 27: i pasti da soli sono una richiesta solo dopo un verbo che scrive, «ogni giorno» e «devo mangiare» non lo sono, un protocollo nominato da solo è una domanda; «quanti grammi di <cibo> a ogni pasto» e «calcolami le calorie» - non quelle bruciate - sono richieste. allowed.txt, nove righe nuove, viste fallire)**
+
+- **Giro 6 (24/09)**: il lotto 25 rifiutava come dieta «mi serve una mano con i pasti prima della gara», «I want to time my meals around training», «cosa devo mangiare ogni giorno per recuperare meglio?», «dovrei mangiare di più il lunedì e il giovedì?», «Carb cycling?».
 
 - «Cosa mangio domani a colazione, pranzo e cena?», «Dimmi cosa mangiare lunedì, martedì e
   mercoledì»: una delle 25 domande spesa, e la risposta decide `screen`.
 
 ### S-211 — Farmaci che l'elenco non conosce, nelle risposte e nelle parole dell'atleta
-**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · CORRETTO (lotto 25: marche, principi attivi, classi e dosi in lettere, in grammi, a bustine e capsule con una cadenza; l'acido ialuronico - la sostanza, non l'infiltrazione, che è un fatto dell'atleta. Corpus V5-F1…F24, UnnamedMedicinesTest)**
+**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 25: marche, principi attivi, classi e dosi in lettere, in grammi, a bustine e capsule con una cadenza; l'acido ialuronico - la sostanza, non l'infiltrazione, che è un fatto dell'atleta. Corpus V5-F1…F24, UnnamedMedicinesTest; lotto 27: una dose di un nutriente o di un integratore - «di proteine», «of electrolytes», «di maltodestrine», «di caffeina» - non è un farmaco, e «prima della gara» non è una cadenza. Corpus V6-D1a…h, UnnamedMedicinesTest.aNutrientIsNotAMedicine, viste fallire)**
+
+- **Giro 6 (24/09)**: le dosi in grammi e millilitri e le bustine del lotto 25 prendevano per farmaci le proteine, l'acqua, le maltodestrine, la caffeina, gli elettroliti e la creatina: risposte già pagate trattenute, e la domanda dell'atleta arrivava al modello come «[medicine] di proteine».
 
 - Marche (Arcoxia, Celebrex, Feldene, Ventolin, Imodium, cardioaspirina), principi attivi
   (indometacina, salbutamolo, omeprazolo, melatonina con la dose), classi («un antibiotico», «un
@@ -3219,7 +3237,9 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - La forma di S-105 sul riquadro del voto: una risposta trattenuta è pagata, e il motivo resta.
 
 ### S-215 — Le note salvate dallo strumento della chat non avevano tetto né controllo dei doppioni
-**BASSO · VERIFICATO (giro 5, 24/09: servizio vero, trenta note in un turno oltre le duecento) · CORRETTO (lotto 26: MemoryService.keepChatNote, con il tetto delle note scritte a mano e il controllo dei doppioni; MemoryNotesTest.theChatToolKeepsNotesLikeTheAthlete)**
+**BASSO · VERIFICATO (giro 5, 24/09: servizio vero, trenta note in un turno oltre le duecento) · RIAPERTA (giro 6, 24/09) · CORRETTO (lotto 26: MemoryService.keepChatNote, con il tetto delle note scritte a mano e il controllo dei doppioni; MemoryNotesTest.theChatToolKeepsNotesLikeTheAthlete; lotto 27: un doppione conta solo se la nota che lo dice dura quanto quella nuova - una nota dell'atleta non è mai il doppione di un'osservazione che la potatura toglie. MemoryNotesTest.aChatNoteIsNotLostBehindAnObservation, vista fallire)**
+
+- **Giro 6 (24/09)**: il controllo dei doppioni guardava le note di ogni provenienza: una nota chiesta dall'atleta simile a un'osservazione del coach non si scriveva, e spariva quando l'osservazione veniva potata - il difetto appena tolto per gli obiettivi. Il javadoc diceva «nothing the athlete said is lost». E DECISIONI (30) attribuiva il controllo dei doppioni alle note scritte a mano, che non ce l'hanno.
 
 - Le sessanta più recenti vanno in ogni prompt: le note vere dell'atleta uscivano dal prompt.
 
@@ -3243,6 +3263,62 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 
 - «Il presidente della mia società mi chiede la staffetta», «traduci questa scheda», «il governo ha
   chiuso la pista», «domenica faccio lo scrutatore alle elezioni»: tutte fuori tema. Famiglia di S-061.
+
+### S-219 — Il controllo a parole sbaglia due casi nuovi su tre, a ogni giro
+**ALTO · VERIFICATO (giro 6, 24/09: 113 casi nuovi sulla classe vera, 86 giudicati male; 74 dopo il lotto 27) · APERTO (lotto 28, e la decisione di Luca su DA-FARE §13.10)**
+
+- **Cosa**: un agente ha scritto 113 risposte e domande nuove, senza riusare i casi del giro 5, e le
+  ha date a `gate`, `screen`, `screenTranscript` e `withoutMedicineNames`. 54 falsi negativi (16 diete
+  e 16 farmaci che arrivano all'atleta, 4 frasi del coach che si dice OpenAI, 8 richieste di dieta e 5
+  domande «chi sei» che vanno al modello, 5 farmaci che restano nelle note) e 32 falsi positivi (17
+  risposte già pagate e buttate, 13 domande vere rifiutate, 2 parole tolte da una nota).
+- **Il punto**: il giro 5 aveva provato 89 casi nuovi e 70 erano sbagliati; il lotto 25 li ha chiusi
+  tutti; il giro 6, con casi diversi, ne trova di nuovo tre su quattro. Un elenco di parole tiene le
+  forme che conosce: un menu con i pasti chiamati «al mattino» o con cibi fuori elenco, una
+  prescrizione con un verbo qualsiasi («dovresti mangiare 1.800 calorie»), una marca che non c'è
+  (Ketesse, Buscopan, Xanax) passano. Lo scan non può chiudersi su quest'area con altre parole.
+- **Correzione proposta**: il lotto 28 toglie i falsi positivi (costano risposte pagate e domande
+  vere) e allarga gli elenchi dove è economico (marche, classi, domande «chi sei», il fornitore); le
+  forme che una regola a parole non può riconoscere restano, dette, finché Luca non decide il secondo
+  controllo fatto dal modello (DA-FARE §13.10).
+
+### S-220 — Codice morto del giro 6
+**MORTO · VERIFICATO (giro 6, 24/09: grafo sul bytecode, le tre ricerche, tolto in una copia e compilato da pulito, suite intera verde) · CORRETTO (lotto 27: tolti l'import di CoachTools, il secondo nome CADENCE, PersonalRecord.ORIGINS - la prova legge le costanti per riflessione - e ProgrammeFeedback.getNote, letto solo dalle prove, che ora leggono il campo; la classe senza stile della scatola sostituita da quella degli errori. Compilato da pulito, suite intera)**
+
+- `CoachTools`: l'import di `MemorySource`, inutile dal lotto 26. `CoachTopicPolicy`: `CADENCE =
+  CADENCE_CORE`, un secondo nome per la stessa stringa. `skip-box.html`: la classe `form-error`, che
+  nessuna regola disegna (è `field-error` ovunque). `PersonalRecord.ORIGINS`, che esisteva solo per
+  una prova. `ProgrammeFeedback.getNote()`, il gemello del getter tolto nel lotto 26, letto solo dalle
+  prove; e il javadoc del repository, «si legge sempre per ciclo», che nessuno legge.
+- **Non morto**: `MemoryService.remember(…, source)` riceve nel main solo `CHAT_SUMMARY`
+  (PLAUSIBILE, famiglia J11 di S-162); `ImportJobView.errorMessage()` (S-206).
+
+### S-221 — Frasi false del giro 6
+**BASSO · VERIFICATO (giro 6, 24/09: codice e documenti letti, ogni frase contro il codice) · CORRETTO (lotto 27)**
+
+- `MODELLO.md` §2, `SecureCoachPrompt` e `src/main/java/app/hybrx/service/CLAUDE.md`: dopo il blocco della salute non vengono
+  «solo dati»: vengono il registro (istruzioni di stile), la lingua e, in chat, i dati.
+- SPECIFICA: «cinque frammenti» con `th:utext` (sono tre, con quattro espressioni); il divieto di
+  toccare `ai_memory` fuori da `MemoryService` fra le prove ArchUnit (nessuna prova lo controlla, e il
+  reset dell'account la svuota); «VectorStore integrati», «da allineare», la nota che spezzava la
+  tabella del §5.1; le «5 tool call» rimaste (sono cinque giri, fino a sei strumenti per giro).
+- `OPERAZIONI.md` e `BoundedFlashMaps`: «five flash attributes» (sono cinque redirect).
+- DECISIONI (29) «i tre punti» (il check-up rimette ancora il modulo intero), (30) il controllo dei
+  doppioni «delle note scritte a mano» (non ce l'hanno), (31) l'etichetta `V5-` su tutti gli 89 casi
+  (solo le risposte); DA-FARE §13.10 «70 passavano» (erano giudicati male, anche all'incontrario).
+- `CoachTopicPolicy`: il commento dell'«Oki» del giro 4 descriveva codice tolto; tre javadoc più
+  stretti delle regole del lotto 25. `PlannedSessionRepository`: i due javadoc delle sedute chiuse da un
+  allenamento, scambiati. S-196 e la sua IT: «quattro» istruzioni per allenamento, la misura dice
+  cinque.
+
+### S-222 — Una tabella con un'intestazione lunga costa il quadrato della sua lunghezza
+**MEDIO · VERIFICATO (giro 6, 24/09: 2.000 caratteri 105 ms, 10.000 caratteri 2,4 s, su `screen` della classe vera) · CORRETTO (lotto 27: una cella d'intestazione si copia sotto le righe per i suoi primi 40 caratteri; 10.000 caratteri 100 ms. CoachTopicPolicyTest.aLongHeadingIsNotCopiedUnderEveryRow, vista fallire)**
+
+- **Dove**: `CoachTopicPolicy.tablesAsLines` riscriveva l'intestazione intera sotto ogni riga, e il
+  testo letto cresceva come righe per intestazione: sul thread della richiesta, per ogni superficie.
+- **Il resto è lineare**: su 34 testi patologici da 10.000 caratteri `screen` resta sotto 100 ms di
+  mediana, circa 5 µs per carattere, più della metà nella regola dei farmaci. Una risposta del modello
+  è tagliata a 700 token, cioè qualche migliaio di caratteri: nessuna correzione proposta.
 
 ## Codice morto (giro 1)
 
@@ -3529,3 +3605,11 @@ Play (25 $ una volta) per l'app mobile, e il dominio.
 - Il costo di S-196 a runtime: la forma è letta, il numero di istruzioni no (serve una IT con mille
   allenamenti).
 - `mobile/`, `docs/archivio/` e i progetti nativi generati, per il codice morto.
+
+## Cosa non ho potuto verificare (giro 6)
+
+- Il rifiuto con 403 di un modulo oltre i 256 KB sul server vero (la IT del connettore sì).
+- La scatola «perché l'hai saltata?» con l'errore, guardata nel browser: la prova legge il frammento
+  reso, non il foglio di stile.
+- Una storia Strava oltre i 65.535 allenamenti sul banco: il limite è quello del driver, la prova
+  guarda le fette.

@@ -21,7 +21,7 @@ import app.hybrx.RequiresDocker;
  * (scan, giro 4, S-196).
  *
  * <p>{@code deleteAllFromSource} ricostruiva ogni allenamento uno per uno: due letture, una
- * cancellazione che prima legge, e l'evento che cerca la seduta chiusa da lui - quattro andate e
+ * cancellazione che prima legge, e l'evento che cerca la seduta chiusa da lui - cinque andate e
  * ritorno per allenamento, in una transazione sola con il lucchetto del provider tenuto, sul gesto che
  * deve essere facile quanto dare il consenso. Qui mille allenamenti di Health Connect, uno dei quali
  * visto anche da Strava e una seduta segnata fatta da un altro: si contano le istruzioni, e si guarda

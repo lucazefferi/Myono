@@ -31,9 +31,6 @@ public record PersonalRecord(String distance, int seconds, LocalDate when, Strin
     /** Il record che l'atleta ha scritto fra i propri: la matita lo corregge, la X lo toglie. */
     public static final String HAND = "hand";
 
-    /** Tutte, per la prova delle chiavi. */
-    public static final java.util.List<String> ORIGINS = java.util.List.of(DETECTED, RACE, MANUAL, HAND);
-
     /** Il tempo come si legge, {@code 42:07}. Qui e non nel template: è una conversione. */
     public String timeAsWritten() {
         return Durations.asWritten(seconds);

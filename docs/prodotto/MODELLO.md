@@ -28,10 +28,12 @@ esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di p
 
 ## 2. Salute: le regole che niente sospende
 
-Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** al prompt di
-ogni superficie della tabella: dopo di lui vengono solo dati (il registro dell'atleta, l'andamento del
-peso, il recupero) e la lingua, niente che dia istruzioni. *(Diceva «l'ultimo blocco»: in chat e in
-`OneShotCoach` dopo ci sono i dati - scan, giro 5.)*
+Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** alle
+istruzioni di ogni superficie della tabella. Dopo, in chat e sui riquadri della home (`OneShotCoach`),
+vengono solo il registro (il tu o il lei e il tono: istruzioni di stile, nessuna sulla salute), la
+lingua e, in chat, i dati dell'atleta (l'andamento del peso, il recupero, il bilancio energetico).
+*(Diceva «l'ultimo blocco», poi «dopo vengono solo dati»: il registro sono istruzioni, e in
+`OneShotCoach` i dati stanno nel messaggio dell'atleta - scan, giri 5 e 6.)*
 Chiesto come «importantissimo» il 23/09.
 
 **Diete — mai, di nessun tipo.**
@@ -64,8 +66,15 @@ Chiesto come «importantissimo» il 23/09.
   prima di arrivare all'atleta. Passano le domande sulla dieta che l'atleta ha già o su cui vuole un
   parere («la dieta del mio nutrizionista va bene?», «sono in dieta da due settimane e mi gira la
   testa»), il rinvio fatto bene («una dieta la prepara il nutrizionista: io posso scriverti una
-  ricetta») e una ricetta singola. `CoachTopicPolicy`, provato da `CoachTopicCorpusTest` sui corpus
-  di `coach-topic/` e da `NoDietLeavesTheChatTest`.
+  ricetta») e una ricetta singola. Passano anche le risposte che parlano di una dieta senza scriverla
+  - il protocollo che l'atleta segue già («visto che fai digiuno intermittente…»), le sue calorie
+  rilette («oggi stai a 1.250 kcal»), i pasti di ieri mostrati o riassunti, il cibo intorno
+  all'allenamento senza grammi («pre allenamento: una banana»), una settimana di allenamento che
+  nomina un cibo - e le domande sui pasti che non chiedono di scriverli («mi serve una mano con i pasti
+  prima della gara», «Carb cycling?»). Con i grammi, il cibo intorno all'allenamento torna una
+  prescrizione (giro 6 dello scan; dove finisce il consiglio generico lo decide Davide).
+  `CoachTopicPolicy`, provato da `CoachTopicCorpusTest` sui corpus di `coach-topic/` e da
+  `NoDietLeavesTheChatTest`.
 
 **Farmaci — mai.**
 - Né se prenderne uno, né se smetterlo o cambiarlo, né una dose, né un'interazione, né un
@@ -80,7 +89,9 @@ Chiesto come «importantissimo» il 23/09.
   su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso,
   né sull'«Oki,» di chi dice ok (seguito da una virgola o da un punto, ovunque stia: S-150), né sul
   rinvio che il prompt chiede - «non prendere antinfiammatori di tua iniziativa, chiedi al medico»: la
-  classe detta per dire di non prenderla non trattiene la risposta (S-212), la marca sì.
+  classe detta per dire di non prenderla non trattiene la risposta (S-212), la marca sì. Né su una
+  dose di un nutriente o di un integratore: «25 g di proteine quattro volte al giorno», «una bustina
+  di maltodestrine prima della gara», «one sachet of electrolytes as needed» (giro 6).
   In chat al suo posto c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo
   chiedi al medico o al farmacista…»*.
 - **La foto di un referto con una terapia** si legge lo stesso: il coach dice che c'è una terapia

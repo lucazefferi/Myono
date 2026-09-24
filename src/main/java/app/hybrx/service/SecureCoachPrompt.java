@@ -56,7 +56,9 @@ public class SecureCoachPrompt extends CoachPrompt {
      * dietitian" in the chat, "no diagnosis" in the gym coach) and not in others, and the chat still
      * allowed a shopping list, which is a week of meals by another name.
      * {@code EveryCoachKeepsTheHealthBoundaryTest} refuses a surface that writes for the athlete
-     * without it. Last in every prompt: the one block nothing before it can relax.
+     * without it. Last of every surface's own instructions, so nothing before it can relax it; after
+     * it come only the athlete's register (tu or lei, the tone), the language line and, in the chat,
+     * the athlete's data - nothing about health (giro 6).
      */
     public static final String HEALTH_BOUNDARY = """
 

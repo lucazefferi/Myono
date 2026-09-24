@@ -1,7 +1,7 @@
 package app.hybrx.config;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,7 +12,8 @@ import org.springframework.web.servlet.FlashMap;
 import org.springframework.web.servlet.support.SessionFlashMapManager;
 
 /**
- * The flash attributes of a session, at most {@link #MOST} at a time.
+ * The flash maps of a session - one per redirect still to be followed - at most {@link #MOST} at a
+ * time.
  *
  * <p>Spring keeps every flash map in the session until the redirect that reads it arrives, or until
  * a later request of the same session finds it three minutes old - with no limit on how many. A
@@ -23,7 +24,8 @@ import org.springframework.web.servlet.support.SessionFlashMapManager;
  * for everybody.
  *
  * <p>A browser needs one: the redirect it is following. Five leave room for a double submit and two
- * tabs; the oldest goes first, which is the one nobody is coming back for.
+ * tabs; the oldest goes first, which is the one nobody is coming back for. The cap counts redirects,
+ * not attributes: one map carries every attribute its redirect flashed.
  */
 @Component(DispatcherServlet.FLASH_MAP_MANAGER_BEAN_NAME)
 public class BoundedFlashMaps extends SessionFlashMapManager {
@@ -33,8 +35,10 @@ public class BoundedFlashMaps extends SessionFlashMapManager {
     @Override
     protected void updateFlashMaps(List<FlashMap> flashMaps, HttpServletRequest request,
             HttpServletResponse response) {
+        // A CopyOnWriteArrayList, like the one Spring keeps: retrieveAndUpdate reads the list outside
+        // its lock, and a plain ArrayList there is a ConcurrentModificationException between two tabs.
         List<FlashMap> kept = flashMaps.size() <= MOST ? flashMaps
-                : new ArrayList<>(flashMaps.subList(flashMaps.size() - MOST, flashMaps.size()));
+                : new CopyOnWriteArrayList<>(flashMaps.subList(flashMaps.size() - MOST, flashMaps.size()));
         super.updateFlashMaps(kept, request, response);
     }
 }

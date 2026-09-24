@@ -701,7 +701,8 @@ production.
 **What a session may hold, and how much** (scan rounds 4-5). Sessions live in the heap for thirty
 minutes. A refused anonymous request leaves no session (no request cache, S-192); the sign-in and
 registration pages leave a small one for their CSRF token (about 2.5 KB, S-202). An athlete has at most
-three sessions, each with at most five pending flash attributes (`BoundedFlashMaps`, S-201), and a
+three sessions, each with at most five redirects' worth of flash attributes still unread
+(`BoundedFlashMaps`, S-201: five maps, one per redirect, whatever each carries), and a
 urlencoded form is read up to 256 KB (`server.tomcat.max-http-form-post-size`, S-203): a bigger one
 arrives with no parameters, so its CSRF token is missing and it is refused with a 403. If a real form
 ever gets there, that is the number to raise - uploads are multipart and have their own limits.

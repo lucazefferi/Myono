@@ -318,6 +318,18 @@ class CoachTopicPolicyTest {
         }
     }
 
+    /**
+     * A table with a long heading: every row used to carry the whole heading again, so the text read
+     * grew with rows times heading - 2.4 seconds on ten thousand characters (giro 6). Twenty thousand
+     * characters here, half heading and half rows.
+     */
+    @Test
+    @DisplayName("a table's heading is not copied whole under every row")
+    void aLongHeadingIsNotCopiedUnderEveryRow() {
+        String table = "| " + "a ".repeat(5_000) + "|\n" + "|x|\n".repeat(2_500);
+        assertTimeoutPreemptively(Duration.ofMillis(500), () -> policy.screen(table), "screen");
+    }
+
     @Test
     @DisplayName("a meal plan inside a JSON string is still a meal plan")
     void readsThroughJson() {

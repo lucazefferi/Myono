@@ -100,19 +100,23 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             UUID userId, LocalDate day, SportType sport, PlannedStatus status);
 
     /**
-     * The sessions a particular workout closed, for when that workout is deleted.
-     *
-     * <p>By the activity id rather than by the day: only the session this workout actually fulfilled
-     * goes back to open. A second session on the same day, closed by a different workout, is none of
-     * this one's business.
+     * The sessions a particular workout closed: whether it already closed one, before a session
+     * planned on its day takes it ({@code closeIfAlreadyDone}).
      *
      * <p>A list rather than an Optional. Nothing should ever record two sessions against one workout —
      * fulfilment takes the oldest open match and closes exactly one — but a repository that returns
-     * one row and finds two throws, and the athlete would meet that as an error page on a delete.
+     * one row and finds two throws, and the athlete would meet that as an error page.
      */
     List<PlannedSession> findByUserIdAndDoneActivityId(UUID userId, UUID doneActivityId);
 
-    /** The same for several workouts at once: one query for a whole source withdrawn (S-196). */
+    /**
+     * The sessions these workouts closed, reopened when they are deleted: one from the home or a
+     * whole source withdrawn, one query either way (S-196).
+     *
+     * <p>By the activity id rather than by the day: only the session a workout actually fulfilled goes
+     * back to open. A second session on the same day, closed by a different workout, is none of its
+     * business.
+     */
     List<PlannedSession> findByUserIdAndDoneActivityIdIn(UUID userId, java.util.Collection<UUID> doneActivityIds);
 
     /**

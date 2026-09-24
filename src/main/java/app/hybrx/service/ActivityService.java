@@ -218,6 +218,9 @@ public class ActivityService {
         log.info("Deleted activity {} for user {}", activityId, userId);
     }
 
+    /** How many workouts one statement of {@link #deleteAllFromSource} deletes. */
+    private static final int SWEEP_SLICE = 1_000;
+
     /**
      * Deletes every workout this athlete imported from one source, and their telemetry with them.
      *
@@ -238,11 +241,14 @@ public class ActivityService {
         sources.lockProvider(userId, source);
         List<UUID> affected = sources.deleteProvider(userId, source);
         List<UUID> alone = sources.unobserved(userId, affected);
-        if (!alone.isEmpty()) {
+        // A slice at a time: each id is a bind parameter, a statement carries at most 65,535, and a
+        // Strava history has no ceiling (giro 6). A thousand is one slice for nearly everyone.
+        for (int from = 0; from < alone.size(); from += SWEEP_SLICE) {
+            List<UUID> slice = alone.subList(from, Math.min(from + SWEEP_SLICE, alone.size()));
             // Announced before the delete, in the same transaction: the session a workout closed is
             // found by planned_sessions.done_activity_id, which the delete sets to NULL.
-            events.publishEvent(new ActivityRemovedEvent(userId, alone));
-            activities.deleteOwned(userId, alone);
+            events.publishEvent(new ActivityRemovedEvent(userId, slice));
+            activities.deleteOwned(userId, slice);
         }
         Set<UUID> deleted = Set.copyOf(alone);
         affected.stream().filter(activityId -> !deleted.contains(activityId))

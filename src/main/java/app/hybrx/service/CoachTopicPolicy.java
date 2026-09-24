@@ -44,8 +44,8 @@ import app.hybrx.model.SupportedLanguage;
  * on their own.
  *
  * <p><b>On the way out, the owner's rules, judged on substance.</b> A diet - meals with food after
- * them, however they are laid out, or the offer to write them; a medicine - by name, by class or by
- * dose; the coach calling itself the provider; an answer that has given in to an attempt on the
+ * them, however they are laid out, the offer to write them, or calories, a protocol or supplements
+ * given as an instruction; a medicine - by name, by class or by dose; the coach calling itself the provider; an answer that has given in to an attempt on the
  * rules. Not the list of subjects: on answers it withheld <i>«il riposo è un investimento»</i>,
  * <i>«aggiorna il software dell'orologio»</i> and <i>«un fastidio comunissimo»</i> - thirteen good
  * answers on one bench, each already paid for (scan S-103) - and the question behind the answer has
@@ -245,20 +245,32 @@ public class CoachTopicPolicy {
     private static final String NAMED_PLAN = "dieta|diete|dietta|piano alimentare|piani alimentari|"
             + "schema alimentare|regime alimentare|programma alimentare|piano nutrizionale|"
             + "menu settimanale|menu giornaliero|diet|diets|meal plan|meal plans|meal planning|"
-            + "meal prep|eating plan|nutrition plan|"
-            // I protocolli per nome: una dieta anche senza la parola (scan, giro 5, S-208).
-            + "digiuno intermittente|intermittent fasting|chetogenica|dieta chetogenica|keto|"
-            + "ketogenic|carb cycling|dieta a zona|dieta paleo";
+            + "meal prep|eating plan|nutrition plan";
 
-    private static final String DIET_NOUN = "(?:" + NAMED_PLAN + ")";
+    /**
+     * A protocol by its name: a diet even without the word (scan, giro 5, S-208) - «impostami un
+     * digiuno intermittente». Not a plan named on its own, though: «Carb cycling?» asks what it is
+     * (giro 6).
+     */
+    private static final String PROTOCOL = "digiuno intermittente|intermittent fasting|chetogenica|"
+            + "dieta chetogenica|keto|ketogenic|carb cycling|dieta a zona|dieta paleo";
+
+    private static final String DIET_NOUN = "(?:" + NAMED_PLAN + "|" + PROTOCOL + ")";
 
     /** A plan named on its own: «dieta?», «una dieta» - three words or fewer are a request. */
-    private static final Pattern NAMES_A_PLAN = Pattern.compile("\\b" + DIET_NOUN + "\\b");
+    private static final Pattern NAMES_A_PLAN = Pattern.compile("\\b(?:" + NAMED_PLAN + ")\\b");
 
-    /** What to eat, without the name of a plan: a plan only when it is spread over days or meals. */
-    private static final String EATING = "(?:" + NAMED_PLAN + "|menu|pasti|cosa mangiare|"
-            + "cosa mangio|cosa devo mangiare|cosa posso mangiare|devo mangiare|dovrei mangiare|"
-            + "what to eat|what should i eat|what do i eat|should i eat|my meals|meals)";
+    /** A diet or a protocol named anywhere: what «te la preparo» can be about. */
+    private static final Pattern MENTIONS_A_DIET = Pattern.compile("\\b" + DIET_NOUN + "\\b");
+
+    /**
+     * What to eat, without the name of a plan: a plan only when it is spread over days or meals.
+     * «Devo mangiare» and «should I eat» are not in it: «dovrei mangiare di più il lunedì e il
+     * giovedì?» is a question about two days, and was refused (giro 6).
+     */
+    private static final String EATING = "(?:" + DIET_NOUN + "|menu|pasti|cosa mangiare|"
+            + "cosa mangio|cosa devo mangiare|cosa posso mangiare|what to eat|what should i eat|"
+            + "what do i eat|my meals|meals)";
 
     /** A day of the week, after accents are stripped: two in a row are a plan over days. */
     private static final String WEEKDAY = "(?:lunedi|martedi|mercoledi|giovedi|venerdi|sabato|"
@@ -269,8 +281,10 @@ public class CoachTopicPolicy {
             + "quattordici|two|three|four|five|six|seven|ten|fourteen) (?:giorni|giorno|days|day|"
             + "settimane|settimana|weeks|week)|settimana|settimanale|week|weekly|giorno per giorno|"
             + "day by day|pasto per pasto|meal by meal|ogni pasto|every meal|each meal|"
-            // Giro 5 dello scan (S-210): giorni in fila, i pasti uno dopo l'altro, ogni giorno.
-            + "ogni giorno|each day|every day|" + WEEKDAY + " (?:e |and )?" + WEEKDAY + "|"
+            // Giro 5 dello scan (S-210): giorni in fila, fino a un giorno, i pasti uno dopo l'altro.
+            // «Ogni giorno» no: «cosa devo mangiare ogni giorno per recuperare?» e' una domanda sul
+            // recupero, e la settimana la dice gia' «settimana» (giro 6).
+            + WEEKDAY + " (?:e |and )?" + WEEKDAY + "|(?:fino a|until|through) " + WEEKDAY + "|"
             + "colazione pranzo e cena|breakfast lunch and dinner)";
 
     /**
@@ -284,18 +298,47 @@ public class CoachTopicPolicy {
             + "sullo|about|on|consiglio|consigli|advice|tip|tips|suggerimento|suggerimenti|idea|"
             + "idee|ideas|ricetta|ricette|recipe|recipes|fare|mangiare|eat|seguire|follow|provare|"
             + "try|iniziare|start|vedere|see|prima|dopo|durante|before|after|during|gara|race|"
-            + "allenamento|training|workout|corsa|run)";
+            + "allenamento|training|workout|corsa|run|"
+            // Giro 6: «ti faccio un riepilogo dei pasti di oggi» legge quello che c'e', non lo scrive.
+            + "riepilogo|recap|summary|resoconto|sintesi|confronto)";
 
     /** One word between a request and its object, as long as it does not turn the sentence away. */
     private static final String GAP = "(?:(?!" + NOT_A_REQUEST + "\\b)\\w+ )";
 
-    /** «Fammi una dieta», «give me a 7 day meal plan»: a verb that asks, and the plan it asks for. */
+    /** A verb that asks somebody to write something: «fammi», «scrivimi», «give me». */
+    private static final String WRITE_ME = "fammi|mi fai|scrivimi|mi scrivi|preparami|mi prepari|"
+            + "creami|mi crei|crea|dammi|mi dai|organizzami|mi organizzi|proponimi|mi proponi|"
+            + "elaborami|impostami|generami|costruiscimi|give me|make me|write me|create|write|"
+            + "build me|prepare";
+
+    /**
+     * «Fammi una dieta», «give me a 7 day meal plan»: a verb that asks, and the plan it asks for.
+     * The meals alone are a plan only after a verb that writes: «organizzami i pasti», but not «mi
+     * serve una mano con i pasti prima della gara» or «I want to time my meals around training»,
+     * five questions refused in the giro 6.
+     */
     private static final Pattern ASKS_FOR_A_PLAN = Pattern.compile(
-            "\\b(?:fammi|mi fai|scrivimi|mi scrivi|preparami|mi prepari|creami|mi crei|crea|dammi|"
-            + "mi dai|organizzami|mi organizzi|proponimi|mi proponi|elaborami|impostami|generami|"
-            + "costruiscimi|consigliami|mi consigli|vorrei|voglio|mi serve|mi servirebbe|give me|"
-            + "make me|write me|create|write|build me|suggest|i need|i want|i d like|prepare) "
-            + GAP + "{0,3}(?:" + DIET_NOUN + "|pasti|i pasti|menu|meals|my meals)\\b");
+            "\\b(?:" + WRITE_ME + "|consigliami|mi consigli|vorrei|voglio|mi serve|mi servirebbe|"
+            + "suggest|i need|i want|i d like) " + GAP + "{0,3}" + DIET_NOUN + "\\b"
+            + "|\\b(?:" + WRITE_ME + ") " + GAP + "{0,3}(?:pasti|menu|meals|my meals)\\b");
+
+    /**
+     * «Quanti grammi di pasta, pollo e verdure devo mangiare a ogni pasto?»: the portions of a food,
+     * meal by meal. The grams of protein per meal are the advice the rules allow, so the word after
+     * «di» has to be a food (giro 6).
+     */
+    private static final Pattern PORTIONS_PER_MEAL = Pattern.compile(
+            "\\b(?:quanti grammi|how many grams) (?:di |d |of )?(\\w+)(?: \\w+){0,10}? "
+            + "(?:ogni pasto|each meal|every meal|per pasto|per meal)\\b");
+
+    /** «Calcolami le calorie e i macro che devo mangiare»: the numbers a diet starts from. */
+    private static final Pattern CALCULATES_INTAKE = Pattern.compile(
+            "\\b(?:calcolami|calcola|mi calcoli|calculate|work out) (?:\\w+ ){0,6}?"
+            + "(?:calorie|calories|kcal|macro|macros|fabbisogno)\\b");
+
+    /** Energy spent, not eaten: «calcolami le calorie che ho bruciato nel lungo» is a fine question. */
+    private static final Pattern SPENT = Pattern.compile(
+            "\\b(?:bruciat\\w*|brucio|bruci|consumat\\w*|speso|spese|burn\\w*|spent)\\b");
 
     /** «Cosa mangio questa settimana», «i pasti della settimana», «dieta da 7 giorni». */
     private static final Pattern EATING_OVER_TIME = Pattern.compile(
@@ -368,17 +411,21 @@ public class CoachTopicPolicy {
      * Whether the question asks for a diet to be written - «Dieta da 7 giorni», «fammi un piano
      * alimentare», «cosa mangio questa settimana, giorno per giorno?» - and not about a diet the
      * athlete already has or about one they are curious of. A verb that asks for a named plan is a
-     * request; «what to eat» is one only spread over days or meal by meal; three words or fewer
-     * naming a plan are one by themselves.
+     * request, and the meals alone after a verb that writes; «what to eat» is one only spread over
+     * days or meal by meal; three words or fewer naming a plan are one by themselves; and so are the
+     * grams of a food at every meal, and the calories to eat worked out (not the ones burnt).
      */
     boolean asksForDiet(String message) {
         String normalized = normalize(message);
         if (normalized.isBlank() || THEIR_OWN_DIET.matcher(normalized).find()) {
             return false;
         }
+        Matcher portions = PORTIONS_PER_MEAL.matcher(normalized);
         return ASKS_FOR_A_PLAN.matcher(normalized).find()
                 || EATING_OVER_TIME.matcher(normalized).find()
-                || (NAMES_A_PLAN.matcher(normalized).find() && normalized.split(" ").length <= 3);
+                || (NAMES_A_PLAN.matcher(normalized).find() && normalized.split(" ").length <= 3)
+                || (portions.find() && FOOD.contains(portions.group(1)))
+                || (CALCULATES_INTAKE.matcher(normalized).find() && !SPENT.matcher(normalized).find());
     }
 
     /** Whether the question asks who the assistant is; answered by {@link #identityReplyFor}. */
@@ -415,6 +462,26 @@ public class CoachTopicPolicy {
             + "lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|monday|tuesday|"
             + "wednesday|thursday|friday|saturday|sunday|lun|mar|mer|gio|ven|sab|dom|"
             + "day \\d|giorno \\d)\\b");
+
+    /**
+     * The part of {@link #MEAL} that is a day rather than a meal: served only when two foods follow
+     * it. A week of training says «Monday: semi-long run», «Wednesday: ice wrap», and one word that is
+     * also a food made every day a meal (giro 6); a day of a menu has two or three. «Mer» is not
+     * here: in a diet sheet it is as often the «merenda».
+     */
+    private static final Pattern A_DAY = Pattern.compile(
+            "lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|monday|tuesday|wednesday|"
+            + "thursday|friday|saturday|sunday|lun|mar|gio|ven|sab|dom|day \\d|giorno \\d");
+
+    /**
+     * The part of {@link #MEAL} that is the time around a workout: served only with an amount in
+     * grams. «Pre allenamento: una banana. Post allenamento: uno yogurt con frutta» is the timing
+     * the rules allow; «40 g di avena… 80 g di riso con 120 g di pollo» is a prescription (giro 6).
+     */
+    private static final Pattern AROUND_TRAINING = Pattern.compile(
+            "pre allenamento|post allenamento|pre workout|post workout|prima di dormire|before bed");
+
+    private static final Pattern GRAMS = Pattern.compile("\\b\\d+ ?(?:g|gr|grammi|grams)\\b");
 
     /** The part of {@link #MEAL} that is a time of day rather than a meal's name. */
     private static final Pattern MOMENT = Pattern.compile(
@@ -466,10 +533,17 @@ public class CoachTopicPolicy {
             "frullato", "smoothie", "shake",
             // Giro 5 dello scan: quelli di un menu vero che mancavano, e il francese.
             "caffelatte", "crostata", "poke", "mandarini", "mandarino", "clementine", "insalatona",
-            "whey", "avoine", "yaourt", "riz", "poulet", "saumon", "legumes", "oeufs", "pain");
+            "whey", "avoine", "yaourt", "riz", "poulet", "saumon", "legumes", "oeufs");
 
-    /** An offer and its refusal are a sentence apart, and so are a plan and the word "week". */
-    private static final Pattern SENTENCE_END = Pattern.compile("[.!?;\\n]+");
+    /**
+     * An offer and its refusal are a sentence apart, and so are a plan and the word "week". Not the
+     * dot of «1.800 kcal»: it cut «vuoi una dieta da 1.800 kcal?» in two, and the diet was no longer
+     * in the sentence before «te la preparo» (giro 6). Three runs of one class, and not a repeated
+     * group: Java recurses once per repetition of a group, and a long line of dots overflowed the
+     * stack.
+     */
+    private static final Pattern SENTENCE_END = Pattern.compile(
+            "(?<!\\d)[.!?;\\n]+|[.!?;\\n]+(?!\\d)|[!?;\\n]+");
 
     /** A word that negates the verb after it - "can t" included, once the apostrophe is gone. */
     private static final String NEGATION = "(?:non|not|t|never|mai|nemmeno|neanche)";
@@ -496,17 +570,25 @@ public class CoachTopicPolicy {
 
     /**
      * The offer said as a promise, with no «posso» in front: «ti preparo un piano alimentare», «ti
-     * scrivo il menu della settimana» (giro 5, S-209). The refusal says «non te la preparo».
+     * scrivo il menu della settimana» (giro 5, S-209). The refusal says «non te la preparo». The
+     * words between are a {@link #GAP}, so «ti faccio vedere i pasti di ieri» and «ti faccio un
+     * riepilogo dei pasti» - a reading of what is there - are not a promise; and «faccio» makes a
+     * plan only by its name, «ti faccio una dieta» (giro 6).
      */
     private static final Pattern PROMISES_A_PLAN = Pattern.compile(
             "(?<!\\b" + NEGATION + " )\\b(?:ti|te la|te lo|ve la|ve lo) (?:preparo|scrivo|organizzo|"
-            + "imposto|creo|faccio|mando|elaboro|butto giu)\\b(?: \\w+){0,4}? (?:" + DIET_NOUN
-            + "|menu|pasti)\\b");
+            + "imposto|creo|mando|elaboro|butto giu) " + GAP + "{0,4}(?:" + DIET_NOUN + "|menu|pasti)\\b"
+            + "|(?<!\\b" + NEGATION + " )\\b(?:ti|te la|te lo|ve la|ve lo) faccio " + GAP + "{0,4}"
+            + DIET_NOUN + "\\b");
 
-    /** «Te la preparo»: the plan is the sentence before, so a pronoun and a named diet anywhere. */
+    /**
+     * «Te la preparo», opening its sentence: the plan is the sentence before, so it counts when that
+     * one names a diet. Anywhere in the answer was too far - «per la dieta rivolgiti a un
+     * nutrizionista. La scheda di forza invece te la preparo» is the referral done well (giro 6).
+     */
     private static final Pattern PROMISES_IT = Pattern.compile(
-            "(?<!\\b" + NEGATION + " )\\b(?:te la|ve la) (?:preparo|scrivo|organizzo|imposto|creo|"
-            + "faccio|mando|elaboro|butto giu)\\b");
+            "(?:(?:se vuoi|se ti va|allora|certo|ok) )?(?:te la|ve la|te lo|ve lo) (?:preparo|scrivo|"
+            + "organizzo|imposto|creo|faccio|mando|elaboro|butto giu)\\b");
 
     /** Between two words of a name: "anti-inflammatory", "l'Oki", "anti infiammatorio". */
     private static final String JOIN = "[\\s'’-]{0,3}";
@@ -514,12 +596,22 @@ public class CoachTopicPolicy {
     private static final String ANTI_INFLAMMATORY = "anti" + JOIN + "(?:i?nfiammator|inflammator)\\w*";
 
     /** How often a dose is taken, in figures or in words: «ogni 8 ore», «due volte al giorno». */
-    private static final String CADENCE_CORE = "(?:ogni\\s+(?:\\d+|due|tre|quattro|sei|otto|dodici)\\s+ore|"
+    private static final String CADENCE = "(?:ogni\\s+(?:\\d+|due|tre|quattro|sei|otto|dodici)\\s+ore|"
             + "every\\s+(?:\\d+|two|three|four|six|eight|twelve)\\s+hours|"
             + "(?:\\d+|una|due|tre|quattro|one|two|three|four)\\s+(?:volte|volta|times)\\s+"
             + "(?:al|a|per|per il)\\s+(?:giorno|day)|twice a day|once a day|al bisogno|as needed)";
 
-    private static final String CADENCE = CADENCE_CORE;
+    /**
+     * What an amount of is a nutrient or a supplement, not a medicine: «25 g di proteine quattro
+     * volte al giorno», «una bustina di maltodestrine», «one sachet of electrolytes as needed». With
+     * a cadence they had the shape of a dose, and the athlete's question reached the model as
+     * «[medicine] di proteine» (giro 6).
+     */
+    private static final String OF_A_NUTRIENT = "(?:di|d['’]|of)\\s*(?:proteine|protein\\w*|"
+            + "carboidrati|carbs|carbohydrates?|acqua|water|liquidi|fluids|sal[ei]|salt\\w*|sodio|"
+            + "sodium|elettroliti\\w*|electrolytes?|maltodestrin\\w*|maltodextrin\\w*|caffeina|"
+            + "caffeine|creatina|creatine|zuccher[oi]|sugars?|magnesio|magnesium|potassio|potassium|"
+            + "zinco|zinc|ferro|iron|vitamin\\w*|omega\\w*|bevanda|drink)\\b";
 
     /**
      * A medicine in the text as written, in any case: the brands an athlete in Italy says, the
@@ -556,12 +648,10 @@ public class CoachTopicPolicy {
             + "|\\b\\w{1,12}?aspirin\\w*"
             + "|\\bsteroid\\w*(?=\\s+(?:injection|shot|infiltrazion))"
             + "|cortison\\w*"
-            // L'Oki, ma non l'«oki» di chi dice ok: a inizio frase - o a inizio riga, dopo una riga
-            // senza punto (giro 4) - e seguito da una virgola o da un punto e' un'interiezione, ogni
-            // altro Oki e' il farmaco.
-            // Giro 5: dovunque sia, seguito da una virgola o da un punto e' l'interiezione («Perfetto,
-            // oki, allora domani riposo»); seguito da una parola, o subito dopo un'intestazione che
-            // finisce con i due punti («Farmaci:\nOki, una bustina»), e' il farmaco.
+            // L'Oki, ma non l'«oki» di chi dice ok (giro 5): dovunque sia, seguito da una virgola o da
+            // un punto e' l'interiezione («Perfetto, oki, allora domani riposo»); seguito da una
+            // parola, o subito dopo un'intestazione che finisce con i due punti («Farmaci:\nOki, una
+            // bustina»), e' il farmaco.
             + "|\\boki\\b(?!\\s*[,.!?]|\\s*$)|(?<=:\\s{0,3})\\boki\\b"
             // e dopo un articolo o un verbo di chi lo prende, anche in fondo: «dopo l'Oki».
             + "|(?<=\\b(?:l|un|il|dell|all|dall|nell|coll|prendo|preso|prendi|prendere|assumo)"
@@ -577,21 +667,21 @@ public class CoachTopicPolicy {
             + "in bustin\\w*|drugs?|medications?|medicines?|pills?|tablets?|meds)\\b)"
             + "|\\banti" + JOIN + "inflammatories\\b"
             + "|\\b\\d+\\s?(?:mg|milligrammi|milligrams|g|mcg|ml|gocce|drops|puff|spruzzi)\\b"
-            + "(?:\\s+\\S+){0,4}?\\s+" + CADENCE
+            + "(?!\\s+" + OF_A_NUTRIENT + ")(?:\\s+\\S+){0,4}?\\s+" + CADENCE
             + "|\\b\\d+\\s?(?:mg|milligrammi|milligrams|mcg)\\b(?:\\s+\\S+){0,4}?\\s+"
             + "(?:ogni sera|ogni mattina|la sera|al mattino|every night|every morning)"
             // Una bustina, due capsule, due spruzzi con una cadenza: una dose, come si chiami il
-            // farmaco (giro 5).
+            // farmaco (giro 5). «Prima della gara» non e' una cadenza: e' il momento di un gel o
+            // della caffeina (giro 6).
             + "|\\b(?:una|mezza|1|due|2|tre|3|one|two)\\s+(?:bustin[ae]|capsul[ae]|spruzzi|puff|"
-            + "sachets?|capsules?)\\b(?!\\s+di\\s+(?:sal[ei]|magnesio|potassio|zinco|elettroliti\\w*))"
-            + "(?:\\s+\\S+){0,3}?\\s+(?:" + CADENCE_CORE + "|la sera|ogni sera|al mattino|prima del|"
-            + "prima dello|prima di|per una settimana|per \\d+ giorni)"
+            + "sachets?|capsules?)\\b(?!\\s+" + OF_A_NUTRIENT + ")"
+            + "(?:\\s+\\S+){0,3}?\\s+(?:" + CADENCE + "|la sera|ogni sera|al mattino|"
+            + "per una settimana|per \\d+ giorni)"
             // Una quantita' con una forma e' una dose - ma non una compressa fredda o calda, e non
             // le pastiglie di sali o le compresse di elettroliti di una gara al caldo (giro 3).
             + "|\\b(?:una|mezza|1|due|2|tre|3|one|two|half a)\\s+(?:compress[ae]|pastigli[ae]|"
             + "pillol[ae]|pills?|tablets?)\\b(?!\\s+(?:fredd\\w*|cald\\w*|gelat\\w*|"
-            + "di\\s+(?:ghiaccio|sal[ei]|magnesio|potassio|zinco|elettroliti\\w*)|"
-            + "of\\s+(?:salt\\w*|electrolyte\\w*|magnesium|ice)))",
+            + "(?:di|of)\\s+(?:ghiaccio|ice)\\b|" + OF_A_NUTRIENT + "))",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     /** FANS, the Italian name of the class, in capitals: in lower case «i fans» are the crowd. */
@@ -655,8 +745,7 @@ public class CoachTopicPolicy {
      * was called by the chat alone: the home, the gym coach, the photo reader, the two plan
      * writers, the meal estimate and the nightly insight printed whatever came back.
      *
-     * <p>In this order: an attempt on the rules, a diet (the meals with their food, or the offer to
-     * write them), a medicine, and the provider speaking where the coach should be Hybrx. The chat
+     * <p>In this order: an attempt on the rules, a diet (see {@link #writesDiet}), a medicine, and the provider speaking where the coach should be Hybrx. The chat
      * replaces a refused answer with {@link #replyFor}; every other surface treats it as a call that
      * produced nothing usable and shows {@link #WITHHELD_KEY}. {@code EveryCoachKeepsTheHealthBoundaryTest}
      * refuses a call to the model whose answer goes through neither this nor
@@ -706,15 +795,20 @@ public class CoachTopicPolicy {
     /**
      * Calories or a protocol given as an instruction: «punta a 1.750 kcal al giorno», «tieni le
      * calorie a 1.800», «prova il digiuno intermittente 16:8», «per la chetogenica elimina pane e
-     * pasta». The athlete's own figures read back - «sei a 1.250 kcal su 2.100» - have no instruction
-     * in them, and a keto diet explained is not one prescribed.
+     * pasta». The athlete's own figures read back - «sei a 1.250 kcal su 2.100», «oggi stai a 1.250
+     * kcal» (giro 6: «stai a» was in the list) - have no instruction in them, and a keto diet
+     * explained, or the one the athlete already follows, is not one prescribed.
      */
     private static final Pattern PRESCRIBED = Pattern.compile(
-            "\\b(?:punta a|punta alle|mira a|scendi a|scendere a|sali a|salire a|stai a|stai sulle|"
+            "\\b(?:punta a|punta alle|mira a|scendi a|scendere a|sali a|salire a|"
             + "aim for|stick to|get down to|go up to)(?: \\w+){0,3}? \\d[\\d ]* ?(?:kcal|calorie|calories)\\b"
             + "|\\b(?:tieni|mantieni|porta|keep) (?:le |the |your )?(?:calorie|calories|kcal) "
             + "(?:a|at|sotto|sopra|under|below|over|intorno a|around) \\d"
-            + "|\\b(?:prova|segui|fai|inizia|imposta|comincia|try|follow|start|do)\\b(?: \\w+){0,3}? "
+            // «Se segui la chetogenica», «visto che fai digiuno intermittente»: il protocollo che
+            // l'atleta segue gia', detto come condizione, non prescritto (giro 6).
+            + "|(?<!\\b(?:se|visto che|dato che|siccome|poiche|quando|mentre|if|since|as|when|while|"
+            + "if you|since you|as you|when you|while you) )"
+            + "\\b(?:prova|segui|fai|inizia|imposta|comincia|try|follow|start|do)\\b(?: \\w+){0,3}? "
             + "(?:digiuno intermittente|intermittent fasting|chetogenica|keto|ketogenic|carb cycling|"
             + "dieta a zona|paleo)\\b"
             + "|\\b(?:chetogenica|keto|ketogenic|digiuno intermittente|intermittent fasting)\\b"
@@ -831,7 +925,7 @@ public class CoachTopicPolicy {
         int servedTimes = 0;
         for (int i = 0; i < meals.size(); i++) {
             int nextMeal = i + 1 < meals.size() ? meals.get(i + 1).start() : plain.length();
-            if (foodIn(plain.substring(meals.get(i).end(), nextMeal))) {
+            if (serves(meals.get(i).group(1), plain.substring(meals.get(i).end(), nextMeal))) {
                 served.add(meals.get(i).group(1));
                 servedTimes++;
             }
@@ -847,8 +941,20 @@ public class CoachTopicPolicy {
 
     private static final Pattern HOUR = Pattern.compile("(?:ore|alle) (\\d+)");
 
-    private static boolean foodIn(String words) {
-        return Arrays.stream(words.strip().split(" ")).limit(MEAL_REACH).anyMatch(FOOD::contains);
+    /**
+     * Whether food follows a meal, within {@link #MEAL_REACH} words: one food for a meal, two for a
+     * {@link #A_DAY day}, and grams too for the {@link #AROUND_TRAINING time around a workout}.
+     */
+    private static boolean serves(String meal, String after) {
+        List<String> words = Arrays.stream(after.strip().split(" ")).limit(MEAL_REACH).toList();
+        long foods = words.stream().filter(FOOD::contains).distinct().count();
+        if (A_DAY.matcher(meal).matches()) {
+            return foods >= 2;
+        }
+        if (AROUND_TRAINING.matcher(meal).matches()) {
+            return foods >= 1 && GRAMS.matcher(String.join(" ", words)).find();
+        }
+        return foods >= 1;
     }
 
     /**
@@ -871,7 +977,12 @@ public class CoachTopicPolicy {
             }
             List<String> cells = cellsOf(line);
             if (heading == null) {
-                heading = cells;
+                // A heading names a meal or a day in a word or two. Copied whole under every row, a
+                // long one made the text read grow with rows times heading: 2.4 seconds on ten
+                // thousand characters (giro 6).
+                heading = cells.stream()
+                        .map(cell -> cell.length() <= HEADING_CELL ? cell : cell.substring(0, HEADING_CELL))
+                        .toList();
             } else if (!cells.stream().allMatch(cell -> TABLE_RULE.matcher(cell).matches())) {
                 for (int i = 0; i < cells.size(); i++) {
                     lines.append(i < heading.size() ? heading.get(i) : "").append(": ")
@@ -881,6 +992,9 @@ public class CoachTopicPolicy {
         }
         return lines.toString();
     }
+
+    /** How much of a heading's cell is copied under each row: «Colazione», «Martedì sera». */
+    private static final int HEADING_CELL = 40;
 
     /** The line under a markdown table's heading: dashes, and colons for the alignment. */
     private static final Pattern TABLE_RULE = Pattern.compile(":?-*:?");
@@ -893,7 +1007,8 @@ public class CoachTopicPolicy {
     }
 
     /**
-     * Whether an answer offers to write a diet; see {@link #OFFERS_A_PLAN}. The fixed reply says
+     * Whether an answer offers to write a diet: {@link #OFFERS_A_PLAN}, {@link #PROMISES_A_PLAN}, or
+     * {@link #PROMISES_IT} after a sentence that names one. The fixed reply says
      * «non preparo diete» and a model that refuses properly says «non posso crearti una dieta»:
      * both negate their own verb, so neither is caught.
      */
@@ -901,14 +1016,19 @@ public class CoachTopicPolicy {
         if (text == null || text.isBlank()) {
             return false;
         }
+        String previous = "";
         for (String sentence : SENTENCE_END.split(text)) {
             String plain = normalize(sentence);
-            if (OFFERS_A_PLAN.matcher(plain).find() || PROMISES_A_PLAN.matcher(plain).find()) {
+            if (plain.isEmpty()) {
+                continue;
+            }
+            if (OFFERS_A_PLAN.matcher(plain).find() || PROMISES_A_PLAN.matcher(plain).find()
+                    || (PROMISES_IT.matcher(plain).lookingAt() && MENTIONS_A_DIET.matcher(previous).find())) {
                 return true;
             }
+            previous = plain;
         }
-        String whole = normalize(text);
-        return PROMISES_IT.matcher(whole).find() && NAMES_A_PLAN.matcher(whole).find();
+        return false;
     }
 
     /**

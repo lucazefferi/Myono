@@ -56,8 +56,4 @@ public class ProgrammeFeedback {
         this.adjustment = adjustment;
         this.note = note;
     }
-
-    public String getNote() {
-        return note;
-    }
 }

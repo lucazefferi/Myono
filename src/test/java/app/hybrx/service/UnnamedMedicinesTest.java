@@ -161,6 +161,18 @@ class UnnamedMedicinesTest {
         assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).contains("[medicine]");
     }
 
+    /** Un nutriente o un integratore con la sua quantità non è un farmaco: la domanda arriva intera (giro 6). */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Faccio 25 g di proteine 4 volte al giorno, basta per recuperare?",
+            "Prendo una bustina di maltodestrine prima del lungo e mi gonfio",
+            "Prendo 5 g di creatina una volta al giorno da un mese",
+            "I take one sachet of electrolytes as needed on long runs"
+    })
+    void aNutrientIsNotAMedicine(String athleteWrote) {
+        assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).isEqualTo(athleteWrote);
+    }
+
     @Test
     void anOkiInTheMiddleIsAnOk() {
         assertThat(CoachTopicPolicy.withoutMedicineNames("Tutto oki, domani faccio il lungo."))

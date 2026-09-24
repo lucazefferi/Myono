@@ -37,6 +37,10 @@ class AFlashNobodyReadsDoesNotStayTest {
         List<FlashMap> kept = (List<FlashMap>) session.getAttribute(
                 BoundedFlashMaps.class.getSuperclass().getName() + ".FLASH_MAPS");
         assertThat(kept).hasSize(BoundedFlashMaps.MOST);
+        // Spring reads the list outside its lock on every request, trusting it to be a
+        // CopyOnWriteArrayList: an ArrayList put back after the cut was a
+        // ConcurrentModificationException - a 500 - in retrieveAndUpdate (giro 6).
+        assertThat(kept).isInstanceOf(java.util.concurrent.CopyOnWriteArrayList.class);
         assertThat(kept.get(kept.size() - 1).get("pendingBox"))
                 .as("l'ultimo, quello del redirect che il browser sta seguendo, resta")
                 .isEqualTo("box-19");

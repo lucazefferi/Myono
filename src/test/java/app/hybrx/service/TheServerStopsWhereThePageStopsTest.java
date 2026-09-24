@@ -106,7 +106,8 @@ class TheServerStopsWhereThePageStopsTest {
 
         ArgumentCaptor<ProgrammeFeedback> saved = ArgumentCaptor.forClass(ProgrammeFeedback.class);
         verify(notes).save(saved.capture());
-        assertThat(saved.getValue().getNote()).hasSize(TextLimits.PROGRAMME_FEEDBACK);
+        assertThat((String) org.springframework.test.util.ReflectionTestUtils.getField(saved.getValue(), "note"))
+                .hasSize(TextLimits.PROGRAMME_FEEDBACK);
     }
 
     @Test

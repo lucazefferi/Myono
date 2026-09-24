@@ -691,9 +691,10 @@ public class PlannedSessionService {
      * <p><b>S-062.</b> Era la domenica dopo la fine del mese corrente, rimasta da quando l'agenda non
      * si sfogliava. Da quando si sfoglia fino a un anno avanti, trascinare una seduta nella terza
      * settimana e salvare rispondeva «solo nei sette giorni mostrati» su un giorno mostrato. Lo stesso
-     * numero dell'agenda, così le due risposte non possono separarsi di nuovo.
+     * numero dell'agenda, così le due risposte non possono separarsi di nuovo. E lo stesso del campo
+     * «l'ho fatta un altro giorno» della home, che lo usa come {@code max} (giro 6).
      */
-    private static LocalDate lastMovableDay(LocalDate today) {
+    public static LocalDate lastMovableDay(LocalDate today) {
         return TrainingWeek.containing(today).sunday().plusWeeks(FURTHEST_WEEK);
     }
 

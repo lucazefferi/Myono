@@ -823,8 +823,8 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 30** — CRITICO 0 · ALTO 4 · MEDIO 8 · BASSO 15 · altre 3
-**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131
+**Aperte: 31** — CRITICO 0 · ALTO 5 · MEDIO 8 · BASSO 15 · altre 3
+**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131, S-219
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
@@ -1056,9 +1056,11 @@ prima che gli atleti siano più di un gruppo di prova.
 ### 13.10 Un secondo controllo delle risposte, fatto dal modello — *dopo, forse*
 
 **Cos'è.** Oggi ogni risposta scritta per l'atleta passa da `CoachTopicPolicy`: regole sulle parole,
-che crescono con un corpus di casi. Il giro 5 dello scan ha provato 89 casi nuovi e 70 passavano
-(diete per giorni o in grammi, calorie e macro prescritti, farmaci che l'elenco non conosce: S-207,
-S-208, S-211). Il lotto 25 allarga le regole, ma un elenco di parole non si chiude mai. L'alternativa è
+che crescono con un corpus di casi. Il giro 5 dello scan ha provato 89 casi nuovi e 70 erano giudicati
+male (diete per giorni o in grammi, calorie e macro prescritti, farmaci che l'elenco non conosce:
+S-207, S-208, S-211; e dall'altra parte risposte buone trattenute e domande buone rifiutate). Il lotto
+25 allarga le regole, ma un elenco di parole non si chiude mai: il giro 6 ne ha provati 113 altri, e
+dopo il lotto 27 ne restano 74 giudicati male (S-219). L'alternativa è
 una seconda chiamata piccola, dopo ogni risposta: «questo testo contiene una dieta, un farmaco o una
 diagnosi?», con la risposta trattenuta se dice sì.
 

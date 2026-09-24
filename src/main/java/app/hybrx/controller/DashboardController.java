@@ -253,8 +253,10 @@ public class DashboardController {
           sola si risponde. Le altre tornano domani, se ci sono ancora.
         */
         model.addAttribute("skipAsk", planned.missed(user.id()).stream().findFirst().orElse(null));
-        // Il primo giorno su cui «l'ho fatta un altro giorno» puo' spostarla: oggi, dell'atleta.
+        // I giorni su cui «l'ho fatta un altro giorno» puo' spostarla: da oggi, dell'atleta, fino
+        // all'ultimo che lo spostamento accetta.
         model.addAttribute("skipMoveFrom", athlete.now().today());
+        model.addAttribute("skipMoveTo", PlannedSessionService.lastMovableDay(athlete.now().today()));
         /*
           Le date che l'atleta ha segnato: una gara, un test, un rientro, un intervento.
 

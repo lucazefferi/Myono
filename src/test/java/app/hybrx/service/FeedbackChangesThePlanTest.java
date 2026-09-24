@@ -126,7 +126,8 @@ class FeedbackChangesThePlanTest {
 
         ArgumentCaptor<ProgrammeFeedback> saved = ArgumentCaptor.forClass(ProgrammeFeedback.class);
         verify(notes).save(saved.capture());
-        assertThat(saved.getValue().getNote()).isEqualTo("il giovedì ho il turno di notte");
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(saved.getValue(), "note"))
+                .isEqualTo("il giovedì ho il turno di notte");
         assertThat(org.springframework.test.util.ReflectionTestUtils.getField(saved.getValue(), "weekNumber")).isEqualTo((short) 7);
     }
 

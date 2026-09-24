@@ -69,6 +69,12 @@ public class MemoryService {
     private static final double DUPLICATE_DISTANCE = 0.12;
 
     /**
+     * How many neighbours inside {@link #DUPLICATE_DISTANCE} are looked at: enough to find one that
+     * lasts as long as the new note behind a few that do not (see {@code storeUnlessSaid}).
+     */
+    private static final int DUPLICATES_LOOKED_AT = 5;
+
+    /**
      * How many notes are read back at most, in {@link #listAll} and {@link #listOpen}. A ceiling on
      * the read, not on the table: the pruning is {@link #MAX_GENERATED_PER_USER}'s.
      */
@@ -297,8 +303,14 @@ public class MemoryService {
             MemorySource source) {
         try {
             float[] embedding = model.embed(cleaned);
-            List<MemoryEntry> alreadySaid =
-                    memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1);
+            // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
+            // never pruned, an observation the application wrote goes past three hundred: judged a
+            // duplicate of one, the athlete's sentence was not written, and went when the observation
+            // was pruned (giro 6).
+            List<MemoryEntry> alreadySaid = memories
+                    .findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT).stream()
+                    .filter(near -> source.isGenerated() || !near.source().isGenerated())
+                    .toList();
             if (!alreadySaid.isEmpty()) {
                 log.info("Memory for user {} not stored: it repeats one written on {}",
                         userId, alreadySaid.get(0).createdAt());
@@ -323,9 +335,9 @@ public class MemoryService {
      * ones written last month, so the old sentence goes.
      *
      * <p>Recorded, never refused, like {@link #rememberIfNew}: the completion that read the goals has
-     * just been paid, and this is its embedding.
+     * just been paid, and this is its embedding. No transaction here: the embedding is a call to the
+     * provider, and the replacement is one transaction in the repository, after it (giro 6).
      */
-    @org.springframework.transaction.annotation.Transactional
     public Remembered rememberGoals(UUID userId, String content) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
         String cleaned = content == null ? "" : content.strip();
@@ -336,8 +348,7 @@ public class MemoryService {
         budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
         try {
             float[] embedding = model.embed(cleaned);
-            memories.deleteBySourceFor(userId, MemorySource.PROFILE);
-            memories.save(idGenerator.newId(), userId, cleaned, embedding, MemorySource.PROFILE);
+            memories.replaceTheOne(idGenerator.newId(), userId, cleaned, embedding, MemorySource.PROFILE);
             return Remembered.STORED;
         } catch (RuntimeException e) {
             log.warn("Could not store the goals note for user {}: {}", userId, e.toString());
@@ -352,7 +363,8 @@ public class MemoryService {
      * <p>It went through {@link #remember}, which has neither: the tool, called as the rounds of one
      * turn allow, stored thirty notes, the same six sentences five times, past the two hundred the
      * notes page stops at - and the newest sixty are what every prompt reads, so the athlete's real
-     * notes left the prompt (scan, giro 5). Already said is kept: nothing the athlete said is lost.
+     * notes left the prompt (scan, giro 5). Already said is kept: nothing the athlete said is lost,
+     * because only another note that is never pruned counts as having said it (giro 6).
      *
      * @return true when the note is in the table, new or already there
      */

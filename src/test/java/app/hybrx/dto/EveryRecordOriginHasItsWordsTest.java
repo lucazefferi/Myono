@@ -29,7 +29,22 @@ class EveryRecordOriginHasItsWordsTest {
         try (Reader reader = Files.newBufferedReader(Path.of("src/main/resources", bundle), StandardCharsets.UTF_8)) {
             words.load(reader);
         }
-        assertThat(PersonalRecord.ORIGINS)
+        // Le costanti stringa della classe, lette per riflessione: un elenco scritto accanto a loro
+        // esisteva solo per questa prova, ed era una seconda copia da tenere al passo (giro 6).
+        java.util.List<String> origins = java.util.Arrays.stream(PersonalRecord.class.getFields())
+                .filter(field -> java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                        && field.getType() == String.class)
+                .map(field -> {
+                    try {
+                        return (String) field.get(null);
+                    } catch (IllegalAccessException e) {
+                        throw new IllegalStateException(e);
+                    }
+                })
+                .toList();
+        assertThat(origins).contains(PersonalRecord.DETECTED, PersonalRecord.RACE, PersonalRecord.MANUAL,
+                PersonalRecord.HAND);
+        assertThat(origins)
                 .allSatisfy(origin -> assertThat(words.getProperty("records.from." + origin))
                         .as("records.from." + origin + " in " + bundle)
                         .isNotBlank());

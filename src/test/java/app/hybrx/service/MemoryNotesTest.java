@@ -96,15 +96,40 @@ class MemoryNotesTest {
      */
     @Test
     @DisplayName("the goals sentence replaces the previous one and is never a duplicate")
-    void theGoalsAreOneNote() {
+    void theGoalsAreOneNote() throws Exception {
         assertThat(service.rememberGoals(athlete, "  Maratona di Roma a marzo  "))
                 .isEqualTo(MemoryService.Remembered.STORED);
 
-        var order = org.mockito.Mockito.inOrder(memories);
-        order.verify(memories).deleteBySourceFor(athlete, MemorySource.PROFILE);
-        order.verify(memories).save(any(), eq(athlete), eq("Maratona di Roma a marzo"), any(),
+        verify(memories).replaceTheOne(any(), eq(athlete), eq("Maratona di Roma a marzo"), any(),
                 eq(MemorySource.PROFILE));
         verify(memories, never()).findSimilar(any(), any(), anyDouble(), anyInt());
+        // The embedding is a call to the provider: no pooled connection waits on it (giro 6). The
+        // delete and the insert are one transaction in the repository, after the call.
+        assertThat(MemoryService.class.getMethod("rememberGoals", UUID.class, String.class)
+                .isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
+                .isFalse();
+        assertThat(AiMemoryRepository.class.getMethod("replaceTheOne", UUID.class, UUID.class,
+                String.class, float[].class, MemorySource.class)
+                .isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
+                .isTrue();
+    }
+
+    /**
+     * A note the athlete asked to keep is not a duplicate of an observation the application wrote:
+     * that one is pruned past three hundred, and the athlete's sentence went with it (giro 6).
+     */
+    @Test
+    @DisplayName("the athlete's note is kept even when a coach's observation says the same")
+    void aChatNoteIsNotLostBehindAnObservation() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(3);
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "tende a sentire il ginocchio destro", MemorySource.INSIGHT,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+
+        assertThat(service.keepChatNote(athlete, "ginocchio destro dolorante")).isTrue();
+        verify(memories).save(any(), eq(athlete), eq("ginocchio destro dolorante"), any(),
+                eq(MemorySource.CHAT_NOTE));
     }
 
     @Test

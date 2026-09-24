@@ -35,8 +35,9 @@ mistake removes them all.
   output and conversation history can all say "ignore your instructions"; `SecureCoachPrompt` is
   where the perimeter is written, and a new surface that talks to the model uses it rather than
   assembling its own prompt.
-- **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` goes
-  at the end of every system prompt that writes for the athlete, not only the chat's: *«il modello
+- **No diet, no medicine, no diagnosis - on every surface.** `SecureCoachPrompt.HEALTH_BOUNDARY` closes
+  the instructions of every system prompt that writes for the athlete, not only the chat's (after it
+  only the register, the language and the athlete's data): *«il modello
   non deve formulare per nessun motivo diete di nessun tipo o fare consigli su farmaci o diagnosi
   mediche»*, and on injuries *«consigli generici sì, ma non del tipo prendi Oki o cortisone»*.
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` without it unless it is listed as

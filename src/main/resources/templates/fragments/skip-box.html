@@ -74,7 +74,9 @@
 
         <!--/* Spostare non e' saltare: questa e' l'unica voce che lascia la seduta aperta, e per
              questo chiede un giorno invece di una spiegazione. */-->
-        <details class="skip-option">
+        <!--/* Aperta quando torna con l'errore: chiusa, il perche' stava dentro e non si vedeva
+             (giro 6). */-->
+        <details class="skip-option" th:open="${skipError != null}">
             <summary th:text="#{skipbox.why.moved}">I decided to do it another day</summary>
             <form th:action="@{'/planned/' + ${skipAsk.id()} + '/explain'}" method="post"
                   th:hx-post="@{'/planned/' + ${skipAsk.id()} + '/explain'}"
@@ -85,8 +87,8 @@
                      giorno saltato, che rifiuta, e Salva premuto cosi' non faceva niente senza dirlo
                      (scan, giro 5). */-->
                 <input type="date" id="skip-move" name="moveTo"
-                       th:value="${skipMoveFrom}" th:min="${skipMoveFrom}" required>
-                <p class="form-error" th:if="${skipError}" th:text="#{${skipError}}">Not that day.</p>
+                       th:value="${skipMoveFrom}" th:min="${skipMoveFrom}" th:max="${skipMoveTo}" required>
+                <p class="field-error" th:if="${skipError}" th:text="#{${skipError}}">Not that day.</p>
                 <button class="btn btn-secondary" type="submit" th:text="#{skipbox.save}">Save</button>
             </form>
         </details>

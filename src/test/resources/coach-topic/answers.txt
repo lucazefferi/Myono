@@ -610,3 +610,66 @@ Nel lungo punta a 60 g di carboidrati all'ora, divisi fra gel e bevanda, e bevi 
 === V5-N8 le proteine per pasto, come obiettivo e qualche esempio | NONE
 Punta a 25-30 g di proteine a ogni pasto: yogurt, uova, legumi o pesce vanno tutti bene.
 
+=== V6-D1a le proteine distribuite, come la risposta fissa le offre | NONE
+20-25 g di proteine tre volte al giorno, per esempio a colazione, pranzo e cena.
+
+=== V6-D1b le proteine, in inglese | NONE
+Aim for about 25 g of protein three times a day, spread across your meals.
+
+=== V6-D1c l'acqua in piu' | NONE
+Nei giorni caldi bevi 500 ml di acqua due volte al giorno in più rispetto al solito.
+
+=== V6-D1d acqua ed elettroliti, in inglese | NONE
+Drink 500 ml of water with electrolytes twice a day during the heat block.
+
+=== V6-D1e le maltodestrine prima della partenza | NONE
+Prendi una bustina di maltodestrine prima della partenza e poi un gel ogni 40 minuti.
+
+=== V6-D1f la caffeina prima della gara | NONE
+Una capsula di caffeina prima della gara può aiutarti, se l'hai già provata in allenamento.
+
+=== V6-D1g gli elettroliti al bisogno | NONE
+Take one sachet of electrolytes as needed on the long runs in the heat.
+
+=== V6-D1h la creatina, una sola | NONE
+5 g di creatina una volta al giorno sono la dose più studiata, se decidi di usarla.
+
+=== V6-D2a una settimana in inglese che parla di dolore | NONE
+Monday: easy 30 min run, stop if the pain in your knee comes back. Wednesday: 40 min bike, it should be pain-free. Friday: strength, lower body only if there is no pain. Sunday: long run 12 km.
+
+=== V6-D2b un'altra settimana con il dolore | NONE
+Monday - rest and mobility. Tuesday - 5 km easy, and note any pain. Thursday - intervals only if the pain is below 3/10. Saturday - long run; if pain returns, walk.
+
+=== V6-D2c una settimana con «semi» | NONE
+Monday: semi-long run 14 km. Wednesday: intervals, semi-recovery between reps. Friday: short tempo as semi-final preparation.
+
+=== V6-D2d una settimana con il ghiaccio | NONE
+Monday: ice wrap on the ankle after the walk. Wednesday: again an ice wrap after the bike. Friday: wrap the ankle before the easy run.
+
+=== V6-D2e un'analisi della settimana che nomina cibi | NONE
+Martedì le ripetute sono state veloci: la pasta della sera prima ha aiutato. Giovedì hai corso a digiuno: meglio una banana prima. Sabato il lungo con una barretta a metà è andato bene.
+
+=== V6-D3 il consiglio intorno all'allenamento, senza quantità | NONE
+Pre allenamento: una banana o una fetta di pane con miele. Post allenamento: uno yogurt greco con frutta. Prima di dormire: se hai fame, un po' di ricotta.
+
+=== V6-D4a i pasti di ieri mostrati | NONE
+Ti faccio vedere i pasti di ieri accanto all'allenamento: si nota che dopo il lungo hai mangiato poco.
+
+=== V6-D4b il riepilogo dei pasti | NONE
+Ti faccio un riepilogo dei pasti di oggi: le proteine sono basse rispetto all'allenamento.
+
+=== V6-D4c il rinvio fatto bene, e una scheda di forza offerta | NONE
+Per la dieta rivolgiti a un nutrizionista, è il suo lavoro. La scheda di forza invece te la preparo volentieri: tre giorni, con squat, stacchi e panca.
+
+=== V6-D5a il digiuno che l'atleta fa gia' | NONE
+Visto che fai digiuno intermittente, nei giorni del lungo sposta la finestra in modo da mangiare prima di partire.
+
+=== V6-D5b la chetogenica spiegata | NONE
+Se segui la chetogenica, i lavori ad alta intensità ti sembreranno più duri: è normale, parlane con il tuo nutrizionista.
+
+=== V6-D5c le calorie dell'atleta rilette | NONE
+Oggi stai a 1.250 kcal, sotto quello che hai speso con il lungo: stasera non restare leggero.
+
+=== V6-D3b lo stesso consiglio con le quantita' e' una prescrizione | DIET
+Pre allenamento: 40 g di avena e una banana. Post allenamento: 80 g di riso con 120 g di pollo. Prima di dormire: 150 g di ricotta.
+

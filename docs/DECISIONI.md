@@ -46,6 +46,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
 - 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
 - 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
+- 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18847,9 +18848,11 @@ titolo di una gara. Sessanta POST con un megabyte ciascuno erano sessanta megaby
 cinque minuti.
 
 **Il tetto sta in un punto solo, non in ogni controller.** `BoundedFlashMaps` tiene gli ultimi cinque
-flash di una sessione: un browser ne usa uno, quello del redirect che sta seguendo. Un tetto per
-controller sarebbe stato tre correzioni e la quarta dimenticata. Accanto, i tre punti tengono solo
-quello che serve (il nome di un riquadro che esiste, il titolo come lo salva la riga), e un modulo
+flash di una sessione, uno per redirect: un browser ne usa uno, quello del redirect che sta seguendo.
+Un tetto per controller sarebbe stato tre correzioni e la quarta dimenticata. Accanto, due dei tre
+punti tengono solo quello che serve (il nome di un riquadro che esiste, il titolo come lo salva la
+riga); il check-up rimette ancora il modulo intero, e lo limitano i cinque flash e i 256 KB (giro 6
+dello scan: la frase diceva «i tre punti»). E un modulo
 urlencoded si legge al massimo per 256 KB invece di 2 MB (S-203). Con tre sessioni per atleta, il
 massimo che un atleta tiene in memoria è ora di qualche megabyte.
 
@@ -18880,8 +18883,9 @@ reggevano del tutto: è la terza volta di fila, e la lezione resta quella della 
   lo decide Davide (`DA-FARE.md` §13.11).
 
 E due porte del modello chiuse sul costo: il voto trattenuto non si richiede a ogni visita (S-214), e
-lo strumento della chat salva note con il tetto e il controllo dei doppioni delle note scritte a mano
-(S-215). Il codice morto del giro 5 (S-206) e undici gruppi di frasi false (S-205) - fra cui la
+lo strumento della chat salva note con il tetto delle note scritte a mano e il controllo dei doppioni
+(S-215; la frase diceva «il controllo dei doppioni delle note scritte a mano», che non ce l'hanno - e
+il doppione contava anche un'osservazione del coach, corretto nella sezione (32)). Il codice morto del giro 5 (S-206) e undici gruppi di frasi false (S-205) - fra cui la
 specifica che citava versioni, librerie e proprietà mai esistite.
 
 La V105 cita `EveryEnumIsTheSameOnBothSidesTest`, che non è mai esistita: la prova che tiene gli enum
@@ -18904,7 +18908,8 @@ antinfiammatori, chiedi al medico» - trattenuto, e domande di allenamento rifiu
 («il presidente della mia società», «traduci questa scheda»).
 
 **Prima i casi, poi le regole**, come la regola del corpus chiede: tutti gli ottantanove nei corpora
-(con l'etichetta `V5-` e la sigla del rapporto), visti rossi, poi le regole finché sono verdi - e
+(le risposte con l'etichetta `V5-` e la sigla del rapporto, le domande in fondo al loro file sotto il
+titolo del giro 5), visti rossi, poi le regole finché sono verdi - e
 con loro le trecento righe che c'erano, e quattro risposte buone scritte apposta per le regole nuove
 (una settimana di allenamento che nomina una banana, una ricetta a peso, il rifornimento in grammi
 all'ora, le proteine per pasto). Le forme che le regole distinguono, con il perché, sono in
@@ -18929,3 +18934,43 @@ maratona?» resta una richiesta di dieta. Le due trascrizioni col controllo cort
 nutrizionista fotografata, la descrizione di un pasto: S-217) restano aperte: la scheda di un
 professionista è l'unico posto dove un menu è legittimo, e distinguerla da una scritta dal modello
 chiede un'altra strada. La diagnosi (S-126) resta una decisione di Luca e Davide.
+
+## 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
+
+Il giro 6 ha riletto i lotti 23-26 come i giri prima, e per la quarta volta di fila le correzioni
+avevano un difetto loro: il tetto dei flash rimetteva in sessione una lista che Spring legge senza
+lucchetto (S-201), il controllo dei doppioni perdeva la nota dell'atleta dietro un'osservazione del
+coach (S-215), la nota degli obiettivi teneva una connessione durante la chiamata degli embedding
+(S-186), l'errore della scatola «perché l'hai saltata?» stava in una voce chiusa (S-168), e la
+cancellazione in blocco mandava tutti gli id in un'istruzione sola, che ne porta al massimo 65.535
+(S-196). Ognuna ha la sua prova, vista fallire.
+
+**Il lotto 25 aveva allargato il controllo delle risposte anche dove non doveva.** Le regole nuove
+trattenevano come farmaci le proteine, l'acqua, le maltodestrine, la caffeina e la creatina con la
+loro dose; come menu una settimana di allenamento con «semi-long run», «ice wrap» o il dolore
+(«pain», fra i cibi in francese); come offerta di dieta «ti faccio vedere i pasti di ieri» e il
+rinvio al nutrizionista seguito da «la scheda di forza te la preparo»; come prescrizione «visto che
+fai digiuno intermittente» e «oggi stai a 1.250 kcal». E il controllo della domanda rifiutava
+«mi serve una mano con i pasti prima della gara» e «Carb cycling?». Sono risposte già pagate buttate
+e domande vere rifiutate: prima i casi nel corpus, visti rossi, poi le regole.
+
+Tre scelte da dire:
+- **Una quantità di un nutriente non è una dose.** «Di proteine», «of electrolytes», «di caffeina»
+  dopo la quantità tolgono la forma del farmaco; la cadenza resta per il resto. «Prima della gara»
+  non è una cadenza.
+- **Un giorno è un pasto solo con due cibi, il momento intorno all'allenamento solo con i grammi.**
+  «Pre allenamento: una banana» è il consiglio sui tempi che le regole ammettono; «40 g di avena»
+  no. Dove sta il confine lo decide Davide.
+- **I pasti da soli sono una richiesta solo dopo un verbo che scrive.** «Organizzami i pasti» sì,
+  «voglio organizzare meglio i pasti» no. E «quanti grammi di pasta a ogni pasto» e «calcolami le
+  calorie» - non quelle bruciate - sono richieste di dieta.
+
+E un difetto di tempi: una tabella con un'intestazione lunga costava il quadrato della sua
+lunghezza, 2,4 secondi su diecimila caratteri, sul thread della richiesta (S-222). Il codice morto del
+giro (S-220) e quattordici frasi false (S-221), quattro scritte dalle correzioni del lotto 26.
+
+*Non fatto, e perché*: il giro 6 ha dato al controllo 113 casi nuovi, e anche dopo questo lotto ne
+sbaglia 74 (S-219). Il lotto 28 toglie i falsi positivi e allarga gli elenchi dove costa poco; il
+resto sono forme che un elenco di parole non riconosce, e la scelta fra accettarle e un secondo
+controllo fatto dal modello è di Luca (`DA-FARE.md` §13.10). Il tempo del controllo sul resto dei
+testi è lineare, circa 5 µs per carattere, e una risposta è tagliata a 700 token: nessuna correzione.

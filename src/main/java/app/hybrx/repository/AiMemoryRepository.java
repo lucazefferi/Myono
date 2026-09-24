@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.MemorySource;
@@ -124,9 +125,18 @@ public class AiMemoryRepository {
                 resolved == null ? null : resolved.toInstant());
     }
 
-    /** Every memory of one source for this athlete: the goals sentence replaced by the next one. */
-    public int deleteBySourceFor(UUID userId, MemorySource source) {
-        return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = ?", userId, source.name());
+    /**
+     * The one memory of a source, replaced by this one: the goals sentence by the next.
+     *
+     * <p>Transactional here rather than at the caller, like {@code ActivityRepository}: the caller
+     * embeds the sentence first, a call to the provider, and a transaction around that held a pooled
+     * connection for the whole call (giro 6). Here the delete and the insert are one transaction, so
+     * the athlete never has none or two.
+     */
+    @Transactional
+    public void replaceTheOne(UUID id, UUID userId, String content, float[] embedding, MemorySource source) {
+        jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = ?", userId, source.name());
+        save(id, userId, content, embedding, source);
     }
 
     /**

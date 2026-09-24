@@ -209,7 +209,7 @@ class HabitEvidenceTest {
                 .doesNotContain("memory.remember(athlete");
         assertThat(memory)
                 .as("which compares by embedding, so the same claim in other words is caught")
-                .contains("memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1)");
+                .contains(".findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT)");
     }
 
     private static List<String> facts(List<Double> weeklyKm) {
