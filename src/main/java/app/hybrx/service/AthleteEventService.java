@@ -337,7 +337,7 @@ public class AthleteEventService {
     @Transactional(readOnly = true)
     public List<AthleteEventView> pastRaces(UUID userId, int page, int size) {
         LocalDate today = clock.today(userId);
-        return events.findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDesc(
+        return events.findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDescIdDesc(
                         userId, today, EventKind.thoseWithAResult(),
                         org.springframework.data.domain.PageRequest.of(Math.max(0, page), size))
                 .stream()

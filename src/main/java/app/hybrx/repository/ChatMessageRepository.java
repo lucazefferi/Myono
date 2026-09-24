@@ -31,10 +31,12 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
      *
      * <p>The only query in this repository without a user id, and deliberately so — it is what
      * *finds* the users, and it returns nothing but their ids. Every read of actual content below
-     * takes the tenant.
+     * takes the tenant. Active accounts only: compacting sends the history to the provider, and a
+     * suspended account is locked out on purpose (scan, giro 3, S-171).
      */
     @Query("""
             SELECT m.userId FROM ChatMessage m
+            WHERE m.userId IN (SELECT u.id FROM UserAccount u WHERE u.accountStatus = 'ACTIVE')
             GROUP BY m.userId
             HAVING count(m) > :threshold
             """)

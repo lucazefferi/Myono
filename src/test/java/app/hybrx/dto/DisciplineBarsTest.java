@@ -113,8 +113,10 @@ class DisciplineBarsTest {
                 .as("metres to kilometres, then against the weekly kilometre target")
                 .contains("week.distanceMeters() / 10.0 / discipline.weeklyKm().doubleValue()");
         assertThat(service)
-                .as("and a discipline counted in sessions is measured in sessions")
-                .contains("week.sessions() * 100.0 / discipline.weeklySessions()");
+                // In days with a session, not rows: two walks on one Monday are one day of the
+                // target, as on the week's percentage beside it (scan, giro 3, S-167).
+                .as("and a discipline counted in sessions is measured in days with a session")
+                .contains("week.days() * 100.0 / discipline.weeklySessions()");
     }
 
     /**

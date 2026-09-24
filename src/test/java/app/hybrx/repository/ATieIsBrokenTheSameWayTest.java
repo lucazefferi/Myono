@@ -32,7 +32,7 @@ class ATieIsBrokenTheSameWayTest {
         assertThat(read("ActivityQueryRepository.java"))
                 .contains("ORDER BY start_time DESC, id DESC LIMIT ?");
         assertThat(read("TrainingHistoryRepository.java"))
-                .contains("ORDER BY started_at DESC, id DESC\n            LIMIT ? OFFSET ?");
+                .contains("ORDER BY started_at DESC, id DESC\n                LIMIT ? OFFSET ?");
         assertThat(read("WeekProgressRepository.java"))
                 .contains("ORDER BY last_run ASC NULLS FIRST, p.id\n                LIMIT ?");
     }

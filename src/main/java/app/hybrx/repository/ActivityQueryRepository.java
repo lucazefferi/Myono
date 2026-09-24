@@ -351,7 +351,8 @@ public class ActivityQueryRepository {
                 SELECT (g.week_local AT TIME ZONE ?) AS week_start,
                        g.sport                        AS sport_type,
                        COALESCE(sum(a.distance_m), 0) AS meters,
-                       count(a.id)                    AS sessions
+                       count(a.id)                    AS sessions,
+                       count(DISTINCT (a.start_time AT TIME ZONE ?)::date) AS days
                 FROM grid g
                 LEFT JOIN activities a
                        ON a.user_id = ? AND a.sport_type = g.sport
@@ -365,8 +366,9 @@ public class ActivityQueryRepository {
                         rs.getTimestamp("week_start").toInstant(),
                         rs.getString("sport_type"),
                         rs.getDouble("meters"),
-                        rs.getInt("sessions")),
-                athleteZone, weeks, athleteZone, wanted, athleteZone, userId, weeks, athleteZone);
+                        rs.getInt("sessions"),
+                        rs.getInt("days")),
+                athleteZone, weeks, athleteZone, wanted, athleteZone, athleteZone, userId, weeks, athleteZone);
     }
 
     /**
@@ -413,9 +415,17 @@ public class ActivityQueryRepository {
                 }, userId, java.sql.Timestamp.from(from), java.sql.Timestamp.from(to));
     }
 
-    /** One discipline's totals in one week. */
+    /**
+     * One discipline's totals in one week.
+     *
+     * @param sessions the rows, which the bar prints as «2 ×»
+     * @param days     the athlete's days with at least one of them, which is what a target in
+     *                 sessions counts - «più allenamenti dello stesso tipo in un giorno contano come
+     *                 uno» - and what the week's percentage beside it already counted (scan, giro 3,
+     *                 S-167)
+     */
     public record SportWeek(Instant weekStart, String sportType, double distanceMeters,
-            int sessions) {
+            int sessions, int days) {
     }
 
     /** A single week's totals. */
@@ -597,14 +607,15 @@ public class ActivityQueryRepository {
                 WITH every_effort AS (
                     SELECT a.duration_s, a.distance_m,
                            (a.start_time AT TIME ZONE ?)::date AS on_day,
-                           false AS declared
+                           -- Un allenamento scritto a mano non e' «rilevato» (scan, giro 3, S-170).
+                           CASE WHEN a.source = 'MANUAL' THEN 'hand' ELSE 'detected' END AS origin
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.sport_type = 'RUNNING'
                        AND a.distance_m IS NOT NULL
                        AND a.duration_s > 0
                     UNION ALL
-                    SELECT r.duration_s, r.distance_m, r.happened_on, true
+                    SELECT r.duration_s, r.distance_m, r.happened_on, 'race'
                       FROM athlete_results r
                      WHERE r.user_id = ?
                        AND r.distance_m IS NOT NULL
@@ -613,7 +624,7 @@ public class ActivityQueryRepository {
                        -- cronometro in bici di 10 km era il record dei 10 km (scan S-144).
                        AND (r.sport IS NULL OR r.sport = 'RUNNING')
                 ), bucketed AS (
-                    SELECT duration_s, on_day, declared,
+                    SELECT duration_s, on_day, origin,
                            CASE WHEN distance_m BETWEEN  990  AND 1100  THEN '1k'
                                 WHEN distance_m BETWEEN 4950  AND 5500  THEN '5k'
                                 WHEN distance_m BETWEEN 9900  AND 10900 THEN '10k'
@@ -622,13 +633,13 @@ public class ActivityQueryRepository {
                            END AS bucket
                       FROM every_effort
                 ), ranked AS (
-                    SELECT bucket, duration_s, on_day, declared,
+                    SELECT bucket, duration_s, on_day, origin,
                            row_number() OVER (
                                PARTITION BY bucket ORDER BY duration_s, on_day) AS place
                       FROM bucketed
                      WHERE bucket IS NOT NULL
                 )
-                SELECT bucket, duration_s, on_day, declared
+                SELECT bucket, duration_s, on_day, origin
                   FROM ranked WHERE place = 1
                  ORDER BY CASE bucket WHEN '1k' THEN 1 WHEN '5k' THEN 2 WHEN '10k' THEN 3
                                       WHEN 'half' THEN 4 ELSE 5 END
@@ -637,7 +648,7 @@ public class ActivityQueryRepository {
                         rs.getString("bucket"),
                         rs.getInt("duration_s"),
                         rs.getObject("on_day", java.time.LocalDate.class),
-                        rs.getBoolean("declared")),
+                        rs.getString("origin")),
                 zone.getId(), userId, userId);
     }
 
@@ -768,15 +779,17 @@ public class ActivityQueryRepository {
             sql.append(" AND sport_type = ?");
             params.add(filter.sportType());
         }
+        // The athlete's days, not Greenwich's: at midnight UTC a run at half past midnight in Rome
+        // was the day before (scan, giro 3, S-165). UTC only when a caller gives no zone.
+        java.time.ZoneId zone = filter.zone() == null ? ZoneOffset.UTC : filter.zone();
         if (filter.from() != null) {
             sql.append(" AND start_time >= ?");
-            params.add(java.sql.Timestamp.from(filter.from().atStartOfDay(ZoneOffset.UTC).toInstant()));
+            params.add(java.sql.Timestamp.from(filter.from().atStartOfDay(zone).toInstant()));
         }
         if (filter.to() != null) {
             // Inclusive of the whole end day, which is what a person means by "up to the 14th".
             sql.append(" AND start_time < ?");
-            params.add(java.sql.Timestamp.from(
-                    filter.to().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
+            params.add(java.sql.Timestamp.from(filter.to().plusDays(1).atStartOfDay(zone).toInstant()));
         }
     }
 

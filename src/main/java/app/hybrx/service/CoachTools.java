@@ -139,12 +139,14 @@ public class CoachTools {
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         UUID userId = userIdFrom(context);
         LocalDate today = clock.today(userId);
+        java.time.ZoneId zone = clock.zoneOf(userId);
 
+        // The day in the athlete's zone at both ends: the date was right and the query read it at
+        // midnight UTC, so the run at half past midnight was still missing (scan, giro 3, S-165).
         List<ActivitySummary> todays = activities
-                .newest(userId, new ActivityFilter(null, today, today));
+                .newest(userId, new ActivityFilter(null, today, today, zone));
 
         log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
-        java.time.ZoneId zone = clock.zoneOf(userId);
         return Map.of("workouts",
                 todays.stream().map(row -> toToolShape(row, zone)).toList());
     }

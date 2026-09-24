@@ -2683,7 +2683,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   ricostruzione di `ActivityService`.
 
 ### S-165 — Giorni UTC nei tool del coach e nelle barre «per seduta» della home
-**BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · CORRETTO (lotto 19: ActivityFilter porta il fuso dell'atleta e il filtro per data lo usa (ARunAfterMidnightIsTodaysIT, rossa prima); le barre «per seduta» della home portano il giorno dell'atleta (ASessionBarCarriesTheAthletesDayTest))**
 
 - **Dove**: `ActivityQueryRepository.appendFilters` fa `from.atStartOfDay(ZoneOffset.UTC)`, e lo usano
   `CoachTools.getTodayWorkout` e `summarise`; `DashboardService.recentSessionVolumes` stampa
@@ -2694,7 +2694,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: il fuso dell'atleta nel filtro e nell'etichetta.
 
 ### S-166 — Lo storico conta le serie di tutte le sedute per mostrarne dieci
-**BASSO · VERIFICATO (giro 3, 24/09: EXPLAIN ANALYZE, 1000 atleti, 720k serie) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: EXPLAIN ANALYZE, 1000 atleti, 720k serie) · CORRETTO (lotto 19: prima la pagina, poi le serie delle sole sedute sulla pagina (LEFT JOIN LATERAL dopo il LIMIT); TheHistoryCountsOnlyThePagesSetsIT legge il piano vero: rossa sulla query vecchia, le serie lette per cinque righe e non per trenta sedute)**
 
 - **Dove**: `TrainingHistoryRepository.PAGE`, le due sottoquery `sets_done`/`sets_total` nel ramo
   `GYM`: PostgreSQL le calcola per ogni seduta dell'atleta, prima di `ORDER BY … LIMIT`. Il javadoc
@@ -2704,7 +2704,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: la variante misurata, e il javadoc che la descrive.
 
 ### S-167 — Il grafico per disciplina conta le righe, la percentuale della settimana i giorni
-**BASSO · VERIFICATO (giro 3, 24/09: due camminate lo stesso giorno, 1 giorno contro 2 sedute) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: due camminate lo stesso giorno, 1 giorno contro 2 sedute) · CORRETTO (lotto 19: la riga per disciplina porta le sedute (il «2 ×») e i giorni, e il bersaglio in sedute conta i giorni; TwoWalksOnADayAreOneDayOfTheTargetIT, rossa sul mutante)**
 
 - **Dove**: `ActivityQueryRepository.weeklyVolumesBySport` fa `count(a.id)` e
   `DashboardService.percentOfTarget` lo confronta con il bersaglio a sedute; la percentuale sulla
@@ -2714,7 +2714,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   «N ×» mostrato può restare in righe.
 
 ### S-168 — Una seduta fatta, spostata avanti, conta un giorno in più
-**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: la carta dice 2 giorni di corsa, la percentuale 1) · CORRETTO (lotto 19: moveTo rifiuta una seduta fatta (planned.error.done), l'agenda non offre tendina, «Sposta» né trascinamento; visto a 390 px, e con una richiesta vera la seduta resta sul suo giorno)**
 
 - **Dove**: `WeekProgressRepository.addTickedByHand` aggiunge il `planned_on` delle sedute `DONE`;
   `PlannedSessionService.moveTo` sposta anche una seduta `DONE`, e l'agenda offre «Sposta».
@@ -2729,14 +2729,14 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   una riga «tempi ufficiali» nel prompt. Da decidere.
 
 ### S-170 — Una corsa scritta a mano diventa un record «Rilevato»
-**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: una 10 km `MANUAL` prende la coccarda) · CORRETTO (lotto 19: la provenienza del record ha tre valori, e un allenamento MANUAL è «Scritto a mano»; ARunWrittenByHandIsNotDetectedIT, rossa sul mutante. La coccarda nello storico resta: è un record dell'atleta, detto da dove viene nella pagina dei record)**
 
 - **Dove**: `ActivityQueryRepository.records` scrive `false AS declared` per ogni attività, anche
   `source = 'MANUAL'`; la pagina la etichetta «Rilevato». La confusione di S-068 su un'altra pagina.
 - **Correzione proposta**: una corsa scritta a mano è «dichiarata», non «rilevata».
 
 ### S-171 — I lavori notturni del modello girano anche sugli account sospesi
-**BASSO · VERIFICATO (giro 3, 24/09: `findEngagedSince` restituisce l'atleta `SUSPENDED`) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: `findEngagedSince` restituisce l'atleta `SUSPENDED`) · CORRETTO (lotto 19: le intuizioni notturne e la compattazione trovano solo gli account ACTIVE; ASuspendedAccountIsNotWorkedAtNightIT, rossa prima. ItUsers crea atleti ACTIVE, come il suo javadoc diceva)**
 
 - **Dove**: `UserActivitySummaryRepository.findEngagedSince` (intuizioni notturne) e
   `ChatMessageRepository.findUsersWithMoreMessagesThan` (compattazione) non guardano
@@ -2746,7 +2746,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: solo gli account `ACTIVE`, nelle due query.
 
 ### S-172 — Una lettura che filtra l'atleta in Java, e una guardia che non la vede
-**BASSO · VERIFICATO (giro 3, 24/09: codice) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · CORRETTO (lotto 19: PlannedSessionRepository.findByUserIdAndIdIn, e LayeredArchitectureTest rifiuta ogni chiamata ai metodi per solo id ereditati sui repository degli atleti (rossa sull'unica); AWeekIsReadOnlyForItsAthleteIT)**
 
 - **Dove**: `WeekRearrangementService.apply` fa `sessions.findAllById(...)` e poi filtra `userId` in
   Java. Oggi non si sfrutta (gli id vengono dal server), ma è l'unica lettura che mette la proprietà
@@ -2756,7 +2756,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `findById`, `getReferenceById`, `deleteById` dei repository degli atleti.
 
 ### S-173 — Due elenchi a pagine ordinati su una data sola
-**BASSO · PLAUSIBILE (giro 3, 24/09: sul banco l'ordine è rimasto stabile) · APERTO**
+**BASSO · VERIFICATO (giro 3, lotto 19: riprodotto sul banco, una delle due letture restituiva i pari merito nell'ordine di scrittura) · CORRETTO (lotto 19: l'id come secondo criterio nelle due letture; APageOnADateHasATieBreakIT)**
 
 - **Dove**: `AthleteInjuryRepository.findByUserIdOrderByStartedOnDesc` e le gare passate di
   `AthleteEventRepository`: due infortuni lo stesso giorno possono cambiare pagina. Famiglia di S-046.

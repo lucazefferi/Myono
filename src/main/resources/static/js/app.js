@@ -2884,9 +2884,11 @@
 
   week.addEventListener('pointerdown', function (event) {
     var item = event.target.closest ? event.target.closest('.agenda-item') : null;
-    // Una seduta di un giorno passato non si sposta: il server rifiuterebbe comunque, e un
-    // trascinamento che finisce in una pagina di errore e' peggio di uno che non parte.
-    if (!item || item.closest('.agenda-day').dataset.past === 'true') {
+    // Una seduta di un giorno passato non si sposta, e nemmeno una fatta (scan, giro 3, S-168): il
+    // server rifiuterebbe comunque, e un trascinamento che finisce in una pagina di errore e'
+    // peggio di uno che non parte.
+    if (!item || item.closest('.agenda-day').dataset.past === 'true'
+        || item.classList.contains('agenda-item-done')) {
       return;
     }
     pending = item;

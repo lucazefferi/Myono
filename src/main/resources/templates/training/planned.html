@@ -518,6 +518,7 @@
                       browser lo butta via.
                     */-->
                     <input type="hidden" class="agenda-day-field" form="agenda-moves"
+                           th:unless="${booked.isDone()}"
                            th:name="'day-' + ${booked.id()}" th:value="${booked.plannedOn()}">
 
                     <!--/*
@@ -786,6 +787,9 @@
                       Resta un <label> legato alla tendina: e' una frase, ma e' ancora l'etichetta di
                       quel campo, e toccarla deve aprirlo come prima.
                     */-->
+                    <!--/* Una seduta fatta non si sposta (scan, giro 3, S-168): niente tendina,
+                         niente «Sposta», e lo script non la trascina. */-->
+                    <th:block th:unless="${booked.isDone()}">
                     <label class="field-label agenda-move-hint"
                            th:for="'to-' + ${booked.id()}"
                            th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
@@ -801,6 +805,7 @@
                             Thursday 14/08
                         </option>
                     </select>
+                    </th:block>
 
                     <!--/*
                       I tre comandi, in fila.
@@ -815,7 +820,7 @@
                       qualcosa scopre sei campi.
                     */-->
                     <div class="agenda-panel-controls">
-                        <form class="agenda-move" method="post"
+                        <form class="agenda-move" method="post" th:unless="${booked.isDone()}"
                               th:id="'move-' + ${booked.id()}"
                               th:attr="data-session=${booked.id()}"
                               th:action="@{'/planned/' + ${booked.id()} + '/move'}">

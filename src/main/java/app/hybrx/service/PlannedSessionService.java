@@ -946,6 +946,12 @@ public class PlannedSessionService {
         if (day.equals(session.getPlannedOn())) {
             return null;
         }
+        // Una seduta fatta resta sul giorno in cui e' stata fatta: spostata, la carta del prossimo
+        // allenamento contava il suo giorno nuovo come fatto, accanto a quello della corsa che
+        // l'aveva chiusa (scan, giro 3, S-168). La pagina non la offre; qui la regola.
+        if (session.getStatus() == app.hybrx.model.PlannedStatus.DONE) {
+            return "planned.error.done";
+        }
         session.moveTo(day);
         closeIfAlreadyDone(userId, day);
         // Il "prossimo allenamento" e la striscia dei sette giorni escono da una lettura in cache:

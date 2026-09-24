@@ -50,16 +50,19 @@ public class UserActivitySummaryRepository {
         // this replaces filtered on the date alone, which no index starts from, so every night it
         // read all four tables for every athlete (scan S-043). This costs a few index lookups per
         // account, and stops at the first table that answers.
+        // Active accounts only: a suspended one is locked out on purpose, and a pending one never
+        // came in - neither has anything to send to the provider at night (scan, giro 3, S-171).
         return jdbc.queryForList("""
                 SELECT u.id FROM users u
-                 WHERE EXISTS (SELECT 1 FROM activities a
+                 WHERE u.account_status = 'ACTIVE'
+                   AND (EXISTS (SELECT 1 FROM activities a
                                 WHERE a.user_id = u.id AND a.start_time >= ?)
                     OR EXISTS (SELECT 1 FROM weight_entries w
                                 WHERE w.user_id = u.id AND w.weighed_on >= ?)
                     OR EXISTS (SELECT 1 FROM daily_check_ins c
                                 WHERE c.user_id = u.id AND c.check_in_date >= ?)
                     OR EXISTS (SELECT 1 FROM nutrition_entries n
-                                WHERE n.user_id = u.id AND n.logged_on >= ?)
+                                WHERE n.user_id = u.id AND n.logged_on >= ?))
                 """,
                 UUID.class,
                 java.sql.Timestamp.from(since),

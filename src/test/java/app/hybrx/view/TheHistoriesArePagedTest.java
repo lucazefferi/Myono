@@ -81,7 +81,7 @@ class TheHistoriesArePagedTest {
                 "src/main/java/app/hybrx/repository/AthleteEventRepository.java"));
         assertThat(repo)
                 .as("passate, del tipo giusto, dalla piu' recente e una pagina per volta")
-                .contains("findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDesc")
+                .contains("findByUserIdAndEventOnLessThanAndKindInOrderByEventOnDescIdDesc")
                 .contains("Pageable page")
                 .as("e il conteggio, senza il quale il pager non sa se c'e' una pagina dopo")
                 .contains("countByUserIdAndEventOnLessThanAndKindIn");

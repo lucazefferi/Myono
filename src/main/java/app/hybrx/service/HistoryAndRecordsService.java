@@ -232,7 +232,7 @@ public class HistoryAndRecordsService {
                     handWins ? written.getMeasure().format(written.getValue())
                             : best.timeAsWritten(),
                     handWins ? writtenOn(written, zone) : best.when(),
-                    handWins ? "hand" : best.declared() ? "race" : "detected",
+                    handWins ? "hand" : best.origin(),
                     written == null ? null : mineOf(written),
                     // L'ordine della corsa sono i METRI, non il tempo: le cinque distanze si
                     // leggono dalla piu' corta alla piu' lunga, e il tempo di una maratona e' il
@@ -440,7 +440,7 @@ public class HistoryAndRecordsService {
      */
     @Transactional(readOnly = true)
     public List<AthleteInjury> injuries(UUID userId, int page) {
-        return injuries.findByUserIdOrderByStartedOnDesc(userId,
+        return injuries.findByUserIdOrderByStartedOnDescIdDesc(userId,
                 PageRequest.of(Math.max(0, page), A_PAGE));
     }
 

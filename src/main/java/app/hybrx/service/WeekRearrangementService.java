@@ -190,10 +190,9 @@ public class WeekRearrangementService {
             return "empty_rearrangement";
         }
         LocalDate today = clock.today(userId);
-        Map<UUID, PlannedSession> rows = sessions.findAllById(steps.stream()
+        Map<UUID, PlannedSession> rows = sessions.findByUserIdAndIdIn(userId, steps.stream()
                         .map(Step::sessionId).filter(Objects::nonNull).collect(Collectors.toSet()))
                 .stream()
-                .filter(row -> row.getUserId().equals(userId))
                 .collect(Collectors.toMap(PlannedSession::getId, Function.identity()));
 
         for (Step step : steps) {

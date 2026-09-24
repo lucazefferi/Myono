@@ -40,9 +40,13 @@ class MappedColumnsExistTest {
     private static final Pattern READS = Pattern.compile(
             "(?:rs\\.get\\w+\\(|nullable\\w+\\(rs,\\s*)\"([a-z_][a-z0-9_]*)\"");
 
-    /** La lista di colonne di una SELECT: da {@code SELECT} fino al {@code FROM} allo stesso livello. */
+    /**
+     * La lista di colonne della SELECT che esce: da {@code SELECT} fino a {@code FROM page}. Dal
+     * giro 3 (S-166) lo storico prende prima la pagina e poi conta le serie delle sue righe: la
+     * SELECT che produce le colonne del mapper e' quella sulla pagina, non quella sulla UNION.
+     */
     private static final Pattern OUTER_SELECT = Pattern.compile(
-            "SELECT ((?:(?!SELECT)[\\s\\S])*?)\\n\\s*FROM \\(");
+            "SELECT ((?:(?!SELECT)[\\s\\S])*?)\\n\\s*FROM page p");
 
     @Test
     @DisplayName("lo storico: ogni colonna letta dal mapper è nella SELECT esterna")
@@ -52,7 +56,7 @@ class MappedColumnsExistTest {
 
         Matcher outer = OUTER_SELECT.matcher(source);
         assertThat(outer.find())
-                .as("la query dello storico avvolge una UNION in una SELECT che elenca le colonne")
+                .as("la query dello storico legge la pagina con una SELECT che elenca le colonne")
                 .isTrue();
         String produced = outer.group(1);
 

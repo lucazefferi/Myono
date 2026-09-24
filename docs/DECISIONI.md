@@ -38,6 +38,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
 - 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
 - 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
+- 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18682,3 +18683,35 @@ rispondere (S-185).
 
 *Non fatto, e perché*: le serrature restano nel processo, come prima - una seconda istanza avrebbe
 bisogno della riga di quota descritta in `DA-FARE.md`.
+
+## 2026-09-24 (24) — Giro 3 dello scan, lotto 19: i numeri che due parti della stessa schermata dicevano diversi
+
+Le voci basse sulle query del giro 3 avevano quasi tutte la stessa forma: **due letture della stessa
+cosa che rispondevano diverso**, una giusta e una no.
+
+- **Il giorno** (S-165). Il coach chiedeva «l'allenamento di oggi» con il giorno dell'atleta, e la
+  query lo leggeva a mezzanotte UTC: la corsa delle 00:30 di Roma non era di oggi. E le barre «per
+  seduta» della home stampavano la data UTC accanto al grafico settimanale che usava già il fuso. Il
+  filtro ora porta il fuso, e la home lo usa.
+- **Le sedute contro i giorni** (S-167). «Più allenamenti dello stesso tipo in un giorno contano come
+  uno» lo faceva la percentuale della settimana e non la barra per disciplina. La riga porta tutti e
+  due: le sedute per il «2 ×» che si vede, i giorni per il bersaglio.
+- **Una seduta fatta e poi spostata** (S-168) contava il suo giorno nuovo come fatto. Non si sposta
+  più: il servizio lo rifiuta, e l'agenda non offre tendina, «Sposta» né trascinamento.
+- **Un record scritto a mano presentato come misurato** (S-170): la provenienza ha tre valori.
+- **L'ordine dei pari merito** (S-173), riprodotto sul banco: l'id come secondo criterio.
+
+Tre cose di regola, non di numeri. **I lavori notturni del modello girano solo sugli account attivi**
+(S-171): un account sospeso è chiuso fuori apposta, e i suoi dati andavano al fornitore ogni notte.
+**L'atleta sta nella query anche per i metodi ereditati** (S-172), e una regola ArchUnit guarda le
+chiamate, non solo le dichiarazioni. **Lo storico conta le serie delle sole sedute della pagina**
+(S-166): la prova legge il piano di PostgreSQL, perché la voce era un costo e un costo si misura.
+
+Un effetto a catena da dire: `ItUsers` creava atleti `PENDING` mentre il suo javadoc diceva
+«abilitato». Con il filtro della notte una IT è diventata rossa per questo; il costruttore ora li crea
+`ACTIVE`, come diceva.
+
+*Non fatto, e perché*: S-169 (i tempi di gara dichiarati nel prompt del coach) è una decisione di
+prodotto; S-174 (una `SELECT` in più per seduta salvando un programma) resta da misurare su un
+percorso raro. La coccarda dello storico resta anche su una corsa scritta a mano: è un record
+dell'atleta, e la pagina dei record dice da dove viene.

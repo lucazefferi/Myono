@@ -4,7 +4,6 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -445,7 +444,8 @@ public class DashboardService {
             return (int) Math.round(week.distanceMeters() / 10.0 / discipline.weeklyKm().doubleValue());
         }
         if (discipline.weeklySessions() != null && discipline.weeklySessions() > 0) {
-            return (int) Math.round(week.sessions() * 100.0 / discipline.weeklySessions());
+            // Days, not rows: two walks on one Monday are one day of the target (scan, giro 3, S-167).
+            return (int) Math.round(week.days() * 100.0 / discipline.weeklySessions());
         }
         return null;
     }
@@ -506,10 +506,13 @@ public class DashboardService {
                 .max().orElse(0);
         // Newest first from the database so the LIMIT lands on the right end; drawn oldest first,
         // like the weekly chart beside it, so time runs the same way in both.
+        // The athlete's day, like the weekly chart beside it: in UTC a run at half past midnight in
+        // Rome carried the day before (scan, giro 3, S-165).
+        ZoneId zone = clock.zoneOf(userId);
         List<DashboardSummary.WeeklyVolumePoint> bars = new ArrayList<>();
         for (var session : sessions) {
             bars.add(0, new DashboardSummary.WeeklyVolumePoint(
-                    WEEK_LABEL.format(session.startedAt().atZone(ZoneOffset.UTC)),
+                    WEEK_LABEL.format(session.startedAt().atZone(zone)),
                     session.distanceMeters() / 1000.0,
                     1,
                     furthest > 0 ? session.distanceMeters() * 100.0 / furthest : 0,

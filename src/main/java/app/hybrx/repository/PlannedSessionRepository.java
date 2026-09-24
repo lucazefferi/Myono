@@ -29,6 +29,13 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     Optional<PlannedSession> findByIdAndUserId(UUID id, UUID userId);
 
     /**
+     * Several of this athlete's sessions at once. The athlete is in the query and not in a filter
+     * afterwards: the week's rearrangement read them with {@code findAllById} and dropped the other
+     * athletes' rows in Java (scan, giro 3, S-172), the one read in the project that did.
+     */
+    List<PlannedSession> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
+
+    /**
      * A span of days, in the order the athlete reads them.
      *
      * <p>The span is in the athlete's own calendar and is worked out by the caller: this repository

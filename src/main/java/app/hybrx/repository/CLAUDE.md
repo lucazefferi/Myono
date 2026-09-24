@@ -36,3 +36,11 @@ parameters to PostgreSQL, which cannot know they will carry the same zone and re
 23/09 and three commits waited behind it. **A query that only a mock has run has not been
 run**: the service tests were green because the repository was mocked. New SQL gets an `*IT` against
 a real PostgreSQL (`@RequiresDocker`, see `TheEnergyQueryReadsNumericIT`); it skips here and runs in CI.
+
+**L'atleta sta nella query anche quando il metodo lo eredita.** `findById`, `findAllById` e compagni
+arrivano con ogni repository di Spring Data, e prendono un id da solo: la settimana leggeva le sedute
+così e toglieva quelle degli altri in Java (S-172). Si dichiara `findByUserIdAndIdIn`;
+`LayeredArchitectureTest` rifiuta la chiamata. **E un elenco a pagine ordinato su una data ha l'id
+come secondo criterio** (`...OrderByStartedOnDescIdDesc`): due righe dello stesso giorno sono pari
+merito, e il piano le mette in un ordine qualunque - una passa di pagina o compare due volte (S-046,
+S-173).

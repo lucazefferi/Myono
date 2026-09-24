@@ -64,7 +64,7 @@ class ADeclaredRideIsNotARunningRecordIT extends DatabaseIntegrationTestBase {
         result("CYCLING", 10_000, 15 * 60);
 
         assertThat(activities.records(athlete, ROME))
-                .extracting(record -> record.distance() + " " + record.seconds() + " " + record.declared())
-                .containsExactly("5k 1500 true", "10k 2700 true");
+                .extracting(record -> record.distance() + " " + record.seconds() + " " + record.origin())
+                .containsExactly("5k 1500 race", "10k 2700 race");
     }
 }
