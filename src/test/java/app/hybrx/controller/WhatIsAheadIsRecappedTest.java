@@ -67,7 +67,7 @@ class WhatIsAheadIsRecappedTest {
 
     private AthleteEventView race(String title, long daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), EventKind.RACE,
-                title, null, SportType.RUNNING, daysAway);
+                title, null, SportType.RUNNING, daysAway, null, null);
     }
 
     private Model open() {

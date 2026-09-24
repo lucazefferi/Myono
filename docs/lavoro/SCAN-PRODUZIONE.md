@@ -2449,6 +2449,72 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `ATurnCutShortIsStillBilledTest`.
 - **Sforzo**: dieci minuti; il banco, un'ora.
 
+### S-146 — «Termina allenamento» cancellava la nota della seduta
+**ALTO · VERIFICATO (giro 3, 24/09: sull'applicazione vera in locale - nota salvata, poi «Termina» come lo manda il modulo, e `workout_sessions.notes` a null) · CORRETTO (`finish` non legge né scrive più la nota; FinishingKeepsTheSessionNoteTest e AFormSendsWhatItsHandlerReadsTest, viste fallire)**
+
+- **Dove**: `WorkoutSessionController.finish` leggeva `notes`; il modulo «Termina»
+  (`fragments/workout-tracker.html`, `session-actions-finish`) è accanto a quello della nota e non
+  la manda; `WorkoutSessionService.finish` faceva `session.updateNotes(clean(notes))` senza
+  condizioni. Dal primo commit (13/09).
+- **Scenario**: l'atleta scrive durante la seduta «il ginocchio ha cominciato a far male alla terza
+  serie» (salvata uscendo dal campo), poi preme «Termina»: la nota diventa null. Subito dopo la
+  chiusura legge «tutto quello che ha scritto» per farne una nota del coach - e trova niente, quindi
+  `readAndRemember` non viene nemmeno chiamato; l'analisi di fine seduta non la vede; la seduta
+  finita non la mostra.
+- **Verifica**: VERIFICATO eseguendo sull'applicazione vera (jar del ramo, PostgreSQL locale): nota
+  «mi fa male il ginocchio sinistro» salvata, «Termina», `notes` = NULL. La prova nuova è rossa sul
+  codice di prima.
+- **Impatto**: nessun euro; la perdita silenziosa di ogni nota di seduta, cioè proprio delle frasi
+  sul corpo che la chiusura esisteva per non perdere. Query di sola lettura per contare il danno in
+  produzione: `SELECT count(*) FILTER (WHERE notes IS NOT NULL), count(*) FROM workout_sessions
+  WHERE finished_at IS NOT NULL;` (la previsione è zero note).
+- **Correzione**: la nota non è più un parametro della chiusura: è già salvata dal suo modulo, e la
+  chiusura la legge com'è.
+- **Sforzo**: un'ora.
+
+### S-147 — Correggere una gara ne cancellava l'ora di partenza e la durata
+**MEDIO · VERIFICATO (giro 3, 24/09: sull'applicazione vera - 08:30 e 105 minuti, poi il titolo corretto con il modulo di modifica, e tutte e due a null) · CORRETTO (il modulo di modifica porta ora e durata, precompilate; AFormSendsWhatItsHandlerReadsTest e TheHistoryAndRecordsPagesRenderTest, viste fallire)**
+
+- **Dove**: `AthleteEventController.edit` legge `startsAt`, `expectedHours`, `expectedMinutes`; il
+  modulo `eventEdit` (`fragments/athlete-events.html`) non li aveva; `AthleteEventService.change`
+  chiama `planTiming` con quello che arriva. Dal 22/09, quando il modulo che segna una gara ha avuto
+  ora e durata e quello che la corregge no.
+- **Scenario**: una mezza segnata con partenza 08:30 e 1h45; l'atleta corregge il titolo. Ora e
+  durata diventano null, e «com'è andata?» arriva a mezzanotte invece che alle 10:15; i due valori
+  non si potevano più rimettere senza cancellare e riscrivere la gara.
+- **Verifica**: VERIFICATO eseguendo sull'applicazione vera; le due prove nuove sono rosse senza i
+  campi nel modulo.
+- **Correzione**: il modulo di modifica ha le stesse caselle del modulo che segna, precompilate
+  (`AthleteEventView.startsAt`, `expectedHoursPart`, `expectedMinutesPart`; i due getter
+  dell'entità erano stati tolti dalla potatura 7a perché nessuno li leggeva - il segno del difetto).
+- **Sforzo**: un'ora.
+
+### S-148 — «Giorno suo» non toglieva un abbinamento, e il livello non si svuotava
+**MEDIO · VERIFICATO (giro 3, 24/09: `UserDisciplineRepository.replaceAll` eseguita su PostgreSQL, banco locale) · CORRETTO (chi salva dice cosa la sua pagina ha chiesto, `AthleteDiscipline.Asked`, e lì il vuoto cancella; ThePairingAndTheLevelCanBeUndoneIT, vista fallire sul banco)**
+
+- **Dove**: `UserDisciplineRepository.replaceAll` ricadeva sul valore salvato per ogni abbinamento
+  e livello vuoto, per non cancellare quello che una pagina non chiede (gli obiettivi non chiedono
+  né l'uno né l'altro). Ma lo faceva anche sulla pagina che li chiede.
+- **Scenario**: sulla pagina della settimana l'atleta sceglie «Giorno suo» per sciogliere corsa e
+  palestra: l'abbinamento resta, e ogni tentativo spende un'interazione, perché lo stesso bottone
+  chiede la settimana al coach. Sulla pagina degli sport del primo accesso, svuotare anni, passi e
+  massimali lascia quelli di prima.
+- **Verifica**: VERIFICATO eseguendo sul banco: la prova è rossa sul codice di prima nei due casi
+  «pagina che chiede», verde nei due «pagina che non chiede».
+- **Correzione**: un parametro, `Asked` (`NOTHING` per gli obiettivi e il coach, `PAIRING` per la
+  settimana, `LEVEL` per la pagina degli sport): solo dove la pagina chiede, il vuoto vuol dire vuoto.
+- **Sforzo**: due ore.
+
+### S-149 — La frase degli obiettivi «resta come nota» solo con «Analizza»
+**BASSO · VERIFICATO (giro 3, 24/09: catena letta - `saveGoals` lega un `GoalsForm` senza la frase, la sola strada che la conserva è `readGoalText`) · CORRETTO (il suggerimento dice quale bottone la conserva)**
+
+- **Dove**: `onboarding/goals.html`; `onboarding.goals.textHint` diceva «quello che scrivi resta
+  come nota», e con «Avanti» la frase si perdeva.
+- **Correzione**: il suggerimento dice «Premi Analizza: ...». Tenerla anche con «Avanti» vorrebbe
+  dire una nota in più per chi ha già premuto Analizza (la casella resta piena), cioè un doppione:
+  non fatto, di proposito.
+- **Sforzo**: dieci minuti.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

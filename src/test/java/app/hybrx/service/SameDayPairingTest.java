@@ -23,16 +23,15 @@ import app.hybrx.model.SportType;
  * unire in modo che la programmazione capisca che deve metterle nello stesso giorno."
  *
  * <p>It is stored beside the discipline rather than on the form that asks for a week, because it is
- * not a fact about one week: it is how that person trains. Which is also what makes the dangerous
- * case the one this test spends most of its length on — three separate pages write the discipline
- * list, and only one of them asks about pairing.
+ * not a fact about one week: it is how that person trains. The dangerous case - three separate
+ * pages write the discipline list, and only one of them asks about pairing - is executed on
+ * PostgreSQL by {@code ThePairingAndTheLevelCanBeUndoneIT}; it used to be checked here by reading
+ * the repository's source for the line that did it.
  */
 class SameDayPairingTest {
 
     private static final Path MIGRATION =
             Path.of("src/main/resources/db/migration/V54__disciplines_on_the_same_day.sql");
-    private static final Path REPOSITORY =
-            Path.of("src/main/java/app/hybrx/repository/UserDisciplineRepository.java");
     private static final Path FORM = Path.of("src/main/resources/templates/training/weekly.html");
     private static final Path PROMPT =
             Path.of("src/main/java/app/hybrx/service/PlanProposalService.java");
@@ -76,30 +75,6 @@ class SameDayPairingTest {
                 .filter(row -> SportType.STRENGTH.id().equals(row.getSport()))
                 .findFirst().orElseThrow();
         assertThat(gym.getSameDayAs()).as("the arrow points one way only").isNull();
-    }
-
-    /**
-     * The one that would go wrong silently.
-     *
-     * <p>Three pages write the whole discipline list — the goals page, the guided setup, and the
-     * form that asks for a week — and only the last of them asks about pairing. Without this, saving
-     * the goals page would clear a pairing declared elsewhere, and nothing on screen would say so.
-     */
-    @Test
-    @DisplayName("saving the discipline list somewhere else does not clear the pairing")
-    void thePairingSurvivesASaveThatDoesNotAskAboutIt() throws IOException {
-        String repository = read(REPOSITORY);
-
-        assertThat(repository)
-                .as("what was stored is read before the delete, and re-applied after the insert")
-                .contains("for (AthleteDiscipline stored : findFor(userId)) {")
-                .contains("SportType partner = discipline.sameDayAs() != null\n"
-                        + "                    ? discipline.sameDayAs()\n"
-                        + "                    : pairing.get(discipline.sport());");
-        assertThat(repository)
-                .as("and an arrow pointing at a discipline that is no longer selected is dropped")
-                .contains("if (partner == null || !keeping.contains(partner) "
-                        + "|| partner == discipline.sport()) {");
     }
 
     @Test

@@ -554,7 +554,9 @@ public class CoachOperations {
         if (refusal != null) {
             return Map.of("status", "not_applied", "reason", refusal);
         }
-        String writeRefusal = users.updateGoals(userId, payload.toForm());
+        // Il coach non chiede né abbinamenti né livelli: quelli salvati restano (scan S-148).
+        String writeRefusal = users.updateGoals(userId, payload.toForm(),
+                app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
         return writeRefusal == null
                 ? Map.of("status", "applied", "action", "goals_updated")
                 : Map.of("status", "not_applied", "reason", writeRefusal);

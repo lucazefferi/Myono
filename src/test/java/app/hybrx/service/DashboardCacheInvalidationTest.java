@@ -64,7 +64,7 @@ class DashboardCacheInvalidationTest {
 
         service.updateDisciplines(athlete, List.of(running));
 
-        verify(disciplines).replaceAll(eq(athlete), any(), any());
+        verify(disciplines).replaceAll(eq(athlete), any(), any(), eq(AthleteDiscipline.Asked.PAIRING));
         verify(dashboard).invalidate(athlete);
     }
 }

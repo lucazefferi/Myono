@@ -303,10 +303,12 @@ public class UserService {
      * <p>The target weight is cleared when the goal that needs one is not ticked: a number nothing
      * refers to would keep influencing the coach's context long after the athlete stopped aiming at it.
      *
+     * @param asked what the page asked for besides the goals: the onboarding sports page asks the
+     *     level, and there emptying it clears it (scan S-148)
      * @return null when it was saved, or a message key explaining the refusal
      */
     @Transactional
-    public String updateGoals(UUID userId, GoalsForm form) {
+    public String updateGoals(UUID userId, GoalsForm form, AthleteDiscipline.Asked asked) {
         UserAccount account = require(userId);
         String refusal = goalsRefusal(account, form);
         if (refusal != null) {
@@ -318,7 +320,7 @@ public class UserService {
         goals.replaceAll(userId, form.selectedWithDetails());
         // The weekly targets moved here from the profile: they are intentions, they belong with the
         // goals they serve, and they are the denominator of the dashboard's percentage.
-        disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId));
+        disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId), asked);
         dashboard.invalidate(userId);
         return null;
     }
@@ -552,11 +554,14 @@ public class UserService {
      * <p>It matters more there than it looks: the coach's proposed week is bounded by the disciplines
      * the athlete has declared, so somebody who never opened the goals page could press the button
      * and be handed an empty week with no way of knowing why. Asking here closes that.
+     *
+     * <p>The page asks for the pairing on every discipline it sends, so an empty one - «on its
+     * own» - removes a stored pairing instead of falling back to it (scan S-148).
      */
     @Transactional
     public void updateDisciplines(UUID userId, List<AthleteDiscipline> chosen) {
         require(userId);
-        disciplines.replaceAll(userId, chosen, thisMonday(userId));
+        disciplines.replaceAll(userId, chosen, thisMonday(userId), AthleteDiscipline.Asked.PAIRING);
         dashboard.invalidate(userId);
     }
 

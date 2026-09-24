@@ -164,4 +164,14 @@ public class AthleteEvent {
     public SportType getSport() {
         return sport;
     }
+
+    /** L'ora di partenza, per il modulo che la corregge: senza, correggere la data la cancellava. */
+    public java.time.LocalTime getStartsAt() {
+        return startsAt;
+    }
+
+    /** La durata prevista in minuti, per lo stesso modulo e la stessa ragione (scan S-147). */
+    public Short getExpectedMinutes() {
+        return expectedMinutes;
+    }
 }

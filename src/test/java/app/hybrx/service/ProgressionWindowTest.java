@@ -84,7 +84,7 @@ class ProgressionWindowTest {
     @Test
     @DisplayName("finishing a workout reads a bounded page of past runs, never the whole history")
     void theHistoryReadIsPaged() {
-        service.finish(athlete, sessionId, null);
+        service.finish(athlete, sessionId);
 
         ArgumentCaptor<Pageable> page = ArgumentCaptor.forClass(Pageable.class);
         verify(sessions).findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(

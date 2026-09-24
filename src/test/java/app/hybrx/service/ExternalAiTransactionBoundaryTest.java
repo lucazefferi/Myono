@@ -33,7 +33,7 @@ class ExternalAiTransactionBoundaryTest {
         assertNotTransactional(WorkoutSessionService.class.getMethod(
                 "requestExerciseFeedback", UUID.class, UUID.class, UUID.class));
         assertNotTransactional(WorkoutSessionService.class.getMethod(
-                "finish", UUID.class, UUID.class, String.class));
+                "finish", UUID.class, UUID.class));
     }
 
     @Test

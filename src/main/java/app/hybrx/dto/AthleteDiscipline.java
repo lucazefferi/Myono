@@ -93,6 +93,24 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
         this(sport, weeklyKm, weeklySessions, sameDayAs, Level.NOTHING_DECLARED);
     }
 
+    /**
+     * Cosa ha chiesto la pagina che salva le discipline, e quindi cosa vuol dire un campo vuoto.
+     *
+     * <p>Le pagine sono tre e ognuna chiede una parte diversa: la settimana con quale disciplina se
+     * ne condivide il giorno, il primo accesso il livello, gli obiettivi nessuno dei due. Un campo
+     * che la pagina non chiede arriva vuoto e deve lasciare stare il valore salvato; uno che chiede
+     * e l'atleta ha svuotato lo deve togliere. Lo sa solo chi salva: prima un vuoto ricadeva sempre
+     * sul valore di prima, e «Giorno suo» non toglieva più un abbinamento (scan S-148).
+     */
+    public enum Asked {
+        /** Gli obiettivi: né l'abbinamento né il livello. */
+        NOTHING,
+        /** La settimana: l'abbinamento, per ogni disciplina che manda. */
+        PAIRING,
+        /** Il primo accesso, la pagina degli sport: il livello. */
+        LEVEL
+    }
+
     /** True when the athlete set a target at all, in whichever unit fits this sport. */
     public boolean hasTarget() {
         return weeklyKm != null || weeklySessions != null;

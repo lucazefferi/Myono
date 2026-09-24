@@ -291,6 +291,29 @@
                         <input name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required autocomplete="off"
                                th:id="'edit-title-' + ${event.id()}" th:value="${event.title()}">
 
+                        <!--/* L'ORA E LA DURATA, come nel modulo che la segna, e precompilate. Il
+                             server le legge anche qui: senza queste caselle correggere il titolo
+                             di una gara le cancellava, e "com'e' andata" arrivava a mezzanotte
+                             invece che dopo l'arrivo (scan S-147). */-->
+                        <div data-event-timing>
+                            <label th:for="${idPrefix} + 'start'" th:text="#{event.field.startsAt}">Start time</label>
+                            <input name="startsAt" type="time" th:id="${idPrefix} + 'start'"
+                                   th:value="${event.startsAt()}">
+                            <label th:for="${idPrefix} + 'minutes'" th:text="#{event.field.expectedMinutes}">How long</label>
+                            <div class="record-hms">
+                                <input th:id="${idPrefix} + 'hours'" name="expectedHours" type="number"
+                                       inputmode="numeric" min="0" max="24"
+                                       th:value="${event.expectedHoursPart()}"
+                                       th:attr="aria-label=#{records.field.hours}">
+                                <span aria-hidden="true">h</span>
+                                <input th:id="${idPrefix} + 'minutes'" name="expectedMinutes" type="number"
+                                       inputmode="numeric" min="0" max="1440"
+                                       th:value="${event.expectedMinutesPart()}"
+                                       th:attr="aria-label=#{records.field.minutes}">
+                                <span aria-hidden="true">m</span>
+                            </div>
+                        </div>
+
                         <label th:for="'edit-note-' + ${event.id()}"
                                th:text="#{event.field.note}">Anything to add?</label>
                         <textarea name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"

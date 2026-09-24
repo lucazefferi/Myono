@@ -114,7 +114,7 @@ class CoachOperationsTest {
         when(users.getGoalsForm(athlete))
                 .thenReturn(GoalsForm.of(List.of(), null, List.of()));
         when(users.validateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
-        when(users.updateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+        when(users.updateGoals(eq(athlete), any(GoalsForm.class), any())).thenReturn(null);
 
         Map<String, Object> proposed = operations.proposeGoalChanges(
                 List.of("RUN_5K", "RUN_10K", "HALF_MARATHON", "BODYBUILDING", "WEIGHT_GAIN"),
@@ -129,7 +129,7 @@ class CoachOperationsTest {
                 .contains("peso obiettivo 78 kg", "Corsa 3 sedute, 40 km")
                 .doesNotContain("RUN_5K", "RUNNING", "STRENGTH");
         assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
-        verify(users, never()).updateGoals(any(), any());
+        verify(users, never()).updateGoals(any(), any(), any());
 
         Map<String, Object> conditional =
                 operations.confirmPendingChange(context("Sì, ma solo se sto bene."));
@@ -137,27 +137,27 @@ class CoachOperationsTest {
                 .containsEntry("status", "not_applied")
                 .containsEntry("reason", "explicit_confirmation_required");
         assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
-        verify(users, never()).updateGoals(any(), any());
+        verify(users, never()).updateGoals(any(), any(), any());
 
         Map<String, Object> questioning = operations.confirmPendingChange(context("Sì?"));
         assertThat(questioning)
                 .containsEntry("status", "not_applied")
                 .containsEntry("reason", "explicit_confirmation_required");
         assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
-        verify(users, never()).updateGoals(any(), any());
+        verify(users, never()).updateGoals(any(), any(), any());
 
         Map<String, Object> confirmed = operations.confirmPendingChange(context("Sì."));
         assertThat(confirmed)
                 .containsEntry("status", "applied")
                 .containsEntry("action", "goals_updated");
         assertThat(conversation.getPendingActionType()).isNull();
-        verify(users).updateGoals(eq(athlete), any(GoalsForm.class));
+        verify(users).updateGoals(eq(athlete), any(GoalsForm.class), any());
 
         Map<String, Object> repeated = operations.confirmPendingChange(context("Confermo"));
         assertThat(repeated)
                 .containsEntry("status", "not_applied")
                 .containsEntry("reason", "no_live_proposal");
-        verify(users).updateGoals(eq(athlete), any(GoalsForm.class));
+        verify(users).updateGoals(eq(athlete), any(GoalsForm.class), any());
     }
 
     @Test
@@ -266,7 +266,7 @@ class CoachOperationsTest {
                 .containsEntry("summary", firstSummary);
         assertThat(conversation.getPendingActionPayload()).contains("MARATHON");
         assertThat(conversation.getPendingActionPayload()).doesNotContain("RUN_5K");
-        verify(users, never()).updateGoals(any(), any());
+        verify(users, never()).updateGoals(any(), any(), any());
     }
 
     @Test

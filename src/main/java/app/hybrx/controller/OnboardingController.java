@@ -517,7 +517,9 @@ public class OnboardingController {
     /** Saves whichever half of the goals form was posted, then moves to the next open question. */
     private String saveGoalsForm(OnboardingStep step, GoalsForm form, Model model) {
         UUID userId = currentUser.get().id();
-        String refusal = users.updateGoals(userId, form);
+        // La pagina degli sport chiede il livello: li' svuotarlo lo svuota (scan S-148).
+        String refusal = users.updateGoals(userId, form, step == OnboardingStep.SPORTS
+                ? app.hybrx.dto.AthleteDiscipline.Asked.LEVEL : app.hybrx.dto.AthleteDiscipline.Asked.NOTHING);
         if (refusal != null) {
             // Rebuilt rather than re-rendered as it arrived: Spring grows a posted list to reach
             // whichever indices it names, so the object can have holes in it. Same reasoning, and the

@@ -85,7 +85,7 @@ class ProgrammeArrivesFilledInTest {
     private void thereIsARaceOnTheCalendar() {
         when(events.view(ATHLETE, RACE_ID, TODAY)).thenReturn(Optional.of(
                 new AthleteEventView(RACE_ID, RACE_DAY, EventKind.RACE, "10k Marassi", null,
-                        null, 34)));
+                        null, 34, null, null)));
     }
 
     @Test

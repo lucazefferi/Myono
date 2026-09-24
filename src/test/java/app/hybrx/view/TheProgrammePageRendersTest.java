@@ -284,7 +284,7 @@ class TheProgrammePageRendersTest {
         context.setVariable("races", List.of(
                 new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), MONDAY.plusDays(8),
                         app.hybrx.model.EventKind.RACE, "10k Milano", null,
-                        app.hybrx.model.SportType.RUNNING, 8)));
+                        app.hybrx.model.SportType.RUNNING, 8, null, null)));
         context.setVariable("plans", List.of(
                 new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX,
                         "6 dicembre 2026", true, 42, 0),

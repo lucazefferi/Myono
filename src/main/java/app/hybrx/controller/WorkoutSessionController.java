@@ -402,12 +402,18 @@ public class WorkoutSessionController {
         return answer(sessionId, null, moved ? null : "session.when.refused", htmx, model);
     }
 
-    /** "Termina Allenamento": closes the workout and asks the coach for one closing analysis. */
+    /**
+     * "Termina Allenamento": closes the workout and asks the coach for one closing analysis.
+     *
+     * <p>No note here. The session note has a form of its own that saves on leaving the field, and
+     * this one sits beside it: it used to read {@code notes} anyway, receive nothing, and write the
+     * note back empty on every finished workout (scan S-146).
+     */
     @PostMapping("/sessions/{sessionId}/finish")
-    public String finish(@PathVariable UUID sessionId, @RequestParam(required = false) String notes,
+    public String finish(@PathVariable UUID sessionId,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect) {
-        Optional<GymCoachReply> reply = sessions.finish(currentUser.get().id(), sessionId, notes);
+        Optional<GymCoachReply> reply = sessions.finish(currentUser.get().id(), sessionId);
         return answer(sessionId, null, refusal(reply, htmx, redirect), htmx, model);
     }
 

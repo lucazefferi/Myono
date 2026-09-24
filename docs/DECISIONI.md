@@ -35,6 +35,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
 - 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
+- 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
 ### Il coach e il modello
 
@@ -18375,4 +18376,33 @@ copia delle migrazioni con V1 senza le cinque istruzioni di TimescaleDB (l'esten
 la compressione con la sua politica, la politica dell'aggregato continuo - che diventa una vista
 materializzata semplice), il datasource e `spring.flyway.locations` dall'ambiente, e una base delle
 IT senza Testcontainers per la durata della corsa.
+
+## 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
+
+Il giro 3 ha confrontato ogni handler con i moduli che lo chiamano (158 handler, 116 moduli), e ha
+trovato la stessa forma quattro volte: un parametro che la pagina non manda arriva nullo, e l'handler
+lo scrive lo stesso. Tre le ho viste succedere sull'applicazione vera, avviata in locale contro
+PostgreSQL:
+
+- **«Termina allenamento» cancellava la nota della seduta (S-146, ALTO).** La nota ha un modulo suo
+  che salva uscendo dal campo; «Termina» è un modulo accanto, e il server leggeva `notes` lo stesso.
+  Ogni seduta finita perdeva la nota - e con lei la sola cosa che la chiusura legge per farne una
+  nota del coach: «il ginocchio ha cominciato a far male alla terza serie» non arrivava nemmeno alla
+  lettura. Dal primo commit. Ora la chiusura non ha più un parametro per la nota.
+- **Correggere una gara ne azzerava ora e durata (S-147).** Il modulo che la segna le ha dal 22/09,
+  quello che la corregge no. Ora ce le ha, precompilate; i due getter dell'entità erano stati tolti
+  dalla potatura 7a perché non li leggeva nessuno, che era esattamente il difetto.
+- **«Giorno suo» non scioglieva un abbinamento, e il livello non si svuotava (S-148).** Qui il
+  difetto era il rimedio a un altro: per non cancellare quello che una pagina non chiede, un vuoto
+  ricadeva sempre sul valore di prima - anche sulla pagina che lo chiede. Chi salva dice ora cosa ha
+  chiesto la sua pagina (`AthleteDiscipline.Asked`), e solo lì il vuoto vuol dire vuoto.
+- **La frase degli obiettivi (S-149)**: resta come nota solo con «Analizza», e il suggerimento ora
+  lo dice.
+
+*Non fatto, di proposito*: una prova su tutti i moduli. L'abbinamento automatico dell'agente dice che
+molti moduli mandano apposta solo una parte dei campi a handler che trattano l'assenza come «lascia
+stare»: una guardia generale avrebbe un elenco di eccezioni lungo quanto i moduli, e un elenco così
+si allunga invece di essere letto. `AFormSendsWhatItsHandlerReadsTest` tiene le coppie in cui
+l'assenza cancellava (la pagina dei record, «Termina», la modifica di una gara), e la regola è scritta
+in `src/main/java/CLAUDE.md`.
 

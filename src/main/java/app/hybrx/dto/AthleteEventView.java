@@ -23,7 +23,8 @@ import app.hybrx.model.EventKind;
  * sbagliato: la gara di ieri chiamata "in arrivo".
  */
 public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title,
-        String note, app.hybrx.model.SportType sport, long daysAway) {
+        String note, app.hybrx.model.SportType sport, long daysAway,
+        java.time.LocalTime startsAt, Short expectedMinutes) {
 
     /**
      * "20 SET 2026", e il mese scritto invece che numerato.
@@ -44,7 +45,24 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     public static AthleteEventView of(AthleteEvent event, LocalDate today) {
         return new AthleteEventView(event.getId(), event.getEventOn(), event.getKind(),
                 event.getTitle(), event.getNote(), event.getSport(),
-                ChronoUnit.DAYS.between(today, event.getEventOn()));
+                ChronoUnit.DAYS.between(today, event.getEventOn()),
+                event.getStartsAt(), event.getExpectedMinutes());
+    }
+
+    /**
+     * Le ore intere della durata prevista, per la casella delle ore del modulo che la corregge.
+     *
+     * <p>Il modulo chiede ore e minuti, e la colonna tiene minuti: il modulo di modifica li deve
+     * rimettere dove l'atleta li aveva scritti, o correggere il titolo di una gara cancellava ora e
+     * durata (scan S-147).
+     */
+    public Integer expectedHoursPart() {
+        return expectedMinutes == null ? null : expectedMinutes / 60;
+    }
+
+    /** I minuti che restano oltre le ore intere, per la casella dei minuti dello stesso modulo. */
+    public Integer expectedMinutesPart() {
+        return expectedMinutes == null ? null : expectedMinutes % 60;
     }
 
     /**

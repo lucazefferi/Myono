@@ -50,9 +50,13 @@ public class UserDisciplineRepository {
      * count is single digits, and working out which rows changed would be more code for no gain.
      * The transaction is what makes it safe — without it, a failure between the two statements
      * would leave an athlete with no disciplines at all rather than their previous ones.
+     *
+     * @param asked what the saving page asked for: there an empty field clears the stored value,
+     *     elsewhere it leaves it alone
      */
     @Transactional
-    public void replaceAll(UUID userId, List<AthleteDiscipline> disciplines, LocalDate weekMonday) {
+    public void replaceAll(UUID userId, List<AthleteDiscipline> disciplines, LocalDate weekMonday,
+            AthleteDiscipline.Asked asked) {
         // Prima della cancellazione, o i valori di prima non ci sono piu' da tenere da parte.
         freezeThisWeek(userId, weekMonday, disciplines);
         /*
@@ -66,6 +70,10 @@ public class UserDisciplineRepository {
 
           Quelli che puntano a una disciplina non piu' selezionata cadono da soli: la mappa e'
           filtrata sulle discipline che restano.
+
+          Ma solo dove la pagina non l'ha chiesto. Sulla pagina che lo chiede, un vuoto e' una
+          risposta: «Giorno suo» toglie l'abbinamento, e svuotare il livello lo svuota. Ricadere
+          anche li' sul valore di prima voleva dire non poterlo togliere mai (scan S-148).
         */
         Map<SportType, SportType> pairing = new EnumMap<>(SportType.class);
         Map<SportType, AthleteDiscipline.Level> declared = new EnumMap<>(SportType.class);
@@ -85,6 +93,7 @@ public class UserDisciplineRepository {
         for (AthleteDiscipline discipline : disciplines) {
             // Quello che la riga porta con se', se lo porta; altrimenti quello che c'era prima.
             SportType partner = discipline.sameDayAs() != null
+                    || asked == AthleteDiscipline.Asked.PAIRING
                     ? discipline.sameDayAs()
                     : pairing.get(discipline.sport());
             if (partner == null || !keeping.contains(partner) || partner == discipline.sport()) {
@@ -95,6 +104,7 @@ public class UserDisciplineRepository {
             // questa riga salvare gli obiettivi cancellerebbe in silenzio gli anni, il passo e i
             // massimali dichiarati altrove.
             AthleteDiscipline.Level level = discipline.level().saysAnything()
+                    || asked == AthleteDiscipline.Asked.LEVEL
                     ? discipline.level()
                     : declared.getOrDefault(discipline.sport(), AthleteDiscipline.Level.NOTHING_DECLARED);
             jdbc.update("""

@@ -118,7 +118,7 @@ class ALighterExerciseForTodayTest {
         set.update("10", new BigDecimal("16"), (short) 90);
         set.toggle();
 
-        service.finish(athlete, sessionId, null);
+        service.finish(athlete, sessionId);
 
         assertThat(squat.getName()).isEqualTo("Squat");
         assertThat(squat.getSets().get(0).getWeightKg()).isEqualByComparingTo("100");
@@ -151,7 +151,7 @@ class ALighterExerciseForTodayTest {
     @Test
     @DisplayName("a seduta chiusa non si cambia più niente")
     void aFinishedSessionIsNotTouched() {
-        service.finish(athlete, sessionId, null);
+        service.finish(athlete, sessionId);
         act(HeavyLegsAction.LIGHTEN);
 
         assertThat(todaySquat.getExerciseName()).isEqualTo("Squat");

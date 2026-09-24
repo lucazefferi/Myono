@@ -675,9 +675,14 @@ public class WorkoutSessionService {
      * athlete has already finished. The summary is cached afterwards only if the session still
      * matches the snapshot the model actually saw.
      *
+     * <p>The session note is not a parameter: it is already stored, by its own form, and finishing
+     * reads it as it is. It used to be one, the finish form never sent it, and every finished
+     * workout lost its note - before the reading below could make it a note for the coach (scan
+     * S-146).
+     *
      * @return empty when the session does not belong to this athlete
      */
-    public Optional<GymCoachReply> finish(UUID userId, UUID sessionId, String notes) {
+    public Optional<GymCoachReply> finish(UUID userId, UUID sessionId) {
         // Everything the athlete typed during this workout, gathered inside the transaction where
         // the entities are still attached and handed over afterwards as one string. See below.
         java.util.concurrent.atomic.AtomicReference<String> written =
@@ -687,7 +692,6 @@ public class WorkoutSessionService {
                     if (session.isFinished()) {
                         return FinishSnapshot.finished(session.getAiSummary());
                     }
-                    session.updateNotes(clean(notes, TextLimits.WORKOUT_NOTES));
                     session.finish();
                     written.set(everythingWrittenIn(session));
                     // The schedule learns from the workout before the transaction commits. It is

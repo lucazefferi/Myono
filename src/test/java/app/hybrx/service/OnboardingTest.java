@@ -481,7 +481,7 @@ class OnboardingTest {
 
         assertThat(controller)
                 .contains("users.updateProfile(user.id(), form)")
-                .contains("users.updateGoals(userId, form)")
+                .contains("users.updateGoals(userId, form, ")
                 .contains("photos.replace(userId, picture.contentType(), picture.content())")
                 .contains("proposals.propose(userId)");
         assertThat(controller)

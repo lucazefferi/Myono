@@ -48,6 +48,14 @@ modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` l
 avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in
 `src/main/java` (`TheHomeBannersAreLitTest`).
 
+**Un campo che il modulo non manda arriva nullo, e l'handler non lo scrive.** Tre volte nello
+stesso giro, tutte silenziose: la nota di un record (S-143), la nota della seduta che «Termina» non
+porta (S-146), l'ora e la durata di una gara che il modulo di modifica non aveva (S-147) - l'handler
+leggeva il parametro, riceveva null e cancellava quello che c'era. Quando un modulo perde un campo,
+l'handler perde il parametro nello stesso commit. Quando un handler serve pagine che chiedono cose
+diverse, chi salva dice cosa la sua pagina ha chiesto (`AthleteDiscipline.Asked`, S-148), e solo lì
+il vuoto cancella. `AFormSendsWhatItsHandlerReadsTest` tiene le coppie in cui l'assenza cancellava.
+
 **Chi sposta o toglie un metodo si porta dietro il suo javadoc.** Lasciato li', resta impilato sopra
 il javadoc del metodo dopo: non documenta niente, e chi legge lo prende per la descrizione di quello
 sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano un comportamento che
