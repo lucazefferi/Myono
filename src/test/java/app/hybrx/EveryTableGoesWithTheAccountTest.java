@@ -37,8 +37,9 @@ import org.junit.jupiter.api.Test;
  *
  * <p>È una scansione del testo, cioè lo strumento giusto: quali vincoli le migrazioni dichiarano è
  * un fatto sul sorgente. Che la cancellazione funzioni <i>davvero</i> lo dice solo un database
- * vero, e quella prova ancora non c'è (scan, giro 3, S-177: qui diceva che esisteva); questa
- * impedisce che la prossima tabella nasca senza la sua via d'uscita.
+ * vero, e lo dice {@code ThePasswordDeletesEverythingIT} (scan, giro 3, S-177: fino al 24/09 qui
+ * c'era scritto che esisteva, e non esisteva); questa impedisce che la prossima tabella nasca senza la
+ * sua via d'uscita.
  */
 public class EveryTableGoesWithTheAccountTest {
 

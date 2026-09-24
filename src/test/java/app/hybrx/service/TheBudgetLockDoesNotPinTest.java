@@ -40,6 +40,25 @@ class TheBudgetLockDoesNotPinTest {
         assertThat(code).doesNotContain("synchronized").contains("ReentrantLock");
     }
 
+    /**
+     * E ne tiene un numero fisso. Le serrature e il «senza limiti» stavano in due mappe per atleta
+     * senza tetto né scadenza: crescevano con ogni atleta visto dall'avvio, cancellati compresi,
+     * contro la regola delle cache (scan, giro 3, S-178). Pochi KB a mille atleti, ma una mappa
+     * per atleta è la forma che diventa una perdita di memoria. Una serratura non si può togliere
+     * mentre qualcuno la tiene, quindi niente cache per quelle: strisce fisse, un atleta in una.
+     */
+    @Test
+    @DisplayName("AiBudgetGuard non tiene una mappa per atleta senza tetto")
+    void noMapGrowsWithTheAthletes() throws IOException {
+        String code = Files.readString(
+                        Path.of("src/main/java/app/hybrx/service/AiBudgetGuard.java"),
+                        StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("//[^\n]*", "");
+
+        assertThat(code).doesNotContainPattern("Map<UUID,[^>]*>\\s+\\w+\\s*=\\s*new ConcurrentHashMap");
+    }
+
     @Test
     @DisplayName("nessuna classe dell'applicazione usa synchronized")
     void noMonitorAnywhere() throws IOException {

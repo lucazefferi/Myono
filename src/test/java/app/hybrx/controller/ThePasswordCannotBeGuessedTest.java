@@ -66,7 +66,8 @@ class ThePasswordCannotBeGuessedTest {
         RedirectAttributesModelMap last = null;
         for (int attempt = 1; attempt <= 6; attempt++) {
             last = new RedirectAttributesModelMap();
-            controller.deleteAccount("sbagliata" + attempt, new MockHttpServletRequest(), last);
+            controller.deleteAccount("sbagliata" + attempt, new MockHttpServletRequest(),
+                    new org.springframework.mock.web.MockHttpServletResponse(), last);
         }
 
         verify(gdpr, times(5)).deleteAccount(eq(athlete), anyString());

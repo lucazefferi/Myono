@@ -58,8 +58,12 @@ public class HealthRateLimiter {
      */
     @Scheduled(cron = "${app.health.limits-purge-cron:0 45 3 * * *}", zone = "Europe/Rome")
     public void purgeExpiredWindows() {
-        int gone = jdbc.update(
-                "DELETE FROM health_request_limits WHERE window_start < now() - interval '2 hours'");
+        // A slice at a time, like every nightly purge (SlicedPurge, scan S-182).
+        int gone = app.hybrx.util.SlicedPurge.run(limit -> jdbc.update("""
+                DELETE FROM health_request_limits WHERE ctid IN (
+                    SELECT ctid FROM health_request_limits
+                     WHERE window_start < now() - interval '2 hours' LIMIT ?)
+                """, limit)).removed();
         if (gone > 0) {
             log.info("Purged {} expired health rate-limit windows", gone);
         }

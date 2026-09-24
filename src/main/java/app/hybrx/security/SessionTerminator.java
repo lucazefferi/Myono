@@ -6,9 +6,15 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.logout.CompositeLogoutHandler;
+import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
+import org.springframework.security.web.authentication.logout.HeaderWriterLogoutHandler;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
+import org.springframework.security.web.header.writers.ClearSiteDataHeaderWriter;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -26,6 +32,19 @@ import app.hybrx.repository.UserAccountRepository;
  */
 @Component
 public class SessionTerminator {
+
+    /**
+     * What a browser must not keep once the athlete is gone: the session and remember-me cookies,
+     * and the site's storage ({@code Clear-Site-Data: "storage"}, for the pages htmx saved before
+     * S-121; the header only goes out over HTTPS, which is every request behind the edge).
+     *
+     * <p>One handler for the two ways out. The logout had it and the account deletion did not: a
+     * deleted account left its remember-me cookie and its saved pages on a shared computer (scan,
+     * giro 3, S-178).
+     */
+    public static final LogoutHandler FORGET_THE_BROWSER = new CompositeLogoutHandler(
+            new CookieClearingLogoutHandler("JSESSIONID", "hybrx-remember"),
+            new HeaderWriterLogoutHandler(new ClearSiteDataHeaderWriter(ClearSiteDataHeaderWriter.Directive.STORAGE)));
 
     /** How many accounts one query asks about: PostgreSQL takes at most 32,767 parameters. */
     private static final int ASKED_AT_ONCE = 1_000;
@@ -92,14 +111,16 @@ public class SessionTerminator {
     }
 
     /**
-     * Invalidates the HTTP session and clears the authentication.
+     * Invalidates the HTTP session, clears the authentication, and tells the browser to forget the
+     * account the way a logout does ({@link #FORGET_THE_BROWSER}).
      *
      * <p>Used after deleting an account: leaving a signed-in session pointing at a user that no
      * longer exists would produce confusing failures on the very next request - on this device and
      * on every other one, so the other sessions are expired first.
      */
-    public void endSession(HttpServletRequest request) {
+    public void endSession(HttpServletRequest request, HttpServletResponse response) {
         endOtherSessions(request);
+        FORGET_THE_BROWSER.logout(request, response, SecurityContextHolder.getContext().getAuthentication());
         HttpSession session = request.getSession(false);
         if (session != null) {
             session.invalidate();

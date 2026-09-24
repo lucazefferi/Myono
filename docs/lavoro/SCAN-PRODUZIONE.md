@@ -2789,7 +2789,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   chiede; lo storico mostra i risultati senza gara con il loro «togli».
 
 ### S-177 — La cancellazione dell'account non ha una prova su un database vero
-**BASSO · VERIFICATO (giro 3, 24/09: nessuna IT cancella un account e conta cosa resta) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: nessuna IT cancella un account e conta cosa resta) · CORRETTO (lotto 18: ThePasswordDeletesEverythingIT, sul PostgreSQL vero: una riga in ogni tabella per l'atleta (il fixture account-deletion/one-row-per-table.sql, e la prova chiede la riga di ogni tabella nuova), la cancellazione con la password vera, poi niente con il suo user_id e il suo marcatore in nessuna colonna di testo; lo spettatore intatto. Rossa sul mutante senza la disconnessione da Strava)**
 
 - **Dove**: `EveryTableGoesWithTheAccountTest` dice che «quella prova esiste dove c'è Docker»: non
   esiste. La garanzia più importante per un atleta è tenuta da una scansione del testo delle
@@ -2798,7 +2798,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   vero, zero righe del primo e tutte del secondo.
 
 ### S-178 — Sei residui di igiene nella cancellazione dell'account
-**BASSO · VERIFICATO (giro 3, 24/09: codice) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · CORRETTO (lotto 18: la cancellazione manda Clear-Site-Data e toglie i due cookie con lo stesso gestore del logout (SessionTerminator.FORGET_THE_BROWSER); Strava si scollega prima che la transazione si apra; home e grafici si svuotano dopo il commit, anche nell'azzeramento; il watchdog degli import cancella il file del lavoro che chiude; le serrature di AiBudgetGuard sono 256 strisce fisse e il «senza limiti» una cache con tetto e scadenza)**
 
 - La cache della home non si svuota (`dashboard.invalidate` c'è nell'azzeramento, non qui), e le
   cache si svuotano prima del commit, quando una richiesta nello stesso istante le ripopola.
@@ -2852,7 +2852,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   o lasciarle scrivendolo in DECISIONI accanto ad A-3.
 
 ### S-181 — Il `.gitignore` non esclude dump, chiavi e heap dump
-**BASSO · VERIFICATO (giro 3, 24/09: letti) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: letti) · CORRETTO (lotto 18: il .gitignore esclude dump, chiavi, heap dump e /*.sql (non le migrazioni), ADumpNeverEntersTheRepositoryTest lo chiede a git check-ignore; il restore di OPERAZIONI parte da /backups, fuori dal repository)**
 
 - **Scenario**: `OPERAZIONI.md` fa il restore da `backup.dump` nella cartella corrente; un dump di
   produzione lasciato nella radice entra con un `git add -A`, e la storia è per sempre.
@@ -2860,7 +2860,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `/*.sql`, `/backups/` nel `.gitignore`, e i comandi con un percorso fuori dal repository.
 
 ### S-182 — Quattro pulizie notturne cancellano in un colpo solo
-**BASSO · VERIFICATO (giro 3, 24/09: codice) · APERTO**
+**BASSO · VERIFICATO (giro 3, 24/09: codice) · CORRETTO (lotto 18: SlicedPurge, un ciclo solo per tutte le pulizie notturne (anche il registro del modello, che l'aveva per sé); le quattro tagliano con ctid ... LIMIT; ThePurgesCutInSlicesIT sul PostgreSQL vero)**
 
 - **Dove**: `HealthRateLimiter`, due in `StravaEventQueue`, `RememberedDeviceRepository`: un `DELETE`
   senza fette, contro la regola di `src/main/resources/db/CLAUDE.md`. Con `statement_timeout=30s` un arretrato grande
@@ -2885,7 +2885,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: ogni chiamata guardata da sola.
 
 ### S-185 — Il controllo del disco degli upload può fermare l'avvio
-**BASSO · PLAUSIBILE (giro 3, 24/09: non riprodotto; `getFileStore` può fallire su certi mount) · APERTO**
+**BASSO · PLAUSIBILE (giro 3, 24/09: non riprodotto; `getFileStore` può fallire su certi mount) · CORRETTO (lotto 18: la creazione della cartella resta fatale, la misura dello spazio no: un file system che non sa rispondere dà un avviso (Spool.UNKNOWN) e l'avvio continua)**
 
 - **Dove**: `UploadHygieneConfig` in `@PostConstruct`: la misura dello spazio sta nel `try` di
   `createDirectories`, e un `IOException` diventa `UncheckedIOException`. Il javadoc dice «Said, not

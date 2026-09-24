@@ -374,8 +374,13 @@ against losing the host.
 Test restoring regularly, for example into a disposable database:
 
 ```bash
-pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < backup.dump
+pg_restore -d "$HYBRX_TEST_DATABASE_URL" --clean < /backups/hybrx-2026-09-24.dump
 ```
+
+**Never with a dump inside the repository's folder.** A dump is every athlete's health data, and one
+`git add -A` puts it in a history that is for ever. The `.gitignore` refuses `*.dump`, `/backups/`,
+root-level `.sql` files, keys and heap dumps (scan S-181), but the safe place is a path outside the
+checkout, as above.
 
 There is no file storage to back up: uploaded `.FIT` files are deleted as soon as they are imported
 (§6.2), and everything they carried is in the database.

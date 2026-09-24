@@ -37,6 +37,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (20) — Giro 3 dello scan, lotto 15: la potatura del giro 3, e una guardia che non vedeva una chiave
 - 2026-09-24 (21) — Giro 3 dello scan, lotto 16: le colonne morte aspettano, le voci basse entrano nel registro
 - 2026-09-24 (22) — Giro 3 dello scan, lotto 17: le frasi false del giro 3, e quattro prove che guardavano la cosa sbagliata
+- 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18646,3 +18647,38 @@ rifiuta dove lo si chiama invece che al commit.
 
 *Non fatto, e perché*: la prova vera della cancellazione dell'account (S-177) e le altre voci basse
 sono nei lotti che seguono; quelle che chiedono una decisione aspettano chi decide.
+
+## 2026-09-24 (23) — Giro 3 dello scan, lotto 18: la cancellazione dell'account provata su un database vero, e le pulizie a fette
+
+**La cancellazione ha la sua prova vera** (S-177). Una riga in ogni tabella per l'atleta, qualcuna
+per uno spettatore, `GdprService.deleteAccount` con la password vera, e poi due domande: nessuna riga
+con lo `user_id` dell'atleta, e il suo marcatore in nessuna colonna di testo di nessuna tabella - la
+seconda prende anche le tabelle figlie, i dispositivi ricordati per email e le ricevute di Strava. La
+prova chiede la riga di ogni tabella nuova con `user_id`, e il nome di ogni tabella nuova senza: una
+tabella non può nascere fuori dalle due domande. Vista rossa togliendo la disconnessione da Strava.
+
+**Il browser dimentica l'account come al logout** (S-178). La cancellazione invalidava la sessione e
+basta: il cookie del «ricordami» e le pagine che htmx aveva salvato restavano su un computer
+condiviso. Ora le due uscite usano lo stesso gestore, `SessionTerminator.FORGET_THE_BROWSER`. E tre
+cose di ordine: Strava si scollega **prima** che la transazione si apra (dentro, una chiamata a
+Strava teneva una delle dieci connessioni fino a ~26 s); le memorie della home e dei grafici si
+svuotano **dopo** il commit, perché dentro una richiesta nello stesso istante le riempiva di nuovo da
+righe che stavano per sparire; il watchdog degli import cancella il file del lavoro che chiude, come
+il poller.
+
+**Una serratura non va in una cache.** Le due mappe per atleta di `AiBudgetGuard` crescevano con ogni
+atleta visto dall'avvio. Il «senza limiti» è diventato una cache con tetto e scadenza; le serrature
+no: togliere una serratura mentre qualcuno la tiene dà al chiamante dopo una serratura nuova, e due
+controlli dello stesso atleta tornano a correre insieme. Sono 256 strisce fisse, un atleta sempre
+sulla sua: due atleti sulla stessa striscia si aspettano per il tempo di un conteggio e un inserimento.
+
+**Le pulizie notturne cancellano a fette** (S-182), con un ciclo solo (`SlicedPurge`) che era scritto
+nel registro del modello e ora serve a tutte. Tre tabelle non hanno un id da mettere nel `LIMIT`: si
+tagliano con `ctid IN (SELECT ctid ... LIMIT ?)`, provato sul PostgreSQL vero.
+
+E due ripari piccoli: il `.gitignore` esclude dump, chiavi e heap dump, e lo chiede a git la prova
+(S-181); la misura dello spazio degli upload non ferma più l'avvio quando il sistema non sa
+rispondere (S-185).
+
+*Non fatto, e perché*: le serrature restano nel processo, come prima - una seconda istanza avrebbe
+bisogno della riga di quota descritta in `DA-FARE.md`.

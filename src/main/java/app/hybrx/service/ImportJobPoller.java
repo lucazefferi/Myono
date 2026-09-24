@@ -151,9 +151,12 @@ public class ImportJobPoller {
      */
     @Scheduled(fixedDelayString = "${app.import.watchdog-interval-ms:120000}")
     public void failAbandonedJobs() {
-        int recovered = queue.failAbandoned(STUCK_AFTER, Set.copyOf(activeJobs));
-        if (recovered > 0) {
-            log.warn("Closed {} abandoned FIT job(s) as failed", recovered);
+        List<ImportJob> closed = queue.failAbandoned(STUCK_AFTER, Set.copyOf(activeJobs));
+        // A job the watchdog closes has ended like any other, and its file goes the same way - after
+        // the commit, as on the poller's own final states. It used to stay (scan, giro 3, S-178).
+        closed.forEach(importService::forgetTheFile);
+        if (!closed.isEmpty()) {
+            log.warn("Closed {} abandoned FIT job(s) as failed", closed.size());
         }
     }
 }

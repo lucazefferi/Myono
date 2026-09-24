@@ -58,7 +58,12 @@ public class UploadHygieneConfig {
     private static final Set<String> MEMORY = Set.of("tmpfs", "ramfs");
 
     /** What the spool sits on, as the start-up log says it. */
-    enum Spool { NOT_CONFIGURED, DISK, TOO_SMALL, MEMORY }
+    enum Spool { NOT_CONFIGURED, DISK, TOO_SMALL, MEMORY, UNKNOWN }
+
+    /** How the file system under the spool is read: {@link Files#getFileStore}, or a stand-in. */
+    interface StoreReader {
+        FileStore read(Path directory) throws IOException;
+    }
 
     private final String multipartLocation;
     private final DataSize largestRequest;
@@ -87,24 +92,37 @@ public class UploadHygieneConfig {
      *
      * <p>Fails loudly rather than falling back to {@code java.io.tmpdir}: an operator who pointed
      * uploads at a tmpfs meant it, and quietly using the disk instead would be the defect this
-     * class exists to end, with nothing in the log to say so.
+     * class exists to end, with nothing in the log to say so. The measurement after it is the
+     * opposite: said, not enforced - a file system that cannot say what it is gets a warning, and
+     * the start goes on (scan, giro 3, S-185: it shared the directory's {@code try}, and an
+     * {@code IOException} from {@code getFileStore} stopped the start).
      */
     static Spool ensureUploadDirectoryExists(String location, long largestRequest) {
+        return ensureUploadDirectoryExists(location, largestRequest, Files::getFileStore);
+    }
+
+    static Spool ensureUploadDirectoryExists(String location, long largestRequest, StoreReader stores) {
         if (location == null || location.isBlank()) {
             log.warn("Multipart uploads spool to the system temp directory, which is the disk: "
                     + "UPLOAD_TMP_DIR is empty (scan S-117)");
             return Spool.NOT_CONFIGURED;
         }
         Path directory = Path.of(location).toAbsolutePath();
-        FileStore store;
-        long free;
         try {
             Files.createDirectories(directory);
-            store = Files.getFileStore(directory);
-            free = store.getUsableSpace();
         } catch (IOException e) {
             throw new UncheckedIOException(
                     "Cannot create the multipart upload directory " + directory, e);
+        }
+        FileStore store;
+        long free;
+        try {
+            store = stores.read(directory);
+            free = store.getUsableSpace();
+        } catch (IOException e) {
+            log.warn("Multipart uploads spool to {}, and what it sits on cannot be read ({}): check "
+                    + "it is a tmpfs by hand (scan S-117)", directory, e.getClass().getSimpleName());
+            return Spool.UNKNOWN;
         }
         Spool spool = judge(store.type(), free, largestRequest);
         long freeMb = free / (1024 * 1024);

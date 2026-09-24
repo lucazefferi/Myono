@@ -94,12 +94,14 @@ public class ImportJobQueue {
      * nothing (scan round 3). The active-id exclusion is intentionally process-local because production currently has
      * one replica. After a crash/restart the set is empty, so abandoned rows are recoverable. A live
      * long-running import is left alone no matter how old its {@code started_at} becomes.
+     *
+     * @return the jobs it closed, whose files the caller forgets once this has committed
      */
     @Transactional
-    public int failAbandoned(Duration stuckAfter, Set<UUID> activeJobIds) {
+    public List<ImportJob> failAbandoned(Duration stuckAfter, Set<UUID> activeJobIds) {
         List<ImportJob> stuck = jobs.findStuckForUpdate(
                 ImportJob.Status.RUNNING, Instant.now().minus(stuckAfter));
-        int recovered = 0;
+        List<ImportJob> closed = new java.util.ArrayList<>();
         for (ImportJob job : stuck) {
             if (activeJobIds.contains(job.getId())) {
                 continue;
@@ -114,8 +116,8 @@ public class ImportJobQueue {
             // out. The transient failures the poller retries itself are bounded there, by
             // app.import.max-attempts.
             job.markFailed("Import was interrupted. Upload the file again if it should be retried.");
-            recovered++;
+            closed.add(job);
         }
-        return recovered;
+        return closed;
     }
 }

@@ -20,7 +20,9 @@ due risposte buone e nessuna terza.
   giornata), `StravaEventPoller` (le ricevute, dopo la finestra in cui Strava rimanda lo stesso
   evento), `HealthRateLimiter.purgeExpiredWindows`, i dispositivi ricordati, e i campioni di
   telemetria che TimescaleDB lascia cadere a tredici mesi. Si cancella **a fette** (`LIMIT`), o una
-  notte di ritardo diventa una transazione che blocca la tabella.
+  notte di ritardo diventa una transazione che blocca la tabella: il ciclo è `SlicedPurge`, e una
+  tabella senza id si taglia con `ctid IN (SELECT ctid ... LIMIT ?)`. Fino al 24/09 quattro di
+  queste pulizie, citate qui come modello, erano un `DELETE` solo (S-182).
 
 Una risposta a una di queste due si scrive **nella migrazione**, dove chi legge la tabella la
 trova. «Ci pensiamo poi» vuol dire che ci pensa chi paga la fattura del disco.

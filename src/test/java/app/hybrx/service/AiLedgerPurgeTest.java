@@ -82,7 +82,7 @@ class AiLedgerPurgeTest {
         verify(aiCalls, atLeastOnce()).deleteOlderThan(any(Instant.class), slice.capture());
         assertThat(slice.getAllValues())
                 .as("bounded number of statements, so the job cannot run all night")
-                .hasSizeLessThanOrEqualTo(NightlyJobs.MAX_PURGE_PASSES);
+                .hasSizeLessThanOrEqualTo(app.hybrx.util.SlicedPurge.MAX_PASSES);
         assertThat(slice.getValue())
                 .as("and each statement deletes a bounded number of rows")
                 .isPositive()

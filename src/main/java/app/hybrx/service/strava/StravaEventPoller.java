@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import app.hybrx.util.SlicedPurge;
 import app.hybrx.repository.StravaEventQueue;
 
 /**
@@ -95,12 +96,13 @@ public class StravaEventPoller {
      */
     @Scheduled(cron = "${app.strava.event-purge-cron:0 40 3 * * *}")
     public void purgeOldReceipts() {
-        int gone = queue.purgeSettledBefore(Instant.now().minus(KEEP_RECEIPTS_FOR));
+        Instant cutoff = Instant.now().minus(KEEP_RECEIPTS_FOR);
+        int gone = SlicedPurge.run(limit -> queue.purgeSettledBefore(cutoff, limit)).removed();
         if (gone > 0) {
             log.info("Purged {} settled Strava event receipts", gone);
         }
         // And the PENDING rows nobody can ever work: their athlete has no connection any more.
-        int orphaned = queue.purgeOrphanedPending();
+        int orphaned = SlicedPurge.run(queue::purgeOrphanedPending).removed();
         if (orphaned > 0) {
             log.info("Purged {} pending Strava event receipts of athletes with no connection", orphaned);
         }

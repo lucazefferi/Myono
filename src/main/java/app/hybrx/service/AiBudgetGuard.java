@@ -3,15 +3,15 @@ package app.hybrx.service;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -78,8 +78,13 @@ public class AiBudgetGuard {
     private final AthleteClock clock;
     private final UserAccountRepository accounts;
     private final Set<String> unlimitedEmails;
-    /** Resolved once per account per process: the lookup below is a read we do not want per call. */
-    private final Map<UUID, Boolean> unlimitedByUser = new ConcurrentHashMap<>();
+    /**
+     * Resolved once per account and kept for a while: the lookup below is a read we do not want per
+     * call. A cache with a ceiling and an expiry, like every other: it was a map that grew with every
+     * athlete seen since start-up, deleted ones included (scan, giro 3, S-178).
+     */
+    private final Cache<UUID, Boolean> unlimitedByUser = Caffeine.newBuilder()
+            .maximumSize(10_000).expireAfterAccess(Duration.ofHours(12)).build();
     private final long callsPerMinute;
     private final Caps paid;
     private final Caps free;
@@ -101,11 +106,18 @@ public class AiBudgetGuard {
      * virtual threads, and a virtual thread blocked on database I/O inside a {@code synchronized}
      * block pins its carrier - the carrier cannot run anybody else until the query returns. Under
      * load that is the pool the ledger needs, starved by the ledger's own callers.
+     *
+     * <p><b>A fixed number of them</b>, and an athlete always lands on the same one. They were a map
+     * with one lock per athlete that only grew (scan, giro 3, S-178); and a lock cannot live in a
+     * cache that evicts, because evicting one somebody is holding hands the next caller a new one,
+     * and two athletes' checks run at once again. Two athletes sharing a stripe only wait for each
+     * other for the length of a count and an insert.
      */
-    private final Map<UUID, ReentrantLock> athleteLocks = new ConcurrentHashMap<>();
+    private final ReentrantLock[] athleteLocks = java.util.stream.IntStream.range(0, 256)
+            .mapToObj(i -> new ReentrantLock()).toArray(ReentrantLock[]::new);
 
     private ReentrantLock lockFor(UUID userId) {
-        return athleteLocks.computeIfAbsent(userId, id -> new ReentrantLock());
+        return athleteLocks[Math.floorMod(userId.hashCode(), athleteLocks.length)];
     }
 
     /**
@@ -956,7 +968,7 @@ public class AiBudgetGuard {
             // The common case, and it costs nothing: no configuration, no lookup.
             return false;
         }
-        return unlimitedByUser.computeIfAbsent(userId, id -> accounts.findById(id)
+        return unlimitedByUser.get(userId, id -> accounts.findById(id)
                 .map(account -> unlimitedEmails.contains(
                         account.getEmail().toLowerCase(Locale.ROOT)))
                 .orElse(false));

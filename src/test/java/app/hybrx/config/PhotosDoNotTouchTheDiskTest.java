@@ -123,4 +123,20 @@ class PhotosDoNotTouchTheDiskTest {
         assertThat(Files.readString(Path.of("src/main/resources/application.properties")))
                 .contains("spring.servlet.multipart.location=${UPLOAD_TMP_DIR:}");
     }
+
+    /**
+     * La misura dello spazio è detta, non imposta: se il sistema non sa rispondere, l'avvio va avanti
+     * con un avviso. Stava nello stesso {@code try} della creazione della cartella, e un
+     * {@code IOException} di {@code getFileStore} fermava l'avvio - il contrario di quello che il
+     * javadoc promette (scan, giro 3, S-185).
+     */
+    @org.junit.jupiter.api.Test
+    void aSpoolThatCannotBeMeasuredDoesNotStopTheStart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+        UploadHygieneConfig.Spool spool = UploadHygieneConfig.ensureUploadDirectoryExists(
+                dir.resolve("spool").toString(), 64L * 1024 * 1024,
+                path -> { throw new java.io.IOException("Mount point not found"); });
+
+        org.assertj.core.api.Assertions.assertThat(spool).isEqualTo(UploadHygieneConfig.Spool.UNKNOWN);
+        org.assertj.core.api.Assertions.assertThat(dir.resolve("spool")).isDirectory();
+    }
 }

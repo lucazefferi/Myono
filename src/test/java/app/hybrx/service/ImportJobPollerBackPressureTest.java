@@ -109,4 +109,24 @@ class ImportJobPollerBackPressureTest {
 
         verify(queue).failAbandoned(eq(Duration.ofMinutes(10)), eq(Set.of(claim.jobId())));
     }
+
+    /**
+     * Un lavoro chiuso dal watchdog è finito come uno chiuso dal poller, e il suo {@code .FIT} va via
+     * allo stesso modo: la regola in radice dice «deleted when the job ends», e la strada del
+     * watchdog non lo cancellava (scan, giro 3, S-178). Con un volume, la traccia GPS restava.
+     */
+    @Test
+    void aJobTheWatchdogClosesLeavesNoFile() {
+        ImportJobQueue queue = mock(ImportJobQueue.class);
+        FitImportService imports = mock(FitImportService.class);
+        ImportJob abandoned = new ImportJob(UUID.randomUUID(), UUID.randomUUID(), "long.fit",
+                "/data/fit/x.fit", "sha");
+        when(queue.failAbandoned(any(), any())).thenReturn(List.of(abandoned));
+        ImportJobPoller poller = new ImportJobPoller(
+                queue, imports, mock(ThreadPoolTaskExecutor.class), mock(ImportMetrics.class), (short) 3);
+
+        poller.failAbandonedJobs();
+
+        verify(imports).forgetTheFile(abandoned);
+    }
 }
