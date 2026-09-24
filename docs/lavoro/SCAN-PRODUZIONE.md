@@ -2675,7 +2675,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Impatto**: nessun dato; chi legge lo schema la prende per viva.
 
 ### S-164 — Colonne scritte e mai lette: toglierle cancella dati, e lo decide Luca
-**MORTO · VERIFICATO (giro 3, 24/09: bytecode, SQL nativo, vincoli e indici letti per ognuna) · IN CORSO (Luca, 24/09: «164 cancella colonne». Lotto 32, primo passo: il codice non le scrive e non le legge più, V113 toglie il NOT NULL alle due finestre di lettura; tolte davvero sul banco, le 107 IT passano con il codice nuovo e con quello di prima l'applicazione non parte. Il secondo passo, V114 con i DROP, va al deploy dopo)**
+**MORTO · VERIFICATO (giro 3, 24/09: bytecode, SQL nativo, vincoli e indici letti per ognuna) · CORRETTO (Luca, 24/09: «164 cancella colonne». Lotto 32, primo passo: il codice non le scrive e non le legge più, V113 toglie il NOT NULL alle due finestre di lettura; tolte davvero sul banco, le IT passano con il codice nuovo e con quello di prima l'applicazione non parte. In produzione con il merge f6edb03, deploy SUCCESS. Secondo passo, con il via di Luca («vai con V114»): V114 toglie le dieci colonne - IT sul banco e l'app locale sui suoi dati veri, verdi. Le quattro colonne della telemetria restano, per sua decisione)**
 
 - **Sempre NULL, lette solo per copiarsi a vicenda**: `activities.fit_file_path` e
   `activity_sources.stored_file_path`. Dal 23/09 nessuna sorgente passa un percorso

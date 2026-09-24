@@ -19166,7 +19166,8 @@ tolte il codice di prima non avvia nemmeno il contesto, e tutte le 107 IT vanno 
   arriva dal modulo del programma decide solo se la gara è già segnata, e vale solo se è dell'atleta,
   come prima (B-1);
 - **secondo passo (V114)**: i `DROP`, al deploy dopo, quando il container che serve è già quello che
-  non le usa. Sul banco, con le colonne tolte davvero, il codice nuovo passa tutte le IT.
+  non le usa. Sul banco, con le colonne tolte davvero, il codice nuovo passa tutte le IT. Mandato il
+  24/09, dopo il deploy `SUCCESS` del primo passo e con il via di Luca: *«vai con V114»*.
 
 *Non fatto, e perché*: le quattro colonne della telemetria (velocità, potenza, cadenza, distanza per
 campione) **restano, per decisione di Luca**: *«non si devono togliere perché a tendere magari

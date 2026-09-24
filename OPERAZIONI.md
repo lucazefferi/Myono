@@ -214,7 +214,10 @@ windows, and ships with the code that stops using all ten columns. **V114, with 
 only after that deploy is `SUCCESS`**: during a deploy the previous container is still serving, and
 code that still maps a dropped column fails on every read of it - tried on the bench, the previous
 code does not even start. Dropping a column is instant in PostgreSQL (the space comes back with the
-next rewrite of the table), and the data in it is gone: that is what was decided.
+next rewrite of the table), and the data in it is gone: that is what was decided. **Done on
+2026-09-24**: V113 went out with the merge `f6edb03` (deploy `SUCCESS`), V114 in the deploy after it.
+If V114 ever fails in a new environment, the likely cause is an object created by hand that depends on
+one of the columns: the previous deploy keeps serving, and the object is what to look for.
 
 **`V112__a_consent_says_to_which_text.sql`** adds two columns to `health_consents`: `text_version
 NOT NULL DEFAULT 1`, which is a catalogue change and rewrites nothing, and `renewed_at`, nullable.
