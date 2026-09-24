@@ -211,7 +211,7 @@ raggruppano.
 - **Giro 2 (24/09)**: run 1179 (`5493494`), 1180 (`a5fe61b`, due tentativi) e 1181 (`a266534`) chiusi `failure` in 2–4 secondi, con `runner_id` 0 e l'API dei log che risponde 404; il run 1177 su `5560bff` era verde, IT comprese («Tests run: 61, Failures: 0»). Fra `5560bff` e `a5fe61b` non sono cambiati né il workflow né il `Dockerfile`. Finché la CI non gira, le `*IT` non girano da nessuna parte: S-040, S-043 e S-045 hanno solo quelle, e S-045 mostra che servono (la sua correzione aveva introdotto un errore SQL che solo l'IT ha trovato, `96e313e`). Sei PR di Dependabot hanno fatto girare fra le 21 e le 23 del 23/09 il workflow mobile, che ha un job macOS: su un repository privato i minuti macOS contano dieci volte (PLAUSIBILE come causa dell'esaurimento).
 
 ### S-003 — PostgreSQL è raggiungibile da Internet
-**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — rimandato per decisione (23/09, *«per ora lascio porta aperta»*): `DB_URL` usa l'indirizzo interno (verificato da Luca), quindi togliere il proxy non rompe niente; perché, come e cosa succede se non si fa in `docs/lavoro/DA-FARE.md` §13.9**
+**MEDIO · VERIFICATO (Railway: TCP proxy) · NON RISOLTO — rimandato per decisione (23/09, *«per ora lascio porta aperta»*; confermato il 24/09, *«proxy per ora lascio aperto»*): `DB_URL` usa l'indirizzo interno (verificato da Luca), quindi togliere il proxy non rompe niente; perché, come e cosa succede se non si fa in `docs/lavoro/DA-FARE.md` §13.9**
 
 - **Dove**: servizio `Postgress + Timescale`, TCP proxy pubblico `…proxy.rlwy.net:<porta>` → 5432,
   stato `ACTIVE`; variabile `DATABASE_PUBLIC_URL` presente.
@@ -285,7 +285,7 @@ raggruppano.
 - **Sforzo**: (a) minimo più la documentazione; (b) medio.
 
 ### S-006 — Il tetto giornaliero a token della piattaforma è spento in produzione
-**ALTO (rivalutata al giro 2, era MEDIO) · VERIFICATO (nomi delle variabili Railway, configurazione; giro 2: i meccanismi eseguiti, i conti rifatti) + PLAUSIBILE (che il modello riempia davvero i giri) · IN SOSPESO (Luca: il valore di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, `OPERAZIONI.md` §8 e §6.3bis). Le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). Lato codice (lotto 3c del giro 2): un giro esegue al più 6 strumenti (BoundedToolRounds.MOST_CALLS_PER_ROUND, vista fallire); le foto restano nei giri dopo il primo, di proposito (DECISIONI 2026-09-24 (7))**
+**ALTO (rivalutata al giro 2, era MEDIO) · VERIFICATO (nomi delle variabili Railway, configurazione; giro 2: i meccanismi eseguiti, i conti rifatti) + PLAUSIBILE (che il modello riempia davvero i giri) · IN SOSPESO (Luca: il valore di `AI_DAILY_PLATFORM_TOKEN_CAP` su Railway, `OPERAZIONI.md` §8 e §6.3bis). Le due condizioni che il registro chiedeva prima di accenderlo sono fatte: il registro non gonfia più i token (S-052) e un turno ha un tetto di completamenti (S-050). Lato codice (lotto 3c del giro 2): un giro esegue al più 6 strumenti (BoundedToolRounds.MOST_CALLS_PER_ROUND, vista fallire); le foto restano nei giri dopo il primo, di proposito (DECISIONI 2026-09-24 (7)) · CORRETTO (24/09, Luca: AI_DAILY_PLATFORM_TOKEN_CAP=10000000 su Railway. È un fusibile, non una quota: fra una settimana si confronta con il giorno più pieno (query in OPERAZIONI.md))**
 
 - **Dove**: `app.ai.daily-platform-token-cap=${AI_DAILY_PLATFORM_TOKEN_CAP:0}`; la variabile non
   esiste sul servizio, quindi vale 0, cioè spento.
@@ -2222,7 +2222,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Giro 3 (24/09)**: quando si allinea l'informativa, l'elenco va completato (GDPR-10): ai prompt vanno anche età, sesso, altezza, FC massima, stile di vita, BMI e massa grassa stimata (`CoachPrompt`), sonno, stanchezza, DOMS, stress e motivazione del check-up, gli interventi e i rientri segnati (`MarkedDates`) e le note; e «alla cancellazione: subito» non dice cosa tiene il fornitore delle richieste già inviate, che si legge sul contratto e non nel repository. Decisione legale, nessun codice.
 
 ### S-131 — Nessun backup provato: la procedura scritta in `OPERAZIONI.md` non ha dove girare
-**ALTO · VERIFICATO (documenti e repository) + PLAUSIBILE (che non ci sia nessun backup: quelli del volume Railway non li ho potuti leggere) · APERTO**
+**ALTO · VERIFICATO (documenti e repository) + PLAUSIBILE (che non ci sia nessun backup: quelli del volume Railway non li ho potuti leggere) · IN SOSPESO (Luca, 24/09: i backup del volume su Railway ci sono solo con il piano Pro; si riapre quando si passa al Pro, o con un dump notturno fuori da Railway se si decide di farlo)**
 
 - **Dove**: `OPERAZIONI.md` §4 (un `pg_dump` da un crontab, ma dal 17/09 non esiste più nessun host
   su cui farlo girare) e §12 (*«Configure an off-platform database backup»*); la tabella prima del
