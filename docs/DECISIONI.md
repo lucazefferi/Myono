@@ -52,6 +52,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
 - 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
 - 2026-09-24 (37) — Lotto 32: le colonne che nessuno legge si tolgono in due tempi, e la telemetria resta
+- 2026-09-24 (38) — La chat diceva «nessuna corsa programmata» con due corse in agenda: il contatore ora nomina i giorni
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -19176,3 +19177,28 @@ l'importazione le scrive, e l'API dei grafici le sa già servire: non sono dati 
 nessuna pagina disegna ancora. Toglierle avrebbe voluto dire perderle per sempre, perché i file non si
 conservano, e un `DROP` su una hypertable compressa di un TimescaleDB vecchio (S-010) che qui non si può
 provare. Restano anche le colonne che vanno con altre voci (S-021, S-100, i piani alimentari).
+
+## 2026-09-24 (38) — La chat diceva «nessuna corsa programmata» con due corse in agenda: il contatore ora nomina i giorni
+
+**Il report**, giovedì 24/09 alle 22:13, con la schermata: in chat, dentro un'analisi della
+settimana, *«la settimana attuale ha visto un notevole calo, con solo 1 sessione di corsa e nessuna
+corsa programmata fino a domenica»*. Davide aveva due corse in agenda, venerdì e domenica. Detto che
+sbagliava, due minuti dopo il coach le ha trovate.
+
+**La causa.** Il dato c'era: la settimana si ricalcola a ogni messaggio (`PlannedSessionService.thisWeek`,
+nessuna cache) e arriva alla chat giorno per giorno, con venerdì e domenica «running - STILL TO
+COME». Ma trenta righe più sotto c'è il contatore contro l'obiettivo, «running: 1.0 of 3.0 sessions
+(33%)», che non sa cosa è in agenda: il modello (gpt-4o-mini, su un prompt di decine di migliaia di
+caratteri) ha preso il contatore e ha dedotto il resto. È la causa più probabile, non una certezza:
+il prompt vero di quella sera non si può rileggere, perché non si conserva, e qui non si può
+richiamare il modello.
+
+**La correzione**, nel verso di sempre - il conto lo fa Java: la riga del contatore porta i giorni
+in cui quella disciplina è ancora in agenda, da oggi a domenica, o dice che non ce n'è più. Niente,
+se l'agenda della settimana non ha niente da fare: a chi non programma sarebbe una frase vera e
+inutile a ogni messaggio. `TheCounterSaysWhatIsStillPlannedTest`, con la settimana di Davide, vista
+fallire. I riquadri della home non cambiano: avevano già l'elenco delle sedute ancora da fare.
+
+*Non fatto, e perché*: un modello più grande per la chat. Costa di più a ogni messaggio, e la regola
+del progetto è dare al modello la risposta già fatta invece di sperare che la trovi. Se il difetto si
+ripete con il contatore corretto, è la prossima cosa da pesare.

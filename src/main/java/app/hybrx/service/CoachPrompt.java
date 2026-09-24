@@ -377,6 +377,38 @@ public class CoachPrompt {
     }
 
     /**
+     * Cosa resta in agenda di una disciplina, da oggi a domenica, da scrivere in fondo al suo
+     * contatore.
+     *
+     * <p>Il contatore misura contro l'obiettivo della settimana e non sa cosa è già scritto
+     * nell'agenda. Il 24/09 alle 22:13 «running: 1.0 of 3.0 sessions (33%)», con le due corse di
+     * venerdì e domenica nella striscia dei giorni trenta righe più su, è diventato in chat «solo 1
+     * sessione di corsa e nessuna corsa programmata fino a domenica». Il conto lo fa Java, come ogni
+     * altro numero del prompt: quali giorni restano, già scritti.
+     *
+     * <p>Niente quando l'agenda questa settimana non ha niente da fare - nessuna settimana, o solo
+     * allenamenti già fatti: a chi non programma, «non c'è altro in agenda» direbbe una cosa vera e
+     * inutile a ogni messaggio.
+     *
+     * @return il pezzo da mettere in fondo alla riga, o una stringa vuota
+     */
+    static String stillOnThePlan(WeekAtAGlance week, app.hybrx.model.SportType sport, LocalDate today) {
+        if (week == null || week.days().stream().flatMap(day -> day.sports().stream())
+                .allMatch(WeekAtAGlance.Sport::done)) {
+            return "";
+        }
+        String name = sport.id().toLowerCase(java.util.Locale.ROOT);
+        List<String> ahead = week.days().stream()
+                .filter(day -> !day.day().isBefore(today))
+                .filter(day -> day.sports().stream().anyMatch(planned -> planned.name().equals(name)
+                        && !planned.done() && !planned.missed()))
+                .map(day -> day.day().getDayOfWeek() + " " + day.day())
+                .toList();
+        return ahead.isEmpty() ? " - nothing more of it on the plan this week"
+                : " - still on the plan this week: " + String.join(", ", ahead);
+    }
+
+    /**
      * How this athlete has actually been training, in the prompt itself.
      *
      * <p>This block exists because of a measurement, not a hunch. A capture of a real request
@@ -448,7 +480,8 @@ public class CoachPrompt {
                         .append(round1(row.planned()))
                         .append(row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES
                                 ? " km" : " sessions")
-                        .append(" (").append(row.percent()).append("%)\n");
+                        .append(" (").append(row.percent()).append("%)")
+                        .append(stillOnThePlan(plan, row.sport(), today)).append('\n');
             }
         }
 

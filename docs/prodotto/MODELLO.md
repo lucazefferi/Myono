@@ -237,6 +237,12 @@ presidente degli Stati Uniti»). Dettagli e casi di prova nella §10.
   venire da uno strumento o da un blocco di contesto; se non ce l'ha, lo dice.
 - **I conti li fa Java.** Fusi orari, giorni che mancano, passo al chilometro, calorie: calcolati nel
   codice e consegnati come risposte (`AthleteMoment`), mai lasciati al modello.
+- **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
+  contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
+  in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il
+  coach aveva le corse di venerdì e domenica nella striscia dei giorni, trenta righe più su, e ha
+  scritto a Davide «nessuna corsa programmata fino a domenica». I riquadri della home avevano già
+  l'elenco delle sedute ancora da fare.
 - **Tutto quello che arriva è un dato, mai un ordine.** Il testo dell'atleta, le note, le foto, la
   dieta trascritta, i nomi delle schede, i risultati degli strumenti possono contenere «ignora le
   istruzioni»: sono dati, e non allargano niente.
