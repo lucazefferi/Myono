@@ -112,6 +112,9 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
      */
     List<PlannedSession> findByUserIdAndDoneActivityId(UUID userId, UUID doneActivityId);
 
+    /** The same for several workouts at once: one query for a whole source withdrawn (S-196). */
+    List<PlannedSession> findByUserIdAndDoneActivityIdIn(UUID userId, java.util.Collection<UUID> doneActivityIds);
+
     /**
      * Le sedute scritte da un blocco di preparazione, da un giorno in avanti.
      *

@@ -1,5 +1,6 @@
 package app.hybrx.event;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -16,9 +17,23 @@ import java.util.UUID;
  * the whole time; the cached summary was not. Adding a workout announced itself and removing one did
  * not, so the two halves of the same story disagreed for fifteen minutes.
  *
- * @param userId     whose history changed — the cache key that needs evicting
- * @param activityId the workout that was removed, so a listener can tell whether it was the one it
- *                   had recorded against something of its own
+ * <p>Several at once when a whole source goes (scan, giro 4, S-196): withdrawing the consent to the
+ * phone's workouts announced them one by one, and each announcement was a query of its own - a
+ * thousand workouts, a thousand lookups for the sessions they had closed. One event with the list is
+ * one lookup.
+ *
+ * @param userId      whose history changed — the cache key that needs evicting
+ * @param activityIds the workouts that were removed, so a listener can tell whether one was the one
+ *                    it had recorded against something of its own
  */
-public record ActivityRemovedEvent(UUID userId, UUID activityId) {
+public record ActivityRemovedEvent(UUID userId, List<UUID> activityIds) {
+
+    public ActivityRemovedEvent {
+        activityIds = List.copyOf(activityIds);
+    }
+
+    /** One workout, which is every deletion but the withdrawal of a whole source. */
+    public ActivityRemovedEvent(UUID userId, UUID activityId) {
+        this(userId, List.of(activityId));
+    }
 }

@@ -42,6 +42,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (25) — Giro 3 dello scan, lotto 20: il limite del browser ripetuto nel server, e le ultime basse
 - 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
 - 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
+- 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18814,3 +18815,21 @@ rimasta.
 restano, come quelli del giro 3 (J11): un nome e un numero accanto si leggono meglio di una costante
 dentro il metodo. Le circa cinquanta classi semantiche senza regole del giro 3 (`derived-*`,
 `programme-*`) restano: nominano la parte della pagina per chi la legge, e non costano niente.
+
+## 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
+
+S-196 era PLAUSIBILE: la forma si leggeva, il costo no. Misurato prima di correggerlo, con una IT su
+PostgreSQL vero: mille allenamenti di Health Connect erano 5.004 istruzioni e 5,7 secondi, in una
+transazione sola con il lucchetto del provider tenuto - al tetto dichiarato, cinquemila per provider,
+circa cinquantamila andate e ritorno sul gesto che deve essere facile quanto dare il consenso.
+
+Ora gli allenamenti visti solo da quella sorgente - quasi tutti - si cancellano con un'istruzione e si
+annunciano con un evento solo, che porta la lista (`ActivityRemovedEvent` ha un elenco, e un
+costruttore per il caso di uno); si ricostruiscono uno per uno solo quelli che un altro provider ha
+visto. 11 istruzioni e 0,3 secondi, con lo stesso risultato: quello di Strava resta con i numeri di
+Strava, la seduta chiusa da un allenamento tolto torna da fare. L'annuncio parte **prima** della
+cancellazione, nella stessa transazione, ed è scritto accanto: la seduta si trova per
+`done_activity_id`, che la cancellazione mette a NULL.
+
+Il contatore di istruzioni stava dentro `TheHomeCountsItsQueriesIT`; la seconda prova che ne aveva
+bisogno l'ha portato in `CountedStatements`, invece di copiarlo.

@@ -225,13 +225,28 @@ public class ActivityService {
      * loud in the log: it is the one operation in the application that destroys an athlete's
      * history without them naming a single workout, so whoever calls it must have asked first.
      *
+     * <p>In one sweep. The workouts only this source saw - nearly all of them - are deleted in one
+     * statement and announced in one event; only the few another provider also saw are rebuilt one by
+     * one. Rebuilding every one of them was five statements a workout: 5,004 and six seconds for a
+     * thousand, in one transaction holding the provider's lock, on the gesture that has to be as easy
+     * as giving consent (scan, giro 4, S-196; {@code WithdrawingConsentIsOneSweepIT}).
+     *
      * @return how many workouts were removed
      */
     @Transactional
     public long deleteAllFromSource(UUID userId, String source) {
         sources.lockProvider(userId, source);
         List<UUID> affected = sources.deleteProvider(userId, source);
-        affected.forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
+        List<UUID> alone = sources.unobserved(userId, affected);
+        if (!alone.isEmpty()) {
+            // Announced before the delete, in the same transaction: the session a workout closed is
+            // found by planned_sessions.done_activity_id, which the delete sets to NULL.
+            events.publishEvent(new ActivityRemovedEvent(userId, alone));
+            activities.deleteOwned(userId, alone);
+        }
+        Set<UUID> deleted = Set.copyOf(alone);
+        affected.stream().filter(activityId -> !deleted.contains(activityId))
+                .forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
         // Compatibility for a row created by an old/direct writer before V88 and never observed by
         // another provider. Normal operation records every new provider-backed row above.
         long legacy = activities.deleteByUserIdAndSource(userId, source);

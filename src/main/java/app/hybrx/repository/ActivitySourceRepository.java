@@ -293,6 +293,29 @@ public class ActivitySourceRepository {
                 .stream().distinct().toList();
     }
 
+    /**
+     * Which of these workouts no provider sees any more: the ones to delete rather than rebuild.
+     *
+     * <p>One query for the lot, because the caller is the withdrawal of a whole source and a thousand
+     * workouts asked about one by one were a thousand round trips (scan, giro 4, S-196).
+     */
+    public List<UUID> unobserved(UUID userId, Collection<UUID> activityIds) {
+        if (activityIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(connection -> {
+            var statement = connection.prepareStatement("""
+                    SELECT a.id FROM activities a
+                     WHERE a.user_id = ? AND a.id = ANY(?)
+                       AND NOT EXISTS (SELECT 1 FROM activity_sources s
+                                        WHERE s.user_id = a.user_id AND s.activity_id = a.id)
+                    """);
+            statement.setObject(1, userId);
+            statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
+            return statement;
+        }, (rs, row) -> rs.getObject(1, UUID.class));
+    }
+
     private StoredSource map(ResultSet rs, int row) throws SQLException {
         NewActivity activity = new NewActivity(
                 rs.getTimestamp("start_time").toInstant(), rs.getString("sport_type"),

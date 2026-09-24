@@ -110,7 +110,7 @@ class DeletedWorkoutTest {
         session.fulfilledBy(ACTIVITY);
         assertThat(session.getStatus()).isEqualTo(PlannedStatus.DONE);
 
-        when(sessions.findByUserIdAndDoneActivityId(ATHLETE, ACTIVITY)).thenReturn(List.of(session));
+        when(sessions.findByUserIdAndDoneActivityIdIn(ATHLETE, List.of(ACTIVITY))).thenReturn(List.of(session));
         planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
         assertThat(session.getStatus()).isEqualTo(PlannedStatus.PLANNED);
@@ -124,11 +124,11 @@ class DeletedWorkoutTest {
         PlannedSessionService planned = new PlannedSessionService(sessions,
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
                 mock(AthleteClock.class), mock(DashboardService.class), mock(MemoryService.class));
-        when(sessions.findByUserIdAndDoneActivityId(eq(ATHLETE), any())).thenReturn(List.of());
+        when(sessions.findByUserIdAndDoneActivityIdIn(eq(ATHLETE), any())).thenReturn(List.of());
 
         planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
-        verify(sessions).findByUserIdAndDoneActivityId(ATHLETE, ACTIVITY);
+        verify(sessions).findByUserIdAndDoneActivityIdIn(ATHLETE, List.of(ACTIVITY));
     }
 
     @Test

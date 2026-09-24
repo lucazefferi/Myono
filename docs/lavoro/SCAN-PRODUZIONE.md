@@ -3019,7 +3019,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   aperto (`//evil`, `/\evil` tornano alla home); serve la sessione dell'atleta.
 
 ### S-196 — Togliere tutti gli allenamenti di una sorgente fa quattro query per allenamento
-**BASSO · VERIFICATO (giro 4, 24/09: la forma, codice letto) + PLAUSIBILE (il costo: non misurato) · APERTO**
+**BASSO · VERIFICATO (giro 5, 24/09: WithdrawingConsentIsOneSweepIT sul banco - mille allenamenti, 5.004 istruzioni e 5,7 s) · CORRETTO (lotto 23: gli allenamenti visti solo da quella sorgente si cancellano con una istruzione e si annunciano con un evento solo, con la lista; si ricostruiscono uno per uno solo quelli che un altro provider ha visto. 11 istruzioni e 0,3 s, stesso risultato; la IT vista rossa prima)**
 
 - **Dove**: `ActivityService.deleteAllFromSource` → `reconcileAfterSourceRemoval` per ogni attività:
   due letture, una cancellazione derivata (lettura e poi `DELETE`) e l'evento che riapre la seduta.

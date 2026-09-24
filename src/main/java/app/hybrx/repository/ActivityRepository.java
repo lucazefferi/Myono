@@ -104,6 +104,16 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     void deleteByIdAndUserId(UUID id, UUID userId);
 
     /**
+     * Several of this athlete's workouts in one statement, their telemetry and observations going by
+     * the cascade. Not the derived {@code deleteBy...}, which reads every row before deleting it: the
+     * withdrawal of a whole source is the caller, and that was one read and one delete per workout
+     * (scan, giro 4, S-196).
+     */
+    @Modifying
+    @Query("delete from Activity a where a.userId = :userId and a.id in :ids")
+    int deleteOwned(@Param("userId") UUID userId, @Param("ids") java.util.Collection<UUID> ids);
+
+    /**
      * Removes every workout this athlete got from one source.
      *
      * <p>Used when a provider connection is severed: the Strava API Agreement requires all data

@@ -45,7 +45,7 @@ public class ImportCacheInvalidator {
     public void onActivityRemoved(ActivityRemovedEvent event) {
         dashboard.invalidate(event.userId());
         // And its charts, which stayed for a day after the rows had gone (scan S-137).
-        charts.forget(event.userId(), event.activityId());
+        event.activityIds().forEach(activityId -> charts.forget(event.userId(), activityId));
         log.debug("Dashboard cache cleared for user {} after a workout was removed", event.userId());
     }
 

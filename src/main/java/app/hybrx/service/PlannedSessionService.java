@@ -1625,7 +1625,7 @@ public class PlannedSessionService {
     @EventListener
     @Transactional
     public void onWorkoutRemoved(ActivityRemovedEvent event) {
-        sessions.findByUserIdAndDoneActivityId(event.userId(), event.activityId())
+        sessions.findByUserIdAndDoneActivityIdIn(event.userId(), event.activityIds())
                 .forEach(session -> {
                     session.reopen();
                     log.info("Planned session {} reopened: the workout that closed it was deleted",

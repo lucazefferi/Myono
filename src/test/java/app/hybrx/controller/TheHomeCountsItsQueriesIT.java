@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.hybrx.CountedStatements;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
 import app.hybrx.model.AccountStatus;
@@ -13,24 +14,17 @@ import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserPrincipal;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
-import java.sql.Connection;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -49,53 +43,9 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(CountedStatements.class)
 @RequiresDocker
 class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
-
-    /** Ogni prepareStatement, createStatement e prepareCall che raggiunge il driver. */
-    static final AtomicInteger STATEMENTS = new AtomicInteger();
-
-    @TestConfiguration
-    static class CountingDataSource {
-        @Bean
-        static BeanPostProcessor countStatements() {
-            return new BeanPostProcessor() {
-                @Override
-                public Object postProcessAfterInitialization(Object bean, String name) {
-                    return bean instanceof DataSource source ? counting(source) : bean;
-                }
-            };
-        }
-
-        private static DataSource counting(DataSource target) {
-            return (DataSource) Proxy.newProxyInstance(DataSource.class.getClassLoader(),
-                    new Class<?>[] {DataSource.class}, (proxy, method, args) -> {
-                        Object result = invoke(target, method, args);
-                        return result instanceof Connection connection ? counting(connection) : result;
-                    });
-        }
-
-        private static Connection counting(Connection target) {
-            return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
-                    new Class<?>[] {Connection.class}, (proxy, method, args) -> {
-                        String name = method.getName();
-                        if (name.equals("prepareStatement") || name.equals("createStatement")
-                                || name.equals("prepareCall")) {
-                            STATEMENTS.incrementAndGet();
-                        }
-                        return invoke(target, method, args);
-                    });
-        }
-
-        private static Object invoke(Object target, java.lang.reflect.Method method, Object[] args)
-                throws Throwable {
-            try {
-                return method.invoke(target, args);
-            } catch (InvocationTargetException e) {
-                throw e.getCause();
-            }
-        }
-    }
 
     @Autowired private MockMvc mvc;
     @Autowired private UserAccountRepository users;
@@ -106,11 +56,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     void theHomeIsCounted() throws Exception {
         CurrentUserPrincipal athlete = anAthleteWhoTrains();
 
-        STATEMENTS.set(0);
+        CountedStatements.STATEMENTS.set(0);
         mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
-        int first = STATEMENTS.getAndSet(0);
+        int first = CountedStatements.STATEMENTS.getAndSet(0);
         mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
-        int second = STATEMENTS.get();
+        int second = CountedStatements.STATEMENTS.get();
 
         // Stampato apposta: e' il numero che si legge nel log della CI per decidere.
         System.out.println("S-042 home statements: first=" + first + " second=" + second);
