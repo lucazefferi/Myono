@@ -823,13 +823,40 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 33** — CRITICO 0 · ALTO 7 · MEDIO 8 · BASSO 15 · altre 3
-**Critiche e alte ancora aperte:** S-002, S-006, S-130, S-131, S-223, S-227, S-228
+**Aperte: 31** — CRITICO 0 · ALTO 6 · MEDIO 8 · BASSO 14 · altre 3
+**Critiche e alte ancora aperte:** S-002, S-006, S-131, S-223, S-227, S-228
 <!-- scan-memo:end -->
 
 **Se non si fa.** Il registro invecchia: le voci aperte restano difetti veri in produzione, e uno scan
 che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 della home di stamattina
 (S-001, riaperto per tutti i riquadri da una correzione del giorno stesso) è esattamente quella forma.
+
+## 17. La migrazione a Spring Boot 4 e Spring AI 2
+
+**Stato:** messa in lista il 24/09, non avviata: *«migrazione spring in lista»*. Voce dello scan:
+`docs/lavoro/SCAN-PRODUZIONE.md` S-093.
+
+**Perché serve.** Spring Boot 3.5.16 è l'ultima versione libera della linea 3.5 (`pom.xml`, il commento
+sul parent). Spring AI 1.1.8 porta una vulnerabilità nota, CVE-2026-59318, che qui è contenuta - ogni
+`@Tool` fallisce chiuso senza un atleta, `EveryToolFailsClosedWithoutAnAthleteTest` - ma non corretta:
+la correzione libera è Spring AI 2, che vuole Boot 4 (`docs/DECISIONI.md`, M-9). Il giorno che esce un
+avviso di sicurezza su Spring Framework 6.2 o Spring Security 6.5 raggiungibile da qui - il login, il
+«mantieni l'accesso» - non ci sarà una 3.5.17 su cui mettere un pin, e Dependabot proporrà il parent
+4.0: una migrazione, non un aggiornamento.
+
+**Cosa comporta.** Versioni maggiori di Spring Framework e Spring Security sotto l'applicazione, e con
+Spring AI 2 le interfacce del client del modello e degli strumenti del coach. Qualche giorno di lavoro,
+più la suite intera, le `*IT` su PostgreSQL vero e un giro dell'interfaccia (skill `controllo-ui`).
+Una sessione sola, in un ramo suo: niente altro dentro.
+
+**Intanto.** Dependabot tiene le patch della stessa linea (S-094), e il `pom.xml` dice perché il parent
+è fermo lì.
+
+**Quando si riguarda.** Entro la fine del 2026, o subito se esce un avviso raggiungibile da qui senza
+una correzione sulla linea 3.5.
+
+**Se non si fa.** Il giorno dell'avviso la scelta è fra una migrazione d'urgenza e un'esposizione senza
+correzione, su dati sanitari.
 
 ---
 
@@ -837,7 +864,7 @@ che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 dell
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
 da aggiornare chiudendo una sessione: una riga si cancella da qui quando la sessione è finita, e la
-ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16.
+ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, sopra; le voci nuove del 22/09 sono dalla §7 alla §12, quelle del 23/09 sono la §14, la §15 e la §16, quella del 24/09 è la §17.
 
 | | Sessione | Voci | Dipende da | Stato |
 |---|---|---|---|---|
@@ -857,6 +884,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
+| **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 
 E fuori da ogni sessione, ferme per una ragione che non è il codice:
 

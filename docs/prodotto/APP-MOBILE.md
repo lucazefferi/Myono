@@ -275,6 +275,15 @@ in the request body and the server still refuses without it. Erasing a source re
 the next reading asks again. A checkbox that only enables a button is evidence of nothing, and
 article 7(1) asks the controller to be able to demonstrate consent.
 
+**The consent remembers which text it answered** (`health_consents.text_version`, V112;
+`HealthConsentRepository.TEXT_VERSION`). Version 1 said steps and sleep did not reach the AI coach,
+and they did (scan S-130); version 2 says they do, and names the provider. A consent given to an
+older version is not a consent to this one: the card asks again, the automatic reading on opening
+waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
+reads them for the coach checks the version itself. The first date stays beside the new answer
+(`renewed_at`): it is the consent the earlier reads were made under. The version is raised by whoever
+changes what the athlete agrees to, not for a comma.
+
 The reading also starts on its own when the application is opened. That lives on the home page, not
 on Connections — nobody opens the app to visit Connections — as a hidden root plus the same script.
 It runs only inside the container, only when consent is already recorded, and only when the most
@@ -301,9 +310,12 @@ home — the most recent imported day, with its source named and its date when i
 tile is a fragment included in two places: inside the load grid, and again on its own when that grid
 is absent. The grid only renders with training data (`summary.hasData()`), and steps come from the
 phone, not from training — drawing the tile only inside it hid it from exactly the athlete who had
-just imported steps and had no workouts yet. They are **shown** and nothing more: they do not feed
-the coach, readiness or training load, and they are never added to the training-spend figure beside
-them.
+just imported steps and had no workouts yet. Since 2026-09-21 they also reach the coach
+(`RecoveryFacts`: the last full day and the average of the week), and so the model provider; they do
+not feed readiness or training load, and they are never added to the training-spend figure beside
+them. Until 2026-09-24 this page, the privacy policy and the consent question all said they did not
+reach the coach (scan S-130): the texts now say they do, and a consent given to the old text is asked
+again - see the consent paragraph above.
 
 ### Sleep
 
@@ -316,11 +328,11 @@ them.
    per night**, never stages and never samples. `POST /api/health/sleep` takes at most seven nights
    of 0–1200 minutes, upserted by `(user_id, provider, day)` like steps; `GET /api/health/sleep`
    returns at most fourteen rows.
-3. Sleep is **shown and nothing more** — a table on Connections, a tile on the home — exactly like
-   steps: it does not feed the coach, readiness or training load. That is an open decision, not an
-   oversight, and the thing to weigh when it is made is that the daily check-in already asks the
-   athlete how they slept: measured and declared are two answers to one question, and a score that
-   added them could no longer say which it was reporting.
+3. Sleep is shown — a table on Connections, a tile on the home — and, like steps, it reaches the
+   coach since 2026-09-21 (the last night and the average of the week), and so the model provider. It
+   does not feed readiness or training load: the daily check-in already asks the athlete how they
+   slept, measured and declared are two answers to one question, and a score that added them could no
+   longer say which it was reporting. The coach is told the same.
 4. **The permission has to be declared, or none of this runs.** `READ_SLEEP` was missing from the
    plugin's `AndroidManifest.xml`: Health Connect never grants a permission an app has not declared,
    so the request came back without it, every `readSleep` ended in `PERMISSION`, and the page

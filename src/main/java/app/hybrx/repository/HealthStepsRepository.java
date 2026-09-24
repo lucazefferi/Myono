@@ -48,9 +48,31 @@ public class HealthStepsRepository {
                 SELECT provider, day, time_zone, steps, observed_at
                 FROM health_daily_steps WHERE user_id = ?
                 ORDER BY day DESC, provider LIMIT 14
-                """, (row, index) -> new HealthStepsView(row.getString("provider"),
-                        row.getObject("day", LocalDate.class), row.getString("time_zone"),
-                        row.getInt("steps"), row.getTimestamp("observed_at").toInstant()), userId);
+                """, HealthStepsRepository::read, userId);
+    }
+
+    /**
+     * Le stesse letture per il coach: solo se l'atleta ha detto sì al testo che dice che ci vanno.
+     *
+     * <p>Il blocco del coach arriva al fornitore del modello, e fino al 24/09 la domanda del
+     * consenso diceva che i passi non ci entravano (S-130). Il consenso è nella stessa query: un
+     * atleta che non ha ancora risposto al testo nuovo ha i suoi passi sulla pagina e niente nel
+     * prompt, senza un secondo viaggio al database a ogni domanda.
+     */
+    public List<HealthStepsView> forTheCoach(UUID userId) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, steps, observed_at
+                FROM health_daily_steps r WHERE r.user_id = ?
+                  AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                              AND c.scope = ? AND c.text_version >= ?)
+                ORDER BY day DESC, provider LIMIT 14
+                """, HealthStepsRepository::read, userId, HealthConsentRepository.STEPS,
+                HealthConsentRepository.TEXT_VERSION);
+    }
+
+    private static HealthStepsView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {
+        return new HealthStepsView(row.getString("provider"), row.getObject("day", LocalDate.class),
+                row.getString("time_zone"), row.getInt("steps"), row.getTimestamp("observed_at").toInstant());
     }
 
     /**
@@ -66,10 +88,7 @@ public class HealthStepsRepository {
                 SELECT provider, day, time_zone, steps, observed_at
                 FROM health_daily_steps WHERE user_id = ?
                 ORDER BY day DESC, observed_at DESC LIMIT 1
-                """, (row, index) -> new HealthStepsView(row.getString("provider"),
-                        row.getObject("day", LocalDate.class), row.getString("time_zone"),
-                        row.getInt("steps"), row.getTimestamp("observed_at").toInstant()), userId)
-                .stream().findFirst();
+                """, HealthStepsRepository::read, userId).stream().findFirst();
     }
 
     public void deleteForUser(UUID userId) {

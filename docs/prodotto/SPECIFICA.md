@@ -745,8 +745,16 @@ informativo senza vendor lock-in.
   cancella la relativa sorgente. La lettura riparte da sé all'apertura dell'applicazione se l'ultima
   è più vecchia di quindici minuti, sempre in primo piano; il comando manuale non guarda l'orologio.
   Legge anche il **sonno**, un numero per notte, nella finestra 18:00–12:00 etichettata con il
-  giorno del risveglio. Passi e sonno sono **mostrati e basta**: non entrano nel coach, nella
-  prontezza né nel carico, e se debbano entrarci è una decisione aperta.
+  giorno del risveglio. Passi e sonno entrano nel coach (`RecoveryFacts`, v2.4), e quindi arrivano
+  al fornitore del modello; non entrano nella prontezza né nel carico. Il consenso ricorda a quale
+  testo è stato dato (`health_consents.text_version`, V112): uno dato al testo che diceva il
+  contrario si chiede di nuovo, e fino alla risposta passi e sonno restano fuori dal coach.
+
+  > **[v4.7] (2026-09-24)** Qui c'era scritto «mostrati e basta: non entrano nel coach», e dal 21/09
+  > (v2.4) ci entravano; l'informativa e la domanda del consenso dicevano lo stesso (scan S-130).
+  > Deciso da Luca di allineare i testi: informativa 1.8 (§3 e §5, con l'elenco completo di cosa
+  > arriva al fornitore), domanda del consenso che nomina il coach e il fornitore, e il consenso dato
+  > al testo di prima chiesto di nuovo, come promette il §12 dell'informativa.
   Storico dei passi e delle notti per fonte; **una sola cancellazione** — passi e allenamenti, tutti e due i
   provider — resa dal server e quindi raggiungibile anche dal browser.
 

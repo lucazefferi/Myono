@@ -50,6 +50,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
 - 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
 - 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
+- 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -11512,6 +11513,10 @@ javadoc che diceva «contains no identifiers» adesso è vero, e `CoachPromptTes
 `contains("Luca")` con un commento che chiamava il nome innocuo — pretende il contrario. Il coach
 perde il vocativo. Nient'altro.
 
+*(24/09, scan S-180: le note scritte dal modello prima di questo lotto possono contenere il nome, e
+vanno ancora al coach. Restano come sono, senza conteggio e senza script: deciso da Luca, «180 fa
+nulla». Vedi 2026-09-24 (36).)*
+
 **C-1, la completion invisibile.** `SelfReportNotes` legge il testo libero per estrarne una nota e
 registrava quella chiamata come *embedding*, fuori da ogni tetto, sull'argomento che «gira sempre
 dietro a un atto già limitato». Falso per il check-up, che non aveva nessun limite: un ciclo su
@@ -19095,3 +19100,49 @@ che nessuno legge più con facilità, contro la regola del progetto sulla sempli
 secondo controllo fatto dal modello (`DA-FARE.md` §13.10) o il rischio accettato, ed è di Luca; il
 confine del cibo intorno all'allenamento è di Davide (§13.12). Se si resta alle parole, la prima
 correzione è la dose con un nome (S-228), l'unica delle regressioni che lascia passare un farmaco.
+
+## 2026-09-24 (36) — Lotto 31: passi e sonno vanno al coach e l'informativa ora lo dice, il consenso di prima si chiede di nuovo
+
+**Cosa era sbagliato** (scan S-130). Dal 21/09 `RecoveryFacts` mette l'ultima notte e i passi nel
+prompt della chat e dei riquadri, e quindi li manda al fornitore del modello. L'informativa diceva *«I
+passi e il sonno non entrano nel coach AI»*, la domanda del consenso sul telefono non nominava né il
+coach né il fornitore, e SPECIFICA e APP-MOBILE dicevano «mostrati e basta». Un atleta del pilota
+diceva sì a quella frase. Le due strade erano togliere i due dati dai prompt o allineare i testi, e
+Luca ha scelto la seconda: *«allinea informativa»*.
+
+**Cosa dicono adesso i testi.** L'informativa 1.8, in italiano e in inglese: al §3 passi e sonno entrano
+nel coach (l'ultima notte, l'ultimo giorno intero, le medie della settimana) e non nella prontezza; al
+§5 l'elenco intero di cosa contiene il riassunto mandato al fornitore - prima ne diceva una parte:
+mancavano età, sesso, altezza, frequenza massima, stile di vita, indice di massa e massa grassa
+stimata, il check-up, le date segnate con le loro note, le note del coach (GDPR-10 del giro 3); al §7
+che quello già mandato al fornitore non si cancella da qui. La domanda del consenso, e il testo che
+iOS mostra chiedendo l'accesso, dicono che il coach AI li usa e che arrivano a OpenAI.
+
+**E il consenso dato al testo di prima si chiede di nuovo.** È la stessa ragione di A-3: il consenso
+è stato dato sulle parole dell'informativa, e il suo §12 promette che quando cambia una cosa per cui
+l'atleta ha acconsentito glielo si chiede di nuovo invece di darlo per rinnovato. Quindi la riga del
+consenso ricorda a quale testo è stata data (`health_consents.text_version`, V112;
+`HealthConsentRepository.TEXT_VERSION = 2`). Una riga della versione 1 non conta: la scheda chiede di
+nuovo, la lettura all'apertura aspetta la risposta, e la query che legge passi e sonno per il coach
+guarda il consenso da sé - niente nel prompt finché l'atleta non ha detto sì al testo nuovo. La prima
+data resta, e accanto c'è quella della conferma (`renewed_at`): la prima è la prova del consenso con
+cui sono state fatte le letture di prima. Gli allenamenti importati non cambiano: il testo di prima
+diceva già che si usano come ogni altra attività.
+
+*Non fatto, e perché*:
+- **Il consenso dato all'iscrizione non si chiede di nuovo.** Il §5 ora elenca tutto quello che si
+  manda, ma non si manda niente di più di prima: cambia quanto lo si dice, non cosa si fa. Se basti,
+  o se vada chiesto di nuovo a tutti, è una decisione di Luca, e per farlo serve la versione del
+  consenso sull'account (S-034).
+- **Quanto tiene il fornitore** quello che riceve: l'informativa rimanda al contratto, perché il
+  numero sta lì e non nel repository.
+- **La versione del testo si alza a mano**, e non da un'impronta del testo come quella del prompt:
+  una virgola non deve chiedere di nuovo il consenso a nessuno. Cosa cambia per l'atleta lo decide
+  chi cambia il testo.
+
+**Nello stesso giro, due decisioni di Luca senza codice.**
+- **S-180, le note con il nome scritte prima del 20/09: restano** (*«180 fa nulla»*). Nessun conteggio
+  in produzione e nessuno script; scritto anche accanto ad A-3.
+- **S-093, la migrazione a Spring Boot 4 e Spring AI 2: in lista** (*«migrazione spring in lista»*),
+  `docs/lavoro/DA-FARE.md` §17, da riguardare entro la fine del 2026 o al primo avviso senza
+  correzione sulla linea 3.5.

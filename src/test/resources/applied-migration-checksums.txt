@@ -112,3 +112,4 @@ V108__the_notes_are_searched_per_athlete.sql 441104856
 V109__three_indexes_said_twice.sql -1334264108
 V110__two_indexes_nobody_reads.sql -874900973
 V111__an_orphan_function.sql 287870037
+V112__a_consent_says_to_which_text.sql 1345003615

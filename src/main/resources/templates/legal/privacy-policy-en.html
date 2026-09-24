@@ -119,9 +119,13 @@
                 record identifiers. We do not import routes or raw sensor samples through this feature.
                 Sleep is read as one number per night — how long you slept — and never as stages or
                 samples: a night is the one that ends when you wake, and the reading window runs
-                from 18:00 the evening before to 12:00. Steps and sleep are not used for AI coaching
-                or readiness; imported workouts are activities and are
-                used like a FIT or Strava activity. Neither is used for advertising. Once you have
+                from 18:00 the evening before to 12:00. Steps and sleep are used by the AI coach, and so
+                they are part of the summary that section 5 sends to the model provider: the last night
+                and the last full day, with the averages of the week. They are not used for readiness.
+                Imported workouts are activities and are used like a FIT or Strava activity, AI coach
+                included. If you consented under version 1.7 of this policy or an earlier one, which
+                said steps and sleep were not used by the coach, you are asked for consent again at the
+                next reading, and until you answer steps and sleep stay out of the coach. Neither is used for advertising. Once you have
                 consented the reading runs again by itself when you open the application, at most once
                 every fifteen minutes, as well as whenever you ask for it: it always happens with the
                 application open and in the foreground, and there is no background sync and nothing is
@@ -222,9 +226,20 @@
             <h2>5. Artificial intelligence: what leaves this application</h2>
             <p>
                 Hybrx does not reason on its own: to write an answer, a plan or an estimate it sends a
-                language-model provider the text of your question and a summary of where you are — goals,
-                recent training, weight, what you declared about injuries and food, and photographs of
-                meals or schedules when it is you who sends one.
+                language-model provider the text of your question with the conversation you ask it in,
+                a summary of where you are, and photographs of meals or schedules when it is you who
+                sends one.
+            </p>
+            <p>
+                The summary holds, when you have them: age, sex, weight and target weight, height,
+                maximum heart rate, lifestyle, how you describe yourself as an athlete, body mass index
+                and estimated body fat; goals and disciplines; recent training, gym sessions and the planned week, with the titles you
+                wrote; what you ate and your nutrition targets; your check-up answers — sleep, fatigue,
+                soreness, stress and motivation; injuries, limitations and what you declared about
+                food; the dates you mark in the calendar — races, tests, surgery, returns — with
+                the notes you write on them; the notes
+                the coach keeps about you; and, if you consented to reading from the phone in section
+                3, the steps and sleep of the last week.
             </p>
             <p>
                 That provider is <strong>OpenAI</strong>, which handles this data as our processor and
@@ -281,6 +296,9 @@
                 <li><strong>On account deletion: immediately.</strong> Account, activities, telemetry, the
                     coach's memory, conversations and your profile photo are deleted. It cannot be
                     undone and there is no bin to recover them from.</li>
+                <li><strong>What has already been sent to the provider in section 5</strong> is not
+                    deleted from here: the provider keeps it for the time set in its contract with us,
+                    and does not use it to train its models.</li>
             </ul>
         </section>
 

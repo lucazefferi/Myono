@@ -1539,7 +1539,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-093 — La linea Spring Boot 3.5 è finita, e la migrazione a Boot 4 non è in nessun elenco
-**MEDIO · VERIFICATO (giro 2: albero delle dipendenze risolto, documenti) + PLAUSIBILE (le date di fine supporto) · APERTO**
+**MEDIO · VERIFICATO (giro 2: albero delle dipendenze risolto, documenti) + PLAUSIBILE (le date di fine supporto) · IN SOSPESO (Luca, 24/09: «migrazione spring in lista» - `docs/lavoro/DA-FARE.md` §17, da riguardare entro la fine del 2026 o al primo avviso senza correzione sulla linea 3.5)**
 
 - **Dove**: `pom.xml:10` (Boot 3.5.16) e `:26-37`: *«Boot 3.5.16 is the final OSS release in the 3.5
   line… pinned here until the planned Boot 4 migration»*; `:24` Spring AI 1.1.8, con la CVE
@@ -2192,7 +2192,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-130 — Sonno e passi vanno al coach, cioè al fornitore del modello, e l'informativa dice che non ci vanno
-**ALTO · VERIFICATO (giro 2: prompt catturati con il pilota acceso, eseguito dal subagente; catena e testi riletti da me) · APERTO**
+**ALTO · VERIFICATO (giro 2: prompt catturati con il pilota acceso, eseguito dal subagente; catena e testi riletti da me) · CORRETTO (lotto 31, via (a) decisa da Luca il 24/09, «allinea informativa»: informativa 1.8 IT/EN - passi e sonno entrano nel coach, il §5 elenca tutto il riassunto, cosa tiene il fornitore -, domanda del consenso e testo di iOS che nominano il coach e OpenAI, SPECIFICA e APP-MOBILE; il consenso ricorda a quale testo è stato dato - V112, HealthConsentRepository.TEXT_VERSION - e uno dato al testo di prima si chiede di nuovo, e fino alla risposta passi e sonno restano fuori dal coach. TheConsentToTheOldTextIsAskedAgainIT, rossa sul banco togliendo la versione o il controllo nella query; ThePolicySaysWhereStepsAndSleepGoTest, rossa sui testi di prima)**
 
 - **Dove**: `RecoveryFacts.java:44-59`, chiamato da `ChatService.java:136` e da
   `DashboardCommentService.java:2649-2652`; il blocco dipende solo dal flag del pilota
@@ -2860,7 +2860,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   (nessuno script lo legge).
 
 ### S-180 — Il nome può tornare al fornitore dentro note scritte prima del 20/09
-**BASSO · PLAUSIBILE (giro 3, 24/09: servono i dati di produzione) · APERTO (un conteggio in produzione, poi decisione di Luca)**
+**BASSO · PLAUSIBILE (giro 3, 24/09: servono i dati di produzione) · NON CORREGGO (Luca, 24/09: «180 fa nulla». Le note scritte prima del 20/09 restano come sono, senza conteggio né script; scritto in `docs/DECISIONI.md` accanto ad A-3 e nella voce 2026-09-24 (36))**
 
 - **Scenario**: fino al 20/09 il prompt apriva con il nome (A-3); le note scritte dal modello in quei
   mesi (`CHAT_SUMMARY`, `INSIGHT`, `CHAT_NOTE`) possono contenerlo, e le note aperte vanno a ogni

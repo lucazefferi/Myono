@@ -52,6 +52,25 @@ public class HealthSleepRepository {
                 """, HealthSleepRepository::read, userId);
     }
 
+    /**
+     * Le stesse letture per il coach: solo se l'atleta ha detto sì al testo che dice che ci vanno.
+     *
+     * <p>Il blocco del coach arriva al fornitore del modello, e fino al 24/09 la domanda del
+     * consenso diceva che il sonno non ci entrava (S-130). Il consenso è nella stessa query: un
+     * atleta che non ha ancora risposto al testo nuovo ha le sue letture sulla pagina e niente nel
+     * prompt, senza un secondo viaggio al database a ogni domanda.
+     */
+    public List<HealthSleepView> forTheCoach(UUID userId) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, minutes_asleep, observed_at
+                FROM health_sleep_nights r WHERE r.user_id = ?
+                  AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                              AND c.scope = ? AND c.text_version >= ?)
+                ORDER BY day DESC, provider LIMIT 14
+                """, HealthSleepRepository::read, userId, HealthConsentRepository.SLEEP,
+                HealthConsentRepository.TEXT_VERSION);
+    }
+
     /** L'ultima notte, per la home: una riga sull'indice con cui la tabella e' nata. */
     public java.util.Optional<HealthSleepView> latest(UUID userId) {
         return jdbc.query("""

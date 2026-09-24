@@ -208,6 +208,14 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V112__a_consent_says_to_which_text.sql`** adds two columns to `health_consents`: `text_version
+NOT NULL DEFAULT 1`, which is a catalogue change and rewrites nothing, and `renewed_at`, nullable.
+Every consent already there becomes version 1, the text that said steps and sleep did not reach the
+AI coach (scan S-130). **What the athletes see after the deploy**, only with `HEALTH_SYNC_ENABLED`
+on: whoever had consented is asked again on the Connections card, the reading on opening waits for
+the answer, and until then their steps and sleep are not in the coach's prompt. Nothing is deleted,
+and nobody needs to do anything by hand.
+
 **`V110__two_indexes_nobody_reads.sql`** and **`V111__an_orphan_function.sql`** drop two indexes
 no query uses (`idx_ai_memory_updated`, `idx_users_account_status`) and a function no trigger calls
 (`touch_ai_memory_updated_at`), scan round 3. No row or column changes, and `IF EXISTS` makes them

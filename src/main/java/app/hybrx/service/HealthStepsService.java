@@ -53,14 +53,16 @@ public class HealthStepsService {
     public List<HealthStepsView> recent(UUID userId) { return repository.recent(userId); }
 
     /**
-     * Le stesse letture per il coach, vuote a pilota spento.
+     * Le stesse letture per il coach, vuote a pilota spento e finché l'atleta non ha detto sì al
+     * testo che dice che vanno al coach (S-130: quello di prima diceva il contrario).
      *
      * <p>La bandiera si legge qui e non da chi chiama, come in {@code latest()}: un atleta che ha
      * sincronizzato prima che il pilota venisse chiuso ha ancora le sue righe, e un coach che ne
-     * parlasse citerebbe numeri che l'atleta sullo schermo non vede piu'.
+     * parlasse citerebbe numeri che l'atleta sullo schermo non vede piu'. Il consenso lo guarda la
+     * query ({@code forTheCoach}).
      */
     public List<HealthStepsView> forThePrompt(UUID userId) {
-        return enabled ? repository.recent(userId) : List.of();
+        return enabled ? repository.forTheCoach(userId) : List.of();
     }
 
     /**
