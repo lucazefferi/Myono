@@ -61,6 +61,11 @@ class TheHistoryIsReadWithABoundIT extends DatabaseIntegrationTestBase {
         run(athlete, now.minus(1, ChronoUnit.HOURS), 5000);
         run(athlete, now.minus(15, ChronoUnit.DAYS), 7000);
         run(athlete, now.minus(200, ChronoUnit.DAYS), 42000);
+        // Il lunedi' della settimana piu' vecchia della finestra, all'una: e' prima di "adesso meno
+        // otto settimane", ed e' per questo che il limite su start_time ha due settimane di margine.
+        // Senza questa corsa un limite troppo stretto restava verde (giro 3 dello scan).
+        run(athlete, LocalDate.now(ROME).with(java.time.DayOfWeek.MONDAY).minusWeeks(8)
+                .atTime(1, 0).atZone(ROME).toInstant(), 3000);
 
         double metres = activities.weeklyVolumes(athlete, 8, ROME, null).stream()
                 .mapToDouble(week -> week.distanceMeters())
@@ -69,8 +74,8 @@ class TheHistoryIsReadWithABoundIT extends DatabaseIntegrationTestBase {
                 .mapToDouble(ActivityQueryRepository.SportWeek::distanceMeters)
                 .sum();
 
-        assertThat(metres).isEqualTo(12000);
-        assertThat(bySport).isEqualTo(12000);
+        assertThat(metres).isEqualTo(15000);
+        assertThat(bySport).isEqualTo(15000);
     }
 
     @Test

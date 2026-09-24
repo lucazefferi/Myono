@@ -132,11 +132,11 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      *
      * <p><b>Nativa e non JPQL, per via delle ripetizioni.</b> {@code reps} è un
      * {@code VARCHAR(20)}: l'atleta ci scrive «10», ma anche «8-10» o «max», e JPQL non sa
-     * guardare una stringa prima di sommarla. Il filtro tiene fuori tutto quello che non è un numero
-     * o una forbice «8-10», che conta per il più basso (S-074) — quella serie non entra nel totale
-     * invece di farlo esplodere — e
-     * {@code CAST} invece di {@code ::int}, che in una query nativa Hibernate leggerebbe come un
-     * parametro.
+     * guardare una stringa prima di sommarla. {@code substring} prende il numero in testa - il più
+     * basso di una forbice «8-10» (S-074) - e dà null su «max», che quindi non entra nel totale
+     * invece di farlo esplodere; il filtro sulla forma tiene fuori quello che ha un numero in testa
+     * ma non è un numero, come «10x», esattamente come la stima delle calorie. E {@code CAST}
+     * invece di {@code ::int}, che in una query nativa Hibernate leggerebbe come un parametro.
      *
      * <p>La proprietà è dentro la query: si passa dalla seduta e dal suo {@code user_id}.
      */

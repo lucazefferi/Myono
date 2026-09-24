@@ -726,7 +726,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-037 — Cambiare i bersagli settimanali a metà settimana manda la home in 500 fino al lunedì
-**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · CORRETTO (`findForWeek` prende il livello con un `LEFT JOIN user_disciplines`; `SharedMappersReadWhatTheQuerySelectsTest` rifiuta ogni mapper condiviso che legge una colonna non selezionata, vista fallire sulle cinque colonne; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL; DECISIONS 23/09 (9)) · VERIFICATO (giro 2)**
+**CRITICO · VERIFICATO (banco con `PgResultSet` e `JdbcTemplate` veri; catena di codice riletta) · CORRETTO (`findForWeek` prende il livello con un `LEFT JOIN user_disciplines`; `SharedMappersReadWhatTheQuerySelectsTest` rifiuta ogni mapper condiviso che legge una colonna non selezionata, vista fallire sulle cinque colonne; `TheFrozenWeekKeepsTheLevelIT` esegue la query su PostgreSQL; DECISIONS 23/09 (9)) · VERIFICATO (giro 2) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL togliendo le colonne del livello)**
 
 - **Dove**: `UserDisciplineRepository.java:204-212` (`findForWeek`) seleziona `discipline,
   weekly_km, weekly_sessions, NULL AS same_day_as`; il `map` condiviso (`:214-227`) legge anche
@@ -831,7 +831,7 @@ raggruppano.
 - **Giro 2 (24/09), misurata** (subagente, PostgreSQL 16 locale, un atleta con un anno di dati): **76 istruzioni alla prima apertura della home, 63 alla seconda**, uguali con 365 giorni o con 3 (nessuna query per riga); i cinque riquadri, alla prima scrittura del giorno, **altre 349** (62–76 ciascuno, perché ognuno ricostruisce il contesto dell'atleta). `users` si legge 9–10 volte, le note aperte 4. Con 120 home contemporanee su 4 core: 12 risposte 500 *«Connection is not available»*, p95 9,5 s. La soglia di `TheHomeCountsItsQueriesIT` (60, su un atleta con cinque attività) un atleta vero la supera già. Un prompt di riquadro con un anno di dati è ~46.000 caratteri, il doppio dei ~6.000 token della tabella dei costi.
 
 ### S-043 — Query che leggono tutta la storia dell'atleta a ogni ricalcolo
-**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · CORRETTO (limite inferiore su `start_time` nei due grafici settimanali; il lavoro notturno con `EXISTS` per atleta. `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI (non vista fallire in locale: qui non c'è Docker)) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002)**
+**BASSO · VERIFICATO (SQL) + PLAUSIBILE (costo) · CORRETTO (limite inferiore su `start_time` nei due grafici settimanali; il lavoro notturno con `EXISTS` per atleta. `TheHistoryIsReadWithABoundIT` su PostgreSQL vero, in CI (non vista fallire in locale: qui non c'è Docker)) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002) · VERIFICATO (giro 3: la sua IT non vedeva un limite troppo stretto: rinforzata con una corsa nella settimana più vecchia della finestra, ora vista fallire sul banco PostgreSQL)**
 
 - **Dove**: i grafici settimanali (`ActivityQueryRepository.java:299` e `:354`) legano le attività
   alla settimana con `date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local`, che non usa
@@ -854,7 +854,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-045 — Le date dei record sono quelle UTC, non quelle dell'atleta
-**BASSO · VERIFICATO (SQL) · CORRETTO (`records`, `distanceProgress` e `bestLifts` prendono il fuso dell'atleta (`AT TIME ZONE ?`, e `toInstant().atZone(zone)` per la progressione). `ARecordIsOnTheAthletesDayIT` su PostgreSQL vero: si salta qui, gira in CI; non vista fallire in locale. Tolta la lettura dei record da `/sessions`, che non li mostrava più) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002)**
+**BASSO · VERIFICATO (SQL) · CORRETTO (`records`, `distanceProgress` e `bestLifts` prendono il fuso dell'atleta (`AT TIME ZONE ?`, e `toInstant().atZone(zone)` per la progressione). `ARecordIsOnTheAthletesDayIT` su PostgreSQL vero: si salta qui, gira in CI; non vista fallire in locale. Tolta la lettura dei record da `/sessions`, che non li mostrava più) · giro 2: non ricontrollabile qui, solo in IT, che non girano finché la CI è ferma (S-002) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL con il fuso UTC al posto di quello dell'atleta)**
 
 - **Dove**: `ActivityQueryRepository.java:535`, `GymRecordRepository.java:58,67` usano `AT TIME ZONE
   'UTC'`; `ActivityQueryRepository.java:648-652` usa il fuso della JVM. Il javadoc di
@@ -1234,7 +1234,7 @@ raggruppano.
   METCON si chiuda con tutti e due.
 
 ### S-074 — Una serie «8-10» spuntata senza toccarla: 10 per la progressione, zero per tonnellaggio e calorie
-**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (una forbice «8-10» vale il suo numero più basso dappertutto: per la progressione (le fatte si leggono dal più basso, quindi sale solo con la cima chiusa davvero), per il tonnellaggio della carta e della cartolina e per le calorie (`COUNTED_REPS` e le due query, con il valore letto dal numero in testa). `ARangeTickedAsIsTest` vista fallire; `GymEnergyFromTheWorkTest` tiene uguali regola Java e le due SQL; `TheVolumeLiftedIsRealSqlIT` aggiornata (CI)) · VERIFICATO (giro 2)**
+**MEDIO · VERIFICATO dal subagente (banco) · CORRETTO (una forbice «8-10» vale il suo numero più basso dappertutto: per la progressione (le fatte si leggono dal più basso, quindi sale solo con la cima chiusa davvero), per il tonnellaggio della carta e della cartolina e per le calorie (`COUNTED_REPS` e le due query, con il valore letto dal numero in testa). `ARangeTickedAsIsTest` vista fallire; `GymEnergyFromTheWorkTest` tiene uguali regola Java e le due SQL; `TheVolumeLiftedIsRealSqlIT` aggiornata (CI)) · VERIFICATO (giro 2) · VERIFICATO (giro 3: la sua IT non vedeva sparire il filtro sulle ripetizioni (per «max» basta già substring): rinforzata con «10x» nelle due query, ora vista fallire sul banco PostgreSQL)**
 
 - Il campo nasce con il testo del piano; la progressione prende il numero più alto, il tonnellaggio
   scarta ciò che non è un numero. La progressione sale senza che la cima sia stata chiusa.
@@ -1247,7 +1247,7 @@ raggruppano.
   S-051 e ai commenti sbagliati di S-084.
 
 ### S-076 — Record di corsa: una corsa più corta batte una distanza vera
-**MEDIO · VERIFICATO (SQL riletto) · CORRETTO (le fasce partono dal 99% della distanza (4.950 per i 5 km, 9.900, 20.890, 41.770; 990 per il km) nelle tre query che le usano; sopra resta il margine, perché più lungo vuol dire solo più lento. `PersonalBestTest` vista fallire; `AShortRunIsNotARecordIT` su PostgreSQL vero (gira in CI)) · VERIFICATO (giro 2)**
+**MEDIO · VERIFICATO (SQL riletto) · CORRETTO (le fasce partono dal 99% della distanza (4.950 per i 5 km, 9.900, 20.890, 41.770; 990 per il km) nelle tre query che le usano; sopra resta il margine, perché più lungo vuol dire solo più lento. `PersonalBestTest` vista fallire; `AShortRunIsNotARecordIT` su PostgreSQL vero (gira in CI)) · VERIFICATO (giro 2) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL con la fascia dei 5 km dal 94%)**
 
 - Fasce `BETWEEN 4700 AND 5500` (5 km), `9500 AND 10900`, `20500 AND 22000`, sulla durata grezza
   (`ActivityQueryRepository.java:485-487`, `:550-553`, `:620-622`): 4,75 km in 21:50 è il record dei
@@ -1404,7 +1404,7 @@ raggruppano.
 - **Sforzo**: piccolo (un'ora).
 
 ### S-088 — Un solo atleta riempie il disco del database con file `.FIT` validi
-**ALTO · VERIFICATO (giro 2: validatore e parser veri, eseguito) + PLAUSIBILE (i byte su disco) · CORRETTO (un'attività tiene al massimo 3.600 letture dentro la sua sessione, FitImportService.samplesToKeep; 60 file al giorno per atleta contati nel database, UploadService.FILES_PER_DAY; le zone FC contano il tempo fra le letture. AFitFileKeepsWhatAChartNeedsTest, TheUploadsHaveADailyLimitTest e TheTelemetryReadsAsItWasRecordedIT, viste fallire, l'IT su PostgreSQL 16 locale)**
+**ALTO · VERIFICATO (giro 2: validatore e parser veri, eseguito) + PLAUSIBILE (i byte su disco) · CORRETTO (un'attività tiene al massimo 3.600 letture dentro la sua sessione, FitImportService.samplesToKeep; 60 file al giorno per atleta contati nel database, UploadService.FILES_PER_DAY; le zone FC contano il tempo fra le letture. AFitFileKeepsWhatAChartNeedsTest, TheUploadsHaveADailyLimitTest e TheTelemetryReadsAsItWasRecordedIT, viste fallire, l'IT su PostgreSQL 16 locale) · VERIFICATO (giro 3: la IT delle zone vista fallire sul banco PostgreSQL contando un secondo per lettura)**
 
 - **Dove**: l'unico tetto è `app.import.max-samples=500000` per file (`application.properties:126`,
   `GarminFitParser`), ricavato dall'heap e non dal disco; `FitImportService.java:81` scrive **ogni**
@@ -1714,7 +1714,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-101 — La finestra delle 25 domande si può azzerare con una scrittura concorrente della riga `users`
-**MEDIO · VERIFICATO (lotto 3b del giro 2, 24/09: IT con due transazioni intrecciate su PostgreSQL 16 locale - sul codice di prima un cambio di tema salvato dopo l'apertura rimetteva la finestra a null) · CORRETTO (le colonne della finestra updatable=false, aperte da un UPDATE condizionato in UserAccountRepository.openAllowanceWindow, @DynamicUpdate su UserAccount. TheAllowanceWindowSurvivesAConcurrentSaveIT, rossa sul codice di prima e verde su questo; AllowanceWindowTest per la richiesta concorrente)**
+**MEDIO · VERIFICATO (lotto 3b del giro 2, 24/09: IT con due transazioni intrecciate su PostgreSQL 16 locale - sul codice di prima un cambio di tema salvato dopo l'apertura rimetteva la finestra a null) · CORRETTO (le colonne della finestra updatable=false, aperte da un UPDATE condizionato in UserAccountRepository.openAllowanceWindow, @DynamicUpdate su UserAccount. TheAllowanceWindowSurvivesAConcurrentSaveIT, rossa sul codice di prima e verde su questo; AllowanceWindowTest per la richiesta concorrente) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL senza @DynamicUpdate e updatable=false)**
 
 - **Dove**: `AthleteClock.java:286-300` apre la finestra modificando l'entità (dirty checking);
   `UserAccount` non ha `@DynamicUpdate` né `@Version`, quindi ogni `UPDATE` riscrive tutte le colonne.
@@ -1940,7 +1940,7 @@ raggruppano.
 - **Sforzo**: banale.
 
 ### S-113 — Lavoro che l'atleta non ha chiesto finisce fra le sue 25 domande
-**BASSO · VERIFICATO (giro 2: corsie lette) + PLAUSIBILE (che si ripeta ogni mezz'ora) · CORRETTO (corsia service: (reserveService) per analisi, compattazione e carichi degli esercizi, 12 al giorno per atleta; le domande sono le righe senza corsia (NOT LIKE '%:%'), e recordCall rifiuta i due punti fuori da una corsia. UnaskedWorkHasALaneOfItsOwnTest (vista fallire togliendo un pezzo alla volta), le prove dei tre chiamanti, TheAthletesQuestionsAreTheRowsWithoutALaneIT (provata su PostgreSQL 16 locale))**
+**BASSO · VERIFICATO (giro 2: corsie lette) + PLAUSIBILE (che si ripeta ogni mezz'ora) · CORRETTO (corsia service: (reserveService) per analisi, compattazione e carichi degli esercizi, 12 al giorno per atleta; le domande sono le righe senza corsia (NOT LIKE '%:%'), e recordCall rifiuta i due punti fuori da una corsia. UnaskedWorkHasALaneOfItsOwnTest (vista fallire togliendo un pezzo alla volta), le prove dei tre chiamanti, TheAthletesQuestionsAreTheRowsWithoutALaneIT (provata su PostgreSQL 16 locale)) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL escludendo le corsie per nome)**
 
 - **Dove**: `ExerciseReader.java:206` (`reserve(userId, "exercise-load")`, che parte anche dalle
   pagine ogni 30 minuti finché un nome resta non letto: `:82`, `:114`), `NightlyJobs.java:389`
@@ -2039,7 +2039,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-121 — La cronologia di htmx lascia pagine intere dell'atleta in `localStorage`, anche dopo il logout
-**BASSO · VERIFICATO (giro 2: Chromium headless con htmx 2.0.4 e la configurazione dell'app, eseguito) · CORRETTO (historyCacheSize:0 e refreshOnHistoryMiss:true nel layout, e Clear-Site-Data: "storage" al logout. Chromium con htmx 2.0.4 e la configurazione vera: 215 byte con il nome in localStorage prima, niente dopo, e il tasto Indietro ricarica la settimana. TheHistoryStaysOutOfTheBrowserTest vista fallire, WebSecurityIT.logoutClearsTheSiteStorage (in CI; provata con il contesto intero su PostgreSQL 16, vista fallire). Informativa 1.8: cosa tiene la memoria locale)**
+**BASSO · VERIFICATO (giro 2: Chromium headless con htmx 2.0.4 e la configurazione dell'app, eseguito) · CORRETTO (historyCacheSize:0 e refreshOnHistoryMiss:true nel layout, e Clear-Site-Data: "storage" al logout. Chromium con htmx 2.0.4 e la configurazione vera: 215 byte con il nome in localStorage prima, niente dopo, e il tasto Indietro ricarica la settimana. TheHistoryStaysOutOfTheBrowserTest vista fallire, WebSecurityIT.logoutClearsTheSiteStorage (in CI; provata con il contesto intero su PostgreSQL 16, vista fallire). Informativa 1.8: cosa tiene la memoria locale) · VERIFICATO (giro 3: la sua IT vista fallire sul banco togliendo la direttiva storage)**
 
 - **Dove**: `layout.html:63` configura htmx senza `historyCacheSize`, che nella 2.0.4 vale 10;
   `training/programme.html:518,640,650,659` usano `hx-push-url="true"`; il logout non manda
@@ -2272,7 +2272,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo.
 
 ### S-135 — Nessun tempo massimo sulle query dell'applicazione
-**BASSO · VERIFICATO (giro 2: configurazione letta) + PLAUSIBILE (lo scenario) · CORRETTO (options=-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s; azzeramento e cancellazione dell'account alzano il limite a 10 minuti per la loro transazione (AccountResetRepository.allowALongErasure); regola per le migrazioni lunghe in src/main/resources/db/CLAUDE.md. TheDatabaseHasTimeLimitsIT, provata su PostgreSQL 16 locale con la configurazione vera)**
+**BASSO · VERIFICATO (giro 2: configurazione letta) + PLAUSIBILE (lo scenario) · CORRETTO (options=-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s; azzeramento e cancellazione dell'account alzano il limite a 10 minuti per la loro transazione (AccountResetRepository.allowALongErasure); regola per le migrazioni lunghe in src/main/resources/db/CLAUDE.md. TheDatabaseHasTimeLimitsIT, provata su PostgreSQL 16 locale con la configurazione vera) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL senza statement_timeout)**
 
 - **Dove**: `application.properties:14-21`: né `statement_timeout`, né `socketTimeout`, né
   `idle_in_transaction_session_timeout`. L'unico tempo è quello di `/healthz`.
@@ -2283,7 +2283,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-136 — Il driver scrive nel messaggio d'errore la riga intera che viola un vincolo
-**BASSO · VERIFICATO (giro 2: comportamento del driver 42.7 visto sul banco) + PLAUSIBILE (la strada fino ai log di produzione) · CORRETTO (logServerErrorDetail=false. TheDatabaseHasTimeLimitsIT.aViolatedConstraintDoesNotCarryTheRow: con il valore predefinito del driver il messaggio portava Failing row contains con l'email (vista fallire su PostgreSQL 16), con la configurazione no)**
+**BASSO · VERIFICATO (giro 2: comportamento del driver 42.7 visto sul banco) + PLAUSIBILE (la strada fino ai log di produzione) · CORRETTO (logServerErrorDetail=false. TheDatabaseHasTimeLimitsIT.aViolatedConstraintDoesNotCarryTheRow: con il valore predefinito del driver il messaggio portava Failing row contains con l'email (vista fallire su PostgreSQL 16), con la configurazione no) · VERIFICATO (giro 3: la sua IT vista fallire sul banco PostgreSQL con logServerErrorDetail=true)**
 
 - **Dove**: `application.properties` non imposta `logServerErrorDetail`; molte eccezioni finiscono nel
   log con `e.toString()` (per esempio `MemoryService.java:286`) o con i gestori globali.

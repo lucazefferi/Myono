@@ -82,6 +82,9 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
         set(1, "10", "60", true);      // 600
         set(2, "8-10", "60", true);    // la forbice conta per il più basso: 480 (S-074)
         set(3, "max", "60", true);     // non è un numero: fuori, e non solleva un errore
+        // Un numero con qualcosa attaccato: fuori, come nella stima delle calorie. È il caso che
+        // decide il filtro sulla forma - per «max» basta già substring, che dà null (giro 3).
+        set(4, "10x", "60", true);
 
         assertThat(sessions.volumeLifted(session, athlete))
                 .isEqualByComparingTo(new BigDecimal("1080.0"));
@@ -100,6 +103,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
     void theShareCardReadsTheSameVolume() {
         set(1, "10", "84", true);      // 840
         set(2, "8-10", "84", true);    // 672: il più basso della forbice
+        set(3, "10x", "84", true);     // fuori dal carico, come nell'altra query; ma è una serie fatta
         jdbc.update("""
                 INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type,
                                         duration_s, calories)
@@ -110,7 +114,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
 
         assertThat(facts.gym()).isTrue();
         assertThat(facts.volumeKg()).isEqualTo(840 + 672);
-        assertThat(facts.setsDone()).isEqualTo(2);
+        assertThat(facts.setsDone()).isEqualTo(3);
     }
 
     @Test

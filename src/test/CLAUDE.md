@@ -78,6 +78,12 @@ these came in with one merge: "nineteen destinations in the drawer", which faile
 glow", which failed on two new controls that are accent-filled exactly like the first. The rule there
 was never "one": it is that **the glow belongs to the fill**, and that is what the test asserts now.
 
+**Una IT si esegue anche qui, e si vede fallire.** Il container ha un PostgreSQL 16: con pgvector
+dai pacchetti e le migrazioni senza TimescaleDB le `*IT` girano tutte, tranne le tre prove di
+`SchemaMigrationIT` che cercano TimescaleDB (la ricetta è in `docs/DECISIONI.md`, 2026-09-24 (14)). Il 24/09 la prima corsa ha trovato una IT rotta da un giorno e
+mai vista, perché la CI era ferma; e togliendo le correzioni, due IT verdi restavano verdi. Una IT
+scritta e non eseguita non prova niente, e una eseguita solo sul codice giusto prova la metà.
+
 **Una prova che cammina sul disco trova anche le copie degli agenti.** Claude Code fa lavorare i suoi
 agenti in copie intere del repository sotto `.claude/worktrees/`, che git ignora ma `Files.walk` no.
 Il 24/09 `TheDocsHaveAnIndexTest` e `TheRootRulesStayShortTest` sono diventate rosse con otto agenti

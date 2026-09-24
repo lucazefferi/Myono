@@ -18348,7 +18348,31 @@ nessuno. Ora contano le corse e le gare senza disciplina, come prima; la prova �
 stata vista fallire sul banco. *Non fatto, di proposito*: la disciplina del risultato è una copia di
 quella della data, presa quando lo si registra, e una correzione della data dopo non la raggiunge.
 
+**E viste fallire (lotto 9).** Una IT verde non dice ancora niente: la regola è che una prova si
+vede fallire togliendo la correzione. Sul banco, in una copia a parte del ramo, tredici mutazioni -
+una per correzione tenuta da una IT: le corsie del conto (S-113), i tempi massimi e la riga nel
+messaggio (S-135, S-136), le zone contate a tempo (S-088), la finestra delle 25 domande (S-101), il
+logout che pulisce il sito (S-121), la settimana congelata (S-037), il NUMERIC, il fuso dei record
+(S-045), le fasce dei 5 km (S-076), gli esercizi da rileggere, il limite della finestra (S-043), il
+tonnellaggio (S-074). Undici rosse. **Due verdi, cioè due prove che non tenevano la loro
+correzione**:
+- `TheHistoryIsReadWithABoundIT` non aveva nessun allenamento vicino al bordo della finestra: un
+  limite su `start_time` troppo stretto, che taglia fuori le prime settimane del grafico, restava
+  verde. Ora c'è una corsa il lunedì della settimana più vecchia.
+- `TheVolumeLiftedIsRealSqlIT` provava il filtro sulle ripetizioni con «max», ma su «max»
+  `substring` dà già null: il filtro si può togliere e resta verde. Il caso che lo decide è un
+  numero con qualcosa attaccato, «10x», che senza filtro conterebbe dieci ripetizioni - e la stima
+  delle calorie, che ha la stessa regola, no. Aggiunto nelle due query, quella della carta e quella
+  della cartolina; il javadoc che dava al filtro il merito di non far esplodere la somma dice ora
+  chi fa cosa.
+Rinforzate, rosse con la mutazione e verdi senza.
+
 *Non fatto, di proposito*: il banco nel repository. Una variabile d'ambiente che dica alle IT di
 usare un database già acceso sarebbe dieci righe nella base, ma cambia come si provano le cose ed è
-una decisione di Luca, non una correzione.
+una decisione di Luca, non una correzione. La ricetta, per chi la rifà: `apt-get install
+postgresql-16-pgvector`, `pg_ctlcluster 16 main start`, un database con l'estensione `vector`, una
+copia delle migrazioni con V1 senza le cinque istruzioni di TimescaleDB (l'estensione, l'hypertable,
+la compressione con la sua politica, la politica dell'aggregato continuo - che diventa una vista
+materializzata semplice), il datasource e `spring.flyway.locations` dall'ambiente, e una base delle
+IT senza Testcontainers per la durata della corsa.
 
