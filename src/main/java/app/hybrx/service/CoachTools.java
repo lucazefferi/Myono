@@ -26,6 +26,7 @@ import app.hybrx.model.MemorySource;
 import app.hybrx.model.SportType;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
+import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
 
 /**
@@ -189,7 +190,8 @@ public class CoachTools {
                 "current", current,
                 "previous", previous,
                 "deltaDistancePercent", percentChange(previous.get("distanceKm"), current.get("distanceKm")),
-                "deltaPacePercent", percentChange(previous.get("avgPaceSecPerKm"), current.get("avgPaceSecPerKm")));
+                "deltaRunningPacePercent",
+                percentChange(previous.get("runningPaceSecPerKm"), current.get("runningPaceSecPerKm")));
     }
 
     /**
@@ -320,7 +322,21 @@ public class CoachTools {
                 summary.weekPercent() == null ? "unknown" : summary.weekPercent(),
                 "measuredAgainst", summary.isAgainstPlan() ? "their planned sessions" : "their usual week",
                 "isSharpIncrease", summary.isLoadSpiking(),
-                "sessionsLast7Days", summary.recentActivities().size());
+                "sessionsLast7Days", sessionsInTheLastWeek(userId));
+    }
+
+    /**
+     * The workouts of the last seven days, counted by the database.
+     *
+     * <p>It was the length of the home's list - the five most recent workouts, of any date: an
+     * athlete idle for two months had «5 sessions in the last 7 days», and one with nine had five
+     * (scan round 3, C-4). The same query as {@link #comparePeriods}, over seven days.
+     */
+    private int sessionsInTheLastWeek(UUID userId) {
+        Instant now = Instant.now();
+        return activities.periodBySport(userId, now.minus(Duration.ofDays(7)), now).stream()
+                .mapToInt(ActivityQueryRepository.SportPeriod::sessions)
+                .sum();
     }
 
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
@@ -484,34 +500,33 @@ public class CoachTools {
     }
 
     /**
-     * Totals for one time window, in the units the model should quote.
-     *
-     * <p>The window's ends are turned into dates in the athlete's zone, like every other date here:
-     * a period that starts "seven days ago" must start at their midnight, not at UTC's, or the two
-     * periods being compared are each shifted by a couple of hours against the days they name.
+     * One period, counted by the database: all its workouts, their distance, and one row per
+     * discipline. The pace compared is running's alone - a walk has a pace too, and averaged with the
+     * runs it made faster running read as a slower athlete (scan round 3, C-2).
      */
     private Map<String, Object> summarise(UUID userId, Instant from, Instant to) {
-        java.time.ZoneId zone = clock.zoneOf(userId);
-        List<ActivitySummary> rows = activities.list(
-                        userId,
-                        new ActivityFilter(null,
-                                from.atZone(zone).toLocalDate(),
-                                to.atZone(zone).toLocalDate()),
-                        0);
+        List<ActivityQueryRepository.SportPeriod> sports = activities.periodBySport(userId, from, to);
+        Double runningPace = sports.stream()
+                .filter(sport -> "RUNNING".equals(sport.sportType()))
+                .map(ActivityQueryRepository.SportPeriod::paceSecondsPerKm)
+                .filter(java.util.Objects::nonNull)
+                .findFirst().orElse(null);
 
-        double distanceKm = rows.stream()
-                .filter(row -> row.distanceMeters() != null)
-                .mapToDouble(ActivitySummary::distanceMeters).sum() / 1000.0;
-        var paces = rows.stream().filter(row -> row.paceSecondsPerKm() != null)
-                .mapToDouble(ActivitySummary::paceSecondsPerKm).average();
-        var heartRates = rows.stream().filter(row -> row.avgHeartRate() != null)
-                .mapToInt(ActivitySummary::avgHeartRate).average();
-
-        return Map.of(
-                "sessions", rows.size(),
-                "distanceKm", round(distanceKm),
-                "avgPaceSecPerKm", paces.isPresent() ? round(paces.getAsDouble()) : "unknown",
-                "avgHeartRateBpm", heartRates.isPresent() ? (int) Math.round(heartRates.getAsDouble()) : "unknown");
+        Map<String, Object> period = new java.util.LinkedHashMap<>();
+        period.put("sessions", sports.stream().mapToInt(ActivityQueryRepository.SportPeriod::sessions).sum());
+        period.put("distanceKm", round(sports.stream()
+                .mapToDouble(ActivityQueryRepository.SportPeriod::distanceMeters).sum() / 1000.0));
+        period.put("runningPaceSecPerKm", runningPace == null ? "unknown" : round(runningPace));
+        period.put("bySport", sports.stream().map(sport -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("sport", sport.sportType());
+            row.put("sessions", sport.sessions());
+            row.put("distanceKm", round(sport.distanceMeters() / 1000.0));
+            row.put("paceSecPerKm", sport.paceSecondsPerKm() == null ? "unknown" : round(sport.paceSecondsPerKm()));
+            row.put("avgHeartRateBpm", sport.avgHeartRate() == null ? "unknown" : sport.avgHeartRate());
+            return row;
+        }).toList());
+        return period;
     }
 
     /**

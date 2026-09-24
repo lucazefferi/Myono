@@ -75,21 +75,27 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
     long countByUserIdAndCreatedAtAfter(UUID userId, Instant after);
 
     /**
-     * Forgets an attempt at this file that failed, so the file can be uploaded again.
+     * Forgets an attempt at this file that holds nothing, so the file can be uploaded again.
      *
      * <p>The unique key on {@code (user_id, file_sha256)} is what stops the same file being imported
      * twice, and it should stop exactly that. It also stopped a file whose import had failed for a
      * reason that was not the file's - the stored copy gone with a redeploy, reported to the athlete
      * as "damaged" - so the athlete who uploaded it again was told it was a duplicate, for ever
      * (scan S-005). A failed attempt imported nothing, so there is nothing for the key to protect.
+     *
+     * <p>Nor does a completed one whose workout was deleted: the foreign key sets the activity to
+     * null, and the athlete who deleted a run by mistake read «duplicate» for ever when uploading the
+     * same file again (scan round 3, C-3). A job completes with an activity, always - merged or not -
+     * so a completed job without one is exactly that case.
      */
     @Modifying
     @Transactional
     @Query(value = """
             DELETE FROM import_jobs
-             WHERE user_id = :userId AND file_sha256 = :fileSha256 AND status = 'FAILED'
+             WHERE user_id = :userId AND file_sha256 = :fileSha256
+               AND (status = 'FAILED' OR (status = 'COMPLETED' AND activity_id IS NULL))
             """, nativeQuery = true)
-    int forgetFailed(@Param("userId") UUID userId, @Param("fileSha256") String fileSha256);
+    int forgetWhatKeptNothing(@Param("userId") UUID userId, @Param("fileSha256") String fileSha256);
 
     List<ImportJob> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 }

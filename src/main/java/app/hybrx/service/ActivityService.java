@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Collection;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -192,13 +191,23 @@ public class ActivityService {
      * and shipped a week that went on counting a workout the athlete had removed. Announcing it from
      * the one place that does the deleting is what makes that impossible rather than remembered.
      *
+     * <p><b>E la seduta di palestra dietro, se c'è.</b> Un'ora di bilanciere eseguita qui dentro vive
+     * in {@code workout_sessions}, ma il volume, il carico e il calendario leggono {@code activities}:
+     * per questo la seduta ha una riga compagna, lo stesso allenamento in due tabelle di proposito.
+     * Le due porte per cancellarlo non erano simmetriche - dallo storico si toglie la seduta e poi la
+     * compagna, dalla home si toglieva solo la compagna, e la seduta restava nello storico: <i>«gli
+     * allenamenti cancellati dalla home continuano a rimanere in storico»</i>. La seduta si trova con
+     * {@link ActivitySourceRepository#sessionBehind}, prima di cancellare, perché la cascata porta via
+     * anche l'osservazione che la nomina; e la si trova anche dentro l'allenamento dell'orologio in
+     * cui è stata fusa (giro 3, C-1).
+     *
      * @throws NotFoundException when the activity is missing or not the caller's
      */
     @Transactional
     public void delete(UUID activityId, UUID userId) {
         Activity activity = requireOwned(activityId, userId);
-        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi sessionBehind.
-        sessionBehind(activity).flatMap(id -> sessions.findByIdAndUserId(id, userId))
+        // E se dietro c'e' una seduta di palestra, va via anche quella: vedi la nota qui sotto.
+        sources.sessionBehind(userId, activityId).flatMap(id -> sessions.findByIdAndUserId(id, userId))
                 .ifPresent(session -> {
                     sessions.delete(session);
                     log.info("Deleted the gym session {} behind activity {} for user {}",
@@ -207,40 +216,6 @@ public class ActivityService {
         activities.deleteByIdAndUserId(activityId, userId);
         events.publishEvent(new ActivityRemovedEvent(userId, activityId));
         log.info("Deleted activity {} for user {}", activityId, userId);
-    }
-
-    /**
-     * La seduta di palestra di cui questa attività è la riga compagna, se lo è.
-     *
-     * <p><b>Perché esiste una riga compagna.</b> Un'ora di bilanciere eseguita qui dentro vive in
-     * {@code workout_sessions} — esercizi, serie, note, la lettura del coach — ma il volume
-     * settimanale, il carico e il calendario leggono {@code activities}, che è dove finisce ogni
-     * allenamento di qualunque provenienza. Senza la compagna, una seduta di palestra peserebbe
-     * zero in tutto quello che misura quanto ti alleni. È lo stesso allenamento in due tabelle, di
-     * proposito, e la storia lo mostra una volta sola perché l'unione scarta la compagna.
-     *
-     * <p><b>Perché questo metodo.</b> Le due porte per cancellarlo non erano simmetriche.
-     * Cancellando dallo storico si passa da {@code WorkoutSessionService.delete}, che toglie la
-     * seduta e poi dimentica la compagna; cancellando dalla home si passava di qui, che toglieva
-     * solo la compagna — e la seduta restava, con le sue serie, a comparire nello storico.
-     * Riferito così: <i>«gli allenamenti cancellati dalla home continuano a rimanere in
-     * storico»</i>.
-     *
-     * <p>Il confronto è {@code source = IN_APP} <b>e</b> un {@code external_id} che sia davvero un
-     * UUID: quella colonna porta anche gli identificatori dei provider — «en-3» di Strava — e
-     * leggerla come un id senza guardare la sorgente è il modo di far esplodere una cancellazione
-     * su un'attività importata.
-     */
-    private static Optional<UUID> sessionBehind(Activity activity) {
-        if (!Activity.SOURCE_IN_APP.equals(activity.getSource())
-                || activity.getExternalId() == null) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(UUID.fromString(activity.getExternalId()));
-        } catch (IllegalArgumentException notAnId) {
-            return Optional.empty();
-        }
     }
 
     /**

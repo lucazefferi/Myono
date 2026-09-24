@@ -1901,16 +1901,21 @@ con quei nomi — e cinque sono nate dopo.
 |---|---|---|---|
 | `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono | activities |
 | `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività | activities |
-| `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti | activities + daily_activity_stats |
+| `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina, il passo della corsa confrontato da solo | activities |
 | `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
 | `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
 | `getGymTrainingContext()` | — | Sedute di palestra registrate in app, con carichi e note | workout_sessions |
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
 | `saveAthleteNote(note)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
-| `updateAthleteNote(...)` | id + testo | Conferma | ai_memory |
-| `closeAthleteNote(...)` | id | Conferma | ai_memory |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v1.4] (2026-09-24)** `comparePeriods` sommava in Java la prima pagina di venti righe e faceva la
+> media dei passi di tutte le discipline: ora conta nel database tutti gli allenamenti dei due
+> periodi, per disciplina, e confronta il passo della sola corsa (`deltaRunningPacePercent`; scan,
+> giro 3, C-2). `getWeeklyPlanContext.sessionsLast7Days` conta gli allenamenti dei sette giorni e non
+> la lunghezza dell'elenco della home (C-4). E `updateAthleteNote` e `closeAthleteNote` non sono più
+> strumenti del modello dal 24/09 (S-100): le note le cambia l'atleta, dalla sua pagina.
 
 > **Perché una nota si può anche riscrivere e chiudere.** Con il solo `saveAthleteNote` la memoria
 > cresceva per accumulo: un fastidio al ginocchio guarito restava scritto accanto a uno nuovo, e il

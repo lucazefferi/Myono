@@ -37,6 +37,26 @@ public class ActivitySourceRepository {
             elevation_gain_m, calories, training_load, stored_file_path, data_quality, observed_at
             """;
 
+    /**
+     * The gym session behind activity {@code a}, as text, or null. For a query that calls
+     * {@code activities} "a".
+     *
+     * <p>The session's own observation, {@code IN_APP}, and not the row: when the watch's workout
+     * arrived first - the athlete stops the watch, opens Hybrx to press «Termina», and the page syncs
+     * Health Connect on the way in - the session is merged into the watch's row, which keeps its own
+     * source and id, and the session id lives only here. Four places read the row, and all four broke
+     * the same way: the history listed the workout twice, the story card could not find it, the home
+     * said «tonnage not recorded», and deleting it from the home left the session (scan round 3,
+     * C-1). The row is still read as a fallback, for an in-app row no observation was ever written
+     * for. Compared as text, never cast: {@code external_id} also holds Strava's "en-3".
+     */
+    public static final String SESSION_BEHIND_A = """
+            COALESCE((SELECT src.external_id FROM activity_sources src
+                       WHERE src.user_id = a.user_id AND src.activity_id = a.id
+                         AND src.provider = 'IN_APP'
+                       ORDER BY src.observed_at LIMIT 1),
+                     CASE WHEN a.source = 'IN_APP' THEN a.external_id END)""";
+
     private final JdbcTemplate jdbc;
 
     public ActivitySourceRepository(JdbcTemplate jdbc) {
@@ -53,6 +73,34 @@ public class ActivitySourceRepository {
             if (rs.next()) { /* Acquiring the lock is the result. */ }
             return null;
         }, key);
+    }
+
+    /** The gym session behind one activity, by {@link #SESSION_BEHIND_A}; empty when there is none. */
+    public Optional<UUID> sessionBehind(UUID userId, UUID activityId) {
+        return jdbc.query("SELECT " + SESSION_BEHIND_A
+                        + " AS session FROM activities a WHERE a.user_id = ? AND a.id = ?",
+                        (rs, row) -> rs.getString("session"), userId, activityId)
+                .stream()
+                // A workout with no session behind it is a row with a null in it, and findFirst()
+                // on a null throws: that was every import deleted from the home.
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .flatMap(ActivitySourceRepository::asSessionId);
+    }
+
+    /**
+     * A session id read back from text, or empty. A value that is not a UUID yields nothing rather
+     * than an exception: a malformed row must not take a page down.
+     */
+    public static Optional<UUID> asSessionId(String text) {
+        if (text == null) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(UUID.fromString(text));
+        } catch (IllegalArgumentException notAUuid) {
+            return Optional.empty();
+        }
     }
 
     /** Returns the canonical activity already owning an external provider record. */

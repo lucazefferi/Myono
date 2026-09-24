@@ -52,7 +52,7 @@ public class ActivityQueryRepository {
      */
     public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
         StringBuilder sql = new StringBuilder(
-                "SELECT " + SUMMARY_COLUMNS + " FROM activities WHERE user_id = ?\n");
+                "SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?\n");
         List<Object> params = new ArrayList<>();
         params.add(userId);
         appendFilters(sql, params, filter);
@@ -366,6 +366,50 @@ public class ActivityQueryRepository {
                         rs.getDouble("meters"),
                         rs.getInt("sessions")),
                 athleteZone, weeks, athleteZone, wanted, athleteZone, userId, weeks, athleteZone);
+    }
+
+    /**
+     * One discipline's totals over a period: sessions, metres, the pace of the whole period and the
+     * mean heart rate. The pace is time over distance, not a mean of paces, so a long run weighs
+     * what it lasted.
+     */
+    public record SportPeriod(String sportType, int sessions, double distanceMeters,
+            Double paceSecondsPerKm, Integer avgHeartRate) {
+    }
+
+    /**
+     * Every workout between two instants, one row per discipline - for the coach's «am I improving?».
+     *
+     * <p>The tool used to sum the first page of the list in Java: twenty rows, so a period with more
+     * workouts than that was cut short, and one pace averaged over every discipline, walks included.
+     * Asked about a month of faster running with walks added, the coach read «pace 47% worse, same
+     * distance» (scan round 3, C-2). Here the database counts all of them, by discipline, between
+     * instants that do not overlap: {@code >= from} and {@code < to}.
+     */
+    public List<SportPeriod> periodBySport(UUID userId, Instant from, Instant to) {
+        return jdbc.query("""
+                SELECT sport_type,
+                       count(*) AS sessions,
+                       COALESCE(sum(distance_m), 0) AS distance_m,
+                       sum(COALESCE(moving_time_s, duration_s))
+                           FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0)
+                         * 1000.0
+                         / NULLIF(sum(distance_m)
+                           FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0), 0)
+                           AS pace_s_km,
+                       round(avg(avg_hr)) AS avg_hr
+                  FROM activities
+                 WHERE user_id = ? AND start_time >= ? AND start_time < ?
+                 GROUP BY sport_type
+                 ORDER BY sport_type
+                """, (rs, row) -> {
+                    Double hr = decimal(rs, "avg_hr");
+                    Double pace = decimal(rs, "pace_s_km");
+                    return new SportPeriod(rs.getString("sport_type"), rs.getInt("sessions"),
+                            decimal(rs, "distance_m"),
+                            pace == null ? null : Math.round(pace * 10) / 10.0,
+                            hr == null ? null : hr.intValue());
+                }, userId, java.sql.Timestamp.from(from), java.sql.Timestamp.from(to));
     }
 
     /** One discipline's totals in one week. */
@@ -705,7 +749,7 @@ public class ActivityQueryRepository {
         // the columns run into the FROM at the other end. Neither is a compile error; the first
         // thing that says so is Postgres, at runtime, on the athlete's dashboard.
         return jdbc.query("SELECT\n" + SUMMARY_COLUMNS + "\n" + """
-                FROM activities
+                FROM activities a
                 WHERE user_id = ? AND start_time >= ?
                 ORDER BY start_time DESC
                 LIMIT ?
@@ -751,7 +795,8 @@ public class ActivityQueryRepository {
     private static final String SUMMARY_COLUMNS = """
             id, start_time, sport_type, title, duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
-            calories, source, external_id, effectiveness""";
+            calories, source, effectiveness,
+            """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session";
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
         String source = rs.getString("source");
@@ -770,7 +815,7 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "avg_power_w"),
                 nullableInt(rs, "calories"),
                 source,
-                inAppSessionId(source, rs.getString("external_id")),
+                ActivitySourceRepository.asSessionId(rs.getString("in_app_session")).orElse(null),
                 gradeOf(rs.getString("effectiveness")));
     }
 
@@ -787,25 +832,6 @@ public class ActivityQueryRepository {
         try {
             return app.hybrx.model.WorkoutEffectiveness.valueOf(stored);
         } catch (IllegalArgumentException unknown) {
-            return null;
-        }
-    }
-
-    /**
-     * The workout session behind an in-app row.
-     *
-     * <p>Only for {@code IN_APP}, and parsed rather than trusted: {@code external_id} holds a
-     * Strava id for one source and a file hash for another, so reading it as a session id anywhere
-     * else would be wrong. A value that is not a UUID yields null rather than an exception — a
-     * malformed row must not be able to take the whole history page down.
-     */
-    private static UUID inAppSessionId(String source, String externalId) {
-        if (!Activity.SOURCE_IN_APP.equals(source) || externalId == null) {
-            return null;
-        }
-        try {
-            return UUID.fromString(externalId);
-        } catch (IllegalArgumentException notAUuid) {
             return null;
         }
     }

@@ -73,6 +73,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 (11) — La dieta la ferma il server, e il coach si chiama Hybrx
 - 2026-09-24 (8) — Giro 2 dello scan, lotto 4a: il controllo giudica la sostanza, non le parole
 - 2026-09-24 (9) — Giro 2 dello scan, lotto 4b: cosa il modello legge, e cosa succede a una risposta trattenuta
+- 2026-09-24 (18) — Giro 3 dello scan, lotto 13: la seduta dentro l'allenamento dell'orologio, e i numeri che il coach legge
 - 2026-09-24 (16) — Giro 3 dello scan, lotto 11: le parole dell'atleta dove si leggono, e le note che nessuno contava
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -18502,3 +18503,29 @@ impostata su Railway non smetta di valere; gli account PENDING mai attivati rest
 chiede una decisione su quanto aspettarli); la registrazione consuma il limite prima di validare il
 modulo, come prima: un modulo vuoto non costa niente al database, e contarlo tiene fuori chi prova
 senza sosta.
+
+## 2026-09-24 (18) — Giro 3 dello scan, lotto 13: la seduta dentro l'allenamento dell'orologio, e i numeri che il coach legge
+
+- **La seduta dietro un'attività si legge dalla sua osservazione (S-153).** Da S-072 la riga
+  compagna di una seduta passa dalla fusione dei doppioni, e se l'orologio è arrivato prima - si
+  ferma l'orologio, si apre Hybrx per «Termina», e la pagina sincronizza Health Connect entrando -
+  la riga che sopravvive è la sua: fonte HEALTH_CONNECT, id dell'orologio. L'id della seduta vive
+  solo nella sua osservazione `IN_APP`. I quattro punti che riconoscevano la seduta guardavano la
+  riga: lo storico mostrava l'allenamento due volte, la cartolina non lo trovava, la home diceva
+  «tonnellaggio non registrato», e cancellarlo dalla home lasciava la seduta. Ora la definizione è
+  una, `ActivitySourceRepository.SESSION_BEHIND_A`, con la vecchia regola come ripiego per una
+  riga senza osservazione, e la usano tutti e quattro. Visto prima sull'applicazione vera, poi
+  tenuto da una IT.
+- **«Sono migliorato?» conta nel database (S-154), e così i sette giorni del piano (S-157).** Lo
+  strumento sommava in Java la prima pagina, venti righe, e mediava i passi di tutte le
+  discipline: una corsa più veloce con delle camminate in più diventava «passo peggiorato del 47%».
+  Ora una query per disciplina su istanti che non si sovrappongono, e il passo confrontato è quello
+  della corsa. `sessionsLast7Days` era la lunghezza dell'elenco della home - cinque, di qualunque
+  data - e ora usa la stessa query su sette giorni.
+- **Un `.FIT` cancellato si può ricaricare (S-155).** Il job completato restava con l'attività a
+  null, e lo stesso file era «duplicato» per sempre; ora si dimentica come un tentativo fallito.
+
+*Non fatto, e perché*: l'allenamento del telefono cancellato che torna con la sincronizzazione
+(S-156) resta aperto. Le due strade - una lapide per provider e id, o l'osservazione nascosta
+invece che cancellata - cambiano cosa vuol dire cancellare un allenamento importato e per quanto se
+ne tiene traccia: è una decisione sui dati dell'atleta, non una correzione.

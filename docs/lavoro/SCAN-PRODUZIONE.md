@@ -2551,6 +2551,50 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Non fatto**: la pulizia degli account PENDING mai attivati (GDPR-3, aperta).
 - **Sforzo**: mezza giornata.
 
+### S-153 — Una seduta fusa nell'allenamento dell'orologio si rompe in quattro punti
+**MEDIO · VERIFICATO (giro 3, 24/09: sull'app vera - storico doppio, cartolina 404 - e su PostgreSQL con le righe come le scrive la fusione) · CORRETTO (la seduta dietro un'attività si legge dalla sua osservazione IN_APP, ActivitySourceRepository.SESSION_BEHIND_A, in storico, cartolina, home e cancellazione. AWorkoutTheWatchSawFirstIsOneWorkoutIT, quattro prove viste fallire)**
+
+- **Dove**: `TrainingHistoryRepository.HAS_A_SESSION_BEHIND_IT`, `StoryFactsRepository.ONE`,
+  `ActivityQueryRepository.inAppSessionId`, `ActivityService.sessionBehind`: tutti guardavano
+  `activities.source = 'IN_APP'`, e dopo la fusione la riga è dell'orologio.
+- **Scenario**: si ferma l'orologio, si apre Hybrx per «Termina», la sincronizzazione porta prima
+  l'allenamento dell'orologio. Storico doppio, cartolina vuota, «tonnellaggio non registrato»,
+  cancellare dalla home lascia la seduta. Regressione della correzione di S-072.
+- **Sforzo**: mezza giornata.
+
+### S-154 — «Sono migliorato?» somma venti righe e mescola il passo di tutte le discipline
+**MEDIO · VERIFICATO (giro 3, 24/09: CoachTools vero su PostgreSQL) · CORRETTO (una query per disciplina su tutti gli allenamenti dei due periodi, istanti che non si sovrappongono, passo della sola corsa; SPECIFICA corretta. AmIImprovingCountsEveryWorkoutIT, vista fallire: 20 sedute su 30)**
+
+- **Dove**: `CoachTools.summarise`: la prima pagina (20 righe), la media dei passi di tutte le
+  attività, i periodi convertiti in giorni che si toccano.
+- **Scenario**: corsa più veloce del 6% e volume su del 50%; il coach leggeva «passo peggiorato del
+  47%, distanza invariata».
+- **Sforzo**: un'ora.
+
+### S-155 — Un `.FIT` la cui corsa è stata cancellata resta «duplicato» per sempre
+**BASSO · VERIFICATO (giro 3, 24/09: SQL su PostgreSQL) · CORRETTO (un job COMPLETED senza più l'attività si dimentica come uno fallito, ImportJobRepository.forgetWhatKeptNothing. ADeletedImportCanComeBackIT, vista fallire)**
+
+- **Dove**: `UploadService.queueOne`: `forgetFailed` dimenticava solo i job `FAILED`; la chiave esterna
+  mette a null l'attività di un job completato quando la corsa si cancella.
+- **Sforzo**: mezz'ora.
+
+### S-156 — Un allenamento del telefono cancellato torna alla sincronizzazione dopo
+**MEDIO · VERIFICATO (giro 3, 24/09: la chiave anti-doppione se ne va con la cascata, findExistingExternalIds prima e dopo) + PLAUSIBILE (che il telefono rimandi il record: dipende da Health Connect e HealthKit) · APERTO (decisione di Luca: una lapide per provider e id quando l'atleta cancella un allenamento importato, o l'osservazione nascosta invece che cancellata)**
+
+- **Dove**: `ActivityService.delete` → cascata su `activity_sources`; il telefono rimanda sempre gli
+  ultimi 30 giorni (`HealthReadPlan.workoutWindow`).
+- **Scenario**: una camminata doppia cancellata dalla home torna all'apertura dopo.
+- **Perché non corretto qui**: le due strade cambiano cosa vuol dire «cancellare» un allenamento
+  importato, e quanto a lungo se ne tiene traccia: è una decisione sui dati dell'atleta.
+
+### S-157 — `sessionsLast7Days` sono le ultime cinque attività di sempre
+**MEDIO · VERIFICATO (giro 3, 24/09: codice e dati sintetici) · CORRETTO (gli allenamenti degli ultimi sette giorni contati dalla stessa query di S-154. TheLastSevenDaysAreSevenDaysTest, vista fallire: 5 invece di 9)**
+
+- **Dove**: `CoachTools.getWeeklyPlanContext`: `summary.recentActivities().size()`, cioè le cinque
+  righe della home.
+- **Scenario**: un atleta fermo da due mesi aveva «5 sedute negli ultimi 7 giorni».
+- **Sforzo**: dieci minuti.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

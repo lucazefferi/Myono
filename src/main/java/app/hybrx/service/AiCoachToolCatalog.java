@@ -51,8 +51,9 @@ public class AiCoachToolCatalog {
         return tools.getRecentWorkouts(limit, context);
     }
 
-    @Tool(description = "Compare the last N days of training with the N days before that. "
-            + "Use for questions like 'am I improving?'. N must be between 7 and 90.")
+    @Tool(description = "Compare the last N days of training with the N days before that: every "
+            + "workout of each period, one row per discipline, and the running pace compared on its "
+            + "own. Use for questions like 'am I improving?'. N must be between 7 and 90.")
     public Map<String, Object> comparePeriods(
             @ToolParam(description = "Length of each period in days, 7 to 90") int days,
             ToolContext context) {

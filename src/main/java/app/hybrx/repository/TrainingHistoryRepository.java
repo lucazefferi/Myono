@@ -44,17 +44,15 @@ public class TrainingHistoryRepository {
      * <p>The session row wins: it has the set log, the notes and the coach's reading of them, and
      * its detail page is the one worth linking to. The companion is dropped.
      *
-     * <p>Matched by existence rather than by {@code source = 'IN_APP'} alone, so a companion whose
-     * session has been deleted still appears instead of vanishing from the history. Comparing
-     * {@code s2.id::text} to the column, never the column cast to uuid: {@code external_id} also
-     * holds Strava ids like "en-3", and casting those would fail the whole query.
+     * <p>Matched by existence rather than by an in-app observation alone, so a companion whose
+     * session has been deleted still appears instead of vanishing from the history. The session is
+     * {@link ActivitySourceRepository#SESSION_BEHIND_A}, which also finds it inside a watch's
+     * workout it was merged into.
      */
     private static final String HAS_A_SESSION_BEHIND_IT = """
             SELECT 1 FROM workout_sessions s2
                      WHERE s2.user_id = a.user_id
-                       AND a.source = 'IN_APP'
-                       AND s2.id::text = a.external_id
-            """;
+                       AND s2.id::text = """ + ActivitySourceRepository.SESSION_BEHIND_A;
 
     /**
      * Both kinds of workout, newest first.

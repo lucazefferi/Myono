@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,6 +63,12 @@ public class ActivityQueryService {
     public List<ActivitySummary> list(UUID userId, ActivityFilter filter, int page) {
         int safePage = Math.max(page, 0);
         return activityQueries.findPage(userId, filter, PAGE_SIZE, safePage * PAGE_SIZE);
+    }
+
+    /** Every workout between two instants, one row per discipline; see the repository. */
+    @Transactional(readOnly = true)
+    public List<ActivityQueryRepository.SportPeriod> periodBySport(UUID userId, Instant from, Instant to) {
+        return activityQueries.periodBySport(userId, from, to);
     }
 
     /**
