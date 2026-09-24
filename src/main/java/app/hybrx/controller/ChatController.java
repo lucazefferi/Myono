@@ -141,9 +141,9 @@ public class ChatController {
         // The billing guard is untouched and still sits where it was, inside the one call that
         // reaches the model. Nothing is charged for by this method, because nothing happens in it.
         redirect.addFlashAttribute("pendingAsk", question);
-        if (box != null && !box.isBlank()) {
-            redirect.addFlashAttribute("pendingBox", box);
-        }
+        // Only a box that exists, by its own id: the parameter is whatever the sender wrote, and it
+        // went into the session as it came - a megabyte a POST (scan, giro 5).
+        named(box).ifPresent(known -> redirect.addFlashAttribute("pendingBox", known.name()));
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
         return latest == null ? "redirect:/chat" : "redirect:/chat/" + latest;
     }
@@ -162,15 +162,20 @@ public class ChatController {
      * question, which is where this started and is no worse than it was.
      */
     private String askedBy(UUID userId, String box) {
+        return named(box).map(asking -> comments.stored(userId).get(asking))
+                .map(BoxAdvice::closingQuestion)
+                .orElse(null);
+    }
+
+    /** The box a form names, as the card writes it ({@code box.name()}); empty for anything else. */
+    private static java.util.Optional<DashboardBox> named(String box) {
         if (box == null || box.isBlank()) {
-            return null;
+            return java.util.Optional.empty();
         }
         try {
-            DashboardBox asking = DashboardBox.valueOf(box.strip().toUpperCase(Locale.ROOT));
-            BoxAdvice advice = comments.stored(userId).get(asking);
-            return advice == null ? null : advice.closingQuestion();
+            return java.util.Optional.of(DashboardBox.valueOf(box.strip().toUpperCase(Locale.ROOT)));
         } catch (IllegalArgumentException unknownBox) {
-            return null;
+            return java.util.Optional.empty();
         }
     }
 

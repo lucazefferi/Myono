@@ -613,11 +613,11 @@ class OnboardingTest {
      * page. Following it afterwards produced a bare card or a 405 — <i>"quando accedo all'app mostra
      * sempre un messaggio di errore nel caricamento della pagina e appare 'torna alla Dashboard'"</i>.
      *
-     * <p>Every sign-in goes to the dashboard now, or to the setup while it is still open, and the
-     * saved request is dropped rather than followed.
+     * <p>Every sign-in goes to the dashboard now, or to the setup while it is still open; and since
+     * round 4 of the scan nothing is saved to follow (S-192).
      */
     @Test
-    @DisplayName("the login redirect ignores the saved request and goes to the dashboard")
+    @DisplayName("the login redirect goes to the dashboard, never to a saved request")
     void everySignInLandsOnTheDashboard() throws IOException {
         String handler = Files.readString(
                 Path.of("src/main/java/app/hybrx/security/"

@@ -68,8 +68,8 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
         // nothing followed a saved request and saving it cost a session per anonymous refusal
         // (scan, giro 4).
         setRequestCache(new NullRequestCache());
-        // The one line that answers "ogni accesso venga forzato alla Dashboard". The parent reads it,
-        // drops whatever was saved, and goes to the default target instead.
+        // The one line that answers "ogni accesso venga forzato alla Dashboard": the parent goes to
+        // the default target whatever the request was.
         setAlwaysUseDefaultTargetUrl(true);
     }
 

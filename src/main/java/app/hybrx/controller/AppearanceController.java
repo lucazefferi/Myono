@@ -60,8 +60,8 @@ public class AppearanceController {
      * <p>{@code from} arrives in the request, and a redirect target taken from a request is an
      * open-redirect waiting to happen: {@code //evil.example} is a protocol-relative URL that most
      * browsers follow off-site, and {@code https://evil.example} obviously does. So this accepts only
-     * a path on this application — one leading slash, no scheme, no host, no braces, no control characters,
-     * no longer than a real address — and
+     * a path on this application — one leading slash, no scheme, no host, no braces, nothing but printable
+     * ASCII, no longer than a real address — and
      * sends anything else to the dashboard.
      *
      * <p>The alternative, reading the {@code Referer} header, has the same problem with the same fix
@@ -82,7 +82,10 @@ public class AppearanceController {
                 // Graffe: RedirectView le legge come variabili del modello e lancia su quella che
                 // non trova, cioe' un 500 (scan S-017). Nessun percorso di questa applicazione le ha.
                 && !path.contains("{") && !path.contains("}")
-                && path.chars().noneMatch(Character::isISOControl);
+                // Solo ASCII stampabile, niente spazi: un header non porta altro, e Tomcat toglieva
+                // il Location di «/€» - un 302 verso il nulla (scan, giro 5). La pagina lo manda gia'
+                // codificato.
+                && path.chars().allMatch(c -> c > 0x20 && c < 0x7F);
         return local ? path : "/dashboard";
     }
 }

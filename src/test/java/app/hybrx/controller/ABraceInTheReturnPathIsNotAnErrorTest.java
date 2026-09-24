@@ -63,4 +63,19 @@ class ABraceInTheReturnPathIsNotAnErrorTest {
         mvc.perform(post("/appearance").param("theme", "dark").param("from", "/plan?" + "x".repeat(20_000)))
                 .andExpect(redirectedUrl("/dashboard"));
     }
+
+    /**
+     * Un header porta solo ASCII: «/€» faceva togliere a Tomcat il {@code Location} - un 302 verso il
+     * nulla, pagina bianca - con una traccia WARN nel log (scan, giro 5). La pagina manda sempre
+     * l'indirizzo codificato, quindi un carattere oltre l'ASCII viene solo da una richiesta scritta a
+     * mano.
+     */
+    @Test
+    @DisplayName("un percorso con caratteri oltre l'ASCII torna alla home")
+    void aPathBeyondAsciiGoesHome() throws Exception {
+        for (String from : new String[] {"/€€€", "/café", "/plan x"}) {
+            mvc.perform(post("/appearance").param("theme", "dark").param("from", from))
+                    .andExpect(redirectedUrl("/dashboard"));
+        }
+    }
 }

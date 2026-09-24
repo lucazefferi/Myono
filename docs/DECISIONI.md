@@ -43,6 +43,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (26) — Giro 4 dello scan, lotto 21: la memoria che ogni sconosciuto poteva occupare, e sei correzioni che non reggevano del tutto
 - 2026-09-24 (27) — Giro 4 dello scan, lotto 22: la potatura del giro 4, e due garanzie spostate prima di togliere quello che le reggeva
 - 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
+- 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18750,7 +18751,7 @@ non erano in nessun conto: giro 4, vedi (26).)*
 Il giro 4 ha riletto ogni correzione dei lotti 10-20 cercando di romperla, e ha rifatto sicurezza e SQL
 sulle parti toccate.
 
-**Una richiesta anonima non lascia niente sul server** (S-192). Una pagina protetta chiesta senza
+**Una richiesta anonima a una pagina protetta non lascia niente sul server** (S-192). Una pagina protetta chiesta senza
 accesso rimandava a `/login`, e prima Spring Security salvava in una sessione la richiesta intera,
 parametri già letti compresi: 107 KB per sessione con 900 parametri corti, trenta minuti in memoria,
 senza tetto. Dodicimila richieste in mezz'ora fermano il processo. Si poteva limitare (un tetto ai
@@ -18833,3 +18834,26 @@ cancellazione, nella stessa transazione, ed è scritto accanto: la seduta si tro
 
 Il contatore di istruzioni stava dentro `TheHomeCountsItsQueriesIT`; la seconda prova che ne aveva
 bisogno l'ha portato in `CountedStatements`, invece di copiarlo.
+
+## 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
+
+Il giro 4 aveva chiuso la porta degli sconosciuti (S-192); il giro 5 ha trovato la stessa forma dalla
+porta di un atleta (S-201). Spring tiene in sessione ogni flash finché il redirect che lo legge non
+arriva, senza un numero massimo, e tre punti ci mettevano il testo della richiesta: il riquadro da cui
+nasce una domanda, il check-up rimandato indietro quando non valida - prima del limitatore - e il
+titolo di una gara. Sessanta POST con un megabyte ciascuno erano sessanta megabyte ancora lì dopo
+cinque minuti.
+
+**Il tetto sta in un punto solo, non in ogni controller.** `BoundedFlashMaps` tiene gli ultimi cinque
+flash di una sessione: un browser ne usa uno, quello del redirect che sta seguendo. Un tetto per
+controller sarebbe stato tre correzioni e la quarta dimenticata. Accanto, i tre punti tengono solo
+quello che serve (il nome di un riquadro che esiste, il titolo come lo salva la riga), e un modulo
+urlencoded si legge al massimo per 256 KB invece di 2 MB (S-203). Con tre sessioni per atleta, il
+massimo che un atleta tiene in memoria è ora di qualche megabyte.
+
+E un `from` con caratteri oltre l'ASCII torna alla home (S-204): un header non porta altro.
+
+*Non fatto, e perché*: le pagine di accesso e registrazione aprono ancora una sessione piccola per il
+token CSRF (S-202, circa 2,5 KB): per farne un gigabyte servono centinaia di migliaia di richieste,
+e un attacco di quella misura si ferma all'edge, non qui. Toglierla vuol dire spostare il token in un
+cookie: si decide a parte.

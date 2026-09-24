@@ -119,7 +119,9 @@ public class AthleteEventController {
         */
         if (what != null && what.deservesAPlan() && !eventOn.isBefore(athlete.now().today())) {
             redirect.addFlashAttribute("programmeOffer", saved.get());
-            redirect.addFlashAttribute("programmeOfferTitle", title.trim());
+            // As the row keeps it, not as it came: the flash sits in the session (scan, giro 5).
+            redirect.addFlashAttribute("programmeOfferTitle",
+                    app.hybrx.dto.TextLimits.clip(title, app.hybrx.dto.TextLimits.EVENT_TITLE));
         }
         return "redirect:/programma#gare";
     }

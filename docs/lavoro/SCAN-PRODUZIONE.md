@@ -3092,6 +3092,39 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   `EveryCoachKeepsTheHealthBoundaryTest`); `tools/build-app-icons.py` non lo nomina nessun documento;
   `plan-delete-form`, `plan-set-load`, `plan-set-rest` senza stile.
 
+### S-201 — Un atleta poteva riempire l'heap con i flash che non segue
+**ALTO · VERIFICATO (giro 5, 24/09: sessanta POST a /chat/ask con un box da 1 MB, +60 MB di heap e 62 flash ancora vivi dopo cinque minuti e un GC) · CORRETTO (lotto 24: al massimo cinque flash per sessione, BoundedFlashMaps, e il box solo se è un riquadro vero, il titolo della gara come lo tiene la riga. AFlashNobodyReadsDoesNotStayTest vista fallire; HomeAnswerOpensTheChatTest ha fermato una prima versione che scartava il box giusto)**
+
+- **Dove**: `ChatController.askFromDashboard` metteva `box` in un flash così com'era arrivato; il
+  check-up rimette in un flash il modulo intero proprio quando la validazione fallisce, prima del
+  limitatore; `AthleteEventController` il titolo della gara senza taglio. Spring tiene i flash in
+  sessione finché il redirect non arriva, senza un numero massimo.
+- **Scenario**: una sessione, un POST dopo l'altro senza seguire il redirect: ogni flash resta fino
+  alla scadenza della sessione. Con 2 MB di modulo per richiesta, qualche centinaio di richieste
+  bastano a un `OutOfMemoryError`, e il processo si ferma per tutti. Famiglia di S-192, dalla porta
+  di un atleta.
+
+### S-202 — La pagina di accesso e quella di registrazione aprono una sessione per ogni visita
+**BASSO · VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · APERTO**
+
+- **Dove**: il token CSRF dei due moduli vive in sessione; le sessioni di Tomcat non hanno un tetto.
+- **Scenario**: dimensione fissa (circa 2,5 KB, trenta minuti), cinquanta volte meno di S-192: per un
+  gigabyte servono circa 400.000 richieste in mezz'ora, cioè un attacco che va fermato prima
+  dell'applicazione.
+- **Correzione proposta**: un limite sulle richieste anonime all'edge di Railway, o
+  `CookieCsrfTokenRepository` per le due pagine pubbliche. Da decidere: cambia come vive il token.
+
+### S-203 — Un modulo urlencoded da 2 MB si legge anche per chi non ha fatto l'accesso
+**BASSO · VERIFICATO (giro 5, 24/09: 8 MB su /login, letti prima del rifiuto; il connettore del banco diceva 2.097.152) · CORRETTO (lotto 24: server.tomcat.max-http-form-post-size=256KB; AFormHasASizeIT lo legge dal connettore vero, vista fallire)**
+
+- Transitorio (niente resta), ma era anche la misura di ogni flash di S-201. Il modulo più grande
+  dell'applicazione sta sotto i 50 KB con ogni campo pieno.
+
+### S-204 — Un `from` con caratteri oltre l'ASCII su `/appearance` dà un 302 senza destinazione
+**BASSO · VERIFICATO (giro 5, 24/09: «/€€€» → 302 senza Location e una traccia WARN) · CORRETTO (lotto 24: solo ASCII stampabile, altrimenti la home; ABraceInTheReturnPathIsNotAnErrorTest.aPathBeyondAsciiGoesHome, vista fallire)**
+
+- La strada accanto di S-195. Nessuna pagina manda un percorso non codificato.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

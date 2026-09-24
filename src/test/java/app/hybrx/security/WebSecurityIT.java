@@ -58,13 +58,16 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * A refused anonymous request leaves nothing on the server (scan, giro 4).
+     * A refused anonymous request to a protected page creates no session (scan, giro 4, S-192).
      *
      * <p>The default request cache saved the refused request - every parameter of it - in a new
      * session, to send the athlete back after signing in. Sessions live in memory for thirty minutes
-     * with no ceiling: a GET with nine hundred short parameters weighed about 140 KB of heap, and
-     * some ten thousand anonymous requests filled the production heap and stopped the process. And
+     * with no ceiling: a GET with nine hundred short parameters weighed over 100 KB of heap, and
+     * some twelve thousand anonymous requests filled the production heap and stopped the process. And
      * nothing ever followed it: every sign-in goes to the dashboard. So nothing is saved.
+     *
+     * <p>The sign-in and registration pages still open a small session of a fixed size for their CSRF
+     * token - about 2.5 KB, measured in round 5 (S-202): that one is the form's, not the request's.
      */
     @Test
     @DisplayName("a refused anonymous request creates no session")
