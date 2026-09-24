@@ -188,14 +188,14 @@ public class GymPlanWriter {
                 case SYSTEM_BUSY -> "plan.write.error.busy";
             });
         }
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return Draft.problem("plan.write.error.busy");
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
         AiBudgetGuard.Reservation reservation = budget.reserve(userId, "gym-plan");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return Draft.problem("plan.write.error.busy");
         }
         UUID callId = reservation.callId();
@@ -223,7 +223,7 @@ public class GymPlanWriter {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return Draft.problem("plan.write.error.providerDown");
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
 
         if (!topicPolicy.passes(reply, "gym plan writer")) {

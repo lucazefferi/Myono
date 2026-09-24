@@ -164,14 +164,14 @@ public class ScheduleVisionService {
         if (refusal != null) {
             return ScannedSchedule.unavailable(messageKeyFor(refusal));
         }
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return ScannedSchedule.unavailable("plan.scan.error.busy");
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
         AiBudgetGuard.Reservation reservation = budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "gym-scan");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return ScannedSchedule.unavailable("plan.scan.error.busy");
         }
         UUID callId = reservation.callId();
@@ -211,7 +211,7 @@ public class ScheduleVisionService {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return ScannedSchedule.unavailable("plan.scan.error.providerDown");
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

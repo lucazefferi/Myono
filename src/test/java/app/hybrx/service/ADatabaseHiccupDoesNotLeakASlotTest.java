@@ -45,7 +45,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         UUID athlete = UUID.randomUUID();
 
         for (int i = 0; i < 30; i++) {
-            assertThat(guard.tryAcquireCallSlot()).as("posto libero al giro %d", i).isTrue();
+            assertThat(guard.tryAcquireCallSlot(athlete)).as("posto libero al giro %d", i).isTrue();
             AiBudgetGuard.Reservation reservation = switch (i % 4) {
                 case 0 -> guard.reserve(athlete, "chat");
                 case 1 -> guard.reservePhoto(athlete, AiBudgetGuard.PHOTO_PREFIX + "meal");
@@ -53,7 +53,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
                 default -> guard.reserveAdvice(athlete, "advice");
             };
             assertThat(reservation.refused()).as("senza registro non si spende").isTrue();
-            guard.releaseCallSlot();
+            guard.releaseCallSlot(athlete);
         }
     }
 

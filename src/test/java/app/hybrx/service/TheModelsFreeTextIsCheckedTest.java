@@ -72,7 +72,7 @@ class TheModelsFreeTextIsCheckedTest {
         CoachClient coach = mock(CoachClient.class);
         when(coach.withoutTools()).thenReturn(Optional.of(client));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(any(), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),

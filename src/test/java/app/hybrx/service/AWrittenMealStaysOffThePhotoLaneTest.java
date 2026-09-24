@@ -46,7 +46,7 @@ class AWrittenMealStaysOffThePhotoLaneTest {
         CoachClient coach = mock(CoachClient.class);
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class, RETURNS_DEEP_STUBS)));
         AiBudgetGuard.Reservation busy = new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.SYSTEM_BUSY, null);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(any(), anyString())).thenReturn(busy);
         when(budget.reservePhoto(any(), anyString())).thenReturn(busy);
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),

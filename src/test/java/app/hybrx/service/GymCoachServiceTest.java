@@ -115,7 +115,7 @@ class GymCoachServiceTest {
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.dailyCap");
-        verify(budget, never()).tryAcquireCallSlot();
+        verify(budget, never()).tryAcquireCallSlot(any());
     }
 
     @Test
@@ -128,7 +128,7 @@ class GymCoachServiceTest {
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("gym.error.unavailable");
-        verify(budget, never()).tryAcquireCallSlot();
+        verify(budget, never()).tryAcquireCallSlot(any());
     }
 
     @Test
@@ -138,7 +138,7 @@ class GymCoachServiceTest {
         // withoutTools, not get: a one-shot comment must never be handed the tool catalogue.
         when(coach.withoutTools())
                 .thenReturn(java.util.Optional.of(mock(org.springframework.ai.chat.client.ChatClient.class)));
-        when(budget.tryAcquireCallSlot()).thenReturn(false);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(false);
 
         GymCoachReply reply = feedbackOn(exerciseWithDeviation());
 
@@ -163,7 +163,7 @@ class GymCoachServiceTest {
         when(budget.checkAllowance(athlete)).thenReturn(null);
         ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         when(coach.withoutTools()).thenReturn(java.util.Optional.of(client));
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(any(), any()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(client.prompt().system(anyString()).user(anyString()).options(any()).call()

@@ -186,14 +186,14 @@ public class PhotoReadingService {
         if (refusal != null) {
             return PhotoReading.unavailable(messageKeyFor(refusal));
         }
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return PhotoReading.unavailable("photo.read.error.busy");
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
         AiBudgetGuard.Reservation reservation = budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return PhotoReading.unavailable("photo.read.error.busy");
         }
         UUID callId = reservation.callId();
@@ -233,7 +233,7 @@ public class PhotoReadingService {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return PhotoReading.unavailable("photo.read.error.providerDown");
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

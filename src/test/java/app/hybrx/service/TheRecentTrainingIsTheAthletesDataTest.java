@@ -81,7 +81,7 @@ class TheRecentTrainingIsTheAthletesDataTest {
         ChatMessageRepository messages = mock(ChatMessageRepository.class);
         when(messages.save(any(ChatMessage.class))).thenAnswer(call -> call.getArgument(0));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(athlete, "chat"))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         IdGenerator ids = mock(IdGenerator.class);

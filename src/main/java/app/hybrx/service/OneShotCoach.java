@@ -128,7 +128,7 @@ public class OneShotCoach {
             return GymCoachReply.unavailable(errorKeys.unavailable());
         }
 
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return GymCoachReply.unavailable(errorKeys.busy());
         }
         // The gate that decides, under the athlete's lock (security audit of September 2026, M-7).
@@ -136,7 +136,7 @@ public class OneShotCoach {
                 ? budget.reserve(userId, feature)
                 : budget.reserveAdvice(userId, feature);
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return GymCoachReply.unavailable(errorKeys.busy());
         }
         UUID callId = reservation.callId();
@@ -200,7 +200,7 @@ public class OneShotCoach {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return GymCoachReply.unavailable(errorKeys.providerDown());
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

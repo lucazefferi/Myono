@@ -130,7 +130,7 @@ class PhotoReadingServiceTest {
     @DisplayName("the call is charged to the athlete's own allowance, and the slot is always released")
     void theCallIsCountedAndTheSlotReleased() {
         when(budget.photoAllowance(ATHLETE)).thenReturn(null);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reservePhoto(ATHLETE, AiBudgetGuard.PHOTO_PREFIX + "photo-read"))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
 
@@ -141,7 +141,7 @@ class PhotoReadingServiceTest {
                 .isEqualTo("photo.read.error.providerDown");
 
         verify(budget).reservePhoto(ATHLETE, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
-        verify(budget).releaseCallSlot();
+        verify(budget).releaseCallSlot(any());
     }
 
     // ---------- what comes back from the provider ----------
@@ -286,7 +286,7 @@ class PhotoReadingServiceTest {
     @SuppressWarnings("unchecked")
     private PhotoReading readingOf(String written) {
         when(budget.photoAllowance(ATHLETE)).thenReturn(null);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reservePhoto(any(), any()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);

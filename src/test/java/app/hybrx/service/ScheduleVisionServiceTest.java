@@ -129,7 +129,7 @@ class ScheduleVisionServiceTest {
     @DisplayName("a busy process is reported and the athlete's allowance is not spent")
     void reportsBusyProcess() {
         when(budget.photoAllowance(athlete)).thenReturn(null);
-        when(budget.tryAcquireCallSlot()).thenReturn(false);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(false);
 
         assertThat(service.read(athlete, List.of(jpeg(10))).messageKey())
                 .isEqualTo("plan.scan.error.busy");

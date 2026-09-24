@@ -212,14 +212,14 @@ public class PlanProposalService {
                 case SYSTEM_BUSY -> "planned.propose.error.busy";
             };
         }
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return "planned.propose.error.busy";
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
         AiBudgetGuard.Reservation reservation = budget.reserve(userId, "training-plan");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return "planned.propose.error.busy";
         }
         UUID callId = reservation.callId();
@@ -247,7 +247,7 @@ public class PlanProposalService {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return "planned.propose.error.providerDown";
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
 
         if (!topicPolicy.passes(reply, "plan proposal")) {

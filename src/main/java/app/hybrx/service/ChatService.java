@@ -362,7 +362,7 @@ public class ChatService {
 
         // From here on the thread exists and holds the athlete's question, so every failure has
         // to carry its id back or the conversation becomes invisible to them.
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.busy");
         }
         // The gate that decides, as one step under the athlete's lock: the allowance checked at
@@ -373,7 +373,7 @@ public class ChatService {
                 ? budget.reserve(userId, "chat")
                 : budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "chat");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return ChatReply.unavailableInThread(
                     conversation.getId(), messageKeyFor(reservation.refusal()));
         }
@@ -449,7 +449,7 @@ public class ChatService {
             log.warn("Coach reply failed for user {}: {}", userId, e.toString());
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.providerDown");
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

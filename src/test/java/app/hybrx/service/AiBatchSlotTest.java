@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
  */
 class AiBatchSlotTest {
 
+    private static final java.util.UUID ATHLETE = java.util.UUID.randomUUID();
+
     /** Slots the guard is built with, small so the ceiling is reachable inside a test. */
     private static final int SHARED_SLOTS = 5;
 
@@ -85,13 +87,13 @@ class AiBatchSlotTest {
         // One shared slot, held by an interactive call: the batch permit is free, the shared one is
         // not, which is the path where the narrow permit could be left held.
         AiBudgetGuard budget = guardWith(1);
-        assertThat(budget.tryAcquireCallSlot()).isTrue();
+        assertThat(budget.tryAcquireCallSlot(ATHLETE)).isTrue();
 
         assertThat(budget.tryAcquireBatchSlot())
                 .as("no shared slot free, so the batch call is refused")
                 .isFalse();
 
-        budget.releaseCallSlot();
+        budget.releaseCallSlot(ATHLETE);
 
         assertThat(budget.tryAcquireBatchSlot())
                 .as("and the batch permit was handed back, so the next attempt succeeds")

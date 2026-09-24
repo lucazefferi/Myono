@@ -125,14 +125,14 @@ public class DietVisionService {
                 case SYSTEM_BUSY -> "diet.error.busy";
             };
         }
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return "diet.error.busy";
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
         AiBudgetGuard.Reservation reservation = budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "diet-scan");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return "diet.error.busy";
         }
         UUID callId = reservation.callId();
@@ -167,7 +167,7 @@ public class DietVisionService {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return "diet.error.providerDown";
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
 
         // A transcription: the nutritionist's sheet has the shape of a diet by definition.

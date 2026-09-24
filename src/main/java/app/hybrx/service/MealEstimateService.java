@@ -255,7 +255,7 @@ public class MealEstimateService {
         if (refusal != null) {
             return MealEstimate.unavailable(messageKeyFor(refusal));
         }
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             return MealEstimate.unavailable("nutrition.error.busy");
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
@@ -264,7 +264,7 @@ public class MealEstimateService {
                 ? budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + "meal-estimate")
                 : budget.reserve(userId, "meal-estimate");
         if (reservation.refused()) {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
             return MealEstimate.unavailable(messageKeyFor(reservation.refusal()));
         }
         UUID callId = reservation.callId();
@@ -319,7 +319,7 @@ public class MealEstimateService {
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
             return MealEstimate.unavailable("nutrition.error.providerDown");
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

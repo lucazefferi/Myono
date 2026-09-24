@@ -113,7 +113,7 @@ class OnlyTheChangedExerciseIsReadTest {
         when(request.options(any())).thenReturn(request);
         when(request.system(anyString())).thenReturn(request);
         when(request.user(anyString())).thenReturn(request);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserveService(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
@@ -188,7 +188,7 @@ class OnlyTheChangedExerciseIsReadTest {
         reader.readPending(ATHLETE);
 
         assertThat(written()).containsOnlyKeys(squat);
-        verify(budget).releaseCallSlot();
+        verify(budget).releaseCallSlot(any());
     }
 
     /**

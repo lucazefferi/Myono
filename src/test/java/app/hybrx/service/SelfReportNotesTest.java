@@ -63,7 +63,7 @@ class SelfReportNotesTest {
     @BeforeEach
     void setUp() {
         when(coach.withoutTools()).thenReturn(Optional.of(client));
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserveNoteRead(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
@@ -157,7 +157,7 @@ class SelfReportNotesTest {
         notes.readAndRemember(ATHLETE, "ok grazie", "chat");
 
         verify(coach, never()).withoutTools();
-        verify(budget, never()).tryAcquireCallSlot();
+        verify(budget, never()).tryAcquireCallSlot(any());
     }
 
     /**
@@ -181,7 +181,7 @@ class SelfReportNotesTest {
         verify(budget).reserveNoteRead(ATHLETE, "self-report");
         verify(budget, never()).reserve(any(UUID.class), anyString());
         verify(budget, never()).recordCall(any(), contains(AiBudgetGuard.UNCAPPED_PREFIX));
-        verify(budget).releaseCallSlot();
+        verify(budget).releaseCallSlot(any());
     }
 
     /** And when the caps say no, nothing is called and the slot is given back. */
@@ -194,7 +194,7 @@ class SelfReportNotesTest {
         notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
 
         verify(client, never()).prompt();
-        verify(budget).releaseCallSlot();
+        verify(budget).releaseCallSlot(any());
         verify(memory, never()).rememberIfNew(any(), anyString(), any());
     }
 
@@ -206,7 +206,7 @@ class SelfReportNotesTest {
     @Test
     @DisplayName("with no call slot free nothing is reserved, so nothing is counted")
     void noSlotNoRow() {
-        when(budget.tryAcquireCallSlot()).thenReturn(false);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(false);
 
         notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
 
@@ -224,7 +224,7 @@ class SelfReportNotesTest {
         notes.readAndRemember(ATHLETE, "Sono intollerante al lattosio da sempre.", "chat");
 
         verify(memory, never()).rememberIfNew(any(), anyString(), any());
-        verify(budget, never()).tryAcquireCallSlot();
+        verify(budget, never()).tryAcquireCallSlot(any());
     }
 
     /**

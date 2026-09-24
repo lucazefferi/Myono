@@ -33,6 +33,9 @@ import org.springframework.web.util.UrlPathHelper;
  *
  * <p>Note this deliberately protects the endpoint rather than making the password hash cheaper:
  * BCrypt stays at strength 12 and the flood is stopped here instead.
+ *
+ * <p>And the visits to the two public forms, counted per network before the form is drawn: each one
+ * opens a session (scan S-202, {@link #PAGE_VIEWS_PER_MINUTE}).
  */
 @Component
 public class LoginThrottleFilter extends OncePerRequestFilter {
@@ -67,6 +70,13 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
+        if (isAFirstVisitToAPublicForm(request)) {
+            String network = ClientIpResolver.networkOf(clientIpResolver.resolve(request));
+            if (!rateLimiter.tryConsume("form-page:" + network, PAGE_VIEWS_PER_MINUTE, WINDOW)) {
+                refuseTheVisit(response);
+                return;
+            }
+        }
         if (!isLoginSubmission(request)) {
             chain.doFilter(request, response);
             return;
@@ -160,6 +170,37 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader("Retry-After", String.valueOf(WINDOW.toSeconds()));
         request.getRequestDispatcher(THROTTLED_VIEW).forward(request, response);
+    }
+
+    /**
+     * Visits without a session a network may make to the two public forms in a minute.
+     *
+     * <p>Scan S-202: the CSRF token of the two forms lives in the session - and stays there, decided
+     * on 24/09 - so drawing a form opens one, and a thousand GETs to {@code /login} were a thousand
+     * sessions and 2.5 MB held for half an hour. A person loads the page a few times; thirty a
+     * minute is a script. Counted per network, like every limit on a stranger, and only without a
+     * session: whoever already has one reloads for free.
+     */
+    static final int PAGE_VIEWS_PER_MINUTE = 30;
+
+    /** The two public pages that draw a form, and so open a session to hold its token. */
+    private static final java.util.Set<String> PUBLIC_FORMS = java.util.Set.of(LOGIN_PATH, "/register");
+
+    private boolean isAFirstVisitToAPublicForm(HttpServletRequest request) {
+        return HttpMethod.GET.matches(request.getMethod()) && request.getSession(false) == null
+                && PUBLIC_FORMS.contains(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
+    }
+
+    /**
+     * A 429 written here, in a few words, and not the sign-in page: drawing the page is what opens
+     * the session, and a refusal that opened one would be the defect it refuses.
+     */
+    private void refuseTheVisit(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        response.setHeader("Retry-After", String.valueOf(WINDOW.toSeconds()));
+        response.setContentType("text/plain;charset=UTF-8");
+        response.getWriter().write("Troppe richieste, riprova fra un minuto. / Too many requests, "
+                + "try again in a minute.");
     }
 
     /**

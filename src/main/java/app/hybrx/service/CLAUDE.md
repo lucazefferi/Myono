@@ -10,8 +10,8 @@ so. They live in `AiBudgetGuard`: ten calls a minute per athlete, twenty-five in
 per athlete counted from the `AiCall` ledger over a window that opens at their first call and runs
 to their next local midnight but never less than twenty hours (`AthleteClock.allowanceWindowStart`
 — not "since midnight", which is what the comments said for a while), twenty concurrent calls
-across the process, and a daily cap for the whole deployment. Four, and not one, so that no single
-mistake removes them all.
+across the process (eight of them at most for one athlete, S-216), and a daily cap for the whole
+deployment. Four, and not one, so that no single mistake removes them all.
 
 - **Every caller writes to the one ledger.** The daily cap used to be counted from stored chat
   messages, so the gym coach — which calls the model and writes no message — spent budget the count

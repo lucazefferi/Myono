@@ -272,7 +272,8 @@ una: è con la decisione di S-100).
 ## 8. Quanto costa, e chi lo ferma
 
 Quattro tetti indipendenti in `AiBudgetGuard`: 10 chiamate al minuto per atleta, 25 domande in una
-finestra di circa un giorno per atleta, 20 chiamate contemporanee in tutto, e un tetto giornaliero
+finestra di circa un giorno per atleta, 20 chiamate contemporanee in tutto (e al più 8 dello stesso
+atleta, scan S-216), e un tetto giornaliero
 per tutta la piattaforma (oggi **1000**, `AI_DAILY_PLATFORM_CALL_CAP`). Foto, commenti della home,
 lettura delle note e il lavoro che nessuno ha chiesto in quel momento (l'analisi e la compattazione
 della notte, la lettura dei carichi degli esercizi) hanno corsie loro e non consumano le 25 domande;

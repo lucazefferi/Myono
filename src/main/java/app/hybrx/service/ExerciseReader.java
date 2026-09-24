@@ -201,7 +201,7 @@ public class ExerciseReader {
         }
         // Prima il posto, poi la riga nel registro: così un rifiuto per concorrenza non lascia una
         // chiamata contata e mai fatta.
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             log.info("Exercise loads of user {} not read: no call slot free", userId);
             return List.of();
         }
@@ -231,7 +231,7 @@ public class ExerciseReader {
             log.warn("Reading exercise loads failed for user {}: {}", userId, e.toString());
             return List.of();
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

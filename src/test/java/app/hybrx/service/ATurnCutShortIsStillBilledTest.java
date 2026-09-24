@@ -49,7 +49,7 @@ class ATurnCutShortIsStillBilledTest {
         CoachTopicPolicy topics = mock(CoachTopicPolicy.class);
         when(topics.gate(any())).thenReturn(CoachTopicPolicy.Crossing.NONE);
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(athlete, "chat")).thenReturn(new AiBudgetGuard.Reservation(null, callId));
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenReturn(UUID.randomUUID(), turnId, UUID.randomUUID(), UUID.randomUUID());
@@ -76,6 +76,6 @@ class ATurnCutShortIsStillBilledTest {
 
         assertThat(reply.messageKey()).isEqualTo("chat.error.tooManySteps");
         verify(budget).recordRounds(callId, 70_000, 700);
-        verify(budget).releaseCallSlot();
+        verify(budget).releaseCallSlot(any());
     }
 }

@@ -141,13 +141,17 @@ class LoginThrottleFilterTest {
     @Test
     @DisplayName("anything that is not a login submission is left alone")
     void onlyLoginPostsAreThrottled() throws Exception {
+        allow(true);
         MockHttpServletRequest get = new MockHttpServletRequest("GET", "/login");
         get.setServletPath("/login");
 
         filter.doFilter(get, new MockHttpServletResponse(), chain);
 
         verify(chain).doFilter(any(), any());
-        verify(rateLimiter, never()).tryConsume(any(), anyLong(), any(Duration.class));
+        // Looking at the page is not an attempt: no login bucket is charged. The visit is counted in
+        // its own, per network, because drawing the form opens a session (scan S-202, see
+        // ThePublicFormsDoNotOpenASessionPerVisitTest).
+        verify(rateLimiter, never()).tryConsume(startsWith("login:"), anyLong(), any(Duration.class));
     }
 
     private void allow(boolean allowed) {

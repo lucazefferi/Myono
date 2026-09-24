@@ -1845,6 +1845,8 @@ punti** con l'algoritmo Largest-Triangle-Three-Buckets applicato lato server.
 
 - `spring.threads.virtual.enabled=true`.
 - Semaforo applicativo: max 20 chiamate LLM concorrenti a livello di processo.
+  > **[v4.8] (2026-09-24)** E al più 8 dello stesso atleta (`AiBudgetGuard.SLOTS_PER_ATHLETE`): un
+  > atleta solo con dieci messaggi insieme prendeva tutti i venti posti (scan S-216).
 - Nessun blocco `synchronized` attorno a I/O nei percorsi caldi (evita il pinning dei
   virtual thread); si usano `ReentrantLock` dove serve mutua esclusione.
 

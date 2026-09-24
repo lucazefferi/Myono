@@ -3144,7 +3144,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   di un atleta.
 
 ### S-202 — La pagina di accesso e quella di registrazione aprono una sessione per ogni visita
-**BASSO · VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · APERTO**
+**BASSO · VERIFICATO (giro 5, 24/09: mille GET a /login, +1002 sessioni e +2,5 MB) · CORRETTO (24/09: le visite senza sessione a /login e /register si contano per rete, oltre 30 al minuto un 429 prima del modulo e senza sessione; il token CSRF resta in sessione per decisione di Luca. ThePublicFormsDoNotOpenASessionPerVisitTest, rossa senza il limite. DECISIONI (41))**
 
 - **Dove**: il token CSRF dei due moduli vive in sessione; le sessioni di Tomcat non hanno un tetto.
 - **Scenario**: dimensione fissa (circa 2,5 KB, trenta minuti), cinquanta volte meno di S-192: per un
@@ -3263,7 +3263,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - Le sessanta più recenti vanno in ogni prompt: le note vere dell'atleta uscivano dal prompt.
 
 ### S-216 — Un atleta solo può prendere tutti i venti posti di concorrenza
-**BASSO · VERIFICATO (giro 5, 24/09: firma e catena lette) + PLAUSIBILE (la durata) · APERTO**
+**BASSO · VERIFICATO (giro 5, 24/09: firma e catena lette) + PLAUSIBILE (la durata) · CORRETTO (24/09: un atleta tiene al più 8 dei 20 posti (AiBudgetGuard.SLOTS_PER_ATHLETE, non 3: la home apre cinque riquadri insieme), un posto restituito due volte non ne crea uno; OneAthleteCannotTakeEveryCallSlotTest, rossa senza il tetto. DECISIONI (41))**
 
 - `tryAcquireCallSlot()` non sa di chi è la chiamata: dieci messaggi in chat insieme più le letture
   delle note prendono venti posti, e per qualche decina di secondi il coach è «occupato» per tutti.

@@ -130,7 +130,7 @@ public class SelfReportNotes {
         // The slot FIRST, then the reservation: the reservation writes the ledger row, and the other
         // way round a busy moment left a row for a call that never went out, counted against a cap
         // all the same (scan S-053).
-        if (!budget.tryAcquireCallSlot()) {
+        if (!budget.tryAcquireCallSlot(userId)) {
             log.info("Did not read the {} of user {} for notes: no call slot free", where, userId);
             return;
         }
@@ -186,7 +186,7 @@ public class SelfReportNotes {
             // has already been given.
             log.warn("Could not read the {} of user {} for notes: {}", where, userId, e.toString());
         } finally {
-            budget.releaseCallSlot();
+            budget.releaseCallSlot(userId);
         }
     }
 

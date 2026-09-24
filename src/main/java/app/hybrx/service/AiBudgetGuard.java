@@ -6,7 +6,9 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -987,27 +989,77 @@ public class AiBudgetGuard {
     }
 
     /**
-     * Reserves one of the process-wide call slots.
+     * How many of the process-wide slots one athlete may hold at once.
      *
-     * <p>Does not wait: if every slot is taken the request is refused immediately. Queueing would
-     * hold a thread and a database connection while the athlete stares at a spinner, and would
-     * still end in a timeout.
-     *
-     * @return true when a slot was taken and must later be released
+     * <p>Scan S-216: the slots did not know whose call they carried, so ten chat messages sent
+     * together - each with the note reading that starts beside it - took all twenty, and for some
+     * tens of seconds the coach was "busy" for everyone else. Eight and not the three the scan
+     * proposed, because the home opens its five coach boxes 1.4 seconds apart and each call takes
+     * several seconds: five at once is ordinary, and a chat message with its note on top makes
+     * seven. Three would have turned a normal morning into two "busy" boxes.
      */
-    public boolean tryAcquireCallSlot() {
-        boolean acquired = concurrentCalls.tryAcquire();
-        if (!acquired) {
+    static final int SLOTS_PER_ATHLETE = 8;
+
+    /**
+     * The slots each athlete holds right now. An athlete leaves the map with their last slot, so it
+     * never holds more entries than there are slots in flight.
+     */
+    private final ConcurrentHashMap<UUID, Integer> slotsHeld = new ConcurrentHashMap<>();
+
+    /**
+     * Reserves one of the process-wide call slots, for one athlete.
+     *
+     * <p>Does not wait: if every slot is taken, or this athlete already holds
+     * {@link #SLOTS_PER_ATHLETE}, the request is refused immediately. Queueing would hold a thread
+     * and a database connection while the athlete stares at a spinner, and would still end in a
+     * timeout.
+     *
+     * @return true when a slot was taken and must later be released with {@link #releaseCallSlot}
+     */
+    public boolean tryAcquireCallSlot(UUID userId) {
+        Objects.requireNonNull(userId, "userId");
+        boolean[] taken = {false};
+        boolean[] theirShare = {false};
+        slotsHeld.compute(userId, (athlete, held) -> {
+            int now = held == null ? 0 : held;
+            if (now >= SLOTS_PER_ATHLETE) {
+                theirShare[0] = true;
+                return held;
+            }
+            if (!concurrentCalls.tryAcquire()) {
+                return held;
+            }
+            taken[0] = true;
+            return now + 1;
+        });
+        if (!taken[0]) {
             // Counted here rather than at each caller: this is the one place the answer is "no",
-            // and every SYSTEM_BUSY refusal in the application starts with it.
-            metrics.recordRefusal("system_busy");
+            // and every SYSTEM_BUSY refusal in the application starts with it. The athlete's own
+            // share apart, because it says something else: one person, not the whole process.
+            metrics.recordRefusal(theirShare[0] ? "athlete_busy" : "system_busy");
         }
-        return acquired;
+        return taken[0];
     }
 
-    /** Releases a slot taken by {@link #tryAcquireCallSlot}. Always call this in a finally block. */
-    public void releaseCallSlot() {
-        concurrentCalls.release();
+    /**
+     * Releases a slot taken by {@link #tryAcquireCallSlot} for the same athlete. Always call this
+     * in a finally block. A release with no slot behind it gives nothing back: a second release
+     * would otherwise grow the process ceiling by one, silently, every time it happened.
+     */
+    public void releaseCallSlot(UUID userId) {
+        boolean[] held = {false};
+        slotsHeld.computeIfPresent(userId, (athlete, count) -> {
+            held[0] = true;
+            return count <= 1 ? null : count - 1;
+        });
+        if (held[0]) {
+            concurrentCalls.release();
+        }
+    }
+
+    /** How many athletes hold a slot. Read by the tests, which is how a map that grows is seen. */
+    int athletesHoldingSlots() {
+        return slotsHeld.size();
     }
 
     /**

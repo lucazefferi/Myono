@@ -109,24 +109,24 @@ class AiBudgetGuardTest {
     @Test
     @DisplayName("concurrent calls are capped and slots are returned")
     void capsConcurrentCalls() {
-        assertThat(guard.tryAcquireCallSlot()).isTrue();
-        assertThat(guard.tryAcquireCallSlot()).isTrue();
+        assertThat(guard.tryAcquireCallSlot(athlete)).isTrue();
+        assertThat(guard.tryAcquireCallSlot(athlete)).isTrue();
 
         // Third caller is refused immediately rather than queued: waiting would hold a thread and
         // a database connection, and still end in a timeout.
-        assertThat(guard.tryAcquireCallSlot()).isFalse();
+        assertThat(guard.tryAcquireCallSlot(athlete)).isFalse();
 
-        guard.releaseCallSlot();
-        assertThat(guard.tryAcquireCallSlot()).isTrue();
+        guard.releaseCallSlot(athlete);
+        assertThat(guard.tryAcquireCallSlot(athlete)).isTrue();
     }
 
     @Test
     @DisplayName("released slots are counted back")
     void releasesSlots() {
-        guard.tryAcquireCallSlot();
+        guard.tryAcquireCallSlot(athlete);
         assertThat(guard.availableCallSlots()).isEqualTo(1);
 
-        guard.releaseCallSlot();
+        guard.releaseCallSlot(athlete);
         assertThat(guard.availableCallSlots()).isEqualTo(2);
     }
 
@@ -151,9 +151,9 @@ class AiBudgetGuardTest {
         guard.checkAllowance(atTheCap);
         assertThat(counter("daily_cap")).isEqualTo(1);
 
-        guard.tryAcquireCallSlot();
-        guard.tryAcquireCallSlot();
-        guard.tryAcquireCallSlot();
+        guard.tryAcquireCallSlot(athlete);
+        guard.tryAcquireCallSlot(athlete);
+        guard.tryAcquireCallSlot(athlete);
         assertThat(counter("system_busy")).isEqualTo(1);
     }
 

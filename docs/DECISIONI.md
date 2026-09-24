@@ -330,6 +330,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
 - 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
 - 2026-09-24 (17) — Giro 3 dello scan, lotto 12: gli sconosciuti contati per rete, e la scheda che perdeva il tredicesimo
+- 2026-09-24 (41) — Un atleta non prende tutti i posti del modello, e una visita non apre una sessione senza limite
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -19282,3 +19283,35 @@ quella della sintesi, il riempimento del telefono, la regola che non riscrive, i
 riletto e la tela della potenza. `HealthSyncIT` sul PostgreSQL del banco: un allenamento mandato senza
 potenza, poi con, poi con una potenza diversa, tiene la prima arrivata; rossa con il codice di prima.
 La pagina guardata a 390 pixel nei due temi, con e senza potenza.
+
+## 2026-09-24 (41) — Un atleta non prende tutti i posti del modello, e una visita non apre una sessione senza limite
+
+Due voci dello scan chiuse dopo il via di Luca del 24/09 (*«ok su tutte le voci del report
+mancanti»*), tutte e due su risorse che un utente solo poteva prendersi per tutti.
+
+**S-216, i posti delle chiamate al modello.** Il processo ha venti posti per le chiamate
+contemporanee, e il posto non sapeva di chi fosse: dieci messaggi in chat mandati insieme, ognuno con
+la lettura della nota che parte accanto, li prendevano tutti, e per qualche decina di secondi il coach
+era «occupato» per ogni altro atleta. Adesso il posto si prende a nome dell'atleta
+(`AiBudgetGuard.tryAcquireCallSlot(userId)`), e un atleta ne tiene al più otto. **Otto e non i tre
+proposti nel registro**: la home apre i suoi cinque riquadri a 1,4 secondi l'uno dall'altro e ogni
+chiamata dura qualche secondo, quindi cinque insieme sono normali, e con la chat e la sua nota si
+arriva a sette; tre avrebbero trasformato una mattina qualunque in due riquadri «occupato». Un posto
+restituito due volte non ne crea uno in più (prima sì), e un atleta esce dalla mappa con il suo ultimo
+posto, quindi la mappa non cresce oltre i posti in volo. Il rifiuto per la sua quota si conta a parte
+(`athlete_busy`), perché dice un'altra cosa del processo pieno.
+
+**S-202, le sessioni delle pagine pubbliche.** Il token CSRF dei moduli di accesso e di registrazione
+vive in sessione, e ci resta (*«lascialo in sessione»*, stessa sera): disegnare il modulo apre una
+sessione, e mille GET a `/login` erano mille sessioni e 2,5 MB per mezz'ora. La correzione proposta
+nel registro era spostare il token in un cookie, cioè il contrario della decisione. Invece: le visite
+**senza sessione** alle due pagine si contano per rete, come ogni limite degli sconosciuti, e oltre
+trenta al minuto la risposta è un 429 scritto dal filtro prima del modulo, quindi senza sessione. Chi
+ha già una sessione ricarica quanto vuole. Resta vero che un attacco da molte reti va fermato prima
+dell'applicazione: questo toglie il caso di una rete sola.
+
+**Provato così.** `OneAthleteCannotTakeEveryCallSlotTest` e `ThePublicFormsDoNotOpenASessionPerVisitTest`,
+rosse togliendo il tetto per atleta e il limite delle visite. `LoginThrottleFilterTest` diceva che
+una GET a `/login` non tocca il limitatore: il suo scopo era che guardare la pagina non è un
+tentativo di accesso, e adesso dice quello (nessun secchio `login:` toccato). Gli undici chiamanti
+passano l'atleta che avevano già in mano; le prove che li simulano sono aggiornate.
