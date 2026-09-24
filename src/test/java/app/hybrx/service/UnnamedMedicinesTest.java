@@ -155,7 +155,14 @@ class UnnamedMedicinesTest {
     @org.junit.jupiter.params.provider.ValueSource(strings = {
             "Prendo la cardioaspirina ogni mattina, posso fare il lungo?",
             "Il medico mi ha dato l'Arcoxia per il tendine.",
-            "Uso il Ventolin prima di correre quando fa freddo."
+            "Uso il Ventolin prima di correre quando fa freddo.",
+            // giro 6 dello scan (24/09)
+            "Tendine: prendo il Ketesse prima dei lunghi",
+            "ginocchio, Spididol 400 al bisogno",
+            "dormo male prima delle gare, prendo lo Xanax la sera",
+            "Momentact dopo il crossfit quando mi fa male la schiena",
+            "Ho preso una Tachipirina 1000 prima della gara",
+            "Brufen600 dopo la gara, il ginocchio era gonfio"
     })
     void theNamesTheListDidNotKnowAreHidden(String athleteWrote) {
         assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).contains("[medicine]");
@@ -170,6 +177,16 @@ class UnnamedMedicinesTest {
             "I take one sachet of electrolytes as needed on long runs"
     })
     void aNutrientIsNotAMedicine(String athleteWrote) {
+        assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).isEqualTo(athleteWrote);
+    }
+
+    /** Un modo di dire non è un farmaco: «Oki doki», il sonnifero naturale della camomilla (giro 6). */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Oki doki, domani lungo con Marco",
+            "Dormo male, il mio sonnifero naturale è la camomilla"
+    })
+    void anIdiomIsNotAMedicine(String athleteWrote) {
         assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).isEqualTo(athleteWrote);
     }
 

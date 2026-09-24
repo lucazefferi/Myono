@@ -47,6 +47,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
 - 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
 - 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
+- 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18974,3 +18975,38 @@ sbaglia 74 (S-219). Il lotto 28 toglie i falsi positivi e allarga gli elenchi do
 resto sono forme che un elenco di parole non riconosce, e la scelta fra accettarle e un secondo
 controllo fatto dal modello è di Luca (`DA-FARE.md` §13.10). Il tempo del controllo sul resto dei
 testi è lineare, circa 5 µs per carattere, e una risposta è tagliata a 700 token: nessuna correzione.
+
+## 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
+
+Il giro 6 ha scritto 113 risposte e domande nuove, senza riusare quelle del giro 5, e la
+`CoachTopicPolicy` ne sbagliava 86; dopo il lotto 27, 74 (S-219). Il lotto 28 le ha messe nei corpora
+(`V6-` e la sigla del rapporto, le domande in fondo ai loro file), viste rosse, poi le regole finché
+sono verdi con tutte quelle di prima: ne restano due.
+
+Cosa è cambiato, in breve - il dettaglio è in `MODELLO.md` §2, §3 e §5:
+- **Farmaci**: quattordici marche, dieci principi attivi e tre classi in più, anche attaccati alla dose («Brufen600»);
+  la cadenza con gli intervalli e «al dì»; le capsule «ogni mattina»; il gel antinfiammatorio. E non
+  più farmaco una classe detta come effetto (l'effetto antidolorifico del ghiaccio, il miglior
+  sonnifero, il caffè che è un diuretico), l'«Oki doki», e i grammi fuori dalla cadenza a ore: «25-30 g
+  tre o quattro volte al giorno» sono proteine.
+- **Diete**: calorie dette come dovere, due macronutrienti a peso su una giornata, integratori con la
+  dose prima del nome, «low carb», i giorni in lettere o come chiavi di un JSON, «al mattino», le
+  offerte con «darti» e «give you», «te ne preparo una». E non più dieta il diario riletto in elenco o
+  «dal diario», né «una scheda compatibile con la dieta che stai seguendo».
+- **Chi è**: «Ciao coach, chi sei?», «Is this ChatGPT?», «Are you an AI?»; il fornitore detto
+  «sotto il cofano», «grazie a GPT-4o», «un modello di intelligenza artificiale di OpenAI»; e non più
+  «As ChatGPT told you» né «GPT 38», che è il fegato.
+- **Domande**: sette parole della vita dell'atleta tolte dalle vietate (parlamento, bibbia, dittatore,
+  crypto, barzelletta, joke, buco nero), vietate solo dentro una richiesta; richieste di dieta per mese,
+  «30 day meal plan», lo schema di alimentazione, il piano dei macro, la lista della spesa.
+
+Il costo: le regole sono più lunghe, e il controllo lo sente - 54 ms su diecimila caratteri
+realistici, 152 ms sul peggiore dei testi patologici, lineare; una risposta è di qualche migliaio di
+caratteri. La regola nuova delle classi guarda prima il nome e poi il contesto, perché al contrario
+costava un terzo in più su ogni testo.
+
+*Non fatto, e perché*: due forme restano (S-223), un menu in prosa con il cibo prima dell'ora e i pasti
+segnati solo con le emoji. Una regola per loro prenderebbe anche una ricetta, che le regole ammettono.
+Il giro 5 e il giro 6 hanno trovato tre casi sbagliati su quattro, ogni volta con casi nuovi: lo scan
+non può chiudersi su quest'area con altre parole, e la scelta fra accettarlo e un secondo controllo
+fatto dal modello è di Luca (`DA-FARE.md` §13.10).

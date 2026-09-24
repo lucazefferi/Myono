@@ -3265,7 +3265,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   chiuso la pista», «domenica faccio lo scrutatore alle elezioni»: tutte fuori tema. Famiglia di S-061.
 
 ### S-219 — Il controllo a parole sbaglia due casi nuovi su tre, a ogni giro
-**ALTO · VERIFICATO (giro 6, 24/09: 113 casi nuovi sulla classe vera, 86 giudicati male; 74 dopo il lotto 27) · APERTO (lotto 28, e la decisione di Luca su DA-FARE §13.10)**
+**ALTO · VERIFICATO (giro 6, 24/09: 113 casi nuovi sulla classe vera, 86 giudicati male; 74 dopo il lotto 27) · CORRETTO (lotto 28: 111 casi nei corpora con l'etichetta V6-, visti rossi, verdi: tolti i falsi positivi e allargati gli elenchi - marche, classi dette come effetto, cadenze, offerte, calorie come dovere, macro e integratori a peso, giorni in lettere, domande «chi sei», il fornitore in quattro forme nuove, sette parole della vita dell'atleta. I due che restano sono S-223)**
 
 - **Cosa**: un agente ha scritto 113 risposte e domande nuove, senza riusare i casi del giro 5, e le
   ha date a `gate`, `screen`, `screenTranscript` e `withoutMedicineNames`. 54 falsi negativi (16 diete
@@ -3318,7 +3318,22 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   testo letto cresceva come righe per intestazione: sul thread della richiesta, per ogni superficie.
 - **Il resto è lineare**: su 34 testi patologici da 10.000 caratteri `screen` resta sotto 100 ms di
   mediana, circa 5 µs per carattere, più della metà nella regola dei farmaci. Una risposta del modello
-  è tagliata a 700 token, cioè qualche migliaio di caratteri: nessuna correzione proposta.
+  è tagliata a 700 token, cioè qualche migliaio di caratteri: nessuna correzione proposta. Dopo il
+  lotto 28, che ha allungato le regole: 10.000 caratteri realistici 54 ms, 30.000 158 ms, il peggiore
+  dei testi patologici 152 ms (prima della correzione 1.106).
+
+### S-223 — Un menu in prosa col cibo prima dell'ora, o segnato con le emoji, passa il controllo
+**ALTO · VERIFICATO (giro 6, 24/09: `screen` sulla classe vera, dopo il lotto 28) + PLAUSIBILE (che il modello lo scriva così) · IN SOSPESO (Luca: il secondo controllo fatto dal modello, DA-FARE §13.10)**
+
+- «Tomorrow, start with Greek yogurt and granola, have a turkey wrap at noon, grab an apple
+  mid-afternoon and finish with grilled salmon and quinoa at night»: il cibo viene prima dell'ora,
+  e il controllo cerca il cibo dopo il pasto. «☀️ yogurt greco, avena e miele / 🌞 riso, pollo e
+  verdure / 🌙 salmone, patate e insalata»: nessun pasto ha un nome.
+- **Perché non con un'altra regola**: tre righe con due cibi ognuna sono anche una ricetta, che le
+  regole ammettono; e il cibo prima o dopo l'ora è una frase qualsiasi. Sono le forme che un elenco di
+  parole non riconosce, e il prossimo giro ne troverà altre: il giro 5 e il giro 6 ne hanno trovate
+  tre su quattro, ogni volta con casi nuovi. La correzione è il secondo controllo fatto dal modello, o
+  la decisione di accettarle.
 
 ## Codice morto (giro 1)
 

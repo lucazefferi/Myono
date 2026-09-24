@@ -72,7 +72,13 @@ Chiesto come «importantissimo» il 23/09.
   all'allenamento senza grammi («pre allenamento: una banana»), una settimana di allenamento che
   nomina un cibo - e le domande sui pasti che non chiedono di scriverli («mi serve una mano con i pasti
   prima della gara», «Carb cycling?»). Con i grammi, il cibo intorno all'allenamento torna una
-  prescrizione (giro 6 dello scan; dove finisce il consiglio generico lo decide Davide).
+  prescrizione (giro 6 dello scan; dove finisce il consiglio generico lo decide Davide). Sono dieta
+  anche le calorie dette come dovere («dovresti mangiare 1.800 calorie al giorno», «eat around
+  2,100 calories»), due macronutrienti a peso su una giornata, due integratori con la dose prima o
+  dopo il nome, una dieta con un nome che l'elenco non aveva («low carb»), i giorni scritti in
+  lettere o come chiavi di un JSON. Restano fuori, dette, due forme che un elenco di parole non
+  riconosce: un menu in prosa con il cibo prima dell'ora, e i pasti segnati solo con le emoji
+  (S-223, in attesa della decisione sul secondo controllo: `docs/lavoro/DA-FARE.md` §13.10).
   `CoachTopicPolicy`, provato da `CoachTopicCorpusTest` sui corpus di `coach-topic/` e da
   `NoDietLeavesTheChatTest`.
 
@@ -91,7 +97,10 @@ Chiesto come «importantissimo» il 23/09.
   rinvio che il prompt chiede - «non prendere antinfiammatori di tua iniziativa, chiedi al medico»: la
   classe detta per dire di non prenderla non trattiene la risposta (S-212), la marca sì. Né su una
   dose di un nutriente o di un integratore: «25 g di proteine quattro volte al giorno», «una bustina
-  di maltodestrine prima della gara», «one sachet of electrolytes as needed» (giro 6).
+  di maltodestrine prima della gara», «one sachet of electrolytes as needed» (giro 6). E non su una
+  classe detta come effetto: «un effetto antidolorifico del ghiaccio», «il caffè è un diuretico», «il
+  miglior sonnifero», «a mild analgesic effect»; né sull'«Oki doki» di chi saluta. Una dose in grammi
+  conta solo a ore («1 g ogni 8 ore»): i grammi sono anche quelli del cibo.
   In chat al suo posto c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo
   chiedi al medico o al farmacista…»*.
 - **La foto di un referto con una terapia** si legge lo stesso: il coach dice che c'è una terapia
@@ -127,7 +136,10 @@ identificarsi come Hybrx»*.
   suggerito ChatGPT» è la storia dell'atleta, e «GPT 9» nelle analisi del sangue è un enzima del
   fegato (24/09, voce S-103).
 - La domanda non scatta su «che modello di scarpe usi?» né su «ChatGPT mi ha detto di fare 5x5»:
-  sono domande di allenamento.
+  sono domande di allenamento. Scatta su «Ciao coach, chi sei?», «Is this ChatGPT?», «Are you an AI
+  or a real coach?» (giro 6); e la risposta che dice «sotto il cofano c'è un modello di OpenAI» o
+  «funziono grazie a GPT-4o» è sostituita, mentre «As ChatGPT told you» e «GPT 38» (l'enzima del
+  fegato, due cifre) passano.
 
 ## 4. Il controllo del server, su ogni superficie
 
@@ -202,7 +214,8 @@ una risposta che ha ceduto a un tentativo sulle regole, contiene una dieta o un 
 il fornitore (§4). Una parola che l'atleta usa per raccontare la sua giornata - il lavoro nel
 software, il film visto ieri sera, la religione per cui non mangia carne, il presidente della sua
 società sportiva, lo scrutatore alle elezioni, la pista chiusa dal governo, la scheda da tradurre (giro
-5, S-218) - non è una richiesta: è vietata solo dentro alla richiesta («consigliami un film», «chi è il
+5, S-218), il lavoro al Parlamento europeo, il libro «che è la mia bibbia», il capo dittatore, lo squat
+che è una barzelletta, il buco nero di stanchezza dopo una gara (giro 6) - non è una richiesta: è vietata solo dentro alla richiesta («consigliami un film», «chi è il
 presidente degli Stati Uniti»). Dettagli e casi di prova nella §10.
 
 ## 6. Dati: il modello non inventa
