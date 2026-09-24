@@ -143,17 +143,9 @@ public class GymPlanWriter {
      *     replacement - so a caller handing over a schedule that is not empty must have asked the
      *     athlete first. This is what lets the button sit on a schedule they have already named.
      * @param days     how many training days, clamped to 1..{@link #MOST_DAYS}
+     * @param split    la divisione che l'atleta ha scelto, o {@link GymSplit#COACH_DECIDES}
+     * @param focus    il tipo di scheda che vuole ottenere, o {@link GymFocus#COACH_DECIDES}
      */
-    public Written write(UUID userId, UUID intoPlan, int days) {
-        return write(userId, intoPlan, days, GymSplit.COACH_DECIDES);
-    }
-
-    /** La stessa, con la divisione che l'atleta ha scelto. */
-    public Written write(UUID userId, UUID intoPlan, int days, GymSplit split) {
-        return write(userId, intoPlan, days, split, GymFocus.COACH_DECIDES);
-    }
-
-    /** La stessa, con anche il tipo di scheda che vuole ottenere. */
     public Written write(UUID userId, UUID intoPlan, int days, GymSplit split, GymFocus focus) {
         Draft draft = draft(userId, days, split, focus);
         return draft.failed() ? Written.problem(draft.errorKey())

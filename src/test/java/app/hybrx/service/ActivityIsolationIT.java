@@ -25,6 +25,7 @@ import app.hybrx.model.Accent;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
 import app.hybrx.dto.ActivityFilter;
+import app.hybrx.dto.ImportJobView;
 import app.hybrx.dto.UploadedFile;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.model.TelemetryMetric;
@@ -200,7 +201,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 .pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
                     poller.pollQueue();
-                    assertThat(importJobs.hasActiveJobs(userId)).isFalse();
+                    assertThat(importJobs.recentFor(userId)).noneMatch(ImportJobView::active);
                 });
     }
 }

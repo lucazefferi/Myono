@@ -2321,7 +2321,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-139 — La potatura del codice morto dei giri 1 e 2
-**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; l'analisi sul bytecode rifatta sul codice di oggi, ogni nome guardato nei template, nel JS e nello SpEL, nessuno serializzato da Jackson, suite intera verde da pulito. Tenuti i cinque getter dei moduli: il binding di Spring li legge per riflessione quando rifiuta un campo. Restano: i metodi tenuti in vita dalle prove, i componenti di record, gli endpoint, le chiavi, il CSS, il JS, le icone, i file e le decisioni)**
+**Voce di lavoro, non un difetto · VERIFICATO (giro 2: sottrazione con la suite intera verde, subagente; a campione da me) · APERTO (lotto 7a, 24/09: tolti 99 metodi senza chiamanti né prove - getter di entità, finder, overload, metodi di DTO ed enum - le sei costanti rimaste senza lettori, il nome mai letto di RenderTrace e 17 import; tenuti i getter dei moduli, che il binding di Spring legge per riflessione. Lotto 7b, 24/09: tolti i due endpoint che nessuna pagina chiamava (le foto aggiunte a una scheda esistente, lo spostamento su e giù di un esercizio) con la loro catena; la chiusura e la modifica delle note dal coach, mai esposte al modello (se la chat debba chiudere una nota resta la decisione di S-100: il codice è al commit 43e2062); nove overload fusi nel metodo vivo con i javadoc uniti; dieci metodi che chiamavano solo le prove, con le prove spostate sul codice vivo - il taglio della settimana del programma stava nel controller senza prova, ora provato (AWeekTooFarGivesTheFirstOrTheLastTest, vista fallire); corretti i javadoc che promettevano un lettore o un comportamento che non c'era (la pagina che smette di interrogare, le metriche, il coach che chiude le note, PhotoIntake fuori dal package controller); un {@link} a un metodo tolto ora ferma la build (-Xdoclint:reference/private, visto fallire). Suite intera verde da pulito. Restano: i componenti di record, le chiavi, il CSS, il JS, le icone, i file e le decisioni)**
 
 - **Cosa**: le due sezioni «Codice morto» qui sotto, in un lotto suo, separato dalle correzioni di
   sicurezza: prima si spostano le prove che tengono in vita il codice morto (e le garanzie vere
@@ -2353,6 +2353,30 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: `Math.ceilDiv` nel passo: la foto letta resta fra il lato voluto e il suo
   doppio, quindi niente qualità persa.
 - **Sforzo**: una riga, e la prova dell'aritmetica su ogni lato fino al tetto dei 50 MP.
+
+### S-141 — La regola «note in sola lettura» del prompt di sicurezza non arrivava al modello
+**BASSO · VERIFICATO (lotto 7b del giro 2, 24/09: il prompt vero costruito ed eseguito, la regola non c'è) · CORRETTO (tolta la sostituzione che non trovava niente; il javadoc di SecureCoachPrompt dice cosa fa, e le due frasi di DECISIONI e CHECK-UP che la davano per ricevuta sono corrette)**
+
+- **Dove**: `SecureCoachPrompt.java`: `MUTATING_NOTE_RULE` cercava «2b. AND KEEP THOSE NOTES HONEST
+  OVER TIME.» fino a «2c. AND ASK, when the time says to.», e il prompt di base dice «2b. KEEP
+  PERMANENT NOTES HONEST OVER TIME.» e «2c. AGE TRIGGERS A QUESTION». Un `replaceFirst` senza
+  bersaglio non dà errore: `READ_ONLY_NOTE_RULE` non è entrata nel prompt, almeno da `4303b23`. Il
+  javadoc della classe diceva che la classe toglie dal prompt un'istruzione vecchia «finché il prompt
+  di base non viene semplificato»: era già semplificato.
+- **Scenario**: nessun danno sul comportamento - la 2b e la 14 di base dicono già che le note
+  esistenti il coach non le cambia, e il catalogo non ha strumenti per farlo
+  (`AiCoachToolCatalogBoundaryTest`). Il danno è di chi legge: il perimetro sembrava riscrivere una
+  regola che non riscriveva, e S-100, `DECISIONI.md` e `CHECK-UP.md` la davano per ricevuta («il
+  prompt finale diceva le due cose insieme»).
+- **Verifica**: VERIFICATO eseguendo: `new SecureCoachPrompt().systemPrompt(...)` non contiene «EXISTING
+  NOTES ARE READ-ONLY TO YOU»; contiene la 2b di base e la frase della regola 14.
+- **Impatto**: zero euro. Codice morto nel perimetro di sicurezza, con un javadoc che descriveva una
+  protezione che non c'era.
+- **Correzione**: tolta la sostituzione, non la guardia che rifiuta un prompt che nomina uno strumento
+  di modifica delle note. Nessuna prova nuova: la garanzia vera - il prompt che arriva al modello dice
+  che le note esistenti non si cambiano - la tiene già `SecureCoachPromptTest`, sul prompt eseguito.
+  Cercate altre riscritture di prompt con `replace`: non ce ne sono.
+- **Sforzo**: mezz'ora.
 
 ## Codice morto (giro 1)
 

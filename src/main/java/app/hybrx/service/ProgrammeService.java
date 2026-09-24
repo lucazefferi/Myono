@@ -336,23 +336,6 @@ public class ProgrammeService {
                 .orElse(List.of());
     }
 
-    /**
-     * Una settimana sola, per numero.
-     *
-     * <p><i>"Visionabili una ad una."</i> Il numero arriva da un parametro della pagina, quindi
-     * fuori intervallo non è un errore da segnalare: è una freccia premuta una volta di troppo, e la
-     * risposta giusta è la prima o l'ultima.
-     */
-    @Transactional(readOnly = true)
-    public Optional<WeekProgramme> week(UUID userId, int number) {
-        List<WeekProgramme> all = programme(userId);
-        if (all.isEmpty()) {
-            return Optional.empty();
-        }
-        int clamped = Math.max(1, Math.min(all.size(), number));
-        return Optional.of(all.get(clamped - 1));
-    }
-
     /** La settimana in cui si è oggi, che è quella su cui la pagina si apre. */
     @Transactional(readOnly = true)
     public int weekNumberOn(UUID userId, LocalDate day) {

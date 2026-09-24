@@ -36,18 +36,19 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("no weight means no targets, rather than four numbers invented from nothing")
     void refusesToGuessWithoutWeight() {
-        assertThat(targets.forProfile(profile(null, "178", LocalDate.of(1990, 1, 1))).exist()).isFalse();
-        assertThat(targets.forProfile(profile("0", "178", null)).exist()).isFalse();
-        assertThat(targets.forProfile(null).exist()).isFalse();
+        assertThat(targets.forProfile(profile(null, "178", LocalDate.of(1990, 1, 1)), List.of()))
+                .isEqualTo(NutritionTargets.Targets.none());
+        assertThat(targets.forProfile(profile("0", "178", null), List.of()))
+                .isEqualTo(NutritionTargets.Targets.none());
+        assertThat(targets.forProfile(null, List.of())).isEqualTo(NutritionTargets.Targets.none());
     }
 
     /** Height and age only refine the energy figure, so a missing one falls back rather than voids. */
     @Test
     @DisplayName("weight alone is enough")
     void weightAloneIsEnough() {
-        var only = targets.forProfile(profile("78", null, null));
+        var only = targets.forProfile(profile("78", null, null), List.of());
 
-        assertThat(only.exist()).isTrue();
         assertThat(only.kcal()).isPositive();
         assertThat(only.proteinG()).isEqualTo(140);   // 78 kg at 1.8 g/kg
     }
@@ -59,7 +60,7 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("protein, fat and carbohydrate add up to the energy target")
     void macrosAccountForTheEnergyTarget() {
-        var full = targets.forProfile(profile("78", "178", LocalDate.of(1990, 1, 1)));
+        var full = targets.forProfile(profile("78", "178", LocalDate.of(1990, 1, 1)), List.of());
 
         int fromMacros = full.proteinG() * 4 + full.fatG() * 9 + full.carbsG() * 4;
         // Within a few kcal: carbohydrate takes what is left after integer division.
@@ -69,7 +70,7 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("the figures land in a range a person could actually eat")
     void staysInAPlausibleRange() {
-        var full = targets.forProfile(profile("78", "178", LocalDate.of(1990, 1, 1)));
+        var full = targets.forProfile(profile("78", "178", LocalDate.of(1990, 1, 1)), List.of());
 
         assertThat(full.kcal()).isBetween(2000, 3200);
         assertThat(full.proteinG()).isBetween(100, 200);
@@ -84,8 +85,9 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("carbohydrate never goes negative, however the numbers fall")
     void carbohydrateNeverGoesNegative() {
-        assertThat(targets.forProfile(profile("35", "140", LocalDate.of(2010, 1, 1))).carbsG())
-                .isNotNegative();
+        var light = targets.forProfile(profile("35", "140", LocalDate.of(2010, 1, 1)), List.of());
+
+        assertThat(light.carbsG()).isNotNegative();
     }
 
     // ---------- the athlete's own ceilings ----------
@@ -97,7 +99,7 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("one overridden field replaces only itself")
     void overrideReplacesOneFieldAtATime() {
-        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)));
+        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)), List.of());
 
         var own = new MacroTargetForm(null, 200, null, null);
         var result = derived.overriddenBy(own);
@@ -115,7 +117,7 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("an empty override changes nothing")
     void emptyOverrideKeepsEveryDerivedFigure() {
-        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)));
+        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)), List.of());
 
         assertThat(derived.overriddenBy(new MacroTargetForm())).isEqualTo(derived);
         assertThat(derived.overriddenBy(null)).isEqualTo(derived);
@@ -129,12 +131,11 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("an override stands on its own when there is no estimate to override")
     void overrideWorksWithoutAProfile() {
-        var none = targets.forProfile(profile(null, "180", LocalDate.of(1990, 5, 1)));
-        assertThat(none.exist()).isFalse();
+        var none = targets.forProfile(profile(null, "180", LocalDate.of(1990, 5, 1)), List.of());
+        assertThat(none).isEqualTo(NutritionTargets.Targets.none());
 
         var result = none.overriddenBy(new MacroTargetForm(2500, null, null, null));
 
-        assertThat(result.exist()).isTrue();
         assertThat(result.kcal()).isEqualTo(2500);
         assertThat(result.proteinG()).isNull();
     }
@@ -171,7 +172,7 @@ class NutritionTargetsTest {
     void aCutIsACut() {
         AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
 
-        var maintenance = targets.forProfile(athlete);
+        var maintenance = targets.forProfile(athlete, List.of());
         var cutting = targets.forProfile(athlete, List.of(AthleteGoal.WEIGHT_LOSS));
 
         assertThat(cutting.kcal()).isLessThan(maintenance.kcal());
@@ -188,7 +189,7 @@ class NutritionTargetsTest {
     void aSurplusIsSmaller() {
         AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
 
-        var maintenance = targets.forProfile(athlete);
+        var maintenance = targets.forProfile(athlete, List.of());
         var building = targets.forProfile(athlete, List.of(AthleteGoal.WEIGHT_GAIN));
 
         assertThat(building.kcal()).isGreaterThan(maintenance.kcal());
@@ -207,7 +208,7 @@ class NutritionTargetsTest {
 
         assertThat(targets.forProfile(athlete,
                         List.of(AthleteGoal.WEIGHT_LOSS, AthleteGoal.WEIGHT_GAIN)).kcal())
-                .isEqualTo(targets.forProfile(athlete).kcal());
+                .isEqualTo(targets.forProfile(athlete, List.of()).kcal());
     }
 
     /**
@@ -225,15 +226,5 @@ class NutritionTargetsTest {
         // Rounded the same way forProfile rounds its own total, so the two figures are comparable.
         assertThat(cutting.kcal())
                 .isGreaterThanOrEqualTo((int) Math.round(targets.restingKcal(athlete)));
-    }
-
-    /** No goals at all is the behaviour every existing caller had, and it must not have moved. */
-    @Test
-    @DisplayName("without goals the estimate is exactly what it always was")
-    void noGoalsChangesNothing() {
-        AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
-
-        assertThat(targets.forProfile(athlete, List.of()).kcal())
-                .isEqualTo(targets.forProfile(athlete).kcal());
     }
 }

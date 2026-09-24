@@ -409,20 +409,8 @@ public class WorkoutEnergyEstimate {
     }
 
     /**
-     * The same estimate, for an activity named in free text rather than picked from the list.
+     * The MET equation itself.
      *
-     * <p>Falls back to {@link SportType#OTHER}'s generic value when the words match nothing known,
-     * so the caller always gets an answer or a null for the same reasons as everywhere else here.
-     */
-    public Integer estimateKcalFor(String description, Integer durationSeconds,
-            BigDecimal bodyMassKg) {
-        BigDecimal met = metForDescription(description);
-        return met == null
-                ? estimateKcal(SportType.OTHER, durationSeconds, bodyMassKg)
-                : estimateWithMet(met, durationSeconds, bodyMassKg);
-    }
-
-    /**
      * @param sport           what was done, which decides the MET; unrecognised is priced as
      *                        general conditioning
      * @param durationSeconds wall-clock length of the session
@@ -430,11 +418,6 @@ public class WorkoutEnergyEstimate {
      * @return the estimate in kilocalories, or null when it cannot honestly be made
      */
     public Integer estimateKcal(SportType sport, Integer durationSeconds, BigDecimal bodyMassKg) {
-        return estimateWithMet(metFor(sport), durationSeconds, bodyMassKg);
-    }
-
-    /** The MET equation itself, once, whichever way the MET value was arrived at. */
-    private Integer estimateWithMet(BigDecimal met, Integer durationSeconds, BigDecimal bodyMassKg) {
         if (durationSeconds == null || durationSeconds <= 0
                 || bodyMassKg == null || bodyMassKg.signum() <= 0) {
             return null;
@@ -444,7 +427,7 @@ public class WorkoutEnergyEstimate {
                 .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP)
                 .min(BigDecimal.valueOf(MAX_CREDITED_MINUTES));
 
-        BigDecimal kcal = met
+        BigDecimal kcal = metFor(sport)
                 .multiply(ML_OXYGEN_PER_KG_MINUTE)
                 .multiply(bodyMassKg)
                 .divide(KCAL_DIVISOR, 6, RoundingMode.HALF_UP)

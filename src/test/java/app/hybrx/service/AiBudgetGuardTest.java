@@ -48,7 +48,6 @@ class AiBudgetGuardTest {
     @BeforeEach
     void setUp() {
         calls = Mockito.mock(AiCallRepository.class);
-        when(calls.countByUserIdAndCreatedAtAfter(any(), any(Instant.class))).thenReturn(0L);
         registry = new SimpleMeterRegistry();
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(

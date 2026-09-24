@@ -45,10 +45,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     void theChatCarriesIt() {
         SecureCoachPrompt prompt = new SecureCoachPrompt();
 
-        assertThat(prompt.systemPrompt()).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         assertThat(prompt.systemPrompt(null)).endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         // «Il modello deve identificarsi come Hybrx»: il nome, nello stesso prompt.
-        assertThat(prompt.systemPrompt()).contains(SecureCoachPrompt.IDENTITY)
+        assertThat(prompt.systemPrompt(null)).contains(SecureCoachPrompt.IDENTITY)
                 .contains("You are Hybrx").doesNotContain("You are \"Coach\"");
     }
 

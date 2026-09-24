@@ -41,7 +41,6 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
 import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSubscription;
 
 /**
  * The first screen after sign-in (RF-09).
@@ -80,7 +79,6 @@ public class DashboardController {
     private final WorkoutSessionService workouts;
 
     private final StravaProperties stravaProperties;
-    private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
     private final app.hybrx.service.RacesWaitingForAResult racesWaiting;
@@ -115,7 +113,6 @@ public class DashboardController {
             TrainingPlanService plans,
             WorkoutSessionService workouts,
             StravaProperties stravaProperties,
-            StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete,
             app.hybrx.service.RacesWaitingForAResult racesWaiting,
@@ -139,7 +136,6 @@ public class DashboardController {
         this.plans = plans;
         this.workouts = workouts;
         this.stravaProperties = stravaProperties;
-        this.stravaSubscription = stravaSubscription;
         this.cycles = cycles;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
@@ -490,15 +486,6 @@ public class DashboardController {
         cardModel.putOn(model, user.id(), null);
         trace.mark("nutrition");
 
-        // Strava card. It was reachable only from /import, and nothing in the interface
-        // links to /import - the hamburger points at /dashboard#import - so the only way to
-        // find the one button that connects an account was to type the URL by hand.
-        model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", athlete.stravaConnection());
-        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
-        // workouts were only arriving when they pressed a button had no way to tell that from a
-        // quiet week, and the setting that turns it on is the operator's, not theirs.
-        model.addAttribute("stravaPushActive", stravaSubscription.registered());
         // Whether the dot at the foot of the page is lit. The card that used to live there - last
         // sync, sync now, disconnect, configure - has moved to /connections: connecting an account
         // is a setup task done once, and it was taking a screen of the page an athlete opens to find

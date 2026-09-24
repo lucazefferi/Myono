@@ -205,8 +205,9 @@ proposta, perché uno strumento così poteva riuscire solo nel caso sbagliato - 
 nello stesso turno, un «sì» a una domanda fatta a parole (scan S-099). Il modello non può dire che
 una cosa è salvata quando non lo è, e non può cambiare, chiudere o cancellare una nota esistente: può
 solo aggiungerne una da parole che l'atleta ha appena scritto. Quando l'atleta dice che un problema è
-risolto, il coach apre la pagina delle note, e la nota la chiude l'atleta (scan S-100: lo strumento
-che le cancellava ne cancellava tre per una).
+risolto, il coach apre la pagina delle note, dove l'atleta la modifica o la cancella (scan S-100: lo
+strumento che le cancellava ne cancellava tre per una; e «chiudere» una nota, oggi, dalla pagina non
+si può: si riapre soltanto una nota chiusa prima).
 
 ## 8. Quanto costa, e chi lo ferma
 

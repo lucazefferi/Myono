@@ -8,6 +8,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymSplit;
 import app.hybrx.model.SportType;
 
 import java.math.BigDecimal;
@@ -217,7 +219,8 @@ class GymPlanWriterTest {
 
         assertThat(offline.isAvailable()).isFalse();
 
-        GymPlanWriter.Written written = offline.write(ATHLETE, null, 3);
+        GymPlanWriter.Written written = offline.write(ATHLETE, null, 3, GymSplit.COACH_DECIDES,
+                GymFocus.COACH_DECIDES);
         assertThat(written.failed()).isTrue();
         assertThat(written.errorKey()).isEqualTo("plan.write.error.unavailable");
         verify(budget, never()).recordCall(any(), any());

@@ -33,6 +33,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 — L'architettura dei documenti
 - 2026-09-24 (2) — Lo scan, giro 2: la CI senza minuti, il tetto di spesa, e le correzioni su un ramo
 - 2026-09-24 (12) — Giro 2 dello scan, lotto 6b: le prove che non vedevano sparire la loro correzione
+- 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
 
 ### Il coach e il modello
 
@@ -2492,6 +2493,13 @@ datata, ma non è esposto al modello: `SecureCoachPrompt` vieta gli strumenti ch
 esistenti, e in chat resta solo `delete_user_note`, che cancella. Quindi una spalla guarita sparisce
 invece di comparire come «risolta il 02/09». È una scelta di sicurezza deliberata e va cambiata di
 proposito, non per comodità.
+
+> **[24/09]** Anche `delete_user_note` non c'è più (S-100): per il modello le note esistenti sono in
+> sola lettura, e chi vuole cambiarne una la corregge o la cancella dalla pagina delle note.
+> `closeAthleteNote` e `updateAthleteNote`, mai esposti e mai chiamati, sono stati tolti con la
+> potatura (S-139). Se si decide che la chat debba poter chiudere una nota tenendola nello
+> storico, il codice è nella storia, al commit `43e2062`: è una decisione da prendere, non un
+> metodo da riaccendere.
 
 ## 2026-09-02 (2) — Le note scritte sugli esercizi arrivano al coach
 
@@ -17938,6 +17946,11 @@ L'ultima parte del lotto sul modello: tre strumenti in meno nel catalogo, e un t
   cercati nel turno, i due controlli sulle parole di guarigione); le prove che lo tenevano in vita
   sono cancellate con lui, e la garanzia che resta - nessuna nota cambiata o cancellata dal modello -
   sta nella lista esplicita del catalogo.
+
+  > **[24/09, lotto 7b]** «La regola 2b del prompt di sicurezza» non arrivava al modello: la
+  > sostituzione che la inseriva cercava una 2b riscritta da tempo, e non trovava niente (S-141). Il
+  > prompt finale diceva quindi una cosa sola, la cancellazione; la correzione resta giusta, perché
+  > lo strumento non c'è più e la regola 14 dice ora che le note il coach non le cambia.
 - **Un giro di strumenti ne esegue al più sei** (S-006, lato codice): un giro poteva chiederne
   quanti voleva, e ogni risultato entra nella richiesta dopo - quaranta in un giro sul banco. Oltre
   sei non ne parte nessuno, ognuno riceve il perché, e il giro conta.
@@ -18207,3 +18220,52 @@ rossa (diciassette mutazioni, tutte rosse).
 che sanifica prima di scrivere, la proprietà che lascia i filtri alla configurazione - e da
 nessun'altra parte. La regola nuova, per chi scrive una guardia fatta di un pattern, è in
 `src/test/CLAUDE.md`.
+
+## 2026-09-24 (13) — Giro 2 dello scan, lotto 7: la potatura (S-139)
+
+Il codice morto di due giri, tolto in lotti suoi e separati dalle correzioni: il 7a i metodi senza
+chiamanti né prove (99, più sei costanti e diciassette import), il 7b gli endpoint che nessuna
+pagina chiamava e i metodi che chiamavano solo le prove. Ogni nome è stato cercato nel bytecode, nei
+template, nel JavaScript, nello SpEL e nei payload Jackson; la suite intera è verde da pulito dopo
+ogni passo.
+
+- **Una prova che tiene in vita un metodo morto si sposta sul codice vivo.** Il caso che lo
+  giustifica: `ProgrammeService.week(n)` riportava nell'intervallo un numero di settimana fuori
+  scala, ed era provato; la pagina non lo chiamava e faceva lo stesso taglio per conto suo, nel
+  controller, senza nessuna prova. Ora la prova sta lì (`AWeekTooFarGivesTheFirstOrTheLastTest`,
+  vista fallire). Allo stesso modo le calorie di un'attività «altro» scritta a parole si provano
+  passando dal modulo, non da un metodo che il modulo non usava.
+- **Un javadoc che promette un lettore che non c'è si corregge con il metodo.** `hasActiveJobs`
+  diceva che la pagina lo usa per smettere di interrogare il server (lo decide il template, dalle
+  righe che ha già); `availableCallSlots` diceva «per le metriche», e nessuna metrica lo legge -
+  resta, package-private, perché è così che le prove vedono un posto mai restituito, e ora lo dice;
+  il conteggio totale del registro AI prometteva le metriche anche lui, e non lo chiamava nessuno.
+  `PhotoIntake` diceva di stare fuori dal package controller, dentro al quale sta.
+- **Un `{@link}` a un metodo tolto ferma la build.** Il 7b aveva lasciato «Only
+  `TrainingPlan#moveExercise` writes it» sopra un metodo che scrive soltanto `reorderExercises`, e
+  niente era diventato rosso: un link rotto non rompe la compilazione. Adesso sì, con
+  `-Xdoclint:reference/private` nel `pom.xml` - solo i riferimenti, perché gli altri gruppi di
+  doclint sono stile, e una regola di stile che ferma la build è una regola che qualcuno spegne. Al
+  primo giro ha trovato tre link a classi che il file non importava.
+- **Una prova può prendere un metodo per nome, e il compilatore non la vede.**
+  `ExternalAiTransactionBoundaryTest` cercava `ChatService.ask` a tre argomenti con `getMethod`: la
+  compilazione pulita era verde, la suite no. È la quarta strada della regola delle tre ricerche,
+  ed è il motivo per cui dopo una potatura si esegue tutto.
+- **Le note**: `CoachTools.closeAthleteNote` e `updateAthleteNote` non erano mai stati esposti al
+  modello, e sono stati tolti con `MemoryService.resolve`. Se la chat debba poter chiudere una nota
+  tenendola nello storico - era la richiesta di V52, «dovrebbe chiedermi come va il dolore e in base
+  alla risposta eliminare la nota» - è la decisione ancora aperta di S-100, e il codice è al commit
+  `43e2062`. La riapertura dalla pagina resta, per le note chiuse prima.
+- **Una regola del perimetro che non arrivava** (S-141). `SecureCoachPrompt` sostituiva la regola
+  2b del prompt con una versione «note in sola lettura», cercandola con una regex scritta per un
+  testo che non c'è più: la sostituzione non trovava niente, e un `replaceFirst` senza bersaglio non
+  dà errore. Trovato rileggendo la potatura, e verificato eseguendo il prompt: la regola non c'era.
+  Nessun danno sul comportamento, perché la 2b e la 14 di base dicono la stessa cosa e il catalogo
+  non ha strumenti per cambiare una nota; ma il perimetro sembrava fare una cosa che non faceva, e
+  due documenti la davano per ricevuta. Tolta, e corretti i documenti.
+
+*Non fatto, di proposito*: i getter e i setter dei moduli, che il binding di Spring legge per
+riflessione quando rifiuta un campo; gli agganci delle prove che dicono di esserlo
+(`RateLimiter.reset`, `AccountResetRepository.clearedTables`, `availableCallSlots`), perché una
+prova che guarda un invariante vero ha diritto a un metodo che glielo mostri, purché lo dichiari. I
+componenti dei record, le chiavi dei messaggi, il CSS, il JavaScript e le icone sono il lotto 7c.

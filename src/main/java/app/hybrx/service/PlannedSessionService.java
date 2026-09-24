@@ -114,7 +114,8 @@ public class PlannedSessionService {
     // ---------- reading ----------
 
     /**
-     * La settimana come sette colonne, dal lunedi' alla domenica.
+     * La settimana come sette colonne, dal lunedi' alla domenica: quella di oggi, o un'altra
+     * sfogliando.
      *
      * <p>L'agenda e' sempre stata una lista, che risponde a "cosa ho in programma" e non alla domanda
      * che un atleta le fa davvero — "quale giorno e' libero". Una lista di quattro sedute non dice
@@ -143,66 +144,6 @@ public class PlannedSessionService {
      * <p>Ne viene anche l'altra meta' della richiesta, gratis: gli allenamenti <b>non programmati</b>
      * compaiono, perche' {@code oneWeek} li conta. Era gia' stato riportato altrove con le stesse
      * parole — <i>"a calendario non risulta l'allenamento non programmato che ho fatto ieri"</i>.
-     */
-    @Transactional(readOnly = true)
-    public List<AgendaDay> week(UUID userId) {
-        return week(userId, 0);
-    }
-
-    /**
-     * Fin dove ha senso sfogliare in avanti: l'ultima settimana su cui c'è scritto qualcosa.
-     *
-     * <p><i>«Se sono 12 settimane devo poter scorrere di dodici settimane.»</i> Il limite lo dicono
-     * le sedute e non il blocco di preparazione, perché l'agenda mostra anche quello che il blocco
-     * non ha scritto, e perché un blocco può anche non esserci.
-     *
-     * <p><b>Almeno una, sempre.</b> Chi non ha ancora programmato niente deve comunque poter
-     * guardare la settimana prossima: è la settimana in cui programmerà. E un tetto sopra, perché
-     * una pagina che si sfoglia all'infinito è una pagina in cui ci si perde — la stessa ragione
-     * per cui il calendario del mese si ferma a un anno per parte.
-     */
-    @Transactional(readOnly = true)
-    public int weeksAhead(UUID userId) {
-        LocalDate today = clock.today(userId);
-        long weeks = sessions.furthestPlanned(userId)
-                .map(last -> java.time.temporal.ChronoUnit.WEEKS.between(
-                        TrainingWeek.containing(today).monday(),
-                        TrainingWeek.containing(last).monday()))
-                .orElse(0L);
-        return (int) Math.max(1, Math.min(FURTHEST_WEEK, weeks));
-    }
-
-    /** Un anno di settimane in avanti, e non di piu': vedi {@link #weeksAhead}. */
-    private static final int FURTHEST_WEEK = 52;
-
-    /**
-     * Su quale settimana cade una seduta, contata da quella di adesso.
-     *
-     * <p><b>Perché serve.</b> Dalla home, «modifica, elimina o sposta attività» porta qui con l'id
-     * della seduta — <i>«deve aprirmi la tua settimana con l'attività di corsa giovedì aperta e
-     * modificabile»</i>. Da quando questa pagina si sfoglia, aprirla sulla settimana di oggi non
-     * basta: la seduta può essere fra tre settimane, e il pannello che la contiene non sarebbe
-     * nemmeno in pagina. Il collegamento porta l'id, l'id dice il giorno, il giorno dice la
-     * settimana.
-     *
-     * <p>Vuoto per una seduta che non c'è o che non è sua: l'ownership sta dentro alla query, come
-     * ovunque qui, e la pagina si apre semplicemente sulla settimana di oggi.
-     */
-    @Transactional(readOnly = true)
-    public java.util.Optional<Integer> weekOffsetOf(UUID userId, UUID sessionId) {
-        if (sessionId == null) {
-            return java.util.Optional.empty();
-        }
-        LocalDate today = clock.today(userId);
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .map(PlannedSession::getPlannedOn)
-                .map(on -> (int) java.time.temporal.ChronoUnit.WEEKS.between(
-                        TrainingWeek.containing(today).monday(),
-                        TrainingWeek.containing(on).monday()));
-    }
-
-    /**
-     * La stessa settimana, ma non per forza quella di adesso.
      *
      * <p><b>Perché l'agenda si sfoglia.</b> Era inchiodata al lunedì di oggi: dodici settimane di
      * piano esistevano nel database, comparivano nel calendario del mese e nella striscia della
@@ -260,6 +201,58 @@ public class PlannedSessionService {
                             .toList()));
         }
         return days;
+    }
+
+    /**
+     * Fin dove ha senso sfogliare in avanti: l'ultima settimana su cui c'è scritto qualcosa.
+     *
+     * <p><i>«Se sono 12 settimane devo poter scorrere di dodici settimane.»</i> Il limite lo dicono
+     * le sedute e non il blocco di preparazione, perché l'agenda mostra anche quello che il blocco
+     * non ha scritto, e perché un blocco può anche non esserci.
+     *
+     * <p><b>Almeno una, sempre.</b> Chi non ha ancora programmato niente deve comunque poter
+     * guardare la settimana prossima: è la settimana in cui programmerà. E un tetto sopra, perché
+     * una pagina che si sfoglia all'infinito è una pagina in cui ci si perde — la stessa ragione
+     * per cui il calendario del mese si ferma a un anno per parte.
+     */
+    @Transactional(readOnly = true)
+    public int weeksAhead(UUID userId) {
+        LocalDate today = clock.today(userId);
+        long weeks = sessions.furthestPlanned(userId)
+                .map(last -> java.time.temporal.ChronoUnit.WEEKS.between(
+                        TrainingWeek.containing(today).monday(),
+                        TrainingWeek.containing(last).monday()))
+                .orElse(0L);
+        return (int) Math.max(1, Math.min(FURTHEST_WEEK, weeks));
+    }
+
+    /** Un anno di settimane in avanti, e non di piu': vedi {@link #weeksAhead}. */
+    private static final int FURTHEST_WEEK = 52;
+
+    /**
+     * Su quale settimana cade una seduta, contata da quella di adesso.
+     *
+     * <p><b>Perché serve.</b> Dalla home, «modifica, elimina o sposta attività» porta qui con l'id
+     * della seduta — <i>«deve aprirmi la tua settimana con l'attività di corsa giovedì aperta e
+     * modificabile»</i>. Da quando questa pagina si sfoglia, aprirla sulla settimana di oggi non
+     * basta: la seduta può essere fra tre settimane, e il pannello che la contiene non sarebbe
+     * nemmeno in pagina. Il collegamento porta l'id, l'id dice il giorno, il giorno dice la
+     * settimana.
+     *
+     * <p>Vuoto per una seduta che non c'è o che non è sua: l'ownership sta dentro alla query, come
+     * ovunque qui, e la pagina si apre semplicemente sulla settimana di oggi.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Integer> weekOffsetOf(UUID userId, UUID sessionId) {
+        if (sessionId == null) {
+            return java.util.Optional.empty();
+        }
+        LocalDate today = clock.today(userId);
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .map(PlannedSession::getPlannedOn)
+                .map(on -> (int) java.time.temporal.ChronoUnit.WEEKS.between(
+                        TrainingWeek.containing(today).monday(),
+                        TrainingWeek.containing(on).monday()));
     }
 
 
@@ -1119,17 +1112,6 @@ public class PlannedSessionService {
         /** Se su questa colonna c'e' una data segnata. */
         public boolean hasEvent() {
             return !events.isEmpty();
-        }
-
-        /**
-         * I titoli delle date di questa colonna, uniti, per l'etichetta letta ad alta voce.
-         *
-         * <p>La colonna mostra un puntino e una sagoma: da soli non direbbero niente a chi non vede
-         * il colore, e "20" letto senza "10k Manesseno" e' il numero di un giorno qualunque.
-         */
-        public String eventTitles() {
-            return events.stream().map(app.hybrx.dto.AthleteEventView::title)
-                    .collect(java.util.stream.Collectors.joining(", "));
         }
 
         /**

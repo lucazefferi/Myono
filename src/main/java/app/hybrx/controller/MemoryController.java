@@ -201,10 +201,12 @@ public class MemoryController {
     /**
      * Puts a closed note back among the live ones.
      *
-     * <p>The other half of letting the coach close a note. It closes one when the athlete says a
-     * complaint has passed, which is right nearly always and wrong sometimes - it misheard, or the
+     * <p>The other half of letting the coach close a note (V52): it closed one when the athlete said
+     * a complaint had passed, which is right nearly always and wrong sometimes - it misheard, or the
      * calves came back a fortnight later. Without this, the only way out of a wrong close is to
-     * delete the note and write it again, which loses the date it started.
+     * delete the note and write it again, which loses the date it started. Since S-100 the coach
+     * changes no existing note, so what this reopens are the notes closed before then; whether the
+     * chat should close notes again is a decision still open, not a feature half gone.
      *
      * <p>Same two answers as deleting, for the same reason: the list alone for HTMX, a redirect for
      * a plain form post.

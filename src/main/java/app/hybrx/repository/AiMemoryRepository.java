@@ -104,23 +104,6 @@ public class AiMemoryRepository {
                 AiMemoryRepository::mapEntry, userId, limit);
     }
 
-    /**
-     * Marks one note as no longer true.
-     *
-     * <p>Scoped by user id as well as by note id, like every other write here, so an identifier
-     * that came back from a model deciding to close somebody else's note closes nothing. Already
-     * closed stays closed with its first date: reopening is the athlete's own action, and a coach
-     * told twice that a niggle has passed should not rewrite when it did.
-     *
-     * @return true when a row was actually closed
-     */
-    public boolean resolve(UUID id, UUID userId, String because) {
-        return jdbc.update("""
-                UPDATE ai_memory SET resolved_at = now(), resolved_because = ?
-                WHERE id = ? AND user_id = ? AND resolved_at IS NULL
-                """, because, id, userId) > 0;
-    }
-
     /** Puts a closed note back among the live ones, when the athlete says the problem is back. */
     public boolean reopen(UUID id, UUID userId) {
         return jdbc.update("""

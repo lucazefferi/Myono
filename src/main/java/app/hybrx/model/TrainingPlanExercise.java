@@ -71,8 +71,9 @@ public class TrainingPlanExercise {
      * is run, or null when no increase is due.
      *
      * <p>Written when a workout is finished, from the progression of past runs, so it is ready and
-     * costs the next execution nothing (see {@link LoadProgression}). A step rather than an absolute
-     * target, so it stays right even if the athlete edits the load by hand in between.
+     * costs the next execution nothing (see {@link app.hybrx.service.LoadProgression}). A step
+     * rather than an absolute target, so it stays right even if the athlete edits the load by hand
+     * in between.
      */
     @Column(name = "coach_raise_step_kg", precision = 4, scale = 1)
     private java.math.BigDecimal coachRaiseStepKg;
@@ -204,7 +205,10 @@ public class TrainingPlanExercise {
         plan.touch();
     }
 
-    /** Where this exercise sits in the schedule. Only {@link TrainingPlan#moveExercise} writes it. */
+    /**
+     * Where this exercise sits in the schedule. Only {@link TrainingPlan#reorderExercises} writes
+     * it.
+     */
     void moveTo(short position) {
         this.position = position;
     }

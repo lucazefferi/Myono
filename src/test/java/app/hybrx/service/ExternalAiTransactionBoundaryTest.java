@@ -29,9 +29,7 @@ class ExternalAiTransactionBoundaryTest {
     @Test
     void chatAndGymProviderEntryPointsAreNotTransactional() throws Exception {
         assertNotTransactional(ChatService.class.getMethod(
-                "ask", UUID.class, UUID.class, String.class));
-        assertNotTransactional(ChatService.class.getMethod(
-                "ask", UUID.class, UUID.class, String.class, List.class));
+                "ask", UUID.class, UUID.class, String.class, List.class, String.class));
         assertNotTransactional(WorkoutSessionService.class.getMethod(
                 "requestExerciseFeedback", UUID.class, UUID.class, UUID.class));
         assertNotTransactional(WorkoutSessionService.class.getMethod(

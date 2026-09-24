@@ -13,15 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
     /**
-     * How many calls this athlete has made since a given moment, whichever feature made them.
-     *
-     * <p>Every billed call is in here, embeddings included, so this is the honest total spend and
-     * what the metrics should report.
-     */
-    long countByUserIdAndCreatedAtAfter(UUID userId, Instant since);
-
-    /**
-     * The same count, minus the calls that do not consume the athlete's daily allowance.
+     * How many calls this athlete has made since a given moment, minus the calls that do not
+     * consume the athlete's daily allowance.
      *
      * <p>This is {@link app.hybrx.service.AiBudgetGuard}'s daily cap (spec §9.9), counted from
      * stored data rather than an in-memory counter, so a restart does not hand anyone a fresh

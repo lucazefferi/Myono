@@ -39,15 +39,4 @@ public class ImportJobService {
                 .map(ImportJobView::from)
                 .toList();
     }
-
-    /**
-     * Whether any job is still queued or running.
-     *
-     * <p>The UI uses this to stop polling once everything has settled, instead of hitting the
-     * server every three seconds forever (spec §10.3).
-     */
-    @Transactional(readOnly = true)
-    public boolean hasActiveJobs(UUID userId) {
-        return recentFor(userId).stream().anyMatch(ImportJobView::active);
-    }
 }

@@ -42,8 +42,6 @@
     <div class="alert alert-error" th:if="${builderError}" th:text="#{${builderError}}">
         This schedule cannot take that.
     </div>
-    <div class="alert alert-success" th:if="${successKey}"
-         th:text="#{${successKey}(${successArgs})}">Written.</div>
 
     <!--/*
       La scheda non ha piu' uno stato "modifica" separato e non ha un "Salva scheda" permanente.

@@ -135,7 +135,6 @@ public class TrainingPlanController {
                             plan.exercises().stream().collect(java.util.stream.Collectors.toMap(
                                     app.hybrx.dto.PlanExerciseView::id,
                                     app.hybrx.dto.PlanExerciseView::name))));
-                    model.addAttribute("scanAvailable", vision.isAvailable());
                     /*
                       NIENTE "FATTELA SCRIVERE DA HYBRX" QUI. Stava in cima a questa pagina, chiusa,
                       su OGNI scheda - anche su quella che l'atleta apre da mesi per allenarsi, dove
@@ -333,41 +332,6 @@ public class TrainingPlanController {
                 });
     }
 
-    /**
-     * "Analizza": reads photographs of an existing schedule and appends what they say.
-     *
-     * <p>Several at once, because a schedule is routinely two sheets or four screenshots — see
-     * {@link ScheduleVisionService}, which sends them as pages of one document rather than as
-     * separate scans.
-     *
-     * <p>The images are passed straight through as bytes and never stored. Reading them happens
-     * before any transaction is opened, because the call to the model takes seconds and a database
-     * connection held that long is one another athlete cannot have.
-     */
-    @PostMapping("/plans/{planId}/scan")
-    public String scan(@PathVariable UUID planId,
-            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
-            Model model, RedirectAttributes redirect) {
-
-        UUID userId = currentUser.get().id();
-        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
-        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
-        if (photoLimit.blocks(userId, photos)) {
-            return answer(planId, "photo.error.tooMany", htmx, model);
-        }
-        ScannedSchedule scanned = read(userId, photos);
-        if (scanned.isRead()) {
-            plans.appendScanned(userId, planId, scanned.exercises());
-        }
-        if (htmx == null && scanned.messageKey() != null) {
-            // Survives the redirect, and lands in the model under the same name the swapped
-            // fragment uses - so the template has one expression, not two.
-            redirect.addFlashAttribute(BUILDER_ERROR, scanned.messageKey());
-        }
-        return answer(planId, scanned.messageKey(), htmx, model);
-    }
-
     /*
       QUI C'ERA "SCRIVILA TU", e se n'e' andato con la carta che lo chiamava.
 
@@ -499,25 +463,6 @@ public class TrainingPlanController {
         return "redirect:/plans";
     }
 
-    /**
-     * Moves an exercise one place up or down the schedule.
-     *
-     * <p>"Se aggiungo un esercizio nuovo ora va automaticamente in fondo... la progressione nelle
-     * schede e' importante." Un nuovo esercizio in fondo e' giusto - e' dove lo si sta scrivendo -
-     * ma poi deve poterselo portare dove va.
-     *
-     * <p>La direzione arriva come parametro e non come posizione: "su" e "giu'" sono cio' che il
-     * pollice preme, e nessuna posizione inventata puo' entrare da qui.
-     */
-    @PostMapping("/plans/{planId}/exercises/{exerciseId}/move")
-    public String moveExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @RequestParam String direction, @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        keepWhatWasTyped(planId, form);
-        plans.moveExercise(currentUser.get().id(), planId, exerciseId, "up".equals(direction));
-        return answer(planId, null, htmx, model);
-    }
-
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @ModelAttribute PlanSaveForm form,
@@ -596,7 +541,6 @@ public class TrainingPlanController {
             // render. Ask the browser for the library instead of swapping in an empty builder.
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
-                model.addAttribute("scanAvailable", vision.isAvailable());
                 model.addAttribute(BUILDER_ERROR, errorKey);
                 return BUILDER;
             }).orElse("redirect:/plans");

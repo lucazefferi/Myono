@@ -251,53 +251,6 @@ public class CoachTools {
                 .toList());
     }
 
-    /**
-     * Rewrites a note that has changed rather than ended.
-     *
-     * <p>The note must be one of the caller's own, and the replacement text must be a verbatim
-     * excerpt from the athlete's current message. The second condition is deliberate: a model
-     * steered by a poisoned historical note can choose to call this tool, but it cannot manufacture
-     * the server-supplied current message needed to make the write happen.
-     */
-    public Map<String, Object> updateAthleteNote(
-            String noteId,
-            String note,
-            ToolContext context) {
-
-        UUID userId = userIdFrom(context);
-        if (!isCurrentUserEvidence(note, context)) {
-            return Map.of("updated", false, "reason", "not confirmed by the current athlete message");
-        }
-        UUID id;
-        try {
-            id = UUID.fromString(noteId.strip());
-        } catch (IllegalArgumentException notAnId) {
-            return Map.of("updated", false, "reason", "no such note");
-        }
-        String refusal = memory.editNote(userId, id, note.strip());
-        return refusal == null ? Map.of("updated", true)
-                : Map.of("updated", false, "reason", refusal);
-    }
-
-    public Map<String, Object> closeAthleteNote(
-            String noteId,
-            String because,
-            ToolContext context) {
-
-        UUID userId = userIdFrom(context);
-        if (!isCurrentUserEvidence(because, context)) {
-            return Map.of("closed", false, "reason", "not confirmed by the current athlete message");
-        }
-        UUID id;
-        try {
-            id = UUID.fromString(noteId.strip());
-        } catch (IllegalArgumentException notAnId) {
-            return Map.of("closed", false, "reason", "no such note");
-        }
-        boolean closed = memory.resolve(id, userId, because.strip());
-        return Map.of("closed", closed);
-    }
-
     public Map<String, Object> saveAthleteNote(
             String note,
             ToolContext context) {

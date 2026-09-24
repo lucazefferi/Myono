@@ -303,6 +303,24 @@
                 </configuration>
             </plugin>
             <!--
+              A {@link} to something that is not there fails the build. Removing a method leaves
+              every javadoc that links to it describing code that no longer exists, and nothing
+              went red: the pruning of scan S-139 left "Only TrainingPlan#moveExercise writes it"
+              on a method whose only writer is reorderExercises, and three older links pointed at
+              classes the file never imported. Links only - reference/private - because the other
+              doclint groups are about style, and a rule about style that fails the build gets
+              switched off.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-Xdoclint:reference/private</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <!--
               Coverage with a floor rather than a report nobody opens. The threshold is
               deliberately modest: high enough that a whole feature cannot arrive untested, low
               enough that nobody games it by testing getters (spec §13.1).

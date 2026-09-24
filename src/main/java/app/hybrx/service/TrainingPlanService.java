@@ -328,30 +328,17 @@ public class TrainingPlanService {
     }
 
     /**
-     * Moves an exercise one place up or down.
-     *
-     * <p>Un posto per volta e non una posizione assoluta: il modulo manda "su" o "giu'", non un
-     * numero, quindi non c'e' modo di chiedere una posizione che non esiste - e due pressioni
-     * concorrenti si sommano invece di sovrascriversi.
-     */
-    @Transactional
-    public void moveExercise(UUID userId, UUID planId, UUID exerciseId, boolean up) {
-        plans.findByIdAndUserId(planId, userId)
-                .ifPresent(plan -> plan.moveExercise(exerciseId, up));
-    }
-
-    /**
      * Moves a whole schedule one place up or down the library.
      *
-     * <p>The same gesture as {@link #moveExercise}, one level out, and asked for in the same breath:
+     * <p>The order of the exercises, one level out, and asked for in the same breath:
      * <i>"metti tasto per spostare le schede anche qua, mi urta avere ordine sballato delle
      * lettere"</i>. The list was ordered by the last edit, so three schedules named A, B and C came
      * out C, A, B - and the letters are in those names because the sequence means something.
      *
-     * <p>Swaps the two positions rather than renumbering the library, exactly as an exercise does. It
-     * is the smallest write that says the truth and it cannot renumber anything it was not asked
-     * about. Both rows are the athlete's own or nothing happens: the neighbour comes from their own
-     * ordered list, so an id belonging to somebody else is simply not in it.
+     * <p>Swaps the two positions rather than renumbering the library. It is the smallest write that
+     * says the truth and it cannot renumber anything it was not asked about. Both rows are the
+     * athlete's own or nothing happens: the neighbour comes from their own ordered list, so an id
+     * belonging to somebody else is simply not in it.
      *
      * <p>Positions are written out for the whole library the first time anything moves, because until
      * then they can all be zero - a schedule created after V68 has never been placed. Swapping two

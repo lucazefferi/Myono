@@ -211,6 +211,9 @@ public class ProgrammeController {
         List<app.hybrx.dto.WeekProgramme> weeks = programme.programme(user.id());
         int today = programme.weekNumberOn(user.id(), athlete.now().today());
         int wanted = settimana == null ? today : settimana;
+        // "Visionabili una ad una." Il numero arriva dall'indirizzo, quindi fuori intervallo non e'
+        // un errore da segnalare: e' una freccia premuta una volta di troppo, e la risposta giusta
+        // e' la prima o l'ultima (AWeekTooFarGivesTheFirstOrTheLastTest).
         int shown = Math.max(1, Math.min(weeks.size(), wanted));
 
         model.addAttribute("weeks", weeks);

@@ -26,9 +26,11 @@ import app.hybrx.service.PhotoLimits;
  * <p>The same loop was also written out five times, once per controller that takes a photograph, and
  * a size check added to four of them would be a size check on none: the loop goes to the fifth.
  *
- * <p>Here rather than in the controller package because the limits live in {@link AiPhotoRules},
- * which is deliberately package-private — the alternative was copying the ceiling and the list of
- * accepted types next door, which is how two files start disagreeing about what an image is.
+ * <p>In the controller package, because it is the one place that knows what a
+ * {@link MultipartFile} is. The limits it applies are not written here: they are read through
+ * {@link PhotoLimits}, the public door to the ceiling and the accepted types that the services
+ * keep package-private - copying them next door is how two files start disagreeing about what an
+ * image is.
  */
 @Component
 public class PhotoIntake {

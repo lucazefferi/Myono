@@ -71,7 +71,8 @@ class ATurnCutShortIsStillBilledTest {
                 mock(PlannedSessionService.class), rounds,
                 new OpenInjuries(mock(HistoryAndRecordsService.class)));
 
-        ChatReply reply = service.ask(athlete, conversationId, "Riorganizza tutta la settimana", List.of());
+        ChatReply reply = service.ask(athlete, conversationId, "Riorganizza tutta la settimana",
+                List.of(), null);
 
         assertThat(reply.messageKey()).isEqualTo("chat.error.tooManySteps");
         verify(budget).recordRounds(callId, 70_000, 700);

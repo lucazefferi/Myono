@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
-import app.hybrx.dto.ChatDay;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.dto.ChatMessageView;
 import app.hybrx.dto.ConversationSummary;
@@ -99,18 +98,6 @@ public class ChatHistoryService {
         }
         conversations.findByIdAndUserId(conversationId, userId).orElseThrow(
                 () -> new NotFoundException("No conversation " + conversationId + " for this user"));
-    }
-
-    /**
-     * The same, showing the most recent {@code limit} messages.
-     *
-     * <p>Grouped over the whole set rather than per page, which is the reason "show earlier"
-     * re-renders the thread instead of prepending a chunk to it: a page boundary that fell in the
-     * middle of a day would print that day's heading twice, once above each chunk.
-     */
-    @Transactional(readOnly = true)
-    public List<ChatDay> daysOf(UUID conversationId, UUID userId, int limit) {
-        return ChatDay.group(messagesOf(conversationId, userId, limit));
     }
 
     /** Whether anything older than the {@code shown} most recent messages exists. */

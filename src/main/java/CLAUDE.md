@@ -33,9 +33,12 @@ one is a 500.
 l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **riferimento a metodo**
 `::nome`, che non ha parentesi. Un setaccio che cerca le parentesi dichiara morti quattro metodi vivi
 - `AthleteGoal::impliesRunningAndGym` e compagni - e se ne accorge il compilatore, cioe' dopo averli
-tolti. E il complementare vale per il foglio di stile: una classe che non compare in nessun template
-puo' essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
-`'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il **prefisso**.
+tolti. Una quarta strada il compilatore non la vede: una prova che prende il metodo **per nome**
+(`getMethod("ask", ...)`). Il 24/09 la compilazione pulita era verde e la suite no: per questo dopo
+una potatura si esegue tutto, non si compila soltanto. E il complementare vale per il foglio di
+stile: una classe che non compare in nessun template puo' essere viva perche' il nome si costruisce
+a runtime (`"day-" + state.name()`, `'programme-' + intensityClass()`), quindi prima di togliere una
+regola si cerca anche il **prefisso**.
 E un **attributo di modello** non si legge solo nei template: `gatherBanners` prende tre valori dal
 modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` li ha tolti, e tre
 avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in
@@ -47,7 +50,9 @@ sotto. Lo scan del 23/09 ne ha trovati trenta, e in un caso su tre descrivevano 
 non c'era piu' - cinque controller che "leggevano gli upload con `getBytes()`" mentre delegavano gia'
 a `PhotoIntake`. `NoJavadocIsStackedOnAnotherTest` li rifiuta. Lo stesso vale per un commento che
 cita un test o un metodo per nome: quando il nome cambia, il commento mente (`CoachAsksAboutOldNotesTest`
-e `NightlyJobs.purgeHealthRequestLimits` non esistono con quel nome).
+e `NightlyJobs.purgeHealthRequestLimits` non esistono con quel nome). Per i `{@link}` lo dice il
+compilatore: `-Xdoclint:reference/private` nel `pom.xml` ferma la build su un link a qualcosa che
+non c'e' piu' - o a una classe che il file non importa, e allora si scrive il nome completo.
 
 **A cycle between beans and nothing boots, with the suite green.** Spring Boot refuses circular
 references at start-up, and no unit test here starts the context - they build services by hand,

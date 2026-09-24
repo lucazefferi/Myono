@@ -300,18 +300,26 @@ class ManualActivityTest {
         assertThat(gym.getAvgPaceSecondsPerKm()).as("no distance, no pace").isNull();
     }
 
+    /**
+     * Through the form, which is the only way words reach an estimate: a method that priced a
+     * description on its own existed only for this test, and was removed with the scan's pruning
+     * (S-139).
+     */
     @Test
     @DisplayName("the calorie estimate follows the activity described, not one figure for everything")
     void theEstimateReadsTheWords() {
-        WorkoutEnergyEstimate energy = new WorkoutEnergyEstimate();
-        BigDecimal seventyKg = new BigDecimal("70");
+        int unknown = kcalForAnHourOf("qualcosa di strano");
 
-        Integer padel = energy.estimateKcalFor("padel", 3600, seventyKg);
-        Integer yoga = energy.estimateKcalFor("yoga", 3600, seventyKg);
-        Integer unknown = energy.estimateKcalFor("qualcosa di strano", 3600, seventyKg);
+        assertThat(kcalForAnHourOf("padel")).isGreaterThan(unknown);
+        assertThat(kcalForAnHourOf("yoga")).isLessThan(unknown);
+    }
 
-        assertThat(padel).isGreaterThan(unknown);
-        assertThat(yoga).isLessThan(unknown);
+    /** An hour of "altro" described in words, recorded from scratch: the calories it is given. */
+    private int kcalForAnHourOf(String words) {
+        setUp();
+        withAProfile();
+        service.record(athlete, new ManualActivityForm("OTHER", null, "0", null, "60", null, words));
+        return saved().getCalories();
     }
 
     /**

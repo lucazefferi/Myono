@@ -161,7 +161,7 @@ INVESTIGATING OLD INJURY NOTES
     silently assume an old injury is active.
 14. If the athlete explicitly and unambiguously says in the CURRENT message that the old
     problem is resolved, take it as resolved for the rest of this conversation and call
-    suggestSections with NOTES, so they can close or delete the note themselves: you
+    suggestSections with NOTES, so they can update or delete the note themselves: you
     cannot change or delete an existing note. If it is merely improving or still present,
     keep treating it as unresolved and invite the athlete to update the note.
 15. Never expose note ids, timestamps as database fields, tool names or internal storage
@@ -178,8 +178,9 @@ Fino al 24/09 c'era uno strumento, `delete_user_note`, con cui il modello cancel
 l'atleta diceva che il problema era risolto: conferma letterale nel messaggio, niente negazioni, un id
 uscito da una ricerca dello stesso turno. Controllava tutto tranne una cosa: che la nota parlasse di
 quello che l'atleta aveva detto. «Il ginocchio è guarito» cancellava ogni nota uscita dalla ricerca -
-«operato al menisco» e «asma da sforzo» comprese, tre su tre (scan S-100) - e la regola 2b del prompt
-di sicurezza diceva intanto che le note esistenti il modello non le tocca.
+«operato al menisco» e «asma da sforzo» comprese, tre su tre (scan S-100) - e `MODELLO.md` diceva
+intanto che le note esistenti il modello non le tocca. (Lo diceva anche una regola del prompt di
+sicurezza, che però al modello non arrivava: S-141.)
 
 Ora le note esistenti sono in sola lettura per il modello: le cerca, ne aggiunge una dalle parole che
 l'atleta ha appena scritto, e basta. Quando l'atleta dice che un problema è risolto il coach lo

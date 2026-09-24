@@ -93,18 +93,17 @@ class TypingSurvivesThePlusTest {
     }
 
     @Test
-    @DisplayName("le frecce e la crocetta pure")
+    @DisplayName("le crocette e l'esercizio nuovo pure")
     void theOtherCommandsSaveFirst() {
         PlanSaveForm form = typed();
 
-        controller.moveExercise(PLAN, EXERCISE, "up", form, "true", model());
         controller.removeSet(PLAN, EXERCISE, SET, form, "true", model());
         controller.removeExercise(PLAN, EXERCISE, form, "true", model());
         controller.addExercise(PLAN, form, "true", model(),
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
-        // Una per comando: quattro comandi, quattro salvataggi.
-        verify(plans, org.mockito.Mockito.times(4)).saveAll(eq(ATHLETE), eq(PLAN), any());
+        // Una per comando: tre comandi, tre salvataggi.
+        verify(plans, org.mockito.Mockito.times(3)).saveAll(eq(ATHLETE), eq(PLAN), any());
     }
 
     /**

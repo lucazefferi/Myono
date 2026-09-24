@@ -174,9 +174,9 @@ public class AiBudgetGuard {
      * completion and one embedding to recall their notes. Counting the embedding against the cap
      * would halve the questions they can ask in order to control 0.2% of the bill.
      *
-     * <p>They are still written to the ledger. "Not capped" is not "not measured": the total in
-     * {@link AiCallRepository#countByUserIdAndCreatedAtAfter} is the real spend, and the day
-     * embeddings stop being negligible, the number is already there to see it.
+     * <p>They are still written to the ledger. "Not capped" is not "not measured": every row of
+     * {@code ai_calls} is a billed call, embeddings included, and the day embeddings stop being
+     * negligible, the number is already there to count.
      *
      * <p>Uncapped in both directions, which is the part that is easy to get wrong. An embedding is
      * neither counted against the cap nor refused by it: nearly every one happens inside a
@@ -856,8 +856,9 @@ public class AiBudgetGuard {
      * that is a separate wart, not a precedent.
      *
      * <p>An account that cannot be found, or one whose plan reads as nothing at all, gets the free
-     * ceilings. The same closed-direction rule as {@link AthletePlan#fromIdOrFree}: the larger
-     * allowance is never the answer to a question we could not answer.
+     * ceilings. The same closed-direction rule as
+     * {@link app.hybrx.model.AthletePlan#fromIdOrFree}: the larger allowance is never the answer to
+     * a question we could not answer.
      *
      * <p><b>The two are identical until the plans are decided.</b> Each property falls back to the
      * single cap that existed before this split, so shipping the distinction changes nothing for
@@ -945,8 +946,12 @@ public class AiBudgetGuard {
         concurrentCalls.release();
     }
 
-    /** Slots currently free, exposed for metrics and tests. */
-    public int availableCallSlots() {
+    /**
+     * Slots currently free. Nothing in the application reads it: it is how the tests see a slot that
+     * was never given back ({@code AiBatchSlotTest}, {@code ADatabaseHiccupDoesNotLeakASlotTest}),
+     * which from outside looks like nothing at all until the twentieth call is refused.
+     */
+    int availableCallSlots() {
         return concurrentCalls.availablePermits();
     }
 

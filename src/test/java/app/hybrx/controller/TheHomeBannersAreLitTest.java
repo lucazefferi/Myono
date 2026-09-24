@@ -48,7 +48,6 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
 import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSubscription;
 
 /**
  * I tre avvisi in cima alla home si accendono davvero: promemoria del peso, nessun obiettivo,
@@ -102,7 +101,7 @@ class TheHomeBannersAreLitTest {
                 mock(HealthSleepService.class), mock(DailyCheckInService.class),
                 mock(LastSessionsService.class), mock(DashboardCommentService.class), weights, users,
                 mock(TrainingPlanService.class), mock(WorkoutSessionService.class),
-                new StravaProperties(null, null, null, null, null), mock(StravaSubscription.class),
+                new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
                 mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs);
     }

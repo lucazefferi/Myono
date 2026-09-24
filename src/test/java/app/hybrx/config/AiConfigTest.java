@@ -51,7 +51,6 @@ class AiConfigTest {
                     assertThat(context).hasSingleBean(CoachClient.class);
                     assertThat(context).hasSingleBean(AiCoachToolCatalog.class);
                     CoachClient coach = context.getBean(CoachClient.class);
-                    assertThat(coach.isAvailable()).isTrue();
                     assertThat(coach.get()).isPresent();
                 });
     }
@@ -92,7 +91,6 @@ class AiConfigTest {
             assertThat(context).hasSingleBean(CoachClient.class);
 
             CoachClient coach = context.getBean(CoachClient.class);
-            assertThat(coach.isAvailable()).isFalse();
             assertThat(coach.get()).isEmpty();
         });
     }

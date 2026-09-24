@@ -51,7 +51,7 @@ class DailyCheckInPromptTest {
     @Test
     @DisplayName("the system contract defines the exact safety thresholds and invisible source")
     void checkUpRulesAreExplicit() {
-        String system = prompt.systemPrompt().replaceAll("\\s+", " ");
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
 
         assertThat(system)
                 .contains("stress >= 4, fatigue >= 4")

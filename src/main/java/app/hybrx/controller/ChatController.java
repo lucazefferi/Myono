@@ -339,8 +339,11 @@ public class ChatController {
         model.addAttribute("messages", shown);
         model.addAttribute("hasPendingAction", conversationId != null
                 && actionTurns.current(userId, conversationId).isPresent());
-        model.addAttribute("chatDays",
-                conversationId == null ? List.of() : history.daysOf(conversationId, userId, limit));
+        // Grouped from the messages already read, not read a second time (scan S-139: the same query
+        // ran twice on every render). Over the whole set rather than per page, which is why "show
+        // earlier" re-renders the thread instead of prepending a chunk: a page boundary in the
+        // middle of a day would print that day's heading twice.
+        model.addAttribute("chatDays", app.hybrx.dto.ChatDay.group(shown));
         // What the button needs: whether to appear at all, and what to ask for next. The count of
         // messages actually drawn, not the limit that was requested - a conversation of sixty asked
         // for a hundred still has sixty on screen, and the next request must say so.

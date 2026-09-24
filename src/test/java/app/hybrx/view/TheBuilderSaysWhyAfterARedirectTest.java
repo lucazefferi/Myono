@@ -82,15 +82,21 @@ class TheBuilderSaysWhyAfterARedirectTest {
         assertThat(builderAfter(redirect)).contains("alert-error").contains("plan.exercise.full");
     }
 
+    /**
+     * La foto si legge solo dalla libreria, da quando l'«Analizza» della scheda aperta è stato tolto
+     * insieme al suo endpoint (scan S-139): la garanzia - senza script, di là la pagina dice perché -
+     * si è spostata con lei. {@code scanError} è il nome che {@code plan/list.html} legge.
+     */
     @Test
-    @DisplayName("una foto che non si legge, senza script: di là la pagina dice perché")
+    @DisplayName("una foto che non si legge, senza script: la libreria dice perché")
     void anUnreadPhotoSaysWhyAfterTheRedirect() {
         when(intake.from(List.of())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String view = controller.scan(PLAN, List.of(), null, new ExtendedModelMap(), redirect);
+        String view = controller.importPlan(List.of(), redirect);
 
-        assertThat(view).isEqualTo("redirect:/plans/" + PLAN);
-        assertThat(builderAfter(redirect)).contains("alert-error").contains("plan.scan.error.noPhoto");
+        assertThat(view).isEqualTo("redirect:/plans#nuova");
+        assertThat(redirect.getFlashAttributes().get("scanError"))
+                .isEqualTo("plan.scan.error.noPhoto");
     }
 }

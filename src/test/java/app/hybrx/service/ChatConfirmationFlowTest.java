@@ -81,7 +81,7 @@ class ChatConfirmationFlowTest {
                 mock(PlannedSessionService.class),
                 mock(BoundedToolRounds.class), new OpenInjuries(mock(HistoryAndRecordsService.class)));
 
-        ChatReply reply = service.ask(athlete, conversationId, "Sì", List.of());
+        ChatReply reply = service.ask(athlete, conversationId, "Sì", List.of(), null);
 
         assertThat(reply.isAnswered()).isTrue();
         assertThat(reply.safeHtml()).contains("aggiornato i tuoi obiettivi");

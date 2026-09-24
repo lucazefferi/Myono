@@ -221,21 +221,6 @@ class CoachToolsIsolationTest {
     }
 
     @Test
-    @DisplayName("update and close refuse mutations without current-message evidence")
-    void mutatingToolsRequireCurrentMessageEvidence() {
-        String noteId = UUID.randomUUID().toString();
-        ToolContext context = contextFor(athlete, "How was my run yesterday?");
-
-        Map<String, Object> updated = tools.updateAthleteNote(noteId, "My shoulder is fully healed", context);
-        Map<String, Object> closed = tools.closeAthleteNote(noteId, "The pain has completely gone", context);
-
-        assertThat(updated.get("updated")).isEqualTo(false);
-        assertThat(closed.get("closed")).isEqualTo(false);
-        verify(memory, never()).editNote(any(), any(), any());
-        verify(memory, never()).resolve(any(), any(), any());
-    }
-
-    @Test
     @DisplayName("day arguments are clamped to the documented range")
     void clampsOutOfRangeArguments() {
         // The description tells the model 7 to 90; the code enforces it, because a description is

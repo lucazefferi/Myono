@@ -222,20 +222,12 @@ public class ChatService {
     }
 
     /**
-     * Answers one question.
+     * Answers one question: with the images the athlete attached, and with the question a dashboard
+     * card asked when this is the answer to it. One method, not three overloads: the two shorter
+     * ones only filled in "no images" and "no card", and only the tests still called them (scan
+     * S-139).
      *
-     * @param conversationId the thread to continue, or null to start a new one
-     * @return the reply, or an explanatory message when the coach cannot answer right now. This
-     *     method does not throw for provider problems: a broken chat must not become a broken page
-     */
-    public ChatReply ask(UUID userId, UUID conversationId, String question) {
-        return ask(userId, conversationId, question, List.of());
-    }
-
-    /**
-     * The same, with images the athlete attached.
-     *
-     * <p>One call, not two. The obvious implementation reads the image with
+     * <p><b>Images: one call, not two.</b> The obvious implementation reads the image with
      * {@link PhotoReadingService} and pastes the reading into the question, which is a second billed
      * completion to tell the coach something it could have seen itself — and a game of telephone
      * where the coach answers a description instead of the photograph. The images go on the user turn
@@ -248,33 +240,27 @@ public class ChatService {
      * language. The coach's reply below it is what says what was in the picture, which is also what
      * carries the meaning into the next turns, since the picture itself will not be there.
      *
+     * <p><b>An answer to a card's question.</b> Reported with two screenshots: the card had ended
+     * with <i>"come stanno i tuoi polpacci dopo l'allenamento di ieri?"</i>, the athlete typed the
+     * answer into the box underneath, and the coach replied that it was a Training Coach and not a
+     * general search engine. Two failures with one cause. The answer arrived on its own - <i>"la
+     * chat ha svarionato"</i> - so the perimeter saw a sentence about nothing and turned it away; and
+     * even had it passed, the model would have been handed an answer with no question, which is the
+     * same loss one step later. So the question goes into the thread, as the coach's own turn,
+     * immediately before the answer: <i>"quando rispondi a una domanda in home deve riportare la
+     * domanda originale nella chat sennò si perde la logica"</i>. It is also what the athlete sees
+     * when they arrive on the thread, which is the point - a conversation that opens with an answer
+     * to a question nobody can read is not a conversation.
+     *
+     * @param conversationId the thread to continue, or null to start a new one
      * @param images at most {@link PhotoReadingService#MAX_PHOTOS}, each checked against the same
-     *               type and size rules every other image in the application passes
-     */
-    public ChatReply ask(UUID userId, UUID conversationId, String question,
-            List<UploadedImage> images) {
-        return ask(userId, conversationId, question, images, null);
-    }
-
-    /**
-     * The same, for an answer to a question one of the dashboard cards asked.
-     *
-     * <p>Reported with two screenshots: the card had ended with <i>"come stanno i tuoi polpacci dopo
-     * l'allenamento di ieri?"</i>, the athlete typed the answer into the box underneath, and the
-     * coach replied that it was a Training Coach and not a general search engine. Two failures with
-     * one cause. The answer arrived on its own - <i>"la chat ha svarionato"</i> - so the perimeter saw
-     * a sentence about nothing and turned it away; and even had it passed, the model would have been
-     * handed an answer with no question, which is the same loss one step later.
-     *
-     * <p>So the question goes into the thread, as the coach's own turn, immediately before the
-     * answer: <i>"quando rispondi a una domanda in home deve riportare la domanda originale nella
-     * chat sennò si perde la logica"</i>. It is also what the athlete sees when they arrive on the
-     * thread, which is the point - a conversation that opens with an answer to a question nobody can
-     * read is not a conversation.
-     *
+     *     type and size rules every other image in the application passes; empty when none
      * @param coachQuestion what the card asked, already read from the athlete's own stored advice by
-     *     the caller. Never taken from the request: a sentence posted by a browser and stored as the
-     *     coach's own turn would let a thread be given words the coach never said.
+     *     the caller, or null for an ordinary question. Never taken from the request: a sentence
+     *     posted by a browser and stored as the coach's own turn would let a thread be given words
+     *     the coach never said.
+     * @return the reply, or an explanatory message when the coach cannot answer right now. This
+     *     method does not throw for provider problems: a broken chat must not become a broken page
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images, String coachQuestion) {

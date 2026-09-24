@@ -100,7 +100,6 @@ class UnbornPlanTest {
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("plan", plan);
         // Le due porte del modello sono un'altra storia: chiuse, cosi' resta la scheda e basta.
-        context.setVariable("scanAvailable", false);
         context.setVariable("writeAvailable", false);
         model.forEach(context::setVariable);
         return engine.process(CALL, context);
