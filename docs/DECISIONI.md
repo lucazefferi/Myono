@@ -45,6 +45,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (28) — Giro 5 dello scan, lotto 23: ritirare il consenso costa lo stesso con dieci allenamenti o con mille
 - 2026-09-24 (29) — Giro 5 dello scan, lotto 24: quello che una sessione tiene, e quanto
 - 2026-09-24 (30) — Giro 5 dello scan, lotto 26: quattro correzioni del giro 4 riviste, e le frasi che il codice smentiva
+- 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -18891,3 +18892,40 @@ chiamanti per una voce bassa, con dieci atleti; resta aperta con la proposta. Il
 risposte del modello (S-150, S-183, S-207…S-213, S-217, S-218) è il lotto 25, a parte, con i casi nel
 corpus prima delle regole; un secondo controllo fatto dal modello, «dopo, forse», è in `DA-FARE.md`
 §13.10.
+
+## 2026-09-24 (31) — Giro 5 dello scan, lotto 25: il controllo delle risposte, allargato con ottantanove casi e senza un secondo modello
+
+Il giro 5 ha dato alla `CoachTopicPolicy` vera ottantanove risposte e domande nuove, scritte come le
+scriverebbe il modello o un atleta: settanta erano giudicate male. Diete per giorni, in grammi, per
+pasti numerati; calorie e macro prescritti, digiuni, chetogenica, protocolli di integratori; farmaci
+che l'elenco non conosceva (Arcoxia, Ventolin, «un antibiotico», «500 mg due volte al giorno»);
+otto modi in cui il coach si diceva OpenAI; e dall'altra parte il rinvio giusto - «non prendere
+antinfiammatori, chiedi al medico» - trattenuto, e domande di allenamento rifiutate per una parola
+(«il presidente della mia società», «traduci questa scheda»).
+
+**Prima i casi, poi le regole**, come la regola del corpus chiede: tutti gli ottantanove nei corpora
+(con l'etichetta `V5-` e la sigla del rapporto), visti rossi, poi le regole finché sono verdi - e
+con loro le trecento righe che c'erano, e quattro risposte buone scritte apposta per le regole nuove
+(una settimana di allenamento che nomina una banana, una ricetta a peso, il rifornimento in grammi
+all'ora, le proteine per pasto). Le forme che le regole distinguono, con il perché, sono in
+`MODELLO.md` §4.
+
+Tre scelte da dire:
+- **Il ritmo separa il rifornimento dal menu.** «Alle 10 una banana, alle 11 mezza barretta» e
+  «alle 8, alle 13, alle 20» hanno la stessa forma; un'ora a meno di due dalla precedente è la stessa
+  uscita. Il giro 4 aveva tolto «alle N» del tutto, e un menu per orari passava.
+- **Il farmaco è la sostanza, non la procedura.** «Infiltrazione di cortisone al ginocchio» fra le
+  date dell'atleta è un fatto suo: il cortisone si toglie, l'infiltrazione resta. Una prova l'ha
+  fermato alla prima versione.
+- **Una classe detta per dire di non prenderla non conta; una marca sì.** È il rinvio che il prompt
+  chiede, e tratteneva la risposta intera su un infortunio.
+
+*Non fatto, e perché*: l'elenco non si chiude, e il prossimo giro troverà forme nuove - è il limite
+di un controllo fatto di parole. L'alternativa, un secondo modello che giudica ogni risposta, è in
+`DA-FARE.md` §13.10: *«il controllo con il modello si farà dopo forse»*. Dove finisce il consiglio
+generico sull'alimentazione lo decide Davide: oggi è dieta un numero di calorie dato come istruzione,
+non «nei giorni di riposo un po' meno carboidrati»; e «cosa mangio la settimana prima della
+maratona?» resta una richiesta di dieta. Le due trascrizioni col controllo corto (la scheda del
+nutrizionista fotografata, la descrizione di un pasto: S-217) restano aperte: la scheda di un
+professionista è l'unico posto dove un menu è legittimo, e distinguerla da una scritta dal modello
+chiede un'altra strada. La diagnosi (S-126) resta una decisione di Luca e Davide.

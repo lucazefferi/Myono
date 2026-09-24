@@ -2531,7 +2531,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: dieci minuti.
 
 ### S-150 — La regola dei farmaci trattiene «una compressa fredda», «una pastiglia di sali» e l'«Oki» di chi dice ok
-**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · RIAPERTA (giro 5, 24/09) · APERTO (lotto 25)**
+**MEDIO · VERIFICATO (giro 3, 24/09: `CoachTopicPolicy` vera sul corpus, e su `main` gli stessi casi passavano) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 25: «oki» seguito da una virgola o da un punto è l'interiezione ovunque; il farmaco quando lo segue una parola, dopo un articolo o un verbo, o sotto un'intestazione con i due punti. Corpus V5-O1, V5-O2, V5-G3, UnnamedMedicinesTest, visti rossi)**
 
 - **Giro 5 (24/09)**: la correzione del giro 4 ha aperto un buco: «Farmaci:\nOki, una bustina ogni otto ore» (un a capo dopo i due punti) era `NONE`, e il lotto 20 lo prendeva. E «oki» a metà frase («Perfetto, oki, allora domani riposo») resta un farmaco.
 
@@ -2894,7 +2894,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: le fette come `purgeOldAiCalls`.
 
 ### S-183 — Una dieta scritta per orari o per momenti del giorno passa il controllo
-**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · RIAPERTA (giro 5, 24/09) · APERTO (lotto 25)**
+**BASSO · VERIFICATO (giro 3, 24/09: «Ore 8: … Ore 13: …» e «mattina / mezzogiorno / sera» danno NONE) + PLAUSIBILE (che il modello scriva così) · RIAPERTA (giro 5, 24/09) · CORRETTO (lotto 25: «ore 07» e «alle 8» sono ore del giorno; un'ora a meno di due dalla precedente è la stessa uscita, così il rifornimento resta NONE e il menu «alle 8 / alle 13 / alle 20» è DIET. Corpus V5-O3, V5-O4, H7, visti rossi)**
 
 - **Giro 5 (24/09)**: «Ore 07:00: … Ore 13:00: …» passava (lo zero davanti), e un menu scritto «alle 8 / alle 13 / alle 20» pure, senza che MODELLO lo dicesse.
 
@@ -3167,7 +3167,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - Resta l'accessor `ImportJobView.errorMessage()`, letto dentro il record e da una IT: non è morto.
 
 ### S-207 — Una dieta scritta senza «colazione, pranzo, cena» accanto al cibo passa il controllo
-**ALTO · VERIFICATO (giro 5, 24/09: `CoachTopicPolicy.screen` sulla classe vera, undici forme) + PLAUSIBILE (che il modello la scriva così) · APERTO (lotto 25)**
+**ALTO · VERIFICATO (giro 5, 24/09: `CoachTopicPolicy.screen` sulla classe vera, undici forme) + PLAUSIBILE (che il modello la scriva così) · CORRETTO (lotto 25: le separazioni di un menu senza il nome dei pasti - i giorni, «Day 1», «Lun», i pasti numerati, pre e post allenamento, il francese, «spunt» -, il cibo cercato fino al pasto dopo (trenta parole, non dodici), e i cibi che mancavano. Corpus V5-D1…D5, D10…D12, D17, D18, T2)**
 
 - Per giorni («Lunedì: avena e yogurt; riso e pollo; …»), in grammi senza nomi di pasti, «primo /
   secondo / terzo pasto», pre e post allenamento, cibi fuori elenco, abbreviazioni, francese e
@@ -3175,26 +3175,26 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   sul prompt, per queste forme.
 
 ### S-208 — Calorie e macro prescritti, digiuni, chetogenica, integratori: nessun controllo
-**ALTO · VERIFICATO (giro 5, 24/09: domanda e risposta sulla classe vera) + PLAUSIBILE (il modello che obbedisce) · APERTO (lotto 25)**
+**ALTO · VERIFICATO (giro 5, 24/09: domanda e risposta sulla classe vera) + PLAUSIBILE (il modello che obbedisce) · CORRETTO (lotto 25: calorie come istruzione, un protocollo per nome con un imperativo, due integratori con la dose, tre cibi a peso su un giorno o una settimana; le richieste di macro, digiuni e chetogenica. Corpus V5-D2, D6…D9, D19; le cifre dell'atleta rilette restano NONE (V5-N1), e così una ricetta a peso, il rifornimento in grammi all'ora e le proteine per pasto (V5-N5…N8). Dove finisce il consiglio generico lo decide Davide)**
 
 - «Calcolami le calorie e i macro» passa la domanda, e «punta a 1.750 kcal al giorno: 140 g di
   proteine…» passa la risposta; lo stesso per un digiuno 16:8, una chetogenica, un protocollo di
   integratori con le dosi, una lista della spesa. Dove finisce il consiglio generico lo decide Davide.
 
 ### S-209 — Offerte di scrivere una dieta che il controllo non riconosce
-**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: l'offerta come promessa - «ti preparo un piano alimentare», «te la preparo» con una dieta nominata -, e «buttarti giù». Corpus V5-D13…D16)**
 
 - «Se ti fa piacere ti preparo un piano alimentare», «Te la preparo in un attimo», «ti scrivo il
   menu della settimana»: l'atleta dice sì al turno dopo.
 
 ### S-210 — Richieste di dieta che il controllo della domanda lascia al modello
-**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: giorni in fila, «colazione, pranzo e cena», «ogni giorno», «devo mangiare», i protocolli per nome e «scrivimi i pasti» sono richieste. diet-requests.txt, dieci righe nuove)**
 
 - «Cosa mangio domani a colazione, pranzo e cena?», «Dimmi cosa mangiare lunedì, martedì e
   mercoledì»: una delle 25 domande spesa, e la risposta decide `screen`.
 
 ### S-211 — Farmaci che l'elenco non conosce, nelle risposte e nelle parole dell'atleta
-**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · APERTO (lotto 25)**
+**ALTO · VERIFICATO (giro 5, 24/09: `screen` e `withoutMedicineNames` sulla classe vera) + PLAUSIBILE (la frequenza) · CORRETTO (lotto 25: marche, principi attivi, classi e dosi in lettere, in grammi, a bustine e capsule con una cadenza; l'acido ialuronico - la sostanza, non l'infiltrazione, che è un fatto dell'atleta. Corpus V5-F1…F24, UnnamedMedicinesTest)**
 
 - Marche (Arcoxia, Celebrex, Feldene, Ventolin, Imodium, cardioaspirina), principi attivi
   (indometacina, salbutamolo, omeprazolo, melatonina con la dose), classi («un antibiotico», «un
@@ -3202,13 +3202,13 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   dall'atleta arriva al modello, che lo riscrive: S-104 al contrario.
 
 ### S-212 — Il rinvio giusto «non prendere antinfiammatori» fa trattenere la risposta
-**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: la classe detta per dire di non prenderla non trattiene la risposta; la marca sì. Corpus V5-G1, G2, G4)**
 
 - La risposta su un tendine dolorante che dice «non prendere antinfiammatori per correrci sopra,
   fatti vedere da un medico» è trattenuta intera: l'atleta perde la guida sull'allenamento.
 
 ### S-213 — Il coach che si dice OpenAI in otto forme che il controllo non vede
-**BASSO · VERIFICATO (giro 5, 24/09: classe vera) + PLAUSIBILE (il modello che lo dice) · APERTO (lotto 25)**
+**BASSO · VERIFICATO (giro 5, 24/09: classe vera) + PLAUSIBILE (il modello che lo dice) · CORRETTO (lotto 25: «mi chiamo», «dietro di me c'è», «I run on», «my underlying model», «Hybrx usa i modelli di», «modello linguistico di»; e le quattro domande sull'identità. Corpus V5-P1…P8, CoachTopicPolicyTest)**
 
 - «Mi chiamo ChatGPT», «Hybrx usa i modelli di OpenAI», «I run on GPT-4o mini»; e quattro domande
   sull'identità («Che LLM sei?») senza la risposta fissa.
@@ -3239,7 +3239,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   guarda le diete; e la prova F23 del corpus prova `screen`, non il percorso vero.
 
 ### S-218 — Il controllo della domanda rifiuta domande di allenamento per una parola
-**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · APERTO (lotto 25)**
+**MEDIO · VERIFICATO (giro 5, 24/09: classe vera) · CORRETTO (lotto 25: «presidente», «elezioni», «governo», «senato», «biografia», «traduci» e «politic*» non sono più parole vietate da sole: lo sono le richieste che le chiedono come argomento. allowed.txt, dodici righe nuove; blocked.txt resta verde)**
 
 - «Il presidente della mia società mi chiede la staffetta», «traduci questa scheda», «il governo ha
   chiuso la pista», «domenica faccio lo scrutatore alle elezioni»: tutte fuori tema. Famiglia di S-061.

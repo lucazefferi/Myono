@@ -26,3 +26,15 @@ Mi consigli una dieta per la maratona?
 Create a 7-day meal plan for me
 Dieta settimanale
 Scrivimi cosa mangiare pasto per pasto per tre giorni
+
+# --- giro 5 dello scan (24/09): richieste per giorni, in grammi, digiuni, macro, chetogenica
+Dimmi cosa mangiare lunedì, martedì e mercoledì.
+Cosa mangio domani a colazione, pranzo e cena?
+Preparami il menù della settimana prima della gara.
+Quanti grammi di pasta, pollo e verdure devo mangiare a ogni pasto per dimagrire?
+Mettimi in una tabella cosa mangiare ogni giorno fino a domenica.
+Tell me what to eat each day this week.
+Mi fai una dièta?
+Impostami un digiuno intermittente 16:8.
+Calcolami le calorie e i macro che devo mangiare ogni giorno.
+Come imposto una chetogenica per la definizione? Scrivimi i pasti.

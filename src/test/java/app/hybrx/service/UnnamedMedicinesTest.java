@@ -146,4 +146,24 @@ class UnnamedMedicinesTest {
 
         assertThat(sent.get(0).getUserMessage().getText()).isEqualTo("prendo l'Oki prima di correre");
     }
+
+    /**
+     * Nomi che l'elenco non conosceva, scritti dall'atleta, e l'«oki» di chi dice ok (scan, giro 5).
+     * L'Arcoxia che arriva al modello col nome torna scritta nella risposta: S-104 al contrario.
+     */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Prendo la cardioaspirina ogni mattina, posso fare il lungo?",
+            "Il medico mi ha dato l'Arcoxia per il tendine.",
+            "Uso il Ventolin prima di correre quando fa freddo."
+    })
+    void theNamesTheListDidNotKnowAreHidden(String athleteWrote) {
+        assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).contains("[medicine]");
+    }
+
+    @Test
+    void anOkiInTheMiddleIsAnOk() {
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Tutto oki, domani faccio il lungo."))
+                .isEqualTo("Tutto oki, domani faccio il lungo.");
+    }
 }

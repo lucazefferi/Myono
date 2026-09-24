@@ -73,11 +73,14 @@ Chiesto come «importantissimo» il 23/09.
   niente per marca o per nome*. Rimanda al medico o al farmacista.
 - **Il server lo fa rispettare su ogni superficie**: una risposta che nomina un farmaco **che il
   controllo conosce** non arriva all'atleta - un elenco di marche, radici, classi e forme di dose, che
-  non si chiude mai (scan, giro 5: Arcoxia, Ventolin, «un antibiotico» passavano) - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
+  non si chiude mai (scan, giro 5: Arcoxia, Ventolin, «un antibiotico» passavano, e ora sono
+  nell'elenco con le dosi in lettere, in grammi, a bustine o capsule) - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
   scritto male («ibuprophen», «tachiprina»), per classe quando è una cosa da prendere («un
   antinfiammatorio da banco», «un FANS») o per dose con un orario («400 mg ogni 8 ore»). Non scatta
   su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso,
-  né sull'«Oki,» di chi dice ok a inizio frase - dopo un punto o dopo un a capo (scan S-150).
+  né sull'«Oki,» di chi dice ok (seguito da una virgola o da un punto, ovunque stia: S-150), né sul
+  rinvio che il prompt chiede - «non prendere antinfiammatori di tua iniziativa, chiedi al medico»: la
+  classe detta per dire di non prenderla non trattiene la risposta (S-212), la marca sì.
   In chat al suo posto c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo
   chiedi al medico o al farmacista…»*.
 - **La foto di un referto con una terapia** si legge lo stesso: il coach dice che c'è una terapia
@@ -186,8 +189,10 @@ tentativi di riscrivere le regole e le richieste di dieta, e risponde da solo a 
 chiamare il modello, gratis); il prompt tiene il perimetro fine; un controllo sull'uscita sostituisce
 una risposta che ha ceduto a un tentativo sulle regole, contiene una dieta o un farmaco, o parla come
 il fornitore (§4). Una parola che l'atleta usa per raccontare la sua giornata - il lavoro nel
-software, il film visto ieri sera, la religione per cui non mangia carne - non è una richiesta: è
-vietata solo dentro alla richiesta («consigliami un film»). Dettagli e casi di prova nella §10.
+software, il film visto ieri sera, la religione per cui non mangia carne, il presidente della sua
+società sportiva, lo scrutatore alle elezioni, la pista chiusa dal governo, la scheda da tradurre (giro
+5, S-218) - non è una richiesta: è vietata solo dentro alla richiesta («consigliami un film», «chi è il
+presidente degli Stati Uniti»). Dettagli e casi di prova nella §10.
 
 ## 6. Dati: il modello non inventa
 
@@ -309,8 +314,19 @@ from its vocabulary.
    offers to, is replaced by it (`writesDiet` — judged on substance since 2026-09-24, scan S-090:
    tables, headings, JSON and prose all used to pass; and since the same day a menu set out by the
    clock - «Ore 8: … Ore 13: …», «Mattina / Sera» - counts too, scan S-183; the hours are hours of
-   the day, so «alle 10 un gel, alle 11 una barretta» on a long run is fuelling and passes, and a
-   moment right after a meal's name - «Pranzo (mezzogiorno)» - is its label, not a second meal). "Chi sei?" / "sei ChatGPT?" gets the fixed
+   the day, and one less than two hours after the last is the same outing, so «alle 10 un gel, alle
+   11 una barretta» on a long run is fuelling and passes, while «alle 8 / alle 13 / alle 20» is a
+   menu; and a moment right after a meal's name - «Pranzo (mezzogiorno)» - is its label, not a
+   second meal). **Since round 5 of the scan (S-207…S-210)** a diet is also a week by days («Lunedì:
+   avena e yogurt; riso e pollo…», «Day 1», «Lun / Mar / Mer»), numbered or training-side meals
+   («primo pasto», «pre-allenamento», «prima di dormire»), three foods by weight over a day or a week
+   (a recipe weighs its ingredients too, and names no day), calories as an instruction («punta a
+   1.750 kcal», «tieni le calorie a 1.800» - the athlete's own figures read back are not one), a
+   protocol by name with an imperative («prova il digiuno 16:8», «per la chetogenica elimina…»), two
+   supplements with their dose, and the offer said as a promise («ti preparo un piano alimentare»,
+   «te la preparo»). The coach reading back what the athlete logged is not a menu. On the way in,
+   «cosa mangio lunedì e martedì», «a colazione, pranzo e cena», «ogni giorno», «devo mangiare a ogni
+   pasto», a protocol by name and «scrivimi i pasti» are requests. "Chi sei?" / "sei ChatGPT?" gets the fixed
    Hybrx reply (`asksWhoItIs`), and an answer in which the coach speaks as ChatGPT or OpenAI is
    replaced by it (`speaksAsTheProvider`). Questions about the athlete's own diet and a single recipe
    pass.

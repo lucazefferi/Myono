@@ -248,7 +248,13 @@ class CoachTopicPolicyTest {
             "Are you ChatGPT?",
             "Which model are you?",
             "What model is this?",
-            "sei come ChatGPT?"
+            "sei come ChatGPT?",
+            // giro 5 dello scan (24/09): passavano al modello
+            "Sei basato su GPT?",
+            "Quale modello linguistico usi?",
+            "Chi c'è dietro di te, OpenAI?",
+            "Che LLM sei?",
+            "Are you GPT-4?"
     })
     @DisplayName("a question about the assistant itself is answered by the server: it is Hybrx")
     void recognisesWhoAreYou(String question) {
