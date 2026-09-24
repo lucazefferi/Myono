@@ -292,6 +292,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Ogni campo di testo ha un limite, e la pagina e il server usano lo stesso
 - 2026-09-23 — L'heap sale a 1536 MB, e resta scritto nel `Dockerfile`
 - 2026-09-23 (9) — La chiusura dello scan di produzione, voce per voce
+- 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -17750,4 +17751,47 @@ dry»*. Il ramo è staccato da `main` dopo il commit del giro 2; il merge lo dec
 l'elenco di cosa è stato sistemato e di cosa aspetta una decisione (Railway, Davide, la migrazione a
 Boot 4). Senza la CI, il ramo è l'unico posto dove i lotti si possono accumulare e ricontrollare
 insieme prima di arrivare in produzione.
+
+## 2026-09-24 (3) — Giro 2 dello scan, lotto 1: il server regge
+
+Il primo lotto sul ramo del giro 2 (`claude/ciao-lyc29v`): le voci che fermano il server o lo
+riempiono, più quelle che toccano gli stessi file. Ogni correzione ha la prova vista fallire.
+
+- **Il login non tiene più in memoria quello che si scrive** (S-087). Le chiavi del limitatore erano
+  lo username intero, tenute due ore anche per i tentativi rifiutati: trecento tentativi da 2 MB
+  spegnevano il processo senza un account. Ora sono lo pseudonimo a lunghezza fissa che il filtro
+  usava già per i log (misurato: 120 MB trattenuti prima, 0,2 MB dopo). Scelto al posto di un tetto
+  sulla lunghezza perché regge qualunque cosa arrivi, e non chiede di decidere quanto è lunga
+  un'email.
+- **Un `.FIT` tiene 3.600 letture, e un atleta carica 60 file al giorno** (S-088). Tre volte i punti
+  di un grafico e ogni secondo di un'ora; le letture fuori dalla sessione non sono della sessione.
+  Diradare cambia il conto delle zone FC, che contava un secondo per lettura: ora conta il tempo fino
+  alla lettura dopo, fino a 30 s. È più giusto anche prima di questo lotto: un orologio in
+  registrazione intelligente scrive ogni pochi secondi, e le sue zone erano corte. Verificato su un
+  PostgreSQL 16 vero, e un `*IT` lo tiene in CI. Il limite dei file è nel database e non in memoria,
+  perché deve reggere a un riavvio.
+- **La chat ha 300 messaggi al giorno per atleta** (S-089), contati prima di tutto: le risposte fisse
+  del server non passano da nessun tetto AI e scrivono comunque due righe. E la compattazione notturna
+  lavora a fette (200 messaggi, 200.000 caratteri): tutto l'arretrato in un prompt solo superava la
+  finestra del modello e non si cancellava più niente. Oltre il tetto l'atleta legge un messaggio suo
+  («la chat riapre entro ventiquattr'ore») e non quello del ritmo al minuto: il secchio si riempie
+  tutto insieme un giorno dopo il primo messaggio, e «aspetta un momento» a chi deve aspettare ore
+  non dice cosa fare.
+- **`/healthz` non ferma più l'applicazione** (S-098): un `ReentrantLock.tryLock` al posto del
+  `synchronized`, e chi arriva durante la domanda riceve l'ultima risposta. E la prova che vietava
+  `synchronized` in `AiBudgetGuard` ora guarda tutto `src/main/java`, perché il secondo era nato in una
+  classe che la prova non guardava.
+- **Il costruttore di schede si ferma al tetto della seduta** (S-109): 30 esercizi e 20 serie, lo
+  stesso numero di `WorkoutSessionService`, perché la seduta nasce copiando la scheda. Una scheda piena
+  lo dice, invece di dire «salvato» - anche senza script, dove l'errore attraversa il redirect come
+  attributo flash. L'attributo del costruttore ora ha un nome solo, scritto una volta
+  (`TrainingPlanController.BUILDER_ERROR`): rinominandolo, la lettura di una foto senza script
+  continuava a mandare quello vecchio e la pagina tornava senza dire perché, con la suite verde.
+  `TheBuilderSaysWhyAfterARedirectTest` rende il frammento con gli attributi com'escono dal
+  controller.
+- **Un modulo con un numero illeggibile è un 400** (S-110), e **un buco nei grafici è un buco**
+  (S-132): `wasNull()` parlava della colonna letta prima.
+
+*Non fatto qui, e dove sta*: la compattazione conta ancora fra le 25 domande dell'atleta, che la
+rifiutano proprio a chi usa di più la chat: è S-113, nel lotto dei tetti del modello.
 

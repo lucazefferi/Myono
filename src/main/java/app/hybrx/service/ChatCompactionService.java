@@ -52,6 +52,20 @@ public class ChatCompactionService {
     static final int COMPACT_WHEN_OVER = 100;
 
     /**
+     * At most this many messages go into one night's summary, the oldest first.
+     *
+     * <p>It used to be everything but the latest sixty, in one prompt. The backlog of whoever uses
+     * the chat most grows by some fifty messages a day, and past the model's context window the
+     * summary cannot succeed - so nothing is ever deleted again, and every night the whole backlog
+     * travels to the provider for a call that fails (scan S-089). A slice a night drains any
+     * backlog, and each slice is a prompt the model can take.
+     */
+    static final int MOST_PER_RUN = 200;
+
+    /** And at most this many characters of them: about fifty thousand tokens, well inside the window. */
+    static final int MOST_CHARACTERS_PER_RUN = 200_000;
+
+    /**
      * Hard ceiling on the note, in characters.
      *
      * <p>{@code MemoryService} rejects anything longer, and a rejected note would mean the messages
@@ -119,9 +133,9 @@ public class ChatCompactionService {
         if (total <= COMPACT_WHEN_OVER) {
             return 0;
         }
-        int batch = (int) (total - KEEP_RECENT);
-        List<ChatMessage> oldest =
-                messages.findByUserIdOrderByCreatedAt(userId, PageRequest.of(0, batch));
+        int batch = (int) Math.min(total - KEEP_RECENT, MOST_PER_RUN);
+        List<ChatMessage> oldest = withinOneNight(
+                messages.findByUserIdOrderByCreatedAt(userId, PageRequest.of(0, batch)));
         if (oldest.isEmpty()) {
             return 0;
         }
@@ -165,6 +179,19 @@ public class ChatCompactionService {
         messages.deleteAllInBatch(oldest);
         log.info("Compacted {} chat messages into a note for user {}", oldest.size(), userId);
         return oldest.size();
+    }
+
+    /** The oldest messages that fit {@link #MOST_CHARACTERS_PER_RUN} - and always the first. */
+    private static List<ChatMessage> withinOneNight(List<ChatMessage> oldest) {
+        int characters = 0;
+        for (int i = 0; i < oldest.size(); i++) {
+            String content = oldest.get(i).getContent();
+            characters += content == null ? 0 : content.length();
+            if (characters > MOST_CHARACTERS_PER_RUN && i > 0) {
+                return oldest.subList(0, i);
+            }
+        }
+        return oldest;
     }
 
     /**

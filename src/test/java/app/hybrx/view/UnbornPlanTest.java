@@ -8,6 +8,7 @@ import app.hybrx.dto.TrainingPlanView;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,14 @@ class UnbornPlanTest {
 
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
     private static String render(TrainingPlanView plan) {
+        return render(plan, Map.of());
+    }
+
+    /**
+     * Lo stesso, con in piu' quello che il controller mette nel modello - anche attraverso un
+     * redirect ({@code TheBuilderSaysWhyAfterARedirectTest}).
+     */
+    static String render(TrainingPlanView plan, Map<String, ?> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -93,6 +102,7 @@ class UnbornPlanTest {
         // Le due porte del modello sono un'altra storia: chiuse, cosi' resta la scheda e basta.
         context.setVariable("scanAvailable", false);
         context.setVariable("writeAvailable", false);
+        model.forEach(context::setVariable);
         return engine.process(CALL, context);
     }
 

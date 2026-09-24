@@ -54,6 +54,14 @@ public class TrainingPlanController {
     private static final String BUILDER = "fragments/plan-builder :: builder";
 
     /**
+     * The one line of error above the builder: in the model for HTMX, as a flash attribute across
+     * the redirect for a plain form post. One name for both roads, because the fragment reads one -
+     * and when the fragment's name changed for the full schedule (scan S-109), the scan kept
+     * sending the old one without a script, and the page came back without saying why.
+     */
+    private static final String BUILDER_ERROR = "builderError";
+
+    /**
      * I due passi della creazione guidata, che una proposta di Hybrx rimpiazza in blocco: il
      * blocco, come nome di vista.
      *
@@ -355,7 +363,7 @@ public class TrainingPlanController {
         if (htmx == null && scanned.messageKey() != null) {
             // Survives the redirect, and lands in the model under the same name the swapped
             // fragment uses - so the template has one expression, not two.
-            redirect.addFlashAttribute("scanError", scanned.messageKey());
+            redirect.addFlashAttribute(BUILDER_ERROR, scanned.messageKey());
         }
         return answer(planId, scanned.messageKey(), htmx, model);
     }
@@ -402,9 +410,17 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
         keepWhatWasTyped(planId, form);
         UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
+        if (added == null) {
+            // A full schedule (scan S-109): nothing was added, and "saved" would say otherwise.
+            if (htmx == null) {
+                redirect.addFlashAttribute(BUILDER_ERROR, "plan.exercise.full");
+            }
+            return answer(planId, "plan.exercise.full", htmx, model);
+        }
         model.addAttribute("savedKey", "saved.exercise");
         // La carta appena creata arriva APERTA - "e la card deve essere aperta" - e senza script la
         // risposta e' un redirect con l'ancora su di lei. Deciso qui e non dallo script, cosi' la
@@ -581,7 +597,7 @@ public class TrainingPlanController {
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
                 model.addAttribute("scanAvailable", vision.isAvailable());
-                model.addAttribute("scanError", errorKey);
+                model.addAttribute(BUILDER_ERROR, errorKey);
                 return BUILDER;
             }).orElse("redirect:/plans");
         }

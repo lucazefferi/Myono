@@ -1378,7 +1378,7 @@ raggruppano.
 ---
 
 ### S-087 — Il limitatore del login tiene in memoria lo username intero: chiunque, senza account, esaurisce l'heap e spegne il processo
-**ALTO · VERIFICATO (giro 2: filtro e limitatore veri, eseguito) + PLAUSIBILE (il proxy di Railway) · APERTO**
+**ALTO · VERIFICATO (giro 2: filtro e limitatore veri, eseguito) + PLAUSIBILE (il proxy di Railway) · CORRETTO (le chiavi del limitatore usano lo pseudonimo a lunghezza fissa, LoginThrottleFilter; AHugeUsernameIsNotKeptTest vista fallire; misurato: 120 MB trattenuti prima, 0,2 MB dopo)**
 
 - **Dove**: `LoginThrottleFilter.java:76` normalizza lo username senza un limite di lunghezza;
   `:86-88` l'`&` senza cortocircuito (voluto, S-025) crea le chiavi `login:ip-email:…|<email>` e
@@ -1404,7 +1404,7 @@ raggruppano.
 - **Sforzo**: piccolo (un'ora).
 
 ### S-088 — Un solo atleta riempie il disco del database con file `.FIT` validi
-**ALTO · VERIFICATO (giro 2: validatore e parser veri, eseguito) + PLAUSIBILE (i byte su disco) · APERTO**
+**ALTO · VERIFICATO (giro 2: validatore e parser veri, eseguito) + PLAUSIBILE (i byte su disco) · CORRETTO (un'attività tiene al massimo 3.600 letture dentro la sua sessione, FitImportService.samplesToKeep; 60 file al giorno per atleta contati nel database, UploadService.FILES_PER_DAY; le zone FC contano il tempo fra le letture. AFitFileKeepsWhatAChartNeedsTest, TheUploadsHaveADailyLimitTest e TheTelemetryReadsAsItWasRecordedIT, viste fallire, l'IT su PostgreSQL 16 locale)**
 
 - **Dove**: l'unico tetto è `app.import.max-samples=500000` per file (`application.properties:126`,
   `GarminFitParser`), ricavato dall'heap e non dal disco; `FitImportService.java:81` scrive **ogni**
@@ -1429,7 +1429,7 @@ raggruppano.
 - **Sforzo**: piccolo (mezza giornata con le prove).
 
 ### S-089 — La chat salva senza limite le risposte fisse del server, e la compattazione notturna non ha un tetto
-**ALTO · VERIFICATO (giro 2: `ChatService` e `ChatCompactionService` veri, eseguito) + PLAUSIBILE (il rifiuto del fornitore oltre i 128k) · APERTO**
+**ALTO · VERIFICATO (giro 2: `ChatService` e `ChatCompactionService` veri, eseguito) + PLAUSIBILE (il rifiuto del fornitore oltre i 128k) · CORRETTO (300 messaggi al giorno per atleta, contati prima di tutto, ChatController; la compattazione a fette di 200 messaggi e 200.000 caratteri. TheChatHasADailyPaceTest e ChatCompactionServiceTest.aLongBacklogGoesASliceAtATime, viste fallire)**
 
 - **Dove**: `ChatController.java:235` (`POST /chat/messages`: c'è solo il limite delle foto) e
   `:115` (`/chat/ask`: nessuno); `ChatService.java:317/323/328` → `answerFixed` (`:495`): fuori tema,
@@ -1650,7 +1650,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-098 — `/healthz` fa la query dentro un `synchronized`: con il database lento ferma tutta l'app
-**MEDIO · VERIFICATO (giro 2: controller vero con thread virtuali, eseguito) · APERTO**
+**MEDIO · VERIFICATO (giro 2: controller vero con thread virtuali, eseguito) · CORRETTO (ReentrantLock.tryLock, e chi arriva durante la domanda riceve l'ultima risposta; TheHealthCheckDoesNotStallTheAppTest vista fallire (4,3 s prima); TheBudgetLockDoesNotPinTest ora vieta synchronized in tutto src/main/java)**
 
 - **Dove**: `ReadinessController.java:73-88`, `private synchronized boolean isReady()` con la query
   dentro; `:78` scrive `checkedAt` **prima** della query. Endpoint pubblico (`SecurityConfig.java:234`),
@@ -1876,7 +1876,7 @@ raggruppano.
 - **Sforzo**: banale.
 
 ### S-109 — I tetti di esercizi e serie per scheda non valgono per i bottoni «+» del costruttore
-**BASSO · VERIFICATO (giro 2: letti i due metodi e l'entità) · APERTO**
+**BASSO · VERIFICATO (giro 2: letti i due metodi e l'entità) · CORRETTO (i tetti della seduta, 30 esercizi e 20 serie, sui due + del costruttore, e una scheda piena lo dice, anche senza script dopo il redirect; APlanHoldsWhatASessionCanTest, AFullScheduleSaysSoTest e TheBuilderSaysWhyAfterARedirectTest, viste fallire)**
 
 - **Dove**: `TrainingPlanService.java:316` (`addExercise`) e `:423` (`addSet`) non guardano
   `MAX_EXERCISES_PER_PLAN` e `MAX_SETS_PER_EXERCISE` (12 e 12, `:61-62`), che valgono per le strade del
@@ -1891,7 +1891,7 @@ raggruppano.
 - **Sforzo**: piccolo.
 
 ### S-110 — Un numero illeggibile in un modulo è un 500
-**BASSO · VERIFICATO (giro 2: controller vero con il gestore degli errori vero, eseguito) · APERTO**
+**BASSO · VERIFICATO (giro 2: controller vero con il gestore degli errori vero, eseguito) · CORRETTO (BindException nel gestore che risponde 400; AClientMistakeIsNotOurErrorTest.anUnreadableNumberInAFormIsABadRequest vista fallire)**
 
 - **Dove**: `GlobalMvcExceptionHandler.java:65-114` gestisce `TypeMismatchException` e gli errori di
   lettura, non `BindException`/`MethodArgumentNotValidException`, che cadono sul gestore generico
@@ -2225,7 +2225,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: medio. Decisione e azione su Railway.
 
 ### S-132 — I grafici dell'attività leggono i buchi come zeri
-**MEDIO · VERIFICATO (giro 2: repository vero su PostgreSQL 16 locale, eseguito dal subagente; riga riletta da me) · APERTO**
+**MEDIO · VERIFICATO (giro 2: repository vero su PostgreSQL 16 locale, eseguito dal subagente; riga riletta da me) · CORRETTO (il valore si legge per ultimo, prima di wasNull(); TheTelemetryReadsAsItWasRecordedIT, vista fallire su PostgreSQL 16 locale)**
 
 - **Dove**: `TelemetryQueryRepository.java:50-51`: `double value = rs.getDouble("value"); …
   new Sample(rs.getInt("offset_s"), rs.wasNull() ? null : value)`. Gli argomenti si valutano da

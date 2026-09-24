@@ -82,14 +82,20 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         // address against one account with no ceiling overall (scan S-025). The price is that an
         // attacker can hold one account's sign-in for a quarter of an hour; the alternative was an
         // account that could be guessed.
+        //
+        // The account is named in the keys by its pseudonym, never by what was typed: the keys live
+        // for two hours, refused attempts included, and a form may carry a 2 MB username. Keyed by
+        // the text itself, three hundred such attempts filled the heap and stopped the process
+        // without an account (scan S-087). The pseudonym is fixed-length and still one per address.
         String network = networkOf(ip);
+        String account = pseudonym(email);
         boolean allowed = rateLimiter.tryConsume("login:ip:" + network, perIp, WINDOW)
-                & rateLimiter.tryConsume("login:ip-email:" + network + "|" + email, perIpAndEmail, WINDOW)
-                & rateLimiter.tryConsume("login:account:" + email, PER_ACCOUNT, ACCOUNT_WINDOW);
+                & rateLimiter.tryConsume("login:ip-email:" + network + "|" + account, perIpAndEmail, WINDOW)
+                & rateLimiter.tryConsume("login:account:" + account, PER_ACCOUNT, ACCOUNT_WINDOW);
 
         if (!allowed) {
             // Audit trail carries the IP but never the submitted password (spec §7.10).
-            securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, pseudonym(email));
+            securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, account);
             refuse(request, response);
             return;
         }
@@ -108,7 +114,8 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
     }
 
     /**
-     * The address as it may appear in a log line: a salted SHA-256, truncated.
+     * The address as it may appear in a log line, and as the limiter's buckets name it: a salted
+     * SHA-256, truncated to sixteen hex digits whatever was typed (scan S-087).
      *
      * <p>It was {@code String.hashCode()}: 32 bits, no salt, reversible by a multiplication - a
      * field named "hash" that let anybody reading the log confirm that a named person has an

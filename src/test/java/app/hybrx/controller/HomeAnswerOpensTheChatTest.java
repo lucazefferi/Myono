@@ -59,7 +59,8 @@ class HomeAnswerOpensTheChatTest {
         controller = new ChatController(chat, history, currentUser,
                 mock(MessageSource.class), mock(PhotoReadingService.class),
                 mock(CoachActionTurns.class), mock(PhotoUploadLimit.class),
-                mock(PhotoIntake.class), mock(DashboardCommentService.class, RETURNS_DEEP_STUBS));
+                mock(PhotoIntake.class), mock(DashboardCommentService.class, RETURNS_DEEP_STUBS),
+                new app.hybrx.util.RateLimiter(), 300);
     }
 
     @Test

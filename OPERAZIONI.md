@@ -309,6 +309,15 @@ September 2026, C-2). Which is also why **a RUNNING import left behind by a rest
 rather than retried**: if it took the process down once, retrying it takes the process down again,
 every time it comes back. The athlete is told to upload the file again if it should be retried.
 
+**What an import keeps, and how many a day** (scan S-088). A valid file could carry half a million
+readings and every one was written: one upload of twenty such files filled the 500 MB volume and
+PostgreSQL stopped writing for everybody. Now an activity keeps at most **3,600** readings - those
+inside its own session, thinned evenly, three times what a chart draws - and the heart-rate zones
+count the seconds between readings (up to 30) rather than the readings. And an athlete queues at most
+**60 files in a rolling day**, counted in `import_jobs`; the file over the limit is not even stored,
+and the athlete reads `import.upload.daily-limit`. Worst case, some tens of megabytes a day for the
+most determined account, which the disk alert of S-008 would see.
+
 ---
 
 ## 4. Backups and recovery
@@ -654,6 +663,13 @@ AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
 ```
 
 This is configuration, not an account privilege that can be granted from the UI.
+
+**The chat has a daily ceiling of its own, before any of these**: `app.ratelimit.chat-messages-per-day`,
+300 per athlete. The fixed answers - off-topic, diet, "who are you" - never reach the model, so no AI
+allowance counts them, and each still writes two rows: a script with a session filled the database
+volume that way without spending anything (scan S-089). Over the ceiling the athlete reads
+`chat.error.dailyLimit` - the chat opens again within twenty-four hours, because the bucket refills
+whole a day after its first message, not a little at a time.
 
 ### What it costs as the user base grows, and the one setting that blocks it first
 

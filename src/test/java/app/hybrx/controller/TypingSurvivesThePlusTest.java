@@ -100,7 +100,8 @@ class TypingSurvivesThePlusTest {
         controller.moveExercise(PLAN, EXERCISE, "up", form, "true", model());
         controller.removeSet(PLAN, EXERCISE, SET, form, "true", model());
         controller.removeExercise(PLAN, EXERCISE, form, "true", model());
-        controller.addExercise(PLAN, form, "true", model());
+        controller.addExercise(PLAN, form, "true", model(),
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         // Una per comando: quattro comandi, quattro salvataggi.
         verify(plans, org.mockito.Mockito.times(4)).saveAll(eq(ATHLETE), eq(PLAN), any());

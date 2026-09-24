@@ -198,4 +198,31 @@ class ChatCompactionServiceTest {
         verify(messages, never()).deleteAllInBatch(any());
         verify(memory, never()).remember(any(), anyString(), any());
     }
+
+    /**
+     * Scan S-089: the backlog of a heavy chat user used to go to the model in one prompt - 5,000
+     * messages were ten million characters, past any context window, so the summary failed and
+     * nothing was ever deleted again. One night takes a slice the model can read.
+     */
+    @Test
+    @DisplayName("a backlog of thousands is compacted a slice at a time")
+    void aLongBacklogGoesASliceAtATime() {
+        List<ChatMessage> backlog = new java.util.ArrayList<>();
+        for (int i = 0; i < 400; i++) {
+            backlog.add(message("x".repeat(2_000)));
+        }
+        ArgumentCaptor<Pageable> asked = ArgumentCaptor.forClass(Pageable.class);
+        when(messages.countByUserId(USER)).thenReturn(5_000L);
+        when(messages.findByUserIdOrderByCreatedAt(eq(USER), asked.capture())).thenAnswer(call -> {
+            Pageable page = call.getArgument(1);
+            return backlog.subList(0, Math.min(page.getPageSize(), backlog.size()));
+        });
+        modelReplies("Prefers morning sessions.");
+
+        int replaced = service.compact(client, USER);
+
+        assertThat(asked.getValue().getPageSize()).isLessThanOrEqualTo(ChatCompactionService.MOST_PER_RUN);
+        assertThat(replaced).isPositive();
+        assertThat(replaced * 2_000).isLessThanOrEqualTo(ChatCompactionService.MOST_CHARACTERS_PER_RUN);
+    }
 }

@@ -311,14 +311,20 @@ public class TrainingPlanService {
      * niente e su cui il primo gesto e' sempre lo stesso: aggiungere la riga. Vuota perche' i numeri
      * sono esattamente cio' che l'atleta sta per scrivere, ed e' gia' il contenuto normale di una
      * scheda appena nata.
+     *
+     * <p><b>E si ferma dove si ferma la seduta</b> (scan S-109): una scheda piena restituisce vuoto e
+     * non scrive niente. Il «+» e' un bottone, e un bottone e' qualcosa che un ritentativo bloccato
+     * preme in un ciclo; il numero e' quello della seduta, che nasce copiando la scheda.
      */
     @Transactional
     public java.util.Optional<UUID> addExercise(UUID userId, UUID planId) {
-        return plans.findByIdAndUserId(planId, userId).map(plan -> {
-            TrainingPlanExercise added = plan.addExercise(ids.newId(), exerciseName(null), null);
-            added.addSet(ids.newId(), null, null, null);
-            return added.getId();
-        });
+        return plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getExercises().size() < WorkoutSessionService.MAX_EXERCISES_PER_SESSION)
+                .map(plan -> {
+                    TrainingPlanExercise added = plan.addExercise(ids.newId(), exerciseName(null), null);
+                    added.addSet(ids.newId(), null, null, null);
+                    return added.getId();
+                });
     }
 
     /**
@@ -418,11 +424,15 @@ public class TrainingPlanService {
      *
      * <p>Blank all the way down, rest included, for the reason in {@link #addExercise}: the textbook
      * rest is filled in at the save, when there are reps to read it from.
+     *
+     * <p>Up to the session's ceiling of sets, and silently nothing past it, for the reason in
+     * {@link #addExercise} (scan S-109).
      */
     @Transactional
     public void addSet(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
+                .filter(exercise -> exercise.getSets().size() < WorkoutSessionService.MAX_SETS_PER_EXERCISE)
                 .ifPresent(exercise -> exercise.addSet(ids.newId(), null, null, null));
     }
 

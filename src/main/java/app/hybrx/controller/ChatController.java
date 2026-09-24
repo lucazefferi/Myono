@@ -2,12 +2,14 @@ package app.hybrx.controller;
 
 import app.hybrx.dto.TextLimits;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +33,7 @@ import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.PhotoReadingService;
+import app.hybrx.util.RateLimiter;
 
 /**
  * The chat screen (RF-10).
@@ -52,6 +55,8 @@ public class ChatController {
     private final MessageSource messages;
     private final PhotoReadingService photos;
     private final CoachActionTurns actionTurns;
+    private final RateLimiter rateLimiter;
+    private final long messagesPerDay;
 
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
@@ -59,7 +64,11 @@ public class ChatController {
             CoachActionTurns actionTurns,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake,
-            DashboardCommentService comments) {
+            DashboardCommentService comments,
+            RateLimiter rateLimiter,
+            @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay) {
+        this.rateLimiter = rateLimiter;
+        this.messagesPerDay = messagesPerDay;
         this.comments = comments;
         this.photoLimit = photoLimit;
         this.intake = intake;
@@ -241,6 +250,15 @@ public class ChatController {
             Model model) {
 
         CurrentUser user = currentUserProvider.get();
+        // Per atleta, al giorno, e prima di tutto. Ogni messaggio scrive due righe, e le risposte
+        // fisse del server - fuori tema, dieta, «chi sei» - non passano da nessun tetto AI: uno
+        // script con la sessione riempiva il disco del database senza spendere un centesimo (scan
+        // S-089). I tetti AI restano quelli che contano le chiamate al modello. Il messaggio e' suo e
+        // non quello del ritmo al minuto: il secchio si riempie tutto insieme a fine giornata, e
+        // «aspetta un momento» detto a chi deve aspettare ore e' un errore che non dice cosa fare.
+        if (!rateLimiter.tryConsume("chat:user:" + user.id(), messagesPerDay, Duration.ofDays(1))) {
+            return refuse(model, user.id(), conversationId, "chat.error.dailyLimit");
+        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(user.id(), photos)) {

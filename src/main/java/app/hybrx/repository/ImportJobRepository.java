@@ -71,6 +71,9 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
 
     boolean existsByUserIdAndFileSha256(UUID userId, String fileSha256);
 
+    /** How many files this athlete queued since {@code after}: the daily limit of uploads (scan S-088). */
+    long countByUserIdAndCreatedAtAfter(UUID userId, Instant after);
+
     /**
      * Forgets an attempt at this file that failed, so the file can be uploaded again.
      *

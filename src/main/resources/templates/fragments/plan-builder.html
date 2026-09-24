@@ -39,8 +39,8 @@
 */-->
 <div th:fragment="builder" id="plan-builder" hx-disabled-elt="find button">
 
-    <div class="alert alert-error" th:if="${scanError}" th:text="#{${scanError}}">
-        The photo could not be read.
+    <div class="alert alert-error" th:if="${builderError}" th:text="#{${builderError}}">
+        This schedule cannot take that.
     </div>
     <div class="alert alert-success" th:if="${successKey}"
          th:text="#{${successKey}(${successArgs})}">Written.</div>

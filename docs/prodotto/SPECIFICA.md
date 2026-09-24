@@ -1020,9 +1020,12 @@ PostgreSQL sulla stessa macchina o su istanza gestita entry-level.
 | Utenti registrati | 500 | Beta chiusa / early adopters |
 | Utenti attivi/giorno | 50 | ~10% della base |
 | Attività per utente | ~100 storiche + 5/settimana | Atleta amatoriale strutturato |
-| Sample telemetria per attività | ~3.600–8.000 | Registrazione a 1 Hz, sessioni 1–2 h |
+| Sample telemetria per attività | ~3.600–8.000, **al massimo 3.600 salvati** | Registrazione a 1 Hz, sessioni 1–2 h |
 | Righe telemetria a regime (12 mesi) | ~300–400 M | Ben dentro le capacità di una singola istanza TimescaleDB con compressione |
 | Messaggi chat/giorno | ~500 | 50 utenti × ~10 messaggi |
+
+> **[v4.0] (2026-09-24)** Dal 24/09 un'attività salva al massimo 3.600 letture, diradate in modo
+> uniforme oltre l'ora a 1 Hz (scan S-088): le righe a regime sono meno della stima qui sopra.
 
 ## 3.2 Target di performance
 
@@ -1515,6 +1518,11 @@ inline nei template.
   che l'heap può permettersi — un quarto dell'heap massimo a 192 byte per campione — così su
   `-Xmx512m` sono circa 700.000, e su un heap più piccolo scende da solo. Il `.fit` in ingresso non
   supera i **4 MiB**. Un crash del parser segna il job, non abbatte l'applicazione.
+  > **[v4.0] (2026-09-24)** Il tetto sopra riguarda l'heap, non il disco: un file valido con mezzo
+  > milione di letture le scriveva tutte, e una richiesta da venti file riempiva il volume. Ora
+  > un'attività tiene al massimo **3.600 letture**, quelle dentro la sua sessione, diradate in modo
+  > uniforme; le zone FC contano il tempo fra una lettura e la successiva (fino a 30 s) invece di un
+  > secondo per lettura; e un atleta carica al massimo **60 file in 24 ore**. Scan S-088.
   > **[v1.5] (2026-09-25)** Prima diceva solo «cap sui record letti», e il tetto era valutato
   > *dopo* che l'SDK aveva materializzato tutti i record in heap: con `-Xmx512m` servivano 641 MB
   > per arrivare a valutarlo, cioè un `.fit` da ~7 MB terminava il processo

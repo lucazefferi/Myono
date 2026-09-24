@@ -37,6 +37,11 @@ public record UploadResult(String filename, Outcome outcome, UUID jobId, String 
         return new UploadResult(filename, Outcome.DUPLICATE, null, "import.upload.duplicate");
     }
 
+    /** A file over the athlete's daily limit of uploads (scan S-088): refused, not read. */
+    public static UploadResult overTheDailyLimit(String filename) {
+        return new UploadResult(filename, Outcome.REJECTED, null, "import.upload.daily-limit");
+    }
+
     public static UploadResult rejected(String filename, FitFileValidator.Rejection rejection) {
         return new UploadResult(filename, Outcome.REJECTED, null, messageKeyFor(rejection));
     }
