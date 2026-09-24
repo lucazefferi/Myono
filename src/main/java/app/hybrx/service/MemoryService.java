@@ -304,11 +304,13 @@ public class MemoryService {
         try {
             float[] embedding = model.embed(cleaned);
             // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
-            // never pruned; an observation the application wrote goes past three hundred, and the
-            // sentence about the goals is replaced at the next «Analizza». Judged a duplicate of
-            // either, the athlete's sentence was not written, and went with it (giri 6 e 7).
+            // never pruned; an observation the application wrote goes past three hundred; and the
+            // sentence about the goals is replaced at the next «Analizza», so it never says anything
+            // for another note. Judged a duplicate of one that goes, a sentence was not written and
+            // went with it (giri 6, 7 e 8).
             List<MemoryEntry> alreadySaid = memories
                     .findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT).stream()
+                    .filter(near -> near.source() != MemorySource.PROFILE)
                     .filter(near -> source.isGenerated() || near.source() == MemorySource.CHAT_NOTE)
                     .toList();
             if (!alreadySaid.isEmpty()) {

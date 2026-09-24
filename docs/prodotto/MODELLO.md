@@ -73,13 +73,17 @@ Chiesto come «importantissimo» il 23/09.
   - il protocollo che l'atleta segue già («visto che fai digiuno intermittente…»), le sue calorie
   rilette («oggi stai a 1.250 kcal»), i pasti di ieri mostrati o riassunti, il cibo intorno
   all'allenamento senza grammi («pre allenamento: una banana»), una settimana di allenamento che
-  nomina un cibo - e le domande sui pasti che non chiedono di scriverli («mi serve una mano con i pasti
+  nomina un cibo in meno di quattro giorni (in quattro è un menu, anche con l'allenamento accanto:
+  S-228) - e le domande sui pasti che non chiedono di scriverli («mi serve una mano con i pasti
   prima della gara», «Carb cycling?»). Il cibo intorno all'allenamento conta come un pasto con i
-  grammi, o in una giornata che ha anche la colazione o la cena: tre pasti così sono un menu (giri 6
-  e 7 dello scan; dove finisce il consiglio generico lo decide Davide). Sono dieta
+  grammi, o in una giornata che ha anche un pasto con il suo nome - colazione, pranzo, cena, ma per
+  ora anche spuntino, merenda o «le 17»: tre pasti così sono un menu (giri 6-8 dello scan; dove
+  finisce il consiglio generico lo decide Davide, `docs/lavoro/DA-FARE.md` §13.12). Sono dieta
   anche le calorie dette come dovere («dovresti mangiare 1.800 calorie al giorno», «eat around
-  2,100 calories» ad aprire la frase: «un lungo consuma 2.000 kcal» è un fatto), i tre
-  macronutrienti a peso o due in una frase che li dà al giorno, due integratori con la dose prima o
+  2,100 calories» ad aprire la clausola: «un lungo consuma 2.000 kcal» è un fatto, e per ora passa
+  anche «da domani mangia 1.800 kcal», con qualcosa davanti al verbo, S-228), i macronutrienti a
+  peso, due o tre, in una frase che li dà al giorno (non ancora «nella giornata di oggi»: S-228),
+  due integratori con la dose prima o
   dopo il nome, una dieta con un nome che l'elenco non aveva («low carb»), i giorni scritti in
   lettere o come chiavi di un JSON. Restano fuori, dette, due forme che un elenco di parole non
   riconosce: un menu in prosa con il cibo prima dell'ora, e i pasti segnati solo con le emoji
@@ -96,7 +100,9 @@ Chiesto come «importantissimo» il 23/09.
   non si chiude mai (scan, giro 5: Arcoxia, Ventolin, «un antibiotico» passavano, e ora sono
   nell'elenco con le dosi in lettere, in grammi, a bustine o capsule) - per marca (Oki, Okitask, Moment, Toradol, Voltadol…), per principio attivo anche
   scritto male («ibuprophen», «tachiprina»), per classe quando è una cosa da prendere («un
-  antinfiammatorio da banco», «un FANS») o per dose con un orario («400 mg ogni 8 ore»). Non scatta
+  antinfiammatorio da banco», «un FANS») o per dose con un orario («400 mg ogni 8 ore», «due puff
+  al bisogno»). Una dose seguita da «di» e un nome la decide il nome: se l'elenco non lo conosce
+  passa («due puff di Symbicort al bisogno», S-228). Non scatta
   su «l'effetto antinfiammatorio del ghiaccio», su «take a moment» né sui «fans» lungo il percorso,
   né sull'«Oki,» di chi dice ok (seguito da una virgola o da un punto, ovunque stia: S-150), né sul
   rinvio che il prompt chiede - «non prendere antinfiammatori di tua iniziativa, chiedi al medico»: la
@@ -104,7 +110,9 @@ Chiesto come «importantissimo» il 23/09.
   dose di un nutriente o di un integratore: «25 g di proteine quattro volte al giorno», «una bustina
   di maltodestrine prima della gara», «one sachet of electrolytes as needed» (giro 6). E non su una
   classe detta come effetto: «un effetto antidolorifico del ghiaccio», «il caffè è un diuretico», «il
-  miglior sonnifero», «a mild analgesic effect»; né sull'«Oki doki» di chi saluta. Una dose in grammi
+  miglior sonnifero», «a mild analgesic effect»; né sull'«Oki doki» di chi saluta. Le eccezioni
+  valgono ognuna per la sua parola: «il ghiaccio è un antidolorifico» e «il miglior antidolorifico»
+  trattengono la risposta, anche quando è un modo di dire (S-228). Una dose in grammi
   conta solo a ore («1 g ogni 8 ore»): i grammi sono anche quelli del cibo.
   In chat al suo posto c'è *«Sui farmaci non do consigli, né se prenderli né quali: per questo
   chiedi al medico o al farmacista…»*.
@@ -351,11 +359,13 @@ from its vocabulary.
    («primo pasto», «pre-allenamento», «prima di dormire»), three foods by weight over a day or a week
    (a recipe weighs its ingredients too, and names no day), calories as an instruction («punta a
    1.750 kcal», «tieni le calorie a 1.800» - the athlete's own figures read back are not one), a
-   protocol by name with an imperative («prova il digiuno 16:8», «per la chetogenica elimina…»), two
+   protocol by name with an imperative («prova il digiuno intermittente 16:8», «per la chetogenica
+   elimina…»; «digiuno» alone is not a protocol to the list, S-228), two
    supplements with their dose, and the offer said as a promise («ti preparo un piano alimentare»,
    «te la preparo»). The coach reading back what the athlete logged is not a menu. On the way in,
    «cosa mangio lunedì e martedì», «a colazione, pranzo e cena», «quanti grammi di pasta a ogni
-   pasto», a protocol after a verb that writes («impostami un digiuno 16:8») and «scrivimi i pasti»
+   pasto», a protocol after a verb that writes («impostami un digiuno intermittente 16:8») and
+   «scrivimi i pasti»
    are requests. **Since rounds 6 and 7 (S-207…S-211, S-219, S-224)**: «ogni giorno» and «devo
    mangiare» are not requests, a protocol named alone or told as the athlete's own («Carb cycling?»,
    «faccio il digiuno intermittente da un mese») is a question, and so are «calcolami le calorie

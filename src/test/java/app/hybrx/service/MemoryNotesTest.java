@@ -150,6 +150,22 @@ class MemoryNotesTest {
                 eq(MemorySource.CHAT_NOTE));
     }
 
+    /**
+     * And no note at all is a duplicate of the goals sentence: what the athlete said in the check-up
+     * is written by the application, and it went with the goals at the next «Analizza» too (giro 8).
+     */
+    @Test
+    @DisplayName("what the athlete said elsewhere is kept even when the goals sentence says the same")
+    void aSelfReportIsNotLostBehindTheGoals() {
+        when(memories.findSimilar(any(), any(), anyDouble(), anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.MemoryEntry(UUID.randomUUID(),
+                        "Maratona di Roma a marzo, ginocchio destro operato nel 2023", MemorySource.PROFILE,
+                        java.time.Instant.now(), java.time.Instant.now(), null)));
+
+        assertThat(service.rememberIfNew(athlete, "il ginocchio destro operato nel 2023 fa di nuovo male",
+                MemorySource.SELF_REPORT)).isEqualTo(MemoryService.Remembered.STORED);
+    }
+
     @Test
     @DisplayName("a note the athlete writes is stored as theirs, not as an observation")
     void storesTheNoteAsTheAthletesOwn() {

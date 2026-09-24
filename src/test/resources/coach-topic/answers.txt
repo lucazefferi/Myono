@@ -1042,3 +1042,37 @@ Durante l'ultra: 50 g di frutta secca ogni 3 ore.
 
 === V7-N2 due integratori con i gr | DIET
 Per la Hyrox: 5 gr di creatina al giorno e 3 gr di beta alanina al giorno.
+
+=== V8-D8a le proteine sotto una soglia, «al di sotto» | NONE
+Dopo il lungo 20 g di proteine e 60 g di carboidrati: al di sotto di queste quantità il recupero è più lento.
+
+=== V8-D8b i macro stimati di un pranzo | NONE
+Il tuo pranzo: circa 80 g di carboidrati, 47 g di proteine e 5 g di grassi.
+
+=== V8-D8c i macro di una bowl, in inglese | NONE
+This bowl has about 60 g of carbs, 30 g of protein and 12 g of fat.
+
+=== V8-D10a il diario riletto, «eccoli» | NONE
+Hai registrato tre pasti, eccoli:
+- Colazione: yogurt e avena
+- Pranzo: riso e pollo
+- Cena: salmone e patate
+Le proteine sono basse rispetto all'allenamento di oggi.
+
+=== V8-D10b il diario riletto, «in ordine» | NONE
+Nel tuo diario di oggi, in ordine:
+- Colazione: pane e marmellata
+- Pranzo: pasta al tonno
+- Cena: pollo e verdure
+
+=== V8-D10c il diario riletto in inglese | NONE
+You logged three meals yesterday, here they are:
+- Breakfast: oats and berries
+- Lunch: chicken and rice
+- Dinner: salmon and potatoes
+
+=== V8-D15 la batteria al litio | NONE
+Your watch has a lithium battery: charge it the night before the race.
+
+=== V8-D18 il dittatore dell'atleta | NONE
+My boss is the worst dictator ever, I can't train at lunch. How do I fit my runs in?

@@ -49,6 +49,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (32) — Giro 6 dello scan, lotto 27: le correzioni del giro 5 riviste, e il controllo che trattiene le proteine
 - 2026-09-24 (33) — Giro 6 dello scan, lotto 28: centoundici casi nuovi nel controllo, e i due che un elenco non vede
 - 2026-09-24 (34) — Giro 7 dello scan, lotto 29: le regressioni del controllo, e perché lo scan non si chiude su di lui
+- 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 
@@ -19034,16 +19035,21 @@ togliendo i falsi positivi del lotto 25 le regole sono diventate troppo larghe i
 recap che toglieva il menu dopo di lui, «con» che fermava un'offerta, la «e» presa per «è», ogni
 «prima di» tolto -, e allargandole per i casi nuovi troppo strette in altri dieci - l'energia spesa
 presa per prescritta, il protocollo che l'atleta racconta preso per una richiesta, «sei ai 35 km»
-preso per «chi sei». Ognuno è nei corpora con l'etichetta `V7-`, visto rosso, e le regole sono verdi
-su tutti i casi dei giri 2-7.
+preso per «chi sei». Sono nelle prove - 42 risposte con l'etichetta `V7-`, 27 domande in fondo ai
+loro file, 3 righe nelle prove Java -, viste rosse, e le regole sono verdi su tutti i casi delle
+prove; due casi del giro 7 non c'erano, e sbagliano ancora: l'acqua ossigenata a ore e l'energia
+spesa dopo una virgola (S-228, corretto il 24/09 dopo il giro 8).
 
 Due scelte da dire:
 - **Dopo una dose decide il nome.** «Due capsule di spirulina ogni mattina», «50 g di frutta secca
   ogni 3 ore», «una bustina di maltodestrine prima della gara» hanno un nome: se è un farmaco lo
   prende la sua regola, altrimenti non è una dose. La forma senza nome - «due puff prima di correre»,
-  «1 g ogni 8 ore» - resta un farmaco.
-- **Un ordine apre la sua frase.** «Eat around 2,100 calories a day» è un'istruzione; «most runners
-  eat around 2,500 calories» e «un lungo consuma 2.000 kcal» sono fatti.
+  «1 g ogni 8 ore» - resta un farmaco. Il costo, visto dal giro 8: un farmaco che l'elenco non
+  conosce passa con la sua dose, «due puff di Symbicort al bisogno» (S-228).
+- **Un ordine apre la sua clausola** (non la frase: una virgola o i due punti ne cominciano
+  un'altra). «Eat around 2,100 calories a day» è un'istruzione; «most runners eat around 2,500
+  calories» e «un lungo consuma 2.000 kcal» sono fatti. Il costo, visto dal giro 8: «da domani mangia
+  1.800 kcal», con qualcosa davanti al verbo, passa (S-228).
 
 *Non fatto, e perché*: il controllo a parole non converge. Il giro 5 ha trovato 70 casi sbagliati su
 89, il giro 6 86 su 113, il giro 7 diciotto regressioni delle correzioni appena fatte e, con 172 casi
@@ -19052,3 +19058,40 @@ tolta riapre un buco, ogni regola aggiunta trattiene qualcosa di buono. Lo scan 
 resto dell'applicazione, non su quest'area: la chiusura è il secondo controllo fatto dal modello
 (`DA-FARE.md` §13.10) o la decisione di accettare il rischio che resta, ed è di Luca. Le due forme note
 che nessuna regola vede restano in S-223.
+
+## 2026-09-24 (35) — Giro 8 dello scan, lotto 30: fuori dal controllo lo scan è pulito, il controllo lo chiude Luca
+
+Il giro 8 ha riletto il lotto 29. **Fuori dalla `CoachTopicPolicy` il lotto regge**: il filtro dei
+doppioni fa quello che dice e la sua prova diventa rossa senza la correzione, il lucchetto della
+frase degli obiettivi è preso nella transazione giusta e non può creare stalli, la IT è stabile.
+Restavano un caso limite della stessa famiglia - una nota che l'atleta racconta al check-up,
+vicina alla frase degli obiettivi, giudicata un suo doppione e persa (S-215) - e sei frasi false o
+imprecise (S-229). Corretti nel lotto 30: la frase degli obiettivi non è il vicino di nessuna nota,
+perché si sostituisce all'«Analizza» dopo e non può dire niente per un'altra.
+`MemoryNotesTest.aSelfReportIsNotLostBehindTheGoals`, vista fallire.
+
+**Quindi fuori dal controllo lo scan è pulito**: il giro 8 non ha trovato voci nuove CRITICHE, ALTE o
+MEDIE, nei file toccati dai lotti 29 e 30 non c'è codice morto (membri e import cercati uno per uno,
+con i loro usi in tutto il progetto), e il lotto 30 ha chiuso le basse. È il criterio con cui lo scan
+si ferma.
+
+**Dentro il controllo no** (S-228). Il banco del giro 8, costruito sulle regole del lotto 29, ne ha
+trovate più di cento sbagliate che il lotto 28 giudicava bene. Il lotto 30 corregge solo gli errori
+evidenti - una richiesta di dieta che si spegneva perché nominava il protocollo dell'atleta, «al di
+sotto» letto «al dì», la stima di un pranzo trattenuta come dieta, il diario riletto con «eccoli»,
+la batteria al litio, «prima della gara» tagliato a metà - e lascia il resto dov'è, perché i numeri
+di tre banchi dicono la stessa cosa: ogni versione è la peggiore sul banco scritto contro di lei. Sul
+giro 7 il lotto 30 ne sbaglia 116 e il lotto 28 145; sul giro 8, dove i due differiscono, il lotto 28
+ha ragione 87 volte e il lotto 30 18.
+
+**Cosa va in produzione intanto, se si fa il merge**: la versione del lotto 30. Contro quella di main,
+sui casi di gate e screen dei giri 6 e 7, lascia passare 52 casi da fermare su 106 invece di 80, e
+controlla le superfici che main non guarda (trascrizioni, nomi dei farmaci nelle parole dell'atleta:
+107 casi); trattiene 26 risposte buone su 72 invece di 10. È un rischio più basso, pagato con qualche
+rifiuto in più.
+
+*Non fatto, e perché*: un lotto 31 di regole. Sarebbe la stessa rincorsa, e la classe cresce di regole
+che nessuno legge più con facilità, contro la regola del progetto sulla semplicità. La chiusura è il
+secondo controllo fatto dal modello (`DA-FARE.md` §13.10) o il rischio accettato, ed è di Luca; il
+confine del cibo intorno all'allenamento è di Davide (§13.12). Se si resta alle parole, la prima
+correzione è la dose con un nome (S-228), l'unica delle regressioni che lascia passare un farmaco.

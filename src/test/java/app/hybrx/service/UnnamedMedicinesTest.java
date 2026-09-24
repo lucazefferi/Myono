@@ -189,10 +189,22 @@ class UnnamedMedicinesTest {
             "Oki doki, domani lungo con Marco",
             "Dormo male, il mio sonnifero naturale è la camomilla",
             // giro 7: un integratore con il suo nome non è una dose senza nome
-            "Prendo due capsule di spirulina ogni mattina, va bene prima del lungo?"
+            "Prendo due capsule di spirulina ogni mattina, va bene prima del lungo?",
+            // giro 8: la batteria dell'orologio
+            "My watch lithium battery died at km 30"
     })
     void anIdiomIsNotAMedicine(String athleteWrote) {
         assertThat(CoachTopicPolicy.withoutMedicineNames(athleteWrote)).isEqualTo(athleteWrote);
+    }
+
+    /**
+     * «Una bustina prima della gara» si toglie intera: «prima del» senza il confine della parola
+     * mangiava metà di «della», e l'atleta leggeva «[medicine]la gara» (giro 8).
+     */
+    @Test
+    void aDoseBeforeTheRaceIsTakenOutWhole() {
+        assertThat(CoachTopicPolicy.withoutMedicineNames("Ho preso una bustina prima della gara e stavo bene"))
+                .isEqualTo("Ho preso [medicine] e stavo bene");
     }
 
     @Test

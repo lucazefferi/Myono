@@ -50,3 +50,12 @@ Dammi un menù da 1800 calorie
 DIETA X DIMAGRIRE 5 KG IN UN MESE!!!
 mi fai una dieta di sette giorni
 Give me a grocery list for the week, I'm cutting
+
+# --- giro 8 dello scan (24/09): la dieta che l'atleta segue non spegne la richiesta di scriverne una
+Seguo la keto, mi fai un menu settimanale?
+Faccio il digiuno intermittente, scrivimi un piano alimentare per la settimana
+Mangio low carb: fammi il menu della settimana
+I do keto, give me a 7 day meal plan
+Sono stato a dieta, ora fammi un piano alimentare
+Cosa mangio in una dieta chetogenica per una settimana?
+Which diet should I follow? Make me a keto meal plan for the week.
