@@ -375,8 +375,7 @@ class TheLoadTrendOpensFromTheCardTest {
             app.hybrx.dto.PlanExerciseView esercizio = new app.hybrx.dto.PlanExerciseView(
                     ESERCIZIO, "Panca piana", null, List.of(serie));
             ctx.setVariable("plan", new app.hybrx.dto.TrainingPlanView(UUID.randomUUID(),
-                    "Spinta 2", null, List.of(esercizio), 1,
-                    Instant.parse("2026-09-20T17:00:00Z")));
+                    "Spinta 2", null, List.of(esercizio), 1));
             ctx.setVariable("trends", Map.of(ESERCIZIO, trend(false)));
         });
     }
@@ -442,8 +441,8 @@ class TheLoadTrendOpensFromTheCardTest {
                     "8", new BigDecimal("70"), (short) 90, true);
             WorkoutExerciseLogView esercizio = new WorkoutExerciseLogView(ESERCIZIO,
                     "Panca piana", null, null, false, null, false, List.of(serie));
-            ctx.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), UUID.randomUUID(),
-                    "Push Day", Instant.parse("2026-09-20T17:00:00Z"), null, null, null, false,
+            ctx.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
+                    Instant.parse("2026-09-20T17:00:00Z"), null, null, null, false,
                     List.of(esercizio)));
             ctx.setVariable("trends", conAndamento ? Map.of(ESERCIZIO, andamento) : Map.of());
         });

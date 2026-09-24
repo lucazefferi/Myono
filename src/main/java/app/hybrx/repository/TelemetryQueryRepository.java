@@ -92,6 +92,9 @@ public class TelemetryQueryRepository {
      * several seconds by design. The gap is computed in SQL, the rows stream through a callback and
      * never sit in a list.
      *
+     * <p>The top band has no ceiling: an athlete can beat the maximum their profile assumes, and a
+     * reading above it still counts, in the last zone.
+     *
      * @param bounds ascending lower bounds of the zones, e.g. {@code [95, 114, 133, 152, 171]}
      * @return seconds per zone index (0-based), aligned with {@code bounds}
      */

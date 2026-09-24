@@ -72,10 +72,11 @@ class TheTelemetryReadsAsItWasRecordedIT extends DatabaseIntegrationTestBase {
         for (int second = 10; second <= 25; second += 5) {
             reading(activity, athlete, second, 160);    // every 5 s; the last before a long pause
         }
-        reading(activity, athlete, 330, 170);           // after a 5-minute pause, the last reading
+        reading(activity, athlete, 330, 170);           // after a 5-minute pause
+        reading(activity, athlete, 331, 230);           // the last one, above any maximum: still zone 3
 
         int[] seconds = telemetry.secondsPerHeartRateZone(activity, athlete, new int[] {100, 150, 165});
 
-        assertThat(seconds).containsExactly(10, 15 + TelemetryQueryRepository.MOST_SECONDS_PER_READING, 1);
+        assertThat(seconds).containsExactly(10, 15 + TelemetryQueryRepository.MOST_SECONDS_PER_READING, 2);
     }
 }

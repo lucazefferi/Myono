@@ -155,7 +155,7 @@ class CoachReadsThePlannedScheduleTest {
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Squat", null, List.of()),
                         new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of()),
                         new PlanExerciseView(UUID.randomUUID(), "Trazioni", null, List.of())),
-                0, null)));
+                0)));
     }
 
     @Test

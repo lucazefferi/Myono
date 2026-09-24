@@ -121,8 +121,7 @@ public class AiMemoryRepository {
                 MemorySource.valueOf(rs.getString("source")),
                 rs.getTimestamp("created_at").toInstant(),
                 rs.getTimestamp("updated_at").toInstant(),
-                resolved == null ? null : resolved.toInstant(),
-                rs.getDouble("distance"));
+                resolved == null ? null : resolved.toInstant());
     }
 
     /**

@@ -56,9 +56,10 @@ class HyroxIsRunningAndStrengthTest {
                 }
                 List<SessionKind> kinds = working(week).stream().map(PlannedDay::kind).toList();
 
-                assertThat(kinds)
+                // Si corre dove il giorno porta dei chilometri: e' quello che l'atleta legge.
+                assertThat(working(week))
                         .as(days + " giorni, settimana " + week.week().number() + ": si corre")
-                        .anyMatch(SessionKind::isRunning);
+                        .anyMatch(day -> day.km() != null);
                 assertThat(kinds)
                         .as(days + " giorni, settimana " + week.week().number() + ": e si spinge")
                         .anyMatch(kind -> kind == SessionKind.STRENGTH

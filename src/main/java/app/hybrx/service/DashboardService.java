@@ -134,7 +134,6 @@ public class DashboardService {
                         // UTC, a week starting at Rome's Monday midnight rendered as the Sunday.
                         WEEK_LABEL.format(week.weekStart().atZone(weekZone)),
                         week.distanceMeters() / 1000.0,
-                        week.durationSeconds(),
                         week.sessions(),
                         volumeScale > 0 ? week.distanceMeters() * 100.0 / volumeScale : 0,
                         basis.exists()
@@ -145,7 +144,7 @@ public class DashboardService {
 
         var recent = activities.findPage(userId, ActivityFilter.none(), RECENT_ACTIVITIES, 0);
 
-        return new DashboardSummary(acute, chronic, ratio, volumes, basis, recent,
+        return new DashboardSummary(acute, ratio, volumes, basis, recent,
                 lastSevenDays(userId, weekZone, coloursFor(declared)), plannedWeek(userId));
     }
 
@@ -221,9 +220,7 @@ public class DashboardService {
         LocalDate from = today.minusDays(DAYS_ON_SCREEN - 1L);
 
         Map<LocalDate, List<DashboardSummary.DayEntry>> byDay = new HashMap<>();
-        Map<LocalDate, Integer> minutesByDay = new HashMap<>();
-        // What the columns are drawn from: minutes priced by how hard they were. Kept apart from the
-        // minutes above, which stay the day's honest wall-clock total for anything that reads them.
+        // What the columns are drawn from: minutes priced by how hard they were.
         Map<LocalDate, Double> effortByDay = new HashMap<>();
         // Oldest first inside a day. The query hands them back newest first, which is right for the
         // "recent activities" list it was written for and backwards here: a day reads as the morning
@@ -242,7 +239,6 @@ public class DashboardService {
                             sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport),
                             colourOf.getOrDefault(sport.id(), 0)));
             int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
-            minutesByDay.merge(day, minutes, Integer::sum);
             effortByDay.merge(day,
                     minutes * WorkoutEnergyEstimate.metFor(sport).doubleValue(), Double::sum);
         }
@@ -251,10 +247,8 @@ public class DashboardService {
         List<DashboardSummary.DayPoint> days = new ArrayList<>();
         for (int back = DAYS_ON_SCREEN - 1; back >= 0; back--) {
             LocalDate day = today.minusDays(back);
-            int minutes = minutesByDay.getOrDefault(day, 0);
             double effort = effortByDay.getOrDefault(day, 0.0);
-            days.add(new DashboardSummary.DayPoint(day, minutes,
-                    hardest > 0 ? effort * 100.0 / hardest : 0,
+            days.add(new DashboardSummary.DayPoint(day, hardest > 0 ? effort * 100.0 / hardest : 0,
                     List.copyOf(byDay.getOrDefault(day, List.of()))));
         }
         return List.copyOf(days);
@@ -517,7 +511,6 @@ public class DashboardService {
             bars.add(0, new DashboardSummary.WeeklyVolumePoint(
                     WEEK_LABEL.format(session.startedAt().atZone(ZoneOffset.UTC)),
                     session.distanceMeters() / 1000.0,
-                    0,
                     1,
                     furthest > 0 ? session.distanceMeters() * 100.0 / furthest : 0,
                     null,

@@ -54,13 +54,6 @@ public class HistoryAndRecordsService {
      */
     public static final int A_PAGE = 10;
 
-    /**
-     * {@code athlete_records.note VARCHAR(500)}. Nessuna pagina oggi la scrive, quindi non e' in
-     * {@link TextLimits}; ma {@code POST /storico/record} accetta il parametro, e una colonna non si
-     * supera con una richiesta scritta a mano.
-     */
-    private static final int RECORD_NOTE_COLUMN = 500;
-
     private final ActivityQueryRepository activities;
     private final GymRecordRepository lifts;
     private final AthleteRecordRepository declared;
@@ -321,11 +314,10 @@ public class HistoryAndRecordsService {
     }
 
     private static RecordMine mineOf(AthleteRecord written) {
-        return new RecordMine(written.getId(), written.getLabel(),
-                written.getMeasure().asTyped(written.getValue()),
+        return new RecordMine(written.getId(), written.getMeasure().asTyped(written.getValue()),
                 written.getMeasure() == app.hybrx.model.RecordMeasure.TIME
                         ? written.getValue().intValue() : null,
-                written.getAchievedOn(), written.getNote());
+                written.getAchievedOn());
     }
 
     /** La stessa chiave della query dei massimali: senza maiuscole e senza spazi ai bordi. */
@@ -344,8 +336,7 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public java.util.Optional<UUID> declare(UUID userId, String area, String label, String distance,
-            String value, String hours, String minutes, String seconds, LocalDate achievedOn,
-            String note) {
+            String value, String hours, String minutes, String seconds, LocalDate achievedOn) {
         RecordArea where = RecordArea.from(area);
         // Dove l'elenco e' chiuso vale il menu, e la casella di testo - che senza script e' ancora
         // li' - viene ignorata: due nomi per la stessa cosa sono due righe per la stessa cosa, ed e'
@@ -366,11 +357,10 @@ public class HistoryAndRecordsService {
         if (number == null) {
             return java.util.Optional.empty();
         }
-        // Tagliati come li taglia la pagina (TextLimits): senza, una richiesta scritta a mano
-        // arrivava a label VARCHAR(120) e note VARCHAR(500) e diventava un 500.
+        // Tagliato come lo taglia la pagina (TextLimits): senza, una richiesta scritta a mano
+        // arrivava a label VARCHAR(120) e diventava un 500.
         AthleteRecord record = new AthleteRecord(userId, where,
-                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, achievedOn,
-                TextLimits.clip(note, RECORD_NOTE_COLUMN));
+                TextLimits.clip(named, TextLimits.RECORD_LABEL), number, achievedOn);
         declared.save(record);
         return java.util.Optional.of(record.getId());
     }
@@ -380,7 +370,7 @@ public class HistoryAndRecordsService {
      *
      * <p>Chiesto così: <i>«pennina per modificarlo, se faccio un nuovo record devo poterlo
      * scrivere»</i>. Un record si batte, e ribatterlo non deve voler dire cancellare la riga e
-     * riscriverla da capo con la data e la nota.
+     * riscriverla da capo con la sua data.
      *
      * <p><b>Un campo illeggibile lascia stare quel campo</b>, non rifiuta il modulo: è la stessa
      * regola del modulo che lo crea e di quello del risultato di una gara. Correggere la data e
@@ -394,7 +384,7 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public boolean rewrite(UUID userId, UUID recordId, String label, String distance, String value,
-            String hours, String minutes, String seconds, LocalDate achievedOn, String note) {
+            String hours, String minutes, String seconds, LocalDate achievedOn) {
         return declared.findByIdAndUserId(recordId, userId).map(record -> {
             String named = record.getArea().fixedLabels().isEmpty()
                     ? label
@@ -406,7 +396,7 @@ public class HistoryAndRecordsService {
                     ? BigDecimal.valueOf(fromParts)
                     : numberFor(record.getArea(), value);
             record.rewrite(named == null || named.isBlank() ? null : named.trim(), number,
-                    achievedOn, note == null || note.isBlank() ? null : note.trim());
+                    achievedOn);
             return true;
         }).orElse(false);
     }

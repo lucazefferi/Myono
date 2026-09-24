@@ -1189,7 +1189,7 @@ public class WorkoutSessionService {
     }
 
     private static WorkoutSessionView toView(WorkoutSession session) {
-        return new WorkoutSessionView(session.getId(), session.getPlanId(), session.getPlanName(),
+        return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
                 session.awaitingAdoption(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList());

@@ -167,10 +167,11 @@ public class WeekProgressRepository {
     public List<IdlePlan> idlePlans(UUID userId, int limit) {
         List<IdlePlan> rows = new ArrayList<>();
         jdbc.query("""
-                SELECT p.id, p.name, max(s.started_at) AS last_run
+                SELECT p.name, max(s.started_at) AS last_run
                 FROM training_plans p
                 LEFT JOIN workout_sessions s ON s.plan_id = p.id AND s.user_id = p.user_id
                 WHERE p.user_id = ?
+                -- Per id anche se l'id non esce: due schede con lo stesso nome restano due righe.
                 GROUP BY p.id, p.name
                 ORDER BY last_run ASC NULLS FIRST, p.id
                 LIMIT ?
@@ -178,7 +179,6 @@ public class WeekProgressRepository {
                 (java.sql.ResultSet rs) -> {
                     java.sql.Timestamp lastRun = rs.getTimestamp("last_run");
                     rows.add(new IdlePlan(
-                            rs.getObject("id", UUID.class),
                             rs.getString("name"),
                             lastRun == null ? null : lastRun.toInstant()));
                 }, userId, limit);
@@ -207,6 +207,6 @@ public class WeekProgressRepository {
     }
 
     /** One schedule and when it was last executed; {@code lastRun} null when it never was. */
-    public record IdlePlan(UUID id, String name, Instant lastRun) {
+    public record IdlePlan(String name, Instant lastRun) {
     }
 }

@@ -3,7 +3,6 @@ package app.hybrx.dto;
 import java.time.Duration;
 import app.hybrx.util.RelativeTime;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -26,8 +25,6 @@ public record StravaConnection(
         String encryptedRefreshToken,
         Instant expiresAt,
         Instant lastSyncedAt,
-        LocalDate manualSyncDay,
-        int manualSyncCount,
         Instant lastManualSyncAt,
         String status,
         String lastError) {

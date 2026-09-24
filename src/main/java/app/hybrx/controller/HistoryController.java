@@ -128,10 +128,9 @@ public class HistoryController {
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
-            @RequestParam(required = false) String note) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn) {
         history.rewrite(currentUser.get().id(), recordId, label, distance, value,
-                hours, minutes, seconds, achievedOn, note);
+                hours, minutes, seconds, achievedOn);
         return backToTheArea(area);
     }
 
@@ -144,10 +143,9 @@ public class HistoryController {
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn,
-            @RequestParam(required = false) String note) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate achievedOn) {
         history.declare(currentUser.get().id(), area, label, distance, value,
-                hours, minutes, seconds, achievedOn, note);
+                hours, minutes, seconds, achievedOn);
         return backToTheArea(area);
     }
 

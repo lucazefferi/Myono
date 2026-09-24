@@ -96,14 +96,6 @@ public class AthleteResult {
         return eventId;
     }
 
-    public LocalDate getHappenedOn() {
-        return happenedOn;
-    }
-
-    public SportType getSport() {
-        return sport;
-    }
-
     public Integer getDurationSeconds() {
         return durationSeconds;
     }

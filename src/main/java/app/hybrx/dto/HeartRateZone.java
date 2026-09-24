@@ -7,13 +7,16 @@ package app.hybrx.dto;
  * average of 150 bpm while one was steady and the other alternated walking with sprints, and only
  * the distribution shows the difference.
  *
+ * <p>Only what the page prints: the band's name, where it starts ("95+ bpm") and its share. The
+ * upper bound and the seconds were carried too and read by nothing but a test (scan S-139); the
+ * seconds are counted by {@code TelemetryQueryRepository.secondsPerHeartRateZone}, and that is
+ * where the top band has no ceiling.
+ *
  * @param number      1 (recovery) to 5 (maximal)
  * @param lowerBpm    inclusive lower bound
- * @param upperBpm    exclusive upper bound, except zone 5 which has no ceiling
- * @param seconds     time recorded inside this band
  * @param percentage  share of the session's recorded time, 0-100
  */
-public record HeartRateZone(int number, int lowerBpm, int upperBpm, int seconds, double percentage) {
+public record HeartRateZone(int number, int lowerBpm, double percentage) {
 
     /**
      * The CSS class that gives this zone's bar its width, e.g. {@code bar-40}.

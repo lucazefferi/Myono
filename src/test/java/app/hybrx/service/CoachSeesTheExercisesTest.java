@@ -29,7 +29,6 @@ import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionSummary;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
-import app.hybrx.model.DashboardBox;
 import app.hybrx.repository.DashboardCommentRepository;
 import app.hybrx.repository.UserGoalRepository;
 
@@ -102,7 +101,7 @@ class CoachSeesTheExercisesTest {
                 new WorkoutSessionSummary(sessionId, "A-Forza", startedAt,
                         startedAt.plusSeconds(4500), 25, 31, 0, false)));
         when(workouts.find(ATHLETE, sessionId)).thenReturn(Optional.of(
-                new WorkoutSessionView(sessionId, UUID.randomUUID(), "A-Forza", startedAt,
+                new WorkoutSessionView(sessionId, "A-Forza", startedAt,
                         startedAt.plusSeconds(4500), null, null, false,
                         List.of(exercise("Squat", "80"), exercise("Panca piana", "60"),
                                 exercise("Trazioni", null)))));

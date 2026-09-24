@@ -18284,9 +18284,42 @@ ogni passo.
   gara. `CycleStatus.FINISHED` era nell'elenco del codice morto, e il javadoc della enum diceva
   perché non lo era: era la correzione mancante, non il morto.
 
+- **I componenti dei record (7d)**: 52 componenti in 27 record che nessuno leggeva - né il Java,
+  né un template legato al tipo, né lo SpEL, né Jackson - e dopo di loro cinque getter di entità e
+  due colonne SQL rimasti senza lettori (i secondi della settimana nel grafico del volume, l'id della
+  scheda ferma). Tre cose che il criterio da solo avrebbe sbagliato:
+  - **Un record servito come JSON si legge per nome, e il bytecode non lo vede.** `TelemetrySeries`
+    e le due viste della salute non hanno chiamanti in Java: le leggono `app.js` e `health-sync.js`,
+    per nome, da quello che Jackson scrive. Erano nell'elenco del morto; restano, e
+    `TheJsonTheScriptsReadKeepsItsNamesTest` tiene i nomi con l'`ObjectMapper` di Spring Boot (vista
+    fallire rinominando un campo). Per lo stesso motivo non si toccano `observedAt` e compagni: se il
+    client debba leggerli è una decisione, non una potatura.
+  - **Un componente tolto può lasciare dietro un calcolo.** `ChatReply` portava l'HTML della risposta,
+    calcolato a ogni domanda e letto da nessuno: la pagina rilegge il filo. Adesso
+    `ChatReply.answered(id)` e l'HTML non si calcola più. La query di `StoredSource` invece seleziona
+    ancora colonne che nessuno legge: nessuna prova su PostgreSQL la esegue, e una query si stringe
+    solo dove una prova la fa girare.
+  - **Una prova che afferma una cosa falsa se ne va con il componente.**
+    `SevenDaysTest.minutesAreStillTheWallClock` diceva che il coach legge i minuti del giorno: non li
+    leggeva nessuno. `HeartRateZoneCalculatorTest.topZoneIsOpenEnded` guardava il tetto della quinta
+    zona, un numero che la pagina non stampa; la garanzia vera - una lettura sopra il massimo conta
+    ancora - sta nella query che conta i secondi, e ora la sua prova su PostgreSQL lo dice con un
+    battito a 230.
+- **La nota di un record (S-143)**: la casella è esistita un'ora e quaranta il 22/09, il server ha
+  continuato a leggerla e ogni correzione con la penna la riscriveva vuota. Il server smette di
+  leggerla (`TheRecordFormSendsWhatTheServerReadsTest`: il server legge solo i campi che la pagina
+  manda, vista fallire); la colonna resta, non mappata, finché Luca non decide.
+- **Le prove su PostgreSQL, eseguite (7d)**: il container ha un PostgreSQL 16. Con pgvector e una
+  copia delle migrazioni senza le istruzioni di TimescaleDB, 18 delle 19 classi `*IT` girano in
+  locale: 65 prove su 69 verdi, tre rosse perché cercano TimescaleDB, e una rossa davvero -
+  `MemoryPersistenceFlowIT`, rotta dal lotto 3 e mai vista perché la CI non gira (è il lotto 8). Il
+  banco sta nello scratchpad e non entra nel repository: sostituisce per la durata della corsa la base
+  delle IT e la rimette com'era.
+
 *Non fatto, di proposito*: i getter e i setter dei moduli, che il binding di Spring legge per
 riflessione quando rifiuta un campo; gli agganci delle prove che dicono di esserlo
-(`RateLimiter.reset`, `AccountResetRepository.clearedTables`, `availableCallSlots`), perché una
-prova che guarda un invariante vero ha diritto a un metodo che glielo mostri, purché lo dichiari. I
-componenti dei record sono il lotto 7d. Restano a Luca `.lp-legal__todo` (era tenuta apposta), le
-colonne dei totali di `diet_plans`, il logo SVG con il suo script e i font.
+(`RateLimiter.reset`, `AccountResetRepository.clearedTables`, `availableCallSlots`,
+`TrainingPlan.getUpdatedAt`), perché una prova che guarda un invariante vero ha diritto a un metodo
+che glielo mostri, purché lo dichiari. Restano a Luca `.lp-legal__todo` (era tenuta apposta), le
+colonne dei totali di `diet_plans`, il logo SVG con il suo script e i font, la colonna
+`athlete_records.note`.

@@ -138,8 +138,8 @@ class WhatIsAheadIsRecappedTest {
     @DisplayName("e i piani in essere ci sono anche quando la pagina mostra il modulo")
     void thePlansAreThereEvenOnTheFormBranch() {
         when(programme.plans(any(), any())).thenReturn(List.of(
-                new PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, TODAY.plusWeeks(12),
-                        "13 dicembre 2026", true, 42, 0)));
+                new PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, "13 dicembre 2026", true,
+                        42, 0)));
 
         Model model = open();
 

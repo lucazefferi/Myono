@@ -2,7 +2,6 @@ package app.hybrx.dto;
 
 import app.hybrx.model.RaceGoal;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -36,7 +35,6 @@ import java.util.UUID;
 public record PlanInTheAgenda(
         UUID id,
         RaceGoal goal,
-        LocalDate raceOn,
         String raceLabel,
         boolean active,
         long upcoming,

@@ -149,12 +149,12 @@ class WalkColourTest {
 
     private static DashboardSummary.DayPoint day(DayEntry... entries) {
         return new DashboardSummary.DayPoint(
-                java.time.LocalDate.of(2026, 8, 17), 30, 100, java.util.List.of(entries));
+                java.time.LocalDate.of(2026, 8, 17), 100, java.util.List.of(entries));
     }
 
     /** Only the seven-day chart is populated: nothing else on the summary is under test here. */
     private static DashboardSummary summaryOf(DashboardSummary.DayPoint... days) {
-        return new DashboardSummary(0, 0, null, java.util.List.of(), null, java.util.List.of(),
+        return new DashboardSummary(0, null, java.util.List.of(), null, java.util.List.of(),
                 java.util.List.of(days), null);
     }
 

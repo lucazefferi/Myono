@@ -257,9 +257,7 @@ public class ActivitySourceRepository {
                 rs.getString("external_id"), rs.getString("provider"),
                 rs.getString("stored_file_path"));
         return new StoredSource(
-                rs.getObject("activity_id", UUID.class), activity, rs.getString("title"),
-                rs.getString("original_app_id"), instant(rs, "provider_modified_at"),
-                rs.getInt("data_quality"), rs.getTimestamp("observed_at").toInstant());
+                activity, rs.getString("title"));
     }
 
     private static String provider(String raw) {
@@ -298,11 +296,6 @@ public class ActivitySourceRepository {
         return rs.wasNull() ? null : value;
     }
 
-    private static Instant instant(ResultSet rs, String column) throws SQLException {
-        Timestamp value = rs.getTimestamp(column);
-        return value == null ? null : value.toInstant();
-    }
-
     private static Timestamp timestamp(Instant value) {
         return value == null ? null : Timestamp.from(value);
     }
@@ -315,14 +308,12 @@ public class ActivitySourceRepository {
         return value == null ? null : value.intValue();
     }
 
-    /** Provider observation plus metadata that must not leak into the canonical activity API. */
+    /**
+     * One provider's observation of an activity, with the title it gave it. The query still selects
+     * the columns it orders by and the provider metadata beside them; nothing reads those back.
+     */
     public record StoredSource(
-            UUID activityId,
             NewActivity activity,
-            String title,
-            String originalAppId,
-            Instant providerModifiedAt,
-            int dataQuality,
-            Instant observedAt) {
+            String title) {
     }
 }

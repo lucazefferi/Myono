@@ -135,7 +135,7 @@ class TheNoteOfAFinishedSessionTest {
                 "8", null, (short) 90, "8", null, (short) 90, true);
         WorkoutExerciseLogView exercise = new WorkoutExerciseLogView(UUID.randomUUID(),
                 "Panca piana", null, null, false, null, false, List.of(set));
-        return new WorkoutSessionView(UUID.randomUUID(), UUID.randomUUID(), "Push Day",
+        return new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                 STARTED, finishedAt, notes, null, false, List.of(exercise));
     }
 }

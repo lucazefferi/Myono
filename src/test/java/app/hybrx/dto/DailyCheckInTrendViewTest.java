@@ -69,7 +69,6 @@ class DailyCheckInTrendViewTest {
                 motivation,
                 areas,
                 null,
-                timestamp,
                 timestamp);
     }
 }

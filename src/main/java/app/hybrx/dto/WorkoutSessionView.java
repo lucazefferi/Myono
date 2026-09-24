@@ -10,7 +10,7 @@ import java.util.UUID;
  * @param aiSummary the coach's cached analysis of the whole session, safe HTML; null until the
  *                  workout is finished
  */
-public record WorkoutSessionView(UUID id, UUID planId, String planName,
+public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
         boolean awaitingAdoption, List<WorkoutExerciseLogView> exercises) {
 

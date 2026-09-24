@@ -15,14 +15,16 @@ import java.util.UUID;
  *                       stored in it, so losing the id would leave them unable to see or continue
  *                       a conversation the application had already started on their behalf. Null
  *                       only when the request was refused before any thread existed
- * @param safeHtml       the reply, already converted from Markdown and sanitised (spec §7.8);
- *                       empty when unavailable
  * @param messageKey     i18n key explaining why there is no answer; null on success
  */
-public record ChatReply(UUID conversationId, String safeHtml, String messageKey) {
+public record ChatReply(UUID conversationId, String messageKey) {
 
-    public static ChatReply answered(UUID conversationId, String safeHtml) {
-        return new ChatReply(conversationId, safeHtml, null);
+    /**
+     * An answer, stored in the thread. The reply itself is not carried here: the page draws the
+     * thread from the stored messages, and nothing read a second copy.
+     */
+    public static ChatReply answered(UUID conversationId) {
+        return new ChatReply(conversationId, null);
     }
 
     /**
@@ -30,7 +32,7 @@ public record ChatReply(UUID conversationId, String safeHtml, String messageKey)
      * was created — a blank question, a cap reached, no provider configured.
      */
     public static ChatReply unavailable(String messageKey) {
-        return new ChatReply(null, "", messageKey);
+        return new ChatReply(null, messageKey);
     }
 
     /**
@@ -42,7 +44,7 @@ public record ChatReply(UUID conversationId, String safeHtml, String messageKey)
      * Four attempts produced four orphaned single-message conversations before this existed.
      */
     public static ChatReply unavailableInThread(UUID conversationId, String messageKey) {
-        return new ChatReply(conversationId, "", messageKey);
+        return new ChatReply(conversationId, messageKey);
     }
 
     public boolean isAnswered() {

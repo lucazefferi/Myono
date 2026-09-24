@@ -192,7 +192,7 @@ public class ProgrammeService {
 
     private static app.hybrx.dto.PlanInTheAgenda plan(MacroCycle cycle, java.util.Locale locale,
             long upcoming, long done) {
-        return new app.hybrx.dto.PlanInTheAgenda(cycle.getId(), cycle.getGoal(), cycle.getRaceOn(),
+        return new app.hybrx.dto.PlanInTheAgenda(cycle.getId(), cycle.getGoal(),
                 java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
                         .format(cycle.getRaceOn()),
                 cycle.getStatus() == app.hybrx.model.CycleStatus.ACTIVE, upcoming, done);
@@ -319,12 +319,9 @@ public class ProgrammeService {
     }
 
     static app.hybrx.dto.CycleView viewOf(MacroCycle cycle, java.util.Locale locale) {
-        ProgrammeSetup setup = setupOf(cycle);
-        return new app.hybrx.dto.CycleView(
-                cycle.getId(), cycle.getGoal(), cycle.getStartedOn(), cycle.getRaceOn(),
+        return new app.hybrx.dto.CycleView(cycle.getGoal(),
                 java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
-                        .format(cycle.getRaceOn()),
-                setup.daysPerWeek(), setup.volumeFactor(), setup.unavailable());
+                        .format(cycle.getRaceOn()));
     }
 
     /** Tutte le settimane del programma. Vuoto se non c'è un blocco aperto o se è spento. */

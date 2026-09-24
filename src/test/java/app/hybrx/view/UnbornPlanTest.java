@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSetView;
 import app.hybrx.dto.TrainingPlanView;
-import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -43,19 +42,19 @@ class UnbornPlanTest {
             "<th:block th:replace=\"~{fragments/plan-builder :: builder}\"></th:block>";
 
     private static TrainingPlanView empty() {
-        return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0, Instant.now());
+        return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0);
     }
 
     private static TrainingPlanView withSet(PlanSetView set) {
         return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set))),
-                1, Instant.now());
+                1);
     }
 
     private static TrainingPlanView withOneExercise() {
         return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
-                0, Instant.now());
+                0);
     }
 
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */

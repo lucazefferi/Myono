@@ -62,10 +62,10 @@ public class WeekRearrangementService {
      * @param refusal la chiave del rifiuto quando la domanda non si può nemmeno porre, o null
      */
     public record Proposal(WeekRearranger.Plan plan, WeekRearranger.Habits habits,
-            WeekHabits.Learned learned, Boolean statedApart, LocalDate today, String refusal) {
+            Boolean statedApart, String refusal) {
 
         static Proposal refused(String key) {
-            return new Proposal(null, null, null, null, null, key);
+            return new Proposal(null, null, null, key);
         }
     }
 
@@ -141,7 +141,7 @@ public class WeekRearrangementService {
                 asSessions(nextWeek, heavy), habits,
                 new WeekRearranger.Ask(today, week.sunday(), Set.copyOf(unavailable), pinned,
                         pinnedDay));
-        return new Proposal(plan, habits, learned, stated.separateRunAndGym(), today, null);
+        return new Proposal(plan, habits, stated.separateRunAndGym(), null);
     }
 
     /**

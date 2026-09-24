@@ -48,6 +48,8 @@ class UngroundedClaimTest {
             Path.of("src/main/resources/db/migration/V46__forget_the_invented_habits.sql");
 
     private final UUID athlete = UUID.randomUUID();
+    /** When the stored insight was written - and last touched, since nothing has changed it. */
+    private static final Instant NOTED = Instant.now();
 
     private AiMemoryRepository memories;
     private MemoryService service;
@@ -129,7 +131,7 @@ class UngroundedClaimTest {
         when(memories.findSimilar(eq(athlete), any(), anyDouble(), anyInt()))
                 .thenReturn(List.of(new MemoryEntry(
                         UUID.randomUUID(), "Tende a interrompere frequentemente le sessioni.",
-                        MemorySource.INSIGHT, Instant.now(), null, 0.04)));
+                        MemorySource.INSIGHT, NOTED, NOTED, null)));
 
         assertThat(service.rememberIfNew(
                 athlete, "Tende a saltare le sessioni di corsa.", MemorySource.INSIGHT))

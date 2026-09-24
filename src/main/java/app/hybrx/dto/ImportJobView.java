@@ -24,24 +24,20 @@ import java.util.UUID;
  * @param active       whether the client should keep polling
  */
 public record ImportJobView(
-        UUID id,
         String filename,
         String status,
         String errorMessage,
         UUID activityId,
         Instant createdAt,
-        Instant finishedAt,
         boolean active) {
 
     public static ImportJobView from(ImportJob job) {
         return new ImportJobView(
-                job.getId(),
                 job.getOriginalFilename(),
                 job.getStatus().name(),
                 job.getErrorMessage(),
                 job.getActivityId(),
                 job.getCreatedAt(),
-                job.getFinishedAt(),
                 job.isActive());
     }
 }

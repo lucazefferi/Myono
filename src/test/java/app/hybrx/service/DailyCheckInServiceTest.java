@@ -203,7 +203,6 @@ class DailyCheckInServiceTest {
         when(stored.getSorenessLevel()).thenReturn(3);
         when(stored.getStressLevel()).thenReturn(3);
         when(stored.getMotivationLevel()).thenReturn(3);
-        when(stored.getCreatedAt()).thenReturn(updatedAt.minusSeconds(60));
         when(stored.getUpdatedAt()).thenReturn(updatedAt);
         return stored;
     }

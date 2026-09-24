@@ -171,5 +171,4 @@ public class ImportJob {
     public UUID getActivityId() { return activityId; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getStartedAt() { return startedAt; }
-    public Instant getFinishedAt() { return finishedAt; }
 }

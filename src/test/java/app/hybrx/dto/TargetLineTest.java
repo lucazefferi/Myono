@@ -37,10 +37,10 @@ class TargetLineTest {
         List<DashboardSummary.WeeklyVolumePoint> weeks = new java.util.ArrayList<>();
         for (double km : weekKm) {
             weeks.add(new DashboardSummary.WeeklyVolumePoint(
-                    "01/01", km, 3600, 3, scale > 0 ? km * 100.0 / scale : 0,
+                    "01/01", km, 3, scale > 0 ? km * 100.0 / scale : 0,
                     (int) Math.round(km * 100 / targetKm), List.of()));
         }
-        return new DashboardSummary(0, 0, null, weeks,
+        return new DashboardSummary(0, null, weeks,
                 new DashboardSummary.VolumeBasis(targetKm, fromTarget), List.of(), List.of(), null);
     }
 
@@ -91,8 +91,8 @@ class TargetLineTest {
         // target is at 80% of the height. The same arithmetic the service does, from the other end.
         DashboardSummary.DisciplineBar bar =
                 new DashboardSummary.DisciplineBar("RUNNING", true, 50, 4, 125, 100, 1);
-        DashboardSummary summary = new DashboardSummary(0, 0, null,
-                List.of(new DashboardSummary.WeeklyVolumePoint("01/01", 50, 3600, 4, 100, 125,
+        DashboardSummary summary = new DashboardSummary(0, null,
+                List.of(new DashboardSummary.WeeklyVolumePoint("01/01", 50, 4, 100, 125,
                         List.of(bar))),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(), null);
 
@@ -105,8 +105,8 @@ class TargetLineTest {
     void noDisciplineLineWithoutTargets() {
         DashboardSummary.DisciplineBar bar =
                 new DashboardSummary.DisciplineBar("RUNNING", true, 50, 4, null, 0, 1);
-        DashboardSummary summary = new DashboardSummary(0, 0, null,
-                List.of(new DashboardSummary.WeeklyVolumePoint("01/01", 50, 3600, 4, 0, null,
+        DashboardSummary summary = new DashboardSummary(0, null,
+                List.of(new DashboardSummary.WeeklyVolumePoint("01/01", 50, 4, 0, null,
                         List.of(bar))),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(), null);
 

@@ -216,21 +216,21 @@ class DisciplineBarsTest {
     }
 
     private static DashboardSummary.WeeklyVolumePoint week(List<DisciplineBar> disciplines) {
-        return new DashboardSummary.WeeklyVolumePoint("01/01", 14, 3600, 2, 100, 93, disciplines);
+        return new DashboardSummary.WeeklyVolumePoint("01/01", 14, 2, 100, 93, disciplines);
     }
 
     private static List<DashboardSummary.WeeklyVolumePoint> nine(List<DisciplineBar> disciplines) {
         List<DashboardSummary.WeeklyVolumePoint> weeks = new java.util.ArrayList<>();
         for (int i = 0; i < 9; i++) {
             weeks.add(new DashboardSummary.WeeklyVolumePoint(
-                    "0" + (i + 1) + "/01", 14, 3600, 2, 100, 93, disciplines));
+                    "0" + (i + 1) + "/01", 14, 2, 100, 93, disciplines));
         }
         return List.copyOf(weeks);
     }
 
     /** Only the volume chart is populated: nothing else on the summary is under test here. */
     private static DashboardSummary summaryWith(List<DashboardSummary.WeeklyVolumePoint> weeks) {
-        return new DashboardSummary(0, 0, null, weeks, null, List.of(), List.of(), null);
+        return new DashboardSummary(0, null, weeks, null, List.of(), List.of(), null);
     }
 
     private static String read(Path path) throws IOException {

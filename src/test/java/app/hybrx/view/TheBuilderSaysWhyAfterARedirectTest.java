@@ -5,7 +5,6 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -66,7 +65,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
     private static String builderAfter(RedirectAttributesModelMap redirect) {
         TrainingPlanView plan = new TrainingPlanView(PLAN, "Push Day", null,
                 List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
-                0, Instant.now());
+                0);
         return UnbornPlanTest.render(plan, redirect.getFlashAttributes());
     }
 

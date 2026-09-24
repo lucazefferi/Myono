@@ -29,7 +29,7 @@ class ARecordSaysWhenItWasWrittenTest {
 
     private static AthleteRecord unRecord() {
         return new AthleteRecord(UUID.randomUUID(), RecordArea.GYM, "Panca piana",
-                new BigDecimal("110"), LocalDate.of(2016, 5, 4), null);
+                new BigDecimal("110"), LocalDate.of(2016, 5, 4));
     }
 
     @Test
@@ -54,7 +54,7 @@ class ARecordSaysWhenItWasWrittenTest {
         Instant scritto = written.getWrittenAt();
 
         Thread.sleep(5);
-        written.rewrite(null, new BigDecimal("140"), null, null);
+        written.rewrite(null, new BigDecimal("140"), null);
 
         assertThat(written.getWrittenAt())
                 .as("la correzione sposta la data: senza, un record riscritto continuerebbe a dire"

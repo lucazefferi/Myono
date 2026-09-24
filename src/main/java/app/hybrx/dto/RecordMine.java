@@ -13,8 +13,8 @@ import java.util.UUID;
  *
  * @param typed il numero nel formato in cui si ribatte: un tempo come tempo, un carico come numero
  */
-public record RecordMine(UUID id, String label, String typed, Integer totalSeconds,
-        LocalDate achievedOn, String note) {
+public record RecordMine(UUID id, String typed, Integer totalSeconds,
+        LocalDate achievedOn) {
 
     /**
      * Le tre caselle di un tempo: ore, minuti, secondi.

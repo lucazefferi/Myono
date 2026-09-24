@@ -499,8 +499,8 @@ class TheHistoryAndRecordsPagesRenderTest {
      * sostituzione funziona e se lo scritto a mano resta correggibile.
      */
     private static Map<RecordArea, List<RecordRow>> recordsModel() {
-        RecordMine mio = new RecordMine(UUID.randomUUID(), "Panca piana", "110", null,
-                OGGI.minusDays(90), null);
+        RecordMine mio = new RecordMine(UUID.randomUUID(), "110", null,
+                OGGI.minusDays(90));
         return new java.util.LinkedHashMap<>(Map.of(
                 RecordArea.RUN, List.of(new RecordRow("records.5k", null, "21:40",
                         OGGI.minusDays(20), "detected", null, new BigDecimal("5000"))),
@@ -515,8 +515,8 @@ class TheHistoryAndRecordsPagesRenderTest {
                                 OGGI, "detected", mio, new BigDecimal("140"))),
                 RecordArea.HYROX, List.of(new RecordRow(null, "Hyrox Milano", "1:12:40",
                         OGGI.minusDays(60), "hand",
-                        new RecordMine(UUID.randomUUID(), "Hyrox Milano", "1:12:40", 4360,
-                                OGGI.minusDays(60), null), new BigDecimal("4360")))));
+                        new RecordMine(UUID.randomUUID(), "1:12:40", 4360,
+                                OGGI.minusDays(60)), new BigDecimal("4360")))));
     }
 
     /** Una gara di tre settimane fa, che e\u0027 il caso per cui questa pagina esiste. */

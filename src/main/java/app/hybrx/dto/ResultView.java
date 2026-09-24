@@ -1,10 +1,6 @@
 package app.hybrx.dto;
 
-import java.time.LocalDate;
-import java.util.UUID;
-
 import app.hybrx.model.AthleteResult;
-import app.hybrx.model.SportType;
 import app.hybrx.service.Durations;
 
 /**
@@ -17,16 +13,11 @@ import app.hybrx.service.Durations;
  * @param durationAsWritten il tempo come si legge, o null
  * @param distanceKm i chilometri, o null
  */
-public record ResultView(UUID id, UUID eventId, LocalDate happenedOn, SportType sport,
-        String durationAsWritten, java.math.BigDecimal distanceKm, Short averageHeartRate,
-        java.math.BigDecimal elevationMetres, String note) {
+public record ResultView(String durationAsWritten, java.math.BigDecimal distanceKm,
+        Short averageHeartRate, java.math.BigDecimal elevationMetres, String note) {
 
     public static ResultView of(AthleteResult result) {
         return new ResultView(
-                result.getId(),
-                result.getEventId(),
-                result.getHappenedOn(),
-                result.getSport(),
                 Durations.asWritten(result.getDurationSeconds()),
                 result.getDistanceMetres() == null ? null
                         : result.getDistanceMetres().divide(java.math.BigDecimal.valueOf(1000),

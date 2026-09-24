@@ -429,7 +429,7 @@ public class ChatService {
             messages.save(reply);
             recordTokens(stored, reply, response);
 
-            return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(answer));
+            return ChatReply.answered(conversation.getId());
 
         } catch (RuntimeException e) {
             // Provider down, timeout, malformed response: the athlete is told plainly, and the
@@ -466,7 +466,7 @@ public class ChatService {
         storeMessage(conversation, userId, ChatMessage.Role.USER, question);
         storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, reply);
         log.debug("Chat turn for user {} answered by the server: {}", userId, why);
-        return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(reply));
+        return ChatReply.answered(conversation.getId());
     }
 
     /**
@@ -687,8 +687,7 @@ public class ChatService {
                 storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, action.markdown());
         reply.offerSections(action.sections());
         messages.save(reply);
-        return ChatReply.answered(
-                conversation.getId(), renderer.toSafeHtml(action.markdown()));
+        return ChatReply.answered(conversation.getId());
     }
 
     /**

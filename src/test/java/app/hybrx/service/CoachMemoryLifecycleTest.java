@@ -66,7 +66,6 @@ class CoachMemoryLifecycleTest {
                 MemorySource.CHAT_NOTE,
                 created,
                 created,
-                resolvedAt,
-                0);
+                resolvedAt);
     }
 }

@@ -12,7 +12,6 @@ import app.hybrx.model.SportType;
  * The figures shown on the dashboard (RF-09).
  *
  * @param acuteLoad      training load of the last 7 days
- * @param chronicLoad    average weekly load over the last 28 days, i.e. the athlete's usual volume
  * @param acuteChronicRatio acute divided by chronic, or null when there is not enough history
  * @param weeklyVolumes  the last weeks of training, oldest first
  * @param recentActivities the five most recent sessions
@@ -20,7 +19,6 @@ import app.hybrx.model.SportType;
  */
 public record DashboardSummary(
         double acuteLoad,
-        double chronicLoad,
         Double acuteChronicRatio,
         List<WeeklyVolumePoint> weeklyVolumes,
         VolumeBasis volumeBasis,
@@ -763,11 +761,9 @@ public record DashboardSummary(
      *
      * @param day          the date, in the athlete's own calendar
      * @param percentOfMax height against the busiest day on screen, 0-100
-     * @param minutes      the day's total, which is what the bar is drawn from - minutes and not
-     *                     kilometres, because it is the only figure a run and an hour of lifting share
      * @param entries      what was done, in the order it was done
      */
-    public record DayPoint(LocalDate day, int minutes, double percentOfMax, List<DayEntry> entries) {
+    public record DayPoint(LocalDate day, double percentOfMax, List<DayEntry> entries) {
 
         /** Nothing trained. Said by the layout, and by the word "rest" beside it. */
         public boolean isRest() {
@@ -848,7 +844,7 @@ public record DashboardSummary(
      *     rather than in the template: a view should place values, not derive them
      */
     public record WeeklyVolumePoint(
-            String weekLabel, double distanceKm, int durationSeconds, int sessions,
+            String weekLabel, double distanceKm, int sessions,
             double percentOfMax, Integer percentOfBasis, List<DisciplineBar> disciplines) {
 
         /** Whether this week is drawn as one bar per discipline rather than a single total. */

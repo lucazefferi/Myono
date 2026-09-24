@@ -18,7 +18,6 @@ public record DailyCheckInView(
         int motivationLevel,
         Set<SorenessArea> sorenessAreas,
         String feedback,
-        Instant createdAt,
         Instant updatedAt) {
 
     public DailyCheckInView {

@@ -2,12 +2,6 @@ package app.hybrx.dto;
 
 import app.hybrx.model.RaceGoal;
 
-import java.math.BigDecimal;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.util.Set;
-import java.util.UUID;
-
 /**
  * Il blocco di preparazione come lo vede una pagina.
  *
@@ -21,14 +15,8 @@ import java.util.UUID;
  * modi diversi da due pagine.
  */
 public record CycleView(
-        UUID id,
         RaceGoal goal,
-        LocalDate startedOn,
-        LocalDate raceOn,
-        String raceLabel,
-        short daysPerWeek,
-        BigDecimal volumeFactor,
-        Set<DayOfWeek> unavailable) {
+        String raceLabel) {
 
     /** La chiave nel bundle per il nome della gara. */
     public String goalKey() {

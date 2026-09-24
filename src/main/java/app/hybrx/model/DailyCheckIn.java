@@ -151,10 +151,6 @@ public class DailyCheckIn {
         return feedback;
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
     public Instant getUpdatedAt() {
         return updatedAt;
     }

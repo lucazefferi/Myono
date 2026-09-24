@@ -210,6 +210,11 @@ public class TrainingPlan {
         this.position = position;
     }
 
+    /**
+     * Letto solo da {@code TrainingPlanTest}, che guarda una modifica a un esercizio arrivare fino
+     * alla scheda. L'uso vero è nel database: {@code updatedAt} decide l'ordine dell'elenco a parità
+     * di posizione ({@link app.hybrx.repository.TrainingPlanRepository}), e lì Java non lo rilegge.
+     */
     public Instant getUpdatedAt() {
         return updatedAt;
     }

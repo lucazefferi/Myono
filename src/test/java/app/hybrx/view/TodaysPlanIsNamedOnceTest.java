@@ -3,7 +3,6 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -130,7 +129,7 @@ class TodaysPlanIsNamedOnceTest {
                                 UUID.randomUUID(), "Esercizio " + i, null, List.of()))
                         .map(view -> (app.hybrx.dto.PlanExerciseView) view)
                         .toList(),
-                exercises, Instant.now());
+                exercises);
     }
 
     private static String render(Consumer<WebContext> model) {

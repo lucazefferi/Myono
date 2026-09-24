@@ -353,8 +353,9 @@ class OnboardingTest {
     }
 
     private static app.hybrx.dto.MemoryEntry note(MemorySource source) {
+        Instant noted = Instant.now();
         return new app.hybrx.dto.MemoryEntry(UUID.randomUUID(), "Spalla destra", source,
-                Instant.now(), null, 0);
+                noted, noted, null);
     }
 
     @Test

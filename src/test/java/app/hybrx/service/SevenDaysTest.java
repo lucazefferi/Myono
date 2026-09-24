@@ -39,8 +39,7 @@ import org.junit.jupiter.api.Test;
  *   <li><b>the bar is minutes priced by how hard they were.</b> Raw minutes was the first answer and
  *       came back from production as wrong: an hour of lifting, most of which is the rest between
  *       sets, stood two and a half times taller than a five-kilometre run that cost more. The
- *       amount beside each entry stays in that discipline's own unit, and {@code minutes()} stays
- *       the honest wall-clock total.
+ *       amount beside each entry stays in that discipline's own unit.
  * </ul>
  */
 class SevenDaysTest {
@@ -99,7 +98,6 @@ class SevenDaysTest {
         assertThat(week.get(6).isRest()).isFalse();
         assertThat(week.get(5).isRest()).as("yesterday, untouched").isTrue();
         assertThat(week.get(5).entries()).isEmpty();
-        assertThat(week.get(5).minutes()).isZero();
     }
 
     @Test
@@ -111,7 +109,6 @@ class SevenDaysTest {
 
         DashboardSummary.DayPoint day = week.get(6);
         assertThat(day.entries()).hasSize(2);
-        assertThat(day.minutes()).isEqualTo(40 + 45);
         assertThat(day.entries()).extracting(DashboardSummary.DayEntry::sportSuffix)
                 .containsExactly("running", "strength");
     }
@@ -204,18 +201,6 @@ class SevenDaysTest {
 
         assertThat(week.get(4).heightClass()).isEqualTo("line-100");
         assertThat(week.get(6).heightClass()).isEqualTo("line-25");
-    }
-
-    /**
-     * The bar changed; the figure did not. Anything reading the day's length - the coach among them -
-     * still gets the wall clock, because an hour in a gym is an hour however much it cost.
-     */
-    @Test
-    @DisplayName("the day still reports the minutes it really lasted")
-    void minutesAreStillTheWallClock() {
-        List<DashboardSummary.DayPoint> week = days(at(TODAY, 18, "STRENGTH", 3600, null));
-
-        assertThat(week.get(6).minutes()).isEqualTo(60);
     }
 
     @Test

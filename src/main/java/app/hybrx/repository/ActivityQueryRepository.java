@@ -291,7 +291,6 @@ public class ActivityQueryRepository {
                        COALESCE(sum(a.distance_m)
                                 FILTER (WHERE ?::text[] IS NULL
                                         OR a.sport_type = ANY(?::text[])), 0) AS meters,
-                       COALESCE(sum(a.duration_s), 0) AS seconds,
                        count(a.id)                    AS sessions
                 FROM week_series w
                 LEFT JOIN activities a
@@ -308,7 +307,6 @@ public class ActivityQueryRepository {
                 (rs, row) -> new WeeklyVolume(
                         rs.getTimestamp("week_start").toInstant(),
                         rs.getDouble("meters"),
-                        rs.getInt("seconds"),
                         rs.getInt("sessions")),
                 athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, weeks,
                 athleteZone);
@@ -352,7 +350,6 @@ public class ActivityQueryRepository {
                 SELECT (g.week_local AT TIME ZONE ?) AS week_start,
                        g.sport                        AS sport_type,
                        COALESCE(sum(a.distance_m), 0) AS meters,
-                       COALESCE(sum(a.duration_s), 0) AS seconds,
                        count(a.id)                    AS sessions
                 FROM grid g
                 LEFT JOIN activities a
@@ -367,18 +364,17 @@ public class ActivityQueryRepository {
                         rs.getTimestamp("week_start").toInstant(),
                         rs.getString("sport_type"),
                         rs.getDouble("meters"),
-                        rs.getInt("seconds"),
                         rs.getInt("sessions")),
                 athleteZone, weeks, athleteZone, wanted, athleteZone, userId, weeks, athleteZone);
     }
 
     /** One discipline's totals in one week. */
     public record SportWeek(Instant weekStart, String sportType, double distanceMeters,
-            int durationSeconds, int sessions) {
+            int sessions) {
     }
 
     /** A single week's totals. */
-    public record WeeklyVolume(Instant weekStart, double distanceMeters, int durationSeconds, int sessions) {
+    public record WeeklyVolume(Instant weekStart, double distanceMeters, int sessions) {
     }
 
     /**

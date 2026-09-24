@@ -84,9 +84,13 @@ class ChatConfirmationFlowTest {
         ChatReply reply = service.ask(athlete, conversationId, "Sì", List.of(), null);
 
         assertThat(reply.isAnswered()).isTrue();
-        assertThat(reply.safeHtml()).contains("aggiornato i tuoi obiettivi");
         ArgumentCaptor<ChatMessage> stored = ArgumentCaptor.forClass(ChatMessage.class);
         verify(messages, times(3)).save(stored.capture());
+        // What the athlete reads is the stored message: the page draws the thread from there.
+        assertThat(stored.getAllValues())
+                .filteredOn(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
+                .extracting(ChatMessage::getContent)
+                .anySatisfy(content -> assertThat(content).contains("aggiornato i tuoi obiettivi"));
         assertThat(stored.getAllValues())
                 .filteredOn(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
                 .allSatisfy(message ->

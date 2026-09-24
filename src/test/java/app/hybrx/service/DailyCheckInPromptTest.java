@@ -23,7 +23,6 @@ class DailyCheckInPromptTest {
                 LocalDate.of(2026, 8, 26), 4, 5, 3, 2, 4,
                 Set.of(SorenessArea.LEGS, SorenessArea.CALVES),
                 "  Le gambe sono pesanti.  ",
-                Instant.parse("2026-08-26T06:00:00Z"),
                 Instant.parse("2026-08-26T07:00:00Z"));
 
         String context = prompt.dailyCheckIn(checkIn);

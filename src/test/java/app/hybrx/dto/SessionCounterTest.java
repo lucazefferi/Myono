@@ -32,7 +32,7 @@ class SessionCounterTest {
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
 
     private static WorkoutSessionView workout(Instant startedAt, Instant finishedAt) {
-        return new WorkoutSessionView(UUID.randomUUID(), UUID.randomUUID(), "Push Day",
+        return new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                 startedAt, finishedAt, null, null, false, List.of());
     }
 

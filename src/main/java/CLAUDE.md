@@ -35,10 +35,14 @@ l'accesso per proprieta' di Thymeleaf (`${x.nome}` per `getNome()`) e il **rifer
 - `AthleteGoal::impliesRunningAndGym` e compagni - e se ne accorge il compilatore, cioe' dopo averli
 tolti. Una quarta strada il compilatore non la vede: una prova che prende il metodo **per nome**
 (`getMethod("ask", ...)`). Il 24/09 la compilazione pulita era verde e la suite no: per questo dopo
-una potatura si esegue tutto, non si compila soltanto. E il complementare vale per il foglio di
-stile: una classe che non compare in nessun template puo' essere viva perche' il nome si costruisce
-a runtime (`"day-" + state.name()`, `'programme-' + intensityClass()`), quindi prima di togliere una
-regola si cerca anche il **prefisso**.
+una potatura si esegue tutto, non si compila soltanto. E una quinta, che non vede nemmeno la suite:
+un record servito come JSON, i cui componenti li legge **per nome** uno script (`app.js`,
+`health-sync.js`) da quello che scrive Jackson - `TelemetrySeries.offsets` non ha un chiamante in
+Java e senza di lui i grafici sono vuoti. `TheJsonTheScriptsReadKeepsItsNamesTest` tiene quei nomi.
+E il complementare vale per il foglio di stile: una classe che non compare in nessun template puo'
+essere viva perche' il nome si costruisce a runtime (`"day-" + state.name()`,
+`'programme-' + intensityClass()`), quindi prima di togliere una regola si cerca anche il
+**prefisso**.
 E un **attributo di modello** non si legge solo nei template: `gatherBanners` prende tre valori dal
 modello con `getAttribute`, una pulizia che li ha cercati solo in `templates/` li ha tolti, e tre
 avvisi della home sono spariti senza che niente andasse rosso. Si cerca il nome anche in

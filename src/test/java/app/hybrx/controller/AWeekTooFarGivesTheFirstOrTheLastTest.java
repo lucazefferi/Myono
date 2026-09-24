@@ -26,7 +26,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -76,8 +75,7 @@ class AWeekTooFarGivesTheFirstOrTheLastTest {
                 .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
         when(programme.isAvailable()).thenReturn(true);
         when(programme.view(any(), any())).thenReturn(Optional.of(new CycleView(
-                UUID.randomUUID(), RaceGoal.HYROX, TODAY.minusWeeks(THIS_WEEK - 1),
-                TODAY.plusWeeks(WEEKS - THIS_WEEK), "HYROX", (short) 4, BigDecimal.ONE, Set.of())));
+                RaceGoal.HYROX, "HYROX")));
         when(programme.programme(ATHLETE))
                 .thenReturn(IntStream.rangeClosed(1, WEEKS).mapToObj(n -> numbered(n)).toList());
         when(programme.weekNumberOn(ATHLETE, TODAY)).thenReturn(THIS_WEEK);

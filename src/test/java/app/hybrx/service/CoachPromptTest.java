@@ -147,9 +147,10 @@ class CoachPromptTest {
     @Test
     @DisplayName("memories are dated, because context ages")
     void includesMemoryDates() {
+        Instant noted = Instant.parse("2026-05-12T10:00:00Z");
         MemoryEntry entry = new MemoryEntry(
                 UUID.randomUUID(), "Achilles pain on the left side",
-                MemorySource.CHAT_NOTE, Instant.parse("2026-05-12T10:00:00Z"), null, 0.2);
+                MemorySource.CHAT_NOTE, noted, noted, null);
 
         String context = prompt.athleteContext(profile("Luca", null, null), List.of(entry),
                 List.of(), null, null);
@@ -212,7 +213,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("with no training at all it says so instead of leaving a gap")
     void saysWhenThereIsNothing() {
-        String block = prompt.recentTraining(new DashboardSummary(0, 0, null, List.of(),
+        String block = prompt.recentTraining(new DashboardSummary(0, null, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none()), NOW, java.util.List.of(), null);
 
@@ -273,7 +274,7 @@ class CoachPromptTest {
     }
 
     private static DashboardSummary summaryWith(ActivitySummary... rows) {
-        return new DashboardSummary(300, 280, 1.07, List.of(),
+        return new DashboardSummary(300, 1.07, List.of(),
                 new DashboardSummary.VolumeBasis(40, false), List.of(rows), List.of(),
                 DashboardSummary.PlannedWeek.none());
     }

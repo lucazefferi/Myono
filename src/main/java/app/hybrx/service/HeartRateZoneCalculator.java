@@ -78,10 +78,7 @@ public class HeartRateZoneCalculator {
         int[] bounds = zoneBounds(maxHeartRate);
         List<HeartRateZone> zones = new ArrayList<>(bounds.length);
         for (int i = 0; i < bounds.length; i++) {
-            // The top zone has no ceiling: an athlete can exceed their assumed maximum.
-            int upper = (i + 1 < bounds.length) ? bounds[i + 1] : Integer.MAX_VALUE;
-            zones.add(new HeartRateZone(
-                    i + 1, bounds[i], upper, secondsPerZone[i], secondsPerZone[i] * 100.0 / total));
+            zones.add(new HeartRateZone(i + 1, bounds[i], secondsPerZone[i] * 100.0 / total));
         }
         return zones;
     }

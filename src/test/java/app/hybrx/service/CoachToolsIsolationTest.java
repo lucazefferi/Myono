@@ -68,7 +68,7 @@ class CoachToolsIsolationTest {
         when(activities.list(any(), any(), org.mockito.ArgumentMatchers.anyInt()))
                 .thenReturn(List.of());
         when(dashboard.summaryFor(any()))
-                .thenReturn(new DashboardSummary(0, 0, null, List.of(),
+                .thenReturn(new DashboardSummary(0, null, List.of(),
                         new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                         DashboardSummary.PlannedWeek.none()));
         when(workoutSessions.findByUserIdOrderByStartedAtDesc(any(), any()))

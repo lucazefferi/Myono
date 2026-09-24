@@ -104,8 +104,7 @@ public record DailyCheckInTrendView(
                 value,
                 x,
                 y,
-                row.sorenessAreas(),
-                row.feedback());
+                row.sorenessAreas());
     }
 
     public enum Metric {
@@ -157,12 +156,10 @@ public record DailyCheckInTrendView(
             int value,
             double x,
             double y,
-            Set<SorenessArea> sorenessAreas,
-            String feedback) {
+            Set<SorenessArea> sorenessAreas) {
 
         public Point {
             sorenessAreas = sorenessAreas == null ? Set.of() : Set.copyOf(sorenessAreas);
-            feedback = feedback == null || feedback.isBlank() ? null : feedback.strip();
         }
 
         public String accessibleLabel() {

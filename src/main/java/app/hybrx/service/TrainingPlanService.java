@@ -753,7 +753,7 @@ public class TrainingPlanService {
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.totalSets(), plan.getUpdatedAt());
+                plan.totalSets());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {

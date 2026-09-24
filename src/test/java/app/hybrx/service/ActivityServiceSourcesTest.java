@@ -86,8 +86,7 @@ class ActivityServiceSourcesTest {
     void removingOneProviderKeepsTheOthers() {
         Activity canonical = canonical("STRAVA", "991");
         NewActivity healthKit = workout("HEALTHKIT", "apple-1", 8_050.0);
-        StoredSource remaining = new StoredSource(ACTIVITY, healthKit, null,
-                "com.apple.health", null, 30, START.plusSeconds(60));
+        StoredSource remaining = new StoredSource(healthKit, null);
         when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
         when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
         when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(remaining));
