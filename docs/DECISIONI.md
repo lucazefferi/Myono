@@ -124,13 +124,13 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-20 (80) — «Aggiungi esercizio» è il bottone pieno della libreria
 - 2026-09-20 (81) — L'esercizio aperto: un titolo, una nota, e niente aria sprecata
 - 2026-09-20 (83) — Il nome va a capo dove lo si scrive, e il modulo si porta sotto gli occhi
-- 2026-09-25 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
-- 2026-09-25 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
-- 2026-09-25 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
-- 2026-09-25 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
-- 2026-09-25 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
-- 2026-09-25 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
-- 2026-09-25 (94) — Una domanda sola, e una nota che a fine seduta è testo
+- 2026-09-20 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
+- 2026-09-20 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
+- 2026-09-20 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
+- 2026-09-20 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
+- 2026-09-20 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
+- 2026-09-20 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
+- 2026-09-20 (94) — Una domanda sola, e una nota che a fine seduta è testo
 - 2026-09-21 — La home dice quali schede ci sono, non cosa c'è dentro
 - 2026-09-21 — La scheda di oggi è nominata una volta sola
 - 2026-09-21 — Passati vuol dire finiti, e quelli che non lo sono si contano
@@ -227,9 +227,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-20 (73) — La pagina della scheda: una cosa detta una volta, e il resto ripiegato
 - 2026-09-20 (82) — Il «+» dentro a un cerchio è disegnato, e il bottone pieno pesa come gli altri
 - 2026-09-20 (84) — Un campo si vede che è un campo, e si vede sempre
-- 2026-09-25 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
-- 2026-09-25 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
-- 2026-09-25 (90) — Il salva che non salvava, e il campo alto una fessura
+- 2026-09-20 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
+- 2026-09-20 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
+- 2026-09-20 (90) — Il salva che non salvava, e il campo alto una fessura
 - 2026-09-21 — Il verso dell'andamento, accanto alla voce che lo apre
 - 2026-09-21 — L'icona condividi è sempre colorata, e la regola che lo dice vince davvero
 - 2026-09-21 — Ogni riquadro è una tessera, e adesso si vede
@@ -300,6 +300,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (5) — Giro 2 dello scan, lotto 3a: le corsie del conto
 - 2026-09-24 (6) — Giro 2 dello scan, lotto 3b: i tempi, e chi scrive cosa
 - 2026-09-24 (7) — Giro 2 dello scan, lotto 3c: cosa il modello può chiamare
+- 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -10275,7 +10276,7 @@ difetto da cui si è tornati, e l'unico modo perché non rientri è che qualcosa
 
 ---
 
-## 2026-09-25 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
+## 2026-09-20 (85) — Nome e nota di un esercizio: due campi uguali, con la crocetta sull'etichetta
 
 Il nome dell'esercizio era diventato un titolo grande e senza etichetta, per non ripetere il nome
 che la riga chiusa dice già due centimetri più su. Ma un titolo grosso, in un pannello che si apre
@@ -10305,7 +10306,7 @@ due coppie si leggerebbero come due cose diverse.
 
 ---
 
-## 2026-09-25 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
+## 2026-09-20 (86) — La piega di una carta: solo il segno, sulla riga del titolo, e sempre in accento
 
 Le carte che si ripiegano — «Volume settimanale» sulla home, «Schede palestra» — avevano due
 etichette alternate, ESPANDI e RIDUCI, su una riga tutta loro sotto al titolo. *"Togli la scritta
@@ -10335,7 +10336,7 @@ premibile.
 
 ---
 
-## 2026-09-25 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
+## 2026-09-20 (87) — La scheda si legge; si modifica in un foglio che si apre dal basso
 
 La pagina di una scheda era una pagina di campi: nome, note, serie, tutto scrivibile appena aperta.
 Ma quella pagina si apre per **guardare** la scheda — tre volte a settimana, per mesi — e si
@@ -10381,7 +10382,7 @@ insieme da quando è stato chiesto che stessero insieme.
 
 ---
 
-## 2026-09-25 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
+## 2026-09-20 (88) — Le serie in lettura: colonne con un nome, e quattro uguali su una riga
 
 La scheda in lettura metteva i numeri di ogni serie in fila: *«1 8 90s 2 8 90s 3 8 90s 4 8 90s»*.
 Quattro volte le stesse tre cifre, e nessuna che dicesse di essere ripetizioni, carico o recupero.
@@ -10421,7 +10422,7 @@ che qualcuno riusa per sbaglio.
 
 ---
 
-## 2026-09-25 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
+## 2026-09-20 (89) — Le tre colonne prendono la riga, e hanno un'icona ciascuna
 
 Due richieste sulla stessa tabella, il giorno dopo averla disegnata.
 
@@ -10471,7 +10472,7 @@ se il risultato è una cosa che si guarda, si verifica guardandola.
 
 ---
 
-## 2026-09-25 (90) — Il salva che non salvava, e il campo alto una fessura
+## 2026-09-20 (90) — Il salva che non salvava, e il campo alto una fessura
 
 Due difetti della stessa famiglia, segnalati a mezz'ora di distanza: **quello che non è disegnato**.
 
@@ -10515,7 +10516,7 @@ manda nessuna richiesta, l'altra disegna un campo che c'è ed è alto niente.
 
 ---
 
-## 2026-09-25 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
+## 2026-09-20 (91) — Il tracker: quanto c'è da fare, quanto hai fatto, e un salvataggio solo
 
 La schermata che si guarda **mentre** ci si allena, con il telefono appoggiato al rack. Rifatta dopo
 tre proposte rese a schermo e scelte guardandole: un ibrido fra la tabella e le scatole grandi.
@@ -10637,7 +10638,7 @@ e teneva i suoi diciotto pixel di imbottitura, così «62,5» usciva «62.».
 
 ---
 
-## 2026-09-25 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
+## 2026-09-20 (92) — Cosa si può fare mentre ci si allena, e cosa si scrive sulla scheda
 
 Due schermate, una regola: **il posto in cui si scrive una cosa è uno solo**.
 
@@ -10761,7 +10762,7 @@ aveva più un modulo intorno. Sta in `CLAUDE.md`, perché non va in rosso da nes
 
 ---
 
-## 2026-09-25 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
+## 2026-09-20 (93) — Un esercizio aggiunto in palestra: con le sue serie, e con una scelta
 
 *"Quando aggiungo un nuovo esercizio in scheda già in corso non mi permette di aggiungere le serie,
 il meccanismo deve essere lo stesso dello step 3 del builder schede, devo poter decidere se
@@ -10850,7 +10851,7 @@ invece che come una scelta. È la trappola già scritta in `CLAUDE.md`, pagata u
 
 ---
 
-## 2026-09-25 (94) — Una domanda sola, e una nota che a fine seduta è testo
+## 2026-09-20 (94) — Una domanda sola, e una nota che a fine seduta è testo
 
 ### La casella «aggiungilo anche alla scheda» è sparita
 
@@ -18123,3 +18124,53 @@ posto dove un errore di compilazione si vede sono le due build del workflow mobi
 offrire anche la fotocamera (oggi apre solo il selettore dei file) è una decisione di prodotto, e
 resta aperta. La chiave di firma la crea e la carica Luca: finché i segreti non ci sono, nessun
 pilota nuovo.
+
+## 2026-09-24 (11) — Giro 2 dello scan, lotto 6a: quello che Dependabot non vedeva, e le frasi false
+
+Un lotto di cose che non si vedono finché qualcuno non ci si appoggia: gli aggiornamenti che non
+arrivavano, e le frasi che dicevano una cosa diversa dal codice. Ogni correzione ha la prova vista
+fallire.
+
+- **Dependabot i pin di sicurezza non li vedeva** (S-094). Tomcat, Jackson, Log4j, Logback e il
+  driver PostgreSQL erano proprietà del `pom.xml` lette solo dal BOM del genitore: nessuna
+  dipendenza del progetto le usava, e Dependabot aggiorna una versione che vede usare. Il giorno
+  del controllo Tomcat 10.1.60 e Jackson 2.21.7 erano già usciti, senza una pull request: adesso
+  sono applicati, e l'albero risolto cambia in quegli undici artefatti e in nient'altro (confrontato
+  prima e dopo). I pin sono nominati anche in `<dependencyManagement>`, con le stesse proprietà,
+  e Dependabot propone solo patch della stessa linea: una linea nuova (Tomcat 11, Logback 1.6) è la
+  migrazione a Boot 4, non una pull request del lunedì. Lo stesso per le immagini Docker, che
+  proponevano Java 25 e 26.
+- **Le due librerie in `static/vendor` hanno un manifesto** (`tools/vendor/package.json`): versione,
+  file d'origine nel pacchetto npm e SHA-256. Verificato che sono identiche byte per byte ai
+  pacchetti pubblicati (htmx 2.0.4, Chart.js 4.4.7), e `npm audit` non trova advisory né su di loro
+  né sull'app mobile. Dependabot guarda il manifesto; la sua pull request resta rossa finché il file
+  non è sostituito davvero, perché la prova confronta la versione scritta nel file e l'impronta.
+- **Capacitor arriva in una pull request sola.** Era agganciato esatto anche nel plugin della
+  salute, così una correzione chiedeva lo stesso numero in quattro file e la pull request di gruppo
+  sarebbe fallita sulla dipendenza peer. Il plugin adesso dice con quali versioni lavora come fanno
+  i plugin di Capacitor stessi: un minimo e lo stesso major; iOS compila comunque un Capacitor
+  solo, perché il pacchetto Swift che Capacitor genera per l'app fissa la versione installata.
+- **Frasi false, corrette dove stavano** (S-129): la richiesta d'accesso alla salute su iOS diceva
+  che i dati partono solo premendo sincronizza, e dopo il consenso l'app legge a ogni apertura (lo
+  dice l'informativa); `OPERAZIONI.md` contava quindici tabelle azzerate (sono ventisei, e fra
+  queste il consenso della salute), un tetto «fino a mezzanotte» che è una finestra mobile, un cron
+  «nell'ora del server» che è `Europe/Rome`, «tre lavori pianificati» che sono sei di notte e
+  quattro durante il giorno, e non diceva come tornare indietro da un deploy - adesso lo dice. Le
+  note `[v1.4]`/`[v1.5]` della specifica e dieci sezioni di questo registro erano datate 25/09,
+  nel futuro: la data giusta è quella del commit che le ha scritte (20/09, una il 22/09).
+- **Una parola sbagliata nel registro nascondeva un difetto** (S-079). Il registro diceva che la
+  seduta si chiude «da `adopt`» per il caso della seduta riscritta; il modulo che modifica una
+  seduta (`update`) la sposta di giorno come il trascinamento, e non la chiudeva. Adesso sì.
+- **Lo spool degli upload dice su cosa sta** (S-117): una riga all'avvio, memoria, disco o memoria
+  troppo piccola per due richieste della misura massima. Detto e non imposto: un avvio rifiutato per
+  questo fermerebbe ogni deploy, correzioni comprese, per uno spool che comunque funziona.
+- **Un file perso in un riavvio non è un file danneggiato** (S-138): il messaggio dice di
+  ricaricarlo.
+
+*Non fatto, e perché*: un controllo automatico delle advisory su tutto l'albero Maven risolto. Da
+qui la banca dati OSV e quella di GitHub non si raggiungono, e un lavoro di CI che non ho potuto
+eseguire nemmeno una volta sarebbe una promessa. Resta un passo della revisione di rilascio, più gli
+avvisi di Dependabot da accendere nelle impostazioni del repository (`OPERAZIONI.md` §6.3bis).
+L'aggiornamento di htmx alla 2.0.11 e di Chart.js alla 4.5.1 arriva come pull request: htmx fa
+girare ogni pagina, e sette versioni di patch si provano in un browser, non in un lotto di
+sicurezza.

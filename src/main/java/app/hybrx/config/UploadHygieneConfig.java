@@ -2,8 +2,10 @@ package app.hybrx.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 import javax.imageio.ImageIO;
 
@@ -11,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.unit.DataSize;
 
 import jakarta.annotation.PostConstruct;
 
@@ -38,23 +41,39 @@ import jakarta.annotation.PostConstruct;
  * profile picture that strips them arrives only afterwards. Both windows are closed by the
  * {@code close()} that follows, except when the process dies first - and with
  * {@code ExitOnOutOfMemoryError} that is not hypothetical.
+ *
+ * <p><b>And it says, at start-up, what the spool is sitting on</b> (scan S-117). Pointing it at
+ * {@code /dev/shm} is a promise about memory only if that is a tmpfs, and big enough for two of the
+ * largest requests at once; neither was checked, and an empty {@code UPLOAD_TMP_DIR} returned in
+ * silence. The answer used to need a shell on the running container ({@code df -h /dev/shm}); now it
+ * is one line of the deploy log. Said, not enforced: a start refused over it would hold back every
+ * deploy, fixes included, over a spool that works.
  */
 @Configuration
 public class UploadHygieneConfig {
 
     private static final Logger log = LoggerFactory.getLogger(UploadHygieneConfig.class);
 
+    /** File systems that live in memory. */
+    private static final Set<String> MEMORY = Set.of("tmpfs", "ramfs");
+
+    /** What the spool sits on, as the start-up log says it. */
+    enum Spool { NOT_CONFIGURED, DISK, TOO_SMALL, MEMORY }
+
     private final String multipartLocation;
+    private final DataSize largestRequest;
 
     public UploadHygieneConfig(
-            @Value("${spring.servlet.multipart.location:}") String multipartLocation) {
+            @Value("${spring.servlet.multipart.location:}") String multipartLocation,
+            @Value("${spring.servlet.multipart.max-request-size:64MB}") String largestRequest) {
         this.multipartLocation = multipartLocation;
+        this.largestRequest = DataSize.parse(largestRequest);
     }
 
     @PostConstruct
     void switchOffTheDiskDefaults() {
         keepImageIoInMemory();
-        ensureUploadDirectoryExists(multipartLocation);
+        ensureUploadDirectoryExists(multipartLocation, largestRequest.toBytes());
     }
 
     /** ImageIO decodes from memory: no temporary copy of the original anywhere on disk. */
@@ -63,23 +82,52 @@ public class UploadHygieneConfig {
     }
 
     /**
-     * Creates the multipart spool directory when one is configured and missing.
+     * Creates the multipart spool directory when one is configured and missing, and says what it
+     * sits on.
      *
      * <p>Fails loudly rather than falling back to {@code java.io.tmpdir}: an operator who pointed
      * uploads at a tmpfs meant it, and quietly using the disk instead would be the defect this
      * class exists to end, with nothing in the log to say so.
      */
-    static void ensureUploadDirectoryExists(String location) {
+    static Spool ensureUploadDirectoryExists(String location, long largestRequest) {
         if (location == null || location.isBlank()) {
-            return;
+            log.warn("Multipart uploads spool to the system temp directory, which is the disk: "
+                    + "UPLOAD_TMP_DIR is empty (scan S-117)");
+            return Spool.NOT_CONFIGURED;
         }
-        Path directory = Path.of(location);
+        Path directory = Path.of(location).toAbsolutePath();
+        FileStore store;
+        long free;
         try {
             Files.createDirectories(directory);
+            store = Files.getFileStore(directory);
+            free = store.getUsableSpace();
         } catch (IOException e) {
             throw new UncheckedIOException(
                     "Cannot create the multipart upload directory " + directory, e);
         }
-        log.info("Multipart uploads spool to {}", directory.toAbsolutePath());
+        Spool spool = judge(store.type(), free, largestRequest);
+        long freeMb = free / (1024 * 1024);
+        switch (spool) {
+            case DISK -> log.error("Multipart uploads spool to {} on {}, which is not memory: every "
+                    + "photograph is written to disk before it is read. Point UPLOAD_TMP_DIR at a tmpfs "
+                    + "(scan S-117)", directory, store.type());
+            case TOO_SMALL -> log.warn("Multipart uploads spool to {} ({}), which has {} MB free: two "
+                    + "uploads of the largest size ({} MB) fill it, and a full spool fails the upload. "
+                    + "Give the container more shared memory or lower "
+                    + "spring.servlet.multipart.max-request-size (scan S-117)",
+                    directory, store.type(), freeMb, largestRequest / (1024 * 1024));
+            default -> log.info("Multipart uploads spool to {} ({}, {} MB free)", directory,
+                    store.type(), freeMb);
+        }
+        return spool;
+    }
+
+    /** Memory, and room for two of the largest requests at the same moment. */
+    static Spool judge(String fileSystem, long freeBytes, long largestRequest) {
+        if (!MEMORY.contains(fileSystem)) {
+            return Spool.DISK;
+        }
+        return freeBytes < 2 * largestRequest ? Spool.TOO_SMALL : Spool.MEMORY;
     }
 }

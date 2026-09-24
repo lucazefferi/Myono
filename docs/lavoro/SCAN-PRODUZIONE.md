@@ -1266,7 +1266,7 @@ raggruppano.
 - `NutritionTargets.java:234`: con 2000 kcal fissate le barre sommano 2744 kcal.
 
 ### S-079 — La seduta pianificata dopo l'allenamento resta «saltata» per la home e per il coach
-**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`PlannedSessionService.closeIfAlreadyDone`: una seduta scritta, spostata o riscritta da un programma su un giorno già iniziato si chiude con l'allenamento dello stesso sport di quel giorno, se nessun'altra seduta lo reclama già. Chiamato da `schedule`, `adopt`, `moveTo`, lo spostamento di `explainSkip` e `ProgrammeService.saveToCalendar`. `AWorkoutAlreadyDoneClosesTheSessionTest`, vista fallire) · VERIFICATO (giro 2), ma con una prova che non la terrebbe: S-128**
+**MEDIO · VERIFICATO dal subagente (percorso letto) · CORRETTO (`PlannedSessionService.closeIfAlreadyDone`: una seduta scritta, spostata o riscritta da un programma su un giorno già iniziato si chiude con l'allenamento dello stesso sport di quel giorno, se nessun'altra seduta lo reclama già. Chiamato da `schedule`, `update` (il modulo che modifica una seduta: mancava, trovato al giro 2 con S-129 e aggiunto nel lotto 6, `AWorkoutAlreadyDoneClosesTheSessionTest.aSessionMovedByTheFormOntoADoneDayCloses` vista fallire), `adopt`, `moveTo`, lo spostamento di `explainSkip` e `ProgrammeService.saveToCalendar`. `AWorkoutAlreadyDoneClosesTheSessionTest`, vista fallire) · VERIFICATO (giro 2), ma con una prova che non la terrebbe: S-128**
 
 - La chiusura avviene solo all'arrivo di un allenamento nuovo; `missed()` guarda lo stato. Tre modi:
   scrivere a posteriori, trascinare su oggi una seduta già corsa, `saveToCalendar` che cancella anche
@@ -1547,7 +1547,7 @@ raggruppano.
 - **Sforzo**: la voce è minima; la migrazione è di giorni.
 
 ### S-094 — Dependabot non vede i pin a mano, il plugin nativo e le librerie di `static/vendor`
-**MEDIO · VERIFICATO (giro 2: configurazione e manifest confrontati) + PLAUSIBILE (il comportamento di Dependabot) · APERTO**
+**MEDIO · VERIFICATO (giro 2: configurazione e manifest confrontati) + PLAUSIBILE (il comportamento di Dependabot) · CORRETTO (pin nominati in dependencyManagement con le stesse proprietà (albero risolto identico, confrontato prima e dopo), Tomcat 10.1.60 e Jackson 2.21.7 applicati; Dependabot: solo patch della stessa linea, niente Java maggiori, il Gradle del plugin, un gruppo @capacitor/* con il plugin a un minimo dello stesso major, il manifesto tools/vendor/package.json con versione e SHA-256 (file identici ai pacchetti npm, npm audit pulito). DependabotSeesEveryPinTest e capacitor-versions.test.mjs, nove mutazioni viste fallire. Non fatto: la scansione delle advisory sull'albero Maven (OSV non raggiungibile da qui), al suo posto gli avvisi di Dependabot da accendere (OPERAZIONI 6.3bis); come si comporta Dependabot resta PLAUSIBILE finché non gira)**
 
 - **Dove**: `.github/dependabot.yml` copre maven, github-actions, docker e npm di `/mobile`. Restano
   fuori:
@@ -1988,7 +1988,7 @@ raggruppano.
 - **Sforzo**: minimo.
 
 ### S-117 — Lo spool degli upload su tmpfs dipende da una variabile e da un mount che nessuno controlla
-**BASSO · PLAUSIBILE (codice letto; i mount del contenitore di produzione non si leggono da qui) · APERTO**
+**BASSO · PLAUSIBILE (codice letto; i mount del contenitore di produzione non si leggono da qui) · CORRETTO (UploadHygieneConfig dice all'avvio su cosa sta lo spool (memoria, disco, memoria per meno di due richieste, variabile vuota), senza fermare l'avvio; PhotosDoNotTouchTheDiskTest anche sul file system vero (qui /dev/shm è tmpfs, target/ no), tre mutazioni viste fallire. Resta da leggere una volta la riga del primo deploy su Railway, OPERAZIONI 6.3bis)**
 
 - **Dove**: `UploadHygieneConfig.java:72-84`: con la variabile vuota ritorna in silenzio, e se
   `/dev/shm` non è un tmpfs `createDirectories` crea una cartella normale sul disco del contenitore;
@@ -2155,7 +2155,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: piccolo per ognuna; si fanno insieme alle voci che toccano gli stessi file.
 
 ### S-129 — Frasi false nei documenti e nei testi
-**BASSO · VERIFICATO (giro 2: letti) · APERTO**
+**BASSO · VERIFICATO (giro 2: letti) · CORRETTO (corrette dove stavano: la stringa iOS della salute (prova sul progetto generato, vista fallire); OPERAZIONI (26 tabelle con il consenso, finestra mobile, Europe/Rome, i lavori notturni, come tornare indietro da un deploy, Dependabot); 28 note della SPECIFICA e 10 sezioni di DECISIONI ridatate dal loro commit; application.properties; ai-allowance.html. La parola sbagliata su S-079 nascondeva un difetto vero: update non chiudeva la seduta, corretto con la prova vista fallire)**
 
 - **Testo che vede l'atleta**: la richiesta d'accesso iOS (`prepare.mjs:243`) dice che i dati partono
   *«only after you select the specific synchronisation action»*, mentre dopo il consenso l'app legge a
@@ -2310,7 +2310,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: minimo.
 
 ### S-138 — Un import interrotto da un deploy dice che il file è danneggiato
-**BASSO · VERIFICATO (giro 2: catena letta) · APERTO**
+**BASSO · VERIFICATO (giro 2: catena letta) · CORRETTO (una FitParsingException causata da NoSuchFileException dice di ricaricare il file (ImportJobPoller.whyItFailed); AFitFileIsReadAndThrownAwayTest, anche con il parser vero su un file che non c'è, vista fallire)**
 
 - **Dove**: il residuo di S-005. Senza volume, un `.FIT` in coda sul contenitore vecchio non c'è su
   quello nuovo; il lavoro finisce `FAILED` con *«The file is damaged or not a recognised activity

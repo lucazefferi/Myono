@@ -321,8 +321,10 @@ for (const platform of platforms) {
     const plistPath = 'ios/App/App/Info.plist';
     const info = plist.parse(await readFile(plistPath, 'utf8'));
     // What the app reads, all of it: the sleep was read and not named here (scan S-032), and this is
-    // the sentence both the athlete and App Review hold the app to.
-    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories. Data is sent to your account only after you select the specific synchronisation action.';
+    // the sentence both the athlete and App Review hold the app to. And when: it said "only after you
+    // select the specific synchronisation action", and after the consent the app reads by itself
+    // each time it is opened - the privacy notice says so, this did not (scan S-129).
+    info.NSHealthShareUsageDescription = 'Hybrx reads daily steps, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, and sends them to your account. Once you have allowed it in the app, it reads again when you open the app (at most every fifteen minutes) and whenever you ask; never in the background or while the app is closed.';
     // Scan S-095: the pages offer "take a photo" for meals, schedules, the diet sheet and the
     // profile, and dictation on the bar. Without these iOS closes the app at the camera and refuses
     // the microphone on every tap - and App Review rejects the build.

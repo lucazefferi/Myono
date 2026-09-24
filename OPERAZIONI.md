@@ -46,10 +46,13 @@ not be able to turn a single browser request into an unbounded database, memory 
 The following self-service controls remain:
 
 - delete the account and its stored data after password confirmation;
-- erase recorded history while keeping the account/profile after password confirmation. As of
-  2026-09-02 this clears fifteen tables, the weight log and the planned/proposed week among
-  them; what it deliberately keeps is the AI spending ledger, the profile photo, goals,
-  disciplines and the Strava link, each for a reason stated in `AccountResetRepository`;
+- erase recorded history while keeping the account/profile after password confirmation. It clears
+  every table of recorded history - the list is `AccountResetRepository`'s, and a test checks it
+  against the schema - the weight log, the planned/proposed week and the health readings among
+  them, **together with the health consent**, so the phone's health card asks for it again. What
+  it deliberately keeps is the AI spending ledger, the profile photo, goals, disciplines and the
+  Strava link, each for a reason stated in `AccountResetRepository`. *(This said "fifteen tables"
+  until 2026-09-24, when they were twenty-six: scan S-129.)*
 - delete individual activities and AI-memory notes through their normal product controls.
 
 Removing the ZIP button does not remove an individual's legal rights. Requests for access or data
@@ -379,6 +382,20 @@ There is no file storage to back up: uploaded `.FIT` files are deleted as soon a
 > that no longer exists. A backup procedure that names a container nobody runs is worse than none: it
 > reads like a solved problem.
 
+### Rolling back a deploy
+
+Railway puts a previous deployment back from its Deployments list, and that is the rollback, with
+one condition: the database. Migrations only go forwards and there is no down migration, so the old
+code starts on top of the newer schema. Flyway lets it, because by default it ignores applied
+migrations newer than the ones it knows; Hibernate's `validate` lets it only if every table and
+column the old code maps is still there. So **an additive migration (a new table, a new nullable
+column, an index) can be rolled back over; one that drops or renames something the old code reads
+cannot**, and the old container fails validation and never starts. Verified on 2026-09-24 with
+Flyway on PostgreSQL 16 (scan S-129). Hence the rule for writing them: a removal goes in a later
+deploy than the code that stopped using it. A new `NOT NULL` column without a default is additive
+in shape and not in effect, because the old code's inserts fail: give it a default. To undo a
+migration, write a new one that goes forwards.
+
 ---
 
 ## 5. Local development and verification
@@ -501,7 +518,7 @@ Typical Railway application variables:
 | `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/prodotto/APP-MOBILE.md`. |
-| `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until midnight. Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
+| `AI_DAILY_PLATFORM_CALL_CAP` | `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 
@@ -514,7 +531,7 @@ and `application.properties` in step.
 | --- | --- |
 | `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
 | `APP_AI_CHAT_MODEL` | `gpt-4o-mini`: the model every coach talks to. Changing it changes the bill per call (§8) - redo the arithmetic first. |
-| `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in the server's time. Spring cron, six fields. |
+| `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
 | `STRAVA_BASE_URL` | `https://www.strava.com`: only to point the connector at a mock in a test. Never in production. |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
@@ -541,8 +558,16 @@ application accepts is 64 MB (`spring.servlet.multipart.max-request-size`): two 
 same moment can fill it, and a full tmpfs fails the upload with an I/O error rather than
 falling back to disk — which is the correct direction, but it will be reported as "the photo does
 not go through". If the platform lets you size the shared memory, give it a few hundred MB; if it
-does not, lower `max-request-size` to what one upload needs. Check on a running instance with
-`df -h /dev/shm`, and confirm the spool directory exists and is empty between requests.
+does not, lower `max-request-size` to what one upload needs.
+
+**The start-up log says which case you are in** (scan S-117), so the check no longer needs a shell
+on the running container. `Multipart uploads spool to /dev/shm/hybrx-uploads (tmpfs, … MB free)` is
+the healthy line. An **ERROR** saying the spool *is not memory* means every photograph is written to
+the container's disk before it is read - the platform's `/dev/shm` is not a tmpfs, or
+`UPLOAD_TMP_DIR` points elsewhere; a **WARN** says the tmpfs has less room than two of the largest
+requests, or that `UPLOAD_TMP_DIR` is empty. The application starts in every case, on purpose: a
+start refused over the spool would hold back every deploy, fixes included. Read the line of the
+first deploy after 2026-09-24 once: nobody has yet seen what Railway's `/dev/shm` is.
 
 #### Turning the plan generator off without a deploy
 
@@ -598,6 +623,8 @@ changes it. Each is a setting or a deletion, done once:
 | S-007 | ~~Set `AI_DAILY_PLATFORM_CALL_CAP` for the launch user base~~ **done 2026-09-23: `1000`** on the `Hybrx` service, for a beta of at most ten athletes (ten at every ceiling is about 800 a day). The "~$30 a month if a runaway bug spent it every day" written here counted $0.001 a row; a row can cost up to ~$0.14, see S-006. Raise it with the user count - about 15 rows a day per active athlete; the 80% alert is still not there | the coach does not switch off for everybody at 130 athletes |
 | S-008 | Grow the database volume beyond 500 MB, and an alert on disk use | a full disk stops every write, sign-in included |
 | S-009 | ~~Remove `hybrx-loadtest-runner`~~ (done 23/09). **Closed by the owner on 2026-09-24**: the load-test account and the `AI_UNLIMITED_ACCOUNTS` list stay as they are, by decision | nothing in production that was built to hit production |
+| S-117 | After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
+| S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
 
 ### 6.4 Port and health check
@@ -869,13 +896,24 @@ constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
 
 ### Nightly batch schedules
 
-Three scheduled jobs, all in `Europe/Rome`, all overridable by property or environment variable:
+The nightly jobs, all overridable by property or environment variable, all in `Europe/Rome` except
+the one marked. *(This said "three scheduled jobs" until 2026-09-24, and there were six at night
+plus four that repeat through the day: scan S-129.)*
 
 | Property | Default | What it does |
 |---|---|---|
 | `app.ai.insight-cron` | `0 0 3 * * *` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. |
+| `app.strava.event-purge-cron` | `0 40 3 * * *` | Drops the Strava event receipts past the window in which Strava resends one. **Server time (UTC)**: the annotation names no zone. |
+| `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |
 | `app.ai.ledger-purge-cron` | `0 50 3 * * *` | Trims `ai_calls` to the last 90 days, in slices. |
+| `app.security.remembered-devices-purge-cron` | `0 55 3 * * *` | Drops the expired remembered devices ("mantieni l'accesso"). |
+
+Through the day, on a fixed delay rather than a clock: the import queue (`app.import.poll-interval-ms`,
+5 s) and its watchdog (`app.import.watchdog-interval-ms`, 2 min), the Strava event queue
+(`app.strava.event-poll-interval-ms`, 10 s), and the end of every session of an account that is no
+longer active - suspended by hand, or deleted from another device (`SessionTerminator`, every
+minute).
 
 Six-field Spring cron (second first), so `0 15 20 3 9 *` is "20:15 on 3 September" — which is
 how to make the insight job run once, on demand, without waiting for Monday: set the variable to
@@ -1255,13 +1293,29 @@ These are intentionally explicit so they are treated as work rather than surpris
   a distributed scheduler lock; do not scale horizontally without addressing duplicate execution.
 - **Full integration tests must be run in a Docker-capable environment** before treating a release as
   fully production-verified.
-- **Dependency updates arrive through Dependabot** (`.github/dependabot.yml`: Maven, GitHub Actions
-  and the Docker base images, weekly). This line used to say CVE scanning "must remain part of
-  release review", a process that had been removed from CI in August 2026 and never mechanised — the
-  security audit of September 2026 (M-11) found three pinned libraries already behind and a fourth
-  never pinned. Dependabot proposes the update; the pins in `pom.xml` (Tomcat, Jackson, PostgreSQL,
-  Logback, kept by hand until Spring Boot 4) are what make it land. A full transitive scan
-  (`mvn dependency:tree -Dverbose`, or an SBOM) is still a release-review step, not automated.
+- **Dependency updates arrive through Dependabot** (`.github/dependabot.yml`, weekly): Maven, GitHub
+  Actions, the Docker base images, the container's npm packages (Capacitor's as one group), the
+  native health plugin's Gradle libraries, and htmx and Chart.js through `tools/vendor/package.json`.
+  This line used to say CVE scanning "must remain part of release review", a process that had been
+  removed from CI in August 2026 and never mechanised — the security audit of September 2026 (M-11)
+  found three pinned libraries already behind and a fourth never pinned. **And until 2026-09-24 it
+  said Dependabot proposed the pins, which it never had** (scan S-094): the security pins in
+  `pom.xml` (Tomcat, Jackson, Log4j, Logback, PostgreSQL, kept by hand until Spring Boot 4) were
+  properties only the parent's BOM reads, invisible to it, and on that day Tomcat and Jackson were a
+  patch behind. They are named in `<dependencyManagement>` now, which is where Dependabot looks, and
+  it proposes patches of the same line only: a new line belongs to the Boot 4 migration.
+  `DependabotSeesEveryPinTest` refuses a pin it cannot see.
+- **A vendored browser library is updated by replacing the file.** Dependabot's pull request raises
+  the version in `tools/vendor/package.json` and stays red until the file matches it: take the path
+  under `from` out of the package's npm tarball, copy it to `file`, and write its SHA-256 in the
+  manifest. htmx and Chart.js are updates to try in a browser before merging - every page runs on
+  the first.
+- **What is still not automated: which of the current versions has a known advisory.** Dependabot
+  proposes new versions; it does not say that the one in production is vulnerable. The repository's
+  **Dependabot alerts** (Settings → Code security) cover what the dependency graph sees, the pins
+  included; `npm audit` in `mobile/` covers the container (clean on 2026-09-24, as were htmx 2.0.4
+  and Chart.js 4.4.7). A scan of the whole resolved Maven tree (OSV, or an SBOM) is still a
+  release-review step - it could not be run from where this was written.
 - **A second application instance needs a quota row in the database first.** The AI caps count and
   record under a lock held inside one process, which is exactly enough for the single instance this
   guide deploys and not enough for two: each would hand out the full daily allowance. Same shape as

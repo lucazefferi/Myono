@@ -85,4 +85,39 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
 
         assertThat(second.getStatus()).isEqualTo(PlannedStatus.PLANNED);
     }
+
+    /**
+     * La quarta strada, che la correzione di S-079 aveva lasciato fuori: il modulo che modifica una
+     * seduta la sposta di giorno come il trascinamento, e la seduta di domani portata su oggi, dopo
+     * la corsa di stamattina, restava aperta. Trovata al giro 2 (S-129) dall'elenco dei chiamanti.
+     */
+    @Test
+    @DisplayName("spostata dal modulo su un giorno già corso, la seduta si chiude")
+    void aSessionMovedByTheFormOntoADoneDayCloses() {
+        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        ActivityRepository activities = mock(ActivityRepository.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
+        Activity morningRun = new Activity(UUID.randomUUID(), ATHLETE,
+                Instant.parse("2026-09-23T05:30:00Z"), "RUNNING");
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(morningRun));
+        PlannedSession tomorrows = new PlannedSession(ATHLETE);
+        tomorrows.describe(SportType.RUNNING, TODAY.plusDays(1), null, null, (short) 45, null, null);
+        UUID id = UUID.randomUUID();
+        when(sessions.findByIdAndUserId(id, ATHLETE)).thenReturn(java.util.Optional.of(tomorrows));
+        // Il database, dopo lo spostamento, la troverebbe su oggi.
+        when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, SportType.RUNNING,
+                PlannedStatus.PLANNED)).thenReturn(List.of(tomorrows));
+        PlannedSessionService planned = new PlannedSessionService(sessions, activities,
+                mock(TrainingPlanService.class), clock, mock(DashboardService.class),
+                mock(MemoryService.class));
+
+        String error = planned.update(ATHLETE, id, new app.hybrx.dto.PlannedSessionForm(
+                TODAY.toString(), "", "RUNNING", "", "45", "", ""));
+
+        assertThat(error).isNull();
+        assertThat(tomorrows.getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
 }

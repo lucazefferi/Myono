@@ -5,6 +5,7 @@ import app.hybrx.exception.FitParsingException;
 import app.hybrx.model.ImportJob;
 import app.hybrx.service.ImportJobQueue.ClaimedJob;
 
+import java.nio.file.NoSuchFileException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
@@ -98,8 +99,7 @@ public class ImportJobPoller {
                 }
             } catch (FitParsingException e) {
                 log.info("Job {} rejected: {}", claim.jobId(), e.getMessage());
-                if (queue.transition(claim, j -> j.markFailed(
-                        "The file is damaged or not a recognised activity file."))) {
+                if (queue.transition(claim, j -> j.markFailed(whyItFailed(e)))) {
                     metrics.recordJob(elapsedSince(startedAt), "FAILED");
                     importService.forgetTheFile(job);
                 }
@@ -110,6 +110,19 @@ public class ImportJobPoller {
         } finally {
             activeJobs.remove(claim.jobId());
         }
+    }
+
+    /**
+     * What the athlete reads when a file is not imported.
+     *
+     * <p>A file that is not there is not a damaged file (scan S-138). There is no volume: a file
+     * queued on the container a deploy replaced does not exist on the new one, and "damaged" sent the
+     * athlete looking for a fault in their watch when the file only had to be uploaded again.
+     */
+    static String whyItFailed(FitParsingException e) {
+        return e.getCause() instanceof NoSuchFileException
+                ? "The file was lost when the service restarted, before it could be read. Upload it again."
+                : "The file is damaged or not a recognised activity file.";
     }
 
     private Duration elapsedSince(long startNanos) {

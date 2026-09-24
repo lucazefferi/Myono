@@ -1407,6 +1407,10 @@ public class PlannedSessionService {
      *
      * <p>An id that is not this athlete's changes nothing and reports nothing in particular: there is
      * no answer here worth guessing for.
+     *
+     * <p>Moved onto a day whose workout is already there, it closes like one written there (scan
+     * S-079): the form moves a session exactly as dragging it does, and this was the one way of
+     * moving it that the fix had missed.
      */
     @Transactional
     public String update(UUID userId, UUID sessionId, PlannedSessionForm form) {
@@ -1425,6 +1429,7 @@ public class PlannedSessionService {
         }
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note());
+        closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
         return null;
     }

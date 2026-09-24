@@ -11,6 +11,11 @@ bundled or rewritten and no frontend build is introduced.
 Use Node 22+, Java 21 and the Android SDK for Android; macOS and the Xcode version required by
 Capacitor 8 for iOS. Native project directories are generated, not committed. Customisations
 belong in `mobile/scripts/prepare.mjs` and `mobile/health-plugin`, never only in a generated file.
+Capacitor's version is named once, exactly, in `mobile/package.json`: core, platforms and CLI move
+together, as one Dependabot pull request, and the health plugin accepts a floor of the same major,
+the way Capacitor's own plugins do (scan S-094, `tests/capacitor-versions.test.mjs`). iOS still
+builds a single Capacitor, because the Swift package Capacitor generates for the app pins the
+installed version exactly.
 
 ```sh
 cd mobile

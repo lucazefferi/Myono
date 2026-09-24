@@ -8,6 +8,10 @@ test('generated iOS project contains root-level read consent and entitlements fo
     const info = plist.parse(readFileSync('ios/App/App/Info.plist', 'utf8'));
     assert.equal(typeof info.NSHealthShareUsageDescription, 'string');
     assert.match(info.NSHealthShareUsageDescription, /workout summaries/);
+    // Scan S-129: after the consent the app reads again each time it is opened, and the sentence
+    // the athlete agrees to must say so rather than promise that it waits for a button.
+    assert.doesNotMatch(info.NSHealthShareUsageDescription, /only after/);
+    assert.match(info.NSHealthShareUsageDescription, /when you open the app/);
     assert.equal(info.NSHealthUpdateUsageDescription, undefined);
     assert.deepEqual(info.CFBundleURLTypes, [{
       CFBundleURLName: 'app.hybrx.mobile',
