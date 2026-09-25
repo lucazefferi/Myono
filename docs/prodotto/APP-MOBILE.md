@@ -390,6 +390,23 @@ again - see the consent paragraph above.
    athlete's other activities and not in the steps table on Connections; the card says so, because
    a table headed "recent daily totals" was read as "everything that was imported".
 
+6. **One phone is many apps, and one run written by two of them is one workout** (since
+   2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and the Strava app can
+   both write the same run, and the reader hands over both, under the same provider. Asked as
+   *«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»* - it did: a source was never its own
+   duplicate, which is right for Strava and wrong here. For these two providers only, two sessions
+   are one workout when sport, start (twenty minutes), duration and distance agree as for any merge
+   **and they overlap for at least 80% of the shorter one** - start and end, so two real runs on one
+   day, which never overlap, stay two. Which app wrote a session is still not read (point 4): the
+   times are enough. The second session gets **no observation of its own** - the database keeps one
+   per provider per workout, and erasure and rebuilding rely on it - it fills what the workout lacked
+   (power, cadence; never the calories it already has) and nothing else. It is not "already seen",
+   so every sync matches it again, and when it brings nothing new it writes nothing and publishes no
+   event. Erasure removes the phone's observations and rebuilds from the rest, so nothing of it stays
+   (`DuplicateWorkoutMerge`, `OnePhoneTwoAppsIsOneWorkoutIT`; the reasoning in `docs/DECISIONI.md`,
+   2026-09-25 (25)). Duplicates stored before that date are not touched: `OPERAZIONI.md`,
+   «Duplicate workouts».
+
 **Erasure is one command.** `DELETE /api/health/imports` removes the step rows and every workout
 observation from both phone providers, rebuilds shared canonical activities from the sources that
 remain, revokes both consents and drops the ticket. It used to be two endpoints, and the workout one

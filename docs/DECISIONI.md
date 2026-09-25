@@ -323,6 +323,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-22 — La salute ha la riga di Strava, e il monitor la freccina di tutti
 - 2026-09-24 (10) — Giro 2 dello scan, lotto 5: il pilota firmato, e cosa la pagina non può chiamare
 - 2026-09-25 (19) — I grafici arrivano anche da Strava, e ogni serie entra da una porta sola
+- 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
 
 ### Sicurezza, dati e produzione
 
@@ -20400,3 +20401,65 @@ si tiene), `StravaSyncServiceTest.anImportKeepsItsLaps`, `StravaChartsTest` (la 
 volta, il poller scrive, il 404), `TheWholePageRendersTest.theLapsAreATable`. `TheLapsAreWrittenOnceIT`
 sul banco PostgreSQL: la migrazione, una serie sola, l'atleta nella query (rossa togliendolo), la
 cascata. Vista in Chromium a 360 px, scuro e chiaro.
+
+## 2026-09-25 (25) — Due app nello stesso telefono sono un allenamento solo
+
+**Da dove viene.** Luca: *«se la persona che usa Health Connect o Health Kit collega più
+applicazioni a scrivere su quel database condiviso, quali dati va a prendere? Va a prenderli tutti?
+Quindi poi duplica gli allenamenti?»*. Sì, e sì. Il telefono consegna tutte le sessioni dei trenta
+giorni, da qualunque app; Garmin Connect e l'app di Strava che scrivono la stessa corsa in Health
+Connect arrivano come due sessioni della stessa fonte, `HEALTH_CONNECT`. `DuplicateWorkoutMerge`
+non guardava mai come doppione un'attività della stessa fonte - giusto per Strava, dove due attività
+sono due attività - e ne faceva due righe in `activities`. La settimana contava doppio: sedute,
+chilometri, carico, e con loro il rapporto acuto/cronico, l'anello della prontezza e il prompt del
+coach. Il conteggio delle sedute pianificate no, perché conta i giorni.
+
+**La regola, solo per `HEALTH_CONNECT` e `HEALTHKIT`.** Due sessioni della stessa fonte telefono
+sono lo stesso allenamento se hanno lo stesso sport, l'inizio entro venti minuti, durata e distanza
+compatibili (le soglie di sempre) **e si sovrappongono per almeno l'80% della più corta**: inizio e
+fine, non solo l'inizio. Due corse vere in un giorno non si sovrappongono mai, e restano due. Per
+Strava, il `.FIT`, le attività scritte a mano e le sedute fatte qui non cambia niente. Quale app ha
+scritto la sessione non si legge (S-164), e non serve: basta il tempo.
+
+**L'80% regge nei casi di prova.** Garmin e Strava a due minuti: 99%. Riscaldamento e corsa due
+minuti dopo: 0%. Venti minuti spostati di cinque ai due capi: 75%, e restano due - è il caso
+ambiguo, e nel dubbio due righe si vedono e si cancellano, una fusione sbagliata no.
+
+**La seconda sessione non ha un'osservazione sua (scelta b).** La sessione arricchisce l'allenamento
+già salvato con quello che non aveva - la potenza, la cadenza - e basta. A ogni sincronizzazione si
+ritrova e si riunisce; se non porta niente di nuovo non scrive niente e non annuncia niente
+(`REPLAYED`, come un id già visto). Solo i buchi, calorie comprese: due misure che si danno il
+cambio riscriverebbero la riga a ogni sincronizzazione.
+
+Perché non la (a), un'osservazione marcata «doppione di» con l'indice
+`uq_activity_sources_activity_provider` (V89) rilassato per quelle righe: una migrazione su una
+tabella popolata, e soprattutto ogni lettura di `activity_sources` - la ricostruzione, il conteggio
+del tetto per provider, la seduta dietro a un allenamento, l'export - da rivedere perché sapesse
+ignorare le righe marcate. Una regola applicata a tutte le letture meno una è quella che un atleta
+trova. Con la (b) nessuna lettura cambia: il vincolo resta com'è, e «cancella i dati del telefono»
+toglie le osservazioni del telefono e ricostruisce dalle altre, quindi della seconda sessione non
+resta niente e una corsa che aveva anche Strava torna con i numeri di Strava.
+
+**Il prezzo della (b).** La seconda sessione non è mai «già vista»: a ogni sincronizzazione rifà la
+ricerca del doppione, una query per sessione più una per candidato (oggi la fa solo una sessione
+nuova). Con due app e un mese di corse sono qualche decina di letture per indice a sincronizzazione.
+E se la prima sessione sparisce dal telefono, la seconda alla sincronizzazione dopo diventa
+l'allenamento: è ancora nel telefono, ed è giusto.
+
+**Cosa resta fuori.** I doppioni già salvati: questo commit impedisce i nuovi e non tocca quelli di
+prima. Contarli richiede una lettura del database di produzione che da questa sessione non si è
+potuta fare (l'agente di Railway ha finito le chiamate, e le credenziali non passano dalla chat): la
+query, provata sul banco, e la proposta di pulizia sono in `OPERAZIONI.md`, «Duplicate workouts», e
+la decisione è di Luca.
+
+**Le prove.** `DuplicateWorkoutMergeTest`: la stessa corsa da due app in Health Connect e in
+HealthKit è una, anche dentro una corsa di Strava che il telefono aveva già visto; due corse vere dallo
+stesso telefono restano due; sotto l'80% restano due; due attività di Strava a dieci minuti restano
+due; la seconda app non ha un'osservazione e non riscrive le calorie; rimandata uguale non scrive
+niente. Tolte una per volta la sovrapposizione, il solo-buchi, il «niente di nuovo» e il telefono
+fra le fonti condivise, ognuna va rossa. `ActivityServiceSourcesTest`: nessuna osservazione, e
+`REPLAYED` quando non porta niente. `OnePhoneTwoAppsIsOneWorkoutIT` sul PostgreSQL vero: due app, un
+allenamento e un'osservazione; la sincronizzazione dopo senza righe nuove, senza eventi e senza
+toccare `updated_at`; cancellato il telefono non resta niente, e con Strava resta la corsa di Strava
+senza la potenza del telefono. Sul codice di prima è rossa (due allenamenti), e scrivendo
+l'osservazione della seconda app finisce sull'indice di V89.

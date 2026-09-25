@@ -122,14 +122,21 @@ public class ActivityService {
         // The same workout can reach us twice: finished in the application, then synced from a
         // provider that also recorded it. Merging here rather than filtering on every read is what
         // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
-        UUID merged = merge.mergeInto(userId, source);
+        DuplicateWorkoutMerge.Merged merged = merge.merge(userId, source);
+        if (merged != null && !merged.observed()) {
+            // Una seconda app dello stesso telefono: nessuna osservazione sua (una per fonte per
+            // allenamento, V89), e rimandata uguale a ogni sincronizzazione non e' una novita' da
+            // annunciare - REPLAYED, come un id gia' visto.
+            return new WriteResult(merged.activityId(),
+                    merged.changed() ? WriteDisposition.MERGED : WriteDisposition.REPLAYED);
+        }
         if (merged != null) {
             // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
             // idempotent refresh attaches the title, which generic FIT/Strava inputs do not carry.
-            sources.record(userId, merged, source, title);
+            sources.record(userId, merged.activityId(), source, title);
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
-            return new WriteResult(merged, WriteDisposition.MERGED);
+            return new WriteResult(merged.activityId(), WriteDisposition.MERGED);
         }
 
         Activity activity = new Activity(
@@ -214,6 +221,10 @@ public class ActivityService {
         return true;
     }
 
+    /**
+     * What a write did to the history. {@code REPLAYED}: nothing new - an id already on file, or a
+     * second app on the same phone sent again with nothing the workout lacks. No business event.
+     */
     public enum WriteDisposition { CREATED, MERGED, REPLAYED }
 
     /** What {@link #setEffectiveTime} did: saved a time, went back to the provider's, or refused it. */

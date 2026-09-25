@@ -61,6 +61,24 @@ public record NewActivity(
     }
 
     /**
+     * A workout already on file, in the shape the importers hand over: its identity and its figures.
+     *
+     * <p>Two readers: the observation a legacy row receives before another one joins it
+     * ({@code ActivitySourceRepository.ensurePrimary}), and a second app on the same phone, which
+     * brings only what this does not have ({@code DuplicateWorkoutMerge}).
+     */
+    public static NewActivity of(Activity activity) {
+        return new NewActivity(activity.getStartTime(), activity.getSportType(),
+                activity.getDurationSeconds(), activity.getMovingTimeSeconds(),
+                number(activity.getDistanceMeters()), integer(activity.getAvgHr()),
+                integer(activity.getMaxHr()), number(activity.getAvgPaceSecondsPerKm()),
+                integer(activity.getAvgPowerWatts()), integer(activity.getMaxPowerWatts()),
+                integer(activity.getAvgCadence()), number(activity.getElevationGainMeters()),
+                activity.getCalories(), number(activity.getTrainingLoad()), activity.getExternalId(),
+                activity.getSource());
+    }
+
+    /**
      * What {@code later} measured that this does not have: its values where this has none, and
      * nothing where this already has one. The identity - start, sport, id, source - is this one's.
      *
@@ -108,6 +126,14 @@ public record NewActivity(
                 known(calories, gaps.calories),
                 known(trainingLoad, gaps.trainingLoad),
                 externalId, source);
+    }
+
+    private static Double number(java.math.BigDecimal value) {
+        return value == null ? null : value.doubleValue();
+    }
+
+    private static Integer integer(Short value) {
+        return value == null ? null : value.intValue();
     }
 
     private static <T> T gap(T mine, T theirs) {

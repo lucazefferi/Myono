@@ -73,6 +73,30 @@ class ActivityServiceSourcesTest {
         assertThat(slices.getAllValues().stream().mapToInt(java.util.Collection::size).sum()).isEqualTo(2_500);
     }
 
+    /**
+     * Una seconda app dello stesso telefono: il merge la riunisce senza un'osservazione, e il
+     * servizio non ne scrive una (violerebbe l'indice di V89). Rimandata uguale e' REPLAYED, cioe'
+     * nessun evento; con qualcosa di nuovo e' MERGED.
+     */
+    @Test
+    @DisplayName("una seconda app del telefono non scrive un'osservazione, e uguale e' un rinvio")
+    void aSecondPhoneAppWritesNoObservation() {
+        NewActivity second = workout("HEALTH_CONNECT", "hc-2", 8_000.0);
+        when(merge.merge(USER, second)).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, false, false));
+
+        var written = service.createKnownNewWithResult(USER, second, "Corsa");
+
+        assertThat(written.activityId()).isEqualTo(ACTIVITY);
+        assertThat(written.disposition()).isEqualTo(WriteDisposition.REPLAYED);
+        verify(sources, never()).record(any(), any(), any(), any());
+        verify(sources, never()).record(any(), any(), any());
+
+        when(merge.merge(USER, second)).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, false, true));
+        assertThat(service.createKnownNewWithResult(USER, second, "Corsa").disposition())
+                .isEqualTo(WriteDisposition.MERGED);
+        verify(sources, never()).record(any(), any(), any(), any());
+    }
+
     @Test
     @DisplayName("a repeated provider id returns the same activity without another merge")
     void providerIdIsIdempotentAcrossCanonicalSources() {

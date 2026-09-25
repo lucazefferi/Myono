@@ -2,6 +2,8 @@ package app.hybrx.service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -54,6 +56,22 @@ import app.hybrx.repository.ActivitySourceRepository;
  * week's target of three runs is measured in {@code ActivityQueryRepository.weekTotalsBySportSince}
  * over the <em>days</em> the athlete ran, not the rows in this table, so two runs on Tuesday are one
  * session against the plan and two entries in the history. Which is what they are.
+ *
+ * <p><b>Un telefono è molte app.</b> Health Connect e HealthKit sono un archivio condiviso: Garmin
+ * Connect e l'app di Strava vi scrivono la stessa corsa, e il telefono le consegna tutte e due, sotto
+ * la stessa fonte. Luca, 25/09: <i>«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»</i> -
+ * sì, perché qui una fonte non era mai il doppione di sé stessa. Per queste due fonti, e solo per
+ * loro, due sessioni sono lo stesso allenamento se oltre a sport, inizio, durata e distanza si
+ * <em>sovrappongono</em> per almeno l'80% della più corta ({@link #SAME_RECORDING_OVERLAP}): due
+ * corse vere nello stesso giorno non si sovrappongono mai. Quale app le ha scritte non si legge
+ * (S-164), e non serve.
+ *
+ * <p>La seconda sessione non ha un'osservazione sua: il database ne ammette una per fonte per
+ * allenamento ({@code uq_activity_sources_activity_provider}, V89), e cancellazione e ricostruzione
+ * si reggono su quello. Porta all'allenamento quello che non aveva, e basta; a ogni sincronizzazione
+ * si ritrova e si riunisce, senza scrivere se non porta niente di nuovo ({@link Merged#changed}).
+ * «Cancella i dati del telefono» toglie le osservazioni del telefono e ricostruisce l'allenamento da
+ * quelle che restano, quindi di lei non resta niente.
  */
 @Service
 public class DuplicateWorkoutMerge {
@@ -73,7 +91,31 @@ public class DuplicateWorkoutMerge {
      */
     static final Duration SAME_WORKOUT_WINDOW = Duration.ofMinutes(20);
 
+    /**
+     * Quanto devono avere in comune due sessioni della stessa fonte telefono: l'80% della più corta.
+     *
+     * <p>Due app che registrano la stessa corsa partono e si fermano a qualche minuto l'una
+     * dall'altra, e la più corta sta quasi tutta dentro alla più lunga: 99% nella prova di Garmin e
+     * Strava a due minuti. Due corse vere non si sovrappongono affatto. L'80% lascia fuori il caso
+     * ambiguo: venti minuti spostati di cinque ai due capi fanno il 75%, e restano due.
+     */
+    static final double SAME_RECORDING_OVERLAP = 0.8;
 
+    /** Le fonti che raccolgono molte app: una sessione può essere il doppione di un'altra loro. */
+    private static final Set<String> SHARED_BY_MANY_APPS = Set.of("HEALTH_CONNECT", "HEALTHKIT");
+
+    /**
+     * L'allenamento che ha accolto la sessione arrivata.
+     *
+     * @param observed se la sessione ha avuto la sua osservazione in {@code activity_sources}: sì
+     *        quando arriva da un'altra fonte, no quando è una seconda app dello stesso telefono
+     * @param changed se l'allenamento ha imparato qualcosa: falso per una seconda app rimandata
+     *        uguale, che non scrive niente e non va annunciata
+     */
+    public record Merged(UUID activityId, boolean observed, boolean changed) {}
+
+    /** Come la sessione arrivata sta con un allenamento già salvato. */
+    private enum Match { NONE, ANOTHER_SOURCE, ANOTHER_APP_ON_THE_PHONE }
 
     private final ActivityRepository activities;
     private final ActivitySourceRepository sources;
@@ -90,6 +132,18 @@ public class DuplicateWorkoutMerge {
      *         the caller should store it normally
      */
     public UUID mergeInto(UUID userId, NewActivity incoming) {
+        Merged merged = merge(userId, incoming);
+        return merged == null ? null : merged.activityId();
+    }
+
+    /**
+     * {@link #mergeInto}, saying also whether the session got an observation of its own and whether
+     * the workout changed: a second app on the same phone gets none, and sent again unchanged it
+     * writes nothing ({@link Merged}).
+     *
+     * @return the surviving activity, or null when this is a workout we have not seen
+     */
+    public Merged merge(UUID userId, NewActivity incoming) {
         Instant start = incoming.startTime();
         if (start == null) {
             return null;
@@ -99,16 +153,24 @@ public class DuplicateWorkoutMerge {
         // from this instant was SQL wearing JPQL's clothes, Hibernate rejected it while building the
         // context, and the application stopped starting - in production, where it was found. This is
         // arithmetic over a handful of rows and it belongs where it can be tested without a database.
-        Activity existing = activities
-                .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
-                        start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))
-                .stream()
-                .filter(candidate -> isSameWorkoutAs(userId, candidate, incoming))
-                .min(java.util.Comparator.comparingLong(candidate ->
-                        Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds())))
-                .orElse(null);
+        Activity existing = null;
+        Match how = Match.NONE;
+        long nearest = Long.MAX_VALUE;
+        for (Activity candidate : activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
+                start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))) {
+            Match match = isSameWorkoutAs(userId, candidate, incoming);
+            long apart = Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds());
+            if (match != Match.NONE && apart < nearest) {
+                existing = candidate;
+                how = match;
+                nearest = apart;
+            }
+        }
         if (existing == null) {
             return null;
+        }
+        if (how == Match.ANOTHER_APP_ON_THE_PHONE) {
+            return absorb(userId, existing, incoming);
         }
 
         // Only the selected row needs a legacy primary snapshot. Doing this for every nearby
@@ -123,43 +185,87 @@ public class DuplicateWorkoutMerge {
 
         log.info("Merged an incoming {} workout into activity {} for user {}: same session, one row",
                 incoming.source(), existing.getId(), userId);
-        return existing.getId();
+        return new Merged(existing.getId(), true, true);
     }
 
     /**
-     * Whether these are two recordings of one session.
+     * Una seconda app dello stesso telefono: porta quello che l'allenamento non ha, e nient'altro.
+     *
+     * <p>Solo i buchi, calorie comprese: quelle dell'allenamento sono già misurate dal telefono, o da
+     * chi ci si è unito, e due misure che si danno il cambio riscriverebbero la riga a ogni
+     * sincronizzazione. Nessuna osservazione (vedi la classe). Uguale a prima, nessuna scrittura.
+     */
+    private Merged absorb(UUID userId, Activity existing, NewActivity incoming) {
+        NewActivity before = NewActivity.of(existing);
+        enrich(existing, before.gapsFilledBy(incoming));
+        if (NewActivity.of(existing).equals(before)) {
+            return new Merged(existing.getId(), false, false);
+        }
+        activities.save(existing);
+        log.info("Folded a second {} recording into activity {} for user {}: one phone, two apps",
+                incoming.source(), existing.getId(), userId);
+        return new Merged(existing.getId(), false, true);
+    }
+
+    /**
+     * Whether these are two recordings of one session, and how they go together.
      *
      * <p>Same sport and close enough in time. The sport check is what stops an early run and the
      * weights straight afterwards being collapsed into one, and it is why the window can be as
-     * generous as twenty minutes.
+     * generous as twenty minutes. Duration and distance veto a contradiction. These come first
+     * because they cost nothing; the provider check below is a query.
      *
-     * <p>A record from the same source is never a merge candidate: two Strava activities twenty
-     * minutes apart are two activities Strava knows about separately, and their own external ids
-     * already keep them apart.
+     * <p>A record from a source that already saw this workout is not a merge candidate: two Strava
+     * activities twenty minutes apart are two activities Strava knows about separately, and their own
+     * external ids already keep them apart. <b>Tranne un telefono</b>, che raccoglie molte app: lì due
+     * sessioni sono la stessa se si sovrappongono per l'80% della più corta
+     * ({@link #SAME_RECORDING_OVERLAP}), e la seconda si unisce senza un'osservazione sua.
      */
-    private boolean isSameWorkoutAs(UUID userId, Activity candidate, NewActivity incoming) {
-        if (candidate.getSource() != null
-                && candidate.getSource().equalsIgnoreCase(incoming.source())) {
-            return false;
-        }
-        if (sources.existsProvider(userId, candidate.getId(), incoming.source())) {
-            return false;
-        }
+    private Match isSameWorkoutAs(UUID userId, Activity candidate, NewActivity incoming) {
         if (candidate.getSportType() == null
                 || !candidate.getSportType().equals(incoming.sportType())) {
-            return false;
+            return Match.NONE;
         }
         // In the predicate rather than left to the query's bounds alone. The tests mock the
         // repository, so a candidate comes back whatever window is asked for, and the rule that
         // actually decides "same workout" was invisible to every one of them.
         if (Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds())
                 > SAME_WORKOUT_WINDOW.toSeconds()) {
-            return false;
+            return Match.NONE;
         }
         // Time and sport find candidates; duration and distance veto contradictions. Missing data
         // never vetoes, because gym sessions commonly have neither distance nor moving time.
-        return compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
-                && compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15);
+        if (!compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
+                || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15)) {
+            return Match.NONE;
+        }
+        boolean sameSource = candidate.getSource() != null
+                && candidate.getSource().equalsIgnoreCase(incoming.source());
+        if (!sameSource && !sources.existsProvider(userId, candidate.getId(), incoming.source())) {
+            return Match.ANOTHER_SOURCE;
+        }
+        return sharedByManyApps(incoming.source()) && overlapEnough(candidate, incoming)
+                ? Match.ANOTHER_APP_ON_THE_PHONE : Match.NONE;
+    }
+
+    private static boolean sharedByManyApps(String source) {
+        return source != null && SHARED_BY_MANY_APPS.contains(source.toUpperCase(Locale.ROOT));
+    }
+
+    /**
+     * Inizio e fine, non solo l'inizio: il tratto in comune è almeno l'80% della più corta. Senza una
+     * durata non si sa dove finisce, e non si unisce.
+     */
+    private static boolean overlapEnough(Activity candidate, NewActivity incoming) {
+        Integer mine = candidate.getDurationSeconds();
+        Integer theirs = incoming.durationSeconds();
+        if (mine == null || theirs == null || mine <= 0 || theirs <= 0) {
+            return false;
+        }
+        long myStart = candidate.getStartTime().getEpochSecond();
+        long theirStart = incoming.startTime().getEpochSecond();
+        long shared = Math.min(myStart + mine, theirStart + theirs) - Math.max(myStart, theirStart);
+        return shared >= SAME_RECORDING_OVERLAP * Math.min(mine, theirs);
     }
 
     private static boolean compatible(Number left, Number right, double absolute, double relative) {
