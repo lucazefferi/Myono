@@ -1056,9 +1056,15 @@ plus four that repeat through the day: scan S-129.)*
 
 Through the day, on a fixed delay rather than a clock: the import queue (`app.import.poll-interval-ms`,
 5 s) and its watchdog (`app.import.watchdog-interval-ms`, 2 min), the Strava event queue
-(`app.strava.event-poll-interval-ms`, 10 s), and the end of every session of an account that is no
+(`app.strava.event-poll-interval-ms`, 10 s), the end of every session of an account that is no
 longer active - suspended by hand, or deleted from another device (`SessionTerminator`, every
-minute).
+minute), and **the gym workouts left open** (`app.workout.forgotten-sweep-ms`, 10 min, since
+2026-09-25, S-080): one idle for two hours since its last ticked set closes there, one with no set
+ticked is deleted. It never calls the model. The log says `Workout session <id> closed by itself`
+or `... deleted: open for two hours with no set ticked`; a `Could not close forgotten workout` is
+retried at the next sweep, and a run of them is worth reading. V118 (the column behind it) stamps
+"now" on the ticked sets of workouts open during the deploy, so nobody training through it is
+closed at their start time.
 
 Six-field Spring cron (second first), so `0 15 20 3 9 *` is "20:15 on 3 September" — which is
 how to make the insight job run once, on demand, without waiting for Monday: set the variable to

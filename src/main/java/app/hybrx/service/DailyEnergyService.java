@@ -11,7 +11,7 @@ import app.hybrx.dto.DailyEnergy;
 import app.hybrx.repository.ActivityQueryRepository;
 
 /**
- * What today's training cost, since the athlete's own midnight.
+ * What today's training cost, since the day of eating began (the same boundary as the meals).
  *
  * <p><b>Training only.</b> It used to add resting metabolism on top, and the athlete's complaint was
  * that the tile had been stuck for days - which it had, because the resting half is a formula over
@@ -35,7 +35,7 @@ import app.hybrx.repository.ActivityQueryRepository;
  * </ol>
  *
  * <p>Not cached, deliberately, unlike the dashboard summary beside it. A figure whose whole purpose
- * is to reset at midnight and to move when a workout lands is the wrong thing to serve from a
+ * is to reset when the day of eating turns and to move when a workout lands is the wrong thing to serve from a
  * fifteen-minute cache; it is two indexed queries.
  */
 @Service
@@ -58,7 +58,10 @@ public class DailyEnergyService {
      */
     @Transactional(readOnly = true)
     public DailyEnergy today(UUID userId, AthleteProfile profile, boolean deviceConnected) {
-        Instant midnight = clock.startOfToday(profile);
+        // Dall'inizio della giornata alimentare e non da mezzanotte (Davide, 25/09, S-080): questa
+        // spesa si toglie dai pasti, e i pasti contano da quell'ora. Da mezzanotte, fra le 00:00 e
+        // le 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro.
+        Instant dayBegan = clock.startOfDayOfEating(profile);
 
         // Each of today's workouts, priced by the provider where the provider said, and by us where
         // it did not. That second half is the fix for a tile that would not move: Strava's bulk
@@ -77,7 +80,7 @@ public class DailyEnergyService {
         //
         // E la stima salvata di una seduta fatta nell'app si usa: veniva ignorata e ricalcolata a
         // MET per minuti, quindi le calorie dal lavoro fatto non arrivavano mai fin qui.
-        for (var workout : activities.energySince(userId, midnight)) {
+        for (var workout : activities.energySince(userId, dayBegan)) {
             Integer total;
             if (workout.isMeasured()) {
                 total = workout.providerKcal();

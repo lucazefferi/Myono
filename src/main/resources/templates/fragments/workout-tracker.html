@@ -68,8 +68,15 @@
                 <span th:if="${workout.isFinished()}" th:text="#{session.finishedBadge}">
                     Workout finished.
                 </span>
-                <span th:unless="${workout.isFinished()}" th:text="#{session.counter.hint}">
+                <span th:unless="${workout.isFinished() or workout.statedMinutes() != null}"
+                      th:text="#{session.counter.hint}">
                     Since you opened this schedule. It is the duration that will be recorded.
+                </span>
+                <!--/* Con una durata scritta l'orologio non e' piu' la durata registrata, e la riga sopra
+                     lo direbbe (S-080). */-->
+                <span th:if="${!workout.isFinished() and workout.statedMinutes() != null}"
+                      th:text="#{session.counter.stated(${workout.statedMinutes()})}">
+                    The duration recorded will be the one you wrote: 60 minutes.
                 </span>
             </span>
         </div>
@@ -123,6 +130,25 @@
             </form>
             <p class="muted session-when-hint" th:text="#{session.when.hint}">
                 Correcting the day moves the whole session; it does not change how long it lasted.
+            </p>
+            <!--/* La durata di una seduta scritta dopo (Davide, 25/09, S-080): senza, durava i tre
+                 minuti fra il primo e l'ultimo tocco e valeva 78 kcal invece di circa 236. Solo
+                 mentre e' aperta: "Termina" la chiude con questa. Vuota vuol dire l'orologio. Un
+                 modulo suo e non un campo di quello della data: la data si corregge anche dopo, la
+                 durata no. */-->
+            <form class="session-duration" th:unless="${workout.isFinished()}"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/duration'}" method="post"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/duration'}"
+                  hx-target="#workout-tracker" hx-swap="outerHTML">
+                <label for="session-minutes" th:text="#{session.duration.label}">How long it lasted (minutes)</label>
+                <input type="number" id="session-minutes" name="minutes" min="1" max="600" step="1"
+                       inputmode="numeric" th:value="${workout.statedMinutes()}">
+                <button class="btn btn-secondary btn-small" type="submit"
+                        th:text="#{session.duration.save}">Save</button>
+            </form>
+            <p class="muted session-when-hint" th:unless="${workout.isFinished()}"
+               th:text="#{session.duration.hint}">
+                For a workout you are writing up afterwards. Leave it empty and the clock decides.
             </p>
         </details>
         <!--/*

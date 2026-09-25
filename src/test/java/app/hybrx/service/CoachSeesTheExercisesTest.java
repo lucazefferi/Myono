@@ -104,7 +104,7 @@ class CoachSeesTheExercisesTest {
                 new WorkoutSessionView(sessionId, "A-Forza", startedAt,
                         startedAt.plusSeconds(4500), null, null, false,
                         List.of(exercise("Squat", "80"), exercise("Panca piana", "60"),
-                                exercise("Trazioni", null)))));
+                                exercise("Trazioni", null)), null)));
     }
 
     private static WorkoutExerciseLogView exercise(String name, String kg) {

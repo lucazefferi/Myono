@@ -118,3 +118,4 @@ V114__columns_nobody_reads_are_dropped.sql -1714283550
 V115__a_race_takes_its_result_with_it.sql -327506713
 V116__the_consent_says_which_text.sql 1200251684
 V117__what_the_provider_had_cached.sql 1548243096
+V118__a_forgotten_workout_closes_itself.sql 2069206200

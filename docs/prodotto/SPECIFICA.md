@@ -432,7 +432,7 @@ informativo senza vendor lock-in.
   la descrizione resta salvata perché l'atleta possa giudicare se la stima aveva senso.
 - **La fotografia non viene mai salvata:** viene letta una volta e scartata (§7.12).
 - Obiettivi calorici e di macro calcolati da peso, altezza, età e stile di vita, correggibili a mano.
-  > **[v4.7] (2026-09-25)** Correggibili a mano, e da oggi tengono insieme (Davide, S-078): quello
+  > **[v4.10] (2026-09-25)** Correggibili a mano, e da oggi tengono insieme (Davide, S-078): quello
   > che l'atleta non tocca resta stimato; se scrive solo le calorie, le proteine restano stimate e il
   > resto va a carboidrati e grassi nella proporzione della stima, mai sotto 3 g/kg di carboidrati e
   > 0,8 g/kg di grassi; senza calorie scritte l'obiettivo di calorie segue i macro. Se calorie e macro
@@ -440,6 +440,10 @@ informativo senza vendor lock-in.
 - **La giornata alimentare gira alle 03:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.
+  > **[v4.10] (2026-09-25)** E l'allenamento che il monitor toglie dai pasti si conta dallo stesso
+  > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
+  > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. Davide propone di
+  > spostare il confine alle 04:00: aspetta la conferma di Luca.
 - Consiglio del mattino riscritto alla prima visita dopo le 05:00; storico di sette giorni con i
   macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
 
@@ -507,6 +511,13 @@ informativo senza vendor lock-in.
   > ci sono ancora due sedute. I due casi sono deliberatamente la stessa assenza: la riga risponde a
   > «c'è un cambiamento da guardare?», e a distinguerli è il foglio che si apre.
 
+- **[v4.10] (2026-09-25) Una seduta dimenticata aperta si chiude da sola** (Davide, S-080): due ore
+  dopo l'ultima serie spuntata, e la durata va fino a quella serie (al più tre ore dall'inizio). Una
+  seduta aperta da due ore senza nessuna serie spuntata si cancella. Si chiude come con «Termina» -
+  la scheda impara, la progressione si muove, entra nello storico - ma **senza il modello**: niente
+  analisi di fine seduta e niente lettura delle note. **Una seduta scritta dopo prende la durata
+  dell'atleta**: sotto «quando si è svolto», mentre è aperta, «quanto è durato (minuti)»; «Termina»
+  la chiude con quella, e se non è stata spostata indietro finisce adesso.
 - **[v3.4] (2026-09-22) «Termina allenamento» ed «elimina» stanno nella carta in cima, sotto
   «quando si è svolto»** — non più in fondo alla pagina e non più fissi sopra la barra rapida. I due
   non hanno lo stesso peso — «termina» prende la larghezza, «elimina» resta quieta accanto e chiede

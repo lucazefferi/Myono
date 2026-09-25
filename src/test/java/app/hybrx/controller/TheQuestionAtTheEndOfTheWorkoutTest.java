@@ -124,7 +124,7 @@ class TheQuestionAtTheEndOfTheWorkoutTest {
                 "Prova", null, null, true, null, false, List.of(addedSet));
         context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                 Instant.parse("2026-09-20T17:00:00Z"),
-                Instant.parse("2026-09-20T18:05:00Z"), null, null, true, List.of(planned, added)));
+                Instant.parse("2026-09-20T18:05:00Z"), null, null, true, List.of(planned, added), null));
         return ((TemplateEngine) engine).process("fragments/workout-tracker",
                 java.util.Set.of("tracker"), context);
     }

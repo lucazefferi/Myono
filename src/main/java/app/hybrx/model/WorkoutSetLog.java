@@ -8,6 +8,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -60,6 +61,13 @@ public class WorkoutSetLog {
     @Column(name = "completed", nullable = false)
     private boolean completed;
 
+    /**
+     * When the set was ticked, null when it is not: the end of a workout nobody closed is the last
+     * of these (S-080, V118).
+     */
+    @Column(name = "completed_at")
+    private Instant completedAt;
+
     protected WorkoutSetLog() {
         // for JPA
     }
@@ -104,6 +112,7 @@ public class WorkoutSetLog {
     /** Flips the tick. One action for both directions, because a mis-tap must be undoable. */
     public void toggle() {
         this.completed = !this.completed;
+        this.completedAt = completed ? Instant.now() : null;
     }
 
     /**
@@ -193,5 +202,9 @@ public class WorkoutSetLog {
 
     public boolean isCompleted() {
         return completed;
+    }
+
+    public Instant getCompletedAt() {
+        return completedAt;
     }
 }

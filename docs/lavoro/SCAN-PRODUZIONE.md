@@ -1286,7 +1286,7 @@ raggruppano.
   quella di oggi già fatta.
 
 ### S-080 — Tre imprecisioni del modello calorico ai margini
-**BASSO · VERIFICATO dal subagente (banchi) · IN SOSPESO per Davide (23/09 - «80 deve vedere Davide»; le tre domande sono in `docs/lavoro/DA-FARE.md` §13.5)**
+**BASSO · VERIFICATO dal subagente (banchi) · CORRETTO (25/09, regole di Davide: la seduta dimenticata si chiude da sola due ore dopo l'ultima serie spuntata (`WorkoutSessionService.closeForgottenWorkouts`, V118), senza serie spuntate si cancella; una seduta scritta dopo prende la durata dell'atleta (`stated_minutes`); il monitor conta l'allenamento dal confine dei pasti (`AthleteClock.startOfDayOfEating`). Il passaggio alle 04:00 aspetta Luca. `AForgottenWorkoutClosesItselfTest`, `TheForgottenWorkoutsAreFoundIT`, viste fallire)**
 
 - Il tetto dei 180 minuti non vale per il riposo: una seduta rimasta aperta 14 ore scrive «Calorie
   totali 1475».

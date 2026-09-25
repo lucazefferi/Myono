@@ -64,6 +64,14 @@ public class WorkoutSession {
     @Column(name = "finished_at")
     private Instant finishedAt;
 
+    /**
+     * How long the athlete says it lasted, in minutes, for a workout written up afterwards; null
+     * when the clock is right (Davide, 25/09, S-080: «l'atleta scrive la durata totale, e la stima
+     * parte da quella»). Written only while the session is open, read when it closes.
+     */
+    @Column(name = "stated_minutes")
+    private Short statedMinutes;
+
     @Column(name = "notes", length = 2000)
     private String notes;
 
@@ -169,11 +177,57 @@ public class WorkoutSession {
         this.aiSummary = summary;
     }
 
-    /** Closes the workout. Idempotent: pressing "Termina" twice does not move the clock forward. */
+    /** Closes the workout now. Idempotent: pressing "Termina" twice does not move the clock forward. */
     public void finish() {
-        if (finishedAt == null) {
-            finishedAt = Instant.now();
+        Instant now = Instant.now();
+        finishAt(now, now);
+    }
+
+    /**
+     * Closes the workout at {@code end}, or after the duration the athlete stated.
+     *
+     * <p>With a stated duration the session lasts exactly that from its start. When that would end
+     * after {@code now} - written up right after training, without moving the start - the start
+     * moves back instead, so it ends now: a workout finished in the future is one the rest of the
+     * application would count as still going.
+     *
+     * @param end when it ended by the clock: now for "Termina", the last ticked set for one closed
+     *            by itself
+     */
+    public void finishAt(Instant end, Instant now) {
+        if (finishedAt != null) {
+            return;
         }
+        if (statedMinutes == null) {
+            finishedAt = end;
+            return;
+        }
+        java.time.Duration lasted = java.time.Duration.ofMinutes(statedMinutes);
+        if (startedAt.plus(lasted).isAfter(now)) {
+            startedAt = now.minus(lasted);
+        }
+        finishedAt = startedAt.plus(lasted);
+    }
+
+    /** The duration the athlete wrote; null clears it. Ignored once the workout is closed. */
+    public void setStatedMinutes(Integer minutes) {
+        if (finishedAt == null) {
+            statedMinutes = minutes == null ? null : minutes.shortValue();
+        }
+    }
+
+    public Integer getStatedMinutes() {
+        return statedMinutes == null ? null : statedMinutes.intValue();
+    }
+
+    /** When the last set was ticked, or null when none carries a time. */
+    public Instant lastTicked() {
+        return exercises.stream().flatMap(e -> e.getSets().stream())
+                .filter(WorkoutSetLog::isCompleted)
+                .map(WorkoutSetLog::getCompletedAt)
+                .filter(java.util.Objects::nonNull)
+                .max(Instant::compareTo)
+                .orElse(null);
     }
 
     public boolean isFinished() {

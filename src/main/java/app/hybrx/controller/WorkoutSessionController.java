@@ -405,6 +405,22 @@ public class WorkoutSessionController {
     }
 
     /**
+     * How long a workout written up afterwards lasted, in minutes; an empty box goes back to the
+     * clock.
+     *
+     * <p>Davide, 25/09 (S-080): a workout logged afterwards lasted the three minutes between the
+     * first and the last tap, and was worth 78 kcal instead of about 236. Only while the workout is
+     * open - "Termina" closes it with this - and between 1 and 600 minutes, or the athlete is told.
+     */
+    @PostMapping("/sessions/{sessionId}/duration")
+    public String stateDuration(@PathVariable UUID sessionId,
+            @RequestParam(name = "minutes", required = false) Integer minutes,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        boolean stated = sessions.stateDuration(currentUser.get().id(), sessionId, minutes);
+        return answer(sessionId, null, stated ? null : "session.duration.refused", htmx, model);
+    }
+
+    /**
      * "Termina Allenamento": closes the workout and asks the coach for one closing analysis.
      *
      * <p>No note here. The session note has a form of its own that saves on leaving the field, and

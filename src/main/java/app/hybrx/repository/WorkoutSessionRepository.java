@@ -64,6 +64,28 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     long countByUserId(UUID userId);
 
     /**
+     * Open workouts with no set ticked since {@code idleSince}, of every athlete, oldest first.
+     *
+     * <p>For the sweep that closes a forgotten workout (S-080), and the only read here without an
+     * athlete: it returns ids and owners, and every one is reloaded by {@code findByIdAndUserId}.
+     * Idle means the last ticked set - or the start, when none is ticked - is older than the cutoff.
+     * Served by the partial index on open sessions (V118): at any moment they are a handful.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.ForgottenWorkout(w.id, w.userId)
+              FROM WorkoutSession w
+              LEFT JOIN w.exercises e
+              LEFT JOIN e.sets s ON s.completed = true
+             WHERE w.finishedAt IS NULL
+               AND w.startedAt < :idleSince
+             GROUP BY w.id, w.userId, w.startedAt
+            HAVING COALESCE(MAX(s.completedAt), w.startedAt) < :idleSince
+             ORDER BY w.startedAt
+            """)
+    List<app.hybrx.dto.ForgottenWorkout> findForgotten(@Param("idleSince") java.time.Instant idleSince,
+            Pageable page);
+
+    /**
      * Il carico più alto di ogni seduta, per ogni esercizio di una scheda.
      *
      * <p>Una riga per esercizio e per seduta, il massimo calcolato dal database: la schermata

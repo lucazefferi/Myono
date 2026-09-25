@@ -149,7 +149,7 @@ class TheHeavyLegsCardRendersTest {
                 Instant.parse("2026-09-22T17:00:00Z"), null, null, null, false, List.of(
                         exercise(SQUAT, "Squat", false, null),
                         exercise(STACCO, "Stacco", true, null),
-                        exercise(PRESSA, "Leg extension", false, "Leg press"))));
+                        exercise(PRESSA, "Leg extension", false, "Leg press")), null));
         context.setVariable("heavyLegs", new HeavyLegsBrief("tomorrow.quality", List.of(
                 new HeavyLegsBrief.Row(SQUAT, "Squat", "Goblet squat", false, null),
                 new HeavyLegsBrief.Row(STACCO, "Stacco", "Glute bridge", true, null),

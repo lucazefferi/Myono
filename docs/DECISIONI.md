@@ -218,6 +218,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-23 — Calorie totali sulla carta, attive nel monitor: lo standard di Garmin
 - 2026-09-23 — Corsa, camminata ed escursione: le calorie dalla strada fatta
 - 2026-09-25 (13) — Calorie e macronutrienti scritti a mano tengono insieme, decisi da Davide
+- 2026-09-25 (14) — Le sedute dimenticate si chiudono da sole, e il monitor conta l'allenamento dal confine dei pasti
 
 ### Interfaccia e marchio
 
@@ -19833,3 +19834,45 @@ stima resta quella di prima.
 **Le prove.** `NutritionTargetsTest`: cinque casi nuovi, visti fallire sul comportamento di prima.
 `TheNutritionCardWarnsWhenTargetsDisagreeTest` rende la carta e cerca l'avviso con i due numeri; senza
 l'avviso va rossa. Guardata a 360 px nei due temi.
+
+## 2026-09-25 (14) — Le sedute dimenticate si chiudono da sole, e il monitor conta l'allenamento dal confine dei pasti
+
+**Cosa non andava (S-080).** Tre numeri sbagliati ai margini del conto delle calorie, fermi dal 23/09
+in attesa di Davide (DA-FARE §13.5):
+- una seduta di palestra dimenticata aperta 14 ore scriveva «Calorie totali 1475»;
+- una seduta scritta dopo, in tre minuti, valeva 78 kcal invece di circa 236;
+- fra le 00:00 e le 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro:
+  i pasti contavano dalle 03:00, l'allenamento da mezzanotte.
+
+**Le regole di Davide, 25/09, e dove stanno.**
+- **Dopo due ore senza nessuna serie spuntata la seduta si chiude da sola**, e la durata va fino
+  all'ultima serie spuntata. Una serie spuntata sa adesso quando (`workout_set_logs.completed_at`,
+  V118); un giro ogni dieci minuti (`WorkoutSessionService.closeForgottenWorkouts`) trova le sedute
+  aperte ferme da due ore, con la query `findForgotten` e un indice parziale sulle sole sedute aperte.
+- **Una seduta senza nessuna serie spuntata si cancella.**
+- **Una seduta registrata dopo prende la durata che l'atleta scrive** (`stated_minutes`, V118), sotto
+  «quando si è svolto», finché è aperta. «Termina» la chiude con quella; se l'ora d'inizio non è
+  stata spostata indietro, la seduta finisce adesso e comincia quella durata prima.
+- **La giornata alimentare vale per i pasti e per l'allenamento**: il monitor conta l'allenamento
+  dall'inizio della giornata alimentare (`AthleteClock.startOfDayOfEating`), non da mezzanotte.
+
+**Cosa non si fa, e perché.**
+- **La chiusura da sola non chiama il modello**: niente analisi di fine seduta e niente lettura delle
+  note della seduta. Nessuno la sta aspettando, e una seduta dimenticata non è una su cui spendere le
+  interazioni dell'atleta. Scheda, progressione e storico si aggiornano come con «Termina».
+- **Una seduta chiusa da sola dura al più tre ore dall'inizio**, le stesse che le calorie contano. Una
+  seduta spostata a un giorno passato e spuntata oggi durerebbe altrimenti da quel giorno ad adesso.
+- **La durata scritta si cambia solo a seduta aperta.** Dopo, la seduta è già nello storico, e lo
+  storico non sa ancora correggere durata e calorie di una riga già scritta: sarebbe un pezzo nuovo.
+- **Il confine resta alle 03:00.** Davide propone le 04:00: è una decisione di Luca, e finché non
+  arriva resta com'è.
+- **Il passaggio del deploy**: V118 segna «adesso» sulle serie già spuntate delle sedute aperte, così
+  chi si sta allenando durante il deploy ha due ore da lì e non viene chiuso all'ora d'inizio.
+
+**Le prove.**
+- `AForgottenWorkoutClosesItselfTest`: sette casi, visti fallire togliendo la chiusura e la
+  cancellazione.
+- `TheForgottenWorkoutsAreFoundIT` sul banco PostgreSQL, vista fallire con l'HAVING senza l'ultima
+  serie.
+- `AthleteClockTest` e `DailyEnergyServiceTest` per il confine, rossa prima della correzione.
+- `TheStatedDurationSitsUnderTheDateTest` rende il tracker; guardato a 360 px nei due temi.

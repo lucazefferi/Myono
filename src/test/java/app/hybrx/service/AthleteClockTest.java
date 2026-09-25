@@ -155,4 +155,20 @@ class AthleteClockTest {
 
         assertThat(misconfigured.zoneOf(profileIn(null))).isEqualTo(ZoneId.of("Europe/Rome"));
     }
+
+    /**
+     * S-080, Davide 25/09: la giornata alimentare vale «per i pasti e per l'allenamento». Il monitor
+     * contava l'allenamento da mezzanotte e i pasti dalle 03:00, quindi fra le 00:00 e le 03:00
+     * metteva i pasti di un giorno contro l'allenamento di un altro.
+     */
+    @Test
+    @DisplayName("the day of eating begins at its boundary, the evening before until the boundary")
+    void theDayOfEatingBeginsAtItsBoundary() {
+        ZoneId rome = ZoneId.of("Europe/Rome");
+
+        assertThat(AthleteClock.startOfDayOfEatingAt(ZonedDateTime.of(2026, 9, 26, 1, 30, 0, 0, rome)))
+                .isEqualTo(ZonedDateTime.of(2026, 9, 25, 3, 0, 0, 0, rome).toInstant());
+        assertThat(AthleteClock.startOfDayOfEatingAt(ZonedDateTime.of(2026, 9, 26, 10, 0, 0, 0, rome)))
+                .isEqualTo(ZonedDateTime.of(2026, 9, 26, 3, 0, 0, 0, rome).toInstant());
+    }
 }

@@ -9,10 +9,12 @@ import java.util.UUID;
  *
  * @param aiSummary the coach's cached analysis of the whole session, safe HTML; null until the
  *                  workout is finished
+ * @param statedMinutes how long the athlete says it lasted, for a workout written up afterwards;
+ *                  null when the clock decides (S-080)
  */
 public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
-        boolean awaitingAdoption, List<WorkoutExerciseLogView> exercises) {
+        boolean awaitingAdoption, List<WorkoutExerciseLogView> exercises, Integer statedMinutes) {
 
     public boolean isFinished() {
         return finishedAt != null;

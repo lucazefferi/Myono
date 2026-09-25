@@ -142,7 +142,7 @@ class TheNoteSitsBesideTheSetsTest {
                 "Piegamenti sulle braccia", null, null, false, null, false, sets);
         context.setVariable("workout", new WorkoutSessionView(UUID.randomUUID(), "Push Day",
                 Instant.parse("2026-09-20T17:00:00Z"), null, null, null, false,
-                List.of(one, two)));
+                List.of(one, two), null));
         return ((TemplateEngine) engine).process("fragments/workout-tracker",
                 java.util.Set.of("tracker"), context);
     }

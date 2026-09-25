@@ -165,8 +165,9 @@ public class AthleteClock {
      * Which day of eating the athlete is currently in.
      *
      * <p>Deliberately separate from {@link #today}, which stays the calendar day and still answers
-     * for everything else: the coach's advice allowance, the entry ceilings on other cards, today's
-     * training expenditure. (The questions and the photographs count from a window of their own,
+     * for everything else: the coach's advice allowance, the entry ceilings on other cards. Today's
+     * training expenditure follows the day of eating since 25/09 ({@link #startOfDayOfEating}): the
+     * monitor takes it off the meals, and the two have to be the same day. (The questions and the photographs count from a window of their own,
      * {@link #allowanceWindowStart}.) One boundary moved for one reason is a decision; every
      * boundary moved because one of them needed to be is how a birthday lands on the wrong date.
      */
@@ -235,6 +236,24 @@ public class AthleteClock {
     /** The same, from a profile already read — the form a rendering page should use. */
     public LocalDate dayOfEating(AthleteProfile profile) {
         return dayOfEating(zoneOf(profile));
+    }
+
+    /**
+     * The instant their day of eating began, as a point on the timeline: {@link #DAY_OF_EATING_BEGINS}
+     * of today, or of yesterday before that hour.
+     *
+     * <p>For the training the nutrition monitor takes off what was eaten. Davide, 25/09 (S-080): the
+     * day of eating holds «per i pasti e per l'allenamento». The monitor counted training from
+     * midnight and meals from 03:00, so between 00:00 and 03:00 it set one day's meals against
+     * another day's training.
+     */
+    public Instant startOfDayOfEating(AthleteProfile profile) {
+        return startOfDayOfEatingAt(ZonedDateTime.now(zoneOf(profile)));
+    }
+
+    /** The arithmetic of {@link #startOfDayOfEating}, for a moment somebody names. */
+    static Instant startOfDayOfEatingAt(ZonedDateTime moment) {
+        return dayOfEatingAt(moment).atTime(DAY_OF_EATING_BEGINS).atZone(moment.getZone()).toInstant();
     }
 
     /**

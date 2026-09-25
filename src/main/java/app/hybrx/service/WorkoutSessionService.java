@@ -15,10 +15,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import app.hybrx.dto.ForgottenWorkout;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.LoadPoint;
 import app.hybrx.dto.LoadTrendView;
@@ -749,6 +751,120 @@ public class WorkoutSessionService {
         return Optional.of(reply);
     }
 
+    /**
+     * How long a workout may sit with no set ticked before it closes by itself: Davide, 25/09
+     * (S-080). Before, a session forgotten open for 14 hours wrote «Calorie totali 1475».
+     */
+    static final java.time.Duration FORGOTTEN_AFTER = java.time.Duration.ofHours(2);
+
+    /** Forgotten workouts closed per sweep; the rest wait ten minutes, which costs nobody anything. */
+    private static final int SWEEP_BATCH = 100;
+
+    /** The longest a workout closed by itself can last, the same three hours the calories credit. */
+    private static final java.time.Duration LONGEST_CLOSED_BY_ITSELF =
+            java.time.Duration.ofMinutes(WorkoutEnergyEstimate.MAX_CREDITED_MINUTES);
+
+    /**
+     * Closes the workouts left open: every ten minutes, those with no set ticked for two hours.
+     *
+     * <p>Every ten minutes and not at night, because the rule is «dopo due ore» and a night job
+     * would leave a morning session open until the next morning - on the home, in the monitor, in
+     * the coach's prompt - which is the defect itself.
+     */
+    @Scheduled(fixedDelayString = "${app.workout.forgotten-sweep-ms:600000}",
+            initialDelayString = "${app.workout.forgotten-sweep-ms:600000}")
+    public void closeForgottenWorkouts() {
+        Instant now = Instant.now();
+        for (ForgottenWorkout forgotten : sessions.findForgotten(now.minus(FORGOTTEN_AFTER),
+                PageRequest.of(0, SWEEP_BATCH))) {
+            try {
+                closeForgotten(forgotten, now);
+            } catch (RuntimeException failed) {
+                // One workout that cannot be closed must not keep the others open; it is tried again
+                // at the next sweep.
+                log.warn("Could not close forgotten workout {}: {}", forgotten.id(), failed.toString());
+            }
+        }
+    }
+
+    /**
+     * Closes one forgotten workout the way "Termina" does, without the model.
+     *
+     * <p>Davide's rules: with no set ticked it is deleted - there is nothing in it to keep; otherwise
+     * it ends at the last ticked set, or after the duration the athlete wrote. The schedule learns
+     * from it, the progression moves and it reaches the history, as on "Termina". What it does
+     * <b>not</b> do is call the model - no closing analysis, no reading of the notes - because nobody
+     * is waiting for it, and a workout forgotten open is not one to spend the athlete's allowance on.
+     *
+     * <p>Rechecked on the row just loaded: a set ticked between the sweep's query and this
+     * transaction keeps the workout open.
+     *
+     * <p>Clamped to three hours from the start: a workout whose start was moved back to a past day
+     * and then ticked today would otherwise last from that day to now.
+     */
+    void closeForgotten(ForgottenWorkout forgotten, Instant now) {
+        Instant idleSince = now.minus(FORGOTTEN_AFTER);
+        transactions.executeWithoutResult(status ->
+                sessions.findByIdAndUserId(forgotten.id(), forgotten.userId()).ifPresent(session -> {
+                    if (session.isFinished()) {
+                        return;
+                    }
+                    if (session.completedSets() == 0) {
+                        if (session.getStartedAt().isBefore(idleSince)) {
+                            sessions.delete(session);
+                            log.info("Workout session {} deleted: open for two hours with no set ticked",
+                                    session.getId());
+                        }
+                        return;
+                    }
+                    Instant last = session.lastTicked();
+                    Instant end = last == null ? session.getStartedAt() : last;
+                    if (end.isAfter(idleSince)) {
+                        return;
+                    }
+                    Instant longest = session.getStartedAt().plus(LONGEST_CLOSED_BY_ITSELF);
+                    if (end.isAfter(longest)) {
+                        end = longest;
+                    }
+                    if (end.isBefore(session.getStartedAt())) {
+                        end = session.getStartedAt();
+                    }
+                    session.finishAt(end, now);
+                    writeBackInto(forgotten.userId(), session);
+                    refreshProgression(forgotten.userId(), session);
+                    history.record(forgotten.userId(), session);
+                    log.info("Workout session {} closed by itself, two hours after its last set",
+                            session.getId());
+                }));
+    }
+
+    /** The widest duration an athlete may write, matching the CHECK in V118. */
+    static final int MOST_STATED_MINUTES = 600;
+
+    /**
+     * The duration of a workout written up afterwards, in minutes, or null to go back to the clock.
+     *
+     * <p>Davide, 25/09 (S-080): a workout logged afterwards took the minutes between the first and
+     * the last tap - three minutes, 78 kcal instead of about 236. The athlete writes how long it
+     * lasted, and "Termina" closes it with that ({@link WorkoutSession#finishAt}).
+     *
+     * @return false when the workout is not this athlete's, is already closed, or the minutes are
+     *         outside 1 to {@value #MOST_STATED_MINUTES}
+     */
+    @Transactional
+    public boolean stateDuration(UUID userId, UUID sessionId, Integer minutes) {
+        if (minutes != null && (minutes < 1 || minutes > MOST_STATED_MINUTES)) {
+            return false;
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .map(session -> {
+                    session.setStatedMinutes(minutes);
+                    return true;
+                })
+                .orElse(false);
+    }
+
     private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context) {
         static FinishSnapshot finished(String summary) {
             return new FinishSnapshot(true, summary, null);
@@ -1201,7 +1317,7 @@ public class WorkoutSessionService {
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
                 session.awaitingAdoption(),
-                session.getExercises().stream().map(WorkoutSessionService::toView).toList());
+                session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {

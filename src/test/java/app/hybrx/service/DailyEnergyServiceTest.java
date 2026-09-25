@@ -70,8 +70,8 @@ class DailyEnergyServiceTest {
     void setUp() {
         activities = mock(ActivityQueryRepository.class);
         clock = mock(AthleteClock.class);
-        when(clock.startOfToday(any(AthleteProfile.class)))
-                .thenReturn(Instant.parse("2026-08-01T00:00:00Z"));
+        when(clock.startOfDayOfEating(any(AthleteProfile.class)))
+                .thenReturn(Instant.parse("2026-08-01T01:00:00Z"));
         service = new DailyEnergyService(activities, new WorkoutEnergyEstimate(), clock);
     }
 
@@ -258,6 +258,21 @@ class DailyEnergyServiceTest {
         given(new TrainedEnergy(SportType.RUNNING, 30 * 60, null, STRAVA, 5_000.0, null));
         int corsa = service.today(ATHLETE, PROFILE, true).trainedKcal();
         assertThat(cammino).isLessThan(corsa);
+    }
+
+    /**
+     * S-080: la spesa dell'allenamento si conta dall'inizio della giornata alimentare, come i pasti,
+     * e non da mezzanotte. All'01:30 un allenamento della sera prima è ancora di oggi per il monitor.
+     */
+    @Test
+    @DisplayName("training counts from the start of the day of eating, the same boundary as the meals")
+    void trainingCountsFromTheDayOfEating() {
+        when(clock.startOfToday(any(AthleteProfile.class))).thenReturn(Instant.parse("2026-08-01T22:00:00Z"));
+        given();
+
+        service.today(ATHLETE, PROFILE, false);
+
+        org.mockito.Mockito.verify(activities).energySince(ATHLETE, Instant.parse("2026-08-01T01:00:00Z"));
     }
 
     private void given(TrainedEnergy... rows) {
