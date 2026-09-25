@@ -19957,6 +19957,7 @@ il secondo controllo era in produzione (10:54) nessuna stima era riuscita.
 **Cosa non so.** Il giudizio è del modello, e qui non c'è una chiave del fornitore per provarlo: la
 prima correzione riduce il rischio, la seconda fa sì che, se il controllo sbaglia ancora, l'atleta
 perda la frase e non il pasto. Da guardare nel log: `meal estimate second check withheld`.
+Confermato da Luca dopo il deploy, lo stesso giorno: *«stima pasti foto funziona»*.
 
 **Le prove.** `SecondCheckTest.aMealCommentComesWithWhatItIs` e
 `TheModelsFreeTextIsCheckedTest.theAdviceGetsEveryRuleAndTheMealStays`, rosse prima della
