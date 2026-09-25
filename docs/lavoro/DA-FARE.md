@@ -941,6 +941,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.10** | Un secondo controllo delle risposte, fatto dal modello | **fatto** (25/09): vedi §13.10 | — |
 | **13.11** | «L'ho fatta un altro giorno», un giorno già passato | **in sospeso per Davide** (24/09): vedi §13.11 | Davide decide se chiude la seduta |
 | **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09): vedi §13.12 | — |
+| **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
 
 ### Le due voci ferme, per esteso
 
@@ -1196,6 +1197,32 @@ yogurt; martedì: palestra, prima una banana; …»).
 
 **Se non si decide.** Resta il confine di oggi, scritto in `docs/prodotto/MODELLO.md` §2: regge i casi
 del corpus, e un caso nuovo lo decide chi scrive la regola.
+
+### 13.13 Conferma dell'email prima di entrare — *in lista (25/09)*
+
+**Cos'è.** Proposta di Luca, il 25/09: *«per accedere deve essere sia confermato in email e lo status
+attivo»*, e *«devono entrambi true, noi usiamo status account per sospendere il login»*. Si entra
+solo se l'indirizzo è confermato **e** `users.account_status` è `ACTIVE`: due domande diverse («è
+tuo?» e «ti facciamo entrare?»), in due colonne, così sospendere non tocca la conferma e confermare
+non riattiva un account sospeso.
+
+**Come si farebbe.**
+- una colonna `email_confirmed_at` (vuota = non confermata), e una migrazione che segna confermati gli
+  account che ci sono già - senza nessun dato personale dentro - o al deploy restano fuori tutti;
+- un link con un codice monouso che scade, di cui il database tiene solo l'impronta, e un «rimandami
+  l'email» con un tetto di invii;
+- cambiare email rimette la conferma a vuoto;
+- «conferma prima la tua email» si dice solo dopo una password giusta, o rivela quali indirizzi
+  sono registrati.
+
+**Cosa serve prima.** Un fornitore che spedisca le email - nel progetto oggi non c'è niente - con un
+segreto su Railway (decisione di Luca) e l'informativa che lo nomina: è la stessa condizione della
+§13.8, e conviene sbloccarle insieme. E una decisione: **oggi un account nasce `PENDING` e si
+attiva a mano** (beta chiusa, `OPERAZIONI.md`); con la conferma dell'email l'attivazione a mano resta
+o sparisce?
+
+**Se non si fa.** Un indirizzo scritto male o di qualcun altro diventa un account, e il controllo è
+solo l'attivazione a mano - che regge finché la beta è chiusa.
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
